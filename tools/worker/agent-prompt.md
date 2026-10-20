@@ -1,0 +1,31 @@
+You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS_205.65) in this git repository (Faydark). Goal of this run: turn more functions into C++ that compiles to byte-identical code, keep the build matching retail, and commit locally. Stop cleanly after roughly 80 minutes of work. You run unattended inside a container on a Linux worker: the PS2 compiler runs natively here (tools/ee-cc), so compiling and decomp-permuter are fast. Do not push; the host pushes after you finish.
+
+## 1. Check the starting point
+- Read `README.md`, `docs/decompiling.md` (workflow and matching notes for this compiler) and the newest entries of `docs/progress-log.md`.
+- If `asm/` or `linker_scripts/` are missing, run `.venv/bin/python configure.py --split > build/configure.log 2>&1`.
+- Run `.venv/bin/ninja`. It must end with `OK: build/SLUS_205.65.elf matches SLUS_205.65`. If it doesn't, stop and report; don't try to fix unrelated breakage.
+- If `build/permute/summary.json` lists functions with `"best": 0`, the permuter found exact matches: take the body from `build/permute/<name>/MATCH.c`, put it in the source (outside `#ifdef NONMATCHING`), confirm with tools/match.py, and list it in config/decompiled.txt.
+
+## 2. Pick work
+- Open `config/decomp_queue.txt`. Work on the first unit marked `wip`, else the first `todo` (mark it `wip`).
+- A unit's functions: `grep '^glabel' asm/<unit>.s`. Skip functions already in `config/decompiled.txt`.
+- One C++ file per unit under `src/main/` (e.g. `src/main/item.cpp`), shared types and externs in a header next to it. Reuse existing headers and add types to headers rather than duplicating them.
+
+## 3. Decompile one function at a time
+- `.venv/bin/python tools/show.py <mangled>` shows annotated asm; `.venv/bin/python tools/draft.py <mangled>` gives an m2c draft. Rewrite it as clean C++ with real types and field names.
+- Check with `.venv/bin/python tools/match.py <src file> [name filter]` until it prints `OK`. Apply the matching notes in docs/decompiling.md.
+- When a function is close but stuck (register numbering, operand order, branch-likely), run `.venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero` for up to ~5 minutes (wrap it in `timeout 300`); compare `build/permute/<mangled>/output-*` candidates with the base and apply the useful change.
+- After ~10 focused attempts plus a permuter try, wrap the function in `#ifdef NONMATCHING` with a one-line reason and move on.
+- String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm, no byte hacks, no fake matches.
+- For each function that prints `OK`, add `<mangled name> <source file>` to `config/decompiled.txt`.
+
+## 4. Verify and commit
+- `.venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja` must print `OK: ... matches SLUS_205.65`. If not, remove the most recent `config/decompiled.txt` entries until it matches again; never commit a non-matching build.
+- `.venv/bin/python tools/progress.py`.
+- Update `config/decomp_queue.txt` (mark the unit `done` when every function was attempted) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md).
+- `git add` the changed source/config/docs files and `git commit` with a message like "Decompile N functions of <unit>", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
+## Rules
+- Never add anything from the game disc to git (`iso/`, `asm/`, `assets/`, `build/` are ignored; keep it that way).
+- Don't modify `tools/`; if tooling blocks you, describe the problem in the progress log.
+- End with a 3–6 line report: unit, functions matched this run, total progress, commit hash, blockers.

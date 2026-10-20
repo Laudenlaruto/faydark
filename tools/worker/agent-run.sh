@@ -1,0 +1,35 @@
+#!/bin/sh
+# One unattended decompilation run on the worker host (cron calls this).
+#  1. pull the latest main (host git: has the GitHub key)
+#  2. run Claude Code headless inside the capped container on
+#     tools/worker/agent-prompt.md, restricted by tools/worker/agent-settings.json
+#     (allowlist: editing src/config/docs, the project's own tools, local git commit;
+#     no push, no network tools, no edits to tools/)
+#  3. push what it committed, from the host
+# The agent sees only the repo and its own $HOME; it never gets SSH keys.
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+AGENT_HOME=${AGENT_HOME:-$HOME/faydark-agent}
+LOGDIR="$ROOT/build/agent-logs"
+mkdir -p "$LOGDIR"
+LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
+LOCK="$ROOT/build/.agent.lock"
+cd "$ROOT" || exit 1
+
+if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then echo "previous run still going" >> "$LOG"; exit 0; fi
+echo $$ > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
+
+{
+  echo "== $(date) pull"
+  git pull --ff-only || { echo "pull failed: local changes or diverged history, stopping"; exit 1; }
+  echo "== $(date) agent"
+  timeout 100m docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
+    --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
+    -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
+    claude -p "$(cat tools/worker/agent-prompt.md)" \
+      --settings tools/worker/agent-settings.json --output-format text
+  echo "== $(date) agent exit $?"
+  if [ -n "$(git status --porcelain)" ]; then echo "uncommitted changes left by the agent:"; git status --short; fi
+  echo "== $(date) push"
+  git push -q && echo "pushed $(git log --oneline -1)"
+} >> "$LOG" 2>&1

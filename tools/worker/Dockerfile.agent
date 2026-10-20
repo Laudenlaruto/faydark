@@ -1,0 +1,6 @@
+# faydark-worker + Claude Code, for unattended runs (tools/worker/agent-run.sh).
+# Build after the base image:  docker build -t faydark-agent -f tools/worker/Dockerfile.agent tools/worker
+FROM faydark-worker
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs npm ripgrep \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g @anthropic-ai/claude-code && npm cache clean --force
