@@ -10,6 +10,12 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CC_NAME=${EE_CC_VERSION:-ee-gcc2.96}
 if [ "$1" = "-V" ]; then CC_NAME=$2; shift 2; fi
 CC="$ROOT/tools/compilers/$CC_NAME/bin/ee-gcc"
+# On an x86 Linux host with the 32-bit loader (e.g. the faydark-worker image),
+# run the compiler directly: no container, no emulation.
+case "$(uname -sm)" in
+  "Linux x86_64"|"Linux i686")
+    if [ -e /lib/ld-linux.so.2 ]; then exec "$CC" "$@"; fi;;
+esac
 if [ "$(docker inspect -f '{{.State.Running}}' norrath-eecc 2>/dev/null)" = "true" ]; then
   exec docker exec -i -w "$PWD" norrath-eecc "$CC" "$@"
 fi
