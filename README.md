@@ -5,7 +5,7 @@ aiming eventually at a native PC port in the spirit of Dusklight.
 
 **Status:** the executable rebuilds **byte-for-byte** from source (1,464
 disassembled objects + decompiled C++), with the original compiler identified
-and working. 33 functions are decompiled so far (most of the resource/lump loader);
+and working. 34 functions are decompiled so far (most of the resource/lump loader);
 the pipeline handles the rest. The asset formats are mapped and most of them convert to PNG/WAV.
 
 You need your own copy of the game. Nothing from the disc is in this repo.
@@ -41,7 +41,8 @@ OK: build/SLUS_205.65.elf matches SLUS_205.65 (0x1e18200 bytes, sha1 9d3925b2...
 | `tools/check.py` | matching check (section image, loader image, entry point) |
 | `tools/symbol_map.py` | code map: units, subsystems, classes, hierarchy, vtables |
 | `tools/gcc2_demangle.py` | demangler for GCC 2.x C++ names (modern `c++filt` dropped it) |
-| `tools/ee-cc`, `tools/compiler_probe.py` | run the original compiler; find matching source/flags |
+| `tools/ee-cc`, `tools/ee-cc-daemon`, `tools/compiler_probe.py` | run the original compiler; find matching source/flags |
+| `tools/match.py`, `tools/show.py`, `tools/draft.py`, `tools/permute.py` | decompiling: check a file against retail, read asm, m2c drafts, decomp-permuter |
 | `tools/assets/norrath.py` | unpack `.lmp`/`.gob`/`.csf`, convert textures/audio |
 
 ## Docs

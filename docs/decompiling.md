@@ -27,9 +27,13 @@ tools/ee-cc -O2 -c foo.cpp -o foo.o
 
 ## Workflow
 
+0. Start the compiler container once per session: `tools/ee-cc-daemon start`
+   (compiles drop from ~1 s to ~0.65 s; `tools/ee-cc` falls back to `docker run`).
 1. Pick a function. `tools/show.py <mangled name>` prints its disassembly with
-   string literals and demangled call targets inlined. Names are the real ones;
-   [symbol-map.md](symbol-map.md) shows the class and unit.
+   string literals and demangled call targets inlined, and `tools/draft.py
+   <mangled name>` gives an m2c first draft (`mipsee` target) to clean up into
+   real types. Names are the real ones; [symbol-map.md](symbol-map.md) shows the
+   class and unit.
 2. Write C++ in the unit's file (e.g. `src/main/resource.cpp`, shared types and
    externs in `resource.h`). Check it with
 
@@ -40,6 +44,11 @@ tools/ee-cc -O2 -c foo.cpp -o foo.o
    It compiles with ee-gcc 2.96 `-O2`, places every function at its retail
    address against the symbols of the current build, and prints `OK` or a
    side-by-side diff. ~3 s per run.
+   Stuck at a few instructions off (usually register numbering)? Try
+   `tools/permute.py <src file> <mangled name> -j 8 --stop-on-zero`, which runs
+   decomp-permuter on the function (C++ is handled with `PERM_PRETEND` typedefs
+   plus the real header prepended at compile time); winners land in
+   `build/permute/<name>/output-*`.
 3. When it says `OK`, add the function to `config/decompiled.txt`
    (`<mangled name> <source file>`). Functions that don't match yet stay in the
    file inside `#ifdef NONMATCHING` (the matcher compiles them, the build doesn't).
@@ -72,6 +81,13 @@ the source once a whole unit is done and its data is split out.
   The `.eh_frame` the compiler emits is discarded at link, as the original did.
 - The `nop`s before short backward branches are the compiler's R5900
   short-loop workaround, not something to reproduce in source.
+- A value and something derived from it often live in separate variables in
+  the original (`dot = strrchr(...); if (!dot) return 0; ext = dot + 1;`),
+  which changes register choice compared with reusing one variable.
+- Some functions contain inlined copies of other functions of the same file
+  (lumpLoad has lumpQuery's loop, lumpLoadAsync has cdWait and cdLoadAsync)
+  although those are ordinary global functions. Neither an `inline` helper nor
+  a macro has reproduced them exactly yet.
 
 ## How decompiled functions are linked
 

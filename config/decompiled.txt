@@ -33,3 +33,4 @@ lumpRename__FPcT0                            src/main/resource.cpp
 lumpSetDiscardable__FPc                      src/main/resource.cpp
 lumpSitrepMemReport__Fv                      src/main/resource.cpp
 lumpUnusedReport__Fv                         src/main/resource.cpp
+initFile__FPcPvi                             src/main/resource.cpp

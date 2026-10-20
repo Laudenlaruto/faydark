@@ -1,0 +1,12 @@
+#!/bin/sh
+# Keep one compiler container running so tools/ee-cc can `docker exec` into it.
+#   tools/ee-cc-daemon start|stop
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+case "$1" in
+  start)
+    docker rm -f norrath-eecc >/dev/null 2>&1
+    docker run -d --name norrath-eecc --platform linux/386 -v "$ROOT:$ROOT" \
+      i386/debian:bookworm-slim sleep infinity >/dev/null && echo "norrath-eecc running";;
+  stop) docker rm -f norrath-eecc >/dev/null 2>&1; echo stopped;;
+  *) echo "usage: $0 start|stop"; exit 1;;
+esac

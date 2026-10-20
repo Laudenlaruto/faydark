@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Run decomp-permuter on one C++ function that almost matches.
+
+    tools/permute.py src/main/resource.cpp cdProcess__Fv [-j 8] [--stop-on-zero]
+
+decomp-permuter randomly rewrites a function (temporaries, statement order,
+declaration order, ...) and keeps variants that compile closer to the target.
+It parses C, not C++, so the setup works around that:
+  * the permuted file holds only the function, plus `PERM_PRETEND` typedefs so
+    the parser knows the type names (they are removed before compiling);
+  * compile.sh prepends the real C++ header(s) and compiles with ee-gcc 2.96 as C++;
+  * the target is the function's retail asm, assembled on its own.
+Results land in build/permute/<function>/output-*/ (best first); copy the
+winning source back by hand and confirm with tools/match.py.
+
+Start `tools/ee-cc-daemon start` first: compiles are ~35% faster.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from gcc2_demangle import demangle  # noqa: E402
+
+BIN = ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"
+PERMUTER = ROOT / "tools" / "ext" / "decomp-permuter" / "permuter.py"
+
+
+def extract_function(src: str, name: str) -> str:
+    """Source text of the definition of `name` (plain or Class::method)."""
+    m = re.search(rf"^[^\n;{{}}]*\b{re.escape(name)}\s*\([^;{{]*\)\s*\{{", src, re.M)
+    if not m:
+        raise SystemExit(f"could not find the definition of {name}")
+    i = m.end()
+    depth = 1
+    while depth:
+        c = src[i]
+        depth += c == "{"
+        depth -= c == "}"
+        i += 1
+    return src[m.start():i]
+
+
+def find_asm(sym: str):
+    for f in sorted((ROOT / "asm").rglob("*.s")):
+        text = f.read_text(errors="replace")
+        m = re.search(rf"^glabel {re.escape(sym)}\n.*?^endlabel {re.escape(sym)}\n", text, re.M | re.S)
+        if m:
+            return m.group(0)
+    raise SystemExit(f"{sym} not found in asm/ (already decompiled into the build?)")
+
+
+def type_names(headers):
+    names = set()
+    for h in headers:
+        for m in re.finditer(r"^\s*(?:struct|class|union)\s+(\w+)", h.read_text(), re.M):
+            names.add(m.group(1))
+    return sorted(names)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src", type=Path)
+    ap.add_argument("symbol", help="mangled name, e.g. cdProcess__Fv")
+    ap.add_argument("-j", type=int, default=8)
+    ap.add_argument("--setup-only", action="store_true")
+    ap.add_argument("--stop-on-zero", action="store_true")
+    args = ap.parse_args()
+
+    src_path = args.src.resolve()
+    src = src_path.read_text()
+    d = demangle(args.symbol)
+    fn_name = d.name if d.kind != "c" else args.symbol
+    func = extract_function(src, f"{d.cls}::{fn_name}" if d.cls else fn_name)
+    headers = [src_path.parent / h for h in re.findall(r'#include "([^"]+)"', src)]
+
+    out = ROOT / "build" / "permute" / args.symbol
+    out.mkdir(parents=True, exist_ok=True)
+
+    pretend = " ".join(f"typedef struct {t} {t};" for t in type_names(headers)) + " typedef int bool;"
+    (out / "base.c").write_text(f"PERM_PRETEND({pretend})\n\n{func}\n")
+
+    prelude = "".join(f'#include "{h}"\n' for h in headers)
+    (out / "prelude.h").write_text(prelude)
+    (out / "compile.sh").write_text(f"""#!/bin/sh
+# $1: permuted C source, $3: output object
+set -e
+# the compiler runs in a container that only sees the repo, so build there
+base="$(mktemp {ROOT}/build/permute/tmp.XXXXXX)"
+cat "{out}/prelude.h" "$1" > "$base.cpp"
+{ROOT}/tools/ee-cc -O2 -G8 -c "$base.cpp" -o "$base.o"
+mv "$base.o" "$3"
+rm -f "$base" "$base.cpp"
+""")
+    (out / "compile.sh").chmod(0o755)
+
+    asm = find_asm(args.symbol)
+    (out / "target.s").write_text(f""".include "macro.inc"
+.set noat
+.set noreorder
+.section .text, "ax"
+{asm}""")
+    subprocess.check_call([f"{BIN}as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections",
+                           f"-I{ROOT / 'include'}", "-o", str(out / "target.o"), str(out / "target.s")])
+
+    (out / "settings.toml").write_text(f"""func_name = "{fn_name}"
+compiler_type = "gcc"
+objdump_command = "{BIN}objdump -drz"
+""")
+    print(f"permuter directory: {out.relative_to(ROOT)}")
+    if args.setup_only:
+        return
+    cmd = [sys.executable, str(PERMUTER), str(out), f"-j{args.j}", "--best-only"]
+    if args.stop_on_zero:
+        cmd.append("--stop-on-zero")
+    subprocess.call(cmd, cwd=ROOT)
+
+
+if __name__ == "__main__":
+    main()

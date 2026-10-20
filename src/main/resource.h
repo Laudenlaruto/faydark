@@ -60,6 +60,12 @@ extern int streamSizeLeft;
 extern char *cdResult;        // status byte of the current request
 extern char powerOffMode;
 
+// Asynchronous lump load in flight (lumpLoadAsync); finished by cdProcess.
+extern void *lumpLoadLump;
+extern int lumpLoadSize;
+extern char lumpLoadCompletionFlag;
+extern char lumpLoadName[];
+
 // Request handed to the IOP side by issueCommand().
 struct CdCommand {
     int type;     // 1: read to EE memory, 2: read to IOP memory
@@ -117,6 +123,8 @@ struct sceCdlFILE;
 int sceCdSearchFile(sceCdlFILE *fp, const char *name);
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer);
 int sceCdSync(int mode);
+int sceCdGetError(void);
+int sceCdStRead(unsigned int sectors, unsigned int *buf, unsigned int mode, unsigned int *err);
 void *sceSifAllocIopHeap(int size);
 int strncmp(const char *, const char *, unsigned int);
 unsigned int strlen(const char *);
@@ -134,10 +142,25 @@ extern const char _ctype_[];
 
 struct _texture;
 struct _worldHeader;
+struct AnimationHeader;
+struct Font;
+struct _vagHeader;
+void animInitAnimation(AnimationHeader *);
+void modelInitModel(void *);
+void textureInitTexture(_texture *);
+void fontInitFont(Font *);
+int worldInitWorld(_worldHeader *);
+void soundAddSound(char *, _vagHeader *, bool);
+void textAddText(void *);
+extern bool noNewVags;
 void textureFreeTexture(_texture *);
 void worldFreeWorld(_worldHeader *);
 void textRemoveText(void *);
 void memFree(void *);
+void *memRealloc(void *, int);
+void *memAlloc(int, char *);
+extern char engineCurrentLevelName[];
+int soundGetFreeRam(void);
 
 void soundLock(int);
 void soundClear(int);
@@ -157,6 +180,20 @@ void issueCommand(void);
 int cdDirectoryLookup(char *name, int *lsn, int *size, int);
 void loadDirectory(directory *dir, int lsn, int sectors);
 LumpHeader *lumpLoad(char *name);
+
+// lumpQuery's body; lumpLoad/lumpLoadAsync have it inlined. Neither an inline
+// function nor a macro reproduces their code yet (see docs/progress-log.md).
+inline void *lumpQueryInline(char *name)
+{
+    int i;
+    for (i = 0; i < nmLumps; i++) {
+        if (strcmp(lumps[i].name, name) == 0 && !(lumps[i].flags & 1))
+            break;
+    }
+    if (i < nmLumps)
+        return lumps[i].data;
+    return 0;
+}
 
 // Binary search over a lump's sorted entries (also inlined into lumpFindResource).
 inline LumpEntry *lumpSearch(void *lump, char *name)
@@ -202,7 +239,17 @@ extern const char D_00484000[];  // "%s;1"
 extern const char D_00463448[];  // "sitlmpmem: %s\n"
 extern const char D_004633F0[];  // "'%s' not found\n"
 extern const char D_004633E0[];  // "\\BG\\DATA"
+extern const char D_00483F98[];  // "anm"
+extern const char D_00483FA0[];  // "vif"
+extern const char D_00463458[];  // "!!!!!!lump not found\n"
+extern const char D_00463470[];  // "vamplord.lmp"
+extern const char D_00484030[];  // "gothic2"
+extern const char D_00463480[];  // "superorc.lmp"
+extern const char D_00463490[];  // "ruinint1"
 extern const char D_00483FA8[];  // "tex"
+extern const char D_00483FB0[];  // "fnt"
+extern const char D_00483FC0[];  // "vag"
+extern const char D_00483FD0[];  // "etex"
 extern const char D_00483FB8[];  // "world"
 extern const char D_00483FC8[];  // "uni"
 extern const char D_00463400[];  // "%s: \t%dk (partial:%s) "

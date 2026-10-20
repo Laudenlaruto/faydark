@@ -659,3 +659,120 @@ int lumpMemoryReport(void)
     scePrintf(D_00463438, total >> 10);
     return total;
 }
+
+// Initialise one member of a freshly loaded lump according to its extension.
+// Returns how many bytes of the member can be given back to the heap.
+int initFile(char *name, void *data, int size)
+{
+    int unused = 0;
+    char *dot = strrchr(name, '.');
+    char *ext;
+
+    if (!dot)
+        return 0;
+    ext = dot + 1;
+    if (strcmp(ext, D_00483F98) == 0) {
+        animInitAnimation((AnimationHeader *)data);
+    } else if (strcmp(ext, D_00483FA0) == 0) {
+        modelInitModel(data);
+    } else if (strcmp(ext, D_00483FA8) == 0) {
+        textureInitTexture((_texture *)data);
+    } else if (strcmp(ext, D_00483FB0) == 0) {
+        fontInitFont((Font *)data);
+    } else if (strcmp(ext, D_00483FB8) == 0) {
+        int used = worldInitWorld((_worldHeader *)data);
+        if (used)
+            unused = size - used;
+    } else if (strcmp(ext, D_00483FC0) == 0) {
+        unused = size - 0x40;
+        soundAddSound(name, (_vagHeader *)data, noNewVags);
+    } else if (strcmp(ext, D_00483FC8) == 0) {
+        textAddText(data);
+    } else if (strcmp(ext, D_00483FD0) == 0) {
+    }
+    return unused;
+}
+
+#ifdef NONMATCHING
+// 93/109: saved-register numbering differs (s1..s4 rotated)
+// Called every frame: advances the current disc request or stream, and
+// registers an asynchronously loaded lump once its data has arrived.
+void cdProcess(void)
+{
+    char busy = cdBusy;
+    void *lump;
+
+    if (busy == 1) {
+        if (!streaming) {
+            if (sceCdSync(1) == 0) {
+                if (sceCdGetError())
+                    issueCommand();
+                else {
+                    *cdResult = busy;
+                    cdBusy = 0;
+                }
+            }
+        } else if (streamSizeLeft > 0) {
+            unsigned int err = 0;
+            int read = sceCdStRead(streamSizeLeft >> 11, (unsigned int *)streamOutput, 0, &err) << 11;
+            streamSizeLeft -= read;
+            streamOutput += read;
+            if (streamSizeLeft == 0) {
+                *cdResult = busy;
+                cdBusy = 0;
+            }
+        }
+    }
+    lump = lumpLoadLump;
+    if (lump && lumpLoadCompletionFlag) {
+        int size = lumpLoadSize;
+        int soundFree = soundGetFreeRam();
+        char *name = lumpLoadName;
+        size = size - initLump(lump) + 0x100;
+        memRealloc(lump, size);
+        lumps[nmLumps].size = size;
+        lumps[nmLumps].soundSize = soundFree - soundGetFreeRam();
+        lumps[nmLumps].flags = 0;
+        lumps[nmLumps].lock = 0;
+        strcpy(lumps[nmLumps].name, name);
+        lumpLoadLump = 0;
+        lumps[nmLumps].data = lump;
+        lumps[nmLumps].allocated = 1;
+        nmLumps++;
+        lumpLoadCompletionFlag = 0;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// 87/163: the inlined lumpQuery loop compiles with an extra entry check and v0/v1 swapped
+// Load a whole lump from disc (if not already resident) and return it.
+LumpHeader *lumpLoad(char *name)
+{
+    void *lump;
+    int lsn, size;
+
+    lump = lumpQueryInline(name);
+    if (lump)
+        return (LumpHeader *)lump;
+    if (!cdDirectoryLookup(name, &lsn, &size, 0)) {
+        scePrintf(D_00463458);
+        ASSERT(0);
+    } else {
+        // boss sound banks may not take new sound memory outside their own level
+        if (strcmp(name, D_00463470) == 0 && strcmp(engineCurrentLevelName, D_00484030) != 0)
+            noNewVags = 1;
+        if (strcmp(name, D_00463480) == 0 && strcmp(engineCurrentLevelName, D_00463490) != 0)
+            noNewVags = 1;
+        lump = memAlloc(((size + 0x7FF) & ~0x7FF) + 0x100, lumps[nmLumps].name);
+        cdLoad(name, lump, 0, 0);
+        lumpLoadLump = lump;
+        lumpLoadSize = size;
+        lumpLoadCompletionFlag = 1;
+        strcpy(lumpLoadName, name);
+        cdProcess();
+        noNewVags = 0;
+    }
+    return (LumpHeader *)lumpQueryInline(name);
+}
+#endif
