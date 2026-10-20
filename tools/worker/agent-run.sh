@@ -25,6 +25,8 @@ trap 'rm -f "$LOCK"' EXIT
   echo "== $(date) agent"
   timeout 100m docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
     --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
+    -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
+    -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
     -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
     claude -p "$(cat tools/worker/agent-prompt.md)" \
       --settings tools/worker/agent-settings.json --output-format text

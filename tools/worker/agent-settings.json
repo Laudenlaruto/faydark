@@ -16,6 +16,7 @@
       "Bash(.venv/bin/python tools/show.py:*)",
       "Bash(.venv/bin/python tools/draft.py:*)",
       "Bash(.venv/bin/python tools/permute.py:*)",
+      "Bash(timeout 300 .venv/bin/python tools/permute.py:*)",
       "Bash(.venv/bin/python tools/progress.py:*)",
       "Bash(.venv/bin/python tools/symbol_map.py:*)",
       "Bash(.venv/bin/ninja:*)",
