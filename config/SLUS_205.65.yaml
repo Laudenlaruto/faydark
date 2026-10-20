@@ -1,0 +1,1576 @@
+name: Champions of Norrath (USA)
+# sha1 of the packed splat input (see tools/gen_config.py), not of the ELF itself.
+sha1: efc2f4c86dbe627b39d768daae8dc8add6a2341b
+options:
+  basename: SLUS_205.65
+  target_path: build/SLUS_205.65.packed
+  elf_path: build/SLUS_205.65.elf
+  base_path: ..
+  platform: ps2
+  compiler: EEGCC
+
+  gp_value: 0x004879F0
+  ld_gp_expression: main_LIT4_START + 0x7FF0
+
+  asm_path: asm
+  src_path: src
+  build_path: build
+  ld_script_path: linker_scripts/SLUS_205.65.ld
+  ld_dependencies: False
+  ld_wildcard_sections: True
+  ld_bss_contains_common: True
+  subalign: 4
+
+  create_asm_dependencies: False
+  find_file_boundaries: False
+  pair_rodata_to_text: False
+  migrate_rodata_to_functions: False
+  o_as_suffix: True
+
+  symbol_addrs_path:
+    - config/symbol_addrs.txt
+  undefined_funcs_auto_path: linker_scripts/undefined_funcs_auto.txt
+  undefined_syms_auto_path: linker_scripts/undefined_syms_auto.txt
+
+  string_encoding: ASCII
+  data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  named_regs_for_c_funcs: False
+  disasm_unknown: True
+
+  section_order:
+    - .text
+    - .vutext
+    - .ctors
+    - .dtors
+    - .reginfo
+    - .data
+    - .eh_frame
+    - .rodata
+    - .gcc_except_table
+    - .lit4
+    - .sdata
+    - .sbss
+    - .bss
+
+  auto_link_sections:
+    - .data
+    - .rodata
+    - .sdata
+    - .sbss
+    - .bss
+
+segments:
+  - name: main
+    type: code
+    start: 0x000000
+    vram: 0x00100000
+    subsegments:
+      - [0x000000, asm, main/start]  # 3 funcs
+      - [0x000258, asm, main/item]  # 39 funcs
+      - [0x008528, asm, main/Creature]  # 86 funcs
+      - [0x013CE0, asm, main/GameObject]  # 169 funcs
+      - [0x0357C0, asm, main/amx_BrowseRelocate]  # 27 funcs
+      - [0x038980, asm, main/amxAutoPropSetState]  # 126 funcs
+      - [0x03C528, asm, main/Light]  # 36 funcs
+      - [0x03EC40, asm, main/GameObject_2]  # 55 funcs
+      - [0x0440D8, asm, main/blockAllocInit]  # 26 funcs
+      - [0x044CB8, asm, main/Prop]  # 95 funcs
+      - [0x055FC0, asm, main/evalHermite3D]  # 71 funcs
+      - [0x05A900, asm, main/quaternionToMatrix]  # 12 funcs
+      - [0x05C038, asm, main/map]  # 13 funcs
+      - [0x05E1B8, asm, main/SkillDiseaseWeapons]  # 16 funcs
+      - [0x05EB80, asm, main/drawAddToList]  # 10 funcs
+      - [0x05FBE0, asm, main/static_initialization_and_destruction_0]  # 2 funcs
+      - [0x05FC08, asm, main/AnimationState]  # 42 funcs
+      - [0x0641A0, asm, main/initFile]  # 23 funcs
+      - [0x066548, cpp, main/lump_init]  # decompiled
+      - [0x066580, asm, main/lumpFind]  # 17 funcs
+      - [0x066F10, cpp, main/lump_size]  # decompiled
+      - [0x066F30, asm, main/ResourceMap]  # 2 funcs
+      - [0x066F98, asm, main/textRemoveText]  # 5 funcs
+      - [0x067538, asm, main/padInit]  # 12 funcs
+      - [0x068410, asm, main/modelDrawHalo]  # 43 funcs
+      - [0x06CE88, asm, main/cacheClear]  # 50 funcs
+      - [0x072AB8, asm, main/fontStringSize]  # 24 funcs
+      - [0x0745D8, asm, main/worldInitWorld]  # 71 funcs
+      - [0x07DDB0, asm, main/debugRecall]  # 12 funcs
+      - [0x080018, asm, main/ParticleDef]  # 57 funcs
+      - [0x087A58, asm, main/findCutDialog]  # 20 funcs
+      - [0x08E4A0, asm, main/vblankHandler]  # 43 funcs
+      - [0x091BD8, asm, main/floorGetSaveInfo]  # 6 funcs
+      - [0x092F38, asm, main/menuRun]  # 4 funcs
+      - [0x094150, asm, main/paramRunning]  # 1 funcs
+      - [0x094158, asm, main/ListSafeIterator]  # 14 funcs
+      - [0x0947D0, asm, main/Player]  # 77 funcs
+      - [0x0AC510, asm, main/inventoryLoad]  # 51 funcs
+      - [0x0B2028, asm, main/ShopDaemon]  # 46 funcs
+      - [0x0BC620, asm, main/displayQuestInfo]  # 21 funcs
+      - [0x0C1CC8, asm, main/hudMsgCallback]  # 51 funcs
+      - [0x0C8098, asm, main/runFrontEnd]  # 13 funcs
+      - [0x0CAA40, asm, main/drawCharacterCallBack]  # 50 funcs
+      - [0x0D12D8, asm, main/Trigger]  # 10 funcs
+      - [0x0D1B30, asm, main/playSoundForDlg]  # 21 funcs
+      - [0x0D39C0, asm, main/scriptGetGameState]  # 14 funcs
+      - [0x0D4088, asm, main/GutChunk]  # 91 funcs
+      - [0x0E6B30, asm, main/CloudGiant]  # 12 funcs
+      - [0x0E9BC0, asm, main/Demon]  # 9 funcs
+      - [0x0EB4E0, asm, main/LavaMonster]  # 14 funcs
+      - [0x0EE390, asm, main/Cat]  # 10 funcs
+      - [0x0EEF40, asm, main/Badger]  # 5 funcs
+      - [0x0EFEB0, asm, main/Critter]  # 9 funcs
+      - [0x0F19C0, asm, main/Generator]  # 7 funcs
+      - [0x0F2148, asm, main/Scorpion]  # 5 funcs
+      - [0x0F2F08, asm, main/Soul]  # 12 funcs
+      - [0x0F5050, asm, main/Ulthork]  # 6 funcs
+      - [0x0F62E8, asm, main/Ghoul]  # 6 funcs
+      - [0x0F76A0, asm, main/Nightmare]  # 5 funcs
+      - [0x0F7C60, asm, main/Mermaid]  # 4 funcs
+      - [0x0F8088, asm, main/SeaMonster]  # 7 funcs
+      - [0x0F8C08, asm, main/Innoruuk]  # 23 funcs
+      - [0x0FF820, asm, main/Froglock]  # 8 funcs
+      - [0x1011F8, asm, main/Gnome]  # 11 funcs
+      - [0x102678, asm, main/Cyclops]  # 11 funcs
+      - [0x103CF8, asm, main/Wraith]  # 10 funcs
+      - [0x105368, asm, main/AntQueen]  # 23 funcs
+      - [0x108D80, asm, main/Web]  # 43 funcs
+      - [0x10FF48, asm, main/FireBeetle]  # 16 funcs
+      - [0x1126C0, asm, main/Container]  # 132 funcs
+      - [0x11DF18, asm, main/AutoProp]  # 64 funcs
+      - [0x125708, asm, main/GothTrap]  # 20 funcs
+      - [0x126598, asm, main/Orc]  # 29 funcs
+      - [0x12BB10, asm, main/Goblin]  # 21 funcs
+      - [0x12F590, asm, main/Torch]  # 20 funcs
+      - [0x1313C8, asm, main/NPC]  # 17 funcs
+      - [0x1332A0, asm, main/Natasla]  # 4 funcs
+      - [0x133878, asm, main/Minion]  # 7 funcs
+      - [0x135478, asm, main/Arenabeast]  # 7 funcs
+      - [0x136B68, asm, main/Mummy]  # 29 funcs
+      - [0x13C330, asm, main/UndeadKnight]  # 13 funcs
+      - [0x13FA78, asm, main/VampireLord]  # 15 funcs
+      - [0x143868, asm, main/Skeleton]  # 22 funcs
+      - [0x147400, asm, main/WoodElfSoldier]  # 22 funcs
+      - [0x149FB0, asm, main/soundFlushCommandBuffer]  # 85 funcs
+      - [0x14FB08, asm, main/Ascii2Sjis]  # 2 funcs
+      - [0x14FCB0, asm, main/convertPointersToIndicies]  # 83 funcs
+      - [0x15C038, asm, main/MCA_Process]  # 10 funcs
+      - [0x15C8E4, asm, main/unk_0025C8E4]  # 0 funcs
+      - [0x15C8E8, asm, main/MegatileInst]  # 53 funcs
+      - [0x166EE8, asm, main/mtcInitialize]  # 6 funcs
+      - [0x1676B0, asm, main/kdtreeGo]  # 7 funcs
+      - [0x1686A8, asm, main/addpmlist]  # 14 funcs
+      - [0x16B3D8, asm, main/deprerotate]  # 6 funcs
+      - [0x16BE00, asm, main/Camera]  # 41 funcs
+      - [0x16FE88, asm, main/cvProcess]  # 1 funcs
+      - [0x1702D8, asm, main/Vehicle]  # 65 funcs
+      - [0x178480, asm, main/Line]  # 19 funcs
+      - [0x179CB8, asm, main/playerSelectionStart]  # 37 funcs
+      - [0x180A88, asm, main/Cthulu]  # 5 funcs
+      - [0x182128, asm, main/JumpGate]  # 22 funcs
+      - [0x184918, asm, main/LavaTractor]  # 10 funcs
+      - [0x184F20, asm, main/MaleDarkElf]  # 18 funcs
+      - [0x1898B0, asm, main/FireBomblet]  # 15 funcs
+      - [0x18B858, asm, main/Catapult]  # 8 funcs
+      - [0x18C548, asm, main/ShockProjectile]  # 13 funcs
+      - [0x18DA68, asm, main/StaticFire]  # 11 funcs
+      - [0x18F608, asm, main/SkillGroundPound]  # 10 funcs
+      - [0x190B20, asm, main/SkillCharge]  # 12 funcs
+      - [0x192178, asm, main/SkillDiseaseBolt]  # 14 funcs
+      - [0x1938C8, asm, main/SkillDiseaseTrail]  # 14 funcs
+      - [0x1955C0, asm, main/SkillDiseaseShield]  # 12 funcs
+      - [0x196930, asm, main/DiseaseCorpse]  # 6 funcs
+      - [0x197658, asm, main/SkillDarkness]  # 11 funcs
+      - [0x198360, asm, main/SkillConvertEnemy]  # 9 funcs
+      - [0x198D00, asm, main/SkillConvertUndead]  # 10 funcs
+      - [0x199758, asm, main/SkillCyclone]  # 12 funcs
+      - [0x19AA00, asm, main/SkillHarmTouch]  # 10 funcs
+      - [0x19B238, asm, main/SkillFireStorm]  # 16 funcs
+      - [0x19D288, asm, main/SpellDiseaseEffect]  # 2 funcs
+      - [0x19DB90, asm, main/FireArrowProjectile]  # 10 funcs
+      - [0x19E6A8, asm, main/ColdArrowProjectile]  # 12 funcs
+      - [0x19FE20, asm, main/SkillPoisonArrow]  # 12 funcs
+      - [0x1A0D58, asm, main/SkillMultiFire]  # 12 funcs
+      - [0x1A1E78, asm, main/ExplodeArrowProjectile]  # 12 funcs
+      - [0x1A2B38, asm, main/SkillArchery]  # 5 funcs
+      - [0x1A2CC8, asm, main/SkillFireFlares]  # 16 funcs
+      - [0x1A49F8, asm, main/SkillRiposte]  # 9 funcs
+      - [0x1A5138, asm, main/SkillBash]  # 13 funcs
+      - [0x1A5F70, asm, main/SkillBlessed]  # 14 funcs
+      - [0x1A7068, asm, main/SkillMinorHealing]  # 8 funcs
+      - [0x1A7488, asm, main/SkillAncestralCall]  # 14 funcs
+      - [0x1A86B0, asm, main/SkillSummonSkeleton]  # 12 funcs
+      - [0x1A9220, asm, main/SkillLightningWeapons]  # 10 funcs
+      - [0x1A9EB8, asm, main/SkillFireWeapons]  # 13 funcs
+      - [0x1AB548, asm, main/SkillColdWeapons]  # 12 funcs
+      - [0x1AC4F0, asm, main/SkillRoot]  # 11 funcs
+      - [0x1AD198, asm, main/SkillCriticalHit]  # 13 funcs
+      - [0x1ADE10, asm, main/SkillHolyShield]  # 10 funcs
+      - [0x1AE6B8, asm, main/SkillDodge]  # 5 funcs
+      - [0x1AE850, asm, main/SkillHealing]  # 10 funcs
+      - [0x1AF390, asm, main/SkillConeOfFrost]  # 10 funcs
+      - [0x1AFFA8, asm, main/SkillUndeadShield]  # 18 funcs
+      - [0x1B1460, asm, main/SkillHolyStrike]  # 14 funcs
+      - [0x1B2E70, asm, main/SkillShockOfFire]  # 6 funcs
+      - [0x1B3298, asm, main/SkillFrostStorm]  # 5 funcs
+      - [0x1B3700, asm, main/SkillHammerOfWrath]  # 16 funcs
+      - [0x1B5898, asm, main/SkillConeOfFire]  # 13 funcs
+      - [0x1B6B58, asm, main/SkillRegeneration]  # 7 funcs
+      - [0x1B6CA0, asm, main/SkillWizardBeam]  # 12 funcs
+      - [0x1B94D0, asm, main/SkillBlindingLight]  # 14 funcs
+      - [0x1BA1D8, asm, main/SkillRepulseUndead]  # 9 funcs
+      - [0x1BA788, asm, main/SkillDismissUndead]  # 13 funcs
+      - [0x1BBD78, asm, main/SkillShockOfFrost]  # 19 funcs
+      - [0x1BE1B8, asm, main/SkillLifeTap]  # 7 funcs
+      - [0x1BE410, asm, main/SkillPoisonRain]  # 12 funcs
+      - [0x1BF290, asm, main/Boat]  # 6 funcs
+      - [0x1BFBC0, asm, main/skirmishInit]  # 3 funcs
+      - [0x1BFBD8, asm, main/routeClear]  # 7 funcs
+      - [0x1C57E8, asm, main/SkillClericRoot]  # 11 funcs
+      - [0x1C6460, asm, main/SkillEntangle]  # 11 funcs
+      - [0x1C70D8, asm, main/SkillRangerCriticalHit]  # 13 funcs
+      - [0x1C7DB0, asm, main/SkillShieldBash]  # 13 funcs
+      - [0x1C8BC0, asm, main/SpellPlanarSteelEffect]  # 5 funcs
+      - [0x1C9A38, asm, main/SpellHornOmenEffect]  # 5 funcs
+      - [0x1CA440, asm, main/keyboardGetNextKey]  # 20 funcs
+      - [0x1CB4A0, asm, main/VIKeyboard]  # 12 funcs
+      - [0x1CC128, asm, main/PowerOffThread]  # 5 funcs
+      - [0x1CC2F0, asm, main/recievePacket]  # 18 funcs
+      - [0x1CD1E0, asm, main/startNewWorld]  # 28 funcs
+      - [0x1D0FF8, asm, main/GetRomName]  # 21 funcs
+      - [0x1D16E8, asm, main/sceGsResetGraph]  # 2 funcs
+      - [0x1D1888, asm, main/sceGsResetPath]  # 1 funcs
+      - [0x1D18F0, asm, main/checkModelVersion]  # 3 funcs
+      - [0x1D1D18, asm, main/sceGsPutDispEnv]  # 1 funcs
+      - [0x1D1DD8, asm, main/sceGszbufaddr]  # 1 funcs
+      - [0x1D1EA0, asm, main/sceGsSyncV]  # 1 funcs
+      - [0x1D1F38, asm, main/sceGsSyncPath]  # 1 funcs
+      - [0x1D2250, asm, main/sceGsSetDefDBuffDc]  # 1 funcs
+      - [0x1D2538, asm, main/sceGsSwapDBuffDc]  # 1 funcs
+      - [0x1D2598, asm, main/sceGsSetDefDrawEnv]  # 1 funcs
+      - [0x1D2780, asm, main/sceGsSetDefClear]  # 1 funcs
+      - [0x1D2888, asm, main/sceGsPutDrawEnv]  # 1 funcs
+      - [0x1D2970, asm, main/sceGsSetDefDrawEnv2]  # 1 funcs
+      - [0x1D2B50, asm, main/WaitDma]  # 19 funcs
+      - [0x1D3398, asm, main/send_to_iop]  # 30 funcs
+      - [0x1D4818, asm, main/DPRINT]  # 145 funcs
+      - [0x1D5560, asm, main/sceResetttyinit]  # 16 funcs
+      - [0x1D5930, asm, main/sceSDC]  # 6 funcs
+      - [0x1D5BB0, asm, main/QueryIntrContext]  # 9 funcs
+      - [0x1D5DE0, asm, main/topThread]  # 7 funcs
+      - [0x1D6230, asm, main/QueueInit]  # 7 funcs
+      - [0x1D6778, asm, main/kputchar]  # 8 funcs
+      - [0x1D7130, asm, main/set_sreg]  # 16 funcs
+      - [0x1D7908, asm, main/sceSifInitRpc]  # 24 funcs
+      - [0x1D8998, asm, main/sceFsIobSemaMK]  # 40 funcs
+      - [0x1DC0B0, asm, main/sceSifInitIopHeap]  # 11 funcs
+      - [0x1DC600, asm, main/lf_bind]  # 18 funcs
+      - [0x1DD360, asm, main/sceSifResetIop]  # 4 funcs
+      - [0x1DD640, asm, main/DIntr]  # 2 funcs
+      - [0x1DD6B0, asm, main/supplement_crt0]  # 10 funcs
+      - [0x1DD940, asm, main/setup]  # 6 funcs
+      - [0x1DDAC0, asm, main/Copy]  # 9 funcs
+      - [0x1DDD60, asm, main/setup_2]  # 5 funcs
+      - [0x1DDEA0, asm, main/SetT2]  # 36 funcs
+      - [0x1DF208, asm, main/InitAlarm]  # 6 funcs
+      - [0x1DF5F8, asm, main/sceSifInitRebootNotify]  # 5 funcs
+      - [0x1DF858, asm, main/sceDeci2Open]  # 12 funcs
+      - [0x1DFA90, asm, main/SetTLBHandler]  # 22 funcs
+      - [0x1E0320, asm, main/sceSdRemoteInit]  # 4 funcs
+      - [0x1E0800, asm, main/sceSdRemoteCallbackInit]  # 4 funcs
+      - [0x1E0B90, asm, main/sceMcInit]  # 27 funcs
+      - [0x1E2390, asm, main/sceCdCallback]  # 21 funcs
+      - [0x1E38E8, asm, main/sceCdRead]  # 1 funcs
+      - [0x1E3AC8, asm, main/sceCdReadIOPm]  # 1 funcs
+      - [0x1E3C20, asm, main/sceCdGetError]  # 1 funcs
+      - [0x1E3CB8, asm, main/sceCdSetTimeout]  # 2 funcs
+      - [0x1E3E60, asm, main/sceCdPowerOff]  # 1 funcs
+      - [0x1E3F18, asm, main/sceCdMmode]  # 1 funcs
+      - [0x1E3FE8, asm, main/sceCdReadClock]  # 1 funcs
+      - [0x1E40E0, asm, main/sceCdStInit]  # 10 funcs
+      - [0x1E45C0, asm, main/sceSifMInitRpc]  # 10 funcs
+      - [0x1E4E48, asm, main/CallRpc]  # 44 funcs
+      - [0x1E63D0, asm, main/lgKbdOpen]  # 24 funcs
+      - [0x1E7810, asm, main/get_time]  # 3 funcs
+      - [0x1E78D0, asm, main/GetAsciiCode]  # 3 funcs
+      - [0x1E7CE8, asm, main/setup_kbd_device]  # 44 funcs
+      - [0x1EAF50, asm, main/lgCodecInit]  # 8 funcs
+      - [0x1EB670, asm, main/min]  # 2 funcs
+      - [0x1EB690, asm, main/lgCodecGSMEncode]  # 4 funcs
+      - [0x1EB790, asm, main/gsm_create]  # 1 funcs
+      - [0x1EB7E0, asm, main/gsm_decode]  # 2 funcs
+      - [0x1EC298, asm, main/gsm_destroy]  # 1 funcs
+      - [0x1EC2C0, asm, main/gsm_encode]  # 3 funcs
+      - [0x1ECEE0, asm, main/Autocorrelation]  # 4 funcs
+      - [0x1ED9E0, asm, main/gsm_norm]  # 1 funcs
+      - [0x1EDAB8, asm, main/gsm_option]  # 1 funcs
+      - [0x1EDAE8, asm, main/RPE_grid_selection]  # 4 funcs
+      - [0x1EE650, asm, main/Calculation_of_the_LTP_parameters]  # 5 funcs
+      - [0x1EF5C8, asm, main/Decoding_of_the_coded_Log_Area_Ratios]  # 5 funcs
+      - [0x1F0860, asm, main/ceil]  # 1 funcs
+      - [0x1F0A70, asm, main/cos]  # 1 funcs
+      - [0x1F0B98, asm, main/floor]  # 1 funcs
+      - [0x1F0DB0, asm, main/isnan]  # 1 funcs
+      - [0x1F0DF0, asm, main/sin]  # 1 funcs
+      - [0x1F0F28, asm, main/atanf]  # 1 funcs
+      - [0x1F11B8, asm, main/ceilf]  # 1 funcs
+      - [0x1F1290, asm, main/cosf]  # 1 funcs
+      - [0x1F1368, asm, main/fabsf]  # 1 funcs
+      - [0x1F1390, asm, main/floorf]  # 1 funcs
+      - [0x1F1468, asm, main/sinf]  # 1 funcs
+      - [0x1F1550, asm, main/tanf]  # 1 funcs
+      - [0x1F15C8, asm, main/acos]  # 1 funcs
+      - [0x1F15E0, asm, main/atan2]  # 1 funcs
+      - [0x1F15F8, asm, main/fmod]  # 1 funcs
+      - [0x1F1610, asm, main/log]  # 1 funcs
+      - [0x1F1628, asm, main/log10]  # 1 funcs
+      - [0x1F1640, asm, main/pow]  # 1 funcs
+      - [0x1F1658, asm, main/sqrt]  # 1 funcs
+      - [0x1F1670, asm, main/acosf]  # 1 funcs
+      - [0x1F1688, asm, main/atan2f]  # 1 funcs
+      - [0x1F16A0, asm, main/expf]  # 1 funcs
+      - [0x1F16B8, asm, main/fmodf]  # 1 funcs
+      - [0x1F16D0, asm, main/powf]  # 1 funcs
+      - [0x1F16E8, asm, main/ieee754_acos]  # 1 funcs
+      - [0x1F1E10, asm, main/ieee754_atan2]  # 1 funcs
+      - [0x1F2150, asm, main/ieee754_fmod]  # 1 funcs
+      - [0x1F2570, asm, main/ieee754_log]  # 1 funcs
+      - [0x1F2B78, asm, main/ieee754_log10]  # 1 funcs
+      - [0x1F2D28, asm, main/ieee754_pow]  # 1 funcs
+      - [0x1F3C78, asm, main/ieee754_rem_pio2]  # 1 funcs
+      - [0x1F4230, asm, main/ieee754_sqrt]  # 1 funcs
+      - [0x1F4550, asm, main/ieee754_acosf]  # 1 funcs
+      - [0x1F4978, asm, main/ieee754_atan2f]  # 1 funcs
+      - [0x1F4B58, asm, main/ieee754_expf]  # 1 funcs
+      - [0x1F4DB0, asm, main/ieee754_fmodf]  # 1 funcs
+      - [0x1F4F80, asm, main/ieee754_powf]  # 1 funcs
+      - [0x1F5760, asm, main/ieee754_rem_pio2f]  # 1 funcs
+      - [0x1F5B10, asm, main/ieee754_sqrtf]  # 1 funcs
+      - [0x1F5BE0, asm, main/kernel_cos]  # 1 funcs
+      - [0x1F5EB8, asm, main/kernel_rem_pio2]  # 1 funcs
+      - [0x1F6A08, asm, main/kernel_sin]  # 1 funcs
+      - [0x1F6C40, asm, main/kernel_cosf]  # 1 funcs
+      - [0x1F6D90, asm, main/kernel_rem_pio2f]  # 1 funcs
+      - [0x1F75F8, asm, main/kernel_sinf]  # 1 funcs
+      - [0x1F7700, asm, main/kernel_tanf]  # 1 funcs
+      - [0x1F7988, asm, main/atan]  # 1 funcs
+      - [0x1F7E50, asm, main/fabs]  # 1 funcs
+      - [0x1F7E88, asm, main/scalbn]  # 1 funcs
+      - [0x1F8070, asm, main/scalbnf]  # 1 funcs
+      - [0x1F8138, asm, main/copysign]  # 1 funcs
+      - [0x1F8180, asm, main/copysignf]  # 1 funcs
+      - [0x1F81C0, asm, main/muldi3]  # 1 funcs
+      - [0x1F8238, asm, main/divdi3]  # 1 funcs
+      - [0x1F88D0, asm, main/moddi3]  # 1 funcs
+      - [0x1F8F60, asm, main/udivdi3]  # 1 funcs
+      - [0x1F94E0, asm, main/umoddi3]  # 1 funcs
+      - [0x1F9A48, asm, main/floatdidf]  # 1 funcs
+      - [0x1F9AF0, asm, main/floatdisf]  # 1 funcs
+      - [0x1F9BD8, asm, main/fixunsdfdi]  # 1 funcs
+      - [0x1F9CF0, asm, main/fixunssfdi]  # 1 funcs
+      - [0x1F9E18, asm, main/fixsfdi]  # 1 funcs
+      - [0x1F9E58, asm, main/do_global_dtors]  # 3 funcs
+      - [0x1F9FE0, asm, main/pure_virtual]  # 1 funcs
+      - [0x1F9FF8, asm, main/default_terminate]  # 30 funcs
+      - [0x1FB320, asm, main/fptodp]  # 1 funcs
+      - [0x1FB360, asm, main/fpadd_parts]  # 3 funcs
+      - [0x1FB680, asm, main/dpmul]  # 1 funcs
+      - [0x1FB908, asm, main/dpdiv]  # 1 funcs
+      - [0x1FBA48, asm, main/dpcmp]  # 1 funcs
+      - [0x1FBA98, asm, main/litodp]  # 1 funcs
+      - [0x1FBB50, asm, main/dptoli]  # 1 funcs
+      - [0x1FBBF0, asm, main/make_dp]  # 1 funcs
+      - [0x1FBC20, asm, main/dptofp]  # 1 funcs
+      - [0x1FBC74, asm, main/unk_002FBC74]  # 0 funcs
+      - [0x1FBC78, asm, main/dptoul]  # 1 funcs
+      - [0x1FBD18, asm, main/decode_uleb128]  # 19 funcs
+      - [0x1FD2A8, asm, main/user_type_info]  # 16 funcs
+      - [0x1FE0A8, asm, main/type_info]  # 31 funcs
+      - [0x1FEC60, asm, main/builtin_new]  # 1 funcs
+      - [0x1FED78, asm, main/builtin_vec_new]  # 1 funcs
+      - [0x1FEDF0, asm, main/builtin_delete]  # 1 funcs
+      - [0x1FEE10, asm, main/builtin_vec_delete]  # 1 funcs
+      - [0x1FEE30, asm, main/exception]  # 18 funcs
+      - [0x1FF4A8, asm, main/unpack_f]  # 1 funcs
+      - [0x1FF508, asm, main/make_fp]  # 1 funcs
+      - [0x1FF538, asm, main/pack_d]  # 1 funcs
+      - [0x1FF610, asm, main/unpack_d]  # 1 funcs
+      - [0x1FF6D0, asm, main/fpcmp_parts_d]  # 1 funcs
+      - [0x1FF7F0, asm, main/set_new_handler]  # 1 funcs
+      - [0x1FF808, asm, main/pack_f]  # 1 funcs
+      - [0x1FF8BC, asm, main/unk_002FF8BC]  # 0 funcs
+      - [0x1FF8C0, asm, main/abort]  # 1 funcs
+      - [0x1FF8D8, asm, main/atexit]  # 1 funcs
+      - [0x1FF978, asm, main/atof]  # 1 funcs
+      - [0x1FF990, asm, main/atoi]  # 1 funcs
+      - [0x1FF9B8, asm, main/atol]  # 1 funcs
+      - [0x1FF9D8, asm, main/calloc]  # 1 funcs
+      - [0x1FFA40, asm, main/calloc_r]  # 1 funcs
+      - [0x1FFAF4, asm, main/unk_002FFAF4]  # 0 funcs
+      - [0x1FFAF8, asm, main/errno]  # 1 funcs
+      - [0x1FFB08, asm, main/exit]  # 1 funcs
+      - [0x1FFBB8, asm, main/fclose]  # 1 funcs
+      - [0x1FFCB8, asm, main/fdopen_r]  # 2 funcs
+      - [0x1FFDE8, asm, main/fflush]  # 1 funcs
+      - [0x1FFF00, asm, main/fgetc]  # 1 funcs
+      - [0x1FFF48, asm, main/fileno]  # 1 funcs
+      - [0x1FFF98, asm, main/std]  # 6 funcs
+      - [0x200238, asm, main/sflags]  # 1 funcs
+      - [0x2002F0, asm, main/fopen_r]  # 2 funcs
+      - [0x2003F8, asm, main/fprintf]  # 1 funcs
+      - [0x200450, asm, main/fputc]  # 1 funcs
+      - [0x2004E8, asm, main/fread]  # 1 funcs
+      - [0x200608, asm, main/free_r]  # 2 funcs
+      - [0x200A70, asm, main/fseek]  # 1 funcs
+      - [0x200F20, asm, main/fstat_r]  # 1 funcs
+      - [0x200F80, asm, main/ftell]  # 1 funcs
+      - [0x201088, asm, main/fwalk]  # 1 funcs
+      - [0x201120, asm, main/fwrite]  # 1 funcs
+      - [0x2011A4, asm, main/unk_003011A4]  # 0 funcs
+      - [0x2011A8, asm, main/index]  # 1 funcs
+      - [0x2011C0, asm, main/smakebuf]  # 1 funcs
+      - [0x201318, asm, main/memalign]  # 1 funcs
+      - [0x201380, asm, main/memalign_r]  # 1 funcs
+      - [0x201548, asm, main/malloc]  # 2 funcs
+      - [0x2015E8, asm, main/malloc_extend_top]  # 6 funcs
+      - [0x202270, asm, main/malloc_lock]  # 2 funcs
+      - [0x202340, asm, main/mallinfo]  # 5 funcs
+      - [0x202410, asm, main/open_r]  # 1 funcs
+      - [0x202470, asm, main/perror_r]  # 2 funcs
+      - [0x202500, asm, main/printf_r]  # 2 funcs
+      - [0x2025D0, asm, main/qsort]  # 1 funcs
+      - [0x202FC0, asm, main/srand]  # 2 funcs
+      - [0x203040, asm, main/realloc]  # 1 funcs
+      - [0x2030A8, asm, main/realloc_r]  # 1 funcs
+      - [0x203648, asm, main/lflush]  # 2 funcs
+      - [0x203800, asm, main/rewind]  # 1 funcs
+      - [0x203838, asm, main/srget]  # 1 funcs
+      - [0x203880, asm, main/sbrk_r]  # 3 funcs
+      - [0x203998, asm, main/init_signal_r]  # 8 funcs
+      - [0x203C80, asm, main/kill_r]  # 2 funcs
+      - [0x203CF8, asm, main/snprintf_r]  # 2 funcs
+      - [0x203E30, asm, main/sprintf_r]  # 2 funcs
+      - [0x203F48, asm, main/eofread]  # 2 funcs
+      - [0x203FF8, asm, main/sread]  # 4 funcs
+      - [0x204168, asm, main/strcasecmp]  # 5 funcs
+      - [0x204758, asm, main/strdup]  # 1 funcs
+      - [0x204778, asm, main/strdup_r]  # 1 funcs
+      - [0x2047E8, asm, main/strerror]  # 2 funcs
+      - [0x204E38, asm, main/strlwr]  # 1 funcs
+      - [0x204E88, asm, main/strncasecmp]  # 3 funcs
+      - [0x2052D8, asm, main/strrchr]  # 1 funcs
+      - [0x205328, asm, main/strstr]  # 1 funcs
+      - [0x2053B0, asm, main/strtod_r]  # 3 funcs
+      - [0x206318, asm, main/strtok]  # 1 funcs
+      - [0x206338, asm, main/strtok_r]  # 1 funcs
+      - [0x206400, asm, main/strtol_r]  # 2 funcs
+      - [0x206668, asm, main/strtoul_r]  # 2 funcs
+      - [0x2068C8, asm, main/strupr]  # 1 funcs
+      - [0x206918, asm, main/tolower]  # 1 funcs
+      - [0x206938, asm, main/toupper]  # 1 funcs
+      - [0x206958, asm, main/user_strerror]  # 1 funcs
+      - [0x206960, asm, main/sprint]  # 6 funcs
+      - [0x2083E8, asm, main/svfscanf]  # 2 funcs
+      - [0x209178, asm, main/vprintf]  # 1 funcs
+      - [0x2091A0, asm, main/vsprintf]  # 2 funcs
+      - [0x209250, asm, main/swbuf]  # 1 funcs
+      - [0x209360, asm, main/write_r]  # 1 funcs
+      - [0x2093C0, asm, main/swsetup]  # 1 funcs
+      - [0x2094D0, asm, main/close_r]  # 1 funcs
+      - [0x209528, asm, main/quorem]  # 2 funcs
+      - [0x20A9C0, asm, main/fiprintf]  # 1 funcs
+      - [0x20AA18, asm, main/fputs]  # 1 funcs
+      - [0x20AA68, asm, main/sfvwrite]  # 1 funcs
+      - [0x20AE48, asm, main/setlocale_r]  # 4 funcs
+      - [0x20AF30, asm, main/lseek_r]  # 1 funcs
+      - [0x20AF90, asm, main/malloc_update_mallinfo]  # 2 funcs
+      - [0x20B118, asm, main/mallopt_r]  # 1 funcs
+      - [0x20B1E8, asm, main/malloc_stats_r]  # 1 funcs
+      - [0x20B2E0, asm, main/mbtowc_r]  # 2 funcs
+      - [0x20B3F8, asm, main/Balloc]  # 17 funcs
+      - [0x20C410, asm, main/read_r]  # 1 funcs
+      - [0x20C470, asm, main/isinf]  # 1 funcs
+      - [0x20C4B8, asm, main/submore]  # 2 funcs
+      - [0x20C728, asm, main/sprint_2]  # 4 funcs
+      - [0x20D498, asm, main/GameObject_3]  # 669 funcs
+      - { start: 0x21B510, type: textbin, name: main/vutext, linker_section: .vutext }
+      - { start: 0x21F250, type: databin, name: main/ctors, linker_section: .ctors }
+      - { start: 0x21F3EC, type: databin, name: main/dtors, linker_section: .dtors }
+      - { start: 0x21F420, type: databin, name: main/reginfo, linker_section: .reginfo_data }
+      - [0x21F480, data, main/data]
+      - { start: 0x353970, type: databin, name: main/eh_frame, linker_section: .eh_frame }
+      - [0x354300, rodata, main/rodata]
+      - { start: 0x37F800, type: databin, name: main/gcc_except_table, linker_section: .gcc_except_table, linker_section_order: .gcc_except_table }
+      - [0x37FA00, lit4, main/lit4]
+      - [0x383200, sdata, main/sdata]
+
+  - name: sbss
+    type: code
+    start: 0x3867E8
+    vram: 0x00486800
+    bss_size: 0x600
+    subsegments:
+      - { type: sbss, vram: 0x00486800, name: main/sbss }
+
+  - name: bss
+    type: code
+    start: 0x3867E8
+    vram: 0x00486E00
+    bss_size: 0x463D1C
+    subsegments:
+      - { type: bss, vram: 0x00486E00, name: main/bss }
+
+  - name: srsctors
+    type: code
+    start: 0x3867E8
+    vram: 0x008EAB1C
+    subsegments:
+      - { start: 0x3867E8, type: databin, name: srs/srsctors, linker_section: .srsctors }
+      - { start: 0x386824, type: databin, name: srs/srsdtors, linker_section: .srsdtors }
+
+  - name: COMMON
+    type: code
+    start: 0x386840
+    vram: 0x008EAB78
+    bss_size: 0x1DA4
+    subsegments:
+      - { type: bss, vram: 0x008EAB78, name: main/common }
+
+  - name: srs
+    type: code
+    start: 0x386840
+    vram: 0x01000000
+    subsegments:
+      - { start: 0x386840, type: data, name: srs/data_srsstart, linker_section_order: .text }  # 1 objects
+      - [0x3869DC, asm, srs/unk_0100019C]  # 0 funcs
+      - [0x3869E0, asm, srs/VIGetFeatureFlags]  # 2 funcs
+      - [0x386A00, asm, srs/VISpellEffect]  # 9 funcs
+      - [0x3870C8, asm, srs/VICdStreamInit]  # 9 funcs
+      - [0x387420, asm, srs/Base_ByteStream]  # 24 funcs
+      - [0x388468, asm, srs/BlockAllocator]  # 5 funcs
+      - [0x3886E8, asm, srs/VIFile]  # 9 funcs
+      - [0x388DF8, asm, srs/VISpellEffectSystem]  # 24 funcs
+      - [0x389968, asm, srs/audioDecEndPut]  # 15 funcs
+      - [0x38A2F0, asm, srs/TcpConnection]  # 11 funcs
+      - [0x38AEE8, asm, srs/VIFlatFile]  # 17 funcs
+      - [0x38B948, asm, srs/VISphere]  # 3 funcs
+      - [0x38BBC8, asm, srs/bandwidth_process]  # 12 funcs
+      - [0x38C008, asm, srs/TcpManager]  # 15 funcs
+      - [0x38C8F0, asm, srs/VIFloraSprite]  # 12 funcs
+      - [0x38CCA0, asm, srs/VISplashFxProcess]  # 6 funcs
+      - [0x38D858, asm, srs/VIFlyCamera]  # 13 funcs
+      - [0x38E710, asm, srs/VISprite]  # 11 funcs
+      - [0x38E9A0, asm, srs/Base_BlockAllocator]  # 4 funcs
+      - [0x38EBA0, asm, srs/xmlNewNs]  # 130 funcs
+      - [0x398438, asm, srs/VIFont]  # 14 funcs
+      - [0x398AF0, asm, srs/VIStaticLighting]  # 4 funcs
+      - [0x398C48, asm, srs/buffer_readm]  # 82 funcs
+      - [0x39B440, asm, srs/pqdownheap]  # 18 funcs
+      - [0x39D8D8, asm, srs/VIFrustum]  # 9 funcs
+      - [0x39DE58, asm, srs/VIStation]  # 14 funcs
+      - [0x39EF38, asm, srs/Clock]  # 7 funcs
+      - [0x39F0E0, asm, srs/uassertf]  # 3 funcs
+      - [0x39F228, asm, srs/VIGetGameCode]  # 2 funcs
+      - [0x39F260, asm, srs/VIStreamAudioSprite]  # 15 funcs
+      - [0x39FB90, asm, srs/close_key_t_cmp]  # 10 funcs
+      - [0x39FFF8, asm, srs/get_errno_constant]  # 4 funcs
+      - [0x3A0120, asm, srs/VIGameOptions]  # 13 funcs
+      - [0x3A03C8, asm, srs/VIString]  # 50 funcs
+      - [0x3A1818, asm, srs/compress]  # 2 funcs
+      - [0x3A1968, asm, srs/uncompress]  # 1 funcs
+      - [0x3A1A08, asm, srs/ClearVRAM]  # 1 funcs
+      - [0x3A1CD8, asm, srs/VIStringTable]  # 10 funcs
+      - [0x3A2678, asm, srs/Base_CConfig]  # 5 funcs
+      - [0x3A2C88, asm, srs/unet_startup_thread]  # 12 funcs
+      - [0x3A3358, asm, srs/VIGroupSprite]  # 12 funcs
+      - [0x3A4560, asm, srs/VITCPSocket2]  # 15 funcs
+      - [0x3A4B98, asm, srs/connection_init]  # 102 funcs
+      - [0x3AAFA0, asm, srs/Plat_Unicode_Blocks_Mapping]  # 5 funcs
+      - [0x3ACF68, asm, srs/VIGUIButton]  # 6 funcs
+      - [0x3AD1C8, asm, srs/VITrailFx]  # 17 funcs
+      - [0x3ADF00, asm, srs/connection_send_uns8]  # 5 funcs
+      - [0x3AE198, asm, srs/Plat_Unicode_CharDataMap]  # 9 funcs
+      - [0x3AF478, asm, srs/VIGUIComboBox]  # 12 funcs
+      - [0x3B0480, asm, srs/VIUDPSocket]  # 12 funcs
+      - [0x3B0DC0, asm, srs/RealmService_MatchGameAttrsImp]  # 31 funcs
+      - [0x3B27B0, asm, srs/VIGUIDataModel]  # 7 funcs
+      - [0x3B2888, asm, srs/VIUI]  # 42 funcs
+      - [0x3B6460, asm, srs/RealmService_MatchGameAttrs]  # 26 funcs
+      - [0x3B6F2C, asm, srs/unk_010306EC]  # 0 funcs
+      - [0x3B6F30, asm, srs/VIGUIDialog]  # 16 funcs
+      - [0x3B7878, asm, srs/GetUISound]  # 1 funcs
+      - [0x3B78A8, asm, srs/crc32]  # 2 funcs
+      - [0x3B7A54, asm, srs/unk_01031214]  # 0 funcs
+      - [0x3B7A58, asm, srs/VIGUIObject]  # 43 funcs
+      - [0x3B8558, asm, srs/VIUITextScroll]  # 7 funcs
+      - [0x3B8AA0, asm, srs/Plat_Unicode]  # 11 funcs
+      - [0x3BA4C0, asm, srs/VIGUIPageBuilder]  # 17 funcs
+      - [0x3BC6C8, asm, srs/GetUITexture]  # 1 funcs
+      - [0x3BC700, asm, srs/xmlDebugDumpDtdNode]  # 21 funcs
+      - [0x3C0DF0, asm, srs/uns16_cmp]  # 3 funcs
+      - [0x3C0E90, asm, srs/VIGUIPage]  # 33 funcs
+      - [0x3C2770, asm, srs/VIUIWindow]  # 38 funcs
+      - [0x3C62D0, asm, srs/deflateInit2]  # 14 funcs
+      - [0x3C8790, asm, srs/xmlSaveUri]  # 21 funcs
+      - [0x3CCAF0, asm, srs/VIGUIStringDataModel]  # 8 funcs
+      - [0x3CCCC8, asm, srs/pf_mask]  # 5 funcs
+      - [0x3CCE00, asm, srs/usocket_create_socket]  # 16 funcs
+      - [0x3CDBD8, asm, srs/VIGUIText]  # 17 funcs
+      - [0x3CE7C8, asm, srs/VIVect2]  # 5 funcs
+      - [0x3CE918, asm, srs/drdp_crc]  # 3 funcs
+      - [0x3CEB68, asm, srs/VIUSocketRecvThread]  # 8 funcs
+      - [0x3CF660, asm, srs/VIGUITextureSet]  # 3 funcs
+      - [0x3CF678, asm, srs/drdp_process_icmp]  # 1 funcs
+      - [0x3CF788, asm, srs/utime_get_ms]  # 2 funcs
+      - [0x3CF798, asm, srs/VIGUIToggleButton]  # 5 funcs
+      - [0x3CF918, asm, srs/VIVect3D]  # 7 funcs
+      - [0x3CFF00, asm, srs/drdp_assign_endpoint_block_master]  # 108 funcs
+      - [0x3D4D00, asm, srs/UTF8_charValid]  # 21 funcs
+      - [0x3D5A08, asm, srs/VIGUIToggleDataModel]  # 6 funcs
+      - [0x3D5AA0, asm, srs/VIVect3]  # 7 funcs
+      - [0x3D5D70, asm, srs/xmlGetUTF8Char]  # 27 funcs
+      - [0x3D8710, asm, srs/Base]  # 30 funcs
+      - [0x3DA1B0, asm, srs/VIHashResourceID_Icon]  # 2 funcs
+      - [0x3DA30C, asm, srs/unk_01053ACC]  # 0 funcs
+      - [0x3DA310, asm, srs/endpoint_create]  # 35 funcs
+      - [0x3DBDD8, asm, srs/xmlNewElementContent]  # 80 funcs
+      - [0x3E3520, asm, srs/VIHSpriteAnim]  # 19 funcs
+      - [0x3E3AB0, asm, srs/xmlAddEntity]  # 19 funcs
+      - [0x3E5428, asm, srs/VIActorFilter]  # 4 funcs
+      - [0x3E5478, asm, srs/VIHSprite]  # 82 funcs
+      - [0x3EAE80, asm, srs/VIVect4D]  # 5 funcs
+      - [0x3EB400, asm, srs/xmlGenericErrorDefaultFunc]  # 8 funcs
+      - [0x3EC128, asm, srs/VIActor]  # 3 funcs
+      - [0x3EC268, asm, srs/VIIconDefinition]  # 6 funcs
+      - [0x3EC81C, asm, srs/unk_01065FDC]  # 0 funcs
+      - [0x3EC820, asm, srs/VIAssertf]  # 3 funcs
+      - [0x3EC9E0, asm, srs/VILanguage]  # 5 funcs
+      - [0x3ECB10, asm, srs/VIVect4]  # 6 funcs
+      - [0x3ECD78, asm, srs/VIAtmosphere]  # 33 funcs
+      - [0x3F2268, asm, srs/VILauncher]  # 18 funcs
+      - [0x3F2F04, asm, srs/unk_0106C6C4]  # 0 funcs
+      - [0x3F2F08, asm, srs/GenericAPI_GenericAPICore]  # 7 funcs
+      - [0x3F4160, asm, srs/VIBattleMusic]  # 10 funcs
+      - [0x3F4848, asm, srs/VILightning]  # 19 funcs
+      - [0x3F65F4, asm, srs/unk_0106FDB4]  # 0 funcs
+      - [0x3F65F8, asm, srs/GenericAPI_GenericConnection]  # 8 funcs
+      - [0x3F7478, asm, srs/VIBBox]  # 20 funcs
+      - [0x3F8D68, asm, srs/VILList]  # 20 funcs
+      - [0x3F9230, asm, srs/GenericAPI_GenericMessage]  # 3 funcs
+      - [0x3F9280, asm, srs/VILoader]  # 23 funcs
+      - [0x3FA1C0, asm, srs/VIWadFile]  # 10 funcs
+      - [0x3FA5B0, asm, srs/gz_open]  # 21 funcs
+      - [0x3FC3F0, asm, srs/VIBRect]  # 13 funcs
+      - [0x3FCB28, asm, srs/VILODSprite]  # 11 funcs
+      - [0x3FD320, asm, srs/VIWalkCamera]  # 21 funcs
+      - [0x3FF290, asm, srs/xmlHashAddEntry3]  # 18 funcs
+      - [0x3FFFA0, asm, srs/VICameraEffect]  # 14 funcs
+      - [0x400778, asm, srs/VIWalkControl]  # 38 funcs
+      - [0x403DB8, asm, srs/htmlCurrentChar]  # 51 funcs
+      - [0x40C118, asm, srs/VICamera]  # 10 funcs
+      - [0x40DBA8, asm, srs/VIWidget]  # 27 funcs
+      - [0x40EF58, asm, srs/htmlGetMetaEncoding]  # 12 funcs
+      - [0x4109A8, asm, srs/VICapsule]  # 1 funcs
+      - [0x410BD0, asm, srs/VIMatrix33]  # 24 funcs
+      - [0x4119C8, asm, srs/VICollBuffer]  # 18 funcs
+      - [0x4124D8, asm, srs/buffer_read_ip_header]  # 2 funcs
+      - [0x412778, asm, srs/VIClipper]  # 3 funcs
+      - [0x412AA8, asm, srs/VIMatrix44D]  # 44 funcs
+      - [0x418E48, asm, srs/VICollide]  # 43 funcs
+      - [0x41DA88, asm, srs/inflate_blocks_new]  # 6 funcs
+      - [0x41E980, asm, srs/VIClipStack]  # 15 funcs
+      - [0x41FF18, asm, srs/VIMatrix44]  # 34 funcs
+      - [0x421B90, asm, srs/VIWindowManager]  # 7 funcs
+      - [0x421F18, asm, srs/inflate_codes]  # 3 funcs
+      - [0x4227C8, asm, srs/VICollRay]  # 9 funcs
+      - [0x422F18, asm, srs/VIWndMcErr]  # 41 funcs
+      - [0x426650, asm, srs/VIWndCombo]  # 10 funcs
+      - [0x426918, asm, srs/inflate_fast]  # 1 funcs
+      - [0x426D78, asm, srs/VICollSphere]  # 4 funcs
+      - [0x427178, asm, srs/VINameSprite]  # 17 funcs
+      - [0x427B58, asm, srs/VIWndConnect]  # 13 funcs
+      - [0x4295A0, asm, srs/inflateInit2]  # 8 funcs
+      - [0x429FC8, asm, srs/VINetworkStatus]  # 4 funcs
+      - [0x42A248, asm, srs/huft_build]  # 4 funcs
+      - [0x42ABB8, asm, srs/VICSFFile]  # 7 funcs
+      - [0x42B5D8, asm, srs/VIObjFile]  # 62 funcs
+      - [0x42E0A0, asm, srs/VIWndDnas]  # 10 funcs
+      - [0x42EE18, asm, srs/inflate_flush]  # 1 funcs
+      - [0x42EF88, asm, srs/VICSpriteCust]  # 10 funcs
+      - [0x4302F8, asm, srs/VIParticleSprite]  # 10 funcs
+      - [0x431008, asm, srs/VIWndEdit]  # 30 funcs
+      - [0x4341D0, asm, srs/IPAddress]  # 2 funcs
+      - [0x434258, asm, srs/VICSprite]  # 46 funcs
+      - [0x439870, asm, srs/VIParticleAttributes]  # 79 funcs
+      - [0x43B828, asm, srs/VIWndEula]  # 12 funcs
+      - [0x43C1D0, asm, srs/setLoadImageTagsYX]  # 10 funcs
+      - [0x43C648, asm, srs/VICylinder]  # 1 funcs
+      - [0x43C788, asm, srs/VIParticleEmitter]  # 53 funcs
+      - [0x43F840, asm, srs/VIWndGenericRenderer]  # 45 funcs
+      - [0x445510, asm, srs/initEzNetCnf]  # 8 funcs
+      - [0x445A08, asm, srs/VIDictionary]  # 9 funcs
+      - [0x445CB0, asm, srs/VIPickSegment]  # 10 funcs
+      - [0x4460E8, asm, srs/VIWndLegal]  # 8 funcs
+      - [0x446270, asm, srs/ezNetCtlSetProperties]  # 9 funcs
+      - [0x4467E8, asm, srs/VIColorBuffer]  # 10 funcs
+      - [0x447120, asm, srs/VIPlaneD]  # 3 funcs
+      - [0x447760, asm, srs/VIWndMessage]  # 12 funcs
+      - [0x447F48, asm, srs/xmlListCreate]  # 27 funcs
+      - [0x448DB8, asm, srs/VIConsole]  # 4 funcs
+      - [0x449548, asm, srs/VIPlane]  # 5 funcs
+      - [0x449970, asm, srs/VIWnd]  # 13 funcs
+      - [0x449E80, asm, srs/ll_remove]  # 7 funcs
+      - [0x449FD0, asm, srs/VIPointLight]  # 9 funcs
+      - [0x44A640, asm, srs/VIWndOptions]  # 19 funcs
+      - [0x44CC60, asm, srs/Base_MD5]  # 27 funcs
+      - [0x4506A0, asm, srs/VIFile_2]  # 30 funcs
+      - [0x451DC8, asm, srs/VIPointSprite]  # 10 funcs
+      - [0x452410, asm, srs/VIWndPatcher]  # 12 funcs
+      - [0x453520, asm, srs/message_list_contains_type_seqnum]  # 2 funcs
+      - [0x453628, asm, srs/VIQuatD]  # 13 funcs
+      - [0x454778, asm, srs/message_destroy_buffer]  # 25 funcs
+      - [0x454CB0, asm, srs/VIMaterial]  # 31 funcs
+      - [0x456400, asm, srs/VIQuat]  # 13 funcs
+      - [0x456D94, asm, srs/unk_010D0554]  # 0 funcs
+      - [0x456D98, asm, srs/VIMatrix44_2]  # 13 funcs
+      - [0x457498, asm, srs/VIQueryTriList]  # 8 funcs
+      - [0x457A30, asm, srs/VIWndReadMessage]  # 12 funcs
+      - [0x457EF0, asm, srs/RealmService_NotifyAddBanAvatar]  # 24 funcs
+      - [0x459528, asm, srs/VIMemCardStatus]  # 22 funcs
+      - [0x45A950, asm, srs/VIRadialFloraSystem]  # 16 funcs
+      - [0x45C650, asm, srs/VIWndSplash]  # 12 funcs
+      - [0x45D8F0, asm, srs/xmlGetFeature]  # 50 funcs
+      - [0x4630C8, asm, srs/VIMovieStartup]  # 3 funcs
+      - [0x463358, asm, srs/VIWndStationLogin]  # 8 funcs
+      - [0x463C58, asm, srs/xmlPopInput]  # 117 funcs
+      - [0x4801E0, asm, srs/VIEEDebugVU0Memory]  # 11 funcs
+      - [0x480578, asm, srs/VIRaster]  # 5 funcs
+      - [0x4811F8, asm, srs/VIWorld]  # 44 funcs
+      - [0x4853E0, asm, srs/Base_2]  # 3 funcs
+      - [0x485478, asm, srs/VIPad]  # 9 funcs
+      - [0x485BA0, asm, srs/VIRasterTess]  # 6 funcs
+      - [0x4869D0, asm, srs/VIWorldTree]  # 4 funcs
+      - [0x486B28, asm, srs/playPssInit]  # 10 funcs
+      - [0x487928, asm, srs/VIPrimBuffer]  # 31 funcs
+      - [0x489708, asm, srs/VIRealmInterface]  # 33 funcs
+      - [0x48FC78, asm, srs/VIXMLCallbackData]  # 17 funcs
+      - [0x490088, asm, srs/fcntl]  # 2 funcs
+      - [0x490128, asm, srs/VIRaster_2]  # 166 funcs
+      - [0x49B428, asm, srs/VIRect]  # 13 funcs
+      - [0x49B960, asm, srs/VIZone]  # 67 funcs
+      - [0x4A0668, asm, srs/RealmService_RealmGatewayAPICore]  # 10 funcs
+      - [0x4A3BC0, asm, srs/VIRaster_3]  # 7 funcs
+      - [0x4A5728, asm, srs/VIHashRefID]  # 1 funcs
+      - [0x4A5778, asm, srs/VIZoneRoom]  # 11 funcs
+      - [0x4A5E30, asm, srs/RealmService_RealmGatewayAPI]  # 47 funcs
+      - [0x4AAE58, asm, srs/VISoundDevice]  # 62 funcs
+      - [0x4AD968, asm, srs/VIZoneTree]  # 4 funcs
+      - [0x4ADAB0, asm, srs/RealmService_ReqGetEncryptionKey]  # 90 funcs
+      - [0x4B2AF0, asm, srs/VISurface]  # 13 funcs
+      - [0x4B3438, asm, srs/VIHashResourceID]  # 1 funcs
+      - [0x4B3488, asm, srs/vlist_insert]  # 16 funcs
+      - [0x4B3A00, asm, srs/RealmService_ResGetEncryptionKey]  # 91 funcs
+      - [0x4B8830, asm, srs/VIEESurfCache]  # 19 funcs
+      - [0x4BA5C8, asm, srs/vset_init]  # 7 funcs
+      - [0x4BA7A0, asm, srs/run_length_encode]  # 2 funcs
+      - [0x4BAA18, asm, srs/VITimeOfDay]  # 9 funcs
+      - [0x4BB040, asm, srs/VIRFont]  # 27 funcs
+      - [0x4BCAD8, asm, srs/vtree_validate_bh]  # 33 funcs
+      - [0x4BE1D0, asm, srs/route_cache_touch]  # 9 funcs
+      - [0x4BE818, asm, srs/VIWave]  # 19 funcs
+      - [0x4BEB30, asm, srs/VISceneFilter]  # 4 funcs
+      - [0x4BEBA0, asm, srs/xmlXIncludeAddNode]  # 8 funcs
+      - [0x4BFDC8, asm, srs/route_create]  # 32 funcs
+      - [0x4C0EC0, asm, srs/VIXm]  # 11 funcs
+      - [0x4C10D0, asm, srs/VIScene]  # 164 funcs
+      - [0x4CC880, asm, srs/xlinkIsLink]  # 5 funcs
+      - [0x4CCA48, asm, srs/route_table_update_range]  # 9 funcs
+      - [0x4CCF38, asm, srs/VIEffectVolume]  # 32 funcs
+      - [0x4D0BF8, asm, srs/VISceneQuery]  # 5 funcs
+      - [0x4D0D48, asm, srs/xmlRegisterDefaultInputCallbacks]  # 39 funcs
+      - [0x4D2890, asm, srs/externalSubset]  # 37 funcs
+      - [0x4D47A0, asm, srs/VIEffectVolumeSprite]  # 10 funcs
+      - [0x4D5118, asm, srs/VISceneSoundTrack]  # 5 funcs
+      - [0x4D5370, asm, srs/xmlMallocLoc]  # 16 funcs
+      - [0x4D5B6C, asm, srs/unk_0114F32C]  # 0 funcs
+      - [0x4D5B70, asm, srs/VIEmitterQuery]  # 2 funcs
+      - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
+      - [0x4D75D8, asm, srs/xmlXPathNewCompExpr]  # 144 funcs
+      - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
+      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_2]  # 3 funcs
+      - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
+      - [0x4EDB68, asm, srs/xmlXPtrNewRangePoints]  # 40 funcs
+      - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
+      - [0x4F3958, asm, srs/VIEnvRay]  # 6 funcs
+      - [0x4F3B28, asm, srs/VISkinSprite]  # 11 funcs
+      - [0x4F3EB8, asm, srs/zlibVersion]  # 4 funcs
+      - [0x4F3F28, asm, srs/Base_CStatisticTimer]  # 3 funcs
+      - [0x4F4080, asm, srs/VIESFParse]  # 117 funcs
+      - [0x501FC8, asm, srs/VISound]  # 4 funcs
+      - [0x502030, asm, srs/strFileOpen]  # 3 funcs
+      - [0x502478, asm, srs/VIGetExpansionFlags]  # 2 funcs
+      - [0x502498, asm, srs/VISoundSprite]  # 13 funcs
+      - [0x502CD8, asm, srs/StringConv]  # 12 funcs
+      - [0x5032E8, asm, srs/VIFader]  # 7 funcs
+      - [0x5035F8, asm, srs/VISpellEventDriver]  # 53 funcs
+      - [0x5098E0, asm, srs/rijndael_setup]  # 5 funcs
+      - [0x50CBE8, asm, srs/SetEcryptionKey]  # 3 funcs
+      - [0x50CC48, asm, srs/encryptBuffer]  # 2 funcs
+      - [0x50CD58, asm, srs/Encryptor]  # 15 funcs
+      - [0x50E1B8, asm, srs/mp_copy]  # 98 funcs
+      - [0x514C88, asm, srs/VIDnasInit]  # 5 funcs
+      - { start: 0x514D7C, type: data, name: srs/data_ID_TAG, linker_section_order: .text }  # 361 objects
+      - { start: 0x574B10, type: data, name: srs/data_011EE2D0, linker_section_order: .text }  # 0 objects
+      - { start: 0x574B18, type: textbin, name: srs/blob_011EE2D8, linker_section_order: .text }  # 0 encrypted funcs
+      - { start: 0x575190, type: data, name: srs/data_011EE950, linker_section_order: .text }  # 0 objects
+      - { start: 0x575198, type: textbin, name: srs/blob_011EE958, linker_section_order: .text }  # 0 encrypted funcs
+      - { start: 0x579150, type: data, name: srs/data_default_alloc_template, linker_section_order: .text }  # 1 objects
+      - [0x579190, asm, srs/M_insert_aux]  # 1 funcs
+      - { start: 0x579374, type: data, name: srs/data_malloc_alloc_template, linker_section_order: .text }  # 7 objects
+      - [0x5793F8, asm, srs/Base_ByteStream_2]  # 10 funcs
+      - { start: 0x5796C4, type: data, name: srs/data_basic_string, linker_section_order: .text }  # 1 objects
+      - [0x5796C8, asm, srs/replace]  # 14 funcs
+      - { start: 0x57A2B8, type: data, name: srs/data_vtable_for_VIFlatFileDirectory, linker_section_order: .text }  # 2 objects
+      - [0x57A2E8, asm, srs/tf10VIFlatFile]  # 10 funcs
+      - { start: 0x57A5D8, type: data, name: srs/data_vtable_for_VIFloraSprite, linker_section_order: .text }  # 1 objects
+      - [0x57A638, asm, srs/tf13VIFloraSprite]  # 9 funcs
+      - { start: 0x57B444, type: data, name: srs/data_vtable_for_VISprite, linker_section_order: .text }  # 1 objects
+      - [0x57B5B0, asm, srs/VISprite_2]  # 16 funcs
+      - { start: 0x57BA70, type: data, name: srs/data_vtable_for_VIStreamAudioSprite, linker_section_order: .text }  # 1 objects
+      - [0x57BAD0, asm, srs/tf19VIStreamAudioSprite]  # 9 funcs
+      - { start: 0x57CC10, type: data, name: srs/data_vtable_for_VIGroupSprite, linker_section_order: .text }  # 1 objects
+      - [0x57CC70, asm, srs/VIGroupSprite_2]  # 6 funcs
+      - { start: 0x57D4F8, type: data, name: srs/data_basic_string_2, linker_section_order: .text }  # 1 objects
+      - [0x57D508, asm, srs/clone]  # 1 funcs
+      - { start: 0x57D624, type: data, name: srs/data_011F6DE4, linker_section_order: .text }  # 0 objects
+      - [0x57D6F8, asm, srs/insert_unique]  # 26 funcs
+      - { start: 0x581600, type: data, name: srs/data_vtable_for_VIGUIButton, linker_section_order: .text }  # 1 objects
+      - [0x581660, asm, srs/tf11VIGUIButton]  # 20 funcs
+      - { start: 0x583830, type: data, name: srs/data_vtable_for_VIGUIComboBox, linker_section_order: .text }  # 1 objects
+      - [0x583890, asm, srs/VIGUIComboBox_2]  # 11 funcs
+      - { start: 0x583B28, type: data, name: srs/data_basic_string_3, linker_section_order: .text }  # 1 objects
+      - [0x583B38, asm, srs/clone_2]  # 2 funcs
+      - { start: 0x58403C, type: data, name: srs/data_011FD7FC, linker_section_order: .text }  # 0 objects
+      - [0x584110, asm, srs/M_insert_aux_2]  # 1 funcs
+      - { start: 0x58437C, type: data, name: srs/data_vtable_for_RealmService_GameStatsImp, linker_section_order: .text }  # 6 objects
+      - [0x584630, asm, srs/RealmService_MatchGameAttrsImp_2]  # 16 funcs
+      - { start: 0x584A18, type: data, name: srs/data_011FE1D8, linker_section_order: .text }  # 0 objects
+      - [0x584A90, asm, srs/uninitialized_copy_aux]  # 3 funcs
+      - { start: 0x584BB0, type: data, name: srs/data_basic_string_4, linker_section_order: .text }  # 1 objects
+      - [0x584C30, asm, srs/operator]  # 7 funcs
+      - { start: 0x585AC0, type: data, name: srs/data_vtable_for_VIGUIDataModel, linker_section_order: .text }  # 1 objects
+      - [0x585AD8, asm, srs/VIGUIDataModel_2]  # 2 funcs
+      - { start: 0x585B50, type: data, name: srs/data_vtable_for_RealmService_GameStats, linker_section_order: .text }  # 3 objects
+      - [0x585B98, asm, srs/tfQ212RealmService14MatchGameAttrs]  # 3 funcs
+      - { start: 0x585C58, type: data, name: srs/data_vtable_for_VIGUIDialog, linker_section_order: .text }  # 1 objects
+      - [0x585C88, asm, srs/tf11VIGUIDialog]  # 1 funcs
+      - { start: 0x585CD8, type: data, name: srs/data_vtable_for_VIGUIObject, linker_section_order: .text }  # 1 objects
+      - [0x585D38, asm, srs/VIGUIObject_2]  # 17 funcs
+      - { start: 0x586EA0, type: data, name: srs/data_vtable_for_VIGUIPage, linker_section_order: .text }  # 2 objects
+      - [0x586EE8, asm, srs/tf18VIGUISelectionGrid]  # 12 funcs
+      - { start: 0x587268, type: data, name: srs/data_vtable_for_VIGUIStringDataModel, linker_section_order: .text }  # 1 objects
+      - [0x587280, asm, srs/tf20VIGUIStringDataModel]  # 1 funcs
+      - { start: 0x5872D0, type: data, name: srs/data_vtable_for_VIGUIText, linker_section_order: .text }  # 1 objects
+      - [0x587330, asm, srs/VIGUIText_2]  # 4 funcs
+      - { start: 0x587408, type: data, name: srs/data_vtable_for_VIGUIToggleButton, linker_section_order: .text }  # 1 objects
+      - [0x587470, asm, srs/VIGUIToggleButton_2]  # 2 funcs
+      - { start: 0x587528, type: data, name: srs/data_vtable_for_VIGUIToggleDataModel, linker_section_order: .text }  # 1 objects
+      - [0x587540, asm, srs/VIGUIToggleDataModel_2]  # 2 funcs
+      - { start: 0x5875C8, type: data, name: srs/data_vtable_for_Base_AutoArray, linker_section_order: .text }  # 3 objects
+      - [0x587640, asm, srs/tfQ24Baset9AutoArray1ZQ212RealmService13MatchGam]  # 12 funcs
+      - { start: 0x588120, type: data, name: srs/data_vtable_for_VIActorFilter, linker_section_order: .text }  # 1 objects
+      - [0x588138, asm, srs/tf13VIActorFilter]  # 6 funcs
+      - { start: 0x5887E0, type: data, name: srs/data_01201FA0, linker_section_order: .text }  # 0 objects
+      - [0x588818, asm, srs/Init]  # 1 funcs
+      - { start: 0x5888C0, type: data, name: srs/data_01202080, linker_section_order: .text }  # 0 objects
+      - [0x5888F8, asm, srs/Init_2]  # 1 funcs
+      - { start: 0x5889A0, type: data, name: srs/data_01202160, linker_section_order: .text }  # 0 objects
+      - [0x5889D0, asm, srs/Init_3]  # 1 funcs
+      - { start: 0x588B0C, type: data, name: srs/data_012022CC, linker_section_order: .text }  # 0 objects
+      - [0x588B68, asm, srs/Init_4]  # 1 funcs
+      - { start: 0x588CDC, type: data, name: srs/data_0120249C, linker_section_order: .text }  # 0 objects
+      - [0x588D50, asm, srs/Init_5]  # 1 funcs
+      - { start: 0x588EFC, type: data, name: srs/data_012026BC, linker_section_order: .text }  # 0 objects
+      - [0x588F50, asm, srs/Add]  # 8 funcs
+      - { start: 0x589760, type: data, name: srs/data_01202F20, linker_section_order: .text }  # 0 objects
+      - [0x5897B8, asm, srs/Allocate]  # 2 funcs
+      - { start: 0x589AC8, type: data, name: srs/data_vtable_for_VIHSprite, linker_section_order: .text }  # 1 objects
+      - [0x589B88, asm, srs/VIHSprite_2]  # 20 funcs
+      - { start: 0x589FCC, type: data, name: srs/data_0120378C, linker_section_order: .text }  # 0 objects
+      - [0x589FE8, asm, srs/End]  # 2 funcs
+      - { start: 0x58A02C, type: data, name: srs/data_012037EC, linker_section_order: .text }  # 0 objects
+      - [0x58A048, asm, srs/Begin]  # 6 funcs
+      - { start: 0x58A218, type: data, name: srs/data_012039D8, linker_section_order: .text }  # 0 objects
+      - [0x58A230, asm, srs/End_2]  # 16 funcs
+      - { start: 0x58A9C0, type: data, name: srs/data_vtable_for_WeatherFilter, linker_section_order: .text }  # 1 objects
+      - [0x58A9D8, asm, srs/tf13WeatherFilter]  # 10 funcs
+      - { start: 0x58B980, type: data, name: srs/data_vtable_for_GenericAPI_GenericAPICore, linker_section_order: .text }  # 1 objects
+      - [0x58B9B8, asm, srs/GenericAPI_GenericAPICore_2]  # 6 funcs
+      - { start: 0x58BBA0, type: data, name: srs/data_vtable_for_GenericAPI_GenericConnection, linker_section_order: .text }  # 1 objects
+      - [0x58BBC8, asm, srs/GenericAPI_GenericConnection_2]  # 3 funcs
+      - { start: 0x58BC60, type: data, name: srs/data_vtable_for_GenericAPI_GenericResponse, linker_section_order: .text }  # 3 objects
+      - [0x58BCB8, asm, srs/GenericAPI_GenericMessage_2]  # 5 funcs
+      - { start: 0x58BE30, type: data, name: srs/data_012055F0, linker_section_order: .text }  # 0 objects
+      - [0x58BE58, asm, srs/GenericAPI_GenericResponse]  # 33 funcs
+      - { start: 0x58D780, type: data, name: srs/data_vtable_for_VILODSprite, linker_section_order: .text }  # 1 objects
+      - [0x58D7E0, asm, srs/VILODSprite_2]  # 3 funcs
+      - { start: 0x58D848, type: data, name: srs/data_vtable_for_VIWalkCameraFilter, linker_section_order: .text }  # 1 objects
+      - [0x58D860, asm, srs/VIWalkCameraFilter]  # 2 funcs
+      - { start: 0x58D908, type: data, name: srs/data_vtable_for_VIWalkFloorFilter, linker_section_order: .text }  # 1 objects
+      - [0x58D920, asm, srs/tf17VIWalkFloorFilter]  # 25 funcs
+      - { start: 0x58E398, type: data, name: srs/data_vtable_for_VIWindowManager, linker_section_order: .text }  # 1 objects
+      - [0x58E3D8, asm, srs/tf15VIWindowManager]  # 1 funcs
+      - { start: 0x58E428, type: data, name: srs/data_vtable_for_VIWndMcErr, linker_section_order: .text }  # 1 objects
+      - [0x58E468, asm, srs/tf10VIWndMcErr]  # 1 funcs
+      - { start: 0x58E4B8, type: data, name: srs/data_vtable_for_VIWndCombo, linker_section_order: .text }  # 1 objects
+      - [0x58E4F8, asm, srs/tf10VIWndCombo]  # 1 funcs
+      - { start: 0x58E548, type: data, name: srs/data_vtable_for_VINameSprite, linker_section_order: .text }  # 1 objects
+      - [0x58E5A8, asm, srs/tf12VINameSprite]  # 1 funcs
+      - { start: 0x58E5F8, type: data, name: srs/data_vtable_for_VIWndConnect, linker_section_order: .text }  # 1 objects
+      - [0x58E638, asm, srs/VIWndConnect_2]  # 5 funcs
+      - { start: 0x58E6B0, type: data, name: srs/data_vtable_for_VIWndDnas, linker_section_order: .text }  # 1 objects
+      - [0x58E6F0, asm, srs/VIWndDnas_2]  # 3 funcs
+      - { start: 0x58E7C0, type: data, name: srs/data_vtable_for_VIParticleSprite, linker_section_order: .text }  # 1 objects
+      - [0x58E820, asm, srs/VIParticleSprite_2]  # 3 funcs
+      - { start: 0x58E880, type: data, name: srs/data_vtable_for_VIWndEdit, linker_section_order: .text }  # 1 objects
+      - [0x58E8C0, asm, srs/VIWndEdit_2]  # 11 funcs
+      - { start: 0x58E9D8, type: data, name: srs/data_vtable_for_VICSprite, linker_section_order: .text }  # 1 objects
+      - [0x58EA38, asm, srs/VICSprite_2]  # 25 funcs
+      - { start: 0x58F2B8, type: data, name: srs/data_vtable_for_VIWndEula, linker_section_order: .text }  # 1 objects
+      - [0x58F2F8, asm, srs/tf9VIWndEula]  # 15 funcs
+      - { start: 0x58FCE8, type: data, name: srs/data_vtable_for_VIWndGenericRenderer, linker_section_order: .text }  # 1 objects
+      - [0x58FD28, asm, srs/VIWndGenericRenderer_2]  # 37 funcs
+      - { start: 0x591278, type: data, name: srs/data_vtable_for_VIWndLegal, linker_section_order: .text }  # 1 objects
+      - [0x5912B8, asm, srs/tf10VIWndLegal]  # 1 funcs
+      - { start: 0x591308, type: data, name: srs/data_vtable_for_VIWndMessage, linker_section_order: .text }  # 1 objects
+      - [0x591348, asm, srs/VIWndMessage_2]  # 2 funcs
+      - { start: 0x5913A0, type: data, name: srs/data_vtable_for_VIWnd, linker_section_order: .text }  # 1 objects
+      - [0x5913E0, asm, srs/VIWnd_2]  # 21 funcs
+      - { start: 0x5924C0, type: data, name: srs/data_vtable_for_VIPointLight, linker_section_order: .text }  # 1 objects
+      - [0x592520, asm, srs/VIPointLight_2]  # 3 funcs
+      - { start: 0x5925C8, type: data, name: srs/data_vtable_for_VIWndOptions, linker_section_order: .text }  # 1 objects
+      - [0x592608, asm, srs/tf12VIWndOptions]  # 8 funcs
+      - { start: 0x592FB8, type: data, name: srs/data_vtable_for_VIPointSprite, linker_section_order: .text }  # 1 objects
+      - [0x593018, asm, srs/VIPointSprite_2]  # 2 funcs
+      - { start: 0x593070, type: data, name: srs/data_vtable_for_VIWndPatcher, linker_section_order: .text }  # 1 objects
+      - [0x5930B0, asm, srs/VIWndPatcher_2]  # 7 funcs
+      - { start: 0x5931A8, type: data, name: srs/data_vtable_for_VIWndReadMessage, linker_section_order: .text }  # 1 objects
+      - [0x5931E8, asm, srs/tf16VIWndReadMessage]  # 1 funcs
+      - { start: 0x593238, type: data, name: srs/data_vtable_for_RealmService_NotifyClientDiscove, linker_section_order: .text }  # 22 objects
+      - [0x593448, asm, srs/RealmService_NotifyAddBanAvatar_2]  # 44 funcs
+      - { start: 0x595710, type: data, name: srs/data_vtable_for_RealmService_NotifyForcedLogout, linker_section_order: .text }  # 2 objects
+      - [0x595740, asm, srs/RealmService_NotifyFriendStatus]  # 4 funcs
+      - { start: 0x595938, type: data, name: srs/data_vtable_for_VIRadialFloraFilter, linker_section_order: .text }  # 1 objects
+      - [0x595950, asm, srs/tf19VIRadialFloraFilter]  # 13 funcs
+      - { start: 0x595E80, type: data, name: srs/data_vtable_for_VIWndSplash, linker_section_order: .text }  # 1 objects
+      - [0x595EC0, asm, srs/VIWndSplash_2]  # 7 funcs
+      - { start: 0x596030, type: data, name: srs/data_vtable_for_VIWndStationLogin, linker_section_order: .text }  # 1 objects
+      - [0x596070, asm, srs/VIWndStationLogin_2]  # 31 funcs
+      - { start: 0x596AD8, type: data, name: srs/data_vtable_for_VIRealmInterface, linker_section_order: .text }  # 1 objects
+      - [0x596D30, asm, srs/tf16VIRealmInterface]  # 148 funcs
+      - { start: 0x59A7D0, type: data, name: srs/data_vtable_for_RealmService_RealmGatewayAPICore, linker_section_order: .text }  # 1 objects
+      - [0x59A808, asm, srs/tfQ212RealmService19RealmGatewayAPICore]  # 4 funcs
+      - { start: 0x59AFA0, type: data, name: srs/data_vtable_for_RealmService_RealmGatewayAPI, linker_section_order: .text }  # 1 objects
+      - [0x59B1E0, asm, srs/RealmService_RealmGatewayAPI_2]  # 86 funcs
+      - { start: 0x59C1D8, type: data, name: srs/data_vtable_for_RealmService_ReqUpdateGameData, linker_section_order: .text }  # 48 objects
+      - [0x59C7F0, asm, srs/RealmService_ReqGetEncryptionKey_2]  # 111 funcs
+      - { start: 0x5A27B0, type: data, name: srs/data_vtable_for_RealmService_ResUpdateGameData, linker_section_order: .text }  # 46 objects
+      - [0x5A2D78, asm, srs/RealmService_ResGetRealmStats]  # 165 funcs
+      - { start: 0x5A6830, type: data, name: srs/data_vtable_for_Base_AutoArray_2, linker_section_order: .text }  # 1 objects
+      - [0x5A6858, asm, srs/tfQ212RealmService13RealmResponse]  # 36 funcs
+      - { start: 0x5A9470, type: data, name: srs/data_vtable_for_VIWave, linker_section_order: .text }  # 1 objects
+      - [0x5A94B0, asm, srs/tf6VIWave]  # 2 funcs
+      - { start: 0x5A9550, type: data, name: srs/data_vtable_for_VISceneFilter, linker_section_order: .text }  # 1 objects
+      - [0x5A9568, asm, srs/VISceneFilter_2]  # 4 funcs
+      - { start: 0x5A95C0, type: data, name: srs/data_vtable_for_VIXm, linker_section_order: .text }  # 1 objects
+      - [0x5A9600, asm, srs/tf4VIXm]  # 16 funcs
+      - { start: 0x5AA9D8, type: data, name: srs/data_vtable_for_VISceneOutdoorsFilter, linker_section_order: .text }  # 1 objects
+      - [0x5AAAD8, asm, srs/VISceneOutdoorsFilter]  # 90 funcs
+      - { start: 0x5ACBA8, type: data, name: srs/data_vtable_for_VISceneQuery, linker_section_order: .text }  # 1 objects
+      - [0x5ACBC0, asm, srs/VISceneQuery_2]  # 7 funcs
+      - { start: 0x5ACDC0, type: data, name: srs/data_vtable_for_VIEffectVolumeSprite, linker_section_order: .text }  # 1 objects
+      - [0x5ACE20, asm, srs/VIEffectVolumeSprite_2]  # 4 funcs
+      - { start: 0x5ACF50, type: data, name: srs/data_vtable_for_VISimpleSprite, linker_section_order: .text }  # 1 objects
+      - [0x5ACFB0, asm, srs/tf14VISimpleSprite]  # 1 funcs
+      - { start: 0x5AD000, type: data, name: srs/data_vtable_for_VITransEnvRay, linker_section_order: .text }  # 2 objects
+      - [0x5AD030, asm, srs/VIEnvRay_2]  # 3 funcs
+      - { start: 0x5AD0F0, type: data, name: srs/data_vtable_for_VISkinSprite, linker_section_order: .text }  # 1 objects
+      - [0x5AD150, asm, srs/tf12VISkinSprite]  # 22 funcs
+      - { start: 0x5ADFA0, type: data, name: srs/data_vtable_for_VISound, linker_section_order: .text }  # 2 objects
+      - [0x5AE040, asm, srs/VISoundSprite_2]  # 2 funcs
+      - { start: 0x5AE098, type: data, name: srs/data_vtable_for_Encryptor, linker_section_order: .text }  # 1 objects
+      - [0x5AE0B0, asm, srs/tf9Encryptor]  # 1 funcs
+      - { start: 0x5AE0F0, type: data, name: srs/data_type_info_node_for_VIFlatFileDirectory, linker_section_order: .text }  # 224 objects
+      - { start: 0x5AF3D0, type: textbin, name: srs/blob_sce_dnas2_symbol15, linker_section_order: .text }  # 9 encrypted funcs
+      - [0x5B03A0, asm, srs/sceDNAS2NetSifRebootIop]  # 1 funcs
+      - { start: 0x5B03B4, type: data, name: srs/data_01229B74, linker_section_order: .text }  # 0 objects
+      - [0x5B0BC8, asm, srs/sceDNAS2InitNoHDD]  # 12 funcs
+      - { start: 0x5B1C7C, type: data, name: srs/data_sce_dnas2_symbol110, linker_section_order: .text }  # 1 objects
+      - { start: 0x5D3C60, type: textbin, name: srs/blob_sce_dnas2_symbol43, linker_section_order: .text }  # 27 encrypted funcs
+      - { start: 0x5D8E38, type: data, name: srs/data_sce_dnas2_symbol105, linker_section_order: .text }  # 4 objects
+      - { start: 0x5DA940, type: textbin, name: srs/blob_sce_dnas2_symbol80008, linker_section_order: .text }  # 8 encrypted funcs
+      - { start: 0x63D290, type: data, name: srs/data_sce_dnas2_symbol111, linker_section_order: .text }  # 1 objects
+      - [0x63E078, asm, srs/i2d_ASN1_BIT_STRING]  # 7 funcs
+      - { start: 0x63E9E0, type: data, name: srs/data_012B81A0, linker_section_order: .text }  # 0 objects
+      - [0x63EC98, asm, srs/ASN1_d2i_fp]  # 10 funcs
+      - { start: 0x63FB98, type: data, name: srs/data_012B9358, linker_section_order: .text }  # 0 objects
+      - [0x63FBA8, asm, srs/d2i_ASN1_OBJECT]  # 11 funcs
+      - { start: 0x640320, type: data, name: srs/data_012B9AE0, linker_section_order: .text }  # 0 objects
+      - [0x640360, asm, srs/ASN1_UTCTIME_set]  # 3 funcs
+      - { start: 0x6405A4, type: data, name: srs/data_012B9D64, linker_section_order: .text }  # 0 objects
+      - [0x640668, asm, srs/ASN1_put_object]  # 1 funcs
+      - { start: 0x64076C, type: data, name: srs/data_012B9F2C, linker_section_order: .text }  # 0 objects
+      - [0x640810, asm, srs/ASN1_object_size]  # 9 funcs
+      - { start: 0x640C7C, type: data, name: srs/data_012BA43C, linker_section_order: .text }  # 0 objects
+      - [0x640CB0, asm, srs/i2d_X509_NAME_ENTRY]  # 3 funcs
+      - { start: 0x640FC0, type: data, name: srs/data_012BA780, linker_section_order: .text }  # 0 objects
+      - [0x641180, asm, srs/d2i_X509_NAME]  # 15 funcs
+      - { start: 0x642058, type: data, name: srs/data_012BB818, linker_section_order: .text }  # 0 objects
+      - [0x642178, asm, srs/ASN1_verify]  # 2 funcs
+      - { start: 0x642394, type: data, name: srs/data_012BBB54, linker_section_order: .text }  # 0 objects
+      - [0x6423B0, asm, srs/BER_ITEMS_encode]  # 1 funcs
+      - { start: 0x642528, type: data, name: srs/data_012BBCE8, linker_section_order: .text }  # 0 objects
+      - [0x642658, asm, srs/BER_ITEM_get_long]  # 14 funcs
+      - { start: 0x642EC4, type: data, name: srs/data_012BC684, linker_section_order: .text }  # 0 objects
+      - [0x642F68, asm, srs/BER_parse]  # 3 funcs
+      - { start: 0x6433B4, type: data, name: srs/data_012BCB74, linker_section_order: .text }  # 0 objects
+      - [0x643E68, asm, srs/BIO_set_flags]  # 23 funcs
+      - { start: 0x6441B8, type: data, name: srs/data_012BD978, linker_section_order: .text }  # 0 objects
+      - [0x6441D0, asm, srs/BIO_read]  # 19 funcs
+      - { start: 0x645754, type: data, name: srs/data_012BEF14, linker_section_order: .text }  # 0 objects
+      - [0x6457A8, asm, srs/BN_num_bits_word]  # 1 funcs
+      - { start: 0x645888, type: data, name: srs/data_012BF048, linker_section_order: .text }  # 0 objects
+      - [0x645898, asm, srs/BN_num_bits]  # 11 funcs
+      - { start: 0x645CC0, type: data, name: srs/data_012BF480, linker_section_order: .text }  # 0 objects
+      - [0x645CE0, asm, srs/BN_dup]  # 46 funcs
+      - { start: 0x648E58, type: data, name: srs/data_012C2618, linker_section_order: .text }  # 0 objects
+      - [0x648EE8, asm, srs/BN_mod_exp2_mont]  # 8 funcs
+      - { start: 0x64A488, type: data, name: srs/data_012C3C48, linker_section_order: .text }  # 0 objects
+      - [0x64A4B8, asm, srs/BN_mod_mul]  # 5 funcs
+      - { start: 0x64A8EC, type: data, name: srs/data_012C40AC, linker_section_order: .text }  # 0 objects
+      - [0x64A900, asm, srs/bn_div_words]  # 5 funcs
+      - { start: 0x64AC0C, type: data, name: srs/data_012C43CC, linker_section_order: .text }  # 0 objects
+      - [0x64BB08, asm, srs/BIO_s_socket]  # 2 funcs
+      - { start: 0x64BB80, type: data, name: srs/data_012C5340, linker_section_order: .text }  # 0 objects
+      - [0x64BF08, asm, srs/BUF_MEM_new]  # 7 funcs
+      - { start: 0x64C234, type: data, name: srs/data_012C59F4, linker_section_order: .text }  # 0 objects
+      - [0x64C970, asm, srs/X509_LOOKUP_file]  # 1 funcs
+      - { start: 0x64C97C, type: data, name: srs/data_012C613C, linker_section_order: .text }  # 0 objects
+      - [0x64CA40, asm, srs/X509_load_cert_file]  # 2 funcs
+      - { start: 0x64CDEC, type: data, name: srs/data_012C65AC, linker_section_order: .text }  # 0 objects
+      - [0x64D1F8, asm, srs/SSLCERT_normal_setup]  # 62 funcs
+      - { start: 0x64EA80, type: data, name: srs/data_012C8240, linker_section_order: .text }  # 0 objects
+      - [0x64EC60, asm, srs/SSLCERT_OID_to_string]  # 1 funcs
+      - { start: 0x64EE2C, type: data, name: srs/data_012C85EC, linker_section_order: .text }  # 0 objects
+      - [0x64F030, asm, srs/get_common_global]  # 1 funcs
+      - { start: 0x64F03C, type: data, name: srs/data_012C87FC, linker_section_order: .text }  # 0 objects
+      - [0x6503C8, asm, srs/crypto_sslc_digest_init]  # 77 funcs
+      - { start: 0x654AE4, type: data, name: srs/data_012CE2A4, linker_section_order: .text }  # 0 objects
+      - [0x654B70, asm, srs/DH_new_meth]  # 3 funcs
+      - { start: 0x654CC4, type: data, name: srs/data_012CE484, linker_section_order: .text }  # 0 objects
+      - [0x654CC8, asm, srs/DH_free]  # 1 funcs
+      - { start: 0x654D4C, type: data, name: srs/data_012CE50C, linker_section_order: .text }  # 0 objects
+      - [0x654D78, asm, srs/DH_size]  # 19 funcs
+      - { start: 0x65572C, type: data, name: srs/data_012CEEEC, linker_section_order: .text }  # 0 objects
+      - [0x655780, asm, srs/DSA_enable_default_method]  # 11 funcs
+      - { start: 0x6559B4, type: data, name: srs/data_012CF174, linker_section_order: .text }  # 0 objects
+      - [0x655B80, asm, srs/EVP_des_cbc]  # 1 funcs
+      - { start: 0x655B8C, type: data, name: srs/data_012CF34C, linker_section_order: .text }  # 0 objects
+      - [0x655C20, asm, srs/EVP_rc2_cbc]  # 3 funcs
+      - { start: 0x655C4C, type: data, name: srs/data_012CF40C, linker_section_order: .text }  # 0 objects
+      - [0x655DC8, asm, srs/EVP_enc_null]  # 1 funcs
+      - { start: 0x655DD4, type: data, name: srs/data_012CF594, linker_section_order: .text }  # 0 objects
+      - [0x655EC8, asm, srs/EVP_rc4]  # 2 funcs
+      - { start: 0x655EE4, type: data, name: srs/data_012CF6A4, linker_section_order: .text }  # 0 objects
+      - [0x655F48, asm, srs/EVP_ENCODE_CTX_new]  # 10 funcs
+      - { start: 0x656748, type: data, name: srs/data_012CFF08, linker_section_order: .text }  # 0 objects
+      - [0x656810, asm, srs/ERR_STATE_free]  # 2 funcs
+      - { start: 0x65690C, type: data, name: srs/data_012D00CC, linker_section_order: .text }  # 0 objects
+      - [0x656928, asm, srs/ERR_put_error]  # 5 funcs
+      - { start: 0x656C98, type: data, name: srs/data_012D0458, linker_section_order: .text }  # 0 objects
+      - [0x656CA8, asm, srs/ERR_remove_state]  # 1 funcs
+      - { start: 0x656D70, type: data, name: srs/data_012D0530, linker_section_order: .text }  # 0 objects
+      - [0x656DB8, asm, srs/ERR_get_state]  # 1 funcs
+      - { start: 0x656F8C, type: data, name: srs/data_012D074C, linker_section_order: .text }  # 0 objects
+      - [0x657138, asm, srs/ERR_set_error_data]  # 3 funcs
+      - { start: 0x6572C4, type: data, name: srs/data_012D0A84, linker_section_order: .text }  # 0 objects
+      - [0x6572F0, asm, srs/EVP_CIPHER_CTX_set_cipher]  # 75 funcs
+      - { start: 0x6597A0, type: data, name: srs/data_012D2F60, linker_section_order: .text }  # 0 objects
+      - [0x659B48, asm, srs/lh_strhash]  # 1 funcs
+      - { start: 0x659C18, type: data, name: srs/data_012D33D8, linker_section_order: .text }  # 0 objects
+      - [0x659C48, asm, srs/EVP_dss1]  # 1 funcs
+      - { start: 0x659C54, type: data, name: srs/data_012D3414, linker_section_order: .text }  # 0 objects
+      - [0x659CA0, asm, srs/EVP_md2]  # 1 funcs
+      - { start: 0x659CAC, type: data, name: srs/data_012D346C, linker_section_order: .text }  # 0 objects
+      - [0x659CF8, asm, srs/EVP_md5]  # 1 funcs
+      - { start: 0x659D04, type: data, name: srs/data_012D34C4, linker_section_order: .text }  # 0 objects
+      - [0x659D50, asm, srs/EVP_md5_digest]  # 1 funcs
+      - { start: 0x659D5C, type: data, name: srs/data_012D351C, linker_section_order: .text }  # 0 objects
+      - [0x659DA8, asm, srs/EVP_sha1_digest]  # 1 funcs
+      - { start: 0x659DB4, type: data, name: srs/data_012D3574, linker_section_order: .text }  # 0 objects
+      - [0x659E00, asm, srs/EVP_sha1]  # 1 funcs
+      - { start: 0x659E0C, type: data, name: srs/data_012D35CC, linker_section_order: .text }  # 0 objects
+      - [0x659E58, asm, srs/MD2_options]  # 3 funcs
+      - { start: 0x659FB4, type: data, name: srs/data_012D3774, linker_section_order: .text }  # 0 objects
+      - [0x65A1E0, asm, srs/MD2_Final]  # 1 funcs
+      - { start: 0x65A2D0, type: data, name: srs/data_012D3A90, linker_section_order: .text }  # 0 objects
+      - [0x65A720, asm, srs/MD5_Init]  # 5 funcs
+      - { start: 0x65AF68, type: data, name: srs/data_md5_X, linker_section_order: .text }  # 1 objects
+      - [0x65B0D0, asm, srs/MD5]  # 3 funcs
+      - { start: 0x65B330, type: data, name: srs/data_012D4AF0, linker_section_order: .text }  # 0 objects
+      - [0x65B420, asm, srs/OBJ_NAME_get]  # 3 funcs
+      - { start: 0x65B6CC, type: data, name: srs/data_012D4E8C, linker_section_order: .text }  # 0 objects
+      - [0x65B700, asm, srs/OBJ_NAME_cleanup]  # 1 funcs
+      - { start: 0x65B7B0, type: data, name: srs/data_012D4F70, linker_section_order: .text }  # 0 objects
+      - [0x65BA60, asm, srs/OBJ_cleanup]  # 9 funcs
+      - { start: 0x65C020, type: data, name: srs/data_012D57E0, linker_section_order: .text }  # 0 objects
+      - [0x65C060, asm, srs/OBJ_bsearch]  # 3 funcs
+      - { start: 0x65C464, type: data, name: srs/data_012D5C24, linker_section_order: .text }  # 0 objects
+      - [0x65E780, asm, srs/OBJ_dup]  # 13 funcs
+      - { start: 0x65F00C, type: data, name: srs/data_012D87CC, linker_section_order: .text }  # 0 objects
+      - [0x65F050, asm, srs/OP_read_funcs]  # 1 funcs
+      - { start: 0x65F05C, type: data, name: srs/data_012D881C, linker_section_order: .text }  # 0 objects
+      - [0x65F0A0, asm, srs/op_finish]  # 2 funcs
+      - { start: 0x65F29C, type: data, name: srs/data_012D8A5C, linker_section_order: .text }  # 0 objects
+      - [0x65F2D0, asm, srs/op_label]  # 2 funcs
+      - { start: 0x65F5AC, type: data, name: srs/data_012D8D6C, linker_section_order: .text }  # 0 objects
+      - [0x65F5E8, asm, srs/op_call]  # 4 funcs
+      - { start: 0x65FA68, type: data, name: srs/data_012D9228, linker_section_order: .text }  # 0 objects
+      - [0x65FA90, asm, srs/op_maths]  # 1 funcs
+      - { start: 0x65FB9C, type: data, name: srs/data_012D935C, linker_section_order: .text }  # 0 objects
+      - [0x65FBC0, asm, srs/op_load]  # 1 funcs
+      - { start: 0x65FC64, type: data, name: srs/data_012D9424, linker_section_order: .text }  # 0 objects
+      - [0x65FDC8, asm, srs/op_push_pop]  # 19 funcs
+      - { start: 0x6606D4, type: data, name: srs/data_012D9E94, linker_section_order: .text }  # 0 objects
+      - [0x660778, asm, srs/EVP_PKEY_get_RSA]  # 3 funcs
+      - { start: 0x6607BC, type: data, name: srs/data_012D9F7C, linker_section_order: .text }  # 0 objects
+      - [0x6607D8, asm, srs/EVP_SignFinal]  # 3 funcs
+      - { start: 0x660AC8, type: data, name: srs/data_012DA288, linker_section_order: .text }  # 0 objects
+      - [0x660AD8, asm, srs/PEM_read_bio_X509_CRL]  # 1 funcs
+      - { start: 0x660B10, type: data, name: srs/data_012DA2D0, linker_section_order: .text }  # 0 objects
+      - [0x660B20, asm, srs/pem_pwd_def_cb]  # 1 funcs
+      - { start: 0x660C0C, type: data, name: srs/data_012DA3CC, linker_section_order: .text }  # 0 objects
+      - [0x660C60, asm, srs/PEM_ASN1_read_bio]  # 1 funcs
+      - { start: 0x660F04, type: data, name: srs/data_012DA6C4, linker_section_order: .text }  # 0 objects
+      - [0x660F90, asm, srs/PEM_do_header]  # 2 funcs
+      - { start: 0x66138C, type: data, name: srs/data_012DAB4C, linker_section_order: .text }  # 0 objects
+      - [0x6614D0, asm, srs/PEM_read_bio]  # 1 funcs
+      - { start: 0x661AA0, type: data, name: srs/data_012DB260, linker_section_order: .text }  # 0 objects
+      - { start: 0x661AC8, type: textbin, name: srs/blob_sce_dnas2_symbol104, linker_section_order: .text }  # 21 encrypted funcs
+      - { start: 0x662BE8, type: data, name: srs/data_sce_dnas2_symbol120, linker_section_order: .text }  # 1 objects
+      - [0x663498, asm, srs/PK_METH_dh]  # 1 funcs
+      - { start: 0x6634A4, type: data, name: srs/data_012DCC64, linker_section_order: .text }  # 0 objects
+      - [0x6634C8, asm, srs/pk_dh_sslc_cleanup]  # 6 funcs
+      - { start: 0x663D8C, type: data, name: srs/data_012DD54C, linker_section_order: .text }  # 0 objects
+      - [0x663D98, asm, srs/pk_unimplemented]  # 2 funcs
+      - { start: 0x663DE8, type: data, name: srs/data_012DD5A8, linker_section_order: .text }  # 0 objects
+      - [0x663E08, asm, srs/PK_CTX_free]  # 13 funcs
+      - { start: 0x66414C, type: data, name: srs/data_012DD90C, linker_section_order: .text }  # 0 objects
+      - [0x664180, asm, srs/PK_METH_rsa_pkcs1_SSLv23]  # 1 funcs
+      - { start: 0x66418C, type: data, name: srs/data_012DD94C, linker_section_order: .text }  # 0 objects
+      - [0x6641C0, asm, srs/pk_rsa_sslc_cleanup]  # 2 funcs
+      - { start: 0x664810, type: data, name: srs/data_012DDFD0, linker_section_order: .text }  # 0 objects
+      - [0x664840, asm, srs/pk_rsa_sslc]  # 1 funcs
+      - { start: 0x6648D4, type: data, name: srs/data_012DE094, linker_section_order: .text }  # 0 objects
+      - [0x664908, asm, srs/pk_rsa_private_encrypt_sslc]  # 13 funcs
+      - { start: 0x665984, type: data, name: srs/data_012DF144, linker_section_order: .text }  # 0 objects
+      - [0x665990, asm, srs/PK_encode_pkcs1_digest]  # 13 funcs
+      - { start: 0x665FF8, type: data, name: srs/data_012DF7B8, linker_section_order: .text }  # 0 objects
+      - [0x666080, asm, srs/R_EITEMS_add_item]  # 9 funcs
+      - { start: 0x666514, type: data, name: srs/data_012DFCD4, linker_section_order: .text }  # 0 objects
+      - [0x666580, asm, srs/R_lockid_new]  # 13 funcs
+      - { start: 0x6669F0, type: data, name: srs/data_012E01B0, linker_section_order: .text }  # 0 objects
+      - [0x666C28, asm, srs/R_mem_ctrl]  # 11 funcs
+      - { start: 0x666E84, type: data, name: srs/data_012E0644, linker_section_order: .text }  # 0 objects
+      - [0x666EC8, asm, srs/R_mtime]  # 16 funcs
+      - { start: 0x6674E0, type: data, name: srs/data_012E0CA0, linker_section_order: .text }  # 0 objects
+      - [0x6674F8, asm, srs/R_DIAG_set_stack_datum]  # 5 funcs
+      - { start: 0x667620, type: data, name: srs/data_012E0DE0, linker_section_order: .text }  # 0 objects
+      - [0x667668, asm, srs/R_time_new]  # 19 funcs
+      - { start: 0x66C0A8, type: data, name: srs/data_012E5868, linker_section_order: .text }  # 0 objects
+      - [0x66C0F0, asm, srs/RC2_set_key]  # 1 funcs
+      - { start: 0x66C294, type: data, name: srs/data_012E5A54, linker_section_order: .text }  # 0 objects
+      - [0x66C3A0, asm, srs/RC4]  # 3 funcs
+      - { start: 0x66C504, type: data, name: srs/data_012E5CC4, linker_section_order: .text }  # 0 objects
+      - [0x66C540, asm, srs/R_rand_meth_sha1]  # 1 funcs
+      - { start: 0x66C5B8, type: data, name: srs/data_012E5D78, linker_section_order: .text }  # 0 objects
+      - [0x66CBE8, asm, srs/SSL_enable_RSA]  # 3 funcs
+      - { start: 0x66CDF0, type: data, name: srs/data_012E65B0, linker_section_order: .text }  # 0 objects
+      - [0x66CE18, asm, srs/RSA_new]  # 2 funcs
+      - { start: 0x66CE54, type: data, name: srs/data_012E6614, linker_section_order: .text }  # 0 objects
+      - [0x66CE58, asm, srs/RSA_get]  # 5 funcs
+      - { start: 0x66D214, type: data, name: srs/data_012E69D4, linker_section_order: .text }  # 0 objects
+      - [0x66D250, asm, srs/RSA_public_encrypt]  # 9 funcs
+      - { start: 0x66D7C4, type: data, name: srs/data_012E6F84, linker_section_order: .text }  # 0 objects
+      - [0x66D7F0, asm, srs/RSA_set_sign_cb]  # 7 funcs
+      - { start: 0x66D8AC, type: data, name: srs/data_012E706C, linker_section_order: .text }  # 0 objects
+      - [0x66DAA8, asm, srs/OP_rsa_pkcs1_public_key_decode]  # 1 funcs
+      - { start: 0x66DAB4, type: data, name: srs/data_012E7274, linker_section_order: .text }  # 0 objects
+      - [0x66DB00, asm, srs/OP_rsa_pkcs1_public_key_encode]  # 1 funcs
+      - { start: 0x66DB0C, type: data, name: srs/data_012E72CC, linker_section_order: .text }  # 0 objects
+      - [0x66DBA0, asm, srs/SSLv23_client_method]  # 2 funcs
+      - { start: 0x66DF84, type: data, name: srs/data_012E7744, linker_section_order: .text }  # 0 objects
+      - [0x66E718, asm, srs/ssl23_data_init]  # 1 funcs
+      - { start: 0x66E750, type: data, name: srs/data_012E7F10, linker_section_order: .text }  # 0 objects
+      - [0x66E760, asm, srs/sslv23_base_method]  # 1 funcs
+      - { start: 0x66E784, type: data, name: srs/data_012E7F44, linker_section_order: .text }  # 0 objects
+      - [0x66EB08, asm, srs/ssl23_write_bytes]  # 2 funcs
+      - { start: 0x66EC48, type: data, name: srs/data_012E8408, linker_section_order: .text }  # 0 objects
+      - [0x66EC78, asm, srs/SSLv2_client_method]  # 2 funcs
+      - { start: 0x66F1B8, type: data, name: srs/data_012E8978, linker_section_order: .text }  # 0 objects
+      - [0x670348, asm, srs/ssl2_set_certificate]  # 1 funcs
+      - { start: 0x6705A0, type: data, name: srs/data_012E9D60, linker_section_order: .text }  # 0 objects
+      - [0x670708, asm, srs/ssl2_enc_init]  # 4 funcs
+      - { start: 0x670AF0, type: data, name: srs/data_012EA2B0, linker_section_order: .text }  # 0 objects
+      - [0x670AF8, asm, srs/sslv2_base_method]  # 12 funcs
+      - { start: 0x670E50, type: data, name: srs/data_012EA610, linker_section_order: .text }  # 0 objects
+      - [0x6710B8, asm, srs/ssl2_generate_key_material]  # 10 funcs
+      - { start: 0x671D30, type: data, name: srs/data_012EB4F0, linker_section_order: .text }  # 0 objects
+      - [0x671DF8, asm, srs/ssl3_setup_buffers]  # 2 funcs
+      - { start: 0x671FB4, type: data, name: srs/data_012EB774, linker_section_order: .text }  # 0 objects
+      - [0x672218, asm, srs/ssl3_change_cipher_state]  # 6 funcs
+      - { start: 0x672954, type: data, name: srs/data_012EC114, linker_section_order: .text }  # 0 objects
+      - [0x672A80, asm, srs/ssl3_mac]  # 3 funcs
+      - { start: 0x672E44, type: data, name: srs/data_012EC604, linker_section_order: .text }  # 0 objects
+      - [0x673078, asm, srs/ssl3_init_finished_mac]  # 2 funcs
+      - { start: 0x673124, type: data, name: srs/data_012EC8E4, linker_section_order: .text }  # 0 objects
+      - [0x673130, asm, srs/sslv3_base_method]  # 7 funcs
+      - { start: 0x67344C, type: data, name: srs/data_012ECC0C, linker_section_order: .text }  # 0 objects
+      - [0x6734B8, asm, srs/ssl3_ctrl]  # 1 funcs
+      - { start: 0x6735C4, type: data, name: srs/data_012ECD84, linker_section_order: .text }  # 0 objects
+      - [0x6736C8, asm, srs/ssl3_ctx_ctrl]  # 9 funcs
+      - { start: 0x674064, type: data, name: srs/data_012ED824, linker_section_order: .text }  # 0 objects
+      - [0x674A70, asm, srs/ssl3_part_read]  # 5 funcs
+      - { start: 0x674CC4, type: data, name: srs/data_012EE484, linker_section_order: .text }  # 0 objects
+      - [0x674D08, asm, srs/SSL_library_cleanup]  # 2 funcs
+      - { start: 0x674DB4, type: data, name: srs/data_012EE574, linker_section_order: .text }  # 0 objects
+      - [0x674DD0, asm, srs/ssl_cert_new]  # 2 funcs
+      - { start: 0x674F70, type: data, name: srs/data_012EE730, linker_section_order: .text }  # 0 objects
+      - [0x674F88, asm, srs/ssl_set_cert_type]  # 5 funcs
+      - { start: 0x6753B8, type: data, name: srs/data_012EEB78, linker_section_order: .text }  # 0 objects
+      - [0x6753D0, asm, srs/SSL_free]  # 1 funcs
+      - { start: 0x67558C, type: data, name: srs/data_012EED4C, linker_section_order: .text }  # 0 objects
+      - [0x6755A8, asm, srs/SSL_set_bio]  # 20 funcs
+      - { start: 0x6759E8, type: data, name: srs/data_012EF1A8, linker_section_order: .text }  # 0 objects
+      - [0x675A50, asm, srs/SSL_CTX_ctrl]  # 1 funcs
+      - { start: 0x675C10, type: data, name: srs/data_012EF3D0, linker_section_order: .text }  # 0 objects
+      - [0x675CA0, asm, srs/ssl_cipher_id_cmp]  # 10 funcs
+      - { start: 0x6763D0, type: data, name: srs/data_012EFB90, linker_section_order: .text }  # 0 objects
+      - [0x676458, asm, srs/SSL_CTX_set_app_verify_cb]  # 5 funcs
+      - { start: 0x676868, type: data, name: srs/data_012F0028, linker_section_order: .text }  # 0 objects
+      - [0x676880, asm, srs/SSL_set_ssl_method]  # 7 funcs
+      - { start: 0x676C1C, type: data, name: srs/data_012F03DC, linker_section_order: .text }  # 0 objects
+      - [0x676C40, asm, srs/ssl_clear_cipher_ctx]  # 27 funcs
+      - { start: 0x6771C8, type: data, name: srs/data_012F0988, linker_section_order: .text }  # 0 objects
+      - [0x6771E0, asm, srs/SSL_use_PrivateKey]  # 4 funcs
+      - { start: 0x67798C, type: data, name: srs/data_012F114C, linker_section_order: .text }  # 0 objects
+      - [0x677BB8, asm, srs/ssl2_write]  # 1 funcs
+      - { start: 0x677D5C, type: data, name: srs/data_012F151C, linker_section_order: .text }  # 0 objects
+      - [0x678150, asm, srs/ssl2_part_read]  # 2 funcs
+      - { start: 0x678274, type: data, name: srs/data_012F1A34, linker_section_order: .text }  # 0 objects
+      - [0x6782E0, asm, srs/ssl2_return_error]  # 2 funcs
+      - { start: 0x678400, type: data, name: srs/data_012F1BC0, linker_section_order: .text }  # 0 objects
+      - [0x678430, asm, srs/SSLv3_client_method]  # 2 funcs
+      - { start: 0x678D7C, type: data, name: srs/data_012F253C, linker_section_order: .text }  # 0 objects
+      - [0x67B078, asm, srs/ssl3_get_record]  # 3 funcs
+      - { start: 0x67B7B0, type: data, name: srs/data_012F4F70, linker_section_order: .text }  # 0 objects
+      - [0x67B8C0, asm, srs/ssl3_read_bytes]  # 1 funcs
+      - { start: 0x67C050, type: data, name: srs/data_012F5810, linker_section_order: .text }  # 0 objects
+      - [0x67C198, asm, srs/ssl3_send_alert]  # 3 funcs
+      - { start: 0x67C43C, type: data, name: srs/data_012F5BFC, linker_section_order: .text }  # 0 objects
+      - [0x67C460, asm, srs/SIO_socket_nbio]  # 2 funcs
+      - { start: 0x67C534, type: data, name: srs/data_mon_yday, linker_section_order: .text }  # 1 objects
+      - [0x67C838, asm, srs/des_set_odd_parity]  # 5 funcs
+      - { start: 0x67CD2C, type: data, name: srs/data_012F64EC, linker_section_order: .text }  # 0 objects
+      - [0x67DEF0, asm, srs/dsa_verify_cb]  # 9 funcs
+      - { start: 0x67F43C, type: data, name: srs/data_012F8BFC, linker_section_order: .text }  # 0 objects
+      - [0x67F478, asm, srs/dsa_sign_cb]  # 8 funcs
+      - { start: 0x67FE24, type: data, name: srs/data_012F95E4, linker_section_order: .text }  # 0 objects
+      - [0x67FF38, asm, srs/ssl_cipher_get_evp]  # 1 funcs
+      - { start: 0x6800CC, type: data, name: srs/data_012F988C, linker_section_order: .text }  # 0 objects
+      - [0x680138, asm, srs/ssl_create_cipher_list]  # 7 funcs
+      - { start: 0x681304, type: data, name: srs/data_012FAAC4, linker_section_order: .text }  # 0 objects
+      - [0x681B88, asm, srs/SSL_load_error_strings]  # 10 funcs
+      - { start: 0x6822F8, type: data, name: srs/data_012FBAB8, linker_section_order: .text }  # 0 objects
+      - [0x682388, asm, srs/SSL_SESSION_free]  # 9 funcs
+      - { start: 0x6826F8, type: data, name: srs/data_012FBEB8, linker_section_order: .text }  # 0 objects
+      - [0x6827B0, asm, srs/SSL_CTX_flush_sessions]  # 2 funcs
+      - { start: 0x682928, type: data, name: srs/data_012FC0E8, linker_section_order: .text }  # 0 objects
+      - [0x682A20, asm, srs/SSL_SESSION_get_peer_certificate]  # 5 funcs
+      - { start: 0x682A48, type: data, name: srs/data_012FC208, linker_section_order: .text }  # 0 objects
+      - [0x682A80, asm, srs/get_sslc_global]  # 1 funcs
+      - { start: 0x682A8C, type: data, name: srs/data_012FC24C, linker_section_order: .text }  # 0 objects
+      - [0x682AF8, asm, srs/SSL_EVP_PKEY_bits]  # 29 funcs
+      - { start: 0x683534, type: data, name: srs/data_012FCCF4, linker_section_order: .text }  # 0 objects
+      - [0x683568, asm, srs/TLSv1_client_method]  # 1 funcs
+      - { start: 0x6836C0, type: data, name: srs/data_012FCE80, linker_section_order: .text }  # 0 objects
+      - [0x683AF8, asm, srs/tls1_change_cipher_state]  # 8 funcs
+      - { start: 0x684884, type: data, name: srs/data_012FE044, linker_section_order: .text }  # 0 objects
+      - [0x684AB0, asm, srs/tlsv1_base_method]  # 4 funcs
+      - { start: 0x684B3C, type: data, name: srs/data_012FE2FC, linker_section_order: .text }  # 0 objects
+      - [0x684C28, asm, srs/SSL_enable_time]  # 3 funcs
+      - { start: 0x685520, type: data, name: srs/data_012FECE0, linker_section_order: .text }  # 0 objects
+      - [0x685590, asm, srs/time_mi_import]  # 1 funcs
+      - { start: 0x685D44, type: data, name: srs/data_012FF504, linker_section_order: .text }  # 0 objects
+      - [0x685EE8, asm, srs/time_mi_loffset]  # 20 funcs
+      - { start: 0x686728, type: data, name: srs/data_012FFEE8, linker_section_order: .text }  # 0 objects
+      - [0x6867B0, asm, srs/X509_STORE_new]  # 1 funcs
+      - { start: 0x686858, type: data, name: srs/data_01300018, linker_section_order: .text }  # 0 objects
+      - [0x686898, asm, srs/X509_STORE_free]  # 7 funcs
+      - { start: 0x686CA8, type: data, name: srs/data_01300468, linker_section_order: .text }  # 0 objects
+      - [0x686CD8, asm, srs/X509_STORE_add_crl]  # 1 funcs
+      - { start: 0x686DEC, type: data, name: srs/data_013005AC, linker_section_order: .text }  # 0 objects
+      - [0x686E20, asm, srs/X509_STORE_CTX_get_ex_new_index]  # 30 funcs
+      - { start: 0x6876A4, type: data, name: srs/data_01300E64, linker_section_order: .text }  # 0 objects
+      - [0x687720, asm, srs/X509_get_pubkey_parameters]  # 2 funcs
+      - { start: 0x687C0C, type: data, name: srs/data_013013CC, linker_section_order: .text }  # 0 objects
+      - [0x687C40, asm, srs/X509_verify_cert]  # 1 funcs
+      - { start: 0x688104, type: data, name: srs/data_013018C4, linker_section_order: .text }  # 0 objects
+      - [0x6883C8, asm, srs/X509_NAME_get_text_by_NID]  # 36 funcs
+      - { start: 0x68A9E4, type: data, name: srs/data_013041A4, linker_section_order: .text }  # 0 objects
+      - [0x68AA50, asm, srs/i2d_X509_EXTENSION]  # 10 funcs
+      - { start: 0x68B560, type: data, name: srs/data_01304D20, linker_section_order: .text }  # 0 objects
+      - [0x68B590, asm, srs/i2d_X509_SIG]  # 14 funcs
+      - { start: 0x68C070, type: data, name: srs/data_01305830, linker_section_order: .text }  # 0 objects
+      - [0x68C0B0, asm, srs/AHFeedbackCipherConstructor]  # 10 funcs
+      - { start: 0x68CAD4, type: data, name: srs/data_01306294, linker_section_order: .text }  # 0 objects
+      - [0x68CAF8, asm, srs/AHChooseBlockCryptorConstructor]  # 5 funcs
+      - { start: 0x68CC38, type: data, name: srs/data_013063F8, linker_section_order: .text }  # 0 objects
+      - [0x68CD48, asm, srs/AHChooseEncryptConstructor2]  # 9 funcs
+      - { start: 0x68CFFC, type: data, name: srs/data_013067BC, linker_section_order: .text }  # 0 objects
+      - [0x68D130, asm, srs/AHChooseFeedbackConstructor]  # 8 funcs
+      - { start: 0x68D388, type: data, name: srs/data_01306B48, linker_section_order: .text }  # 0 objects
+      - [0x68D498, asm, srs/AHEncryptDecryptConstructor]  # 7 funcs
+      - { start: 0x68D8D0, type: data, name: srs/data_01307090, linker_section_order: .text }  # 0 objects
+      - [0x68D8F8, asm, srs/AHRandomConstructor]  # 4 funcs
+      - { start: 0x68DAA8, type: data, name: srs/data_01307268, linker_section_order: .text }  # 0 objects
+      - [0x68DAD0, asm, srs/AH_RSAEncryptionConstructor1]  # 9 funcs
+      - { start: 0x68DF4C, type: data, name: srs/data_0130770C, linker_section_order: .text }  # 0 objects
+      - [0x68DFF0, asm, srs/AH_RSAEncrypSignatureConstructor2]  # 1 funcs
+      - { start: 0x68E000, type: data, name: srs/data_013077C0, linker_section_order: .text }  # 0 objects
+      - [0x68E040, asm, srs/AH_RSAEncrypPublicConstructor]  # 1 funcs
+      - { start: 0x68E0AC, type: data, name: srs/data_0130786C, linker_section_order: .text }  # 0 objects
+      - [0x68E248, asm, srs/AI_RC5_64]  # 2 funcs
+      - { start: 0x68E314, type: data, name: srs/data_AIT_RC5_64, linker_section_order: .text }  # 1 objects
+      - [0x68E338, asm, srs/AI_AES_ECB]  # 5 funcs
+      - { start: 0x68E3F4, type: data, name: srs/data_AIT_AES_ECB, linker_section_order: .text }  # 4 objects
+      - [0x68E4C0, asm, srs/AI_CBC]  # 2 funcs
+      - { start: 0x68E5A0, type: data, name: srs/data_AIT_CBC, linker_section_order: .text }  # 1 objects
+      - [0x68E5C0, asm, srs/AI_CBC_IV8]  # 2 funcs
+      - { start: 0x68E628, type: data, name: srs/data_AIT_CBC_IV8, linker_section_order: .text }  # 1 objects
+      - [0x68E648, asm, srs/AI_CFB]  # 2 funcs
+      - { start: 0x68E734, type: data, name: srs/data_AIT_CFB, linker_section_order: .text }  # 2 objects
+      - [0x68E768, asm, srs/AITChooseEncryptNewHandler]  # 2 funcs
+      - { start: 0x68E7DC, type: data, name: srs/data_AIT_FeedbackCipher, linker_section_order: .text }  # 1 objects
+      - [0x68ECD8, asm, srs/AI_DES]  # 1 funcs
+      - { start: 0x68ECF0, type: data, name: srs/data_AIT_DES, linker_section_order: .text }  # 1 objects
+      - [0x68ED00, asm, srs/AI_DESX]  # 1 funcs
+      - { start: 0x68ED18, type: data, name: srs/data_AIT_DESX, linker_section_order: .text }  # 1 objects
+      - [0x68ED28, asm, srs/AI_ECB]  # 1 funcs
+      - { start: 0x68ED3C, type: data, name: srs/data_AIT_ECB, linker_section_order: .text }  # 1 objects
+      - [0x68EDD0, asm, srs/AI_ECAcceleratorTable]  # 2 funcs
+      - { start: 0x68EEBC, type: data, name: srs/data_AIT_ECAcceleratorTable, linker_section_order: .text }  # 2 objects
+      - [0x68EEF0, asm, srs/AI_DES_EDE]  # 1 funcs
+      - { start: 0x68EF08, type: data, name: srs/data_AIT_DES_EDE, linker_section_order: .text }  # 1 objects
+      - [0x68EF18, asm, srs/AI_GenericCrypt]  # 2 funcs
+      - { start: 0x68EFB0, type: data, name: srs/data_AIT_GenericCrypt, linker_section_order: .text }  # 1 objects
+      - [0x68EFD0, asm, srs/AI_CBC_INTER_LEAVED]  # 1 funcs
+      - { start: 0x68EFE4, type: data, name: srs/data_AIT_CBC_INTER_LEAVED, linker_section_order: .text }  # 1 objects
+      - [0x68F008, asm, srs/B_AlgorithmInfoTypeMakeError]  # 3 funcs
+      - { start: 0x68F04C, type: data, name: srs/data_AIT_OFB, linker_section_order: .text }  # 1 objects
+      - [0x68F070, asm, srs/AI_CFB_PIPELINED]  # 1 funcs
+      - { start: 0x68F084, type: data, name: srs/data_AIT_CFB_PIPELINED, linker_section_order: .text }  # 1 objects
+      - [0x68F0A8, asm, srs/AI_OFB_PIPELINED]  # 1 funcs
+      - { start: 0x68F0BC, type: data, name: srs/data_AIT_OFB_PIPELINED, linker_section_order: .text }  # 1 objects
+      - [0x68F0E0, asm, srs/AI_RC2]  # 2 funcs
+      - { start: 0x68F178, type: data, name: srs/data_AIT_RC2, linker_section_order: .text }  # 1 objects
+      - [0x68F198, asm, srs/AI_RC5]  # 2 funcs
+      - { start: 0x68F264, type: data, name: srs/data_AIT_RC5, linker_section_order: .text }  # 1 objects
+      - [0x68F288, asm, srs/AI_RC6]  # 2 funcs
+      - { start: 0x68F318, type: data, name: srs/data_AIT_RC6, linker_section_order: .text }  # 1 objects
+      - [0x68F338, asm, srs/AI_PKCS_RSAPublic]  # 2 funcs
+      - { start: 0x68F380, type: data, name: srs/data_AIT_PKCS_RSAPublic, linker_section_order: .text }  # 1 objects
+      - [0x68F3A0, asm, srs/AI_RSAPublic]  # 1 funcs
+      - { start: 0x68F3B8, type: data, name: srs/data_AIT_RSAPublic, linker_section_order: .text }  # 1 objects
+      - [0x68F3C8, asm, srs/AI_RESET_IV]  # 2 funcs
+      - { start: 0x68F44C, type: data, name: srs/data_AIT_RESET_IV, linker_section_order: .text }  # 2 objects
+      - [0x68F480, asm, srs/AlgaChoiceChoose]  # 2 funcs
+      - { start: 0x68F698, type: data, name: srs/data_01308E58, linker_section_order: .text }  # 0 objects
+      - [0x68F6F8, asm, srs/ALG_ErrorCode]  # 12 funcs
+      - { start: 0x68FBB0, type: data, name: srs/data_01309370, linker_section_order: .text }  # 0 objects
+      - [0x68FFF0, asm, srs/CBCFinal]  # 3 funcs
+      - { start: 0x69004C, type: data, name: srs/data_0130980C, linker_section_order: .text }  # 0 objects
+      - [0x6900E0, asm, srs/CBCResetIV]  # 1 funcs
+      - { start: 0x69011C, type: data, name: srs/data_AM_CBC_ENCRYPT, linker_section_order: .text }  # 10 objects
+      - [0x690A50, asm, srs/ASN_AddElement]  # 13 funcs
+      - { start: 0x691820, type: data, name: srs/data_ASN_NullEncoding, linker_section_order: .text }  # 4 objects
+      - [0x691840, asm, srs/A_AlgaError]  # 18 funcs
+      - { start: 0x691B40, type: data, name: srs/data_0130B300, linker_section_order: .text }  # 0 objects
+      - [0x691B58, asm, srs/ASN_EncodeAlloc]  # 4 funcs
+      - { start: 0x691D94, type: data, name: srs/data_0130B554, linker_section_order: .text }  # 0 objects
+      - [0x691DA0, asm, srs/BERDecodeItem]  # 36 funcs
+      - { start: 0x692F20, type: data, name: srs/data_0130C6E0, linker_section_order: .text }  # 0 objects
+      - [0x694388, asm, srs/ConvertBitStringToUINT4]  # 1 funcs
+      - { start: 0x69444C, type: data, name: srs/data_0130DC0C, linker_section_order: .text }  # 0 objects
+      - [0x694590, asm, srs/ASN_Decode]  # 5 funcs
+      - { start: 0x6950FC, type: data, name: srs/data_0130E8BC, linker_section_order: .text }  # 0 objects
+      - [0x695390, asm, srs/ASN_EncodeCtxConstructor]  # 6 funcs
+      - { start: 0x695CD8, type: data, name: srs/data_0130F498, linker_section_order: .text }  # 0 objects
+      - [0x695EF0, asm, srs/ASN_FlushStreamConstructor]  # 8 funcs
+      - { start: 0x6963B4, type: data, name: srs/data_0130FB74, linker_section_order: .text }  # 0 objects
+      - [0x6963C0, asm, srs/B_AlgorithmConstructor]  # 95 funcs
+      - { start: 0x69C5C0, type: data, name: srs/data_01315D80, linker_section_order: .text }  # 0 objects
+      - [0x69D5D0, asm, srs/DES_EDE]  # 4 funcs
+      - { start: 0x69D764, type: data, name: srs/data_01316F24, linker_section_order: .text }  # 0 objects
+      - [0x69D7E8, asm, srs/B_EncryptInit]  # 7 funcs
+      - { start: 0x69DDD4, type: data, name: srs/data_01317594, linker_section_order: .text }  # 0 objects
+      - [0x69E0F0, asm, srs/B_CreateHardwareChooser]  # 4 funcs
+      - { start: 0x69E610, type: data, name: srs/data_AM_FAUX_AIT, linker_section_order: .text }  # 2 objects
+      - [0x69E630, asm, srs/A_IntegerBits]  # 11 funcs
+      - { start: 0x69EAC0, type: data, name: srs/data_KIT_24Byte, linker_section_order: .text }  # 1 objects
+      - [0x69EAC8, asm, srs/KI_8Byte]  # 3 funcs
+      - { start: 0x69EBA0, type: data, name: srs/data_KIT_8Byte, linker_section_order: .text }  # 1 objects
+      - [0x69EBA8, asm, srs/KI_DES8]  # 3 funcs
+      - { start: 0x69EC78, type: data, name: srs/data_KIT_DES8, linker_section_order: .text }  # 1 objects
+      - [0x69EC80, asm, srs/KI_Item]  # 2 funcs
+      - { start: 0x69ECE8, type: data, name: srs/data_KITItem, linker_section_order: .text }  # 1 objects
+      - [0x69ECF0, asm, srs/B_KeyInfoTypeMakeError]  # 7 funcs
+      - { start: 0x69F1F8, type: data, name: srs/data_KIT_PKCS_RSAPrivate, linker_section_order: .text }  # 2 objects
+      - [0x69F208, asm, srs/KI_RSAPublicBER]  # 3 funcs
+      - { start: 0x69F410, type: data, name: srs/data_KIT_RSAPublicBER, linker_section_order: .text }  # 1 objects
+      - [0x69F490, asm, srs/KI_RSAPublic]  # 3 funcs
+      - { start: 0x69F5C0, type: data, name: srs/data_KIT_RSAPublic, linker_section_order: .text }  # 1 objects
+      - [0x69F5C8, asm, srs/U_MemPoolCreate]  # 8 funcs
+      - { start: 0x69F898, type: data, name: srs/data_01319058, linker_section_order: .text }  # 0 objects
+      - [0x69F9B0, asm, srs/U_MemPoolRealloc]  # 3 funcs
+      - { start: 0x69FB78, type: data, name: srs/data_01319338, linker_section_order: .text }  # 0 objects
+      - [0x69FBC8, asm, srs/U_MemPoolAdoptObject]  # 8 funcs
+      - { start: 0x6A0034, type: data, name: srs/data_013197F4, linker_section_order: .text }  # 0 objects
+      - [0x6A0198, asm, srs/ResizeContextConstructor]  # 6 funcs
+      - { start: 0x6A057C, type: data, name: srs/data_01319D3C, linker_section_order: .text }  # 0 objects
+      - [0x6A06D0, asm, srs/ALG_RSAContextDestroy]  # 11 funcs
+      - { start: 0x6A08D4, type: data, name: srs/data_0131A094, linker_section_order: .text }  # 0 objects
+      - [0x6A0AD8, asm, srs/CheckSurrender]  # 1 funcs
+      - { start: 0x6A0B08, type: data, name: srs/data_sce_dnas2_symbol11001, linker_section_order: .text }  # 1 objects
+      - { start: 0x6A13A8, type: textbin, name: srs/blob_sce_dnas2_symbol11002, linker_section_order: .text }  # 90 encrypted funcs
+      - [0x6C0D78, asm, srs/sceNetGlueErrnoLoc]  # 33 funcs
+      - { start: 0x6C12E0, type: data, name: srs/data_ps2_libinfo, linker_section_order: .text }  # 5 objects
+      - [0x6C1330, asm, srs/strtoui_internal]  # 3 funcs
+      - [0x6C1718, asm, srs/sceInsockInetLnaof]  # 1 funcs
+      - [0x6C1768, asm, srs/sceInsockInetMakeaddr]  # 1 funcs
+      - [0x6C17E0, asm, srs/sceInsockInetNetof]  # 1 funcs
+      - [0x6C1820, asm, srs/sceInsockInetNetwork]  # 1 funcs
+      - [0x6C19E0, asm, srs/sceInsockInetNtoa]  # 1 funcs
+      - { start: 0x6C1A40, type: data, name: srs/data_0133B200, linker_section_order: .text }  # 0 objects
+      - [0x6C1A70, asm, srs/sceInsockInetNtop]  # 3 funcs
+      - { start: 0x6C1F00, type: data, name: srs/data_fmt_6, linker_section_order: .text }  # 1 objects
+      - [0x6C1F18, asm, srs/sceInsockSetErrnoMode]  # 52 funcs
+      - { start: 0x6C5060, type: data, name: srs/data_ps2_libinfo_2, linker_section_order: .text }  # 12 objects
+      - [0x6C51E8, asm, srs/bcopy]  # 1 funcs
+      - [0x6C5208, asm, srs/bsearch]  # 1 funcs
+      - [0x6C52D4, asm, srs/unk_0133EA94]  # 0 funcs
+      - { start: 0x6C52D8, type: data, name: srs/data_initial_env, linker_section_order: .text }  # 2 objects
+      - [0x6C52E0, asm, srs/env_lock]  # 2 funcs
+      - [0x6C52F0, asm, srs/fgets]  # 1 funcs
+      - [0x6C5428, asm, srs/findenv]  # 2 funcs
+      - [0x6C5478, asm, srs/findenv_r]  # 2 funcs
+      - { start: 0x6C55DC, type: data, name: srs/data_p_environ, linker_section_order: .text }  # 1 objects
+      - [0x6C55E0, asm, srs/strcspn]  # 2 funcs
+      - [0x6C5810, asm, srs/sceGifPkInit]  # 1 funcs
+      - { start: 0x6C5820, type: data, name: srs/data_ps2_libinfo_3, linker_section_order: .text }  # 1 objects
+      - [0x6C5830, asm, srs/sceGifPkReset]  # 1 funcs
+      - [0x6C5840, asm, srs/sceGifPkTerminate]  # 1 funcs
+      - [0x6C5898, asm, srs/sceGifPkSize]  # 1 funcs
+      - [0x6C58B0, asm, srs/sceGifPkCnt]  # 1 funcs
+      - [0x6C5928, asm, srs/sceGifPkRef]  # 1 funcs
+      - [0x6C59C0, asm, srs/sceGifPkEnd]  # 1 funcs
+      - [0x6C5A38, asm, srs/sceGifPkReserve]  # 1 funcs
+      - [0x6C5A50, asm, srs/sceGifPkOpenGifTag]  # 1 funcs
+      - [0x6C5A68, asm, srs/sceGifPkCloseGifTag]  # 1 funcs
+      - [0x6C5B10, asm, srs/sceGifPkAddGsData]  # 1 funcs
+      - [0x6C5B38, asm, srs/sceGifPkAddGsAD]  # 1 funcs
+      - [0x6C5B60, asm, srs/sceGifPkRefLoadImage]  # 1 funcs
+      - { start: 0x6C5D20, type: data, name: srs/data_0133F4E0, linker_section_order: .text }  # 0 objects
+      - [0x6C5D30, asm, srs/motionComp0]  # 65 funcs
+      - { start: 0x6CAD88, type: data, name: srs/data_rix, linker_section_order: .text }  # 5 objects
+      - [0x6CB308, asm, srs/doCSC]  # 5 funcs
+      - { start: 0x6CBA98, type: data, name: srs/data_01345258, linker_section_order: .text }  # 0 objects
+      - [0x6CBAB0, asm, srs/sysbitInit]  # 7 funcs
+      - [0x6CBCC0, asm, srs/type2id]  # 8 funcs
+      - { start: 0x6CCAE0, type: data, name: srs/data_strmap, linker_section_order: .text }  # 1 objects
+      - [0x6CCBC0, asm, srs/sceMpegInit]  # 36 funcs
+      - { start: 0x6CD808, type: data, name: srs/data_ps2_libinfo_4, linker_section_order: .text }  # 1 objects
+      - [0x6CD928, asm, srs/initSeqAgain]  # 19 funcs
+      - { start: 0x6CE42C, type: data, name: srs/data_01347BEC, linker_section_order: .text }  # 0 objects
+      - [0x6CE578, asm, srs/defStopDMA]  # 2 funcs
+      - [0x6CE5C4, asm, srs/unk_01347D84]  # 0 funcs
+      - { start: 0x6CE600, type: data, name: srs/data_defIQM, linker_section_order: .text }  # 2 objects
+      - [0x6CE680, asm, srs/setD3_CHCR]  # 5 funcs
+      - [0x6CEA10, asm, srs/setD4_CHCR]  # 2 funcs
+      - { start: 0x6CECC0, type: data, name: srs/data_ps2_libinfo_5, linker_section_order: .text }  # 3 objects
+      - [0x6CED40, asm, srs/sceVu0ApplyMatrix]  # 23 funcs
+      - { start: 0x6CF734, type: data, name: srs/data_01348EF4, linker_section_order: .text }  # 0 objects
+      - [0x6CF738, asm, srs/sceVu0RotMatrixZ]  # 2 funcs
+      - { start: 0x6CF91C, type: data, name: srs/data_013490DC, linker_section_order: .text }  # 0 objects
+      - [0x6CF920, asm, srs/sceVu0RotMatrixY]  # 1 funcs
+      - { start: 0x6CFA14, type: data, name: srs/data_013491D4, linker_section_order: .text }  # 0 objects
+      - [0x6CFA18, asm, srs/sceVu0RotMatrix]  # 8 funcs
+      - { start: 0x6D0024, type: data, name: srs/data_013497E4, linker_section_order: .text }  # 0 objects
+      - [0x6D0028, asm, srs/sceVu0RotTransPers]  # 1 funcs
+      - { start: 0x6D00CC, type: data, name: srs/data_0134988C, linker_section_order: .text }  # 0 objects
+      - [0x6D00D0, asm, srs/sceVu0CopyVectorXYZ]  # 6 funcs
+      - { start: 0x6D0404, type: data, name: srs/data_01349BC4, linker_section_order: .text }  # 0 objects
+      - [0x6D0408, asm, srs/sceVpu0Reset]  # 1 funcs
+      - { start: 0x6D0490, type: data, name: srs/data_ps2_libinfo_6, linker_section_order: .text }  # 2 objects
+      - [0x6D04D0, asm, srs/IO_file_doallocate]  # 1 funcs
+      - [0x6D05B8, asm, srs/Binit]  # 22 funcs
+      - { start: 0x6D3938, type: data, name: srs/data_p05_0, linker_section_order: .text }  # 5 objects
+      - [0x6D3B98, asm, srs/IO_un_link]  # 43 funcs
+      - [0x6D4D88, asm, srs/IO_file_init]  # 17 funcs
+      - { start: 0x6D5C20, type: data, name: srs/data_IO_file_jumps, linker_section_order: .text }  # 1 objects
+      - [0x6D5CB0, asm, srs/IO_vfscanf]  # 2 funcs
+      - { start: 0x6D6B30, type: data, name: srs/data_basefix_0, linker_section_order: .text }  # 1 objects
+      - [0x6D6FA0, asm, srs/IO_padn]  # 1 funcs
+      - { start: 0x6D70A8, type: data, name: srs/data_blanks, linker_section_order: .text }  # 2 objects
+      - [0x6D70C8, asm, srs/IO_getline]  # 2 funcs
+      - [0x6D7290, asm, srs/IO_seekoff]  # 1 funcs
+      - [0x6D7330, asm, srs/IO_seekpos]  # 1 funcs
+      - [0x6D7390, asm, srs/IO_outfloat]  # 1 funcs
+      - { start: 0x6D794C, type: data, name: srs/data_0135110C, linker_section_order: .text }  # 0 objects
+      - [0x6D79E0, asm, srs/IO_ungetc]  # 1 funcs
+      - [0x6D7A20, asm, srs/IO_getc]  # 1 funcs
+      - [0x6D7A70, asm, srs/IO_putc]  # 1 funcs
+      - [0x6D7AD0, asm, srs/filebuf]  # 22 funcs
+      - { start: 0x6D801C, type: data, name: srs/data_filebuf_openprot, linker_section_order: .text }  # 1 objects
+      - [0x6D8278, asm, srs/IO_istream_withassign]  # 2 funcs
+      - [0x6D8340, asm, srs/istream]  # 56 funcs
+      - { start: 0x6DA718, type: data, name: srs/data_vtable_for_IO_ostream_withassign_in_ios, linker_section_order: .text }  # 5 objects
+      - [0x6DA880, asm, srs/istream_2]  # 63 funcs
+      - { start: 0x6DB960, type: data, name: srs/data_type_info_node_for_IO_ostream_withassign, linker_section_order: .text }  # 5 objects
+      - [0x6DC410, asm, srs/istream_3]  # 4 funcs
+      - { start: 0x6DC8F4, type: data, name: srs/data_013560B4, linker_section_order: .text }  # 0 objects
+      - [0x6DC9A0, asm, srs/istream_4]  # 2 funcs
+      - { start: 0x6DCB38, type: data, name: srs/data_013562F8, linker_section_order: .text }  # 0 objects
+      - [0x6DCB88, asm, srs/streambuf]  # 2 funcs
+      - { start: 0x6DCC28, type: data, name: srs/data_013563E8, linker_section_order: .text }  # 0 objects
+      - [0x6DCC70, asm, srs/stdiobuf]  # 10 funcs
+      - { start: 0x6DD058, type: data, name: srs/data_vtable_for_ostdiostream_in_ios, linker_section_order: .text }  # 3 objects
+      - [0x6DD160, asm, srs/istdiostream]  # 15 funcs
+      - { start: 0x6DD8B4, type: data, name: srs/data_type_info_node_for_ostdiostream, linker_section_order: .text }  # 3 objects
+      - [0x6DDA80, asm, srs/static_initialization_and_destruction_0_3]  # 2 funcs
+      - { start: 0x6DDCC8, type: data, name: srs/data_IO_stdin, linker_section_order: .text }  # 7 objects
+      - [0x6DDF48, asm, srs/ios]  # 1 funcs
+      - { start: 0x6DDFC8, type: data, name: srs/data_use_stdiobuf, linker_section_order: .text }  # 5 objects
+      - [0x6DE0D8, asm, srs/streambuf_2]  # 46 funcs
+      - { start: 0x6DE788, type: data, name: srs/data_io_defs, linker_section_order: .text }  # 4 objects
+      - [0x6DE920, asm, srs/streambuf_3]  # 96 funcs
+      - { start: 0x6DF3F0, type: data, name: srs/data_type_info_node_for_filebuf, linker_section_order: .text }  # 7 objects
+
+  - name: loadScreenSection
+    type: code
+    start: 0x6DF8F0
+    vram: 0x01E00000
+    subsegments:
+      - { start: 0x6DF8F0, type: databin, name: loadscreen/loadScreenSection, linker_section: .loadScreenSection }
+
+  - [0x7F7AF0]

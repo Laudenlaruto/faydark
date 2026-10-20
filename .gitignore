@@ -1,0 +1,27 @@
+# Copyrighted game data: never commit anything extracted from the disc.
+/iso/
+/asm/
+/assets/
+/extracted_assets/
+*.iso
+*.bin
+*.rom
+*.elf
+
+# Generated
+/build/
+/linker_scripts/
+/build.ninja
+/.ninja_*
+/include/include_asm.h
+/include/labels.inc
+/include/macro.inc
+
+# Tooling
+/.venv/
+/tools/src/
+/tools/binutils/
+__pycache__/
+.DS_Store
+/tools/compilers/
+/build/probe/

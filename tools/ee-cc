@@ -1,0 +1,13 @@
+#!/bin/sh
+# Run a Sony EE-GCC (32-bit Linux x86 binary) in a container from macOS/Linux.
+#   tools/ee-cc [-V <compiler>] <gcc args...>
+# Compilers live in tools/compilers/<name>/ (see docs/compiler.md).
+# Default: the version that matches the retail build.
+set -e
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+CC_NAME=${EE_CC_VERSION:-ee-gcc2.96}
+if [ "$1" = "-V" ]; then CC_NAME=$2; shift 2; fi
+exec docker run --rm -i --platform linux/386 \
+  -v "$ROOT:$ROOT" -w "$PWD" \
+  i386/debian:bookworm-slim \
+  "$ROOT/tools/compilers/$CC_NAME/bin/ee-gcc" "$@"

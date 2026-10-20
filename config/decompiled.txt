@@ -1,0 +1,4 @@
+# .text ranges built from C++ instead of disassembly: <start> <end> <src path>
+# end includes the alignment padding up to the next function.
+0x00166548 0x00166580 main/lump_init     # lumpInitNames(void *)
+0x00166F10 0x00166F30 main/lump_size     # lumpHeaderSize(void *)
