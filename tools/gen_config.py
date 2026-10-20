@@ -252,25 +252,56 @@ def write_symbols(syms, path: Path):
 
 
 def load_decompiled():
-    """config/decompiled.txt: `<start> <end> <src path>` per line, e.g.
-        0x00166548 0x00166580 main/lump_init
-    The range [start, end) of .text (end includes alignment padding) is built
-    from src/<src path>.cpp instead of the disassembly."""
-    out = {}
+    """config/decompiled.txt: one matched function per line, `<mangled name> <source>`:
+
+        lumpInitNames__FPv   src/main/resource.cpp
+
+    Returns [(symbol, source)] in file order."""
+    out = []
     path = ROOT / "config" / "decompiled.txt"
     if path.exists():
         for line in path.read_text().splitlines():
             line = line.split("#")[0].strip()
             if line:
-                a, b, name = line.split()
-                out[int(a, 16)] = (int(b, 16), name)
+                sym, src = line.split()
+                out.append((sym, src))
     return out
 
 
-def apply_decompiled(pieces, decomp):
-    """Cut decompiled ranges out of the surrounding asm pieces."""
+def decompiled_runs(syms, section="", end_of_text=0x31B510):
+    """Group decompiled functions into runs of adjacent functions.
+
+    Each function covers [address, next function's address), so alignment
+    padding goes with it. Returns [(start, end, run_name, src, [symbols])]."""
+    funcs = sorted({(s["addr"], s["name"]) for s in syms if s["type"] == "STT_FUNC" and s["sec"] == ".text"})
+    addrs = [a for a, _ in funcs]
+    by_name = {n: a for a, n in funcs}
+    import bisect
+    items = []
+    for sym, src in load_decompiled():
+        if sym not in by_name:
+            raise SystemExit(f"config/decompiled.txt: {sym} is not a .text function")
+        a = by_name[sym]
+        i = bisect.bisect_right(addrs, a)
+        end = addrs[i] if i < len(addrs) else end_of_text
+        items.append((a, end, sym, src))
+    items.sort()
+    runs = []
+    for a, end, sym, src in items:
+        if runs and runs[-1][1] == a and runs[-1][3] == src:
+            runs[-1][1] = end
+            runs[-1][4].append(sym)
+        else:
+            runs.append([a, end, None, src, [sym]])
+    for i, r in enumerate(runs):
+        r[2] = f"decomp/{Path(r[3]).stem}_{i:03d}"
+    return [tuple(r) for r in runs]
+
+
+def apply_decompiled(pieces, runs):
+    """Cut decompiled runs out of the surrounding asm pieces."""
     pts = dict(pieces)
-    for start, (end, _name) in decomp.items():
+    for start, end, _name, _src, _syms in runs:
         pts[start] = "cpp"
         pts.setdefault(end, "code")
     return sorted(pts.items())
@@ -333,10 +364,15 @@ def main():
     used = Counter()
     text = secs[".text"]
     t_pieces = split_code_section(syms, ".text", text["sh_addr"], 0x31B510, b"", classify=False)
-    decomp = load_decompiled()
-    t_pieces = apply_decompiled(t_pieces, decomp)
+    runs = decompiled_runs(syms)
+    t_pieces = apply_decompiled(t_pieces, runs)
     text_tus = name_pieces([s for s in syms if s["sec"] == ".text"], t_pieces, 0x31B510, used)
-    text_tus = [(a, k, decomp[a][1] if a in decomp else n, c) for a, k, n, c in text_tus]
+    run_name = {r[0]: r[2] for r in runs}
+    text_tus = [(a, k, run_name[a] if a in run_name else n, c) for a, k, n, c in text_tus]
+    import json
+    (ROOT / "build").mkdir(exist_ok=True)
+    (ROOT / "build" / "decompiled.json").write_text(json.dumps(
+        {r[2]: {"src": r[3], "symbols": r[4], "start": r[0], "end": r[1]} for r in runs}, indent=1))
     srs = secs[".srs"]
     s_pieces = split_code_section(syms, ".srs", srs["sh_addr"], 0x013590B0, srs.data() + b"\0" * 4, classify=True,
                                   data_after=0x0118E53C)  # end of the contiguous .srs code block
@@ -386,6 +422,7 @@ options:
   rodata_string_guesser_level: 2
   data_string_guesser_level: 2
   named_regs_for_c_funcs: False
+  create_c_files: False
   disasm_unknown: True
 
   section_order:
@@ -419,7 +456,7 @@ segments:
 """)
     for a, kind, name, n in text_tus:
         if kind == "cpp":
-            y.append(sub(a, "cpp", name, "  # decompiled"))
+            y.append(sub(a, "cpp", name, "  # decompiled, see config/decompiled.txt"))
         else:
             y.append(sub(a, "asm", f"main/{name}", f"  # {n} funcs"))
     y.append(f"      - {{ start: 0x{rom_of(0x31B510):06X}, type: textbin, name: main/vutext, linker_section: .vutext }}\n")

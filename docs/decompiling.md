@@ -27,41 +27,61 @@ tools/ee-cc -O2 -c foo.cpp -o foo.o
 
 ## Workflow
 
-1. Pick a function in `asm/` (names are the real ones, demangle with
-   `tools/gcc2_demangle.py`; [symbol-map.md](symbol-map.md) shows the class and
-   its unit). Leaf functions in game code are the easiest start.
-2. Write C++ for it in `src/<region>/<name>.cpp`. Iterate quickly with
-   `tools/compiler_probe.py src/... <mangled name>` (or decomp.me, preset
-   "ee-gcc2.96", flags `-O2`), until it matches.
-3. Add its address range to `config/decompiled.txt` (end = start of the next
-   function, i.e. including alignment padding):
+1. Pick a function. `tools/show.py <mangled name>` prints its disassembly with
+   string literals and demangled call targets inlined. Names are the real ones;
+   [symbol-map.md](symbol-map.md) shows the class and unit.
+2. Write C++ in the unit's file (e.g. `src/main/resource.cpp`, shared types and
+   externs in `resource.h`). Check it with
 
-   ```
-   0x00166548 0x00166580 main/lump_init     # lumpInitNames(void *)
+   ```bash
+   .venv/bin/python tools/match.py src/main/resource.cpp [name filter]
    ```
 
+   It compiles with ee-gcc 2.96 `-O2`, places every function at its retail
+   address against the symbols of the current build, and prints `OK` or a
+   side-by-side diff. ~3 s per run.
+3. When it says `OK`, add the function to `config/decompiled.txt`
+   (`<mangled name> <source file>`). Functions that don't match yet stay in the
+   file inside `#ifdef NONMATCHING` (the matcher compiles them, the build doesn't).
 4. `python3 configure.py --split && ninja`. The check must still say `OK`.
-   `tools/progress.py` reports how much is decompiled.
+   `tools/progress.py` reports progress.
 
-Matching tips for this compiler:
+String literals stay in the disassembled data for now and are referenced as
+`extern const char D_xxxxxxxx[];` with the text in a comment; they move into
+the source once a whole unit is done and its data is split out.
 
-- Loops are often written with an index (`for (i = 0; i < h->count; i++) e[i]...`);
-  GCC's strength reduction then produces the pointer-increment code you see.
-- Order of operands in `a + b` changes `addu` operand order; intermediate
-  pointer variables change register allocation.
-- The `nop` before short backward branches is the compiler's R5900
-  short-loop erratum workaround, not something to reproduce in source.
+## Matching notes for this compiler (learned on the resource unit)
 
-## How a decompiled range is linked
+- **Return types of callees matter.** Declaring `scePrintf` as `void` (as Sony's
+  `<sceprint.h>` does) and `engineSyncVBlank` as returning `int` changed which of
+  `v0`/`v1` a following load used. If a reload after a call is in the wrong
+  register, check the callee's declared return type first.
+- **Consecutive stores come out rotated:** for a run of independent stores the
+  last one in the source is emitted first. Write them in the order
+  `retail[1..n], retail[0]`. For 4–5 stores it's quicker to brute-force the
+  permutations with the matcher.
+- **Indexed loops**: `for (i = 0; i < n; i++) e[i]...` produces the pointer-copy
+  and count-down code GCC's strength reduction leaves behind; a hand-written
+  pointer loop does not match.
+- **Call arguments are evaluated right to left**, so "strlen before the pointer
+  arithmetic" means the pointer was assigned inside the argument list.
+- `switch` cases are laid out in source order; `if (!found) {...} else {...}`
+  vs. the reverse changes branch-likely usage.
+- `*(int *)0 = n;` is the game's assert idiom (crash into the debugger).
+- The C++ default (exceptions on) must stay: `-fno-exceptions` changes code.
+  The `.eh_frame` the compiler emits is discarded at link, as the original did.
+- The `nop`s before short backward branches are the compiler's R5900
+  short-loop workaround, not something to reproduce in source.
 
-`gen_config.py` cuts each `config/decompiled.txt` range out of the surrounding
-asm piece and emits a splat `cpp` subsegment. `configure.py` compiles it with
-`tools/ee-cc` and, because ee-gcc objects have 8-byte aligned `.text` while
-the asm pieces are linked with `SUBALIGN(4)`, inserts `. = ALIGN(8)` after each
-compiled object, exactly like the original link did.
+## How decompiled functions are linked
 
-Once every function of an original translation unit is decompiled, merge the
-ranges into one `.cpp` file per unit (unit boundaries are in the splat config).
+The source file is compiled once with `-ffunction-sections`. `gen_config.py`
+cuts each run of adjacent decompiled functions out of the surrounding asm piece
+(placeholder `build/src/decomp/*.o`), and `configure.py` replaces each
+placeholder with the functions' own sections, every one 8-byte aligned the way
+ee-gcc emits them (the asm pieces are linked with `SUBALIGN(4)`). Calls to
+functions that are still asm are plain external references, so a unit can be
+decompiled one function at a time.
 
 ## Towards a PC port
 

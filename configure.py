@@ -18,6 +18,7 @@ Pipeline:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parent
 BASENAME = "SLUS_205.65"
 YAML = ROOT / "config" / f"{BASENAME}.yaml"
 LD_SCRIPT = ROOT / "linker_scripts" / f"{BASENAME}.ld"
+PRISTINE_LD = LD_SCRIPT.with_suffix(".splat.ld")  # splat's output; LD_SCRIPT is regenerated from it
 PY = sys.executable
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -46,7 +48,7 @@ CFLAGS = os.environ.get("EE_CFLAGS", "-O2 -G8")
 
 
 def run_split(force: bool):
-    need = force or not LD_SCRIPT.exists() or not (ROOT / "asm").exists()
+    need = force or not PRISTINE_LD.exists() or not (ROOT / "asm").exists()
     if not need:
         return
     elf = ROOT / "iso" / BASENAME
@@ -54,24 +56,63 @@ def run_split(force: bool):
         sys.exit(f"missing {elf}: run `python3 tools/extract_iso.py <path to your ISO>` first")
     subprocess.check_call([PY, str(ROOT / "tools" / "gen_config.py"), str(elf)], cwd=ROOT)
     subprocess.check_call([PY, str(ROOT / "tools" / "run_splat.py"), "split", str(YAML)], cwd=ROOT)
+    PRISTINE_LD.write_text(LD_SCRIPT.read_text())
+
+
+def decompiled():
+    path = ROOT / "build" / "decompiled.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def src_object(src: str) -> str:
+    return "build/" + str(Path(src).with_suffix(".o"))
 
 
 def fix_ld_script():
-    """splat gives every output section `AT(<packed rom offset>)`, which would make
-    the ELF's load (physical) addresses the packed-file offsets. The retail ELF
-    loads every segment at its virtual address, so drop the AT() clauses."""
-    text = LD_SCRIPT.read_text()
-    fixed = re.sub(r" AT\(\w+_ROM_START\)", "", text)
-    # Objects built by ee-gcc have 8-byte aligned .text, and the original link
-    # started the following object on that boundary. The asm pieces are linked
-    # with SUBALIGN(4), so restore the boundary explicitly after compiled code.
-    fixed = re.sub(r"^(\s*)(build/src/\S+\.o\(\.text\*\);)$", r"\1\2\n\1. = ALIGN(8);", fixed, flags=re.M)
-    if fixed != text:
-        LD_SCRIPT.write_text(fixed)
+    """Post-process the splat linker script.
+
+    * splat gives every output section `AT(<packed rom offset>)`, which would
+      make the ELF's load addresses the packed-file offsets. The retail ELF loads
+      every segment at its virtual address, so drop the AT() clauses.
+    * Decompiled runs are placeholders (build/src/decomp/*.o). Each is replaced by
+      the functions' own sections (`-ffunction-sections`) of the real object,
+      each 8-byte aligned like ee-gcc emits them, so matched functions sit exactly
+      where they were while unmatched neighbours stay in asm.
+    """
+    # splat's output is kept as *.splat.ld and the real script regenerated from
+    # it every time, so this step is repeatable.
+    text = PRISTINE_LD.read_text()
+    text = re.sub(r" AT\(\w+_ROM_START\)", "", text)
+    runs = decompiled()
+    placed_data = set()
+
+    def repl(m):
+        indent, run, sect = m.group(1), m.group(2), m.group(3)
+        info = runs.get(run)
+        if info is None:
+            return m.group(0)
+        obj = src_object(info["src"])
+        if sect == ".text":
+            lines = [f"{indent}. = ALIGN(8);\n{indent}{obj}(.text.{sym});" for sym in info["symbols"]]
+            if info["end"] % 8 == 0:
+                # the next function (asm, linked with SUBALIGN(4)) starts on an 8-byte boundary
+                lines.append(f"{indent}. = ALIGN(8);")
+            return "\n".join(lines)
+        # data-like sections of the object go in once, at its first run
+        key = (obj, sect)
+        if key in placed_data:
+            return ""
+        placed_data.add(key)
+        return f"{indent}{obj}({sect}*);"
+
+    text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.[a-z0-9]+)\*\);$", repl, text, flags=re.M)
+    text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.sbss COMMON \.scommon|\.bss COMMON \.scommon)\);$",
+                  lambda m: "" if m.group(2) in runs else m.group(0), text, flags=re.M)
+    LD_SCRIPT.write_text(text)
 
 
 def objects_from_ld_script():
-    """Every object the splat linker script references, in link order."""
+    """Every object the linker script references, in link order."""
     objs = []
     seen = set()
     for m in re.finditer(r"(build/[^\s()]+\.o)\(", LD_SCRIPT.read_text()):
@@ -83,17 +124,11 @@ def objects_from_ld_script():
 
 
 def source_for(obj: str) -> Path:
-    rel = obj[len("build/"):-len(".o")]
-    for ext in (".c", ".cpp", ".s"):
-        # A decompiled translation unit replaces its asm file:
-        # src/main/item.cpp supersedes asm/main/item.s
-        if rel.startswith("asm/") and ext != ".s":
-            cand = ROOT / "src" / (rel[len("asm/"):] + ext)
-        else:
-            cand = ROOT / (rel + ext)
-        if cand.exists():
-            return cand.relative_to(ROOT)
-    raise FileNotFoundError(obj)
+    """build/asm/<x>.o -> asm/<x>.s"""
+    cand = ROOT / (obj[len("build/"):-len(".o")] + ".s")
+    if not cand.exists():
+        raise FileNotFoundError(obj)
+    return cand.relative_to(ROOT)
 
 
 def main():
@@ -118,7 +153,7 @@ def main():
 
     n.rule("as", "$as $asflags -o $out $in", description="AS $in")
     if CC:
-        n.rule("cc", f"{CC} {CFLAGS} -c -o $out $in", description="CC $in")
+        n.rule("cc", f"{CC} {CFLAGS} -ffunction-sections -c -o $out $in", description="CC $in")
     n.rule("ld", "$ld $ldflags -T $ldscript -T linker_scripts/undefined_syms_auto.txt "
                  "-T linker_scripts/undefined_funcs_auto.txt -T config/extra.ld "
                  "-Map $mapfile -o $out", description="LD $out")
@@ -126,17 +161,18 @@ def main():
     n.newline()
 
     objs = objects_from_ld_script()
+    srcs = {src_object(info["src"]): info["src"] for info in decompiled().values()}
     for o in objs:
-        src = source_for(o)
-        implicit = []
-        if src.suffix == ".s":
-            text = (ROOT / src).read_text(errors="replace")[:4096]
-            implicit = re.findall(r'\.incbin "([^"]+)"', text)
-            n.build(o, "as", str(src), implicit=["include/macro.inc"] + implicit)
-        else:
+        if o in srcs:
             if not CC:
-                sys.exit(f"{src} needs a compiler: set EE_CC (see docs/compiler.md)")
-            n.build(o, "cc", str(src))
+                sys.exit(f"{srcs[o]} needs a compiler: set EE_CC (see docs/decompiling.md)")
+            hdrs = [str(h.relative_to(ROOT)) for h in (ROOT / srcs[o]).parent.glob("*.h")]
+            n.build(o, "cc", srcs[o], implicit=hdrs)
+            continue
+        src = source_for(o)
+        text = (ROOT / src).read_text(errors="replace")[:4096]
+        implicit = re.findall(r'\.incbin "([^"]+)"', text)
+        n.build(o, "as", str(src), implicit=["include/macro.inc"] + implicit)
 
     elf = f"build/{BASENAME}.elf"
     n.build(elf, "ld", [], implicit=objs + [str(LD_SCRIPT.relative_to(ROOT)), "config/extra.ld"],

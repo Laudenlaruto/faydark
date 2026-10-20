@@ -1,4 +1,35 @@
-# .text ranges built from C++ instead of disassembly: <start> <end> <src path>
-# end includes the alignment padding up to the next function.
-0x00166548 0x00166580 main/lump_init     # lumpInitNames(void *)
-0x00166F10 0x00166F30 main/lump_size     # lumpHeaderSize(void *)
+# Functions built from C++ instead of disassembly: <mangled name> <source>.
+# Only list functions that match byte-for-byte (tools/match.py); `ninja` verifies.
+__11ResourceMapPcT1                          src/main/resource.cpp
+cdCheckForFileInCurrentLayer__FPc            src/main/resource.cpp
+cdClear__Fv                                  src/main/resource.cpp
+cdEndStream__Fv                              src/main/resource.cpp
+cdInit__Fv                                   src/main/resource.cpp
+cdIsBusyStreamingNonwithstanding__Fv         src/main/resource.cpp
+cdIsBusy__Fv                                 src/main/resource.cpp
+cdLoadAsyncIOP__FPciT0ii                     src/main/resource.cpp
+cdLoadAsync__FPcPvT0ii                       src/main/resource.cpp
+cdLoadIOP__FPciii                            src/main/resource.cpp
+cdLoad__FPcPvii                              src/main/resource.cpp
+cdStartStream__FPci                          src/main/resource.cpp
+cdStreamLoadAsync__FPcT0i                    src/main/resource.cpp
+cdStreamLoad__FPci                           src/main/resource.cpp
+cdWait__Fv                                   src/main/resource.cpp
+freeLump__FPv                                src/main/resource.cpp
+get__11ResourceMap                           src/main/resource.cpp
+issueCommand__Fv                             src/main/resource.cpp
+lumpAdd__FPvPCc                              src/main/resource.cpp
+lumpCheck__Fv                                src/main/resource.cpp
+lumpClear__Fi                                src/main/resource.cpp
+lumpFindByType__FPvPci                       src/main/resource.cpp
+lumpFindResource__FPcT0                      src/main/resource.cpp
+lumpFind__FPvPc                              src/main/resource.cpp
+lumpHeaderSize__FPv                          src/main/resource.cpp
+lumpInitNames__FPv                           src/main/resource.cpp
+lumpLock__Fi                                 src/main/resource.cpp
+lumpMemoryReport__Fv                         src/main/resource.cpp
+lumpQuery__FPc                               src/main/resource.cpp
+lumpRename__FPcT0                            src/main/resource.cpp
+lumpSetDiscardable__FPc                      src/main/resource.cpp
+lumpSitrepMemReport__Fv                      src/main/resource.cpp
+lumpUnusedReport__Fv                         src/main/resource.cpp

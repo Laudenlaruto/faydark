@@ -37,6 +37,7 @@ options:
   rodata_string_guesser_level: 2
   data_string_guesser_level: 2
   named_regs_for_c_funcs: False
+  create_c_files: False
   disasm_unknown: True
 
   section_order:
@@ -84,11 +85,20 @@ segments:
       - [0x05EB80, asm, main/drawAddToList]  # 10 funcs
       - [0x05FBE0, asm, main/static_initialization_and_destruction_0]  # 2 funcs
       - [0x05FC08, asm, main/AnimationState]  # 42 funcs
-      - [0x0641A0, asm, main/initFile]  # 23 funcs
-      - [0x066548, cpp, main/lump_init]  # decompiled
-      - [0x066580, asm, main/lumpFind]  # 17 funcs
-      - [0x066F10, cpp, main/lump_size]  # decompiled
-      - [0x066F30, asm, main/ResourceMap]  # 2 funcs
+      - [0x0641A0, asm, main/initFile]  # 2 funcs
+      - [0x0646F8, cpp, decomp/resource_000]  # decompiled, see config/decompiled.txt
+      - [0x064800, asm, main/lumpUnload]  # 2 funcs
+      - [0x064B40, cpp, decomp/resource_001]  # decompiled, see config/decompiled.txt
+      - [0x064C70, asm, main/loadDirectory]  # 1 funcs
+      - [0x064E58, cpp, decomp/resource_002]  # decompiled, see config/decompiled.txt
+      - [0x064F00, asm, main/cdDirectoryLookup]  # 1 funcs
+      - [0x065120, cpp, decomp/resource_003]  # decompiled, see config/decompiled.txt
+      - [0x065238, asm, main/cdProcess]  # 1 funcs
+      - [0x0653F0, cpp, decomp/resource_004]  # decompiled, see config/decompiled.txt
+      - [0x065530, asm, main/lumpLoadAsync]  # 3 funcs
+      - [0x065DC0, cpp, decomp/resource_005]  # decompiled, see config/decompiled.txt
+      - [0x065F50, asm, main/lumpLoadGlob]  # 1 funcs
+      - [0x066268, cpp, decomp/resource_006]  # decompiled, see config/decompiled.txt
       - [0x066F98, asm, main/textRemoveText]  # 5 funcs
       - [0x067538, asm, main/padInit]  # 12 funcs
       - [0x068410, asm, main/modelDrawHalo]  # 43 funcs

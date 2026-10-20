@@ -5,8 +5,8 @@ aiming eventually at a native PC port in the spirit of Dusklight.
 
 **Status:** the executable rebuilds **byte-for-byte** from source (1,464
 disassembled objects + decompiled C++), with the original compiler identified
-and working. 2 functions are decompiled so far: the pipeline is ready for the
-rest. The asset formats are mapped and most of them convert to PNG/WAV.
+and working. 33 functions are decompiled so far (most of the resource/lump loader);
+the pipeline handles the rest. The asset formats are mapped and most of them convert to PNG/WAV.
 
 You need your own copy of the game. Nothing from the disc is in this repo.
 
@@ -35,7 +35,7 @@ OK: build/SLUS_205.65.elf matches SLUS_205.65 (0x1e18200 bytes, sha1 9d3925b2...
 | `configure.py` | generates `build.ninja`; runs the splitter on first use |
 | `config/SLUS_205.65.yaml` | splat config: 426 game/engine units in `.text`, 1,024 code/data/blob pieces in `.srs` |
 | `config/symbol_addrs.txt` | 18,961 symbols recovered from the retail ELF (it was shipped unstripped) |
-| `config/decompiled.txt` | address ranges built from `src/` instead of `asm/` |
+| `config/decompiled.txt` | functions built from `src/` instead of `asm/` (byte-matching only) |
 | `src/` | decompiled C++ |
 | `tools/gen_config.py` | builds the splat config + symbols from the retail ELF |
 | `tools/check.py` | matching check (section image, loader image, entry point) |

@@ -1,0 +1,214 @@
+// Resource system: .lmp lumps and disc (cd*) loading.
+// Original translation unit: 0x001641A0-0x00166F98 (see config/SLUS_205.65.yaml).
+#ifndef RESOURCE_H
+#define RESOURCE_H
+
+// --- .lmp file layout -------------------------------------------------------------
+
+struct LumpEntry {
+    char *name;   // offset of the name on disk; turned into a pointer by lumpInitNames
+    int offset;   // member data, relative to the lump
+    int size;
+};
+
+struct LumpHeader {
+    unsigned short count;
+    unsigned short pad;
+    LumpEntry entries[1];
+};
+
+// --- runtime lump table -----------------------------------------------------------
+
+struct Lump {
+    char name[16];
+    void *data;      // the lump; for a partial lump: resource name, data at +0x100
+    int flags;       // bit 0: partial (a single resource loaded with lumpPartialLoad)
+    int size;
+    int soundSize;
+    int lock;        // lumpClear(level) unloads lumps whose lock is <= level
+    int allocated;   // data was allocated by the lump system (memFree on unload)
+};
+
+// Disc directory of a DVD layer, read from the ISO9660 records of \\BG\\DATA.
+struct DirEntry {
+    char name[16];   // upper case, ";1"
+    int lsn;
+    int size;
+    int pad[2];
+};
+
+struct directory {
+    DirEntry entries[768];
+    int count;
+};
+
+extern Lump lumps[];
+extern int nmLumps;
+extern int resourceFrame;
+extern char discardable[];
+extern directory *currentLayerDir;
+extern directory layer0Dir;
+extern directory layer1Dir;
+extern int isDual;
+extern unsigned int dualLayer2Start;
+
+extern char cdBusy;
+extern char streaming;
+extern char streamPaused;
+extern char *streamOutput;
+extern int streamSizeLeft;
+extern char *cdResult;        // status byte of the current request
+extern char powerOffMode;
+
+// Request handed to the IOP side by issueCommand().
+struct CdCommand {
+    int type;     // 1: read to EE memory, 2: read to IOP memory
+    int lsn;      // first sector
+    int sectors;
+    int dest;     // EE pointer or IOP address
+};
+extern CdCommand command;
+
+struct sceCdlFILE {
+    unsigned int lsn;
+    unsigned int size;
+    char name[16];
+    unsigned char date[8];
+    unsigned int flag;
+};
+
+struct sceCdRMode {
+    unsigned char trycount;
+    unsigned char spindlctrl;
+    unsigned char datapattern;
+    unsigned char pad;
+};
+extern sceCdRMode CDmode;
+
+// Resource looked up by (lump, name), cached until the lump set changes.
+class ResourceMap {
+public:
+    ResourceMap(char *lump, char *name);
+    void *get();
+
+    int frame;
+    char *lump;
+    char *name;
+    void *data;
+};
+
+// --- C runtime / SCE --------------------------------------------------------------
+
+extern "C" {
+int strcmp(const char *, const char *);
+char *strcpy(char *, const char *);
+char *strrchr(const char *, int);
+int sprintf(char *, const char *, ...);
+void scePrintf(const char *, ...);  // <sceprint.h> declares it void
+int sceCdStPause(void);
+int sceCdStResume(void);
+int sceCdStStop(void);
+int sceCdStStart(unsigned int lbn, sceCdRMode *mode);
+int sceCdStInit(unsigned int bufmax, unsigned int bankmax, unsigned int iop_bufaddr);
+int sceCdRead(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode);
+int sceCdReadIOPm(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode);
+int sceCdReadDvdDualInfo(int *on_dual, unsigned int *layer1_start);
+struct sceCdlFILE;
+int sceCdSearchFile(sceCdlFILE *fp, const char *name);
+int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer);
+int sceCdSync(int mode);
+void *sceSifAllocIopHeap(int size);
+int strncmp(const char *, const char *, unsigned int);
+unsigned int strlen(const char *);
+extern const char _ctype_[];
+}
+
+// newlib <ctype.h> of the period
+#define islower(c) ((_ctype_ + 1)[(unsigned)(c)] & 02)
+#define toupper(c) ({ __typeof__(c) __x = (c); islower(__x) ? (__x - 'a' + 'A') : __x; })
+
+// The game's assertion: write through a null pointer to stop in the debugger.
+#define ASSERT(x) if (!(x)) *(int *)0 = 0
+
+// --- other modules ----------------------------------------------------------------
+
+struct _texture;
+struct _worldHeader;
+void textureFreeTexture(_texture *);
+void worldFreeWorld(_worldHeader *);
+void textRemoveText(void *);
+void memFree(void *);
+
+void soundLock(int);
+void soundClear(int);
+void enginePushBorderColor(unsigned int);
+void enginePopBorderColor(void);
+int engineSyncVBlank(void);
+
+// --- this module ------------------------------------------------------------------
+
+int initLump(void *lump);
+void lumpUnload(void *lump);
+void *lumpQuery(char *name);
+void *lumpFindResource(char *lump, char *name);
+void cdProcess(void);
+void cdWait(void);
+void issueCommand(void);
+int cdDirectoryLookup(char *name, int *lsn, int *size, int);
+void loadDirectory(directory *dir, int lsn, int sectors);
+LumpHeader *lumpLoad(char *name);
+
+// Binary search over a lump's sorted entries (also inlined into lumpFindResource).
+inline LumpEntry *lumpSearch(void *lump, char *name)
+{
+    LumpHeader *h = (LumpHeader *)lump;
+    LumpEntry *e = h->entries;
+    int lo = 0;
+    int hi = h->count - 1;
+    int last = hi;
+    int mid, cmp;
+
+    for (;;) {
+        mid = (lo + hi) >> 1;
+        if (mid < 0)
+            cmp = 1;
+        else if (mid > last)
+            cmp = -1;
+        else
+            cmp = strcmp(name, e[mid].name);
+        if (cmp == 0)
+            return &e[mid];
+        if (lo >= hi)
+            return 0;
+        if (cmp > 0)
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+}
+
+// The busy-wait every synchronous load ends with.
+inline void cdSync(void)
+{
+    while (cdBusy) {
+        cdProcess();
+        engineSyncVBlank();
+    }
+}
+
+// String literals still living in the disassembled data (migrated once the
+// whole unit is decompiled).
+extern const char D_00484000[];  // "%s;1"
+extern const char D_00463448[];  // "sitlmpmem: %s\n"
+extern const char D_004633F0[];  // "'%s' not found\n"
+extern const char D_004633E0[];  // "\\BG\\DATA"
+extern const char D_00483FA8[];  // "tex"
+extern const char D_00483FB8[];  // "world"
+extern const char D_00483FC8[];  // "uni"
+extern const char D_00463400[];  // "%s: \t%dk (partial:%s) "
+extern const char D_00463418[];  // "%s: \t%dk "
+extern const char D_00463428[];  // "\t%dk sound\n"
+extern const char D_00484020[];  // "\n"
+extern const char D_00463438[];  // "%dk of lumps\n"
+
+#endif
