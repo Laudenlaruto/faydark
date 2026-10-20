@@ -694,7 +694,7 @@ int initFile(char *name, void *data, int size)
 }
 
 #ifdef NONMATCHING
-// 93/109: saved-register numbering differs (s1..s4 rotated)
+// 108/109: one beqz vs beqzl (sceCdGetError check); permuter found the size split
 // Called every frame: advances the current disc request or stream, and
 // registers an asynchronously loaded lump once its data has arrived.
 void cdProcess(void)
@@ -728,7 +728,8 @@ void cdProcess(void)
         int size = lumpLoadSize;
         int soundFree = soundGetFreeRam();
         char *name = lumpLoadName;
-        size = size - initLump(lump) + 0x100;
+        size = size - initLump(lump);
+        size = size + 0x100;
         memRealloc(lump, size);
         lumps[nmLumps].size = size;
         lumps[nmLumps].soundSize = soundFree - soundGetFreeRam();
