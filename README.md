@@ -1,7 +1,10 @@
-# Champions of Norrath decompilation
+# Faydark
 
 A matching decompilation of *Champions of Norrath* (PS2, USA, `SLUS_205.65`),
 aiming eventually at a native PC port in the spirit of Dusklight.
+
+This is an unofficial fan project, not affiliated with or endorsed by the
+game's publisher or developer.
 
 **Status:** the executable rebuilds **byte-for-byte** from source (1,464
 disassembled objects + decompiled C++), with the original compiler identified
