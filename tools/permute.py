@@ -56,6 +56,57 @@ def find_asm(sym: str):
     raise SystemExit(f"{sym} not found in asm/ (already decompiled into the build?)")
 
 
+def c_declarations(headers) -> str:
+    """A C-parsable approximation of C++ headers, for PERM_PRETEND only:
+    keeps structs, globals and prototypes so the permuter knows every type;
+    drops extern "C" wrappers, inline function bodies, macros and class methods."""
+    out = []
+    for h in headers:
+        text = h.read_text()
+        text = re.sub(r"//[^\n]*", "", text)
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        lines = text.splitlines()
+        i = 0
+        in_class = False
+        while i < len(lines):
+            line = lines[i]
+            st = line.strip()
+            i += 1
+            if not st or st.startswith("#") or st == 'extern "C" {' or (st == "}" and not in_class):
+                # macros (incl. multi-line) are skipped
+                while line.rstrip().endswith("\\") and i < len(lines):
+                    line = lines[i]
+                    i += 1
+                continue
+            if st.startswith("inline "):
+                depth = line.count("{") - line.count("}")
+                while (depth > 0 or "{" not in line) and i < len(lines):
+                    line = lines[i]
+                    i += 1
+                    depth += line.count("{") - line.count("}")
+                continue
+            m = re.match(r"(class|struct)\s+(\w+)\s*\{", st)
+            if m:
+                in_class = True
+                out.append(f"struct {m.group(2)} {{")
+                continue
+            if in_class:
+                if st.startswith("};"):
+                    in_class = False
+                    out.append("};")
+                elif st.endswith(":") or "(" in st:
+                    pass  # access specifiers, methods
+                else:
+                    out.append(st)
+                continue
+            out.append(st)
+    text = "\n".join(out)
+    text = re.sub(r"\bbool\b", "int", text)
+    text = re.sub(r"\(\s*\)", "(void)", text)
+    text = re.sub(r",\s*int\)", ", int _unused)", text)  # unnamed trailing params are fine in C too
+    return text
+
+
 def type_names(headers):
     names = set()
     for h in headers:
@@ -83,8 +134,9 @@ def main():
     out = ROOT / "build" / "permute" / args.symbol
     out.mkdir(parents=True, exist_ok=True)
 
-    pretend = " ".join(f"typedef struct {t} {t};" for t in type_names(headers)) + " typedef int bool;"
-    (out / "base.c").write_text(f"PERM_PRETEND({pretend})\n\n{func}\n")
+    typedefs = " ".join(f"typedef struct {t} {t};" for t in type_names(headers)) + " typedef int bool;"
+    decls = c_declarations(headers).replace(",", "(,)")  # commas must be escaped inside PERM macros
+    (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
 
     prelude = "".join(f'#include "{h}"\n' for h in headers)
     (out / "prelude.h").write_text(prelude)
@@ -94,7 +146,8 @@ set -e
 # the compiler runs in a container that only sees the repo, so build there
 base="$(mktemp {ROOT}/build/permute/tmp.XXXXXX)"
 cat "{out}/prelude.h" "$1" > "$base.cpp"
-{ROOT}/tools/ee-cc -O2 -G8 -c "$base.cpp" -o "$base.o"
+# -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
+{ROOT}/tools/ee-cc -O2 -G8 -fpermissive -w -c "$base.cpp" -o "$base.o"
 mv "$base.o" "$3"
 rm -f "$base" "$base.cpp"
 """)
