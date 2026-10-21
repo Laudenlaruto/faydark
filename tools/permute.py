@@ -72,7 +72,8 @@ def c_declarations(headers) -> str:
             line = lines[i]
             st = line.strip()
             i += 1
-            if not st or st.startswith("#") or st == 'extern "C" {' or (st == "}" and not in_class):
+            if (not st or st.startswith("#") or st == 'extern "C" {' or re.match(r"namespace\s+\w+\s*\{", st)
+                    or (st == "}" and not in_class)):
                 # macros (incl. multi-line) are skipped
                 while line.rstrip().endswith("\\") and i < len(lines):
                     line = lines[i]
@@ -97,13 +98,25 @@ def c_declarations(headers) -> str:
                 if st.startswith("};"):
                     in_class = False
                     out.append("};")
-                elif st.endswith(":") or "(" in st:
-                    pass  # access specifiers, methods
+                elif st.endswith(":"):
+                    pass  # access specifiers
+                elif "(" in st:
+                    # a method: drop it, and its body if it has one here
+                    nxt = lines[i].strip() if i < len(lines) else ""
+                    if "{" in st or nxt.startswith("{"):
+                        depth = st.count("{") - st.count("}")
+                        opened = "{" in st
+                        while (not opened or depth > 0) and i < len(lines):
+                            line = lines[i]
+                            i += 1
+                            opened = opened or "{" in line
+                            depth += line.count("{") - line.count("}")
                 else:
                     out.append(st)
                 continue
             out.append(st)
     text = "\n".join(out)
+    text = re.sub(r'extern\s+"C"\s+', "", text)  # one-line extern "C" declarations
     text = re.sub(r"__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)", "", text)  # GCC attributes: real compile keeps them
     text = re.sub(r"\bbool\b", "int", text)
     text = re.sub(r"\(\s*\)", "(void)", text)
@@ -138,9 +151,16 @@ def main():
     out = ROOT / "build" / "permute" / args.symbol
     out.mkdir(parents=True, exist_ok=True)
 
-    typedefs = " ".join(f"typedef struct {t} {t};" for t in type_names(headers)) + " typedef int bool;"
+    # C has no `X::y`: spell qualified names X__QQ__y for the parser; compile.sh
+    # turns them back into `::` before compiling as C++.
+    quals = sorted(set(re.findall(r"\b(\w+)::\w+", func)))
+    func = re.sub(r"\b(\w+)::(\w+)", r"\1__QQ__\2", func)
+    names = type_names(headers)
+    typedefs = " ".join(f"typedef struct {t} {t};" for t in names) + " typedef int bool;"
+    typedefs += "".join(f" typedef struct {t} {q}__QQ__{t};" for q in quals for t in names)
     decls = c_declarations(headers).replace(",", "(,)")  # commas must be escaped inside PERM macros
     (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
+    c_name = f"{d.cls}__QQ__{fn_name}" if d.cls else fn_name
 
     prelude = "".join(f'#include "{h}"\n' for h in headers)
     (out / "prelude.h").write_text(prelude)
@@ -149,11 +169,12 @@ def main():
 set -e
 # the compiler runs in a container that only sees the repo, so build there
 base="$(mktemp {ROOT}/build/permute/tmp.XXXXXX)"
-cat "{out}/prelude.h" "$1" > "$base.cpp"
+sed 's/__QQ__/::/g' "$1" > "$base.body"
+cat "{out}/prelude.h" "$base.body" > "$base.cpp"
 # -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
 {ROOT}/tools/ee-cc -O2 -G8 -fpermissive -w -c "$base.cpp" -o "$base.o"
 mv "$base.o" "$3"
-rm -f "$base" "$base.cpp"
+rm -f "$base" "$base.cpp" "$base.body"
 """)
     (out / "compile.sh").chmod(0o755)
 
@@ -166,7 +187,7 @@ rm -f "$base" "$base.cpp"
     subprocess.check_call([f"{BIN}as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections",
                            f"-I{ROOT / 'include'}", "-o", str(out / "target.o"), str(out / "target.s")])
 
-    (out / "settings.toml").write_text(f"""func_name = "{fn_name}"
+    (out / "settings.toml").write_text(f"""func_name = "{c_name}"
 compiler_type = "gcc"
 objdump_command = "{BIN}objdump -drz"
 """)

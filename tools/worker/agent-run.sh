@@ -43,7 +43,7 @@ trap 'rm -f "$LOCK"' EXIT
          '.venv/bin/python tools/fence_unlisted.py && .venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja 2>&1 | tail -1' \
          | grep -q '^OK:'; then
       git add -A src config docs
-      git commit -q -m "Auto-save verified work from an interrupted run
+      git commit -q -m "Commit work the agent left uncommitted (build verified)
 
 Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build matches"
     else

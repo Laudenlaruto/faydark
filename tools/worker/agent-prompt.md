@@ -1,4 +1,4 @@
-You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS_205.65) in this git repository (Faydark). Goal of this run: turn more functions into C++ that compiles to byte-identical code, keep the build matching retail, and commit locally. Stop cleanly after roughly 80 minutes of work. You run unattended inside a container on a Linux worker: the PS2 compiler runs natively here (tools/ee-cc), so compiling and decomp-permuter are fast. Do not push; the host pushes after you finish.
+You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS_205.65) in this git repository (Faydark). Goal of this run: turn more functions into C++ that compiles to byte-identical code, keep the build matching retail, and commit locally. Keep working for roughly 80 minutes: that is a target, not a ceiling. When the current unit is done, mark it `done` and continue with the next unit in the queue. Only stop early if the usage limit is reached or a blocker makes progress impossible. You run unattended inside a container on a Linux worker: the PS2 compiler runs natively here (tools/ee-cc), so compiling and decomp-permuter are fast. Do not push; the host pushes after you finish.
 
 ## 0. How your permissions work (read this first)
 Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
@@ -29,11 +29,11 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 - String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm, no byte hacks, no fake matches.
 - For each function that prints `OK`, add `<mangled name> <source file>` to `config/decompiled.txt`.
 
-## 4. Verify and commit
+## 4. Verify and commit (after every ~5 matched functions, and at the end)
 - `.venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja` must print `OK: ... matches SLUS_205.65`. If not, remove the most recent `config/decompiled.txt` entries until it matches again; never commit a non-matching build.
 - `.venv/bin/python tools/progress.py`.
 - Update `config/decomp_queue.txt` (mark the unit `done` when every function was attempted) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md).
-- `git add` the changed source/config/docs files and `git commit` with a message like "Decompile N functions of <unit>", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- `git add src docs config` (configure.py regenerates `config/SLUS_205.65.yaml`; commit it together with `config/decompiled.txt`) and `git commit` with a message like "Decompile N functions of <unit>", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`.
 
 ## Rules
 - Never add anything from the game disc to git (`iso/`, `asm/`, `assets/`, `build/` are ignored; keep it that way).
