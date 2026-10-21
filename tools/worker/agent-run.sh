@@ -31,7 +31,7 @@ trap 'rm -f "$LOCK"' EXIT
     -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
     -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
     -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
-    claude -p "$(cat tools/worker/agent-prompt.md)" \
+    claude -p "$(cat tools/worker/agent-prompt.md)" --model "${AGENT_MODEL:-sonnet}" \
       --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
   echo "== $(date) agent finished"
