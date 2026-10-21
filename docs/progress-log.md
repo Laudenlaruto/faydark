@@ -13,8 +13,14 @@ Newest first. One entry per working session / scheduled run.
   death, charm, stun, confuse, enemyInZone, bFarFromHome, bExitStatePersueIdle, getCurrentRoutePoint,
   resetRouting, msg_route, msg_alert, msg_collisionWorld, msg_collision, msg_moveCollision, msg_trigger,
   setActiveChunks, addSpell, creature::sleepMonsters/wakeMonsters.
+- Later in the same run: 7 more matched (setAnimEventFlags, setAnimEventFlagsResMap, steerAndRouteToEnemy,
+  smartWander, plotRoute, checkIfSpellIsRunning, terminateSpell) = 31 Creature functions in total.
+  `typeid(*obj) == t` compiles as is (no <typeinfo> needed; declare `class type_info` with operator==).
+  `resourceMap` is the *element* type (array indexed by animation), not a struct with an array.
 - NONMATCHING: `sleepMonster`, `wakeMonster` (retail computes `flags & 0x40` before `flags & 0x20`
-  and tests 0x20 first; ours tests in source order or merges into andi 0x60).
+  and tests 0x20 first; ours tests in source order or merges into andi 0x60), `isEnemy` (0/44, layout and
+  register use differ), `objectActivationCheck` (8/57, ours if-converts to movz and merges the script calls).
+- In tools/match.py output the LEFT column is retail, the right one is ours.
 - Lessons (GCC 2 classes): the vptr is placed *after* the data members declared before the first
   virtual function, and a derived class starts at the base's sizeof, so a member right behind the vptr
   belongs to the derived class. Vtable slot offset = 8 * (index + 1) (entries are {short delta, short

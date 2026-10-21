@@ -70,5 +70,12 @@ msg_moveCollision__8CreaturePP10GameObject    src/main/creature.cpp
 msg_trigger__8Creaturei                       src/main/creature.cpp
 setActiveChunks__8Creature                    src/main/creature.cpp
 addSpell__8CreatureP5Spell                    src/main/creature.cpp
+setAnimEventFlags__8Creatureififififi         src/main/creature.cpp
+setAnimEventFlagsResMap__8CreaturePQ210GameObject11resourceMapififififi src/main/creature.cpp
+steerAndRouteToEnemy__8Creature               src/main/creature.cpp
+smartWander__8Creature                        src/main/creature.cpp
+plotRoute__8CreatureG6Point3ffi               src/main/creature.cpp
+checkIfSpellIsRunning__8CreatureRC9type_info  src/main/creature.cpp
+terminateSpell__8CreatureRC9type_info         src/main/creature.cpp
 sleepMonsters__8creaturev                     src/main/creature.cpp
 wakeMonsters__8creaturev                      src/main/creature.cpp

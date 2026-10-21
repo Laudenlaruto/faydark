@@ -11,11 +11,25 @@
 
 struct AnimationState;
 struct _modelHeader;
-struct Spell;
 class GameObject;
 
+class type_info {
+public:
+    virtual ~type_info();
+    int operator==(const type_info &) const;
+    int operator!=(const type_info &) const;
+};
+
+struct ListNode;
+class Spell {
+public:
+    char pad00[0x14];
+    virtual void end(int how);  // vtable slot 0x08
+};
+
 struct ListNode {
-    char pad00[0xC];
+    ListNode *next;             // 0x00
+    char pad04[0xC - 4];
     GameObject *object;         // 0x0C
 };
 
@@ -23,12 +37,42 @@ struct ListHead {
     ListNode *first;
 };
 
+struct AnimEvent {
+    float time;                 // 0x00
+    char flags;                 // 0x04
+    char pad05[3];
+};
+
+struct AnimData {
+    char pad00[0x14];
+    AnimEvent events[4];        // 0x14
+};
+
+struct _worldHeader;
+struct RouteBuffer;
+extern _worldHeader *world;
+
+void worldPlotRouteCantShoot(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
+                             RouteBuffer *out, int max);
+void worldPlotRouteCanShoot(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
+                            RouteBuffer *out, int max);
+void worldPlotRouteCloseTo(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
+                           RouteBuffer *out, int max);
+
 class GameObject {
 public:
+    // An array of these, indexed by animation.
+    struct resourceMap {
+        int id;
+        AnimData *anim;
+    };
+
     char pad00[0xC];
     int flags;                  // 0x0C: bit 1 deletable, bit 5 charmable, bit 14 dying
     Point3 pos;                 // 0x10
-    char pad1C[0x48 - 0x1C];
+    char pad1C[0x24 - 0x1C];
+    resourceMap *resources;     // 0x24
+    char pad28[0x48 - 0x28];
 
     virtual void vfn0();
     virtual void vfn1();
@@ -61,12 +105,18 @@ public:
 class Creature : public GameObject {
 public:
     char miniboss;              // 0x4C
-    char pad4D[0xF4 - 0x4D];
+    char pad4D[0xA0 - 0x4D];
+    long long flags64;          // 0xA0
+    char padA8[0xEC - 0xA8];
+    int active;                 // 0xEC: within activation range
+    int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
     char padF8[0x104 - 0xF8];
     float routeTargetX;         // 0x104
     float routeTargetY;         // 0x108
-    char pad10C[0x120 - 0x10C];
+    char pad10C[0x110 - 0x10C];
+    Point3 wanderTarget;        // 0x110
+    char pad11C[0x120 - 0x11C];
     char animation[0x228 - 0x120]; // 0x120: AnimationState
     long long activeChunks;     // 0x228
     char pad230[0x23A - 0x230];
@@ -115,12 +165,26 @@ public:
     void msg_collisionWorld(Point3 where);
     void msg_collision(GameObject *other);
     void msg_moveCollision(GameObject **others);
+    void setAnimEventFlags(int anim, float t0, int f0, float t1, int f1, float t2, int f2, float t3, int f3);
+    void setAnimEventFlagsResMap(resourceMap *map, int anim, float t0, int f0, float t1, int f1, float t2,
+                                 int f2, float t3, int f3);
+    int steerAndRouteToPosition(Point3 target);
+    int steerAndRouteToEnemy();
+    int smartWander();
+    Point3 getSmartRandomDestination(int range);
     void msg_trigger(int id);
     void setActiveChunks();
     void addSpell(Spell *spell);
+    int isEnemy(GameObject *o);
+    int objectActivationCheck(int range);
+    Spell *checkIfSpellIsRunning(const type_info &t);
+    void terminateSpell(const type_info &t);
+    void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
 };
 
 void creatureGetParams();
+int objectActiveProcessing(GameObject *o, int wasActive, int range);
+void animResetFramestates(AnimationState *a);
 void sleepMonster(GameObject *o);
 void wakeMonster(GameObject *o);
 void objectIterateRunLists(void (*f)(GameObject *));
@@ -138,6 +202,8 @@ void listOnewayLink(ListHead *head, ListHead *node, void *owner);
 long long modelGetActiveChunks(_modelHeader *m, int set);
 int DLG_SetMutex();
 
+extern const char D_004607B8[];  // "followLostScript"
+extern const char D_004607D0[];  // "followFoundScript"
 extern const char D_00460850[];  // "dialogScript"
 extern const char D_00460750[];  // "Pablo The Great"
 extern const char D_00460798[];  // "deathScript"

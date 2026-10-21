@@ -122,11 +122,56 @@ void wakeMonster(GameObject *o)
     Creature *c = (Creature *)o;
     int f = c->flags;
     int sleeping = f & 0x40;
-    int charmable = f & 0x20;
-    if (charmable && !sleeping)
+    if ((f & 0x20) && !sleeping)
         c->processing = (unsigned char)c->processing & 0xEF;
 }
 #endif
+
+void Creature::setAnimEventFlags(int anim, float t0, int f0, float t1, int f1, float t2, int f2, float t3,
+                                 int f3)
+{
+    resources[anim].anim->events[0].time = t0;
+    resources[anim].anim->events[0].flags = f0;
+    resources[anim].anim->events[1].time = t1;
+    resources[anim].anim->events[1].flags = f1;
+    resources[anim].anim->events[2].time = t2;
+    resources[anim].anim->events[2].flags = f2;
+    resources[anim].anim->events[3].time = t3;
+    resources[anim].anim->events[3].flags = f3;
+}
+
+void Creature::setAnimEventFlagsResMap(resourceMap *map, int anim, float t0, int f0, float t1, int f1,
+                                       float t2, int f2, float t3, int f3)
+{
+    map[anim].anim->events[0].time = t0;
+    map[anim].anim->events[0].flags = f0;
+    map[anim].anim->events[1].time = t1;
+    map[anim].anim->events[1].flags = f1;
+    map[anim].anim->events[2].time = t2;
+    map[anim].anim->events[2].flags = f2;
+    map[anim].anim->events[3].time = t3;
+    map[anim].anim->events[3].flags = f3;
+}
+
+int Creature::steerAndRouteToEnemy()
+{
+    if (!enemies.first)
+        vfn21(0);
+    else
+        return steerAndRouteToPosition(enemies.first->object->pos);
+}
+
+int Creature::smartWander()
+{
+    if (steerAndRouteToPosition(wanderTarget))
+        vfn21(0);
+    if (routeCount >= 4) {
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        return 0;
+    }
+    return 1;
+}
 
 void Creature::msg_moveCollision(GameObject **others)
 {
@@ -149,6 +194,106 @@ void Creature::setActiveChunks()
     if (getModel())
         activeChunks = modelGetActiveChunks(getModel(), chunkSet);
 }
+
+void Creature::plotRoute(Point3 target, float closeRadius, float shootRadius, int mode)
+{
+    if (mode == 1)
+        worldPlotRouteCantShoot(world, pos, target, shootRadius, this, (RouteBuffer *)route, 16);
+    else if (shootRadius != 0)
+        worldPlotRouteCanShoot(world, pos, target, shootRadius, this, (RouteBuffer *)route, 16);
+    else
+        worldPlotRouteCloseTo(world, pos, target, closeRadius, this, (RouteBuffer *)route, 16);
+    routeIndex = 16;
+}
+
+Spell *Creature::checkIfSpellIsRunning(const type_info &t)
+{
+    ListNode *n;
+    for (n = spells.first; n; n = n->next) {
+        if (n->object && typeid(*(Spell *)n->object) == t)
+            return (Spell *)n->object;
+    }
+    return 0;
+}
+
+void Creature::terminateSpell(const type_info &t)
+{
+    Spell *s = checkIfSpellIsRunning(t);
+    if (s)
+        s->end(3);
+}
+
+#ifdef NONMATCHING
+// 0/44: structure is right but retail copies `this` to a2 and keeps the flags in a0; block layout also
+// differs (retail shares one `return 0` and puts the not-charmed case after it).
+int Creature::isEnemy(GameObject *o)
+{
+    int f;
+    int check;
+    if (!o)
+        return 0;
+    if (o == this)
+        return 0;
+    f = o->flags;
+    if (!(f & 0x60))
+        return 0;
+    if (f & 8)
+        return 0;
+    if (charmTimer) {
+        if (f & 0x40)
+            return 0;
+        if (((Creature *)o)->charmTimer)
+            return 0;
+        check = f & 0x20;
+    } else {
+        if (f & 0x40) {
+            check = f & 0x40;
+        } else {
+            if (!((Creature *)o)->charmTimer)
+                return 0;
+            check = f & 0x20;
+        }
+    }
+    if (check) {
+        long long g = ((Creature *)o)->flags64;
+        if (g & 0x4000000)
+            return 0;
+        if (g & 0x800)
+            return 0;
+    }
+    return (f & 0x40) ? 2 : 1;
+}
+#endif
+
+#ifdef NONMATCHING
+// 8/57: ours if-converts the 0xABE0 range into a movz and merges the two findTagString paths; retail branches.
+int Creature::objectActivationCheck(int range)
+{
+    int old = active;
+    char *script;
+    wasActive = old;
+    int r;
+    if (flags64 & 0x10000000)
+        r = 0xABE0;
+    else
+        r = range;
+    wasActive = old;
+    active = objectActiveProcessing(this, old, r) != 0;
+    if (flags & 0xC00000) {
+        if (old != active) {
+            if (active)
+                script = findTagString((char *)D_004607D0, 0);
+            else
+                script = findTagString((char *)D_004607B8, 0);
+            if (script)
+                scriptStart(script);
+        }
+    }
+    if (!active)
+        animResetFramestates((AnimationState *)animation);
+    return active;
+}
+#endif
 
 void Creature::addSpell(Spell *spell)
 {
