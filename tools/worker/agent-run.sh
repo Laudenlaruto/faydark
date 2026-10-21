@@ -35,7 +35,24 @@ trap 'rm -f "$LOCK"' EXIT
       --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
   echo "== $(date) agent finished"
-  if [ -n "$(git status --porcelain)" ]; then echo "uncommitted changes left by the agent:"; git status --short; fi
+  if [ -n "$(git status --porcelain -- src config docs)" ]; then
+    # Interrupted run (usage limit, timeout...): keep its work if it verifies.
+    echo "uncommitted changes left by the agent:"; git status --short
+    if docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" --user "$(id -u):$(id -g)" \
+         -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" faydark-worker sh -c \
+         '.venv/bin/python tools/fence_unlisted.py && .venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja 2>&1 | tail -1' \
+         | grep -q '^OK:'; then
+      git add -A src config docs
+      git commit -q -m "Auto-save verified work from an interrupted run
+
+Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build matches"
+    else
+      git stash push -u -q -m "agent-run $(date +%Y%m%d-%H%M): unverified leftovers" -- src config docs
+      echo "leftovers did not verify; stashed (git stash list)"
+      docker run --rm --user "$(id -u):$(id -g)" -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" \
+        faydark-worker sh -c '.venv/bin/python configure.py --split > build/configure.log 2>&1'
+    fi
+  fi
   echo "== $(date) push"
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; exit 1; }
   git push -q && echo "pushed $(git log --oneline -1)"
