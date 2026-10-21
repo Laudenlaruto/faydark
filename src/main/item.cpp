@@ -54,8 +54,6 @@ void item::picInit()
 }
 #endif
 
-#ifdef NONMATCHING
-// unverified: left by an interrupted run
 int item::picKickOneOut()
 {
     int oldest = drawFrameNm - 8;
@@ -76,10 +74,7 @@ int item::picKickOneOut()
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// unverified: left by an interrupted run
 void item::picAdd(char *name)
 {
     int i;
@@ -97,7 +92,6 @@ void item::picAdd(char *name)
     picList[i].lastUsed = drawFrameNm;
     picsToLoad = 1;
 }
-#endif
 
 #ifdef NONMATCHING
 // Attribute loop: retail addresses attributes[i] as (d + 4) + (0x20 + 8 * i), ours as a pointer IV.
@@ -221,8 +215,6 @@ void item::getPicSize(int size, description *d, int *width, int *height)
     }
 }
 
-#ifdef NONMATCHING
-// unverified: left by an interrupted run
 void *item::getPic(int size, description *d)
 {
     char name[64];
@@ -234,10 +226,9 @@ void *item::getPic(int size, description *d)
         tex = lumpFindResource((char *)D_00454330, (char *)D_004606E8);
     return tex;
 }
-#endif
 
 #ifdef NONMATCHING
-// unverified: left by an interrupted run
+// 80/93: the inlined description() constructor gets different registers (counter v1/a0 swapped).
 void item::init()
 {
     int i;
@@ -257,7 +248,7 @@ void item::init()
 #endif
 
 #ifdef NONMATCHING
-// unverified: left by an interrupted run
+// 46/58: same description() constructor register swap as init(); permuter can't parse namespaces.
 void item::createNamedList()
 {
     int i;

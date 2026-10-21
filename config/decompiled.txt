@@ -44,3 +44,6 @@ pack__4itemPQ24item11description             src/main/item.cpp
 unpack__4itemPQ24item11description           src/main/item.cpp
 getPicSize__4itemiPQ24item11descriptionPiT3  src/main/item.cpp
 getProxyMeshId__4itemPQ24item11description   src/main/item.cpp
+picKickOneOut__4itemv                         src/main/item.cpp
+picAdd__4itemPc                               src/main/item.cpp
+getPic__4itemiPQ24item11description           src/main/item.cpp

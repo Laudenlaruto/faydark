@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-21 later run: item unit, verification of salvaged drafts
+- Matched 3 more: picKickOneOut, picAdd, getPic (the previously unverified drafts were already exact).
+- NONMATCHING: `init` 80/93 and `createNamedList` 46/58 — only the inlined `description()` constructor
+  differs (loop counter v1/a0 swapped, `bnez` vs `bnezl`); reordering the pad stores did not help.
+  picFind/picInit still wait for `_4item$picGroup` to be linkable.
+- Not attempted: findAndStripGender, getAttributeName (long, with statics and inlined ustr helpers).
+- Tooling: tools/permute.py fails with "Syntax error in base.c" on `namespace item {` units.
+
 ## 2026-10-21 02:00 run (salvaged): item unit started (src/main/item.cpp)
 - Matched 10 functions of `item` (getnthPipeString, getDamageRange, getDamageMultiplier,
   getEnchantmentValue, getWeaponType, getArmorType, pack, unpack, getPicSize, getProxyMeshId).
