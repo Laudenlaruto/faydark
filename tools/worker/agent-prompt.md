@@ -1,5 +1,15 @@
 You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS_205.65) in this git repository (Faydark). Goal of this run: turn more functions into C++ that compiles to byte-identical code, keep the build matching retail, and commit locally. Stop cleanly after roughly 80 minutes of work. You run unattended inside a container on a Linux worker: the PS2 compiler runs natively here (tools/ee-cc), so compiling and decomp-permuter are fast. Do not push; the host pushes after you finish.
 
+## 0. How your permissions work (read this first)
+Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
+`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle}.py`,
+`timeout 300 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
+`git status|diff|log|add|commit`, and `grep`, `ls`, `cat`, `head`, `tail`, `wc`, `sort`, `uniq`.
+File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and `config/decomp_queue.txt`.
+- Run ONE command per Bash call. Pipes and `;`/`&&` chains are checked part by part, and any part outside the list is refused.
+- If a command is refused, that refusal applies to that command only: rephrase it with allowed commands, or use the Read/Grep/Glob tools. A refusal never means the shell is unavailable, so don't stop the run because of one.
+- Use the Read tool to read files instead of long `cat` chains.
+
 ## 1. Check the starting point
 - Read `README.md`, `docs/decompiling.md` (workflow and matching notes for this compiler) and the newest entries of `docs/progress-log.md`.
 - If `asm/` or `linker_scripts/` are missing, run `.venv/bin/python configure.py --split > build/configure.log 2>&1`.
