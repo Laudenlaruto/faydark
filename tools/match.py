@@ -113,6 +113,7 @@ SECTIONS {{
         """Link with `target` at its retail address and every other function
         parked in spare memory, so a wrong-sized neighbour cannot overlap it."""
         placement = []
+        moved.clear()
         spare = 0x02100000
         t0 = orig[target][0] if target in orig else -1
         t1 = t0 + max(orig[target][1], 4) if target in orig else -1
@@ -124,11 +125,33 @@ SECTIONS {{
                     placement.append(f"--section-start={sec}=0x{a:08X}")
                     continue
             placement.append(f"--section-start={sec}=0x{spare:08X}")
+            if name in orig:
+                moved[spare] = orig[name][0]
             spare += (size + 15) & ~15
         r = subprocess.run([f"{BIN}ld", "-EL", "-m", "elf32lr5900", "-nostdlib", "--no-check-sections", "-e", "0",
                             "--noinhibit-exec", *placement, "-T", str(script), "-o", str(linked), str(obj)],
                            capture_output=True, text=True)
         return [l for l in r.stderr.splitlines() if "undefined reference" in l]
+
+    moved = {}  # parked address -> retail address, for calls into moved neighbours
+
+    def same(got: bytes, want: bytes, addr: int) -> bool:
+        """Equal, treating a `jal` into a parked neighbour as a jal to its retail address."""
+        if got == want:
+            return True
+        if len(got) != len(want):
+            return False
+        for i in range(0, len(got), 4):
+            g = int.from_bytes(got[i:i + 4], "little")
+            w = int.from_bytes(want[i:i + 4], "little")
+            if g == w:
+                continue
+            if g >> 26 == 3 and w >> 26 == 3:
+                region = (addr + i) & 0xF0000000
+                if moved.get(region | ((g & 0x3FFFFFF) << 2)) == region | ((w & 0x3FFFFFF) << 2):
+                    continue
+            return False
+        return True
 
     linked = OUT / (src.stem + ".elf")
     undefined = link(funcs[0][2], linked)
@@ -153,7 +176,7 @@ SECTIONS {{
         link(name, linked)
         got = read_at(linked, oaddr, size)
         want = read_at(ORIG, oaddr, osize)
-        if got == want:
+        if same(got, want, oaddr):
             ok += 1
             print(f"OK {pretty}")
             continue

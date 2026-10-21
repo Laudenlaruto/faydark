@@ -79,10 +79,13 @@ def c_declarations(headers) -> str:
                     i += 1
                 continue
             if st.startswith("inline "):
+                # skip the whole body: stop once braces have opened and balanced
+                opened = "{" in line
                 depth = line.count("{") - line.count("}")
-                while (depth > 0 or "{" not in line) and i < len(lines):
+                while (not opened or depth > 0) and i < len(lines):
                     line = lines[i]
                     i += 1
+                    opened = opened or "{" in line
                     depth += line.count("{") - line.count("}")
                 continue
             m = re.match(r"(class|struct)\s+(\w+)\s*\{", st)
@@ -101,6 +104,7 @@ def c_declarations(headers) -> str:
                 continue
             out.append(st)
     text = "\n".join(out)
+    text = re.sub(r"__attribute__\s*\(\(.*?\)\)", "", text)  # GCC attributes: real compile keeps them
     text = re.sub(r"\bbool\b", "int", text)
     text = re.sub(r"\(\s*\)", "(void)", text)
     text = re.sub(r",\s*int\)", ", int _unused)", text)  # unnamed trailing params are fine in C too
