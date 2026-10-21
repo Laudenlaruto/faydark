@@ -47,3 +47,16 @@ getProxyMeshId__4itemPQ24item11description   src/main/item.cpp
 picKickOneOut__4itemv                         src/main/item.cpp
 picAdd__4itemPc                               src/main/item.cpp
 getPic__4itemiPQ24item11description           src/main/item.cpp
+initMiniboss__8Creature                       src/main/creature.cpp
+getMinibossName__8Creature                    src/main/creature.cpp
+creatureGetParams__Fv                         src/main/creature.cpp
+setStateProcessing__8CreaturePi               src/main/creature.cpp
+move__8CreatureG6Point3                       src/main/creature.cpp
+turnToFaceEnemy__8Creature                    src/main/creature.cpp
+death__8Creature                              src/main/creature.cpp
+charm__8Creaturei                             src/main/creature.cpp
+stun__8Creaturei                              src/main/creature.cpp
+confuse__8Creaturei                           src/main/creature.cpp
+enemyInZone__8Creaturefs                      src/main/creature.cpp
+bFarFromHome__8Creature                       src/main/creature.cpp
+bExitStatePersueIdle__8Creature               src/main/creature.cpp

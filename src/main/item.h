@@ -130,11 +130,13 @@ namespace item {
     int getArmorBonus(description *d);
     int getAttackBonus(description *d);
     void getDamageRange(description *d, int *lo, int *hi);
+    void getDamageRangeAll(description *d, int *lo, int *hi, int all);
     float getDamageMultiplier(description *d);
     int getEnchantmentValue(description *d);
     int getWeaponType(itemTableEntry *e);
     int getArmorType(itemTableEntry *e);
     void setupHalo(description *d, float size);
+    void dropItem(Point3 pos, char *name);
     void pack(description *d);
     void unpack(description *d);
     void getPicName(char *out, int size, description *d);
@@ -184,7 +186,8 @@ inline int getAttribute(item::description *d, int type)
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
 extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)
-extern const float D_0047FB44;  // 10.0f / 13.0f (getWeight)
+extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
+extern const float D_0047FB44; // 10.0f / 13.0f (getWeight)
 extern const float D_0047FB48;  // 0.01f (getWeight)
 
 #endif

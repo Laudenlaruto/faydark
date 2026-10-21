@@ -153,6 +153,40 @@ void item::getDamageRange(description *d, int *lo, int *hi)
     *hi = high;
 }
 
+#ifdef NONMATCHING
+// 56/267: retail's bonus loops after the first are pointer-IV loops (type base d+4 hoisted); ours stay indexed.
+void item::getDamageRangeAll(description *d, int *lo, int *hi, int all)
+{
+    float min = d->entry->damageMin;
+    float max = d->entry->damageMax;
+    float low, high;
+
+    if (getAttribute(d, 35)) {
+        float m = getAttribute(d, 35) * D_0047FB0C + 1.0f;
+        max *= m;
+        min *= m;
+    }
+    if (all) {
+        if (getAttribute(d, 21)) {
+            min += getAttribute(d, 21);
+            max += getAttribute(d, 21);
+        }
+        if (getAttribute(d, 22)) {
+            min += getAttribute(d, 22);
+            max += getAttribute(d, 22);
+        }
+        if (getAttribute(d, 24)) {
+            min += getAttribute(d, 24);
+            max += getAttribute(d, 24);
+        }
+    }
+    low = (int)(min * getDamageMultiplier(d) + 0.5f);
+    high = (int)(max * getDamageMultiplier(d) + 0.5f);
+    *lo = (int)low;
+    *hi = (int)high;
+}
+#endif
+
 float item::getDamageMultiplier(description *d)
 {
     return 1.0f;
