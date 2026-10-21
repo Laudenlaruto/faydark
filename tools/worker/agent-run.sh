@@ -7,6 +7,8 @@
 #     no push, no network tools, no edits to tools/)
 #  3. push what it committed, from the host
 # The agent sees only the repo and its own $HOME; it never gets SSH keys.
+# Live view on the host:  tail -f "$(ls -t ~/faydark/build/agent-logs/*.log | head -1)"
+# (the raw event stream is kept next to it as *.log.jsonl)
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 AGENT_HOME=${AGENT_HOME:-$HOME/faydark-agent}
 LOGDIR="$ROOT/build/agent-logs"
@@ -30,8 +32,9 @@ trap 'rm -f "$LOCK"' EXIT
     -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
     -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
     claude -p "$(cat tools/worker/agent-prompt.md)" \
-      --settings tools/worker/agent-settings.json --output-format text
-  echo "== $(date) agent exit $?"
+      --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
+    | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
+  echo "== $(date) agent finished"
   if [ -n "$(git status --porcelain)" ]; then echo "uncommitted changes left by the agent:"; git status --short; fi
   echo "== $(date) push"
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; exit 1; }
