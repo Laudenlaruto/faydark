@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-21: resource unit finished (all functions attempted)
+- Matched: none new this run (34 functions of src/main/resource.cpp in the build; build still matches).
+- New NONMATCHING drafts, all close:
+  - `lumpPartialLoad` 235/242: only the order of the six `lumps[n]` stores at the end differs
+    (retail: flags, allocated, size, data, soundSize, lock; `data` keeps getting scheduled 2nd).
+  - `initLump` 215/237: retail copies the "pal_" flag (v1 -> t0) before the reference-count
+    loops; that extra copy shifts the temporaries of two loops. `drop = pal`, `bool`,
+    `pal && !refs`, an inline strip-prefix helper all tried.
+  - `lumpLoadAsync` 131/142: with cdWait/cdLoadAsync as inline helpers (now in resource.h) the
+    code matches except that retail clears `*result` through the pointer register first.
+  - `lumpLoadGlob` 28/198: retail does not strength-reduce `globDir[i]` and keeps the
+    noNewVags stores as branches; ours gets a pointer IV + `movn`. The 13-byte inline strcpy of
+    "faydark1.lmp" is written as `memcpy(.., D_xxx, 13)` with `aligned(4)` on the literal.
+- Lessons:
+  - lumpQueryInline *does* reproduce in lumpPartialLoad and lumpLoadAsync (so lumpLoad's
+    problem is elsewhere).
+  - Small inline helpers matter for register allocation: `sectorAlign(size)` (an inline
+    `(x + 0x7FF) & ~0x7FF`) took lumpPartialLoad from 176 to 229/242; an inlined copy of
+    lumpInitNames gave the loop its own counter register. Recompute nothing by hand that
+    the original obviously called a helper for.
+  - In initLump, `for (...; i++)` with `i--` on removal (not a `next` variable) reproduced
+    the retail `i + 1` CSE; `if (strncmp(..) != 0) pal = 0; else {...}` ordering mattered.
+- Tooling: decomp-permuter crashes after a few minutes on resource.cpp with
+  `KeyError: 'D_xxxxxxxx'` in randomizer.py `perm_var_cond_block` (extern string arrays are only
+  in the PERM_PRETEND prelude, not in its type map). Inline helpers used by the target must be
+  in the header or the permuter base fails to compile. `tools/match.py` now reports cdLoad
+  68/69 (jal to cdDirectoryLookup resolves to 0x2100000), although the linked build is
+  byte-identical; not investigated.
+
 ## 2026-10-20 (later): resource unit continued, tooling
 - Matched: `initFile` (34 functions in src/main/resource.cpp now in the build).
 - NONMATCHING drafts: `cdProcess` (108/109 after a decomp-permuter find; one `beqz` vs `beqzl` left), `lumpLoad`

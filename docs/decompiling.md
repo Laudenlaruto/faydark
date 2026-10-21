@@ -84,6 +84,11 @@ the source once a whole unit is done and its data is split out.
 - A value and something derived from it often live in separate variables in
   the original (`dot = strrchr(...); if (!dot) return 0; ext = dot + 1;`),
   which changes register choice compared with reusing one variable.
+- Inline helpers change register allocation even for one-line expressions:
+  rounding written as an `inline int sectorAlign(int)` matched where the same
+  expression written in place did not. If registers are shuffled, try moving a
+  natural sub-expression into an inline function (the permuter's "inline_fn"
+  hints at this). Inline helpers must live in the header for tools/permute.py.
 - Some functions contain inlined copies of other functions of the same file
   (lumpLoad has lumpQuery's loop, lumpLoadAsync has cdWait and cdLoadAsync)
   although those are ordinary global functions. Neither an `inline` helper nor

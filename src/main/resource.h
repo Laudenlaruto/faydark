@@ -128,6 +128,9 @@ int sceCdStRead(unsigned int sectors, unsigned int *buf, unsigned int mode, unsi
 void *sceSifAllocIopHeap(int size);
 int strncmp(const char *, const char *, unsigned int);
 unsigned int strlen(const char *);
+void *memcpy(void *, const void *, unsigned int);
+void *memmove(void *, const void *, unsigned int);
+int FlushCache(int);
 extern const char _ctype_[];
 }
 
@@ -146,6 +149,8 @@ struct AnimationHeader;
 struct Font;
 struct _vagHeader;
 void animInitAnimation(AnimationHeader *);
+void animMapAnimationSounds(AnimationHeader *);
+void memCheckHeapReal(const char *, int);
 void modelInitModel(void *);
 void textureInitTexture(_texture *);
 void fontInitFont(Font *);
@@ -171,6 +176,7 @@ int engineSyncVBlank(void);
 // --- this module ------------------------------------------------------------------
 
 int initLump(void *lump);
+int initFile(char *name, void *data, int size);
 void lumpUnload(void *lump);
 void *lumpQuery(char *name);
 void *lumpFindResource(char *lump, char *name);
@@ -180,6 +186,15 @@ void issueCommand(void);
 int cdDirectoryLookup(char *name, int *lsn, int *size, int);
 void loadDirectory(directory *dir, int lsn, int sectors);
 LumpHeader *lumpLoad(char *name);
+void cdLoad(char *name, void *dest, int size, int offset);
+
+// Table of contents of a glob file (several lumps in one disc file, each
+// padded to 0x800 bytes after the first sector).
+struct GlobEntry {
+    char name[36];
+    int size;
+};
+extern GlobEntry globDir[52];
 
 // lumpQuery's body; lumpLoad/lumpLoadAsync have it inlined. Neither an inline
 // function nor a macro reproduces their code yet (see docs/progress-log.md).
@@ -193,6 +208,29 @@ inline void *lumpQueryInline(char *name)
     if (i < nmLumps)
         return lumps[i].data;
     return 0;
+}
+
+// Round up to whole disc sectors.
+inline int sectorAlign(int size)
+{
+    return (size + 0x7FF) & ~0x7FF;
+}
+
+// Bodies of lumpInitNames/lumpHeaderSize, inlined into lumpPartialLoad.
+inline void lumpInitNamesInline(void *lump)
+{
+    LumpHeader *h = (LumpHeader *)lump;
+    int i;
+    LumpEntry *e = h->entries;
+    for (i = 0; i < h->count; i++)
+        e[i].name += (int)lump;
+}
+
+inline int lumpHeaderSizeInline(void *lump)
+{
+    LumpHeader *h = (LumpHeader *)lump;
+    LumpEntry *last = &h->entries[h->count - 1];
+    return (int)last->name + 0x80;
 }
 
 // Binary search over a lump's sorted entries (also inlined into lumpFindResource).
@@ -233,6 +271,43 @@ inline void cdSync(void)
     }
 }
 
+// cdWait and cdLoadAsync, inlined into lumpLoadAsync.
+extern const char D_004633F0[];  // "'%s' not found\n"
+inline void cdWaitInline(void)
+{
+    enginePushBorderColor(0xFFFFFF);
+    cdSync();
+    enginePopBorderColor();
+    if (streaming) {
+        sceCdStPause();
+        streaming = 0;
+        streamPaused = 1;
+    }
+}
+
+inline void cdLoadAsyncInline(char *name, void *dest, char *result, int size, int offset)
+{
+    int fsize;
+    int lsn;
+
+    cdWaitInline();
+    if (!cdDirectoryLookup(name, &lsn, &fsize, 0)) {
+        scePrintf(D_004633F0, name);
+        *(int *)0 = 2;
+        return;
+    }
+    if (!size)
+        size = fsize;
+    cdResult = result;
+    *result = 0;
+    command.type = 1;
+    command.lsn = lsn + (offset >> 11);
+    command.sectors = (size + 0x7FF) >> 11;
+    command.dest = (int)dest;
+    issueCommand();
+    cdBusy = 1;
+}
+
 // String literals still living in the disassembled data (migrated once the
 // whole unit is decompiled).
 extern const char D_00484000[];  // "%s;1"
@@ -257,5 +332,14 @@ extern const char D_00463418[];  // "%s: \t%dk "
 extern const char D_00463428[];  // "\t%dk sound\n"
 extern const char D_00484020[];  // "\n"
 extern const char D_00463438[];  // "%dk of lumps\n"
+extern const char D_00483FD8[];  // "lump.cc"
+extern const char D_00483FE0[];  // "ntsc_"
+extern const char D_00483FE8[];  // "pal_"
+extern const char D_004633C0[];  // "!!!!!!!!!! %s is fucked\n"
+extern const char D_00484028[];  // "poodle"
+extern const char D_004634A0[];  // "gaydark1.lmp"
+extern const char D_004634B0[] __attribute__((aligned(4)));  // "faydark1.lmp"
+extern const char D_004634C0[];  // "gaydark2.lmp"
+extern const char D_004634D0[] __attribute__((aligned(4)));  // "faydark2.lmp"
 
 #endif

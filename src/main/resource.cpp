@@ -694,6 +694,98 @@ int initFile(char *name, void *data, int size)
 }
 
 #ifdef NONMATCHING
+// 215/237: retail copies the "pal_" flag into a second register before the
+// reference-count loops, which shifts the temporaries of two loops.
+// Relocate a freshly loaded lump and initialise its members. Member data is
+// compacted down over the bytes initFile gives back, "ntsc_" prefixes are
+// stripped and unshared "pal_" members dropped. Returns the bytes freed.
+int initLump(void *lump)
+{
+    LumpHeader *h = (LumpHeader *)lump;
+    LumpEntry *entries = h->entries;
+    int n = h->count;
+    int freed;
+    unsigned int last;
+    int i, j;
+
+    i = 0;
+    memCheckHeapReal(D_00483FD8, 0x12A);
+    last = 0;
+    freed = 0;
+    for (; i < n; i++) {
+        entries[i].offset += (int)lump;
+        entries[i].name += (int)lump;
+        if (last < (unsigned int)entries[i].offset) {
+            char *name;
+            int pal, refs;
+            int size = entries[i].size;
+
+            if (!size) {
+                scePrintf(D_004633C0, entries[i].name);
+                ASSERT(size);
+            }
+            last = entries[i].offset;
+            if (freed > 0) {
+                for (j = i + 1; j < n; j++) {
+                    if (entries[j].offset + (int)lump == entries[i].offset)
+                        entries[j].offset -= freed;
+                }
+                entries[i].offset -= freed;
+                memcpy((void *)entries[i].offset, (void *)last, entries[i].size);
+            }
+
+            name = entries[i].name;
+            if (strncmp(name, D_00483FE0, 5) == 0) {
+                char *rest = name + 5;
+                memmove(name, rest, strlen(name) - 4);
+            }
+            name = entries[i].name;
+            if (strncmp(name, D_00483FE8, 4) != 0) {
+                pal = 0;
+            } else {
+                char *rest = name + 4;
+                memmove(name, rest, strlen(name) - 3);
+                pal = 1;
+            }
+
+            refs = 0;
+            for (j = 0; j < i; j++) {
+                if (entries[i].offset == entries[j].offset)
+                    refs++;
+            }
+            for (j = i + 1; j < n; j++) {
+                if (entries[i].offset == entries[j].offset + (int)lump)
+                    refs++;
+            }
+            if (refs > 0)
+                pal = 0;
+
+            if (pal) {
+                freed += entries[i].size;
+                freed &= ~0x7F;
+                for (j = i; j < n; j++)
+                    entries[j] = entries[j + 1];
+                i--;
+                n--;
+                h->count--;
+            } else {
+                freed += initFile(entries[i].name, (void *)entries[i].offset, entries[i].size);
+                freed &= ~0x7F;
+            }
+        }
+    }
+
+    for (i = 0; i < n; i++) {
+        char *dot = strrchr(entries[i].name, '.');
+        if (dot && strcmp(dot + 1, D_00483F98) == 0)
+            animMapAnimationSounds((AnimationHeader *)entries[i].offset);
+    }
+    memCheckHeapReal(D_00483FD8, 0x190);
+    return freed;
+}
+#endif
+
+#ifdef NONMATCHING
 // 108/109: one beqz vs beqzl (sceCdGetError check); permuter found the size split
 // Called every frame: advances the current disc request or stream, and
 // registers an asynchronously loaded lump once its data has arrived.
@@ -775,5 +867,135 @@ LumpHeader *lumpLoad(char *name)
         noNewVags = 0;
     }
     return (LumpHeader *)lumpQueryInline(name);
+}
+#endif
+
+#ifdef NONMATCHING
+// 131/142: in the inlined cdLoadAsync retail clears *result through the
+// pointer register first; here it is a gp-relative sb after the command stores.
+// Start loading a lump in the background; cdProcess registers it when the
+// data has arrived.
+void lumpLoadAsync(char *name)
+{
+    void *lump;
+    int lsn, size;
+
+    if (lumpQueryInline(name))
+        return;
+    if (cdDirectoryLookup(name, &lsn, &size, 0)) {
+        lump = memAlloc(((size + 0x7FF) & ~0x7FF) + 0x100, (char *)D_00484028);
+        cdLoadAsyncInline(name, lump, &lumpLoadCompletionFlag, 0, 0);
+        lumpLoadLump = lump;
+        lumpLoadSize = size;
+        strcpy(lumpLoadName, name);
+    } else {
+        scePrintf(D_00463458);
+        ASSERT(0);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// 235/242: only the order of the six lump-table stores at the end differs
+// (retail: flags, allocated, size, data, soundSize, lock).
+// Load a single member of a lump that is not resident: the lump's header is
+// read, then only the member's data. Partial lumps are kept in the lump
+// table with flags bit 0 set and the member name at the start of the data.
+void *lumpPartialLoad(char *lumpName, char *name)
+{
+    LumpHeader *h;
+    LumpEntry *e, *entries;
+    int i, headerSize, size, n;
+    char *data;
+
+    if (lumpQueryInline(lumpName))
+        return lumpFindResource(lumpName, name);
+
+    for (i = 0; i < nmLumps; i++) {
+        if (strcmp(lumpName, lumps[i].name) == 0 && (lumps[i].flags & 1)
+            && strcmp(name, (char *)lumps[i].data) == 0)
+            return (char *)lumps[i].data + 0x100;
+    }
+
+    h = (LumpHeader *)memAlloc(0x100000, lumps[nmLumps].name);
+    cdLoad(lumpName, h, 0x8000, 0);
+    entries = h->entries;
+    headerSize = sectorAlign((int)entries[h->count - 1].name + 0x80);
+    if (headerSize > 0x8000)
+        cdLoad(lumpName, (char *)h + 0x8000, headerSize - 0x8000, 0x8000);
+    lumpInitNamesInline(h);
+
+    e = lumpSearch(h, name);
+    if (!e) {
+        memFree(h);
+        return 0;
+    }
+    size = e->size;
+    data = (char *)h + 0x100;
+    size = sectorAlign(size);
+    cdLoad(lumpName, data, size, e->offset);
+    strcpy((char *)h, name);
+    size = size - initFile(name, data, size) + 0x100;
+    memRealloc(h, size);
+    strcpy(lumps[nmLumps].name, lumpName);
+    n = nmLumps;
+    nmLumps = n + 1;
+    lumps[n].flags = 1;
+    lumps[n].soundSize = 0;
+    lumps[n].allocated = 1;
+    lumps[n].size = size;
+    lumps[n].lock = 0;
+    lumps[n].data = h;
+    return h;
+}
+#endif
+
+#ifdef NONMATCHING
+// 28/198: retail does not strength-reduce globDir[i] and keeps the noNewVags
+// stores as branches; this version gets a pointer IV and movn.
+// Load every lump of a glob file: the first sector is the table of contents,
+// the lumps follow, each padded to a sector.
+void lumpLoadGlob(char *name)
+{
+    int i = 0;
+    int offset = 0x800;
+
+    cdLoad(name, globDir, 0x800, 0);
+    FlushCache(0);
+    while (globDir[i].name[0]) {
+        int size = globDir[i].size;
+        int padded = (size + 0x7FF) & ~0x7FF;
+        void *data = memAlloc(padded + 0x100, lumps[nmLumps].name);
+        int soundRam;
+        int newSize;
+
+        ASSERT(data);
+        cdLoad(name, data, padded, offset);
+        offset += padded;
+        soundRam = soundGetFreeRam();
+        // boss sound banks may not take new sound memory outside their own level
+        if (strcmp(globDir[i].name, D_00463470) == 0 && strcmp(engineCurrentLevelName, D_00484030) != 0)
+            noNewVags = 1;
+        if (strcmp(globDir[i].name, D_00463480) == 0 && strcmp(engineCurrentLevelName, D_00463490) != 0)
+            noNewVags = 1;
+        newSize = size - initLump(data) + 0x100;
+        noNewVags = 0;
+        memRealloc(data, newSize);
+        lumps[nmLumps].size = newSize;
+        lumps[nmLumps].soundSize = soundRam - soundGetFreeRam();
+        lumps[nmLumps].lock = 0;
+        lumps[nmLumps].flags = 0;
+        // strcpy of a literal, expanded inline
+        if (strcmp(globDir[i].name, D_004634A0) == 0)
+            memcpy(lumps[nmLumps].name, D_004634B0, 13);
+        else if (strcmp(globDir[i].name, D_004634C0) == 0)
+            memcpy(lumps[nmLumps].name, D_004634D0, 13);
+        else
+            strcpy(lumps[nmLumps].name, globDir[i].name);
+        lumps[nmLumps].allocated = 1;
+        lumps[nmLumps].data = data;
+        nmLumps++;
+        i++;
+    }
 }
 #endif
