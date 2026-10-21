@@ -1,0 +1,190 @@
+// Items: the item table, item descriptions (an instance of an item), random
+// item generation and the inventory picture cache.
+// Original translation unit: main/item (0x00100258-0x00108528).
+#ifndef ITEM_H
+#define ITEM_H
+
+#include "resource.h"
+
+struct Point3 {
+    float x, y, z;
+};
+
+struct HaloDef;
+
+// A namespace in the original (no-argument functions mangle as `f__4itemv`).
+namespace item {
+    // One row of the item table (64 bytes).
+    struct itemTableEntry {
+        char *name;             // 0x00
+        char pad04[4];
+        float weight;           // 0x08
+        char pad0C[2];
+        short damageMin;        // 0x0E
+        short damageMax;        // 0x10
+        char pad12[6];
+        short armor;            // 0x18
+        short attack;           // 0x1A
+        char armorKind;         // 0x1C: armor slot / material
+        char category;          // 0x1D: 0 weapon, 1 armor
+        char weaponKind;        // 0x1E
+        char pad1F;
+        int flags;              // 0x20: bit 3 two-handed
+        char pad24[0x10];
+        short proxyMeshId;      // 0x34
+        char pad36[2];
+        void *shotAnim;         // 0x38: projectile animation (bows)
+        char pad3C[4];
+    };
+
+    // Equipment resources looked up once by init().
+    struct globalItemEntry {
+        char *name0;
+        char *name1;
+        void *resource0;
+        void *resource1;
+    };
+
+    // A magic attribute of an item instance (type 13 armor %, 35 attack %, 36 weight %).
+    struct attribute {
+        signed char pad0;
+        signed char pad1;
+        short pad2;
+        short type;
+        short value;
+    };
+
+    // An item instance.
+    struct description {
+        itemTableEntry *entry;  // 0x00; an index into itemTable while packed
+        short quantity;         // 0x04
+        short pad06;
+        // 0x08: bits 11-15 proxy mesh offset, bit 33 enchanted, bit 36 has proxy mesh offset
+        long long flags;
+        short pad10[4];         // 0x10
+        short pad18[4];         // 0x18
+        attribute attributes[4]; // 0x20
+        int pad40[4];
+
+        description()
+        {
+            int i;
+            for (i = 3; i >= 0; i--)
+                attributes[i].type = -1;
+            attributes[0].pad0 = -1;
+            attributes[0].pad1 = -1;
+            for (i = 0; i < 4; i++) {
+                pad10[i] = 0;
+                pad18[i] = 0;
+            }
+        }
+
+        bool compareToItem(description *other);
+    };
+
+    struct pic {
+        short id;
+        short pad02[2];
+        short width;            // 0x06
+        short height;           // 0x08
+    };
+
+    struct picGroupInfo {
+        pic *pics;
+        char *name;
+        int count;
+    };
+
+    // A slot of the inventory picture cache: a texture streamed from
+    // piccache into 0x500-byte blocks of picBuffer.
+    struct picCacheEntry {
+        char name[64];          // empty: free slot
+        short blocks[30];       // 0x40: picBuffer blocks, -1 terminated
+        int lastUsed;           // 0x7C: drawFrameNm of the last getPic
+        char texture[0x40];     // 0x80
+    };
+
+    extern itemTableEntry itemTable[];
+    extern itemTableEntry namedItemTable[];
+    extern globalItemEntry globalItem[];
+    extern int *picLumpHeader;  // piccache.hdr: group count, then the groups
+    // 0x00486800, which the build only knows as _fbss: GNU as never addresses a
+    // symbol named _fbss through $gp, so this needs `_4item$picGroup` defined.
+    extern picGroupInfo *picGroup;
+    extern int nmPicGroups;
+    extern char picsToLoad;
+    extern int picInProgress;
+    extern picCacheEntry picList[64];
+    extern char picBuffer[256][0x500];
+
+    pic *picFind(char *name);
+    void picInit();
+    int picKickOneOut();
+    void picAdd(char *name);
+    void *getPic(int size, description *d);
+    void init();
+    void createNamedList();
+    void create(char *name, description *d, int level, int flags);
+    int getValue(description *d);
+    float getWeight(description *d);
+    int getArmorBonus(description *d);
+    int getAttackBonus(description *d);
+    void getDamageRange(description *d, int *lo, int *hi);
+    float getDamageMultiplier(description *d);
+    int getEnchantmentValue(description *d);
+    int getWeaponType(itemTableEntry *e);
+    int getArmorType(itemTableEntry *e);
+    void setupHalo(description *d, float size);
+    void pack(description *d);
+    void unpack(description *d);
+    void getPicName(char *out, int size, description *d);
+    void getPicSize(int size, description *d, int *width, int *height);
+    int getProxyMeshId(description *d);
+    void getnthPipeString(const unsigned short *s, int n, unsigned short *out);
+}
+
+extern int drawFrameNm;
+
+extern "C" int atoi(const char *);
+
+
+extern const char D_00454300[];  // "piccache.hdr"
+extern const char D_00454310[];  // "picCache header"
+extern const char D_00454330[];  // "equipmnt.lmp"
+extern const char D_004606E8[];  // "pic_dagger1.tex"
+extern const char D_004606F8[];  // "compbow_shot.anm"
+
+// Cached picture `name`, or 0 (queued for loading) if it isn't in memory yet.
+inline void *picGet(char *name)
+{
+    int i;
+    for (i = 0; i < 64; i++)
+        if (strcmp(name, item::picList[i].name) == 0)
+            break;
+    if (i == 64) {
+        item::picAdd(name);
+        return 0;
+    }
+    if (item::picList[i].blocks[0] < 0)
+        return 0;
+    item::picList[i].lastUsed = drawFrameNm;
+    return item::picList[i].texture;
+}
+
+// Value of the item's magic attribute `type` (0 if it has none); inlined everywhere.
+inline int getAttribute(item::description *d, int type)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (d->attributes[i].type == type)
+            return d->attributes[i].value;
+    return 0;
+}
+
+// Float literals that cannot be built from a lui (still in the disassembled .lit4).
+extern const float D_0047FB04;  // 0.01f (getArmorBonus)
+extern const float D_0047FB08;  // 0.01f (getAttackBonus)
+extern const float D_0047FB44;  // 10.0f / 13.0f (getWeight)
+extern const float D_0047FB48;  // 0.01f (getWeight)
+
+#endif

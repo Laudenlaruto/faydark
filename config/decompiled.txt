@@ -34,3 +34,13 @@ lumpSetDiscardable__FPc                      src/main/resource.cpp
 lumpSitrepMemReport__Fv                      src/main/resource.cpp
 lumpUnusedReport__Fv                         src/main/resource.cpp
 initFile__FPcPvi                             src/main/resource.cpp
+getnthPipeString__4itemPCUsiPUs              src/main/item.cpp
+getDamageRange__4itemPQ24item11descriptionPiT2 src/main/item.cpp
+getDamageMultiplier__4itemPQ24item11description src/main/item.cpp
+getEnchantmentValue__4itemPQ24item11description src/main/item.cpp
+getWeaponType__4itemPQ24item14itemTableEntry src/main/item.cpp
+getArmorType__4itemPQ24item14itemTableEntry  src/main/item.cpp
+pack__4itemPQ24item11description             src/main/item.cpp
+unpack__4itemPQ24item11description           src/main/item.cpp
+getPicSize__4itemiPQ24item11descriptionPiT3  src/main/item.cpp
+getProxyMeshId__4itemPQ24item11description   src/main/item.cpp

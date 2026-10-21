@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-21 02:00 run (salvaged): item unit started (src/main/item.cpp)
+- Matched 10 functions of `item` (getnthPipeString, getDamageRange, getDamageMultiplier,
+  getEnchantmentValue, getWeaponType, getArmorType, pack, unpack, getPicSize, getProxyMeshId).
+- The run hit the plan usage limit after 16 minutes and left its work uncommitted; it was
+  verified (build matches) and committed by hand. picKickOneOut, picAdd, getPic, init and
+  createNamedList were left unverified and are fenced as NONMATCHING.
+- Learned: item descriptions hold attributes from +0x20, 8 bytes each, `type` at +4;
+  the description is 0x10 bytes larger than first assumed.
+
 ## 2026-10-21: resource unit finished (all functions attempted)
 - Matched: none new this run (34 functions of src/main/resource.cpp in the build; build still matches).
 - New NONMATCHING drafts, all close:
