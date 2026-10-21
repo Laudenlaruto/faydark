@@ -104,7 +104,7 @@ def c_declarations(headers) -> str:
                 continue
             out.append(st)
     text = "\n".join(out)
-    text = re.sub(r"__attribute__\s*\(\(.*?\)\)", "", text)  # GCC attributes: real compile keeps them
+    text = re.sub(r"__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)", "", text)  # GCC attributes: real compile keeps them
     text = re.sub(r"\bbool\b", "int", text)
     text = re.sub(r"\(\s*\)", "(void)", text)
     text = re.sub(r",\s*int\)", ", int _unused)", text)  # unnamed trailing params are fine in C too
