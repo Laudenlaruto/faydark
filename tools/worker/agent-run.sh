@@ -21,7 +21,8 @@ trap 'rm -f "$LOCK"' EXIT
 
 {
   echo "== $(date) pull"
-  git pull --ff-only || { echo "pull failed: local changes or diverged history, stopping"; exit 1; }
+  # rebase so commits left by an earlier run whose push failed are kept
+  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; exit 1; }
   echo "== $(date) agent"
   timeout 100m docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
     --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
@@ -33,5 +34,6 @@ trap 'rm -f "$LOCK"' EXIT
   echo "== $(date) agent exit $?"
   if [ -n "$(git status --porcelain)" ]; then echo "uncommitted changes left by the agent:"; git status --short; fi
   echo "== $(date) push"
+  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; exit 1; }
   git push -q && echo "pushed $(git log --oneline -1)"
 } >> "$LOG" 2>&1
