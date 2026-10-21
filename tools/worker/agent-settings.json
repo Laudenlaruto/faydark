@@ -29,7 +29,13 @@
       "Bash(ls:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
-      "Bash(wc:*)"
+      "Bash(wc:*)",
+      "Bash(.venv/bin/python tools/check.py:*)",
+      "Bash(.venv/bin/python tools/fence_unlisted.py:*)",
+      "Bash(.venv/bin/python tools/gcc2_demangle.py:*)",
+      "Bash(cat:*)",
+      "Bash(sort:*)",
+      "Bash(uniq:*)"
     ],
     "deny": [
       "Bash(git push:*)",
