@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-21 (third run): item wrap-up, Creature unit started (src/main/creature.cpp)
+- item: `getDamageRangeAll` drafted, NONMATCHING 56/267 (retail's later attribute loops are pointer-IV loops
+  on a hoisted `d+4`; ours stay indexed). Not attempted: getValue/getPicName/create*/dropGold/dropItem/
+  dropTreasure/findAndStripGender/getAttributeName/makeRandomPotion/picProcess (huge, need prefix/suffix
+  table types) and setupHalo/picProcess (need the function-local static `halos.1138` / `_4item$` symbols).
+  Marked the item unit done.
+- Creature: new `creature.h` (GameObject/Creature skeleton, only touched fields named, rest padding).
+  Matched 24: initMiniboss, getMinibossName, creatureGetParams, setStateProcessing, move, turnToFaceEnemy,
+  death, charm, stun, confuse, enemyInZone, bFarFromHome, bExitStatePersueIdle, getCurrentRoutePoint,
+  resetRouting, msg_route, msg_alert, msg_collisionWorld, msg_collision, msg_moveCollision, msg_trigger,
+  setActiveChunks, addSpell, creature::sleepMonsters/wakeMonsters.
+- NONMATCHING: `sleepMonster`, `wakeMonster` (retail computes `flags & 0x40` before `flags & 0x20`
+  and tests 0x20 first; ours tests in source order or merges into andi 0x60).
+- Lessons (GCC 2 classes): the vptr is placed *after* the data members declared before the first
+  virtual function, and a derived class starts at the base's sizeof, so a member right behind the vptr
+  belongs to the derived class. Vtable slot offset = 8 * (index + 1) (entries are {short delta, short
+  index, fn}); declare dummy `virtual void vfnN()` to reach a slot. Empty functions taking a by-value
+  `Point3` still emit the 12-byte copy to the stack. Stores in a run: last source store emitted first,
+  but zero-register stores (`sw zero`) get scheduled differently from float stores; brute force the order.
+- Tooling: tools/match.py crashes with `TypeError: 'int' object is not callable` after printing a
+  mismatch when several functions are checked at once; use a name filter.
+
 ## 2026-10-21 later run: item unit, verification of salvaged drafts
 - Matched 3 more: picKickOneOut, picAdd, getPic (the previously unverified drafts were already exact).
 - NONMATCHING: `init` 80/93 and `createNamedList` 46/58 — only the inlined `description()` constructor

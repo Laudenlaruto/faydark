@@ -60,3 +60,15 @@ confuse__8Creaturei                           src/main/creature.cpp
 enemyInZone__8Creaturefs                      src/main/creature.cpp
 bFarFromHome__8Creature                       src/main/creature.cpp
 bExitStatePersueIdle__8Creature               src/main/creature.cpp
+getCurrentRoutePoint__8Creature               src/main/creature.cpp
+resetRouting__8Creature                       src/main/creature.cpp
+msg_route__8Creaturei                         src/main/creature.cpp
+msg_alert__8CreatureifG6Point3P10GameObject   src/main/creature.cpp
+msg_collisionWorld__8CreatureG6Point3         src/main/creature.cpp
+msg_collision__8CreatureP10GameObject         src/main/creature.cpp
+msg_moveCollision__8CreaturePP10GameObject    src/main/creature.cpp
+msg_trigger__8Creaturei                       src/main/creature.cpp
+setActiveChunks__8Creature                    src/main/creature.cpp
+addSpell__8CreatureP5Spell                    src/main/creature.cpp
+sleepMonsters__8creaturev                     src/main/creature.cpp
+wakeMonsters__8creaturev                      src/main/creature.cpp
