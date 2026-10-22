@@ -47,6 +47,13 @@ getProxyMeshId__4itemPQ24item11description   src/main/item.cpp
 picKickOneOut__4itemv                         src/main/item.cpp
 picAdd__4itemPc                               src/main/item.cpp
 getPic__4itemiPQ24item11description           src/main/item.cpp
+blockGetNmFree__Fv                            src/main/mem.cpp
+memSetMark__Fi                                src/main/mem.cpp
+memClearMark__Fi                              src/main/mem.cpp
+memTotalAllocations__Fv                       src/main/mem.cpp
+memBiggestFreeBlock__Fv                       src/main/mem.cpp
+blockAlloc__Fi                                src/main/mem.cpp
+blockFree__FPv                                src/main/mem.cpp
 initMiniboss__8Creature                       src/main/creature.cpp
 getMinibossName__8Creature                    src/main/creature.cpp
 creatureGetParams__Fv                         src/main/creature.cpp

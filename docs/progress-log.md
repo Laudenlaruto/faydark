@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3, part 2): blockAllocInit unit started (src/main/mem.cpp, mem.h)
+- Matched 7: blockGetNmFree, blockAlloc, blockFree, memSetMark, memClearMark, memTotalAllocations,
+  memBiggestFreeBlock.
+- NONMATCHING: `blockAllocInit` 12/53 (retail keeps a second pointer to region[i].start next to the index),
+  `memDeleteMarked` 11/31 (register choice n=v1/first=a1/done=a2), `memFree` (only `move s0,a0; addiu s0,s0,-28`
+  and prev in a3 differ).
+- Not yet attempted: memRealloc, memAlloc, memDumpHeap, dumpMem, memInit, memScrunchHeap, memUnscrunchHeap,
+  __wrap_*, memCheckHeapReal, memScrambleFree, memListNonLumpAllocations.
+
 ## 2026-10-22 (run 3): Creature, sleep/wake/objectActivationCheck
 - Matched 7 in total: `sleepMonster`, `wakeMonster`, `objectActivationCheck`, `msg_poke`, `numInRegion`,
   `pointInZone`, `objectInZone` (41 Creature functions in total).

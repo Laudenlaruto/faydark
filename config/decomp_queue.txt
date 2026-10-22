@@ -7,7 +7,7 @@ wip   main/Creature                             86   47032
 todo  main/GameObject                           169  137952
 todo  main/Light                                 36   10008
 todo  main/GameObject_2                          55   21656
-todo  main/blockAllocInit                        26    3040
+wip   main/blockAllocInit                       26    3040
 todo  main/Prop                                  95   70408
 todo  main/evalHermite3D                         71   18752
 todo  main/quaternionToMatrix                    12    5944
