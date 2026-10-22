@@ -117,11 +117,10 @@ segments:
       - [0x0441B8, cpp, decomp/mem_019]  # decompiled, see config/decompiled.txt
       - [0x044278, asm, main/memRealloc]  # 5 funcs
       - [0x044778, cpp, decomp/mem_020]  # decompiled, see config/decompiled.txt
-      - [0x044868, asm, main/memDeleteMarked]  # 11 funcs
-      - [0x044B68, cpp, decomp/mem_021]  # decompiled, see config/decompiled.txt
-      - [0x044BA8, asm, main/memScrambleFree]  # 1 funcs
-      - [0x044BF8, cpp, decomp/mem_022]  # decompiled, see config/decompiled.txt
-      - [0x044C38, asm, main/memListNonLumpAllocations]  # 1 funcs
+      - [0x044868, asm, main/memDeleteMarked]  # 1 funcs
+      - [0x0448E8, cpp, decomp/mem_021]  # decompiled, see config/decompiled.txt
+      - [0x0449E0, asm, main/wrap_memalign]  # 3 funcs
+      - [0x044AC0, cpp, decomp/mem_022]  # decompiled, see config/decompiled.txt
       - [0x044CB8, asm, main/Prop]  # 95 funcs
       - [0x055FC0, asm, main/evalHermite3D]  # 71 funcs
       - [0x05A900, asm, main/quaternionToMatrix]  # 12 funcs

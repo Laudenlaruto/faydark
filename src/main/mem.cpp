@@ -78,6 +78,102 @@ void memClearMark(int group)
     mark &= ~(1 << group);
 }
 
+void memInit(void *base, int size)
+{
+    for (int i = 0; i < size; i++)
+        ((char *)base)[i] = 0xA5;
+    MemNode *n = (MemNode *)base;
+    movingNode = n;
+    startNode = n;
+    n->magic = (short)0xABCD;
+    n->tag = 0;
+    n->used = 0;
+    n->size = size - 0x1C;
+    n->prev = n;
+    n->next = n;
+    MEM_FreeHeap = size - 0x1C;
+    MEM_HeapCapacity = size;
+    rawMin = 0x24;
+    MEM_DumpCount = 0;
+}
+
+void memCheckHeapReal(const char *, int)
+{
+}
+
+void memListNonLumpAllocations()
+{
+    MemNode *n = startNode;
+    MemNode *first = n;
+    do {
+        if (n->used) {
+            if (!strstr(n->tag, D_00483B20))
+                scePrintf(D_00461FB0, n->tag, n->size >> 10);
+            first = startNode;
+        }
+        n = n->next;
+    } while (n != first);
+}
+
+void memScrunchHeap()
+{
+    __wrap_realloc(startNode, 0x1B00000 - (int)startNode);
+}
+
+void memUnscrunchHeap()
+{
+    __wrap_realloc(startNode, MEM_HeapCapacity);
+}
+
+void *__wrap_malloc(unsigned size)
+{
+    if (!enableMallocWrapper)
+        return malloc(size);
+    return memAlloc(size, (char *)D_00461EA8);
+}
+
+void __wrap_free(void *p)
+{
+    if (!enableMallocWrapper)
+        return free(p);
+    return memFree(p);
+}
+
+#ifdef NONMATCHING
+// 1/29: retail copies both arguments (move v1,a0; move v0,a1) before the multiply and tests the flag in a2.
+void *__wrap_calloc(int n, int size)
+{
+    int total = n * size;
+    if (!enableMallocWrapper)
+        return calloc(n, size);
+    void *p = memAlloc(total, (char *)D_00483B10);
+    memset(p, 0, total);
+    return p;
+}
+#endif
+
+char *__wrap_strdup(const char *s)
+{
+    if (!enableMallocWrapper)
+        return strdup(s);
+    char *p = (char *)memAlloc(strlen(s) + 1, (char *)D_00483B10);
+    strcpy(p, s);
+    return p;
+}
+
+void memScrambleFree()
+{
+    MemNode *n = startNode;
+    MemNode *first = n;
+    do {
+        if (!n->used) {
+            memset(n->data, 0xA5, n->size);
+            first = startNode;
+        }
+        n = n->next;
+    } while (n != first);
+}
+
 #ifdef NONMATCHING
 // 3/58 by the matcher, but the only differences are `move s0,a0; addiu s0,s0,-28` (retail adjusts a copy,
 // ours folds it into one addiu) and prev in a3 instead of a2; everything else is instruction-identical.
@@ -91,7 +187,7 @@ void memFree(void *p)
     MEM_FreeHeap += size + 0x1C;
     movingNode = n;
     n->used = 0;
-    n->pad08 = 0;
+    n->tag = 0;
     if (!next->used && n < next) {
         next->next->prev = n;
         next->used = 2;
