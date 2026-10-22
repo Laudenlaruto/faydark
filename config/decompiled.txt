@@ -80,3 +80,5 @@ terminateSpell__8CreatureRC9type_info         src/main/creature.cpp
 sleepMonsters__8creaturev                     src/main/creature.cpp
 wakeMonsters__8creaturev                      src/main/creature.cpp
 ISeeDeadPeople__8Creaturef                    src/main/creature.cpp
+getClosestLivingPlayer__FG6Point3f            src/main/creature.cpp
+runStandardGlow__8Creature                 src/main/creature.cpp

@@ -397,9 +397,6 @@ struct PlayerSlot {
 extern PlayerSlot player[];
 extern int nmPlayers;
 
-#ifdef NONMATCHING
-// Retail uses a bare sqrt.s; ee-gcc without -fno-math-errno (build flags are global) adds the
-// c.eq.s/sqrtf-call fallback, so every sqrt-using function is blocked on that flag.
 inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 
 char getClosestLivingPlayer(Point3 p, float best)
@@ -408,9 +405,10 @@ char getClosestLivingPlayer(Point3 p, float best)
     for (int i = 0; i < nmPlayers; i++) {
         GameObject *o = player[i].object;
         if (o && !(o->flags & 8)) {
-            float dx = p.x - o->pos.x;
-            float dy = p.y - o->pos.y;
-            float dz = p.z - o->pos.z;
+            Point3 *q = &o->pos;
+            float dx = p.x - q->x;
+            float dy = p.y - q->y;
+            float dz = p.z - q->z;
             float d = sqrtf(dx * dx + dy * dy + dz * dz);
             if (d < best) {
                 best = d;
@@ -420,11 +418,7 @@ char getClosestLivingPlayer(Point3 p, float best)
     }
     return found;
 }
-#endif
 
-#ifdef NONMATCHING
-// 59/61: identical except the jump-table address (our switch emits its own .rodata table; retail's is
-// jtbl_00460760, which is not linkable from C until the rodata is migrated).
 void Creature::runStandardGlow()
 {
     int r = 0, g = 0, b = 0, a = 0;
@@ -447,7 +441,6 @@ void Creature::runStandardGlow()
     glowB = b;
     glowA = a;
 }
-#endif
 
 #ifdef NONMATCHING
 // 4/105: retail keeps dt in f1 and computes the 60-slowPct factor before the call; it also converts

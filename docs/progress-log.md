@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (later): Creature, retry of tooling-blocked functions
+- Matched 2: `runStandardGlow` (matched as is with the new per-function jump tables) and
+  `getClosestLivingPlayer` (bare `sqrt.s` now works via `__builtin_sqrtf`; reading `o->pos` through a
+  `Point3 *q = &o->pos` local reproduces the pointer-based loads). 34 Creature functions in total.
+- Still NONMATCHING: `numInRegion` 44/60 (float store schedule), `creatureAdvanceAnimation` (4/105),
+  `msg_poke`, `sleepMonster`, `wakeMonster`, `isEnemy`, `objectActivationCheck`.
+- Tooling: tools/permute.py fails on `numInRegion` ("`objectFindInBox` undeclared"): the extern is not
+  visible in the generated base.c, so the permuter could not be used there.
+
 ## 2026-10-22: Creature unit continued (still wip; remaining functions are large)
 - Matched 1: `ISeeDeadPeople` (32 Creature functions matched in total).
 - NONMATCHING drafts: `numInRegion` 43/60 (only the schedule of the box-corner float stores differs),
