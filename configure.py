@@ -10,7 +10,8 @@ Pipeline:
                                     build/SLUS_205.65.packed
                     --splat------>  asm/, assets/, linker_scripts/
     asm/**/*.s      --as-------->   build/asm/**/*.o
-    src/**/*.c(pp)  --cc-------->   build/src/**/*.o   (once functions are decompiled)
+    src/**/*.cpp    --eecc------>   build/src/**/<file>/<function>.o (one object per function)
+                    --place----->   build/data_place.ld (their data at retail addresses)
     *.o             --ld-------->   build/SLUS_205.65.elf
                     --check----->   byte-for-byte compare of every loaded byte
 """
@@ -34,6 +35,7 @@ PY = sys.executable
 
 sys.path.insert(0, str(ROOT / "tools"))
 import ninja_syntax  # noqa: E402  (vendored, from the ninja project)
+from eecc import object_name, outdir_for  # noqa: E402
 
 BINUTILS = os.environ.get("BINUTILS", str(ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"))
 
@@ -44,7 +46,8 @@ LDFLAGS = "-EL -m elf32lr5900 --no-check-sections -nostdlib"
 # see docs/compiler.md for how to obtain one. Not needed for the asm-only build.
 # Matches the retail build: Sony ee-gcc 2.96 (2.96-ee-001003-1), -O2, default -G8.
 CC = os.environ.get("EE_CC", str(ROOT / "tools" / "ee-cc"))
-CFLAGS = os.environ.get("EE_CFLAGS", "-O2 -G8")
+# -ffast-math: retail uses a bare sqrt.s (no errno fallback call).
+CFLAGS = os.environ.get("EE_CFLAGS", "-O2 -G8 -ffast-math")
 
 
 def run_split(force: bool):
@@ -64,8 +67,9 @@ def decompiled():
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def src_object(src: str) -> str:
-    return "build/" + str(Path(src).with_suffix(".o"))
+def func_object(src: str, sym: str) -> str:
+    """Object of one decompiled function (tools/eecc.py: one object per function)."""
+    return f"{outdir_for(src)}/{object_name(sym)}.o"
 
 
 def fix_ld_script():
@@ -75,40 +79,44 @@ def fix_ld_script():
       make the ELF's load addresses the packed-file offsets. The retail ELF loads
       every segment at its virtual address, so drop the AT() clauses.
     * Decompiled runs are placeholders (build/src/decomp/*.o). Each is replaced by
-      the functions' own sections (`-ffunction-sections`) of the real object,
-      each 8-byte aligned like ee-gcc emits them, so matched functions sit exactly
-      where they were while unmatched neighbours stay in asm.
+      the objects of its functions (tools/eecc.py), each 8-byte aligned like
+      ee-gcc emits them. Their data sections are placed separately, at their
+      retail addresses (build/data_place.ld, tools/place_data.py).
     """
     # splat's output is kept as *.splat.ld and the real script regenerated from
     # it every time, so this step is repeatable.
     text = PRISTINE_LD.read_text()
     text = re.sub(r" AT\(\w+_ROM_START\)", "", text)
     runs = decompiled()
-    placed_data = set()
 
     def repl(m):
         indent, run, sect = m.group(1), m.group(2), m.group(3)
         info = runs.get(run)
         if info is None:
             return m.group(0)
-        obj = src_object(info["src"])
-        if sect == ".text":
-            lines = [f"{indent}. = ALIGN(8);\n{indent}{obj}(.text.{sym});" for sym in info["symbols"]]
-            if info["end"] % 8 == 0:
-                # the next function (asm, linked with SUBALIGN(4)) starts on an 8-byte boundary
-                lines.append(f"{indent}. = ALIGN(8);")
-            return "\n".join(lines)
-        # data-like sections of the object go in once, at its first run
-        key = (obj, sect)
-        if key in placed_data:
-            return ""
-        placed_data.add(key)
-        return f"{indent}{obj}({sect}*);"
+        if sect != ".text":
+            return ""  # data goes through build/data_place.ld
+        lines = [f"{indent}. = ALIGN(8);\n{indent}{func_object(info['src'], sym)}(.text*);" for sym in info["symbols"]]
+        if info["end"] % 8 == 0:
+            # the next function (asm, linked with SUBALIGN(4)) starts on an 8-byte boundary
+            lines.append(f"{indent}. = ALIGN(8);")
+        return "\n".join(lines)
 
-    text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.[a-z0-9]+)\*\);$", repl, text, flags=re.M)
+    text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.[a-z0-9_]+)\*\);$", repl, text, flags=re.M)
     text = re.sub(r"^(\s*)build/src/(decomp/[^\s(]+)\.o\((\.sbss COMMON \.scommon|\.bss COMMON \.scommon)\);$",
                   lambda m: "" if m.group(2) in runs else m.group(0), text, flags=re.M)
     LD_SCRIPT.write_text(text)
+
+
+def write_jtbl_labels():
+    """Jump tables in the disassembled data point at `.Lxxxxxxxx` labels inside
+    functions. When such a function is decompiled its asm (and the labels) is
+    gone, so define every one at its address (the name is the address)."""
+    labels = set()
+    for f in (ROOT / "asm" / "data").rglob("*.s"):
+        labels.update(re.findall(r"\.word\s+(\.L[0-9A-F]{8})\b", f.read_text(errors="replace")))
+    lines = [f'PROVIDE("{l}" = 0x{l[2:]});' for l in sorted(labels)]
+    (ROOT / "linker_scripts" / "jtbl_labels.ld").write_text("\n".join(lines) + "\n")
 
 
 def objects_from_ld_script():
@@ -138,6 +146,7 @@ def main():
 
     run_split(args.split)
     fix_ld_script()
+    write_jtbl_labels()
 
     out = open(ROOT / "build.ninja", "w")
     n = ninja_syntax.Writer(out, width=120)
@@ -152,30 +161,39 @@ def main():
     n.newline()
 
     n.rule("as", "$as $asflags -o $out $in", description="AS $in")
-    if CC:
-        n.rule("cc", f"{CC} {CFLAGS} -ffunction-sections -c -o $out $in", description="CC $in")
-    n.rule("ld", "$ld $ldflags -T $ldscript -T linker_scripts/undefined_syms_auto.txt "
-                 "-T linker_scripts/undefined_funcs_auto.txt -T config/extra.ld "
-                 "-Map $mapfile -o $out", description="LD $out")
+    n.rule("eecc", f"EE_CFLAGS='{CFLAGS}' $python tools/eecc.py $in $outdir", description="EECC $in")
+    n.rule("place", "$python tools/place_data.py $pairs > $out", description="PLACE data of decompiled functions")
+    n.rule("ld", "$ld $ldflags -T build/data_place.ld -T linker_scripts/jtbl_labels.ld -T $ldscript "
+                 "-T linker_scripts/undefined_syms_auto.txt -T linker_scripts/undefined_funcs_auto.txt "
+                 "-T config/extra.ld -Map $mapfile -o $out", description="LD $out")
     n.rule("check", "$python tools/check.py $in && touch $out", description="CHECK $in")
     n.newline()
 
-    objs = objects_from_ld_script()
-    srcs = {src_object(info["src"]): info["src"] for info in decompiled().values()}
+    # decompiled functions: one eecc invocation per source file
+    by_src = {}
+    for info in decompiled().values():
+        by_src.setdefault(info["src"], []).extend(info["symbols"])
+    pairs, func_objs = [], []
+    for src, syms in sorted(by_src.items()):
+        outs = [func_object(src, s) for s in syms]
+        hdrs = [str(h.relative_to(ROOT)) for h in (ROOT / src).parent.glob("*.h")]
+        n.build(outs, "eecc", src, implicit=hdrs + ["tools/eecc.py"], variables={"outdir": outdir_for(src)})
+        pairs += [f"{s}={func_object(src, s)}" for s in syms]
+        func_objs += outs
+    n.build("build/data_place.ld", "place", func_objs, implicit=["tools/place_data.py"],
+            variables={"pairs": " ".join(ninja_syntax.escape(p) for p in pairs)})
+
+    objs = [o for o in objects_from_ld_script() if not o.startswith("build/src/")]
     for o in objs:
-        if o in srcs:
-            if not CC:
-                sys.exit(f"{srcs[o]} needs a compiler: set EE_CC (see docs/decompiling.md)")
-            hdrs = [str(h.relative_to(ROOT)) for h in (ROOT / srcs[o]).parent.glob("*.h")]
-            n.build(o, "cc", srcs[o], implicit=hdrs)
-            continue
         src = source_for(o)
         text = (ROOT / src).read_text(errors="replace")[:4096]
         implicit = re.findall(r'\.incbin "([^"]+)"', text)
         n.build(o, "as", str(src), implicit=["include/macro.inc"] + implicit)
+    objs += func_objs
 
     elf = f"build/{BASENAME}.elf"
-    n.build(elf, "ld", [], implicit=objs + [str(LD_SCRIPT.relative_to(ROOT)), "config/extra.ld"],
+    n.build(elf, "ld", [], implicit=objs + [str(LD_SCRIPT.relative_to(ROOT)), "config/extra.ld",
+                                          "build/data_place.ld", "linker_scripts/jtbl_labels.ld"],
             variables={"ldscript": str(LD_SCRIPT.relative_to(ROOT)), "mapfile": f"build/{BASENAME}.map"})
     n.build(f"build/{BASENAME}.ok", "check", elf, implicit=["tools/check.py", f"iso/{BASENAME}"])
     n.default(f"build/{BASENAME}.ok")

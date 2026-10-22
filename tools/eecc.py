@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Compile a C++ file with ee-gcc 2.96 into ONE OBJECT PER FUNCTION.
+
+    tools/eecc.py src/main/creature.cpp build/src/main/creature   [extra cflags...]
+
+Why: retail data that belongs to a function (switch jump tables in .rodata,
+float constants the assembler puts in .lit4, short strings in .sdata) must end
+up at that function's retail data addresses. One object per function gives each
+function its own data sections, which tools/place_data.py then places exactly.
+Functions that don't match are simply not linked, so neighbours can stay asm.
+
+Steps:
+  1. ee-gcc -S (with the matching flags) -> assembly text
+  2. split it into one .s per function (a function's preceding .sdata/.rdata
+     blocks and its jump tables go with it)
+  3. per chunk: make the function and its $LC labels global (callers may live in
+     other chunks), and rewrite `trunc.w.s` to `cvt.w.s`: the R5900 has no TRUNC,
+     its CVT.W.S always truncates, and the retail binary uses CVT.W.S
+  4. assemble every chunk with the toolchain's own assembler (ee-as: same
+     delay-slot filling and macro expansion as the original build)
+
+Writes <outdir>/<mangled>.o for each function and <outdir>/index.json.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CC_NAME = os.environ.get("EE_CC_VERSION", "ee-gcc2.96")
+GCC = ROOT / "tools" / "compilers" / CC_NAME / "bin" / "ee-gcc"
+AS = ROOT / "tools" / "compilers" / CC_NAME / "ee" / "bin" / "as"
+# The retail build: -O2, default -G8, -ffast-math (bare sqrt.s, no errno fallback).
+DEFAULT_CFLAGS = "-O2 -G8 -ffast-math"
+
+
+def split_functions(asm: str, stem: str):
+    """[(function name, assembly text)] for every function in GCC's output."""
+    lines = asm.splitlines()
+    preamble, i = [], 0
+    while i < len(lines):
+        preamble.append(lines[i])
+        if lines[i].strip() in ("__gnu_compiled_cplusplus:", "__gnu_compiled_c:"):
+            i += 1
+            break
+        i += 1
+    else:
+        preamble, i = [], 0
+
+    chunks = []
+    pending: list[str] = []
+    cur = None
+    body: list[str] = []
+    for line in lines[i:]:
+        m = re.match(r"\s*\.section\s+\.text\.([^,\s]+)", line)
+        if cur is None and m:
+            cur = m.group(1)
+            body = pending + [line]
+            pending = []
+            continue
+        if cur is not None:
+            body.append(line)
+            if re.match(rf"\s*\.end\s+{re.escape(cur)}\s*$", line):
+                chunks.append((cur, body))
+                cur, body = None, []
+            continue
+        pending.append(line)
+    # leftovers (eh_frame, vtables, statics of the file) are not linked: the
+    # retail versions in the disassembled data are used instead
+
+    out = []
+    for name, body in chunks:
+        text = "\n".join(body)
+        text = re.sub(r"\$LC(\d+)", rf"__lc_{stem}_\1", text)
+        text = re.sub(r"(?m)^(\s*)trunc\.w\.s\b", r"\1cvt.w.s", text)
+        globls = {name} | set(re.findall(rf"^(__lc_{stem}_\d+):", text, re.M))
+        head = "\n".join(preamble) + "\n" + "".join(f"\t.globl\t{g}\n" for g in sorted(globls))
+        out.append((name, head + text + "\n"))
+    return out
+
+
+def object_name(func: str) -> str:
+    """File name (without .o) of a function's object; no `$` (ninja syntax)."""
+    return re.sub(r"[^\w.]", "_", func)[:120]
+
+
+def outdir_for(src: str) -> str:
+    """build/src/main/creature for src/main/creature.cpp"""
+    return "build/" + str(Path(src).with_suffix(""))
+
+
+def ee_run(cmd: list[str]):
+    return subprocess.run([str(ROOT / "tools" / "ee-run"), *cmd], capture_output=True, text=True, cwd=ROOT)
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    src, outdir = Path(sys.argv[1]), Path(sys.argv[2])
+    extra = sys.argv[3:]
+    cflags = shlex.split(os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)) + extra
+    outdir.mkdir(parents=True, exist_ok=True)
+    stem = re.sub(r"\W", "_", src.stem)
+
+    s_file = outdir / f"{stem}.full.s"
+    r = ee_run([str(GCC), *cflags, "-ffunction-sections", "-S", str(src), "-o", str(s_file)])
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        sys.exit(r.returncode)
+
+    chunks = split_functions(s_file.read_text(errors="replace"), stem)
+    index = {}
+    script = []
+    for name, text in chunks:
+        safe = object_name(name)
+        cs = outdir / f"{safe}.s"
+        co = outdir / f"{safe}.o"
+        cs.write_text(text)
+        index[name] = str(co.relative_to(ROOT)) if co.is_absolute() and ROOT in co.parents else str(co)
+        script.append(f'"{AS}" -EL -O2 -mabi=eabi -o "{co}" "{cs}" || exit 1')
+    sh = outdir / "assemble.sh"
+    sh.write_text("set -e\n" + "\n".join(script) + "\n")
+    r = ee_run(["sh", str(sh)])
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        sys.exit(r.returncode)
+    (outdir / "index.json").write_text(json.dumps(index, indent=1))
+
+
+if __name__ == "__main__":
+    main()

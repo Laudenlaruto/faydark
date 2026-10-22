@@ -1,0 +1,16 @@
+#!/bin/sh
+# Run a command in the environment where the Sony EE toolchain (32-bit x86
+# Linux binaries) works: directly on an x86 Linux host with the 32-bit loader
+# (e.g. inside the faydark-worker image), otherwise in a linux/386 container.
+#   tools/ee-run <command> [args...]
+# The repo is mounted at the same path, so absolute and relative paths work.
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+case "$(uname -sm)" in
+  "Linux x86_64"|"Linux i686")
+    if [ -e /lib/ld-linux.so.2 ]; then exec "$@"; fi;;
+esac
+if [ "$(docker inspect -f '{{.State.Running}}' norrath-eecc 2>/dev/null)" = "true" ]; then
+  exec docker exec -i -w "$PWD" norrath-eecc "$@"
+fi
+exec docker run --rm -i --platform linux/386 -v "$ROOT:$ROOT" -w "$PWD" \
+  i386/debian:bookworm-slim "$@"
