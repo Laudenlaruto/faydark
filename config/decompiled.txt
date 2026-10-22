@@ -77,6 +77,9 @@ smartWander__8Creature                        src/main/creature.cpp
 plotRoute__8CreatureG6Point3ffi               src/main/creature.cpp
 checkIfSpellIsRunning__8CreatureRC9type_info  src/main/creature.cpp
 terminateSpell__8CreatureRC9type_info         src/main/creature.cpp
+objectActivationCheck__8Creaturei             src/main/creature.cpp
+sleepMonster__FP10GameObject                src/main/creature.cpp
+wakeMonster__FP10GameObject                   src/main/creature.cpp
 sleepMonsters__8creaturev                     src/main/creature.cpp
 wakeMonsters__8creaturev                      src/main/creature.cpp
 ISeeDeadPeople__8Creaturef                    src/main/creature.cpp

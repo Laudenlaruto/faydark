@@ -165,17 +165,12 @@ int Creature::bFarFromHome()
     return 0;
 }
 
-#ifdef NONMATCHING
-// Retail computes `flags & 0x40` before `flags & 0x20` and tests 0x20 first; ours tests in source order
-// (or merges both into one andi 0x60). Locals, nesting and ordering all tried.
 void sleepMonster(GameObject *o)
 {
     Creature *c = (Creature *)o;
     int f = c->flags;
-    int sleeping = f & 0x40;
-    int charmable = f & 0x20;
-    if (charmable) {
-        if (!sleeping) {
+    if (f & 0x20) {
+        if (!(f & 0x40)) {
             if (!c->processing) {
                 c->processing = (unsigned char)c->processing | 0x10;
                 if (c->state != 10)
@@ -190,11 +185,11 @@ void wakeMonster(GameObject *o)
 {
     Creature *c = (Creature *)o;
     int f = c->flags;
-    int sleeping = f & 0x40;
-    if ((f & 0x20) && !sleeping)
-        c->processing = (unsigned char)c->processing & 0xEF;
+    if (f & 0x20) {
+        if (!(f & 0x40))
+            c->processing = (unsigned char)c->processing & 0xEF;
+    }
 }
-#endif
 
 void Creature::setAnimEventFlags(int anim, float t0, int f0, float t1, int f1, float t2, int f2, float t3,
                                  int f3)
@@ -346,9 +341,8 @@ int Creature::objectInZone(GameObject *o, float r, short zone)
             float dx = p->x - q->x;
             float dy = p->y - q->y;
             if (dx * dx + dy * dy - o->radius < r * r) {
-                Point3 from;
-                from = *p;
-                from.z = from.z + height;
+                Point3 from = *p;
+                from.z += height;
                 float hit = worldHitscan(world, from, d, D_0047FBA4, 3);
                 if (hit < 0 || hit > 1)
                     result = 1;
@@ -427,35 +421,32 @@ int Creature::isEnemy(GameObject *o)
 }
 #endif
 
-#ifdef NONMATCHING
-// 8/57: ours if-converts the 0xABE0 range into a movz and merges the two findTagString paths; retail branches.
 int Creature::objectActivationCheck(int range)
 {
     int old = active;
     char *script;
     wasActive = old;
-    int r;
     if (flags64 & 0x10000000)
-        r = 0xABE0;
+        active = objectActiveProcessing(this, old, 0xABE0) != 0;
     else
-        r = range;
-    wasActive = old;
-    active = objectActiveProcessing(this, old, r) != 0;
+        active = objectActiveProcessing(this, old, range) != 0;
     if (flags & 0xC00000) {
         if (old != active) {
-            if (active)
-                script = findTagString((char *)D_004607D0, 0);
-            else
+            if (!active) {
                 script = findTagString((char *)D_004607B8, 0);
-            if (script)
-                scriptStart(script);
+                if (script)
+                    scriptStart(script);
+            } else {
+                script = findTagString((char *)D_004607D0, 0);
+                if (script)
+                    scriptStart(script);
+            }
         }
     }
     if (!active)
         animResetFramestates((AnimationState *)animation);
     return active;
 }
-#endif
 
 void Creature::addSpell(Spell *spell)
 {

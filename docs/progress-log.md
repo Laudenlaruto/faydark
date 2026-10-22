@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3): Creature, sleep/wake/objectActivationCheck
+- Matched 3: `sleepMonster`, `wakeMonster`, `objectActivationCheck` (37 Creature functions in total).
+- Lessons: (1) `if (f & 0x20) { if (!(f & 0x40)) ... }` with the raw `f` (no `int sleeping = f & 0x40` locals)
+  gives retail's andi/andi + two separate branches. (2) If retail branches over a `li a2,imm` /
+  `move a2,a1` pair before a shared `jal` (instead of `movz`), write the call twice in an if/else
+  (`if (c) x = f(a, 0xABE0); else x = f(a, range);`): cross-jumping then merges the tail exactly as retail.
+  Same for two `findTagString` paths that share `scriptStart`: put `if (script) scriptStart(script)` in each arm.
+- Still NONMATCHING: `isEnemy` (0/44, tried reordering and single-exit forms), `numInRegion` 44/60,
+  `objectInZone` 96/103 (retail copies `from` before loading the float arg), `pointInZone`, `msg_poke`,
+  `creatureAdvanceAnimation`, `setDirLight`, `turnToFace`.
+- Tooling: tools/permute.py fails on creature.cpp ("Syntax error in base.c ... extern int frameNm").
+
 ## 2026-10-22 (later): Creature, retry of tooling-blocked functions
 - Matched 2: `runStandardGlow` (matched as is with the new per-function jump tables) and
   `getClosestLivingPlayer` (bare `sqrt.s` now works via `__builtin_sqrtf`; reading `o->pos` through a
