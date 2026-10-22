@@ -59,6 +59,19 @@ def find_asm(sym: str):
     raise SystemExit(f"{sym} not found in asm/ (already decompiled into the build?)")
 
 
+def local_headers(text: str, base: Path, seen=None) -> list:
+    """Every `#include "..."` header, recursively, each after the headers it includes."""
+    seen = set() if seen is None else seen
+    out = []
+    for name in re.findall(r'#include "([^"]+)"', text):
+        h = (base / name).resolve()
+        if h in seen or not h.exists():
+            continue
+        seen.add(h)
+        out += local_headers(h.read_text(), h.parent, seen) + [h]
+    return out
+
+
 def c_declarations(headers) -> str:
     """A C-parsable approximation of C++ headers, for PERM_PRETEND only:
     keeps structs, globals and prototypes so the permuter knows every type;
@@ -150,7 +163,7 @@ def main():
     d = demangle(args.symbol)
     fn_name = d.name if d.kind != "c" else args.symbol
     func = extract_function(src, f"{d.cls}::{fn_name}" if d.cls else fn_name)
-    headers = [src_path.parent / h for h in re.findall(r'#include "([^"]+)"', src)]
+    headers = local_headers(src, src_path.parent)
 
     out = ROOT / "build" / "permute" / args.symbol
     out.mkdir(parents=True, exist_ok=True)
@@ -166,7 +179,9 @@ def main():
     (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
     c_name = f"{d.cls}__QQ__{fn_name}" if d.cls else fn_name
 
-    prelude = "".join(f'#include "{h}"\n' for h in headers)
+    # the real compile only needs the file's own includes (they include the rest)
+    direct = [(src_path.parent / h).resolve() for h in re.findall(r'#include "([^"]+)"', src)]
+    prelude = "".join(f'#include "{h}"\n' for h in direct)
     (out / "prelude.h").write_text(prelude)
     (out / "compile.sh").write_text(f"""#!/bin/sh
 # $1: permuted C source, $3: output object
