@@ -144,10 +144,16 @@ def nonmatching():
             while j < len(lines) and lines[j].strip().startswith("//"):
                 reason.append(lines[j].strip()[2:].strip())
                 j += 1
-            sig = lines[j] if j < len(lines) else ""
-            m = re.search(r"([\w:~]+)\s*\(", sig)
+            # the first definition in the block (skip the declarations it may start with)
+            name = None
+            while j < len(lines) and not lines[j].startswith("#endif"):
+                m = re.match(r"[^;/]*?([\w:~]+)\s*\([^;]*$", lines[j])
+                if m and not lines[j].lstrip().startswith(("extern", "typedef", "inline", "static inline")):
+                    name = m.group(1)
+                    break
+                j += 1
             out.append({"file": str(src.relative_to(ROOT)), "line": i + 1,
-                        "function": m.group(1) if m else sig.strip(), "reason": " ".join(reason)})
+                        "function": name or "?", "reason": " ".join(reason)})
     return out
 
 
@@ -254,7 +260,7 @@ def status():
     for r in runs:
         end = r["end"] or time.time()
         before = [p for p in hist if p["t"] < r["start"]]
-        during = [p for p in hist if r["start"] <= p["t"] <= end + 900]
+        during = [p for p in hist if r["start"] <= p["t"] <= end + 120]
         r["functions_delta"] = (during[-1]["functions"] - (before[-1]["functions"] if before else 0)) if during else 0
     commits = [dict(zip(("commit", "t", "subject", "author"), l.split("\t", 3)))
                for l in git("log", "-20", "--format=%h%x09%ct%x09%s%x09%an").splitlines()]
