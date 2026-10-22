@@ -10,7 +10,7 @@ todo  main/GameObject_2                          55   21656
 done  main/blockAllocInit                      26    3040
 todo  main/Prop                                  95   70408
 todo  main/evalHermite3D                         71   18752
-todo  main/quaternionToMatrix                    12    5944
+wip   main/quaternionToMatrix                    12    5944
 wip   main/SkillDiseaseWeapons                   16    2504
 todo  main/drawAddToList                         10    4192
 todo  main/static_initialization_and_destruction_0    2      40

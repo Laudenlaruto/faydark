@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3, part 7): quaternionToMatrix unit started (src/main/body.cpp, body.h)
+- Matched 1: `testFCF` (locals copied from two data tables: declare the tables as `extern const F2 D[]` so they
+  are reached with lui/addiu instead of gp-relative).
+- Drafted `bodyGetVelocity` (0/70, NONMATCHING): w x r cross product plus `vel * invMass`; retail builds the
+  `r = p - pos` difference through two Point3 copies and the products in a different order.
+- `_body` offsets so far: invMass 0x00, pos 0x10, vel 0x2C, angVel 0x8C, rotation matrix 0x68, quat 0x1C.
+- Not attempted: quaternionToMatrix(T), bodyGetAcceleration, computeDelAccel, bodyApplyImpulse/Force,
+  bodyUpdateMatrix, bodyAddForce, findContactForces (0x580-byte frame), bodyInit.
+
 ## 2026-10-22 (run 3, part 6): SkillDiseaseWeapons unit (src/main/skill.cpp, skill.h)
 - Matched 7: getEnemyWord, Spell::eRand (LCG: seed = seed * 0x19660D + 0x3C6EF35F; return seed >> 16) and five
   of the six `initRamps` (DiseaseWeapons, PoisonWeapons, HateBeam, BallOfHate, HateEffect).

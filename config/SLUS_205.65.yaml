@@ -131,39 +131,40 @@ segments:
       - [0x044AC0, cpp, decomp/mem_026]  # decompiled, see config/decompiled.txt
       - [0x044CB8, asm, main/Prop]  # 95 funcs
       - [0x055FC0, asm, main/evalHermite3D]  # 71 funcs
-      - [0x05A900, asm, main/quaternionToMatrix]  # 12 funcs
+      - [0x05A900, asm, main/quaternionToMatrix]  # 11 funcs
+      - [0x05BFC8, cpp, decomp/body_027]  # decompiled, see config/decompiled.txt
       - [0x05C038, asm, main/map]  # 13 funcs
       - [0x05E1B8, asm, main/static_initialization_and_destruction_0]  # 1 funcs
-      - [0x05E908, cpp, decomp/skill_027]  # decompiled, see config/decompiled.txt
+      - [0x05E908, cpp, decomp/skill_028]  # decompiled, see config/decompiled.txt
       - [0x05E970, asm, main/SkillDiseaseWeapons]  # 1 funcs
-      - [0x05E9A0, cpp, decomp/skill_028]  # decompiled, see config/decompiled.txt
+      - [0x05E9A0, cpp, decomp/skill_029]  # decompiled, see config/decompiled.txt
       - [0x05E9C0, asm, main/SkillPoisonWeapons]  # 1 funcs
-      - [0x05E9F0, cpp, decomp/skill_029]  # decompiled, see config/decompiled.txt
+      - [0x05E9F0, cpp, decomp/skill_030]  # decompiled, see config/decompiled.txt
       - [0x05EA10, asm, main/SkillHateBeam]  # 1 funcs
-      - [0x05EA40, cpp, decomp/skill_030]  # decompiled, see config/decompiled.txt
+      - [0x05EA40, cpp, decomp/skill_031]  # decompiled, see config/decompiled.txt
       - [0x05EA60, asm, main/SkillBallOfHate]  # 1 funcs
-      - [0x05EA90, cpp, decomp/skill_031]  # decompiled, see config/decompiled.txt
+      - [0x05EA90, cpp, decomp/skill_032]  # decompiled, see config/decompiled.txt
       - [0x05EAB0, asm, main/SkillDiseaseEffect]  # 3 funcs
-      - [0x05EB40, cpp, decomp/skill_032]  # decompiled, see config/decompiled.txt
+      - [0x05EB40, cpp, decomp/skill_033]  # decompiled, see config/decompiled.txt
       - [0x05EB60, asm, main/GLOBAL_I_skills]  # 1 funcs
       - [0x05EB80, asm, main/drawAddToList]  # 10 funcs
       - [0x05FBE0, asm, main/static_initialization_and_destruction_0_2]  # 2 funcs
       - [0x05FC08, asm, main/AnimationState]  # 42 funcs
-      - [0x0641A0, cpp, decomp/resource_033]  # decompiled, see config/decompiled.txt
+      - [0x0641A0, cpp, decomp/resource_034]  # decompiled, see config/decompiled.txt
       - [0x064338, asm, main/initLump]  # 1 funcs
-      - [0x0646F8, cpp, decomp/resource_034]  # decompiled, see config/decompiled.txt
+      - [0x0646F8, cpp, decomp/resource_035]  # decompiled, see config/decompiled.txt
       - [0x064800, asm, main/lumpUnload]  # 2 funcs
-      - [0x064B40, cpp, decomp/resource_035]  # decompiled, see config/decompiled.txt
+      - [0x064B40, cpp, decomp/resource_036]  # decompiled, see config/decompiled.txt
       - [0x064C70, asm, main/loadDirectory]  # 1 funcs
-      - [0x064E58, cpp, decomp/resource_036]  # decompiled, see config/decompiled.txt
+      - [0x064E58, cpp, decomp/resource_037]  # decompiled, see config/decompiled.txt
       - [0x064F00, asm, main/cdDirectoryLookup]  # 1 funcs
-      - [0x065120, cpp, decomp/resource_037]  # decompiled, see config/decompiled.txt
+      - [0x065120, cpp, decomp/resource_038]  # decompiled, see config/decompiled.txt
       - [0x065238, asm, main/cdProcess]  # 1 funcs
-      - [0x0653F0, cpp, decomp/resource_038]  # decompiled, see config/decompiled.txt
+      - [0x0653F0, cpp, decomp/resource_039]  # decompiled, see config/decompiled.txt
       - [0x065530, asm, main/lumpLoadAsync]  # 3 funcs
-      - [0x065DC0, cpp, decomp/resource_039]  # decompiled, see config/decompiled.txt
+      - [0x065DC0, cpp, decomp/resource_040]  # decompiled, see config/decompiled.txt
       - [0x065F50, asm, main/lumpLoadGlob]  # 1 funcs
-      - [0x066268, cpp, decomp/resource_040]  # decompiled, see config/decompiled.txt
+      - [0x066268, cpp, decomp/resource_041]  # decompiled, see config/decompiled.txt
       - [0x066F98, asm, main/textRemoveText]  # 5 funcs
       - [0x067538, asm, main/padInit]  # 12 funcs
       - [0x068410, asm, main/modelDrawHalo]  # 43 funcs
@@ -176,15 +177,15 @@ segments:
       - [0x08E4A0, asm, main/vblankHandler]  # 43 funcs
       - [0x091BD8, asm, main/floorGetSaveInfo]  # 6 funcs
       - [0x092F38, asm, main/menuRun]  # 4 funcs
-      - [0x094150, cpp, decomp/list_041]  # decompiled, see config/decompiled.txt
+      - [0x094150, cpp, decomp/list_042]  # decompiled, see config/decompiled.txt
       - [0x094158, asm, main/listCheckAllIntegrity]  # 1 funcs
-      - [0x094300, cpp, decomp/list_042]  # decompiled, see config/decompiled.txt
+      - [0x094300, cpp, decomp/list_043]  # decompiled, see config/decompiled.txt
       - [0x094390, asm, main/listOnewayLink]  # 2 funcs
-      - [0x094480, cpp, decomp/list_043]  # decompiled, see config/decompiled.txt
+      - [0x094480, cpp, decomp/list_044]  # decompiled, see config/decompiled.txt
       - [0x094498, asm, main/ListHead]  # 1 funcs
-      - [0x0944A0, cpp, decomp/list_044]  # decompiled, see config/decompiled.txt
+      - [0x0944A0, cpp, decomp/list_045]  # decompiled, see config/decompiled.txt
       - [0x094520, asm, main/listMutualLink]  # 1 funcs
-      - [0x0945A8, cpp, decomp/list_045]  # decompiled, see config/decompiled.txt
+      - [0x0945A8, cpp, decomp/list_046]  # decompiled, see config/decompiled.txt
       - [0x094660, asm, main/ListSafeIterator]  # 3 funcs
       - [0x0947D0, asm, main/Player]  # 77 funcs
       - [0x0AC510, asm, main/inventoryLoad]  # 51 funcs
