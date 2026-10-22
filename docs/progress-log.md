@@ -3,13 +3,18 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-10-22 (run 3, part 2): blockAllocInit unit started (src/main/mem.cpp, mem.h)
-- Matched 7: blockGetNmFree, blockAlloc, blockFree, memSetMark, memClearMark, memTotalAllocations,
-  memBiggestFreeBlock.
+- Matched 22: blockGetNmFree, blockAlloc, blockFree, memSetMark, memClearMark, memTotalAllocations,
+  memBiggestFreeBlock, memDeleteMarked, memInit, memScrambleFree, memScrunchHeap, memUnscrunchHeap,
+  memCheckHeapReal, memListNonLumpAllocations, memDumpHeap, dumpMem, __wrap_malloc/free/strdup/memalign/realloc.
+  The `__wrap_*` symbols are C functions: declare them (and malloc/free/...) inside `extern "C"` in mem.h.
 - NONMATCHING: `blockAllocInit` 12/53 (retail keeps a second pointer to region[i].start next to the index),
-  `memDeleteMarked` 11/31 (register choice n=v1/first=a1/done=a2), `memFree` (only `move s0,a0; addiu s0,s0,-28`
-  and prev in a3 differ).
-- Not yet attempted: memRealloc, memAlloc, memDumpHeap, dumpMem, memInit, memScrunchHeap, memUnscrunchHeap,
-  __wrap_*, memCheckHeapReal, memScrambleFree, memListNonLumpAllocations.
+  `memFree` (only `move s0,a0; addiu s0,s0,-28` and prev in a3 differ), `memRealloc` 35/60 (store
+  scheduling around the memFree call), `memAlloc` 4/123 (algorithm drafted; ra capture and loop-invariant
+  loads differ), `__wrap_calloc` (retail copies the multiply operands first).
+- Lessons: a value used by both arms of an if (`n->data` passed to scePrintf / memFree) written as a local
+  before the `if` is computed before the test in retail (memDumpHeap, memDeleteMarked); `maxInt()` as an
+  inline function reproduces `slt; movz` clamps (a plain ternary becomes `slti; movn`); declare the
+  circular-list cursor first (`n = startNode; first = n;`) to get n in the load register.
 
 ## 2026-10-22 (run 3): Creature, sleep/wake/objectActivationCheck
 - Matched 7 in total: `sleepMonster`, `wakeMonster`, `objectActivationCheck`, `msg_poke`, `numInRegion`,

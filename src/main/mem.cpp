@@ -97,8 +97,142 @@ void memInit(void *base, int size)
     MEM_DumpCount = 0;
 }
 
+#ifdef NONMATCHING
+// 4/123: draft of the algorithm only. Retail copies ra into s1 at entry (`move s1,ra`) while
+// __builtin_return_address(0) reloads it from the frame; retail also re-reads rawMin/mark/MEM_FreeHeap
+// inside the search loop, ours hoists them.
+void *memAlloc(int size, char *tag)
+{
+    unsigned ra = (unsigned)__builtin_return_address(0);
+    size = maxInt(size, 0x40);
+    memCheckHeapReal(D_00483B18, 0x1F6);
+    MemNode *n = startNode;
+    MemNode *first = n;
+    int pad = -1;
+    do {
+        if (!n->used) {
+            char *data = n->data;
+            int need;
+            int misaligned = (unsigned char)(int)data;
+            if (!misaligned) {
+                need = size;
+            } else {
+                pad = rawMin + 0x1C;
+                int addr = (int)n + pad;
+                pad = pad - addr % 256 + 0x100;
+                need = size + pad;
+            }
+            need = (need + 7) & ~7;
+            int avail = n->size;
+            if (avail >= need) {
+                if (misaligned) {
+                    int front = pad - 0x38;
+                    MemNode *nn = (MemNode *)((char *)n + front);
+                    MemNode *np = (MemNode *)((char *)nn + 0x1C);
+                    MemNode *nxt = n->next;
+                    np->prev = n;
+                    data = (char *)n + pad;
+                    np->next = nxt;
+                    np->size = avail - front - 0x1C;
+                    n->size = front;
+                    n->next->prev = np;
+                    n->next = np;
+                    n = np;
+                    np->magic = (short)0xABCD;
+                    np->used = 0;
+                    np->tag = 0;
+                    avail = n->size;
+                }
+                if (rawMin < avail - need) {
+                    MemNode *rest = (MemNode *)((char *)n + need + 0x1C);
+                    rest->next = n->next;
+                    rest->prev = n;
+                    rest->size = avail - need - 0x1C;
+                    n->next->prev = rest;
+                    rest->magic = (short)0xABCD;
+                    rest->used = 0;
+                    n->next = rest;
+                    rest->tag = 0;
+                    n->size = need;
+                    avail = need;
+                }
+                MEM_FreeHeap = MEM_FreeHeap - avail - 0x1C;
+                n->tag = tag;
+                n->used = 1;
+                n->marks = mark;
+                movingNode = n->next;
+                n->ra = ra;
+                return data;
+            }
+        }
+        n = n->next;
+    } while (n != first);
+    memDumpHeap();
+    scePrintf(D_00461EB8, ra, size);
+    *(int *)0 = 0;
+    return 0;
+}
+#endif
+
+#ifdef NONMATCHING
+// 35/60: same instructions up to scheduling: retail keeps `rest->tag = 0` (sw zero,8(v0)) in the memFree
+// delay slot and stores n->size before the call; ours swaps those two, plus a few register-order details.
+void *memRealloc(void *p, int newSize)
+{
+    MemNode *n = (MemNode *)((char *)p - 0x1C);
+    newSize = maxInt(newSize, 0x40);
+    int size = n->size;
+    if (size < newSize) {
+        void *q = memAlloc(newSize, (char *)D_00483B10);
+        memcpy(q, p, n->size);
+        return q;
+    }
+    if (size - newSize < 0x81)
+        return p;
+    newSize = (newSize + 7) & ~7;
+    MemNode *rest = (MemNode *)((char *)n + newSize + 0x1C);
+    rest->next = n->next;
+    rest->prev = n;
+    rest->size = size - newSize - 0x1C;
+    n->next->prev = rest;
+    rest->magic = (short)0xABCD;
+    rest->used = 1;
+    n->size = newSize;
+    n->next = rest;
+    rest->tag = 0;
+    memFree((char *)p + newSize + 0x1C);
+    return p;
+}
+#endif
+
 void memCheckHeapReal(const char *, int)
 {
+}
+
+void memDumpHeap()
+{
+    scePrintf(D_00461EE0);
+    scePrintf(D_00461F10, MEM_DumpCount);
+    MemNode *n = startNode;
+    do {
+        char *data = n->data;
+        if (!n->used)
+            scePrintf(D_00461F30, data, n->size);
+        else
+            scePrintf(D_00461F48, data, n->tag, n->ra, n->size);
+        n = n->next;
+    } while (n != startNode);
+    scePrintf(D_00461F70, MEM_HeapCapacity, MEM_HeapCapacity - MEM_FreeHeap, MEM_FreeHeap);
+    scePrintf(D_00461F90, MEM_DumpCount++);
+    scePrintf(D_00461EE0);
+}
+
+void dumpMem(void *p, int len)
+{
+    char *a = (char *)((unsigned)p & ~0xF);
+    char *end = (char *)p + len;
+    for (; a < end; a++) {
+    }
 }
 
 void memListNonLumpAllocations()
@@ -125,6 +259,20 @@ void memUnscrunchHeap()
     __wrap_realloc(startNode, MEM_HeapCapacity);
 }
 
+void *__wrap_memalign(int align, int size)
+{
+    if (!enableMallocWrapper)
+        return memalign(align, size);
+    return memAlloc(size, (char *)D_00461EA8);
+}
+
+void *__wrap_realloc(void *p, int size)
+{
+    if (!enableMallocWrapper)
+        return realloc(p, size);
+    return memRealloc(p, size);
+}
+
 void *__wrap_malloc(unsigned size)
 {
     if (!enableMallocWrapper)
@@ -143,7 +291,9 @@ void __wrap_free(void *p)
 // 1/29: retail copies both arguments (move v1,a0; move v0,a1) before the multiply and tests the flag in a2.
 void *__wrap_calloc(int n, int size)
 {
-    int total = n * size;
+    int a = n;
+    int b = size;
+    int total = a * b;
     if (!enableMallocWrapper)
         return calloc(n, size);
     void *p = memAlloc(total, (char *)D_00483B10);
@@ -205,19 +355,17 @@ void memFree(void *p)
 }
 #endif
 
-#ifdef NONMATCHING
-// 11/31: retail keeps the node in v1 / start in a1 / done in a2 and computes n->data (a0) before the
-// `used` test; ours picks a0/v1/a1.
 void memDeleteMarked(int group)
 {
     for (;;) {
         int done = 1;
-        MemNode *first = startNode;
-        MemNode *n = first;
+        MemNode *n = startNode;
+        MemNode *first = n;
         do {
+            char *data = n->data;
             if (n->used) {
                 if ((n->marks >> group) & 1) {
-                    memFree(n->data);
+                    memFree(data);
                     done = 0;
                     break;
                 }
@@ -228,7 +376,6 @@ void memDeleteMarked(int group)
             break;
     }
 }
-#endif
 
 int memTotalAllocations()
 {

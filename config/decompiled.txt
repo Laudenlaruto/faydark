@@ -54,10 +54,15 @@ memTotalAllocations__Fv                       src/main/mem.cpp
 memBiggestFreeBlock__Fv                       src/main/mem.cpp
 blockAlloc__Fi                                src/main/mem.cpp
 blockFree__FPv                                src/main/mem.cpp
-memScrunchHeap__Fv                            src/main/mem.cpp
+memDeleteMarked__Fi                           src/main/mem.cpp
+memDumpHeap__Fv                           src/main/mem.cpp
+dumpMem__FPvi                                 src/main/mem.cpp
+memScrunchHeap__Fv                           src/main/mem.cpp
 memUnscrunchHeap__Fv                          src/main/mem.cpp
 memCheckHeapReal__FPCci                       src/main/mem.cpp
 memListNonLumpAllocations__Fv                 src/main/mem.cpp
+__wrap_memalign                               src/main/mem.cpp
+__wrap_realloc                                src/main/mem.cpp
 __wrap_malloc                                 src/main/mem.cpp
 __wrap_free                                   src/main/mem.cpp
 __wrap_strdup                                 src/main/mem.cpp

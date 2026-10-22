@@ -115,12 +115,10 @@ segments:
       - [0x03EC40, asm, main/GameObject_2]  # 55 funcs
       - [0x0440D8, asm, main/blockAllocInit]  # 1 funcs
       - [0x0441B8, cpp, decomp/mem_019]  # decompiled, see config/decompiled.txt
-      - [0x044278, asm, main/memRealloc]  # 5 funcs
-      - [0x044778, cpp, decomp/mem_020]  # decompiled, see config/decompiled.txt
-      - [0x044868, asm, main/memDeleteMarked]  # 1 funcs
-      - [0x0448E8, cpp, decomp/mem_021]  # decompiled, see config/decompiled.txt
-      - [0x0449E0, asm, main/wrap_memalign]  # 3 funcs
-      - [0x044AC0, cpp, decomp/mem_022]  # decompiled, see config/decompiled.txt
+      - [0x044278, asm, main/memRealloc]  # 3 funcs
+      - [0x044640, cpp, decomp/mem_020]  # decompiled, see config/decompiled.txt
+      - [0x044A48, asm, main/wrap_calloc]  # 1 funcs
+      - [0x044AC0, cpp, decomp/mem_021]  # decompiled, see config/decompiled.txt
       - [0x044CB8, asm, main/Prop]  # 95 funcs
       - [0x055FC0, asm, main/evalHermite3D]  # 71 funcs
       - [0x05A900, asm, main/quaternionToMatrix]  # 12 funcs
@@ -129,21 +127,21 @@ segments:
       - [0x05EB80, asm, main/drawAddToList]  # 10 funcs
       - [0x05FBE0, asm, main/static_initialization_and_destruction_0]  # 2 funcs
       - [0x05FC08, asm, main/AnimationState]  # 42 funcs
-      - [0x0641A0, cpp, decomp/resource_023]  # decompiled, see config/decompiled.txt
+      - [0x0641A0, cpp, decomp/resource_022]  # decompiled, see config/decompiled.txt
       - [0x064338, asm, main/initLump]  # 1 funcs
-      - [0x0646F8, cpp, decomp/resource_024]  # decompiled, see config/decompiled.txt
+      - [0x0646F8, cpp, decomp/resource_023]  # decompiled, see config/decompiled.txt
       - [0x064800, asm, main/lumpUnload]  # 2 funcs
-      - [0x064B40, cpp, decomp/resource_025]  # decompiled, see config/decompiled.txt
+      - [0x064B40, cpp, decomp/resource_024]  # decompiled, see config/decompiled.txt
       - [0x064C70, asm, main/loadDirectory]  # 1 funcs
-      - [0x064E58, cpp, decomp/resource_026]  # decompiled, see config/decompiled.txt
+      - [0x064E58, cpp, decomp/resource_025]  # decompiled, see config/decompiled.txt
       - [0x064F00, asm, main/cdDirectoryLookup]  # 1 funcs
-      - [0x065120, cpp, decomp/resource_027]  # decompiled, see config/decompiled.txt
+      - [0x065120, cpp, decomp/resource_026]  # decompiled, see config/decompiled.txt
       - [0x065238, asm, main/cdProcess]  # 1 funcs
-      - [0x0653F0, cpp, decomp/resource_028]  # decompiled, see config/decompiled.txt
+      - [0x0653F0, cpp, decomp/resource_027]  # decompiled, see config/decompiled.txt
       - [0x065530, asm, main/lumpLoadAsync]  # 3 funcs
-      - [0x065DC0, cpp, decomp/resource_029]  # decompiled, see config/decompiled.txt
+      - [0x065DC0, cpp, decomp/resource_028]  # decompiled, see config/decompiled.txt
       - [0x065F50, asm, main/lumpLoadGlob]  # 1 funcs
-      - [0x066268, cpp, decomp/resource_030]  # decompiled, see config/decompiled.txt
+      - [0x066268, cpp, decomp/resource_029]  # decompiled, see config/decompiled.txt
       - [0x066F98, asm, main/textRemoveText]  # 5 funcs
       - [0x067538, asm, main/padInit]  # 12 funcs
       - [0x068410, asm, main/modelDrawHalo]  # 43 funcs
