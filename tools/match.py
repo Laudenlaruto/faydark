@@ -181,8 +181,8 @@ SECTIONS {{
             print(f"OK {pretty}")
             continue
         a, b = disasm(ORIG, oaddr, osize), disasm(linked, oaddr, size)
-        same = sum(1 for x, y in zip(a, b) if x == y)
-        print(f"-- {pretty}: {same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}")
+        n_same = sum(1 for x, y in zip(a, b) if x == y)
+        print(f"-- {pretty}: {n_same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}")
         for i in range(max(len(a), len(b))):
             x = a[i] if i < len(a) else ""
             y = b[i] if i < len(b) else ""
