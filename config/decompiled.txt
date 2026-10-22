@@ -116,6 +116,13 @@ runStandardGlow__8Creature              src/main/creature.cpp
 lightGetAmbient__FPs                          src/main/light.cpp
 lightSetSceneLights__FG6Point3iiiiiiiii       src/main/light.cpp
 lightPushSceneLights__FG6Point3iiiiiiiii      src/main/light.cpp
+paramRunning__Fv                              src/main/list.cpp
+listStartCopy__Fv                             src/main/list.cpp
+listSetCopyObject__FPv                        src/main/list.cpp
+listRemove__FP10__listNode                    src/main/list.cpp
+listLink__FP8ListHeadPv                       src/main/list.cpp
+listInsert__FP8ListHeadP10__listNodePv        src/main/list.cpp
+listDestroy__FP8ListHead                      src/main/list.cpp
 lightInit__Fv                                 src/main/light.cpp
 lightSetColorScale__Ffff                      src/main/light.cpp
 lightResetOptionalParams__Fv                  src/main/light.cpp

@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3, part 4): ListSafeIterator / paramRunning (src/main/list.cpp, list.h)
+- Matched 7: paramRunning, listStartCopy, listSetCopyObject, listRemove, listDestroy, listLink, listInsert.
+- NONMATCHING: `listInit` (retail keeps the symbol and the 0x1DC18 offset separate), `listOnewayLink` 23/35 and
+  `listMutualLink` 22/34 (second inlined node allocation has its two registers swapped).
+- Not attempted: _listCheckAllIntegrity, ListHead copy ctor, ListSafeIterator ctor/dtor/next (class with
+  an iterator mask at +0x14; see asm).
+- Lessons: an inline `allocNode()` (`n = freeNodes; r = 0; if (n) { freeNodes = n->next; n->flag = 0; r = n; }`)
+  and `pushFront(head, n)` reproduce the pool allocator; `__listNode.prev` must be the same type as `next`
+  (head cast to a node). In a list-walk that frees nodes, load `next` at the top of the loop body
+  (`while (n) { next = n->next; ...; n = next; }`), and after `if (partner) {...}` re-read `freeNodes`
+  instead of reusing the register.
+
 ## 2026-10-22 (run 3, part 3): Light unit started (src/main/light.cpp, light.h)
 - Matched 18: lightGetAmbient, lightSetCharLightBoost, lightDisableVolumetricLighting, lightSetAmbientOffset,
   lightSetAmbientColor, lightDisableLocalLights, lightGlobalCharLightScale, lightClear, lightPopSceneLights,

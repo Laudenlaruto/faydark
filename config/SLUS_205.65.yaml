@@ -164,8 +164,16 @@ segments:
       - [0x08E4A0, asm, main/vblankHandler]  # 43 funcs
       - [0x091BD8, asm, main/floorGetSaveInfo]  # 6 funcs
       - [0x092F38, asm, main/menuRun]  # 4 funcs
-      - [0x094150, asm, main/paramRunning]  # 1 funcs
-      - [0x094158, asm, main/ListSafeIterator]  # 14 funcs
+      - [0x094150, cpp, decomp/list_035]  # decompiled, see config/decompiled.txt
+      - [0x094158, asm, main/listCheckAllIntegrity]  # 1 funcs
+      - [0x094300, cpp, decomp/list_036]  # decompiled, see config/decompiled.txt
+      - [0x094390, asm, main/listOnewayLink]  # 2 funcs
+      - [0x094480, cpp, decomp/list_037]  # decompiled, see config/decompiled.txt
+      - [0x094498, asm, main/ListHead]  # 1 funcs
+      - [0x0944A0, cpp, decomp/list_038]  # decompiled, see config/decompiled.txt
+      - [0x094520, asm, main/listMutualLink]  # 1 funcs
+      - [0x0945A8, cpp, decomp/list_039]  # decompiled, see config/decompiled.txt
+      - [0x094660, asm, main/ListSafeIterator]  # 3 funcs
       - [0x0947D0, asm, main/Player]  # 77 funcs
       - [0x0AC510, asm, main/inventoryLoad]  # 51 funcs
       - [0x0B2028, asm, main/ShopDaemon]  # 46 funcs
