@@ -74,13 +74,19 @@ def split_functions(asm: str, stem: str):
     # leftovers (eh_frame, vtables, statics of the file) are not linked: the
     # retail versions in the disassembled data are used instead
 
+    # The compiler declares the size of every external it uses (`.extern x,4`),
+    # mostly at the end of the file. The assembler needs them in each chunk to
+    # make small (-G8) globals gp-relative, as the retail build does.
+    externs = [l for l in lines if re.match(r"\s*\.(extern|comm|lcomm)\b", l)]
+
     out = []
     for name, body in chunks:
         text = "\n".join(body)
         text = re.sub(r"\$LC(\d+)", rf"__lc_{stem}_\1", text)
         text = re.sub(r"(?m)^(\s*)trunc\.w\.s\b", r"\1cvt.w.s", text)
         globls = {name} | set(re.findall(rf"^(__lc_{stem}_\d+):", text, re.M))
-        head = "\n".join(preamble) + "\n" + "".join(f"\t.globl\t{g}\n" for g in sorted(globls))
+        head = ("\n".join(preamble) + "\n" + "\n".join(externs) + "\n"
+                + "".join(f"\t.globl\t{g}\n" for g in sorted(globls)))
         out.append((name, head + text + "\n"))
     return out
 
