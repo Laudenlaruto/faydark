@@ -3,8 +3,10 @@
 ## The compiler
 
 The retail executable was built with **Sony's ee-gcc 2.96 (`2.96-ee-001003-1`)**
-at **`-O2`**, default small-data threshold (`-G8`), as C++ with the GCC 2 ABI.
-Established by compiling reconstructed functions with every candidate EE
+at **`-O2 -ffast-math`**, default small-data threshold (`-G8`), as C++ with the
+GCC 2 ABI. (`-ffast-math` shows as a bare `sqrt.s` after two `nop`s; without it
+GCC adds an errno fallback call. Exceptions stay enabled: `-fno-exceptions`
+changes the code.) Established by compiling reconstructed functions with every candidate EE
 compiler and comparing bytes (`tools/compiler_probe.py`):
 
 | Compiler | `lumpInitNames` | `lumpHeaderSize` |
@@ -22,8 +24,24 @@ container (Docker or OrbStack), mounting the repo at the same path:
 
 ```bash
 tools/get_compiler.sh            # downloads ee-gcc2.96 from decomp.me's archive
-tools/ee-cc -O2 -c foo.cpp -o foo.o
+tools/ee-cc -O2 -G8 -ffast-math -c foo.cpp -o foo.o
 ```
+
+### How a C++ file becomes part of the build (`tools/eecc.py`)
+
+1. `ee-gcc -S` with the flags above (`-ffunction-sections`);
+2. the assembly is split into **one `.s` per function**, each with its own
+   jump tables (`.rdata`), float literals (`.lit4`) and short strings (`.sdata`);
+3. `trunc.w.s` is rewritten to `cvt.w.s`: the R5900 has no TRUNC instruction,
+   its CVT.W.S always truncates, and retail uses CVT.W.S for every `(int)f`;
+4. each chunk is assembled by the toolchain's own `ee-as` (same delay-slot
+   filling and macro expansion as Sony's build).
+
+Only functions listed in `config/decompiled.txt` are linked, each at its retail
+address; `tools/place_data.py` puts each function's data sections at the retail
+data addresses (worked out from the relocations), on top of the disassembled
+data, which holds the same bytes. So switches, float constants and casts to
+`int` all match now, and a function that doesn't match yet simply isn't linked.
 
 ## Workflow
 
@@ -41,17 +59,21 @@ tools/ee-cc -O2 -c foo.cpp -o foo.o
    .venv/bin/python tools/match.py src/main/resource.cpp [name filter]
    ```
 
-   It compiles with ee-gcc 2.96 `-O2`, places every function at its retail
-   address against the symbols of the current build, and prints `OK` or a
-   side-by-side diff. ~3 s per run.
+   It compiles exactly like the build (`tools/eecc.py`, with `-DNONMATCHING`
+   so drafts are included), links each function alone at its retail address
+   with its data placed and every other symbol resolved against the current
+   build, and prints `OK` or a side-by-side diff.
    Stuck at a few instructions off (usually register numbering)? Try
    `tools/permute.py <src file> <mangled name> -j 8 --stop-on-zero`, which runs
    decomp-permuter on the function (C++ is handled with `PERM_PRETEND` typedefs
-   plus the real header prepended at compile time); winners land in
+   plus the real header prepended at compile time; it compiles with the build's
+   flags and the `cvt.w.s` rewrite). Winners can be odd but valid, e.g. a
+   `do { ... } while (0)` around an `if`, which changes GCC's branch layout; winners land in
    `build/permute/<name>/output-*`.
 3. When it says `OK`, add the function to `config/decompiled.txt`
    (`<mangled name> <source file>`). Functions that don't match yet stay in the
-   file inside `#ifdef NONMATCHING` (the matcher compiles them, the build doesn't).
+   file inside `#ifdef NONMATCHING` (the matcher compiles them, the build doesn't
+   link them anyway, the guard just documents the state).
 4. `python3 configure.py --split && ninja`. The check must still say `OK`.
    `tools/progress.py` reports progress.
 
