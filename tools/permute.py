@@ -83,13 +83,13 @@ def c_declarations(headers) -> str:
         text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
         lines = text.splitlines()
         i = 0
-        in_class = False
+        depth_class = 0  # nested structs inside classes are fine in C (they're hoisted)
         while i < len(lines):
             line = lines[i]
             st = line.strip()
             i += 1
             if (not st or st.startswith("#") or st == 'extern "C" {' or re.match(r"namespace\s+\w+\s*\{", st)
-                    or (st == "}" and not in_class)):
+                    or (st == "}" and not depth_class)):
                 # macros (incl. multi-line) are skipped
                 while line.rstrip().endswith("\\") and i < len(lines):
                     line = lines[i]
@@ -107,12 +107,12 @@ def c_declarations(headers) -> str:
                 continue
             m = re.match(r"(class|struct)\s+(\w+)\s*(?::[^{]*)?\{", st)  # bases are dropped
             if m:
-                in_class = True
+                depth_class += 1
                 out.append(f"struct {m.group(2)} {{")
                 continue
-            if in_class:
+            if depth_class:
                 if st.startswith("};"):
-                    in_class = False
+                    depth_class -= 1
                     out.append("};")
                 elif st.endswith(":"):
                     pass  # access specifiers
