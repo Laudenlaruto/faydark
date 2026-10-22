@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3, part 6): SkillDiseaseWeapons unit (src/main/skill.cpp, skill.h)
+- Matched 7: getEnemyWord, Spell::eRand (LCG: seed = seed * 0x19660D + 0x3C6EF35F; return seed >> 16) and five
+  of the six `initRamps` (DiseaseWeapons, PoisonWeapons, HateBeam, BallOfHate, HateEffect).
+- NONMATCHING: `SkillDiseaseEffect::initRamps` 7/11 (float store order). Not attempted: the six constructors
+  (need the `_vt$...` vtable symbols and string tags), destructors and static init.
+- Store-order recipe that worked: for three stores {a:sh, b:swc1, c:sh} wanting emission a, b, c write
+  `a; c; b` (floats are always emitted last by the scheduler unless written first and rotated).
+
 ## 2026-10-22 (run 3, part 5): textRemoveText unit started (src/main/text.cpp, text.h)
 - Drafted `textGetStringNoNotFound` (33-37/72): hash (`one_at_a_time`, Jenkins) + probe loop are right but
   retail's probe loop is entered in the middle (branch over the index update, `lui table` in the delay slot).

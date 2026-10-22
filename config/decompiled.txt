@@ -117,6 +117,13 @@ lightGetAmbient__FPs                          src/main/light.cpp
 lightSetSceneLights__FG6Point3iiiiiiiii       src/main/light.cpp
 lightPushSceneLights__FG6Point3iiiiiiiii      src/main/light.cpp
 paramRunning__Fv                              src/main/list.cpp
+getEnemyWord__Fi                              src/main/skill.cpp
+eRand__5Spell                                 src/main/skill.cpp
+initRamps__19SkillDiseaseWeapons              src/main/skill.cpp
+initRamps__18SkillPoisonWeapons               src/main/skill.cpp
+initRamps__13SkillHateBeam                    src/main/skill.cpp
+initRamps__15SkillBallOfHate                  src/main/skill.cpp
+initRamps__15SkillHateEffect                  src/main/skill.cpp
 listStartCopy__Fv                             src/main/list.cpp
 listSetCopyObject__FPv                        src/main/list.cpp
 listRemove__FP10__listNode                    src/main/list.cpp
