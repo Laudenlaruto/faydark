@@ -1,5 +1,14 @@
 #!/bin/sh
-# One unattended decompilation run on the worker host (cron calls this).
+# Unattended decompilation runs on the worker host. Cron calls this every few
+# minutes; it starts a run whenever none is going, so runs follow each other
+# for as long as the Claude plan's quota lasts:
+#   */10 * * * * /home/lauden/faydark/tools/worker/agent-run.sh
+# When a run hits the usage limit ("hit your session limit · resets 3:20am (UTC)")
+# the reset time is written to build/.agent.limited-until and no run starts
+# before it. `touch build/.agent.pause` stops new runs (rm it to resume),
+# e.g. to keep the quota for interactive use.
+#
+# A run:
 #  1. pull the latest main (host git: has the GitHub key)
 #  2. run Claude Code headless inside the capped container on
 #     tools/worker/agent-prompt.md, restricted by tools/worker/agent-settings.json
@@ -12,14 +21,33 @@
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 AGENT_HOME=${AGENT_HOME:-$HOME/faydark-agent}
 LOGDIR="$ROOT/build/agent-logs"
-mkdir -p "$LOGDIR"
-LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
 LOCK="$ROOT/build/.agent.lock"
+UNTIL="$ROOT/build/.agent.limited-until"   # epoch seconds
 cd "$ROOT" || exit 1
 
-if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then echo "previous run still going" >> "$LOG"; exit 0; fi
+# Quiet checks first: cron calls this often, only real runs get a log.
+[ -e build/.agent.pause ] && exit 0
+if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
+[ -s "$UNTIL" ] && [ "$(date +%s)" -lt "$(cat "$UNTIL")" ] && exit 0
+grep -Eq '^(todo|wip) ' config/decomp_queue.txt || exit 0
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
+mkdir -p "$LOGDIR"
+LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
+START=$(date +%s)
+
+# "...limit · resets 3:20am (UTC)" / "resets Oct 25, 3am (UTC)" -> epoch of the
+# next such time (+2 min margin); an hour from now if it can't be read.
+limit_until() {
+  when=$(grep -ho 'hit your [a-z ]*limit[^"\\]*resets [^"\\]*' "$LOG.jsonl" | tail -1 | sed 's/.*resets //')
+  tz=$(echo "$when" | sed -n 's/.*(\(.*\)).*/\1/p')
+  when=$(echo "$when" | sed 's/ *(.*//; s/,//g')
+  t=$(TZ="${tz:-UTC}" date -d "$when" +%s 2>/dev/null) || t=""
+  now=$(date +%s)
+  if [ -z "$t" ]; then t=$((now + 3600)); fi
+  while [ "$t" -le "$now" ]; do t=$((t + 86400)); done   # "3:20am" already passed today
+  echo $((t + 120))
+}
 
 {
   echo "== $(date) pull"
@@ -35,6 +63,14 @@ trap 'rm -f "$LOCK"' EXIT
       --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
   echo "== $(date) agent finished"
+  if grep -q 'hit your [a-z ]*limit' "$LOG.jsonl"; then
+    limit_until > "$UNTIL"
+    echo "usage limit reached; next run after $(date -d "@$(cat "$UNTIL")")"
+  elif [ $(($(date +%s) - START)) -lt 600 ]; then
+    # a run that ends this fast failed (login, network...): don't retry every 10 min
+    echo $(($(date +%s) + 3600)) > "$UNTIL"
+    echo "run ended after less than 10 minutes; next attempt after $(date -d "@$(cat "$UNTIL")")"
+  fi
   if [ -n "$(git status --porcelain -- src config docs)" ]; then
     # Interrupted run (usage limit, timeout...): keep its work if it verifies.
     echo "uncommitted changes left by the agent:"; git status --short

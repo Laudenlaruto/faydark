@@ -19,6 +19,7 @@ Start `tools/ee-cc-daemon start` first: compiles are ~35% faster.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -30,6 +31,8 @@ from gcc2_demangle import demangle  # noqa: E402
 
 BIN = ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"
 PERMUTER = ROOT / "tools" / "ext" / "decomp-permuter" / "permuter.py"
+from eecc import AS, DEFAULT_CFLAGS, GCC  # noqa: E402
+CFLAGS = os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)
 
 
 def extract_function(src: str, name: str) -> str:
@@ -56,6 +59,19 @@ def find_asm(sym: str):
     raise SystemExit(f"{sym} not found in asm/ (already decompiled into the build?)")
 
 
+def local_headers(text: str, base: Path, seen=None) -> list:
+    """Every `#include "..."` header, recursively, each after the headers it includes."""
+    seen = set() if seen is None else seen
+    out = []
+    for name in re.findall(r'#include "([^"]+)"', text):
+        h = (base / name).resolve()
+        if h in seen or not h.exists():
+            continue
+        seen.add(h)
+        out += local_headers(h.read_text(), h.parent, seen) + [h]
+    return out
+
+
 def c_declarations(headers) -> str:
     """A C-parsable approximation of C++ headers, for PERM_PRETEND only:
     keeps structs, globals and prototypes so the permuter knows every type;
@@ -67,13 +83,13 @@ def c_declarations(headers) -> str:
         text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
         lines = text.splitlines()
         i = 0
-        in_class = False
+        depth_class = 0  # nested structs inside classes are fine in C (they're hoisted)
         while i < len(lines):
             line = lines[i]
             st = line.strip()
             i += 1
             if (not st or st.startswith("#") or st == 'extern "C" {' or re.match(r"namespace\s+\w+\s*\{", st)
-                    or (st == "}" and not in_class)):
+                    or (st == "}" and not depth_class)):
                 # macros (incl. multi-line) are skipped
                 while line.rstrip().endswith("\\") and i < len(lines):
                     line = lines[i]
@@ -89,19 +105,24 @@ def c_declarations(headers) -> str:
                     opened = opened or "{" in line
                     depth += line.count("{") - line.count("}")
                 continue
-            m = re.match(r"(class|struct)\s+(\w+)\s*\{", st)
+            m = re.match(r"(class|struct)\s+(\w+)\s*(?::[^{]*)?\{", st)  # bases are dropped
             if m:
-                in_class = True
+                depth_class += 1
                 out.append(f"struct {m.group(2)} {{")
                 continue
-            if in_class:
-                if st.startswith("};"):
-                    in_class = False
-                    out.append("};")
+            if depth_class:
+                if st.startswith("}") and st.endswith(";"):  # `};` or `} member[16];`
+                    depth_class -= 1
+                    out.append(st)
                 elif st.endswith(":"):
                     pass  # access specifiers
                 elif "(" in st:
-                    # a method: drop it, and its body if it has one here
+                    # a method: drop it (with its continuation lines), and its body if it has one here
+                    parens = st.count("(") - st.count(")")
+                    while parens > 0 and i < len(lines):
+                        st += " " + lines[i].strip()
+                        parens += lines[i].count("(") - lines[i].count(")")
+                        i += 1
                     nxt = lines[i].strip() if i < len(lines) else ""
                     if "{" in st or nxt.startswith("{"):
                         depth = st.count("{") - st.count("}")
@@ -116,6 +137,7 @@ def c_declarations(headers) -> str:
                 continue
             out.append(st)
     text = "\n".join(out)
+    text = re.sub(r"\bclass\s+(\w+)\s*;", r"struct \1;", text)  # forward declarations
     text = re.sub(r'extern\s+"C"\s+', "", text)  # one-line extern "C" declarations
     text = re.sub(r"__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)", "", text)  # GCC attributes: real compile keeps them
     text = re.sub(r"\bbool\b", "int", text)
@@ -146,7 +168,7 @@ def main():
     d = demangle(args.symbol)
     fn_name = d.name if d.kind != "c" else args.symbol
     func = extract_function(src, f"{d.cls}::{fn_name}" if d.cls else fn_name)
-    headers = [src_path.parent / h for h in re.findall(r'#include "([^"]+)"', src)]
+    headers = local_headers(src, src_path.parent)
 
     out = ROOT / "build" / "permute" / args.symbol
     out.mkdir(parents=True, exist_ok=True)
@@ -162,7 +184,9 @@ def main():
     (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
     c_name = f"{d.cls}__QQ__{fn_name}" if d.cls else fn_name
 
-    prelude = "".join(f'#include "{h}"\n' for h in headers)
+    # the real compile only needs the file's own includes (they include the rest)
+    direct = [(src_path.parent / h).resolve() for h in re.findall(r'#include "([^"]+)"', src)]
+    prelude = "".join(f'#include "{h}"\n' for h in direct)
     (out / "prelude.h").write_text(prelude)
     (out / "compile.sh").write_text(f"""#!/bin/sh
 # $1: permuted C source, $3: output object
@@ -171,10 +195,13 @@ set -e
 base="$(mktemp {ROOT}/build/permute/tmp.XXXXXX)"
 sed 's/__QQ__/::/g' "$1" > "$base.body"
 cat "{out}/prelude.h" "$base.body" > "$base.cpp"
+# Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
+# (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
 # -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
-{ROOT}/tools/ee-cc -O2 -G8 -fpermissive -w -c "$base.cpp" -o "$base.o"
+{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
+  "{GCC}" "$base.cpp" "{AS}" "$base.o"
 mv "$base.o" "$3"
-rm -f "$base" "$base.cpp" "$base.body"
+rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body"
 """)
     (out / "compile.sh").chmod(0o755)
 

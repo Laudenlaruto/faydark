@@ -4,16 +4,18 @@
     tools/match.py src/main/lump.cpp            # every function in the file
     tools/match.py src/main/lump.cpp lumpLoad   # only functions containing "lumpLoad"
 
-Compiles with ee-gcc 2.96 -O2, links the object's .text at the original address
-of its first function against every symbol of the current build (so calls,
-globals and extern'd string literals resolve to their real addresses), then
-compares each function byte-for-byte with retail and shows a side-by-side diff.
+Compiles exactly like the build (tools/eecc.py: ee-gcc 2.96, the retail flags,
+one object per function, NONMATCHING drafts included), then links each function
+alone at its retail address, with its own data (jump tables, literals) placed
+like the build does it (tools/place_data.py) and every other symbol resolved to
+its real address. Compares byte-for-byte with retail and shows a side-by-side diff.
 
 The full `ninja` check stays the authority; this is for iterating quickly.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -30,7 +32,7 @@ ORIG = ROOT / "iso" / "SLUS_205.65"
 BUILT = ROOT / "build" / "SLUS_205.65.elf"
 OUT = ROOT / "build" / "match"
 GP = 0x004879F0
-CFLAGS = os.environ.get("EE_CFLAGS", "-O2 -G8").split()
+from place_data import Retail, placements  # noqa: E402
 
 
 def elf_syms(path: Path):
@@ -51,8 +53,9 @@ def read_at(path: Path, addr: int, size: int) -> bytes:
     return b""
 
 
-def syms_ld(defined: set) -> Path:
-    """PROVIDE() every symbol of the current build at its real address."""
+def syms_ld(defined: set = frozenset()) -> Path:
+    """PROVIDE() every symbol of the current build at its real address
+    (PROVIDE only applies where the linked object doesn't define the symbol)."""
     path = OUT / "syms.ld"
     src = BUILT if BUILT.exists() else ORIG
     lines = [f"_gp = 0x{GP:08X};  /* assigned, not PROVIDEd: ld would otherwise compute its own */"]
@@ -65,7 +68,7 @@ def syms_ld(defined: set) -> Path:
 
 
 def disasm(path: Path, start: int, size: int) -> list[str]:
-    r = subprocess.run([f"{BIN}objdump", "-d", "--no-show-raw-insn", f"--start-address=0x{start:x}",
+    r = subprocess.run([f"{BIN}objdump", "-d", "-m", "mips:5900", "--no-show-raw-insn", f"--start-address=0x{start:x}",
                         f"--stop-address=0x{start + size:x}", str(path)], capture_output=True, text=True)
     out = []
     for line in r.stdout.splitlines():
@@ -80,91 +83,23 @@ def main():
     src = Path(sys.argv[1]).resolve()
     only = sys.argv[2:]
     OUT.mkdir(parents=True, exist_ok=True)
-    obj = OUT / (src.stem + ".o")
-    # -ffunction-sections lets every function be placed at its own retail
-    # address, so a file can be checked before all of its functions exist.
-    r = subprocess.run([str(ROOT / "tools" / "ee-cc"), *CFLAGS, "-DNONMATCHING", "-ffunction-sections", "-c", str(src), "-o", str(obj)],
+    outdir = OUT / src.stem
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "eecc.py"), str(src), str(outdir), "-DNONMATCHING"],
                        capture_output=True, text=True, cwd=ROOT)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         sys.exit(1)
+    index = json.loads((outdir / "index.json").read_text())
 
-    o = ELFFile(open(obj, "rb"))
-    secnames = {i: s.name for i, s in enumerate(o.iter_sections())}
-    funcs = sorted((secnames[s["st_shndx"]], s["st_size"], s.name) for s in o.get_section_by_name(".symtab").iter_symbols()
-                   if s["st_info"]["type"] == "STT_FUNC" and isinstance(s["st_shndx"], int))
-    if not funcs:
-        sys.exit("no functions in object")
     orig = elf_syms(ORIG)
-
-    defined = {s.name for s in o.get_section_by_name(".symtab").iter_symbols()
-               if s.name and s["st_shndx"] != "SHN_UNDEF" and s["st_info"]["bind"] != "STB_LOCAL"}
-    script = OUT / "match.ld"
-    script.write_text(f"""INCLUDE {syms_ld(defined)}
-SECTIONS {{
-  .rodata 0x02000000 : {{ *(.rodata) *(.rodata.*) }}
-  .data : {{ *(.data) *(.sdata) *(.lit4) *(.lit8) }}
-  .bss : {{ *(.sbss) *(.bss) *(COMMON) *(.scommon) }}
-  /DISCARD/ : {{ *(.reginfo) *(.mdebug*) *(.pdr) *(.comment) *(.gnu.attributes) *(.MIPS.abiflags) *(.eh_frame) }}
-}}
-""")
-
-    def link(target: str, linked: Path):
-        """Link with `target` at its retail address and every other function
-        parked in spare memory, so a wrong-sized neighbour cannot overlap it."""
-        placement = []
-        moved.clear()
-        spare = 0x02100000
-        t0 = orig[target][0] if target in orig else -1
-        t1 = t0 + max(orig[target][1], 4) if target in orig else -1
-        for sec, size, name in funcs:
-            if name in orig:
-                a = orig[name][0]
-                overlaps = name != target and a < t1 and a + size > t0
-                if not overlaps:
-                    placement.append(f"--section-start={sec}=0x{a:08X}")
-                    continue
-            placement.append(f"--section-start={sec}=0x{spare:08X}")
-            if name in orig:
-                moved[spare] = orig[name][0]
-            spare += (size + 15) & ~15
-        r = subprocess.run([f"{BIN}ld", "-EL", "-m", "elf32lr5900", "-nostdlib", "--no-check-sections", "-e", "0",
-                            "--noinhibit-exec", *placement, "-T", str(script), "-o", str(linked), str(obj)],
-                           capture_output=True, text=True)
-        return [l for l in r.stderr.splitlines() if "undefined reference" in l]
-
-    moved = {}  # parked address -> retail address, for calls into moved neighbours
-
-    def same(got: bytes, want: bytes, addr: int) -> bool:
-        """Equal, treating a `jal` into a parked neighbour as a jal to its retail address."""
-        if got == want:
-            return True
-        if len(got) != len(want):
-            return False
-        for i in range(0, len(got), 4):
-            g = int.from_bytes(got[i:i + 4], "little")
-            w = int.from_bytes(want[i:i + 4], "little")
-            if g == w:
-                continue
-            if g >> 26 == 3 and w >> 26 == 3:
-                region = (addr + i) & 0xF0000000
-                if moved.get(region | ((g & 0x3FFFFFF) << 2)) == region | ((w & 0x3FFFFFF) << 2):
-                    continue
-            return False
-        return True
-
+    retail = Retail(ORIG)
+    syms = syms_ld()
     linked = OUT / (src.stem + ".elf")
-    undefined = link(funcs[0][2], linked)
-    for l in sorted(set(undefined))[:10]:
-        print("  ! " + l.split(": ", 1)[-1])
-
-    o2 = ELFFile(open(obj, "rb"))
-    if o2.get_section_by_name(".rodata") is not None and o2.get_section_by_name(".rodata")["sh_size"]:
-        print("  note: object has its own .rodata (string literals / jump tables / constants); "
-              "references to it cannot match until that data is migrated")
+    script = OUT / "match.ld"
 
     total = ok = 0
-    for _sec, size, name in funcs:
+    for name, obj in index.items():
+        obj = ROOT / obj if not Path(obj).is_absolute() else Path(obj)
         pretty = demangle(name).pretty
         if only and not any(k in name or k in pretty for k in only):
             continue
@@ -173,10 +108,26 @@ SECTIONS {{
             print(f"?? {pretty}: not in retail (wrong name/signature: {name})")
             continue
         oaddr, osize, _ = orig[name]
-        link(name, linked)
+        e = ELFFile(open(obj, "rb"))
+        text = next((x for x in e.iter_sections() if x.name.startswith(".text") and x["sh_size"]), None)
+        size = text["sh_size"] if text is not None else 0
+        sections = [f"  .text 0x{oaddr:08X} : {{ {obj}(.text*) }}"]
+        for i, (sec, base) in enumerate(sorted(placements(obj, name, retail).items())):
+            sections.append(f"  .fdata{i} 0x{base:08X} : {{ {obj}({sec}) }}")
+        script.write_text(f"""INCLUDE {syms}
+SECTIONS {{
+{chr(10).join(sections)}
+  /DISCARD/ : {{ *(.reginfo) *(.mdebug*) *(.pdr) *(.comment) *(.gnu.attributes) *(.MIPS.abiflags) *(.eh_frame) }}
+}}
+""")
+        r = subprocess.run([f"{BIN}ld", "-EL", "-m", "elf32lr5900", "-nostdlib", "--no-check-sections", "-e", "0",
+                            "--noinhibit-exec", "-T", str(script), "-o", str(linked), str(obj)],
+                           capture_output=True, text=True)
+        for l in sorted({l for l in r.stderr.splitlines() if "undefined reference" in l})[:5]:
+            print("  ! " + l.split(": ", 1)[-1])
         got = read_at(linked, oaddr, size)
         want = read_at(ORIG, oaddr, osize)
-        if same(got, want, oaddr):
+        if got == want:
             ok += 1
             print(f"OK {pretty}")
             continue
