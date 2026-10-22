@@ -140,7 +140,8 @@ public:
     char pad11E[0x120 - 0x11E];
     char animation[0x228 - 0x120]; // 0x120: AnimationState
     long long activeChunks;     // 0x228
-    char pad230[0x23A - 0x230];
+    char pad230[0x239 - 0x230];
+    signed char frameSlot;      // 0x239: per-creature frame phase for throttled checks
     char processing;            // 0x23A
     char pad23B;
     short state;                // 0x23C
@@ -164,7 +165,10 @@ public:
     char pad321[0x324 - 0x321];
     int stunEnd;                // 0x324
     int stunStart;              // 0x328
-    char pad32C[0x378 - 0x32C];
+    char pad32C[0x330 - 0x32C];
+    float velX;                 // 0x330
+    float velY;                 // 0x334
+    char pad338[0x378 - 0x338];
     ListHead spells;            // 0x378
     int hasDialog;              // 0x37C
 
@@ -208,6 +212,9 @@ public:
     int creatureAdvanceAnimation(float dt);
     GameObject *ISeeDeadPeople(float radius);
     void msg_poke(int who);
+    float pathIsClear(Point3 from, short ang, float dist);
+    int enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los);
+    int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
 };
 
@@ -245,12 +252,16 @@ void lightSetPrimaryDirectional(Point3 dir, short *color);
 void lightSetSecondaryDirectional(Point3 dir, short *color);
 void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary);
 float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
+float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
+                              GameObject **hit, int mask, int flags);
 extern const float D_0047FB90;
 extern const float D_0047FB94;
 extern const float D_0047FB98;
 extern const float D_0047FB9C;
 extern const float D_0047FBA0;
 extern const float D_0047FBA4;
+extern const float D_0047FBA8;
+extern const float D_0047FBAC;
 
 void creatureGetParams();
 int objectActiveProcessing(GameObject *o, int wasActive, int range);

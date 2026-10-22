@@ -17,9 +17,14 @@ Newest first. One entry per working session / scheduled run.
   `move a2,a1` pair before a shared `jal` (instead of `movz`), write the call twice in an if/else
   (`if (c) x = f(a, 0xABE0); else x = f(a, range);`): cross-jumping then merges the tail exactly as retail.
   Same for two `findTagString` paths that share `scriptStart`: put `if (script) scriptStart(script)` in each arm.
-- Still NONMATCHING: `isEnemy` (0/44, tried reordering and single-exit forms), `numInRegion` 44/60,
-  `objectInZone` 96/103 (retail copies `from` before loading the float arg), `pointInZone`, `msg_poke`,
-  `creatureAdvanceAnimation`, `setDirLight`, `turnToFace`.
+- Also matched: `pathIsClear`, `enemyInZone2` (43 Creature functions in total). New lessons: `return a > b;`
+  (value return) gives `v0=1` preset + `bc1fl ... move v0,zero`, unlike `if (a>b) return 1; return 0;`;
+  wrapping the body in `if (enemies.first) {...} return 0;` instead of an early return moves the
+  `sra` of short params into the branch delay slot and matches retail's shared `return 0`;
+  `if (hit < 0 || hit > 1.0f) {} else best = hit;` gives the two `c.lt.s` (not `c.le.s`) of retail.
+- Still NONMATCHING: `isEnemy` (0/44, tried reordering and single-exit forms), `objectIsCrowded` 98/131
+  (only the two final `hitObj == o` returns differ: ours become xor/sltu), `creatureAdvanceAnimation`,
+  `setDirLight`, `turnToFace`.
 - Tooling: tools/permute.py fails on creature.cpp ("Syntax error in base.c ... extern int frameNm").
 
 ## 2026-10-22 (later): Creature, retry of tooling-blocked functions

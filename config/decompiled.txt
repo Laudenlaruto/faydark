@@ -82,7 +82,9 @@ msg_poke__8Creaturei                          src/main/creature.cpp
 numInRegion__8creatureG6Point3f               src/main/creature.cpp
 pointInZone__8CreatureG6Point3ffss            src/main/creature.cpp
 objectInZone__8CreatureP10GameObjectfs        src/main/creature.cpp
-sleepMonster__FP10GameObject          src/main/creature.cpp
+pathIsClear__8CreatureG6Point3sf              src/main/creature.cpp
+enemyInZone2__8Creatureffssfi                 src/main/creature.cpp
+sleepMonster__FP10GameObject      src/main/creature.cpp
 wakeMonster__FP10GameObject                   src/main/creature.cpp
 sleepMonsters__8creaturev                     src/main/creature.cpp
 wakeMonsters__8creaturev                      src/main/creature.cpp

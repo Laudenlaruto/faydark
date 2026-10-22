@@ -87,7 +87,7 @@ segments:
       - [0x009710, cpp, decomp/creature_007]  # decompiled, see config/decompiled.txt
       - [0x009808, asm, main/Creature_2]  # 2 funcs
       - [0x00A428, cpp, decomp/creature_008]  # decompiled, see config/decompiled.txt
-      - [0x00A878, asm, main/Creature_3]  # 3 funcs
+      - [0x00AAC0, asm, main/Creature_3]  # 2 funcs
       - [0x00B1C8, cpp, decomp/creature_009]  # decompiled, see config/decompiled.txt
       - [0x00B4A8, asm, main/Creature_4]  # 4 funcs
       - [0x00C1C8, cpp, decomp/creature_010]  # decompiled, see config/decompiled.txt
@@ -99,16 +99,14 @@ segments:
       - [0x0128A8, cpp, decomp/creature_013]  # decompiled, see config/decompiled.txt
       - [0x012960, asm, main/creatureBossHPScale]  # 1 funcs
       - [0x0129E8, cpp, decomp/creature_014]  # decompiled, see config/decompiled.txt
-      - [0x012CA8, asm, main/Creature_8]  # 1 funcs
-      - [0x012DA8, cpp, decomp/creature_015]  # decompiled, see config/decompiled.txt
-      - [0x012E18, asm, main/Creature_9]  # 2 funcs
-      - [0x0130B8, cpp, decomp/creature_016]  # decompiled, see config/decompiled.txt
-      - [0x013270, asm, main/Creature_10]  # 1 funcs
-      - [0x013348, cpp, decomp/creature_017]  # decompiled, see config/decompiled.txt
-      - [0x0134E0, asm, main/Creature_11]  # 2 funcs
-      - [0x013708, cpp, decomp/creature_018]  # decompiled, see config/decompiled.txt
-      - [0x013978, asm, main/Creature_12]  # 3 funcs
-      - [0x013C10, cpp, decomp/creature_019]  # decompiled, see config/decompiled.txt
+      - [0x012E18, asm, main/Creature_8]  # 2 funcs
+      - [0x0130B8, cpp, decomp/creature_015]  # decompiled, see config/decompiled.txt
+      - [0x013270, asm, main/Creature_9]  # 1 funcs
+      - [0x013348, cpp, decomp/creature_016]  # decompiled, see config/decompiled.txt
+      - [0x0134E0, asm, main/Creature_10]  # 2 funcs
+      - [0x013708, cpp, decomp/creature_017]  # decompiled, see config/decompiled.txt
+      - [0x013978, asm, main/Creature_11]  # 3 funcs
+      - [0x013C10, cpp, decomp/creature_018]  # decompiled, see config/decompiled.txt
       - [0x013CC0, asm, main/creature]  # 1 funcs
       - [0x013CE0, asm, main/GameObject]  # 169 funcs
       - [0x0357C0, asm, main/amx_BrowseRelocate]  # 27 funcs
@@ -124,21 +122,21 @@ segments:
       - [0x05EB80, asm, main/drawAddToList]  # 10 funcs
       - [0x05FBE0, asm, main/static_initialization_and_destruction_0]  # 2 funcs
       - [0x05FC08, asm, main/AnimationState]  # 42 funcs
-      - [0x0641A0, cpp, decomp/resource_020]  # decompiled, see config/decompiled.txt
+      - [0x0641A0, cpp, decomp/resource_019]  # decompiled, see config/decompiled.txt
       - [0x064338, asm, main/initLump]  # 1 funcs
-      - [0x0646F8, cpp, decomp/resource_021]  # decompiled, see config/decompiled.txt
+      - [0x0646F8, cpp, decomp/resource_020]  # decompiled, see config/decompiled.txt
       - [0x064800, asm, main/lumpUnload]  # 2 funcs
-      - [0x064B40, cpp, decomp/resource_022]  # decompiled, see config/decompiled.txt
+      - [0x064B40, cpp, decomp/resource_021]  # decompiled, see config/decompiled.txt
       - [0x064C70, asm, main/loadDirectory]  # 1 funcs
-      - [0x064E58, cpp, decomp/resource_023]  # decompiled, see config/decompiled.txt
+      - [0x064E58, cpp, decomp/resource_022]  # decompiled, see config/decompiled.txt
       - [0x064F00, asm, main/cdDirectoryLookup]  # 1 funcs
-      - [0x065120, cpp, decomp/resource_024]  # decompiled, see config/decompiled.txt
+      - [0x065120, cpp, decomp/resource_023]  # decompiled, see config/decompiled.txt
       - [0x065238, asm, main/cdProcess]  # 1 funcs
-      - [0x0653F0, cpp, decomp/resource_025]  # decompiled, see config/decompiled.txt
+      - [0x0653F0, cpp, decomp/resource_024]  # decompiled, see config/decompiled.txt
       - [0x065530, asm, main/lumpLoadAsync]  # 3 funcs
-      - [0x065DC0, cpp, decomp/resource_026]  # decompiled, see config/decompiled.txt
+      - [0x065DC0, cpp, decomp/resource_025]  # decompiled, see config/decompiled.txt
       - [0x065F50, asm, main/lumpLoadGlob]  # 1 funcs
-      - [0x066268, cpp, decomp/resource_027]  # decompiled, see config/decompiled.txt
+      - [0x066268, cpp, decomp/resource_026]  # decompiled, see config/decompiled.txt
       - [0x066F98, asm, main/textRemoveText]  # 5 funcs
       - [0x067538, asm, main/padInit]  # 12 funcs
       - [0x068410, asm, main/modelDrawHalo]  # 43 funcs

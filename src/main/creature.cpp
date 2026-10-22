@@ -684,3 +684,110 @@ void Creature::msg_poke(int who)
         }
     }
 }
+
+float Creature::pathIsClear(Point3 from, short ang, float dist)
+{
+    float best = 1.0f;
+    Point3 dir;
+    dir.x = icos(ang) * dist;
+    dir.y = isin(ang) * dist;
+    dir.z = 0;
+    Point3 p = from;
+    p.z += 13.0f;
+    float hit = worldHitscanWithObjects(world, p, dir, dist, this, 0, 3, 0);
+    if (hit < 0 || hit > 1.0f) {
+    } else
+        best = hit;
+    return best;
+}
+
+int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los)
+{
+    if (enemies.first) {
+        Point3 t = enemies.first->object->pos;
+        if (lead != 0) {
+            Creature *e = (Creature *)enemies.first->object;
+            if (e->flags & 0x20) {
+                t.x += e->velX * lead;
+                t.y += e->velY * lead;
+            }
+        }
+        Point3 *p = &pos;
+        Point3 d;
+        Point3 *pd = &d;
+        float ex = t.x - p->x;
+        float ey = t.y - p->y;
+        float ez = t.z - p->z;
+        pd->x = ex;
+        d.y = ey;
+        d.z = ez;
+        int a = (short)(iatan2(d.y, d.x) - dir);
+        a = a < 0 ? -a : a;
+        if (a < zone) {
+            float dx = p->x - t.x;
+            float dy = p->y - t.y;
+            float dist = sqrtf(dx * dx + dy * dy);
+            float er = enemies.first->object->radius;
+            if (dist < maxR + er && minR - er <= dist) {
+                Point3 from = *p;
+                from.z += height * 0.5f;
+                float hit;
+                if (los)
+                    hit = worldHitscan(world, from, d, D_0047FBA8, 0);
+                else
+                    hit = worldHitscan(world, from, d, D_0047FBAC, 3);
+                if (hit < 0)
+                    return 1;
+                return hit > 1.0f;
+            }
+        }
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 98/131: registers and layout match; only the final `hitObj == o ? 0 : 1` tests differ: ours become
+// xor/sltu (and the two copies get merged), retail keeps branches (beql in the !strict path, bne in the
+// strict one).
+int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict)
+{
+    if (o) {
+        if (!((frameNm ^ frameSlot) & 7)) {
+            int n = creature::numInRegion(o->pos, o->radius * 1.75f);
+            if (!objectInZone(o, zoneRadius, 0x4000))
+                return 0;
+            short ang = 0x4000 - iatan2(o->pos.x - pos.x, o->pos.y - pos.y);
+            Point3 dir;
+            dir.x = icos(ang) * step;
+            dir.y = isin(ang) * step;
+            dir.z = 0;
+            Point3 from = pos;
+            GameObject *hitObj = 0;
+            from.z += 13.0f;
+            float hit = worldHitscanWithObjects(world, from, dir, 1.0f, this, &hitObj, 3, 0);
+            if (!strict) {
+                if (n >= 4) {
+                    if (0 < hit && hit < 1.0f) {
+                        if (hitObj == o)
+                            return 0;
+                        return 1;
+                    }
+                    return 0;
+                }
+                return 0;
+            }
+            if (n >= 3 && 0 < hit) {
+                if (hit < 1.0f) {
+                    int r = 1;
+                    if (hitObj == o)
+                        r = 0;
+                    return r;
+                }
+                return 0;
+            }
+            return 0;
+        }
+    }
+    return strict;
+}
+#endif
