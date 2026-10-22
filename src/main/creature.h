@@ -11,6 +11,9 @@
 
 struct AnimationState;
 struct _modelHeader;
+struct Point2 {
+    float x, y;
+};
 class GameObject;
 
 class type_info {
@@ -72,7 +75,9 @@ public:
     Point3 pos;                 // 0x10
     char pad1C[0x24 - 0x1C];
     resourceMap *resources;     // 0x24
-    char pad28[0x48 - 0x28];
+    char pad28[0x38 - 0x28];
+    short heading;              // 0x38
+    char pad3A[0x48 - 0x3A];
 
     virtual void vfn0();
     virtual void vfn1();
@@ -100,14 +105,27 @@ public:
 
     void genericMove(Point3 delta, GameObject *other);
     char *findTagString(char *key, int index);
+    int findTagInt(char *key, int def);
 };
 
 class Creature : public GameObject {
 public:
     char miniboss;              // 0x4C
-    char pad4D[0xA0 - 0x4D];
+    char pad4D[0x8C - 0x4D];
+    short glowR;                // 0x8C
+    short glowG;                // 0x8E
+    short glowB;                // 0x90
+    short glowA;                // 0x92
+    char pad94[0x9C - 0x94];
+    char glowType;              // 0x9C
+    char pad9D[0xA0 - 0x9D];
     long long flags64;          // 0xA0
-    char padA8[0xEC - 0xA8];
+    char padA8[0xB4 - 0xA8];
+    Point2 vel;                 // 0xB4
+    short turnRate;             // 0xBC
+    char padBE[0xE0 - 0xBE];
+    float speedScale;           // 0xE0
+    char padE4[0xEC - 0xE4];
     int active;                 // 0xEC: within activation range
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
@@ -138,7 +156,9 @@ public:
     short charmTimer;           // 0x318
     short stateTimer;           // 0x31A
     short confuseTimer;         // 0x31C
-    char pad31E[0x324 - 0x31E];
+    char pad31E[0x320 - 0x31E];
+    signed char slowPct;        // 0x320
+    char pad321[0x324 - 0x321];
     int stunEnd;                // 0x324
     int stunStart;              // 0x328
     char pad32C[0x378 - 0x32C];
@@ -179,6 +199,10 @@ public:
     int objectActivationCheck(int range);
     Spell *checkIfSpellIsRunning(const type_info &t);
     void terminateSpell(const type_info &t);
+    void runStandardGlow();
+    int creatureAdvanceAnimation(float dt);
+    GameObject *ISeeDeadPeople(float radius);
+    void msg_poke(int who);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
 };
 
@@ -192,6 +216,7 @@ void objectIterateRunLists(void (*f)(GameObject *));
 namespace creature {
     void sleepMonsters();
     void wakeMonsters();
+    int numInRegion(Point3 p, float r);
 }
 void listDestroy(ListHead *l);
 void scriptStart(char *name);

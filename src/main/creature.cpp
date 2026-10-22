@@ -311,6 +311,32 @@ void creature::wakeMonsters()
     objectIterateRunLists(wakeMonster);
 }
 
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+
+#ifdef NONMATCHING
+// 44/60: prologue, call and loop match; only the schedule of the six box-corner float stores differs
+// (retail: lo.x, lo.y early, lo.z after the hi loads, hi.z in the jal delay slot).
+int creature::numInRegion(Point3 p, float r)
+{
+    GameObject *list[128];
+    int n = 0;
+    Point3 lo, hi;
+    Point3 *plo = &lo, *phi = &hi;
+    lo.z = p.z - r;
+    lo.y = p.y - r;
+    plo->x = p.x - r;
+    hi.z = p.z + r;
+    hi.y = p.y + r;
+    phi->x = p.x + r;
+    objectFindInBox(lo, hi, list, 128);
+    for (int i = 0; list[i]; i++) {
+        if ((list[i]->flags & 0x68) == 0x20)
+            n++;
+    }
+    return n;
+}
+#endif
+
 Point3 Creature::getCurrentRoutePoint()
 {
     Point3 p;
@@ -362,3 +388,164 @@ int Creature::bExitStatePersueIdle()
 {
     return stateTimer == 0;
 }
+
+struct PlayerSlot {
+    char pad00[0x5570];
+    GameObject *object;         // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern PlayerSlot player[];
+extern int nmPlayers;
+
+#ifdef NONMATCHING
+// Retail uses a bare sqrt.s; ee-gcc without -fno-math-errno (build flags are global) adds the
+// c.eq.s/sqrtf-call fallback, so every sqrt-using function is blocked on that flag.
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+
+char getClosestLivingPlayer(Point3 p, float best)
+{
+    int found = -1;
+    for (int i = 0; i < nmPlayers; i++) {
+        GameObject *o = player[i].object;
+        if (o && !(o->flags & 8)) {
+            float dx = p.x - o->pos.x;
+            float dy = p.y - o->pos.y;
+            float dz = p.z - o->pos.z;
+            float d = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d < best) {
+                best = d;
+                found = i;
+            }
+        }
+    }
+    return found;
+}
+#endif
+
+#ifdef NONMATCHING
+// 59/61: identical except the jump-table address (our switch emits its own .rodata table; retail's is
+// jtbl_00460760, which is not linkable from C until the rodata is migrated).
+void Creature::runStandardGlow()
+{
+    int r = 0, g = 0, b = 0, a = 0;
+    switch (glowType) {
+    case 1: r = 30; g = 30; b = 30; a = 50; break;
+    case 2: r = 30; g = 15; b = 15; a = 50; break;
+    case 3: r = 15; g = 15; b = 30; a = 50; break;
+    case 4: r = 10; g = 20; b = 10; a = 50; break;
+    case 7: r = 20; g = 20; b = 15; a = 50; break;
+    case 5: r = 20; g = 20; b = 10; a = 50; break;
+    case 6:
+    case 8: r = 20; g = 0; b = 30; a = 50; break;
+    }
+    if (!(glowR < r)) r = glowR;
+    if (!(glowG < g)) g = glowG;
+    if (!(glowB < b)) b = glowB;
+    if (!(glowA < a)) a = glowA;
+    glowR = r;
+    glowG = g;
+    glowB = b;
+    glowA = a;
+}
+#endif
+
+#ifdef NONMATCHING
+// 4/105: retail keeps dt in f1 and computes the 60-slowPct factor before the call; it also converts
+// turnRate with cvt.w.s where ee-gcc emits trunc.w.s for (short)float.
+extern float D_0047FC64;
+extern float D_0047FC68;
+int animAdvanceAnimationTime(AnimationState *a, float dt, Point3 *pos, Point2 *vel, short *turn);
+float icos(int a);
+float isin(int a);
+
+int Creature::creatureAdvanceAnimation(float dt)
+{
+    Point2 *v = &vel;
+    int result = 0;
+    if (active) {
+        float t = dt;
+        if ((unsigned char)(slowPct - 1) < 60)
+            t = dt * (float)(60 - slowPct) * D_0047FC64;
+        result = animAdvanceAnimationTime((AnimationState *)animation, t,
+                                          (flags64 & 0x2000000) ? 0 : &pos, v, &turnRate);
+    }
+    v->x *= speedScale;
+    v->y *= speedScale;
+    float c = icos(heading - 0x4000);
+    float s = isin(heading - 0x4000);
+    float x = v->x;
+    float y = vel.y;
+    v->x = -x * c + y * s;
+    vel.y = -x * s - y * c;
+    if ((unsigned char)(slowPct - 1) < 60) {
+        float k = (float)(60 - slowPct) * D_0047FC68;
+        v->y *= k;
+        v->x *= k;
+        turnRate = (short)(turnRate * ((float)(60 - slowPct) * D_0047FC68));
+    }
+    return result;
+}
+#endif
+
+GameObject *Creature::ISeeDeadPeople(float r)
+{
+    Point3 lo, hi;
+    GameObject *list[256];
+    Point3 *phi = &hi;
+    lo.x = pos.x - r;
+    lo.y = pos.y - r;
+    lo.z = pos.z - r;
+    phi->x = pos.x + r;
+    hi.y = pos.y + r;
+    hi.z = pos.z + r;
+    objectFindInBox(lo, hi, list, 256);
+    for (int i = 0; list[i]; i++) {
+        GameObject *o = list[i];
+        if ((o->flags & 0x2A) == 0x28 && (*(unsigned short *)((char *)o + 0x126) & 0x80) &&
+            typeid(*o) == typeid(*this))
+            return list[i];
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 80/93: retail loads this->pos (z, x, y) before the player's and schedules `mtc1 zero` one slot earlier.
+extern const char D_00483810[];  // "shop"
+extern int activePlayer;
+int gameSomeoneInShop();
+int netPlayerIsLocal(int player);
+void shopStart(int player, int a, int b);
+
+void Creature::msg_poke(int who)
+{
+    if (!hasDialog)
+        return;
+    if (!player[who].object)
+        return;
+    if (findTagInt((char *)D_00483810, 0) && gameSomeoneInShop()) {
+        if (netPlayerIsLocal(who))
+            shopStart(who, 0, 1);
+        return;
+    }
+    Point3 d;
+    Point3 face;
+    Point3 *pf = &face;
+    Point3 &pp = player[who].object->pos;
+    Point3 *me = &pos;
+    d.z = pp.z - me->z;
+    d.x = pp.x - me->x;
+    d.y = pp.y - me->y;
+    float c = icos(heading);
+    float s = isin(heading);
+    pf->x = c;
+    face.y = s;
+    float zero = 0;
+    face.z = zero;
+    if (zero < d.x * pf->x + d.y * face.y) {
+        if (!DLG_SetMutex()) {
+            activePlayer = who;
+            scriptStart(findTagString((char *)D_00460850, 0));
+        }
+    }
+}
+#endif

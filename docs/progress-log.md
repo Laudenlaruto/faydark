@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22: Creature unit continued (still wip; remaining functions are large)
+- Matched 1: `ISeeDeadPeople` (32 Creature functions matched in total).
+- NONMATCHING drafts: `numInRegion` 43/60 (only the schedule of the box-corner float stores differs),
+  `runStandardGlow` 59/61 (identical except the jump-table address), `creatureAdvanceAnimation` 4/105,
+  `msg_poke` 80/93, `getClosestLivingPlayer` (needs bare `sqrt.s`).
+- Blockers worth knowing:
+  - **sqrt**: retail uses a bare `sqrt.s`; ee-gcc at the global flags emits the `c.eq.s`/`sqrtf` call
+    fallback (needs `-fno-math-errno`). Every sqrt-using function (~40 units) is blocked on a per-file
+    flag in configure.py / the matcher.
+  - **switch jump tables**: our switch emits its own .rodata table, retail's is `jtbl_xxxx` in the
+    migrated rodata, so the `lui/lw` pair never matches until rodata is migrated.
+  - **float->int casts**: retail has `cvt.w.s` encodings where our assembler output is `trunc.w.s`
+    (creatureAdvanceAnimation, getSmartRandomDestination) - needs checking in tools.
+- Lessons: a `Point3 lo, hi` box built for `objectFindInBox` matches when the locals are declared in the
+  retail stack order (lo, hi, then the array) and `hi.x` is stored through a `Point3 *phi = &hi` pointer
+  (ISeeDeadPeople). `float zero = 0; face.z = zero; if (zero < dot)` reproduces a shared `mtc1 zero`.
+  A `Point3 *me = &pos` local reproduces `addiu v0,s1,16` pointer-based loads.
+
 ## 2026-10-21 (third run): item wrap-up, Creature unit started (src/main/creature.cpp)
 - item: `getDamageRangeAll` drafted, NONMATCHING 56/267 (retail's later attribute loops are pointer-IV loops
   on a hoisted `d+4`; ours stay indexed). Not attempted: getValue/getPicName/create*/dropGold/dropItem/
