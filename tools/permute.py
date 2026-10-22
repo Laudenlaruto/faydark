@@ -117,7 +117,12 @@ def c_declarations(headers) -> str:
                 elif st.endswith(":"):
                     pass  # access specifiers
                 elif "(" in st:
-                    # a method: drop it, and its body if it has one here
+                    # a method: drop it (with its continuation lines), and its body if it has one here
+                    parens = st.count("(") - st.count(")")
+                    while parens > 0 and i < len(lines):
+                        st += " " + lines[i].strip()
+                        parens += lines[i].count("(") - lines[i].count(")")
+                        i += 1
                     nxt = lines[i].strip() if i < len(lines) else ""
                     if "{" in st or nxt.startswith("{"):
                         depth = st.count("{") - st.count("}")
