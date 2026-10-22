@@ -111,9 +111,9 @@ def c_declarations(headers) -> str:
                 out.append(f"struct {m.group(2)} {{")
                 continue
             if depth_class:
-                if st.startswith("};"):
+                if st.startswith("}") and st.endswith(";"):  # `};` or `} member[16];`
                     depth_class -= 1
-                    out.append("};")
+                    out.append(st)
                 elif st.endswith(":"):
                     pass  # access specifiers
                 elif "(" in st:
