@@ -72,6 +72,30 @@ def local_headers(text: str, base: Path, seen=None) -> list:
     return out
 
 
+def file_scope_declarations(src: str) -> str:
+    """The source file's own top-level declarations (prototypes, externs, types
+    declared next to the functions that use them), without function bodies."""
+    src = re.sub(r"//[^\n]*", "", src)
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = re.sub(r"(?m)^\s*#.*$", "", src)
+    src = re.sub(r'extern\s+"C"\s*\{|namespace\s+\w+\s*\{', "", src)  # wrappers: keep their contents
+    out, stmt, depth = [], "", 0
+    for ch in src:
+        stmt += ch
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0 and not re.search(r"\b(struct|class|union|enum)\b[^;{]*\{", stmt):
+                stmt = ""  # end of a function body
+            depth = max(depth, 0)
+        elif ch == ";" and depth == 0:
+            if stmt.strip() and stmt.strip() != ";":
+                out.append(stmt.strip())
+            stmt = ""
+    return "\n".join(out) + "\n"
+
+
 def c_declarations(headers) -> str:
     """A C-parsable approximation of C++ headers, for PERM_PRETEND only:
     keeps structs, globals and prototypes so the permuter knows every type;
@@ -172,6 +196,9 @@ def main():
 
     out = ROOT / "build" / "permute" / args.symbol
     out.mkdir(parents=True, exist_ok=True)
+    # declarations made in the .cpp itself, for PERM_PRETEND (the real compile has the whole file's prelude)
+    (out / "file_decls.h").write_text(file_scope_declarations(src))
+    headers = headers + [out / "file_decls.h"]
 
     # C has no `X::y`: spell qualified names X__QQ__y for the parser; compile.sh
     # turns them back into `::` before compiling as C++.
@@ -186,7 +213,7 @@ def main():
 
     # the real compile only needs the file's own includes (they include the rest)
     direct = [(src_path.parent / h).resolve() for h in re.findall(r'#include "([^"]+)"', src)]
-    prelude = "".join(f'#include "{h}"\n' for h in direct)
+    prelude = "".join(f'#include "{h}"\n' for h in direct + [out / "file_decls.h"])
     (out / "prelude.h").write_text(prelude)
     (out / "compile.sh").write_text(f"""#!/bin/sh
 # $1: permuted C source, $3: output object

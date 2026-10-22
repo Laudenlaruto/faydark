@@ -25,6 +25,8 @@
       "Bash(git log:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
+      "Bash(date)",
+      "Bash(date:*)",
       "Bash(grep:*)",
       "Bash(ls:*)",
       "Bash(head:*)",

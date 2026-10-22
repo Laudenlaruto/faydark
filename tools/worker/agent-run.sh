@@ -1,7 +1,7 @@
 #!/bin/sh
 # Unattended decompilation runs on the worker host. Cron calls this every few
-# minutes; it starts a run whenever none is going, so runs follow each other
-# for as long as the Claude plan's quota lasts:
+# minutes; when none is going it starts runs back to back (a new one as soon as
+# the previous one ends) for as long as the Claude plan's quota lasts:
 #   */10 * * * * /home/lauden/faydark/tools/worker/agent-run.sh
 # When a run hits the usage limit ("hit your session limit · resets 3:20am (UTC)")
 # the reset time is written to build/.agent.limited-until and no run starts
@@ -33,8 +33,6 @@ grep -Eq '^(todo|wip) ' config/decomp_queue.txt || exit 0
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 mkdir -p "$LOGDIR"
-LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
-START=$(date +%s)
 
 # "...limit · resets 3:20am (UTC)" / "resets Oct 25, 3am (UTC)" -> epoch of the
 # next such time (+2 min margin); an hour from now if it can't be read.
@@ -62,28 +60,39 @@ print(t or "")' "$LOG.jsonl" 2>/dev/null)
   echo $((t + 120))
 }
 
+# Outcome of the run from its event stream: ok | error | none (no result at all)
+run_result() {
+  python3 -c '
+import json, sys
+r = "none"
+for l in open(sys.argv[1], errors="replace"):
+    try: e = json.loads(l)
+    except ValueError: continue
+    if e.get("type") == "result":
+        r = "error" if e.get("is_error") or e.get("subtype") != "success" else "ok"
+print(r)' "$LOG.jsonl" 2>/dev/null || echo none
+}
+
+# One run; returns 0 when another run should follow right away.
+one_run() {
+  LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
+  START=$(date +%s)
+  DEADLINE=$(date -u -d "@$((START + 80 * 60))" +%H:%M)
 {
   echo "== $(date) pull"
   # rebase so commits left by an earlier run whose push failed are kept
-  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; exit 1; }
-  echo "== $(date) agent"
+  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; return 1; }
+  BEFORE=$(git rev-parse HEAD)
+  echo "== $(date) agent (deadline $DEADLINE UTC)"
   timeout 100m docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
     --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
     -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
     -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
     -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
-    claude -p "$(cat tools/worker/agent-prompt.md)" --model "${AGENT_MODEL:-sonnet}" \
+    claude -p "$(sed "s/{{START}}/$(date -u -d "@$START" +%H:%M)/g; s/{{DEADLINE}}/$DEADLINE/g" tools/worker/agent-prompt.md)" --model "${AGENT_MODEL:-sonnet}" \
       --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
   echo "== $(date) agent finished"
-  if grep -q 'hit your [a-z ]*limit' "$LOG.jsonl"; then
-    limit_until > "$UNTIL"
-    echo "usage limit reached; next run after $(date -d "@$(cat "$UNTIL")")"
-  elif [ $(($(date +%s) - START)) -lt 600 ]; then
-    # a run that ends this fast failed (login, network...): don't retry every 10 min
-    echo $(($(date +%s) + 3600)) > "$UNTIL"
-    echo "run ended after less than 10 minutes; next attempt after $(date -d "@$(cat "$UNTIL")")"
-  fi
   if [ -n "$(git status --porcelain -- src config docs)" ]; then
     # Interrupted run (usage limit, timeout...): keep its work if it verifies.
     echo "uncommitted changes left by the agent:"; git status --short
@@ -103,6 +112,34 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
     fi
   fi
   echo "== $(date) push"
-  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; exit 1; }
+  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; return 1; }
   git push -q && echo "pushed $(git log --oneline -1)"
+
+  # what next: another run right away, or wait
+  result=$(run_result)
+  made=$(git rev-list --count --since="@$START" "$BEFORE..HEAD" 2>/dev/null || echo 0)
+  if grep -q 'hit your [a-z ]*limit' "$LOG.jsonl"; then
+    limit_until > "$UNTIL"
+    echo "usage limit reached; next run after $(date -d "@$(cat "$UNTIL")")"
+    return 1
+  elif [ "$result" != ok ]; then
+    # login, network, crash...: don't retry every 10 minutes
+    echo $(($(date +%s) + 3600)) > "$UNTIL"
+    echo "run failed (result: $result); next attempt after $(date -d "@$(cat "$UNTIL")")"
+    return 1
+  elif [ "$made" -eq 0 ] && [ $(($(date +%s) - START)) -lt 900 ]; then
+    # finished quickly without committing anything: likely nothing it can do now
+    echo $(($(date +%s) + 3600)) > "$UNTIL"
+    echo "short run with no commit; next attempt after $(date -d "@$(cat "$UNTIL")")"
+    return 1
+  fi
+  [ -e build/.agent.pause ] && { echo "paused; stopping"; return 1; }
+  grep -Eq '^(todo|wip) ' config/decomp_queue.txt || { echo "queue empty; stopping"; return 1; }
+  echo "== $(date) next run follows"
+  return 0
 } >> "$LOG" 2>&1
+}
+
+while one_run; do
+  sleep 60   # log files are named by the minute
+done
