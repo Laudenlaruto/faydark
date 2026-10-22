@@ -30,3 +30,11 @@ on `tools/worker/agent-prompt.md` and pushes. When a run hits the usage limit,
 the reset time goes into `build/.agent.limited-until` and nothing starts before
 it. `touch build/.agent.pause` stops new runs; `rm` it to resume. Logs:
 `build/agent-logs/`.
+
+## Progress dashboard
+
+`tools/worker/dashboard.sh` starts a read-only web page on port 8765 (Docker
+container `faydark-dashboard`, restarts on its own). It shows agent state, Claude
+quota, progress over time, the queue, runs with their reports, the live log,
+NONMATCHING drafts, permuter results and recent commits. Rerun the script after
+pulling changes to `dashboard.py` / `dashboard.html`.

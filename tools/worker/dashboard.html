@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faydark Monitor</title>
+<style>
+:root {
+  --surface-0: #f3f2ef;
+  --surface-1: #fcfcfb;
+  --surface-2: #f0efec;
+  --border: #e2e1dc;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #77766f;
+  --grid: #e8e7e2;
+  --series-1: #2a78d6;
+  --series-1-soft: rgba(42, 120, 214, .12);
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --neutral: #8a8984;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242423; --border: #31312f;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c; --grid: #2c2c2a;
+    --series-1: #3987e5; --series-1-soft: rgba(57, 135, 229, .18); --neutral: #77766f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #242423; --border: #31312f;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #96958c; --grid: #2c2c2a;
+  --series-1: #3987e5; --series-1-soft: rgba(57, 135, 229, .18); --neutral: #77766f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 0 0 12px; font-weight: 600; }
+.sub { color: var(--text-muted); font-size: 12px; }
+.spacer { flex: 1; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.grid { display: grid; gap: 12px; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 12px; }
+.two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-bottom: 12px; }
+.half { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
+@media (max-width: 860px) { .two, .half { grid-template-columns: minmax(0, 1fr); } }
+.tile .label { color: var(--text-secondary); font-size: 12px; }
+.tile .value { font-size: 28px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.tile .value small { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.tile .note { color: var(--text-muted); font-size: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neutral); flex: none; }
+.dot.good { background: var(--good); } .dot.warning { background: var(--warning); }
+.dot.serious { background: var(--serious); } .dot.critical { background: var(--critical); }
+.dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .dot.pulse { animation: none; } }
+.meter { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+.meter > span { display: block; height: 100%; background: var(--series-1); border-radius: 4px; }
+.meter.small { height: 6px; margin: 0; min-width: 80px; }
+.meter > span.warning { background: var(--warning); } .meter > span.critical { background: var(--critical); }
+.quota-row { margin-bottom: 14px; }
+.quota-row .top { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.quota-row .top b { font-weight: 650; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--text-muted); font-weight: 500; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.scroll { overflow-x: auto; }
+.mono { font-family: var(--mono); font-size: 12px; }
+.muted { color: var(--text-muted); }
+.wrapword { overflow-wrap: anywhere; }
+.status-tag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+button, select { font: inherit; font-size: 12px; color: var(--text-primary); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.seg { display: inline-flex; gap: 4px; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.chart-head h2 { margin: 0; }
+#chart { position: relative; }
+#chart svg { display: block; width: 100%; height: 240px; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 280px; display: none; z-index: 2; }
+.tooltip b { font-variant-numeric: tabular-nums; }
+pre.log { margin: 0; background: var(--surface-2); border-radius: 8px; padding: 12px; height: 460px; overflow: auto;
+  font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-secondary); }
+details summary { cursor: pointer; color: var(--text-secondary); }
+details[open] summary { margin-bottom: 6px; }
+.report { white-space: pre-wrap; font-size: 12px; color: var(--text-secondary); max-width: 720px; }
+.empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
+.err { color: var(--critical); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Faydark</h1>
+    <span class="pill" id="state"><span class="dot"></span><span>loading…</span></span>
+    <span class="sub" id="state-detail"></span>
+    <span class="spacer"></span>
+    <span class="sub" id="updated"></span>
+    <button id="theme" title="Toggle theme">Theme</button>
+  </header>
+
+  <div class="grid tiles" id="tiles"></div>
+
+  <div class="grid two">
+    <div class="card">
+      <div class="chart-head">
+        <h2 id="chart-title">Functions matched</h2>
+        <div class="seg" role="group" aria-label="Measure">
+          <button data-measure="functions" aria-pressed="true">Functions</button>
+          <button data-measure="bytes" aria-pressed="false">Code bytes</button>
+        </div>
+      </div>
+      <div id="chart"></div>
+    </div>
+    <div class="card">
+      <h2>Claude quota</h2>
+      <div id="quota"></div>
+    </div>
+  </div>
+
+  <div class="grid half">
+    <div class="card">
+      <h2>Queue</h2>
+      <div class="scroll" style="max-height: 420px; overflow-y: auto"><table id="queue"></table></div>
+    </div>
+    <div class="card">
+      <h2>Not matching yet <span class="muted" id="nm-count"></span></h2>
+      <div class="scroll" style="max-height: 420px; overflow-y: auto"><table id="nonmatching"></table></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px">
+    <h2>Runs</h2>
+    <div class="scroll"><table id="runs"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px">
+    <div class="chart-head">
+      <h2>Log</h2>
+      <div style="display:flex; gap:8px; align-items:center">
+        <label class="sub"><input type="checkbox" id="follow" checked> follow</label>
+        <select id="log-select" aria-label="Run log"></select>
+      </div>
+    </div>
+    <pre class="log" id="log"></pre>
+  </div>
+
+  <div class="grid half">
+    <div class="card">
+      <h2>Recent commits</h2>
+      <div class="scroll"><table id="commits"></table></div>
+    </div>
+    <div class="card">
+      <h2>Permuter</h2>
+      <div class="scroll" style="max-height: 420px; overflow-y: auto"><table id="permuter"></table></div>
+    </div>
+  </div>
+</div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nf = new Intl.NumberFormat();
+const fmtPct = (x, d = 2) => (100 * x).toFixed(d) + "%";
+const fmtTime = (t) => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtClock = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function fmtDur(s) {
+  if (s == null) return "–";
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : m ? `${m}m` : `${s}s`;
+}
+function fmtIn(t, now) {
+  const d = t - now;
+  return d <= 0 ? "now" : "in " + fmtDur(d);
+}
+
+// theme toggle (per-viewer convenience only)
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem("faydark-theme"); } catch (e) {}
+  if (saved) document.documentElement.dataset.theme = saved;
+  $("theme").onclick = () => {
+    const cur = document.documentElement.dataset.theme ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("faydark-theme", next); } catch (e) {}
+    if (last) drawChart(last);
+  };
+})();
+
+let last = null, measure = "functions", selectedLog = null;
+
+const STATE = {
+  running: { cls: "good pulse", label: "Running" },
+  idle: { cls: "", label: "Idle" },
+  limited: { cls: "warning", label: "Usage limit" },
+  paused: { cls: "serious", label: "Paused" },
+};
+
+function render(d) {
+  last = d;
+  const a = d.agent, now = d.now;
+  const st = STATE[a.state] || STATE.idle;
+  $("state").innerHTML = `<span class="dot ${st.cls}"></span><span>${st.label}</span>`;
+  let detail = "";
+  if (a.state === "running") {
+    const r = d.runs.find((x) => x.name === a.current);
+    detail = r ? `run ${r.name} · ${fmtDur(now - r.start)} · ${r.tools} tool calls · last activity ${fmtDur(now - a.last_activity)} ago` : "";
+  } else if (a.state === "limited") detail = `next run after ${fmtTime(a.limited_until)} (${fmtIn(a.limited_until, now)})`;
+  else if (a.state === "paused") detail = "rm build/.agent.pause on nyx to resume";
+  else detail = "cron starts the next run within 10 minutes";
+  $("state-detail").textContent = detail;
+  $("updated").textContent = `updated ${fmtClock(now)} · ${d.head}`;
+
+  // tiles
+  const p = d.progress;
+  const today = d.runs.filter((r) => now - r.start < 86400);
+  const wip = d.queue.find((u) => u.status === "wip") || d.queue.find((u) => u.status === "todo");
+  const doneUnits = d.queue.filter((u) => u.status === "done").length;
+  const day = d.history.filter((h) => h.t > now - 86400);
+  const before = d.history.filter((h) => h.t <= now - 86400);
+  const dayGain = day.length ? day[day.length - 1].functions - (before.length ? before[before.length - 1].functions : 0) : 0;
+  $("tiles").innerHTML = [
+    tile("Functions matched", `${nf.format(p.functions)} <small>/ ${nf.format(p.total_functions)}</small>`,
+      `${fmtPct(p.functions / p.total_functions)} · +${dayGain} in the last 24 h`, p.functions / p.total_functions),
+    tile("Code bytes from C++", `${fmtPct(p.bytes / p.total_bytes, 3)}`,
+      `${nf.format(p.bytes)} of ${nf.format(p.total_bytes)} bytes`, p.bytes / p.total_bytes),
+    tile("Current unit", wip ? esc(wip.unit.replace(/^main\//, "")) : "–",
+      wip ? `${wip.matched} / ${wip.functions} functions · ${doneUnits} of ${d.queue.length} units done` : "queue empty",
+      wip ? wip.matched / Math.max(1, wip.functions) : 0),
+    tile("Runs, last 24 h", `${today.length}`,
+      `${fmtDur(today.reduce((s, r) => s + (r.duration || (r.end ? 0 : now - r.start)), 0))} of agent time · ` +
+      `${today.filter((r) => r.limit).length} hit the limit`),
+  ].join("");
+
+  renderQuota(d);
+  drawChart(d);
+
+  // queue
+  $("queue").innerHTML = `<tr><th>Unit</th><th>Status</th><th class="num">Matched</th><th></th></tr>` +
+    d.queue.map((u) => `<tr><td class="wrapword">${esc(u.unit.replace(/^main\//, ""))}</td>
+      <td>${statusTag(u.status)}</td>
+      <td class="num">${u.matched} / ${u.functions}</td>
+      <td style="width:90px"><div class="meter small"><span style="width:${(100 * u.matched / Math.max(1, u.functions)).toFixed(1)}%"></span></div></td></tr>`).join("");
+
+  // nonmatching
+  $("nm-count").textContent = `(${d.nonmatching.length})`;
+  $("nonmatching").innerHTML = d.nonmatching.length ? `<tr><th>Function</th><th>Why</th></tr>` +
+    d.nonmatching.map((n) => `<tr><td class="mono wrapword" title="${esc(n.file)}:${n.line}">${esc(n.function)}</td>
+      <td class="muted">${esc(n.reason) || "–"}</td></tr>`).join("") : `<tr><td class="empty">none</td></tr>`;
+
+  // runs
+  $("runs").innerHTML = `<tr><th>Started</th><th>Outcome</th><th class="num">Duration</th><th class="num">Turns</th>
+    <th class="num">Matched</th><th class="num" title="What these tokens would cost on the API; on the Pro plan this is quota, not money">API-equiv.</th><th>Pushed</th></tr>` +
+    d.runs.slice(0, 25).map((r) => {
+      const live = a.current === r.name;
+      const outcome = live ? ["good pulse", "running"] : r.is_error ? ["critical", "error"] : r.limit ? ["warning", "usage limit"]
+        : r.duration != null ? ["good", "finished"] : r.end ? ["serious", "no result"] : ["", "–"];
+      const extra = (r.autosaved ? " · auto-saved" : "") + (r.stashed ? " · stashed" : "");
+      const dur = r.duration != null ? r.duration : live ? now - r.start : null;
+      return `<tr><td class="num" style="text-align:left">${fmtTime(r.start)}</td>
+        <td><span class="status-tag"><span class="dot ${outcome[0]}"></span>${outcome[1]}</span><span class="muted">${extra}</span>
+          ${r.report ? `<details><summary>report</summary><div class="report">${esc(r.report)}</div></details>` : ""}
+          ${live && r.last_tool ? `<div class="mono muted wrapword">${esc(r.last_tool)}</div>` : ""}</td>
+        <td class="num">${fmtDur(dur)}</td><td class="num">${r.turns ?? "–"}</td>
+        <td class="num">${r.functions_delta ? "+" + r.functions_delta : "0"}</td>
+        <td class="num">${r.cost != null ? "$" + r.cost.toFixed(2) : "–"}</td>
+        <td class="wrapword">${r.pushed ? `<span class="mono">${esc(r.pushed.commit)}</span> <span class="muted">${esc(r.pushed.subject)}</span>` : "–"}</td></tr>`;
+    }).join("");
+
+  // log selector
+  const sel = $("log-select");
+  const names = d.runs.slice(0, 40).map((r) => r.name);
+  if (sel.options.length !== names.length || sel.options[0]?.value !== names[0]) {
+    if (!selectedLog || (a.current && selectedLog !== a.current && $("follow").checked)) selectedLog = a.current || names[0];
+    sel.innerHTML = names.map((n) => `<option value="${n}">${n}${n === a.current ? " (running)" : ""}</option>`).join("");
+    sel.value = selectedLog;
+  }
+
+  // commits
+  $("commits").innerHTML = d.commits.map((c) => `<tr><td class="mono">${esc(c.commit)}</td>
+    <td class="wrapword">${esc(c.subject)}</td><td class="num muted">${fmtTime(+c.t)}</td></tr>`).join("");
+
+  // permuter
+  $("permuter").innerHTML = d.permuter.length ? `<tr><th>Function</th><th class="num">Best score</th><th class="num">Updated</th></tr>` +
+    d.permuter.map((x) => `<tr><td class="mono wrapword">${esc(x.function)}</td>
+      <td class="num">${x.best === 0 ? `<span class="status-tag"><span class="dot good"></span>0 · match</span>` : x.best ?? "–"}</td>
+      <td class="num muted">${fmtTime(x.updated)}</td></tr>`).join("") : `<tr><td class="empty">no permuter runs</td></tr>`;
+}
+
+function tile(label, value, note, frac) {
+  return `<div class="card tile"><div class="label">${label}</div><div class="value">${value}</div>
+    ${frac != null ? `<div class="meter"><span style="width:${Math.max(frac > 0 ? 0.6 : 0, 100 * frac).toFixed(2)}%"></span></div>` : ""}
+    <div class="note">${note}</div></div>`;
+}
+
+function statusTag(s) {
+  const c = { done: "good", wip: "good pulse", todo: "" }[s] ?? "";
+  return `<span class="status-tag"><span class="dot ${c}"></span>${s}</span>`;
+}
+
+function renderQuota(d) {
+  const q = d.quota, now = d.now;
+  if (!q || !q.info) { $("quota").innerHTML = `<div class="empty">No quota data yet: it comes from the agent's event stream.</div>`; return; }
+  const w = q.info.unifiedWindows || {};
+  const rows = [["five_hour", "5-hour window"], ["seven_day", "7-day window"]].filter(([k]) => w[k]).map(([k, label]) => {
+    const u = w[k].utilization, reset = w[k].resetsAt;
+    const expired = reset && reset < now;
+    const cls = u >= 0.9 ? "critical" : u >= 0.75 ? "warning" : "";
+    return `<div class="quota-row"><div class="top"><span>${label}</span><b>${expired ? "reset" : fmtPct(u, 0)}</b></div>
+      <div class="meter"><span class="${cls}" style="width:${expired ? 0 : Math.min(100, 100 * u)}%"></span></div>
+      <div class="sub">${reset ? (expired ? `reset at ${fmtTime(reset)}` : `resets ${fmtTime(reset)} (${fmtIn(reset, now)})`) : ""}</div></div>`;
+  });
+  const status = q.info.status === "allowed" ? `<span class="status-tag"><span class="dot good"></span>allowed</span>`
+    : `<span class="status-tag"><span class="dot critical"></span>${esc(q.info.status)}</span>`;
+  $("quota").innerHTML = rows.join("") +
+    `<div class="sub">${status} · as of ${fmtTime(q.observed)} (${fmtDur(now - q.observed)} ago). Shared with your own Claude use;
+     only measured while a run is going.</div>`;
+}
+
+// ---- progress chart: one series, step line, crosshair + tooltip
+function drawChart(d) {
+  const el = $("chart");
+  const pts = d.history.map((h) => ({ t: h.t, v: h[measure], h }));
+  $("chart-title").textContent = measure === "functions" ? "Functions matched" : "Code bytes from C++";
+  if (pts.length === 0) { el.innerHTML = `<div class="empty">no history yet</div>`; return; }
+  pts.push({ t: d.now, v: pts[pts.length - 1].v, h: null });
+  const W = Math.max(320, el.clientWidth || 700), H = 240, m = { l: 52, r: 12, t: 10, b: 26 };
+  const t0 = pts[0].t, t1 = d.now, vmax = Math.max(...pts.map((p) => p.v)) * 1.08 || 1;
+  const x = (t) => m.l + (W - m.l - m.r) * (t - t0) / Math.max(1, t1 - t0);
+  const y = (v) => H - m.b - (H - m.t - m.b) * v / vmax;
+  const css = getComputedStyle(document.documentElement);
+  const c = (n) => css.getPropertyValue(n).trim();
+  const ticks = niceTicks(vmax, 4);
+  let path = `M${x(pts[0].t)},${y(pts[0].v)}`;
+  for (let i = 1; i < pts.length; i++) path += `H${x(pts[i].t)}V${y(pts[i].v)}`;
+  const area = path + `V${y(0)}H${x(pts[0].t)}Z`;
+  const days = Math.max(1, (t1 - t0) / 86400);
+  const xt = [];
+  for (let i = 0; i <= 4; i++) xt.push(t0 + (t1 - t0) * i / 4);
+  const fmtX = (t) => new Date(t * 1000).toLocaleString([], days > 10 ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", hour: "2-digit" });
+  const fmtV = (v) => measure === "bytes" ? (v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : v) : nf.format(v);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$("chart-title").textContent} over time">
+    ${ticks.map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${c("--grid")}" stroke-width="1"/>
+      <text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="${c("--text-muted")}">${fmtV(v)}</text>`).join("")}
+    ${xt.map((t, i) => `<text x="${x(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 4 ? "end" : "middle"}" font-size="11" fill="${c("--text-muted")}">${fmtX(t)}</text>`).join("")}
+    <path d="${area}" fill="${c("--series-1-soft")}"/>
+    <path d="${path}" fill="none" stroke="${c("--series-1")}" stroke-width="2" stroke-linejoin="round"/>
+    <line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="${c("--text-muted")}" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    <circle id="xp" r="4.5" fill="${c("--series-1")}" stroke="${c("--surface-1")}" stroke-width="2" visibility="hidden"/>
+    <rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/>
+  </svg>`;
+  const svg = el.querySelector("svg"), tip = $("tip");
+  const real = pts.filter((p) => p.h);
+  const move = (ev) => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * W / r.width;
+    const t = t0 + (px - m.l) / (W - m.l - m.r) * (t1 - t0);
+    let best = real[0];
+    for (const p of real) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+    const cx = x(best.t), cy = y(best.v);
+    svg.querySelector("#xh").setAttribute("x1", cx); svg.querySelector("#xh").setAttribute("x2", cx);
+    svg.querySelector("#xh").setAttribute("visibility", "visible");
+    const dot = svg.querySelector("#xp"); dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("visibility", "visible");
+    tip.innerHTML = `<div class="muted">${fmtTime(best.t)} · <span class="mono">${esc(best.h.commit)}</span></div>
+      <div><b>${nf.format(best.h.functions)}</b> functions · <b>${nf.format(best.h.bytes)}</b> bytes</div>
+      <div class="muted wrapword">${esc(best.h.subject)}</div>`;
+    tip.style.display = "block";
+    const tx = r.left + cx * r.width / W + window.scrollX, ty = r.top + cy * r.height / H + window.scrollY;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(window.scrollX + document.documentElement.clientWidth - tw - 8, Math.max(8, tx + 12)) + "px";
+    tip.style.top = (ty - tip.offsetHeight - 12) + "px";
+  };
+  const leave = () => { tip.style.display = "none"; svg.querySelector("#xh").setAttribute("visibility", "hidden"); svg.querySelector("#xp").setAttribute("visibility", "hidden"); };
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerleave", leave);
+}
+
+function niceTicks(max, n) {
+  const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => s >= raw) || mag * 10;
+  const out = [];
+  for (let v = 0; v <= max; v += step) out.push(Math.round(v));
+  return out;
+}
+
+document.querySelectorAll("[data-measure]").forEach((b) => b.onclick = () => {
+  measure = b.dataset.measure;
+  document.querySelectorAll("[data-measure]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+  if (last) drawChart(last);
+});
+$("log-select").onchange = (e) => { selectedLog = e.target.value; $("follow").checked = selectedLog === last?.agent.current; loadLog(true); };
+window.addEventListener("resize", () => last && drawChart(last));
+
+async function loadStatus() {
+  try {
+    const r = await fetch("/api/status");
+    if (!r.ok) throw new Error(await r.text());
+    render(await r.json());
+  } catch (e) {
+    $("state").innerHTML = `<span class="dot critical"></span><span>dashboard error</span>`;
+    $("state-detail").innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  }
+}
+
+let lastLogText = "";
+async function loadLog(force) {
+  if (!selectedLog) return;
+  try {
+    const r = await fetch(`/api/log?name=${encodeURIComponent(selectedLog)}&lines=600`);
+    const text = await r.text();
+    if (!force && text === lastLogText) return;
+    lastLogText = text;
+    const pre = $("log");
+    const atBottom = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+    pre.textContent = text || "(empty)";
+    if (force || ($("follow").checked && atBottom)) pre.scrollTop = pre.scrollHeight;
+  } catch (e) {}
+}
+
+loadStatus().then(() => loadLog(true));
+setInterval(loadStatus, 15000);
+setInterval(() => loadLog(false), 5000);
+</script>
+</body>
+</html>

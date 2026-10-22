@@ -39,6 +39,19 @@ START=$(date +%s)
 # "...limit · resets 3:20am (UTC)" / "resets Oct 25, 3am (UTC)" -> epoch of the
 # next such time (+2 min margin); an hour from now if it can't be read.
 limit_until() {
+  # exact: the stream's rate_limit_event for the window that refused the run
+  t=$(python3 -c '
+import json, sys
+t = None
+for l in open(sys.argv[1], errors="replace"):
+    try: e = json.loads(l)
+    except ValueError: continue
+    i = e.get("rate_limit_info") or {}
+    if e.get("type") == "rate_limit_event" and i.get("status") not in (None, "allowed") and i.get("resetsAt"):
+        t = i["resetsAt"]
+print(t or "")' "$LOG.jsonl" 2>/dev/null)
+  if [ -n "$t" ] && [ "$t" -gt "$(date +%s)" ]; then echo $((t + 120)); return; fi
+  # fallback: the text of the message
   when=$(grep -ho 'hit your [a-z ]*limit[^"\\]*resets [^"\\]*' "$LOG.jsonl" | tail -1 | sed 's/.*resets //')
   tz=$(echo "$when" | sed -n 's/.*(\(.*\)).*/\1/p')
   when=$(echo "$when" | sed 's/ *(.*//; s/,//g')

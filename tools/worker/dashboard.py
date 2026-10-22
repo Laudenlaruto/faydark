@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Read-only web dashboard for the unattended decompilation on the worker host.
+
+    .venv/bin/python tools/worker/dashboard.py [--port 8765]
+
+Serves tools/worker/dashboard.html and two JSON/text endpoints built from what
+the agent runs leave behind; it never writes to the repo:
+  /api/status   agent state, quota, progress (+ history from git), queue,
+                runs, NONMATCHING drafts, permuter results, recent commits
+  /api/log      tail of one run's log (?name=20261022-1903&lines=400)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from elftools.elf.elffile import ELFFile  # noqa: E402
+
+ORIG = ROOT / "iso" / "SLUS_205.65"
+LOGDIR = ROOT / "build" / "agent-logs"
+LOCK = ROOT / "build" / ".agent.lock"
+UNTIL = ROOT / "build" / ".agent.limited-until"
+PAUSE = ROOT / "build" / ".agent.pause"
+HTML = Path(__file__).with_name("dashboard.html")
+# the game's code: .text and the contiguous code block of .srs (as tools/progress.py)
+CODE_RANGES = [(0x100000, 0x31B510), (0x01000000, 0x0118E53C)]
+GAME_CODE = sum(b - a for a, b in CODE_RANGES)
+LOG_NAME = re.compile(r"^\d{8}-\d{4}$")
+
+_cache: dict = {}
+
+
+def cached(key, stamp, fn):
+    """fn() memoized until `stamp` changes."""
+    hit = _cache.get(key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    val = fn()
+    _cache[key] = (stamp, val)
+    return val
+
+
+def git(*args) -> str:
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    return r.stdout
+
+
+def mtime(p: Path) -> float:
+    try:
+        return p.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+# ---------------------------------------------------------------- retail symbols
+
+def retail_funcs():
+    """{mangled: size} for every function in the game's code."""
+    def load():
+        out = {}
+        e = ELFFile(open(ORIG, "rb"))
+        for s in e.get_section_by_name(".symtab").iter_symbols():
+            if s.name and s["st_info"]["type"] == "STT_FUNC" and s["st_size"]:
+                a = s["st_value"]
+                if any(lo <= a < hi for lo, hi in CODE_RANGES):
+                    out.setdefault(s.name, s["st_size"])
+        return out
+    return cached("retail", mtime(ORIG), load)
+
+
+def parse_decompiled(text: str) -> list[str]:
+    return [l.split()[0] for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+
+
+# ---------------------------------------------------------------- progress
+
+def progress_history(head: str):
+    """One point per commit that changed config/decompiled.txt."""
+    def load():
+        sizes = retail_funcs()
+        pts = []
+        for line in git("log", "--reverse", "--format=%H%x09%ct%x09%s", "--", "config/decompiled.txt").splitlines():
+            h, t, subject = line.split("\t", 2)
+            names = cached(("decomp-at", h), h, lambda: parse_decompiled(git("show", f"{h}:config/decompiled.txt")))
+            pts.append({"t": int(t), "commit": h[:7], "subject": subject,
+                        "functions": len(names), "bytes": sum(sizes.get(n, 0) for n in names)})
+        return pts
+    return cached("history", head, load)
+
+
+def unit_functions():
+    """{unit file (e.g. main/Creature): [mangled]} from tools/symbol_map.py's output."""
+    p = ROOT / "build" / "symbol_map.json"
+    def load():
+        if not p.exists():
+            return {}
+        return {f["file"]: [fn["name"] for fn in f["functions"]] for f in json.loads(p.read_text())["files"]}
+    return cached("unitfuncs", mtime(p), load)
+
+
+def queue(done: set):
+    def units():
+        files = unit_functions()
+        out = []
+        for line in (ROOT / "config" / "decomp_queue.txt").read_text().splitlines():
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split()
+            status, unit = parts[0], parts[1]
+            nums = [p for p in parts if p.isdigit()]
+            # "main/initFile+lumpFind+ResourceMap" = three files of main/
+            region = unit.split("/", 1)[0]
+            funcs = [n for part in unit.split("/", 1)[-1].split("+") for n in files.get(f"{region}/{part}", [])]
+            out.append({"status": status, "unit": unit,
+                        "functions": int(nums[-2]) if len(nums) >= 2 else len(funcs),
+                        "bytes": int(nums[-1]) if nums else 0, "names": funcs})
+        return out
+    q = cached("queue", mtime(ROOT / "config" / "decomp_queue.txt"), units)
+    return [{k: v for k, v in u.items() if k != "names"} | {"matched": sum(1 for n in u["names"] if n in done)}
+            for u in q]
+
+
+def nonmatching():
+    """Functions left in `#ifdef NONMATCHING`, with the reason comment above them."""
+    out = []
+    for src in sorted((ROOT / "src").rglob("*.c*")):
+        lines = src.read_text(errors="replace").splitlines()
+        for i, l in enumerate(lines):
+            if l.strip() != "#ifdef NONMATCHING":
+                continue
+            reason, j = [], i + 1
+            while j < len(lines) and lines[j].strip().startswith("//"):
+                reason.append(lines[j].strip()[2:].strip())
+                j += 1
+            sig = lines[j] if j < len(lines) else ""
+            m = re.search(r"([\w:~]+)\s*\(", sig)
+            out.append({"file": str(src.relative_to(ROOT)), "line": i + 1,
+                        "function": m.group(1) if m else sig.strip(), "reason": " ".join(reason)})
+    return out
+
+
+def permuter():
+    out = []
+    base = ROOT / "build" / "permute"
+    if not base.is_dir():
+        return out
+    for d in sorted(base.iterdir()):
+        if not d.is_dir() or d.name.startswith("tmp"):
+            continue
+        scores = []
+        for s in d.glob("output-*/score.txt"):
+            try:
+                scores.append(int(s.read_text().split()[0]))
+            except (ValueError, IndexError):
+                pass
+        out.append({"function": d.name, "best": min(scores) if scores else None,
+                    "outputs": len(scores), "updated": mtime(d)})
+    out.sort(key=lambda p: -p["updated"])
+    return out[:30]
+
+
+# ---------------------------------------------------------------- agent runs
+
+def parse_run(log: Path):
+    jsonl = Path(str(log) + ".jsonl")
+    def load():
+        name = log.name[:-4]
+        start = datetime.strptime(name, "%Y%m%d-%H%M").replace(tzinfo=timezone.utc).timestamp()
+        text = log.read_text(errors="replace")
+        run = {"name": name, "start": start, "end": None, "duration": None, "cost": None, "turns": None,
+               "is_error": None, "limit": "hit your" in text and "limit" in text,
+               "pushed": None, "autosaved": "auto-saved" in text, "stashed": "stashed" in text,
+               "report": None, "quota": None, "quota_t": None, "tools": 0, "last_tool": None}
+        m = re.findall(r"^pushed (\w+) (.*)$", text, re.M)
+        if m:
+            run["pushed"] = {"commit": m[-1][0], "subject": m[-1][1]}
+        if jsonl.exists():
+            for line in jsonl.read_text(errors="replace").splitlines():
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                t = e.get("type")
+                if t == "rate_limit_event":
+                    run["quota"] = e.get("rate_limit_info")
+                elif t == "assistant":
+                    for c in (e.get("message") or {}).get("content") or []:
+                        if c.get("type") == "tool_use":
+                            run["tools"] += 1
+                            inp = c.get("input") or {}
+                            run["last_tool"] = f'{c.get("name")}: {inp.get("command") or inp.get("file_path") or ""}'[:160]
+                elif t == "result":
+                    run["duration"] = (e.get("duration_ms") or 0) / 1000
+                    run["cost"] = e.get("total_cost_usd")
+                    run["turns"] = e.get("num_turns")
+                    run["is_error"] = e.get("is_error")
+                    run["report"] = e.get("result")
+            run["quota_t"] = mtime(jsonl)
+        if "agent finished" in text:
+            run["end"] = mtime(log)
+        return run
+    return cached(("run", log.name), (mtime(log), mtime(jsonl)), load)
+
+
+def agent_state(runs):
+    now = time.time()
+    pid = None
+    try:
+        pid = int(LOCK.read_text().strip())
+        os.kill(pid, 0)
+        running = True
+    except (OSError, ValueError):
+        running = False
+    until = None
+    try:
+        until = int(UNTIL.read_text().strip())
+    except (OSError, ValueError):
+        pass
+    if running:
+        state = "running"
+    elif PAUSE.exists():
+        state = "paused"
+    elif until and until > now:
+        state = "limited"
+    else:
+        state = "idle"
+    current = runs[0] if runs and running else None
+    return {"state": state, "pid": pid if running else None, "limited_until": until,
+            "paused": PAUSE.exists(), "current": current["name"] if current else None,
+            "last_activity": max((mtime(Path(str(LOGDIR / current["name"]) + ".log.jsonl")),
+                                  mtime(LOGDIR / (current["name"] + ".log")))) if current else None}
+
+
+def status():
+    head = git("rev-parse", "HEAD").strip()
+    sizes = retail_funcs()
+    done = set(parse_decompiled((ROOT / "config" / "decompiled.txt").read_text()))
+    logs = sorted(LOGDIR.glob("*.log"), reverse=True) if LOGDIR.is_dir() else []
+    runs = [parse_run(l) for l in logs if LOG_NAME.match(l.name[:-4])][:60]
+    quota = next(({"info": r["quota"], "observed": r["quota_t"]} for r in runs if r["quota"]), None)
+    hist = progress_history(head)
+    for r in runs:
+        end = r["end"] or time.time()
+        before = [p for p in hist if p["t"] < r["start"]]
+        during = [p for p in hist if r["start"] <= p["t"] <= end + 900]
+        r["functions_delta"] = (during[-1]["functions"] - (before[-1]["functions"] if before else 0)) if during else 0
+    commits = [dict(zip(("commit", "t", "subject", "author"), l.split("\t", 3)))
+               for l in git("log", "-20", "--format=%h%x09%ct%x09%s%x09%an").splitlines()]
+    return {
+        "now": time.time(), "head": head[:7],
+        "agent": agent_state(runs),
+        "quota": quota,
+        "progress": {"functions": len(done), "total_functions": len(sizes),
+                     "bytes": sum(sizes.get(n, 0) for n in done), "total_bytes": GAME_CODE},
+        "history": hist,
+        "queue": queue(done),
+        "runs": runs,
+        "nonmatching": nonmatching(),
+        "permuter": permuter(),
+        "commits": commits,
+    }
+
+
+def tail(name: str, lines: int) -> str:
+    if not LOG_NAME.match(name):
+        return ""
+    p = LOGDIR / f"{name}.log"
+    if not p.exists():
+        return ""
+    data = p.read_text(errors="replace").splitlines()
+    return "\n".join(data[-lines:])
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, code, body: bytes, ctype):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = parse_qs(u.query)
+        try:
+            if u.path == "/":
+                self.send(200, HTML.read_bytes(), "text/html; charset=utf-8")
+            elif u.path == "/api/status":
+                self.send(200, json.dumps(status()).encode(), "application/json")
+            elif u.path == "/api/log":
+                n = min(int(q.get("lines", ["400"])[0]), 5000)
+                self.send(200, tail(q.get("name", [""])[0], n).encode(), "text/plain; charset=utf-8")
+            else:
+                self.send(404, b"not found", "text/plain")
+        except Exception as e:  # keep serving; show the error instead
+            self.send(500, f"{type(e).__name__}: {e}".encode(), "text/plain")
+
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("FAYDARK_DASH_PORT", 8765)))
+    a = ap.parse_args()
+    print(f"dashboard on http://{a.host}:{a.port}/", flush=True)
+    ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
