@@ -3,7 +3,15 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-10-22 (run 3): Creature, sleep/wake/objectActivationCheck
-- Matched 3: `sleepMonster`, `wakeMonster`, `objectActivationCheck` (37 Creature functions in total).
+- Matched 7 in total: `sleepMonster`, `wakeMonster`, `objectActivationCheck`, `msg_poke`, `numInRegion`,
+  `pointInZone`, `objectInZone` (41 Creature functions in total).
+- More lessons: (3) declare the float literal externs `extern const float D_xxxx;` - with a plain `float`
+  GCC hoists the `lwc1` above the by-value Point3 copy in a call, with `const` it stays behind it
+  (pointInZone/objectInZone). (4) A run of `d.z = a.z - b.z; d.x = ...` stores matches by computing all
+  differences into float locals first and storing afterwards (msg_poke); for a Point3 box passed to a
+  function that was also stored through pointers, compute lx,ly,lz, store x,y through the pointers, compute
+  hx,hy,hz, then store lo.z, hi.x, hi.y, hi.z (numInRegion). (5) Early `return 1`/`return 0` instead of a
+  `result` variable removes an extra callee-saved register (pointInZone).
 - Lessons: (1) `if (f & 0x20) { if (!(f & 0x40)) ... }` with the raw `f` (no `int sleeping = f & 0x40` locals)
   gives retail's andi/andi + two separate branches. (2) If retail branches over a `li a2,imm` /
   `move a2,a1` pair before a shared `jal` (instead of `movz`), write the call twice in an if/else

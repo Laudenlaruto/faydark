@@ -116,6 +116,15 @@ the source once a whole unit is done and its data is split out.
   although those are ordinary global functions. Neither an `inline` helper nor
   a macro has reproduced them exactly yet.
 
+- **Condition shapes:** `if (f & 0x20) { if (!(f & 0x40)) ... }` on the raw flag word gives two `andi` +
+  two branches; locals like `int s = f & 0x40` or `&&` merge them into `andi 0x60`.
+- **`movz` vs branch:** to get a branch over `li a2,imm` / `move a2,a1` before one `jal` instead of a
+  `movz`, write the call twice (`if (c) x = f(a, K); else x = f(a, r);`); cross-jumping merges the tail.
+- **Float constants:** declare `extern const float D_xxxx;` (plain `float` changes the load schedule).
+- **Float stores in runs:** compute all differences into locals, then store them (stores through a pointer
+  to a local force reloads of the source Point3, which is how retail's reloads appear).
+- Prefer early `return 0/1` over a `result` variable when retail sets `v0` in branch delay slots.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

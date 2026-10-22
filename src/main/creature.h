@@ -245,12 +245,12 @@ void lightSetPrimaryDirectional(Point3 dir, short *color);
 void lightSetSecondaryDirectional(Point3 dir, short *color);
 void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary);
 float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
-extern float D_0047FB90;
-extern float D_0047FB94;
-extern float D_0047FB98;
-extern float D_0047FB9C;
-extern float D_0047FBA0;
-extern float D_0047FBA4;
+extern const float D_0047FB90;
+extern const float D_0047FB94;
+extern const float D_0047FB98;
+extern const float D_0047FB9C;
+extern const float D_0047FBA0;
+extern const float D_0047FBA4;
 
 void creatureGetParams();
 int objectActiveProcessing(GameObject *o, int wasActive, int range);

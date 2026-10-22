@@ -85,20 +85,19 @@ void setDirLight(short az, short el, short r, short g, short b, float flicker, b
 int Creature::turnToFace(int what, Point3 target)
 {
     int maxTurn = (int)(turnSpeed * D_0047FB90);
-    float dy = target.y - pos.y;
-    float dx = target.x - pos.x;
-    int ang = iatan2(dy, dx);
+    int ang = iatan2(target.y - pos.y, target.x - pos.x);
     if (what == 1)
         ang += 0x8000;
-    int t = (unsigned short)turnVel;
+    int lo = -maxTurn;
     short diff = ang - heading;
+    int t = (unsigned short)turnVel;
     t += (int)(diff * D_0047FB94);
     t -= (int)(sqrtf(D_0047FB98) * (short)t);
     turnVel = t;
     if ((short)t > maxTurn)
         turnVel = maxTurn;
-    else if ((short)t < -maxTurn)
-        turnVel = -maxTurn;
+    else if ((short)t < lo)
+        turnVel = lo;
     if ((unsigned char)(slowPct - 1) < 60)
         heading += (int)(turnVel * ((60 - slowPct) * D_0047FB9C));
     else
@@ -287,22 +286,22 @@ void Creature::terminateSpell(const type_info &t)
         s->end(3);
 }
 
-#ifdef NONMATCHING
-// 1 insn off: retail takes `addiu v0,sp,32` (&t) and stores/copies the temp difference through v0.
 int Creature::pointInZone(Point3 p, float minR, float maxR, short dir, short zone)
 {
     Point3 d;
     Point3 t;
     Point3 *pp = &pos;
     Point3 *tp = &t;
-    t.x = p.x - pp->x;
-    t.y = p.y - pp->y;
-    t.z = p.z - pp->z;
+    float tx = p.x - pp->x;
+    float ty = p.y - pp->y;
+    float tz = p.z - pp->z;
+    tp->x = tx;
+    t.y = ty;
+    t.z = tz;
     d = *tp;
     short ang = 0x4000 - iatan2(d.x, d.y);
     int a = (short)(ang - dir);
     a = a < 0 ? -a : a;
-    int result = 0;
     if (a < zone) {
         Point3 *q = &pos;
         float dx = q->x - p.x;
@@ -312,18 +311,13 @@ int Creature::pointInZone(Point3 p, float minR, float maxR, short dir, short zon
             Point3 from = *q;
             from.z += height;
             float hit = worldHitscan(world, from, d, D_0047FBA0, 3);
-            result = 1;
-            if (!(hit < 0) && !(hit > 1))
-                result = 0;
+            if (hit < 0 || hit > 1)
+                return 1;
         }
     }
-    return result;
+    return 0;
 }
 
-#endif
-
-#ifdef NONMATCHING
-// 7 insns scheduled differently: retail copies `from` into the Point3 temp before loading f12/li a3.
 int Creature::objectInZone(GameObject *o, float r, short zone)
 {
     int result = 0;
@@ -351,8 +345,6 @@ int Creature::objectInZone(GameObject *o, float r, short zone)
     }
     return result;
 }
-
-#endif
 
 int isBoss(GameObject *o)
 {
@@ -466,21 +458,24 @@ void creature::wakeMonsters()
 
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 
-#ifdef NONMATCHING
-// 44/60: prologue, call and loop match; only the schedule of the six box-corner float stores differs
-// (retail: lo.x, lo.y early, lo.z after the hi loads, hi.z in the jal delay slot).
 int creature::numInRegion(Point3 p, float r)
 {
     GameObject *list[128];
     int n = 0;
     Point3 lo, hi;
     Point3 *plo = &lo, *phi = &hi;
-    lo.z = p.z - r;
-    lo.y = p.y - r;
-    plo->x = p.x - r;
-    hi.z = p.z + r;
-    hi.y = p.y + r;
-    phi->x = p.x + r;
+    float lx = p.x - r;
+    float ly = p.y - r;
+    float lz = p.z - r;
+    plo->x = lx;
+    plo->y = ly;
+    float hx = p.x + r;
+    float hy = p.y + r;
+    float hz = p.z + r;
+    lo.z = lz;
+    phi->x = hx;
+    phi->y = hy;
+    hi.z = hz;
     objectFindInBox(lo, hi, list, 128);
     for (int i = 0; list[i]; i++) {
         if ((list[i]->flags & 0x68) == 0x20)
@@ -488,7 +483,6 @@ int creature::numInRegion(Point3 p, float r)
     }
     return n;
 }
-#endif
 
 Point3 Creature::getCurrentRoutePoint()
 {
@@ -649,8 +643,6 @@ GameObject *Creature::ISeeDeadPeople(float r)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 80/93: retail loads this->pos (z, x, y) before the player's and schedules `mtc1 zero` one slot earlier.
 extern const char D_00483810[];  // "shop"
 extern int activePlayer;
 int gameSomeoneInShop();
@@ -673,14 +665,17 @@ void Creature::msg_poke(int who)
     Point3 *pf = &face;
     Point3 &pp = player[who].object->pos;
     Point3 *me = &pos;
-    d.z = pp.z - me->z;
-    d.x = pp.x - me->x;
-    d.y = pp.y - me->y;
+    float dx = pp.x - me->x;
+    float dy = pp.y - me->y;
+    float dz = pp.z - me->z;
+    d.z = dz;
+    d.x = dx;
+    d.y = dy;
     float c = icos(heading);
     float s = isin(heading);
+    float zero = 0;
     pf->x = c;
     face.y = s;
-    float zero = 0;
     face.z = zero;
     if (zero < d.x * pf->x + d.y * face.y) {
         if (!DLG_SetMutex()) {
@@ -689,4 +684,3 @@ void Creature::msg_poke(int who)
         }
     }
 }
-#endif
