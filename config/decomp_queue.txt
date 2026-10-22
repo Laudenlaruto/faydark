@@ -15,7 +15,7 @@ todo  main/SkillDiseaseWeapons                   16    2504
 todo  main/drawAddToList                         10    4192
 todo  main/static_initialization_and_destruction_0    2      40
 todo  main/AnimationState                        42   17816
-todo  main/textRemoveText                         5    1440
+wip   main/textRemoveText                         5    1440
 todo  main/padInit                               12    3800
 todo  main/modelDrawHalo                         43   19064
 todo  main/cacheClear                            50   23600

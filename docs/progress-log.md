@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3, part 5): textRemoveText unit started (src/main/text.cpp, text.h)
+- Drafted `textGetStringNoNotFound` (33-37/72): hash (`one_at_a_time`, Jenkins) + probe loop are right but
+  retail's probe loop is entered in the middle (branch over the index update, `lui table` in the delay slot).
+  Not attempted: textAddText (probing insert, UTF-16 length scan), textGetString (adds the "NF:" fallback into
+  `unknownBuffer`, 16 slots of 40 bytes), textRemoveText, one_at_a_time (inlined everywhere; ee-gcc does not
+  emit an out-of-line copy for an `inline` helper, so it needs a non-inline definition used by a call).
+
 ## 2026-10-22 (run 3, part 4): ListSafeIterator / paramRunning (src/main/list.cpp, list.h)
 - Matched 7: paramRunning, listStartCopy, listSetCopyObject, listRemove, listDestroy, listLink, listInsert.
 - NONMATCHING: `listInit` (retail keeps the symbol and the 0x1DC18 offset separate), `listOnewayLink` 23/35 and
