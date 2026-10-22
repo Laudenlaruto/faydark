@@ -19,6 +19,7 @@ Start `tools/ee-cc-daemon start` first: compiles are ~35% faster.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -30,6 +31,8 @@ from gcc2_demangle import demangle  # noqa: E402
 
 BIN = ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"
 PERMUTER = ROOT / "tools" / "ext" / "decomp-permuter" / "permuter.py"
+from eecc import AS, DEFAULT_CFLAGS, GCC  # noqa: E402
+CFLAGS = os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)
 
 
 def extract_function(src: str, name: str) -> str:
@@ -171,10 +174,13 @@ set -e
 base="$(mktemp {ROOT}/build/permute/tmp.XXXXXX)"
 sed 's/__QQ__/::/g' "$1" > "$base.body"
 cat "{out}/prelude.h" "$base.body" > "$base.cpp"
+# Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
+# (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
 # -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
-{ROOT}/tools/ee-cc -O2 -G8 -fpermissive -w -c "$base.cpp" -o "$base.o"
+{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\(\s*\)trunc\.w\.s/\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
+  "{GCC}" "$base.cpp" "{AS}" "$base.o"
 mv "$base.o" "$3"
-rm -f "$base" "$base.cpp" "$base.body"
+rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body"
 """)
     (out / "compile.sh").chmod(0o755)
 
