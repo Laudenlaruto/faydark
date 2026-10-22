@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-22 (run 3, part 3): Light unit started (src/main/light.cpp, light.h)
+- Matched 18: lightGetAmbient, lightSetCharLightBoost, lightDisableVolumetricLighting, lightSetAmbientOffset,
+  lightSetAmbientColor, lightDisableLocalLights, lightGlobalCharLightScale, lightClear, lightPopSceneLights,
+  lightSetPrimary/SecondaryDirectional, lightSetColorScale, lightResetOptionalParams, lightAdd, lightActivate,
+  lightDeactivate, lightUpdatePosition (and blockAllocInit unit marked done).
+- NONMATCHING: `lightSetAmbientOnly` (store emission order of 9 zero stores; retail's base pointers are
+  element 0 and the order D0,E0,A,D3,D2,D1,E3,E2,E1).
+- Lessons: Light's intrusive list needs `Light *prev` (same type as `next`) so GCC reloads l->prev after
+  `prev->next = next` (a `Light **` made it keep the register); grid cells are cast `(Light *)&lightGrid[i]`.
+  For runs of independent stores to arrays, the *first referenced element* becomes the base register and the
+  last-written element of each array is emitted first: write `X0..X3` in order and rotate the one you want
+  late (lightResetOptionalParams matched by listing charScale B, G, R to get R, B, G).
+- tools/permute.py works on light.cpp (but prints thousands of iteration lines; redirect is not allowed, so
+  use short timeouts).
+
 ## 2026-10-22 (run 3, part 2): blockAllocInit unit started (src/main/mem.cpp, mem.h)
 - Matched 22: blockGetNmFree, blockAlloc, blockFree, memSetMark, memClearMark, memTotalAllocations,
   memBiggestFreeBlock, memDeleteMarked, memInit, memScrambleFree, memScrunchHeap, memUnscrunchHeap,

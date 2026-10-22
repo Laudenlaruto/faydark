@@ -1,0 +1,73 @@
+// Lighting (main/Light).
+#ifndef LIGHT_H
+#define LIGHT_H
+
+#include "item.h"
+
+// The scene lighting block (0x38 bytes). Field meanings are inferred from lightResetOptionalParams.
+struct SceneLights {
+    Point3 dir0;                // 0x00
+    Point3 dirA;                // 0x0C: primary directional (view space source)
+    Point3 dirB;                // 0x18: secondary directional
+    unsigned char colA[4];      // 0x24: primary directional colour (a at 0x27 is shared)
+    unsigned char colB[4];      // 0x28
+    unsigned char colC[4];      // 0x2C
+    unsigned char ambient[4];   // 0x30: r, g, b, a
+    int pad34;
+};
+
+// A light; lights are kept in a 90x90 grid of intrusive lists (cells of 256 units, origin -0x2D00).
+struct Light {
+    Light *next;                // 0x00
+    Light *prev;                // 0x04: previous light, or the grid cell (whose first word is `next`)
+    char pad08[0x30 - 8];
+    float x;                    // 0x30
+    float y;                    // 0x34
+    char pad38[0x40 - 0x38];
+};
+
+extern Light *lightGrid[];
+extern Light *offTheGrid_00486848;
+
+struct Matrix34;
+extern SceneLights scene;
+extern SceneLights savedScene;
+extern Point3 charDirectDir;
+extern Point3 charDirectDir2;
+extern Matrix34 worldCameraMatrix;
+void matTransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
+void transformSceneLightTask();
+extern short charAmbient[4];
+extern short charDirect[4];
+extern short charDirect2[4];
+extern int ambientOnly;
+extern int disableVolumetricLighting;
+extern int interfaceMode;
+extern float globalCharLightScale;
+extern const float D_0047FCB8;
+extern float charScaleR;
+extern float charScaleG;
+extern float charScaleB;
+
+inline int maxInt(int a, int b) { return a > b ? a : b; }
+
+void lightSetColorScale(float r, float g, float b);
+void lightResetOptionalParams();
+void lightAdd(Light *l);
+void lightActivate(Light *l);
+void lightDeactivate(Light *l);
+void lightUpdatePosition(Light *l);
+void lightClear();
+void lightPopSceneLights();
+void lightSetPrimaryDirectional(Point3 dir, short *color);
+void lightSetSecondaryDirectional(Point3 dir, short *color);
+void lightGetAmbient(short *out);
+void lightSetAmbientOffset(short *offset);
+void lightSetAmbientColor(short *color);
+void lightSetAmbientOnly();
+void lightDisableLocalLights();
+void lightDisableVolumetricLighting();
+void lightGlobalCharLightScale(float scale);
+void lightSetCharLightBoost(float boost);
+
+#endif
