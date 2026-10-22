@@ -92,7 +92,7 @@ def c_declarations(headers) -> str:
                     opened = opened or "{" in line
                     depth += line.count("{") - line.count("}")
                 continue
-            m = re.match(r"(class|struct)\s+(\w+)\s*\{", st)
+            m = re.match(r"(class|struct)\s+(\w+)\s*(?::[^{]*)?\{", st)  # bases are dropped
             if m:
                 in_class = True
                 out.append(f"struct {m.group(2)} {{")
@@ -119,6 +119,7 @@ def c_declarations(headers) -> str:
                 continue
             out.append(st)
     text = "\n".join(out)
+    text = re.sub(r"\bclass\s+(\w+)\s*;", r"struct \1;", text)  # forward declarations
     text = re.sub(r'extern\s+"C"\s+', "", text)  # one-line extern "C" declarations
     text = re.sub(r"__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)", "", text)  # GCC attributes: real compile keeps them
     text = re.sub(r"\bbool\b", "int", text)
@@ -177,7 +178,7 @@ cat "{out}/prelude.h" "$base.body" > "$base.cpp"
 # Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
 # (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
 # -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
-{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\(\s*\)trunc\.w\.s/\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
+{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
   "{GCC}" "$base.cpp" "{AS}" "$base.o"
 mv "$base.o" "$3"
 rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body"
