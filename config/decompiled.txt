@@ -81,4 +81,5 @@ sleepMonsters__8creaturev                     src/main/creature.cpp
 wakeMonsters__8creaturev                      src/main/creature.cpp
 ISeeDeadPeople__8Creaturef                    src/main/creature.cpp
 getClosestLivingPlayer__FG6Point3f            src/main/creature.cpp
-runStandardGlow__8Creature                 src/main/creature.cpp
+isBoss__FP10GameObject                        src/main/creature.cpp
+runStandardGlow__8Creature              src/main/creature.cpp

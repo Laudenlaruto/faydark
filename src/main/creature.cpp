@@ -37,6 +37,75 @@ int Creature::turnToFaceEnemy()
     return 0;
 }
 
+#ifdef NONMATCHING
+// 13/105: layout is right (d, b3, a, e at 0x10..0x40; short col[4] at 0) but register use differs
+// (retail keeps `secondary` in s3 and the az cosine in f20, float zero in f21).
+void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary)
+{
+    short col[4];
+    col[0] = r;
+    col[1] = g;
+    col[2] = b;
+    col[3] = 0;
+    float f = 1.0f - flicker * ef1Noise(frameNm * 16 + 0x7EFE41);
+    col[0] = (int)(col[0] * f);
+    col[2] = (int)(col[2] * f);
+    col[1] = (int)(col[1] * f);
+    float zero = 0;
+    Point3 d;
+    Point3 b3;
+    Point3 a;
+    Point3 e;
+    Point3 *pa = &a;
+    Point3 *pb = &b3;
+    Point3 *pe = &e;
+    pa->x = icos(az);
+    a.y = isin(az);
+    a.z = zero;
+    float c = icos(el);
+    pb->x = pa->x * c;
+    b3.y = a.y * c;
+    b3.z = a.z * c;
+    pe->x = zero;
+    e.y = zero;
+    e.z = isin(el);
+    d.x = pb->x + pe->x;
+    d.y = b3.y;
+    d.z = b3.z + e.z;
+    if (secondary)
+        lightSetSecondaryDirectional(d, col);
+    else
+        lightSetPrimaryDirectional(d, col);
+}
+#endif
+
+#ifdef NONMATCHING
+// 34/93: same instructions, but retail keeps -maxTurn in a3 and turnVel in a1 (untruncated) and
+// evaluates sqrtf(D_0047FB98) after the first cvt.s.w; ours allocates v0/v1/a0 differently.
+int Creature::turnToFace(int what, Point3 target)
+{
+    int maxTurn = (int)(turnSpeed * D_0047FB90);
+    float dy = target.y - pos.y;
+    float dx = target.x - pos.x;
+    int ang = iatan2(dy, dx);
+    if (what == 1)
+        ang += 0x8000;
+    int t = (unsigned short)turnVel;
+    short diff = ang - heading;
+    t += (int)(diff * D_0047FB94);
+    t -= (int)(sqrtf(D_0047FB98) * (short)t);
+    turnVel = t;
+    if ((short)t > maxTurn)
+        turnVel = maxTurn;
+    else if ((short)t < -maxTurn)
+        turnVel = -maxTurn;
+    if ((unsigned char)(slowPct - 1) < 60)
+        heading += (int)(turnVel * ((60 - slowPct) * D_0047FB9C));
+    else
+        heading += turnVel;
+}
+#endif
+
 void Creature::death()
 {
     char *script = findTagString((char *)D_00460798, 0);
@@ -224,6 +293,99 @@ void Creature::terminateSpell(const type_info &t)
 }
 
 #ifdef NONMATCHING
+// 1 insn off: retail takes `addiu v0,sp,32` (&t) and stores/copies the temp difference through v0.
+int Creature::pointInZone(Point3 p, float minR, float maxR, short dir, short zone)
+{
+    Point3 d;
+    Point3 t;
+    Point3 *pp = &pos;
+    Point3 *tp = &t;
+    t.x = p.x - pp->x;
+    t.y = p.y - pp->y;
+    t.z = p.z - pp->z;
+    d = *tp;
+    short ang = 0x4000 - iatan2(d.x, d.y);
+    int a = (short)(ang - dir);
+    a = a < 0 ? -a : a;
+    int result = 0;
+    if (a < zone) {
+        Point3 *q = &pos;
+        float dx = q->x - p.x;
+        float dy = q->y - p.y;
+        float dist = sqrtf(dx * dx + dy * dy);
+        if (dist < maxR && minR <= dist) {
+            Point3 from = *q;
+            from.z += height;
+            float hit = worldHitscan(world, from, d, D_0047FBA0, 3);
+            result = 1;
+            if (!(hit < 0) && !(hit > 1))
+                result = 0;
+        }
+    }
+    return result;
+}
+
+#endif
+
+#ifdef NONMATCHING
+// 7 insns scheduled differently: retail copies `from` into the Point3 temp before loading f12/li a3.
+int Creature::objectInZone(GameObject *o, float r, short zone)
+{
+    int result = 0;
+    if (o) {
+        Point3 d;
+        d.x = o->pos.x - pos.x;
+        d.y = o->pos.y - pos.y;
+        d.z = (o->pos.z + o->height * 0.5f) - (pos.z + height * 0.5f);
+        short ang = 0x4000 - iatan2(d.x, d.y);
+        int a = (short)(ang - heading);
+        a = a < 0 ? -a : a;
+        if (a < zone) {
+            Point3 *p = &pos;
+            Point3 *q = &o->pos;
+            float dx = p->x - q->x;
+            float dy = p->y - q->y;
+            if (dx * dx + dy * dy - o->radius < r * r) {
+                Point3 from;
+                from = *p;
+                from.z = from.z + height;
+                float hit = worldHitscan(world, from, d, D_0047FBA4, 3);
+                if (hit < 0 || hit > 1)
+                    result = 1;
+            }
+        }
+    }
+    return result;
+}
+
+#endif
+
+int isBoss(GameObject *o)
+{
+    if (!(o->flags & 0x20))
+        return 0;
+    if ((int)(((Creature *)o)->flags64 & 1))
+        return 1;
+    if (typeid(*o) == typeid(AntQueen))
+        return 1;
+    if (typeid(*o) == typeid(Arenabeast))
+        return 1;
+    if (typeid(*o) == typeid(CloudGiant) && ((CloudGiant *)o)->phase == 1)
+        return 1;
+    if (typeid(*o) == typeid(Innoruuk))
+        return 1;
+    if (typeid(*o) == typeid(Minion))
+        return 1;
+    if (typeid(*o) == typeid(MummyKing))
+        return 1;
+    if (typeid(*o) == typeid(SpiderQueen))
+        return 1;
+    if (typeid(*o) == typeid(UndeadKnight))
+        return 1;
+    return (typeid(*o) == typeid(VampireLord)) != 0;
+}
+
+#ifdef NONMATCHING
 // 0/44: structure is right but retail copies `this` to a2 and keeps the flags in a0; block layout also
 // differs (retail shares one `return 0` and puts the not-charmed case after it).
 int Creature::isEnemy(GameObject *o)
@@ -397,8 +559,6 @@ struct PlayerSlot {
 extern PlayerSlot player[];
 extern int nmPlayers;
 
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
-
 char getClosestLivingPlayer(Point3 p, float best)
 {
     int found = -1;
@@ -448,19 +608,16 @@ void Creature::runStandardGlow()
 extern float D_0047FC64;
 extern float D_0047FC68;
 int animAdvanceAnimationTime(AnimationState *a, float dt, Point3 *pos, Point2 *vel, short *turn);
-float icos(int a);
-float isin(int a);
 
 int Creature::creatureAdvanceAnimation(float dt)
 {
     Point2 *v = &vel;
     int result = 0;
     if (active) {
-        float t = dt;
+        Point3 *p = (flags64 & 0x2000000) ? 0 : &pos;
         if ((unsigned char)(slowPct - 1) < 60)
-            t = dt * (float)(60 - slowPct) * D_0047FC64;
-        result = animAdvanceAnimationTime((AnimationState *)animation, t,
-                                          (flags64 & 0x2000000) ? 0 : &pos, v, &turnRate);
+            dt = dt * (float)(60 - slowPct) * D_0047FC64;
+        result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
     }
     v->x *= speedScale;
     v->y *= speedScale;

@@ -73,7 +73,8 @@ public:
     char pad00[0xC];
     int flags;                  // 0x0C: bit 1 deletable, bit 5 charmable, bit 14 dying
     Point3 pos;                 // 0x10
-    char pad1C[0x24 - 0x1C];
+    float radius;               // 0x1C
+    float height;               // 0x20
     resourceMap *resources;     // 0x24
     char pad28[0x38 - 0x28];
     short heading;              // 0x38
@@ -120,7 +121,8 @@ public:
     char glowType;              // 0x9C
     char pad9D[0xA0 - 0x9D];
     long long flags64;          // 0xA0
-    char padA8[0xB4 - 0xA8];
+    float turnSpeed;            // 0xA8
+    char padAC[0xB4 - 0xAC];
     Point2 vel;                 // 0xB4
     short turnRate;             // 0xBC
     char padBE[0xE0 - 0xBE];
@@ -134,7 +136,8 @@ public:
     float routeTargetY;         // 0x108
     char pad10C[0x110 - 0x10C];
     Point3 wanderTarget;        // 0x110
-    char pad11C[0x120 - 0x11C];
+    short turnVel;              // 0x11C
+    char pad11E[0x120 - 0x11E];
     char animation[0x228 - 0x120]; // 0x120: AnimationState
     long long activeChunks;     // 0x228
     char pad230[0x23A - 0x230];
@@ -175,7 +178,9 @@ public:
     void death();
     int enemyInZone(float radius, short zone);
     int objectInZone(GameObject *o, float radius, short zone);
+    int pointInZone(Point3 p, float minR, float maxR, short dir, short zone);
     int turnToFaceEnemy();
+    int turnToFace(int what, Point3 target);
     int setStateProcessing(int *state);
     int bFarFromHome();
     Point3 getCurrentRoutePoint();
@@ -205,6 +210,47 @@ public:
     void msg_poke(int who);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
 };
+
+// Monster subclasses; only declared so typeid() can name them.
+class AntQueen : public Creature {};
+class Arenabeast : public Creature {};
+class CloudGiant : public Creature {
+public:
+    char pad380[0x3D0 - 0x380];
+    int phase;                  // 0x3D0
+};
+class Innoruuk : public Creature {};
+class Minion : public Creature {};
+class MummyKing : public Creature {};
+class SpiderQueen : public Creature {};
+class UndeadKnight : public Creature {};
+class VampireLord : public Creature {};
+
+int isBoss(GameObject *o);
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+inline Point3 pointSub(const Point3 &a, const Point3 &b)
+{
+    Point3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+int iatan2(float y, float x);
+float icos(int a);
+float isin(int a);
+float ef1Noise(int seed);
+extern int frameNm;
+void lightSetPrimaryDirectional(Point3 dir, short *color);
+void lightSetSecondaryDirectional(Point3 dir, short *color);
+void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary);
+float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
+extern float D_0047FB90;
+extern float D_0047FB94;
+extern float D_0047FB98;
+extern float D_0047FB9C;
+extern float D_0047FBA0;
+extern float D_0047FBA4;
 
 void creatureGetParams();
 int objectActiveProcessing(GameObject *o, int wasActive, int range);
