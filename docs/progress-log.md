@@ -7,8 +7,16 @@ Newest first. One entry per working session / scheduled run.
   lightSetAmbientColor, lightDisableLocalLights, lightGlobalCharLightScale, lightClear, lightPopSceneLights,
   lightSetPrimary/SecondaryDirectional, lightSetColorScale, lightResetOptionalParams, lightAdd, lightActivate,
   lightDeactivate, lightUpdatePosition (and blockAllocInit unit marked done).
+- Later in the run: also lightInit, lightSetSceneLights, lightPushSceneLights (21 Light functions).
 - NONMATCHING: `lightSetAmbientOnly` (store emission order of 9 zero stores; retail's base pointers are
-  element 0 and the order D0,E0,A,D3,D2,D1,E3,E2,E1).
+  element 0 and the order D0,E0,A,D3,D2,D1,E3,E2,E1), `transformSceneLightTask` 69/71 (`move a2,sp` and
+  `lui v0,%hi(charDirectDir)` swapped).
+- Normalising a Point3 local with `rsqrt.s` works (`1.0f / sqrtf(...)`); retail's pointer-based first load
+  (`lwc1 $f3,0(a0)`) comes from `Point3 *pd = &d; ... pd->x = pd->x * inv;`.
+- Store-order experiments (byte stores into `scene`): the emitted order is not the source order; blocks of
+  stores come out swapped/reversed. Reorder blocks in the source until the diff clears (lightInit: swap the
+  colA/colC blocks and move the tail stores; lightPushSceneLights: swap the first two blocks and reverse
+  the last three stores).
 - Lessons: Light's intrusive list needs `Light *prev` (same type as `next`) so GCC reloads l->prev after
   `prev->next = next` (a `Light **` made it keep the register); grid cells are cast `(Light *)&lightGrid[i]`.
   For runs of independent stores to arrays, the *first referenced element* becomes the base register and the

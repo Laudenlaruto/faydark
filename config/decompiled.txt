@@ -114,6 +114,9 @@ getClosestLivingPlayer__FG6Point3f            src/main/creature.cpp
 isBoss__FP10GameObject                        src/main/creature.cpp
 runStandardGlow__8Creature              src/main/creature.cpp
 lightGetAmbient__FPs                          src/main/light.cpp
+lightSetSceneLights__FG6Point3iiiiiiiii       src/main/light.cpp
+lightPushSceneLights__FG6Point3iiiiiiiii      src/main/light.cpp
+lightInit__Fv                                 src/main/light.cpp
 lightSetColorScale__Ffff                      src/main/light.cpp
 lightResetOptionalParams__Fv                  src/main/light.cpp
 lightAdd__FP5Light                            src/main/light.cpp

@@ -51,6 +51,12 @@ extern float charScaleB;
 
 inline int maxInt(int a, int b) { return a > b ? a : b; }
 
+extern const char D_00461DD0[];  // "transformSceneLight"
+void engineAddTask(void (*task)(), int priority, char *name, int flags);
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+void lightInit();
+void lightSetSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
+void lightPushSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
 void lightSetColorScale(float r, float g, float b);
 void lightResetOptionalParams();
 void lightAdd(Light *l);

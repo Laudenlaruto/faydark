@@ -1,6 +1,125 @@
 // Lighting (main/Light).
 #include "light.h"
 
+#ifdef NONMATCHING
+// 69/71: only `move a2,sp` and `lui v0,%hi(charDirectDir)` are scheduled in the opposite order.
+void transformSceneLightTask()
+{
+    matTransform34Vec(&scene.dirA, &worldCameraMatrix, &scene.dir0);
+    scene.dirA.z = -scene.dirA.z;
+    Point3 v;
+    Point3 *pv = &v;
+    v.x = -scene.dir0.x;
+    v.y = -scene.dir0.y;
+    v.z = scene.dir0.z * 0.5f;
+    float inv = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    charDirectDir = scene.dirA;
+    v.x = v.x * inv;
+    v.y = v.y * inv;
+    v.z = v.z * inv;
+    matTransform34Vec(&scene.dirB, &worldCameraMatrix, pv);
+    scene.dirB.z = -scene.dirB.z;
+    charDirectDir2 = scene.dirB;
+}
+#endif
+
+void lightSetSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level)
+{
+    float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    dir.x = dir.x * inv;
+    dir.y = dir.y * inv;
+    dir.z = dir.z * inv;
+    scene.dir0 = dir;
+    scene.ambient[3] = aa;
+    scene.colC[0] = r;
+    scene.colC[1] = g;
+    scene.colC[2] = b;
+    scene.colC[3] = a;
+    scene.ambient[0] = ar;
+    scene.ambient[1] = ag;
+    scene.ambient[2] = ab;
+    scene.colB[3] = aa;
+    scene.colA[0] = r;
+    scene.colA[1] = g;
+    scene.colA[2] = b;
+    scene.colA[3] = a;
+    scene.colB[0] = ar;
+    scene.colB[1] = ag;
+    scene.colB[2] = ab;
+    scene.pad34 = level;
+    transformSceneLightTask();
+    lightResetOptionalParams();
+}
+
+void lightPushSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level)
+{
+    if (interfaceMode <= 0) {
+        interfaceMode++;
+        Point3 d = dir;
+        Point3 *pd = &d;
+        savedScene = scene;
+        float inv = 1.0f / sqrtf(pd->x * pd->x + d.y * d.y + d.z * d.z);
+        pd->x = pd->x * inv;
+        d.y = d.y * inv;
+        d.z = d.z * inv;
+        scene.dir0 = d;
+        scene.colC[0] = r;
+        scene.colC[1] = g;
+        scene.colC[2] = b;
+        scene.colC[3] = a;
+        scene.ambient[0] = ar;
+        scene.ambient[3] = aa;
+        scene.colA[0] = r;
+        scene.colA[1] = g;
+        scene.colA[2] = b;
+        scene.colA[3] = a;
+        scene.colB[0] = ar;
+        scene.ambient[1] = ag;
+        scene.ambient[2] = ab;
+        scene.colB[1] = ag;
+        scene.colB[2] = ab;
+        scene.colB[3] = aa;
+        scene.pad34 = level;
+        transformSceneLightTask();
+        lightResetOptionalParams();
+    }
+}
+
+void lightInit()
+{
+    Point3 v;
+    v.x = -1.0f;
+    v.y = -1.0f;
+    v.z = 1.0f;
+    Point3 d = v;
+    Point3 *pd = &d;
+    float inv = 1.0f / sqrtf(pd->x * pd->x + d.y * d.y + d.z * d.z);
+    pd->x = pd->x * inv;
+    d.y = d.y * inv;
+    d.z = d.z * inv;
+    scene.dir0 = d;
+    scene.colC[0] = 0x40;
+    scene.colC[1] = 0x46;
+    scene.colC[2] = 0x50;
+    scene.colA[0] = 0x40;
+    scene.colA[1] = 0x46;
+    scene.colA[2] = 0x50;
+    scene.pad34 = 0x80;
+    scene.ambient[0] = 0x20;
+    scene.ambient[1] = 0x20;
+    scene.ambient[2] = 0x20;
+    scene.ambient[3] = 0;
+    scene.colA[3] = 0;
+    scene.colB[0] = 0x20;
+    scene.colB[1] = 0x20;
+    scene.colB[3] = 0;
+    scene.colB[2] = 0x20;
+    scene.colC[3] = 0;
+    transformSceneLightTask();
+    lightResetOptionalParams();
+    engineAddTask(transformSceneLightTask, 12, (char *)D_00461DD0, 0);
+}
+
 void lightSetColorScale(float r, float g, float b)
 {
     charScaleR = r;
@@ -158,15 +277,15 @@ void lightSetAmbientColor(short *color)
 // order that rotates into retail's D0,E0,A,D3,D2,D1,E3,E2,E1 moves the base to element 3 instead.
 void lightSetAmbientOnly()
 {
-    charDirect[0] = 0;
-    charDirect2[0] = 0;
-    ambientOnly = 1;
-    charDirect[1] = 0;
-    charDirect[2] = 0;
-    charDirect[3] = 0;
     charDirect2[1] = 0;
     charDirect2[2] = 0;
     charDirect2[3] = 0;
+    charDirect[1] = 0;
+    charDirect[2] = 0;
+    charDirect[3] = 0;
+    ambientOnly = 1;
+    charDirect2[0] = 0;
+    charDirect[0] = 0;
 }
 #endif
 
