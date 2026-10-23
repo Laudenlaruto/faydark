@@ -687,7 +687,7 @@ inline int attrOf(item::description *d, short *w, int type, int k = 0)
 }
 
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (415/1432, size 0x1884 vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// NONMATCHING (483/1432, size 0x187c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
 // In the weapon half retail's inlined attribute loops compare through `w[16 + 4 * i]` (w = &d->quantity, i.e. d + 4) and read
 // the value through `d + i * 8` (no offset induction variable); attrOf mimics that exactly (the plain getAttribute from item.h
 // gives 76/1432 there, a source-level pointer walk hoists `w + 32`). The price half uses the plain getAttribute; attribute types
@@ -780,10 +780,11 @@ int item::getValue(description *d)
             }
         }
         float t = typeScaleTab[d->entry->weaponKind];
-        mx *= t;
         mn *= t;
+        mx *= t;
         base = (mn + mx) * 0.5f - (mx - mn) * D_0047FAAC;
-    } else if (d->entry->category == 1) {
+    }
+    if (d->entry->category == 1) {
         base = getArmorBonus(d) * D_0047FAB0;
     } else if (d->entry->category == 2) {
         base = 5.0f;
