@@ -10,7 +10,17 @@ struct Point3 {
     float x, y, z;
 };
 
-struct HaloDef;
+// Glow drawn around a model (16 bytes).
+struct HaloDef {
+    char pad00[3];
+    unsigned char r;            // 0x03
+    float size;                 // 0x04
+    char pad08[3];
+    unsigned char g;            // 0x0B
+    float fade;                 // 0x0C
+};
+
+void modelSetHalo(HaloDef *h, int n);
 
 // A namespace in the original (no-argument functions mangle as `f__4itemv`).
 namespace item {
@@ -84,7 +94,8 @@ namespace item {
 
     struct pic {
         short id;
-        short pad02[2];
+        unsigned short offset;  // 0x02: sector offset in piccache.dat
+        unsigned short size;    // 0x04: size in sectors
         short width;            // 0x06
         short height;           // 0x08
     };
@@ -104,6 +115,19 @@ namespace item {
         char texture[0x40];     // 0x80
     };
 
+    // Header (0x40 bytes) at the start of a loaded picture; the texture data
+    // follows at dataOffset and is moved into picBuffer blocks.
+    struct picTexture {
+        char pad00[6];
+        unsigned short qwc;     // 0x06: texture data size in 16-byte units
+        char pad08[2];
+        short flags;            // 0x0A: set to -0x5805 once resident
+        char pad0C[4];
+        int dataOffset;         // 0x10: byte offset of the data; 0 once copied
+        int *firstBlock;        // 0x14: first picBuffer block (chain through word 1)
+        char pad18[0x28];
+    };
+
     extern itemTableEntry itemTable[];
     extern itemTableEntry namedItemTable[];
     extern globalItemEntry globalItem[];
@@ -116,6 +140,9 @@ namespace item {
     extern int picInProgress;
     extern picCacheEntry picList[64];
     extern char picBuffer[256][0x500];
+    extern char picLoadBuffer[];
+    extern char picLoadFinished;
+    void picProcess();
 
     pic *picFind(char *name);
     void picInit();
@@ -152,6 +179,7 @@ extern "C" int atoi(const char *);
 
 extern const char D_00454300[];  // "piccache.hdr"
 extern const char D_00454310[];  // "picCache header"
+extern const char D_00454320[];  // "piccache.dat"
 extern const char D_00454330[];  // "equipmnt.lmp"
 extern const char D_004606E8[];  // "pic_dagger1.tex"
 extern const char D_004606F8[];  // "compbow_shot.anm"
@@ -183,11 +211,21 @@ inline int getAttribute(item::description *d, int type)
     return 0;
 }
 
+// getEnchantmentValue, inlined into setupHalo.
+inline int enchantLevel(item::description *d)
+{
+    if (d->flags & (1LL << 33))
+        return 7;
+    return 0;
+}
+
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
 extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)
 extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
 extern const float D_0047FB44; // 10.0f / 13.0f (getWeight)
 extern const float D_0047FB48;  // 0.01f (getWeight)
+extern const float D_0047FB4C;  // setupHalo: per-level glow step
+extern const float D_0047FB50;  // setupHalo: glow base
 
 #endif

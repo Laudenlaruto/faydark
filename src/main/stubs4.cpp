@@ -1,4 +1,5 @@
 // Empty virtual-method defaults and one-field accessors (8-byte functions).
+#include "prop.h"
 class GameObject;
 class Model;
 class Creature;
@@ -203,12 +204,6 @@ public:
 void NPC::specificSetup() { playedStinger = 0; }
 void NPC::msg_hurt(float dmg, GameObject *src, int flags) {}
 
-class PhProp {
-public:
-    char pad000[0x23A];
-    char onFire;
-    void setOnFire(int f);
-};
 void PhProp::setOnFire(int f) { onFire = f; }
 
 class SpellBash {

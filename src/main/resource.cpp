@@ -793,6 +793,8 @@ void cdProcess(void)
 {
     char busy = cdBusy;
     void *lump;
+    unsigned int err;
+    int read;
 
     if (busy == 1) {
         if (!streaming) {
@@ -805,8 +807,8 @@ void cdProcess(void)
                 }
             }
         } else if (streamSizeLeft > 0) {
-            unsigned int err = 0;
-            int read = sceCdStRead(streamSizeLeft >> 11, (unsigned int *)streamOutput, 0, &err) << 11;
+            err = 0;
+            read = sceCdStRead(streamSizeLeft >> 11, (unsigned int *)streamOutput, 0, &err) << 11;
             streamSizeLeft -= read;
             streamOutput += read;
             if (streamSizeLeft == 0) {

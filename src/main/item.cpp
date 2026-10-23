@@ -1,4 +1,5 @@
 #include "item.h"
+#include "prop.h"
 
 #ifdef NONMATCHING
 // Matches once `_4item$picGroup` (an alias of _fbss) is linkable; see item.h.
@@ -92,6 +93,90 @@ void item::picAdd(char *name)
     picList[i].lastUsed = drawFrameNm;
     picsToLoad = 1;
 }
+
+#ifdef NONMATCHING
+// 65/229: same size; retail keeps cur*2 in fp and spills cur, ours the reverse
+// (register allocation of the block-copy loop).
+// Called every frame: copies a freshly streamed picture into picBuffer blocks,
+// then starts loading the next queued picture.
+void item::picProcess()
+{
+    int cur, i, n;
+    int blocksUsed, k;
+    int remaining;
+    int *prev;
+    char *src;
+    short *bp;
+    picCacheEntry *e;
+    picTexture *t;
+
+    if (!picsToLoad)
+        return;
+    cur = picInProgress;
+    if (cur >= 0)
+        picList[cur].lastUsed = drawFrameNm;
+    if (picLoadFinished) {
+        e = &picList[cur];
+        t = (picTexture *)e->texture;
+        *t = *(picTexture *)picLoadBuffer;
+        prev = 0;
+        blocksUsed = 0;
+        e->lastUsed = drawFrameNm;
+        src = picLoadBuffer + t->dataOffset;
+        remaining = t->qwc;
+        bp = e->blocks;
+        while (remaining != 0) {
+            n = remaining < 0x50 ? remaining : 0x4F;
+            remaining -= n;
+            for (;;) {
+                for (i = 0; i < 256 && picBuffer[i][0]; i++)
+                    ;
+                if (i != 256)
+                    break;
+                if (!picKickOneOut()) {
+                    for (k = 0; k < blocksUsed; k++)
+                        picBuffer[picList[cur].blocks[k]][0] = 0;
+                    picList[cur].blocks[0] = -1;
+                    return;
+                }
+            }
+            *bp++ = i;
+            blocksUsed++;
+            int *blk = (int *)picBuffer[i];
+            if (prev)
+                *prev = (int)blk;
+            else
+                t->firstBlock = blk;
+            *blk = n | (remaining ? 0x20000000 : 0x60000000);
+            prev = blk + 1;
+            memcpy(blk + 4, src, n * 16);
+            src += n * 16;
+        }
+        picList[cur].blocks[blocksUsed] = -1;
+        t->flags = -0x5805;
+        picInProgress = -1000000;
+        t->dataOffset = 0;
+        picLoadFinished = 0;
+    }
+    if (cdIsBusy() == 0) {
+        picsToLoad = 0;
+        for (i = 0; i < 64; i++) {
+            if (picList[i].name[0] && picList[i].blocks[0] == -1) {
+                pic *p = picFind(picList[i].name);
+                if (!p) {
+                    picList[i].blocks[0] = -2;
+                } else {
+                    cdLoadAsync((char *)D_00454320, picLoadBuffer, &picLoadFinished, p->size << 11, p->offset << 11);
+                    picsToLoad = 1;
+                    picInProgress = i;
+                    picList[i].lastUsed = drawFrameNm;
+                    break;
+                }
+            }
+        }
+    }
+}
+#endif
 
 #ifdef NONMATCHING
 // Attribute loop: retail addresses attributes[i] as (d + 4) + (0x20 + 8 * i), ours as a pointer IV.
@@ -223,6 +308,30 @@ int item::getArmorType(itemTableEntry *e)
     return e->armorKind == 3 ? 4 : 5;
 }
 
+#ifdef NONMATCHING
+// 15/55: retail copies the inlined level (movz result in a0) into v0 before the
+// `bgtz`; the rest follows from that one move. Needs the static `halos.1138`.
+void item::setupHalo(description *d, float size)
+{
+    static HaloDef halos;
+    int level = enchantLevel(d);
+    float glow;
+
+    if (level <= 0) {
+        modelSetHalo(&halos, 0);
+        return;
+    }
+    glow = level * D_0047FB4C + D_0047FB50;
+    if (glow > 1.0f)
+        glow = 1.0f;
+    halos.size = size * 200.0f;
+    halos.fade = size * 100.0f;
+    halos.r = (int)(glow * 64.0f);
+    halos.g = (int)(glow * 72.0f);
+    modelSetHalo(&halos, 2);
+}
+#endif
+
 void item::pack(description *d)
 {
     d->entry = (itemTableEntry *)(d->entry - itemTable);
@@ -263,6 +372,31 @@ void *item::getPic(int size, description *d)
 
 #ifdef NONMATCHING
 // 80/93: the inlined description() constructor gets different registers (counter v1/a0 swapped).
+#ifdef NONMATCHING
+// 1/93: retail keeps the +0.0 offset add (off lives in memory at sp+0x90, the sum
+// in a Point3 at sp+0x80) and 0x20 more stack; GCC folds the zero here.
+// Drop the item `name` as a prop at `pos`.
+void item::dropItem(Point3 pos, char *name)
+{
+    description d;
+    Point3 off, at;
+    PhProp *p;
+
+    create(name, &d, -1, 0);
+    p = (PhProp *)blockAlloc(sizeof(PhProp));
+    if (p) {
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = 36.0f;
+        at.x = pos.x + off.x;
+        at.y = pos.y;
+        at.z = pos.z + off.z;
+        new (p) PhProp(at, (char *)D_00454330, globalItem[getProxyMeshId(&d)].name0,
+                       globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
+    }
+}
+#endif
+
 void item::init()
 {
     int i;

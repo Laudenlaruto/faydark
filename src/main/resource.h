@@ -187,6 +187,8 @@ int cdDirectoryLookup(char *name, int *lsn, int *size, int);
 void loadDirectory(directory *dir, int lsn, int sectors);
 LumpHeader *lumpLoad(char *name);
 void cdLoad(char *name, void *dest, int size, int offset);
+void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
+int cdIsBusy(void);
 
 // Table of contents of a glob file (several lumps in one disc file, each
 // padded to 0x800 bytes after the first sector).
