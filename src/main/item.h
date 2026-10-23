@@ -57,8 +57,8 @@ namespace item {
 
     // A magic attribute of an item instance (type 13 armor %, 35 attack %, 36 weight %).
     struct attribute {
-        signed char pad0;
-        signed char pad1;
+        unsigned char pad0;     // attributes[0] only: prefix index (0xFF none)
+        unsigned char pad1;     // attributes[0] only: suffix index (0xFF none)
         short pad2;
         short type;
         short value;
@@ -142,6 +142,19 @@ namespace item {
         char pad18[0x28];
     };
 
+    // Magic prefix (0x28 bytes) and suffix (0x14 bytes) table rows; only the text key is known.
+    struct prefixEntry {
+        char *name;             // 0x00
+        char pad04[0x24];
+    };
+    struct suffixEntry {
+        char *name;             // 0x00
+        char pad04[0x10];
+    };
+    extern prefixEntry prefixTable[];
+    extern suffixEntry suffixTable[];
+    unsigned short *getName(description *d, int full);
+
     extern itemTableEntry itemTable[];
     extern itemTableEntry namedItemTable[];
     extern globalItemEntry globalItem[];
@@ -201,6 +214,10 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
 void ustrcpy(unsigned short *dst, unsigned short *src);
 void ustrcpy(unsigned short *dst, char *src);
 void ustrcat(unsigned short *dst, unsigned short *src);
+void ustrcat(unsigned short *dst, char *src);
+extern const char D_00483230[];  // "%s_name"
+extern const char D_00483238[];  // " "
+extern const char D_00483240[];  // "of"
 extern int gameDifficulty;
 extern float worldDifficulty;
 extern unsigned int syncRandState;
@@ -214,6 +231,7 @@ inline int syncRand()
 int ustrlen(unsigned short *s);
 
 extern "C" int atoi(const char *);
+extern "C" char *strchr(const char *, int);
 
 
 extern const char D_00454300[];  // "piccache.hdr"

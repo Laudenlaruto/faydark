@@ -587,6 +587,119 @@ unsigned short *item::getAttributeName(int id, char *key)
 }
 #endif
 
+#ifdef NONMATCHING
+// NONMATCHING (60/337): register assignment (name/d swapped), gender->index chains become movn instead of branches, per-language blocks 0x47c vs 0x544 bytes.
+// Display name of an item: prefix, base name, suffix; `full` 0 gives the base name only.
+unsigned short *item::getName(description *d, int full)
+{
+    static unsigned short name[240];
+    int gender;
+
+    name[0] = 0;
+    if (!full || (d->flags & 0x200)) {
+        char buf[208];
+        sprintf(buf, D_00483230, d->entry->name);
+        ustrcat(name, textGetString(buf));
+        findAndStripGender(name);
+    } else {
+        char buf[208];
+        strcpy(buf, d->entry->name);
+        char *plus = strchr(buf, '+');
+        if (plus)
+            *plus = 0;
+        sprintf(buf, D_00483230, buf);
+        ustrcat(name, textGetString(buf));
+        gender = findAndStripGender(name);
+        name[0] = 0;
+        if (!d->entry)
+            return name;
+        if (!d->entry->name)
+            return name;
+        int lang = language;
+        switch (lang) {
+        case 4: {
+            char buf2[208];
+            strcpy(buf2, d->entry->name);
+            plus = strchr(buf2, '+');
+            if (plus)
+                *plus = 0;
+            sprintf(buf2, D_00483230, buf2);
+            ustrcat(name, textGetString(buf2));
+            int g = findAndStripGender(name);
+            if (d->attributes[0].pad0 != 0xFF) {
+                int a;
+                if (g == 1)
+                    a = 0;
+                else if (g == 2)
+                    a = 1;
+                else if (g == lang)
+                    a = 3;
+                else
+                    a = 2;
+                usprintf(name, getAttributeName(a, prefixTable[d->attributes[0].pad0].name), 0, 0, 0, 0, 0, 0, 0, 0);
+                ustrcat(name, (char *)D_00483238);
+                ustrcat(name, textGetString(buf2));
+                findAndStripGender(name);
+            }
+            break;
+        }
+        case 3: {
+            char buf3[208];
+            strcpy(buf3, d->entry->name);
+            plus = strchr(buf3, '+');
+            if (plus)
+                *plus = 0;
+            sprintf(buf3, D_00483230, buf3);
+            ustrcat(name, textGetString(buf3));
+            int g = findAndStripGender(name);
+            if (d->attributes[0].pad0 != 0xFF) {
+                ustrcat(name, (char *)D_00483238);
+                int a;
+                if (g == 4)
+                    a = 3;
+                else if (g == 2)
+                    a = 1;
+                else if (g == lang)
+                    a = 2;
+                else if (g == 1)
+                    a = 0;
+                else
+                    a = -1;
+                ustrcat(name, getAttributeName(a, prefixTable[d->attributes[0].pad0].name));
+            }
+            break;
+        }
+        default: {
+            if (d->attributes[0].pad0 != 0xFF) {
+                ustrcat(name, getAttributeName(gender, prefixTable[d->attributes[0].pad0].name));
+                ustrcat(name, (char *)D_00483238);
+            }
+            char buf4[208];
+            strcpy(buf4, d->entry->name);
+            plus = strchr(buf4, '+');
+            if (plus)
+                *plus = 0;
+            sprintf(buf4, D_00483230, buf4);
+            ustrcat(name, textGetString(buf4));
+            findAndStripGender(name);
+            if (d->attributes[0].pad1 != 0xFF) {
+                ustrcat(name, (char *)D_00483238);
+                ustrcat(name, textGetString((char *)D_00483240));
+                ustrcat(name, (char *)D_00483238);
+                ustrcat(name, getAttributeName(gender, suffixTable[d->attributes[0].pad1].name));
+            }
+            return name;
+        }
+        }
+        if (d->attributes[0].pad1 != 0xFF) {
+            ustrcat(name, (char *)D_00483238);
+            ustrcat(name, textGetString(suffixTable[d->attributes[0].pad1].name));
+        }
+    }
+    return name;
+}
+#endif
+
 // Cuts a gender suffix ("_m", "_f", "_n", "_p"; German "_ms", "_fs", "_mp",
 // "_fp") off the end of `s` and returns which it was (1-4; 0 if unrecognised,
 // -1 if there is none).
