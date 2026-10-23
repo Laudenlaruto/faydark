@@ -2,7 +2,7 @@ You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS
 
 ## 0. How your permissions work (read this first)
 Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
-`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle}.py`,
+`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit}.py`,
 `timeout 300 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
 `git status|diff|log|add|commit`, `date`, and `grep`, `ls`, `head`, `tail`, `wc`, `sort`, `uniq`.
 File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and `config/decomp_queue.txt`.
@@ -17,17 +17,24 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 - If `build/permute/summary.json` lists functions with `"best": 0`, or a `build/permute/<name>/output-*` directory has a `score.txt` starting with `0`, the permuter found exact matches: take the change from that `source.c` (or `MATCH.c`), apply it to the source (outside `#ifdef NONMATCHING`), confirm with tools/match.py, and list it in config/decompiled.txt.
 - Then run `.venv/bin/python tools/match.py <file>` on the unit files that have `#ifdef NONMATCHING` functions: some may match now with the new tooling, or after small changes.
 
-## 2. Pick work
-- Open `config/decomp_queue.txt`. Work on the first unit marked `wip`, else the first `todo` (mark it `wip`).
-- A unit's functions: `grep '^glabel' asm/<unit>.s`. Skip functions already in `config/decompiled.txt`.
-- One C++ file per unit under `src/main/` (e.g. `src/main/item.cpp`), shared types and externs in a header next to it. Reuse existing headers and add types to headers rather than duplicating them.
+## 2. Pick work: strictly in queue order
+- `.venv/bin/python tools/unit.py` shows the unit to work on (the first `wip` in `config/decomp_queue.txt`, else the first `todo`; mark it `wip`) and every one of its functions in address order, each `matched`, `nonmatching` or `todo`. `tools/unit.py <unit>` shows any unit.
+- Work through that unit's `todo` functions, roughly in address order (postponing a hard one within the unit is fine). Then retry its `nonmatching` ones that look close.
+- Mark the unit `done` only when every function was attempted: matched, or in `#ifdef NONMATCHING` with a reason. Then take the next unit in the queue.
+- Don't skip ahead to easier units and don't harvest trivial functions from other units: the queue order is the plan, even when the current unit is slow going. The count of functions is not the goal; complete, well-organized units are.
+
+## Source organization (this source becomes the PC port)
+- One C++ file per unit under `src/main/`, named after the unit (`main/Creature` -> `src/main/creature.cpp`). A unit with a `_2`, `_3`... suffix continues the same file (`main/GameObject_2` -> `src/main/gameobject.cpp`). A unit named after its first function (e.g. `main/evalHermite3D`) gets a file named for what it contains; pick a clear name and say it in the progress log.
+- Declare each class once, in a header (`src/main/<name>.h`), with its fields at their offsets (comment the offsets) and its methods, and `#include` it wherever it's used. Never write a partial local copy of a class or struct in a .cpp: extend the real declaration in the header instead. Same for globals and function prototypes shared between files.
+- Globals and static members get real C++ declarations: a static member `map::revealed` is declared in `class map { static int revealed; };`, which GCC 2 mangles `_3map$revealed`. No `asm("symbol")` labels.
+- `src/main/stubs*.cpp`, `savestubs.cpp` and `scratch.cpp` hold functions from many units with ad hoc declarations. Don't add to them. When you work a unit, move its functions found there into the unit's file (and update their path in `config/decompiled.txt`), using the shared headers, so these files shrink over time; delete one when it's empty.
 
 ## 3. Decompile one function at a time
 - `.venv/bin/python tools/show.py <mangled>` shows annotated asm; `.venv/bin/python tools/draft.py <mangled>` gives an m2c draft. Rewrite it as clean C++ with real types and field names.
 - Check with `.venv/bin/python tools/match.py <src file> [name filter]` until it prints `OK`. Apply the matching notes in docs/decompiling.md.
 - When a function is close but stuck (register numbering, operand order, branch-likely), run `.venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero` for up to ~5 minutes (wrap it in `timeout 300`); compare `build/permute/<mangled>/output-*` candidates with the base and apply the useful change.
 - After ~10 focused attempts plus a permuter try, wrap the function in `#ifdef NONMATCHING` with a one-line reason and move on.
-- String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm, no byte hacks, no fake matches.
+- String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm or `asm("...")` symbol labels, no byte hacks, no fake matches.
 - For each function that prints `OK`, add `<mangled name> <source file>` to `config/decompiled.txt`.
 
 ## 4. Verify and commit (after every ~5 matched functions, and at the end)
