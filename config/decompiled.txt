@@ -543,6 +543,17 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+backtrace__FPPcT0                             src/main/stubs12.cpp
+msg_trigger__11MissileTrapi                   src/main/stubs12.cpp
+msg_trigger__9DoorSwingi                      src/main/stubs12.cpp
+msg_trigger__8RollDoori                       src/main/stubs12.cpp
+msg_run__10ShopDaemon                         src/main/stubs12.cpp
+DLG_GetPlayerYaw__FP6Point3                   src/main/stubs12.cpp
+getHairStyle__Fi                              src/main/stubs12.cpp
+jumpGateClear__Fv                             src/main/stubs12.cpp
+soundGetDialogSize__FPc                       src/main/stubs12.cpp
+soundGetNmQueued__Fi                          src/main/stubs12.cpp
+soundGetFreeRam__Fv                           src/main/stubs12.cpp
 getWidth__C12MegatileInst                     src/main/stubs5.cpp
 getHeight__C12MegatileInst                    src/main/stubs5.cpp
 MC_ByteCopy__FPvT0i                           src/main/stubs11.cpp

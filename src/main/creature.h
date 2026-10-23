@@ -94,7 +94,7 @@ public:
     virtual void vfn10();
     virtual void msg_alert(int kind, float radius, Point3 where, GameObject *who);  // vtable slot 0x60
     virtual void vfn12();
-    virtual void vfn13();
+    virtual void vfn13(int a);
     virtual void vfn14();
     virtual _modelHeader *getModel();                   // vtable slot 0x80
     virtual void vfn16();
