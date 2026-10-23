@@ -3,10 +3,12 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-10-23 (run 6): resource unit closed, main/item (src/main/item.cpp, prop.h)
-- Unit `main/initFile+lumpFind+ResourceMap` marked done: 34/44 matched. The 10 NONMATCHING ones are unchanged and each
-  carries its reason in resource.cpp (retries this run: lumpFindByPrefix `addu s0,s5,v1` operand order, cdProcess
-  `beqz` vs `beqzl`, initLump extra register copy; 5-minute permuter runs on cdProcess/initLump/lumpFindByPrefix found nothing).
-- `main/item` (in progress): 13 -> 22 matched. New: getArmorBonus and getWeight (matched as soon as they were retried),
+- Unit `main/initFile+lumpFind+ResourceMap` marked done: 35/44 matched. lumpFindByPrefix now matches (write the entry
+  address as `(LumpEntry *)(lo * 12 + (int)base)` so the `addu` has the offset first). The 9 NONMATCHING ones are
+  unchanged and each carries its reason in resource.cpp (retries this run: cdProcess `beqz` vs `beqzl`, initLump extra
+  register copy, lumpPartialLoad store order: other orders of the six stores lose register matches elsewhere;
+  5-minute permuter runs on cdProcess/initLump found nothing).
+- `main/item` (in progress, still `wip`): 13 -> 22 matched, getAttributeName drafted (4/135, register allocation). New: getArmorBonus and getWeight (matched as soon as they were retried),
   compareToItem (compare via an inline returning `long long` from `*(unsigned *)`: gives `lwu`), init and createNamedList
   (the inlined `description()` constructor only needed its second loop to use its own counter `j`),
   findAndStripGender (index with `s[n - k]`, not a pointer to the end), makeRandomPotion (function-local static
