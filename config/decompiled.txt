@@ -151,3 +151,13 @@ lightGlobalCharLightScale__Ff                 src/main/light.cpp
 __16ListSafeIteratorP8ListHeadi               src/main/list.cpp
 _$_16ListSafeIterator                         src/main/list.cpp
 next__16ListSafeIterator                      src/main/list.cpp
+scriptGetGameState__FPc                       src/main/script.cpp
+scriptClearAllGameState__Fv                   src/main/script.cpp
+scriptGameStateEntry__FiPi                    src/main/script.cpp
+scriptClear__Fv                               src/main/script.cpp
+scriptAddDeferedCall__FPc                     src/main/script.cpp
+scriptStart__FPc                              src/main/script.cpp
+scriptSetPostAction__FPc                      src/main/script.cpp
+scriptSuperClear__Fv                          src/main/script.cpp
+scriptTask__Fv                                src/main/script.cpp
+scriptInit__Fv                                src/main/script.cpp

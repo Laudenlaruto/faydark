@@ -195,7 +195,11 @@ segments:
       - [0x0CAA40, asm, main/drawCharacterCallBack]  # 50 funcs
       - [0x0D12D8, asm, main/Trigger]  # 10 funcs
       - [0x0D1B30, asm, main/playSoundForDlg]  # 21 funcs
-      - [0x0D39C0, asm, main/scriptGetGameState]  # 14 funcs
+      - [0x0D39C0, cpp, decomp/script_047]  # decompiled, see config/decompiled.txt
+      - [0x0D3AB0, asm, main/scriptSetGameState]  # 3 funcs
+      - [0x0D3D40, cpp, decomp/script_048]  # decompiled, see config/decompiled.txt
+      - [0x0D3E48, asm, main/scriptSetScript]  # 1 funcs
+      - [0x0D3E88, cpp, decomp/script_049]  # decompiled, see config/decompiled.txt
       - [0x0D4088, asm, main/GutChunk]  # 91 funcs
       - [0x0E6B30, asm, main/CloudGiant]  # 12 funcs
       - [0x0E9BC0, asm, main/Demon]  # 9 funcs

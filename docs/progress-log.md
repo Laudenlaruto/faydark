@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 2): scriptGetGameState unit (src/main/script.cpp, script.h)
+- Matched 10 of 14: scriptGetGameState, scriptClearAllGameState, scriptGameStateEntry, scriptClear,
+  scriptAddDeferedCall (`strcpy(buf[..][n++], name)` in the argument), scriptStart, scriptSetPostAction,
+  scriptSuperClear, scriptTask, scriptInit.
+- NONMATCHING: scriptSetGameState (clamp: retail keeps -128/127 in registers, slt+movz; we get slti+movn),
+  scriptRun (inlined scriptStart; loop test duplicated), scriptSetScript (extra `move v0,a0`),
+  scriptActivatePostAction (curScriptPtr load scheduled above the store to postAction).
+  Not attempted: none; all 14 functions of the unit have a version.
+- Function-local statics (`complainFrame.672`): declare `extern int complainFrame asm("complainFrame.672");`
+  to link against the retail symbol. Game-state table is a packed "name\0value" array; lowercase via the
+  newlib `_ctype_` table (`isupper` = bit 0 -> `movn`).
+
 ## 2026-10-23 (run 4, part 1): ListSafeIterator unit finished (src/main/list.cpp, list.h); Creature started
 - Matched 3: ListSafeIterator ctor, dtor, `next()`. The iterator is an extra node linked into the list after
   the current element (fwd/back at 0/4, current obj at 0xC, skip mask at 0x14).

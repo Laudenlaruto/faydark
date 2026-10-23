@@ -37,7 +37,7 @@ todo  main/runFrontEnd                           13   10664
 todo  main/drawCharacterCallBack                 50   26776
 todo  main/Trigger                               10    2136
 todo  main/playSoundForDlg                       21    7824
-todo  main/scriptGetGameState                    14    1736
+done  main/scriptGetGameState                   14    1736
 todo  main/GutChunk                              91   76456
 todo  main/CloudGiant                            12   12432
 todo  main/Demon                                  9    6432
