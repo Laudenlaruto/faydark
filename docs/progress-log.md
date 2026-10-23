@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 7): skill getEnergyCost (src/main/skilllevels.cpp)
+- Matched 45 `getEnergyCost`: 26 are `return getBaseValue(level, N)` (vtable slot 0x80), SkillLifeTap calls
+  `getRank(level, 1)` and returns 0.0f, 19 are the ramp `(level - 1) * a + b` (a is an immediate or a gp-relative
+  `extern const float`).
+
 ## 2026-10-23 (run 4, part 6): trivial skill getters (src/main/skilllevels.cpp) + SkillMinorHealing
 - Matched 39: 4 SkillMinorHealing members (initRamps, getRankDescription, getEnergyCost, getLevelRequirement),
   `getLevelRequirement` (a constant, `level * 4` for SkillDarkness) for 31 other skills, and getEnergyCost of

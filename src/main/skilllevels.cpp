@@ -2,15 +2,71 @@
 // (main/SkillBlessed, main/SkillFireStorm, ...) as they are decompiled.
 #include "skill.h"
 
-float SkillShockOfFire::getEnergyCost(int level)
+extern const float D_00482CF4;
+extern const float D_00482F24;
+extern const float D_00482740;
+extern const float D_00482E44;
+extern const float D_00482F98;
+extern const float D_004827B0;
+extern const float D_00482EEC;
+extern const float D_00482758;
+extern const float D_00482928;
+extern const float D_00482EC8;
+
+// getEnergyCost is either a base value looked up through the vtable, or a linear ramp (level - 1) * a + b.
+float SkillShockOfFire::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillFrostStorm::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillBlessed::getEnergyCost(int level) { return getBaseValue(level, 1); }
+float SkillRoot::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillCriticalHit::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillRangerCriticalHit::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillHealing::getEnergyCost(int level) { return getBaseValue(level, 14); }
+float SkillBash::getEnergyCost(int level) { return getBaseValue(level, 19); }
+float SkillClericRoot::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillCyclone::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillConvertEnemy::getEnergyCost(int level) { return getBaseValue(level, 4); }
+float SkillConvertUndead::getEnergyCost(int level) { return getBaseValue(level, 10); }
+float SkillPoisonArrow::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillAncestralCall::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillGroundPound::getEnergyCost(int level) { return getBaseValue(level, 4); }
+float SkillMultiFire::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillShock::getEnergyCost(int level) { return getBaseValue(level, 10); }
+float SkillHarmTouch::getEnergyCost(int level) { return getBaseValue(level, 18); }
+float SkillCharge::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillHolyShield::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillFireArrow::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillExplodeArrow::getEnergyCost(int level) { return getBaseValue(level, 9); }
+float SkillColdArrow::getEnergyCost(int level) { return getBaseValue(level, 20); }
+float SkillDarkness::getEnergyCost(int level) { return getBaseValue(level, 1); }
+float SkillEntangle::getEnergyCost(int level) { return getBaseValue(level, 1); }
+float SkillConeOfFrost::getEnergyCost(int level) { return getBaseValue(level, 1); }
+float SkillShieldBash::getEnergyCost(int level) { return getBaseValue(level, 0); }
+
+float SkillLifeTap::getEnergyCost(int level)
 {
-    return getBaseValue(level, 20);
+    getRank(level, 1);
+    return 0.0f;
 }
 
-float SkillFrostStorm::getEnergyCost(int level)
-{
-    return getBaseValue(level, 20);
-}
+float SkillSummonSkeleton::getEnergyCost(int level) { return (level - 1) * 5.0f + 81.0f; }
+float SkillHammerOfWrath::getEnergyCost(int level) { return (level - 1) * 4.0f + 48.0f; }
+float SkillUndeadShield::getEnergyCost(int level) { return (level - 1) * D_00482CF4 + 41.0f; }
+float SkillColdWeapons::getEnergyCost(int level) { return (level - 1) * 9.0f + 137.0f; }
+float SkillDismissUndead::getEnergyCost(int level) { return (level - 1) * D_00482F24 + 107.0f; }
+float SkillPoisonRain::getEnergyCost(int level) { return (level - 1) * 12.0f + 222.0f; }
+float SkillDiseaseBolt::getEnergyCost(int level) { return (level - 1) * D_00482740 + 9.0f; }
+float SkillConeOfFire::getEnergyCost(int level) { return (level - 1) * D_00482E44 + 42.0f; }
+float SkillLightningWeapons::getEnergyCost(int level) { return (level - 1) * 9.0f + 102.0f; }
+float SkillShockOfFrost::getEnergyCost(int level) { return (level - 1) * D_00482F98 + 7.0f; }
+float SkillDiseaseShield::getEnergyCost(int level) { return (level - 1) * D_004827B0 + 43.0f; }
+float SkillHolyStrike::getEnergyCost(int level) { return (level - 1) * 3.0f + 7.0f; }
+float SkillRepulseUndead::getEnergyCost(int level) { return (level - 1) * 4.0f + 59.0f; }
+float SkillBlindingLight::getEnergyCost(int level) { return (level - 1) * D_00482EEC + 45.0f; }
+float SkillDiseaseTrail::getEnergyCost(int level) { return (level - 1) * D_00482758 + 28.0f; }
+float SkillFireFlares::getEnergyCost(int level) { return (level - 1) * 6.0f + 122.0f; }
+float SkillFireStorm::getEnergyCost(int level) { return (level - 1) * D_00482928 + 120.0f; }
+float SkillWizardBeam::getEnergyCost(int level) { return (level - 1) * D_00482EC8 + 22.0f; }
+float SkillFireWeapons::getEnergyCost(int level) { return (level - 1) * 10.0f + 195.0f; }
 
 int SkillShockOfFire::getLevelRequirement(int level) { return 15; }
 int SkillBlessed::getLevelRequirement(int level) { return 8; }

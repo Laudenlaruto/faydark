@@ -84,47 +84,56 @@ public:
     float getDamageScale(int level);
 };
 
-class SkillShockOfFire : public Skill {
-public:
-    float getEnergyCost(int level);
-    int getLevelRequirement(int level);
-};
-
+// Skills whose only decompiled members so far are the constant level requirement / energy cost.
+class SkillShockOfFire : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillFrostStorm : public Skill { public: float getEnergyCost(int level); };
-
-// Skills whose only decompiled member so far is the constant level requirement.
-class SkillBlessed : public Skill { public: int getLevelRequirement(int level); };
-class SkillLightningWeapons : public Skill { public: int getLevelRequirement(int level); };
-class SkillPoisonRain : public Skill { public: int getLevelRequirement(int level); };
-class SkillSummonSkeleton : public Skill { public: int getLevelRequirement(int level); };
-class SkillBash : public Skill { public: int getLevelRequirement(int level); };
-class SkillFireStorm : public Skill { public: int getLevelRequirement(int level); };
-class SkillConeOfFire : public Skill { public: int getLevelRequirement(int level); };
-class SkillRoot : public Skill { public: int getLevelRequirement(int level); };
-class SkillCriticalHit : public Skill { public: int getLevelRequirement(int level); };
-class SkillRangerCriticalHit : public Skill { public: int getLevelRequirement(int level); };
-class SkillRepulseUndead : public Skill { public: int getLevelRequirement(int level); };
-class SkillDismissUndead : public Skill { public: int getLevelRequirement(int level); };
-class SkillColdWeapons : public Skill { public: int getLevelRequirement(int level); };
-class SkillCyclone : public Skill { public: int getLevelRequirement(int level); };
-class SkillShockOfFrost : public Skill { public: int getLevelRequirement(int level); };
-class SkillFireFlares : public Skill { public: int getLevelRequirement(int level); };
-class SkillHealing : public Skill { public: int getLevelRequirement(int level); };
-class SkillShieldBash : public Skill { public: int getLevelRequirement(int level); };
-class SkillDiseaseTrail : public Skill { public: int getLevelRequirement(int level); };
-class SkillHammerOfWrath : public Skill { public: int getLevelRequirement(int level); };
-class SkillDiseaseBolt : public Skill { public: int getLevelRequirement(int level); };
-class SkillWizardBeam : public Skill { public: int getLevelRequirement(int level); };
+class SkillBlessed : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillLightningWeapons : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillPoisonRain : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillSummonSkeleton : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillBash : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillFireStorm : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillConeOfFire : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillRoot : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillCriticalHit : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillRangerCriticalHit : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillRepulseUndead : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillDismissUndead : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillColdWeapons : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillCyclone : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillShockOfFrost : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillFireFlares : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillHealing : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillShieldBash : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillDiseaseTrail : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillHammerOfWrath : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillDiseaseBolt : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillWizardBeam : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillRiposte : public Skill { public: int getLevelRequirement(int level); };
-class SkillHolyStrike : public Skill { public: int getLevelRequirement(int level); };
+class SkillHolyStrike : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillRegeneration : public Skill { public: int getLevelRequirement(int level); };
-class SkillBlindingLight : public Skill { public: int getLevelRequirement(int level); };
-class SkillDiseaseShield : public Skill { public: int getLevelRequirement(int level); };
-class SkillDarkness : public Skill { public: int getLevelRequirement(int level); };
-class SkillUndeadShield : public Skill { public: int getLevelRequirement(int level); };
-class SkillEntangle : public Skill { public: int getLevelRequirement(int level); };
-class SkillFireWeapons : public Skill { public: int getLevelRequirement(int level); };
-class SkillClericRoot : public Skill { public: int getLevelRequirement(int level); };
+class SkillBlindingLight : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillDiseaseShield : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillDarkness : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillUndeadShield : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillEntangle : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillFireWeapons : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillClericRoot : public Skill { public: float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillConvertEnemy : public Skill { public: float getEnergyCost(int level); };
+class SkillConvertUndead : public Skill { public: float getEnergyCost(int level); };
+class SkillPoisonArrow : public Skill { public: float getEnergyCost(int level); };
+class SkillAncestralCall : public Skill { public: float getEnergyCost(int level); };
+class SkillGroundPound : public Skill { public: float getEnergyCost(int level); };
+class SkillMultiFire : public Skill { public: float getEnergyCost(int level); };
+class SkillShock : public Skill { public: float getEnergyCost(int level); };
+class SkillHarmTouch : public Skill { public: float getEnergyCost(int level); };
+class SkillCharge : public Skill { public: float getEnergyCost(int level); };
+class SkillHolyShield : public Skill { public: float getEnergyCost(int level); };
+class SkillFireArrow : public Skill { public: float getEnergyCost(int level); };
+class SkillExplodeArrow : public Skill { public: float getEnergyCost(int level); };
+class SkillColdArrow : public Skill { public: float getEnergyCost(int level); };
+class SkillLifeTap : public Skill { public: float getEnergyCost(int level); };
+class SkillConeOfFrost : public Skill { public: float getEnergyCost(int level); };
 
 unsigned short *getEnemyWord(int count);
 
