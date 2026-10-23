@@ -543,6 +543,11 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+amxAddv__FP5__amxPi                           src/main/stubs16.cpp
+amxSetInfo__FP5__amxPi                        src/main/stubs16.cpp
+amxHoldVehicle__FP5__amxPi                    src/main/stubs16.cpp
+amxGetHitPoints__FP5__amxPi                   src/main/stubs16.cpp
+amxSetHitPoints__FP5__amxPi                   src/main/stubs16.cpp
 amxSetPostAction__FP5__amxPi                  src/main/stubs16.cpp
 amxAddDeferedCall__FP5__amxPi                 src/main/stubs16.cpp
 amxCountQuestItems__FP5__amxPi                src/main/stubs16.cpp

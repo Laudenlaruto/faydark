@@ -102,6 +102,81 @@ int queryInventoryItem(char *name, int n);
 void soundStartMusic(char *name, int mode);
 void soundStartDialogStream(int stream, char *name, int mode);
 
+int scriptGetGameState(char *name);
+unsigned short *textGetString(char *key);
+void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
+
+class Vehicle {
+public:
+    void SetHold(int hold);
+};
+
+struct HpObject {
+    char pad000[0xC];
+    int flags;                  // 0xC
+    char pad010[0x230 - 0x10];
+    float hp;                   // 0x230
+};
+
+int amxAddv(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    int v = scriptGetGameState(buf) + params[2];
+    scriptSetGameState(buf, v);
+    return v;
+}
+
+int amxSetInfo(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    hudSetInfoMessage(textGetString(buf), 0xB4, -1, 0);
+    return 0;
+}
+
+int amxHoldVehicle(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    Vehicle *v = (Vehicle *)objectFindObject(buf);
+    if (v)
+        v->SetHold(params[2]);
+    return 0;
+}
+
+int amxGetHitPoints(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    HpObject *o = (HpObject *)objectFindObject(buf);
+    if (!o)
+        return (int)o;
+    if (o->flags & 0x20)
+        return (int)o->hp;
+    return 0;
+}
+
+int amxSetHitPoints(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    HpObject *o = (HpObject *)objectFindObject(buf);
+    if (o->flags & 0x20)
+        o->hp = (float)params[2];
+    return 0;
+}
+
 struct PlayerGold {
     char pad000[0xE8];
     int gold;                   // 0xE8
