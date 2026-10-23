@@ -178,6 +178,17 @@ the source once a whole unit is done and its data is split out.
   counter variable.
 - Stores of the last element of a list entry: try all six source orders (they give 60-75 of 83 matching words).
 
+## More matching notes (run 7)
+
+- **Operand order of a float add/mul**: GCC canonicalises `a + b` and `b + a` to the same code. Routing one operand through
+  an identity inline (`inline float sameFloat(float f) { return f; }`) swaps it: found by the permuter's `inline_fn`
+  (getAttackBonus). Try it first when only a commutative operation has its operands swapped.
+- `tools/permute.py` prints thousands of "internal permuter failure" lines; look for `score = 0` and read only
+  `build/permute/<name>/output-*/source.c` from line ~490 on (the file is padded with blank lines).
+- A language/kind dispatch with two special cases and a default laid out as "case A, case B, default" is a `switch`
+  (compares are emitted 3 then 4 even when case 4 is written first). Separate arms that each make the same call
+  (`if (g == 1) f(0, k); else if ...`) avoid the `movz` selects GCC makes from `a = cond ? c1 : c2`.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

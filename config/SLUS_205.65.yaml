@@ -77,7 +77,7 @@ segments:
       - [0x0017D8, cpp, decomp/item_002]  # decompiled, see config/decompiled.txt
       - [0x001A08, asm, main/item_4]  # 3 funcs
       - [0x003918, cpp, decomp/item_003]  # decompiled, see config/decompiled.txt
-      - [0x0039F0, asm, main/item_5]  # 9 funcs
+      - [0x003AC8, asm, main/item_5]  # 8 funcs
       - [0x007A80, cpp, decomp/item_004]  # decompiled, see config/decompiled.txt
       - [0x008308, asm, main/item_6]  # 1 funcs
       - [0x0083E8, cpp, decomp/item_005]  # decompiled, see config/decompiled.txt

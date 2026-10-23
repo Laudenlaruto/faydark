@@ -186,16 +186,19 @@ int item::getArmorBonus(description *d)
     return armor;
 }
 
-#ifdef NONMATCHING
-// 52/53: final add has operands swapped (add.s f2,f0,f2 in retail); permuter found nothing.
+// An identity function; routing the second operand of the final add through it swaps the operand order.
+inline float sameFloat(float f)
+{
+    return f;
+}
+
 int item::getAttackBonus(description *d)
 {
     float attack = d->entry->attack;
     if (getAttribute(d, 35))
-        attack = getAttribute(d, 35) * D_0047FB08 * attack + attack;
+        attack = getAttribute(d, 35) * D_0047FB08 * attack + sameFloat(attack);
     return (int)attack;
 }
-#endif
 
 void item::getnthPipeString(const unsigned short *s, int n, unsigned short *out)
 {
