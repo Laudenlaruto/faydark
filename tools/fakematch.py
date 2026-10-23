@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Flag "fake matches": code that exists only to steer the compiler.
+
+    tools/fakematch.py [files...]        # default: every src/**/*.cpp and .h
+
+A match must come from source a programmer would plausibly have written. This
+looks for the usual tricks outside `#ifdef NONMATCHING` blocks and exits 1 if
+it finds any. It can't see every trick (see docs/decompiling.md, "Fake
+matches"); it catches the mechanical ones:
+
+  - identity / no-op inline helpers (`inline float same(float f) { return f; }`)
+  - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks
+  - `volatile` or `register` used to steer register allocation
+  - self-assignments (`x = x;`)
+  - asm("...") symbol labels, except for retail names with no C++ spelling yet:
+    compiler-local statics (`vatname.844`) and unnamed data (`trail_00780B00`)
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+CHECKS = [
+    (re.compile(r"\binline\b[^;{()]*\b\w+\s*\(\s*[^,()]*?\b(\w+)\s*\)\s*\{\s*return\s+(?:\(\s*\w[\w\s*&]*\)\s*)?\1\s*;\s*\}", re.S),
+     "identity inline helper (exists only to change code generation)"),
+    (re.compile(r"\bwhile\s*\(\s*0\s*\)"), "`while (0)` wrapper"),
+    (re.compile(r"\bif\s*\(\s*[01]\s*\)"), "`if (0)` / `if (1)` block"),
+    (re.compile(r"\bvolatile\b"), "`volatile` (steers code generation)"),
+    (re.compile(r"\bregister\b"), "`register` (steers register allocation)"),
+    (re.compile(r"(?<![=!<>+\-*/&|^])\b([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;"), "self-assignment"),
+]
+ASM_LABEL = re.compile(r'\basm\s*\(\s*"([^"]+)"\s*\)')
+ALLOWED_LABEL = re.compile(r"(\.\d+(_[0-9A-Fa-f]{8})?|_[0-9A-Fa-f]{8})$")  # local static / unnamed data
+
+
+def strip_comments(text: str) -> str:
+    """Comments and strings blanked out, line numbers kept."""
+    def blank(m):
+        return re.sub(r"[^\n]", " ", m.group(0))
+    text = re.sub(r"/\*.*?\*/", blank, text, flags=re.S)
+    text = re.sub(r"//[^\n]*", blank, text)
+    return text
+
+
+def active_code(text: str) -> str:
+    """The code outside #ifdef NONMATCHING ... #endif (blanked, line numbers kept)."""
+    out, depth = [], 0
+    for line in text.split("\n"):
+        st = line.strip()
+        if depth == 0 and re.match(r"#\s*ifdef\s+NONMATCHING\b", st):
+            depth = 1
+            out.append("")
+            continue
+        if depth:
+            if re.match(r"#\s*if", st):
+                depth += 1
+            elif re.match(r"#\s*endif", st):
+                depth -= 1
+            out.append("")
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
+def check_text(text: str, label: str = "") -> list[str]:
+    raw = text
+    code = active_code(strip_comments(text))
+    found = []
+    for rx, why in CHECKS:
+        for m in rx.finditer(code):
+            line = code.count("\n", 0, m.start()) + 1
+            found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
+    no_comments = active_code(re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S))
+    for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)
+        if not ALLOWED_LABEL.search(m.group(1)):
+            line = no_comments.count("\n", 0, m.start()) + 1
+            found.append(f"{label}{line}: asm(\"{m.group(1)}\") label for a symbol that has a C++ spelling "
+                         "(class static member, method...): declare it properly")
+    return found
+
+
+def main():
+    files = [Path(a) for a in sys.argv[1:]] or sorted(p for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".h", ".c"))
+    found = []
+    for f in files:
+        rel = f.resolve().relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f
+        found += check_text(f.read_text(errors="replace"), f"{rel}:")
+    for x in found:
+        print(x)
+    if found:
+        print(f"{len(found)} fake-match construct(s): rewrite them as plain code, or keep the function in "
+              "#ifdef NONMATCHING with a `// FAKEMATCH: ...` note (see docs/decompiling.md).")
+        sys.exit(1)
+    print("no fake-match constructs found")
+
+
+if __name__ == "__main__":
+    main()

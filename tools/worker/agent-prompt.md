@@ -2,7 +2,7 @@ You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS
 
 ## 0. How your permissions work (read this first)
 Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
-`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit}.py`,
+`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch}.py`,
 `timeout 300 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
 `git status|diff|log|add|commit`, `date`, and `grep`, `ls`, `head`, `tail`, `wc`, `sort`, `uniq`.
 File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and `config/decomp_queue.txt`.
@@ -36,13 +36,15 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 ## 3. Decompile one function at a time
 - `.venv/bin/python tools/show.py <mangled>` shows annotated asm; `.venv/bin/python tools/draft.py <mangled>` gives an m2c draft. Rewrite it as clean C++ with real types and field names.
 - Check with `.venv/bin/python tools/match.py <src file> [name filter]` until it prints `OK`. Apply the matching notes in docs/decompiling.md.
-- When a function is close but stuck (register numbering, operand order, branch-likely), run `.venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero` for up to ~5 minutes (wrap it in `timeout 300`); compare `build/permute/<mangled>/output-*` candidates with the base and apply the useful change.
+- When a function is close but stuck (register numbering, operand order, branch-likely), run `.venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero` for up to ~5 minutes (wrap it in `timeout 300`); compare `build/permute/<mangled>/output-*` candidates with the base and apply the useful change, but only if it is something a programmer would write: permuter output often adds tricks that are fake matches (see below).
 - After ~10 focused attempts plus a permuter try, wrap the function in `#ifdef NONMATCHING` with a one-line reason and move on.
-- String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm or `asm("...")` symbol labels, no byte hacks, no fake matches.
+- String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm, no byte hacks.
+- **No fake matches.** The source must be what a programmer would plausibly have written; it becomes the PC port. Not allowed: identity/no-op helpers or casts that only change code generation (`x + same(y)`), `do { } while (0)` or `if (1)` wrappers, `volatile`/`register` to steer allocation, dummy variables or self-assignments, `asm("symbol")` labels for anything with a C++ spelling (static members, methods; allowed only for retail data with no C++ name yet, like `vatname.844` or `trail_00780B00`). Natural variations are fine: statement and declaration order, which variable holds what, loop forms, `if`/`else` order, a `MIN()`-style ternary. If a function only matches with a trick, keep it in `#ifdef NONMATCHING` with a `// FAKEMATCH: <the trick>` note and don't list it. See "Fake matches" in docs/decompiling.md.
 - For each function that prints `OK`, add `<mangled name> <source file>` to `config/decompiled.txt`.
 
 ## 4. Commit after every matched function
 The run can be stopped at any moment (the quota cap stops it without warning), and uncommitted work is not kept. So after each function that prints `OK`:
+- `.venv/bin/python tools/fakematch.py <the files you changed>` must print `no fake-match constructs found`: fix what it reports in those files (including older code there, e.g. `asm("...")` labels in a stubs file you move functions out of).
 - add it to `config/decompiled.txt`, then `.venv/bin/python configure.py --split > build/configure.log 2>&1` and `.venv/bin/ninja` (about 30 s): it must print `OK: ... matches SLUS_205.65`. If not, remove that entry again and leave the function in `#ifdef NONMATCHING`; never commit a non-matching build.
 - `git add src docs config` (configure.py regenerates `config/SLUS_205.65.yaml`; commit it together with `config/decompiled.txt`) and `git commit` with a message like "Decompile <function> (<unit>)", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`. Commit a NONMATCHING draft the same way once you move on from it.
 - When a unit is finished, and before {{DEADLINE}}: `.venv/bin/python tools/progress.py`, update `config/decomp_queue.txt` (mark the unit `done` when every function was attempted) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md). Commit that too.

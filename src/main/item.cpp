@@ -186,19 +186,18 @@ int item::getArmorBonus(description *d)
     return armor;
 }
 
-// An identity function; routing the second operand of the final add through it swaps the operand order.
-inline float sameFloat(float f)
-{
-    return f;
-}
-
+#ifdef NONMATCHING
+// FAKEMATCH: matches only when the second operand of the final add goes through an identity
+// inline (`sameFloat(attack)`), which swaps the add's operand order; written plainly, the two
+// add.s operands come out in the opposite order. Needs a natural way to get retail's order.
 int item::getAttackBonus(description *d)
 {
     float attack = d->entry->attack;
     if (getAttribute(d, 35))
-        attack = getAttribute(d, 35) * D_0047FB08 * attack + sameFloat(attack);
+        attack = getAttribute(d, 35) * D_0047FB08 * attack + attack;
     return (int)attack;
 }
+#endif
 
 void item::getnthPipeString(const unsigned short *s, int n, unsigned short *out)
 {
@@ -687,7 +686,7 @@ inline int attrOf(item::description *d, short *w, int type, int k = 0)
 }
 
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (794/1432, size 0x179c vs 0x17a0; case 0x14 calls the plain (getAttribute) like retail and mn needs sameFloat,
+// NONMATCHING (794/1432, size 0x179c vs 0x17a0; case 0x14 calls the plain (getAttribute) like retail; an identity inline on mn (a fake match, not allowed) would fix one add order,
 // while sameFloat on mx merges the case tails differently and drops the score to 225): the semantics follow the asm (both jump tables, constants, call order).
 // In the weapon half retail's inlined attribute loops compare through `w[16 + 4 * i]` (w = &d->quantity, i.e. d + 4) and read
 // the value through `d + i * 8` (no offset induction variable); attrOf mimics that exactly (the plain getAttribute from item.h
@@ -786,7 +785,7 @@ int item::getValue(description *d)
                 break;
             }
             case 0x14:
-                mn = (getAttribute)(d, 0x14) * D_0047FAA4 * mn + sameFloat(mn);
+                mn = (getAttribute)(d, 0x14) * D_0047FAA4 * mn + mn;
                 mx = (getAttribute)(d, 0x14) * D_0047FAA8 * mx + mx;
                 break;
             }
@@ -875,7 +874,7 @@ int item::getValue(description *d)
             BONUS(30, D_0047FAF8, 80.0f);
             break;
         case 37:
-            value = getAttribute(d, 37) * D_0047FAFC * value + sameFloat(value);
+            value = getAttribute(d, 37) * D_0047FAFC * value + value;
             break;
         }
     }

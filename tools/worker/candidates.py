@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from gcc2_demangle import demangle  # noqa: E402
 from match import ORIG, disasm  # noqa: E402
+from fakematch import check_text as fake_constructs  # noqa: E402
 from permute import file_scope_declarations  # noqa: E402
 
 PY = str(ROOT / ".venv" / "bin" / "python")
@@ -58,7 +59,10 @@ MAX_DECLS = 20000
 SYSTEM = """You are decompiling the PS2 game Champions of Norrath back to C++.
 The C++ must compile, with Sony's ee-gcc 2.96 at -O2 -G8 -ffast-math (GCC 2 C++ ABI, MIPS R5900),
 to exactly the same machine code as the original function: same instructions, same registers,
-same order. Write natural C++ a 2003 game programmer would have written.
+same order. Write natural C++ a 2003 game programmer would have written: no fake matches,
+i.e. no code that exists only to steer the compiler (identity/no-op helpers or casts,
+do { } while (0) or if (1) wrappers, volatile or register, dummy variables, self-assignments).
+Those answers are rejected even if they match.
 
 Reply with exactly one ```cpp code block containing the function definition, preceded only by
 any NEW declarations it needs (types with fields at the right offsets, extern globals, prototypes)
@@ -278,6 +282,9 @@ def check(name: str, code: str, src_rel: str | None):
     code = re.sub(r"^\s*#\s*include\b.*$", "", code, flags=re.M)  # models add them; the scope is given
     if re.search(r"\basm\s*\(|__asm__", code):
         return {"status": "rejected", "detail": "no inline asm or asm() labels allowed"}
+    fakes = fake_constructs(code, "line ")
+    if fakes:
+        return {"status": "rejected", "detail": "fake-match constructs are not allowed (write plain code):\n" + "\n".join(fakes)}
     pre = prelude(src_rel)
     stem = "cand_" + uuid.uuid4().hex[:10]
     WORK.mkdir(parents=True, exist_ok=True)

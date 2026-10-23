@@ -19,6 +19,8 @@
       "Bash(.venv/bin/python tools/progress.py:*)",
       "Bash(.venv/bin/python tools/unit.py)",
       "Bash(.venv/bin/python tools/unit.py:*)",
+      "Bash(.venv/bin/python tools/fakematch.py)",
+      "Bash(.venv/bin/python tools/fakematch.py:*)",
       "Bash(.venv/bin/python tools/symbol_map.py:*)",
       "Bash(.venv/bin/ninja:*)",
       "Bash(tools/ee-cc:*)",

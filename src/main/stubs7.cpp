@@ -239,10 +239,7 @@ void worldSetFarClip(float f)
 void engineSetBlur(int v)
 {
     int a = 128 - v;
-    if (a < compositeAlpha)
-        compositeAlpha = a;
-    else
-        compositeAlpha = compositeAlpha;
+    compositeAlpha = a < compositeAlpha ? a : compositeAlpha;  // MIN()
 }
 
 void engineSetScreenColor(int r, int g, int b, int a)

@@ -67,8 +67,9 @@ data, which holds the same bytes. So switches, float constants and casts to
    `tools/permute.py <src file> <mangled name> -j 8 --stop-on-zero`, which runs
    decomp-permuter on the function (C++ is handled with `PERM_PRETEND` typedefs
    plus the real header prepended at compile time; it compiles with the build's
-   flags and the `cvt.w.s` rewrite). Winners can be odd but valid, e.g. a
-   `do { ... } while (0)` around an `if`, which changes GCC's branch layout; winners land in
+   flags and the `cvt.w.s` rewrite). Only take a winner's change if it is
+   something a programmer would write (see "Fake matches" below); permuter
+   output often adds tricks that don't qualify; winners land in
    `build/permute/<name>/output-*`.
 3. When it says `OK`, add the function to `config/decompiled.txt`
    (`<mangled name> <source file>`). Functions that don't match yet stay in the
@@ -80,6 +81,30 @@ data, which holds the same bytes. So switches, float constants and casts to
 String literals stay in the disassembled data for now and are referenced as
 `extern const char D_xxxxxxxx[];` with the text in a comment; they move into
 the source once a whole unit is done and its data is split out.
+
+## Fake matches (not allowed)
+
+A match has to come from source a programmer would plausibly have written: that
+is what makes this source usable for the PC port. Code that exists only to steer
+the compiler is a *fake match* and is not accepted:
+
+- identity or no-op helpers and casts (`inline float same(float f) { return f; }`,
+  `x + same(y)`), extra parentheses or blocks that exist only for the compiler;
+- `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks;
+- `volatile` or `register` to steer register allocation;
+- dummy variables, self-assignments (`x = x;`), meaningless temporaries;
+- `asm("symbol")` labels for anything that has a C++ spelling (class static
+  members are `class map { static int revealed; };`, methods are methods).
+  Allowed only for retail data with no C++ name yet: compiler-local statics
+  (`vatname.844`) and unnamed data (`trail_00780B00`), with a comment.
+
+Natural variations are fine and often needed: declaration and statement order,
+which variable holds what, `for` vs `while`, index vs pointer loops, `if`/`else`
+order, splitting a computation into named steps, the `MIN()`-style ternary.
+
+`tools/fakematch.py [files]` flags the mechanical cases. A function that only
+matches with a trick stays in `#ifdef NONMATCHING` with a
+`// FAKEMATCH: <the trick>` note, so it can be revisited.
 
 ## Matching notes for this compiler (learned on the resource unit)
 
