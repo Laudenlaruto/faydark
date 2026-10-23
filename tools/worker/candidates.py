@@ -88,10 +88,15 @@ class Repo:
         self.stamp = stamp
         smap = load_json(files[0], {"files": []})
         self.funcs = {}  # mangled -> info
+        seen = defaultdict(int)
         for f in smap["files"]:
             for fn in f["functions"]:
+                seen[fn["name"]] += 1
                 self.funcs.setdefault(fn["name"], {"unit": f["file"], "pretty": fn["pretty"],
                                                    "addr": fn["addr"], "size": fn["size"]})
+        # names that exist in several units (file-local statics, compiler-generated
+        # __static_initialization_and_destruction_0...) can't be told apart by name
+        self.ambiguous = {n for n, c in seen.items() if c > 1}
         self.done = {}
         for line in files[1].read_text().splitlines():
             parts = line.split()
@@ -211,14 +216,16 @@ def tasks(q) -> list:
     matched_any = {r["function"] for r in results() if r.get("status") == "match"}
     if mode == "benchmark":
         seed = q.get("seed", "1")
-        pool = [f for f in REPO.done if f in REPO.funcs and lo <= REPO.funcs[f]["size"] <= hi]
+        pool = [f for f in REPO.done if f in REPO.funcs and lo <= REPO.funcs[f]["size"] <= hi
+                and f not in REPO.ambiguous]
         pool.sort(key=lambda f: hashlib.sha1(f"{seed}:{f}".encode()).hexdigest())
         pool = [f for f in pool if f not in finished]
     else:
         order = {u: i for i, u in enumerate(REPO.queue)}
         pool = [f for f, i in REPO.funcs.items()
                 if f not in REPO.done and f not in matched_any and f not in finished
-                and lo <= i["size"] <= hi and not f.startswith("_GLOBAL_")]
+                and lo <= i["size"] <= hi and f not in REPO.ambiguous
+                and not f.startswith(("_GLOBAL_", "__static_initialization"))]
         pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))
     return [task_for(f, mode) for f in pool[:n]]
 

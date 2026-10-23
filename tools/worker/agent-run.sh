@@ -192,7 +192,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
 
 while one_run; do
   if ! weekly_gate; then
-    echo "weekly throttle: $(cat "$REASON"); next run after $(date -d "@$(cat "$UNTIL")")" >> "$LOG"
+    echo "quota gate: $(cat "$REASON"); next run after $(date -d "@$(cat "$UNTIL")")" >> "$LOG"
     break
   fi
   sleep 60   # log files are named by the minute
