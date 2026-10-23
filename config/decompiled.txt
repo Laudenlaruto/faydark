@@ -543,6 +543,11 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+amxPlayersLoaded__FP5__amxPi                  src/main/stubs16.cpp
+gameCheckPlayerAlive__Fv                      src/main/stubs16.cpp
+netGetNmConnectedPartners__Fv                 src/main/stubs16.cpp
+MCA_Init__Fv                                  src/main/stubs11.cpp
+MC_NewGame__Fi                                src/main/stubs11.cpp
 amxAddv__FP5__amxPi                           src/main/stubs16.cpp
 amxSetInfo__FP5__amxPi                        src/main/stubs16.cpp
 amxHoldVehicle__FP5__amxPi                    src/main/stubs16.cpp

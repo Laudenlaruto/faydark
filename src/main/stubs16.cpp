@@ -178,12 +178,35 @@ int amxSetHitPoints(__amx *amx, int *params)
 }
 
 struct PlayerGold {
-    char pad000[0xE8];
+    char pad000[0xAC];
+    float hp;                   // 0xAC
+    char pad0B0[0xE8 - 0xB0];
     int gold;                   // 0xE8
-    char pad0EC[0x5DB0 - 0xEC];
+    char pad0EC[0x5570 - 0xEC];
+    void *creature;             // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
 };
 extern PlayerGold player[];
 extern int nmPlayers;
+
+int amxPlayersLoaded(__amx *amx, int *params)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (player[i].creature)
+            return 1;
+    }
+    return 0;
+}
+
+int gameCheckPlayerAlive()
+{
+    int n = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        if (player[i].hp > 0.0f)
+            n++;
+    }
+    return n;
+}
 
 int amxSetPostAction(__amx *amx, int *params)
 {
@@ -257,7 +280,8 @@ struct NetPartner {
     int contact;                // 0x44D0
     char isLocal;               // 0x44D4
     char disconnected;          // 0x44D5
-    char pad44D6[0x44E0 - 0x44D6];
+    char f44D6;                 // 0x44D6
+    char pad44D7[0x44E0 - 0x44D7];
 };
 
 struct PadBlank {
@@ -297,6 +321,16 @@ int netPlayerIsConnected(int i)
     if (i >= nmPartners)
         return 0;
     return partners[i].disconnected == 0;
+}
+
+int netGetNmConnectedPartners()
+{
+    int n = 0;
+    for (int i = 0; i < nmPartners; i++) {
+        if (!partners[i].disconnected && !partners[i].f44D6)
+            n++;
+    }
+    return n;
 }
 
 void netClearContact()

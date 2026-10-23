@@ -43,6 +43,70 @@ void stopCardQuery();
 void newMode(int mode, int keep);
 void pushPause();
 
+extern int clearBytes;
+extern int queueEnd;
+extern int queueStart;
+extern int checkResults;
+extern int lastDirCount;
+extern int MCA_FileOpen;
+extern char nullBuff[];
+extern int actionCoolOff;
+extern int curPlaySeconds;
+extern int delayCount;
+extern char MC_SavingOrLoading;
+extern int curAct;
+extern char D_00474CC8[];
+
+void resetQuickLoad();
+void MC_ResetRamSlot();
+void MC_SetNewAct(int act);
+int engineTaskActive(char *name);
+void jumpGateHubReset(int act);
+
+void MCA_Init()
+{
+    clearBytes = -1;
+    queueEnd = 0;
+    queueStart = 0;
+    checkResults = 0;
+    lastDirCount = 0;
+    MCA_Port = 0;
+    MCA_Slot = 0;
+    MCA_FileOpen = 0;
+    MCA_ClearInfo();
+    memset(nullBuff, 0, 0x4000);
+}
+
+void MC_NewGame(int fresh)
+{
+    delayCount = -1;
+    errorCondition = 0;
+    actionCoolOff = 0;
+    curPlaySeconds = 0;
+    resetQuickLoad();
+    if (fresh == 0)
+        MC_SetNewAct(0);
+    MC_ResetRamSlot();
+}
+
+#ifdef NONMATCHING
+// 18/20: epilogue restores s0 before ra (retail: ra, then s0)
+void MC_SetNewAct(int act)
+{
+    if (!MC_SavingOrLoading) {
+        if (engineTaskActive(D_00474CC8)) {
+            curAct = act;
+        } else {
+            MC_ResetRamSlot();
+            jumpGateHubReset(act);
+            curAct = act;
+        }
+    } else {
+        curAct = act;
+    }
+}
+#endif
+
 void MC_ByteCopy(void *dst, void *src, int n)
 {
     for (int i = 0; i < n; i++)
