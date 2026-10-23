@@ -787,3 +787,4 @@ resetMenu__FP12screenStruct                   src/main/stubs7.cpp
 _localeconv_r                                 src/main/stubs6.cpp
 _getpid_r                                     src/main/stubs6.cpp
 __default_unexpected__Fv                      src/main/stubs6.cpp
+__wrap_calloc                                 src/main/mem.cpp

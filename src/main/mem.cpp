@@ -287,20 +287,15 @@ void __wrap_free(void *p)
     return memFree(p);
 }
 
-#ifdef NONMATCHING
-// 1/29: retail copies both arguments (move v1,a0; move v0,a1) before the multiply and tests the flag in a2.
 void *__wrap_calloc(int n, int size)
 {
-    int a = n;
-    int b = size;
-    int total = a * b;
     if (!enableMallocWrapper)
         return calloc(n, size);
+    int total = n * size;
     void *p = memAlloc(total, (char *)D_00483B10);
     memset(p, 0, total);
     return p;
 }
-#endif
 
 char *__wrap_strdup(const char *s)
 {
