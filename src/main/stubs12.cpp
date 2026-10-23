@@ -93,6 +93,17 @@ int convertEnd(int v)
 }
 #endif
 
+class DoorSecret : public GameObject {
+public:
+    void msg_trigger(int id);
+};
+
+void DoorSecret::msg_trigger(int id)
+{
+    if (flags & 0x100000)
+        vfn13(0);
+}
+
 void MissileTrap::msg_trigger(int on)
 {
     if (on)
