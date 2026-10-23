@@ -92,6 +92,20 @@ namespace item {
         bool compareToItem(description *other);
     };
 
+    // An entry of a generated item list (0x48 bytes: the start of a description).
+    struct listEntry {
+        itemTableEntry *entry;  // 0x00
+        short quantity;         // 0x04
+        short pad06;
+        long long flags;        // 0x08
+        char pad10[0x38];
+    };
+
+    struct list {
+        listEntry items[64];
+        int count;              // 0x1200
+    };
+
     struct pic {
         short id;
         unsigned short offset;  // 0x02: sector offset in piccache.dat
@@ -165,6 +179,9 @@ namespace item {
     void setupHalo(description *d, float size);
     void dropItem(Point3 pos, char *name);
     int findAndStripGender(unsigned short *s);
+    void makeRandomPotion(description *d);
+    void createRandom(description *d, int level, int a, int b, int c);
+    void createUniqueRandom(list *l, int level, int unused, int c);
     void pack(description *d);
     void unpack(description *d);
     void getPicName(char *out, int size, description *d);
@@ -175,6 +192,16 @@ namespace item {
 
 extern int drawFrameNm;
 extern char language;
+extern int gameDifficulty;
+extern float worldDifficulty;
+extern unsigned int syncRandState;
+
+// Next 16-bit value of the synchronised random generator.
+inline int syncRand()
+{
+    syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
+    return syncRandState >> 16;
+}
 int ustrlen(unsigned short *s);
 
 extern "C" int atoi(const char *);
@@ -184,6 +211,26 @@ extern const char D_00454300[];  // "piccache.hdr"
 extern const char D_00454310[];  // "picCache header"
 extern const char D_00454320[];  // "piccache.dat"
 extern const char D_00454330[];  // "equipmnt.lmp"
+// Potion names (makeRandomPotion)
+extern const char D_0045E440[];  // "leshealingpotion"
+extern const char D_0045E458[];  // "smallhealpotion"
+extern const char D_0045E468[];  // "minorhealpotion"
+extern const char D_0045E478[];  // "healingpotion"
+extern const char D_0045E488[];  // "largehealpotion"
+extern const char D_0045E4A8[];  // "greathealpotion"
+extern const char D_0045E4C8[];  // "exhealingpotion"
+extern const char D_0045E4D8[];  // "gianthealpotion"
+extern const char D_0045E4F8[];  // "fullhealpotion"
+extern const char D_0045E518[];  // "lesrejuvpotion"
+extern const char D_0045E528[];  // "smallrejuvpotion"
+extern const char D_0045E540[];  // "minorrejuvpotion"
+extern const char D_0045E558[];  // "rejuvpotion"
+extern const char D_0045E578[];  // "largerejuvpotion"
+extern const char D_0045E5A0[];  // "greatrejuvpotion"
+extern const char D_0045E5D0[];  // "exrejuvpotion"
+extern const char D_0045E5F0[];  // "giantrejuvpotion"
+extern const char D_0045E618[];  // "fullrejuvpotion"
+extern const char D_0045E640[];  // "recallpotion"
 extern const char D_004606E8[];  // "pic_dagger1.tex"
 extern const char D_004606F8[];  // "compbow_shot.anm"
 
@@ -228,6 +275,9 @@ extern const float D_0047FB08;  // 0.01f (getAttackBonus)
 extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
 extern const float D_0047FB44; // 10.0f / 13.0f (getWeight)
 extern const float D_0047FB48;  // 0.01f (getWeight)
+extern const float D_0047FB38;  // makeRandomPotion: difficulty weight
+extern const float D_0047FB3C;  // makeRandomPotion: mana roll scale
+extern const float D_0047FB40;  // makeRandomPotion: health roll scale
 extern const float D_0047FB4C;  // setupHalo: per-level glow step
 extern const float D_0047FB50;  // setupHalo: glow base
 
