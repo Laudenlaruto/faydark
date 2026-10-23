@@ -687,10 +687,12 @@ inline int attrOf(item::description *d, short *w, int type, int k = 0)
     return 0;
 }
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (330/1432, size 0x17c0 vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
-// attrOf walks a `short *` over the attribute types like retail's inlined loops (the plain getAttribute from item.h gives
-// 76/1432: it adds a second, offset induction variable). Still different: ours hoists `w + 32` into s0 once where retail
-// repeats `addiu v1,s0,32` per loop, `d` / `d + 4` land in s1/s2 (retail s1/s0), and min/max sit in f6/f5 not f5/f4.
+// NONMATCHING (313/1432, size 0x1884 vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// In the weapon half retail's inlined attribute loops walk a pointer and read the value through `d + i * 8` (no offset
+// induction variable); attrOf mimics that with a `short *` (plain getAttribute from item.h gives 76/1432 there), but ours
+// hoists `w + 32` into a callee-saved register once where retail repeats `addiu v1,s0,32` per loop, so d / d + 4 / w + 32
+// take s0-s2 in another order. The price half uses the plain getAttribute; attribute types 0-4 and 13 evaluate it twice in
+// retail (a discarded first loop), which the `getAttribute(d, T);` statements reproduce; min/max sit in f6/f5, not f5/f4.
 // Gold value of an item: a fixed price, or a formula over the base damage (weapons) / armor / magic attributes.
 int item::getValue(description *d)
 {
@@ -783,22 +785,28 @@ int item::getValue(description *d)
         base = 5.0f;
     }
 
+#undef getAttribute
     value = powf(base, D_0047FAB4);
     for (j = 0; j < 4; j++) {
         switch (d->attributes[j].type) {
         case 0:
+            getAttribute(d, 0);
             value += powf(getAttribute(d, 0), D_0047FAB8);
             break;
         case 1:
+            getAttribute(d, 1);
             value += powf(getAttribute(d, 1), D_0047FABC);
             break;
         case 2:
+            getAttribute(d, 2);
             value += powf(getAttribute(d, 2), D_0047FAC0);
             break;
         case 3:
+            getAttribute(d, 3);
             value += powf(getAttribute(d, 3), D_0047FAC4);
             break;
         case 4:
+            getAttribute(d, 4);
             value += powf(getAttribute(d, 4), D_0047FAC8);
             break;
         case 5:
@@ -843,6 +851,7 @@ int item::getValue(description *d)
             break;
         case 13:
             if (d->entry->category != 1) {
+                getAttribute(d, 13);
                 value += powf(getAttribute(d, 13), D_0047FAEC);
                 break;
             }
