@@ -7,7 +7,7 @@
 The plan's 7-day window is shared with interactive use, so the agent spreads
 it over the week instead of burning it in two days: a run may start only while
     7-day utilization <= min(WEEKLY_CAP, fraction of the week elapsed + WEEKLY_MARGIN)
-(defaults 0.85 and 0.10, from the environment), and not while the 5-hour
+(defaults 0.90 and 0.10, from the environment), and not while the 5-hour
 window is at SESSION_CAP (0.80) or more (tools/worker/session_watch.py stops
 runs there). Utilization comes from the newest `rate_limit_event` in the
 agents' event streams, i.e. as of the last run.
@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 WEEK = 7 * 86400
-CAP = float(os.environ.get("WEEKLY_CAP", "0.85"))
+CAP = float(os.environ.get("WEEKLY_CAP", "0.90"))
 MARGIN = float(os.environ.get("WEEKLY_MARGIN", "0.10"))
 SESSION_CAP = float(os.environ.get("SESSION_CAP", "0.80"))
 

@@ -31,7 +31,7 @@ and pushes. The plan's quota is shared with interactive use, so:
 - a run is stopped when the 5-hour window reaches 80% (`SESSION_CAP`), and the
   next one waits for that window's reset;
 - no run starts while the 7-day window is used faster than an even pace + 10%,
-  or above 85% (`WEEKLY_CAP`, `WEEKLY_MARGIN`).
+  or above 90% (`WEEKLY_CAP`, `WEEKLY_MARGIN`).
 Set these on the crontab line to tune them. `build/.agent.limited-until` and
 `.agent.limited-reason` say when and why the runner waits. Unverified work of an
 interrupted run is saved in `build/agent-leftovers/` and the next run is told
