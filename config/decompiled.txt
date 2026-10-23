@@ -421,3 +421,16 @@ coreStartSwitchScene__Fi                      src/main/stubs3.cpp
 getRunSpeed__6Spider                          src/main/stubs3.cpp
 getWalkSpeed__6Spider                         src/main/stubs3.cpp
 hasShield__6Goblin                            src/main/stubs3.cpp
+msg_save__7TriggerPc                          src/main/trigger.cpp
+msg_save__9GeneratorPc                        src/main/generator.cpp
+msg_save__10DoorSecretPc                      src/main/savestubs.cpp
+msg_save__11FloorSwitchPc                     src/main/savestubs.cpp
+msg_save__12FallPlatformPc                    src/main/savestubs.cpp
+msg_save__7CounterPc                          src/main/savestubs.cpp
+msg_load__7CounterPc                          src/main/savestubs.cpp
+msg_save__4GoldPc                             src/main/savestubs.cpp
+msg_load__4GoldPc                             src/main/savestubs.cpp
+msg_save__7ShooterPc                          src/main/savestubs.cpp
+msg_save__5TorchPc                            src/main/savestubs.cpp
+msg_save__8AutoPropPc                         src/main/savestubs.cpp
+msg_save__13AutoContainerPc                   src/main/savestubs.cpp

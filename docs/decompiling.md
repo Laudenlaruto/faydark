@@ -125,6 +125,25 @@ the source once a whole unit is done and its data is split out.
   to a local force reloads of the source Point3, which is how retail's reloads appear).
 - Prefer early `return 0/1` over a `result` variable when retail sets `v0` in branch delay slots.
 
+## More matching notes (run 4)
+
+- **Save/load helpers** (`msg_save(char *buf)` returning bytes written): advance the *parameter* and subtract a
+  saved copy: `char *start = buf; *(int *)buf = x; buf += 4; return buf - start;`. Advancing a copy instead lets
+  GCC fold the result to a constant. For `msg_load` write the increment first and read `((int *)buf)[-1]`.
+  Loads that are stored into a narrower field (sb/sh) come out as `lbu/lhu` here but `lb/lw/lh` in retail: still open.
+- **GCC 2 vtable slots**: the byte offset of virtual number `i` (0-based) is `8 * (i + 1)`; a call through slot
+  `s` is `lw v0,0x48(this); addiu v0,v0,s; lh a0,0(v0); lw v1,4(v0); jalr v1; addu a0,this,a0`. Skills keep their
+  vptr at `this+0x60`.
+- **`div`/`divu` blocked**: retail has no zero-divisor check (`beqzl/break 7`); tools/eecc.py's `DEFAULT_CFLAGS`
+  does not pass `-mno-check-zero-division`, so functions with integer `/` or `%` do not match until it does.
+- **Store runs**: with N independent stores the emitted order is a fixed permutation of the source order (6 stores:
+  emission = source [0,5,1,4,2,3]); when stuck, try the other orders of stores that share a register.
+- **Function-local statics / compiler-named data**: `extern int x asm("complainFrame.672");` links to the retail
+  symbol. Static members are `_3map$revealed`-style symbols.
+- **One-liners**: `grep -A3 "^glabel NAME" asm/main -r` shows the whole body of a 8-byte function in the `jr ra`
+  delay slot (see docs/progress-log.md, run 4 part 10); `grep "type:func size:0x8$" config/symbol_addrs.txt`
+  lists ~1000 of them.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

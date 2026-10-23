@@ -9,25 +9,27 @@ int Trigger::objectInside(GameObject *o)
     return inside;
 }
 
-#ifdef NONMATCHING
-// 0/9 each (msg_save, msg_load): retail keeps the running pointer in a1 and returns `a1 - start` (move v0,a1;
-// addiu a1,a1,4 ...; subu v0,a1,v0); GCC folds our version to a constant 5.
+// Advance the buffer parameter itself and subtract a saved copy; advancing a copy lets GCC fold the result to 5.
 int Trigger::msg_save(char *buf)
 {
-    char *p = buf;
-    *((int *)p)++ = delay;
-    *p++ = state;
-    return p - buf;
+    char *start = buf;
+    *(int *)buf = delay;
+    buf += 4;
+    *buf = state;
+    buf += 1;
+    return buf - start;
 }
 
+#ifdef NONMATCHING
+// 8/9: retail loads the byte with lb, ours narrows it to lbu (combine drops the sign extension before the sb).
 int Trigger::msg_load(char *buf)
 {
-    char *p = buf;
-    delay = *(int *)p;
-    p += 4;
-    state = *p;
-    p += 1;
-    return p - buf;
+    char *start = buf;
+    buf += 4;
+    delay = ((int *)buf)[-1];
+    buf += 1;
+    state = buf[-1];
+    return buf - start;
 }
 #endif
 

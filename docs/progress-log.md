@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 11): msg_save/msg_load recipe (src/main/savestubs.cpp)
+- Solved the "pointer folds to a constant" problem of msg_save: advance the parameter, subtract a saved copy
+  (see docs/decompiling.md). Matched 13 msg_save/msg_load (Trigger, Generator, DoorSecret, FloorSwitch,
+  FallPlatform, Counter x2, Gold x2, Shooter, Torch, AutoProp, AutoContainer) and 22 flag/constant functions in
+  stubs3.cpp. NONMATCHING: Trigger/Generator/FloorSwitch/FallPlatform/Shooter::msg_load (retail loads full width
+  before the narrow store, GCC narrows to lbu/lhu).
+
 ## 2026-10-23 (run 4, part 10): tiny stubs and accessors (src/main/stubs.cpp, monsterdraw.cpp, ...)
 - Matched 45: 8-byte accessors/stubs found with `grep "type:func size:0x8$" config/symbol_addrs.txt` (there are
   ~1000 of them): amx natives returning a global, setters, empty `P_Push`-style stubs; monster `msg_draw`

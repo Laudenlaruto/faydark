@@ -34,25 +34,25 @@ void Generator::setState(int s)
     state = s;
 }
 
-#ifdef NONMATCHING
-// see Trigger::msg_save: retail returns `a1 - start` without folding it to 8
 int Generator::msg_save(char *buf)
 {
-    char *p = buf;
-    *(int *)p = state;
-    p += 4;
-    *(int *)p = saved;
-    p += 4;
-    return p - buf;
+    char *start = buf;
+    *(int *)buf = state;
+    buf += 4;
+    *(int *)buf = saved;
+    buf += 4;
+    return buf - start;
 }
 
+#ifdef NONMATCHING
+// 8/9: retail keeps the full-width lw before the sh, ours narrows it to lhu.
 int Generator::msg_load(char *buf)
 {
-    char *p = buf;
-    state = *(int *)p;
-    p += 4;
-    saved = *(int *)p;
-    p += 4;
-    return p - buf;
+    char *start = buf;
+    buf += 4;
+    state = ((int *)buf)[-1];
+    buf += 4;
+    saved = ((int *)buf)[-1];
+    return buf - start;
 }
 #endif
