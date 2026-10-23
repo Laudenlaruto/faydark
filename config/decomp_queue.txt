@@ -42,10 +42,10 @@ todo  main/GutChunk                              91   76456
 todo  main/CloudGiant                            12   12432
 todo  main/Demon                                  9    6432
 todo  main/LavaMonster                           14   11952
-todo  main/Cat                                   10    2992
+wip   main/Cat                                  10    2992
 todo  main/Badger                                 5    3952
 todo  main/Critter                                9    6928
-todo  main/Generator                              7    1928
+wip   main/Generator                             7    1928
 todo  main/Scorpion                               5    3520
 todo  main/Soul                                  12    8520
 todo  main/Ulthork                                6    4760

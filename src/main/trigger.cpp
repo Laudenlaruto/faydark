@@ -15,10 +15,8 @@ int Trigger::objectInside(GameObject *o)
 int Trigger::msg_save(char *buf)
 {
     char *p = buf;
-    *(int *)p = delay;
-    p += 4;
-    *p = state;
-    p += 1;
+    *((int *)p)++ = delay;
+    *p++ = state;
     return p - buf;
 }
 

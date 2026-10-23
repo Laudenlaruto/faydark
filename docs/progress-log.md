@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 4): Cat and Generator started (src/main/cat.cpp, generator.cpp)
+- Matched 4: Cat::readyToSwitch, Cat::msg_collision, Generator::msg_trigger (calls `Creature::msg_trigger`
+  non-virtually), Generator::setState (switch with explicit `case 0..4,6,7: break;` labels so GCC builds the
+  jump table over 0..10; cases 5,8,9,10 reload `state`).
+- NONMATCHING: Cat::addTurnAnimation 42/45 (register of the 1.0f clamp constant), Generator::msg_save/load
+  (same pointer-folding problem as Trigger::msg_save; `*((int*)p)++` and reference helpers did not help).
+- GameObject vtable: index 21 is `turnToFace` (0xB0), index 22 `setState(int)` (0xB8).
+- Not attempted: Cat::switchToRun/switchToWalk (AnimationState copy), msg_run/msg_draw/ctors.
+
 ## 2026-10-23 (run 4, part 3): Trigger unit (src/main/trigger.cpp, trigger.h)
 - Matched 3: Trigger::objectInside (`int inside = 0; if (a && b && c && d) inside = 1;` with direct member
   reads, no float locals), TriggerParams::msg_trigger, PushTrigger::msg_poke.

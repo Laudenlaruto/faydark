@@ -134,7 +134,7 @@ void Creature::stun(int duration)
 {
     if (state != 10) {
         this->stunEnd = stunStart + duration;
-        vfn21(9);
+        setState(9);
     }
 }
 
@@ -173,7 +173,7 @@ void sleepMonster(GameObject *o)
             if (!c->processing) {
                 c->processing = (unsigned char)c->processing | 0x10;
                 if (c->state != 10)
-                    c->vfn21(0);
+                    c->setState(0);
                 listDestroy(&c->enemies);
             }
         }
@@ -219,7 +219,7 @@ void Creature::setAnimEventFlagsResMap(resourceMap *map, int anim, float t0, int
 int Creature::steerAndRouteToEnemy()
 {
     if (!enemies.first)
-        vfn21(0);
+        setState(0);
     else
         return steerAndRouteToPosition(enemies.first->object->pos);
 }
@@ -227,7 +227,7 @@ int Creature::steerAndRouteToEnemy()
 int Creature::smartWander()
 {
     if (steerAndRouteToPosition(wanderTarget))
-        vfn21(0);
+        setState(0);
     if (routeCount >= 4) {
         resetRouting();
         wanderTarget = getSmartRandomDestination(300);

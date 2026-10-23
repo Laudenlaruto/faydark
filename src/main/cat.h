@@ -1,0 +1,32 @@
+// Cat (main/Cat): a Creature with a run/walk animation blend and a turn lean.
+#ifndef CAT_H
+#define CAT_H
+
+#include "creature.h"
+
+class Cat : public Creature {
+public:
+    char pad380[0x3C4 - 0x380];
+    int running;                // 0x3C4: 1 while in the run state
+    char pad3C8[0x3D0 - 0x3C8];
+    int leanInt;                // 0x3D0: lean as fixed point
+    float lean;                 // 0x3D4
+    float leanVel;              // 0x3D8
+
+    // fields of the embedded AnimationState (0x120)
+    char &animMode() { return animation[0x124 - 0x120]; }
+    float &walkWeight() { return *(float *)(animation + 0x170 - 0x120); }
+    float &runWeight() { return *(float *)(animation + 0x190 - 0x120); }
+
+    int readyToSwitch();
+    void addTurnAnimation();
+    void msg_collision(GameObject *other);
+    void switchToRun();
+};
+
+extern const float D_00480CB4;
+extern const float D_00480CB8;
+extern const float D_00480CBC;
+extern const float D_00480CC0;
+
+#endif

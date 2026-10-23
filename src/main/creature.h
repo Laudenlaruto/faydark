@@ -102,7 +102,7 @@ public:
     virtual void vfn19();
     virtual void vfn19b();
     virtual int turnToFace(int what, Point3 target);    // vtable slot 0xB0
-    virtual void vfn21(int arg);                        // vtable slot 0xB8
+    virtual void setState(int state);                   // vtable slot 0xB8
 
     void genericMove(Point3 delta, GameObject *other);
     char *findTagString(char *key, int index);

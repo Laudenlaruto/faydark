@@ -209,10 +209,16 @@ segments:
       - [0x0E6B30, asm, main/CloudGiant]  # 12 funcs
       - [0x0E9BC0, asm, main/Demon]  # 9 funcs
       - [0x0EB4E0, asm, main/LavaMonster]  # 14 funcs
-      - [0x0EE390, asm, main/Cat]  # 10 funcs
+      - [0x0EE390, asm, main/Cat]  # 6 funcs
+      - [0x0EEDF0, cpp, decomp/cat_053]  # decompiled, see config/decompiled.txt
+      - [0x0EEE68, asm, main/Cat_2]  # 2 funcs
+      - [0x0EEF30, cpp, decomp/cat_054]  # decompiled, see config/decompiled.txt
       - [0x0EEF40, asm, main/Badger]  # 5 funcs
       - [0x0EFEB0, asm, main/Critter]  # 9 funcs
-      - [0x0F19C0, asm, main/Generator]  # 7 funcs
+      - [0x0F19C0, asm, main/Generator]  # 3 funcs
+      - [0x0F1FF8, cpp, decomp/generator_055]  # decompiled, see config/decompiled.txt
+      - [0x0F2088, asm, main/Generator_2]  # 2 funcs
+      - [0x0F20D8, cpp, decomp/generator_056]  # decompiled, see config/decompiled.txt
       - [0x0F2148, asm, main/Scorpion]  # 5 funcs
       - [0x0F2F08, asm, main/Soul]  # 12 funcs
       - [0x0F5050, asm, main/Ulthork]  # 6 funcs
