@@ -12,7 +12,9 @@ code (never runs it) and only writes under build/candidates/ and build/match/.
   GET  /tasks?mode=todo|benchmark&n=10&min_size=8&max_size=256&model=X&seed=1
        functions to try, each with a ready prompt: `system` and `prompt`.
        todo: not decompiled yet (queue order), skipping ones this model already
-       finished; benchmark: already matched functions (their source withheld),
+       finished; by default also ones that already have a NONMATCHING draft
+       (skip_drafts=0 to include them) and the unit the agent is working on
+       (skip_current=0), so models work ahead of the agent; benchmark: already matched functions (their source withheld),
        a fixed sample per seed, to compare models on solvable functions.
   POST /try {"function", "output" (raw model reply), "model", "mode", "attempt", "max_attempts"}
        -> {"status": match|mismatch|compile_error|wrong_signature|no_code|rejected,
@@ -47,6 +49,7 @@ from gcc2_demangle import demangle  # noqa: E402
 from match import ORIG, disasm  # noqa: E402
 from fakematch import check_text as fake_constructs  # noqa: E402
 from permute import file_scope_declarations  # noqa: E402
+from unit import nonmatching_names  # noqa: E402
 
 PY = str(ROOT / ".venv" / "bin" / "python")
 OUT = ROOT / "build" / "candidates"
@@ -113,11 +116,15 @@ class Repo:
                 votes[self.funcs[name]["unit"]][src] += 1
         self.unit_src = {u: max(v, key=v.get) for u, v in votes.items()}
         self.queue = []
-        for line in files[2].read_text().splitlines():
-            if line.strip() and not line.startswith("#"):
-                status, unit = line.split()[:2]
-                region, rest = unit.split("/", 1)
-                self.queue += [f"{region}/{part}" for part in rest.split("+")]
+        self.current = set()  # files of the unit the agent works on (first wip, else first todo)
+        entries = [l.split()[:2] for l in files[2].read_text().splitlines() if l.strip() and not l.startswith("#")]
+        cur = next((u for st, u in entries if st == "wip"), None) or next((u for st, u in entries if st == "todo"), None)
+        for status, unit in entries:
+            region, rest = unit.split("/", 1)
+            parts = [f"{region}/{part}" for part in rest.split("+")]
+            self.queue += parts
+            if unit == cur:
+                self.current = set(parts)
         notes = (ROOT / "docs" / "decompiling.md").read_text()
         i = notes.find("## Matching notes")
         self.notes = notes[i:i + 6000] if i >= 0 else ""
@@ -226,8 +233,11 @@ def tasks(q) -> list:
         pool = [f for f in pool if f not in finished]
     else:
         order = {u: i for i, u in enumerate(REPO.queue)}
+        drafts = nonmatching_names() if q.get("skip_drafts", "1") != "0" else set()
+        skip_units = REPO.current if q.get("skip_current", "1") != "0" else set()
         pool = [f for f, i in REPO.funcs.items()
                 if f not in REPO.done and f not in matched_any and f not in finished
+                and i["pretty"].split("(")[0] not in drafts and i["unit"] not in skip_units
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
                 and not f.startswith(("_GLOBAL_", "__static_initialization"))]
         pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))

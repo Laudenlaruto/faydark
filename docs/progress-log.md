@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (maintenance, not an agent run): fake-match rule, n8n results to follow up
+- **Fake matches are no longer accepted** (docs/decompiling.md, "Fake matches"; check with `tools/fakematch.py`).
+  `item::getAttackBonus` (identity inline `sameFloat`) is back to `#ifdef NONMATCHING // FAKEMATCH`; it needs a natural
+  way to get retail's `add.s` operand order. engineSetBlur's self-assignment became the `MIN()` ternary (matches).
+  `map` and `MaleDarkElf::initMiniboss` now use real declarations, in src/main/map.{h,cpp} and src/main/maledarkelf.cpp.
+- **n8n candidates to integrate** (step 1 of the prompt): `Creature::runSpells`, `Creature::msg_hurt`,
+  `compareStatePackets` were matched by Claude Sonnet via n8n (build/candidates/matched/).
+- **The `clone()` family is one problem, eight functions**: `GameObject::clone`, `Blocker::clone`,
+  `PushTrigger::clone`, `Player1::clone`, `charAmbient_Light::clone`, `charDirectional_Light::clone`,
+  `charDirectional_LightD::clone`, `PokeReflector::clone` (about 0x100 bytes each, same shape). Sonnet stalled at
+  33-47 of 64 instructions on all of them, so a shared construct is wrong (likely how the object is allocated and
+  copied: operator new, a copy loop, the vtable store). When you reach these units, crack one (with the permuter if
+  close) and apply the same fix to the others.
+- **Near-misses for the permuter** (Sonnet via n8n, aligned instruction counts): `item::picInit` 54/56,
+  `Creature::findEnemyLeadPosition` 45/48, `item::setupHalo` 51/55. Their candidates are not saved (only matches are);
+  redo the draft, then permute.
+
 ## 2026-10-23 (run 7): main/item, getName draft
 - getAttackBonus now matches: the permuter found `+ inline_fn(attack)` (an identity inline on the second operand swaps the
   `add.s` operands). tools/permute.py works on functions without placement `new`; 5-minute runs on setupHalo and
