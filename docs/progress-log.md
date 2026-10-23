@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 8): skill getRankDescription / getChance / getAmount (src/main/skilllevels.cpp)
+- Matched 15: `getRankDescription` of Blessed, Regeneration, LifeTap, SummonSkeleton, RepulseUndead, Cyclone,
+  CriticalHit (usprintf args a, c, b), UndeadShield, Root, ConvertEnemy, ConvertUndead, ClericRoot, Entangle (the
+  last five pass the `getEnemyWord(a)` pointer as a float too: `(float)(int)word`), plus SkillLifeTap::getChance /
+  getAmount and SkillRegeneration::getRegenAmount. getRankValue(i, level) with i = 0, 1, 2 feeds the usprintf floats.
+- **Tooling blocker**: the retail build used `-mno-check-zero-division` (retail `div`/`divu` has no `beqzl/break 7`),
+  tools/eecc.py's DEFAULT_CFLAGS lacks it, so any function with an integer `/` or `%` cannot match yet
+  (SkillFireArrow / SkillColdArrow getRankDescription differ only by that check; Cat::setState uses `divu`).
+  Suggested fix: add `-mno-check-zero-division` to DEFAULT_CFLAGS and re-run match.py on those.
+- Store-order note for initRamps with ~12 stores (SkillBlessed): not solved; the "rotate the last store to the
+  front" rule holds but 16 and 18 move around more than that. tools/permute.py cannot parse skill.h/creature.h
+  ("Syntax error ... extern") so it cannot be used for these.
+
 ## 2026-10-23 (run 4, part 7): skill getEnergyCost (src/main/skilllevels.cpp)
 - Matched 45 `getEnergyCost`: 26 are `return getBaseValue(level, N)` (vtable slot 0x80), SkillLifeTap calls
   `getRank(level, 1)` and returns 0.0f, 19 are the ramp `(level - 1) * a + b` (a is an immediate or a gp-relative

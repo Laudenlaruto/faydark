@@ -12,6 +12,22 @@ extern const float D_00482EEC;
 extern const float D_00482758;
 extern const float D_00482928;
 extern const float D_00482EC8;
+extern const float D_00482FA4;
+extern const char D_00479A60[];  // "clericroot_rankdesc"
+extern const char D_00479AD8[];  // "entangle_rankdesc"
+extern const char D_00478198[];  // "firearrow_rankdesc"
+extern const char D_00478248[];  // "coldarrow_rankdesc"
+extern const char D_00479040[];  // "undeadshield_rankdesc"
+extern const char D_00478D38[];  // "root_rankdesc"
+extern const char D_00477DF0[];  // "convertenemy_rankdesc"
+extern const char D_00477EA0[];  // "convertundead_rankdesc"
+extern const char D_00477F38[];  // "cyclone_rankdesc"
+extern const char D_00478D98[];  // "criticalhit_rankdesc"
+extern const char D_00479970[];  // "lifetap_rankdesc"
+extern const char D_00478A88[];  // "summonskeleton_rankdesc"
+extern const char D_00479730[];  // "repulseundead_rankdesc"
+extern const char D_004787A0[];  // "blessed_rankdesc"
+extern const char D_00479540[];  // "regeneration_rankdesc"
 
 // getEnergyCost is either a base value looked up through the vtable, or a linear ramp (level - 1) * a + b.
 float SkillShockOfFire::getEnergyCost(int level) { return getBaseValue(level, 20); }
@@ -70,6 +86,149 @@ float SkillLifeTap::getEnergyCost(int level)
     getRank(level, 1);
     return 0.0f;
 }
+
+void SkillBlessed::getRankDescription(unsigned short *buf, int level)
+{
+    int v = getRankValue(0, level);
+    usprintf(buf, textGetString((char *)D_004787A0), (float)v, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillRegeneration::getRankDescription(unsigned short *buf, int level)
+{
+    int v = getRankValue(0, level);
+    usprintf(buf, textGetString((char *)D_00479540), (float)v, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillLifeTap::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    usprintf(buf, textGetString((char *)D_00479970), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillSummonSkeleton::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    usprintf(buf, textGetString((char *)D_00478A88), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillRepulseUndead::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    usprintf(buf, textGetString((char *)D_00479730), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillCyclone::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00477F38), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
+}
+
+void SkillCriticalHit::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00478D98), (float)a, (float)c, (float)b, 0, 0, 0, 0, 0);
+}
+
+void SkillUndeadShield::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00479040), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
+}
+
+// The word "enemy"/"enemies" is passed as a float argument too (its pointer value), as in retail.
+void SkillRoot::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    unsigned short *fmt = textGetString((char *)D_00478D38);
+    unsigned short *word = getEnemyWord(a);
+    usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
+}
+
+void SkillConvertEnemy::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    unsigned short *fmt = textGetString((char *)D_00477DF0);
+    unsigned short *word = getEnemyWord(a);
+    usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
+}
+
+void SkillConvertUndead::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    unsigned short *fmt = textGetString((char *)D_00477EA0);
+    unsigned short *word = getEnemyWord(a);
+    usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
+}
+
+void SkillClericRoot::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    unsigned short *fmt = textGetString((char *)D_00479A60);
+    unsigned short *word = getEnemyWord(a);
+    usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
+}
+
+void SkillEntangle::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    unsigned short *fmt = textGetString((char *)D_00479AD8);
+    unsigned short *word = getEnemyWord(a);
+    usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
+}
+
+#ifdef NONMATCHING
+// FireArrow/ColdArrow: identical except that retail's `div` has no zero-divisor check (`beqzl/break 7`). The retail
+// build used -mno-check-zero-division (its unsigned `divu` in Cat::setState has none either) and tools/eecc.py's
+// DEFAULT_CFLAGS does not pass it, so every function with an integer division is blocked until it does.
+void SkillFireArrow::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level) / 12;
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00478198), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
+}
+
+void SkillColdArrow::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level) / 12;
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00478248), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
+}
+#endif
+
+float SkillLifeTap::getChance(int level)
+{
+    int rank = getRank(level, 1);
+    return getRankValue(0, rank) * D_00482FA4;
+}
+
+int SkillLifeTap::getAmount(int level)
+{
+    int rank = getRank(level, 1);
+    return getRankValue(1, rank);
+}
+
+int SkillRegeneration::getRegenAmount(int level) { return getRankValue(0, level); }
 
 float SkillSummonSkeleton::getEnergyCost(int level) { return (level - 1) * 5.0f + 81.0f; }
 float SkillHammerOfWrath::getEnergyCost(int level) { return (level - 1) * 4.0f + 48.0f; }

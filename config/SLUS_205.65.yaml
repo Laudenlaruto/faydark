@@ -293,14 +293,14 @@ segments:
       - [0x197658, asm, main/SkillDarkness]  # 7 funcs
       - [0x1982F0, cpp, decomp/skilllevels_063]  # decompiled, see config/decompiled.txt
       - [0x198340, asm, main/SkillDarkness_2]  # 1 funcs
-      - [0x198360, asm, main/SkillConvertEnemy]  # 7 funcs
-      - [0x198CA8, cpp, decomp/skilllevels_064]  # decompiled, see config/decompiled.txt
+      - [0x198360, asm, main/SkillConvertEnemy]  # 6 funcs
+      - [0x198BA0, cpp, decomp/skilllevels_064]  # decompiled, see config/decompiled.txt
       - [0x198CE0, asm, main/SpellConvertEnemy]  # 1 funcs
-      - [0x198D00, asm, main/SkillConvertUndead]  # 8 funcs
-      - [0x199700, cpp, decomp/skilllevels_065]  # decompiled, see config/decompiled.txt
+      - [0x198D00, asm, main/SkillConvertUndead]  # 7 funcs
+      - [0x1995F8, cpp, decomp/skilllevels_065]  # decompiled, see config/decompiled.txt
       - [0x199738, asm, main/SkillConvertUndead_2]  # 1 funcs
-      - [0x199758, asm, main/SkillCyclone]  # 9 funcs
-      - [0x19A9A0, cpp, decomp/skilllevels_066]  # decompiled, see config/decompiled.txt
+      - [0x199758, asm, main/SkillCyclone]  # 8 funcs
+      - [0x19A8A8, cpp, decomp/skilllevels_066]  # decompiled, see config/decompiled.txt
       - [0x19A9E0, asm, main/SpellCyclone]  # 1 funcs
       - [0x19AA00, asm, main/SkillHarmTouch]  # 4 funcs
       - [0x19AF40, cpp, decomp/skilllevels_067]  # decompiled, see config/decompiled.txt
@@ -335,8 +335,8 @@ segments:
       - [0x1A5138, asm, main/SkillBash]  # 9 funcs
       - [0x1A5F08, cpp, decomp/skilllevels_077]  # decompiled, see config/decompiled.txt
       - [0x1A5F48, asm, main/SpellBash]  # 2 funcs
-      - [0x1A5F70, asm, main/SpellBlessed]  # 9 funcs
-      - [0x1A6FC8, cpp, decomp/skilllevels_078]  # decompiled, see config/decompiled.txt
+      - [0x1A5F70, asm, main/SpellBlessed]  # 8 funcs
+      - [0x1A6F40, cpp, decomp/skilllevels_078]  # decompiled, see config/decompiled.txt
       - [0x1A6FD8, asm, main/SkillBlessed]  # 1 funcs
       - [0x1A7010, cpp, decomp/skilllevels_079]  # decompiled, see config/decompiled.txt
       - [0x1A7048, asm, main/SpellBlessed_2]  # 1 funcs
@@ -347,8 +347,8 @@ segments:
       - [0x1A7488, asm, main/SkillAncestralCall]  # 9 funcs
       - [0x1A8530, cpp, decomp/skilllevels_082]  # decompiled, see config/decompiled.txt
       - [0x1A8568, asm, main/SpellAncestralCall]  # 4 funcs
-      - [0x1A86B0, asm, main/SkillSummonSkeleton]  # 7 funcs
-      - [0x1A9170, cpp, decomp/skilllevels_083]  # decompiled, see config/decompiled.txt
+      - [0x1A86B0, asm, main/SkillSummonSkeleton]  # 6 funcs
+      - [0x1A90A8, cpp, decomp/skilllevels_083]  # decompiled, see config/decompiled.txt
       - [0x1A91A8, asm, main/SkillSummonSkeleton_2]  # 2 funcs
       - [0x1A9220, asm, main/SkillLightningWeapons]  # 6 funcs
       - [0x1A9E48, cpp, decomp/skilllevels_084]  # decompiled, see config/decompiled.txt
@@ -359,11 +359,11 @@ segments:
       - [0x1AB548, asm, main/SkillColdWeapons]  # 7 funcs
       - [0x1AC460, cpp, decomp/skilllevels_086]  # decompiled, see config/decompiled.txt
       - [0x1AC498, asm, main/SkillColdWeapons_2]  # 2 funcs
-      - [0x1AC4F0, asm, main/SkillRoot]  # 6 funcs
-      - [0x1AD018, cpp, decomp/skilllevels_087]  # decompiled, see config/decompiled.txt
+      - [0x1AC4F0, asm, main/SkillRoot]  # 5 funcs
+      - [0x1ACF10, cpp, decomp/skilllevels_087]  # decompiled, see config/decompiled.txt
       - [0x1AD058, asm, main/SpellRoot]  # 3 funcs
-      - [0x1AD198, asm, main/SkillCriticalHit]  # 9 funcs
-      - [0x1ADD78, cpp, decomp/skilllevels_088]  # decompiled, see config/decompiled.txt
+      - [0x1AD198, asm, main/SkillCriticalHit]  # 8 funcs
+      - [0x1ADC80, cpp, decomp/skilllevels_088]  # decompiled, see config/decompiled.txt
       - [0x1ADDB8, asm, main/SpellCriticalHit]  # 2 funcs
       - [0x1ADE10, asm, main/SkillHolyShield]  # 7 funcs
       - [0x1AE558, cpp, decomp/skilllevels_089]  # decompiled, see config/decompiled.txt
@@ -376,8 +376,8 @@ segments:
       - [0x1AF390, asm, main/SkillConeOfFrost]  # 7 funcs
       - [0x1AFEC8, cpp, decomp/skilllevels_092]  # decompiled, see config/decompiled.txt
       - [0x1AFF00, asm, main/SpellConeOfFrost]  # 2 funcs
-      - [0x1AFFA8, asm, main/SpellUndeadShield]  # 13 funcs
-      - [0x1B13D0, cpp, decomp/skilllevels_093]  # decompiled, see config/decompiled.txt
+      - [0x1AFFA8, asm, main/SpellUndeadShield]  # 12 funcs
+      - [0x1B12D8, cpp, decomp/skilllevels_093]  # decompiled, see config/decompiled.txt
       - [0x1B1408, asm, main/SkillUndeadShield]  # 2 funcs
       - [0x1B1460, asm, main/HolyStrike]  # 9 funcs
       - [0x1B2E10, cpp, decomp/skilllevels_094]  # decompiled, see config/decompiled.txt
@@ -392,17 +392,16 @@ segments:
       - [0x1B5898, asm, main/SkillConeOfFire]  # 8 funcs
       - [0x1B6AF8, cpp, decomp/skilllevels_098]  # decompiled, see config/decompiled.txt
       - [0x1B6B30, asm, main/SkillConeOfFire_2]  # 2 funcs
-      - [0x1B6B58, asm, main/SkillRegeneration]  # 4 funcs
-      - [0x1B6C58, cpp, decomp/skilllevels_099]  # decompiled, see config/decompiled.txt
-      - [0x1B6C68, asm, main/SkillRegeneration_2]  # 1 funcs
+      - [0x1B6B58, asm, main/SkillRegeneration]  # 3 funcs
+      - [0x1B6BD0, cpp, decomp/skilllevels_099]  # decompiled, see config/decompiled.txt
       - [0x1B6CA0, asm, main/SkillWizardBeam]  # 8 funcs
       - [0x1B9478, cpp, decomp/skilllevels_100]  # decompiled, see config/decompiled.txt
       - [0x1B94B0, asm, main/SpellWizardBeam]  # 1 funcs
       - [0x1B94D0, asm, main/SkillBlindingLight]  # 9 funcs
       - [0x1BA178, cpp, decomp/skilllevels_101]  # decompiled, see config/decompiled.txt
       - [0x1BA1B0, asm, main/SkillBlindingLight_2]  # 2 funcs
-      - [0x1BA1D8, asm, main/SkillRepulseUndead]  # 5 funcs
-      - [0x1BA730, cpp, decomp/skilllevels_102]  # decompiled, see config/decompiled.txt
+      - [0x1BA1D8, asm, main/SkillRepulseUndead]  # 4 funcs
+      - [0x1BA668, cpp, decomp/skilllevels_102]  # decompiled, see config/decompiled.txt
       - [0x1BA768, asm, main/SkillRepulseUndead_2]  # 1 funcs
       - [0x1BA788, asm, main/HolyBolt]  # 9 funcs
       - [0x1BBD20, cpp, decomp/skilllevels_103]  # decompiled, see config/decompiled.txt
@@ -410,20 +409,19 @@ segments:
       - [0x1BBD78, asm, main/ShockOfFrost]  # 15 funcs
       - [0x1BE160, cpp, decomp/skilllevels_104]  # decompiled, see config/decompiled.txt
       - [0x1BE190, asm, main/SkillShockOfFrost]  # 2 funcs
-      - [0x1BE1B8, asm, main/SkillLifeTap]  # 4 funcs
-      - [0x1BE308, cpp, decomp/skilllevels_105]  # decompiled, see config/decompiled.txt
-      - [0x1BE340, asm, main/SkillLifeTap_2]  # 2 funcs
+      - [0x1BE1B8, asm, main/SkillLifeTap]  # 3 funcs
+      - [0x1BE240, cpp, decomp/skilllevels_105]  # decompiled, see config/decompiled.txt
       - [0x1BE410, asm, main/SkillPoisonRain]  # 7 funcs
       - [0x1BF230, cpp, decomp/skilllevels_106]  # decompiled, see config/decompiled.txt
       - [0x1BF268, asm, main/SkillPoisonRain_2]  # 2 funcs
       - [0x1BF290, asm, main/Boat]  # 6 funcs
       - [0x1BFBC0, asm, main/skirmishInit]  # 3 funcs
       - [0x1BFBD8, asm, main/routeClear]  # 7 funcs
-      - [0x1C57E8, asm, main/SkillClericRoot]  # 6 funcs
-      - [0x1C62E0, cpp, decomp/skilllevels_107]  # decompiled, see config/decompiled.txt
+      - [0x1C57E8, asm, main/SkillClericRoot]  # 5 funcs
+      - [0x1C61D8, cpp, decomp/skilllevels_107]  # decompiled, see config/decompiled.txt
       - [0x1C6320, asm, main/SpellClericRoot]  # 3 funcs
-      - [0x1C6460, asm, main/SkillEntangle]  # 6 funcs
-      - [0x1C6F58, cpp, decomp/skilllevels_108]  # decompiled, see config/decompiled.txt
+      - [0x1C6460, asm, main/SkillEntangle]  # 5 funcs
+      - [0x1C6E50, cpp, decomp/skilllevels_108]  # decompiled, see config/decompiled.txt
       - [0x1C6F98, asm, main/SpellEntangle]  # 3 funcs
       - [0x1C70D8, asm, main/SkillRangerCriticalHit]  # 9 funcs
       - [0x1C7D20, cpp, decomp/skilllevels_109]  # decompiled, see config/decompiled.txt
