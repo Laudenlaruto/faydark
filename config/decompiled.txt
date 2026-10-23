@@ -543,6 +543,9 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+hudNetLevelWarp__FPc                          src/main/stubs11.cpp
+ustrcat__FPUsT0                               src/main/stubs9.cpp
+ustrcat__FPUsPc                               src/main/stubs9.cpp
 worldGetDoorHeight__FP12_worldHeaderi         src/main/stubs10.cpp
 worldSetDoorHeight__FP12_worldHeaderif        src/main/stubs10.cpp
 fontInitFont__FP4Font                         src/main/stubs10.cpp

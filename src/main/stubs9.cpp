@@ -84,6 +84,30 @@ void ustrcpy(char *dst, unsigned short *src)
     *dst = 0;
 }
 
+void ustrcat(unsigned short *dst, unsigned short *src)
+{
+    while (*dst)
+        dst++;
+    while (*src) {
+        *dst = *src;
+        src++;
+        dst++;
+    }
+    *dst = 0;
+}
+
+void ustrcat(unsigned short *dst, char *src)
+{
+    while (*dst)
+        dst++;
+    while (*src) {
+        *dst = *(unsigned char *)src;
+        src++;
+        dst++;
+    }
+    *dst = 0;
+}
+
 int ustrlen(unsigned short *s)
 {
     int n = 0;

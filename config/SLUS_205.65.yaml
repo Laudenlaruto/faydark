@@ -361,57 +361,57 @@ segments:
       - [0x091738, cpp, decomp/stubs10_155]  # decompiled, see config/decompiled.txt
       - [0x091770, asm, main/engineRunTasks]  # 1 funcs
       - [0x091830, cpp, decomp/stubs9_156]  # decompiled, see config/decompiled.txt
-      - [0x0918D8, asm, main/ustrcat]  # 2 funcs
-      - [0x091998, cpp, decomp/stubs9_157]  # decompiled, see config/decompiled.txt
       - [0x0919D0, asm, main/usprintf]  # 4 funcs
-      - [0x091BA8, cpp, decomp/stubs2_158]  # decompiled, see config/decompiled.txt
+      - [0x091BA8, cpp, decomp/stubs2_157]  # decompiled, see config/decompiled.txt
       - [0x091BB8, asm, main/GLOBAL_I_engineLastAITime]  # 1 funcs
       - [0x091BD8, asm, main/floorGetSaveInfo]  # 6 funcs
       - [0x092F38, asm, main/menuRun]  # 4 funcs
-      - [0x094150, cpp, decomp/list_159]  # decompiled, see config/decompiled.txt
+      - [0x094150, cpp, decomp/list_158]  # decompiled, see config/decompiled.txt
       - [0x094158, asm, main/listCheckAllIntegrity]  # 1 funcs
-      - [0x094300, cpp, decomp/list_160]  # decompiled, see config/decompiled.txt
+      - [0x094300, cpp, decomp/list_159]  # decompiled, see config/decompiled.txt
       - [0x094390, asm, main/listOnewayLink]  # 2 funcs
-      - [0x094480, cpp, decomp/list_161]  # decompiled, see config/decompiled.txt
+      - [0x094480, cpp, decomp/list_160]  # decompiled, see config/decompiled.txt
       - [0x094498, asm, main/ListHead]  # 1 funcs
-      - [0x0944A0, cpp, decomp/list_162]  # decompiled, see config/decompiled.txt
+      - [0x0944A0, cpp, decomp/list_161]  # decompiled, see config/decompiled.txt
       - [0x094520, asm, main/listMutualLink]  # 1 funcs
-      - [0x0945A8, cpp, decomp/list_163]  # decompiled, see config/decompiled.txt
+      - [0x0945A8, cpp, decomp/list_162]  # decompiled, see config/decompiled.txt
       - [0x0947D0, asm, main/Player]  # 50 funcs
-      - [0x0AB7E8, cpp, decomp/stubs7_164]  # decompiled, see config/decompiled.txt
+      - [0x0AB7E8, cpp, decomp/stubs7_163]  # decompiled, see config/decompiled.txt
       - [0x0AB800, asm, main/Player_2]  # 6 funcs
-      - [0x0ABAE8, cpp, decomp/stubs2_165]  # decompiled, see config/decompiled.txt
+      - [0x0ABAE8, cpp, decomp/stubs2_164]  # decompiled, see config/decompiled.txt
       - [0x0ABAF0, asm, main/Player_3]  # 11 funcs
-      - [0x0AC258, cpp, decomp/stubs2_166]  # decompiled, see config/decompiled.txt
+      - [0x0AC258, cpp, decomp/stubs2_165]  # decompiled, see config/decompiled.txt
       - [0x0AC260, asm, main/playerGetSkillRank]  # 2 funcs
-      - [0x0AC358, cpp, decomp/stubs10_167]  # decompiled, see config/decompiled.txt
+      - [0x0AC358, cpp, decomp/stubs10_166]  # decompiled, see config/decompiled.txt
       - [0x0AC380, asm, main/playerNetDead]  # 4 funcs
       - [0x0AC510, asm, main/inventoryLoad]  # 28 funcs
-      - [0x0B1720, cpp, decomp/stubs10_168]  # decompiled, see config/decompiled.txt
+      - [0x0B1720, cpp, decomp/stubs10_167]  # decompiled, see config/decompiled.txt
       - [0x0B1808, asm, main/inventoryReset]  # 2 funcs
-      - [0x0B18C0, cpp, decomp/stubs10_169]  # decompiled, see config/decompiled.txt
+      - [0x0B18C0, cpp, decomp/stubs10_168]  # decompiled, see config/decompiled.txt
       - [0x0B1938, asm, main/inventoryAdjustAbility]  # 1 funcs
-      - [0x0B19E8, cpp, decomp/stubs10_170]  # decompiled, see config/decompiled.txt
+      - [0x0B19E8, cpp, decomp/stubs10_169]  # decompiled, see config/decompiled.txt
       - [0x0B1AA0, asm, main/inventorySwitchDualWield]  # 3 funcs
-      - [0x0B1CB0, cpp, decomp/stubs8_171]  # decompiled, see config/decompiled.txt
-      - [0x0B1CD8, cpp, decomp/stubs10_172]  # decompiled, see config/decompiled.txt
+      - [0x0B1CB0, cpp, decomp/stubs8_170]  # decompiled, see config/decompiled.txt
+      - [0x0B1CD8, cpp, decomp/stubs10_171]  # decompiled, see config/decompiled.txt
       - [0x0B1D78, asm, main/inventoryLoad_2]  # 5 funcs
       - [0x0B2028, asm, main/shopMsgCallback]  # 26 funcs
-      - [0x0BBD60, cpp, decomp/stubs2_173]  # decompiled, see config/decompiled.txt
+      - [0x0BBD60, cpp, decomp/stubs2_172]  # decompiled, see config/decompiled.txt
       - [0x0BBD68, asm, main/msgShopBuy]  # 2 funcs
-      - [0x0BBEE0, cpp, decomp/stubs10_174]  # decompiled, see config/decompiled.txt
-      - [0x0BBF28, cpp, decomp/stubs7_175]  # decompiled, see config/decompiled.txt
+      - [0x0BBEE0, cpp, decomp/stubs10_173]  # decompiled, see config/decompiled.txt
+      - [0x0BBF28, cpp, decomp/stubs7_174]  # decompiled, see config/decompiled.txt
       - [0x0BBF48, asm, main/commaString]  # 1 funcs
-      - [0x0BC018, cpp, decomp/stubs8_176]  # decompiled, see config/decompiled.txt
+      - [0x0BC018, cpp, decomp/stubs8_175]  # decompiled, see config/decompiled.txt
       - [0x0BC040, asm, main/ShopDaemon]  # 1 funcs
-      - [0x0BC108, cpp, decomp/stubs12_177]  # decompiled, see config/decompiled.txt
+      - [0x0BC108, cpp, decomp/stubs12_176]  # decompiled, see config/decompiled.txt
       - [0x0BC140, asm, main/displayItems]  # 2 funcs
-      - [0x0BC248, cpp, decomp/stubs2_178]  # decompiled, see config/decompiled.txt
-      - [0x0BC250, cpp, decomp/stubs7_179]  # decompiled, see config/decompiled.txt
-      - [0x0BC268, cpp, decomp/stubs2_180]  # decompiled, see config/decompiled.txt
+      - [0x0BC248, cpp, decomp/stubs2_177]  # decompiled, see config/decompiled.txt
+      - [0x0BC250, cpp, decomp/stubs7_178]  # decompiled, see config/decompiled.txt
+      - [0x0BC268, cpp, decomp/stubs2_179]  # decompiled, see config/decompiled.txt
       - [0x0BC270, asm, main/shopClipGridCoordinates]  # 6 funcs
       - [0x0BC620, asm, main/displayQuestInfo]  # 21 funcs
-      - [0x0C1CC8, asm, main/hudMsgCallback]  # 25 funcs
+      - [0x0C1CC8, asm, main/hudMsgCallback]  # 23 funcs
+      - [0x0C75B0, cpp, decomp/stubs11_180]  # decompiled, see config/decompiled.txt
+      - [0x0C7600, asm, main/hudSetInfoMessage]  # 1 funcs
       - [0x0C7688, cpp, decomp/stubs2_181]  # decompiled, see config/decompiled.txt
       - [0x0C7690, cpp, decomp/stubs5_182]  # decompiled, see config/decompiled.txt
       - [0x0C76A0, asm, main/multiHudAddHelpMessage]  # 2 funcs

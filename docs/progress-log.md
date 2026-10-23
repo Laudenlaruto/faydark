@@ -2,13 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-23 (run 5): more tiny functions (stubs4-8.cpp, stubs2.cpp)
-- Matched ~170 small functions: empty/`return 0` virtual-method defaults of GameObject/Creature/Skill/Spell and
-  many monsters (stubs4), 3-9 instruction gp-relative setters, amx native wrappers (`return f();` tail calls),
-  base-class forwarders (`Creature::msg_hurt(...)` from Orc/WoodElfSoldier), Camera/Wheel/MegatileInst/Web
-  accessors (stubs5/7/8, stubs2).
-- NONMATCHING: DLG_GetDialogCreature (retail has `xori v1,v1,0`), engineGetField (retail keeps `&draw` in a
-  register and loads 8(v1)).
+## 2026-10-23 (run 5): ~330 small functions (stubs2, stubs4-16.cpp, minibosses.cpp, monsterdraw.cpp, savestubs.cpp)
+- 436 -> 771 functions listed in config/decompiled.txt (tools/progress.py: 47,128 bytes, 1.23%). Sizes 8-0x60 bytes,
+  found with `grep -E "type:func size:0x(18|1C|...)$" config/symbol_addrs.txt` and dumped with
+  `grep -rh -A24 -E "^glabel (name1|name2)$" asm/main`. Groups: empty/`return 0` virtual defaults (stubs4), gp-relative
+  setters/getters (stubs5/7), amx natives (`char buf[0xA0]; int *addr; amx_GetAddr(amx, params[1], &addr);
+  amx_GetString(buf, addr); <call>; return 0;` matches as written, stubs9/16), net message senders
+  (`unsigned char buf[0x190]; buf[0]=type; ...; netSendMessage(handle, buf, len)`, stubs10), base-class forwarders,
+  getMinibossName (minibosses.cpp), monster msg_draw variants (monsterdraw.cpp), msg_save of props (savestubs.cpp),
+  ustrcpy/ustrcat/ustrlen loops, MC_*/MCA_* helpers (stubs11/15), sound queries (stubs12/15).
+- NONMATCHING (guarded, not listed): DLG_GetDialogCreature (retail has `xori v1,v1,0`), engineGetField (retail keeps
+  `&draw` in a register), convertEnd, iatan2 (32-byte frame), netPlayerIsLocal, modelGetPrimaryBone,
+  texAddAlwaysLoadedPage (store order), soundSetSequenceAttenuation (0x40 not folded), netBlankController(+Buttons),
+  Vehicle::haveRoom, VehicleBodySphere::msg_collision, objectAlwaysDraw, MC_SetNewAct (epilogue order), jumpGateLoad
+  (GCC inlines the constant-size memcpy), the six `initMiniboss` (`% N` needs -mno-check-zero-division), gameLineGetVert
+  and getStockPitch (same division issue).
 - **Tooling limits found**: (1) functions at 0x01000000+ (srs/VI* code, ~300 accessors) are not in `.text` for
   gen_config.py ("is not a .text function"), so they cannot be linked; src/main/vigui.cpp has 49 of them matching
   under tools/match.py but unlisted. (2) a function whose retail end is not 8-aligned and is directly followed by

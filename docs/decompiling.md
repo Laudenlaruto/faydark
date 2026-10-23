@@ -144,6 +144,26 @@ the source once a whole unit is done and its data is split out.
   delay slot (see docs/progress-log.md, run 4 part 10); `grep "type:func size:0x8$" config/symbol_addrs.txt`
   lists ~1000 of them.
 
+## More matching notes (run 5, small functions)
+
+- **Early-return shapes**: `if (a && !b) return 1; return 0;` gave `beql ... move v0,zero` like retail where
+  `if (!a) return 0; return !b;` did not (commanderValid, haveRoom-style). If a null path returns the pointer itself in
+  retail (`beqz v1,end` with v0 untouched), write `if (!o) return (int)o;` (amxGetHitPoints).
+- **Operand order of `==`** shows up in `beq` operands: `d == slots[i]` vs `slots[i] == d` (inventoryItemCheckSlot).
+- **Loop over an array of structs**: `SoundSlot *s = &list[i]; if (s->f < v) s->f = v;` keeps the member offset in the
+  loads (retail), `list[i].f` folds it into the pointer start (soundLock).
+- **Stores through a pointer after a load**: GCC reorders independent gp stores; the emitted order is fixed by the
+  scheduler, not by source order, once a store sits in a branch/jal delay slot. 4 stores: emission is
+  [s3,s0,s1,s2] (Wheel::Reset); 5 stores: [s0,s1,s4,s2,s3] (Web ctor).
+- **gp-relative `int` accessed as a byte**: `pauseStack[pos] = gamePause;` with `extern int gamePause` loads `lbu`
+  (narrowed) and `gamePause = 1` stays `sw`; declare the variable with its real width.
+- **`extern T a[N]` with the real size** is needed for non-gp arrays whose indexed store should fill the delay slot.
+- **Not linkable** (tooling): addresses >= 0x01000000 (VI*/srs code), linkonce template instantiations, functions whose
+  retail end is not 8-aligned and are followed directly by another function (e.g. commandQueueEmpty). `grep` the
+  name in config/decompiled.txt first: some small functions were done in earlier runs.
+- Classes in a scratch/stub TU can be written as stand-ins with only the fields used (`char padXXX[0x..]`); an empty
+  base class costs 4 bytes of offset, so subtract 4 when deriving from a body-less stand-in.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

@@ -107,6 +107,17 @@ void MC_SetNewAct(int act)
 }
 #endif
 
+extern "C" char *strcpy(char *dst, const char *src);
+extern "C" unsigned int strlen(const char *s);
+
+void hudNetLevelWarp(char *level)
+{
+    unsigned char buf[0x50];
+    buf[0] = 6;
+    strcpy((char *)buf + 1, level);
+    netSendMessage(hudMsgHandle, buf, strlen(level) + 2);
+}
+
 void MC_ByteCopy(void *dst, void *src, int n)
 {
     for (int i = 0; i < n; i++)
