@@ -163,7 +163,7 @@ def permuter():
     if not base.is_dir():
         return out
     for d in sorted(base.iterdir()):
-        if not d.is_dir() or d.name.startswith("tmp"):
+        if d.name.startswith("tmp") or not d.is_dir():  # name first: tmp files can be many
             continue
         scores = []
         for s in d.glob("output-*/score.txt"):

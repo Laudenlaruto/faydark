@@ -219,7 +219,10 @@ def main():
 # $1: permuted C source, $3: output object
 set -e
 # the compiler runs in a container that only sees the repo, so build there
-base="$(mktemp {ROOT}/build/permute/tmp.XXXXXX)"
+mkdir -p {ROOT}/build/permute/tmp
+base="$(mktemp {ROOT}/build/permute/tmp/c.XXXXXX)"
+# failed compiles are common while permuting: always clean up
+trap 'rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body" "$base.o"' EXIT
 sed 's/__QQ__/::/g' "$1" > "$base.body"
 cat "{out}/prelude.h" "$base.body" > "$base.cpp"
 # Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
@@ -228,7 +231,6 @@ cat "{out}/prelude.h" "$base.body" > "$base.cpp"
 {ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
   "{GCC}" "$base.cpp" "{AS}" "$base.o"
 mv "$base.o" "$3"
-rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body"
 """)
     (out / "compile.sh").chmod(0o755)
 
