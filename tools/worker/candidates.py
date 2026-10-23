@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Candidate service: lets any AI model try to decompile functions, and checks
+its answers with the real compiler and matcher. Driven by the n8n workflow in
+tools/worker/n8n-candidates.json, so models from any provider can be compared.
+
+    .venv/bin/python tools/worker/candidates.py [--port 8770]
+
+Runs in the faydark-worker image on the Docker network n8n is on (see
+tools/worker/candidates.sh); it is not published on the host. It only compiles
+code (never runs it) and only writes under build/candidates/ and build/match/.
+
+  GET  /tasks?mode=todo|benchmark&n=10&min_size=8&max_size=256&model=X&seed=1
+       functions to try, each with a ready prompt: `system` and `prompt`.
+       todo: not decompiled yet (queue order), skipping ones this model already
+       finished; benchmark: already matched functions (their source withheld),
+       a fixed sample per seed, to compare models on solvable functions.
+  POST /try {"function", "output" (raw model reply), "model", "mode", "attempt", "max_attempts"}
+       -> {"status": match|mismatch|compile_error|wrong_signature|no_code|rejected,
+           "score", "total", "detail", "done", "next_prompt"}
+       Every attempt is logged to build/candidates/results.jsonl; matched todo
+       functions are saved to build/candidates/matched/<mangled>.cpp for the agent.
+  GET  /stats   per model and mode: functions, matched, rate, attempts
+  GET  /health
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from collections import defaultdict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from gcc2_demangle import demangle  # noqa: E402
+from match import ORIG, disasm  # noqa: E402
+from permute import file_scope_declarations  # noqa: E402
+
+PY = str(ROOT / ".venv" / "bin" / "python")
+OUT = ROOT / "build" / "candidates"
+WORK = OUT / "work"
+MATCHED = OUT / "matched"
+RESULTS = OUT / "results.jsonl"
+LOCK = threading.Lock()  # one compile at a time
+MAX_DECLS = 20000
+
+SYSTEM = """You are decompiling the PS2 game Champions of Norrath back to C++.
+The C++ must compile, with Sony's ee-gcc 2.96 at -O2 -G8 -ffast-math (GCC 2 C++ ABI, MIPS R5900),
+to exactly the same machine code as the original function: same instructions, same registers,
+same order. Write natural C++ a 2003 game programmer would have written.
+
+Reply with exactly one ```cpp code block containing the function definition, preceded only by
+any NEW declarations it needs (types with fields at the right offsets, extern globals, prototypes)
+that are not already in scope. Never repeat declarations that are in scope. No #include, no
+inline asm, no asm("...") labels. Keep the exact signature, so that the mangled name is the one given."""
+
+
+def load_json(p: Path, default):
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+class Repo:
+    """What the service knows about the functions; reloaded when the files change."""
+
+    def __init__(self):
+        self.stamp = None
+
+    def refresh(self):
+        files = [ROOT / "build" / "symbol_map.json", ROOT / "config" / "decompiled.txt",
+                 ROOT / "config" / "decomp_queue.txt"]
+        stamp = tuple(f.stat().st_mtime if f.exists() else 0 for f in files)
+        if stamp == self.stamp:
+            return
+        self.stamp = stamp
+        smap = load_json(files[0], {"files": []})
+        self.funcs = {}  # mangled -> info
+        for f in smap["files"]:
+            for fn in f["functions"]:
+                self.funcs.setdefault(fn["name"], {"unit": f["file"], "pretty": fn["pretty"],
+                                                   "addr": fn["addr"], "size": fn["size"]})
+        self.done = {}
+        for line in files[1].read_text().splitlines():
+            parts = line.split()
+            if parts and not parts[0].startswith("#"):
+                self.done[parts[0]] = parts[1] if len(parts) > 1 else ""
+        # the source file of a unit: where most of its matched functions live
+        votes = defaultdict(lambda: defaultdict(int))
+        for name, src in self.done.items():
+            if name in self.funcs and src:
+                votes[self.funcs[name]["unit"]][src] += 1
+        self.unit_src = {u: max(v, key=v.get) for u, v in votes.items()}
+        self.queue = []
+        for line in files[2].read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                status, unit = line.split()[:2]
+                region, rest = unit.split("/", 1)
+                self.queue += [f"{region}/{part}" for part in rest.split("+")]
+        notes = (ROOT / "docs" / "decompiling.md").read_text()
+        i = notes.find("## Matching notes")
+        self.notes = notes[i:i + 6000] if i >= 0 else ""
+
+
+REPO = Repo()
+
+
+def declarations(src_rel: str | None) -> str:
+    """What's in scope for a candidate: the unit file's headers and its file-scope declarations."""
+    if not src_rel:
+        return ""
+    src = ROOT / src_rel
+    if not src.exists():
+        return ""
+    text = src.read_text(errors="replace")
+    out = []
+    for h in re.findall(r'#include "([^"]+)"', text):
+        p = (src.parent / h).resolve()
+        if p.exists():
+            out.append(f"// ---- {p.relative_to(ROOT)}\n" + p.read_text(errors="replace"))
+    out.append(f"// ---- declarations of {src_rel}\n" + file_scope_declarations(text))
+    return "\n".join(out)
+
+
+def prelude(src_rel: str | None) -> str:
+    """The same scope as code: includes by absolute path, then the file-scope declarations."""
+    if not src_rel or not (ROOT / src_rel).exists():
+        return ""
+    src = ROOT / src_rel
+    text = src.read_text(errors="replace")
+    inc = "".join(f'#include "{(src.parent / h).resolve()}"\n' for h in re.findall(r'#include "([^"]+)"', text))
+    return inc + file_scope_declarations(text)
+
+
+def asm_for(name: str, info: dict) -> str:
+    """Disassembly of the retail function, call targets demangled."""
+    lines = disasm(ORIG, info["addr"], info["size"])
+
+    def nice(m):
+        sym = m.group(1)
+        try:
+            return f"<{demangle(sym).pretty}>"
+        except Exception:
+            return m.group(0)
+    return "\n".join(re.sub(r"<([^>+]+)>", nice, l) for l in lines)
+
+
+def m2c_draft(name: str) -> str:
+    r = subprocess.run([PY, "tools/draft.py", name], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    return r.stdout.strip()[:6000] if r.returncode == 0 else ""
+
+
+def task_for(name: str, mode: str) -> dict:
+    info = REPO.funcs[name]
+    src = REPO.done.get(name) if mode == "benchmark" else REPO.unit_src.get(info["unit"])
+    decls = declarations(src)
+    if len(decls) > MAX_DECLS:
+        decls = decls[:MAX_DECLS] + "\n// ... (truncated)"
+    draft = m2c_draft(name) if mode == "todo" else ""
+    prompt = f"""# Function to decompile
+{info['pretty']}
+mangled name: {name}
+unit: {info['unit']}, {info['size']} bytes
+
+## Original machine code (MIPS R5900, objdump)
+```
+{asm_for(name, info)}
+```
+"""
+    if draft:
+        prompt += f"\n## Mechanical first draft from m2c (not matching, raw offsets: use it as a hint)\n```c\n{draft}\n```\n"
+    prompt += ("\n## Declarations already in scope\n```cpp\n" + decls + "\n```\n") if decls else \
+        "\n## Declarations already in scope\nNone: declare any types, globals and prototypes you need.\n"
+    if REPO.notes:
+        prompt += f"\n## Notes on matching this compiler\n{REPO.notes}\n"
+    prompt += "\nReply with one ```cpp block: new declarations (if any), then the function."
+    return {"function": name, "pretty": info["pretty"], "unit": info["unit"], "size": info["size"],
+            "mode": mode, "src": src, "system": SYSTEM, "prompt": prompt}
+
+
+def results():
+    out = []
+    if RESULTS.exists():
+        for line in RESULTS.read_text().splitlines():
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass
+    return out
+
+
+def tasks(q) -> list:
+    REPO.refresh()
+    mode = q.get("mode", "todo")
+    n = int(q.get("n", 10))
+    lo, hi = int(q.get("min_size", 8)), int(q.get("max_size", 256))
+    model = q.get("model", "")
+    finished = {r["function"] for r in results() if r.get("done") and r.get("model") == model and r.get("mode") == mode}
+    matched_any = {r["function"] for r in results() if r.get("status") == "match"}
+    if mode == "benchmark":
+        seed = q.get("seed", "1")
+        pool = [f for f in REPO.done if f in REPO.funcs and lo <= REPO.funcs[f]["size"] <= hi]
+        pool.sort(key=lambda f: hashlib.sha1(f"{seed}:{f}".encode()).hexdigest())
+        pool = [f for f in pool if f not in finished]
+    else:
+        order = {u: i for i, u in enumerate(REPO.queue)}
+        pool = [f for f, i in REPO.funcs.items()
+                if f not in REPO.done and f not in matched_any and f not in finished
+                and lo <= i["size"] <= hi and not f.startswith("_GLOBAL_")]
+        pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))
+    return [task_for(f, mode) for f in pool[:n]]
+
+
+def extract_code(output: str) -> str:
+    output = re.sub(r"<think>.*?</think>", "", output, flags=re.S)
+    blocks = re.findall(r"```(?:cpp|c\+\+|c|cc)?[ \t]*\n(.*?)```", output, flags=re.S)
+    if blocks:
+        return max(blocks, key=len).strip()
+    return output.strip() if "{" in output and "}" in output else ""
+
+
+def check(name: str, code: str, src_rel: str | None):
+    """Compile `code` in the unit's scope and compare `name` with retail."""
+    if re.search(r"^\s*#\s*include|\basm\s*\(|__asm__", code, re.M):
+        return {"status": "rejected", "detail": "no #include, inline asm or asm() labels allowed"}
+    pre = prelude(src_rel)
+    stem = "cand_" + uuid.uuid4().hex[:10]
+    WORK.mkdir(parents=True, exist_ok=True)
+    path = WORK / f"{stem}.cpp"
+    path.write_text(pre + "\n// ---- candidate\n" + code + "\n")
+    offset = (pre + "\n// ---- candidate\n").count("\n")
+    try:
+        with LOCK:
+            r = subprocess.run([PY, "tools/match.py", str(path), name], cwd=ROOT,
+                               capture_output=True, text=True, timeout=180)
+        out = r.stdout
+        if r.returncode != 0:
+            err = re.sub(rf"{re.escape(str(path))}:(\d+)",
+                         lambda m: f"candidate:{int(m.group(1)) - offset}", r.stderr)
+            err = "\n".join(l for l in err.splitlines() if "candidate:" in l or "error" in l.lower())
+            return {"status": "compile_error", "detail": err[-3000:] or r.stderr[-3000:]}
+        if re.search(r"^OK ", out, re.M):
+            return {"status": "match", "score": 1, "total": 1, "detail": ""}
+        m = re.search(r"^-- .*?: (\d+)/(\d+) instructions identical.*$", out, re.M)
+        if m:
+            diff = out[m.end():].split("\n\n")[0]
+            body = [l for l in diff.splitlines() if l.strip() and not re.match(r"^\d+/\d+ functions match", l)]
+            return {"status": "mismatch", "score": int(m.group(1)), "total": int(m.group(2)),
+                    "detail": (m.group(0) + "\n" + "\n".join(body))[:6000]}
+        index = load_json(ROOT / "build" / "match" / stem / "index.json", {})
+        defined = ", ".join(f"{demangle(k).pretty} [{k}]" for k in index) or "nothing"
+        return {"status": "wrong_signature",
+                "detail": f"the code must define {REPO.funcs[name]['pretty']} with mangled name {name}; it defines: {defined}"}
+    except subprocess.TimeoutExpired:
+        return {"status": "compile_error", "detail": "timed out"}
+    finally:
+        path.unlink(missing_ok=True)
+        subprocess.run(["rm", "-rf", str(ROOT / "build" / "match" / stem)])
+        for suffix in (".elf", ".ld", ".syms.ld"):
+            (ROOT / "build" / "match" / f"{stem}{suffix}").unlink(missing_ok=True)
+
+
+def attempt(body: dict) -> dict:
+    REPO.refresh()
+    name = body["function"]
+    if name not in REPO.funcs:
+        return {"status": "error", "detail": f"unknown function {name}"}
+    mode = body.get("mode", "todo")
+    model = body.get("model", "unknown")
+    n = int(body.get("attempt", 1))
+    max_n = int(body.get("max_attempts", 3))
+    src = REPO.done.get(name) if mode == "benchmark" else REPO.unit_src.get(REPO.funcs[name]["unit"])
+    code = extract_code(body.get("output", ""))
+    res = check(name, code, src) if code else {"status": "no_code", "detail": "no ```cpp block in the reply"}
+    res.setdefault("score", 0)
+    res.setdefault("total", 0)
+    res["done"] = res["status"] == "match" or n >= max_n
+    rec = {"t": time.time(), "model": model, "mode": mode, "function": name, "size": REPO.funcs[name]["size"],
+           "attempt": n, "status": res["status"], "score": res["score"], "total": res["total"], "done": res["done"]}
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(RESULTS, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    if res["status"] == "match" and mode == "todo":
+        MATCHED.mkdir(parents=True, exist_ok=True)
+        (MATCHED / f"{re.sub(r'[^\w.]', '_', name)[:120]}.cpp").write_text(
+            f"// {REPO.funcs[name]['pretty']} [{name}]\n// unit {REPO.funcs[name]['unit']}, scope of {src}\n"
+            f"// matched by {model}, attempt {n}, {time.strftime('%Y-%m-%d %H:%M')} (tools/worker/candidates.py)\n\n"
+            + code + "\n")
+    if not res["done"]:
+        base = task_for(name, mode)["prompt"]
+        res["next_prompt"] = (base + f"\n\n## Your previous attempt ({n} of {max_n})\n```cpp\n{code}\n```\n"
+                              f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
+                              "Fix it so the machine code matches exactly. Reply with the complete corrected ```cpp block.")
+    return res
+
+
+def stats() -> dict:
+    agg = defaultdict(lambda: {"functions": set(), "matched": set(), "attempts": 0, "attempts_to_match": []})
+    for r in results():
+        a = agg[(r.get("model"), r.get("mode"))]
+        a["functions"].add(r["function"])
+        a["attempts"] += 1
+        if r["status"] == "match":
+            a["matched"].add(r["function"])
+            a["attempts_to_match"].append(r["attempt"])
+    out = []
+    for (model, mode), a in sorted(agg.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
+        nf = len(a["functions"])
+        out.append({"model": model, "mode": mode, "functions": nf, "matched": len(a["matched"]),
+                    "rate": round(len(a["matched"]) / nf, 3) if nf else 0, "attempts": a["attempts"],
+                    "avg_attempts_to_match": round(sum(a["attempts_to_match"]) / len(a["attempts_to_match"]), 2)
+                    if a["attempts_to_match"] else None})
+    return {"stats": out}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, code, obj):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        try:
+            if u.path == "/health":
+                self.reply(200, {"ok": True})
+            elif u.path == "/tasks":
+                self.reply(200, {"tasks": tasks(q)})
+            elif u.path == "/stats":
+                self.reply(200, stats())
+            else:
+                self.reply(404, {"error": "not found"})
+        except Exception as e:
+            self.reply(500, {"error": f"{type(e).__name__}: {e}"})
+
+    def do_POST(self):
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            body = json.loads(self.rfile.read(n) or b"{}")
+            if urlparse(self.path).path == "/try":
+                self.reply(200, attempt(body))
+            else:
+                self.reply(404, {"error": "not found"})
+        except Exception as e:
+            self.reply(500, {"error": f"{type(e).__name__}: {e}"})
+
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=8770)
+    a = ap.parse_args()
+    print(f"candidate service on {a.host}:{a.port}", flush=True)
+    ThreadingHTTPServer((a.host, a.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

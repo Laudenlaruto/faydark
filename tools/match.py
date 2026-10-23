@@ -53,10 +53,9 @@ def read_at(path: Path, addr: int, size: int) -> bytes:
     return b""
 
 
-def syms_ld(defined: set = frozenset()) -> Path:
+def syms_ld(defined: set = frozenset(), path: Path = OUT / "syms.ld") -> Path:
     """PROVIDE() every symbol of the current build at its real address
     (PROVIDE only applies where the linked object doesn't define the symbol)."""
-    path = OUT / "syms.ld"
     src = BUILT if BUILT.exists() else ORIG
     lines = [f"_gp = 0x{GP:08X};  /* assigned, not PROVIDEd: ld would otherwise compute its own */"]
     for name, (addr, _, _) in elf_syms(src).items():
@@ -93,9 +92,10 @@ def main():
 
     orig = elf_syms(ORIG)
     retail = Retail(ORIG)
-    syms = syms_ld()
+    # per-file paths: several matchers (agent, candidate service) may run at once
+    syms = syms_ld(path=OUT / f"{src.stem}.syms.ld")
     linked = OUT / (src.stem + ".elf")
-    script = OUT / "match.ld"
+    script = OUT / f"{src.stem}.ld"
 
     total = ok = 0
     for name, obj in index.items():
