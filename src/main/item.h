@@ -33,8 +33,9 @@ namespace item {
         char pad0C[2];
         short damageMin;        // 0x0E
         short damageMax;        // 0x10
-        char pad12[6];
-        short armor;            // 0x18
+        char pad12[2];
+        int price;              // 0x14: fixed price (0: computed by getValue)
+        short armor;           // 0x18
         short attack;           // 0x1A
         char armorKind;         // 0x1C: armor slot / material
         char category;          // 0x1D: 0 weapon, 1 armor
@@ -345,6 +346,17 @@ inline int enchantLevel(item::description *d)
 }
 
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
+// getValue's weights, one per damage / price attribute (consecutive .sdata floats).
+extern const float D_0047FA20, D_0047FA24, D_0047FA28, D_0047FA2C, D_0047FA30, D_0047FA34, D_0047FA38, D_0047FA3C;
+extern const float D_0047FA40, D_0047FA44, D_0047FA48, D_0047FA4C, D_0047FA50, D_0047FA54, D_0047FA58, D_0047FA5C;
+extern const float D_0047FA60, D_0047FA64, D_0047FA68, D_0047FA6C, D_0047FA70, D_0047FA74, D_0047FA78, D_0047FA7C;
+extern const float D_0047FA80, D_0047FA84, D_0047FA88, D_0047FA8C, D_0047FA90, D_0047FA94, D_0047FA98, D_0047FA9C;
+extern const float D_0047FAA0, D_0047FAA4, D_0047FAA8, D_0047FAAC, D_0047FAB0, D_0047FAB4, D_0047FAB8, D_0047FABC;
+extern const float D_0047FAC0, D_0047FAC4, D_0047FAC8, D_0047FACC, D_0047FAD0, D_0047FAD4, D_0047FAD8, D_0047FADC;
+extern const float D_0047FAE0, D_0047FAE4, D_0047FAE8, D_0047FAEC, D_0047FAF0, D_0047FAF4, D_0047FAF8, D_0047FAFC;
+extern const float D_0047FB00;
+extern const char D_00483248[];  // "spear"
+extern "C" float powf(float, float);
 extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)
 extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)

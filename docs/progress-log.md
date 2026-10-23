@@ -11,6 +11,10 @@ Newest first. One entry per working session / scheduled run.
   which also fixed the `name`/`d` register swap. Open: our gender->index chains still become `movz`/`xor` selects where retail
   branches (writing the first arms as separate calls with a duplicated else arm helped: 60 -> 93), and retail keeps the gender in s0. Added `prefixTable`/`suffixTable`
   rows, unsigned `attribute::pad0/pad1`, and the `"%s_name"`/`" "`/`"of"` string externs to item.h.
+- getValue drafted in full (NONMATCHING, 76/1432, size 0x176c vs 0x17a0): both jump tables, every weight constant
+  (D_0047FA20..FB00) and the call order follow the asm; what differs is the code of the ~60 inlined getAttribute loops
+  (retail reads `d + i*8` after the loop with no second induction variable, ours strength-reduces it). Variants tried:
+  break-then-test and goto-found inline bodies are both bigger. itemTableEntry gained `price` (0x14).
 - getPicName drafted (NONMATCHING, 89/291, same size): the only hard blocker is `% 18`, which GCC compiles with a zero
   check (`beqzl`/`break 7`) unless `-mno-check-zero-division` is set, even for a constant divisor; the rest is register
   numbering and a `movz`-style select in the size remap. Wrapping `newGold` in an inline helper makes dropGold worse (72 -> 39).
