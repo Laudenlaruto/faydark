@@ -53,7 +53,8 @@ Docker network of n8n (`shared`, not published on the host). It hands out
 functions with a ready prompt (`/tasks`), checks a model's C++ with the real
 compiler and matcher (`/try`, answering with the diff for a retry) and keeps
 per-model statistics (`/stats`, `build/candidates/results.jsonl`). Matched
-not-yet-decompiled functions land in `build/candidates/matched/`.
+not-yet-decompiled functions land in `build/candidates/matched/`; the Claude agent
+integrates them at the start of its runs (`tools/unit.py` lists them as `candidate`).
 
 `tools/worker/n8n-candidates.json` is the n8n workflow that drives it (import it
 in n8n). Swap its chat-model node for any provider, set `model_label`, run;
