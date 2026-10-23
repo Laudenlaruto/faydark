@@ -95,6 +95,88 @@ int amxPropAnimAtEnd(__amx *amx, int *params)
     return (o->propFlags >> 7) & 1;
 }
 
+void scriptSetPostAction(char *s);
+void scriptAddDeferedCall(char *s);
+int scriptSetGameState(char *name, int value);
+int queryInventoryItem(char *name, int n);
+void soundStartMusic(char *name, int mode);
+void soundStartDialogStream(int stream, char *name, int mode);
+
+struct PlayerGold {
+    char pad000[0xE8];
+    int gold;                   // 0xE8
+    char pad0EC[0x5DB0 - 0xEC];
+};
+extern PlayerGold player[];
+extern int nmPlayers;
+
+int amxSetPostAction(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    scriptSetPostAction(buf);
+    return 0;
+}
+
+int amxAddDeferedCall(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    scriptAddDeferedCall(buf);
+    return 0;
+}
+
+int amxCountQuestItems(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    return queryInventoryItem(buf, 0);
+}
+
+int amxStartMusic(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    soundStartMusic(buf, 3);
+    return 0;
+}
+
+int amxStartAudio(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    soundStartDialogStream(2, buf, 2);
+    return 0;
+}
+
+int amxSetv(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    scriptSetGameState(buf, params[2]);
+    return 0;
+}
+
+int amxCheckPlayerGold(__amx *amx, int *params)
+{
+    int sum = 0;
+    for (int i = 0; i < nmPlayers; i++)
+        sum += player[i].gold;
+    return sum;
+}
+
 struct NetPartner {
     char pad000[0x44D0];
     int contact;                // 0x44D0

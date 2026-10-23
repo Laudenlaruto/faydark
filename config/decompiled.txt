@@ -543,6 +543,13 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+amxSetPostAction__FP5__amxPi                  src/main/stubs16.cpp
+amxAddDeferedCall__FP5__amxPi                 src/main/stubs16.cpp
+amxCountQuestItems__FP5__amxPi                src/main/stubs16.cpp
+amxStartMusic__FP5__amxPi                     src/main/stubs16.cpp
+amxStartAudio__FP5__amxPi                     src/main/stubs16.cpp
+amxSetv__FP5__amxPi                           src/main/stubs16.cpp
+amxCheckPlayerGold__FP5__amxPi                src/main/stubs16.cpp
 amxPreloadResource__FP5__amxPi                src/main/stubs16.cpp
 amxSetEntrance__FP5__amxPi                    src/main/stubs16.cpp
 amxNewWorldPost__FP5__amxPi                   src/main/stubs16.cpp
