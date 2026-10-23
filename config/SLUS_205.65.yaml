@@ -81,7 +81,6 @@ segments:
       - [0x008058, cpp, decomp/item_004]  # decompiled, see config/decompiled.txt
       - [0x008308, asm, main/item_6]  # 1 funcs
       - [0x0083E8, cpp, decomp/item_005]  # decompiled, see config/decompiled.txt
-      - [0x0084E0, asm, main/item_description]  # 1 funcs
       - [0x008528, cpp, decomp/creature_006]  # decompiled, see config/decompiled.txt
       - [0x008618, asm, main/Creature]  # 6 funcs
       - [0x009710, cpp, decomp/creature_007]  # decompiled, see config/decompiled.txt

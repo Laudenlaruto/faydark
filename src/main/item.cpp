@@ -435,13 +435,16 @@ int item::getProxyMeshId(description *d)
     return id;
 }
 
-#ifdef NONMATCHING
-// Retail loads `seed` with lwu (a zero-extended 64-bit compare); ours uses lw.
+static inline long long seedOf(item::description *d)
+{
+    return *(unsigned int *)&d->attributes[0];
+}
+
+// The seed is compared as a zero-extended 64-bit value (lwu).
 bool item::description::compareToItem(description *other)
 {
     if (other->entry && flags == other->flags && entry == other->entry
-        && *(unsigned int *)&attributes[0] == *(unsigned int *)&other->attributes[0])
+        && seedOf(this) == seedOf(other))
         return true;
     return false;
 }
-#endif
