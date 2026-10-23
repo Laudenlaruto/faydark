@@ -161,3 +161,6 @@ scriptSetPostAction__FPc                      src/main/script.cpp
 scriptSuperClear__Fv                          src/main/script.cpp
 scriptTask__Fv                                src/main/script.cpp
 scriptInit__Fv                                src/main/script.cpp
+objectInside__7TriggerP10GameObject           src/main/trigger.cpp
+msg_trigger__13TriggerParamsi                 src/main/trigger.cpp
+msg_poke__11PushTriggeri                      src/main/trigger.cpp

@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 3): Trigger unit (src/main/trigger.cpp, trigger.h)
+- Matched 3: Trigger::objectInside (`int inside = 0; if (a && b && c && d) inside = 1;` with direct member
+  reads, no float locals), TriggerParams::msg_trigger, PushTrigger::msg_poke.
+- NONMATCHING: PushTrigger::msg_getPokeName 48/67 (branch-likely vs plain bnez on the loop continue),
+  Trigger::msg_save / msg_load (retail keeps the running pointer in a1 and returns `a1 - start`; GCC folds ours
+  to 5). Not attempted: msg_run (large), constructors (need `_vt$` vtables).
+- vtable slots are `8 * (index + 1)`: GameObject index 0 = msg_trigger (slot 0x08), index 11 = msg_alert
+  (slot 0x60); creature.h updated, `scriptStart` now returns int.
+- sendAlertMessage (Creature) went from 12/77 to 63/77 by filling lo/hi through inline helpers that take a
+  `Point3 *` (so `where` is reloaded like retail).
+
 ## 2026-10-23 (run 4, part 2): scriptGetGameState unit (src/main/script.cpp, script.h)
 - Matched 10 of 14: scriptGetGameState, scriptClearAllGameState, scriptGameStateEntry, scriptClear,
   scriptAddDeferedCall (`strcpy(buf[..][n++], name)` in the argument), scriptStart, scriptSetPostAction,

@@ -793,20 +793,40 @@ int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int s
 #endif
 
 #ifdef NONMATCHING
-// 12/77: structure matches; retail reloads where.x/y/z from the stack between the lo and hi stores
-// (and stores lo.x/lo.y before computing hi), ours keeps them in registers.
+// 63/77: with lo/hi filled through inline helpers (pointers into the frame, so `where` is reloaded like retail)
+// only the load/store schedule of the six float ops differs (retail loads where.x/y first, z later, and
+// stores lo.z after hi's loads).
 void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
 {
     GameObject *list[128];
     Point3 lo, hi;
-    hi.z = where.z + radius;
-    hi.y = where.y + radius;
-    hi.x = where.x + radius;
-    lo.z = where.z - radius;
-    lo.y = where.y - radius;
-    lo.x = where.x - radius;
+    pointSubFTo(&lo, where, radius);
+    pointAddFTo(&hi, where, radius);
     objectFindInBox(lo, hi, list, 128);
     for (int i = 0; list[i]; i++)
         list[i]->msg_alert(kind, radius, where, who);
+}
+#endif
+
+#ifdef NONMATCHING
+// 24/54: same control flow; retail keeps the new route index and its x in separate registers (v1) and the
+// cvt/stores in x-then-y order with `this` copied to t1, ours reloads route[routeIndex].
+int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode)
+{
+    if (!out)
+        return 0;
+    int found = 0;
+    out->x = -1.0f;
+    out->y = -1.0f;
+    if (routeIndex < 16) {
+        if (route[routeIndex].x == -1 || ++routeIndex == 16 || route[routeIndex].x == -1) {
+            plotRoute(target, closeRadius, shootRadius, mode);
+        } else {
+            found = 1;
+            out->x = route[routeIndex].x;
+            out->y = route[routeIndex].y;
+        }
+    }
+    return found;
 }
 #endif

@@ -1,0 +1,53 @@
+// Trigger (main/Trigger): rectangular zones that run scripts when a player enters them.
+#ifndef TRIGGER_H
+#define TRIGGER_H
+
+#include "creature.h"
+
+class TriggerParams;
+class Trigger : public GameObject {
+public:
+    float minX;                 // 0x4C
+    float minY;                 // 0x50
+    float maxX;                 // 0x54
+    float maxY;                 // 0x58
+    char *script;               // 0x5C: name of the script public to start
+    char state;                 // 0x60: 1 while a player is inside
+    char pad61[3];
+    int delay;                  // 0x64: frames until the next check, -1 = disabled
+    int activator;              // 0x68: index of the player inside, -1 none
+    TriggerParams *params;      // 0x6C
+
+    int objectInside(GameObject *o);
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+};
+
+// Holds the "params" half of a trigger; enabling/disabling it toggles its owner.
+class TriggerParams : public GameObject {
+public:
+    Trigger *owner;             // 0x4C
+
+    void msg_trigger(int on);
+};
+
+class PushTrigger : public Trigger {
+public:
+    void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
+};
+
+unsigned short *textGetString(char *name);
+void ustrcpy(unsigned short *dst, unsigned short *src);
+
+extern const char D_00484FB0[];  // "key"
+extern const char D_00484FB8[];  // "message"
+extern const char D_0046CD80[];  // "lockMessage"
+
+void objectDoMyActions(GameObject *o, int on);
+
+extern const char D_00484FC0[];  // "action"
+extern const char D_00484FC8[];  // "offOnly"
+extern const char D_00484FD0[];  // "once"
+
+#endif

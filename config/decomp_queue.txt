@@ -35,7 +35,7 @@ todo  main/displayQuestInfo                      21   22184
 todo  main/hudMsgCallback                        51   25552
 todo  main/runFrontEnd                           13   10664
 todo  main/drawCharacterCallBack                 50   26776
-todo  main/Trigger                               10    2136
+wip   main/Trigger                              10    2136
 todo  main/playSoundForDlg                       21    7824
 done  main/scriptGetGameState                   14    1736
 todo  main/GutChunk                              91   76456

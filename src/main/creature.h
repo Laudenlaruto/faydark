@@ -80,7 +80,7 @@ public:
     short heading;              // 0x38
     char pad3A[0x48 - 0x3A];
 
-    virtual void vfn0();
+    virtual void msg_trigger(int id);                   // vtable slot 0x08
     virtual void vfn1();
     virtual void vfn2();
     virtual void vfn3();
@@ -91,8 +91,8 @@ public:
     virtual void vfn8();
     virtual void vfn9();
     virtual void vfn10();
-    virtual void vfn11();
     virtual void msg_alert(int kind, float radius, Point3 where, GameObject *who);  // vtable slot 0x60
+    virtual void vfn12();
     virtual void vfn13();
     virtual void vfn14();
     virtual _modelHeader *getModel();                   // vtable slot 0x80
@@ -216,6 +216,7 @@ public:
     int enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los);
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
+    int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
 };
 
 // Monster subclasses; only declared so typeid() can name them.
@@ -242,6 +243,18 @@ inline Point3 pointSub(const Point3 &a, const Point3 &b)
     r.y = a.y - b.y;
     r.z = a.z - b.z;
     return r;
+}
+inline void pointSubFTo(Point3 *r, const Point3 &a, float d)
+{
+    r->z = a.z - d;
+    r->y = a.y - d;
+    r->x = a.x - d;
+}
+inline void pointAddFTo(Point3 *r, const Point3 &a, float d)
+{
+    r->x = a.x + d;
+    r->y = a.y + d;
+    r->z = a.z + d;
 }
 int iatan2(float y, float x);
 float icos(int a);
@@ -276,7 +289,7 @@ namespace creature {
     int numInRegion(Point3 p, float r);
 }
 void listDestroy(ListHead *l);
-void scriptStart(char *name);
+int scriptStart(char *name);
 void animSetToEnd(AnimationState *a);
 void objectAddToDeleteList(GameObject *o);
 

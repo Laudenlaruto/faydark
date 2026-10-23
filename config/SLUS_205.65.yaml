@@ -193,13 +193,18 @@ segments:
       - [0x0C1CC8, asm, main/hudMsgCallback]  # 51 funcs
       - [0x0C8098, asm, main/runFrontEnd]  # 13 funcs
       - [0x0CAA40, asm, main/drawCharacterCallBack]  # 50 funcs
-      - [0x0D12D8, asm, main/Trigger]  # 10 funcs
+      - [0x0D12D8, asm, main/PushTrigger]  # 4 funcs
+      - [0x0D1960, cpp, decomp/trigger_047]  # decompiled, see config/decompiled.txt
+      - [0x0D19F8, asm, main/TriggerParams]  # 1 funcs
+      - [0x0D1A60, cpp, decomp/trigger_048]  # decompiled, see config/decompiled.txt
+      - [0x0D1A90, asm, main/Trigger]  # 2 funcs
+      - [0x0D1AE0, cpp, decomp/trigger_049]  # decompiled, see config/decompiled.txt
       - [0x0D1B30, asm, main/playSoundForDlg]  # 21 funcs
-      - [0x0D39C0, cpp, decomp/script_047]  # decompiled, see config/decompiled.txt
+      - [0x0D39C0, cpp, decomp/script_050]  # decompiled, see config/decompiled.txt
       - [0x0D3AB0, asm, main/scriptSetGameState]  # 3 funcs
-      - [0x0D3D40, cpp, decomp/script_048]  # decompiled, see config/decompiled.txt
+      - [0x0D3D40, cpp, decomp/script_051]  # decompiled, see config/decompiled.txt
       - [0x0D3E48, asm, main/scriptSetScript]  # 1 funcs
-      - [0x0D3E88, cpp, decomp/script_049]  # decompiled, see config/decompiled.txt
+      - [0x0D3E88, cpp, decomp/script_052]  # decompiled, see config/decompiled.txt
       - [0x0D4088, asm, main/GutChunk]  # 91 funcs
       - [0x0E6B30, asm, main/CloudGiant]  # 12 funcs
       - [0x0E9BC0, asm, main/Demon]  # 9 funcs
