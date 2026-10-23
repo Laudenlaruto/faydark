@@ -73,12 +73,12 @@ segments:
       - [0x0004A8, cpp, decomp/item_000]  # decompiled, see config/decompiled.txt
       - [0x0005A8, asm, main/item_2]  # 1 funcs
       - [0x000948, cpp, decomp/item_001]  # decompiled, see config/decompiled.txt
-      - [0x000A28, asm, main/item_3]  # 17 funcs
-      - [0x007A80, cpp, decomp/item_002]  # decompiled, see config/decompiled.txt
-      - [0x007B68, asm, main/item_4]  # 3 funcs
-      - [0x008058, cpp, decomp/item_003]  # decompiled, see config/decompiled.txt
-      - [0x0080D8, asm, main/item_5]  # 1 funcs
-      - [0x008178, cpp, decomp/item_004]  # decompiled, see config/decompiled.txt
+      - [0x000A28, asm, main/item_3]  # 7 funcs
+      - [0x003918, cpp, decomp/item_002]  # decompiled, see config/decompiled.txt
+      - [0x0039F0, asm, main/item_4]  # 9 funcs
+      - [0x007A80, cpp, decomp/item_003]  # decompiled, see config/decompiled.txt
+      - [0x007B68, asm, main/item_5]  # 3 funcs
+      - [0x008058, cpp, decomp/item_004]  # decompiled, see config/decompiled.txt
       - [0x008308, asm, main/item_6]  # 1 funcs
       - [0x0083E8, cpp, decomp/item_005]  # decompiled, see config/decompiled.txt
       - [0x0084E0, asm, main/item_description]  # 1 funcs

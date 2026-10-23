@@ -47,6 +47,8 @@ getProxyMeshId__4itemPQ24item11description   src/main/item.cpp
 picKickOneOut__4itemv                         src/main/item.cpp
 picAdd__4itemPc                               src/main/item.cpp
 getPic__4itemiPQ24item11description           src/main/item.cpp
+getArmorBonus__4itemPQ24item11description     src/main/item.cpp
+getWeight__4itemPQ24item11description         src/main/item.cpp
 blockGetNmFree__Fv                            src/main/mem.cpp
 memSetMark__Fi                                src/main/mem.cpp
 memClearMark__Fi                              src/main/mem.cpp

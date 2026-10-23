@@ -178,8 +178,6 @@ void item::picProcess()
 }
 #endif
 
-#ifdef NONMATCHING
-// Attribute loop: retail addresses attributes[i] as (d + 4) + (0x20 + 8 * i), ours as a pointer IV.
 int item::getArmorBonus(description *d)
 {
     int armor = d->entry->armor;
@@ -187,10 +185,9 @@ int item::getArmorBonus(description *d)
         armor += (int)(armor * (getAttribute(d, 13) * D_0047FB04));
     return armor;
 }
-#endif
 
 #ifdef NONMATCHING
-// Attribute loop addressing, see getArmorBonus.
+// 52/53: final add has operands swapped (add.s f2,f0,f2 in retail); permuter found nothing.
 int item::getAttackBonus(description *d)
 {
     float attack = d->entry->attack;
@@ -212,8 +209,6 @@ void item::getnthPipeString(const unsigned short *s, int n, unsigned short *out)
     *out = 0;
 }
 
-#ifdef NONMATCHING
-// Attribute loop addressing, see getArmorBonus; everything else matches.
 float item::getWeight(description *d)
 {
     float weight = d->entry->weight;
@@ -222,7 +217,6 @@ float item::getWeight(description *d)
     weight *= d->quantity;
     return getAttribute(d, 36) * D_0047FB48 * weight + weight;
 }
-#endif
 
 void item::getDamageRange(description *d, int *lo, int *hi)
 {
@@ -371,8 +365,6 @@ void *item::getPic(int size, description *d)
 }
 
 #ifdef NONMATCHING
-// 80/93: the inlined description() constructor gets different registers (counter v1/a0 swapped).
-#ifdef NONMATCHING
 // 1/93: retail keeps the +0.0 offset add (off lives in memory at sp+0x90, the sum
 // in a Point3 at sp+0x80) and 0x20 more stack; GCC folds the zero here.
 // Drop the item `name` as a prop at `pos`.
@@ -397,6 +389,8 @@ void item::dropItem(Point3 pos, char *name)
 }
 #endif
 
+#ifdef NONMATCHING
+// 80/93: the inlined description() constructor gets different registers (counter v1/a0 swapped).
 void item::init()
 {
     int i;
