@@ -30,7 +30,7 @@ minutes on `tools/worker/agent-prompt.md`, commits after every matched function,
 and pushes. The plan's quota is shared with interactive use, so:
 - a run is stopped when the 5-hour window reaches 80% (`SESSION_CAP`), and the
   next one waits for that window's reset;
-- no run starts while the 7-day window is used faster than an even pace + 10%,
+- no run starts while the 7-day window is used faster than an even pace + 25%,
   or above 90% (`WEEKLY_CAP`, `WEEKLY_MARGIN`).
 Set these on the crontab line to tune them. `build/.agent.limited-until` and
 `.agent.limited-reason` say when and why the runner waits. Unverified work of an

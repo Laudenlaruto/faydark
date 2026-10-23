@@ -11,7 +11,7 @@
 # window reaches 80% (SESSION_CAP), so it never locks you out of Claude; its
 # work is saved and the next run waits for the window's reset.
 # Weekly throttle (tools/worker/quota_gate.py): no run starts while the 7-day
-# quota is used faster than an even pace (+10%), or above 90%, so the agent
+# quota is used faster than an even pace (+25%), or above 90%, so the agent
 # doesn't burn the week's quota you share with it in two days. Tune with
 # WEEKLY_CAP / WEEKLY_MARGIN in the crontab line.
 # build/.agent.limited-reason says why the runner is waiting.
