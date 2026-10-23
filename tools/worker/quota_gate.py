@@ -7,8 +7,10 @@
 The plan's 7-day window is shared with interactive use, so the agent spreads
 it over the week instead of burning it in two days: a run may start only while
     7-day utilization <= min(WEEKLY_CAP, fraction of the week elapsed + WEEKLY_MARGIN)
-(defaults 0.85 and 0.10, from the environment). Utilization comes from the
-newest `rate_limit_event` in the agents' event streams, i.e. as of the last run.
+(defaults 0.85 and 0.10, from the environment), and not while the 5-hour
+window is at SESSION_CAP (0.80) or more (tools/worker/session_watch.py stops
+runs there). Utilization comes from the newest `rate_limit_event` in the
+agents' event streams, i.e. as of the last run.
 """
 
 from __future__ import annotations
@@ -22,17 +24,18 @@ from pathlib import Path
 WEEK = 7 * 86400
 CAP = float(os.environ.get("WEEKLY_CAP", "0.85"))
 MARGIN = float(os.environ.get("WEEKLY_MARGIN", "0.10"))
+SESSION_CAP = float(os.environ.get("SESSION_CAP", "0.80"))
 
 
-def latest_week(logdir: Path):
-    """(utilization, resetsAt) of the 7-day window, from the newest event stream that has one."""
+def latest_window(logdir: Path, name: str = "seven_day"):
+    """(utilization, resetsAt) of a quota window, from the newest event stream that has one."""
     for p in sorted(logdir.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)[:10]:
         last = None
         for line in open(p, errors="replace"):
             if '"rate_limit_event"' not in line:
                 continue
             try:
-                w = json.loads(line)["rate_limit_info"]["unifiedWindows"]["seven_day"]
+                w = json.loads(line)["rate_limit_info"]["unifiedWindows"][name]
                 last = (float(w["utilization"]), int(w["resetsAt"]))
             except (ValueError, KeyError, TypeError):
                 continue
@@ -43,7 +46,10 @@ def latest_week(logdir: Path):
 
 def gate(logdir: Path, now: float | None = None) -> str:
     now = time.time() if now is None else now
-    week = latest_week(logdir)
+    session = latest_window(logdir, "five_hour")
+    if session and session[0] >= SESSION_CAP and session[1] > now:
+        return f"{session[1] + 120} 5-hour window at {session[0]:.0%} (cap {SESSION_CAP:.0%}): waiting for the reset"
+    week = latest_window(logdir)
     if week is None:
         return "ok"
     used, reset = week

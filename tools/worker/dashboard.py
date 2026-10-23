@@ -188,7 +188,9 @@ def parse_run(log: Path):
         text = log.read_text(errors="replace")
         run = {"name": name, "start": start, "end": None, "duration": None, "cost": None, "turns": None,
                "is_error": None, "limit": "hit your" in text and "limit" in text,
-               "pushed": None, "autosaved": "auto-saved" in text, "stashed": "stashed" in text,
+               "pushed": None, "autosaved": "auto-saved" in text,
+               "stashed": "stashed" in text or "leftovers did not verify" in text,
+               "capped": "stopped at the 5-hour cap" in text,
                "report": None, "quota": None, "quota_t": None, "tools": 0, "last_tool": None}
         m = re.findall(r"^pushed (\w+) (.*)$", text, re.M)
         if m:

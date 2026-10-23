@@ -25,10 +25,17 @@ once (`claude login` inside the image, with `$HOME` = `~/faydark-agent`), then:
 */10 * * * * /home/lauden/faydark/tools/worker/agent-run.sh
 ```
 
-Runs follow each other while the plan's quota lasts. Each run works ~80 minutes
-on `tools/worker/agent-prompt.md` and pushes. When a run hits the usage limit,
-the reset time goes into `build/.agent.limited-until` and nothing starts before
-it. `touch build/.agent.pause` stops new runs; `rm` it to resume. Logs:
+Runs follow each other while the plan's quota allows. Each run works up to ~80
+minutes on `tools/worker/agent-prompt.md`, commits after every matched function,
+and pushes. The plan's quota is shared with interactive use, so:
+- a run is stopped when the 5-hour window reaches 80% (`SESSION_CAP`), and the
+  next one waits for that window's reset;
+- no run starts while the 7-day window is used faster than an even pace + 10%,
+  or above 85% (`WEEKLY_CAP`, `WEEKLY_MARGIN`).
+Set these on the crontab line to tune them. `build/.agent.limited-until` and
+`.agent.limited-reason` say when and why the runner waits. Unverified work of an
+interrupted run is saved in `build/agent-leftovers/` and the next run is told
+to look at it. `touch build/.agent.pause` stops new runs; `rm` it to resume. Logs:
 `build/agent-logs/`.
 
 ## Progress dashboard

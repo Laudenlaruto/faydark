@@ -37,11 +37,11 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 - String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm or `asm("...")` symbol labels, no byte hacks, no fake matches.
 - For each function that prints `OK`, add `<mangled name> <source file>` to `config/decompiled.txt`.
 
-## 4. Verify and commit (after every ~5 matched functions, and at the end)
-- `.venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja` must print `OK: ... matches SLUS_205.65`. If not, remove the most recent `config/decompiled.txt` entries until it matches again; never commit a non-matching build.
-- `.venv/bin/python tools/progress.py`.
-- Update `config/decomp_queue.txt` (mark the unit `done` when every function was attempted) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md).
-- `git add src docs config` (configure.py regenerates `config/SLUS_205.65.yaml`; commit it together with `config/decompiled.txt`) and `git commit` with a message like "Decompile N functions of <unit>", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`.
+## 4. Commit after every matched function
+The run can be stopped at any moment (the quota cap stops it without warning), and uncommitted work is not kept. So after each function that prints `OK`:
+- add it to `config/decompiled.txt`, then `.venv/bin/python configure.py --split > build/configure.log 2>&1` and `.venv/bin/ninja` (about 30 s): it must print `OK: ... matches SLUS_205.65`. If not, remove that entry again and leave the function in `#ifdef NONMATCHING`; never commit a non-matching build.
+- `git add src docs config` (configure.py regenerates `config/SLUS_205.65.yaml`; commit it together with `config/decompiled.txt`) and `git commit` with a message like "Decompile <function> (<unit>)", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`. Commit a NONMATCHING draft the same way once you move on from it.
+- When a unit is finished, and before {{DEADLINE}}: `.venv/bin/python tools/progress.py`, update `config/decomp_queue.txt` (mark the unit `done` when every function was attempted) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md). Commit that too.
 
 ## Rules
 - Never add anything from the game disc to git (`iso/`, `asm/`, `assets/`, `build/` are ignored; keep it that way).

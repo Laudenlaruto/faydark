@@ -273,9 +273,10 @@ function render(d) {
     <th class="num">Matched</th><th class="num" title="What these tokens would cost on the API; on the Pro plan this is quota, not money">API-equiv.</th><th>Pushed</th></tr>` +
     d.runs.slice(0, 25).map((r) => {
       const live = a.current === r.name;
-      const outcome = live ? ["good pulse", "running"] : r.is_error ? ["critical", "error"] : r.limit ? ["warning", "usage limit"]
+      const outcome = live ? ["good pulse", "running"] : r.capped ? ["warning", "stopped at 5-hour cap"]
+        : r.is_error ? ["critical", "error"] : r.limit ? ["warning", "usage limit"]
         : r.duration != null ? ["good", "finished"] : r.end ? ["serious", "no result"] : ["", "–"];
-      const extra = (r.autosaved ? " · auto-saved" : "") + (r.stashed ? " · stashed" : "");
+      const extra = (r.autosaved ? " · auto-saved" : "") + (r.stashed ? " · leftovers kept as patch" : "");
       const dur = r.duration != null ? r.duration : live ? now - r.start : null;
       return `<tr><td class="num" style="text-align:left">${fmtTime(r.start)}</td>
         <td><span class="status-tag"><span class="dot ${outcome[0]}"></span>${outcome[1]}</span><span class="muted">${extra}</span>

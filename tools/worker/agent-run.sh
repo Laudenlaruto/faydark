@@ -7,6 +7,9 @@
 # the reset time is written to build/.agent.limited-until and no run starts
 # before it. `touch build/.agent.pause` stops new runs (rm it to resume),
 # e.g. to keep the quota for interactive use.
+# 5-hour cap (tools/worker/session_watch.py): a run is stopped when the 5-hour
+# window reaches 80% (SESSION_CAP), so it never locks you out of Claude; its
+# work is saved and the next run waits for the window's reset.
 # Weekly throttle (tools/worker/quota_gate.py): no run starts while the 7-day
 # quota is used faster than an even pace (+10%), or above 85%, so the agent
 # doesn't burn the week's quota you share with it in two days. Tune with
@@ -29,6 +32,9 @@ LOGDIR="$ROOT/build/agent-logs"
 LOCK="$ROOT/build/.agent.lock"
 UNTIL="$ROOT/build/.agent.limited-until"   # epoch seconds
 REASON="$ROOT/build/.agent.limited-reason"
+CAPPED="$ROOT/build/.agent.capped"          # written by session_watch.py
+LEFTOVERS="$ROOT/build/agent-leftovers"     # patches of unverified work from interrupted runs
+CONTAINER=faydark-agent-run
 cd "$ROOT" || exit 1
 
 # 0 if the weekly pace allows a run; otherwise record until when and why
@@ -100,15 +106,25 @@ one_run() {
   # rebase so commits left by an earlier run whose push failed are kept
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; return 1; }
   BEFORE=$(git rev-parse HEAD)
+  NOTE=""
+  if [ -s "$LEFTOVERS/LATEST" ]; then
+    NOTE="The previous run was interrupted before it could commit everything; its unverified changes are saved in $(cat "$LEFTOVERS/LATEST"). Read that patch first and reuse what's useful (re-check every function with tools/match.py); it is not applied to the tree."
+    rm -f "$LEFTOVERS/LATEST"
+  fi
+  rm -f "$CAPPED"
+  docker rm -f "$CONTAINER" > /dev/null 2>&1
+  python3 tools/worker/session_watch.py "$LOG.jsonl" "$CONTAINER" "$CAPPED" &
+  WATCH=$!
   echo "== $(date) agent (deadline $DEADLINE UTC)"
-  timeout 100m docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
+  timeout 100m docker run --rm --name "$CONTAINER" --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
     --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
     -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
     -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
     -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
-    claude -p "$(sed "s/{{START}}/$(date -u -d "@$START" +%H:%M)/g; s/{{DEADLINE}}/$DEADLINE/g" tools/worker/agent-prompt.md)" --model "${AGENT_MODEL:-sonnet}" \
+    claude -p "$(sed "s/{{START}}/$(date -u -d "@$START" +%H:%M)/g; s/{{DEADLINE}}/$DEADLINE/g" tools/worker/agent-prompt.md; [ -n "$NOTE" ] && printf '\n## Leftovers\n%s\n' "$NOTE")" --model "${AGENT_MODEL:-sonnet}" \
       --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
+  kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"
   if [ -n "$(git status --porcelain -- src config docs)" ]; then
     # Interrupted run (usage limit, timeout...): keep its work if it verifies.
@@ -122,8 +138,16 @@ one_run() {
 
 Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build matches"
     else
-      git stash push -u -q -m "agent-run $(date +%Y%m%d-%H%M): unverified leftovers" -- src config docs
-      echo "leftovers did not verify; stashed (git stash list)"
+      # keep them as a patch for the next run (which is told about it), then clean the tree
+      mkdir -p "$LEFTOVERS"
+      patch="$LEFTOVERS/$(basename "$LOG" .log).patch"
+      git add -A -N -- src config docs
+      git diff -- src config docs > "$patch"
+      git reset -q
+      git checkout -- src config docs
+      git clean -fdq -- src config docs
+      echo "build/agent-leftovers/$(basename "$patch")" > "$LEFTOVERS/LATEST"
+      echo "leftovers did not verify; saved as $patch for the next run"
       docker run --rm --user "$(id -u):$(id -g)" -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" \
         faydark-worker sh -c '.venv/bin/python configure.py --split > build/configure.log 2>&1'
     fi
@@ -135,7 +159,13 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
   # what next: another run right away, or wait
   result=$(run_result)
   made=$(git rev-list --count --since="@$START" "$BEFORE..HEAD" 2>/dev/null || echo 0)
-  if grep -q 'hit your [a-z ]*limit' "$LOG.jsonl"; then
+  if [ -s "$CAPPED" ]; then
+    echo $(($(cut -d' ' -f1 "$CAPPED") + 120)) > "$UNTIL"
+    echo "5-hour window at $(awk '{printf "%d%%", $2 * 100}' "$CAPPED") (cap ${SESSION_CAP:-0.80}): run stopped, waiting for the reset" > "$REASON"
+    echo "stopped at the 5-hour cap; next run after $(date -d "@$(cat "$UNTIL")")"
+    rm -f "$CAPPED"
+    return 1
+  elif grep -q 'hit your [a-z ]*limit' "$LOG.jsonl"; then
     limit_until > "$UNTIL"
     echo "usage limit (5-hour window)" > "$REASON"
     echo "usage limit reached; next run after $(date -d "@$(cat "$UNTIL")")"
