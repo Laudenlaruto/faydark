@@ -442,7 +442,7 @@ msg_save__7ShooterPc                          src/main/savestubs.cpp
 msg_save__5TorchPc                            src/main/savestubs.cpp
 msg_save__8AutoPropPc                         src/main/savestubs.cpp
 msg_save__13AutoContainerPc                   src/main/savestubs.cpp
-isRevealed__3mapv                             src/main/stubs4.cpp
+isRevealed__3mapv                             src/main/map.cpp
 msg_run__12RecallEffect                       src/main/stubs4.cpp
 msg_draw__12RecallEffect                      src/main/stubs4.cpp
 msg_draw__12DummyDamager                      src/main/stubs4.cpp
@@ -532,7 +532,7 @@ coreInterfaceFadeUp__Fi                       src/main/stubs5.cpp
 amxDialogRunning__FP5__amxPi                  src/main/stubs5.cpp
 amxPlayerSelRunning__FP5__amxPi               src/main/stubs5.cpp
 amxCheckPlayerAlive__FP5__amxPi               src/main/stubs5.cpp
-init__3mapi                                   src/main/stubs5.cpp
+init__3mapi                                   src/main/map.cpp
 reset__3Web                                   src/main/stubs5.cpp
 bDrawing__3Web                                src/main/stubs5.cpp
 bActive__3Web                                 src/main/stubs5.cpp
@@ -669,7 +669,7 @@ setPassableState__8HackDoorb                  src/main/stubs13.cpp
 eventDeActivate__11LavaTractor                src/main/stubs13.cpp
 breakWeb__3Web                                src/main/stubs13.cpp
 particleOn__11AddParticleb                    src/main/stubs13.cpp
-initMiniboss__11MaleDarkElf                   src/main/stubs13.cpp
+initMiniboss__11MaleDarkElf                   src/main/maledarkelf.cpp
 backtrace__FPPcT0                             src/main/stubs12.cpp
 msg_trigger__11MissileTrapi                   src/main/stubs12.cpp
 msg_trigger__9DoorSwingi                      src/main/stubs12.cpp

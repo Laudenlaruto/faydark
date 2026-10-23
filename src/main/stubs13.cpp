@@ -201,12 +201,3 @@ void AddParticle::particleOn(bool on)
     }
 }
 
-class MaleDarkElf {
-public:
-    char pad000[0x4C];
-    char miniboss;              // 0x4C
-    void initMiniboss();
-};
-unsigned int GameObject_eRand(MaleDarkElf *o) asm("eRand__10GameObject");
-
-void MaleDarkElf::initMiniboss() { miniboss = (GameObject_eRand(this) & 0xF) + 1; }

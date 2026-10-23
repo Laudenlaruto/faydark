@@ -51,18 +51,6 @@ int amxDialogRunning(__amx *amx, int *params) { return DLG_Active(); }
 int amxPlayerSelRunning(__amx *amx, int *params) { return playerSelectionRunning(); }
 int amxCheckPlayerAlive(__amx *amx, int *params) { return gameCheckPlayerAlive(); }
 
-namespace map {
-extern int iconListCount asm("_3map$iconListCount");
-extern int revealed asm("_3map$revealed");
-void init(int level);
-}
-
-void map::init(int level)
-{
-    iconListCount = 0;
-    revealed = 0;
-}
-
 class Web {
 public:
     int pad000[2];

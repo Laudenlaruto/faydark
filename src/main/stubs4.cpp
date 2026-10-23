@@ -6,13 +6,6 @@ class Creature;
 
 extern char playedStinger;
 
-namespace map {
-extern int revealed asm("_3map$revealed");
-int isRevealed();
-}
-
-int map::isRevealed() { return revealed; }
-
 class RecallEffect {
 public:
     void msg_run();

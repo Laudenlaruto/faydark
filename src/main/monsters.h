@@ -78,6 +78,7 @@ public:
 
 class MaleDarkElf : public Creature {
 public:
+    void initMiniboss();
     const char *getMinibossName();
 };
 
