@@ -31,8 +31,10 @@ public:
     void msg_trigger(int on);
 };
 
-class PushTrigger : public Trigger {
+// A plain GameObject (its clone() copies 0x4C bytes), not a Trigger.
+class PushTrigger : public GameObject {
 public:
+    GameObject *clone();
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
 };

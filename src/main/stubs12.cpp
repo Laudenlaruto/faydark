@@ -151,7 +151,7 @@ public:
 void DoorSecret::msg_trigger(int id)
 {
     if (flags & 0x100000)
-        vfn13(0);
+        msg_poke(0);
 }
 
 void MissileTrap::msg_trigger(int on)
@@ -162,8 +162,8 @@ void MissileTrap::msg_trigger(int on)
         objectRemoveFromRunList(this);
 }
 
-void DoorSwing::msg_trigger(int id) { vfn13(-10); }
-void RollDoor::msg_trigger(int id) { vfn13(0); }
+void DoorSwing::msg_trigger(int id) { msg_poke(-10); }
+void RollDoor::msg_trigger(int id) { msg_poke(0); }
 
 void ShopDaemon::msg_run()
 {

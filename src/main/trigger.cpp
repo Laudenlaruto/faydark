@@ -75,7 +75,7 @@ void PushTrigger::msg_poke(int who)
 {
     if (findTagString((char *)D_00484FC0, 0)) {
         objectDoMyActions(this, findTagInt((char *)D_00484FC8, 0) == 0);
-        if (findTagInt((char *)D_00484FD0, 0) && this)
-            this->msg_trigger(3);
+        if (findTagInt((char *)D_00484FD0, 0))
+            delete this;
     }
 }

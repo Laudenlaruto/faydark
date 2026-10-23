@@ -39,6 +39,9 @@ struct ListNode {
 
 struct ListHead {
     ListNode *first;
+
+    ListHead() {}                       // what the original initialised is not known yet
+    ListHead(const ListHead &other);    // __8ListHeadRC8ListHead: not a plain copy
 };
 
 struct AnimEvent {
@@ -63,6 +66,16 @@ void worldPlotRouteCanShoot(_worldHeader *w, Point3 from, Point3 to, float radiu
 void worldPlotRouteCloseTo(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
                            RouteBuffer *out, int max);
 
+void *blockAlloc(int size);     // mem.h
+// Placement new, as <new> declares it: objects are built in blocks from blockAlloc.
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+
+// The base of every object in the world. 0x4C bytes: the fields below, then the
+// vtable pointer at 0x48 (GCC 2 puts it after the members of the first class
+// with virtual functions). The member types matter beyond their size: the
+// compiler-generated copy constructor (used by clone()) copies member by member,
+// and its instruction schedule depends on the types (the two pointers below were
+// identified that way).
 class GameObject {
 public:
     // An array of these, indexed by animation.
@@ -71,39 +84,50 @@ public:
         AnimData *anim;
     };
 
-    char pad00[0xC];
+    ListHead list00;            // 0x00: list memberships (roles not identified yet)
+    ListHead list04;            // 0x04
+    ListHead list08;            // 0x08
     int flags;                  // 0x0C: bit 1 deletable, bit 5 charmable, bit 14 dying
     Point3 pos;                 // 0x10
     float radius;               // 0x1C
     float height;               // 0x20
     resourceMap *resources;     // 0x24
-    char pad28[0x38 - 0x28];
+    char c28;                   // 0x28
+    char c29;                   // 0x29
+    struct ObjectLink *f2C;     // 0x2C: a pointer to some other struct (type not identified yet)
+    float f30;                  // 0x30
+    GameObject *f34;            // 0x34: another object
     short heading;              // 0x38
-    char pad3A[0x48 - 0x3A];
+    float f3C;                  // 0x3C
+    float f40;                  // 0x40
+    unsigned int seed;          // 0x44: eRand() state
 
-    virtual void msg_trigger(int id);                   // vtable slot 0x08
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual void vfn10();
-    virtual void msg_alert(int kind, float radius, Point3 where, GameObject *who);  // vtable slot 0x60
-    virtual void vfn12();
-    virtual void vfn13(int a);
-    virtual void vfn14();
-    virtual _modelHeader *getModel();                   // vtable slot 0x80
+    // _vt$10GameObject, in order (8-byte entries; 0x00 is the type info)
+    virtual ~GameObject();                                              // 0x08
+    virtual void msg_hurt(float damage, GameObject *from, int kind);    // 0x10
+    virtual void msg_trigger(int id);                                   // 0x18
+    virtual void msg_run();                                             // 0x20
+    virtual void msg_draw();                                            // 0x28
+    virtual void msg_collision(GameObject *other);                      // 0x30
+    virtual void msg_route(int restart);                                // 0x38
+    virtual int msg_load(char *buf);                                    // 0x40
+    virtual int msg_save(char *buf);                                    // 0x48
+    virtual void msg_collisionWorld(Point3 where);                      // 0x50
+    virtual void msg_moveCollision(GameObject **others);                // 0x58
+    virtual void msg_alert(int kind, float radius, Point3 where, GameObject *who);  // 0x60
+    virtual int msg_getPokeName(unsigned short *buf, int who);          // 0x68
+    virtual void msg_poke(int who);                                     // 0x70
+    virtual GameObject *clone();                                        // 0x78
+    virtual _modelHeader *getModel();                                   // 0x80
+    // Retail's GameObject vtable ends here. These are Creature's (0x88-0xB8),
+    // kept here for now because some callers still reach them through GameObject*.
     virtual void vfn16();
     virtual void vfn17();
     virtual void vfn18();
     virtual void vfn19();
     virtual void vfn19b();
-    virtual int turnToFace(int what, Point3 target);    // vtable slot 0xB0
-    virtual void setState(int state);                   // vtable slot 0xB8
+    virtual int turnToFace(int what, Point3 target);    // 0xB0
+    virtual void setState(int state);                   // 0xB8
 
     void genericMove(Point3 delta, GameObject *other);
     unsigned int eRand();

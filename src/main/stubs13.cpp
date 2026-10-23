@@ -27,7 +27,7 @@ public:
 };
 #ifdef NONMATCHING
 // retail keeps `owner` in a2 instead of a1 (9/12 identical)
-void VehicleBodySphere::msg_collision(GameObject *o) { owner->vfn5(); }
+void VehicleBodySphere::msg_collision(GameObject *o) { owner->msg_collision(o); }
 #endif
 
 class Orc {
