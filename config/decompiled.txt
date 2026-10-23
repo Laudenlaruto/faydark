@@ -543,6 +543,16 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+soundUpdateMusicVolume__Fv                    src/main/stubs15.cpp
+soundLock__Fi                                 src/main/stubs15.cpp
+soundGetDialogFilename__Fv                    src/main/stubs15.cpp
+soundMakeSequenceUnpausable__Fi               src/main/stubs15.cpp
+MC_Kick__Fv                                   src/main/stubs15.cpp
+resetWithClose__Fv                            src/main/stubs15.cpp
+MCA_Busy__Fv                                  src/main/stubs15.cpp
+MCA_Sync__FPi                                 src/main/stubs15.cpp
+resetName__Fv                                 src/main/stubs15.cpp
+pushPause__Fv                                 src/main/stubs15.cpp
 msg_draw__7Cyclops                            src/main/monsterdraw.cpp
 msg_draw__10Arenabeast                        src/main/monsterdraw.cpp
 msg_draw__11SmallSpider                       src/main/monsterdraw.cpp
