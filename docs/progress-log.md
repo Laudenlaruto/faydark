@@ -9,12 +9,13 @@ Newest first. One entry per working session / scheduled run.
   `map` and `MaleDarkElf::initMiniboss` now use real declarations, in src/main/map.{h,cpp} and src/main/maledarkelf.cpp.
 - **n8n candidates to integrate** (step 1 of the prompt): `Creature::runSpells`, `Creature::msg_hurt`,
   `compareStatePackets` were matched by Claude Sonnet via n8n (build/candidates/matched/).
-- **The `clone()` family is one problem, eight functions**: `GameObject::clone`, `Blocker::clone`,
-  `PushTrigger::clone`, `Player1::clone`, `charAmbient_Light::clone`, `charDirectional_Light::clone`,
-  `charDirectional_LightD::clone`, `PokeReflector::clone` (about 0x100 bytes each, same shape). Sonnet stalled at
-  33-47 of 64 instructions on all of them, so a shared construct is wrong (likely how the object is allocated and
-  copied: operator new, a copy loop, the vtable store). When you reach these units, crack one (with the permuter if
-  close) and apply the same fix to the others.
+- **The `clone()` family is solved** (src/main/gameobject.cpp, all eight match): `new (blockAlloc(sizeof(X))) X(*this)`
+  with the implicit copy constructor. It needed GameObject's real layout and vtable (now in creature.h): typed members
+  instead of padding, three ListHeads with an out-of-line copy constructor, the destructor in the first vtable slot. The
+  copy's schedule identified 0x34 as a `GameObject *` and 0x2C as a pointer to another struct (GCC's type-based alias
+  analysis reorders the copies by type). Lessons: a `beqz` after an allocation without an exception cleanup path means
+  placement new (`throw()`, no matching placement delete); a virtual call to vtable entry 0x08 with argument 3 is
+  `delete this`. PushTrigger is a plain GameObject, not a Trigger.
 - **Near-misses for the permuter** (Sonnet via n8n, aligned instruction counts): `item::picInit` 54/56,
   `Creature::findEnemyLeadPosition` 45/48, `item::setupHalo` 51/55. Their candidates are not saved (only matches are);
   redo the draft, then permute.
