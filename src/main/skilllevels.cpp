@@ -42,6 +42,29 @@ float SkillEntangle::getEnergyCost(int level) { return getBaseValue(level, 1); }
 float SkillConeOfFrost::getEnergyCost(int level) { return getBaseValue(level, 1); }
 float SkillShieldBash::getEnergyCost(int level) { return getBaseValue(level, 0); }
 
+int SkillBlessed::getSkillPointCost(int level) { return 1; }
+int SkillBlindingLight::getSkillPointCost(int level) { return 1; }
+int SkillDiseaseShield::getSkillPointCost(int level) { return 1; }
+int SkillFireWeapons::getSkillPointCost(int level) { return 1; }
+int SkillHolyStrike::getSkillPointCost(int level) { return 1; }
+int SkillConeOfFire::getSkillPointCost(int level) { return 1; }
+int SkillDarkness::getSkillPointCost(int level) { return level * 3; }
+int SkillDismissUndead::getSkillPointCost(int level) { return 1; }
+int SkillSummonSkeleton::getSkillPointCost(int level) { return 1; }
+int SkillRegeneration::getSkillPointCost(int level) { return 1; }
+int SkillFireFlares::getSkillPointCost(int level) { return 1; }
+int SkillHammerOfWrath::getSkillPointCost(int level) { return 1; }
+int SkillRepulseUndead::getSkillPointCost(int level) { return 1; }
+int SkillDiseaseBolt::getSkillPointCost(int level) { return 1; }
+int SkillColdWeapons::getSkillPointCost(int level) { return 1; }
+int SkillUndeadShield::getSkillPointCost(int level) { return 1; }
+int SkillLightningWeapons::getSkillPointCost(int level) { return 1; }
+int SkillRiposte::getSkillPointCost(int level) { return 1; }
+int SkillDiseaseTrail::getSkillPointCost(int level) { return 1; }
+int SkillPoisonRain::getSkillPointCost(int level) { return 1; }
+int SkillFireStorm::getSkillPointCost(int level) { return 1; }
+int SkillWizardBeam::getSkillPointCost(int level) { return 1; }
+
 float SkillLifeTap::getEnergyCost(int level)
 {
     getRank(level, 1);
