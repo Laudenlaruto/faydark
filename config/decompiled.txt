@@ -543,6 +543,7 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+textureFreeTexture__FP8_texture               src/main/stubs17.cpp
 showHiddenObjects__FP10GameObject             src/main/stubs17.cpp
 hideHiddenObjects__FP10GameObject             src/main/stubs17.cpp
 removeMonster__FP10GameObject                 src/main/stubs17.cpp

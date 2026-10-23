@@ -51,6 +51,54 @@ void unremoveMonster(GameObject *o)
     }
 }
 
+struct UncompEntry {
+    int owner;
+    UncompEntry *next;
+};
+
+struct _texture {
+    char pad000[0x14];
+    char *data;                 // 0x14
+};
+
+extern char *uncompCache;
+extern UncompEntry uncompMap[];
+
+void textureFreeTexture(_texture *t)
+{
+    char *p = t->data;
+    if (p) {
+        UncompEntry *e = &uncompMap[(p - uncompCache) >> 12];
+        t->data = 0;
+        for (; e; e = e->next)
+            e->owner = 0;
+    }
+}
+
+struct Trail {
+    char pad000[0x400];
+    short id;                   // 0x400
+    char pad402[6];
+    short lifetime;             // 0x408
+    char pad40A[0x410 - 0x40A];
+};
+
+extern Trail trails[] asm("trail_00780B00");
+
+#ifdef NONMATCHING
+// register allocation differs (retail copies the id to a1 and reuses a0 for the masked index)
+void P_SetTrailLifetime(int fullId, float t)
+{
+    int id = fullId;
+    if (id) {
+        id &= 0xFF;
+        Trail *tr = &trails[id];
+        if (tr->id == fullId)
+            tr->lifetime = (int)(t * 60.0f);
+    }
+}
+#endif
+
 void fontPrint(int x, int y, char *text, int color)
 {
     unsigned short buf[0x400];
