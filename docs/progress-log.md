@@ -7,6 +7,8 @@ Newest first. One entry per working session / scheduled run.
   retail's language dispatch is a `switch` (case 4 block first, then case 3, default last; locals at sp+0x1a0/0x270/0x340),
   but our gender->index chains become `movn` and `name`/`d` swap registers (s1/s2). Added `prefixTable`/`suffixTable`
   rows, unsigned `attribute::pad0/pad1`, and the `"%s_name"`/`" "`/`"of"` string externs to item.h.
+- createRandomCombineableItem drafted (NONMATCHING, blocked on `%`; retail also duplicates the loops per `kind == 0` and uses
+  two 0x100 name buffers). itemTableEntry gained `level` (0x04), `flags2` (0x28) and `texture` (0x30).
 - Retries without luck: getAttackBonus (operand order of the final `add.s`, three source shapes), setupHalo (ternary level
   / if-else shapes are worse), dropItem (permuter cannot parse the placement `new`). getValue (6 KB) and dropTreasure
   (2.5 KB) were not attempted; getPicName needs integer `%` (div check, see docs/decompiling.md).

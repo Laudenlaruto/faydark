@@ -588,6 +588,61 @@ unsigned short *item::getAttributeName(int id, char *key)
 #endif
 
 #ifdef NONMATCHING
+// NONMATCHING: retail uses `%` (div without the zero check; tools/eecc.py does not pass -mno-check-zero-division).
+// Picks a random combineable item (category 2, flagged bit 35), optionally of one `kind` (texture
+// key), up to `maxLevel` and above the difficulty's minimum level, and creates it into `d`.
+int item::createRandomCombineableItem(description *d, short maxLevel, char *kind)
+{
+    description tmp;
+    char name[256];
+    int minLevel = gameDifficulty == 2 ? 0x11 : gameDifficulty == 3 ? 0x1B : -1;
+    int count = 0;
+    int pick, i, rarity;
+
+    for (i = 0; itemTable[i].name; i++) {
+        itemTableEntry *e = &itemTable[i];
+        if (!kind) {
+            if (e->flags2 & 0x10000)
+                continue;
+            if (e->category == 2 && (e->flags2 & (0x8000LL << 20)) && e->level <= maxLevel && e->level >= minLevel)
+                count++;
+        } else if (e->category == 2 && (e->flags2 & (0x8000LL << 20)) && strcmp(e->texture, kind) == 0 &&
+                   e->level <= maxLevel && e->level >= minLevel) {
+            count++;
+        }
+    }
+    if (!count)
+        return 0;
+
+    pick = syncRand() % count;
+    for (i = 0;; i++) {
+        itemTableEntry *e = &itemTable[i];
+        if (!kind) {
+            if (e->flags2 & 0x10000)
+                continue;
+            if (!(e->category == 2 && (e->flags2 & (0x8000LL << 20)) && e->level <= maxLevel &&
+                  e->level >= minLevel))
+                continue;
+        } else if (!(e->category == 2 && (e->flags2 & (0x8000LL << 20)) && strcmp(e->texture, kind) == 0 &&
+                     e->level <= maxLevel && e->level >= minLevel)) {
+            continue;
+        }
+        if (--pick >= 0)
+            continue;
+        strcpy(name, e->name);
+        create(name, &tmp, -1, 0);
+        *d = tmp;
+        break;
+    }
+    rarity = (d->entry->flags2 >> 11) & 0x1F;
+    if (rarity > 0)
+        rarity = syncRand() % rarity;
+    d->flags = (d->flags & ~0xF800LL) | ((long long)rarity << 11);
+    return 1;
+}
+#endif
+
+#ifdef NONMATCHING
 // NONMATCHING (60/337): register assignment (name/d swapped), gender->index chains become movn instead of branches, per-language blocks 0x47c vs 0x544 bytes.
 // Display name of an item: prefix, base name, suffix; `full` 0 gives the base name only.
 unsigned short *item::getName(description *d, int full)

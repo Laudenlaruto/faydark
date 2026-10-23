@@ -27,7 +27,8 @@ namespace item {
     // One row of the item table (64 bytes).
     struct itemTableEntry {
         char *name;             // 0x00
-        char pad04[4];
+        short level;            // 0x04
+        char pad06[2];
         float weight;           // 0x08
         char pad0C[2];
         short damageMin;        // 0x0E
@@ -40,7 +41,9 @@ namespace item {
         char weaponKind;        // 0x1E
         char pad1F;
         int flags;              // 0x20: bit 3 two-handed
-        char pad24[0x10];
+        char pad24[4];
+        long long flags2;       // 0x28: bit 16 excluded from combineables, bits 11-15 rarity, bit 35 combineable
+        char *texture;          // 0x30: picture name (empty: use globalItem[proxyMeshId])
         short proxyMeshId;      // 0x34
         char pad36[2];
         void *shotAnim;         // 0x38: projectile animation (bows)
@@ -197,6 +200,7 @@ namespace item {
     extern int undEnable;       // 2 once an "und " prefix has been used
     void makeRandomPotion(description *d);
     void createRandom(description *d, int level, int a, int b, int c);
+    int createRandomCombineableItem(description *d, short maxLevel, char *kind);
     void createUniqueRandom(list *l, int level, int unused, int c);
     void pack(description *d);
     void unpack(description *d);
