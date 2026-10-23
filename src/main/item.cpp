@@ -687,7 +687,8 @@ inline int attrOf(item::description *d, short *w, int type, int k = 0)
 }
 
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (772/1432, size 0x179c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// NONMATCHING (794/1432, size 0x179c vs 0x17a0; case 0x14 calls the plain (getAttribute) like retail and mn needs sameFloat,
+// while sameFloat on mx merges the case tails differently and drops the score to 225): the semantics follow the asm (both jump tables, constants, call order).
 // In the weapon half retail's inlined attribute loops compare through `w[16 + 4 * i]` (w = &d->quantity, i.e. d + 4) and read
 // the value through `d + i * 8` (no offset induction variable); attrOf mimics that exactly (the plain getAttribute from item.h
 // gives 76/1432 there, a source-level pointer walk hoists `w + 32`). The price half uses the plain getAttribute; attribute types
@@ -785,8 +786,8 @@ int item::getValue(description *d)
                 break;
             }
             case 0x14:
-                mn = getAttribute(d, 0x14) * D_0047FAA4 * mn + mn;
-                mx = getAttribute(d, 0x14) * D_0047FAA8 * mx + mx;
+                mn = (getAttribute)(d, 0x14) * D_0047FAA4 * mn + sameFloat(mn);
+                mx = (getAttribute)(d, 0x14) * D_0047FAA8 * mx + mx;
                 break;
             }
         }
