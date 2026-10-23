@@ -19,7 +19,7 @@
             {
               "id": "8a408a81-dbe8-4158-a250-ee55a3ed16ee",
               "name": "model_label",
-              "value": "CHANGE ME: provider/model, e.g. blade/laguna-xs-2.1",
+              "value": "ollama/qwen2.5-coder:7b",
               "type": "string"
             },
             {
@@ -224,19 +224,16 @@
     },
     {
       "parameters": {
-        "model": {
-          "__rl": true,
-          "mode": "id",
-          "value": "laguna-xs-2.1"
-        },
+        "model": "qwen2.5-coder:7b",
         "options": {
+          "numCtx": 16384,
           "temperature": 0.2
         }
       },
       "id": "9d13b812-2232-49a8-9920-7c133ca0325c",
       "name": "Model (swap me)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.2,
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
       "position": [
         1340,
         600
@@ -317,7 +314,7 @@
       "parameters": {
         "width": 760,
         "height": 500,
-        "content": "## Faydark: test AI models on decompilation\n\nEach model writes C++ for PS2 functions; **faydark-candidates** (on nyx) compiles it with the\nreal PS2 compiler and compares it with the game's machine code. On a mismatch the model gets\nthe diff and retries (up to `max_attempts`). Results are counted per `model_label`.\n\n**To test a model**\n1. Swap or configure **Model (swap me)**: any chat model node works (OpenAI-compatible, Anthropic,\n   DeepSeek, OpenRouter, Ollama, Mistral...). For Blade, use the OpenAI node with a credential\n   whose Base URL is Blade's API URL, and put the model id in the node.\n2. In **Settings**, set `model_label` (e.g. `blade/laguna-xs-2.1`).\n3. Run. **Results per model** shows the match rate of every model tested so far.\n\n**Settings**\n- `mode = benchmark`: functions already matched (their source is withheld): a fair, fixed set\n  per `seed` to compare models. `mode = todo`: real unsolved functions; matches are saved to\n  `build/candidates/matched/` for the agent to integrate.\n- `tasks`, `min_size`/`max_size` (bytes), `max_attempts`.\n"
+        "content": "## Faydark: test AI models on decompilation\n\nEach model writes C++ for PS2 functions; **faydark-candidates** (on nyx) compiles it with the\nreal PS2 compiler and compares it with the game's machine code. On a mismatch the model gets\nthe diff and retries (up to `max_attempts`). Results are counted per `model_label`.\n\n**To test a model**\n1. **Model (swap me)** is the local Ollama model (works out of the box, but slow on CPU and weak). Replace it with any chat model node works (OpenAI-compatible, Anthropic,\n   DeepSeek, OpenRouter, Ollama, Mistral...). For Blade, use the OpenAI node with a credential\n   whose Base URL is Blade's API URL, and put the model id in the node.\n2. In **Settings**, set `model_label` (e.g. `blade/laguna-xs-2.1`).\n3. Run. **Results per model** shows the match rate of every model tested so far.\n\n**Settings**\n- `mode = benchmark`: functions already matched (their source is withheld): a fair, fixed set\n  per `seed` to compare models. `mode = todo`: real unsolved functions; matches are saved to\n  `build/candidates/matched/` for the agent to integrate.\n- `tasks`, `min_size`/`max_size` (bytes), `max_attempts`.\n"
       },
       "id": "e5f7eab9-e308-4f11-b72e-54160638bb43",
       "name": "How to use",

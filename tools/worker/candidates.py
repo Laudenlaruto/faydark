@@ -232,8 +232,9 @@ def extract_code(output: str) -> str:
 
 def check(name: str, code: str, src_rel: str | None):
     """Compile `code` in the unit's scope and compare `name` with retail."""
-    if re.search(r"^\s*#\s*include|\basm\s*\(|__asm__", code, re.M):
-        return {"status": "rejected", "detail": "no #include, inline asm or asm() labels allowed"}
+    code = re.sub(r"^\s*#\s*include\b.*$", "", code, flags=re.M)  # models add them; the scope is given
+    if re.search(r"\basm\s*\(|__asm__", code):
+        return {"status": "rejected", "detail": "no inline asm or asm() labels allowed"}
     pre = prelude(src_rel)
     stem = "cand_" + uuid.uuid4().hex[:10]
     WORK.mkdir(parents=True, exist_ok=True)
