@@ -543,6 +543,15 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+matIdent__FP8Matrix34                         src/main/stubs18.cpp
+matIdent__FP8Matrix44                         src/main/stubs18.cpp
+matScale__FP8Matrix34f                        src/main/stubs18.cpp
+matScale__FP8Matrix44f                        src/main/stubs18.cpp
+matScale__FP8Matrix34fff                      src/main/stubs18.cpp
+fontPrintCentered__FiiPci                     src/main/stubs18.cpp
+_fontPrintCenteredu__FiiPUsi                  src/main/stubs18.cpp
+fontPrintCenteredu__FiiPUsi                   src/main/stubs18.cpp
+drawRemoveInterrupts__Fv                      src/main/stubs18.cpp
 textureFreeTexture__FP8_texture               src/main/stubs17.cpp
 showHiddenObjects__FP10GameObject             src/main/stubs17.cpp
 hideHiddenObjects__FP10GameObject             src/main/stubs17.cpp
