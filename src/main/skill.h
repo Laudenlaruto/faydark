@@ -68,6 +68,14 @@ public:
     float getDeflectionChance(int level);
 };
 
+class SkillMinorHealing : public Skill {
+public:
+    void initRamps();
+    void getRankDescription(unsigned short *buf, int level);
+    float getEnergyCost(int level);
+    int getLevelRequirement(int level);
+};
+
 class SkillArchery : public Skill {
 public:
     void initRamps();
@@ -75,6 +83,48 @@ public:
     float getEnergyCost(int level);
     float getDamageScale(int level);
 };
+
+class SkillShockOfFire : public Skill {
+public:
+    float getEnergyCost(int level);
+    int getLevelRequirement(int level);
+};
+
+class SkillFrostStorm : public Skill { public: float getEnergyCost(int level); };
+
+// Skills whose only decompiled member so far is the constant level requirement.
+class SkillBlessed : public Skill { public: int getLevelRequirement(int level); };
+class SkillLightningWeapons : public Skill { public: int getLevelRequirement(int level); };
+class SkillPoisonRain : public Skill { public: int getLevelRequirement(int level); };
+class SkillSummonSkeleton : public Skill { public: int getLevelRequirement(int level); };
+class SkillBash : public Skill { public: int getLevelRequirement(int level); };
+class SkillFireStorm : public Skill { public: int getLevelRequirement(int level); };
+class SkillConeOfFire : public Skill { public: int getLevelRequirement(int level); };
+class SkillRoot : public Skill { public: int getLevelRequirement(int level); };
+class SkillCriticalHit : public Skill { public: int getLevelRequirement(int level); };
+class SkillRangerCriticalHit : public Skill { public: int getLevelRequirement(int level); };
+class SkillRepulseUndead : public Skill { public: int getLevelRequirement(int level); };
+class SkillDismissUndead : public Skill { public: int getLevelRequirement(int level); };
+class SkillColdWeapons : public Skill { public: int getLevelRequirement(int level); };
+class SkillCyclone : public Skill { public: int getLevelRequirement(int level); };
+class SkillShockOfFrost : public Skill { public: int getLevelRequirement(int level); };
+class SkillFireFlares : public Skill { public: int getLevelRequirement(int level); };
+class SkillHealing : public Skill { public: int getLevelRequirement(int level); };
+class SkillShieldBash : public Skill { public: int getLevelRequirement(int level); };
+class SkillDiseaseTrail : public Skill { public: int getLevelRequirement(int level); };
+class SkillHammerOfWrath : public Skill { public: int getLevelRequirement(int level); };
+class SkillDiseaseBolt : public Skill { public: int getLevelRequirement(int level); };
+class SkillWizardBeam : public Skill { public: int getLevelRequirement(int level); };
+class SkillRiposte : public Skill { public: int getLevelRequirement(int level); };
+class SkillHolyStrike : public Skill { public: int getLevelRequirement(int level); };
+class SkillRegeneration : public Skill { public: int getLevelRequirement(int level); };
+class SkillBlindingLight : public Skill { public: int getLevelRequirement(int level); };
+class SkillDiseaseShield : public Skill { public: int getLevelRequirement(int level); };
+class SkillDarkness : public Skill { public: int getLevelRequirement(int level); };
+class SkillUndeadShield : public Skill { public: int getLevelRequirement(int level); };
+class SkillEntangle : public Skill { public: int getLevelRequirement(int level); };
+class SkillFireWeapons : public Skill { public: int getLevelRequirement(int level); };
+class SkillClericRoot : public Skill { public: int getLevelRequirement(int level); };
 
 unsigned short *getEnemyWord(int count);
 

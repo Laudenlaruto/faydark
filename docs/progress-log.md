@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 6): trivial skill getters (src/main/skilllevels.cpp) + SkillMinorHealing
+- Matched 39: 4 SkillMinorHealing members (initRamps, getRankDescription, getEnergyCost, getLevelRequirement),
+  `getLevelRequirement` (a constant, `level * 4` for SkillDarkness) for 31 other skills, and getEnergyCost of
+  SkillShockOfFire / SkillFrostStorm. They live in one scratch file until their units are decompiled.
+- initRamps tail order recipe: for the three `sh` stores sharing one register, source order (0E, 16, 20) emitted
+  (16, 20, 0E): just try the six permutations.
+
 ## 2026-10-23 (run 4, part 5): SkillDodge and SkillArchery (src/main/skilldodge.cpp, skillarchery.cpp)
 - Matched all 8 non-constructor functions (initRamps, getRankDescription, getEnergyCost,
   getDeflectionChance / getDamageScale). The constructors (`__10SkillDodge`, `__12SkillArchery`) are not done:
