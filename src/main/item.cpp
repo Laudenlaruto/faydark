@@ -646,8 +646,9 @@ int item::createRandomCombineableItem(description *d, short maxLevel, char *kind
 #endif
 
 #ifdef NONMATCHING
-// NONMATCHING (93/337): the language switch layout (case 4, 3, default) and the register assignment of name/d match;
-// retail keeps the gender in s0 across the calls and branches (no movz) over the index chains, and is 0x50 bytes longer.
+// NONMATCHING (80/337; 93 with `int a = -1; if (g == 1) a = 0; ...` instead of the arms, but that makes movz selects):
+// the language switch layout (case 4, 3, default), the register assignment of name/d and the arm structure match;
+// retail keeps the gender `g` in s0 (live across the calls, we use a2) and puts the buffer in s5, and is 0x60 bytes longer.
 // Display name of an item: prefix, base name, suffix; `full` 0 gives the base name only.
 unsigned short *item::getName(description *d, int full)
 {
@@ -687,15 +688,14 @@ unsigned short *item::getName(description *d, int full)
             int g = findAndStripGender(name);
             if (d->attributes[0].pad0 != 0xFF) {
                 char *key = prefixTable[d->attributes[0].pad0].name;
-                int a = -1;
-                if (g == 1)
-                    a = 0;
-                else if (g == 2)
-                    a = 1;
-                else if (g == lang)
-                    a = 3;
-                if (a >= 0) {
-                    usprintf(name, getAttributeName(a, key), 0, 0, 0, 0, 0, 0, 0, 0);
+                if (g == 1) {
+                    usprintf(name, getAttributeName(0, key), 0, 0, 0, 0, 0, 0, 0, 0);
+                    ustrcat(name, (char *)D_00483238);
+                } else if (g == 2) {
+                    usprintf(name, getAttributeName(1, key), 0, 0, 0, 0, 0, 0, 0, 0);
+                    ustrcat(name, (char *)D_00483238);
+                } else if (g == lang) {
+                    usprintf(name, getAttributeName(3, key), 0, 0, 0, 0, 0, 0, 0, 0);
                     ustrcat(name, (char *)D_00483238);
                 } else {
                     usprintf(name, getAttributeName(2, key), 0, 0, 0, 0, 0, 0, 0, 0);

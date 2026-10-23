@@ -3,7 +3,10 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-10-23 (run 7): main/item, getName draft
-- `main/item` still `wip`. No new matches. getName drafted from the previous run's leftover patch (NONMATCHING, 93/337):
+- getAttackBonus now matches: the permuter found `+ inline_fn(attack)` (an identity inline on the second operand swaps the
+  `add.s` operands). tools/permute.py works on functions without placement `new`; 5-minute runs on setupHalo and
+  createUniqueRandom found nothing.
+- `main/item` still `wip`. getName drafted from the previous run's leftover patch (NONMATCHING, 80-93/337):
   retail's language dispatch is a `switch` (case 4 block first, then case 3, default last; locals at sp+0x1a0/0x270/0x340),
   which also fixed the `name`/`d` register swap. Open: our gender->index chains still become `movz`/`xor` selects where retail
   branches (writing the first arms as separate calls with a duplicated else arm helped: 60 -> 93), and retail keeps the gender in s0. Added `prefixTable`/`suffixTable`
