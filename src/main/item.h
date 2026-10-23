@@ -78,14 +78,14 @@ namespace item {
 
         description()
         {
-            int i;
+            int i, j;
             for (i = 3; i >= 0; i--)
                 attributes[i].type = -1;
             attributes[0].pad0 = -1;
             attributes[0].pad1 = -1;
-            for (i = 0; i < 4; i++) {
-                pad10[i] = 0;
-                pad18[i] = 0;
+            for (j = 0; j < 4; j++) {
+                pad10[j] = 0;
+                pad18[j] = 0;
             }
         }
 

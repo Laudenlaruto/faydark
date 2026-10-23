@@ -389,8 +389,6 @@ void item::dropItem(Point3 pos, char *name)
 }
 #endif
 
-#ifdef NONMATCHING
-// 80/93: the inlined description() constructor gets different registers (counter v1/a0 swapped).
 void item::init()
 {
     int i;
@@ -407,10 +405,7 @@ void item::init()
             itemTable[i].shotAnim = lumpFindResource((char *)D_00454330, (char *)D_004606F8);
     }
 }
-#endif
 
-#ifdef NONMATCHING
-// 46/58: same description() constructor register swap as init(); permuter can't parse namespaces.
 void item::createNamedList()
 {
     int i;
@@ -423,7 +418,6 @@ void item::createNamedList()
         getValue(&d);
     }
 }
-#endif
 
 int item::getProxyMeshId(description *d)
 {
