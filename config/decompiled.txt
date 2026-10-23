@@ -543,6 +543,15 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+commanderValid__3Orc                          src/main/stubs13.cpp
+commanderValid__14WoodElfSoldier              src/main/stubs13.cpp
+bIsCircular__8SkeletonP8SkeletonT1            src/main/stubs13.cpp
+AddNPCDriver__7VehicleP3NPC                   src/main/stubs13.cpp
+setPassableState__8HackDoorb                  src/main/stubs13.cpp
+eventDeActivate__11LavaTractor                src/main/stubs13.cpp
+breakWeb__3Web                                src/main/stubs13.cpp
+particleOn__11AddParticleb                    src/main/stubs13.cpp
+initMiniboss__11MaleDarkElf                   src/main/stubs13.cpp
 backtrace__FPPcT0                             src/main/stubs12.cpp
 msg_trigger__11MissileTrapi                   src/main/stubs12.cpp
 msg_trigger__9DoorSwingi                      src/main/stubs12.cpp
