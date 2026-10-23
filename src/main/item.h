@@ -179,6 +179,8 @@ namespace item {
     void setupHalo(description *d, float size);
     void dropItem(Point3 pos, char *name);
     int findAndStripGender(unsigned short *s);
+    unsigned short *getAttributeName(int id, char *key);
+    extern int undEnable;       // 2 once an "und " prefix has been used
     void makeRandomPotion(description *d);
     void createRandom(description *d, int level, int a, int b, int c);
     void createUniqueRandom(list *l, int level, int unused, int c);
@@ -192,6 +194,12 @@ namespace item {
 
 extern int drawFrameNm;
 extern char language;
+unsigned short *textGetString(char *name);
+void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f,
+              float g, float h);
+void ustrcpy(unsigned short *dst, unsigned short *src);
+void ustrcpy(unsigned short *dst, char *src);
+void ustrcat(unsigned short *dst, unsigned short *src);
 extern int gameDifficulty;
 extern float worldDifficulty;
 extern unsigned int syncRandState;
@@ -211,6 +219,7 @@ extern const char D_00454300[];  // "piccache.hdr"
 extern const char D_00454310[];  // "picCache header"
 extern const char D_00454320[];  // "piccache.dat"
 extern const char D_00454330[];  // "equipmnt.lmp"
+extern const char D_00483228[];  // "und "
 // Potion names (makeRandomPotion)
 extern const char D_0045E440[];  // "leshealingpotion"
 extern const char D_0045E458[];  // "smallhealpotion"

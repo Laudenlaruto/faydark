@@ -458,6 +458,87 @@ again:
 }
 #endif
 
+#ifdef NONMATCHING
+// 4/135: register allocation differs from the start (retail keeps `found` in s0 and reuses
+// the register of `id` for the result pointer, ours needs a third saved register).
+// Name of attribute `id` (-1: the whole text) from the text `key`, whose
+// variants are separated by '|'.
+unsigned short *item::getAttributeName(int id, char *key)
+{
+    static unsigned short und[128];
+    unsigned short fmt[128];
+    unsigned short out[128];
+    unsigned short *p, *o;
+    unsigned short *text = textGetString(key);
+    int found = 0;
+    int n;
+
+    unsigned short *res;
+
+    usprintf(fmt, text, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    if (id == -1) {
+        res = out;
+        usprintf(res, fmt, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    } else {
+        if (fmt[0]) {
+            p = fmt;
+            do {
+                if (*p == '|')
+                    found = 1;
+                p++;
+            } while (*p);
+        }
+        if (!found) {
+            res = out;
+            ustrcpy(res, fmt);
+        } else {
+            p = fmt;
+            n = id;
+            res = out;
+            if (n) {
+                do {
+                    if (*p == '|')
+                        n--;
+                    p++;
+                } while (n);
+            }
+            o = res;
+            if (*p) {
+                if (*p == '|') {
+                    *o = 0;
+                } else {
+                    *o = *p;
+                    for (;;) {
+                        p++;
+                        if (!*p)
+                            break;
+                        o++;
+                        if (*p == '|')
+                            break;
+                        *o = *p;
+                    }
+                    *o = 0;
+                }
+            } else {
+                *o = 0;
+            }
+        }
+    }
+    if (language == 3 && found)
+        res[ustrlen(res) - 3] = 0;
+    if (undEnable && res[0] == 'd' && res[1] == 'e' && res[3] == ' ') {
+        if (undEnable != 2) {
+            undEnable = 2;
+            return res;
+        }
+        ustrcpy(und, (char *)D_00483228);
+        ustrcat(und, res);
+        return und;
+    }
+    return res;
+}
+#endif
+
 // Cuts a gender suffix ("_m", "_f", "_n", "_p"; German "_ms", "_fs", "_mp",
 // "_fp") off the end of `s` and returns which it was (1-4; 0 if unrecognised,
 // -1 if there is none).
