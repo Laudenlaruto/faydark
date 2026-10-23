@@ -1,0 +1,463 @@
+{
+  "name": "Faydark: test AI models on decompilation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "333c0548-58cc-4875-b1df-5eeeffa9d223",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a408a81-dbe8-4158-a250-ee55a3ed16ee",
+              "name": "model_label",
+              "value": "CHANGE ME: provider/model, e.g. blade/laguna-xs-2.1",
+              "type": "string"
+            },
+            {
+              "id": "37d756dc-45b5-476e-8e66-f741b0e90090",
+              "name": "mode",
+              "value": "benchmark",
+              "type": "string"
+            },
+            {
+              "id": "b2d7ea57-3cb2-4e2e-a5eb-578f13614468",
+              "name": "tasks",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "313b3705-eeeb-41f1-ab1e-cf8542681b78",
+              "name": "max_attempts",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "fdb105bb-b37c-4d48-867f-1e976ffea90b",
+              "name": "min_size",
+              "value": 16,
+              "type": "number"
+            },
+            {
+              "id": "8ad08f7f-314e-40f6-8dce-e34ddb1f6eda",
+              "name": "max_size",
+              "value": 160,
+              "type": "number"
+            },
+            {
+              "id": "818d9a60-96f4-48ce-8e64-afdfb15f87cc",
+              "name": "seed",
+              "value": "1",
+              "type": "string"
+            },
+            {
+              "id": "e787637d-b06e-42e4-b0f5-c385a25aec96",
+              "name": "service",
+              "value": "http://faydark-candidates:8770",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c68cf773-3dc2-4f23-839e-088655adf994",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.service }}/tasks",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "mode",
+              "value": "={{ $json.mode }}"
+            },
+            {
+              "name": "n",
+              "value": "={{ $json.tasks }}"
+            },
+            {
+              "name": "min_size",
+              "value": "={{ $json.min_size }}"
+            },
+            {
+              "name": "max_size",
+              "value": "={{ $json.max_size }}"
+            },
+            {
+              "name": "seed",
+              "value": "={{ $json.seed }}"
+            },
+            {
+              "name": "model",
+              "value": "={{ $json.model_label }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "5073b649-932d-4ac2-8d35-7eae71930aa6",
+      "name": "Get tasks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "tasks",
+        "options": {}
+      },
+      "id": "d5204b79-edd1-4d25-9f7d-57dec257f1b0",
+      "name": "One item per task",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "b8fa3d3b-ef99-4c8a-9660-1d8382fc14e7",
+      "name": "Each task",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2abe05fb-c7da-4753-840d-9306df84c7d3",
+              "name": "function",
+              "value": "={{ $json.function }}",
+              "type": "string"
+            },
+            {
+              "id": "906aea7b-4bdd-4c41-b400-74d83c71c61e",
+              "name": "mode",
+              "value": "={{ $json.mode }}",
+              "type": "string"
+            },
+            {
+              "id": "b8bead65-44e7-49d2-9b87-69b024b2883d",
+              "name": "attempt",
+              "value": "={{ $json.attempt ?? 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "afe26d94-fcbb-4df6-ba52-695cebe9ab6e",
+              "name": "system",
+              "value": "={{ $json.system }}",
+              "type": "string"
+            },
+            {
+              "id": "d07a0803-19ae-4ca5-923e-9e0a46b858f8",
+              "name": "prompt",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1ba4d42d-44dd-499e-9499-ae8ad0c850f3",
+      "name": "Prepare attempt",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json.system }}"
+            }
+          ]
+        }
+      },
+      "id": "9e1bedad-90b1-4c1c-a909-21df211e8dcc",
+      "name": "Write candidate",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1340,
+        380
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "laguna-xs-2.1"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "9d13b812-2232-49a8-9920-7c133ca0325c",
+      "name": "Model (swap me)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1340,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.service }}/try",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ function: $('Prepare attempt').item.json.function, output: $json.text ?? '', model: $('Settings').first().json.model_label, mode: $('Prepare attempt').item.json.mode, attempt: $('Prepare attempt').item.json.attempt, max_attempts: $('Settings').first().json.max_attempts }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "e6672a0b-38e9-4735-adc1-2adca04d232e",
+      "name": "Check with matcher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2425feaf-8a3f-487a-bad5-65a7c81dbc87",
+              "leftValue": "={{ $json.done }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "be34806e-ebe6-403e-ab1a-37af9a3c19a2",
+      "name": "Done with function?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Settings').first().json.service }}/stats",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "4f24d285-23dc-4056-94c5-f74bc30b34fb",
+      "name": "Results per model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "width": 760,
+        "height": 500,
+        "content": "## Faydark: test AI models on decompilation\n\nEach model writes C++ for PS2 functions; **faydark-candidates** (on nyx) compiles it with the\nreal PS2 compiler and compares it with the game's machine code. On a mismatch the model gets\nthe diff and retries (up to `max_attempts`). Results are counted per `model_label`.\n\n**To test a model**\n1. Swap or configure **Model (swap me)**: any chat model node works (OpenAI-compatible, Anthropic,\n   DeepSeek, OpenRouter, Ollama, Mistral...). For Blade, use the OpenAI node with a credential\n   whose Base URL is Blade's API URL, and put the model id in the node.\n2. In **Settings**, set `model_label` (e.g. `blade/laguna-xs-2.1`).\n3. Run. **Results per model** shows the match rate of every model tested so far.\n\n**Settings**\n- `mode = benchmark`: functions already matched (their source is withheld): a fair, fixed set\n  per `seed` to compare models. `mode = todo`: real unsolved functions; matches are saved to\n  `build/candidates/matched/` for the agent to integrate.\n- `tasks`, `min_size`/`max_size` (bytes), `max_attempts`.\n"
+      },
+      "id": "e5f7eab9-e308-4f11-b72e-54160638bb43",
+      "name": "How to use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Get tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get tasks": {
+      "main": [
+        [
+          {
+            "node": "One item per task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per task": {
+      "main": [
+        [
+          {
+            "node": "Each task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each task": {
+      "main": [
+        [
+          {
+            "node": "Results per model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare attempt": {
+      "main": [
+        [
+          {
+            "node": "Write candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model (swap me)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write candidate",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write candidate": {
+      "main": [
+        [
+          {
+            "node": "Check with matcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check with matcher": {
+      "main": [
+        [
+          {
+            "node": "Done with function?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done with function?": {
+      "main": [
+        [
+          {
+            "node": "Each task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare attempt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

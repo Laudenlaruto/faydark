@@ -16,7 +16,8 @@ code (never runs it) and only writes under build/candidates/ and build/match/.
        a fixed sample per seed, to compare models on solvable functions.
   POST /try {"function", "output" (raw model reply), "model", "mode", "attempt", "max_attempts"}
        -> {"status": match|mismatch|compile_error|wrong_signature|no_code|rejected,
-           "score", "total", "detail", "done", "next_prompt"}
+           "score", "total", "detail", "done", and when not done the next attempt:
+           "function", "mode", "attempt", "system", "prompt"}
        Every attempt is logged to build/candidates/results.jsonl; matched todo
        functions are saved to build/candidates/matched/<mangled>.cpp for the agent.
   GET  /stats   per model and mode: functions, matched, rate, attempts
@@ -296,11 +297,15 @@ def attempt(body: dict) -> dict:
             f"// {REPO.funcs[name]['pretty']} [{name}]\n// unit {REPO.funcs[name]['unit']}, scope of {src}\n"
             f"// matched by {model}, attempt {n}, {time.strftime('%Y-%m-%d %H:%M')} (tools/worker/candidates.py)\n\n"
             + code + "\n")
+    # what the next attempt needs, so the workflow can feed this reply straight back to the model
+    res.update({"function": name, "mode": mode, "model": model, "max_attempts": max_n})
     if not res["done"]:
         base = task_for(name, mode)["prompt"]
-        res["next_prompt"] = (base + f"\n\n## Your previous attempt ({n} of {max_n})\n```cpp\n{code}\n```\n"
-                              f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
-                              "Fix it so the machine code matches exactly. Reply with the complete corrected ```cpp block.")
+        res["prompt"] = (base + f"\n\n## Your previous attempt ({n} of {max_n})\n```cpp\n{code}\n```\n"
+                         f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
+                         "Fix it so the machine code matches exactly. Reply with the complete corrected ```cpp block.")
+        res["system"] = SYSTEM
+        res["attempt"] = n + 1
     return res
 
 
