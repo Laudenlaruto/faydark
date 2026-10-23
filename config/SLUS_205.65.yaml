@@ -274,8 +274,8 @@ segments:
       - [0x0641A0, cpp, decomp/resource_112]  # decompiled, see config/decompiled.txt
       - [0x064338, asm, main/initLump]  # 1 funcs
       - [0x0646F8, cpp, decomp/resource_113]  # decompiled, see config/decompiled.txt
-      - [0x064800, asm, main/lumpUnload]  # 2 funcs
-      - [0x064B40, cpp, decomp/resource_114]  # decompiled, see config/decompiled.txt
+      - [0x064800, asm, main/lumpUnload]  # 1 funcs
+      - [0x064A10, cpp, decomp/resource_114]  # decompiled, see config/decompiled.txt
       - [0x064C70, asm, main/loadDirectory]  # 1 funcs
       - [0x064E58, cpp, decomp/resource_115]  # decompiled, see config/decompiled.txt
       - [0x064F00, asm, main/cdDirectoryLookup]  # 1 funcs

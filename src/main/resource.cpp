@@ -44,8 +44,7 @@ void freeLump(void *lump)
     }
 }
 
-#ifdef NONMATCHING
-// 75/76: one addu has its operands swapped (lo*12 + base vs base + lo*12).
+// The entry address is written lo * 12 + base: retail adds the offset first.
 LumpEntry *lumpFindByPrefix(void *lump, char *prefix)
 {
     LumpHeader *h = (LumpHeader *)lump;
@@ -66,7 +65,7 @@ LumpEntry *lumpFindByPrefix(void *lump, char *prefix)
         else
             cmp = strcmp(prefix, base[mid].name);
         if (lo >= hi) {
-            if (strncmp(prefix, (e = &base[lo])->name, strlen(prefix)) == 0)
+            if (strncmp(prefix, (e = (LumpEntry *)(lo * 12 + (int)base))->name, strlen(prefix)) == 0)
                 return e;
             if (lo + 1 < count) {
                 if (strncmp(prefix, (++e)->name, strlen(prefix)) == 0)
@@ -80,7 +79,6 @@ LumpEntry *lumpFindByPrefix(void *lump, char *prefix)
             hi = mid - 1;
     }
 }
-#endif
 
 void issueCommand(void)
 {
