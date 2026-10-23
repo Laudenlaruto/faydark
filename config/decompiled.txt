@@ -543,6 +543,15 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+msgEquipItem__FiPQ24item11descriptioni        src/main/stubs10.cpp
+msgUnequipItem__FiPQ24item11description       src/main/stubs10.cpp
+msgDrinkPotion__Fiiiii                        src/main/stubs10.cpp
+msgInventoryExit__Fiii                        src/main/stubs10.cpp
+msgShopSell__Fiiciiii                         src/main/stubs10.cpp
+msgInventoryGridDropItem__Fiiciiii            src/main/stubs10.cpp
+msgHudSavePoint__FP9Savepoint                 src/main/stubs10.cpp
+msgHudAssignSpellBookSpell__Fiiil             src/main/stubs10.cpp
+msgInvItemSetAttributes__FiiPcPQ24item11description src/main/stubs10.cpp
 amxPlayersLoaded__FP5__amxPi                  src/main/stubs16.cpp
 gameCheckPlayerAlive__Fv                      src/main/stubs16.cpp
 netGetNmConnectedPartners__Fv                 src/main/stubs16.cpp

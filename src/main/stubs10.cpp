@@ -132,6 +132,120 @@ void msgInventoryAdjustAbility(int a, int b)
     netSendMessage(invMsgHandle, buf, 4);
 }
 
+class item {
+public:
+    struct description;
+};
+
+extern int shopMsgHandle;
+extern int hudMsgHandle;
+class Savepoint;
+
+void msgShopSell(int a, int b, char c, int d, int e, int f, int g)
+{
+    unsigned char buf[0x190];
+    buf[0] = 1;
+    buf[1] = a;
+    *(short *)(buf + 2) = d;
+    *(int *)(buf + 4) = b;
+    *(short *)(buf + 8) = e;
+    buf[10] = c;
+    buf[11] = f;
+    buf[12] = g;
+    netSendMessage(shopMsgHandle, buf, 13);
+}
+
+void msgInventoryGridDropItem(int a, int b, char c, int d, int e, int f, int g)
+{
+    unsigned char buf[0x190];
+    buf[0] = 0;
+    buf[1] = a;
+    *(short *)(buf + 2) = d;
+    *(int *)(buf + 4) = b;
+    *(short *)(buf + 8) = e;
+    buf[10] = c;
+    buf[11] = f;
+    buf[12] = g;
+    netSendMessage(invMsgHandle, buf, 13);
+}
+
+void msgHudSavePoint(Savepoint *p)
+{
+    unsigned char buf[0x190];
+    buf[0] = 4;
+    buf[1] = 4;
+    buf[2] = 4;
+    buf[3] = 4;
+    *(Savepoint **)(buf + 4) = p;
+    netSendMessage(hudMsgHandle, buf, 8);
+}
+
+void msgHudAssignSpellBookSpell(int a, int b, int c, long d)
+{
+    unsigned char buf[0x190];
+    buf[0] = 1;
+    buf[1] = a;
+    buf[2] = b;
+    buf[3] = 0;
+    *(int *)(buf + 4) = c;
+    *(long *)(buf + 8) = d;
+    netSendMessage(hudMsgHandle, buf, 16);
+}
+
+void msgInvItemSetAttributes(int a, int b, char *c, item::description *d)
+{
+    unsigned char buf[0x190];
+    buf[0] = 8;
+    buf[1] = a;
+    *(short *)(buf + 2) = 0;
+    *(int *)(buf + 4) = b;
+    *(char **)(buf + 8) = c;
+    *(item::description **)(buf + 12) = d;
+    netSendMessage(invMsgHandle, buf, 16);
+}
+
+void msgEquipItem(int slot, item::description *d, int hand)
+{
+    unsigned char buf[0x190];
+    buf[0] = 1;
+    buf[1] = hand;
+    *(short *)(buf + 2) = slot;
+    *(item::description **)(buf + 4) = d;
+    netSendMessage(invMsgHandle, buf, 8);
+}
+
+void msgUnequipItem(int slot, item::description *d)
+{
+    unsigned char buf[0x190];
+    buf[0] = 2;
+    buf[1] = 0;
+    *(short *)(buf + 2) = slot;
+    *(item::description **)(buf + 4) = d;
+    netSendMessage(invMsgHandle, buf, 8);
+}
+
+void msgDrinkPotion(int a, int b, int c, int d, int e)
+{
+    unsigned char buf[0x190];
+    buf[0] = 10;
+    buf[1] = a;
+    *(short *)(buf + 2) = b;
+    *(short *)(buf + 4) = c;
+    *(short *)(buf + 6) = d;
+    *(short *)(buf + 8) = e;
+    netSendMessage(invMsgHandle, buf, 10);
+}
+
+void msgInventoryExit(int a, int b, int c)
+{
+    unsigned char buf[0x190];
+    buf[0] = 4;
+    buf[1] = a;
+    buf[2] = b;
+    buf[3] = c;
+    netSendMessage(invMsgHandle, buf, 4);
+}
+
 void engineSetVideoMode(bool b)
 {
     if (!engineDisable30fps && compositeAlpha >= 0x80 && fullFrameMode != b) {
