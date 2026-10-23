@@ -164,6 +164,20 @@ the source once a whole unit is done and its data is split out.
 - Classes in a scratch/stub TU can be written as stand-ins with only the fields used (`char padXXX[0x..]`); an empty
   base class costs 4 bytes of offset, so subtract 4 when deriving from a body-less stand-in.
 
+## More matching notes (run 6)
+
+- In `tools/match.py` output the left column is retail, the right one is ours.
+- `new T(...)` emits an EH cleanup (`__builtin_delete`, `__rethrow`) that retail lacks when it did
+  `blockAlloc` + constructor by hand: use `p = (T *)blockAlloc(n); if (p) new (p) T(...)` with `static void *operator new(unsigned, void *p) { return p; }`.
+- Function-local statics (`static char *tab[9] = {(char *)D_...}`, `static HaloDef halos;`) link onto the retail
+  `name.NNNN` symbols (data is placed from the relocations), so no `asm()` label is needed.
+- `x[n - 2]` / `x[n - 1]` (base and length separate) matches where `end = x + n; end[-2]` does not: GCC
+  rematerialises `x + n*2` on the later paths exactly like retail.
+- A zero-extended 32-bit compare (`lwu`) comes from an inline helper returning `long long` from `*(unsigned *)p`.
+- Two inlined copies of the same loop (a constructor) differ in register order unless the second loop uses its own
+  counter variable.
+- Stores of the last element of a list entry: try all six source orders (they give 60-75 of 83 matching words).
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

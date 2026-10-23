@@ -2,6 +2,26 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 6): resource unit closed, main/item (src/main/item.cpp, prop.h)
+- Unit `main/initFile+lumpFind+ResourceMap` marked done: 34/44 matched. The 10 NONMATCHING ones are unchanged and each
+  carries its reason in resource.cpp (retries this run: lumpFindByPrefix `addu s0,s5,v1` operand order, cdProcess
+  `beqz` vs `beqzl`, initLump extra register copy; 5-minute permuter runs on cdProcess/initLump/lumpFindByPrefix found nothing).
+- `main/item` (in progress): 13 -> 22 matched. New: getArmorBonus and getWeight (matched as soon as they were retried),
+  compareToItem (compare via an inline returning `long long` from `*(unsigned *)`: gives `lwu`), init and createNamedList
+  (the inlined `description()` constructor only needed its second loop to use its own counter `j`),
+  findAndStripGender (index with `s[n - k]`, not a pointer to the end), makeRandomPotion (function-local static
+  tables `static char *manaPotions[9] = {(char *)D_...}` link onto the retail `manaPotions.1170`; inline `syncRand()`).
+- Drafts left NONMATCHING: picProcess (65/229: retail keeps cur*2 in fp and spills cur), setupHalo (15/55: extra
+  `move v0,a0` of the inlined level), dropItem (retail keeps a `+0.0` add and 0x20 more stack), getAttackBonus (52/53:
+  final `add.s` operands swapped), createUniqueRandom (75/83: order of the three stores of the new list entry).
+  picFind/picInit match except for `_4item$picGroup` (alias of `_fbss`, 0x486800), which tools/match.py resolves to 0:
+  it needs an alias in config/symbol_addrs.txt, which is outside what an agent run may edit.
+- New shared declarations: `src/main/prop.h` (PhProp: ctor, placement/blockAlloc `operator new`, size 0x248; replaces the
+  stand-in in stubs4.cpp), `item::list/listEntry`, `picTexture`, HaloDef, cdLoadAsync/cdIsBusy in resource.h.
+- Lessons: a `new T(...)` adds an exception-cleanup call to `__builtin_delete` that retail lacks: write
+  `p = (T *)blockAlloc(sizeof(T)); if (p) new (p) T(...)` with a placement `operator new`. `tools/match.py`'s left column
+  is retail, the right one is ours.
+
 ## 2026-10-23 (run 5): ~330 small functions (stubs2, stubs4-16.cpp, minibosses.cpp, monsterdraw.cpp, savestubs.cpp)
 - 436 -> 771 functions listed in config/decompiled.txt (tools/progress.py: 47,128 bytes, 1.23%). Sizes 8-0x60 bytes,
   found with `grep -E "type:func size:0x(18|1C|...)$" config/symbol_addrs.txt` and dumped with
