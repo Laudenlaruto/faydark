@@ -687,12 +687,19 @@ inline int attrOf(item::description *d, short *w, int type, int k = 0)
 }
 
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (483/1432, size 0x187c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// NONMATCHING (771/1432, size 0x179c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
 // In the weapon half retail's inlined attribute loops compare through `w[16 + 4 * i]` (w = &d->quantity, i.e. d + 4) and read
 // the value through `d + i * 8` (no offset induction variable); attrOf mimics that exactly (the plain getAttribute from item.h
 // gives 76/1432 there, a source-level pointer walk hoists `w + 32`). The price half uses the plain getAttribute; attribute types
 // 0-4 and 13 evaluate it twice in retail (a discarded first loop), which the `getAttribute(d, T);` statements reproduce.
 // Open: the loop counter is a3 / the call's zero argument is set first in retail, and ours is 0xE4 bytes longer in the price half.
+// value += powf(attribute, k), plus a flat bonus when the item has the attribute (tested after the call, as in retail).
+#define BONUS(type, k, bonus)                                    \
+    arg = powf(getAttribute(d, type), k);                        \
+    if (getAttribute(d, type))                                   \
+        value = value + arg + bonus;                             \
+    else                                                         \
+        value = value + arg
 // Gold value of an item: a fixed price, or a formula over the base damage (weapons) / armor / magic attributes.
 int item::getValue(description *d)
 {
@@ -701,6 +708,7 @@ int item::getValue(description *d)
     float value;
     int lo, hi, i, j;
     short *w;
+    float arg, expo;
 
     if (d->entry->price > 0)
         return d->quantity * d->entry->price;
@@ -796,85 +804,71 @@ int item::getValue(description *d)
         switch (d->attributes[j].type) {
         case 0:
             getAttribute(d, 0);
-            value += powf(getAttribute(d, 0), D_0047FAB8);
-            break;
+            arg = getAttribute(d, 0);
+            expo = D_0047FAB8;
+            goto power;
         case 1:
             getAttribute(d, 1);
-            value += powf(getAttribute(d, 1), D_0047FABC);
-            break;
+            arg = getAttribute(d, 1);
+            expo = D_0047FABC;
+            goto power;
         case 2:
             getAttribute(d, 2);
-            value += powf(getAttribute(d, 2), D_0047FAC0);
-            break;
+            arg = getAttribute(d, 2);
+            expo = D_0047FAC0;
+            goto power;
         case 3:
             getAttribute(d, 3);
-            value += powf(getAttribute(d, 3), D_0047FAC4);
-            break;
+            arg = getAttribute(d, 3);
+            expo = D_0047FAC4;
+            goto power;
         case 4:
             getAttribute(d, 4);
-            value += powf(getAttribute(d, 4), D_0047FAC8);
-            break;
+            arg = getAttribute(d, 4);
+            expo = D_0047FAC8;
+            goto power;
         case 5:
-            value += powf(getAttribute(d, 5), D_0047FACC);
-            if (getAttribute(d, 5))
-                value += 66.0f;
+            BONUS(5, D_0047FACC, 66.0f);
             break;
         case 6:
-            value += powf(getAttribute(d, 6), D_0047FAD0);
-            if (getAttribute(d, 6))
-                value += 66.0f;
+            BONUS(6, D_0047FAD0, 66.0f);
             break;
         case 7:
-            value += powf(getAttribute(d, 7), D_0047FAD4);
-            if (getAttribute(d, 7))
-                value += 66.0f;
+            BONUS(7, D_0047FAD4, 66.0f);
             break;
         case 8:
-            value += powf(getAttribute(d, 8), D_0047FAD8);
-            if (getAttribute(d, 8))
-                value += 66.0f;
+            BONUS(8, D_0047FAD8, 66.0f);
             break;
         case 9:
-            value += powf(getAttribute(d, 9), D_0047FADC);
-            if (getAttribute(d, 9))
-                value += 66.0f;
+            BONUS(9, D_0047FADC, 66.0f);
             break;
         case 10:
-            value += powf(getAttribute(d, 10), D_0047FAE0);
-            if (getAttribute(d, 10))
-                value += 66.0f;
+            BONUS(10, D_0047FAE0, 66.0f);
             break;
         case 11:
-            value += powf(getAttribute(d, 11), D_0047FAE4);
-            if (getAttribute(d, 11))
-                value += 53.0f;
+            BONUS(11, D_0047FAE4, 53.0f);
             break;
         case 12:
-            value += powf(getAttribute(d, 12), D_0047FAE8);
-            if (getAttribute(d, 12))
-                value += 53.0f;
+            BONUS(12, D_0047FAE8, 53.0f);
             break;
         case 13:
-            if (d->entry->category != 1) {
-                getAttribute(d, 13);
-                value += powf(getAttribute(d, 13), D_0047FAEC);
-                break;
-            }
-            /* fall through */
+            if (d->entry->category == 1)
+                goto armorPower;
+            getAttribute(d, 13);
+            arg = getAttribute(d, 13);
+            expo = D_0047FAEC;
+        power:
+            value += powf(arg, expo);
+            break;
         case 26:
-            value += powf(getAttribute(d, 26), D_0047FAF0);
-            if (getAttribute(d, 26))
-                value += 48.0f;
+        armorPower:
+            BONUS(26, D_0047FAF0, 48.0f);
             break;
         case 28:
-            value += powf(getAttribute(d, 28), D_0047FAF4);
-            if (getAttribute(d, 28))
-                value += 67.0f;
+            BONUS(28, D_0047FAF4, 67.0f);
             break;
         case 30:
-            value += powf(getAttribute(d, 30), D_0047FAF8);
-            if (getAttribute(d, 30))
-                value += 80.0f;
+            BONUS(30, D_0047FAF8, 80.0f);
             break;
         case 37:
             value = getAttribute(d, 37) * D_0047FAFC * value + value;
