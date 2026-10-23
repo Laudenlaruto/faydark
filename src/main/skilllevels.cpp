@@ -13,6 +13,19 @@ extern const float D_00482758;
 extern const float D_00482928;
 extern const float D_00482EC8;
 extern const float D_00482FA4;
+extern const float D_00482E08;
+extern const char D_004793E8[];  // "hammerofwrath_rankdesc"
+extern const float D_00483118;
+extern const char D_00479C10[];  // "shieldbash_rankdesc1"
+extern const char D_00479C28[];  // "shieldbash_rankdesc2"
+extern const float D_00482AA4;
+extern const char D_00478730[];  // "bash_rankdesc1"
+extern const char D_00478740[];  // "bash_rankdesc2"
+extern const char D_004788A0[];  // "ancestralcall_rankdesc2"
+extern const char D_004788B8[];  // "ancestralcall_rankdesc1"
+extern const float D_00482664;
+extern const char D_00477970[];  // "groundpound_rankdesc1"
+extern const char D_00477958[];  // "groundpound_rankdesc2"
 extern const char D_00478EF8[];  // "healing_rankdesc1"
 extern const char D_00478F10[];  // "healing_rankdesc2"
 extern const float D_00482D50;
@@ -271,6 +284,12 @@ void SkillFrostStorm::getRankDescription(unsigned short *buf, int level)
     usprintf(buf, textGetString((char *)D_00479230), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
 }
 
+// round half away from zero
+static inline int roundHalf(float v)
+{
+    return v >= 0.0f ? (int)(v + 0.5f) : (int)(v - 0.5f);
+}
+
 // a + a * k, rounded to the nearest integer
 static inline int scaleRound(int a, float k)
 {
@@ -325,6 +344,71 @@ void SkillHealing::getRankDescription(unsigned short *buf, int level)
         usprintf(buf, textGetString((char *)D_00478F10), getRankValue(0, level), getRankValue(1, level),
                  getRankValue(2, level), 0, 0, 0, 0, 0);
 }
+
+void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
+{
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    int d = getRankValue(3, level);
+    int lo, hi;
+    getRange(D_00482664, 0, level, 0, &lo, &hi);
+    if (c)
+        usprintf(buf, textGetString((char *)D_00477958), (float)lo, (float)hi, (float)b, (float)c, (float)d, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00477970), (float)lo, (float)hi, (float)b, 0, 0, 0, 0, 0);
+}
+
+void SkillBash::getRankDescription(unsigned short *buf, int level)
+{
+    int lo, hi;
+    getRange(D_00482AA4, 0, level, 0, &lo, &hi);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    int d = getRankValue(3, level);
+    if (d == 1)
+        usprintf(buf, textGetString((char *)D_00478730), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00478740), (float)lo, (float)hi, (float)d, (float)b, (float)c, 0, 0, 0);
+}
+
+void SkillShieldBash::getRankDescription(unsigned short *buf, int level)
+{
+    int lo, hi;
+    getRange(D_00483118, 0, level, 0, &lo, &hi);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    int d = getRankValue(3, level);
+    if (d == 1)
+        usprintf(buf, textGetString((char *)D_00479C10), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00479C28), (float)lo, (float)hi, (float)d, (float)b, (float)c, 0, 0, 0);
+}
+
+void SkillAncestralCall::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    int d = getRankValue(3, level);
+    if (d)
+        usprintf(buf, textGetString((char *)D_004788A0), (float)a, (float)b, (float)c, (float)d, 0, 0, 0, 0);
+    else    // d is 0 here; retail reuses (float)d for every unused argument
+        usprintf(buf, textGetString((char *)D_004788B8), (float)a, (float)b, (float)c, (float)d, (float)d, (float)d,
+                 (float)d, (float)d);
+}
+
+#ifdef NONMATCHING
+// 69/96: same operations; retail loads D_00482E08 once and copies it (mov.s f1,f0) so both a*k and b*k are issued
+// before the first rounding, ours schedules the two roundings one after the other.
+void SkillHammerOfWrath::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_004793E8), (float)a, (float)roundHalf(a + a * D_00482E08), (float)b,
+             (float)roundHalf(b + b * D_00482E08), (float)c, 0, 0, 0);
+}
+#endif
 
 float SkillLifeTap::getChance(int level)
 {

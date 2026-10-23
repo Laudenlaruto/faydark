@@ -307,3 +307,7 @@ getRankDescription__12SkillRipostePUsi        src/main/skilllevels.cpp
 getRankDescription__10SkillShockPUsi          src/main/skilllevels.cpp
 getRankDescription__16SkillShockOfFirePUsi    src/main/skilllevels.cpp
 getRankDescription__12SkillHealingPUsi        src/main/skilllevels.cpp
+getRankDescription__16SkillGroundPoundPUsi    src/main/skilllevels.cpp
+getRankDescription__9SkillBashPUsi            src/main/skilllevels.cpp
+getRankDescription__18SkillAncestralCallPUsi  src/main/skilllevels.cpp
+getRankDescription__15SkillShieldBashPUsi     src/main/skilllevels.cpp
