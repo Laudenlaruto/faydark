@@ -264,7 +264,13 @@ public:
     void setState(int s);
     void root(int t);
     int getSkillRank(int s);
-    char pad000[0x23C];
+    void *getModel();
+    char pad000[0x24];
+    struct Res {
+        char pad000[0xC];
+        void *model;
+    } *res;                     // 0x24
+    char pad028[0x23C - 0x28];
     short state;
     char pad23E[0x31A - 0x23E];
     short rooted;
@@ -289,6 +295,7 @@ public:
 void Creature::setState(int s) { state = s; }
 void Creature::root(int t) { rooted = t; }
 int Creature::getSkillRank(int s) { return 0; }
+void *Creature::getModel() { return res->model; }
 
 void GameObject::msg_hurt(float dmg, GameObject *src, int flags) {}
 void GameObject::msg_trigger(int v) {}
@@ -309,7 +316,9 @@ public:
     int getSkillPointCost(int level);
     int getLevelRequirement(int level);
     int tweekRank(int a, int b);
+    float getEnergyCost(int level);
 };
+float Skill::getEnergyCost(int level) { return 1.0f; }
 int Skill::canCast(Creature *c) { return 1; }
 int Skill::getSkillPointCost(int level) { return level; }
 int Skill::getLevelRequirement(int level) { return 0; }

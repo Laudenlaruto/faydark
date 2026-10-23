@@ -19,7 +19,9 @@ public:
     char targetNum;             // 0x161
     char pad162[0x16C - 0x162];
     char noTargetUpdates;       // 0x16C
+    char cutWasActive;          // 0x16D
 
+    void SetCutWasActive();
     void SetYaw(int v);
     void SetPitch(int v);
     void SetMaxHeight(float v);
@@ -35,6 +37,7 @@ public:
 
 void Camera::playerCountChanged() { playerScale = 1.0f; }
 
+void Camera::SetCutWasActive() { cutWasActive = 5; }
 void Camera::SetYaw(int v) { yaw = v; }
 void Camera::SetPitch(int v) { pitch = v; }
 void Camera::SetMaxHeight(float v) { maxHeight = v; }
@@ -58,13 +61,26 @@ void Vehicle::SetHold(int v) { hold = v; }
 
 class Wheel {
 public:
-    char pad000[0x16C];
+    char pad000[0x168];
+    int f168;                   // 0x168
     float rpm;                  // 0x16C
+    int f170;                   // 0x170
+    char pad174[0x188 - 0x174];
+    int f188;                   // 0x188
 
     void ModifyRPM(float v);
+    void Reset();
 };
 
 void Wheel::ModifyRPM(float v) { rpm = v; }
+
+void Wheel::Reset()
+{
+    f170 = 0;
+    f168 = 0;
+    rpm = 0;
+    f188 = 0;
+}
 
 class FireBomblet {
 public:
