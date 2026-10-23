@@ -224,7 +224,10 @@ public:
 
 // Monster subclasses; only declared so typeid() can name them.
 class AntQueen : public Creature {};
-class Arenabeast : public Creature {};
+class Arenabeast : public Creature {
+public:
+    void msg_draw();
+};
 class CloudGiant : public Creature {
 public:
     char pad380[0x3D0 - 0x380];
@@ -235,7 +238,12 @@ class Minion : public Creature {};
 class MummyKing : public Creature {};
 class SpiderQueen : public Creature {};
 class UndeadKnight : public Creature {};
-class VampireLord : public Creature {};
+class VampireLord : public Creature {
+public:
+    char pad380[0x3C4 - 0x380];
+    int hasCustomModel;         // 0x3C4
+    _modelHeader *getModel();
+};
 
 int isBoss(GameObject *o);
 inline float sqrtf(float x) { return __builtin_sqrtf(x); }

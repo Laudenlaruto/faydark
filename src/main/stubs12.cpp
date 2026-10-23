@@ -93,6 +93,56 @@ int convertEnd(int v)
 }
 #endif
 
+class WaterSpout : public GameObject {
+public:
+    char pad04C[0x58 - 0x4C];
+    signed char listed;         // 0x58
+    char drawn;                 // 0x59
+    void msg_draw();
+};
+
+void WaterSpout::msg_draw()
+{
+    drawn = 0;
+    if (!listed) {
+        objectAddToRunList(this);
+        listed = 1;
+    }
+}
+
+class Candle : public GameObject {
+public:
+    char pad04C[0x8C - 0x4C];
+    signed char listed;         // 0x8C
+    char drawn;                 // 0x8D
+    void msg_draw();
+};
+
+void Candle::msg_draw()
+{
+    drawn = 0;
+    if (!listed) {
+        objectAddToRunList(this);
+        listed = 1;
+    }
+}
+
+class Candle2 : public GameObject {
+public:
+    signed char listed;         // 0x4C
+    char drawn;                 // 0x4D
+    void msg_draw();
+};
+
+void Candle2::msg_draw()
+{
+    drawn = 0;
+    if (!listed) {
+        objectAddToRunList(this);
+        listed = 1;
+    }
+}
+
 class DoorSecret : public GameObject {
 public:
     void msg_trigger(int id);

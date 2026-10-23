@@ -41,8 +41,31 @@ public:
     const char *getMinibossName();
 };
 
+class SmallSpider : public Creature {
+public:
+    void msg_draw();
+};
+
+class WoodElfSoldier : public Creature {
+public:
+    void msg_draw();
+    void drawArrow();
+};
+
+class Scorpion : public Creature {
+public:
+    char pad4D[0x3C0 - sizeof(Creature)];
+    signed char variant;        // 0x3C0
+    void msg_draw();
+};
+
+void modelSetShadowScale(float f);
+void modelSetShadowBrightness(float f);
+void modelResetOptionalParams();
+
 class Cyclops : public Creature {
 public:
+    void msg_draw();
     void initMiniboss();
     const char *getMinibossName();
 };

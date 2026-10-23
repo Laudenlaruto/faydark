@@ -543,6 +543,15 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+msg_draw__7Cyclops                            src/main/monsterdraw.cpp
+msg_draw__10Arenabeast                        src/main/monsterdraw.cpp
+msg_draw__11SmallSpider                       src/main/monsterdraw.cpp
+msg_draw__14WoodElfSoldier                    src/main/monsterdraw.cpp
+msg_draw__8Scorpion                           src/main/monsterdraw.cpp
+getModel__11VampireLord                       src/main/monsterdraw.cpp
+msg_draw__10WaterSpout                        src/main/stubs12.cpp
+msg_draw__6Candle                             src/main/stubs12.cpp
+msg_draw__7Candle2                            src/main/stubs12.cpp
 msg_trigger__10DoorSecreti                    src/main/stubs12.cpp
 msg_getPokeName__10DoorSecretPUsi             src/main/stubs14.cpp
 msg_getPokeName__6SwitchPUsi                  src/main/stubs14.cpp
