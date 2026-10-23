@@ -676,9 +676,21 @@ unsigned short *item::getAttributeName(int id, char *key)
 #endif
 
 #ifdef NONMATCHING
-// NONMATCHING (76/1432, size 0x176c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
-// Retail's inlined getAttribute loops read the value through `d + i * 8` after the loop (no second induction
-// variable) where ours keep a strength-reduced offset register; `d` / `d + 4` also swap s0/s1, min/max sit in f6/f5 not f5/f4.
+// Attribute `type`'s k-th value halfword (an attribute is {type, v0, v1, v2}, 8 bytes from d + 0x24).
+inline int attrOf(item::description *d, short *w, int type, int k = 0)
+{
+    short *t = w + 16;
+    int i;
+    for (i = 0; i < 4; i++, t += 4)
+        if (*t == type)
+            return (&d->attributes[i].value)[k];
+    return 0;
+}
+#define getAttribute(d, args...) attrOf(d, w, args)
+// NONMATCHING (330/1432, size 0x17c0 vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// attrOf walks a `short *` over the attribute types like retail's inlined loops (the plain getAttribute from item.h gives
+// 76/1432: it adds a second, offset induction variable). Still different: ours hoists `w + 32` into s0 once where retail
+// repeats `addiu v1,s0,32` per loop, `d` / `d + 4` land in s1/s2 (retail s1/s0), and min/max sit in f6/f5 not f5/f4.
 // Gold value of an item: a fixed price, or a formula over the base damage (weapons) / armor / magic attributes.
 int item::getValue(description *d)
 {
@@ -686,10 +698,12 @@ int item::getValue(description *d)
     float base;
     float value;
     int lo, hi, i, j;
+    short *w;
 
     if (d->entry->price > 0)
         return d->quantity * d->entry->price;
     base = 0.0f;
+    w = &d->quantity;
 
     if (d->entry->category == 0 && d->entry->weaponKind != 5) {
         float mn, mx, t;
@@ -703,55 +717,55 @@ int item::getValue(description *d)
             switch (d->attributes[i].type) {
             case 0x1D:
                 mn += getAttribute(d, 0x1D) * D_0047FA24 * 2.0f * mn * D_0047FA28;
-                mx += getAttribute(d, 0x1D) * D_0047FA2C * 2.0f * mx * D_0047FA30;
+                mx += getAttribute(d, 0x1D, 1) * D_0047FA2C * 2.0f * mx * D_0047FA30;
                 break;
             case 0x15:
                 mn += getAttribute(d, 0x15) * D_0047FA34;
-                mx += getAttribute(d, 0x15) * D_0047FA38;
+                mx += getAttribute(d, 0x15, 1) * D_0047FA38;
                 break;
             case 0x16:
                 mn += getAttribute(d, 0x16) * D_0047FA3C;
-                mx += getAttribute(d, 0x16) * D_0047FA40;
+                mx += getAttribute(d, 0x16, 1) * D_0047FA40;
                 break;
             case 0x17:
                 mn += getAttribute(d, 0x17) * D_0047FA44;
-                mx += getAttribute(d, 0x17) * D_0047FA48;
+                mx += getAttribute(d, 0x17, 1) * D_0047FA48;
                 break;
             case 0x26:
                 mn += getAttribute(d, 0x26) * D_0047FA4C;
-                mx += getAttribute(d, 0x26) * D_0047FA50;
+                mx += getAttribute(d, 0x26, 1) * D_0047FA50;
                 break;
             case 0x18:
                 mn += getAttribute(d, 0x18) * D_0047FA54;
-                mx += getAttribute(d, 0x18) * D_0047FA58;
+                mx += getAttribute(d, 0x18, 1) * D_0047FA58;
                 break;
             case 0x19:
                 mn += getAttribute(d, 0x19) * D_0047FA5C;
-                mx += getAttribute(d, 0x19) * D_0047FA60;
+                mx += getAttribute(d, 0x19, 1) * D_0047FA60;
                 break;
             case 0x1B:
                 mn += getAttribute(d, 0x1B) * D_0047FA64 * (mn * D_0047FA68);
-                mx += getAttribute(d, 0x1B) * D_0047FA6C * (mx * D_0047FA70);
+                mx += getAttribute(d, 0x1B, 1) * D_0047FA6C * (mx * D_0047FA70);
                 break;
             case 0x1F:
                 t = getAttribute(d, 0x1F) * D_0047FA74;
-                mn += getAttribute(d, 0x1F) * t * D_0047FA78;
-                mx += getAttribute(d, 0x1F) * t * D_0047FA7C;
+                mn += getAttribute(d, 0x1F, 1) * t * D_0047FA78;
+                mx += getAttribute(d, 0x1F, 2) * t * D_0047FA7C;
                 break;
             case 0x20:
                 t = getAttribute(d, 0x20) * D_0047FA80;
-                mn += getAttribute(d, 0x20) * t * D_0047FA84;
-                mx += getAttribute(d, 0x20) * t * D_0047FA88;
+                mn += getAttribute(d, 0x20, 1) * t * D_0047FA84;
+                mx += getAttribute(d, 0x20, 2) * t * D_0047FA88;
                 break;
             case 0x21:
                 t = getAttribute(d, 0x21) * D_0047FA8C;
-                mn += getAttribute(d, 0x21) * t * D_0047FA90;
-                mx += getAttribute(d, 0x21) * t * D_0047FA94;
+                mn += getAttribute(d, 0x21, 1) * t * D_0047FA90;
+                mx += getAttribute(d, 0x21, 1) * t * D_0047FA94;
                 break;
             case 0x22:
                 t = getAttribute(d, 0x22) * D_0047FA98;
-                mn += getAttribute(d, 0x22) * t * D_0047FA9C;
-                mx += getAttribute(d, 0x22) * t * D_0047FAA0;
+                mn += getAttribute(d, 0x22, 1) * t * D_0047FA9C;
+                mx += getAttribute(d, 0x22, 2) * t * D_0047FAA0;
                 break;
             case 0x14:
                 mn = getAttribute(d, 0x14) * D_0047FAA4 * mn + mn;
@@ -858,6 +872,7 @@ int item::getValue(description *d)
         value *= D_0047FB00;
     return (int)(value + 0.5f) * d->quantity;
 }
+#undef getAttribute
 #endif
 
 #ifdef NONMATCHING
