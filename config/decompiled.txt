@@ -543,6 +543,16 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+amxPreloadResource__FP5__amxPi                src/main/stubs16.cpp
+amxSetEntrance__FP5__amxPi                    src/main/stubs16.cpp
+amxNewWorldPost__FP5__amxPi                   src/main/stubs16.cpp
+amxRemoveQuest__FP5__amxPi                    src/main/stubs16.cpp
+amxNPCAnimAtEnd__FP5__amxPi                   src/main/stubs16.cpp
+amxStopPropAnim__FP5__amxPi                   src/main/stubs16.cpp
+amxPropAnimAtEnd__FP5__amxPi                  src/main/stubs16.cpp
+netStart__Fv                                  src/main/stubs16.cpp
+netPlayerIsConnected__Fi                      src/main/stubs16.cpp
+netClearContact__Fv                           src/main/stubs16.cpp
 soundUpdateMusicVolume__Fv                    src/main/stubs15.cpp
 soundLock__Fi                                 src/main/stubs15.cpp
 soundGetDialogFilename__Fv                    src/main/stubs15.cpp
