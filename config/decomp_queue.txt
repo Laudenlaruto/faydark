@@ -1,8 +1,8 @@
 # Decompilation queue, worked top to bottom by the scheduled task.
 # Format: <status> <unit> <functions> <bytes>   status: todo | wip | done
 # A unit is "done" when every function was attempted; NONMATCHING leftovers are listed in docs/progress-log.md.
-done  main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
-done  main/item                                39   33488
+wip   main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
+wip   main/item                                39   33488
 wip   main/Creature                             86   47032
 todo  main/GameObject                           169  137952
 wip   main/Light                                36   10008
