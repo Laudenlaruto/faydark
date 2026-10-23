@@ -106,6 +106,7 @@ public:
     virtual void setState(int state);                   // vtable slot 0xB8
 
     void genericMove(Point3 delta, GameObject *other);
+    unsigned int eRand();
     char *findTagString(char *key, int index);
     int findTagInt(char *key, int def);
 };

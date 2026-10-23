@@ -543,6 +543,16 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+msg_save__9DoorSwingPc                        src/main/savestubs.cpp
+msg_save__9SavepointPc                        src/main/savestubs.cpp
+msg_save__8RollDoorPc                         src/main/savestubs.cpp
+msg_save__5LeverPc                            src/main/savestubs.cpp
+getMinibossName__7Cyclops                     src/main/minibosses.cpp
+getMinibossName__6Wraith                      src/main/minibosses.cpp
+getMinibossName__11MaleDarkElf                src/main/minibosses.cpp
+getMinibossName__3Orc                         src/main/minibosses.cpp
+getMinibossName__6Goblin                      src/main/minibosses.cpp
+getMinibossName__5Mummy                       src/main/minibosses.cpp
 commanderValid__3Orc                          src/main/stubs13.cpp
 commanderValid__14WoodElfSoldier              src/main/stubs13.cpp
 bIsCircular__8SkeletonP8SkeletonT1            src/main/stubs13.cpp

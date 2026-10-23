@@ -37,6 +37,42 @@ public:
 class SeaMonster : public Creature {
 public:
     void msg_draw();
+    void initMiniboss();
+    const char *getMinibossName();
+};
+
+class Cyclops : public Creature {
+public:
+    void initMiniboss();
+    const char *getMinibossName();
+};
+
+class Wraith : public Creature {
+public:
+    void initMiniboss();
+    const char *getMinibossName();
+};
+
+class MaleDarkElf : public Creature {
+public:
+    const char *getMinibossName();
+};
+
+class Orc : public Creature {
+public:
+    void initMiniboss();
+    const char *getMinibossName();
+};
+
+class Goblin : public Creature {
+public:
+    void initMiniboss();
+    const char *getMinibossName();
+};
+
+class Mummy : public Creature {
+public:
+    void initMiniboss();
     const char *getMinibossName();
 };
 
