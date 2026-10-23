@@ -687,12 +687,15 @@ inline int attrOf(item::description *d, short *w, int type, int k = 0)
 }
 
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (771/1432, size 0x179c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// NONMATCHING (772/1432, size 0x179c vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
 // In the weapon half retail's inlined attribute loops compare through `w[16 + 4 * i]` (w = &d->quantity, i.e. d + 4) and read
 // the value through `d + i * 8` (no offset induction variable); attrOf mimics that exactly (the plain getAttribute from item.h
 // gives 76/1432 there, a source-level pointer walk hoists `w + 32`). The price half uses the plain getAttribute; attribute types
 // 0-4 and 13 evaluate it twice in retail (a discarded first loop), which the `getAttribute(d, T);` statements reproduce.
-// Open: the loop counter is a3 / the call's zero argument is set first in retail, and ours is 0xE4 bytes longer in the price half.
+// The price half's types 0-4 / 13 share one powf call, and the flat bonus is added after the call (the bonus test
+// follows the powf, so the result stays in f0 across it). Open: the weapon-half prologue (retail fills the `beq` delay
+// slot with the call's `move a3,zero` and reuses a3 as the loop counter; ours branches-likely with `lb`), the delay slot
+// after the final `strstr` (retail leaves a `nop`), and the shared `add.s f4,f4,f0` tail of the weapon cases.
 // value += powf(attribute, k), plus a flat bonus when the item has the attribute (tested after the call, as in retail).
 #define BONUS(type, k, bonus)                                    \
     arg = powf(getAttribute(d, type), k);                        \
@@ -754,8 +757,8 @@ int item::getValue(description *d)
                 mx += getAttribute(d, 0x19, 1) * D_0047FA60;
                 break;
             case 0x1B:
-                mn += getAttribute(d, 0x1B) * D_0047FA64 * (mn * D_0047FA68);
-                mx += getAttribute(d, 0x1B, 1) * D_0047FA6C * (mx * D_0047FA70);
+                mn += getAttribute(d, 0x1B) * D_0047FA64 * mn * D_0047FA68;
+                mx += getAttribute(d, 0x1B, 1) * D_0047FA6C * mx * D_0047FA70;
                 break;
             case 0x1F: {
                 float t = getAttribute(d, 0x1F) * D_0047FA74;
@@ -871,7 +874,7 @@ int item::getValue(description *d)
             BONUS(30, D_0047FAF8, 80.0f);
             break;
         case 37:
-            value = getAttribute(d, 37) * D_0047FAFC * value + value;
+            value = getAttribute(d, 37) * D_0047FAFC * value + sameFloat(value);
             break;
         }
     }
