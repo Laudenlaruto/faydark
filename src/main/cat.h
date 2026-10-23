@@ -20,6 +20,7 @@ public:
 
     int readyToSwitch();
     void addTurnAnimation();
+    void subTurnAnimation();
     void msg_collision(GameObject *other);
     void switchToRun();
 };
@@ -28,5 +29,6 @@ extern const float D_00480CB4;
 extern const float D_00480CB8;
 extern const float D_00480CBC;
 extern const float D_00480CC0;
+extern const float D_00480CC4;
 
 #endif

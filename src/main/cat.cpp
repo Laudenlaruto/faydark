@@ -33,6 +33,13 @@ void Cat::addTurnAnimation()
 }
 #endif
 
+void Cat::subTurnAnimation()
+{
+    float v = D_00480CC4;
+    *(float *)(animation + 0x174 - 0x120) = v;
+    *(float *)(animation + 0x194 - 0x120) = v;
+}
+
 void Cat::msg_collision(GameObject *other)
 {
     if (running != 1 && (state == 0 || state == 0xD) && readyToSwitch()) {

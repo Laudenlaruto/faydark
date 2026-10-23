@@ -13,7 +13,9 @@ public:
     float zoomDistance;         // 0x8C
     char pad90[0xA4 - 0x90];
     float maxHeight;            // 0xA4
-    char padA8[0x161 - 0xA8];
+    char padA8[0xC8 - 0xA8];
+    float playerScale;          // 0xC8
+    char padCC[0x161 - 0xCC];
     char targetNum;             // 0x161
     char pad162[0x16C - 0x162];
     char noTargetUpdates;       // 0x16C
@@ -28,7 +30,10 @@ public:
     int GetToggle();
     int GetMode();
     int GetTargetNum();
+    void playerCountChanged();
 };
+
+void Camera::playerCountChanged() { playerScale = 1.0f; }
 
 void Camera::SetYaw(int v) { yaw = v; }
 void Camera::SetPitch(int v) { pitch = v; }
