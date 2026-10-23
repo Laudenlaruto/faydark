@@ -543,6 +543,10 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+gameDeathStart__Fi                            src/main/stubs10.cpp
+msgInventoryAdjustSkill__Ficx                 src/main/stubs10.cpp
+hudGetButtonIcon__Fi                          src/main/stubs10.cpp
+inventoryItemCheckSlot__FiPQ24item11description src/main/stubs10.cpp
 msgEquipItem__FiPQ24item11descriptioni        src/main/stubs10.cpp
 msgUnequipItem__FiPQ24item11description       src/main/stubs10.cpp
 msgDrinkPotion__Fiiiii                        src/main/stubs10.cpp

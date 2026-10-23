@@ -204,6 +204,61 @@ void msgInvItemSetAttributes(int a, int b, char *c, item::description *d)
     netSendMessage(invMsgHandle, buf, 16);
 }
 
+extern char deathNetHack;
+extern char deathState;
+extern char D_0046C540[];
+void hudResetFadeScreen(int a);
+void gameDeath();
+int engineAddTask(void (*fn)(), int prio, char *name, int flags);
+
+void gameDeathStart(int net)
+{
+    deathNetHack = net;
+    deathState = 0;
+    hudResetFadeScreen(0);
+    engineAddTask(gameDeath, 0x14, D_0046C540, 0);
+}
+
+void msgInventoryAdjustSkill(int a, char b, long long c)
+{
+    unsigned char buf[0x190];
+    buf[0] = 7;
+    buf[1] = a;
+    buf[2] = b;
+    buf[3] = 0;
+    *(int *)(buf + 4) = (int)c;
+    netSendMessage(invMsgHandle, buf, 8);
+}
+
+int hudGetButtonIcon(int button)
+{
+    if (button == 0x10)
+        return 0x7C;
+    if (button == 0x20)
+        return 0x7B;
+    if (button == 0x40)
+        return 0x7E;
+    if (button == 0x80)
+        return 0x7D;
+    return 0;
+}
+
+struct PlayerItems {
+    char pad000[0x5588];
+    item::description *slots[16];   // 0x5588
+    char pad55C8[0x5DB0 - 0x55C8];
+};
+extern PlayerItems player[];
+
+int inventoryItemCheckSlot(int p, item::description *d)
+{
+    for (int i = 0; i < 16; i++) {
+        if (d == player[p].slots[i])
+            return i;
+    }
+    return -100000000;
+}
+
 void msgEquipItem(int slot, item::description *d, int hand)
 {
     unsigned char buf[0x190];
