@@ -13,6 +13,26 @@ extern const float D_00482758;
 extern const float D_00482928;
 extern const float D_00482EC8;
 extern const float D_00482FA4;
+extern const char D_00478EF8[];  // "healing_rankdesc1"
+extern const char D_00478F10[];  // "healing_rankdesc2"
+extern const float D_00482D50;
+extern const char D_004791B0[];  // "shockoffire_rankdesc"
+extern const char D_00479198[];  // "shockoffire_rankdesc2"
+extern const float D_004825D0;
+extern const char D_00477858[];  // "shock_rankdesc1"
+extern const char D_00477848[];  // "shock_rankdesc2"
+extern const float D_00482E38;
+extern const float D_00482A94;
+extern const char D_004794C0[];  // "coneoffire_rankdesc"
+extern const char D_004786C0[];  // "riposte_rankdesc"
+extern const float D_00482CCC;
+extern const float D_00482D8C;
+extern const char D_00478F90[];  // "coneoffrost_rankdesc"
+extern const char D_00479230[];  // "froststorm_rankdesc"
+extern const float D_004828B8;
+extern const float D_004827E0;
+extern const char D_00477D60[];  // "darkness_rankdesc"
+extern const char D_00477FE0[];  // "harmtouch_rankdesc"
 extern const char D_00479A60[];  // "clericroot_rankdesc"
 extern const char D_00479AD8[];  // "entangle_rankdesc"
 extern const char D_00478198[];  // "firearrow_rankdesc"
@@ -215,6 +235,96 @@ void SkillColdArrow::getRankDescription(unsigned short *buf, int level)
     usprintf(buf, textGetString((char *)D_00478248), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
 }
 #endif
+
+void SkillHarmTouch::getRankDescription(unsigned short *buf, int level)
+{
+    int lo, hi;
+    getRange(D_004828B8, 0, level, 0, &lo, &hi);
+    int c = getRankValue(1, level);
+    usprintf(buf, textGetString((char *)D_00477FE0), (float)lo, (float)hi, (float)c, 0, 0, 0, 0, 0);
+}
+
+void SkillDarkness::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int d = getRankValue(3, level);
+    int lo, hi;
+    getRange(D_004827E0, 1, level, 0, &lo, &hi);
+    usprintf(buf, textGetString((char *)D_00477D60), (float)lo, (float)hi, (float)a, (float)d, 0, 0, 0, 0);
+}
+
+void SkillConeOfFrost::getRankDescription(unsigned short *buf, int level)
+{
+    int lo, hi;
+    getRange(D_00482CCC, 0, level, 0, &lo, &hi);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00478F90), (float)lo, (float)hi, (float)c, (float)b, 0, 0, 0, 0);
+}
+
+void SkillFrostStorm::getRankDescription(unsigned short *buf, int level)
+{
+    int lo, hi;
+    getRange(D_00482D8C, 0, level, 0, &lo, &hi);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    usprintf(buf, textGetString((char *)D_00479230), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
+}
+
+// a + a * k, rounded to the nearest integer
+static inline int scaleRound(int a, float k)
+{
+    float fa = a;
+    float v = fa + fa * k;
+    return v >= 0.0f ? (int)(v + 0.5f) : (int)(v - 0.5f);
+}
+
+void SkillConeOfFire::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int c = getRankValue(1, level);
+    usprintf(buf, textGetString((char *)D_004794C0), (float)a, (float)scaleRound(a, D_00482E38), (float)c, 0, 0, 0, 0, 0);
+}
+
+void SkillRiposte::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int c = getRankValue(1, level);
+    usprintf(buf, textGetString((char *)D_004786C0), (float)a, (float)scaleRound(a, D_00482A94), (float)c, 0, 0, 0, 0, 0);
+}
+
+void SkillShock::getRankDescription(unsigned short *buf, int level)
+{
+    int n = getRankValue(1, level) + 1;
+    int lo, hi;
+    getRange(D_004825D0, 0, level, 0, &lo, &hi);
+    if (n >= 2)
+        usprintf(buf, textGetString((char *)D_00477848), (float)lo, (float)hi, (float)n, 0, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00477858), (float)lo, (float)hi, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillShockOfFire::getRankDescription(unsigned short *buf, int level)
+{
+    int a[4];
+    getRange(D_00482D50, 0, level, 0, &a[0], &a[1]);
+    getRange(D_00482D50, 1, level, 0, &a[2], &a[3]);
+    int n = getRankValue(2, level);
+    if (n)
+        usprintf(buf, textGetString((char *)D_00479198), (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)n,
+                 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_004791B0), (float)a[0], (float)a[1], 0, 0, 0, 0, 0, 0);
+}
+
+void SkillHealing::getRankDescription(unsigned short *buf, int level)
+{
+    if (level < 5)
+        usprintf(buf, textGetString((char *)D_00478EF8), getRankValue(0, level), 0, 0, 0, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00478F10), getRankValue(0, level), getRankValue(1, level),
+                 getRankValue(2, level), 0, 0, 0, 0, 0);
+}
 
 float SkillLifeTap::getChance(int level)
 {

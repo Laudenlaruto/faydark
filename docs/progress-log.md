@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 9): more skill getRankDescription (src/main/skilllevels.cpp)
+- Matched 9: HarmTouch, Darkness, ConeOfFrost, FrostStorm, ConeOfFire, Riposte, Shock, ShockOfFire, Healing.
+  Skill vtable slot 0x48 is `getRange(scale, index, rank, flag, &lo, &hi)` (two out ints; the scale float goes in f12).
+  ConeOfFire/Riposte print `a + a*k` rounded half away from zero (inline `scaleRound` in the argument list so it is
+  evaluated after textGetString); Healing passes `getRankValue(...)` straight to the float parameters (implicit cvt,
+  evaluated right to left).
+
 ## 2026-10-23 (run 4, part 8): skill getRankDescription / getChance / getAmount (src/main/skilllevels.cpp)
 - Matched 15: `getRankDescription` of Blessed, Regeneration, LifeTap, SummonSkeleton, RepulseUndead, Cyclone,
   CriticalHit (usprintf args a, c, b), UndeadShield, Root, ConvertEnemy, ConvertUndead, ClericRoot, Entangle (the
