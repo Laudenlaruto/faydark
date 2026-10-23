@@ -679,20 +679,20 @@ unsigned short *item::getAttributeName(int id, char *key)
 // Attribute `type`'s k-th value halfword (an attribute is {type, v0, v1, v2}, 8 bytes from d + 0x24).
 inline int attrOf(item::description *d, short *w, int type, int k = 0)
 {
-    short *t = w + 16;
     int i;
-    for (i = 0; i < 4; i++, t += 4)
-        if (*t == type)
+    for (i = 0; i < 4; i++)
+        if (w[16 + 4 * i] == type)
             return (&d->attributes[i].value)[k];
     return 0;
 }
+
 #define getAttribute(d, args...) attrOf(d, w, args)
-// NONMATCHING (313/1432, size 0x1884 vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
-// In the weapon half retail's inlined attribute loops walk a pointer and read the value through `d + i * 8` (no offset
-// induction variable); attrOf mimics that with a `short *` (plain getAttribute from item.h gives 76/1432 there), but ours
-// hoists `w + 32` into a callee-saved register once where retail repeats `addiu v1,s0,32` per loop, so d / d + 4 / w + 32
-// take s0-s2 in another order. The price half uses the plain getAttribute; attribute types 0-4 and 13 evaluate it twice in
-// retail (a discarded first loop), which the `getAttribute(d, T);` statements reproduce; min/max sit in f6/f5, not f5/f4.
+// NONMATCHING (415/1432, size 0x1884 vs 0x17a0): the semantics follow the asm (both jump tables, constants, call order).
+// In the weapon half retail's inlined attribute loops compare through `w[16 + 4 * i]` (w = &d->quantity, i.e. d + 4) and read
+// the value through `d + i * 8` (no offset induction variable); attrOf mimics that exactly (the plain getAttribute from item.h
+// gives 76/1432 there, a source-level pointer walk hoists `w + 32`). The price half uses the plain getAttribute; attribute types
+// 0-4 and 13 evaluate it twice in retail (a discarded first loop), which the `getAttribute(d, T);` statements reproduce.
+// Open: the loop counter is a3 / the call's zero argument is set first in retail, and ours is 0xE4 bytes longer in the price half.
 // Gold value of an item: a fixed price, or a formula over the base damage (weapons) / armor / magic attributes.
 int item::getValue(description *d)
 {
@@ -708,7 +708,7 @@ int item::getValue(description *d)
     w = &d->quantity;
 
     if (d->entry->category == 0 && d->entry->weaponKind != 5) {
-        float mn, mx, t;
+        float mn, mx;
 
         getDamageRangeAll(d, &lo, &hi, 0);
         mn = lo;
@@ -749,33 +749,37 @@ int item::getValue(description *d)
                 mn += getAttribute(d, 0x1B) * D_0047FA64 * (mn * D_0047FA68);
                 mx += getAttribute(d, 0x1B, 1) * D_0047FA6C * (mx * D_0047FA70);
                 break;
-            case 0x1F:
-                t = getAttribute(d, 0x1F) * D_0047FA74;
+            case 0x1F: {
+                float t = getAttribute(d, 0x1F) * D_0047FA74;
                 mn += getAttribute(d, 0x1F, 1) * t * D_0047FA78;
                 mx += getAttribute(d, 0x1F, 2) * t * D_0047FA7C;
                 break;
-            case 0x20:
-                t = getAttribute(d, 0x20) * D_0047FA80;
+            }
+            case 0x20: {
+                float t = getAttribute(d, 0x20) * D_0047FA80;
                 mn += getAttribute(d, 0x20, 1) * t * D_0047FA84;
                 mx += getAttribute(d, 0x20, 2) * t * D_0047FA88;
                 break;
-            case 0x21:
-                t = getAttribute(d, 0x21) * D_0047FA8C;
+            }
+            case 0x21: {
+                float t = getAttribute(d, 0x21) * D_0047FA8C;
                 mn += getAttribute(d, 0x21, 1) * t * D_0047FA90;
                 mx += getAttribute(d, 0x21, 1) * t * D_0047FA94;
                 break;
-            case 0x22:
-                t = getAttribute(d, 0x22) * D_0047FA98;
+            }
+            case 0x22: {
+                float t = getAttribute(d, 0x22) * D_0047FA98;
                 mn += getAttribute(d, 0x22, 1) * t * D_0047FA9C;
                 mx += getAttribute(d, 0x22, 2) * t * D_0047FAA0;
                 break;
+            }
             case 0x14:
                 mn = getAttribute(d, 0x14) * D_0047FAA4 * mn + mn;
                 mx = getAttribute(d, 0x14) * D_0047FAA8 * mx + mx;
                 break;
             }
         }
-        t = typeScaleTab[d->entry->weaponKind];
+        float t = typeScaleTab[d->entry->weaponKind];
         mx *= t;
         mn *= t;
         base = (mn + mx) * 0.5f - (mx - mn) * D_0047FAAC;
