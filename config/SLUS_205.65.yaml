@@ -186,7 +186,6 @@ segments:
       - [0x0944A0, cpp, decomp/list_045]  # decompiled, see config/decompiled.txt
       - [0x094520, asm, main/listMutualLink]  # 1 funcs
       - [0x0945A8, cpp, decomp/list_046]  # decompiled, see config/decompiled.txt
-      - [0x094660, asm, main/ListSafeIterator]  # 3 funcs
       - [0x0947D0, asm, main/Player]  # 77 funcs
       - [0x0AC510, asm, main/inventoryLoad]  # 51 funcs
       - [0x0B2028, asm, main/ShopDaemon]  # 46 funcs

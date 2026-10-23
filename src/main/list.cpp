@@ -152,3 +152,61 @@ void listMutualLink(ListHead *a, void *objA, ListHead *b, void *objB)
     n2->partner = n1;
 }
 #endif
+
+ListSafeIterator::ListSafeIterator(ListHead *head, int mask)
+{
+    __listNode *n = head->first;
+    skip = mask;
+    for (; n; n = n->next) {
+        ListObject *o = (ListObject *)n->object;
+        if (o && !(o->flags & skip))
+            break;
+    }
+    if (!n) {
+        fwd = 0;
+        back = 0;
+    } else {
+        __listNode *after = n->next;
+        back = n;
+        fwd = after;
+        if (after)
+            after->prev = (__listNode *)this;
+        back->next = (__listNode *)this;
+    }
+    obj = 0;
+}
+
+ListSafeIterator::~ListSafeIterator()
+{
+    if (fwd)
+        fwd->prev = back;
+    if (back)
+        back->next = fwd;
+}
+
+void ListSafeIterator::next()
+{
+    __listNode *n = fwd;
+    __listNode *old = n;
+    for (; n; n = n->next) {
+        ListObject *o = (ListObject *)n->object;
+        if (o && !(o->flags & skip))
+            break;
+    }
+    if (old) {
+        old->prev = back;
+        old = fwd;
+    }
+    back->next = old;
+    if (n) {
+        __listNode *after = n->next;
+        back = n;
+        fwd = after;
+        if (after)
+            after->prev = (__listNode *)this;
+        back->next = (__listNode *)this;
+    } else {
+        fwd = 0;
+        back = 0;
+    }
+}

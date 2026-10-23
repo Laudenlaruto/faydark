@@ -15,6 +15,27 @@ struct ListHead {
     __listNode *first;
 };
 
+struct ListObject {
+    char pad00[0xC];
+    unsigned flags;             // 0x0C
+};
+
+// A cursor that sits in the list as an extra node, so removing the current node cannot invalidate it.
+// `obj` of the nodes is a ListObject; nodes whose flags intersect `skip` are passed over.
+struct ListSafeIterator {
+    __listNode *fwd;            // 0x00: laid out like a __listNode
+    __listNode *back;           // 0x04
+    void *partner;              // 0x08
+    void *obj;                  // 0x0C: current object
+    short flag;                 // 0x10
+    short pad12;
+    unsigned skip;              // 0x14
+
+    ListSafeIterator(ListHead *head, int skip);
+    ~ListSafeIterator();
+    void next();
+};
+
 extern __listNode *freeNodes;
 extern unsigned short copyFrame;
 extern void *copyObject;

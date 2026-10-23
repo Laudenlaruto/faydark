@@ -791,3 +791,22 @@ int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int s
     return strict;
 }
 #endif
+
+#ifdef NONMATCHING
+// 12/77: structure matches; retail reloads where.x/y/z from the stack between the lo and hi stores
+// (and stores lo.x/lo.y before computing hi), ours keeps them in registers.
+void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
+{
+    GameObject *list[128];
+    Point3 lo, hi;
+    hi.z = where.z + radius;
+    hi.y = where.y + radius;
+    hi.x = where.x + radius;
+    lo.z = where.z - radius;
+    lo.y = where.y - radius;
+    lo.x = where.x - radius;
+    objectFindInBox(lo, hi, list, 128);
+    for (int i = 0; list[i]; i++)
+        list[i]->msg_alert(kind, radius, where, who);
+}
+#endif

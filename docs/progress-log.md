@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 1): ListSafeIterator unit finished (src/main/list.cpp, list.h); Creature started
+- Matched 3: ListSafeIterator ctor, dtor, `next()`. The iterator is an extra node linked into the list after
+  the current element (fwd/back at 0/4, current obj at 0xC, skip mask at 0x14).
+- Recipes: write `if (!n) { zero } else { link }` to get the zero block before the link block (retail layout);
+  zero stores `a=0; b=0` are emitted b first.
+- `sendAlertMessage` (Creature) drafted, NONMATCHING 12/77: vfn12 of GameObject is `msg_alert` (now named in
+  creature.h); retail reloads `where` between the lo/hi stores, ours keeps it in registers.
+- tools/permute.py fails on creature.cpp ("Syntax error in base.c ... extern int frameNm").
+
 ## 2026-10-22 (run 3, part 7): quaternionToMatrix unit started (src/main/body.cpp, body.h)
 - Matched 1: `testFCF` (locals copied from two data tables: declare the tables as `extern const F2 D[]` so they
   are reached with lui/addiu instead of gp-relative).
