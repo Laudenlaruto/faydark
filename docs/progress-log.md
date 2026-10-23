@@ -13,6 +13,9 @@ Newest first. One entry per working session / scheduled run.
   (the inlined `description()` constructor only needed its second loop to use its own counter `j`),
   findAndStripGender (index with `s[n - k]`, not a pointer to the end), makeRandomPotion (function-local static
   tables `static char *manaPotions[9] = {(char *)D_...}` link onto the retail `manaPotions.1170`; inline `syncRand()`).
+- dropGold drafted at 72/158 with the right size and structure (Point3 helpers inlined through pointers: `scaleTo(&a, &t, k)`
+  in item.h reproduces retail's reloads); only the callee-saved register assignment differs. The permuter cannot parse
+  placement `new`, so it needs the `Gold` construction moved into an inline helper before it can be used on this one.
 - Drafts left NONMATCHING: picProcess (65/229: retail keeps cur*2 in fp and spills cur), setupHalo (15/55: extra
   `move v0,a0` of the inlined level), dropItem (retail keeps a `+0.0` add and 0x20 more stack), getAttackBonus (52/53:
   final `add.s` operands swapped), createUniqueRandom (75/83: order of the three stores of the new list entry).

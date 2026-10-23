@@ -178,6 +178,7 @@ namespace item {
     int getArmorType(itemTableEntry *e);
     void setupHalo(description *d, float size);
     void dropItem(Point3 pos, char *name);
+    void dropGold(Point3 pos, int amount);
     int findAndStripGender(unsigned short *s);
     unsigned short *getAttributeName(int id, char *key);
     extern int undEnable;       // 2 once an "und " prefix has been used
@@ -268,6 +269,16 @@ inline int getAttribute(item::description *d, int type)
         if (d->attributes[i].type == type)
             return d->attributes[i].value;
     return 0;
+}
+
+extern "C" float fabsf(float);
+
+// *out = *in * s (an inlined Point3 operation, written through pointers).
+inline void scaleTo(Point3 *out, const Point3 *in, float s)
+{
+    out->x = in->x * s;
+    out->y = in->y * s;
+    out->z = in->z * s;
 }
 
 // getEnchantmentValue, inlined into setupHalo.

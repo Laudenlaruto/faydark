@@ -364,6 +364,54 @@ void *item::getPic(int size, description *d)
     return tex;
 }
 
+
+#ifdef NONMATCHING
+// 72/158: same size and structure (scaleTo writes through pointers like retail's inlined
+// Point3 helpers); only the callee-saved register assignment differs (retail keeps `amount`
+// in s8 and the Point3 slot addresses in s4-s7).
+// Scatter `amount` gold around `pos`: a random direction (rejection sampled in the unit
+// sphere) is tried up to ten times until the floor height there is close to pos.z.
+void item::dropGold(Point3 pos, int amount)
+{
+    int tries;
+    Gold *g;
+
+    if (amount <= 0)
+        return;
+    tries = 0;
+    do {
+        Point3 b, a, t, v, at;
+        float len;
+        float h;
+
+        do {
+            v.x = syncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            v.y = syncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            v.z = syncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            len = v.x * v.x + v.y * v.y + v.z * v.z;
+        } while (len > 1.0f);
+        t = v;
+        scaleTo(&a, &t, 12.0f);
+        scaleTo(&b, &a, 3.0f);
+        b.z = 0.0f;
+        at.x = b.x + pos.x;
+        at.y = b.y + pos.y;
+        at.z = pos.z;
+        h = worldFindHeight(world, at, 12.0f);
+        if (fabsf(h - pos.z) < 6.0f) {
+            pos.x += b.x;
+            pos.y += b.y;
+            pos.z = h;
+            break;
+        }
+        tries++;
+    } while (tries < 10);
+    g = (Gold *)blockAlloc(sizeof(Gold));
+    if (g)
+        new (g) Gold(pos, amount);
+}
+#endif
+
 #ifdef NONMATCHING
 // 1/93: retail keeps the +0.0 offset add (off lives in memory at sp+0x90, the sum
 // in a Point3 at sp+0x80) and 0x20 more stack; GCC folds the zero here.
