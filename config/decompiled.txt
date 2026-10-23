@@ -543,6 +543,10 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+boxSetEmpty__FP3Box                           src/main/stubs18.cpp
+boxAdd__FP3BoxT0                              src/main/stubs18.cpp
+boxAdd__FP3BoxP6Point3                        src/main/stubs18.cpp
+boxIntersects__FP3BoxP6Point3                 src/main/stubs18.cpp
 matIdent__FP8Matrix34                         src/main/stubs18.cpp
 matIdent__FP8Matrix44                         src/main/stubs18.cpp
 matScale__FP8Matrix34f                        src/main/stubs18.cpp
