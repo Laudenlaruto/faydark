@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 10): tiny stubs and accessors (src/main/stubs.cpp, monsterdraw.cpp, ...)
+- Matched 45: 8-byte accessors/stubs found with `grep "type:func size:0x8$" config/symbol_addrs.txt` (there are
+  ~1000 of them): amx natives returning a global, setters, empty `P_Push`-style stubs; monster `msg_draw`
+  (`draw(resources[1].anim, resources[2].anim, 0)`) for Mermaid, Nightmare, SeaMonster, Ghoul, BlackWidow, Vampire,
+  Cthulu; SeaMonster::getMinibossName (static buffer reached with `extern char b[] asm("buffer.1056_007D6DD0")`);
+  plus GroundPound/Bash/AncestralCall/ShieldBash rank descriptions (see part 9).
+- Method to find more: `grep -A3 "^glabel NAME"` in asm/ shows the `jr ra` delay-slot instruction, which
+  is the whole body (`lw v0,%gp_rel(g)` = return g; `sw a0,%gp_rel(g)` = g = arg; `nop` = empty).
+
 ## 2026-10-23 (run 4, part 9): more skill getRankDescription (src/main/skilllevels.cpp)
 - Matched 9: HarmTouch, Darkness, ConeOfFrost, FrostStorm, ConeOfFire, Riposte, Shock, ShockOfFire, Healing.
   Skill vtable slot 0x48 is `getRange(scale, index, rank, flag, &lo, &hi)` (two out ints; the scale float goes in f12).

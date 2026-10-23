@@ -11,6 +11,7 @@
 
 struct AnimationState;
 struct _modelHeader;
+struct _texture;
 struct Point2 {
     float x, y;
 };
@@ -215,6 +216,7 @@ public:
     float pathIsClear(Point3 from, short ang, float dist);
     int enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los);
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
+    void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
 };
