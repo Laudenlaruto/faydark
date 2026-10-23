@@ -115,7 +115,7 @@ todo  main/FireArrowProjectile                   10    2840
 todo  main/SkillPoisonArrow                      12    3896
 todo  main/SkillMultiFire                        12    4384
 todo  main/ExplodeArrowProjectile                12    3264
-todo  main/SkillArchery                           5     400
+done  main/SkillArchery                          5     400
 todo  main/SkillFireFlares                       16    7472
 todo  main/SkillRiposte                           9    1856
 todo  main/SkillBash                             13    3640
@@ -129,7 +129,7 @@ todo  main/SkillColdWeapons                      12    4008
 todo  main/SkillRoot                             11    3240
 todo  main/SkillCriticalHit                      13    3192
 todo  main/SkillHolyShield                       10    2216
-todo  main/SkillDodge                             5     408
+done  main/SkillDodge                            5     408
 todo  main/SkillHealing                          10    2880
 todo  main/SkillConeOfFrost                      10    3096
 todo  main/SkillUndeadShield                     18    5304

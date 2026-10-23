@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 4, part 5): SkillDodge and SkillArchery (src/main/skilldodge.cpp, skillarchery.cpp)
+- Matched all 8 non-constructor functions (initRamps, getRankDescription, getEnergyCost,
+  getDeflectionChance / getDamageScale). The constructors (`__10SkillDodge`, `__12SkillArchery`) are not done:
+  they store `_vt$` vtable pointers at 0x60.
+- skill.h now has `Skill : Spell` with the vptr at 0x60 and the used slots: 0x58 `getRankValue(index, rank)`,
+  0x78 `getRank(level, flag)`, 0x80 `getBaseValue(level, n)`. `getEnergyCost` is usually `return getBaseValue(level, 20)`.
+- Recipe for the initRamps store order: with six independent stores the emitted order is
+  [s0, s5, s1, s4, s2, s3] of the source order, so to get emission E write E0, E2, E4, E5, E3, E1.
+  `float v = getRankValue(...)` (float local) vs `(float)` inside the call changes whether the cvt happens
+  before textGetString.
+
 ## 2026-10-23 (run 4, part 4): Cat and Generator started (src/main/cat.cpp, generator.cpp)
 - Matched 4: Cat::readyToSwitch, Cat::msg_collision, Generator::msg_trigger (calls `Creature::msg_trigger`
   non-virtually), Generator::setState (switch with explicit `case 0..4,6,7: break;` labels so GCC builds the

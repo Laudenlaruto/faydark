@@ -290,7 +290,8 @@ segments:
       - [0x19FE20, asm, main/SkillPoisonArrow]  # 12 funcs
       - [0x1A0D58, asm, main/SkillMultiFire]  # 12 funcs
       - [0x1A1E78, asm, main/ExplodeArrowProjectile]  # 12 funcs
-      - [0x1A2B38, asm, main/SkillArchery]  # 5 funcs
+      - [0x1A2B38, asm, main/SkillArchery]  # 1 funcs
+      - [0x1A2B68, cpp, decomp/skillarchery_057]  # decompiled, see config/decompiled.txt
       - [0x1A2CC8, asm, main/SkillFireFlares]  # 16 funcs
       - [0x1A49F8, asm, main/SkillRiposte]  # 9 funcs
       - [0x1A5138, asm, main/SkillBash]  # 13 funcs
@@ -304,7 +305,8 @@ segments:
       - [0x1AC4F0, asm, main/SkillRoot]  # 11 funcs
       - [0x1AD198, asm, main/SkillCriticalHit]  # 13 funcs
       - [0x1ADE10, asm, main/SkillHolyShield]  # 10 funcs
-      - [0x1AE6B8, asm, main/SkillDodge]  # 5 funcs
+      - [0x1AE6B8, asm, main/SkillDodge]  # 1 funcs
+      - [0x1AE6E8, cpp, decomp/skilldodge_058]  # decompiled, see config/decompiled.txt
       - [0x1AE850, asm, main/SkillHealing]  # 10 funcs
       - [0x1AF390, asm, main/SkillConeOfFrost]  # 10 funcs
       - [0x1AFFA8, asm, main/SkillUndeadShield]  # 18 funcs

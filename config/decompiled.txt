@@ -168,3 +168,11 @@ readyToSwitch__3Cat                           src/main/cat.cpp
 msg_collision__3CatP10GameObject              src/main/cat.cpp
 msg_trigger__9Generatori                      src/main/generator.cpp
 setState__9Generatori                         src/main/generator.cpp
+initRamps__10SkillDodge                       src/main/skilldodge.cpp
+getRankDescription__10SkillDodgePUsi          src/main/skilldodge.cpp
+getEnergyCost__10SkillDodgei                  src/main/skilldodge.cpp
+getDeflectionChance__10SkillDodgei            src/main/skilldodge.cpp
+initRamps__12SkillArchery                     src/main/skillarchery.cpp
+getRankDescription__12SkillArcheryPUsi        src/main/skillarchery.cpp
+getEnergyCost__12SkillArcheryi                src/main/skillarchery.cpp
+getDamageScale__12SkillArcheryi               src/main/skillarchery.cpp
