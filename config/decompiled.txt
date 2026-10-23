@@ -543,6 +543,13 @@ set_unexpected__FPFv_v                        src/main/stubs5.cpp
 min                                           src/main/stubs5.cpp
 max                                           src/main/stubs5.cpp
 __errno                                       src/main/stubs6.cpp
+worldGetDoorHeight__FP12_worldHeaderi         src/main/stubs10.cpp
+worldSetDoorHeight__FP12_worldHeaderif        src/main/stubs10.cpp
+fontInitFont__FP4Font                         src/main/stubs10.cpp
+textureInit__Fii                              src/main/stubs10.cpp
+textureLock__FP8_texture                      src/main/stubs10.cpp
+texturePackDown__Fv                           src/main/stubs10.cpp
+objectFindObject__FPc                         src/main/stubs10.cpp
 gameDeathStart__Fi                            src/main/stubs10.cpp
 msgInventoryAdjustSkill__Ficx                 src/main/stubs10.cpp
 hudGetButtonIcon__Fi                          src/main/stubs10.cpp

@@ -15,9 +15,11 @@ struct _modelHeader {
 };
 
 struct _texture {
-    char pad000[0x1A];
+    char pad000[0x18];
+    short flag18;               // 0x18
     short cacheIndex;           // 0x1A
 };
+void *objectFindObject(char *name, GameObject **out, int mode);
 
 struct TexCacheEntry {
     char pad000[8];
@@ -28,11 +30,21 @@ struct TexCacheEntry {
 struct DoorEntry {
     char pad000[6];
     unsigned short flags;       // 0x6
-    char pad008[0x1C - 8];
+    char pad008[0x18 - 8];
+    short sub;                  // 0x18
+    char pad01A[0x1C - 0x1A];
+};
+
+struct DoorSub {
+    char pad000[0x1C];
+    int height;                 // 0x1C
+    char pad020[0x24 - 0x20];
 };
 
 struct _worldHeader {
-    char pad000[0x54];
+    char pad000[0x20];
+    DoorSub *subs;              // 0x20
+    char pad024[0x54 - 0x24];
     DoorEntry *doors;           // 0x54
 };
 
@@ -367,6 +379,74 @@ void engineClear()
 float playerGetSlamDamageAdd(int level)
 {
     return ((float)(level - 1) * D_00480554 + D_00480558) * D_0048055C;
+}
+
+int worldGetDoorHeight(_worldHeader *w, int i)
+{
+    if (i < 0)
+        return 0;
+    return w->subs[w->doors[i].sub].height;
+}
+
+void worldSetDoorHeight(_worldHeader *w, int i, float h)
+{
+    if (i >= 0)
+        w->subs[w->doors[i].sub].height = (int)h;
+}
+
+struct Font {
+    char pad000[8];
+    int f08;
+    int f0C;
+    int f10;
+};
+void textureInitTexture(_texture *t);
+
+void fontInitFont(Font *f)
+{
+    f->f08 += (int)f;
+    f->f0C += (int)f;
+    f->f10 += (int)f;
+    textureInitTexture((_texture *)f->f10);
+}
+
+extern int textureBufferStartAddress asm("textureBufferStartAddress_0048695C");
+extern int textureBufferSize;
+extern int textureMaxBlockSize;
+extern char textureUncompBufferLocked;
+void textureInternalInit();
+void cacheClear();
+
+void textureInit(int start, int end)
+{
+    int off = start & 0xFF;
+    textureBufferStartAddress = (start + 0xFF) >> 8;
+    textureBufferSize = (end - off) >> 8;
+    textureInternalInit();
+    textureMaxBlockSize = textureBufferSize - 1;
+}
+
+void textureLock(_texture *t)
+{
+    if (t->flag18) {
+        TexCacheEntry *e = cache_006E5D80 + t->cacheIndex;
+        e->refs = e->refs + 1;
+    }
+}
+
+void texturePackDown()
+{
+    char v = textureUncompBufferLocked;
+    if (v != 0 && v < 10)
+        textureUncompBufferLocked = (unsigned char)textureUncompBufferLocked + 1;
+    cacheClear();
+}
+
+void *objectFindObject(char *name)
+{
+    GameObject *o;
+    objectFindObject(name, &o, 2);
+    return o;
 }
 
 void worldReleaseDoor(_worldHeader *w, int i)

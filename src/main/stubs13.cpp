@@ -9,6 +9,17 @@ struct Commander {
     GameObject *obj;            // 0xC
 };
 
+extern ListHead alwaysDrawList;
+
+#ifdef NONMATCHING
+// 12/15: retail uses v1 for the flags temp (listOnewayLink returns a pointer there; creature.h declares void)
+void objectAlwaysDraw(GameObject *o)
+{
+    listOnewayLink(&alwaysDrawList, (ListHead *)o, o);
+    o->flags |= 2;
+}
+#endif
+
 class VehicleBodySphere : public GameObject {
 public:
     GameObject *owner;          // 0x4C
