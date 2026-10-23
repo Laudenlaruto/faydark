@@ -278,6 +278,9 @@ public:
 
 class GameObject {
 public:
+    char pad000[0x44];
+    unsigned int seed;          // 0x44
+    unsigned int eRand();
     void msg_hurt(float dmg, GameObject *src, int flags);
     void msg_trigger(int v);
     void msg_run();
@@ -296,6 +299,12 @@ void Creature::setState(int s) { state = s; }
 void Creature::root(int t) { rooted = t; }
 int Creature::getSkillRank(int s) { return 0; }
 void *Creature::getModel() { return res->model; }
+
+unsigned int GameObject::eRand()
+{
+    seed = seed * 0x19660D + 0x3C6EF35F;
+    return seed >> 16;
+}
 
 void GameObject::msg_hurt(float dmg, GameObject *src, int flags) {}
 void GameObject::msg_trigger(int v) {}
