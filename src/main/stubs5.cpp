@@ -133,8 +133,10 @@ class MegatileInst {
 public:
     int pad000;
     struct Tile {
-        char pad000[0x58];
-        unsigned char exitCount;
+        char pad000[0x56];
+        unsigned char width;            // 0x56
+        unsigned char height;           // 0x57
+        unsigned char exitCount;        // 0x58
         char pad059[0x60 - 0x59];
         struct Exit {
             signed char zpos;           // 0x60
@@ -148,7 +150,21 @@ public:
     int getExitZpos(int i) const;
     int getExitDir(int i) const;
     int getExitShift(int i) const;
+    int getWidth() const;
+    int getHeight() const;
 };
+int MegatileInst::getWidth() const
+{
+    if ((unsigned char)(rot & 1))
+        return tile->height;
+    return tile->width;
+}
+int MegatileInst::getHeight() const
+{
+    if ((unsigned char)(rot & 1))
+        return tile->width;
+    return tile->height;
+}
 int MegatileInst::getExitCount() const { return tile->exitCount; }
 int MegatileInst::getExitZpos(int i) const { return tile->exits[i].zpos; }
 int MegatileInst::getExitDir(int i) const { return (tile->exits[i].dir + rot) & 3; }
