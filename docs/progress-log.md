@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-23 (run 5): more tiny functions (stubs4-8.cpp, stubs2.cpp)
+- Matched ~170 small functions: empty/`return 0` virtual-method defaults of GameObject/Creature/Skill/Spell and
+  many monsters (stubs4), 3-9 instruction gp-relative setters, amx native wrappers (`return f();` tail calls),
+  base-class forwarders (`Creature::msg_hurt(...)` from Orc/WoodElfSoldier), Camera/Wheel/MegatileInst/Web
+  accessors (stubs5/7/8, stubs2).
+- NONMATCHING: DLG_GetDialogCreature (retail has `xori v1,v1,0`), engineGetField (retail keeps `&draw` in a
+  register and loads 8(v1)).
+- **Tooling limits found**: (1) functions at 0x01000000+ (srs/VI* code, ~300 accessors) are not in `.text` for
+  gen_config.py ("is not a .text function"), so they cannot be linked; src/main/vigui.cpp has 49 of them matching
+  under tools/match.py but unlisted. (2) a function whose retail end is not 8-aligned and is directly followed by
+  another function (e.g. commandQueueEmpty, 0x14 bytes before `unk_0025C8E4`) shifts everything after it: do not list
+  those. (3) template instantiations (`swap__H1Zi_RX01T0_v`, linkonce sections) are not picked up by eecc.py
+  (src/main/stubs6.cpp has them, unlisted). (4) check duplicates with `grep NAME config/decompiled.txt` before
+  listing; the 0x18-0x24 byte lists in symbol_addrs.txt include functions done earlier.
+- Recipes: empty `void f() {}` = `jr ra; nop`; `return 0` = `jr ra; daddu v0,zero,zero`; `x ? a : b` on a gp int
+  often gives `movz/movn`; write `if (c) x = a; else x = b;` twice-assigned for a real branch (amxLeaveGame);
+  `f(); return 0;` thunks match as written; extern arrays of known size (`extern int a[4]`) fill the delay slot
+  of the `lui/addu` indexed store (coreInterfaceFadeUp); empty base class in a stand-in hierarchy costs 4 bytes.
+
 ## 2026-10-23 (run 4, part 11): msg_save/msg_load recipe (src/main/savestubs.cpp)
 - Solved the "pointer folds to a constant" problem of msg_save: advance the parameter, subtract a saved copy
   (see docs/decompiling.md). Matched 13 msg_save/msg_load (Trigger, Generator, DoorSecret, FloorSwitch,

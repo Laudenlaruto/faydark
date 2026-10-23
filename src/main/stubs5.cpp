@@ -67,13 +67,26 @@ class Web {
 public:
     int pad000[2];
     int drawing;                // 0x8
-    int pad00C[(0x2C - 0xC) / 4];
+    int pad00C[(0x1C - 0xC) / 4];
+    int f1C;                    // 0x1C
+    int pad020[(0x2C - 0x20) / 4];
     int active;                 // 0x2C
+    int f30;                    // 0x30
+    int f34;                    // 0x34
 
+    Web(int a, int b);
     void reset();
     int bDrawing();
     int bActive();
 };
+Web::Web(int a, int b)
+{
+    f30 = a;
+    f34 = b;
+    f1C = 0;
+    active = 0;
+    drawing = 0;
+}
 void Web::reset() { active = 1; }
 int Web::bDrawing() { return drawing != 0; }
 int Web::bActive() { return active != 0; }
@@ -122,10 +135,24 @@ public:
     struct Tile {
         char pad000[0x58];
         unsigned char exitCount;
+        char pad059[0x60 - 0x59];
+        struct Exit {
+            signed char zpos;           // 0x60
+            unsigned char dir;          // 0x61
+            unsigned char shift;        // 0x62
+            char pad03[2];
+        } exits[1];
     } *tile;                    // 0x4
+    unsigned char rot;          // 0x8
     int getExitCount() const;
+    int getExitZpos(int i) const;
+    int getExitDir(int i) const;
+    int getExitShift(int i) const;
 };
 int MegatileInst::getExitCount() const { return tile->exitCount; }
+int MegatileInst::getExitZpos(int i) const { return tile->exits[i].zpos; }
+int MegatileInst::getExitDir(int i) const { return (tile->exits[i].dir + rot) & 3; }
+int MegatileInst::getExitShift(int i) const { return tile->exits[i].shift != 0; }
 
 struct MegaRoute {
     char pad000[0x3C];

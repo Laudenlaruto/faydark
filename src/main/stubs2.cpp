@@ -1,15 +1,21 @@
 // More one-line accessors (Camera, Vehicle, ...); they move into their units as those are decompiled.
 
+struct Point3 {
+    float x, y, z;
+};
+
 class Camera {
 public:
-    char pad00[0x34];
+    char pad00[0x18];
+    Point3 lastTarget;          // 0x18
+    char pad24[0x34 - 0x24];
     int mode;                   // 0x34
     char pad38[0x54 - 0x38];
     int toggle;                 // 0x54
     char pad58[0x68 - 0x58];
     short yaw;                  // 0x68
     short pitch;                // 0x6A
-    char pad6C[0x8C - 0x6C];
+    short pitchAtLevel[16];     // 0x6C
     float zoomDistance;         // 0x8C
     char pad90[0xA4 - 0x90];
     float maxHeight;            // 0xA4
@@ -22,6 +28,10 @@ public:
     char cutWasActive;          // 0x16D
 
     void SetCutWasActive();
+    void SetPitchAtLevel(int level, int p);
+    Point3 GetLastTarget();
+    void GetSaveFootPrint();
+    void Save(char *buf);
     void SetYaw(int v);
     void SetPitch(int v);
     void SetMaxHeight(float v);
@@ -38,6 +48,22 @@ public:
 void Camera::playerCountChanged() { playerScale = 1.0f; }
 
 void Camera::SetCutWasActive() { cutWasActive = 5; }
+
+void Camera::SetPitchAtLevel(int level, int p)
+{
+    pitchAtLevel[level] = p;
+    if (level == toggle)
+        pitch = p;
+}
+
+Point3 Camera::GetLastTarget() { return lastTarget; }
+
+void Camera::GetSaveFootPrint()
+{
+    char buf[0x4000];
+    Save(buf);
+}
+
 void Camera::SetYaw(int v) { yaw = v; }
 void Camera::SetPitch(int v) { pitch = v; }
 void Camera::SetMaxHeight(float v) { maxHeight = v; }
