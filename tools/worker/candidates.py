@@ -27,6 +27,7 @@ code (never runs it) and only writes under build/candidates/ and build/match/.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import re
@@ -230,6 +231,41 @@ def extract_code(output: str) -> str:
     return output.strip() if "{" in output and "}" in output else ""
 
 
+def _norm(ins: str, name: str) -> str:
+    """An instruction without what moves when code shifts: branch targets inside the
+    function become <L>, other targets keep only their symbol."""
+    def target(m):
+        return "<L>" if m.group(1) == name else f"<{m.group(1)}>"
+    return re.sub(r"\b[0-9a-f]{5,8} <([^>+]+)(?:\+0x[0-9a-f]+)?>", target, ins)
+
+
+def compare(name: str, want: list[str], got: list[str]) -> dict:
+    """Align retail and candidate instructions (like a text diff), so one extra or
+    missing instruction counts once instead of shifting everything after it."""
+    sm = difflib.SequenceMatcher(None, [_norm(i, name) for i in want], [_norm(i, name) for i in got], autojunk=False)
+    same = sum(b.size for b in sm.get_matching_blocks())
+    lines, changed, missing, extra = [], 0, 0, 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            if i2 - i1 > 2:
+                lines.append(f"  ... {i2 - i1} identical instructions (retail 0x{i1 * 4:x}-0x{(i2 - 1) * 4:x}) ...")
+            else:
+                lines += [f"  0x{(i1 + k) * 4:03x}  {want[i1 + k]}" for k in range(i2 - i1)]
+            continue
+        changed += min(i2 - i1, j2 - j1)
+        missing += max(0, (i2 - i1) - (j2 - j1))
+        extra += max(0, (j2 - j1) - (i2 - i1))
+        lines += [f"- 0x{k * 4:03x}  {want[k]}    <- retail has this" for k in range(i1, i2)]
+        lines += [f"+ 0x{k * 4:03x}  {got[k]}    <- yours has this" for k in range(j1, j2)]
+    summary = (f"{same} of {len(want)} retail instructions are in your code in the same order; "
+               f"{changed} differ, {missing} missing, {extra} extra "
+               f"(retail {len(want) * 4} bytes, yours {len(got) * 4} bytes).")
+    body = "\n".join(lines)
+    if len(body) > 6000:
+        body = body[:6000] + "\n  ... (truncated)"
+    return {"score": same, "total": max(len(want), len(got)), "detail": summary + "\nDifferences (- retail, + yours):\n" + body}
+
+
 def check(name: str, code: str, src_rel: str | None):
     """Compile `code` in the unit's scope and compare `name` with retail."""
     code = re.sub(r"^\s*#\s*include\b.*$", "", code, flags=re.M)  # models add them; the scope is given
@@ -253,12 +289,12 @@ def check(name: str, code: str, src_rel: str | None):
             return {"status": "compile_error", "detail": err[-3000:] or r.stderr[-3000:]}
         if re.search(r"^OK ", out, re.M):
             return {"status": "match", "score": 1, "total": 1, "detail": ""}
-        m = re.search(r"^-- .*?: (\d+)/(\d+) instructions identical.*$", out, re.M)
+        m = re.search(r"^-- .*?instructions identical, size (0x[0-9a-f]+) vs (0x[0-9a-f]+)", out, re.M)
         if m:
-            diff = out[m.end():].split("\n\n")[0]
-            body = [l for l in diff.splitlines() if l.strip() and not re.match(r"^\d+/\d+ functions match", l)]
-            return {"status": "mismatch", "score": int(m.group(1)), "total": int(m.group(2)),
-                    "detail": (m.group(0) + "\n" + "\n".join(body))[:6000]}
+            info = REPO.funcs[name]
+            want = disasm(ORIG, info["addr"], info["size"])
+            got = disasm(ROOT / "build" / "match" / f"{stem}.elf", info["addr"], int(m.group(1), 16))
+            return {"status": "mismatch", **compare(name, want, got)}
         index = load_json(ROOT / "build" / "match" / stem / "index.json", {})
         defined = ", ".join(f"{demangle(k).pretty} [{k}]" for k in index) or "nothing"
         return {"status": "wrong_signature",
@@ -288,7 +324,15 @@ def attempt(body: dict) -> dict:
     res.setdefault("total", 0)
     res["done"] = res["status"] == "match" or n >= max_n
     rec = {"t": time.time(), "model": model, "mode": mode, "function": name, "size": REPO.funcs[name]["size"],
-           "attempt": n, "status": res["status"], "score": res["score"], "total": res["total"], "done": res["done"]}
+           "attempt": n, "status": res["status"], "score": res["score"], "total": res["total"], "done": res["done"],
+           "code": code, "detail": res.get("detail", "")[:4000]}
+    # this series of attempts (since its attempt 1), to retry from the best one rather than the last
+    series = []
+    for r in results():
+        if r.get("model") == model and r.get("mode") == mode and r.get("function") == name:
+            series = [] if r.get("attempt") == 1 else series
+            series.append(r)
+    series = ([] if n == 1 else series) + [rec]
     OUT.mkdir(parents=True, exist_ok=True)
     with open(RESULTS, "a") as f:
         f.write(json.dumps(rec) + "\n")
@@ -302,9 +346,22 @@ def attempt(body: dict) -> dict:
     res.update({"function": name, "mode": mode, "model": model, "max_attempts": max_n})
     if not res["done"]:
         base = task_for(name, mode)["prompt"]
-        res["prompt"] = (base + f"\n\n## Your previous attempt ({n} of {max_n})\n```cpp\n{code}\n```\n"
-                         f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
-                         "Fix it so the machine code matches exactly. Reply with the complete corrected ```cpp block.")
+        best = max((r for r in series if r["status"] == "mismatch" and r.get("code")),
+                   key=lambda r: r["score"], default=None)
+        if best and best is not rec:
+            # the last attempt went backwards: show the best one as the basis
+            res["prompt"] = (base + f"\n\n## Your best attempt so far (attempt {best['attempt']}: {best['score']} of {best['total']} instructions)\n"
+                             f"```cpp\n{best['code']}\n```\n\n## Its differences\n{best.get('detail', '')}\n\n"
+                             f"## Your last attempt ({n}) was worse ({res['status']}: {res.get('detail', '').splitlines()[0] if res.get('detail') else ''})\n\n"
+                             "Start from the best attempt and change only what its differences require. "
+                             "Reply with the complete corrected ```cpp block.")
+        else:
+            close = res["status"] == "mismatch" and res["total"] and res["score"] >= 0.8 * res["total"]
+            res["prompt"] = (base + f"\n\n## Your previous attempt ({n} of {max_n})\n```cpp\n{code}\n```\n"
+                             f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
+                             + ("It is close: keep it and change only what the differences require. " if close else
+                                "Fix it so the machine code matches exactly. ")
+                             + "Reply with the complete corrected ```cpp block.")
         res["system"] = SYSTEM
         res["attempt"] = n + 1
     return res
