@@ -108,6 +108,17 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 
 ## Matching notes for this compiler (learned on the resource unit)
 
+- **Allocation:** objects are built with placement new in blocks from the pools,
+  `new (blockAlloc(sizeof(T))) T(...)` (placement `operator new` is `throw()`, as in
+  `<new>`). Its signature in the asm: a `beqz` on the block before the constructor
+  runs, and no exception cleanup path.
+- **`delete this` / `delete p`:** a virtual call to vtable entry 0x08 (the destructor,
+  GameObject's first virtual) with 3 as its argument (the GCC 2 "free it" flag).
+- **Implicit copy constructors copy member by member, scheduled by type:** the order
+  of the loads and stores reflects the member types (type-based alias analysis), so a
+  copy that won't schedule like retail means a member's type is wrong (an `int` that
+  is really a pointer, padding that is really fields).
+
 - **Return types of callees matter.** Declaring `scePrintf` as `void` (as Sony's
   `<sceprint.h>` does) and `engineSyncVBlank` as returning `int` changed which of
   `v0`/`v1` a following load used. If a reload after a call is in the wrong
