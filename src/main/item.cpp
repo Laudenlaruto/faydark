@@ -389,6 +389,62 @@ void item::dropItem(Point3 pos, char *name)
 }
 #endif
 
+// Cuts a gender suffix ("_m", "_f", "_n", "_p"; German "_ms", "_fs", "_mp",
+// "_fp") off the end of `s` and returns which it was (1-4; 0 if unrecognised,
+// -1 if there is none).
+int item::findAndStripGender(unsigned short *s)
+{
+    int n = ustrlen(s);
+    unsigned short c;
+
+    if (language == 4) {
+        if (s[n - 2] != '_')
+            return 0;
+        c = s[n - 1];
+        if (c == 'm' || c == 'M') {
+            s[n - 2] = 0;
+            return 1;
+        }
+        if (c == 'f' || c == 'F') {
+            s[n - 2] = 0;
+            return 2;
+        }
+        if (c == 'n' || c == 'N') {
+            s[n - 2] = 0;
+            return 3;
+        }
+        if (c == 'p' || c == 'P') {
+            s[n - 2] = 0;
+            return 4;
+        }
+        s[n - 2] = 0;
+        return 0;
+    }
+    if (language == 3) {
+        if (s[n - 3] != '_')
+            return -1;
+        if ((s[n - 2] == 'm' || s[n - 2] == 'M') && (s[n - 1] == 's' || s[n - 1] == 'S')) {
+            s[n - 3] = 0;
+            return 1;
+        }
+        if ((s[n - 2] == 'f' || s[n - 2] == 'F') && (s[n - 1] == 's' || s[n - 1] == 'S')) {
+            s[n - 3] = 0;
+            return 2;
+        }
+        if ((s[n - 2] == 'm' || s[n - 2] == 'M') && (s[n - 1] == 'p' || s[n - 1] == 'P')) {
+            s[n - 3] = 0;
+            return 3;
+        }
+        if ((s[n - 2] == 'f' || s[n - 2] == 'F') && (s[n - 1] == 'p' || s[n - 1] == 'P')) {
+            s[n - 3] = 0;
+            return 4;
+        }
+        s[n - 3] = 0;
+        return 0;
+    }
+    return 0;
+}
+
 void item::init()
 {
     int i;

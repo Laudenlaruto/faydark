@@ -164,6 +164,7 @@ namespace item {
     int getArmorType(itemTableEntry *e);
     void setupHalo(description *d, float size);
     void dropItem(Point3 pos, char *name);
+    int findAndStripGender(unsigned short *s);
     void pack(description *d);
     void unpack(description *d);
     void getPicName(char *out, int size, description *d);
@@ -173,6 +174,8 @@ namespace item {
 }
 
 extern int drawFrameNm;
+extern char language;
+int ustrlen(unsigned short *s);
 
 extern "C" int atoi(const char *);
 
