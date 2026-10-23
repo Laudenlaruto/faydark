@@ -11,7 +11,7 @@ Newest first. One entry per working session / scheduled run.
   which also fixed the `name`/`d` register swap. Open: our gender->index chains still become `movz`/`xor` selects where retail
   branches (writing the first arms as separate calls with a duplicated else arm helped: 60 -> 93), and retail keeps the gender in s0. Added `prefixTable`/`suffixTable`
   rows, unsigned `attribute::pad0/pad1`, and the `"%s_name"`/`" "`/`"of"` string externs to item.h.
-- getValue drafted in full (NONMATCHING, 772/1432 instructions identical, size 0x179c vs 0x17a0): both jump tables, every
+- getValue drafted in full (NONMATCHING, 794/1432 instructions identical, size 0x179c vs 0x17a0): both jump tables, every
   weight constant (D_0047FA20..FB00) and the call order follow the asm. Findings that took it from 76 to 772:
   an attribute is {type, v0, v1, v2} (halfwords at d+0x24+8i; min/max bonuses are v0/v1, some cases read v2); the weapon
   half's inlined loops compare through `w[16 + 4 * i]` with `w = &d->quantity` and `return`ing `d->attributes[i]...` from
@@ -20,8 +20,11 @@ Newest first. One entry per working session / scheduled run.
   plain getAttribute; attribute types 0-4/13 evaluate it twice (a discarded first loop) and share one `powf` call
   (`goto power`); the `+66.0f`-style bonus test runs after the powf call (`arg = powf(..); if (attr) value = value + arg +
   B; else value = value + arg`, not `value += powf(..)` which scores 629); `if (category == 0 ...) {...}` and the armor /
-  5.0f chain are separate `if`s; `x * v + sameFloat(v)` fixes the final add order. Open: the weapon-half prologue
-  (`beq` delay slot / a3 reuse), the delay slot after the last `strstr`, and the shared `add.s f4,f4,f0` tail.
+  5.0f chain are separate `if`s; `x * v + sameFloat(v)` fixes the final add order; case 0x14 alone uses the plain
+  `(getAttribute)` (parenthesised to dodge the local macro). Open: the weapon-half prologue (`beq` delay slot / a3
+  reuse), the delay slot after the last `strstr`, and the shared `add.s f4,f4,f0` tail: retail's case 0x14 ends in
+  `add.s f4,f0,f4` (so it is not merged into the shared tail), but `sameFloat(mx)` there makes GCC merge/drop the case-0x14
+  loops (score 225, size -0x4c), so mx keeps the plain form.
   itemTableEntry gained `price` (0x14).
 - getPicName drafted (NONMATCHING, 89/291, same size): the only hard blocker is `% 18`, which GCC compiles with a zero
   check (`beqzl`/`break 7`) unless `-mno-check-zero-division` is set, even for a constant divisor; the rest is register
