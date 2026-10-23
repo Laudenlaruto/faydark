@@ -643,7 +643,8 @@ int item::createRandomCombineableItem(description *d, short maxLevel, char *kind
 #endif
 
 #ifdef NONMATCHING
-// NONMATCHING (60/337): register assignment (name/d swapped), gender->index chains become movn instead of branches, per-language blocks 0x47c vs 0x544 bytes.
+// NONMATCHING (93/337): the language switch layout (case 4, 3, default) and the register assignment of name/d match;
+// retail keeps the gender in s0 across the calls and branches (no movz) over the index chains, and is 0x50 bytes longer.
 // Display name of an item: prefix, base name, suffix; `full` 0 gives the base name only.
 unsigned short *item::getName(description *d, int full)
 {
@@ -682,17 +683,21 @@ unsigned short *item::getName(description *d, int full)
             ustrcat(name, textGetString(buf2));
             int g = findAndStripGender(name);
             if (d->attributes[0].pad0 != 0xFF) {
-                int a;
+                char *key = prefixTable[d->attributes[0].pad0].name;
+                int a = -1;
                 if (g == 1)
                     a = 0;
                 else if (g == 2)
                     a = 1;
                 else if (g == lang)
                     a = 3;
-                else
-                    a = 2;
-                usprintf(name, getAttributeName(a, prefixTable[d->attributes[0].pad0].name), 0, 0, 0, 0, 0, 0, 0, 0);
-                ustrcat(name, (char *)D_00483238);
+                if (a >= 0) {
+                    usprintf(name, getAttributeName(a, key), 0, 0, 0, 0, 0, 0, 0, 0);
+                    ustrcat(name, (char *)D_00483238);
+                } else {
+                    usprintf(name, getAttributeName(2, key), 0, 0, 0, 0, 0, 0, 0, 0);
+                    ustrcat(name, (char *)D_00483238);
+                }
                 ustrcat(name, textGetString(buf2));
                 findAndStripGender(name);
             }
@@ -709,18 +714,17 @@ unsigned short *item::getName(description *d, int full)
             int g = findAndStripGender(name);
             if (d->attributes[0].pad0 != 0xFF) {
                 ustrcat(name, (char *)D_00483238);
-                int a;
+                char *key = prefixTable[d->attributes[0].pad0].name;
                 if (g == 4)
-                    a = 3;
+                    ustrcat(name, getAttributeName(3, key));
                 else if (g == 2)
-                    a = 1;
+                    ustrcat(name, getAttributeName(1, key));
                 else if (g == lang)
-                    a = 2;
+                    ustrcat(name, getAttributeName(2, key));
                 else if (g == 1)
-                    a = 0;
+                    ustrcat(name, getAttributeName(0, key));
                 else
-                    a = -1;
-                ustrcat(name, getAttributeName(a, prefixTable[d->attributes[0].pad0].name));
+                    ustrcat(name, getAttributeName(-1, key));
             }
             break;
         }

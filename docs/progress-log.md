@@ -3,9 +3,10 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-10-23 (run 7): main/item, getName draft
-- `main/item` still `wip`. No new matches. getName drafted from the previous run's leftover patch (NONMATCHING, 60/337):
+- `main/item` still `wip`. No new matches. getName drafted from the previous run's leftover patch (NONMATCHING, 93/337):
   retail's language dispatch is a `switch` (case 4 block first, then case 3, default last; locals at sp+0x1a0/0x270/0x340),
-  but our gender->index chains become `movn` and `name`/`d` swap registers (s1/s2). Added `prefixTable`/`suffixTable`
+  which also fixed the `name`/`d` register swap. Open: our gender->index chains still become `movz`/`xor` selects where retail
+  branches (writing the first arms as separate calls with a duplicated else arm helped: 60 -> 93), and retail keeps the gender in s0. Added `prefixTable`/`suffixTable`
   rows, unsigned `attribute::pad0/pad1`, and the `"%s_name"`/`" "`/`"of"` string externs to item.h.
 - createRandomCombineableItem drafted (NONMATCHING, blocked on `%`; retail also duplicates the loops per `kind == 0` and uses
   two 0x100 name buffers). itemTableEntry gained `level` (0x04), `flags2` (0x28) and `texture` (0x30).
