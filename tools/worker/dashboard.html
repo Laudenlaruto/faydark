@@ -212,7 +212,7 @@ let last = null, measure = "functions", selectedLog = null;
 const STATE = {
   running: { cls: "good pulse", label: "Running" },
   idle: { cls: "", label: "Idle" },
-  limited: { cls: "warning", label: "Usage limit" },
+  limited: { cls: "warning", label: "Waiting" },
   paused: { cls: "serious", label: "Paused" },
 };
 
@@ -225,7 +225,7 @@ function render(d) {
   if (a.state === "running") {
     const r = d.runs.find((x) => x.name === a.current);
     detail = r ? `run ${r.name} · ${fmtDur(now - r.start)} · ${r.tools} tool calls · last activity ${fmtDur(now - a.last_activity)} ago` : "";
-  } else if (a.state === "limited") detail = `next run after ${fmtTime(a.limited_until)} (${fmtIn(a.limited_until, now)})`;
+  } else if (a.state === "limited") detail = `${a.limited_reason ? a.limited_reason + " · " : ""}next run after ${fmtTime(a.limited_until)} (${fmtIn(a.limited_until, now)})`;
   else if (a.state === "paused") detail = "rm build/.agent.pause on nyx to resume";
   else detail = "cron starts the next run within 10 minutes";
   $("state-detail").textContent = detail;

@@ -32,6 +32,7 @@ ORIG = ROOT / "iso" / "SLUS_205.65"
 LOGDIR = ROOT / "build" / "agent-logs"
 LOCK = ROOT / "build" / ".agent.lock"
 UNTIL = ROOT / "build" / ".agent.limited-until"
+REASON = ROOT / "build" / ".agent.limited-reason"
 PAUSE = ROOT / "build" / ".agent.pause"
 HTML = Path(__file__).with_name("dashboard.html")
 # the game's code: .text and the contiguous code block of .srs (as tools/progress.py)
@@ -243,7 +244,11 @@ def agent_state(runs):
     else:
         state = "idle"
     current = runs[0] if runs and running else None
-    return {"state": state, "pid": pid if running else None, "limited_until": until,
+    try:
+        reason = REASON.read_text().strip() if state == "limited" else None
+    except OSError:
+        reason = None
+    return {"state": state, "pid": pid if running else None, "limited_until": until, "limited_reason": reason,
             "paused": PAUSE.exists(), "current": current["name"] if current else None,
             "last_activity": max((mtime(Path(str(LOGDIR / current["name"]) + ".log.jsonl")),
                                   mtime(LOGDIR / (current["name"] + ".log")))) if current else None}

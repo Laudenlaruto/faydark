@@ -7,6 +7,11 @@
 # the reset time is written to build/.agent.limited-until and no run starts
 # before it. `touch build/.agent.pause` stops new runs (rm it to resume),
 # e.g. to keep the quota for interactive use.
+# Weekly throttle (tools/worker/quota_gate.py): no run starts while the 7-day
+# quota is used faster than an even pace (+10%), or above 85%, so the agent
+# doesn't burn the week's quota you share with it in two days. Tune with
+# WEEKLY_CAP / WEEKLY_MARGIN in the crontab line.
+# build/.agent.limited-reason says why the runner is waiting.
 #
 # A run:
 #  1. pull the latest main (host git: has the GitHub key)
@@ -23,13 +28,25 @@ AGENT_HOME=${AGENT_HOME:-$HOME/faydark-agent}
 LOGDIR="$ROOT/build/agent-logs"
 LOCK="$ROOT/build/.agent.lock"
 UNTIL="$ROOT/build/.agent.limited-until"   # epoch seconds
+REASON="$ROOT/build/.agent.limited-reason"
 cd "$ROOT" || exit 1
+
+# 0 if the weekly pace allows a run; otherwise record until when and why
+weekly_gate() {
+  g=$(python3 tools/worker/quota_gate.py "$LOGDIR" 2>/dev/null) || g=ok
+  [ "$g" = ok ] && return 0
+  echo "${g%% *}" > "$UNTIL"
+  echo "${g#* }" > "$REASON"
+  return 1
+}
 
 # Quiet checks first: cron calls this often, only real runs get a log.
 [ -e build/.agent.pause ] && exit 0
 if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
 [ -s "$UNTIL" ] && [ "$(date +%s)" -lt "$(cat "$UNTIL")" ] && exit 0
 grep -Eq '^(todo|wip) ' config/decomp_queue.txt || exit 0
+weekly_gate || exit 0
+rm -f "$REASON"
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 mkdir -p "$LOGDIR"
@@ -120,16 +137,19 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
   made=$(git rev-list --count --since="@$START" "$BEFORE..HEAD" 2>/dev/null || echo 0)
   if grep -q 'hit your [a-z ]*limit' "$LOG.jsonl"; then
     limit_until > "$UNTIL"
+    echo "usage limit (5-hour window)" > "$REASON"
     echo "usage limit reached; next run after $(date -d "@$(cat "$UNTIL")")"
     return 1
   elif [ "$result" != ok ]; then
     # login, network, crash...: don't retry every 10 minutes
     echo $(($(date +%s) + 3600)) > "$UNTIL"
+    echo "last run failed ($result)" > "$REASON"
     echo "run failed (result: $result); next attempt after $(date -d "@$(cat "$UNTIL")")"
     return 1
   elif [ "$made" -eq 0 ] && [ $(($(date +%s) - START)) -lt 900 ]; then
     # finished quickly without committing anything: likely nothing it can do now
     echo $(($(date +%s) + 3600)) > "$UNTIL"
+    echo "last run was short and committed nothing" > "$REASON"
     echo "short run with no commit; next attempt after $(date -d "@$(cat "$UNTIL")")"
     return 1
   fi
@@ -141,5 +161,9 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
 }
 
 while one_run; do
+  if ! weekly_gate; then
+    echo "weekly throttle: $(cat "$REASON"); next run after $(date -d "@$(cat "$UNTIL")")" >> "$LOG"
+    break
+  fi
   sleep 60   # log files are named by the minute
 done
