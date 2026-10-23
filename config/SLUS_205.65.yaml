@@ -243,9 +243,9 @@ segments:
       - [0x05A900, asm, main/quaternionToMatrix]  # 11 funcs
       - [0x05BFC8, cpp, decomp/body_098]  # decompiled, see config/decompiled.txt
       - [0x05C038, asm, main/map]  # 7 funcs
-      - [0x05E068, cpp, decomp/stubs5_099]  # decompiled, see config/decompiled.txt
+      - [0x05E068, cpp, decomp/map_099]  # decompiled, see config/decompiled.txt
       - [0x05E078, asm, main/map_2]  # 2 funcs
-      - [0x05E138, cpp, decomp/stubs4_100]  # decompiled, see config/decompiled.txt
+      - [0x05E138, cpp, decomp/map_100]  # decompiled, see config/decompiled.txt
       - [0x05E140, asm, main/map_3]  # 2 funcs
       - [0x05E1B8, asm, main/static_initialization_and_destruction_0]  # 1 funcs
       - [0x05E908, cpp, decomp/skill_101]  # decompiled, see config/decompiled.txt
@@ -805,7 +805,7 @@ segments:
       - [0x184E08, cpp, decomp/stubs2_378]  # decompiled, see config/decompiled.txt
       - [0x184E10, asm, main/LavaTractor_3]  # 2 funcs
       - [0x184F20, asm, main/FemaleDarkElf]  # 16 funcs
-      - [0x189840, cpp, decomp/stubs13_379]  # decompiled, see config/decompiled.txt
+      - [0x189840, cpp, decomp/maledarkelf_379]  # decompiled, see config/decompiled.txt
       - [0x189870, cpp, decomp/minibosses_380]  # decompiled, see config/decompiled.txt
       - [0x1898B0, asm, main/FireBomblet]  # 12 funcs
       - [0x18B828, cpp, decomp/stubs2_381]  # decompiled, see config/decompiled.txt
