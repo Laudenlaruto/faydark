@@ -369,6 +369,91 @@ void *item::getPic(int size, description *d)
 
 
 #ifdef NONMATCHING
+// NONMATCHING (89/291, same size): `% 18` needs `div` without the zero-divisor check (-mno-check-zero-division);
+// the rest differs in register numbering only (variant/rarity in s1/s0 in retail, string base in s0).
+// Name of the inventory picture of an item (`size` is the picture size class); weapons and armor
+// pick a variant digit from the prefix and the rarity, circlets map to the cloth helmets.
+void item::getPicName(char *out, int size, description *d)
+{
+    static char *raceArmorPrefix[10] = {
+        (char *)D_00483728, (char *)D_00483730, (char *)D_00483738, (char *)D_00483740, (char *)D_00483748,
+        (char *)D_00483750, (char *)D_00483758, (char *)D_00483760, (char *)D_00483768, (char *)D_00483770};
+    char buf[256];
+    int n;
+    int variant, odd, small;
+
+    if (d->entry->texture)
+        sprintf(buf, D_00483778, d->entry->texture);
+    else
+        strcpy(buf, globalItem[d->entry->proxyMeshId].name1);
+    sprintf(out, D_00483780, buf);
+
+    if (d->entry->category == 0 && !(d->flags & (1LL << 34))) {
+        int prefix = d->attributes[0].pad0;
+
+        variant = 1;
+        if (prefix != 0xFF)
+            variant = prefixTable[prefix].picVariantA;
+        if (d->entry->weaponKind == 4)
+            variant = 1;
+        if (prefix != 0xFF && (d->flags & 0x800000))
+            variant = prefixTable[prefix].picVariantC;
+        if (strstr(d->entry->name, D_00483788))
+            variant = (d->entry->damageMin + d->entry->damageMax) % 18;
+        if (!variant)
+            variant = 1;
+        if (d->entry->texture)
+            sprintf(buf, D_00483778, d->entry->texture);
+        else
+            strcpy(buf, globalItem[d->entry->proxyMeshId].name1);
+        sprintf(out, D_00483780, buf);
+        sprintf(out + strlen(out) - 5, D_00460640, (int)(((d->flags >> 11) + 1) & 0x1F), variant);
+    } else if (d->entry->category == 1) {
+        if (d->entry->armorKind == 3)
+            return;
+        odd = size & 1;
+        small = (unsigned)(size - 6) < 2;
+        if (!strstr(d->entry->name, D_00483258)) {
+            if (d->flags & 0x80000) {
+                if (!odd && !small)
+                    size = 6;
+                else if (odd == 1 && !small)
+                    size = 7;
+            } else {
+                if (odd) {
+                    if (small)
+                        size = 1;
+                } else if (small) {
+                    size = 0;
+                }
+            }
+        }
+        if (strstr(d->entry->name, D_00483258) && (unsigned)(size - 6) < 2) {
+            if (strstr(d->entry->name, D_00460650)) {
+                sscanf(d->entry->name, D_00460660, &n);
+                sprintf(buf, D_00460670, n);
+            } else if (strstr(d->entry->name, D_00460688)) {
+                sscanf(d->entry->name, D_00460698, &n);
+                sprintf(buf, D_004606A8, n);
+            } else {
+                sscanf(d->entry->name, D_004606C0, &n);
+                sprintf(buf, D_004606D0, n);
+            }
+        }
+        sprintf(out, D_00483790, raceArmorPrefix[size], buf);
+        variant = prefixTable[d->attributes[0].pad0].picVariantB;
+        if (strstr(d->entry->name, D_00483788))
+            variant = getValue(d) % 4;
+        if (d->attributes[0].pad0 == 0xFF)
+            variant = 1;
+        sprintf(out + strlen(out) - 4, D_00483798, variant);
+    } else if (strstr(out, D_004837A0)) {
+        sprintf(out + strlen(out) - 5, D_00483798, (int)(((d->flags >> 11) + 1) & 0x1F));
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // 72/158: same size and structure (scaleTo writes through pointers like retail's inlined
 // Point3 helpers); only the callee-saved register assignment differs (retail keeps `amount`
 // in s8 and the Point3 slot addresses in s4-s7).

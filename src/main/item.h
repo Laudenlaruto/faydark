@@ -148,7 +148,11 @@ namespace item {
     // Magic prefix (0x28 bytes) and suffix (0x14 bytes) table rows; only the text key is known.
     struct prefixEntry {
         char *name;             // 0x00
-        char pad04[0x24];
+        char pad04[2];
+        signed char picVariantA; // 0x06: picture variant digit
+        signed char picVariantB; // 0x07: picture variant digit (armor)
+        signed char picVariantC; // 0x08: picture variant digit (enchanted weapons)
+        char pad09[0x1F];
     };
     struct suffixEntry {
         char *name;             // 0x00
@@ -236,6 +240,35 @@ int ustrlen(unsigned short *s);
 
 extern "C" int atoi(const char *);
 extern "C" char *strchr(const char *, int);
+extern "C" char *strstr(const char *, const char *);
+extern "C" int sscanf(const char *, const char *, ...);
+
+extern const char D_00483258[];  // "circlet"
+extern const char D_00483728[];
+extern const char D_00483730[];
+extern const char D_00483738[];
+extern const char D_00483740[];
+extern const char D_00483748[];
+extern const char D_00483750[];
+extern const char D_00483758[];
+extern const char D_00483760[];
+extern const char D_00483768[];
+extern const char D_00483770[];
+extern const char D_00483778[];  // "%s.tex"
+extern const char D_00483780[];  // "%s"
+extern const char D_00483788[];  // "+"
+extern const char D_00483790[];  // "%s_%s"
+extern const char D_00483798[];  // "%d.tex"
+extern const char D_004837A0[];  // "1.tex"
+extern const char D_00460640[];  // "%d%d.tex"
+extern const char D_00460650[];  // "circlet1"
+extern const char D_00460660[];  // "circlet1%d"
+extern const char D_00460670[];  // "cloth1helmet6%d.tex"
+extern const char D_00460688[];  // "circlet2"
+extern const char D_00460698[];  // "circlet2%d"
+extern const char D_004606A8[];  // "cloth2helmet6%d.tex"
+extern const char D_004606C0[];  // "circlet3%d"
+extern const char D_004606D0[];  // "cloth3helmet6%d.tex"
 
 
 extern const char D_00454300[];  // "piccache.hdr"

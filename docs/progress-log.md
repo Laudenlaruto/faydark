@@ -11,6 +11,9 @@ Newest first. One entry per working session / scheduled run.
   which also fixed the `name`/`d` register swap. Open: our gender->index chains still become `movz`/`xor` selects where retail
   branches (writing the first arms as separate calls with a duplicated else arm helped: 60 -> 93), and retail keeps the gender in s0. Added `prefixTable`/`suffixTable`
   rows, unsigned `attribute::pad0/pad1`, and the `"%s_name"`/`" "`/`"of"` string externs to item.h.
+- getPicName drafted (NONMATCHING, 89/291, same size): the only hard blocker is `% 18`, which GCC compiles with a zero
+  check (`beqzl`/`break 7`) unless `-mno-check-zero-division` is set, even for a constant divisor; the rest is register
+  numbering and a `movz`-style select in the size remap. Wrapping `newGold` in an inline helper makes dropGold worse (72 -> 39).
 - createRandomCombineableItem drafted (NONMATCHING, blocked on `%`; retail also duplicates the loops per `kind == 0` and uses
   two 0x100 name buffers). itemTableEntry gained `level` (0x04), `flags2` (0x28) and `texture` (0x30).
 - Retries without luck: getAttackBonus (operand order of the final `add.s`, three source shapes), setupHalo (ternary level
