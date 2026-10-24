@@ -142,9 +142,16 @@ public:
     short turnRate;             // 0xBC
     char padBE[0xC0 - 0xBE];
     float damageTaken;          // 0xC0: total damage received
-    char padC4[0xE0 - 0xC4];
+    char padC4[0xC8 - 0xC4];
+    short statA;                // 0xC8: set by setParameters
+    short statB;                // 0xCA: at least statA + 1
+    short statC;                // 0xCC
+    char padCE[0xDC - 0xCE];
+    float statD;                // 0xDC
     float speedScale;           // 0xE0
-    char padE4[0xEC - 0xE4];
+    char padE4[0xE8 - 0xE4];
+    short statE;                // 0xE8
+    char padEA[0xEC - 0xEA];
     int active;                 // 0xEC: within activation range
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
@@ -158,7 +165,8 @@ public:
     char animation[0x228 - 0x120]; // 0x120: AnimationState
     long long activeChunks;     // 0x228
     float hitPoints;            // 0x230
-    char pad234[0x239 - 0x234];
+    float maxHitPoints;         // 0x234
+    char pad238[0x239 - 0x238];
     signed char frameSlot;      // 0x239: per-creature frame phase for throttled checks
     char processing;            // 0x23A
     char pad23B;
@@ -244,6 +252,7 @@ public:
     void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
     void finishConstruction();
+    void setParameters(float hpScale, float p1, float p2, float p3, float p4, int rollHp);
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
 };
 
@@ -344,6 +353,9 @@ extern const char D_00460750[];  // "Pablo The Great"
 extern const char D_00460798[];  // "deathScript"
 extern const char D_004607A8[];  // "dropitem"
 extern const char D_004837E0[];  // "dead"
+extern int nmPlayers;
+extern char netNetworkMode;
+int netPlayerIsConnected(int i);
 
 void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *minZ, int *maxX, int *maxY,
                          int *maxZ);

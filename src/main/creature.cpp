@@ -881,3 +881,66 @@ void Creature::finishConstruction()
         animSetToEndFullyBlended((AnimationState *)animation);
     }
 }
+
+extern const float D_0047FB58, D_0047FB5C, D_0047FB60, D_0047FB64, D_0047FB68;
+extern const char D_004837B8[];  // "Dead"
+extern const float D_0047FC70, D_0047FC74, D_0047FC78;  // boss HP scale: easy, hard, two players
+
+#ifdef NONMATCHING
+// 26/33 aligned, 0x84 vs 0x78: retail duplicates the nmPlayers load into each switch arm
+// (switch with 1.0f preloaded, if-chain and default: variants all tried).
+float creatureBossHPScale()
+{
+    float scale = 1.0f;
+    switch (gameDifficulty) {
+    case 0:
+        scale = D_0047FC70;
+        break;
+    case 2:
+        scale = D_0047FC74;
+        break;
+    case 3:
+        scale = 5.0f;
+        break;
+    }
+    if (nmPlayers == 2)
+        scale *= D_0047FC78;
+    return scale;
+}
+#endif
+
+void Creature::setParameters(float hpScale, float p1, float p2, float p3, float p4, int rollHp)
+{
+    if (flags64 & 1) {
+        hpScale *= 15.0f;
+        p2 *= D_0047FB58;
+        p3 *= 3.0f;
+        p4 *= 7.0f;
+    }
+    if (nmPlayers >= 2) {
+        if (netNetworkMode) {
+            for (int i = 0; i < nmPlayers; i++)
+                netPlayerIsConnected(i);
+        }
+        float others = nmPlayers - 1;
+        p4 *= others + 1.0f;
+        hpScale *= others * D_0047FB5C + 1.0f;
+    }
+    if (rollHp) {
+        hitPoints = (float)((int)(eRand() % 6) + 18) * powf(hpScale * worldDifficulty, D_0047FB60);
+        if (gameDifficulty == 2)
+            hitPoints = hitPoints * 1.5f;
+        else if (gameDifficulty == 3)
+            hitPoints = hitPoints + hitPoints;
+        maxHitPoints = hitPoints;
+    }
+    statE = (int)(p1 * 12.0f * worldDifficulty);
+    statA = (int)(p2 * powf(worldDifficulty, D_0047FB64));
+    statB = (int)(2.0f * p2 * powf(worldDifficulty, D_0047FB64));
+    if (statB < statA + 1)
+        statB = (unsigned short)statA + 1;
+    statC = (int)(worldDifficulty * 12.0f * p3);
+    statD = powf(p4 * worldDifficulty, D_0047FB68) * 8.0f;
+    if (findTagInt((char *)D_004837B8, 0))
+        hitPoints = 0.0f;
+}
