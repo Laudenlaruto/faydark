@@ -1,4 +1,6 @@
 // amx natives that take a string, plus a few net helpers.
+#include "net.h"
+
 struct __amx;
 
 extern "C" int amx_GetAddr(__amx *amx, int addr, int **out);
@@ -20,7 +22,6 @@ struct NpcObject {
 extern char startEntranceName[];
 extern char DLG_NewWorld[];
 
-void *lumpLoad(char *name);
 void *objectFindObject(char *name);
 void removeQuestFromLog(char *name);
 
@@ -177,18 +178,6 @@ int amxSetHitPoints(__amx *amx, int *params)
     return 0;
 }
 
-struct PlayerGold {
-    char pad000[0xAC];
-    float hp;                   // 0xAC
-    char pad0B0[0xE8 - 0xB0];
-    int gold;                   // 0xE8
-    char pad0EC[0x5570 - 0xEC];
-    void *creature;             // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerGold player[];
-extern int nmPlayers;
-
 int amxPlayersLoaded(__amx *amx, int *params)
 {
     for (int i = 0; i < nmPlayers; i++) {
@@ -275,84 +264,3 @@ int amxCheckPlayerGold(__amx *amx, int *params)
     return sum;
 }
 
-struct NetPartner {
-    char pad000[0x44D0];
-    int contact;                // 0x44D0
-    char isLocal;               // 0x44D4
-    char disconnected;          // 0x44D5
-    char f44D6;                 // 0x44D6
-    char pad44D7[0x44E0 - 0x44D7];
-};
-
-struct PadBlank {
-    int maxValue;               // 0x0
-    int buttons;                // 0x4
-    int blank;                  // 0x8
-};
-
-extern char netNetworkMode;
-extern int nmPartners;
-extern NetPartner partners[];
-extern PadBlank padBlank[];
-extern int trueNetFrameNm;
-extern int sentStatePacketFrameNm;
-extern int localNetFrameNm;
-extern int syncRandState;
-extern int noAdvanceTime;
-extern int derivedFrameNm;
-
-void worldPlotRouteSetEnable(int on);
-
-void netStart()
-{
-    int v = trueNetFrameNm;
-    localNetFrameNm = v;
-    sentStatePacketFrameNm = v;
-    syncRandState = 0;
-    worldPlotRouteSetEnable(0);
-    noAdvanceTime = 0;
-    derivedFrameNm = localNetFrameNm - 10;
-}
-
-int netPlayerIsConnected(int i)
-{
-    if (!netNetworkMode)
-        return 1;
-    if (i >= nmPartners)
-        return 0;
-    return partners[i].disconnected == 0;
-}
-
-int netGetNmConnectedPartners()
-{
-    int n = 0;
-    for (int i = 0; i < nmPartners; i++) {
-        if (!partners[i].disconnected && !partners[i].f44D6)
-            n++;
-    }
-    return n;
-}
-
-void netClearContact()
-{
-    for (int i = 0; i < nmPartners; i++)
-        partners[i].contact = 0;
-}
-
-#ifdef NONMATCHING
-// netBlankController / netBlankControllerButtons: right operations, register/schedule differs (retail uses two
-// address registers for the read and the writes); 6/17 and 8/15 identical
-void netBlankController(int i, int v)
-{
-    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
-    padBlank[i].blank = 1;
-    padBlank[i].buttons = -1;
-}
-
-void netBlankControllerButtons(int i, int v, int buttons)
-{
-    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
-    padBlank[i].blank = 0;
-    padBlank[i].buttons = buttons;
-}
-#endif

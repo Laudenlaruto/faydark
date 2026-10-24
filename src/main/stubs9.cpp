@@ -21,39 +21,6 @@ extern const float D_0047FF1C;
 extern const char D_004614A0[];     // "amxSaveCheckPoint\n"-style debug text
 extern unsigned char myaddr[];
 
-struct NetPartner {
-    char isLocal;               // 0x0
-    char disconnected;          // 0x1
-    char pad002[0x44E0 - 2];
-};
-extern NetPartner D_004E6754[];
-extern int nmPartners;
-
-void netDisconnectPlayer(int i)
-{
-    if (i < nmPartners)
-        D_004E6754[i].disconnected = 1;
-}
-
-#ifdef NONMATCHING
-// retail keeps the result in v0 and the compare in v1 (ours swaps them); permuter found nothing
-int netPlayerIsLocal(int i)
-{
-    char r = 1;
-    if (i < nmPartners)
-        r = D_004E6754[i].isLocal;
-    return r;
-}
-#endif
-
-void netGetMyIP(unsigned char *out)
-{
-    out[3] = myaddr[7];
-    out[2] = myaddr[6];
-    out[1] = myaddr[5];
-    out[0] = myaddr[4];
-}
-
 void ustrcpy(unsigned short *dst, unsigned short *src)
 {
     while (*src) {

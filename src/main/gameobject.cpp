@@ -1,6 +1,11 @@
 // main/GameObject
 #include "gameobject.h"
 #include "trigger.h"
+#include "net.h"
+
+extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
+extern const char D_00461E40[];     // "runObjects"
+extern const char D_00461E30[];     // "drawObjects"
 
 GameObject *GameObject::clone() { return new (blockAlloc(sizeof(GameObject))) GameObject(*this); }
 GameObject *Blocker::clone() { return new (blockAlloc(sizeof(Blocker))) Blocker(*this); }
@@ -10,3 +15,290 @@ GameObject *charAmbient_Light::clone() { return new (blockAlloc(sizeof(charAmbie
 GameObject *charDirectional_Light::clone() { return new (blockAlloc(sizeof(charDirectional_Light))) charDirectional_Light(*this); }
 GameObject *charDirectional_LightD::clone() { return new (blockAlloc(sizeof(charDirectional_LightD))) charDirectional_LightD(*this); }
 GameObject *PokeReflector::clone() { return new (blockAlloc(sizeof(PokeReflector))) PokeReflector(*this); }
+
+void compareStatePackets(statePacket *a, statePacket *b, int idx)
+{
+    if (a->active != 0 && a->frame != b->frame) {
+        if (MC_Debug) {
+            char buf[80];
+            unsigned short wbuf[80];
+            sprintf(buf, D_004608A0, megatileSeed, megatileRot);
+            ustrcpy(wbuf, buf);
+            hudSetInfoMessage(wbuf, 300, -1, 0);
+            eRandState = eRandState * 1664525 + 1013904223;
+            int r = (eRandState >> 16) & 0xff;
+            eRandState = eRandState * 1664525 + 1013904223;
+            int g = (eRandState >> 16) & 0xff;
+            eRandState = eRandState * 1664525 + 1013904223;
+            int bl = (eRandState >> 16) & 0xff;
+            engineSetScreenColor(r, g, bl, 128);
+        }
+        partners[idx].f44D7 = 1;
+    }
+}
+
+int netRegisterMessageHandler(NetHandler handler)
+{
+    int i;
+    for (i = 0; i < 16; i++) {
+        if (msgHandler[i] == handler)
+            return i;
+    }
+    for (i = 0; i < 16 && msgHandler[i] != 0; i++)
+        ;
+    msgHandler[i] = handler;
+    return i;
+}
+
+int netRegisterPacketHandler(NetHandler h)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (pktHandler[i] == h)
+            return i;
+    }
+    for (i = 0; i < 4; i++) {
+        if (pktHandler[i] == 0)
+            break;
+    }
+    pktHandler[i] = h;
+    return i;
+}
+
+void netStart()
+{
+    int v = trueNetFrameNm;
+    localNetFrameNm = v;
+    sentStatePacketFrameNm = v;
+    syncRandState = 0;
+    worldPlotRouteSetEnable(0);
+    noAdvanceTime = 0;
+    derivedFrameNm = localNetFrameNm - 10;
+}
+
+int netPlayerIsConnected(int i)
+{
+    if (!netNetworkMode)
+        return 1;
+    if (i >= nmPartners)
+        return 0;
+    return partners[i].disconnected == 0;
+}
+
+void netDisconnectPlayer(int i)
+{
+    if (i < nmPartners)
+        partners[i].disconnected = 1;
+}
+
+void netDisconnect()
+{
+    for (int i = 0; i < 4; i++) {
+        if (!netPlayerIsLocal(i) && i < nmPartners) {
+            partners[i].disconnected = 1;
+        }
+    }
+    totallyDisconnected = 1;
+}
+
+void netClearContact()
+{
+    for (int i = 0; i < nmPartners; i++)
+        partners[i].contact = 0;
+}
+
+int netGetNmConnectedPartners()
+{
+    int n = 0;
+    for (int i = 0; i < nmPartners; i++) {
+        if (!partners[i].disconnected && !partners[i].f44D6)
+            n++;
+    }
+    return n;
+}
+
+short netGetCameraYaw(int player)
+{
+    if (netNetworkMode == 0)
+        return gameCam->GetYaw();
+    return netCameraYaw[player];
+}
+
+#ifdef NONMATCHING
+// retail keeps the result in v0 and the compare in v1 (ours swaps them); permuter found nothing
+int netPlayerIsLocal(int i)
+{
+    char r = 1;
+    if (i < nmPartners)
+        r = partners[i].isLocal;
+    return r;
+}
+#endif
+
+Creature *netGetLocalObject(Creature *c)
+{
+    if (c->flags & 0x40) {
+        if (netNetworkMode) {
+            int idx = ((PlayerCreature *)c)->playerIndex;
+            char isLocal = 1;
+            if (idx < nmPartners)
+                isLocal = partners[idx].isLocal;
+            if (isLocal) {
+                Creature *p = localPredictedPlayer;
+                if (p)
+                    return p;
+            }
+        }
+    }
+    return c;
+}
+
+int netGetLocalPlayerNm(int n)
+{
+    if (!netNetworkMode)
+        return n;
+    for (int i = 0; i < nmPartners; i++) {
+        if (partners[i].isLocal) {
+            if (--n == -1)
+                return i;
+        }
+    }
+    return -1;
+}
+
+int netGetLocalPlayerNmSafe(int n)
+{
+    int i;
+    for (i = 0; i < nmPartners; i++) {
+        if (partners[i].isLocal) {
+            if (n-- == 0)
+                return i;
+        }
+    }
+    return -1;
+}
+
+void peerMsg(int a, int b, sceInetAddress *addr, int port, char *data, int len)
+{
+    PeerPacket pkt;
+    pkt.word1 = a;
+    pkt.word2 = b;
+    int outLen = 0;
+    pkt.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
+    if (len != 0 && data != 0)
+        memcpy(pkt.data, data, len);
+    sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, 512, &outLen, addr, port, 100);
+}
+
+int getChecksum(char *buf, int len)
+{
+    int sum = 535;
+    for (int i = 0; i < len; i++) {
+        if (i & 1)
+            sum += (buf[i] * 3) ^ 0x30e15f;
+        else
+            sum -= (buf[i] & 0x148f37) * (i & 7);
+        sum += buf[0];
+    }
+    return sum & 0xffff;
+}
+
+void netGetMyIP(unsigned char *out)
+{
+    out[3] = myaddr[7];
+    out[2] = myaddr[6];
+    out[1] = myaddr[5];
+    out[0] = myaddr[4];
+}
+
+static inline float distSq(Point3 *a, Point3 *b)
+{
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    float dz = a->z - b->z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+int netCheckActivation(Point3 p, float radius)
+{
+    int hit = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c) {
+            if (distSq(&p, &c->pos) < radius * radius)
+                hit = 1;
+        }
+    }
+    return hit;
+}
+
+#ifdef NONMATCHING
+// netBlankController / netBlankControllerButtons: right operations, register/schedule differs (retail uses two
+// address registers for the read and the writes); 6/17 and 8/15 identical
+void netBlankController(int i, int v)
+{
+    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
+    padBlank[i].blank = 1;
+    padBlank[i].buttons = -1;
+}
+
+void netBlankControllerButtons(int i, int v, int buttons)
+{
+    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
+    padBlank[i].blank = 0;
+    padBlank[i].buttons = buttons;
+}
+#endif
+
+void objectInit()
+{
+    ListHead list;
+    int i, j;
+
+    engineAddTask(runObjectsTask, 10, (char *)D_00461E40, 0);
+    engineAddTask(drawObjectsTask, 21, (char *)D_00461E30, 1);
+    list.first = 0;
+    listDestroy(&list);
+    for (i = 0; i < 120; i++) {
+        for (j = 0; j < 120; j++) {
+            objectGrid[i][j] = 0;
+            ghostObjectGrid[i][j] = 0;
+        }
+    }
+    offTheGrid_00486890 = 0;
+    objectStrings = 0;
+    for (j = 0; j < 512; j++) {
+        stringHash[j] = 0;
+        objectHash[j] = 0;
+    }
+}
+
+void objectRemoveString(char *name, GameObject *obj)
+{
+    objectStrings--;
+    int len = strlen(name);
+    int h = 0;
+    for (int i = 0; i < len; i++) {
+        int c = name[i];
+        if ((_ctype_ + 1)[c] & 1)
+            c += 32;
+        h += c;
+        h += h << 10;
+        h ^= h >> 6;
+    }
+    h += h << 3;
+    h ^= h >> 11;
+    int idx = h & 0x1ff;
+    int n = 0;
+    if (objectHash[idx] != obj) {
+        while (1) {
+            n++;
+            idx = (idx + 1) & 0x1ff;
+            if (n >= 523)
+                return;
+            if (objectHash[idx] == obj)
+                break;
+        }
+    }
+    objectHash[idx] = 0;
+}

@@ -1,0 +1,114 @@
+// Network layer shared declarations (the net* functions of main/GameObject).
+#ifndef NET_H
+#define NET_H
+
+#include "creature.h"
+
+// One slot of the global `player[]` array (size 0x5DB0); only the fields used so far.
+struct PlayerGold {
+    char pad000[0xAC];
+    float hp;                   // 0xAC
+    char pad0B0[0xE8 - 0xB0];
+    int gold;                   // 0xE8
+    char pad0EC[0x5570 - 0xEC];
+    Creature *creature;         // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+
+struct NetPartner {
+    char pad000[0x44D0];
+    int contact;                // 0x44D0
+    char isLocal;               // 0x44D4
+    char disconnected;          // 0x44D5
+    char f44D6;                 // 0x44D6
+    char f44D7;                 // 0x44D7: state packet mismatch seen
+    char pad44D8[0x44E0 - 0x44D8];
+};
+
+struct PadBlank {
+    int maxValue;               // 0x0
+    int buttons;                // 0x4
+    int blank;                  // 0x8
+};
+
+// A Creature that is a player character (flags & 0x40); the subclass adds its slot number.
+class PlayerCreature : public Creature {
+public:
+    char pad380[0x3C0 - sizeof(Creature)];
+    int playerIndex;            // 0x3C0
+};
+
+class Camera {
+public:
+    short GetYaw();
+};
+
+typedef void (*NetHandler)(unsigned char *, int);
+
+extern PlayerGold player[];
+extern int nmPlayers;
+extern char netNetworkMode;
+extern int nmPartners;
+extern NetPartner partners[];
+extern PadBlank padBlank[];
+extern char totallyDisconnected;
+extern Camera *gameCam;
+extern short netCameraYaw[4];
+extern Creature *localPredictedPlayer;
+extern NetHandler msgHandler[16];
+extern NetHandler pktHandler[4];
+
+struct statePacket {
+    int active;                 // 0x0
+    int pad04;
+    int frame;                  // 0x8
+};
+
+struct sceInetAddress;
+struct LaunchInfo {
+    char pad000[6];
+    signed char peerIndex;      // 0x06
+    char pad007[0x100 - 7];
+};
+struct LaunchPeer {
+    char pad000[0x40];
+    int id;                     // 0x40
+    char pad044[0xFC - 0x44];
+};
+struct PeerPacket {
+    int peer;
+    int word1;
+    int word2;
+    char data[500];
+};
+
+extern int trueNetFrameNm;
+extern int sentStatePacketFrameNm;
+extern int localNetFrameNm;
+extern unsigned int syncRandState;
+extern int noAdvanceTime;
+extern int derivedFrameNm;
+extern unsigned char myaddr[];
+extern char MC_Debug;
+extern int megatileSeed;
+extern int megatileRot;
+extern unsigned int eRandState;
+extern LaunchInfo netGameLaunchInfo;
+extern LaunchPeer launchPeers[];
+extern char cd_004F3E90[];
+extern int lnet_buf;
+extern int udpLaunchConnection;
+
+extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern "C" unsigned int strlen(const char *s);
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern "C" int sceInetSendTo(char *, int, int, void *, int, int *, sceInetAddress *, int, int);
+
+void worldPlotRouteSetEnable(int on);
+void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
+void engineSetScreenColor(int r, int g, int b, int a);
+
+int netPlayerIsLocal(int player);
+int getChecksum(char *buf, int len);
+
+#endif
