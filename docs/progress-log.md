@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-24 (run 9): main/Creature, second pass (wip, 53/86 matched)
+- **Matched (src/main/creature.cpp)**: `finishConstruction`, `setParameters` (named the stat fields at 0xC8/0xCA/0xCC/0xDC/0xE8
+  and `maxHitPoints` 0x234 in creature.h; `(float)((int)(eRand() % 6) + 18)` — the int cast avoids GCC's unsigned->float fixup),
+  `creatureFindLeadYaw` (`yaw + (int)(eRand() % 1800) - 900`: the cast keeps `-900` an `addiu`), `findEnemyLeadPosition`,
+  `produceMeleeDamage`, `produceGeneralDamage` (returns void: the retail `v0` on the miss path is just the null target).
+  `gameAttackResolver` and `worldFindStandHeight` are declared in creature.h now.
+- **NONMATCHING drafts committed**: `creatureBossHPScale` (26/33: retail duplicates the nmPlayers load into each switch arm),
+  `getSmartRandomDestination` (116/118 aligned: retail leaves a `nop` in the beqz delay slot after the `flags64 & 0x400000`
+  test, ours hoists the `lwc1`), `alternateEnemyInZone` (205/315, float register order), `RandomTeleportSpell` (178/188 identical:
+  start.y/start.z swap $f1/$f2, rasolve partial), `slideBack` (207/231, particle-loop registers), `pathIsClearForRadius`
+  (retail = three inlined probes with non-shared stack slots; an `inline` helper got closer in size but not in slots).
+- Not attempted (need class infrastructure or too large): `~Creature`/`Creature::Creature` (member objects `AnimationState`,
+  `FxCreatureState`), `msg_save/msg_load` (animation-slot lookup at 0x108+slot*0x20 overlaps the `animation` array in the
+  header), `msg_getPokeName` (typeid, rsqrt), the 1-5 KB functions.
+- **Lesson**: adding `extern const float D_0047FB58...; extern const char D_004837B8[];` to creature.h (declared but, at that point,
+  only used by an un-linked draft) made the *full build* fail (msg_poke came out 8 bytes bigger, everything after shifted) while
+  `tools/match.py` still said OK for every function. Declaring those externs next to their only user inside creature.cpp fixed it.
+  After touching a shared header always run the full `ninja`, not only match.py.
+
 ## 2026-10-24 (maintenance): the game was built without C++ exceptions
 - Retail's `.eh_frame` and exception tables cover only the GCC runtime (0x2F9FF8 and up), no game or engine
   function; with exceptions on, ee-gcc 2.96 gives every function that makes a call an FDE. `-fno-exceptions` is now a
