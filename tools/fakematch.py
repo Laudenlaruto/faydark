@@ -12,6 +12,7 @@ matches"); it catches the mechanical ones:
   - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks
   - `volatile` or `register` used to steer register allocation
   - self-assignments (`x = x;`)
+  - `if (c) { X } else { X }` with identical branches
   - asm("...") symbol labels, except for retail names with no C++ spelling yet:
     compiler-local statics (`vatname.844`) and unnamed data (`trail_00780B00`)
 """
@@ -68,6 +69,37 @@ def active_code(text: str) -> str:
     return "\n".join(out)
 
 
+def identical_branches(code: str) -> list[int]:
+    """Offsets of `if (...) {A} else {B}` where A and B are the same code."""
+    found = []
+    for m in re.finditer(r"\bif\s*\(", code):
+        i, depth = m.end(), 1
+        while i < len(code) and depth:  # skip the condition
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+        bodies, j = [], i
+        for _ in range(2):
+            k = len(code[j:]) - len(code[j:].lstrip())
+            j += k
+            if bodies and not code.startswith("else", j):
+                break
+            if bodies:
+                j += 4
+                j += len(code[j:]) - len(code[j:].lstrip())
+            if j >= len(code) or code[j] != "{":
+                break
+            d, s = 0, j
+            while j < len(code):
+                d += {"{": 1, "}": -1}.get(code[j], 0)
+                j += 1
+                if d == 0:
+                    break
+            bodies.append(re.sub(r"\s+", "", code[s + 1:j - 1]))
+        if len(bodies) == 2 and bodies[0] == bodies[1] and bodies[0]:
+            found.append(m.start())
+    return found
+
+
 def check_text(text: str, label: str = "") -> list[str]:
     raw = text
     code = active_code(strip_comments(text))
@@ -76,6 +108,9 @@ def check_text(text: str, label: str = "") -> list[str]:
         for m in rx.finditer(code):
             line = code.count("\n", 0, m.start()) + 1
             found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
+    for pos in identical_branches(code):
+        line = code.count("\n", 0, pos) + 1
+        found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")
     no_comments = active_code(re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S))
     for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)
         if not ALLOWED_LABEL.search(m.group(1)):
