@@ -485,8 +485,8 @@ segments:
       - [0x0D3990, cpp, decomp/stubs5_225]  # decompiled, see config/decompiled.txt
       - [0x0D39A8, asm, main/DLG_GetDialogCreature]  # 1 funcs
       - [0x0D39C0, cpp, decomp/script_226]  # decompiled, see config/decompiled.txt
-      - [0x0D3AB0, asm, main/scriptSetGameState]  # 3 funcs
-      - [0x0D3D40, cpp, decomp/script_227]  # decompiled, see config/decompiled.txt
+      - [0x0D3AB0, asm, main/scriptSetGameState]  # 2 funcs
+      - [0x0D3CA0, cpp, decomp/script_227]  # decompiled, see config/decompiled.txt
       - [0x0D3E48, asm, main/scriptSetScript]  # 1 funcs
       - [0x0D3E88, cpp, decomp/script_228]  # decompiled, see config/decompiled.txt
       - [0x0D4088, asm, main/GutChunk]  # 51 funcs

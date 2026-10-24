@@ -154,31 +154,30 @@ void scriptSetPostAction(char *name)
     strcpy(postAction, name);
 }
 
-#ifdef NONMATCHING
-// 1/39: retail stores the 0 into postAction before loading curScriptPtr and reuses s0 for both; ours schedules
-// the curScriptPtr load above the store and needs a second saved register (frame 0x100 vs 0xF0).
-void scriptActivatePostAction()
-{
+// Matched by the permuter farm (4 changed lines from the draft).
+void scriptActivatePostAction() {
+    int new_var;
     if (postAction[0]) {
         char name[0xD0];
         strcpy(name, postAction);
         postAction[0] = 0;
-        AMX *amx = curScriptPtr;
+        AMX * amx = curScriptPtr;
+        new_var = 1;
         if (amx) {
-            scriptInPostAction = 1;
+            scriptInPostAction = new_var;
             int index;
-            int ret = amx_FindPublic(amx, name, &index);
+            int ret = amx_FindPublic(amx, name, & index);
             if (ret) {
-                if (complainFrame < drawFrameNm)
-                    complainFrame = drawFrameNm + 20;
-            } else {
-                amx_Exec(amx, &ret, index, 0, 0);
+                if (complainFrame < drawFrameNm) complainFrame = drawFrameNm + 20;
+            }
+            else {
+                amx_Exec(amx, & ret, index, 0, 0);
             }
         }
         scriptInPostAction = 0;
     }
 }
-#endif
+
 
 void scriptSuperClear()
 {
