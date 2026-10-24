@@ -37,7 +37,8 @@ CFLAGS = os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)
 
 def extract_function(src: str, name: str) -> str:
     """Source text of the definition of `name` (plain or Class::method)."""
-    m = re.search(rf"^[^\n;{{}}]*\b{re.escape(name)}\s*\([^;{{]*\)\s*\{{", src, re.M)
+    # only a return type may precede the name (not `if (!name(...)) {` at a call site)
+    m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(name)}\s*\([^;{{]*\)\s*\{{", src, re.M)
     if not m:
         raise SystemExit(f"could not find the definition of {name}")
     i = m.end()
@@ -100,7 +101,8 @@ def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
                 m = re.search(r"([\w:~]+)\s*\([^()]*\)\s*$", head)
                 if inline_bodies and re.match(r"(static\s+)?inline\b", head):
                     out.append(stmt.strip())
-                elif m and "::" not in m.group(1) and not head.startswith(("if", "for", "while", "switch")):
+                elif (m and "::" not in head and "operator" not in head
+                      and not head.startswith(("if", "for", "while", "switch"))):
                     # default arguments belong to one declaration only
                     out.append(re.sub(r"\s*=\s*[^,()]+(?=[,)])", "", head) + ";")
                 stmt = ""

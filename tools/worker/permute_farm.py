@@ -59,7 +59,7 @@ def function_text(src: Path, pretty: str) -> str:
     """The draft's source text (for change detection)."""
     qual = pretty.split("(")[0]
     text = src.read_text(errors="replace")
-    m = re.search(rf"^[^\n;{{}}]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
+    m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
     if not m:
         return ""
     return text[m.start():text.find("\n}\n", m.start()) + 3]
@@ -69,7 +69,7 @@ def is_fakematch(src: Path, pretty: str) -> bool:
     """The draft's comment already says only a trick matches it."""
     qual = pretty.split("(")[0]
     text = src.read_text(errors="replace")
-    m = re.search(rf"^[^\n;{{}}]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
+    m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
     if not m:
         return False
     block = text[text.rfind("#ifdef NONMATCHING", 0, m.start()):m.start()]

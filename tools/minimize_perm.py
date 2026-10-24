@@ -44,7 +44,7 @@ def func_name(perm_dir: Path) -> str:
 
 def extract(text: str, cname: str) -> str | None:
     """The function definition named cname (permuter C spelling) from a permuter source."""
-    m = re.search(rf"^[^\n;{{}}]*\b{re.escape(cname)}\s*\([^;{{]*\)\s*\{{", text, re.M)
+    m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(cname)}\s*\([^;{{]*\)\s*\{{", text, re.M)
     if not m:
         return None
     end = text.find("\n}", m.end())
@@ -98,7 +98,7 @@ class Checker:
         self.src, self.mangled = src, mangled
         text = src.read_text(errors="replace")
         text = re.sub(r'#include "([^"]+)"', lambda m: f'#include "{(src.parent / m.group(1)).resolve()}"', text)
-        m = re.search(rf"^[^\n;{{}}]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
+        m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
         if not m:
             raise SystemExit(f"{qual} not found in {src}")
         end = text.find("\n}\n", m.start())
