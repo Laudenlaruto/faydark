@@ -36,17 +36,16 @@ int FloorSwitch::msg_save(char *buf)
     return buf - start;
 }
 
-#ifdef NONMATCHING
-// FloorSwitch/FallPlatform/Shooter::msg_load: identical except retail loads the full-width value (lb / lw / lh)
-// and stores the low part, ours narrows the load (lbu / lbu / lhu).
-int FloorSwitch::msg_load(char *buf)
-{
-    char *start = buf;
+// Matched by the permuter farm (4 changed lines from the draft).
+int FloorSwitch::msg_load(char * buf) {
+    signed char new_var;
+    char * start = buf;
     buf += 1;
-    pressed = ((signed char *)buf)[-1];
+    new_var = ((signed char *) buf) [- 1];
+    pressed = new_var;
     return buf - start;
 }
-#endif
+
 
 class FallPlatform {
 public:

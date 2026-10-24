@@ -584,9 +584,9 @@ segments:
       - [0x11C050, cpp, decomp/savestubs_271]  # decompiled, see config/decompiled.txt
       - [0x11C068, asm, main/DoorSecret]  # 1 funcs
       - [0x11C108, cpp, decomp/savestubs_272]  # decompiled, see config/decompiled.txt
-      - [0x11C120, asm, main/FloorSwitch]  # 2 funcs
+      - [0x11C138, asm, main/FallPlatform]  # 1 funcs
       - [0x11C188, cpp, decomp/savestubs_273]  # decompiled, see config/decompiled.txt
-      - [0x11C1A0, asm, main/FallPlatform]  # 2 funcs
+      - [0x11C1A0, asm, main/FallPlatform_2]  # 2 funcs
       - [0x11C318, cpp, decomp/stubs5_274]  # decompiled, see config/decompiled.txt
       - [0x11C328, asm, main/Savepoint_2]  # 1 funcs
       - [0x11C398, cpp, decomp/savestubs_275]  # decompiled, see config/decompiled.txt
