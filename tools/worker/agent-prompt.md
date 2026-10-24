@@ -2,7 +2,7 @@ You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS
 
 ## 0. How your permissions work (read this first)
 Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
-`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch}.py`,
+`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch,tu_check}.py`,
 `timeout 300 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
 `git status|diff|log|add|commit`, `date`, and `grep`, `ls`, `head`, `tail`, `wc`, `sort`, `uniq`.
 File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and `config/decomp_queue.txt`.
@@ -31,6 +31,7 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 - One C++ file per unit under `src/main/`, named after the unit (`main/Creature` -> `src/main/creature.cpp`). A unit with a `_2`, `_3`... suffix continues the same file (`main/GameObject_2` -> `src/main/gameobject.cpp`). A unit named after its first function (e.g. `main/evalHermite3D`) gets a file named for what it contains; pick a clear name and say it in the progress log.
 - Declare each class once, in a header (`src/main/<name>.h`), with its fields at their offsets (comment the offsets) and its methods, and `#include` it wherever it's used. Never write a partial local copy of a class or struct in a .cpp: extend the real declaration in the header instead. Same for globals and function prototypes shared between files.
 - Globals and static members get real C++ declarations: a static member `map::revealed` is declared in `class map { static int revealed; };`, which GCC 2 mangles `_3map$revealed`. No `asm("symbol")` labels.
+- Library and runtime code does not belong in game files: C library functions go in `src/lib/<library>/<unit>.c` (as C), GCC/libstdc++ runtime in `src/runtime/`, Snowblind engine (`.srs`) code in `src/engine/`; each directory has its flag profile in config/cflags.txt. A function that was C in the original stays C. Empty or one-line virtual defaults that retail emits after all the files (`tools/tu_check.py` lists them as inline) were defined inline in the class body: define them there, in the header. `.venv/bin/python tools/tu_check.py` must report 0 conflicts (see "Build families" in docs/decompiling.md).
 - `src/main/stubs*.cpp`, `savestubs.cpp` and `scratch.cpp` hold functions from many units with ad hoc declarations. Don't add to them. When you work a unit, move its functions found there into the unit's file (and update their path in `config/decompiled.txt`), using the shared headers, so these files shrink over time; delete one when it's empty.
 
 ## 3. Decompile one function at a time

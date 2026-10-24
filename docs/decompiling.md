@@ -36,6 +36,29 @@ tools/get_compiler.sh            # downloads ee-gcc2.96 from decomp.me's archive
 tools/ee-cc -O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions -c foo.cpp -o foo.o
 ```
 
+### Build families and where code goes
+
+The retail binary keeps GCC 2's start-of-file markers (`gcc2_compiled.` with
+`__gnu_compiled_c` / `__gnu_compiled_cplusplus`), so its 699 original source
+files are known. `tools/tu_check.py` rebuilds them and records, per file, the
+language, whether it has exception data and whether its divisions are checked;
+it also checks the unit split and every decompiled file's flags and language
+against them (it must report 0 conflicts). The files form build families, each
+with its own directory and flag profile in `config/cflags.txt`:
+
+| Family | Directory | Flags beyond the game's |
+|---|---|---|
+| Game code (C++ and a few C files) | `src/main/` | none |
+| Snowblind engine (`.srs` module, `VI*` classes) | `src/engine/` | `-mcheck-zero-division` |
+| C libraries (Sony SDK, newlib, zlib, libxml2, crypto, network) | `src/lib/<library>/` | `-mcheck-zero-division` |
+| GCC / libstdc++ runtime | `src/runtime/` | `-fexceptions -mcheck-zero-division` |
+
+A C original stays C (a `.c` file); a library or runtime function never goes in a
+game file. **Inline functions**: 668 retail functions (mostly empty virtual
+defaults such as `GameObject::msg_run() {}`) were inline functions defined in
+class bodies; GCC emits them in linkonce sections that the linker puts after all
+the files. Define such functions inline in the class declaration in the header.
+
 ### Per-file flags (`config/cflags.txt`)
 
 A few files of the original were built with an extra flag (so far: `resource.cpp`
