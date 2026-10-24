@@ -823,3 +823,4 @@ cdProcess__Fv                                 src/main/resource.cpp
 MC_SetNewAct__Fi                              src/main/stubs11.cpp
 addTurnAnimation__3Cat                        src/main/cat.cpp
 msg_getPokeName__11PushTriggerPUsi            src/main/trigger.cpp
+msg_load__9GeneratorPc                        src/main/generator.cpp

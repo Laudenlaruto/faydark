@@ -44,15 +44,15 @@ int Generator::msg_save(char *buf)
     return buf - start;
 }
 
-#ifdef NONMATCHING
-// 8/9: retail keeps the full-width lw before the sh, ours narrows it to lhu.
-int Generator::msg_load(char *buf)
-{
-    char *start = buf;
+// Matched by the permuter farm (4 changed lines from the draft).
+int Generator::msg_load(char * buf) {
+    int new_var;
+    char * start = buf;
     buf += 4;
-    state = ((int *)buf)[-1];
+    new_var = ((int *) buf) [- 1];
+    state = new_var;
     buf += 4;
-    saved = ((int *)buf)[-1];
+    saved = ((int *) buf) [- 1];
     return buf - start;
 }
-#endif
+
