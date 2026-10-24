@@ -1,5 +1,6 @@
 #include "item.h"
 #include "prop.h"
+#include "net.h"
 
 #ifdef NONMATCHING
 // Matches once `_4item$picGroup` (an alias of _fbss) is linkable; see item.h.
@@ -268,6 +269,99 @@ void item::getDamageRangeAll(description *d, int *lo, int *hi, int all)
 }
 #endif
 
+#ifdef NONMATCHING
+// Blocked by tooling: the `%` operations need -mno-check-zero-division (see docs/decompiling.md).
+// Picks, among the named items the party can get (level, kind, rarity), the best-valued of ten
+// random rolls that doesn't exceed `maxValue`; non-potions get a bonus attribute from their value.
+int item::createNamedRandom(description *out, int maxValue, int kind, int level)
+{
+    char name[0x100];
+    int bossDrop = 0;
+    int matching = 0;
+    int i, j, n;
+    int best;
+
+    n = 0;
+    for (i = 0; i < nmPlayers; i++) {
+        if (player[i].charClass == 4)
+            n++;
+    }
+    float share = (float)n / (float)nmPlayers;
+    if (kind == 1)
+        bossDrop = (int)(share * 65536.0f) < (int)((unsigned)syncRand() % 65535);
+
+    for (i = 0; namedItemTable[i].name; i++) {
+        itemTableEntry *e = &namedItemTable[i];
+        if (e->flags2 & 0x10000)
+            continue;
+        if (kind != -1 && e->category != kind)
+            continue;
+        if (level < e->level)
+            continue;
+        if (e->flags2 & (0x8000LL << 20))
+            continue;
+        if (!bossDrop || e->category != 1 || !(e->flags2 & 0x80000))
+            matching++;
+    }
+    if (matching == 0)
+        return 0;
+
+    best = -1;
+    for (j = 9; j >= 0; j--) {
+        description cur;
+        int pick = syncRand() % matching;
+        itemTableEntry *e = namedItemTable;
+        for (;; e++) {
+            if (e->flags2 & 0x10000)
+                continue;
+            if (kind != -1 && e->category != kind)
+                continue;
+            if (level < e->level)
+                continue;
+            if (e->flags2 & (0x8000LL << 20))
+                continue;
+            if (bossDrop && e->category == 1 && (e->flags2 & 0x80000))
+                continue;
+            if (--pick > 0)
+                continue;
+            break;
+        }
+        strcpy(name, e->name);
+        create(name, &cur, -1, 1);
+        int value = getValue(&cur);
+        if (!strstr(e->name, D_00483250)) {
+            int steps = value - 0x4B0;
+            if (steps < 0)
+                steps = 0;
+            steps /= 2000;
+            int bonus = (int)powf(steps, D_0047FB10) * 2 + 1;
+            if (bonus > 0x32)
+                bonus = 0x32;
+            for (n = 0; n < 4; n++) {
+                if (cur.attributes[n].type == -1 || cur.attributes[n].type == 0xE) {
+                    cur.attributes[n].type = 0xE;
+                    cur.attributes[n].value = bonus;
+                    cur.attributes[n].v1 = 0;
+                    cur.attributes[n].v2 = 0;
+                    break;
+                }
+            }
+        }
+        if (value >= best && value <= maxValue) {
+            *out = cur;
+            best = value;
+        }
+    }
+    if (best < 0)
+        return 0;
+    int rarity = (int)((out->entry->flags2 >> 11) & 0x1F);
+    if (rarity > 0)
+        rarity = syncRand() % rarity;
+    out->flags = (out->flags & 0xFFFF07FF) | ((long long)rarity << 11);
+    return 1;
+}
+#endif
+
 float item::getDamageMultiplier(description *d)
 {
     return 1.0f;
@@ -388,7 +482,7 @@ void item::getPicName(char *out, int size, description *d)
     sprintf(out, D_00483780, buf);
 
     if (d->entry->category == 0 && !(d->flags & (1LL << 34))) {
-        int prefix = d->attributes[0].pad0;
+        int prefix = d->prefix;
 
         variant = 1;
         if (prefix != 0xFF)
@@ -440,10 +534,10 @@ void item::getPicName(char *out, int size, description *d)
             }
         }
         sprintf(out, D_00483790, raceArmorPrefix[size], buf);
-        variant = prefixTable[d->attributes[0].pad0].picVariantB;
+        variant = prefixTable[d->prefix].picVariantB;
         if (strstr(d->entry->name, D_00483788))
             variant = getValue(d) % 4;
-        if (d->attributes[0].pad0 == 0xFF)
+        if (d->prefix == 0xFF)
             variant = 1;
         sprintf(out + strlen(out) - 4, D_00483798, variant);
     } else if (strstr(out, D_004837A0)) {
@@ -587,8 +681,8 @@ again:
             goto again;
         l->count = n + 1;
         l->items[n].flags = d.flags;
-        l->items[n].quantity = d.quantity;
         l->items[n].entry = d.entry;
+        l->items[n].quantity = d.quantity;
     }
 }
 #endif
@@ -982,8 +1076,8 @@ unsigned short *item::getName(description *d, int full)
             sprintf(buf2, D_00483230, buf2);
             ustrcat(name, textGetString(buf2));
             int g = findAndStripGender(name);
-            if (d->attributes[0].pad0 != 0xFF) {
-                char *key = prefixTable[d->attributes[0].pad0].name;
+            if (d->prefix != 0xFF) {
+                char *key = prefixTable[d->prefix].name;
                 if (g == 1) {
                     usprintf(name, getAttributeName(0, key), 0, 0, 0, 0, 0, 0, 0, 0);
                     ustrcat(name, (char *)D_00483238);
@@ -1011,9 +1105,9 @@ unsigned short *item::getName(description *d, int full)
             sprintf(buf3, D_00483230, buf3);
             ustrcat(name, textGetString(buf3));
             int g = findAndStripGender(name);
-            if (d->attributes[0].pad0 != 0xFF) {
+            if (d->prefix != 0xFF) {
                 ustrcat(name, (char *)D_00483238);
-                char *key = prefixTable[d->attributes[0].pad0].name;
+                char *key = prefixTable[d->prefix].name;
                 if (g == 4)
                     ustrcat(name, getAttributeName(3, key));
                 else if (g == 2)
@@ -1028,8 +1122,8 @@ unsigned short *item::getName(description *d, int full)
             break;
         }
         default: {
-            if (d->attributes[0].pad0 != 0xFF) {
-                ustrcat(name, getAttributeName(gender, prefixTable[d->attributes[0].pad0].name));
+            if (d->prefix != 0xFF) {
+                ustrcat(name, getAttributeName(gender, prefixTable[d->prefix].name));
                 ustrcat(name, (char *)D_00483238);
             }
             char buf4[208];
@@ -1040,18 +1134,18 @@ unsigned short *item::getName(description *d, int full)
             sprintf(buf4, D_00483230, buf4);
             ustrcat(name, textGetString(buf4));
             findAndStripGender(name);
-            if (d->attributes[0].pad1 != 0xFF) {
+            if (d->suffix != 0xFF) {
                 ustrcat(name, (char *)D_00483238);
                 ustrcat(name, textGetString((char *)D_00483240));
                 ustrcat(name, (char *)D_00483238);
-                ustrcat(name, getAttributeName(gender, suffixTable[d->attributes[0].pad1].name));
+                ustrcat(name, getAttributeName(gender, suffixTable[d->suffix].name));
             }
             return name;
         }
         }
-        if (d->attributes[0].pad1 != 0xFF) {
+        if (d->suffix != 0xFF) {
             ustrcat(name, (char *)D_00483238);
-            ustrcat(name, textGetString(suffixTable[d->attributes[0].pad1].name));
+            ustrcat(name, textGetString(suffixTable[d->suffix].name));
         }
     }
     return name;
@@ -1156,7 +1250,7 @@ int item::getProxyMeshId(description *d)
 
 static inline long long seedOf(item::description *d)
 {
-    return *(unsigned int *)&d->attributes[0];
+    return *(unsigned int *)&d->prefix;     // prefix, suffix and the halfword after them
 }
 
 // The seed is compared as a zero-extended 64-bit value (lwu).

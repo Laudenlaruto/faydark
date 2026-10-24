@@ -6,7 +6,9 @@
 
 // One slot of the global `player[]` array (size 0x5DB0); only the fields used so far.
 struct PlayerGold {
-    char pad000[0xAC];
+    char pad000[0x50];
+    int charClass;              // 0x50: 4 = the class the named-item drops favour (see item::createNamedRandom)
+    char pad054[0xAC - 0x54];
     float hp;                   // 0xAC
     char pad0B0[0xE8 - 0xB0];
     int gold;                   // 0xE8

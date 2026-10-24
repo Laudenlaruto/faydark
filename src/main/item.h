@@ -59,13 +59,13 @@ namespace item {
         void *resource1;
     };
 
-    // A magic attribute of an item instance (type 13 armor %, 35 attack %, 36 weight %).
+    // A magic attribute of an item instance (type 13 armor %, 35 attack %, 36 weight %, 14 ...);
+    // the halfwords after `value` are further values read by some types (8 bytes).
     struct attribute {
-        unsigned char pad0;     // attributes[0] only: prefix index (0xFF none)
-        unsigned char pad1;     // attributes[0] only: suffix index (0xFF none)
-        short pad2;
-        short type;
+        short type;             // -1: free slot
         short value;
+        short v1;
+        short v2;
     };
 
     // An item instance.
@@ -77,16 +77,19 @@ namespace item {
         long long flags;
         short pad10[4];         // 0x10
         short pad18[4];         // 0x18
-        attribute attributes[4]; // 0x20
-        int pad40[4];
+        unsigned char prefix;   // 0x20: prefix index into prefixTable (0xFF none)
+        unsigned char suffix;   // 0x21: suffix index into suffixTable (0xFF none)
+        short pad22;
+        attribute attributes[4]; // 0x24
+        int pad44;
 
         description()
         {
             int i, j;
             for (i = 3; i >= 0; i--)
                 attributes[i].type = -1;
-            attributes[0].pad0 = -1;
-            attributes[0].pad1 = -1;
+            prefix = -1;
+            suffix = -1;
             for (j = 0; j < 4; j++) {
                 pad10[j] = 0;
                 pad18[j] = 0;
@@ -205,6 +208,7 @@ namespace item {
     extern int undEnable;       // 2 once an "und " prefix has been used
     void makeRandomPotion(description *d);
     void createRandom(description *d, int level, int a, int b, int c);
+    int createNamedRandom(description *out, int maxValue, int kind, int level);
     int createRandomCombineableItem(description *d, short maxLevel, char *kind);
     void createUniqueRandom(list *l, int level, int unused, int c);
     void pack(description *d);
@@ -360,6 +364,8 @@ extern "C" float powf(float, float);
 extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)
 extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
+extern const float D_0047FB10;  // createNamedRandom: powf exponent
+extern const char D_00483250[];  // "potion"
 extern const float D_0047FB44; // 10.0f / 13.0f (getWeight)
 extern const float D_0047FB48;  // 0.01f (getWeight)
 extern const float D_0047FB38;  // makeRandomPotion: difficulty weight
