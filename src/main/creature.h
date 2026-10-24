@@ -368,6 +368,9 @@ void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *
                          int *maxZ);
 int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage, float maxDamage, int kind,
                        int a, int b, int flagsArg, item::description *weapon, bool c);
+void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
+void objectUpdateInGrid(GameObject *o);
+float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 float worldFindStandHeight(_worldHeader *w, Point3 p, float radius);
 void animSetToEndFullyBlended(AnimationState *a);
 
