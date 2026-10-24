@@ -30,7 +30,7 @@ namespace item {
         short level;            // 0x04
         char pad06[2];
         float weight;           // 0x08
-        char pad0C[2];
+        unsigned short quantity; // 0x0C: default stack size
         short damageMin;        // 0x0E
         short damageMax;        // 0x10
         char pad12[2];
@@ -195,7 +195,7 @@ namespace item {
     void *getPic(int size, description *d);
     void init();
     void createNamedList();
-    void create(char *name, description *d, int level, int flags);
+    void create(char *name, description *d, int rarity, int named);
     int getValue(description *d);
     float getWeight(description *d);
     int getArmorBonus(description *d);
@@ -368,6 +368,50 @@ extern const float D_0047FAC0, D_0047FAC4, D_0047FAC8, D_0047FACC, D_0047FAD0, D
 extern const float D_0047FAE0, D_0047FAE4, D_0047FAE8, D_0047FAEC, D_0047FAF0, D_0047FAF4, D_0047FAF8, D_0047FAFC;
 extern const float D_0047FB00;
 extern const char D_00483248[];  // "spear"
+// item::create: the attribute tokens of an item name ("sword+firedamage3-9+mesh2")
+extern const char D_00454428[];  // "damageincrease%d"
+extern const char D_00454440[];  // "stunresistance%d"
+extern const char D_00454458[];  // "critical%d"
+extern const char D_00454468[];  // "undeaddestroy%d"
+extern const char D_00454478[];  // "undeadbonus%d"
+extern const char D_00454488[];  // "bugexploder%d"
+extern const char D_00454498[];  // "bugzapper%d-%d"
+extern const char D_004544A8[];  // "firedamage%d-%d"
+extern const char D_004544B8[];  // "colddamage%d-%d"
+extern const char D_004544C8[];  // "shockdamage%d-%d"
+extern const char D_004544E0[];  // "poisondamage%d-%d"
+extern const char D_004544F8[];  // "attackspeed%d"
+extern const char D_00454508[];  // "requiredlevel%d"
+extern const char D_00454518[];  // "requiredstrength%d"
+extern const char D_00454530[];  // "requiredintelligence%d"
+extern const char D_00454548[];  // "requireddexterity%d"
+extern const char D_00454560[];  // "requiredstamina%d"
+extern const char D_00454578[];  // "requiredclass%d"
+extern const char D_00454588[];  // "armorbonus%d"
+extern const char D_00454598[];  // "healthregeneration%d"
+extern const char D_004545B0[];  // "manaregeneration%d"
+extern const char D_004545C8[];  // "healthbonus%d"
+extern const char D_004545D8[];  // "manabonus%d"
+extern const char D_004545E8[];  // "strengthbonus%d"
+extern const char D_004545F8[];  // "intelligencebonus%d"
+extern const char D_00454610[];  // "dexteritybonus%d"
+extern const char D_00454628[];  // "staminabonus%d"
+extern const char D_00454638[];  // "resistfire%d"
+extern const char D_00454648[];  // "resistcold%d"
+extern const char D_00454658[];  // "resistpoison%d"
+extern const char D_00454668[];  // "resistdisease%d"
+extern const char D_00454678[];  // "resistmagic%d"
+extern const char D_00454688[];  // "poisonburst%d,%d"
+extern const char D_004546A0[];  // "fireburst%d,%d-%d"
+extern const char D_004546B8[];  // "frostburst%d,%d-%d"
+extern const char D_004546D0[];  // "lightningburst%d,%d-%d"
+extern const char D_004546E8[];  // "weightmodifier%d"
+extern const char D_00454700[];  // "costmodifier%d"
+extern const char D_00454710[];  // "requiredblunt%d"
+extern const char D_00454720[];  // "requiredslashing%d"
+extern const char D_00483260[];  // "mesh%d"
+extern const char D_00454738[];  // "diseasedamage%d-%d"
+extern "C" void *memset(void *, int, unsigned int);
 extern "C" float powf(float, float);
 extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)

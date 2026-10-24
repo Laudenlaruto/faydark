@@ -9,10 +9,10 @@ Newest first. One entry per working session / scheduled run.
   Un-fence them, list them in config/decompiled.txt and commit (after `configure.py --split` + ninja). `item::getPicName`
   and `item::createRandomCombineableItem` still differ elsewhere.
 ## 2026-10-24 (run 8): n8n candidates integrated, main/item drafts (unit still `wip`)
-- **Integrated 14 candidates matched by Sonnet via n8n** (all verified with tools/match.py and the full build):
+- **Integrated 15 candidates matched by Sonnet via n8n** (all verified with tools/match.py and the full build):
   compareStatePackets, netRegisterMessageHandler, netRegisterPacketHandler, netDisconnect, netGetCameraYaw,
   netGetLocalObject, netGetLocalPlayerNm(Safe), peerMsg, getChecksum, netCheckActivation, objectInit,
-  objectRemoveString (all in src/main/gameobject.cpp) and `Creature::msg_hurt` (creature.cpp). The net helpers that lived in
+  objectRemoveString (all in src/main/gameobject.cpp) and `Creature::msg_hurt` / `runSpells` (creature.cpp). The net helpers that lived in
   stubs16.cpp / stubs9.cpp (netStart, netPlayerIsConnected, netClearContact, netGetNmConnectedPartners, netDisconnectPlayer,
   netGetMyIP) moved to gameobject.cpp too; shared declarations are in the new src/main/net.h (PlayerGold, NetPartner, PadBlank,
   statePacket, launch structs, net globals). Fixes to the candidates: `compareStatePackets` used a made-up format string (the
@@ -20,17 +20,21 @@ Newest first. One entry per working session / scheduled run.
   `PlayerCreature::playerIndex` (0x3C0) through a subclass because Scorpion and others already use Creature's tail.
   `msg_hurt` got named fields (hitPoints 0x230, damageTaken 0xC0, hurtFlags 0x2E8, hurtDir 0x2EC, hurtBy 0x2F0,
   lastHurtFrame 0x32C) and `LinkedObject` (0x4C link when flags & 0x80).
-- Not integrated: **`Creature::runSpells`** (needs `ListSafeIterator`, which list.h declares with its own `ListHead`/`__listNode`
-  that clash with creature.h's `ListHead`/`ListNode`; unify the two list declarations first; the candidate's `RunnableSpell`
-  is `Spell` with a second virtual `run(Point3, short)` at vtable offset 0x10).
+- **`Creature::runSpells`** needed `ListSafeIterator`, so list.h became the single declaration of `__listNode` (`ListNode` is a
+  typedef), `ListHead` (with its ctors) and the iterator (0x20 bytes; `next()` is `throw()` so callers get no cleanup region);
+  creature.h includes list.h. `Spell` gained the virtual `run(Point3, short)` (vtable offset 0x10). `ListNode::object` is
+  `void *` now (`Creature::firstEnemy()` casts); a `firstEnemy()` call in `turnToFaceEnemy` changed its code, so that one stays
+  an open-coded cast.
 - **item attribute layout fixed**: an attribute is `{type, value, v1, v2}` (8 bytes) starting at description+0x24;
   description+0x20/0x21 are `prefix`/`suffix` (were `attributes[0].pad0/pad1`), description is 0x48 bytes. prefixEntry/suffixEntry
   gained `level`, `fileSuffix[3]`, `itemMask`, `flagMask`. All previously matching item functions still match.
 - main/item drafts (NONMATCHING): `createNamedRandom` (43/319), `createRandomByDropLevel` (40/372), `dropTreasure` (7/612; structure
-  right, three description locals must not share a stack slot, GCC shares them here). Reasons: they all contain `%`/`/` by a
-  variable (needs `-mno-check-zero-division`, tooling), plus register allocation. `createRandom` (4.2 KB) and `create` (5.4 KB) are
-  still `todo`; both are div-heavy, so blocked by the same tooling issue (the m2c draft of createRandom shows the shape:
-  per-kind sub-category tables, prefix/suffix scans and the same ten-roll best-value loop as createNamedRandom).
+  right, three description locals must not share a stack slot, GCC shares them here), and `create` (28/1352, size 0x14e4 vs
+  0x1534: the token chain `else if (sscanf(tok, "damageincrease%d", ...)) setAttribute(...)` is complete with all 40 formats and
+  attribute types; retail's slot-search loop advances two pointers (&attr.type and &attr.v2) and rotates the loop test to the
+  bottom, ours tests `i < 4` first). Reasons: `%` by a variable (needs `-mno-check-zero-division`, tooling) and loop shapes.
+  `createRandom` (4.2 KB) is still `todo`; also div-heavy (the m2c draft shows per-kind sub-category tables, prefix/suffix scans
+  and the same ten-roll best-value loop as createNamedRandom).
 - Retries without luck: createUniqueRandom (permuter 5 min: best 200, all source orders of the three stores; the retail copy
   loads entry, quantity, flags and stores them reversed), setupHalo (the `move v0,a0` before `bgtz` survives every inline form),
   dropItem (a shared `makeItemProp` helper gets 14/93; retail keeps `off` in memory and `pos` un-copied).

@@ -1374,6 +1374,162 @@ unsigned short *item::getName(description *d, int full)
 }
 #endif
 
+// Sets attribute `type` of `d` to the three values, in the first slot that is free or already has that type.
+static inline void setAttribute(item::description *d, int type, int v0, int v1, int v2)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        item::attribute *a = &d->attributes[i];
+        if (a->type == -1 || a->type == type) {
+            a->type = type;
+            a->v2 = v2;
+            a->value = v0;
+            a->v1 = v1;
+            break;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// Blocked by tooling: the final `%` needs -mno-check-zero-division (see docs/decompiling.md).
+// Builds item `name` ("sword+firedamage3-9+mesh2": the base item, then '+'-separated attribute
+// tokens) in `d`; `named` looks the base up in the named-item table, `rarity` (-1: random up to
+// the item's own rarity) goes to flag bits 11-15 unless a "mesh%d" token overrides it.
+void item::create(char *name, description *d, int rarity, int named)
+{
+    char buf[0xD0];
+    description blank;
+    int v[3];
+    char *rest, *tok, *next;
+    itemTableEntry *entry;
+    int i;
+
+    strcpy(buf, name);
+    *d = blank;
+    rest = strchr(buf, '+');
+    if (rest) {
+        *rest = 0;
+        rest++;
+    }
+    i = 0;
+    if (named == 0) {
+        while (itemTable[i].name && strcmp(itemTable[i].name, buf) != 0)
+            i++;
+        entry = &itemTable[itemTable[i].name == 0 ? 0 : i];
+    } else {
+        while (namedItemTable[i].name && strcmp(namedItemTable[i].name, name) != 0)
+            i++;
+        entry = &namedItemTable[namedItemTable[i].name == 0 ? 0 : i];
+    }
+    d->quantity = entry->quantity;
+    d->flags = entry->flags2;
+    d->entry = entry;
+    if (rest) {
+        tok = rest;
+        do {
+            next = strchr(tok, '+');
+            if (next) {
+                *next = 0;
+                next++;
+            }
+            memset(v, 0, sizeof(v));
+            if (sscanf(tok, D_00454428, &v[0]) != 0)
+                setAttribute(d, 0x23, v[0], 0, 0);
+            else if (sscanf(tok, D_00454440, &v[0]) != 0)
+                setAttribute(d, 0x1E, v[0], 0, 0);
+            else if (sscanf(tok, D_00454458, &v[0]) != 0)
+                setAttribute(d, 0x1D, v[0], 0, 0);
+            else if (sscanf(tok, D_00454468, &v[0]) != 0)
+                setAttribute(d, 0x1C, v[0], 0, 0);
+            else if (sscanf(tok, D_00454478, &v[0]) != 0)
+                setAttribute(d, 0x1B, v[0], 0, 0);
+            else if (sscanf(tok, D_00454488, &v[0]) != 0)
+                setAttribute(d, 0x1A, v[0], 0, 0);
+            else if (sscanf(tok, D_00454498, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x19, v[0], v[1], 0);
+            else if (sscanf(tok, D_004544A8, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x15, v[0], v[1], 0);
+            else if (sscanf(tok, D_004544B8, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x16, v[0], v[1], 0);
+            else if (sscanf(tok, D_004544C8, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x18, v[0], v[1], 0);
+            else if (sscanf(tok, D_004544E0, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x17, v[0], v[1], 0);
+            else if (sscanf(tok, D_004544F8, &v[0]) != 0)
+                setAttribute(d, 0x14, v[0], 0, 0);
+            else if (sscanf(tok, D_00454508, &v[0]) != 0)
+                setAttribute(d, 0xE, v[0], 0, 0);
+            else if (sscanf(tok, D_00454518, &v[0]) != 0)
+                setAttribute(d, 0xF, v[0], 0, 0);
+            else if (sscanf(tok, D_00454530, &v[0]) != 0)
+                setAttribute(d, 0x10, v[0], 0, 0);
+            else if (sscanf(tok, D_00454548, &v[0]) != 0)
+                setAttribute(d, 0x11, v[0], 0, 0);
+            else if (sscanf(tok, D_00454560, &v[0]) != 0)
+                setAttribute(d, 0x12, v[0], 0, 0);
+            else if (sscanf(tok, D_00454578, &v[0]) != 0)
+                setAttribute(d, 0x13, v[0], 0, 0);
+            else if (sscanf(tok, D_00454588, &v[0]) != 0)
+                setAttribute(d, 0xD, v[0], 0, 0);
+            else if (sscanf(tok, D_00454598, &v[0]) != 0)
+                setAttribute(d, 0xB, v[0], 0, 0);
+            else if (sscanf(tok, D_004545B0, &v[0]) != 0)
+                setAttribute(d, 0xC, v[0], 0, 0);
+            else if (sscanf(tok, D_004545C8, &v[0]) != 0)
+                setAttribute(d, 5, v[0], 0, 0);
+            else if (sscanf(tok, D_004545D8, &v[0]) != 0)
+                setAttribute(d, 6, v[0], 0, 0);
+            else if (sscanf(tok, D_004545E8, &v[0]) != 0)
+                setAttribute(d, 7, v[0], 0, 0);
+            else if (sscanf(tok, D_004545F8, &v[0]) != 0)
+                setAttribute(d, 8, v[0], 0, 0);
+            else if (sscanf(tok, D_00454610, &v[0]) != 0)
+                setAttribute(d, 9, v[0], 0, 0);
+            else if (sscanf(tok, D_00454628, &v[0]) != 0)
+                setAttribute(d, 0xA, v[0], 0, 0);
+            else if (sscanf(tok, D_00454638, &v[0]) != 0)
+                setAttribute(d, 0, v[0], 0, 0);
+            else if (sscanf(tok, D_00454648, &v[0]) != 0)
+                setAttribute(d, 1, v[0], 0, 0);
+            else if (sscanf(tok, D_00454658, &v[0]) != 0)
+                setAttribute(d, 2, v[0], 0, 0);
+            else if (sscanf(tok, D_00454668, &v[0]) != 0)
+                setAttribute(d, 3, v[0], 0, 0);
+            else if (sscanf(tok, D_00454678, &v[0]) != 0)
+                setAttribute(d, 4, v[0], 0, 0);
+            else if (sscanf(tok, D_00454688, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x21, v[0], v[1], 0);
+            else if (sscanf(tok, D_004546A0, &v[0], &v[1], &v[2]) != 0)
+                setAttribute(d, 0x1F, v[0], v[1], v[2]);
+            else if (sscanf(tok, D_004546B8, &v[0], &v[1], &v[2]) != 0)
+                setAttribute(d, 0x20, v[0], v[1], v[2]);
+            else if (sscanf(tok, D_004546D0, &v[0], &v[1], &v[2]) != 0)
+                setAttribute(d, 0x22, v[0], v[1], v[2]);
+            else if (sscanf(tok, D_004546E8, &v[0]) != 0)
+                setAttribute(d, 0x24, v[0], 0, 0);
+            else if (sscanf(tok, D_00454700, &v[0]) != 0)
+                setAttribute(d, 0x25, v[0], 0, 0);
+            else if (sscanf(tok, D_00454710, &v[0]) != 0)
+                setAttribute(d, 0x27, v[0], 0, 0);
+            else if (sscanf(tok, D_00454720, &v[0]) != 0)
+                setAttribute(d, 0x28, v[0], 0, 0);
+            else if (sscanf(tok, D_00483260, &v[0]) != 0)
+                rarity = v[0];
+            else if (sscanf(tok, D_00454738, &v[0], &v[1]) != 0)
+                setAttribute(d, 0x26, v[0], v[1], 0);
+            tok = next;
+        } while (next);
+    }
+    if (rarity == -1) {
+        long long levels = (d->entry->flags2 >> 11) & 0x1F;
+        if (levels > 0)
+            levels = syncRand() % levels;
+        rarity = (int)levels;
+    }
+    d->flags = ((long long)rarity << 11) | (d->flags & 0xFFFF07FF);
+}
+#endif
+
 // Cuts a gender suffix ("_m", "_f", "_n", "_p"; German "_ms", "_fs", "_mp",
 // "_fp") off the end of `s` and returns which it was (1-4; 0 if unrecognised,
 // -1 if there is none).
