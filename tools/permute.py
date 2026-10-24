@@ -91,7 +91,9 @@ def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
             depth += 1
         elif ch == "}":
             depth -= 1
-            if depth == 0 and not re.search(r"\b(struct|class|union|enum)\b[^;{]*\{", stmt):
+            # a type definition has no parameter list before its `{` (a function
+            # returning `struct X *` does)
+            if depth == 0 and "(" in stmt[:stmt.index("{")]:
                 # end of a function body: keep a prototype of a plain function (later
                 # functions may call it); a class method's is already in its class
                 head = stmt[:stmt.index("{")].strip()
