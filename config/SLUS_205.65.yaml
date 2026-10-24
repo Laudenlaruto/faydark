@@ -466,11 +466,11 @@ segments:
       - [0x0D1108, asm, main/gameGetFullLevelName]  # 3 funcs
       - [0x0D12B0, cpp, decomp/stubs2_213]  # decompiled, see config/decompiled.txt
       - [0x0D12B8, asm, main/GLOBAL_I_playerStartPos]  # 1 funcs
-      - [0x0D12D8, asm, main/PushTrigger]  # 4 funcs
-      - [0x0D1960, cpp, decomp/trigger_214]  # decompiled, see config/decompiled.txt
+      - [0x0D12D8, asm, main/Trigger]  # 3 funcs
+      - [0x0D1850, cpp, decomp/trigger_214]  # decompiled, see config/decompiled.txt
       - [0x0D19F8, asm, main/TriggerParams]  # 1 funcs
       - [0x0D1A60, cpp, decomp/trigger_215]  # decompiled, see config/decompiled.txt
-      - [0x0D1A90, asm, main/Trigger]  # 1 funcs
+      - [0x0D1A90, asm, main/Trigger_2]  # 1 funcs
       - [0x0D1AB8, cpp, decomp/trigger_216]  # decompiled, see config/decompiled.txt
       - [0x0D1B30, asm, main/playSoundForDlg]  # 9 funcs
       - [0x0D3808, cpp, decomp/stubs8_217]  # decompiled, see config/decompiled.txt

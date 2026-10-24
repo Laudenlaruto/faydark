@@ -43,33 +43,28 @@ void TriggerParams::msg_trigger(int on)
     }
 }
 
-#ifdef NONMATCHING
-// 48/67: same calls and layout; retail's loop-continue branch is a plain `bnez` whose delay slot (move a0,s1)
-// serves the lock-message path, ours picks a branch-likely that copies the loop head's `move a2,s0`.
-int PushTrigger::msg_getPokeName(unsigned short *buf, int who)
-{
+// Matched by the permuter farm (7 changed lines from the draft).
+int PushTrigger::msg_getPokeName(unsigned short * buf, int who) {
     int i = 0;
-    char *key;
+    char * key;
     for (;;) {
-        key = findTagString((char *)D_00484FB0, i++);
-        if (!key)
+        key = findTagString((char *) D_00484FB0, i);
+        i = i++;
+        if (!key) {
             break;
+        }
         if (scriptStart(key) == 0) {
-            char *msg = findTagString((char *)D_0046CD80, 0);
-            if (msg)
-                ustrcpy(buf, textGetString(msg));
-            else
-                *buf = 0;
+            char * msg = findTagString((char *) D_0046CD80, 0);
+            if (msg) ustrcpy(buf, textGetString(msg));
+            else * buf = 0;
             return 0;
         }
     }
-    if (findTagString((char *)D_00484FB8, 0))
-        ustrcpy(buf, textGetString(findTagString((char *)D_00484FB8, 0)));
-    else
-        *buf = 0;
+    if (findTagString((char *) D_00484FB8, 0)) ustrcpy(buf, textGetString(findTagString((char *) D_00484FB8, 0)));
+    else * buf = 0;
     return 1;
 }
-#endif
+
 
 void PushTrigger::msg_poke(int who)
 {
