@@ -8,7 +8,7 @@ Newest first. One entry per working session / scheduled run.
   match: all 6 in `src/main/minibosses.cpp` (12/12 with the flag) and one in `src/main/skilllevels.cpp` (132/134).
   Un-fence them, list them in config/decompiled.txt and commit (after `configure.py --split` + ninja). `item::getPicName`
   and `item::createRandomCombineableItem` still differ elsewhere.
-## 2026-10-24 (run 8): n8n candidates integrated, main/item drafts (unit still `wip`)
+
 ## 2026-10-24 (run 8): n8n candidates integrated, main/item closed (20/39 matched)
 - **Integrated 15 candidates matched by Sonnet via n8n** (all verified with tools/match.py and the full build):
   compareStatePackets, netRegisterMessageHandler, netRegisterPacketHandler, netDisconnect, netGetCameraYaw,
