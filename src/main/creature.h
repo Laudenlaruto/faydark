@@ -113,7 +113,7 @@ public:
     virtual void vfn16();
     virtual void vfn17();
     virtual void vfn18();
-    virtual void vfn19();
+    virtual int vfn19(GameObject *other);
     virtual void vfn19b();
     virtual int turnToFace(int what, Point3 target);    // 0xB0
     virtual void setState(int state);                   // 0xB8

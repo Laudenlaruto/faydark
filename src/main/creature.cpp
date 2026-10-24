@@ -1049,3 +1049,104 @@ void Creature::produceGeneralDamage(float minR, float maxR, short dir, short zon
     if (target)
         gameAttackResolver(target, this, (float)minDamage, (float)maxDamage, kind, 0, 0, flagsArg, weapon, false);
 }
+
+extern const double D_004607E8;
+extern const float D_0047FBB0, D_0047FBB4;
+
+#ifdef NONMATCHING
+// 205/315 aligned, 0x4e8 vs 0x4cc: structure agrees (charmed box search / player scan); float registers
+// (minR f23, maxR f21 in retail) and `this` (s1 in retail) are allocated differently, rasolve finds no exact order.
+GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, short zone)
+{
+    GameObject *best = 0;
+    if (charmTimer) {
+        GameObject *list[128];
+        float bestDist = maxR * maxR;
+        int bestScore = 0;
+        float half = maxR * D_004607E8;
+        Point3 lo, hi;
+        Point3 *plo = &lo, *phi = &hi;
+        float hx = pos.x + half;
+        float hy = pos.y + half;
+        float hz = pos.z + half;
+        float lx = pos.x - half;
+        float ly = pos.y - half;
+        float lz = pos.z - half;
+        plo->x = lx;
+        lo.y = ly;
+        lo.z = lz;
+        phi->x = hx;
+        hi.y = hy;
+        hi.z = hz;
+        objectFindInBox(lo, hi, list, 128);
+        for (int i = 0; list[i]; i++) {
+            int score = vfn19(list[i]);
+            if (!score)
+                continue;
+            Point3 *me = &pos;
+            Point3 *op = &list[i]->pos;
+            float dx = me->x - op->x;
+            float dy = me->y - op->y;
+            float dz = me->z - op->z;
+            float d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < minR * minR)
+                continue;
+            Point3 d;
+            d.x = op->x - me->x;
+            d.y = op->y - me->y;
+            d.z = (op->z + list[i]->height * 0.5f) - (me->z + height * 0.5f);
+            short ang = 0x4000 - iatan2(d.x, d.y);
+            int a = (short)(ang - dir);
+            a = a < 0 ? -a : a;
+            if (zone < a)
+                continue;
+            Point3 from = *me;
+            from.z += height * 0.5f;
+            float hit = worldHitscan(world, from, d, D_0047FBB0, 3);
+            if (hit >= 0 && hit <= 1.0f)
+                continue;
+            if (d2 < bestDist)
+                score++;
+            if (hurtBy.first && list[i] == (GameObject *)hurtBy.first->object)
+                score++;
+            if (enemies.first && list[i] == (GameObject *)enemies.first->object)
+                score++;
+            if (score > bestScore || (score == bestScore && d2 < bestDist)) {
+                best = list[i];
+                bestDist = d2;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+    float bestDist = maxR;
+    for (int i = 0; i < nmPlayers; i++) {
+        if (!player[i].object || (player[i].object->flags & 8))
+            continue;
+        Point3 d;
+        d.x = player[i].object->pos.x - pos.x;
+        d.y = player[i].object->pos.y - pos.y;
+        d.z = (player[i].object->pos.z + player[i].object->height * 0.5f) - (pos.z + height * 0.5f);
+        short ang = 0x4000 - iatan2(d.x, d.y);
+        int a = (short)(ang - dir);
+        a = a < 0 ? -a : a;
+        if (a < zone) {
+            Point3 *me = &pos;
+            Point3 *op = &player[i].object->pos;
+            float dx = me->x - op->x;
+            float dy = me->y - op->y;
+            float dist = sqrtf(dx * dx + dy * dy);
+            if (dist < bestDist && dist < maxR + player[i].object->radius && minR - player[i].object->radius <= dist) {
+                Point3 from = *me;
+                from.z += height * 0.5f;
+                float hit = worldHitscan(world, from, d, D_0047FBB4, 3);
+                if (hit < 0 || hit > 1.0f) {
+                    bestDist = dist;
+                    best = player[i].object;
+                }
+            }
+        }
+    }
+    return best;
+}
+#endif
