@@ -1270,3 +1270,62 @@ void Creature::slideBack(float dt)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// Three sweeps of `radius` along `ang`: from the point itself and from the points a `lateral` distance to
+// either side; the result is the shortest fraction (0..1) any of them gets.
+// 81/223 aligned, 0x330 vs 0x37c: retail has three non-sharing stack frames per probe (local copy of the point,
+// dir, and a by-value copy that gets z += 13 added), i.e. an inlined helper taking the point by value with its
+// own `zero`/`one` float locals; an `inline float pathProbe(Creature *, Point3, short, float)` was tried
+// (0x340 vs 0x37c) but still shares slots.
+float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius)
+{
+    Point3 left = from;
+    Point3 right = from;
+    left.x = from.x + icos(ang - 0x4000) * lateral;
+    left.y = from.y + isin(ang - 0x4000) * lateral;
+    right.x = from.x + icos(ang + 0x4000) * lateral;
+    right.y = from.y + isin(ang + 0x4000) * lateral;
+    float best = 1.0f;
+    float result;
+    {
+        Point3 p = from;
+        Point3 dir;
+        dir.x = icos(ang) * radius;
+        dir.y = isin(ang) * radius;
+        dir.z = 0.0f;
+        p.z += 13.0f;
+        float hit = worldHitscanWithObjects(world, p, dir, radius, this, 0, 3, 0);
+        if (hit >= 0.0f && hit <= 1.0f)
+            best = hit;
+        result = best;
+    }
+    {
+        Point3 p = left;
+        Point3 dir;
+        dir.x = icos(ang) * radius;
+        dir.y = isin(ang) * radius;
+        dir.z = 0.0f;
+        p.z += 13.0f;
+        float hit = worldHitscanWithObjects(world, p, dir, radius, this, 0, 3, 0);
+        if (hit < 0.0f || hit > 1.0f)
+            hit = 1.0f;
+        if (hit < best)
+            result = hit;
+    }
+    {
+        Point3 p = right;
+        Point3 dir;
+        dir.x = icos(ang) * radius;
+        dir.y = isin(ang) * radius;
+        dir.z = 0.0f;
+        p.z += 13.0f;
+        float hit = worldHitscanWithObjects(world, p, dir, radius, this, 0, 3, 0);
+        if (hit < 0.0f || hit > 1.0f)
+            hit = 1.0f;
+        if (hit < result)
+            result = hit;
+    }
+    return result;
+}
+#endif

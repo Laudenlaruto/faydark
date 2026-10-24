@@ -257,6 +257,7 @@ public:
     void produceGeneralDamage(float minR, float maxR, short dir, short zone, int minDamage, int maxDamage, int kind,
                              int flagsArg, item::description *weapon);
     GameObject *alternateEnemyInZone(float minR, float maxR, short dir, short zone);
+    float pathIsClearForRadius(Point3 from, float lateral, short ang, float radius);
     void slideBack(float dt);
     int move2(Point3 delta);
     int findEnemyLeadPosition(float speed, Point3 *out);
