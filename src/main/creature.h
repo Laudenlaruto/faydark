@@ -137,7 +137,8 @@ public:
     char pad9D[0xA0 - 0x9D];
     long long flags64;          // 0xA0
     float turnSpeed;            // 0xA8
-    char padAC[0xB4 - 0xAC];
+    char padAC[0xB0 - 0xAC];
+    float moveSpeed;            // 0xB0
     Point2 vel;                 // 0xB4
     short turnRate;             // 0xBC
     char padBE[0xC0 - 0xBE];
@@ -186,7 +187,8 @@ public:
     char pad2EE[2];
     ListHead hurtBy;            // 0x2F0: the attacker
     float slideSpeed;           // 0x2F4: knockback speed left, decays by 2 per call of slideBack
-    char pad2F8[0x308 - 0x2F8];
+    Point3 steer;               // 0x2F8: wall/object avoidance vector (zero when none)
+    char pad304[0x308 - 0x304];
     Point3 home;                // 0x308
     float homeRadius;           // 0x314
     short charmTimer;           // 0x318
@@ -258,6 +260,7 @@ public:
                              int flagsArg, item::description *weapon);
     GameObject *alternateEnemyInZone(float minR, float maxR, short dir, short zone);
     float pathIsClearForRadius(Point3 from, float lateral, short ang, float radius);
+    int steerToPosition(Point3 target);
     void slideBack(float dt);
     int move2(Point3 delta);
     int findEnemyLeadPosition(float speed, Point3 *out);
@@ -377,6 +380,7 @@ extern ParticleDef fxDust;
 extern int levelFlags;
 void addEffect(int kind, Point3 at);
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
+Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *ignore);
 void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
 void objectUpdateInGrid(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);

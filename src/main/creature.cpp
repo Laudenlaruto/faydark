@@ -1329,3 +1329,56 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
     return result;
 }
 #endif
+
+extern const float D_0047FC50;
+
+#ifdef NONMATCHING
+// 144/184 aligned, 0x2d8 vs 0x2e8: control flow and fields agree; retail presets $v0 = 1 before the distance
+// maths (shared exit for the three `return 1`s), keeps dist in $f20 and the move speed in $f21, and emits
+// min.s with the operands the other way round.
+int Creature::steerToPosition(Point3 target)
+{
+    Point3 dest = target;
+    Point3 d;
+    Point3 *pd = &d;
+    Point3 *me = &pos;
+    pd->x = target.x - me->x;
+    d.y = target.y - me->y;
+    d.z = target.z - me->z;
+    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (dist < radius)
+        return 1;
+    if (!((frameNm ^ frameSlot) & 7) && dist < radius + radius) {
+        int a = iatan2(d.y, d.x) - heading;
+        a = a < 0 ? -a : a;
+        if (a >= 0x4001)
+            return 1;
+    }
+    if (!processing && !((frameNm ^ frameSlot) & 0x1F)) {
+        float reach = radius + 10.0f;
+        steer = wallAndObjectSteering(this, reach > dist ? dist : reach, radius + radius, 0);
+    }
+    if (steer.x != 0.0f && steer.y != 0.0f) {
+        dest = steer;
+        dest.x = dest.x + pos.x;
+        dest.y = dest.y + pos.y;
+        dest.z = dest.z + pos.z;
+    }
+    int turn = (short)turnToFace(0, dest);
+    turn = turn < 0 ? -turn : turn;
+    float speed = moveSpeed;
+    if (turn >= 0x3E81) {
+        speed = speed * 0.5f;
+        vel.x = vel.x * 0.5f;
+        vel.y = vel.y * 0.5f;
+    }
+    if ((unsigned char)slowPct - 1 < 0x3C)
+        speed = speed * ((float)(0x3C - slowPct) * D_0047FC50);
+    Point3 mv;
+    mv.x = icos(heading) * speed;
+    mv.y = isin(heading) * speed;
+    mv.z = 0;
+    move2(mv);
+    return 0;
+}
+#endif
