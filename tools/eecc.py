@@ -138,6 +138,8 @@ def main():
     # a copy of a source file (candidate service, flag audit) gets the original's flags
     flags_src = Path(os.environ["EE_FLAGS_FOR"]) if os.environ.get("EE_FLAGS_FOR") else src
     cflags = shlex.split(os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)) + file_flags(flags_src) + extra
+    if os.environ.get("FAYDARK_RA"):  # register-allocation hooks (tools/regalloc): cc1plus runs under gdb
+        cflags = [f"-B{ROOT}/tools/regalloc/bin/"] + cflags
     outdir.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"\W", "_", src.stem)
 

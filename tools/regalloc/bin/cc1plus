@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for ee-gcc's cc1plus/cc1 (found first through `-B tools/regalloc/bin/`, see
+# tools/eecc.py): with $FAYDARK_RA set, runs the real compiler under gdb with
+# tools/regalloc/ra_hooks.py; otherwise runs it directly.
+HERE=$(cd "$(dirname "$0")" && pwd)
+REAL="$HERE/../../compilers/${EE_CC_VERSION:-ee-gcc2.96}/lib/gcc-lib/ee/2.96-ee-001003-1/$(basename "$0")"
+[ -z "$FAYDARK_RA" ] && exec "$REAL" "$@"
+exec gdb -q -batch -nx -x "$HERE/../ra_hooks.py" --args "$REAL" "$@" > /dev/null
