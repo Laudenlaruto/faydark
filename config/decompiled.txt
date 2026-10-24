@@ -832,3 +832,5 @@ finishConstruction__8Creature                 src/main/creature.cpp
 setParameters__8Creaturefffffi                src/main/creature.cpp
 creatureFindLeadYaw__8CreatureP10GameObjectf  src/main/creature.cpp
 findEnemyLeadPosition__8CreaturefP6Point3     src/main/creature.cpp
+produceMeleeDamage__8CreaturefiiiiPQ24item11description src/main/creature.cpp
+produceGeneralDamage__8CreatureffssiiiiPQ24item11description src/main/creature.cpp

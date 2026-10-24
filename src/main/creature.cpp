@@ -1016,3 +1016,36 @@ int Creature::findEnemyLeadPosition(float speed, Point3 *out)
         *out = lead;
     return 1;
 }
+
+int Creature::produceMeleeDamage(float reach, int minDamage, int maxDamage, int kind, int flagsArg,
+                                 item::description *weapon)
+{
+    int result = 0;
+    if (enemies.first) {
+        GameObject *enemy = firstEnemy();
+        Point3 tip;
+        tip.x = pos.x + icos(heading) * reach;
+        tip.y = pos.y + isin(heading) * reach;
+        tip.z = pos.z;
+        Point3 *ep = &firstEnemy()->pos;
+        float dx = ep->x - tip.x;
+        float dy = ep->y - tip.y;
+        float dz = ep->z - tip.z;
+        if (sqrtf(dx * dx + dy * dy + dz * dz) < 60.0f && !(firstEnemy()->flags & 8))
+            result = gameAttackResolver(enemy, this, (float)minDamage, (float)maxDamage, kind, 0, 0, flagsArg,
+                                        weapon, false);
+    }
+    return result;
+}
+
+void Creature::produceGeneralDamage(float minR, float maxR, short dir, short zone, int minDamage, int maxDamage,
+                                    int kind, int flagsArg, item::description *weapon)
+{
+    GameObject *target;
+    if (enemies.first && pointInZone(firstEnemy()->pos, minR, maxR, dir, zone))
+        target = firstEnemy();
+    else
+        target = alternateEnemyInZone(minR, maxR, dir, zone);
+    if (target)
+        gameAttackResolver(target, this, (float)minDamage, (float)maxDamage, kind, 0, 0, flagsArg, weapon, false);
+}

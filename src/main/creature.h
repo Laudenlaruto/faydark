@@ -251,6 +251,11 @@ public:
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
     void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
+    int produceMeleeDamage(float reach, int minDamage, int maxDamage, int kind, int flagsArg,
+                           item::description *weapon);
+    void produceGeneralDamage(float minR, float maxR, short dir, short zone, int minDamage, int maxDamage, int kind,
+                             int flagsArg, item::description *weapon);
+    GameObject *alternateEnemyInZone(float minR, float maxR, short dir, short zone);
     int findEnemyLeadPosition(float speed, Point3 *out);
     short creatureFindLeadYaw(GameObject *target, float speed);
     void finishConstruction();
@@ -361,6 +366,8 @@ int netPlayerIsConnected(int i);
 
 void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *minZ, int *maxX, int *maxY,
                          int *maxZ);
+int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage, float maxDamage, int kind,
+                       int a, int b, int flagsArg, item::description *weapon, bool c);
 float worldFindStandHeight(_worldHeader *w, Point3 p, float radius);
 void animSetToEndFullyBlended(AnimationState *a);
 
