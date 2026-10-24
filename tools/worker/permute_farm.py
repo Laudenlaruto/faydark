@@ -163,6 +163,8 @@ def main():
                     f"// {pretty} [{mangled}] in {src}: permuter match reduced to its minimal change\n"
                     f"// diff against the draft:\n" + "".join(f"// {l}\n" for l in entry["diff"].splitlines())
                     + "\n" + (perm / "MINIMAL.cpp").read_text())
+        if entry["status"] == "setup_failed":
+            entry.pop("hash")  # a tooling problem, not a verdict: retry next round
         print(f"  -> {entry['status']} (best score {entry['best_score']})", flush=True)
         results[mangled] = entry
         RESULTS.write_text(json.dumps(results, indent=1))

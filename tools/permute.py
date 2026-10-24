@@ -171,6 +171,7 @@ def c_declarations(headers) -> str:
             out.append(st)
     text = "\n".join(out)
     text = re.sub(r"\bclass\s+(\w+)\s*;", r"struct \1;", text)  # forward declarations
+    text = text.replace("::", "__QQ__")  # qualified names, as in the function body (typedef'd in PERM_PRETEND)
     text = re.sub(r'extern\s+"C"\s+', "", text)  # one-line extern "C" declarations
     text = re.sub(r"__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)", "", text)  # GCC attributes: real compile keeps them
     text = re.sub(r"\bbool\b", "int", text)
