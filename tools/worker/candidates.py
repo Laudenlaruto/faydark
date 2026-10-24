@@ -61,7 +61,7 @@ LOCK = threading.Lock()  # one compile at a time
 MAX_DECLS = 20000
 
 SYSTEM = """You are decompiling the PS2 game Champions of Norrath back to C++.
-The C++ must compile, with Sony's ee-gcc 2.96 at -O2 -G8 -ffast-math -mno-check-zero-division (GCC 2 C++ ABI, MIPS R5900),
+The C++ must compile, with Sony's ee-gcc 2.96 at -O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions (GCC 2 C++ ABI, MIPS R5900),
 to exactly the same machine code as the original function: same instructions, same registers,
 same order. Write natural C++ a 2003 game programmer would have written: no fake matches,
 i.e. no code that exists only to steer the compiler (identity/no-op helpers or casts,

@@ -3,12 +3,19 @@
 ## The compiler
 
 The retail executable was built with **Sony's ee-gcc 2.96 (`2.96-ee-001003-1`)**
-at **`-O2 -ffast-math -mno-check-zero-division`**, default small-data threshold
-(`-G8`), as C++ with the GCC 2 ABI. (None of retail's 955 `div`/`divu` has the
-`beql`/`break 7` zero check GCC adds by default; `-ffast-math` shows as a bare
-`sqrt.s` after two `nop`s; without it
-GCC adds an errno fallback call. Exceptions stay enabled: `-fno-exceptions`
-changes the code.) Established by compiling reconstructed functions with every candidate EE
+at **`-O2 -ffast-math -mno-check-zero-division -fno-exceptions`**, default
+small-data threshold (`-G8`), as C++ with the GCC 2 ABI and RTTI on. Evidence from
+the retail binary:
+- no game-code division has the `beql`/`break 7` zero check GCC adds by default
+  (the 156 that do are all in the Snowblind engine `.srs` module and the
+  runtime/SDK/zlib/libxml/crypto libraries, built with different settings);
+- `-ffast-math`: a bare `sqrt.s` after two `nop`s; without it GCC adds an errno
+  fallback call;
+- `-fno-exceptions`: `.eh_frame` and the exception tables cover only the GCC
+  runtime, no game function (with exceptions on, every function that makes a call
+  gets an FDE); most functions compile the same either way, which is why this
+  showed late (cdProcess's `beqzl` needed it);
+- RTTI stays on: the game has 370 `__tf` type-info functions and `__dynamic_cast`.) Established by compiling reconstructed functions with every candidate EE
 compiler and comparing bytes (`tools/compiler_probe.py`):
 
 | Compiler | `lumpInitNames` | `lumpHeaderSize` |
@@ -26,7 +33,7 @@ container (Docker or OrbStack), mounting the repo at the same path:
 
 ```bash
 tools/get_compiler.sh            # downloads ee-gcc2.96 from decomp.me's archive
-tools/ee-cc -O2 -G8 -ffast-math -mno-check-zero-division -c foo.cpp -o foo.o
+tools/ee-cc -O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions -c foo.cpp -o foo.o
 ```
 
 ### Per-file flags (`config/cflags.txt`)
@@ -147,8 +154,10 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - `switch` cases are laid out in source order; `if (!found) {...} else {...}`
   vs. the reverse changes branch-likely usage.
 - `*(int *)0 = n;` is the game's assert idiom (crash into the debugger).
-- The C++ default (exceptions on) must stay: `-fno-exceptions` changes code.
-  The `.eh_frame` the compiler emits is discarded at link, as the original did.
+- Exceptions are off (see "The compiler"). Code written to dodge exception
+  cleanup regions (e.g. `throw()` added only so callers get no cleanup) is no
+  longer needed; a `throw()` on placement `operator new` still matters, it is
+  what makes GCC null-check the result.
 - The `nop`s before short backward branches are the compiler's R5900
   short-loop workaround, not something to reproduce in source.
 - A value and something derived from it often live in separate variables in

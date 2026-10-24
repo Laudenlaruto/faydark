@@ -1,10 +1,13 @@
 # Per-file compiler flags, added to the global ones (configure.py / tools/eecc.py).
-# The original build used the same flags almost everywhere; list a file here only
-# with evidence (functions that match with the flag and nothing that breaks), and
-# say what the evidence is.
+# The game code was built with one set of flags (see docs/decompiling.md); list a
+# file here only with evidence (its functions match with the flag, nothing else in
+# the file breaks) and say what the evidence is.
 #   <source file>  <extra flags...>
-
-# The CD/lump loader: cdProcess only matches without C++ exceptions (retail's
-# beqzl needs no EH region around the call), cdDirectoryLookup gets closer, and
-# every other function of the file still matches (tools/flag_audit.py, 2026-10-24).
-src/main/resource.cpp  -fno-exceptions
+#
+# Expect entries when decompiling the other build families: the Snowblind engine
+# (.srs, VI* classes) and the C libraries keep GCC's default division check
+# (their div/divu are followed by `break 7`), so they would need
+# -mcheck-zero-division; the GCC runtime has exceptions on.
+#
+# (resource.cpp's -fno-exceptions, added 2026-10-24, became a global flag the
+# same day: the retail exception data covers no game function at all.)

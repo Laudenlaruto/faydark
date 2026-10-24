@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-24 (maintenance): the game was built without C++ exceptions
+- Retail's `.eh_frame` and exception tables cover only the GCC runtime (0x2F9FF8 and up), no game or engine
+  function; with exceptions on, ee-gcc 2.96 gives every function that makes a call an FDE. `-fno-exceptions` is now a
+  global flag (RTTI stays on: 370 `__tf` functions). The full build matches with it; most code compiles the same either
+  way, which is why it showed only now (cdProcess's `beqzl`). config/cflags.txt is empty again.
+- Division checks: the 156 `break 7` traps in retail are all in the Snowblind engine (.srs) and the C libraries, none
+  in game code, so `-mno-check-zero-division` is right for the game; those other modules will need per-file flags.
+- Workarounds for exception cleanup regions are no longer needed (e.g. a `throw()` added only so callers get no cleanup,
+  like `ListSafeIterator::next`): remove them when you touch that code, checking that everything still matches. Drafts
+  tuned with exceptions on may need a re-check (`getNextRoutePoint`, `getPicName` scored slightly lower).
+
 ## 2026-10-24 (maintenance): -mno-check-zero-division
 - Retail has 955 `div`/`divu` and not one `break 7` zero check: the build now uses `-mno-check-zero-division`
   (configure.py, tools/eecc.py, so match.py and the permuter too). Drafts that were NONMATCHING only for that now
