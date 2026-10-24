@@ -123,7 +123,9 @@ def main():
     (FARM / "clean").mkdir(exist_ok=True)
     results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
 
-    drafts = score_drafts()
+    matched = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
+               if l.split() and not l.startswith("#")}
+    drafts = [d for d in score_drafts() if d[1] not in matched]  # stale drafts of matched functions
     ranked = sorted((d for d in drafts if d[3] / max(d[4], 1) >= a.min_aligned),
                     key=lambda d: (not d[5], -d[3] / max(d[4], 1)))
     print(f"{len(drafts)} drafts, {len(ranked)} near misses (>= {a.min_aligned:.0%} aligned)", flush=True)
