@@ -15,8 +15,10 @@ The full `ninja` check stays the authority; this is for iterating quickly.
 
 from __future__ import annotations
 
+import difflib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -76,6 +78,17 @@ def disasm(path: Path, start: int, size: int) -> list[str]:
     return out
 
 
+def aligned(name: str, want: list[str], got: list[str]) -> int:
+    """Retail instructions found in the candidate in the same order (a text-diff
+    alignment, so one extra or missing instruction costs one, not everything after it).
+    Branch targets inside the function are normalized, since they move with the code."""
+    def norm(ins):
+        return re.sub(r"\b[0-9a-f]{5,8} <([^>+]+)(?:\+0x[0-9a-f]+)?>",
+                      lambda m: "<L>" if m.group(1) == name else f"<{m.group(1)}>", ins)
+    sm = difflib.SequenceMatcher(None, [norm(i) for i in want], [norm(i) for i in got], autojunk=False)
+    return sum(b.size for b in sm.get_matching_blocks())
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -133,7 +146,8 @@ SECTIONS {{
             continue
         a, b = disasm(ORIG, oaddr, osize), disasm(linked, oaddr, size)
         n_same = sum(1 for x, y in zip(a, b) if x == y)
-        print(f"-- {pretty}: {n_same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}")
+        print(f"-- {pretty}: {n_same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}, "
+              f"aligned {aligned(name, a, b)}/{max(len(a), len(b))}")
         for i in range(max(len(a), len(b))):
             x = a[i] if i < len(a) else ""
             y = b[i] if i < len(b) else ""
