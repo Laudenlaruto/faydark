@@ -830,3 +830,27 @@ int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, f
     return found;
 }
 #endif
+
+void Creature::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (processing == 0) {
+        lastHurtFrame = frameNm;
+        hurtFlags |= kind;
+        if (from) {
+            if (hitPoints > 0.0f) {
+                hurtDir = 0x4000 - iatan2(pos.x - from->pos.x, pos.y - from->pos.y);
+                listDestroy(&hurtBy);
+                GameObject *o = from;
+                if (o->flags & 0x80) {
+                    ListNode *n = ((LinkedObject *)o)->link;
+                    if (n)
+                        o = n->object;
+                }
+                if (o)
+                    listOnewayLink(&hurtBy, &o->list00, o);
+            }
+        }
+        hitPoints = hitPoints - damage;
+        damageTaken = damageTaken + damage;
+    }
+}

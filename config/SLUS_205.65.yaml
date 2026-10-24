@@ -102,13 +102,13 @@ segments:
       - [0x0130B8, cpp, decomp/creature_015]  # decompiled, see config/decompiled.txt
       - [0x013270, asm, main/Creature_9]  # 1 funcs
       - [0x013348, cpp, decomp/creature_016]  # decompiled, see config/decompiled.txt
-      - [0x0134E0, asm, main/Creature_10]  # 2 funcs
-      - [0x013708, cpp, decomp/creature_017]  # decompiled, see config/decompiled.txt
-      - [0x013978, asm, main/Creature_11]  # 3 funcs
+      - [0x0134E0, asm, main/sendAlertMessage]  # 1 funcs
+      - [0x013618, cpp, decomp/creature_017]  # decompiled, see config/decompiled.txt
+      - [0x013978, asm, main/Creature_10]  # 3 funcs
       - [0x013C10, cpp, decomp/creature_018]  # decompiled, see config/decompiled.txt
       - [0x013CC0, asm, main/creature]  # 1 funcs
       - [0x013CE0, cpp, decomp/gameobject_019]  # decompiled, see config/decompiled.txt
-      - [0x013DD8, asm, main/Creature_12]  # 16 funcs
+      - [0x013DD8, asm, main/Creature_11]  # 16 funcs
       - [0x015ED0, cpp, decomp/gameobject_020]  # decompiled, see config/decompiled.txt
       - [0x015FD0, asm, main/VehicleBodySphere]  # 2 funcs
       - [0x016288, cpp, decomp/gameobject_021]  # decompiled, see config/decompiled.txt

@@ -151,7 +151,9 @@ public:
     char padAC[0xB4 - 0xAC];
     Point2 vel;                 // 0xB4
     short turnRate;             // 0xBC
-    char padBE[0xE0 - 0xBE];
+    char padBE[0xC0 - 0xBE];
+    float damageTaken;          // 0xC0: total damage received
+    char padC4[0xE0 - 0xC4];
     float speedScale;           // 0xE0
     char padE4[0xEC - 0xE4];
     int active;                 // 0xEC: within activation range
@@ -166,7 +168,8 @@ public:
     char pad11E[0x120 - 0x11E];
     char animation[0x228 - 0x120]; // 0x120: AnimationState
     long long activeChunks;     // 0x228
-    char pad230[0x239 - 0x230];
+    float hitPoints;            // 0x230
+    char pad234[0x239 - 0x234];
     signed char frameSlot;      // 0x239: per-creature frame phase for throttled checks
     char processing;            // 0x23A
     char pad23B;
@@ -180,7 +183,12 @@ public:
     int routeIndex;             // 0x2C4
     char pad2C8[4];
     int routeCount;             // 0x2CC
-    char pad2D0[0x308 - 0x2D0];
+    char pad2D0[0x2E8 - 0x2D0];
+    int hurtFlags;              // 0x2E8: kinds of damage received
+    short hurtDir;              // 0x2EC: direction the last hit came from
+    char pad2EE[2];
+    ListHead hurtBy;            // 0x2F0: the attacker
+    char pad2F4[0x308 - 0x2F4];
     Point3 home;                // 0x308
     float homeRadius;           // 0x314
     short charmTimer;           // 0x318
@@ -191,7 +199,7 @@ public:
     char pad321[0x324 - 0x321];
     int stunEnd;                // 0x324
     int stunStart;              // 0x328
-    char pad32C[0x330 - 0x32C];
+    int lastHurtFrame;          // 0x32C
     float velX;                 // 0x330
     float velY;                 // 0x334
     char pad338[0x378 - 0x338];
@@ -199,6 +207,7 @@ public:
     int hasDialog;              // 0x37C
 
     void initMiniboss();
+    void msg_hurt(float damage, GameObject *from, int kind);
     const char *getMinibossName();
     void move(Point3 delta);
     int bExitStatePersueIdle();
@@ -244,6 +253,12 @@ public:
     void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
+};
+
+// An object that stands for another one: with flag 0x80 its 0x4C field is the node of the real target.
+class LinkedObject : public GameObject {
+public:
+    ListNode *link;             // 0x4C
 };
 
 // Monster subclasses; only declared so typeid() can name them.
