@@ -6,32 +6,29 @@ int Cat::readyToSwitch()
     return animMode() == 1;
 }
 
-#ifdef NONMATCHING
-// 42/45: only the register of the 1.0f clamp constant differs (retail f3, ours f2).
-void Cat::addTurnAnimation()
-{
+// Matched by the permuter farm (2 changed lines from the draft).
+void Cat::addTurnAnimation() {
     float t = turnVel * 0.001953125f;
-    if (t > 1.0f)
-        t = 1.0f;
-    if (t < -1.0f)
-        t = -1.0f;
+    if (t > 1.0f) t = 1.0f;
+    if (t < - 1.0f) t = - 1.0f;
     float v = leanVel + (t - lean) * D_00480CB4;
     float p = lean + v;
     float damp = v * D_00480CB8;
-    float out = p * D_00480CBC;
+    float out = t = p * D_00480CBC;
     lean = p;
     v = v - damp;
     leanVel = v;
-    leanInt = (int)(out * D_00480CC0);
+    leanInt = (int) (out * D_00480CC0);
     if (out > 0.0f) {
         walkWeight() = out;
         runWeight() = 0.0f;
-    } else {
-        runWeight() = -out;
+    }
+    else {
+        runWeight() = - out;
         walkWeight() = 0.0f;
     }
 }
-#endif
+
 
 void Cat::subTurnAnimation()
 {
