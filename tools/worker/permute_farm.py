@@ -81,6 +81,9 @@ def tidy(lines: list[str]) -> str:
         s = re.sub(r"\s*::\s*", "::", s)
         s = re.sub(r"\b(\w+)\s+\(", lambda m: m.group(1) + (" (" if m.group(1) in ("if", "for", "while", "switch", "return") else "("), s)
         s = re.sub(r"\*\s+\)", "*)", s)
+        s = re.sub(r"([\w)\]])\s+\[", r"\1[", s)          # a [i], f(x) [i]
+        s = re.sub(r"\[(-|~|!)\s+", r"[\1", s)             # [- 1]
+        s = re.sub(r"(=|\(|,|return)\s+-\s+(\d)", r"\1 -\2", s)  # = - 1
         if s.startswith("}"):
             depth = max(depth - 1, 0)
         out.append("    " * depth + s)
