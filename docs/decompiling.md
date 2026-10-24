@@ -227,6 +227,18 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   (compares are emitted 3 then 4 even when case 4 is written first). Separate arms that each make the same call
   (`if (g == 1) f(0, k); else if ...`) avoid the `movz` selects GCC makes from `a = cond ? c1 : c2`.
 
+## More matching notes (run 8)
+
+- **n8n candidates match on instructions, not on relocations**: check string/global references against the asm (`tools/show.py`)
+  when integrating; a made-up literal still "matches". Replace candidate raw offsets with named header fields, and pull
+  helper `inline`s (like `distSq(Point3 *, Point3 *)`) over: the by-pointer inline was needed to match, the open-coded form was not.
+- **Subclass fields past a partial base**: `Creature` is declared only up to 0x380 and subclasses (Scorpion...) place their own
+  fields after `sizeof(Creature)`, so don't append fields to `Creature` itself; use a subclass (`PlayerCreature`) and cast.
+- **A struct's address is taken => its zero fields are not folded**: retail's `off = {0,0,h}; at.x = pos.x + off.x` keeps the
+  `+ 0.0` add because `off` lives in memory (dropItem/dropTreasure); open-coded zero constants get folded.
+- An 8-byte item "attribute" is `{type, value, v1, v2}` from description+0x24; reading the second/third values uses
+  `(&attr.value)[k]`.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
