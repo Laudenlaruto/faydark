@@ -150,9 +150,15 @@ def main():
                             f"-j{a.j}", "--stop-on-zero"], cwd=ROOT, capture_output=True, text=True)
         entry = {"src": str(src), "pretty": pretty, "aligned": f"{al}/{tot}", "same_size": same, "hash": h,
                  "last_run": time.time(), "best_score": best_score(perm), "status": "none"}
-        if re.search(r"Unable to compile|Syntax error in base\.c|Traceback", r.stdout + r.stderr):
+        log = (r.stdout + r.stderr).replace("\r", "\n")
+        base = re.search(r"base score = (\d+)", log)
+        entry["base_score"] = int(base.group(1)) if base else None
+        if not base:  # the permuter never got going (individual candidates may fail: that's normal)
             entry["status"] = "setup_failed"
-            entry["detail"] = (r.stdout + r.stderr)[-400:]
+            entry["detail"] = next((l for l in log.splitlines() if re.search(r"error|Unable|Syntax|not found", l, re.I)),
+                                   log[-300:])[:300]
+        elif entry["best_score"] is None or entry["best_score"] >= entry["base_score"]:
+            entry["status"] = "no_gain"
         elif entry["best_score"] is not None:
             m = subprocess.run([PY, "tools/minimize_perm.py", str(src), mangled], cwd=ROOT,
                                capture_output=True, text=True)
