@@ -236,6 +236,7 @@ function render(d) {
   const today = d.runs.filter((r) => now - r.start < 86400);
   const wip = d.queue.find((u) => u.status === "wip") || d.queue.find((u) => u.status === "todo");
   const doneUnits = d.queue.filter((u) => u.status === "done").length;
+  const partialUnits = d.queue.filter((u) => u.status === "partial").length;
   const day = d.history.filter((h) => h.t > now - 86400);
   const before = d.history.filter((h) => h.t <= now - 86400);
   const dayGain = day.length ? day[day.length - 1].functions - (before.length ? before[before.length - 1].functions : 0) : 0;
@@ -245,7 +246,7 @@ function render(d) {
     tile("Code bytes from C++", `${fmtPct(p.bytes / p.total_bytes, 3)}`,
       `${nf.format(p.bytes)} of ${nf.format(p.total_bytes)} bytes`, p.bytes / p.total_bytes),
     tile("Current unit", wip ? esc(wip.unit.replace(/^main\//, "")) : "–",
-      wip ? `${wip.matched} / ${wip.functions} functions · ${doneUnits} of ${d.queue.length} units done` : "queue empty",
+      wip ? `${wip.matched} / ${wip.functions} functions · ${doneUnits} units done, ${partialUnits} partial, of ${d.queue.length}` : "queue empty",
       wip ? wip.matched / Math.max(1, wip.functions) : 0),
     tile("Runs, last 24 h", `${today.length}`,
       `${fmtDur(today.reduce((s, r) => s + (r.duration || (r.end ? 0 : now - r.start)), 0))} of agent time · ` +
@@ -315,7 +316,7 @@ function tile(label, value, note, frac) {
 }
 
 function statusTag(s) {
-  const c = { done: "good", wip: "good pulse", todo: "" }[s] ?? "";
+  const c = { done: "good", wip: "good pulse", partial: "warning", todo: "" }[s] ?? "";
   return `<span class="status-tag"><span class="dot ${c}"></span>${s}</span>`;
 }
 

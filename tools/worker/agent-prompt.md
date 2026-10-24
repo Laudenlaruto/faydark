@@ -24,7 +24,8 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 ## 2. Pick work: strictly in queue order
 - `.venv/bin/python tools/unit.py` shows the unit to work on (the first `wip` in `config/decomp_queue.txt`, else the first `todo`; mark it `wip`) and every one of its functions in address order, each `matched`, `candidate` (integrate it, see step 1), `nonmatching` or `todo`. `tools/unit.py <unit>` shows any unit.
 - Work through that unit's `todo` functions, roughly in address order (postponing a hard one within the unit is fine). Then retry its `nonmatching` ones that look close.
-- Mark the unit `done` only when every function was attempted: matched, or in `#ifdef NONMATCHING` with a reason. Then take the next unit in the queue.
+- Queue statuses: `todo` (nothing attempted), `wip` (being worked on), `partial` (every function attempted, some still `#ifdef NONMATCHING` with a reason), `done` (every function matched). When every function of the unit was attempted, mark it `partial`, or `done` if all of them match, and take the next unit. `.venv/bin/python tools/unit.py --queue` checks every label against the units' real state: it must print `queue labels consistent` before each commit that touches config/decomp_queue.txt.
+- `partial` units are not finished: when a tooling change is announced in docs/progress-log.md, or when you match something that teaches a pattern one of their drafts needs, retry those drafts.
 - Don't skip ahead to easier units and don't harvest trivial functions from other units: the queue order is the plan, even when the current unit is slow going. The count of functions is not the goal; complete, well-organized units are.
 
 ## Source organization (this source becomes the PC port)
@@ -48,7 +49,7 @@ The run can be stopped at any moment (the quota cap stops it without warning), a
 - `.venv/bin/python tools/fakematch.py <the files you changed>` must print `no fake-match constructs found`: fix what it reports in those files (including older code there, e.g. `asm("...")` labels in a stubs file you move functions out of).
 - add it to `config/decompiled.txt`, then `.venv/bin/python configure.py --split > build/configure.log 2>&1` and `.venv/bin/ninja` (about 30 s): it must print `OK: ... matches SLUS_205.65`. If not, remove that entry again and leave the function in `#ifdef NONMATCHING`; never commit a non-matching build.
 - `git add src docs config` (configure.py regenerates `config/SLUS_205.65.yaml`; commit it together with `config/decompiled.txt`) and `git commit` with a message like "Decompile <function> (<unit>)", ending with the line `Co-Authored-By: Claude <noreply@anthropic.com>`. Commit a NONMATCHING draft the same way once you move on from it.
-- When a unit is finished, and before {{DEADLINE}}: `.venv/bin/python tools/progress.py`, update `config/decomp_queue.txt` (mark the unit `done` when every function was attempted) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md). Commit that too.
+- When a unit is finished, and before {{DEADLINE}}: `.venv/bin/python tools/progress.py`, update `config/decomp_queue.txt` (`partial` when every function was attempted, `done` only when all of them match; check with `tools/unit.py --queue`) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md). Commit that too.
 
 ## Rules
 - Never add anything from the game disc to git (`iso/`, `asm/`, `assets/`, `build/` are ignored; keep it that way).

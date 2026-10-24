@@ -1,13 +1,17 @@
 # Decompilation queue, worked top to bottom by the scheduled task.
-# Format: <status> <unit> <functions> <bytes>   status: todo | wip | done
-# A unit is "done" when every function was attempted; NONMATCHING leftovers are listed in docs/progress-log.md.
-done  main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
-done  main/item                                39   33488
+# Format: <status> <unit> <functions> <bytes>
+# Status (tools/unit.py --queue checks each label against the unit's real state):
+#   todo     nothing attempted yet
+#   wip      being worked on: some functions not attempted yet
+#   partial  every function attempted, some still NONMATCHING (reasons in the source)
+#   done     every function matched
+partial main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
+partial main/item                                39   33488
 wip   main/Creature                             86   47032
 todo  main/GameObject                           169  137952
 wip   main/Light                                36   10008
 todo  main/GameObject_2                          55   21656
-done  main/blockAllocInit                      26    3040
+partial main/blockAllocInit                      26    3040
 todo  main/Prop                                  95   70408
 todo  main/evalHermite3D                         71   18752
 wip   main/quaternionToMatrix                    12    5944
@@ -26,8 +30,8 @@ todo  main/ParticleDef                           57   31296
 todo  main/findCutDialog                         20   27208
 todo  main/vblankHandler                         43   14136
 todo  main/menuRun                                4    4632
-todo  main/paramRunning                           1       8
-done  main/ListSafeIterator                     14    1656
+done  main/paramRunning                           1       8
+wip   main/ListSafeIterator                     14    1656
 todo  main/Player                                77   97600
 todo  main/inventoryLoad                         51   23320
 todo  main/ShopDaemon                            46   42488
@@ -37,7 +41,7 @@ todo  main/runFrontEnd                           13   10664
 todo  main/drawCharacterCallBack                 50   26776
 wip   main/Trigger                              10    2136
 todo  main/playSoundForDlg                       21    7824
-done  main/scriptGetGameState                   14    1736
+partial main/scriptGetGameState                   14    1736
 todo  main/GutChunk                              91   76456
 todo  main/CloudGiant                            12   12432
 todo  main/Demon                                  9    6432
@@ -115,7 +119,7 @@ todo  main/FireArrowProjectile                   10    2840
 todo  main/SkillPoisonArrow                      12    3896
 todo  main/SkillMultiFire                        12    4384
 todo  main/ExplodeArrowProjectile                12    3264
-done  main/SkillArchery                          5     400
+wip   main/SkillArchery                          5     400
 todo  main/SkillFireFlares                       16    7472
 todo  main/SkillRiposte                           9    1856
 todo  main/SkillBash                             13    3640
@@ -129,7 +133,7 @@ todo  main/SkillColdWeapons                      12    4008
 todo  main/SkillRoot                             11    3240
 todo  main/SkillCriticalHit                      13    3192
 todo  main/SkillHolyShield                       10    2216
-done  main/SkillDodge                            5     408
+wip   main/SkillDodge                            5     408
 todo  main/SkillHealing                          10    2880
 todo  main/SkillConeOfFrost                      10    3096
 todo  main/SkillUndeadShield                     18    5304
@@ -167,7 +171,7 @@ todo  main/SetT2                                 36    4968
 todo  main/lgKbdOpen                             24    5184
 todo  main/get_time                               3     192
 todo  main/lgCodecInit                            8    1824
-todo  main/min                                    2      32
+done  main/min                                    2      32
 todo  main/lgCodecGSMEncode                       4     256
 todo  main/gsm_create                             1      80
 todo  main/gsm_decode                             2    2744
@@ -187,7 +191,7 @@ todo  main/dptoli                                 1     160
 todo  main/dptofp                                 1      84
 todo  main/unk_002FBC74                           0       4
 todo  main/dptoul                                 1     160
-todo  main/set_new_handler                        1      24
+done  main/set_new_handler                        1      24
 todo  main/unk_002FF8BC                           0       4
 todo  main/unk_002FFAF4                           0       4
 todo  main/fgetc                                  1      72

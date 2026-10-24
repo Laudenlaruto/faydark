@@ -3,6 +3,13 @@
 
     tools/unit.py main/Creature      # one unit (as named in config/decomp_queue.txt)
     tools/unit.py                    # the unit to work on: first `wip`, else first `todo`
+    tools/unit.py --queue            # every queue label checked against the unit's real state
+
+Queue statuses (config/decomp_queue.txt):
+  todo     nothing attempted yet
+  wip      being worked on: some functions not attempted yet
+  partial  every function attempted, some still NONMATCHING (or candidates to integrate)
+  done     every function matched
 
 Per function, in address order: matched (in config/decompiled.txt, with its
 file), candidate (an AI model matched it through the n8n pipeline: the code is in
@@ -54,11 +61,63 @@ def nonmatching_names() -> set:
     return names
 
 
+def unit_functions(files: dict, unit: str) -> list:
+    region, rest = unit.split("/", 1)
+    return [fn for part in rest.split("+") for fn in files.get(f"{region}/{part}", [])]
+
+
+def status_of(funcs, done, drafts) -> tuple[str, dict]:
+    """(computed queue status, counts) of a unit; None for a unit with no known
+    functions (code without symbols: it isn't finished just because nothing is listed)."""
+    counts = {"matched": 0, "candidate": 0, "nonmatching": 0, "todo": 0}
+    if not funcs:
+        return None, counts
+    for fn in funcs:
+        if fn["name"] in done:
+            counts["matched"] += 1
+        elif candidate_file(fn["name"]).exists():
+            counts["candidate"] += 1
+        elif fn["pretty"].split("(")[0] in drafts:
+            counts["nonmatching"] += 1
+        else:
+            counts["todo"] += 1
+    if counts["matched"] == len(funcs):
+        st = "done"
+    elif counts["todo"] == 0:
+        st = "partial"
+    elif counts["todo"] == len(funcs):
+        st = "todo"
+    else:
+        st = "wip"
+    return st, counts
+
+
+def check_queue(files, done, drafts):
+    """Each queue label against the computed status; exit 1 on a wrong `done`/`partial`."""
+    wrong = 0
+    for status, unit in queue_units():
+        funcs = unit_functions(files, unit)
+        st, c = status_of(funcs, done, drafts)
+        ok = (st is None or status == st or (status in ("wip", "todo") and st in ("wip", "todo"))
+              or (status == "wip" and st == "partial"))
+        note = "" if ok else f"   <- should be {st}"
+        wrong += not ok
+        if status != "todo" or not ok:
+            print(f"{status:8s} {unit:44s} {c['matched']:3d}/{len(funcs):3d} matched, {c['nonmatching']} nonmatching, "
+                  f"{c['candidate']} candidate, {c['todo']} todo{note}")
+    print("queue labels consistent" if not wrong else f"{wrong} wrong label(s)")
+    sys.exit(1 if wrong else 0)
+
+
 def main():
     smap = ROOT / "build" / "symbol_map.json"
     if not smap.exists():
         sys.exit("build/symbol_map.json is missing: run .venv/bin/python tools/symbol_map.py iso/SLUS_205.65")
     files = {f["file"]: f["functions"] for f in json.loads(smap.read_text())["files"]}
+    if sys.argv[1:] == ["--queue"]:
+        done = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
+                if l.split() and not l.startswith("#")}
+        check_queue(files, done, nonmatching_names())
     if len(sys.argv) > 1:
         unit = sys.argv[1]
     else:
