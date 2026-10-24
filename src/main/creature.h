@@ -117,6 +117,8 @@ public:
     virtual void vfn19b();
     virtual int turnToFace(int what, Point3 target);    // 0xB0
     virtual void setState(int state);                   // 0xB8
+    virtual void vfnC0();                               // 0xC0: called after the load of a dead creature
+    virtual void vfnC8();                               // 0xC8: called after the load of the common fields
 
     void genericMove(Point3 delta, GameObject *other);
     unsigned int eRand();
@@ -261,6 +263,7 @@ public:
     GameObject *alternateEnemyInZone(float minR, float maxR, short dir, short zone);
     float pathIsClearForRadius(Point3 from, float lateral, short ang, float radius);
     int steerToPosition(Point3 target);
+    int msg_load(char *buf);
     void slideBack(float dt);
     int move2(Point3 delta);
     int findEnemyLeadPosition(float speed, Point3 *out);
@@ -381,6 +384,10 @@ extern int levelFlags;
 void addEffect(int kind, Point3 at);
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
 Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *ignore);
+const char *objectSaveGetFromStringPool(int id);
+void objectRemoveFromRunList(GameObject *o);
+void animInitState(AnimationState *a);
+void animAdd(AnimationState *a, struct AnimationHeader *h, int mode);
 void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
 void objectUpdateInGrid(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);

@@ -1382,3 +1382,63 @@ int Creature::steerToPosition(Point3 target)
     return 0;
 }
 #endif
+
+#include "monsters.h"
+
+#ifdef NONMATCHING
+// 92/163 aligned, 0x28c vs 0x260: first draft from the asm (common fields, dead creature: name -> animation lookup
+// in the resource map, Orc tweak, boss extras, packed flag byte). Not tuned yet; Creature::msg_save is the mirror.
+int Creature::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += 4;
+    chunkSet = ((int *)buf)[-1];
+    buf += 4;
+    hitPoints = ((int *)buf)[-1];
+    buf += 4;
+    hasDialog = (int)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    vfnC8();
+    if (hitPoints <= 0) {
+        state = 10;
+        flags |= 0x2009;
+        objectRemoveFromRunList(this);
+        buf += 4;
+        const char *name = objectSaveGetFromStringPool(((int *)buf)[-1]);
+        if (name) {
+            for (int i = 1; resources[i].id; i++) {
+                if (!strcmp((const char *)resources[i].id, name)) {
+                    if (resources[i].id) {
+                        animInitState((AnimationState *)animation);
+                        animAdd((AnimationState *)animation, (AnimationHeader *)resources[i].anim, 4);
+                        animSetToEnd((AnimationState *)animation);
+                        vfnC0();
+                    }
+                    break;
+                }
+            }
+        }
+        if (typeid(*this) == typeid(Orc))
+            c28 = 0x46;
+    }
+    if (flags64 & 1) {
+        buf += 4;
+        maxHitPoints = ((int *)buf)[-1];
+        buf += 4;
+        miniboss = ((int *)buf)[-1];
+    }
+    buf += 1;
+    processing = buf[-1];
+    buf += 1;
+    int bits = buf[-1];
+    if (bits & 1)
+        flags64 |= 0x1000000;
+    if (bits & 2)
+        flags64 |= 0x100000000LL;
+    if (bits & 4)
+        flags64 |= 0x400000;
+    if (bits & 8)
+        flags64 |= 0x800000;
+    buf += 2;
+    return buf - start;
+}
+#endif
