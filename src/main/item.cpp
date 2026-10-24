@@ -362,6 +362,113 @@ int item::createNamedRandom(description *out, int maxValue, int kind, int level)
 }
 #endif
 
+#ifdef NONMATCHING
+// Blocked by tooling: the `%` operations need -mno-check-zero-division (see docs/decompiling.md).
+// A random drop for `level`: picks a category (0/1/2) and a base item, a prefix and a suffix among
+// those the level allows, builds the resource name from them and creates it. Always returns 0.
+int item::createRandomByDropLevel(description *out, short level, int unused)
+{
+    char name[0x100];
+    int useSuffix = 0;
+    int category, i, count, prefixCount, suffixCount, pick, itemPick, prefixIdx, suffixIdx;
+
+    int roll = syncRand() % 65536;
+    if (roll < 30000) {
+        category = 0;
+    } else if (roll > 0xEA5F) {
+        category = 2;
+        useSuffix = 1;
+    } else {
+        category = 1;
+    }
+    if (syncRand() % 65536 < 3000)
+        useSuffix = 1;
+
+    count = 0;
+    for (i = 0; itemTable[i].name; i++) {
+        if (itemTable[i].flags2 & 0x10000)
+            continue;
+        if (itemTable[i].category == category && level >= itemTable[i].level)
+            count++;
+    }
+    if (count == 0)
+        return 0;
+
+    prefixCount = 0;
+    for (i = 0; prefixTable[i].name; i++) {
+        if (level >= prefixTable[i].level)
+            prefixCount++;
+    }
+    suffixCount = 0;
+    for (i = 0; suffixTable[i].name; i++) {
+        if (level >= suffixTable[i].level)
+            suffixCount++;
+    }
+
+    description d;
+    itemPick = syncRand() % count;
+    pick = syncRand() % prefixCount;
+    for (prefixIdx = 0;; prefixIdx++) {
+        if (level < prefixTable[prefixIdx].level)
+            continue;
+        if (--pick < 0)
+            break;
+    }
+    pick = syncRand() % suffixCount;
+    for (suffixIdx = 0;; suffixIdx++) {
+        if (level < suffixTable[suffixIdx].level)
+            continue;
+        if (--pick < 0)
+            break;
+    }
+
+    for (i = 0;; i++) {
+        if (itemTable[i].flags2 & 0x10000)
+            continue;
+        if (itemTable[i].category != category)
+            continue;
+        if (level < itemTable[i].level)
+            continue;
+        if (--itemPick >= 0)
+            continue;
+        break;
+    }
+    itemTableEntry *e = &itemTable[i];
+    prefixEntry *p = &prefixTable[prefixIdx];
+    suffixEntry *s = &suffixTable[suffixIdx];
+    if (e->category == 2 && e->weaponKind == 6)
+        useSuffix = 0;
+
+    strcpy(name, e->name);
+    if ((e->flags2 & p->itemMask) || !p->itemMask) {
+        if (p->fileSuffix[e->category])
+            strcat(name, p->fileSuffix[e->category]);
+    }
+    if (useSuffix > 0) {
+        if (s->fileSuffix[e->category])
+            strcat(name, s->fileSuffix[e->category]);
+    }
+    create(name, &d, -1, 0);
+
+    if ((e->flags2 & p->itemMask) || !p->itemMask) {
+        if (p->fileSuffix[itemTable[i].category])
+            d.prefix = prefixIdx;
+    }
+    if (p->flagMask) {
+        if (e->flags & p->flagMask)
+            d.prefix = prefixIdx;
+        else
+            d.prefix = -1;
+    }
+    if (useSuffix > 0) {
+        if (s->fileSuffix[e->category])
+            d.suffix = suffixIdx;
+    }
+    *out = d;
+    return 0;
+}
+#endif
+
 float item::getDamageMultiplier(description *d)
 {
     return 1.0f;
@@ -593,27 +700,142 @@ void item::dropGold(Point3 pos, int amount)
 }
 #endif
 
+// Builds the prop that shows item `d` lying at `pos` (+ height up).
+static inline PhProp *makeItemProp(Point3 pos, float height, item::description *d)
+{
+    PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
+    if (p) {
+        Point3 off, at;
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = height;
+        at.x = pos.x + off.x;
+        at.y = pos.y;
+        at.z = pos.z + off.z;
+        new (p) PhProp(at, (char *)D_00454330, item::globalItem[item::getProxyMeshId(d)].name0,
+                       item::globalItem[item::getProxyMeshId(d)].name1, 1, 0x441, d, 1.0f);
+    }
+    return p;
+}
+
 #ifdef NONMATCHING
-// 1/93: retail keeps the +0.0 offset add (off lives in memory at sp+0x90, the sum
+// 2/93: retail keeps the +0.0 offset add (off lives in memory at sp+0x90, the sum
 // in a Point3 at sp+0x80) and 0x20 more stack; GCC folds the zero here.
 // Drop the item `name` as a prop at `pos`.
 void item::dropItem(Point3 pos, char *name)
 {
     description d;
-    Point3 off, at;
-    PhProp *p;
 
     create(name, &d, -1, 0);
-    p = (PhProp *)blockAlloc(sizeof(PhProp));
-    if (p) {
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 36.0f;
-        at.x = pos.x + off.x;
-        at.y = pos.y;
-        at.z = pos.z + off.z;
-        new (p) PhProp(at, (char *)D_00454330, globalItem[getProxyMeshId(&d)].name0,
-                       globalItem[getProxyMeshId(&d)].name1, 1, 0x441, &d, 1.0f);
+    makeItemProp(pos, 36.0f, &d);
+}
+#endif
+
+#ifdef NONMATCHING
+// Blocked by tooling: the unsigned `%` needs -mno-check-zero-division (see docs/decompiling.md).
+// What a dying monster leaves: up to three piles of gold, sometimes arrows or a potion, a
+// combineable item and a random (or named) item that is thrown out at `angle`. `quality` (0-9)
+// picks the row of the odds table; two or more players raise the gold and item odds.
+void item::dropTreasure(Point3 pos, int angle, float height, float scale, float goldScale, float goldChance,
+                        float quality, float itemChance, char *kind, int extra)
+{
+    static float tab[12][3] = {
+        {0.99f, 0.009f, 0.001f}, {0.9f, 0.09f, 0.01f}, {0.7f, 0.26f, 0.04f}, {0.5f, 0.43f, 0.07f},
+        {0.3f, 0.6f, 0.1f},      {0.2f, 0.6f, 0.2f},   {0.1f, 0.5f, 0.4f},   {0.0f, 0.3f, 0.7f},
+        {0.0f, 0.1f, 0.9f},      {0.0f, 0.0f, 1.0f},   {0.0f, 0.0f, 1.0f},   {0.0f, 0.0f, 1.0f},
+    };
+    int row, count, i;
+    float t, bad, normal, mult;
+
+    if (nmPlayers >= 2) {
+        goldChance = goldChance * 1.5;
+        goldScale += goldScale;
+        itemChance += itemChance;
+    }
+    if (quality < 0.0f)
+        quality = 0.0f;
+    if (quality > 9.0f)
+        quality = 9.0f;
+    row = (int)quality;
+    t = quality - row;
+    bad = tab[row][0] * (1.0f - t) + tab[row + 1][0] * t;
+    normal = tab[row][1] * (1.0f - t) + tab[row + 1][1] * t;
+    mult = 1.0f;
+    {
+        float r = syncRand() * 0.0000152587890625f;
+        if (r < bad)
+            mult = 0.5f;
+        if (bad + normal < r)
+            mult = 3.0f;
+    }
+
+    {
+        int roll = syncRand();
+        count = 1;
+        if (roll > 0xEE47)
+            count = roll > 0xF9FF ? 3 : 2;
+    }
+    goldScale *= gameTreasureRamp();
+    goldChance *= 65536.0f;
+    for (i = count; i > 0; i--) {
+        if (syncRand() < goldChance)
+            dropGold(pos, (int)((syncRand() % 40 + 40) * goldScale * D_0047FA00));
+    }
+
+    if ((nmPlayers - 1) * D_0047FA04 + 0.125f > 0.0f && syncRand() < ((nmPlayers - 1) * D_0047FA04 + 0.125f) * 65536.0f) {
+        description d;
+        if (syncRand() < 8000)
+            create((char *)D_00483218, &d, -1, 0);
+        else
+            makeRandomPotion(&d);
+        makeItemProp(pos, height, &d);
+    }
+
+    if (syncRand() < D_0047FA08) {
+        description d;
+        if (kind == 0) {
+            if (!createRandomCombineableItem(&d, (short)(int)worldDifficulty, 0))
+                return;
+        } else {
+            if (!createRandomCombineableItem(&d, (short)(int)worldDifficulty, kind))
+                return;
+        }
+        makeItemProp(pos, height, &d);
+    }
+
+    if (syncRand() < itemChance * 65536.0f) {
+        description d;
+        float ramp = gameItemTreasureRamp();
+        float level = mult * (syncRand() * 0.0000152587890625f * D_0047FA0C + D_0047FA10) * (ramp * 200.0f);
+        int r = syncRand();
+        int category, ok;
+        if (r < D_0047FA14)
+            level = level * 3.0f;
+        else if (r < D_0047FA18)
+            level = level + level;
+        category = 0;
+        if ((unsigned)syncRand() >= 0x7530) {
+            category = 1;
+            if (syncRand() > 0xEA5F)
+                category = 2;
+        }
+        if (syncRand() < D_0047FA1C || extra != 0)
+            ok = createNamedRandom(&d, (int)level * 7, category, (int)worldDifficulty);
+        else
+            ok = createRandom(&d, (int)level, category, -1, (int)worldDifficulty);
+        if (ok) {
+            PhProp *p = makeItemProp(pos, height, &d);
+            if (p) {
+                int a = (syncRand() & 0x3FFF) - 0x2000 + angle;
+                Point3 v;
+                v.x = icos(a);
+                v.y = isin(a);
+                v.z = 0.0f;
+                p->velX = v.x * 24.0f * scale;
+                p->velY = v.y * 24.0f * scale;
+                p->initStuff(0x441);
+            }
+        }
     }
 }
 #endif

@@ -152,15 +152,21 @@ namespace item {
     // Magic prefix (0x28 bytes) and suffix (0x14 bytes) table rows; only the text key is known.
     struct prefixEntry {
         char *name;             // 0x00
-        char pad04[2];
+        short level;            // 0x04: lowest drop level
         signed char picVariantA; // 0x06: picture variant digit
         signed char picVariantB; // 0x07: picture variant digit (armor)
         signed char picVariantC; // 0x08: picture variant digit (enchanted weapons)
-        char pad09[0x1F];
+        char pad09[3];
+        char *fileSuffix[3];    // 0x0C: text appended to the item's resource name, per category (0: none)
+        long long itemMask;     // 0x18: flags2 bits an item needs (0: any item)
+        int flagMask;           // 0x20: flags bits an item needs (0: no condition)
+        char pad24[4];
     };
     struct suffixEntry {
         char *name;             // 0x00
-        char pad04[0x10];
+        short level;            // 0x04: lowest drop level
+        char pad06[2];
+        char *fileSuffix[3];    // 0x08: as in prefixEntry
     };
     extern prefixEntry prefixTable[];
     extern suffixEntry suffixTable[];
@@ -203,12 +209,15 @@ namespace item {
     void setupHalo(description *d, float size);
     void dropItem(Point3 pos, char *name);
     void dropGold(Point3 pos, int amount);
+    void dropTreasure(Point3 pos, int angle, float height, float scale, float goldScale, float goldChance,
+                      float quality, float itemChance, char *kind, int extra);
     int findAndStripGender(unsigned short *s);
     unsigned short *getAttributeName(int id, char *key);
     extern int undEnable;       // 2 once an "und " prefix has been used
     void makeRandomPotion(description *d);
-    void createRandom(description *d, int level, int a, int b, int c);
+    int createRandom(description *d, int level, int a, int b, int c);
     int createNamedRandom(description *out, int maxValue, int kind, int level);
+    int createRandomByDropLevel(description *out, short level, int unused);
     int createRandomCombineableItem(description *d, short maxLevel, char *kind);
     void createUniqueRandom(list *l, int level, int unused, int c);
     void pack(description *d);
@@ -244,6 +253,7 @@ inline int syncRand()
 int ustrlen(unsigned short *s);
 
 extern "C" int atoi(const char *);
+extern "C" char *strcat(char *, const char *);
 extern "C" char *strchr(const char *, int);
 extern "C" char *strstr(const char *, const char *);
 extern "C" int sscanf(const char *, const char *, ...);
@@ -344,9 +354,7 @@ inline void scaleTo(Point3 *out, const Point3 *in, float s)
 // getEnchantmentValue, inlined into setupHalo.
 inline int enchantLevel(item::description *d)
 {
-    if (d->flags & (1LL << 33))
-        return 7;
-    return 0;
+    return (d->flags & (1LL << 33)) ? 7 : 0;
 }
 
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
@@ -365,6 +373,17 @@ extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)
 extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
 extern const float D_0047FB10;  // createNamedRandom: powf exponent
+// dropTreasure: probabilities, as multiples of 1/65536 for comparing with a 16-bit roll
+extern const float D_0047FA00;  // gold amount scale
+extern const float D_0047FA04;  // per extra player: more potion drops
+extern const float D_0047FA08;  // 1%: chance of a combineable drop
+extern const float D_0047FA0C, D_0047FA10;  // item quality roll: r * 0.4 + 0.8
+extern const float D_0047FA14;  // quality tripled below this roll
+extern const float D_0047FA18;  // quality doubled below this roll
+extern const float D_0047FA1C;  // chance of a named item
+extern const char D_00483218[];  // "arrows"
+float gameTreasureRamp();
+float gameItemTreasureRamp();
 extern const char D_00483250[];  // "potion"
 extern const float D_0047FB44; // 10.0f / 13.0f (getWeight)
 extern const float D_0047FB48;  // 0.01f (getWeight)
