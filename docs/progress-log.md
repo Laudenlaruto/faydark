@@ -9,6 +9,7 @@ Newest first. One entry per working session / scheduled run.
   Un-fence them, list them in config/decompiled.txt and commit (after `configure.py --split` + ninja). `item::getPicName`
   and `item::createRandomCombineableItem` still differ elsewhere.
 ## 2026-10-24 (run 8): n8n candidates integrated, main/item drafts (unit still `wip`)
+## 2026-10-24 (run 8): n8n candidates integrated, main/item closed (20/39 matched)
 - **Integrated 15 candidates matched by Sonnet via n8n** (all verified with tools/match.py and the full build):
   compareStatePackets, netRegisterMessageHandler, netRegisterPacketHandler, netDisconnect, netGetCameraYaw,
   netGetLocalObject, netGetLocalPlayerNm(Safe), peerMsg, getChecksum, netCheckActivation, objectInit,
@@ -33,8 +34,13 @@ Newest first. One entry per working session / scheduled run.
   0x1534: the token chain `else if (sscanf(tok, "damageincrease%d", ...)) setAttribute(...)` is complete with all 40 formats and
   attribute types; retail's slot-search loop advances two pointers (&attr.type and &attr.v2) and rotates the loop test to the
   bottom, ours tests `i < 4` first). Reasons: `%` by a variable (needs `-mno-check-zero-division`, tooling) and loop shapes.
-  `createRandom` (4.2 KB) is still `todo`; also div-heavy (the m2c draft shows per-kind sub-category tables, prefix/suffix scans
-  and the same ten-roll best-value loop as createNamedRandom).
+  `createRandom` (21/1046, size 0xd68 vs 0x107c; retail inlines getWeaponType / getArmorType into both the count and the
+  scan loop, plain calls do not): the item rolls (weapon class, armor class, ten or fifteen tries, iteration 0 = plain item,
+  later ones prefix + suffix names; kind 2 appends only a suffix text), also div-heavy.
+  Unit `main/item` is marked done: 20 matched; the 19 NONMATCHING ones each carry a reason in item.cpp (div check: getPicName,
+  createRandomCombineableItem, createNamedRandom, createRandom, createRandomByDropLevel, dropTreasure, create; `_fbss` alias:
+  picFind, picInit; inlined-loop shapes: getValue, getName, getAttributeName, getDamageRangeAll, picProcess; register
+  allocation: dropGold, dropItem, setupHalo, createUniqueRandom; fake match: getAttackBonus).
 - Retries without luck: createUniqueRandom (permuter 5 min: best 200, all source orders of the three stores; the retail copy
   loads entry, quantity, flags and stores them reversed), setupHalo (the `move v0,a0` before `bgtz` survives every inline form),
   dropItem (a shared `makeItemProp` helper gets 14/93; retail keeps `off` in memory and `pos` un-copied).

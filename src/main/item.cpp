@@ -469,6 +469,222 @@ int item::createRandomByDropLevel(description *out, short level, int unused)
 }
 #endif
 
+// Gives a non-potion item that is worth more than 0x4B0 a bonus attribute 14 (value-scaled, at most 50).
+static inline void addValueBonus(item::description *d, int value, float exponent)
+{
+    int steps = value - 0x4B0;
+    if (steps < 0)
+        steps = 0;
+    steps /= 2000;
+    int bonus = (int)powf(steps, exponent) * 2 + 1;
+    if (bonus > 0x32)
+        bonus = 0x32;
+    for (int n = 0; n < 4; n++) {
+        if (d->attributes[n].type == -1 || d->attributes[n].type == 0xE) {
+            d->attributes[n].type = 0xE;
+            d->attributes[n].value = bonus;
+            d->attributes[n].v1 = 0;
+            d->attributes[n].v2 = 0;
+            break;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// Blocked by tooling: the `%` operations need -mno-check-zero-division (see docs/decompiling.md).
+// The general drop generator: of ten random rolls (15 for weapons) picks the best-valued item that
+// doesn't exceed `maxValue`. A roll takes a random base item of `kind` (0 weapon, 1 armor, 2
+// jewelry, -1 any) allowed at `level`, plus (from the second roll on) every allowed prefix and a
+// random suffix that `suffixMode` (-1: random) permits; the resource name is the base name with
+// the prefix / suffix texts appended. The kind-2 roll appends a suffix text only.
+int item::createRandom(description *out, int maxValue, int kind, int suffixMode, int level)
+{
+    char nameJewel[0x100];
+    char nameOther[0x100];
+    int tries, iter, best;
+    int flagA = 0, flagB = 0;
+    int pickWeapon = -1, pickArmor = -1;
+    int count, prefixCount, suffixCount, pick, suffixIdx, i, p, n;
+
+    n = 0;
+    for (i = 0; i < nmPlayers; i++) {
+        if (player[i].charClass == 4)
+            n++;
+    }
+    float share = (float)n / (float)nmPlayers;
+    if (kind == 1) {
+        if ((int)(share * 65536.0f) < (int)((unsigned)syncRand() % 65535))
+            flagB = 1;
+        else if (share > 0.0f)
+            flagA = !((unsigned)syncRand() % 65535 > 0xBFFF);
+    }
+    if (kind == 0) {
+        float f = syncRand() * 0.0000152587890625f;
+        pickWeapon = 0;
+        if (!(f < D_0047FB14)) {
+            pickWeapon = 2;
+            if (f < D_0047FB18)
+                pickWeapon = 1;
+        }
+    } else if (kind == 1) {
+        float f = syncRand() * 0.0000152587890625f;
+        pickArmor = 0;
+        if (!(f < D_0047FB1C)) {
+            pickArmor = 1;
+            if (!(f < D_0047FB20)) {
+                pickArmor = 2;
+                if (!(f < D_0047FB24)) {
+                    pickArmor = 3;
+                    if (!(f < D_0047FB28)) {
+                        pickArmor = 4;
+                        if (!(f < D_0047FB2C))
+                            pickArmor = 5;
+                    }
+                }
+            }
+        }
+    }
+
+    count = 0;
+    for (i = 0; itemTable[i].name; i++) {
+        itemTableEntry *e = &itemTable[i];
+        if (e->flags2 & 0x10000)
+            continue;
+        if (kind != -1 && e->category != kind)
+            continue;
+        if (level < e->level)
+            continue;
+        if (e->flags2 & (0x8000LL << 20))
+            continue;
+        if (flagA && e->category == 1 && !(e->flags2 & 0x80000) && !strstr(e->name, D_00483258))
+            continue;
+        if (flagB && e->category == 1 && (e->flags2 & 0x80000))
+            continue;
+        if (e->category == 0 && getWeaponType(e) != pickWeapon)
+            continue;
+        if (e->category == 1 && getArmorType(e) != pickArmor)
+            continue;
+        count++;
+    }
+    if (count == 0)
+        return 0;
+
+    if (suffixMode == -1) {
+        if (kind == 2)
+            suffixMode = 1;
+        else if (syncRand() % 65536 < 6500)
+            suffixMode = 1;
+    }
+    prefixCount = 0;
+    for (i = 0; prefixTable[i].name; i++) {
+        if (level >= prefixTable[i].level)
+            prefixCount++;
+    }
+    suffixCount = 0;
+    for (i = 0; suffixTable[i].name; i++)
+        suffixCount++;
+
+    tries = kind == 0 ? 15 : 10;
+    best = -1;
+    for (iter = 0; iter < tries; iter++) {
+        description cur;
+        itemTableEntry *e;
+
+        pick = syncRand() % count;
+        for (i = 0;; i++) {
+            e = &itemTable[i];
+            if (e->flags2 & 0x10000)
+                continue;
+            if (kind != -1 && e->category != kind)
+                continue;
+            if (level < e->level)
+                continue;
+            if (e->flags2 & (0x8000LL << 20))
+                continue;
+            if (flagA && e->category == 1 && !(e->flags2 & 0x80000) && !strstr(e->name, D_00483258))
+                continue;
+            if (e->category == 0 && getWeaponType(e) != pickWeapon)
+                continue;
+            if (e->category == 1 && getArmorType(e) != pickArmor)
+                continue;
+            if (flagB && e->category == 1 && (e->flags2 & 0x80000))
+                continue;
+            if (--pick >= 0)
+                continue;
+            break;
+        }
+        suffixIdx = syncRand() % suffixCount;
+        while (level < suffixTable[suffixIdx].level)
+            suffixIdx = syncRand() % suffixCount;
+        suffixEntry *s = &suffixTable[suffixIdx];
+        char *suffixText = s->fileSuffix[e->category];
+
+        if (kind == 2) {
+            strcpy(nameJewel, e->name);
+            if (suffixMode > 0 && suffixText && !strstr(e->name, D_00483250))
+                strcat(nameJewel, suffixText);
+            else
+                strcat(nameJewel, suffixTable[0].fileSuffix[e->category]);
+            create(nameJewel, &cur, -1, 0);
+            cur.prefix = -1;
+            if (suffixMode > 0 && suffixText && !strstr(e->name, D_00483250))
+                cur.suffix = suffixIdx;
+            else
+                cur.suffix = 0;
+            int value = getValue(&cur);
+            if (!strstr(e->name, D_00483250))
+                addValueBonus(&cur, value, D_0047FB30);
+            if (value >= best && value <= maxValue) {
+                *out = cur;
+                best = value;
+            }
+        } else {
+            for (p = 0; p < prefixCount; p++) {
+                prefixEntry *pe = &prefixTable[p];
+                if (level < pe->level)
+                    continue;
+                strcpy(nameOther, e->name);
+                if (iter != 0) {
+                    if ((e->flags2 & pe->itemMask) || !pe->itemMask) {
+                        if (pe->fileSuffix[e->category])
+                            strcat(nameOther, pe->fileSuffix[e->category]);
+                    }
+                    if (suffixMode > 0 && suffixText && !strstr(e->name, D_00483250))
+                        strcat(nameOther, suffixText);
+                }
+                create(nameOther, &cur, -1, 0);
+                if (iter != 0) {
+                    if (((e->flags2 & pe->itemMask) || !pe->itemMask) && pe->fileSuffix[e->category])
+                        cur.prefix = p;
+                    if (pe->flagMask) {
+                        if (e->flags & pe->flagMask)
+                            cur.prefix = p;
+                        else
+                            cur.prefix = -1;
+                    }
+                    if (suffixMode > 0 && suffixText && !strstr(e->name, D_00483250))
+                        cur.suffix = suffixIdx;
+                }
+                int value = getValue(&cur);
+                if (!strstr(e->name, D_00483250))
+                    addValueBonus(&cur, value, D_0047FB34);
+                if (value >= best && value <= maxValue) {
+                    *out = cur;
+                    best = value;
+                }
+            }
+        }
+    }
+    if (best < 0)
+        return 0;
+    int rarity = (int)((out->entry->flags2 >> 11) & 0x1F);
+    if (rarity > 0)
+        rarity = syncRand() % rarity;
+    out->flags = (out->flags & 0xFFFF07FF) | ((long long)rarity << 11);
+    return 1;
+}
+#endif
+
 float item::getDamageMultiplier(description *d)
 {
     return 1.0f;

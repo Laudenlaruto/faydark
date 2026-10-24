@@ -215,7 +215,7 @@ namespace item {
     unsigned short *getAttributeName(int id, char *key);
     extern int undEnable;       // 2 once an "und " prefix has been used
     void makeRandomPotion(description *d);
-    int createRandom(description *d, int level, int a, int b, int c);
+    int createRandom(description *out, int maxValue, int kind, int suffixMode, int level);
     int createNamedRandom(description *out, int maxValue, int kind, int level);
     int createRandomByDropLevel(description *out, short level, int unused);
     int createRandomCombineableItem(description *d, short maxLevel, char *kind);
@@ -417,6 +417,10 @@ extern const float D_0047FB04;  // 0.01f (getArmorBonus)
 extern const float D_0047FB08;  // 0.01f (getAttackBonus)
 extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
 extern const float D_0047FB10;  // createNamedRandom: powf exponent
+// createRandom: rolls (multiples of 1/65536 scaled to 0..1) choosing the weapon / armor class
+extern const float D_0047FB14, D_0047FB18;                                // weapon class 0 / 2 / 1
+extern const float D_0047FB1C, D_0047FB20, D_0047FB24, D_0047FB28, D_0047FB2C;  // armor class 0..5
+extern const float D_0047FB30, D_0047FB34;                                // powf exponents (kind 2 / others)
 // dropTreasure: probabilities, as multiples of 1/65536 for comparing with a 16-bit roll
 extern const float D_0047FA00;  // gold amount scale
 extern const float D_0047FA04;  // per extra player: more potion drops
