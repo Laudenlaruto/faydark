@@ -122,6 +122,7 @@ getClosestLivingPlayer__FG6Point3f            src/main/creature.cpp
 isBoss__FP10GameObject                        src/main/creature.cpp
 runStandardGlow__8Creature              src/main/creature.cpp
 msg_hurt__8CreaturefP10GameObjecti      src/main/creature.cpp
+runSpells__8CreatureG6Point3            src/main/creature.cpp
 lightGetAmbient__FPs                          src/main/light.cpp
 lightSetSceneLights__FG6Point3iiiiiiiii       src/main/light.cpp
 lightPushSceneLights__FG6Point3iiiiiiiii      src/main/light.cpp

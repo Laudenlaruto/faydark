@@ -33,7 +33,7 @@ void Creature::move(Point3 delta)
 int Creature::turnToFaceEnemy()
 {
     if (enemies.first)
-        turnToFace(0, enemies.first->object->pos);
+        turnToFace(0, ((GameObject *)enemies.first->object)->pos);
     return 0;
 }
 
@@ -148,7 +148,7 @@ void Creature::confuse(int duration)
 int Creature::enemyInZone(float radius, short zone)
 {
     if (enemies.first)
-        return objectInZone(enemies.first->object, radius, zone) != 0;
+        return objectInZone(firstEnemy(), radius, zone) != 0;
     return 0;
 }
 
@@ -221,7 +221,7 @@ int Creature::steerAndRouteToEnemy()
     if (!enemies.first)
         setState(0);
     else
-        return steerAndRouteToPosition(enemies.first->object->pos);
+        return steerAndRouteToPosition(firstEnemy()->pos);
 }
 
 int Creature::smartWander()
@@ -704,7 +704,7 @@ float Creature::pathIsClear(Point3 from, short ang, float dist)
 int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los)
 {
     if (enemies.first) {
-        Point3 t = enemies.first->object->pos;
+        Point3 t = firstEnemy()->pos;
         if (lead != 0) {
             Creature *e = (Creature *)enemies.first->object;
             if (e->flags & 0x20) {
@@ -727,7 +727,7 @@ int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float 
             float dx = p->x - t.x;
             float dy = p->y - t.y;
             float dist = sqrtf(dx * dx + dy * dy);
-            float er = enemies.first->object->radius;
+            float er = firstEnemy()->radius;
             if (dist < maxR + er && minR - er <= dist) {
                 Point3 from = *p;
                 from.z += height * 0.5f;
@@ -831,6 +831,14 @@ int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, f
 }
 #endif
 
+void Creature::runSpells(Point3 p)
+{
+    for (ListSafeIterator it(&spells, 0); it.back; it.next()) {
+        Spell *s = (Spell *)it.back->object;
+        s->run(p, heading);
+    }
+}
+
 void Creature::msg_hurt(float damage, GameObject *from, int kind)
 {
     if (processing == 0) {
@@ -844,7 +852,7 @@ void Creature::msg_hurt(float damage, GameObject *from, int kind)
                 if (o->flags & 0x80) {
                     ListNode *n = ((LinkedObject *)o)->link;
                     if (n)
-                        o = n->object;
+                        o = (GameObject *)n->object;
                 }
                 if (o)
                     listOnewayLink(&hurtBy, &o->list00, o);

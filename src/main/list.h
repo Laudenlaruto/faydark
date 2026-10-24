@@ -10,9 +10,13 @@ struct __listNode {
     short flag;             // 0x10
     short pad12;
 };
+typedef __listNode ListNode;
 
 struct ListHead {
     __listNode *first;
+
+    ListHead() {}                       // what the original initialised is not known yet
+    ListHead(const ListHead &other);    // __8ListHeadRC8ListHead: not a plain copy
 };
 
 struct ListObject {
@@ -30,10 +34,11 @@ struct ListSafeIterator {
     short flag;                 // 0x10
     short pad12;
     unsigned skip;              // 0x14
+    int pad18[2];               // 0x18: not touched by the member functions (the object is 0x20 bytes)
 
     ListSafeIterator(ListHead *head, int skip);
     ~ListSafeIterator();
-    void next();
+    void next() throw();        // callers need no cleanup region around it
 };
 
 extern __listNode *freeNodes;

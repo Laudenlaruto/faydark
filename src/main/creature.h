@@ -8,6 +8,7 @@
 #define CREATURE_H
 
 #include "item.h"
+#include "list.h"
 
 struct AnimationState;
 struct _modelHeader;
@@ -24,24 +25,12 @@ public:
     int operator!=(const type_info &) const;
 };
 
-struct ListNode;
+struct Point3;
 class Spell {
 public:
     char pad00[0x14];
-    virtual void end(int how);  // vtable slot 0x08
-};
-
-struct ListNode {
-    ListNode *next;             // 0x00
-    char pad04[0xC - 4];
-    GameObject *object;         // 0x0C
-};
-
-struct ListHead {
-    ListNode *first;
-
-    ListHead() {}                       // what the original initialised is not known yet
-    ListHead(const ListHead &other);    // __8ListHeadRC8ListHead: not a plain copy
+    virtual void end(int how);                          // vtable slot 0x08
+    virtual void run(Point3 p, short heading) throw();  // vtable slot 0x10: Creature::runSpells calls it
 };
 
 struct AnimEvent {
@@ -206,6 +195,7 @@ public:
     ListHead spells;            // 0x378
     int hasDialog;              // 0x37C
 
+    GameObject *firstEnemy() { return (GameObject *)enemies.first->object; }
     void initMiniboss();
     void msg_hurt(float damage, GameObject *from, int kind);
     const char *getMinibossName();
@@ -239,6 +229,7 @@ public:
     void msg_trigger(int id);
     void setActiveChunks();
     void addSpell(Spell *spell);
+    void runSpells(Point3 p);
     int isEnemy(GameObject *o);
     int objectActivationCheck(int range);
     Spell *checkIfSpellIsRunning(const type_info &t);
@@ -338,12 +329,10 @@ namespace creature {
     void wakeMonsters();
     int numInRegion(Point3 p, float r);
 }
-void listDestroy(ListHead *l);
 int scriptStart(char *name);
 void animSetToEnd(AnimationState *a);
 void objectAddToDeleteList(GameObject *o);
 
-void listOnewayLink(ListHead *head, ListHead *node, void *owner);
 long long modelGetActiveChunks(_modelHeader *m, int set);
 int DLG_SetMutex();
 
