@@ -13,6 +13,9 @@ Newest first. One entry per working session / scheduled run.
   test, ours hoists the `lwc1`), `alternateEnemyInZone` (205/315, float register order), `RandomTeleportSpell` (178/188 identical:
   start.y/start.z swap $f1/$f2, rasolve partial), `slideBack` (207/231, particle-loop registers), `pathIsClearForRadius`
   (retail = three inlined probes with non-shared stack slots; an `inline` helper got closer in size but not in slots).
+- Also drafted (NONMATCHING, committed): `steerToPosition` (144/184; fields `moveSpeed` 0xB0 and `steer` 0xF8... i.e.
+  Point3 at 0x2F8 added; retail presets v0 = 1 for the shared `return 1` exit and emits min.s with swapped operands) and
+  `msg_load` (92/163, untuned; adds the virtuals `vfnC0`/`vfnC8` at vtable 0xC0/0xC8 to GameObject).
 - Not attempted (need class infrastructure or too large): `~Creature`/`Creature::Creature` (member objects `AnimationState`,
   `FxCreatureState`), `msg_save/msg_load` (animation-slot lookup at 0x108+slot*0x20 overlaps the `animation` array in the
   header), `msg_getPokeName` (typeid, rsqrt), the 1-5 KB functions.
