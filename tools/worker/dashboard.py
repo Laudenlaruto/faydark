@@ -183,7 +183,8 @@ def farm():
     try:
         for mangled, e in json.loads((base / "results.json").read_text()).items():
             results.append({"function": mangled, **{k: e.get(k) for k in (
-                "pretty", "src", "aligned", "same_size", "status", "base_score", "best_score", "last_run", "applied", "detail")}})
+                "pretty", "src", "aligned", "same_size", "status", "base_score", "best_score", "last_run", "applied", "detail",
+                "regalloc")}})
     except (OSError, ValueError):
         pass
     results.sort(key=lambda r: -(r["last_run"] or 0))

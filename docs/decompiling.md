@@ -124,6 +124,33 @@ String literals stay in the disassembled data for now and are referenced as
 `extern const char D_xxxxxxxx[];` with the text in a comment; they move into
 the source once a whole unit is done and its data is split out.
 
+## Register allocation: asking the compiler (`tools/regalloc/rasolve.py`)
+
+`.venv/bin/python tools/regalloc/rasolve.py <src> <mangled>` runs the real ee-gcc under
+gdb (its cc1plus keeps symbols and stabs) and changes the order in which its local and
+global allocators hand out registers, looking for the allocation that reproduces retail.
+The knobs never go into the build: they tell you *what* the original allocation was.
+Verdicts (the permuter farm records them too, `regalloc` in build/permute-farm/results.json):
+
+- **exact**: an allocation order alone gives retail's bytes. The report names the
+  variables and the registers they must end up in: change the source so GCC ranks them
+  that way (table below).
+- **partial**: registers explain part of the gap; fix the rest (order, structure) first.
+- **none**: no allocation change helps: stop renaming and reordering variables, the
+  difference is in statement order, structure, types or a missing inline.
+
+How GCC 2.96 ranks pseudos (local: `qty_compare`, global: `allocno_compare`): roughly
+`log2(refs) * refs / live length`, higher first; ties go to the pseudo created first
+(parameters, then variables in order of first appearance). Levers in C:
+
+| To give a variable an earlier choice | To give it a later one |
+|---|---|
+| use it more, or shorten its life (declare/compute it next to its uses) | reuse a long-lived variable for it, or extend its life |
+| a dedicated short-lived temporary (`int t = a + b; f(t);`) | fold it into the expression (`f(a + b)`) |
+| declare / first use it before the competing variable | declare / first use it after |
+
+Every change is plain code (no fake-match constructs); check it with tools/match.py.
+
 ## Fake matches (not allowed)
 
 A match has to come from source a programmer would plausibly have written: that

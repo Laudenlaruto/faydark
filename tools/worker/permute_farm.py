@@ -12,6 +12,9 @@ the permuter is for, and what an agent wastes compiles on. Each round:
   2. skips drafts tried before unless their source changed (or 7 days passed);
   3. runs tools/permute.py on each (--per-function minutes) until --budget minutes
      are used or the agent starts a run;
+  3b. for same-size drafts, first asks the real compiler whether register
+     allocation alone explains the gap (tools/regalloc/rasolve.py): exact,
+     partial or none, recorded with the variables involved;
   4. reduces the best result with tools/minimize_perm.py: an exact match becomes
      `clean` (plain code, ready to apply) or `fake` / `permissive` (needs a trick:
      record a FAKEMATCH note); a closer non-match becomes `improved-clean` (apply it:
@@ -137,6 +140,24 @@ def apply_match(src: Path, mangled: str, pretty: str, body: str, summary: str) -
     return "applied" if c.returncode == 0 else "commit failed: " + c.stderr[-200:]
 
 
+def regalloc_verdict(src: Path, mangled: str, aligned: int, total: int) -> dict:
+    """Ask the real compiler (tools/regalloc/rasolve.py) whether register allocation
+    alone explains the gap: exact (an allocation reproduces retail), partial (it
+    closes part of it), none (the difference is elsewhere: order, structure)."""
+    out = ROOT / "build" / "regalloc" / f"{re.sub(r'[^\w.]', '_', mangled)[:120]}.json"
+    out.unlink(missing_ok=True)
+    r = subprocess.run(["timeout", "900", PY, "tools/regalloc/rasolve.py", str(src), mangled, "-j", "8", "--depth", "2"],
+                       cwd=ROOT, capture_output=True, text=True)
+    if not out.exists():
+        return {"verdict": "unknown", "detail": (r.stdout + r.stderr).strip().splitlines()[-1:][0][:200]
+                if (r.stdout + r.stderr).strip() else "no result"}
+    res = json.loads(out.read_text())
+    b = [int(x) for x in res["best"].split("/")]
+    verdict = "exact" if res["match"] else "partial" if b[0] * total > aligned * b[1] else "none"
+    return {"verdict": verdict, "best": res["best"], "explanation": res["explanation"],
+            "register_changes": res["register_changes"]}
+
+
 def agent_running() -> bool:
     # inside the worker container host pids aren't visible: the lock file is the signal
     # (agent-run.sh removes it on exit; the cron wrapper checks the pid before a round)
@@ -250,6 +271,10 @@ def main():
             print("the agent is starting (or could): stopping", flush=True)
             break
         h = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
+        ra = None
+        if same:  # same size: maybe only registers differ; ask the compiler first
+            ra = regalloc_verdict(src, mangled, al, tot)
+            print(f"registers {pretty}: {ra['verdict']}" + (f" ({ra.get('best')})" if ra.get("best") else ""), flush=True)
         print(f"permuting {pretty} ({al}/{tot} aligned, {'same size' if same else 'size differs'})", flush=True)
         perm = ROOT / "build" / "permute" / mangled
         subprocess.run(["rm", "-rf", str(perm)])
@@ -257,6 +282,8 @@ def main():
                             f"-j{a.j}", "--stop-on-zero"], cwd=ROOT, capture_output=True, text=True)
         entry = {"src": str(src), "pretty": pretty, "aligned": f"{al}/{tot}", "same_size": same, "hash": h,
                  "last_run": time.time(), "best_score": best_score(perm), "status": "none"}
+        if ra:
+            entry["regalloc"] = ra
         log = (r.stdout + r.stderr).replace("\r", "\n")
         base = re.search(r"base score = (\d+)", log)
         entry["base_score"] = int(base.group(1)) if base else None

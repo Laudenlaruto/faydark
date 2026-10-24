@@ -343,7 +343,8 @@ function renderFarm(f, now) {
   $("farm-counts").innerHTML = order.filter((k) => f.counts[k]).map((k) =>
     `<span class="chip" title="${FARM_STATUS[k][2]}"><span class="dot ${FARM_STATUS[k][0]}"></span>${FARM_STATUS[k][1]} <b>${f.counts[k]}</b></span>`).join("")
     || `<span class="empty">no results yet</span>`;
-  $("farm-results").innerHTML = f.results.length ? `<tr><th>Draft</th><th class="num">Aligned</th><th>Outcome</th><th class="num">Score</th><th class="num">Tried</th></tr>` +
+  const RA = { exact: ["good", "registers: exact"], partial: ["warning", "registers: partly"], none: ["", "not registers"], unknown: ["", "registers: ?"] };
+  $("farm-results").innerHTML = f.results.length ? `<tr><th>Draft</th><th class="num">Aligned</th><th>Outcome</th><th>Registers</th><th class="num">Score</th><th class="num">Tried</th></tr>` +
     f.results.map((r) => {
       const key = r.applied === "applied" ? "applied" : r.status;
       const s = FARM_STATUS[key] || ["", key, ""];
@@ -351,6 +352,7 @@ function renderFarm(f, now) {
       return `<tr><td class="wrapword"><span class="mono">${esc(r.pretty || r.function)}</span><div class="muted" style="font-size:11px">${esc(r.src || "")}</div></td>
         <td class="num">${esc(r.aligned || "–")}${r.same_size ? "" : `<div class="muted" style="font-size:11px">size differs</div>`}</td>
         <td><span class="status-tag" title="${esc(s[2] + why)}"><span class="dot ${s[0]}"></span>${s[1]}</span></td>
+        <td>${r.regalloc ? `<span class="status-tag" title="${esc([...(r.regalloc.explanation || []), ...(r.regalloc.register_changes || [])].join("\n") || r.regalloc.detail || "")}"><span class="dot ${(RA[r.regalloc.verdict] || RA.unknown)[0]}"></span>${(RA[r.regalloc.verdict] || RA.unknown)[1]}${r.regalloc.best ? " · " + esc(r.regalloc.best) : ""}</span>` : `<span class="muted">–</span>`}</td>
         <td class="num">${r.base_score ?? "–"} → ${r.best_score ?? "–"}</td>
         <td class="num muted">${r.last_run ? fmtTime(r.last_run) : "–"}</td></tr>`;
     }).join("") : `<tr><td class="empty">no results yet</td></tr>`;
