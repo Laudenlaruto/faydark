@@ -96,7 +96,7 @@ def run_one(src: Path, label: str, cflags: str) -> dict:
     WORK.mkdir(parents=True, exist_ok=True)
     copy = WORK / f"{src.stem}__{vid}.cpp"
     copy.write_text(text)
-    env = dict(os.environ, EE_CFLAGS=cflags)
+    env = dict(os.environ, EE_CFLAGS=cflags, EE_FLAGS_FOR=str(src))  # plus the file's config/cflags.txt flags
     try:
         r = subprocess.run([PY, "tools/match.py", str(copy)], cwd=ROOT, env=env,
                            capture_output=True, text=True, timeout=900)

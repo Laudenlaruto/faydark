@@ -20,7 +20,8 @@ Steps:
      delay-slot filling and macro expansion as the original build)
 
 Flags: EE_CFLAGS (default: the retail build's), plus the file's line in
-config/cflags.txt, plus any given on the command line.
+config/cflags.txt (for a copy, EE_FLAGS_FOR names the original), plus any given
+on the command line.
 
 Writes <outdir>/<mangled>.o for each function and <outdir>/index.json.
 """
@@ -130,7 +131,9 @@ def main():
         sys.exit(__doc__)
     src, outdir = Path(sys.argv[1]), Path(sys.argv[2])
     extra = sys.argv[3:]
-    cflags = shlex.split(os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)) + file_flags(src) + extra
+    # a copy of a source file (candidate service, flag audit) gets the original's flags
+    flags_src = Path(os.environ["EE_FLAGS_FOR"]) if os.environ.get("EE_FLAGS_FOR") else src
+    cflags = shlex.split(os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)) + file_flags(flags_src) + extra
     outdir.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"\W", "_", src.stem)
 

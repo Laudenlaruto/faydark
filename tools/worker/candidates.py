@@ -32,6 +32,7 @@ import argparse
 import difflib
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -303,7 +304,8 @@ def check(name: str, code: str, src_rel: str | None):
     offset = (pre + "\n// ---- candidate\n").count("\n")
     try:
         with LOCK:
-            r = subprocess.run([PY, "tools/match.py", str(path), name], cwd=ROOT,
+            env = dict(os.environ, EE_FLAGS_FOR=str(ROOT / src_rel)) if src_rel else None
+            r = subprocess.run([PY, "tools/match.py", str(path), name], cwd=ROOT, env=env,
                                capture_output=True, text=True, timeout=180)
         out = r.stdout
         if r.returncode != 0:
