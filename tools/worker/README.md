@@ -71,3 +71,9 @@ every exact match with `tools/minimize_perm.py` to its minimal change, labelled
 `clean` (apply it) or `fake`/`permissive` (only a trick matches). Results:
 `build/permute-farm/results.json`, clean bodies in `build/permute-farm/clean/`;
 the agent applies them at the start of its runs. `touch build/.farm.pause` stops it.
+
+The farm applies `clean` exact matches itself (minimal change, tidied, verified with
+the full build, committed and pushed as "Decompile X (permuter farm)"); the agent
+tidies names afterwards. Once every near miss was tried in the last week, rounds
+take the second tier (drafts >= 60% aligned, 20 minutes each). A round stops as soon
+as the agent could start, and the agent skips a cron tick while a round is going.

@@ -49,6 +49,9 @@ weekly_gate() {
 # Quiet checks first: cron calls this often, only real runs get a log.
 [ -e build/.agent.pause ] && exit 0
 if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
+# a permuter-farm round may be applying a match: it stops by itself when the agent
+# could start, so the next tick will find it done
+if [ -e build/.farm.lock ] && kill -0 "$(cat build/.farm.lock)" 2>/dev/null; then exit 0; fi
 [ -s "$UNTIL" ] && [ "$(date +%s)" -lt "$(cat "$UNTIL")" ] && exit 0
 grep -Eq '^(todo|wip) ' config/decomp_queue.txt || exit 0
 weekly_gate || exit 0
