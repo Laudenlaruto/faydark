@@ -65,6 +65,17 @@ def function_text(src: Path, pretty: str) -> str:
     return text[m.start():text.find("\n}\n", m.start()) + 3]
 
 
+def is_fakematch(src: Path, pretty: str) -> bool:
+    """The draft's comment already says only a trick matches it."""
+    qual = pretty.split("(")[0]
+    text = src.read_text(errors="replace")
+    m = re.search(rf"^[^\n;{{}}]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
+    if not m:
+        return False
+    block = text[text.rfind("#ifdef NONMATCHING", 0, m.start()):m.start()]
+    return "FAKEMATCH" in block
+
+
 def score_drafts():
     """[(src, mangled, pretty, aligned, total, same_size)] for every NONMATCHING draft."""
     out = []
@@ -128,6 +139,8 @@ def main():
         prev = results.get(mangled, {})
         if prev.get("hash") == h and time.time() - prev.get("last_run", 0) < RETRY_AFTER:
             continue
+        if is_fakematch(ROOT / src, pretty):
+            continue
         print(f"permuting {pretty} ({al}/{tot} aligned, {'same size' if same else 'size differs'})", flush=True)
         perm = ROOT / "build" / "permute" / mangled
         subprocess.run(["rm", "-rf", str(perm)])
@@ -135,8 +148,9 @@ def main():
                             f"-j{a.j}", "--stop-on-zero"], cwd=ROOT, capture_output=True, text=True)
         entry = {"src": str(src), "pretty": pretty, "aligned": f"{al}/{tot}", "same_size": same, "hash": h,
                  "last_run": time.time(), "best_score": best_score(perm), "status": "none"}
-        if "Unable to compile" in r.stdout + r.stderr:
+        if re.search(r"Unable to compile|Syntax error in base\.c|Traceback", r.stdout + r.stderr):
             entry["status"] = "setup_failed"
+            entry["detail"] = (r.stdout + r.stderr)[-400:]
         elif entry["best_score"] is not None:
             m = subprocess.run([PY, "tools/minimize_perm.py", str(src), mangled], cwd=ROOT,
                                capture_output=True, text=True)

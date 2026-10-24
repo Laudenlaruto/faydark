@@ -136,6 +136,9 @@ def c_declarations(headers) -> str:
                     depth += line.count("{") - line.count("}")
                 continue
             m = re.match(r"(class|struct)\s+(\w+)\s*(?::[^{]*)?\{", st)  # bases are dropped
+            if m and st.count("{") == st.count("}"):
+                out.append(f"struct {m.group(2)};")  # a one-line class (`class X : public Y {};`)
+                continue
             if m:
                 depth_class += 1
                 out.append(f"struct {m.group(2)} {{")
