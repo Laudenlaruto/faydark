@@ -120,8 +120,10 @@ def main():
     if base == (1, 1):
         print("already matches")
         return
+    # global allocation only places the pseudos local allocation left unassigned; the
+    # allocno table lists more (for conflicts), so every assigned pseudo is a local candidate
     global_regs = [g["reg"] for g in dump["global"]]
-    local_regs = sorted(int(r) for r in dump["assignment"] if int(r) not in global_regs)
+    local_regs = sorted(int(r) for r in dump["assignment"])
     singles = ([{"global_first": [r]} for r in global_regs] + [{"global_last": [r]} for r in global_regs]
                + [{"local_first": [r]} for r in local_regs] + [{"local_last": [r]} for r in local_regs])
     print(f"{len(global_regs)} global and {len(local_regs)} local pseudos: {len(singles)} single moves", flush=True)
@@ -129,6 +131,8 @@ def main():
     scored = list(zip(ev.run_many(singles), singles))
     good = sorted([(s, k) for s, k in scored if ratio(s) > ratio(base)], key=lambda x: -ratio(x[0]))
     best = max(scored, key=lambda x: ratio(x[0]), default=(base, {}))
+    if ratio(best[0]) <= ratio(base):
+        best = (base, {})
     print(f"singles: {len(good)} improve; best {best[0][0]}/{best[0][1]}", flush=True)
 
     beam = good[:a.beam]
