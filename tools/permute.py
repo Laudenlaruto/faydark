@@ -230,8 +230,11 @@ def main():
     func = re.sub(r"\b(\w+)::(\w+)", r"\1__QQ__\2", func)
     names = type_names(headers)
     typedefs = " ".join(f"typedef struct {t} {t};" for t in names) + " typedef int bool;"
-    typedefs += "".join(f" typedef struct {t} {q}__QQ__{t};" for q in quals for t in names)
-    decls = c_declarations(headers).replace(",", "(,)")  # commas must be escaped inside PERM macros
+    decls = c_declarations(headers)
+    # qualified type names used by the function, and by the declarations (`item::description` in item.h)
+    pairs = {(q, t) for q in quals for t in names} | set(re.findall(r"\b(\w+)__QQ__(\w+)", decls))
+    typedefs += "".join(f" typedef struct {t} {q}__QQ__{t};" for q, t in sorted(pairs) if t in names)
+    decls = decls.replace(",", "(,)")  # commas must be escaped inside PERM macros
     (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
     c_name = f"{d.cls}__QQ__{fn_name}" if d.cls else fn_name
 

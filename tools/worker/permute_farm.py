@@ -102,7 +102,8 @@ def apply_match(src: Path, mangled: str, pretty: str, body: str, summary: str) -
     if not m:
         return "definition not found"
     start = text.rfind("#ifdef NONMATCHING", 0, m.start())
-    end_def = text.find("\n}\n", m.start()) + 3
+    from minimize_perm import body_end
+    end_def = body_end(text, m.end() - 1)
     endif = text.find("#endif", end_def)
     if start < 0 or endif < 0:
         return "not in a NONMATCHING block"
@@ -154,7 +155,8 @@ def function_text(src: Path, pretty: str) -> str:
     m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
     if not m:
         return ""
-    return text[m.start():text.find("\n}\n", m.start()) + 3]
+    from minimize_perm import body_end
+    return text[m.start():body_end(text, m.end() - 1)]
 
 
 def is_fakematch(src: Path, pretty: str) -> bool:
@@ -209,6 +211,7 @@ def main():
     ap.add_argument("-j", type=int, default=16)
     ap.add_argument("--min-aligned", type=float, default=0.80)
     ap.add_argument("--wide-aligned", type=float, default=0.60, help="second tier, once the near misses are done")
+    ap.add_argument("--max-insns", type=int, default=400, help="larger drafts are left to hand work")
     a = ap.parse_args()
     deadline = time.time() + a.budget * 60
 
@@ -218,7 +221,8 @@ def main():
 
     matched = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
                if l.split() and not l.startswith("#")}
-    drafts = [d for d in score_drafts() if d[1] not in matched]  # stale drafts of matched functions
+    drafts = [d for d in score_drafts() if d[1] not in matched  # stale drafts of matched functions
+              and d[4] <= a.max_insns]  # random search doesn't scale to the giants (item::getValue, 1432)
     def due(d):
         src, mangled, pretty = d[0], d[1], d[2]
         h = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]

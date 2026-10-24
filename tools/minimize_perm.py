@@ -42,13 +42,39 @@ def func_name(perm_dir: Path) -> str:
     return m.group(1)
 
 
+def body_end(text: str, open_brace: int) -> int:
+    """Index just after the `}` matching text[open_brace] (skips strings, chars and
+    comments), plus its newline; works for one-line functions too."""
+    depth, i, n = 0, open_brace, len(text)
+    while i < n:
+        c = text[i]
+        if c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j
+        elif text.startswith("//", i):
+            i = text.find("\n", i)
+            i = n if i < 0 else i
+            continue
+        elif text.startswith("/*", i):
+            i = text.find("*/", i) + 1 or n
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 2 if text[i + 1:i + 2] == "\n" else i + 1
+        i += 1
+    return n
+
+
 def extract(text: str, cname: str) -> str | None:
     """The function definition named cname (permuter C spelling) from a permuter source."""
     m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(cname)}\s*\([^;{{]*\)\s*\{{", text, re.M)
     if not m:
         return None
-    end = text.find("\n}", m.end())
-    return text[m.start():end + 2] if end >= 0 else None
+    return text[m.start():body_end(text, m.end() - 1)].rstrip("\n")
 
 
 def to_cpp(c: str) -> str:
@@ -101,8 +127,7 @@ class Checker:
         m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
         if not m:
             raise SystemExit(f"{qual} not found in {src}")
-        end = text.find("\n}\n", m.start())
-        self.before, self.after = text[:m.start()], text[end + 3:]
+        self.before, self.after = text[:m.start()], text[body_end(text, m.end() - 1):]
         self.work = ROOT / "build" / "minimize"
         self.work.mkdir(parents=True, exist_ok=True)
         self.calls = 0
