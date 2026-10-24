@@ -87,7 +87,13 @@ def file_scope_declarations(src: str) -> str:
         elif ch == "}":
             depth -= 1
             if depth == 0 and not re.search(r"\b(struct|class|union|enum)\b[^;{]*\{", stmt):
-                stmt = ""  # end of a function body
+                # end of a function body: keep a prototype of a plain function (later
+                # functions may call it); a class method's is already in its class
+                head = stmt[:stmt.index("{")].strip()
+                m = re.search(r"([\w:~]+)\s*\([^()]*\)\s*$", head)
+                if m and "::" not in m.group(1) and not head.startswith(("if", "for", "while", "switch")):
+                    out.append(head + ";")
+                stmt = ""
             depth = max(depth, 0)
         elif ch == ";" and depth == 0:
             if stmt.strip() and stmt.strip() != ";":
