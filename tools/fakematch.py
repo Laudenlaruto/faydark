@@ -31,7 +31,9 @@ CHECKS = [
     (re.compile(r"\bif\s*\(\s*[01]\s*\)"), "`if (0)` / `if (1)` block"),
     (re.compile(r"\bvolatile\b"), "`volatile` (steers code generation)"),
     (re.compile(r"\bregister\b"), "`register` (steers register allocation)"),
-    (re.compile(r"(?<![=!<>+\-*/&|^])\b([A-Za-z_][\w.\->\[\]]*)\s*=\s*\1\s*;"), "self-assignment"),
+    # the target must start a statement, so `a.size = size;` is not `size = size;`
+    (re.compile(r"(?:^|[;{}]|\belse\b|\)(?=\s))[ \t]*([A-Za-z_][\w.\[\]]*(?:->[\w.\[\]]+)*)\s*=\s*\1\s*;", re.M),
+     "self-assignment"),
 ]
 ASM_LABEL = re.compile(r'\basm\s*\(\s*"([^"]+)"\s*\)')
 ALLOWED_LABEL = re.compile(r"(\.\d+(_[0-9A-Fa-f]{8})?|_[0-9A-Fa-f]{8})$")  # local static / unnamed data
