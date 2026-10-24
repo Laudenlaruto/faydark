@@ -158,7 +158,7 @@ def prelude(src_rel: str | None) -> str:
     src = ROOT / src_rel
     text = src.read_text(errors="replace")
     inc = "".join(f'#include "{(src.parent / h).resolve()}"\n' for h in re.findall(r'#include "([^"]+)"', text))
-    return inc + file_scope_declarations(text)
+    return inc + file_scope_declarations(text, inline_bodies=True)
 
 
 def asm_for(name: str, info: dict) -> str:

@@ -72,12 +72,17 @@ def local_headers(text: str, base: Path, seen=None) -> list:
     return out
 
 
-def file_scope_declarations(src: str) -> str:
+def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
     """The source file's own top-level declarations (prototypes, externs, types
-    declared next to the functions that use them), without function bodies."""
+    declared next to the functions that use them), without function bodies.
+
+    inline_bodies: keep the whole definition of inline (and static inline)
+    functions, which later functions inline: for the real compile, where a
+    prototype alone would turn them into calls. Off for the permuter's C parser.
+    Preprocessor directives are dropped, multi-line macros included."""
     src = re.sub(r"//[^\n]*", "", src)
     src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
-    src = re.sub(r"(?m)^\s*#.*$", "", src)
+    src = re.sub(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*$", "", src)
     src = re.sub(r'extern\s+"C"\s*\{|namespace\s+\w+\s*\{', "", src)  # wrappers: keep their contents
     out, stmt, depth = [], "", 0
     for ch in src:
@@ -91,8 +96,11 @@ def file_scope_declarations(src: str) -> str:
                 # functions may call it); a class method's is already in its class
                 head = stmt[:stmt.index("{")].strip()
                 m = re.search(r"([\w:~]+)\s*\([^()]*\)\s*$", head)
-                if m and "::" not in m.group(1) and not head.startswith(("if", "for", "while", "switch")):
-                    out.append(head + ";")
+                if inline_bodies and re.match(r"(static\s+)?inline\b", head):
+                    out.append(stmt.strip())
+                elif m and "::" not in m.group(1) and not head.startswith(("if", "for", "while", "switch")):
+                    # default arguments belong to one declaration only
+                    out.append(re.sub(r"\s*=\s*[^,()]+(?=[,)])", "", head) + ";")
                 stmt = ""
             depth = max(depth, 0)
         elif ch == ";" and depth == 0:
@@ -207,8 +215,10 @@ def main():
     out = ROOT / "build" / "permute" / args.symbol
     out.mkdir(parents=True, exist_ok=True)
     # declarations made in the .cpp itself, for PERM_PRETEND (the real compile has the whole file's prelude)
-    (out / "file_decls.h").write_text(file_scope_declarations(src))
-    headers = headers + [out / "file_decls.h"]
+    # the .cpp's own declarations: prototypes for the C parser, inline bodies for the real compile
+    (out / "file_decls_c.h").write_text(file_scope_declarations(src))
+    (out / "file_decls.h").write_text(file_scope_declarations(src, inline_bodies=True))
+    headers = headers + [out / "file_decls_c.h"]
 
     # C has no `X::y`: spell qualified names X__QQ__y for the parser; compile.sh
     # turns them back into `::` before compiling as C++.
