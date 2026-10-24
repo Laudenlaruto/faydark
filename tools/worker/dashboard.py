@@ -158,6 +158,54 @@ def nonmatching():
     return out
 
 
+def farm():
+    """The permuter farm (tools/worker/permute_farm.py): state, current draft, results, log tail."""
+    base = ROOT / "build" / "permute-farm"
+    lock = ROOT / "build" / ".farm.lock"
+    running = False
+    try:
+        os.kill(int(lock.read_text().strip()), 0)
+        running = True
+    except (OSError, ValueError):
+        pass
+    log_lines = (base / "farm.log").read_text(errors="replace").splitlines() if (base / "farm.log").exists() else []
+    round_line = next((l for l in reversed(log_lines) if " drafts" in l and ("due" in l or "tier" in l or "near misses" in l)), "")
+    current = None
+    if running:
+        last = next((i for i in range(len(log_lines) - 1, -1, -1) if log_lines[i].startswith("permuting ")), None)
+        if last is not None and not any(l.lstrip().startswith("->") for l in log_lines[last + 1:]):
+            dirs = sorted((d for d in (ROOT / "build" / "permute").glob("*") if d.is_dir() and not d.name.startswith("tmp")),
+                          key=lambda d: d.stat().st_mtime, reverse=True)
+            current = {"line": log_lines[last][len("permuting "):],
+                       "since": dirs[0].stat().st_ctime if dirs else None,
+                       "best": best_of(dirs[0]) if dirs else None}
+    results = []
+    try:
+        for mangled, e in json.loads((base / "results.json").read_text()).items():
+            results.append({"function": mangled, **{k: e.get(k) for k in (
+                "pretty", "src", "aligned", "same_size", "status", "base_score", "best_score", "last_run", "applied", "detail")}})
+    except (OSError, ValueError):
+        pass
+    results.sort(key=lambda r: -(r["last_run"] or 0))
+    counts = {}
+    for r in results:
+        k = "applied" if r.get("applied") == "applied" else r["status"]
+        counts[k] = counts.get(k, 0) + 1
+    return {"running": running, "paused": (ROOT / "build" / ".farm.pause").exists(), "round": round_line,
+            "current": current, "counts": counts, "results": results[:60], "log": log_lines[-14:]}
+
+
+def best_of(d: Path):
+    best = None
+    for s in d.glob("output-*/score.txt"):
+        try:
+            v = int(s.read_text().split()[0])
+        except (ValueError, IndexError):
+            continue
+        best = v if best is None else min(best, v)
+    return best
+
+
 def permuter():
     out = []
     base = ROOT / "build" / "permute"
@@ -282,6 +330,7 @@ def status():
         "runs": runs,
         "nonmatching": nonmatching(),
         "permuter": permuter(),
+        "farm": farm(),
         "commits": commits,
     }
 

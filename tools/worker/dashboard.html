@@ -101,6 +101,10 @@ details summary { cursor: pointer; color: var(--text-secondary); }
 details[open] summary { margin-bottom: 6px; }
 .report { white-space: pre-wrap; font-size: 12px; color: var(--text-secondary); max-width: 720px; }
 .empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
+.farm-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+.farm-counts .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; }
+.farm-counts .chip b { font-variant-numeric: tabular-nums; }
 .err { color: var(--critical); }
 </style>
 </head>
@@ -161,15 +165,22 @@ details[open] summary { margin-bottom: 6px; }
     <pre class="log" id="log"></pre>
   </div>
 
-  <div class="grid half">
-    <div class="card">
-      <h2>Recent commits</h2>
-      <div class="scroll"><table id="commits"></table></div>
+  <div class="card" style="margin-bottom: 12px">
+    <div class="chart-head">
+      <h2>Permuter farm</h2>
+      <span class="pill" id="farm-state"><span class="dot"></span><span>–</span></span>
     </div>
-    <div class="card">
-      <h2>Permuter</h2>
-      <div class="scroll" style="max-height: 420px; overflow-y: auto"><table id="permuter"></table></div>
+    <div class="sub" id="farm-detail" style="margin-bottom: 10px"></div>
+    <div class="farm-counts" id="farm-counts"></div>
+    <div class="grid two" style="margin: 12px 0 0">
+      <div class="scroll" style="max-height: 360px; overflow-y: auto"><table id="farm-results"></table></div>
+      <pre class="log" id="farm-log" style="height: 360px"></pre>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent commits</h2>
+    <div class="scroll"><table id="commits"></table></div>
   </div>
 </div>
 <div class="tooltip" id="tip"></div>
@@ -302,11 +313,50 @@ function render(d) {
   $("commits").innerHTML = d.commits.map((c) => `<tr><td class="mono">${esc(c.commit)}</td>
     <td class="wrapword">${esc(c.subject)}</td><td class="num muted">${fmtTime(+c.t)}</td></tr>`).join("");
 
-  // permuter
-  $("permuter").innerHTML = d.permuter.length ? `<tr><th>Function</th><th class="num">Best score</th><th class="num">Updated</th></tr>` +
-    d.permuter.map((x) => `<tr><td class="mono wrapword">${esc(x.function)}</td>
-      <td class="num">${x.best === 0 ? `<span class="status-tag"><span class="dot good"></span>0 · match</span>` : x.best ?? "–"}</td>
-      <td class="num muted">${fmtTime(x.updated)}</td></tr>`).join("") : `<tr><td class="empty">no permuter runs</td></tr>`;
+  renderFarm(d.farm, now);
+}
+
+// What each farm outcome means, and how it shows
+const FARM_STATUS = {
+  applied: ["good", "applied", "exact match, committed"],
+  clean: ["good", "clean match", "exact match left for the agent"],
+  "improved-clean": ["good", "closer", "plain change that brings the draft closer"],
+  fake: ["critical", "fake only", "only a trick matches"],
+  permissive: ["critical", "fake only", "only matches with -fpermissive"],
+  "improved-fake": ["serious", "closer via trick", "the gain needs a trick"],
+  no_gain: ["", "no gain", "nothing better than the draft"],
+  lost: ["serious", "lost", "match not reproduced in the real build"],
+  setup_failed: ["warning", "setup failed", "the permuter could not start (retried)"],
+  none: ["", "–", ""],
+};
+
+function renderFarm(f, now) {
+  if (!f) return;
+  const st = f.paused ? ["serious", "Paused"] : f.running ? ["good pulse", "Running"] : ["", "Idle"];
+  $("farm-state").innerHTML = `<span class="dot ${st[0]}"></span><span>${st[1]}</span>`;
+  let detail = f.round ? esc(f.round) : "no round yet";
+  if (f.current) detail += ` · now: <span class="mono">${esc(f.current.line)}</span>` +
+    (f.current.since ? ` for ${fmtDur(now - f.current.since)}` : "") + (f.current.best != null ? ` · best score so far ${f.current.best}` : "");
+  else if (!f.running && !f.paused) detail += " · waits while the agent runs; rounds start at :05, :15…";
+  $("farm-detail").innerHTML = detail;
+  const order = ["applied", "clean", "improved-clean", "fake", "permissive", "improved-fake", "no_gain", "lost", "setup_failed"];
+  $("farm-counts").innerHTML = order.filter((k) => f.counts[k]).map((k) =>
+    `<span class="chip" title="${FARM_STATUS[k][2]}"><span class="dot ${FARM_STATUS[k][0]}"></span>${FARM_STATUS[k][1]} <b>${f.counts[k]}</b></span>`).join("")
+    || `<span class="empty">no results yet</span>`;
+  $("farm-results").innerHTML = f.results.length ? `<tr><th>Draft</th><th class="num">Aligned</th><th>Outcome</th><th class="num">Score</th><th class="num">Tried</th></tr>` +
+    f.results.map((r) => {
+      const key = r.applied === "applied" ? "applied" : r.status;
+      const s = FARM_STATUS[key] || ["", key, ""];
+      const why = r.applied && r.applied !== "applied" ? ` · not applied: ${r.applied}` : r.detail ? ` · ${r.detail}` : "";
+      return `<tr><td class="wrapword"><span class="mono">${esc(r.pretty || r.function)}</span><div class="muted" style="font-size:11px">${esc(r.src || "")}</div></td>
+        <td class="num">${esc(r.aligned || "–")}${r.same_size ? "" : `<div class="muted" style="font-size:11px">size differs</div>`}</td>
+        <td><span class="status-tag" title="${esc(s[2] + why)}"><span class="dot ${s[0]}"></span>${s[1]}</span></td>
+        <td class="num">${r.base_score ?? "–"} → ${r.best_score ?? "–"}</td>
+        <td class="num muted">${r.last_run ? fmtTime(r.last_run) : "–"}</td></tr>`;
+    }).join("") : `<tr><td class="empty">no results yet</td></tr>`;
+  const log = $("farm-log");
+  log.textContent = f.log.join("\n") || "(no log yet)";
+  log.scrollTop = log.scrollHeight;
 }
 
 function tile(label, value, note, frac) {
