@@ -998,3 +998,21 @@ short Creature::creatureFindLeadYaw(GameObject *target, float speed)
     short yaw = 0x4000 - iatan2(lead.x - pos.x, lead.y - pos.y);
     return yaw + (int)(eRand() % 1800) - 900;
 }
+
+int Creature::findEnemyLeadPosition(float speed, Point3 *out)
+{
+    if (!enemies.first)
+        return 0;
+    Creature *enemy = (Creature *)firstEnemy();
+    Point3 *mp = &pos;
+    Point3 lead = enemy->pos;
+    float dx = lead.x - mp->x;
+    float dy = lead.y - mp->y;
+    float scale = sqrtf(dx * dx + dy * dy) / speed;
+    lead.x += enemy->velX * scale;
+    lead.y += enemy->velY * scale;
+    lead.z += enemy->height * 0.5f;
+    if (out)
+        *out = lead;
+    return 1;
+}
