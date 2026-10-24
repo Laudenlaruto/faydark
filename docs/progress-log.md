@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-24 (maintenance): -mno-check-zero-division
+- Retail has 955 `div`/`divu` and not one `break 7` zero check: the build now uses `-mno-check-zero-division`
+  (configure.py, tools/eecc.py, so match.py and the permuter too). Drafts that were NONMATCHING only for that now
+  match: all 6 in `src/main/minibosses.cpp` (12/12 with the flag) and one in `src/main/skilllevels.cpp` (132/134).
+  Un-fence them, list them in config/decompiled.txt and commit (after `configure.py --split` + ninja). `item::getPicName`
+  and `item::createRandomCombineableItem` still differ elsewhere.
+
 ## 2026-10-23 (maintenance, not an agent run): fake-match rule, n8n results to follow up
 - **Fake matches are no longer accepted** (docs/decompiling.md, "Fake matches"; check with `tools/fakematch.py`).
   `item::getAttackBonus` (identity inline `sameFloat`) is back to `#ifdef NONMATCHING // FAKEMATCH`; it needs a natural

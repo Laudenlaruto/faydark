@@ -36,8 +36,9 @@ ROOT = Path(__file__).resolve().parent.parent
 CC_NAME = os.environ.get("EE_CC_VERSION", "ee-gcc2.96")
 GCC = ROOT / "tools" / "compilers" / CC_NAME / "bin" / "ee-gcc"
 AS = ROOT / "tools" / "compilers" / CC_NAME / "ee" / "bin" / "as"
-# The retail build: -O2, default -G8, -ffast-math (bare sqrt.s, no errno fallback).
-DEFAULT_CFLAGS = "-O2 -G8 -ffast-math"
+# The retail build: -O2, default -G8, -ffast-math (bare sqrt.s, no errno fallback),
+# -mno-check-zero-division (none of retail's div/divu is followed by a `break 7` check).
+DEFAULT_CFLAGS = "-O2 -G8 -ffast-math -mno-check-zero-division"
 
 
 def split_functions(asm: str, stem: str):

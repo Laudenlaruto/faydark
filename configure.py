@@ -47,7 +47,8 @@ LDFLAGS = "-EL -m elf32lr5900 --no-check-sections -nostdlib"
 # Matches the retail build: Sony ee-gcc 2.96 (2.96-ee-001003-1), -O2, default -G8.
 CC = os.environ.get("EE_CC", str(ROOT / "tools" / "ee-cc"))
 # -ffast-math: retail uses a bare sqrt.s (no errno fallback call).
-CFLAGS = os.environ.get("EE_CFLAGS", "-O2 -G8 -ffast-math")
+# -mno-check-zero-division: retail's 955 div/divu have no `break 7` zero check.
+CFLAGS = os.environ.get("EE_CFLAGS", "-O2 -G8 -ffast-math -mno-check-zero-division")
 
 
 def run_split(force: bool):

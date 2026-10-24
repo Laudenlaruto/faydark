@@ -3,8 +3,10 @@
 ## The compiler
 
 The retail executable was built with **Sony's ee-gcc 2.96 (`2.96-ee-001003-1`)**
-at **`-O2 -ffast-math`**, default small-data threshold (`-G8`), as C++ with the
-GCC 2 ABI. (`-ffast-math` shows as a bare `sqrt.s` after two `nop`s; without it
+at **`-O2 -ffast-math -mno-check-zero-division`**, default small-data threshold
+(`-G8`), as C++ with the GCC 2 ABI. (None of retail's 955 `div`/`divu` has the
+`beql`/`break 7` zero check GCC adds by default; `-ffast-math` shows as a bare
+`sqrt.s` after two `nop`s; without it
 GCC adds an errno fallback call. Exceptions stay enabled: `-fno-exceptions`
 changes the code.) Established by compiling reconstructed functions with every candidate EE
 compiler and comparing bytes (`tools/compiler_probe.py`):
@@ -24,7 +26,7 @@ container (Docker or OrbStack), mounting the repo at the same path:
 
 ```bash
 tools/get_compiler.sh            # downloads ee-gcc2.96 from decomp.me's archive
-tools/ee-cc -O2 -G8 -ffast-math -c foo.cpp -o foo.o
+tools/ee-cc -O2 -G8 -ffast-math -mno-check-zero-division -c foo.cpp -o foo.o
 ```
 
 ### How a C++ file becomes part of the build (`tools/eecc.py`)
