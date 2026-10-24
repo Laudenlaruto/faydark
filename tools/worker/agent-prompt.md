@@ -2,8 +2,8 @@ You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS
 
 ## 0. How your permissions work (read this first)
 Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
-`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch,tu_check}.py`,
-`timeout 300 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
+`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch,tu_check,minimize_perm}.py`,
+`timeout 300|120 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
 `git status|diff|log|add|commit`, `date`, and `grep`, `ls`, `head`, `tail`, `wc`, `sort`, `uniq`.
 File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and `config/decomp_queue.txt`.
 - Run ONE command per Bash call. Pipes and `;`/`&&` chains are checked part by part, and any part outside the list is refused.
@@ -19,6 +19,10 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
   - put the function in its unit's file (`tools/unit.py <unit>` lists it as `candidate`), following the source-organization rules below: declarations the candidate made locally (structs, externs, prototypes) go into the shared headers, merged with what's there, not copied as local duplicates; if it replaces a NONMATCHING draft, remove the draft;
   - confirm with `tools/match.py`, then add it to `config/decompiled.txt` and commit as in step 4, with a message like "Integrate <function> (matched by <model> via n8n)".
   - If it no longer matches once integrated (e.g. a header type differs), fix the declarations rather than the function, or leave it as a NONMATCHING draft with the reason.
+- **Permuter farm results.** Between your runs a permuter farm works on near-miss drafts and reduces every exact match to its minimal change (`build/permute-farm/results.json`):
+  - `clean`: `build/permute-farm/clean/<function>.cpp` has the minimal function and its diff against the draft. Apply the change to the draft (keep good names), confirm with tools/match.py, move it out of `#ifdef NONMATCHING`, list and commit it ("Decompile <function> (permuter farm)").
+  - `improved-clean`: not a match, but a plain change that brings the draft closer: apply it to the draft (it stays NONMATCHING) and update its score in the comment.
+  - `fake` or `permissive`: the only match needs a trick. Add a `// FAKEMATCH: <the trick, from the diff>` line to the draft's comment, so nobody retries it, and leave it.
 - Then run `.venv/bin/python tools/match.py <file>` on the unit files that have `#ifdef NONMATCHING` functions: some may match now with the new tooling, or after small changes.
 
 ## 2. Pick work: strictly in queue order
@@ -38,7 +42,8 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 ## 3. Decompile one function at a time
 - `.venv/bin/python tools/show.py <mangled>` shows annotated asm; `.venv/bin/python tools/draft.py <mangled>` gives an m2c draft. Rewrite it as clean C++ with real types and field names.
 - Check with `.venv/bin/python tools/match.py <src file> [name filter]` until it prints `OK`. Apply the matching notes in docs/decompiling.md.
-- When a function is close but stuck (register numbering, operand order, branch-likely), run `.venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero` for up to ~5 minutes (wrap it in `timeout 300`); compare `build/permute/<mangled>/output-*` candidates with the base and apply the useful change, but only if it is something a programmer would write: permuter output often adds tricks that are fake matches (see below).
+- **Near misses go to the permuter farm, not to hand-tuning.** When a draft is the same size as retail and at least 95% aligned (tools/match.py prints `aligned n/m`), and what's left is register numbering, operand or statement order, try at most 3 more edits, then leave it in `#ifdef NONMATCHING` with the reason and move on: the farm permutes it between your runs and its result comes back to you (step 1). Hand work is for control-flow shape, types and missing logic.
+- A short permuter try is still fine for a function you are actively shaping: `timeout 120 .venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero`, then `.venv/bin/python tools/minimize_perm.py <src> <mangled>` reduces a match to its minimal change and says whether it is clean or a fake match. Only apply `clean` results.
 - After ~10 focused attempts plus a permuter try, wrap the function in `#ifdef NONMATCHING` with a one-line reason and move on.
 - String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm, no byte hacks.
 - **No fake matches.** The source must be what a programmer would plausibly have written; it becomes the PC port. Not allowed: identity/no-op helpers or casts that only change code generation (`x + same(y)`), `do { } while (0)` or `if (1)` wrappers, `volatile`/`register` to steer allocation, dummy variables or self-assignments, `asm("symbol")` labels for anything with a C++ spelling (static members, methods; allowed only for retail data with no C++ name yet, like `vatname.844` or `trail_00780B00`). Natural variations are fine: statement and declaration order, which variable holds what, loop forms, `if`/`else` order, a `MIN()`-style ternary. If a function only matches with a trick, keep it in `#ifdef NONMATCHING` with a `// FAKEMATCH: <the trick>` note and don't list it. See "Fake matches" in docs/decompiling.md.

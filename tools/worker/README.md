@@ -60,3 +60,14 @@ integrates them at the start of its runs (`tools/unit.py` lists them as `candida
 in n8n). Swap its chat-model node for any provider, set `model_label`, run;
 `benchmark` mode compares models on already-matched functions, `todo` mode
 works on real unsolved ones.
+
+## Permuter farm
+
+`tools/worker/permute-farm.sh` (cron, every 10 minutes) runs a round of
+`tools/worker/permute_farm.py` whenever the agent is idle, i.e. waiting for its
+quota: it ranks the NONMATCHING drafts by aligned score (same size first), runs
+decomp-permuter on the near misses (10 minutes each, 50 per round) and reduces
+every exact match with `tools/minimize_perm.py` to its minimal change, labelled
+`clean` (apply it) or `fake`/`permissive` (only a trick matches). Results:
+`build/permute-farm/results.json`, clean bodies in `build/permute-farm/clean/`;
+the agent applies them at the start of its runs. `touch build/.farm.pause` stops it.

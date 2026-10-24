@@ -23,6 +23,8 @@
       "Bash(.venv/bin/python tools/fakematch.py:*)",
       "Bash(.venv/bin/python tools/tu_check.py)",
       "Bash(.venv/bin/python tools/tu_check.py:*)",
+      "Bash(.venv/bin/python tools/minimize_perm.py:*)",
+      "Bash(timeout 120 .venv/bin/python tools/permute.py:*)",
       "Bash(.venv/bin/python tools/symbol_map.py:*)",
       "Bash(.venv/bin/ninja:*)",
       "Bash(tools/ee-cc:*)",
