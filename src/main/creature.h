@@ -30,7 +30,7 @@ class Spell {
 public:
     char pad00[0x14];
     virtual void end(int how);                          // vtable slot 0x08
-    virtual void run(Point3 p, short heading) throw();  // vtable slot 0x10: Creature::runSpells calls it
+    virtual void run(Point3 p, short heading);          // vtable slot 0x10: Creature::runSpells calls it
 };
 
 struct AnimEvent {

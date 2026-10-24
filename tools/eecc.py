@@ -28,6 +28,7 @@ Writes <outdir>/<mangled>.o for each function and <outdir>/index.json.
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import re
@@ -108,7 +109,8 @@ def outdir_for(src: str) -> str:
 
 
 def file_flags(src: Path) -> list[str]:
-    """Extra flags for one source file, from config/cflags.txt."""
+    """Extra flags for one source file, from config/cflags.txt: every line whose path
+    pattern matches (fnmatch, so `src/engine/*` covers subdirectories too), in order."""
     cfg = ROOT / "config" / "cflags.txt"
     if not cfg.exists():
         return []
@@ -116,11 +118,12 @@ def file_flags(src: Path) -> list[str]:
         rel = src.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return []
+    flags = []
     for line in cfg.read_text().splitlines():
         parts = shlex.split(line, comments=True)
-        if parts and parts[0] == rel:
-            return parts[1:]
-    return []
+        if parts and fnmatch.fnmatchcase(rel, parts[0]):
+            flags += parts[1:]
+    return flags
 
 
 def ee_run(cmd: list[str]):

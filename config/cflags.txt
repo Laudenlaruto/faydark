@@ -1,13 +1,23 @@
-# Per-file compiler flags, added to the global ones (configure.py / tools/eecc.py).
-# The game code was built with one set of flags (see docs/decompiling.md); list a
-# file here only with evidence (its functions match with the flag, nothing else in
-# the file breaks) and say what the evidence is.
-#   <source file>  <extra flags...>
+# Compiler flags per build family (and, rarely, per file), added after the global
+# flags of the game code (configure.py / tools/eecc.py:
+# -O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions, RTTI on).
 #
-# Expect entries when decompiling the other build families: the Snowblind engine
-# (.srs, VI* classes) and the C libraries keep GCC's default division check
-# (their div/divu are followed by `break 7`), so they would need
-# -mcheck-zero-division; the GCC runtime has exceptions on.
+#   <path pattern>  <extra flags...>     (fnmatch; every matching line applies, in order)
 #
-# (resource.cpp's -fno-exceptions, added 2026-10-24, became a global flag the
-# same day: the retail exception data covers no game function at all.)
+# The retail binary has distinct build families (docs/decompiling.md, "Build
+# families"); each gets a source directory and a profile here. Add a line only
+# with evidence from the binary (exception data, division traps, sqrt calls...)
+# that covers the whole family or file, and say what it is.
+
+# Game code (src/main/): the global flags, nothing to add.
+
+# Snowblind engine, the .srs module (VI* classes): all its divisions keep GCC's
+# zero check (`break 7`); no exception data, like the game.
+src/engine/*    -mcheck-zero-division
+
+# C libraries (Sony SDK, newlib, zlib, libxml2, crypto, network): zero checks on.
+src/lib/*       -mcheck-zero-division
+
+# GCC/libstdc++ runtime: the only code with exception data (.eh_frame FDEs,
+# __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).
+src/runtime/*   -fexceptions -mcheck-zero-division

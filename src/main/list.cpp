@@ -184,7 +184,7 @@ ListSafeIterator::~ListSafeIterator()
         back->next = fwd;
 }
 
-void ListSafeIterator::next() throw()
+void ListSafeIterator::next()
 {
     __listNode *n = fwd;
     __listNode *old = n;

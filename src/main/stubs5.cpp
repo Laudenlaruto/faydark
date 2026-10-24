@@ -178,26 +178,10 @@ void *GameObject::operator new(unsigned int n) { return blockAlloc(n); }
 
 typedef void (*pfv)();
 extern pfv __new_handler[];
-extern pfv __terminate_func[];
-extern pfv __unexpected_func[];
 pfv set_new_handler(pfv f)
 {
     pfv old = __new_handler[0];
     __new_handler[0] = f;
     return old;
 }
-pfv set_terminate(pfv f)
-{
-    pfv old = __terminate_func[0];
-    __terminate_func[0] = f;
-    return old;
-}
-pfv set_unexpected(pfv f)
-{
-    pfv old = __unexpected_func[0];
-    __unexpected_func[0] = f;
-    return old;
-}
 
-extern "C" int min(int a, int b) { return a < b ? a : b; }
-extern "C" int max(int a, int b) { return b < a ? a : b; }

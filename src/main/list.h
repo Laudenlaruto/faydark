@@ -38,7 +38,7 @@ struct ListSafeIterator {
 
     ListSafeIterator(ListHead *head, int skip);
     ~ListSafeIterator();
-    void next() throw();        // callers need no cleanup region around it
+    void next();
 };
 
 extern __listNode *freeNodes;
