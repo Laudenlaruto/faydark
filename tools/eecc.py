@@ -19,6 +19,9 @@ Steps:
   4. assemble every chunk with the toolchain's own assembler (ee-as: same
      delay-slot filling and macro expansion as the original build)
 
+Flags: EE_CFLAGS (default: the retail build's), plus the file's line in
+config/cflags.txt, plus any given on the command line.
+
 Writes <outdir>/<mangled>.o for each function and <outdir>/index.json.
 """
 
@@ -102,6 +105,22 @@ def outdir_for(src: str) -> str:
     return "build/" + str(Path(src).with_suffix(""))
 
 
+def file_flags(src: Path) -> list[str]:
+    """Extra flags for one source file, from config/cflags.txt."""
+    cfg = ROOT / "config" / "cflags.txt"
+    if not cfg.exists():
+        return []
+    try:
+        rel = src.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return []
+    for line in cfg.read_text().splitlines():
+        parts = shlex.split(line, comments=True)
+        if parts and parts[0] == rel:
+            return parts[1:]
+    return []
+
+
 def ee_run(cmd: list[str]):
     return subprocess.run([str(ROOT / "tools" / "ee-run"), *cmd], capture_output=True, text=True, cwd=ROOT)
 
@@ -111,7 +130,7 @@ def main():
         sys.exit(__doc__)
     src, outdir = Path(sys.argv[1]), Path(sys.argv[2])
     extra = sys.argv[3:]
-    cflags = shlex.split(os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)) + extra
+    cflags = shlex.split(os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)) + file_flags(src) + extra
     outdir.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"\W", "_", src.stem)
 

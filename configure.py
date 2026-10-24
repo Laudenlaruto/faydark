@@ -178,7 +178,8 @@ def main():
     for src, syms in sorted(by_src.items()):
         outs = [func_object(src, s) for s in syms]
         hdrs = [str(h.relative_to(ROOT)) for h in (ROOT / src).parent.glob("*.h")]
-        n.build(outs, "eecc", src, implicit=hdrs + ["tools/eecc.py"], variables={"outdir": outdir_for(src)})
+        n.build(outs, "eecc", src, implicit=hdrs + ["tools/eecc.py", "config/cflags.txt"],
+                variables={"outdir": outdir_for(src)})
         pairs += [f"{s}={func_object(src, s)}" for s in syms]
         func_objs += outs
     n.build("build/data_place.ld", "place", func_objs, implicit=["tools/place_data.py"],

@@ -29,6 +29,16 @@ tools/get_compiler.sh            # downloads ee-gcc2.96 from decomp.me's archive
 tools/ee-cc -O2 -G8 -ffast-math -mno-check-zero-division -c foo.cpp -o foo.o
 ```
 
+### Per-file flags (`config/cflags.txt`)
+
+A few files of the original were built with an extra flag (so far: `resource.cpp`
+without C++ exceptions). `config/cflags.txt` lists them, with the evidence;
+tools/eecc.py adds them for that file (so the build, match.py and the permuter all
+use them). `tools/flag_audit.py` tests flag variants against every NONMATCHING
+draft: a flag that fixes drafts of one file and breaks nothing in it is a
+candidate; record it in the progress log for a maintainer to add (the agent
+can't edit config/cflags.txt).
+
 ### How a C++ file becomes part of the build (`tools/eecc.py`)
 
 1. `ee-gcc -S` with the flags above (`-ffunction-sections`);

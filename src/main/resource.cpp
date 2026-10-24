@@ -783,8 +783,6 @@ int initLump(void *lump)
 }
 #endif
 
-#ifdef NONMATCHING
-// 108/109: one beqz vs beqzl (sceCdGetError check); permuter found the size split
 // Called every frame: advances the current disc request or stream, and
 // registers an asynchronously loaded lump once its data has arrived.
 void cdProcess(void)
@@ -835,7 +833,6 @@ void cdProcess(void)
         lumpLoadCompletionFlag = 0;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 87/163: the inlined lumpQuery loop compiles with an extra entry check and v0/v1 swapped
