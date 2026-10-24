@@ -251,6 +251,7 @@ public:
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
     void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
+    short creatureFindLeadYaw(GameObject *target, float speed);
     void finishConstruction();
     void setParameters(float hpScale, float p1, float p2, float p3, float p4, int rollHp);
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
@@ -359,6 +360,7 @@ int netPlayerIsConnected(int i);
 
 void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *minZ, int *maxX, int *maxY,
                          int *maxZ);
+float worldFindStandHeight(_worldHeader *w, Point3 p, float radius);
 void animSetToEndFullyBlended(AnimationState *a);
 
 #endif

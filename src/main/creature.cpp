@@ -944,3 +944,57 @@ void Creature::setParameters(float hpScale, float p1, float p2, float p3, float 
     if (findTagInt((char *)D_004837B8, 0))
         hitPoints = 0.0f;
 }
+
+extern const float D_0047FBC0, D_0047FBC4;
+
+#ifdef NONMATCHING
+// 104/117 identical, same size: retail leaves a nop in the beqz delay slot after the flags64 test where we
+// hoist the lwc1 of D_0047FBC4 (||, nested else-if, non-const float, > vs < all tried)
+Point3 Creature::getSmartRandomDestination(int range)
+{
+    float reach = range;
+    if (homeRadius < reach)
+        reach = (int)homeRadius;
+    int span = (int)(reach * D_0047FBC0);
+    Point3 *me = &pos;
+    Point3 *center = &home;
+    float dx = me->x - center->x;
+    float dy = me->y - center->y;
+    float dz = me->z - center->z;
+    float distSq = dx * dx + dy * dy + dz * dz;
+    Point3 dest;
+    if ((float)(span * span) <= distSq) {
+        dest = *center;
+    } else if ((flags64 & 0x400000) && distSq > D_0047FBC4) {
+        dest = *center;
+    } else {
+        for (int tries = 0; tries < 10; tries++) {
+            dest.x = home.x + (float)((int)(eRand() & (span * 2)) - span);
+            dest.y = home.y + (float)((int)(eRand() & (span * 2)) - span);
+            dest.z = home.z;
+            float h = worldFindStandHeight(world, dest, radius);
+            if (pos.z - 12.0f < h && h < pos.z + 12.0f)
+                break;
+        }
+    }
+    return dest;
+}
+#endif
+
+short Creature::creatureFindLeadYaw(GameObject *target, float speed)
+{
+    if (!target)
+        return 0;
+    Point3 lead = target->pos;
+    if (target->flags & 0x40) {
+        Point3 *tp = &target->pos;
+        Point3 *mp = &pos;
+        float dx = tp->x - mp->x;
+        float dy = tp->y - mp->y;
+        float scale = sqrtf(dx * dx + dy * dy) / speed;
+        lead.x += ((Creature *)target)->velX * scale;
+        lead.y += ((Creature *)target)->velY * scale;
+    }
+    short yaw = 0x4000 - iatan2(lead.x - pos.x, lead.y - pos.y);
+    return yaw + (int)(eRand() % 1800) - 900;
+}
