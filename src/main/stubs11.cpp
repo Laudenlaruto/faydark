@@ -89,23 +89,24 @@ void MC_NewGame(int fresh)
     MC_ResetRamSlot();
 }
 
-#ifdef NONMATCHING
-// 18/20: epilogue restores s0 before ra (retail: ra, then s0)
-void MC_SetNewAct(int act)
-{
+// Matched by the permuter farm (1 changed lines from the draft).
+void MC_SetNewAct(int act) {
     if (!MC_SavingOrLoading) {
         if (engineTaskActive(D_00474CC8)) {
             curAct = act;
-        } else {
+        }
+        else {
             MC_ResetRamSlot();
             jumpGateHubReset(act);
             curAct = act;
         }
-    } else {
+    }
+    else {
         curAct = act;
     }
+    curAct = act;
 }
-#endif
+
 
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" unsigned int strlen(const char *s);

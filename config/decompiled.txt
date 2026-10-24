@@ -820,3 +820,4 @@ netCheckActivation__FG6Point3f                src/main/gameobject.cpp
 objectInit__Fv                                src/main/gameobject.cpp
 objectRemoveString__FPcP10GameObject          src/main/gameobject.cpp
 cdProcess__Fv                                 src/main/resource.cpp
+MC_SetNewAct__Fi                              src/main/stubs11.cpp
