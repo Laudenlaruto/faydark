@@ -166,7 +166,7 @@ public:
     long long activeChunks;     // 0x228
     float hitPoints;            // 0x230
     float maxHitPoints;         // 0x234
-    char pad238[0x239 - 0x238];
+    signed char quiet;          // 0x238: no dust particles when set
     signed char frameSlot;      // 0x239: per-creature frame phase for throttled checks
     char processing;            // 0x23A
     char pad23B;
@@ -185,7 +185,8 @@ public:
     short hurtDir;              // 0x2EC: direction the last hit came from
     char pad2EE[2];
     ListHead hurtBy;            // 0x2F0: the attacker
-    char pad2F4[0x308 - 0x2F4];
+    float slideSpeed;           // 0x2F4: knockback speed left, decays by 2 per call of slideBack
+    char pad2F8[0x308 - 0x2F8];
     Point3 home;                // 0x308
     float homeRadius;           // 0x314
     short charmTimer;           // 0x318
@@ -256,6 +257,8 @@ public:
     void produceGeneralDamage(float minR, float maxR, short dir, short zone, int minDamage, int maxDamage, int kind,
                              int flagsArg, item::description *weapon);
     GameObject *alternateEnemyInZone(float minR, float maxR, short dir, short zone);
+    void slideBack(float dt);
+    int move2(Point3 delta);
     int findEnemyLeadPosition(float speed, Point3 *out);
     short creatureFindLeadYaw(GameObject *target, float speed);
     void finishConstruction();
@@ -368,6 +371,11 @@ void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *
                          int *maxZ);
 int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage, float maxDamage, int kind,
                        int a, int b, int flagsArg, item::description *weapon, bool c);
+struct ParticleDef;
+extern ParticleDef fxDust;
+extern int levelFlags;
+void addEffect(int kind, Point3 at);
+void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
 void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist);
 void objectUpdateInGrid(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);

@@ -1202,3 +1202,71 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
         obj->heading = iatan2(lookAt->y - obj->pos.y, lookAt->x - obj->pos.x);
 }
 #endif
+
+extern const float D_0047FC60;
+
+#ifdef NONMATCHING
+// 207/231 aligned, 0x394 vs 0x39c: structure matches (knockback move, dust particle loop); registers of the
+// particle loop differ (retail: s0 = &dir, s4 = &p, s1 = 12, s2 = counter, s5 = hi(fxDust)); rasolve: partial.
+void Creature::slideBack(float dt)
+{
+    float zero = 0.0f;
+    if (zero < dt) {
+        if (slideSpeed == zero)
+            return;
+        if (flags & 2)
+            return;
+        float px = icos(hurtDir) * slideSpeed;
+        float py = isin(hurtDir) * slideSpeed;
+        Point3 push;
+        push.z = zero;
+        px = px * dt;
+        py = py * dt;
+        push.x = px;
+        push.y = py;
+        Point2 saved = vel;
+        Point2 noneBuf;
+        Point2 *none = &noneBuf;
+        none->x = zero;
+        noneBuf.y = zero;
+        vel = *none;
+        short savedTurn = turnRate;
+        turnRate = 0;
+        int hit = move2(push);
+        vel = saved;
+        turnRate = savedTurn;
+        if (zero < slideSpeed)
+            slideSpeed = slideSpeed - 2.0f;
+        if (slideSpeed < zero)
+            slideSpeed = zero;
+        if (quiet)
+            return;
+        if (hit & 3)
+            return;
+        for (int n = 1; n >= 0; n--) {
+            Point3 at;
+            at.x = pos.x - radius * 0.5f + (float)((int)eRand() % (int)radius);
+            at.y = pos.y - radius * 0.5f + (float)((int)eRand() % (int)radius);
+            at.z = pos.z + (float)(int)(eRand() % 10);
+            Point3 dirBuf;
+            Point3 *dir = &dirBuf;
+            do {
+                dir->x = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                dir->y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                dir->z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            } while (dir->x * dir->x + dir->y * dir->y + dir->z * dir->z > 1.0f);
+            dir->x = dir->x * D_0047FC60;
+            dir->y = dir->y * D_0047FC60;
+            dir->z = dir->z * D_0047FC60;
+            Point3 p;
+            p.x = (float)((int)(eRand() % 12) - 6) + at.x;
+            p.y = (float)((int)(eRand() % 12) - 6) + at.y;
+            p.z = (float)((int)(eRand() % 12) - 6) + at.z;
+            if (levelFlags & 0x100)
+                addEffect(0x11, p);
+            else
+                P_AddParticle(&fxDust, &p, dir, 0.0f);
+        }
+    }
+}
+#endif
