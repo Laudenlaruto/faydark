@@ -52,15 +52,13 @@ void SkillHateEffect::initRamps()
     f4C = 2.0f;
 }
 
-#ifdef NONMATCHING
-// 7/11: all six stores present; retail's order is f42, f4C, f18, f0E, f24, f38 and ours swaps the floats.
-void SkillDiseaseEffect::initRamps()
-{
-    f24 = 1.0f;
-    f18 = 3;
+// Matched by the permuter farm (4 changed lines from the draft).
+void SkillDiseaseEffect::initRamps() {
     f0E = 1;
+    f24 = 1.0f;
     f4C = 1.0f;
     f38 = 1;
+    f18 = 3;
     f42 = 1;
 }
-#endif
+
