@@ -20,18 +20,18 @@ int Trigger::msg_save(char *buf)
     return buf - start;
 }
 
-#ifdef NONMATCHING
-// 8/9: retail loads the byte with lb, ours narrows it to lbu (combine drops the sign extension before the sb).
-int Trigger::msg_load(char *buf)
-{
-    char *start = buf;
+// Matched by the permuter farm (4 changed lines from the draft).
+int Trigger::msg_load(char * buf) {
+    char new_var;
+    char * start = buf;
     buf += 4;
-    delay = ((int *)buf)[-1];
+    delay = ((int *) buf) [- 1];
     buf += 1;
-    state = buf[-1];
+    new_var = buf [- 1];
+    state = new_var;
     return buf - start;
 }
-#endif
+
 
 void TriggerParams::msg_trigger(int on)
 {
