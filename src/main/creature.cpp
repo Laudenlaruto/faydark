@@ -862,3 +862,22 @@ void Creature::msg_hurt(float damage, GameObject *from, int kind)
         damageTaken = damageTaken + damage;
     }
 }
+
+void Creature::finishConstruction()
+{
+    if (flags64 & 1)
+        vfn17();
+    if (getModel()) {
+        int minX, minY, minZ, maxX, maxY, maxZ;
+        modelGetBoundingBox(getModel(), -1, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
+        height = maxZ - minZ;
+        if (height < 60.0f)
+            height = 60.0f;
+        c29 = (int)height + 1;
+    }
+    if (findTagString((char *)D_004837E0, 0)) {
+        flags64 |= 0x100000000LL;
+        setState(10);
+        animSetToEndFullyBlended((AnimationState *)animation);
+    }
+}

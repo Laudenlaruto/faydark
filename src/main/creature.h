@@ -243,6 +243,7 @@ public:
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
     void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
+    void finishConstruction();
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
 };
 
@@ -342,5 +343,10 @@ extern const char D_00460850[];  // "dialogScript"
 extern const char D_00460750[];  // "Pablo The Great"
 extern const char D_00460798[];  // "deathScript"
 extern const char D_004607A8[];  // "dropitem"
+extern const char D_004837E0[];  // "dead"
+
+void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *minZ, int *maxX, int *maxY,
+                         int *maxZ);
+void animSetToEndFullyBlended(AnimationState *a);
 
 #endif

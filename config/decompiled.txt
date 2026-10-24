@@ -828,3 +828,4 @@ msg_load__7TriggerPc                          src/main/trigger.cpp
 msg_load__11FloorSwitchPc                     src/main/savestubs.cpp
 initRamps__18SkillDiseaseEffect               src/main/skill.cpp
 scriptActivatePostAction__Fv                  src/main/script.cpp
+finishConstruction__8Creature                 src/main/creature.cpp
