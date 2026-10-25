@@ -2,7 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-24 (run 9): main/Creature, second pass (wip, 53/86 matched)
+## 2026-10-24 (run 9): main/Creature, second pass (wip, 54/86 matched)
+- **`msg_load` matched** (after the late draft): a search loop whose index is used again after it (`for (i = 1; resources[i].id;
+  i++) if (strcmp(...)) ...; if (resources[i].id) {...}`) must be written with a plain index — the pointer-walking form
+  GCC would strength-reduce did not match; narrow stores (`miniboss`, `processing`) need the value read into an `int` local
+  first to get retail's `lw`/`lb` instead of `lbu`. `Creature::msg_save` (76/109) is its mirror: identical up to the
+  packed flag byte, where retail emits `xori x,0` after each 64-bit `and`.
 - **Matched (src/main/creature.cpp)**: `finishConstruction`, `setParameters` (named the stat fields at 0xC8/0xCA/0xCC/0xDC/0xE8
   and `maxHitPoints` 0x234 in creature.h; `(float)((int)(eRand() % 6) + 18)` — the int cast avoids GCC's unsigned->float fixup),
   `creatureFindLeadYaw` (`yaw + (int)(eRand() % 1800) - 900`: the cast keeps `-900` an `addiu`), `findEnemyLeadPosition`,
