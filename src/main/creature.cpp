@@ -1385,9 +1385,9 @@ int Creature::steerToPosition(Point3 target)
 
 #include "monsters.h"
 
-#ifdef NONMATCHING
-// 92/163 aligned, 0x28c vs 0x260: first draft from the asm (common fields, dead creature: name -> animation lookup
-// in the resource map, Orc tweak, boss extras, packed flag byte). Not tuned yet; Creature::msg_save is the mirror.
+// Common fields, then for a dead creature its death animation looked up by name in the resource map (the
+// loop runs on a plain index: the entry is used again after it), the Orc tweak, boss extras and the packed
+// flag byte. Creature::msg_save is the mirror.
 int Creature::msg_load(char *buf)
 {
     char *start = buf;
@@ -1405,16 +1405,16 @@ int Creature::msg_load(char *buf)
         buf += 4;
         const char *name = objectSaveGetFromStringPool(((int *)buf)[-1]);
         if (name) {
-            for (int i = 1; resources[i].id; i++) {
-                if (!strcmp((const char *)resources[i].id, name)) {
-                    if (resources[i].id) {
-                        animInitState((AnimationState *)animation);
-                        animAdd((AnimationState *)animation, (AnimationHeader *)resources[i].anim, 4);
-                        animSetToEnd((AnimationState *)animation);
-                        vfnC0();
-                    }
+            int i;
+            for (i = 1; resources[i].id; i++) {
+                if (!strcmp((const char *)resources[i].id, name))
                     break;
-                }
+            }
+            if (resources[i].id) {
+                animInitState((AnimationState *)animation);
+                animAdd((AnimationState *)animation, (AnimationHeader *)resources[i].anim, 4);
+                animSetToEnd((AnimationState *)animation);
+                vfnC0();
             }
         }
         if (typeid(*this) == typeid(Orc))
@@ -1424,10 +1424,12 @@ int Creature::msg_load(char *buf)
         buf += 4;
         maxHitPoints = ((int *)buf)[-1];
         buf += 4;
-        miniboss = ((int *)buf)[-1];
+        int boss = ((int *)buf)[-1];
+        miniboss = boss;
     }
     buf += 1;
-    processing = buf[-1];
+    int busy = buf[-1];
+    processing = busy;
     buf += 1;
     int bits = buf[-1];
     if (bits & 1)
@@ -1441,4 +1443,3 @@ int Creature::msg_load(char *buf)
     buf += 2;
     return buf - start;
 }
-#endif
