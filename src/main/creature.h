@@ -264,6 +264,7 @@ public:
     float pathIsClearForRadius(Point3 from, float lateral, short ang, float radius);
     int steerToPosition(Point3 target);
     int msg_load(char *buf);
+    int msg_save(char *buf);
     void slideBack(float dt);
     int move2(Point3 delta);
     int findEnemyLeadPosition(float speed, Point3 *out);
@@ -385,6 +386,7 @@ void addEffect(int kind, Point3 at);
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
 Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *ignore);
 const char *objectSaveGetFromStringPool(int id);
+int objectSaveAddToStringPool(const char *s);
 void objectRemoveFromRunList(GameObject *o);
 void animInitState(AnimationState *a);
 void animAdd(AnimationState *a, struct AnimationHeader *h, int mode);
