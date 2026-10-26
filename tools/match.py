@@ -60,6 +60,7 @@ def syms_ld(defined: set = frozenset(), path: Path = OUT / "syms.ld") -> Path:
     (PROVIDE only applies where the linked object doesn't define the symbol)."""
     src = BUILT if BUILT.exists() else ORIG
     lines = [f"_gp = 0x{GP:08X};  /* assigned, not PROVIDEd: ld would otherwise compute its own */"]
+    lines.append('PROVIDE("_4item$picGroup" = _fbss);')
     for name, (addr, _, _) in elf_syms(src).items():
         if name in defined or name == "_gp" or not name.replace("_", "a").replace("$", "a").replace(".", "a").isalnum():
             continue
@@ -93,7 +94,8 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     src = Path(sys.argv[1]).resolve()
-    only = sys.argv[2:]
+    json_output = "--json" in sys.argv[2:]
+    only = [arg for arg in sys.argv[2:] if arg != "--json"]
     OUT.mkdir(parents=True, exist_ok=True)
     outdir = OUT / src.stem
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "eecc.py"), str(src), str(outdir), "-DNONMATCHING"],
@@ -111,6 +113,7 @@ def main():
     script = OUT / f"{src.stem}.ld"
 
     total = ok = 0
+    results = {}
     for name, obj in index.items():
         obj = ROOT / obj if not Path(obj).is_absolute() else Path(obj)
         pretty = demangle(name).pretty
@@ -119,6 +122,7 @@ def main():
         total += 1
         if name not in orig:
             print(f"?? {pretty}: not in retail (wrong name/signature: {name})")
+            results[name] = False
             continue
         oaddr, osize, _ = orig[name]
         e = ELFFile(open(obj, "rb"))
@@ -142,8 +146,10 @@ SECTIONS {{
         want = read_at(ORIG, oaddr, osize)
         if got == want:
             ok += 1
+            results[name] = True
             print(f"OK {pretty}")
             continue
+        results[name] = False
         a, b = disasm(ORIG, oaddr, osize), disasm(linked, oaddr, size)
         n_same = sum(1 for x, y in zip(a, b) if x == y)
         print(f"-- {pretty}: {n_same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}, "
@@ -154,6 +160,8 @@ SECTIONS {{
             mark = "  " if x == y else "!="
             print(f"   {i * 4:4x} {mark} {x:44.44} | {y}")
     print(f"{ok}/{total} functions match")
+    if json_output:
+        print("MATCH_JSON " + json.dumps(results, sort_keys=True))
 
 
 if __name__ == "__main__":

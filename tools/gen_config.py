@@ -159,7 +159,7 @@ def split_code_section(syms, section: str, start: int, end: int, data: bytes, cl
     return res
 
 
-def name_pieces(syms, pieces, end, used: Counter):
+def name_pieces(syms, pieces, end, used: set[str]):
     funcs = sorted((s for s in syms if s["type"] == "STT_FUNC"), key=lambda s: s["addr"])
     objs = sorted((s for s in syms if s["type"] == "STT_OBJECT"), key=lambda s: s["addr"])
     fkeys = [f["addr"] for f in funcs]
@@ -197,8 +197,13 @@ def name_pieces(syms, pieces, end, used: Counter):
             guess = "data_" + (demangle(members[0]["name"]).pretty if members else f"{a:08X}")
             count = len(members)
         base = sanitize(guess)
-        used[base] += 1
-        name = base if used[base] == 1 else f"{base}_{used[base]}"
+        name = base
+        suffix = 2
+        # Generated paths must also be unique on case-insensitive filesystems.
+        while name.casefold() in used:
+            name = f"{base}_{suffix}"
+            suffix += 1
+        used.add(name.casefold())
         out.append((a, kind, name, count))
     return out
 
@@ -302,6 +307,9 @@ def apply_decompiled(pieces, runs):
     """Cut decompiled runs out of the surrounding asm pieces."""
     pts = dict(pieces)
     for start, end, _name, _src, _syms in runs:
+        for addr in list(pts):
+            if start < addr < end:
+                del pts[addr]
         pts[start] = "cpp"
         pts.setdefault(end, "code")
     return sorted(pts.items())
@@ -361,7 +369,7 @@ def main():
 
     nsyms = write_symbols(syms, ROOT / "config" / "symbol_addrs.txt")
 
-    used = Counter()
+    used = set()
     text = secs[".text"]
     t_pieces = split_code_section(syms, ".text", text["sh_addr"], 0x31B510, b"", classify=False)
     runs = decompiled_runs(syms)

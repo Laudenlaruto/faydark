@@ -101,17 +101,14 @@ void Vehicle::AddNPCDriver(NPC *npc)
     npc->flags = (npc->flags | 1) & 0xFFEFFFFF;
 }
 
-#ifdef NONMATCHING
-// register allocation: retail copies `this` to a1 first (2/13 identical)
 int Vehicle::haveRoom()
 {
-    if (passengers < maxPassengers) {
-        if (f328 == 0.0f)
-            return 1;
-    }
-    return 0;
+    if (passengers >= maxPassengers)
+        return 0;
+    if (f328 != 0.0f)
+        return 0;
+    return 1;
 }
-#endif
 
 class AutoProp {
 public:
@@ -196,4 +193,3 @@ void AddParticle::particleOn(bool on)
         f9C = frameNm + f90;
     }
 }
-

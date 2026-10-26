@@ -84,14 +84,18 @@ char **backtrace(char **p, char **limit)
     return p + 1;
 }
 
-#ifdef NONMATCHING
-// same four terms, but GCC schedules the shifts differently (3/10 identical); permuter found nothing
 int convertEnd(int v)
 {
     unsigned int x = v;
-    return (x << 24) | ((x & 0xFF00) << 8) | ((x >> 8) & 0xFF00) | (x >> 24);
+    unsigned int lo = (x & 0xFF00) << 8;
+    unsigned int mid = (x >> 8) & 0xFF00;
+    unsigned int top = x >> 24;
+    unsigned int result = x << 24;
+    result |= lo;
+    result |= mid;
+    result |= top;
+    return result;
 }
-#endif
 
 class WaterSpout : public GameObject {
 public:

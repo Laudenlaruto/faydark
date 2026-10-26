@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tools" / "assets"))
 
 import gs  # noqa: E402
 from gcc2_demangle import demangle  # noqa: E402
+from gen_config import apply_decompiled, name_pieces  # noqa: E402
 
 
 def test_tables_are_permutations():
@@ -42,3 +43,27 @@ def test_demangle():
     }
     for raw, want in cases.items():
         assert demangle(raw).pretty == want, raw
+
+
+def test_piece_names_are_case_insensitively_unique():
+    syms = [
+        {"type": "STT_FUNC", "addr": 0, "name": "Creature"},
+        {"type": "STT_FUNC", "addr": 16, "name": "creature"},
+    ]
+    pieces = [(0, "code"), (16, "code")]
+
+    named = name_pieces(syms, pieces, 32, set())
+
+    assert [piece[2] for piece in named] == ["Creature", "creature_2"]
+
+
+def test_decompiled_run_removes_intervening_segment_boundaries():
+    pieces = [(0, "code"), (12, "code"), (16, "code"), (24, "code")]
+    runs = [(8, 16, "decomp/example", "src/example.cpp", ["example"])]
+
+    assert apply_decompiled(pieces, runs) == [
+        (0, "code"),
+        (8, "cpp"),
+        (16, "code"),
+        (24, "code"),
+    ]

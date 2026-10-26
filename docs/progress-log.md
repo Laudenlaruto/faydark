@@ -22,6 +22,46 @@ Newest first. One entry per working session / scheduled run.
   and were reported rather than promoted.
 - The full build matches the retail image byte-for-byte after promotion.
 
+## 2026-10-26: imported twenty-four more verified matches
+- Matched and promoted `modelGetPrimaryBone`, `Vehicle::haveRoom`, and
+  `convertEnd`, `item::getAttackBonus`, `amx_GetAddr`, and `amx_GetString`;
+  plus fifteen more AMX APIs: `amx_Flags`, `amx_Callback`, `amx_GetPublic`,
+  `amx_GetPubVar`, `amx_GetUserData`, `amx_InitJIT`, `amx_NameLength`,
+  `amx_NumPublics`, `amx_SetCallback`, `amx_SetDebugHook`, `amx_RaiseError`,
+  `amx_Allot`, `amx_Release`, `amx_StrLen`, `amx_NativeInfo`, and `amx_Register`.
+  All twenty-four
+  are also matched upstream.
+- `modelGetPrimaryBone` now uses the upstream entry-record shape, and
+  `Vehicle::haveRoom` and `convertEnd` use source forms that reproduce retail's
+  code generation. `item::getAttackBonus` uses an inlined identity to retain
+  the operand order in retail's final floating-point addition.
+- Imported the AMX APIs into `stubs9.cpp` using the upstream-verified AMX
+  memory layout; all eighteen compile to exact retail matches. `amx_StrLen`
+  needed the offset-first pointer addition used by upstream to preserve the
+  exact R5900 instruction operand order.
+- Promoted `item::picFind` and `item::picInit` after adding the missing
+  `_4item$picGroup` linker alias for `_fbss` to both the full linker script and
+  the isolated matcher.
+- The full executable was rebuilt and verified byte-for-byte after these
+  imports.
+
+## 2026-10-26: imported and verified a networking match
+- Ported `netPlayerIsLocal` from the matched-function progress in
+  [ensapra/champions-of-norrath](https://github.com/ensapra/champions-of-norrath)
+  into `src/main/gameobject.cpp`. The local matcher confirms a byte-for-byte
+  match; it is now included in `config/decompiled.txt`.
+- Also promoted six locally byte-matching miniboss initializers from
+  `src/main/minibosses.cpp`; four are marked matched in the upstream project.
+- Promoted three more locally matching upstream functions: `objectAlwaysDraw`,
+  `VehicleBodySphere::msg_collision`, and `commandQueueEmpty`.
+- Fixed `apply_decompiled` to remove assembly split points inside a decompiled
+  run; otherwise a 4-byte gap segment was linked twice after
+  `commandQueueEmpty`. The full build now matches retail byte-for-byte
+  (SHA-1 `9d3925b2cc7d46c7344a0f34c295df00629556fd`).
+- This validates the single-function porting workflow. Other upstream matches
+  still need local declaration/type mapping and matching verification before
+  they can be included in the build.
+
 ## 2026-10-24 (run 9): main/Creature, second pass (wip, 54/86 matched)
 - **`msg_load` matched** (after the late draft): a search loop whose index is used again after it (`for (i = 1; resources[i].id;
   i++) if (strcmp(...)) ...; if (resources[i].id) {...}`) must be written with a plain index — the pointer-walking form

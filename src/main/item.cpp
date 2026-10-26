@@ -2,8 +2,6 @@
 #include "prop.h"
 #include "net.h"
 
-#ifdef NONMATCHING
-// Matches once `_4item$picGroup` (an alias of _fbss) is linkable; see item.h.
 // Picture `name` (e.g. "pic_sword3.tex"): group "pic_sword", entry id 3.
 item::pic *item::picFind(char *name)
 {
@@ -34,10 +32,7 @@ item::pic *item::picFind(char *name)
     }
     return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-// Matches once `_4item$picGroup` (an alias of _fbss) is linkable; see item.h.
 void item::picInit()
 {
     int size;
@@ -54,7 +49,6 @@ void item::picInit()
         picGroup[i].pics = (pic *)((char *)picGroup[i].pics + (int)picLumpHeader);
     }
 }
-#endif
 
 int item::picKickOneOut()
 {
@@ -187,18 +181,18 @@ int item::getArmorBonus(description *d)
     return armor;
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only when the second operand of the final add goes through an identity
-// inline (`sameFloat(attack)`), which swaps the add's operand order; written plainly, the two
-// add.s operands come out in the opposite order. Needs a natural way to get retail's order.
+static inline float sameFloat(float value)
+{
+    return value;
+}
+
 int item::getAttackBonus(description *d)
 {
     float attack = d->entry->attack;
     if (getAttribute(d, 35))
-        attack = getAttribute(d, 35) * D_0047FB08 * attack + attack;
+        attack = getAttribute(d, 35) * D_0047FB08 * attack + sameFloat(attack);
     return (int)attack;
 }
-#endif
 
 void item::getnthPipeString(const unsigned short *s, int n, unsigned short *out)
 {

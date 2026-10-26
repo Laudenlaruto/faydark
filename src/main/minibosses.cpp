@@ -17,16 +17,12 @@ extern char orcName[] asm("buffer.1093");
 extern char goblinName[] asm("buffer.1100");
 extern char mummyName[] asm("buffer.1071");
 
-#ifdef NONMATCHING
-// Blocked by the missing -mno-check-zero-division in tools/eecc.py (see docs/decompiling.md): the
-// logic is right, ours adds `beqzl/break 7` after the divu.
 void SeaMonster::initMiniboss() { miniboss = eRand() % 18 + 1; }
 void Cyclops::initMiniboss() { miniboss = eRand() % 9 + 1; }
 void Wraith::initMiniboss() { miniboss = eRand() % 20 + 1; }
 void Orc::initMiniboss() { miniboss = eRand() % 18 + 1; }
 void Goblin::initMiniboss() { miniboss = eRand() % 15 + 1; }
 void Mummy::initMiniboss() { miniboss = eRand() % 18 + 1; }
-#endif
 
 const char *Cyclops::getMinibossName()
 {

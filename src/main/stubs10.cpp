@@ -109,13 +109,18 @@ ModelCollision *modelGetCollision(_modelHeader *h, int i)
     return (ModelCollision *)((char *)h + (h->b25 << 4)) + i;
 }
 
-#ifdef NONMATCHING
-// register allocation / operand order of the final adds differs (4/12 identical)
+struct ModelPrimaryBone
+{
+    char pad000[6];
+    signed char value;
+    char pad007[3];
+};
+
 signed char modelGetPrimaryBone(_modelHeader *h, int i)
 {
-    return ((signed char *)h)[0x2E + i * 10 + (h->b12 * 4 + 4) * h->b26];
+    ModelPrimaryBone *entries = (ModelPrimaryBone *)((char *)h + 0x28 + h->b26 * (h->b12 * 4 + 4));
+    return entries[i].value;
 }
-#endif
 
 void msgResetPlayerAnimations(int a, int b)
 {

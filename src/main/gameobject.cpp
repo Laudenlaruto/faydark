@@ -124,16 +124,12 @@ short netGetCameraYaw(int player)
     return netCameraYaw[player];
 }
 
-#ifdef NONMATCHING
-// retail keeps the result in v0 and the compare in v1 (ours swaps them); permuter found nothing
 int netPlayerIsLocal(int i)
 {
-    char r = 1;
-    if (i < nmPartners)
-        r = partners[i].isLocal;
-    return r;
+    if (i >= nmPartners)
+        return 1;
+    return partners[i].isLocal;
 }
-#endif
 
 Creature *netGetLocalObject(Creature *c)
 {
