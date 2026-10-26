@@ -59,7 +59,6 @@ if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
 # could start, so the next tick will find it done
 if [ -e build/.farm.lock ] && kill -0 "$(cat build/.farm.lock)" 2>/dev/null; then exit 0; fi
 [ -s "$UNTIL" ] && [ "$(date +%s)" -lt "$(cat "$UNTIL")" ] && exit 0
-has_work || exit 0
 weekly_gate || exit 0
 rm -f "$REASON"
 echo $$ > "$LOCK"
@@ -77,6 +76,14 @@ refresh_upstream() {
       echo "upstream candidate manifest refresh failed"
   fi
 }
+
+# Refresh even when both queues are empty so a new upstream match can restart
+# the worker after the current candidate set is exhausted.
+if ! has_work; then
+  tools/worker/upstream-sync.sh ||
+    echo "upstream refresh failed while checking an empty queue"
+  has_work || exit 0
+fi
 
 # "...limit · resets 3:20am (UTC)" / "resets Oct 25, 3am (UTC)" -> epoch of the
 # next such time (+2 min margin); an hour from now if it can't be read.
