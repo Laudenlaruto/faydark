@@ -18,7 +18,8 @@
 #
 # A run:
 #  1. pull the latest main (host git: has the GitHub key)
-#  2. run Claude Code headless inside the capped container on
+#  2. refresh upstream candidate references and promote any exact local drafts
+#  3. run Claude Code headless inside the capped container on
 #     tools/worker/agent-prompt.md, restricted by tools/worker/agent-settings.json
 #     (allowlist: editing src/config/docs, the project's own tools, local git commit;
 #     no push, no network tools, no edits to tools/)
@@ -46,6 +47,11 @@ weekly_gate() {
   return 1
 }
 
+has_work() {
+  grep -Eq '^(todo|wip) ' config/decomp_queue.txt ||
+    grep -q '^| 1 |' build/upstream-candidates.md 2>/dev/null
+}
+
 # Quiet checks first: cron calls this often, only real runs get a log.
 [ -e build/.agent.pause ] && exit 0
 if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
@@ -53,12 +59,24 @@ if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
 # could start, so the next tick will find it done
 if [ -e build/.farm.lock ] && kill -0 "$(cat build/.farm.lock)" 2>/dev/null; then exit 0; fi
 [ -s "$UNTIL" ] && [ "$(date +%s)" -lt "$(cat "$UNTIL")" ] && exit 0
-grep -Eq '^(todo|wip) ' config/decomp_queue.txt || exit 0
+has_work || exit 0
 weekly_gate || exit 0
 rm -f "$REASON"
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 mkdir -p "$LOGDIR"
+
+refresh_upstream() {
+  if ! tools/worker/upstream-sync.sh; then
+    echo "upstream refresh failed; using the last generated candidate manifest"
+  fi
+  if [ -d build/upstream/.git ]; then
+    .venv/bin/python tools/import_upstream.py build/upstream --apply ||
+      echo "upstream exact-match import failed; continuing with candidate generation"
+    python3 tools/upstream_candidates.py build/upstream ||
+      echo "upstream candidate manifest refresh failed"
+  fi
+}
 
 # "...limit · resets 3:20am (UTC)" / "resets Oct 25, 3am (UTC)" -> epoch of the
 # next such time (+2 min margin); an hour from now if it can't be read.
@@ -109,6 +127,9 @@ one_run() {
   # rebase so commits left by an earlier run whose push failed are kept
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; return 1; }
   BEFORE=$(git rev-parse HEAD)
+  echo "== $(date) refresh upstream candidates"
+  refresh_upstream
+  if ! has_work; then echo "unit queue and upstream candidate list are empty"; return 1; fi
   NOTE=""
   if [ -s "$LEFTOVERS/LATEST" ]; then
     NOTE="The previous run was interrupted before it could commit everything; its unverified changes are saved in $(cat "$LEFTOVERS/LATEST"). Read that patch first and reuse what's useful (re-check every function with tools/match.py); it is not applied to the tree."
@@ -129,6 +150,12 @@ one_run() {
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
   kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"
+  if [ -d build/upstream/.git ]; then
+    .venv/bin/python tools/import_upstream.py build/upstream --apply ||
+      echo "post-agent upstream exact-match import failed"
+    python3 tools/upstream_candidates.py build/upstream ||
+      echo "post-agent candidate manifest refresh failed"
+  fi
   if [ -n "$(git status --porcelain -- src config docs)" ]; then
     # Interrupted run (usage limit, timeout...): keep its work if it verifies.
     echo "uncommitted changes left by the agent:"; git status --short
@@ -187,7 +214,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
     return 1
   fi
   [ -e build/.agent.pause ] && { echo "paused; stopping"; return 1; }
-  grep -Eq '^(todo|wip) ' config/decomp_queue.txt || { echo "queue empty; stopping"; return 1; }
+  has_work || { echo "unit queue and upstream candidate list are empty; stopping"; return 1; }
   echo "== $(date) next run follows"
   return 0
 } >> "$LOG" 2>&1

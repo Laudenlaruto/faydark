@@ -835,3 +835,5 @@ creatureFindLeadYaw__8CreatureP10GameObjectf  src/main/creature.cpp
 findEnemyLeadPosition__8CreaturefP6Point3     src/main/creature.cpp
 produceMeleeDamage__8CreaturefiiiiPQ24item11description src/main/creature.cpp
 produceGeneralDamage__8CreatureffssiiiiPQ24item11description src/main/creature.cpp
+msg_collision__17VehicleBodySphereP10GameObject  src/main/stubs13.cpp
+objectAlwaysDraw__FP10GameObject                 src/main/stubs13.cpp

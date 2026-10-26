@@ -27,7 +27,17 @@ once (`claude login` inside the image, with `$HOME` = `~/faydark-agent`), then:
 
 Runs follow each other while the plan's quota allows. Each run works up to ~80
 minutes on `tools/worker/agent-prompt.md`, commits after every matched function,
-and pushes. The plan's quota is shared with interactive use, so:
+and pushes. Before each run the host refreshes the upstream checkout into the
+ignored `build/upstream/` directory, writes a ranked
+`build/upstream-candidates.md`, and tries to promote any existing upstream-
+confirmed draft that matches locally. The agent then uses the upstream C as a
+reference to adapt new functions into Faydark's C++ source; every function still
+needs the local matcher and full retail-image check. The manifest is regenerated
+after each run, so imported functions drop out and the next candidates appear.
+This uses the existing 10-minute cron and quota gate; it stops when both queues
+are empty or the quota pauses it. `touch build/.agent.pause` still stops runs.
+
+The plan's quota is shared with interactive use, so:
 - a run is stopped when the 5-hour window reaches 80% (`SESSION_CAP`), and the
   next one waits for that window's reset;
 - no run starts while the 7-day window is used faster than an even pace + 25%,

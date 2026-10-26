@@ -120,6 +120,34 @@ data, which holds the same bytes. So switches, float constants and casts to
 4. `python3 configure.py --split && ninja`. The check must still say `OK`.
    `tools/progress.py` reports progress.
 
+### Reusing upstream matches
+
+The upstream Champions of Norrath repository uses a different source layout
+and type declarations, so its C files cannot be copied directly into Faydark.
+`tools/import_upstream.py` automates the safe part of reuse: it finds local
+`NONMATCHING` drafts whose retail addresses are marked matched in an upstream
+checkout, checks them with Faydark's matcher, and can promote only exact matches:
+
+```bash
+.venv/bin/python tools/import_upstream.py /path/to/champions-of-norrath
+.venv/bin/python tools/import_upstream.py /path/to/champions-of-norrath --apply
+```
+
+The first command reports candidates without changing tracked files. `--apply`
+removes guards only when every function in the guard was verified, adds those
+functions to `config/decompiled.txt`, regenerates the split, and runs the full
+retail-image check. If configuration or the build fails, the tracked source and
+configuration files are restored. Drafts that do not yet exist in Faydark still
+need to be translated into its C++ units; the tool does not blindly copy code
+whose types or global declarations may differ.
+
+The worker can also keep upstream candidates flowing to the existing unattended
+decompilation agent. Its ten-minute runner refreshes the upstream checkout,
+generates `build/upstream-candidates.md`, and runs the safe importer before and
+after each agent run. The agent adapts listed upstream C into Faydark's units;
+it still must pass Faydark's matcher and the full retail-image check. See
+`tools/worker/README.md` for the worker's quota gates and pause controls.
+
 String literals stay in the disassembled data for now and are referenced as
 `extern const char D_xxxxxxxx[];` with the text in a comment; they move into
 the source once a whole unit is done and its data is split out.

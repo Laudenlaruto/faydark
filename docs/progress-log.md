@@ -2,6 +2,26 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-26: automated upstream candidate pipeline
+- Installed the upstream refresh and candidate generator into the existing
+  ten-minute agent worker. It maintains a shallow checkout under
+  `build/upstream/`, publishes the first 100 of 2,241 available candidates in
+  `build/upstream-candidates.md`, and refreshes that queue after agent runs.
+- The worker adapts upstream C as reference only; Faydark's exact matcher and
+  full retail-image check remain mandatory. Existing exact drafts are promoted
+  by the safe importer before and after agent runs.
+- Promoted `objectAlwaysDraw` and `VehicleBodySphere::msg_collision`; the full
+  build still matches retail byte-for-byte.
+
+## 2026-10-26: added an upstream match promotion workflow
+- Added `tools/import_upstream.py` to find upstream-confirmed Faydark drafts,
+  run the exact local matcher, and promote only guards whose entire contents
+  are verified.
+- Promoted `objectAlwaysDraw` and `VehicleBodySphere::msg_collision`; five
+  other exact upstream matches remain in shared guards with unverified code
+  and were reported rather than promoted.
+- The full build matches the retail image byte-for-byte after promotion.
+
 ## 2026-10-24 (run 9): main/Creature, second pass (wip, 54/86 matched)
 - **`msg_load` matched** (after the late draft): a search loop whose index is used again after it (`for (i = 1; resources[i].id;
   i++) if (strcmp(...)) ...; if (resources[i].id) {...}`) must be written with a plain index — the pointer-walking form

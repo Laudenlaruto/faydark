@@ -11,24 +11,20 @@ struct Commander {
 
 extern ListHead alwaysDrawList;
 
-#ifdef NONMATCHING
 // 12/15: retail uses v1 for the flags temp (listOnewayLink returns a pointer there; creature.h declares void)
 void objectAlwaysDraw(GameObject *o)
 {
     listOnewayLink(&alwaysDrawList, (ListHead *)o, o);
     o->flags |= 2;
 }
-#endif
 
 class VehicleBodySphere : public GameObject {
 public:
     GameObject *owner;          // 0x4C
     void msg_collision(GameObject *o);
 };
-#ifdef NONMATCHING
 // retail keeps `owner` in a2 instead of a1 (9/12 identical)
 void VehicleBodySphere::msg_collision(GameObject *o) { owner->msg_collision(o); }
-#endif
 
 class Orc {
 public:
