@@ -77,12 +77,11 @@ i.e. no code that exists only to steer the compiler (identity/no-op helpers or c
 do { } while (0) or if (1) wrappers, volatile or register, dummy variables, self-assignments).
 Those answers are rejected even if they match.
 
-Reply with exactly one ```cpp code block containing only the requested function definition.
-Do not output class or struct definitions, prototypes, unrelated helpers, or headers. The
-provided declarations are already in scope; do not repeat or redefine them. If a genuinely
-missing global or function declaration is essential, add only that declaration before the
-requested definition. No #include, inline asm, or asm("...") labels. Keep the exact
-signature, so that the mangled name is the one given."""
+Reply with exactly one ```cpp code block containing the requested function definition.
+Include only declarations genuinely required by the function and absent from the provided
+scope. Never repeat declarations already in scope or add unrelated helper definitions.
+No #include, inline asm, or asm("...") labels. Keep the exact signature, so that the
+mangled name is the one given."""
 
 
 def load_json(p: Path, default):
@@ -393,14 +392,33 @@ unit: {info['unit']}, {info['size']} bytes
                     "as-is or treat upstream match status as proof of a local match.\n"
                 )
             prompt += f"```c\n{source}\n```\n"
-    prompt += (
-        "\nReply with exactly one ```cpp block containing only the requested function "
-        "definition. Do not output a class or struct definition, a prototype, unrelated "
-        "helper functions, or headers. The declarations above are already in scope; "
-        "do not repeat or redefine them."
-    )
+    if mode == "upstream":
+        prompt += (
+            "\nReply with exactly one ```cpp block. Include the requested function "
+            "definition and only the minimal missing declarations it needs. You may "
+            "adapt required struct/class layouts, globals, and prototypes from the "
+            "upstream reference when they are not already in scope; preserve relevant "
+            "field offsets and do not invent unrelated declarations or helper bodies. "
+            "Do not repeat or redefine declarations already shown above."
+        )
+        system = SYSTEM + (
+            "\n\nUpstream adaptation mode: the reference may rely on file-local types, "
+            "globals, and prototypes not present in Faydark's scope. You may add the "
+            "minimal declarations needed to translate the target function, including "
+            "struct/class layouts when justified by the reference. Do not reproduce "
+            "unrelated upstream functions; Faydark's compiler and exact matcher are "
+            "the acceptance gate."
+        )
+    else:
+        prompt += (
+            "\nReply with exactly one ```cpp block containing the requested function "
+            "definition. Do not output class or struct definitions, prototypes, unrelated "
+            "helper functions, or headers. The declarations above are already in scope; "
+            "do not repeat or redefine them."
+        )
+        system = SYSTEM
     return {"function": name, "pretty": info["pretty"], "unit": info["unit"], "size": info["size"],
-            "mode": mode, "src": src, "system": SYSTEM, "prompt": prompt}
+            "mode": mode, "src": src, "system": system, "prompt": prompt}
 
 
 def results():
@@ -782,7 +800,8 @@ def attempt(body: dict) -> dict:
     # what the next attempt needs, so the workflow can feed this reply straight back to the model
     res.update({"function": name, "mode": mode, "model": model, "max_attempts": max_n})
     if not res["done"]:
-        base = task_for(name, mode, include_upstream)["prompt"]
+        task = task_for(name, mode, include_upstream)
+        base = task["prompt"]
         best = best_mismatch
         if best:
             # Keep the strongest compiling attempt as the base, even after a later
@@ -798,7 +817,7 @@ def attempt(body: dict) -> dict:
                              f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
                              + retry_guidance(res["status"], res.get("detail", ""))
                              + " Reply with the complete corrected ```cpp block.")
-        res["system"] = SYSTEM
+        res["system"] = task["system"]
         res["attempt"] = n + 1
     return res
 

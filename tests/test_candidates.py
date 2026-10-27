@@ -174,6 +174,40 @@ def test_upstream_task_selection_uses_only_locally_verifiable_upstream_matches(
     }]
 
 
+def test_upstream_task_prompt_allows_only_minimal_missing_declarations(monkeypatch):
+    name = "initTrails__Fv"
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        name: {
+            "pretty": "initTrails()",
+            "unit": "main/trails",
+            "size": 20,
+            "addr": 0x1234,
+        },
+    }, raising=False)
+    monkeypatch.setattr(candidates.REPO, "done", {}, raising=False)
+    monkeypatch.setattr(
+        candidates.REPO, "unit_src", {"main/trails": "src/main/trails.cpp"},
+        raising=False,
+    )
+    monkeypatch.setattr(candidates.REPO, "notes", "", raising=False)
+    monkeypatch.setattr(candidates, "declarations", lambda _: "int existing_global;")
+    monkeypatch.setattr(candidates, "asm_for", lambda *_: "jr ra")
+    monkeypatch.setattr(
+        candidates, "upstream_reference",
+        lambda _: ("func_001234", "typedef struct { int value; } Entry;\\nvoid f() {}"),
+    )
+
+    upstream_task = candidates.task_for(name, "upstream", include_upstream=True)
+    todo_task = candidates.task_for(name, "todo", include_upstream=False)
+
+    assert "minimal missing declarations" in upstream_task["prompt"]
+    assert "struct/class layouts" in upstream_task["system"]
+    assert "typedef struct { int value; } Entry;" in upstream_task["prompt"]
+    assert "only the requested function definition" not in upstream_task["prompt"]
+    assert "Do not output class or struct definitions" in todo_task["prompt"]
+    assert "struct/class layouts" not in todo_task["system"]
+
+
 def test_retry_guidance_focuses_on_instruction_differences():
     guidance = candidates.retry_guidance("compile_error", "")
     assert "first reported diagnostic" in guidance

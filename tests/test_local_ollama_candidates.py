@@ -19,6 +19,30 @@ def test_benchmark_sample_persists_and_reloads_exact_function_ids(tmp_path):
     assert local_ollama_candidates.load_benchmark_sample(sample_path) == functions
 
 
+def test_upstream_model_instructions_allow_minimal_adapted_declarations():
+    instructions = local_ollama_candidates.model_instructions({
+        "mode": "upstream",
+        "pretty": "initTrails()",
+        "system": "base system",
+    })
+
+    assert "minimal missing declarations" in instructions
+    assert "struct/class layouts" in instructions
+    assert "Preserve relevant upstream field offsets" in instructions
+    assert "no class or struct definitions" not in instructions
+
+
+def test_todo_model_instructions_do_not_allow_new_class_definitions():
+    instructions = local_ollama_candidates.model_instructions({
+        "mode": "todo",
+        "pretty": "initTrails()",
+        "system": "base system",
+    })
+
+    assert "no class or struct definitions" in instructions
+    assert "struct/class layouts" not in instructions
+
+
 @pytest.mark.parametrize("payload", [
     {},
     {"functions": []},

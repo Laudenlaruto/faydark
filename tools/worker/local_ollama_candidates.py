@@ -114,6 +114,28 @@ def generate(
     return response["message"]["content"]
 
 
+def model_instructions(task: dict) -> str:
+    instructions = (
+        task["system"]
+        + f"\nImplement this exact C++ function signature: {task['pretty']}. "
+        "The mangled name in the prompt is metadata only; never use it as a C++ identifier. "
+    )
+    if task.get("mode") == "upstream":
+        return instructions + (
+            "Adapt the upstream implementation to Faydark. Include only the minimal missing "
+            "declarations required by the function, including justified struct/class layouts, globals, or "
+            "prototypes. Preserve relevant upstream field offsets and behavior. Do not output "
+            "unrelated helper function bodies, headers, or duplicate declarations already in "
+            "scope. Faydark's compiler and exact matcher will verify the result."
+        )
+    return instructions + (
+        "Return exactly one complete definition of that function, with no class or struct "
+        "definitions, prototypes, unrelated helpers, or headers. The declarations in the "
+        "prompt are already in scope; do not repeat or redefine them. Do not write include "
+        "guards; the surrounding Faydark source is the compilation scope."
+    )
+
+
 def write_json_atomic(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
@@ -274,16 +296,9 @@ def main() -> int:
                         f"{attempt}/{args.max_attempts}...",
                         flush=True,
                     )
-                    instructions = (
-                        system
-                        + f"\nUse this exact C++ function name and signature: {task['pretty']}. "
-                        "The mangled name in the prompt is metadata only; never use it as a C++ identifier. "
-                        "Return exactly one complete definition of that function, with no class "
-                        "or struct definitions, prototypes, unrelated helpers, or headers. "
-                        "The declarations in the prompt are already in scope; do not repeat or "
-                        "redefine them. Do not write include guards; the surrounding Faydark "
-                        "source is the compilation scope."
-                    )
+                    instructions = model_instructions({
+                        **task, "system": system,
+                    })
                     output = generate(
                         args.ollama, args.model, instructions, prompt,
                         args.context, args.max_tokens,
