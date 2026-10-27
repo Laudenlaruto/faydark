@@ -120,7 +120,7 @@ def main() -> int:
     parser.add_argument("--tasks", type=int, default=1, help="number of functions to attempt (1-10)")
     parser.add_argument("--max-attempts", type=int, default=2, help="model attempts per function (1-5)")
     parser.add_argument("--min-size", type=int, default=16)
-    parser.add_argument("--max-size", type=int, default=256)
+    parser.add_argument("--max-size", type=int, default=128)
     parser.add_argument("--seed", default="1", help="benchmark sample seed")
     parser.add_argument("--context", type=int, default=16384, help="Ollama context size")
     parser.add_argument("--max-tokens", type=int, default=2048, help="maximum generated tokens")
@@ -131,6 +131,10 @@ def main() -> int:
     parser.add_argument(
         "--poll-interval", type=int, default=300,
         help="seconds to wait between empty-queue checks in continuous mode",
+    )
+    parser.add_argument(
+        "--all-candidates", action="store_true",
+        help="disable easy-task filtering and use the normal queue order",
     )
     args = parser.parse_args()
     if not 1 <= args.tasks <= 10:
@@ -159,6 +163,7 @@ def main() -> int:
                 "model": model_label,
                 "seed": args.seed,
                 "include_upstream": "1" if args.mode == "todo" else "0",
+                "easy": "1" if args.mode == "todo" and not args.all_candidates else "0",
             })
             tasks = json_request(f"{service}/tasks?{query}")["tasks"]
             if not tasks:
@@ -173,12 +178,22 @@ def main() -> int:
                 time.sleep(args.poll_interval)
                 continue
 
+            if args.mode == "benchmark":
+                print(
+                    f"Benchmark sample (seed {args.seed}): "
+                    + ", ".join(task["function"] for task in tasks),
+                    flush=True,
+                )
             for task in tasks:
                 attempt = 1
                 prompt = task["prompt"]
                 system = task["system"]
                 while True:
-                    print(f"{task['function']}: generating attempt {attempt}/{args.max_attempts}...")
+                    print(
+                        f"{task['function']}: generating attempt "
+                        f"{attempt}/{args.max_attempts}...",
+                        flush=True,
+                    )
                     instructions = (
                         system
                         + f"\nUse this exact C++ function name and signature: {task['pretty']}. "
@@ -204,9 +219,9 @@ def main() -> int:
                         },
                     )
                     score = f"{result.get('score', 0)}/{result.get('total', 0)}"
-                    print(f"  {result['status']}: {score}")
+                    print(f"  {result['status']}: {score}", flush=True)
                     if result.get("detail"):
-                        print(f"  {result['detail'].splitlines()[0]}")
+                        print(f"  {result['detail'].splitlines()[0]}", flush=True)
                     if result.get("done"):
                         break
                     attempt = result["attempt"]

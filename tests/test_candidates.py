@@ -1,0 +1,86 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "worker"))
+
+import candidates  # noqa: E402
+
+
+def test_target_definition_rejects_class_prototype_only():
+    assert not candidates.has_target_definition(
+        "class ShockProjectile { public: GameObject *clone(); };",
+        "ShockProjectile::clone()",
+    )
+    assert not candidates.has_target_definition(
+        "GameObject *ShockProjectile::clone();",
+        "ShockProjectile::clone()",
+    )
+
+
+def test_target_definition_accepts_qualified_definition_and_qualifiers():
+    assert candidates.has_target_definition(
+        "int Widget::read(int key) const { return key; }",
+        "Widget::read(int)",
+    )
+
+
+def test_compile_errors_keep_first_actionable_diagnostics():
+    detail = "\n".join([
+        "                 from candidate:-46:",
+        "candidate:12: `Thing' was not declared in this scope",
+        "candidate:18: parse error before `}' token",
+        "candidate:21: `other' undeclared (first use this function)",
+        "candidate:22: syntax error",
+        "candidate:23: later diagnostic",
+    ])
+
+    concise = candidates.concise_compile_errors(detail)
+
+    assert "from candidate" not in concise
+    assert "candidate:12:" in concise
+    assert "candidate:21:" in concise
+    assert "candidate:23:" not in concise
+    assert candidates.concise_compile_errors("undefined reference to `missing'") == (
+        "undefined reference to `missing'"
+    )
+    assert candidates.concise_compile_errors("") == "compiler failed without diagnostics"
+
+
+def test_retry_guidance_focuses_on_instruction_differences():
+    assert "first reported diagnostics" in candidates.retry_guidance("compile_error", "")
+    assert "`-` lines" in candidates.retry_guidance("mismatch", "")
+    assert "complete definition" in candidates.retry_guidance("incomplete_code", "")
+
+
+def test_local_scope_requires_more_than_generated_comments(tmp_path, monkeypatch):
+    source = tmp_path / "empty.cpp"
+    source.write_text("// no declarations\n")
+    monkeypatch.setattr(candidates, "ROOT", tmp_path)
+
+    assert not candidates.has_local_scope("empty.cpp")
+
+
+def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp_path, monkeypatch):
+    source = tmp_path / "unit.cpp"
+    source.write_text("int existing_scope;\n")
+    monkeypatch.setattr(candidates, "ROOT", tmp_path)
+    monkeypatch.setattr(candidates, "declarations", lambda _: "existing declarations")
+    monkeypatch.setattr(
+        candidates,
+        "upstream_reference",
+        lambda name: ("func", "int read() { return 0; }") if name != "large" else None,
+    )
+    monkeypatch.setattr(candidates, "_SCOPE_CACHE", {})
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        "simple": {"size": 24, "unit": "main/Widget", "pretty": "Widget::read()", "addr": 1},
+        "large": {"size": 200, "unit": "main/Widget", "pretty": "Widget::write()", "addr": 2},
+        "constructor": {"size": 24, "unit": "main/Widget", "pretty": "Widget::Widget()", "addr": 3},
+    }, raising=False)
+    monkeypatch.setattr(
+        candidates.REPO, "unit_src", {"main/Widget": "unit.cpp"}, raising=False
+    )
+
+    assert candidates.easy_candidate_key("simple") is not None
+    assert candidates.easy_candidate_key("large") is None
+    assert candidates.easy_candidate_key("constructor") is None

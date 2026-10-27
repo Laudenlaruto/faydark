@@ -77,8 +77,17 @@ tunnel to Nyx's candidate service, so the model stays local while Nyx compiles
 and checks its draft. When available, the task includes the upstream-matched C
 as reference-only context. Exact matches are saved in Nyx's
 `build/candidates/matched/` for the unattended agent to review; no tracked
-source is edited or committed. Use `--mode benchmark` first to measure it on
-already-matched functions without creating candidates for integration.
+source is edited or committed. Todo mode defaults to small (at most 128-byte),
+upstream-backed tasks with local declarations available; it ranks these by
+upstream source complexity and skips constructors, destructors and operators.
+Use `--all-candidates` to disable that easy-task filter.
+
+Use `--mode benchmark --tasks 10 --max-attempts 1 --seed 1` to measure the
+model on already-matched functions without creating candidates for integration.
+The runner prints the selected mangled function IDs. Selection is deterministic
+for a seed, and each model's completed functions are skipped, so use a fresh
+model label when you need the exact same initial sample for a model comparison.
+The benchmark does not include upstream C in its prompt.
 
 Add `--continuous` to keep requesting batches. The runner waits and polls again
 when no eligible functions are available; press Ctrl-C to stop. The Mac must

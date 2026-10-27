@@ -9,15 +9,17 @@ Runs in the faydark-worker image on the Docker network n8n is on (see
 tools/worker/candidates.sh); it is not published on the host. It only compiles
 code (never runs it) and only writes under build/candidates/ and build/match/.
 
-  GET  /tasks?mode=todo|benchmark&n=10&min_size=8&max_size=256&model=X&seed=1
+  GET  /tasks?mode=todo|benchmark&n=10&min_size=8&max_size=256&model=X&seed=1&easy=1
        functions to try, each with a ready prompt: `system` and `prompt`.
        todo: not decompiled yet (queue order), skipping ones this model already
        finished; by default also ones that already have a NONMATCHING draft
        (skip_drafts=0 to include them) and the unit the agent is working on
        (skip_current=0), so models work ahead of the agent; benchmark: already matched functions (their source withheld),
        a fixed sample per seed, to compare models on solvable functions.
+       easy=1 ranks small functions with matched upstream references and local
+       declarations, excluding constructors, destructors and operators.
   POST /try {"function", "output" (raw model reply), "model", "mode", "attempt", "max_attempts"}
-       -> {"status": match|mismatch|compile_error|wrong_signature|no_code|rejected,
+       -> {"status": match|mismatch|compile_error|wrong_signature|incomplete_code|no_code|rejected,
            "score", "total", "detail", "done", and when not done the next attempt:
            "function", "mode", "attempt", "system", "prompt"}
        Every attempt is logged to build/candidates/results.jsonl; matched todo
@@ -63,6 +65,8 @@ MAX_UPSTREAM_SOURCE = 24000
 UPSTREAM_METADATA = ROOT / "build" / "upstream" / "decompdecomp.json"
 _UPSTREAM_INDEX = None
 _UPSTREAM_MTIME = None
+_UPSTREAM_SOURCES = {}
+_SCOPE_CACHE = {}
 
 SYSTEM = """You are decompiling the PS2 game Champions of Norrath back to C++.
 The C++ must compile, with Sony's ee-gcc 2.96 at -O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions (GCC 2 C++ ABI, MIPS R5900),
@@ -155,6 +159,13 @@ def declarations(src_rel: str | None) -> str:
     return "\n".join(out)
 
 
+def has_local_scope(src_rel: str) -> bool:
+    """Whether the matched unit has any non-comment local declarations or headers."""
+    scope = declarations(src_rel)
+    scope = re.sub(r"/\*.*?\*/|//[^\n]*", "", scope, flags=re.S)
+    return bool(scope.strip())
+
+
 def prelude(src_rel: str | None) -> str:
     """The same scope as code: includes by absolute path, then the file-scope declarations."""
     if not src_rel or not (ROOT / src_rel).exists():
@@ -185,23 +196,66 @@ def m2c_draft(name: str) -> str:
 
 def upstream_reference(name: str):
     """Return matched upstream source for this local address, when available."""
-    global _UPSTREAM_INDEX, _UPSTREAM_MTIME
+    global _UPSTREAM_INDEX, _UPSTREAM_MTIME, _UPSTREAM_SOURCES
     if not UPSTREAM_METADATA.is_file():
         return None
     mtime = UPSTREAM_METADATA.stat().st_mtime_ns
     if _UPSTREAM_MTIME != mtime:
         metadata = json.loads(UPSTREAM_METADATA.read_text())
-        _UPSTREAM_INDEX = metadata["functions"]
+        _UPSTREAM_INDEX = {
+            status["vram"]: upstream_name
+            for upstream_name, status in metadata["functions"].items()
+            if status.get("matched_by") and isinstance(status.get("vram"), int)
+        }
         _UPSTREAM_MTIME = mtime
+        _UPSTREAM_SOURCES = {}
 
     addr = REPO.funcs[name]["addr"]
-    for upstream_name, status in _UPSTREAM_INDEX.items():
-        if status.get("vram") != addr or not status.get("matched_by"):
-            continue
-        path = ROOT / "build" / "upstream" / "src" / f"{upstream_name}.c"
-        if path.is_file():
-            return upstream_name, path.read_text()[:MAX_UPSTREAM_SOURCE]
-    return None
+    upstream_name = _UPSTREAM_INDEX.get(addr)
+    if not upstream_name:
+        return None
+    path = ROOT / "build" / "upstream" / "src" / f"{upstream_name}.c"
+    if not path.is_file():
+        return None
+    if addr not in _UPSTREAM_SOURCES:
+        _UPSTREAM_SOURCES[addr] = path.read_text()[:MAX_UPSTREAM_SOURCE]
+    return upstream_name, _UPSTREAM_SOURCES[addr]
+
+
+def easy_candidate_key(name: str) -> tuple | None:
+    """Rank small, upstream-backed tasks that have an existing local C++ scope."""
+    info = REPO.funcs[name]
+    if info["size"] > 128 or info["unit"] not in REPO.unit_src:
+        return None
+    reference = upstream_reference(name)
+    src_rel = REPO.unit_src.get(info["unit"])
+    if not reference or not src_rel or not (ROOT / src_rel).is_file():
+        return None
+    src_path = ROOT / src_rel
+    src_mtime = src_path.stat().st_mtime_ns
+    cached_scope = _SCOPE_CACHE.get(src_rel)
+    if cached_scope is None or cached_scope[0] != src_mtime:
+        cached_scope = (src_mtime, has_local_scope(src_rel))
+        _SCOPE_CACHE[src_rel] = cached_scope
+    if not cached_scope[1]:
+        return None
+    qualified = info["pretty"].split("(", 1)[0].strip()
+    class_name, separator, method_name = qualified.rpartition("::")
+    if separator and (
+        method_name == class_name.rsplit("::", 1)[-1]
+        or method_name.startswith("~")
+        or method_name.startswith("operator")
+    ):
+        return None
+
+    upstream_source = reference[1]
+    if len(upstream_source) > 4000:
+        return None
+    branch_count = len(re.findall(r"\b(?:if|for|while|switch|goto)\b", upstream_source))
+    call_count = len(re.findall(r"\b[A-Za-z_]\w*\s*\(", upstream_source))
+    line_count = upstream_source.count("\n") + 1
+    complexity = branch_count * 100 + call_count * 15 + line_count * 3 + len(upstream_source) // 20
+    return complexity, info["size"], info["addr"]
 
 
 def task_for(name: str, mode: str, include_upstream: bool = False) -> dict:
@@ -277,6 +331,13 @@ def tasks(q) -> list:
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
                 and not f.startswith(("_GLOBAL_", "__static_initialization"))]
         pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))
+        if q.get("easy") in (True, "1", "true"):
+            ranked = [
+                (key, f)
+                for f in pool
+                if (key := easy_candidate_key(f)) is not None
+            ]
+            pool = [f for _, f in sorted(ranked)]
     include_upstream = q.get("include_upstream") in (True, "1", "true")
     return [task_for(f, mode, include_upstream) for f in pool[:n]]
 
@@ -287,6 +348,79 @@ def extract_code(output: str) -> str:
     if blocks:
         return max(blocks, key=len).strip()
     return output.strip() if "{" in output and "}" in output else ""
+
+
+def has_target_definition(code: str, pretty: str) -> bool:
+    """Reject prototype/header-only replies before starting a compiler process."""
+    qualified = pretty.split("(", 1)[0].strip()
+    target = qualified.rsplit("::", 1)[-1]
+    if target.startswith("operator"):
+        return True
+    pattern = re.compile(rf"(?<![\w~]){re.escape(target)}\s*\(")
+    for match in pattern.finditer(code):
+        open_paren = code.find("(", match.start())
+        depth = 0
+        close_paren = None
+        for index in range(open_paren, len(code)):
+            if code[index] == "(":
+                depth += 1
+            elif code[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    close_paren = index
+                    break
+        if close_paren is None:
+            continue
+        suffix = code[close_paren + 1:].lstrip()
+        while True:
+            qualifier = re.match(
+                r"(?:\b(?:const|volatile|override|final|noexcept)\b|&&|&)\s*", suffix
+            )
+            if not qualifier:
+                break
+            suffix = suffix[qualifier.end():]
+        if suffix.startswith("{"):
+            return True
+    return False
+
+
+def concise_compile_errors(detail: str, limit: int = 4) -> str:
+    """Keep actionable compiler errors and drop noisy include/context cascades."""
+    patterns = (
+        "error:", "fatal error:", "undefined type", "undeclared",
+        "parse error", "syntax error", "invalid use", "not declared",
+        "no matching", "cannot convert", "incomplete type",
+        "undefined reference", "multiple definition", "collect2:",
+    )
+    lines = []
+    for line in detail.splitlines():
+        stripped = line.strip()
+        lower = stripped.lower()
+        if stripped and any(pattern in lower for pattern in patterns) and stripped not in lines:
+            lines.append(stripped)
+        if len(lines) == limit:
+            break
+    return "\n".join(lines) or (
+        detail.splitlines()[0][:300] if detail.splitlines()
+        else "compiler failed without diagnostics"
+    )
+
+
+def retry_guidance(status: str, detail: str) -> str:
+    if status == "compile_error":
+        return (
+            "The local compiler rejected this attempt. Fix the first reported "
+            "diagnostics only; add only declarations genuinely absent from the "
+            "provided scope, and keep the requested function signature unchanged."
+        )
+    if status == "mismatch":
+        return (
+            "The code compiles, but its instructions differ. Use the `-` lines as "
+            "retail instructions and `+` lines as your instructions at the shown "
+            "offsets. Change only the source construct responsible for those "
+            "differences; preserve already-matching logic and instruction order."
+        )
+    return "Return a complete definition of the requested function using the exact signature."
 
 
 def _norm(ins: str, name: str) -> str:
@@ -347,8 +481,7 @@ def check(name: str, code: str, src_rel: str | None):
         if r.returncode != 0:
             err = re.sub(rf"{re.escape(str(path))}:(\d+)",
                          lambda m: f"candidate:{int(m.group(1)) - offset}", r.stderr)
-            err = "\n".join(l for l in err.splitlines() if "candidate:" in l or "error" in l.lower())
-            return {"status": "compile_error", "detail": err[-3000:] or r.stderr[-3000:]}
+            return {"status": "compile_error", "detail": concise_compile_errors(err)}
         if re.search(r"^OK ", out, re.M):
             return {"status": "match", "score": 1, "total": 1, "detail": ""}
         m = re.search(r"^-- .*?instructions identical, size (0x[0-9a-f]+) vs (0x[0-9a-f]+)", out, re.M)
@@ -382,7 +515,18 @@ def attempt(body: dict) -> dict:
     max_n = int(body.get("max_attempts", 3))
     src = REPO.done.get(name) if mode == "benchmark" else REPO.unit_src.get(REPO.funcs[name]["unit"])
     code = extract_code(body.get("output", ""))
-    res = check(name, code, src) if code else {"status": "no_code", "detail": "no ```cpp block in the reply"}
+    if not code:
+        res = {"status": "no_code", "detail": "no ```cpp block in the reply"}
+    elif not has_target_definition(code, REPO.funcs[name]["pretty"]):
+        res = {
+            "status": "incomplete_code",
+            "detail": (
+                f"reply must define {REPO.funcs[name]['pretty']}; a class, prototype, "
+                "or header declaration is not the requested function body"
+            ),
+        }
+    else:
+        res = check(name, code, src)
     res.setdefault("score", 0)
     res.setdefault("total", 0)
     res["done"] = res["status"] == "match" or n >= max_n
@@ -411,20 +555,20 @@ def attempt(body: dict) -> dict:
         base = task_for(name, mode, include_upstream)["prompt"]
         best = max((r for r in series if r["status"] == "mismatch" and r.get("code")),
                    key=lambda r: r["score"], default=None)
-        if best and best is not rec:
-            # the last attempt went backwards: show the best one as the basis
+        if best:
+            # Keep the strongest compiling attempt as the base, even after a later
+            # compile failure or incomplete response.
             res["prompt"] = (base + f"\n\n## Your best attempt so far (attempt {best['attempt']}: {best['score']} of {best['total']} instructions)\n"
                              f"```cpp\n{best['code']}\n```\n\n## Its differences\n{best.get('detail', '')}\n\n"
-                             f"## Your last attempt ({n}) was worse ({res['status']}: {res.get('detail', '').splitlines()[0] if res.get('detail') else ''})\n\n"
-                             "Start from the best attempt and change only what its differences require. "
+                             f"## Latest attempt ({n}) result: {res['status']}\n"
+                             f"{res.get('detail', '')}\n\n"
+                             f"{retry_guidance(res['status'], res.get('detail', ''))} "
                              "Reply with the complete corrected ```cpp block.")
         else:
-            close = res["status"] == "mismatch" and res["total"] and res["score"] >= 0.8 * res["total"]
             res["prompt"] = (base + f"\n\n## Your previous attempt ({n} of {max_n})\n```cpp\n{code}\n```\n"
                              f"\n## Result: {res['status']}\n{res.get('detail', '')}\n\n"
-                             + ("It is close: keep it and change only what the differences require. " if close else
-                                "Fix it so the machine code matches exactly. ")
-                             + "Reply with the complete corrected ```cpp block.")
+                             + retry_guidance(res["status"], res.get("detail", ""))
+                             + " Reply with the complete corrected ```cpp block.")
         res["system"] = SYSTEM
         res["attempt"] = n + 1
     return res
