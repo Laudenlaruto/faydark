@@ -174,6 +174,38 @@ def without_comments(scope: str) -> str:
     return re.sub(r"/\*.*?\*/|//[^\n]*", "", scope, flags=re.S)
 
 
+def class_declares_method(scope: str, owner: str, method: str) -> bool:
+    """Whether an owner class body declares the requested member function."""
+    declaration = re.compile(rf"(?<![\w~]){re.escape(method)}\s*\(")
+    class_start = re.compile(
+        rf"\b(?:class|struct)\s+{re.escape(owner)}\b[^;{{}}]*\{{"
+    )
+    for match in class_start.finditer(scope):
+        depth = 1
+        end = match.end()
+        while end < len(scope) and depth:
+            if scope[end] == "{":
+                depth += 1
+            elif scope[end] == "}":
+                depth -= 1
+            end += 1
+        if depth:
+            continue
+
+        body = scope[match.end():end - 1]
+        depth = 0
+        for index, character in enumerate(body):
+            if character == "{":
+                depth += 1
+            elif character == "}":
+                depth -= 1
+            elif depth == 0:
+                candidate = declaration.match(body, index)
+                if candidate:
+                    return True
+    return False
+
+
 def prelude(src_rel: str | None) -> str:
     """The same scope as code: includes by absolute path, then the file-scope declarations."""
     if not src_rel or not (ROOT / src_rel).exists():
@@ -260,7 +292,7 @@ def easy_candidate_key(name: str) -> tuple | None:
         return None
     if separator:
         owner = class_name.rsplit("::", 1)[-1]
-        if not re.search(rf"\b(?:class|struct)\s+{re.escape(owner)}\b[^;{{}}]*\{{", scope):
+        if not class_declares_method(scope, owner, method_name):
             return None
 
     upstream_source = reference[1]
@@ -426,6 +458,7 @@ def concise_compile_errors(detail: str, limit: int = 4) -> str:
         "undefined reference", "multiple definition", "collect2:",
         "previous declaration", "redefinition", "conflicts with",
         "no such file", "cannot open",
+        "member function declared in class",
     )
     lines = []
     for line in detail.splitlines():
@@ -437,18 +470,22 @@ def concise_compile_errors(detail: str, limit: int = 4) -> str:
             break
     if lines:
         return "\n".join(lines)
-    fallback = [line.strip() for line in detail.splitlines() if line.strip()][:limit]
-    return "\n".join(line[:300] for line in fallback) or (
-        "compiler failed without diagnostics"
-    )
+    output = [line.strip()[:300] for line in detail.splitlines() if line.strip()]
+    if output:
+        return "No recognized compiler error diagnostic; compiler output:\n" + "\n".join(
+            output[:limit]
+        )
+    return "compiler failed without diagnostics"
 
 
 def retry_guidance(status: str, detail: str) -> str:
     if status == "compile_error":
         return (
             "The local compiler rejected this attempt. Fix the first reported "
-            "diagnostics only; add only declarations genuinely absent from the "
-            "provided scope, and keep the requested function signature unchanged."
+            "diagnostic only. Use names and declarations from the supplied scope; "
+            "do not invent externs, duplicate class definitions, or define a class "
+            "method unless that method is declared in the class. Keep the requested "
+            "function signature unchanged."
         )
     if status == "mismatch":
         return (

@@ -44,14 +44,51 @@ def test_compile_errors_keep_first_actionable_diagnostics():
     assert candidates.concise_compile_errors("undefined reference to `missing'") == (
         "undefined reference to `missing'"
     )
-    assert candidates.concise_compile_errors(
+    fallback = candidates.concise_compile_errors(
         "In file included from unit.h:10,\n  from candidate:12:\nunknown compiler note"
-    ) == "In file included from unit.h:10,\nfrom candidate:12:\nunknown compiler note"
+    )
+    assert fallback.startswith("No recognized compiler error diagnostic; compiler output:")
+    assert "from candidate:12:" in fallback
+    assert "unknown compiler note" in fallback
     assert candidates.concise_compile_errors("") == "compiler failed without diagnostics"
 
 
+def test_compile_errors_report_legacy_member_diagnostic_over_warning_noise():
+    detail = "\n".join([
+        "unit.h: warning: assignment of negative value to unsigned char",
+        "candidate:7: no `void Widget::read ()'",
+        "member function declared in class `Widget'",
+    ])
+
+    concise = candidates.concise_compile_errors(detail)
+
+    assert "warning:" not in concise
+    assert "member function declared in class" in concise
+    assert candidates.concise_compile_errors(
+        "unit.h: warning: assignment of negative value"
+    ).startswith("No recognized compiler error diagnostic; compiler output:")
+
+
+def test_class_method_filter_requires_member_declaration():
+    scope = """
+    class Widget {
+    public:
+        int read(int key);
+        struct Nested { int write(); };
+        void inlineMethod() { read(1); }
+    };
+    """
+
+    assert candidates.class_declares_method(scope, "Widget", "read")
+    assert not candidates.class_declares_method(scope, "Widget", "write")
+    assert candidates.class_declares_method(scope, "Widget", "inlineMethod")
+
+
 def test_retry_guidance_focuses_on_instruction_differences():
-    assert "first reported diagnostics" in candidates.retry_guidance("compile_error", "")
+    guidance = candidates.retry_guidance("compile_error", "")
+    assert "first reported diagnostic" in guidance
+    assert "do not invent externs" in guidance
+    assert "method is declared in the class" in guidance
     assert "`-` lines" in candidates.retry_guidance("mismatch", "")
     assert "complete definition" in candidates.retry_guidance("incomplete_code", "")
 
@@ -204,7 +241,10 @@ def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp
     source = tmp_path / "unit.cpp"
     source.write_text("int existing_scope;\n")
     monkeypatch.setattr(candidates, "ROOT", tmp_path)
-    monkeypatch.setattr(candidates, "declarations", lambda _: "struct Widget { int field; };")
+    monkeypatch.setattr(
+        candidates, "declarations",
+        lambda _: "struct Widget { int read(); int field; };",
+    )
     monkeypatch.setattr(
         candidates,
         "upstream_reference",
@@ -219,6 +259,9 @@ def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp
             "size": 24, "unit": "main/Widget", "pretty": "Widget::swap(Widget&)", "addr": 4,
         },
         "missing_owner": {"size": 24, "unit": "main/Widget", "pretty": "Other::read()", "addr": 5},
+        "missing_method": {
+            "size": 24, "unit": "main/Widget", "pretty": "Widget::write()", "addr": 6,
+        },
     }, raising=False)
     monkeypatch.setattr(
         candidates.REPO, "unit_src", {"main/Widget": "unit.cpp"}, raising=False
@@ -229,6 +272,7 @@ def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp
     assert candidates.easy_candidate_key("constructor") is None
     assert candidates.easy_candidate_key("swap__H1Z9Widget_RX01T0_v") is None
     assert candidates.easy_candidate_key("missing_owner") is None
+    assert candidates.easy_candidate_key("missing_method") is None
 
     monkeypatch.setattr(candidates, "declarations", lambda _: "// struct Widget { int field; };")
     candidates._SCOPE_CACHE.clear()

@@ -106,12 +106,14 @@ as reference-only context. Exact matches are saved in Nyx's
 source is edited or committed. Todo mode defaults to small (at most 128-byte),
 upstream-backed tasks with local declarations available; it ranks these by
 upstream source complexity and skips constructors, destructors and operators.
-It also skips GCC template instantiations and methods whose owning class
-definition is not present in the local compile scope. Use `--all-candidates`
-to disable that easy-task filter. If two consecutive attempts reproduce the
-same compiler failure or unchanged mismatch, the service ends the series early
-and sends its best compiling mismatch to the farm rather than spending the
-remaining attempts on the same result.
+It also skips GCC template instantiations and methods unless the owning class
+and method declaration are present in the local compile scope. Compiler retries
+receive the first actionable diagnostics and are told not to invent external
+symbols or duplicate class definitions. Use `--all-candidates` to disable that
+easy-task filter. If two consecutive attempts reproduce the same compiler
+failure or unchanged mismatch, the service ends the series early and sends its
+best compiling mismatch to the farm rather than spending the remaining attempts
+on the same result.
 After retries are exhausted, the service queues the best compiling mismatch in
 `build/candidates/permuter-queue/`; compile failures and incomplete replies are
 not queued. The farm gives it the original unit's header and declaration scope.
