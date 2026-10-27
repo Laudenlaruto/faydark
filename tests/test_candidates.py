@@ -44,6 +44,9 @@ def test_compile_errors_keep_first_actionable_diagnostics():
     assert candidates.concise_compile_errors("undefined reference to `missing'") == (
         "undefined reference to `missing'"
     )
+    assert candidates.concise_compile_errors(
+        "In file included from unit.h:10,\n  from candidate:12:\nunknown compiler note"
+    ) == "In file included from unit.h:10,\nfrom candidate:12:\nunknown compiler note"
     assert candidates.concise_compile_errors("") == "compiler failed without diagnostics"
 
 

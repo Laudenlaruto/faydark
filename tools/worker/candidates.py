@@ -391,6 +391,8 @@ def concise_compile_errors(detail: str, limit: int = 4) -> str:
         "parse error", "syntax error", "invalid use", "not declared",
         "no matching", "cannot convert", "incomplete type",
         "undefined reference", "multiple definition", "collect2:",
+        "previous declaration", "redefinition", "conflicts with",
+        "no such file", "cannot open",
     )
     lines = []
     for line in detail.splitlines():
@@ -400,9 +402,11 @@ def concise_compile_errors(detail: str, limit: int = 4) -> str:
             lines.append(stripped)
         if len(lines) == limit:
             break
-    return "\n".join(lines) or (
-        detail.splitlines()[0][:300] if detail.splitlines()
-        else "compiler failed without diagnostics"
+    if lines:
+        return "\n".join(lines)
+    fallback = [line.strip() for line in detail.splitlines() if line.strip()][:limit]
+    return "\n".join(line[:300] for line in fallback) or (
+        "compiler failed without diagnostics"
     )
 
 
