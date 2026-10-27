@@ -159,9 +159,17 @@ def test_upstream_task_selection_uses_only_locally_verifiable_upstream_matches(
     )
     monkeypatch.setattr(candidates, "results", lambda: [])
     monkeypatch.setattr(
+        candidates, "try_direct_upstream",
+        lambda _: {
+            "status": "compile_error",
+            "detail": "unknown upstream declaration",
+        },
+    )
+    monkeypatch.setattr(
         candidates, "task_for",
         lambda name, mode, include_upstream: {
             "function": name, "mode": mode, "include_upstream": include_upstream,
+            "prompt": "",
         },
     )
 
@@ -171,7 +179,53 @@ def test_upstream_task_selection_uses_only_locally_verifiable_upstream_matches(
         "function": "upstream__Fv",
         "mode": "upstream",
         "include_upstream": True,
+        "prompt": (
+            "\n\n## Direct upstream import check\n"
+            "The upstream function was tested in Faydark's local compile scope "
+            "and returned `compile_error`. Use this evidence to adapt it; "
+            "do not assume upstream match status guarantees a Faydark match.\n"
+            "unknown upstream declaration"
+        ),
     }]
+
+
+def test_direct_upstream_body_is_compiled_cached_and_staged(tmp_path, monkeypatch):
+    source_path = tmp_path / "unit.cpp"
+    source_path.write_text("int scope_value;\n")
+    monkeypatch.setattr(candidates, "ROOT", tmp_path)
+    monkeypatch.setattr(candidates, "RESULTS", tmp_path / "results.jsonl")
+    monkeypatch.setattr(candidates, "MATCHED", tmp_path / "matched")
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        "target__Fv": {
+            "pretty": "target()",
+            "unit": "main/a",
+            "size": 20,
+            "addr": 0x1234,
+        },
+    }, raising=False)
+    monkeypatch.setattr(
+        candidates.REPO, "unit_src", {"main/a": "unit.cpp"}, raising=False
+    )
+    monkeypatch.setattr(
+        candidates, "upstream_reference",
+        lambda _: ("func_001234", "int func_001234(void) { return 7; }"),
+    )
+    checked = []
+    monkeypatch.setattr(
+        candidates, "check",
+        lambda name, code, src: checked.append((name, code, src))
+        or {"status": "match", "score": 1, "total": 1, "detail": ""},
+    )
+
+    result = candidates.try_direct_upstream("target__Fv")
+    cached = candidates.try_direct_upstream("target__Fv")
+
+    assert result["status"] == "match"
+    assert cached == result
+    assert checked == [("target__Fv", "int target(void) { return 7; }", "unit.cpp")]
+    staged, = (tmp_path / "matched").glob("*.cpp")
+    assert "int target(void) { return 7; }" in staged.read_text()
+    assert len((tmp_path / "results.jsonl").read_text().splitlines()) == 1
 
 
 def test_upstream_task_prompt_allows_only_minimal_missing_declarations(monkeypatch):

@@ -51,7 +51,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from gcc2_demangle import demangle  # noqa: E402
 from match import ORIG, disasm  # noqa: E402
 from fakematch import check_text as fake_constructs  # noqa: E402
-from permute import file_scope_declarations  # noqa: E402
+from permute import extract_function, file_scope_declarations  # noqa: E402
 from unit import nonmatching_names  # noqa: E402
 
 PY = str(ROOT / ".venv" / "bin" / "python")
@@ -60,6 +60,7 @@ WORK = OUT / "work"
 MATCHED = OUT / "matched"
 PERMUTER_QUEUE = OUT / "permuter-queue"
 RESULTS = OUT / "results.jsonl"
+DIRECT_MODEL = "upstream/direct-import"
 LOCK = threading.Lock()  # one compile at a time
 MAX_DECLS = 20000
 MAX_UPSTREAM_SOURCE = 24000
@@ -496,7 +497,87 @@ def tasks(q) -> list:
         mode == "upstream"
         or q.get("include_upstream") in (True, "1", "true")
     )
-    return [task_for(f, mode, include_upstream) for f in pool[:n]]
+    if mode != "upstream":
+        return [task_for(f, mode, include_upstream) for f in pool[:n]]
+
+    selected = []
+    for name in pool:
+        task = task_for(name, mode, include_upstream)
+        direct = try_direct_upstream(name)
+        if direct and direct["status"] == "match":
+            continue
+        if direct:
+            task["prompt"] += (
+                "\n\n## Direct upstream import check\n"
+                "The upstream function was tested in Faydark's local compile scope "
+                f"and returned `{direct['status']}`. Use this evidence to adapt it; "
+                "do not assume upstream match status guarantees a Faydark match.\n"
+                f"{direct.get('detail', '')}"
+            )
+        selected.append(task)
+        if len(selected) >= n:
+            break
+    return selected
+
+
+def try_direct_upstream(name: str) -> dict | None:
+    """Compile the upstream body unchanged in Faydark's scope before asking a model."""
+    reference = upstream_reference(name)
+    if not reference:
+        return None
+    upstream_name, source = reference
+    upstream_path = ROOT / "build" / "upstream" / "src" / f"{upstream_name}.c"
+    if upstream_path.is_file():
+        source = upstream_path.read_text(errors="replace")
+    info = REPO.funcs[name]
+    src_rel = REPO.unit_src.get(info["unit"])
+    target = info["pretty"].split("(", 1)[0].strip()
+    fingerprint = hashlib.sha256(
+        "\0".join((name, upstream_name, target, source, prelude(src_rel))).encode()
+    ).hexdigest()
+    for record in reversed(results()):
+        if (record.get("model") == DIRECT_MODEL
+                and record.get("function") == name
+                and record.get("fingerprint") == fingerprint):
+            return record
+
+    try:
+        code = extract_function(source, upstream_name)
+        code, replacements = re.subn(
+            rf"(?<![\w~]){re.escape(upstream_name)}(?=\s*\()",
+            target,
+            code,
+            count=1,
+        )
+        if replacements != 1:
+            raise ValueError(f"could not rename upstream function {upstream_name}")
+        result = check(name, code, src_rel)
+    except (IndexError, SystemExit, ValueError) as error:
+        code = ""
+        result = {"status": "source_extract_error", "detail": str(error)}
+
+    record = {
+        "t": time.time(),
+        "model": DIRECT_MODEL,
+        "mode": "upstream",
+        "function": name,
+        "size": info["size"],
+        "attempt": 1,
+        "status": result["status"],
+        "score": result.get("score", 0),
+        "total": result.get("total", 0),
+        "done": True,
+        "code": code,
+        "detail": result.get("detail", "")[:4000],
+        "fingerprint": fingerprint,
+        "upstream_name": upstream_name,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    with RESULTS.open("a") as output:
+        output.write(json.dumps(record) + "\n")
+    if record["status"] == "match":
+        stage_match(name, code, DIRECT_MODEL, 1, src_rel)
+    return record
 
 
 def extract_code(output: str) -> str:
@@ -737,6 +818,14 @@ def check(name: str, code: str, src_rel: str | None):
             (ROOT / "build" / "match" / f"{stem}{suffix}").unlink(missing_ok=True)
 
 
+def stage_match(name: str, code: str, model: str, attempt_number: int, src: str | None) -> None:
+    MATCHED.mkdir(parents=True, exist_ok=True)
+    (MATCHED / f"{re.sub(r'[^\w.]', '_', name)[:120]}.cpp").write_text(
+        f"// {REPO.funcs[name]['pretty']} [{name}]\n// unit {REPO.funcs[name]['unit']}, scope of {src}\n"
+        f"// matched by {model}, attempt {attempt_number}, {time.strftime('%Y-%m-%d %H:%M')} (tools/worker/candidates.py)\n\n"
+        + code + "\n")
+
+
 def attempt(body: dict) -> dict:
     REPO.refresh()
     name = body["function"]
@@ -790,11 +879,7 @@ def attempt(body: dict) -> dict:
     with open(RESULTS, "a") as f:
         f.write(json.dumps(rec) + "\n")
     if res["status"] == "match" and mode in ("todo", "upstream"):
-        MATCHED.mkdir(parents=True, exist_ok=True)
-        (MATCHED / f"{re.sub(r'[^\w.]', '_', name)[:120]}.cpp").write_text(
-            f"// {REPO.funcs[name]['pretty']} [{name}]\n// unit {REPO.funcs[name]['unit']}, scope of {src}\n"
-            f"// matched by {model}, attempt {n}, {time.strftime('%Y-%m-%d %H:%M')} (tools/worker/candidates.py)\n\n"
-            + code + "\n")
+        stage_match(name, code, model, n, src)
     elif res["done"] and mode in ("todo", "upstream") and best_mismatch:
         queue_permuter_candidate(name, model, src, best_mismatch, max_n)
     # what the next attempt needs, so the workflow can feed this reply straight back to the model

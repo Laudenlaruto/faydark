@@ -128,7 +128,14 @@ To focus the local model on importing upstream-confirmed functions, run
 `python3 tools/worker/local_ollama_candidates.py --mode upstream --continuous
 --tasks 1 --max-attempts 10`. This mode selects only unmatched Faydark functions
 whose retail addresses have matched upstream source and whose local compile
-scope is available. Its prompt allows the model to include minimal missing
+scope is available. Before requesting model output, the candidate service
+extracts that upstream function, renames it to Faydark's function name, and
+compiles and checks it in Faydark's local scope. An exact local match is staged
+immediately without a model rewrite. Otherwise the compiler/matcher result is
+included in the model prompt, so the model can focus on the concrete adaptation
+needed. Direct-check results are cached against the upstream source and local
+compile scope; a source or scope change triggers a fresh check. The prompt allows
+the model to include minimal missing
 struct/class layouts, globals, or prototypes needed to translate the upstream
 function; ordinary todo mode continues to forbid new class/struct definitions.
 Every model result still must compile and match locally before it is staged for
