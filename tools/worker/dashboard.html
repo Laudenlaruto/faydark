@@ -178,6 +178,12 @@ details[open] summary { margin-bottom: 6px; }
     </div>
   </div>
 
+  <div class="card" style="margin-bottom: 12px">
+    <h2>Model → permuter candidates <span class="muted" id="model-candidate-count"></span></h2>
+    <div class="farm-counts" id="model-candidate-counts" style="margin-bottom: 10px"></div>
+    <div class="scroll" style="max-height: 360px; overflow-y: auto"><table id="model-candidates"></table></div>
+  </div>
+
   <div class="card">
     <h2>Recent commits</h2>
     <div class="scroll"><table id="commits"></table></div>
@@ -314,6 +320,7 @@ function render(d) {
     <td class="wrapword">${esc(c.subject)}</td><td class="num muted">${fmtTime(+c.t)}</td></tr>`).join("");
 
   renderFarm(d.farm, now);
+  renderModelCandidates(d.model_candidates);
 }
 
 // What each farm outcome means, and how it shows
@@ -359,6 +366,55 @@ function renderFarm(f, now) {
   const log = $("farm-log");
   log.textContent = f.log.join("\n") || "(no log yet)";
   log.scrollTop = log.scrollHeight;
+}
+
+const MODEL_CANDIDATE_STATUS = {
+  queued: ["", "queued"],
+  processing: ["good pulse", "processing"],
+  improved: ["good", "improved; requeued"],
+  staged_match: ["good", "exact; staged"],
+  integrated: ["good", "integrated"],
+  no_gain: ["", "no gain"],
+  too_large: ["warning", "over size limit"],
+  rejected_fake: ["critical", "rejected fake"],
+  setup_failed: ["warning", "setup failed"],
+  minimize_failed: ["warning", "minimize failed"],
+  update_failed: ["warning", "update failed"],
+  staging_failed: ["serious", "staging failed"],
+  lost: ["serious", "lost"],
+};
+
+function renderModelCandidates(data) {
+  const d = data || { counts: {}, records: [], errors: [] };
+  const order = ["processing", "queued", "improved", "staged_match", "integrated",
+    "no_gain", "too_large", "rejected_fake", "setup_failed", "minimize_failed",
+    "update_failed", "staging_failed", "lost"];
+  const total = Object.values(d.counts).reduce((sum, value) => sum + value, 0);
+  $("model-candidate-count").textContent = `(${total})`;
+  $("model-candidate-counts").innerHTML = order.filter((key) => d.counts[key]).map((key) => {
+    const status = MODEL_CANDIDATE_STATUS[key] || ["", key];
+    return `<span class="chip"><span class="dot ${status[0]}"></span>${status[1]} <b>${d.counts[key]}</b></span>`;
+  }).join("") || `<span class="empty">no model candidates yet</span>`;
+  if (d.errors.length) {
+    $("model-candidate-counts").innerHTML += `<span class="err">${d.errors.map(esc).join("; ")}</span>`;
+  }
+  $("model-candidates").innerHTML = d.records.length
+    ? `<tr><th>Function / model</th><th>Status</th><th class="num">Score</th><th>Farm detail</th><th class="num">Updated</th></tr>` +
+      d.records.map((record) => {
+        const status = MODEL_CANDIDATE_STATUS[record.status] || ["", record.status];
+        const history = record.history.length
+          ? `<details><summary>history (${record.history.length})</summary><div class="muted">${record.history.map((item) =>
+              `${esc(item.status)}${item.detail ? `: ${esc(item.detail)}` : ""}`).join("<br>")}</div></details>`
+          : "";
+        const staged = record.staged_match ? `<div class="muted">${esc(record.staged_match)}</div>` : "";
+        return `<tr><td class="wrapword"><span class="mono">${esc(record.pretty || record.function)}</span>
+          <div class="muted">${esc(record.model)}</div>${history}</td>
+          <td><span class="status-tag"><span class="dot ${status[0]}"></span>${esc(status[1])}</span></td>
+          <td class="num">${esc(record.aligned || (record.score != null ? `${record.score}/${record.total}` : "–"))}</td>
+          <td class="muted wrapword">${esc(record.detail || "–")}${staged}</td>
+          <td class="num muted">${record.updated ? fmtTime(record.updated) : "–"}</td></tr>`;
+      }).join("")
+    : `<tr><td class="empty">no model candidates yet</td></tr>`;
 }
 
 function tile(label, value, note, frac) {

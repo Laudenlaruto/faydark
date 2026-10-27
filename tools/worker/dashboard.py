@@ -6,7 +6,8 @@
 Serves tools/worker/dashboard.html and two JSON/text endpoints built from what
 the agent runs leave behind; it never writes to the repo:
   /api/status   agent state, quota, progress (+ history from git), queue,
-                runs, NONMATCHING drafts, permuter results, recent commits
+                runs, NONMATCHING drafts, permuter results, model candidates,
+                recent commits
   /api/log      tail of one run's log (?name=20261022-1903&lines=400)
 """
 
@@ -196,6 +197,43 @@ def farm():
             "current": current, "counts": counts, "results": results[:60], "log": log_lines[-14:]}
 
 
+def model_candidates():
+    """Lifecycle and recent outcomes for model candidates handed to the farm."""
+    queue = ROOT / "build" / "candidates" / "permuter-queue"
+    files = sorted(queue.glob("*.json")) if queue.is_dir() else []
+    stamp = (len(files), max((mtime(path) for path in files), default=0))
+
+    def load():
+        records, errors = [], []
+        for path in files:
+            try:
+                record = json.loads(path.read_text())
+            except (OSError, ValueError) as error:
+                errors.append(f"{path.name}: {error}")
+                continue
+            records.append({
+                "id": record.get("id", path.stem),
+                "function": record.get("function", ""),
+                "pretty": record.get("pretty", ""),
+                "model": record.get("model", ""),
+                "status": record.get("farm_status", "queued"),
+                "score": record.get("score"),
+                "total": record.get("total"),
+                "aligned": record.get("farm_aligned"),
+                "detail": record.get("farm_detail", record.get("detail", "")),
+                "updated": record.get("farm_updated_at", record.get("queued_at")),
+                "staged_match": record.get("staged_match"),
+                "history": record.get("farm_history", [])[-4:],
+            })
+        records.sort(key=lambda r: r["updated"] or 0, reverse=True)
+        counts = {}
+        for record in records:
+            counts[record["status"]] = counts.get(record["status"], 0) + 1
+        return {"counts": counts, "records": records[:60], "errors": errors}
+
+    return cached("model-candidates", stamp, load)
+
+
 def best_of(d: Path):
     best = None
     for s in d.glob("output-*/score.txt"):
@@ -332,6 +370,7 @@ def status():
         "nonmatching": nonmatching(),
         "permuter": permuter(),
         "farm": farm(),
+        "model_candidates": model_candidates(),
         "commits": commits,
     }
 

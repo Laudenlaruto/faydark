@@ -162,9 +162,16 @@ def declarations(src_rel: str | None) -> str:
 
 def has_local_scope(src_rel: str) -> bool:
     """Whether the matched unit has any non-comment local declarations or headers."""
-    scope = declarations(src_rel)
-    scope = re.sub(r"/\*.*?\*/|//[^\n]*", "", scope, flags=re.S)
-    return bool(scope.strip())
+    return scope_has_declarations(declarations(src_rel))
+
+
+def scope_has_declarations(scope: str) -> bool:
+    """Whether an assembled local scope contains declarations, not just comments."""
+    return bool(without_comments(scope).strip())
+
+
+def without_comments(scope: str) -> str:
+    return re.sub(r"/\*.*?\*/|//[^\n]*", "", scope, flags=re.S)
 
 
 def prelude(src_rel: str | None) -> str:
@@ -228,6 +235,8 @@ def easy_candidate_key(name: str) -> tuple | None:
     info = REPO.funcs[name]
     if info["size"] > 128 or info["unit"] not in REPO.unit_src:
         return None
+    if re.search(r"__H\d", name):
+        return None
     reference = upstream_reference(name)
     src_rel = REPO.unit_src.get(info["unit"])
     if not reference or not src_rel or not (ROOT / src_rel).is_file():
@@ -236,9 +245,10 @@ def easy_candidate_key(name: str) -> tuple | None:
     src_mtime = src_path.stat().st_mtime_ns
     cached_scope = _SCOPE_CACHE.get(src_rel)
     if cached_scope is None or cached_scope[0] != src_mtime:
-        cached_scope = (src_mtime, has_local_scope(src_rel))
+        cached_scope = (src_mtime, declarations(src_rel))
         _SCOPE_CACHE[src_rel] = cached_scope
-    if not cached_scope[1]:
+    scope = without_comments(cached_scope[1])
+    if not scope.strip():
         return None
     qualified = info["pretty"].split("(", 1)[0].strip()
     class_name, separator, method_name = qualified.rpartition("::")
@@ -248,6 +258,10 @@ def easy_candidate_key(name: str) -> tuple | None:
         or method_name.startswith("operator")
     ):
         return None
+    if separator:
+        owner = class_name.rsplit("::", 1)[-1]
+        if not re.search(rf"\b(?:class|struct)\s+{re.escape(owner)}\b[^;{{}}]*\{{", scope):
+            return None
 
     upstream_source = reference[1]
     if len(upstream_source) > 4000:
@@ -318,9 +332,27 @@ def tasks(q) -> list:
     matched_any = {r["function"] for r in results() if r.get("status") == "match"}
     if mode == "benchmark":
         seed = q.get("seed", "1")
-        pool = [f for f in REPO.done if f in REPO.funcs and lo <= REPO.funcs[f]["size"] <= hi
-                and f not in REPO.ambiguous]
-        pool.sort(key=lambda f: hashlib.sha1(f"{seed}:{f}".encode()).hexdigest())
+        fixed_sample = [f for f in q.get("functions", "").split(",") if f]
+        if fixed_sample:
+            if len(fixed_sample) != len(set(fixed_sample)):
+                raise ValueError("benchmark functions must be unique")
+            invalid = [
+                f for f in fixed_sample
+                if f not in REPO.done
+                or f not in REPO.funcs
+                or not lo <= REPO.funcs[f]["size"] <= hi
+                or f in REPO.ambiguous
+            ]
+            if invalid:
+                raise ValueError(
+                    "benchmark sample contains functions that are not currently "
+                    f"eligible: {', '.join(invalid)}"
+                )
+            pool = fixed_sample
+        else:
+            pool = [f for f in REPO.done if f in REPO.funcs and lo <= REPO.funcs[f]["size"] <= hi
+                    and f not in REPO.ambiguous]
+            pool.sort(key=lambda f: hashlib.sha1(f"{seed}:{f}".encode()).hexdigest())
         pool = [f for f in pool if f not in finished]
     else:
         order = {u: i for i, u in enumerate(REPO.queue)}
@@ -428,6 +460,27 @@ def retry_guidance(status: str, detail: str) -> str:
     return "Return a complete definition of the requested function using the exact signature."
 
 
+def repeated_failure(records: list[dict]) -> str | None:
+    """Return a stop reason when two consecutive attempts repeat the same failure."""
+    if len(records) < 2:
+        return None
+    previous, current = records[-2:]
+    if current.get("status") != previous.get("status") or current.get("status") == "match":
+        return None
+    status = current.get("status")
+    previous_detail = " ".join(previous.get("detail", "").split())
+    current_detail = " ".join(current.get("detail", "").split())
+    if status == "mismatch":
+        if (previous.get("score") != current.get("score")
+                or previous.get("total") != current.get("total")
+                or previous_detail != current_detail):
+            return None
+        return f"same mismatch ({current.get('score', 0)}/{current.get('total', 0)}) repeated; moving on"
+    if previous_detail and previous_detail == current_detail:
+        return f"same {status} failure repeated; moving on"
+    return None
+
+
 def queue_permuter_candidate(name: str, model: str, src_rel: str | None,
                              attempt_record: dict, max_attempt: int) -> None:
     """Queue the best compiling mismatch after a model run exhausts its retries."""
@@ -459,7 +512,17 @@ def queue_permuter_candidate(name: str, model: str, src_rel: str | None,
         "code": attempt_record["code"],
         "detail": attempt_record.get("detail", "")[:4000],
         "queued_at": time.time(),
+        "farm_status": "queued",
+        "farm_updated_at": time.time(),
+        "farm_history": [],
     }
+    if path.is_file():
+        payload["farm_history"] = previous.get("farm_history", []) + [{
+            "status": previous.get("farm_status", "queued"),
+            "at": previous.get("farm_updated_at", previous.get("queued_at")),
+            "score": previous.get("score"),
+            "detail": previous.get("farm_detail", ""),
+        }]
     temporary = path.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(payload))
     temporary.replace(path)
@@ -582,6 +645,13 @@ def attempt(body: dict) -> dict:
             series = [] if r.get("attempt") == 1 else series
             series.append(r)
     series = ([] if n == 1 else series) + [rec]
+    stop_reason = None if res["status"] == "match" else repeated_failure(series)
+    if stop_reason:
+        res["done"] = True
+        res["stop_reason"] = stop_reason
+    rec["done"] = res["done"]
+    if stop_reason:
+        rec["stop_reason"] = stop_reason
     best_mismatch = max(
         (r for r in series if r.get("status") == "mismatch" and r.get("code")),
         key=lambda r: r["score"],

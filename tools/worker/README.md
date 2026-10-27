@@ -106,7 +106,12 @@ as reference-only context. Exact matches are saved in Nyx's
 source is edited or committed. Todo mode defaults to small (at most 128-byte),
 upstream-backed tasks with local declarations available; it ranks these by
 upstream source complexity and skips constructors, destructors and operators.
-Use `--all-candidates` to disable that easy-task filter.
+It also skips GCC template instantiations and methods whose owning class
+definition is not present in the local compile scope. Use `--all-candidates`
+to disable that easy-task filter. If two consecutive attempts reproduce the
+same compiler failure or unchanged mismatch, the service ends the series early
+and sends its best compiling mismatch to the farm rather than spending the
+remaining attempts on the same result.
 After retries are exhausted, the service queues the best compiling mismatch in
 `build/candidates/permuter-queue/`; compile failures and incomplete replies are
 not queued. The farm gives it the original unit's header and declaration scope.
@@ -116,10 +121,26 @@ edited and model output is not committed directly.
 
 Use `--mode benchmark --tasks 10 --max-attempts 1 --seed 1` to measure the
 model on already-matched functions without creating candidates for integration.
-The runner prints the selected mangled function IDs. Selection is deterministic
-for a seed, and each model's completed functions are skipped, so use a fresh
-model label when you need the exact same initial sample for a model comparison.
-The benchmark does not include upstream C in its prompt.
+The runner persists the first selected set of mangled IDs in
+`build/candidates/benchmark-sample.json` and reuses it on later runs, even if
+the eligible-function pool changes. Each model's completed functions are
+skipped, so use a distinct `--model-label` for each model or prompt version
+being compared against that sample. Change the model or prompt between runs;
+the label keeps each run's server-side history separate. Per-run attempts and results are saved to
+`build/candidates/benchmarks/`; use `--benchmark-sample PATH` to keep separate
+samples or start a fresh sample. For example, run each model with the same
+sample path and a unique label:
+
+```bash
+python3 tools/worker/local_ollama_candidates.py --mode benchmark --tasks 10 \
+  --max-attempts 1 --model MODEL_A --model-label comparison-a
+python3 tools/worker/local_ollama_candidates.py --mode benchmark --tasks 10 \
+  --max-attempts 1 --model MODEL_B --model-label comparison-b
+```
+
+The benchmark does not include upstream C in its prompt. The dashboard's
+"Model → permuter candidates" panel shows queued, processing, improved, staged,
+integrated, and rejected outcomes with recent status history.
 
 Add `--continuous` to keep requesting batches. The runner waits and polls again
 when no eligible functions are available; press Ctrl-C to stop. The Mac must

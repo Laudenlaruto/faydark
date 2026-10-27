@@ -208,6 +208,29 @@ def write_json_atomic(path: Path, data: dict) -> None:
     temporary.replace(path)
 
 
+def update_model_candidate(record: dict, status: str, **fields) -> None:
+    """Persist farm lifecycle transitions beside the queued model source."""
+    candidate_id = record["id"]
+    path = MODEL_QUEUE / f"{candidate_id}.json"
+    latest = json.loads(path.read_text()) if path.is_file() else dict(record)
+    previous_status = latest.get("farm_status", "queued")
+    now = time.time()
+    if previous_status != status:
+        history = latest.setdefault("farm_history", [])
+        history.append({
+            "status": previous_status,
+            "at": latest.get("farm_updated_at", latest.get("queued_at")),
+            "score": latest.get("score"),
+            "detail": latest.get("farm_detail", ""),
+        })
+        del history[:-30]
+    latest.update(fields)
+    latest["farm_status"] = status
+    latest["farm_updated_at"] = now
+    record.update(latest)
+    write_json_atomic(path, latest)
+
+
 def candidate_source(record: dict) -> Path:
     """Build a throwaway translation unit with the original unit's compile scope."""
     candidate_id = record.get("id", "")
@@ -370,18 +393,23 @@ def main():
                 print(f"skipping model candidate {descriptor.name}: {error}", flush=True)
                 continue
             if record["function"] in matched:
+                update_model_candidate(record, "integrated")
                 continue
             fingerprint = hashlib.sha1(candidate_path.read_bytes()).hexdigest()[:12]
             result_key = f"candidate:{record['id']}"
             previous = results.get(result_key, {})
             if previous.get("staged_match"):
+                update_model_candidate(record, "staged_match")
                 continue
             if (previous.get("hash") == fingerprint
                     and time.time() - previous.get("last_run", 0) < RETRY_AFTER):
                 continue
+            if previous.get("hash") == fingerprint and previous.get("status") == "too_large":
+                continue
             scored = score_model_candidate(candidate_path, record)
             if "error" in scored:
                 print(f"model candidate {record['pretty']}: {scored['error']}", flush=True)
+                update_model_candidate(record, "setup_failed", farm_detail=scored["error"])
                 results[result_key] = {
                     "src": str(candidate_path.relative_to(ROOT)),
                     "pretty": record["pretty"], "hash": fingerprint,
@@ -393,6 +421,11 @@ def main():
                 continue
             if scored["exact"]:
                 staged = stage_model_match(record, record["code"])
+                update_model_candidate(
+                    record, "staged_match",
+                    farm_detail="candidate matched in the local scope before permutation",
+                    staged_match=str(staged.relative_to(ROOT)),
+                )
                 results[result_key] = {
                     "src": str(candidate_path.relative_to(ROOT)),
                     "pretty": record["pretty"], "hash": fingerprint,
@@ -403,7 +436,19 @@ def main():
                 print(f"model candidate {record['pretty']}: exact match, staged for Claude", flush=True)
                 continue
             if scored["total"] > a.max_insns:
+                update_model_candidate(
+                    record, "too_large",
+                    farm_detail=f"{scored['total']} instructions exceeds the farm limit",
+                )
+                results[result_key] = {
+                    "src": str(candidate_path.relative_to(ROOT)),
+                    "pretty": record["pretty"], "hash": fingerprint,
+                    "last_run": time.time(), "status": "too_large",
+                    "detail": f"{scored['total']} instructions exceeds the farm limit",
+                }
+                RESULTS.write_text(json.dumps(results, indent=1))
                 continue
+            update_model_candidate(record, "queued")
             work.append({
                 "src": candidate_path.relative_to(ROOT),
                 "mangled": record["function"], "pretty": record["pretty"],
@@ -446,6 +491,11 @@ def main():
         if same and item["kind"] == "draft":
             ra = regalloc_verdict(src, mangled, al, tot)
             print(f"registers {pretty}: {ra['verdict']}" + (f" ({ra.get('best')})" if ra.get("best") else ""), flush=True)
+        if item["kind"] == "model":
+            update_model_candidate(
+                item["record"], "processing",
+                farm_detail=f"permuter running at {al}/{tot} aligned",
+            )
         print(f"permuting {pretty} ({al}/{tot} aligned, {'same size' if same else 'size differs'})", flush=True)
         perm = ROOT / "build" / "permute" / mangled
         subprocess.run(["rm", "-rf", str(perm)])
@@ -500,12 +550,20 @@ def main():
                             item["record"]["code"][:span[0]] + body
                             + item["record"]["code"][span[1]:]
                         )
-                        item["record"]["score"] = al
-                        item["record"]["total"] = tot
-                        item["record"]["detail"] = "Updated by permuter farm; retry this improved candidate."
-                        item["record"]["queued_at"] = time.time()
-                        write_json_atomic(MODEL_QUEUE / f"{item['record']['id']}.json", item["record"])
-                        entry["candidate_updated"] = True
+                        improved_path = candidate_source(item["record"])
+                        improved_score = score_model_candidate(improved_path, item["record"])
+                        if "error" in improved_score:
+                            entry["apply_error"] = (
+                                "improved candidate failed local rescore: "
+                                + improved_score["error"]
+                            )
+                        else:
+                            item["record"]["score"] = improved_score["aligned"]
+                            item["record"]["total"] = improved_score["total"]
+                            item["record"]["detail"] = "Updated by permuter farm; retry this improved candidate."
+                            item["record"]["queued_at"] = time.time()
+                            write_json_atomic(MODEL_QUEUE / f"{item['record']['id']}.json", item["record"])
+                            entry["candidate_updated"] = True
                     else:
                         entry["apply_error"] = "could not locate candidate function to update"
                 elif entry["status"] == "clean":
@@ -514,6 +572,24 @@ def main():
                     print(f"  apply: {entry['applied']}", flush=True)
         if entry["status"] == "setup_failed":
             entry.pop("hash")  # a tooling problem, not a verdict: retry next round
+        if item["kind"] == "model":
+            lifecycle_status = {
+                "clean": "staged_match" if entry.get("staged_match") else "staging_failed",
+                "improved-clean": "improved" if entry.get("candidate_updated") else "update_failed",
+                "fake": "rejected_fake",
+                "permissive": "rejected_fake",
+                "improved-fake": "rejected_fake",
+                "setup_failed": "setup_failed",
+                "no_gain": "no_gain",
+                "lost": "lost",
+            }.get(entry["status"], entry["status"])
+            update_model_candidate(
+                item["record"], lifecycle_status,
+                farm_detail=entry.get("apply_error", entry.get("detail", entry["status"])),
+                farm_aligned=f"{al}/{tot}",
+                farm_best_score=entry.get("best_score"),
+                farm_result_key=item["result_key"],
+            )
         print(f"  -> {entry['status']} (best score {entry['best_score']})", flush=True)
         result_key = item.get("result_key", mangled)
         results[result_key] = entry

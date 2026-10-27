@@ -56,6 +56,71 @@ def test_retry_guidance_focuses_on_instruction_differences():
     assert "complete definition" in candidates.retry_guidance("incomplete_code", "")
 
 
+def test_repeated_failure_stops_only_when_failure_and_mismatch_are_unchanged():
+    first = {"status": "mismatch", "score": 8, "total": 10, "detail": "same diff"}
+    repeated = {"status": "mismatch", "score": 8, "total": 10, "detail": " same   diff "}
+    assert candidates.repeated_failure([first, repeated]) == (
+        "same mismatch (8/10) repeated; moving on"
+    )
+    assert candidates.repeated_failure([
+        first, {**repeated, "score": 9},
+    ]) is None
+    assert candidates.repeated_failure([
+        first, {**repeated, "total": 20},
+    ]) is None
+    assert candidates.repeated_failure([
+        first, {**repeated, "detail": "different diff"},
+    ]) is None
+    assert candidates.repeated_failure([
+        {"status": "compile_error", "detail": "same error"},
+        {"status": "compile_error", "detail": "same error"},
+    ]) == "same compile_error failure repeated; moving on"
+
+
+def test_repeated_mismatch_ends_attempt_series_and_queues_best(tmp_path, monkeypatch):
+    name = "read__5Widget"
+    previous = {
+        "attempt": 1, "status": "mismatch", "score": 8, "total": 10,
+        "detail": "same diff", "code": "int Widget::read() { return 1; }",
+        "model": "ollama/test", "mode": "todo", "function": name,
+    }
+    monkeypatch.setattr(candidates.REPO, "refresh", lambda: None)
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        name: {
+            "pretty": "Widget::read()",
+            "unit": "main/Widget",
+            "size": 20,
+        },
+    }, raising=False)
+    monkeypatch.setattr(candidates.REPO, "unit_src", {"main/Widget": "src/Widget.cpp"}, raising=False)
+    monkeypatch.setattr(candidates, "OUT", tmp_path / "candidates")
+    monkeypatch.setattr(candidates, "RESULTS", tmp_path / "candidates" / "results.jsonl")
+    monkeypatch.setattr(candidates, "results", lambda: [previous])
+    monkeypatch.setattr(candidates, "has_target_definition", lambda *_: True)
+    monkeypatch.setattr(candidates, "check", lambda *_: {
+        "status": "mismatch", "score": 8, "total": 10, "detail": " same diff ",
+    })
+    queued = []
+    monkeypatch.setattr(
+        candidates, "queue_permuter_candidate",
+        lambda *args: queued.append(args),
+    )
+
+    response = candidates.attempt({
+        "function": name,
+        "output": "```cpp\nint Widget::read() { return 1; }\n```",
+        "model": "ollama/test",
+        "mode": "todo",
+        "attempt": 2,
+        "max_attempts": 10,
+    })
+
+    assert response["done"]
+    assert response["stop_reason"] == "same mismatch (8/10) repeated; moving on"
+    assert len(queued) == 1
+    assert queued[0][3]["attempt"] == 1
+
+
 def test_permuter_queue_only_stages_exhausted_compiling_mismatch(tmp_path, monkeypatch):
     monkeypatch.setattr(candidates, "PERMUTER_QUEUE", tmp_path)
     monkeypatch.setattr(candidates.REPO, "funcs", {
@@ -139,7 +204,7 @@ def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp
     source = tmp_path / "unit.cpp"
     source.write_text("int existing_scope;\n")
     monkeypatch.setattr(candidates, "ROOT", tmp_path)
-    monkeypatch.setattr(candidates, "declarations", lambda _: "existing declarations")
+    monkeypatch.setattr(candidates, "declarations", lambda _: "struct Widget { int field; };")
     monkeypatch.setattr(
         candidates,
         "upstream_reference",
@@ -150,6 +215,10 @@ def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp
         "simple": {"size": 24, "unit": "main/Widget", "pretty": "Widget::read()", "addr": 1},
         "large": {"size": 200, "unit": "main/Widget", "pretty": "Widget::write()", "addr": 2},
         "constructor": {"size": 24, "unit": "main/Widget", "pretty": "Widget::Widget()", "addr": 3},
+        "swap__H1Z9Widget_RX01T0_v": {
+            "size": 24, "unit": "main/Widget", "pretty": "Widget::swap(Widget&)", "addr": 4,
+        },
+        "missing_owner": {"size": 24, "unit": "main/Widget", "pretty": "Other::read()", "addr": 5},
     }, raising=False)
     monkeypatch.setattr(
         candidates.REPO, "unit_src", {"main/Widget": "unit.cpp"}, raising=False
@@ -158,3 +227,9 @@ def test_easy_candidate_filter_requires_small_upstream_backed_existing_scope(tmp
     assert candidates.easy_candidate_key("simple") is not None
     assert candidates.easy_candidate_key("large") is None
     assert candidates.easy_candidate_key("constructor") is None
+    assert candidates.easy_candidate_key("swap__H1Z9Widget_RX01T0_v") is None
+    assert candidates.easy_candidate_key("missing_owner") is None
+
+    monkeypatch.setattr(candidates, "declarations", lambda _: "// struct Widget { int field; };")
+    candidates._SCOPE_CACHE.clear()
+    assert candidates.easy_candidate_key("simple") is None

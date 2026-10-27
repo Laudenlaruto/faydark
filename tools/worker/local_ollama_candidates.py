@@ -13,10 +13,13 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import os
+import re
 import socket
 import subprocess
 import time
 from contextlib import closing
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -111,6 +114,28 @@ def generate(
     return response["message"]["content"]
 
 
+def write_json_atomic(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(json.dumps(data, indent=2) + "\n")
+    temporary.replace(path)
+
+
+def load_benchmark_sample(path: Path) -> list[str] | None:
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError(f"cannot read benchmark sample {path}: {error}") from error
+    functions = payload.get("functions") if isinstance(payload, dict) else None
+    if (not isinstance(functions, list) or not functions
+            or any(not isinstance(function, str) or not function for function in functions)
+            or len(functions) != len(set(functions))):
+        raise ValueError(f"benchmark sample {path} must contain unique function IDs")
+    return functions
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="qwen3-coder:30b", help="local Ollama model tag")
@@ -122,6 +147,15 @@ def main() -> int:
     parser.add_argument("--min-size", type=int, default=16)
     parser.add_argument("--max-size", type=int, default=128)
     parser.add_argument("--seed", default="1", help="benchmark sample seed")
+    parser.add_argument("--model-label", help="label recorded by Nyx (defaults to ollama/<model>)")
+    parser.add_argument(
+        "--benchmark-sample", type=Path, default=Path("build/candidates/benchmark-sample.json"),
+        help="persist/reuse the exact benchmark function IDs",
+    )
+    parser.add_argument(
+        "--benchmark-results", type=Path,
+        help="write this benchmark run's sample and per-attempt outcomes to the given JSON file",
+    )
     parser.add_argument("--context", type=int, default=16384, help="Ollama context size")
     parser.add_argument("--max-tokens", type=int, default=2048, help="maximum generated tokens")
     parser.add_argument(
@@ -149,13 +183,40 @@ def main() -> int:
         parser.error("--poll-interval must be positive")
     if args.continuous and args.mode != "todo":
         parser.error("--continuous is only supported with --mode todo")
+    if args.benchmark_results and args.mode != "benchmark":
+        parser.error("--benchmark-results requires --mode benchmark")
 
-    model_label = f"ollama/{args.model}"
+    model_label = args.model_label or f"ollama/{args.model}"
+    if not model_label.strip():
+        parser.error("--model-label must not be empty")
+    sample = load_benchmark_sample(args.benchmark_sample) if args.mode == "benchmark" else None
+    benchmark_run = None
+    benchmark_results = None
+    if args.mode == "benchmark":
+        slug = re.sub(r"[^A-Za-z0-9._-]+", "_", model_label).strip("_")[:80] or "model"
+        started = time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + f"-{time.time_ns() % 1_000_000_000:09d}"
+        benchmark_results = args.benchmark_results or Path(
+            "build/candidates/benchmarks"
+        ) / f"{started}-{slug}.json"
+        benchmark_run = {
+            "model": args.model,
+            "model_label": model_label,
+            "mode": "benchmark",
+            "seed": args.seed,
+            "tasks_requested": args.tasks,
+            "sample_file": str(args.benchmark_sample),
+            "sample_functions": sample or [],
+            "selected_functions": [],
+            "started_at": time.time(),
+            "attempts": [],
+        }
+        write_json_atomic(benchmark_results, benchmark_run)
+
     tunnel, service = start_tunnel(args.nyx)
     try:
         print(f"Using {args.model} locally; Nyx will compile and check candidates.")
         while True:
-            query = urlencode({
+            query_params = {
                 "mode": args.mode,
                 "n": args.tasks,
                 "min_size": args.min_size,
@@ -164,11 +225,27 @@ def main() -> int:
                 "seed": args.seed,
                 "include_upstream": "1" if args.mode == "todo" else "0",
                 "easy": "1" if args.mode == "todo" and not args.all_candidates else "0",
-            })
+            }
+            if sample is not None:
+                query_params["functions"] = ",".join(sample)
+            query = urlencode(query_params)
             tasks = json_request(f"{service}/tasks?{query}")["tasks"]
+            if benchmark_run is not None:
+                benchmark_run["selected_functions"] = [
+                    task["function"] for task in tasks
+                ]
+                write_json_atomic(benchmark_results, benchmark_run)
+            if args.mode == "benchmark" and sample is None and tasks:
+                sample = [task["function"] for task in tasks]
+                write_json_atomic(args.benchmark_sample, {"functions": sample})
+                benchmark_run["sample_functions"] = sample
+                write_json_atomic(benchmark_results, benchmark_run)
             if not tasks:
                 if not args.continuous:
                     print("No eligible tasks.")
+                    if benchmark_run is not None:
+                        benchmark_run["completed_at"] = time.time()
+                        write_json_atomic(benchmark_results, benchmark_run)
                     return 0
                 print(
                     f"No eligible tasks; checking again in {args.poll_interval}s. "
@@ -218,6 +295,18 @@ def main() -> int:
                             "include_upstream": args.mode == "todo",
                         },
                     )
+                    if benchmark_run is not None:
+                        benchmark_run["attempts"].append({
+                            "function": task["function"],
+                            "attempt": attempt,
+                            "status": result["status"],
+                            "score": result.get("score", 0),
+                            "total": result.get("total", 0),
+                            "done": result.get("done", False),
+                            "detail": result.get("detail", "")[:1200],
+                            "recorded_at": time.time(),
+                        })
+                        write_json_atomic(benchmark_results, benchmark_run)
                     score = f"{result.get('score', 0)}/{result.get('total', 0)}"
                     print(f"  {result['status']}: {score}", flush=True)
                     if result.get("detail"):
@@ -228,6 +317,10 @@ def main() -> int:
                     prompt = result["prompt"]
                     system = result["system"]
             if not args.continuous:
+                if benchmark_run is not None:
+                    benchmark_run["completed_at"] = time.time()
+                    write_json_atomic(benchmark_results, benchmark_run)
+                    print(f"Benchmark results saved to {benchmark_results}.", flush=True)
                 return 0
     finally:
         tunnel.terminate()

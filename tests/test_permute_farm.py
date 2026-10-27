@@ -68,3 +68,28 @@ def test_model_candidate_score_reads_target_function_alignment(monkeypatch, tmp_
     })
 
     assert score == {"exact": False, "same_size": True, "aligned": 9, "total": 10}
+
+
+def test_model_candidate_lifecycle_persists_status_transitions(tmp_path, monkeypatch):
+    queue = tmp_path / "permuter-queue"
+    monkeypatch.setattr(permute_farm, "MODEL_QUEUE", queue)
+    record = {
+        "id": "b" * 40,
+        "function": "read__5Widget",
+        "score": 8,
+        "queued_at": 1,
+        "farm_status": "queued",
+        "farm_updated_at": 1,
+        "farm_history": [],
+    }
+    descriptor = queue / f"{record['id']}.json"
+    descriptor.parent.mkdir(parents=True)
+    descriptor.write_text(permute_farm.json.dumps(record))
+
+    permute_farm.update_model_candidate(record, "processing", farm_detail="running")
+    permute_farm.update_model_candidate(record, "no_gain", farm_detail="no better result")
+
+    saved = permute_farm.json.loads(descriptor.read_text())
+    assert saved["farm_status"] == "no_gain"
+    assert saved["farm_detail"] == "no better result"
+    assert [item["status"] for item in saved["farm_history"]] == ["queued", "processing"]
