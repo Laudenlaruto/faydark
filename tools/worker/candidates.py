@@ -520,6 +520,48 @@ def tasks(q) -> list:
     return selected
 
 
+def upstream_shared_declarations(code: str, local_scope: str) -> str:
+    """Select referenced shared typedefs/macros absent from the local unit scope."""
+    header = ROOT / "build" / "upstream" / "include" / "common.h"
+    if not header.is_file():
+        return ""
+    source = header.read_text(errors="replace")
+    local_names = set(re.findall(r"\b[A-Za-z_]\w*\b", without_comments(local_scope)))
+    typedefs = {
+        name: (declaration, type_text)
+        for declaration, type_text, name in re.findall(
+            r"(?m)^\s*(typedef\s+(.+?)\s+([A-Za-z_]\w*)\s*;)\s*$",
+            source,
+        )
+    }
+    needed = {
+        name for name in typedefs
+        if re.search(rf"\b{re.escape(name)}\b", code)
+    }
+    selected = set()
+    while needed:
+        name = needed.pop()
+        if name in selected or name in local_names or name not in typedefs:
+            continue
+        selected.add(name)
+        _, type_text = typedefs[name]
+        needed.update(
+            dependency for dependency in typedefs
+            if re.search(rf"\b{re.escape(dependency)}\b", type_text)
+        )
+    declarations = [
+        typedefs[name][0]
+        for name in typedefs
+        if name in selected
+    ]
+    for macro, value in re.findall(
+        r"(?m)^\s*#define\s+([A-Za-z_]\w*)([^\n]*)", source
+    ):
+        if macro not in local_names and re.search(rf"\b{re.escape(macro)}\b", code):
+            declarations.append(f"#define {macro}{value}")
+    return "\n".join(declarations) + ("\n" if declarations else "")
+
+
 def try_direct_upstream(name: str) -> dict | None:
     """Compile the upstream body unchanged in Faydark's scope before asking a model."""
     reference = upstream_reference(name)
@@ -532,8 +574,13 @@ def try_direct_upstream(name: str) -> dict | None:
     info = REPO.funcs[name]
     src_rel = REPO.unit_src.get(info["unit"])
     target = info["pretty"].split("(", 1)[0].strip()
+    local_scope = prelude(src_rel)
+    common_header = ROOT / "build" / "upstream" / "include" / "common.h"
+    common_source = (
+        common_header.read_text(errors="replace") if common_header.is_file() else ""
+    )
     fingerprint = hashlib.sha256(
-        "\0".join((name, upstream_name, target, source, prelude(src_rel))).encode()
+        "\0".join((name, upstream_name, target, source, local_scope, common_source)).encode()
     ).hexdigest()
     for record in reversed(results()):
         if (record.get("model") == DIRECT_MODEL
@@ -551,6 +598,7 @@ def try_direct_upstream(name: str) -> dict | None:
         )
         if replacements != 1:
             raise ValueError(f"could not rename upstream function {upstream_name}")
+        code = upstream_shared_declarations(code, local_scope) + code
         result = check(name, code, src_rel)
     except (IndexError, SystemExit, ValueError) as error:
         code = ""

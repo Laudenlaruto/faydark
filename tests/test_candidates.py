@@ -192,6 +192,9 @@ def test_upstream_task_selection_uses_only_locally_verifiable_upstream_matches(
 def test_direct_upstream_body_is_compiled_cached_and_staged(tmp_path, monkeypatch):
     source_path = tmp_path / "unit.cpp"
     source_path.write_text("int scope_value;\n")
+    common_header = tmp_path / "build" / "upstream" / "include" / "common.h"
+    common_header.parent.mkdir(parents=True)
+    common_header.write_text("typedef signed int s32;\n")
     monkeypatch.setattr(candidates, "ROOT", tmp_path)
     monkeypatch.setattr(candidates, "RESULTS", tmp_path / "results.jsonl")
     monkeypatch.setattr(candidates, "MATCHED", tmp_path / "matched")
@@ -208,7 +211,7 @@ def test_direct_upstream_body_is_compiled_cached_and_staged(tmp_path, monkeypatc
     )
     monkeypatch.setattr(
         candidates, "upstream_reference",
-        lambda _: ("func_001234", "int func_001234(void) { return 7; }"),
+        lambda _: ("func_001234", "s32 func_001234(void) { return 7; }"),
     )
     checked = []
     monkeypatch.setattr(
@@ -222,10 +225,36 @@ def test_direct_upstream_body_is_compiled_cached_and_staged(tmp_path, monkeypatc
 
     assert result["status"] == "match"
     assert cached == result
-    assert checked == [("target__Fv", "int target(void) { return 7; }", "unit.cpp")]
+    assert checked == [(
+        "target__Fv",
+        "typedef signed int s32;\ns32 target(void) { return 7; }",
+        "unit.cpp",
+    )]
     staged, = (tmp_path / "matched").glob("*.cpp")
-    assert "int target(void) { return 7; }" in staged.read_text()
+    assert "s32 target(void) { return 7; }" in staged.read_text()
     assert len((tmp_path / "results.jsonl").read_text().splitlines()) == 1
+
+
+def test_upstream_shared_declarations_are_minimal_and_respect_local_scope(
+    tmp_path, monkeypatch
+):
+    header = tmp_path / "build" / "upstream" / "include" / "common.h"
+    header.parent.mkdir(parents=True)
+    header.write_text(
+        "typedef unsigned short u16;\n"
+        "typedef signed int s32;\n"
+        "typedef unsigned int u32;\n"
+        "#define TRUE 1\n"
+        "#define UNUSED_MACRO 0\n"
+    )
+    monkeypatch.setattr(candidates, "ROOT", tmp_path)
+
+    declarations = candidates.upstream_shared_declarations(
+        "void target(s32 count) { u16 value; if (TRUE) {} }",
+        "typedef unsigned short u16;",
+    )
+
+    assert declarations == "typedef signed int s32;\n#define TRUE 1\n"
 
 
 def test_upstream_task_prompt_allows_only_minimal_missing_declarations(monkeypatch):
