@@ -8,7 +8,9 @@ Near misses (same size, mostly register allocation and statement order) are what
 the permuter is for, and what an agent wastes compiles on. Each round:
 
   1. scores every NONMATCHING draft (tools/match.py, aligned similarity) and ranks
-     them: same size as retail first, then by aligned score (>= 80%);
+     them, together with exhausted model candidates from
+     build/candidates/permuter-queue/: same size as retail first, then by aligned
+     score (>= 80%);
   2. skips drafts tried before unless their source changed (or 7 days passed);
   3. runs tools/permute.py on each (--per-function minutes) until --budget minutes
      are used or the agent starts a run;
@@ -25,7 +27,9 @@ Results: build/permute-farm/results.json; clean bodies in build/permute-farm/cle
 A `clean` exact match is applied right away: the minimal function replaces the
 draft, leaves `#ifdef NONMATCHING`, is listed in config/decompiled.txt, and is
 committed only if the full build still matches retail (otherwise it is put back
-and left for the agent, as are `improved-clean` results).
+and left for the agent, as are `improved-clean` results). A clean match from a
+model candidate is instead staged in build/candidates/matched/ for the agent to
+integrate; improved clean candidates are returned to their queue entry.
 
 When every near miss was tried recently, a round takes the next tier: drafts
 >= 60% aligned, with twice the time each. A round stops early when the agent
@@ -48,10 +52,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from gcc2_demangle import demangle  # noqa: E402
+from permute import file_scope_declarations  # noqa: E402
+from minimize_perm import body_end  # noqa: E402
 
 PY = str(ROOT / ".venv" / "bin" / "python")
 FARM = ROOT / "build" / "permute-farm"
 RESULTS = FARM / "results.json"
+MODEL_QUEUE = ROOT / "build" / "candidates" / "permuter-queue"
+MODEL_SOURCES = ROOT / "build" / "candidates" / "permuter-sources"
+MODEL_MATCHED = ROOT / "build" / "candidates" / "matched"
 AGENT_LOCK = ROOT / "build" / ".agent.lock"
 RETRY_AFTER = 7 * 86400
 
@@ -176,8 +185,99 @@ def function_text(src: Path, pretty: str) -> str:
     m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
     if not m:
         return ""
-    from minimize_perm import body_end
     return text[m.start():body_end(text, m.end() - 1)]
+
+
+def candidate_function_span(code: str, pretty: str) -> tuple[int, int] | None:
+    """Find the requested C++ definition inside a staged model candidate."""
+    qualified = pretty.split("(", 1)[0].strip()
+    match = re.search(
+        rf"(?m)^[\w:*&<> \t]*\b{re.escape(qualified)}\s*\([^;{{}}]*\)"
+        rf"\s*(?:(?:\b(?:const|volatile|override|final|noexcept)\b|&&|&)\s*)*\{{",
+        code,
+    )
+    if not match:
+        return None
+    return match.start(), body_end(code, match.end() - 1)
+
+
+def write_json_atomic(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, indent=1))
+    temporary.replace(path)
+
+
+def candidate_source(record: dict) -> Path:
+    """Build a throwaway translation unit with the original unit's compile scope."""
+    candidate_id = record.get("id", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", candidate_id):
+        raise ValueError(f"invalid model candidate ID: {candidate_id!r}")
+    relative = Path(record["src"])
+    source = (ROOT / relative).resolve()
+    if not source.is_relative_to(ROOT.resolve()) or not source.is_file():
+        raise ValueError(f"invalid model candidate scope path: {record['src']!r}")
+    source_text = source.read_text(errors="replace")
+    includes = []
+    for header in re.findall(r'(?m)^\s*#include "([^"]+)"', source_text):
+        header_path = (source.parent / header).resolve()
+        if header_path.is_file():
+            includes.append(f'#include "{header_path}"\n')
+    declarations = file_scope_declarations(source_text, inline_bodies=True)
+    code = re.sub(r"(?m)^\s*#\s*include\b.*$", "", record["code"])
+    text = "".join(includes) + declarations + "\n" + code + "\n"
+    path = MODEL_SOURCES / f"{candidate_id}.cpp"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return path
+
+
+def stage_model_match(record: dict, code: str) -> Path:
+    """Stage a farm-verified model candidate for Claude's normal integration pass."""
+    name = record["function"]
+    safe_name = re.sub(r"[^\w.]", "_", name)[:120]
+    path = MODEL_MATCHED / f"{safe_name}.cpp"
+    if path.exists():
+        return path
+    body = (
+        f"// {record['pretty']} [{name}]\n"
+        f"// unit {record['unit']}, scope of {record['src']}\n"
+        f"// matched by {record['model']} + permuter farm\n\n"
+        f"{code.rstrip()}\n"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body)
+    return path
+
+
+def score_model_candidate(path: Path, record: dict) -> dict:
+    """Measure a staged mismatch using the same real matcher as source drafts."""
+    run = subprocess.run(
+        [PY, "tools/match.py", str(path), record["function"]],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    match_line = next(
+        (line for line in run.stdout.splitlines()
+         if line.startswith(f"-- {record['pretty']}:")
+         or line == f"OK {record['pretty']}"),
+        None,
+    )
+    if run.returncode != 0:
+        return {
+            "error": next((line.strip() for line in run.stderr.splitlines() if line.strip()),
+                          "candidate did not compile in the farm scope")[:500]
+        }
+    if match_line and match_line.startswith("OK "):
+        return {"exact": True, "aligned": 1, "total": 1, "same_size": True}
+    sizes = re.search(r"size (0x[0-9a-f]+) vs (0x[0-9a-f]+), aligned (\d+)/(\d+)", match_line or "")
+    if not sizes:
+        return {"error": "matcher did not report the candidate function's instruction score"}
+    return {
+        "exact": False,
+        "same_size": sizes.group(1) == sizes.group(2),
+        "aligned": int(sizes.group(3)),
+        "total": int(sizes.group(4)),
+    }
 
 
 def is_fakematch(src: Path, pretty: str) -> bool:
@@ -242,8 +342,9 @@ def main():
 
     matched = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
                if l.split() and not l.startswith("#")}
-    drafts = [d for d in score_drafts() if d[1] not in matched  # stale drafts of matched functions
-              and d[4] <= a.max_insns]  # random search doesn't scale to the giants (item::getValue, 1432)
+    work = []
+    drafts = [d for d in score_drafts() if d[1] not in matched
+              and d[4] <= a.max_insns]
     def due(d):
         src, mangled, pretty = d[0], d[1], d[2]
         h = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
@@ -251,28 +352,98 @@ def main():
         recent = prev.get("hash") == h and time.time() - prev.get("last_run", 0) < RETRY_AFTER
         return not recent and not is_fakematch(ROOT / src, pretty)
 
-    ratio = lambda d: d[3] / max(d[4], 1)  # noqa: E731
-    order = lambda d: (not d[5], -ratio(d))  # noqa: E731
-    ranked = sorted((d for d in drafts if ratio(d) >= a.min_aligned and due(d)), key=order)
+    for src, mangled, pretty, aligned, total, same in drafts:
+        if due((src, mangled, pretty, aligned, total, same)):
+            body_hash = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
+            work.append({
+                "src": src, "mangled": mangled, "pretty": pretty,
+                "aligned": aligned, "total": total, "same": same,
+                "kind": "draft", "record": None, "hash": body_hash,
+            })
+
+    if MODEL_QUEUE.is_dir():
+        for descriptor in sorted(MODEL_QUEUE.glob("*.json")):
+            try:
+                record = json.loads(descriptor.read_text())
+                candidate_path = candidate_source(record)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                print(f"skipping model candidate {descriptor.name}: {error}", flush=True)
+                continue
+            if record["function"] in matched:
+                continue
+            fingerprint = hashlib.sha1(candidate_path.read_bytes()).hexdigest()[:12]
+            result_key = f"candidate:{record['id']}"
+            previous = results.get(result_key, {})
+            if previous.get("staged_match"):
+                continue
+            if (previous.get("hash") == fingerprint
+                    and time.time() - previous.get("last_run", 0) < RETRY_AFTER):
+                continue
+            scored = score_model_candidate(candidate_path, record)
+            if "error" in scored:
+                print(f"model candidate {record['pretty']}: {scored['error']}", flush=True)
+                results[result_key] = {
+                    "src": str(candidate_path.relative_to(ROOT)),
+                    "pretty": record["pretty"], "hash": fingerprint,
+                    "last_run": time.time(), "status": "setup_failed",
+                    "detail": scored["error"],
+                }
+                results[result_key].pop("hash")
+                RESULTS.write_text(json.dumps(results, indent=1))
+                continue
+            if scored["exact"]:
+                staged = stage_model_match(record, record["code"])
+                results[result_key] = {
+                    "src": str(candidate_path.relative_to(ROOT)),
+                    "pretty": record["pretty"], "hash": fingerprint,
+                    "last_run": time.time(), "status": "candidate_match_staged",
+                    "staged_match": str(staged.relative_to(ROOT)),
+                }
+                RESULTS.write_text(json.dumps(results, indent=1))
+                print(f"model candidate {record['pretty']}: exact match, staged for Claude", flush=True)
+                continue
+            if scored["total"] > a.max_insns:
+                continue
+            work.append({
+                "src": candidate_path.relative_to(ROOT),
+                "mangled": record["function"], "pretty": record["pretty"],
+                "aligned": scored["aligned"], "total": scored["total"],
+                "same": scored["same_size"], "kind": "model",
+                "record": record, "hash": fingerprint,
+                "result_key": result_key,
+            })
+
+    ratio_item = lambda item: item["aligned"] / max(item["total"], 1)  # noqa: E731
+    order_item = lambda item: (not item["same"], -ratio_item(item))  # noqa: E731
+    ranked = sorted((item for item in work if ratio_item(item) >= a.min_aligned),
+                    key=order_item)
     per_function = a.per_function
     if ranked:
-        print(f"{len(drafts)} drafts, {len(ranked)} near misses due (>= {a.min_aligned:.0%} aligned)", flush=True)
+        print(f"{len(drafts)} source drafts and {sum(item['kind'] == 'model' for item in work)} model candidates; "
+              f"{len(ranked)} near misses due (>= {a.min_aligned:.0%} aligned)", flush=True)
     else:
-        ranked = sorted((d for d in drafts if a.wide_aligned <= ratio(d) < a.min_aligned and due(d)), key=order)
+        ranked = sorted(
+            (item for item in work
+             if a.wide_aligned <= ratio_item(item) < a.min_aligned),
+            key=order_item,
+        )
         per_function = a.per_function * 2
-        print(f"{len(drafts)} drafts, near misses all tried: second tier, {len(ranked)} drafts due "
+        print(f"{len(drafts)} source drafts and {sum(item['kind'] == 'model' for item in work)} model candidates; "
+              f"near misses all tried: second tier, {len(ranked)} drafts due "
               f"(>= {a.wide_aligned:.0%} aligned, {per_function:g} min each)", flush=True)
 
-    for src, mangled, pretty, al, tot, same in ranked:
+    for item in ranked:
+        src, mangled, pretty = item["src"], item["mangled"], item["pretty"]
+        al, tot, same = item["aligned"], item["total"], item["same"]
         if time.time() > deadline - per_function * 60:
             print("budget used", flush=True)
             break
         if agent_running() or agent_could_start():
             print("the agent is starting (or could): stopping", flush=True)
             break
-        h = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
+        h = item["hash"]
         ra = None
-        if same:  # same size: maybe only registers differ; ask the compiler first
+        if same and item["kind"] == "draft":
             ra = regalloc_verdict(src, mangled, al, tot)
             print(f"registers {pretty}: {ra['verdict']}" + (f" ({ra.get('best')})" if ra.get("best") else ""), flush=True)
         print(f"permuting {pretty} ({al}/{tot} aligned, {'same size' if same else 'size differs'})", flush=True)
@@ -282,6 +453,10 @@ def main():
                             f"-j{a.j}", "--stop-on-zero"], cwd=ROOT, capture_output=True, text=True)
         entry = {"src": str(src), "pretty": pretty, "aligned": f"{al}/{tot}", "same_size": same, "hash": h,
                  "last_run": time.time(), "best_score": best_score(perm), "status": "none"}
+        if item["kind"] == "model":
+            entry["kind"] = "model_candidate"
+            entry["function"] = item["record"]["function"]
+            entry["model"] = item["record"]["model"]
         if ra:
             entry["regalloc"] = ra
         log = (r.stdout + r.stderr).replace("\r", "\n")
@@ -306,14 +481,42 @@ def main():
                     f"// {pretty} [{mangled}] in {src}: permuter result reduced to its minimal change\n"
                     f"// diff against the draft:\n" + "".join(f"// {l}\n" for l in entry["diff"].splitlines())
                     + "\n" + body)
-                if entry["status"] == "clean":
+                if item["kind"] == "model" and entry["status"] == "clean":
+                    span = candidate_function_span(item["record"]["code"], pretty)
+                    if span:
+                        updated_code = (
+                            item["record"]["code"][:span[0]] + body
+                            + item["record"]["code"][span[1]:]
+                        )
+                        staged = stage_model_match(item["record"], updated_code)
+                        entry["staged_match"] = str(staged.relative_to(ROOT))
+                        print(f"  staged exact model candidate for Claude: {entry['staged_match']}", flush=True)
+                    else:
+                        entry["apply_error"] = "could not find candidate function to stage"
+                elif item["kind"] == "model" and entry["status"] == "improved-clean":
+                    span = candidate_function_span(item["record"]["code"], pretty)
+                    if span:
+                        item["record"]["code"] = (
+                            item["record"]["code"][:span[0]] + body
+                            + item["record"]["code"][span[1]:]
+                        )
+                        item["record"]["score"] = al
+                        item["record"]["total"] = tot
+                        item["record"]["detail"] = "Updated by permuter farm; retry this improved candidate."
+                        item["record"]["queued_at"] = time.time()
+                        write_json_atomic(MODEL_QUEUE / f"{item['record']['id']}.json", item["record"])
+                        entry["candidate_updated"] = True
+                    else:
+                        entry["apply_error"] = "could not locate candidate function to update"
+                elif entry["status"] == "clean":
                     changed = sum(1 for l in entry["diff"].splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---"))
                     entry["applied"] = apply_match(src, mangled, pretty, body, f"{changed} changed lines from the draft")
                     print(f"  apply: {entry['applied']}", flush=True)
         if entry["status"] == "setup_failed":
             entry.pop("hash")  # a tooling problem, not a verdict: retry next round
         print(f"  -> {entry['status']} (best score {entry['best_score']})", flush=True)
-        results[mangled] = entry
+        result_key = item.get("result_key", mangled)
+        results[result_key] = entry
         RESULTS.write_text(json.dumps(results, indent=1))
 
 

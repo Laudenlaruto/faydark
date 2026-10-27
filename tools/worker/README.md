@@ -3,6 +3,32 @@
 Runs the CPU-heavy jobs (decomp-permuter, batch compile/match) on a faster x86-64
 Linux box, inside one container, without installing anything on the host.
 
+[Workflow diagram](../../docs/decompilation-workflow.png) (editable Graphviz
+source: [decompilation-workflow.dot](../../docs/decompilation-workflow.dot)).
+
+## Workflow recap
+
+The workflow has three ways to make progress, all using the retail game as the
+ground truth:
+
+1. **Claude on Nyx** runs from cron every 10 minutes when its lock and quota
+   gates allow. It refreshes upstream references, works through candidates and
+   the current unit queue, and commits verified source changes.
+2. **The permuter farm on Nyx** uses idle time to search NONMATCHING drafts for
+   exact or improved matches. It pauses when Claude can run; clean exact matches
+   are minimized, checked against the full retail build, and committed.
+3. **Optional model workers** (the local Mac Ollama runner or n8n providers)
+   request functions from Nyx's candidate service. Nyx compiles and checks every
+   reply; exact todo matches are staged for Claude to review and integrate.
+   After retries are exhausted, the best compiling mismatch can also feed the
+   permuter farm.
+
+Every proposed function must pass the real EE-GCC matcher. Integrated changes
+must also pass the full retail-image build before they are accepted. Mismatches
+remain drafts with feedback for a later retry; model output is never committed
+directly. The dashboard provides a read-only view of queues, runs, quota, farm
+results and candidate statistics.
+
 ```bash
 # on the worker host, once
 git clone git@github.com:Laudenlaruto/faydark.git ~/faydark && cd ~/faydark
@@ -81,6 +107,12 @@ source is edited or committed. Todo mode defaults to small (at most 128-byte),
 upstream-backed tasks with local declarations available; it ranks these by
 upstream source complexity and skips constructors, destructors and operators.
 Use `--all-candidates` to disable that easy-task filter.
+After retries are exhausted, the service queues the best compiling mismatch in
+`build/candidates/permuter-queue/`; compile failures and incomplete replies are
+not queued. The farm gives it the original unit's header and declaration scope.
+A clean exact result is staged for Claude to integrate, and an improved clean
+result is returned to the queue for a later farm round. No tracked source is
+edited and model output is not committed directly.
 
 Use `--mode benchmark --tasks 10 --max-attempts 1 --seed 1` to measure the
 model on already-matched functions without creating candidates for integration.
@@ -107,7 +139,9 @@ decomp-permuter on the near misses (10 minutes each, 50 per round) and reduces
 every exact match with `tools/minimize_perm.py` to its minimal change, labelled
 `clean` (apply it) or `fake`/`permissive` (only a trick matches). Results:
 `build/permute-farm/results.json`, clean bodies in `build/permute-farm/clean/`;
-the agent applies them at the start of its runs. `touch build/.farm.pause` stops it.
+the agent applies them at the start of its runs. The farm also processes
+compiling mismatches from the optional model workers' candidate queue.
+`touch build/.farm.pause` stops it.
 
 The farm applies `clean` exact matches itself (minimal change, tidied, verified with
 the full build, committed and pushed as "Decompile X (permuter farm)"); the agent

@@ -56,6 +56,77 @@ def test_retry_guidance_focuses_on_instruction_differences():
     assert "complete definition" in candidates.retry_guidance("incomplete_code", "")
 
 
+def test_permuter_queue_only_stages_exhausted_compiling_mismatch(tmp_path, monkeypatch):
+    monkeypatch.setattr(candidates, "PERMUTER_QUEUE", tmp_path)
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        "read__5Widget": {
+            "pretty": "Widget::read()",
+            "unit": "main/Widget",
+        },
+    }, raising=False)
+    attempt = {
+        "status": "mismatch",
+        "attempt": 2,
+        "score": 8,
+        "total": 10,
+        "code": "int Widget::read() { return 1; }",
+        "detail": "two instructions differ",
+    }
+
+    candidates.queue_permuter_candidate(
+        "read__5Widget", "ollama/test", "src/main/Widget.cpp", attempt, 2
+    )
+
+    queued, = tmp_path.glob("*.json")
+    record = candidates.json.loads(queued.read_text())
+    assert record["function"] == "read__5Widget"
+    assert record["src"] == "src/main/Widget.cpp"
+    assert record["code"] == attempt["code"]
+
+    weaker_attempt = {**attempt, "score": 5, "code": "int Widget::read() { return 2; }"}
+    candidates.queue_permuter_candidate(
+        "read__5Widget", "ollama/test", "src/main/Widget.cpp", weaker_attempt, 2
+    )
+    assert candidates.json.loads(queued.read_text())["code"] == attempt["code"]
+
+
+def test_exhausted_attempt_queues_best_mismatch(tmp_path, monkeypatch):
+    name = "read__5Widget"
+    monkeypatch.setattr(candidates.REPO, "refresh", lambda: None)
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        name: {
+            "pretty": "Widget::read()",
+            "unit": "main/Widget",
+            "size": 20,
+        },
+    }, raising=False)
+    monkeypatch.setattr(candidates.REPO, "unit_src", {"main/Widget": "src/Widget.cpp"}, raising=False)
+    monkeypatch.setattr(candidates, "OUT", tmp_path / "candidates")
+    monkeypatch.setattr(candidates, "PERMUTER_QUEUE", tmp_path / "candidates" / "permuter-queue")
+    monkeypatch.setattr(candidates, "RESULTS", tmp_path / "candidates" / "results.jsonl")
+    monkeypatch.setattr(candidates, "MATCHED", tmp_path / "candidates" / "matched")
+    monkeypatch.setattr(candidates, "results", lambda: [])
+    monkeypatch.setattr(candidates, "has_target_definition", lambda *_: True)
+    monkeypatch.setattr(candidates, "check", lambda *_: {
+        "status": "mismatch", "score": 8, "total": 10, "detail": "instruction diff",
+    })
+
+    response = candidates.attempt({
+        "function": name,
+        "output": "```cpp\nint Widget::read() { return 1; }\n```",
+        "model": "ollama/test",
+        "mode": "todo",
+        "attempt": 2,
+        "max_attempts": 2,
+    })
+
+    assert response["done"]
+    queued, = (tmp_path / "candidates" / "permuter-queue").glob("*.json")
+    assert candidates.json.loads(queued.read_text())["code"] == (
+        "int Widget::read() { return 1; }"
+    )
+
+
 def test_local_scope_requires_more_than_generated_comments(tmp_path, monkeypatch):
     source = tmp_path / "empty.cpp"
     source.write_text("// no declarations\n")

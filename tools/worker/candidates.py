@@ -58,6 +58,7 @@ PY = str(ROOT / ".venv" / "bin" / "python")
 OUT = ROOT / "build" / "candidates"
 WORK = OUT / "work"
 MATCHED = OUT / "matched"
+PERMUTER_QUEUE = OUT / "permuter-queue"
 RESULTS = OUT / "results.jsonl"
 LOCK = threading.Lock()  # one compile at a time
 MAX_DECLS = 20000
@@ -427,6 +428,43 @@ def retry_guidance(status: str, detail: str) -> str:
     return "Return a complete definition of the requested function using the exact signature."
 
 
+def queue_permuter_candidate(name: str, model: str, src_rel: str | None,
+                             attempt_record: dict, max_attempt: int) -> None:
+    """Queue the best compiling mismatch after a model run exhausts its retries."""
+    if not src_rel or attempt_record.get("status") != "mismatch":
+        return
+    PERMUTER_QUEUE.mkdir(parents=True, exist_ok=True)
+    candidate_id = hashlib.sha1(f"{model}\0{name}".encode()).hexdigest()
+    path = PERMUTER_QUEUE / f"{candidate_id}.json"
+    if path.is_file():
+        try:
+            previous = json.loads(path.read_text())
+        except ValueError as error:
+            raise ValueError(f"invalid queued permuter candidate {path}: {error}") from error
+        if previous.get("score", 0) * attempt_record["total"] >= (
+            attempt_record["score"] * previous.get("total", 1)
+        ):
+            return
+    payload = {
+        "id": candidate_id,
+        "function": name,
+        "pretty": REPO.funcs[name]["pretty"],
+        "unit": REPO.funcs[name]["unit"],
+        "src": src_rel,
+        "model": model,
+        "attempt": attempt_record["attempt"],
+        "max_attempts": max_attempt,
+        "score": attempt_record["score"],
+        "total": attempt_record["total"],
+        "code": attempt_record["code"],
+        "detail": attempt_record.get("detail", "")[:4000],
+        "queued_at": time.time(),
+    }
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(payload))
+    temporary.replace(path)
+
+
 def _norm(ins: str, name: str) -> str:
     """An instruction without what moves when code shifts: branch targets inside the
     function become <L>, other targets keep only their symbol."""
@@ -544,6 +582,11 @@ def attempt(body: dict) -> dict:
             series = [] if r.get("attempt") == 1 else series
             series.append(r)
     series = ([] if n == 1 else series) + [rec]
+    best_mismatch = max(
+        (r for r in series if r.get("status") == "mismatch" and r.get("code")),
+        key=lambda r: r["score"],
+        default=None,
+    )
     OUT.mkdir(parents=True, exist_ok=True)
     with open(RESULTS, "a") as f:
         f.write(json.dumps(rec) + "\n")
@@ -553,12 +596,13 @@ def attempt(body: dict) -> dict:
             f"// {REPO.funcs[name]['pretty']} [{name}]\n// unit {REPO.funcs[name]['unit']}, scope of {src}\n"
             f"// matched by {model}, attempt {n}, {time.strftime('%Y-%m-%d %H:%M')} (tools/worker/candidates.py)\n\n"
             + code + "\n")
+    elif res["done"] and mode == "todo" and best_mismatch:
+        queue_permuter_candidate(name, model, src, best_mismatch, max_n)
     # what the next attempt needs, so the workflow can feed this reply straight back to the model
     res.update({"function": name, "mode": mode, "model": model, "max_attempts": max_n})
     if not res["done"]:
         base = task_for(name, mode, include_upstream)["prompt"]
-        best = max((r for r in series if r["status"] == "mismatch" and r.get("code")),
-                   key=lambda r: r["score"], default=None)
+        best = best_mismatch
         if best:
             # Keep the strongest compiling attempt as the base, even after a later
             # compile failure or incomplete response.
