@@ -59,6 +59,10 @@ MATCHED = OUT / "matched"
 RESULTS = OUT / "results.jsonl"
 LOCK = threading.Lock()  # one compile at a time
 MAX_DECLS = 20000
+MAX_UPSTREAM_SOURCE = 24000
+UPSTREAM_METADATA = ROOT / "build" / "upstream" / "decompdecomp.json"
+_UPSTREAM_INDEX = None
+_UPSTREAM_MTIME = None
 
 SYSTEM = """You are decompiling the PS2 game Champions of Norrath back to C++.
 The C++ must compile, with Sony's ee-gcc 2.96 at -O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions (GCC 2 C++ ABI, MIPS R5900),
@@ -179,7 +183,28 @@ def m2c_draft(name: str) -> str:
     return r.stdout.strip()[:6000] if r.returncode == 0 else ""
 
 
-def task_for(name: str, mode: str) -> dict:
+def upstream_reference(name: str):
+    """Return matched upstream source for this local address, when available."""
+    global _UPSTREAM_INDEX, _UPSTREAM_MTIME
+    if not UPSTREAM_METADATA.is_file():
+        return None
+    mtime = UPSTREAM_METADATA.stat().st_mtime_ns
+    if _UPSTREAM_MTIME != mtime:
+        metadata = json.loads(UPSTREAM_METADATA.read_text())
+        _UPSTREAM_INDEX = metadata["functions"]
+        _UPSTREAM_MTIME = mtime
+
+    addr = REPO.funcs[name]["addr"]
+    for upstream_name, status in _UPSTREAM_INDEX.items():
+        if status.get("vram") != addr or not status.get("matched_by"):
+            continue
+        path = ROOT / "build" / "upstream" / "src" / f"{upstream_name}.c"
+        if path.is_file():
+            return upstream_name, path.read_text()[:MAX_UPSTREAM_SOURCE]
+    return None
+
+
+def task_for(name: str, mode: str, include_upstream: bool = False) -> dict:
     info = REPO.funcs[name]
     src = REPO.done.get(name) if mode == "benchmark" else REPO.unit_src.get(info["unit"])
     decls = declarations(src)
@@ -202,6 +227,16 @@ unit: {info['unit']}, {info['size']} bytes
         "\n## Declarations already in scope\nNone: declare any types, globals and prototypes you need.\n"
     if REPO.notes:
         prompt += f"\n## Notes on matching this compiler\n{REPO.notes}\n"
+    if include_upstream and mode == "todo":
+        upstream = upstream_reference(name)
+        if upstream:
+            upstream_name, source = upstream
+            prompt += (
+                f"\n## Upstream C reference only ({upstream_name})\n"
+                "Adapt the logic to Faydark's declarations and style; do not copy it "
+                "as-is or treat upstream match status as proof of a local match.\n"
+                f"```c\n{source}\n```\n"
+            )
     prompt += "\nReply with one ```cpp block: new declarations (if any), then the function."
     return {"function": name, "pretty": info["pretty"], "unit": info["unit"], "size": info["size"],
             "mode": mode, "src": src, "system": SYSTEM, "prompt": prompt}
@@ -242,7 +277,8 @@ def tasks(q) -> list:
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
                 and not f.startswith(("_GLOBAL_", "__static_initialization"))]
         pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))
-    return [task_for(f, mode) for f in pool[:n]]
+    include_upstream = q.get("include_upstream") in (True, "1", "true")
+    return [task_for(f, mode, include_upstream) for f in pool[:n]]
 
 
 def extract_code(output: str) -> str:
@@ -340,6 +376,7 @@ def attempt(body: dict) -> dict:
     if name not in REPO.funcs:
         return {"status": "error", "detail": f"unknown function {name}"}
     mode = body.get("mode", "todo")
+    include_upstream = body.get("include_upstream", False) is True
     model = body.get("model", "unknown")
     n = int(body.get("attempt", 1))
     max_n = int(body.get("max_attempts", 3))
@@ -371,7 +408,7 @@ def attempt(body: dict) -> dict:
     # what the next attempt needs, so the workflow can feed this reply straight back to the model
     res.update({"function": name, "mode": mode, "model": model, "max_attempts": max_n})
     if not res["done"]:
-        base = task_for(name, mode)["prompt"]
+        base = task_for(name, mode, include_upstream)["prompt"]
         best = max((r for r in series if r["status"] == "mismatch" and r.get("code")),
                    key=lambda r: r["score"], default=None)
         if best and best is not rec:

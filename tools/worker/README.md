@@ -71,6 +71,15 @@ in n8n). Swap its chat-model node for any provider, set `model_label`, run;
 `benchmark` mode compares models on already-matched functions, `todo` mode
 works on real unsolved ones.
 
+For an Ollama model running on your Mac, `python3
+tools/worker/local_ollama_candidates.py --tasks 1 --max-attempts 2` uses an SSH
+tunnel to Nyx's candidate service, so the model stays local while Nyx compiles
+and checks its draft. When available, the task includes the upstream-matched C
+as reference-only context. Exact matches are saved in Nyx's
+`build/candidates/matched/` for the unattended agent to review; no tracked
+source is edited or committed. Use `--mode benchmark` first to measure it on
+already-matched functions without creating candidates for integration.
+
 ## Permuter farm
 
 `tools/worker/permute-farm.sh` (cron, every 10 minutes) runs a round of
