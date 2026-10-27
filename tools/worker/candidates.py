@@ -269,6 +269,44 @@ def is_generated_metadata_function(name: str, pretty: str = "") -> bool:
     return name.startswith("__tf") or "type_info function for " in pretty
 
 
+def upstream_candidate_key(name: str) -> tuple | None:
+    """Rank unmatched functions whose upstream implementation is locally available."""
+    info = REPO.funcs[name]
+    if info["size"] > 128 or info["unit"] not in REPO.unit_src:
+        return None
+    if re.search(r"__H\d", name) or is_generated_metadata_function(name, info["pretty"]):
+        return None
+    src_rel = REPO.unit_src[info["unit"]]
+    src_path = ROOT / src_rel
+    if not src_path.is_file():
+        return None
+    reference = upstream_reference(name)
+    if not reference:
+        return None
+
+    src_mtime = src_path.stat().st_mtime_ns
+    cached_scope = _SCOPE_CACHE.get(src_rel)
+    if cached_scope is None or cached_scope[0] != src_mtime:
+        cached_scope = (src_mtime, declarations(src_rel))
+        _SCOPE_CACHE[src_rel] = cached_scope
+    scope = without_comments(cached_scope[1])
+    if not scope.strip():
+        return None
+
+    qualified = info["pretty"].split("(", 1)[0].strip()
+    class_name, separator, method_name = qualified.rpartition("::")
+    if separator:
+        owner = class_name.rsplit("::", 1)[-1]
+        if not class_declares_method(scope, owner, method_name):
+            return None
+
+    source = reference[1]
+    branch_count = len(re.findall(r"\b(?:if|for|while|switch|goto)\b", source))
+    call_count = len(re.findall(r"\b[A-Za-z_]\w*\s*\(", source))
+    complexity = branch_count * 100 + call_count * 15 + source.count("\n") * 3 + len(source) // 20
+    return complexity, info["size"], info["addr"]
+
+
 def easy_candidate_key(name: str) -> tuple | None:
     """Rank small, upstream-backed tasks that have an existing local C++ scope."""
     info = REPO.funcs[name]
@@ -335,16 +373,26 @@ unit: {info['unit']}, {info['size']} bytes
         "\n## Declarations already in scope\nNone: declare any types, globals and prototypes you need.\n"
     if REPO.notes:
         prompt += f"\n## Notes on matching this compiler\n{REPO.notes}\n"
-    if include_upstream and mode == "todo":
+    if include_upstream and mode in ("todo", "upstream"):
         upstream = upstream_reference(name)
         if upstream:
             upstream_name, source = upstream
-            prompt += (
-                f"\n## Upstream C reference only ({upstream_name})\n"
-                "Adapt the logic to Faydark's declarations and style; do not copy it "
-                "as-is or treat upstream match status as proof of a local match.\n"
-                f"```c\n{source}\n```\n"
-            )
+            if mode == "upstream":
+                prompt += (
+                    f"\n## Authorized upstream implementation to adapt ({upstream_name})\n"
+                    "Translate this implementation into Faydark's local C++ declarations. "
+                    "Preserve its logic and control flow, but adapt names, types, and calling "
+                    "conventions to the declarations and target signature above. The source "
+                    "is a strong reference, not proof of a local match: Faydark's compiler "
+                    "and retail matcher still decide whether the result is accepted.\n"
+                )
+            else:
+                prompt += (
+                    f"\n## Upstream C reference only ({upstream_name})\n"
+                    "Adapt the logic to Faydark's declarations and style; do not copy it "
+                    "as-is or treat upstream match status as proof of a local match.\n"
+                )
+            prompt += f"```c\n{source}\n```\n"
     prompt += (
         "\nReply with exactly one ```cpp block containing only the requested function "
         "definition. Do not output a class or struct definition, a prototype, unrelated "
@@ -410,15 +458,26 @@ def tasks(q) -> list:
                 and i["pretty"].split("(")[0] not in drafts and i["unit"] not in skip_units
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
                 and not f.startswith(("_GLOBAL_", "__static_initialization"))]
-        pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))
-        if q.get("easy") in (True, "1", "true"):
+        if mode == "upstream":
+            ranked = [
+                (key, f)
+                for f in pool
+                if (key := upstream_candidate_key(f)) is not None
+            ]
+            pool = [f for _, f in sorted(ranked)]
+        else:
+            pool.sort(key=lambda f: (order.get(REPO.funcs[f]["unit"], 10**6), REPO.funcs[f]["addr"]))
+        if mode == "todo" and q.get("easy") in (True, "1", "true"):
             ranked = [
                 (key, f)
                 for f in pool
                 if (key := easy_candidate_key(f)) is not None
             ]
             pool = [f for _, f in sorted(ranked)]
-    include_upstream = q.get("include_upstream") in (True, "1", "true")
+    include_upstream = (
+        mode == "upstream"
+        or q.get("include_upstream") in (True, "1", "true")
+    )
     return [task_for(f, mode, include_upstream) for f in pool[:n]]
 
 
@@ -712,13 +771,13 @@ def attempt(body: dict) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
     with open(RESULTS, "a") as f:
         f.write(json.dumps(rec) + "\n")
-    if res["status"] == "match" and mode == "todo":
+    if res["status"] == "match" and mode in ("todo", "upstream"):
         MATCHED.mkdir(parents=True, exist_ok=True)
         (MATCHED / f"{re.sub(r'[^\w.]', '_', name)[:120]}.cpp").write_text(
             f"// {REPO.funcs[name]['pretty']} [{name}]\n// unit {REPO.funcs[name]['unit']}, scope of {src}\n"
             f"// matched by {model}, attempt {n}, {time.strftime('%Y-%m-%d %H:%M')} (tools/worker/candidates.py)\n\n"
             + code + "\n")
-    elif res["done"] and mode == "todo" and best_mismatch:
+    elif res["done"] and mode in ("todo", "upstream") and best_mismatch:
         queue_permuter_candidate(name, model, src, best_mismatch, max_n)
     # what the next attempt needs, so the workflow can feed this reply straight back to the model
     res.update({"function": name, "mode": mode, "model": model, "max_attempts": max_n})

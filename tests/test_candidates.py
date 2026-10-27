@@ -125,6 +125,55 @@ def test_task_selection_skips_generated_type_info_functions(monkeypatch):
     assert [task["function"] for task in benchmark_tasks] == [normal]
 
 
+def test_upstream_task_selection_uses_only_locally_verifiable_upstream_matches(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "unit.cpp"
+    source.write_text("int existing_scope;\n")
+    functions = {
+        "upstream__Fv": {
+            "pretty": "upstream()", "unit": "main/a", "size": 20, "addr": 2,
+        },
+        "missing_upstream__Fv": {
+            "pretty": "missing_upstream()", "unit": "main/a", "size": 20, "addr": 1,
+        },
+    }
+    monkeypatch.setattr(candidates.REPO, "refresh", lambda: None)
+    monkeypatch.setattr(candidates.REPO, "funcs", functions, raising=False)
+    monkeypatch.setattr(candidates.REPO, "done", {}, raising=False)
+    monkeypatch.setattr(
+        candidates.REPO, "unit_src", {"main/a": "unit.cpp"}, raising=False
+    )
+    monkeypatch.setattr(candidates.REPO, "queue", [], raising=False)
+    monkeypatch.setattr(candidates.REPO, "current", set(), raising=False)
+    monkeypatch.setattr(candidates.REPO, "ambiguous", set(), raising=False)
+    monkeypatch.setattr(candidates, "ROOT", tmp_path)
+    monkeypatch.setattr(candidates, "_SCOPE_CACHE", {})
+    monkeypatch.setattr(
+        candidates, "declarations", lambda _: "int existing_scope;"
+    )
+    monkeypatch.setattr(
+        candidates,
+        "upstream_reference",
+        lambda name: ("source", "void upstream() {}") if name == "upstream__Fv" else None,
+    )
+    monkeypatch.setattr(candidates, "results", lambda: [])
+    monkeypatch.setattr(
+        candidates, "task_for",
+        lambda name, mode, include_upstream: {
+            "function": name, "mode": mode, "include_upstream": include_upstream,
+        },
+    )
+
+    tasks = candidates.tasks({"mode": "upstream", "n": "10"})
+
+    assert tasks == [{
+        "function": "upstream__Fv",
+        "mode": "upstream",
+        "include_upstream": True,
+    }]
+
+
 def test_retry_guidance_focuses_on_instruction_differences():
     guidance = candidates.retry_guidance("compile_error", "")
     assert "first reported diagnostic" in guidance
@@ -268,6 +317,44 @@ def test_exhausted_attempt_queues_best_mismatch(tmp_path, monkeypatch):
     assert candidates.json.loads(queued.read_text())["code"] == (
         "int Widget::read() { return 1; }"
     )
+
+
+def test_upstream_exact_match_is_staged_for_normal_integration(tmp_path, monkeypatch):
+    name = "read__5Widget"
+    monkeypatch.setattr(candidates.REPO, "refresh", lambda: None)
+    monkeypatch.setattr(candidates.REPO, "funcs", {
+        name: {
+            "pretty": "Widget::read()",
+            "unit": "main/Widget",
+            "size": 20,
+        },
+    }, raising=False)
+    monkeypatch.setattr(candidates.REPO, "unit_src", {
+        "main/Widget": "src/main/Widget.cpp",
+    }, raising=False)
+    monkeypatch.setattr(candidates, "OUT", tmp_path / "candidates")
+    monkeypatch.setattr(candidates, "MATCHED", tmp_path / "candidates" / "matched")
+    monkeypatch.setattr(candidates, "RESULTS", tmp_path / "candidates" / "results.jsonl")
+    monkeypatch.setattr(candidates, "results", lambda: [])
+    monkeypatch.setattr(candidates, "has_target_definition", lambda *_: True)
+    monkeypatch.setattr(candidates, "check", lambda *_: {
+        "status": "match", "score": 1, "total": 1, "detail": "",
+    })
+
+    response = candidates.attempt({
+        "function": name,
+        "output": "```cpp\nint Widget::read() { return 1; }\n```",
+        "model": "ollama/upstream-test",
+        "mode": "upstream",
+        "include_upstream": True,
+        "attempt": 1,
+        "max_attempts": 10,
+    })
+
+    assert response["status"] == "match"
+    assert response["done"]
+    staged, = (tmp_path / "candidates" / "matched").glob("*.cpp")
+    assert "int Widget::read() { return 1; }" in staged.read_text()
 
 
 def test_local_scope_requires_more_than_generated_comments(tmp_path, monkeypatch):

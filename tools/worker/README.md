@@ -124,6 +124,15 @@ A clean exact result is staged for Claude to integrate, and an improved clean
 result is returned to the queue for a later farm round. No tracked source is
 edited and model output is not committed directly.
 
+To focus the local model on importing upstream-confirmed functions, run
+`python3 tools/worker/local_ollama_candidates.py --mode upstream --continuous
+--tasks 1 --max-attempts 10`. This mode selects only unmatched Faydark functions
+whose retail addresses have matched upstream source and whose local compile
+scope is available. The upstream implementation is included as adaptation
+input; every model result still must compile and match locally before it is
+staged for the normal integration flow. Unlike `--all-candidates`, this mode
+does not spend requests on functions without an upstream match.
+
 Use `--mode benchmark --tasks 10 --max-attempts 1 --seed 1` to measure the
 model on already-matched functions without creating candidates for integration.
 The runner persists the first selected set of mangled IDs in

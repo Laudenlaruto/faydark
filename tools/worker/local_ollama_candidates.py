@@ -141,7 +141,10 @@ def main() -> int:
     parser.add_argument("--model", default="qwen3-coder:30b", help="local Ollama model tag")
     parser.add_argument("--ollama", default="http://127.0.0.1:11434", help="Ollama API URL")
     parser.add_argument("--nyx", default="nyx", help="SSH host alias for Nyx")
-    parser.add_argument("--mode", choices=("todo", "benchmark"), default="todo")
+    parser.add_argument(
+        "--mode", choices=("todo", "upstream", "benchmark"), default="todo",
+        help="todo queue, upstream-confirmed import candidates, or benchmark",
+    )
     parser.add_argument("--tasks", type=int, default=1, help="number of functions to attempt (1-10)")
     parser.add_argument("--max-attempts", type=int, default=2, help="model attempts per function (1-10)")
     parser.add_argument("--min-size", type=int, default=16)
@@ -181,8 +184,8 @@ def main() -> int:
         parser.error("--context and --max-tokens must be positive")
     if args.poll_interval < 1:
         parser.error("--poll-interval must be positive")
-    if args.continuous and args.mode != "todo":
-        parser.error("--continuous is only supported with --mode todo")
+    if args.continuous and args.mode not in ("todo", "upstream"):
+        parser.error("--continuous is only supported with todo or upstream mode")
     if args.benchmark_results and args.mode != "benchmark":
         parser.error("--benchmark-results requires --mode benchmark")
 
@@ -223,7 +226,7 @@ def main() -> int:
                 "max_size": args.max_size,
                 "model": model_label,
                 "seed": args.seed,
-                "include_upstream": "1" if args.mode == "todo" else "0",
+                "include_upstream": "1" if args.mode in ("todo", "upstream") else "0",
                 "easy": "1" if args.mode == "todo" and not args.all_candidates else "0",
             }
             if sample is not None:
@@ -294,7 +297,7 @@ def main() -> int:
                             "mode": args.mode,
                             "attempt": attempt,
                             "max_attempts": args.max_attempts,
-                            "include_upstream": args.mode == "todo",
+                            "include_upstream": args.mode in ("todo", "upstream"),
                         },
                     )
                     if benchmark_run is not None:
