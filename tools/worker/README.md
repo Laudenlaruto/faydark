@@ -95,7 +95,7 @@ stay awake with Ollama running, and Nyx's candidate service must remain
 available. For example:
 
 ```bash
-python3 tools/worker/local_ollama_candidates.py --continuous --tasks 1 --max-attempts 2
+python3 tools/worker/local_ollama_candidates.py --continuous --tasks 1 --max-attempts 10
 ```
 
 ## Permuter farm

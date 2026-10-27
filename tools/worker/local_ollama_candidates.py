@@ -118,7 +118,7 @@ def main() -> int:
     parser.add_argument("--nyx", default="nyx", help="SSH host alias for Nyx")
     parser.add_argument("--mode", choices=("todo", "benchmark"), default="todo")
     parser.add_argument("--tasks", type=int, default=1, help="number of functions to attempt (1-10)")
-    parser.add_argument("--max-attempts", type=int, default=2, help="model attempts per function (1-5)")
+    parser.add_argument("--max-attempts", type=int, default=2, help="model attempts per function (1-10)")
     parser.add_argument("--min-size", type=int, default=16)
     parser.add_argument("--max-size", type=int, default=128)
     parser.add_argument("--seed", default="1", help="benchmark sample seed")
@@ -139,8 +139,8 @@ def main() -> int:
     args = parser.parse_args()
     if not 1 <= args.tasks <= 10:
         parser.error("--tasks must be between 1 and 10")
-    if not 1 <= args.max_attempts <= 5:
-        parser.error("--max-attempts must be between 1 and 5")
+    if not 1 <= args.max_attempts <= 10:
+        parser.error("--max-attempts must be between 1 and 10")
     if args.min_size < 1 or args.max_size < args.min_size:
         parser.error("require 1 <= --min-size <= --max-size")
     if args.context < 1 or args.max_tokens < 1:
