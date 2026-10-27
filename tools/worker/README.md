@@ -80,6 +80,15 @@ as reference-only context. Exact matches are saved in Nyx's
 source is edited or committed. Use `--mode benchmark` first to measure it on
 already-matched functions without creating candidates for integration.
 
+Add `--continuous` to keep requesting batches. The runner waits and polls again
+when no eligible functions are available; press Ctrl-C to stop. The Mac must
+stay awake with Ollama running, and Nyx's candidate service must remain
+available. For example:
+
+```bash
+python3 tools/worker/local_ollama_candidates.py --continuous --tasks 1 --max-attempts 2
+```
+
 ## Permuter farm
 
 `tools/worker/permute-farm.sh` (cron, every 10 minutes) runs a round of

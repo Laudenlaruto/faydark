@@ -124,6 +124,14 @@ def main() -> int:
     parser.add_argument("--seed", default="1", help="benchmark sample seed")
     parser.add_argument("--context", type=int, default=16384, help="Ollama context size")
     parser.add_argument("--max-tokens", type=int, default=2048, help="maximum generated tokens")
+    parser.add_argument(
+        "--continuous", action="store_true",
+        help="keep requesting tasks; wait and retry when Nyx has no eligible tasks",
+    )
+    parser.add_argument(
+        "--poll-interval", type=int, default=300,
+        help="seconds to wait between empty-queue checks in continuous mode",
+    )
     args = parser.parse_args()
     if not 1 <= args.tasks <= 10:
         parser.error("--tasks must be between 1 and 10")
@@ -133,67 +141,82 @@ def main() -> int:
         parser.error("require 1 <= --min-size <= --max-size")
     if args.context < 1 or args.max_tokens < 1:
         parser.error("--context and --max-tokens must be positive")
+    if args.poll_interval < 1:
+        parser.error("--poll-interval must be positive")
+    if args.continuous and args.mode != "todo":
+        parser.error("--continuous is only supported with --mode todo")
 
     model_label = f"ollama/{args.model}"
     tunnel, service = start_tunnel(args.nyx)
     try:
-        query = urlencode({
-            "mode": args.mode,
-            "n": args.tasks,
-            "min_size": args.min_size,
-            "max_size": args.max_size,
-            "model": model_label,
-            "seed": args.seed,
-            "include_upstream": "1" if args.mode == "todo" else "0",
-        })
-        tasks = json_request(f"{service}/tasks?{query}")["tasks"]
-        if not tasks:
-            print("No eligible tasks.")
-            return 0
-
         print(f"Using {args.model} locally; Nyx will compile and check candidates.")
-        for task in tasks:
-            attempt = 1
-            prompt = task["prompt"]
-            system = task["system"]
-            while True:
-                print(f"{task['function']}: generating attempt {attempt}/{args.max_attempts}...")
-                instructions = (
-                    system
-                    + f"\nUse this exact C++ function name and signature: {task['pretty']}. "
-                    "The mangled name in the prompt is metadata only; never use it as a C++ identifier. "
-                    "The answer must include a complete definition of the named function, "
-                    "not only a class declaration or function prototype. Do not write headers "
-                    "or include guards; the surrounding Faydark source is the compilation scope."
+        while True:
+            query = urlencode({
+                "mode": args.mode,
+                "n": args.tasks,
+                "min_size": args.min_size,
+                "max_size": args.max_size,
+                "model": model_label,
+                "seed": args.seed,
+                "include_upstream": "1" if args.mode == "todo" else "0",
+            })
+            tasks = json_request(f"{service}/tasks?{query}")["tasks"]
+            if not tasks:
+                if not args.continuous:
+                    print("No eligible tasks.")
+                    return 0
+                print(
+                    f"No eligible tasks; checking again in {args.poll_interval}s. "
+                    "Press Ctrl-C to stop.",
+                    flush=True,
                 )
-                output = generate(
-                    args.ollama, args.model, instructions, prompt, args.context, args.max_tokens
-                )
-                result = json_request(
-                    f"{service}/try",
-                    {
-                        "function": task["function"],
-                        "output": output,
-                        "model": model_label,
-                        "mode": args.mode,
-                        "attempt": attempt,
-                        "max_attempts": args.max_attempts,
-                        "include_upstream": args.mode == "todo",
-                    },
-                )
-                score = f"{result.get('score', 0)}/{result.get('total', 0)}"
-                print(f"  {result['status']}: {score}")
-                if result.get("detail"):
-                    print(f"  {result['detail'].splitlines()[0]}")
-                if result.get("done"):
-                    break
-                attempt = result["attempt"]
-                prompt = result["prompt"]
-                system = result["system"]
+                time.sleep(args.poll_interval)
+                continue
+
+            for task in tasks:
+                attempt = 1
+                prompt = task["prompt"]
+                system = task["system"]
+                while True:
+                    print(f"{task['function']}: generating attempt {attempt}/{args.max_attempts}...")
+                    instructions = (
+                        system
+                        + f"\nUse this exact C++ function name and signature: {task['pretty']}. "
+                        "The mangled name in the prompt is metadata only; never use it as a C++ identifier. "
+                        "The answer must include a complete definition of the named function, "
+                        "not only a class declaration or function prototype. Do not write headers "
+                        "or include guards; the surrounding Faydark source is the compilation scope."
+                    )
+                    output = generate(
+                        args.ollama, args.model, instructions, prompt,
+                        args.context, args.max_tokens,
+                    )
+                    result = json_request(
+                        f"{service}/try",
+                        {
+                            "function": task["function"],
+                            "output": output,
+                            "model": model_label,
+                            "mode": args.mode,
+                            "attempt": attempt,
+                            "max_attempts": args.max_attempts,
+                            "include_upstream": args.mode == "todo",
+                        },
+                    )
+                    score = f"{result.get('score', 0)}/{result.get('total', 0)}"
+                    print(f"  {result['status']}: {score}")
+                    if result.get("detail"):
+                        print(f"  {result['detail'].splitlines()[0]}")
+                    if result.get("done"):
+                        break
+                    attempt = result["attempt"]
+                    prompt = result["prompt"]
+                    system = result["system"]
+            if not args.continuous:
+                return 0
     finally:
         tunnel.terminate()
         tunnel.wait(timeout=5)
-    return 0
 
 
 if __name__ == "__main__":
