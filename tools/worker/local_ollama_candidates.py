@@ -275,9 +275,11 @@ def main() -> int:
                         system
                         + f"\nUse this exact C++ function name and signature: {task['pretty']}. "
                         "The mangled name in the prompt is metadata only; never use it as a C++ identifier. "
-                        "The answer must include a complete definition of the named function, "
-                        "not only a class declaration or function prototype. Do not write headers "
-                        "or include guards; the surrounding Faydark source is the compilation scope."
+                        "Return exactly one complete definition of that function, with no class "
+                        "or struct definitions, prototypes, unrelated helpers, or headers. "
+                        "The declarations in the prompt are already in scope; do not repeat or "
+                        "redefine them. Do not write include guards; the surrounding Faydark "
+                        "source is the compilation scope."
                     )
                     output = generate(
                         args.ollama, args.model, instructions, prompt,

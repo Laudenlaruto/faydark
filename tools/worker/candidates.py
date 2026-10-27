@@ -77,10 +77,12 @@ i.e. no code that exists only to steer the compiler (identity/no-op helpers or c
 do { } while (0) or if (1) wrappers, volatile or register, dummy variables, self-assignments).
 Those answers are rejected even if they match.
 
-Reply with exactly one ```cpp code block containing the function definition, preceded only by
-any NEW declarations it needs (types with fields at the right offsets, extern globals, prototypes)
-that are not already in scope. Never repeat declarations that are in scope. No #include, no
-inline asm, no asm("...") labels. Keep the exact signature, so that the mangled name is the one given."""
+Reply with exactly one ```cpp code block containing only the requested function definition.
+Do not output class or struct definitions, prototypes, unrelated helpers, or headers. The
+provided declarations are already in scope; do not repeat or redefine them. If a genuinely
+missing global or function declaration is essential, add only that declaration before the
+requested definition. No #include, inline asm, or asm("...") labels. Keep the exact
+signature, so that the mangled name is the one given."""
 
 
 def load_json(p: Path, default):
@@ -262,12 +264,17 @@ def upstream_reference(name: str):
     return upstream_name, _UPSTREAM_SOURCES[addr]
 
 
+def is_generated_metadata_function(name: str, pretty: str = "") -> bool:
+    """Exclude GCC-generated RTTI helpers that have no ordinary source body."""
+    return name.startswith("__tf") or "type_info function for " in pretty
+
+
 def easy_candidate_key(name: str) -> tuple | None:
     """Rank small, upstream-backed tasks that have an existing local C++ scope."""
     info = REPO.funcs[name]
     if info["size"] > 128 or info["unit"] not in REPO.unit_src:
         return None
-    if re.search(r"__H\d", name):
+    if re.search(r"__H\d", name) or is_generated_metadata_function(name, info["pretty"]):
         return None
     reference = upstream_reference(name)
     src_rel = REPO.unit_src.get(info["unit"])
@@ -338,7 +345,12 @@ unit: {info['unit']}, {info['size']} bytes
                 "as-is or treat upstream match status as proof of a local match.\n"
                 f"```c\n{source}\n```\n"
             )
-    prompt += "\nReply with one ```cpp block: new declarations (if any), then the function."
+    prompt += (
+        "\nReply with exactly one ```cpp block containing only the requested function "
+        "definition. Do not output a class or struct definition, a prototype, unrelated "
+        "helper functions, or headers. The declarations above are already in scope; "
+        "do not repeat or redefine them."
+    )
     return {"function": name, "pretty": info["pretty"], "unit": info["unit"], "size": info["size"],
             "mode": mode, "src": src, "system": SYSTEM, "prompt": prompt}
 
@@ -374,6 +386,7 @@ def tasks(q) -> list:
                 or f not in REPO.funcs
                 or not lo <= REPO.funcs[f]["size"] <= hi
                 or f in REPO.ambiguous
+                or is_generated_metadata_function(f, REPO.funcs[f]["pretty"])
             ]
             if invalid:
                 raise ValueError(
@@ -383,7 +396,8 @@ def tasks(q) -> list:
             pool = fixed_sample
         else:
             pool = [f for f in REPO.done if f in REPO.funcs and lo <= REPO.funcs[f]["size"] <= hi
-                    and f not in REPO.ambiguous]
+                    and f not in REPO.ambiguous
+                    and not is_generated_metadata_function(f, REPO.funcs[f]["pretty"])]
             pool.sort(key=lambda f: hashlib.sha1(f"{seed}:{f}".encode()).hexdigest())
         pool = [f for f in pool if f not in finished]
     else:
@@ -392,6 +406,7 @@ def tasks(q) -> list:
         skip_units = REPO.current if q.get("skip_current", "1") != "0" else set()
         pool = [f for f, i in REPO.funcs.items()
                 if f not in REPO.done and f not in matched_any and f not in finished
+                and not is_generated_metadata_function(f, i["pretty"])
                 and i["pretty"].split("(")[0] not in drafts and i["unit"] not in skip_units
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
                 and not f.startswith(("_GLOBAL_", "__static_initialization"))]

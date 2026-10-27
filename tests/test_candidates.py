@@ -84,6 +84,47 @@ def test_class_method_filter_requires_member_declaration():
     assert candidates.class_declares_method(scope, "Widget", "inlineMethod")
 
 
+def test_generated_type_info_functions_are_not_eligible():
+    assert candidates.is_generated_metadata_function("__tf17VehicleBodySphere")
+    assert candidates.is_generated_metadata_function(
+        "some_symbol", "type_info function for VehicleBodySphere"
+    )
+    assert not candidates.is_generated_metadata_function(
+        "VehicleBodySphere__7", "VehicleBodySphere::msg_run()"
+    )
+
+
+def test_task_selection_skips_generated_type_info_functions(monkeypatch):
+    generated = "__tf17VehicleBodySphere"
+    normal = "ordinaryFunction__Fv"
+    functions = {
+        generated: {"pretty": "type_info function for VehicleBodySphere", "unit": "main/a", "size": 20, "addr": 1},
+        normal: {"pretty": "ordinaryFunction()", "unit": "main/a", "size": 20, "addr": 2},
+    }
+    monkeypatch.setattr(candidates.REPO, "refresh", lambda: None)
+    monkeypatch.setattr(candidates.REPO, "funcs", functions, raising=False)
+    monkeypatch.setattr(candidates.REPO, "done", {}, raising=False)
+    monkeypatch.setattr(candidates.REPO, "unit_src", {}, raising=False)
+    monkeypatch.setattr(candidates.REPO, "queue", [], raising=False)
+    monkeypatch.setattr(candidates.REPO, "current", set(), raising=False)
+    monkeypatch.setattr(candidates.REPO, "ambiguous", set(), raising=False)
+    monkeypatch.setattr(candidates, "results", lambda: [])
+    monkeypatch.setattr(
+        candidates, "task_for",
+        lambda name, *_: {"function": name},
+    )
+
+    todo_tasks = candidates.tasks({"mode": "todo", "n": "10", "easy": "0"})
+    assert [task["function"] for task in todo_tasks] == [normal]
+
+    monkeypatch.setattr(candidates.REPO, "done", {
+        generated: "src/a.cpp",
+        normal: "src/a.cpp",
+    }, raising=False)
+    benchmark_tasks = candidates.tasks({"mode": "benchmark", "n": "10"})
+    assert [task["function"] for task in benchmark_tasks] == [normal]
+
+
 def test_retry_guidance_focuses_on_instruction_differences():
     guidance = candidates.retry_guidance("compile_error", "")
     assert "first reported diagnostic" in guidance
