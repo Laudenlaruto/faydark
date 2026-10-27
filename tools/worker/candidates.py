@@ -534,6 +534,7 @@ def upstream_shared_declarations(code: str, local_scope: str) -> str:
             source,
         )
     }
+    shared_declarations = file_scope_declarations(source)
     needed = {
         name for name in typedefs
         if re.search(rf"\b{re.escape(name)}\b", code)
@@ -554,6 +555,37 @@ def upstream_shared_declarations(code: str, local_scope: str) -> str:
         for name in typedefs
         if name in selected
     ]
+    statements = []
+    statement = ""
+    brace_depth = 0
+    for character in shared_declarations:
+        statement += character
+        if character == "{":
+            brace_depth += 1
+        elif character == "}":
+            brace_depth -= 1
+        elif character == ";" and brace_depth == 0:
+            if statement.strip():
+                statements.append(statement.strip())
+            statement = ""
+    code_names = set(re.findall(r"\b[A-Za-z_]\w*\b", code))
+    for statement in statements:
+        declared_names = set(
+            re.findall(r"\b(?:D_[0-9A-Fa-f]+|func_[0-9A-Fa-f]+)\b", statement)
+        )
+        type_match = re.match(
+            r"\s*(?:struct|class|union)\s+([A-Za-z_]\w*)", statement
+        )
+        if type_match:
+            declared_names.add(type_match.group(1))
+        if statement.startswith("typedef "):
+            typedef_match = re.search(r"\b([A-Za-z_]\w*)\s*;\s*$", statement)
+            if typedef_match:
+                declared_names.add(typedef_match.group(1))
+        if (declared_names & code_names
+                and not (declared_names & local_names)
+                and statement not in declarations):
+            declarations.append(statement)
     for macro, value in re.findall(
         r"(?m)^\s*#define\s+([A-Za-z_]\w*)([^\n]*)", source
     ):

@@ -244,17 +244,25 @@ def test_upstream_shared_declarations_are_minimal_and_respect_local_scope(
         "typedef unsigned short u16;\n"
         "typedef signed int s32;\n"
         "typedef unsigned int u32;\n"
+        "s32 D_00481234;\n"
+        "s32 func_001234(s32);\n"
+        "s32 unused_global;\n"
         "#define TRUE 1\n"
         "#define UNUSED_MACRO 0\n"
     )
     monkeypatch.setattr(candidates, "ROOT", tmp_path)
 
     declarations = candidates.upstream_shared_declarations(
-        "void target(s32 count) { u16 value; if (TRUE) {} }",
+        "void target(s32 count) { u16 value; D_00481234 = func_001234(count); if (TRUE) {} }",
         "typedef unsigned short u16;",
     )
 
-    assert declarations == "typedef signed int s32;\n#define TRUE 1\n"
+    assert declarations == (
+        "typedef signed int s32;\n"
+        "s32 D_00481234;\n"
+        "s32 func_001234(s32);\n"
+        "#define TRUE 1\n"
+    )
 
 
 def test_upstream_task_prompt_allows_only_minimal_missing_declarations(monkeypatch):
