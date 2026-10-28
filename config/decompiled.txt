@@ -933,6 +933,13 @@ eofread                                       src/lib/newlib/eofread.c
 _user_strerror                                src/lib/newlib/user_strerror.c
 index                                         src/lib/newlib/index.c
 lgCodecInit                                   src/lib/lgcodec/lgcodecinit.c
+sceDmaPutStallAddr                            src/lib/sce/waitdma.c
+sceDmaRestart                                 src/lib/sce/waitdma.c
+_change_addr                                  src/lib/sce/set_sreg.c
+sceSifGetDataTable                            src/lib/sce/set_sreg.c
+__sceKernlGetEhSemaId                         src/lib/sce/supplement_crt0.c
+initialise_event_list                         src/lib/sce/setup_kbd_device.c
+initialise_mouse                              src/lib/sce/setup_kbd_device.c
 getSkillPointCost__10SkillBlunti              src/main/skilllevels.cpp
 getLevelRequirement__10SkillBlunti            src/main/skilllevels.cpp
 getSkillPointCost__13SkillSlashingi           src/main/skilllevels.cpp
