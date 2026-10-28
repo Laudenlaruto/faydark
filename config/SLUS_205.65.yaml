@@ -95,8 +95,8 @@ segments:
       - [0x00C1C8, cpp, decomp/creature_012]  # decompiled, see config/decompiled.txt
       - [0x00C338, asm, main/Creature_6]  # 3 funcs
       - [0x00EB18, cpp, decomp/creature_013]  # decompiled, see config/decompiled.txt
-      - [0x00EBF8, asm, main/Creature_7]  # 9 funcs
-      - [0x011B90, cpp, decomp/creature_014]  # decompiled, see config/decompiled.txt
+      - [0x00EBF8, asm, main/Creature_7]  # 8 funcs
+      - [0x0119D8, cpp, decomp/creature_014]  # decompiled, see config/decompiled.txt
       - [0x012340, asm, main/Creature_8]  # 3 funcs
       - [0x0128A8, cpp, decomp/creature_015]  # decompiled, see config/decompiled.txt
       - [0x012960, asm, main/creatureBossHPScale]  # 1 funcs

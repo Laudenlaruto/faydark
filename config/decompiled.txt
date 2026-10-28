@@ -1015,3 +1015,4 @@ getLevelRequirement__13SkillSlashingi         src/main/skilllevels.cpp
 getSkillPointCost__17SkillResistPoisoni       src/main/skilllevels.cpp
 getLevelRequirement__17SkillResistPoisoni     src/main/skilllevels.cpp
 pathIsClearForRadius__8CreatureG6Point3fsf    src/main/creature.cpp
+msg_save__8CreaturePc                         src/main/creature.cpp

@@ -1749,19 +1749,14 @@ int Creature::msg_load(char *buf)
     return buf - start;
 }
 
-#ifdef NONMATCHING
-// 76/109, 0x1a8 vs 0x1b4: everything up to the packed flag byte is identical (animation slot -> resource name);
-// retail builds the flag byte with `xori x,0` after each 64-bit `and` (a `!= 0` form of the three `if`s) and we
-// haven't found the source that makes GCC emit it (`(f & m) != 0` gives dsll/dsra32 extractions instead).
-// `AnimSlots` is the layout of the AnimationState at 0x120: current slot at +4, 0x20-byte slots from +8.
-int Creature::msg_save(char *buf)
-{
-    char *start = buf;
-    *(int *)buf = chunkSet;
+// Matched by the permuter farm (18 changed lines from the draft).
+int Creature::msg_save(char * buf) {
+    char * start = buf;
+    * (int *) buf = chunkSet;
     buf += 4;
-    *(int *)buf = (int)hitPoints;
+    * (int *) buf = (int) hitPoints;
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((const char *)hasDialog);
+    * (int *) buf = objectSaveAddToStringPool((const char *) hasDialog);
     buf += 4;
     if (hitPoints <= 0) {
         struct AnimSlots {
@@ -1769,47 +1764,50 @@ int Creature::msg_save(char *buf)
             char current;
             char pad5[3];
             struct {
-                AnimData *anim;
+                AnimData * anim;
                 char pad[0x1C];
-            } slot[1];
-        } *state = (AnimSlots *)animation;
-        AnimData *cur = state->slot[state->current - 1].anim;
-        int i;
-        for (i = 1; resources[i].id; i++) {
-            if (resources[i].anim == cur)
-                break;
+            }
+            slot[1];
         }
-        if (resources[i].id)
-            *(int *)buf = objectSaveAddToStringPool((const char *)resources[i].id);
-        else
-            *(int *)buf = -1;
+        * state = (AnimSlots *) animation;
+        AnimData * cur = state->slot[state->current - 1] . anim;
+        int i;
+        for (i = 1; resources[i] . id; i++) {
+            if (resources[i] . anim == cur) break;
+        }
+        if (resources[i] . id) * (int *) buf = objectSaveAddToStringPool((const char *) resources[i] . id);
+        else * (int *) buf = -1;
         buf += 4;
     }
     if (flags64 & 1) {
-        *(int *)buf = (int)maxHitPoints;
+        * (int *) buf = (int) maxHitPoints;
         buf += 4;
-        *(int *)buf = miniboss;
+        * (int *) buf = miniboss;
         buf += 4;
     }
-    *buf = processing;
+    * buf = processing;
     buf += 1;
     long long f = flags64;
-    int bits = 1;
-    if (!(f & 0x1000000))
+    char bits = 1;
+    if (!(f & 0x1000000)) {
         bits = 0;
-    if (f & 0x100000000LL)
+    }
+    if (f & 0x100000000LL) {
         bits |= 2;
-    if (f & 0x400000)
+    }
+    if (f & 0x400000) {
         bits |= 4;
-    if (f & 0x800000)
+    }
+    if (f & 0x800000) {
         bits |= 8;
-    *buf = bits;
+    }
+    * buf = bits;
     buf += 1;
-    *(short *)buf = 0;
+    * (short *) buf = 0;
     buf += 2;
     return buf - start;
 }
-#endif
+
 
 // The flag word is widened to 64 bits (retail keeps it in a 64-bit register).
 // Kept at the end of the file: defined before msg_poke it changes msg_poke's code in the real (no-draft) build,
