@@ -91,6 +91,9 @@ public:
     float f40;                  // 0x40
     unsigned int seed;          // 0x44: eRand() state
 
+    GameObject();                       // the subclasses' implicit constructors need one; not defined
+    GameObject(Point3 pos, resourceMap *res, char **tags);
+
     // _vt$10GameObject, in order (8-byte entries; 0x00 is the type info)
     virtual ~GameObject();                                              // 0x08
     virtual void msg_hurt(float damage, GameObject *from, int kind);    // 0x10
@@ -130,7 +133,9 @@ public:
 class Creature : public GameObject {
 public:
     char miniboss;              // 0x4C
-    char pad4D[0x8C - 0x4D];
+    char pad4D[0x55 - 0x4D];
+    signed char f55;            // 0x55: -1 at construction
+    char pad56[0x8C - 0x56];
     short glowR;                // 0x8C
     short glowG;                // 0x8E
     short glowB;                // 0x90
@@ -150,16 +155,22 @@ public:
     short statA;                // 0xC8: set by setParameters
     short statB;                // 0xCA: at least statA + 1
     short statC;                // 0xCC
-    char padCE[0xDC - 0xCE];
+    char padCE[0xD0 - 0xCE];
+    int fD0;                    // 0xD0
+    int fD4;                    // 0xD4
+    int fD8;                    // 0xD8
+
     float statD;                // 0xDC
     float speedScale;           // 0xE0
-    char padE4[0xE8 - 0xE4];
+    float fE4;                  // 0xE4
     short statE;                // 0xE8
     char padEA[0xEC - 0xEA];
     int active;                 // 0xEC: within activation range
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
-    char padF8[0x104 - 0xF8];
+    char padF8[0x100 - 0xF8];
+    int f100;                   // 0x100
+
     Point3 routeTarget;         // 0x104: x and y are -1 when unset
     Point3 wanderTarget;        // 0x110
     short turnVel;              // 0x11C
@@ -195,7 +206,7 @@ public:
     short charmTimer;           // 0x318
     short stateTimer;           // 0x31A
     short confuseTimer;         // 0x31C
-    char pad31E[0x320 - 0x31E];
+    short startHeading;         // 0x31E: heading at construction
     signed char slowPct;        // 0x320
     char pad321[0x324 - 0x321];
     int stunEnd;                // 0x324
@@ -207,6 +218,8 @@ public:
     ListHead spells;            // 0x378
     int hasDialog;              // 0x37C
 
+    Creature();
+    Creature(Point3 pos, short heading, resourceMap *res, float hp, char **tags);
     GameObject *firstEnemy() { return (GameObject *)enemies.first->object; }
     void initMiniboss();
     void msg_hurt(float damage, GameObject *from, int kind);
