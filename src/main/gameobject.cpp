@@ -298,3 +298,16 @@ void objectRemoveString(char *name, GameObject *obj)
     }
     objectHash[idx] = 0;
 }
+
+// qsort comparator on the float at offset 4 of each element
+int rlcompare(void const *a, void const *b)
+{
+    float fa = *(float const *)((char const *)a + 4);
+    float fb = *(float const *)((char const *)b + 4);
+
+    if (fa < fb)
+        return -1;
+    if (fb < fa)
+        return 1;
+    return 0;
+}
