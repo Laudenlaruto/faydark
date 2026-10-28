@@ -159,9 +159,7 @@ public:
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
     char padF8[0x104 - 0xF8];
-    float routeTargetX;         // 0x104
-    float routeTargetY;         // 0x108
-    char pad10C[0x110 - 0x10C];
+    Point3 routeTarget;         // 0x104: x and y are -1 when unset
     Point3 wanderTarget;        // 0x110
     short turnVel;              // 0x11C
     char pad11E[0x120 - 0x11E];
@@ -267,6 +265,7 @@ public:
     int msg_save(char *buf);
     void slideBack(float dt);
     int move2(Point3 delta);
+    void flee2(GameObject *from);
     int findEnemyLeadPosition(float speed, Point3 *out);
     short creatureFindLeadYaw(GameObject *target, float speed);
     void finishConstruction();
@@ -312,6 +311,12 @@ inline Point3 pointSub(const Point3 &a, const Point3 &b)
     r.y = a.y - b.y;
     r.z = a.z - b.z;
     return r;
+}
+inline float dist2D(const Point3 *a, const Point3 *b)
+{
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    return sqrtf(dx * dx + dy * dy);
 }
 inline void pointSubFTo(Point3 *r, const Point3 &a, float d)
 {

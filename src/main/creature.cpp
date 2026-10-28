@@ -460,8 +460,8 @@ void Creature::resetRouting()
     routeCount = 0;
     routeIndex = 0;
     route[0].y = -1;
-    routeTargetY = -1.0f;
-    routeTargetX = -1.0f;
+    routeTarget.y = -1.0f;
+    routeTarget.x = -1.0f;
     route[0].x = -1;
 }
 
@@ -1338,6 +1338,65 @@ int Creature::steerToPosition(Point3 target)
     mv.z = 0;
     move2(mv);
     return 0;
+}
+#endif
+
+extern const float D_0047FC5C;
+
+#ifdef NONMATCHING
+// 95/254 identical, 0x450 vs 0x408 (aligned 164/270): the picks, home check, steering and speed code agree; retail
+// keeps `from` in s6 with &pos hoisted into s0 and the stack temp for from->pos in s4 (we hoist from+16 instead),
+// loads the -1 constant after goal->x, and loads radius after the first subtraction of dist2D.
+// Run away from `from`: keep a random destination near home (re-picked when reached), steer around walls, or
+// follow the route points leading away from the threat.
+void Creature::flee2(GameObject *from)
+{
+    if (!from)
+        return;
+    Point3 *goal = &routeTarget;
+    if ((goal->x == -1.0f && goal->y == -1.0f) || dist2D(goal, &pos) < radius) {
+        *goal = getSmartRandomDestination(300);
+    } else {
+        Point3 *me = &pos;
+        Point3 *h = &home;
+        float hx = me->x - h->x;
+        float hy = me->y - h->y;
+        float hz = me->z - h->z;
+        if (homeRadius * homeRadius - 400.0f < hx * hx + hy * hy + hz * hz)
+            *goal = *h;
+    }
+    if (!((frameNm ^ frameSlot) & 7))
+        steer = wallAndObjectSteering(this, radius + 10.0f, radius + radius, 0);
+    if (steer.x != 0.0f && steer.y != 0.0f) {
+        Point3 dest = steer;
+        dest.x = dest.x + pos.x;
+        dest.y = dest.y + pos.y;
+        dest.z = dest.z + pos.z;
+        turnToFace(0, dest);
+    } else {
+        Point3 next = getCurrentRoutePoint();
+        int tries = 0;
+        while (next.x == -1.0f || dist2D(&next, &pos) < radius) {
+            getNextRoutePoint(&next, from->pos, 0.0f, homeRadius, 1);
+            if (next.x == -1.0f)
+                break;
+            if (++tries >= 16)
+                break;
+        }
+        if (next.x == -1.0f)
+            next = *goal;
+        turnToFace(0, next);
+    }
+    float speed = moveSpeed;
+    if ((unsigned char)slowPct - 1 < 0x3C)
+        speed = speed * ((float)(0x3C - slowPct) * D_0047FC5C);
+    float vx = icos(heading) * speed;
+    float vy = isin(heading) * speed;
+    Point3 mv;
+    mv.x = vx;
+    mv.y = vy;
+    mv.z = 0;
+    move2(mv);
 }
 #endif
 
