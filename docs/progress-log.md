@@ -11,6 +11,12 @@ Newest first. One entry per working session / scheduled run.
   the route loop differs (retail keeps `&pos` in s0 and `from` in s6). `routeTarget` is now a `Point3` at 0x104
   and `dist2D(const Point3 *, const Point3 *)` is a helper in creature.h (the by-pointer form is what hoists
   `&pos` out of the loop like retail).
+- Drafted `Creature::findClearPath` (NONMATCHING, 262/267 aligned, 0x428 vs 0x42c) and moved
+  `Creature::pathIsClearForRadius` from 81/223 to 218/223 aligned: both are three `pathIsClear` bodies expanded
+  inline (`probePath`, a static inline taking the point by value). The by-value parameter must be used through
+  `Point3 *p = &param` and not copied into a local (the extra copy was the whole frame-size gap). Left in both:
+  the second probe's result goes through $f0 in retail (an extra `mov.s $f0,$fN`); early-return and result-variable
+  helper variants did not reproduce it (GCC folds the copy away).
 - Retried `creatureBossHPScale`, `getSmartRandomDestination`, `RandomTeleportSpell`, `sendAlertMessage` and
   `objectIsCrowded`: no new matches (left to the permuter farm).
 
