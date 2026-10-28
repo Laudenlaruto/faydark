@@ -1522,6 +1522,78 @@ void Creature::flee2(GameObject *from)
 }
 #endif
 
+extern const float D_0047FC54, D_0047FC58;
+
+#ifdef NONMATCHING
+// 207/300 aligned, same size (0x4c0): logic agrees (distance is fabsf(sqrtf()), the last turnToFace's result is dropped
+// so the turn stays 0). Ours hoists &pos into s3 before the route loop and keeps `turn` in an extra callee-saved
+// register (s5); retail recomputes &pos inside the loop and uses s0-s4 only, so every later float/offset shifts.
+// Chase `target`: steer around walls while it is far, else walk straight at it when the line is clear, else follow
+// the route points (re-planned every 30 frames), then advance.
+void Creature::persue2(GameObject *target, float unused, float reach, float shootRadius)
+{
+    if (!target)
+        return;
+    short turn = 0;
+    Point3 d;
+    d.x = target->pos.x - pos.x;
+    d.y = target->pos.y - pos.y;
+    d.z = (target->pos.z + 13.0f) - (pos.z + 13.0f);
+    float dist = fabsf(sqrtf(d.x * d.x + d.y * d.y + d.z * d.z));
+    if (!((frameNm ^ frameSlot) & 7)) {
+        float ahead = radius + 10.0f;
+        steer = wallAndObjectSteering(this, dist > ahead ? ahead : dist, radius + radius, target);
+    }
+    if (steer.x != 0.0f && steer.y != 0.0f && reach + 5.0f < dist) {
+        Point3 dest = steer;
+        dest.x = dest.x + pos.x;
+        dest.y = dest.y + pos.y;
+        dest.z = dest.z + pos.z;
+        turn = turnToFace(0, dest);
+    } else {
+        Point3 from = pos;
+        from.z += 13.0f;
+        float hit = worldHitscan(world, from, d, D_0047FC54, 3);
+        if (hit < 0.0f || hit > 1.0f) {
+            turn = turnToFace(0, target->pos);
+        } else {
+            for (int tries = 0; tries < 16; tries++) {
+                if (routeTarget.x == -1.0f || dist2D(&routeTarget, &pos) < radius || routeRetryFrame < frameNm) {
+                    routeRetryFrame = frameNm + 30;
+                    getNextRoutePoint(&routeTarget, target->pos, reach, shootRadius, 0);
+                    if (routeTarget.x == -1.0f)
+                        break;
+                } else
+                    break;
+            }
+            if (routeTarget.x != -1.0f)
+                turn = turnToFace(0, routeTarget);
+            else
+                turnToFace(0, target->pos);
+        }
+    }
+    int a = turn < 0 ? -turn : turn;
+    float speed = moveSpeed;
+    if (a >= 0x3E81) {
+        Point2 *pv = &vel;
+        speed = speed * 0.5f;
+        pv->x = pv->x * 0.5f;
+        pv->y = pv->y * 0.5f;
+    }
+    if ((unsigned char)slowPct - 1 < 0x3C)
+        speed = speed * ((float)(0x3C - slowPct) * D_0047FC58);
+    if (reach + 5.0f < dist) {
+        float vx = icos(heading) * speed;
+        float vy = isin(heading) * speed;
+        Point3 mv;
+        mv.x = vx;
+        mv.y = vy;
+        mv.z = 0;
+        move2(mv);
+    }
+}
+#endif
+
 #include "monsters.h"
 
 // Common fields, then for a dead creature its death animation looked up by name in the resource map (the

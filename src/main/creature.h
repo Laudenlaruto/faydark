@@ -180,7 +180,7 @@ public:
         int x, y;
     } route[16];                // 0x244
     int routeIndex;             // 0x2C4
-    char pad2C8[4];
+    int routeRetryFrame;        // 0x2C8: persue2 re-plans the route when the frame counter passes it
     int routeCount;             // 0x2CC
     char pad2D0[0x2E8 - 0x2D0];
     int hurtFlags;              // 0x2E8: kinds of damage received
@@ -239,6 +239,7 @@ public:
     int smartWander();
     Point3 getSmartRandomDestination(int range);
     void updateEnemy();
+    void persue2(GameObject *target, float unused, float reach, float shootRadius);
     void msg_trigger(int id);
     void setActiveChunks();
     void addSpell(Spell *spell);
@@ -308,6 +309,7 @@ public:
 
 int isBoss(GameObject *o);
 inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+inline float fabsf(float x) { return __builtin_fabsf(x); }
 inline Point3 pointSub(const Point3 &a, const Point3 &b)
 {
     Point3 r;
