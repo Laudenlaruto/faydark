@@ -89,7 +89,7 @@ segments:
       - [0x00A428, cpp, decomp/creature_009]  # decompiled, see config/decompiled.txt
       - [0x00AAC0, asm, main/Creature_3]  # 2 funcs
       - [0x00B1C8, cpp, decomp/creature_010]  # decompiled, see config/decompiled.txt
-      - [0x00B4A8, asm, main/Creature_4]  # 4 funcs
+      - [0x00B558, asm, main/Creature_4]  # 3 funcs
       - [0x00C1C8, cpp, decomp/creature_011]  # decompiled, see config/decompiled.txt
       - [0x00C338, asm, main/Creature_5]  # 3 funcs
       - [0x00EB18, cpp, decomp/creature_012]  # decompiled, see config/decompiled.txt

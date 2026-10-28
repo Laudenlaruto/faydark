@@ -371,48 +371,6 @@ int isBoss(GameObject *o)
     return (typeid(*o) == typeid(VampireLord)) != 0;
 }
 
-#ifdef NONMATCHING
-// 0/44: structure is right but retail copies `this` to a2 and keeps the flags in a0; block layout also
-// differs (retail shares one `return 0` and puts the not-charmed case after it).
-int Creature::isEnemy(GameObject *o)
-{
-    int f;
-    int check;
-    if (!o)
-        return 0;
-    if (o == this)
-        return 0;
-    f = o->flags;
-    if (!(f & 0x60))
-        return 0;
-    if (f & 8)
-        return 0;
-    if (charmTimer) {
-        if (f & 0x40)
-            return 0;
-        if (((Creature *)o)->charmTimer)
-            return 0;
-        check = f & 0x20;
-    } else {
-        if (f & 0x40) {
-            check = f & 0x40;
-        } else {
-            if (!((Creature *)o)->charmTimer)
-                return 0;
-            check = f & 0x20;
-        }
-    }
-    if (check) {
-        long long g = ((Creature *)o)->flags64;
-        if (g & 0x4000000)
-            return 0;
-        if (g & 0x800)
-            return 0;
-    }
-    return (f & 0x40) ? 2 : 1;
-}
-#endif
-
 int Creature::objectActivationCheck(int range)
 {
     int old = active;
@@ -1505,3 +1463,35 @@ int Creature::msg_save(char *buf)
     return buf - start;
 }
 #endif
+
+// The flag word is widened to 64 bits (retail keeps it in a 64-bit register).
+// Kept at the end of the file: defined before msg_poke it changes msg_poke's code in the real (no-draft) build,
+// although tools/match.py (which compiles the drafts too) still says OK.
+int Creature::isEnemy(GameObject *o)
+{
+    long long f;
+    if (!o)
+        return 0;
+    if (o == this)
+        return 0;
+    f = o->flags;
+    if (!(f & 0x60))
+        return 0;
+    if (f & 8)
+        return 0;
+    if (charmTimer) {
+        if (f & 0x40)
+            return 0;
+        if (((Creature *)o)->charmTimer)
+            return 0;
+    } else if (!(f & 0x40) && !((Creature *)o)->charmTimer)
+        return 0;
+    if (f & 0x20) {
+        long long v = ((Creature *)o)->flags64;
+        if (v & 0x4000000)
+            return 0;
+        if (v & 0x800)
+            return 0;
+    }
+    return (f & 0x40) ? 2 : 1;
+}

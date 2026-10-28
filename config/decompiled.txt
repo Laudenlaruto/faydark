@@ -952,6 +952,7 @@ __8bad_cast                                   src/runtime/user_type_info_2.cpp
 __10bad_typeid                                src/runtime/user_type_info_2.cpp
 what__C9bad_alloc                             src/runtime/user_type_info_2.cpp
 __nw__FUiPv                                   src/runtime/user_type_info_2.cpp
+isEnemy__8CreatureP10GameObject               src/main/creature.cpp
 getSkillPointCost__10SkillBlunti              src/main/skilllevels.cpp
 getLevelRequirement__10SkillBlunti            src/main/skilllevels.cpp
 getSkillPointCost__13SkillSlashingi           src/main/skilllevels.cpp
