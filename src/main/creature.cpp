@@ -1188,7 +1188,7 @@ GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, sh
         hi.z = hz;
         objectFindInBox(lo, hi, list, 128);
         for (int i = 0; list[i]; i++) {
-            int score = vfn19(list[i]);
+            int score = isEnemy(list[i]);
             if (!score)
                 continue;
             Point3 *me = &pos;
@@ -1676,3 +1676,96 @@ int Creature::isEnemy(GameObject *o)
     }
     return (f & 0x40) ? 2 : 1;
 }
+
+extern const float D_0047FBB8, D_0047FBBC;
+
+#ifdef NONMATCHING
+// 280/303 aligned, same size: everything agrees except the float register numbering of the first block (the
+// current enemy's distances: retail keeps the enemy's coordinates in $f1-$f3 and home-e in $f5/$f4/$f0, we get
+// $f0-$f2 and $f4/$f5/$f3). isEnemy is the virtual at 0xA0; the lo/hi box is filled through pointers as in numInRegion.
+// Pick the enemy to keep: the current one (or whoever hurt us) unless it is far from home, else the best enemy found
+// near home (more weight for the current one and the attacker, then the closest).
+void Creature::updateEnemy()
+{
+    if (processing)
+        return;
+    GameObject *target = 0;
+    if (confuseTimer || (flags64 & 0x4000000)) {
+        listDestroy(&enemies);
+        enemies.first = 0;
+    } else {
+        if (enemies.first) {
+            if (isEnemy(firstEnemy())) {
+                target = firstEnemy();
+                float meDist = distSq(&target->pos, &pos);
+                float homeDist = distSq(&home, &target->pos);
+                if (frameNm - 0x1E0 >= lastHurtFrame) {
+                    if (homeRadius * homeRadius < homeDist) {
+                        if (distSq(&pos, &home) < homeDist && target->radius + radius + 50.0f < meDist)
+                            target = 0;
+                    }
+                }
+            }
+        }
+        if (!target) {
+            if (hurtBy.first) {
+                if (isEnemy((GameObject *)hurtBy.first->object)) {
+                    GameObject *h = (GameObject *)hurtBy.first->object;
+                    float homeDist = distSq(&home, &h->pos);
+                    float r2 = homeRadius * homeRadius;
+                    if (r2 * D_0047FBB8 < homeDist) {
+                        target = h;
+                        float meDist = distSq(&h->pos, &pos);
+                        if (frameNm - 0x1E0 >= lastHurtFrame && r2 < homeDist) {
+                            if (distSq(&pos, &home) < homeDist && target->radius + radius + 50.0f < meDist)
+                                target = 0;
+                        }
+                    }
+                }
+            }
+        }
+        if (!target || !((frameNm ^ frameSlot) & 0x1F)) {
+            GameObject *list[128];
+            Point3 lo, hi;
+            float reach = homeRadius * D_0047FBBC;
+            Point3 *plo = &lo, *phi = &hi;
+            plo->x = home.x - reach;
+            lo.y = home.y - reach;
+            lo.z = home.z - reach;
+            phi->x = home.x + reach;
+            hi.y = home.y + reach;
+            hi.z = home.z + reach;
+            int bestScore = 0;
+            objectFindInBox(lo, hi, list, 128);
+            float bestDist = homeRadius * homeRadius;
+            for (int i = 0; list[i]; i++) {
+                int score = isEnemy(list[i]);
+                if (score) {
+                    GameObject *o = list[i];
+                    float dist = distSq(&pos, &o->pos);
+                    if (dist < bestDist)
+                        score++;
+                    if (hurtBy.first && o == (GameObject *)hurtBy.first->object)
+                        score++;
+                    if (enemies.first && o == (GameObject *)enemies.first->object)
+                        score++;
+                    int better = 0;
+                    if (bestScore < score || (score == bestScore && dist < bestDist))
+                        better = 1;
+                    if (better) {
+                        target = list[i];
+                        bestDist = dist;
+                        bestScore = score;
+                    }
+                }
+            }
+        }
+        if (!target || (enemies.first && enemies.first->object != target)) {
+            listDestroy(&enemies);
+            enemies.first = 0;
+        }
+        if (target && !enemies.first)
+            listOnewayLink(&enemies, &target->list00, target);
+    }
+}
+#endif

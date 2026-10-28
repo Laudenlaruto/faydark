@@ -113,7 +113,7 @@ public:
     virtual void vfn16();
     virtual void vfn17();
     virtual void vfn18();
-    virtual int vfn19(GameObject *other);
+    virtual int isEnemy(GameObject *other);             // 0xA0: 0 no, 1 or 2 (2: the other is a player-side object)
     virtual void vfn19b();
     virtual int turnToFace(int what, Point3 target);    // 0xB0
     virtual void setState(int state);                   // 0xB8
@@ -238,6 +238,7 @@ public:
     int steerAndRouteToEnemy();
     int smartWander();
     Point3 getSmartRandomDestination(int range);
+    void updateEnemy();
     void msg_trigger(int id);
     void setActiveChunks();
     void addSpell(Spell *spell);
@@ -320,6 +321,13 @@ inline float dist2D(const Point3 *a, const Point3 *b)
     float dx = a->x - b->x;
     float dy = a->y - b->y;
     return sqrtf(dx * dx + dy * dy);
+}
+inline float distSq(const Point3 *a, const Point3 *b)
+{
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    float dz = a->z - b->z;
+    return dx * dx + dy * dy + dz * dz;
 }
 inline void pointSubFTo(Point3 *r, const Point3 &a, float d)
 {
