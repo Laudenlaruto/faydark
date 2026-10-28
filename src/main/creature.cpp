@@ -1382,58 +1382,26 @@ void Creature::slideBack(float dt)
 #ifdef NONMATCHING
 // Three sweeps of `radius` along `ang`: from the point itself and from the points a `lateral` distance to
 // either side; the result is the shortest fraction (0..1) any of them gets.
-// 81/223 aligned, 0x330 vs 0x37c: retail has three non-sharing stack frames per probe (local copy of the point,
-// dir, and a by-value copy that gets z += 13 added), i.e. an inlined helper taking the point by value with its
-// own `zero`/`one` float locals; an `inline float pathProbe(Creature *, Point3, short, float)` was tried
-// (0x340 vs 0x37c) but still shares slots.
+// 154/223 identical, 218/223 aligned, 0x378 vs 0x37c: the probes are pathIsClear expanded inline (probePath); the
+// frames match once `from` is used through `&from` (no extra local copy). Left: retail's second probe returns
+// through $f0 (`mov.s $f0,$f21` before the compare with the first result) and reloads its zero/one constants.
 float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius)
 {
-    Point3 left = from;
-    Point3 right = from;
-    left.x = from.x + icos(ang - 0x4000) * lateral;
-    left.y = from.y + isin(ang - 0x4000) * lateral;
-    right.x = from.x + icos(ang + 0x4000) * lateral;
-    right.y = from.y + isin(ang + 0x4000) * lateral;
-    float best = 1.0f;
-    float result;
-    {
-        Point3 p = from;
-        Point3 dir;
-        dir.x = icos(ang) * radius;
-        dir.y = isin(ang) * radius;
-        dir.z = 0.0f;
-        p.z += 13.0f;
-        float hit = worldHitscanWithObjects(world, p, dir, radius, this, 0, 3, 0);
-        if (hit >= 0.0f && hit <= 1.0f)
-            best = hit;
-        result = best;
-    }
-    {
-        Point3 p = left;
-        Point3 dir;
-        dir.x = icos(ang) * radius;
-        dir.y = isin(ang) * radius;
-        dir.z = 0.0f;
-        p.z += 13.0f;
-        float hit = worldHitscanWithObjects(world, p, dir, radius, this, 0, 3, 0);
-        if (hit < 0.0f || hit > 1.0f)
-            hit = 1.0f;
-        if (hit < best)
-            result = hit;
-    }
-    {
-        Point3 p = right;
-        Point3 dir;
-        dir.x = icos(ang) * radius;
-        dir.y = isin(ang) * radius;
-        dir.z = 0.0f;
-        p.z += 13.0f;
-        float hit = worldHitscanWithObjects(world, p, dir, radius, this, 0, 3, 0);
-        if (hit < 0.0f || hit > 1.0f)
-            hit = 1.0f;
-        if (hit < result)
-            result = hit;
-    }
+    Point3 *pf = &from;
+    Point3 left = *pf;
+    Point3 right = *pf;
+    left.x = pf->x + icos(ang - 0x4000) * lateral;
+    left.y = pf->y + isin(ang - 0x4000) * lateral;
+    right.x = pf->x + icos(ang + 0x4000) * lateral;
+    right.y = pf->y + isin(ang + 0x4000) * lateral;
+    float a = probePath(this, *pf, ang, radius);
+    float result = a;
+    float r = probePath(this, left, ang, radius);
+    if (r < a)
+        result = r;
+    float r3 = probePath(this, right, ang, radius);
+    if (r3 < result)
+        result = r3;
     return result;
 }
 #endif
