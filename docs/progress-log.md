@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-28: main/Creature (wip)
+- Matched `Creature::msg_getPokeName`. Lessons: the scan loop over `objectFindInBox`'s result only matched as an
+  index loop (`for (i = 0; list[i]; i++)`; a pointer loop or `do/while` left a `move` where retail reloads); the
+  flag tests only stay separate `andi`s when written as `continue`-ifs on a local `f` (an `&&` chain on a local
+  merges into one mask test); `lo`/`hi` of a box written through `Point3 *` aliases give retail's store order.
+- Drafted `Creature::flee2` (NONMATCHING, 95/254, 0x450 vs 0x408): logic and most code agree, register layout of
+  the route loop differs (retail keeps `&pos` in s0 and `from` in s6). `routeTarget` is now a `Point3` at 0x104
+  and `dist2D(const Point3 *, const Point3 *)` is a helper in creature.h (the by-pointer form is what hoists
+  `&pos` out of the loop like retail).
+- Retried `creatureBossHPScale`, `getSmartRandomDestination`, `RandomTeleportSpell`, `sendAlertMessage` and
+  `objectIsCrowded`: no new matches (left to the permuter farm).
+
 ## 2026-10-26: automated upstream candidate pipeline
 - Installed the upstream refresh and candidate generator into the existing
   ten-minute agent worker. It maintains a shallow checkout under
