@@ -922,6 +922,17 @@ atan2f                                        src/lib/libm/atan2f.c
 expf                                          src/lib/libm/expf.c
 fmodf                                         src/lib/libm/fmodf.c
 powf                                          src/lib/libm/powf.c
+__default_terminate                           src/runtime/default_terminate.c
+__empty                                       src/runtime/default_terminate.c
+eh_threads_initialize                         src/runtime/default_terminate.c
+__get_eh_table_version                        src/runtime/default_terminate.c
+__get_eh_table_language                       src/runtime/default_terminate.c
+__unwinding_cleanup                           src/runtime/default_terminate.c
+__pure_virtual                                src/runtime/pure_virtual.c
+eofread                                       src/lib/newlib/eofread.c
+_user_strerror                                src/lib/newlib/user_strerror.c
+index                                         src/lib/newlib/index.c
+lgCodecInit                                   src/lib/lgcodec/lgcodecinit.c
 getSkillPointCost__10SkillBlunti              src/main/skilllevels.cpp
 getLevelRequirement__10SkillBlunti            src/main/skilllevels.cpp
 getSkillPointCost__13SkillSlashingi           src/main/skilllevels.cpp
