@@ -643,6 +643,103 @@ void Creature::msg_poke(int who)
     }
 }
 
+extern const char D_00460860[];  // "talkCone"
+extern const char D_00460870[];  // "UpToShop"
+extern const char D_00460880[];  // "CannotTalk"
+extern const char D_00483818[];  // "TalkTo"
+extern const char D_00483820[];  // " "
+
+#ifdef NONMATCHING
+// 236/243 identical, same size: only the scan loop differs; retail reloads the first list entry from the copy of
+// the list pointer (`lw a1,0(a2)`), we reuse the loaded guard value (`move a1,v0`) and end with a plain bnez
+// (tried: for/do-while, p++ placement, list[0] guard). tools/permute.py cannot parse typeid().
+// The text shown when poking an NPC: "TalkTo <name>", or "CannotTalk" while a living enemy is near.
+int Creature::msg_getPokeName(unsigned short *buf, int who)
+{
+    if (!hasDialog)
+        return 0;
+    if (!player[who].object)
+        return 0;
+    if (flags64 & 0xC00000)
+        return 0;
+    if (flags & 8) {
+        if (typeid(*this) == typeid(MummyKing))
+            return 0;
+    }
+    Point3 d;
+    Point3 *me = &pos;
+    Point3 *pp = &player[who].object->pos;
+    float dx = pp->x - me->x;
+    float dy = pp->y - me->y;
+    float dz = pp->z - me->z;
+    float inv = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    d.x = dx * inv;
+    d.y = dy * inv;
+    d.z = dz * inv;
+    float cone = 0.5f;
+    if (findTagString((char *)D_00460860, 0))
+        cone = findTagFloat((char *)D_00460860, 0);
+    if (findTagInt((char *)D_00483810, 0) && gameSomeoneInShop()) {
+        usprintf(buf, textGetString((char *)D_00460870), 0, 0, 0, 0, 0, 0, 0, 0);
+        return 1;
+    }
+    Point3 face;
+    Point3 *pf = &face;
+    float c = icos(heading);
+    float s = isin(heading);
+    pf->x = c;
+    face.y = s;
+    face.z = 0;
+    int facing = cone < d.x * pf->x + d.y * face.y;
+    if (facing) {
+        int found = 0;
+        Point3 lo, hi;
+        Point3 *plo = &lo;
+        Point3 *phi = &hi;
+        plo->x = pos.x - 180.0f;
+        lo.y = pos.y - 180.0f;
+        lo.z = pos.z;
+        phi->x = pos.x + 180.0f;
+        hi.y = pos.y + 180.0f;
+        hi.z = pos.z + 180.0f;
+        GameObject *list[64];
+        GameObject **l = list;
+        objectFindInBox(lo, hi, l, 64);
+        if (*l) {
+            GameObject **p = l;
+            do {
+                Creature *o = (Creature *)*p++;
+                int f = o->flags;
+                if (f & 8)
+                    continue;
+                if (f & 0x40)
+                    continue;
+                if (f & 0x1000000)
+                    continue;
+                if (!(f & 0x20))
+                    continue;
+                if (o->charmTimer == 0 && !(o->flags64 & 0x4000000)) {
+                    found = 1;
+                    break;
+                }
+            } while (*p);
+        }
+        if (found) {
+            ustrcpy(buf, textGetString((char *)D_00460880));
+            return 0;
+        }
+        unsigned short text[200];
+        usprintf(text, textGetString((char *)D_00483818), 0, 0, 0, 0, 0, 0, 0, 0);
+        ustrcpy(buf, text);
+        ustrcat(buf, (char *)D_00483820);
+        ustrcat(buf, textGetString((char *)hasDialog));
+        return 1;
+    }
+    *buf = 0;
+    return 0;
+}
+#endif
+
 float Creature::pathIsClear(Point3 from, short ang, float dist)
 {
     float best = 1.0f;

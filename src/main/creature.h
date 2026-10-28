@@ -124,6 +124,7 @@ public:
     unsigned int eRand();
     char *findTagString(char *key, int index);
     int findTagInt(char *key, int def);
+    float findTagFloat(char *key, int def);
 };
 
 class Creature : public GameObject {
@@ -249,6 +250,7 @@ public:
     int creatureAdvanceAnimation(float dt);
     GameObject *ISeeDeadPeople(float radius);
     void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
     float pathIsClear(Point3 from, short ang, float dist);
     int enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los);
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
