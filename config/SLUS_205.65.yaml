@@ -1373,7 +1373,19 @@ segments:
       - [0x214DE8, cpp, decomp/stubs4_545]  # decompiled, see config/decompiled.txt
       - [0x214DF0, asm, main/Vehicle_6]  # 256 funcs
       - [0x21A2A8, cpp, decomp/gameobject_546]  # decompiled, see config/decompiled.txt
-      - [0x21A2D8, asm, main/user_type_info_2]  # 69 funcs
+      - [0x21A2D8, asm, main/SkillClericRoot_2]  # 21 funcs
+      - [0x21A9A8, cpp, decomp/user_type_info_2_547]  # decompiled, see config/decompiled.txt
+      - [0x21A9B0, asm, main/type_info_2]  # 2 funcs
+      - [0x21AA20, cpp, decomp/user_type_info_2_548]  # decompiled, see config/decompiled.txt
+      - [0x21AA30, asm, main/bad_cast]  # 2 funcs
+      - [0x21AAB8, cpp, decomp/user_type_info_2_549]  # decompiled, see config/decompiled.txt
+      - [0x21AAC8, asm, main/bad_typeid]  # 3 funcs
+      - [0x21ABB8, cpp, decomp/user_type_info_2_550]  # decompiled, see config/decompiled.txt
+      - [0x21AC20, asm, main/si_type_info]  # 25 funcs
+      - [0x21B410, cpp, decomp/user_type_info_2_551]  # decompiled, see config/decompiled.txt
+      - [0x21B420, asm, main/bad_exception]  # 3 funcs
+      - [0x21B4E0, cpp, decomp/user_type_info_2_552]  # decompiled, see config/decompiled.txt
+      - [0x21B4F8, asm, main/operator_new]  # 1 funcs
       - { start: 0x21B510, type: textbin, name: main/vutext, linker_section: .vutext }
       - { start: 0x21F250, type: databin, name: main/ctors, linker_section: .ctors }
       - { start: 0x21F3EC, type: databin, name: main/dtors, linker_section: .dtors }
