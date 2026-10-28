@@ -257,6 +257,24 @@ def unit_source(unit: str | None) -> str | None:
     return _UNIT_SRC.get(unit)
 
 
+def carried_declarations(record: dict, code: str, source: Path, scope: str) -> str:
+    """One-line externs and prototypes from the file the candidate was first compiled in, for the
+    names its code uses that the unit's current file doesn't declare (they stayed behind when
+    functions moved)."""
+    original = (ROOT / record["src"]).resolve()
+    if original == source or not original.is_relative_to(ROOT.resolve()) or not original.is_file():
+        return ""
+    used = set(re.findall(r"\b[A-Za-z_]\w*\b", code))
+    known = set(re.findall(r"\b[A-Za-z_]\w*\b", scope))
+    out = []
+    for line in file_scope_declarations(original.read_text(errors="replace")).splitlines():
+        m = (re.match(r"\s*extern\b[^{}()]*?\b(\w+)\s*(?:\[[^\]]*\]\s*)*;\s*$", line)
+             or re.match(r"[^{}=]*?\b(\w+)\s*\([^{}]*\)\s*;\s*$", line))
+        if m and m.group(1) in used and m.group(1) not in known:
+            out.append(line.strip())
+    return "".join(f"{l}\n" for l in out)
+
+
 def candidate_source(record: dict) -> Path:
     """Build a throwaway translation unit with the original unit's compile scope."""
     candidate_id = record.get("id", "")
@@ -274,6 +292,7 @@ def candidate_source(record: dict) -> Path:
             includes.append(f'#include "{header_path}"\n')
     declarations = file_scope_declarations(source_text, inline_bodies=True)
     code = re.sub(r"(?m)^\s*#\s*include\b.*$", "", record["code"])
+    declarations += carried_declarations(record, code, source, source_text)
     text = "".join(includes) + declarations + "\n" + code + "\n"
     path = MODEL_SOURCES / f"{candidate_id}.cpp"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -313,8 +332,9 @@ def score_model_candidate(path: Path, record: dict) -> dict:
     )
     if run.returncode != 0:
         return {
-            "error": next((line.strip() for line in run.stderr.splitlines() if line.strip()),
-                          "candidate did not compile in the farm scope")[:500]
+            "error": " ".join(l.strip() for l in run.stderr.splitlines()
+                              if re.search(r"undeclared|error|parse|Syntax", l))[:500]
+                     or "candidate did not compile in the farm scope"
         }
     if match_line and match_line.startswith("OK "):
         return {"exact": True, "aligned": 1, "total": 1, "same_size": True}
