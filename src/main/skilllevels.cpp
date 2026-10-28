@@ -492,3 +492,84 @@ int SkillConeOfFire::canCast(Creature *c) { return 1; }
 int SkillBlindingLight::canCast(Creature *c) { return 1; }
 int SkillShockOfFrost::canCast(Creature *c) { return 1; }
 int SkillPoisonRain::canCast(Creature *c) { return 1; }
+
+// Constructors: the base Skill(maxRank, v) sets the rank limit and field 8; the derived class names itself.
+// (Placed at the end of the file: constructors defined earlier changed the code of later functions in the build.)
+extern const char D_00478188[];  // "firearrow"
+extern const char D_00478238[];  // "coldarrow"
+extern const char D_004782E8[];  // "poisonarrow"
+extern const char D_004783B8[];  // "multifire"
+extern const char D_00478478[];  // "explodearrow"
+extern const char D_004862E0[];  // "riposte"
+extern const char D_00479530[];  // "regeneration"
+extern const char D_00486530[];  // "lifetap"
+
+SkillFireArrow::SkillFireArrow() : Skill(30, 8)
+{
+    name = D_00478188;
+    f04 = 0;
+}
+
+SkillColdArrow::SkillColdArrow() : Skill(30, 8)
+{
+    name = D_00478238;
+    f04 = 0;
+}
+
+SkillPoisonArrow::SkillPoisonArrow() : Skill(30, 8)
+{
+    name = D_004782E8;
+    f04 = 0;
+}
+
+SkillMultiFire::SkillMultiFire() : Skill(30, 8)
+{
+    name = D_004783B8;
+    f04 = 0;
+}
+
+SkillExplodeArrow::SkillExplodeArrow() : Skill(30, 8)
+{
+    name = D_00478478;
+    f04 = 0;
+}
+
+SkillRiposte::SkillRiposte() : Skill(30, 3)
+{
+    name = D_004862E0;
+    f04 = 0;
+}
+
+SkillRegeneration::SkillRegeneration() : Skill(30, 3)
+{
+    name = D_00479530;
+    f04 = 0;
+}
+
+SkillLifeTap::SkillLifeTap() : Skill(30, 3)
+{
+    name = D_00486530;
+    f04 = 0;
+}
+
+extern const char D_00478F80[];  // "coneoffrost"
+extern const char D_004794B0[];  // "coneoffire"
+extern const char D_004795C0[];  // "wizardbeam"
+
+SkillConeOfFrost::SkillConeOfFrost() : Skill(30, 1)
+{
+    name = D_00478F80;
+    f04 = 0;
+}
+
+SkillConeOfFire::SkillConeOfFire() : Skill(30, 1)
+{
+    name = D_004794B0;
+    f04 = 0;
+}
+
+SkillWizardBeam::SkillWizardBeam() : Skill(30, 1)
+{
+    name = D_004795C0;
+    f04 = 0;
+}

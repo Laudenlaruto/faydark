@@ -5,6 +5,14 @@ extern const char D_00478EB8[];  // "dodge_rankdesc"
 extern const float D_00482C58;
 extern const float D_00482C5C;
 
+extern const char D_00486400[];  // "dodge"
+
+SkillDodge::SkillDodge() : Skill(30, 3)
+{
+    name = D_00486400;
+    f04 = 0;
+}
+
 void SkillDodge::initRamps()
 {
     f24 = D_00482C58;
