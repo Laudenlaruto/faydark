@@ -181,18 +181,18 @@ int item::getArmorBonus(description *d)
     return armor;
 }
 
-static inline float sameFloat(float value)
-{
-    return value;
-}
-
+#ifdef NONMATCHING
+// FAKEMATCH: matches only when the second operand of the final add goes through an identity
+// inline (`sameFloat(attack)`), which swaps the add's operand order; written plainly, the two
+// add.s operands come out in the opposite order. Needs a natural way to get retail's order.
 int item::getAttackBonus(description *d)
 {
     float attack = d->entry->attack;
     if (getAttribute(d, 35))
-        attack = getAttribute(d, 35) * D_0047FB08 * attack + sameFloat(attack);
+        attack = getAttribute(d, 35) * D_0047FB08 * attack + attack;
     return (int)attack;
 }
+#endif
 
 void item::getnthPipeString(const unsigned short *s, int n, unsigned short *out)
 {

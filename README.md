@@ -66,3 +66,11 @@ OK: build/SLUS_205.65.elf matches SLUS_205.65 (0x1e18200 bytes, sha1 9d3925b2...
 Writes ~11,800 files: 2,230 textures as PNG, 3,641 sound effects as WAV, the
 25 levels' world/object/script/cutscene data, UI scenes; `--vat` also splits
 each level's music/ambience/dialogue bank into named WAVs.
+
+## Acknowledgements
+
+The [Champions of Norrath decompdecomp project](https://github.com/ensapra/champions-of-norrath)
+(MIT licence, © its contributors) publishes C for many functions of the same
+executable. The unattended agent reads it as a reference (see
+[tools/worker/README.md](tools/worker/README.md)); Faydark's C++ is written and
+matched here.

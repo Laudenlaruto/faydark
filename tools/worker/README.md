@@ -53,9 +53,11 @@ once (`claude login` inside the image, with `$HOME` = `~/faydark-agent`), then:
 
 Runs follow each other while the plan's quota allows. Each run works up to ~80
 minutes on `tools/worker/agent-prompt.md`, commits after every matched function,
-and pushes. Before each run the host refreshes the upstream checkout into the
-ignored `build/upstream/` directory, writes a ranked
-`build/upstream-candidates.md`, and tries to promote any existing upstream-
+and pushes. Before each run the host checks out the upstream revision pinned in
+`config/upstream-rev.txt` (review a newer one, then pin it by hand: the agent reads
+these files) into the ignored `build/upstream/` directory, writes
+`build/upstream-candidates.md` (unit by unit in queue order, compiler-generated
+functions left out), and tries to promote any existing upstream-
 confirmed draft that matches locally. The agent then uses the upstream C as a
 reference to adapt new functions into Faydark's C++ source; every function still
 needs the local matcher and full retail-image check. The manifest is regenerated
@@ -187,6 +189,11 @@ every exact match with `tools/minimize_perm.py` to its minimal change, labelled
 the agent applies them at the start of its runs. The farm also processes
 compiling mismatches from the optional model workers' candidate queue.
 `touch build/.farm.pause` stops it.
+
+The agent can steer the farm with `PERM_` hints: `src/perm/<mangled>.cpp` holds
+the draft with decomp-permuter macros around the spots to search
+([src/perm/README.md](../../src/perm/README.md)); the farm takes hinted drafts
+first, and an edited hint makes the draft due again.
 
 The farm applies `clean` exact matches itself (minimal change, tidied, verified with
 the full build, committed and pushed as "Decompile X (permuter farm)"); the agent

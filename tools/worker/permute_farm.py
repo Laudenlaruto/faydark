@@ -314,6 +314,17 @@ def is_fakematch(src: Path, pretty: str) -> bool:
     return "FAKEMATCH" in block
 
 
+def hint_file(mangled: str) -> Path:
+    """PERM_ hints the agent wrote for a draft (tools/permute.py uses them in place of the unit's text)."""
+    return ROOT / "src" / "perm" / f"{re.sub(r'[^\w.]', '_', mangled)[:120]}.cpp"
+
+
+def draft_hash(src: str, pretty: str, mangled: str) -> str:
+    h = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
+    hint = hint_file(mangled)
+    return h + hashlib.sha1(hint.read_bytes()).hexdigest()[:8] if hint.exists() else h
+
+
 def score_drafts():
     """[(src, mangled, pretty, aligned, total, same_size)] for every NONMATCHING draft."""
     out = []
@@ -370,14 +381,14 @@ def main():
               and d[4] <= a.max_insns]
     def due(d):
         src, mangled, pretty = d[0], d[1], d[2]
-        h = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
+        h = draft_hash(src, pretty, mangled)
         prev = results.get(mangled, {})
         recent = prev.get("hash") == h and time.time() - prev.get("last_run", 0) < RETRY_AFTER
         return not recent and not is_fakematch(ROOT / src, pretty)
 
     for src, mangled, pretty, aligned, total, same in drafts:
         if due((src, mangled, pretty, aligned, total, same)):
-            body_hash = hashlib.sha1(function_text(ROOT / src, pretty).encode()).hexdigest()[:12]
+            body_hash = draft_hash(src, pretty, mangled)
             work.append({
                 "src": src, "mangled": mangled, "pretty": pretty,
                 "aligned": aligned, "total": total, "same": same,
@@ -459,7 +470,8 @@ def main():
             })
 
     ratio_item = lambda item: item["aligned"] / max(item["total"], 1)  # noqa: E731
-    order_item = lambda item: (not item["same"], -ratio_item(item))  # noqa: E731
+    hinted = lambda item: item["kind"] == "draft" and hint_file(item["mangled"]).exists()  # noqa: E731
+    order_item = lambda item: (not hinted(item), not item["same"], -ratio_item(item))  # noqa: E731
     ranked = sorted((item for item in work if ratio_item(item) >= a.min_aligned),
                     key=order_item)
     per_function = a.per_function

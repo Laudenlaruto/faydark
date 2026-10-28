@@ -21,7 +21,7 @@ from permute import extract_function  # noqa: E402
 
 
 def main():
-    srcs = [Path(a) for a in sys.argv[1:]] or sorted((ROOT / "src").rglob("*.cpp"))
+    srcs = [Path(a) for a in sys.argv[1:]] or sorted(p for p in (ROOT / "src").rglob("*.cpp") if "perm" not in p.relative_to(ROOT / "src").parts)
     listed = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
               if l.strip() and not l.startswith("#")}
     obj = ROOT / "build" / "fence.o"

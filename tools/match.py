@@ -60,7 +60,8 @@ def syms_ld(defined: set = frozenset(), path: Path = OUT / "syms.ld") -> Path:
     (PROVIDE only applies where the linked object doesn't define the symbol)."""
     src = BUILT if BUILT.exists() else ORIG
     lines = [f"_gp = 0x{GP:08X};  /* assigned, not PROVIDEd: ld would otherwise compute its own */"]
-    lines.append('PROVIDE("_4item$picGroup" = _fbss);')
+    # aliases the matching build defines (e.g. `_4item$picGroup` = _fbss)
+    lines += [l.strip() for l in (ROOT / "config" / "extra.ld").read_text().splitlines() if l.strip().startswith("PROVIDE(")]
     for name, (addr, _, _) in elf_syms(src).items():
         if name in defined or name == "_gp" or not name.replace("_", "a").replace("$", "a").replace(".", "a").isalnum():
             continue

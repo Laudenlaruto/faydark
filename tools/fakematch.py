@@ -121,7 +121,8 @@ def check_text(text: str, label: str = "") -> list[str]:
 
 
 def main():
-    files = [Path(a) for a in sys.argv[1:]] or sorted(p for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".h", ".c"))
+    files = [Path(a) for a in sys.argv[1:]] or sorted(p for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".h", ".c")
+                                                  and "perm" not in p.relative_to(ROOT / "src").parts)  # src/perm: permuter hints
     found = []
     for f in files:
         rel = f.resolve().relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f

@@ -213,7 +213,12 @@ def main():
     src = src_path.read_text()
     d = demangle(args.symbol)
     fn_name = d.name if d.kind != "c" else args.symbol
-    func = extract_function(src, f"{d.cls}::{fn_name}" if d.cls else fn_name)
+    hints = ROOT / "src" / "perm" / f"{re.sub(r'[^\w.]', '_', args.symbol)[:120]}.cpp"
+    if hints.exists():  # the draft with PERM_ macros around the spots to search (src/perm/README.md)
+        func = re.sub(r"^\s*//[^\n]*\n", "", hints.read_text(), flags=re.M).strip() + "\n"
+        print(f"using PERM_ hints from {hints.relative_to(ROOT)}")
+    else:
+        func = extract_function(src, f"{d.cls}::{fn_name}" if d.cls else fn_name)
     headers = local_headers(src, src_path.parent)
 
     out = ROOT / "build" / "permute" / args.symbol
