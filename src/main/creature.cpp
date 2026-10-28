@@ -1409,9 +1409,10 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
 extern const float D_0047FC50;
 
 #ifdef NONMATCHING
-// 144/184 aligned, 0x2d8 vs 0x2e8: control flow and fields agree; retail presets $v0 = 1 before the distance
-// maths (shared exit for the three `return 1`s), keeps dist in $f20 and the move speed in $f21, and emits
-// min.s with the operands the other way round.
+// 157/184 aligned (112 identical), 0x2e4 vs 0x2e8: control flow and fields agree; from here on only retail presets
+// $v0 = 1 before the distance maths (shared exit for the three `return 1`s) and takes `d` through a hoisted
+// pointer. The permuter farm's isin-first idea became vx/vy locals (flee2 has the same ending); `vel` through a
+// Point2 pointer and `dist > reach ? reach : dist` fixed the min.s operand order.
 int Creature::steerToPosition(Point3 target)
 {
     Point3 dest = target;
@@ -1432,7 +1433,7 @@ int Creature::steerToPosition(Point3 target)
     }
     if (!processing && !((frameNm ^ frameSlot) & 0x1F)) {
         float reach = radius + 10.0f;
-        steer = wallAndObjectSteering(this, reach > dist ? dist : reach, radius + radius, 0);
+        steer = wallAndObjectSteering(this, dist > reach ? reach : dist, radius + radius, 0);
     }
     if (steer.x != 0.0f && steer.y != 0.0f) {
         dest = steer;
@@ -1444,15 +1445,18 @@ int Creature::steerToPosition(Point3 target)
     turn = turn < 0 ? -turn : turn;
     float speed = moveSpeed;
     if (turn >= 0x3E81) {
+        Point2 *pv = &vel;
         speed = speed * 0.5f;
-        vel.x = vel.x * 0.5f;
-        vel.y = vel.y * 0.5f;
+        pv->x = pv->x * 0.5f;
+        pv->y = pv->y * 0.5f;
     }
     if ((unsigned char)slowPct - 1 < 0x3C)
         speed = speed * ((float)(0x3C - slowPct) * D_0047FC50);
     Point3 mv;
-    mv.x = icos(heading) * speed;
-    mv.y = isin(heading) * speed;
+    float vx = icos(heading) * speed;
+    float vy = isin(heading) * speed;
+    mv.x = vx;
+    mv.y = vy;
     mv.z = 0;
     move2(mv);
     return 0;
