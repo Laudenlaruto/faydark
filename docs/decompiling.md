@@ -336,6 +336,20 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - An 8-byte item "attribute" is `{type, value, v1, v2}` from description+0x24; reading the second/third values uses
   `(&attr.value)[k]`.
 
+## More matching notes (run 9, Creature)
+
+- **Build a by-value `Point3` argument field by field** (`Point3 from; Point3 *pf = &from; pf->x = pos.x; from.y =
+  pos.y; from.z = pos.z + 13.0f;`) instead of `Point3 from = pos; from.z += 13`: the struct copy makes GCC hoist `&pos`
+  into a callee-saved register for the whole function (persue2: 207 -> 278 aligned).
+- **`fabsf(sqrtf(x))`** is `sqrt.s` + `abs.s`; `inline float fabsf(float)` in creature.h.
+- **A float `0.0f` stored with `swc1 $fN`** (rather than `sw $0`) means the zero lives in a local `float zero = 0.0f`;
+  the constants then compete for $f registers (`rasolve` reports "`zero` first").
+- **`if (c) better = 1; if (better) ...`** gives retail's `li v1,1` + `beqzl` for "is this candidate better".
+- **Subclasses and constructors**: declaring a constructor on `GameObject`/`Creature` makes GCC 2 reject the
+  implicit constructors of subclasses that only have declarations; also declare an (undefined) default constructor.
+- **Virtual call vs member call**: a `jalr` through vtable slot `8*(i+1)` is a virtual (here slot 0xA0 = `isEnemy`);
+  declaring it virtual in the base is what changes the code from `jal` to the vtable sequence.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

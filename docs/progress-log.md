@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-28 (second run): main/Creature (wip)
+- All 38 `build/candidates/matched/` files were already integrated; the farm's `clean` results for
+  `creatureBossHPScale` (`do { } while (scale = 0)`), `slideBack` (a repeated store of `noneBuf.y`) and
+  `objectIsCrowded` (a dead `hitObj = 0` before a return) are fake matches and were not applied.
+- Drafted `Creature::updateEnemy` (NONMATCHING, 280/303 aligned, same size 0x4bc): only the float register numbers of
+  the first distance block differ. Found on the way: retail calls the virtual at 0xA0, which is `Creature::isEnemy`
+  (renamed from `GameObject::vfn19`); `distSq(const Point3 *, const Point3 *)` is now a helper in creature.h;
+  the `lo`/`hi` box is filled `plo->x`, `lo.y`, `lo.z`, `phi->x`... as in `numInRegion`; the "best candidate" test
+  needs an `int better` flag (`if (c) better = 1; if (better)`) to get retail's `li v1,1`. A hint file for the farm is
+  in src/perm/.
+- Drafted `Creature::persue2` (278/300, 0x4b4 vs 0x4c0): the distance is `fabsf(sqrtf(...))` (new inline in
+  creature.h); building `from` field by field (`pf->x = pos.x; from.y = ...; from.z = pos.z + 13`) removed the
+  hoisted `&pos` and its extra callee-saved register (207 -> 278 aligned); the last `turnToFace` result is
+  discarded in retail. `Creature::routeRetryFrame` (0x2C8) named.
+- Drafted `Creature::Creature(Point3, short, resourceMap *, float, char **)` (205/213, same size): the only
+  difference is that retail has the shared float zero in $f0 and 1.0f in $f1. rasolve: `zero` must be allocated
+  first; no source order I tried gets both the registers and the store order (see the comment). It needed
+  `GameObject(Point3, resourceMap *, char **)` and undefined default constructors declared in creature.h (GCC 2
+  refuses the monster subclasses' implicit constructors otherwise); fields 0x55, 0xD0-0xD8, 0xE4, 0x100, 0x31E named.
+  Lessons: a float zero stored with `swc1` (not `sw $0`) comes from a `float zero = 0.0f` local, and the store
+  order inside the group follows the source order only partly (try all six permutations).
+- Not attempted (needs more infrastructure): `~Creature` (AnimationState/FxCreatureState destructors are not
+  declared yet), `creatureSlamEffect` (LightEffect constructor, model shadow points).
+
 ## 2026-10-28: main/Creature (wip)
 - Matched `Creature::msg_getPokeName`. Lessons: the scan loop over `objectFindInBox`'s result only matched as an
   index loop (`for (i = 0; list[i]; i++)`; a pointer loop or `do/while` left a `move` where retail reloads); the
