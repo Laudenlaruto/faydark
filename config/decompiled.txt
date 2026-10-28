@@ -1002,6 +1002,12 @@ __15SkillClericRoot                           src/main/skilllevels.cpp
 __13SkillEntangle                             src/main/skilllevels.cpp
 __22SkillRangerCriticalHit                    src/main/skilllevels.cpp
 __15SkillShieldBash                           src/main/skilllevels.cpp
+__19SkillDiseaseWeapons                       src/main/skill.cpp
+__18SkillPoisonWeapons                        src/main/skill.cpp
+__13SkillHateBeam                             src/main/skill.cpp
+__15SkillBallOfHate                           src/main/skill.cpp
+__18SkillDiseaseEffect                        src/main/skill.cpp
+__15SkillHateEffect                           src/main/skill.cpp
 getSkillPointCost__10SkillBlunti              src/main/skilllevels.cpp
 getLevelRequirement__10SkillBlunti            src/main/skilllevels.cpp
 getSkillPointCost__13SkillSlashingi           src/main/skilllevels.cpp

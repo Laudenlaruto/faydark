@@ -84,12 +84,12 @@ public:
     virtual float getBaseValue(int level, int n);       // vtable slot 0x80
 };
 
-class SkillDiseaseWeapons : public Spell { public: void initRamps(); };
-class SkillPoisonWeapons : public Spell { public: void initRamps(); };
-class SkillHateBeam : public Spell { public: void initRamps(); };
-class SkillBallOfHate : public Spell { public: void initRamps(); };
-class SkillDiseaseEffect : public Spell { public: void initRamps(); };
-class SkillHateEffect : public Spell { public: void initRamps(); };
+class SkillDiseaseWeapons : public Skill { public: SkillDiseaseWeapons(); void initRamps(); };
+class SkillPoisonWeapons : public Skill { public: SkillPoisonWeapons(); void initRamps(); };
+class SkillHateBeam : public Skill { public: SkillHateBeam(); void initRamps(); };
+class SkillBallOfHate : public Skill { public: SkillBallOfHate(); void initRamps(); };
+class SkillDiseaseEffect : public Skill { public: SkillDiseaseEffect(); void initRamps(); };
+class SkillHateEffect : public Skill { public: SkillHateEffect(); void initRamps(); };
 
 class SkillDodge : public Skill {
 public:
