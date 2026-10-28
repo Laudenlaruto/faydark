@@ -268,6 +268,7 @@ public:
     void slideBack(float dt);
     int move2(Point3 delta);
     void flee2(GameObject *from);
+    short findClearPath(Point3 from, short ang, char dir, float scale);
     int findEnemyLeadPosition(float speed, Point3 *out);
     short creatureFindLeadYaw(GameObject *target, float speed);
     void finishConstruction();

@@ -747,6 +747,68 @@ float Creature::pathIsClear(Point3 from, short ang, float dist)
     return best;
 }
 
+// pathIsClear, as expanded inside findClearPath.
+static inline float probePath(Creature *c, Point3 from, short ang, float dist)
+{
+    float best = 1.0f;
+    Point3 dir;
+    dir.x = icos(ang) * dist;
+    dir.y = isin(ang) * dist;
+    dir.z = 0;
+    Point3 p = from;
+    p.z += 13.0f;
+    float hit = worldHitscanWithObjects(world, p, dir, dist, c, 0, 3, 0);
+    if (hit < 0 || hit > 1.0f) {
+    } else
+        best = hit;
+    return best;
+}
+
+#ifdef NONMATCHING
+// 175/267 identical, 262/267 aligned, 0x428 vs 0x42c: the second probe's result goes through $f0 in retail
+// (`mov.s $f0,$f22` before the compare with the first probe's value), ours compares $f22 directly; the probes are
+// pathIsClear expanded inline (by-value Point3 copy + local copy give retail's three stack frames each).
+// The ang that leaves the longest clear run: tries up to 32 headings in steps of 0x800 (direction chosen by `dir`),
+// sweeping from the point and from points a body radius to either side.
+short Creature::findClearPath(Point3 from, short ang, char dir, float scale)
+{
+    short bestAng = ang;
+    float bestHit = 0.0f;
+    Point3 *ps = &from;
+    Point3 left = *ps;
+    Point3 right = *ps;
+    int step = 0x800;
+    if (!dir)
+        step = -0x800;
+    for (int tries = 0; tries < 32; tries++) {
+        left.x = ps->x + icos(ang - 0x4000) * radius;
+        left.y = ps->y + isin(ang - 0x4000) * radius;
+        right.x = ps->x + icos(ang + 0x4000) * radius;
+        right.y = ps->y + isin(ang + 0x4000) * radius;
+        float a = probePath(this, *ps, ang, scale * radius);
+        float m = a;
+        if (bestHit < m) {
+            float r = probePath(this, left, ang, scale * radius);
+            if (r < a)
+                m = r;
+            if (bestHit < m) {
+                float r3 = probePath(this, right, ang, scale * radius);
+                if (r3 < m)
+                    m = r3;
+                if (bestHit < m) {
+                    bestHit = m;
+                    bestAng = ang;
+                }
+            }
+        }
+        if (bestHit == 1.0f)
+            break;
+        ang = ang + step;
+    }
+    return bestAng;
+}
+#endif
+
 int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los)
 {
     if (enemies.first) {
