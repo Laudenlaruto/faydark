@@ -64,15 +64,14 @@ int FallPlatform::msg_save(char *buf)
     return buf - start;
 }
 
-#ifdef NONMATCHING
 int FallPlatform::msg_load(char *buf)
 {
     char *start = buf;
     buf += 4;
-    state = ((int *)buf)[-1];
+    int v = ((int *)buf)[-1];
+    state = v;
     return buf - start;
 }
-#endif
 
 class Counter {
 public:
@@ -127,7 +126,7 @@ int Gold::msg_load(char *buf)
 class Shooter {
 public:
     char pad000[0x52];
-    unsigned short timer;       // 0x52
+    short timer;                // 0x52
 
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -141,15 +140,14 @@ int Shooter::msg_save(char *buf)
     return buf - start;
 }
 
-#ifdef NONMATCHING
 int Shooter::msg_load(char *buf)
 {
     char *start = buf;
     buf += 2;
-    timer = ((short *)buf)[-1];
+    int v = ((short *)buf)[-1];
+    timer = v;
     return buf - start;
 }
-#endif
 
 class Torch {
 public:

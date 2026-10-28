@@ -77,6 +77,12 @@ void *listRemove(__listNode *n)
     return obj;
 }
 
+// copying a list does not copy its nodes: the copy starts empty
+ListHead::ListHead(const ListHead &other)
+{
+    first = 0;
+}
+
 void listDestroy(ListHead *head)
 {
     __listNode *n = head->first;

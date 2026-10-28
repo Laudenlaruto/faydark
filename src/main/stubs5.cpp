@@ -5,7 +5,6 @@ extern int uncompCacheAlloc;
 extern char textureUncompBufferLocked;
 extern float desiredMusicDuckAmount;
 extern void *curDlg;
-extern void *dialogCreature;
 extern short infoMessageTimer;
 extern int queueStart;
 extern int queueEnd;
@@ -28,10 +27,6 @@ void texturePrepareToLockCacheBuffer() { textureUncompBufferLocked = 1; }
 char *soundGetGlobalDialogFilename() { return D_00474630; }
 void soundSetMusicDuckAmount(float f) { desiredMusicDuckAmount = 1.0f - f; }
 int lineToY(int i) { return i * 18 + 295; }
-#ifdef NONMATCHING
-// retail has an `xori v1,v1,0` after loading curDlg; not reproduced (tried ?:, if, unsigned, pointer)
-void *DLG_GetDialogCreature() { return curDlg ? dialogCreature : 0; }
-#endif
 int DLG_Active() { return curDlg != 0; }
 int hudInfoMessageShowing() { return infoMessageTimer != 0; }
 int commandQueueEmpty() { return queueStart == queueEnd; }

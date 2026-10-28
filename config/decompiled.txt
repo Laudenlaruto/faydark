@@ -900,6 +900,10 @@ canCast__18SkillBlindingLightP8Creature       src/main/skilllevels.cpp
 canCast__17SkillShockOfFrostP8Creature        src/main/skilllevels.cpp
 canCast__15SkillPoisonRainP8Creature          src/main/skilllevels.cpp
 getSkillPointCost__17SkillShockOfFrosti       src/main/skilllevels.cpp
+msg_load__7ShooterPc                          src/main/savestubs.cpp
+msg_load__12FallPlatformPc                    src/main/savestubs.cpp
+DLG_GetDialogCreature__Fv                     src/main/playsoundfordlg.cpp
+__8ListHeadRC8ListHead                        src/main/list.cpp
 getSkillPointCost__10SkillBlunti              src/main/skilllevels.cpp
 getLevelRequirement__10SkillBlunti            src/main/skilllevels.cpp
 getSkillPointCost__13SkillSlashingi           src/main/skilllevels.cpp
