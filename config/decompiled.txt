@@ -889,3 +889,6 @@ shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
 fxClear__Fv                                   src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
+amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
+amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
+animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
