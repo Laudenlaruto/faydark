@@ -477,3 +477,18 @@ int SkillUndeadShield::getLevelRequirement(int level) { return 10; }
 int SkillEntangle::getLevelRequirement(int level) { return 25; }
 int SkillFireWeapons::getLevelRequirement(int level) { return 20; }
 int SkillClericRoot::getLevelRequirement(int level) { return 20; }
+int SkillShockOfFrost::getSkillPointCost(int level) { return 1; }
+
+int SkillBlunt::getSkillPointCost(int level) { return level; }
+int SkillBlunt::getLevelRequirement(int level) { return level * 4; }
+int SkillSlashing::getSkillPointCost(int level) { return level; }
+int SkillSlashing::getLevelRequirement(int level) { return level * 4; }
+int SkillResistPoison::getSkillPointCost(int level) { return level; }
+int SkillResistPoison::getLevelRequirement(int level) { return level * 4; }
+
+int SkillDiseaseBolt::canCast(Creature *c) { return 1; }
+int SkillHolyStrike::canCast(Creature *c) { return 1; }
+int SkillConeOfFire::canCast(Creature *c) { return 1; }
+int SkillBlindingLight::canCast(Creature *c) { return 1; }
+int SkillShockOfFrost::canCast(Creature *c) { return 1; }
+int SkillPoisonRain::canCast(Creature *c) { return 1; }

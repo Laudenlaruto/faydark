@@ -892,3 +892,17 @@ rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
+clone__15ShockProjectile                      src/main/gameobject.cpp
+canCast__16SkillDiseaseBoltP8Creature         src/main/skilllevels.cpp
+canCast__15SkillHolyStrikeP8Creature          src/main/skilllevels.cpp
+canCast__15SkillConeOfFireP8Creature          src/main/skilllevels.cpp
+canCast__18SkillBlindingLightP8Creature       src/main/skilllevels.cpp
+canCast__17SkillShockOfFrostP8Creature        src/main/skilllevels.cpp
+canCast__15SkillPoisonRainP8Creature          src/main/skilllevels.cpp
+getSkillPointCost__17SkillShockOfFrosti       src/main/skilllevels.cpp
+getSkillPointCost__10SkillBlunti              src/main/skilllevels.cpp
+getLevelRequirement__10SkillBlunti            src/main/skilllevels.cpp
+getSkillPointCost__13SkillSlashingi           src/main/skilllevels.cpp
+getLevelRequirement__13SkillSlashingi         src/main/skilllevels.cpp
+getSkillPointCost__17SkillResistPoisoni       src/main/skilllevels.cpp
+getLevelRequirement__17SkillResistPoisoni     src/main/skilllevels.cpp

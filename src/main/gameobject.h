@@ -35,6 +35,11 @@ public:
     GameObject *clone();
 };
 
+class ShockProjectile : public GameObject {
+public:
+    GameObject *clone();
+};
+
 // Spatial grids and name hashes of the object system.
 extern GameObject *objectGrid[120][120];
 extern GameObject *ghostObjectGrid[120][120];

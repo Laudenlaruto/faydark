@@ -15,6 +15,7 @@ GameObject *charAmbient_Light::clone() { return new (blockAlloc(sizeof(charAmbie
 GameObject *charDirectional_Light::clone() { return new (blockAlloc(sizeof(charDirectional_Light))) charDirectional_Light(*this); }
 GameObject *charDirectional_LightD::clone() { return new (blockAlloc(sizeof(charDirectional_LightD))) charDirectional_LightD(*this); }
 GameObject *PokeReflector::clone() { return new (blockAlloc(sizeof(PokeReflector))) PokeReflector(*this); }
+GameObject *ShockProjectile::clone() { return 0; }
 
 void compareStatePackets(statePacket *a, statePacket *b, int idx)
 {
