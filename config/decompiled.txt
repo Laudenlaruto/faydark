@@ -403,7 +403,10 @@ enginePushBorderColor__FUi                    src/main/stubs2.cpp
 enginePopBorderColor__Fv                      src/main/stubs2.cpp
 coreSetMusicTimer__Fi                         src/main/stubs2.cpp
 gameSetMusicTimer__Fi                         src/main/stubs2.cpp
-commSetPlaybackVolume__Fi                     src/main/stubs2.cpp
+commSetPlaybackVolume__Fi                     src/main/recievepacket.cpp
+commSystemEnable__Fv                          src/main/recievepacket.cpp
+commSystemDisable__Fv                         src/main/recievepacket.cpp
+commSetLocalEcho__Fi                          src/main/recievepacket.cpp
 CopyValues__Fv                                src/main/stubs2.cpp
 ReportTweekValues__Fv                         src/main/stubs2.cpp
 soundLoadSRS__FPc                             src/main/stubs2.cpp

@@ -134,7 +134,6 @@ extern int jumping;
 extern int engineDisplayDisable;
 extern int musicTimer_004866C4;
 extern int musicTimer_00484F0C;
-extern int commPV;
 extern int dialogMutex;
 extern short infoMessageTimer;
 extern int asyncMode;
@@ -150,7 +149,6 @@ void enginePushBorderColor(unsigned color) {}
 void enginePopBorderColor() {}
 void coreSetMusicTimer(int v) { musicTimer_004866C4 = v; }
 void gameSetMusicTimer(int v) { musicTimer_00484F0C = v; }
-void commSetPlaybackVolume(int v) { commPV = v; }
 int CopyValues() { return 1; }
 int ReportTweekValues() { return 1; }
 void soundLoadSRS(char *name) {}
