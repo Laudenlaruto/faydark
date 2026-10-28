@@ -118,6 +118,7 @@ checkIfSpellIsRunning__8CreatureRC9type_info  src/main/creature.cpp
 terminateSpell__8CreatureRC9type_info         src/main/creature.cpp
 objectActivationCheck__8Creaturei             src/main/creature.cpp
 msg_poke__8Creaturei                          src/main/creature.cpp
+msg_getPokeName__8CreaturePUsi                src/main/creature.cpp
 numInRegion__8creatureG6Point3f               src/main/creature.cpp
 pointInZone__8CreatureG6Point3ffss            src/main/creature.cpp
 objectInZone__8CreatureP10GameObjectfs        src/main/creature.cpp

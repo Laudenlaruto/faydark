@@ -649,10 +649,6 @@ extern const char D_00460880[];  // "CannotTalk"
 extern const char D_00483818[];  // "TalkTo"
 extern const char D_00483820[];  // " "
 
-#ifdef NONMATCHING
-// 236/243 identical, same size: only the scan loop differs; retail reloads the first list entry from the copy of
-// the list pointer (`lw a1,0(a2)`), we reuse the loaded guard value (`move a1,v0`) and end with a plain bnez
-// (tried: for/do-while, p++ placement, list[0] guard). tools/permute.py cannot parse typeid().
 // The text shown when poking an NPC: "TalkTo <name>", or "CannotTalk" while a living enemy is near.
 int Creature::msg_getPokeName(unsigned short *buf, int who)
 {
@@ -703,26 +699,22 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
         hi.y = pos.y + 180.0f;
         hi.z = pos.z + 180.0f;
         GameObject *list[64];
-        GameObject **l = list;
-        objectFindInBox(lo, hi, l, 64);
-        if (*l) {
-            GameObject **p = l;
-            do {
-                Creature *o = (Creature *)*p++;
-                int f = o->flags;
-                if (f & 8)
-                    continue;
-                if (f & 0x40)
-                    continue;
-                if (f & 0x1000000)
-                    continue;
-                if (!(f & 0x20))
-                    continue;
-                if (o->charmTimer == 0 && !(o->flags64 & 0x4000000)) {
-                    found = 1;
-                    break;
-                }
-            } while (*p);
+        objectFindInBox(lo, hi, list, 64);
+        for (int i = 0; list[i]; i++) {
+            Creature *o = (Creature *)list[i];
+            int f = o->flags;
+            if (f & 8)
+                continue;
+            if (f & 0x40)
+                continue;
+            if (f & 0x1000000)
+                continue;
+            if (!(f & 0x20))
+                continue;
+            if (o->charmTimer == 0 && !(o->flags64 & 0x4000000)) {
+                found = 1;
+                break;
+            }
         }
         if (found) {
             ustrcpy(buf, textGetString((char *)D_00460880));
@@ -738,7 +730,6 @@ int Creature::msg_getPokeName(unsigned short *buf, int who)
     *buf = 0;
     return 0;
 }
-#endif
 
 float Creature::pathIsClear(Point3 from, short ang, float dist)
 {
