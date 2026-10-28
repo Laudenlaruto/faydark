@@ -552,6 +552,15 @@ SkillLifeTap::SkillLifeTap() : Skill(30, 3)
     f04 = 0;
 }
 
+extern const char D_00486100[];  // "shock"
+
+SkillShock::SkillShock() : Skill(30)
+{
+    name = D_00486100;
+    f04 = 0;
+    f08 = 0;
+}
+
 extern const char D_00478F80[];  // "coneoffrost"
 extern const char D_004794B0[];  // "coneoffire"
 extern const char D_004795C0[];  // "wizardbeam"
@@ -572,4 +581,287 @@ SkillWizardBeam::SkillWizardBeam() : Skill(30, 1)
 {
     name = D_004795C0;
     f04 = 0;
+}
+
+// Skills with no extra fields set: both of the first two fields are zero.
+extern const char D_00477908[];  // "groundpound"
+extern const char D_00486150[];  // "charge"
+extern const char D_00477AF0[];  // "diseasebolt"
+extern const char D_00477BB8[];  // "diseasetrail"
+extern const char D_00477C98[];  // "diseaseshield"
+extern const char D_00477D50[];  // "darkness"
+extern const char D_004780D0[];  // "firestorm"
+extern const char D_00478600[];  // "fireflares"
+extern const char D_004862F0[];  // "bash"
+extern const char D_00486310[];  // "blessed"
+extern const char D_004787F8[];  // "minorhealing"
+extern const char D_004863B8[];  // "root"
+extern const char D_00479100[];  // "holystrike"
+extern const char D_00478B10[];  // "lightningweapons"
+extern const char D_00486410[];  // "healing"
+extern const char D_00479030[];  // "undeadshield"
+extern const char D_00479188[];  // "shockoffire"
+extern const char D_00478D88[];  // "criticalhit"
+extern const char D_00478E08[];  // "holyshield"
+extern const char D_00478BD8[];  // "fireweapons"
+extern const char D_00478C88[];  // "coldweapons"
+extern const char D_00479208[];  // "froststorm"
+extern const char D_004793D8[];  // "hammerofwrath"
+extern const char D_004799B8[];  // "poisonrain"
+extern const char D_00478A60[];  // "summonskeleton"
+extern const char D_00479B30[];  // "rangercriticalhit"
+extern const char D_00479658[];  // "blindinglight"
+extern const char D_00479708[];  // "repulseundead"
+extern const char D_00479AC8[];  // "entangle"
+extern const char D_00479BF0[];  // "shieldbash"
+extern const char D_00479800[];  // "dismissundead"
+extern const char D_00479A50[];  // "clericroot"
+extern const char D_004798D0[];  // "shockoffrost"
+
+SkillGroundPound::SkillGroundPound() : Skill(30)
+{
+    name = D_00477908;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillCharge::SkillCharge() : Skill(30)
+{
+    name = D_00486150;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillDiseaseBolt::SkillDiseaseBolt() : Skill(30)
+{
+    name = D_00477AF0;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillDiseaseTrail::SkillDiseaseTrail() : Skill(30)
+{
+    name = D_00477BB8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillDiseaseShield::SkillDiseaseShield() : Skill(30)
+{
+    name = D_00477C98;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillDarkness::SkillDarkness() : Skill(30)
+{
+    name = D_00477D50;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillFireStorm::SkillFireStorm() : Skill(30)
+{
+    name = D_004780D0;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillFireFlares::SkillFireFlares() : Skill(30)
+{
+    name = D_00478600;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillBash::SkillBash() : Skill(30)
+{
+    name = D_004862F0;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillBlessed::SkillBlessed() : Skill(30)
+{
+    name = D_00486310;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillMinorHealing::SkillMinorHealing() : Skill(30)
+{
+    name = D_004787F8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillRoot::SkillRoot() : Skill(30)
+{
+    name = D_004863B8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillHolyStrike::SkillHolyStrike() : Skill(30)
+{
+    name = D_00479100;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillLightningWeapons::SkillLightningWeapons() : Skill(30)
+{
+    name = D_00478B10;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillHealing::SkillHealing() : Skill(30)
+{
+    name = D_00486410;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillUndeadShield::SkillUndeadShield() : Skill(30)
+{
+    name = D_00479030;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillShockOfFire::SkillShockOfFire() : Skill(30)
+{
+    name = D_00479188;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillCriticalHit::SkillCriticalHit() : Skill(30)
+{
+    name = D_00478D88;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillHolyShield::SkillHolyShield() : Skill(30)
+{
+    name = D_00478E08;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillFireWeapons::SkillFireWeapons() : Skill(30)
+{
+    name = D_00478BD8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillColdWeapons::SkillColdWeapons() : Skill(30)
+{
+    name = D_00478C88;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillFrostStorm::SkillFrostStorm() : Skill(30)
+{
+    name = D_00479208;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillHammerOfWrath::SkillHammerOfWrath() : Skill(30)
+{
+    name = D_004793D8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillPoisonRain::SkillPoisonRain() : Skill(30)
+{
+    name = D_004799B8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillSummonSkeleton::SkillSummonSkeleton() : Skill(30)
+{
+    name = D_00478A60;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillRangerCriticalHit::SkillRangerCriticalHit() : Skill(30)
+{
+    name = D_00479B30;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillBlindingLight::SkillBlindingLight() : Skill(180)
+{
+    name = D_00479658;
+    f08 = 0;
+    f04 = 0;
+}
+
+extern const char D_00477DE0[];  // "convertenemy"
+extern const char D_00477E78[];  // "convertundead"
+
+SkillConvertEnemy::SkillConvertEnemy() : Skill(600)
+{
+    name = D_00477DE0;
+    f08 = 0;
+    f04 = 0;
+}
+
+SkillConvertUndead::SkillConvertUndead() : Skill(600)
+{
+    name = D_00477E78;
+    f08 = 0;
+    f04 = 0;
+}
+
+SkillRepulseUndead::SkillRepulseUndead() : Skill(30)
+{
+    name = D_00479708;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillEntangle::SkillEntangle() : Skill(30)
+{
+    name = D_00479AC8;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillShieldBash::SkillShieldBash() : Skill(30)
+{
+    name = D_00479BF0;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillDismissUndead::SkillDismissUndead() : Skill(30)
+{
+    name = D_00479800;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillClericRoot::SkillClericRoot() : Skill(30)
+{
+    name = D_00479A50;
+    f04 = 0;
+    f08 = 0;
+}
+
+SkillShockOfFrost::SkillShockOfFrost() : Skill(30)
+{
+    name = D_004798D0;
+    f04 = 0;
+    f08 = 0;
 }
