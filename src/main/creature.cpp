@@ -1473,32 +1473,27 @@ void Creature::slideBack(float dt)
 }
 #endif
 
-#ifdef NONMATCHING
-// Three sweeps of `radius` along `ang`: from the point itself and from the points a `lateral` distance to
-// either side; the result is the shortest fraction (0..1) any of them gets.
-// 154/223 identical, 218/223 aligned, 0x378 vs 0x37c: the probes are pathIsClear expanded inline (probePath); the
-// frames match once `from` is used through `&from` (no extra local copy). Left: retail's second probe returns
-// through $f0 (`mov.s $f0,$f21` before the compare with the first result) and reloads its zero/one constants.
-float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius)
-{
-    Point3 *pf = &from;
-    Point3 left = *pf;
-    Point3 right = *pf;
-    left.x = pf->x + icos(ang - 0x4000) * lateral;
-    left.y = pf->y + isin(ang - 0x4000) * lateral;
-    right.x = pf->x + icos(ang + 0x4000) * lateral;
-    right.y = pf->y + isin(ang + 0x4000) * lateral;
-    float a = probePath(this, *pf, ang, radius);
+// Matched by the permuter farm (5 changed lines from the draft).
+float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius) {
+    Point3 * pf = & from;
+    Point3 left = * pf;
+    Point3 right = * pf;
+    left . x = pf->x + icos(ang - 0x4000) * lateral;
+    left . y = pf->y + isin(ang - 0x4000) * lateral;
+    right . x = pf->x + icos(ang + 0x4000) * lateral;
+    right . y = pf->y + isin(ang + 0x4000) * lateral;
+    float a = probePath(this, * pf, ang, radius);
     float result = a;
     float r = probePath(this, left, ang, radius);
-    if (r < a)
-        result = r;
+    if (r < a) result = r;
     float r3 = probePath(this, right, ang, radius);
-    if (r3 < result)
-        result = r3;
+    r = r3;
+    if (r < result) {
+        result = r;
+    }
     return result;
 }
-#endif
+
 
 extern const float D_0047FC50;
 
