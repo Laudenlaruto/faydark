@@ -63,6 +63,8 @@ MODEL_SOURCES = ROOT / "build" / "candidates" / "permuter-sources"
 MODEL_MATCHED = ROOT / "build" / "candidates" / "matched"
 AGENT_LOCK = ROOT / "build" / ".agent.lock"
 RETRY_AFTER = 7 * 86400
+# a setup failure is retried once the draft or this tooling changes, not every round
+TOOLS = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("tools/permute.py", "tools/worker/permute_farm.py"))).hexdigest()[:8]
 
 
 def agent_could_start() -> bool:
@@ -231,12 +233,36 @@ def update_model_candidate(record: dict, status: str, **fields) -> None:
     write_json_atomic(path, latest)
 
 
+_UNIT_SRC = None
+
+
+def unit_source(unit: str | None) -> str | None:
+    """The unit's source file now: where most of its matched functions live (as the candidate
+    service decides). Functions move between files, so a queued candidate's scope can go stale."""
+    global _UNIT_SRC
+    if _UNIT_SRC is None:
+        _UNIT_SRC = {}
+        try:
+            smap = json.loads((ROOT / "build" / "symbol_map.json").read_text())
+        except (OSError, ValueError):
+            return None
+        unit_of = {fn["name"]: f["file"] for f in smap["files"] for fn in f["functions"]}
+        votes = {}
+        for line in (ROOT / "config" / "decompiled.txt").read_text().splitlines():
+            parts = line.split()
+            if len(parts) > 1 and not parts[0].startswith("#") and parts[0] in unit_of:
+                v = votes.setdefault(unit_of[parts[0]], {})
+                v[parts[1]] = v.get(parts[1], 0) + 1
+        _UNIT_SRC = {u: max(v, key=v.get) for u, v in votes.items()}
+    return _UNIT_SRC.get(unit)
+
+
 def candidate_source(record: dict) -> Path:
     """Build a throwaway translation unit with the original unit's compile scope."""
     candidate_id = record.get("id", "")
     if not re.fullmatch(r"[0-9a-f]{40}", candidate_id):
         raise ValueError(f"invalid model candidate ID: {candidate_id!r}")
-    relative = Path(record["src"])
+    relative = Path(unit_source(record.get("unit")) or record["src"])
     source = (ROOT / relative).resolve()
     if not source.is_relative_to(ROOT.resolve()) or not source.is_file():
         raise ValueError(f"invalid model candidate scope path: {record['src']!r}")
@@ -383,7 +409,7 @@ def main():
         src, mangled, pretty = d[0], d[1], d[2]
         h = draft_hash(src, pretty, mangled)
         prev = results.get(mangled, {})
-        recent = prev.get("hash") == h and time.time() - prev.get("last_run", 0) < RETRY_AFTER
+        recent = prev.get("hash") in (h, f"{h}/{TOOLS}") and time.time() - prev.get("last_run", 0) < RETRY_AFTER
         return not recent and not is_fakematch(ROOT / src, pretty)
 
     for src, mangled, pretty, aligned, total, same in drafts:
@@ -412,7 +438,7 @@ def main():
             if previous.get("staged_match"):
                 update_model_candidate(record, "staged_match")
                 continue
-            if (previous.get("hash") == fingerprint
+            if (previous.get("hash") in (fingerprint, f"{fingerprint}/{TOOLS}")
                     and time.time() - previous.get("last_run", 0) < RETRY_AFTER):
                 continue
             if previous.get("hash") == fingerprint and previous.get("status") == "too_large":
@@ -423,11 +449,10 @@ def main():
                 update_model_candidate(record, "setup_failed", farm_detail=scored["error"])
                 results[result_key] = {
                     "src": str(candidate_path.relative_to(ROOT)),
-                    "pretty": record["pretty"], "hash": fingerprint,
+                    "pretty": record["pretty"], "hash": f"{fingerprint}/{TOOLS}",
                     "last_run": time.time(), "status": "setup_failed",
                     "detail": scored["error"],
                 }
-                results[result_key].pop("hash")
                 RESULTS.write_text(json.dumps(results, indent=1))
                 continue
             if scored["exact"]:
@@ -583,7 +608,7 @@ def main():
                     entry["applied"] = apply_match(src, mangled, pretty, body, f"{changed} changed lines from the draft")
                     print(f"  apply: {entry['applied']}", flush=True)
         if entry["status"] == "setup_failed":
-            entry.pop("hash")  # a tooling problem, not a verdict: retry next round
+            entry["hash"] = f"{entry['hash']}/{TOOLS}"  # a tooling problem: retry when the tools or the draft change
         if item["kind"] == "model":
             lifecycle_status = {
                 "clean": "staged_match" if entry.get("staged_match") else "staging_failed",

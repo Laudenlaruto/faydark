@@ -35,6 +35,26 @@ from eecc import AS, DEFAULT_CFLAGS, GCC  # noqa: E402
 CFLAGS = os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)
 
 
+def placement_new(func: str) -> str:
+    """`new (p) T(args)` is C++ the permuter's C parser rejects: spell it as a call,
+    `__perm_new__T(p, args)`, which compile.sh turns back into the placement new."""
+    out, i = [], 0
+    for m in re.finditer(r"\bnew\s*\(", func):
+        if m.start() < i:
+            continue
+        depth, j = 1, m.end()
+        while j < len(func) and depth:
+            depth += {"(": 1, ")": -1}.get(func[j], 0)
+            j += 1
+        place = func[m.end():j - 1]
+        t = re.match(r"\s*(\w+)\s*\(\s*(\)?)", func[j:])
+        if not t:
+            continue
+        out.append(func[i:m.start()] + f"__perm_new__{t.group(1)}({place}" + (")" if t.group(2) else ", "))
+        i = j + t.end()
+    return "".join(out) + func[i:]
+
+
 def extract_function(src: str, name: str) -> str:
     """Source text of the definition of `name` (plain or Class::method)."""
     # only a return type may precede the name (not `if (!name(...)) {` at a call site)
@@ -231,6 +251,7 @@ def main():
 
     # C has no `X::y`: spell qualified names X__QQ__y for the parser; compile.sh
     # turns them back into `::` before compiling as C++.
+    func = placement_new(func)
     quals = sorted(set(re.findall(r"\b(\w+)::\w+", func)))
     func = re.sub(r"\b(\w+)::(\w+)", r"\1__QQ__\2", func)
     names = type_names(headers)
@@ -239,6 +260,8 @@ def main():
     # qualified type names used by the function, and by the declarations (`item::description` in item.h)
     pairs = {(q, t) for q in quals for t in names} | set(re.findall(r"\b(\w+)__QQ__(\w+)", decls))
     typedefs += "".join(f" typedef struct {t} {q}__QQ__{t};" for q, t in sorted(pairs) if t in names)
+    # structs defined inside the function, used by bare name as C++ allows (the parser only)
+    typedefs += "".join(f" typedef struct {t} {t};" for t in sorted(set(re.findall(r"\bstruct\s+(\w+)\s*\{", func)) - set(names)))
     decls = decls.replace(",", "(,)")  # commas must be escaped inside PERM macros
     (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
     c_name = f"{d.cls}__QQ__{fn_name}" if d.cls else fn_name
@@ -246,6 +269,7 @@ def main():
     # the real compile only needs the file's own includes (they include the rest)
     direct = [(src_path.parent / h).resolve() for h in re.findall(r'#include "([^"]+)"', src)]
     prelude = "".join(f'#include "{h}"\n' for h in direct + [out / "file_decls.h"])
+    prelude += "#define PERM_NEW(T, p, args...) new (p) T(args)\n"  # see placement_new()
     (out / "prelude.h").write_text(prelude)
     (out / "compile.sh").write_text(f"""#!/bin/sh
 # $1: permuted C source, $3: output object
@@ -255,7 +279,7 @@ mkdir -p {ROOT}/build/permute/tmp
 base="$(mktemp {ROOT}/build/permute/tmp/c.XXXXXX)"
 # failed compiles are common while permuting: always clean up
 trap 'rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body" "$base.o"' EXIT
-sed 's/__QQ__/::/g' "$1" > "$base.body"
+sed -e 's/__perm_new__\\([A-Za-z_0-9]*\\)(/PERM_NEW(\\1, /g' -e 's/__QQ__/::/g' "$1" > "$base.body"
 cat "{out}/prelude.h" "$base.body" > "$base.cpp"
 # Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
 # (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
