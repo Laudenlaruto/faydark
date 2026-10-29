@@ -1715,9 +1715,10 @@ extern const float D_0047FC24, D_0047FC28, D_0047FC2C, D_0047FC30, D_0047FC34, D
     D_0047FC44;
 
 #ifdef NONMATCHING
-// 291/418 aligned (48 identical), 0x684 vs 0x698, same frame. `Point3 stop = {0,0,0}` is what retail does
-// (float zero through a pointer); `Point2 none = {0,0}` makes ours a memset where retail stores two float
-// zeros. The object-overlap loop (flag tests, push) is the least certain part.
+// 301/418 aligned, 0x67c vs 0x698, same frame size but retail's locals end 16 bytes lower (s0 saved at sp+496,
+// ours 512). The zero vectors are built through a pointer for x like retail (`Point3`/`Point2` aggregate
+// initialisers become memset here). The object-overlap loop (flag tests, push) is the least certain part;
+// retail's near[] is 16 entries (objectFindInBox max 16) and touched[] 96 bytes.
 // Moves the creature by `delta` (plus its velocity): water splashes, collision with the world and with other
 // objects (pushing apart, standing on top), gravity. Returns bit 1 when the world was hit, 2 when objects were,
 // 4 when it landed.
@@ -1729,13 +1730,22 @@ int Creature::move2(Point3 delta)
     delta.y += vel.y * 60.0f;
     heading += turnRate;
     if (stateTimer) {
-        Point3 stop = {0.0f, 0.0f, 0.0f};
-        delta = stop;
+        float z = 0.0f;
+        Point3 stopBuf;
+        Point3 *stop = &stopBuf;
+        stop->x = z;
+        stopBuf.y = z;
+        stopBuf.z = z;
+        delta = *stop;
     }
-    Point2 none = {0.0f, 0.0f};
+    float zero = 0.0f;
+    Point2 noneBuf;
+    Point2 *none = &noneBuf;
+    none->x = zero;
+    noneBuf.y = zero;
     velX = delta.x;
     velY = delta.y;
-    vel = none;
+    vel = *none;
     turnRate = 0;
     if (flags64 & 0x100000) {
         quiet = 0;
@@ -1770,7 +1780,7 @@ int Creature::move2(Point3 delta)
         objectUpdateInGrid(this);
     }
     Point3 lo, hi;
-    GameObject *near[17];
+    GameObject *near[16];
     lo.x = pos.x - radius;
     lo.y = pos.y - radius;
     lo.z = pos.z - 1000.0f;
@@ -1778,7 +1788,7 @@ int Creature::move2(Point3 delta)
     hi.y = pos.y + radius;
     hi.z = pos.z + 1000.0f;
     objectFindInBox(lo, hi, near, 16);
-    GameObject *touched[17];
+    GameObject *touched[24];
     int n = 0;
     float headZ = pos.z + height;
     for (int i = 0; near[i]; i++) {
