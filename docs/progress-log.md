@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-29 (run 16): Light, Cat, Trigger, textRemoveText: 4 matches, 5 drafts
+## 2026-10-29 (run 16): Light, Cat, Trigger, textRemoveText, Generator: 6 matches (1037 -> 1039+ listed), 5 drafts
 - Matched: `Cat::switchToWalk`, `Cat::switchToRun` (32-byte `AnimBlock` saved across `animResetFramestates` and
   restored 0x80 later; the 0x124 byte is `animation.count`, writing it through the `animMode()` reference hoisted a
   pointer, so use the member), `Trigger::msg_run` (`typeid(*o) == typeid(TriggerParams)` scan, `player[i].creature` in a
@@ -20,9 +20,12 @@ Newest first. One entry per working session / scheduled run.
   swap a0/v0/v1): Trigger's zone is two `Point2` (retail copies 0x4C..0x5B as two 8-byte blocks, floats would be
   copied one by one) and the padding after `scanned` must not be a member (retail does not copy it).
 - `GameObject` vtable slot 0x88 is now `objectInside(GameObject *)` (was `vfn16`); Trigger overrides it.
-- `Generator::spawned` is a ListHead (`msg_run` calls `listDestroy(&spawned)` and `listOnewayLink`). A `SpawnList`
-  (ListHead whose constructor zeroes `first`) takes the ctor draft from 75 to 93/100 aligned: the inlined constructor is
-  what keeps `this + 0x3D8` in s1 and stores zero right after the Creature constructor.
+- `Generator::Generator` matched: `spawned` is a ListHead (`msg_run` calls `listDestroy(&spawned)` and
+  `listOnewayLink`). A `SpawnList` (ListHead whose constructor zeroes `first`) took the draft from 75 to 93/100: the
+  inlined constructor is what keeps `this + 0x3D8` in s1 and stores zero right after the Creature constructor. The last
+  7 instructions were temporaries swapping registers; moving `flags64 |= ...` below `createdFrame = frameNm` (rasolve
+  said a temporary had to be allocated last) fixed it. Generator::msg_run (1180 bytes, uses the ListHead, a worldHitscan
+  and objectFindInBox) is still todo.
 - Tooling note: `tools/permute.py` raises `KeyError: 'hashKey'` on text.cpp (the permuter does not know the inline
   helper renamed from `one_at_a_time`); textRemoveText could not be searched this run. Also `git checkout` is not in the
   agent allowlist, so restoring a file must be done by editing.
