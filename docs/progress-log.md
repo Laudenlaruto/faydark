@@ -9,12 +9,19 @@ Newest first. One entry per working session / scheduled run.
   boss drop in each `typeid(*this) == typeid(X)` arm and passes the one local copy of `pos` to every call, so the
   repeated block is a function-like macro (`bossTreasure`, `#undef`ed afterwards): an inline function copies the
   by-value `Point3` again per call (frame 0x120 instead of 0x70, +0x158 bytes). `SuperOrc` declared in creature.h.
+- Matched `sendAlertMessage` (the box filled exactly like `numInRegion`: `lx/ly/lz` temporaries, `plo->x`, ..., so
+  the two `pointSubFTo/pointAddFTo` helpers were deleted from creature.h) and `Creature::findClearPath` (the third
+  probe goes through `r = r3;` exactly as in the matched `pathIsClearForRadius`).
 - Drafted (NONMATCHING, committed): `wallAndObjectSteering` (271/340, same size; only float registers, rasolve:
   `right`/`left` first gets 325/340; `steerSide` 0x304 named), `Creature::steerAndRouteToPosition` (342/389; same
   opening problem as `steerToPosition`; fields 0x2D0-0x2E4 named), `Creature::move2` (291/418; water splashes,
   object overlap push, gravity), `Creature::creatureSlamEffect` (110/219; needs `off` in memory for the LightEffect
   position and a register loop counter; `LightEffect`, `modelGetShadowPos`, `slamParticle` declared in creature.h,
-  `slamParticle` through an `asm()` label because its initialiser is not decompiled).
+  `slamParticle` through an `asm()` label because its initialiser is not decompiled; 139/221 after taking x of
+  `to`/`dir` through pointers). `setDirLight` improved 13 -> 69 aligned (same size; hint in src/perm/);
+  `getNextRoutePoint` 32/54.
+- Tip for the next run: look for a matched sibling that has the same shape before hand-tuning (findClearPath and
+  sendAlertMessage were solved by copying the idiom of pathIsClearForRadius / numInRegion).
 - Lessons: `Point3 v = {0.0f, 0.0f, 0.0f};` compiles to the float-zero-through-pointer stores retail uses for a
   zeroed vector (`Point2 v = {0,0}` becomes a `memset`, so use field stores there); `GameObject *hits[5] = {0,...}`
   becomes a `memset` call, assign the elements one by one; `(int)eRand() % n` is the signed `div`.
