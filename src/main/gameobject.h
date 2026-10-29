@@ -136,6 +136,20 @@ public:
     GameObject *clone();
 };
 
+class LooseFire : public GameObject {
+public:
+    ListHead f4C;
+    int f50;
+    GameObject *clone();
+};
+
+class Projectile : public GameObject {
+public:
+    ListHead f4C;
+    unsigned char f50;
+    GameObject *clone();
+};
+
 class ShockProjectile : public GameObject {
 public:
     GameObject *clone();

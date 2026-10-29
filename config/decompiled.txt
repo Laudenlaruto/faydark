@@ -873,6 +873,8 @@ clone__7Candle2                               src/main/gameobject.cpp
 clone__17VehicleBodySphere                    src/main/gameobject.cpp
 clone__10WaterSpout                           src/main/gameobject.cpp
 clone__12GlowingShaft                         src/main/gameobject.cpp
+clone__9LooseFire                             src/main/gameobject.cpp
+clone__10Projectile                           src/main/gameobject.cpp
 clone__7Player1                               src/main/gameobject.cpp
 clone__17charAmbient_Light                    src/main/gameobject.cpp
 clone__21charDirectional_Light                src/main/gameobject.cpp
