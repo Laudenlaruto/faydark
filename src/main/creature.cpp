@@ -1084,6 +1084,61 @@ void Creature::finishConstruction()
     }
 }
 
+extern const float D_0047FC6C;
+
+#ifdef NONMATCHING
+// 110/219 aligned, 0x33c vs 0x374. Retail keeps `off` ({0,0,44}) in memory for the at.x/at.z adds (ours
+// folds it), keeps the loop counter in a register (ours spills it and hoists &dir instead).
+// The ground slam of a big creature: sparks fly from points on the attacker's model towards points on
+// the victim's, then the attacker flashes.
+void Creature::creatureSlamEffect(Creature *other, int anim)
+{
+    if (!other)
+        return;
+    int nSrc = modelGetNmShadowPoints((_modelHeader *)resources[anim].anim);
+    int nDst = modelGetNmShadowPoints(other->getModel());
+    int i = 99;
+    do {
+        Point3 dir, from, to;
+        float f0, f1;
+        i--;
+        modelGetShadowPos((_modelHeader *)resources[anim].anim, (AnimationState *)animation, pos, heading,
+                          (int)eRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos(other->getModel(), (AnimationState *)other->animation, other->pos, other->heading,
+                          (int)eRand() % nDst, &to, &f1, 0, 1.0f);
+        dir.x = to.x - from.x;
+        dir.y = to.y - from.y;
+        dir.z = to.z - from.z;
+        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+        dir.x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
+        dir.x *= 30.0f;
+        dir.y *= 30.0f;
+        dir.z *= 30.0f;
+        P_AddParticle(&slamParticle, &to, &dir, 0.0f);
+    } while (i >= 0);
+    glowA = 0x40;
+    glowR = 0x8E;
+    glowG = 0x3A;
+    glowB = 0x52;
+    glowG2 = 0x3A;
+    glowB2 = 0x52;
+    void *mem = blockAlloc(sizeof(LightEffect));
+    if (mem) {
+        Point3 off;
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = 44.0f;
+        Point3 at = pos;
+        at.x += off.x;
+        at.z += off.z;
+        new (mem) LightEffect(at, 255.0f, 103.0f, 115.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f,
+                              D_0047FC6C);
+    }
+}
+#endif
+
 extern const float D_0047FB58, D_0047FB5C, D_0047FB60, D_0047FB64, D_0047FB68;
 extern const char D_004837B8[];  // "Dead"
 extern const float D_0047FC70, D_0047FC74, D_0047FC78;  // boss HP scale: easy, hard, two players

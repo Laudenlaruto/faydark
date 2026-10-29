@@ -140,7 +140,10 @@ public:
     short glowG;                // 0x8E
     short glowB;                // 0x90
     short glowA;                // 0x92
-    char pad94[0x9C - 0x94];
+    char pad94[2];
+    short glowG2;               // 0x96: set together with glowG/glowB (roles not identified yet)
+    short glowB2;               // 0x98
+    char pad9A[0x9C - 0x9A];
     char glowType;              // 0x9C
     char pad9D[0xA0 - 0x9D];
     long long flags64;          // 0xA0
@@ -289,6 +292,7 @@ public:
     void finishConstruction();
     void setParameters(float hpScale, float p1, float p2, float p3, float p4, int rollHp);
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
+    void creatureSlamEffect(Creature *other, int anim);
 };
 
 // An object that stands for another one: with flag 0x80 its 0x4C field is the node of the real target.
@@ -412,6 +416,16 @@ int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage
                        int a, int b, int flagsArg, item::description *weapon, bool c);
 struct ParticleDef;
 extern ParticleDef fxDust;
+extern ParticleDef slamParticle asm("slamParticle_004E20D0");  // static in the unit; its initialiser is not decompiled yet
+struct Matrix33;
+int modelGetNmShadowPoints(_modelHeader *m);
+void modelGetShadowPos(_modelHeader *m, AnimationState *a, Point3 at, short heading, int index, Point3 *out,
+                       float *outF, Matrix33 *outM, float scale);
+class LightEffect : public GameObject {
+public:
+    LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
+                float j, float k, float l, GameObject *owner = 0, int flag = 0);
+};
 extern int levelFlags;
 void addEffect(int kind, Point3 at);
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
