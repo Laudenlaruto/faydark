@@ -144,6 +144,7 @@ lightPushSceneLights__FG6Point3iiiiiiiii      src/main/light.cpp
 paramRunning__Fv                              src/main/list.cpp
 getEnemyWord__Fi                              src/main/skill.cpp
 testFCF__Fv                                   src/main/body.cpp
+bodyAddForce__FP5_bodyP6Point3N31             src/main/body.cpp
 eRand__5Spell                                 src/main/skill.cpp
 initRamps__19SkillDiseaseWeapons              src/main/skill.cpp
 initRamps__18SkillPoisonWeapons               src/main/skill.cpp

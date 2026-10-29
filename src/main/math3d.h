@@ -9,6 +9,7 @@ struct Matrix33 {
 };
 
 float distanceToPlane(Point3 *a, Point3 *b, Point3 *c);
+void matUntransform(Point3 *out, Matrix33 *m, Point3 *in);
 void matConvertToGL(float *out, Matrix33 *m, Point3 *p);
 
 #endif

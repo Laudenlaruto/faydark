@@ -2,6 +2,48 @@
 #include "body.h"
 
 #ifdef NONMATCHING
+// 22/57 aligned, same size: same operations (2/|q|^2 scale, xs/ys/zs products, 1 - (a + b) diagonal), different
+// register numbering/schedule (retail keeps y in f6 and w in f5); rasolve: registers alone reach 26/57 only.
+void quaternionToMatrix(float *m, Quat *q)
+{
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float n = x * x + y * y + z * z + w * w;
+    m[12] = 0;
+    m[15] = 1.0f;
+    m[13] = 0;
+    m[14] = 0;
+    m[3] = 0;
+    m[7] = 0;
+    m[11] = 0;
+    float s = 2.0f / n;
+    float zs = z * s;
+    float ys = y * s;
+    float xs = x * s;
+    float zz = z * zs;
+    float yy = y * ys;
+    float xx = x * xs;
+    float wz = w * zs;
+    float xz = x * zs;
+    float yz = y * zs;
+    float wx = w * xs;
+    float xy = x * ys;
+    float wy = w * ys;
+    m[6] = yz - wx;
+    m[2] = xz + wy;
+    m[1] = xy - wz;
+    m[0] = 1.0f - (yy + zz);
+    m[5] = 1.0f - (xx + zz);
+    m[10] = 1.0f - (xx + yy);
+    m[4] = xy + wz;
+    m[8] = xz - wy;
+    m[9] = yz + wx;
+}
+#endif
+
+#ifdef NONMATCHING
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
 {
     Point3 r;
@@ -23,6 +65,66 @@ void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
     out->z += t.z;
 }
 #endif
+
+#ifdef NONMATCHING
+// 54/79 aligned: same operations; retail keeps b in s4 / lin in s3 (mine swaps them) and schedules the loads of
+// lin as z, x, y.
+void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *out)
+{
+    Point3 r;
+    Point3 t;
+    Point3 l;
+    Point3 c;
+    Point3 *pl = &l;
+    matUntransform(pl, &b->rot, ang);
+    Point3 *pb = &b->pos;
+    float rx = p->x - pb->x;
+    float ry = p->y - pb->y;
+    float rz = p->z - pb->z;
+    r.x = rx;
+    r.y = ry;
+    r.z = rz;
+    c.x = l.y * r.z - l.z * r.y;
+    c.y = l.z * r.x - pl->x * r.z;
+    c.z = pl->x * r.y - l.y * r.x;
+    *out = c;
+    Point3 *pt = &t;
+    float tx = lin->x * b->invMass;
+    float ty = lin->y * b->invMass;
+    float tz = lin->z * b->invMass;
+    float ox = out->x + tx;
+    float oy = out->y + ty;
+    float oz = out->z + tz;
+    pt->x = tx;
+    t.y = ty;
+    t.z = tz;
+    out->x = ox;
+    out->z = oz;
+    out->y = oy;
+}
+#endif
+
+void bodyAddForce(_body *b, Point3 *p, Point3 *f, Point3 *forceSum, Point3 *torqueSum)
+{
+    Point3 r;
+    Point3 t;
+    Point3 c;
+    Point3 *pb = &b->pos;
+    forceSum->x += f->x;
+    forceSum->y += f->y;
+    forceSum->z += f->z;
+    r.x = p->x - pb->x;
+    r.y = p->y - pb->y;
+    r.z = p->z - pb->z;
+    c.x = r.y * f->z - r.z * f->y;
+    c.y = r.z * f->x - r.x * f->z;
+    c.z = r.x * f->y - r.y * f->x;
+    Point3 *pt = &t;
+    *pt = c;
+    torqueSum->x += pt->x;
+    torqueSum->y += t.y;
+    torqueSum->z += t.z;
+}
 
 void testFCF()
 {
