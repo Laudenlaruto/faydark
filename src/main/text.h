@@ -26,6 +26,8 @@ inline int one_at_a_time(char *key, int len)
     return hash & 0x1FFF;
 }
 
+void textRemoveText(void *buf);
+void textAddText(void *buf);
 unsigned short *textGetString(char *name);
 unsigned short *textGetStringNoNotFound(char *name);
 

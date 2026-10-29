@@ -31,7 +31,7 @@ todo  main/findCutDialog                         20   27208
 todo  main/vblankHandler                         43   14136
 todo  main/menuRun                                4    4632
 done  main/paramRunning                           1       8
-wip   main/ListSafeIterator                     14    1656
+partial main/ListSafeIterator                   14    1656
 todo  main/Player                                77   97600
 todo  main/inventoryLoad                         51   23320
 todo  main/ShopDaemon                            46   42488
