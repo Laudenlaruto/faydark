@@ -69,6 +69,38 @@ void Cat::subTurnAnimation()
     *(float *)((char *)&animation + 0x194 - 0x120) = v;
 }
 
+void Cat::switchToWalk()
+{
+    animResetFramestates(&animation);
+    AnimBlock kept = keptBlock();
+    animation.count = 0;
+    animAddHairy(&animation, (AnimationHeader *)resources[14].anim, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    animAddHairy(&animation, (AnimationHeader *)resources[19].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    animAddHairy(&animation, (AnimationHeader *)resources[20].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    animAddHairy(&animation, (AnimationHeader *)resources[21].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    blendBlock() = kept;
+    blendRun() = 1.0f;
+    blendWalk() = 1.0f;
+    blendSpeed() = D_00480CAC;
+    animation.count = 5;
+}
+
+void Cat::switchToRun()
+{
+    animResetFramestates(&animation);
+    AnimBlock kept = keptBlock();
+    animation.count = 0;
+    animAddHairy(&animation, (AnimationHeader *)resources[14].anim, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    animAddHairy(&animation, (AnimationHeader *)resources[11].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    animAddHairy(&animation, (AnimationHeader *)resources[12].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    animAddHairy(&animation, (AnimationHeader *)resources[13].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+    blendBlock() = kept;
+    blendRun() = 1.0f;
+    blendWalk() = 1.0f;
+    blendSpeed() = D_00480CB0;
+    animation.count = 5;
+}
+
 void Cat::msg_collision(GameObject *other)
 {
     if (running != 1 && (state == 0 || state == 0xD) && readyToSwitch()) {

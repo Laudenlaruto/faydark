@@ -203,6 +203,8 @@ readyToSwitch__3Cat                           src/main/cat.cpp
 msg_draw__3Cat                                src/main/cat.cpp
 __3CatG6Point3sPPc                            src/main/cat.cpp
 msg_collision__3CatP10GameObject              src/main/cat.cpp
+switchToWalk__3Cat                            src/main/cat.cpp
+switchToRun__3Cat                             src/main/cat.cpp
 msg_trigger__9Generatori                      src/main/generator.cpp
 setState__9Generatori                         src/main/generator.cpp
 initRamps__10SkillDodge                       src/main/skilldodge.cpp

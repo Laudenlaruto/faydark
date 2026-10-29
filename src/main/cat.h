@@ -4,6 +4,10 @@
 
 #include "creature.h"
 
+struct AnimBlock {
+    int w[8];
+};
+
 class Cat : public Creature {
 public:
     int skin;                   // 0x3C0: index of the texture in resources[2...]
@@ -19,19 +23,31 @@ public:
     float &walkWeight() { return *(float *)((char *)&animation + 0x170 - 0x120); }
     float &runWeight() { return *(float *)((char *)&animation + 0x190 - 0x120); }
 
+    // the 32-byte block at animation+0x08 that survives animResetFramestates, and its copy at +0x88
+    AnimBlock &keptBlock() { return *(AnimBlock *)((char *)&animation + 0x128 - 0x120); }
+    AnimBlock &blendBlock() { return *(AnimBlock *)((char *)&animation + 0x1A8 - 0x120); }
+    float &blendWalk() { return *(float *)((char *)&animation + 0x1B0 - 0x120); }
+    float &blendSpeed() { return *(float *)((char *)&animation + 0x1B4 - 0x120); }
+    float &blendRun() { return *(float *)((char *)&animation + 0x1B8 - 0x120); }
+
     Cat(Point3 pos, short heading, char **tags);
     int readyToSwitch();
     void addTurnAnimation();
     void subTurnAnimation();
     void msg_collision(GameObject *other);
     void msg_draw();
+    void switchToWalk();
     void switchToRun();
 };
+
+void animAddHairy(AnimationState *a, AnimationHeader *h, float f0, float f1, float f2, float f3, float f4, int mode);
 
 extern GameObject::resourceMap catResourceMap[];
 extern const char D_00485150[];  // "type"
 void objectAddToSlowRunList(GameObject *o);
 
+extern const float D_00480CAC;
+extern const float D_00480CB0;
 extern const float D_00480CB4;
 extern const float D_00480CB8;
 extern const float D_00480CBC;
