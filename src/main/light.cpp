@@ -170,6 +170,13 @@ static inline void lightUnlink(Light *l)
         l->next->prev = l->prev;
 }
 
+Light::~Light()
+{
+    lightUnlink(this);
+    prev = 0;
+    next = 0;
+}
+
 static inline void lightLink(Light *l)
 {
     int cx = ((int)l->x + 0x2D00) >> 8;

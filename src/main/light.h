@@ -24,6 +24,7 @@ struct Light {
     float x;                    // 0x30
     float y;                    // 0x34
     char pad38[0x40 - 0x38];
+    ~Light();
 };
 
 // A GS/VIF packet under construction: words are appended at `cur`.
