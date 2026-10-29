@@ -21,9 +21,13 @@ struct Light {
     Light *next;                // 0x00
     Light *prev;                // 0x04: previous light, or the grid cell (whose first word is `next`)
     char mode;                  // 0x08: interface mode the light belongs to
-    char pad09[0x1C - 9];
+    char castsFloorLight;       // 0x09
+    short colR;                 // 0x0A
+    short colG;                 // 0x0C
+    short colB;                 // 0x0E
+    char pad10[0x1C - 0x10];
     float radius;               // 0x1C
-    char pad20[0x24 - 0x20];
+    float intensity;            // 0x20
     float worldRadius;          // 0x24: radius for world lighting (0 = unused)
     char pad28[0x30 - 0x28];
     float x;                    // 0x30
@@ -99,6 +103,7 @@ void lightGlobalCharLightScale(float scale);
 void lightSetCharLightBoost(float boost);
 void findLightsInBox_forWorld(Box box, Light **out, int max);
 void findLightsAtPoint(Point3 pos, Light **out, int max);
+unsigned lightFloorSprite(Point3 pos);
 void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale);
 void lightSetupAmbientWorld(Packet *pkt, int level);
 void lightSetupAmbientOnly(Packet *pkt);

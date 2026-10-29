@@ -402,6 +402,61 @@ void lightGlobalCharLightScale(float scale)
 }
 
 #ifdef NONMATCHING
+// 96/154 aligned, same size: loop logic is retail's (rsqrt, 0.25 for the dead second castsFloorLight test, max/min
+// clamps); float registers are numbered differently (retail: 0.25f in f8, 1.0f and 0.0f loaded inside the loop,
+// accumulators f21 = g, f22 = b, f23 = r).
+unsigned lightFloorSprite(Point3 pos)
+{
+    Light *found[32];
+    float g = 0.0f;
+    float r = 0.0f;
+    float b = 0.0f;
+    findLightsAtPoint(pos, found, 32);
+    for (int i = 0; found[i]; i++) {
+        Light *l = found[i];
+        if (!l->castsFloorLight)
+            continue;
+        Point3 *lp = (Point3 *)&l->x;
+        Point3 d;
+        Point3 *pd = &d;
+        float dx = lp->x - pos.x;
+        float dy = lp->y - pos.y;
+        float dz = lp->z - pos.z;
+        pd->x = dx;
+        d.y = dy;
+        d.z = dz;
+        float distSq = d.x * d.x + d.y * d.y + d.z * d.z;
+        float att = (l->radius * l->radius - distSq) * l->intensity;
+        if (!l->castsFloorLight)
+            att *= 0.25f;
+        att = att * (d.z * (1.0f / sqrtf(distSq)));
+        att = att > 0.0f ? att : 0.0f;
+        att = att < 1.0f ? att : 1.0f;
+        b += l->colB * att;
+        r += l->colR * att;
+        g += l->colG * att;
+    }
+    float lm = scene.dir0.z;
+    if (world)
+        lm *= worldQueryLightMap(world, pos);
+    lm = lm > 0.0f ? lm : 0.0f;
+    g += scene.colC[1] * lm;
+    r += scene.colC[0] * lm;
+    b += scene.colC[2] * lm;
+    g += scene.ambient[1];
+    r += scene.ambient[0];
+    b += scene.ambient[2];
+    g = g > 0.0f ? g : 0.0f;
+    g = g < 255.0f ? g : 255.0f;
+    r = r > 0.0f ? r : 0.0f;
+    r = r < 255.0f ? r : 255.0f;
+    b = b > 0.0f ? b : 0.0f;
+    b = b < 255.0f ? b : 255.0f;
+    return (int)r | (int)g << 8 | (int)b << 16;
+}
+#endif
+
+#ifdef NONMATCHING
 // 38/52 aligned: same stores and constants, but the scheduler orders the stores and the 1.0f/-1.0f/D_0047FCC0 loads
 // differently (retail copies 1.0f with mov.s for the loop); permuter best 710.
 void lightSetupAmbientWorld(Packet *pkt, int level)
