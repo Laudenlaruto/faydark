@@ -173,6 +173,8 @@ lightSetAmbientOffset__FPs                    src/main/light.cpp
 lightSetAmbientColor__FPs                     src/main/light.cpp
 lightDisableLocalLights__Fv                   src/main/light.cpp
 lightGlobalCharLightScale__Ff                 src/main/light.cpp
+lightSetupAmbientOnly__FP6Packet              src/main/light.cpp
+lightSetupNonDirectionalDirectional__FP6Packet src/main/light.cpp
 __16ListSafeIteratorP8ListHeadi               src/main/list.cpp
 _$_16ListSafeIterator                         src/main/list.cpp
 next__16ListSafeIterator                      src/main/list.cpp

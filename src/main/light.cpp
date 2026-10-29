@@ -333,3 +333,69 @@ void lightGlobalCharLightScale(float scale)
 {
     globalCharLightScale = scale;
 }
+
+void lightSetupAmbientOnly(Packet *pkt)
+{
+    unsigned *p = pkt->cur;
+    *p++ = 0x6C03C000;
+    p[12] = 0x14000010;
+    p[13] = 0x6D058000;
+    int r = charAmbient[0];
+    ((short *)p)[44] = r;
+    int g = charAmbient[1];
+    ((short *)p)[45] = g;
+    int b = charAmbient[2];
+    ((short *)p)[46] = b;
+    int a = charAmbient[3];
+    ((short *)p)[47] = a;
+    p[24] = 0x14000024;
+    pkt->cur = p + 25;
+    unsigned *w = p;
+    short *s = (short *)(p + 14);
+    int i = 3;
+    do {
+        i--;
+        s[0] = 0;
+        s[1] = 0;
+        s[2] = 0;
+        s[3] = 0;
+        s += 4;
+        w[0] = 0;
+        w[4] = 0;
+        w[8] = 0;
+        w++;
+    } while (i >= 0);
+}
+
+void lightSetupNonDirectionalDirectional(Packet *pkt)
+{
+    unsigned *p = pkt->cur;
+    *p++ = 0x6C03C000;
+    p[12] = 0x14000010;
+    p[13] = 0x6D058000;
+    int r = charDirect[0];
+    ((short *)p)[44] = r;
+    int g = charDirect[1];
+    ((short *)p)[45] = g;
+    int b = charDirect[2];
+    ((short *)p)[46] = b;
+    int a = charDirect[3];
+    ((short *)p)[47] = a;
+    p[24] = 0x14000024;
+    pkt->cur = p + 25;
+    unsigned *w = p;
+    short *s = (short *)(p + 14);
+    int i = 3;
+    do {
+        i--;
+        s[0] = 0;
+        s[1] = 0;
+        s[2] = 0;
+        s[3] = 0;
+        s += 4;
+        w[0] = 0;
+        w[4] = 0;
+        w[8] = 0;
+        w++;
+    } while (i >= 0);
+}

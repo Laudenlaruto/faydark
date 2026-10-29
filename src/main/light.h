@@ -26,6 +26,11 @@ struct Light {
     char pad38[0x40 - 0x38];
 };
 
+// A GS/VIF packet under construction: words are appended at `cur`.
+struct Packet {
+    unsigned *cur;              // 0x00
+};
+
 extern Light *lightGrid[];
 extern Light *offTheGrid_00486848;
 
@@ -75,5 +80,7 @@ void lightDisableLocalLights();
 void lightDisableVolumetricLighting();
 void lightGlobalCharLightScale(float scale);
 void lightSetCharLightBoost(float boost);
+void lightSetupAmbientOnly(Packet *pkt);
+void lightSetupNonDirectionalDirectional(Packet *pkt);
 
 #endif
