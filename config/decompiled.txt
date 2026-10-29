@@ -36,6 +36,7 @@ lumpSitrepMemReport__Fv                      src/main/resource.cpp
 lumpUnusedReport__Fv                         src/main/resource.cpp
 initFile__FPcPvi                             src/main/resource.cpp
 lumpFindByPrefix__FPvPc                      src/main/resource.cpp
+getAttackBonus__4itemPQ24item11description   src/main/item.cpp
 getnthPipeString__4itemPCUsiPUs              src/main/item.cpp
 getDamageRange__4itemPQ24item11descriptionPiT2 src/main/item.cpp
 getDamageMultiplier__4itemPQ24item11description src/main/item.cpp
