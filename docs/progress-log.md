@@ -2,7 +2,24 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-29 (run 16): main/Light (now partial): 0 new matches, 2 drafts
+## 2026-10-29 (run 16): Light, Cat, Trigger, textRemoveText: 4 matches, 5 drafts
+- Matched: `Cat::switchToWalk`, `Cat::switchToRun` (32-byte `AnimBlock` saved across `animResetFramestates` and
+  restored 0x80 later; the 0x124 byte is `animation.count`, writing it through the `animMode()` reference hoisted a
+  pointer, so use the member), `Trigger::msg_run` (`typeid(*o) == typeid(TriggerParams)` scan, `player[i].creature` in a
+  rotated do-while, box corners through locals; rasolve said the first z constant had to be allocated first, which
+  loading `x0,y0,x1` into locals and leaving `D_00480694` inline did), `one_at_a_time` (the header keeps an inline
+  `hashKey` for the callers, text.cpp adds the out-of-line copy retail also has).
+- Held back: `Cat::msg_run` and `Cat::setState` are exact in tools/match.py but listing either in
+  config/decompiled.txt makes tools/check.py fail with "loader image (PT_LOAD segments) differs" and 0 differing bytes
+  (each has a jump table over 0..13 whose retail table has 2 trailing zero words). Left in `#ifdef NONMATCHING` with the
+  reason; when check.py/place_data.py handle it, just list both (`msg_run__3Cat`, `setState__3Cati`). The code in
+  setState: switch with `case 6: newState = 3`, `case 8: newState = state`; msg_run needs explicit empty `case 2,4..12`
+  labels so GCC builds the table, `!= 3 && != 1 && != 7` for the turn animation test, and `== 0` first for the
+  random walk/run picks.
+- `GameObject` vtable slot 0x88 is now `objectInside(GameObject *)` (was `vfn16`); Trigger overrides it.
+- NONMATCHING drafts: `bodyUpdateMatrix` (20/109), `Trigger::Trigger` (rasolve: the min/max temporaries must be
+  allocated first), `Generator::Generator` (retail keeps &spawned in s1; `spawned` may be a ListHead), `textRemoveText`
+  63/74 (two table-address registers).
 - All 38 n8n candidates were already integrated; the upstream manifest has nothing for Light.
 - New NONMATCHING drafts: `lightSetupForCharacter` (192/308 aligned) and `lightSetupForWorld` (96/290), with the
   `Light` fields (`worldCol`, `worldDirZ`, `worldDirW`) and `PolysetHeader` added to light.h.

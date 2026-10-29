@@ -19,7 +19,7 @@ wip   main/SkillDiseaseWeapons                   16    2504
 todo  main/drawAddToList                         10    4192
 todo  main/static_initialization_and_destruction_0    2      40
 todo  main/AnimationState                        42   17816
-wip   main/textRemoveText                         5    1440
+partial main/textRemoveText                        5    1440
 todo  main/padInit                               12    3800
 todo  main/modelDrawHalo                         43   19064
 todo  main/cacheClear                            50   23600
@@ -39,14 +39,14 @@ todo  main/displayQuestInfo                      21   22184
 todo  main/hudMsgCallback                        51   25552
 todo  main/runFrontEnd                           13   10664
 todo  main/drawCharacterCallBack                 50   26776
-wip   main/Trigger                              10    2136
+partial main/Trigger                             10    2136
 todo  main/playSoundForDlg                       21    7824
 partial main/scriptGetGameState                   14    1736
 todo  main/GutChunk                              91   76456
 todo  main/CloudGiant                            12   12432
 todo  main/Demon                                  9    6432
 todo  main/LavaMonster                           14   11952
-wip   main/Cat                                  10    2992
+partial main/Cat                                 10    2992
 todo  main/Badger                                 5    3952
 todo  main/Critter                                9    6928
 wip   main/Generator                             7    1928
