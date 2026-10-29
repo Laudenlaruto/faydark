@@ -401,6 +401,98 @@ void lightGlobalCharLightScale(float scale)
     globalCharLightScale = scale;
 }
 
+#ifdef NONMATCHING
+// 38/52 aligned: same stores and constants, but the scheduler orders the stores and the 1.0f/-1.0f/D_0047FCC0 loads
+// differently (retail copies 1.0f with mov.s for the loop); permuter best 710.
+void lightSetupAmbientWorld(Packet *pkt, int level)
+{
+    unsigned *p = pkt->cur;
+    *p++ = 0x6D048000;
+    float *m = (float *)(p + 10);
+    m[20] = -1.0f;
+    p[8] = 0x1400000E;
+    p[34] = 0x14000004;
+    ((short *)p)[2] = level;
+    m[16] = D_0047FCC0;
+    ((short *)p)[0] = level;
+    ((short *)p)[1] = level;
+    ((short *)p)[3] = 0;
+    m[0] = 1.0f;
+    m[4] = 0;
+    m[8] = 0;
+    m[12] = 0;
+    pkt->cur = p + 35;
+    p[9] = 0x6C06C000;
+    short *s = (short *)(p + 2);
+    float *f = (float *)(p + 11);
+    int i = 2;
+    do {
+        i--;
+        s[0] = 0;
+        s[1] = 0;
+        s[2] = 0;
+        s[3] = 0;
+        s += 4;
+        f[0] = 1.0f;
+        f[4] = 0;
+        f[8] = 0;
+        f[12] = 0;
+        f[16] = 0;
+        f[20] = 0;
+        f++;
+    } while (i >= 0);
+}
+#endif
+
+void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale)
+{
+    unsigned *p = pkt->cur;
+    *p++ = 0x6C03C000;
+    p[12] = 0x14000010;
+    p[13] = 0x6D058000;
+    int r = charAmbient[0];
+    ((short *)p)[44] = r;
+    int g = charAmbient[1];
+    ((short *)p)[45] = g;
+    int b = charAmbient[2];
+    ((short *)p)[46] = b;
+    int a = charAmbient[3];
+    ((short *)p)[47] = a;
+    p[24] = 0x14000024;
+    pkt->cur = p + 25;
+    unsigned *w = p;
+    short *base = (short *)(p + 14);
+    short *s = base;
+    int i = 1;
+    do {
+        i--;
+        s[0] = 0;
+        s[1] = 0;
+        s[2] = 0;
+        s[3] = 0;
+        s += 4;
+        w[0] = 0;
+        w[4] = 0;
+        w[8] = 0;
+        w++;
+    } while (i >= 0);
+    base[8] = charDirect2[0];
+    ((float *)p)[2] = charDirectDir2.x;
+    base[9] = charDirect2[1];
+    ((float *)p)[6] = charDirectDir2.y;
+    base[10] = charDirect2[2];
+    ((float *)p)[10] = charDirectDir2.z;
+    base[11] = charDirect2[3];
+    ((float *)p)[3] = scene.dirA.x;
+    ((float *)p)[7] = scene.dirA.y;
+    ((float *)p)[11] = scene.dirA.z;
+    float k = worldQueryLightMap(world, pos) * scale;
+    base[12] = (int)(charDirect[0] * k);
+    base[13] = (int)(charDirect[1] * k);
+    base[14] = (int)(charDirect[2] * k);
+    base[15] = (int)(charDirect[3] * k);
+}
+
 void lightSetupAmbientOnly(Packet *pkt)
 {
     unsigned *p = pkt->cur;

@@ -43,6 +43,10 @@ struct Packet {
     unsigned *cur;              // 0x00
 };
 
+struct _worldHeader;
+extern _worldHeader *world;
+float worldQueryLightMap(_worldHeader *header, Point3 pos);
+
 extern Light *lightGrid[];
 extern Light *offTheGrid_00486848;
 
@@ -62,6 +66,7 @@ extern int disableVolumetricLighting;
 extern int interfaceMode;
 extern float globalCharLightScale;
 extern const float D_0047FCB8;
+extern const float D_0047FCC0;
 extern float charScaleR;
 extern float charScaleG;
 extern float charScaleB;
@@ -94,6 +99,8 @@ void lightGlobalCharLightScale(float scale);
 void lightSetCharLightBoost(float boost);
 void findLightsInBox_forWorld(Box box, Light **out, int max);
 void findLightsAtPoint(Point3 pos, Light **out, int max);
+void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale);
+void lightSetupAmbientWorld(Packet *pkt, int level);
 void lightSetupAmbientOnly(Packet *pkt);
 void lightSetupNonDirectionalDirectional(Packet *pkt);
 

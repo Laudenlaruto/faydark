@@ -214,7 +214,7 @@ segments:
       - [0x03D0F8, cpp, decomp/light_087]  # decompiled, see config/decompiled.txt
       - [0x03D3C0, asm, main/lightCharacterShadow]  # 3 funcs
       - [0x03DE48, cpp, decomp/light_088]  # decompiled, see config/decompiled.txt
-      - [0x03DF98, asm, main/lightSetupAmbientAndDirOnly]  # 4 funcs
+      - [0x03E160, asm, main/lightSetupAmbientWorld]  # 3 funcs
       - [0x03E6C0, cpp, decomp/light_089]  # decompiled, see config/decompiled.txt
       - [0x03E7D0, asm, main/lightSetAmbientOnly]  # 1 funcs
       - [0x03E808, cpp, decomp/light_090]  # decompiled, see config/decompiled.txt
