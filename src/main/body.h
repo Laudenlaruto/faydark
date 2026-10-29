@@ -25,9 +25,9 @@ void quaternionToMatrixT(Matrix33 *m, Quat *q);
 // Offsets known so far.
 struct _body {
     float invMass;              // 0x00
-    char pad04[0x10 - 4];
+    float invInertia[3];        // 0x04: diagonal inverse inertia, body space
     Point3 pos;                 // 0x10
-    char pad1C[0x2C - 0x1C];
+    Quat quat;                  // 0x1C
     Point3 vel;                 // 0x2C
     Point3 angMom;              // 0x38
     Matrix33 orient;            // 0x44: from the quaternion at 0x1C
@@ -36,6 +36,10 @@ struct _body {
     char pad98[0xA0 - 0x98];
 };
 
+void quatNormalize(Quat *q);
+void matTranspose(Matrix33 *out, Matrix33 *m);
+void matMul(Matrix33 *out, Matrix33 *a, Matrix33 *b);
+void bodyUpdateMatrix(_body *b);
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out);
 void bodyApplyImpulse(_body *b, Point3 p, Point3 n, float e);
 float computeDelAccel(_body *b, Point3 *p, Point3 n);

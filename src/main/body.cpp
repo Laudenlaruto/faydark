@@ -78,6 +78,59 @@ void quaternionToMatrix(float *m, Quat *q)
 #endif
 
 #ifdef NONMATCHING
+// 20/109 aligned. The quaternion-to-matrix part is quaternionToMatrixT inlined (same register numbering problem).
+// Retail also keeps &rot in s3 (one more callee-saved register), is 0x28 bytes shorter than ours, and reloads eight of
+// the nine orient entries from memory for the inertia products (only m[0] stays in a register).
+void bodyUpdateMatrix(_body *b)
+{
+    Quat *q = &b->quat;
+    Matrix33 *rot = &b->rot;
+    quatNormalize(q);
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float zs = z * s;
+    float ys = y * s;
+    float xs = x * s;
+    float zz = z * zs;
+    float yy = y * ys;
+    float xx = x * xs;
+    float wz = w * zs;
+    float xz = x * zs;
+    float yz = y * zs;
+    float wx = w * xs;
+    float xy = x * ys;
+    float wy = w * ys;
+    Matrix33 *o = &b->orient;
+    o->m[5] = yz - wx;
+    o->m[1] = xy - wz;
+    o->m[2] = xz + wy;
+    o->m[3] = xy + wz;
+    o->m[8] = 1.0f - (xx + yy);
+    o->m[0] = 1.0f - (yy + zz);
+    o->m[4] = 1.0f - (xx + zz);
+    o->m[6] = xz - wy;
+    o->m[7] = yz + wx;
+    Matrix33 wi;
+    Matrix33 ot;
+    wi.m[0] = o->m[0] * b->invInertia[0];
+    wi.m[3] = o->m[3] * b->invInertia[0];
+    wi.m[6] = o->m[6] * b->invInertia[0];
+    wi.m[1] = o->m[1] * b->invInertia[1];
+    wi.m[4] = o->m[4] * b->invInertia[1];
+    wi.m[7] = o->m[7] * b->invInertia[1];
+    wi.m[2] = o->m[2] * b->invInertia[2];
+    wi.m[5] = o->m[5] * b->invInertia[2];
+    wi.m[8] = o->m[8] * b->invInertia[2];
+    matTranspose(&ot, o);
+    matMul(rot, &wi, &ot);
+    matUntransform(&b->angVel, rot, &b->angMom);
+}
+#endif
+
+#ifdef NONMATCHING
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
 {
     Point3 r;
