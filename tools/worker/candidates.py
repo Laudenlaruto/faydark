@@ -309,6 +309,25 @@ def upstream_candidate_key(name: str) -> tuple | None:
     return complexity, info["size"], info["addr"]
 
 
+def in_scope(name: str) -> bool:
+    """The unit has a local source file and, for a method, its class declares the method there:
+    otherwise the model has no declarations to write against and its code doesn't compile."""
+    info = REPO.funcs[name]
+    src_rel = REPO.unit_src.get(info["unit"])
+    if not src_rel or not (ROOT / src_rel).is_file():
+        return False
+    qualified = info["pretty"].split("(", 1)[0].strip()
+    class_name, separator, method_name = qualified.rpartition("::")
+    if not separator:
+        return True
+    src_mtime = (ROOT / src_rel).stat().st_mtime_ns
+    cached_scope = _SCOPE_CACHE.get(src_rel)
+    if cached_scope is None or cached_scope[0] != src_mtime:
+        cached_scope = (src_mtime, declarations(src_rel))
+        _SCOPE_CACHE[src_rel] = cached_scope
+    return class_declares_method(without_comments(cached_scope[1]), class_name.rsplit("::", 1)[-1], method_name)
+
+
 def easy_candidate_key(name: str) -> tuple | None:
     """Rank small, upstream-backed tasks that have an existing local C++ scope."""
     info = REPO.funcs[name]
@@ -478,10 +497,11 @@ def tasks(q) -> list:
                 and not is_generated_metadata_function(f, i["pretty"])
                 and i["pretty"].split("(")[0] not in drafts and i["unit"] not in skip_units
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
-                and not f.startswith(("_GLOBAL_", "__static_initialization"))
-                # without a unit source there are no declarations: models then invent types and
-                # prototypes and almost never compile (585 of 636 attempts on 2026-10-29)
-                and (i["unit"] in REPO.unit_src or q.get("unscoped") in (True, "1", "true"))]
+                and not f.startswith(("_GLOBAL_", "__static_initialization"))]
+        # without the declarations a function needs, models invent types and prototypes and
+        # almost never compile (2026-10-29: 0 matches in 931 attempts outside that scope)
+        if q.get("unscoped") not in (True, "1", "true"):
+            pool = [f for f in pool if in_scope(f)]
         if mode == "upstream":
             ranked = [
                 (key, f)

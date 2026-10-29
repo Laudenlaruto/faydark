@@ -109,6 +109,7 @@ def test_task_selection_skips_generated_type_info_functions(monkeypatch):
     monkeypatch.setattr(candidates.REPO, "current", set(), raising=False)
     monkeypatch.setattr(candidates.REPO, "ambiguous", set(), raising=False)
     monkeypatch.setattr(candidates, "results", lambda: [])
+    monkeypatch.setattr(candidates, "in_scope", lambda name: True)
     monkeypatch.setattr(
         candidates, "task_for",
         lambda name, *_: {"function": name},
