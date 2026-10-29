@@ -402,6 +402,76 @@ void lightGlobalCharLightScale(float scale)
 }
 
 #ifdef NONMATCHING
+// 118/203 aligned: logic is retail's (2D length and 3D distance sqrt, 63.5f/127 scaling, 3-best selection by
+// (int)(dist^2 - r^2) << 7 | index). Retail's frame is 16 bytes bigger (an unused 16-byte local before `found`;
+// adding a dummy array makes 141/203 aligned but would be a fake), and the three best-key registers are numbered
+// t2/t1/t3 instead of t1/t2/t3.
+void lightCharacterShadow(Point3 pos, LightResult *out)
+{
+    Light *found[32];
+    Light *top[3];
+    findLightsAtPoint(pos, found, 32);
+    int b0 = 0x1000001F;
+    int b1 = 0x1000001F;
+    int b2 = 0x1000001F;
+    for (int i = 0; found[i]; i++) {
+        Light *l = found[i];
+        Point3 *lp = (Point3 *)&l->x;
+        float dx = pos.x - lp->x;
+        float dy = pos.y - lp->y;
+        float dz = pos.z - lp->z;
+        int key = (int)(dx * dx + dy * dy + dz * dz - l->radius * l->radius) << 7 | i;
+        int hi = b0 < key ? key : b0;
+        b0 = b0 < key ? b0 : key;
+        int hi2 = b1 < hi ? hi : b1;
+        b1 = b1 < hi ? b1 : hi;
+        b2 = b2 < hi2 ? b2 : hi2;
+    }
+    found[31] = 0;
+    top[0] = found[b0 & 0x1F];
+    saveBestList[0] = top[0];
+    top[1] = found[b1 & 0x1F];
+    saveBestList[1] = top[1];
+    top[2] = found[b2 & 0x1F];
+    saveBestList[2] = top[2];
+    saveValid = 1;
+    int i = 0;
+    for (; i < 3; i++) {
+        Light *l = top[i];
+        if (!l)
+            break;
+        Point3 d;
+        Point3 *pd = &d;
+        pd->x = l->x - pos.x;
+        d.y = l->y - pos.y;
+        float dz = l->z - pos.z;
+        float flat = sqrtf(d.x * d.x + d.y * d.y);
+        d.z = dz;
+        float dist = sqrtf(d.x * d.x + d.y * d.y + dz * dz);
+        if (flat > 63.5f) {
+            float s = 127.0f / flat;
+            d.y = d.y * s;
+            d.x = d.x * s;
+        } else {
+            d.x = d.x + d.x;
+            d.y = d.y + d.y;
+        }
+        float att = (l->radius - dist) / l->radius;
+        att = att > 0.0f ? att : 0.0f;
+        att = att < 1.0f ? att : 1.0f;
+        out->light[i][0] = (int)d.x;
+        out->light[i][1] = (int)d.y;
+        out->light[i][2] = (int)(att * 126.0f);
+    }
+    for (; i < 3; i++)
+        out->light[i][2] = 0;
+    out->dirX = (int)(scene.dir0.x * 127.0f);
+    out->flags = 0x18;
+    out->dirY = (int)(scene.dir0.y * 127.0f);
+}
+#endif
+
+#ifdef NONMATCHING
 // 98/160 aligned: the sqrt loop and the k select match; retail keeps 255 in a2 (`move t5,a2` per clamp) and
 // schedules the eight scale/clamp/store chains differently, mine re-loads `li 255` into t4 each time.
 void lightVU0StoppedProcessing()

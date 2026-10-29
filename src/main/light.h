@@ -54,6 +54,18 @@ float worldQueryLightMap(_worldHeader *header, Point3 pos);
 extern Light *lightGrid[];
 extern Light *offTheGrid_00486848;
 
+// The lights that shade a character: three (x, y, attenuation) byte triples, then the scene direction.
+struct LightResult {
+    signed char light[3][3];    // 0x00
+    signed char dirX;           // 0x09
+    signed char dirY;           // 0x0A
+    signed char flags;          // 0x0B
+};
+
+extern Light *saveBestList[3];
+extern int saveValid;
+void lightCharacterShadow(Point3 pos, LightResult *out);
+
 struct Matrix34;
 extern SceneLights scene;
 extern SceneLights savedScene;
