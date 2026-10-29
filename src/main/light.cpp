@@ -402,6 +402,55 @@ void lightGlobalCharLightScale(float scale)
 }
 
 #ifdef NONMATCHING
+// 98/160 aligned: the sqrt loop and the k select match; retail keeps 255 in a2 (`move t5,a2` per clamp) and
+// schedules the eight scale/clamp/store chains differently, mine re-loads `li 255` into t4 each time.
+void lightVU0StoppedProcessing()
+{
+    float lens[4];
+    lightResetOptionalParams();
+    float v = (float)(scene.pad34 + 0x800000);
+    float *vu0a = (float *)0x1100FFC0;
+    vu0a[3] = D_0047FCBC;
+    vu0a[2] = v;
+    vu0a[0] = v;
+    vu0a[1] = v;
+    float *vu0b = (float *)0x1100FFD0;
+    vu0b[3] = 8388608.0f;
+    vu0b[0] = 8388608.0f;
+    vu0b[1] = 8388608.0f;
+    vu0b[2] = 8388608.0f;
+    *(float *)(0x11010000 - 0x54) = worldCameraPos.z * 0.25f;
+    float *m = worldCharViewMatrix;
+    for (int i = 0; i < 4; i++)
+        lens[i] = sqrtf(m[i] * m[i] + m[i + 4] * m[i + 4] + m[i + 8] * m[i + 8]);
+    float k = globalCharLightScale;
+    if (interfaceMode)
+        k = 1.0f;
+    int c;
+#define SCALE_BYTE(dst, src)       \
+    {                              \
+        int v = (int)(k * (src));  \
+        c = 255;                   \
+        if (v < 256)               \
+            c = v;                 \
+        if (c < 0)                 \
+            c = 0;                 \
+        dst = c;                   \
+    }
+    SCALE_BYTE(scene.colA[0], scene.colC[0]);
+    SCALE_BYTE(scene.colA[1], scene.colC[1]);
+    SCALE_BYTE(scene.colA[2], scene.colC[2]);
+    SCALE_BYTE(scene.colA[3], scene.colC[3]);
+    SCALE_BYTE(scene.colB[0], scene.ambient[0]);
+    SCALE_BYTE(scene.colB[1], scene.ambient[1]);
+    SCALE_BYTE(scene.colB[2], scene.ambient[2]);
+    SCALE_BYTE(scene.colB[3], scene.ambient[3]);
+#undef SCALE_BYTE
+    lightResetOptionalParams();
+}
+#endif
+
+#ifdef NONMATCHING
 // 96/154 aligned, same size: loop logic is retail's (rsqrt, 0.25 for the dead second castsFloorLight test, max/min
 // clamps); float registers are numbered differently (retail: 0.25f in f8, 1.0f and 0.0f loaded inside the loop,
 // accumulators f21 = g, f22 = b, f23 = r).
