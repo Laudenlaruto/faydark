@@ -642,10 +642,12 @@ void Creature::runStandardGlow()
 }
 
 #ifdef NONMATCHING
-// 568/679 aligned, 0xa98 vs 0xa9c bytes. Open: callee-saved numbering (retail: &pos s7, model fp, animation s6;
-// here s6/s7/s8), the 64-bit tests of 0x88/0x90 (retail loads 0x90 once with ld and again with lwu), the six
-// D_0047FB78.. scale loads that GCC hoists out of the 14-pass loop here but retail loads inside it, and the
-// loop's own counter/flag registers. The 14-pass loop (the body does not depend on k) is guessed.
+// 597/679 aligned, 0xa98 vs 0xa9c bytes. Open: the 64-bit tests of 0x88/0x90 (retail loads 0x90 once with ld and
+// again with lwu), the six D_0047FB78.. scale loads that GCC hoists out of the 14-pass loop here but retail loads
+// inside it, the register of height*0.5 (f0 in retail), the loop counter/flag registers of the light-tag loop,
+// and 12 bytes of frame between the sscanf ints and the spill slots (retail spills a2/a3 at 0x154/0x158).
+// The 14-pass loop (the body does not depend on k) is guessed. Writing `(AnimationState *)animation` at each use
+// instead of a local pointer fixed the callee-saved numbering (568 -> 597).
 _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader *extra)
 {
     static short flashColor[4] = {-1, 0xFF, 0, 0xFF};      // flashColor.1092
@@ -660,21 +662,21 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     }
     matMakeTransYawScale(&mat, at, heading + 0x4000, speedScale);
     Point3 drawAt;
+    float halfHeight = height * 0.5f;
     drawAt.x = at.x;
     drawAt.y = at.y;
-    drawAt.z = at.z + height * 0.5f;
+    drawAt.z = at.z + halfHeight;
     if (flags & 0x100)
         lightSetAmbientColor(flashColor);
     if (flags & 0x2000000)
         lightSetColorScale(D_0047FB6C, D_0047FB6C, D_0047FB6C);
     runStandardGlow();
-    AnimationState *anim = (AnimationState *)animation;
     Point3 sp;
     float sf;
     if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (unsigned long long)*(unsigned *)&glowB) {
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
-            modelGetShadowPos(model, anim, pos, heading, i, &sp, &sf, 0, speedScale);
+            modelGetShadowPos(model, (AnimationState *)animation, pos, heading, i, &sp, &sf, 0, speedScale);
             P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glowR, glowG, glowB, glowA,
                          haloTexture2, (short)(frameNm << 6), 3);
         }
@@ -776,13 +778,13 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     if (idx) {
         int lim = (int)(scale * 60.0f);
         if (lim >= frameNm - f0FC) {
-            fxRunCreatureGlow(this, model, anim, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
+            fxRunCreatureGlow(this, model, (AnimationState *)animation, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
                               c0, c1, 0, scale, offset);
         } else if (lim >= timers[idx]) {
-            fxRunCreatureGlow(this, model, anim, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
+            fxRunCreatureGlow(this, model, (AnimationState *)animation, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
                               c0, c1, 2, scale, offset);
         } else {
-            fxRunCreatureGlow(this, model, anim, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
+            fxRunCreatureGlow(this, model, (AnimationState *)animation, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
                               c0, c1, 1, scale, offset);
         }
     }
@@ -802,9 +804,9 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     _drawRecord *rec = 0;
     if (!(flags64 & 0x200000)) {
         if (extra)
-            rec = modelDrawShadow(extra, 1, &mat, anim, 0);
+            rec = modelDrawShadow(extra, 1, &mat, (AnimationState *)animation, 0);
         else
-            rec = modelDrawShadow(model, 1, &mat, anim, 0);
+            rec = modelDrawShadow(model, 1, &mat, (AnimationState *)animation, 0);
     }
     if (flags64 & 0x40000000) {
         char **name = lname;
@@ -826,7 +828,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
             secondary = 0;
         }
     }
-    rec = modelDraw(model, texture, 1, drawAt, &mat, anim, activeChunks, rec, 0);
+    rec = modelDraw(model, texture, 1, drawAt, &mat, (AnimationState *)animation, activeChunks, rec, 0);
     lightResetOptionalParams();
     flags &= ~0x100;
     return rec;
