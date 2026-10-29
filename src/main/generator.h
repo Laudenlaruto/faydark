@@ -4,6 +4,11 @@
 
 #include "creature.h"
 
+// The list a generator keeps its spawned objects in; unlike the plain ListHead it starts out empty.
+struct SpawnList : ListHead {
+    SpawnList() { first = 0; }
+};
+
 class Generator : public Creature {
 public:
     char *spawnName;            // 0x3C0: name of the object to create
@@ -12,7 +17,7 @@ public:
     int f3CC;                   // 0x3CC: 4 at construction
     int saved;                  // 0x3D0
     int spawnFlags;             // 0x3D4: bit 0 = spawn on trigger, bit 1 = radius trigger
-    int spawned;                // 0x3D8
+    SpawnList spawned;          // 0x3D8: objects created by this generator (msg_run: listDestroy, listOnewayLink)
 
     Generator(Point3 pos, short heading, char **tags);
     void msg_trigger(int id);
