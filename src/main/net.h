@@ -21,7 +21,9 @@ struct NetPartner {
     char pad000[0x24AC];
     unsigned char sendBuf[0x2000];  // 0x24AC: ring buffer of outgoing messages (id, length, bytes)
     int sendHead;               // 0x44AC: write position in sendBuf
-    char pad44B0[0x44D0 - 0x44B0];
+    char pad44B0[0x44C0 - 0x44B0];
+    int peerFrame;              // 0x44C0: last frame the partner reported
+    char pad44C4[0x44D0 - 0x44C4];
     int contact;                // 0x44D0
     char isLocal;               // 0x44D4
     char disconnected;          // 0x44D5

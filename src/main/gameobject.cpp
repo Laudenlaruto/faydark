@@ -64,6 +64,33 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
     }
 }
 
+extern int engineDisplayDisable;
+void netGameStep(bool a, bool b);
+int engineSyncVBlank(void);
+
+void netWaitForPeersToCatchUp()
+{
+    int tries = 0;
+    engineDisplayDisable = 3;
+    for (;;) {
+        int behind = 0;
+        for (int i = 0; i < nmPartners; i++) {
+            if (partners[i].isLocal)
+                continue;
+            if (partners[i].disconnected)
+                continue;
+            if (partners[i].peerFrame < trueNetFrameNm)
+                behind = 1;
+        }
+        if (!behind)
+            break;
+        if (tries++ >= 0x79)
+            break;
+        netGameStep(true, true);
+        engineSyncVBlank();
+    }
+}
+
 int netRegisterMessageHandler(NetHandler handler)
 {
     int i;
