@@ -414,8 +414,6 @@ void creature::wakeMonsters()
     objectIterateRunLists(wakeMonster);
 }
 
-void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
-
 int creature::numInRegion(Point3 p, float r)
 {
     GameObject *list[128];
@@ -1641,6 +1639,146 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
     return result;
 }
 
+
+extern const char D_00460830[];  // "foly_wtrsplash_sml%d.anm"
+extern const char D_00483800[];  // "fx.lmp"
+extern const float D_0047FC24, D_0047FC28, D_0047FC2C, D_0047FC30, D_0047FC34, D_0047FC38, D_0047FC3C, D_0047FC40,
+    D_0047FC44;
+
+#ifdef NONMATCHING
+// First draft: 239/418 aligned, 0x654 vs 0x698, same frame; the object-overlap loop (flag tests, push) is the
+// least certain part.
+// Moves the creature by `delta` (plus its velocity): water splashes, collision with the world and with other
+// objects (pushing apart, standing on top), gravity. Returns bit 1 when the world was hit, 2 when objects were,
+// 4 when it landed.
+int Creature::move2(Point3 delta)
+{
+    if (processing & 8)
+        return 0;
+    delta.x += vel.x * 60.0f;
+    delta.y += vel.y * 60.0f;
+    heading += turnRate;
+    if (stateTimer) {
+        Point3 stop;
+        stop.x = 0.0f;
+        stop.y = 0.0f;
+        stop.z = 0.0f;
+        delta = stop;
+    }
+    Point2 none;
+    none.x = 0.0f;
+    none.y = 0.0f;
+    velX = delta.x;
+    velY = delta.y;
+    vel = none;
+    turnRate = 0;
+    Point3 *at = &pos;
+    if (flags64 & 0x100000) {
+        quiet = 0;
+    } else if (quiet) {
+        int wet = 1;
+        if (moveSpeed < D_0047FC24) {
+            if (!(frameNm & 0xF))
+                wet = worldPerturbWater(world, *at, 300.0f, 12.0f);
+        } else
+            wet = worldPerturbWater(world, *at, 300.0f, 12.0f);
+        if (!wet)
+            quiet = 0;
+    } else if (!((frameNm ^ frameSlot) & 7)) {
+        if (worldCheckForWater(world, *at, 12.0f, 0)) {
+            char name[80];
+            quiet = 1;
+            eRand();
+            sprintf(name, D_00460830, 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00483800, name), this, D_0047FC28);
+            worldPerturbWater(world, *at, D_0047FC2C, 24.0f);
+        }
+    }
+    int result = 0;
+    delta.x *= D_0047FC30;
+    delta.y *= D_0047FC30;
+    delta.z *= D_0047FC30;
+    float eps = D_0047FC34;
+    float top = D_0047FC38;
+    Point3 hit;
+    if (delta.x * delta.x + delta.y * delta.y > eps) {
+        result = objectMoveWithWorldCollision(at, delta, radius, 3, &hit) != 0;
+        objectUpdateInGrid(this);
+    }
+    Point3 lo, hi;
+    GameObject *near[17];
+    lo.x = pos.x - radius;
+    lo.y = pos.y - radius;
+    lo.z = pos.z - 1000.0f;
+    hi.x = pos.x + radius;
+    hi.y = pos.y + radius;
+    hi.z = pos.z + 1000.0f;
+    objectFindInBox(lo, hi, near, 16);
+    GameObject *touched[17];
+    int n = 0;
+    float headZ = pos.z + height;
+    for (int i = 0; near[i]; i++) {
+        GameObject *o = near[i];
+        if (o->flags & 1)
+            continue;
+        if (o == this)
+            continue;
+        float dx = pos.x - o->pos.x;
+        float dy = pos.y - o->pos.y;
+        float dist = sqrtf(dx * dx + dy * dy);
+        if (!(dist + eps < radius + o->radius))
+            continue;
+        bool pushed = false;
+        if ((o->flags | flags) & 0x10) {
+            float oz = o->pos.z;
+            if (headZ < oz + 3.0f)
+                continue;
+            float oTop = oz + o->height;
+            if (oTop < pos.z)
+                continue;
+            if (oTop - pos.z < 5.0f) {
+                if (!(o->flags & 0x200) && !(flags & 0x400)) {
+                    if (top < oTop)
+                        top = oTop;
+                    continue;
+                }
+                pushed = true;
+            }
+        }
+        if (!pushed && !(o->flags & 0x200) && !(flags & 0x401) && fabsf(dist) > eps) {
+            Point3 push;
+            float scale = (radius + o->radius - dist) / dist;
+            push.x = dx * scale;
+            push.y = dy * scale;
+            push.z = 0.0f;
+            objectMoveWithWorldCollision(at, push, radius, 3, 0);
+            objectUpdateInGrid(this);
+        }
+        result |= 2;
+        o->msg_collision(this);
+        touched[n++] = o;
+    }
+    touched[n] = 0;
+    float ground = worldFindStandHeight(world, pos, radius);
+    if (ground < top)
+        ground = top;
+    float vz = f30 - D_0047FC3C;
+    pos.z += vz * D_0047FC40;
+    f30 = vz;
+    if (pos.z - D_0047FC44 <= ground) {
+        pos.z = ground;
+        if (vz < 0.0f) {
+            f30 = 0.0f;
+            result |= 4;
+        }
+    }
+    if (result & 1)
+        msg_collisionWorld(hit);
+    if (result & 2)
+        msg_moveCollision(touched);
+    return result;
+}
+#endif
 
 extern const float D_0047FC48, D_0047FC4C;
 
