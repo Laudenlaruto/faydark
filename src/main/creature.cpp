@@ -1,4 +1,5 @@
 #include "creature.h"
+#include "monsters.h"
 
 void Creature::initMiniboss()
 {
@@ -1291,6 +1292,60 @@ void Creature::setParameters(float hpScale, float p1, float p2, float p3, float 
     if (findTagInt((char *)D_004837B8, 0))
         hitPoints = 0.0f;
 }
+
+// What a boss leaves behind: the regular drop, two guaranteed ones, and one per player.
+// (a macro: retail passes the one copy of `pos` to every call, an inline function would copy it again)
+#define bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, gold1, quality1, gold2, quality2, quality3)       \
+    {                                                                                                            \
+        item::dropTreasure(pos, angle, p0, p1, p2, p3, p4, p5, kind, 0);                                         \
+        item::dropTreasure(pos, angle, p0, p1, gold1, 1.0f, quality1, 1.0f, 0, 0);                               \
+        item::dropTreasure(pos, angle, p0, p1, gold2, 1.0f, quality2, 1.0f, 0, 0);                               \
+        for (int i = 0; i < nmPlayers; i++)                                                                      \
+            item::dropTreasure(pos, angle, p0, p1, 0.0f, 0.0f, quality3, 1.0f, 0, 1);                            \
+    }
+
+// Bosses leave a bigger pile (retail has a separate copy of it in every typeid arm); everything else drops
+// what the caller asked for, scaled up for minibosses (flags64 bit 0) and glowing ones.
+void Creature::dropTreasure(Point3 pos, int angle, float p0, float p1, float p2, float p3, float p4, float p5,
+                            char *kind)
+{
+    if (flags64 & 0x100000000LL)
+        return;
+    if (typeid(*this) == typeid(SuperOrc))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(SpiderQueen))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(AntQueen))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(UndeadKnight))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(VampireLord))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(Arenabeast))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(SeaMonster) && (int)(flags64 & 1))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(CloudGiant) && ((CloudGiant *)this)->phase)
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(Minion))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(MummyKing))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 4.0f, 6.0f, 5.0f, 7.0f, 8.0f)
+    else if (typeid(*this) == typeid(Innoruuk))
+        bossTreasure(pos, angle, kind, p0, p1, p2, p3, p4, p5, 15.0f, 7.0f, 20.0f, 8.0f, 9.0f)
+    else {
+        if ((int)(flags64 & 1)) {
+            p2 *= 5.0f;
+            p4 *= 7.0f;
+        }
+        if (glowType) {
+            p2 *= 3.0f;
+            p4 *= 3.0f;
+        }
+        item::dropTreasure(pos, angle, p0, p1, p2, p3, p4, p5, kind, 0);
+    }
+}
+#undef bossTreasure
 
 extern const float D_0047FBC0, D_0047FBC4;
 

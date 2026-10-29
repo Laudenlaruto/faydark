@@ -296,6 +296,7 @@ public:
     void setParameters(float hpScale, float p1, float p2, float p3, float p4, int rollHp);
     int getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode);
     void creatureSlamEffect(Creature *other, int anim);
+    void dropTreasure(Point3 pos, int angle, float p0, float p1, float p2, float p3, float p4, float p5, char *kind);
 };
 
 // An object that stands for another one: with flag 0x80 its 0x4C field is the node of the real target.
@@ -317,6 +318,7 @@ public:
 };
 class Innoruuk : public Creature {};
 class Minion : public Creature {};
+class SuperOrc : public Creature {};
 class MummyKing : public Creature {};
 class SpiderQueen : public Creature {};
 class UndeadKnight : public Creature {};
