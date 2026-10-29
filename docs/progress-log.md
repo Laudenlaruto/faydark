@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 12): main/Creature (wip), no new matches
+- Candidates: all 38 already integrated. Upstream manifest entries for the unit: the `Creature::Creature` file is
+  an unrelated function (colour blend, wrong address), `~Creature` confirms the structure below, `creatureBossHPScale`
+  was already a known fake.
+- `~Creature` (not written): upstream and the asm agree on the order spells loop, `listDestroy(spells)`,
+  `~FxCreatureState(2)`, `listDestroy(hurtBy)`, `listDestroy(enemies)`, `~AnimationState(0)`, `~GameObject(0)`.
+  A scratch class (GCC 2.96) shows flag 2 for member destructors and flag 0 for *base* classes in that order, so
+  AnimationState looks like a base class of an intermediate class, not a member (a base at 0x120 would need a
+  `GameObject -> X(0x4C..0x120) -> Creature` split). Not attempted: it reshapes creature.h.
+- The two static-initialiser functions (`__static_initialization_and_destruction_0_001127B0` with the two
+  `ParticleDef`s) still have no build support (symbol carries the address suffix).
+- `Creature::Creature`: 205 -> 210/213 aligned. Writing `speedScale = 1.0f` after `fE4`/`damageTaken` gives retail's
+  $f0 = zero, $f1 = one, but the three stores come out 192,224,228 instead of 224,228,192; no source order gives both.
+- `Creature::turnToFace`: 40 -> 42/93 aligned (`D_0047FB90 * turnSpeed`, `h = heading` kept); the `c1 0x10044` in
+  its asm is the folded-away `sqrt.s`, so `sqrtf(D_0047FB98)` stays.
+
 ## 2026-10-29 (run 11): main/Creature (wip), no new matches
 - Candidates: all 38 files in `build/candidates/matched/` were already in decompiled.txt.
 - Tidied the two farm matches (`pathIsClearForRadius`, `msg_save`) to repo style with real comments.

@@ -86,15 +86,17 @@ void setDirLight(short az, short el, short r, short g, short b, float flicker, b
 #endif
 
 #ifdef NONMATCHING
-// 34/93: same instructions, but retail keeps -maxTurn in a3 and turnVel in a1 (untruncated) and
-// evaluates sqrtf(D_0047FB98) after the first cvt.s.w; ours allocates v0/v1/a0 differently.
+// 35/93 (aligned 42), same size: `D_0047FB90 * turnSpeed` and keeping `h = heading` in a register fixed $f0 and a2.
+// Retail keeps -maxTurn in a3 and turnVel in a1 (untruncated) and loads turnVel after the first cvt.s.w;
+// ours loads it early and allocates v0/v1/a0 differently (a swapped addend order made it worse).
 int Creature::turnToFace(int what, Point3 target)
 {
-    int maxTurn = (int)(turnSpeed * D_0047FB90);
+    int maxTurn = (int)(D_0047FB90 * turnSpeed);
     int ang = iatan2(target.y - pos.y, target.x - pos.x);
     if (what == 1)
         ang += 0x8000;
-    short diff = ang - heading;
+    int h = (unsigned short)heading;
+    short diff = ang - h;
     int t = (unsigned short)turnVel + (int)(diff * D_0047FB94);
     t -= (int)(sqrtf(D_0047FB98) * (short)t);
     turnVel = t;
@@ -103,9 +105,9 @@ int Creature::turnToFace(int what, Point3 target)
     else if ((short)t < -maxTurn)
         turnVel = -maxTurn;
     if ((unsigned char)(slowPct - 1) < 60)
-        heading += (int)(turnVel * ((60 - slowPct) * D_0047FB9C));
+        heading = h + (int)(turnVel * ((60 - slowPct) * D_0047FB9C));
     else
-        heading += turnVel;
+        heading = h + (unsigned short)turnVel;
 }
 #endif
 
@@ -1089,10 +1091,9 @@ extern signed char cutMode;
 void objectRemoveFromGrid(GameObject *o);
 
 #ifdef NONMATCHING
-// 205/213 aligned, same size: the only difference is that retail gives the shared float zero $f0 and 1.0f $f1 (we
-// have them the other way round). rasolve says `zero` must be allocated first (exact); with speedScale = 1.0f
-// written after the two zero stores the registers come out right but then the three stores are emitted as
-// 228,224,192 instead of retail's 224,228,192. The store order here is the one that fixes the emission order.
+// 210/213 aligned, same size: with speedScale = 1.0f written last (after fE4, damageTaken) the float registers are
+// retail's ($f0 zero, $f1 one) but the three stores are emitted as 192,224,228 instead of retail's 224,228,192.
+// Writing speedScale first gives retail's store order but swaps $f0/$f1 (205/213). No order gives both.
 Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) : GameObject(p, res, tags)
 {
     float zero = 0.0f;
@@ -1104,9 +1105,9 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) :
     enemies.first = 0;
     hurtBy.first = 0;
     home = p;
-    speedScale = 1.0f;
-    damageTaken = zero;
     fE4 = zero;
+    damageTaken = zero;
+    speedScale = 1.0f;
     flags |= 0x20;
     heading = h;
     spells.first = 0;
