@@ -1,6 +1,28 @@
 // Trigger (main/Trigger).
 #include "trigger.h"
 
+#ifdef NONMATCHING
+// 54/64 aligned: only the float registers/operand order of the min/max pairs and where the script store lands differ
+// (retail: pos.x in $f1, pos.y in $f0, min.s/max.s with pos first).
+Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
+{
+    float w = findTagInt((char *)D_00484FD8, 0);
+    float h = -findTagInt((char *)D_00484FE0, 0);
+    flags = 3;
+    script = findTagString((char *)D_00484FE8, 0);
+    float py = this->pos.y;
+    float px = this->pos.x;
+    float x2 = px + w;
+    float y2 = py + h;
+    minX = px < x2 ? px : x2;
+    minY = py < y2 ? py : y2;
+    maxX = px > x2 ? px : x2;
+    maxY = py > y2 ? py : y2;
+    objectAddToMediumRunList(this);
+    activator = -1;
+}
+#endif
+
 int Trigger::objectInside(GameObject *o)
 {
     int inside = 0;
@@ -32,6 +54,11 @@ int Trigger::msg_load(char * buf) {
     return buf - start;
 }
 
+
+TriggerParams::TriggerParams(Point3 pos, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 0x100003;
+}
 
 void TriggerParams::msg_trigger(int on)
 {

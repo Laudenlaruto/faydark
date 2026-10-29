@@ -18,6 +18,7 @@ public:
     int activator;              // 0x68: index of the player inside, -1 none
     TriggerParams *params;      // 0x6C
 
+    Trigger(Point3 pos, char **tags);
     int objectInside(GameObject *o);
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -28,6 +29,7 @@ class TriggerParams : public GameObject {
 public:
     Trigger *owner;             // 0x4C
 
+    TriggerParams(Point3 pos, char **tags);
     void msg_trigger(int on);
 };
 
@@ -47,6 +49,11 @@ extern const char D_00484FB8[];  // "message"
 extern const char D_0046CD80[];  // "lockMessage"
 
 void objectDoMyActions(GameObject *o, int on);
+void objectAddToMediumRunList(GameObject *o);
+
+extern const char D_00484FD8[];  // "w"
+extern const char D_00484FE0[];  // "h"
+extern const char D_00484FE8[];  // "t"
 
 extern const char D_00484FC0[];  // "action"
 extern const char D_00484FC8[];  // "offOnly"
