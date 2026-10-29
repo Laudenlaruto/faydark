@@ -858,10 +858,8 @@ static inline float probePath(Creature *c, Point3 from, short ang, float dist)
     return best;
 }
 
-#ifdef NONMATCHING
-// 175/267 identical, 262/267 aligned, 0x428 vs 0x42c: the second probe's result goes through $f0 in retail
-// (`mov.s $f0,$f22` before the compare with the first probe's value), ours compares $f22 directly; the probes are
-// pathIsClear expanded inline (by-value Point3 copy + local copy give retail's three stack frames each).
+// The probes are pathIsClear expanded inline (by-value Point3 copy + local copy give retail's three stack frames
+// each); the third probe's value goes through `r` as in pathIsClearForRadius.
 // The ang that leaves the longest clear run: tries up to 32 headings in steps of 0x800 (direction chosen by `dir`),
 // sweeping from the point and from points a body radius to either side.
 short Creature::findClearPath(Point3 from, short ang, char dir, float scale)
@@ -887,8 +885,9 @@ short Creature::findClearPath(Point3 from, short ang, char dir, float scale)
                 m = r;
             if (bestHit < m) {
                 float r3 = probePath(this, right, ang, scale * radius);
-                if (r3 < m)
-                    m = r3;
+                r = r3;
+                if (r < m)
+                    m = r;
                 if (bestHit < m) {
                     bestHit = m;
                     bestAng = ang;
@@ -901,7 +900,6 @@ short Creature::findClearPath(Point3 from, short ang, char dir, float scale)
     }
     return bestAng;
 }
-#endif
 
 int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los)
 {
