@@ -2,6 +2,7 @@
 # Only list functions that match byte-for-byte (tools/match.py); `ninja` verifies.
 __11ResourceMapPcT1                          src/main/resource.cpp
 one_at_a_time__FPci                          src/main/text.cpp
+msg_run__7Trigger                            src/main/trigger.cpp
 cdCheckForFileInCurrentLayer__FPc            src/main/resource.cpp
 cdClear__Fv                                  src/main/resource.cpp
 convertEnd__Fi                               src/main/stubs12.cpp

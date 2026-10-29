@@ -475,8 +475,8 @@ segments:
       - [0x0D12B0, cpp, decomp/stubs2_226]  # decompiled, see config/decompiled.txt
       - [0x0D12B8, asm, main/GLOBAL_I_playerStartPos]  # 1 funcs
       - [0x0D12D8, cpp, decomp/trigger_227]  # decompiled, see config/decompiled.txt
-      - [0x0D1470, asm, main/Trigger]  # 2 funcs
-      - [0x0D1850, cpp, decomp/trigger_228]  # decompiled, see config/decompiled.txt
+      - [0x0D1470, asm, main/Trigger]  # 1 funcs
+      - [0x0D1570, cpp, decomp/trigger_228]  # decompiled, see config/decompiled.txt
       - [0x0D1B30, asm, main/playSoundForDlg]  # 9 funcs
       - [0x0D3808, cpp, decomp/stubs8_229]  # decompiled, see config/decompiled.txt
       - [0x0D3830, asm, main/DLG_Clear]  # 1 funcs

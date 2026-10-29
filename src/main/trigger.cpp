@@ -43,10 +43,9 @@ Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 }
 #endif
 
-#ifdef NONMATCHING
-// 130/181 identical, 156/186 aligned (0x2f4 vs 0x2e0 bytes). Left: the float registers of the lo/hi box fill (retail
-// loads minX, minY, maxX, D, maxY, D in one order, ours another), the player walk (retail keeps a pointer to
-// player[i].creature, 0x5570 pre-added, and steps it by 0x5DB0), and the final needScriptHit/timeout branches.
+// Once, finds the TriggerParams partner placed in the zone; then every frame tests the players against the zone and
+// runs the script (or "not<script>") when the state flips. The box corners go through locals so the float registers
+// come out like retail's (rasolve: the first z constant had to be allocated first).
 void Trigger::msg_run()
 {
     int who = 0;
@@ -56,18 +55,22 @@ void Trigger::msg_run()
         Point3 hi;
         Point3 *plo = &lo;
         Point3 *phi = &hi;
+        float x0 = minX;
+        float y0 = minY;
+        float x1 = maxX;
         scanned = 1;
-        plo->x = minX;
-        lo.y = minY;
+        float y1 = maxY;
+        plo->x = x0;
+        lo.y = y0;
         lo.z = D_00480694;
-        phi->x = maxX;
-        hi.y = maxY;
+        phi->x = x1;
+        hi.y = y1;
         hi.z = D_00480698;
         objectFindInBox(lo, hi, found, 0x80);
         for (int i = 0; found[i]; i++) {
             if (typeid(*found[i]) == typeid(TriggerParams)) {
-                ((TriggerParams *)found[i])->owner = this;
                 params = (TriggerParams *)found[i];
+                ((TriggerParams *)found[i])->owner = this;
                 break;
             }
         }
@@ -77,13 +80,11 @@ void Trigger::msg_run()
         return;
     }
     activator = -1;
-    int inside = 0;
-    PlayerGold *pl = player;
     int i = 0;
+    int inside = 0;
     if (nmPlayers > 0) {
         do {
-            GameObject *p = pl->creature;
-            pl++;
+            GameObject *p = player[i].creature;
             if (p && objectInside(p)) {
                 who = i;
                 inside = 1;
@@ -127,20 +128,15 @@ void Trigger::msg_run()
             return;
         }
         delay = params->findTagInt((char *)D_00485000, 0) << 2;
-        state = 0;
     } else {
-        if (!params->findTagInt((char *)D_0046CD90, 0)) {
-            delay = -1;
+        if (params->findTagInt((char *)D_0046CD90, 0) && result == 0) {
             state = 0;
-        } else if (result == 0) {
-            state = 0;
-        } else {
-            delay = -1;
-            state = 0;
+            return;
         }
+        delay = -1;
     }
+    state = 0;
 }
-#endif
 
 int Trigger::objectInside(GameObject *o)
 {
