@@ -991,25 +991,32 @@ int Creature::objectIsCrowded(GameObject *o, float zoneRadius, float step, int s
 }
 #endif
 
-#ifdef NONMATCHING
-// 63/77: with lo/hi filled through inline helpers (pointers into the frame, so `where` is reloaded like retail)
-// only the load/store schedule of the six float ops differs (retail loads where.x/y first, z later, and
-// stores lo.z after hi's loads).
+// The box is filled like numInRegion's: x and y through pointers, z last.
 void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
 {
     GameObject *list[128];
     Point3 lo, hi;
-    pointSubFTo(&lo, where, radius);
-    pointAddFTo(&hi, where, radius);
+    Point3 *plo = &lo, *phi = &hi;
+    float lx = where.x - radius;
+    float ly = where.y - radius;
+    float lz = where.z - radius;
+    plo->x = lx;
+    plo->y = ly;
+    float hx = where.x + radius;
+    float hy = where.y + radius;
+    float hz = where.z + radius;
+    lo.z = lz;
+    phi->x = hx;
+    phi->y = hy;
+    hi.z = hz;
     objectFindInBox(lo, hi, list, 128);
     for (int i = 0; list[i]; i++)
         list[i]->msg_alert(kind, radius, where, who);
 }
-#endif
 
 #ifdef NONMATCHING
-// 24/54: same control flow; retail keeps the new route index and its x in separate registers (v1) and the
-// cvt/stores in x-then-y order with `this` copied to t1, ours reloads route[routeIndex].
+// 32/54 aligned, 0xd0 vs 0xd8: same control flow and the x value is now kept in a register like retail; retail
+// copies `this` to t1 up front and hoists this+4 (the route base) into a3, and stores y first.
 int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode)
 {
     if (!out)
@@ -1017,13 +1024,15 @@ int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, f
     int found = 0;
     out->x = -1.0f;
     out->y = -1.0f;
-    if (routeIndex < 16) {
-        if (route[routeIndex].x == -1 || ++routeIndex == 16 || route[routeIndex].x == -1) {
+    int idx = routeIndex;
+    if (idx < 16) {
+        int x;
+        if (route[idx].x == -1 || (routeIndex = idx + 1) == 16 || (x = route[idx + 1].x) == -1) {
             plotRoute(target, closeRadius, shootRadius, mode);
         } else {
             found = 1;
-            out->x = route[routeIndex].x;
-            out->y = route[routeIndex].y;
+            out->x = x;
+            out->y = route[idx + 1].y;
         }
     }
     return found;

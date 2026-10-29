@@ -353,18 +353,6 @@ inline float distSq(const Point3 *a, const Point3 *b)
     float dz = a->z - b->z;
     return dx * dx + dy * dy + dz * dz;
 }
-inline void pointSubFTo(Point3 *r, const Point3 &a, float d)
-{
-    r->z = a.z - d;
-    r->y = a.y - d;
-    r->x = a.x - d;
-}
-inline void pointAddFTo(Point3 *r, const Point3 &a, float d)
-{
-    r->x = a.x + d;
-    r->y = a.y + d;
-    r->z = a.z + d;
-}
 int iatan2(float y, float x);
 float icos(int a);
 float isin(int a);

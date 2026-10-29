@@ -132,6 +132,7 @@ ISeeDeadPeople__8Creaturef                    src/main/creature.cpp
 getClosestLivingPlayer__FG6Point3f            src/main/creature.cpp
 isBoss__FP10GameObject                        src/main/creature.cpp
 dropTreasure__8CreatureG6Point3iffffffPc      src/main/creature.cpp
+sendAlertMessage__FifG6Point3P10GameObject    src/main/creature.cpp
 runStandardGlow__8Creature              src/main/creature.cpp
 msg_hurt__8CreaturefP10GameObjecti      src/main/creature.cpp
 runSpells__8CreatureG6Point3            src/main/creature.cpp
