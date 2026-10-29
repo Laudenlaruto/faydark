@@ -196,7 +196,10 @@ public:
     int routeIndex;             // 0x2C4
     int routeRetryFrame;        // 0x2C8: persue2 re-plans the route when the frame counter passes it
     int routeCount;             // 0x2CC
-    char pad2D0[0x2E8 - 0x2D0];
+    Point3 lastPos;             // 0x2D0: where the creature last made progress (steerAndRouteToPosition)
+    int lastMoveFrame;          // 0x2DC: frame of that progress
+    int routeSideFlag;          // 0x2E0: set when the straight path was blocked at the last stuck check
+    int stuckCheckFrame;        // 0x2E4: next frame at which being stuck is re-evaluated
     int hurtFlags;              // 0x2E8: kinds of damage received
     short hurtDir;              // 0x2EC: direction the last hit came from
     char pad2EE[2];
@@ -369,6 +372,7 @@ void lightSetPrimaryDirectional(Point3 dir, short *color);
 void lightSetSecondaryDirectional(Point3 dir, short *color);
 void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary);
 float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
+Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found);
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
                               GameObject **hit, int mask, int flags);
 extern const float D_0047FB90;

@@ -1642,6 +1642,108 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
 }
 
 
+extern const float D_0047FC48, D_0047FC4C;
+
+#ifdef NONMATCHING
+// 342/389 aligned, 0x618 vs 0x624, frame 0x100 vs 0x110: same opening problem as steerToPosition (retail
+// presets $v0 = 1 for the shared `return 1` exit before the distance maths and computes d through a hoisted
+// pointer); the rest of the control flow agrees.
+// Walk towards `target`, steering round walls and, when the straight line is blocked, following route
+// points; also notices when the creature is stuck and moves it to an empty spot. Returns 1 when already
+// there.
+int Creature::steerAndRouteToPosition(Point3 target)
+{
+    Point3 dest = target;
+    Point3 d;
+    Point3 *pd = &d;
+    Point3 *me = &pos;
+    pd->x = target.x - me->x;
+    d.y = target.y - me->y;
+    d.z = target.z - me->z;
+    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (dist < radius)
+        return 1;
+    if (!((frameNm ^ frameSlot) & 7) && dist < radius + radius) {
+        int a = iatan2(d.y, d.x) - heading;
+        a = a < 0 ? -a : a;
+        if (a >= 0x4001)
+            return 1;
+    }
+    Point3 from;
+    from.x = pos.x;
+    from.y = pos.y;
+    from.z = pos.z + 13.0f;
+    float clear = worldHitscan(world, from, d, D_0047FC48, 3);
+    if (!processing && !((frameNm ^ frameSlot) & 7)) {
+        float reach = radius + 10.0f;
+        steer = wallAndObjectSteering(this, dist > reach ? reach : dist, radius + radius, 0);
+    }
+    if (steer.x != 0.0f && steer.y != 0.0f) {
+        dest = steer;
+        dest.x = dest.x + pos.x;
+        dest.y = dest.y + pos.y;
+        dest.z = dest.z + pos.z;
+    } else {
+        if (stunStart > stuckCheckFrame) {
+            clear = 0.5f;
+            if (!routeSideFlag)
+                clear = 1.5f;
+        }
+        if (0.0f <= clear && clear <= 1.0f) {
+            dest = getCurrentRoutePoint();
+            for (int tries = 0; tries < 16; tries++) {
+                if (dest.x == -1.0f || dist2D(&dest, &pos) < radius || routeRetryFrame < frameNm) {
+                    routeRetryFrame = frameNm + 180;
+                    getNextRoutePoint(&dest, target, radius, 0.0f, 0);
+                    if (dest.x == -1.0f)
+                        break;
+                } else
+                    break;
+            }
+            if (dest.x == -1.0f)
+                dest = target;
+        }
+    }
+    int turn = (short)turnToFace(0, dest);
+    turn = turn < 0 ? -turn : turn;
+    float speed = moveSpeed;
+    if (turn >= 0x3E81) {
+        Point2 *pv = &vel;
+        speed = speed * 0.5f;
+        pv->x = pv->x * 0.5f;
+        pv->y = pv->y * 0.5f;
+    }
+    if ((unsigned char)slowPct - 1 < 0x3C)
+        speed = speed * ((float)(0x3C - slowPct) * D_0047FC4C);
+    Point3 mv;
+    float vx = icos(heading) * speed;
+    float vy = isin(heading) * speed;
+    mv.x = vx;
+    mv.y = vy;
+    mv.z = 0;
+    move2(mv);
+    Point3 *last = &lastPos;
+    if (cutMode || distSq(&pos, last) > 5.0f) {
+        lastPos = pos;
+        lastMoveFrame = stunStart;
+    } else if (stuckCheckFrame < stunStart && lastMoveFrame < stunStart - 300) {
+        stuckCheckFrame = stunStart + 240;
+        if (0.0f <= clear && clear <= 1.0f)
+            routeSideFlag = 0;
+        else
+            routeSideFlag = 1;
+    } else if (stuckCheckFrame == stunStart && lastMoveFrame < stunStart - 300) {
+        char found = 0;
+        Point3 spot = objectFindEmptySpot(pos, (int)radius, 0x48, &found);
+        if (found) {
+            pos = spot;
+            objectUpdateInGrid(this);
+        }
+    }
+    return 0;
+}
+#endif
+
 extern const float D_0047FC50;
 
 #ifdef NONMATCHING
