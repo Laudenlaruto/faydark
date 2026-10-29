@@ -2,6 +2,29 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 15): main/Light (wip), main/quaternionToMatrix (wip): 7 matches
+- Candidates: the only unintegrated n8n files are placeholders (`worldQueryLightMap` just returns 1.0f; already in
+  worldinitworld.cpp), nothing to integrate. No exact permuter results.
+- Matched in Light: `lightSetupAmbientOnly`, `lightSetupNonDirectionalDirectional` (packet writers: use an `int`
+  temporary per channel, `int r = charAmbient[0]; ((short *)p)[44] = r;`, to get `lh` instead of `lhu`),
+  `Light::~Light` (unlink, then `prev = 0; next = 0`), `findLightsAtPoint`, `findLightsInBox_forWorld` (clamp
+  order found with `minimize_perm.py`: x0, y0, y1, x1), `lightSetupAmbientAndDirOnly`. New header types:
+  `Packet`, `Box`, `LightResult`, the real `Light` fields (mode, colour shorts, radius, intensity, worldRadius, z).
+- Matched in quaternionToMatrix: `bodyAddForce` (pointer-for-x pattern: `Point3 *pb = &b->pos`, a struct copy
+  through `Point3 *pt = &t`). `_body` now has the `Matrix33 rot` at 0x68, `Quat` is in body.h.
+- NONMATCHING drafts with reasons in the source: `lightSetupAmbientWorld` (38/52, store scheduling),
+  `lightFloorSprite` (96/154, float register numbering), `lightVU0StoppedProcessing` (98/160; sqrt loop and the
+  `k` select match; retail keeps 255 in a register), `lightCharacterShadow` (118/203; retail frame has an unused
+  16-byte local), `quaternionToMatrix` / `quaternionToMatrixT` (same operations, float registers numbered
+  differently; rasolve: registers alone do not explain it), `bodyGetAcceleration` (54/79), `computeDelAccel`
+  (101/104: only the load order of `p - pos`; the other orders tried give 99-101).
+- Lessons: a cross product written into a temporary and then struct-copied (`t1 = ...; c1 = t1;`) reproduces the
+  extra frame slots retail has (computeDelAccel 39 -> 95 aligned). `c1 0x...` in a disassembly is a raw COP1
+  sqrt.s: `0x200C4` = sqrt.s $f3,$f2 (ft=2, fd=3). An unused 16-byte local before a stack array shows as a frame
+  that is 16 bytes bigger than ours (lightCharacterShadow) and is not reproducible without a dummy.
+- Not attempted (too big for the time left): `lightSetupForCharacter`, `lightSetupForWorld`, `bodyApplyImpulse`,
+  `bodyApplyForce`, `bodyUpdateMatrix`, `findContactForces`, `bodyInit` (the last two inline `quaternionToMatrixT`).
+
 ## 2026-10-29 (interactive): Creature's real layout, ~Creature, tooling; Creature marked partial
 - `tools/layout.py <Class> <header>`: follows `this` through every retail method and checks each access against
   the header (offsets from the real compiler). Run it before reworking a draft whose size differs.
