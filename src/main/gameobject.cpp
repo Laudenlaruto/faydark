@@ -9,6 +9,12 @@ extern const char D_00461E30[];     // "drawObjects"
 
 GameObject *GameObject::clone() { return new (blockAlloc(sizeof(GameObject))) GameObject(*this); }
 GameObject *Blocker::clone() { return new (blockAlloc(sizeof(Blocker))) Blocker(*this); }
+#ifdef NONMATCHING
+// 78/84: identical except that the temporaries that copy the base fields at 0x34/0x38/0x44 get a0,v0,v1 where retail
+// has v0,v1,a0 (rasolve: "pseudo 121 first"); the Point2 pair zoneMin/zoneMax gives retail's two 8-byte block copies.
+GameObject *Trigger::clone() { return new (blockAlloc(sizeof(Trigger))) Trigger(*this); }
+#endif
+GameObject *TriggerParams::clone() { return new (blockAlloc(sizeof(TriggerParams))) TriggerParams(*this); }
 GameObject *PushTrigger::clone() { return new (blockAlloc(sizeof(PushTrigger))) PushTrigger(*this); }
 GameObject *Player1::clone() { return new (blockAlloc(sizeof(Player1))) Player1(*this); }
 GameObject *charAmbient_Light::clone() { return new (blockAlloc(sizeof(charAmbient_Light))) charAmbient_Light(*this); }

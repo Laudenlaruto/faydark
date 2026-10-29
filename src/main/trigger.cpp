@@ -34,10 +34,10 @@ Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
     float px = this->pos.x;
     float x2 = px + w;
     float y2 = py + h;
-    minX = px < x2 ? px : x2;
-    minY = py < y2 ? py : y2;
-    maxX = px > x2 ? px : x2;
-    maxY = py > y2 ? py : y2;
+    zoneMin.x = px < x2 ? px : x2;
+    zoneMin.y = py < y2 ? py : y2;
+    zoneMax.x = px > x2 ? px : x2;
+    zoneMax.y = py > y2 ? py : y2;
     objectAddToMediumRunList(this);
     activator = -1;
 }
@@ -55,11 +55,11 @@ void Trigger::msg_run()
         Point3 hi;
         Point3 *plo = &lo;
         Point3 *phi = &hi;
-        float x0 = minX;
-        float y0 = minY;
-        float x1 = maxX;
+        float x0 = zoneMin.x;
+        float y0 = zoneMin.y;
+        float x1 = zoneMax.x;
         scanned = 1;
-        float y1 = maxY;
+        float y1 = zoneMax.y;
         plo->x = x0;
         lo.y = y0;
         lo.z = D_00480694;
@@ -141,7 +141,7 @@ void Trigger::msg_run()
 int Trigger::objectInside(GameObject *o)
 {
     int inside = 0;
-    if (minX <= o->pos.x && minY <= o->pos.y && o->pos.x <= maxX && o->pos.y <= maxY)
+    if (zoneMin.x <= o->pos.x && zoneMin.y <= o->pos.y && o->pos.x <= zoneMax.x && o->pos.y <= zoneMax.y)
         inside = 1;
     return inside;
 }
