@@ -25,7 +25,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     runStandardGlow();
     Point3 sp;
     float sf;
-    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (unsigned long long)*(unsigned *)&glowB) {
+    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glowB & 0xFFFFFFFFLL)) {
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
             modelGetShadowPos(model, (AnimationState *)animation, pos, heading, i, &sp, &sf, 0, speedScale);
@@ -33,7 +33,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
                          haloTexture2, (short)(frameNm << 6), 3);
         }
     }
-    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || *(unsigned *)&glowB2)
+    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glowB2 & 0xFFFFFFFFLL))
         lightSetAmbientOffset(&glowR2);
     if (flashRed > 0.0f) {
         float f = flashRed;

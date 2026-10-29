@@ -642,10 +642,11 @@ void Creature::runStandardGlow()
 }
 
 #ifdef NONMATCHING
-// 607/679 aligned, 0xa98 vs 0xa9c bytes. Open: the 64-bit tests of 0x88/0x90 (retail tests 0x90 with lwu, ours
-// lw; bit-fields and casts all give lw), the six D_0047FB78.. scale loads that GCC hoists out of the 14-pass loop
-// here but retail loads inside it, the register of height*0.5 (f0 in retail), the loop counter/flag registers of
-// the light-tag loop, and the delay slot of the 0x2000000 test (retail leaves a nop).
+// 620/680 aligned, 0xaa0 vs 0xa9c bytes. Open: the delay slot of the 0x2000000 test (retail leaves a nop, which
+// shifts the next ~100 instructions by one), the six D_0047FB78.. scale loads that GCC hoists out of the 14-pass loop
+// here but retail loads inside it, the register of height*0.5 (f0 in retail) and the loop counter/flag registers
+// of the light-tag loop. The two glow tests read 64-bit words and mask (`& 0xFFFFFFFFLL` gives retail's lwu, a cast
+// or bit-field gives lw).
 // The 14-pass loop (the body does not depend on k) is guessed. Writing `(AnimationState *)animation` at each use
 // instead of a local pointer fixed the callee-saved numbering (568 -> 597); five separate ints for the sscanf
 // results (an `int v[5]` is padded) closed a 12-byte hole in the frame (-> 607).
@@ -674,7 +675,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     runStandardGlow();
     Point3 sp;
     float sf;
-    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (unsigned long long)*(unsigned *)&glowB) {
+    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glowB & 0xFFFFFFFFLL)) {
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
             modelGetShadowPos(model, (AnimationState *)animation, pos, heading, i, &sp, &sf, 0, speedScale);
@@ -682,7 +683,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
                          haloTexture2, (short)(frameNm << 6), 3);
         }
     }
-    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || *(unsigned *)&glowB2)
+    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glowB2 & 0xFFFFFFFFLL))
         lightSetAmbientOffset(&glowR2);
     if (flashRed > 0.0f) {
         float f = flashRed;
