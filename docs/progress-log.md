@@ -2,6 +2,26 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29: main/Creature (wip)
+- All `build/candidates/matched/` files were already integrated; the farm's `creatureBossHPScale` result is a
+  fake match again (not applied).
+- Matched `Creature::dropTreasure` (964/966 -> OK after swapping the two `*= 3.0f`). Retail has a separate copy of the
+  boss drop in each `typeid(*this) == typeid(X)` arm and passes the one local copy of `pos` to every call, so the
+  repeated block is a function-like macro (`bossTreasure`, `#undef`ed afterwards): an inline function copies the
+  by-value `Point3` again per call (frame 0x120 instead of 0x70, +0x158 bytes). `SuperOrc` declared in creature.h.
+- Drafted (NONMATCHING, committed): `wallAndObjectSteering` (271/340, same size; only float registers, rasolve:
+  `right`/`left` first gets 325/340; `steerSide` 0x304 named), `Creature::steerAndRouteToPosition` (342/389; same
+  opening problem as `steerToPosition`; fields 0x2D0-0x2E4 named), `Creature::move2` (291/418; water splashes,
+  object overlap push, gravity), `Creature::creatureSlamEffect` (110/219; needs `off` in memory for the LightEffect
+  position and a register loop counter; `LightEffect`, `modelGetShadowPos`, `slamParticle` declared in creature.h,
+  `slamParticle` through an `asm()` label because its initialiser is not decompiled).
+- Lessons: `Point3 v = {0.0f, 0.0f, 0.0f};` compiles to the float-zero-through-pointer stores retail uses for a
+  zeroed vector (`Point2 v = {0,0}` becomes a `memset`, so use field stores there); `GameObject *hits[5] = {0,...}`
+  becomes a `memset` call, assign the elements one by one; `(int)eRand() % n` is the signed `div`.
+- Not attempted: `~Creature` (member destructors for AnimationState/FxCreatureState/ListHead would change every
+  class holding a ListHead), the static initialiser of the two `ParticleDef`s (no precedent for static-init
+  functions in the build), `draw`, `everyFrame`, `newDamageHandler` (2.7-5.9 KB each).
+
 ## 2026-10-28 (second run): main/Creature (wip)
 - All 38 `build/candidates/matched/` files were already integrated; the farm's `clean` results for
   `creatureBossHPScale` (`do { } while (scale = 0)`), `slideBack` (a repeated store of `noneBuf.y`) and
