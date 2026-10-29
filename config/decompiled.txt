@@ -864,6 +864,15 @@ clone__7Counter                               src/main/gameobject.cpp
 clone__4Fire                                  src/main/gameobject.cpp
 clone__5Lever                                 src/main/gameobject.cpp
 clone__6Switch                                src/main/gameobject.cpp
+clone__10ShopDaemon                           src/main/gameobject.cpp
+clone__7Weather                               src/main/gameobject.cpp
+clone__9WorldPart                             src/main/gameobject.cpp
+clone__8IceChunk                              src/main/gameobject.cpp
+clone__11MissileTrap                          src/main/gameobject.cpp
+clone__7Candle2                               src/main/gameobject.cpp
+clone__17VehicleBodySphere                    src/main/gameobject.cpp
+clone__10WaterSpout                           src/main/gameobject.cpp
+clone__12GlowingShaft                         src/main/gameobject.cpp
 clone__7Player1                               src/main/gameobject.cpp
 clone__17charAmbient_Light                    src/main/gameobject.cpp
 clone__21charDirectional_Light                src/main/gameobject.cpp

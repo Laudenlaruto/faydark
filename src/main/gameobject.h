@@ -69,6 +69,73 @@ public:
     GameObject *clone();
 };
 
+class ShopDaemon : public GameObject {
+public:
+    int f4C;
+    GameObject *clone();
+};
+
+class Weather : public GameObject {
+public:
+    int f4C;
+    int f50;
+    float f54;
+    unsigned short f58;
+    GameObject *clone();
+};
+
+class WorldPart : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    GameObject *clone();
+};
+
+class IceChunk : public GameObject {
+public:
+    unsigned short f4C;
+    GameObject *clone();
+};
+
+class MissileTrap : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    GameObject *clone();
+};
+
+class Candle2 : public GameObject {
+public:
+    unsigned char f4C;
+    unsigned char f4D;
+    GameObject *clone();
+};
+
+class VehicleBodySphere : public GameObject {
+public:
+    void *f4C;
+    float f50;
+    GameObject *clone();
+};
+
+class WaterSpout : public GameObject {
+public:
+    Point3 f4C;
+    unsigned char f58;
+    unsigned char f59;
+    GameObject *clone();
+};
+
+class GlowingShaft : public GameObject {
+public:
+    int f4C;
+    int f50;
+    unsigned short f54;
+    unsigned short f56;
+    unsigned short f58;
+    GameObject *clone();
+};
+
 class ShockProjectile : public GameObject {
 public:
     GameObject *clone();
