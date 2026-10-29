@@ -2,6 +2,42 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 17): quaternionToMatrix, Generator, GameObject (wip): 27 matches (1043 -> 1066 listed), 5 drafts
+- Queue: `main/quaternionToMatrix` -> partial, `SkillDiseaseWeapons` -> partial (only the deferred static-init
+  functions left), `Generator` -> partial, `Cat` -> done. The n8n candidates were all integrated already.
+- `main/quaternionToMatrix` drafts (all NONMATCHING, committed): `bodyApplyForce` (99/200 aligned, 0x304 vs 0x328:
+  retail integrates the quaternion with another schedule and reloads eight orient entries), `bodyInit` (46-50/128,
+  retail keeps 1.0f in f25 across the calls), `findContactForces` (150/353, same size, frame 0x580 and loop shapes
+  match, two empty counting loops that retail keeps are written as empty `for`s; rasolve: partial, `i` has to be
+  allocated first; retail hoists `1.0f / M[k][k]` out of the row loop). The shared quaternion-to-matrix block
+  (`quaternionToMatrixT`, `bodyUpdateMatrix`, `bodyApplyForce`, `bodyInit`) still differs only in float register
+  numbering (retail x f4, y f6, z f2, w f5): the permuter's best on quaternionToMatrixT was 405.
+- `Generator::msg_run` drafted (175/295, 0x480 vs 0x49c): control flow, the pointer-for-x stores and the stack
+  slots up to `hi` match; retail has two unused 16-byte slots (before `end2` and before `at`).
+- `main/GameObject` (wip): the many `clone()` functions are `new (blockAlloc(sizeof(T))) T(*this)` and need only the
+  class's fields after 0x4C with the right widths (read them off the copy sequence: `lhu` = `unsigned short`,
+  `lbu` = `unsigned char`, `ldl/ldr` + `lw` = `Point3`, `ld` = `long long`, a `jal ListHead::ListHead(const
+  ListHead &)` = a `ListHead` member). Matched: Timer, Counter, Fire, Lever, Switch, ShopDaemon, Weather, WorldPart,
+  IceChunk, MissileTrap, Candle2, VehicleBodySphere (`void *` for the first field: a pointer instead of an int
+  changes the load schedule), WaterSpout, GlowingShaft, LooseFire, Projectile, GlowingCylinder, FireBomb, dustCloud,
+  FireBombletJr. Not done: PointSourceSound (three words at 0x4C..0x54 are loaded together in retail; tried
+  int/void*/struct/array), FireEffect and the DoorSwing/RollDoor/DoorSecret/RecallEffect family (the stubs files
+  already declare these classes with a vtable of their own; declaring them in gameobject.h shifts the image).
+- Also matched in GameObject: `netSendMessage` (ring buffer in `NetPartner`: `sendBuf` at 0x24AC, `sendHead` at 0x44AC,
+  index `% 0x1FFF` for the two header bytes), `netGetCameraCustomControl`, `netInContact`,
+  `netWaitForPeersToCatchUp`, `netRestoreButtonConfigs` (`MCConfig` with four `ButtonSet`s at 0x34).
+  `netKickPlayer` is a draft (32/46: retail forms the partner address as `(n * 0x44E0 + 0x44D0) + partners`).
+- **Build trap found**: declaring some names breaks the retail image check with ~1.9 million differing bytes starting
+  at the `jal _InitSys` in `_start`, although the new code never gets linked. Seen with `int netGetLocalPlayerNm(int)`
+  added to net.h, with file-scope `struct GameConfig` / `struct PlayerButtons` (renaming them to `MCConfig` /
+  `ButtonSet` fixed it), with classes that the stubs files already define (`FireEffect`), and with a nested `NetLink`
+  struct in `NetPartner`. When the build fails after a header-only change, bisect by moving the new declarations
+  into the one .cpp or renaming them; `ninja -t clean build/SLUS_205.65.elf` does not help.
+- Source order inside a unit file should follow retail addresses (`netSendMessage` sits between
+  `netRegisterMessageHandler` and `netRegisterPacketHandler` in retail).
+- `netBlankController`/`netBlankControllerButtons`: the pointer copy retail makes (`a3` and `t0` for the same
+  address) is reproduced, only the register numbering differs; left to the farm.
+
 ## 2026-10-29 (run 16): Light, Cat, Trigger, textRemoveText, Generator: 6 matches (1037 -> 1039+ listed), 5 drafts
 - Matched: `Cat::switchToWalk`, `Cat::switchToRun` (32-byte `AnimBlock` saved across `animResetFramestates` and
   restored 0x80 later; the 0x124 byte is `animation.count`, writing it through the `animMode()` reference hoisted a
