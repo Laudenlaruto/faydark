@@ -20,10 +20,14 @@ struct SceneLights {
 struct Light {
     Light *next;                // 0x00
     Light *prev;                // 0x04: previous light, or the grid cell (whose first word is `next`)
-    char pad08[0x30 - 8];
+    char mode;                  // 0x08: interface mode the light belongs to
+    char pad09[0x1C - 9];
+    float radius;               // 0x1C
+    char pad20[0x30 - 0x20];
     float x;                    // 0x30
     float y;                    // 0x34
-    char pad38[0x40 - 0x38];
+    float z;                    // 0x38
+    char pad3C[0x40 - 0x3C];
     ~Light();
 };
 
@@ -81,6 +85,7 @@ void lightDisableLocalLights();
 void lightDisableVolumetricLighting();
 void lightGlobalCharLightScale(float scale);
 void lightSetCharLightBoost(float boost);
+void findLightsAtPoint(Point3 pos, Light **out, int max);
 void lightSetupAmbientOnly(Packet *pkt);
 void lightSetupNonDirectionalDirectional(Packet *pkt);
 

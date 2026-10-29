@@ -170,6 +170,35 @@ static inline void lightUnlink(Light *l)
         l->next->prev = l->prev;
 }
 
+void findLightsAtPoint(Point3 pos, Light **out, int max)
+{
+    int n = 0;
+    int x0 = ((int)pos.y + 0x2BD4) >> 8;
+    int x1 = ((int)pos.y + 0x2E2C) >> 8;
+    int y0 = ((int)pos.x + 0x2BD4) >> 8;
+    int y1 = ((int)pos.x + 0x2E2C) >> 8;
+    x0 = x0 >= 0 ? x0 : 0;
+    y0 = y0 >= 0 ? y0 : 0;
+    y1 = y1 >= 0x5A ? 0x59 : y1;
+    x1 = x1 >= 0x5A ? 0x59 : x1;
+    for (int cy = x0; cy <= x1; cy++) {
+        for (int cx = y0; cx <= y1; cx++) {
+            for (Light *l = lightGrid[cy * 0x5A + cx]; l; l = l->next) {
+                float r = l->radius;
+                if (l->x + r < pos.x || pos.x < l->x - r)
+                    continue;
+                if (l->y + r < pos.y || pos.y < l->y - r)
+                    continue;
+                if (l->z + r < pos.z || pos.z < l->z - r)
+                    continue;
+                if (n < max - 1 && l->mode == interfaceMode)
+                    out[n++] = l;
+            }
+        }
+    }
+    out[n] = 0;
+}
+
 Light::~Light()
 {
     lightUnlink(this);
