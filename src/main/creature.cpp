@@ -89,16 +89,14 @@ int Creature::turnToFace(int what, Point3 target)
     int ang = iatan2(target.y - pos.y, target.x - pos.x);
     if (what == 1)
         ang += 0x8000;
-    int lo = -maxTurn;
     short diff = ang - heading;
-    int t = (unsigned short)turnVel;
-    t += (int)(diff * D_0047FB94);
+    int t = (unsigned short)turnVel + (int)(diff * D_0047FB94);
     t -= (int)(sqrtf(D_0047FB98) * (short)t);
     turnVel = t;
     if ((short)t > maxTurn)
         turnVel = maxTurn;
-    else if ((short)t < lo)
-        turnVel = lo;
+    else if ((short)t < -maxTurn)
+        turnVel = -maxTurn;
     if ((unsigned char)(slowPct - 1) < 60)
         heading += (int)(turnVel * ((60 - slowPct) * D_0047FB9C));
     else
@@ -1187,8 +1185,9 @@ void Creature::finishConstruction()
 extern const float D_0047FC6C;
 
 #ifdef NONMATCHING
-// 110/219 aligned, 0x33c vs 0x374. Retail keeps `off` ({0,0,44}) in memory for the at.x/at.z adds (ours
-// folds it), keeps the loop counter in a register (ours spills it and hoists &dir instead).
+// 139/221 aligned, 0x37c vs 0x374. The spark loop agrees apart from registers once x of `to` and `dir` go
+// through pointers (as in numInRegion). Retail spills the loop counter (sp+0xA0) and holds &this->pos in s6
+// (ours the other way round), and keeps `off` ({0,0,44}) in memory for the at.x/at.z adds (ours folds it).
 // The ground slam of a big creature: sparks fly from points on the attacker's model towards points on
 // the victim's, then the attacker flashes.
 void Creature::creatureSlamEffect(Creature *other, int anim)
@@ -1206,17 +1205,18 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
                           (int)eRand() % nSrc, &from, &f0, 0, 1.0f);
         modelGetShadowPos(other->getModel(), (AnimationState *)other->animation, other->pos, other->heading,
                           (int)eRand() % nDst, &to, &f1, 0, 1.0f);
-        dir.x = to.x - from.x;
+        Point3 *pto = &to, *pdir = &dir;
+        pdir->x = pto->x - from.x;
         dir.y = to.y - from.y;
         dir.z = to.z - from.z;
-        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-        dir.x *= inv;
+        float inv = 1.0f / sqrtf(pdir->x * pdir->x + dir.y * dir.y + dir.z * dir.z);
+        pdir->x *= inv;
         dir.y *= inv;
         dir.z *= inv;
-        dir.x *= 30.0f;
+        pdir->x *= 30.0f;
         dir.y *= 30.0f;
         dir.z *= 30.0f;
-        P_AddParticle(&slamParticle, &to, &dir, 0.0f);
+        P_AddParticle(&slamParticle, pto, pdir, 0.0f);
     } while (i >= 0);
     glowA = 0x40;
     glowR = 0x8E;
