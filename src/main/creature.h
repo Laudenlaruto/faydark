@@ -203,7 +203,7 @@ public:
     ListHead hurtBy;            // 0x2F0: the attacker
     float slideSpeed;           // 0x2F4: knockback speed left, decays by 2 per call of slideBack
     Point3 steer;               // 0x2F8: wall/object avoidance vector (zero when none)
-    char pad304[0x308 - 0x304];
+    int steerSide;              // 0x304: side the creature is sliding round an obstacle (1 = left, 2 = right, 0 = none)
     Point3 home;                // 0x308
     float homeRadius;           // 0x314
     short charmTimer;           // 0x318

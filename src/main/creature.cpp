@@ -442,6 +442,98 @@ int creature::numInRegion(Point3 p, float r)
     return n;
 }
 
+#ifdef NONMATCHING
+// 271/340 aligned, same size: only the float register numbering differs (rasolve: partial, 325/340 with
+// `right` and `left` allocated first; retail has front=$f23, left=$f21, right=$f20, nearest=$f22).
+// Probes ahead and to both sides of the creature; when something is in the way it picks a side to slide
+// round (remembered in steerSide) and returns the velocity that does it, zero otherwise. `ignore` is
+// an object whose blocking does not count (the one being chased).
+Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *ignore)
+{
+    Point3 steer;
+    steer.x = 0.0f;
+    steer.y = 0.0f;
+    steer.z = 0.0f;
+    GameObject *hits[5];
+    hits[0] = 0;
+    hits[1] = 0;
+    hits[2] = 0;
+    hits[3] = 0;
+    hits[4] = 0;
+    Point3 dir, from;
+    dir.x = icos(c->heading) * reach;
+    dir.y = isin(c->heading) * reach;
+    dir.z = c->radius;
+    from = c->pos;
+    from.z += 13.0f;
+    float front = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[0], 3, 1);
+    if (front < 0.0f)
+        front = 1.0f;
+    from.x = c->pos.x + icos(c->heading + 0x4000) * c->radius;
+    from.y = c->pos.y + isin(c->heading + 0x4000) * c->radius;
+    from.z = c->pos.z + 13.0f;
+    float left = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[1], 3, 1);
+    if (left < 0.0f)
+        left = 1.0f;
+    from.x = c->pos.x + icos(c->heading - 0x4000) * c->radius;
+    from.y = c->pos.y + isin(c->heading - 0x4000) * c->radius;
+    from.z = c->pos.z + 13.0f;
+    float right = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[2], 3, 1);
+    if (right < 0.0f)
+        right = 1.0f;
+    if (front < 1.0f || left < 1.0f || right < 1.0f) {
+        int s = c->steerSide;
+        if (s == 0) {
+            from = c->pos;
+            float nearest = front < left ? front : left;
+            nearest = nearest < right ? nearest : right;
+            from.z += 13.0f;
+            dir.x = icos(c->heading + 0x4000) * (c->radius + 5.0f);
+            dir.y = isin(c->heading + 0x4000) * (c->radius + 5.0f);
+            dir.z = c->radius;
+            float sideL = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[3], 3, 1);
+            if (sideL < 0.0f)
+                sideL = 1.0f;
+            dir.x = icos(c->heading - 0x4000) * (c->radius + 5.0f);
+            dir.y = isin(c->heading - 0x4000) * (c->radius + 5.0f);
+            dir.z = c->radius;
+            float sideR = worldHitscanWithObjects(world, from, dir, 1.0f, c, &hits[4], 3, 1);
+            if (sideR < 0.0f)
+                sideR = 1.0f;
+            if (ignore && ((hits[0] == ignore && front == nearest) || (hits[1] == ignore && left == nearest) ||
+                           (hits[2] == ignore && right == nearest))) {
+                s = c->steerSide;
+            } else if (hits[3] == ignore && sideL < nearest) {
+                s = 2;
+                c->steerSide = s;
+            } else if (hits[4] == ignore && sideR < nearest) {
+                s = 1;
+                c->steerSide = s;
+            } else if ((front < 1.0f || right < 1.0f || left < 1.0f) && sideR < 1.0f) {
+                s = 2;
+                c->steerSide = s;
+            } else if ((front < 1.0f || right < 1.0f || left < 1.0f) && sideL < 1.0f) {
+                s = 1;
+                c->steerSide = s;
+            } else {
+                s = right < 1.0f ? 2 : 1;
+                c->steerSide = s;
+            }
+        }
+        if (s == 1) {
+            steer.x = icos(c->heading - 0x2EE0) * c->radius * 2.0f;
+            steer.y = isin(c->heading - 0x2EE0) * c->radius * 2.0f;
+        } else if (s == 2) {
+            steer.x = icos(c->heading + 0x2EE0) * c->radius * 2.0f;
+            steer.y = isin(c->heading + 0x2EE0) * c->radius * 2.0f;
+        }
+    } else {
+        c->steerSide = 0;
+    }
+    return steer;
+}
+#endif
+
 Point3 Creature::getCurrentRoutePoint()
 {
     Point3 p;
