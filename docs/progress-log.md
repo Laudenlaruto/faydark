@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 14): main/Creature (wip), 1 match (item::getAttackBonus)
+- Candidates: all already integrated. No exact permuter results.
+- Matched `item::getAttackBonus` (main/item, partial unit): it was a FAKEMATCH draft needing an identity `sameFloat`;
+  the natural form is `float sum = getAttribute(d, 35) * D_0047FB08 * attack + attack; attack = sum;` (the sum goes
+  through its own variable, as in the upstream C), which puts the product first in the `add.s`. Lesson: before an
+  identity helper, give the result of the expression its own variable.
+- First draft of `Creature::draw` (was todo, 2716 bytes): 597/679 aligned, 0xa98 vs 0xa9c bytes, NONMATCHING.
+  Structure found from the asm: shadow-point halo sprites, flash fades (`flashRed/flashBlue/flashGlow` at 0x35C/0x364/
+  0x368), a 14-pass loop (body independent of the counter) choosing the status glow colours from `timers[]`, the
+  first non-zero status timer counting down and tinting the ambient light, spell `draw()` (new Spell virtual 0x18),
+  `modelDrawShadow`, the `light1`/`light2` tags through `sscanf` into `setDirLight`, `modelDraw` (its record argument
+  is the shadow's `_drawRecord *`, and `draw` returns it). `Creature::timers[16]` (0x380) is now a real member
+  (subclass pads in cat.h, creature.h and generator.h start at 0x3C0; net.h/monsters.h already padded to
+  `0x3C0 - sizeof(Creature)`), and `flashRed`, `flashBlue`, `flashGlow`, `ambientOffset[4]`, `f0FC`, `glowR2` were
+  split out of padding. Open in the draft: the 64-bit `ld 0x88 & hi` / `lwu 0x90` tests, retail loads the six scale
+  floats (D_0047FB78..8C) inside the 14-pass loop while GCC hoists them here, float numbering around `height * 0.5`,
+  and 12 bytes of extra frame before the spill slots. Hint file `src/perm/draw__...cpp` added.
+- Lessons: a local `AnimationState *anim = (AnimationState *)animation;` moved the callee-saved numbering (568 -> 597
+  aligned when the cast was written at each use instead). A zero-initialised local `int v[5] = {0,...}` becomes a
+  `memset`; assign the five elements one by one (retail stores them individually). Explicit `if (extra) f(extra) else
+  f(model)` gives the branch (not `movz`) as noted for `movz`.
+- `~Creature`: re-derived the same shape as run 12 (members `enemies`, `hurtBy`, FxCreatureState and `spells` destroyed
+  in reverse with flag 2; AnimationState with flag 0 means a base class, tested again with a scratch class: members always
+  get flag 2). Still needs the AnimationState base class split; not attempted.
+
 ## 2026-10-29 (run 13): main/Creature (wip), no new matches
 - Candidates: all already integrated. Retried the farm's `clean` results for the unit's drafts: `steerToPosition`
   (sin before cos with a temporary: 154/184 aligned, no better than the vx/vy draft), `wallAndObjectSteering` (the farm's
