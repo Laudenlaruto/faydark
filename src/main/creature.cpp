@@ -1646,8 +1646,9 @@ extern const float D_0047FC24, D_0047FC28, D_0047FC2C, D_0047FC30, D_0047FC34, D
     D_0047FC44;
 
 #ifdef NONMATCHING
-// First draft: 239/418 aligned, 0x654 vs 0x698, same frame; the object-overlap loop (flag tests, push) is the
-// least certain part.
+// 291/418 aligned (48 identical), 0x684 vs 0x698, same frame. `Point3 stop = {0,0,0}` is what retail does
+// (float zero through a pointer); `Point2 none = {0,0}` makes ours a memset where retail stores two float
+// zeros. The object-overlap loop (flag tests, push) is the least certain part.
 // Moves the creature by `delta` (plus its velocity): water splashes, collision with the world and with other
 // objects (pushing apart, standing on top), gravity. Returns bit 1 when the world was hit, 2 when objects were,
 // 4 when it landed.
@@ -1659,39 +1660,33 @@ int Creature::move2(Point3 delta)
     delta.y += vel.y * 60.0f;
     heading += turnRate;
     if (stateTimer) {
-        Point3 stop;
-        stop.x = 0.0f;
-        stop.y = 0.0f;
-        stop.z = 0.0f;
+        Point3 stop = {0.0f, 0.0f, 0.0f};
         delta = stop;
     }
-    Point2 none;
-    none.x = 0.0f;
-    none.y = 0.0f;
+    Point2 none = {0.0f, 0.0f};
     velX = delta.x;
     velY = delta.y;
     vel = none;
     turnRate = 0;
-    Point3 *at = &pos;
     if (flags64 & 0x100000) {
         quiet = 0;
     } else if (quiet) {
         int wet = 1;
         if (moveSpeed < D_0047FC24) {
             if (!(frameNm & 0xF))
-                wet = worldPerturbWater(world, *at, 300.0f, 12.0f);
+                wet = worldPerturbWater(world, pos, 300.0f, 12.0f);
         } else
-            wet = worldPerturbWater(world, *at, 300.0f, 12.0f);
+            wet = worldPerturbWater(world, pos, 300.0f, 12.0f);
         if (!wet)
             quiet = 0;
     } else if (!((frameNm ^ frameSlot) & 7)) {
-        if (worldCheckForWater(world, *at, 12.0f, 0)) {
+        if (worldCheckForWater(world, pos, 12.0f, 0)) {
             char name[80];
             quiet = 1;
             eRand();
             sprintf(name, D_00460830, 1);
             soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00483800, name), this, D_0047FC28);
-            worldPerturbWater(world, *at, D_0047FC2C, 24.0f);
+            worldPerturbWater(world, pos, D_0047FC2C, 24.0f);
         }
     }
     int result = 0;
@@ -1702,7 +1697,7 @@ int Creature::move2(Point3 delta)
     float top = D_0047FC38;
     Point3 hit;
     if (delta.x * delta.x + delta.y * delta.y > eps) {
-        result = objectMoveWithWorldCollision(at, delta, radius, 3, &hit) != 0;
+        result = objectMoveWithWorldCollision(&pos, delta, radius, 3, &hit) != 0;
         objectUpdateInGrid(this);
     }
     Point3 lo, hi;
@@ -1751,7 +1746,7 @@ int Creature::move2(Point3 delta)
             push.x = dx * scale;
             push.y = dy * scale;
             push.z = 0.0f;
-            objectMoveWithWorldCollision(at, push, radius, 3, 0);
+            objectMoveWithWorldCollision(&pos, push, radius, 3, 0);
             objectUpdateInGrid(this);
         }
         result |= 2;
