@@ -1,5 +1,6 @@
 // Trigger (main/Trigger).
 #include "trigger.h"
+#include "net.h"
 
 PushTrigger::PushTrigger(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags)
 {
@@ -39,6 +40,105 @@ Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
     maxY = py > y2 ? py : y2;
     objectAddToMediumRunList(this);
     activator = -1;
+}
+#endif
+
+#ifdef NONMATCHING
+// 130/181 identical, 156/186 aligned (0x2f4 vs 0x2e0 bytes). Left: the float registers of the lo/hi box fill (retail
+// loads minX, minY, maxX, D, maxY, D in one order, ours another), the player walk (retail keeps a pointer to
+// player[i].creature, 0x5570 pre-added, and steps it by 0x5DB0), and the final needScriptHit/timeout branches.
+void Trigger::msg_run()
+{
+    int who = 0;
+    GameObject *found[136];
+    if (!scanned) {
+        Point3 lo;
+        Point3 hi;
+        Point3 *plo = &lo;
+        Point3 *phi = &hi;
+        scanned = 1;
+        plo->x = minX;
+        lo.y = minY;
+        lo.z = D_00480694;
+        phi->x = maxX;
+        hi.y = maxY;
+        hi.z = D_00480698;
+        objectFindInBox(lo, hi, found, 0x80);
+        for (int i = 0; found[i]; i++) {
+            if (typeid(*found[i]) == typeid(TriggerParams)) {
+                ((TriggerParams *)found[i])->owner = this;
+                params = (TriggerParams *)found[i];
+                break;
+            }
+        }
+    }
+    if (delay) {
+        delay--;
+        return;
+    }
+    activator = -1;
+    int inside = 0;
+    PlayerGold *pl = player;
+    int i = 0;
+    if (nmPlayers > 0) {
+        do {
+            GameObject *p = pl->creature;
+            pl++;
+            if (p && objectInside(p)) {
+                who = i;
+                inside = 1;
+                activator = who;
+                break;
+            }
+            i++;
+        } while (i < nmPlayers);
+    }
+    if (inside == state)
+        return;
+    int on = inside;
+    int changed = 0;
+    if (params && params->findTagInt((char *)D_00484FF0, 0)) {
+        on = 1;
+        changed = 1;
+    }
+    if (params && params->findTagInt((char *)D_00484FC8, 0)) {
+        on = 0;
+        changed = 1;
+    }
+    if (params)
+        objectDoMyActions(params, on);
+    currentRunningObject = this;
+    int result;
+    if (on) {
+        activePlayer = who;
+        result = scriptStart(script);
+    } else {
+        char buf[0xA0];
+        sprintf(buf, D_00484FF8, script);
+        result = scriptStart(buf);
+    }
+    currentRunningObject = 0;
+    state = inside;
+    if (!changed)
+        return;
+    if (params && params->findTagInt((char *)D_00485000, 0)) {
+        if (delay == -1) {
+            state = 0;
+            return;
+        }
+        delay = params->findTagInt((char *)D_00485000, 0) << 2;
+        state = 0;
+    } else {
+        if (!params->findTagInt((char *)D_0046CD90, 0)) {
+            delay = -1;
+            state = 0;
+        } else if (result == 0) {
+            state = 0;
+        } else {
+            delay = -1;
+            state = 0;
+        }
+    }
 }
 #endif
 

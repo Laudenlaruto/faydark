@@ -13,13 +13,15 @@ public:
     float maxY;                 // 0x58
     char *script;               // 0x5C: name of the script public to start
     char state;                 // 0x60: 1 while a player is inside
-    char pad61[3];
+    char scanned;               // 0x61: the TriggerParams partner was looked up
+    char pad62[2];
     int delay;                  // 0x64: frames until the next check, -1 = disabled
     int activator;              // 0x68: index of the player inside, -1 none
     TriggerParams *params;      // 0x6C
 
     Trigger(Point3 pos, char **tags);
     int objectInside(GameObject *o);
+    void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);
 };
@@ -71,6 +73,15 @@ extern const char D_0046CD70[];  // "iconScript"
 extern const char D_00484FD8[];  // "w"
 extern const char D_00484FE0[];  // "h"
 extern const char D_00484FE8[];  // "t"
+
+extern const char D_00484FF0[];  // "onOnly"
+extern const char D_00484FF8[];  // "not%s"
+extern const char D_00485000[];  // "timeout"
+extern const char D_0046CD90[];  // "needScriptHit"
+extern const float D_00480694;
+extern const float D_00480698;
+extern GameObject *currentRunningObject;
+extern int activePlayer;
 
 extern const char D_00484FC0[];  // "action"
 extern const char D_00484FC8[];  // "offOnly"

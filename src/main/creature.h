@@ -117,7 +117,7 @@ public:
     virtual _modelHeader *getModel();                                   // 0x80
     // Retail's GameObject vtable ends here. These are Creature's (0x88-0xB8),
     // kept here for now because some callers still reach them through GameObject*.
-    virtual void vfn16();
+    virtual int objectInside(GameObject *o);            // 0x88: Trigger's zone test
     virtual void vfn17();
     virtual void vfn18();
     virtual int isEnemy(GameObject *other);             // 0xA0: 0 no, 1 or 2 (2: the other is a player-side object)
