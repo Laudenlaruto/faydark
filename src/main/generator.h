@@ -7,15 +7,25 @@
 class Generator : public Creature {
 public:
     char *spawnName;            // 0x3C0: name of the object to create
-    char pad3C4[0x3D0 - 0x3C4];
+    int interval;               // 0x3C4: 600 at construction
+    int f3C8;                   // 0x3C8: copy of stunStart at construction
+    int f3CC;                   // 0x3CC: 4 at construction
     int saved;                  // 0x3D0
-    int spawnFlags;             // 0x3D4: bit 0 = spawn on trigger
+    int spawnFlags;             // 0x3D4: bit 0 = spawn on trigger, bit 1 = radius trigger
+    int spawned;                // 0x3D8
 
+    Generator(Point3 pos, short heading, char **tags);
     void msg_trigger(int id);
     void setState(int state);
     int msg_save(char *buf);
     int msg_load(char *buf);
 };
+
+extern "C" int strcasecmp(const char *a, const char *b);
+extern const char D_0046DED0[];  // "generator"
+extern const char D_0046DEE0[];  // "triggerable"
+extern const char D_0046DEF0[];  // "radiustrigger"
+extern const char D_00485230[];  // "ant"
 
 GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
 

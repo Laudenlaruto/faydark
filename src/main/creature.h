@@ -194,7 +194,7 @@ public:
     int active;                 // 0xEC: within activation range
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
-    char padF8[0xFC - 0xF8];
+    int createdFrame;           // 0xF8: frameNm when the creature was constructed (Generator)
     int f0FC;                   // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
     int f100;                   // 0x100
 
