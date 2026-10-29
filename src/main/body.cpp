@@ -1,5 +1,6 @@
 // Rigid-body physics (main/quaternionToMatrix).
 #include "body.h"
+#include "net.h"
 
 #ifdef NONMATCHING
 // 8/50 aligned, same size as quaternionToMatrix's sibling problem: identical operations and schedule, float registers
@@ -251,6 +252,137 @@ void bodyApplyImpulse(_body *b, Point3 p, Point3 n, float e)
     pang->y += c3.y;
     pang->z += c3.z;
     matUntransform(&b->angVel, &b->rot, pang);
+}
+#endif
+
+#ifdef NONMATCHING
+// Box inertia: invInertia[i] = 12 / (mass * k * (sum of the other two squared sides)); w starts random.
+void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
+{
+    float zz2 = sz * sz;
+    float yy2 = sy * sy;
+    float xx2 = sx * sx;
+    float mk = k * mass;
+    memset(b, 0, 0x98);
+    Quat *q = &b->quat;
+    b->quat.z = 1.0f;
+    b->invMass = 1.0f / mass;
+    b->invInertia[0] = 12.0f / (mk * (yy2 + zz2));
+    b->invInertia[2] = 12.0f / (mk * (xx2 + yy2));
+    b->invInertia[1] = 12.0f / (mk * (xx2 + zz2));
+    eRandState = eRandState * 1664525 + 1013904223;
+    b->quat.w = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    quatNormalize(q);
+    b->angMom.x = 0;
+    b->angMom.y = 0;
+    b->angMom.z = 0;
+    quatNormalize(q);
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float zs = z * s;
+    float ys = y * s;
+    float xs = x * s;
+    float zz = z * zs;
+    float yy = y * ys;
+    float xx = x * xs;
+    float wz = w * zs;
+    float xz = x * zs;
+    float yz = y * zs;
+    float wx = w * xs;
+    float xy = x * ys;
+    float wy = w * ys;
+    Matrix33 *o = &b->orient;
+    o->m[5] = yz - wx;
+    o->m[1] = xy - wz;
+    o->m[2] = xz + wy;
+    o->m[3] = xy + wz;
+    o->m[8] = 1.0f - (xx + yy);
+    o->m[0] = 1.0f - (yy + zz);
+    o->m[4] = 1.0f - (xx + zz);
+    o->m[6] = xz - wy;
+    o->m[7] = yz + wx;
+    matUntransform(&b->angVel, &b->rot, &b->angMom);
+}
+#endif
+
+#ifdef NONMATCHING
+// 99/200 aligned, 0x304 vs 0x328 bytes: prologue, quatMul call and the angMom update match. Retail integrates
+// the quaternion with a different load/store schedule (vel pointer s0+0x2C kept in v0) and, as in bodyUpdateMatrix,
+// reloads eight of the nine orient entries from memory for the inertia products.
+void bodyApplyForce(_body *b, Point3 force, Point3 torque, float dt)
+{
+    Quat spin;
+    Quat dq;
+    Quat *q = &b->quat;
+    Point3 *pang = &b->angMom;
+    Matrix33 *rot = &b->rot;
+    spin.x = b->angVel.x;
+    spin.y = b->angVel.y;
+    spin.z = b->angVel.z;
+    spin.w = 0.0f;
+    quatMul(&dq, &spin, &b->quat);
+    float h = dt * 0.5f;
+    b->quat.w += dq.w * h;
+    b->quat.x += dq.x * h;
+    b->quat.y += dq.y * h;
+    b->quat.z += dq.z * h;
+    force.x *= dt;
+    force.y *= dt;
+    force.z *= dt;
+    b->vel.x += force.x;
+    b->vel.y += force.y;
+    b->vel.z += force.z;
+    torque.x *= dt;
+    torque.y *= dt;
+    torque.z *= dt;
+    pang->x += torque.x;
+    pang->y += torque.y;
+    pang->z += torque.z;
+    quatNormalize(q);
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float zs = z * s;
+    float ys = y * s;
+    float xs = x * s;
+    float zz = z * zs;
+    float yy = y * ys;
+    float xx = x * xs;
+    float wz = w * zs;
+    float xz = x * zs;
+    float yz = y * zs;
+    float wx = w * xs;
+    float xy = x * ys;
+    float wy = w * ys;
+    Matrix33 *o = &b->orient;
+    o->m[5] = yz - wx;
+    o->m[1] = xy - wz;
+    o->m[2] = xz + wy;
+    o->m[3] = xy + wz;
+    o->m[8] = 1.0f - (xx + yy);
+    o->m[0] = 1.0f - (yy + zz);
+    o->m[4] = 1.0f - (xx + zz);
+    o->m[6] = xz - wy;
+    o->m[7] = yz + wx;
+    Matrix33 wi;
+    Matrix33 ot;
+    wi.m[0] = o->m[0] * b->invInertia[0];
+    wi.m[3] = o->m[3] * b->invInertia[0];
+    wi.m[6] = o->m[6] * b->invInertia[0];
+    wi.m[1] = o->m[1] * b->invInertia[1];
+    wi.m[4] = o->m[4] * b->invInertia[1];
+    wi.m[7] = o->m[7] * b->invInertia[1];
+    wi.m[2] = o->m[2] * b->invInertia[2];
+    wi.m[5] = o->m[5] * b->invInertia[2];
+    wi.m[8] = o->m[8] * b->invInertia[2];
+    matTranspose(&ot, o);
+    matMul(rot, &wi, &ot);
+    matUntransform(&b->angVel, rot, pang);
 }
 #endif
 

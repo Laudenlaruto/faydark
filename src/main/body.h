@@ -36,7 +36,10 @@ struct _body {
     char pad98[0xA0 - 0x98];
 };
 
+void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz);
 void quatNormalize(Quat *q);
+void quatMul(Quat *out, Quat *a, Quat *b);
+void bodyApplyForce(_body *b, Point3 force, Point3 torque, float dt);
 void matTranspose(Matrix33 *out, Matrix33 *m);
 void matMul(Matrix33 *out, Matrix33 *a, Matrix33 *b);
 void bodyUpdateMatrix(_body *b);
