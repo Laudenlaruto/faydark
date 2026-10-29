@@ -29,13 +29,15 @@ struct _body {
     Point3 pos;                 // 0x10
     char pad1C[0x2C - 0x1C];
     Point3 vel;                 // 0x2C
-    char pad38[0x68 - 0x38];
+    Point3 angMom;              // 0x38
+    Matrix33 orient;            // 0x44: from the quaternion at 0x1C
     Matrix33 rot;               // 0x68
     Point3 angVel;              // 0x8C
     char pad98[0xA0 - 0x98];
 };
 
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out);
+void bodyApplyImpulse(_body *b, Point3 p, Point3 n, float e);
 float computeDelAccel(_body *b, Point3 *p, Point3 n);
 void bodyAddForce(_body *b, Point3 *p, Point3 *f, Point3 *forceSum, Point3 *torqueSum);
 void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *out);
