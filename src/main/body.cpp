@@ -134,17 +134,19 @@ void bodyUpdateMatrix(_body *b)
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
 {
     Point3 r;
-    r.x = p->x - b->pos.x;
+    Point3 *pr = &r;
+    pr->x = p->x - b->pos.x;
     r.y = p->y - b->pos.y;
     r.z = p->z - b->pos.z;
-    Point3 w = b->angVel;
+    Point3 rc = r;
     Point3 c;
-    c.x = w.y * r.z - w.z * r.y;
-    c.y = w.z * r.x - w.x * r.z;
-    c.z = w.x * r.y - w.y * r.x;
+    c.x = b->angVel.y * rc.z - b->angVel.z * rc.y;
+    c.y = b->angVel.z * rc.x - b->angVel.x * rc.z;
+    c.z = b->angVel.x * rc.y - b->angVel.y * rc.x;
     *out = c;
     Point3 t;
-    t.x = b->vel.x * b->invMass;
+    Point3 *pt = &t;
+    pt->x = b->vel.x * b->invMass;
     t.y = b->vel.y * b->invMass;
     t.z = b->vel.z * b->invMass;
     out->x += t.x;

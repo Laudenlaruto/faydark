@@ -340,19 +340,20 @@ void lightSetAmbientColor(short *color)
 }
 
 #ifdef NONMATCHING
-// 5/13: same stores, but the emission order differs; with the base at charDirect[0] (retail) the source
-// order that rotates into retail's D0,E0,A,D3,D2,D1,E3,E2,E1 moves the base to element 3 instead.
+// 9/13 aligned with the stores written in retail's emission order (D0,E0,A,D3,D2,D1,E3,E2,E1): the bases are right
+// (charDirect[0], charDirect2[0]) but the scheduler emits D1,A,E1,D0,E0,D3,D2,E3,E2. Orders that fix the emission
+// (e.g. D3,D2,E0,D1,E3,D0,E2,E1,A) move the base to element 3 instead.
 void lightSetAmbientOnly()
 {
-    charDirect2[1] = 0;
-    charDirect2[2] = 0;
-    charDirect2[3] = 0;
-    charDirect[1] = 0;
-    charDirect[2] = 0;
-    charDirect[3] = 0;
-    ambientOnly = 1;
-    charDirect2[0] = 0;
     charDirect[0] = 0;
+    charDirect2[0] = 0;
+    ambientOnly = 1;
+    charDirect[3] = 0;
+    charDirect[2] = 0;
+    charDirect[1] = 0;
+    charDirect2[3] = 0;
+    charDirect2[2] = 0;
+    charDirect2[1] = 0;
 }
 #endif
 
