@@ -2,6 +2,40 @@
 #include "body.h"
 
 #ifdef NONMATCHING
+// 8/50 aligned, same size as quaternionToMatrix's sibling problem: identical operations and schedule, float registers
+// numbered differently (retail: x f4, y f6, z f2, w f5; 2.0f in f3, 1.0f in f11).
+void quaternionToMatrixT(Matrix33 *m, Quat *q)
+{
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float zs = z * s;
+    float ys = y * s;
+    float xs = x * s;
+    float zz = z * zs;
+    float yy = y * ys;
+    float xx = x * xs;
+    float wz = w * zs;
+    float xz = x * zs;
+    float yz = y * zs;
+    float wx = w * xs;
+    float xy = x * ys;
+    float wy = w * ys;
+    m->m[5] = yz - wx;
+    m->m[2] = xz + wy;
+    m->m[1] = xy - wz;
+    m->m[8] = 1.0f - (xx + yy);
+    m->m[0] = 1.0f - (yy + zz);
+    m->m[4] = 1.0f - (xx + zz);
+    m->m[3] = xy + wz;
+    m->m[6] = xz - wy;
+    m->m[7] = yz + wx;
+}
+#endif
+
+#ifdef NONMATCHING
 // 22/57 aligned, same size: same operations (2/|q|^2 scale, xs/ys/zs products, 1 - (a + b) diagonal), different
 // register numbering/schedule (retail keeps y in f6 and w in f5); rasolve: registers alone reach 26/57 only.
 void quaternionToMatrix(float *m, Quat *q)
@@ -101,6 +135,40 @@ void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *
     out->x = ox;
     out->z = oz;
     out->y = oy;
+}
+#endif
+
+#ifdef NONMATCHING
+// 101/104 aligned: only the load order of the p - pos differences differs (retail loads p->x, pos.x, p->z, ...).
+float computeDelAccel(_body *b, Point3 *p, Point3 n)
+{
+    Point3 r;
+    Point3 c1;
+    Point3 l;
+    Point3 c2;
+    Point3 t1;
+    Point3 t2;
+    Point3 *pr = &r;
+    float invMass = b->invMass;
+    Point3 *pb = &b->pos;
+    float ry = p->y - pb->y;
+    float rx = p->x - pb->x;
+    float rz = p->z - pb->z;
+    pr->x = rx;
+    r.z = rz;
+    r.y = ry;
+    t1.x = r.y * n.z - r.z * n.y;
+    t1.y = r.z * n.x - pr->x * n.z;
+    t1.z = pr->x * n.y - r.y * n.x;
+    c1 = t1;
+    Point3 *pl = &l;
+    matUntransform(pl, &b->rot, &c1);
+    t2.x = l.y * r.z - l.z * r.y;
+    t2.y = l.z * pr->x - pl->x * r.z;
+    t2.z = pl->x * r.y - l.y * pr->x;
+    Point3 *pc = &c2;
+    *pc = t2;
+    return 1.0f / (invMass + (pc->x * n.x + c2.y * n.y + c2.z * n.z));
 }
 #endif
 

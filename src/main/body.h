@@ -20,6 +20,7 @@ struct Quat {
 };
 
 void quaternionToMatrix(float *m, Quat *q);
+void quaternionToMatrixT(Matrix33 *m, Quat *q);
 
 // Offsets known so far.
 struct _body {
@@ -35,6 +36,7 @@ struct _body {
 };
 
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out);
+float computeDelAccel(_body *b, Point3 *p, Point3 n);
 void bodyAddForce(_body *b, Point3 *p, Point3 *f, Point3 *forceSum, Point3 *torqueSum);
 void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *out);
 void findContactForces(int n, float *a, float *b, float *out);
