@@ -884,6 +884,7 @@ netGetCameraCustomControl__Fi                 src/main/gameobject.cpp
 netInContact__Fv                              src/main/gameobject.cpp
 netWaitForPeersToCatchUp__Fv                  src/main/gameobject.cpp
 netRestoreButtonConfigs__Fv                   src/main/gameobject.cpp
+peerSendDataMsg__FPciiP14sceInetAddressi      src/main/gameobject.cpp
 clone__9FireTrail                             src/main/gameobject.cpp
 clone__14FireTrailMaker                       src/main/gameobject.cpp
 clone__7Player1                               src/main/gameobject.cpp
