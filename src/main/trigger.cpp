@@ -1,6 +1,25 @@
 // Trigger (main/Trigger).
 #include "trigger.h"
 
+PushTrigger::PushTrigger(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 0x10000B;
+    heading = h;
+    if (findTagInt((char *)D_0046CD20, 0))
+        flags &= ~1;
+    char *icon = findTagString((char *)D_00484FA0, 0);
+    if (icon) {
+        int ladderUp = 0;
+        if (strcmp(icon, D_00484FA8) != 0)
+            ladderUp = strcmp(icon, D_0046CD30) != 0;
+        char *offset = findTagString((char *)D_0046CD40, 0);
+        char *half = findTagString((char *)D_0046CD50, 0);
+        char *value = findTagString((char *)D_0046CD60, 0);
+        char *script = findTagString((char *)D_0046CD70, 0);
+        map::addIcon(&pos, ladderUp, icon, h, offset, half, value, script);
+    }
+}
+
 #ifdef NONMATCHING
 // 54/64 aligned: only the float registers/operand order of the min/max pairs and where the script store lands differ
 // (retail: pos.x in $f1, pos.y in $f0, min.s/max.s with pos first).

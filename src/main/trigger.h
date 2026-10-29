@@ -33,9 +33,17 @@ public:
     void msg_trigger(int on);
 };
 
+// The minimap; only the icon registration used by triggers is declared so far.
+class map {
+public:
+    static int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value,
+                       char *script);
+};
+
 // A plain GameObject (its clone() copies 0x4C bytes), not a Trigger.
 class PushTrigger : public GameObject {
 public:
+    PushTrigger(Point3 pos, int heading, char **tags);
     GameObject *clone();
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
@@ -51,6 +59,15 @@ extern const char D_0046CD80[];  // "lockMessage"
 void objectDoMyActions(GameObject *o, int on);
 void objectAddToMediumRunList(GameObject *o);
 
+int strcmp(const char *a, const char *b);
+extern const char D_0046CD20[];  // "hasPhysics"
+extern const char D_00484FA0[];  // "icon"
+extern const char D_00484FA8[];  // "laddup"
+extern const char D_0046CD30[];  // "ladddown"
+extern const char D_0046CD40[];  // "iconOffset"
+extern const char D_0046CD50[];  // "iconHalfSize"
+extern const char D_0046CD60[];  // "iconValue"
+extern const char D_0046CD70[];  // "iconScript"
 extern const char D_00484FD8[];  // "w"
 extern const char D_00484FE0[];  // "h"
 extern const char D_00484FE8[];  // "t"

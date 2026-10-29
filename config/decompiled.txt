@@ -197,6 +197,7 @@ objectInside__7TriggerP10GameObject           src/main/trigger.cpp
 msg_trigger__13TriggerParamsi                 src/main/trigger.cpp
 msg_poke__11PushTriggeri                      src/main/trigger.cpp
 __13TriggerParamsG6Point3PPc                  src/main/trigger.cpp
+__11PushTriggerG6Point3iPPc                   src/main/trigger.cpp
 readyToSwitch__3Cat                           src/main/cat.cpp
 msg_collision__3CatP10GameObject              src/main/cat.cpp
 msg_trigger__9Generatori                      src/main/generator.cpp
