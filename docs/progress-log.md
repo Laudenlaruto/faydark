@@ -17,8 +17,12 @@ Newest first. One entry per working session / scheduled run.
   (subclass pads in cat.h, creature.h and generator.h start at 0x3C0; net.h/monsters.h already padded to
   `0x3C0 - sizeof(Creature)`), and `flashRed`, `flashBlue`, `flashGlow`, `ambientOffset[4]`, `f0FC`, `glowR2` were
   split out of padding. Open in the draft: the 64-bit `ld 0x88 & hi` / `lwu 0x90` tests, retail loads the six scale
-  floats (D_0047FB78..8C) inside the 14-pass loop while GCC hoists them here, float numbering around `height * 0.5`,
-  and 12 bytes of extra frame before the spill slots. Hint file `src/perm/draw__...cpp` added.
+  floats (D_0047FB78..8C) inside the 14-pass loop while GCC hoists them here, and float numbering around
+  `height * 0.5`. Hint file `src/perm/draw__...cpp` added.
+- `Creature::draw` ended the run at 620/680 aligned (two glow tests now `lwu`-correct; main open items: the delay-slot
+  `nop` after the `0x2000000` test, which shifts everything after it by one instruction, and the hoisted scale
+  loads). `creatureAdvanceAnimation` 69 -> 81/107 aligned by calling `animAdvanceAnimationTime` in both arms of the
+  slow-down test. Permuter hint added for `getNextRoutePoint`.
 - Lessons: a local `AnimationState *anim = (AnimationState *)animation;` moved the callee-saved numbering (568 -> 597
   aligned when the cast was written at each use instead). A zero-initialised local `int v[5] = {0,...}` becomes a
   `memset`; assign the five elements one by one (retail stores them individually). Explicit `if (extra) f(extra) else

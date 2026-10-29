@@ -844,13 +844,11 @@ int Creature::creatureAdvanceAnimation(float dt)
     Point2 *v = &vel;
     int result = 0;
     if (active) {
-        Point3 *p = 0;
-        if (!(flags64 & 0x2000000))
-            p = &pos;
-        if ((unsigned char)(slowPct - 1) < 60)
-            result = animAdvanceAnimationTime((AnimationState *)animation, dt * (float)(60 - slowPct) * D_0047FC64,
-                                              p, v, &turnRate);
-        else
+        Point3 *p = (flags64 & 0x2000000) ? 0 : &pos;
+        if ((unsigned char)(slowPct - 1) < 60) {
+            dt = dt * (float)(60 - slowPct) * D_0047FC64;
+            result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
+        } else
             result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
     }
     v->x *= speedScale;
