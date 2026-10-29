@@ -1,17 +1,6 @@
 // Unit main/AnimationState.
 
-// A playing animation slot (0x20 bytes); only the back-pointer is known.
-struct AnimSlot {
-    int *playing;               // 0x00: object whose +0x14 field points back at this slot
-    char pad04[0x20 - 4];
-};
-
-struct AnimationState {
-    int *current;               // 0x00: object whose +0x610 field points back at this state
-    char count;                 // 0x04: number of slots
-    char pad05[0x0C - 5];
-    AnimSlot slots[1];          // 0x0C
-};
+#include "animationstate.h"
 
 void animResetFramestates(AnimationState *a)
 {

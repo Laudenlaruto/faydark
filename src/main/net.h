@@ -36,7 +36,6 @@ struct PadBlank {
 // A Creature that is a player character (flags & 0x40); the subclass adds its slot number.
 class PlayerCreature : public Creature {
 public:
-    char pad380[0x3C0 - sizeof(Creature)];
     int playerIndex;            // 0x3C0
 };
 

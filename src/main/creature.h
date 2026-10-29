@@ -10,7 +10,7 @@
 #include "item.h"
 #include "list.h"
 
-struct AnimationState;
+#include "animationstate.h"
 struct _modelHeader;
 struct _texture;
 struct _drawRecord;
@@ -18,6 +18,7 @@ struct Point2 {
     float x, y;
 };
 class GameObject;
+void blockFree(void *p);
 
 class type_info {
 public:
@@ -30,7 +31,7 @@ struct Point3;
 class Spell {
 public:
     char pad00[0x14];
-    virtual void end(int how);                          // vtable slot 0x08
+    virtual ~Spell();                                   // vtable slot 0x08
     virtual void run(Point3 p, short heading);          // vtable slot 0x10: Creature::runSpells calls it
     virtual void draw();                                // vtable slot 0x18: Creature::draw calls it
 };
@@ -98,6 +99,7 @@ public:
 
     // _vt$10GameObject, in order (8-byte entries; 0x00 is the type info)
     virtual ~GameObject();                                              // 0x08
+    void operator delete(void *p) { blockFree(p); }                     // deleting destructors call blockFree
     virtual void msg_hurt(float damage, GameObject *from, int kind);    // 0x10
     virtual void msg_trigger(int id);                                   // 0x18
     virtual void msg_run();                                             // 0x20
@@ -130,6 +132,23 @@ public:
     char *findTagString(char *key, int index);
     int findTagInt(char *key, int def);
     float findTagFloat(char *key, int def);
+};
+
+// The animation player Creature holds. Its type derives from AnimationState: ~Creature destroys
+// the member through an inline destructor that destroys an AnimationState base (flag 0, where a
+// member gets 2).
+struct CreatureAnimation : AnimationState {};
+
+// Unit main/GutChunk; only its size and destructor are known.
+struct FxCreatureState {
+    char pad00[0x24];
+    float flashRed;             // 0x24 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
+    char pad28[4];
+    float flashBlue;            // 0x2C (0x364)
+    float flashGlow;            // 0x30 (0x368): number of halo sprites drawn (x3)
+    char pad34[0x40 - 0x34];
+    FxCreatureState() {}
+    ~FxCreatureState();
 };
 
 class Creature : public GameObject {
@@ -183,7 +202,7 @@ public:
     Point3 wanderTarget;        // 0x110
     short turnVel;              // 0x11C
     char pad11E[0x120 - 0x11E];
-    char animation[0x228 - 0x120]; // 0x120: AnimationState
+    CreatureAnimation animation; // 0x120
     long long activeChunks;     // 0x228
     float hitPoints;            // 0x230
     float maxHitPoints;         // 0x234
@@ -225,17 +244,13 @@ public:
     int lastHurtFrame;          // 0x32C
     float velX;                 // 0x330
     float velY;                 // 0x334
-    char fxState[0x35C - 0x338]; // 0x338: FxCreatureState (it continues to 0x378)
-    float flashRed;             // 0x35C: draw() fades the ambient light towards red/blue with these
-    char pad360[4];
-    float flashBlue;            // 0x364
-    float flashGlow;            // 0x368: number of halo sprites drawn (x3)
-    char pad36C[0x378 - 0x36C];
-    ListHead spells;            // 0x378
+    FxCreatureState fx;         // 0x338: destroyed by ~Creature
+    ListHead spells;            // 0x378: ~Creature deletes these objects
     int hasDialog;              // 0x37C
     int timers[16];             // 0x380: status effect timers (frames left, 0 = off); 12 does not count down
 
     Creature();
+    ~Creature();
     Creature(Point3 pos, short heading, resourceMap *res, float hp, char **tags);
     GameObject *firstEnemy() { return (GameObject *)enemies.first->object; }
     void initMiniboss();
@@ -325,7 +340,7 @@ public:
 class CloudGiant : public Creature {
 public:
     char pad3C0[0x3D0 - 0x3C0];
-    int phase;                 // 0x3D0
+    int phase;                  // 0x3D0
 };
 class Innoruuk : public Creature {};
 class Minion : public Creature {};
@@ -336,7 +351,7 @@ class UndeadKnight : public Creature {};
 class VampireLord : public Creature {
 public:
     char pad3C0[0x3C4 - 0x3C0];
-    int hasCustomModel;        // 0x3C4
+    int hasCustomModel;         // 0x3C4
     _modelHeader *getModel();
 };
 

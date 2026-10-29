@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (interactive): Creature's real layout, ~Creature, tooling; Creature marked partial
+- `tools/layout.py <Class> <header>`: follows `this` through every retail method and checks each access against
+  the header (offsets from the real compiler). Run it before reworking a draft whose size differs.
+- Creature is 0x3C0 bytes (clone() allocates 960). Members with destructors: `CreatureAnimation animation` at
+  0x120 (derives from AnimationState, now in animationstate.h: use `&animation`, no casts), `FxCreatureState fx`
+  at 0x338 (the flash fields are `fx.flashRed/flashBlue/flashGlow`), `ListHead spells` at 0x378 (deleted by
+  ~Creature), `int timers[16]` at 0x380. Derived classes start their own fields at 0x3C0.
+- `ListHead` has a destructor (`listDestroy`): a local ListHead is destroyed at the end of its scope (objectInit
+  uses a scoped temporary). Spell's vtable slot 0x08 is `~Spell`: delete a spell with `delete`. GameObject's
+  `operator delete` is blockFree.
+- Matched `Creature::~Creature`. Constructor 211/213 (NONMATCHING). The permuter now handles constructors,
+  destructors and placement new, so the farm can work on them.
+- Deferred in Creature: draw, newDamageHandler, everyFrame (large) and the static initialiser pair (generated
+  from the ParticleDef globals `trailParticleSpark`/`slamParticle`; needs build support for .ctors). Next unit:
+  main/GameObject.
+
 ## 2026-10-29 (run 14): main/Creature (wip), 1 match (item::getAttackBonus)
 - Candidates: all already integrated. No exact permuter results.
 - Matched `item::getAttackBonus` (main/item, partial unit): it was a FAKEMATCH draft needing an identity `sameFloat`;

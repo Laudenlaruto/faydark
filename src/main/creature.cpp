@@ -122,7 +122,7 @@ void Creature::death()
         item::dropItem(pos, drop);
     if (flags & 2) {
         flags |= 0x4000;
-        animSetToEnd((AnimationState *)animation);
+        animSetToEnd(&animation);
         objectAddToDeleteList(this);
     }
 }
@@ -287,9 +287,7 @@ Spell *Creature::checkIfSpellIsRunning(const type_info &t)
 
 void Creature::terminateSpell(const type_info &t)
 {
-    Spell *s = checkIfSpellIsRunning(t);
-    if (s)
-        s->end(3);
+    delete checkIfSpellIsRunning(t);
 }
 
 int Creature::pointInZone(Point3 p, float minR, float maxR, short dir, short zone)
@@ -400,7 +398,7 @@ int Creature::objectActivationCheck(int range)
         }
     }
     if (!active)
-        animResetFramestates((AnimationState *)animation);
+        animResetFramestates(&animation);
     return active;
 }
 
@@ -647,7 +645,7 @@ void Creature::runStandardGlow()
 // here but retail loads inside it, the register of height*0.5 (f0 in retail) and the loop counter/flag registers
 // of the light-tag loop. The two glow tests read 64-bit words and mask (`& 0xFFFFFFFFLL` gives retail's lwu, a cast
 // or bit-field gives lw).
-// The 14-pass loop (the body does not depend on k) is guessed. Writing `(AnimationState *)animation` at each use
+// The 14-pass loop (the body does not depend on k) is guessed. Writing `&animation` at each use
 // instead of a local pointer fixed the callee-saved numbering (568 -> 597); five separate ints for the sscanf
 // results (an `int v[5]` is padded) closed a 12-byte hole in the frame (-> 607).
 _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader *extra)
@@ -678,31 +676,31 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glowB & 0xFFFFFFFFLL)) {
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
-            modelGetShadowPos(model, (AnimationState *)animation, pos, heading, i, &sp, &sf, 0, speedScale);
+            modelGetShadowPos(model, &animation, pos, heading, i, &sp, &sf, 0, speedScale);
             P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glowR, glowG, glowB, glowA,
                          haloTexture2, (short)(frameNm << 6), 3);
         }
     }
     if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glowB2 & 0xFFFFFFFFLL))
         lightSetAmbientOffset(&glowR2);
-    if (flashRed > 0.0f) {
-        float f = flashRed;
+    if (fx.flashRed > 0.0f) {
+        float f = fx.flashRed;
         if (f > 1.0f)
             f = 1.0f;
         int v = (int)(f * 100.0f);
         short fl[4] = {-v, -v, v, v >> 1};
         lightSetAmbientOffset(fl);
     }
-    if (flashBlue > 0.0f) {
-        float f = flashBlue;
+    if (fx.flashBlue > 0.0f) {
+        float f = fx.flashBlue;
         if (f > 1.0f)
             f = 1.0f;
         int v = (int)(f * 100.0f);
         short fl[4] = {-v, v >> 1, -v, v >> 1};
         lightSetAmbientOffset(fl);
     }
-    if (flashGlow > 0.0f) {
-        float f = flashGlow;
+    if (fx.flashGlow > 0.0f) {
+        float f = fx.flashGlow;
         if (f > 1.0f)
             f = 1.0f;
         int n = (int)(f * 3.0f);
@@ -780,13 +778,13 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     if (idx) {
         int lim = (int)(scale * 60.0f);
         if (lim >= frameNm - f0FC) {
-            fxRunCreatureGlow(this, model, (AnimationState *)animation, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
+            fxRunCreatureGlow(this, model, &animation, pos, heading, &fx, 0.0f, 1.0f, 0.0f,
                               c0, c1, 0, scale, offset);
         } else if (lim >= timers[idx]) {
-            fxRunCreatureGlow(this, model, (AnimationState *)animation, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
+            fxRunCreatureGlow(this, model, &animation, pos, heading, &fx, 0.0f, 1.0f, 0.0f,
                               c0, c1, 2, scale, offset);
         } else {
-            fxRunCreatureGlow(this, model, (AnimationState *)animation, pos, heading, (FxCreatureState *)fxState, 0.0f, 1.0f, 0.0f,
+            fxRunCreatureGlow(this, model, &animation, pos, heading, &fx, 0.0f, 1.0f, 0.0f,
                               c0, c1, 1, scale, offset);
         }
     }
@@ -806,9 +804,9 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     _drawRecord *rec = 0;
     if (!(flags64 & 0x200000)) {
         if (extra)
-            rec = modelDrawShadow(extra, 1, &mat, (AnimationState *)animation, 0);
+            rec = modelDrawShadow(extra, 1, &mat, &animation, 0);
         else
-            rec = modelDrawShadow(model, 1, &mat, (AnimationState *)animation, 0);
+            rec = modelDrawShadow(model, 1, &mat, &animation, 0);
     }
     if (flags64 & 0x40000000) {
         int secondary = 1;
@@ -824,7 +822,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
             secondary = 0;
         }
     }
-    rec = modelDraw(model, texture, 1, drawAt, &mat, (AnimationState *)animation, activeChunks, rec, 0);
+    rec = modelDraw(model, texture, 1, drawAt, &mat, &animation, activeChunks, rec, 0);
     lightResetOptionalParams();
     flags &= ~0x100;
     return rec;
@@ -847,9 +845,9 @@ int Creature::creatureAdvanceAnimation(float dt)
         Point3 *p = (flags64 & 0x2000000) ? 0 : &pos;
         if ((unsigned char)(slowPct - 1) < 60) {
             dt = dt * (float)(60 - slowPct) * D_0047FC64;
-            result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
+            result = animAdvanceAnimationTime(&animation, dt, p, v, &turnRate);
         } else
-            result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
+            result = animAdvanceAnimationTime(&animation, dt, p, v, &turnRate);
     }
     v->x *= speedScale;
     v->y *= speedScale;
@@ -1282,13 +1280,14 @@ extern signed char cutMode;
 void objectRemoveFromGrid(GameObject *o);
 
 #ifdef NONMATCHING
-// 210/213 aligned, same size: with speedScale = 1.0f written last (after fE4, damageTaken) the float registers are
+// 211/213 aligned, same size (damageTaken, fE4, speedScale, flags; all 24 orders of those four tried, and the
+// permuter for 7 min). With speedScale = 1.0f written last the float registers are
 // retail's ($f0 zero, $f1 one) but the three stores are emitted as 192,224,228 instead of retail's 224,228,192.
 // Writing speedScale first gives retail's store order but swaps $f0/$f1 (205/213). No order gives both.
 Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) : GameObject(p, res, tags)
 {
     float zero = 0.0f;
-    animation[5] = 8;
+    animation.f05 = 8;
     Point3 *ps = &steer;
     ps->x = zero;
     ps->y = zero;
@@ -1296,8 +1295,8 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) :
     enemies.first = 0;
     hurtBy.first = 0;
     home = p;
-    fE4 = zero;
     damageTaken = zero;
+    fE4 = zero;
     speedScale = 1.0f;
     flags |= 0x20;
     heading = h;
@@ -1373,7 +1372,18 @@ void Creature::finishConstruction()
     if (findTagString((char *)D_004837E0, 0)) {
         flags64 |= 0x100000000LL;
         setState(10);
-        animSetToEndFullyBlended((AnimationState *)animation);
+        animSetToEndFullyBlended(&animation);
+    }
+}
+
+// Spells still attached are deleted; the members (spells, fx, hurtBy, enemies, animation) then
+// destroy themselves.
+Creature::~Creature()
+{
+    ListSafeIterator it(&spells, 0);
+    while (it.back) {
+        delete (Spell *)it.back->object;
+        it.next();
     }
 }
 
@@ -1396,9 +1406,9 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
         Point3 dir, from, to;
         float f0, f1;
         i--;
-        modelGetShadowPos((_modelHeader *)resources[anim].anim, (AnimationState *)animation, pos, heading,
+        modelGetShadowPos((_modelHeader *)resources[anim].anim, &animation, pos, heading,
                           (int)eRand() % nSrc, &from, &f0, 0, 1.0f);
-        modelGetShadowPos(other->getModel(), (AnimationState *)other->animation, other->pos, other->heading,
+        modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading,
                           (int)eRand() % nDst, &to, &f1, 0, 1.0f);
         Point3 *pto = &to, *pdir = &dir;
         pdir->x = pto->x - from.x;
@@ -2370,9 +2380,9 @@ int Creature::msg_load(char *buf)
                     break;
             }
             if (resources[i].id) {
-                animInitState((AnimationState *)animation);
-                animAdd((AnimationState *)animation, (AnimationHeader *)resources[i].anim, 4);
-                animSetToEnd((AnimationState *)animation);
+                animInitState(&animation);
+                animAdd(&animation, (AnimationHeader *)resources[i].anim, 4);
+                animSetToEnd(&animation);
                 vfnC0();
             }
         }
@@ -2423,7 +2433,7 @@ int Creature::msg_save(char *buf)
                 AnimData *anim;
                 char pad[0x1C];
             } slot[1];
-        } *state = (AnimSlots *)animation;
+        } *state = (AnimSlots *)&animation;
         AnimData *cur = state->slot[state->current - 1].anim;
         int i;
         for (i = 1; resources[i].id; i++) {

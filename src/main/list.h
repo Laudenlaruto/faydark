@@ -12,11 +12,15 @@ struct __listNode {
 };
 typedef __listNode ListNode;
 
+struct ListHead;
+void listDestroy(ListHead *head);
+
 struct ListHead {
     __listNode *first;
 
     ListHead() {}                       // what the original initialised is not known yet
     ListHead(const ListHead &other);    // __8ListHeadRC8ListHead: not a plain copy
+    ~ListHead() { listDestroy(this); }  // ~GameObject and ~Creature end in one listDestroy per member
 };
 
 struct ListObject {

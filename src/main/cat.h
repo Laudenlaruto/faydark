@@ -14,9 +14,9 @@ public:
     float leanVel;              // 0x3D8
 
     // fields of the embedded AnimationState (0x120)
-    char &animMode() { return animation[0x124 - 0x120]; }
-    float &walkWeight() { return *(float *)(animation + 0x170 - 0x120); }
-    float &runWeight() { return *(float *)(animation + 0x190 - 0x120); }
+    char &animMode() { return ((char *)&animation)[0x124 - 0x120]; }
+    float &walkWeight() { return *(float *)((char *)&animation + 0x170 - 0x120); }
+    float &runWeight() { return *(float *)((char *)&animation + 0x190 - 0x120); }
 
     int readyToSwitch();
     void addTurnAnimation();

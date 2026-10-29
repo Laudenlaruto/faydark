@@ -33,8 +33,8 @@ void Cat::addTurnAnimation() {
 void Cat::subTurnAnimation()
 {
     float v = D_00480CC4;
-    *(float *)(animation + 0x174 - 0x120) = v;
-    *(float *)(animation + 0x194 - 0x120) = v;
+    *(float *)((char *)&animation + 0x174 - 0x120) = v;
+    *(float *)((char *)&animation + 0x194 - 0x120) = v;
 }
 
 void Cat::msg_collision(GameObject *other)

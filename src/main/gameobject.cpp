@@ -249,13 +249,14 @@ void netBlankControllerButtons(int i, int v, int buttons)
 
 void objectInit()
 {
-    ListHead list;
     int i, j;
 
     engineAddTask(runObjectsTask, 10, (char *)D_00461E40, 0);
     engineAddTask(drawObjectsTask, 21, (char *)D_00461E30, 1);
-    list.first = 0;
-    listDestroy(&list);
+    {
+        ListHead list;          // an empty list, destroyed at once (its destructor is the listDestroy call)
+        list.first = 0;
+    }
     for (i = 0; i < 120; i++) {
         for (j = 0; j < 120; j++) {
             objectGrid[i][j] = 0;
