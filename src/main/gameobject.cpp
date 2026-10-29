@@ -151,6 +151,21 @@ void netClearContact()
         partners[i].contact = 0;
 }
 
+int netInContact()
+{
+    for (int i = 0; i < nmPartners; i++) {
+        if (partners[i].isLocal)
+            continue;
+        if (partners[i].disconnected)
+            continue;
+        if (partners[i].f44D6)
+            continue;
+        if (partners[i].contact == 0)
+            return 0;
+    }
+    return 1;
+}
+
 int netGetNmConnectedPartners()
 {
     int n = 0;
@@ -166,6 +181,13 @@ short netGetCameraYaw(int player)
     if (netNetworkMode == 0)
         return gameCam->GetYaw();
     return netCameraYaw[player];
+}
+
+int netGetCameraCustomControl(int player)
+{
+    if (netNetworkMode == 0)
+        return gameCam->f34 != 1;
+    return netCameraYaw[player] & 1;
 }
 
 int netPlayerIsLocal(int i)
