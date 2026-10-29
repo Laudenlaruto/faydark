@@ -49,7 +49,7 @@ todo  main/LavaMonster                           14   11952
 done  main/Cat                                 10    2992
 todo  main/Badger                                 5    3952
 todo  main/Critter                                9    6928
-wip   main/Generator                             7    1928
+partial main/Generator                             7    1928
 todo  main/Scorpion                               5    3520
 todo  main/Soul                                  12    8520
 todo  main/Ulthork                                6    4760

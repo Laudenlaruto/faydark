@@ -35,6 +35,40 @@ public:
     GameObject *clone();
 };
 
+class Timer : public GameObject {
+public:
+    int f4C;
+    int f50;
+    GameObject *clone();
+};
+
+class Counter : public GameObject {
+public:
+    int f4C;
+    GameObject *clone();
+};
+
+class Fire : public GameObject {
+public:
+    unsigned short f4C;
+    GameObject *clone();
+};
+
+class Lever : public GameObject {
+public:
+    float f4C;
+    unsigned char f50;
+    unsigned char f51;
+    GameObject *clone();
+};
+
+class Switch : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    GameObject *clone();
+};
+
 class ShockProjectile : public GameObject {
 public:
     GameObject *clone();

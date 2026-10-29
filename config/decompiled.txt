@@ -859,6 +859,11 @@ __wrap_calloc                                 src/main/mem.cpp
 clone__10GameObject                           src/main/gameobject.cpp
 clone__7Blocker                               src/main/gameobject.cpp
 clone__11PushTrigger                          src/main/gameobject.cpp
+clone__5Timer                                 src/main/gameobject.cpp
+clone__7Counter                               src/main/gameobject.cpp
+clone__4Fire                                  src/main/gameobject.cpp
+clone__5Lever                                 src/main/gameobject.cpp
+clone__6Switch                                src/main/gameobject.cpp
 clone__7Player1                               src/main/gameobject.cpp
 clone__17charAmbient_Light                    src/main/gameobject.cpp
 clone__21charDirectional_Light                src/main/gameobject.cpp
