@@ -810,11 +810,10 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
             rec = modelDrawShadow(model, 1, &mat, (AnimationState *)animation, 0);
     }
     if (flags64 & 0x40000000) {
-        char **name = lname;
-        int i = 1;
         int secondary = 1;
+        int i = 1;
         for (; i >= 0; i--) {
-            char *tag = findTagString(*name++, 0);
+            char *tag = findTagString(lname[1 - i], 0);
             if (tag) {
                 int az = 0, el = 0, r = 0, g = 0, b = 0;
                 sf = 0.0f;
