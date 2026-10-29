@@ -91,6 +91,51 @@ void netWaitForPeersToCatchUp()
     }
 }
 
+// The controller buttons of one player as saved in the game configuration.
+struct ButtonSet {
+    int attack;                 // 0x00
+    int spell1;                 // 0x04
+    int spell2;                 // 0x08
+    int action;                 // 0x0C
+    int block;                  // 0x10
+    int healthPotion;           // 0x14
+    int energyPotion;           // 0x18
+    int automap;                // 0x1C
+    int weaponToggle;           // 0x20
+};
+
+struct MCConfig {
+    char pad00[0x34];
+    ButtonSet buttons[4];       // 0x34
+    char padC4[0xFC - 0xC4];
+};
+
+extern MCConfig MC_GameConfig;
+extern int attackButton[4];
+extern int spellButton1[4];
+extern int spellButton2[4];
+extern int actionButton[4];
+extern int blockButton[4];
+extern int automapButton[4];
+extern int healthPotionButton[4];
+extern int energyPotionButton[4];
+extern int weaponToggleButton[4];
+
+void netRestoreButtonConfigs()
+{
+    for (int i = 0; i < 4; i++) {
+        attackButton[i] = MC_GameConfig.buttons[i].attack;
+        spellButton1[i] = MC_GameConfig.buttons[i].spell1;
+        spellButton2[i] = MC_GameConfig.buttons[i].spell2;
+        actionButton[i] = MC_GameConfig.buttons[i].action;
+        automapButton[i] = MC_GameConfig.buttons[i].automap;
+        blockButton[i] = MC_GameConfig.buttons[i].block;
+        healthPotionButton[i] = MC_GameConfig.buttons[i].healthPotion;
+        energyPotionButton[i] = MC_GameConfig.buttons[i].energyPotion;
+        weaponToggleButton[i] = MC_GameConfig.buttons[i].weaponToggle;
+    }
+}
+
 int netRegisterMessageHandler(NetHandler handler)
 {
     int i;
