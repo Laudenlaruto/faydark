@@ -13,6 +13,7 @@
 struct AnimationState;
 struct _modelHeader;
 struct _texture;
+struct _drawRecord;
 struct Point2 {
     float x, y;
 };
@@ -31,6 +32,7 @@ public:
     char pad00[0x14];
     virtual void end(int how);                          // vtable slot 0x08
     virtual void run(Point3 p, short heading);          // vtable slot 0x10: Creature::runSpells calls it
+    virtual void draw();                                // vtable slot 0x18: Creature::draw calls it
 };
 
 struct AnimEvent {
@@ -135,13 +137,15 @@ public:
     char miniboss;              // 0x4C
     char pad4D[0x55 - 0x4D];
     signed char f55;            // 0x55: -1 at construction
-    char pad56[0x8C - 0x56];
+    char pad56[0x6C - 0x56];
+    float ambientOffset[4];     // 0x6C: added to the ambient light while drawing
+    char pad7C[0x8C - 0x7C];
     short glowR;                // 0x8C
     short glowG;                // 0x8E
     short glowB;                // 0x90
     short glowA;                // 0x92
-    char pad94[2];
-    short glowG2;               // 0x96: set together with glowG/glowB (roles not identified yet)
+    short glowR2;               // 0x94
+    short glowG2;              // 0x96: set together with glowG/glowB (roles not identified yet)
     short glowB2;               // 0x98
     char pad9A[0x9C - 0x9A];
     char glowType;              // 0x9C
@@ -171,7 +175,8 @@ public:
     int active;                 // 0xEC: within activation range
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
-    char padF8[0x100 - 0xF8];
+    char padF8[0xFC - 0xF8];
+    int f0FC;                   // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
     int f100;                   // 0x100
 
     Point3 routeTarget;         // 0x104: x and y are -1 when unset
@@ -220,9 +225,15 @@ public:
     int lastHurtFrame;          // 0x32C
     float velX;                 // 0x330
     float velY;                 // 0x334
-    char pad338[0x378 - 0x338];
+    char fxState[0x35C - 0x338]; // 0x338: FxCreatureState (it continues to 0x378)
+    float flashRed;             // 0x35C: draw() fades the ambient light towards red/blue with these
+    char pad360[4];
+    float flashBlue;            // 0x364
+    float flashGlow;            // 0x368: number of halo sprites drawn (x3)
+    char pad36C[0x378 - 0x36C];
     ListHead spells;            // 0x378
     int hasDialog;              // 0x37C
+    int timers[16];             // 0x380: status effect timers (frames left, 0 = off); 12 does not count down
 
     Creature();
     Creature(Point3 pos, short heading, resourceMap *res, float hp, char **tags);
@@ -275,7 +286,7 @@ public:
     float pathIsClear(Point3 from, short ang, float dist);
     int enemyInZone2(float minR, float maxR, short dir, short zone, float lead, int los);
     int objectIsCrowded(GameObject *o, float zoneRadius, float step, int strict);
-    void draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
+    _drawRecord *draw(_modelHeader *model, _texture *texture, _modelHeader *extra);
     void plotRoute(Point3 target, float closeRadius, float shootRadius, int mode);
     int produceMeleeDamage(float reach, int minDamage, int maxDamage, int kind, int flagsArg,
                            item::description *weapon);
@@ -313,8 +324,8 @@ public:
 };
 class CloudGiant : public Creature {
 public:
-    char pad380[0x3D0 - 0x380];
-    int phase;                  // 0x3D0
+    char pad3C0[0x3D0 - 0x3C0];
+    int phase;                 // 0x3D0
 };
 class Innoruuk : public Creature {};
 class Minion : public Creature {};
@@ -324,8 +335,8 @@ class SpiderQueen : public Creature {};
 class UndeadKnight : public Creature {};
 class VampireLord : public Creature {
 public:
-    char pad380[0x3C4 - 0x380];
-    int hasCustomModel;         // 0x3C4
+    char pad3C0[0x3C4 - 0x3C0];
+    int hasCustomModel;        // 0x3C4
     _modelHeader *getModel();
 };
 
@@ -412,6 +423,40 @@ struct ParticleDef;
 extern ParticleDef fxDust;
 extern ParticleDef slamParticle asm("slamParticle_004E20D0");  // static in the unit; its initialiser is not decompiled yet
 struct Matrix33;
+struct Matrix34 {
+    float m[12];
+};
+struct FxCreatureState;
+struct _drawRecord;
+extern _texture *haloTexture1;
+extern _texture *haloTexture2;
+extern const float D_0047FB6C;
+extern const float D_0047FB70;
+extern const float D_0047FB74;
+extern float D_0047FB78;
+extern float D_0047FB7C;
+extern float D_0047FB80;
+extern float D_0047FB84;
+extern float D_0047FB88;
+extern float D_0047FB8C;
+extern const char D_00460780[];  // "%d,%d,%d,%d,%d,%f"
+extern const char D_004837C8[];  // "light1"
+extern const char D_004837D0[];  // "light2"
+void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend,
+                  int mode);
+void fxRunCreatureGlow(GameObject *o, _modelHeader *m, AnimationState *a, Point3 at, short heading,
+                       FxCreatureState *state, float f0, float f1, float f2, short *c0, short *c1, int mode,
+                       float scale, int flags);
+void lightSetAmbientOffset(short *offset);
+void lightSetColorScale(float r, float g, float b);
+void lightSetAmbientColor(short *color);
+void lightResetOptionalParams();
+void matMakeTransYawScale(Matrix34 *m, Point3 at, short yaw, float scale);
+_drawRecord *modelDrawShadow(_modelHeader *m, int a, Matrix34 *mat, AnimationState *st, char c);
+_drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 *mat, AnimationState *st,
+              unsigned long flags, _drawRecord *rec, int b);
+extern "C" int sscanf(const char *s, const char *fmt, ...);
+int gameIsPaused();
 int modelGetNmShadowPoints(_modelHeader *m);
 void modelGetShadowPos(_modelHeader *m, AnimationState *a, Point3 at, short heading, int index, Point3 *out,
                        float *outF, Matrix33 *outM, float scale);

@@ -6,7 +6,7 @@
 
 class Cat : public Creature {
 public:
-    char pad380[0x3C4 - 0x380];
+    char pad3C0[0x3C4 - 0x3C0];
     int running;                // 0x3C4: 1 while in the run state
     char pad3C8[0x3D0 - 0x3C8];
     int leanInt;                // 0x3D0: lean as fixed point

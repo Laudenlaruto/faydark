@@ -6,7 +6,6 @@
 
 class Generator : public Creature {
 public:
-    char pad380[0x3C0 - 0x380];
     char *spawnName;            // 0x3C0: name of the object to create
     char pad3C4[0x3D0 - 0x3C4];
     int saved;                  // 0x3D0
