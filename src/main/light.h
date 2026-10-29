@@ -23,12 +23,19 @@ struct Light {
     char mode;                  // 0x08: interface mode the light belongs to
     char pad09[0x1C - 9];
     float radius;               // 0x1C
-    char pad20[0x30 - 0x20];
+    char pad20[0x24 - 0x20];
+    float worldRadius;          // 0x24: radius for world lighting (0 = unused)
+    char pad28[0x30 - 0x28];
     float x;                    // 0x30
     float y;                    // 0x34
     float z;                    // 0x38
     char pad3C[0x40 - 0x3C];
     ~Light();
+};
+
+struct Box {
+    Point3 min;                 // 0x00
+    Point3 max;                 // 0x0C
 };
 
 // A GS/VIF packet under construction: words are appended at `cur`.
@@ -85,6 +92,7 @@ void lightDisableLocalLights();
 void lightDisableVolumetricLighting();
 void lightGlobalCharLightScale(float scale);
 void lightSetCharLightBoost(float boost);
+void findLightsInBox_forWorld(Box box, Light **out, int max);
 void findLightsAtPoint(Point3 pos, Light **out, int max);
 void lightSetupAmbientOnly(Packet *pkt);
 void lightSetupNonDirectionalDirectional(Packet *pkt);

@@ -176,6 +176,7 @@ lightGlobalCharLightScale__Ff                 src/main/light.cpp
 lightSetupAmbientOnly__FP6Packet              src/main/light.cpp
 _$_5Light                                     src/main/light.cpp
 findLightsAtPoint__FG6Point3PP5Lighti         src/main/light.cpp
+findLightsInBox_forWorld__FG3BoxPP5Lighti     src/main/light.cpp
 lightSetupNonDirectionalDirectional__FP6Packet src/main/light.cpp
 __16ListSafeIteratorP8ListHeadi               src/main/list.cpp
 _$_16ListSafeIterator                         src/main/list.cpp

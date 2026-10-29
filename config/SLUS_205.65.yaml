@@ -208,7 +208,7 @@ segments:
       - [0x03C4D8, cpp, decomp/stubs_084]  # decompiled, see config/decompiled.txt
       - [0x03C4E0, asm, main/amxRegisterNatives]  # 2 funcs
       - [0x03C528, cpp, decomp/light_085]  # decompiled, see config/decompiled.txt
-      - [0x03C6F8, asm, main/findLightsInBox_forWorld]  # 2 funcs
+      - [0x03C918, asm, main/transformSceneLightTask]  # 1 funcs
       - [0x03CA40, cpp, decomp/light_086]  # decompiled, see config/decompiled.txt
       - [0x03CE70, asm, main/lightVU0StoppedProcessing]  # 1 funcs
       - [0x03D0F8, cpp, decomp/light_087]  # decompiled, see config/decompiled.txt
