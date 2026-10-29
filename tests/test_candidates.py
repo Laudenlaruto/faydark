@@ -104,7 +104,7 @@ def test_task_selection_skips_generated_type_info_functions(monkeypatch):
     monkeypatch.setattr(candidates.REPO, "refresh", lambda: None)
     monkeypatch.setattr(candidates.REPO, "funcs", functions, raising=False)
     monkeypatch.setattr(candidates.REPO, "done", {}, raising=False)
-    monkeypatch.setattr(candidates.REPO, "unit_src", {}, raising=False)
+    monkeypatch.setattr(candidates.REPO, "unit_src", {"main/a": "src/a.cpp"}, raising=False)
     monkeypatch.setattr(candidates.REPO, "queue", [], raising=False)
     monkeypatch.setattr(candidates.REPO, "current", set(), raising=False)
     monkeypatch.setattr(candidates.REPO, "ambiguous", set(), raising=False)

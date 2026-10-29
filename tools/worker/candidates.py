@@ -10,6 +10,8 @@ tools/worker/candidates.sh); it is not published on the host. It only compiles
 code (never runs it) and only writes under build/candidates/ and build/match/.
 
   GET  /tasks?mode=todo|benchmark&n=10&min_size=8&max_size=256&model=X&seed=1&easy=1
+       todo/upstream tasks come from units with a local source file (their declarations are the
+       compile scope); unscoped=1 lifts that
        functions to try, each with a ready prompt: `system` and `prompt`.
        todo: not decompiled yet (queue order), skipping ones this model already
        finished; by default also ones that already have a NONMATCHING draft
@@ -476,7 +478,10 @@ def tasks(q) -> list:
                 and not is_generated_metadata_function(f, i["pretty"])
                 and i["pretty"].split("(")[0] not in drafts and i["unit"] not in skip_units
                 and lo <= i["size"] <= hi and f not in REPO.ambiguous
-                and not f.startswith(("_GLOBAL_", "__static_initialization"))]
+                and not f.startswith(("_GLOBAL_", "__static_initialization"))
+                # without a unit source there are no declarations: models then invent types and
+                # prototypes and almost never compile (585 of 636 attempts on 2026-10-29)
+                and (i["unit"] in REPO.unit_src or q.get("unscoped") in (True, "1", "true"))]
         if mode == "upstream":
             ranked = [
                 (key, f)
