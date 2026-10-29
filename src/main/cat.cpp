@@ -1,6 +1,13 @@
 // Cat (main/Cat).
 #include "cat.h"
 
+void Cat::msg_draw()
+{
+    heading -= leanInt;
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[skin + 2].anim, 0);
+    heading += leanInt;
+}
+
 int Cat::readyToSwitch()
 {
     return animMode() == 1;

@@ -524,8 +524,8 @@ segments:
       - [0x0EE278, cpp, decomp/stubs4_253]  # decompiled, see config/decompiled.txt
       - [0x0EE280, cpp, decomp/stubs8_254]  # decompiled, see config/decompiled.txt
       - [0x0EE2C0, asm, main/LavaBomb]  # 2 funcs
-      - [0x0EE390, asm, main/Cat]  # 6 funcs
-      - [0x0EEDF0, cpp, decomp/cat_255]  # decompiled, see config/decompiled.txt
+      - [0x0EE390, asm, main/Cat]  # 5 funcs
+      - [0x0EED90, cpp, decomp/cat_255]  # decompiled, see config/decompiled.txt
       - [0x0EEF40, asm, main/Badger]  # 4 funcs
       - [0x0EFEA8, cpp, decomp/stubs4_256]  # decompiled, see config/decompiled.txt
       - [0x0EFEB0, asm, main/Critter]  # 5 funcs

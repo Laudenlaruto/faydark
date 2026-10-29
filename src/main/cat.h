@@ -6,7 +6,7 @@
 
 class Cat : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    int skin;                   // 0x3C0: index of the texture in resources[2...]
     int running;                // 0x3C4: 1 while in the run state
     char pad3C8[0x3D0 - 0x3C8];
     int leanInt;                // 0x3D0: lean as fixed point
@@ -22,6 +22,7 @@ public:
     void addTurnAnimation();
     void subTurnAnimation();
     void msg_collision(GameObject *other);
+    void msg_draw();
     void switchToRun();
 };
 
