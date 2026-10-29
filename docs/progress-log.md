@@ -16,7 +16,18 @@ Newest first. One entry per working session / scheduled run.
   setState: switch with `case 6: newState = 3`, `case 8: newState = state`; msg_run needs explicit empty `case 2,4..12`
   labels so GCC builds the table, `!= 3 && != 1 && != 7` for the turn animation test, and `== 0` first for the
   random walk/run picks.
+- Also matched: `TriggerParams::clone`. `Trigger::clone` is a draft at 78/84 (only the temporaries for the base copy
+  swap a0/v0/v1): Trigger's zone is two `Point2` (retail copies 0x4C..0x5B as two 8-byte blocks, floats would be
+  copied one by one) and the padding after `scanned` must not be a member (retail does not copy it).
 - `GameObject` vtable slot 0x88 is now `objectInside(GameObject *)` (was `vfn16`); Trigger overrides it.
+- `Generator::spawned` is a ListHead (`msg_run` calls `listDestroy(&spawned)` and `listOnewayLink`). A `SpawnList`
+  (ListHead whose constructor zeroes `first`) takes the ctor draft from 75 to 93/100 aligned: the inlined constructor is
+  what keeps `this + 0x3D8` in s1 and stores zero right after the Creature constructor.
+- Tooling note: `tools/permute.py` raises `KeyError: 'hashKey'` on text.cpp (the permuter does not know the inline
+  helper renamed from `one_at_a_time`); textRemoveText could not be searched this run. Also `git checkout` is not in the
+  agent allowlist, so restoring a file must be done by editing.
+- Pattern: a matched function with a local array that is bigger than the visible max (Trigger::msg_run `found[136]`
+  for a 0x80 limit, sprintf buffer `[0xA0]`) comes from reading the frame offsets of the neighbouring locals.
 - NONMATCHING drafts: `bodyUpdateMatrix` (20/109), `Trigger::Trigger` (rasolve: the min/max temporaries must be
   allocated first), `Generator::Generator` (retail keeps &spawned in s1; `spawned` may be a ListHead), `textRemoveText`
   63/74 (two table-address registers).
