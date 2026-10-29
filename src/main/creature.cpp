@@ -1685,27 +1685,30 @@ void Creature::slideBack(float dt)
 }
 #endif
 
-// Matched by the permuter farm (5 changed lines from the draft).
-float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius) {
-    Point3 * pf = & from;
-    Point3 left = * pf;
-    Point3 right = * pf;
-    left . x = pf->x + icos(ang - 0x4000) * lateral;
-    left . y = pf->y + isin(ang - 0x4000) * lateral;
-    right . x = pf->x + icos(ang + 0x4000) * lateral;
-    right . y = pf->y + isin(ang + 0x4000) * lateral;
-    float a = probePath(this, * pf, ang, radius);
+// Three sweeps of `radius` along `ang`: from the point itself and from the points a `lateral` distance to
+// either side; the result is the shortest fraction (0..1) any of them gets. The probes are pathIsClear expanded
+// inline (probePath); `from` is used through `&from` so no extra copy of it is made, and the last probe
+// reuses `r` (found by the permuter farm).
+float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, float radius)
+{
+    Point3 *pf = &from;
+    Point3 left = *pf;
+    Point3 right = *pf;
+    left.x = pf->x + icos(ang - 0x4000) * lateral;
+    left.y = pf->y + isin(ang - 0x4000) * lateral;
+    right.x = pf->x + icos(ang + 0x4000) * lateral;
+    right.y = pf->y + isin(ang + 0x4000) * lateral;
+    float a = probePath(this, *pf, ang, radius);
     float result = a;
     float r = probePath(this, left, ang, radius);
-    if (r < a) result = r;
+    if (r < a)
+        result = r;
     float r3 = probePath(this, right, ang, radius);
     r = r3;
-    if (r < result) {
+    if (r < result)
         result = r;
-    }
     return result;
 }
-
 
 extern const char D_00460830[];  // "foly_wtrsplash_sml%d.anm"
 extern const char D_00483800[];  // "fx.lmp"
@@ -2208,14 +2211,16 @@ int Creature::msg_load(char *buf)
     return buf - start;
 }
 
-// Matched by the permuter farm (18 changed lines from the draft).
-int Creature::msg_save(char * buf) {
-    char * start = buf;
-    * (int *) buf = chunkSet;
+// Saved state: chunk set, hit points, dialog string, (for a dead creature) the name of its death animation,
+// (miniboss) max hit points and miniboss kind, processing, and the flag bits. msg_load reads the same layout.
+int Creature::msg_save(char *buf)
+{
+    char *start = buf;
+    *(int *)buf = chunkSet;
     buf += 4;
-    * (int *) buf = (int) hitPoints;
+    *(int *)buf = (int)hitPoints;
     buf += 4;
-    * (int *) buf = objectSaveAddToStringPool((const char *) hasDialog);
+    *(int *)buf = objectSaveAddToStringPool((const char *)hasDialog);
     buf += 4;
     if (hitPoints <= 0) {
         struct AnimSlots {
@@ -2223,50 +2228,46 @@ int Creature::msg_save(char * buf) {
             char current;
             char pad5[3];
             struct {
-                AnimData * anim;
+                AnimData *anim;
                 char pad[0x1C];
-            }
-            slot[1];
-        }
-        * state = (AnimSlots *) animation;
-        AnimData * cur = state->slot[state->current - 1] . anim;
+            } slot[1];
+        } *state = (AnimSlots *)animation;
+        AnimData *cur = state->slot[state->current - 1].anim;
         int i;
-        for (i = 1; resources[i] . id; i++) {
-            if (resources[i] . anim == cur) break;
+        for (i = 1; resources[i].id; i++) {
+            if (resources[i].anim == cur)
+                break;
         }
-        if (resources[i] . id) * (int *) buf = objectSaveAddToStringPool((const char *) resources[i] . id);
-        else * (int *) buf = -1;
+        if (resources[i].id)
+            *(int *)buf = objectSaveAddToStringPool((const char *)resources[i].id);
+        else
+            *(int *)buf = -1;
         buf += 4;
     }
     if (flags64 & 1) {
-        * (int *) buf = (int) maxHitPoints;
+        *(int *)buf = (int)maxHitPoints;
         buf += 4;
-        * (int *) buf = miniboss;
+        *(int *)buf = miniboss;
         buf += 4;
     }
-    * buf = processing;
+    *buf = processing;
     buf += 1;
     long long f = flags64;
     char bits = 1;
-    if (!(f & 0x1000000)) {
+    if (!(f & 0x1000000))
         bits = 0;
-    }
-    if (f & 0x100000000LL) {
+    if (f & 0x100000000LL)
         bits |= 2;
-    }
-    if (f & 0x400000) {
+    if (f & 0x400000)
         bits |= 4;
-    }
-    if (f & 0x800000) {
+    if (f & 0x800000)
         bits |= 8;
-    }
-    * buf = bits;
+    *buf = bits;
     buf += 1;
-    * (short *) buf = 0;
+    *(short *)buf = 0;
     buf += 2;
     return buf - start;
 }
-
 
 // The flag word is widened to 64 bits (retail keeps it in a 64-bit register).
 // Kept at the end of the file: defined before msg_poke it changes msg_poke's code in the real (no-draft) build,
