@@ -3,18 +3,16 @@
 
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 93/100 aligned, same size. `spawned` is a ListHead (msg_run calls listDestroy(&spawned)/listOnewayLink); a SpawnList
-// whose constructor zeroes `first` gives retail's s1 = this + 0x3D8 and the early store. Left: the temporaries holding
-// the vtable address and the old flags64 swap registers (retail: vtable in v1, flags64 in a2; rasolve: a temporary
-// has to be allocated last).
+// `spawned` is a ListHead (msg_run calls listDestroy(&spawned)/listOnewayLink); a SpawnList whose constructor zeroes
+// `first` gives retail's s1 = this + 0x3D8 and the early store. flags64 is updated after createdFrame so its
+// temporary is allocated after the vtable address.
 Generator::Generator(Point3 pos, short h, char **tags) : Creature(pos, h, 0, 8.0f, tags)
 {
     c28 = 0x14;
     flags |= 9;
-    flags64 |= 0x4000000;
     radius = 20.0f;
     createdFrame = frameNm;
+    flags64 |= 0x4000000;
     damageTaken = 0;
     active = 0;
     state = 0;
@@ -33,7 +31,6 @@ Generator::Generator(Point3 pos, short h, char **tags) : Creature(pos, h, 0, 8.0
     if (strcasecmp(spawnName, D_00485230) == 0)
         spawnFlags |= 2;
 }
-#endif
 
 void Generator::msg_trigger(int id)
 {

@@ -4,6 +4,7 @@ __11ResourceMapPcT1                          src/main/resource.cpp
 one_at_a_time__FPci                          src/main/text.cpp
 msg_run__7Trigger                            src/main/trigger.cpp
 clone__13TriggerParams                       src/main/gameobject.cpp
+__9GeneratorG6Point3sPPc                     src/main/generator.cpp
 cdCheckForFileInCurrentLayer__FPc            src/main/resource.cpp
 cdClear__Fv                                  src/main/resource.cpp
 convertEnd__Fi                               src/main/stubs12.cpp
