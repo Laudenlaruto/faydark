@@ -313,6 +313,8 @@ public:
     int msg_load(char *buf);
     int msg_save(char *buf);
     void slideBack(float dt);
+    void newDamageHandler(_modelHeader *model);
+    int everyFrame(_modelHeader *model);
     int move2(Point3 delta);
     void flee2(GameObject *from);
     short findClearPath(Point3 from, short ang, char dir, float scale);

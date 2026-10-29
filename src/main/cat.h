@@ -30,7 +30,14 @@ public:
     float &blendSpeed() { return *(float *)((char *)&animation + 0x1B4 - 0x120); }
     float &blendRun() { return *(float *)((char *)&animation + 0x1B8 - 0x120); }
 
+    unsigned short animFlags() { return *(unsigned short *)((char *)&animation + 0x126 - 0x120); }
+    float slideClamp() { return *(float *)((char *)&animation + 0x150 - 0x120); }
+    void setSlideClamp(float v) { *(float *)((char *)&animation + 0x150 - 0x120) = v; }
+    void setSlideRate(float v) { *(float *)((char *)&animation + 0x154 - 0x120) = v; }
+
     Cat(Point3 pos, short heading, char **tags);
+    void setState(int newState);
+    void msg_run();
     int readyToSwitch();
     void addTurnAnimation();
     void subTurnAnimation();
@@ -46,6 +53,14 @@ extern GameObject::resourceMap catResourceMap[];
 extern const char D_00485150[];  // "type"
 void objectAddToSlowRunList(GameObject *o);
 
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+extern const float D_00480C94;
+extern const float D_00480C98;
+extern const float D_00480C9C;
+extern const float D_00480CA0;
+extern const float D_00480CA4;
+extern const float D_00480CA8;
 extern const float D_00480CAC;
 extern const float D_00480CB0;
 extern const float D_00480CB4;

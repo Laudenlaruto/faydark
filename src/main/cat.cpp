@@ -69,6 +69,140 @@ void Cat::subTurnAnimation()
     *(float *)((char *)&animation + 0x194 - 0x120) = v;
 }
 
+#ifdef NONMATCHING
+// tools/match.py says OK, but listing it in config/decompiled.txt makes tools/check.py fail: "loader image (PT_LOAD
+// segments) differs" with 0 differing bytes (same for setState below; both have a jump table over 0..13, retail's
+// table has two extra zero words). Not listed until that is understood.
+void Cat::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    objectActivationCheck(600);
+    creatureAdvanceAnimation(1.0f);
+    slideBack(1.0f);
+    if (state != 3 && state != 1 && state != 7)
+        subTurnAnimation();
+    else
+        addTurnAnimation();
+    switch (state) {
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        break;
+    case 0:
+        if (f3C8 < stunStart && readyToSwitch()) {
+            if ((unsigned short)(eRand() & 1) == 0) {
+                switchToWalk();
+                setState(1);
+            } else {
+                switchToRun();
+                setState(3);
+            }
+        } else if (f3CC < stunStart) {
+            if (!(animFlags() & 0x20)) {
+                f3CC = stunStart + eRand() % 0x12C + 0x78;
+                animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, D_00480C94, D_00480C94, 0x20);
+            }
+        }
+        break;
+    case 13:
+        if (f3C8 < stunStart && running == 0 && readyToSwitch() && !(animFlags() & 8)) {
+            if ((unsigned short)(eRand() & 1) == 0) {
+                switchToWalk();
+                setState(1);
+            } else {
+                switchToRun();
+                setState(3);
+            }
+        } else if (f3CC < stunStart) {
+            if (!(animFlags() & 0x20)) {
+                f3CC = stunStart + eRand() % 0x1E0 + 0xF0;
+                if ((unsigned short)(eRand() & 1) == 0)
+                    animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, D_00480C98, D_00480CA0, 0x20);
+                else
+                    animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, D_00480C9C, D_00480CA0, 0x20);
+            }
+        }
+        break;
+    case 1:
+        if (f3C8 < stunStart) {
+            if ((unsigned short)(eRand() & 1))
+                setState(0);
+            else
+                setState(0xD);
+        } else {
+            smartWander();
+        }
+        break;
+    case 3:
+        if (f3C8 < stunStart) {
+            if ((unsigned short)(eRand() & 1))
+                setState(0);
+            else
+                setState(0xD);
+        } else {
+            smartWander();
+        }
+        break;
+    }
+}
+
+#endif
+
+#ifdef NONMATCHING
+// Matches in tools/match.py; see msg_run above for why it is not listed.
+void Cat::setState(int newState)
+{
+    switch (newState) {
+    case 0:
+        f3C8 = stunStart + eRand() % 0x78 + 0x3C;
+        f3CC = stunStart + eRand() % 0x3C + 0x78;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.5f, 3);
+        break;
+    case 13:
+        f3C8 = stunStart + eRand() % 0x708 + 0x4B0;
+        f3CC = stunStart + eRand() % 0x1E0 + 0xF0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, D_00480CA4, 3);
+        break;
+    case 1: {
+        resetRouting();
+        getSmartRandomDestination(0x12C);
+        f3C8 = stunStart + eRand() % 0x12C + 0xB4;
+        moveSpeed = 20.0f;
+        if (slideClamp() < 0.0f)
+            setSlideClamp(0.0f);
+        setSlideRate(D_00480CA8);
+        break;
+    }
+    case 3: {
+        resetRouting();
+        getSmartRandomDestination(0x12C);
+        f3C8 = stunStart + eRand() % 0x12C + 0xB4;
+        moveSpeed = 40.0f;
+        if (slideClamp() < 0.0f)
+            setSlideClamp(0.0f);
+        setSlideRate(D_00480CA8);
+        break;
+    }
+    case 6:
+        newState = 3;
+        break;
+    case 8:
+        newState = state;
+        break;
+    }
+    state = newState;
+}
+#endif
+
 void Cat::switchToWalk()
 {
     animResetFramestates(&animation);
