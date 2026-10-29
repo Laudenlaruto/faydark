@@ -25,11 +25,14 @@ struct Light {
     short colR;                 // 0x0A
     short colG;                 // 0x0C
     short colB;                 // 0x0E
-    char pad10[0x1C - 0x10];
+    char pad10[0x12 - 0x10];
+    unsigned short worldCol[4]; // 0x12: colour written for world lighting
+    char pad1A[0x1C - 0x1A];
     float radius;               // 0x1C
     float intensity;            // 0x20
     float worldRadius;          // 0x24: radius for world lighting (0 = unused)
-    char pad28[0x30 - 0x28];
+    float worldDirZ;            // 0x28
+    float worldDirW;            // 0x2C: sort key for world lights (>= 1 goes last)
     float x;                    // 0x30
     float y;                    // 0x34
     float z;                    // 0x38
@@ -40,6 +43,18 @@ struct Light {
 struct Box {
     Point3 min;                 // 0x00
     Point3 max;                 // 0x0C
+};
+
+// The part of a world polyset header that lightSetupForWorld reads.
+struct PolysetHeader {
+    char pad00[0x08];
+    Box box;                    // 0x08: bounding box
+    unsigned flags;             // 0x20
+    unsigned lightFlags;        // 0x24: bit 0 = lights are directional (use the matrix below)
+    char pad28[0x34 - 0x28];
+    unsigned dirFlags;          // 0x34: bit 16 = negate x, bit 17 = negate z, bit 18 = swap x/y
+    short yaw;                  // 0x36
+    short pitch;                // 0x38
 };
 
 // A GS/VIF packet under construction: words are appended at `cur`.
@@ -123,6 +138,8 @@ unsigned lightFloorSprite(Point3 pos);
 void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale);
 void lightSetupAmbientWorld(Packet *pkt, int level);
 void lightSetupAmbientOnly(Packet *pkt);
+int lightSetupForWorld(Packet *pkt, PolysetHeader *hdr);
+extern const float D_0047FCC4;
 void lightSetupNonDirectionalDirectional(Packet *pkt);
 
 #endif

@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 16): main/Light (now partial): 0 new matches, 2 drafts
+- All 38 n8n candidates were already integrated; the upstream manifest has nothing for Light.
+- New NONMATCHING drafts: `lightSetupForCharacter` (192/308 aligned) and `lightSetupForWorld` (96/290), with the
+  `Light` fields (`worldCol`, `worldDirZ`, `worldDirW`) and `PolysetHeader` added to light.h.
+- Common unsolved cause: in `lightSetupForCharacter`, `lightSetupForWorld` and `lightCharacterShadow`, retail's frame
+  starts 16 bytes later (`found[]` at sp+0x10, not sp+0). All three call `findLightsAtPoint`/`findLightsInBox_forWorld`
+  with a by-value struct; whatever reserves those 16 bytes is probably one thing, so solving it in one function
+  should fix the other two.
+- `lightSetAmbientOnly`: tried 3 source orders, the store-run permutation is not stable; left to the farm.
+
 ## 2026-10-29 (run 15): main/Light (wip), main/quaternionToMatrix (wip): 7 matches
 - Candidates: the only unintegrated n8n files are placeholders (`worldQueryLightMap` just returns 1.0f; already in
   worldinitworld.cpp), nothing to integrate. No exact permuter results.

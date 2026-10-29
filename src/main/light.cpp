@@ -728,6 +728,103 @@ void lightSetupForCharacter(Packet *pkt, Point3 pos)
 }
 #endif
 
+#ifdef NONMATCHING
+// 96/290 aligned (0x488 vs 0x458 bytes), logic follows the asm. Retail's frame starts 16 bytes later: found[] at
+// sp+0x10 (as in lightSetupForCharacter and lightCharacterShadow, so a common cause for the three), then the Box
+// argument copy, then c, then pick[]; the 4-key insertion sort and the point/directional split are scheduled differently
+// (retail keeps &hdr->box in s1 and hdr in s0). Packet: header word, 4 world-light colour entries (8 bytes each), then four
+// float rows of 4 (w, dir x, dir z, ...); directional lights (w >= 1) fill from the back, point lights from the front.
+int lightSetupForWorld(Packet *pkt, PolysetHeader *hdr)
+{
+    Light *found[32];
+    findLightsInBox_forWorld(hdr->box, found, 32);
+    Point3 c;
+    Light *pick[4];
+    int b0 = 0x1000001F;
+    int b1 = 0x1000001F;
+    int b2 = 0x1000001F;
+    int b3 = 0x1000001F;
+    found[31] = 0;
+    c.x = (hdr->box.min.x + hdr->box.max.x) * 0.5f;
+    c.y = (hdr->box.min.y + hdr->box.max.y) * 0.5f;
+    c.z = (hdr->box.min.z + hdr->box.max.z) * 0.5f;
+    for (int i = 0; found[i]; i++) {
+        Light *l = found[i];
+        Point3 *lp = (Point3 *)&l->x;
+        float dx = c.x - lp->x;
+        float dy = c.y - lp->y;
+        float dz = c.z - lp->z;
+        int key = (int)(dx * dx + dy * dy + dz * dz) << 7 | i;
+        int hi = b0 < key ? key : b0;
+        b0 = b0 < key ? b0 : key;
+        int hi2 = b1 < hi ? hi : b1;
+        b1 = b1 < hi ? b1 : hi;
+        int hi3 = b2 < hi2 ? hi2 : b2;
+        b2 = b2 < hi2 ? b2 : hi2;
+        b3 = b3 < hi3 ? b3 : hi3;
+    }
+    pick[0] = found[b0 & 0x1F];
+    pick[1] = found[b1 & 0x1F];
+    pick[2] = found[b2 & 0x1F];
+    pick[3] = found[b3 & 0x1F];
+    unsigned *p = pkt->cur;
+    *p++ = 0x6D048000;
+    pkt->cur = p + 35;
+    p[8] = 0x1400000E;
+    p[9] = 0x6C06C000;
+    p[34] = 0x14000004;
+    short *s = (short *)p;
+    float *f = (float *)(p + 10);
+    int lo = 0;
+    int hi = 3;
+    for (int n = 0; n < 4 && pick[n]; n++) {
+        Light *l = pick[n];
+        float w = l->worldDirW;
+        int idx;
+        if (w >= 1.0f)
+            idx = hi--;
+        else
+            idx = lo++;
+        s[idx * 4 + 0] = l->worldCol[0];
+        s[idx * 4 + 1] = l->worldCol[1];
+        s[idx * 4 + 2] = l->worldCol[2];
+        s[idx * 4 + 3] = l->worldCol[3];
+        f[idx] = w;
+        float *lp = &l->x;
+        if (hdr->lightFlags & 1) {
+            int sw = (hdr->dirFlags >> 18) & 1;
+            float a = lp[sw] * 0.25f;
+            float b = lp[sw ^ 1] * 0.25f;
+            if (hdr->dirFlags & 0x10000)
+                a = -a;
+            f[idx + 4] = a;
+            f[idx + 8] = (hdr->dirFlags & 0x20000) ? -b : b;
+        } else {
+            float yaw = hdr->yaw * D_0047FCC4;
+            float pitch = hdr->pitch * D_0047FCC4;
+            f[idx + 4] = (yaw * lp[0] + pitch * lp[1]) * 0.25f;
+            f[idx + 8] = (-pitch * lp[0] + yaw * lp[1]) * 0.25f;
+        }
+        f[idx + 12] = l->z * 0.25f;
+        f[idx + 16] = l->worldRadius * l->worldRadius * 0.0625f;
+        f[idx + 20] = -l->worldDirZ * 16.0f;
+    }
+    for (int j = lo; j <= hi; j++) {
+        s[j * 4 + 0] = 0;
+        s[j * 4 + 1] = 0;
+        s[j * 4 + 2] = 0;
+        s[j * 4 + 3] = 0;
+        f[j] = 1.0f;
+        f[j + 4] = 0;
+        f[j + 8] = 0;
+        f[j + 12] = 0;
+        f[j + 16] = 0;
+        f[j + 20] = 0;
+    }
+    return lo != 0 || hi != 3;
+}
+#endif
+
 void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale)
 {
     unsigned *p = pkt->cur;
