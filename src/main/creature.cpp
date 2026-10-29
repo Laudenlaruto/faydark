@@ -832,8 +832,9 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
 #endif
 
 #ifdef NONMATCHING
-// 4/105: retail keeps dt in f1 and computes the 60-slowPct factor before the call; it also converts
-// turnRate with cvt.w.s where ee-gcc emits trunc.w.s for (short)float.
+// 81/107 aligned (was 69/105 with one call): the two calls to animAdvanceAnimationTime give retail's two argument
+// set-ups; retail then merges only the `jal` tail (ours does not merge) and computes `p` with a movz before the
+// branch (ours movn + move). The (short)float conversion is cvt.w.s in retail, trunc.w.s here (rewritten by eecc).
 extern float D_0047FC64;
 extern float D_0047FC68;
 int animAdvanceAnimationTime(AnimationState *a, float dt, Point3 *pos, Point2 *vel, short *turn);
@@ -843,10 +844,14 @@ int Creature::creatureAdvanceAnimation(float dt)
     Point2 *v = &vel;
     int result = 0;
     if (active) {
-        Point3 *p = (flags64 & 0x2000000) ? 0 : &pos;
+        Point3 *p = 0;
+        if (!(flags64 & 0x2000000))
+            p = &pos;
         if ((unsigned char)(slowPct - 1) < 60)
-            dt = dt * (float)(60 - slowPct) * D_0047FC64;
-        result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
+            result = animAdvanceAnimationTime((AnimationState *)animation, dt * (float)(60 - slowPct) * D_0047FC64,
+                                              p, v, &turnRate);
+        else
+            result = animAdvanceAnimationTime((AnimationState *)animation, dt, p, v, &turnRate);
     }
     v->x *= speedScale;
     v->y *= speedScale;
