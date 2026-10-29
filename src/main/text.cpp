@@ -2,6 +2,41 @@
 #include "text.h"
 
 #ifdef NONMATCHING
+// 104/116 aligned: retail keeps ':' (like 'N' and 'F') in a callee-saved register (s7), so its frame has 8 saved
+// registers and 0x250 bytes; ours loads ':' with `li` where it is stored (7 registers, 0x240).
+// Looks a key up; a missing key gets a "NF:<key>" placeholder from a ring of 16 buffers.
+unsigned short *textGetString(char *name)
+{
+    char key[0x200];
+    char *d = key;
+    while (*name) {
+        if (*name != '"')
+            *d++ = *name;
+        name++;
+    }
+    *d = 0;
+    int len = strlen(key);
+    int idx = one_at_a_time(key, len);
+    for (;;) {
+        if (!table[idx]) {
+            unknownSpinner = (unknownSpinner + 1) & 0xF;
+            memset(&unknownBuffer[unknownSpinner * 20], 0, 40);
+            unsigned short *slot = &unknownBuffer[unknownSpinner * 20];
+            slot[0] = 'N';
+            slot[1] = 'F';
+            slot[2] = ':';
+            for (int i = 0; i < 16; i++)
+                slot[3 + i] = key[i];
+            return slot;
+        }
+        if (!strcmp(key, table[idx]))
+            return (unsigned short *)(((int)table[idx] + len + 2) & ~1);
+        idx = (idx + 1) & 0x1FFF;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Same hoisting of the table address as textRemoveText.
 void textAddText(void *buf)
 {
