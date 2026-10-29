@@ -14,8 +14,8 @@ todo  main/GameObject_2                          55   21656
 partial main/blockAllocInit                      26    3040
 todo  main/Prop                                  95   70408
 todo  main/evalHermite3D                         71   18752
-wip   main/quaternionToMatrix                    12    5944
-wip   main/SkillDiseaseWeapons                   16    2504
+partial main/quaternionToMatrix                    12    5944
+partial main/SkillDiseaseWeapons                   16    2504
 todo  main/drawAddToList                         10    4192
 todo  main/static_initialization_and_destruction_0    2      40
 todo  main/AnimationState                        42   17816
@@ -46,7 +46,7 @@ todo  main/GutChunk                              91   76456
 todo  main/CloudGiant                            12   12432
 todo  main/Demon                                  9    6432
 todo  main/LavaMonster                           14   11952
-partial main/Cat                                 10    2992
+done  main/Cat                                 10    2992
 todo  main/Badger                                 5    3952
 todo  main/Critter                                9    6928
 wip   main/Generator                             7    1928

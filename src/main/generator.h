@@ -20,6 +20,7 @@ public:
     SpawnList spawned;          // 0x3D8: objects created by this generator (msg_run: listDestroy, listOnewayLink)
 
     Generator(Point3 pos, short heading, char **tags);
+    void msg_run();
     void msg_trigger(int id);
     void setState(int state);
     int msg_save(char *buf);
@@ -31,6 +32,8 @@ extern const char D_0046DED0[];  // "generator"
 extern const char D_0046DEE0[];  // "triggerable"
 extern const char D_0046DEF0[];  // "radiustrigger"
 extern const char D_00485230[];  // "ant"
+extern const float D_00480D60;   // hitscan radius when the generator waits for a radius trigger
+extern const float D_00480D64;   // hitscan radius otherwise
 
 GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
 
