@@ -2,7 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-29 (run 17): quaternionToMatrix, Generator, GameObject (wip): 27 matches (1043 -> 1066 listed), 5 drafts
+## 2026-10-29 (run 17): quaternionToMatrix, Generator, GameObject (wip): 28 matches (1041 -> 1069 listed), 5 drafts
+- Late additions: `FireTrail::clone` (`Point3`, int, uchar, `ListHead` at 0x60), `FireTrailMaker::clone` (three ints,
+  two `ListHead`s, four ushorts, a float, a third `ListHead`), `peerSendDataMsg` (the checksum loop of `getChecksum`
+  inlined, a 1300-byte `PeerDataPacket` whose frame is 0x560, `int total = len + 12` computed first). Clones with a
+  `Light` member (Torch, Lantern, Lamp, IceBall, Sparks, GroundPoundEffect, JumpGate, StaticFire...) need a `Light`
+  copy constructor (copy 0x3C bytes, then `lightAdd(this)` when `next`/`prev` were set) that light.h does not have yet.
+  `receivePackets` and `netFree` were looked at and not started.
 - Queue: `main/quaternionToMatrix` -> partial, `SkillDiseaseWeapons` -> partial (only the deferred static-init
   functions left), `Generator` -> partial, `Cat` -> done. The n8n candidates were all integrated already.
 - `main/quaternionToMatrix` drafts (all NONMATCHING, committed): `bodyApplyForce` (99/200 aligned, 0x304 vs 0x328:
