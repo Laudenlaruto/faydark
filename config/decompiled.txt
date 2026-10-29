@@ -1039,3 +1039,5 @@ getLevelRequirement__17SkillResistPoisoni     src/main/skilllevels.cpp
 pathIsClearForRadius__8CreatureG6Point3fsf    src/main/creature.cpp
 msg_save__8CreaturePc                         src/main/creature.cpp
 _$_8Creature                                   src/main/creature.cpp
+msg_run__3Cat                                  src/main/cat.cpp
+setState__3Cati                                src/main/cat.cpp

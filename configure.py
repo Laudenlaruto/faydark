@@ -40,7 +40,10 @@ from eecc import object_name, outdir_for  # noqa: E402
 BINUTILS = os.environ.get("BINUTILS", str(ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"))
 
 ASFLAGS = "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -Iinclude"
-LDFLAGS = "-EL -m elf32lr5900 --no-check-sections -nostdlib"
+# -n with 4-byte pages: every data section tools/place_data.py places gets a load segment of its own.
+# With the default 64 KB pages ld merges two placed sections near each other into one segment and fills
+# the gap with zeros, which overwrite the retail data under it (Cat::msg_run and Cat::setState, 2026-10-29).
+LDFLAGS = "-EL -m elf32lr5900 --no-check-sections -nostdlib -n -z max-page-size=0x4 -z common-page-size=0x4"
 
 # Compiler for decompiled C/C++. The original was built with SCE's ee-gcc 2.9x;
 # see docs/compiler.md for how to obtain one. Not needed for the asm-only build.

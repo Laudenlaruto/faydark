@@ -69,10 +69,6 @@ void Cat::subTurnAnimation()
     *(float *)((char *)&animation + 0x194 - 0x120) = v;
 }
 
-#ifdef NONMATCHING
-// tools/match.py says OK, but listing it in config/decompiled.txt makes tools/check.py fail: "loader image (PT_LOAD
-// segments) differs" with 0 differing bytes (same for setState below; both have a jump table over 0..13, retail's
-// table has two extra zero words). Not listed until that is understood.
 void Cat::msg_run()
 {
     newDamageHandler((_modelHeader *)resources[1].anim);
@@ -155,10 +151,7 @@ void Cat::msg_run()
     }
 }
 
-#endif
 
-#ifdef NONMATCHING
-// Matches in tools/match.py; see msg_run above for why it is not listed.
 void Cat::setState(int newState)
 {
     switch (newState) {
@@ -201,7 +194,6 @@ void Cat::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 void Cat::switchToWalk()
 {

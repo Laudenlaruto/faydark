@@ -9,13 +9,9 @@ Newest first. One entry per working session / scheduled run.
   rotated do-while, box corners through locals; rasolve said the first z constant had to be allocated first, which
   loading `x0,y0,x1` into locals and leaving `D_00480694` inline did), `one_at_a_time` (the header keeps an inline
   `hashKey` for the callers, text.cpp adds the out-of-line copy retail also has).
-- Held back: `Cat::msg_run` and `Cat::setState` are exact in tools/match.py but listing either in
-  config/decompiled.txt makes tools/check.py fail with "loader image (PT_LOAD segments) differs" and 0 differing bytes
-  (each has a jump table over 0..13 whose retail table has 2 trailing zero words). Left in `#ifdef NONMATCHING` with the
-  reason; when check.py/place_data.py handle it, just list both (`msg_run__3Cat`, `setState__3Cati`). The code in
-  setState: switch with `case 6: newState = 3`, `case 8: newState = state`; msg_run needs explicit empty `case 2,4..12`
-  labels so GCC builds the table, `!= 3 && != 1 && != 7` for the turn animation test, and `== 0` first for the
-  random walk/run picks.
+- (fixed later the same day) `Cat::msg_run` and `Cat::setState` were exact but broke the loader image: ld merged
+  their placed jump tables with a nearby placed section into one segment and zero-filled the gap over retail
+  data. configure.py links with `-n -z max-page-size=0x4` now; both are listed.
 - Also matched: `TriggerParams::clone`. `Trigger::clone` is a draft at 78/84 (only the temporaries for the base copy
   swap a0/v0/v1): Trigger's zone is two `Point2` (retail copies 0x4C..0x5B as two 8-byte blocks, floats would be
   copied one by one) and the padding after `scanned` must not be a member (retail does not copy it).
