@@ -367,6 +367,22 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   duplicates per branch (dropTreasure's boss drops) are a statement-block macro in the source.
 - **`(int)eRand() % n`** is the signed `div`; `eRand() % n` (unsigned) gives `divu`.
 
+## More matching notes (run 14, Creature::draw)
+
+- **Operand order of a float add without an identity helper:** give the sum its own variable
+  (`float sum = a * b * x + x; x = sum;`) instead of `x = a * b * x + x`; that put the product first in the
+  `add.s` (item::getAttackBonus, previously a FAKEMATCH draft). Try this before `sameFloat`.
+- **A local alias of a member changes callee-saved numbering:** `AnimationState *anim = (AnimationState *)animation;`
+  at the top gave different `s6/s7/s8` than writing the cast at every use (568 -> 597 aligned).
+- **Locals that are passed by address to `sscanf`:** five separate `int`s, not `int v[5]` (the array is padded and
+  moves the spill slots 12 bytes; 597 -> 607). `= {0, ...}` initialisers become `memset`; assign one by one.
+- **`lwu` in a condition:** `(*(long long *)&field & 0xFFFFFFFFLL)` gives retail's `lwu`; a cast to `unsigned long long`
+  or a bit-field gives `lw`. `(*(long long *)p & -0x100000000LL)` gives `ld` + `li -1; dsll32; and`.
+- **A `nop` left in a branch delay slot** (retail) vs a filled one: a `volatile` global reproduces the `nop` but also
+  reloads it per use, so it is not the cause; unexplained for `lightSetColorScale(D, D, D)` in draw.
+- Loop-invariant float loads (`scale = D_x` in a conditional chain inside a counted loop) are hoisted by this GCC
+  even for non-const globals; retail loaded them in place. Unsolved.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
