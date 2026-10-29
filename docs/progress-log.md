@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 13): main/Creature (wip), no new matches
+- Candidates: all already integrated. Retried the farm's `clean` results for the unit's drafts: `steerToPosition`
+  (sin before cos with a temporary: 154/184 aligned, no better than the vx/vy draft), `wallAndObjectSteering` (the farm's
+  duplicated `steerSide` stores; a single store after the chain gives size 0x550 vs 0x548, 272/340: not applied).
+- `turnToFace`: `turnSpeed * D_0047FB90` is worse (40/93) than `D_0047FB90 * turnSpeed`; added
+  `src/perm/turnToFace__8CreatureiG6Point3.cpp` (lineswap of the maxTurn/dx/dy setup) for the farm.
+- Still blocked: `~Creature` (needs AnimationState as a base class, see run 12), `draw`/`everyFrame`/`newDamageHandler`.
+
 ## 2026-10-29 (run 12): main/Creature (wip), no new matches
 - Candidates: all 38 already integrated. Upstream manifest entries for the unit: the `Creature::Creature` file is
   an unrelated function (colour blend, wrong address), `~Creature` confirms the structure below, `creatureBossHPScale`
