@@ -39,8 +39,10 @@ int Creature::turnToFaceEnemy()
 }
 
 #ifdef NONMATCHING
-// 13/105: layout is right (d, b3, a, e at 0x10..0x40; short col[4] at 0) but register use differs
-// (retail keeps `secondary` in s3 and the az cosine in f20, float zero in f21).
+// 69/105 aligned, same size: layout is right (d, b3, a, e at 0x10..0x40; short col[4] at 0). Keeping the az
+// cosine in a local until after isin(az), and taking &b3/&e only where they are first used, fixed the register
+// pressure (retail keeps `secondary` in s3, zero in f21). What is left is the instruction order of the col[]
+// scaling (retail loads col[1] first) and of the three b3 stores.
 void setDirLight(short az, short el, short r, short g, short b, float flicker, bool secondary)
 {
     short col[4];
@@ -58,18 +60,21 @@ void setDirLight(short az, short el, short r, short g, short b, float flicker, b
     Point3 a;
     Point3 e;
     Point3 *pa = &a;
-    Point3 *pb = &b3;
-    Point3 *pe = &e;
-    pa->x = icos(az);
-    a.y = isin(az);
+    float ax = icos(az);
+    float ay = isin(az);
+    pa->x = ax;
+    a.y = ay;
     a.z = zero;
     float c = icos(el);
+    Point3 *pb = &b3;
     pb->x = pa->x * c;
     b3.y = a.y * c;
     b3.z = a.z * c;
+    float s = isin(el);
+    Point3 *pe = &e;
     pe->x = zero;
     e.y = zero;
-    e.z = isin(el);
+    e.z = s;
     d.x = pb->x + pe->x;
     d.y = b3.y;
     d.z = b3.z + e.z;
