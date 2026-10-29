@@ -350,6 +350,23 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - **Virtual call vs member call**: a `jalr` through vtable slot `8*(i+1)` is a virtual (here slot 0xA0 = `isEnemy`);
   declaring it virtual in the base is what changes the code from `jal` to the vtable sequence.
 
+## More matching notes (run 10, Creature)
+
+- **Pointer-for-x pattern**: when retail loads/stores the first field of a local vector through a register
+  (`lwc1 $f1,0($s3)` while y and z use `sp+n`), write `Point3 *pd = &d; pd->x = ...; d.y = ...; d.z = ...`
+  (numInRegion, sendAlertMessage box fill, creatureSlamEffect). `sendAlertMessage` matched with exactly the
+  numInRegion fill: `lx/ly/lz` temporaries, then `plo->x`, `plo->y`, the `hx/hy/hz` temporaries, `lo.z`, `phi->x`...
+- **`Point3 v = {0.0f, 0.0f, 0.0f};`** gives retail's float-zero stores through a pointer; a `Point2 v = {0, 0}` (or an
+  array `= {0, 0, ...}`) is turned into a `memset` call: assign pointer elements/fields one by one instead.
+- **Take `&local` where it is first used** (`Point3 *pb = &b3;` right before `pb->x = ...`): taking all the pointers at
+  the top makes GCC compute them early and keep them in callee-saved registers that retail does not use
+  (setDirLight: 13 -> 69 aligned). Likewise keep a call result in a local (`float ax = icos(az);`) when retail stores
+  it only after the next call.
+- **Copies of a by-value struct**: passing the function's own by-value `Point3 pos` to several calls reuses one copy; an
+  inline helper taking `Point3 pos` by value makes a fresh copy per call (frame +0x50). Repeated blocks that retail
+  duplicates per branch (dropTreasure's boss drops) are a statement-block macro in the source.
+- **`(int)eRand() % n`** is the signed `div`; `eRand() % n` (unsigned) gives `divu`.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
