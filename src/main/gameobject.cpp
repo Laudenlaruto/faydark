@@ -77,6 +77,23 @@ int netRegisterMessageHandler(NetHandler handler)
     return i;
 }
 
+int netGetLocalPlayerNm(int n);
+
+void netSendMessage(int id, unsigned char *data, int len)
+{
+    if (!netNetworkMode) {
+        msgHandler[id](data, len);
+        return;
+    }
+    NetPartner *p = &partners[netGetLocalPlayerNm(0)];
+    int i = 0;
+    p->sendBuf[p->sendHead % 0x1FFF] = id;
+    p->sendBuf[(p->sendHead + 1) % 0x1FFF] = len;
+    for (; i < len; i++)
+        p->sendBuf[(p->sendHead + i + 2) & 0x1FFF] = data[i];
+    p->sendHead = (p->sendHead + len + 2) & 0x1FFF;
+}
+
 int netRegisterPacketHandler(NetHandler h)
 {
     int i;
@@ -188,6 +205,30 @@ int netGetLocalPlayerNm(int n)
     }
     return -1;
 }
+
+#ifdef NONMATCHING
+// 32/46 aligned, same logic and branch layout (one early return per test): retail computes the link address as
+// (n * 0x44E0 + 0x44D0) + partners, and again for the later stores, where this folds the offset into the symbol.
+void netKickPlayer(int n)
+{
+    if (n >= nmPartners)
+        return;
+    if (netGetLocalPlayerNm(0) != 0)
+        return;
+    NetPartner *p = &partners[n];
+    if (p->isLocal)
+        return;
+    if (p->disconnected)
+        return;
+    if (p->f44D6)
+        return;
+    p->f44D6 = 1;
+    p->f44D8 = -1;
+    p->f44DC = 1;
+    memset(&kickState, 0, 8);
+    kickState.active = 1;
+}
+#endif
 
 int netGetLocalPlayerNmSafe(int n)
 {

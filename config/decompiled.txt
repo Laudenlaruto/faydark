@@ -879,6 +879,7 @@ clone__15GlowingCylinder                      src/main/gameobject.cpp
 clone__8FireBomb                              src/main/gameobject.cpp
 clone__9dustCloud                             src/main/gameobject.cpp
 clone__13FireBombletJr                        src/main/gameobject.cpp
+netSendMessage__FiPUci                        src/main/gameobject.cpp
 clone__7Player1                               src/main/gameobject.cpp
 clone__17charAmbient_Light                    src/main/gameobject.cpp
 clone__21charDirectional_Light                src/main/gameobject.cpp

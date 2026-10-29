@@ -18,13 +18,22 @@ struct PlayerGold {
 };
 
 struct NetPartner {
-    char pad000[0x44D0];
+    char pad000[0x24AC];
+    unsigned char sendBuf[0x2000];  // 0x24AC: ring buffer of outgoing messages (id, length, bytes)
+    int sendHead;               // 0x44AC: write position in sendBuf
+    char pad44B0[0x44D0 - 0x44B0];
     int contact;                // 0x44D0
     char isLocal;               // 0x44D4
     char disconnected;          // 0x44D5
     char f44D6;                 // 0x44D6
     char f44D7;                 // 0x44D7: state packet mismatch seen
-    char pad44D8[0x44E0 - 0x44D8];
+    int f44D8;                  // 0x44D8: -1 when the partner is being kicked
+    int f44DC;                  // 0x44DC
+};
+
+struct KickState {
+    int active;
+    int pad04;
 };
 
 struct PadBlank {
@@ -45,6 +54,9 @@ public:
 };
 
 typedef void (*NetHandler)(unsigned char *, int);
+
+extern KickState kickState;
+
 
 extern PlayerGold player[];
 extern int nmPlayers;
