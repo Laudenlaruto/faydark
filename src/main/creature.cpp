@@ -642,12 +642,13 @@ void Creature::runStandardGlow()
 }
 
 #ifdef NONMATCHING
-// 597/679 aligned, 0xa98 vs 0xa9c bytes. Open: the 64-bit tests of 0x88/0x90 (retail loads 0x90 once with ld and
-// again with lwu), the six D_0047FB78.. scale loads that GCC hoists out of the 14-pass loop here but retail loads
-// inside it, the register of height*0.5 (f0 in retail), the loop counter/flag registers of the light-tag loop,
-// and 12 bytes of frame between the sscanf ints and the spill slots (retail spills a2/a3 at 0x154/0x158).
+// 607/679 aligned, 0xa98 vs 0xa9c bytes. Open: the 64-bit tests of 0x88/0x90 (retail tests 0x90 with lwu, ours
+// lw; bit-fields and casts all give lw), the six D_0047FB78.. scale loads that GCC hoists out of the 14-pass loop
+// here but retail loads inside it, the register of height*0.5 (f0 in retail), the loop counter/flag registers of
+// the light-tag loop, and the delay slot of the 0x2000000 test (retail leaves a nop).
 // The 14-pass loop (the body does not depend on k) is guessed. Writing `(AnimationState *)animation` at each use
-// instead of a local pointer fixed the callee-saved numbering (568 -> 597).
+// instead of a local pointer fixed the callee-saved numbering (568 -> 597); five separate ints for the sscanf
+// results (an `int v[5]` is padded) closed a 12-byte hole in the frame (-> 607).
 _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader *extra)
 {
     static short flashColor[4] = {-1, 0xFF, 0, 0xFF};      // flashColor.1092
@@ -815,15 +816,10 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
         for (; i >= 0; i--) {
             char *tag = findTagString(*name++, 0);
             if (tag) {
-                int v[5];
-                v[0] = 0;
-                v[1] = 0;
-                v[2] = 0;
-                v[3] = 0;
-                v[4] = 0;
+                int az = 0, el = 0, r = 0, g = 0, b = 0;
                 sf = 0.0f;
-                sscanf(tag, (char *)D_00460780, &v[0], &v[1], &v[2], &v[3], &v[4], &sf);
-                setDirLight(startHeading + (v[0] << 8), v[1] << 8, v[2], v[3], v[4], sf, secondary);
+                sscanf(tag, (char *)D_00460780, &az, &el, &r, &g, &b, &sf);
+                setDirLight(startHeading + (az << 8), el << 8, r, g, b, sf, secondary);
             }
             secondary = 0;
         }

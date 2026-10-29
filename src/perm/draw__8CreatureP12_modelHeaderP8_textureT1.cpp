@@ -1,5 +1,5 @@
-// 597/679 aligned: float register numbers around height * 0.5, the loop counter and flag registers of the light loop,
-// the 12-byte hole in the frame before the spill slots.
+// 607/679 aligned: float register numbers around height * 0.5, the loop counter and flag registers of the light loop,
+// the 64-bit glow tests (lwu), float loads hoisted out of the 14-pass loop.
 _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader *extra)
 {
     static short flashColor[4] = {-1, 0xFF, 0, 0xFF};
@@ -169,15 +169,10 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
         for (; i >= 0; i--) {
             char *tag = findTagString(*name++, 0);
             if (tag) {
-                int v[5];
-                v[0] = 0;
-                v[1] = 0;
-                v[2] = 0;
-                v[3] = 0;
-                v[4] = 0;
+                int az = 0, el = 0, r = 0, g = 0, b = 0;
                 sf = 0.0f;
-                sscanf(tag, (char *)D_00460780, &v[0], &v[1], &v[2], &v[3], &v[4], &sf);
-                setDirLight(startHeading + (v[0] << 8), v[1] << 8, v[2], v[3], v[4], sf, secondary);
+                sscanf(tag, (char *)D_00460780, &az, &el, &r, &g, &b, &sf);
+                setDirLight(startHeading + (az << 8), el << 8, r, g, b, sf, secondary);
             }
             secondary = 0;
         }
