@@ -152,6 +152,7 @@ initRamps__13SkillHateBeam                    src/main/skill.cpp
 initRamps__15SkillBallOfHate                  src/main/skill.cpp
 initRamps__15SkillHateEffect                  src/main/skill.cpp
 listStartCopy__Fv                             src/main/list.cpp
+_listCheckAllIntegrity__FPCci                 src/main/list.cpp
 listSetCopyObject__FPv                        src/main/list.cpp
 listRemove__FP10__listNode                    src/main/list.cpp
 listLink__FP8ListHeadPv                       src/main/list.cpp

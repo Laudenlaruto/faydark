@@ -50,6 +50,10 @@ extern unsigned short copyFrame;
 extern void *copyObject;
 extern __listNode nodes_007AD000[];
 
+extern "C" void scePrintf(const char *fmt, ...);  // <sceprint.h> declares it void
+extern const char D_004644A0[];  // "list integrity breach! %s:%d\n"
+void _listCheckAllIntegrity(const char *file, int line);
+
 void listInit();
 void listStartCopy();
 void listSetCopyObject(void *obj);

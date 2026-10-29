@@ -6,6 +6,30 @@ int paramRunning()
     return 0;
 }
 
+// A list pointer is either null or inside the node pool.
+#define CHECK_NODE(p)                                                                        \
+    if ((p) && ((p) < nodes_007AD000 || &nodes_007AD000[0x17D0] < (p))) {                    \
+        scePrintf(D_004644A0, file, line);                                                   \
+        *(int *)0 = 0;                                                                       \
+    }
+// A list head / object pointer is null, in main RAM, or in the scratchpad.
+#define CHECK_DATA(p)                                                                        \
+    if ((p) && (unsigned)(p) - 0x100000 > 0x7F00000 && (unsigned)(p) - 0x70000000 >= 0x4001) { \
+        scePrintf(D_004644A0, file, line);                                                   \
+        *(int *)0 = 0;                                                                       \
+    }
+
+void _listCheckAllIntegrity(const char *file, int line)
+{
+    for (int i = 0; i < 0x17D0; i++) {
+        __listNode *n = &nodes_007AD000[i];
+        CHECK_NODE(n->next);
+        CHECK_DATA((unsigned)n->prev);
+        CHECK_NODE(nodes_007AD000[i].partner);
+        CHECK_DATA((unsigned)n->object);
+    }
+}
+
 #ifdef NONMATCHING
 // 1/21: retail builds &nodes[0x17CE] / &nodes[0x17CF] as symbol + a separate 0x1DC18 constant (lui/ori/addu),
 // ours folds the offset into the relocation.
