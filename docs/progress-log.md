@@ -8,7 +8,9 @@ Newest first. One entry per working session / scheduled run.
   inlined, a 1300-byte `PeerDataPacket` whose frame is 0x560, `int total = len + 12` computed first). Clones with a
   `Light` member (Torch, Lantern, Lamp, IceBall, Sparks, GroundPoundEffect, JumpGate, StaticFire...) need a `Light`
   copy constructor (copy 0x3C bytes, then `lightAdd(this)` when `next`/`prev` were set) that light.h does not have yet.
-  `receivePackets` and `netFree` were looked at and not started.
+  `receivePackets` and `netFree` were looked at and not started. `WebTrap::clone` was tried (int, int, four `Point3`,
+  uchar, `ListHead` at 0x88, ints, float at 0x9C): 93/107 whatever mix of int and `void *` is used for the words at
+  0x4C/0x50/0x8C/0x90; the loads of those words are scheduled differently from retail's (cf. PointSourceSound).
 - Queue: `main/quaternionToMatrix` -> partial, `SkillDiseaseWeapons` -> partial (only the deferred static-init
   functions left), `Generator` -> partial, `Cat` -> done. The n8n candidates were all integrated already.
 - `main/quaternionToMatrix` drafts (all NONMATCHING, committed): `bodyApplyForce` (99/200 aligned, 0x304 vs 0x328:
