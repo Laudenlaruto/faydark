@@ -13,7 +13,9 @@ int strcmp(const char *a, const char *b);
 void *memset(void *p, int c, unsigned n);
 }
 
-inline int one_at_a_time(char *key, int len)
+// Jenkins one-at-a-time hash of the key, folded to the table size. The callers inline it; retail also keeps one
+// out-of-line copy, one_at_a_time().
+inline int hashKey(char *key, int len)
 {
     int hash = 0;
     for (int i = 0; i < len; i++) {
@@ -26,6 +28,7 @@ inline int one_at_a_time(char *key, int len)
     return hash & 0x1FFF;
 }
 
+int one_at_a_time(char *key, int len);
 void textRemoveText(void *buf);
 void textAddText(void *buf);
 unsigned short *textGetString(char *name);

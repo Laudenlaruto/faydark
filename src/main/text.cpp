@@ -16,7 +16,7 @@ unsigned short *textGetString(char *name)
     }
     *d = 0;
     int len = strlen(key);
-    int idx = one_at_a_time(key, len);
+    int idx = hashKey(key, len);
     for (;;) {
         if (!table[idx]) {
             unknownSpinner = (unknownSpinner + 1) & 0xF;
@@ -43,7 +43,7 @@ void textAddText(void *buf)
     char *rec = (char *)buf;
     while (*rec) {
         int len = strlen(rec);
-        int idx = one_at_a_time(rec, len);
+        int idx = hashKey(rec, len);
         while (table[idx])
             idx = (idx + 1) & 0x1FFF;
         table[idx] = rec;
@@ -64,7 +64,7 @@ void textRemoveText(void *buf)
     char *rec = (char *)buf;
     while (*rec) {
         int len = strlen(rec);
-        int idx = one_at_a_time(rec, len);
+        int idx = hashKey(rec, len);
         while (rec != table[idx])
             idx = (idx + 1) & 0x1FFF;
         table[idx] = 0;
@@ -92,7 +92,7 @@ unsigned short *textGetStringNoNotFound(char *name)
     }
     *d = 0;
     int len = strlen(key);
-    int idx = one_at_a_time(key, len);
+    int idx = hashKey(key, len);
     for (; table[idx]; idx = (idx + 1) & 0x1FFF) {
         if (!strcmp(key, table[idx]))
             return (unsigned short *)(((int)table[idx] + len + 2) & ~1);
@@ -100,3 +100,8 @@ unsigned short *textGetStringNoNotFound(char *name)
     return 0;
 }
 #endif
+
+int one_at_a_time(char *key, int len)
+{
+    return hashKey(key, len);
+}
