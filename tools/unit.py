@@ -8,13 +8,14 @@
 Queue statuses (config/decomp_queue.txt):
   todo     nothing attempted yet
   wip      being worked on: some functions not attempted yet
-  partial  every function attempted, some still NONMATCHING (or candidates to integrate)
+  partial  every function attempted or deferred, some still NONMATCHING (or candidates to integrate)
   done     every function matched
 
 Per function, in address order: matched (in config/decompiled.txt, with its
 file), candidate (an AI model matched it through the n8n pipeline: the code is in
 build/candidates/matched/, to integrate), nonmatching (inside `#ifdef NONMATCHING`
-somewhere in src/), or todo.
+somewhere in src/), deferred (not attempted, and not for a unit's first pass: compiler-
+generated, or DEFER_BYTES or larger), or todo.
 Units come from build/symbol_map.json (tools/symbol_map.py iso/SLUS_205.65);
 "main/a+b" means the files main/a and main/b.
 """
@@ -29,6 +30,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "config" / "decomp_queue.txt"
 CANDIDATES = ROOT / "build" / "candidates" / "matched"
+# a function this large takes many runs: it doesn't hold its unit back from `partial`
+DEFER_BYTES = 2048
+# emitted by the compiler (global constructors, static initialisers): they come out of the
+# unit's whole file, never from a function someone writes
+GENERATED = ("_GLOBAL_$", "__static_initialization_and_destruction_")
+
+
+def classify(fn, done, drafts) -> str:
+    if fn["name"] in done:
+        return "matched"
+    if candidate_file(fn["name"]).exists():
+        return "candidate"
+    if fn["pretty"].split("(")[0] in drafts:
+        return "nonmatching"
+    if fn["name"].startswith(GENERATED) or fn["size"] >= DEFER_BYTES:
+        return "deferred"
+    return "todo"
 
 
 def candidate_file(name: str) -> Path:
@@ -69,23 +87,16 @@ def unit_functions(files: dict, unit: str) -> list:
 def status_of(funcs, done, drafts) -> tuple[str, dict]:
     """(computed queue status, counts) of a unit; None for a unit with no known
     functions (code without symbols: it isn't finished just because nothing is listed)."""
-    counts = {"matched": 0, "candidate": 0, "nonmatching": 0, "todo": 0}
+    counts = {"matched": 0, "candidate": 0, "nonmatching": 0, "deferred": 0, "todo": 0}
     if not funcs:
         return None, counts
     for fn in funcs:
-        if fn["name"] in done:
-            counts["matched"] += 1
-        elif candidate_file(fn["name"]).exists():
-            counts["candidate"] += 1
-        elif fn["pretty"].split("(")[0] in drafts:
-            counts["nonmatching"] += 1
-        else:
-            counts["todo"] += 1
+        counts[classify(fn, done, drafts)] += 1
     if counts["matched"] == len(funcs):
         st = "done"
-    elif counts["todo"] == 0:
+    elif counts["todo"] == 0 and counts["deferred"] < len(funcs):
         st = "partial"
-    elif counts["todo"] == len(funcs):
+    elif counts["todo"] + counts["deferred"] == len(funcs):
         st = "todo"
     else:
         st = "wip"
@@ -104,7 +115,7 @@ def check_queue(files, done, drafts):
         wrong += not ok
         if status != "todo" or not ok:
             print(f"{status:8s} {unit:44s} {c['matched']:3d}/{len(funcs):3d} matched, {c['nonmatching']} nonmatching, "
-                  f"{c['candidate']} candidate, {c['todo']} todo{note}")
+                  f"{c['candidate']} candidate, {c['deferred']} deferred, {c['todo']} todo{note}")
     print("queue labels consistent" if not wrong else f"{wrong} wrong label(s)")
     sys.exit(1 if wrong else 0)
 
@@ -137,22 +148,16 @@ def main():
             done[parts[0]] = parts[1] if len(parts) > 1 else "?"
     drafts = nonmatching_names()
 
-    counts = {"matched": 0, "candidate": 0, "nonmatching": 0, "todo": 0}
+    counts = {"matched": 0, "candidate": 0, "nonmatching": 0, "deferred": 0, "todo": 0}
     print(f"{unit}")
     for fn in sorted(funcs, key=lambda f: f["addr"]):
-        qual = fn["pretty"].split("(")[0]
-        if fn["name"] in done:
-            status, where = "matched", done[fn["name"]]
-        elif candidate_file(fn["name"]).exists():
-            status, where = "candidate", str(candidate_file(fn["name"]).relative_to(ROOT))
-        elif qual in drafts:
-            status, where = "nonmatching", ""
-        else:
-            status, where = "todo", ""
+        status = classify(fn, done, drafts)
+        where = (done[fn["name"]] if status == "matched" else
+                 str(candidate_file(fn["name"]).relative_to(ROOT)) if status == "candidate" else "")
         counts[status] += 1
         print(f"  {fn['addr']:08X} {fn['size']:6d}  {status:11s} {fn['pretty']}  [{fn['name']}]  {where}")
     print(f"{len(funcs)} functions: {counts['matched']} matched, {counts['candidate']} candidate, "
-          f"{counts['nonmatching']} nonmatching, {counts['todo']} todo")
+          f"{counts['nonmatching']} nonmatching, {counts['deferred']} deferred, {counts['todo']} todo")
 
 
 if __name__ == "__main__":
