@@ -618,6 +618,116 @@ void lightSetupAmbientWorld(Packet *pkt, int level)
 }
 #endif
 
+#ifdef NONMATCHING
+// 192/308 aligned, 0x4d4 vs 0x4d8 bytes; the best-two search, the packet header and the tail match. Retail's frame is
+// 32 bytes bigger: sp+0x10..0x1F is an unused 16-byte local (same unknown local as in lightCharacterShadow), pick[]
+// sits at +0x20, found[] at +0x30, the direction temp at +0xB0. In the light loop retail keeps &pick in s6 and a
+// separate n*4 index in s4 (one more callee-saved register), and loads 1.0f/0.0f/charScaleR inside the loop.
+void lightSetupForCharacter(Packet *pkt, Point3 pos)
+{
+    Light *pick[4];
+    Light *best[32];
+    if (saveValid) {
+        saveValid = 0;
+        pick[0] = saveBestList[0];
+        pick[1] = saveBestList[1];
+    } else {
+        findLightsAtPoint(pos, best, 32);
+        int b0 = 0x1000001F;
+        int b1 = 0x1000001F;
+        for (int i = 0; best[i]; i++) {
+            Light *l = best[i];
+            Point3 *lp = (Point3 *)&l->x;
+            float dx = pos.x - lp->x;
+            float dy = pos.y - lp->y;
+            float dz = pos.z - lp->z;
+            int key = (int)(dx * dx + dy * dy + dz * dz - l->radius * l->radius) << 7 | i;
+            int hi = b0 < key ? key : b0;
+            b0 = b0 < key ? b0 : key;
+            b1 = b1 < hi ? b1 : hi;
+        }
+        best[31] = 0;
+        pick[0] = best[b0 & 0x1F];
+        pick[1] = best[b1 & 0x1F];
+    }
+    unsigned *p = pkt->cur;
+    *p++ = 0x6C03C000;
+    short *sp = (short *)p;
+    int r = charAmbient[0];
+    sp[0x2C] = r;
+    p[12] = 0x14000010;
+    int g = charAmbient[1];
+    sp[0x2D] = g;
+    pkt->cur = p + 25;
+    short *s = (short *)(p + 14);
+    float *f = (float *)p;
+    int b = charAmbient[2];
+    sp[0x2E] = b;
+    p[13] = 0x6D058000;
+    p[24] = 0x14000024;
+    int a = charAmbient[3];
+    sp[0x2F] = a;
+    int n = 0;
+    if (pick[0]) {
+        Light *l;
+        do {
+            l = pick[n];
+            Point3 *lp = (Point3 *)&l->x;
+            Point3 d;
+            Point3 *pd = &d;
+            pd->x = lp->x - pos.x;
+            d.y = lp->y - pos.y;
+            d.z = lp->z - pos.z;
+            float lenSq = d.x * d.x + d.y * d.y + d.z * d.z;
+            float inv = 1.0f / sqrtf(lenSq);
+            float att = (l->radius * l->radius - lenSq) * l->intensity;
+            att = att > 0.0f ? att : 0.0f;
+            att = att < 1.0f ? att : 1.0f;
+            s[n * 4 + 0] = (int)(l->colR * att * charScaleR);
+            d.x = d.x * inv;
+            s[n * 4 + 1] = (int)(l->colG * att * charScaleG);
+            d.y = d.y * inv;
+            d.z = d.z * inv;
+            s[n * 4 + 3] = 0;
+            s[n * 4 + 2] = (int)(l->colB * att * charScaleB);
+            matTransform34Vec(&d, &worldCameraMatrix, &d);
+            n++;
+            f[n - 1] = d.x;
+            f[n + 3] = d.y;
+            f[n + 7] = -d.z;
+        } while (n < 2 && pick[n]);
+    }
+    for (; n < 2; n++) {
+        s[n * 4 + 0] = 0;
+        s[n * 4 + 1] = 0;
+        s[n * 4 + 2] = 0;
+        s[n * 4 + 3] = 0;
+        f[n] = 0;
+        f[n + 4] = 0;
+        f[n + 8] = 0;
+    }
+    s[8] = charDirect2[0];
+    f[2] = charDirectDir2.x;
+    s[9] = charDirect2[1];
+    f[6] = charDirectDir2.y;
+    s[10] = charDirect2[2];
+    f[10] = charDirectDir2.z;
+    s[11] = charDirect2[3];
+    f[3] = charDirectDir.x;
+    f[7] = charDirectDir.y;
+    f[11] = charDirectDir.z;
+    float k;
+    if (world && !interfaceMode && !disableVolumetricLighting)
+        k = worldQueryLightMap(world, pos);
+    else
+        k = 1.0f;
+    s[12] = (int)(charDirect[0] * k);
+    s[13] = (int)(charDirect[1] * k);
+    s[14] = (int)(charDirect[2] * k);
+    s[15] = (int)(charDirect[3] * k);
+}
+#endif
+
 void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale)
 {
     unsigned *p = pkt->cur;
