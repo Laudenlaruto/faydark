@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-29 (run 11): main/Creature (wip), no new matches
+- Candidates: all 38 files in `build/candidates/matched/` were already in decompiled.txt.
+- Tidied the two farm matches (`pathIsClearForRadius`, `msg_save`) to repo style with real comments.
+- Retried the near misses (no gain, reasons are in each draft's comment): `updateEnemy` (swapping the two `distSq`
+  lines gives 274/303, worse; rasolve best 300/303 with temporaries 146 first / 145 last, no source lever found),
+  `getSmartRandomDestination` (delay-slot nop vs hoisted lwc1), `creatureBossHPScale` (`!= 2 return` form: worse),
+  `getNextRoutePoint` (pointer `r = &route[idx]`: smaller but further away), `creatureAdvanceAnimation` (a separate
+  `step` variable: same 69/105). The constructor cannot go through tools/permute.py (it fails to parse C++ ctors).
+- Added `src/perm/RandomTeleportSpell__FP10GameObjectP6Point3f.cpp` (lineswap over the hitscan setup).
+- `~Creature` analysis for the next run: retail destroys `spells`, the 0x338 FxCreatureState, `hurtBy`, `enemies`,
+  then the AnimationState at 0x120 and the GameObject base, so the three `ListHead`s look like members with an inline
+  `~ListHead() { listDestroy(this); }` (the body only walks `spells` and deletes each Spell). GCC 2.96 passes flag 2
+  for every member destructor (tested with a scratch class) but retail passes 0 for `~AnimationState` (like a base
+  class), which this does not explain. Making `ListHead` destructible also affects `objectInit` (local `ListHead`).
+
 ## 2026-10-29: main/Creature (wip)
 - All `build/candidates/matched/` files were already integrated; the farm's `creatureBossHPScale` result is a
   fake match again (not applied).
