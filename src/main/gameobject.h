@@ -150,6 +150,51 @@ public:
     GameObject *clone();
 };
 
+class GlowingCylinder : public GameObject {
+public:
+    int f4C;
+    unsigned short f50;
+    unsigned short f52;
+    unsigned short f54;
+    int f58;
+    int f5C;
+    GameObject *clone();
+};
+
+class FireBomb : public GameObject {
+public:
+    unsigned char f4C;
+    unsigned char f4D;
+    unsigned char f4E;
+    unsigned char f4F;
+    int f50;
+    int f54;
+    GameObject *clone();
+};
+
+class dustCloud : public GameObject {
+public:
+    Point3 f4C;
+    int f58;
+    int f5C;
+    float f60;
+    int f64;
+    int f68;
+    GameObject *clone();
+};
+
+class FireBombletJr : public GameObject {
+public:
+    Point3 f4C;
+    unsigned char f58;
+    unsigned char f59;
+    unsigned short f5A;
+    unsigned short f5C;
+    float f60;
+    long long f68;
+    GameObject *clone();
+};
+
 class ShockProjectile : public GameObject {
 public:
     GameObject *clone();

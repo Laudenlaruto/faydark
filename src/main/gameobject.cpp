@@ -37,6 +37,10 @@ GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) Wa
 GameObject *GlowingShaft::clone() { return new (blockAlloc(sizeof(GlowingShaft))) GlowingShaft(*this); }
 GameObject *LooseFire::clone() { return new (blockAlloc(sizeof(LooseFire))) LooseFire(*this); }
 GameObject *Projectile::clone() { return new (blockAlloc(sizeof(Projectile))) Projectile(*this); }
+GameObject *GlowingCylinder::clone() { return new (blockAlloc(sizeof(GlowingCylinder))) GlowingCylinder(*this); }
+GameObject *FireBomb::clone() { return new (blockAlloc(sizeof(FireBomb))) FireBomb(*this); }
+GameObject *dustCloud::clone() { return new (blockAlloc(sizeof(dustCloud))) dustCloud(*this); }
+GameObject *FireBombletJr::clone() { return new (blockAlloc(sizeof(FireBombletJr))) FireBombletJr(*this); }
 GameObject *ShockProjectile::clone() { return 0; }
 
 void compareStatePackets(statePacket *a, statePacket *b, int idx)
