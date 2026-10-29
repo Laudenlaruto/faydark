@@ -25,6 +25,7 @@
       "Bash(.venv/bin/python tools/tu_check.py:*)",
       "Bash(.venv/bin/python tools/minimize_perm.py:*)",
       "Bash(.venv/bin/python tools/regalloc/rasolve.py:*)",
+      "Bash(.venv/bin/python tools/layout.py:*)",
       "Bash(timeout 120 .venv/bin/python tools/permute.py:*)",
       "Bash(.venv/bin/python tools/symbol_map.py:*)",
       "Bash(.venv/bin/ninja:*)",

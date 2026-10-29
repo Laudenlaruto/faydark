@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import permute_cxx  # noqa: E402
 from fakematch import check_text  # noqa: E402
 
 PY = str(ROOT / ".venv" / "bin" / "python")
@@ -78,7 +79,7 @@ def extract(text: str, cname: str) -> str | None:
 
 
 def to_cpp(c: str) -> str:
-    return c.replace("__QQ__", "::")
+    return permute_cxx.to_cpp(c)
 
 
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[A-Za-z_]\w*|0[xX][0-9a-fA-F]+[uUlL]*|\d+\.?\d*(?:[eE][+-]?\d+)?[fFuUlL]*'
@@ -190,7 +191,7 @@ def main():
         sys.exit("could not find the function in base.c / the output")
     base, win = to_cpp(base), to_cpp(win)
     base_lines, win_lines = normalize(base), normalize(win)
-    checker = Checker(src, mangled, cname.replace("__QQ__", "::"))
+    checker = Checker(src, mangled, to_cpp(cname))
 
     result = {"function": mangled, "output": str(out.relative_to(ROOT)), "status": None}
     if perm_score not in (0, None):
