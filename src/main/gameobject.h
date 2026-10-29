@@ -195,6 +195,31 @@ public:
     GameObject *clone();
 };
 
+class FireTrail : public GameObject {
+public:
+    Point3 f4C;
+    int f58;
+    unsigned char f5C;
+    ListHead f60;
+    GameObject *clone();
+};
+
+class FireTrailMaker : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    ListHead f58;
+    ListHead f5C;
+    unsigned short f60;
+    unsigned short f62;
+    unsigned short f64;
+    unsigned short f66;
+    float f68;
+    ListHead f6C;
+    GameObject *clone();
+};
+
 class ShockProjectile : public GameObject {
 public:
     GameObject *clone();
