@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-30 (run 19): GameObject (wip): 11 more clone() matches (1090 -> 1101 listed), Creature layout
+- Matched `clone()`: WeaponRack, Gold, Chest, Savepoint, AnimatedMissile, JumpGate, LightEffect, Sparks, IceBall, Root
+  (and the 38 n8n candidates in build/candidates were all integrated already).
+- **Lesson: pointer-typed fields.** The implicit copy constructor's schedule depends on member types. The three
+  "swapped pair after the Light block" drafts (Sparks `fA0`, IceBall `fA0`, Root `fB0`) match as soon as that word is a
+  `GameObject *`: the late-copied word is a pointer. Also: a 0x48-byte aligned `ld/sd` loop is a struct holding
+  `long long w[9]` (WeaponRack); four separate `lbu/sb` pairs are four `unsigned char` members while a 64-pass loop is
+  `unsigned char[64]` (JumpGate); a class-level `operator new(unsigned, void *)` removes the null check (Gold's old
+  stand-in had one). Documented in docs/decompiling.md (run 18 section).
+- **Build fragility again, fixed at the root:** `compareStatePackets` and the small `partners[i]` accessors
+  (netPlayerIsLocal/IsConnected/DisconnectPlayer) flipped between `mult v,a,b` and `mult; mflo` with every header
+  addition. `compareStatePackets` is now the first function of src/main/gameobject.cpp and net.h is included first;
+  the accessors reach the partner through `NetPartner *p = &partners[i]` (netDisconnectPlayer uses an early return).
+  tools/fragile.py reports at most "usual outcome" for the file.
+- **Gold, LightEffect** are declared once in gameobject.h now (item.cpp includes it; creature.cpp includes it just
+  before creatureSlamEffect, because an include at the top of creature.cpp breaks `msg_getPokeName`).
+- **Creature layout** (creature.h) reworked for `Creature::clone`: no padding *members* (a `char padXX[n]` is copied
+  by the implicit copy constructor, so only natural alignment padding is allowed), real fields at 0x50, 0x54,
+  `float f58[5]`, `f7C[4]`, the 16-byte `Glow` block (`glow.r/g/b/a/r2/g2/b2`), `fAC/fAD`, `fC4`, `Point2 vel2`
+  (was velX/velY), FxCreatureState is 0x38 bytes followed by four shorts at 0x370. `Creature::clone` is a draft at
+  295/334 aligned, same size: only the schedule of two word groups (0xC0..0x100 and hurtDir/hurtFlags at 0x2E8)
+  differs. The ~40 monster clones (Ghoul..., 1.3-1.7 KB each) are this plus their own fields from 0x3C0 and wait for it.
+- NONMATCHING drafts added: WebTrap (96/107), CosmeticPropAnim (72/85), Creature (295/334); PointSourceSound now 65/78
+  with a pointer at 0x4C, Ice 69/78 with pointers at 0x60/0x64, HolyBolt 132/136 (pointer at 0xB4; a different
+  pointer/int mix is needed), Prop family unchanged (the three char-array loops and the up-front loads of 0x2C..0x50).
+  netBlankController(Buttons) and netKickPlayer: no better spelling found (rasolve says structure).
+- Not attempted: netFree/netInit/receivePackets/netStartNetworkGame*/analCompress/analDecompress/showNetPlayerStatus
+  (the 0x48-byte matrix-like block written into each partner at 0x10 and 0x60 needs its type first).
+
 ## 2026-10-30 (run 18): GameObject (wip): 22 clone() matches (1069 -> 1091 listed), drafts
 - Matched `clone()`: WaveMaker, Candle, FlyingText, FireEffect, FrostStormSpell, OniBall, LostSoul, UnholyAura,
   GroundPoundEffect, DoorSwing, RollDoor, FloorSwitch, RecallEffect, DoorSecret, Torch, Lamp, StaticFire. All 38 n8n
