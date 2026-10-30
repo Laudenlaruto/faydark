@@ -475,6 +475,23 @@ public:
     GameObject *clone();
 };
 
+#ifdef NONMATCHING
+class CosmeticPropAnim : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    GameObject *f58;
+    int f5C;
+    int f60;
+    AnimationState anim;   // 0x64
+    unsigned char f8C;
+    int f90;
+    int f94;
+    GameObject *clone();
+};
+#endif
+
 class RecallEffect : public GameObject {
 public:
     int f4C;
