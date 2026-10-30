@@ -9,9 +9,9 @@ void animResetFramestates(AnimationState *a)
         a->current = 0;
     }
     for (int i = 0; i < a->count; i++) {
-        if (a->slots[i].playing != 0) {
-            *(int *)((char *)a->slots[i].playing + 0x14) = 0;
-            a->slots[i].playing = 0;
+        if (a->slots[i].frame != 0) {
+            *(int *)((char *)a->slots[i].frame + 0x14) = 0;
+            a->slots[i].frame = 0;
         }
     }
 }

@@ -1,6 +1,15 @@
 #include "creature.h"
 #include "monsters.h"
 
+// One slot of the global player[] array (see net.h). Declared first: msg_poke and msg_getPokeName compile the
+// retail way only for some positions of the name `player` in the compiler's memory (tools/fragile.py).
+struct PlayerSlot {
+    char pad00[0x5570];
+    GameObject *object;         // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern PlayerSlot player[];
+
 void Creature::initMiniboss()
 {
     miniboss = 1;
@@ -588,12 +597,6 @@ int Creature::bExitStatePersueIdle()
     return stateTimer == 0;
 }
 
-struct PlayerSlot {
-    char pad00[0x5570];
-    GameObject *object;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern PlayerSlot player[];
 extern int nmPlayers;
 
 char getClosestLivingPlayer(Point3 p, float best)
@@ -1287,7 +1290,6 @@ void objectRemoveFromGrid(GameObject *o);
 Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) : GameObject(p, res, tags)
 {
     float zero = 0.0f;
-    animation.f05 = 8;
     Point3 *ps = &steer;
     ps->x = zero;
     ps->y = zero;
@@ -2425,16 +2427,7 @@ int Creature::msg_save(char *buf)
     *(int *)buf = objectSaveAddToStringPool((const char *)hasDialog);
     buf += 4;
     if (hitPoints <= 0) {
-        struct AnimSlots {
-            int pad0;
-            char current;
-            char pad5[3];
-            struct {
-                AnimData *anim;
-                char pad[0x1C];
-            } slot[1];
-        } *state = (AnimSlots *)&animation;
-        AnimData *cur = state->slot[state->current - 1].anim;
+        AnimData *cur = animation.slots[animation.count - 1].anim;
         int i;
         for (i = 1; resources[i].id; i++) {
             if (resources[i].anim == cur)

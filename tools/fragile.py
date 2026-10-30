@@ -12,10 +12,14 @@ in one layout can then come out different after an edit elsewhere in the file
 of the layouts).
 
 This compiles the file like the build does (relative path, build flags, no
--DNONMATCHING), then again with one unused declaration of a different length put
-in front (-include), and lists every function whose assembly changes. A listed
-function that is in config/decompiled.txt matches by luck: write it another way
-until this tool no longer lists it (a pointer to the element, a cast, a local).
+-DNONMATCHING), then again with unused declarations put in front (-include, more
+for each layout), and lists every function whose assembly changes. A function of
+config/decompiled.txt whose code changes in most layouts is MATCHED BY LUCK: the
+next edit above it will likely break it. Write it another way until it is no
+longer listed (a pointer to the element, a local, a cast), or declare the global
+it indexes near the top of the file (only the text before a name's first
+appearance moves it: `player` for msg_poke, 2026-10-30). One that changes in a
+few layouts only has the usual outcome and can stay. Exit status 1 when there is luck.
 """
 
 from __future__ import annotations
@@ -65,7 +69,8 @@ def main():
     jobs = [("base", [])]
     for n in range(1, pads + 1):
         pad = OUT / f"pad{n}.h"
-        pad.write_text(f"extern int fragile_pad_{'x' * (3 * n - 2)};\n")
+        # GCC allocates in chunks: a few bytes only move what shares the first chunk, so the pads also grow
+        pad.write_text("".join(f"extern int fragile_pad_{i}_{'x' * (5 * n)};\n" for i in range(n * n)))
         jobs.append((f"pad{n}", ["-include", str(pad.relative_to(ROOT))]))
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(lambda j: compile_bodies(src, *j), jobs))
@@ -85,8 +90,13 @@ def main():
         changed = sum(1 for o in others if o.get(name) != body)
         if changed:
             found += 1
-            lucky += name in listed
-            mark = "MATCHED BY LUCK" if name in listed else "draft/unlisted"
+            if name not in listed:
+                mark = "draft/unlisted"
+            elif 2 * changed > pads:  # most layouts give other code: this one is the rare outcome
+                lucky += 1
+                mark = "MATCHED BY LUCK"
+            else:
+                mark = "matched, the usual outcome"
             print(f"{pretty}: differs in {changed} of {pads} layouts ({mark})")
     print(f"{found} layout-dependent function(s) in {src.relative_to(ROOT)}")
     return 1 if lucky else 0

@@ -37,6 +37,17 @@ Newest first. One entry per working session / scheduled run.
   change across 8 layouts. Of all listed functions only two were layout-dependent: `compareStatePackets` (now
   through `NetPartner *p = &partners[idx]`, stable in 30 layouts) and `objectRemoveString` (no stable spelling
   matched, so it moved to src/main/objectstring.cpp, which includes nothing). Reshuffling is no longer needed.
+  Later: only the text before a name's first appearance matters (`player` for `msg_poke`/`msg_getPokeName`,
+  which a header edit broke): creature.cpp now declares `player` right after its includes. fragile.py's pads grow
+  (GCC allocates in chunks, so a few bytes only move the start of the file) and it calls a function MATCHED BY
+  LUCK only when most layouts change it.
+- **`AnimationState` layout (interactive):** the three retail copy constructors show a base `AnimationState` of
+  0x28 bytes (header, `count` at 0x04, `capacity` at 0x05, one 0x20-byte `AnimSlot` at 0x08: `anim`, `frame` at
+  +4, `flags` at +0x1C) and `AnimationState4`/`AnimationState8` deriving from it with room for 4/8 slots (0x88,
+  0x108). The base constructor sets `capacity = 1`, the derived ones 4/8. Creature's member is an
+  `AnimationState8` (the old `CreatureAnimation`), as are UserParamProp's and Teleporter's; Gold, Chest, Savepoint,
+  JumpGate and CosmeticPropAnim hold a plain `AnimationState` (the "0x28-byte part" above), so their clones can be
+  attempted now.
 - `Prop::clone` drafted (same size, 93/151 aligned; guarded): `int, int, char[16] at 0x54, char[64] at 0x64,
   char[64] at 0xA4, long long at 0xE8, Point3 at 0xF0 and 0xFC, float, ushort, ushort, Matrix34 (48 bytes of 8-byte
   blocks) at 0x110, ushort at 0x140`; only register numbering of the three byte-copy loops and base-field order differ.

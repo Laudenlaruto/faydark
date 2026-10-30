@@ -134,10 +134,6 @@ public:
     float findTagFloat(char *key, int def);
 };
 
-// The animation player Creature holds. Its type derives from AnimationState: ~Creature destroys
-// the member through an inline destructor that destroys an AnimationState base (flag 0, where a
-// member gets 2).
-struct CreatureAnimation : AnimationState {};
 
 // Unit main/GutChunk; only its size and destructor are known.
 struct FxCreatureState {
@@ -202,7 +198,7 @@ public:
     Point3 wanderTarget;        // 0x110
     short turnVel;              // 0x11C
     char pad11E[0x120 - 0x11E];
-    CreatureAnimation animation; // 0x120
+    AnimationState8 animation;   // 0x120 (~Creature destroys its AnimationState base: flag 0, not a member's 2)
     long long activeChunks;     // 0x228
     float hitPoints;            // 0x230
     float maxHitPoints;         // 0x234
