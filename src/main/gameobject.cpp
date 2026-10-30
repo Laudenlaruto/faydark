@@ -61,6 +61,7 @@ GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))
 // layout unknown: retail copies only 0x4C, 0x52 and 0x54 (0x118 bytes) and our padding makes it 0x14c.
 GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
 #endif
+GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
 #ifdef NONMATCHING
 // 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
@@ -69,6 +70,8 @@ GameObject *PointSourceSound::clone() { return new (blockAlloc(sizeof(PointSourc
 GameObject *poisonGasSpell::clone() { return new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(*this); }
 #endif
 #ifdef NONMATCHING
+// 108/114 aligned: retail loads f90 before the 8-byte copy of f88 (scheduling of the last member copies)
+GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(*this); }
 // 69/88 aligned: member copy scheduling (many int/float fields in a row) differs from retail
 GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
 // 82/90 aligned: member copy scheduling differs from retail

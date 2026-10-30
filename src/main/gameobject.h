@@ -457,7 +457,26 @@ public:
     GameObject *clone();
 };
 
+class Torch : public GameObject {
+public:
+    Light light;           // 0x4C
+    unsigned char f88;
+    unsigned char f89;
+    unsigned char f8A;
+    GameObject *clone();
+};
+
 #ifdef NONMATCHING
+class Lantern : public GameObject {
+public:
+    Light light;           // 0x4C
+    Point2 f88;
+    int f90;
+    unsigned char f94;
+    unsigned char f95;
+    GameObject *clone();
+};
+
 class FallPlatform : public GameObject {
 public:
     unsigned short f4C;

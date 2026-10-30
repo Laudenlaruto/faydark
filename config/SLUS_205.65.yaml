@@ -109,8 +109,8 @@ segments:
       - [0x015C78, cpp, decomp/gameobject_019]  # decompiled, see config/decompiled.txt
       - [0x015D80, asm, main/Trigger]  # 1 funcs
       - [0x015ED0, cpp, decomp/gameobject_020]  # decompiled, see config/decompiled.txt
-      - [0x016388, asm, main/Player]  # 36 funcs
-      - [0x023060, cpp, decomp/gameobject_021]  # decompiled, see config/decompiled.txt
+      - [0x016388, asm, main/Player]  # 35 funcs
+      - [0x022EA8, cpp, decomp/gameobject_021]  # decompiled, see config/decompiled.txt
       - [0x0234D8, asm, main/Cat]  # 1 funcs
       - [0x023A58, cpp, decomp/gameobject_022]  # decompiled, see config/decompiled.txt
       - [0x023B68, asm, main/Lantern]  # 2 funcs
