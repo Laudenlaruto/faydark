@@ -30,6 +30,10 @@ Newest first. One entry per working session / scheduled run.
   build/SLUS_205.65.map (0xe8 is right) and reshuffle: moving the new `clone` definitions elsewhere in the file (new
   clones go before `DoorSecret`, `ShockProjectile::clone` right after `Blocker::clone`), or putting draft classes
   under `#ifdef NONMATCHING` in the header, restored it every time. Always run the full `ninja` before committing.
+- `Prop::clone` drafted (same size, 93/151 aligned; guarded): `int, int, char[16] at 0x54, char[64] at 0x64,
+  char[64] at 0xA4, long long at 0xE8, Point3 at 0xF0 and 0xFC, float, ushort, ushort, Matrix34 (48 bytes of 8-byte
+  blocks) at 0x110, ushort at 0x140`; only register numbering of the three byte-copy loops and base-field order differ.
+  `ParticleProp::clone` (0x264) copies the very same fields (its vtable store comes last, so it is not a `Prop`).
 - Not attempted: clones with an `AnimationState` member (Gold, Container, Chest, Savepoint, AnimatedMissile: the
   copy runs on a 0x28-byte part while animationstate.h's struct is 0x108), LightEffect (its class lives in
   creature.h and would need `Light` there), UserParamProp/Prop families, the Creature subclasses (1.3-1.7 KB).
