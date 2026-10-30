@@ -458,6 +458,23 @@ public:
 };
 
 #ifdef NONMATCHING
+// A 0x108-byte animation block with its own out-of-line copy constructor (__15AnimationState8RC15AnimationState8).
+struct AnimationState8 {
+    char data[0x108];
+    AnimationState8(const AnimationState8 &other);
+};
+
+class UserParamProp : public GameObject {
+public:
+    int f4C;
+    int f50;
+    AnimationState8 anim;  // 0x54
+    int f15C;
+    long long f160;
+    int f168;
+    GameObject *clone();
+};
+
 class Container : public GameObject {
 public:
     int f4C;
