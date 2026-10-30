@@ -61,6 +61,13 @@ GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))
 // layout unknown: retail copies only 0x4C, 0x52 and 0x54 (0x118 bytes) and our padding makes it 0x14c.
 GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
 #endif
+GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
+#ifdef NONMATCHING
+// 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
+GameObject *PointSourceSound::clone() { return new (blockAlloc(sizeof(PointSourceSound))) PointSourceSound(*this); }
+// 73/83 aligned: the tail copies (0x58..0x6C) are scheduled differently (retail loads 0x58 before the 8-byte store)
+GameObject *poisonGasSpell::clone() { return new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(*this); }
+#endif
 GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }
 GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) WaterSpout(*this); }

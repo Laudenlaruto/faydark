@@ -421,6 +421,42 @@ public:
     GameObject *clone();
 };
 
+class DoorSecret : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    unsigned short f50;
+    unsigned short f52;
+    int f54;
+    unsigned char f58;
+    GameObject *clone();
+};
+
+class PointSourceSound : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    int f58;
+    float f5C;
+    int f60;
+    unsigned char f64;
+    GameObject *clone();
+};
+
+class poisonGasSpell : public GameObject {
+public:
+    ListHead f4C;
+    Point2 f50;
+    int f58;
+    int f5C;
+    int f60;
+    float f64;
+    int f68;
+    int f6C;
+    GameObject *clone();
+};
+
 class Candle : public GameObject {
 public:
     Light light;           // 0x4C
