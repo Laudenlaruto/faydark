@@ -33,6 +33,7 @@ GameObject *IceChunk::clone() { return new (blockAlloc(sizeof(IceChunk))) IceChu
 GameObject *MissileTrap::clone() { return new (blockAlloc(sizeof(MissileTrap))) MissileTrap(*this); }
 GameObject *Candle2::clone() { return new (blockAlloc(sizeof(Candle2))) Candle2(*this); }
 GameObject *Candle::clone() { return new (blockAlloc(sizeof(Candle))) Candle(*this); }
+GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }
 GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) WaterSpout(*this); }
 GameObject *GlowingShaft::clone() { return new (blockAlloc(sizeof(GlowingShaft))) GlowingShaft(*this); }
@@ -44,11 +45,6 @@ GameObject *dustCloud::clone() { return new (blockAlloc(sizeof(dustCloud))) dust
 GameObject *FireBombletJr::clone() { return new (blockAlloc(sizeof(FireBombletJr))) FireBombletJr(*this); }
 GameObject *FireTrail::clone() { return new (blockAlloc(sizeof(FireTrail))) FireTrail(*this); }
 GameObject *FireTrailMaker::clone() { return new (blockAlloc(sizeof(FireTrailMaker))) FireTrailMaker(*this); }
-#ifdef NONMATCHING
-// Matches under tools/match.py, but its end (0x116284) is not 8-aligned and PushTrigger::clone follows
-// directly, which the linker setup cannot place.
-GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
-#endif
 GameObject *ShockProjectile::clone() { return 0; }
 
 void compareStatePackets(statePacket *a, statePacket *b, int idx)

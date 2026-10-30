@@ -944,6 +944,7 @@ amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 clone__15ShockProjectile                      src/main/gameobject.cpp
 clone__6Candle                                src/main/gameobject.cpp
+clone__9WaveMaker                             src/main/gameobject.cpp
 canCast__16SkillDiseaseBoltP8Creature         src/main/skilllevels.cpp
 canCast__15SkillHolyStrikeP8Creature          src/main/skilllevels.cpp
 canCast__15SkillConeOfFireP8Creature          src/main/skilllevels.cpp
