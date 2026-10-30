@@ -30,6 +30,13 @@ Newest first. One entry per working session / scheduled run.
   build/SLUS_205.65.map (0xe8 is right) and reshuffle: moving the new `clone` definitions elsewhere in the file (new
   clones go before `DoorSecret`, `ShockProjectile::clone` right after `Blocker::clone`), or putting draft classes
   under `#ifdef NONMATCHING` in the header, restored it every time. Always run the full `ninja` before committing.
+  **(Cause found the same day, interactive):** GCC's CSE hashes a symbol by the address of its name, so the text before a
+  function (declarations, drafts, the file's path) can change its code. match.py hid it: it compiled with
+  -DNONMATCHING and an absolute path. It now compiles listed functions exactly like the build (drafts in a second
+  compile), check.py names the function whose size changed, and tools/fragile.py lists the functions of a file that
+  change across 8 layouts. Of all listed functions only two were layout-dependent: `compareStatePackets` (now
+  through `NetPartner *p = &partners[idx]`, stable in 30 layouts) and `objectRemoveString` (no stable spelling
+  matched, so it moved to src/main/objectstring.cpp, which includes nothing). Reshuffling is no longer needed.
 - `Prop::clone` drafted (same size, 93/151 aligned; guarded): `int, int, char[16] at 0x54, char[64] at 0x64,
   char[64] at 0xA4, long long at 0xE8, Point3 at 0xF0 and 0xFC, float, ushort, ushort, Matrix34 (48 bytes of 8-byte
   blocks) at 0x110, ushort at 0x140`; only register numbering of the three byte-copy loops and base-field order differ.

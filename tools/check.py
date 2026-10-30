@@ -69,6 +69,24 @@ def symbols(path: Path):
     return syms
 
 
+def shifted(built: Path):
+    """Name the function whose size changed: the first one at its wrong address follows it."""
+    want = {name: addr for addr, name in symbols(ORIG)}
+    prev = None
+    for addr, name in symbols(built):
+        if name not in want:
+            continue
+        if addr != want[name]:
+            if prev:
+                grow = (addr - want[name])
+                print(f"  {name} sits at {addr:#x} instead of {want[name]:#x}: the function before it, {prev}, "
+                      f"is {abs(grow)} bytes {'longer' if grow > 0 else 'shorter'} in the build (alignment included)")
+            else:
+                print(f"  {name}, the first symbol, sits at {addr:#x} instead of {want[name]:#x}")
+            return
+        prev = name
+
+
 def main():
     built = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build" / "SLUS_205.65.elf")
     olo, obuf, oentry, _ = image(ORIG)
@@ -120,6 +138,7 @@ def main():
             i += 1
     total = sum(1 for x, y in zip(a, b) if x != y)
     print(f"MISMATCH: {total} differing bytes")
+    shifted(built)
     for start, end in diffs:
         k = bisect.bisect_right(keys, start) - 1
         sym = f"{syms[k][1]}+{start - syms[k][0]:#x}" if k >= 0 else "?"

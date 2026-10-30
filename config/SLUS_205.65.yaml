@@ -240,7 +240,7 @@ segments:
       - [0x03E808, cpp, decomp/light_100]  # decompiled, see config/decompiled.txt
       - [0x03EC20, asm, main/GLOBAL_I_noAmbientOffset]  # 1 funcs
       - [0x03EC40, asm, main/objectIterateGrid]  # 9 funcs
-      - [0x040580, cpp, decomp/gameobject_101]  # decompiled, see config/decompiled.txt
+      - [0x040580, cpp, decomp/objectstring_101]  # decompiled, see config/decompiled.txt
       - [0x040678, asm, main/objectFindObject]  # 2 funcs
       - [0x040A80, cpp, decomp/gameobject_102]  # decompiled, see config/decompiled.txt
       - [0x040B68, asm, main/GameObject]  # 15 funcs

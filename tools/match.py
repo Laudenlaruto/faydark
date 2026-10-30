@@ -5,7 +5,7 @@
     tools/match.py src/main/lump.cpp lumpLoad   # only functions containing "lumpLoad"
 
 Compiles exactly like the build (tools/eecc.py: ee-gcc 2.96, the retail flags,
-one object per function, NONMATCHING drafts included), then links each function
+one object per function; NONMATCHING drafts from a second compile), then links each function
 alone at its retail address, with its own data (jump tables, literals) placed
 like the build does it (tools/place_data.py) and every other symbol resolved to
 its real address. Compares byte-for-byte with retail and shows a side-by-side diff.
@@ -99,12 +99,24 @@ def main():
     only = [arg for arg in sys.argv[2:] if arg != "--json"]
     OUT.mkdir(parents=True, exist_ok=True)
     outdir = OUT / src.stem
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "eecc.py"), str(src), str(outdir), "-DNONMATCHING"],
-                       capture_output=True, text=True, cwd=ROOT)
-    if r.returncode != 0:
-        sys.stderr.write(r.stderr)
-        sys.exit(1)
-    index = json.loads((outdir / "index.json").read_text())
+    # Functions outside NONMATCHING blocks come from a compile without -DNONMATCHING, exactly the build's: GCC's
+    # CSE hashes symbols by the address of their name, so the text before a function (drafts included) can change
+    # its code (compareStatePackets, 2026-10-30). Drafts come from a second compile with -DNONMATCHING. The path
+    # is the build's too (relative, as in build.ninja): GCC keeps it in the same memory.
+    rel = src.relative_to(ROOT) if ROOT in src.parents else src
+    index = {}
+    flavours = [(outdir, [])]
+    if "NONMATCHING" in src.read_text(errors="replace"):
+        flavours.append((outdir / "drafts", ["-DNONMATCHING"]))
+    for d, flags in flavours:
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "eecc.py"), str(rel), str(d), *flags],
+                           capture_output=True, text=True, cwd=ROOT)
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr)
+            sys.exit(1)
+        for name, obj in json.loads((d / "index.json").read_text()).items():
+            index.setdefault(name, obj)
+    (outdir / "index.json").write_text(json.dumps(index, indent=1))  # both, for permute_farm and import_upstream
 
     orig = elf_syms(ORIG)
     retail = Retail(ORIG)

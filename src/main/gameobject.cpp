@@ -119,7 +119,10 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
             int bl = (eRandState >> 16) & 0xff;
             engineSetScreenColor(r, g, bl, 128);
         }
-        partners[idx].f44D7 = 1;
+        // through a pointer: `partners[idx].f44D7 = 1` matches in only about half of the source layouts
+        // (tools/fragile.py)
+        NetPartner *p = &partners[idx];
+        p->f44D7 = 1;
     }
 }
 
@@ -559,35 +562,7 @@ void objectInit()
     }
 }
 
-void objectRemoveString(char *name, GameObject *obj)
-{
-    objectStrings--;
-    int len = strlen(name);
-    int h = 0;
-    for (int i = 0; i < len; i++) {
-        int c = name[i];
-        if ((_ctype_ + 1)[c] & 1)
-            c += 32;
-        h += c;
-        h += h << 10;
-        h ^= h >> 6;
-    }
-    h += h << 3;
-    h ^= h >> 11;
-    int idx = h & 0x1ff;
-    int n = 0;
-    if (objectHash[idx] != obj) {
-        while (1) {
-            n++;
-            idx = (idx + 1) & 0x1ff;
-            if (n >= 523)
-                return;
-            if (objectHash[idx] == obj)
-                break;
-        }
-    }
-    objectHash[idx] = 0;
-}
+// objectRemoveString is in objectstring.cpp
 
 // qsort comparator on the float at offset 4 of each element
 int rlcompare(void const *a, void const *b)
