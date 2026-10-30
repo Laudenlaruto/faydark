@@ -466,7 +466,31 @@ public:
     GameObject *clone();
 };
 
+class Lamp : public GameObject {
+public:
+    Light light;           // 0x4C
+    unsigned char f88;
+    unsigned char f89;
+    GameObject *clone();
+};
+
 #ifdef NONMATCHING
+class HolyBolt : public Projectile {
+public:
+    int f54;
+    Point2 f58;
+    int f60;
+    int f64;
+    Point2 f68;
+    int f70;
+    Light light;           // 0x74
+    int fB0;
+    int fB4;
+    int fB8;
+    int fBC;
+    GameObject *clone();
+};
+
 class Lantern : public GameObject {
 public:
     Light light;           // 0x4C

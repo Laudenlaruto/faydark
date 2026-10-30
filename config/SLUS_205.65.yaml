@@ -113,8 +113,8 @@ segments:
       - [0x022EA8, cpp, decomp/gameobject_021]  # decompiled, see config/decompiled.txt
       - [0x0234D8, asm, main/Cat]  # 1 funcs
       - [0x023A58, cpp, decomp/gameobject_022]  # decompiled, see config/decompiled.txt
-      - [0x023B68, asm, main/Lantern]  # 2 funcs
-      - [0x023EE0, cpp, decomp/gameobject_023]  # decompiled, see config/decompiled.txt
+      - [0x023B68, asm, main/Lantern]  # 1 funcs
+      - [0x023D30, cpp, decomp/gameobject_023]  # decompiled, see config/decompiled.txt
       - [0x024430, asm, main/FrostStormIceChunk]  # 1 funcs
       - [0x024818, cpp, decomp/gameobject_024]  # decompiled, see config/decompiled.txt
       - [0x024B80, asm, main/Shooter]  # 1 funcs
