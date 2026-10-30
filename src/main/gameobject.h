@@ -180,6 +180,19 @@ public:
     GameObject *clone();
 };
 
+class LightEffect : public GameObject {
+public:
+    LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
+                float j, float k, float l, GameObject *owner = 0, int flag = 0);
+
+    Light light;           // 0x4C
+    ListHead f88;
+    float f8C, f90, f94, f98, f9C, fA0, fA4, fA8, fAC, fB0;
+    int fB4;
+    int fB8;
+    GameObject *clone();
+};
+
 #ifdef NONMATCHING
 class WebTrap : public GameObject {
 public:
@@ -495,7 +508,7 @@ public:
 
 class PointSourceSound : public GameObject {
 public:
-    int f4C;
+    GameObject *f4C;
     int f50;
     int f54;
     int f58;

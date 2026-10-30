@@ -1392,6 +1392,7 @@ Creature::~Creature()
 extern const float D_0047FC6C;
 
 #ifdef NONMATCHING
+#include "gameobject.h"     // LightEffect
 // 139/221 aligned, 0x37c vs 0x374. The spark loop agrees apart from registers once x of `to` and `dir` go
 // through pointers (as in numInRegion). Retail spills the loop counter (sp+0xA0) and holds &this->pos in s6
 // (ours the other way round), and keeps `off` ({0,0,44}) in memory for the at.x/at.z adds (ours folds it).

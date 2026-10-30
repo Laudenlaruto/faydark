@@ -101,6 +101,7 @@ GameObject *JumpGate::clone() { return new (blockAlloc(sizeof(JumpGate))) JumpGa
 // 96/107 aligned: the loads of the base fields at 0x2C..0x4C and of 0x8C..0x9C are scheduled differently
 GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(*this); }
 #endif
+GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }

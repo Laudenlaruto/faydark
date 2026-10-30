@@ -875,6 +875,7 @@ clone__4Gold                                  src/main/gameobject.cpp
 clone__5Chest                                 src/main/gameobject.cpp
 clone__9Savepoint                             src/main/gameobject.cpp
 clone__15AnimatedMissile                      src/main/gameobject.cpp
+clone__11LightEffect                          src/main/gameobject.cpp
 clone__8JumpGate                              src/main/gameobject.cpp
 clone__6Sparks                                src/main/gameobject.cpp
 clone__7IceBall                               src/main/gameobject.cpp

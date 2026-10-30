@@ -473,11 +473,6 @@ int gameIsPaused();
 int modelGetNmShadowPoints(_modelHeader *m);
 void modelGetShadowPos(_modelHeader *m, AnimationState *a, Point3 at, short heading, int index, Point3 *out,
                        float *outF, Matrix33 *outM, float scale);
-class LightEffect : public GameObject {
-public:
-    LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
-                float j, float k, float l, GameObject *owner = 0, int flag = 0);
-};
 extern int levelFlags;
 void addEffect(int kind, Point3 at);
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life);
