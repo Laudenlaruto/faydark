@@ -457,6 +457,26 @@ public:
     GameObject *clone();
 };
 
+#ifdef NONMATCHING
+class Prop : public GameObject {
+public:
+    int f4C;
+    int f50;
+    char f54[16];
+    char f64[64];
+    char fA4[64];
+    long long fE8;
+    Point3 fF0;
+    Point3 fFC;
+    float f108;
+    unsigned short f10C;
+    unsigned short f10E;
+    Matrix34 f110;
+    unsigned short f140;
+    GameObject *clone();
+};
+#endif
+
 class Torch : public GameObject {
 public:
     Light light;           // 0x4C
