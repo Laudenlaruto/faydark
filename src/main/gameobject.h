@@ -237,6 +237,149 @@ public:
     GameObject *clone();
 };
 
+class FlyingText : public GameObject {
+public:
+    unsigned char text[10];     // 0x4C
+    unsigned short wtext[16];   // 0x56
+    int f78;
+    int f7C;
+    int f80;
+    int f84;
+    int f88;
+    int f8C;
+    int f90;
+    unsigned short f94;
+    unsigned short f96;
+    GameObject *clone();
+};
+
+class FireEffect : public GameObject {
+public:
+    ListHead f4C;
+    int f50;
+    unsigned short f54;
+    unsigned char f56;
+    GameObject *clone();
+};
+
+class FrostStormSpell : public GameObject {
+public:
+    int f4C;
+    int f50;
+    float f54;
+    float f58;
+    int f5C;
+    Point3 f60;
+    ListHead f6C;
+    Light light;           // 0x70
+    GameObject *clone();
+};
+
+class Sparks : public Projectile {
+public:
+    int f54;
+    Point3 f58;
+    Light light;           // 0x64
+    int fA0;
+    int fA4;
+    int fA8;
+    int fAC;
+    int fB0;
+    int fB4;
+    GameObject *clone();
+};
+
+class OniBall : public Projectile {
+public:
+    int f54;
+    int f58;
+    Point3 f5C;
+    Point3 f68;
+    unsigned char f74;
+    Light light;           // 0x78
+    int fB4;
+    GameObject *clone();
+};
+
+class LostSoul : public Projectile {
+public:
+    int f54;
+    Point3 f58;
+    Light light;           // 0x64
+    int fA0;
+    int fA4;
+    int fA8;
+    int fAC;
+    GameObject *clone();
+};
+
+class UnholyAura : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    float f58;
+    Light light;           // 0x5C
+    ListHead f98;
+    int f9C;
+    GameObject *clone();
+};
+
+class IceBall : public Projectile {
+public:
+    int f54;
+    Point3 f58;
+    Light light;           // 0x64
+    int fA0;
+    int fA4;
+    int fA8;
+    GameObject *clone();
+};
+
+class GroundPoundEffect : public GameObject {
+public:
+    unsigned char f4C;
+    unsigned char f4D;
+    unsigned char f4E;
+    unsigned char f4F;
+    unsigned char f50;
+    float f54;
+    void *f58;
+    Light light;           // 0x5C
+    ListHead f98;
+    GameObject *clone();
+};
+
+class DoorSwing : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    unsigned short f50;
+    float f54;
+    unsigned char f58;
+    GameObject *clone();
+};
+
+class RollDoor : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    float f50;
+    int f54;
+    unsigned short f58;
+    unsigned short f5A;
+    GameObject *clone();
+};
+
+class FloorSwitch : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    unsigned char f50;
+    float f54;
+    GameObject *clone();
+};
+
 class Candle : public GameObject {
 public:
     Light light;           // 0x4C

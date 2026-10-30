@@ -9,6 +9,7 @@ extern const char D_00461E30[];     // "drawObjects"
 
 GameObject *GameObject::clone() { return new (blockAlloc(sizeof(GameObject))) GameObject(*this); }
 GameObject *Blocker::clone() { return new (blockAlloc(sizeof(Blocker))) Blocker(*this); }
+GameObject *ShockProjectile::clone() { return 0; }
 #ifdef NONMATCHING
 // 78/84: identical except that the temporaries that copy the base fields at 0x34/0x38/0x44 get a0,v0,v1 where retail
 // has v0,v1,a0 (rasolve: "pseudo 121 first"); the Point2 pair zoneMin/zoneMax gives retail's two 8-byte block copies.
@@ -33,6 +34,24 @@ GameObject *IceChunk::clone() { return new (blockAlloc(sizeof(IceChunk))) IceChu
 GameObject *MissileTrap::clone() { return new (blockAlloc(sizeof(MissileTrap))) MissileTrap(*this); }
 GameObject *Candle2::clone() { return new (blockAlloc(sizeof(Candle2))) Candle2(*this); }
 GameObject *Candle::clone() { return new (blockAlloc(sizeof(Candle))) Candle(*this); }
+GameObject *FlyingText::clone() { return new (blockAlloc(sizeof(FlyingText))) FlyingText(*this); }
+GameObject *FireEffect::clone() { return new (blockAlloc(sizeof(FireEffect))) FireEffect(*this); }
+GameObject *FrostStormSpell::clone() { return new (blockAlloc(sizeof(FrostStormSpell))) FrostStormSpell(*this); }
+#ifdef NONMATCHING
+// 120/132 aligned: retail loads fA4 before fA0 (scheduling of the last six word copies)
+GameObject *Sparks::clone() { return new (blockAlloc(sizeof(Sparks))) Sparks(*this); }
+#endif
+GameObject *OniBall::clone() { return new (blockAlloc(sizeof(OniBall))) OniBall(*this); }
+GameObject *LostSoul::clone() { return new (blockAlloc(sizeof(LostSoul))) LostSoul(*this); }
+GameObject *UnholyAura::clone() { return new (blockAlloc(sizeof(UnholyAura))) UnholyAura(*this); }
+#ifdef NONMATCHING
+// 121/126 aligned: retail loads fA4 before fA0 (same as Sparks::clone)
+GameObject *IceBall::clone() { return new (blockAlloc(sizeof(IceBall))) IceBall(*this); }
+#endif
+GameObject *GroundPoundEffect::clone() { return new (blockAlloc(sizeof(GroundPoundEffect))) GroundPoundEffect(*this); }
+GameObject *DoorSwing::clone() { return new (blockAlloc(sizeof(DoorSwing))) DoorSwing(*this); }
+GameObject *RollDoor::clone() { return new (blockAlloc(sizeof(RollDoor))) RollDoor(*this); }
+GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) FloorSwitch(*this); }
 GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }
 GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) WaterSpout(*this); }
@@ -45,7 +64,6 @@ GameObject *dustCloud::clone() { return new (blockAlloc(sizeof(dustCloud))) dust
 GameObject *FireBombletJr::clone() { return new (blockAlloc(sizeof(FireBombletJr))) FireBombletJr(*this); }
 GameObject *FireTrail::clone() { return new (blockAlloc(sizeof(FireTrail))) FireTrail(*this); }
 GameObject *FireTrailMaker::clone() { return new (blockAlloc(sizeof(FireTrailMaker))) FireTrailMaker(*this); }
-GameObject *ShockProjectile::clone() { return 0; }
 
 void compareStatePackets(statePacket *a, statePacket *b, int idx)
 {
