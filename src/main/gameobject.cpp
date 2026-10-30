@@ -68,6 +68,12 @@ GameObject *PointSourceSound::clone() { return new (blockAlloc(sizeof(PointSourc
 // 73/83 aligned: the tail copies (0x58..0x6C) are scheduled differently (retail loads 0x58 before the 8-byte store)
 GameObject *poisonGasSpell::clone() { return new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(*this); }
 #endif
+#ifdef NONMATCHING
+// 69/88 aligned: member copy scheduling (many int/float fields in a row) differs from retail
+GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
+// 82/90 aligned: member copy scheduling differs from retail
+GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))) DummyDamager(*this); }
+#endif
 GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }
 GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) WaterSpout(*this); }
@@ -101,6 +107,45 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
         partners[idx].f44D7 = 1;
     }
 }
+
+#ifdef NONMATCHING
+// 74/106 aligned. Retail recomputes partners + i * 0x44E0 each iteration (mult, no strength reduction) and reaches
+// the flags through a pointer to &partners[i].contact; ours turns the partner into a running pointer.
+// A packet of the network game: header word (type + 0xBD44) followed by the data.
+struct NetPacket {
+    int header;
+    unsigned char data[500];
+};
+
+// Sends packet `type` to the partners whose bit is set in `mask`: local ones get the packet handler called, remote
+// ones receive it over UDP.
+void netSendPacket(int type, int mask, unsigned char *data, int len)
+{
+    if (!netNetworkMode)
+        return;
+    NetPacket pkt;
+    sceInetAddress addr;
+    pkt.header = type + 0xBD44;
+    memcpy(pkt.data, data, len);
+    for (int i = 0; i < nmPartners; i++) {
+        if ((mask >> i) & 1) {
+            NetPartner *p = &partners[i];
+            if (p->isLocal) {
+                NetHandler handler = pktHandler[type];
+                if (handler)
+                    handler(pkt.data, len);
+            } else if (!p->disconnected) {
+                int port = p->port;
+                broadcastConnectionFlags = 0;
+                memset(&addr, 0, sizeof(addr));
+                for (int j = 0; j < 4; j++)
+                    addr.ip[j] = p->ip[j];
+                sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &pkt, len + 4, 0, &addr, port, 1000);
+            }
+        }
+    }
+}
+#endif
 
 extern int engineDisplayDisable;
 void netGameStep(bool a, bool b);

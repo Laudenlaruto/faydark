@@ -18,7 +18,9 @@ struct PlayerGold {
 };
 
 struct NetPartner {
-    char pad000[0x24AC];
+    unsigned char ip[4];        // 0x0000: address bytes
+    int port;                   // 0x0004
+    char pad008[0x24AC - 8];
     unsigned char sendBuf[0x2000];  // 0x24AC: ring buffer of outgoing messages (id, length, bytes)
     int sendHead;               // 0x44AC: write position in sendBuf
     char pad44B0[0x44C0 - 0x44B0];
@@ -81,7 +83,11 @@ struct statePacket {
     int frame;                  // 0x8
 };
 
-struct sceInetAddress;
+struct sceInetAddress {
+    int family;                 // 0x00
+    unsigned char ip[4];        // 0x04
+    char pad08[8];
+};
 struct LaunchInfo {
     char pad000[6];
     signed char peerIndex;      // 0x06
@@ -115,6 +121,9 @@ extern LaunchPeer launchPeers[];
 extern char cd_004F3E90[];
 extern int lnet_buf;
 extern int udpLaunchConnection;
+extern char g_net_buf[];
+extern int broadcastConnection;
+extern int broadcastConnectionFlags;
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 extern "C" unsigned int strlen(const char *s);

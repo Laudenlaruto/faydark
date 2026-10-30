@@ -457,6 +457,38 @@ public:
     GameObject *clone();
 };
 
+#ifdef NONMATCHING
+class FallPlatform : public GameObject {
+public:
+    unsigned short f4C;
+    unsigned short f4E;
+    int f50;
+    int f54;
+    float f58;
+    float f5C;
+    int f60;
+    int f64;
+    unsigned char f68;
+    unsigned char f69;
+    unsigned short f6A;
+    unsigned short f6C;
+    GameObject *clone();
+};
+
+class DummyDamager : public Projectile {
+public:
+    Point2 f54;
+    int f5C;
+    int f60;
+    int f64;
+    float f68;
+    unsigned short f6C;
+    unsigned short f6E;
+    int f70;
+    GameObject *clone();
+};
+#endif
+
 class Candle : public GameObject {
 public:
     Light light;           // 0x4C
