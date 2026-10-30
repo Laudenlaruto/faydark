@@ -680,6 +680,35 @@ public:
     GameObject *clone();
 };
 
+class Savepoint : public GameObject {
+public:
+    AnimationState anim;   // 0x4C
+    long long f78;
+    int f80;
+    int f84;
+    Light light;           // 0x88
+    unsigned char fC4;
+    unsigned char fC5;
+    unsigned char fC6;
+    unsigned char fC7;
+    unsigned char fC8;
+    unsigned char fC9;
+    int fCC;
+    GameObject *clone();
+};
+
+class Chest : public GameObject {
+public:
+    unsigned short f4C;
+    int f50;
+    int f54;
+    unsigned char f58;
+    unsigned char f59;
+    AnimationState anim;   // 0x5C
+    int f84;
+    GameObject *clone();
+};
+
 // A pile of gold on the floor (size 0xC0).
 class Gold : public GameObject {
 public:

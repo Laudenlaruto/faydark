@@ -79,6 +79,8 @@ GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }
 GameObject *StaticFire::clone() { return new (blockAlloc(sizeof(StaticFire))) StaticFire(*this); }
 GameObject *Lamp::clone() { return new (blockAlloc(sizeof(Lamp))) Lamp(*this); }
+GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
+GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
 #ifdef NONMATCHING
@@ -335,8 +337,10 @@ int netPlayerIsConnected(int i)
 
 void netDisconnectPlayer(int i)
 {
-    if (i < nmPartners)
-        partners[i].disconnected = 1;
+    if (i >= nmPartners)
+        return;
+    NetPartner *p = &partners[i];
+    p->disconnected = 1;
 }
 
 void netDisconnect()
