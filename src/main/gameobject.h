@@ -480,6 +480,16 @@ class ParticleProp : public Prop {
 public:
     GameObject *clone();
 };
+
+struct PropBlock {
+    long long q[9];
+};
+
+class ItemProp : public Prop {
+public:
+    PropBlock f148;
+    GameObject *clone();
+};
 #endif
 
 class Torch : public GameObject {

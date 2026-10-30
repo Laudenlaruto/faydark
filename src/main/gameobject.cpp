@@ -42,6 +42,7 @@ GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(
 // copies at 0x2C..0x50 are scheduled differently
 GameObject *Prop::clone() { return new (blockAlloc(sizeof(Prop))) Prop(*this); }
 GameObject *ParticleProp::clone() { return new (blockAlloc(sizeof(ParticleProp))) ParticleProp(*this); }
+GameObject *ItemProp::clone() { return new (blockAlloc(sizeof(ItemProp))) ItemProp(*this); }
 #endif
 GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
 GameObject *FlyingText::clone() { return new (blockAlloc(sizeof(FlyingText))) FlyingText(*this); }
