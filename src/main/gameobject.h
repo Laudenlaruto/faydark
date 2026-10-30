@@ -458,6 +458,24 @@ public:
 };
 
 #ifdef NONMATCHING
+class Container : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    int f58;
+    int f5C;
+    int f60;
+    int f64;
+    int f68;
+    Point2 f6C;
+    int f74;
+    int f78;
+    unsigned char f7C;
+    int f80;
+    GameObject *clone();
+};
+
 class Prop : public GameObject {
 public:
     int f4C;
