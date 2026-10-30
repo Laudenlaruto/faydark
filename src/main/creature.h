@@ -179,7 +179,7 @@ public:
     short statA;                // 0xC8: set by setParameters
     short statB;                // 0xCA: at least statA + 1
     short statC;                // 0xCC
-    int fD0;                    // 0xD0
+    GameObject *fD0;            // 0xD0
     int fD4;                    // 0xD4
     int fD8;                    // 0xD8
 
@@ -192,7 +192,7 @@ public:
     int chunkSet;               // 0xF4
     int createdFrame;           // 0xF8: frameNm when the creature was constructed (Generator)
     int f0FC;                   // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
-    int f100;                   // 0x100
+    GameObject *f100;           // 0x100
 
     Point3 routeTarget;         // 0x104: x and y are -1 when unset
     Point3 wanderTarget;        // 0x110
