@@ -390,6 +390,11 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   next/prev, clear, `lightAdd`" block; a mid-constructor `_vt$10Projectile` store means `: public Projectile`; a `jal
   ListHead::ListHead` is a `ListHead` member; `ldl/ldr` (8 bytes) + `lw` (4) is a `Point3`, a lone `ldl/ldr` pair a
   `Point2`; a `lbu/sb` loop of 4 passes is an `unsigned char[4]`.
+- **Pointer or int?** The implicit copy constructor's load/store schedule depends on member types: a word field that
+  retail copies "late" (Sparks `fA0`, IceBall `fA0`, Root `fB0`) is a pointer in the class (`GameObject *`), not an
+  `int`. When a clone is one swapped pair away, try pointer types on the late-copied fields before anything else.
+  A 0x48-byte aligned `ld/sd` loop is a struct containing `long long w[9]` (WeaponRack); a class-level
+  `operator new(unsigned, void *)` removes the null check (don't declare one in clone classes).
 - **The full build can fail where tools/match.py says OK**: see the "Build fragility" paragraph in the 2026-10-30
   progress-log entry (`compareStatePackets` grows by 4 bytes depending on the layout of unrelated definitions in
   src/main/gameobject.cpp/.h). Check `compareStatePackets` in build/SLUS_205.65.map when a clone addition breaks `ninja`.

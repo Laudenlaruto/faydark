@@ -340,7 +340,7 @@ public:
     int f54;
     Point3 f58;
     Light light;           // 0x64
-    int fA0;
+    GameObject *fA0;
     int fA4;
     int fA8;
     int fAC;
@@ -390,7 +390,7 @@ public:
     int f54;
     Point3 f58;
     Light light;           // 0x64
-    int fA0;
+    GameObject *fA0;
     int fA4;
     int fA8;
     GameObject *clone();
@@ -447,8 +447,8 @@ public:
     int f54;
     int f58;
     int f5C;
-    int f60;
-    int f64;
+    GameObject *f60;
+    GameObject *f64;
     GameObject *clone();
 };
 
@@ -645,7 +645,6 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
 class Root : public Projectile {
 public:
     int f54;
@@ -653,13 +652,14 @@ public:
     Point3 f5C;
     Light light;           // 0x68
     Point3 fA4;
-    int fB0;
+    GameObject *fB0;
     int fB4;
     int fB8;
     int fBC;
     GameObject *clone();
 };
 
+#ifdef NONMATCHING
 class HolyBolt : public Projectile {
 public:
     int f54;
@@ -668,7 +668,7 @@ public:
     Point3 f68;
     Light light;           // 0x74
     int fB0;
-    int fB4;
+    GameObject *fB4;
     int fB8;
     int fBC;
     GameObject *clone();

@@ -876,6 +876,9 @@ clone__5Chest                                 src/main/gameobject.cpp
 clone__9Savepoint                             src/main/gameobject.cpp
 clone__15AnimatedMissile                      src/main/gameobject.cpp
 clone__8JumpGate                              src/main/gameobject.cpp
+clone__6Sparks                                src/main/gameobject.cpp
+clone__7IceBall                               src/main/gameobject.cpp
+clone__4Root                                  src/main/gameobject.cpp
 clone__17VehicleBodySphere                    src/main/gameobject.cpp
 clone__10WaterSpout                           src/main/gameobject.cpp
 clone__12GlowingShaft                         src/main/gameobject.cpp
