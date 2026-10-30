@@ -43,6 +43,15 @@ public:
     GameObject *clone();
 };
 
+class WeaponRack : public GameObject {
+public:
+    int f4C;
+    struct Slots {         // 0x50..0x98, 8-aligned block copy (contents unknown)
+        long long w[9];
+    } f50;
+    GameObject *clone();
+};
+
 class Counter : public GameObject {
 public:
     int f4C;

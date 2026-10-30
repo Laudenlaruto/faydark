@@ -1,7 +1,7 @@
 // main/GameObject (clone functions first, then the net code)
+#include "net.h"
 #include "gameobject.h"
 #include "trigger.h"
-#include "net.h"
 
 extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
@@ -23,6 +23,7 @@ GameObject *charDirectional_Light::clone() { return new (blockAlloc(sizeof(charD
 GameObject *charDirectional_LightD::clone() { return new (blockAlloc(sizeof(charDirectional_LightD))) charDirectional_LightD(*this); }
 GameObject *PokeReflector::clone() { return new (blockAlloc(sizeof(PokeReflector))) PokeReflector(*this); }
 GameObject *Timer::clone() { return new (blockAlloc(sizeof(Timer))) Timer(*this); }
+GameObject *WeaponRack::clone() { return new (blockAlloc(sizeof(WeaponRack))) WeaponRack(*this); }
 GameObject *Counter::clone() { return new (blockAlloc(sizeof(Counter))) Counter(*this); }
 GameObject *Fire::clone() { return new (blockAlloc(sizeof(Fire))) Fire(*this); }
 GameObject *Lever::clone() { return new (blockAlloc(sizeof(Lever))) Lever(*this); }
@@ -121,8 +122,7 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
         }
         // through a pointer: `partners[idx].f44D7 = 1` matches in only about half of the source layouts
         // (tools/fragile.py)
-        NetPartner *p = &partners[idx];
-        p->f44D7 = 1;
+        partners[idx].f44D7 = 1;
     }
 }
 
