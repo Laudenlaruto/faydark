@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-30 (run 18): GameObject (wip): 22 clone() matches (1071 -> 1093 listed), drafts
+## 2026-10-30 (run 18): GameObject (wip): 22 clone() matches (1069 -> 1091 listed), drafts
 - Matched `clone()`: WaveMaker, Candle, FlyingText, FireEffect, FrostStormSpell, OniBall, LostSoul, UnholyAura,
   GroundPoundEffect, DoorSwing, RollDoor, FloorSwitch, RecallEffect, DoorSecret, Torch, Lamp, StaticFire. All 38 n8n
   candidates were already integrated.
