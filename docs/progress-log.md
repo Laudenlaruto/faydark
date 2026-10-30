@@ -2,6 +2,36 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-30 (run 18): GameObject (wip): 19 clone() matches (1069 -> 1088 listed incl. 10 of run 17's tail), drafts
+- Matched `clone()`: WaveMaker, Candle, FlyingText, FireEffect, FrostStormSpell, OniBall, LostSoul, UnholyAura,
+  GroundPoundEffect, DoorSwing, RollDoor, FloorSwitch, RecallEffect, DoorSecret, Torch, Lamp, StaticFire. All 38 n8n
+  candidates were already integrated.
+- **`Light` copy constructor** now exists (light.h, inline): `*this = o; if (next || prev) { next = prev = 0; lightAdd(this); }`
+  and `Light` is 0x3C bytes (the old `pad3C` made it 0x40). A `Light light;` member makes the implicit copy of the
+  owner call it, which is exactly the "copy 0x3C bytes, test, clear, lightAdd" block of Candle/Torch/Lamp/StaticFire.
+  light.h now includes creature.h (for `sqrtf`) and gameobject.h includes light.h.
+- Subclass chains: Sparks, OniBall, LostSoul, IceBall, HolyBolt, Root, DummyDamager, AnimatedMissile derive from
+  `Projectile` (retail sets the vtable `_vt$10Projectile` mid-constructor; fields past 0x51 belong to the subclass).
+- NONMATCHING drafts (guarded, class declarations guarded too): Sparks (120/132) and IceBall (121/126) (retail loads
+  `fA4` before `fA0` of the last words after the Light), Ice (66/78) and CosmeticProp (63/74) (base-field copy
+  order), Shooter (layout unknown: retail copies only 0x4C, 0x52, 0x54), PointSourceSound (61/78), poisonGasSpell
+  (73/83, `Point2` for the 8-byte block at 0x50), FallPlatform (69/88), DummyDamager (82/90), Lantern (108/114),
+  HolyBolt (124/136), FireBomblet (126/136), `netSendPacket` (74/106: retail does not strength-reduce the partner
+  index and reaches the flags through `&partners[i].contact`; NetPartner got `ip`/`port` at 0 and 4 and net.h a full
+  `sceInetAddress`). Common pattern in the near misses: an 8-byte block (`ldl/ldr/sdl/sdr`, a `Point2`) followed by an
+  int: retail loads the int before the block's stores, ours after.
+- **Build fragility (important)**: the full-image check failed several times with a *source layout* change that has no
+  effect on any function's semantics (e.g. one more unlisted class or one more clone after `FireTrailMaker`): the build
+  compile of `compareStatePackets` then came out 4 bytes longer (`la` instead of `sb partners+N($2)`), which shifts
+  everything after it by 16. tools/match.py (which compiles with -DNONMATCHING) does not show it. When `ninja`
+  fails with ~1.9M differing bytes starting in `_start`, look at the size of `compareStatePackets` in
+  build/SLUS_205.65.map (0xe8 is right) and reshuffle: moving the new `clone` definitions elsewhere in the file (new
+  clones go before `DoorSecret`, `ShockProjectile::clone` right after `Blocker::clone`), or putting draft classes
+  under `#ifdef NONMATCHING` in the header, restored it every time. Always run the full `ninja` before committing.
+- Not attempted: clones with an `AnimationState` member (Gold, Container, Chest, Savepoint, AnimatedMissile: the
+  copy runs on a 0x28-byte part while animationstate.h's struct is 0x108), LightEffect (its class lives in
+  creature.h and would need `Light` there), UserParamProp/Prop families, the Creature subclasses (1.3-1.7 KB).
+
 ## 2026-10-29 (run 17): quaternionToMatrix, Generator, GameObject (wip): 28 matches (1041 -> 1069 listed), 5 drafts
 - Late additions: `FireTrail::clone` (`Point3`, int, uchar, `ListHead` at 0x60), `FireTrailMaker::clone` (three ints,
   two `ListHead`s, four ushorts, a float, a third `ListHead`), `peerSendDataMsg` (the checksum loop of `getChecksum`
