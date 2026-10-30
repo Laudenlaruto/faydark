@@ -79,6 +79,7 @@ GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }
 GameObject *StaticFire::clone() { return new (blockAlloc(sizeof(StaticFire))) StaticFire(*this); }
 GameObject *Lamp::clone() { return new (blockAlloc(sizeof(Lamp))) Lamp(*this); }
+GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
 #ifdef NONMATCHING
 // 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
@@ -328,7 +329,8 @@ int netPlayerIsConnected(int i)
         return 1;
     if (i >= nmPartners)
         return 0;
-    return partners[i].disconnected == 0;
+    NetPartner *p = &partners[i];
+    return p->disconnected == 0;
 }
 
 void netDisconnectPlayer(int i)
@@ -396,7 +398,8 @@ int netPlayerIsLocal(int i)
 {
     if (i >= nmPartners)
         return 1;
-    return partners[i].isLocal;
+    NetPartner *p = &partners[i];
+    return p->isLocal;
 }
 
 Creature *netGetLocalObject(Creature *c)

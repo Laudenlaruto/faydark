@@ -680,6 +680,20 @@ public:
     GameObject *clone();
 };
 
+// A pile of gold on the floor (size 0xC0).
+class Gold : public GameObject {
+public:
+    Gold(Point3 pos, int amount);
+
+    unsigned char f4C;
+    int f50;
+    int f54;
+    AnimationState anim;   // 0x58
+    int amount;            // 0x80
+    Point3 f84[5];
+    GameObject *clone();
+};
+
 // Spatial grids and name hashes of the object system.
 extern GameObject *objectGrid[120][120];
 extern GameObject *ghostObjectGrid[120][120];

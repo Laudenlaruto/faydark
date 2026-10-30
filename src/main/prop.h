@@ -25,17 +25,6 @@ public:
     char pad23B[0xD];           // size 0x248
 };
 
-// A pile of gold on the floor (size 0xC0).
-class Gold {
-public:
-    Gold(Point3 pos, int amount);
-
-    static void *operator new(unsigned int n) { return blockAlloc(n); }
-    static void *operator new(unsigned int n, void *p) { return p; }
-
-    char pad000[0xC0];
-};
-
 struct _worldHeader;
 extern _worldHeader *world;
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);

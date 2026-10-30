@@ -1,5 +1,6 @@
 #include "item.h"
 #include "prop.h"
+#include "gameobject.h"     // Gold
 #include "net.h"
 
 // Picture `name` (e.g. "pic_sword3.tex"): group "pic_sword", entry id 3.
