@@ -959,6 +959,7 @@ clone__12RecallEffect                         src/main/gameobject.cpp
 clone__10DoorSecret                           src/main/gameobject.cpp
 clone__5Torch                                 src/main/gameobject.cpp
 clone__4Lamp                                  src/main/gameobject.cpp
+clone__10StaticFire                           src/main/gameobject.cpp
 canCast__16SkillDiseaseBoltP8Creature         src/main/skilllevels.cpp
 canCast__15SkillHolyStrikeP8Creature          src/main/skilllevels.cpp
 canCast__15SkillConeOfFireP8Creature          src/main/skilllevels.cpp

@@ -475,6 +475,56 @@ public:
 };
 
 #ifdef NONMATCHING
+class FireBomblet : public GameObject {
+public:
+    Point2 f4C;
+    int f54;
+    Light light;           // 0x58
+    int f94;
+    unsigned char f98;
+    unsigned char f99;
+    unsigned char f9A;
+    unsigned char f9B;
+    unsigned char f9C;
+    unsigned char f9D;
+    float fA0;
+    float fA4;
+    unsigned short fA8;
+    unsigned short fAA;
+    int fAC;
+    long long fB0;
+    GameObject *clone();
+};
+#endif
+
+class StaticFire : public GameObject {
+public:
+    float f4C;
+    float f50;
+    float f54;
+    float f58;
+    float f5C;
+    float f60;
+    float f64;
+    float f68;
+    unsigned char f6C;
+    unsigned char f6D;
+    unsigned char f6E;
+    unsigned char f6F;
+    unsigned char f70;
+    unsigned short f72;
+    unsigned short f74;
+    unsigned short f76;
+    unsigned short f78;
+    unsigned short f7A;
+    int f7C;
+    Light light;           // 0x80
+    char text[1000];       // 0xBC
+    int f4A4;
+    GameObject *clone();
+};
+
+#ifdef NONMATCHING
 class HolyBolt : public Projectile {
 public:
     int f54;
