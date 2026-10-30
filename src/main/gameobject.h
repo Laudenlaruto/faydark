@@ -220,6 +220,22 @@ public:
     GameObject *clone();
 };
 
+struct WaveEntry {
+    int f00[9];
+};
+
+class WaveMaker : public GameObject {
+public:
+    WaveEntry waves[50];   // 0x4C
+    unsigned short f754;
+    unsigned short f756;
+    int f758;
+    int f75C;
+    float f760;
+    void *f764;
+    GameObject *clone();
+};
+
 class ShockProjectile : public GameObject {
 public:
     GameObject *clone();
