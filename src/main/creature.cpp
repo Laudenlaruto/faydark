@@ -1104,8 +1104,8 @@ int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float 
         if (lead != 0) {
             Creature *e = (Creature *)enemies.first->object;
             if (e->flags & 0x20) {
-                t.x += e->velX * lead;
-                t.y += e->velY * lead;
+                t.x += e->vel2.x * lead;
+                t.y += e->vel2.y * lead;
             }
         }
         Point3 *p = &pos;
@@ -1611,8 +1611,8 @@ short Creature::creatureFindLeadYaw(GameObject *target, float speed)
         float dx = tp->x - mp->x;
         float dy = tp->y - mp->y;
         float scale = sqrtf(dx * dx + dy * dy) / speed;
-        lead.x += ((Creature *)target)->velX * scale;
-        lead.y += ((Creature *)target)->velY * scale;
+        lead.x += ((Creature *)target)->vel2.x * scale;
+        lead.y += ((Creature *)target)->vel2.y * scale;
     }
     short yaw = 0x4000 - iatan2(lead.x - pos.x, lead.y - pos.y);
     return yaw + (int)(eRand() % 1800) - 900;
@@ -1628,8 +1628,8 @@ int Creature::findEnemyLeadPosition(float speed, Point3 *out)
     float dx = lead.x - mp->x;
     float dy = lead.y - mp->y;
     float scale = sqrtf(dx * dx + dy * dy) / speed;
-    lead.x += enemy->velX * scale;
-    lead.y += enemy->velY * scale;
+    lead.x += enemy->vel2.x * scale;
+    lead.y += enemy->vel2.y * scale;
     lead.z += enemy->height * 0.5f;
     if (out)
         *out = lead;
@@ -1949,8 +1949,8 @@ int Creature::move2(Point3 delta)
     Point2 *none = &noneBuf;
     none->x = zero;
     noneBuf.y = zero;
-    velX = delta.x;
-    velY = delta.y;
+    vel2.x = delta.x;
+    vel2.y = delta.y;
     vel = *none;
     turnRate = 0;
     if (flags64 & 0x100000) {

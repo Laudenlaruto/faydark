@@ -106,9 +106,10 @@ GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMis
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
 #ifdef NONMATCHING
-// 264/334 aligned, 0x530 vs 0x538: retail copies hurtFlags/hurtDir/pad as one `ld` (an 8-aligned 8-byte member we don't
-// know), and schedules the ints at 0xD0..0xD8 and 0xEC..0x100 differently (those are probably pointers or floats).
-// The monster clones (Ghoul...) are this plus their own fields.
+// 295/334 aligned, same size: only the schedule of two groups of word copies differs (0xC0..0x100, and hurtFlags/
+// hurtDir at 0x2E8: retail copies hurtDir early and hurtFlags in the delay slot of the next ListHead call, probably
+// a type difference of those fields, see the pointer lesson in docs/decompiling.md).
+// The monster clones (Ghoul...) are this plus their own fields from 0x3C0.
 GameObject *Creature::clone() { return new (blockAlloc(sizeof(Creature))) Creature(*this); }
 // 72/85 aligned (f58 a pointer): retail loads the base field at 0x34 first and copies f58 last; the pointer/int mix of
 // f4C..f60 that gives that schedule is not found

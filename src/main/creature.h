@@ -142,7 +142,7 @@ struct FxCreatureState {
     char pad28[4];
     float flashBlue;            // 0x2C (0x364)
     float flashGlow;            // 0x30 (0x368): number of halo sprites drawn (x3)
-    char pad34[0x40 - 0x34];
+    char pad34[0x38 - 0x34];
     FxCreatureState() {}
     ~FxCreatureState();
 };
@@ -219,7 +219,6 @@ public:
     int stuckCheckFrame;        // 0x2E4: next frame at which being stuck is re-evaluated
     int hurtFlags;              // 0x2E8: kinds of damage received
     short hurtDir;              // 0x2EC: direction the last hit came from
-    short pad2EE;
     ListHead hurtBy;            // 0x2F0: the attacker
     float slideSpeed;           // 0x2F4: knockback speed left, decays by 2 per call of slideBack
     Point3 steer;               // 0x2F8: wall/object avoidance vector (zero when none)
@@ -234,9 +233,9 @@ public:
     int stunEnd;                // 0x324
     int stunStart;              // 0x328
     int lastHurtFrame;          // 0x32C
-    float velX;                 // 0x330
-    float velY;                 // 0x334
+    Point2 vel2;                // 0x330: velocity (x, y), copied as one 8-byte block
     FxCreatureState fx;         // 0x338: destroyed by ~Creature
+    short f370, f372, f374, f376;
     ListHead spells;            // 0x378: ~Creature deletes these objects
     int hasDialog;              // 0x37C
     int timers[16];             // 0x380: status effect timers (frames left, 0 = off); 12 does not count down
