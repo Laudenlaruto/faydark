@@ -3,6 +3,7 @@
 #define LIGHT_H
 
 #include "item.h"
+#include "creature.h"   // sqrtf
 
 // The scene lighting block (0x38 bytes). Field meanings are inferred from lightResetOptionalParams.
 struct SceneLights {
@@ -36,8 +37,8 @@ struct Light {
     float x;                    // 0x30
     float y;                    // 0x34
     float z;                    // 0x38
-    char pad3C[0x40 - 0x3C];
     ~Light();
+    Light(const Light &o);
 };
 
 struct Box {
@@ -110,13 +111,23 @@ inline int maxInt(int a, int b) { return a > b ? a : b; }
 
 extern const char D_00461DD0[];  // "transformSceneLight"
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 void lightInit();
 void lightSetSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
 void lightPushSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
 void lightSetColorScale(float r, float g, float b);
 void lightResetOptionalParams();
 void lightAdd(Light *l);
+
+// Copying a linked light registers the copy in the light grid on its own.
+inline Light::Light(const Light &o)
+{
+    *this = o;
+    if (next || prev) {
+        next = 0;
+        prev = 0;
+        lightAdd(this);
+    }
+}
 void lightActivate(Light *l);
 void lightDeactivate(Light *l);
 void lightUpdatePosition(Light *l);

@@ -4,6 +4,7 @@
 #define GAMEOBJECT_H
 
 #include "creature.h"
+#include "light.h"
 
 class Blocker : public GameObject {
 public:
@@ -233,6 +234,16 @@ public:
     int f75C;
     float f760;
     void *f764;
+    GameObject *clone();
+};
+
+class Candle : public GameObject {
+public:
+    Light light;           // 0x4C
+    int f88;
+    unsigned char f8C;
+    unsigned char f8D;
+    int f90;
     GameObject *clone();
 };
 

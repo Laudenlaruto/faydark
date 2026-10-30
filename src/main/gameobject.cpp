@@ -32,6 +32,7 @@ GameObject *WorldPart::clone() { return new (blockAlloc(sizeof(WorldPart))) Worl
 GameObject *IceChunk::clone() { return new (blockAlloc(sizeof(IceChunk))) IceChunk(*this); }
 GameObject *MissileTrap::clone() { return new (blockAlloc(sizeof(MissileTrap))) MissileTrap(*this); }
 GameObject *Candle2::clone() { return new (blockAlloc(sizeof(Candle2))) Candle2(*this); }
+GameObject *Candle::clone() { return new (blockAlloc(sizeof(Candle))) Candle(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }
 GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) WaterSpout(*this); }
 GameObject *GlowingShaft::clone() { return new (blockAlloc(sizeof(GlowingShaft))) GlowingShaft(*this); }
