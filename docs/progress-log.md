@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-30 (run 18): GameObject (wip): 19 clone() matches (1069 -> 1088 listed incl. 10 of run 17's tail), drafts
+## 2026-10-30 (run 18): GameObject (wip): 22 clone() matches (1071 -> 1093 listed), drafts
 - Matched `clone()`: WaveMaker, Candle, FlyingText, FireEffect, FrostStormSpell, OniBall, LostSoul, UnholyAura,
   GroundPoundEffect, DoorSwing, RollDoor, FloorSwitch, RecallEffect, DoorSecret, Torch, Lamp, StaticFire. All 38 n8n
   candidates were already integrated.
@@ -12,14 +12,16 @@ Newest first. One entry per working session / scheduled run.
   light.h now includes creature.h (for `sqrtf`) and gameobject.h includes light.h.
 - Subclass chains: Sparks, OniBall, LostSoul, IceBall, HolyBolt, Root, DummyDamager, AnimatedMissile derive from
   `Projectile` (retail sets the vtable `_vt$10Projectile` mid-constructor; fields past 0x51 belong to the subclass).
+- Later in the run: poisonGasSpell, FireBomblet, Lantern, DummyDamager, Shooter also matched. **`ldl/ldr` of 8 bytes
+  followed by a `lw` of the next word is a `Point3` (12 bytes), not a `Point2` plus an int** (that was the "retail
+  loads the int before the 8-byte stores" near miss of five drafts); a `lbu/sb` loop counting 3..-1 is a 4-byte
+  `unsigned char[4]` member (Shooter).
 - NONMATCHING drafts (guarded, class declarations guarded too): Sparks (120/132) and IceBall (121/126) (retail loads
-  `fA4` before `fA0` of the last words after the Light), Ice (66/78) and CosmeticProp (63/74) (base-field copy
-  order), Shooter (layout unknown: retail copies only 0x4C, 0x52, 0x54), PointSourceSound (61/78), poisonGasSpell
-  (73/83, `Point2` for the 8-byte block at 0x50), FallPlatform (69/88), DummyDamager (82/90), Lantern (108/114),
-  HolyBolt (124/136), FireBomblet (126/136), `netSendPacket` (74/106: retail does not strength-reduce the partner
+  `fA4` before `fA0`: the first two words after the Light block come out swapped, also in Root 132/136 and HolyBolt
+  129/136), Ice (66/78) and CosmeticProp (63/74) (base-field copy order), PointSourceSound (61/78), FallPlatform
+  (69/88), `netSendPacket` (74/106: retail does not strength-reduce the partner
   index and reaches the flags through `&partners[i].contact`; NetPartner got `ip`/`port` at 0 and 4 and net.h a full
-  `sceInetAddress`). Common pattern in the near misses: an 8-byte block (`ldl/ldr/sdl/sdr`, a `Point2`) followed by an
-  int: retail loads the int before the block's stores, ours after.
+  `sceInetAddress`).
 - **Build fragility (important)**: the full-image check failed several times with a *source layout* change that has no
   effect on any function's semantics (e.g. one more unlisted class or one more clone after `FireTrailMaker`): the build
   compile of `compareStatePackets` then came out 4 bytes longer (`la` instead of `sb partners+N($2)`), which shifts

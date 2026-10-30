@@ -388,8 +388,8 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - **`clone()` recipe**: `new (blockAlloc(sizeof(T))) T(*this)` with the fields after 0x4C declared in order and width.
   A `Light light;` member (light.h: 0x3C bytes, inline copy constructor) reproduces the "copy 0x3C bytes, test
   next/prev, clear, `lightAdd`" block; a mid-constructor `_vt$10Projectile` store means `: public Projectile`; a `jal
-  ListHead::ListHead` is a `ListHead` member; an `ldl/ldr/sdl/sdr` 8-byte block is a `Point2` (or a `long long` when
-  retail uses the same pair for one `ld`).
+  ListHead::ListHead` is a `ListHead` member; `ldl/ldr` (8 bytes) + `lw` (4) is a `Point3`, a lone `ldl/ldr` pair a
+  `Point2`; a `lbu/sb` loop of 4 passes is an `unsigned char[4]`.
 - **The full build can fail where tools/match.py says OK**: see the "Build fragility" paragraph in the 2026-10-30
   progress-log entry (`compareStatePackets` grows by 4 bytes depending on the layout of unrelated definitions in
   src/main/gameobject.cpp/.h). Check `compareStatePackets` in build/SLUS_205.65.map when a clone addition breaks `ninja`.
