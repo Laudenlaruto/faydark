@@ -41,6 +41,7 @@ GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(
 // 93/151 aligned, same size: the three byte-array loops use other registers (retail t0,t1,t2,t3) and the base-field
 // copies at 0x2C..0x50 are scheduled differently
 GameObject *Prop::clone() { return new (blockAlloc(sizeof(Prop))) Prop(*this); }
+GameObject *ParticleProp::clone() { return new (blockAlloc(sizeof(ParticleProp))) ParticleProp(*this); }
 #endif
 GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
 GameObject *FlyingText::clone() { return new (blockAlloc(sizeof(FlyingText))) FlyingText(*this); }

@@ -475,6 +475,11 @@ public:
     unsigned short f140;
     GameObject *clone();
 };
+
+class ParticleProp : public Prop {
+public:
+    GameObject *clone();
+};
 #endif
 
 class Torch : public GameObject {
