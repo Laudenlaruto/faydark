@@ -380,6 +380,47 @@ public:
     GameObject *clone();
 };
 
+class Ice : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    int f58;
+    int f5C;
+    int f60;
+    int f64;
+    GameObject *clone();
+};
+
+class CosmeticProp : public GameObject {
+public:
+    int f4C;
+    int f50;
+    int f54;
+    int f58;
+    int f5C;
+    GameObject *clone();
+};
+
+class RecallEffect : public GameObject {
+public:
+    int f4C;
+    int f50;
+    unsigned char f54;
+    unsigned char f55;
+    float f58;
+    float f5C;
+    GameObject *clone();
+};
+
+class Shooter : public GameObject {
+public:
+    unsigned char f4C;
+    unsigned short f52;
+    unsigned short f54;
+    GameObject *clone();
+};
+
 class Candle : public GameObject {
 public:
     Light light;           // 0x4C

@@ -1,4 +1,4 @@
-// main/GameObject
+// main/GameObject (clone functions first, then the net code)
 #include "gameobject.h"
 #include "trigger.h"
 #include "net.h"
@@ -36,6 +36,7 @@ GameObject *Candle2::clone() { return new (blockAlloc(sizeof(Candle2))) Candle2(
 GameObject *Candle::clone() { return new (blockAlloc(sizeof(Candle))) Candle(*this); }
 GameObject *FlyingText::clone() { return new (blockAlloc(sizeof(FlyingText))) FlyingText(*this); }
 GameObject *FireEffect::clone() { return new (blockAlloc(sizeof(FireEffect))) FireEffect(*this); }
+GameObject *RecallEffect::clone() { return new (blockAlloc(sizeof(RecallEffect))) RecallEffect(*this); }
 GameObject *FrostStormSpell::clone() { return new (blockAlloc(sizeof(FrostStormSpell))) FrostStormSpell(*this); }
 #ifdef NONMATCHING
 // 120/132 aligned: retail loads fA4 before fA0 (scheduling of the last six word copies)
@@ -52,6 +53,14 @@ GameObject *GroundPoundEffect::clone() { return new (blockAlloc(sizeof(GroundPou
 GameObject *DoorSwing::clone() { return new (blockAlloc(sizeof(DoorSwing))) DoorSwing(*this); }
 GameObject *RollDoor::clone() { return new (blockAlloc(sizeof(RollDoor))) RollDoor(*this); }
 GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) FloorSwitch(*this); }
+#ifdef NONMATCHING
+// 66/78 aligned: retail copies the base field at 0x44 after the one at 0x40 and the last ints of the class out of order.
+GameObject *Ice::clone() { return new (blockAlloc(sizeof(Ice))) Ice(*this); }
+// 63/74 aligned, same scheduling difference as Ice::clone.
+GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
+// layout unknown: retail copies only 0x4C, 0x52 and 0x54 (0x118 bytes) and our padding makes it 0x14c.
+GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
+#endif
 GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }
 GameObject *WaterSpout::clone() { return new (blockAlloc(sizeof(WaterSpout))) WaterSpout(*this); }

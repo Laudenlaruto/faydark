@@ -955,6 +955,7 @@ clone__17GroundPoundEffect                    src/main/gameobject.cpp
 clone__9DoorSwing                             src/main/gameobject.cpp
 clone__8RollDoor                              src/main/gameobject.cpp
 clone__11FloorSwitch                          src/main/gameobject.cpp
+clone__12RecallEffect                         src/main/gameobject.cpp
 canCast__16SkillDiseaseBoltP8Creature         src/main/skilllevels.cpp
 canCast__15SkillHolyStrikeP8Creature          src/main/skilllevels.cpp
 canCast__15SkillConeOfFireP8Creature          src/main/skilllevels.cpp
