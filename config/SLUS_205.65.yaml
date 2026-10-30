@@ -123,14 +123,14 @@ segments:
       - [0x025390, cpp, decomp/gameobject_026]  # decompiled, see config/decompiled.txt
       - [0x0257A0, asm, main/Root]  # 1 funcs
       - [0x0259C0, cpp, decomp/gameobject_027]  # decompiled, see config/decompiled.txt
-      - [0x025B98, asm, main/IceBall]  # 6 funcs
-      - [0x026C70, cpp, decomp/gameobject_028]  # decompiled, see config/decompiled.txt
+      - [0x025B98, asm, main/IceBall]  # 2 funcs
+      - [0x026168, cpp, decomp/gameobject_028]  # decompiled, see config/decompiled.txt
+      - [0x0262D0, asm, main/playerProjectile]  # 3 funcs
+      - [0x026C70, cpp, decomp/gameobject_029]  # decompiled, see config/decompiled.txt
       - [0x026F70, asm, main/LightEffect]  # 1 funcs
-      - [0x027180, cpp, decomp/gameobject_029]  # decompiled, see config/decompiled.txt
+      - [0x027180, cpp, decomp/gameobject_030]  # decompiled, see config/decompiled.txt
       - [0x027C48, asm, main/FallPlatform]  # 1 funcs
-      - [0x027DA8, cpp, decomp/gameobject_030]  # decompiled, see config/decompiled.txt
-      - [0x028248, asm, main/JumpGate]  # 1 funcs
-      - [0x0284E0, cpp, decomp/gameobject_031]  # decompiled, see config/decompiled.txt
+      - [0x027DA8, cpp, decomp/gameobject_031]  # decompiled, see config/decompiled.txt
       - [0x0293A0, asm, main/Teleporter]  # 1 funcs
       - [0x0298E8, cpp, decomp/gameobject_032]  # decompiled, see config/decompiled.txt
       - [0x029B78, asm, main/PointSourceSound]  # 2 funcs
@@ -839,11 +839,11 @@ segments:
       - [0x180A88, asm, main/Cthulu]  # 3 funcs
       - [0x182010, cpp, decomp/monsterdraw_412]  # decompiled, see config/decompiled.txt
       - [0x182038, asm, main/Cthulu_2]  # 1 funcs
-      - [0x182128, asm, main/JumpGate_2]  # 13 funcs
+      - [0x182128, asm, main/JumpGate]  # 13 funcs
       - [0x184680, cpp, decomp/stubs12_413]  # decompiled, see config/decompiled.txt
       - [0x1846B8, asm, main/jumpGateHubReset]  # 5 funcs
       - [0x184830, cpp, decomp/stubs2_414]  # decompiled, see config/decompiled.txt
-      - [0x184838, asm, main/JumpGate_3]  # 2 funcs
+      - [0x184838, asm, main/JumpGate_2]  # 2 funcs
       - [0x184918, asm, main/LavaTractor]  # 3 funcs
       - [0x184CB0, cpp, decomp/stubs13_415]  # decompiled, see config/decompiled.txt
       - [0x184CE0, asm, main/LavaTractor_2]  # 3 funcs
@@ -1439,7 +1439,7 @@ segments:
       - [0x20FBA0, cpp, decomp/stubs4_583]  # decompiled, see config/decompiled.txt
       - [0x20FBA8, asm, main/GutChunk_2]  # 55 funcs
       - [0x2113C0, cpp, decomp/stubs4_584]  # decompiled, see config/decompiled.txt
-      - [0x2113D0, asm, main/playerProjectile]  # 51 funcs
+      - [0x2113D0, asm, main/playerProjectile_2]  # 51 funcs
       - [0x212880, cpp, decomp/stubs4_585]  # decompiled, see config/decompiled.txt
       - [0x212888, asm, main/poisonGasSpell_2]  # 16 funcs
       - [0x212E10, cpp, decomp/stubs5_586]  # decompiled, see config/decompiled.txt

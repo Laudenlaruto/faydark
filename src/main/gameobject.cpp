@@ -7,6 +7,29 @@ extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
 extern const char D_00461E30[];     // "drawObjects"
 
+// First in the file on purpose: GCC's CSE hashes `partners` by the address of its name, so this function compiles
+// differently depending on the text before it (tools/fragile.py), and the clones below keep growing.
+void compareStatePackets(statePacket *a, statePacket *b, int idx)
+{
+    if (a->active != 0 && a->frame != b->frame) {
+        if (MC_Debug) {
+            char buf[80];
+            unsigned short wbuf[80];
+            sprintf(buf, D_004608A0, megatileSeed, megatileRot);
+            ustrcpy(wbuf, buf);
+            hudSetInfoMessage(wbuf, 300, -1, 0);
+            eRandState = eRandState * 1664525 + 1013904223;
+            int r = (eRandState >> 16) & 0xff;
+            eRandState = eRandState * 1664525 + 1013904223;
+            int g = (eRandState >> 16) & 0xff;
+            eRandState = eRandState * 1664525 + 1013904223;
+            int bl = (eRandState >> 16) & 0xff;
+            engineSetScreenColor(r, g, bl, 128);
+        }
+        partners[idx].f44D7 = 1;
+    }
+}
+
 GameObject *GameObject::clone() { return new (blockAlloc(sizeof(GameObject))) GameObject(*this); }
 GameObject *Blocker::clone() { return new (blockAlloc(sizeof(Blocker))) Blocker(*this); }
 GameObject *ShockProjectile::clone() { return 0; }
@@ -79,6 +102,12 @@ GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }
 GameObject *StaticFire::clone() { return new (blockAlloc(sizeof(StaticFire))) StaticFire(*this); }
 GameObject *Lamp::clone() { return new (blockAlloc(sizeof(Lamp))) Lamp(*this); }
+GameObject *JumpGate::clone() { return new (blockAlloc(sizeof(JumpGate))) JumpGate(*this); }
+#ifdef NONMATCHING
+// 96/107 aligned: the loads of the base fields at 0x2C..0x4C and of 0x8C..0x9C are scheduled differently
+GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(*this); }
+#endif
+GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
@@ -105,29 +134,6 @@ GameObject *dustCloud::clone() { return new (blockAlloc(sizeof(dustCloud))) dust
 GameObject *FireBombletJr::clone() { return new (blockAlloc(sizeof(FireBombletJr))) FireBombletJr(*this); }
 GameObject *FireTrail::clone() { return new (blockAlloc(sizeof(FireTrail))) FireTrail(*this); }
 GameObject *FireTrailMaker::clone() { return new (blockAlloc(sizeof(FireTrailMaker))) FireTrailMaker(*this); }
-
-void compareStatePackets(statePacket *a, statePacket *b, int idx)
-{
-    if (a->active != 0 && a->frame != b->frame) {
-        if (MC_Debug) {
-            char buf[80];
-            unsigned short wbuf[80];
-            sprintf(buf, D_004608A0, megatileSeed, megatileRot);
-            ustrcpy(wbuf, buf);
-            hudSetInfoMessage(wbuf, 300, -1, 0);
-            eRandState = eRandState * 1664525 + 1013904223;
-            int r = (eRandState >> 16) & 0xff;
-            eRandState = eRandState * 1664525 + 1013904223;
-            int g = (eRandState >> 16) & 0xff;
-            eRandState = eRandState * 1664525 + 1013904223;
-            int bl = (eRandState >> 16) & 0xff;
-            engineSetScreenColor(r, g, bl, 128);
-        }
-        // through a pointer: `partners[idx].f44D7 = 1` matches in only about half of the source layouts
-        // (tools/fragile.py)
-        partners[idx].f44D7 = 1;
-    }
-}
 
 #ifdef NONMATCHING
 // 74/106 aligned. Retail recomputes partners + i * 0x44E0 each iteration (mult, no strength reduction) and reaches

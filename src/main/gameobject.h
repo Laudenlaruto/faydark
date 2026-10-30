@@ -160,6 +160,57 @@ public:
     GameObject *clone();
 };
 
+class JumpGate : public GameObject {
+public:
+    unsigned char f4C;
+    unsigned char f4D;
+    unsigned char f4E;
+    unsigned char f4F;
+    unsigned char f50[64];
+    unsigned char f90[64];
+    unsigned char fD0;
+    float fD4;
+    AnimationState anim;   // 0xD8
+    Light light;           // 0x100
+    struct {
+        float v[8];
+    } f13C;
+    GameObject *f15C;
+    int f160;
+    GameObject *clone();
+};
+
+#ifdef NONMATCHING
+class WebTrap : public GameObject {
+public:
+    int f4C;
+    int f50;
+    Point3 f54;
+    Point3 f60;
+    Point3 f6C;
+    Point3 f78;
+    unsigned char f84;
+    ListHead f88;
+    int f8C;
+    int f90;
+    int f94;
+    int f98;
+    float f9C;
+    GameObject *clone();
+};
+#endif
+
+class AnimatedMissile : public Projectile {
+public:
+    unsigned char f54;
+    int f58;
+    int f5C;
+    Point3 f60;
+    int f6C;
+    AnimationState anim;   // 0x70
+    GameObject *clone();
+};
+
 class GlowingCylinder : public GameObject {
 public:
     int f4C;
