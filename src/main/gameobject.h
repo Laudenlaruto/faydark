@@ -447,8 +447,7 @@ public:
 class poisonGasSpell : public GameObject {
 public:
     ListHead f4C;
-    Point2 f50;
-    int f58;
+    Point3 f50;
     int f5C;
     int f60;
     float f64;
@@ -474,11 +473,9 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
 class FireBomblet : public GameObject {
 public:
-    Point2 f4C;
-    int f54;
+    Point3 f4C;
     Light light;           // 0x58
     int f94;
     unsigned char f98;
@@ -495,7 +492,6 @@ public:
     long long fB0;
     GameObject *clone();
 };
-#endif
 
 class StaticFire : public GameObject {
 public:
@@ -525,14 +521,26 @@ public:
 };
 
 #ifdef NONMATCHING
+class Root : public Projectile {
+public:
+    int f54;
+    int f58;
+    Point3 f5C;
+    Light light;           // 0x68
+    Point3 fA4;
+    int fB0;
+    int fB4;
+    int fB8;
+    int fBC;
+    GameObject *clone();
+};
+
 class HolyBolt : public Projectile {
 public:
     int f54;
-    Point2 f58;
-    int f60;
+    Point3 f58;
     int f64;
-    Point2 f68;
-    int f70;
+    Point3 f68;
     Light light;           // 0x74
     int fB0;
     int fB4;
@@ -541,16 +549,30 @@ public:
     GameObject *clone();
 };
 
+#endif
+
 class Lantern : public GameObject {
 public:
     Light light;           // 0x4C
-    Point2 f88;
-    int f90;
+    Point3 f88;
     unsigned char f94;
     unsigned char f95;
     GameObject *clone();
 };
 
+class DummyDamager : public Projectile {
+public:
+    Point3 f54;
+    int f60;
+    int f64;
+    float f68;
+    unsigned short f6C;
+    unsigned short f6E;
+    int f70;
+    GameObject *clone();
+};
+
+#ifdef NONMATCHING
 class FallPlatform : public GameObject {
 public:
     unsigned short f4C;
@@ -565,19 +587,6 @@ public:
     unsigned char f69;
     unsigned short f6A;
     unsigned short f6C;
-    GameObject *clone();
-};
-
-class DummyDamager : public Projectile {
-public:
-    Point2 f54;
-    int f5C;
-    int f60;
-    int f64;
-    float f68;
-    unsigned short f6C;
-    unsigned short f6E;
-    int f70;
     GameObject *clone();
 };
 #endif
