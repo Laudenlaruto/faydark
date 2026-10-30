@@ -37,6 +37,7 @@ GameObject *Candle::clone() { return new (blockAlloc(sizeof(Candle))) Candle(*th
 GameObject *poisonGasSpell::clone() { return new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(*this); }
 GameObject *FireBomblet::clone() { return new (blockAlloc(sizeof(FireBomblet))) FireBomblet(*this); }
 GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(*this); }
+GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
 GameObject *FlyingText::clone() { return new (blockAlloc(sizeof(FlyingText))) FlyingText(*this); }
 GameObject *FireEffect::clone() { return new (blockAlloc(sizeof(FireEffect))) FireEffect(*this); }
 GameObject *RecallEffect::clone() { return new (blockAlloc(sizeof(RecallEffect))) RecallEffect(*this); }
@@ -61,8 +62,6 @@ GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) 
 GameObject *Ice::clone() { return new (blockAlloc(sizeof(Ice))) Ice(*this); }
 // 63/74 aligned, same scheduling difference as Ice::clone.
 GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
-// layout unknown: retail copies only 0x4C, 0x52 and 0x54 (0x118 bytes) and our padding makes it 0x14c.
-GameObject *Shooter::clone() { return new (blockAlloc(sizeof(Shooter))) Shooter(*this); }
 #endif
 GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))) DummyDamager(*this); }
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }

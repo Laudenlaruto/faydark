@@ -416,6 +416,7 @@ public:
 class Shooter : public GameObject {
 public:
     unsigned char f4C;
+    unsigned char f4D[4];
     unsigned short f52;
     unsigned short f54;
     GameObject *clone();

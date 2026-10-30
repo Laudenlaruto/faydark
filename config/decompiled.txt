@@ -964,6 +964,7 @@ clone__14poisonGasSpell                       src/main/gameobject.cpp
 clone__11FireBomblet                          src/main/gameobject.cpp
 clone__7Lantern                               src/main/gameobject.cpp
 clone__12DummyDamager                         src/main/gameobject.cpp
+clone__7Shooter                               src/main/gameobject.cpp
 canCast__16SkillDiseaseBoltP8Creature         src/main/skilllevels.cpp
 canCast__15SkillHolyStrikeP8Creature          src/main/skilllevels.cpp
 canCast__15SkillConeOfFireP8Creature          src/main/skilllevels.cpp
