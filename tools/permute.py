@@ -264,7 +264,8 @@ cat "{out}/prelude.h" "$base.body" > "$base.cpp"
 # Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
 # (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
 # -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
-{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
+# -DNONMATCHING: drafts are, and so are the class declarations they need (guarded in the headers too)
+{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -DNONMATCHING -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
   "{GCC}" "$base.cpp" "{AS}" "$base.o"
 mv "$base.o" "$3"
 """)
