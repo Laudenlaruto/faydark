@@ -632,14 +632,14 @@ void Creature::runStandardGlow()
     case 6:
     case 8: r = 20; g = 0; b = 30; a = 50; break;
     }
-    if (!(glowR < r)) r = glowR;
-    if (!(glowG < g)) g = glowG;
-    if (!(glowB < b)) b = glowB;
-    if (!(glowA < a)) a = glowA;
-    glowR = r;
-    glowG = g;
-    glowB = b;
-    glowA = a;
+    if (!(glow.r < r)) r = glow.r;
+    if (!(glow.g < g)) g = glow.g;
+    if (!(glow.b < b)) b = glow.b;
+    if (!(glow.a < a)) a = glow.a;
+    glow.r = r;
+    glow.g = g;
+    glow.b = b;
+    glow.a = a;
 }
 
 #ifdef NONMATCHING
@@ -676,16 +676,16 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     runStandardGlow();
     Point3 sp;
     float sf;
-    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glowB & 0xFFFFFFFFLL)) {
+    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glow.b & 0xFFFFFFFFLL)) {
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
             modelGetShadowPos(model, &animation, pos, heading, i, &sp, &sf, 0, speedScale);
-            P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glowR, glowG, glowB, glowA,
+            P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glow.r, glow.g, glow.b, glow.a,
                          haloTexture2, (short)(frameNm << 6), 3);
         }
     }
-    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glowB2 & 0xFFFFFFFFLL))
-        lightSetAmbientOffset(&glowR2);
+    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glow.b2 & 0xFFFFFFFFLL))
+        lightSetAmbientOffset(&glow.r2);
     if (fx.flashRed > 0.0f) {
         float f = fx.flashRed;
         if (f > 1.0f)
@@ -1426,12 +1426,12 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
         dir.z *= 30.0f;
         P_AddParticle(&slamParticle, pto, pdir, 0.0f);
     } while (i >= 0);
-    glowA = 0x40;
-    glowR = 0x8E;
-    glowG = 0x3A;
-    glowB = 0x52;
-    glowG2 = 0x3A;
-    glowB2 = 0x52;
+    glow.a = 0x40;
+    glow.r = 0x8E;
+    glow.g = 0x3A;
+    glow.b = 0x52;
+    glow.g2 = 0x3A;
+    glow.b2 = 0x52;
     void *mem = blockAlloc(sizeof(LightEffect));
     if (mem) {
         Point3 off;

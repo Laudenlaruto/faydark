@@ -150,34 +150,35 @@ struct FxCreatureState {
 class Creature : public GameObject {
 public:
     char miniboss;              // 0x4C
-    char pad4D[0x55 - 0x4D];
+    int f50;                    // 0x50
+    char f54;                   // 0x54
     signed char f55;            // 0x55: -1 at construction
-    char pad56[0x6C - 0x56];
+    float f58[5];               // 0x58
     float ambientOffset[4];     // 0x6C: added to the ambient light while drawing
-    char pad7C[0x8C - 0x7C];
-    short glowR;                // 0x8C
-    short glowG;                // 0x8E
-    short glowB;                // 0x90
-    short glowA;                // 0x92
-    short glowR2;               // 0x94
-    short glowG2;              // 0x96: set together with glowG/glowB (roles not identified yet)
-    short glowB2;               // 0x98
-    char pad9A[0x9C - 0x9A];
+    float f7C[4];               // 0x7C
+    struct Glow {               // 0x8C: copied as one 16-byte block
+        short r;                // 0x8C
+        short g;                // 0x8E
+        short b;                // 0x90
+        short a;                // 0x92
+        short r2;               // 0x94
+        short g2;               // 0x96: set together with g/b (roles not identified yet)
+        short b2;               // 0x98
+        short pad;
+    } glow;
     char glowType;              // 0x9C
-    char pad9D[0xA0 - 0x9D];
     long long flags64;          // 0xA0
     float turnSpeed;            // 0xA8
-    char padAC[0xB0 - 0xAC];
+    unsigned char fAC;          // 0xAC
+    unsigned char fAD;          // 0xAD
     float moveSpeed;            // 0xB0
     Point2 vel;                 // 0xB4
     short turnRate;             // 0xBC
-    char padBE[0xC0 - 0xBE];
     float damageTaken;          // 0xC0: total damage received
-    char padC4[0xC8 - 0xC4];
+    float fC4;                  // 0xC4
     short statA;                // 0xC8: set by setParameters
     short statB;                // 0xCA: at least statA + 1
     short statC;                // 0xCC
-    char padCE[0xD0 - 0xCE];
     int fD0;                    // 0xD0
     int fD4;                    // 0xD4
     int fD8;                    // 0xD8
@@ -186,7 +187,6 @@ public:
     float speedScale;           // 0xE0
     float fE4;                  // 0xE4
     short statE;                // 0xE8
-    char padEA[0xEC - 0xEA];
     int active;                 // 0xEC: within activation range
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
@@ -197,7 +197,6 @@ public:
     Point3 routeTarget;         // 0x104: x and y are -1 when unset
     Point3 wanderTarget;        // 0x110
     short turnVel;              // 0x11C
-    char pad11E[0x120 - 0x11E];
     AnimationState8 animation;   // 0x120 (~Creature destroys its AnimationState base: flag 0, not a member's 2)
     long long activeChunks;     // 0x228
     float hitPoints;            // 0x230
@@ -205,9 +204,7 @@ public:
     signed char quiet;          // 0x238: no dust particles when set
     signed char frameSlot;      // 0x239: per-creature frame phase for throttled checks
     char processing;            // 0x23A
-    char pad23B;
     short state;                // 0x23C
-    char pad23E[0x240 - 0x23E];
 
     ListHead enemies;           // 0x240
     struct RoutePoint {
@@ -222,7 +219,7 @@ public:
     int stuckCheckFrame;        // 0x2E4: next frame at which being stuck is re-evaluated
     int hurtFlags;              // 0x2E8: kinds of damage received
     short hurtDir;              // 0x2EC: direction the last hit came from
-    char pad2EE[2];
+    short pad2EE;
     ListHead hurtBy;            // 0x2F0: the attacker
     float slideSpeed;           // 0x2F4: knockback speed left, decays by 2 per call of slideBack
     Point3 steer;               // 0x2F8: wall/object avoidance vector (zero when none)
@@ -234,7 +231,6 @@ public:
     short confuseTimer;         // 0x31C
     short startHeading;         // 0x31E: heading at construction
     signed char slowPct;        // 0x320
-    char pad321[0x324 - 0x321];
     int stunEnd;                // 0x324
     int stunStart;              // 0x328
     int lastHurtFrame;          // 0x32C
@@ -251,6 +247,7 @@ public:
     GameObject *firstEnemy() { return (GameObject *)enemies.first->object; }
     void initMiniboss();
     void msg_hurt(float damage, GameObject *from, int kind);
+    GameObject *clone();
     const char *getMinibossName();
     void move(Point3 delta);
     int bExitStatePersueIdle();

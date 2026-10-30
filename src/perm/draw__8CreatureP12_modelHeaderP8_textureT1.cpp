@@ -25,16 +25,16 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     runStandardGlow();
     Point3 sp;
     float sf;
-    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glowB & 0xFFFFFFFFLL)) {
+    if ((*(long long *)((char *)this + 0x88) & -0x100000000LL) || (*(long long *)&glow.b & 0xFFFFFFFFLL)) {
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
             modelGetShadowPos(model, (AnimationState *)animation, pos, heading, i, &sp, &sf, 0, speedScale);
-            P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glowR, glowG, glowB, glowA,
+            P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glow.r, glow.g, glow.b, glow.a,
                          haloTexture2, (short)(frameNm << 6), 3);
         }
     }
-    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glowB2 & 0xFFFFFFFFLL))
-        lightSetAmbientOffset(&glowR2);
+    if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glow.b2 & 0xFFFFFFFFLL))
+        lightSetAmbientOffset(&glow.r2);
     if (flashRed > 0.0f) {
         float f = flashRed;
         if (f > 1.0f)
