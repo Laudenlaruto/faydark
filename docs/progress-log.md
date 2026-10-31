@@ -2,7 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-10-31 (run 21): GameObject / GameObject_2 (wip): 1122 -> 1125 listed
+## 2026-10-31 (run 21): GameObject / GameObject_2 (wip): 1122 -> 1126 listed
+- Also matched `objectGetListInRadius`: the box corners use the pointer-for-x pattern (`lx/ly/lz` temporaries, then
+  `plo->x`, `lo.y`, the `hx/hy/hz` temporaries, `lo.z`, `phi->x`...), the same as sendAlertMessage in run 10. Applied
+  to `objectRadialDamage` (69 -> 106/135) and `objectMoveWithWorldCollision` (48 -> 81/156, `p`, `step`, `moved`,
+  `slide` through pointers to x).
 - All 38 n8n candidates were already listed; upstream entries for GameObject_2 (objectRadialDamage, removeTag,
   objectDoMyActions, objGet) are not usable: the upstream C is for other functions / placeholder code.
 - Matched: `Trigger::clone` (the draft matched as is with the current tooling; it had to move to the end of the clone
