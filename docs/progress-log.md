@@ -20,6 +20,13 @@ Newest first. One entry per working session / scheduled run.
   Drafts: objectAddToMediumRunList (symbol address form), objectCheck (needs `$ra` read directly), removeTag (three
   induction variables), objectIterateGrid/RunLists (100/106, 76/82: only nested loops differ in v0/v1), objectActiveProcessing
   (103/109: retail stores slowListCycle twice), objectSaveAddToStringPool (registers of p/s swapped).
+- More GameObject_2 drafts (all NONMATCHING, in src/main/gameobject.cpp with their reasons): objectClear (163/172),
+  objectFindInBox (72/137, same size, only register numbering left), objectGetListInRadius (70/91; it compares
+  `sqrtf(distSq)` with `radius + o->radius`), objectMoveWithWorldCollision (48/156: retail keeps six Point3 temporaries
+  at fixed stack slots). Not attempted: GameObject ctor/dtor, genericMove, objectFindEmptySpot, objectRadialDamage
+  (uses objectFindInBox and `min.s`), drawObjectsTask/runObjectsTask, objGet/getDataForAllObjects/save data
+  (they inline findTagString and the string pool, with the key "name"/"action" in a writable global buffer:
+  retail compiles with the literals in .data and inlines the tag lookup into callers).
 - Real field names: `GameObject::tags` (0x2C, `char **`), `GameObject::name` (0x34, `char *`); the grid and list heads are
   `ListHead` (gameobject.h, objectlists.h); `stringHash` is `char *[512]`.
 - **Lessons.** (1) Tag lookups: the tag-array index form `tags[i]` matches the member functions *and* the free
