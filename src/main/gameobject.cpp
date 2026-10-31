@@ -968,6 +968,70 @@ int objectFindTagInt(char **tags, char *key, int index)
 }
 
 #ifdef NONMATCHING
+// objectFindInBox: 72/137 aligned, same size. The loops, clamps and float tests are retail's (the comparisons need the
+// `if (a < b) continue` form); what is left is the register numbering of the row/column/count variables (retail
+// numbers them one higher from t3 on).
+// objectGetListInRadius: 70/91, 0x18 bytes shorter: retail builds the two corners of the box in another order.
+// Collects (up to max - 1 of) the grid objects whose bounding box touches the box lo..hi into `out`, zero-terminated.
+// The cells searched are widened by 96 units on every side.
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max)
+{
+    int n = 0;
+    int row0 = ((int)lo.y + 0x3BA0) >> 8;
+    int row1 = ((int)hi.y + 0x3C60) >> 8;
+    int col0 = ((int)lo.x + 0x3BA0) >> 8;
+    int col1 = ((int)hi.x + 0x3C60) >> 8;
+    if (row0 < 0)
+        row0 = 0;
+    if (row1 >= 120)
+        row1 = 119;
+    if (col0 < 0)
+        col0 = 0;
+    if (col1 >= 120)
+        col1 = 119;
+    for (int row = row0; row <= row1; row++) {
+        for (int col = col0; col <= col1; col++) {
+            for (ListNode *node = objectGrid[row][col].first; node; node = node->next) {
+                GameObject *o = (GameObject *)node->object;
+                if (!o || (o->flags & objectIgnoreFlags))
+                    continue;
+                if (o->pos.x + o->radius < lo.x || hi.x < o->pos.x - o->radius)
+                    continue;
+                if (o->pos.y + o->radius < lo.y || hi.y < o->pos.y - o->radius)
+                    continue;
+                if (hi.z < o->pos.z || o->pos.z + o->height < lo.z)
+                    continue;
+                if (n >= max - 1)
+                    goto done;
+                out[n++] = o;
+            }
+        }
+    }
+done:
+    out[n] = 0;
+}
+
+// Links into `list` the objects whose centre is closer to pos than radius + their radius.
+void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *list)
+{
+    Point3 lo, hi;
+    GameObject *found[512];
+    lo.x = pos.x - radius;
+    lo.y = pos.y - radius;
+    lo.z = pos.z - radius;
+    hi.x = pos.x + radius;
+    hi.y = pos.y + radius;
+    hi.z = pos.z + radius;
+    objectFindInBox(lo, hi, found, 512);
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (o->flags & 0x4D)
+            continue;
+        if (sqrtf(distSq(&pos, &o->pos)) < radius + o->radius)
+            listLink(list, o);
+    }
+}
+
 // Deletes every object (delete list, both grids, off-grid list) and empties the name hash tables. Same nested-loop
 // v0/v1 difference as objectIterateGrid below.
 void objectClear()
