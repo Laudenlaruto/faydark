@@ -27,6 +27,14 @@ Newest first. One entry per working session / scheduled run.
   (uses objectFindInBox and `min.s`), drawObjectsTask/runObjectsTask, objGet/getDataForAllObjects/save data
   (they inline findTagString and the string pool, with the key "name"/"action" in a writable global buffer:
   retail compiles with the literals in .data and inlines the tag lookup into callers).
+- **Open question for the rest of GameObject_2.** Retail inlines functions that sit *after* their callers in the
+  unit (objectActiveProcessing at 0x142158 contains the bodies of objectAddToRunList/SlowRunList from 0x143830/0x1438A0;
+  ~GameObject, the GameObject constructor and objectDoMyActions contain findTagString's loop, with a writable global
+  buffer ("name" D_00483AE8, "action" D_00483AF0, "x" D_00483AE0) as the key, and the constructor also contains
+  setResource and objectAddToGrid), yet each of those functions also exists out of line in place. So they were inline
+  functions of a header, kept out of line in this object (not in a linkonce section). To match the callers the
+  inline versions probably have to be declared `inline` before them and the literals compiled as writable strings;
+  not tried yet.
 - Real field names: `GameObject::tags` (0x2C, `char **`), `GameObject::name` (0x34, `char *`); the grid and list heads are
   `ListHead` (gameobject.h, objectlists.h); `stringHash` is `char *[512]`.
 - **Lessons.** (1) Tag lookups: the tag-array index form `tags[i]` matches the member functions *and* the free
