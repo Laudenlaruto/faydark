@@ -25,6 +25,8 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+extern const float D_0047FCD0;
+float worldClipMotion(_worldHeader *w, Point3 pos, Point3 step, float radius, int mask, Point3 *normal);
 extern int lastNmBlocksFree;
 extern int objectKillingEveryone;
 extern char objectVisCount;

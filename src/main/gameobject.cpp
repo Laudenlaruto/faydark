@@ -1032,6 +1032,53 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
     }
 }
 
+// objectMoveWithWorldCollision: 48/156 aligned, 0x28 bytes smaller: retail keeps the six Point3 temporaries (vel, p,
+// normal, step, moved, slide) at fixed stack slots reached through callee-saved pointer registers and spills the
+// arguments (pos, mask, normal) to the stack; ours lets the compiler share and fold them.
+// Moves *pos by vel against the world: up to 11 passes of "clip the remaining motion, then slide along the wall that
+// stopped it". Returns 1 when something was hit, and gives the last wall normal through `normal`.
+int objectMoveWithWorldCollision(Point3 *pos, Point3 vel, float radius, int mask, Point3 *normal)
+{
+    int hit = 0;
+    int passes = 10;
+    float remaining = 1.0f;
+    Point3 p = *pos;
+    float eps = D_0047FCD0;
+    Point3 n;
+    do {
+        Point3 step;
+        step.x = vel.x * remaining;
+        step.y = vel.y * remaining;
+        step.z = vel.z * remaining;
+        float t = worldClipMotion(world, p, step, radius, mask, &n);
+        remaining -= t;
+        Point3 moved;
+        moved.x = step.x * t;
+        moved.y = step.y * t;
+        moved.z = step.z * t;
+        p.x += moved.x;
+        p.y += moved.y;
+        p.z += moved.z;
+        if (eps < remaining) {
+            float d = eps - (n.x * vel.x + n.y * vel.y + n.z * vel.z);
+            hit = 1;
+            if (d > 0) {
+                Point3 slide;
+                slide.x = n.x * d;
+                slide.y = n.y * d;
+                slide.z = n.z * d;
+                vel.x += slide.x;
+                vel.y += slide.y;
+                vel.z += slide.z;
+            }
+        }
+    } while (--passes != -1 && eps < remaining);
+    *pos = p;
+    if (normal)
+        *normal = n;
+    return hit;
+}
+
 // Deletes every object (delete list, both grids, off-grid list) and empties the name hash tables. Same nested-loop
 // v0/v1 difference as objectIterateGrid below.
 void objectClear()
