@@ -194,6 +194,25 @@ public:
 };
 
 #ifdef NONMATCHING
+class PushPhysicsProp : public GameObject {
+public:
+    float f4C;
+    struct Block {         // 0x50..0xE8, copied as a block (contents unknown)
+        int w[38];
+    } f50;
+    Point3 fE8;
+    GameObject *fF4;
+    GameObject *fF8;
+    GameObject *fFC;
+    float f100;
+    int f104;
+    int f108;
+    GameObject *f10C;
+    GameObject *f110;
+    GameObject *f114;
+    GameObject *clone();
+};
+
 class WebTrap : public GameObject {
 public:
     int f4C;

@@ -116,6 +116,11 @@ GameObject *Creature::clone() { return new (blockAlloc(sizeof(Creature))) Creatu
 // f4C..f60 that gives that schedule is not found
 GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
 #endif
+#ifdef NONMATCHING
+// 121/143 aligned, same size: retail copies pointers fF4..fFC interleaved with f10C..f114 and the ints f104/f108
+// last (loads hoisted); the layout of 0xF4..0x118 that gives that schedule is not found
+GameObject *PushPhysicsProp::clone() { return new (blockAlloc(sizeof(PushPhysicsProp))) PushPhysicsProp(*this); }
+#endif
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
 #ifdef NONMATCHING
