@@ -968,6 +968,46 @@ int objectFindTagInt(char **tags, char *key, int index)
 }
 
 #ifdef NONMATCHING
+// objectIterateGrid / objectIterateRunLists: 100/106 and 76/82 aligned, same size. Only the loops inside another loop
+// differ: retail keeps the iterator's `back` in v1 for the loop test and the next object load, ours loads it in v0
+// and copies it (the last, unnested loop of objectIterateGrid matches).
+// Calls f on every object of the grid cells, the ghost grid and the off-grid list.
+void objectIterateGrid(void (*f)(GameObject *))
+{
+    int x, y;
+    for (y = 0; y < 120; y++) {
+        for (x = 0; x < 120; x++) {
+            for (ListSafeIterator it(&objectGrid[y][x], objectIgnoreFlags); it.back; it.next())
+                f((GameObject *)it.back->object);
+        }
+    }
+    for (y = 0; y < 120; y++) {
+        for (x = 0; x < 120; x++) {
+            for (ListSafeIterator it(&ghostObjectGrid[y][x], objectIgnoreFlags); it.back; it.next())
+                f((GameObject *)it.back->object);
+        }
+    }
+    for (ListSafeIterator it(&offTheGrid_00486890, objectIgnoreFlags); it.back; it.next())
+        f((GameObject *)it.back->object);
+}
+
+// Calls f on every object of the run list, the medium and the slow run lists.
+void objectIterateRunLists(void (*f)(GameObject *))
+{
+    for (ListSafeIterator it(&runList, objectIgnoreFlags); it.back; it.next())
+        f((GameObject *)it.back->object);
+    for (int i = 0; i < 15; i++) {
+        for (ListSafeIterator it(&mediumRunList[i], objectIgnoreFlags); it.back; it.next())
+            f((GameObject *)it.back->object);
+    }
+    for (int i = 0; i < 60; i++) {
+        for (ListSafeIterator it(&slowRunList[i], objectIgnoreFlags); it.back; it.next())
+            f((GameObject *)it.back->object);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Same size, all instructions right, but the registers of `p` and `s` are swapped (retail: p in s0, s in s1) and the
 // instruction schedule follows; found no source form that swaps them.
 // The save string pool holds [length][text\0] records; returns the offset of the text, adding the string if absent.
