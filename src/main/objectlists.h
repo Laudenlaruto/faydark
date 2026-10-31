@@ -41,6 +41,13 @@ extern char objectVisCount;
 extern Point3 objectVisPoints[];
 extern char objectVisUseCamCenter;
 extern Point3 worldViewCenter;
+extern char *poolOffset;                // base the save data's string offsets are relative to
+extern int (*userFilterFunction)(char *);
+struct LightStart {                     // 0x0037F960 (0x24 bytes); objectPutSaveData resets it, roles not identified
+    int a, b, c, d, e, f, g;
+    float h, i;
+};
+extern LightStart lightStart;
 extern char *poolStart;
 extern char *poolEnd;
 extern "C" int strcmp(const char *, const char *);

@@ -1369,6 +1369,85 @@ void runObjectsTask()
 }
 #endif
 
+// The save data of the objects: a header, then one record per object (name offset into the string pool, size,
+// heading, position, then the offsets of its "key=value" tag strings, zero-terminated, then the object's own
+// msg_load data, 8-aligned).
+struct SaveHeader {
+    short count;                // 0x00
+    unsigned short flags;       // 0x02: 1 objects have their own data, 2 the offsets were already turned into pointers
+    int pool;                   // 0x04: offset of the string pool
+};
+
+struct SaveRecord {
+    int name;                   // 0x00: offset into the string pool, negative when none
+    short size;                 // 0x04
+    short heading;              // 0x06
+    float x, y, z;              // 0x08
+    int tags[1];                // 0x14: string offsets (pointers once resolved), 0 at the end
+};
+
+#ifdef NONMATCHING
+// 78/158 aligned, 0x28 bytes smaller: the logic is retail's, but retail's frame is 16 bytes bigger (the position is
+// built at sp+0 and copied to a second Point3 at sp+0x10 before the by-value call; ours passes sp+0 itself), its
+// registers are numbered buf s4, next s3, count s5 (ours s5, s4, s3; rasolve: no allocation alone helps, 83/158),
+// and it loads the record's position before the tag loop. The same 16 bytes are missing from runObjectsTask.
+// Rebuilds the objects of a save: creates each one by name (if the filter lets it through), gives it its tags and
+// lets it load its data; then deletes what is queued. Returns the number of bytes used.
+int objectPutSaveData(char *buf, int filter)
+{
+    SaveHeader *h = (SaveHeader *)buf;
+    char *next = buf + 8;
+    lightStart.c = 0x20;
+    lightStart.a = 0x20;
+    lightStart.d = 0x44;
+    lightStart.e = 0x44;
+    lightStart.b = 0x20;
+    lightStart.f = 0x44;
+    unsigned flags = h->flags;
+    lightStart.h = -1.0f;
+    lightStart.i = 1.0f;
+    int hasData = flags & 1;
+    int resolved = flags & 2;
+    h->flags = flags | 2;
+    poolOffset = buf + h->pool;
+    lightStart.g = 0;
+    int count = h->count;
+    SaveRecord *rec = (SaveRecord *)next;
+    for (; count > 0; count--, rec = (SaveRecord *)next) {
+        char *name = 0;
+        next += rec->size;
+        if (rec->name >= 0)
+            name = poolOffset + rec->name;
+        if (filter && (!userFilterFunction || !userFilterFunction(name)))
+            continue;
+        int *tags = rec->tags;
+        int i = 0;
+        Point3 pos;
+        pos.x = rec->x;
+        pos.y = rec->y;
+        pos.z = rec->z;
+        for (; tags[i]; i++) {
+            if (!resolved)
+                tags[i] = tags[i] < 0 ? 0 : (int)(poolOffset + tags[i]);
+        }
+        GameObject *obj = 0;
+        if (userCreateByNameFunction) {
+            obj = userCreateByNameFunction(name, pos, rec->heading, (char **)tags);
+            if (obj)
+                obj->name = name;
+        }
+        if (hasData && obj)
+            obj->msg_load((char *)((int)(rec->tags + i) + 0x1F - 0x14 & ~7));
+    }
+    for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
+        GameObject *o = (GameObject *)it.back->object;
+        if (o)
+            delete o;
+    }
+    return next - buf;
+}
+#endif
+
 // Registers `obj` under `name` (quotes stripped in place) in the hash tables: a slot is free when it has no name,
 // or has the same name and no object left.
 void objectAddString(char *name, GameObject *obj)
