@@ -244,10 +244,10 @@ segments:
       - [0x040678, asm, main/objectFindObject]  # 2 funcs
       - [0x040A80, cpp, decomp/gameobject_102]  # decompiled, see config/decompiled.txt
       - [0x040B68, asm, main/GameObject]  # 15 funcs
-      - [0x043498, cpp, decomp/stubs13_103]  # decompiled, see config/decompiled.txt
-      - [0x0434D8, asm, main/objectCancelAllAlwaysDraw]  # 7 funcs
-      - [0x043878, cpp, decomp/stubs10_104]  # decompiled, see config/decompiled.txt
-      - [0x0438A0, asm, main/objectAddToSlowRunList]  # 4 funcs
+      - [0x043498, cpp, decomp/gameobject_103]  # decompiled, see config/decompiled.txt
+      - [0x043908, asm, main/objectAddToMediumRunList]  # 1 funcs
+      - [0x043970, cpp, decomp/gameobject_104]  # decompiled, see config/decompiled.txt
+      - [0x0439E8, asm, main/objectRemoveQuotations]  # 1 funcs
       - [0x043A58, cpp, decomp/stubs10_105]  # decompiled, see config/decompiled.txt
       - [0x043A80, asm, main/GameObject_2]  # 3 funcs
       - [0x043D10, cpp, decomp/stubs7_106]  # decompiled, see config/decompiled.txt

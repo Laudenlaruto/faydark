@@ -9,14 +9,6 @@ struct Commander {
     GameObject *obj;            // 0xC
 };
 
-extern ListHead alwaysDrawList;
-
-void objectAlwaysDraw(GameObject *o)
-{
-    listOnewayLink(&alwaysDrawList, (ListHead *)o, o);
-    o->flags |= 2;
-}
-
 class VehicleBodySphere : public GameObject {
 public:
     GameObject *owner;          // 0x4C

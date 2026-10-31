@@ -574,11 +574,11 @@ void objectInit()
     }
     for (i = 0; i < 120; i++) {
         for (j = 0; j < 120; j++) {
-            objectGrid[i][j] = 0;
-            ghostObjectGrid[i][j] = 0;
+            objectGrid[i][j].first = 0;
+            ghostObjectGrid[i][j].first = 0;
         }
     }
-    offTheGrid_00486890 = 0;
+    offTheGrid_00486890.first = 0;
     objectStrings = 0;
     for (j = 0; j < 512; j++) {
         stringHash[j] = 0;
@@ -745,3 +745,137 @@ void netInit()
         isModem = 1;
 }
 #endif
+
+#include "objectlists.h"
+
+// The world is cut into a 120x120 grid of 256-unit cells (the origin is 0x3C00 into it); every object sits in the
+// list of its cell, in the ghost grid when flag 0x800 is set, or in the off-grid list.
+void objectRemoveFromGrid(GameObject *obj)
+{
+    ListNode *n = obj->list08.first->partner;
+    n->prev->next = n->next;
+    if (n->next)
+        n->next->prev = n->prev;
+    n->next = offTheGrid_00486890.first;
+    n->prev = (ListNode *)&offTheGrid_00486890;
+    offTheGrid_00486890.first = n;
+    if (n->next)
+        n->next->prev = n;
+}
+
+int objectIsOffGrid(GameObject *obj)
+{
+    for (ListSafeIterator it(&offTheGrid_00486890, 0); it.back; it.next()) {
+        if (it.back->object == obj)
+            return 1;
+    }
+    return 0;
+}
+
+void objectUpdateInGrid(GameObject *obj)
+{
+    ListNode *n = obj->list08.first->partner;
+    n->prev->next = n->next;
+    if (n->next)
+        n->next->prev = n->prev;
+    int x = ((int)obj->pos.x + 0x3C00) >> 8;
+    int y = ((int)obj->pos.y + 0x3C00) >> 8;
+    ListHead *head;
+    if (x >= 0 && x < 120 && y >= 0 && y < 120) {
+        if (obj->flags & 0x800)
+            head = &ghostObjectGrid[y][x];
+        else
+            head = &objectGrid[y][x];
+    } else {
+        head = &offTheGrid_00486890;
+    }
+    n->next = head->first;
+    n->prev = (ListNode *)head;
+    head->first = n;
+    if (n->next)
+        n->next->prev = n;
+}
+
+void objectAddToGrid(GameObject *obj)
+{
+    int x = ((int)obj->pos.x + 0x3C00) >> 8;
+    int y = ((int)obj->pos.y + 0x3C00) >> 8;
+    ListHead *head;
+    if (!(obj->flags & 2) && x >= 0 && x < 120 && y >= 0 && y < 120) {
+        if (obj->flags & 0x800)
+            head = &ghostObjectGrid[y][x];
+        else
+            head = &objectGrid[y][x];
+    } else {
+        head = &offTheGrid_00486890;
+    }
+    listOnewayLink(head, &obj->list08, obj);
+}
+
+void objectAlwaysDraw(GameObject *obj)
+{
+    listOnewayLink(&alwaysDrawList, (ListHead *)obj, obj);
+    obj->flags |= 2;
+}
+
+void objectRemoveFromRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+}
+
+void objectCancelAllAlwaysDraw()
+{
+    for (ListSafeIterator it(&alwaysDrawList, objectIgnoreFlags); it.back; it.next())
+        ((GameObject *)it.back->object)->flags &= ~2;
+    listDestroy(&alwaysDrawList);
+}
+
+void objectAddToDeleteList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    listOnewayLink(&deleteList, (ListHead *)obj, obj);
+}
+
+void objectAddToRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    listOnewayLink(&runList, &obj->list04, obj);
+}
+
+void objectAddToSlowRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    slowListCycle++;
+    if (slowListCycle >= 60)
+        slowListCycle = 0;
+    listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
+}
+
+#ifdef NONMATCHING
+// 20/25 aligned, same size: retail forms the address of mediumRunList[cycle] with `lui/addiu at; addu` after the
+// cycle update (as objectAddToSlowRunList does); ours hoists the symbol address into a3 before the call arguments.
+// Which of the two lists gets the hoisted form depends on the order their names are first seen (swap the
+// declarations in objectlists.h and it is the slow one), so the retail form is not reachable that way.
+void objectAddToMediumRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    mediumListCycle++;
+    if (mediumListCycle >= 15)
+        mediumListCycle = 0;
+    listOnewayLink(&mediumRunList[mediumListCycle], &obj->list04, obj);
+}
+#endif
+
+void objectProcessDeleteList()
+{
+    for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
+        GameObject *obj = (GameObject *)it.back->object;
+        if (obj)
+            delete obj;
+    }
+}

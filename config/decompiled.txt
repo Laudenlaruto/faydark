@@ -89,7 +89,7 @@ initMiniboss__6Wraith                          src/main/minibosses.cpp
 initMiniboss__3Orc                             src/main/minibosses.cpp
 initMiniboss__6Goblin                          src/main/minibosses.cpp
 initMiniboss__5Mummy                           src/main/minibosses.cpp
-objectAlwaysDraw__FP10GameObject               src/main/stubs13.cpp
+objectAlwaysDraw__FP10GameObject               src/main/gameobject.cpp
 msg_collision__17VehicleBodySphereP10GameObject src/main/stubs13.cpp
 commandQueueEmpty__Fv                          src/main/stubs5.cpp
 getMinibossName__8Creature                    src/main/creature.cpp
@@ -784,7 +784,16 @@ textureFreeCacheBuffer__Fv                    src/main/stubs10.cpp
 textureUnlock__FP8_texture                    src/main/stubs10.cpp
 padInitPadIndexMap__Fv                        src/main/stubs10.cpp
 worldRunWaterTask__Fv                         src/main/stubs10.cpp
-objectRemoveFromRunList__FP10GameObject       src/main/stubs10.cpp
+objectRemoveFromRunList__FP10GameObject       src/main/gameobject.cpp
+objectRemoveFromGrid__FP10GameObject          src/main/gameobject.cpp
+objectIsOffGrid__FP10GameObject               src/main/gameobject.cpp
+objectUpdateInGrid__FP10GameObject            src/main/gameobject.cpp
+objectAddToGrid__FP10GameObject               src/main/gameobject.cpp
+objectCancelAllAlwaysDraw__Fv                 src/main/gameobject.cpp
+objectAddToDeleteList__FP10GameObject         src/main/gameobject.cpp
+objectAddToRunList__FP10GameObject            src/main/gameobject.cpp
+objectAddToSlowRunList__FP10GameObject        src/main/gameobject.cpp
+objectProcessDeleteList__Fv                   src/main/gameobject.cpp
 engineClear__Fv                               src/main/stubs10.cpp
 playerGetSlamDamageAdd__Fi                    src/main/stubs10.cpp
 worldReleaseDoor__FP12_worldHeaderi           src/main/stubs10.cpp

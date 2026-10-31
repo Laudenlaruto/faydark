@@ -357,12 +357,6 @@ void worldRunWaterTask()
         worldRunWater(world);
 }
 
-void objectRemoveFromRunList(GameObject *o)
-{
-    if (o->runNode)
-        listRemove(o->runNode);
-}
-
 #ifdef NONMATCHING
 // store order: GCC emits the nmAlwaysPages store before `loaded`, retail after (9/11 identical)
 void texAddAlwaysLoadedPage(int page)
