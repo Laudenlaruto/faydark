@@ -17,10 +17,31 @@ struct PlayerGold {
     char pad5574[0x5DB0 - 0x5574];
 };
 
+extern "C" void *memset(void *dst, int c, unsigned int n);
+
+// Compression state of a control packet (0x4C bytes): four channels with a scale of 128, then three words.
+// (the constructor clears 16 bytes at 0x40, as retail does)
+class CCompress {
+public:
+    struct Channel {
+        int a, b;
+        float scale;
+        int c;
+    };
+    Channel ch[4];              // 0x00
+    int f40, f44;
+    float f48;
+    CCompress();
+};
+
 struct NetPartner {
     unsigned char ip[4];        // 0x0000: address bytes
     int port;                   // 0x0004
-    char pad008[0x24AC - 8];
+    char pad008[8];
+    CCompress comp0;            // 0x0010
+    char pad05C[4];
+    CCompress comp1;            // 0x0060
+    char pad0AC[0x24AC - 0xAC];
     unsigned char sendBuf[0x2000];  // 0x24AC: ring buffer of outgoing messages (id, length, bytes)
     int sendHead;               // 0x44AC: write position in sendBuf
     char pad44B0[0x44BC - 0x44B0];
@@ -78,6 +99,20 @@ extern Creature *localPredictedPlayer;
 extern NetHandler msgHandler[16];
 extern NetHandler pktHandler[4];
 
+inline CCompress::CCompress()
+{
+    memset(&ch[0], 0, sizeof(Channel));
+    memset(&ch[1], 0, sizeof(Channel));
+    memset(&ch[2], 0, sizeof(Channel));
+    memset(&ch[3], 0, sizeof(Channel));
+    memset(&f40, 0, 16);
+    f48 = 0;
+    ch[0].scale = 128.0f;
+    ch[1].scale = 128.0f;
+    ch[2].scale = 128.0f;
+    ch[3].scale = 128.0f;
+}
+
 struct statePacket {
     int active;                 // 0x0
     int pad04;
@@ -128,36 +163,17 @@ extern int broadcastConnectionFlags;
 
 extern char netKickedOut;
 
-extern "C" void *memset(void *dst, int c, unsigned int n);
-
-// Compression state of a control packet (0x50 bytes): four channels with a scale of 128 and an unscaled one.
-class CCompress {
-public:
-    struct Channel {
-        int a, b;
-        float scale;
-        int c;
-    };
-    Channel ch[5];              // 0x00
-    CCompress()
-    {
-        memset(&ch[0], 0, sizeof(Channel));
-        memset(&ch[1], 0, sizeof(Channel));
-        memset(&ch[2], 0, sizeof(Channel));
-        memset(&ch[3], 0, sizeof(Channel));
-        memset(&ch[4], 0, sizeof(Channel));
-        ch[0].scale = 128.0f;
-        ch[1].scale = 128.0f;
-        ch[2].scale = 128.0f;
-        ch[3].scale = 128.0f;
-        ch[4].scale = 0;
-    }
-};
-
 void sendControlPacket(int, int, int, int, int, CCompress &, bool);
 void receiveControlPacket(int *, int, bool);
 extern "C" int sceInetRecvFrom(char *, char *, int, void *, int, int *, void *, void *, int);
 void receivePackets();
+void netFree(bool downInterface);
+extern char netInitState;
+extern char netInterfaceIsUp;
+extern char netNmPartners;
+extern "C" int sceInetClose(char *, char *, int, int);
+extern "C" int sceInetCtlDownInterface(char *, char *, int);
+extern "C" int sceLibnetTerminate(char *);
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 extern "C" unsigned int strlen(const char *s);

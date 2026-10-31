@@ -356,8 +356,8 @@ void netDisconnectPlayer(int i)
 {
     if (i >= nmPartners)
         return;
-    NetPartner *p = &partners[i];
-    p->disconnected = 1;
+    char *flag = &partners[i].disconnected;
+    *flag = 1;
 }
 
 void netDisconnect()
@@ -673,3 +673,29 @@ ready:
     }
 }
 #endif
+
+// Shuts the network down: closes the broadcast socket, optionally brings the interface down, and resets every partner
+// slot (including the two compression states of each) back to the single local player.
+void netFree(bool downInterface)
+{
+    if (!netInitState)
+        return;
+    netInitState = 0;
+    if (broadcastConnection >= 0) {
+        sceInetClose(cd_004F3E90, g_net_buf, broadcastConnection, 1000);
+        broadcastConnection = -1;
+    }
+    if (downInterface) {
+        sceInetCtlDownInterface(cd_004F3E90, g_net_buf, 0);
+        netInterfaceIsUp = 0;
+    }
+    sceLibnetTerminate(cd_004F3E90);
+    netNetworkMode = 0;
+    netNmPartners = 1;
+    memset(partners, 0, 4 * sizeof(NetPartner));
+    for (int i = 0; i < 4; i++) {
+        partners[i].comp0 = CCompress();
+        partners[i].comp1 = CCompress();
+    }
+    nmPartners = 0;
+}

@@ -914,6 +914,7 @@ netGetLocalPlayerNmSafe__Fi                   src/main/gameobject.cpp
 peerMsg__FiiP14sceInetAddressiPci             src/main/gameobject.cpp
 getChecksum__FPci                             src/main/gameobject.cpp
 netCheckActivation__FG6Point3f                src/main/gameobject.cpp
+netFree__Fb                                   src/main/gameobject.cpp
 objectInit__Fv                                src/main/gameobject.cpp
 objectRemoveString__FPcP10GameObject          src/main/objectstring.cpp
 cdProcess__Fv                                 src/main/resource.cpp
