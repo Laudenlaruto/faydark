@@ -25,6 +25,10 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+extern char objectVisCount;
+extern Point3 objectVisPoints[];
+extern char objectVisUseCamCenter;
+extern Point3 worldViewCenter;
 extern char *poolStart;
 extern char *poolEnd;
 extern "C" int strcmp(const char *, const char *);
