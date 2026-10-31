@@ -1401,63 +1401,71 @@ struct SaveRecord {
 };
 
 #ifdef NONMATCHING
-// 78/158 aligned, 0x28 bytes smaller: the logic is retail's, but retail's frame is 16 bytes bigger (the position is
-// built at sp+0 and copied to a second Point3 at sp+0x10 before the by-value call; ours passes sp+0 itself), its
-// registers are numbered buf s4, next s3, count s5 (ours s5, s4, s3; rasolve: no allocation alone helps, 83/158),
-// and it loads the record's position before the tag loop. The same 16 bytes are missing from runObjectsTask.
+// 150/158 aligned, same size. What made the difference: objectCreateByName's body inlined (its by-value Point3 gives
+// retail's second 16-byte temporary), the `left` copy of the count (its own pseudo, lower priority than buf/next), the
+// loop condition reading rec->tags[i] while the body uses tags[i] (two separate induction variables, as retail), and
+// lightStart written in field order. Left: the order of the `sh flags` / `swc1` stores in the prologue, the operand
+// order of `pool + buf`, and the tag conversion: retail copies the element address to a2 before `bltz` and falls
+// through to the add (ours branches over `move v0,zero`); the if/else forms I tried lose the copy.
 // Rebuilds the objects of a save: creates each one by name (if the filter lets it through), gives it its tags and
 // lets it load its data; then deletes what is queued. Returns the number of bytes used.
+// (The real objectCreateByName is out of line too; here an inline copy stands in for it.)
+static inline GameObject *createNamed(char *name, Point3 pos, short heading, char **tags)
+{
+    GameObject *obj = 0;
+    if (userCreateByNameFunction) {
+        obj = userCreateByNameFunction(name, pos, heading, tags);
+        if (obj)
+            obj->name = name;
+    }
+    return obj;
+}
+
 int objectPutSaveData(char *buf, int filter)
 {
     SaveHeader *h = (SaveHeader *)buf;
     char *next = buf + 8;
-    lightStart.c = 0x20;
     lightStart.a = 0x20;
+    lightStart.b = 0x20;
+    lightStart.c = 0x20;
     lightStart.d = 0x44;
     lightStart.e = 0x44;
-    lightStart.b = 0x20;
     lightStart.f = 0x44;
     unsigned flags = h->flags;
     lightStart.h = -1.0f;
-    lightStart.i = 1.0f;
     int hasData = flags & 1;
     int resolved = flags & 2;
     h->flags = flags | 2;
-    poolOffset = buf + h->pool;
-    lightStart.g = 0;
+    lightStart.i = 1.0f;
+    poolOffset = h->pool + buf;
     int count = h->count;
-    SaveRecord *rec = (SaveRecord *)next;
-    for (; count > 0; count--, rec = (SaveRecord *)next) {
-        char *name = 0;
-        next += rec->size;
-        if (rec->name >= 0)
-            name = poolOffset + rec->name;
-        if (filter && (!userFilterFunction || !userFilterFunction(name)))
-            continue;
-        int *tags = rec->tags;
-        int i = 0;
-        Point3 pos;
-        pos.x = rec->x;
-        pos.y = rec->y;
-        pos.z = rec->z;
-        for (; tags[i]; i++) {
-            if (!resolved)
-                tags[i] = tags[i] < 0 ? 0 : (int)(poolOffset + tags[i]);
-        }
-        GameObject *obj = 0;
-        if (userCreateByNameFunction) {
-            obj = userCreateByNameFunction(name, pos, rec->heading, (char **)tags);
-            if (obj)
-                obj->name = name;
-        }
-        if (hasData && obj)
-            obj->msg_load((char *)((int)(rec->tags + i) + 0x1F - 0x14 & ~7));
+    lightStart.g = 0;
+    if (count > 0) {
+        int left = count;
+        do {
+            SaveRecord *rec = (SaveRecord *)next;
+            char *name = 0;
+            next += rec->size;
+            if (rec->name >= 0)
+                name = poolOffset + rec->name;
+            if (filter && (!userFilterFunction || !userFilterFunction(name)))
+                continue;
+            int *tags = rec->tags;
+            int i = 0;
+            Point3 pos;
+            pos.x = rec->x;
+            pos.y = rec->y;
+            pos.z = rec->z;
+            for (; rec->tags[i]; i++) {
+                if (!resolved)
+                    tags[i] = tags[i] < 0 ? 0 : (int)(poolOffset + tags[i]);
+            }
+            GameObject *obj = createNamed(name, pos, rec->heading, (char **)tags);
+            if (hasData && obj)
+                obj->msg_load((char *)((int)(rec->tags + i) + 0x1F - 0x14 & ~7));
+        } while (--left);
     }
-    for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
-        GameObject *o = (GameObject *)it.back->object;
-        if (o)
-            delete o;
-    }
+    deleteQueued();
     return next - buf;
 }
 #endif
