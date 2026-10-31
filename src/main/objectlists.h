@@ -34,6 +34,7 @@ extern const float D_0047FCD0;
 extern const float D_0047FCCC;          // 0.5, the weight of the shorter axis in the distance approximation
 float worldClipMotion(_worldHeader *w, Point3 pos, Point3 step, float radius, int mask, Point3 *normal);
 extern int lastNmBlocksFree;
+int blockGetNmFree();
 extern int objectKillingEveryone;
 extern char objectVisCount;
 extern Point3 objectVisPoints[];

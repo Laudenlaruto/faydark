@@ -1303,6 +1303,58 @@ int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
 }
 #endif
 
+#ifdef NONMATCHING
+// 159/231 aligned, 0x10 bytes smaller: retail's frame is 0xC0 with the four iterators at sp+0x10, 0x30, 0x50 and 0x70
+// (ours starts at sp+0; 16 bytes of an unused local, probably a Point3 temporary of the ghost distance test), and the
+// loops after it are shifted accordingly. The shape of the code (loops, tests, constants) is retail's.
+static inline void runObjectList(ListHead *list)
+{
+    for (ListSafeIterator it(list, objectIgnoreFlags); it.back; it.next()) {
+        GameObject *o = (GameObject *)it.back->object;
+        if (!(o->flags & 0x8000))
+            o->msg_run();
+    }
+}
+
+// The per-frame run of the object system: deletes what is queued, sweeps 16 cells of the ghost grid per frame for
+// ghosts that are far from the view when memory runs low, then runs the objects (every frame, 1/15 and 1/60 of the
+// others).
+void runObjectsTask()
+{
+    for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
+        GameObject *obj = (GameObject *)it.back->object;
+        if (obj)
+            delete obj;
+    }
+    if ((frameNm & 0x3F) == 0)
+        lastNmBlocksFree = blockGetNmFree();
+    if (lastNmBlocksFree < 50) {
+        int cell = (frameNm << 4) & 0xFFFFFFF;
+        int x = cell % 120 + 1;
+        int y = cell / 120 % 120;
+        for (int k = 15; k >= 0; k--, x++) {
+            if (x >= 120) {
+                x = 0;
+                if (++y >= 120)
+                    y = 0;
+            }
+            for (__listNode *n = ghostObjectGrid[y][x].first; n; n = n->next) {
+                GameObject *o = (GameObject *)n->object;
+                if ((o->flags & 0x1000) && (netNetworkMode || distSq(&o->pos, &worldViewCenter) > 230400.0f)) {
+                    delete o;
+                    break;
+                }
+            }
+        }
+    }
+    if (gameIsPaused())
+        return;
+    runObjectList(&runList);
+    runObjectList(&mediumRunList[frameNm % 15]);
+    runObjectList(&slowRunList[frameNm % 60]);
+}
+#endif
+
 // Registers `obj` under `name` (quotes stripped in place) in the hash tables: a slot is free when it has no name,
 // or has the same name and no object left.
 void objectAddString(char *name, GameObject *obj)
