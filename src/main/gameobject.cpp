@@ -1032,6 +1032,46 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
     }
 }
 
+// objectRadialDamage: 69/135 aligned, 0x40 bytes smaller (the stack layout, the clamp operations (max via branch,
+// min via min.s) and the constants are retail's): retail keeps the base of `found` in s6 and indexes it with a byte
+// offset, converts maxDamage to float up front, and orders the box set-up differently; ours folds all of that.
+// Hurts every object near pos: the damage falls off linearly from maxDamage at `inner` to nothing at `outer`, with the
+// distance approximated as |dx| + |dy| - 0.5 * min(|dx|, |dy|) minus the target's radius.
+void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
+                        int ignoreFlags)
+{
+    GameObject *found[128];
+    Point3 lo, hi;
+    float maxF = (float)maxDamage;
+    lo.x = pos.x - outer;
+    lo.y = pos.y - outer;
+    lo.z = pos.z - outer;
+    hi.x = pos.x + outer;
+    hi.y = pos.y + outer;
+    hi.z = pos.z + outer;
+    objectFindInBox(lo, hi, found, 128);
+    float scale = 100.0f;
+    if (outer - inner > 1.0f)
+        scale = maxF / (outer - inner);
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (o == source)
+            continue;
+        if (o->flags & ignoreFlags)
+            continue;
+        float dx = fabsf(o->pos.x - pos.x);
+        float dy = fabsf(o->pos.y - pos.y);
+        float d = dx + dy - (dx < dy ? dx : dy) * D_0047FCCC - o->radius;
+        if (outer <= d)
+            continue;
+        float dmg = (outer - d) * scale;
+        if (dmg < (float)minDamage)
+            dmg = (float)minDamage;
+        dmg = dmg < maxF ? dmg : maxF;
+        o->msg_hurt((float)(int)dmg, source, kind);
+    }
+}
+
 // objectMoveWithWorldCollision: 48/156 aligned, 0x28 bytes smaller: retail keeps the six Point3 temporaries (vel, p,
 // normal, step, moved, slide) at fixed stack slots reached through callee-saved pointer registers and spills the
 // arguments (pos, mask, normal) to the stack; ours lets the compiler share and fold them.
