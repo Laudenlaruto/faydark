@@ -1054,9 +1054,11 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
 }
 
 #ifdef NONMATCHING
-// objectRadialDamage: 69/135 aligned, 0x40 bytes smaller (the stack layout, the clamp operations (max via branch,
-// min via min.s) and the constants are retail's): retail keeps the base of `found` in s6 and indexes it with a byte
-// offset, converts maxDamage to float up front, and orders the box set-up differently; ours folds all of that.
+// objectRadialDamage: 106/135 aligned, 0xC bytes smaller. The box set-up (pointer-for-x on lo and hi, as in
+// objectGetListInRadius) and the indexed walk of `found` are retail's now. Left: retail converts maxDamage to float
+// right after the argument moves (ours after the 100.0f constant, which we hoist above the call into $f23 while
+// retail loads it into $f20, inner's register, after the call; 0.5 is $f23 in retail), and the loop's loads are
+// scheduled differently as a result.
 // Hurts every object near pos: the damage falls off linearly from maxDamage at `inner` to nothing at `outer`, with the
 // distance approximated as |dx| + |dy| - 0.5 * min(|dx|, |dy|) minus the target's radius.
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
@@ -1065,16 +1067,22 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
     GameObject *found[128];
     Point3 lo, hi;
     float maxF = (float)maxDamage;
-    lo.x = pos.x - outer;
-    lo.y = pos.y - outer;
-    lo.z = pos.z - outer;
-    hi.x = pos.x + outer;
-    hi.y = pos.y + outer;
-    hi.z = pos.z + outer;
+    float lx = pos.x - outer;
+    float ly = pos.y - outer;
+    float lz = pos.z - outer;
+    Point3 *plo = &lo;
+    plo->x = lx;
+    lo.y = ly;
+    float hx = pos.x + outer;
+    float hy = pos.y + outer;
+    float hz = pos.z + outer;
+    lo.z = lz;
+    Point3 *phi = &hi;
+    phi->x = hx;
+    hi.y = hy;
+    hi.z = hz;
     objectFindInBox(lo, hi, found, 128);
-    float scale = 100.0f;
-    if (outer - inner > 1.0f)
-        scale = maxF / (outer - inner);
+    float scale = outer - inner > 1.0f ? maxF / (outer - inner) : 100.0f;
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
         if (o == source)
@@ -1083,7 +1091,7 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
             continue;
         float dx = fabsf(o->pos.x - pos.x);
         float dy = fabsf(o->pos.y - pos.y);
-        float d = dx + dy - (dx < dy ? dx : dy) * D_0047FCCC - o->radius;
+        float d = dx + dy - (dy < dx ? dy : dx) * D_0047FCCC - o->radius;
         if (outer <= d)
             continue;
         float dmg = (outer - d) * scale;
