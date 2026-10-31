@@ -1318,9 +1318,10 @@ int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
 #endif
 
 #ifdef NONMATCHING
-// 159/231 aligned, 0x10 bytes smaller: retail's frame is 0xC0 with the four iterators at sp+0x10, 0x30, 0x50 and 0x70
-// (ours starts at sp+0; 16 bytes of an unused local, probably a Point3 temporary of the ghost distance test), and the
-// loops after it are shifted accordingly. The shape of the code (loops, tests, constants) is retail's.
+// 178/231 aligned, same size: with the distance test as an inline taking the Point3 by value (one 16-byte temporary
+// in the frame) the frame is retail's 0xC0, but retail has that temporary at sp+0 and the four iterators at sp+0x10,
+// 0x30, 0x50, 0x70, ours the first iterator at sp+0 and the temporary after it, so every sp offset (and the
+// registers that follow) is shifted. The shape of the code (loops, tests, constants) is retail's.
 static inline void runObjectList(ListHead *list)
 {
     for (ListSafeIterator it(list, objectIgnoreFlags); it.back; it.next()) {
@@ -1333,13 +1334,26 @@ static inline void runObjectList(ListHead *list)
 // The per-frame run of the object system: deletes what is queued, sweeps 16 cells of the ghost grid per frame for
 // ghosts that are far from the view when memory runs low, then runs the objects (every frame, 1/15 and 1/60 of the
 // others).
-void runObjectsTask()
+static inline float viewDistSq(Point3 p)
+{
+    float dx = p.x - worldViewCenter.x;
+    float dy = p.y - worldViewCenter.y;
+    float dz = p.z - worldViewCenter.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+static inline void deleteQueued()
 {
     for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
         GameObject *obj = (GameObject *)it.back->object;
         if (obj)
             delete obj;
     }
+}
+
+void runObjectsTask()
+{
+    deleteQueued();
     if ((frameNm & 0x3F) == 0)
         lastNmBlocksFree = blockGetNmFree();
     if (lastNmBlocksFree < 50) {
@@ -1354,7 +1368,7 @@ void runObjectsTask()
             }
             for (__listNode *n = ghostObjectGrid[y][x].first; n; n = n->next) {
                 GameObject *o = (GameObject *)n->object;
-                if ((o->flags & 0x1000) && (netNetworkMode || distSq(&o->pos, &worldViewCenter) > 230400.0f)) {
+                if ((o->flags & 0x1000) && (netNetworkMode || viewDistSq(o->pos) > 230400.0f)) {
                     delete o;
                     break;
                 }
