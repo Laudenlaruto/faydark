@@ -600,3 +600,76 @@ int rlcompare(void const *a, void const *b)
         return 1;
     return 0;
 }
+
+#ifdef NONMATCHING
+// 121/199 aligned, 0x20 bytes bigger: retail recomputes (sp+0x1F)&-16 and the socket address hi part at the loop end
+// instead of hoisting them, uses the byte-wise isLocal/disconnected tests (we merge them into an lhu) and keeps the
+// loaded `disconnected` byte (0 on that path) as the operand of the max() for sendControlPacket's second argument.
+// Drains the UDP socket: control packets go to receiveControlPacket, game packets to their handler, a kick marks the
+// local machine as kicked, and a "peers dropped" mask makes the host resend the control state to the partners left.
+void receivePackets()
+{
+    char *buf;
+    int n = 0;
+    if (netNetworkMode) {
+        int i;
+        for (i = 0; i < nmPartners; i++) {
+            if (partners[i].isLocal && --n == -1) {
+                buf = g_net_buf;
+                goto ready;
+            }
+        }
+    }
+    buf = g_net_buf;
+ready:
+    unsigned char raw[0x7D0];
+    unsigned char *pkt;
+    char addr[16];
+    char addr2[16];
+    int len;
+    for (;;) {
+        pkt = (unsigned char *)(((int)raw + 15) & ~15);
+        broadcastConnectionFlags = 0;
+        len = sceInetRecvFrom(cd_004F3E90, buf, broadcastConnection, pkt, 0x7C0, &broadcastConnectionFlags, addr, addr2, 0);
+        if (len < 0)
+            break;
+        int type = *(int *)pkt;
+        if ((unsigned)(type - 0xBD44) < 4) {
+            NetHandler handler = pktHandler[type - 0xBD44];
+            if (handler)
+                handler(pkt + 4, len - 4);
+            continue;
+        }
+        switch (type) {
+        case 0xBD42:
+            receiveControlPacket((int *)pkt, len, true);
+            break;
+        case 0xBD3F:
+            receiveControlPacket((int *)pkt, len, false);
+            break;
+        case 0xBD43:
+            if (netKickedOut == 0)
+                netKickedOut = 1;
+            break;
+        case 0xBD41: {
+            int mask = ((int *)pkt)[1];
+            for (int i = 0; i < nmPartners; i++) {
+                if ((mask >> i) & 1) {
+                    partners[i].f44D6 = 1;
+                    partners[i].f44D8 = -1;
+                }
+            }
+            for (int i = 0; i < nmPartners; i++) {
+                NetPartner *p = &partners[i];
+                if (!p->isLocal && !p->disconnected && p->f44D6) {
+                    CCompress cc;
+                    int v = p->f44BC - 0x28;
+                    sendControlPacket(0, v < 0 ? 0 : v, p->f44BC, 0xBD42, i, cc, true);
+                }
+            }
+            break;
+        }
+        }
+    }
+}
+#endif
