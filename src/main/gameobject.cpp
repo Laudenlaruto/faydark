@@ -33,11 +33,6 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
 GameObject *GameObject::clone() { return new (blockAlloc(sizeof(GameObject))) GameObject(*this); }
 GameObject *Blocker::clone() { return new (blockAlloc(sizeof(Blocker))) Blocker(*this); }
 GameObject *ShockProjectile::clone() { return 0; }
-#ifdef NONMATCHING
-// 78/84: identical except that the temporaries that copy the base fields at 0x34/0x38/0x44 get a0,v0,v1 where retail
-// has v0,v1,a0 (rasolve: "pseudo 121 first"); the Point2 pair zoneMin/zoneMax gives retail's two 8-byte block copies.
-GameObject *Trigger::clone() { return new (blockAlloc(sizeof(Trigger))) Trigger(*this); }
-#endif
 GameObject *TriggerParams::clone() { return new (blockAlloc(sizeof(TriggerParams))) TriggerParams(*this); }
 GameObject *PushTrigger::clone() { return new (blockAlloc(sizeof(PushTrigger))) PushTrigger(*this); }
 GameObject *Player1::clone() { return new (blockAlloc(sizeof(Player1))) Player1(*this); }
@@ -145,6 +140,7 @@ GameObject *dustCloud::clone() { return new (blockAlloc(sizeof(dustCloud))) dust
 GameObject *FireBombletJr::clone() { return new (blockAlloc(sizeof(FireBombletJr))) FireBombletJr(*this); }
 GameObject *FireTrail::clone() { return new (blockAlloc(sizeof(FireTrail))) FireTrail(*this); }
 GameObject *FireTrailMaker::clone() { return new (blockAlloc(sizeof(FireTrailMaker))) FireTrailMaker(*this); }
+GameObject *Trigger::clone() { return new (blockAlloc(sizeof(Trigger))) Trigger(*this); }
 
 #ifdef NONMATCHING
 // 74/106 aligned. Retail recomputes partners + i * 0x44E0 each iteration (mult, no strength reduction) and reaches
@@ -918,17 +914,19 @@ void GameObject::removeTag(char *key)
 {
     if (!tags)
         return;
-    LOWER_KEY(key);
+    char *p;
+    for (p = key; *p; p++) {
+        int c = *p;
+        int d = c;
+        if (isupper(c))
+            d = c + 32;
+        *p = d;
+    }
     int len = strlen(key);
     for (int i = 0; tags[i]; i++) {
         if (strncmp(tags[i], key, len) == 0 && tags[i][len] == '=') {
-            char **p = &tags[i];
-            char *next;
-            do {
-                next = p[1];
-                *p = next;
-                p++;
-            } while (next);
+            for (int j = i; tags[j]; j++)
+                tags[j] = tags[j + 1];
             return;
         }
     }
@@ -1435,7 +1433,6 @@ void objectAddToSlowRunList(GameObject *obj)
     listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
 }
 
-#ifdef NONMATCHING
 // 20/25 aligned, same size: retail forms the address of mediumRunList[cycle] with `lui/addiu at; addu` after the
 // cycle update (as objectAddToSlowRunList does); ours hoists the symbol address into a3 before the call arguments.
 // Which of the two lists gets the hoisted form depends on the order their names are first seen (swap the
@@ -1449,7 +1446,6 @@ void objectAddToMediumRunList(GameObject *obj)
         mediumListCycle = 0;
     listOnewayLink(&mediumRunList[mediumListCycle], &obj->list04, obj);
 }
-#endif
 
 void objectProcessDeleteList()
 {

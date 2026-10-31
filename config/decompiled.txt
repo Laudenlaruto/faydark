@@ -4,6 +4,7 @@ __11ResourceMapPcT1                          src/main/resource.cpp
 one_at_a_time__FPci                          src/main/text.cpp
 msg_run__7Trigger                            src/main/trigger.cpp
 clone__13TriggerParams                       src/main/gameobject.cpp
+clone__7Trigger                              src/main/gameobject.cpp
 __9GeneratorG6Point3sPPc                     src/main/generator.cpp
 cdCheckForFileInCurrentLayer__FPc            src/main/resource.cpp
 cdClear__Fv                                  src/main/resource.cpp
@@ -1122,3 +1123,4 @@ msg_save__8CreaturePc                         src/main/creature.cpp
 _$_8Creature                                   src/main/creature.cpp
 msg_run__3Cat                                  src/main/cat.cpp
 setState__3Cati                                src/main/cat.cpp
+objectAddToMediumRunList__FP10GameObject         src/main/gameobject.cpp
