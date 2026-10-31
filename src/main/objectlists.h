@@ -25,6 +25,7 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+extern char D_00483AE8[];               // "name" (writable, like "action")
 extern char D_00483AF0[];               // "action" (writable: the tag lookup lower-cases its key in place)
 extern const char D_00483AF8[];         // "not%s"
 extern GameObject *currentRunningObject;

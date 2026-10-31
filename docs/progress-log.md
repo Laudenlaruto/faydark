@@ -2,6 +2,26 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-31 (run 21): GameObject / GameObject_2 (wip): 1122 -> 1125 listed
+- All 38 n8n candidates were already listed; upstream entries for GameObject_2 (objectRadialDamage, removeTag,
+  objectDoMyActions, objGet) are not usable: the upstream C is for other functions / placeholder code.
+- Matched: `Trigger::clone` (the draft matched as is with the current tooling; it had to move to the end of the clone
+  block because its presence earlier flipped `objectFindObject` to the hoisted `_ctype_` form), and
+  `objectFindObjectByClass` (`strcmp(typeid(*o).name, name)` on the run lists; `type_info` now has its `name` field at
+  0x00 in creature.h; use `__listNode *nd` with `(nd = it.back)` in the first two loops, `it.back` and a local in the
+  third; early exits are `goto done` onto the final `out[n] = 0`).
+- Build fragility: adding the *method* `name()` to `type_info` (new identifiers before `partners`) broke
+  `netGetLocalObject` (partners[idx] multiply form); a data member called `name` (identifier already interned) does not.
+- Drafts: `runObjectsTask` (159/231, retail's frame has 16 more bytes below the four iterators), `~GameObject`
+  (see the comment: retail inlines findTagString twice with the constant key "name"; no strlen call in the copies, so
+  the unit may be built with -fwritable-strings; maintainer: try it on gameobject.cpp). `removeTag` now uses the index
+  loop for the shift (same score). `Creature::clone`: tried pointer/unsigned types for 0xF0/0xF4/0xF8 (best 308/334 vs
+  301), none gives retail's [F4,F8],[EC,FC],[F0,100] schedule; types left as they were.
+- The permuter farm reports `setup_failed` ("Syntax error in base.c") for every gameobject.cpp draft; needs a look.
+- Retail's inline helpers (objectAddToRunList etc.) emitted at the end of the unit suggest they were `inline` functions
+  of a header that retail also emitted out of line; `objectIterateRunLists`' first two loops want `v1` for the iterator
+  back pointer (only the last loop of each function matches).
+
 ## 2026-10-31 (run 20): GameObject (net tail) and GameObject_2 (wip): 1103 -> 1122 listed
 - All n8n candidates and permuter-farm `clean` results were already applied. The leftovers patch only held
   `PushPhysicsProp::clone` (121/143 aligned, pointer/int mix of 0xF4..0x118 not found; kept as a NONMATCHING draft).

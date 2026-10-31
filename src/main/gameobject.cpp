@@ -873,6 +873,20 @@ void GameObject::setResource(resourceMap *map)
     }
 }
 
+#ifdef NONMATCHING
+// Draft: retail has the findTagString loop inlined twice (the test and the argument of objectRemoveString), with the
+// key "name" in the writable buffer D_00483AE8; here both are calls. Declaring findTagString `inline` inlines it, but
+// retail has no strlen call in the copies (strncmp gets the constant 4): the key looks like a string literal whose
+// length is folded and that the lookup lower-cases in place (literals in .data, as D_00483AE8 is), probably the unit
+// is built with -fwritable-strings; a plain "name" literal here did not fold the strlen. Removes every "name=" tag of
+// the object from the name tables; the three ListHead members' destructors then run listDestroy.
+GameObject::~GameObject()
+{
+    for (int i = 0; findTagString(D_00483AE8, i); i++)
+        objectRemoveString(findTagString(D_00483AE8, i), this);
+}
+#endif
+
 int GameObject::findTagInt(char *key, int index)
 {
     if (!tags)
