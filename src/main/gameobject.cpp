@@ -1364,6 +1364,44 @@ void objectFindObject(char *name, GameObject **out, int max)
     out[n] = 0;
 }
 
+// Collects (up to max - 1 of) the objects of the run lists whose class is called `name`, zero-terminated.
+void objectFindObjectByClass(char *name, GameObject **out, int max)
+{
+    int n = 0;
+    __listNode *nd;
+    for (ListSafeIterator it(&runList, objectIgnoreFlags); (nd = it.back); it.next()) {
+        GameObject *o = (GameObject *)nd->object;
+        if (strcmp(typeid(*o).name, name) == 0) {
+            out[n++] = (GameObject *)nd->object;
+            if (n == max - 1)
+                goto done;
+        }
+    }
+    for (int i = 0; i < 15; i++) {
+        for (ListSafeIterator it(&mediumRunList[i], objectIgnoreFlags); (nd = it.back); it.next()) {
+            GameObject *o = (GameObject *)nd->object;
+            if (strcmp(typeid(*o).name, name) == 0) {
+                out[n++] = (GameObject *)nd->object;
+                if (n == max - 1)
+                    goto done;
+            }
+        }
+    }
+    for (int i = 0; i < 60; i++) {
+        for (ListSafeIterator it(&slowRunList[i], objectIgnoreFlags); it.back; it.next()) {
+            __listNode *b = it.back;
+            GameObject *o = (GameObject *)b->object;
+            if (strcmp(typeid(*o).name, name) == 0) {
+                out[n++] = (GameObject *)b->object;
+                if (n == max - 1)
+                    goto done;
+            }
+        }
+    }
+done:
+    out[n] = 0;
+}
+
 void objectRemoveQuotations(char *s)
 {
     char buf[512];

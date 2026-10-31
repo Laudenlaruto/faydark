@@ -22,6 +22,7 @@ void blockFree(void *p);
 
 class type_info {
 public:
+    const char *name;                                   // 0x00: the vptr sits behind it in this ABI
     virtual ~type_info();
     int operator==(const type_info &) const;
     int operator!=(const type_info &) const;
