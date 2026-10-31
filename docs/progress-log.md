@@ -17,6 +17,13 @@ Newest first. One entry per working session / scheduled run.
   the unit may be built with -fwritable-strings; maintainer: try it on gameobject.cpp). `removeTag` now uses the index
   loop for the shift (same score). `Creature::clone`: tried pointer/unsigned types for 0xF0/0xF4/0xF8 (best 308/334 vs
   301), none gives retail's [F4,F8],[EC,FC],[F0,100] schedule; types left as they were.
+- **Inline helpers explain the frame sizes.** Retail inlines `objectCreateByName` (its by-value `Point3` adds a second
+  16-byte temporary), `objectAddToSlowRunList` (its `slowListCycle++; if (>= 60) = 0` stores twice when inlined) and
+  `objectProcessDeleteList` into the object functions; writing the inline bodies as `static inline` helpers moved
+  `objectPutSaveData` from 78/158 to 150/158 (same size, draft), `objectActiveProcessing` to 104/109 (same size) and
+  `runObjectsTask` to 178/231 (a by-value `viewDistSq(Point3)` gives its frame; the temporary sits at sp+0 in retail
+  but after the first iterator in ours). Also: a loop condition on `rec->tags[i]` with the body on `tags[i]` gives
+  the two induction variables of retail's tag loop; a separate `left` copy of a loop count lowers its register rank.
 - The permuter farm reports `setup_failed` ("Syntax error in base.c") for every gameobject.cpp draft; needs a look.
 - Retail's inline helpers (objectAddToRunList etc.) emitted at the end of the unit suggest they were `inline` functions
   of a header that retail also emitted out of line; `objectIterateRunLists`' first two loops want `v1` for the iterator
