@@ -1084,9 +1084,11 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
     }
 }
 
-// objectMoveWithWorldCollision: 48/156 aligned, 0x28 bytes smaller: retail keeps the six Point3 temporaries (vel, p,
-// normal, step, moved, slide) at fixed stack slots reached through callee-saved pointer registers and spills the
-// arguments (pos, mask, normal) to the stack; ours lets the compiler share and fold them.
+// objectMoveWithWorldCollision: 81/156 aligned, same size. Retail keeps the six Point3 temporaries (vel, p, normal,
+// step, moved, slide) at fixed stack slots reached through callee-saved pointer registers (the pointer-for-x pattern
+// on p, step, moved and slide gives the slots and the size), has two pointers to p (s1 and fp) and spills all three
+// arguments (pos, mask, normal); ours keeps `mask` in s8, numbers n/slide/moved differently (retail: n s4, hit s5,
+// slide s6, moved s7) and so schedules the prologue differently.
 // Moves *pos by vel against the world: up to 11 passes of "clip the remaining motion, then slide along the wall that
 // stopped it". Returns 1 when something was hit, and gives the last wall normal through `normal`.
 int objectMoveWithWorldCollision(Point3 *pos, Point3 vel, float radius, int mask, Point3 *normal)
@@ -1095,20 +1097,24 @@ int objectMoveWithWorldCollision(Point3 *pos, Point3 vel, float radius, int mask
     int passes = 10;
     float remaining = 1.0f;
     Point3 p = *pos;
+    Point3 *pp = &p;
+    Point3 *pe = &p;
     float eps = D_0047FCD0;
     Point3 n;
     do {
         Point3 step;
-        step.x = vel.x * remaining;
+        Point3 *ps = &step;
+        ps->x = vel.x * remaining;
         step.y = vel.y * remaining;
         step.z = vel.z * remaining;
         float t = worldClipMotion(world, p, step, radius, mask, &n);
         remaining -= t;
         Point3 moved;
-        moved.x = step.x * t;
+        Point3 *pm = &moved;
+        pm->x = ps->x * t;
         moved.y = step.y * t;
         moved.z = step.z * t;
-        p.x += moved.x;
+        pp->x += pm->x;
         p.y += moved.y;
         p.z += moved.z;
         if (eps < remaining) {
@@ -1116,16 +1122,17 @@ int objectMoveWithWorldCollision(Point3 *pos, Point3 vel, float radius, int mask
             hit = 1;
             if (d > 0) {
                 Point3 slide;
-                slide.x = n.x * d;
+                Point3 *pl = &slide;
+                pl->x = n.x * d;
                 slide.y = n.y * d;
                 slide.z = n.z * d;
-                vel.x += slide.x;
+                vel.x += pl->x;
                 vel.y += slide.y;
                 vel.z += slide.z;
             }
         }
     } while (--passes != -1 && eps < remaining);
-    *pos = p;
+    *pos = *pe;
     if (normal)
         *normal = n;
     return hit;
