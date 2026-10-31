@@ -831,6 +831,51 @@ void objectCancelAllAlwaysDraw()
     listDestroy(&alwaysDrawList);
 }
 
+void objectRemoveQuotations(char *s)
+{
+    char buf[512];
+    if (*s == '"') {
+        strcpy(buf, s + 1);
+        if (strchr(buf, '"'))
+            *strchr(buf, '"') = 0;
+        strcpy(s, buf);
+    }
+}
+
+GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags)
+{
+    GameObject *obj = 0;
+    if (userCreateByNameFunction) {
+        obj = userCreateByNameFunction(name, pos, heading, tags);
+        if (obj)
+            obj->name = name;
+    }
+    return obj;
+}
+
+// Debug check that every object's grid node is a plausible pointer (RAM or scratchpad).
+#define VALIDPTR(p) (((unsigned)(p) - 0x100000 <= 0x7F00000) || ((unsigned)(p) - 0x70000000 < 0x4001))
+
+void objectCheckObject(GameObject *obj)
+{
+    if (!obj->list08.first)
+        __assert(D_00461E50, 0x676, D_00461E60, ra);
+    if (!VALIDPTR(obj->list08.first))
+        __assert(D_00461E50, 0x677, D_00461E78, ra);
+}
+
+#ifdef NONMATCHING
+// 10/15 aligned: retail copies the $ra register straight into `ra` (move v0,ra); __builtin_return_address(0) loads
+// the saved copy from the stack instead, and that load is scheduled differently. Reading $ra directly needs inline
+// asm, which is not allowed here.
+void objectCheck()
+{
+    ra = (int)__builtin_return_address(0);
+    objectIterateGrid(objectCheckObject);
+    objectIterateRunLists(objectCheckObject);
+}
+#endif
+
 void objectAddToDeleteList(GameObject *obj)
 {
     if (obj->list04.first)

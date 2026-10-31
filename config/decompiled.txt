@@ -786,6 +786,9 @@ padInitPadIndexMap__Fv                        src/main/stubs10.cpp
 worldRunWaterTask__Fv                         src/main/stubs10.cpp
 objectRemoveFromRunList__FP10GameObject       src/main/gameobject.cpp
 objectRemoveFromGrid__FP10GameObject          src/main/gameobject.cpp
+objectRemoveQuotations__FPc                   src/main/gameobject.cpp
+objectCreateByName__FPcG6Point3sPPc           src/main/gameobject.cpp
+objectCheckObject__FP10GameObject             src/main/gameobject.cpp
 objectIsOffGrid__FP10GameObject               src/main/gameobject.cpp
 objectUpdateInGrid__FP10GameObject            src/main/gameobject.cpp
 objectAddToGrid__FP10GameObject               src/main/gameobject.cpp

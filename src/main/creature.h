@@ -88,7 +88,7 @@ public:
     char c29;                   // 0x29
     struct ObjectLink *f2C;     // 0x2C: a pointer to some other struct (type not identified yet)
     float f30;                  // 0x30
-    GameObject *f34;            // 0x34: another object
+    char *name;                 // 0x34: the name objectCreateByName gave it (a pointer, as the clones' copy shows)
     short heading;              // 0x38
     float f3C;                  // 0x3C
     float f40;                  // 0x40

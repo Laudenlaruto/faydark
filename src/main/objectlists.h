@@ -12,5 +12,14 @@ extern ListHead mediumRunList[15];
 extern int slowListCycle;
 extern int mediumListCycle;
 extern int objectIgnoreFlags;
+extern int ra;                          // return address of the last objectCheck call, for __assert
+extern GameObject *(*userCreateByNameFunction)(char *, Point3, short, char **);
+extern const char D_00461E50[];         // "object.cc"
+extern const char D_00461E60[];         // "o->gridReference.next"
+extern const char D_00461E78[];         // "VALIDPTR(o->gridReference.next)"
+void __assert(const char *file, unsigned line, const char *expr, int ra);
+void objectIterateGrid(void (*f)(GameObject *));
+extern "C" char *strchr(const char *, int);
+extern "C" char *strcpy(char *, const char *);
 
 #endif
