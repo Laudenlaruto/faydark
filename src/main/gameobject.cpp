@@ -983,7 +983,6 @@ int objectFindTagInt(char **tags, char *key, int index)
 // objectFindInBox: 72/137 aligned, same size. The loops, clamps and float tests are retail's (the comparisons need the
 // `if (a < b) continue` form); what is left is the register numbering of the row/column/count variables (retail
 // numbers them one higher from t3 on).
-// objectGetListInRadius: 70/91, 0x18 bytes shorter: retail builds the two corners of the box in another order.
 // Collects (up to max - 1 of) the grid objects whose bounding box touches the box lo..hi into `out`, zero-terminated.
 // The cells searched are widened by 96 units on every side.
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max)
@@ -1023,17 +1022,27 @@ done:
     out[n] = 0;
 }
 
+#endif
+
 // Links into `list` the objects whose centre is closer to pos than radius + their radius.
 void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *list)
 {
     Point3 lo, hi;
     GameObject *found[512];
-    lo.x = pos.x - radius;
-    lo.y = pos.y - radius;
-    lo.z = pos.z - radius;
-    hi.x = pos.x + radius;
-    hi.y = pos.y + radius;
-    hi.z = pos.z + radius;
+    float lx = pos.x - radius;
+    float ly = pos.y - radius;
+    float lz = pos.z - radius;
+    Point3 *plo = &lo;
+    plo->x = lx;
+    lo.y = ly;
+    float hx = pos.x + radius;
+    float hy = pos.y + radius;
+    float hz = pos.z + radius;
+    lo.z = lz;
+    Point3 *phi = &hi;
+    phi->x = hx;
+    hi.y = hy;
+    hi.z = hz;
     objectFindInBox(lo, hi, found, 512);
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
@@ -1044,6 +1053,7 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
     }
 }
 
+#ifdef NONMATCHING
 // objectRadialDamage: 69/135 aligned, 0x40 bytes smaller (the stack layout, the clamp operations (max via branch,
 // min via min.s) and the constants are retail's): retail keeps the base of `found` in s6 and indexes it with a byte
 // offset, converts maxDamage to float up front, and orders the box set-up differently; ours folds all of that.
