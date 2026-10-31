@@ -1280,11 +1280,22 @@ void objectDoMyActions(GameObject *obj, int immediate)
     currentRunningObject = 0;
 }
 
-// 103/109 aligned, 12 bytes shorter: retail stores slowListCycle twice (after the increment and after the wrap to 0;
-// the first store is dead in our compile) and keeps its address in a0 for both.
+// 104/109 aligned, same size: retail inlines objectAddToSlowRunList (the body as a static inline here gives the double
+// store of slowListCycle); what is left is that ours hoists the address of slowRunList into a3 above the call
+// arguments while retail forms it with `lui/addiu at; addu` after the cycle update (see objectAddToMediumRunList).
 // Decides whether the object is within `radius` (flag 0x80000: always 0xABE0) of the view, from the camera centre or
 // from any of the visibility points, and moves it between the run list and the slow run lists when that changed.
 // Returns the new state (1 = active).
+static inline void addToSlowRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    slowListCycle++;
+    if (slowListCycle >= 60)
+        slowListCycle = 0;
+    listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
+}
+
 int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
 {
     int active = 0;
@@ -1306,11 +1317,7 @@ int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
                 listRemove(obj->list04.first);
             listOnewayLink(&runList, &obj->list04, obj);
         } else {
-            if (obj->list04.first)
-                listRemove(obj->list04.first);
-            if (++slowListCycle >= 60)
-                slowListCycle = 0;
-            listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
+            addToSlowRunList(obj);
         }
     }
     return active;
