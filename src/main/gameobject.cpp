@@ -356,8 +356,8 @@ void netDisconnectPlayer(int i)
 {
     if (i >= nmPartners)
         return;
-    char *flag = &partners[i].disconnected;
-    *flag = 1;
+    NetPartner *p = partners + i;
+    p->disconnected = 1;
 }
 
 void netDisconnect()
@@ -699,3 +699,49 @@ void netFree(bool downInterface)
     }
     nmPartners = 0;
 }
+
+#ifdef NONMATCHING
+// 382/391 aligned, 8 bytes shorter than retail: the first statements are scheduled differently (retail loads the 1 for
+// the frame counters into one register and the one for netInitState into another, after the memset argument setup)
+// and the first store group is ordered differently; found no source order that gives retail's.
+// Resets the network state (frame counters, pad state, the four compression states) and brings the library up.
+void netInit()
+{
+    if (netInitState)
+        return;
+    trueNetFrameNm = localNetFrameNm = localNetSentFrameNm = 1;
+    netInitState = 1;
+    totallyDisconnected = 0;
+    netTrouble = 0;
+    netKickedOut = 0;
+    memset(netCameraYaw, 0, 8);
+    memset(padBlank, 0, 0x30);
+    memset(netLocalPadState, 0, 0x20);
+    localPredictedPlayer = 0;
+    logChecksum = 0;
+    compImmediateCompressor = CCompress();
+    compImmediateDecompressor = CDecompress();
+    compLocalCompressor = CCompress();
+    compLocalDecompressor = CDecompress();
+    memset(&kickState, 0, 8);
+    msgBufferSent = 0;
+    derivedFrameNm = -10;
+    sentStatePacketFrameNm = 0;
+    memset(localPlayerPadState, 0, 8);
+    noAdvanceTime = 0;
+    int ifid = -1000;
+    currentTime = 0;
+    lastPingTime = 0;
+    isModem = 0;
+    sceSifMInitRpc(0);
+    sceLibnetInitialize(cd_004F3E90, 0x800, 0x2000, 0x20);
+    if (ifid == -1000) {
+        if (sceInetGetInterfaceList(cd_004F3E90, g_net_buf, &ifid, 1) != 1)
+            ifid = -100;
+    }
+    if (ifid != -100)
+        sceInetInterfaceControl(cd_004F3E90, g_net_buf, ifid, 9, myaddr, 16);
+    if (sceSifSearchModuleByName(D_00460A48) >= 0)
+        isModem = 1;
+}
+#endif

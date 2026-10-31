@@ -168,6 +168,31 @@ void receiveControlPacket(int *, int, bool);
 extern "C" int sceInetRecvFrom(char *, char *, int, void *, int, int *, void *, void *, int);
 void receivePackets();
 void netFree(bool downInterface);
+void netInit();
+
+// The decompressor keeps the same state as the compressor.
+class CDecompress : public CCompress {
+};
+
+extern CCompress compImmediateCompressor;
+extern CDecompress compImmediateDecompressor;
+extern CCompress compLocalCompressor;
+extern CDecompress compLocalDecompressor;
+extern int localNetSentFrameNm;
+extern int netTrouble;
+extern int logChecksum;
+extern int msgBufferSent;
+extern int currentTime;
+extern int lastPingTime;
+extern char isModem;
+extern char netLocalPadState[0x20];
+extern char localPlayerPadState[8];
+extern const char D_00460A48[];     // "INET_SPEED_UART_driver"
+extern "C" void sceSifMInitRpc(int);
+extern "C" int sceSifSearchModuleByName(const char *);
+extern "C" int sceLibnetInitialize(char *, int, int, int);
+extern "C" int sceInetGetInterfaceList(char *, char *, int *, int);
+extern "C" int sceInetInterfaceControl(char *, char *, int, int, unsigned char *, int);
 extern char netInitState;
 extern char netInterfaceIsUp;
 extern char netNmPartners;
