@@ -25,6 +25,8 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+extern int lastNmBlocksFree;
+extern int objectKillingEveryone;
 extern char objectVisCount;
 extern Point3 objectVisPoints[];
 extern char objectVisUseCamCenter;

@@ -968,6 +968,51 @@ int objectFindTagInt(char **tags, char *key, int index)
 }
 
 #ifdef NONMATCHING
+// Deletes every object (delete list, both grids, off-grid list) and empties the name hash tables. Same nested-loop
+// v0/v1 difference as objectIterateGrid below.
+void objectClear()
+{
+    int x, y;
+    lastNmBlocksFree = 100000;
+    objectKillingEveryone = 1;
+    slowListCycle = 0;
+    mediumListCycle = 0;
+    for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
+        GameObject *o = (GameObject *)it.back->object;
+        if (o)
+            delete o;
+    }
+    for (y = 0; y < 120; y++) {
+        for (x = 0; x < 120; x++) {
+            for (ListSafeIterator it(&objectGrid[y][x], 0); it.back; it.next()) {
+                GameObject *o = (GameObject *)it.back->object;
+                if (o)
+                    delete o;
+            }
+        }
+    }
+    for (y = 0; y < 120; y++) {
+        for (x = 0; x < 120; x++) {
+            for (ListSafeIterator it(&ghostObjectGrid[y][x], 0); it.back; it.next()) {
+                GameObject *o = (GameObject *)it.back->object;
+                if (o)
+                    delete o;
+            }
+        }
+    }
+    for (ListSafeIterator it(&offTheGrid_00486890, 0); it.back; it.next()) {
+        GameObject *o = (GameObject *)it.back->object;
+        if (o)
+            delete o;
+    }
+    objectStrings = 0;
+    for (int i = 0; i < 512; i++) {
+        stringHash[i] = 0;
+        objectHash[i] = 0;
+    }
+    objectKillingEveryone = 0;
+}
+
 // objectIterateGrid / objectIterateRunLists: 100/106 and 76/82 aligned, same size. Only the loops inside another loop
 // differ: retail keeps the iterator's `back` in v1 for the loop test and the next object load, ours loads it in v0
 // and copies it (the last, unnested loop of objectIterateGrid matches).
