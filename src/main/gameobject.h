@@ -827,7 +827,7 @@ public:
 extern ListHead objectGrid[120][120];
 extern ListHead ghostObjectGrid[120][120];
 extern GameObject *objectHash[512];
-extern GameObject *stringHash[512];
+extern char *stringHash[512];
 extern ListHead offTheGrid_00486890;
 extern int objectStrings;
 extern const char _ctype_[];

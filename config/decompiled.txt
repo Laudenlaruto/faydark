@@ -787,6 +787,8 @@ worldRunWaterTask__Fv                         src/main/stubs10.cpp
 objectRemoveFromRunList__FP10GameObject       src/main/gameobject.cpp
 objectRemoveFromGrid__FP10GameObject          src/main/gameobject.cpp
 objectRemoveQuotations__FPc                   src/main/gameobject.cpp
+objectAddString__FPcP10GameObject             src/main/gameobject.cpp
+objectFindObject__FPcPP10GameObjecti          src/main/gameobject.cpp
 findTagString__10GameObjectPci                src/main/gameobject.cpp
 findTagInt__10GameObjectPci                   src/main/gameobject.cpp
 findTagFloat__10GameObjectPci                 src/main/gameobject.cpp

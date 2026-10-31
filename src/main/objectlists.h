@@ -25,6 +25,10 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+extern char *poolStart;
+extern char *poolEnd;
+extern "C" int strcmp(const char *, const char *);
+extern "C" int strcasecmp(const char *, const char *);
 extern "C" char *strchr(const char *, int);
 extern "C" char *strcpy(char *, const char *);
 

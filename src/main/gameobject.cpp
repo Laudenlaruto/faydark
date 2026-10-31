@@ -967,6 +967,92 @@ int objectFindTagInt(char **tags, char *key, int index)
     return 0;
 }
 
+#ifdef NONMATCHING
+// Same size, all instructions right, but the registers of `p` and `s` are swapped (retail: p in s0, s in s1) and the
+// instruction schedule follows; found no source form that swaps them.
+// The save string pool holds [length][text\0] records; returns the offset of the text, adding the string if absent.
+int objectSaveAddToStringPool(const char *s)
+{
+    char *p = poolStart;
+    if (!p || !s)
+        return 0;
+    while (p != poolEnd) {
+        char len = *p;
+        p++;
+        if (*p == *s && strcmp(p, s) == 0)
+            return p - poolStart;
+        p += len + 1;
+    }
+    int n = strlen(s);
+    *p = n;
+    p++;
+    strcpy(p, s);
+    poolEnd = poolEnd + n + 2;
+    return p - poolStart;
+}
+#endif
+
+// Registers `obj` under `name` (quotes stripped in place) in the hash tables: a slot is free when it has no name,
+// or has the same name and no object left.
+void objectAddString(char *name, GameObject *obj)
+{
+    char buf[512];
+    if (*name == '"') {
+        strcpy(buf, name + 1);
+        if (strchr(buf, '"'))
+            *strchr(buf, '"') = 0;
+        strcpy(name, buf);
+    }
+    objectStrings++;
+    int len = strlen(name);
+    int h = 0;
+    for (int i = 0; i < len; i++) {
+        int c = name[i];
+        if (isupper(c))
+            c += 32;
+        h += c;
+        h += h << 10;
+        h ^= h >> 6;
+    }
+    h += h << 3;
+    h ^= h >> 11;
+    int idx = h & 0x1ff;
+    char *s;
+    while ((s = stringHash[idx]) && (objectHash[idx] || strcasecmp(s, name) != 0))
+        idx = (idx + 1) & 0x1ff;
+    stringHash[idx] = name;
+    objectHash[idx] = obj;
+}
+
+// Collects (up to max - 1 of) the objects registered under `name` into `out`, zero-terminated. The names live in an
+// open-addressed hash table (stringHash) that parallels objectHash.
+void objectFindObject(char *name, GameObject **out, int max)
+{
+    int n = 0;
+    int len = strlen(name);
+    int h = 0;
+    for (int i = 0; i < len; i++) {
+        int c = name[i];
+        if (isupper(c))
+            c += 32;
+        h += c;
+        h += h << 10;
+        h ^= h >> 6;
+    }
+    h += h << 3;
+    h ^= h >> 11;
+    int idx = h & 0x1ff;
+    while (stringHash[idx]) {
+        if (strcasecmp(name, stringHash[idx]) == 0 && objectHash[idx]) {
+            out[n++] = objectHash[idx];
+            if (n == max - 1)
+                break;
+        }
+        idx = (idx + 1) & 0x1ff;
+    }
+    out[n] = 0;
+}
+
 void objectRemoveQuotations(char *s)
 {
     char buf[512];
