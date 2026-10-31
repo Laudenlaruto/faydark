@@ -1229,6 +1229,45 @@ int objectSaveAddToStringPool(const char *s)
 #endif
 
 #ifdef NONMATCHING
+// objectDoMyActions: retail inlines the "action" tag lookup (the key is a writable global buffer, lower-cased in place)
+// and runs each action script, or, when `immediate` is 0, the script "not<action>"; the loop shape below is the
+// lookup written out by hand, see the progress log (2026-10-31) on inlining.
+void objectDoMyActions(GameObject *obj, int immediate)
+{
+    char buf[160];
+    int n = 0;
+    currentRunningObject = obj;
+    for (;;) {
+        char *action;
+        int k = n;
+        if (!obj->tags)
+            goto none;
+        LOWER_KEY(D_00483AF0);
+        if (*obj->tags) {
+            for (int i = 0; obj->tags[i]; i++) {
+                if (strncmp(obj->tags[i], D_00483AF0, 6) == 0 && obj->tags[i][6] == '=' && k-- == 0) {
+                    action = obj->tags[i] + 7;
+                    goto found;
+                }
+            }
+        }
+    none:
+        action = 0;
+    found:
+        if (!action)
+            break;
+        if (immediate) {
+            n++;
+            scriptStart(action);
+        } else {
+            sprintf(buf, D_00483AF8, action);
+            scriptStart(buf);
+            n++;
+        }
+    }
+    currentRunningObject = 0;
+}
+
 // 103/109 aligned, 12 bytes shorter: retail stores slowListCycle twice (after the increment and after the wrap to 0;
 // the first store is dead in our compile) and keeps its address in a0 for both.
 // Decides whether the object is within `radius` (flag 0x80000: always 0xABE0) of the view, from the camera centre or
