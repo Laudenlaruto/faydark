@@ -2,6 +2,37 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-10-31 (run 20): GameObject (net tail) and GameObject_2 (wip): 1103 -> 1122 listed
+- All n8n candidates and permuter-farm `clean` results were already applied. The leftovers patch only held
+  `PushPhysicsProp::clone` (121/143 aligned, pointer/int mix of 0xF4..0x118 not found; kept as a NONMATCHING draft).
+- GameObject unit: `netFree` matches (a `CCompress()` temporary assigned to `partners[i].comp0/comp1`; `CCompress` is a
+  0x4C-byte class in net.h whose constructor clears 16 bytes at 0x40 and sets four scales of 128.0f, `NetPartner` has
+  `comp0` at 0x10 and `comp1` at 0x60). Drafts: `receivePackets` (121/199; retail recomputes `(sp+0x1F)&-16` and the
+  socket address at the loop end, tests isLocal/disconnected byte-wise and keeps the loaded `disconnected` byte as the
+  max() operand), `netInit` (382/391, 8 bytes off, first store group ordered differently). Not attempted:
+  `netStartNetworkGameFrame/Init` (local const arrays of strings, a 7-byte levelName copy, unknown packet layout),
+  `analCompress/analDecompress` (dynamic stack arrays), `showNetPlayerStatus`. The unit stays `wip` for those.
+- GameObject_2 (continues src/main/gameobject.cpp): 18 functions matched: objectRemoveFromGrid, objectIsOffGrid,
+  objectUpdateInGrid, objectAddToGrid, objectCancelAllAlwaysDraw, objectAddToDeleteList, objectAddToRunList,
+  objectAddToSlowRunList, objectProcessDeleteList, objectRemoveQuotations, objectCreateByName, objectCheckObject,
+  objectFindObject, objectAddString, GameObject::findTagString/Int/Float, setResource, objectFindTagString/Int
+  (plus objectAlwaysDraw and objectRemoveFromRunList moved out of stubs13/stubs10).
+  Drafts: objectAddToMediumRunList (symbol address form), objectCheck (needs `$ra` read directly), removeTag (three
+  induction variables), objectIterateGrid/RunLists (100/106, 76/82: only nested loops differ in v0/v1), objectActiveProcessing
+  (103/109: retail stores slowListCycle twice), objectSaveAddToStringPool (registers of p/s swapped).
+- Real field names: `GameObject::tags` (0x2C, `char **`), `GameObject::name` (0x34, `char *`); the grid and list heads are
+  `ListHead` (gameobject.h, objectlists.h); `stringHash` is `char *[512]`.
+- **Lessons.** (1) Tag lookups: the tag-array index form `tags[i]` matches the member functions *and* the free
+  functions (a moving `tags++` pointer does not). (2) `*p = isupper(c) ? c + 32 : c` becomes branches; the retail
+  `movn` form is `int d = c; if (isupper(c)) d = c + 32; *p = d;` with `int c = *p`. (3) `while (s = tab[i], cond)` loop
+  form for open-addressed probing matches objectAddString, `for(;;){...continue}` does not. (4) Adding externs/types
+  to a header that gameobject.cpp includes can flip unrelated gp-relative functions (netGetLocalObject,
+  netDisconnectPlayer): keep new GameObject_2 declarations in objectlists.h (included after the net functions) and
+  write netDisconnectPlayer as `NetPartner *p = partners + i`. (5) Retail's `objectCheck` copies `$ra` into a global
+  for `__assert`; `__builtin_return_address(0)` does not give the same code.
+- Next: finish GameObject_2 (objectFindEmptySpot, objectRadialDamage, objectClear, GameObject ctor/dtor, genericMove,
+  drawObjectsTask/runObjectsTask, objGet, save data functions) and retry the drafts above.
+
 ## 2026-10-30 (run 19): GameObject (wip): 11 more clone() matches (1090 -> 1101 listed), Creature layout
 - Matched `clone()`: WeaponRack, Gold, Chest, Savepoint, AnimatedMissile, JumpGate, LightEffect, Sparks, IceBall, Root
   (and the 38 n8n candidates in build/candidates were all integrated already).
