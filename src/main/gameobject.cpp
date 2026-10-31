@@ -831,6 +831,142 @@ void objectCancelAllAlwaysDraw()
     listDestroy(&alwaysDrawList);
 }
 
+// The tag lookups lower-case the key in place, then walk the "key=value" strings looking for the index-th one that
+// starts with the key followed by '='.
+#define LOWER_KEY(key) \
+    for (char *p_ = (key); *p_; p_++) { \
+        int c_ = *p_; \
+        int d_ = c_; \
+        if (isupper(c_)) \
+            d_ = c_ + 32; \
+        *p_ = d_; \
+    }
+
+char *GameObject::findTagString(char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return v + 1;
+        }
+    }
+    return 0;
+}
+
+// The resource map's first entry names the lump and remembers (in `anim`) the resourceFrame it was resolved in; the
+// others are resolved to their animations once per frame counter.
+void GameObject::setResource(resourceMap *map)
+{
+    resources = map;
+    if (!map)
+        return;
+    if ((int)map->anim != resourceFrame) {
+        int i = 1;
+        if (map[1].id) {
+            do {
+                resources[i].anim = (AnimData *)lumpFindResource((char *)resources[0].id, (char *)resources[i].id);
+                i++;
+            } while (resources[i].id);
+        }
+        resources->anim = (AnimData *)resourceFrame;
+    }
+}
+
+int GameObject::findTagInt(char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atoi(v + 1);
+        }
+    }
+    return 0;
+}
+
+float GameObject::findTagFloat(char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atof(v + 1);
+        }
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 45/80 aligned, 0x28 bytes shorter: retail keeps three induction variables over the tag list (the element index
+// for the shift loop, the offset of the current element and of the next one, which it advances before the test), the
+// plain index loop here makes one.
+// Takes the first "key=value" string for `key` out of the list.
+void GameObject::removeTag(char *key)
+{
+    if (!tags)
+        return;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0 && tags[i][len] == '=') {
+            char **p = &tags[i];
+            char *next;
+            do {
+                next = p[1];
+                *p = next;
+                p++;
+            } while (next);
+            return;
+        }
+    }
+}
+#endif
+
+char *objectFindTagString(char **tags, char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return v + 1;
+        }
+    }
+    return 0;
+}
+
+int objectFindTagInt(char **tags, char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atoi(v + 1);
+        }
+    }
+    return 0;
+}
+
 void objectRemoveQuotations(char *s)
 {
     char buf[512];

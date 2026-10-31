@@ -19,6 +19,12 @@ extern const char D_00461E60[];         // "o->gridReference.next"
 extern const char D_00461E78[];         // "VALIDPTR(o->gridReference.next)"
 void __assert(const char *file, unsigned line, const char *expr, int ra);
 void objectIterateGrid(void (*f)(GameObject *));
+extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" unsigned int strlen(const char *);
+extern "C" int atoi(const char *);
+extern "C" double atof(const char *);
+extern const char _ctype_[];
+#define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
 extern "C" char *strchr(const char *, int);
 extern "C" char *strcpy(char *, const char *);
 

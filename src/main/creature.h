@@ -86,7 +86,7 @@ public:
     resourceMap *resources;     // 0x24
     char c28;                   // 0x28
     char c29;                   // 0x29
-    struct ObjectLink *f2C;     // 0x2C: a pointer to some other struct (type not identified yet)
+    char **tags;                // 0x2C: "key=value" strings, null-terminated (a pointer, as the clones' copy shows)
     float f30;                  // 0x30
     char *name;                 // 0x34: the name objectCreateByName gave it (a pointer, as the clones' copy shows)
     short heading;              // 0x38
@@ -132,6 +132,8 @@ public:
     char *findTagString(char *key, int index);
     int findTagInt(char *key, int def);
     float findTagFloat(char *key, int def);
+    void removeTag(char *key);
+    void setResource(resourceMap *map);
 };
 
 
