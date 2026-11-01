@@ -661,6 +661,8 @@ public:
     Prop(Point3, short, char **);
     void init(int c);
     void msg_draw();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class ParticleProp : public Prop {
@@ -702,6 +704,8 @@ class ItemProp : public Prop {
 public:
     item::description contents;     // 0x148
     GameObject *clone();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
 };

@@ -1157,6 +1157,8 @@ __4PropG6Point3sPPc                              src/main/prop.cpp
 msg_draw__4Prop                                  src/main/prop.cpp
 getWaveletMat__9WaveMakerifP8Matrix33            src/main/prop.cpp
 objectFindAnimation__FP10GameObjectPc            src/main/prop.cpp
+msg_save__8ItemPropPc                            src/main/prop.cpp
+msg_load__8ItemPropPc                            src/main/prop.cpp
 draw__15AnimatedMissileP12_modelHeaderP8_texturef src/main/prop.cpp
 __12CosmeticPropG6Point3s                        src/main/prop.cpp
 __12CosmeticPropG6Point3siiiPcN26                src/main/prop.cpp

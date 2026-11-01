@@ -529,6 +529,32 @@ int ItemProp::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
+// The item is saved packed, followed by the Prop's own data.
+int ItemProp::msg_save(char *buf)
+{
+    char *start = buf;
+    item::pack(&contents);
+    *(item::description *)buf = contents;
+    buf += sizeof(item::description);
+    item::unpack(&contents);
+    buf += Prop::msg_save(buf);
+    return buf - start;
+}
+
+int ItemProp::msg_load(char *buf)
+{
+    char *start = buf;
+    flags = (flags | 0x100000) & ~0x800;
+    contents = *(item::description *)buf;
+    buf += sizeof(item::description);
+    item::unpack(&contents);
+    buf += Prop::msg_load(buf);
+    if (contents.flags & 0x8000000000LL)
+        flags &= ~0x3000;
+    matMakeTransYaw(&f110, pos, heading + 0x4000);
+    return buf - start;
+}
+
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)
 {
