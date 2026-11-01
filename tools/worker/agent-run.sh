@@ -35,6 +35,9 @@ UNTIL="$ROOT/build/.agent.limited-until"   # epoch seconds
 REASON="$ROOT/build/.agent.limited-reason"
 CAPPED="$ROOT/build/.agent.capped"          # written by session_watch.py
 LEFTOVERS="$ROOT/build/agent-leftovers"     # patches of unverified work from interrupted runs
+# what the agent (and the post-run import, which updates the README count) may change; a change left anywhere
+# else would make every later pull fail
+AGENT_PATHS="src config docs README.md"
 CONTAINER=faydark-agent-run
 cd "$ROOT" || exit 1
 
@@ -163,14 +166,14 @@ one_run() {
     python3 tools/upstream_candidates.py build/upstream ||
       echo "post-agent candidate manifest refresh failed"
   fi
-  if [ -n "$(git status --porcelain -- src config docs)" ]; then
+  if [ -n "$(git status --porcelain -- $AGENT_PATHS)" ]; then
     # Interrupted run (usage limit, timeout...): keep its work if it verifies.
     echo "uncommitted changes left by the agent:"; git status --short
     if docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" --user "$(id -u):$(id -g)" \
          -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" faydark-worker sh -c \
          '.venv/bin/python tools/fence_unlisted.py && .venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja 2>&1 | tail -1' \
          | grep -q '^OK:'; then
-      git add -A src config docs
+      git add -A $AGENT_PATHS
       git commit -q -m "Commit work the agent left uncommitted (build verified)
 
 Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build matches"
@@ -178,11 +181,11 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
       # keep them as a patch for the next run (which is told about it), then clean the tree
       mkdir -p "$LEFTOVERS"
       patch="$LEFTOVERS/$(basename "$LOG" .log).patch"
-      git add -A -N -- src config docs
-      git diff -- src config docs > "$patch"
+      git add -A -N -- $AGENT_PATHS
+      git diff -- $AGENT_PATHS > "$patch"
       git reset -q
-      git checkout -- src config docs
-      git clean -fdq -- src config docs
+      git checkout -- $AGENT_PATHS
+      git clean -fdq -- $AGENT_PATHS
       echo "build/agent-leftovers/$(basename "$patch")" > "$LEFTOVERS/LATEST"
       echo "leftovers did not verify; saved as $patch for the next run"
       docker run --rm --user "$(id -u):$(id -g)" -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" \
