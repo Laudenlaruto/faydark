@@ -662,6 +662,7 @@ public:
     Prop(Point3, _modelHeader *, _texture *, long, int, Matrix34 *);
     Prop(Point3, char *, char *, char *, long, int, Matrix34 *);
     Prop(Point3, char *, char *, char *, long, int);
+    Prop(Point3, _modelHeader *, _texture *, long, int);
     void init(int c);
     void msg_draw();
     int msg_save(char *buf);
