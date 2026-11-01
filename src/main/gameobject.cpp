@@ -1433,6 +1433,58 @@ struct SaveRecord {
 };
 
 #ifdef NONMATCHING
+// 26/124 identical, same size (0x1fc): retail keeps the scratch pointers (pool, data, &extra) and the constants in
+// s4..s8 and recomputes `poolEnd - poolStart` after the checks instead of keeping `used` in a register; ours spills the
+// data pointer (sq t2) and its frame is 16 bytes larger (0xdf30 vs 0xdf20).
+// Collects the save data of all objects (getDataForAllObjects, one pass at a time until everything fits the 51000
+// byte scratch buffer) and writes it after an 8-byte header, followed by the string pool. Returns the bytes used
+// (4-aligned), -1 when the data needs more passes than reported, -2 when it cannot fit.
+int objectGetSaveData(char *buf, int size)
+{
+    unsigned short count;
+    int lastPass;
+    int extra;
+    char pool[0x1390];
+    char data[0xCB20];
+    char *body = buf + 8;
+    int pass = -1;
+    int n;
+    int used;
+
+    for (;;) {
+        pass++;
+        poolStart = poolEnd = pool;
+        extra = 0;
+        lastPass = 0;
+        n = getDataForAllObjects(data, 0xCB20, (int *)&count, pass, &lastPass, &extra);
+        if (n == -1)
+            continue;
+        if (n > 0xCB20)
+            return -2;
+        used = poolEnd - poolStart;
+        if (used >= 5000)
+            return -2;
+        if (size < n + used + 8 && lastPass >= pass)
+            continue;
+        if (lastPass != 0 && pass >= lastPass)
+            return -1;
+        break;
+    }
+    memcpy(body, data, n);
+    memcpy(body + n, pool, used);
+    SaveHeader *h = (SaveHeader *)buf;
+    h->count = count;
+    h->flags = 1;
+    h->pool = n + 8;
+    poolStart = body + n;
+    poolEnd = poolStart + used;
+    while ((poolEnd - buf) & 3)
+        poolEnd++;
+    return poolEnd - buf;
+}
+#endif
+
+#ifdef NONMATCHING
 // 150/158 aligned, same size. What made the difference: objectCreateByName's body inlined (its by-value Point3 gives
 // retail's second 16-byte temporary), the `left` copy of the count (its own pseudo, lower priority than buf/next), the
 // loop condition reading rec->tags[i] while the body uses tags[i] (two separate induction variables, as retail), and

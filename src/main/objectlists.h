@@ -50,6 +50,7 @@ struct LightStart {                     // 0x0037F960 (0x24 bytes); objectPutSav
 extern LightStart lightStart;
 extern char *poolStart;
 extern char *poolEnd;
+int getDataForAllObjects(char *buf, int size, int *count, int pass, int *lastPass, int *extra);
 extern "C" int strcmp(const char *, const char *);
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" char *strchr(const char *, int);
