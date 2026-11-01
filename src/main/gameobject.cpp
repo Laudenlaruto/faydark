@@ -1504,6 +1504,58 @@ struct SaveRecord {
 };
 
 #ifdef NONMATCHING
+int objGet(GameObject *o, char *buf);   // writes the save record of one object, returns its size
+
+// getDataForAllObjects: 184/282 aligned, 0x2c bytes smaller than retail (0x468). Retail has the loop body three times
+// (the grid, the ghost grid and the objects off the grid, a macro here) and keeps size, the two counters, buf, the row
+// counter and the row offset in stack slots (sp60..sp7C) where ours uses registers; the cause is not found.
+// Writes the save records of the objects that pass `pass` (0 = all, n = every (n+1)th) into buf; returns the bytes used,
+// or -1 when the buffer is full (it keeps 0x200 bytes free). *count is the number of records, *lastPass the number of
+// objects counted and *extra the number skipped.
+#define GET_DATA_FOR_LIST(head)                                                                                       \
+    for (ListSafeIterator it(head, 0); it.back; it.next()) {                                                           \
+        GameObject *o = (GameObject *)it.back->object;                                                                 \
+        if (o->flags & 0x4000)                                                                                         \
+            continue;                                                                                                  \
+        if (userFilterFunction && userFilterFunction(o->name))                                                         \
+            continue;                                                                                                  \
+        int f = o->flags & 0x3000;                                                                                     \
+        if (f)                                                                                                         \
+            counted++;                                                                                                 \
+        if (pass == 0 || !f || counted % (pass + 1) == 0 || ((o->flags & 0x2000) && pass == 1)) {                      \
+            (*count)++;                                                                                                \
+            p += objGet(o, p);                                                                                         \
+            if (p - buf >= size - 0x200)                                                                               \
+                return -1;                                                                                             \
+        } else {                                                                                                       \
+            skipped++;                                                                                                 \
+        }                                                                                                              \
+    }
+
+int getDataForAllObjects(char *buf, int size, int *count, int pass, int *lastPass, int *extra)
+{
+    char *p = buf;
+    int counted = 0;
+    int skipped = 0;
+    *count = 0;
+    for (int y = 0; y < 120; y++) {
+        for (int x = 0; x < 120; x++) {
+            GET_DATA_FOR_LIST(&objectGrid[y][x])
+        }
+    }
+    for (int y = 0; y < 120; y++) {
+        for (int x = 0; x < 120; x++) {
+            GET_DATA_FOR_LIST(&ghostObjectGrid[y][x])
+        }
+    }
+    GET_DATA_FOR_LIST(&offTheGrid_00486890)
+    *lastPass = counted;
+    *extra = skipped;
+    return p - buf;
+}
+#endif
+
+#ifdef NONMATCHING
 // 26/124 identical, same size (0x1fc): retail keeps the scratch pointers (pool, data, &extra) and the constants in
 // s4..s8 and recomputes `poolEnd - poolStart` after the checks instead of keeping `used` in a register; ours spills the
 // data pointer (sq t2) and its frame is 16 bytes larger (0xdf30 vs 0xdf20).
