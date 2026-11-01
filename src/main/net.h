@@ -25,6 +25,25 @@ inline int netMinInt(int a, int b) { return a < b ? a : b; }
 inline int netMaxInt(int a, int b) { return a > b ? a : b; }
 inline int netClampInt(int v, int lo, int hi) { return netMinInt(hi, netMaxInt(lo, v)); }
 
+#ifdef NONMATCHING     // only used by the analDecompress draft; new identifiers here shift CSE hashing elsewhere
+// Bit stream read from big-endian 16-bit words (position in bits).
+class BitBufferReader {
+public:
+    unsigned short *data;       // 0x0
+    int pos;                    // 0x4: bit position
+
+    // The next n bits (n >= 1).
+    inline unsigned get(int n)
+    {
+        int idx = pos >> 4;
+        int sh = pos & 15;
+        pos += n;
+        unsigned w = (data[idx] << 16) | data[idx + 1];
+        return (w << sh) >> (32 - n);
+    }
+};
+#endif
+
 // Big-endian-style bit stream written as 16-bit words (position in bits).
 class BitBufferWriter {
 public:
@@ -200,6 +219,17 @@ void netInit();
 
 // The decompressor keeps the same state as the compressor.
 class CDecompress : public CCompress {
+#ifdef NONMATCHING
+public:
+    // Decoder state: the delta coder's (step, value) plus a smoothing filter's position and velocity.
+    struct analState {
+        int step;               // 0x0
+        int value;              // 0x4
+        float pos;              // 0x8
+        float vel;              // 0xC
+    };
+    void analDecompress(BitBufferReader *r, analState *s, unsigned char *out, int n, int pre);
+#endif
 };
 
 extern CCompress compImmediateCompressor;

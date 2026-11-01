@@ -1789,3 +1789,105 @@ void CCompress::analCompress(BitBufferWriter *w, analState *s, unsigned char *bu
             w->put(run, 3);
     }
 }
+
+// analDecompress's function-local `static short stepChange[2] = {-1, 2}` (see stepChange above).
+extern short stepChangeD[2] asm("stepChange.1987");
+
+#ifdef NONMATCHING
+// Reads the "nonzero" flags (bit 0 of each code) written by analCompress's first pass.
+static inline void analReadFlags(BitBufferReader *r, unsigned char *code, int total)
+{
+    int i = 0;
+    int mode = 0;
+    int seen = 0;
+
+    while (i < total) {
+        if (mode != 0) {
+            code[i] = r->get(1);
+            mode++;
+            if (code[i++])
+                seen = 1;
+            if (mode == 6) {
+                if (seen) {
+                    mode = 1;
+                    seen = 0;
+                } else {
+                    mode = 0;
+                }
+            }
+        } else {
+            int cnt = r->get(5);
+            for (int j = 0; j < cnt; j++)
+                code[i++] = 0;
+            if (i == total)
+                break;
+            if (cnt != 31) {
+                code[i++] = 1;
+                mode = 1;
+                seen = 0;
+            }
+        }
+    }
+
+}
+
+// Reads the sign bits (bit 1) of the flagged codes.
+static inline void analReadSigns(BitBufferReader *r, unsigned char *code, int total)
+{
+    int i = 0;
+    while (i < total && (unsigned char)(code[i] & 1) == 0)
+        i++;
+    if (i < total) {
+        int cur = r->get(1);
+        do {
+            int run = r->get(3);
+            if (run != 0) {
+                do {
+                    code[i++] |= cur << 1;
+                    while (i < total && (unsigned char)(code[i] & 1) == 0)
+                        i++;
+                } while (--run);
+            }
+            if (run != 7)
+                cur = !cur;
+        } while (i < total);
+    }
+}
+
+// 65/271 identical (115 aligned), 0x428 vs 0x44c bytes: the three passes have the right shape; retail keeps copies of the
+// n + pre bound in registers of their own and numbers the pass-1 locals (mode t4, seen t6, i t2) differently.
+// Inverse of analCompress, then a smoothing filter (10 passes per sample) on the reconstructed value.
+void CDecompress::analDecompress(BitBufferReader *r, analState *s, unsigned char *out, int n, int pre)
+{
+    static short stepTable[9] = {4, 6, 8, 12, 16, 24, 32, 48, 64};
+    int total = n + pre;
+    unsigned char code[total];
+    int i;
+
+    analReadFlags(r, code, total);
+    analReadSigns(r, code, total);
+    unsigned char *dst = out;
+    for (i = pre; i < n + pre; i++) {
+        unsigned char c = code[i];
+        int step = s->step;
+        int sz = stepTable[step];
+        unsigned char q = c & 1;
+        int v;
+        if ((c >> 1) & 1)
+            v = s->value - q * sz;
+        else
+            v = s->value + q * sz;
+        v = netMaxInt(0, netMinInt(255, v));
+        s->value = v;
+        s->step = netClampInt(step + stepChangeD[q], 0, 8);
+        float target = v;
+        for (int k = 0; k < 10; k++) {
+            float vel = s->vel;
+            s->pos += vel;
+            vel += (target - s->pos) * 0.05f;
+            s->vel = vel * (1.0f - sqrtf(0.2f));
+        }
+        *dst++ = netMinInt(netMaxInt((int)s->pos, 0), 255);
+    }
+}
+#endif
