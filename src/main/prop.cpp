@@ -182,6 +182,18 @@ Prop::Prop(Point3 at, int c) : GameObject(at, 0, 0)
     init(c);
 }
 
+#ifdef NONMATCHING
+// Matches (42/43 -> 43/43 with the two stores in this order) only when Prop::Prop(Point3, int) is an inline function:
+// retail's ParticleProp constructor has its body inlined (GameObject ctor, Prop vtable, init, own vtable). Retail also
+// has an out-of-line copy of that constructor (0x1547B8), which an inline function only gets when a caller is too
+// big to inline it (createByName, deferred), so this stays here until createByName is decompiled.
+ParticleProp::ParticleProp(Point3 at, int c) : Prop(at, c)
+{
+    flags |= 0x4002;
+    radius = 12.0f;
+}
+#endif
+
 // The character-lighting markers: placing one sets the global light the characters are lit with (lightStart) from
 // its position; the ambient and the first directional light take half of each coordinate as integers.
 charAmbient_Light::charAmbient_Light(Point3 at) : GameObject(at, 0, 0)
