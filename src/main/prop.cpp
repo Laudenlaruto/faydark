@@ -177,6 +177,37 @@ int CosmeticPropAnim::msg_load(char *buf)
     return buf - start;
 }
 
+Prop::Prop(Point3 at, int c) : GameObject(at, 0, 0)
+{
+    init(c);
+}
+
+// The character-lighting markers: placing one sets the global light the characters are lit with (lightStart) from
+// its position; the ambient and the first directional light take half of each coordinate as integers.
+charAmbient_Light::charAmbient_Light(Point3 at) : GameObject(at, 0, 0)
+{
+    flags |= 3;
+    lightStart.a = (int)(pos.x * 0.5f);
+    lightStart.b = (int)(pos.y * 0.5f);
+    lightStart.c = (int)(pos.z * 0.5f);
+}
+
+charDirectional_Light::charDirectional_Light(Point3 at) : GameObject(at, 0, 0)
+{
+    flags |= 3;
+    lightStart.d = (int)(pos.x * 0.5f);
+    lightStart.e = (int)(pos.y * 0.5f);
+    lightStart.f = (int)(pos.z * 0.5f);
+}
+
+charDirectional_LightD::charDirectional_LightD(Point3 at) : GameObject(at, 0, 0)
+{
+    flags |= 3;
+    lightStart.g = pos.x;
+    lightStart.h = pos.y;
+    lightStart.i = pos.z;
+}
+
 // Draws the model at the prop's position, turned a quarter (heading + 0x4000); f58/f5C are its model and texture.
 void CosmeticProp::msg_draw()
 {

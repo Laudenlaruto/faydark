@@ -19,16 +19,25 @@ public:
 class charAmbient_Light : public GameObject {
 public:
     GameObject *clone();
+#ifdef PROP_UNIT   // see Gold
+    charAmbient_Light(Point3 pos);
+#endif
 };
 
 class charDirectional_Light : public GameObject {
 public:
     GameObject *clone();
+#ifdef PROP_UNIT
+    charDirectional_Light(Point3 pos);
+#endif
 };
 
 class charDirectional_LightD : public GameObject {
 public:
     GameObject *clone();
+#ifdef PROP_UNIT
+    charDirectional_LightD(Point3 pos);
+#endif
 };
 
 class PokeReflector : public GameObject {
@@ -625,6 +634,9 @@ public:
     Matrix34 f110;
     unsigned short f140;
     GameObject *clone();
+    Prop();                // not defined; the subclasses' implicit constructors need one
+    Prop(Point3 pos, int c);
+    void init(int c);
 };
 
 class ParticleProp : public Prop {

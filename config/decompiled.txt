@@ -1143,3 +1143,7 @@ msg_load__16CosmeticPropAnimPc                 src/main/prop.cpp
 msg_draw__12CosmeticProp                       src/main/prop.cpp
 msg_draw__16CosmeticPropAnim                   src/main/prop.cpp
 msg_draw__13UserParamProp                      src/main/prop.cpp
+__4PropG6Point3i                               src/main/prop.cpp
+__17charAmbient_LightG6Point3                  src/main/prop.cpp
+__21charDirectional_LightG6Point3              src/main/prop.cpp
+__22charDirectional_LightDG6Point3              src/main/prop.cpp
