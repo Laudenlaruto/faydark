@@ -627,7 +627,8 @@ public:
     char fA4[64];
     long long fE8;
     Point3 fF0;
-    Point3 fFC;
+    Point2 fFC;
+    int f104;
     float f108;
     unsigned short f10C;
     unsigned short f10E;
