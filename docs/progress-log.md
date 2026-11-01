@@ -2,7 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1169 listed
+## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1170 listed
+- Also `UserParamProp::UserParamProp(Point3, short, char**)` (192 instructions, matched at the third try: the
+  `char[0x80]` buffers must be declared model, texture, lump to get retail's stack slots; the `char **tags` argument
+  is passed on to `GameObject` unchanged; `AnimationState8`'s inline constructor gives the `sb 8,5`).
 - Later in the run: `ItemProp::ItemProp(Point3, description*, int)` (the 6-argument `Prop` constructor is an
   out-of-line call there, so `Prop(Point3, char*, char*, char*, long, int)` is a normal function) and
   `WaveMaker::doWaveletReflection` (`seed` draws as a macro, `float zero` for the 0.0f life argument, `vel` declared
