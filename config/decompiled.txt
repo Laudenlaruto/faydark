@@ -1128,3 +1128,5 @@ msg_run__3Cat                                  src/main/cat.cpp
 setState__3Cati                                src/main/cat.cpp
 objectAddToMediumRunList__FP10GameObject         src/main/gameobject.cpp
 analCompress__9CCompressP15BitBufferWriterPQ29CCompress9analStatePUci src/main/gameobject.cpp
+__4GoldG6Point3i                               src/main/prop.cpp
+msg_collision__4GoldP10GameObject              src/main/prop.cpp

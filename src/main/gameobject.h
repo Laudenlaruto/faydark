@@ -814,13 +814,17 @@ class Gold : public GameObject {
 public:
     Gold(Point3 pos, int amount);
 
-    unsigned char f4C;
-    int f50;
+    char f4C;              // 0x4C: the coin has landed (its drop animation finished)
+    int f50;               // 0x50: frameNm when it was created
     int f54;
     AnimationState anim;   // 0x58
     int amount;            // 0x80
     Point3 f84[5];
     GameObject *clone();
+#ifdef PROP_UNIT   // only src/main/prop.cpp: declaring these for gameobject.cpp too flips its fragile functions
+    void msg_run();
+    void msg_collision(GameObject *other);
+#endif
 };
 
 // Spatial grids and name hashes of the object system.
