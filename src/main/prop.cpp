@@ -430,6 +430,41 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
         flags |= 0x1000;
 }
 
+// The model and texture come from a lump by name; it starts at a random heading, and its centre is taken from the
+// model's bounding box (bit 2 of `props` moves the prop so that its centre sits at the given point).
+Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawFlags, int props) : GameObject(at, 0, 0)
+{
+    strcpy(f54, lump);
+    strcpy(f64, modelName);
+    strcpy(fA4, textureName);
+    f4C = (int)lumpFindResource(f54, f64);
+    f50 = (int)lumpFindResource(f54, fA4);
+    fE8 = drawFlags;
+    seed = seed * 0x19660D + 0x3C6EF35F;
+    float zero = 0.0f;
+    fFC.y = zero;
+    fFC.x = zero;
+    f30 = zero;
+    f10C = 0;
+    heading = seed >> 16;
+    int minX, minY, minZ, maxX, maxY, maxZ;
+    modelGetBoundingBox((_modelHeader *)f4C, drawFlags, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
+    float cx = (minX + maxX) >> 1;
+    float cy = (minY + maxY) >> 1;
+    float cz = (minZ + maxZ) >> 1;
+    fF0.z = cz;
+    fF0.x = cx;
+    fF0.y = cy;
+    f108 = cz - (float)minZ;
+    if (props & 4) {
+        pos.x += cx;
+        pos.y += cy;
+        pos.z += cz;
+        objectUpdateInGrid(this);
+    }
+    init(props);
+}
+
 #ifdef NONMATCHING
 // Matches (42/43 -> 43/43 with the two stores in this order) only when Prop::Prop(Point3, int) is an inline function:
 // retail's ParticleProp constructor has its body inlined (GameObject ctor, Prop vtable, init, own vtable). Retail also
