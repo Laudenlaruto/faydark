@@ -115,6 +115,11 @@ def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
     return "\n".join(out) + "\n"
 
 
+def refs_to_pointers(text: str) -> str:
+    """C++ references (`CCompress &c`, `const Point3 &`) as pointers: the C parser only needs the types."""
+    return re.sub(r"(?<=[\w>])\s*&(?!&)(?=\s*(?:\w|[,)]))", " *", text)
+
+
 def c_declarations(headers) -> str:
     """A C-parsable approximation of C++ headers, for PERM_PRETEND only:
     keeps structs, globals and prototypes so the permuter knows every type;
@@ -187,6 +192,7 @@ def c_declarations(headers) -> str:
     text = text.replace("::", "__QQ__")  # qualified names, as in the function body (typedef'd in PERM_PRETEND)
     text = re.sub(r'extern\s+"C"\s+', "", text)  # one-line extern "C" declarations
     text = re.sub(r"__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)", "", text)  # GCC attributes: real compile keeps them
+    text = refs_to_pointers(text)
     text = re.sub(r"\bbool\b", "int", text)
     text = re.sub(r"\(\s*\)", "(void)", text)
     text = re.sub(r",\s*int\)", ", int _unused)", text)  # unnamed trailing params are fine in C too
@@ -226,7 +232,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     # declarations made in the .cpp itself, for PERM_PRETEND (the real compile has the whole file's prelude)
     # the .cpp's own declarations: prototypes for the C parser, inline bodies for the real compile
-    (out / "file_decls_c.h").write_text(file_scope_declarations(src))
+    (out / "file_decls_c.h").write_text(refs_to_pointers(file_scope_declarations(src)))
     (out / "file_decls.h").write_text(file_scope_declarations(src, inline_bodies=True))
     headers = headers + [out / "file_decls_c.h"]
 
