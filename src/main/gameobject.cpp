@@ -1049,19 +1049,16 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
 }
 
 #ifdef NONMATCHING
-// objectRadialDamage: 106/135 aligned, 0xC bytes smaller. The box set-up (pointer-for-x on lo and hi, as in
-// objectGetListInRadius) and the indexed walk of `found` are retail's now. Left: retail converts maxDamage to float
-// right after the argument moves (ours after the 100.0f constant, which we hoist above the call into $f23 while
-// retail loads it into $f20, inner's register, after the call; 0.5 is $f23 in retail), and the loop's loads are
-// scheduled differently as a result.
+// objectRadialDamage: 134/135 aligned, same size. Only left: retail emits `add.s dx+dy` before the `mul.s min*0.5`
+// (we emit the mul first).
 // Hurts every object near pos: the damage falls off linearly from maxDamage at `inner` to nothing at `outer`, with the
 // distance approximated as |dx| + |dy| - 0.5 * min(|dx|, |dy|) minus the target's radius.
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
                         int ignoreFlags)
 {
     GameObject *found[128];
-    Point3 lo, hi;
-    float maxF = (float)maxDamage;
+    Point3 lo;
+    Point3 hi;
     float lx = pos.x - outer;
     float ly = pos.y - outer;
     float lz = pos.z - outer;
@@ -1077,6 +1074,7 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
     hi.y = hy;
     hi.z = hz;
     objectFindInBox(lo, hi, found, 128);
+    float maxF = (float)maxDamage;
     float scale = outer - inner > 1.0f ? maxF / (outer - inner) : 100.0f;
     for (int i = 0; found[i]; i++) {
         GameObject *o = found[i];
@@ -1084,15 +1082,16 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
             continue;
         if (o->flags & ignoreFlags)
             continue;
-        float dx = fabsf(o->pos.x - pos.x);
-        float dy = fabsf(o->pos.y - pos.y);
+        Point3 *op = &o->pos;
+        float dx = fabsf(op->x - pos.x);
+        float dy = fabsf(op->y - pos.y);
         float d = dx + dy - (dy < dx ? dy : dx) * D_0047FCCC - o->radius;
         if (outer <= d)
             continue;
         float dmg = (outer - d) * scale;
         if (dmg < (float)minDamage)
             dmg = (float)minDamage;
-        dmg = dmg < maxF ? dmg : maxF;
+        dmg = maxF < dmg ? maxF : dmg;
         o->msg_hurt((float)(int)dmg, source, kind);
     }
 }
