@@ -245,9 +245,9 @@ segments:
       - [0x040410, cpp, decomp/gameobject_102]  # decompiled, see config/decompiled.txt
       - [0x040580, cpp, decomp/objectstring_103]  # decompiled, see config/decompiled.txt
       - [0x040678, cpp, decomp/gameobject_104]  # decompiled, see config/decompiled.txt
-      - [0x040B68, asm, main/GameObject]  # 2 funcs
-      - [0x040F60, cpp, decomp/gameobject_105]  # decompiled, see config/decompiled.txt
-      - [0x0411F0, asm, main/GameObject_2]  # 11 funcs
+      - [0x040B68, asm, main/objectClear]  # 1 funcs
+      - [0x040E10, cpp, decomp/gameobject_105]  # decompiled, see config/decompiled.txt
+      - [0x0411F0, asm, main/GameObject]  # 11 funcs
       - [0x043498, cpp, decomp/gameobject_106]  # decompiled, see config/decompiled.txt
       - [0x043A58, cpp, decomp/stubs10_107]  # decompiled, see config/decompiled.txt
       - [0x043A80, cpp, decomp/gameobject_108]  # decompiled, see config/decompiled.txt
@@ -1454,13 +1454,13 @@ segments:
       - [0x212880, cpp, decomp/stubs4_595]  # decompiled, see config/decompiled.txt
       - [0x212888, asm, main/poisonGasSpell_2]  # 16 funcs
       - [0x212E10, cpp, decomp/stubs5_596]  # decompiled, see config/decompiled.txt
-      - [0x212E28, asm, main/GameObject_3]  # 1 funcs
+      - [0x212E28, asm, main/GameObject_2]  # 1 funcs
       - [0x212E48, cpp, decomp/stubs4_597]  # decompiled, see config/decompiled.txt
-      - [0x212E88, asm, main/GameObject_4]  # 1 funcs
+      - [0x212E88, asm, main/GameObject_3]  # 1 funcs
       - [0x212EB0, cpp, decomp/stubs4_598]  # decompiled, see config/decompiled.txt
-      - [0x212EB8, asm, main/GameObject_5]  # 1 funcs
+      - [0x212EB8, asm, main/GameObject_4]  # 1 funcs
       - [0x212EE0, cpp, decomp/stubs4_599]  # decompiled, see config/decompiled.txt
-      - [0x212EF0, asm, main/GameObject_6]  # 3 funcs
+      - [0x212EF0, asm, main/GameObject_5]  # 3 funcs
       - [0x2130E0, cpp, decomp/stubs4_600]  # decompiled, see config/decompiled.txt
       - [0x2130E8, asm, main/ParticleMorphEffect]  # 3 funcs
       - [0x2131B8, cpp, decomp/stubs4_601]  # decompiled, see config/decompiled.txt

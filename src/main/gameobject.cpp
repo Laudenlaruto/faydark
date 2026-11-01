@@ -919,10 +919,6 @@ float GameObject::findTagFloat(char *key, int index)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 45/80 aligned, 0x28 bytes shorter: retail keeps three induction variables over the tag list (the element index
-// for the shift loop, the offset of the current element and of the next one, which it advances before the test), the
-// plain index loop here makes one.
 // Takes the first "key=value" string for `key` out of the list.
 void GameObject::removeTag(char *key)
 {
@@ -945,7 +941,6 @@ void GameObject::removeTag(char *key)
         }
     }
 }
-#endif
 
 char *objectFindTagString(char **tags, char *key, int index)
 {
