@@ -21,8 +21,36 @@ extern "C" void *memset(void *dst, int c, unsigned int n);
 
 // Compression state of a control packet (0x4C bytes): four channels with a scale of 128, then three words.
 // (the constructor clears 16 bytes at 0x40, as retail does)
+inline int netMinInt(int a, int b) { return a < b ? a : b; }
+inline int netMaxInt(int a, int b) { return a > b ? a : b; }
+inline int netClampInt(int v, int lo, int hi) { return netMinInt(hi, netMaxInt(lo, v)); }
+
+// Big-endian-style bit stream written as 16-bit words (position in bits).
+class BitBufferWriter {
+public:
+    unsigned short *data;       // 0x0
+    int pos;                    // 0x4: bit position
+
+    // Append the low n bits of v (n <= 16).
+    inline void put(unsigned v, int n)
+    {
+        v = (v & ((1 << n) - 1)) << (16 - n);
+        int idx = pos >> 4;
+        int sh = pos & 15;
+        data[idx] |= v >> sh;
+        data[idx + 1] = v << (16 - sh);
+        pos += n;
+    }
+};
+
 class CCompress {
 public:
+    // Adaptive 1-bit delta coder state.
+    struct analState {
+        int step;               // 0x0: index into the step table
+        int value;              // 0x4: predicted sample
+    };
+    void analCompress(BitBufferWriter *w, analState *s, unsigned char *buf, int n);
     struct Channel {
         int a, b;
         float scale;

@@ -1692,3 +1692,100 @@ void objectProcessDeleteList()
             delete obj;
     }
 }
+
+// analCompress's function-local `static short stepChange[2] = {-1, 2}` (retail data, no C++ name; a local static
+// here is placed 0x4000 off by tools/place_data.py because its gp-relative reference has a named symbol).
+extern short stepChange[2] asm("stepChange.1982");
+
+// 1-bit delta coder (ADPCM-like): quantises each byte against an adaptive step, then run-length codes the
+// "nonzero" flags (5-bit zero runs) and the sign bits (3-bit runs).
+void CCompress::analCompress(BitBufferWriter *w, analState *s, unsigned char *buf, int n)
+{
+    static short stepTable[9] = {4, 6, 8, 12, 16, 24, 32, 48, 64};
+    unsigned char code[n];
+    int i;
+
+    for (i = 0; i < n; i++) {
+        int step = s->step;
+        int sz = stepTable[step];
+        int diff = buf[i] - s->value;
+        int neg = 0;
+        int q = diff / sz;
+        if (q < 0) {
+            q = -q;
+            neg = 1;
+        }
+        q = q < 2 ? q : 1;
+        if (neg) {
+            s->value = netMaxInt(0, s->value - q * sz);
+        } else {
+            s->value = netMinInt(255, q * sz + s->value);
+        }
+        s->step = netClampInt(step + stepChange[q], 0, 8);
+        code[i] = q | (neg << 1);
+    }
+
+    int mode = 0;
+    int seen = 0;
+    int j = 0;
+    int zeros = 0;
+    while (j < n) {
+        unsigned char bit = code[j++] & 1;
+        if (mode != 0) {
+            w->put(bit, 1);
+            mode++;
+            if (bit)
+                seen = 1;
+            if (mode == 6) {
+                if (seen) {
+                    mode = 1;
+                    seen = 0;
+                } else {
+                    mode = 0;
+                }
+            }
+        } else if (bit) {
+            w->put(zeros, 5);
+            zeros = 0;
+            mode = 1;
+            seen = 0;
+        } else {
+            zeros++;
+            if (zeros == 31) {
+                w->put(31, 5);
+                zeros = 0;
+            }
+        }
+    }
+    if (zeros != 0)
+        w->put(zeros, 5);
+
+    int k = 0;
+    while (k < n && (unsigned char)(code[k] & 1) == 0)
+        k++;
+    if (k < n) {
+        int cur = (code[k] >> 1) & 1;
+        int run = 0;
+        w->put(cur, 1);
+        do {
+            if (!(code[k] & 1)) {
+                k++;
+                continue;
+            }
+            int nb = (code[k] >> 1) & 1;
+            if (nb != cur) {
+                w->put(run, 3);
+                cur = nb;
+                run = 0;
+            }
+            run++;
+            if (run == 7) {
+                w->put(7, 3);
+                run = 0;
+            }
+            k++;
+        } while (k < n);
+        if (run != 0)
+            w->put(run, 3);
+    }
+}
