@@ -261,6 +261,7 @@ public:
     GameObject *clone();
 #ifdef PROP_UNIT
     void draw(_modelHeader *model, _texture *texture, float scale);
+    void msg_collision(GameObject *other);
 #endif
 };
 

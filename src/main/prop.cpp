@@ -268,6 +268,24 @@ void AnimatedMissile::draw(_modelHeader *model, _texture *texture, float scale)
     modelDraw(model, texture, 1, pos, &mat, &anim, -1, 0, 0);
 }
 
+#ifdef NONMATCHING
+// 50/70 aligned, 4 bytes smaller. Retail compares with an inline type_info::operator!= (a __eq__ call, then `xori 1`
+// and the branch on that value, the constant loads scheduled between them); the out-of-line operator!= declared in
+// creature.h gives a __ne__ call, and an inline one here folds the xori into the branch (bnez).
+// Hurts whatever it hits for 1-6, unless that is the same kind of object as the one that fired it.
+void AnimatedMissile::msg_collision(GameObject *other)
+{
+    GameObject *owner = 0;
+    if (f4C.first)
+        owner = (GameObject *)f4C.first->object;
+    if (typeid(*other) != typeid(*owner)) {
+        seed = seed * 0x19660D + 0x3C6EF35F;
+        other->msg_hurt((float)((int)((seed >> 16) % 6) + 1), this, 0);
+        f54 = 1;
+    }
+}
+#endif
+
 // A prop placed by the level: it takes part in the grid, is 4 units wide and has its matrix built from the heading.
 Prop::Prop(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
 {
