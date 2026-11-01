@@ -2,7 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1167 listed
+## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1169 listed
+- Later in the run: `ItemProp::ItemProp(Point3, description*, int)` (the 6-argument `Prop` constructor is an
+  out-of-line call there, so `Prop(Point3, char*, char*, char*, long, int)` is a normal function) and
+  `WaveMaker::doWaveletReflection` (`seed` draws as a macro, `float zero` for the 0.0f life argument, `vel` declared
+  before `p`). `WaveMaker::doWaveletCollision` is a draft (69/152, loop shape). The `ItemProp(Point3, short, char**)`,
+  `ItemProp(Point3, description*, Matrix34*)` and `Gold::Gold` constructors have the other `Prop` constructors
+  expanded inline, so they depend on the same inline-vs-out-of-line question as `ParticleProp`.
 - Started by listing the uncommitted `GameObject::removeTag`, which matches with the current tooling (stale 45/80 note
   removed). All n8n candidates were already listed; upstream C for GameObject_2 (objGet) is for another function.
 - GameObject_2: `objectRadialDamage` is at 134/135 (the farm's `improved-clean` plus `Point3 *op = &o->pos`, `dx`

@@ -353,6 +353,53 @@ void WaveMaker::doWaveletReflection(Point3 *at)
     P_AddParticle(&waveTrail, &p, &vel, zero);
 }
 
+#ifdef NONMATCHING
+// 69/152 aligned, 0x18 bytes smaller than retail: the logic is right (five random draws per particle, the splash kind
+// from splashInfoBits), but retail's loop is a count-down with the decrement ahead of the body and reloads the zero
+// life per call; the loop forms tried (while (count--), for (i = count; i; i--)) do not give that shape.
+extern ParticleDef waveSplashBig;
+extern ParticleDef waveSplashSmall;
+extern int splashInfoBits[];        // one bit per wavelet type: set for the big splash
+
+// The splash where a wavelet of the given type hits something: 56 particles of the big kind, 28 of the small one.
+void WaveMaker::doWaveletCollision(Point3 *at, int type)
+{
+    ParticleDef *def;
+    float lift, speed;
+    int count;
+    int word = type >> 5;
+    int mask = 1 << (type & 31);
+    if (splashInfoBits[word] & mask) {
+        def = &waveSplashBig;
+        speed = 38.0f;
+        lift = 9.0f;
+        count = 0x38;
+    } else {
+        def = &waveSplashSmall;
+        speed = 15.0f;
+        lift = 2.0f;
+        count = 0x1C;
+    }
+    Point3 vel;
+    Point3 shown;
+    Point3 pos;
+    Point3 off;
+    for (int i = count; i != 0; i--) {
+        off.x = (OBJ_RAND01() - 0.5f) * 25.0f;
+        off.y = (OBJ_RAND01() - 0.5f) * 25.0f;
+        off.z = lift;
+        vel.x = (OBJ_RAND01() - 0.5f) * 15.0f;
+        vel.y = (OBJ_RAND01() - 0.5f) * 15.0f;
+        vel.z = OBJ_RAND01() * speed;
+        pos.x = at->x + off.x;
+        pos.y = at->y + off.y;
+        pos.z = at->z + off.z;
+        shown = pos;
+        P_AddParticle(def, &shown, &vel, 0.0f);
+    }
+}
+#endif
+
 // Draws the model (f4C, texture f50); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
 // slot).
 void Prop::msg_draw()

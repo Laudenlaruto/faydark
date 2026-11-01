@@ -352,6 +352,7 @@ public:
 #ifdef PROP_UNIT
     void getWaveletMat(int index, float t, Matrix33 *out);
     void doWaveletReflection(Point3 *at);
+    void doWaveletCollision(Point3 *at, int type);
 #endif
 };
 
