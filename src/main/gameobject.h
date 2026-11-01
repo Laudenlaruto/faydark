@@ -347,8 +347,11 @@ public:
     int f758;
     int f75C;
     float f760;
-    void *f764;
+    void *f764;             // a struct whose word at +4 is the number of wavelets in the cycle
     GameObject *clone();
+#ifdef PROP_UNIT
+    void getWaveletMat(int index, float t, Matrix33 *out);
+#endif
 };
 
 class FlyingText : public GameObject {

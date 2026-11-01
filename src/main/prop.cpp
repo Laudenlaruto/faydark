@@ -261,6 +261,26 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     objectAddToSlowRunList(this);
 }
 
+#include "math3d.h"
+
+// The matrix between wavelet `index` and the next one of the cycle, `t` of the way (only the 2x2 part moves).
+void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
+{
+    float *a = (float *)&waves[index];
+    float *b = (float *)&waves[(index + 1) % ((int *)f764)[1]];
+    out->m[0] = a[0] + (b[0] - a[0]) * t;
+    out->m[1] = a[1] + (b[1] - a[1]) * t;
+    out->m[3] = a[3] + (b[3] - a[3]) * t;
+    float zero = 0.0f;
+    float one = 1.0f;
+    out->m[4] = a[4] + (b[4] - a[4]) * t;
+    out->m[7] = zero;
+    out->m[6] = zero;
+    out->m[2] = zero;
+    out->m[5] = zero;
+    out->m[8] = one;
+}
+
 // Draws the model (f4C, texture f50); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
 // slot).
 void Prop::msg_draw()
