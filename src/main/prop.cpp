@@ -292,3 +292,39 @@ void Gold::msg_collision(GameObject *other)
     amount = 0;
     objectAddToDeleteList(this);
 }
+
+extern const char D_00483B80[];     // "PickUp"
+extern const char D_00483B88[];     // " "
+extern const char D_00483B90[];     // " x %d"
+int playerMaybeGetItem(int player, item::description *d);
+
+// "PickUp <item name> x <count>"
+int ItemProp::msg_getPokeName(unsigned short *buf, int who)
+{
+    f104 = frameNm;
+    ustrcat(buf, textGetString((char *)D_00483B80));
+    ustrcat(buf, (char *)D_00483B88);
+    ustrcat(buf, item::getName(&contents, 1));
+    if (contents.quantity >= 2) {
+        char count[0xD0];
+        sprintf(count, D_00483B90, contents.quantity);
+        ustrcat(buf, count);
+    }
+    return 1;
+}
+
+// Poking the item hands it to the player (to every player when it is flagged as shared); it vanishes when taken.
+void ItemProp::msg_poke(int who)
+{
+    if (contents.flags & 0x8000000000LL) {
+        int taken = 0;
+        for (int i = 0; i < nmPlayers; i++) {
+            if (playerMaybeGetItem(i, &contents))
+                taken = 1;
+        }
+        if (taken)
+            delete this;
+    } else if (playerMaybeGetItem(who, &contents)) {
+        delete this;
+    }
+}

@@ -651,8 +651,10 @@ struct PropBlock {
 
 class ItemProp : public Prop {
 public:
-    PropBlock f148;
+    item::description contents;     // 0x148
     GameObject *clone();
+    void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 #endif
 

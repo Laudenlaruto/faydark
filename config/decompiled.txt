@@ -1148,3 +1148,5 @@ __17charAmbient_LightG6Point3                  src/main/prop.cpp
 __21charDirectional_LightG6Point3              src/main/prop.cpp
 __22charDirectional_LightDG6Point3              src/main/prop.cpp
 removeTag__10GameObjectPc                        src/main/gameobject.cpp
+msg_getPokeName__8ItemPropPUsi                   src/main/prop.cpp
+msg_poke__8ItemPropi                             src/main/prop.cpp
