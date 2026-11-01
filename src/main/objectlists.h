@@ -32,7 +32,9 @@ extern GameObject *currentRunningObject;
 extern "C" int sprintf(char *, const char *, ...);
 int scriptStart(char *name);
 extern const float D_0047FCD0;
-extern const float D_0047FCCC;          // 0.5, the weight of the shorter axis in the distance approximation
+float worldTestForbidden(_worldHeader *w, Point3 at, float radius);
+extern const float D_0047FCC8;         // half the height of the box objectFindEmptySpot searches
+extern const float D_0047FCCC;         // 0.5, the weight of the shorter axis in the distance approximation
 float worldClipMotion(_worldHeader *w, Point3 pos, Point3 step, float radius, int mask, Point3 *normal);
 extern int lastNmBlocksFree;
 int blockGetNmFree();

@@ -1096,6 +1096,77 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
     }
 }
 
+// objectFindEmptySpot: 91/269 aligned, 0x54 bytes bigger than retail's. Retail keeps radius, step, 1.0, 1/65536, the box
+// half-height and a zero (f25, for the `== 0` test) in float registers, spills the result pointer and `found` to the
+// stack (0x2C0/0x2C4) and has a frame of 0x350; the locals' slots (off 0x20, v 0x30, dir 0x40, test 0x50, at 0x60,
+// moved 0x70, objs 0x80, lo 0x280, hi 0x2A0) are in the declaration order used here. Looks up to 50 random spots within `radius` of `near` (rejection-sampled direction) that are
+// not forbidden, not too far above `near` and clear of other objects (`step` is the clearance); `found` tells whether
+// one was found, and the result is the spot (or `near` if none).
+Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found)
+{
+    Point3 spot = near;
+    Point3 off, v, dir, test, at, moved;
+    GameObject *objs[128];
+    Point3 lo, hi;
+    int tries = 0;
+    float fradius = (float)radius;
+    float fstep = (float)step;
+    do {
+        float x, y, z;
+        do {
+            x = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            y = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            z = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        } while (x * x + y * y + z * z > 1.0f);
+        dir.x = x;
+        dir.y = y;
+        dir.z = z;
+        v = dir;
+        off.x = v.x * fradius;
+        off.y = v.y * fradius;
+        off.z = 0.0f;
+        test.x = off.x + near.x;
+        test.y = off.y + near.y;
+        test.z = near.z;
+        if (worldTestForbidden(world, test, fstep) == 0.0f) {
+            at.x = off.x + near.x;
+            at.y = off.y + near.y;
+            at.z = off.z + near.z;
+            float h = worldFindHeight(world, at, fstep);
+            if (h - near.z < 6.0f) {
+                moved.x = near.x + off.x;
+                moved.y = near.y + off.y;
+                moved.z = near.z + off.z;
+                spot = moved;
+                spot.z = h;
+                lo.x = spot.x - fstep;
+                lo.y = spot.y - fstep;
+                lo.z = h - D_0047FCC8;
+                hi.x = spot.x + fstep;
+                hi.y = spot.y + fstep;
+                hi.z = h + D_0047FCC8;
+                objectFindInBox(lo, hi, objs, 128);
+                int i;
+                for (i = 0; objs[i]; i++) {
+                    GameObject *o = objs[i];
+                    if (o->flags & 1)
+                        continue;
+                    float dx = o->pos.x - spot.x;
+                    float dy = o->pos.y - spot.y;
+                    if (dx * dx + dy * dy <= (float)(step * step) + o->radius * o->radius)
+                        break;
+                }
+                if (!objs[i])
+                    break;
+            }
+        }
+        tries++;
+    } while (tries < 50);
+    if (found)
+        *found = tries != 50;
+    return spot;
+}
+
 // objectMoveWithWorldCollision: 81/156 aligned, same size. Retail keeps the six Point3 temporaries (vel, p, normal,
 // step, moved, slide) at fixed stack slots reached through callee-saved pointer registers (the pointer-for-x pattern
 // on p, step, moved and slide gives the slots and the size), has two pointers to p (s1 and fp) and spills all three
