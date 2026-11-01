@@ -659,6 +659,8 @@ public:
     Prop();                // not defined; the subclasses' implicit constructors need one
     Prop(Point3 pos, int c);
     Prop(Point3, short, char **);
+    Prop(Point3, _modelHeader *, _texture *, long, int, Matrix34 *);
+    Prop(Point3, char *, char *, char *, long, int, Matrix34 *);
     void init(int c);
     void msg_draw();
     int msg_save(char *buf);

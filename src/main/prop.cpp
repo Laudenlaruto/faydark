@@ -386,6 +386,50 @@ Prop::Prop(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     matMakeTransYaw(&f110, pos, h + 0x4000);
 }
 
+// A prop with its model and texture, placed with a matrix; bit 1 of `props` puts it in the run list, bit 2 makes it
+// hold still.
+Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, int props, Matrix34 *mat)
+    : GameObject(at, 0, 0)
+{
+    flags |= 0x5809;
+    objectUpdateInGrid(this);
+    f140 = props | 1;
+    radius = 4.0f;
+    f110 = *mat;
+    f4C = (int)model;
+    f50 = (int)texture;
+    fE8 = drawFlags;
+    if (f140 & 2) {
+        objectAddToRunList(this);
+        flags |= 0x4000;
+    }
+    if (f140 & 4)
+        flags |= 0x1000;
+}
+
+// The same, with the model and texture looked up by name in a lump.
+Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawFlags, int props, Matrix34 *mat)
+    : GameObject(at, 0, 0)
+{
+    flags |= 0x1809;
+    objectUpdateInGrid(this);
+    f140 = props | 1;
+    radius = 4.0f;
+    f110 = *mat;
+    strcpy(f54, lump);
+    strcpy(f64, modelName);
+    strcpy(fA4, textureName);
+    f4C = (int)lumpFindResource(f54, f64);
+    f50 = (int)lumpFindResource(f54, fA4);
+    fE8 = drawFlags;
+    if (f140 & 2) {
+        objectAddToRunList(this);
+        flags |= 0x4000;
+    }
+    if (f140 & 4)
+        flags |= 0x1000;
+}
+
 #ifdef NONMATCHING
 // Matches (42/43 -> 43/43 with the two stores in this order) only when Prop::Prop(Point3, int) is an inline function:
 // retail's ParticleProp constructor has its body inlined (GameObject ctor, Prop vtable, init, own vtable). Retail also
