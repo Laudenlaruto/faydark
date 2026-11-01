@@ -182,6 +182,62 @@ Prop::Prop(Point3 at, int c) : GameObject(at, 0, 0)
     init(c);
 }
 
+CosmeticProp::CosmeticProp(Point3 at, short h) : GameObject(at, 0, 0)
+{
+    heading = h;
+    flags |= 8;
+}
+
+CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char *lump, char *res, char *res2)
+    : GameObject(at, 0, 0)
+{
+    flags |= addFlags;
+    height = (float)ht;
+    radius = (float)r;
+    f54 = res2;
+    heading = h;
+    c28 = r;
+    c29 = ht;
+    f4C = lump;
+    f50 = res;
+    f58 = lumpFindResource(f4C, f50);
+    f5C = lumpFindResource(f4C, f54);
+}
+
+CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h) : GameObject(at, 0, 0)
+{
+    flags |= 8;
+    heading = h;
+}
+
+CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int r, char *lump, char *res,
+                                   char *res2, char *animName, int loopFlags, int unk90)
+    : GameObject(at, 0, 0)
+{
+    f90 = unk90;
+    f94 = loopFlags;
+    flags |= 8;
+    f54 = res2;
+    height = (float)ht;
+    f58 = animName;
+    radius = (float)r;
+    heading = h;
+    flags |= addFlags;
+    c28 = r;
+    c29 = ht;
+    f4C = lump;
+    f50 = res;
+    f5C = lumpFindResource(f4C, f50);
+    f60 = lumpFindResource(f4C, f54);
+    int mode = 1;
+    if (f94 & 2)
+        mode = 4;
+    animAdd(&anim, (AnimationHeader *)lumpFindResource(f4C, f58), mode);
+    if (f94 & 1)
+        animSetToEnd(&anim);
+    objectAddToSlowRunList(this);
+}
+
 #ifdef NONMATCHING
 // Matches (42/43 -> 43/43 with the two stores in this order) only when Prop::Prop(Point3, int) is an inline function:
 // retail's ParticleProp constructor has its body inlined (GameObject ctor, Prop vtable, init, own vtable). Retail also

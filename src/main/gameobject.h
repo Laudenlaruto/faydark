@@ -502,6 +502,8 @@ public:
     void *f5C;
     GameObject *clone();
 #ifdef PROP_UNIT   // see Gold
+    CosmeticProp(Point3 at, short heading);
+    CosmeticProp(Point3 at, short heading, int addFlags, int h, int r, char *lump, char *res, char *res2);
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_draw();
@@ -522,6 +524,9 @@ public:
     int f90;
     int f94;               // bit 0 start at the end of the animation, bit 1 play it as a loop (mode 4)
     GameObject *clone();
+    CosmeticPropAnim(Point3 at, short heading);
+    CosmeticPropAnim(Point3 at, short heading, int addFlags, int h, int r, char *lump, char *res, char *res2,
+                     char *animName, int loopFlags, int f90);
     void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);
