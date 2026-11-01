@@ -4,6 +4,11 @@
 #include "gameobject.h"
 #include "animationstate.h"
 #include "resource.h"
+#include "objectlists.h"
+#include "trigger.h"
+#include "script.h"      // tolower
+
+extern char *neverSave[];
 
 extern char D_00483B70[];       // "fx.lmp"
 extern char D_00462388[];       // "inv_drop_coin.anm"
@@ -43,6 +48,48 @@ void Gold::msg_run()
     }
 }
 #endif
+
+// Case-insensitive match of `b` against the start of `a` (stops at the end of b): 0 when equal so far, 1 otherwise.
+int strticmp(const char *a, const char *b)
+{
+    while (*b) {
+        int c = *a++;
+        int d = *b++;
+        if (tolower(c) != tolower(d))
+            return 1;
+    }
+    return 0;
+}
+
+// Scene lumps that are never saved (always reloaded from the lump): matched case-insensitively against this list.
+int neverSaveAlwaysLoadFromLump(char *name)
+{
+    if (name) {
+        for (int i = 0; neverSave[i]; i++) {
+            if (strcasecmp(name, neverSave[i]) == 0)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+void UserParamProp::msg_run()
+{
+    animAdvanceAnimation(&anim, &pos, 0, 0);
+    f15C = objectActiveProcessing(this, f15C, 0x1E0);
+}
+
+void UserParamProp::msg_poke(int who)
+{
+    objectDoMyActions(this, 1);
+    delete this;
+}
+
+void CosmeticPropAnim::msg_run()
+{
+    f8C = objectActiveProcessing(this, f8C, 0x1E0);
+    animAdvanceAnimation(&anim, &pos, 0, 0);
+}
 
 // A player touching a landed coin pile picks it up.
 void Gold::msg_collision(GameObject *other)

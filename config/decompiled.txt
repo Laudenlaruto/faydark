@@ -1130,3 +1130,8 @@ objectAddToMediumRunList__FP10GameObject         src/main/gameobject.cpp
 analCompress__9CCompressP15BitBufferWriterPQ29CCompress9analStatePUci src/main/gameobject.cpp
 __4GoldG6Point3i                               src/main/prop.cpp
 msg_collision__4GoldP10GameObject              src/main/prop.cpp
+strticmp__FPCcT0                               src/main/prop.cpp
+neverSaveAlwaysLoadFromLump__FPc               src/main/prop.cpp
+msg_run__13UserParamProp                       src/main/prop.cpp
+msg_poke__13UserParamPropi                     src/main/prop.cpp
+msg_run__16CosmeticPropAnim                    src/main/prop.cpp

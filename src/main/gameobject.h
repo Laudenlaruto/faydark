@@ -494,7 +494,7 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROP_UNIT)
 class CosmeticPropAnim : public GameObject {
 public:
     int f4C;
@@ -504,10 +504,11 @@ public:
     int f5C;
     int f60;
     AnimationState anim;   // 0x64
-    unsigned char f8C;
+    char f8C;
     int f90;
     int f94;
     GameObject *clone();
+    void msg_run();
 };
 #endif
 
@@ -566,7 +567,7 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROP_UNIT)
 class UserParamProp : public GameObject {
 public:
     int f4C;
@@ -576,6 +577,8 @@ public:
     long long f160;
     int f168;
     GameObject *clone();
+    void msg_run();
+    void msg_poke(int who);
 };
 
 class Container : public GameObject {

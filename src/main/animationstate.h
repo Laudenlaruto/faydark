@@ -20,7 +20,7 @@ struct AnimationState {
     int *current;               // 0x00: object whose +0x610 field points back at this state
     char count;                 // 0x04: slots in use
     char capacity;              // 0x05: slots there is room for
-#ifdef NONMATCHING     // only used by the Gold::msg_run draft; a new name here shifts CSE hashing of matched functions
+#if defined(NONMATCHING) || defined(PROP_UNIT)   // only used by the Prop unit; a new name here shifts CSE hashing of matched functions
     unsigned short status;      // 0x06: 0x80 = the animation has finished
 #else
     char pad06[2];
@@ -46,7 +46,7 @@ struct AnimationState8 : AnimationState {
     AnimationState8(const AnimationState8 &other);  // __15AnimationState8RC15AnimationState8
 };
 
-#ifdef NONMATCHING     // see `status` above
+#if defined(NONMATCHING) || defined(PROP_UNIT)   // see `status` above
 struct Point2;
 struct Point3;
 // Advances the animation by one frame, moving *pos (and *vel, *turn when given) by what it carries.
