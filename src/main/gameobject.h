@@ -6,6 +6,8 @@
 #include "creature.h"
 #include "light.h"
 
+extern const char _ctype_[];    // here, ahead of the classes: GCC's CSE hashes the table's name by position (strticmp)
+
 class Blocker : public GameObject {
 public:
     GameObject *clone();
@@ -167,6 +169,10 @@ public:
     ListHead f4C;
     unsigned char f50;
     GameObject *clone();
+#ifdef PROP_UNIT
+    Projectile(Point3, GameObject *, resourceMap *);
+    Projectile();           // not defined; the subclasses' implicit constructors need one
+#endif
 };
 
 class JumpGate : public GameObject {
@@ -220,6 +226,9 @@ public:
     GameObject *f110;
     GameObject *f114;
     GameObject *clone();
+#ifdef PROP_UNIT
+    PushPhysicsProp(Point3);
+#endif
 };
 
 class WebTrap : public GameObject {
@@ -877,7 +886,6 @@ extern GameObject *objectHash[512];
 extern char *stringHash[512];
 extern ListHead offTheGrid_00486890;
 extern int objectStrings;
-extern const char _ctype_[];
 
 void runObjectsTask();
 void drawObjectsTask();

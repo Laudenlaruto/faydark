@@ -204,6 +204,29 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
     f5C = lumpFindResource(f4C, f54);
 }
 
+// A shot fired by `owner` (it is linked into the owner's list when there is one); 12 units wide.
+Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObject(at, res, 0)
+{
+    ListHead *list = &f4C;
+    list->first = 0;
+    flags |= 0x4081;
+    f50 = 0;
+    radius = 12.0f;
+    if (owner)
+        listOnewayLink(list, &owner->list00, owner);
+}
+
+#ifdef NONMATCHING
+// Matches with tools/match.py, but making PushPhysicsProp visible to the real build (PROP_UNIT) shifts strticmp by 16
+// bytes (it only matches by luck of the identifier layout, tools/fragile.py), so it is not listed.
+PushPhysicsProp::PushPhysicsProp(Point3 at) : GameObject(at, 0, 0)
+{
+    flags |= 0x10;
+    objectAddToRunList(this);
+    fE8 = pos;
+}
+#endif
+
 CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h) : GameObject(at, 0, 0)
 {
     flags |= 8;
