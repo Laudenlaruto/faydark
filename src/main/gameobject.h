@@ -674,6 +674,11 @@ struct PropBlock {
 };
 
 #ifdef PROP_UNIT
+class NPC : public Creature {   // only what objectFindAnimation uses
+public:
+    char lumpName[1];           // 0x3C0
+};
+
 class ParticleMorphEffect : public GameObject {
 public:
     int f4C;                // frame the effect ends on

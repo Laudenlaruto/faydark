@@ -281,6 +281,37 @@ void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
     out->m[8] = one;
 }
 
+extern const char D_00483E48[];     // "%sname"
+extern const char D_00483E50[];     // "%s.anm"
+extern const char D_00483BA8[];     // "name"
+extern const char D_00463070[];     // "%s_%s.anm"
+
+// The animation `name` of an object, looked up in its lump: "<name>name" in its tags gives the file name, else the
+// object's own "name" tag gives "<tag>_<name>.anm", else plain "<name>.anm".
+void *objectFindAnimation(GameObject *o, char *name)
+{
+    char path[0xA0];
+    char key[0xA0];
+    char *lump;
+    if (typeid(*o) == typeid(NPC))
+        lump = ((NPC *)o)->lumpName;
+    else
+        lump = (char *)o->resources->id;
+    sprintf(key, D_00483E48, name);
+    if (o->findTagString(key, 0)) {
+        sprintf(path, D_00483E50, o->findTagString(key, 0));
+        return lumpFindResource(lump, path);
+    }
+    if (o->findTagString((char *)D_00483BA8, 0)) {
+        sprintf(path, D_00463070, o->findTagString((char *)D_00483BA8, 0), name);
+        void *anim = lumpFindResource(lump, path);
+        if (anim)
+            return anim;
+    }
+    sprintf(path, D_00483E50, name);
+    return lumpFindResource(lump, path);
+}
+
 #ifdef NONMATCHING
 // 15/47 aligned: the rest of the constructor is right (fields, flags, run list). Retail builds the zero Point3 it hands
 // GameObject's constructor as three float stores into the argument's own stack slot (no memset, no copy); the helper
