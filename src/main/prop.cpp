@@ -643,6 +643,21 @@ int ItemProp::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
+extern const char D_004623A0[];     // "equipmnt.lmp"
+// An item lying in the world, shown with its proxy mesh from equipmnt.lmp.
+ItemProp::ItemProp(Point3 at, item::description *d, int props)
+    : Prop(at, (char *)D_004623A0, item::globalItem[item::getProxyMeshId(d)].name0,
+           item::globalItem[item::getProxyMeshId(d)].name1, -1, props)
+{
+    contents = *d;
+    flags |= 0x102000;
+    flags &= ~0x1800;
+    if (contents.flags & 0x8000000000LL)
+        flags &= ~0x3000;
+    objectUpdateInGrid(this);
+    matMakeTransYaw(&f110, pos, heading + 0x4000);
+}
+
 // The item is saved packed, followed by the Prop's own data.
 int ItemProp::msg_save(char *buf)
 {
