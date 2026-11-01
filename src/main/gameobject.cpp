@@ -1266,40 +1266,46 @@ int objectSaveAddToStringPool(const char *s)
 #endif
 
 #ifdef NONMATCHING
+// 89/102 aligned (ours 16 bytes longer): written as the upstream project has it, an inline findActionTag(obj, n) helper
+// called from `for (n = 0; (action = ...) != 0; n++)`. The only difference left is the lower-casing loop: retail
+// indexes `lui + c` / `lbu -7695(..)` inside the loop, ours hoists `_ctype_ + 1` into a register (the same _ctype_
+// hoisting fragility as objectFindObject, see the 2026-10-31 log).
 // objectDoMyActions: retail inlines the "action" tag lookup (the key is a writable global buffer, lower-cased in place)
 // and runs each action script, or, when `immediate` is 0, the script "not<action>"; the loop shape below is the
 // lookup written out by hand, see the progress log (2026-10-31) on inlining.
+static inline char *findActionTag(GameObject *obj, int index)
+{
+    if (!obj->tags)
+        return 0;
+    for (char *p = D_00483AF0; *p != 0; p++) {
+        int c = *p;
+        int r = c;
+        if ((_ctype_ + 1)[c] & 1)
+            r = c + 32;
+        *p = r;
+    }
+    for (int i = 0; obj->tags[i]; i++) {
+        if (strncmp(obj->tags[i], D_00483AF0, 6) == 0) {
+            char *e = obj->tags[i];
+            if (e[6] == '=' && --index == -1)
+                return e + 7;
+        }
+    }
+    return 0;
+}
+
 void objectDoMyActions(GameObject *obj, int immediate)
 {
     char buf[160];
-    int n = 0;
+    int n;
+    char *action;
     currentRunningObject = obj;
-    for (;;) {
-        char *action;
-        int k = n;
-        if (!obj->tags)
-            goto none;
-        LOWER_KEY(D_00483AF0);
-        if (*obj->tags) {
-            for (int i = 0; obj->tags[i]; i++) {
-                if (strncmp(obj->tags[i], D_00483AF0, 6) == 0 && obj->tags[i][6] == '=' && k-- == 0) {
-                    action = obj->tags[i] + 7;
-                    goto found;
-                }
-            }
-        }
-    none:
-        action = 0;
-    found:
-        if (!action)
-            break;
+    for (n = 0; (action = findActionTag(obj, n)) != 0; n++) {
         if (immediate) {
-            n++;
             scriptStart(action);
         } else {
             sprintf(buf, D_00483AF8, action);
             scriptStart(buf);
-            n++;
         }
     }
     currentRunningObject = 0;
