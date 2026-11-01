@@ -617,6 +617,7 @@ public:
     long long f160;
     int f168;
     GameObject *clone();
+    UserParamProp(Point3, short, char **);
     void msg_run();
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);

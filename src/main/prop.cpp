@@ -649,6 +649,66 @@ void UserParamProp::msg_run()
     f15C = objectActiveProcessing(this, f15C, 0x1E0);
 }
 
+extern const char D_00483BA0[];     // "action"
+extern const char D_00462350[];     // "noCollide"
+extern const char D_00483BB0[];     // "rname"
+extern const char D_00483BB8[];     // "%s.lmp"
+extern const char D_00483BC0[];     // "%s.vif"
+extern const char D_00483BC8[];     // "%s.tex"
+extern const char D_00483BD0[];     // "lump"
+extern const char D_00483BD8[];     // "model"
+extern const char D_00483BE0[];     // "texture"
+extern const char D_00483BE8[];     // "anim"
+extern const char D_00462360[];     // "animMask"
+extern const char D_00483BF0[];     // "%d"
+void animRandomizeTime(AnimationState *a);
+void objectRemoveQuotations(char *s);
+// A prop the level designer sets up with tags: model and texture from "name" (or "rname", or "lump" +
+// "model"/"texture"), an optional looping animation and the model chunks selected by "animMask".
+UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
+{
+    heading = h;
+    if (findTagString((char *)D_00483BA0, 0))
+        flags |= 0x100000;
+    if (findTagInt((char *)D_00462350, 0))
+        flags |= 1;
+    flags |= 8;
+    char *name = findTagString((char *)D_00483BA8, 0);
+    char model[0x80];
+    char texture[0x80];
+    char lump[0x80];
+    if (!name) {
+        name = findTagString((char *)D_00483BB0, 0);
+        if (name)
+            objectRemoveQuotations(name);
+    }
+    if (name) {
+        sprintf(lump, D_00483BB8, name);
+        sprintf(model, D_00483BC0, name);
+        sprintf(texture, D_00483BC8, name);
+        f4C = (int)lumpFindResource(lump, model);
+        f50 = (int)lumpFindResource(lump, texture);
+    }
+    if (!f4C)
+        f4C = (int)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BD8, 0));
+    if (!f50)
+        f50 = (int)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE0, 0));
+    animInitState(&anim);
+    if (findTagString((char *)D_00483BE8, 0)) {
+        void *res = lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE8, 0));
+        animAdd(&anim, (AnimationHeader *)res, 1);
+        animRandomizeTime(&anim);
+        objectAddToSlowRunList(this);
+    }
+    if (findTagString((char *)D_00462360, 0)) {
+        int mask;
+        sscanf(findTagString((char *)D_00462360, 0), D_00483BF0, &mask);
+        f160 = modelGetActiveChunks((_modelHeader *)f4C, mask);
+    } else {
+        f160 = modelGetActiveChunks((_modelHeader *)f4C, 0);
+    }
+}
+
 // The poke name is the object's "message" tag, looked up as a text string.
 int UserParamProp::msg_getPokeName(unsigned short *buf, int who)
 {

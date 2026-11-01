@@ -1163,6 +1163,7 @@ __4PropG6Point3PcN22liP8Matrix34                 src/main/prop.cpp
 __4PropG6Point3PcN22li                           src/main/prop.cpp
 __8ItemPropG6Point3PQ24item11descriptioni        src/main/prop.cpp
 doWaveletReflection__9WaveMakerP6Point3          src/main/prop.cpp
+__13UserParamPropG6Point3sPPc                    src/main/prop.cpp
 msg_load__8ItemPropPc                            src/main/prop.cpp
 draw__15AnimatedMissileP12_modelHeaderP8_texturef src/main/prop.cpp
 __12CosmeticPropG6Point3s                        src/main/prop.cpp
