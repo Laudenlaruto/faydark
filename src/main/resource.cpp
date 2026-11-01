@@ -527,36 +527,40 @@ void lumpUnload(void *data)
 }
 #endif
 
-#ifdef NONMATCHING
-// first draft, structure differs
+// Reads an ISO9660 directory extent: for each record, the name (length at +0x20), the little-endian start sector
+// (+2) and size (+10). The last-character index is computed once per record (not re-read in the loop test).
 void loadDirectory(directory *dir, int lsn, int sectors)
 {
     unsigned char raw[0x900];
     char name[64];
     unsigned char *buf = (unsigned char *)(((int)raw + 0xFF) & ~0xFF);
-    unsigned char *rec;
-    int s, off, j, k, start, size;
+    int s;
 
     dir->count = 0;
     for (s = 0; s < sectors; s++) {
+        int off = 0;
         sceCdRead(lsn + s, 1, buf, &CDmode);
         sceCdSync(0);
-        for (off = 0; buf[off]; off += buf[off]) {
-            rec = buf + off;
-            k = 0;
-            for (j = off + 33; j <= off + 32 + rec[32]; j++)
+        while (buf[off] != 0) {
+            int j, k = 0;
+            int end = off + buf[off + 0x20] + 0x20;
+            int start, size;
+            int o2, o10;
+            for (j = off + 0x21; j <= end; j++)
                 name[k++] = buf[j];
             name[k] = 0;
-            start = buf[off + 2] + (buf[off + 3] << 8) + (buf[off + 4] << 16) + (buf[off + 5] << 24);
-            size = buf[off + 10] + (buf[off + 11] << 8) + (buf[off + 12] << 16) + (buf[off + 13] << 24);
+            o2 = off + 2;
+            o10 = off + 10;
+            start = buf[o2] + (buf[o2 + 1] << 8) + (buf[o2 + 2] << 16) + (buf[o2 + 3] << 24);
+            size = buf[o10] + (buf[o10 + 1] << 8) + (buf[o10 + 2] << 16) + (buf[o10 + 3] << 24);
             strcpy(dir->entries[dir->count].name, name);
             dir->entries[dir->count].lsn = start;
             dir->entries[dir->count].size = size;
             dir->count++;
+            off += buf[off];
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // first draft, 12 bytes too long

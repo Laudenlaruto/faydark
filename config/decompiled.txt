@@ -26,6 +26,7 @@ cdWait__Fv                                   src/main/resource.cpp
 freeLump__FPv                                src/main/resource.cpp
 get__11ResourceMap                           src/main/resource.cpp
 issueCommand__Fv                             src/main/resource.cpp
+loadDirectory__FP9directoryii                src/main/resource.cpp
 lumpAdd__FPvPCc                              src/main/resource.cpp
 lumpCheck__Fv                                src/main/resource.cpp
 lumpClear__Fi                                src/main/resource.cpp
