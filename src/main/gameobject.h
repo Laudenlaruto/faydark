@@ -649,6 +649,15 @@ struct PropBlock {
     long long q[9];
 };
 
+#ifndef PHPROP_STUB     // prop.h declares a stand-in PhProp for the files that only construct one
+class PhProp : public Prop {
+public:
+    item::description contents;     // 0x148
+    void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
+};
+#endif
+
 class ItemProp : public Prop {
 public:
     item::description contents;     // 0x148

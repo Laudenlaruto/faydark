@@ -8,6 +8,7 @@ void *blockAlloc(int size);     // mem.h
 
 // Only the parts known so far; derives from GameObject in the original (the
 // base is still declared piecemeal in several .cpp files).
+#define PHPROP_STUB     // gameobject.h then leaves out its PhProp
 class PhProp {
 public:
     PhProp(Point3 pos, char *model, char *anim, char *anim2, long a, int flags, item::description *d, float scale);
