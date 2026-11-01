@@ -1140,3 +1140,6 @@ msg_save__12CosmeticPropPc                     src/main/prop.cpp
 msg_load__12CosmeticPropPc                     src/main/prop.cpp
 msg_save__16CosmeticPropAnimPc                 src/main/prop.cpp
 msg_load__16CosmeticPropAnimPc                 src/main/prop.cpp
+msg_draw__12CosmeticProp                       src/main/prop.cpp
+msg_draw__16CosmeticPropAnim                   src/main/prop.cpp
+msg_draw__13UserParamProp                      src/main/prop.cpp

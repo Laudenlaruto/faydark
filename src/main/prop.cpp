@@ -17,6 +17,8 @@ extern char D_00483BF8[];       // "message"
 void hudGivePlayerGold(int player, Point3 at, int amount);
 void objectAddToRunList(GameObject *o);     // not in gameobject.h: new names there shift other files' CSE hashing
 void objectAddToSlowRunList(GameObject *o);
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+void modelResetOptionalParams();
 
 extern ResourceMap goldAnm;     // "fx.lmp", "inv_drop_coin.anm"
 
@@ -173,6 +175,45 @@ int CosmeticPropAnim::msg_load(char *buf)
         animSetToEnd(&anim);
     objectAddToSlowRunList(this);
     return buf - start;
+}
+
+// Draws the model at the prop's position, turned a quarter (heading + 0x4000); f58/f5C are its model and texture.
+void CosmeticProp::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    modelDraw((_modelHeader *)f58, (_texture *)f5C, 1, pos, &mat, 0, -1, 0, 0);
+}
+
+void CosmeticPropAnim::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    modelDraw((_modelHeader *)f5C, (_texture *)f60, 1, pos, &mat, &anim, f90, 0, 0);
+}
+
+struct HaloEntry {              // the first half of a HaloDef
+    char pad00[3];
+    unsigned char r;            // 0x03
+    float size;                 // 0x04
+};
+
+// msg_draw's function-local `static HaloEntry halos` (a single 8-byte halo in small data, only `r` is ever set); a
+// local static here is placed 0x4000 off by tools/place_data.py (see the stepChange note in gameobject.cpp).
+extern HaloEntry pokeHalo asm("halos.1192");
+
+// Draws the model (f4C, texture f50) with its shadow; for a few frames after being poked it pulses a halo.
+void UserParamProp::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    if (frameNm - 3 < f168) {
+        pokeHalo.r = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
+        modelSetHalo((HaloDef *)&pokeHalo, 1);
+    }
+    _drawRecord *rec = modelDrawShadow((_modelHeader *)f4C, 1, &mat, &anim, 0);
+    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &mat, &anim, f160, rec, 0);
+    modelResetOptionalParams();
 }
 
 void UserParamProp::msg_run()

@@ -495,6 +495,7 @@ public:
 #ifdef PROP_UNIT   // see Gold
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_draw();
 #endif
 };
 
@@ -515,6 +516,7 @@ public:
     void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_draw();
 };
 #endif
 
@@ -586,6 +588,7 @@ public:
     void msg_run();
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
+    void msg_draw();
 };
 
 class Container : public GameObject {
