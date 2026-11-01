@@ -261,6 +261,22 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     objectAddToSlowRunList(this);
 }
 
+// Draws the model (f4C, texture f50); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
+// slot).
+void Prop::msg_draw()
+{
+    if (!(f140 & 1))
+        matMakeTransYaw(&f110, pos, heading + 0x4000);
+    if (frameNm - 3 < f104) {
+        short offset[4] = {0, 0, 0, 0};
+        offset[3] = 0x20;
+        lightSetAmbientOffset(offset);
+    }
+    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &f110, 0, fE8, 0, 0);
+    if (frameNm - 3 < f104)
+        lightResetOptionalParams();
+}
+
 void AnimatedMissile::draw(_modelHeader *model, _texture *texture, float scale)
 {
     Matrix34 mat;

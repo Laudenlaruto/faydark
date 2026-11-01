@@ -273,7 +273,7 @@ segments:
       - [0x0543C8, cpp, decomp/prop_119]  # decompiled, see config/decompiled.txt
       - [0x054490, asm, main/Prop_2]  # 2 funcs
       - [0x0547B8, cpp, decomp/prop_120]  # decompiled, see config/decompiled.txt
-      - [0x054828, asm, main/Prop_3]  # 2 funcs
+      - [0x054960, asm, main/ParticleProp]  # 1 funcs
       - [0x054A10, cpp, decomp/prop_121]  # decompiled, see config/decompiled.txt
       - [0x054BA8, cpp, decomp/stubs4_122]  # decompiled, see config/decompiled.txt
       - [0x054BB0, cpp, decomp/prop_123]  # decompiled, see config/decompiled.txt

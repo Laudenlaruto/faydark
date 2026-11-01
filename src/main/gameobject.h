@@ -657,6 +657,7 @@ public:
     Prop(Point3 pos, int c);
     Prop(Point3, short, char **);
     void init(int c);
+    void msg_draw();
 };
 
 class ParticleProp : public Prop {
