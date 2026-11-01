@@ -2,6 +2,39 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1167 listed
+- Started by listing the uncommitted `GameObject::removeTag`, which matches with the current tooling (stale 45/80 note
+  removed). All n8n candidates were already listed; upstream C for GameObject_2 (objGet) is for another function.
+- GameObject_2: `objectRadialDamage` is at 134/135 (the farm's `improved-clean` plus `Point3 *op = &o->pos`, `dx`
+  before `dy`, `maxF < dmg ? maxF : dmg`; only the order of an `add.s` and a `mul.s` is left; hint file in src/perm).
+  Drafts (NONMATCHING, committed): `objectFindEmptySpot` (91/269) and `getDataForAllObjects` (184/282, retail keeps
+  its counters in stack slots). The monster/prop clones stay blocked on `Creature::clone`'s scheduling.
+- Prop unit (first pass; the queue label is now `wip`): matched `ItemProp` msg_getPokeName/msg_poke/msg_save/msg_load,
+  `PhProp` msg_getPokeName/msg_poke, `CosmeticProp` and `CosmeticPropAnim` (both constructors each), `Projectile`
+  constructor, four `Prop` constructors, `AnimatedMissile::draw`, `Prop::msg_draw`, `WaveMaker::getWaveletMat`,
+  `objectFindAnimation`.
+- Layout lessons: `Prop` has `Point2 fFC; int f104` (not a `Point3`), which took `Prop::clone` from 93 to 102 aligned
+  and gives the poke time at 0x104; `ItemProp` and `PhProp` both hold an `item::description contents` at 0x148 (a
+  `PropBlock` cast makes GCC fold `&f148` into one register; a real member gives retail's `lh 0x14C(this)`). A
+  `GameObject` constructor taking `char **tags` is passed the incoming `a3` (do not pass 0 when the draft shows no
+  `move a3,zero`). Store runs follow the rotated order again (`getWaveletMat`: source `m7 m6 m2 m5 m8` gives
+  emission `m8 m5 m7 m6 m2`). `float zero = 0.0f` as a local gives retail's `swc1 $f0` zero stores (Prop ctors,
+  `getWaveletMat`).
+- **Inlined constructors.** Retail's `ParticleProp::ParticleProp` has `Prop::Prop(Point3, int)` expanded in it, which
+  needs `Prop(Point3,int)` to be an `inline` function (42 -> 43/43 aligned that way), but retail also has the
+  out-of-line copy at 0x1547B8 (a caller too big to inline it, probably `createByName`), and an inline function that is
+  only used inline is not emitted. Kept as a NONMATCHING draft until `createByName` is decompiled. Likewise
+  `AnimatedMissile::msg_collision` wants an inline `type_info::operator!=` that keeps its `xori 1` (50/70).
+- Build fragility seen again: making `PushPhysicsProp` visible to prop.cpp (its constructor matches) moved `strticmp`
+  by 16 bytes (MATCHED BY LUCK, `tools/fragile.py`); the draft constructor stays under `#ifdef NONMATCHING`. New
+  `WaveMaker` field types in gameobject.h flipped `objectFindObject` in gameobject.cpp (the extern for `_ctype_` is
+  now at the top of gameobject.h). Adding a prototype outside `#ifdef NONMATCHING` in gameobject.cpp
+  (`objGet`) also broke the build; keep draft-only declarations inside the guard.
+- Still `todo` in Prop and worth trying next: `Prop::msg_save/msg_load` (quaternion packing, `lilog2`),
+  `ItemProp::msg_draw` (halo static + `P_FaceSprite`), `PhProp::PhProp` constructors, `Gold::Gold`, the
+  `UserParamProp` constructor, `WaveMaker::doWavelet*`; `Prop::Prop(Point3, model, texture, long, int)` is a
+  register-numbering near miss (89/101) for the farm.
+
 ## 2026-10-31 (run 21): GameObject / GameObject_2 (wip): 1122 -> 1126 listed
 - Also matched `objectGetListInRadius`: the box corners use the pointer-for-x pattern (`lx/ly/lz` temporaries, then
   `plo->x`, `lo.y`, the `hx/hy/hz` temporaries, `lo.z`, `phi->x`...), the same as sendAlertMessage in run 10. Applied

@@ -12,7 +12,7 @@ wip   main/GameObject                           169  137952
 partial main/Light                              36   10008
 wip   main/GameObject_2                          55   21656
 partial main/blockAllocInit                      26    3040
-todo  main/Prop                                  95   70408
+wip   main/Prop                                95   70408
 todo  main/evalHermite3D                         71   18752
 partial main/quaternionToMatrix                    12    5944
 partial main/SkillDiseaseWeapons                   16    2504
