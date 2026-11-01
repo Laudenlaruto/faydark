@@ -281,6 +281,28 @@ void WaveMaker::getWaveletMat(int index, float t, Matrix33 *out)
     out->m[8] = one;
 }
 
+#ifdef NONMATCHING
+// 15/47 aligned: the rest of the constructor is right (fields, flags, run list). Retail builds the zero Point3 it hands
+// GameObject's constructor as three float stores into the argument's own stack slot (no memset, no copy); the helper
+// returning a Point3 gives a memset and a copy.
+// A morph between two creatures at the origin; it runs for 150 frames.
+static inline Point3 originPoint()
+{
+    Point3 p = {0.0f, 0.0f, 0.0f};
+    return p;
+}
+
+ParticleMorphEffect::ParticleMorphEffect(Creature *from, Creature *to) : GameObject(originPoint(), 0, 0)
+{
+    f4C = frameNm + 0x96;
+    flags |= 0x421F;
+    f54 = from;
+    f58 = to;
+    f50 = frameNm;
+    objectAddToRunList(this);
+}
+#endif
+
 // Draws the model (f4C, texture f50); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
 // slot).
 void Prop::msg_draw()

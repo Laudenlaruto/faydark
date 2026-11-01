@@ -673,6 +673,17 @@ struct PropBlock {
     long long q[9];
 };
 
+#ifdef PROP_UNIT
+class ParticleMorphEffect : public GameObject {
+public:
+    int f4C;                // frame the effect ends on
+    int f50;                // frame it started on
+    Creature *f54;          // the creature that turns into
+    Creature *f58;          // the one it turns from
+    ParticleMorphEffect(Creature *from, Creature *to);
+};
+#endif
+
 #ifndef PHPROP_STUB     // prop.h declares a stand-in PhProp for the files that only construct one
 class PhProp : public Prop {
 public:
