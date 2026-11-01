@@ -3,6 +3,7 @@
 
     tools/match.py src/main/lump.cpp            # every function in the file
     tools/match.py src/main/lump.cpp lumpLoad   # only functions containing "lumpLoad"
+    tools/match.py src/main/lump.cpp --cflag=-fwritable-strings   # try a flag (config/cflags.txt decides the build)
 
 Compiles exactly like the build (tools/eecc.py: ee-gcc 2.96, the retail flags,
 one object per function; NONMATCHING drafts from a second compile), then links each function
@@ -96,7 +97,9 @@ def main():
         sys.exit(__doc__)
     src = Path(sys.argv[1]).resolve()
     json_output = "--json" in sys.argv[2:]
-    only = [arg for arg in sys.argv[2:] if arg != "--json"]
+    # --cflag=-fwritable-strings: try a flag on this file (the build's flags stay those of config/cflags.txt)
+    extra = [arg.split("=", 1)[1] for arg in sys.argv[2:] if arg.startswith("--cflag=")]
+    only = [arg for arg in sys.argv[2:] if arg != "--json" and not arg.startswith("--cflag=")]
     OUT.mkdir(parents=True, exist_ok=True)
     outdir = OUT / src.stem
     # Functions outside NONMATCHING blocks come from a compile without -DNONMATCHING, exactly the build's: GCC's
@@ -109,7 +112,7 @@ def main():
     if "NONMATCHING" in src.read_text(errors="replace"):
         flavours.append((outdir / "drafts", ["-DNONMATCHING"]))
     for d, flags in flavours:
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "eecc.py"), str(rel), str(d), *flags],
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "eecc.py"), str(rel), str(d), *flags, *extra],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)

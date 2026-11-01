@@ -9,6 +9,7 @@
       "Edit(config/decompiled.txt)",
       "Edit(config/decomp_queue.txt)",
       "Edit(docs/**)",
+      "Edit(README.md)",
       "Edit(build/**)",
       "Bash(.venv/bin/python configure.py:*)",
       "Bash(.venv/bin/python tools/match.py:*)",
