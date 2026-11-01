@@ -1153,6 +1153,8 @@ msg_poke__8ItemPropi                             src/main/prop.cpp
 msg_getPokeName__6PhPropPUsi                     src/main/prop.cpp
 msg_poke__6PhPropi                               src/main/prop.cpp
 __10ProjectileG6Point3P10GameObjectPQ210GameObject11resourceMap src/main/prop.cpp
+__4PropG6Point3sPPc                              src/main/prop.cpp
+draw__15AnimatedMissileP12_modelHeaderP8_texturef src/main/prop.cpp
 __12CosmeticPropG6Point3s                        src/main/prop.cpp
 __12CosmeticPropG6Point3siiiPcN26                src/main/prop.cpp
 __16CosmeticPropAnimG6Point3s                    src/main/prop.cpp

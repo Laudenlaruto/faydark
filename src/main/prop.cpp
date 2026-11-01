@@ -261,6 +261,24 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     objectAddToSlowRunList(this);
 }
 
+void AnimatedMissile::draw(_modelHeader *model, _texture *texture, float scale)
+{
+    Matrix34 mat;
+    matMakeTransYawScale(&mat, pos, heading + 0x4000, scale);
+    modelDraw(model, texture, 1, pos, &mat, &anim, -1, 0, 0);
+}
+
+// A prop placed by the level: it takes part in the grid, is 4 units wide and has its matrix built from the heading.
+Prop::Prop(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
+{
+    flags |= 0x1809;
+    objectUpdateInGrid(this);
+    heading = h;
+    f140 |= 1;
+    radius = 4.0f;
+    matMakeTransYaw(&f110, pos, h + 0x4000);
+}
+
 #ifdef NONMATCHING
 // Matches (42/43 -> 43/43 with the two stores in this order) only when Prop::Prop(Point3, int) is an inline function:
 // retail's ParticleProp constructor has its body inlined (GameObject ctor, Prop vtable, init, own vtable). Retail also

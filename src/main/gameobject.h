@@ -259,6 +259,9 @@ public:
     int f6C;
     AnimationState anim;   // 0x70
     GameObject *clone();
+#ifdef PROP_UNIT
+    void draw(_modelHeader *model, _texture *texture, float scale);
+#endif
 };
 
 class GlowingCylinder : public GameObject {
@@ -651,6 +654,7 @@ public:
     GameObject *clone();
     Prop();                // not defined; the subclasses' implicit constructors need one
     Prop(Point3 pos, int c);
+    Prop(Point3, short, char **);
     void init(int c);
 };
 
