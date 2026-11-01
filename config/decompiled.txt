@@ -1135,3 +1135,8 @@ neverSaveAlwaysLoadFromLump__FPc               src/main/prop.cpp
 msg_run__13UserParamProp                       src/main/prop.cpp
 msg_poke__13UserParamPropi                     src/main/prop.cpp
 msg_run__16CosmeticPropAnim                    src/main/prop.cpp
+msg_getPokeName__13UserParamPropPUsi           src/main/prop.cpp
+msg_save__12CosmeticPropPc                     src/main/prop.cpp
+msg_load__12CosmeticPropPc                     src/main/prop.cpp
+msg_save__16CosmeticPropAnimPc                 src/main/prop.cpp
+msg_load__16CosmeticPropAnimPc                 src/main/prop.cpp

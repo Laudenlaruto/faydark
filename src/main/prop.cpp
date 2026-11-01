@@ -13,8 +13,10 @@ extern char *neverSave[];
 extern char D_00483B70[];       // "fx.lmp"
 extern char D_00462388[];       // "inv_drop_coin.anm"
 extern char D_00462370[];       // "inv_equip_coin.anm"
+extern char D_00483BF8[];       // "message"
 void hudGivePlayerGold(int player, Point3 at, int amount);
 void objectAddToRunList(GameObject *o);     // not in gameobject.h: new names there shift other files' CSE hashing
+void objectAddToSlowRunList(GameObject *o);
 
 extern ResourceMap goldAnm;     // "fx.lmp", "inv_drop_coin.anm"
 
@@ -73,10 +75,121 @@ int neverSaveAlwaysLoadFromLump(char *name)
     return 0;
 }
 
+// Saves the three resource names (as string-pool ids), the flags, and the height and radius as shorts.
+int CosmeticProp::msg_save(char *buf)
+{
+    char *start = buf;
+    *(int *)buf = objectSaveAddToStringPool(f4C);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f50);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f54);
+    buf += 4;
+    *(int *)buf = flags;
+    buf += 4;
+    *(short *)buf = (int)height;
+    buf += 2;
+    *(short *)buf = (int)radius;
+    buf += 2;
+    return buf - start;
+}
+
+int CosmeticProp::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += 4;
+    f4C = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f50 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f54 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    flags = ((int *)buf)[-1];
+    buf += 2;
+    height = ((short *)buf)[-1];
+    buf += 2;
+    radius = ((short *)buf)[-1];
+    c29 = (int)height;
+    c28 = (int)radius;
+    f58 = lumpFindResource(f4C, f50);
+    f5C = lumpFindResource(f4C, f54);
+    return buf - start;
+}
+
+int CosmeticPropAnim::msg_save(char *buf)
+{
+    char *start = buf;
+    *(int *)buf = objectSaveAddToStringPool(f4C);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f50);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f54);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f58);
+    buf += 4;
+    *(int *)buf = flags;
+    buf += 4;
+    *(int *)buf = f94;
+    buf += 4;
+    *(int *)buf = f90;
+    buf += 4;
+    *(short *)buf = (int)height;
+    buf += 2;
+    *(short *)buf = (int)radius;
+    buf += 2;
+    return buf - start;
+}
+
+int CosmeticPropAnim::msg_load(char *buf)
+{
+    char *start = buf;
+    int mode = 1;
+    buf += 4;
+    f4C = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f50 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f54 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f58 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    flags = ((int *)buf)[-1];
+    buf += 4;
+    f94 = ((int *)buf)[-1];
+    buf += 4;
+    f90 = ((int *)buf)[-1];
+    buf += 2;
+    height = ((short *)buf)[-1];
+    buf += 2;
+    radius = ((short *)buf)[-1];
+    c29 = (int)height;
+    c28 = (int)radius;
+    f5C = lumpFindResource(f4C, f50);
+    f60 = lumpFindResource(f4C, f54);
+    if (f94 & 2)
+        mode = 4;
+    animAdd(&anim, (AnimationHeader *)lumpFindResource(f4C, f58), mode);
+    if (f94 & 1)
+        animSetToEnd(&anim);
+    objectAddToSlowRunList(this);
+    return buf - start;
+}
+
 void UserParamProp::msg_run()
 {
     animAdvanceAnimation(&anim, &pos, 0, 0);
     f15C = objectActiveProcessing(this, f15C, 0x1E0);
+}
+
+// The poke name is the object's "message" tag, looked up as a text string.
+int UserParamProp::msg_getPokeName(unsigned short *buf, int who)
+{
+    f168 = frameNm;
+    if (findTagString(D_00483BF8, 0)) {
+        ustrcpy(buf, textGetString(findTagString(D_00483BF8, 0)));
+        return 1;
+    }
+    return 0;
 }
 
 void UserParamProp::msg_poke(int who)

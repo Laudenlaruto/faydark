@@ -486,29 +486,35 @@ public:
 
 class CosmeticProp : public GameObject {
 public:
-    int f4C;
-    int f50;
-    int f54;
-    int f58;
-    int f5C;
+    char *f4C;             // lump name
+    char *f50;             // first resource name
+    char *f54;             // second resource name
+    void *f58;
+    void *f5C;
     GameObject *clone();
+#ifdef PROP_UNIT   // see Gold
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+#endif
 };
 
 #if defined(NONMATCHING) || defined(PROP_UNIT)
 class CosmeticPropAnim : public GameObject {
 public:
-    int f4C;
-    int f50;
-    int f54;
-    GameObject *f58;
-    int f5C;
-    int f60;
+    char *f4C;             // lump name
+    char *f50;             // resource names
+    char *f54;
+    char *f58;             // animation name
+    void *f5C;
+    void *f60;
     AnimationState anim;   // 0x64
     char f8C;
     int f90;
-    int f94;
+    int f94;               // bit 0 start at the end of the animation, bit 1 play it as a loop (mode 4)
     GameObject *clone();
     void msg_run();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 #endif
 
@@ -579,6 +585,7 @@ public:
     GameObject *clone();
     void msg_run();
     void msg_poke(int who);
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class Container : public GameObject {
