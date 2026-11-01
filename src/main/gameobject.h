@@ -351,6 +351,7 @@ public:
     GameObject *clone();
 #ifdef PROP_UNIT
     void getWaveletMat(int index, float t, Matrix33 *out);
+    void doWaveletReflection(Point3 *at);
 #endif
 };
 

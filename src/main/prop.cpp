@@ -334,6 +334,25 @@ ParticleMorphEffect::ParticleMorphEffect(Creature *from, Creature *to) : GameObj
 }
 #endif
 
+extern ParticleDef waveTrail;
+
+// The next random fraction in [0, 1) from the object's own generator.
+#define OBJ_RAND01() (seed = seed * 0x19660D + 0x3C6EF35F, (float)(int)(seed >> 16) * (1.0f / 65536.0f))
+
+// A splash of particles where a wavelet bounces off a wall: moving a little at random, around the point.
+void WaveMaker::doWaveletReflection(Point3 *at)
+{
+    Point3 vel;
+    Point3 p = *at;
+    float zero = 0.0f;
+    vel.z = zero;
+    vel.x = (OBJ_RAND01() - 0.5f) * 5.0f;
+    vel.y = (OBJ_RAND01() - 0.5f) * 5.0f;
+    p.x += (OBJ_RAND01() - 0.5f) * 36.0f;
+    p.y += (OBJ_RAND01() - 0.5f) * 36.0f;
+    P_AddParticle(&waveTrail, &p, &vel, zero);
+}
+
 // Draws the model (f4C, texture f50); for a few frames after being poked it is lit up (ambient offset 0x20 in the last
 // slot).
 void Prop::msg_draw()
