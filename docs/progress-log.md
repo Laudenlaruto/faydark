@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-02 (run 23): GameObject net code: 1170 -> 1171 listed
+- Candidates: all 38 files in build/candidates/matched were already listed. Upstream C for GameObject is for other
+  functions (the objGet file is an overlay stub), so it was not used.
+- Matched `netStartNetworkGameFrame` (first try: 197 -> 395/397 -> OK). Notes: `NetPartner` has `CCompress` members whose
+  constructors would run for a local, so the partner swap goes through a plain `NetPartnerBlob` (0x44E0 bytes, retail's
+  generic struct copy with the unaligned `ldl/ldr` branch); a local `char *names[4] = {"Toonces", ...}` initialised inside
+  the branch that uses it is copied from .rodata when the strings are literals, but loaded address by address when
+  they are `extern` labels (so literals stay there); `strcpy(levelName, "vtest2")` is inlined only with a literal;
+  the stack slot of `buf` follows the declaration order of block-scope locals (declare it after the `fontStart` call).
+- New header `src/main/netlobby.h` (included late in gameobject.cpp) for the declarations these functions need. Adding
+  identifiers to net.h itself moved `objectFindTagString`/`objectAddString` by 8 bytes (GCC CSE name-hash fragility,
+  twice); drafts that need a fuller `LaunchInfo`/`LaunchPeer` layout get it under `#ifdef NONMATCHING` in net.h.
+- Drafts (NONMATCHING, committed): `showNetPlayerStatus` (468/502 aligned, same size as retail; left: loop-head schedule of
+  the spilled `baseX`, `ready` in a0 vs a1, and the dev-fail test indexing from `launchPeers + 0x10`), `objGet` (98/247, the
+  three inlined pool lookups). Retail reloads `launchPeers[i].state` for the switch (a fresh index, not `peer->state`).
+  `netBlankController(Buttons)`: reordering the three stores or using a pointer did not help (farm).
+- Not attempted: `netStartNetworkGameInit` (needs the player-entry arrays, `MC_*` prototypes and ~0x2400 bytes of locals),
+  `GameObject::GameObject` (two inlined tag lookups) and the monster clones (blocked on `Creature::clone`).
+
 ## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1170 listed
 - Also `UserParamProp::UserParamProp(Point3, short, char**)` (192 instructions, matched at the third try: the
   `char[0x80]` buffers must be declared model, texture, lump to get retail's stack slots; the `char **tags` argument

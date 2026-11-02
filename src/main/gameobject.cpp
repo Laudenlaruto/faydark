@@ -1331,6 +1331,79 @@ int objectSaveAddToStringPool(const char *s)
 #endif
 
 #ifdef NONMATCHING
+// objectSaveAddToStringPool, inlined into objGet.
+static inline int poolAdd(const char *s)
+{
+    char *p = poolStart;
+    if (!p || !s)
+        return 0;
+    while (p != poolEnd) {
+        char len = *p;
+        p++;
+        if (*p == *s && strcmp(p, s) == 0)
+            return p - poolStart;
+        p += len + 1;
+    }
+    int n = strlen(s);
+    *p = n;
+    p++;
+    strcpy(p, s);
+    poolEnd = poolEnd + n + 2;
+    return p - poolStart;
+}
+
+// One object's save record: [name offset][size][heading][x y z][tag offsets, 0][msg_save data], 8-aligned data.
+struct ObjectSaveRecord {
+    int name;                   // 0x00: save pool offset of the class or tag name
+    short size;                 // 0x04: bytes of the whole record
+    short heading;              // 0x06
+    float x, y, z;              // 0x08
+    int tags[1];                // 0x14: save pool offsets, ended by 0
+};
+
+// First draft, 98/247 aligned (ours 0x388 bytes, retail 0x3e4): the record layout and control flow follow the asm; the
+// three inlined copies of the pool lookup differ (ours allocate p/s in other registers, as in objectSaveAddToStringPool).
+int objGet(GameObject *o, char *buf)
+{
+    char *start = buf;
+    ObjectSaveRecord *r = (ObjectSaveRecord *)buf;
+    char tmp[0x200];
+    char *nm = o->name;
+    if (!nm) {
+        nm = (char *)typeid(*o).name;
+        while ((unsigned)(*nm - '0') < 10)
+            nm++;
+        r->name = poolAdd(nm);
+    } else {
+        int i = 0;
+        while (nm[i] && nm[i] != ';' && nm[i] != ',') {
+            tmp[i] = nm[i];
+            i++;
+        }
+        tmp[i] = 0;
+        r->name = poolAdd(tmp);
+    }
+    r->x = o->pos.x;
+    r->heading = o->heading;
+    r->y = o->pos.y;
+    r->z = o->pos.z;
+    int n = 0;
+    if (o->tags && o->tags[0]) {
+        do {
+            r->tags[n] = poolAdd(o->tags[n]);
+            n++;
+        } while (o->tags[n]);
+    }
+    r->tags[n] = 0;
+    char *data = (char *)(((int)&r->tags[n + 1] + 7) & ~7);
+    data += o->msg_save(data);
+    data = (char *)(((int)data + 3) & ~3);
+    r->size = data - start;
+    return data - start;
+}
+#endif
+
+#ifdef NONMATCHING
 // 89/102 aligned (ours 16 bytes longer): written as the upstream project has it, an inline findActionTag(obj, n) helper
 // called from `for (n = 0; (action = ...) != 0; n++)`. The only difference left is the lower-casing loop: retail
 // indexes `lui + c` / `lbu -7695(..)` inside the loop, ours hoists `_ctype_ + 1` into a register (the same _ctype_
