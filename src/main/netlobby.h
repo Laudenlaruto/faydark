@@ -32,4 +32,28 @@ void fontEnd();
 extern "C" char *strcpy(char *dst, const char *src);
 int netStartNetworkGameFrame();
 
+// Launch screen (showNetPlayerStatus).
+extern Font *smallFont;
+extern char hostStartedWithoutMe;
+extern int netLaunchTimer;
+extern int netLaunchExpirationCount;
+extern unsigned short hudFooterUni[];
+extern int padBackButtonFontChar;
+extern int padAcceptButtonFontChar;
+
+unsigned short *textGetString(char *name);
+void ustrcpy(unsigned short *dst, unsigned short *src);
+void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g,
+              float h);
+void fontPrintWrapCenteredu(int x, int y, unsigned short *text, int w, int a, int b, int c);
+void fontPrintCenteredu(int x, int y, unsigned short *text, int color);
+void fontColor(unsigned int color, int a, int b);
+void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
+struct _texture;
+void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
+void *lumpFindResource(char *lump, char *name);
+void hudShowMsg(unsigned short *title, unsigned short *a, unsigned short *b, int x, int y, int z);
+extern "C" char *strcat(char *dst, const char *src);
+void showNetPlayerStatus();
+
 #endif

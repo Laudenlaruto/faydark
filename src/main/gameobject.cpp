@@ -2069,6 +2069,8 @@ void CDecompress::analDecompress(BitBufferReader *r, analState *s, unsigned char
 
 #include "netlobby.h"
 
+extern const char D_004608F8[];     // "%d.%d.%d.%d"
+
 // Broadcasts our presence while looking for peers, collects their addresses (sorted by first address byte) and starts
 // the game when the host's start message arrives.
 int netStartNetworkGameFrame()
@@ -2144,10 +2146,154 @@ int netStartNetworkGameFrame()
         fontStart(defaultFont, 6, 0x80808080, -1);
         char buf[0xD0];
         for (int i = 0; i < nmPartners; i++) {
-            sprintf(buf, "%d.%d.%d.%d", partners[i].ip[3], partners[i].ip[2], partners[i].ip[1], partners[i].ip[0]);
+            sprintf(buf, D_004608F8, partners[i].ip[3], partners[i].ip[2], partners[i].ip[1], partners[i].ip[0]);
             fontPrintCentered(320, 50 + i * 20, buf, 10000);
         }
         fontEnd();
     }
     return 0;
 }
+
+extern const char D_00460A60[];     // "b_bm.tex"
+extern const char D_00460A70[];     // "b_bf.tex"
+extern const char D_00460A80[];     // "b_wem.tex"
+extern const char D_00460A90[];     // "b_wef.tex"
+extern const char D_00460AA0[];     // "b_hem.tex"
+extern const char D_00460AB0[];     // "b_hef.tex"
+extern const char D_00460AC0[];     // "b_em.tex"
+extern const char D_00460AD0[];     // "b_ef.tex"
+extern const char D_00460AE0[];     // "b_dem.tex"
+extern const char D_00460AF0[];     // "b_def.tex"
+extern const char D_00460B00[];     // "netLaunchStartedWithoutMe"
+extern const char D_00460B20[];     // "netLaunchNoHost"
+extern const char D_00460B30[];     // "netLaunchHost"
+extern const char D_00460B40[];     // "netLaunchOther"
+extern const char D_00460B50[];     // "netLaunchLevel"
+extern const char D_00460B60[];     // "netLaunchGold"
+extern const char D_00460B70[];     // "netLaunchReady"
+extern const char D_00460B80[];     // "netLaunchContacting"
+extern const char D_00460B98[];     // "netLaunchTransfer"
+extern const char D_00460BB0[];     // "netLaunchError"
+extern const char D_00460BC0[];     // "dev fail=%d\n"
+extern const char D_00460BD0[];     // "netLaunchStarting"
+extern const char D_00460BE8[];     // "netLaunchHostPrompt"
+extern const char D_00460C00[];     // "MemcardBack"
+extern const char D_00460C10[];     // "netLaunchTitle"
+extern const char D_00483900[];     // "hud.lmp"
+extern const char D_00483908[];     // "..."
+extern const char D_00483910[];     // "%d"
+
+#ifdef NONMATCHING
+// 468/502 aligned, same size. Left: the loop head schedules `baseX` (spilled to the stack) before the peer address
+// (retail computes launchPeers + i * 0xFC first), `ready` lands in a0 instead of a1, and the dev-fail test indexes
+// from launchPeers + 0x10 with a 0xD0 offset (retail) instead of launchPeers with 0xE0.
+// Draws the launch lobby: one card per peer (name, level, gold, status) and the footer prompt.
+void showNetPlayerStatus()
+{
+    int baseX;
+    int ready = 0;
+    if (hostStartedWithoutMe) {
+        fontStart(smallFont, 6, 0x80425D5F, -1);
+        fontPrintWrapCenteredu(320, 200, textGetString((char *)D_00460B00), 400, -100, 580, 21);
+        fontEnd();
+    } else if (netLaunchExpirationCount >= 0xA8D) {
+        fontStart(smallFont, 6, 0x80425D5F, -1);
+        fontPrintWrapCenteredu(320, 200, textGetString((char *)D_00460B20), 400, -100, 580, 21);
+        fontEnd();
+    } else {
+        static char *texStrings[10] = {
+            (char *)D_00460A60, (char *)D_00460A70, (char *)D_00460A80, (char *)D_00460A90, (char *)D_00460AA0,
+            (char *)D_00460AB0, (char *)D_00460AC0, (char *)D_00460AD0, (char *)D_00460AE0, (char *)D_00460AF0};
+        baseX = 0x153 - netGameLaunchInfo.numPeers * 74;
+        for (int i = 0; i < netGameLaunchInfo.numPeers; i++) {
+            char buf[0x80];
+            unsigned short ubuf[128];
+            LaunchPeer *peer = &launchPeers[i];
+            int x = i * 148 + baseX;
+            int cx = x + 0x36;
+            fontStart(smallFont, 6, 0x80425D5F, -1);
+            if (i == 0) {
+                fontPrintCenteredu(cx, 0x46, textGetString((char *)D_00460B30), 1000000);
+            } else {
+                usprintf(ubuf, textGetString((char *)D_00460B40), (float)(i + 1), 0, 0, 0, 0, 0, 0, 0);
+                fontPrintCenteredu(cx, 0x46, ubuf, 1000000);
+            }
+            fontEnd();
+            textureDrawBorder(x, 100, 110, 108, 6, 0x80808080, 0, 1, 0);
+            if (peer->state != 0 || netGameLaunchInfo.peerIndex == i) {
+                _texture *tex = (_texture *)lumpFindResource((char *)D_00483900, texStrings[peer->texIndex]);
+                textureDrawColor(tex, x + 4, 0x68, 6, 0x80808080);
+                fontStart(smallFont, 6, 0x80808080, -1);
+                sprintf(buf, peer->name);
+                while ((int)strlen(buf) >= 12)
+                    buf[strlen(buf) - 1] = 0;
+                if (strlen(buf) != strlen(peer->name))
+                    strcat(buf, D_00483908);
+                fontColor(0x80425D5F, -1, 0);
+                fontPrintCentered(cx, 0xD3, buf, 10000);
+                fontPrintCenteredu(cx, 0xF5, textGetString((char *)D_00460B50), 1000000);
+                fontColor(0x80404040, -1, 0);
+                sprintf(buf, D_00483910, peer->level);
+                fontPrintCentered(cx, 0x106, buf, 10000);
+                fontColor(0x80425D5F, -1, 0);
+                fontPrintCenteredu(cx, 0x117, textGetString((char *)D_00460B60), 1000000);
+                fontColor(0x80404040, -1, 0);
+                sprintf(buf, D_00483910, peer->gold);
+                fontPrintCentered(cx, 0x128, buf, 10000);
+                fontEnd();
+            }
+            fontStart(smallFont, 6, 0x80808080, -1);
+            if (netGameLaunchInfo.peerIndex == i) {
+                ustrcpy(ubuf, textGetString((char *)D_00460B70));
+                fontColor(0x80204020, -1, 0);
+            } else {
+                fontColor(0x800000FF, -1, 0);
+                switch (launchPeers[i].state) {
+                case 0:
+                    ustrcpy(ubuf, textGetString((char *)D_00460B80));
+                    fontColor(0x80202040, -1, 0);
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                    usprintf(ubuf, textGetString((char *)D_00460B98),
+                             (float)peer->xferDone / (float)peer->xferTotal * 100.0f, 0, 0, 0, 0, 0, 0, 0);
+                    fontColor(0x80004040, -1, 0);
+                    break;
+                case 7:
+                case 8:
+                    ustrcpy(ubuf, textGetString((char *)D_00460B70));
+                    fontColor(0x80204020, -1, 0);
+                    if (netGameLaunchInfo.peerIndex == netGameLaunchInfo.hostIndex)
+                        ready++;
+                    break;
+                case 9:
+                    ustrcpy(ubuf, textGetString((char *)D_00460BB0));
+                    fontColor(0x800000C4, -1, 0);
+                    break;
+                }
+            }
+            fontPrintCenteredu(cx, 0x14A, ubuf, 1000000);
+            if (MC_Debug && i != netGameLaunchInfo.peerIndex &&
+                (launchPeers[netGameLaunchInfo.peerIndex].devFail[i] || launchPeers[i].devFail[netGameLaunchInfo.peerIndex])) {
+                fontColor(0x80000060, -1, 0);
+                sprintf(buf, D_00460BC0, launchPeers[netGameLaunchInfo.peerIndex].devFail[i]);
+                fontPrintCentered(cx, 0x15B, buf, 10000);
+            }
+            fontEnd();
+        }
+    }
+    if (netLaunchTimer) {
+        usprintf(hudFooterUni, textGetString((char *)D_00460BD0), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+    } else if (ready) {
+        usprintf(hudFooterUni, textGetString((char *)D_00460BE8), (float)padAcceptButtonFontChar,
+                 (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0);
+    } else {
+        usprintf(hudFooterUni, textGetString((char *)D_00460C00), (float)padBackButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+    }
+    hudShowMsg(textGetString((char *)D_00460C10), 0, hudFooterUni, 128, 0x260 - (4 - netGameLaunchInfo.numPeers) * 74, 0x11C);
+}
+#endif

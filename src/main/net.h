@@ -171,6 +171,33 @@ struct sceInetAddress {
     unsigned char ip[4];        // 0x04
     char pad08[8];
 };
+#ifdef NONMATCHING     // the fuller layout is only used by the showNetPlayerStatus draft; new identifiers here shift CSE hashing
+struct LaunchInfo {
+    unsigned char flags;        // 0x00: 1 = host, 2/4 = joining
+    char pad001[3];
+    signed char numPeers;       // 0x04
+    signed char hostIndex;      // 0x05
+    signed char peerIndex;      // 0x06
+    char pad007[0x100 - 7];
+};
+struct LaunchPeer {
+    char pad000[0x40];
+    int id;                     // 0x40
+    char pad044[0x5C - 0x44];
+    signed char state;          // 0x5C: 0 = contacting, 1..6 = transfer, 7/8 = ready, 9 = error
+    char pad05D[0x68 - 0x5D];
+    char name[0x20];            // 0x68
+    signed char texIndex;       // 0x88
+    char pad089[0x94 - 0x89];
+    int gold;                   // 0x94
+    int level;                  // 0x98
+    char pad09C[0xE0 - 0x9C];
+    int devFail[4];             // 0xE0
+    int padF0;
+    int xferDone;               // 0xF4
+    int xferTotal;              // 0xF8
+};
+#else
 struct LaunchInfo {
     char pad000[6];
     signed char peerIndex;      // 0x06
@@ -181,6 +208,7 @@ struct LaunchPeer {
     int id;                     // 0x40
     char pad044[0xFC - 0x44];
 };
+#endif
 struct PeerPacket {
     int peer;
     int word1;
