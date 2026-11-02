@@ -916,6 +916,27 @@ public:
 #endif
 };
 
+#ifdef PROP_UNIT
+// A thrown weapon (size 0x1B0 or more); only the members its destructor tears down are known.
+class MissileWeapon : public Projectile {
+public:
+    struct Hit {
+        char pad00[8];
+        ListHead list;          // 0x08
+        char pad0C[0x18 - 0xC];
+    };
+    struct HitSet {
+        Hit hits[5];
+    } hitSet;                   // 0x54
+    char padCC[0x124 - 0xCC];
+    ListHead f124;
+    char pad128[0x16C - 0x128];
+    int trail;                  // 0x16C: particle trail id, 0 = none
+    Light light;                // 0x170
+    ~MissileWeapon();
+};
+#endif
+
 // Spatial grids and name hashes of the object system.
 extern ListHead objectGrid[120][120];
 extern ListHead ghostObjectGrid[120][120];

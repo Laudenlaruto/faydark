@@ -416,6 +416,14 @@ void Prop::msg_draw()
         lightResetOptionalParams();
 }
 
+void P_DeleteTrail(int id);
+
+MissileWeapon::~MissileWeapon()
+{
+    if (trail)
+        P_DeleteTrail(trail);
+}
+
 void AnimatedMissile::draw(_modelHeader *model, _texture *texture, float scale)
 {
     Matrix34 mat;
