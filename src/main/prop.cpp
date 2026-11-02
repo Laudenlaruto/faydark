@@ -216,16 +216,12 @@ Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObj
         listOnewayLink(list, &owner->list00, owner);
 }
 
-#ifdef NONMATCHING
-// Matches with tools/match.py, but making PushPhysicsProp visible to the real build (PROP_UNIT) shifts strticmp by 16
-// bytes (it only matches by luck of the identifier layout, tools/fragile.py), so it is not listed.
 PushPhysicsProp::PushPhysicsProp(Point3 at) : GameObject(at, 0, 0)
 {
     flags |= 0x10;
     objectAddToRunList(this);
     fE8 = pos;
 }
-#endif
 
 CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h) : GameObject(at, 0, 0)
 {
