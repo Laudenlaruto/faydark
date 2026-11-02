@@ -266,8 +266,8 @@ segments:
       - [0x045638, cpp, decomp/prop_115]  # decompiled, see config/decompiled.txt
       - [0x045720, asm, main/MissileWeapon_2]  # 5 funcs
       - [0x0476B8, cpp, decomp/prop_116]  # decompiled, see config/decompiled.txt
-      - [0x0478B0, asm, main/PhProp]  # 12 funcs
-      - [0x04A610, cpp, decomp/prop_117]  # decompiled, see config/decompiled.txt
+      - [0x0478B0, asm, main/PhProp]  # 11 funcs
+      - [0x04A468, cpp, decomp/prop_117]  # decompiled, see config/decompiled.txt
       - [0x04AA38, asm, main/Gold]  # 2 funcs
       - [0x04B1C0, cpp, decomp/prop_118]  # decompiled, see config/decompiled.txt
       - [0x04B400, asm, main/Player1]  # 1 funcs

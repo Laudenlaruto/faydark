@@ -702,8 +702,17 @@ public:
 class PhProp : public Prop {
 public:
     item::description contents;     // 0x148
+    char pad190[0x1A0 - 0x190];
+    Point3 bodyPos;                 // 0x1A0: position of the rigid body (_body at 0x190)
+    char pad1AC[0x1D4 - 0x1AC];
+    float bodyRot[9];               // 0x1D4: the body's 3x3 rotation
+    char pad1F8[0x238 - 0x1F8];
+    char glows;                     // 0x238: draws the item halo
+    char pad239[0x240 - 0x239];
+    float scale;                    // 0x240
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
+    void msg_draw();
 };
 #endif
 

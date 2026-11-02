@@ -1174,3 +1174,4 @@ netStartNetworkGameFrame__Fv src/main/gameobject.cpp
 _$_13MissileWeapon src/main/prop.cpp
 msg_save__4PropPc src/main/prop.cpp
 msg_draw__8ItemProp src/main/prop.cpp
+msg_draw__6PhProp src/main/prop.cpp

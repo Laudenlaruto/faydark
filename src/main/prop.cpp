@@ -951,6 +951,41 @@ void ItemProp::msg_draw()
     modelResetOptionalParams();
 }
 
+extern HaloEntry physHalo asm("halos.1170");
+void matScale(Matrix34 *m, float s);
+void matTrans(Matrix34 *m, float x, float y, float z);
+
+// The prop's model drawn from its rigid body: the matrix is the transposed rotation plus the body position, scaled and
+// moved by the model's pivot (fF0); the halo works as for ItemProp when the prop glows.
+void PhProp::msg_draw()
+{
+    f110.m[0] = bodyRot[0];
+    f110.m[1] = bodyRot[3];
+    f110.m[2] = bodyRot[6];
+    f110.m[3] = bodyRot[1];
+    f110.m[4] = bodyRot[4];
+    f110.m[5] = bodyRot[7];
+    f110.m[6] = bodyRot[2];
+    f110.m[7] = bodyRot[5];
+    f110.m[8] = bodyRot[8];
+    f110.m[9] = bodyPos.x;
+    f110.m[10] = bodyPos.y;
+    f110.m[11] = bodyPos.z;
+    matScale(&f110, scale);
+    matTrans(&f110, -fF0.x, -fF0.y, -fF0.z);
+    if (glows) {
+        if (frameNm - 3 < f104 || (contents.entry->flags2 & 0x8000000000LL)) {
+            physHalo.r = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
+            modelSetHalo((HaloDef *)&physHalo, 1);
+        } else {
+            item::setupHalo(&contents, 5.0f);
+        }
+    }
+    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, bodyPos, &f110, 0, fE8, 0, 0);
+    if (glows)
+        modelResetOptionalParams();
+}
+
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)
 {
