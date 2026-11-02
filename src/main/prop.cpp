@@ -837,6 +837,65 @@ int Prop::msg_save(char *buf)
     return buf - start;
 }
 
+extern const float D_0047FDA0;      // 1 / 127
+extern const float D_0047FDA4;      // 1 / 10000
+void quatToMat(Matrix34 *m, Quat *q);
+
+#ifdef NONMATCHING
+// 100/119 aligned, same size: retail loads the 1/127 constant before the branch on the scale byte and keeps it in
+// $f0 (the bytes convert into $f1..$f4, the 1/10000 constant is loaded after the multiplies); ours loads both
+// constants after the branch into $f4/$f5.
+int Prop::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += 4;
+    char *lump = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    char *model = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    char *texture = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 1;
+    strcpy(f54, lump);
+    strcpy(f64, model);
+    strcpy(fA4, texture);
+    flags |= 0x1000;
+    Quat q;
+    int shift = buf[-1];
+    if (shift == -1) {
+        buf += 11;
+        fE8 = *(long long *)(buf - 8);
+        buf += 1;
+    } else {
+        fE8 = 1LL << shift;
+    }
+    buf += 1;
+    int bx = buf[-1];
+    buf += 1;
+    int by = buf[-1];
+    buf += 1;
+    int bz = buf[-1];
+    buf += 2;
+    int bw = ((short *)buf)[-1];
+    buf += 2;
+    q.x = bx * D_0047FDA0;
+    q.y = by * D_0047FDA0;
+    q.z = bz * D_0047FDA0;
+    q.w = bw * D_0047FDA4;
+    quatToMat(&f110, &q);
+    float tx = ((short *)buf)[-1];
+    buf += 2;
+    float ty = ((short *)buf)[-1];
+    buf += 2;
+    float tz = ((short *)buf)[-1];
+    f110.m[9] = tx;
+    f110.m[10] = ty;
+    f110.m[11] = tz;
+    f4C = (int)lumpFindResource(f54, f64);
+    f50 = (int)lumpFindResource(f54, fA4);
+    return buf - start;
+}
+#endif
+
 // The item is saved packed, followed by the Prop's own data.
 int ItemProp::msg_save(char *buf)
 {
