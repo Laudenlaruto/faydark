@@ -296,8 +296,7 @@ segments:
       - [0x054E68, asm, main/Gold_2]  # 1 funcs
       - [0x054F00, cpp, decomp/prop_133]  # decompiled, see config/decompiled.txt
       - [0x055BA0, cpp, decomp/stubs10_134]  # decompiled, see config/decompiled.txt
-      - [0x055BD0, asm, main/PushPhysicsProp_2]  # 1 funcs
-      - [0x055CE8, cpp, decomp/prop_135]  # decompiled, see config/decompiled.txt
+      - [0x055BD0, cpp, decomp/prop_135]  # decompiled, see config/decompiled.txt
       - [0x055F08, asm, main/ParticleMorphEffect_2]  # 2 funcs
       - [0x055FC0, asm, main/evalHermite3D]  # 25 funcs
       - [0x059090, cpp, decomp/stubs9_136]  # decompiled, see config/decompiled.txt

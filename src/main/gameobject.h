@@ -229,6 +229,7 @@ public:
 #ifdef PROP_UNIT
     PushPhysicsProp(Point3);
     void msg_draw();
+    int msg_save(char *buf);
 #endif
 };
 #endif

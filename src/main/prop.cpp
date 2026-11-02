@@ -1006,6 +1006,49 @@ void PushPhysicsProp::msg_draw()
     modelDraw((_modelHeader *)f104, (_texture *)f108, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
 }
 
+// Saves the push strength (f100), three string-pool ids (f10C..f114, strings despite their type) and the 13 floats of
+// the rigid body from 0x60 (position, orientation, velocities).
+int PushPhysicsProp::msg_save(char *buf)
+{
+    char *start = buf;
+    float *b = (float *)this;
+    *(float *)buf = f100;
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool((char *)f10C);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool((char *)f110);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool((char *)f114);
+    buf += 4;
+    *(float *)buf = b[24];
+    buf += 4;
+    *(float *)buf = b[25];
+    buf += 4;
+    *(float *)buf = b[26];
+    buf += 4;
+    *(float *)buf = b[27];
+    buf += 4;
+    *(float *)buf = b[28];
+    buf += 4;
+    *(float *)buf = b[29];
+    buf += 4;
+    *(float *)buf = b[30];
+    buf += 4;
+    *(float *)buf = b[31];
+    buf += 4;
+    *(float *)buf = b[32];
+    buf += 4;
+    *(float *)buf = b[33];
+    buf += 4;
+    *(float *)buf = b[34];
+    buf += 4;
+    *(float *)buf = b[35];
+    buf += 4;
+    *(float *)buf = b[36];
+    buf += 4;
+    return buf - start;
+}
+
 extern const float D_0047FD5C;      // 1 / 60
 extern const float D_0047FD60;      // -0.1
 extern const float D_0047FD64;      // -0.4
