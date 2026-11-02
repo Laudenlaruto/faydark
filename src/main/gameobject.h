@@ -230,6 +230,7 @@ public:
     PushPhysicsProp(Point3);
     void msg_draw();
     int msg_save(char *buf);
+    int msg_load(char *buf);
 #endif
 };
 #endif

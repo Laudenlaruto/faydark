@@ -1049,6 +1049,56 @@ int PushPhysicsProp::msg_save(char *buf)
     return buf - start;
 }
 
+extern const float D_0047FDB0;      // 1.2
+
+// Reads what msg_save wrote; the block is sized from the push strength (f100): twice that high, 1.2 times that wide.
+int PushPhysicsProp::msg_load(char *buf)
+{
+    char *start = buf;
+    float *b = (float *)this;
+    buf += 4;
+    f100 = ((float *)buf)[-1];
+    buf += 4;
+    f10C = (GameObject *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f110 = (GameObject *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    buf += 4;
+    f114 = (GameObject *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    f104 = (int)lumpFindResource((char *)f10C, (char *)f110);
+    f108 = (int)lumpFindResource((char *)f10C, (char *)f114);
+    height = f100 + f100;
+    radius = f100 * D_0047FDB0;
+    bodyInit((_body *)&f50, 1.0f, 1.0f, height, height, height);
+    buf += 4;
+    b[24] = ((float *)buf)[-1];
+    buf += 4;
+    b[25] = ((float *)buf)[-1];
+    buf += 4;
+    b[26] = ((float *)buf)[-1];
+    buf += 4;
+    b[27] = ((float *)buf)[-1];
+    buf += 4;
+    b[28] = ((float *)buf)[-1];
+    buf += 4;
+    b[29] = ((float *)buf)[-1];
+    buf += 4;
+    b[30] = ((float *)buf)[-1];
+    buf += 4;
+    b[31] = ((float *)buf)[-1];
+    buf += 4;
+    b[32] = ((float *)buf)[-1];
+    buf += 4;
+    b[33] = ((float *)buf)[-1];
+    buf += 4;
+    b[34] = ((float *)buf)[-1];
+    buf += 4;
+    b[35] = ((float *)buf)[-1];
+    buf += 4;
+    b[36] = ((float *)buf)[-1];
+    bodyUpdateMatrix((_body *)&f50);
+    return buf - start;
+}
+
 extern const float D_0047FD5C;      // 1 / 60
 extern const float D_0047FD60;      // -0.1
 extern const float D_0047FD64;      // -0.4
