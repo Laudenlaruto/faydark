@@ -268,6 +268,7 @@ public:
 #ifdef PROP_UNIT
     void draw(_modelHeader *model, _texture *texture, float scale);
     void msg_collision(GameObject *other);
+    AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot, _vagHeader *hit);
 #endif
 };
 

@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-02 (run 23): GameObject net code, then Prop: 1170 -> 1179 listed
+## 2026-11-02 (run 23): GameObject net code, then Prop: 1170 -> 1180 listed
 - Candidates: all 38 files in build/candidates/matched were already listed. Upstream C for GameObject is for other
   functions (the objGet file is an overlay stub), so it was not used.
 - Matched `netStartNetworkGameFrame` (first try: 197 -> 395/397 -> OK). Notes: `NetPartner` has `CCompress` members whose
@@ -20,9 +20,11 @@ Newest first. One entry per working session / scheduled run.
   `netBlankController(Buttons)`: reordering the three stores or using a pointer did not help (farm).
 - Not attempted: `netStartNetworkGameInit` (needs the player-entry arrays, `MC_*` prototypes and ~0x2400 bytes of locals),
   `GameObject::GameObject` (two inlined tag lookups) and the monster clones (blocked on `Creature::clone`).
-- Prop unit (second half of the run, wip): matched `MissileWeapon::~MissileWeapon`, `Prop::msg_save`, `ItemProp::msg_draw`,
-  `PhProp::msg_draw`, `PushPhysicsProp::PushPhysicsProp(Point3)`, `::msg_draw`, `::msg_save`, `::msg_load` (8 functions,
-  with `netStartNetworkGameFrame`: 9 functions this run). Lessons:
+- Prop unit (second half of the run, wip): matched `MissileWeapon::~MissileWeapon`, `Prop::msg_save`, `Prop::init` (the
+  upstream logic, matched at the first try), `ItemProp::msg_draw`, `PhProp::msg_draw`,
+  `PushPhysicsProp::PushPhysicsProp(Point3)`, `::msg_draw`, `::msg_save`, `::msg_load` (9 functions, 10 with
+  `netStartNetworkGameFrame`). `AnimatedMissile::AnimatedMissile` is a draft (15/95: the `Projectile` constructor is
+  inlined in retail). Lessons:
   - A `GameObject`-derived class whose member is a *class with an inline destructor* (`struct HitSet { Hit hits[5]; }`)
     gets the inlined array destructor with its `if (this != 0)` test; a plain `Hit hits[5]` member folds the test into
     `this == -0x54`. The destructor of the whole class is then just the body (`MissileWeapon`: `if (trail) P_DeleteTrail`).
