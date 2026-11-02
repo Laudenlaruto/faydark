@@ -208,7 +208,7 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(PROP_UNIT)     // gameobject.cpp's fragile functions must not see this in the real build
 class PushPhysicsProp : public GameObject {
 public:
     float f4C;
@@ -228,9 +228,12 @@ public:
     GameObject *clone();
 #ifdef PROP_UNIT
     PushPhysicsProp(Point3);
+    void msg_draw();
 #endif
 };
+#endif
 
+#ifdef NONMATCHING
 class WebTrap : public GameObject {
 public:
     int f4C;

@@ -1175,3 +1175,4 @@ _$_13MissileWeapon src/main/prop.cpp
 msg_save__4PropPc src/main/prop.cpp
 msg_draw__8ItemProp src/main/prop.cpp
 msg_draw__6PhProp src/main/prop.cpp
+msg_draw__15PushPhysicsProp src/main/prop.cpp

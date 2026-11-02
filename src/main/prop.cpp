@@ -986,6 +986,30 @@ void PhProp::msg_draw()
         modelResetOptionalParams();
 }
 
+_drawRecord *modelDrawShadow(_modelHeader *m, int a, Matrix34 *mat, AnimationState *anim, char b);
+
+// Draws the pushable block's model (f104, texture f108) from its rigid body, which starts at 0x50 (position at 0x60,
+// rotation at 0x94): the matrix is the transposed rotation plus the position.
+void PushPhysicsProp::msg_draw()
+{
+    float *b = (float *)this;
+    Matrix34 mat;
+    mat.m[0] = b[37];
+    mat.m[1] = b[40];
+    mat.m[2] = b[43];
+    mat.m[3] = b[38];
+    mat.m[4] = b[41];
+    mat.m[5] = b[44];
+    mat.m[6] = b[39];
+    mat.m[7] = b[42];
+    mat.m[8] = b[45];
+    mat.m[9] = b[24];
+    mat.m[10] = b[25];
+    mat.m[11] = b[26];
+    _drawRecord *rec = modelDrawShadow((_modelHeader *)f104, 1, &mat, 0, 0);
+    modelDraw((_modelHeader *)f104, (_texture *)f108, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
+}
+
 extern const float D_0047FD5C;      // 1 / 60
 extern const float D_0047FD60;      // -0.1
 extern const float D_0047FD64;      // -0.4
