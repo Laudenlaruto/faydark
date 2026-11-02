@@ -986,6 +986,71 @@ void PhProp::msg_draw()
         modelResetOptionalParams();
 }
 
+extern const float D_0047FD5C;      // 1 / 60
+extern const float D_0047FD60;      // -0.1
+extern const float D_0047FD64;      // -0.4
+
+#ifdef NONMATCHING
+// 151/157 aligned, 0xC bytes smaller: retail keeps the two arms of the `0x800` test as separate loads and stores (the
+// store of the first arm in the delay slot of a `b`); ours loads the second constant first and conditionally replaces
+// it, merging the store (tried an if/else, a ternary and the inverted test).
+// Sets up the rigid body (at 0x190) from the model's bounding box: size, start position, the velocity from the Prop's
+// fFC/f100/f30 per frame, a random spin (stronger when `c` has 0x10 or 0x400), the orientation from the matrix, and
+// the log2 of the scale word; 0x1000 makes the body immovable.
+void PhProp::initStuff(int c)
+{
+    if (glows) {
+        if (contents.flags & 0x20000)
+            c |= 0x1000;
+    }
+    int minX, minY, minZ, maxX, maxY, maxZ;
+    modelGetBoundingBox((_modelHeader *)f4C, fE8, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
+    _body *b = (_body *)&bodyInvMass;
+    float x0 = minX * scale;
+    float x1 = maxX * scale;
+    float y0 = minY * scale;
+    float y1 = maxY * scale;
+    float z0 = minZ * scale;
+    float z1 = maxZ * scale;
+    bodyInit(b, 1.0f, 1.0f, x1 - x0, y1 - y0, z1 - z0);
+    bodyPos = pos;
+    bodyVel.x = fFC.x * D_0047FD5C;
+    bodyVel.y = fFC.y * D_0047FD5C;
+    bodyVel.z = f30 * D_0047FD5C;
+    float k = 2.0f;
+    if (c & 0x10)
+        k = 10.0f;
+    if (c & 0x400)
+        k = 10.0f;
+    bodyAngMom.x = (OBJ_RAND01() * 2.0f - 1.0f) * k;
+    bodyAngMom.y = (OBJ_RAND01() * 2.0f - 1.0f) * k;
+    bodyAngMom.z = (OBJ_RAND01() * 2.0f - 1.0f) * k;
+    f22C = -1;
+    unsigned long long v = fE8;
+    if (v) {
+        int n = -1;
+        do {
+            v >>= 1;
+            n++;
+        } while (v);
+        f22C = n;
+    }
+    matToQuaternion((Quat *)bodyQuat, &f110);
+    quatNormalize((Quat *)bodyQuat);
+    bodyUpdateMatrix(b);
+    if (c & 0x800) {
+        f23C = D_0047FD60;
+    } else {
+        f23C = D_0047FD64;
+    }
+    if (c & 0x1000) {
+        bodyInvInertia[0] = 0;
+        bodyInvInertia[1] = 0;
+        bodyInvInertia[2] = 0;
+    }
+}
+#endif
+
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)
 {

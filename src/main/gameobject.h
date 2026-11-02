@@ -702,17 +702,24 @@ public:
 class PhProp : public Prop {
 public:
     item::description contents;     // 0x148
-    char pad190[0x1A0 - 0x190];
-    Point3 bodyPos;                 // 0x1A0: position of the rigid body (_body at 0x190)
-    char pad1AC[0x1D4 - 0x1AC];
+    float bodyInvMass;              // 0x190: a _body starts here
+    float bodyInvInertia[3];        // 0x194
+    Point3 bodyPos;                 // 0x1A0
+    float bodyQuat[4];              // 0x1AC
+    Point3 bodyVel;                 // 0x1BC
+    Point3 bodyAngMom;              // 0x1C8
     float bodyRot[9];               // 0x1D4: the body's 3x3 rotation
-    char pad1F8[0x238 - 0x1F8];
+    char pad1F8[0x22C - 0x1F8];
+    int f22C;                       // 0x22C: log2 of the scale word (fE8), -1 when 0
+    char pad230[0x238 - 0x230];
     char glows;                     // 0x238: draws the item halo
-    char pad239[0x240 - 0x239];
+    char pad239[0x23C - 0x239];
+    float f23C;                     // 0x23C: -0.1 or -0.4, set by initStuff
     float scale;                    // 0x240
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();
+    void initStuff(int c);
 };
 #endif
 
