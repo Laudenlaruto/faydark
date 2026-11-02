@@ -1172,3 +1172,4 @@ __16CosmeticPropAnimG6Point3s                    src/main/prop.cpp
 __16CosmeticPropAnimG6Point3siiiPcN36ii          src/main/prop.cpp
 netStartNetworkGameFrame__Fv src/main/gameobject.cpp
 _$_13MissileWeapon src/main/prop.cpp
+msg_save__4PropPc src/main/prop.cpp

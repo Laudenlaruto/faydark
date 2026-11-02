@@ -792,6 +792,51 @@ ItemProp::ItemProp(Point3 at, item::description *d, int props)
     matMakeTransYaw(&f110, pos, heading + 0x4000);
 }
 
+#include "body.h"
+extern const float D_0047FD9C;      // 10000.0f
+void matToQuaternion(Quat *q, Matrix34 *m);
+int lilog2(long v);
+
+// Saves the three resource names (string-pool ids), the scale (a power of two as one byte, otherwise -1 and the raw
+// 64-bit value), the orientation as a normalized quaternion in bytes and a short, and the position as shorts.
+int Prop::msg_save(char *buf)
+{
+    char *start = buf;
+    *(int *)buf = objectSaveAddToStringPool(f54);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f64);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(fA4);
+    buf += 4;
+    if ((1LL << lilog2(fE8)) == fE8) {
+        *buf++ = lilog2(fE8);
+    } else {
+        *(int *)buf = -1;
+        buf += 4;
+        *(long long *)buf = fE8;
+        buf += 8;
+        *buf++ = 0;
+    }
+    Quat q;
+    matToQuaternion(&q, &f110);
+    quatNormalize(&q);
+    *buf = (int)(q.x * 127.0f);
+    buf += 1;
+    *buf = (int)(q.y * 127.0f);
+    buf += 1;
+    *buf = (int)(q.z * 127.0f);
+    buf += 1;
+    *(short *)buf = (int)(q.w * D_0047FD9C);
+    buf += 2;
+    *(short *)buf = (int)f110.m[9];
+    buf += 2;
+    *(short *)buf = (int)f110.m[10];
+    buf += 2;
+    *(short *)buf = (int)f110.m[11];
+    buf += 2;
+    return buf - start;
+}
+
 // The item is saved packed, followed by the Prop's own data.
 int ItemProp::msg_save(char *buf)
 {
