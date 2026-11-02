@@ -715,6 +715,7 @@ public:
     int msg_load(char *buf);
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
+    void msg_draw();
     ItemProp(Point3, item::description *, int);
 };
 #endif

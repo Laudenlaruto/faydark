@@ -922,6 +922,35 @@ int ItemProp::msg_load(char *buf)
     return buf - start;
 }
 
+extern HaloEntry itemHalo asm("halos.1292");
+extern const float D_0047FDA8;      // 1 / 15
+extern const float D_0047FDAC;      // 6000
+
+// Draws the item model; while it was just poked, or has a proxy glow, it pulses a halo, and a legendary-looking item
+// (flag 0x10000000) shows a flashing sprite for the first 30 frames of every 256.
+void ItemProp::msg_draw()
+{
+    if (!(f140 & 1))
+        matMakeTransYaw(&f110, pos, heading + 0x4000);
+    if (frameNm - 3 < f104 || (contents.entry->flags2 & 0x8000000000LL)) {
+        itemHalo.r = (int)(fabsf(isin(frameNm << 9)) * 12.0f + 12.0f);
+        modelSetHalo((HaloDef *)&itemHalo, 1);
+    } else {
+        item::setupHalo(&contents, 5.0f);
+    }
+    if (contents.flags & 0x10000000) {
+        int t = (unsigned char)frameNm;
+        if (t < 30) {
+            float s = (15 - __builtin_abs(t - 15)) * D_0047FDA8;
+            s = s * s;
+            P_FaceSprite(pos, 10.0f, s * D_0047FDAC, 128, 128, 128, (int)(s * 64.0f), haloTexture1,
+                         (short)(frameNm << 10), 3);
+        }
+    }
+    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, pos, &f110, 0, fE8, 0, 0);
+    modelResetOptionalParams();
+}
+
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)
 {
