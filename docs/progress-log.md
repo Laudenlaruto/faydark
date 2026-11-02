@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-02 (run 23): GameObject net code: 1170 -> 1171 listed
+## 2026-11-02 (run 23): GameObject net code, then Prop: 1170 -> 1179 listed
 - Candidates: all 38 files in build/candidates/matched were already listed. Upstream C for GameObject is for other
   functions (the objGet file is an overlay stub), so it was not used.
 - Matched `netStartNetworkGameFrame` (first try: 197 -> 395/397 -> OK). Notes: `NetPartner` has `CCompress` members whose
@@ -20,6 +20,26 @@ Newest first. One entry per working session / scheduled run.
   `netBlankController(Buttons)`: reordering the three stores or using a pointer did not help (farm).
 - Not attempted: `netStartNetworkGameInit` (needs the player-entry arrays, `MC_*` prototypes and ~0x2400 bytes of locals),
   `GameObject::GameObject` (two inlined tag lookups) and the monster clones (blocked on `Creature::clone`).
+- Prop unit (second half of the run, wip): matched `MissileWeapon::~MissileWeapon`, `Prop::msg_save`, `ItemProp::msg_draw`,
+  `PhProp::msg_draw`, `PushPhysicsProp::PushPhysicsProp(Point3)`, `::msg_draw`, `::msg_save`, `::msg_load` (8 functions,
+  with `netStartNetworkGameFrame`: 9 functions this run). Lessons:
+  - A `GameObject`-derived class whose member is a *class with an inline destructor* (`struct HitSet { Hit hits[5]; }`)
+    gets the inlined array destructor with its `if (this != 0)` test; a plain `Hit hits[5]` member folds the test into
+    `this == -0x54`. The destructor of the whole class is then just the body (`MissileWeapon`: `if (trail) P_DeleteTrail`).
+  - `__builtin_abs(x)` gives retail's `bltzl` + `negu` (a hand-written `if (k < 0) k = -k` becomes `slti` + `movn`).
+  - `lilog2` returns `int` (the `long` return made GCC sign-extend the shift count with `dsll32/dsra32`).
+  - `*buf++ = x;` in each arm of an if/else keeps the pointer increment in the arms (a shared `buf += 1` afterwards was
+    scheduled into the delay slot of the next call): `Prop::msg_save`.
+  - A rigid body embedded in a prop (`_body` at 0x190 in PhProp, 0x50 in PushPhysicsProp) is drawn with the transposed
+    3x3 rotation (body+0x44) copied into a `Matrix34` plus the body position (body+0x10).
+  - `PushPhysicsProp` (and the matched `Prop` drafts above) no longer need the NONMATCHING guard: the class is declared
+    for `NONMATCHING || PROP_UNIT` only (declaring it for gameobject.cpp moved `netDisconnectPlayer`), and `strticmp` did
+    not move this time, so the `PushPhysicsProp` constructor is listed too.
+  - Drafts: `Prop::msg_load` (100/119: retail loads the 1/127 constant before the branch on the scale byte),
+    `PhProp::initStuff` (151/157: retail keeps the two arms of the `0x800` test as separate loads/stores),
+    `PushPhysicsProp::msg_collision` (75/120, 16 bytes short). `Gold::msg_run` stays at 35/38 (rasolve: no allocation lever).
+  - The `AnimatedMissile::msg_run` upstream C calls a virtual at vtable 0x88 with no arguments that our header names
+    `objectInside(GameObject *)`; needs the slot's real name before it can be written.
 
 ## 2026-11-01 (run 22): GameObject_2 drafts, then Prop (wip): 1148 -> 1170 listed
 - Also `UserParamProp::UserParamProp(Point3, short, char**)` (192 instructions, matched at the third try: the

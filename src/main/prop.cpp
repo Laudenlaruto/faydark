@@ -1099,6 +1099,56 @@ int PushPhysicsProp::msg_load(char *buf)
     return buf - start;
 }
 
+extern const float D_0047FDB8;      // 0.01
+extern const float D_0047FDBC;      // -10000
+extern const float D_0047FDC0;      // 10000
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+
+#ifdef NONMATCHING
+// First draft, 75/120 aligned, 16 bytes shorter than retail (retail keeps `this` in s3 and the list cursor in s2, and
+// has the push test and the box fill laid out differently); the control flow follows the asm.
+// A player pushing the block (flag 0x40): it is nudged along the player's facing (0x4AC/0x4B0) when it is not already
+// moving that way, and every pushable block within its radius gets the push timer (fFC) set to 190 frames. Touching
+// another block takes over the larger of the two timers.
+void PushPhysicsProp::msg_collision(GameObject *other)
+{
+    float *b = (float *)this;
+    if (other->flags & 0x40) {
+        float fx = ((float *)other)[0x4AC / 4];
+        float fy = ((float *)other)[0x4B0 / 4];
+        float inv = 1.0f / sqrtf(fx * fx + fy * fy);
+        Point3 dir;
+        dir.x = fx * inv;
+        dir.y = fy * inv;
+        dir.z = 0;
+        if (b[31] * dir.x + b[32] * dir.y < 1.0f) {
+            b[31] = b[31] + fx * D_0047FDB8;
+            b[32] = b[32] + fy * D_0047FDB8;
+        }
+        Point3 lo;
+        Point3 hi;
+        lo.x = pos.x - radius;
+        lo.y = pos.y - radius;
+        lo.z = D_0047FDBC;
+        hi.x = pos.x + radius;
+        hi.y = pos.y + radius;
+        hi.z = D_0047FDC0;
+        GameObject *list[16];
+        objectFindInBox(lo, hi, list, 16);
+        for (GameObject **p = list; *p;) {
+            GameObject *o = *p++;
+            if (typeid(*o) == typeid(PushPhysicsProp))
+                ((PushPhysicsProp *)o)->fFC = (GameObject *)0xBE;
+        }
+    }
+    if (typeid(*other) == typeid(PushPhysicsProp)) {
+        int theirs = (int)((PushPhysicsProp *)other)->fFC;
+        int mine = (int)fFC;
+        fFC = (GameObject *)(theirs < mine ? mine : theirs);
+    }
+}
+#endif
+
 extern const float D_0047FD5C;      // 1 / 60
 extern const float D_0047FD60;      // -0.1
 extern const float D_0047FD64;      // -0.4
