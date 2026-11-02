@@ -2066,3 +2066,88 @@ void CDecompress::analDecompress(BitBufferReader *r, analState *s, unsigned char
     }
 }
 #endif
+
+#include "netlobby.h"
+
+// Broadcasts our presence while looking for peers, collects their addresses (sorted by first address byte) and starts
+// the game when the host's start message arrives.
+int netStartNetworkGameFrame()
+{
+    if (netBroadCastStart) {
+        int port;
+        sceInetAddress addr;
+        sceInetAddress addr2;
+        struct {
+            int type;
+            char data[0x1FC];
+        } pkt;
+        sceInetAddress from;
+        NetPartnerBlob tmp;
+
+        if ((drawFrameNm & 0x3F) == 0) {
+            broadcastConnectionFlags = 0;
+            port = 0xBD3D;
+            memset(&addr, 0, sizeof(addr));
+            addr.ip[3] = 0xC0;
+            addr.ip[2] = 0xA8;
+            addr.ip[1] = 1;
+            addr.ip[0] = 0xFF;
+            sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &port, 4, 0, &addr, 0xBB8, 1000);
+        }
+        if (nmPartners >= 2 || (pad.buttons & 0x40)) {
+            port = 0xBD3E;
+            broadcastConnectionFlags = 0;
+            memset(&addr2, 0, sizeof(addr2));
+            addr2.ip[3] = 0xC0;
+            addr2.ip[2] = 0xA8;
+            addr2.ip[1] = 1;
+            addr2.ip[0] = 0xFF;
+            for (int k = 0; k < 8; k++)
+                sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &port, 4, 0, &addr2, 0xBB8, 1000);
+        }
+        broadcastConnectionFlags = 0;
+        if (sceInetRecvFrom(cd_004F3E90, g_net_buf, broadcastConnection, &pkt, 0x200, &broadcastConnectionFlags, &from, &port, 0) >= 0) {
+            if (pkt.type == 0xBD3D || pkt.type == 0xBD3E) {
+                int n = 0;
+                while (n < nmPartners) {
+                    if (from.ip[0] == partners[n].ip[0] && from.ip[1] == partners[n].ip[1] &&
+                        from.ip[2] == partners[n].ip[2] && from.ip[3] == partners[n].ip[3])
+                        break;
+                    n++;
+                }
+                if (n == nmPartners && n < 4) {
+                    partners[n].ip[0] = from.ip[0];
+                    partners[n].ip[1] = from.ip[1];
+                    partners[n].ip[2] = from.ip[2];
+                    partners[n].ip[3] = from.ip[3];
+                    partners[n].port = port;
+                    nmPartners = n + 1;
+                    for (int j = n; j > 0; j--) {
+                        if (partners[j - 1].ip[0] < partners[j].ip[0]) {
+                            tmp = *(NetPartnerBlob *)&partners[j - 1];
+                            *(NetPartnerBlob *)&partners[j - 1] = *(NetPartnerBlob *)&partners[j];
+                            *(NetPartnerBlob *)&partners[j] = tmp;
+                        }
+                    }
+                }
+                if (pkt.type == 0xBD3E) {
+                    char *names[4] = {"Toonces", "Edna", "Otis", "Gaylord"};
+                    int cls[4] = {1, 1, 1, 1};
+                    nmPlayers = nmPartners;
+                    for (int i = 0; i < nmPlayers; i++)
+                        playerInit(i, cls[i], names[i], -1, 0, -1, 0, 0);
+                    strcpy(levelName, "vtest2");
+                    return 1;
+                }
+            }
+        }
+        fontStart(defaultFont, 6, 0x80808080, -1);
+        char buf[0xD0];
+        for (int i = 0; i < nmPartners; i++) {
+            sprintf(buf, "%d.%d.%d.%d", partners[i].ip[3], partners[i].ip[2], partners[i].ip[1], partners[i].ip[0]);
+            fontPrintCentered(320, 50 + i * 20, buf, 10000);
+        }
+        fontEnd();
+    }
+    return 0;
+}
