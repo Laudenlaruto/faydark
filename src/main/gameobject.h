@@ -662,7 +662,7 @@ public:
     int f104;
     float f108;
     unsigned short f10C;
-    unsigned short f10E;
+    short f10E;
     Matrix34 f110;
     unsigned short f140;
     GameObject *clone();
@@ -675,6 +675,7 @@ public:
     Prop(Point3, _modelHeader *, _texture *, long, int);
     void init(int c);
     void msg_draw();
+    void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);
 };

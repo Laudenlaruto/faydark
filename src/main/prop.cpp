@@ -497,6 +497,80 @@ AnimatedMissile::AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h,
 }
 #endif
 
+extern const float D_0047FD38;      // 1 / 60
+extern const float D_0047FD3C;      // 0.001
+extern const float D_0047FD40;      // 27 (gravity)
+extern const float D_0047FD44;      // 1 / 60
+extern const float D_0047FD48;      // 0.98
+extern const float D_0047FD4C;      // -0.1
+extern const float D_0047FD50;      // 0.4
+extern const float D_0047FD54;      // 0.1
+
+#ifdef NONMATCHING
+// Draft, 148/195 aligned, 12 bytes short (retail keeps 0.001 in $f22 and 0 in $f21 across the whole body and adds
+// the clipped step with three separate loads before the stores). A tossed prop flies by its velocity (fFC, f30), slides along walls, bounces on the floor
+// and, when its timer (f10E) runs out, is taken off the run list or sinks into the ground and is deleted.
+void Prop::msg_run()
+{
+    if (!(f140 & 1)) {
+        float fx = fFC.x * D_0047FD38;
+        float fy = fFC.y * D_0047FD38;
+        Point3 step;
+        step.x = fx;
+        step.y = fy;
+        step.z = 0.0f;
+        if (D_0047FD3C < fx * fx + fy * fy) {
+            Point3 n;
+            float t = worldClipMotion(world, pos, step, radius, 1, &n);
+            step.x = step.x * t;
+            step.y = step.y * t;
+            step.z = step.z * t;
+            pos.x = pos.x + step.x;
+            pos.y = pos.y + step.y;
+            pos.z = pos.z + step.z;
+            objectUpdateInGrid(this);
+            if (t < 1.0f) {
+                float k = D_0047FD3C - (n.x * fFC.x + n.y * fFC.y);
+                if (0.0f < k) {
+                    fFC.y = fFC.y + n.y * k * 1.5f;
+                    fFC.x = fFC.x + n.x * k * 1.5f;
+                }
+            }
+        }
+        float floorZ = f108 + worldFindStandHeight(world, pos, radius);
+        f30 = f30 - D_0047FD40;
+        pos.z = pos.z + f30 * D_0047FD44;
+        if (pos.z <= floorZ && f30 <= 0.0f) {
+            fFC.x = fFC.x * D_0047FD48;
+            fFC.y = fFC.y * D_0047FD48;
+            pos.z = floorZ;
+            if (f30 < D_0047FD4C)
+                f30 = -f30 * D_0047FD50;
+            else
+                f30 = 0.0f;
+        }
+        heading += f10C;
+        f10C -= 10;
+        if ((short)f10C < 0)
+            f10C = 0;
+    }
+    f10E--;
+    if (f10E <= 0 && !(f140 & 1)) {
+        f140 |= 1;
+        if (!(f140 & 2)) {
+            objectRemoveFromRunList(this);
+            return;
+        }
+    }
+    if (f10E < -60) {
+        pos.z = pos.z - D_0047FD54;
+        f110.m[11] = f110.m[11] - D_0047FD54;
+        if (f10E < -300)
+            delete this;
+    }
+}
+#endif
+
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()
