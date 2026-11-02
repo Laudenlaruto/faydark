@@ -1179,3 +1179,4 @@ msg_draw__15PushPhysicsProp src/main/prop.cpp
 __15PushPhysicsPropG6Point3 src/main/prop.cpp
 msg_save__15PushPhysicsPropPc src/main/prop.cpp
 msg_load__15PushPhysicsPropPc src/main/prop.cpp
+init__4Propi src/main/prop.cpp

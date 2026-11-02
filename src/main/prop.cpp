@@ -412,6 +412,66 @@ void Prop::msg_draw()
         lightResetOptionalParams();
 }
 
+// Common set-up of a prop from its `c` flags: 1/8/0x10 give a random start velocity (fFC) of growing strength, 0x10 also
+// a random upward speed (f30), 0x20/0x40 only an upward speed; 0x100/0x200/0x2000/0x4000/0x10000 set draw bits in f140;
+// 0x80 makes it static (taken off the run list unless it moves); a level flag halves everything.
+void Prop::init(int c)
+{
+    flags |= 0x1809;
+    objectUpdateInGrid(this);
+    radius = 4.0f;
+    if (c & 0x100) {
+        f140 |= 2;
+        flags |= 0x4000;
+    }
+    if (c & 0x200)
+        f140 |= 4;
+    if (c & 1) {
+        fFC.x = (OBJ_RAND01() - 0.5f) * 124.0f;
+        fFC.y = (OBJ_RAND01() - 0.5f) * 124.0f;
+    }
+    if (c & 8) {
+        fFC.x = (OBJ_RAND01() - 0.5f) * 224.0f;
+        fFC.y = (OBJ_RAND01() - 0.5f) * 224.0f;
+    }
+    if (c & 0x10) {
+        fFC.x = (OBJ_RAND01() - 0.5f) * 324.0f;
+        fFC.y = (OBJ_RAND01() - 0.5f) * 324.0f;
+        f30 = OBJ_RAND01() * 480.0f;
+    }
+    if (c & 0x20)
+        f30 = OBJ_RAND01() * 30.0f + 130.0f;
+    if (c & 0x40)
+        f30 = OBJ_RAND01() * 60.0f + 260.0f;
+    if (c & 2)
+        f10C = 0x7D0;
+    objectAddToRunList(this);
+    f10E = (c & 0x8000) ? 0x7FFF : 0xB4;
+    if (c & 0x2000)
+        f140 |= 8;
+    else if (c & 0x4000)
+        f140 |= 0x10;
+    if (c & 0x10000)
+        f140 |= 0x20;
+    if (c & 0x80) {
+        f10E = 0;
+        f140 |= 1;
+        if (!(f140 & 2))
+            objectRemoveFromRunList(this);
+    }
+    if (levelFlags & 0x100) {
+        float v = f30;
+        if (v > 400.0f) {
+            f30 = 400.0f;
+            v = 400.0f;
+        }
+        f30 = v * 0.25f;
+        Point2 *q = &fFC;
+        q->x = q->x * 0.5f;
+        q->y = q->y * 0.5f;
+    }
+}
+
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()
