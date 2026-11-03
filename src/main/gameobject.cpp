@@ -348,14 +348,6 @@ int netPlayerIsConnected(int i)
     return p->disconnected == 0;
 }
 
-void netDisconnectPlayer(int i)
-{
-    if (i >= nmPartners)
-        return;
-    NetPartner *p = partners + i;
-    p->disconnected = 1;
-}
-
 void netDisconnect()
 {
     for (int i = 0; i < 4; i++) {
@@ -582,7 +574,9 @@ void objectInit()
     }
 }
 
-// objectRemoveString is in objectstring.cpp
+// objectRemoveString, objectAddString, objectFindObject, netDisconnectPlayer, objectAddToSlowRunList,
+// objectAddToMediumRunList, objectFindTagString, objectFindTagInt and GameObject's findTagString, findTagInt, findTagFloat and removeTag are
+// in isolated.cpp
 
 // qsort comparator on the float at offset 4 of each element
 int rlcompare(void const *a, void const *b)
@@ -838,22 +832,6 @@ void objectCancelAllAlwaysDraw()
         *p_ = d_; \
     }
 
-char *GameObject::findTagString(char *key, int index)
-{
-    if (!tags)
-        return 0;
-    LOWER_KEY(key);
-    int len = strlen(key);
-    for (int i = 0; tags[i]; i++) {
-        if (strncmp(tags[i], key, len) == 0) {
-            char *v = tags[i] + len;
-            if (*v == '=' && index-- == 0)
-                return v + 1;
-        }
-    }
-    return 0;
-}
-
 // The resource map's first entry names the lump and remembers (in `anim`) the resourceFrame it was resolved in; the
 // others are resolved to their animations once per frame counter.
 void GameObject::setResource(resourceMap *map)
@@ -886,93 +864,6 @@ GameObject::~GameObject()
         objectRemoveString(findTagString(D_00483AE8, i), this);
 }
 #endif
-
-int GameObject::findTagInt(char *key, int index)
-{
-    if (!tags)
-        return 0;
-    LOWER_KEY(key);
-    int len = strlen(key);
-    for (int i = 0; tags[i]; i++) {
-        if (strncmp(tags[i], key, len) == 0) {
-            char *v = tags[i] + len;
-            if (*v == '=' && index-- == 0)
-                return atoi(v + 1);
-        }
-    }
-    return 0;
-}
-
-float GameObject::findTagFloat(char *key, int index)
-{
-    if (!tags)
-        return 0;
-    LOWER_KEY(key);
-    int len = strlen(key);
-    for (int i = 0; tags[i]; i++) {
-        if (strncmp(tags[i], key, len) == 0) {
-            char *v = tags[i] + len;
-            if (*v == '=' && index-- == 0)
-                return atof(v + 1);
-        }
-    }
-    return 0;
-}
-
-// Takes the first "key=value" string for `key` out of the list.
-void GameObject::removeTag(char *key)
-{
-    if (!tags)
-        return;
-    char *p;
-    for (p = key; *p; p++) {
-        int c = *p;
-        int d = c;
-        if (isupper(c))
-            d = c + 32;
-        *p = d;
-    }
-    int len = strlen(key);
-    for (int i = 0; tags[i]; i++) {
-        if (strncmp(tags[i], key, len) == 0 && tags[i][len] == '=') {
-            for (int j = i; tags[j]; j++)
-                tags[j] = tags[j + 1];
-            return;
-        }
-    }
-}
-
-char *objectFindTagString(char **tags, char *key, int index)
-{
-    if (!tags)
-        return 0;
-    LOWER_KEY(key);
-    int len = strlen(key);
-    for (int i = 0; tags[i]; i++) {
-        if (strncmp(tags[i], key, len) == 0) {
-            char *v = tags[i] + len;
-            if (*v == '=' && index-- == 0)
-                return v + 1;
-        }
-    }
-    return 0;
-}
-
-int objectFindTagInt(char **tags, char *key, int index)
-{
-    if (!tags)
-        return 0;
-    LOWER_KEY(key);
-    int len = strlen(key);
-    for (int i = 0; tags[i]; i++) {
-        if (strncmp(tags[i], key, len) == 0) {
-            char *v = tags[i] + len;
-            if (*v == '=' && index-- == 0)
-                return atoi(v + 1);
-        }
-    }
-    return 0;
-}
 
 #ifdef NONMATCHING
 // objectFindInBox: 72/137 aligned, same size. The loops, clamps and float tests are retail's (the comparisons need the
@@ -1750,67 +1641,6 @@ int objectPutSaveData(char *buf, int filter)
 }
 #endif
 
-// Registers `obj` under `name` (quotes stripped in place) in the hash tables: a slot is free when it has no name,
-// or has the same name and no object left.
-void objectAddString(char *name, GameObject *obj)
-{
-    char buf[512];
-    if (*name == '"') {
-        strcpy(buf, name + 1);
-        if (strchr(buf, '"'))
-            *strchr(buf, '"') = 0;
-        strcpy(name, buf);
-    }
-    objectStrings++;
-    int len = strlen(name);
-    int h = 0;
-    for (int i = 0; i < len; i++) {
-        int c = name[i];
-        if (isupper(c))
-            c += 32;
-        h += c;
-        h += h << 10;
-        h ^= h >> 6;
-    }
-    h += h << 3;
-    h ^= h >> 11;
-    int idx = h & 0x1ff;
-    char *s;
-    while ((s = stringHash[idx]) && (objectHash[idx] || strcasecmp(s, name) != 0))
-        idx = (idx + 1) & 0x1ff;
-    stringHash[idx] = name;
-    objectHash[idx] = obj;
-}
-
-// Collects (up to max - 1 of) the objects registered under `name` into `out`, zero-terminated. The names live in an
-// open-addressed hash table (stringHash) that parallels objectHash.
-void objectFindObject(char *name, GameObject **out, int max)
-{
-    int n = 0;
-    int len = strlen(name);
-    int h = 0;
-    for (int i = 0; i < len; i++) {
-        int c = name[i];
-        if (isupper(c))
-            c += 32;
-        h += c;
-        h += h << 10;
-        h ^= h >> 6;
-    }
-    h += h << 3;
-    h ^= h >> 11;
-    int idx = h & 0x1ff;
-    while (stringHash[idx]) {
-        if (strcasecmp(name, stringHash[idx]) == 0 && objectHash[idx]) {
-            out[n++] = objectHash[idx];
-            if (n == max - 1)
-                break;
-        }
-        idx = (idx + 1) & 0x1ff;
-    }
-    out[n] = 0;
-}
-
 // Collects (up to max - 1 of) the objects of the run lists whose class is called `name`, zero-terminated.
 void objectFindObjectByClass(char *name, GameObject **out, int max)
 {
@@ -1906,30 +1736,6 @@ void objectAddToRunList(GameObject *obj)
     if (obj->list04.first)
         listRemove(obj->list04.first);
     listOnewayLink(&runList, &obj->list04, obj);
-}
-
-void objectAddToSlowRunList(GameObject *obj)
-{
-    if (obj->list04.first)
-        listRemove(obj->list04.first);
-    slowListCycle++;
-    if (slowListCycle >= 60)
-        slowListCycle = 0;
-    listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
-}
-
-// 20/25 aligned, same size: retail forms the address of mediumRunList[cycle] with `lui/addiu at; addu` after the
-// cycle update (as objectAddToSlowRunList does); ours hoists the symbol address into a3 before the call arguments.
-// Which of the two lists gets the hoisted form depends on the order their names are first seen (swap the
-// declarations in objectlists.h and it is the slow one), so the retail form is not reachable that way.
-void objectAddToMediumRunList(GameObject *obj)
-{
-    if (obj->list04.first)
-        listRemove(obj->list04.first);
-    mediumListCycle++;
-    if (mediumListCycle >= 15)
-        mediumListCycle = 0;
-    listOnewayLink(&mediumRunList[mediumListCycle], &obj->list04, obj);
 }
 
 void objectProcessDeleteList()

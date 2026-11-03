@@ -1,5 +1,4 @@
 // main/Prop (props: physical objects in the world, gold, cosmetic props...)
-#define PROP_UNIT   // gameobject.h: the Prop unit's method declarations
 #include "net.h"
 #include "gameobject.h"
 #include "animationstate.h"

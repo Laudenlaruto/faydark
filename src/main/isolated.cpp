@@ -1,0 +1,291 @@
+// Functions whose code depends on how much the compiler read before them (GCC 2.96's CSE hashes by addresses that
+// move with any text, see tools/fragile.py), matched once and kept here, where nothing before them changes: this
+// file includes nothing, and each function brings its own minimal declarations.
+// APPEND ONLY: add new functions (and their declarations) at the end; never edit or insert above an existing one.
+// The declarations here are minimal copies (offsets as in the real headers), only for these functions.
+
+// --- objectRemoveString, objectAddString, objectFindObject (main/GameObject: the string hash table)
+class GameObject;
+extern GameObject *objectHash[512];
+extern int objectStrings;
+extern const char _ctype_[];
+extern "C" unsigned int strlen(const char *s);
+
+void objectRemoveString(char *name, GameObject *obj)
+{
+    objectStrings--;
+    int len = strlen(name);
+    int h = 0;
+    for (int i = 0; i < len; i++) {
+        int c = name[i];
+        if ((_ctype_ + 1)[c] & 1)
+            c += 32;
+        h += c;
+        h += h << 10;
+        h ^= h >> 6;
+    }
+    h += h << 3;
+    h ^= h >> 11;
+    int idx = h & 0x1ff;
+    int n = 0;
+    if (objectHash[idx] != obj) {
+        while (1) {
+            n++;
+            idx = (idx + 1) & 0x1ff;
+            if (n >= 523)
+                return;
+            if (objectHash[idx] == obj)
+                break;
+        }
+    }
+    objectHash[idx] = 0;
+}
+
+// for objectAddString and objectFindObject
+extern char *stringHash[512];
+extern "C" int strcasecmp(const char *, const char *);
+extern "C" char *strcpy(char *, const char *);
+extern "C" char *strchr(const char *, int);
+#define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+
+// Registers `obj` under `name` (quotes stripped in place) in the hash tables: a slot is free when it has no name,
+// or has the same name and no object left.
+void objectAddString(char *name, GameObject *obj)
+{
+    char buf[512];
+    if (*name == '"') {
+        strcpy(buf, name + 1);
+        if (strchr(buf, '"'))
+            *strchr(buf, '"') = 0;
+        strcpy(name, buf);
+    }
+    objectStrings++;
+    int len = strlen(name);
+    int h = 0;
+    for (int i = 0; i < len; i++) {
+        int c = name[i];
+        if (isupper(c))
+            c += 32;
+        h += c;
+        h += h << 10;
+        h ^= h >> 6;
+    }
+    h += h << 3;
+    h ^= h >> 11;
+    int idx = h & 0x1ff;
+    char *s;
+    while ((s = stringHash[idx]) && (objectHash[idx] || strcasecmp(s, name) != 0))
+        idx = (idx + 1) & 0x1ff;
+    stringHash[idx] = name;
+    objectHash[idx] = obj;
+}
+
+// Collects (up to max - 1 of) the objects registered under `name` into `out`, zero-terminated. The names live in an
+// open-addressed hash table (stringHash) that parallels objectHash.
+void objectFindObject(char *name, GameObject **out, int max)
+{
+    int n = 0;
+    int len = strlen(name);
+    int h = 0;
+    for (int i = 0; i < len; i++) {
+        int c = name[i];
+        if (isupper(c))
+            c += 32;
+        h += c;
+        h += h << 10;
+        h ^= h >> 6;
+    }
+    h += h << 3;
+    h ^= h >> 11;
+    int idx = h & 0x1ff;
+    while (stringHash[idx]) {
+        if (strcasecmp(name, stringHash[idx]) == 0 && objectHash[idx]) {
+            out[n++] = objectHash[idx];
+            if (n == max - 1)
+                break;
+        }
+        idx = (idx + 1) & 0x1ff;
+    }
+    out[n] = 0;
+}
+
+// --- netDisconnectPlayer (main/GameObject; NetPartner as in net.h, 0x44E0 bytes)
+struct NetPartner {
+    char pad0000[0x44D5];
+    char disconnected;          // 0x44D5
+    char pad44D6[0x44E0 - 0x44D6];
+};
+extern int nmPartners;
+extern NetPartner partners[];
+
+void netDisconnectPlayer(int i)
+{
+    if (i >= nmPartners)
+        return;
+    NetPartner *p = partners + i;
+    p->disconnected = 1;
+}
+
+// --- objectAddToSlowRunList (main/GameObject_2; GameObject's run-list link at 0x04 and its tags at 0x2C, as in
+// creature.h, also for findTagInt and findTagFloat below)
+struct __listNode;
+struct ListHead {
+    __listNode *first;
+};
+struct GameObject {
+    int f00;
+    ListHead list04;            // 0x04
+    char pad08[0x2C - 0x08];
+    char **tags;                // 0x2C: "key=value" strings, null-terminated
+
+    char *findTagString(char *key, int index);
+    int findTagInt(char *key, int index);
+    float findTagFloat(char *key, int index);
+    void removeTag(char *key);
+};
+void *listRemove(__listNode *n);
+__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
+extern ListHead slowRunList[60];
+extern int slowListCycle;
+
+void objectAddToSlowRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    slowListCycle++;
+    if (slowListCycle >= 60)
+        slowListCycle = 0;
+    listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
+}
+
+// --- objectFindTagString, objectFindTagInt (main/GameObject_2: "key=value" tag lists)
+extern "C" int strncmp(const char *, const char *, unsigned int);
+extern "C" int atoi(const char *);
+#define LOWER_KEY(key) \
+    for (char *p_ = (key); *p_; p_++) { \
+        int c_ = *p_; \
+        int d_ = c_; \
+        if (isupper(c_)) \
+            d_ = c_ + 32; \
+        *p_ = d_; \
+    }
+
+char *objectFindTagString(char **tags, char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return v + 1;
+        }
+    }
+    return 0;
+}
+
+int objectFindTagInt(char **tags, char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atoi(v + 1);
+        }
+    }
+    return 0;
+}
+
+// --- GameObject::findTagInt, findTagFloat, findTagString, removeTag (main/GameObject_2)
+extern "C" double atof(const char *);
+
+int GameObject::findTagInt(char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atoi(v + 1);
+        }
+    }
+    return 0;
+}
+
+float GameObject::findTagFloat(char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return atof(v + 1);
+        }
+    }
+    return 0;
+}
+
+char *GameObject::findTagString(char *key, int index)
+{
+    if (!tags)
+        return 0;
+    LOWER_KEY(key);
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0) {
+            char *v = tags[i] + len;
+            if (*v == '=' && index-- == 0)
+                return v + 1;
+        }
+    }
+    return 0;
+}
+
+// Takes the first "key=value" string for `key` out of the list.
+void GameObject::removeTag(char *key)
+{
+    if (!tags)
+        return;
+    char *p;
+    for (p = key; *p; p++) {
+        int c = *p;
+        int d = c;
+        if (isupper(c))
+            d = c + 32;
+        *p = d;
+    }
+    int len = strlen(key);
+    for (int i = 0; tags[i]; i++) {
+        if (strncmp(tags[i], key, len) == 0 && tags[i][len] == '=') {
+            for (int j = i; tags[j]; j++)
+                tags[j] = tags[j + 1];
+            return;
+        }
+    }
+}
+
+// --- objectAddToMediumRunList (main/GameObject_2)
+extern ListHead mediumRunList[15];
+extern int mediumListCycle;
+
+void objectAddToMediumRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    mediumListCycle++;
+    if (mediumListCycle >= 15)
+        mediumListCycle = 0;
+    listOnewayLink(&mediumRunList[mediumListCycle], &obj->list04, obj);
+}

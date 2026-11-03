@@ -25,7 +25,6 @@ inline int netMinInt(int a, int b) { return a < b ? a : b; }
 inline int netMaxInt(int a, int b) { return a > b ? a : b; }
 inline int netClampInt(int v, int lo, int hi) { return netMinInt(hi, netMaxInt(lo, v)); }
 
-#ifdef NONMATCHING     // only used by the analDecompress draft; new identifiers here shift CSE hashing elsewhere
 // Bit stream read from big-endian 16-bit words (position in bits).
 class BitBufferReader {
 public:
@@ -42,7 +41,6 @@ public:
         return (w << sh) >> (32 - n);
     }
 };
-#endif
 
 // Big-endian-style bit stream written as 16-bit words (position in bits).
 class BitBufferWriter {
@@ -171,7 +169,6 @@ struct sceInetAddress {
     unsigned char ip[4];        // 0x04
     char pad08[8];
 };
-#ifdef NONMATCHING     // the fuller layout is only used by the showNetPlayerStatus draft; new identifiers here shift CSE hashing
 struct LaunchInfo {
     unsigned char flags;        // 0x00: 1 = host, 2/4 = joining
     char pad001[3];
@@ -197,18 +194,6 @@ struct LaunchPeer {
     int xferDone;               // 0xF4
     int xferTotal;              // 0xF8
 };
-#else
-struct LaunchInfo {
-    char pad000[6];
-    signed char peerIndex;      // 0x06
-    char pad007[0x100 - 7];
-};
-struct LaunchPeer {
-    char pad000[0x40];
-    int id;                     // 0x40
-    char pad044[0xFC - 0x44];
-};
-#endif
 struct PeerPacket {
     int peer;
     int word1;

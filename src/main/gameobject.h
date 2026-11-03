@@ -21,25 +21,19 @@ public:
 class charAmbient_Light : public GameObject {
 public:
     GameObject *clone();
-#ifdef PROP_UNIT   // see Gold
     charAmbient_Light(Point3 pos);
-#endif
 };
 
 class charDirectional_Light : public GameObject {
 public:
     GameObject *clone();
-#ifdef PROP_UNIT
     charDirectional_Light(Point3 pos);
-#endif
 };
 
 class charDirectional_LightD : public GameObject {
 public:
     GameObject *clone();
-#ifdef PROP_UNIT
     charDirectional_LightD(Point3 pos);
-#endif
 };
 
 class PokeReflector : public GameObject {
@@ -169,10 +163,8 @@ public:
     ListHead f4C;
     unsigned char f50;
     GameObject *clone();
-#ifdef PROP_UNIT
     Projectile(Point3, GameObject *, resourceMap *);
     Projectile();           // not defined; the subclasses' implicit constructors need one
-#endif
 };
 
 class JumpGate : public GameObject {
@@ -208,7 +200,6 @@ public:
     GameObject *clone();
 };
 
-#if defined(NONMATCHING) || defined(PROP_UNIT)     // gameobject.cpp's fragile functions must not see this in the real build
 class PushPhysicsProp : public GameObject {
 public:
     float f4C;
@@ -226,15 +217,12 @@ public:
     GameObject *f110;
     GameObject *f114;
     GameObject *clone();
-#ifdef PROP_UNIT
     PushPhysicsProp(Point3);
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_collision(GameObject *other);
-#endif
 };
-#endif
 
 #ifdef NONMATCHING
 class WebTrap : public GameObject {
@@ -265,11 +253,9 @@ public:
     int f6C;
     AnimationState anim;   // 0x70
     GameObject *clone();
-#ifdef PROP_UNIT
     void draw(_modelHeader *model, _texture *texture, float scale);
     void msg_collision(GameObject *other);
     AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot, _vagHeader *hit);
-#endif
 };
 
 class GlowingCylinder : public GameObject {
@@ -356,11 +342,9 @@ public:
     float f760;
     void *f764;             // a struct whose word at +4 is the number of wavelets in the cycle
     GameObject *clone();
-#ifdef PROP_UNIT
     void getWaveletMat(int index, float t, Matrix33 *out);
     void doWaveletReflection(Point3 *at);
     void doWaveletCollision(Point3 *at, int type);
-#endif
 };
 
 class FlyingText : public GameObject {
@@ -526,16 +510,13 @@ public:
     void *f58;
     void *f5C;
     GameObject *clone();
-#ifdef PROP_UNIT   // see Gold
     CosmeticProp(Point3 at, short heading);
     CosmeticProp(Point3 at, short heading, int addFlags, int h, int r, char *lump, char *res, char *res2);
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_draw();
-#endif
 };
 
-#if defined(NONMATCHING) || defined(PROP_UNIT)
 class CosmeticPropAnim : public GameObject {
 public:
     char *f4C;             // lump name
@@ -557,7 +538,6 @@ public:
     int msg_load(char *buf);
     void msg_draw();
 };
-#endif
 
 class RecallEffect : public GameObject {
 public:
@@ -614,7 +594,6 @@ public:
     GameObject *clone();
 };
 
-#if defined(NONMATCHING) || defined(PROP_UNIT)
 class UserParamProp : public GameObject {
 public:
     int f4C;
@@ -690,7 +669,6 @@ struct PropBlock {
     long long q[9];
 };
 
-#ifdef PROP_UNIT
 class NPC : public Creature {   // only what objectFindAnimation uses
 public:
     char lumpName[1];           // 0x3C0
@@ -704,7 +682,6 @@ public:
     Creature *f58;          // the one it turns from
     ParticleMorphEffect(Creature *from, Creature *to);
 };
-#endif
 
 #ifndef PHPROP_STUB     // prop.h declares a stand-in PhProp for the files that only construct one
 class PhProp : public Prop {
@@ -742,7 +719,6 @@ public:
     void msg_draw();
     ItemProp(Point3, item::description *, int);
 };
-#endif
 
 class Torch : public GameObject {
 public:
@@ -935,13 +911,10 @@ public:
     int amount;            // 0x80
     Point3 f84[5];
     GameObject *clone();
-#ifdef PROP_UNIT   // only src/main/prop.cpp: declaring these for gameobject.cpp too flips its fragile functions
     void msg_run();
     void msg_collision(GameObject *other);
-#endif
 };
 
-#ifdef PROP_UNIT
 // A thrown weapon (size 0x1B0 or more); only the members its destructor tears down are known.
 class MissileWeapon : public Projectile {
 public:
@@ -960,7 +933,6 @@ public:
     Light light;                // 0x170
     ~MissileWeapon();
 };
-#endif
 
 // Spatial grids and name hashes of the object system.
 extern ListHead objectGrid[120][120];

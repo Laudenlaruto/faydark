@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-03 (interactive): layout-sensitive functions moved to src/main/isolated.cpp; PROP_UNIT guards gone
+- The layout-dependent functions share two patterns: the `isupper`/`_ctype_` string-hash and tag loops, and
+  big global arrays indexed with a constant offset (`partners[]`, the run lists). In a file that includes nothing
+  they are stable (tools/fragile.py, 16 layouts) and no header edit can reach them.
+- Moved to src/main/isolated.cpp (was objectstring.cpp; includes nothing, append-only, each function with minimal
+  declarations): objectRemoveString, objectAddString, objectFindObject, netDisconnectPlayer,
+  objectAddToSlowRunList, objectAddToMediumRunList, objectFindTagString, objectFindTagInt and GameObject's
+  findTagString, findTagInt, findTagFloat and removeTag.
+- With them out, every `PROP_UNIT` guard (gameobject.h, animationstate.h's `status`, prop.cpp's define) and net.h's
+  "new identifiers shift CSE hashing" `#ifdef NONMATCHING` blocks were removed: all 1180 listed functions still
+  match and the full build passes. Left in gameobject.cpp: peerSendDataMsg (1 of 16 layouts) and
+  netGetLocalObject (2 of 16), both the usual outcome; netlobby.h's late include is unchanged.
+- From now on: a matched function that a header or file edit breaks goes to the end of isolated.cpp, instead of
+  guarding declarations.
+
 ## 2026-11-03 (interactive): pinning symbol names does not cure layout luck (tried, not kept)
 - Idea: a generated header with every retail symbol name (18,874, as members of an unused struct) put in front of
   every compile, so each name's address is fixed whatever the code becomes. Result over the 1180 listed functions:
