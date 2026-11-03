@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-03 (interactive): pinning symbol names does not cure layout luck (tried, not kept)
+- Idea: a generated header with every retail symbol name (18,874, as members of an unused struct) put in front of
+  every compile, so each name's address is fixed whatever the code becomes. Result over the 1180 listed functions:
+  2 flip when it is switched on (`objectFindObject`, `peerSendDataMsg`); layout-dependent functions over all files
+  10 -> 6 (tools/fragile.py, 8 layouts); and with `-DPROP_UNIT` (the `AnimationState::status` field visible
+  everywhere) 2 listed functions still break, just different ones (`objectFindObject`, `objectFindTagInt`).
+- Why: in gameobject.cpp, unused declarations put *directly in front of* `objectFindObject`, after every name it
+  uses, still flip it (with or without the header). So besides the address of a name (what fixed `player` for
+  msg_poke) some other allocation-dependent state decides; likely candidates are RTL/label addresses or GCC's
+  garbage-collection timing, which depends on everything compiled before the function. All remaining
+  layout-dependent functions are in gameobject.cpp (2372 lines, 120 listed functions): text earlier in a big file
+  reaches further. Splitting it along the original translation units (tools/tu_check.py) would limit how far an
+  edit reaches; not done.
+
 ## 2026-11-02 (run 23): GameObject net code, then Prop: 1170 -> 1180 listed
 - Candidates: all 38 files in build/candidates/matched were already listed. Upstream C for GameObject is for other
   functions (the objGet file is an overlay stub), so it was not used.
