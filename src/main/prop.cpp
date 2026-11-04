@@ -627,8 +627,8 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
     f140 = props | 1;
     radius = 4.0f;
     f110 = *mat;
-    f4C = (int)model;
-    f50 = (int)texture;
+    f4C = model;
+    f50 = texture;
     fE8 = drawFlags;
     if (f140 & 2) {
         objectAddToRunList(this);
@@ -650,8 +650,8 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
     strcpy(f54, lump);
     strcpy(f64, modelName);
     strcpy(fA4, textureName);
-    f4C = (int)lumpFindResource(f54, f64);
-    f50 = (int)lumpFindResource(f54, fA4);
+    f4C = (_modelHeader *)lumpFindResource(f54, f64);
+    f50 = (_texture *)lumpFindResource(f54, fA4);
     fE8 = drawFlags;
     if (f140 & 2) {
         objectAddToRunList(this);
@@ -668,8 +668,8 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
     strcpy(f54, lump);
     strcpy(f64, modelName);
     strcpy(fA4, textureName);
-    f4C = (int)lumpFindResource(f54, f64);
-    f50 = (int)lumpFindResource(f54, fA4);
+    f4C = (_modelHeader *)lumpFindResource(f54, f64);
+    f50 = (_texture *)lumpFindResource(f54, fA4);
     fE8 = drawFlags;
     seed = seed * 0x19660D + 0x3C6EF35F;
     float zero = 0.0f;
@@ -709,8 +709,8 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
     f30 = zero;
     heading = seed >> 16;
     fE8 = drawFlags;
-    f50 = (int)texture;
-    f4C = (int)model;
+    f50 = texture;
+    f4C = model;
     f10C = 0;
     int minX, minY, minZ, maxX, maxY, maxZ;
     modelGetBoundingBox(model, drawFlags, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
@@ -1047,8 +1047,8 @@ int Prop::msg_load(char *buf)
     f110.m[9] = tx;
     f110.m[10] = ty;
     f110.m[11] = tz;
-    f4C = (int)lumpFindResource(f54, f64);
-    f50 = (int)lumpFindResource(f54, fA4);
+    f4C = (_modelHeader *)lumpFindResource(f54, f64);
+    f50 = (_texture *)lumpFindResource(f54, fA4);
     return buf - start;
 }
 #endif

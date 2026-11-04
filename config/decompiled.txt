@@ -899,6 +899,9 @@ clone__4Gold                                  src/main/gameobject.cpp
 clone__5Chest                                 src/main/gameobject.cpp
 clone__12CosmeticProp                         src/main/gameobject.cpp
 clone__8HolyBolt                              src/main/gameobject.cpp
+clone__4Prop                                  src/main/gameobject.cpp
+clone__12ParticleProp                         src/main/gameobject.cpp
+clone__8ItemProp                              src/main/gameobject.cpp
 clone__9Savepoint                             src/main/gameobject.cpp
 clone__15AnimatedMissile                      src/main/gameobject.cpp
 clone__11LightEffect                          src/main/gameobject.cpp

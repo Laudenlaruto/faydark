@@ -105,7 +105,7 @@ segments:
       - [0x013CE0, cpp, decomp/gameobject_017]  # decompiled, see config/decompiled.txt
       - [0x013DD8, asm, main/Creature_10]  # 1 funcs
       - [0x014310, cpp, decomp/gameobject_018]  # decompiled, see config/decompiled.txt
-      - [0x014428, asm, main/Prop]  # 5 funcs
+      - [0x014B98, asm, main/PhProp]  # 2 funcs
       - [0x015368, cpp, decomp/gameobject_019]  # decompiled, see config/decompiled.txt
       - [0x0154D8, asm, main/Container]  # 2 funcs
       - [0x015780, cpp, decomp/gameobject_020]  # decompiled, see config/decompiled.txt
@@ -272,15 +272,15 @@ segments:
       - [0x045638, cpp, decomp/prop_121]  # decompiled, see config/decompiled.txt
       - [0x045720, asm, main/MissileWeapon_2]  # 5 funcs
       - [0x0476B8, cpp, decomp/prop_122]  # decompiled, see config/decompiled.txt
-      - [0x0478B0, asm, main/Prop_2]  # 1 funcs
+      - [0x0478B0, asm, main/Prop]  # 1 funcs
       - [0x047A48, cpp, decomp/prop_123]  # decompiled, see config/decompiled.txt
-      - [0x047E30, asm, main/PhProp]  # 9 funcs
+      - [0x047E30, asm, main/PhProp_2]  # 9 funcs
       - [0x04A468, cpp, decomp/prop_124]  # decompiled, see config/decompiled.txt
       - [0x04AA38, asm, main/Gold]  # 2 funcs
       - [0x04B1C0, cpp, decomp/prop_125]  # decompiled, see config/decompiled.txt
       - [0x04B400, asm, main/Player1]  # 1 funcs
       - [0x04B690, cpp, decomp/prop_126]  # decompiled, see config/decompiled.txt
-      - [0x04B808, asm, main/Prop_3]  # 1 funcs
+      - [0x04B808, asm, main/Prop_2]  # 1 funcs
       - [0x04B9E8, cpp, decomp/prop_127]  # decompiled, see config/decompiled.txt
       - [0x04BBC8, asm, main/ItemProp]  # 2 funcs
       - [0x04C1F0, cpp, decomp/prop_128]  # decompiled, see config/decompiled.txt

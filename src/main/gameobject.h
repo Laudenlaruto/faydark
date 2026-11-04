@@ -630,8 +630,8 @@ public:
 
 class Prop : public GameObject {
 public:
-    int f4C;
-    int f50;
+    _modelHeader *f4C;
+    _texture *f50;
     char f54[16];
     char f64[64];
     char fA4[64];
