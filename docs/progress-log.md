@@ -2,6 +2,29 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-04 (run 25): GameObject / Prop leftovers, 1196 listed (+2)
+- No n8n candidates pending. Matched: `netKickPlayer` (a NONMATCHING draft: writing `partners[n]` at every access instead
+  of keeping a `NetPartner *` gives retail's recomputed `(n * 0x44E0 + 0x44D0) + partners`) and
+  `PushPhysicsProp::PushPhysicsProp(Point3, short, char *, char *, char *, float)` (needs `body` as a local
+  `_body *` taken first, the stores of fF4/fF8/fFC in that order, and the constructor's own float constant D_0047FDB4).
+- `netSendPacket`: the `if (!((mask >> i) & 1)) continue;` form, `partners[i]` for the tests and the port and a separate
+  `p = &partners[i]` for the ip copy give retail's per-iteration multiply and the same size (78/106 aligned); what is
+  left is register numbering and a hoisted `lui` of g_net_buf (rasolve 84/106, no exact).
+- `GameObject::~GameObject` (and so the constructor, which has the same two inlined copies): the inlined
+  `findTagString("name", i)` can only be reproduced with a *macro* that takes the literal: `strlen("name")` then folds to
+  the constant 4 and both copies use one shared literal (D_00483AE8) like retail. An `inline` function does not fold
+  (the key is a parameter) and `-fwritable-strings` splits the literals into separate copies. The macro version is 79/170
+  aligned (still spills the delete flag and hoists the `_ctype_` address); not committed as a match.
+- New NONMATCHING drafts: `Player1::Player1(Point3, short, char **)` (150/164, 16 bytes smaller: retail sets `placed` in
+  the prologue and fills the branch-likely delay slot), `playerMaybeGetItem` (170/178: GCC folds `player+8` into the page
+  count address; `PlayerGold` in net.h now has `carry` (0x130) and `pages[3]` (0x1348)),
+  `MissileWeapon::findClosestShadowBall` (93/137: retail keeps the nearest index in memory and swaps two float regs).
+- Tried without result: `netBlankController(Buttons)` (reordering, local `m`, rasolve 11/17), `objectRadialDamage`
+  (named `m`, worse), `objectSaveAddToStringPool` (rasolve 29/53), `Gold::msg_run` (rasolve: no allocation change helps;
+  `lhu v1` vs `v0` for the status test), `Ghoul::clone` (303/343: same Creature copy schedule as `Creature::clone`, so
+  all monster clones stay blocked on it).
+- `AnimatedMissile::msg_run` still needs the slot-0x88 getter; `objectCheck` needs a direct read of `$ra`.
+
 ## 2026-11-04 (run 24): GameObject clones, 1194 listed (+13)
 - No n8n candidates were pending (all 38 already listed); upstream C was not needed for this unit's clones.
 - Matched: `CosmeticProp`, `HolyBolt`, `Prop`, `ParticleProp`, `ItemProp`, `UserParamProp`, `WebTrap`, `FallPlatform`,

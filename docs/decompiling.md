@@ -413,6 +413,19 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - Subclasses whose base declares a constructor need an (undefined) default constructor in the base
   (`PhProp();`, `MissileWeapon();`) before the derived implicit copy constructor compiles.
 
+## More matching notes (run 25)
+
+- **Retail recomputes `array + index * size + const` at every access** when the source indexes the array each time
+  (`partners[n].isLocal`, `partners[n].f44D6 = 1`); a local `NetPartner *p = &partners[n]` makes GCC fold and share the
+  address instead. When a diff shows `mult` + `addiu v1,a0,<field>` repeated, drop the pointer (netKickPlayer).
+- **An inlined string-key lookup that has the key's length as a constant** (`strncmp(..., 4)`, no `strlen`) comes from a
+  *macro* taking the literal, not from an `inline` function (the argument is a parameter there, so `strlen` stays a
+  call). With the macro the literal is merged into one string like retail's D_00483AE8; `-fwritable-strings` is wrong
+  (it keeps one copy per use).
+- A stack `PlayerGold`-style array element touched as `(who * size + 0x130) + base` with two fields at +4/+8 is a nested
+  struct at 0x130; GCC folds field offsets into the symbol (`player+8`) when the same element is addressed through
+  separate fields instead.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
