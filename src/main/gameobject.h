@@ -224,10 +224,9 @@ public:
     void msg_collision(GameObject *other);
 };
 
-#ifdef NONMATCHING
 class WebTrap : public GameObject {
 public:
-    int f4C;
+    GameObject *f4C;
     int f50;
     Point3 f54;
     Point3 f60;
@@ -235,14 +234,13 @@ public:
     Point3 f78;
     unsigned char f84;
     ListHead f88;
-    int f8C;
+    GameObject *f8C;
     int f90;
     int f94;
     int f98;
     float f9C;
     GameObject *clone();
 };
-#endif
 
 class AnimatedMissile : public Projectile {
 public:
@@ -618,8 +616,8 @@ public:
     int f58;
     int f5C;
     int f60;
-    int f64;
-    int f68;
+    GameObject *f64;
+    GameObject *f68;
     Point2 f6C;
     int f74;
     int f78;

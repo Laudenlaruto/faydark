@@ -58,7 +58,8 @@ GameObject *FireBomblet::clone() { return new (blockAlloc(sizeof(FireBomblet))) 
 GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(*this); }
 GameObject *UserParamProp::clone() { return new (blockAlloc(sizeof(UserParamProp))) UserParamProp(*this); }
 #ifdef NONMATCHING
-// 78/92 aligned: the run of ints at 0x4C..0x68 is copied in a scrambled order by retail (58, 68, 5C, 64, 60...)
+// 81/92 aligned (f64 and f68 as pointers): the base fields at 0x34/0x44 are copied in another order by retail and the
+// run 0x58..0x68 differs in two loads
 GameObject *Container::clone() { return new (blockAlloc(sizeof(Container))) Container(*this); }
 #endif
 GameObject *Prop::clone() { return new (blockAlloc(sizeof(Prop))) Prop(*this); }
@@ -88,10 +89,7 @@ GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this)
 GameObject *StaticFire::clone() { return new (blockAlloc(sizeof(StaticFire))) StaticFire(*this); }
 GameObject *Lamp::clone() { return new (blockAlloc(sizeof(Lamp))) Lamp(*this); }
 GameObject *JumpGate::clone() { return new (blockAlloc(sizeof(JumpGate))) JumpGate(*this); }
-#ifdef NONMATCHING
-// 96/107 aligned: the loads of the base fields at 0x2C..0x4C and of 0x8C..0x9C are scheduled differently
 GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(*this); }
-#endif
 GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }

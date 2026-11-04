@@ -119,8 +119,8 @@ segments:
       - [0x024818, cpp, decomp/gameobject_024]  # decompiled, see config/decompiled.txt
       - [0x025D90, asm, main/MissileWeapon]  # 1 funcs
       - [0x026168, cpp, decomp/gameobject_025]  # decompiled, see config/decompiled.txt
-      - [0x0262D0, asm, main/playerProjectile]  # 3 funcs
-      - [0x026C70, cpp, decomp/gameobject_026]  # decompiled, see config/decompiled.txt
+      - [0x0262D0, asm, main/playerProjectile]  # 2 funcs
+      - [0x026AC0, cpp, decomp/gameobject_026]  # decompiled, see config/decompiled.txt
       - [0x027C48, asm, main/FallPlatform]  # 1 funcs
       - [0x027DA8, cpp, decomp/gameobject_027]  # decompiled, see config/decompiled.txt
       - [0x0293A0, asm, main/Teleporter]  # 1 funcs
