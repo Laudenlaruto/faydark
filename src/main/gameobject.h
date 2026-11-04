@@ -943,7 +943,15 @@ public:
     int f1BC;
     int f1C0;
     GameObject *clone();
+    MissileWeapon();        // not defined; the subclasses' implicit constructors need one
     ~MissileWeapon();
+};
+
+class beetleProjectile : public MissileWeapon {
+public:
+    ListHead f1C4;
+    int f1C8;
+    GameObject *clone();
 };
 
 // Spatial grids and name hashes of the object system.

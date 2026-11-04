@@ -903,6 +903,7 @@ clone__4Prop                                  src/main/gameobject.cpp
 clone__13UserParamProp                        src/main/gameobject.cpp
 clone__7WebTrap                               src/main/gameobject.cpp
 clone__12FallPlatform                         src/main/gameobject.cpp
+objectDoMyActions__FP10GameObjecti            src/main/gameobject.cpp
 clone__12ParticleProp                         src/main/gameobject.cpp
 clone__8ItemProp                              src/main/gameobject.cpp
 clone__9Savepoint                             src/main/gameobject.cpp

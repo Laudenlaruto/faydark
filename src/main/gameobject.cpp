@@ -94,6 +94,8 @@ GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(
 // 235/245 aligned, same size: retail computes the source of the f124 ListHead copy late (delay slot) and loads
 // f1C0 before f1B8/f1BC at the end; int/pointer variants of f120, f1B8..f1C0 do not change it
 GameObject *MissileWeapon::clone() { return new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(*this); }
+// 242/252 aligned: the MissileWeapon part is the same as above (inlined copy), then the ListHead at 0x1C4
+GameObject *beetleProjectile::clone() { return new (blockAlloc(sizeof(beetleProjectile))) beetleProjectile(*this); }
 #endif
 GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
@@ -1290,11 +1292,6 @@ int objGet(GameObject *o, char *buf)
 }
 #endif
 
-#ifdef NONMATCHING
-// 89/102 aligned (ours 16 bytes longer): written as the upstream project has it, an inline findActionTag(obj, n) helper
-// called from `for (n = 0; (action = ...) != 0; n++)`. The only difference left is the lower-casing loop: retail
-// indexes `lui + c` / `lbu -7695(..)` inside the loop, ours hoists `_ctype_ + 1` into a register (the same _ctype_
-// hoisting fragility as objectFindObject, see the 2026-10-31 log).
 // objectDoMyActions: retail inlines the "action" tag lookup (the key is a writable global buffer, lower-cased in place)
 // and runs each action script, or, when `immediate` is 0, the script "not<action>"; the loop shape below is the
 // lookup written out by hand, see the progress log (2026-10-31) on inlining.
@@ -1336,9 +1333,9 @@ void objectDoMyActions(GameObject *obj, int immediate)
     currentRunningObject = 0;
 }
 
-// 104/109 aligned, same size: retail inlines objectAddToSlowRunList (the body as a static inline here gives the double
-// store of slowListCycle); what is left is that ours hoists the address of slowRunList into a3 above the call
-// arguments while retail forms it with `lui/addiu at; addu` after the cycle update (see objectAddToMediumRunList).
+#ifdef NONMATCHING
+// matches with tools/match.py but not in the full build (objectActiveProcessing differs in the layout of the file:
+// 104/109 aligned there; retail inlines objectAddToSlowRunList and forms the slowRunList address after the cycle update)
 // Decides whether the object is within `radius` (flag 0x80000: always 0xABE0) of the view, from the camera centre or
 // from any of the visibility points, and moves it between the run list and the slow run lists when that changed.
 // Returns the new state (1 = active).
