@@ -641,6 +641,50 @@ int playerMaybeGetItem(int who, item::description *d)
 }
 #endif
 
+extern const float D_0047FD34;      // a distance larger than any in the level
+
+#ifdef NONMATCHING
+// 93/137 aligned, same size: the logic, the stack layout of the temporaries and the calls are retail's. Retail keeps
+// the nearest index in memory (sw s1,0x50(sp)), `maxWeight` in $f20 and `best` in $f21 (ours the other way round;
+// rasolve: `maxWeight` first, 100/137) and saves one callee-saved register fewer (frame 0xD0 against our 0xB0).
+
+// Which shadow point of the target's model is nearest to this missile, among those whose shadow value is at least
+// 3/4 of the model's largest (the points that matter most); 0 when the target has no model or no points.
+int MissileWeapon::findClosestShadowBall(GameObject *target)
+{
+    if (!target)
+        return 0;
+    Creature *c = (Creature *)target;
+    _modelHeader *model = c->getModel();
+    int n = 0;
+    if (model)
+        n = modelGetNmShadowPoints(model);
+    if (!n)
+        return 0;
+    float maxWeight = 0.0f;
+    float best = D_0047FD34;
+    int bestIndex = 0;
+    Point3 p;
+    float w;
+    for (int i = 0; i < n; i++) {
+        modelGetShadowPos(model, &c->animation, c->pos, c->heading, i, &p, &w, 0, c->speedScale);
+        if (maxWeight < w)
+            maxWeight = w;
+    }
+    for (int i = 0; i < n; i++) {
+        modelGetShadowPos(model, &c->animation, c->pos, c->heading, i, &p, &w, 0, c->speedScale);
+        if (w < maxWeight * 0.75f)
+            continue;
+        float d = sqrtf(distSq(&pos, &p));
+        if (d < best) {
+            bestIndex = i;
+            best = d;
+        }
+    }
+    return bestIndex;
+}
+#endif
+
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()

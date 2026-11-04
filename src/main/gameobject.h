@@ -984,6 +984,7 @@ public:
     GameObject *clone();
     MissileWeapon();        // not defined; the subclasses' implicit constructors need one
     ~MissileWeapon();
+    int findClosestShadowBall(GameObject *target);
 };
 
 class playerProjectile : public MissileWeapon {
