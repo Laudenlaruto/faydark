@@ -710,6 +710,34 @@ public:
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();
     void initStuff(int c);
+    PhProp();               // not defined; the subclasses' implicit constructors need one
+};
+
+class GutChunk : public PhProp {
+public:
+    int f248;
+    float f24C;
+    Point3 f250;
+    int f25C;
+    unsigned char f260;
+    GameObject *clone();
+};
+
+class LooseIceChunk : public PhProp {
+public:
+    GameObject *clone();
+};
+
+class FrostStormIceChunk : public PhProp {
+public:
+    GameObject *clone();
+};
+
+class PhIce : public PhProp {
+public:
+    int f248;
+    int f24C;
+    GameObject *clone();
 };
 #endif
 

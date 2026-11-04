@@ -904,7 +904,11 @@ clone__13UserParamProp                        src/main/gameobject.cpp
 clone__7WebTrap                               src/main/gameobject.cpp
 clone__12FallPlatform                         src/main/gameobject.cpp
 clone__6PhProp                                src/main/gameobject.cpp
-objectDoMyActions__FP10GameObjecti            src/main/gameobject.cpp
+clone__8GutChunk                              src/main/gameobject.cpp
+clone__13LooseIceChunk                        src/main/gameobject.cpp
+clone__18FrostStormIceChunk                   src/main/gameobject.cpp
+clone__5PhIce                                 src/main/gameobject.cpp
+objectDoMyActions__FP10GameObjecti            src/main/isolated.cpp
 clone__12ParticleProp                         src/main/gameobject.cpp
 clone__8ItemProp                              src/main/gameobject.cpp
 clone__9Savepoint                             src/main/gameobject.cpp
