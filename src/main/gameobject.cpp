@@ -113,8 +113,7 @@ GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this)
 // hurtDir early and hurtFlags in the delay slot of the next ListHead call), see the pointer lesson in
 // docs/decompiling.md.
 // The monster clones (Ghoul...) are this plus their own fields from 0x3C0.
-GameObject *Creature::clone() { return new (blockAlloc(sizeof(Creature))) Creature(*this); }
-// 72/85 aligned (f58 a pointer): retail loads the base field at 0x34 first and copies f58 last; the pointer/int mix of
+GameObject *Creature::clone() { return new (blockAlloc(sizeof(Creature))) Creature(*this); }// 72/85 aligned (f58 a pointer): retail loads the base field at 0x34 first and copies f58 last; the pointer/int mix of
 // f4C..f60 that gives that schedule is not found
 GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
 #endif
@@ -147,8 +146,9 @@ GameObject *FireTrailMaker::clone() { return new (blockAlloc(sizeof(FireTrailMak
 GameObject *Trigger::clone() { return new (blockAlloc(sizeof(Trigger))) Trigger(*this); }
 
 #ifdef NONMATCHING
-// 74/106 aligned. Retail recomputes partners + i * 0x44E0 each iteration (mult, no strength reduction) and reaches
-// the flags through a pointer to &partners[i].contact; ours turns the partner into a running pointer.
+// 78/106 aligned, same size. The `continue` form, partners[i] for the tests and the port, and a separate
+// p = &partners[i] for the ip copy give retail's mult-per-iteration shape; left are register numbers (retail keeps
+// len/mask in s5/s8, we use s4/s7) and a hoisted lui of g_net_buf.
 // A packet of the network game: header word (type + 0xBD44) followed by the data.
 struct NetPacket {
     int header;
@@ -165,21 +165,22 @@ void netSendPacket(int type, int mask, unsigned char *data, int len)
     sceInetAddress addr;
     pkt.header = type + 0xBD44;
     memcpy(pkt.data, data, len);
-    for (int i = 0; i < nmPartners; i++) {
-        if ((mask >> i) & 1) {
+    int i;
+    for (i = 0; i < nmPartners; i++) {
+        if (!((mask >> i) & 1))
+            continue;
+        if (partners[i].isLocal) {
+            NetHandler handler = pktHandler[type];
+            if (handler)
+                handler(pkt.data, len);
+        } else if (!partners[i].disconnected) {
+            int port = partners[i].port;
             NetPartner *p = &partners[i];
-            if (p->isLocal) {
-                NetHandler handler = pktHandler[type];
-                if (handler)
-                    handler(pkt.data, len);
-            } else if (!p->disconnected) {
-                int port = p->port;
-                broadcastConnectionFlags = 0;
-                memset(&addr, 0, sizeof(addr));
-                for (int j = 0; j < 4; j++)
-                    addr.ip[j] = p->ip[j];
-                sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &pkt, len + 4, 0, &addr, port, 1000);
-            }
+            broadcastConnectionFlags = 0;
+            memset(&addr, 0, sizeof(addr));
+            for (int j = 0; j < 4; j++)
+                addr.ip[j] = p->ip[j];
+            sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &pkt, len + 4, 0, &addr, port, 1000);
         }
     }
 }
@@ -807,16 +808,42 @@ void GameObject::setResource(resourceMap *map)
 }
 
 #ifdef NONMATCHING
-// Draft: retail has the findTagString loop inlined twice (the test and the argument of objectRemoveString), with the
-// key "name" in the writable buffer D_00483AE8; here both are calls. Declaring findTagString `inline` inlines it, but
-// retail has no strlen call in the copies (strncmp gets the constant 4): the key looks like a string literal whose
-// length is folded and that the lookup lower-cases in place (literals in .data, as D_00483AE8 is), probably the unit
-// is built with -fwritable-strings; a plain "name" literal here did not fold the strlen. Removes every "name=" tag of
-// the object from the name tables; the three ListHead members' destructors then run listDestroy.
+// Draft, 79/170 aligned, 8 bytes smaller: retail has the findTagString loop inlined twice (the test and the argument
+// of objectRemoveString) with the key "name" (D_00483AE8, one shared literal) and strncmp gets the constant 4. An
+// `inline` function does not fold strlen(key) (the argument is a parameter); a macro that takes the literal does, and
+// both copies then use the one D_00483AE8 like retail (-fwritable-strings is not needed and splits the literals).
+// What differs: retail keeps the delete flag in s8 (we spill it, frame 96 vs 80), recomputes the _ctype_ address in
+// the lower-casing loop and the `index` copy per use. Removes every "name=" tag of the object from the name tables;
+// the three ListHead members' destructors then run listDestroy. The GameObject constructor has the same two copies.
+#define TAG_STRING(o, KEY, index, result) \
+    do { \
+        result = 0; \
+        if ((o)->tags) { \
+            LOWER_KEY(KEY); \
+            int len_ = strlen(KEY); \
+            int idx_ = (index); \
+            for (int i_ = 0; (o)->tags[i_]; i_++) { \
+                if (strncmp((o)->tags[i_], KEY, len_) == 0) { \
+                    char *v_ = (o)->tags[i_] + len_; \
+                    if (*v_ == '=' && idx_-- == 0) { \
+                        result = v_ + 1; \
+                        break; \
+                    } \
+                } \
+            } \
+        } \
+    } while (0)
+
 GameObject::~GameObject()
 {
-    for (int i = 0; findTagString(D_00483AE8, i); i++)
-        objectRemoveString(findTagString(D_00483AE8, i), this);
+    char *r;
+    for (int i = 0;; i++) {
+        TAG_STRING(this, "name", i, r);
+        if (!r)
+            break;
+        TAG_STRING(this, "name", i, r);
+        objectRemoveString(r, this);
+    }
 }
 #endif
 
