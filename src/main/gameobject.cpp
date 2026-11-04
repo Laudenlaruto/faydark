@@ -212,34 +212,7 @@ void netWaitForPeersToCatchUp()
     }
 }
 
-// Sends a data message to the launch peers: header (peer id, 4, checksum << 16 | tag) and the data itself.
-struct PeerDataPacket {
-    int peer;
-    int word1;
-    int word2;
-    char data[1300];
-};
-
-int peerSendDataMsg(char *data, int len, int tag, sceInetAddress *addr, int port)
-{
-    PeerDataPacket pkt;
-    int total = len + 12;
-    int outLen = 0;
-    int sum = 535;
-    for (int i = 0; i < len; i++) {
-        if (i & 1)
-            sum += (data[i] * 3) ^ 0x30e15f;
-        else
-            sum -= (data[i] & 0x148f37) * (i & 7);
-        sum += data[0];
-    }
-    pkt.word1 = 4;
-    pkt.word2 = (sum << 16) | tag;
-    pkt.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
-    memcpy(pkt.data, data, len);
-    sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, total, &outLen, addr, port, 100);
-    return pkt.word2;
-}
+// peerSendDataMsg is in isolated.cpp.
 
 // The controller buttons of one player as saved in the game configuration.
 struct ButtonSet {

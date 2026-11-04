@@ -370,3 +370,52 @@ void objectDoMyActions(GameObject *obj, int immediate)
     }
     currentRunningObject = 0;
 }
+
+// --- peerSendDataMsg (main/GameObject: net): a data message to the launch peers, header (peer id, 4, checksum << 16 | tag)
+// and the data itself
+struct sceInetAddress;
+struct LaunchInfo {
+    char pad000[6];
+    signed char peerIndex;      // 0x06
+    char pad007[0x100 - 7];
+};
+struct LaunchPeer {
+    char pad000[0x40];
+    int id;                     // 0x40
+    char pad044[0xFC - 0x44];
+};
+extern LaunchInfo netGameLaunchInfo;
+extern LaunchPeer launchPeers[];
+extern char cd_004F3E90[];
+extern int lnet_buf;
+extern int udpLaunchConnection;
+extern "C" int sceInetSendTo(char *, int, int, void *, int, int *, sceInetAddress *, int, int);
+extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+
+struct PeerDataPacket {
+    int peer;
+    int word1;
+    int word2;
+    char data[1300];
+};
+
+int peerSendDataMsg(char *data, int len, int tag, sceInetAddress *addr, int port)
+{
+    PeerDataPacket pkt;
+    int total = len + 12;
+    int outLen = 0;
+    int sum = 535;
+    for (int i = 0; i < len; i++) {
+        if (i & 1)
+            sum += (data[i] * 3) ^ 0x30e15f;
+        else
+            sum -= (data[i] & 0x148f37) * (i & 7);
+        sum += data[0];
+    }
+    pkt.word1 = 4;
+    pkt.word2 = (sum << 16) | tag;
+    pkt.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
+    memcpy(pkt.data, data, len);
+    sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, total, &outLen, addr, port, 100);
+    return pkt.word2;
+}

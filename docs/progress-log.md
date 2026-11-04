@@ -24,6 +24,12 @@ Newest first. One entry per working session / scheduled run.
   permuter run of 200 s found nothing).
 - `objectRadialDamage` 134/135: retail emits `mul.s min*0.5` before `add.s dx+dy`; named temporaries and swapping dx/dy
   do not change it, 120 s of permuter found no 0.
+- Prop unit (wip): `PhProp::PhProp(Point3, char *, char *, char *, long, int, item::description *, float)` drafted (115/118
+  aligned, 4 bytes bigger: retail keeps the constant 3 of `% 3 + 1, 3` in one register for the divisor and the sprintf
+  argument, ours loads it twice; a local `variants = 3` is folded away). Adding its declaration to PhProp made
+  `peerSendDataMsg` (1 of 8 layouts) +8 bytes, so it moved to isolated.cpp too (now 3 net functions there).
+  `AnimatedMissile::msg_run` (upstream C available) needs the GameObject virtual at slot 0x88 as an `int ()` getter
+  (creature.h declares it as `objectInside(GameObject *)`): not attempted.
 - Blocked: the 40 monster/NPC clones start with an inlined `Creature` copy, so they wait for `Creature::clone`;
   `Teleporter::clone` likewise. `netStartNetworkGameInit` (needs the player-entry arrays) not attempted.
 

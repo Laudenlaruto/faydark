@@ -126,7 +126,7 @@ segments:
       - [0x02B250, asm, main/netGameStep]  # 1 funcs
       - [0x02C8F8, cpp, decomp/gameobject_028]  # decompiled, see config/decompiled.txt
       - [0x02CF60, asm, main/netStartNetworkGameInit]  # 1 funcs
-      - [0x02D660, cpp, decomp/gameobject_029]  # decompiled, see config/decompiled.txt
+      - [0x02D660, cpp, decomp/isolated_029]  # decompiled, see config/decompiled.txt
       - [0x02D790, asm, main/netDoNewLaunch]  # 1 funcs
       - [0x02F710, cpp, decomp/gameobject_030]  # decompiled, see config/decompiled.txt
       - [0x02F840, asm, main/sendControlPacket]  # 1 funcs

@@ -711,6 +711,7 @@ public:
     void msg_draw();
     void initStuff(int c);
     PhProp();               // not defined; the subclasses' implicit constructors need one
+    PhProp(Point3 at, char *lump, char *model, char *texture, long drawFlags, int c, item::description *d, float sc);
 };
 
 class GutChunk : public PhProp {
