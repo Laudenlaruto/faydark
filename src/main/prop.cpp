@@ -851,13 +851,13 @@ UserParamProp::UserParamProp(Point3 at, short h, char **tags) : GameObject(at, 0
         sprintf(lump, D_00483BB8, name);
         sprintf(model, D_00483BC0, name);
         sprintf(texture, D_00483BC8, name);
-        f4C = (int)lumpFindResource(lump, model);
-        f50 = (int)lumpFindResource(lump, texture);
+        f4C = (_modelHeader *)lumpFindResource(lump, model);
+        f50 = (_texture *)lumpFindResource(lump, texture);
     }
     if (!f4C)
-        f4C = (int)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BD8, 0));
+        f4C = (_modelHeader *)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BD8, 0));
     if (!f50)
-        f50 = (int)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE0, 0));
+        f50 = (_texture *)lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE0, 0));
     animInitState(&anim);
     if (findTagString((char *)D_00483BE8, 0)) {
         void *res = lumpFindResource(findTagString((char *)D_00483BD0, 0), findTagString((char *)D_00483BE8, 0));

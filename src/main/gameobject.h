@@ -596,8 +596,8 @@ public:
 
 class UserParamProp : public GameObject {
 public:
-    int f4C;
-    int f50;
+    _modelHeader *f4C;
+    _texture *f50;
     AnimationState8 anim;  // 0x54
     int f15C;
     long long f160;

@@ -56,11 +56,8 @@ GameObject *Candle::clone() { return new (blockAlloc(sizeof(Candle))) Candle(*th
 GameObject *poisonGasSpell::clone() { return new (blockAlloc(sizeof(poisonGasSpell))) poisonGasSpell(*this); }
 GameObject *FireBomblet::clone() { return new (blockAlloc(sizeof(FireBomblet))) FireBomblet(*this); }
 GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(*this); }
-#ifdef NONMATCHING
-// 93/151 aligned, same size: the three byte-array loops use other registers (retail t0,t1,t2,t3) and the base-field
-// copies at 0x2C..0x50 are scheduled differently
-// 64/77 aligned, same size and calls: the copies of the base fields (0x2C..0x50) are scheduled differently
 GameObject *UserParamProp::clone() { return new (blockAlloc(sizeof(UserParamProp))) UserParamProp(*this); }
+#ifdef NONMATCHING
 // 78/92 aligned: the run of ints at 0x4C..0x68 is copied in a scrambled order by retail (58, 68, 5C, 64, 60...)
 GameObject *Container::clone() { return new (blockAlloc(sizeof(Container))) Container(*this); }
 #endif
