@@ -90,6 +90,11 @@ GameObject *StaticFire::clone() { return new (blockAlloc(sizeof(StaticFire))) St
 GameObject *Lamp::clone() { return new (blockAlloc(sizeof(Lamp))) Lamp(*this); }
 GameObject *JumpGate::clone() { return new (blockAlloc(sizeof(JumpGate))) JumpGate(*this); }
 GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(*this); }
+#ifdef NONMATCHING
+// 235/245 aligned, same size: retail computes the source of the f124 ListHead copy late (delay slot) and loads
+// f1C0 before f1B8/f1BC at the end; int/pointer variants of f120, f1B8..f1C0 do not change it
+GameObject *MissileWeapon::clone() { return new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(*this); }
+#endif
 GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }

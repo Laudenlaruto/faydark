@@ -912,18 +912,37 @@ public:
 class MissileWeapon : public Projectile {
 public:
     struct Hit {
-        char pad00[8];
+        int f00;
+        int f04;
         ListHead list;          // 0x08
-        char pad0C[0x18 - 0xC];
+        Point3 pos;             // 0x0C
     };
     struct HitSet {
         Hit hits[5];
     } hitSet;                   // 0x54
-    char padCC[0x124 - 0xCC];
+    unsigned char fCC;
+    unsigned char fCD;
+    int fD0, fD4, fD8, fDC, fE0, fE4, fE8, fEC, fF0, fF4;
+    unsigned char fF8;
+    unsigned short fFA;
+    unsigned short fFC;
+    unsigned char fFE;
+    struct Block32 {            // copied as a block (contents unknown)
+        int w[8];
+    } f100;
+    int f120;
     ListHead f124;
-    char pad128[0x16C - 0x128];
+    int f128;
+    struct Block64 {
+        int w[16];
+    } f12C;
     int trail;                  // 0x16C: particle trail id, 0 = none
     Light light;                // 0x170
+    Point3 f1AC;
+    int f1B8;
+    int f1BC;
+    int f1C0;
+    GameObject *clone();
     ~MissileWeapon();
 };
 
