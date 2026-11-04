@@ -84,9 +84,8 @@ GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) 
 #ifdef NONMATCHING
 // 66/78 aligned: retail copies the base field at 0x44 after the one at 0x40 and the last ints of the class out of order.
 GameObject *Ice::clone() { return new (blockAlloc(sizeof(Ice))) Ice(*this); }
-// 63/74 aligned, same scheduling difference as Ice::clone.
-GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
 #endif
+GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
 GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))) DummyDamager(*this); }
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }
 GameObject *StaticFire::clone() { return new (blockAlloc(sizeof(StaticFire))) StaticFire(*this); }

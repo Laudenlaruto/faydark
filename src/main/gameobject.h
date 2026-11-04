@@ -507,7 +507,7 @@ public:
     char *f4C;             // lump name
     char *f50;             // first resource name
     char *f54;             // second resource name
-    void *f58;
+    int f58;
     void *f5C;
     GameObject *clone();
     CosmeticProp(Point3 at, short heading);

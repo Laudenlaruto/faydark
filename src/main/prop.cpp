@@ -112,7 +112,7 @@ int CosmeticProp::msg_load(char *buf)
     radius = ((short *)buf)[-1];
     c29 = (int)height;
     c28 = (int)radius;
-    f58 = lumpFindResource(f4C, f50);
+    f58 = (int)lumpFindResource(f4C, f50);
     f5C = lumpFindResource(f4C, f54);
     return buf - start;
 }
@@ -199,7 +199,7 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
     c29 = ht;
     f4C = lump;
     f50 = res;
-    f58 = lumpFindResource(f4C, f50);
+    f58 = (int)lumpFindResource(f4C, f50);
     f5C = lumpFindResource(f4C, f54);
 }
 
