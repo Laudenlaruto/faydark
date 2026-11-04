@@ -573,6 +573,74 @@ void Prop::msg_run()
 }
 #endif
 
+extern const char D_00462190[];     // "game_butn_cantdo.anm"
+extern const char D_004621A8[];     // "inv_equip_mdwp_wd.anm"
+extern const char D_004621C0[];     // "inv_equip_chain.anm"
+extern const char D_004621D8[];     // "inv_equip_mdwp_mtl.anm"
+extern const char D_004621F0[];     // "inv_equip_leather.anm"
+extern const char D_00462208[];     // "inv_equip_cloth.anm"
+extern const char D_00462220[];     // "inv_equip_potion.anm"
+extern const char D_00462238[];     // "inv_equip_jewelry.anm"
+extern const char D_00462250[];     // "*gotItemNotify"
+int playerGetFeatRank(int who, long long feat);
+void addItemToInventory(int who, item::description *d, int count);
+void playerRecomputeWeight(int who);
+void playerPlaySound(int who, int sound);
+
+#ifdef NONMATCHING
+// 170/178 aligned, 16 bytes bigger: all the branches, calls and constants are retail's. Retail forms the page count
+// address as (who * 0x5DB0 + page * 0x1208) + player with the 0x1348 as the load offset, and the weights from a single
+// (who * 0x5DB0 + 0x130) + player base; here GCC folds 8 into the symbol (player+8) for the page count and builds the
+// weights' address twice. A local PlayerGold pointer makes it worse (75/178).
+// Picks an item up for a player if its page has room and the weight fits (cloaks weigh half for a player with the
+// feat 0x10000): plays the equip sound of the item's material, notifies the script and adds it. Otherwise the
+// "can't do" sound; returns whether the item was taken.
+int playerMaybeGetItem(int who, item::description *d)
+{
+    float scale = 1.0f;
+    if (d->entry->armorKind == 8) {
+        if (playerGetFeatRank(who, 0x10000))
+            scale = 0.5f;
+    }
+    float weight = item::getWeight(d) * scale;
+    if (player[who].pages[d->entry->category].used + 1 >= 0x40) {
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, (char *)D_00462190), 0, 1.0f);
+        return 0;
+    }
+    if (player[who].carry.weight + weight <= player[who].carry.maxWeight) {
+        char anim[64];
+        long long f = d->flags;
+        if (f & 0x800000)
+            sprintf(anim, D_004621A8);
+        else if (f & 0x200000)
+            sprintf(anim, D_004621C0);
+        else if (f & 0x40000)
+            sprintf(anim, D_004621D8);
+        else if (f & 0x100000)
+            sprintf(anim, D_004621F0);
+        else if (f & 0x80000)
+            sprintf(anim, D_00462208);
+        else if (f & 0x1000000)
+            sprintf(anim, D_00462220);
+        else if (f & 0x4000000)
+            sprintf(anim, D_00462238);
+        else if (f & 0x2000000)
+            sprintf(anim, D_00462238);
+        else if (f & 0x10000000)
+            sprintf(anim, D_00462238);
+        else
+            sprintf(anim, D_00462238);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, anim), player[who].creature, 1.0f);
+        scriptStart((char *)D_00462250);
+        addItemToInventory(who, d, 1);
+        playerRecomputeWeight(who);
+        return 1;
+    }
+    playerPlaySound(who, 0);
+    return 0;
+}
+#endif
+
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()

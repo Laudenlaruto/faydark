@@ -12,7 +12,18 @@ struct PlayerGold {
     float hp;                   // 0xAC
     char pad0B0[0xE8 - 0xB0];
     int gold;                   // 0xE8
-    char pad0EC[0x5570 - 0xEC];
+    char pad0EC[0x130 - 0xEC];
+    struct Carry {              // 0x130
+        int pad00;
+        float weight;           // 0x134: carried weight
+        float maxWeight;        // 0x138: what can be carried
+    } carry;
+    char pad13C[0x1348 - 0x13C];
+    struct InventoryPage {      // 0x1208 bytes each: how many are in use, then the items
+        int used;
+        char items[0x1204];
+    } pages[3];                 // 0x1348
+    char pad4960[0x5570 - 0x4960];
     Creature *creature;         // 0x5570
     char pad5574[0x5DB0 - 0x5574];
 };
