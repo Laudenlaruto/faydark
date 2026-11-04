@@ -120,12 +120,10 @@ GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) Do
 #ifdef NONMATCHING
 // 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
 GameObject *PointSourceSound::clone() { return new (blockAlloc(sizeof(PointSourceSound))) PointSourceSound(*this); }
-// 132/136 aligned: retail copies fB0 and fB8 first, then fB4 and fBC (a pointer fB4 gets 132; the pointer/int mix
-// that fixes Sparks/IceBall/Root is not the right one here)
-GameObject *HolyBolt::clone() { return new (blockAlloc(sizeof(HolyBolt))) HolyBolt(*this); }
 // 69/88 aligned: member copy scheduling (many int/float fields in a row) differs from retail
 GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
 #endif
+GameObject *HolyBolt::clone() { return new (blockAlloc(sizeof(HolyBolt))) HolyBolt(*this); }
 GameObject *Root::clone() { return new (blockAlloc(sizeof(Root))) Root(*this); }
 GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }
 GameObject *VehicleBodySphere::clone() { return new (blockAlloc(sizeof(VehicleBodySphere))) VehicleBodySphere(*this); }

@@ -798,7 +798,6 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
 class HolyBolt : public Projectile {
 public:
     int f54;
@@ -807,13 +806,11 @@ public:
     Point3 f68;
     Light light;           // 0x74
     int fB0;
-    GameObject *fB4;
-    int fB8;
+    int fB4;
+    GameObject *fB8;
     int fBC;
     GameObject *clone();
 };
-
-#endif
 
 class Lantern : public GameObject {
 public:
