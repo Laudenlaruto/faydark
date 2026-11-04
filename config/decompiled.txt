@@ -948,6 +948,7 @@ netGetCameraYaw__Fi                           src/main/gameobject.cpp
 netPlayerIsLocal__Fi                           src/main/gameobject.cpp
 netGetLocalObject__FP8Creature                src/main/isolated.cpp
 netGetLocalPlayerNm__Fi                       src/main/gameobject.cpp
+netKickPlayer__Fi                             src/main/gameobject.cpp
 netGetLocalPlayerNmSafe__Fi                   src/main/gameobject.cpp
 peerMsg__FiiP14sceInetAddressiPci             src/main/gameobject.cpp
 getChecksum__FPci                             src/main/gameobject.cpp

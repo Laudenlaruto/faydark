@@ -401,29 +401,25 @@ int netGetLocalPlayerNm(int n)
     return -1;
 }
 
-#ifdef NONMATCHING
-// 32/46 aligned, same logic and branch layout (one early return per test): retail computes the link address as
-// (n * 0x44E0 + 0x44D0) + partners, and again for the later stores, where this folds the offset into the symbol.
+// Kicks a remote partner (host only): marks it and resets the kick state. Every access indexes partners[] again.
 void netKickPlayer(int n)
 {
     if (n >= nmPartners)
         return;
     if (netGetLocalPlayerNm(0) != 0)
         return;
-    NetPartner *p = &partners[n];
-    if (p->isLocal)
+    if (partners[n].isLocal)
         return;
-    if (p->disconnected)
+    if (partners[n].disconnected)
         return;
-    if (p->f44D6)
+    if (partners[n].f44D6)
         return;
-    p->f44D6 = 1;
-    p->f44D8 = -1;
-    p->f44DC = 1;
+    partners[n].f44D6 = 1;
+    partners[n].f44D8 = -1;
+    partners[n].f44DC = 1;
     memset(&kickState, 0, 8);
     kickState.active = 1;
 }
-#endif
 
 int netGetLocalPlayerNmSafe(int n)
 {
