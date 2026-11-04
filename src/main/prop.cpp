@@ -308,13 +308,17 @@ void *objectFindAnimation(GameObject *o, char *name)
 }
 
 #ifdef NONMATCHING
-// 15/47 aligned: the rest of the constructor is right (fields, flags, run list). Retail builds the zero Point3 it hands
-// GameObject's constructor as three float stores into the argument's own stack slot (no memset, no copy); the helper
-// returning a Point3 gives a memset and a copy.
+// 18/43 aligned: the rest of the constructor is right (fields, flags, run list). Retail builds the zero Point3 it hands
+// GameObject's constructor as three float stores (x, z, y) into the argument's own stack slot (no memset, no copy);
+// the helper returning a Point3 assigned field by field still adds a copy (0x18 bytes), `Point3 p = {0,0,0}` gives a
+// memset and a copy, and a compound literal is read from rodata. Retail probably had a Point3 constructor.
 // A morph between two creatures at the origin; it runs for 150 frames.
 static inline Point3 originPoint()
 {
-    Point3 p = {0.0f, 0.0f, 0.0f};
+    Point3 p;
+    p.x = 0.0f;
+    p.z = 0.0f;
+    p.y = 0.0f;
     return p;
 }
 
