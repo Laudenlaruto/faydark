@@ -115,9 +115,8 @@ GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) Do
 #ifdef NONMATCHING
 // 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
 GameObject *PointSourceSound::clone() { return new (blockAlloc(sizeof(PointSourceSound))) PointSourceSound(*this); }
-// 69/88 aligned: member copy scheduling (many int/float fields in a row) differs from retail
-GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
 #endif
+GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
 GameObject *HolyBolt::clone() { return new (blockAlloc(sizeof(HolyBolt))) HolyBolt(*this); }
 GameObject *Root::clone() { return new (blockAlloc(sizeof(Root))) Root(*this); }
 GameObject *WaveMaker::clone() { return new (blockAlloc(sizeof(WaveMaker))) WaveMaker(*this); }

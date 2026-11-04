@@ -831,12 +831,11 @@ public:
     GameObject *clone();
 };
 
-#ifdef NONMATCHING
 class FallPlatform : public GameObject {
 public:
     unsigned short f4C;
     unsigned short f4E;
-    int f50;
+    GameObject *f50;
     int f54;
     float f58;
     float f5C;
@@ -848,7 +847,6 @@ public:
     unsigned short f6C;
     GameObject *clone();
 };
-#endif
 
 class Candle : public GameObject {
 public:
