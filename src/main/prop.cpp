@@ -349,9 +349,11 @@ void WaveMaker::doWaveletReflection(Point3 *at)
 }
 
 #ifdef NONMATCHING
-// 69/152 aligned, 0x18 bytes smaller than retail: the logic is right (five random draws per particle, the splash kind
-// from splashInfoBits), but retail's loop is a count-down with the decrement ahead of the body and reloads the zero
-// life per call; the loop forms tried (while (count--), for (i = count; i; i--)) do not give that shape.
+// 97/152 aligned, same size. The logic is right (five random draws per particle, the splash kind from splashInfoBits).
+// An ascending `for (i = 0; i < count; i++)` gives retail's reversed loop (decrement ahead of the body, test at the
+// end), `off.x` and `pos.x` written through pointers (retail addresses them with s7/s6) and pos.z = at->z + lift (not
+// off.z) the rest of the shape; what is left is float/integer register numbering and the order of the five LCG steps
+// (rasolve: 112/152, partial, no exact).
 extern ParticleDef waveSplashBig;
 extern ParticleDef waveSplashSmall;
 extern int splashInfoBits[];        // one bit per wavelet type: set for the big splash
@@ -379,16 +381,18 @@ void WaveMaker::doWaveletCollision(Point3 *at, int type)
     Point3 shown;
     Point3 pos;
     Point3 off;
-    for (int i = count; i != 0; i--) {
-        off.x = (OBJ_RAND01() - 0.5f) * 25.0f;
+    Point3 *poff = &off;
+    Point3 *ppos = &pos;
+    for (int i = 0; i < count; i++) {
+        poff->x = (OBJ_RAND01() - 0.5f) * 25.0f;
         off.y = (OBJ_RAND01() - 0.5f) * 25.0f;
         off.z = lift;
         vel.x = (OBJ_RAND01() - 0.5f) * 15.0f;
         vel.y = (OBJ_RAND01() - 0.5f) * 15.0f;
         vel.z = OBJ_RAND01() * speed;
-        pos.x = at->x + off.x;
         pos.y = at->y + off.y;
-        pos.z = at->z + off.z;
+        ppos->x = at->x + poff->x;
+        pos.z = at->z + lift;
         shown = pos;
         P_AddParticle(def, &shown, &vel, 0.0f);
     }
