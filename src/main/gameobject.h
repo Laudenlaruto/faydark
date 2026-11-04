@@ -982,6 +982,14 @@ public:
     ~MissileWeapon();
 };
 
+class playerProjectile : public MissileWeapon {
+public:
+    ListHead f1C4;
+    unsigned short f1C8;
+    unsigned char f1CA;
+    GameObject *clone();
+};
+
 class beetleProjectile : public MissileWeapon {
 public:
     ListHead f1C4;

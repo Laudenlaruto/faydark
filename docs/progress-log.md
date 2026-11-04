@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-04 (run 24): GameObject clones, 1194 listed (+13)
+- No n8n candidates were pending (all 38 already listed); upstream C was not needed for this unit's clones.
+- Matched: `CosmeticProp`, `HolyBolt`, `Prop`, `ParticleProp`, `ItemProp`, `UserParamProp`, `WebTrap`, `FallPlatform`,
+  `PhProp`, `GutChunk`, `LooseIceChunk`, `FrostStormIceChunk`, `PhIce` `::clone`, and `objectDoMyActions` (a
+  NONMATCHING draft that matches with the current tooling).
+- Lesson (docs/decompiling.md, "run 24"): in a `clone()` the schedule of the implicit member-wise copy depends on each
+  member's type, and a wrong *kind* (pointer vs int) is the usual reason a draft is 90% aligned. The fixes were real
+  types: `Prop::f4C/f50` are `_modelHeader *`/`_texture *` (fixed Prop, ParticleProp, ItemProp and UserParamProp at
+  once), `CosmeticProp::f58` an `int`, `HolyBolt::fB8` a pointer, `WebTrap::f4C/f8C` pointers, `FallPlatform::f50` a
+  pointer. A struct member copied as a block (PhProp's rigid body at 0x190, 0x98 bytes) must be a struct member, not
+  loose floats; that unlocked the four PhProp subclasses (GutChunk, LooseIceChunk, FrostStormIceChunk, PhIce).
+- Layout fragility again: the header edits made `netGetLocalObject` (+8 bytes) and `objectDoMyActions` (+16) depend on the
+  layout; both moved to the end of src/main/isolated.cpp as the notes of 2026-11-03 say. `objectActiveProcessing`
+  matches with tools/match.py but not in the full build (stays NONMATCHING, 104/109 there).
+- Drafts (NONMATCHING, committed): `MissileWeapon::clone` with the full member layout (235/245; retail forms the source
+  of the f124 ListHead copy in the delay slot and loads f1C0 before f1B8/f1BC; no int/pointer variant of those fields
+  or of f120 changes it), `playerProjectile::clone` and `beetleProjectile::clone` (same MissileWeapon part, 245/255 and
+  242/252). `Container::clone` 81/92 (f64/f68 as pointers), `Ice::clone` 69/78, `CosmeticPropAnim::clone` 80/85
+  (f58/f5C/f60 as ints), `PointSourceSound::clone` 66/78, `PushPhysicsProp::clone` 121/143, `Creature::clone` 303/334 (a
+  permuter run of 200 s found nothing).
+- `objectRadialDamage` 134/135: retail emits `mul.s min*0.5` before `add.s dx+dy`; named temporaries and swapping dx/dy
+  do not change it, 120 s of permuter found no 0.
+- Blocked: the 40 monster/NPC clones start with an inlined `Creature` copy, so they wait for `Creature::clone`;
+  `Teleporter::clone` likewise. `netStartNetworkGameInit` (needs the player-entry arrays) not attempted.
+
 ## 2026-11-03 (interactive): layout-sensitive functions moved to src/main/isolated.cpp; PROP_UNIT guards gone
 - The layout-dependent functions share two patterns: the `isupper`/`_ctype_` string-hash and tag loops, and
   big global arrays indexed with a constant offset (`partners[]`, the run lists). In a file that includes nothing

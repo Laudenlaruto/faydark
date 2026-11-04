@@ -400,6 +400,19 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   src/main/gameobject.cpp/.h). Check `compareStatePackets` in build/SLUS_205.65.map when a clone addition breaks `ninja`.
 - Unlisted functions of a unit must stay under `#ifdef NONMATCHING` (draft classes too, when the build is fragile).
 
+## More matching notes (run 24, clone functions)
+
+- **A clone that is 85-95% aligned and the right size is a member-type problem.** The implicit copy constructor copies
+  member by member and schedules the loads and stores by type (pointer, int, float and a struct each behave
+  differently). Before anything else, change the *kind* of the fields that retail copies out of source order: a resource
+  that looks like an `int` is really a pointer (`_modelHeader *`, `_texture *`), or the other way round (CosmeticProp's
+  `f58`). Try one field at a time and watch the aligned count; a wrong pointer makes it drop by 10-20.
+- **Data copied as one block (`ld`/`sd` loops, or `ldl/ldr` groups with an alignment test) is a struct member**, not
+  loose fields or an array (an array member copies with an index loop): PhProp's body block at 0x190 is a 0x98-byte
+  struct, and with it all PhProp subclasses clone with `new (blockAlloc(sizeof(T))) T(*this)`.
+- Subclasses whose base declares a constructor need an (undefined) default constructor in the base
+  (`PhProp();`, `MissileWeapon();`) before the derived implicit copy constructor compiles.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

@@ -99,6 +99,7 @@ GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(
 // 235/245 aligned, same size: retail computes the source of the f124 ListHead copy late (delay slot) and loads
 // f1C0 before f1B8/f1BC at the end; int/pointer variants of f120, f1B8..f1C0 do not change it
 GameObject *MissileWeapon::clone() { return new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(*this); }
+GameObject *playerProjectile::clone() { return new (blockAlloc(sizeof(playerProjectile))) playerProjectile(*this); }
 // 242/252 aligned: the MissileWeapon part is the same as above (inlined copy), then the ListHead at 0x1C4
 GameObject *beetleProjectile::clone() { return new (blockAlloc(sizeof(beetleProjectile))) beetleProjectile(*this); }
 #endif
