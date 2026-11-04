@@ -289,3 +289,38 @@ void objectAddToMediumRunList(GameObject *obj)
         mediumListCycle = 0;
     listOnewayLink(&mediumRunList[mediumListCycle], &obj->list04, obj);
 }
+
+// --- netGetLocalObject (main/GameObject: net; a Creature with flag 0x40 is a PlayerCreature, whose slot is at 0x3C0;
+// NetPartner.isLocal is at 0x44D4 as in net.h)
+class Creature {
+public:
+    char pad00[0xC];
+    int flags;                  // 0x0C
+    char pad10[0x3C0 - 0x10];
+    int playerIndex;            // 0x3C0
+};
+struct NetPartnerLocal {
+    char pad0000[0x44D4];
+    char isLocal;               // 0x44D4
+    char pad44D5[0x44E0 - 0x44D5];
+};
+extern char netNetworkMode;
+extern Creature *localPredictedPlayer;
+
+Creature *netGetLocalObject(Creature *c)
+{
+    if (c->flags & 0x40) {
+        if (netNetworkMode) {
+            int idx = c->playerIndex;
+            char isLocal = 1;
+            if (idx < nmPartners)
+                isLocal = ((NetPartnerLocal *)partners)[idx].isLocal;
+            if (isLocal) {
+                Creature *p = localPredictedPlayer;
+                if (p)
+                    return p;
+            }
+        }
+    }
+    return c;
+}

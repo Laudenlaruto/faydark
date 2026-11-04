@@ -1116,18 +1116,18 @@ void matTrans(Matrix34 *m, float x, float y, float z);
 // moved by the model's pivot (fF0); the halo works as for ItemProp when the prop glows.
 void PhProp::msg_draw()
 {
-    f110.m[0] = bodyRot[0];
-    f110.m[1] = bodyRot[3];
-    f110.m[2] = bodyRot[6];
-    f110.m[3] = bodyRot[1];
-    f110.m[4] = bodyRot[4];
-    f110.m[5] = bodyRot[7];
-    f110.m[6] = bodyRot[2];
-    f110.m[7] = bodyRot[5];
-    f110.m[8] = bodyRot[8];
-    f110.m[9] = bodyPos.x;
-    f110.m[10] = bodyPos.y;
-    f110.m[11] = bodyPos.z;
+    f110.m[0] = body.orient[0];
+    f110.m[1] = body.orient[3];
+    f110.m[2] = body.orient[6];
+    f110.m[3] = body.orient[1];
+    f110.m[4] = body.orient[4];
+    f110.m[5] = body.orient[7];
+    f110.m[6] = body.orient[2];
+    f110.m[7] = body.orient[5];
+    f110.m[8] = body.orient[8];
+    f110.m[9] = body.pos.x;
+    f110.m[10] = body.pos.y;
+    f110.m[11] = body.pos.z;
     matScale(&f110, scale);
     matTrans(&f110, -fF0.x, -fF0.y, -fF0.z);
     if (glows) {
@@ -1138,7 +1138,7 @@ void PhProp::msg_draw()
             item::setupHalo(&contents, 5.0f);
         }
     }
-    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, bodyPos, &f110, 0, fE8, 0, 0);
+    modelDraw((_modelHeader *)f4C, (_texture *)f50, 1, body.pos, &f110, 0, fE8, 0, 0);
     if (glows)
         modelResetOptionalParams();
 }
@@ -1329,7 +1329,7 @@ void PhProp::initStuff(int c)
     }
     int minX, minY, minZ, maxX, maxY, maxZ;
     modelGetBoundingBox((_modelHeader *)f4C, fE8, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
-    _body *b = (_body *)&bodyInvMass;
+    _body *b = (_body *)&body;
     float x0 = minX * scale;
     float x1 = maxX * scale;
     float y0 = minY * scale;
@@ -1337,18 +1337,18 @@ void PhProp::initStuff(int c)
     float z0 = minZ * scale;
     float z1 = maxZ * scale;
     bodyInit(b, 1.0f, 1.0f, x1 - x0, y1 - y0, z1 - z0);
-    bodyPos = pos;
-    bodyVel.x = fFC.x * D_0047FD5C;
-    bodyVel.y = fFC.y * D_0047FD5C;
-    bodyVel.z = f30 * D_0047FD5C;
+    body.pos = pos;
+    body.vel.x = fFC.x * D_0047FD5C;
+    body.vel.y = fFC.y * D_0047FD5C;
+    body.vel.z = f30 * D_0047FD5C;
     float k = 2.0f;
     if (c & 0x10)
         k = 10.0f;
     if (c & 0x400)
         k = 10.0f;
-    bodyAngMom.x = (OBJ_RAND01() * 2.0f - 1.0f) * k;
-    bodyAngMom.y = (OBJ_RAND01() * 2.0f - 1.0f) * k;
-    bodyAngMom.z = (OBJ_RAND01() * 2.0f - 1.0f) * k;
+    body.angMom.x = (OBJ_RAND01() * 2.0f - 1.0f) * k;
+    body.angMom.y = (OBJ_RAND01() * 2.0f - 1.0f) * k;
+    body.angMom.z = (OBJ_RAND01() * 2.0f - 1.0f) * k;
     f22C = -1;
     unsigned long long v = fE8;
     if (v) {
@@ -1359,8 +1359,8 @@ void PhProp::initStuff(int c)
         } while (v);
         f22C = n;
     }
-    matToQuaternion((Quat *)bodyQuat, &f110);
-    quatNormalize((Quat *)bodyQuat);
+    matToQuaternion((Quat *)body.quat, &f110);
+    quatNormalize((Quat *)body.quat);
     bodyUpdateMatrix(b);
     if (c & 0x800) {
         f23C = D_0047FD60;
@@ -1368,9 +1368,9 @@ void PhProp::initStuff(int c)
         f23C = D_0047FD64;
     }
     if (c & 0x1000) {
-        bodyInvInertia[0] = 0;
-        bodyInvInertia[1] = 0;
-        bodyInvInertia[2] = 0;
+        body.invInertia[0] = 0;
+        body.invInertia[1] = 0;
+        body.invInertia[2] = 0;
     }
 }
 #endif

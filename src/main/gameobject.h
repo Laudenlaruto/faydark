@@ -685,20 +685,27 @@ public:
 class PhProp : public Prop {
 public:
     item::description contents;     // 0x148
-    float bodyInvMass;              // 0x190: a _body starts here
-    float bodyInvInertia[3];        // 0x194
-    Point3 bodyPos;                 // 0x1A0
-    float bodyQuat[4];              // 0x1AC
-    Point3 bodyVel;                 // 0x1BC
-    Point3 bodyAngMom;              // 0x1C8
-    float bodyRot[9];               // 0x1D4: the body's 3x3 rotation
-    char pad1F8[0x22C - 0x1F8];
+    struct Body {                   // 0x190: the start of a _body (body.h), copied as a block
+        float invMass;              // 0x00
+        float invInertia[3];        // 0x04
+        Point3 pos;                 // 0x10
+        float quat[4];              // 0x1C
+        Point3 vel;                 // 0x2C
+        Point3 angMom;              // 0x38
+        float orient[9];            // 0x44: the body's 3x3 rotation
+        float rot[9];               // 0x68
+        Point3 angVel;              // 0x8C
+    } body;
+    float f228;
     int f22C;                       // 0x22C: log2 of the scale word (fE8), -1 when 0
-    char pad230[0x238 - 0x230];
+    int f230;
+    int f234;
     char glows;                     // 0x238: draws the item halo
-    char pad239[0x23C - 0x239];
+    char f239;
+    char f23A;
     float f23C;                     // 0x23C: -0.1 or -0.4, set by initStuff
     float scale;                    // 0x240
+    GameObject *clone();
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();

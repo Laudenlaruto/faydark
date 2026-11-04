@@ -903,6 +903,7 @@ clone__4Prop                                  src/main/gameobject.cpp
 clone__13UserParamProp                        src/main/gameobject.cpp
 clone__7WebTrap                               src/main/gameobject.cpp
 clone__12FallPlatform                         src/main/gameobject.cpp
+clone__6PhProp                                src/main/gameobject.cpp
 objectDoMyActions__FP10GameObjecti            src/main/gameobject.cpp
 clone__12ParticleProp                         src/main/gameobject.cpp
 clone__8ItemProp                              src/main/gameobject.cpp
@@ -941,7 +942,7 @@ netRegisterPacketHandler__FPFPUci_v           src/main/gameobject.cpp
 netDisconnect__Fv                             src/main/gameobject.cpp
 netGetCameraYaw__Fi                           src/main/gameobject.cpp
 netPlayerIsLocal__Fi                           src/main/gameobject.cpp
-netGetLocalObject__FP8Creature                src/main/gameobject.cpp
+netGetLocalObject__FP8Creature                src/main/isolated.cpp
 netGetLocalPlayerNm__Fi                       src/main/gameobject.cpp
 netGetLocalPlayerNmSafe__Fi                   src/main/gameobject.cpp
 peerMsg__FiiP14sceInetAddressiPci             src/main/gameobject.cpp
