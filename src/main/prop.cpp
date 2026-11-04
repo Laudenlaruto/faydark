@@ -934,6 +934,57 @@ int ItemProp::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
+extern const char D_00483C10[];     // "from"
+extern const char D_00483C18[];     // "default"
+extern const char D_00483C20[];     // "gate"
+extern char levelName[];
+extern signed char gotPlayerStartThisLevel;     // 0 none yet, 1 a "default" start, 2 came from this level, 3 gate or named entrance
+extern signed char recallEnter;
+extern char startEntranceName[];
+extern Point3 playerStartPos[4];
+extern short playerStartYaw[4];
+extern "C" int strcmp(const char *, const char *);
+
+#ifdef NONMATCHING
+// 150/164 aligned, 16 bytes smaller: retail sets `placed` (s2) to 0 in the prologue, before the GameObject constructor,
+// and fills `li s2,1` into the delay slot of the branch-likely on `gotPlayerStartThisLevel <= 0`; it also reads
+// recallEnter with lbu in the "gate" test (v1, loaded before the first strcmp's result is tested) and lb elsewhere.
+// The player start of a level: the first one found that fits how the player arrived (the default one, the one tagged
+// with the level the player came from, the "gate" one after a recall, or the named entrance) claims the level's start
+// and lays out the four players' starting spots around it, each turned by up to 2000 from this one's heading.
+Player1::Player1(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
+{
+    flags |= 3;
+    heading = h;
+    if (gotPlayerStartThisLevel == 3)
+        return;
+    char *from = findTagString((char *)D_00483C10, 0);
+    char *name = findTagString((char *)D_00483BA8, 0);
+    int placed = 0;
+    if (gotPlayerStartThisLevel <= 0 || (gotPlayerStartThisLevel < 2 && findTagInt((char *)D_00483C18, 0))) {
+        placed = 1;
+        gotPlayerStartThisLevel = placed;
+    }
+    if (from && strcmp(levelName + 0xF2, from) == 0 && !recallEnter) {
+        placed = 1;
+        gotPlayerStartThisLevel = 2;
+    } else if (recallEnter && from && strcmp(from, D_00483C20) == 0) {
+        placed = 1;
+        gotPlayerStartThisLevel = 3;
+    }
+    if (name && !recallEnter && strcmp(startEntranceName, name) == 0) {
+        placed = 1;
+        gotPlayerStartThisLevel = 3;
+    }
+    if (placed) {
+        for (int i = 0; i < 4; i++) {
+            playerStartPos[i] = objectFindEmptySpot(pos, 0x24, 0x18, 0);
+            playerStartYaw[i] = heading + syncRand() % 4000 - 2000;
+        }
+    }
+}
+#endif
+
 extern const char D_004623A0[];     // "equipmnt.lmp"
 // An item lying in the world, shown with its proxy mesh from equipmnt.lmp.
 ItemProp::ItemProp(Point3 at, item::description *d, int props)

@@ -16,6 +16,7 @@ public:
 class Player1 : public GameObject {
 public:
     GameObject *clone();
+    Player1(Point3 pos, short heading, char **tags);
 };
 
 class charAmbient_Light : public GameObject {
