@@ -1192,6 +1192,7 @@ msg_draw__8ItemProp src/main/prop.cpp
 msg_draw__6PhProp src/main/prop.cpp
 msg_draw__15PushPhysicsProp src/main/prop.cpp
 __15PushPhysicsPropG6Point3 src/main/prop.cpp
+__15PushPhysicsPropG6Point3sPcN23f src/main/prop.cpp
 msg_save__15PushPhysicsPropPc src/main/prop.cpp
 msg_load__15PushPhysicsPropPc src/main/prop.cpp
 init__4Propi src/main/prop.cpp

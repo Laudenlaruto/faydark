@@ -1211,6 +1211,34 @@ int PushPhysicsProp::msg_save(char *buf)
 }
 
 extern const float D_0047FDB0;      // 1.2
+extern const float D_0047FDB4;      // 1.2 (the constructor's own copy)
+
+// A pushable block of the level: `strength` (f100) sizes it (twice that high, 1.2 times that wide); the model and its
+// two animations come from the lump `lump`. The body's centre (at 0x60) is the position lifted by that height.
+PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength)
+    : GameObject(at, 0, 0)
+{
+    _body *body = (_body *)&f50;
+    f100 = strength;
+    f10C = (GameObject *)lump;
+    f110 = (GameObject *)model;
+    f114 = (GameObject *)tex;
+    f104 = (int)lumpFindResource((char *)f10C, (char *)f110);
+    f108 = (int)lumpFindResource((char *)f10C, (char *)f114);
+    flags |= 0x10;
+    height = f100 + f100;
+    radius = f100 * D_0047FDB4;
+    f4C = 0;
+    bodyInit(body, 1.0f, 1.0f, height, height, height);
+    pos.z += f100;
+    *(Point3 *)((char *)this + 0x60) = pos;
+    pos.z -= f100;
+    objectAddToRunList(this);
+    fE8 = pos;
+    fF4 = 0;
+    fF8 = 0;
+    fFC = 0;
+}
 
 // Reads what msg_save wrote; the block is sized from the push strength (f100): twice that high, 1.2 times that wide.
 int PushPhysicsProp::msg_load(char *buf)

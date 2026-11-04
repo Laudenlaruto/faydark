@@ -218,6 +218,7 @@ public:
     GameObject *f114;
     GameObject *clone();
     PushPhysicsProp(Point3);
+    PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength);
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);

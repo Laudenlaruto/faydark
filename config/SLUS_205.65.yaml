@@ -284,9 +284,9 @@ segments:
       - [0x04C1F0, cpp, decomp/prop_128]  # decompiled, see config/decompiled.txt
       - [0x04C410, asm, main/createByName]  # 1 funcs
       - [0x050100, cpp, decomp/prop_129]  # decompiled, see config/decompiled.txt
-      - [0x050280, asm, main/PushPhysicsProp]  # 6 funcs
+      - [0x0503E8, asm, main/WaveMaker]  # 5 funcs
       - [0x052938, cpp, decomp/prop_130]  # decompiled, see config/decompiled.txt
-      - [0x052A68, asm, main/WaveMaker]  # 1 funcs
+      - [0x052A68, asm, main/WaveMaker_2]  # 1 funcs
       - [0x052CC8, cpp, decomp/prop_131]  # decompiled, see config/decompiled.txt
       - [0x052E30, asm, main/ParticleMorphEffect]  # 3 funcs
       - [0x053FA8, cpp, decomp/stubs4_132]  # decompiled, see config/decompiled.txt
