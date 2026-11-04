@@ -1402,6 +1402,28 @@ PhProp::PhProp(Point3 at, char *lump, char *model, char *texture, long drawFlags
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
     }
 }
+
+// The same with the model and texture given.
+PhProp::PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, int c, item::description *d, float sc)
+    : Prop(at, model, texture, drawFlags, c)
+{
+    scale = sc;
+    flags |= 0x4000;
+    if (d) {
+        contents = *d;
+        glows = 1;
+        flags = (flags | 0x100000) & ~0x800;
+    }
+    f23A = 0;
+    f234 = 0;
+    initStuff(c);
+    if (glows && (c & 0x19)) {
+        char name[0x40];
+        seed = seed * 0x19660D + 0x3C6EF35F;
+        sprintf(name, D_00462260, (seed >> 16) % 3 + 1, 3);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
+    }
+}
 #endif
 
 // "PickUp <item name> x <count>"
