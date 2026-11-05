@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-05 (run 26): GameObject / GameObject_2 / Prop drafts, 1196 listed (no new matches)
+- All 38 n8n candidates were already listed; the farm's `clean` results are either already applied or fake
+  (`creatureBossHPScale`: a dead `do {} while (scale = 0)`; `AnimatedMissile::msg_collision`: a `!= 0` temporary).
+  The upstream C of the not-yet-done units is mostly overlay code (`ovl_ntgui2_*`) or minified helpers, and the one
+  that applies (`creatureBossHPScale`) matches only with `volatile` floats: rejected.
+- New NONMATCHING drafts (all compile; the full build still matches):
+  - `GameObject::genericMove` (304/374 aligned with an `int` return; 8 bytes short). Needs `int genericMove` in
+    creature.h, but changing that declaration makes `item::makeRandomPotion` 32 bytes longer (its static symbol tables
+    hash differently: layout fragility), so the header stays `void` and the draft is void until that function is moved
+    to isolated.cpp. Notes in the code: retail keeps a copy of the found[] base in a register and a `mov.s` of diff.x.
+  - `AnimatedMissile::msg_run` (130/134 aligned): only the argument of the slot-0x88 virtual call differs. Slot 0x88 is
+    Projectile's own getter (no argument), but creature.h declares the slot on GameObject as
+    `objectInside(GameObject *)` (Trigger's), so the call sets `$a1`. A real fix splits that slot per class
+    (Trigger::objectInside, Projectile::hitEffect, Creature's 0x88..0xC8 block). `Projectile::move` is declared now.
+  - `Projectile::move` (160/268; 175/268 with `Point3 *p = &pos`-style pointers, but then the frame is 16 bytes too big),
+    `ParticleProp::msg_run` (113/208: retail hoists the particle defs' `lui` into s8/fp), `objectGetSortedCreatureList`
+    (159/220: retail keeps &left/&right/0.0f in registers; locals must be declared lo, hi, fwd, left, right, found[]
+    to get retail's frame).
+- Tried without result: `netBlankController(Buttons)` (statement orders, a local max, permuter 120 s: no 0),
+  `Gold::msg_run` (reorder, permuter), `netSendPacket` (the farm's `NetPartner *p;` assigned after the memset gives 81/106
+  but 4 bytes smaller), `creatureBossHPScale` (non-const floats, ternary: no change), `Container::clone` (seed as int or
+  pointer: no change / worse), `Ice`/`Container` clones stay with the Creature copy schedule.
+- Lesson: `ItemProp::ItemProp(Point3, short, char **)` and `Gold::Gold` inline the whole `Prop`/vector arithmetic
+  (random point in the unit sphere with the object's own LCG, `OBJ_RAND01`), `Gold::msg_draw` too: not drafted.
+
 ## 2026-11-04 (run 25): GameObject / Prop leftovers, 1196 listed (+2)
 - No n8n candidates pending. Matched: `netKickPlayer` (a NONMATCHING draft: writing `partners[n]` at every access instead
   of keeping a `NetPartner *` gives retail's recomputed `(n * 0x44E0 + 0x44D0) + partners`) and
