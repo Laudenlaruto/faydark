@@ -1199,6 +1199,7 @@ msg_draw__16CosmeticPropAnim                   src/main/prop.cpp
 msg_draw__13UserParamProp                      src/main/prop.cpp
 __4PropG6Point3i                               src/main/prop.cpp
 __19ParticleMorphEffectP8CreatureT1            src/main/prop.cpp
+ef1Noisev__Fii                                 src/main/evalhermite3d.cpp
 __17charAmbient_LightG6Point3                  src/main/prop.cpp
 __21charDirectional_LightG6Point3              src/main/prop.cpp
 __22charDirectional_LightDG6Point3              src/main/prop.cpp

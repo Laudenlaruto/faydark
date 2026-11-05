@@ -691,20 +691,12 @@ float ef1Noise(int x)
     return noiseAt(x);
 }
 
-#ifdef NONMATCHING
-// 79/92 aligned: the three inlined noise lookups are retail's; retail writes the result straight into the return
-// buffer, we build it in a local and copy it out (+0x20 bytes). A Point3 returned by value is copied here even from a
-// single named local.
-// Three noise samples along a line: x, x + step and x + 2 * step.
+// Three noise samples along a line: x, x + step and x + 2 * step. Built with the Point3 constructor so that the result
+// goes straight into the return buffer (a named local is copied out).
 Point3 ef1Noisev(int x, int step)
 {
-    Point3 r;
-    r.x = noiseAt(x);
-    r.y = noiseAt(x + step);
-    r.z = noiseAt(x + step + step);
-    return r;
+    return Point3(noiseAt(x), noiseAt(x + step), noiseAt(x + step + step));
 }
-#endif
 
 extern const float D_0047FEC4;      // below this the ray is treated as parallel
 extern const float D_0047FEC8;      // the (large) result used then
