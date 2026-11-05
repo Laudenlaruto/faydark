@@ -5,12 +5,52 @@
 #include "creature.h"
 
 // One slot of the global `player[]` array (size 0x5DB0); only the fields used so far.
+struct InvSlot {                // 0x48 bytes: an inventory item (only the fields its constructor sets)
+    char pad00[0x10];
+    short a[4];                 // 0x10
+    short b[4];                 // 0x18
+    signed char f20;            // 0x20
+    signed char f21;            // 0x21
+    char pad22[2];
+    struct Mod {
+        short v;
+        char pad[6];
+    } mod[4];                   // 0x24
+    char pad44[4];
+
+    InvSlot()
+    {
+        for (int i = 3; i >= 0; i--)
+            mod[i].v = -1;
+        f20 = -1;
+        f21 = -1;
+        for (int i = 0; i < 4; i++) {
+            a[i] = 0;
+            b[i] = 0;
+        }
+    }
+};
+
 struct PlayerGold {
-    char pad000[0x50];
+    char name[0x20];            // 0x00
+    unsigned char look0;        // 0x20
+    unsigned char look1;        // 0x21
+    unsigned char look2;        // 0x22
+    unsigned char look3;        // 0x23
+    char pad024[0x50 - 0x24];
     int charClass;              // 0x50: 4 = the class the named-item drops favour (see item::createNamedRandom)
-    char pad054[0xAC - 0x54];
+    unsigned char texIndex;     // 0x54
+    char pad055[0x59 - 0x55];
+    signed char level;          // 0x59
+    char pad05A[0x90 - 0x5A];
+    struct Color {
+        unsigned char v;
+        char pad[3];
+    } color[4];                 // 0x90
+    char pad0A0[0xAC - 0xA0];
     float hp;                   // 0xAC
-    char pad0B0[0xE8 - 0xB0];
+    long long f0B0;             // 0xB0: makes the struct 8-byte aligned (copies use ld/sd)
+    char pad0B8[0xE8 - 0xB8];
     int gold;                   // 0xE8
     char pad0EC[0x130 - 0xEC];
     struct Carry {              // 0x130
@@ -18,12 +58,13 @@ struct PlayerGold {
         float weight;           // 0x134: carried weight
         float maxWeight;        // 0x138: what can be carried
     } carry;
-    char pad13C[0x1348 - 0x13C];
-    struct InventoryPage {      // 0x1208 bytes each: how many are in use, then the items
+    char pad13C[0x148 - 0x13C];
+    struct InventoryPage {      // 0x1208 bytes each: the items, then how many are in use
+        InvSlot slots[64];
         int used;
-        char items[0x1204];
-    } pages[3];                 // 0x1348
-    char pad4960[0x5570 - 0x4960];
+        int pad;
+    } pages[3];                 // 0x148
+    char pad3760[0x5570 - 0x3760];
     Creature *creature;         // 0x5570
     char pad5574[0x5DB0 - 0x5574];
 };
@@ -181,25 +222,52 @@ struct sceInetAddress {
     char pad08[8];
 };
 struct LaunchInfo {
-    unsigned char flags;        // 0x00: 1 = host, 2/4 = joining
+    char flags;        // 0x00: 1 = host, 2/4 = joining
     char pad001[3];
     signed char numPeers;       // 0x04
     signed char hostIndex;      // 0x05
     signed char peerIndex;      // 0x06
-    char pad007[0x100 - 7];
+    char pad007[0x107 - 7];
+    unsigned char addrA[4][4];  // 0x107: per peer, the address bytes in reverse order
+    unsigned char addrB[4][4];  // 0x117
+    char pad127;
+    int word128[4];             // 0x128
+    int word138[4];             // 0x138
+    char pad148[0x200 - 0x148];
+};
+struct AddrBlob {
+    char b[16];
+};
+struct ButtonBlock {            // the controller configuration a peer announces
+    int w[14];
 };
 struct LaunchPeer {
-    char pad000[0x40];
+    sceInetAddress addr0;       // 0x00
+    sceInetAddress addr1;       // 0x10
+    sceInetAddress addr2;       // 0x20
+    int word30;                 // 0x30
+    int word34;                 // 0x34
+    int word38;                 // 0x38
+    char pad03C[4];
     int id;                     // 0x40
-    char pad044[0x5C - 0x44];
+    int f44;                    // 0x44
+    char pad048[0x5C - 0x48];
     signed char state;          // 0x5C: 0 = contacting, 1..6 = transfer, 7/8 = ready, 9 = error
-    char pad05D[0x68 - 0x5D];
+    unsigned char flags;        // 0x5D: bit 0 set for the peers that join before us
+    char pad05E[0x64 - 0x5E];
+    char f64;                   // 0x64
+    char pad065[0x68 - 0x65];
     char name[0x20];            // 0x68
     signed char texIndex;       // 0x88
-    char pad089[0x94 - 0x89];
+    unsigned char look[4];      // 0x89
+    unsigned char color[4];     // 0x8D
+    char pad091[0x94 - 0x91];
     int gold;                   // 0x94
     int level;                  // 0x98
-    char pad09C[0xE0 - 0x9C];
+    int difficulty;             // 0x9C
+    int dataSize;               // 0xA0
+    ButtonBlock buttons;        // 0xA4
+    int packetSize;             // 0xDC
     int devFail[4];             // 0xE0
     int padF0;
     int xferDone;               // 0xF4

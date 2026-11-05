@@ -32,6 +32,24 @@ void fontEnd();
 extern "C" char *strcpy(char *dst, const char *src);
 int netStartNetworkGameFrame();
 
+// netStartNetworkGameInit.
+struct playerEntry;
+extern playerEntry playerSelectInfo[];
+extern signed char hostLaunchMask;
+extern char netNewLaunchMaybeQuit;
+extern char netNewLaunchMaybeLaunch;
+extern char hostForcedLaunch;
+extern int compressSize;
+extern "C" int sceInetCreate(char *, char *, int *);
+extern "C" int sceInetOpen(char *, void *, int, int);
+void MC_BuildPackedPlayer(playerEntry *, int);
+PlayerGold *MC_GetTempPlayerStorage(int);
+PlayerGold *MC_GetRamPlayerPtr(int);
+void MC_ByteCopy(void *, void *, int);
+void MC_ConvertTempPlayerToReal(int);
+int MC_NetPack();
+void netStartNetworkGameInit();
+
 // Launch screen (showNetPlayerStatus).
 extern Font *smallFont;
 extern char hostStartedWithoutMe;
