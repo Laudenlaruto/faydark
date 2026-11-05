@@ -16,7 +16,7 @@ wip   main/Prop                                95   70408
 wip   main/evalHermite3D                        71   18752
 partial main/quaternionToMatrix                    12    5944
 partial main/SkillDiseaseWeapons                   16    2504
-todo  main/drawAddToList                         10    4192
+wip   main/drawAddToList                        10    4192
 todo  main/static_initialization_and_destruction_0    2      40
 todo  main/AnimationState                        42   17816
 partial main/textRemoveText                        5    1440
