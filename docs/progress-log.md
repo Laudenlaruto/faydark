@@ -25,6 +25,9 @@ Newest first. One entry per working session / scheduled run.
   operand order of ten `addu` differs; `float t[4]` declared before the `nxt[3] = {1, 2, 0}` table puts the table copy at
   sp+16, one `s` for both branches, `m[i][i] - (m[j][j] + m[k][k]) + 1`, stores written x, y, z, w; farm material) and
   `segmentLineHit` (40/135, 28 bytes short: retail writes w and e through a pointer register and reloads d).
+- `hsv` matched from the asm at the first try (`unsigned` packing `r | g << 8 | b << 16 | 0xFF000000` through an inline
+  `packColor`, six switch sectors, clamps with `<`/`>` ifs; the float-to-unsigned cast comes out as retail's 2^31 trick).
+  `getBoundingSphere` drafted (Ritter's algorithm, chained copy of `pts[0]`; 137/295, 32 bytes short).
 - More drafts in evalHermite3D: `matInvert(Matrix44 *, Matrix44 *)` (111/184 aligned, 0x2d8 vs 0x2e8: Gauss-Jordan
   on a local copy with `m[column * 4 + row]` elements; `!= 4` loops count up like retail's while `< 4` counts down; the
   identity as an inline with `zero`/`one` locals; left: retail tests `col + 1 != 4` before fabsf(pivot) and has the abs in
