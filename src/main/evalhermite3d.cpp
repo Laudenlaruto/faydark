@@ -691,6 +691,40 @@ float ef1Noise(int x)
     return noiseAt(x);
 }
 
+extern const float D_0047FEF8;      // 32768 (table entries are 16-bit)
+extern unsigned int eRandState;
+
+// Fills the noise table: four octaves; each walks a linear ramp towards a new random value every 2^j entries (the last
+// 15 entries ramp to 0 so that the table wraps), and the entry is the sum of the octaves weighted by powf(1 << (3 - j), -1).
+void initNoiseTable()
+{
+    float v[4], d[4], w[4];
+    for (int i = 0; i < 4; i++) {
+        w[i] = powf((float)(1 << (3 - i)), -1.0f);
+        v[0] = 0.0f;
+        d[0] = 0.0f;
+    }
+    int k = 0;
+    for (int n = 0; n < 256; n++) {
+        for (int j = 0; j < 4; j++) {
+            int bit = 1 << j;
+            if (((bit - 1) & k) == 0) {
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                float r = (float)(int)(eRandState >> 16) * (1.0f / 65536.0f) - 0.5f;
+                if (n >= 241)
+                    r = 0.0f;
+                d[j] = (r - v[j]) * (1.0f / bit);
+            }
+            v[j] += d[j];
+        }
+        k++;
+        float sum = 0.0f;
+        for (int m = 0; m < 4; m++)
+            sum += v[m] * w[m];
+        noiseTable[n] = (int)(sum * D_0047FEF8);
+    }
+}
+
 // Three noise samples along a line: x, x + step and x + 2 * step. Built with the Point3 constructor so that the result
 // goes straight into the return buffer (a named local is copied out).
 Point3 ef1Noisev(int x, int step)
