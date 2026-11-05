@@ -1191,6 +1191,8 @@ _$_13MissileWeapon src/main/prop.cpp
 msg_save__4PropPc src/main/prop.cpp
 msg_draw__8ItemProp src/main/prop.cpp
 msg_draw__6PhProp src/main/prop.cpp
+__6PhPropG6Point3PcN22liPQ24item11descriptionf src/main/prop.cpp
+__6PhPropG6Point3P12_modelHeaderP8_textureliPQ24item11descriptionf src/main/prop.cpp
 msg_draw__15PushPhysicsProp src/main/prop.cpp
 __15PushPhysicsPropG6Point3 src/main/prop.cpp
 __15PushPhysicsPropG6Point3sPcN23f src/main/prop.cpp
