@@ -481,6 +481,17 @@ Quat *quatMul(Quat *out, Quat *a, Quat *b)
     return out;
 }
 
+// Scales the quaternion to unit length.
+void quatNormalize(Quat *q)
+{
+    float n = q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z;
+    float inv = 1.0f / sqrtf(n);
+    q->w *= inv;
+    q->x *= inv;
+    q->y *= inv;
+    q->z *= inv;
+}
+
 // Rotation matrix of a quaternion (not required to be unit length: it is scaled by 2 / |q|^2). The products are
 // declared in the textbook order (wx wy wz, xx xy xz, yy yz zz), which is the order retail schedules them in.
 void quatToMat(Matrix33 *m, Quat *q)

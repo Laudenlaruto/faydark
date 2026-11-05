@@ -87,19 +87,6 @@ struct Quat {
 
 inline float sqrtf(float v) { return __builtin_sqrtf(v); }
 
-#ifdef NONMATCHING
-// 11/23: same operations and store order, but the FPU registers of z and the 1.0f constant are swapped (f1/f2)
-void quatNormalize(Quat *q)
-{
-    float n = q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z;
-    float inv = 1.0f / sqrtf(n);
-    q->x *= inv;
-    q->y *= inv;
-    q->z *= inv;
-    q->w *= inv;
-}
-#endif
-
 int boxIntersects(Box *b, Point3 *p)
 {
     if (b->min.x <= p->x && p->x <= b->max.x && b->min.y <= p->y && p->y <= b->max.y && b->min.z <= p->z &&
