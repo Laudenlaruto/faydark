@@ -110,3 +110,78 @@ Point3 *matUntransform34Vec(Point3 *out, Matrix34 *m, Point3 *in)
     out->z = m->m[6] * t.x + m->m[7] * t.y + m->m[8] * t.z;
     return out;
 }
+
+// Moves the matrix's translation by (x, y, z) taken in its own rotated frame.
+void matTrans(Matrix34 *a, float x, float y, float z)
+{
+    a->m[9] += a->m[0] * x + a->m[3] * y + a->m[6] * z;
+    a->m[10] += a->m[1] * x + a->m[4] * y + a->m[7] * z;
+    a->m[11] += a->m[2] * x + a->m[5] * y + a->m[8] * z;
+}
+
+void matTrans(Matrix44 *a, float x, float y, float z)
+{
+    a->m[12] += a->m[0] * x + a->m[4] * y + a->m[8] * z;
+    a->m[13] += a->m[1] * x + a->m[5] * y + a->m[9] * z;
+    a->m[14] += a->m[2] * x + a->m[6] * y + a->m[10] * z;
+    a->m[15] += a->m[3] * x + a->m[7] * y + a->m[11] * z;
+}
+
+Matrix44 *matMul(Matrix44 *out, Matrix44 *a, Matrix44 *b)
+{
+    Matrix44 r;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++)
+            r.m[i * 4 + j] = a->m[i * 4] * b->m[j] + a->m[i * 4 + 1] * b->m[j + 4] + a->m[i * 4 + 2] * b->m[j + 8] +
+                             a->m[i * 4 + 3] * b->m[j + 12];
+    }
+    *out = r;
+    return out;
+}
+
+// The translation row of a is carried through b as well.
+Matrix34 *matMul(Matrix34 *out, Matrix34 *a, Matrix34 *b)
+{
+    Matrix34 r;
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++)
+            r.m[i * 3 + j] = a->m[i * 3] * b->m[j] + a->m[i * 3 + 1] * b->m[j + 3] + a->m[i * 3 + 2] * b->m[j + 6];
+    }
+    for (j = 0; j < 3; j++)
+        r.m[i * 3 + j] = a->m[i * 3] * b->m[j] + a->m[i * 3 + 1] * b->m[j + 3] + a->m[i * 3 + 2] * b->m[j + 6] +
+                         b->m[j + 9];
+    *out = r;
+    return out;
+}
+
+// Rotates b by the 3x3 matrix a; the translation of b is carried over.
+Matrix34 *matMul(Matrix34 *out, Matrix33 *a, Matrix34 *b)
+{
+    Matrix34 r;
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++)
+            r.m[i * 3 + j] = a->m[i * 3] * b->m[j] + a->m[i * 3 + 1] * b->m[j + 3] + a->m[i * 3 + 2] * b->m[j + 6];
+    }
+    for (j = 0; j < 3; j++)
+        r.m[i * 3 + j] = b->m[j + 9];
+    *out = r;
+    return out;
+}
+
+// a is a 3x3 rotation with its translation as the fourth row; b is a full 4x4 matrix.
+Matrix44 *matMul(Matrix44 *out, Matrix34 *a, Matrix44 *b)
+{
+    Matrix44 r;
+    int i, j;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 4; j++)
+            r.m[i * 4 + j] = a->m[i * 3] * b->m[j] + a->m[i * 3 + 1] * b->m[j + 4] + a->m[i * 3 + 2] * b->m[j + 8];
+    }
+    for (j = 0; j < 4; j++)
+        r.m[i * 4 + j] = a->m[i * 3] * b->m[j] + a->m[i * 3 + 1] * b->m[j + 4] + a->m[i * 3 + 2] * b->m[j + 8] +
+                         b->m[j + 12];
+    *out = r;
+    return out;
+}
