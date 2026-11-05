@@ -111,28 +111,18 @@ void drawRestoreInterrupts()
     *(volatile unsigned int *)0x10003010 = 4;
 }
 
-#ifdef NONMATCHING
-// drawListClear 5/23 and drawStart 17/34 aligned. The two loops are the same: retail keeps the counter i in a register
-// (it is stored in nmDrawUsed afterwards) and computes each record address from it ((writeBuffer << 11) + i, shifted
-// by 4) with a separate count-down register for the loop test, while only the drawHead pointer is incremented. Ours
-// reduces both addresses to pointer increments and stores the constant 8 after the loop. Index, pointer and while
-// forms of the loop all compile to our version.
+// The loops take each record from nmDrawUsed++ (the counter stays in a register and is stored after the loop, which
+// is how retail's address arithmetic comes out); the record's link is cleared before the head is set.
 // Points the eight list heads of the current buffer at their first record and empties the lists.
-static inline void initLists(int buf)
-{
-    int i;
-    for (i = 0; i < 8; i++) {
-        _drawRecord *r = &drawRecords[(buf << 11) + i];
-        drawHead[buf][i] = r;
-        r->next = 0;
-    }
-    nmDrawUsed = i;
-}
-
 void drawListClear()
 {
+    int buf = writeBuffer;
     nmDrawUsed = 0;
-    initLists(writeBuffer);
+    for (int i = 0; i < 8; i++) {
+        _drawRecord *r = &drawRecords[(buf << 11) + nmDrawUsed++];
+        r->next = 0;
+        drawHead[buf][i] = r;
+    }
 }
 
 // Switches to the other record buffer, clears its lists and starts the DMA with interrupts off.
@@ -140,15 +130,13 @@ void drawStart()
 {
     writeBuffer ^= 1;
     nmDrawUsed = 0;
-    int i;
-    for (i = 0; i < 8; i++) {
-        _drawRecord *r = &drawRecords[(writeBuffer << 11) + i];
-        drawHead[writeBuffer][i] = r;
+    int buf = writeBuffer;
+    for (int i = 0; i < 8; i++) {
+        _drawRecord *r = &drawRecords[(buf << 11) + nmDrawUsed++];
         r->next = 0;
+        drawHead[buf][i] = r;
     }
     DIntr();
-    nmDrawUsed = i;
     reloadDMA(-1);
     EIntr();
 }
-#endif

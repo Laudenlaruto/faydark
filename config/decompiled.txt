@@ -987,6 +987,8 @@ matInvert__FP8Matrix34T0                      src/main/evalhermite3d.cpp
 boxTransform__FP3BoxP8Matrix34                src/main/evalhermite3d.cpp
 drawRestoreInterrupts__Fv                     src/main/drawaddtolist.cpp
 drawAddToList__FPviP8_textureP11_drawRecordi   src/main/drawaddtolist.cpp
+drawListClear__Fv                              src/main/drawaddtolist.cpp
+drawStart__Fv                                  src/main/drawaddtolist.cpp
 distanceToPlane2__FP6Point3P6Point2T0         src/main/evalhermite3d.cpp
 lilog2__Fl                                    src/main/evalhermite3d.cpp
 matMakeTrans__FP8Matrix34G6Point3             src/main/evalhermite3d.cpp
