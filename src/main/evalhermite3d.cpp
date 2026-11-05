@@ -847,6 +847,87 @@ void matToQuaternion(Quat *q, Matrix34 *mat)
 }
 #endif
 
+extern const float D_0047FEF4;      // pivots at or below this make the matrix singular
+
+#ifdef NONMATCHING
+// 111/184 aligned, 0x2d8 against retail's 0x2e8: loops written `!= 4` count up like retail's (`< 4` counts down), the
+// identity is an inline helper with `zero`/`one` float locals (retail holds them in $f0/$f1 and again in $f5/$f6 for
+// the singular exit). Left: retail tests `col + 1 != 4` before computing fabsf(pivot) and has a second copy of it on
+// the not-taken side (the abs is inside both arms), and its registers are numbered one higher from the first loop on.
+// Draft from the asm: Gauss-Jordan elimination with row pivoting on a copy `a`, while `out` starts as the identity and
+// receives the same row operations; a singular matrix gives the identity. Elements are m[column * 4 + row].
+static inline void matSetIdentity(Matrix44 *m)
+{
+    float zero = 0.0f;
+    float one = 1.0f;
+    float *o = m->m;
+    o[0] = one;
+    o[1] = zero;
+    o[2] = zero;
+    o[3] = zero;
+    o[4] = zero;
+    o[5] = one;
+    o[6] = zero;
+    o[7] = zero;
+    o[8] = zero;
+    o[9] = zero;
+    o[10] = one;
+    o[11] = zero;
+    o[12] = zero;
+    o[13] = zero;
+    o[14] = zero;
+    o[15] = one;
+}
+
+void matInvert(Matrix44 *out, Matrix44 *in)
+{
+    Matrix44 a = *in;
+    matSetIdentity(out);
+    for (int col = 0; col != 4; col++) {
+        int best = col;
+        float pivot = a.m[col * 4 + col];
+        float big = fabsf(pivot);
+        for (int r = col + 1; r != 4; r++) {
+            float v = a.m[col * 4 + r];
+            float av = fabsf(v);
+            if (big < av) {
+                pivot = v;
+                big = av;
+                best = r;
+            }
+        }
+        if (best != col) {
+            for (int c = 0; c != 4; c++) {
+                float t = out->m[c * 4 + col];
+                out->m[c * 4 + col] = out->m[c * 4 + best];
+                out->m[c * 4 + best] = t;
+                t = a.m[c * 4 + col];
+                a.m[c * 4 + col] = a.m[c * 4 + best];
+                a.m[c * 4 + best] = t;
+            }
+        }
+        if (big <= D_0047FEF4) {
+            matSetIdentity(out);
+            return;
+        }
+        float inv = 1.0f / pivot;
+        for (int c = 0; c != 4; c++) {
+            a.m[c * 4 + col] *= inv;
+            out->m[c * 4 + col] *= inv;
+        }
+        for (int r = 0; r != 4; r++) {
+            if (r == col)
+                continue;
+            float f = a.m[col * 4 + r];
+            for (int c = 0; c != 4; c++) {
+                a.m[c * 4 + r] -= a.m[c * 4 + col] * f;
+                out->m[c * 4 + r] -= out->m[c * 4 + col] * f;
+            }
+        }
+    }
+}
+#endif
+
 // Inverts through the 4x4 inverse: the 3x4 matrix is widened with a (0, 0, 0, 1) column.
 void matInvert(Matrix34 *out, Matrix34 *in)
 {
