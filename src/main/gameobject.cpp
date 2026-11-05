@@ -115,8 +115,10 @@ GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this)
 // The copy schedule follows the alias sets of the members (loads from the source may move above stores to the new
 // object only when the types differ). Experiments with Creature's members: routeSideFlag (0x2E0) as a pointer or an
 // enum fixes the 0x2E0..0x2EC copy, and chunkSet/createdFrame/f0FC (0xF4/F8/FC) all as `GameObject *` (a single pointer
-// type; distinct enums or one shared enum do not work) fix 0xDC..0x100 exactly: with both, 339/351 and only the
-// registers of the 0x358 ldl/sdl run (a2,a3,t0 in retail, t0,t1,v0 here) are left. But these members are used as plain
+// type, the same as f100's: giving f100 another pointee type breaks it; distinct enums or one shared enum do not work)
+// fix 0xDC..0x100 exactly: with both, 339/351 and only the
+// registers of the 0x358 ldl/sdl run (a2,a3,t0 in retail, t0,t1,v0 here) are left (rasolve on Creature::clone in that
+// configuration: "none", the registers are the block move's reload scratch registers, not pseudos). But these members are used as plain
 // integers (`frameNm - f0FC`, `createdFrame = frameNm`), so the header keeps ints: the real types of those members are
 // still unknown (some 4-byte type that is not int/unsigned int and shares an alias set with pointers).
 // All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0, so fixing Creature fixes them
