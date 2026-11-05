@@ -718,11 +718,6 @@ void addItemToInventory(int who, item::description *d, int count);
 void playerRecomputeWeight(int who);
 void playerPlaySound(int who, int sound);
 
-#ifdef NONMATCHING
-// 170/178 aligned, 16 bytes bigger: all the branches, calls and constants are retail's. Retail forms the page count
-// address as (who * 0x5DB0 + page * 0x1208) + player with the 0x1348 as the load offset, and the weights from a single
-// (who * 0x5DB0 + 0x130) + player base; here GCC folds 8 into the symbol (player+8) for the page count and builds the
-// weights' address twice. A local PlayerGold pointer makes it worse (75/178).
 // Picks an item up for a player if its page has room and the weight fits (cloaks weigh half for a player with the
 // feat 0x10000): plays the equip sound of the item's material, notifies the script and adds it. Otherwise the
 // "can't do" sound; returns whether the item was taken.
@@ -738,7 +733,7 @@ int playerMaybeGetItem(int who, item::description *d)
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, (char *)D_00462190), 0, 1.0f);
         return 0;
     }
-    if (player[who].carry.weight + weight <= player[who].carry.maxWeight) {
+    if (player[who].carry.maxWeight >= player[who].carry.weight + weight) {
         char anim[64];
         long long f = d->flags;
         if (f & 0x800000)
@@ -770,9 +765,8 @@ int playerMaybeGetItem(int who, item::description *d)
     playerPlaySound(who, 0);
     return 0;
 }
-#endif
 
-extern const float D_0047FD34;      // a distance larger than any in the level
+extern const float D_0047FD34;     // a distance larger than any in the level
 
 #ifdef NONMATCHING
 // 93/137 aligned, same size: the logic, the stack layout of the temporaries and the calls are retail's. Retail keeps
