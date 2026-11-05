@@ -900,6 +900,54 @@ ParticleProp::ParticleProp(Point3 at, int c) : Prop(at, c)
 }
 #endif
 
+extern ParticleDef trailParticleFire2;
+extern ParticleDef trailParticleSmoke;
+extern const float D_0047FD58;      // upward bias of the sparks' speed
+
+// A random point inside the unit sphere, by rejection, from the object's own generator.
+#define OBJ_RAND_IN_SPHERE(v) \
+    do { \
+        (v).x = OBJ_RAND01() * 2.0f - 1.0f; \
+        (v).y = OBJ_RAND01() * 2.0f - 1.0f; \
+        (v).z = OBJ_RAND01() * 2.0f - 1.0f; \
+    } while ((v).x * (v).x + (v).y * (v).y + (v).z * (v).z > 1.0f)
+
+#ifdef NONMATCHING
+// Draft, 113/208 aligned, 0x38 bytes short: the logic (two draws in the unit sphere, the loop of one pass that GCC
+// counts down with bgezl) is retail's, but retail also hoists the high halves of both particle defs into s8/fp, copies
+// &p into s6 and reads p.x through it; none of that comes out of plain code here.
+// Each frame it throws a fire spark from a random spot around it, with a smoke puff four steps further along its
+// velocity, then runs as a prop; it is removed once its timer (f10E) is almost out.
+void ParticleProp::msg_run()
+{
+    Point3 vel;
+    Point3 p;
+    for (int i = 0; i < 1; i++) {
+        OBJ_RAND_IN_SPHERE(vel);
+        vel.x *= 2.0f;
+        vel.y *= 2.0f;
+        vel.z = vel.z * 2.0f + D_0047FD58;
+        OBJ_RAND_IN_SPHERE(p);
+        p.x *= 2.0f;
+        p.y *= 2.0f;
+        p.z *= 2.0f;
+        if (p.z < 0.0f)
+            p.z = -p.z;
+        p.x += pos.x;
+        p.y += pos.y;
+        p.z += pos.z;
+        P_AddParticle(&trailParticleFire2, &p, &vel, 0.0f);
+        p.x += vel.x * 4.0f;
+        p.y += vel.y * 4.0f;
+        p.z += vel.z * 4.0f;
+        P_AddParticle(&trailParticleSmoke, &p, &vel, 0.0f);
+    }
+    Prop::msg_run();
+    if (f10E < 10)
+        delete this;
+}
+#endif
+
 // The character-lighting markers: placing one sets the global light the characters are lit with (lightStart) from
 // its position; the ambient and the first directional light take half of each coordinate as integers.
 charAmbient_Light::charAmbient_Light(Point3 at) : GameObject(at, 0, 0)

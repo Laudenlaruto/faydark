@@ -665,6 +665,7 @@ class ParticleProp : public Prop {
 public:
     ParticleProp(Point3 pos, int c);
     GameObject *clone();
+    void msg_run();
 };
 
 struct PropBlock {
