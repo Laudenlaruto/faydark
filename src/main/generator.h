@@ -20,6 +20,7 @@ public:
     SpawnList spawned;          // 0x3D8: objects created by this generator (msg_run: listDestroy, listOnewayLink)
 
     Generator(Point3 pos, short heading, char **tags);
+    GameObject *clone();
     void msg_run();
     void msg_trigger(int id);
     void setState(int state);

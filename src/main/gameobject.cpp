@@ -3,6 +3,7 @@
 #include "gameobject.h"
 #include "trigger.h"
 #include "cat.h"
+#include "generator.h"
 
 extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
@@ -110,11 +111,18 @@ GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Save
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
 #ifdef NONMATCHING
 // 320/351 aligned, same size: only the Creature part differs, as in Creature::clone (0xDC..0x100 and 0x2E0..0x2EC
-// copy schedule, plus the registers of the 0x358 ldl/sdl run); int/pointer variants of active..f0FC tried.
-// Experiment: routeSideFlag (0x2E0) as a pointer makes the 0x2E0..0x2EC copy match (326/351) and wasActive as a
-// pointer gives 329/351, but a pointer flag is implausible, so the header keeps ints.
-// All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0, so fixing Creature fixes them.
+// copy schedule, plus the registers of the 0x358 ldl/sdl run).
+// The copy schedule follows the alias sets of the members (loads from the source may move above stores to the new
+// object only when the types differ). Experiments with Creature's members: routeSideFlag (0x2E0) as a pointer or an
+// enum fixes the 0x2E0..0x2EC copy, and chunkSet/createdFrame/f0FC (0xF4/F8/FC) all as `GameObject *` (a single pointer
+// type; distinct enums or one shared enum do not work) fix 0xDC..0x100 exactly: with both, 339/351 and only the
+// registers of the 0x358 ldl/sdl run (a2,a3,t0 in retail, t0,t1,v0 here) are left. But these members are used as plain
+// integers (`frameNm - f0FC`, `createdFrame = frameNm`), so the header keeps ints: the real types of those members are
+// still unknown (some 4-byte type that is not int/unsigned int and shares an alias set with pointers).
+// All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0, so fixing Creature fixes them
+// (Generator's own part, from 0x3C0, already matches).
 GameObject *Cat::clone() { return new (blockAlloc(sizeof(Cat))) Cat(*this); }
+GameObject *Generator::clone() { return new (blockAlloc(sizeof(Generator))) Generator(*this); }
 #endif
 #ifdef NONMATCHING
 // 303/334 aligned, same size (fD0 and f100 as pointers, each +4): only the schedule of two groups of word copies

@@ -442,6 +442,24 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   without argument); the shared declaration on GameObject forces an `$a1` that retail does not set
   (AnimatedMissile::msg_run, 130/134 aligned).
 
+## More matching notes (run 28)
+
+- **Why member types steer a copy constructor:** loads from the source object may move above stores to the new object
+  only when the two members' alias sets differ (different base registers, so the compiler cannot prove they are apart).
+  `int` and `unsigned int` share a set; a pointer, an `enum`, a `float` and a short each have their own. So you can find
+  which members are "odd" from the retail load order alone: a load that retail hoists above earlier stores has a
+  different set from those stores. On Creature this gives `routeSideFlag` (0x2E0) = pointer or enum, and `chunkSet`,
+  `createdFrame`, `f0FC` (0xF4/F8/FC) = one shared pointer type (enums, even one shared enum, do not reproduce it): with
+  both, `Cat::clone` is 339/351 and only the register numbers of one `ldl/sdl` run differ. Those members are used as
+  plain ints in the matched functions, so their true type is still open (see the note above `Cat::clone`).
+- `flags & 1` on an `unsigned char` field adds a redundant `andi 0xff` (C++ folds `(x & 1) != 0` to a bool); a plain
+  `char` field (it loads with `lbu` in this compiler too) does not. `if (c) x = A; else x = B;` keeps retail's branches
+  where the ternary gives `movz`. A copy loop from a global with an unfolded `addiu reg,reg,0x34` comes from a local
+  pointer to the global indexed with `[13 + i]`.
+- A local struct that has an inline constructor (`PlayerGold me;` with `InvSlot()` members) emits the constructor's
+  clearing loops at the declaration point: retail's three nested 64-slot loops in `netStartNetworkGameInit` are exactly
+  that, and the struct copy afterwards uses `ld/sd` only when the struct has an 8-byte member.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
