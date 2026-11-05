@@ -14,10 +14,12 @@ Newest first. One entry per working session / scheduled run.
   global with retail's unfolded `addiu v1,v1,0x34` needs a local pointer first (`int *cfg = (int *)&MC_GameConfig;`
   then `cfg[13 + i]`). (3) `if (isModem) x = 0x200; else x = 0x514;` keeps retail's branches; the ternary or a default
   plus override gives `movz`. (4) The `clone()` copy schedule is decided by the loads that may not move above earlier
-  stores (alias sets): making `Creature::routeSideFlag` (0x2E0) a pointer reproduces retail's order for 0x2E0..0x2EC
-  and a pointer `wasActive` improves 0xEC..0x100, so the real types of those fields are probably pointers of some kind
-  (the flag-like use is not plausible; the header keeps ints). This is what blocks `Creature::clone` and the ~40
-  monster clones (`Cat::clone` is 320/351, only the Creature part differs; draft added with the numbers).
+  stores (alias sets, see docs/decompiling.md "run 28"): making `Creature::routeSideFlag` (0x2E0) a pointer or enum
+  reproduces retail's order for 0x2E0..0x2EC, and making `chunkSet`/`createdFrame`/`f0FC` (0xF4/F8/FC) one shared
+  pointer type reproduces 0xDC..0x100 exactly. With both, `Cat::clone` goes from 320 to 339/351 and only the register
+  numbers of one `ldl/sdl` run (0x358..0x36F, a2/a3/t0 in retail) differ. They are used as ints elsewhere
+  (`frameNm - f0FC`), so the header keeps ints until the true types are known. This is what blocks `Creature::clone`
+  and the ~40 monster clones (`Generator::clone` draft added: its own part from 0x3C0 already matches).
 - Near misses re-checked: `objectRadialDamage` (mul/add order), `objectIterateRunLists`/`objectIterateGrid` (loop
   variable lands in v0 + move instead of v1; rasolve says not allocation only), `netInit` (382/391, rasolve: none).
 
