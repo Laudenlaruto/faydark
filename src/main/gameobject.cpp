@@ -845,6 +845,52 @@ GameObject::~GameObject()
         objectRemoveString(r, this);
     }
 }
+
+// Draft, 90/281 aligned, 0x464 bytes vs retail's 0x34c (first attempt; retail has setResource and the grid insertion
+// inlined, with the tag lookups of the destructor): links the object into its grid cell, honours the tag at D_00483AE0
+// (moves it to the off-grid list), seeds `seed` from syncRandState and registers every "name=" tag with
+// objectAddString (the same two inlined tag lookups as the destructor).
+extern char D_00483AE0[];
+void objectAddString(char *s, GameObject *o);
+GameObject::GameObject(Point3 at, resourceMap *res, char **t)
+{
+    list00.first = 0;
+    list04.first = 0;
+    list08.first = 0;
+    radius = 24.0f;
+    height = 72.0f;
+    flags = 0;
+    c28 = 0x19;
+    c29 = 0x49;
+    pos = at;
+    name = 0;
+    resources = res;
+    if (res)
+        setResource(res);
+    objectAddToGrid(this);
+    if (findTagInt(D_00483AE0, 0)) {
+        ListNode *n = list08.first->partner;
+        n->prev->next = n->next;
+        if (n->next)
+            n->next->prev = n->prev;
+        n->next = offTheGrid_00486890.first;
+        n->prev = (ListNode *)&offTheGrid_00486890;
+        offTheGrid_00486890.first = n;
+        if (n->next)
+            n->next->prev = n;
+    }
+    tags = t;
+    syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
+    seed = syncRandState >> 16;
+    char *r;
+    for (int i = 0;; i++) {
+        TAG_STRING(this, "name", i, r);
+        if (!r)
+            break;
+        TAG_STRING(this, "name", i, r);
+        objectAddString(r, this);
+    }
+}
 #endif
 
 #ifdef NONMATCHING
@@ -958,7 +1004,8 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
         Point3 *op = &o->pos;
         float dx = fabsf(op->x - pos.x);
         float dy = fabsf(op->y - pos.y);
-        float d = dx + dy - (dy < dx ? dy : dx) * D_0047FCCC - o->radius;
+        float sum = dx + dy;
+        float d = sum - (dy < dx ? dy : dx) * D_0047FCCC - o->radius;
         if (outer <= d)
             continue;
         float dmg = (outer - d) * scale;
@@ -1458,6 +1505,151 @@ static inline float viewDistSq(Point3 p)
     return dx * dx + dy * dy + dz * dz;
 }
 
+#endif
+
+#ifdef NONMATCHING
+// Draft of drawObjectsTask (first attempt: 229/463 aligned, 0x73c bytes vs retail's 0x684, frame 656 vs 848: retail's
+// region stack is deeper and its leaf paths share more code). Walks the 120x120 object grid as a
+// quadtree with an explicit stack of regions: each region is tested against the camera frustum (worldClipCubeToFrustum
+// returns the clip state, 0x803F = fully inside, 0 = outside), split along its longer side until it is one cell, and the
+// objects of that cell (and of the ghost grid) are drawn through msg_draw, unless the display list is nearly full.
+extern "C" char objectDrawEnable;
+extern char modelClippingOn;
+extern int glistp, gstart, GLISTSIZE;
+int worldClipCubeToFrustum(float (*cube)[2], int state);
+int worldClipCubeToClipFrustum(float (*cube)[2], int state);
+extern ListHead ghostObjectGrid[120][120];
+
+struct DrawRegion {
+    int state;
+    short x0, y0, x1, y1;
+};
+
+static inline int displayListFull() { return GLISTSIZE - ((glistp - gstart) >> 3) < 3000; }
+
+void drawObjectsTask()
+{
+    DrawRegion stack[32];
+    float cube[6];
+    int top = 1;
+    if (!objectDrawEnable)
+        return;
+    stack[0].state = 0x8000;
+    stack[0].x0 = 0;
+    stack[0].y0 = 0;
+    stack[0].x1 = 0x77;
+    stack[0].y1 = 0x77;
+    do {
+        DrawRegion *r = &stack[--top];
+        int state = r->state;
+        int x0 = r->x0, y0 = r->y0, x1 = r->x1, y1 = r->y1;
+        if (state != 0x803F) {
+            cube[0] = (float)((x0 << 8) - 0x3C60);
+            cube[1] = (float)((x1 << 8) - 0x3AA0);
+            cube[2] = (float)((y0 << 8) - 0x3C60);
+            cube[3] = (float)((y1 << 8) - 0x3AA0);
+            cube[4] = worldCameraPos.z - 840.0f;
+            cube[5] = worldCameraPos.z;
+            state = worldClipCubeToFrustum((float (*)[2])cube, state);
+            if (!state)
+                continue;
+        }
+        if (x0 < x1 || y0 < y1) {
+            if (y1 - y0 < x1 - x0) {
+                int mid = (x0 + x1) >> 1;
+                stack[top].state = state;
+                stack[top].x0 = x0;
+                stack[top].y0 = y0;
+                stack[top].x1 = mid;
+                stack[top].y1 = y1;
+                top++;
+                stack[top].state = state;
+                stack[top].x0 = mid + 1;
+                stack[top].y0 = y0;
+                stack[top].x1 = x1;
+                stack[top].y1 = y1;
+                top++;
+            } else {
+                int mid = (y0 + y1) >> 1;
+                stack[top].state = state;
+                stack[top].x0 = x0;
+                stack[top].y0 = y0;
+                stack[top].x1 = x1;
+                stack[top].y1 = mid;
+                top++;
+                stack[top].state = state;
+                stack[top].x0 = x0;
+                stack[top].y0 = mid + 1;
+                stack[top].x1 = x1;
+                stack[top].y1 = y1;
+                top++;
+            }
+        } else if (state != 0x803F) {
+            for (ListSafeIterator it(&objectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
+                GameObject *o = (GameObject *)it.back->object;
+                if (o->flags & 2)
+                    continue;
+                cube[0] = o->pos.x - (float)o->c28;
+                cube[1] = o->pos.x + (float)o->c28;
+                cube[2] = o->pos.y - (float)o->c28;
+                cube[3] = o->pos.y + (float)o->c28;
+                cube[4] = o->pos.z;
+                cube[5] = o->pos.z + (float)o->c29;
+                int s = worldClipCubeToFrustum((float (*)[2])cube, state);
+                if (!s)
+                    continue;
+                if (displayListFull())
+                    return;
+                modelClippingOn = worldClipCubeToClipFrustum((float (*)[2])cube, s) != 0x803F;
+                o->msg_draw();
+            }
+            for (ListSafeIterator it(&ghostObjectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
+                GameObject *o = (GameObject *)it.back->object;
+                if (o->flags & 2)
+                    continue;
+                cube[0] = o->pos.x - (float)o->c28;
+                cube[1] = o->pos.x + (float)o->c28;
+                cube[2] = o->pos.y - (float)o->c28;
+                cube[3] = o->pos.y + (float)o->c28;
+                cube[4] = o->pos.z;
+                cube[5] = o->pos.z + (float)o->c29;
+                if (!worldClipCubeToFrustum((float (*)[2])cube, state))
+                    continue;
+                if (displayListFull())
+                    return;
+                o->msg_draw();
+            }
+        } else {
+            modelClippingOn = 0;
+            for (ListSafeIterator it(&objectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
+                GameObject *o = (GameObject *)it.back->object;
+                if (o->flags & 2)
+                    continue;
+                if (displayListFull())
+                    return;
+                o->msg_draw();
+            }
+            for (ListSafeIterator it(&ghostObjectGrid[y0][x0], objectIgnoreFlags); it.back; it.next()) {
+                GameObject *o = (GameObject *)it.back->object;
+                if (o->flags & 2)
+                    continue;
+                if (displayListFull())
+                    return;
+                o->msg_draw();
+            }
+        }
+    } while (top > 0);
+    modelClippingOn = 1;
+    for (ListSafeIterator it(&alwaysDrawList, objectIgnoreFlags); it.back; it.next()) {
+        if (displayListFull())
+            return;
+        ((GameObject *)it.back->object)->msg_draw();
+    }
+    modelClippingOn = 0;
+}
+#endif
+
+#ifdef NONMATCHING
 static inline void deleteQueued()
 {
     for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
