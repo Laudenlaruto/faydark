@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-05 (run 30): Prop, one match
+- Candidates (`build/candidates/matched`): all already integrated. Leftover patch 20261105-1800 is 39 lines of
+  already-committed work; nothing to reuse.
+- Matched `ParticleMorphEffect::ParticleMorphEffect(Creature *, Creature *)`: `Point3` (item.h) now has
+  `Point3()` and `Point3(x, y, z)` constructors, and the base initialiser is `GameObject(Point3(0, 0, 0), 0, 0)`. That
+  builds the argument directly in its stack slot (no helper-returning-Point3 copy, no memset); the constructor body
+  assigns x, y, z in source order and the scheduler emits x, z, y like retail. The full build still matches, so the
+  non-POD `Point3` did not disturb anything. Try `Point3(...)` in a base initialiser or argument whenever retail builds
+  a constant point straight into the outgoing slot.
+- `Player1::Player1` draft 150 -> 158/164 aligned (farm result, natural parts only: `int placed = 0` first, `heading = h`
+  before `flags |= 3`, `(unsigned)syncRand() % 4000` gives `divu`). Left: retail reads `recallEnter` with `lbu` in a
+  branch delay slot and `lb` elsewhere (plain char / unsigned char / cast do not reproduce it), 4 bytes.
+- Not applied: farm "clean" results with dummy variables (`Prop::msg_load`, `AnimatedMissile::msg_collision`); the
+  `Trigger::Trigger` one did not reproduce (55/64 with `w = py + h`).
+- GameObject unit: the clone family still waits for `Creature::clone`. Tried this run: giving `FxCreatureState` real
+  `int f00`/`float f04` fields (fxRunCreatureFireBurst stores them), and splitting it into a 0x20 head member plus the
+  rest: `Cat::clone` stays at 318/351 either way (the 0x358 ldl run keeps t0,t1,v0 instead of a2,a3,t0). The farm's
+  permuter cannot work on one-line clones (no statements to mutate; it only raises internal errors).
+- `AnimatedMissile::msg_run` is 8 bytes over only because slot 0x88 (`objectInside`, declared on GameObject) takes an
+  argument; retail's Projectile has its own no-argument virtual there. Needs the vtable reshuffle (Creature's virtuals
+  out of GameObject), not attempted.
+
 ## 2026-11-05 (interactive): decision on Creature::clone types (maintainer)
 - Answer to run 28's question: **do not adopt pointer types** for `routeSideFlag`, `chunkSet`, `createdFrame`, `f0FC`
   to raise `Cat::clone`'s score. They are used as numbers elsewhere (`frameNm - f0FC`), and with them the clone still
