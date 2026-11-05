@@ -47,6 +47,38 @@ float evalHermite(float t, float p0, float p1, float m0, float m1)
     return (2.0f * t3 - t23) * p0 + p0 + (t3 * -2.0f + t23) * p1 + (t3 - 2.0f * t2 + t) * m0 + (t3 - t2) * m1;
 }
 
+#ifdef NONMATCHING
+// Draft, 0xE4 bytes against retail's 0x130: retail keeps each of the four products (p0, p1, m0, m1 times the basis
+// values) in a 16-byte stack Point3 and accumulates the sum from copies of the registers (mov.s); written with
+// plain locals or with an inline `Point3 scaledPoint(Point3 *, float)` it comes out 0xE4 / 0x1A4 bytes.
+// Cubic Hermite spline point: the basis of evalHermite applied to each coordinate of the end points and tangents.
+void evalHermite3D(float t, Point3 *p0, Point3 *p1, Point3 *m0, Point3 *m1, Point3 *out)
+{
+    float t2 = t * t;
+    float t3 = t2 * t;
+    float h0 = 2.0f * t3 - t2 * 3.0f + 1.0f;
+    float h1 = t3 * -2.0f + t2 * 3.0f;
+    float h2 = t3 - 2.0f * t2 + t;
+    float h3 = t3 - t2;
+    Point3 a, b, c, d;
+    a.z = p0->z * h0;
+    a.y = p0->y * h0;
+    a.x = p0->x * h0;
+    b.z = p1->z * h1;
+    b.x = p1->x * h1;
+    b.y = p1->y * h1;
+    c.z = m0->z * h2;
+    c.x = m0->x * h2;
+    c.y = m0->y * h2;
+    d.x = m1->x * h3;
+    d.y = m1->y * h3;
+    d.z = m1->z * h3;
+    out->x = a.x + b.x + c.x + d.x;
+    out->y = a.y + b.y + c.y + d.y;
+    out->z = a.z + b.z + c.z + d.z;
+}
+#endif
+
 // out = a * b (row vectors times columns; the result is built aside so that out may be a or b).
 Matrix33 *matMul(Matrix33 *out, Matrix33 *a, Matrix33 *b)
 {
@@ -384,6 +416,33 @@ int fastestRotDirection(short a, short b, int *dist)
     return (short)(a - b) > 0 ? -1 : 1;
 }
 
+// fastestRotDirection as retail inlines it into lerpShortRot.
+static inline int rotDirection(short a, short b, int *dist)
+{
+    if (dist) {
+        short s = a - b;
+        *dist = s < 0 ? -s : s;
+    }
+    return (short)(a - b) > 0 ? -1 : 1;
+}
+
+// Turns angle a towards b by `speed` times their distance, at least lo and at most hi per call (-1 means no limit).
+short lerpShortRot(short a, short b, float speed, float lo, float hi)
+{
+    int dist;
+    int dir = rotDirection(a, b, &dist);
+    float step = dist * speed;
+    if (lo != -1.0f) {
+        if (step < lo)
+            step = lo;
+    }
+    if (hi != -1.0f) {
+        if (hi < step)
+            step = hi;
+    }
+    return a + (int)step * dir;
+}
+
 int boxIntersects(Box *a, Box *b)
 {
     if (a->max.x < b->min.x || a->max.y < b->min.y || a->max.z < b->min.z || a->min.x > b->max.x ||
@@ -422,10 +481,8 @@ Quat *quatMul(Quat *out, Quat *a, Quat *b)
     return out;
 }
 
-#ifdef NONMATCHING
-// 43/50 aligned, same size: retail issues y*zs before w*xs and x*ys, and the order of the last adds and stores follows;
-// the order of the product declarations did not move it (other orders gave 20-25/50).
-// Rotation matrix of a quaternion (not required to be unit length: it is scaled by 2 / |q|^2).
+// Rotation matrix of a quaternion (not required to be unit length: it is scaled by 2 / |q|^2). The products are
+// declared in the textbook order (wx wy wz, xx xy xz, yy yz zz), which is the order retail schedules them in.
 void quatToMat(Matrix33 *m, Quat *q)
 {
     float x = q->x;
@@ -436,15 +493,15 @@ void quatToMat(Matrix33 *m, Quat *q)
     float xs = x * s;
     float ys = y * s;
     float zs = z * s;
-    float xx = x * xs;
-    float yy = y * ys;
-    float zz = z * zs;
-    float xy = x * ys;
-    float xz = x * zs;
-    float yz = y * zs;
     float wx = w * xs;
     float wy = w * ys;
     float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
     m->m[0] = 1.0f - (yy + zz);
     m->m[1] = xy + wz;
     m->m[2] = xz - wy;
@@ -455,7 +512,74 @@ void quatToMat(Matrix33 *m, Quat *q)
     m->m[7] = yz - wx;
     m->m[8] = 1.0f - (xx + yy);
 }
-#endif
+
+// The same rotation in a Matrix34, with a zero translation.
+void quatToMat(Matrix34 *m, Quat *q)
+{
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    m->m[11] = 0.0f;
+    m->m[9] = 0.0f;
+    m->m[10] = 0.0f;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float xs = x * s;
+    float ys = y * s;
+    float zs = z * s;
+    float wx = w * xs;
+    float wy = w * ys;
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
+    m->m[0] = 1.0f - (yy + zz);
+    m->m[1] = xy + wz;
+    m->m[2] = xz - wy;
+    m->m[3] = xy - wz;
+    m->m[4] = 1.0f - (xx + zz);
+    m->m[5] = yz + wx;
+    m->m[6] = xz + wy;
+    m->m[7] = yz - wx;
+    m->m[8] = 1.0f - (xx + yy);
+}
+
+// quatToMat's rotation written as three columns of four floats (the fourth entry of each is zero).
+void quatToVUMat(VUMatrix34 *m, Quat *q)
+{
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    m->m[11] = 0.0f;
+    m->m[3] = 0.0f;
+    m->m[7] = 0.0f;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float xs = x * s;
+    float ys = y * s;
+    float zs = z * s;
+    float wx = w * xs;
+    float wy = w * ys;
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
+    m->m[0] = 1.0f - (yy + zz);
+    m->m[4] = xy + wz;
+    m->m[8] = xz - wy;
+    m->m[1] = xy - wz;
+    m->m[5] = 1.0f - (xx + zz);
+    m->m[9] = yz + wx;
+    m->m[2] = xz + wy;
+    m->m[6] = yz - wx;
+    m->m[10] = 1.0f - (xx + yy);
+}
 
 // Quaternion of a rotation by `angle` (65536 = a full turn) round the axis (x, y, z), which need not be unit length.
 void makeQuaternion(Quat *q, short angle, float x, float y, float z)

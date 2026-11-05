@@ -20,6 +20,11 @@ struct Matrix44 {
     float m[16];
 };
 
+// A 3x3 rotation stored as three columns of four floats (the fourth unused), for the VU.
+struct VUMatrix34 {
+    float m[12];
+};
+
 float evalHermite(float t, float p0, float p1, float m0, float m1);
 Matrix33 *matMul(Matrix33 *out, Matrix33 *a, Matrix33 *b);
 Matrix44 *matMul(Matrix44 *out, Matrix44 *a, Matrix44 *b);

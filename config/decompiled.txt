@@ -990,6 +990,10 @@ distanceToPlane2__FP6Point3P6Point2T0         src/main/evalhermite3d.cpp
 lilog2__Fl                                    src/main/evalhermite3d.cpp
 matMakeTrans__FP8Matrix34G6Point3             src/main/evalhermite3d.cpp
 matMakeViewMatrix__FP8Matrix44fffffff         src/main/evalhermite3d.cpp
+lerpShortRot__Fssfff                          src/main/evalhermite3d.cpp
+quatToMat__FP8Matrix33P4Quat                  src/main/evalhermite3d.cpp
+quatToMat__FP8Matrix34P4Quat                  src/main/evalhermite3d.cpp
+quatToVUMat__FP10VUMatrix34P4Quat             src/main/evalhermite3d.cpp
 matMakeCharViewMatrix__FP8Matrix44fffffff     src/main/evalhermite3d.cpp
 matMakeWorldViewMatrix__FP8Matrix44fffffff    src/main/evalhermite3d.cpp
 fastestRotDirection__FssPi                    src/main/evalhermite3d.cpp
