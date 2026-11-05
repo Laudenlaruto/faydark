@@ -584,6 +584,51 @@ void quatTransform(Point3 *out, Quat *q, Point3 *v)
 }
 #endif
 
+// HSV (each clamped to 0..1) to a packed 0xFFBBGGRR colour: the usual six sectors of the hue circle.
+static inline unsigned packColor(float r, float g, float b)
+{
+    return (unsigned)(r * 255.0f) | ((unsigned)(g * 255.0f) << 8) | ((unsigned)(b * 255.0f) << 16) | 0xFF000000;
+}
+
+unsigned hsv(float h, float s, float v)
+{
+    if (h < 0.0f)
+        h = 0.0f;
+    if (h > 1.0f)
+        h = 1.0f;
+    if (s < 0.0f)
+        s = 0.0f;
+    if (s > 1.0f)
+        s = 1.0f;
+    if (v < 0.0f)
+        v = 0.0f;
+    if (v > 1.0f)
+        v = 1.0f;
+    if (s == 0.0f)
+        return packColor(v, v, v);
+    h *= 6.0f;
+    float p = v * (1.0f - s);
+    int i = (int)h;
+    float f = h - (float)i;
+    float q = v * (1.0f - s * f);
+    float t = v * (1.0f - s * (1.0f - f));
+    switch (i) {
+    case 0:
+        return packColor(v, t, p);
+    case 1:
+        return packColor(q, v, p);
+    case 2:
+        return packColor(p, v, t);
+    case 3:
+        return packColor(p, q, v);
+    case 4:
+        return packColor(t, p, v);
+    case 5:
+        return packColor(v, p, q);
+    }
+    return 0xFF000000;
+}
+
 // Scales the quaternion to unit length.
 void quatNormalize(Quat *q)
 {
