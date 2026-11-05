@@ -1282,11 +1282,8 @@ extern unsigned char gameCreatureThinkSpinner;
 extern signed char cutMode;
 void objectRemoveFromGrid(GameObject *o);
 
-#ifdef NONMATCHING
-// 211/213 aligned, same size (damageTaken, fE4, speedScale, flags; all 24 orders of those four tried, and the
-// permuter for 7 min). With speedScale = 1.0f written last the float registers are
-// retail's ($f0 zero, $f1 one) but the three stores are emitted as 192,224,228 instead of retail's 224,228,192.
-// Writing speedScale first gives retail's store order but swaps $f0/$f1 (205/213). No order gives both.
+// The order of the last stores matters (heading, spells, flags, then damageTaken, speedScale, fE4): it decides which
+// float register holds the zero and where the stores of the three floats land (found with a PERM_LINESWAP hint).
 Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) : GameObject(p, res, tags)
 {
     float zero = 0.0f;
@@ -1297,12 +1294,12 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) :
     enemies.first = 0;
     hurtBy.first = 0;
     home = p;
-    damageTaken = zero;
-    fE4 = zero;
-    speedScale = 1.0f;
-    flags |= 0x20;
     heading = h;
     spells.first = 0;
+    flags |= 0x20;
+    damageTaken = zero;
+    speedScale = 1.0f;
+    fE4 = zero;
     hitPoints = hp;
     maxHitPoints = hp;
     activeChunks = -1;
@@ -1357,7 +1354,6 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) :
         flags64 |= 0x40000000;
     startHeading = heading;
 }
-#endif
 
 void Creature::finishConstruction()
 {

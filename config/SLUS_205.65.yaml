@@ -81,29 +81,29 @@ segments:
       - [0x008308, asm, main/item_5]  # 1 funcs
       - [0x0083E8, cpp, decomp/item_005]  # decompiled, see config/decompiled.txt
       - [0x008528, cpp, decomp/creature_006]  # decompiled, see config/decompiled.txt
-      - [0x008618, asm, main/Creature]  # 3 funcs
-      - [0x0091B0, cpp, decomp/creature_007]  # decompiled, see config/decompiled.txt
+      - [0x008618, asm, main/wallAndObjectSteering]  # 2 funcs
+      - [0x008E58, cpp, decomp/creature_007]  # decompiled, see config/decompiled.txt
       - [0x009568, asm, main/setDirLight]  # 1 funcs
       - [0x009710, cpp, decomp/creature_008]  # decompiled, see config/decompiled.txt
-      - [0x009808, asm, main/Creature_2]  # 2 funcs
+      - [0x009808, asm, main/Creature]  # 2 funcs
       - [0x00A428, cpp, decomp/creature_009]  # decompiled, see config/decompiled.txt
-      - [0x00AAC0, asm, main/Creature_3]  # 2 funcs
+      - [0x00AAC0, asm, main/Creature_2]  # 2 funcs
       - [0x00B1C8, cpp, decomp/creature_010]  # decompiled, see config/decompiled.txt
-      - [0x00B558, asm, main/Creature_4]  # 1 funcs
+      - [0x00B558, asm, main/Creature_3]  # 1 funcs
       - [0x00BA18, cpp, decomp/creature_011]  # decompiled, see config/decompiled.txt
-      - [0x00D250, asm, main/Creature_5]  # 2 funcs
+      - [0x00D250, asm, main/Creature_4]  # 2 funcs
       - [0x00EB18, cpp, decomp/creature_012]  # decompiled, see config/decompiled.txt
-      - [0x00EBF8, asm, main/Creature_6]  # 8 funcs
+      - [0x00EBF8, asm, main/Creature_5]  # 8 funcs
       - [0x0119D8, cpp, decomp/creature_013]  # decompiled, see config/decompiled.txt
-      - [0x012438, asm, main/Creature_7]  # 2 funcs
+      - [0x012438, asm, main/Creature_6]  # 2 funcs
       - [0x0128A8, cpp, decomp/creature_014]  # decompiled, see config/decompiled.txt
       - [0x012960, asm, main/creatureBossHPScale]  # 1 funcs
       - [0x0129E8, cpp, decomp/creature_015]  # decompiled, see config/decompiled.txt
-      - [0x013270, asm, main/Creature_8]  # 1 funcs
+      - [0x013270, asm, main/Creature_7]  # 1 funcs
       - [0x013348, cpp, decomp/creature_016]  # decompiled, see config/decompiled.txt
-      - [0x013CC0, asm, main/creature_9]  # 1 funcs
+      - [0x013CC0, asm, main/creature_8]  # 1 funcs
       - [0x013CE0, cpp, decomp/gameobject_017]  # decompiled, see config/decompiled.txt
-      - [0x013DD8, asm, main/Creature_10]  # 1 funcs
+      - [0x013DD8, asm, main/Creature_9]  # 1 funcs
       - [0x014310, cpp, decomp/gameobject_018]  # decompiled, see config/decompiled.txt
       - [0x0154D8, asm, main/Container]  # 2 funcs
       - [0x015780, cpp, decomp/gameobject_019]  # decompiled, see config/decompiled.txt

@@ -100,6 +100,7 @@ getMinibossName__8Creature                    src/main/creature.cpp
 creatureGetParams__Fv                         src/main/creature.cpp
 setStateProcessing__8CreaturePi               src/main/creature.cpp
 move__8CreatureG6Point3                       src/main/creature.cpp
+__8CreatureG6Point3sPQ210GameObject11resourceMapfPPc src/main/creature.cpp
 turnToFaceEnemy__8Creature                    src/main/creature.cpp
 death__8Creature                              src/main/creature.cpp
 charm__8Creaturei                             src/main/creature.cpp
