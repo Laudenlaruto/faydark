@@ -141,7 +141,7 @@ public:
 // Unit main/GutChunk; only its size and destructor are known.
 struct FxCreatureState {
     char pad00[0x24];
-    float flashRed;             // 0x24 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
+    float flashRed;            // 0x24 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
     char pad28[4];
     float flashBlue;            // 0x2C (0x364)
     float flashGlow;            // 0x30 (0x368): number of halo sprites drawn (x3)

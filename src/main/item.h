@@ -8,6 +8,8 @@
 
 struct Point3 {
     float x, y, z;
+    Point3() {}
+    Point3(float ax, float ay, float az) { x = ax; y = ay; z = az; }
 };
 
 // Glow drawn around a model (16 bytes).

@@ -307,7 +307,7 @@ segments:
       - [0x054DB0, cpp, decomp/prop_142]  # decompiled, see config/decompiled.txt
       - [0x055BA0, cpp, decomp/stubs10_143]  # decompiled, see config/decompiled.txt
       - [0x055BD0, cpp, decomp/prop_144]  # decompiled, see config/decompiled.txt
-      - [0x055F08, asm, main/ParticleMorphEffect_2]  # 2 funcs
+      - [0x055FA0, asm, main/Projectile_2]  # 1 funcs
       - [0x055FC0, asm, main/evalHermite3D]  # 2 funcs
       - [0x056230, cpp, decomp/evalhermite3d_145]  # decompiled, see config/decompiled.txt
       - [0x056610, asm, main/matRot]  # 12 funcs
@@ -1495,7 +1495,7 @@ segments:
       - [0x212EE0, cpp, decomp/stubs4_626]  # decompiled, see config/decompiled.txt
       - [0x212EF0, asm, main/GameObject_5]  # 3 funcs
       - [0x2130E0, cpp, decomp/stubs4_627]  # decompiled, see config/decompiled.txt
-      - [0x2130E8, asm, main/ParticleMorphEffect_3]  # 3 funcs
+      - [0x2130E8, asm, main/ParticleMorphEffect_2]  # 3 funcs
       - [0x2131B8, cpp, decomp/stubs4_628]  # decompiled, see config/decompiled.txt
       - [0x2131C0, asm, main/Skill]  # 3 funcs
       - [0x213248, cpp, decomp/stubs4_629]  # decompiled, see config/decompiled.txt

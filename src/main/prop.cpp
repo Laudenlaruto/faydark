@@ -304,22 +304,9 @@ void *objectFindAnimation(GameObject *o, char *name)
     return lumpFindResource(lump, path);
 }
 
-#ifdef NONMATCHING
-// 18/43 aligned: the rest of the constructor is right (fields, flags, run list). Retail builds the zero Point3 it hands
-// GameObject's constructor as three float stores (x, z, y) into the argument's own stack slot (no memset, no copy);
-// the helper returning a Point3 assigned field by field still adds a copy (0x18 bytes), `Point3 p = {0,0,0}` gives a
-// memset and a copy, and a compound literal is read from rodata. Retail probably had a Point3 constructor.
+// Point3(x, y, z) (item.h) builds the zero point in the argument's own stack slot, as retail does (no copy).
 // A morph between two creatures at the origin; it runs for 150 frames.
-static inline Point3 originPoint()
-{
-    Point3 p;
-    p.x = 0.0f;
-    p.z = 0.0f;
-    p.y = 0.0f;
-    return p;
-}
-
-ParticleMorphEffect::ParticleMorphEffect(Creature *from, Creature *to) : GameObject(originPoint(), 0, 0)
+ParticleMorphEffect::ParticleMorphEffect(Creature *from, Creature *to) : GameObject(Point3(0.0f, 0.0f, 0.0f), 0, 0)
 {
     f4C = frameNm + 0x96;
     flags |= 0x421F;
@@ -328,7 +315,6 @@ ParticleMorphEffect::ParticleMorphEffect(Creature *from, Creature *to) : GameObj
     f50 = frameNm;
     objectAddToRunList(this);
 }
-#endif
 
 extern ParticleDef waveTrail;
 
