@@ -786,6 +786,51 @@ void matRot(Matrix33 *a, int axis, short angle)
 void matRot(Matrix34 *a, int axis, short angle);
 
 #ifdef NONMATCHING
+// Draft from the m2c structure (loads of a case first, stores in the order m2c shows), 40/131 aligned, 8 bytes short:
+// same problem as matRot(Matrix33 *) above; retail keeps sin in $f13 (ours $f12) and interleaves the loads with the
+// products (two loads, then products, ...) instead of loading all six first.
+// Rotates the matrix about one of its axes (0 = x, 1 = y, 2 = z) by `angle` from the other side: columns are mixed in place.
+void matPostRot(Matrix33 *a, int axis, short angle)
+{
+    float c = icos(angle);
+    float s = isin(angle);
+    float *m = a->m;
+    switch (axis) {
+    case 0: {
+        float a1 = m[1], a2 = m[2], a4 = m[4], a5 = m[5], a7 = m[7], a8 = m[8];
+        m[1] = c * a1 - s * a2;
+        m[4] = c * a4 - s * a5;
+        m[2] = s * a1 + c * a2;
+        m[5] = s * a4 + c * a5;
+        m[8] = s * a7 + c * a8;
+        m[7] = c * a7 - s * a8;
+        break;
+    }
+    case 1: {
+        float a0 = m[0], a2 = m[2], a3 = m[3], a5 = m[5], a6 = m[6], a8 = m[8];
+        m[0] = c * a0 + s * a2;
+        m[3] = c * a3 + s * a5;
+        m[6] = c * a6 + s * a8;
+        m[2] = -s * a0 + c * a2;
+        m[5] = -s * a3 + c * a5;
+        m[8] = -s * a6 + c * a8;
+        break;
+    }
+    case 2: {
+        float a0 = m[0], a1 = m[1], a3 = m[3], a4 = m[4], a6 = m[6], a7 = m[7];
+        m[0] = c * a0 - s * a1;
+        m[3] = c * a3 - s * a4;
+        m[6] = c * a6 - s * a7;
+        m[1] = s * a0 + c * a1;
+        m[4] = s * a3 + c * a4;
+        m[7] = s * a6 + c * a7;
+        break;
+    }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // 61/84 aligned, same size: the calls, the scale products and the by-value pos copy are retail's; retail's frame is 80
 // bytes (ours 64) and it keeps 0.0 in $f0 and 1.0 in $f1 (we have them the other way round), storing the identity in a
 // different order. Swapping the declaration order of `one`/`zero` did not change it.
