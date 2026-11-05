@@ -332,8 +332,8 @@ segments:
       - [0x05A8E0, cpp, decomp/stubs7_161]  # decompiled, see config/decompiled.txt
       - [0x05A900, asm, main/quaternionToMatrix]  # 7 funcs
       - [0x05B600, cpp, decomp/body_162]  # decompiled, see config/decompiled.txt
-      - [0x05B6F8, asm, main/findContactForces]  # 3 funcs
-      - [0x05BFC8, cpp, decomp/body_163]  # decompiled, see config/decompiled.txt
+      - [0x05B6F8, asm, main/findContactForces]  # 2 funcs
+      - [0x05BEF8, cpp, decomp/body_163]  # decompiled, see config/decompiled.txt
       - [0x05C038, asm, main/map]  # 7 funcs
       - [0x05E068, cpp, decomp/map_164]  # decompiled, see config/decompiled.txt
       - [0x05E078, asm, main/map_2]  # 2 funcs

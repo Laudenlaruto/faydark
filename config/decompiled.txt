@@ -991,6 +991,7 @@ lilog2__Fl                                    src/main/evalhermite3d.cpp
 matMakeTrans__FP8Matrix34G6Point3             src/main/evalhermite3d.cpp
 matMakeViewMatrix__FP8Matrix44fffffff         src/main/evalhermite3d.cpp
 lerpShortRot__Fssfff                          src/main/evalhermite3d.cpp
+quaternionToMatrixT__FP8Matrix33P4Quat        src/main/body.cpp
 quatToMat__FP8Matrix33P4Quat                  src/main/evalhermite3d.cpp
 quatNormalize__FP4Quat                        src/main/evalhermite3d.cpp
 quatToMat__FP8Matrix34P4Quat                  src/main/evalhermite3d.cpp

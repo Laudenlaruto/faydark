@@ -2,9 +2,7 @@
 #include "body.h"
 #include "net.h"
 
-#ifdef NONMATCHING
-// 8/50 aligned, same size as quaternionToMatrix's sibling problem: identical operations and schedule, float registers
-// numbered differently (retail: x f4, y f6, z f2, w f5; 2.0f in f3, 1.0f in f11).
+// Rotation matrix of a quaternion (transposed layout, scaled by 2 / |q|^2), products in the textbook order.
 void quaternionToMatrixT(Matrix33 *m, Quat *q)
 {
     float x = q->x;
@@ -12,33 +10,33 @@ void quaternionToMatrixT(Matrix33 *m, Quat *q)
     float z = q->z;
     float w = q->w;
     float s = 2.0f / (x * x + y * y + z * z + w * w);
-    float zs = z * s;
-    float ys = y * s;
     float xs = x * s;
-    float zz = z * zs;
-    float yy = y * ys;
-    float xx = x * xs;
-    float wz = w * zs;
-    float xz = x * zs;
-    float yz = y * zs;
+    float ys = y * s;
+    float zs = z * s;
     float wx = w * xs;
-    float xy = x * ys;
     float wy = w * ys;
-    m->m[5] = yz - wx;
-    m->m[2] = xz + wy;
-    m->m[1] = xy - wz;
-    m->m[8] = 1.0f - (xx + yy);
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
     m->m[0] = 1.0f - (yy + zz);
-    m->m[4] = 1.0f - (xx + zz);
     m->m[3] = xy + wz;
     m->m[6] = xz - wy;
+    m->m[1] = xy - wz;
+    m->m[4] = 1.0f - (xx + zz);
     m->m[7] = yz + wx;
+    m->m[2] = xz + wy;
+    m->m[5] = yz - wx;
+    m->m[8] = 1.0f - (xx + yy);
 }
-#endif
 
 #ifdef NONMATCHING
-// 22/57 aligned, same size: same operations (2/|q|^2 scale, xs/ys/zs products, 1 - (a + b) diagonal), different
-// register numbering/schedule (retail keeps y in f6 and w in f5); rasolve: registers alone reach 26/57 only.
+// 38/57 aligned, same size: the products and the store order are the textbook ones (as in quaternionToMatrixT); what
+// differs is the float numbering from the xx/yy products on (retail xx f8, yy f7, the opposite of quatToMat; rasolve
+// reaches 50/57 with a temporary allocated last, still partial). Swapping the xx/yy declarations gives 30/57.
 void quaternionToMatrix(float *m, Quat *q)
 {
     float x = q->x;
@@ -54,27 +52,27 @@ void quaternionToMatrix(float *m, Quat *q)
     m[7] = 0;
     m[11] = 0;
     float s = 2.0f / n;
-    float zs = z * s;
-    float ys = y * s;
     float xs = x * s;
-    float zz = z * zs;
-    float yy = y * ys;
-    float xx = x * xs;
-    float wz = w * zs;
-    float xz = x * zs;
-    float yz = y * zs;
+    float ys = y * s;
+    float zs = z * s;
     float wx = w * xs;
-    float xy = x * ys;
     float wy = w * ys;
-    m[6] = yz - wx;
-    m[2] = xz + wy;
-    m[1] = xy - wz;
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
     m[0] = 1.0f - (yy + zz);
-    m[5] = 1.0f - (xx + zz);
-    m[10] = 1.0f - (xx + yy);
     m[4] = xy + wz;
     m[8] = xz - wy;
+    m[1] = xy - wz;
+    m[5] = 1.0f - (xx + zz);
     m[9] = yz + wx;
+    m[2] = xz + wy;
+    m[6] = yz - wx;
+    m[10] = 1.0f - (xx + yy);
 }
 #endif
 
@@ -92,28 +90,28 @@ void bodyUpdateMatrix(_body *b)
     float z = q->z;
     float w = q->w;
     float s = 2.0f / (x * x + y * y + z * z + w * w);
-    float zs = z * s;
-    float ys = y * s;
     float xs = x * s;
-    float zz = z * zs;
-    float yy = y * ys;
-    float xx = x * xs;
-    float wz = w * zs;
-    float xz = x * zs;
-    float yz = y * zs;
+    float ys = y * s;
+    float zs = z * s;
     float wx = w * xs;
-    float xy = x * ys;
     float wy = w * ys;
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
     Matrix33 *o = &b->orient;
-    o->m[5] = yz - wx;
-    o->m[1] = xy - wz;
-    o->m[2] = xz + wy;
-    o->m[3] = xy + wz;
-    o->m[8] = 1.0f - (xx + yy);
     o->m[0] = 1.0f - (yy + zz);
-    o->m[4] = 1.0f - (xx + zz);
+    o->m[3] = xy + wz;
     o->m[6] = xz - wy;
+    o->m[1] = xy - wz;
+    o->m[4] = 1.0f - (xx + zz);
     o->m[7] = yz + wx;
+    o->m[2] = xz + wy;
+    o->m[5] = yz - wx;
+    o->m[8] = 1.0f - (xx + yy);
     Matrix33 wi;
     Matrix33 ot;
     wi.m[0] = o->m[0] * b->invInertia[0];
@@ -282,28 +280,28 @@ void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
     float z = q->z;
     float w = q->w;
     float s = 2.0f / (x * x + y * y + z * z + w * w);
-    float zs = z * s;
-    float ys = y * s;
     float xs = x * s;
-    float zz = z * zs;
-    float yy = y * ys;
-    float xx = x * xs;
-    float wz = w * zs;
-    float xz = x * zs;
-    float yz = y * zs;
+    float ys = y * s;
+    float zs = z * s;
     float wx = w * xs;
-    float xy = x * ys;
     float wy = w * ys;
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
     Matrix33 *o = &b->orient;
-    o->m[5] = yz - wx;
-    o->m[1] = xy - wz;
-    o->m[2] = xz + wy;
-    o->m[3] = xy + wz;
-    o->m[8] = 1.0f - (xx + yy);
     o->m[0] = 1.0f - (yy + zz);
-    o->m[4] = 1.0f - (xx + zz);
+    o->m[3] = xy + wz;
     o->m[6] = xz - wy;
+    o->m[1] = xy - wz;
+    o->m[4] = 1.0f - (xx + zz);
     o->m[7] = yz + wx;
+    o->m[2] = xz + wy;
+    o->m[5] = yz - wx;
+    o->m[8] = 1.0f - (xx + yy);
     matUntransform(&b->angVel, &b->rot, &b->angMom);
 }
 #endif
@@ -347,28 +345,28 @@ void bodyApplyForce(_body *b, Point3 force, Point3 torque, float dt)
     float z = q->z;
     float w = q->w;
     float s = 2.0f / (x * x + y * y + z * z + w * w);
-    float zs = z * s;
-    float ys = y * s;
     float xs = x * s;
-    float zz = z * zs;
-    float yy = y * ys;
-    float xx = x * xs;
-    float wz = w * zs;
-    float xz = x * zs;
-    float yz = y * zs;
+    float ys = y * s;
+    float zs = z * s;
     float wx = w * xs;
-    float xy = x * ys;
     float wy = w * ys;
+    float wz = w * zs;
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
     Matrix33 *o = &b->orient;
-    o->m[5] = yz - wx;
-    o->m[1] = xy - wz;
-    o->m[2] = xz + wy;
-    o->m[3] = xy + wz;
-    o->m[8] = 1.0f - (xx + yy);
     o->m[0] = 1.0f - (yy + zz);
-    o->m[4] = 1.0f - (xx + zz);
+    o->m[3] = xy + wz;
     o->m[6] = xz - wy;
+    o->m[1] = xy - wz;
+    o->m[4] = 1.0f - (xx + zz);
     o->m[7] = yz + wx;
+    o->m[2] = xz + wy;
+    o->m[5] = yz - wx;
+    o->m[8] = 1.0f - (xx + yy);
     Matrix33 wi;
     Matrix33 ot;
     wi.m[0] = o->m[0] * b->invInertia[0];

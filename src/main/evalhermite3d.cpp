@@ -426,6 +426,55 @@ static inline int rotDirection(short a, short b, int *dist)
     return (short)(a - b) > 0 ? -1 : 1;
 }
 
+#ifdef NONMATCHING
+// Draft: the cosine and sine retail inlines into matMakeTransYaw (icos's series with this file's own constant copies).
+extern const float D_0047FED4;
+extern const float D_0047FED8;
+extern const float D_0047FEDC;
+extern const float D_0047FEE0;
+
+static inline float cosineOf(int angle)
+{
+    float sign = 1.0f;
+    short a = angle;
+    if ((a ^ (a << 1)) & 0x8000) {
+        sign = -1.0f;
+        a = (a << 17) >> 17;
+    }
+    float x = (float)a * D_0047FED4;
+    float x2 = x * x;
+    float x3 = x * x2;
+    float s = x - x3 * D_0047FED8;
+    float x5 = x3 * x2;
+    s = s + x5 * D_0047FEDC;
+    float x7 = x5 * x2;
+    s = s - x7 * D_0047FEE0;
+    return sign * (1.0f - (s + s) * s);
+}
+
+// 39/89 aligned, same size: retail's frame is 32 bytes (ours 16) with the by-value pos copy at sp+0 and nothing in
+// sp+16..31, as in iatan2 and matMakeYPRScale34_ReallySlow (an unexplained 16-byte slot in this unit's functions);
+// it also numbers the registers differently (cos/sin inlined as in icos, whose own draft has the x2/x3 swap).
+// A rotation by `yaw` about the vertical axis at pos.
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw)
+{
+    float c = cosineOf(yaw);
+    float s = cosineOf(yaw - 0x4000);
+    m->m[0] = c;
+    m->m[4] = c;
+    m->m[8] = 1.0f;
+    m->m[2] = 0.0f;
+    m->m[5] = 0.0f;
+    m->m[6] = 0.0f;
+    m->m[7] = 0.0f;
+    m->m[9] = pos.x;
+    m->m[10] = pos.y;
+    m->m[11] = pos.z;
+    m->m[1] = s;
+    m->m[3] = -s;
+}
+#endif
+
 // Turns angle a towards b by `speed` times their distance, at least lo and at most hi per call (-1 means no limit).
 short lerpShortRot(short a, short b, float speed, float lo, float hi)
 {
