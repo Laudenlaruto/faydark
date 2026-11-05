@@ -21,6 +21,11 @@ Newest first. One entry per working session / scheduled run.
   vector parts after. (3) `cd` in a Bash call moves the working directory for the rest of the session: use paths.
   (4) Adding a method declaration to a class in gameobject.h (`Gold(Point3, char **)`) changes how `peerMsg` compiles
   (symbol-name hashing again): the draft is kept disabled (`#if 0`) in prop.cpp until peerMsg is isolated.
+- Unit main/drawAddToList (new file src/main/drawaddtolist.cpp): `drawRestoreInterrupts` matched first try (SDK DMA
+  channel `chcr` bit 6, handler ids, the two GS/GIF register writes through `volatile` pointers: real MMIO, not a
+  steering trick); `drawListClear`/`drawStart` are drafts (5/23, 17/34: retail's loop keeps the counter in a register
+  and recomputes the record address from it, ours strength-reduces to pointer increments; `drawInit` has the same loop).
+  `gsIntHandler` contains a handwritten `ei`: not expressible without inline asm.
 - Other drafts this run: `GameObject::GameObject(Point3, resourceMap *, char **)` (90/281, 0x464 vs 0x34c bytes) and
   `drawObjectsTask` (229/463) in gameobject.cpp, both with notes. GameObject_2 is `partial`; GameObject stays `wip`
   (44 monster/prop clones depend on `Creature::clone`, which is 306/334 with `wasActive` as a pointer but that type

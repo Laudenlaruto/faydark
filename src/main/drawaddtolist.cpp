@@ -63,16 +63,21 @@ void drawRestoreInterrupts()
 // reduces both addresses to pointer increments and stores the constant 8 after the loop. Index, pointer and while
 // forms of the loop all compile to our version.
 // Points the eight list heads of the current buffer at their first record and empties the lists.
-void drawListClear()
+static inline void initLists(int buf)
 {
-    nmDrawUsed = 0;
     int i;
     for (i = 0; i < 8; i++) {
-        _drawRecord *r = &drawRecords[(writeBuffer << 11) + i];
-        drawHead[writeBuffer][i] = r;
+        _drawRecord *r = &drawRecords[(buf << 11) + i];
+        drawHead[buf][i] = r;
         r->next = 0;
     }
     nmDrawUsed = i;
+}
+
+void drawListClear()
+{
+    nmDrawUsed = 0;
+    initLists(writeBuffer);
 }
 
 // Switches to the other record buffer, clears its lists and starts the DMA with interrupts off.
