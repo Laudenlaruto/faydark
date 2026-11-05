@@ -805,6 +805,48 @@ int segmentLineHit(Point3 *a, Point3 *b, Point3 *dir, Point3 *to, Point3 *from, 
 }
 #endif
 
+#ifdef NONMATCHING
+// 128/138 aligned, same size: only the operand order of the ten `addu` that form &m[i][...] differs (retail adds the
+// scaled index to the matrix pointer, ours the pointer to the index). `float t[4]` before the `nxt` table puts the
+// table copy at sp+16, `s` is one variable for both branches, `m[i][i] - (m[j][j] + m[k][k])` is retail's grouping.
+// The usual rotation-matrix to quaternion conversion (largest diagonal element picks the axis).
+void matToQuaternion(Quat *q, Matrix34 *mat)
+{
+    float t[4];
+    float s;
+    int nxt[3] = {1, 2, 0};
+    float (*m)[3] = (float (*)[3])mat->m;       // rows of three, the translation is the fourth row
+    float trace = m[0][0] + m[1][1] + m[2][2];
+    if (trace > 0.0f) {
+        s = sqrtf(trace + 1.0f);
+        q->w = s * 0.5f;
+        s = 0.5f / s;
+        q->x = (m[1][2] - m[2][1]) * s;
+        q->y = (m[2][0] - m[0][2]) * s;
+        q->z = (m[0][1] - m[1][0]) * s;
+        return;
+    }
+    int i = 0;
+    if (m[0][0] < m[1][1])
+        i = 1;
+    if (m[i][i] < m[2][2])
+        i = 2;
+    int j = nxt[i];
+    int k = nxt[j];
+    s = sqrtf(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
+    t[i] = s * 0.5f;
+    if (s != 0.0f)
+        s = 0.5f / s;
+    t[3] = (m[j][k] - m[k][j]) * s;
+    t[j] = (m[i][j] + m[j][i]) * s;
+    t[k] = (m[i][k] + m[k][i]) * s;
+    q->x = t[0];
+    q->y = t[1];
+    q->z = t[2];
+    q->w = t[3];
+}
+#endif
+
 // Inverts through the 4x4 inverse: the 3x4 matrix is widened with a (0, 0, 0, 1) column.
 void matInvert(Matrix34 *out, Matrix34 *in)
 {
