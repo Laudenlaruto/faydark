@@ -164,6 +164,7 @@ public:
     ListHead f4C;
     unsigned char f50;
     GameObject *clone();
+    int move(Point3 delta);     // 0 free, 1 hit the floor, 2 hit something else
     Projectile(Point3, GameObject *, resourceMap *);
     Projectile();           // not defined; the subclasses' implicit constructors need one
 };
@@ -246,7 +247,7 @@ public:
 
 class AnimatedMissile : public Projectile {
 public:
-    unsigned char f54;
+    char f54;
     int f58;
     int f5C;
     Point3 f60;
@@ -255,6 +256,7 @@ public:
     GameObject *clone();
     void draw(_modelHeader *model, _texture *texture, float scale);
     void msg_collision(GameObject *other);
+    void msg_run();
     AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot, _vagHeader *hit);
 };
 

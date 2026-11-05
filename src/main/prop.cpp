@@ -504,6 +504,42 @@ AnimatedMissile::AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h,
 }
 #endif
 
+void soundPan2D(int voice, Point3 *at, float pan);
+
+#ifdef NONMATCHING
+// 130/134 aligned: the only difference is the argument of the call through vtable slot 0x88. Retail passes none (the
+// slot is Projectile's own virtual returning the hit effect), but the header declares that slot as
+// objectInside(GameObject *) on GameObject, so the call sets $a1 = 0 and the function is 8 bytes longer. A real fix
+// moves objectInside into Trigger and gives Projectile its own slot 0x88 (reshuffles the GameObject vtable declaration).
+// Flies the shot and ends it on impact (f58 = 0 makes it expire at once): `move` says what it hit (1 the floor,
+// 2 something else, which only counts when f54 is set); the hit effect is the one the class names in vtable slot 0x88.
+void AnimatedMissile::msg_run()
+{
+    animAdvanceAnimation(&anim, &pos, 0, 0);
+    f60.z -= 10.0f;
+    int r = move(f60);
+    if (r == 0) {
+    } else if (r == 2 && f54) {
+        f58 = 0;
+        addEffect(objectInside(0), pos);
+        if (f6C)
+            soundPlaySound((_vagHeader *)f6C, &pos, 1.0f, 1.0f, 0.0f);
+    } else if (r == 1) {
+        f58 = 0;
+        float t = worldFindStandHeight(world, pos, 0.0f);
+        if (pos.z < t)
+            pos.z = t;
+        addEffect(objectInside(0), pos);
+        if (f6C)
+            soundPlaySound((_vagHeader *)f6C, &pos, 1.0f, 1.0f, 0.0f);
+    }
+    if (f5C)
+        soundPan2D(f5C, &pos, 1.0f);
+    if (frameNm >= f58 && this)
+        delete this;
+}
+#endif
+
 extern const float D_0047FD38;      // 1 / 60
 extern const float D_0047FD3C;      // 0.001
 extern const float D_0047FD40;      // 27 (gravity)
