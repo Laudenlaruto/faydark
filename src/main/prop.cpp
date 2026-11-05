@@ -506,6 +506,96 @@ AnimatedMissile::AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h,
 
 void soundPan2D(int voice, Point3 *at, float pan);
 
+extern const char D_00462078[];     // "foly_wtrsplash_sml%d.anm"
+extern const float D_0047FCF0;      // 1 / 60
+extern const float D_0047FCF4;      // 0.1
+extern const float D_0047FCF8;      // 0.2
+
+#ifdef NONMATCHING
+// Draft, 159/268 aligned, 0x3C bytes short, same frame: the shape (grid update, water test, back-off loop, splash, box
+// query and overlap tests) is retail's; retail keeps &pos, &delta, &d and 2.0f in registers across the loop (s0, s4, s3,
+// $f22) and ours does not. f50 should be a signed char (lb), see the Projectile class.
+// Moves the shot by delta (a velocity per second) and reports what it ran into: 1 when it ended up under the
+// floor (it is then moved back along its path until it is above it again, and splashes the first time it enters
+// water), plus 2 when it overlaps another object (both get a collision message; the one that fired it is skipped).
+int Projectile::move(Point3 delta)
+{
+    int result = 0;
+    delta.x *= D_0047FCF0;
+    delta.y *= D_0047FCF0;
+    delta.z *= D_0047FCF0;
+    pos.x += delta.x;
+    pos.y += delta.y;
+    pos.z += delta.z;
+    objectUpdateInGrid(this);
+    int below = pos.z < worldFindHeight(world, pos, radius);
+    if (below) {
+        float step = D_0047FCF4;
+        float t = step;
+        Point3 back;
+        result = 1;
+        do {
+            Point3 d;
+            d.x = delta.x * t;
+            d.y = delta.y * t;
+            d.z = delta.z * t;
+            back.x = pos.x - d.x;
+            back.y = pos.y - d.y;
+            back.z = pos.z - d.z;
+            int above = worldFindHeight(world, back, radius) <= back.z;
+            if (above)
+                break;
+            t += step;
+        } while (t < 2.0f);
+        pos = back;
+        if (!f50) {
+            if (worldCheckForWater(world, pos, 12.0f, 0)) {
+                f50 = 1;
+                seed = seed * 0x19660D + 0x3C6EF35F;
+                char name[0x50];
+                sprintf(name, D_00462078, 1, seed);
+                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, D_0047FCF8);
+                worldPerturbWater(world, pos, 700.0f, 24.0f);
+            }
+        }
+    }
+    Point3 lo;
+    Point3 hi;
+    lo.x = pos.x - radius;
+    lo.y = pos.y - radius;
+    lo.z = pos.z;
+    hi.x = pos.x + radius;
+    hi.y = pos.y + radius;
+    hi.z = pos.z + 12.0f;
+    GameObject *owner = 0;
+    if (f4C.first)
+        owner = (GameObject *)f4C.first->object;
+    GameObject *found[256];
+    objectFindInBox(lo, hi, found, 256);
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (o->flags & 0x201)
+            continue;
+        if (o == this || o == owner)
+            continue;
+        if (o->pos.z + o->height < pos.z)
+            continue;
+        if (pos.z + height < o->pos.z)
+            continue;
+        Point3 diff;
+        diff.x = pos.x - o->pos.x;
+        diff.y = pos.y - o->pos.y;
+        float reach = radius + o->radius;
+        if (diff.x * diff.x + diff.y * diff.y < reach * reach) {
+            result |= 2;
+            o->msg_collision(this);
+            msg_collision(o);
+        }
+    }
+    return result;
+}
+#endif
+
 #ifdef NONMATCHING
 // 130/134 aligned: the only difference is the argument of the call through vtable slot 0x88. Retail passes none (the
 // slot is Projectile's own virtual returning the hit effect), but the header declares that slot as
