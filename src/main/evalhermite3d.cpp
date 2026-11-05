@@ -62,13 +62,17 @@ void evalHermite3D(float t, Point3 *p0, Point3 *p1, Point3 *m0, Point3 *m1, Poin
     float h1 = t3 * -2.0f + t2 * 3.0f;
     float h2 = t3 - 2.0f * t2 + t;
     float h3 = t3 - t2;
-    Point3 a(p0->x * h0, p0->y * h0, p0->z * h0);
-    Point3 b(p1->x * h1, p1->y * h1, p1->z * h1);
-    Point3 c(m0->x * h2, m0->y * h2, m0->z * h2);
-    Point3 d(m1->x * h3, m1->y * h3, m1->z * h3);
+    float az = p0->z * h0, ay = p0->y * h0, ax = p0->x * h0;
+    Point3 a(ax, ay, az);
+    float bz = p1->z * h1, by = p1->y * h1, bx = p1->x * h1;
+    Point3 b(bx, by, bz);
+    float cz = m0->z * h2, cy = m0->y * h2, cx = m0->x * h2;
+    Point3 c(cx, cy, cz);
+    float dz = m1->z * h3, dy = m1->y * h3, dx = m1->x * h3;
+    Point3 d(dx, dy, dz);
+    out->z = a.z + b.z + c.z + d.z;
     out->x = a.x + b.x + c.x + d.x;
     out->y = a.y + b.y + c.y + d.y;
-    out->z = a.z + b.z + c.z + d.z;
 }
 #endif
 
