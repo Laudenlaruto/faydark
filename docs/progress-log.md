@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-05 (run 28): GameObject network lobby draft, clone/alias-set finding (no new matches)
+- Unit main/GameObject (candidates: all 28 `build/candidates/matched` files were already integrated; no leftovers
+  needed). `netStartNetworkGameInit` drafted (415/433 aligned, same size, NONMATCHING; `src/perm/` hint added): the
+  `PlayerGold` locals run an inline `InvSlot` constructor (3 pages x 64 slots clearing -1/0 shorts: retail's loops
+  come out exactly), so `net.h` now has `InvSlot` and `PlayerGold` with the real field offsets (the pages start at
+  0x148 with the used-count at the end of each, `prop.cpp` still reads the same offset), `LaunchPeer`/`LaunchInfo`
+  got their address/word/button fields. What is left is the load order of the per-peer address copy.
+- Lessons: (1) `flags & 1` on an `unsigned char` field gives an extra `andi 0xff` (C++ folds `(x & 1) != 0` to a
+  bool); declaring the field plain `char` (still `lbu` in this compiler) removes it. (2) A block copy loop from a
+  global with retail's unfolded `addiu v1,v1,0x34` needs a local pointer first (`int *cfg = (int *)&MC_GameConfig;`
+  then `cfg[13 + i]`). (3) `if (isModem) x = 0x200; else x = 0x514;` keeps retail's branches; the ternary or a default
+  plus override gives `movz`. (4) The `clone()` copy schedule is decided by the loads that may not move above earlier
+  stores (alias sets): making `Creature::routeSideFlag` (0x2E0) a pointer reproduces retail's order for 0x2E0..0x2EC
+  and a pointer `wasActive` improves 0xEC..0x100, so the real types of those fields are probably pointers of some kind
+  (the flag-like use is not plausible; the header keeps ints). This is what blocks `Creature::clone` and the ~40
+  monster clones (`Cat::clone` is 320/351, only the Creature part differs; draft added with the numbers).
+- Near misses re-checked: `objectRadialDamage` (mul/add order), `objectIterateRunLists`/`objectIterateGrid` (loop
+  variable lands in v0 + move instead of v1; rasolve says not allocation only), `netInit` (382/391, rasolve: none).
+
 ## 2026-11-05 (run 27): evalHermite3D opened, 26 matched (1225 listed)
 - Unit main/evalHermite3D (src/main/evalhermite3d.cpp, declarations in math3d.h): 14 -> 40 of 71 matched (also
   `boxTransform`, which shares an inline `transformPoint` with `matTransform(Matrix34)`; `colorScale` is a 56/98 draft:
