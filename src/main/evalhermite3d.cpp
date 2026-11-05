@@ -89,12 +89,17 @@ Point3 *matTransform(Point3 *out, Matrix33 *m, Point3 *in)
     return out;
 }
 
-Point3 *matTransform(Point3 *out, Matrix34 *m, Point3 *in)
+static inline void transformPoint(Point3 *out, Matrix34 *m, Point3 *in)
 {
     Point3 t = *in;
     out->x = m->m[0] * t.x + m->m[3] * t.y + m->m[6] * t.z + m->m[9];
     out->y = m->m[1] * t.x + m->m[4] * t.y + m->m[7] * t.z + m->m[10];
     out->z = m->m[2] * t.x + m->m[5] * t.y + m->m[8] * t.z + m->m[11];
+}
+
+Point3 *matTransform(Point3 *out, Matrix34 *m, Point3 *in)
+{
+    transformPoint(out, m, in);
     return out;
 }
 
@@ -586,3 +591,26 @@ void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitc
     m->m[8] *= scale;
 }
 #endif
+
+// The box that bounds the transformed corners (the corners are transformed in place, then each axis is put back in
+// min/max order).
+void boxTransform(Box *b, Matrix34 *m)
+{
+    transformPoint(&b->min, m, &b->min);
+    transformPoint(&b->max, m, &b->max);
+    if (b->max.x < b->min.x) {
+        float t = b->min.x;
+        b->min.x = b->max.x;
+        b->max.x = t;
+    }
+    if (b->max.y < b->min.y) {
+        float t = b->min.y;
+        b->min.y = b->max.y;
+        b->max.y = t;
+    }
+    if (b->max.z < b->min.z) {
+        float t = b->min.z;
+        b->min.z = b->max.z;
+        b->max.z = t;
+    }
+}
