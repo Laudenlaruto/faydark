@@ -45,4 +45,4 @@ struct AnimationState8 : AnimationState {
 struct Point2;
 struct Point3;
 // Advances the animation by one frame, moving *pos (and *vel, *turn when given) by what it carries.
-void animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *turn);
+int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *turn);

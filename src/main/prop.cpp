@@ -34,8 +34,6 @@ Gold::Gold(Point3 pos, int amt) : GameObject(pos, 0, 0)
     objectAddToRunList(this);
 }
 
-#ifdef NONMATCHING
-// 35/38: retail loads the animation status into v1 (ours v0), so `f4C = 1` must get v0 before the load.
 // Plays the drop sound on the frame the coin hits the floor, advances its animation and takes it off the run list
 // when the animation has finished.
 void Gold::msg_run()
@@ -50,7 +48,6 @@ void Gold::msg_run()
         objectRemoveFromRunList(this);
     }
 }
-#endif
 
 // Case-insensitive match of `b` against the start of `a` (stops at the end of b): 0 when equal so far, 1 otherwise.
 int strticmp(const char *a, const char *b)
