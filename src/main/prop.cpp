@@ -553,7 +553,7 @@ int Projectile::move(Point3 delta)
                 f50 = 1;
                 seed = seed * 0x19660D + 0x3C6EF35F;
                 char name[0x50];
-                sprintf(name, D_00462078, 1, seed);
+                sprintf(name, D_00462078, 1);
                 soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, D_0047FCF8);
                 worldPerturbWater(world, pos, 700.0f, 24.0f);
             }

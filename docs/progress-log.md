@@ -2,7 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-05 (run 26): GameObject / GameObject_2 / Prop drafts, 1196 listed (no new matches)
+## 2026-11-05 (run 26): GameObject / GameObject_2 / Prop drafts, 1199 listed (+3)
+- Matched: `Creature::Creature(Point3, short, resourceMap *, float, char **)` (211/213 for several runs; a `PERM_LINESWAP`
+  hint over the six statements `home = p` .. `spells.first = 0` found the order heading, spells.first, flags |= 0x20,
+  damageTaken, speedScale, fE4 in the first iteration, where the whole-function permuter had run 7 minutes without it)
+  and both `PhProp::PhProp(..., item::description *, float)` constructors that play a drop sound (the `sprintf` of the
+  sound name takes ONE argument: the extra literal `3` we passed made GCC load the divisor 3 twice; retail's `$a3 = 3` is
+  only the register the divisor happened to get).
+- Lessons: (1) a near miss that is only a store/statement order inside one straight-line block is cheap with a
+  `PERM_LINESWAP(...)` hint over that block (write src/perm/<mangled>.cpp, run tools/permute.py, minimize_perm.py).
+  (2) When retail has the same constant in a register that we load twice, look for an argument we pass that the callee
+  (format string) does not take. The hint file of a matched function should be deleted, but the agent cannot delete
+  files: src/perm/__8CreatureG6Point3sPQ210GameObject11resourceMapfPPc.cpp is now stale.
 - All 38 n8n candidates were already listed; the farm's `clean` results are either already applied or fake
   (`creatureBossHPScale`: a dead `do {} while (scale = 0)`; `AnimatedMissile::msg_collision`: a `!= 0` temporary).
   The upstream C of the not-yet-done units is mostly overlay code (`ovl_ntgui2_*`) or minified helpers, and the one

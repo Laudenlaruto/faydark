@@ -426,6 +426,22 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   struct at 0x130; GCC folds field offsets into the symbol (`player+8`) when the same element is addressed through
   separate fields instead.
 
+## More matching notes (run 26)
+
+- **A constant that retail keeps in one register and we load twice** (`li a3,3` used as the `divu` divisor *and* as an
+  outgoing argument): check whether the call really takes that argument. `sprintf(name, fmt, n % 3 + 1, 3)` with a
+  one-`%d` format loads the 3 twice; `sprintf(name, fmt, n % 3 + 1)` leaves the divisor in `$a3` and matches (the
+  two PhProp constructors). The same goes for a value in `$a3` after a `jal` whose delay slot stores it (the new
+  seed in Projectile::move): it is a leftover register, not an argument.
+- **A same-size near miss that differs only in the order of a few stores** in one straight-line stretch (Creature
+  constructor: heading, spells, flags, damageTaken, speedScale, fE4) is found at once by a `PERM_LINESWAP` hint over
+  that stretch, although the unhinted whole-function permuter ran 7 minutes without a result.
+- `Projectile::move`, `GameObject::genericMove`: reaching `pos`/`delta` through `Point3 *` locals improves the
+  alignment (160 -> 175/268) but enlarges the frame by 16 bytes; retail's frame has no slot for them.
+- Slot 0x88 of the vtable is a per-class virtual (Trigger::objectInside(GameObject *), Projectile's hit-effect getter
+  without argument); the shared declaration on GameObject forces an `$a1` that retail does not set
+  (AnimatedMissile::msg_run, 130/134 aligned).
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
