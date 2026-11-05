@@ -761,6 +761,50 @@ float rayHit(Point3 *p, Point3 *dir, Point3 *c, Point3 *n)
 }
 #endif
 
+extern const float D_0047FECC;      // smallest positive divisor
+extern const float D_0047FED0;      // largest negative divisor
+
+#ifdef NONMATCHING
+// Draft from the asm, 40/135 aligned and 28 bytes short (0x218 vs 0x234): the logic is retail's (the Point3
+// constructor locals d, w, e take their stack slots); retail also writes w and e through a pointer register and reloads d
+// from the stack for the second dot product (so the stores may alias), as in rayHit's by-pointer fill.
+// Does the segment from..to, which must be moving against `dir`, cross the plane through `a` with
+// the normal `dir` inside the span a..b (with a quarter unit to spare)? `hit` gets the crossing point.
+int segmentLineHit(Point3 *a, Point3 *b, Point3 *dir, Point3 *to, Point3 *from, Point3 *hit)
+{
+    Point3 d(to->x - from->x, to->y - from->y, to->z - from->z);
+    if (d.x * dir->x + d.y * dir->y + d.z * dir->z >= 0.0f)
+        return 0;
+    Point3 w(a->x - from->x, a->y - from->y, a->z - from->z);
+    float den = d.x * dir->x + d.y * dir->y + d.z * dir->z;
+    float num = w.x * dir->x + w.y * dir->y + w.z * dir->z;
+    if (den > 0.0f) {
+        if (den < D_0047FECC)
+            den = D_0047FECC;
+    }
+    if (den < 0.0f) {
+        if (den > D_0047FED0)
+            den = D_0047FED0;
+    }
+    float t = num / den;
+    if (t < 0.0f || t > 1.0f)
+        return 0;
+    hit->x = from->x + d.x * t;
+    hit->y = from->y + d.y * t;
+    hit->z = from->z + d.z * t;
+    Point3 e(a->x - b->x, a->y - b->y, a->z - b->z);
+    float len = sqrtf(e.x * e.x + e.y * e.y + e.z * e.z);
+    float inv = 1.0f / len;
+    e.x *= inv;
+    e.y *= inv;
+    e.z *= inv;
+    float along = e.x * (hit->x - b->x) + e.y * (hit->y - b->y) + e.z * (hit->z - b->z);
+    if (along < -0.25f)
+        return 0;
+    return len + 0.25f < along;
+}
+#endif
+
 // Inverts through the 4x4 inverse: the 3x4 matrix is widened with a (0, 0, 0, 1) column.
 void matInvert(Matrix34 *out, Matrix34 *in)
 {
