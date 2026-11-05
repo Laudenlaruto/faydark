@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-05 (run 29): Prop and evalHermite3D, 11 matches
+- Candidates (`build/candidates/matched`): all 38 were already integrated. GameObject unit: no tractable work left (the
+  ~40 monster clones all wait for `Creature::clone`; `long` for chunkSet/createdFrame/f0FC is 8 bytes here, so it is not
+  the missing type either; `netBlankController*` reorderings did not help), left `wip` only because those clones have no
+  draft yet.
+- Unit main/Prop: `Gold::msg_run` (callee `animAdvanceAnimation` returns `int`: it tail-calls `animAdvanceAnimationTime`;
+  declaring it `void` moved the status load from v1 to v0 — check the return type of callees whose body is a bare `j`),
+  `playerMaybeGetItem` (farm hint: write the comparison as `maxWeight >= weight + carried`, which turned the address
+  computation order), nothing else. `PhProp::initStuff` is 155/157 with `f23C = -0.1f` / `-0.4f` written as float
+  literals (retail loads them from the shared pool at 0x47FD60/64 with gp-relative `lwc1`; the build reports 3 differing
+  bytes because our `.lit4` constants are not placed at those addresses, and with `extern const float` the compiler
+  merges the two arms): tooling gap, kept NONMATCHING with the numbers. Farm "clean" results for `Player1::Player1`,
+  `AnimatedMissile::msg_collision`, `Prop::msg_load`, `creatureBossHPScale` contain dummy variables/`do {} while`
+  (fake) and `netSendPacket`'s no longer applies (4 bytes smaller than retail); not applied.
+- Unit main/evalHermite3D: `matMakeViewMatrix`, `matMakeCharViewMatrix`, `matMakeWorldViewMatrix` (compute
+  `w = a * near / (far - near)` before `z = d1 - a / (far - near)`; the depth terms of the char/world versions are
+  scaled by 16 and 2^46), `lerpShortRot` (inlines `fastestRotDirection`: a `static inline` copy `rotDirection`, product
+  written `(int)step * dir`), `quatToMat` (Matrix33 and Matrix34) and `quatToVUMat` (new `VUMatrix34` in math3d.h),
+  `quatNormalize` (moved from stubs18.cpp; scaled in the order w, x, y, z).
+- Lessons: (1) a quaternion-to-matrix product list declared in the textbook order (wx wy wz, xx xy xz, yy yz zz) is
+  scheduled exactly like retail's, where every other order failed (it also fixed the previously stuck 43/50 draft).
+  (2) For a run of in-place `*=` on struct members the emitted store order is the source order rotated by one (the last
+  statement is emitted first): to get z, w, x, y write w, x, y, z. (3) Drafts left: `evalHermite3D` (retail keeps four
+  16-byte stack Point3 products and `mov.s` copies, 0xE4 vs 0x130 bytes), `icos`/`isin` (x2/x3 swap, rasolve partial),
+  `iatan2` and `matMakeYPRScale34_ReallySlow` (retail frame has 16 more bytes: an unused 16-byte local, as in
+  `iatan2`), `quatTransform` (two inlined `quatMul`).
+- Stale perm hints I could not delete (no `rm` here): `src/perm/quatToMat__FP8Matrix33P4Quat.cpp` and
+  `src/perm/matMakeViewMatrix__FP8Matrix44fffffff.cpp` (both functions match now).
+
 ## 2026-11-05 (run 28): GameObject network lobby draft, clone/alias-set finding (no new matches)
 - Unit main/GameObject (candidates: all 28 `build/candidates/matched` files were already integrated; no leftovers
   needed). `netStartNetworkGameInit` drafted (415/433 aligned, same size, NONMATCHING; `src/perm/` hint added): the
