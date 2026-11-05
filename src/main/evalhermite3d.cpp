@@ -371,3 +371,84 @@ Quat *quatMul(Quat *out, Quat *a, Quat *b)
     *out = r;
     return out;
 }
+
+#ifdef NONMATCHING
+// 43/50 aligned, same size: retail issues y*zs before w*xs and x*ys, and the order of the last adds and stores follows;
+// the order of the product declarations did not move it (other orders gave 20-25/50).
+// Rotation matrix of a quaternion (not required to be unit length: it is scaled by 2 / |q|^2).
+void quatToMat(Matrix33 *m, Quat *q)
+{
+    float x = q->x;
+    float y = q->y;
+    float z = q->z;
+    float w = q->w;
+    float s = 2.0f / (x * x + y * y + z * z + w * w);
+    float xs = x * s;
+    float ys = y * s;
+    float zs = z * s;
+    float xx = x * xs;
+    float yy = y * ys;
+    float zz = z * zs;
+    float xy = x * ys;
+    float xz = x * zs;
+    float yz = y * zs;
+    float wx = w * xs;
+    float wy = w * ys;
+    float wz = w * zs;
+    m->m[0] = 1.0f - (yy + zz);
+    m->m[1] = xy + wz;
+    m->m[2] = xz - wy;
+    m->m[3] = xy - wz;
+    m->m[4] = 1.0f - (xx + zz);
+    m->m[5] = yz + wx;
+    m->m[6] = xz + wy;
+    m->m[7] = yz - wx;
+    m->m[8] = 1.0f - (xx + yy);
+}
+#endif
+
+// Quaternion of a rotation by `angle` (65536 = a full turn) round the axis (x, y, z), which need not be unit length.
+void makeQuaternion(Quat *q, short angle, float x, float y, float z)
+{
+    float inv = 1.0f / sqrtf(x * x + y * y + z * z);
+    int half = angle >> 1;
+    float c = icos(half);
+    float s = isin(half);
+    q->w = c;
+    s = s * inv;
+    q->x = s * x;
+    q->y = s * y;
+    q->z = s * z;
+}
+
+extern short noiseTable[256];
+
+// One-dimensional value noise: x has four fractional bits; the table entries are interpolated linearly.
+static inline float noiseAt(int x)
+{
+    float f = (float)(x & 15) * (1.0f / 16.0f);
+    int i = x >> 4;
+    float a = noiseTable[i & 255];
+    float b = noiseTable[(i + 1) & 255];
+    return (a * (1.0f - f) + b * f) * (1.0f / 32768.0f);
+}
+
+float ef1Noise(int x)
+{
+    return noiseAt(x);
+}
+
+#ifdef NONMATCHING
+// 79/92 aligned: the three inlined noise lookups are retail's; retail writes the result straight into the return
+// buffer, we build it in a local and copy it out (+0x20 bytes). A Point3 returned by value is copied here even from a
+// single named local.
+// Three noise samples along a line: x, x + step and x + 2 * step.
+Point3 ef1Noisev(int x, int step)
+{
+    Point3 r;
+    r.x = noiseAt(x);
+    r.y = noiseAt(x + step);
+    r.z = noiseAt(x + step + step);
+    return r;
+}
+#endif
