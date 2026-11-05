@@ -29,6 +29,8 @@ Matrix44 *matMul(Matrix44 *out, Matrix34 *a, Matrix44 *b);
 void matTrans(Matrix34 *a, float x, float y, float z);
 void matTrans(Matrix44 *a, float x, float y, float z);
 Matrix33 *matTranspose(Matrix33 *out, Matrix33 *m);
+void matInvert(Matrix44 *out, Matrix44 *in);
+void matInvert(Matrix34 *out, Matrix34 *in);
 float distanceToPlane(Point3 *a, Point3 *b, Point3 *c);
 Point3 *matUntransform(Point3 *out, Matrix33 *m, Point3 *in);
 Point3 *matTransform(Point3 *out, Matrix33 *m, Point3 *in);

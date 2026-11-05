@@ -452,3 +452,53 @@ Point3 ef1Noisev(int x, int step)
     return r;
 }
 #endif
+
+extern const float D_0047FEC4;      // below this the ray is treated as parallel
+extern const float D_0047FEC8;      // the (large) result used then
+
+#ifdef NONMATCHING
+// 47/71 aligned: the logic, the by-pointer fill of v and the copy w are retail's; retail numbers the float registers one
+// lower from the dir loads on (the zero constant lands in $f5 and t in $f4, ours $f10 and $f5) and branches over
+// the else path with a plain bc1f instead of the likely form.
+// Distance along the ray (origin p, direction dir) to the plane through c with the normal n, scaled by the cosine
+// term; -1 when the ray is moving away from the plane or starts behind it.
+float rayHit(Point3 *p, Point3 *dir, Point3 *c, Point3 *n)
+{
+    float facing = dir->x * n->x + dir->y * n->y + dir->z * n->z;
+    float t = n->x * (p->x - c->x) + n->y * (p->y - c->y) + n->z * (p->z - c->z);
+    if (facing >= 0.0f || t < 0.0f)
+        return -1.0f;
+    Point3 w;
+    Point3 v;
+    Point3 *pv = &v;
+    pv->x = n->x * t;
+    v.y = n->y * t;
+    v.z = n->z * t;
+    w = v;
+    float k = -(w.x * dir->x + w.y * dir->y + w.z * dir->z);
+    if (fabsf(k) > D_0047FEC4)
+        return t * (t / k);
+    return t * (t * D_0047FEC8);
+}
+#endif
+
+// Inverts through the 4x4 inverse: the 3x4 matrix is widened with a (0, 0, 0, 1) column.
+void matInvert(Matrix34 *out, Matrix34 *in)
+{
+    Matrix44 t;
+    for (int i = 0; i < 4; i++) {
+        t.m[i * 4] = in->m[i * 3];
+        t.m[i * 4 + 1] = in->m[i * 3 + 1];
+        t.m[i * 4 + 2] = in->m[i * 3 + 2];
+    }
+    t.m[3] = 0.0f;
+    t.m[15] = 1.0f;
+    t.m[7] = 0.0f;
+    t.m[11] = 0.0f;
+    matInvert(&t, &t);
+    for (int i = 0; i < 4; i++) {
+        out->m[i * 3] = t.m[i * 4];
+        out->m[i * 3 + 1] = t.m[i * 4 + 1];
+        out->m[i * 3 + 2] = t.m[i * 4 + 2];
+    }
+}
