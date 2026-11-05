@@ -48,9 +48,11 @@ float evalHermite(float t, float p0, float p1, float m0, float m1)
 }
 
 #ifdef NONMATCHING
-// Draft, 0xE4 bytes against retail's 0x130: retail keeps each of the four products (p0, p1, m0, m1 times the basis
+// Draft, 0x134 bytes against retail's 0x130: retail keeps each of the four products (p0, p1, m0, m1 times the basis
 // values) in a 16-byte stack Point3 and accumulates the sum from copies of the registers (mov.s); written with
-// plain locals or with an inline `Point3 scaledPoint(Point3 *, float)` it comes out 0xE4 / 0x1A4 bytes.
+// plain locals or with an inline `Point3 scaledPoint(Point3 *, float)` it comes out 0xE4 / 0x1A4 bytes, but with the
+// Point3(x, y, z) constructor (item.h) the locals take the stack slots and the mov.s copies like retail's. What is left
+// is the order: retail loads each point z, y, x (ours x, y, z), and stores only d.x of the fourth product.
 // Cubic Hermite spline point: the basis of evalHermite applied to each coordinate of the end points and tangents.
 void evalHermite3D(float t, Point3 *p0, Point3 *p1, Point3 *m0, Point3 *m1, Point3 *out)
 {
@@ -60,22 +62,35 @@ void evalHermite3D(float t, Point3 *p0, Point3 *p1, Point3 *m0, Point3 *m1, Poin
     float h1 = t3 * -2.0f + t2 * 3.0f;
     float h2 = t3 - 2.0f * t2 + t;
     float h3 = t3 - t2;
-    Point3 a, b, c, d;
-    a.z = p0->z * h0;
-    a.y = p0->y * h0;
-    a.x = p0->x * h0;
-    b.z = p1->z * h1;
-    b.x = p1->x * h1;
-    b.y = p1->y * h1;
-    c.z = m0->z * h2;
-    c.x = m0->x * h2;
-    c.y = m0->y * h2;
-    d.x = m1->x * h3;
-    d.y = m1->y * h3;
-    d.z = m1->z * h3;
+    Point3 a(p0->x * h0, p0->y * h0, p0->z * h0);
+    Point3 b(p1->x * h1, p1->y * h1, p1->z * h1);
+    Point3 c(m0->x * h2, m0->y * h2, m0->z * h2);
+    Point3 d(m1->x * h3, m1->y * h3, m1->z * h3);
     out->x = a.x + b.x + c.x + d.x;
     out->y = a.y + b.y + c.y + d.y;
     out->z = a.z + b.z + c.z + d.z;
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft (0x140 bytes against retail's 0x13c), same shape as evalHermite3D: the derivative of the Hermite spline, each
+// product kept in a Point3 local built with the constructor.
+void evalHermite3DDYDX(float t, Point3 *p0, Point3 *p1, Point3 *m0, Point3 *m1, Point3 *out)
+{
+    float t2 = t * t;
+    float s = t * 6.0f;
+    float t3 = t2 * 3.0f;
+    float h0 = t2 * 6.0f - s;
+    Point3 a(p0->x * h0, p0->y * h0, p0->z * h0);
+    float h1 = t2 * -6.0f + s;
+    Point3 b(p1->x * h1, p1->y * h1, p1->z * h1);
+    float h2 = t3 - t * 4.0f + 1.0f;
+    Point3 c(m0->x * h2, m0->y * h2, m0->z * h2);
+    float h3 = t3 - 2.0f * t;
+    Point3 d(m1->x * h3, m1->y * h3, m1->z * h3);
+    out->z = a.z + b.z + c.z + d.z;
+    out->x = a.x + b.x + c.x + d.x;
+    out->y = a.y + b.y + c.y + d.y;
 }
 #endif
 
