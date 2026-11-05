@@ -91,7 +91,7 @@ void lightVU0StoppedProcessing();
 extern Point3 charDirectDir;
 extern Point3 charDirectDir2;
 extern Matrix34 worldCameraMatrix;
-void matTransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
+Point3 *matTransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
 void transformSceneLightTask();
 extern short charAmbient[4];
 extern short charDirect[4];

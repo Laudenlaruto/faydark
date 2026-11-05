@@ -32,3 +32,81 @@ void matConvertToGL(float *out, Matrix33 *m, Point3 *p)
     out[11] = 0.0f;
     out[15] = 1.0f;
 }
+
+// Cubic Hermite basis: t in [0, 1], end points p0/p1 and tangents m0/m1.
+float evalHermite(float t, float p0, float p1, float m0, float m1)
+{
+    float t2 = t * t;
+    float t3 = t2 * t;
+    float t23 = t2 * 3.0f;
+    return (2.0f * t3 - t23) * p0 + p0 + (t3 * -2.0f + t23) * p1 + (t3 - 2.0f * t2 + t) * m0 + (t3 - t2) * m1;
+}
+
+// out = a * b (row vectors times columns; the result is built aside so that out may be a or b).
+Matrix33 *matMul(Matrix33 *out, Matrix33 *a, Matrix33 *b)
+{
+    Matrix33 r;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++)
+            r.m[i * 3 + j] = a->m[i * 3] * b->m[j] + a->m[i * 3 + 1] * b->m[j + 3] + a->m[i * 3 + 2] * b->m[j + 6];
+    }
+    *out = r;
+    return out;
+}
+
+Matrix33 *matTranspose(Matrix33 *out, Matrix33 *m)
+{
+    Matrix33 r;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++)
+            r.m[i * 3 + j] = m->m[j * 3 + i];
+    }
+    *out = r;
+    return out;
+}
+
+// The vector is copied first, so that out may alias it.
+Point3 *matUntransform(Point3 *out, Matrix33 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[1] * t.y + m->m[2] * t.z;
+    out->y = m->m[3] * t.x + m->m[4] * t.y + m->m[5] * t.z;
+    out->z = m->m[6] * t.x + m->m[7] * t.y + m->m[8] * t.z;
+    return out;
+}
+
+Point3 *matTransform(Point3 *out, Matrix33 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[3] * t.y + m->m[6] * t.z;
+    out->y = m->m[1] * t.x + m->m[4] * t.y + m->m[7] * t.z;
+    out->z = m->m[2] * t.x + m->m[5] * t.y + m->m[8] * t.z;
+    return out;
+}
+
+Point3 *matTransform(Point3 *out, Matrix34 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[3] * t.y + m->m[6] * t.z + m->m[9];
+    out->y = m->m[1] * t.x + m->m[4] * t.y + m->m[7] * t.z + m->m[10];
+    out->z = m->m[2] * t.x + m->m[5] * t.y + m->m[8] * t.z + m->m[11];
+    return out;
+}
+
+Point3 *matTransform34Vec(Point3 *out, Matrix34 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[3] * t.y + m->m[6] * t.z;
+    out->y = m->m[1] * t.x + m->m[4] * t.y + m->m[7] * t.z;
+    out->z = m->m[2] * t.x + m->m[5] * t.y + m->m[8] * t.z;
+    return out;
+}
+
+Point3 *matUntransform34Vec(Point3 *out, Matrix34 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[1] * t.y + m->m[2] * t.z;
+    out->y = m->m[3] * t.x + m->m[4] * t.y + m->m[5] * t.z;
+    out->z = m->m[6] * t.x + m->m[7] * t.y + m->m[8] * t.z;
+    return out;
+}

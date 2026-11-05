@@ -977,6 +977,14 @@ coreInterfaceFlare__Fi                        src/main/startnewworld.cpp
 plotRouteTask__Fv                             src/main/startnewworld.cpp
 distanceToPlane__FP6Point3N20                 src/main/evalhermite3d.cpp
 matConvertToGL__FPfP8Matrix33P6Point3         src/main/evalhermite3d.cpp
+evalHermite__Ffffff                           src/main/evalhermite3d.cpp
+matMul__FP8Matrix33N20                        src/main/evalhermite3d.cpp
+matTranspose__FP8Matrix33T0                   src/main/evalhermite3d.cpp
+matUntransform__FP6Point3P8Matrix33T0         src/main/evalhermite3d.cpp
+matTransform__FP6Point3P8Matrix33T0           src/main/evalhermite3d.cpp
+matTransform__FP6Point3P8Matrix34T0           src/main/evalhermite3d.cpp
+matTransform34Vec__FP6Point3P8Matrix34T0      src/main/evalhermite3d.cpp
+matUntransform34Vec__FP6Point3P8Matrix34T0    src/main/evalhermite3d.cpp
 fontStringSize__FP4FontPci                    src/main/fontstringsize.cpp
 fontStringSizeu__FP4FontPUsi                  src/main/fontstringsize.cpp
 fontPrintu__FiiPUsi                           src/main/fontstringsize.cpp

@@ -435,9 +435,12 @@ struct ParticleDef;
 extern ParticleDef fxDust;
 extern ParticleDef slamParticle asm("slamParticle_004E20D0");  // static in the unit; its initialiser is not decompiled yet
 struct Matrix33;
+#ifndef MATRIX34_DEFINED
+#define MATRIX34_DEFINED
 struct Matrix34 {
     float m[12];
 };
+#endif
 struct FxCreatureState;
 struct _drawRecord;
 extern _texture *haloTexture1;

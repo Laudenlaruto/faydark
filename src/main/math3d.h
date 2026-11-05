@@ -8,8 +8,27 @@ struct Matrix33 {
     float m[9];
 };
 
+// Rotation (nine floats, row by row) followed by the translation; also declared in creature.h.
+#ifndef MATRIX34_DEFINED
+#define MATRIX34_DEFINED
+struct Matrix34 {
+    float m[12];
+};
+#endif
+
+struct Matrix44 {
+    float m[16];
+};
+
+float evalHermite(float t, float p0, float p1, float m0, float m1);
+Matrix33 *matMul(Matrix33 *out, Matrix33 *a, Matrix33 *b);
+Matrix33 *matTranspose(Matrix33 *out, Matrix33 *m);
 float distanceToPlane(Point3 *a, Point3 *b, Point3 *c);
-void matUntransform(Point3 *out, Matrix33 *m, Point3 *in);
+Point3 *matUntransform(Point3 *out, Matrix33 *m, Point3 *in);
+Point3 *matTransform(Point3 *out, Matrix33 *m, Point3 *in);
+Point3 *matTransform(Point3 *out, Matrix34 *m, Point3 *in);
+Point3 *matTransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
+Point3 *matUntransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
 void matConvertToGL(float *out, Matrix33 *m, Point3 *p);
 
 #endif
