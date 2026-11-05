@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-05 (run 27): evalHermite3D opened, 25 matched (1224 listed)
+- Unit main/evalHermite3D (src/main/evalhermite3d.cpp, declarations in math3d.h): 14 -> 39 of 71 matched. New:
+  `evalHermite`, `matMul` (33/34/44, 34x33 and 44x34), `matTranspose`, `matUntransform`/`matTransform` (33, 34, 34Vec,
+  44), `matTrans` (34/44), `distanceToPlane2`, `lilog2`, `matMakeTrans`, `fastestRotDirection`, `boxIntersects(Box, Box)`,
+  `quatMul`, `makeQuaternion`, `ef1Noise`, `matInvert(Matrix34)`.
+- Drafts (NONMATCHING, reasons in the file): `matMakeViewMatrix` 22/28, `iatan2` (frame 16 bytes short), `icos`/`isin`
+  (series is right; retail uses $f1 for x*x and $f2 for x^3), `quatToMat` 43/50, `ef1Noisev` 79/92 (a `Point3` returned
+  by value is built in a local and copied; retail writes into the return buffer), `rayHit` 47/71, `matRot(Matrix33)`
+  47/132, `matMakeYPRScale34_ReallySlow` 61/84.
+- Lessons: (1) upstream's C is useless for these (placeholder code) but the retail asm of math code is regular: look at
+  which loop counters survive after a loop. `matMul(Matrix34..)`'s translation row is the same expression with the loop
+  variable `i` left at 3 (declare `int i, j` outside both loops and index with `i * 3`), the last term a literal
+  `b->m[j + 9]`. (2) Operand order of a commutative product follows the source (`b->w * a->x` vs `a->x * b->w` decided
+  the last 3 instructions of `quatMul`), and a whole `quatMul` went from 15/52 to 49/52 by writing `w` first and the
+  vector parts after. (3) `cd` in a Bash call moves the working directory for the rest of the session: use paths.
+  (4) Adding a method declaration to a class in gameobject.h (`Gold(Point3, char **)`) changes how `peerMsg` compiles
+  (symbol-name hashing again): the draft is kept disabled (`#if 0`) in prop.cpp until peerMsg is isolated.
+- Other drafts this run: `GameObject::GameObject(Point3, resourceMap *, char **)` (90/281, 0x464 vs 0x34c bytes) and
+  `drawObjectsTask` (229/463) in gameobject.cpp, both with notes. GameObject_2 is `partial`; GameObject stays `wip`
+  (44 monster/prop clones depend on `Creature::clone`, which is 306/334 with `wasActive` as a pointer but that type
+  breaks creature.cpp: the int/pointer mix of 0xEC..0x100 is still unknown; the Creature regions that differ are 0xEC-0x100,
+  0x2E0-0x2EC and a register choice in the 0x35F-0x36F doubleword copy).
+- No upstream-confirmed function applied: the manifest entries for GameObject_2/Prop point at overlay (`ovl_ntgui2_*`)
+  code that is a different function.
+
 ## 2026-11-05 (run 26): GameObject / GameObject_2 / Prop drafts, 1199 listed (+3)
 - Matched: `Creature::Creature(Point3, short, resourceMap *, float, char **)` (211/213 for several runs; a `PERM_LINESWAP`
   hint over the six statements `home = p` .. `spells.first = 0` found the order heading, spells.first, flags |= 0x20,
