@@ -50,6 +50,29 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 #endif
 
 #ifdef NONMATCHING
+// 24/29 aligned: retail checks the first entry's offset before storing the table pointer back and loads it again in
+// the loop body (ours keeps the first load, and in a different register); an int-typed `sounds` field loads it after
+// the store instead.
+void animInitAnimation(AnimationHeader *h)
+{
+    int base = (int)h;
+    h->f08 = h->f08 + base;
+    h->f10 = h->f10 + base;
+    h->f0C = h->f0C + base;
+    if (h->sounds) {
+        AnimSoundEntry *e = (AnimSoundEntry *)((char *)h->sounds + base);
+        h->sounds = e;
+        while (e->offset) {
+            e->offset += base;
+            e++;
+        }
+    }
+    if (h->f38)
+        h->f38 = h->f38 + base;
+}
+#endif
+
+#ifdef NONMATCHING
 // animAdd with the four slot floats given (the first float parameter is not used). Same shape and size as retail
 // (14/30 aligned): the count/capacity temporaries are numbered the other way round and the 0x14 float store is hoisted
 // above the flags store; same as animAdd above, farm material.

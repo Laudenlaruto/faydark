@@ -48,7 +48,25 @@ struct AnimationState8 : AnimationState {
 
 struct Point2;
 struct Point3;
-struct AnimationHeader;
+
+// An animation as loaded from a lump: the offsets in these fields become pointers (animInitAnimation).
+struct AnimSoundEntry {
+    int offset;                 // 0x00: the sound's data (0 ends the table)
+    int arg;                    // 0x04
+};
+
+struct AnimationHeader {
+    char pad00[8];
+    char *f08;                  // 0x08
+    char *f0C;                  // 0x0C
+    char *f10;                  // 0x10
+    char pad14[0x34 - 0x14];
+    AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
+    char *f38;                  // 0x38
+};
+
+// Turns the offsets inside a freshly loaded animation into pointers.
+void animInitAnimation(AnimationHeader *h);
 // Advances the animation by one frame, moving *pos (and *vel, *turn when given) by what it carries.
 int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *turn);
 // The same for `time` frames (1.0 = one).
