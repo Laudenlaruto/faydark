@@ -492,6 +492,25 @@ void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw)
     m->m[1] = s;
     m->m[3] = -s;
 }
+
+// Draft, as above (also with the unexplained 16-byte slot below the by-value pos copy): the same matrix, scaled.
+void matMakeTransYawScale(Matrix34 *m, Point3 pos, short yaw, float scale)
+{
+    float c = cosineOf(yaw) * scale;
+    m->m[0] = c;
+    m->m[4] = c;
+    m->m[8] = scale;
+    m->m[2] = 0.0f;
+    m->m[5] = 0.0f;
+    m->m[6] = 0.0f;
+    m->m[7] = 0.0f;
+    m->m[9] = pos.x;
+    m->m[10] = pos.y;
+    m->m[11] = pos.z;
+    float s = cosineOf(yaw - 0x4000) * scale;
+    m->m[1] = s;
+    m->m[3] = -s;
+}
 #endif
 
 // Turns angle a towards b by `speed` times their distance, at least lo and at most hi per call (-1 means no limit).
