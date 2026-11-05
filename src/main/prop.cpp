@@ -1038,6 +1038,54 @@ void ParticleProp::msg_run()
 }
 #endif
 
+#if 0
+// Draft, 133/192 aligned (disabled: it needs `Gold(Point3 pos, char **tags);` in the Gold class, and adding that
+// declaration to gameobject.h changes how peerMsg compiles; enable it together with moving peerMsg to isolated.cpp).
+// Everything up to animSetToEnd is retail's; after it retail keeps the 0x3C6EF35F of the generator in s3 across the
+// animation calls (we load it into t6 after them), which shifts the loop.
+// A pile of gold placed by the level. The amount is a random 10..14 times the "gold" tag's scale (1.0 without the tag) times the treasure ramp, at least 8; then five coin positions are
+// scattered in a sphere of radius 8 around it (f84).
+extern char D_00483C08[];       // "gold"
+Gold::Gold(Point3 at, char **tags) : GameObject(at, 0, tags)
+{
+    flags |= 0x2208;
+    float scale = 1.0f;
+    if (findTagString(D_00483C08, 0))
+        scale = findTagFloat(D_00483C08, 0);
+    float ramp = gameTreasureRamp();
+    amount = (int)((float)(int)((unsigned)syncRand() % 5 + 10) * scale * ramp);
+    if (!amount)
+        amount = 8;
+    f4C = 1;
+    animInitState(&anim);
+    f50 = frameNm;
+    animAdd(&anim, (AnimationHeader *)goldAnm.get(), 0x204);
+    animSetToEnd(&anim);
+    for (int i = 0; i < 5; i++) {
+        Point3 r;
+        OBJ_RAND_IN_SPHERE(r);
+        Point3 s = r;
+        Point3 off;
+        off.x = s.x * 8.0f;
+        off.y = s.y * 8.0f;
+        off.z = s.z * 8.0f;
+        Point3 p;
+        p.x = pos.x + off.x;
+        p.z = pos.z + off.z;
+        p.y = pos.y + off.y;
+        Point3 up;
+        up.x = 0.0f;
+        up.y = 0.0f;
+        up.z = 8.0f;
+        Point3 q;
+        q.x = p.x + up.x;
+        q.y = p.y;
+        q.z = p.z + 8.0f;
+        f84[i] = q;
+    }
+}
+#endif
+
 // The character-lighting markers: placing one sets the global light the characters are lit with (lightStart) from
 // its position; the ambient and the first directional light take half of each coordinate as integers.
 charAmbient_Light::charAmbient_Light(Point3 at) : GameObject(at, 0, 0)
