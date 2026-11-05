@@ -49,6 +49,31 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 }
 #endif
 
+#ifdef NONMATCHING
+// animAdd with the four slot floats given (the first float parameter is not used). Same shape and size as retail
+// (14/30 aligned): the count/capacity temporaries are numbered the other way round and the 0x14 float store is hoisted
+// above the flags store; same as animAdd above, farm material.
+void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08, float f0C, float f10, float f14, int mode)
+{
+    if (h && a->count < a->capacity) {
+        AnimSlot *s = &a->slots[a->count++];
+        a->status |= mode;
+        s->anim = (AnimData *)h;
+        s->f18 = 0;
+        s->f1E = 0;
+        if (s->frame) {
+            *(int *)((char *)s->frame + 0x14) = 0;
+            s->frame = 0;
+        }
+        s->flags = mode;
+        s->f08 = f08;
+        s->f0C = f0C;
+        s->f10 = f10;
+        s->f14 = f14;
+    }
+}
+#endif
+
 // The slot playing h, or 0.
 AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
 {
