@@ -37,6 +37,7 @@ public:
 
     Cat(Point3 pos, short heading, char **tags);
     void setState(int newState);
+    GameObject *clone();
     void msg_run();
     int readyToSwitch();
     void addTurnAnimation();

@@ -2,6 +2,7 @@
 #include "net.h"
 #include "gameobject.h"
 #include "trigger.h"
+#include "cat.h"
 
 extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
@@ -107,6 +108,14 @@ GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) 
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
+#ifdef NONMATCHING
+// 320/351 aligned, same size: only the Creature part differs, as in Creature::clone (0xDC..0x100 and 0x2E0..0x2EC
+// copy schedule, plus the registers of the 0x358 ldl/sdl run); int/pointer variants of active..f0FC tried.
+// Experiment: routeSideFlag (0x2E0) as a pointer makes the 0x2E0..0x2EC copy match (326/351) and wasActive as a
+// pointer gives 329/351, but a pointer flag is implausible, so the header keeps ints.
+// All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0, so fixing Creature fixes them.
+GameObject *Cat::clone() { return new (blockAlloc(sizeof(Cat))) Cat(*this); }
+#endif
 #ifdef NONMATCHING
 // 303/334 aligned, same size (fD0 and f100 as pointers, each +4): only the schedule of two groups of word copies
 // differs (0xEC..0x100: retail copies chunkSet/createdFrame first; and hurtFlags/hurtDir at 0x2E8: retail copies
