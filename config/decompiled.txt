@@ -978,6 +978,11 @@ plotRouteTask__Fv                             src/main/startnewworld.cpp
 distanceToPlane__FP6Point3N20                 src/main/evalhermite3d.cpp
 matConvertToGL__FPfP8Matrix33P6Point3         src/main/evalhermite3d.cpp
 evalHermite__Ffffff                           src/main/evalhermite3d.cpp
+distanceToPlane2__FP6Point3P6Point2T0         src/main/evalhermite3d.cpp
+lilog2__Fl                                    src/main/evalhermite3d.cpp
+matMakeTrans__FP8Matrix34G6Point3             src/main/evalhermite3d.cpp
+fastestRotDirection__FssPi                    src/main/evalhermite3d.cpp
+boxIntersects__FP3BoxT0                       src/main/evalhermite3d.cpp
 matTrans__FP8Matrix34fff                      src/main/evalhermite3d.cpp
 matTrans__FP8Matrix44fff                      src/main/evalhermite3d.cpp
 matMul__FP8Matrix44N20                        src/main/evalhermite3d.cpp

@@ -1,5 +1,9 @@
 // Unit main/evalHermite3D: matrix, quaternion and plane math.
 #include "math3d.h"
+#include "creature.h"       // Point2
+#include "light.h"          // Box
+
+extern "C" float atan2f(float y, float x);
 
 float distanceToPlane(Point3 *a, Point3 *b, Point3 *c)
 {
@@ -184,4 +188,155 @@ Matrix44 *matMul(Matrix44 *out, Matrix34 *a, Matrix44 *b)
                          b->m[j + 12];
     *out = r;
     return out;
+}
+
+#ifdef NONMATCHING
+// 22/28 aligned, same size: retail stores m[15] and m[11] before the two scale products, issues the first division before
+// the a * nearZ product (we multiply first) and stores m[5] before m[0]; the order of the stores and of the two
+// divisions did not move with the statement order.
+// Perspective projection: x and y scaled by `scale` times their half sizes, depth mapped between the near and far
+// distances (d0..d1 is the depth range the output is mapped to).
+void matMakeViewMatrix(Matrix44 *m, float sx, float sy, float scale, float d0, float d1, float nearZ, float farZ)
+{
+    float a = (d1 - d0) * farZ;
+    m->m[0] = scale * sx;
+    m->m[1] = 0.0f;
+    m->m[2] = 0.0f;
+    m->m[3] = 0.0f;
+    m->m[4] = 0.0f;
+    m->m[5] = scale * sy;
+    m->m[6] = 0.0f;
+    m->m[7] = 0.0f;
+    m->m[8] = 0.0f;
+    m->m[9] = 0.0f;
+    m->m[10] = d1 - a / (farZ - nearZ);
+    m->m[11] = 1.0f;
+    m->m[12] = 0.0f;
+    m->m[13] = 0.0f;
+    m->m[14] = a * nearZ / (farZ - nearZ);
+    m->m[15] = 0.0f;
+}
+#endif
+
+// Signed distance-like dot product of n with (p - a) in the xy plane.
+float distanceToPlane2(Point3 *a, Point2 *n, Point3 *p)
+{
+    float dx = p->x - a->x;
+    float dy = p->y - a->y;
+    return n->x * dx + n->y * dy;
+}
+
+#ifdef NONMATCHING
+// 9/13 aligned: the same code, but retail's frame is 32 bytes (ours 16): it has a 16-byte local that nothing reads.
+extern const float D_0047FF1C;      // 32768 / pi: radians to the 16-bit angle units
+
+int iatan2(float y, float x)
+{
+    return (short)(int)(atan2f(y, x) * D_0047FF1C);
+}
+#endif
+
+// Index of the highest set bit (0 for negative values and for 0 and 1).
+int lilog2(long v)
+{
+    int r = 0;
+    int result = 0;
+    if (v >= 0) {
+        v >>= 1;
+        while (v) {
+            v >>= 1;
+            r++;
+        }
+        result = r;
+    }
+    return result;
+}
+
+void matMakeTrans(Matrix34 *m, Point3 p)
+{
+    m->m[0] = 1.0f;
+    m->m[1] = 0.0f;
+    m->m[2] = 0.0f;
+    m->m[3] = 0.0f;
+    m->m[4] = 1.0f;
+    m->m[5] = 0.0f;
+    m->m[6] = 0.0f;
+    m->m[7] = 0.0f;
+    m->m[8] = 1.0f;
+    m->m[9] = p.x;
+    m->m[10] = p.y;
+    m->m[11] = p.z;
+}
+
+#ifdef NONMATCHING
+// icos 21/36 and isin 14/37 aligned, same size: the series is retail's, but retail computes x*x into $f1 and x^3 into $f2
+// (we use them the other way round) and keeps the sign in $f7 (ours $f8); rasolve reaches 25/36 only with partial
+// allocation changes (pseudo 103 last), so it is not the allocation alone.
+extern const float D_0047FEFC;      // radians per angle unit (2 pi / 131072)
+extern const float D_0047FF00;      // sine series: 1/6, 1/120, 1/5040 (approximately)
+extern const float D_0047FF04;
+extern const float D_0047FF08;
+extern const float D_0047FF0C;
+extern const float D_0047FF10;
+extern const float D_0047FF14;
+extern const float D_0047FF18;
+
+// Cosine of a 16-bit angle (65536 = a full turn): the angle is folded into half a quadrant, sin(x) is taken from a
+// series, and cos(2x) = 1 - 2 sin(x)^2 gives the result; the sign follows the quadrant.
+float icos(int angle)
+{
+    float sign = 1.0f;
+    short a = angle;
+    if ((a ^ (a << 1)) & 0x8000) {
+        sign = -1.0f;
+        a = (a << 17) >> 17;
+    }
+    float x = (float)a * D_0047FEFC;
+    float x2 = x * x;
+    float x3 = x * x2;
+    float s = x - x3 * D_0047FF00;
+    float x5 = x3 * x2;
+    s = s + x5 * D_0047FF04;
+    float x7 = x5 * x2;
+    s = s - x7 * D_0047FF08;
+    return sign * (1.0f - (s + s) * s);
+}
+
+float isin(int angle)
+{
+    float sign = 1.0f;
+    short a = angle - 0x4000;
+    if ((a ^ (a << 1)) & 0x8000) {
+        sign = -1.0f;
+        a = (a << 17) >> 17;
+    }
+    float x = (float)a * D_0047FF0C;
+    float x2 = x * x;
+    float x3 = x * x2;
+    float s = x - x3 * D_0047FF10;
+    float x5 = x3 * x2;
+    s = s + x5 * D_0047FF14;
+    float x7 = x5 * x2;
+    s = s - x7 * D_0047FF18;
+    return sign * (1.0f - (s + s) * s);
+}
+#endif
+
+// Which way round the shortest turn from b to a goes: -1 when a is ahead, 1 otherwise; the angular distance goes to
+// *dist when given.
+int fastestRotDirection(short a, short b, int *dist)
+{
+    if (dist) {
+        short s = a - b;
+        *dist = s < 0 ? -s : s;
+    }
+    return (short)(a - b) > 0 ? -1 : 1;
+}
+
+int boxIntersects(Box *a, Box *b)
+{
+    if (a->max.x < b->min.x || a->max.y < b->min.y || a->max.z < b->min.z || a->min.x > b->max.x ||
+        a->min.y > b->max.y || a->min.z > b->max.z)
+        return 0;
+    return 1;
 }
