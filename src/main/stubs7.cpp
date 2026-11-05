@@ -153,7 +153,6 @@ int amxSetFarClip(__amx *amx, int *params)
 int amxActivePlayerIsDwarf(__amx *amx, int *params) { return player[activePlayer].race == 0; }
 
 int texIsLoading() { return texturesAreDecompressing || texturesAreLoading; }
-void drawWaitFinished() { WaitSema(endDrawSemaphore); }
 
 void textureLockCacheBufferImmediate()
 {

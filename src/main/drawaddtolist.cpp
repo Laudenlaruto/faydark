@@ -87,6 +87,17 @@ extern int vif1HID;
 extern int gifHID;
 
 #ifdef NONMATCHING
+// The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler. Retail's body is
+// `jal reloadDMA; sync; ei; li v0,1`: the SDK's ExitHandler() is an inline `sync; ei`, which has no C++ spelling here
+// (no inline asm in this tree), so those two instructions are the only difference of this draft (8 bytes short).
+int gsIntHandler(int cause)
+{
+    reloadDMA(-2);
+    return 1;
+}
+#endif
+
+#ifdef NONMATCHING
 // 116/146 aligned, same size: what is left is register numbering and where the constants are loaded (retail loads the
 // a3/t0/a1/a2/t1 constants before the packet stores in a different order). The cursor struct is reached through a
 // pointer, which keeps retail's stores to it (`d->cur = start` first, `d->cur += 10`, then the byte-padded end).
@@ -220,4 +231,30 @@ void drawStart()
     DIntr();
     reloadDMA(-1);
     EIntr();
+}
+
+extern "C" int WaitSema(int sema);
+extern "C" int RemoveDmacHandler(int ch, int id);
+extern "C" int DisableDmac(int ch);
+extern "C" int RemoveIntcHandler(int cause, int id);
+extern "C" int DisableIntc(int cause);
+extern int endDrawSemaphore;
+extern int gsHID;
+
+// Waits until the GS has finished the last frame's packet (the end-of-draw semaphore is signalled by reloadDMA).
+void drawWaitFinished() { WaitSema(endDrawSemaphore); }
+
+void drawDumpLog() {}
+
+// Unhooks the three DMA channels and the GS interrupt again.
+void drawRemoveInterrupts()
+{
+    RemoveDmacHandler(0, vif0HID);
+    DisableDmac(0);
+    RemoveDmacHandler(1, vif1HID);
+    DisableDmac(1);
+    RemoveDmacHandler(2, gifHID);
+    DisableDmac(2);
+    RemoveIntcHandler(0, gsHID);
+    DisableIntc(0);
 }

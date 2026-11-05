@@ -33,6 +33,16 @@ Newest first. One entry per working session / scheduled run.
   identity as an inline with `zero`/`one` locals; left: retail tests `col + 1 != 4` before fabsf(pivot) and has the abs in
   both arms) and `quatTransform` (56/113 aligned, 4 bytes short: quatMul's body inlined twice, retail loads the conjugate
   z first). Unit left `wip` (todo: hsv, getBoundingSphere, matMakeTransYawScale, matPostRot34, drafts above).
+- Unit main/drawAddToList (src/main/drawaddtolist.cpp, new `src/main/texture.h` with the texture fields the draw lists
+  read: blockSize 0x04, drawFrame 0x1C, drawn[8] 0x20; the stubs files still carry their own partial `_texture`):
+  `drawAddToList` (upstream C adapted), `drawListClear` and `drawStart` matched (the record index is `nmDrawUsed++`
+  inside the loop: the counter stays in a register and is stored after it; the record's link is cleared before the head
+  is set; `drawStart` calls `EIntr()` without returning it, `return EIntr()` becomes a tail call). Moved
+  `drawWaitFinished`, `drawDumpLog`, `drawRemoveInterrupts` here from stubs7/stubs/stubs18. `drawInit` is a draft (116/146,
+  same size; the DMA cursor struct reached through a pointer keeps retail's stores). `gsIntHandler` differs only by the
+  SDK's inline `sync; ei` (ExitHandler), which cannot be written without inline asm. `reloadDMA` is deferred (2488 bytes).
+  `tools/fakematch.py` flags the two `volatile` stores of the GS/GIF registers in `drawRestoreInterrupts`: they are
+  hardware registers, and dropping `volatile` changes the code (59/70 -> size 8 bytes off), so they stay.
 - Not applied: farm "clean" results with dummy variables (`Prop::msg_load`, `AnimatedMissile::msg_collision`); the
   `Trigger::Trigger` one did not reproduce (55/64 with `w = py + h`).
 - GameObject unit: the clone family still waits for `Creature::clone`. Tried this run: giving `FxCreatureState` real

@@ -377,7 +377,7 @@ amxGamePaused__FP5__amxPi                     src/main/stubs.cpp
 amxLevelLoading__FP5__amxPi                   src/main/stubs.cpp
 amxEndGauntlet__FP5__amxPi                    src/main/stubs.cpp
 amxGetSaveInhibit__FP5__amxPi                 src/main/stubs.cpp
-drawDumpLog__Fv                               src/main/stubs.cpp
+drawDumpLog__Fv                               src/main/drawaddtolist.cpp
 animInitState__FP14AnimationState             src/main/stubs.cpp
 animSetSpecialSoundHandler__FPFiG6Point3_v    src/main/stubs.cpp
 objectSetCreateByNameFunction__FPFPcG6Point3sPPc_P10GameObject src/main/stubs.cpp
@@ -606,7 +606,7 @@ matScale__FP8Matrix34fff                      src/main/stubs18.cpp
 fontPrintCentered__FiiPci                     src/main/stubs18.cpp
 _fontPrintCenteredu__FiiPUsi                  src/main/stubs18.cpp
 fontPrintCenteredu__FiiPUsi                   src/main/stubs18.cpp
-drawRemoveInterrupts__Fv                      src/main/stubs18.cpp
+drawRemoveInterrupts__Fv                      src/main/drawaddtolist.cpp
 textureFreeTexture__FP8_texture               src/main/stubs17.cpp
 showHiddenObjects__FP10GameObject             src/main/stubs17.cpp
 hideHiddenObjects__FP10GameObject             src/main/stubs17.cpp
@@ -848,7 +848,7 @@ amxStartPlayerSel__FP5__amxPi                 src/main/stubs7.cpp
 amxSetFarClip__FP5__amxPi                     src/main/stubs7.cpp
 amxActivePlayerIsDwarf__FP5__amxPi            src/main/stubs7.cpp
 texIsLoading__Fv                              src/main/stubs7.cpp
-drawWaitFinished__Fv                          src/main/stubs7.cpp
+drawWaitFinished__Fv                          src/main/drawaddtolist.cpp
 textureLockCacheBufferImmediate__Fv           src/main/stubs7.cpp
 padChangeIndex__Fii                           src/main/stubs7.cpp
 modelSetGlobalShadowBrightness__Ff            src/main/stubs7.cpp

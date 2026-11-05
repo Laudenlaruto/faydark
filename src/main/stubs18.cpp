@@ -188,14 +188,3 @@ void fontPrintCenteredu(int x, int y, unsigned short *text, int color)
     _fontPrintu(x - (_fontStringSizeu(curFont, text, color) >> 1), y, text, color);
 }
 
-void drawRemoveInterrupts()
-{
-    RemoveDmacHandler(0, vif0HID);
-    DisableDmac(0);
-    RemoveDmacHandler(1, vif1HID);
-    DisableDmac(1);
-    RemoveDmacHandler(2, gifHID);
-    DisableDmac(2);
-    RemoveIntcHandler(0, gsHID);
-    DisableIntc(0);
-}

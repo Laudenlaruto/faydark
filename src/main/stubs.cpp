@@ -38,7 +38,6 @@ extern GameObject *(*userCreateByNameFunction)(char *, Point3, short, char **);
 extern int (*userFilterFunction)(char *);
 extern void (*specialHandler)(int, Point3);
 
-void drawDumpLog() {}
 void animInitState(AnimationState *a) { *((char *)a + 4) = 0; }
 void animSetSpecialSoundHandler(void (*f)(int, Point3)) { specialHandler = f; }
 void objectSetCreateByNameFunction(GameObject *(*f)(char *, Point3, short, char **)) { userCreateByNameFunction = f; }
