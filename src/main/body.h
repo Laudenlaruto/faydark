@@ -38,7 +38,7 @@ struct _body {
 
 void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz);
 void quatNormalize(Quat *q);
-void quatMul(Quat *out, Quat *a, Quat *b);
+Quat *quatMul(Quat *out, Quat *a, Quat *b);
 void bodyApplyForce(_body *b, Point3 force, Point3 torque, float dt);
 void bodyUpdateMatrix(_body *b);
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out);

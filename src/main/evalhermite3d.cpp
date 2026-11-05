@@ -2,6 +2,7 @@
 #include "math3d.h"
 #include "creature.h"       // Point2
 #include "light.h"          // Box
+#include "body.h"           // Quat
 
 extern "C" float atan2f(float y, float x);
 
@@ -339,4 +340,34 @@ int boxIntersects(Box *a, Box *b)
         a->min.y > b->max.y || a->min.z > b->max.z)
         return 0;
     return 1;
+}
+
+// Transforms in by the full 4x4 matrix (row vector convention, translation in the fourth row); returns w.
+float matTransform(Point3 *out, Matrix44 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[4] * t.y + m->m[8] * t.z + m->m[12];
+    out->y = m->m[1] * t.x + m->m[5] * t.y + m->m[9] * t.z + m->m[13];
+    out->z = m->m[2] * t.x + m->m[6] * t.y + m->m[10] * t.z + m->m[14];
+    return m->m[3] * t.x + m->m[7] * t.y + m->m[11] * t.z + m->m[15];
+}
+
+float matUntransform(Point3 *out, Matrix44 *m, Point3 *in)
+{
+    Point3 t = *in;
+    out->x = m->m[0] * t.x + m->m[1] * t.y + m->m[2] * t.z + m->m[3];
+    out->y = m->m[4] * t.x + m->m[5] * t.y + m->m[6] * t.z + m->m[7];
+    out->z = m->m[8] * t.x + m->m[9] * t.y + m->m[10] * t.z + m->m[11];
+    return m->m[3] * t.x + m->m[7] * t.y + m->m[11] * t.z + m->m[15];
+}
+
+Quat *quatMul(Quat *out, Quat *a, Quat *b)
+{
+    Quat r;
+    r.w = a->w * b->w - (a->x * b->x + a->y * b->y + a->z * b->z);
+    r.x = a->w * b->x + b->w * a->x + (a->y * b->z - a->z * b->y);
+    r.y = a->w * b->y + b->w * a->y + (a->z * b->x - a->x * b->z);
+    r.z = a->w * b->z + b->w * a->z + (a->x * b->y - a->y * b->x);
+    *out = r;
+    return out;
 }

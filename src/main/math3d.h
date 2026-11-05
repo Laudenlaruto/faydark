@@ -33,6 +33,8 @@ float distanceToPlane(Point3 *a, Point3 *b, Point3 *c);
 Point3 *matUntransform(Point3 *out, Matrix33 *m, Point3 *in);
 Point3 *matTransform(Point3 *out, Matrix33 *m, Point3 *in);
 Point3 *matTransform(Point3 *out, Matrix34 *m, Point3 *in);
+float matTransform(Point3 *out, Matrix44 *m, Point3 *in);
+float matUntransform(Point3 *out, Matrix44 *m, Point3 *in);
 Point3 *matTransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
 Point3 *matUntransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
 void matConvertToGL(float *out, Matrix33 *m, Point3 *p);

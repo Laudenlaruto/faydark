@@ -320,9 +320,9 @@ segments:
       - [0x059648, cpp, decomp/evalhermite3d_151]  # decompiled, see config/decompiled.txt
       - [0x059700, cpp, decomp/stubs18_152]  # decompiled, see config/decompiled.txt
       - [0x0597E0, cpp, decomp/evalhermite3d_153]  # decompiled, see config/decompiled.txt
-      - [0x059920, asm, main/matTransform]  # 2 funcs
-      - [0x059AE0, cpp, decomp/evalhermite3d_154]  # decompiled, see config/decompiled.txt
-      - [0x059E00, asm, main/makeQuaternion]  # 3 funcs
+      - [0x059E00, asm, main/makeQuaternion]  # 1 funcs
+      - [0x059EC0, cpp, decomp/evalhermite3d_154]  # decompiled, see config/decompiled.txt
+      - [0x059F90, asm, main/quatNormalize]  # 1 funcs
       - [0x059FF8, cpp, decomp/stubs9_155]  # decompiled, see config/decompiled.txt
       - [0x05A030, cpp, decomp/evalhermite3d_156]  # decompiled, see config/decompiled.txt
       - [0x05A070, asm, main/icos]  # 3 funcs
