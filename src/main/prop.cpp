@@ -1707,3 +1707,83 @@ void ItemProp::msg_poke(int who)
         delete this;
     }
 }
+
+extern const float D_0047FE70;      // 65536 / 360
+extern const float D_0047FE74;      // 65536 / 360
+float distanceToPlane2(Point3 *origin, Point2 *normal, Point3 *p);
+
+#ifdef NONMATCHING
+// Draft, 159/220 aligned, 0x30 bytes short: the logic and the frame layout (pos copy, lo, hi, fwd, left, right, found[]
+// at 0x00/0x10/0x20/0x30/0x40/0x50/0x60) are retail's, but retail keeps &left, &right and 0.0f in registers (s7, s6,
+// $f20: the zero stores go through them) and the found[] base in s8, where we re-form the addresses at each use.
+// Adds to `out` the live creatures (flag 0x20) within `radius` of `pos` that lie in front of `heading` (and, unless
+// arc is -1, inside the cone of `arc` degrees) and are enemies of `who`, nearest first.
+void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float arc, ListHead *out, Creature *who)
+{
+    Point3 lo;
+    Point3 hi;
+    Point2 fwd;
+    Point2 left;
+    Point2 right;
+    GameObject *found[512];
+    left.x = 0.0f;
+    left.y = 0.0f;
+    right.x = 0.0f;
+    right.y = 0.0f;
+    lo.x = pos.x - radius;
+    lo.y = pos.y - radius;
+    lo.z = pos.z - radius;
+    hi.x = pos.x + radius;
+    hi.y = pos.y + radius;
+    hi.z = pos.z + radius;
+    objectFindInBox(lo, hi, found, 512);
+    fwd.x = icos(heading);
+    fwd.y = isin(heading);
+    if (arc != -1.0f) {
+        float half = arc * 0.5f * D_0047FE70;
+        int turn = (int)(half >= 0.0f ? half + 0.5f : half - 0.5f);
+        short a = heading + turn - 0x4000;
+        left.x = icos(a);
+        left.y = isin(a);
+        half = arc * 0.5f * D_0047FE74;
+        turn = (int)(half >= 0.0f ? half + 0.5f : half - 0.5f);
+        a = heading - turn + 0x4000;
+        right.x = icos(a);
+        right.y = isin(a);
+    }
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (!(o->flags & 0x20))
+            continue;
+        if (o->flags & 0xD)
+            continue;
+        if (who && !who->isEnemy(o))
+            continue;
+        Point3 *p = &o->pos;
+        if (arc != -1.0f) {
+            if (distanceToPlane2(&pos, &left, p) < 0.0f)
+                continue;
+            if (distanceToPlane2(&pos, &right, p) < 0.0f)
+                continue;
+        }
+        if (distanceToPlane2(&pos, &fwd, p) > 0.0f) {
+            int inserted = 0;
+            float dx = pos.x - p->x;
+            float dy = pos.y - p->y;
+            float d = dx * dx + dy * dy;
+            for (ListNode *n = out->first; n; n = n->next) {
+                Point3 *q = &((GameObject *)n->object)->pos;
+                float qx = pos.x - q->x;
+                float qy = pos.y - q->y;
+                if (qx * qx + qy * qy <= d) {
+                    listInsert(out, n, o);
+                    inserted = 1;
+                    break;
+                }
+            }
+            if (!inserted)
+                listInsert(out, 0, o);
+        }
+    }
+}
+#endif
