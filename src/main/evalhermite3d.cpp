@@ -549,6 +549,41 @@ Quat *quatMul(Quat *out, Quat *a, Quat *b)
     return out;
 }
 
+#ifdef NONMATCHING
+// Draft, 56/113 aligned and 4 bytes short (0x1c0 vs 0x1c4): q * (0, v) * conjugate(q) with quatMul's body inlined twice
+// (each expansion has its own 16-byte result; the frame, the two block copies and the product order are retail's). Retail
+// loads and negates the conjugate z first; a Quat constructor and z-first assignments did not move it.
+static inline void quatMulInline(Quat *out, Quat *a, Quat *b)
+{
+    Quat r;
+    r.w = a->w * b->w - (a->x * b->x + a->y * b->y + a->z * b->z);
+    r.x = a->w * b->x + b->w * a->x + (a->y * b->z - a->z * b->y);
+    r.y = a->w * b->y + b->w * a->y + (a->z * b->x - a->x * b->z);
+    r.z = a->w * b->z + b->w * a->z + (a->x * b->y - a->y * b->x);
+    *out = r;
+}
+
+// Rotates the vector v by the quaternion q.
+void quatTransform(Point3 *out, Quat *q, Point3 *v)
+{
+    Quat conj;
+    conj.x = -q->x;
+    conj.y = -q->y;
+    conj.z = -q->z;
+    conj.w = q->w;
+    Quat p;
+    p.x = v->x;
+    p.y = v->y;
+    p.z = v->z;
+    p.w = 0.0f;
+    quatMulInline(&p, q, &p);
+    quatMulInline(&p, &p, &conj);
+    out->x = p.x;
+    out->y = p.y;
+    out->z = p.z;
+}
+#endif
+
 // Scales the quaternion to unit length.
 void quatNormalize(Quat *q)
 {
