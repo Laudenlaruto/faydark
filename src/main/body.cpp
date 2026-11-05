@@ -132,22 +132,26 @@ void bodyUpdateMatrix(_body *b)
 #ifdef NONMATCHING
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
 {
+    Point3 *bp = &b->pos;
+    Point3 *w = &b->angVel;
+    Point3 *v = &b->vel;
+    Point3 rc;
     Point3 r;
     Point3 *pr = &r;
-    pr->x = p->x - b->pos.x;
-    r.y = p->y - b->pos.y;
-    r.z = p->z - b->pos.z;
-    Point3 rc = r;
+    pr->x = p->x - bp->x;
+    r.y = p->y - bp->y;
+    r.z = p->z - bp->z;
+    rc = r;
     Point3 c;
-    c.x = b->angVel.y * rc.z - b->angVel.z * rc.y;
-    c.y = b->angVel.z * rc.x - b->angVel.x * rc.z;
-    c.z = b->angVel.x * rc.y - b->angVel.y * rc.x;
+    c.x = w->y * rc.z - w->z * rc.y;
+    c.y = w->z * rc.x - w->x * rc.z;
+    c.z = w->x * rc.y - w->y * rc.x;
     *out = c;
     Point3 t;
     Point3 *pt = &t;
-    pt->x = b->vel.x * b->invMass;
-    t.y = b->vel.y * b->invMass;
-    t.z = b->vel.z * b->invMass;
+    pt->x = v->x * b->invMass;
+    t.y = v->y * b->invMass;
+    t.z = v->z * b->invMass;
     out->x += t.x;
     out->y += t.y;
     out->z += t.z;

@@ -28,6 +28,13 @@ Newest first. One entry per working session / scheduled run.
   16-byte stack Point3 products and `mov.s` copies, 0xE4 vs 0x130 bytes), `icos`/`isin` (x2/x3 swap, rasolve partial),
   `iatan2` and `matMakeYPRScale34_ReallySlow` (retail frame has 16 more bytes: an unused 16-byte local, as in
   `iatan2`), `quatTransform` (two inlined `quatMul`).
+- Unit main/quaternionToMatrix (src/main/body.cpp): `quaternionToMatrixT` matched with the same textbook product order
+  and the *statement order of quatToMat with the destination indices transposed* (m0 m3 m6 m1 m4 m7 m2 m5 m8: the store
+  order in the source decides the schedule, a plain 0..8 order or the retail store order both fail). Applying the
+  textbook order to `bodyUpdateMatrix` (20 -> 42/109 aligned), `bodyInit` (50 -> 71/128), `bodyApplyForce` (99 ->
+  115/200) and `quaternionToMatrix` (22 -> 38/57; rasolve 50/57, xx/yy numbered opposite to retail) helped, none matched
+  yet. `bodyGetVelocity` improved 9 -> 41/70 by taking `pos`/`angVel`/`vel` through local `Point3 *` and declaring `rc`
+  before `r` (retail's stack slots: rc at sp+0, r at +0x10, c at +0x20, t at +0x30).
 - Stale perm hints I could not delete (no `rm` here): `src/perm/quatToMat__FP8Matrix33P4Quat.cpp` and
   `src/perm/matMakeViewMatrix__FP8Matrix44fffffff.cpp` (both functions match now).
 
