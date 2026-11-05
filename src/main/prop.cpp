@@ -1724,13 +1724,14 @@ void PushPhysicsProp::msg_collision(GameObject *other)
 #endif
 
 extern const float D_0047FD5C;      // 1 / 60
-extern const float D_0047FD60;      // -0.1
-extern const float D_0047FD64;      // -0.4
 
 #ifdef NONMATCHING
-// 151/157 aligned, 0xC bytes smaller: retail keeps the two arms of the `0x800` test as separate loads and stores (the
-// store of the first arm in the delay slot of a `b`); ours loads the second constant first and conditionally replaces
-// it, merging the store (tried an if/else, a ternary and the inverted test).
+// 155/157 aligned, same size: the code is retail's with the two constants written as literals (-0.1f, -0.4f); the
+// only difference is the gp offset of the two `lwc1` (our literals land in .lit4, retail reads them from the shared
+// constant pool at 0x47FD60/64 next to D_0047FD5C), so the full build reports 2 differing bytes (and 3 with 1/60 as a
+// literal too). With extern constants instead the compiler merges the two arms (151/157, 0xC bytes smaller): the
+// retail source used float literals here. Needs the float pool placed at retail's addresses (tooling) before it can
+// be listed.
 // Sets up the rigid body (at 0x190) from the model's bounding box: size, start position, the velocity from the Prop's
 // fFC/f100/f30 per frame, a random spin (stronger when `c` has 0x10 or 0x400), the orientation from the matrix, and
 // the log2 of the scale word; 0x1000 makes the body immovable.
@@ -1776,9 +1777,9 @@ void PhProp::initStuff(int c)
     quatNormalize((Quat *)body.quat);
     bodyUpdateMatrix(b);
     if (c & 0x800) {
-        f23C = D_0047FD60;
+        f23C = -0.1f;
     } else {
-        f23C = D_0047FD64;
+        f23C = -0.4f;
     }
     if (c & 0x1000) {
         body.invInertia[0] = 0;
