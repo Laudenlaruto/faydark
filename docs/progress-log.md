@@ -14,6 +14,12 @@ Newest first. One entry per working session / scheduled run.
 - `Player1::Player1` draft 150 -> 158/164 aligned (farm result, natural parts only: `int placed = 0` first, `heading = h`
   before `flags |= 3`, `(unsigned)syncRand() % 4000` gives `divu`). Left: retail reads `recallEnter` with `lbu` in a
   branch delay slot and `lb` elsewhere (plain char / unsigned char / cast do not reproduce it), 4 bytes.
+- Unit main/evalHermite3D: `ef1Noisev` matched with the same constructor (`return Point3(noiseAt(x), noiseAt(x + step),
+  noiseAt(x + step + step))` writes into the return buffer). `evalHermite3D` draft 0xE4 -> 0x134 bytes (retail 0x130) with
+  `Point3` constructor locals, 8/77 aligned; new drafts `evalHermite3DDYDX` (0x140 vs 0x13c) and `matPostRot(Matrix33 *)`
+  (40/131, 8 bytes short, same problem as `matRot`). Retail's `evalHermite3D` stores only d.x of its fourth product and
+  loads every point z, y, x. The 16 unexplained frame bytes of `iatan2`/`matMakeTransYaw`/`ReallySlow`: an inline helper
+  taking `Point3` by value adds a second copy (not it); still open.
 - Not applied: farm "clean" results with dummy variables (`Prop::msg_load`, `AnimatedMissile::msg_collision`); the
   `Trigger::Trigger` one did not reproduce (55/64 with `w = py + h`).
 - GameObject unit: the clone family still waits for `Creature::clone`. Tried this run: giving `FxCreatureState` real

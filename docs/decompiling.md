@@ -460,6 +460,17 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   clearing loops at the declaration point: retail's three nested 64-slot loops in `netStartNetworkGameInit` are exactly
   that, and the struct copy afterwards uses `ld/sd` only when the struct has an 8-byte member.
 
+## More matching notes (run 30)
+
+- **`Point3` has constructors** (`Point3()` and `Point3(x, y, z)`, item.h). Retail builds points that way: a constant
+  point handed to a base constructor (`GameObject(Point3(0.0f, 0.0f, 0.0f), 0, 0)`) is stored straight into the
+  outgoing argument slot, and `return Point3(a, b, c);` writes into the return buffer (`ef1Noisev`) where a named local
+  or a helper returning a filled-in `Point3` adds a 12-byte copy. Products kept as `Point3 a(p0->x * h, ...)` locals
+  take stack slots with `mov.s` copies like `evalHermite3D`'s. The body assigns x, y, z in that order (the scheduler
+  reorders the stores). Use it before assuming a missing Point3 copy is a type problem.
+- A farm "clean" result is a lead, not a patch: re-run `tools/match.py` after applying (the `Trigger::Trigger` one did
+  not reproduce, `Player1::Player1`'s did improve: declaring the flag first, `(unsigned)syncRand() % n` for `divu`).
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
