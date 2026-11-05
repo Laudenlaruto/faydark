@@ -1266,21 +1266,21 @@ extern short playerStartYaw[4];
 extern "C" int strcmp(const char *, const char *);
 
 #ifdef NONMATCHING
-// 150/164 aligned, 16 bytes smaller: retail sets `placed` (s2) to 0 in the prologue, before the GameObject constructor,
-// and fills `li s2,1` into the delay slot of the branch-likely on `gotPlayerStartThisLevel <= 0`; it also reads
-// recallEnter with lbu in the "gate" test (v1, loaded before the first strcmp's result is tested) and lb elsewhere.
+// 158/164 aligned, 4 bytes smaller (farm: `placed` declared first, heading before flags, (unsigned) for the modulo -> divu):
+// what is left is that retail reads recallEnter with lbu in the "gate" test (v1, loaded in the delay slot of the branch
+// on the first strcmp's result) and lb elsewhere; recallEnter as plain char or unsigned does not give that mix.
 // The player start of a level: the first one found that fits how the player arrived (the default one, the one tagged
 // with the level the player came from, the "gate" one after a recall, or the named entrance) claims the level's start
 // and lays out the four players' starting spots around it, each turned by up to 2000 from this one's heading.
 Player1::Player1(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
 {
-    flags |= 3;
+    int placed = 0;
     heading = h;
+    flags |= 3;
     if (gotPlayerStartThisLevel == 3)
         return;
     char *from = findTagString((char *)D_00483C10, 0);
     char *name = findTagString((char *)D_00483BA8, 0);
-    int placed = 0;
     if (gotPlayerStartThisLevel <= 0 || (gotPlayerStartThisLevel < 2 && findTagInt((char *)D_00483C18, 0))) {
         placed = 1;
         gotPlayerStartThisLevel = placed;
@@ -1299,7 +1299,7 @@ Player1::Player1(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
     if (placed) {
         for (int i = 0; i < 4; i++) {
             playerStartPos[i] = objectFindEmptySpot(pos, 0x24, 0x18, 0);
-            playerStartYaw[i] = heading + syncRand() % 4000 - 2000;
+            playerStartYaw[i] = heading + (unsigned)syncRand() % 4000 - 2000;
         }
     }
 }
