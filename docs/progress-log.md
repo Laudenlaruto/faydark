@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-05 (interactive): decision on Creature::clone types (maintainer)
+- Answer to run 28's question: **do not adopt pointer types** for `routeSideFlag`, `chunkSet`, `createdFrame`, `f0FC`
+  to raise `Cat::clone`'s score. They are used as numbers elsewhere (`frameNm - f0FC`), and with them the clone still
+  does not match. Keep them `int` unless every use agrees with another type.
+- Look for the real types instead. Lead: the `ldl/sdl` run at Creature 0x358 that still differs is `fx + 0x20`, inside
+  `FxCreatureState`'s `char pad00[0x24]`. A char array is copied as an unaligned block (`ldl/ldr`, `sdl/sdr`); real
+  int/float fields are copied with `lw/sw` or `ld/sd` and scheduled differently. Give `FxCreatureState` its real
+  fields from 0x00 to 0x24 first: read them off `fxRunCreatureGlow`, `fxCreatureToIce` and the other functions taking
+  a `FxCreatureState *` (`tools/layout.py FxCreatureState src/main/creature.h`), then re-score `Cat::clone`,
+  `Generator::clone` and `Creature::clone`. Do the same for any other padding the clone copies with `ldl/sdl`.
+
 ## 2026-11-05 (run 29): Prop and evalHermite3D, 11 matches
 - Candidates (`build/candidates/matched`): all 38 were already integrated. GameObject unit: no tractable work left (the
   ~40 monster clones all wait for `Creature::clone`; `long` for chunkSet/createdFrame/f0FC is 8 bytes here, so it is not
