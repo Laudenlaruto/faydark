@@ -15,3 +15,58 @@ void animResetFramestates(AnimationState *a)
         }
     }
 }
+
+int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *turn)
+{
+    return animAdvanceAnimationTime(a, 1.0f, pos, vel, turn);
+}
+
+#ifdef NONMATCHING
+// 15/33 aligned, same size: retail numbers the count/capacity temporaries the other way round (a0/a1), keeps the slot
+// pointer in a0, and loads 1.0 into $f0 and 0.0 into $f1 (ours the opposite), storing the four floats in the order
+// 0x0C, 0x08, 0x10, 0x14; the source order of those stores and of the two locals did not change which is which.
+void animAdd(AnimationState *a, AnimationHeader *h, int mode)
+{
+    if (h && a->count < a->capacity) {
+        AnimSlot *s = &a->slots[a->count];
+        a->count++;
+        a->status |= mode;
+        s->anim = (AnimData *)h;
+        s->f18 = 0;
+        s->f1E = 0;
+        if (s->frame) {
+            *(int *)((char *)s->frame + 0x14) = 0;
+            s->frame = 0;
+        }
+        float one = 1.0f;
+        float zero = 0.0f;
+        s->flags = mode;
+        s->f0C = zero;
+        s->f08 = one;
+        s->f10 = one;
+        s->f14 = zero;
+    }
+}
+#endif
+
+// The slot playing h, or 0.
+AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
+{
+    if (!a || !h)
+        return 0;
+    for (int i = 0; i < a->count; i++) {
+        if (a->slots[i].anim == (AnimData *)h)
+            return &a->slots[i];
+    }
+    return 0;
+}
+
+// Index of the first slot with any of `flags` set, or -1000000000 (no slot).
+int animFindComponentWithFlags(AnimationState *a, int flags)
+{
+    for (int i = 0; i < a->count; i++) {
+        if (a->slots[i].flags & flags)
+            return i;
+    }
+    return -1000000000;
+}

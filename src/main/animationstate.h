@@ -11,9 +11,13 @@ struct AnimData;
 struct AnimSlot {
     AnimData *anim;             // 0x00
     int *frame;                 // 0x04: frame state (getFreeFrameState), whose +0x14 points back at this slot
-    char pad08[0x1C - 8];
-    unsigned short flags;       // 0x1C: the copy gives the slot a frame state of its own only if 0x4800 is set
-    char pad1E[2];
+    float f08;                  // 0x08: 1.0 when the slot is added
+    float f0C;                  // 0x0C: 0.0 when added
+    float f10;                  // 0x10: 1.0 when added
+    float f14;                  // 0x14: 0.0 when added
+    int f18;                    // 0x18: 0 when added
+    short flags;                // 0x1C: the copy gives the slot a frame state of its own only if 0x4800 is set
+    short f1E;                  // 0x1E: 0 when added
 };
 
 struct AnimationState {
@@ -44,5 +48,14 @@ struct AnimationState8 : AnimationState {
 
 struct Point2;
 struct Point3;
+struct AnimationHeader;
 // Advances the animation by one frame, moving *pos (and *vel, *turn when given) by what it carries.
 int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *turn);
+// The same for `time` frames (1.0 = one).
+int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 *vel, short *turn);
+// Adds an animation to a free slot (nothing happens without one); `mode` is kept in the slot and in the state's status.
+void animAdd(AnimationState *a, AnimationHeader *h, int mode);
+// The slot playing h, or 0.
+AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h);
+// Index of the first slot with any of `flags` set, or -1000000000.
+int animFindComponentWithFlags(AnimationState *a, int flags);
