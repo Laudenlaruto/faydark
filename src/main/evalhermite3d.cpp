@@ -614,3 +614,27 @@ void boxTransform(Box *b, Matrix34 *m)
         b->max.z = t;
     }
 }
+
+#ifdef NONMATCHING
+// 56/98 aligned: retail keeps 255 and 0 in $a0/$a1 for every channel (li/move after the multiply, so the clamp is an
+// inline taking lo/hi as variables) and overwrites the value with movz; our version of the clamp overwrites $a0 (the
+// bound) with movn and so numbers every following register differently. The four channels, the unsigned-to-float
+// conversions and the packing are retail's.
+static inline int clampInt(int v, int lo, int hi)
+{
+    v = v < hi ? v : hi;
+    return lo < v ? v : lo;
+}
+
+#define clampByte(v) clampInt(v, 0, 255)
+
+// Scales the four 8-bit channels of a packed color by f, clamping each to 0..255.
+unsigned int colorScale(float f, unsigned int color)
+{
+    int r = clampByte((int)((float)(color & 0xFF) * f));
+    int g = clampByte((int)((float)((color >> 8) & 0xFF) * f));
+    int b = clampByte((int)((float)((color >> 16) & 0xFF) * f));
+    int a = clampByte((int)((float)((color >> 24) & 0xFF) * f));
+    return (a << 24) | (b << 16) | (g << 8) | r;
+}
+#endif

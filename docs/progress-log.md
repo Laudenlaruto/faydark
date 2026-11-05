@@ -2,8 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-05 (run 27): evalHermite3D opened, 25 matched (1224 listed)
-- Unit main/evalHermite3D (src/main/evalhermite3d.cpp, declarations in math3d.h): 14 -> 39 of 71 matched. New:
+## 2026-11-05 (run 27): evalHermite3D opened, 26 matched (1225 listed)
+- Unit main/evalHermite3D (src/main/evalhermite3d.cpp, declarations in math3d.h): 14 -> 40 of 71 matched (also
+  `boxTransform`, which shares an inline `transformPoint` with `matTransform(Matrix34)`; `colorScale` is a 56/98 draft:
+  its clamp must take lo/hi as variables and overwrite the value, ours overwrites the bound). New:
   `evalHermite`, `matMul` (33/34/44, 34x33 and 44x34), `matTranspose`, `matUntransform`/`matTransform` (33, 34, 34Vec,
   44), `matTrans` (34/44), `distanceToPlane2`, `lilog2`, `matMakeTrans`, `fastestRotDirection`, `boxIntersects(Box, Box)`,
   `quatMul`, `makeQuaternion`, `ef1Noise`, `matInvert(Matrix34)`.
