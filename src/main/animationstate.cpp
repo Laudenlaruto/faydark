@@ -109,6 +109,75 @@ AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
     return 0;
 }
 
+// animGetAnimComponent as the inline the other callers in this unit expand.
+static inline AnimSlot *findComponent(AnimationState *a, AnimationHeader *h)
+{
+    if (!a || !h)
+        return 0;
+    for (int i = 0; i < a->count; i++) {
+        if (a->slots[i].anim == (AnimData *)h)
+            return &a->slots[i];
+    }
+    return 0;
+}
+
+// Sets the blend of the slot playing h (its fade and the other floats start over).
+void animSetBlend(AnimationState *a, AnimationHeader *h, float blend)
+{
+    AnimSlot *s = findComponent(a, h);
+    if (s) {
+        s->f08 = blend;
+        s->f10 = 1.0f;
+        s->f0C = 0.0f;
+        s->f14 = 0.0f;
+    }
+}
+
+extern const float D_0047FF9C;      // fade times below this are instant
+extern const float D_0047FFA0;
+
+#ifdef NONMATCHING
+// animInc 51/52 and animDec 48/50 aligned, same size: only the position of the constant load (retail loads 0.0 / 1.0
+// into $f2 before the two lwc1 of f08/f10, ours after them) differs.
+// Draft from the asm: starts fading the slot playing h in over `time` seconds (60 frames each): f0C is the blend change
+// per frame (a whole unit per frame when the time is below the threshold), f10 the target.
+void animInc(AnimationState *a, AnimationHeader *h, float time)
+{
+    AnimSlot *s = findComponent(a, h);
+    if (s) {
+        float zero = 0.0f;
+        s->f08 = s->f10 < s->f08 ? s->f10 : s->f08;
+        if (s->f08 < zero)
+            s->f08 = zero;
+        float rate;
+        if (time < D_0047FF9C)
+            rate = 1.0f;
+        else
+            rate = 1.0f / (time * 60.0f);
+        s->f0C = rate;
+        s->f10 = 1.0f;
+    }
+}
+
+// The same, fading out.
+void animDec(AnimationState *a, AnimationHeader *h, float time)
+{
+    AnimSlot *s = findComponent(a, h);
+    if (s) {
+        s->f08 = s->f08 < s->f10 ? s->f08 : s->f10;
+        if (s->f08 > 1.0f)
+            s->f08 = 1.0f;
+        float rate;
+        if (time < D_0047FFA0)
+            rate = 1.0f;
+        else
+            rate = 1.0f / (time * 60.0f);
+        s->f10 = 0;
+        s->f0C = -rate;
+    }
+}
+#endif
+
 // Index of the first slot with any of `flags` set, or -1000000000 (no slot).
 int animFindComponentWithFlags(AnimationState *a, int flags)
 {
