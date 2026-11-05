@@ -512,9 +512,9 @@ extern const float D_0047FCF4;      // 0.1
 extern const float D_0047FCF8;      // 0.2
 
 #ifdef NONMATCHING
-// Draft, 159/268 aligned, 0x3C bytes short, same frame: the shape (grid update, water test, back-off loop, splash, box
-// query and overlap tests) is retail's; retail keeps &pos, &delta, &d and 2.0f in registers across the loop (s0, s4, s3,
-// $f22) and ours does not. f50 should be a signed char (lb), see the Projectile class.
+// Draft, 160/268 aligned, 0x3C bytes short, same frame: the shape (grid update, water test, back-off loop, splash, box
+// query and overlap tests) is retail's. Retail reaches pos, delta and the step d through pointer registers (s0/s2, s4,
+// s3) and keeps 2.0f in $f22; with `Point3 *p = &pos` style pointers we get 175/268 but a frame 16 bytes too big.
 // Moves the shot by delta (a velocity per second) and reports what it ran into: 1 when it ended up under the
 // floor (it is then moved back along its path until it is above it again, and splashes the first time it enters
 // water), plus 2 when it overlaps another object (both get a collision message; the one that fired it is skipped).

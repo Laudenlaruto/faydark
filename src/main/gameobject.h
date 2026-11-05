@@ -162,7 +162,7 @@ public:
 class Projectile : public GameObject {
 public:
     ListHead f4C;
-    unsigned char f50;
+    char f50;
     GameObject *clone();
     int move(Point3 delta);     // 0 free, 1 hit the floor, 2 hit something else
     Projectile(Point3, GameObject *, resourceMap *);
