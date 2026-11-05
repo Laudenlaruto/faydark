@@ -502,3 +502,87 @@ void matInvert(Matrix34 *out, Matrix34 *in)
         out->m[i * 3 + 2] = t.m[i * 4 + 2];
     }
 }
+
+#ifdef NONMATCHING
+// 47/132 aligned, 8 bytes over: the prologue, the icos/isin calls, the switch layout (case 1 first, then 0 and 2) and the
+// per-case arithmetic are retail's, but retail loads all six elements of a case in one block before the products,
+// and stores them m3, m4, m6, m7, m8, m5 (m[5] last); neither the locals-first form nor temporaries reproduce it.
+// The other five matRot/matPostRot variants (Matrix34/44) are this plus translation handling.
+// Rotates the matrix about one of its axes (0 = x, 1 = y, 2 = z) by `angle`: rows are mixed in place.
+void matRot(Matrix33 *a, int axis, short angle)
+{
+    float c = icos(angle);
+    float s = isin(angle);
+    float *m = a->m;
+    switch (axis) {
+    case 0: {
+        float a3 = m[3], a4 = m[4], a5 = m[5], a6 = m[6], a7 = m[7], a8 = m[8];
+        m[3] = c * a3 + s * a6;
+        m[4] = c * a4 + s * a7;
+        m[5] = c * a5 + s * a8;
+        m[6] = -s * a3 + c * a6;
+        m[7] = -s * a4 + c * a7;
+        m[8] = -s * a5 + c * a8;
+        break;
+    }
+    case 1: {
+        float a0 = m[0], a1 = m[1], a2 = m[2], a6 = m[6], a7 = m[7], a8 = m[8];
+        m[0] = c * a0 - s * a6;
+        m[1] = c * a1 - s * a7;
+        m[2] = c * a2 - s * a8;
+        m[6] = s * a0 + c * a6;
+        m[7] = s * a1 + c * a7;
+        m[8] = s * a2 + c * a8;
+        break;
+    }
+    case 2: {
+        float a0 = m[0], a1 = m[1], a2 = m[2], a3 = m[3], a4 = m[4], a5 = m[5];
+        m[0] = c * a0 + s * a3;
+        m[1] = c * a1 + s * a4;
+        m[2] = c * a2 + s * a5;
+        m[3] = -s * a0 + c * a3;
+        m[4] = -s * a1 + c * a4;
+        m[5] = -s * a2 + c * a5;
+        break;
+    }
+    }
+}
+#endif
+
+void matRot(Matrix34 *a, int axis, short angle);
+
+#ifdef NONMATCHING
+// 61/84 aligned, same size: the calls, the scale products and the by-value pos copy are retail's; retail's frame is 80
+// bytes (ours 64) and it keeps 0.0 in $f0 and 1.0 in $f1 (we have them the other way round), storing the identity in a
+// different order. Swapping the declaration order of `one`/`zero` did not change it.
+// Builds the matrix the slow way: identity at pos, rotated by yaw (a quarter turn ahead), pitch and roll, then scaled.
+void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale)
+{
+    float one = 1.0f;
+    float zero = 0.0f;
+    m->m[7] = zero;
+    m->m[8] = one;
+    m->m[9] = pos.x;
+    m->m[10] = pos.y;
+    m->m[11] = pos.z;
+    m->m[0] = one;
+    m->m[1] = zero;
+    m->m[2] = zero;
+    m->m[3] = zero;
+    m->m[4] = one;
+    m->m[5] = zero;
+    m->m[6] = zero;
+    matRot(m, 2, yaw + 0x4000);
+    matRot(m, 1, pitch);
+    matRot(m, 0, roll);
+    m->m[0] *= scale;
+    m->m[1] *= scale;
+    m->m[2] *= scale;
+    m->m[3] *= scale;
+    m->m[4] *= scale;
+    m->m[5] *= scale;
+    m->m[6] *= scale;
+    m->m[7] *= scale;
+    m->m[8] *= scale;
+}
+#endif
