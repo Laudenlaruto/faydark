@@ -20,6 +20,11 @@ Newest first. One entry per working session / scheduled run.
   (40/131, 8 bytes short, same problem as `matRot`). Retail's `evalHermite3D` stores only d.x of its fourth product and
   loads every point z, y, x. The 16 unexplained frame bytes of `iatan2`/`matMakeTransYaw`/`ReallySlow`: an inline helper
   taking `Point3` by value adds a second copy (not it); still open.
+- `initNoiseTable` matched from the asm at the first try (the upstream C was only a hint: `powf`, `eRandState`, the
+  `noiseTable` array, four octaves with ramps). New drafts: `matToQuaternion` (128/138 aligned, same size: only the
+  operand order of ten `addu` differs; `float t[4]` declared before the `nxt[3] = {1, 2, 0}` table puts the table copy at
+  sp+16, one `s` for both branches, `m[i][i] - (m[j][j] + m[k][k]) + 1`, stores written x, y, z, w; farm material) and
+  `segmentLineHit` (40/135, 28 bytes short: retail writes w and e through a pointer register and reloads d).
 - Not applied: farm "clean" results with dummy variables (`Prop::msg_load`, `AnimatedMissile::msg_collision`); the
   `Trigger::Trigger` one did not reproduce (55/64 with `w = py + h`).
 - GameObject unit: the clone family still waits for `Creature::clone`. Tried this run: giving `FxCreatureState` real
