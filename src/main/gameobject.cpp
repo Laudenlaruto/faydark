@@ -1276,6 +1276,117 @@ int objGet(GameObject *o, char *buf)
 }
 #endif
 
+#ifdef NONMATCHING
+// 304/374 aligned with `int` (288 as void), 8 bytes smaller than retail: the constants, grid relinks, box query and the collision tests are
+// retail's; left are the register choice of the loop (retail does not keep the found[] base in a register of its own,
+// and sums the radii after the sqrt) and the flag test `!(o->flags & 1)` that comes out as xori/andi when nested.
+// Moves the object by delta (a velocity, per second) through the world, pushes it out of the objects it overlaps and
+// drops it onto the ground or the objects it stands on. Returns bit 0: moved into something, 1: pushed by an object,
+// 2: landed.
+static inline void relinkInGrid(GameObject *obj)
+{
+    ListNode *n = obj->list08.first->partner;
+    n->prev->next = n->next;
+    if (n->next)
+        n->next->prev = n->prev;
+    int x = ((int)obj->pos.x + 0x3C00) >> 8;
+    int y = ((int)obj->pos.y + 0x3C00) >> 8;
+    ListHead *head;
+    if (x >= 0 && x < 120 && y >= 0 && y < 120) {
+        if (obj->flags & 0x800)
+            head = &ghostObjectGrid[y][x];
+        else
+            head = &objectGrid[y][x];
+    } else {
+        head = &offTheGrid_00486890;
+    }
+    n->next = head->first;
+    n->prev = (ListNode *)head;
+    head->first = n;
+    if (n->next)
+        n->next->prev = n;
+}
+
+// Retail returns `result` in v0 (callers ignore it); the header must say `int genericMove` for that, but that changes
+// how item::makeRandomPotion compiles (+32 bytes: its symbol-name hashing), so it is declared void until that function
+// is moved to isolated.cpp. As void this draft cannot match.
+void GameObject::genericMove(Point3 delta, GameObject *other)
+{
+    int result = 0;
+    float floor = -100000.0f;
+    delta.x *= 0.016666666f;
+    delta.y *= 0.016666666f;
+    delta.z *= 0.016666666f;
+    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > 0.001f) {
+        int mode = 1;
+        if (flags & 0x20)
+            mode = 3;
+        if (flags & 0x40)
+            mode |= 4;
+        result = objectMoveWithWorldCollision(&pos, delta, radius, mode, 0) != 0;
+        relinkInGrid(this);
+    }
+    Point3 lo, hi;
+    lo.x = pos.x - radius;
+    lo.y = pos.y - radius;
+    lo.z = pos.z - 1000.0f;
+    hi.x = pos.x + radius;
+    hi.y = pos.y + radius;
+    hi.z = pos.z + 1000.0f;
+    GameObject *found[64];
+    objectFindInBox(lo, hi, found, 64);
+    float top = pos.z + height;
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (!(o->flags & 1) && o != this && o != other) {
+            Point3 diff;
+            diff.x = pos.x - o->pos.x;
+            diff.y = pos.y - o->pos.y;
+            float dist = sqrtf(diff.x * diff.x + diff.y * diff.y);
+            if (dist + 0.001f < radius + o->radius) {
+                if ((o->flags | flags) & 0x10) {
+                    if (top < o->pos.z + 3.0f)
+                        continue;
+                    float oTop = o->pos.z + o->height;
+                    if (oTop < pos.z)
+                        continue;
+                    if (oTop - pos.z < 5.0f && !(o->flags & 0x200) && !(flags & 0x400)) {
+                        if (floor < oTop)
+                            floor = oTop;
+                        continue;
+                    }
+                }
+                if (!(o->flags & 0x200) && !(flags & 0x400) && fabsf(dist) > 0.001f) {
+                    float k = (radius + o->radius - dist) / dist;
+                    Point3 push;
+                    push.x = diff.x * k;
+                    push.y = diff.y * k;
+                    push.z = 0;
+                    objectMoveWithWorldCollision(&pos, push, radius, 1, 0);
+                    relinkInGrid(this);
+                    result |= 2;
+                }
+                if (!(flags & 0x20000))
+                    o->msg_collision(this);
+                msg_collision(o);
+            }
+        }
+    }
+    float ground = worldFindStandHeight(world, pos, radius);
+    if (ground < floor)
+        ground = floor;
+    f30 -= 8.999999f;
+    pos.z += f30 * 0.016666666f;
+    if (pos.z - 0.01f <= ground) {
+        pos.z = ground;
+        if (f30 < 0.0f) {
+            f30 = 0.0f;
+            result |= 4;
+        }
+    }
+}
+#endif
+
 // objectDoMyActions is in isolated.cpp (its tag lookup is layout-sensitive).
 
 #ifdef NONMATCHING
