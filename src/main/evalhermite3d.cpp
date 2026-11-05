@@ -584,6 +584,73 @@ void quatTransform(Point3 *out, Quat *q, Point3 *v)
 }
 #endif
 
+#ifdef NONMATCHING
+// Draft from the asm, 137/295 aligned, 0x4a4 against retail's 0x4c4: the structure is retail's (chained copy of pts[0]
+// into the six extreme points at sp+0x50 down to sp+0, two Newton-free loops); retail reads the extreme points through
+// the address registers it keeps for them (t0..t4) and numbers those registers differently, and is 32 bytes longer.
+// Ritter's bounding sphere. The six extreme points (copied whole) give the widest of the three
+// spans as the first sphere; every point outside it then pulls the sphere towards itself.
+void getBoundingSphere(Point3 *pts, int n, Point3 *center, float *radius)
+{
+    Point3 maxX, maxY, maxZ, minX, minY, minZ, c, pa, pb;
+    maxX = maxY = maxZ = minX = minY = minZ = pts[0];
+    Point3 *p = pts + 1;
+    for (int i = 1; i < n; i++, p++) {
+        if (p->x < minX.x)
+            minX = *p;
+        if (p->y < minY.y)
+            minY = *p;
+        if (p->z < minZ.z)
+            minZ = *p;
+        if (maxX.x < p->x)
+            maxX = *p;
+        if (maxY.y < p->y)
+            maxY = *p;
+        if (maxZ.z < p->z)
+            maxZ = *p;
+    }
+    float spanX = (maxX.x - minX.x) * (maxX.x - minX.x) + (maxX.y - minX.y) * (maxX.y - minX.y) +
+                  (maxX.z - minX.z) * (maxX.z - minX.z);
+    float spanY = (maxY.x - minY.x) * (maxY.x - minY.x) + (maxY.y - minY.y) * (maxY.y - minY.y) +
+                  (maxY.z - minY.z) * (maxY.z - minY.z);
+    float spanZ = (maxZ.x - minZ.x) * (maxZ.x - minZ.x) + (maxZ.y - minZ.y) * (maxZ.y - minZ.y) +
+                  (maxZ.z - minZ.z) * (maxZ.z - minZ.z);
+    pa = minX;
+    pb = maxX;
+    if (spanX < spanY) {
+        pa = minY;
+        pb = maxY;
+        spanX = spanY;
+    }
+    if (spanX < spanZ) {
+        pa = minZ;
+        pb = maxZ;
+    }
+    c.x = (pa.x + pb.x) * 0.5f;
+    c.y = (pa.y + pb.y) * 0.5f;
+    c.z = (pa.z + pb.z) * 0.5f;
+    float r = sqrtf((c.x - pb.x) * (c.x - pb.x) + (c.y - pb.y) * (c.y - pb.y) + (c.z - pb.z) * (c.z - pb.z));
+    float r2 = r * r;
+    for (int i = 0; i < n; i++) {
+        float dx = pts[i].x - c.x;
+        float dy = pts[i].y - c.y;
+        float dz = pts[i].z - c.z;
+        float d2 = dx * dx + dy * dy + dz * dz;
+        if (r2 < d2) {
+            float d = sqrtf(d2);
+            r = (r + d) * 0.5f;
+            float k = d - r;
+            c.x = (r * c.x + k * pts[i].x) / d;
+            c.y = (r * c.y + k * pts[i].y) / d;
+            c.z = (r * c.z + k * pts[i].z) / d;
+            r2 = r * r;
+        }
+    }
+    *center = c;
+    *radius = r;
+}
+#endif
+
 // HSV (each clamped to 0..1) to a packed 0xFFBBGGRR colour: the usual six sectors of the hue circle.
 static inline unsigned packColor(float r, float g, float b)
 {
