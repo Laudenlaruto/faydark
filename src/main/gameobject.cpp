@@ -194,9 +194,10 @@ void netSendPacket(int type, int mask, unsigned char *data, int len)
                 handler(pkt.data, len);
         } else if (!partners[i].disconnected) {
             int port = partners[i].port;
-            NetPartner *p = &partners[i];
+            NetPartner *p;
             broadcastConnectionFlags = 0;
             memset(&addr, 0, sizeof(addr));
+            p = &partners[i];
             for (int j = 0; j < 4; j++)
                 addr.ip[j] = p->ip[j];
             sceInetSendTo(cd_004F3E90, (int)g_net_buf, broadcastConnection, &pkt, len + 4, 0, &addr, port, 1000);

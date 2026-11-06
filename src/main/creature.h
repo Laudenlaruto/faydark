@@ -194,7 +194,7 @@ public:
     int wasActive;              // 0xF0
     int chunkSet;               // 0xF4
     int createdFrame;           // 0xF8: frameNm when the creature was constructed (Generator)
-    int f0FC;                   // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
+    int f0FC;                 // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
     GameObject *f100;           // 0x100
 
     Point3 routeTarget;         // 0x104: x and y are -1 when unset

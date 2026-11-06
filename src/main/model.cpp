@@ -173,18 +173,16 @@ void matIdent(Matrix34 *m);
 void matScale(Matrix34 *m, float s);
 void animGetBoneMatrix(AnimationState *a, int bone, Matrix34 *out);
 
-#ifdef NONMATCHING
-// 56/57 aligned, same size: the only difference is the operand order of the first `base + n * 52` (retail adds base
-// first: addu v0,s2,v0); the same in modelGetAttachmentPos below (52/53).
 // The matrix of attachment point `n`: its orientation carried by the bone of the animation state (none: the model
 // as it stands), then scaled.
 void modelGetAttachmentMatrix(_modelHeader *m, AnimationState *anim, int n, Matrix34 *out, float scale)
 {
     Matrix34 bone;
     ModelAttachment *atts = (ModelAttachment *)((char *)m + m->attachAt * 16);
-    if (anim)
-        animGetBoneMatrix(anim, atts[n].bone, &bone);
-    else
+    if (anim) {
+        int *boneIndex = &atts[n].bone;
+        animGetBoneMatrix(anim, *boneIndex, &bone);
+    } else
         matIdent(&bone);
     matMul(out, &atts[n].mat, &bone);
     Matrix34 scaling;
@@ -198,9 +196,10 @@ void modelGetAttachmentPos(_modelHeader *m, AnimationState *anim, int n, Point3 
 {
     Matrix34 bone;
     ModelAttachment *atts = (ModelAttachment *)((char *)m + m->attachAt * 16);
-    if (anim)
-        animGetBoneMatrix(anim, atts[n].bone, &bone);
-    else
+    if (anim) {
+        int *boneIndex = &atts[n].bone;
+        animGetBoneMatrix(anim, *boneIndex, &bone);
+    } else
         matIdent(&bone);
     ModelAttachment *att = &atts[n];
     if (pos)
@@ -208,10 +207,7 @@ void modelGetAttachmentPos(_modelHeader *m, AnimationState *anim, int n, Point3 
     if (dir)
         matTransform34Vec(dir, &bone, (Point3 *)&att->mat.m[3]);
 }
-#endif
 
-#ifdef NONMATCHING
-// 89/90 aligned, same size: only the operand order of the first `base + n * 52` (as in modelGetAttachmentMatrix).
 // The matrix of attachment point `n` of a character at `at` facing `heading`: the point's orientation carried by the
 // bone, with the scale taken out of the rotation, then placed in the world (scaled by `scale`).
 void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Matrix34 *out,
@@ -219,9 +215,10 @@ void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 at, short heading, Ani
 {
     Matrix34 bone;
     ModelAttachment *atts = (ModelAttachment *)((char *)m + m->attachAt * 16);
-    if (anim)
-        animGetBoneMatrix(anim, atts[n].bone, &bone);
-    else
+    if (anim) {
+        int *boneIndex = &atts[n].bone;
+        animGetBoneMatrix(anim, *boneIndex, &bone);
+    } else
         matIdent(&bone);
     matMul(out, &atts[n].mat, &bone);
     float inv = 1.0f / scale;
@@ -234,7 +231,6 @@ void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 at, short heading, Ani
     matMakeTransYawScale(&world, at, heading + 0x4000, scale);
     matMul(out, out, &world);
 }
-#endif
 
 // For each glow point facing the camera the position is brought to world space (nothing is done with it yet).
 void modelProcessGlows(_modelHeader *m, AnimationState *anim, Matrix34 *world)
@@ -277,9 +273,10 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
 {
     Matrix34 bone;
     ModelAttachment *atts = (ModelAttachment *)((char *)m + m->attachAt * 16);
-    if (anim)
-        animGetBoneMatrix(anim, atts[n].bone, &bone);
-    else
+    if (anim) {
+        int *boneIndex = &atts[n].bone;
+        animGetBoneMatrix(anim, *boneIndex, &bone);
+    } else
         matIdent(&bone);
     ModelAttachment *att = &atts[n];
     if (pos)
