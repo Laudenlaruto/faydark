@@ -16,7 +16,7 @@ unsigned int *skipHuffman(unsigned int *p)
 }
 
 #include "texture.h"
-#include "mem.h"
+#include "resource.h"       // memAlloc, memFree
 
 extern const char D_00463530[];     // "textureCacheBuffer"
 extern void *uncompCacheAlloc;
@@ -59,9 +59,10 @@ void texCacheData(_texture *t, int arg)
 #endif
 
 #ifdef NONMATCHING
-// FAKEMATCH: matches (exact bytes) only with `volatile` on texDecodeStarted (retail reloads it) and on the two timer
-// reads. Both are plausible for thread-shared data and a hardware register, but tools/fakematch.py rejects volatile.
-extern _texture *volatile texDecodeStarted;     // set by the decompression thread
+// FAKEMATCH: matches (exact bytes) only with `volatile` on texDecodeStarted (retail reloads it, as the decompression
+// thread sets it) and on the two timer reads (`*(volatile int *)0x10000000`). Both are plausible for thread-shared data
+// and a hardware register, but tools/fakematch.py rejects volatile; written here without it (17/21 aligned).
+extern _texture *texDecodeStarted;
 extern int drawFrameNm;
 extern int decompressThreadid;
 extern int texLastDecompressionTime;
@@ -70,11 +71,11 @@ extern "C" int WakeupThread(int thread);
 // Wakes the decompression thread and records how long (in timer ticks) that took.
 void texProcessDecompress(void)
 {
-    int start = *(volatile int *)0x10000000;
+    int start = *(int *)0x10000000;
     if (texDecodeStarted)
         texDecodeStarted->drawFrame = drawFrameNm;
     WakeupThread(decompressThreadid);
-    texLastDecompressionTime = *(volatile int *)0x10000000 - start;
+    texLastDecompressionTime = *(int *)0x10000000 - start;
 }
 #endif
 
@@ -92,4 +93,93 @@ void textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, 
 void textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)
 {
     _textureDrawColor(t, x, y, a, color);
+}
+
+extern "C" void *memset(void *, int, unsigned);
+extern char textureUncompBufferLocked;      // 0 free, 1 and 2 on the way to locked, 3 locked
+extern UncompEntry uncompMap[0x500];
+extern int uncompSpin;
+extern _texture *texDecodeStarted;
+extern char needToClearCacheBuffer;
+
+#ifdef NONMATCHING
+// 35/36 aligned, same size: retail does not fill the delay slot of the `if (needToClearCacheBuffer)` branch with the store
+// of texDecodeStarted (it uses the lw of the buffer), as if that store were volatile (the decompression thread owns it);
+// FAKEMATCH candidate: `extern _texture *volatile texDecodeStarted` (not tried: fakematch rejects volatile).
+// Takes the decompression buffer for the caller once it is locked (3): forgets which textures lived in it and clears it
+// when asked. Returns the buffer, or 0 while it is not locked yet.
+char *textureLockCacheBuffer(void)
+{
+    if (!textureUncompBufferLocked)
+        textureUncompBufferLocked = 1;
+    if (textureUncompBufferLocked < 3)
+        return 0;
+    for (int i = 0; i < 0x500; i++) {
+        if (uncompMap[i].owner)
+            uncompMap[i].owner->data = 0;
+        uncompMap[i].owner = 0;
+    }
+    uncompSpin = 0;
+    texDecodeStarted = 0;
+    if (needToClearCacheBuffer) {
+        needToClearCacheBuffer = 0;
+        memset(uncompCacheBuffer, 0, 0x500000);
+    }
+    return uncompCacheBuffer;
+}
+#endif
+
+// Walks the page chains of the textures in the buffer (a consistency check) while nothing is being decoded.
+void checkDecompCache(void)
+{
+    if (texDecodeStarted)
+        return;
+    for (int i = 0; i < 0x500; i++) {
+        if (uncompMap[i].owner) {
+            UncompEntry *e = &uncompMap[(uncompMap[i].owner->data - uncompCache) >> 12];
+            if (e) {
+                UncompEntry *p = e;
+                while ((p = p->next) != 0)
+                    ;
+            }
+        }
+    }
+}
+
+extern const char D_004635E8[];     // "Assertion \"%s\" failed in %s:%d  context:%s (%x)\n"
+extern const char *context;         // what the game is doing, for the report
+
+// A failed assertion: reports the expression, the place and the context (to all three outputs) and crashes into the
+// debugger.
+void __assert(const char *file, unsigned int line, const char *expr, int value)
+{
+    scePrintf(D_004635E8, expr, file, line, context, value);
+    scePrintf(D_004635E8, expr, file, line, context, value);
+    scePrintf(D_004635E8, expr, file, line, context, value);
+    *(int *)0 = 0;
+}
+
+extern int cacheHead;
+extern int cacheTail;
+extern TexCacheEntry cache_006E5D80[16];
+extern _texture dummyTex;
+
+// Empties the ring of cached textures: every texture in it is marked as not cached, every slot points at the dummy.
+void cacheClear(void)
+{
+    int i = cacheTail;
+    int head = cacheHead;
+    cache_006E5D80[i].tex->flag18 = 0;
+    while (i != head) {
+        i = (i + 1) & 0xF;
+        cache_006E5D80[i].tex->flag18 = 0;
+    }
+    cacheTail = 0;
+    cacheHead = 0;
+    for (int j = 0; j < 16; j++) {
+        cache_006E5D80[j].tex = &dummyTex;
+        cache_006E5D80[j].f04 = 0;
+        cache_006E5D80[j].f06 = 0;
+        cache_006E5D80[j].refs = 0;
+    }
 }

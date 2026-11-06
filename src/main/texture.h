@@ -16,4 +16,19 @@ struct _texture {
     _drawRecord *drawn[8];          // 0x20: the last record added to each of the eight lists for this texture
 };
 
+// One 4 KB page of the decompression buffer: the texture living in it and the next page of that texture (8 bytes).
+struct UncompEntry {
+    _texture *owner;                // 0x00
+    UncompEntry *next;              // 0x04
+};
+
+// One slot of the ring of textures held in the cache (12 bytes).
+struct TexCacheEntry {
+    _texture *tex;                  // 0x00
+    short f04;                      // 0x04
+    short f06;                      // 0x06
+    unsigned short refs;            // 0x08
+    char pad0A[2];
+};
+
 #endif

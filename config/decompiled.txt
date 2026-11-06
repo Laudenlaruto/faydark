@@ -1274,3 +1274,6 @@ modelProcessGlows__FP12_modelHeaderP14AnimationStateP8Matrix34 src/main/model.cp
 textureAllocateCacheBuffer__Fv src/main/cacheclear.cpp
 textureDrawFloat__FP8_textureffiUiff src/main/cacheclear.cpp
 textureDrawColor__FP8_textureiiiUi src/main/cacheclear.cpp
+cacheClear__Fv src/main/cacheclear.cpp
+checkDecompCache__Fv src/main/cacheclear.cpp
+__assert__FPCcUiT0i src/main/cacheclear.cpp
