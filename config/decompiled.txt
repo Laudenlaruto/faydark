@@ -1270,3 +1270,4 @@ modelGetBoundingBox__FP12_modelHeaderlPiN52 src/main/model.cpp
 modelInitModel__FPv src/main/model.cpp
 modelGetWeaponTrailPos__FP12_modelHeaderP6Point3T1 src/main/model.cpp
 modelGetNmTri__FP12_modelHeaderl src/main/model.cpp
+modelProcessGlows__FP12_modelHeaderP14AnimationStateP8Matrix34 src/main/model.cpp

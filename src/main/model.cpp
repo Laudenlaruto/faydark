@@ -133,9 +133,10 @@ void modelGetBoundingBox(_modelHeader *m, long parts, int *minX, int *minY, int 
 }
 
 #ifdef NONMATCHING
-// 24/48 aligned, 4 bytes over: the logic is retail's (the part test is the same `!(x & 1)` flag as above), but retail
-// keeps the loop counting up (slt n,i) with the base in v0 and a copy in a1; ours counts down, and the packet pointer
-// is loaded later/in other registers.
+// 28/48 aligned, same size: the logic and the loop are retail's (the part test is the same `!(x & 1)` flag as above;
+// indexing ranges[i] keeps the counter up like retail), only the register numbering is left: retail multiplies the
+// level into a3 in place, moves the packet to t0 early and keeps the 0x30000000 tag bits in a3. modelDrawAttachment
+// inlines this function (same loop, `Packet` on its own stack), so it is probably an inline in the original.
 // Adds the DMA tags that send the parts of the model (level of detail `lod`) that are not in `hide` to the GS; parts
 // that follow each other are sent as one block.
 void modelDrawCharacter(Packet *p, _modelHeader *m, long hide, int lod)
@@ -147,13 +148,13 @@ void modelDrawCharacter(Packet *p, _modelHeader *m, long hide, int lod)
     if (lod > last)
         lod = last;
     hide &= ~(1LL << n);
-    int *cur = (int *)((char *)m + 0x28 + lod * (n * 4 + 4));
-    int start = *cur;
-    for (int i = 0; n >= i; i++) {
+    int *ranges = (int *)((char *)m->tables + lod * (n * 4 + 4));
+    int start = ranges[0];
+    for (int i = 0; i <= n; i++) {
         int send = !((int)hide & 1);
         hide >>= 1;
         if (send) {
-            int end = *cur;
+            int end = ranges[i];
             if (start != end) {
                 long long tag = (long long)start << 32 | (end - start) >> 4 | 0x30000000;
                 unsigned *q = p->cur;
@@ -162,9 +163,8 @@ void modelDrawCharacter(Packet *p, _modelHeader *m, long hide, int lod)
                 *(long long *)(q + 2) = 0;
                 p->tag = q;
             }
-            start = cur[1];
+            start = ranges[i + 1];
         }
-        cur++;
     }
 }
 #endif
@@ -207,6 +207,102 @@ void modelGetAttachmentPos(_modelHeader *m, AnimationState *anim, int n, Point3 
         matTransform(pos, &bone, (Point3 *)&att->mat.m[9]);
     if (dir)
         matTransform34Vec(dir, &bone, (Point3 *)&att->mat.m[3]);
+}
+#endif
+
+#ifdef NONMATCHING
+// 89/90 aligned, same size: only the operand order of the first `base + n * 52` (as in modelGetAttachmentMatrix).
+// The matrix of attachment point `n` of a character at `at` facing `heading`: the point's orientation carried by the
+// bone, with the scale taken out of the rotation, then placed in the world (scaled by `scale`).
+void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Matrix34 *out,
+                                  float scale)
+{
+    Matrix34 bone;
+    ModelAttachment *atts = (ModelAttachment *)((char *)m + m->attachAt * 16);
+    if (anim)
+        animGetBoneMatrix(anim, atts[n].bone, &bone);
+    else
+        matIdent(&bone);
+    matMul(out, &atts[n].mat, &bone);
+    float inv = 1.0f / scale;
+    for (int i = 0; i < 3; i++) {
+        out->m[i * 3] *= inv;
+        out->m[i * 3 + 1] *= inv;
+        out->m[i * 3 + 2] *= inv;
+    }
+    Matrix34 world;
+    matMakeTransYawScale(&world, at, heading + 0x4000, scale);
+    matMul(out, out, &world);
+}
+#endif
+
+// For each glow point facing the camera the position is brought to world space (nothing is done with it yet).
+void modelProcessGlows(_modelHeader *m, AnimationState *anim, Matrix34 *world)
+{
+    Matrix34 bone;
+    if (m->flags & 0x40) {
+        ModelGlow *g = (ModelGlow *)((char *)m + m->glowAt * 16);
+        matIdent(&bone);
+        for (; g->kind != -1; g++) {
+            Point3 dir;
+            Point3 *pd = &dir;
+            pd->x = g->dx * 0.0078125f;
+            dir.y = g->dy * 0.0078125f;
+            dir.z = g->dz * 0.0078125f;
+            if (anim) {
+                animGetBoneMatrix(anim, g->bone, &bone);
+                matTransform34Vec(&dir, &bone, &dir);
+            }
+            matTransform34Vec(&dir, world, &dir);
+            if (dir.x * worldCameraMatrix.m[2] + dir.y * worldCameraMatrix.m[5] + dir.z * worldCameraMatrix.m[8] < 0.0f)
+                continue;
+            Point3 pos;
+            Point3 *pp = &pos;
+            pp->x = g->px * 0.0625f;
+            pos.y = g->py * 0.0625f;
+            pos.z = g->pz * 0.0625f;
+            if (anim)
+                matTransform(&pos, &bone, &pos);
+            matTransform(&pos, world, &pos);
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// 81/116 aligned, same size: retail numbers pos/n/dir as s1/s2/s3 (ours n/pos), plus the operand order of the first
+// `base + n * 52` (as in modelGetAttachmentMatrix); the arithmetic is right.
+// The position (and direction) of attachment point `n` of a character at `at` facing `heading`, scaled by `scale`.
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
+                               Point3 *dir, float scale)
+{
+    Matrix34 bone;
+    ModelAttachment *atts = (ModelAttachment *)((char *)m + m->attachAt * 16);
+    if (anim)
+        animGetBoneMatrix(anim, atts[n].bone, &bone);
+    else
+        matIdent(&bone);
+    ModelAttachment *att = &atts[n];
+    if (pos)
+        matTransform(pos, &bone, (Point3 *)&att->mat.m[9]);
+    if (dir)
+        matTransform34Vec(dir, &bone, (Point3 *)&att->mat.m[3]);
+    int angle = heading - 0x4000;
+    float c = icos(angle);
+    float s = isin(angle);
+    if (pos) {
+        float x = -(pos->x * scale);
+        float y = pos->y * scale;
+        float z = pos->z * scale;
+        pos->x = x * c + y * s + at.x;
+        pos->y = x * s - y * c + at.y;
+        pos->z = z + at.z;
+    }
+    if (dir) {
+        float x = -dir->x;
+        float y = dir->y;
+        dir->x = x * c + y * s;
+        dir->y = x * s - y * c;
+    }
 }
 #endif
 

@@ -19,7 +19,8 @@ struct _modelHeader {
     char pad13[0x21 - 0x13];
     unsigned char setsAt;       // 0x21: the chunk sets start this many 16-byte entries after the header
     unsigned char attachAt;     // 0x22: the attachment points start this many 16-byte entries after the header
-    char pad23[0x26 - 0x23];
+    unsigned char glowAt;       // 0x23: the glow points start this many 16-byte entries after the header
+    char pad24[0x26 - 0x24];
     char nmLods;                // 0x26
     unsigned char trailAt;      // 0x27: the weapon trail's two points are at this many 16-byte entries after the header
     int tables[1];              // 0x28: offsets, made into pointers by modelInitModel; nmLods * (nmParts + 1) of them
@@ -29,6 +30,16 @@ struct _modelHeader {
 struct ModelAttachment {
     int bone;                   // 0x00
     Matrix34 mat;               // 0x04: rotation (m[0..8]) and position (m[9..11], at 0x28)
+};
+
+// A glow point of a model (16 bytes, ended by kind -1): it is lit when its direction faces the camera.
+struct ModelGlow {
+    signed char kind;           // 0x00
+    char pad01;
+    short px, py, pz;           // 0x02: position in 1/16 units, on the bone
+    signed char dx, dy, dz;     // 0x08: direction in 1/128 units
+    char pad0B[4];
+    signed char bone;           // 0x0F
 };
 
 // One part of a model after the tables (10 bytes).
