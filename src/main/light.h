@@ -61,6 +61,7 @@ struct PolysetHeader {
 // A GS/VIF packet under construction: words are appended at `cur`.
 struct Packet {
     unsigned *cur;              // 0x00
+    unsigned *tag;              // 0x04: the last DMA tag written (animLoadIdentityMatricies)
 };
 
 struct _worldHeader;

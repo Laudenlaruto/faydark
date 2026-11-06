@@ -1,6 +1,8 @@
 // Unit main/AnimationState.
 
 #include "animationstate.h"
+#include "math3d.h"
+#include "light.h"          // Packet
 
 extern unsigned int eRandState;
 
@@ -400,6 +402,178 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
             }
         }
     }
+}
+#endif
+
+// The evaluated pose of an animation: a 16-byte header with the bone count at 8, then one 0x18-byte matrix per bone
+// (three columns of three 1/4096 rotation entries and a 1/64 translation entry, 8 bytes each).
+struct AnimBoneColumn {
+    short rot[3];
+    short trans;
+};
+
+struct AnimPose {
+    int pad00;
+    int pad04;
+    short bones;
+    short pad0A;
+    int pad0C;
+    AnimBoneColumn columns[1][3];       // [bone][column], from 0x10
+};
+
+extern AnimPose identityResult;
+void evaluateAnimation(AnimationState *a, bool all);
+
+// An evaluated pose with the bookkeeping the evaluator keeps behind it (AnimPose is its start).
+struct AnimResult {
+    AnimPose pose;
+    char pad[0x610 - sizeof(AnimPose)];
+    AnimationState *owner;      // 0x610: the state using it
+    AnimResult *prev;           // 0x614: list of results, most recently used first
+    AnimResult *next;           // 0x618
+    int lastUsed;               // 0x61C: drawFrameNm of the last use
+};
+
+extern AnimResult *arList;
+extern AnimResult *arListBack;
+extern int drawFrameNm;
+extern AnimResult emergencyResult;
+
+#ifdef NONMATCHING
+// Draft from the asm, 30/67 aligned, same size (0x10c): retail keeps a second copy of the result pointer (a2) for the
+// pose and orders the packet stores differently. Loads the pose of a state into the packet: a DMA ref tag to the pose,
+// then an MSCAL.
+void animLoadBoneMatricies(Packet *p, AnimationState *a)
+{
+    AnimResult *r = (AnimResult *)a->current;
+    if (r == &emergencyResult) {
+        a->current = 0;
+        r->owner = 0;
+        r = 0;
+    }
+    if (r == 0) {
+        evaluateAnimation(a, true);
+        r = (AnimResult *)a->current;
+    }
+    AnimPose *pose;
+    if (r) {
+        int next = (int)r->next;
+        r->lastUsed = drawFrameNm;
+        if (next) {
+            if (r->prev == 0)
+                arListBack = r->next;
+            else
+                r->prev->next = r->next;
+            r->next->prev = r->prev;
+            r->prev = arList;
+            arList->next = r;
+            arList = r;
+            r->next = 0;
+        }
+        pose = &r->pose;
+    } else {
+        pose = &identityResult;
+    }
+    unsigned long long *q = (unsigned long long *)p->cur;
+    unsigned *t = p->cur + 4;
+    p->cur = p->cur + 8;
+    p->tag = t;
+    q[1] = 0;
+    q[0] = ((unsigned long long)(int)pose << 32) | ((pose->bones * 0x18 + 0x1F) >> 4) | 0x30000000;
+    q[3] = 0x1400003A;
+    q[2] = 0x10000000;
+}
+#endif
+
+#ifdef NONMATCHING
+// 41/81 aligned, 4 bytes over: retail keeps the state in s1, the bone in s0 and the matrix in s2 (ours s0, s2, s1),
+// loads the pose into a1 and computes the bone's address once for the three translation entries.
+// The matrix of one bone (clamped to the pose's bones) of the animation's current pose.
+void animGetBoneMatrix(AnimationState *a, int bone, Matrix34 *out)
+{
+    if (a->current == 0)
+        evaluateAnimation(a, false);
+    AnimPose *pose = (AnimPose *)a->current;
+    if (pose == 0)
+        pose = &identityResult;
+    int last = pose->bones - 1;
+    int index = bone <= 0 ? 0 : bone;
+    if (index >= last)
+        index = last;
+    for (int row = 0; row < 3; row++) {
+        for (int col = 0; col < 3; col++)
+            out->m[row * 3 + col] = (float)pose->columns[index][col].rot[row] * (1.0f / 4096.0f);
+    }
+    out->m[9] = (float)pose->columns[index][0].trans * (1.0f / 64.0f);
+    out->m[10] = (float)pose->columns[index][1].trans * (1.0f / 64.0f);
+    out->m[11] = (float)pose->columns[index][2].trans * (1.0f / 64.0f);
+}
+#endif
+
+#ifdef NONMATCHING
+// 22/53 aligned, 4 bytes over (0xd4 vs 0xd0); rasolve: not just register allocation. Retail's loop tests p->next with a
+// branch-likely and reuses it as the new back; same logic as below.
+extern AnimFrame *fsList;           // the most recently taken frame state
+extern AnimFrame *fsListBack;       // the least recently taken one
+
+// Hands out the frame state at the back of the list. Frame states whose slots keep one for good (flags 0x4800) are
+// moved to the front first.
+AnimFrame *getFreeFrameState(void)
+{
+    AnimFrame *back = fsListBack;
+    AnimFrame *p = back;
+    if (back->owner) {
+        AnimFrame *head = fsList;
+        if (back->owner->flags & 0x4800) {
+            AnimFrame *newBack = back;
+            do {
+                if (p->next) {
+                    if (p->prev == 0)
+                        newBack = p->next;
+                    else
+                        p->prev->next = p->next;
+                    back = newBack;
+                    p->next->prev = p->prev;
+                    p->prev = head;
+                    head->next = p;
+                    head = p;
+                    head->next = 0;
+                }
+                p = back;
+            } while (back->owner && (back->owner->flags & 0x4800));
+            fsList = head;
+            fsListBack = newBack;
+        }
+    }
+    AnimFrame *next = back->next;
+    animComponent *owner = back->owner;
+    fsListBack = next;
+    next->prev = 0;
+    if (owner)
+        owner->frame = 0;
+    back->prev = fsList;
+    fsList->next = back;
+    fsList = back;
+    back->f08 = 1000000;
+    back->next = 0;
+    back->f20 = 0;
+    back->f24 = 0;
+    back->owner = 0;
+    return back;
+}
+#endif
+
+#ifdef NONMATCHING
+// 8/10 aligned, same size: retail stores the tag pointer (0x04) last, in the delay slot of the return, after both
+// quadword stores; ours moves it up to the top whatever the source order or pointer types.
+// Starts a VIF packet that loads the identity matrices: a DMA tag (cnt) followed by an MSCAL.
+void animLoadIdentityMatricies(Packet *p)
+{
+    unsigned long long *q = (unsigned long long *)p->cur;
+    q[0] = 0x10000000;
+    p->cur = (unsigned *)(q + 2);
+    q[1] = 0x1400001E;
+    p->tag = (unsigned *)q;
 }
 #endif
 

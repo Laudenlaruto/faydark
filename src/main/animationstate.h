@@ -11,7 +11,10 @@ struct animComponent;
 
 // The evaluated state of a playing animation (getFreeFrameState).
 struct AnimFrame {
-    char pad00[0x14];
+    char pad00[8];
+    int f08;                    // 0x08: 1000000 when taken
+    AnimFrame *prev;            // 0x0C: list of frame states, most recently taken first
+    AnimFrame *next;            // 0x10
     animComponent *owner;       // 0x14: the slot using it
     int pad18;
     short f1C;                  // 0x1C
@@ -91,6 +94,8 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 // The slot playing h, or 0.
 animComponent *animGetAnimComponent(AnimationState *a, AnimationHeader *h);
+// Takes the least recently used frame state (from a slot that has no frame state of its own yet).
+AnimFrame *getFreeFrameState(void);
 // Brings the slot's frame state up to its position.
 void updateAnimation(animComponent *c);
 // Index of the first slot with any of `flags` set, or -1000000000.
