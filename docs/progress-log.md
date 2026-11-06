@@ -33,6 +33,17 @@ Newest first. One entry per working session / scheduled run.
   keeps retail's order (animAddOneShot). (4) The R5900 `min.s` appears for `x < y ? x : y` in floats.
   (5) The statement order of two stores to floats in the frame state follows the RTL scheduler, not the source: the
   `f20` store before `f24` in source gives the `0x24`-first code (animSetToEnd).
+- AnimationState copy constructors (tried, then reverted): with `AnimFrame` laid out as `int f00, f04, f08; prev; next;
+  owner; int pad18; struct Body {short f1C; ...; char pad34[0xF1C - 0x34];} body;` (size 0xF1C, `body` at 0x1C), the
+  constructor `{ *this = other; current = 0; for (i < capacity) { if (!(slots[i].flags & 0x4800)) slots[i].frame = 0;
+  else { f = getFreeFrameState(); slots[i].frame = f; f->owner = &slots[i]; src = other.slots[i].frame; f->f08 = src->f08;
+  f->f00 = src->f00; f->f04 = src->f04; f->body = src->body; } } }` gives the same size (0x1cc) as retail and 88/111
+  aligned for `AnimationState(const AnimationState &)`; rasolve reaches 110/111 (the registers of the three scalar
+  copies). `AnimationState4(const AnimationState4 &)` (implicit base default constructor sets capacity 1, then
+  `*this = other` is the 0x88-byte block copy) matches 117/139 with the loop written `if (!other.slots[i].frame) frame = 0;
+  else if (!(flags & 0x4800)) frame = 0; else {...}`, with `other.slots[i].frame` read again after the call. The change
+  to the shared header made the matched-by-luck `Creature::msg_getPokeName` (differs in 8 of 8 layouts, tools/fragile.py)
+  stop matching, so it was reverted; redo it together with moving that function to isolated.cpp.
 - Leftover patch 20261105-2310 was applied (animSetToEndFullyBlended matched; animAddToEnd and animLoadIdentityMatricies stay
   drafts).
 
