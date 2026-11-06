@@ -568,6 +568,133 @@ AnimFrame *getFreeFrameState(void)
 }
 #endif
 
+// The part of a frame state after its list links, copied as one block (0xF00 bytes from 0x1C).
+struct FrameBlock {
+    int w[0x3C0];
+};
+
+// A state copied from another one: every slot that keeps a frame state of its own (flags 0x4800) gets a fresh one with
+// the contents of the original's; the others get none.
+AnimationState::AnimationState(const AnimationState &other)
+{
+    *this = other;
+    current = 0;
+    for (int i = 0; i < capacity; i++) {
+        if (!(slots[i].flags & 0x4800)) {
+            slots[i].frame = 0;
+        } else {
+            AnimFrame *f = getFreeFrameState();
+            slots[i].frame = f;
+            f->owner = &slots[i];
+            AnimFrame *src = other.slots[i].frame;
+            f->f08 = src->f08;
+            f->f00 = src->f00;
+            f->f04 = src->f04;
+            *(FrameBlock *)&f->f1C = *(FrameBlock *)&src->f1C;
+        }
+    }
+}
+
+AnimationState4::AnimationState4(const AnimationState4 &other)
+{
+    *this = other;
+    current = 0;
+    for (int i = 0; i < capacity; i++) {
+        if (!other.slots[i].frame) {
+            slots[i].frame = 0;
+        } else if (!(slots[i].flags & 0x4800)) {
+            slots[i].frame = 0;
+        } else {
+            AnimFrame *f = getFreeFrameState();
+            slots[i].frame = f;
+            f->owner = &slots[i];
+            AnimFrame *src = other.slots[i].frame;
+            f->f08 = src->f08;
+            f->f00 = src->f00;
+            f->f04 = src->f04;
+            *(FrameBlock *)&f->f1C = *(FrameBlock *)&src->f1C;
+        }
+    }
+}
+
+AnimationState8::AnimationState8(const AnimationState8 &other)
+{
+    *this = other;
+    current = 0;
+    for (int i = 0; i < capacity; i++) {
+        if (!other.slots[i].frame) {
+            slots[i].frame = 0;
+        } else if (!(slots[i].flags & 0x4800)) {
+            slots[i].frame = 0;
+        } else {
+            AnimFrame *f = getFreeFrameState();
+            slots[i].frame = f;
+            f->owner = &slots[i];
+            AnimFrame *src = other.slots[i].frame;
+            f->f08 = src->f08;
+            f->f00 = src->f00;
+            f->f04 = src->f04;
+            *(FrameBlock *)&f->f1C = *(FrameBlock *)&src->f1C;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 67/124 aligned, same size (0x1fc) but retail's frame is 16 bytes bigger: it loads glistp into a stack slot at 0(sp)
+// in the middle (dead store, unexplained), computes the fsListBack address from the same register as the first loop's
+// end (ours folds it into a lui) and loads the powf base before the call.
+// The frame states (0xF1C bytes each) and the evaluated poses (0x620 bytes each) the animation system hands out, both
+// kept in lists with the most recently used first.
+struct FrameStateSlot : AnimFrame {
+    char slotPad[0xF1C - sizeof(AnimFrame)];
+};
+extern FrameStateSlot frameStates[150];
+extern AnimResult animResults[100];
+extern "C" void *memset(void *, int, unsigned);
+extern "C" float powf(float, float);
+extern const float D_0047FF80;      // base of pitchTab: pitchTab[64 + n] = base ^ n
+extern AnimFrame *fsList;
+extern AnimFrame *fsListBack;
+
+// Links all the frame states and poses into their lists, builds the identity pose (1.0 on the diagonal of every
+// bone) and fills the pitch table.
+void animInit(void)
+{
+    memset(frameStates, 0, sizeof(frameStates));
+    fsList = &frameStates[0];
+    frameStates[0].prev = &frameStates[1];
+    for (int i = 1; i < 149; i++) {
+        frameStates[i].prev = &frameStates[i + 1];
+        frameStates[i].next = &frameStates[i - 1];
+    }
+    fsListBack = &frameStates[149];
+    frameStates[149].next = &frameStates[148];
+
+    memset(animResults, 0, sizeof(animResults));
+    arList = &animResults[0];
+    animResults[0].prev = &animResults[1];
+    for (int i = 1; i < 99; i++) {
+        animResults[i].prev = &animResults[i + 1];
+        animResults[i].next = &animResults[i - 1];
+    }
+    arListBack = &animResults[99];
+    animResults[99].next = &animResults[98];
+
+    identityResult.pad04 = 0x6DC18000;
+    identityResult.bones = 64;
+    for (int i = 0; i < 64; i++) {
+        for (int c = 0; c < 3; c++) {
+            for (int k = 0; k < 3; k++) {
+                if (c == k)
+                    identityResult.columns[i][c].rot[k] = 0x1000;
+            }
+        }
+    }
+    for (int i = -64; i < 64; i++)
+        pitchTab[i + 64] = powf(D_0047FF80, (float)i);
+}
+#endif
+
 #ifdef NONMATCHING
 // 8/10 aligned, same size: retail stores the tag pointer (0x04) last, in the delay slot of the return, after both
 // quadword stores; ours moves it up to the top whatever the source order or pointer types.

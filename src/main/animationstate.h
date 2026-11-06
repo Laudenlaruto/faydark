@@ -11,8 +11,9 @@ struct animComponent;
 
 // The evaluated state of a playing animation (getFreeFrameState).
 struct AnimFrame {
-    char pad00[8];
-    int f08;                    // 0x08: 1000000 when taken
+    void *f00;                  // 0x00
+    int f04;                    // 0x04
+    int f08;                   // 0x08: 1000000 when taken
     AnimFrame *prev;            // 0x0C: list of frame states, most recently taken first
     AnimFrame *next;            // 0x10
     animComponent *owner;       // 0x14: the slot using it
