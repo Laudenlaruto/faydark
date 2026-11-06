@@ -377,18 +377,26 @@ void animRemoveNonpermanentAnimations(AnimationState *a)
     a->count = kept;
 }
 
+// 105/107 aligned, same size: retail has branch-likely forms (`bnel`, `bc1fl`) for the slot test and the time == 0 test
+// where we emit plain `bne`/`bc1f` with the same delay-slot instruction.
 // Removes h: fades it out over `time` seconds, or at once when time is 0.
 void animRemove(AnimationState *a, AnimationHeader *h, float time)
 {
-    if (h) {
-        for (int i = 0; i < a->count; i++) {
-            if (a->slots[i].anim != (AnimData *)h)
-                continue;
-            if (time != 0.0f) {
+    if (!h)
+        return;
+    for (int i = 0; i < a->count; i++) {
+        if (a->slots[i].anim == (AnimData *)h) {
+            if (time == 0.0f) {
+                animResetFramestates(a);
+                for (int j = i; j < a->count - 1; j++)
+                    a->slots[j] = a->slots[j + 1];
+                a->count--;
+                i--;
+            } else {
                 animComponent *s = &a->slots[i];
+                float rate;
                 if (s->f08 > 1.0f)
                     s->f08 = 1.0f;
-                float rate;
                 if (time < D_0047FF54)
                     rate = 1.0f;
                 else
@@ -398,12 +406,6 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
                     s->f10 = 1.0f;
                 s->f14 = 0;
                 s->flags &= 0xEFFB;
-            } else {
-                animResetFramestates(a);
-                for (int j = i; j < a->count - 1; j++)
-                    a->slots[j] = a->slots[j + 1];
-                a->count--;
-                i--;
             }
         }
     }

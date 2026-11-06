@@ -380,8 +380,8 @@ segments:
       - [0x065DC0, cpp, decomp/resource_186]  # decompiled, see config/decompiled.txt
       - [0x065F50, asm, main/lumpLoadGlob]  # 1 funcs
       - [0x066268, cpp, decomp/resource_187]  # decompiled, see config/decompiled.txt
-      - [0x066F98, asm, main/textRemoveText]  # 4 funcs
-      - [0x0674E8, cpp, decomp/text_188]  # decompiled, see config/decompiled.txt
+      - [0x066F98, asm, main/textRemoveText]  # 2 funcs
+      - [0x0671F8, cpp, decomp/text_188]  # decompiled, see config/decompiled.txt
       - [0x067538, asm, main/padInit]  # 1 funcs
       - [0x067660, cpp, decomp/padinit_189]  # decompiled, see config/decompiled.txt
       - [0x067708, asm, main/padGetUnprocessedData]  # 3 funcs

@@ -1,9 +1,6 @@
 // Text table lookup (main/textRemoveText).
 #include "text.h"
 
-#ifdef NONMATCHING
-// 104/116 aligned: retail keeps ':' (like 'N' and 'F') in a callee-saved register (s7), so its frame has 8 saved
-// registers and 0x250 bytes; ours loads ':' with `li` where it is stored (7 registers, 0x240).
 // Looks a key up; a missing key gets a "NF:<key>" placeholder from a ring of 16 buffers.
 unsigned short *textGetString(char *name)
 {
@@ -17,24 +14,26 @@ unsigned short *textGetString(char *name)
     *d = 0;
     int len = strlen(key);
     int idx = hashKey(key, len);
+    char **slot;
     for (;;) {
-        if (!table[idx]) {
+        slot = &table[idx];
+        if (*slot == 0) {
             unknownSpinner = (unknownSpinner + 1) & 0xF;
             memset(&unknownBuffer[unknownSpinner * 20], 0, 40);
-            unsigned short *slot = &unknownBuffer[unknownSpinner * 20];
-            slot[0] = 'N';
-            slot[1] = 'F';
-            slot[2] = ':';
+            unsigned short *o = &unknownBuffer[unknownSpinner * 20];
+            o[0] = 'N';
+            o[1] = 'F';
+            o[2] = ':';
             for (int i = 0; i < 16; i++)
-                slot[3 + i] = key[i];
-            return slot;
+                o[3 + i] = key[i];
+            return o;
         }
-        if (!strcmp(key, table[idx]))
-            return (unsigned short *)(((int)table[idx] + len + 2) & ~1);
+        if (strcmp(key, *slot) == 0)
+            break;
         idx = (idx + 1) & 0x1FFF;
     }
+    return (unsigned short *)(((int)*slot + len + 2) & ~1);
 }
-#endif
 
 #ifdef NONMATCHING
 // Same hoisting of the table address as textRemoveText.
@@ -76,11 +75,7 @@ void textRemoveText(void *buf)
 }
 #endif
 
-#ifdef NONMATCHING
-// 33-37/72: structure is right; retail's probe loop is entered in the middle (`b` over the
-// `idx = (idx + 1) & 0x1FFF` update, with `lui table` in the delay slot) and keeps `li -2` out of the loop.
-// Plain for(;;) / while forms all lay the loop out differently. one_at_a_time is inlined here, and no
-// out-of-line copy is emitted by ee-gcc for the `inline` helper, so it is not matched on its own.
+// Like textGetString, but a missing key gives 0. The probe keeps the slot address in a variable (`slot`).
 unsigned short *textGetStringNoNotFound(char *name)
 {
     char key[0x200];
@@ -93,13 +88,17 @@ unsigned short *textGetStringNoNotFound(char *name)
     *d = 0;
     int len = strlen(key);
     int idx = hashKey(key, len);
-    for (; table[idx]; idx = (idx + 1) & 0x1FFF) {
-        if (!strcmp(key, table[idx]))
-            return (unsigned short *)(((int)table[idx] + len + 2) & ~1);
+    char **slot;
+    for (;;) {
+        slot = &table[idx];
+        if (*slot == 0)
+            return 0;
+        if (strcmp(key, *slot) == 0)
+            break;
+        idx = (idx + 1) & 0x1FFF;
     }
-    return 0;
+    return (unsigned short *)(((int)*slot + len + 2) & ~1);
 }
-#endif
 
 int one_at_a_time(char *key, int len)
 {
