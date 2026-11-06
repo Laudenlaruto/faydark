@@ -1279,3 +1279,6 @@ checkDecompCache__Fv src/main/cacheclear.cpp
 __assert__FPCcUiT0i src/main/cacheclear.cpp
 boxDraw__FiiiiiUii src/main/cacheclear.cpp
 textureInitTexture__FP8_texture src/main/cacheclear.cpp
+killExpendableFunc__FP10GameObject src/main/debugrecall.cpp
+debugClearStartMenu__Fv src/main/debugrecall.cpp
+newLevel__FPc src/main/debugrecall.cpp

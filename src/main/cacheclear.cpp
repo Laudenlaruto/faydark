@@ -164,6 +164,33 @@ void boxDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags, int 
     }
 }
 
+#ifdef NONMATCHING
+extern unsigned char unscrambleTable[256];
+
+// Draft. Builds the table that maps the position of a texel in the swizzled texture memory to its place in the image.
+void makeUnscrambleTable(void)
+{
+    int index = 0;
+    for (int i = 0; i < 8; i++) {
+        int rowBit = (i & 1) << 1;
+        int rowBase = (i << 5) & 0xC0;
+        for (int j = 0; j < 8; j++) {
+            int colBase = rowBase + (((j & 1) | rowBit | ((j & 6) << 1)) << 2);
+            for (int k = 0; k < 4; k++) {
+                int n = colBase + k;
+                int v[2];
+                int hi = n >> 2;
+                int low = (hi & 2) >> 1 | (n & 1) << 1;
+                int top = n >> 6;
+                v[0] = ((hi & 1) | ((hi & 0xC) >> 1) | ((n & 2) << 2)) ^ (((top & 1) ^ (low >> 1)) << 2);
+                v[1] = ((top & 3) << 2) + low;
+                unscrambleTable[index++] = (unsigned char)v[0] + (v[1] << 4);
+            }
+        }
+    }
+}
+#endif
+
 // An address inside a page: the offset's top bits (above bit 17) number the page in `map`, which is where that one went.
 #ifdef NONMATCHING
 #define PAGE_ADDRESS(page, map, offset) \
