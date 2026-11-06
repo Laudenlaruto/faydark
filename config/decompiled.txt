@@ -998,6 +998,8 @@ isin__Fi                                      src/main/evalhermite3d.cpp
 matMakeViewMatrix__FP8Matrix44fffffff         src/main/evalhermite3d.cpp
 lerpShortRot__Fssfff                          src/main/evalhermite3d.cpp
 quaternionToMatrixT__FP8Matrix33P4Quat        src/main/body.cpp
+quaternionToMatrix__FPfP4Quat                 src/main/body.cpp
+bodyGetVelocity__FP5_bodyP6Point3T1           src/main/body.cpp
 quatToMat__FP8Matrix33P4Quat                  src/main/evalhermite3d.cpp
 quatNormalize__FP4Quat                        src/main/evalhermite3d.cpp
 quatToMat__FP8Matrix34P4Quat                  src/main/evalhermite3d.cpp

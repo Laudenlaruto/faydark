@@ -33,10 +33,7 @@ void quaternionToMatrixT(Matrix33 *m, Quat *q)
     m->m[8] = 1.0f - (xx + yy);
 }
 
-#ifdef NONMATCHING
-// 38/57 aligned, same size: the products and the store order are the textbook ones (as in quaternionToMatrixT); what
-// differs is the float numbering from the xx/yy products on (retail xx f8, yy f7, the opposite of quatToMat; rasolve
-// reaches 50/57 with a temporary allocated last, still partial). Swapping the xx/yy declarations gives 30/57.
+// The constant entries of the 4x4 matrix are stored last; written first they change the float numbering.
 void quaternionToMatrix(float *m, Quat *q)
 {
     float x = q->x;
@@ -44,13 +41,6 @@ void quaternionToMatrix(float *m, Quat *q)
     float z = q->z;
     float w = q->w;
     float n = x * x + y * y + z * z + w * w;
-    m[12] = 0;
-    m[15] = 1.0f;
-    m[13] = 0;
-    m[14] = 0;
-    m[3] = 0;
-    m[7] = 0;
-    m[11] = 0;
     float s = 2.0f / n;
     float xs = x * s;
     float ys = y * s;
@@ -73,8 +63,14 @@ void quaternionToMatrix(float *m, Quat *q)
     m[2] = xz + wy;
     m[6] = yz - wx;
     m[10] = 1.0f - (xx + yy);
+    m[15] = 1.0f;
+    m[13] = 0;
+    m[14] = 0;
+    m[3] = 0;
+    m[7] = 0;
+    m[11] = 0;
+    m[12] = 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // 20/109 aligned. The quaternion-to-matrix part is quaternionToMatrixT inlined (same register numbering problem).
@@ -129,34 +125,24 @@ void bodyUpdateMatrix(_body *b)
 }
 #endif
 
-#ifdef NONMATCHING
+static inline void cross(Point3 *dst, const Point3 &a, const Point3 &b)
+{
+    Point3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    *dst = r;
+}
+
+// The velocity of the point `p` of the body: linear velocity plus angular velocity crossed with the offset from the
+// center of mass.
 void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
 {
-    Point3 *bp = &b->pos;
-    Point3 *w = &b->angVel;
-    Point3 *v = &b->vel;
-    Point3 rc;
-    Point3 r;
-    Point3 *pr = &r;
-    pr->x = p->x - bp->x;
-    r.y = p->y - bp->y;
-    r.z = p->z - bp->z;
-    rc = r;
-    Point3 c;
-    c.x = w->y * rc.z - w->z * rc.y;
-    c.y = w->z * rc.x - w->x * rc.z;
-    c.z = w->x * rc.y - w->y * rc.x;
-    *out = c;
-    Point3 t;
-    Point3 *pt = &t;
-    pt->x = v->x * b->invMass;
-    t.y = v->y * b->invMass;
-    t.z = v->z * b->invMass;
-    out->x += t.x;
-    out->y += t.y;
-    out->z += t.z;
+    Point3 d;
+    d = *p - b->pos;
+    cross(out, b->angVel, d);
+    *out += b->vel * b->invMass;
 }
-#endif
 
 #ifdef NONMATCHING
 // 54/79 aligned: same operations; retail keeps b in s4 / lin in s3 (mine swaps them) and schedules the loads of

@@ -19,6 +19,11 @@ struct Quat {
     float x, y, z, w;
 };
 
+// Vector arithmetic of the physics code.
+inline Point3 operator-(const Point3 &a, const Point3 &b) { return Point3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline Point3 operator*(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+inline Point3 &operator+=(Point3 &a, const Point3 &b) { a.x += b.x; a.y += b.y; a.z += b.z; return a; }
+
 void quaternionToMatrix(float *m, Quat *q);
 void quaternionToMatrixT(Matrix33 *m, Quat *q);
 
