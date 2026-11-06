@@ -1063,6 +1063,69 @@ Gold::Gold(Point3 at, char **tags) : GameObject(at, 0, tags)
 }
 #endif
 
+#ifdef NONMATCHING
+extern ResourceMap goldModel;
+extern ResourceMap goldTex;
+extern const float D_0047FD98;      // 1 / 30
+
+// Draft, 100/290 aligned, 0x88 bytes short: logic as retail, but retail keeps the addresses of the per-sparkle
+// temporaries (r, off, p, up) in registers and spills them across the P_FaceSprite call (sq/lq), as in the Gold
+// constructor draft; none of that comes out of plain code here.
+// The coin pile: its model (one coin more for every gold piece, up to 63) with a halo, and five sparkles
+// that each pulse over a 60-frame cycle and jump to a new random spot around the pile at the end of it.
+void Gold::msg_draw()
+{
+    if (!amount)
+        return;
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    int coins = amount >= 0x3F ? 0x3E : amount;
+    _modelHeader *model = (_modelHeader *)goldModel.get();
+    _texture *tex = (_texture *)goldTex.get();
+    modelDraw(model, tex, 1, pos, &mat, &anim, (1LL << (coins + 1)) - 1, 0, 0);
+    int fade = amount + 4 >= 0x1A ? 0x19 : amount + 4;
+    int age = frameNm - f50 - 0x14;
+    int alpha = age < fade ? age : fade;
+    if (alpha < 0)
+        alpha = 0;
+    int shown = amount >= 0x32 ? 0x32 : amount;
+    P_FaceSprite(pos, 12.0f, (float)(shown * 146 + 0x1AF4), 0xFF, 0xC8, 0x32, alpha, haloTexture2, 0, 2);
+    if (amount < 11)
+        return;
+    for (int i = 0; i < 5; i++) {
+        int cycle = (frameNm + i * 12) % 60;
+        int phase = cycle - 30;
+        if (cycle == 59) {
+            Point3 r;
+            OBJ_RAND_IN_SPHERE(r);
+            Point3 s = r;
+            Point3 off;
+            off.x = s.x * 8.0f;
+            off.y = s.y * 8.0f;
+            off.z = s.z * 8.0f;
+            Point3 p;
+            p.x = pos.x + off.x;
+            p.z = pos.z + off.z;
+            p.y = pos.y + off.y;
+            Point3 up;
+            up.x = 0.0f;
+            up.y = 0.0f;
+            up.z = 8.0f;
+            Point3 q;
+            q.x = p.x + up.x;
+            q.y = p.y;
+            q.z = p.z + 8.0f;
+            f84[i] = q;
+            phase = -30;
+        }
+        if (phase < 0)
+            phase = -phase;
+        P_FaceSprite(f84[i], 12.0f, (float)(int)((1.0f - (float)phase * D_0047FD98) * 2000.0f), 0xFF, 0xC8, 0x32,
+                     alpha * 2, haloTexture1, (short)((frameNm << 12) + (i << 15)), 2);
+    }
+}
+#endif
+
 // The character-lighting markers: placing one sets the global light the characters are lit with (lightStart) from
 // its position; the ambient and the first directional light take half of each coordinate as integers.
 charAmbient_Light::charAmbient_Light(Point3 at) : GameObject(at, 0, 0)

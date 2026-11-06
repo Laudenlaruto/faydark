@@ -950,6 +950,7 @@ public:
     Point3 f84[5];
     GameObject *clone();
     void msg_run();
+    void msg_draw();
     void msg_collision(GameObject *other);
 };
 
