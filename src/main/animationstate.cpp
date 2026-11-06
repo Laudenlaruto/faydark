@@ -30,33 +30,32 @@ int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *tur
     return animAdvanceAnimationTime(a, 1.0f, pos, vel, turn);
 }
 
-#ifdef NONMATCHING
-// 15/33 aligned, same size: retail numbers the count/capacity temporaries the other way round (a0/a1), keeps the slot
-// pointer in a0, and loads 1.0 into $f0 and 0.0 into $f1 (ours the opposite), storing the four floats in the order
-// 0x0C, 0x08, 0x10, 0x14; the source order of those stores and of the two locals did not change which is which.
+// Puts h in the next free slot, playing at full weight. The slot address is taken before the capacity test.
 void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 {
-    if (h && a->count < a->capacity) {
-        animComponent *s = &a->slots[a->count];
-        a->count++;
-        a->status |= mode;
+    if (!h)
+        return;
+    animComponent *s = &a->slots[a->count];
+    if (a->count < a->capacity) {
+        a->count = a->count + 1;
         s->anim = (AnimData *)h;
+        a->status |= mode;
+        AnimFrame *f = s->frame;
         s->f18 = 0;
         s->f1E = 0;
-        if (s->frame) {
-            s->frame->owner = 0;
+        if (f) {
+            f->owner = 0;
             s->frame = 0;
         }
+        s->flags = mode;
         float one = 1.0f;
         float zero = 0.0f;
-        s->flags = mode;
-        s->f0C = zero;
-        s->f08 = one;
         s->f10 = one;
+        s->f08 = one;
         s->f14 = zero;
+        s->f0C = zero;
     }
 }
-#endif
 
 // Matched by the permuter farm (2 changed lines from the draft).
 void animInitAnimation(AnimationHeader * h) {
@@ -78,30 +77,30 @@ void animInitAnimation(AnimationHeader * h) {
 }
 
 
-#ifdef NONMATCHING
-// animAdd with the four slot floats given (the first float parameter is not used). Same shape and size as retail
-// (14/30 aligned): the count/capacity temporaries are numbered the other way round and the 0x14 float store is hoisted
-// above the flags store; same as animAdd above, farm material.
+// animAdd with the four slot floats given (the first float parameter is not used).
 void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08, float f0C, float f10, float f14, int mode)
 {
-    if (h && a->count < a->capacity) {
-        animComponent *s = &a->slots[a->count++];
-        a->status |= mode;
+    if (!h)
+        return;
+    animComponent *s = &a->slots[a->count];
+    if (a->count < a->capacity) {
+        a->count = a->count + 1;
         s->anim = (AnimData *)h;
+        a->status |= mode;
+        AnimFrame *f = s->frame;
         s->f18 = 0;
         s->f1E = 0;
-        if (s->frame) {
-            s->frame->owner = 0;
+        if (f) {
+            f->owner = 0;
             s->frame = 0;
         }
-        s->flags = mode;
         s->f08 = f08;
         s->f0C = f0C;
         s->f10 = f10;
         s->f14 = f14;
+        s->flags = mode;
     }
 }
-#endif
 
 // The slot playing h, or 0.
 animComponent *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
@@ -273,33 +272,33 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
 }
 #endif
 
-#ifdef NONMATCHING
-// 5/37 aligned, same size: only registers and the position of the count < capacity test differ (retail numbers
-// count/capacity a0/v1 and tests after loading the previous slot's length; moving that load above the test in the
-// source makes the function bigger).
 // Adds h behind the last slot, positioned so that it starts where that one ends.
 void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)
 {
-    if (h && a->count < a->capacity) {
-        animComponent *s = &a->slots[a->count];
-        animComponent *prev = s - 1;
-        float pos = prev->f18 - (float)((AnimationHeader *)prev->anim)->length;
-        a->count++;
-        a->status |= mode;
+    if (!h)
+        return;
+    animComponent *s = &a->slots[a->count];
+    animComponent *prev = s - 1;
+    float fa = (float)((AnimationHeader *)prev->anim)->length;
+    float fb = prev->f18;
+    if (a->count < a->capacity) {
+        a->count = a->count + 1;
         s->anim = (AnimData *)h;
-        s->f18 = pos;
-        if (s->frame) {
-            s->frame->owner = 0;
+        a->status |= mode;
+        AnimFrame *f = s->frame;
+        s->f18 = fb - fa;
+        if (f) {
+            f->owner = 0;
             s->frame = 0;
         }
         s->flags = mode;
+        float one = 1.0f;
         s->f14 = 0.0f;
         s->f0C = 0.0f;
-        s->f10 = 1.0f;
-        s->f08 = 1.0f;
+        s->f08 = one;
+        s->f10 = one;
     }
 }
-#endif
 
 // After a slot has been moved: brings its frame state up to the new position.
 static inline void syncFrame(animComponent *s)

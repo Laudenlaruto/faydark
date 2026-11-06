@@ -1043,6 +1043,9 @@ amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
+animAdd__FP14AnimationStateP15AnimationHeaderi src/main/animationstate.cpp
+animAddHairy__FP14AnimationStateP15AnimationHeaderfffffi src/main/animationstate.cpp
+animAddToEnd__FP14AnimationStateP15AnimationHeaderi src/main/animationstate.cpp
 animAdvanceAnimation__FP14AnimationStateP6Point3P6Point2Ps src/main/animationstate.cpp
 animGetAnimComponent__FP14AnimationStateP15AnimationHeader src/main/animationstate.cpp
 animFindComponentWithFlags__FP14AnimationStatei src/main/animationstate.cpp
