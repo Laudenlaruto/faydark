@@ -1030,6 +1030,9 @@ fontStringSizeu__FP4FontPUsi                  src/main/fontstringsize.cpp
 fontPrintu__FiiPUsi                           src/main/fontstringsize.cpp
 worldQueryLightMap__FP12_worldHeaderG6Point3  src/main/worldinitworld.cpp
 worldInit__Fv                                 src/main/worldinitworld.cpp
+worldDeactivateUntakenDoors__FP12_worldHeader src/main/worldinitworld.cpp
+worldSetDoorCollision__FP12_worldHeaderii     src/main/worldinitworld.cpp
+worldSetDoorFlash__FP12_worldHeaderii         src/main/worldinitworld.cpp
 textureDrawBorder__FiiiiiUiPcii               src/main/cacheclear.cpp
 skipHuffman__FPUi                             src/main/cacheclear.cpp
 padSmallRumble__Fif                           src/main/padinit.cpp

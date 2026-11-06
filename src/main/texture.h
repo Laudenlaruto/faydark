@@ -26,9 +26,38 @@ struct TexPageInfo {
     int size;                       // 0x04
 };
 
-// The world, as far as the texture code reads it.
+// A door of the level (0x1C bytes): a run of entries of the world's second table plus one polyset.
+struct WorldDoor {
+    int first;                      // 0x00: index of its first entry in _worldHeader::entries
+    short count;                    // 0x04: entries it owns
+    short flags;                    // 0x06: bit 0 = taken (kept active)
+    char pad08[0x18 - 0x08];
+    short polyset;                  // 0x18: index into _worldHeader::polysets
+    char pad1A[2];
+};
+
+// A polyset of the world (0x24 bytes), as far as the doors touch it.
+struct WorldPolyset {
+    char pad00[0x10];
+    unsigned short flags;           // 0x10: bit 1 = collision off
+    char pad12[0x24 - 0x12];
+};
+
+// An entry of the world's second table (0x3C bytes).
+struct WorldEntry {
+    char pad00[0x24];
+    int flags;                      // 0x24: bit 8 = flash
+    char pad28[0x3C - 0x28];
+};
+
+// The world, as far as the texture and door code read it.
 struct _worldHeader {
-    char pad000[0x58];
+    char pad000[0x20];
+    WorldPolyset *polysets;         // 0x20
+    WorldEntry *entries;            // 0x24
+    char pad028[0x50 - 0x28];
+    int numDoors;                   // 0x50
+    WorldDoor *doors;               // 0x54
     int firstPage;                  // 0x58: the number of the first texture page
     char pad05C[0x64 - 0x5C];
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
