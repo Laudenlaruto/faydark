@@ -339,23 +339,22 @@ void lightSetAmbientColor(short *color)
     charAmbient[3] = color[3];
 }
 
-#ifdef NONMATCHING
-// 9/13 aligned with the stores written in retail's emission order (D0,E0,A,D3,D2,D1,E3,E2,E1): the bases are right
-// (charDirect[0], charDirect2[0]) but the scheduler emits D1,A,E1,D0,E0,D3,D2,E3,E2. Orders that fix the emission
-// (e.g. D3,D2,E0,D1,E3,D0,E2,E1,A) move the base to element 3 instead.
+// Matches with the upstream spelling: each vector is cleared with the element 0 store written twice (a clearing
+// macro that starts and ends on element 0); the compiler folds the first one away.
 void lightSetAmbientOnly()
 {
     charDirect[0] = 0;
-    charDirect2[0] = 0;
-    ambientOnly = 1;
     charDirect[3] = 0;
     charDirect[2] = 0;
     charDirect[1] = 0;
+    charDirect[0] = 0;
+    charDirect2[0] = 0;
     charDirect2[3] = 0;
     charDirect2[2] = 0;
     charDirect2[1] = 0;
+    charDirect2[0] = 0;
+    ambientOnly = 1;
 }
-#endif
 
 void lightClear()
 {

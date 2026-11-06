@@ -182,6 +182,7 @@ lightSetCharLightBoost__Ff                    src/main/light.cpp
 lightDisableVolumetricLighting__Fv            src/main/light.cpp
 lightSetAmbientOffset__FPs                    src/main/light.cpp
 lightSetAmbientColor__FPs                     src/main/light.cpp
+lightSetAmbientOnly__Fv                       src/main/light.cpp
 lightDisableLocalLights__Fv                   src/main/light.cpp
 lightGlobalCharLightScale__Ff                 src/main/light.cpp
 lightSetupAmbientOnly__FP6Packet              src/main/light.cpp
