@@ -1025,6 +1025,7 @@ textureDrawBorder__FiiiiiUiPcii               src/main/cacheclear.cpp
 skipHuffman__FPUi                             src/main/cacheclear.cpp
 padSmallRumble__Fif                           src/main/padinit.cpp
 padClear__Fv                                  src/main/padinit.cpp
+padGetAnalogButton__FP3padi                   src/main/padinit.cpp
 megatileBankInit__FP16MegatileInstBankPv      src/main/megatileinst.cpp
 shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp

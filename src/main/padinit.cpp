@@ -1,12 +1,13 @@
 // Unit main/padInit: controller input and rumble.
+#include "pad.h"
+#include "net.h"   // netNetworkMode
+
 extern int padVibrationEnable;
 extern signed char padIndexMap[4];
 extern signed char tapCount[2];
 extern unsigned char actSendData[2];
 extern const float D_0047FFB0;
 extern float D_0047FFB4;
-
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 
 extern "C" int scePadSetActDirect(int port, int slot, unsigned char *data);
 
@@ -59,6 +60,38 @@ void padClear()
         if (slot < tapCount[port])
             scePadSetActDirect(port, slot, actSendData);
     } while (i < 4);
+}
+
+// The pressure of one button; on the network the digital state stands in for it.
+float padGetAnalogButton(pad *p, int button)
+{
+    if (netNetworkMode)
+        return (p->buttons & button) ? 1.0f : 0.0f;
+    if (button & 0x2000)
+        return p->analogRight;
+    if (button & 0x8000)
+        return p->analogLeft;
+    if (button & 0x1000)
+        return p->analogUp;
+    if (button & 0x4000)
+        return p->analogDown;
+    if (button & 0x20)
+        return p->analogTriangle;
+    if (button & 0x80)
+        return p->analogCircle;
+    if (button & 0x10)
+        return p->analogCross;
+    if (button & 0x40)
+        return p->analogSquare;
+    if (button & 4)
+        return p->analogL1;
+    if (button & 8)
+        return p->analogL2;
+    if (button & 1)
+        return p->analogR1;
+    if (button & 2)
+        return p->analogR2;
+    return 0.0f;
 }
 
 #ifdef NONMATCHING
