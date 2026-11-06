@@ -354,7 +354,7 @@ segments:
       - [0x060128, cpp, decomp/animationstate_171]  # decompiled, see config/decompiled.txt
       - [0x0602D8, asm, main/animRemove]  # 1 funcs
       - [0x060490, cpp, decomp/animationstate_172]  # decompiled, see config/decompiled.txt
-      - [0x060660, asm, main/AnimationState]  # 13 funcs
+      - [0x060830, asm, main/AnimationState]  # 12 funcs
       - [0x0637A8, cpp, decomp/stubs_173]  # decompiled, see config/decompiled.txt
       - [0x0637B0, cpp, decomp/animationstate_174]  # decompiled, see config/decompiled.txt
       - [0x063830, asm, main/animAdd]  # 3 funcs

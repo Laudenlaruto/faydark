@@ -600,7 +600,9 @@ AnimationState::~AnimationState()
 struct AnimSoundEvent {
     int time;                   // 0x00
     short sound;                // 0x04: index into the animation's sound table, or -1 (none), -3, -4 (special)
-    char pad06[4];
+    char pad06[2];
+    signed char group;          // 0x08: 1..6 = a random-choice group (one entry of it plays), 0 = always plays
+    char pad09;
     char b0A, b0B, b0C, b0D, b0E;       // the pitch / volume / delay spreads of an animSound
     char pad0F[0x1C - 0x0F];
 };
@@ -711,6 +713,37 @@ void animPlaySound(void *vag, Point3 *at, animSound *snd, int group)
             delay = 0.0f;
         }
         soundPlaySound((_vagHeader *)vag, at, rate, vol * groupVolumeScale[group], delay);
+    }
+}
+
+extern void (*specialHandler)(int, Point3);
+
+// Plays the sound events first..end-1 of an animation. The events of a random-choice group (1..6) are alternatives: one
+// of them is picked with equal chance, the others are skipped; negative sound numbers go to the special handler.
+void playSoundGroup(AnimationHeader *h, int first, int end, Point3 *at)
+{
+    signed char played = 0;
+    for (int i = first; i < end; i++) {
+        AnimSoundEvent *e = &((AnimSoundEvent *)h->f38)[i];
+        if ((unsigned char)(e->group - 1) < 6) {
+            if ((played >> e->group) & 1)
+                continue;
+            int n = 1;
+            for (int j = i + 1; j < end; j++) {
+                if (((AnimSoundEvent *)h->f38)[j].group == e->group)
+                    n++;
+            }
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            if (1.0f / (float)n < (float)(int)(eRandState >> 16) * (1.0f / 65536.0f))
+                continue;
+            played |= 1 << e->group;
+        }
+        if (e->sound >= 0) {
+            animPlaySound((void *)h->sounds[e->sound].arg, at, (animSound *)e, (unsigned char)h->f3C);
+        } else if (e->sound < -1) {
+            if (specialHandler)
+                specialHandler(e->sound, *at);
+        }
     }
 }
 

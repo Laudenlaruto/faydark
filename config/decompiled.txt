@@ -1046,6 +1046,7 @@ animAddTransitionTo__FP14AnimationStateP15AnimationHeaderfi src/main/animationst
 animRandomizeTime__FP14AnimationState src/main/animationstate.cpp
 _$_14AnimationState src/main/animationstate.cpp
 animPlaySound__FPvP6Point3P9animSoundi src/main/animationstate.cpp
+playSoundGroup__FP15AnimationHeaderiiP6Point3 src/main/animationstate.cpp
 clone__15ShockProjectile                      src/main/gameobject.cpp
 clone__6Candle                                src/main/gameobject.cpp
 clone__9WaveMaker                             src/main/gameobject.cpp
