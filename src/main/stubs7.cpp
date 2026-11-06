@@ -15,7 +15,6 @@ extern int activePlayer;
 extern int gameControlPaused;
 extern int gameControlDontResetPause;
 extern int gameBailFromGameLoop;
-extern signed char padIndexMap[4];
 extern char texturesAreLoading;
 extern char texturesAreDecompressing;
 extern char textureUncompBufferLocked;
@@ -158,13 +157,6 @@ void textureLockCacheBufferImmediate()
 {
     textureUncompBufferLocked = 100;
     return textureLockCacheBuffer();
-}
-
-void padChangeIndex(int a, int b)
-{
-    signed char t = padIndexMap[b];
-    padIndexMap[b] = padIndexMap[a];
-    padIndexMap[a] = t;
 }
 
 void modelSetGlobalShadowBrightness(float f)

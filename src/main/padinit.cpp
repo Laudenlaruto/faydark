@@ -60,6 +60,21 @@ void padSmallRumble(int pad, float strength)
     }
 }
 
+void padInitPadIndexMap()
+{
+    int i = 3;
+    signed char *p = &padIndexMap[3];
+    for (; i >= 0; i--)
+        *p-- = i;
+}
+
+void padChangeIndex(int a, int b)
+{
+    signed char t = padIndexMap[b];
+    padIndexMap[b] = padIndexMap[a];
+    padIndexMap[a] = t;
+}
+
 void padClear()
 {
     Rumble *r = rumphole;
@@ -159,6 +174,62 @@ void padProcess()
             netLocalPad[i] = pad[i];
     }
 }
+
+#ifdef NONMATCHING
+// Draft, 75/151 aligned, size 0x25c vs 0x234. Counts the rumble down every frame and sends the motor strengths to a
+// pad when they changed. Retail walks padIndexMap, rumphole and the loop counter through running pointers (s1..s3,
+// +1 / +0x18 per pad) and reaches actSendData[1] as a separate gp variable (D_00486931); the declarations here
+// do not reproduce that yet.
+void padRunFrame()
+{
+    padFilter = padFilter - 1;
+    if (padFilter < 0)
+        padFilter = 0;
+    for (int i = 0; i < 4; i++) {
+        if (netNetworkMode && !netPlayerIsLocal(i))
+            continue;
+        Rumble *r = &rumphole[padIndexMap[i]];
+        if (r->small) {
+            r->small--;
+            actSendData[0] = 1;
+        } else {
+            actSendData[0] = 0;
+        }
+        r = &rumphole[padIndexMap[i]];
+        if (r->bigPower > 0.0f) {
+            r->bigPower -= r->bigDecay;
+            if (r->bigPower < 0.0f)
+                r->bigPower = 0.0f;
+        }
+        r = &rumphole[padIndexMap[i]];
+        if (r->big) {
+            r->big--;
+            actSendData[1] = (int)(r->bigPower * 255.0f);
+        } else {
+            actSendData[1] = 0;
+        }
+        r = &rumphole[padIndexMap[i]];
+        if (actSendData[0] == r->f10 && actSendData[1] == r->f14)
+            continue;
+        r->f10 = actSendData[0];
+        r->f14 = actSendData[1];
+        int slot, port;
+        if (i < tapCount[0]) {
+            slot = i;
+            port = 0;
+        } else {
+            slot = i - tapCount[0];
+            port = 1;
+        }
+        if (netNetworkMode) {
+            port = 0;
+            slot = 0;
+        }
+        if (slot < tapCount[port])
+            scePadSetActDirect(port, slot, actSendData);
+    }
+}
+#endif
 
 #ifdef NONMATCHING
 // 108/197 aligned, same size. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local

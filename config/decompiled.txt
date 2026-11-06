@@ -787,7 +787,7 @@ msgInventoryAdjustAbility__Fii                src/main/stubs10.cpp
 engineSetVideoMode__Fb                        src/main/stubs10.cpp
 textureFreeCacheBuffer__Fv                    src/main/stubs10.cpp
 textureUnlock__FP8_texture                    src/main/stubs10.cpp
-padInitPadIndexMap__Fv                        src/main/stubs10.cpp
+padInitPadIndexMap__Fv                        src/main/padinit.cpp
 worldRunWaterTask__Fv                         src/main/stubs10.cpp
 objectRemoveFromRunList__FP10GameObject       src/main/gameobject.cpp
 objectRemoveFromGrid__FP10GameObject          src/main/gameobject.cpp
@@ -850,7 +850,7 @@ amxActivePlayerIsDwarf__FP5__amxPi            src/main/stubs7.cpp
 texIsLoading__Fv                              src/main/stubs7.cpp
 drawWaitFinished__Fv                          src/main/drawaddtolist.cpp
 textureLockCacheBufferImmediate__Fv           src/main/stubs7.cpp
-padChangeIndex__Fii                           src/main/stubs7.cpp
+padChangeIndex__Fii                           src/main/padinit.cpp
 modelSetGlobalShadowBrightness__Ff            src/main/stubs7.cpp
 texTerminateThread__Fv                        src/main/stubs7.cpp
 emathInit__Fv                                 src/main/stubs7.cpp

@@ -62,7 +62,6 @@ extern int trippleBufferMode;
 extern void *uncompCacheAlloc;
 extern void *uncompCacheBuffer;
 extern TexCacheEntry cache_006E5D80[];
-extern signed char padIndexMap[4];
 extern _worldHeader *world;
 extern AlwaysPage alwaysLoadedPage[];
 extern int nmAlwaysPages;
@@ -341,14 +340,6 @@ void textureUnlock(_texture *t)
     TexCacheEntry *e = cache_006E5D80 + t->cacheIndex;
     int v = e->refs;
     e->refs = v - 1;
-}
-
-void padInitPadIndexMap()
-{
-    int i = 3;
-    signed char *p = &padIndexMap[3];
-    for (; i >= 0; i--)
-        *p-- = i;
 }
 
 void worldRunWaterTask()
