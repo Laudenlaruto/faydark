@@ -1263,3 +1263,10 @@ msg_save__15PushPhysicsPropPc src/main/prop.cpp
 msg_load__15PushPhysicsPropPc src/main/prop.cpp
 init__4Propi src/main/prop.cpp
 animInitAnimation__FP15AnimationHeader        src/main/animationstate.cpp
+modelSetRelightAttachment__FG6Point3 src/main/model.cpp
+modelResetOptionalParams__Fv src/main/model.cpp
+modelGetActiveChunks__FP12_modelHeaderi src/main/model.cpp
+modelGetBoundingBox__FP12_modelHeaderlPiN52 src/main/model.cpp
+modelInitModel__FPv src/main/model.cpp
+modelGetWeaponTrailPos__FP12_modelHeaderP6Point3T1 src/main/model.cpp
+modelGetNmTri__FP12_modelHeaderl src/main/model.cpp
