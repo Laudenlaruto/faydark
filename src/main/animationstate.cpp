@@ -503,10 +503,8 @@ void animGetBoneMatrix(AnimationState *a, int bone, Matrix34 *out)
     if (pose == 0)
         pose = &identityResult;
     int last = pose->bones - 1;
-    if (bone <= 0)
-        bone = 0;
-    if (bone >= last)
-        bone = last;
+    bone = bone <= 0 ? 0 : bone;
+    bone = bone >= last ? last : bone;
     for (int row = 0; row < 3; row++) {
         for (int col = 0; col < 3; col++)
             out->m[row * 3 + col] = (float)pose->columns[bone][col].rot[row] * (1.0f / 4096.0f);
