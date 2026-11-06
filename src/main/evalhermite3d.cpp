@@ -969,47 +969,43 @@ int segmentLineHit(Point3 *a, Point3 *b, Point3 *dir, Point3 *to, Point3 *from, 
 }
 #endif
 
-#ifdef NONMATCHING
-// 128/138 aligned, same size: only the operand order of the ten `addu` that form &m[i][...] differs (retail adds the
-// scaled index to the matrix pointer, ours the pointer to the index). `float t[4]` before the `nxt` table puts the
-// table copy at sp+16, `s` is one variable for both branches, `m[i][i] - (m[j][j] + m[k][k])` is retail's grouping.
+// `float t[4]` before the `nxt` table puts the table copy at sp+16, `s` is one variable for both branches, and the
+// elements are reached through `mat->m` at every use (a local row pointer swaps the operands of the address adds).
 // The usual rotation-matrix to quaternion conversion (largest diagonal element picks the axis).
 void matToQuaternion(Quat *q, Matrix34 *mat)
 {
     float t[4];
     float s;
     int nxt[3] = {1, 2, 0};
-    float (*m)[3] = (float (*)[3])mat->m;       // rows of three, the translation is the fourth row
-    float trace = m[0][0] + m[1][1] + m[2][2];
+    float trace = mat->m[0] + mat->m[4] + mat->m[8];
     if (trace > 0.0f) {
         s = sqrtf(trace + 1.0f);
         q->w = s * 0.5f;
         s = 0.5f / s;
-        q->x = (m[1][2] - m[2][1]) * s;
-        q->y = (m[2][0] - m[0][2]) * s;
-        q->z = (m[0][1] - m[1][0]) * s;
+        q->x = (mat->m[5] - mat->m[7]) * s;
+        q->y = (mat->m[6] - mat->m[2]) * s;
+        q->z = (mat->m[1] - mat->m[3]) * s;
         return;
     }
     int i = 0;
-    if (m[0][0] < m[1][1])
+    if (mat->m[0] < mat->m[4])
         i = 1;
-    if (m[i][i] < m[2][2])
+    if (mat->m[i * 4] < mat->m[8])
         i = 2;
     int j = nxt[i];
     int k = nxt[j];
-    s = sqrtf(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
+    s = sqrtf(mat->m[i * 4] - (mat->m[j * 4] + mat->m[k * 4]) + 1.0f);
     t[i] = s * 0.5f;
     if (s != 0.0f)
         s = 0.5f / s;
-    t[3] = (m[j][k] - m[k][j]) * s;
-    t[j] = (m[i][j] + m[j][i]) * s;
-    t[k] = (m[i][k] + m[k][i]) * s;
+    t[3] = (mat->m[j * 3 + k] - mat->m[k * 3 + j]) * s;
+    t[j] = (mat->m[i * 3 + j] + mat->m[j * 3 + i]) * s;
+    t[k] = (mat->m[i * 3 + k] + mat->m[k * 3 + i]) * s;
     q->x = t[0];
     q->y = t[1];
     q->z = t[2];
     q->w = t[3];
 }
-#endif
 
 extern const float D_0047FEF4;      // pivots at or below this make the matrix singular
 
