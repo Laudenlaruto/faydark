@@ -335,14 +335,15 @@ extern int frameNm;
 
 #ifdef NONMATCHING
 // 58/62 aligned, same size: retail keeps the scale (D_0047FF98) in $f21 and 60.0 in $f20, ours the opposite; the
-// permuter found nothing in 100 s. Farm material.
+// permuter found nothing in 100 s. rasolve: "exact" with the 60.0 constant allocated first (global allocator), i.e.
+// retail's 60.0f pseudo outranks the scale; a named `const float` for it, pointer iteration and reordered
+// operands did not change that. Farm material.
 // Puts every slot at the position the global frame counter gives it (60 frames a second of the scale in D_0047FF98).
 void animGlobalSync(AnimationState *a)
 {
     for (int i = 0; i < a->count; i++) {
         animComponent *s = &a->slots[i];
-        float t = (float)frameNm * D_0047FF98;
-        s->f18 = fmodf(t * 60.0f, (float)((AnimationHeader *)s->anim)->length);
+        s->f18 = fmodf((float)frameNm * D_0047FF98 * 60.0f, (float)((AnimationHeader *)s->anim)->length);
         syncFrame(s);
     }
 }
