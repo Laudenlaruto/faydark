@@ -175,7 +175,11 @@ def c_declarations(headers) -> str:
                         parens += lines[i].count("(") - lines[i].count(")")
                         i += 1
                     nxt = lines[i].strip() if i < len(lines) else ""
-                    if "{" in st or nxt.startswith("{"):
+                    if st.count("}") > st.count("{"):
+                        # the class ends on the method's line (`Point3(...) { ... }};`)
+                        depth_class -= 1
+                        out.append("};")
+                    elif "{" in st or nxt.startswith("{"):
                         depth = st.count("{") - st.count("}")
                         opened = "{" in st
                         while (not opened or depth > 0) and i < len(lines):
@@ -183,6 +187,9 @@ def c_declarations(headers) -> str:
                             i += 1
                             opened = opened or "{" in line
                             depth += line.count("{") - line.count("}")
+                        if depth < 0:  # ... or on the last line of its body
+                            depth_class -= 1
+                            out.append("};")
                 else:
                     out.append(st)
                 continue
