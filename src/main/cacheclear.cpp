@@ -164,6 +164,83 @@ void boxDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags, int 
     }
 }
 
+// An address inside a page: the offset's top bits (above bit 17) number the page in `map`, which is where that one went.
+#ifdef NONMATCHING
+#define PAGE_ADDRESS(page, map, offset) \
+    ((page) + (((map)[(offset) >> 17] << 17) + ((offset) & 0x1FFFF)))
+
+// 86/101 aligned, same size: only register numbering is left (retail loads the page-relative offset into a1 and keeps
+// the relocated word of each block in v0/v1; an inline helper for the relocation made it worse, 82/101).
+// The same for a page that was loaded with the level's texture pages: the offsets name a page (renumbered by `map`) and a place in it.
+void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *page)
+{
+    if (t->drawFrame)
+        return;
+    int addr = t->tableAt;
+    t->f0A = -0x5805;
+    t->drawFrame = -1;
+    addr = (int)PAGE_ADDRESS(page, map, addr);
+    int flags = (unsigned short)t->flags;
+    t->tableAt = addr;
+    int *table = (int *)addr;
+    if (flags & 1) {
+        *table = (int)PAGE_ADDRESS(page, map, *table);
+        return;
+    }
+    if (!(flags & 0x100))
+        return;
+    int total = 0x48;
+    signed char *q = (signed char *)table;
+    *(int *)q = (int)PAGE_ADDRESS(page, map, *(int *)q);
+    q += 4;
+    while (q[0] != -1) {
+        int a = q[0], b = q[1], c = q[2], d = q[3];
+        q += 4;
+        total += 6 + (((d - b) << 11) + 0x800) * (c - a + 1) / 128;
+        for (int i = b; i <= d; i++) {
+            for (int j = a; j <= c; j++) {
+                *(int *)q = (int)PAGE_ADDRESS(page, map, *(int *)q);
+                q += 4;
+            }
+        }
+    }
+    t->size6 = total;
+}
+#endif
+
+// Turns the offsets inside a freshly loaded texture into addresses (once: drawFrame is -1 afterwards) and works
+// out the size of its block table in 128-byte units.
+void textureInitTexture(_texture *t)
+{
+    if (t->drawFrame)
+        return;
+    int *table = (int *)(t->tableAt + (int)t);
+    t->drawFrame = -1;
+    t->f0A = -0x5805;
+    int flags = (unsigned short)t->flags;
+    t->tableAt = (int)table;
+    if (flags & 1)
+        return;
+    if (!(flags & 0x100))
+        return;
+    int total = 0x48;
+    signed char *q = (signed char *)table;
+    *(int *)q += (int)t;
+    q += 4;
+    while (q[0] != -1) {
+        int a = q[0], b = q[1], c = q[2], d = q[3];
+        q += 4;
+        total += 6 + (((d - b) << 11) + 0x800) * (c - a + 1) / 128;
+        for (int i = b; i <= d; i++) {
+            for (int j = a; j <= c; j++) {
+                *(int *)q += (int)t;
+                q += 4;
+            }
+        }
+    }
+    t->size6 = total;
+}
+
 extern const char D_00463620[];     // "always loaded page"
 extern const char D_00484100[];     // "%s.tex"
 extern int nmAlwaysPages;

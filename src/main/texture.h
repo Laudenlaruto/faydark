@@ -8,7 +8,11 @@ struct _texture {
     short width;                    // 0x00
     short height;                   // 0x02
     unsigned short blockSize;       // 0x04: drawAddToList drops textures whose size is not below textureMaxBlockSize
-    char pad06[0x14 - 0x06];
+    short size6;                    // 0x06: size of the texture data in 128-byte units (textureInitTexture)
+    short flags;                    // 0x08: 1 = one block, 0x100 = a table of blocks
+    short f0A;                      // 0x0A
+    char pad0C[4];
+    int tableAt;                    // 0x10: an offset from the texture until textureInitTexture, then the address of the table
     char *data;                     // 0x14
     short flag18;                   // 0x18
     short cacheIndex;               // 0x1A
