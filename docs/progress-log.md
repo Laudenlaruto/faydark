@@ -2,6 +2,36 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-06 (run 31): GameObject / Prop leftovers, AnimationState
+- Candidates (`build/candidates/matched`): all 38 already integrated. Farm `clean` results in results.json are stale
+  (every one of them is matched or applied already).
+- Unit main/GameObject: the remaining `todo` are the 43 monster `clone()`s (and the 5 small ones Container, Ice,
+  CosmeticPropAnim, PointSourceSound, MissileWeapon...) which are all drafts blocked on the Creature copy schedule (see the
+  maintainer note of 2026-11-05); `Container::clone` shows the same 0x34..0x6C reorder (81/92). The unit stays `wip`.
+- Unit main/Prop: `ItemProp(Point3, description *, Matrix34 *)` and `PhProp(Point3, Matrix34 *, ...)` drafted (NONMATCHING).
+  Finding: retail inlines the `Prop(Point3, char *, ..., Matrix34 *)` constructor into `ItemProp(..., Matrix34 *)` and also
+  has it out of line (0x154490). Declaring it `inline` gives the inlined body (0x310 vs 0x31c bytes), but then GCC drops the
+  out-of-line copy, so it cannot be used until `createByName` (which probably calls it) is drafted.
+  `PhProp(Matrix34)`: `Prop` is called with `c | 4`, the offset from `at` is rotated through a stack temporary, `flags |= 0x2000`
+  at the end; 107/200 aligned (register numbering of `at`/`mat`).
+- Unit main/AnimationState (new `animComponent` name for what the header called `AnimSlot`, the type GCC 2 mangles into
+  `updateAnimation(animComponent *)`; new `AnimFrame` struct for the frame state with its list links and the fields
+  `syncFrame` uses; `AnimFrame::f1C` is a `short`, `lh`): matched `animSetToEndFullyBlended`, `animSetToEnd`,
+  `animMatchTime`, `animAddTransitionTo`, `animRandomizeTime`, `AnimationState::~AnimationState`. Drafts: `animAddToEnd`,
+  `animAddOneShot` (65/66 identical, only a branch target one instruction off), `animGlobalSync` (58/62, $f20/$f21 swapped),
+  `animGetVolumeScale`, `animGetBoneMatrix`, `animLoadBoneMatricies`, `animLoadIdentityMatricies`, `animRemove`,
+  `animRemoveNonpermanentAnimations`, `getFreeFrameState`, `extractRotation` (33/41, rasolve partial), `animPlaySound`
+  (87/115, rasolve reaches 110/115 by allocation), plus the older `animInc/animDec/animAdd/animAddHairy`.
+- Lessons: (1) `float r; if (t < C) r = 1.0f; else r = 1.0f / (t * 60.0f);` compiles to retail's `c.lt.s` + `bc1t`,
+  `if (!(t < C))` and `t >= C` give `c.le.s` + `bc1f`. (2) Slot at `index`, previous slot written as `s - 1` after
+  `int last = count - 1; s = &slots[last]` reproduces retail's single `sll`/`addu` for both slots (animMatchTime).
+  (3) `a * b * c * d` with float constants is reassociated by -ffast-math; splitting `float t = a * b * c;` then `t * d`
+  keeps retail's order (animAddOneShot). (4) The R5900 `min.s` appears for `x < y ? x : y` in floats.
+  (5) The statement order of two stores to floats in the frame state follows the RTL scheduler, not the source: the
+  `f20` store before `f24` in source gives the `0x24`-first code (animSetToEnd).
+- Leftover patch 20261105-2310 was applied (animSetToEndFullyBlended matched; animAddToEnd and animLoadIdentityMatricies stay
+  drafts).
+
 ## 2026-11-05 (run 30): Prop, one match
 - Candidates (`build/candidates/matched`): all already integrated. Leftover patch 20261105-1800 is 39 lines of
   already-committed work; nothing to reuse.

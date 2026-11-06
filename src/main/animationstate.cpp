@@ -7,6 +7,9 @@
 #include "creature.h"       // iatan2
 
 extern unsigned int eRandState;
+extern float groupVolumeScale[];    // volume of each sound group
+extern float pitchTab[128];         // 1.0 in the middle (64)
+struct _vagHeader;
 
 void animResetFramestates(AnimationState *a)
 {
@@ -595,6 +598,63 @@ AnimationState::~AnimationState()
 
 #ifdef NONMATCHING
 // 33/41 aligned, same size: register numbering of the float temporaries only (rasolve: partial, 36/41 at best).
+// A sound attached to an animation: pitch and volume entries (indices into pitchTab around 64), each with a random
+// spread, and a random delay.
+struct animSound {
+    char pad00[0x0A];
+    signed char pitch;          // 0x0A
+    signed char pitchSpread;    // 0x0B: also spreads the playback rate (powf)
+    signed char volume;         // 0x0C
+    signed char volumeSpread;   // 0x0D
+    signed char delaySpread;    // 0x0E
+};
+
+extern "C" float powf(float, float);
+extern const float D_0047FF58;      // powf base
+extern const float D_0047FF5C;      // seconds per delay step
+int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+
+#ifdef NONMATCHING
+// Draft from the asm, 87/115 aligned, same size; the float registers match (vol declared before rate), the integer
+// ones are numbered differently: rasolve reaches 110/115 ("partial") by allocating `volume`/`volumeIndex` and a
+// few temporaries in a different order.
+// Plays the sound of an animation with the randomness its entry asks for.
+void animPlaySound(void *vag, Point3 *at, animSound *snd, int group)
+{
+    if (vag) {
+        int volume = snd->volume * 2;
+        if (snd->volumeSpread > 0) {
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            volume += (int)(eRandState >> 16) % (snd->volumeSpread * 4 + 1) - snd->volumeSpread * 2;
+        }
+        int volumeIndex = volume + 64;
+        int pitchIndex = snd->pitch + 64;
+        if (volumeIndex < 0)
+            volumeIndex = 0;
+        if (pitchIndex < 0)
+            pitchIndex = 0;
+        if (volumeIndex >= 128)
+            volumeIndex = 127;
+        if (pitchIndex >= 128)
+            pitchIndex = 127;
+        float vol = pitchTab[volumeIndex];
+        float rate = pitchTab[pitchIndex];
+        if (snd->pitchSpread > 0) {
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            rate *= powf(D_0047FF58, (float)((int)(eRandState >> 16) % (snd->pitchSpread * 16) - snd->pitchSpread * 8) * 0.125f);
+        }
+        float delay;
+        if (snd->delaySpread != 0) {
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            delay = (float)((int)(eRandState >> 16) % (snd->delaySpread + 1)) * D_0047FF5C;
+        } else {
+            delay = 0.0f;
+        }
+        soundPlaySound((_vagHeader *)vag, at, rate, vol * groupVolumeScale[group], delay);
+    }
+}
+#endif
+
 // Takes the heading out of a rotation: returns it and leaves the rotation without it.
 int extractRotation(Quat *q)
 {
@@ -657,8 +717,6 @@ void animSetToEndFullyBlended(AnimationState *a)
 #ifdef NONMATCHING
 // 24/42 aligned, same size: register numbering (retail keeps the offset in v1 apart from the remainder in v0 and
 // the float result in $f1 copied to $f0 in the return's delay slot); rasolve says "partial" (32/42 at best).
-extern float groupVolumeScale[];
-extern float pitchTab[];
 
 // The volume of an animation sound of a group: the group's scale times a table entry picked around the middle (64)
 // with a random offset of up to `variance` * 2 below it, clamped to 0..1.
