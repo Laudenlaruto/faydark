@@ -374,8 +374,6 @@ void bodyApplyForce(_body *b, Point3 force, Point3 torque, float dt)
 }
 #endif
 
-#ifdef NONMATCHING
-// 101/104 aligned: only the load order of the p - pos differences differs (retail loads p->x, pos.x, p->z, ...).
 float computeDelAccel(_body *b, Point3 *p, Point3 n)
 {
     Point3 r;
@@ -406,7 +404,6 @@ float computeDelAccel(_body *b, Point3 *p, Point3 n)
     *pc = t2;
     return 1.0f / (invMass + (pc->x * n.x + c2.y * n.y + c2.z * n.z));
 }
-#endif
 
 void bodyAddForce(_body *b, Point3 *p, Point3 *f, Point3 *forceSum, Point3 *torqueSum)
 {
