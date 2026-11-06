@@ -471,6 +471,19 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - A farm "clean" result is a lead, not a patch: re-run `tools/match.py` after applying (the `Trigger::Trigger` one did
   not reproduce, `Player1::Player1`'s did improve: declaring the flag first, `(unsigned)syncRand() % n` for `divu`).
 
+## More matching notes (run 32)
+
+- **`dsll32/dsra32/xori 1/andi 1` + `bnez` on a 64-bit mask** is `int skip = !((int)mask & 1); mask >>= 1; if (!skip) ...`
+  (modelGetNmTri, modelGetBoundingBox); `if ((int)mask & 1)` or `== 1` compile to `andi` + `beqz`.
+- **Copy constructors with a big block member** (AnimationState): `*this = other;` for the header, then per slot
+  `if (!cond) x = 0; else {...}`; the frame state's first word must be a pointer type, not `int` (alias set), and the
+  0xF00-byte tail one struct member (`struct { int w[0x3C0]; }`) to get the runtime-alignment `ld/sd` vs `ldl/sdl` loops.
+- A float compare branch `c.lt.s` + `bc1t` comes from `if (x < 0.0f) continue;`; `if (!(x < 0.0f))` gives `c.le.s` + `bc1f`.
+- Indexing `ranges[i]` / `ranges[i + 1]` in a counted loop keeps `i` counting up (retail) where a moving pointer lets GCC
+  count down; `base + n * 52` operand order (`addu v0,s2,v0` vs `addu v0,v0,s2`) of the first use stayed unexplained.
+- Retail reloads thread-shared globals and keeps stores out of delay slots exactly as `volatile` would; tools/fakematch.py
+  rejects `volatile`, so such functions stay drafts with a FAKEMATCH note (texProcessDecompress).
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`

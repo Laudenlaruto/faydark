@@ -2,6 +2,38 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-06 (run 32): AnimationState copy constructors, new model.cpp, cacheClear
+- Candidates: all already integrated; farm `clean` results are stale (matched already or no longer exact: the
+  `netSendPacket` one shrank the function by 4 bytes, not applied).
+- Matched (21 functions, 1277 in total): AnimationState: `playSoundGroup`, the three copy constructors
+  (`AnimationState`, `AnimationState4`, `AnimationState8`); new `src/main/model.cpp`/`model.h` (unit main/modelDrawHalo,
+  `_modelHeader` with the fields read so far, `ModelChunkSet`, `ModelPart`, `ModelAttachment`, `ModelGlow`):
+  `modelSetRelightAttachment`, `modelResetOptionalParams`, `modelGetActiveChunks`, `modelGetBoundingBox`,
+  `modelInitModel`, `modelGetWeaponTrailPos`, `modelGetNmTri`, `modelProcessGlows`; unit main/cacheClear (texture.h gained
+  `TexCacheEntry`, `UncompEntry`): `textureAllocateCacheBuffer`, `textureDrawFloat`, `textureDrawColor`, `cacheClear`,
+  `checkDecompCache`, `__assert`.
+- Drafts (NONMATCHING, reasons in the source): `Gold::msg_draw` (100/290), `animInit` (retail keeps a dead `glistp` store
+  in its frame), `modelSetScissor` (14/20), `modelGetChangePresence`, `modelDrawCharacter` (28/48, retail inlines it in
+  `modelDrawAttachment`), `modelGetAttachmentMatrix` (56/57), `modelGetAttachmentPos` (52/53),
+  `modelGetCharAttachmentMatrix` (89/90), `modelGetCharAttachmentPos` (81/116): those four differ only in the operand order
+  of the first `base + n * 52`, `texCacheData`, `textureLockCacheBuffer` (35/36), `texProcessDecompress` (needs `volatile`:
+  FAKEMATCH note, the exact bytes were reproduced with `texDecodeStarted` and the timer reads volatile).
+- Not attempted (GS packet building with magic constants): `modelSetupCharacter*`, `fontColor/fontScissor/fontEnd`,
+  `makeUnscrambleTable`, `processHuffman`; `fontPrintf` needs `<stdarg.h>`, which the toolchain here does not ship.
+- Lessons: (1) **The copy constructors of AnimationState match** with `*this = other; current = 0;` then per slot
+  `if (!(slots[i].flags & 0x4800)) slots[i].frame = 0; else {...}` and the frame state's first member a *pointer*
+  (`void *f00`; as `int` the load of f00 was scheduled after the store of f08), the 0xF00 bytes from 0x1C copied as one
+  struct (`struct FrameBlock { int w[0x3C0]; }`, which gives the runtime-alignment ld/sd vs ldl/sdl loops); the 4- and
+  8-slot versions index `slots[i]` past the declared one slot and first test `other.slots[i].frame`. (2) A bit test of a
+  truncated 64-bit mask that retail compiles to `dsll32/dsra32/xori 1/andi 1/bnez` is `int skip = !((int)mask & 1); ...
+  if (!skip)`; plain `if ((int)mask & 1)` gives `andi/beqz` (modelGetNmTri, modelGetBoundingBox, modelDrawCharacter).
+  (3) `if (c) {} else {...}` vs `if (!c) x = 0; else {...}`: the order of the arms follows the source (copy ctors).
+  (4) `if (dot < 0.0f) continue;` gives `c.lt.s`+`bc1t` where `if (!(dot < 0))` gives `c.le.s`+`bc1f` (modelProcessGlows).
+  (5) Loops that index `ranges[i]` keep an up-counting `i` like retail where a moving pointer lets GCC count down.
+  (6) The only way to reproduce a reloaded thread-shared global or a skipped delay-slot fill seems to be `volatile`, which
+  tools/fakematch.py rejects; three drafts are blocked on it (texProcessDecompress, textureLockCacheBuffer, and probably
+  texCacheData's head index).
+
 ## 2026-11-06 (run 31): GameObject / Prop leftovers, AnimationState
 - Candidates (`build/candidates/matched`): all 38 already integrated. Farm `clean` results in results.json are stale
   (every one of them is matched or applied already).

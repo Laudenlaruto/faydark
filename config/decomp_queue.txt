@@ -21,8 +21,8 @@ todo  main/static_initialization_and_destruction_0    2      40
 wip   main/AnimationState                        42   17816
 partial main/textRemoveText                        5    1440
 partial main/padInit                              12    3800
-todo  main/modelDrawHalo                         43   19064
-todo  main/cacheClear                            50   23600
+wip   main/modelDrawHalo                      43   19064
+wip   main/cacheClear                         50   23600
 todo  main/fontStringSize                        24    6944
 todo  main/worldInitWorld                        71   38872
 todo  main/debugRecall                           12    8808
