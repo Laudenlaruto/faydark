@@ -175,6 +175,52 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
 }
 #endif
 
+#ifdef NONMATCHING
+// 5/37 aligned, same size: only registers and the position of the count < capacity test differ (retail numbers
+// count/capacity a0/v1 and tests after loading the previous slot's length; moving that load above the test in the
+// source makes the function bigger).
+// Adds h behind the last slot, positioned so that it starts where that one ends.
+void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)
+{
+    if (h && a->count < a->capacity) {
+        AnimSlot *prev = &a->slots[a->count - 1];
+        AnimSlot *s = &a->slots[a->count];
+        float pos = prev->f18 - (float)((AnimationHeader *)prev->anim)->length;
+        a->count++;
+        a->status |= mode;
+        s->anim = (AnimData *)h;
+        s->f18 = pos;
+        if (s->frame) {
+            *(int *)((char *)s->frame + 0x14) = 0;
+            s->frame = 0;
+        }
+        s->flags = mode;
+        s->f14 = 0.0f;
+        s->f0C = 0.0f;
+        s->f10 = 1.0f;
+        s->f08 = 1.0f;
+    }
+}
+#endif
+
+// Jumps the newest slot to its end at full blend.
+void animSetToEndFullyBlended(AnimationState *a)
+{
+    if (a->current) {
+        int *cur = a->current;
+        a->current = 0;
+        cur[0x610 / 4] = 0;
+    }
+    if (a->count) {
+        int last = a->count - 1;
+        AnimSlot *s = &a->slots[last];
+        float one = 1.0f;
+        s->f08 = one;
+        s->f10 = one;
+        s->f18 = (float)((AnimationHeader *)s->anim)->length;
+    }
+}
+
 // Index of the first slot with any of `flags` set, or -1000000000 (no slot).
 int animFindComponentWithFlags(AnimationState *a, int flags)
 {

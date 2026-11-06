@@ -1036,6 +1036,7 @@ animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
 animAdvanceAnimation__FP14AnimationStateP6Point3P6Point2Ps src/main/animationstate.cpp
 animGetAnimComponent__FP14AnimationStateP15AnimationHeader src/main/animationstate.cpp
 animFindComponentWithFlags__FP14AnimationStatei src/main/animationstate.cpp
+animSetToEndFullyBlended__FP14AnimationState src/main/animationstate.cpp
 clone__15ShockProjectile                      src/main/gameobject.cpp
 clone__6Candle                                src/main/gameobject.cpp
 clone__9WaveMaker                             src/main/gameobject.cpp

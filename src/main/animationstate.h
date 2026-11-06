@@ -15,7 +15,7 @@ struct AnimSlot {
     float f0C;                  // 0x0C: 0.0 when added
     float f10;                  // 0x10: 1.0 when added
     float f14;                  // 0x14: 0.0 when added
-    int f18;                    // 0x18: 0 when added
+    float f18;                  // 0x18: position in the animation, 0 when added
     short flags;                // 0x1C: the copy gives the slot a frame state of its own only if 0x4800 is set
     short f1E;                  // 0x1E: 0 when added
 };
@@ -56,7 +56,8 @@ struct AnimSoundEntry {
 };
 
 struct AnimationHeader {
-    char pad00[8];
+    int pad00;
+    int length;                 // 0x04: frames
     char *f08;                  // 0x08
     char *f0C;                  // 0x0C
     char *f10;                  // 0x10
