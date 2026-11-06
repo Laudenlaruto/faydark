@@ -3,6 +3,8 @@
 #include "animationstate.h"
 #include "math3d.h"
 #include "light.h"          // Packet
+#include "body.h"           // Quat
+#include "creature.h"       // iatan2
 
 extern unsigned int eRandState;
 
@@ -574,6 +576,38 @@ void animLoadIdentityMatricies(Packet *p)
     p->cur = (unsigned *)(q + 2);
     q[1] = 0x1400001E;
     p->tag = (unsigned *)q;
+}
+#endif
+
+AnimationState::~AnimationState()
+{
+    if (current) {
+        current[0x610 / 4] = 0;
+        current = 0;
+    }
+    for (int i = 0; i < capacity; i++) {
+        if (slots[i].frame) {
+            slots[i].frame->owner = 0;
+            slots[i].frame = 0;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// 33/41 aligned, same size: register numbering of the float temporaries only (rasolve: partial, 36/41 at best).
+// Takes the heading out of a rotation: returns it and leaves the rotation without it.
+int extractRotation(Quat *q)
+{
+    float y = q->y;
+    float x = q->x;
+    float z = q->z;
+    float w = q->w;
+    float s = 2.0f * (x * y + z * w);
+    int heading = iatan2(s, x * x - y * y - z * z + w * w);
+    Quat undo;
+    makeQuaternion(&undo, (short)-heading, 0.0f, 0.0f, 1.0f);
+    quatMul(q, &undo, q);
+    return heading;
 }
 #endif
 

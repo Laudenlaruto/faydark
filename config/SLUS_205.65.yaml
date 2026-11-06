@@ -364,8 +364,8 @@ segments:
       - [0x063DD0, asm, main/animInc]  # 2 funcs
       - [0x063F88, cpp, decomp/animationstate_177]  # decompiled, see config/decompiled.txt
       - [0x064020, cpp, decomp/stubs_178]  # decompiled, see config/decompiled.txt
-      - [0x064028, asm, main/AnimationState_2]  # 2 funcs
-      - [0x0640D0, cpp, decomp/animationstate_179]  # decompiled, see config/decompiled.txt
+      - [0x064028, asm, main/animLoadIdentityMatricies]  # 1 funcs
+      - [0x064050, cpp, decomp/animationstate_179]  # decompiled, see config/decompiled.txt
       - [0x064180, asm, main/animRemoveNonpermanentAnimations]  # 1 funcs
       - [0x0641A0, cpp, decomp/resource_180]  # decompiled, see config/decompiled.txt
       - [0x064338, asm, main/initLump]  # 1 funcs
