@@ -1,5 +1,8 @@
 // Unit main/debugRecall: the debug and pause menu helpers.
-#include "creature.h"
+#include "net.h"
+#include "gameobject.h"
+#include "trigger.h"
+#include "objectlists.h"
 #include "debugrecall.h"
 
 extern "C" char *strcpy(char *, const char *);
@@ -22,6 +25,40 @@ void killExpendableFunc(GameObject *o)
 {
     if ((o->flags & 0x101000) == 0x1000)
         delete o;
+}
+
+// Level cleanup pass 1: everything but push triggers, save points and NPCs that is deletable is poked (it wants to
+// vanish) and the grid is swept for objects flagged to be killed.
+void cleanUpFunc1(GameObject *o)
+{
+    if (typeid(*o) == typeid(PushTrigger))
+        return;
+    if (typeid(*o) == typeid(Savepoint))
+        return;
+    if (typeid(*o) == typeid(NPC))
+        return;
+    if (o->flags & 0x100000) {
+        o->msg_poke(0);
+        objectIterateGrid(killExpendableFunc);
+    }
+}
+
+// Level cleanup pass 2: everything that is not a player is hurt by the player for 300 (gold is picked up instead,
+// containers and charmable objects run one more step first), then the grid is swept for what died.
+void cleanUpFunc2(GameObject *o)
+{
+    if (o->flags & 0x40)
+        return;
+    if (typeid(*o) == typeid(Gold)) {
+        o->msg_collision(player[0].creature);
+        return;
+    }
+    o->msg_hurt(300.0f, player[0].creature, 0x40);
+    if (o->flags & 0x20)
+        o->msg_run();
+    if (typeid(*o) == typeid(Container))
+        o->msg_run();
+    objectIterateGrid(killExpendableFunc);
 }
 
 // Closes the debug pause menu, giving the game back to the player.
