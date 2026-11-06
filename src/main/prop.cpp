@@ -1320,6 +1320,26 @@ ItemProp::ItemProp(Point3 at, item::description *d, int props)
     matMakeTransYaw(&f110, pos, heading + 0x4000);
 }
 
+#ifdef NONMATCHING
+// Retail has the Prop(Point3, char *, ..., Matrix34 *) constructor inlined here (0x31c bytes against our 0x1b0 with the
+// call). Declaring that constructor `inline` gives the inlined body, 0x310 bytes, 88/194 aligned (retail keeps one
+// register fewer: -1 and the lump pointer are loaded late), but then GCC emits no out-of-line copy of it, which retail
+// has at 0x154490, so that cannot be used.
+// An item lying in the world with the given orientation: shown with the item's proxy mesh, in the run list when
+// bit 1 of the prop's flags says so.
+ItemProp::ItemProp(Point3 at, item::description *d, Matrix34 *mat)
+    : Prop(at, (char *)D_004623A0, item::globalItem[item::getProxyMeshId(d)].name0,
+           item::globalItem[item::getProxyMeshId(d)].name1, -1, 0, mat)
+{
+    contents = *d;
+    flags |= 0x102000;
+    flags &= ~0x1800;
+    if (contents.flags & 0x8000000000LL)
+        flags &= ~0x3000;
+    objectUpdateInGrid(this);
+}
+#endif
+
 #include "body.h"
 extern const float D_0047FD9C;      // 10000.0f
 void matToQuaternion(Quat *q, Matrix34 *m);
@@ -1821,6 +1841,56 @@ PhProp::PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
     }
 }
+
+#ifdef NONMATCHING
+// 107/200 aligned, 0x338 vs retail 0x344. Structure is retail's (Prop called with c | 4, log2 loop reusing the -1,
+// offset rotated through a stack temporary); left: retail keeps the matrix in s0 and `at` in s3 (we swap them),
+// reads pos through a pointer register, and orders the loads of the offset differently.
+// The same, oriented by a matrix: the offset of the prop from the given point is rotated by it.
+PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture, long drawFlags, int c,
+               item::description *d, float sc)
+    : Prop(at, lump, model, texture, drawFlags, c | 4)
+{
+    scale = sc;
+    f110 = *mat;
+    flags |= 0x4000;
+    if (d) {
+        contents = *d;
+        glows = 1;
+        flags = (flags | 0x100000) & ~0x800;
+    }
+    int log2 = -1;
+    f22C = log2;
+    f23A = 0;
+    f234 = 0;
+    if (fE8) {
+        unsigned long long bits = fE8;
+        do {
+            bits >>= 1;
+            log2++;
+        } while (bits);
+        f22C = log2;
+    }
+    Point3 off;
+    off.x = pos.x - at.x;
+    off.y = pos.y - at.y;
+    off.z = pos.z - at.z;
+    matTransform(&off, &f110, &off);
+    Point3 p;
+    p.x = at.x + off.x;
+    p.y = at.y + off.y;
+    p.z = at.z + off.z;
+    pos = p;
+    initStuff(c);
+    if (glows && (c & 0x19)) {
+        char name[0x40];
+        seed = seed * 0x19660D + 0x3C6EF35F;
+        sprintf(name, D_00462260, (seed >> 16) % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 1.0f);
+    }
+    flags |= 0x2000;
+}
+#endif
 
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)

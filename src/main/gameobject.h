@@ -716,6 +716,8 @@ public:
     void msg_draw();
     void initStuff(int c);
     PhProp();               // not defined; the subclasses' implicit constructors need one
+    PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture, long drawFlags, int c, item::description *d,
+           float sc);
     PhProp(Point3 at, char *lump, char *model, char *texture, long drawFlags, int c, item::description *d, float sc);
     PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, int c, item::description *d, float sc);
 };
@@ -758,6 +760,7 @@ public:
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();
     ItemProp(Point3, item::description *, int);
+    ItemProp(Point3, item::description *, Matrix34 *);
 };
 
 class Torch : public GameObject {
