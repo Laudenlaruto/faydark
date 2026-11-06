@@ -3,8 +3,9 @@
 #define PAD_H
 
 struct pad {
-    char pad00[8];
-    int buttons;          // 0x08 digital button bits held
+    char name[4];         // 0x00 "1-A": port and slot
+    int timeout;          // 0x04 frames left before a silent pad counts as unplugged (30 when it answered)
+    int buttons;         // 0x08 digital button bits held
     int pressed;          // 0x0C bits that went down this frame
     int repeat;           // 0x10 bits that went down, or auto-repeat while held
     float leftX;          // 0x14 sticks after the dead zone, -1.0 .. 1.0
@@ -59,6 +60,7 @@ struct padUnprocessedData {
     unsigned char pressure1;  // 0x07
 };
 
+void padProcessData(pad *p, padUnprocessedData *raw, padStateData *state);
 void processAnalogInput(int x, int y, float *outX, float *outY);
 float padGetAnalogButton(pad *p, int button);
 int padGetUnprocessedData(int index, padUnprocessedData *out);

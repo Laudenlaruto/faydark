@@ -114,6 +114,52 @@ void padInit()
 }
 #endif
 
+extern "C" int scePadGetSlotMax(int port);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern struct pad netLocalPad[4];
+extern int padFrame asm("padFrame.756");   // function-local static of padProcess in retail
+extern const char D_00484068[];   // "%d-%c"
+extern const char D_00484070[];   // "%d"
+
+// Once every 180 frames re-reads how many pads each port holds (and names them); every frame reads and processes
+// the four pads, copying the result for the network code.
+void padProcess()
+{
+    if (padFrame++ % 180 == 0) {
+        tapCount[0] = scePadGetSlotMax(0);
+        tapCount[1] = scePadGetSlotMax(1);
+        if (tapCount[1] >= 2)
+            tapCount[1] = 0;
+        for (int i = 0; i < 4; i++) {
+            int slot, port;
+            if (i < tapCount[0]) {
+                slot = i;
+                port = 0;
+            } else {
+                slot = i - tapCount[0];
+                port = 1;
+            }
+            if (tapCount[port] >= 2)
+                sprintf(pad[i].name, D_00484068, port + 1, padIndexMap[slot] + 'A');
+            else
+                sprintf(pad[i].name, D_00484070, padIndexMap[port] + 1);
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        padUnprocessedData data;
+        if (padGetUnprocessedData(padIndexMap[i], &data)) {
+            pad[i].timeout = 30;
+        } else {
+            pad[i].timeout--;
+            if (pad[i].timeout < 0)
+                pad[i].timeout = 0;
+        }
+        padProcessData(&pad[i], &data, &stateData[i]);
+        if (!netNetworkMode)
+            netLocalPad[i] = pad[i];
+    }
+}
+
 #ifdef NONMATCHING
 // 108/197 aligned, same size. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local
 // that is set to 0 when the bit is clear) and keeps the state pointer in s4 (we use s3).

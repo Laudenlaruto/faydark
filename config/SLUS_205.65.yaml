@@ -384,8 +384,8 @@ segments:
       - [0x0674E8, cpp, decomp/text_187]  # decompiled, see config/decompiled.txt
       - [0x067538, asm, main/padInit]  # 1 funcs
       - [0x067660, cpp, decomp/padinit_188]  # decompiled, see config/decompiled.txt
-      - [0x067708, asm, main/padGetUnprocessedData]  # 4 funcs
-      - [0x068130, cpp, decomp/padinit_189]  # decompiled, see config/decompiled.txt
+      - [0x067708, asm, main/padGetUnprocessedData]  # 3 funcs
+      - [0x067E68, cpp, decomp/padinit_189]  # decompiled, see config/decompiled.txt
       - [0x068228, cpp, decomp/stubs10_190]  # decompiled, see config/decompiled.txt
       - [0x068258, cpp, decomp/stubs7_191]  # decompiled, see config/decompiled.txt
       - [0x068278, cpp, decomp/padinit_192]  # decompiled, see config/decompiled.txt
