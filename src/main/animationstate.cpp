@@ -19,7 +19,7 @@ void animResetFramestates(AnimationState *a)
     }
     for (int i = 0; i < a->count; i++) {
         if (a->slots[i].frame != 0) {
-            *(int *)((char *)a->slots[i].frame + 0x14) = 0;
+            a->slots[i].frame->owner = 0;
             a->slots[i].frame = 0;
         }
     }
@@ -44,7 +44,7 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
         s->f18 = 0;
         s->f1E = 0;
         if (s->frame) {
-            *(int *)((char *)s->frame + 0x14) = 0;
+            s->frame->owner = 0;
             s->frame = 0;
         }
         float one = 1.0f;
@@ -91,7 +91,7 @@ void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08
         s->f18 = 0;
         s->f1E = 0;
         if (s->frame) {
-            *(int *)((char *)s->frame + 0x14) = 0;
+            s->frame->owner = 0;
             s->frame = 0;
         }
         s->flags = mode;
@@ -289,7 +289,7 @@ void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)
         s->anim = (AnimData *)h;
         s->f18 = pos;
         if (s->frame) {
-            *(int *)((char *)s->frame + 0x14) = 0;
+            s->frame->owner = 0;
             s->frame = 0;
         }
         s->flags = mode;
