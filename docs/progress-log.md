@@ -17,11 +17,15 @@ Newest first. One entry per working session / scheduled run.
 - Unit main/AnimationState (new `animComponent` name for what the header called `AnimSlot`, the type GCC 2 mangles into
   `updateAnimation(animComponent *)`; new `AnimFrame` struct for the frame state with its list links and the fields
   `syncFrame` uses; `AnimFrame::f1C` is a `short`, `lh`): matched `animSetToEndFullyBlended`, `animSetToEnd`,
-  `animMatchTime`, `animAddTransitionTo`, `animRandomizeTime`, `AnimationState::~AnimationState`. Drafts: `animAddToEnd`,
+  `animMatchTime`, `animAddTransitionTo`, `animRandomizeTime`, `AnimationState::~AnimationState`, `animPlaySound` (one
+  variable for volume and index instead of two: that alone fixed the integer register numbering, rasolve had said
+  "partial"; `vol` declared before `rate` fixed the float ones). Drafts: `animMapAnimationSounds` (56/158), `animAddToEnd`,
   `animAddOneShot` (65/66 identical, only a branch target one instruction off), `animGlobalSync` (58/62, $f20/$f21 swapped),
-  `animGetVolumeScale`, `animGetBoneMatrix`, `animLoadBoneMatricies`, `animLoadIdentityMatricies`, `animRemove`,
-  `animRemoveNonpermanentAnimations`, `getFreeFrameState`, `extractRotation` (33/41, rasolve partial), `animPlaySound`
-  (87/115, rasolve reaches 110/115 by allocation), plus the older `animInc/animDec/animAdd/animAddHairy`.
+  `animGetVolumeScale` (33/42: integers match, the float result register does not), `animGetBoneMatrix`,
+  `animLoadBoneMatricies`, `animLoadIdentityMatricies`, `animRemove`, `animRemoveNonpermanentAnimations`,
+  `getFreeFrameState`, `extractRotation` (33/41, rasolve partial), plus the older `animInc/animDec/animAdd/animAddHairy`.
+  Not drafted: `animInit`, `animFrame` (a 300-float table written store by store), `playSoundGroup`, the three copy
+  constructors (they copy the 0xF1C-byte frame states; `AnimFrame` would need its 0x1C..0xF1C block as one member).
 - Lessons: (1) `float r; if (t < C) r = 1.0f; else r = 1.0f / (t * 60.0f);` compiles to retail's `c.lt.s` + `bc1t`,
   `if (!(t < C))` and `t >= C` give `c.le.s` + `bc1f`. (2) Slot at `index`, previous slot written as `s - 1` after
   `int last = count - 1; s = &slots[last]` reproduces retail's single `sll`/`addu` for both slots (animMatchTime).
