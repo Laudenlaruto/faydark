@@ -419,3 +419,65 @@ int peerSendDataMsg(char *data, int len, int tag, sceInetAddress *addr, int port
     sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, total, &outLen, addr, port, 100);
     return pkt.word2;
 }
+
+// --- shootGoal / noShootGoal (main/worldInitWorld). Retail passes the Point2 by reference to a copy: it is a class
+// with a copy constructor there, and giving creature.h's Point2 one moves the clone functions of the Prop family.
+struct Point2 {
+    float x, y;
+    Point2() {}
+    Point2(const Point2 &o) { x = o.x; y = o.y; }
+};
+struct Point3 {
+    float x, y, z;
+};
+struct _worldHeader;
+class GameObject;
+extern Point3 shootGoalP;
+extern GameObject *shootGoalIgnore;
+extern float shootGoalZ;
+extern _worldHeader *shootGoalWorld;
+extern float shootGoalRange2;
+extern const float D_0048002C, D_00480030;
+float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
+float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who, GameObject **hit,
+                              int mask, int flags);
+
+// Whether a ranged attacker standing at p has a clear line to the shooting goal.
+int shootGoal(Point2 p)
+{
+    Point3 *g = &shootGoalP;
+    float dx = p.x - g->x;
+    float dy = p.y - g->y;
+    if (shootGoalRange2 < dx * dx + dy * dy)
+        return 0;
+    Point3 from;
+    Point3 dir;
+    Point3 *pd = &dir;
+    from.x = p.x;
+    from.y = p.y;
+    from.z = shootGoalZ;
+    pd->x = g->x - p.x;
+    dir.y = g->y - p.y;
+    dir.z = 0.0f;
+    return D_0048002C < worldHitscanWithObjects(shootGoalWorld, from, dir, 1200.0f, shootGoalIgnore, 0, 0, 0);
+}
+
+// The opposite test: true when the goal cannot be shot at from p.
+int noShootGoal(Point2 p)
+{
+    Point3 *g = &shootGoalP;
+    float dx = p.x - g->x;
+    float dy = p.y - g->y;
+    if (shootGoalRange2 < dx * dx + dy * dy)
+        return 1;
+    Point3 from;
+    Point3 dir;
+    Point3 *pd = &dir;
+    from.x = p.x;
+    from.y = p.y;
+    from.z = shootGoalZ;
+    pd->x = g->x - p.x;
+    dir.y = g->y - p.y;
+    dir.z = 0.0f;
+    return worldHitscan(shootGoalWorld, from, dir, 1200.0f, 0) < D_00480030;
+}

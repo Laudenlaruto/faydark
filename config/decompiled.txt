@@ -1033,6 +1033,10 @@ worldInit__Fv                                 src/main/worldinitworld.cpp
 worldDeactivateUntakenDoors__FP12_worldHeader src/main/worldinitworld.cpp
 worldSetDoorCollision__FP12_worldHeaderii     src/main/worldinitworld.cpp
 worldSetDoorFlash__FP12_worldHeaderii         src/main/worldinitworld.cpp
+worldAllocateWaterPatches__Fi                 src/main/worldinitworld.cpp
+worldSetViewCenter__Fv                        src/main/worldinitworld.cpp
+shootGoal__FG6Point2                          src/main/isolated.cpp
+noShootGoal__FG6Point2                        src/main/isolated.cpp
 textureDrawBorder__FiiiiiUiPcii               src/main/cacheclear.cpp
 skipHuffman__FPUi                             src/main/cacheclear.cpp
 padSmallRumble__Fif                           src/main/padinit.cpp

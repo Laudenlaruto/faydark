@@ -1,6 +1,10 @@
 // Unit main/worldInitWorld: world setup and queries.
 #include "prop.h"
 #include "texture.h"
+#include "world.h"
+#include "vec.h"
+
+extern const char D_004636A0[];     // "water patches"
 
 extern const float D_004800C4;
 extern float farClip;
@@ -53,5 +57,26 @@ void worldSetDoorFlash(_worldHeader *w, int door, int on)
             e->flags |= 0x100;
         else
             e->flags &= ~0x100;
+    }
+}
+
+// The point the view is centered on: 600 units along the camera's view direction.
+void worldSetViewCenter()
+{
+    worldViewCenter = worldCameraPos + Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 600.0f;
+}
+
+// (Re)allocates the pool of water patches: n patches, none when n is 0.
+void worldAllocateWaterPatches(int n)
+{
+    if (waterPatch) {
+        memFree(waterPatch);
+        waterPatch = 0;
+        nmWaterPatches = 0;
+    }
+    if (n) {
+        waterPatch = (WaterPatch *)memAlloc(n * sizeof(WaterPatch), (char *)D_004636A0);
+        nmWaterPatches = n;
+        waterInit();
     }
 }
