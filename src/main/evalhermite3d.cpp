@@ -330,6 +330,7 @@ float distanceToPlane2(Point3 *a, Point2 *n, Point3 *p)
 
 #ifdef NONMATCHING
 // 9/13 aligned: the same code, but retail's frame is 32 bytes (ours 16): it has a 16-byte local that nothing reads.
+// FAKEMATCH: the upstream C declares `volatile int pad[2]` (an unused 16-byte local) to get that frame.
 extern const float D_0047FF1C;      // 32768 / pi: radians to the 16-bit angle units
 
 int iatan2(float y, float x)
@@ -370,10 +371,7 @@ void matMakeTrans(Matrix34 *m, Point3 p)
     m->m[11] = p.z;
 }
 
-#ifdef NONMATCHING
-// icos 21/36 and isin 14/37 aligned, same size: the series is retail's, but retail computes x*x into $f1 and x^3 into $f2
-// (we use them the other way round) and keeps the sign in $f7 (ours $f8); rasolve reaches 25/36 only with partial
-// allocation changes (pseudo 103 last), so it is not the allocation alone.
+// The odd powers reuse one variable (`p`), which is what gives retail's register numbering.
 extern const float D_0047FEFC;      // radians per angle unit (2 pi / 131072)
 extern const float D_0047FF00;      // sine series: 1/6, 1/120, 1/5040 (approximately)
 extern const float D_0047FF04;
@@ -395,34 +393,34 @@ float icos(int angle)
     }
     float x = (float)a * D_0047FEFC;
     float x2 = x * x;
-    float x3 = x * x2;
-    float s = x - x3 * D_0047FF00;
-    float x5 = x3 * x2;
-    s = s + x5 * D_0047FF04;
-    float x7 = x5 * x2;
-    s = s - x7 * D_0047FF08;
+    float p = x * x2;
+    float s = x - p * D_0047FF00;
+    p = p * x2;
+    s = s + p * D_0047FF04;
+    p = p * x2;
+    s = s - p * D_0047FF08;
     return sign * (1.0f - (s + s) * s);
 }
 
 float isin(int angle)
 {
+    int a = angle - 0x4000;
     float sign = 1.0f;
-    short a = angle - 0x4000;
+    a = (short)a;
     if ((a ^ (a << 1)) & 0x8000) {
         sign = -1.0f;
         a = (a << 17) >> 17;
     }
     float x = (float)a * D_0047FF0C;
     float x2 = x * x;
-    float x3 = x * x2;
-    float s = x - x3 * D_0047FF10;
-    float x5 = x3 * x2;
-    s = s + x5 * D_0047FF14;
-    float x7 = x5 * x2;
-    s = s - x7 * D_0047FF18;
+    float p = x * x2;
+    float s = x - p * D_0047FF10;
+    p = p * x2;
+    s = s + p * D_0047FF14;
+    p = p * x2;
+    s = s - p * D_0047FF18;
     return sign * (1.0f - (s + s) * s);
 }
-#endif
 
 // Which way round the shortest turn from b to a goes: -1 when a is ahead, 1 otherwise; the angular distance goes to
 // *dist when given.
@@ -1209,19 +1207,14 @@ void matPostRot(Matrix33 *a, int axis, short angle)
 #endif
 
 #ifdef NONMATCHING
-// 61/84 aligned, same size: the calls, the scale products and the by-value pos copy are retail's; retail's frame is 80
-// bytes (ours 64) and it keeps 0.0 in $f0 and 1.0 in $f1 (we have them the other way round), storing the identity in a
-// different order. Swapping the declaration order of `one`/`zero` did not change it.
+// 72/84 aligned, same size: everything is retail's (identity stored in the upstream order, then pos) except the frame:
+// retail's is 80 bytes (ours 64).
+// FAKEMATCH: an unused `Point3 q;` local (16 bytes of frame) makes it match exactly (as the upstream C has).
 // Builds the matrix the slow way: identity at pos, rotated by yaw (a quarter turn ahead), pitch and roll, then scaled.
 void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale)
 {
-    float one = 1.0f;
     float zero = 0.0f;
-    m->m[7] = zero;
-    m->m[8] = one;
-    m->m[9] = pos.x;
-    m->m[10] = pos.y;
-    m->m[11] = pos.z;
+    float one = 1.0f;
     m->m[0] = one;
     m->m[1] = zero;
     m->m[2] = zero;
@@ -1229,6 +1222,11 @@ void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitc
     m->m[4] = one;
     m->m[5] = zero;
     m->m[6] = zero;
+    m->m[7] = zero;
+    m->m[8] = one;
+    m->m[9] = pos.x;
+    m->m[10] = pos.y;
+    m->m[11] = pos.z;
     matRot(m, 2, yaw + 0x4000);
     matRot(m, 1, pitch);
     matRot(m, 0, roll);
