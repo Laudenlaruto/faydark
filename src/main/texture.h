@@ -16,6 +16,25 @@ struct _texture {
     _drawRecord *drawn[8];          // 0x20: the last record added to each of the eight lists for this texture
 };
 
+// Where a texture page of the level lives in the level's .tex file (8 bytes).
+struct TexPageInfo {
+    int offset;                     // 0x00: in the file
+    int size;                       // 0x04
+};
+
+// The world, as far as the texture code reads it.
+struct _worldHeader {
+    char pad000[0x58];
+    int firstPage;                  // 0x58: the number of the first texture page
+    char pad05C[0x64 - 0x5C];
+    TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
+};
+
+struct AlwaysLoadedPage {
+    int page;                       // 0x00: texture page number
+    char *data;                     // 0x04: where it was loaded
+};
+
 // One 4 KB page of the decompression buffer: the texture living in it and the next page of that texture (8 bytes).
 struct UncompEntry {
     _texture *owner;                // 0x00

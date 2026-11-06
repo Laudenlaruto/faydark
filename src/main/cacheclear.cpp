@@ -146,6 +146,59 @@ void checkDecompCache(void)
     }
 }
 
+void rectangleDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags);
+
+// The outline of a rectangle, one pixel thick (with `rounded` the corner pixels are left out).
+void boxDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags, int rounded)
+{
+    if (rounded) {
+        rectangleDraw(x1 + 1, y1, x2 - 1, y1 + 1, color, flags);
+        rectangleDraw(x1 + 1, y2 - 1, x2 - 1, y2, color, flags);
+        rectangleDraw(x1, y1 + 1, x1 + 1, y2 - 1, color, flags);
+        rectangleDraw(x2 - 1, y1 + 1, x2, y2 - 1, color, flags);
+    } else {
+        rectangleDraw(x1, y1, x2, y1 + 1, color, flags);
+        rectangleDraw(x1, y2 - 1, x2, y2, color, flags);
+        rectangleDraw(x1, y1, x1 + 1, y2, color, flags);
+        rectangleDraw(x2 - 1, y1, x2, y2, color, flags);
+    }
+}
+
+extern const char D_00463620[];     // "always loaded page"
+extern const char D_00484100[];     // "%s.tex"
+extern int nmAlwaysPages;
+extern AlwaysLoadedPage alwaysLoadedPage[];
+extern unsigned char texturePageTable[];
+extern char *texturePageLoc[];      // the first nine slots belong to the level's own pages
+extern _worldHeader *world;
+void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *page);
+
+#ifdef NONMATCHING
+// 77/99 aligned, 8 bytes over: register numbering (retail keeps the address of engineCurrentLevelName in fp, loads world
+// into a0 first) and the identity-map fill counts with a decrementing pointer instead of an index.
+// Loads the textures the level wants resident from the level's .tex file and prepares them.
+void texLoadAlwaysLoadedPages(void)
+{
+    for (int i = 0; i < nmAlwaysPages; i++) {
+        int page = alwaysLoadedPage[i].page;
+        int size = (world->pages[page - world->firstPage].size + 0x7FF) & -0x800;
+        char *data = (char *)memAlloc(size, (char *)D_00463620);
+        alwaysLoadedPage[i].data = data;
+        texturePageTable[page] = i + 9;
+        texturePageLoc[i + 9] = data;
+        char name[0x70];
+        sprintf(name, D_00484100, engineCurrentLevelName);
+        cdLoad(name, data, size, world->pages[page - world->firstPage].offset);
+        unsigned char map[256];
+        for (int j = 255; j >= 0; j--)
+            map[j] = j;
+        _texture *tex = (_texture *)(data + 0x40);
+        for (int n = *(int *)data; n > 0; n--, tex++)
+            textureInitTexture(world, tex, map, data);
+    }
+}
+#endif
+
 extern const char D_004635E8[];     // "Assertion \"%s\" failed in %s:%d  context:%s (%x)\n"
 extern const char *context;         // what the game is doing, for the report
 

@@ -1277,3 +1277,4 @@ textureDrawColor__FP8_textureiiiUi src/main/cacheclear.cpp
 cacheClear__Fv src/main/cacheclear.cpp
 checkDecompCache__Fv src/main/cacheclear.cpp
 __assert__FPCcUiT0i src/main/cacheclear.cpp
+boxDraw__FiiiiiUii src/main/cacheclear.cpp
