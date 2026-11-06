@@ -1212,8 +1212,8 @@ void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
 }
 
 #ifdef NONMATCHING
-// 32/54 aligned, 0xd0 vs 0xd8: same control flow and the x value is now kept in a register like retail; retail
-// copies `this` to t1 up front and hoists this+4 (the route base) into a3, and stores y first.
+// 52/54 aligned, same size: only retail's first branch has an unfilled delay slot (nop) where ours fills it with the
+// increment, and the nop before the found block moves with it.
 int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode)
 {
     if (!out)
@@ -1223,13 +1223,20 @@ int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, f
     out->y = -1.0f;
     int idx = routeIndex;
     if (idx < 16) {
-        int x;
-        if (route[idx].x == -1 || (routeIndex = idx + 1) == 16 || (x = route[idx + 1].x) == -1) {
+        if (route[idx].x == -1) {
             plotRoute(target, closeRadius, shootRadius, mode);
         } else {
-            found = 1;
-            out->x = x;
-            out->y = route[idx + 1].y;
+            int next = idx + 1;
+            routeIndex = next;
+            if (routeIndex == 16) {
+                plotRoute(target, closeRadius, shootRadius, mode);
+            } else if (route[next].x == -1) {
+                plotRoute(target, closeRadius, shootRadius, mode);
+            } else {
+                found = 1;
+                out->x = route[next].x;
+                out->y = route[next].y;
+            }
         }
     }
     return found;
@@ -1450,6 +1457,8 @@ extern const float D_0047FC70, D_0047FC74, D_0047FC78;  // boss HP scale: easy, 
 #ifdef NONMATCHING
 // 26/33 aligned, 0x84 vs 0x78: retail duplicates the nmPlayers load into each switch arm
 // (switch with 1.0f preloaded, if-chain and default: variants all tried).
+// FAKEMATCH: matches exactly when D_0047FC70/74/78 are declared `volatile float` (as the upstream C does); the farm's
+// do { } while (scale = 0) is a trick too.
 float creatureBossHPScale()
 {
     float scale = 1.0f;
