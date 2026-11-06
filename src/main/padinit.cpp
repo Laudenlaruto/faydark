@@ -6,10 +6,35 @@ extern int padVibrationEnable;
 extern signed char padIndexMap[4];
 extern signed char tapCount[2];
 extern unsigned char actSendData[2];
+extern int startInhibit;
+extern int padFilter;
+extern int padBackButton;
+extern int padAcceptButton;
+extern const float D_0047FFA4;
+extern const float D_0047FFA8;
+extern const float D_0047FFAC;
 extern const float D_0047FFB0;
 extern float D_0047FFB4;
 
 extern "C" int scePadSetActDirect(int port, int slot, unsigned char *data);
+extern "C" int scePadRead(int port, int slot, padRaw *data);
+extern "C" int scePadSetMainMode(int port, int slot, int offs, int lock);
+extern "C" int scePadSetActAlign(int port, int slot, unsigned char *data);
+extern "C" int scePadInfoPressMode(int port, int slot);
+extern "C" int scePadEnterPressMode(int port, int slot);
+
+extern "C" int scePadInit(int mode);
+extern "C" int sceMtapInit();
+extern "C" int scePadPortOpen(int port, int slot, unsigned char *buf);
+extern "C" int sceMtapPortOpen(int port);
+void padInitPadIndexMap();
+
+extern unsigned char pad_dma_buf[];
+extern struct pad pad[4];      // the variable hides the type name: write `struct pad` after this line
+extern padStateData stateData[4];
+extern padRaw rdata_006E1CC0[4];   // the last read of each pad
+extern char needActAlign[4];
+extern unsigned char actAlignData[6];
 
 // Per-pad rumble state.
 struct Rumble {
@@ -62,8 +87,164 @@ void padClear()
     } while (i < 4);
 }
 
+#ifdef NONMATCHING
+// 38/73 aligned, same size: the loop counters and pointers get other s registers (rasolve: no allocation order alone
+// reproduces retail, best 54/73) and retail's first loop is rotated (`bnez` with the next a2 in the delay slot).
+void padInit()
+{
+    scePadInit(0);
+    sceMtapInit();
+    unsigned char *buf = pad_dma_buf;
+    for (int port = 0; port < 2; port++) {
+        scePadPortOpen(port, 0, buf);
+        buf += 0x500;
+        sceMtapPortOpen(port);
+    }
+    for (int port = 0; port < 2; port++) {
+        for (int slot = 1; slot < 5; slot++)
+            scePadPortOpen(port, slot, pad_dma_buf + port * 0x500 + slot * 0x100);
+    }
+    struct pad *p = pad;
+    padStateData *s = stateData;
+    for (int i = 3; i >= 0; i--) {
+        memset(p++, 0, sizeof(struct pad));
+        memset(s++, 0, sizeof(padStateData));
+    }
+    padInitPadIndexMap();
+}
+#endif
+
+#ifdef NONMATCHING
+// 108/197 aligned, same size. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local
+// that is set to 0 when the bit is clear) and keeps the state pointer in s4 (we use s3).
+// Turns one raw read into the pad's button bits, pressures and sticks, and works out which buttons went down (and
+// auto-repeat after 20 frames, every 4th frame).
+void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
+{
+    int last = state->buttons;
+    p->buttons = raw->buttons;
+    if (startInhibit) {
+        p->buttons &= ~0x800;
+        startInhibit--;
+    }
+    int b = p->buttons;
+    p->analogRight = (b & 0x2000) ? 1.0f : 0.0f;
+    p->analogLeft = (b & 0x8000) ? 1.0f : 0.0f;
+    p->analogUp = (b & 0x1000) ? 1.0f : 0.0f;
+    p->analogDown = (b & 0x4000) ? 1.0f : 0.0f;
+    p->analogCircle = (b & 0x20) ? 1.0f : 0.0f;
+    p->analogSquare = (b & 0x80) ? 1.0f : 0.0f;
+    p->analogTriangle = (b & 0x10) ? 1.0f : 0.0f;
+    p->analogCross = (b & 0x40) ? 1.0f : 0.0f;
+    p->analogL1 = raw->pressure0 * D_0047FFA4;
+    p->analogL2 = b & 1;
+    p->analogR1 = raw->pressure1 * D_0047FFA4;
+    p->analogR2 = (b & 2) ? 1.0f : 0.0f;
+    processAnalogInput(raw->rightX, raw->rightY, &p->rightX, &p->rightY);
+    processAnalogInput(raw->leftX, raw->leftY, &p->leftX, &p->leftY);
+    if (p->leftX > D_0047FFA8)
+        p->buttons |= 0x800000;
+    if (p->leftX < D_0047FFAC)
+        p->buttons |= 0x400000;
+    if (p->leftY > D_0047FFA8)
+        p->buttons |= 0x200000;
+    if (p->leftY < D_0047FFAC)
+        p->buttons |= 0x100000;
+    b = p->buttons;
+    p->pressed = p->repeat = (b ^ last) & b;
+    if (b == 0) {
+        state->heldFrames = 0;
+    } else if (b == state->buttons) {
+        state->heldFrames++;
+        if (state->heldFrames >= 21 && (state->heldFrames & 3) == 0)
+            p->repeat = p->buttons;
+    } else {
+        state->heldFrames = 0;
+    }
+    b = p->buttons;
+    if (padFilter) {
+        int mask = padAcceptButton | padBackButton;
+        b = b & mask;
+        p->repeat &= mask;
+        p->pressed &= mask;
+        p->analogRight = 0;
+        p->leftY = 0;
+        p->leftX = 0;
+        p->rightY = 0;
+        p->rightX = 0;
+        p->analogR2 = 0;
+        p->analogL2 = 0;
+        p->analogR1 = 0;
+        p->analogL1 = 0;
+        p->analogCross = 0;
+        p->analogTriangle = 0;
+        p->analogSquare = 0;
+        p->analogCircle = 0;
+        p->analogDown = 0;
+        p->analogUp = 0;
+        p->analogLeft = 0;
+        p->buttons = b;
+    }
+    state->buttons = b;
+}
+#endif
+
+#ifdef NONMATCHING
+// 101/121 aligned: retail compares the id with 0x79 after a redundant `andi 0xff` (we fold it away) and recomputes the
+// address of the raw read through a chain of register copies for the final byte copies.
+// Reads one pad and converts it; returns 1 when it holds usable analog data. A pad that is not in analog mode
+// (or has to be told to enter pressure mode, or align its actuators) is configured first and reports no data.
+int padGetUnprocessedData(int index, padUnprocessedData *out)
+{
+    int port, slot;
+    if (index < tapCount[0]) {
+        port = 0;
+        slot = index;
+    } else {
+        port = 1;
+        slot = index - tapCount[0];
+    }
+    int count = 0;
+    if (slot < tapCount[port])
+        count = scePadRead(port, slot, &rdata_006E1CC0[index]);
+    memset(out, 0, 8);
+    out->rightX = 0x80;
+    out->rightY = 0x80;
+    out->leftX = 0x80;
+    out->leftY = 0x80;
+    if (count > 0) {
+        int id = rdata_006E1CC0[index].id;
+        if ((id & 0xF0) != 0x70) {
+            scePadSetMainMode(port, slot, 1, 3);
+            needActAlign[index] = 1;
+            return 0;
+        }
+        if (needActAlign[index]) {
+            scePadSetActAlign(port, slot, actAlignData);
+            needActAlign[index] = 0;
+            return 0;
+        }
+        if ((id & 0xFF) != 0x79) {
+            if (scePadInfoPressMode(port, slot) == 1) {
+                scePadEnterPressMode(port, slot);
+                return 0;
+            }
+        }
+        out->buttons = ~(rdata_006E1CC0[index].buttonsLo | rdata_006E1CC0[index].buttonsHi << 8);
+        out->rightX = rdata_006E1CC0[index].rightX;
+        out->rightY = rdata_006E1CC0[index].rightY;
+        out->leftX = rdata_006E1CC0[index].leftX;
+        out->leftY = rdata_006E1CC0[index].leftY;
+        out->pressure0 = rdata_006E1CC0[index].pressure0;
+        out->pressure1 = rdata_006E1CC0[index].pressure1;
+        return 1;
+    }
+    return 0;
+}
+#endif
+
 // The pressure of one button; on the network the digital state stands in for it.
-float padGetAnalogButton(pad *p, int button)
+float padGetAnalogButton(struct pad *p, int button)
 {
     if (netNetworkMode)
         return (p->buttons & button) ? 1.0f : 0.0f;
@@ -76,19 +257,19 @@ float padGetAnalogButton(pad *p, int button)
     if (button & 0x4000)
         return p->analogDown;
     if (button & 0x20)
-        return p->analogTriangle;
-    if (button & 0x80)
         return p->analogCircle;
-    if (button & 0x10)
-        return p->analogCross;
-    if (button & 0x40)
+    if (button & 0x80)
         return p->analogSquare;
+    if (button & 0x10)
+        return p->analogTriangle;
+    if (button & 0x40)
+        return p->analogCross;
     if (button & 4)
         return p->analogL1;
     if (button & 8)
-        return p->analogL2;
-    if (button & 1)
         return p->analogR1;
+    if (button & 1)
+        return p->analogL2;
     if (button & 2)
         return p->analogR2;
     return 0.0f;
