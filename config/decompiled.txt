@@ -1039,6 +1039,8 @@ animFindComponentWithFlags__FP14AnimationStatei src/main/animationstate.cpp
 animSetToEndFullyBlended__FP14AnimationState src/main/animationstate.cpp
 animSetToEnd__FP14AnimationState src/main/animationstate.cpp
 animMatchTime__FP14AnimationState src/main/animationstate.cpp
+animAddTransitionTo__FP14AnimationStateP15AnimationHeaderfi src/main/animationstate.cpp
+animRandomizeTime__FP14AnimationState src/main/animationstate.cpp
 clone__15ShockProjectile                      src/main/gameobject.cpp
 clone__6Candle                                src/main/gameobject.cpp
 clone__9WaveMaker                             src/main/gameobject.cpp

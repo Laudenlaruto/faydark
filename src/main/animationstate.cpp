@@ -2,6 +2,8 @@
 
 #include "animationstate.h"
 
+extern unsigned int eRandState;
+
 void animResetFramestates(AnimationState *a)
 {
     if (a->current != 0) {
@@ -130,6 +132,95 @@ void animSetBlend(AnimationState *a, AnimationHeader *h, float blend)
     }
 }
 
+extern const float D_0047FF44;      // fade-in times below this are instant (animAddOneShot)
+extern const float D_0047FF48;      // fade-out times below this are instant (animAddOneShot)
+extern const float D_0047FF4C;
+extern const float D_0047FF50;      // fade times below this are instant (animAddTransitionTo)
+
+#ifdef NONMATCHING
+// 65/66 identical, same size and every instruction aligned: only the target of the first branch differs (retail jumps
+// past the `lui at,0x3f80` that precedes the second 1.0 constant, ours onto it).
+// Adds h in a slot of its own, fading in over `fadeIn` seconds and fading out `fadeOut` seconds before its end; it
+// takes the last slot when they are all in use.
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float fadeIn, float fadeOut, int mode)
+{
+    if (h) {
+        int n = a->count;
+        if (n >= a->capacity) {
+            n--;
+            if (a->slots[n].frame) {
+                a->slots[n].frame->owner = 0;
+                a->slots[n].frame = 0;
+            }
+        }
+        animComponent *s = &a->slots[n];
+        a->count = n + 1;
+        a->status |= mode;
+        s->anim = (AnimData *)h;
+        s->f18 = 0;
+        s->f1E = 0;
+        if (s->frame) {
+            s->frame->owner = 0;
+            s->frame = 0;
+        }
+        s->flags = mode;
+        s->f08 = 0;
+        float in;
+        if (fadeIn < D_0047FF44)
+            in = 1.0f;
+        else
+            in = 1.0f / (fadeIn * 60.0f);
+        s->f0C = in;
+        float out;
+        if (fadeOut < D_0047FF48)
+            out = 1.0f;
+        else
+            out = 1.0f / (fadeOut * 60.0f);
+        s->f14 = -out;
+        float seconds = (float)h->length * D_0047FF4C * 60.0f;
+        s->f10 = seconds * out;
+    }
+}
+#endif
+
+// Adds h in a slot of its own, fading in over `time` seconds (not at all when it is the first); it takes the last slot
+// when they are all in use.
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int mode)
+{
+    if (h) {
+        int n = a->count;
+        if (n >= a->capacity) {
+            n--;
+            if (a->slots[n].frame) {
+                a->slots[n].frame->owner = 0;
+                a->slots[n].frame = 0;
+            }
+        }
+        if (n == 0)
+            time = 0.0f;
+        animComponent *s = &a->slots[n];
+        a->count = n + 1;
+        a->status |= mode;
+        s->anim = (AnimData *)h;
+        s->f18 = 0;
+        s->f1E = 0;
+        if (s->frame) {
+            s->frame->owner = 0;
+            s->frame = 0;
+        }
+        s->flags = mode;
+        float rate;
+        s->f08 = 0;
+        if (time < D_0047FF50)
+            rate = 1.0f;
+        else
+            rate = 1.0f / (time * 60.0f);
+        s->f0C = rate;
+        s->f10 = 1.0f;
+        s->f14 = 0;
+    }
+}
+
 extern const float D_0047FF9C;      // fade times below this are instant
 extern const float D_0047FFA0;
 
@@ -142,10 +233,10 @@ void animInc(AnimationState *a, AnimationHeader *h, float time)
 {
     animComponent *s = findComponent(a, h);
     if (s) {
-        float zero = 0.0f;
-        s->f08 = s->f10 < s->f08 ? s->f10 : s->f08;
-        if (s->f08 < zero)
-            s->f08 = zero;
+        float v = s->f10 < s->f08 ? s->f10 : s->f08;
+        s->f08 = v;
+        if (v < 0.0f)
+            s->f08 = 0.0f;
         float rate;
         if (time < D_0047FF9C)
             rate = 1.0f;
@@ -250,6 +341,80 @@ void animGlobalSync(AnimationState *a)
 }
 #endif
 
+extern const float D_0047FF54;      // fade times below this are instant (animRemove)
+
+#ifdef NONMATCHING
+// 16/58 aligned, 4 bytes short. Retail walks the slots with separate pointers (one for the slot, one for its frame
+// field, one for the destination) and re-reads count each round; ours indexes. Pointer versions are further off.
+// Also animRemove below: draft from the asm, 41/107 aligned.
+// Drops the slots that are not marked permanent (0x1000), keeping the others in order.
+void animRemoveNonpermanentAnimations(AnimationState *a)
+{
+    char kept = 0;
+    for (int i = 0; i < a->count; i++) {
+        animComponent *s = &a->slots[i];
+        if (!(s->flags & 0x1000)) {
+            if (s->frame) {
+                s->frame->owner = 0;
+                s->frame = 0;
+            }
+        } else {
+            a->slots[kept] = *s;
+            if (s->frame && kept != i) {
+                s->frame = 0;
+                a->slots[kept].frame->owner = &a->slots[kept];
+            }
+            kept++;
+        }
+    }
+    a->count = kept;
+}
+
+// Removes h: fades it out over `time` seconds, or at once when time is 0.
+void animRemove(AnimationState *a, AnimationHeader *h, float time)
+{
+    if (h) {
+        for (int i = 0; i < a->count; i++) {
+            if (a->slots[i].anim != (AnimData *)h)
+                continue;
+            if (time != 0.0f) {
+                animComponent *s = &a->slots[i];
+                if (s->f08 > 1.0f)
+                    s->f08 = 1.0f;
+                float rate;
+                if (time < D_0047FF54)
+                    rate = 1.0f;
+                else
+                    rate = 1.0f / (time * 60.0f);
+                s->f0C = -rate;
+                if (s->f10 > 1.0f)
+                    s->f10 = 1.0f;
+                s->f14 = 0;
+                s->flags &= 0xEFFB;
+            } else {
+                animResetFramestates(a);
+                for (int j = i; j < a->count - 1; j++)
+                    a->slots[j] = a->slots[j + 1];
+                a->count--;
+                i--;
+            }
+        }
+    }
+}
+#endif
+
+// Puts the newest slot at a random position of its animation.
+void animRandomizeTime(AnimationState *a)
+{
+    if (a->count) {
+        int last = a->count - 1;
+        animComponent *s = &a->slots[last];
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        s->f18 = (float)(int)(eRandState >> 16) *(1.0f / 65536.0f) * (float)((AnimationHeader *)s->anim)->length;
+        syncFrame(s);
+    }
+}
+
 // Puts the newest slot at the position of the one before it (the start if that is past its end).
 void animMatchTime(AnimationState *a)
 {
@@ -286,7 +451,6 @@ void animSetToEndFullyBlended(AnimationState *a)
 // the float result in $f1 copied to $f0 in the return's delay slot); rasolve says "partial" (32/42 at best).
 extern float groupVolumeScale[];
 extern float pitchTab[];
-extern unsigned int eRandState;
 
 // The volume of an animation sound of a group: the group's scale times a table entry picked around the middle (64)
 // with a random offset of up to `variance` * 2 below it, clamped to 0..1.
