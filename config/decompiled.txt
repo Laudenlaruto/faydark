@@ -1282,5 +1282,6 @@ textureInitTexture__FP8_texture src/main/cacheclear.cpp
 killExpendableFunc__FP10GameObject src/main/debugrecall.cpp
 cleanUpFunc1__FP10GameObject src/main/debugrecall.cpp
 cleanUpFunc2__FP10GameObject src/main/debugrecall.cpp
+showCoords__Fv src/main/debugrecall.cpp
 debugClearStartMenu__Fv src/main/debugrecall.cpp
 newLevel__FPc src/main/debugrecall.cpp

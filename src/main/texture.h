@@ -32,6 +32,8 @@ struct _worldHeader {
     int firstPage;                  // 0x58: the number of the first texture page
     char pad05C[0x64 - 0x5C];
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
+    char pad068[0x70 - 0x68];
+    int megatiled;                  // 0x70: non-zero for a world built from megatiles (random levels)
 };
 
 struct AlwaysLoadedPage {

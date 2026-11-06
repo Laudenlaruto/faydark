@@ -459,8 +459,8 @@ segments:
       - [0x07DD70, asm, main/GLOBAL_I_worldTileEntityLightScale]  # 2 funcs
       - [0x07DDB0, asm, main/debugRecall]  # 1 funcs
       - [0x07E0D8, cpp, decomp/debugrecall_238]  # decompiled, see config/decompiled.txt
-      - [0x07E370, asm, main/cleanUp]  # 4 funcs
-      - [0x07FE48, cpp, decomp/debugrecall_239]  # decompiled, see config/decompiled.txt
+      - [0x07E370, asm, main/cleanUp]  # 3 funcs
+      - [0x07FB90, cpp, decomp/debugrecall_239]  # decompiled, see config/decompiled.txt
       - [0x07FF10, cpp, decomp/stubs_240]  # decompiled, see config/decompiled.txt
       - [0x07FF18, cpp, decomp/debugrecall_241]  # decompiled, see config/decompiled.txt
       - [0x07FF78, asm, main/colorLevelNames]  # 1 funcs

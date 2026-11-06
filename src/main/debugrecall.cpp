@@ -4,6 +4,8 @@
 #include "trigger.h"
 #include "objectlists.h"
 #include "debugrecall.h"
+#include "netlobby.h"
+#include "texture.h"        // _worldHeader
 
 extern "C" char *strcpy(char *, const char *);
 extern char levelName[];
@@ -25,6 +27,51 @@ void killExpendableFunc(GameObject *o)
 {
     if ((o->flags & 0x101000) == 0x1000)
         delete o;
+}
+
+extern int validLocalPlayer;
+extern const char D_00463DE8[];     // "x:%d y:%d -- Mega %d, %d"
+extern const char D_00463E08[];     // "x:%d y:%d"
+extern const char D_00463E18[];     // "Build: %s,  %s\n"
+extern const char D_00463E28[];     // "Dec 30 2003"
+extern const char D_00463E38[];     // "18:58:39"
+extern const char D_00463E48[];     // "Megatile seed %08x:%d\n"
+extern "C" int sprintf(char *, const char *, ...);
+Point3 getMegatileOriginalPosition(Point3 at);
+
+// A float rounded to the nearest integer, halves away from zero.
+inline int roundToInt(float f)
+{
+    return (int)(f >= 0.0f ? f + 0.5f : f - 0.5f);
+}
+
+// The debug overlay: where the local player stands (and which megatile that is), and the build date.
+void showCoords(void)
+{
+    if (validLocalPlayer < 0 || validLocalPlayer >= nmPlayers)
+        return;
+    char buf[256];
+    Creature *c = player[validLocalPlayer].creature;
+    if (!c)
+        return;
+    Point3 pos = c->pos;
+    if (pad.flags60 & 2)
+        return;
+    fontStart(smallFont, 7, 0x80404040, -1);
+    if (world->megatiled) {
+        Point3 mega = getMegatileOriginalPosition(pos);
+        sprintf(buf, D_00463DE8, roundToInt(pos.x), roundToInt(pos.y), roundToInt(mega.x), roundToInt(mega.y));
+    } else {
+        sprintf(buf, D_00463E08, roundToInt(pos.x), roundToInt(pos.y));
+    }
+    fontPrintCentered(0x140, 10, buf, 10000);
+    sprintf(buf, D_00463E18, D_00463E28, D_00463E38);
+    fontPrintCentered(0x140, 0x1A, buf, 10000);
+    if (world->megatiled) {
+        sprintf(buf, D_00463E48, megatileSeed, megatileRot);
+        fontPrintCentered(0x140, 0x28, buf, 10000);
+    }
+    fontEnd();
 }
 
 // Level cleanup pass 1: everything but push triggers, save points and NPCs that is deletable is poked (it wants to

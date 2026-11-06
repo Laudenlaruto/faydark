@@ -16,7 +16,9 @@ struct NetPartnerBlob {
 struct PadInfo {
     char pad00[0xC];
     unsigned int buttons;       // 0xC
-    char pad10[0x160 - 0x10];
+    char pad10[0x60 - 0x10];
+    unsigned int flags60;       // 0x60: bit 1 = the coordinate display is off
+    char pad64[0x160 - 0x64];
 };
 
 extern char netBroadCastStart;
