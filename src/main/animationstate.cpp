@@ -596,6 +596,72 @@ AnimationState::~AnimationState()
     }
 }
 
+// One entry of an animation's event table (0x1C bytes, ended by a time of 0x7FFFFFFF).
+struct AnimSoundEvent {
+    int time;                   // 0x00
+    short sound;                // 0x04: index into the animation's sound table, or -1 (none), -3, -4 (special)
+    char pad06[4];
+    char b0A, b0B, b0C, b0D, b0E;       // the pitch / volume / delay spreads of an animSound
+    char pad0F[0x1C - 0x0F];
+};
+
+extern "C" int strcmp(const char *, const char *);
+extern const char D_00463398[];
+extern const char D_00483F80[];
+int soundMapSound(char *name, int unused);
+void soundComputeSequenceLength(AnimationHeader *h);
+
+#ifdef NONMATCHING
+// Draft from the asm, 56/158 aligned, 0x230 vs 0x278 bytes: same passes over the event table, retail uses one
+// register fewer and keeps the event pointer in a register instead of re-reading h->f38 in the first pass.
+// Looks up the sounds of a freshly loaded animation and cleans up its event table.
+void animMapAnimationSounds(AnimationHeader *h)
+{
+    if (h->sounds) {
+        int count = 0;
+        if (h->sounds[0].offset) {
+            int i = 0;
+            do {
+                count++;
+                h->sounds[i].arg = soundMapSound((char *)h->sounds[i].offset, 0);
+                i++;
+            } while (h->sounds[i].offset);
+        }
+        AnimSoundEvent *ev = (AnimSoundEvent *)h->f38;
+        if (ev[0].time != 0x7FFFFFFF) {
+            for (int i = 0; ((AnimSoundEvent *)h->f38)[i].time != 0x7FFFFFFF; i++) {
+                ev = (AnimSoundEvent *)h->f38;
+                if (ev[i].sound >= 0) {
+                    if (strcmp((char *)h->sounds[ev[i].sound].offset, D_00463398) == 0)
+                        ev[i].sound = -3;
+                    else if (strcmp((char *)h->sounds[ev[i].sound].offset, D_00483F80) == 0)
+                        ev[i].sound = -4;
+                }
+            }
+        }
+        if (h->soundMode == 0) {
+            ev = (AnimSoundEvent *)h->f38;
+            for (int i = 0; ev[i].time != 0x7FFFFFFF; i++) {
+                ev[i].b0A = 0;
+                ev[i].b0B = 0;
+                ev[i].b0C = 0;
+                ev[i].b0D = 0;
+                ev[i].b0E = 0;
+            }
+        }
+        if (h->soundMode < 2) {
+            ev = (AnimSoundEvent *)h->f38;
+            for (int i = 0; ev[i].time != 0x7FFFFFFF; i++) {
+                if (ev[i].sound < -2 || ev[i].sound >= count)
+                    ev[i].sound = count ? 0 : -1;
+            }
+        }
+        soundComputeSequenceLength(h);
+        h->f40 = 60.0f;
+    }
+}
+#endif
+
 // A sound attached to an animation: pitch and volume entries (indices into pitchTab around 64), each with a random
 // spread, and a random delay.
 struct animSound {

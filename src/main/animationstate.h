@@ -81,7 +81,11 @@ struct AnimationHeader {
     char *f10;                  // 0x10
     char pad14[0x34 - 0x14];
     AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
-    char *f38;                  // 0x38
+    char *f38;                  // 0x38: table of AnimEvent (an offset until animInitAnimation)
+    char f3C;
+    unsigned char soundMode;    // 0x3D
+    short pad3E;
+    float f40;                  // 0x40
 };
 
 // Turns the offsets inside a freshly loaded animation into pointers.
