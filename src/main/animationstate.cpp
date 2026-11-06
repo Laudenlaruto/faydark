@@ -28,7 +28,7 @@ int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *tur
 void animAdd(AnimationState *a, AnimationHeader *h, int mode)
 {
     if (h && a->count < a->capacity) {
-        AnimSlot *s = &a->slots[a->count];
+        animComponent *s = &a->slots[a->count];
         a->count++;
         a->status |= mode;
         s->anim = (AnimData *)h;
@@ -76,7 +76,7 @@ void animInitAnimation(AnimationHeader * h) {
 void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08, float f0C, float f10, float f14, int mode)
 {
     if (h && a->count < a->capacity) {
-        AnimSlot *s = &a->slots[a->count++];
+        animComponent *s = &a->slots[a->count++];
         a->status |= mode;
         s->anim = (AnimData *)h;
         s->f18 = 0;
@@ -95,7 +95,7 @@ void animAddHairy(AnimationState *a, AnimationHeader *h, float unused, float f08
 #endif
 
 // The slot playing h, or 0.
-AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
+animComponent *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
 {
     if (!a || !h)
         return 0;
@@ -107,7 +107,7 @@ AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h)
 }
 
 // animGetAnimComponent as the inline the other callers in this unit expand.
-static inline AnimSlot *findComponent(AnimationState *a, AnimationHeader *h)
+static inline animComponent *findComponent(AnimationState *a, AnimationHeader *h)
 {
     if (!a || !h)
         return 0;
@@ -121,7 +121,7 @@ static inline AnimSlot *findComponent(AnimationState *a, AnimationHeader *h)
 // Sets the blend of the slot playing h (its fade and the other floats start over).
 void animSetBlend(AnimationState *a, AnimationHeader *h, float blend)
 {
-    AnimSlot *s = findComponent(a, h);
+    animComponent *s = findComponent(a, h);
     if (s) {
         s->f08 = blend;
         s->f10 = 1.0f;
@@ -140,7 +140,7 @@ extern const float D_0047FFA0;
 // per frame (a whole unit per frame when the time is below the threshold), f10 the target.
 void animInc(AnimationState *a, AnimationHeader *h, float time)
 {
-    AnimSlot *s = findComponent(a, h);
+    animComponent *s = findComponent(a, h);
     if (s) {
         float zero = 0.0f;
         s->f08 = s->f10 < s->f08 ? s->f10 : s->f08;
@@ -159,7 +159,7 @@ void animInc(AnimationState *a, AnimationHeader *h, float time)
 // The same, fading out.
 void animDec(AnimationState *a, AnimationHeader *h, float time)
 {
-    AnimSlot *s = findComponent(a, h);
+    animComponent *s = findComponent(a, h);
     if (s) {
         s->f08 = s->f08 < s->f10 ? s->f08 : s->f10;
         if (s->f08 > 1.0f)
@@ -183,8 +183,8 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
 void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)
 {
     if (h && a->count < a->capacity) {
-        AnimSlot *prev = &a->slots[a->count - 1];
-        AnimSlot *s = &a->slots[a->count];
+        animComponent *s = &a->slots[a->count];
+        animComponent *prev = s - 1;
         float pos = prev->f18 - (float)((AnimationHeader *)prev->anim)->length;
         a->count++;
         a->status |= mode;
@@ -203,6 +203,66 @@ void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)
 }
 #endif
 
+// After a slot has been moved: brings its frame state up to the new position.
+static inline void syncFrame(animComponent *s)
+{
+    if (s->flags & 0x800) {
+        updateAnimation(s);
+        AnimFrame *f = s->frame;
+        float d = s->f18 - (float)f->f1C;
+        f->f20 = f->f20 - (f->f20 + f->f2C * d);
+        f->f24 = f->f24 - (f->f24 + f->f30 * d);
+    }
+}
+
+// Jumps the newest slot to its end.
+void animSetToEnd(AnimationState *a)
+{
+    if (a->current) {
+        int *cur = a->current;
+        a->current = 0;
+        cur[0x610 / 4] = 0;
+    }
+    if (a->count) {
+        int last = a->count - 1;
+        animComponent *s = &a->slots[last];
+        s->f18 = (float)((AnimationHeader *)s->anim)->length;
+        syncFrame(s);
+    }
+}
+
+extern "C" float fmodf(float, float);
+extern const float D_0047FF98;
+extern int frameNm;
+
+#ifdef NONMATCHING
+// 58/62 aligned, same size: retail keeps the scale (D_0047FF98) in $f21 and 60.0 in $f20, ours the opposite; the
+// permuter found nothing in 100 s. Farm material.
+// Puts every slot at the position the global frame counter gives it (60 frames a second of the scale in D_0047FF98).
+void animGlobalSync(AnimationState *a)
+{
+    for (int i = 0; i < a->count; i++) {
+        animComponent *s = &a->slots[i];
+        float t = (float)frameNm * D_0047FF98;
+        s->f18 = fmodf(t * 60.0f, (float)((AnimationHeader *)s->anim)->length);
+        syncFrame(s);
+    }
+}
+#endif
+
+// Puts the newest slot at the position of the one before it (the start if that is past its end).
+void animMatchTime(AnimationState *a)
+{
+    if (a->count >= 2) {
+        int last = a->count - 1;
+        animComponent *s = &a->slots[last];
+        s->f18 = (s - 1)->f18;
+        if ((float)((AnimationHeader *)s->anim)->length <= s->f18)
+            s->f18 = 0.0f;
+        syncFrame(s);
+    }
+}
+
 // Jumps the newest slot to its end at full blend.
 void animSetToEndFullyBlended(AnimationState *a)
 {
@@ -213,13 +273,44 @@ void animSetToEndFullyBlended(AnimationState *a)
     }
     if (a->count) {
         int last = a->count - 1;
-        AnimSlot *s = &a->slots[last];
+        animComponent *s = &a->slots[last];
         float one = 1.0f;
         s->f08 = one;
         s->f10 = one;
         s->f18 = (float)((AnimationHeader *)s->anim)->length;
     }
 }
+
+#ifdef NONMATCHING
+// 24/42 aligned, same size: register numbering (retail keeps the offset in v1 apart from the remainder in v0 and
+// the float result in $f1 copied to $f0 in the return's delay slot); rasolve says "partial" (32/42 at best).
+extern float groupVolumeScale[];
+extern float pitchTab[];
+extern unsigned int eRandState;
+
+// The volume of an animation sound of a group: the group's scale times a table entry picked around the middle (64)
+// with a random offset of up to `variance` * 2 below it, clamped to 0..1.
+float animGetVolumeScale(int group, int variance)
+{
+    int range = variance * 2;
+    int offset = 0;
+    if (variance > 0) {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        offset = (int)(eRandState >> 16) % (range + 1) - range;
+    }
+    int index = offset + 64;
+    if (index < 0)
+        index = 0;
+    if (index >= 128)
+        index = 127;
+    float v = pitchTab[index] * groupVolumeScale[group];
+    if (v < 0.0f)
+        v = 0.0f;
+    if (v > 1.0f)
+        v = 1.0f;
+    return v;
+}
+#endif
 
 // Index of the first slot with any of `flags` set, or -1000000000 (no slot).
 int animFindComponentWithFlags(AnimationState *a, int flags)

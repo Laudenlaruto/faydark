@@ -7,10 +7,25 @@
 
 struct AnimData;
 
+struct animComponent;
+
+// The evaluated state of a playing animation (getFreeFrameState).
+struct AnimFrame {
+    char pad00[0x14];
+    animComponent *owner;       // 0x14: the slot using it
+    int pad18;
+    short f1C;                  // 0x1C
+    float f20;                  // 0x20
+    float f24;                  // 0x24
+    int pad28;
+    float f2C;                  // 0x2C
+    float f30;                  // 0x30
+};
+
 // A playing animation (0x20 bytes).
-struct AnimSlot {
+struct animComponent {
     AnimData *anim;             // 0x00
-    int *frame;                 // 0x04: frame state (getFreeFrameState), whose +0x14 points back at this slot
+    AnimFrame *frame;           // 0x04: frame state (getFreeFrameState), whose +0x14 points back at this slot
     float f08;                  // 0x08: 1.0 when the slot is added
     float f0C;                  // 0x0C: 0.0 when added
     float f10;                  // 0x10: 1.0 when added
@@ -25,7 +40,7 @@ struct AnimationState {
     char count;                 // 0x04: slots in use
     char capacity;              // 0x05: slots there is room for
     unsigned short status;      // 0x06: 0x80 = the animation has finished
-    AnimSlot slots[1];          // 0x08; the derived states continue this array
+    animComponent slots[1];          // 0x08; the derived states continue this array
 
     AnimationState() { capacity = 1; }  // the `sb 1,5` the AnimationState8 copy starts with
     AnimationState(const AnimationState &other);    // __14AnimationStateRC14AnimationState
@@ -33,14 +48,14 @@ struct AnimationState {
 };
 
 struct AnimationState4 : AnimationState {
-    AnimSlot more[3];           // 0x28
+    animComponent more[3];           // 0x28
 
     AnimationState4() { capacity = 4; }
     AnimationState4(const AnimationState4 &other);  // __15AnimationState4RC15AnimationState4
 };
 
 struct AnimationState8 : AnimationState {
-    AnimSlot more[7];           // 0x28
+    animComponent more[7];           // 0x28
 
     AnimationState8() { capacity = 8; }  // Creature's constructor stores only the 8
     AnimationState8(const AnimationState8 &other);  // __15AnimationState8RC15AnimationState8
@@ -75,6 +90,8 @@ int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 
 // Adds an animation to a free slot (nothing happens without one); `mode` is kept in the slot and in the state's status.
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 // The slot playing h, or 0.
-AnimSlot *animGetAnimComponent(AnimationState *a, AnimationHeader *h);
+animComponent *animGetAnimComponent(AnimationState *a, AnimationHeader *h);
+// Brings the slot's frame state up to its position.
+void updateAnimation(animComponent *c);
 // Index of the first slot with any of `flags` set, or -1000000000.
 int animFindComponentWithFlags(AnimationState *a, int flags);
