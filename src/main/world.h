@@ -44,6 +44,16 @@ extern int rqTail;
 extern int worldWaterRainTimer;
 extern char routeEnable;
 
+struct _texture;
+extern _texture *waterTexture;
+extern float worldWaterWavyness;
+extern float worldWaterBumpAmount;
+extern float worldWaterBumpRadius;
+extern int worldWaterBumpTimer;
+extern int worldWaterAlpha;
+extern int worldWaterColor;
+
+void worldSetWaterProperties(_texture *t);
 void worldClear();
 int getDynamicLightNumber(PolysetHeader *ps);
 

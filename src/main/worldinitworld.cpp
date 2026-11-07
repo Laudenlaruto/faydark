@@ -67,6 +67,33 @@ void worldSetViewCenter()
     worldViewCenter = worldCameraPos + Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 600.0f;
 }
 
+extern const float D_004800C0;      // the default water wavyness
+
+#ifdef NONMATCHING
+// 51/52 aligned: retail adds the entry address as `offset + entries` (the strength-reduced offset register first), ours as
+// `entries + offset`. FAKEMATCH: `(WorldEntry *)(i * sizeof(WorldEntry) + (int)world->entries)` matches exactly, but it is
+// an integer cast of a pointer (useless for the PC port) written only for the operand order.
+// Sets the water's look (wave size, bump size, alpha, color) and, in levels with flag 8, clears the 0x80 bytes of water
+// data of every entry that has bit 7 set.
+void worldSetWaterProperties(_texture *t)
+{
+    waterTexture = t;
+    worldWaterWavyness = D_004800C0;
+    worldWaterBumpAmount = 41.0f;
+    worldWaterBumpRadius = 10.0f;
+    worldWaterBumpTimer = 4;
+    worldWaterAlpha = 0x66;
+    worldWaterColor = 0x6D6B5F;
+    if (levelFlags & 8) {
+        for (int i = 0; i < world->numEntries; i++) {
+            WorldEntry *e = &world->entries[i];
+            if (e->flags & 0x80)
+                memset(e->data + 0x10, 0xFF, 0x80);
+        }
+    }
+}
+#endif
+
 extern int drawFrameNm;
 
 // The number of the dynamic light slot (of 16) the polyset uses: a polyset keeps its slot while nobody takes it; otherwise

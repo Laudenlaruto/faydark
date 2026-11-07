@@ -45,14 +45,16 @@ struct WorldPolyset {
 
 // An entry of the world's second table (0x3C bytes).
 struct WorldEntry {
-    char pad00[0x24];
+    char *data;                     // 0x00: bit 7 of flags: 0x80 bytes of it, at 0x10, are reset when the water is set up
+    char pad04[0x24 - 0x04];
     int flags;                      // 0x24: bit 8 = flash
     char pad28[0x3C - 0x28];
 };
 
 // The world, as far as the texture and door code read it.
 struct _worldHeader {
-    char pad000[0x20];
+    int numEntries;                 // 0x00: entries in the second table
+    char pad004[0x20 - 0x04];
     WorldPolyset *polysets;         // 0x20
     WorldEntry *entries;            // 0x24
     char pad028[0x50 - 0x28];
