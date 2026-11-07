@@ -17,6 +17,7 @@ unsigned int *skipHuffman(unsigned int *p)
 
 #include "texture.h"
 #include "resource.h"       // memAlloc, memFree
+#include "light.h"          // Packet
 
 extern const char D_00463530[];     // "textureCacheBuffer"
 extern void *uncompCacheAlloc;
@@ -435,4 +436,62 @@ void textureClear(void)
     textureInternalInit();
     textureUncompBufferLocked = 0;
 }
+#endif
+
+#ifdef NONMATCHING
+extern int GLISTSIZE;
+extern unsigned long long *glistp;
+extern unsigned long long *gstart;
+struct _drawRecord;
+void drawTexture(Packet &p, _texture *t, int x, int y, int a, int b, int c, int d);
+void drawAddToList(void *list, int color, _texture *t, _drawRecord *rec, int mode);
+
+// Draft: queues a textured quad at (x, y) tinted with `color` as a GS packet at the end of the display list.
+void _textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        Packet pk;
+        unsigned long long *g = glistp;
+        unsigned *w32 = (unsigned *)g;
+        w32[2] = 0x11000000;
+        pk.tag = w32;
+        w32 = (unsigned *)g + 3;
+        *w32 = 0x50000000;
+        pk.vif = w32;
+        unsigned long long *w = g + 2;
+        w[1] = 0xE;
+        w[0] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        pk.gif = (unsigned *)w;
+        w = g + 4;
+        w[1] = 0x3F;
+        w[0] = 0;
+        w = g + 6;
+        w[1] = 6;
+        w[0] = 0;
+        w = g + 8;
+        w[1] = 0x14;
+        w[0] = 1;
+        w = g + 10;
+        w[1] = 1;
+        w32 = (unsigned *)w;
+        w32[0] = color;
+        w32[1] = 0;
+        w = g + 12;
+        w[1] = 0x42;
+        w[0] = 0x44;
+        w = g + 14;
+        w[0] = 0x156;
+        w[1] = 0;
+        w = g + 16;
+        w[0] = 0x3001D;
+        w[1] = 0x47;
+        pk.cur = (unsigned *)(g + 18);
+        drawTexture(pk, t, x, y + 1, 0, 0, t->width, t->height);
+        // (unfinished: after the call the tag, GIF and DIRECT sizes are patched in from pk, then
+        // drawAddToList(glistp, color, t, 0, 1) and glistp = pk.cur)
+    }
+}
+// FAKEMATCH: retail writes the packet words strictly in source order, each through a fresh `glistp + n` address (as if
+// the display list were volatile; the upstream C uses volatile pointers for it), where this compiler schedules the stores
+// freely (2/129 aligned). Every texture draw function of this unit (0x16D6D8..0x16F5E8) builds its packet this way.
 #endif

@@ -62,6 +62,8 @@ struct PolysetHeader {
 struct Packet {
     unsigned *cur;              // 0x00
     unsigned *tag;              // 0x04: the last DMA tag written (animLoadIdentityMatricies)
+    unsigned *gif;              // 0x08: the GIF tag of the open GS packet (_textureDrawColor)
+    unsigned *vif;              // 0x0C: its DIRECT code
 };
 
 struct _worldHeader;
