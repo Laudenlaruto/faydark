@@ -507,15 +507,15 @@ void worldAllocateWaterPatches(int n)
 // Forgets the animated parts, the route queue and the dynamic lights.
 void worldClear()
 {
-    WorldAnim *a = worldAnimation.slots;
+    WorldAnim *a = worldAnimation;
     routeClearStart = 0;
     rqTail = 0;
     rqHead = 0;
     worldWaterRainTimer = 0;
     routeEnable = 1;
     for (int i = 63; i >= 0; i--) {
-        a->f24 = 0;
         a->active = 0;
+        a->f28 = 0;
         a++;
     }
     for (int i = 0; i < 16; i++) {

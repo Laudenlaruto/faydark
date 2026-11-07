@@ -21,15 +21,11 @@ struct WaterPatch {
 
 // A slot of the world's animation table (0x30 bytes).
 struct WorldAnim {
-    char active;                // 0x00
-    char pad01[0x24 - 0x01];
-    int f24;                    // 0x24
-    char pad28[0x08];
-};
-
-struct WorldAnimTable {
-    int f00;
-    WorldAnim slots[64];
+    char pad00[0x04];
+    char active;                // 0x04
+    char pad05[0x28 - 0x05];
+    int f28;                    // 0x28
+    char pad2C[0x04];
 };
 
 // A dynamic light: two words of bookkeeping, then the light itself (a Light, 0x3C bytes) at 0x08.
@@ -59,7 +55,7 @@ extern RouteQueue routeQueue[128];      // a ring of 128: rqTail is the oldest r
 void routePlot(RouteQueue &q);
 void worldPlotRouteProcess(int);
 
-extern WorldAnimTable worldAnimation;
+extern WorldAnim worldAnimation[64];
 extern DynamicLight DynamicLightArray[16];
 extern int routeClearStart;
 extern int rqHead;                      // the route request queue
