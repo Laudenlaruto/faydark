@@ -71,7 +71,7 @@ The run can be stopped at any moment (the quota cap stops it without warning), a
 - When a unit is finished, and before {{DEADLINE}}: `.venv/bin/python tools/progress.py`, update `config/decomp_queue.txt` (`partial` when every function was attempted, `done` only when all of them match; check with `tools/unit.py --queue`) and add a dated entry at the top of `docs/progress-log.md`: unit, functions matched, NONMATCHING ones with reasons, lessons (add durable ones to docs/decompiling.md). Commit that too.
 
 ## Rules
-- `src/lib/zlib/` is the original zlib 1.1.4 source compiled with the original flags (79 of 86 functions match; see its README.md). Don't edit it. If you work on one of its 7 unlisted functions, write it in a decompiled source file of its own.
+- `src/lib/zlib/` is the original zlib 1.1.4 source compiled with the original flags; all 86 functions match (see its README.md). Don't edit it.
 - Never add anything from the game disc to git (`iso/`, `asm/`, `assets/`, `build/` are ignored; keep it that way).
 - Don't modify `tools/`; if tooling blocks you, describe the problem in the progress log.
 - End with a 3–6 line report: unit, functions matched this run, total progress, commit hash, blockers.

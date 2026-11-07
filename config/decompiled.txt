@@ -1398,3 +1398,10 @@ inflate_trees_bits                               src/lib/zlib/inftrees.c
 inflate_trees_fixed                              src/lib/zlib/inftrees.c
 inflate_flush                                    src/lib/zlib/infutil.c
 compress2                                        src/lib/zlib/compress.c
+build_tree                                       src/lib/zlib/trees.c
+gz_open                                          src/lib/zlib/gzio.c
+destroy                                          src/lib/zlib/gzio.c
+gzread                                           src/lib/zlib/gzio.c
+gzdopen                                          src/lib/zlib/gzio.c
+huft_build                                       src/lib/zlib/inftrees.c
+inflate_trees_dynamic                            src/lib/zlib/inftrees.c

@@ -22,5 +22,5 @@ src/lib/*       -mcheck-zero-division
 # __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).
 src/runtime/*   -fexceptions -mcheck-zero-division
 
-# zlib 1.1.4 (the game links --wrap=malloc,calloc,free; uLong is 32-bit in zconf.h)
-src/lib/zlib/*  -mcheck-zero-division -finline-functions -G0 -Isrc/lib/zlib/sys
+# zlib 1.1.4 (src/lib/zlib/README.md): built with debug info (-g changes its register allocation and scheduling)
+src/lib/zlib/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/zlib/sys

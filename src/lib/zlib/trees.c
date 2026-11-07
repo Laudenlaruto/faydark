@@ -230,7 +230,7 @@ local void send_bits(s, value, length)
 #endif /* DEBUG */
 
 
-#define MAX(a,b) (a >= b ? a : b)
+#define MAX(a,b) (a > b ? a : b)  /* Faydark: `>=` in zlib 1.1.4; the game's build_tree picks with `>` */
 /* the arguments must not have side effects */
 
 /* ===========================================================================

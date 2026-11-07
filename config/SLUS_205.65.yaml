@@ -1643,8 +1643,6 @@ segments:
       - [0x398AF0, asm, srs/VIStaticLighting]  # 4 funcs
       - [0x398C48, asm, srs/buffer_readm]  # 82 funcs
       - [0x39B440, cpp, decomp/trees_680]  # decompiled, see config/decompiled.txt
-      - [0x39B890, asm, srs/build_tree]  # 1 funcs
-      - [0x39BC30, cpp, decomp/trees_681]  # decompiled, see config/decompiled.txt
       - [0x39D8D8, asm, srs/VIFrustum]  # 9 funcs
       - [0x39DE58, asm, srs/VIStation]  # 14 funcs
       - [0x39EF38, asm, srs/Clock]  # 7 funcs
@@ -1655,8 +1653,8 @@ segments:
       - [0x39FFF8, asm, srs/get_errno_constant]  # 4 funcs
       - [0x3A0120, asm, srs/VIGameOptions]  # 13 funcs
       - [0x3A03C8, asm, srs/VIString]  # 50 funcs
-      - [0x3A1818, cpp, decomp/compress_682]  # decompiled, see config/decompiled.txt
-      - [0x3A1968, cpp, decomp/uncompr_683]  # decompiled, see config/decompiled.txt
+      - [0x3A1818, cpp, decomp/compress_681]  # decompiled, see config/decompiled.txt
+      - [0x3A1968, cpp, decomp/uncompr_682]  # decompiled, see config/decompiled.txt
       - [0x3A1A08, asm, srs/ClearVRAM]  # 1 funcs
       - [0x3A1CD8, asm, srs/VIStringTable]  # 10 funcs
       - [0x3A2678, asm, srs/Base_CConfig]  # 5 funcs
@@ -1678,7 +1676,7 @@ segments:
       - [0x3B6F2C, asm, srs/unk_010306EC]  # 0 funcs
       - [0x3B6F30, asm, srs/VIGUIDialog]  # 16 funcs
       - [0x3B7878, asm, srs/GetUISound]  # 1 funcs
-      - [0x3B78A8, cpp, decomp/crc32_684]  # decompiled, see config/decompiled.txt
+      - [0x3B78A8, cpp, decomp/crc32_683]  # decompiled, see config/decompiled.txt
       - [0x3B7A58, asm, srs/VIGUIObject]  # 43 funcs
       - [0x3B8558, asm, srs/VIUITextScroll]  # 7 funcs
       - [0x3B8AA0, asm, srs/Plat_Unicode]  # 11 funcs
@@ -1688,7 +1686,7 @@ segments:
       - [0x3C0DF0, asm, srs/uns16_cmp]  # 3 funcs
       - [0x3C0E90, asm, srs/VIGUIPage]  # 33 funcs
       - [0x3C2770, asm, srs/VIUIWindow]  # 38 funcs
-      - [0x3C62D0, cpp, decomp/deflate_685]  # decompiled, see config/decompiled.txt
+      - [0x3C62D0, cpp, decomp/deflate_684]  # decompiled, see config/decompiled.txt
       - [0x3C8790, asm, srs/xmlSaveUri]  # 21 funcs
       - [0x3CCAF0, asm, srs/VIGUIStringDataModel]  # 8 funcs
       - [0x3CCCC8, asm, srs/pf_mask]  # 5 funcs
@@ -1737,12 +1735,7 @@ segments:
       - [0x3F9230, asm, srs/GenericAPI_GenericMessage]  # 3 funcs
       - [0x3F9280, asm, srs/VILoader]  # 23 funcs
       - [0x3FA1C0, asm, srs/VIWadFile]  # 10 funcs
-      - [0x3FA5B0, asm, srs/gz_open]  # 1 funcs
-      - [0x3FA8A8, cpp, decomp/gzio_686]  # decompiled, see config/decompiled.txt
-      - [0x3FAFF0, asm, srs/destroy]  # 2 funcs
-      - [0x3FB3B8, cpp, decomp/gzio_687]  # decompiled, see config/decompiled.txt
-      - [0x3FBE70, asm, srs/gzdopen]  # 1 funcs
-      - [0x3FBEC8, cpp, decomp/gzio_688]  # decompiled, see config/decompiled.txt
+      - [0x3FA5B0, cpp, decomp/gzio_685]  # decompiled, see config/decompiled.txt
       - [0x3FC3F0, asm, srs/VIBRect]  # 13 funcs
       - [0x3FCB28, asm, srs/VILODSprite]  # 11 funcs
       - [0x3FD320, asm, srs/VIWalkCamera]  # 21 funcs
@@ -1760,28 +1753,25 @@ segments:
       - [0x412778, asm, srs/VIClipper]  # 3 funcs
       - [0x412AA8, asm, srs/VIMatrix44D]  # 44 funcs
       - [0x418E48, asm, srs/VICollide]  # 43 funcs
-      - [0x41DA88, cpp, decomp/infblock_689]  # decompiled, see config/decompiled.txt
+      - [0x41DA88, cpp, decomp/infblock_686]  # decompiled, see config/decompiled.txt
       - [0x41E980, asm, srs/VIClipStack]  # 15 funcs
       - [0x41FF18, asm, srs/VIMatrix44]  # 34 funcs
       - [0x421B90, asm, srs/VIWindowManager]  # 7 funcs
-      - [0x421F18, cpp, decomp/infcodes_690]  # decompiled, see config/decompiled.txt
+      - [0x421F18, cpp, decomp/infcodes_687]  # decompiled, see config/decompiled.txt
       - [0x4227C8, asm, srs/VICollRay]  # 9 funcs
       - [0x422F18, asm, srs/VIWndMcErr]  # 41 funcs
       - [0x426650, asm, srs/VIWndCombo]  # 10 funcs
-      - [0x426918, cpp, decomp/inffast_691]  # decompiled, see config/decompiled.txt
+      - [0x426918, cpp, decomp/inffast_688]  # decompiled, see config/decompiled.txt
       - [0x426D78, asm, srs/VICollSphere]  # 4 funcs
       - [0x427178, asm, srs/VINameSprite]  # 17 funcs
       - [0x427B58, asm, srs/VIWndConnect]  # 13 funcs
-      - [0x4295A0, cpp, decomp/inflate_692]  # decompiled, see config/decompiled.txt
+      - [0x4295A0, cpp, decomp/inflate_689]  # decompiled, see config/decompiled.txt
       - [0x429FC8, asm, srs/VINetworkStatus]  # 4 funcs
-      - [0x42A248, asm, srs/huft_build]  # 1 funcs
-      - [0x42A888, cpp, decomp/inftrees_693]  # decompiled, see config/decompiled.txt
-      - [0x42A988, asm, srs/inflate_trees_dynamic]  # 1 funcs
-      - [0x42AB80, cpp, decomp/inftrees_694]  # decompiled, see config/decompiled.txt
+      - [0x42A248, cpp, decomp/inftrees_690]  # decompiled, see config/decompiled.txt
       - [0x42ABB8, asm, srs/VICSFFile]  # 7 funcs
       - [0x42B5D8, asm, srs/VIObjFile]  # 62 funcs
       - [0x42E0A0, asm, srs/VIWndDnas]  # 10 funcs
-      - [0x42EE18, cpp, decomp/infutil_695]  # decompiled, see config/decompiled.txt
+      - [0x42EE18, cpp, decomp/infutil_691]  # decompiled, see config/decompiled.txt
       - [0x42EF88, asm, srs/VICSpriteCust]  # 10 funcs
       - [0x4302F8, asm, srs/VIParticleSprite]  # 10 funcs
       - [0x431008, asm, srs/VIWndEdit]  # 30 funcs
@@ -1889,7 +1879,7 @@ segments:
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
       - [0x4F3958, asm, srs/VIEnvRay]  # 6 funcs
       - [0x4F3B28, asm, srs/VISkinSprite]  # 11 funcs
-      - [0x4F3EB8, cpp, decomp/zutil_696]  # decompiled, see config/decompiled.txt
+      - [0x4F3EB8, cpp, decomp/zutil_692]  # decompiled, see config/decompiled.txt
       - [0x4F3F28, asm, srs/Base_CStatisticTimer]  # 3 funcs
       - [0x4F4080, asm, srs/VIESFParse]  # 117 funcs
       - [0x501FC8, asm, srs/VISound]  # 4 funcs

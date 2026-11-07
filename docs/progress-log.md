@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive, later): all 86 zlib functions (+40,380 bytes in all)
+- The last 7 came from the build configuration, not the code: `-g` (debug info changes register allocation and
+  scheduling: huft_build, gzread), `ESPIPE` defined (destroy), malloc/calloc/free declared under their C names with
+  `__asm__("__wrap_...")` labels instead of `#define`s (GCC 2.96 knows `malloc` returns fresh memory, so gz_open does
+  not reload `*p`), and one source line: trees.c's `MAX` with `>` (build_tree). No flag, other compiler (the four
+  ee-gcc 2.9 builds from decomp.me are much further off) or layout explains them otherwise.
+- Tooling: tools/eecc.py drops `.stabs`/`.stabn` lines (they name other chunks' symbols) and moves a literal that
+  only another function uses into that function's chunk (gzdopen's "<fd:%d>" was emitted before check_header).
+- Lesson for the next library: library code may be built with `-g`; try it before anything else.
+
 ## 2026-11-07 (interactive): zlib 1.1.4 from its original source, 79 of 86 functions (+35,540 bytes)
 - The binary names its zlib ("deflate 1.1.4 Copyright 1995-2002 Jean-loup Gailly"). The original 1.1.4 sources, with
   `uLong` as `unsigned int` in zconf.h, stand-in libc headers (newlib's `errno` and `ferror`, `--wrap` for

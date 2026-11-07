@@ -80,6 +80,42 @@ def drop_retail_data(lines: list[str], retail: set[str]) -> list[str]:
     return out
 
 
+SECTION = r"\s*(\.rdata|\.sdata|\.data|\.section\s+\.(rodata|sdata|data|lit[48])\S*)"
+
+
+def move_literals(chunks):
+    """A literal GCC emitted ahead of one function but that only another uses (gzdopen's "<fd:%d>", put
+    before check_header) goes with the function that uses it: tools/place_data.py places a chunk's data by
+    that chunk's own references, so it would otherwise not be linked at all."""
+    defs = {}
+    for ci, (_, body) in enumerate(chunks):
+        for line in body:
+            m = re.match(r"(\$LC\d+):", line.strip())
+            if m:
+                defs[m.group(1)] = ci
+    for lab, ci in defs.items():
+        use = re.compile(rf"{re.escape(lab)}\b")
+        users = [cj for cj, (_, b) in enumerate(chunks)
+                 if any(use.search(l) and not l.strip().startswith(lab + ":") for l in b)]
+        if ci in users or len(users) != 1:
+            continue
+        body = chunks[ci][1]
+        i = next(k for k, l in enumerate(body) if l.strip() == lab + ":")
+        start = i
+        while start > 0 and re.match(r"\s*\.(p2)?align\b", body[start - 1]):
+            start -= 1
+        end = i + 1
+        while end < len(body) and re.match(r"\s*\.(ascii|asciz|string|byte|half|word|dword|space|float|double)\b",
+                                           body[end]):
+            end += 1
+        section = next((l for l in reversed(body[:start]) if re.match(SECTION, l)), "\t.rdata")
+        block = [section] + body[start:end]
+        del body[start:end]
+        target = chunks[users[0]][1]
+        k = next(k for k, l in enumerate(target) if re.match(r"\s*\.section\s+\.text\.", l))
+        target[k:k] = block
+
+
 def split_functions(asm: str, stem: str):
     """[(function name, assembly text)] for every function in GCC's output."""
     lines = asm.splitlines()
@@ -115,6 +151,7 @@ def split_functions(asm: str, stem: str):
         pending.append(line)
     # leftovers (eh_frame, vtables, statics of the file) are not linked: the
     # retail versions in the disassembled data are used instead
+    move_literals(chunks)
 
     # The compiler declares the size of every external it uses (`.extern x,4`),
     # mostly at the end of the file. The assembler needs them in each chunk to
@@ -126,6 +163,9 @@ def split_functions(asm: str, stem: str):
         text = "\n".join(body)
         text = re.sub(r"\$LC(\d+)", rf"__lc_{stem}_\1", text)
         text = re.sub(r"(?m)^(\s*)trunc\.w\.s\b", r"\1cvt.w.s", text)
+        # debug info (-g: stabs in .mdebug) is not linked, and its lines name other chunks' symbols; what -g
+        # changes in the code itself (register allocation, scheduling: src/lib/zlib) stays
+        text = re.sub(r"(?m)^\s*\.stab[snd]\b.*\n", "", text)
         globls = {name} | set(re.findall(rf"^(__lc_{stem}_\d+):", text, re.M))
         head = ("\n".join(preamble) + "\n" + "\n".join(externs) + "\n"
                 + "".join(f"\t.globl\t{g}\n" for g in sorted(globls)))
