@@ -33,7 +33,8 @@ from gcc2_demangle import demangle  # noqa: E402
 BIN = ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"
 ORIG = ROOT / "iso" / "SLUS_205.65"
 BUILT = ROOT / "build" / "SLUS_205.65.elf"
-OUT = ROOT / "build" / "match"
+# FAYDARK_MATCH_OUT: another output directory, for matchers running in parallel on the same file name
+OUT = Path(os.environ["FAYDARK_MATCH_OUT"]) if os.environ.get("FAYDARK_MATCH_OUT") else ROOT / "build" / "match"
 GP = 0x004879F0
 from place_data import Retail, placements  # noqa: E402
 
@@ -87,9 +88,11 @@ def aligned(name: str, want: list[str], got: list[str]) -> int:
     """Retail instructions found in the candidate in the same order (a text-diff
     alignment, so one extra or missing instruction costs one, not everything after it).
     Branch targets inside the function are normalized, since they move with the code."""
+    base = re.sub(r"_[0-9A-F]{8}$", "", name)  # a duplicate static spelled name_<ADDR>: retail labels it name
+
     def norm(ins):
         return re.sub(r"\b[0-9a-f]{5,8} <([^>+]+)(?:\+0x[0-9a-f]+)?>",
-                      lambda m: "<L>" if m.group(1) == name else f"<{m.group(1)}>", ins)
+                      lambda m: "<L>" if m.group(1) in (name, base) else f"<{m.group(1)}>", ins)
     sm = difflib.SequenceMatcher(None, [norm(i) for i in want], [norm(i) for i in got], autojunk=False)
     return sum(b.size for b in sm.get_matching_blocks())
 

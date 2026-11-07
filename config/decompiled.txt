@@ -1544,6 +1544,7 @@ htmlCheckImplied                                 src/lib/libxml2/HTMLparser.c
 htmlCheckParagraph                               src/lib/libxml2/HTMLparser.c
 UTF8ToHtml                                       src/lib/libxml2/HTMLparser.c
 htmlEncodeEntities                               src/lib/libxml2/HTMLparser.c
+areBlanks_0107EB78                               src/lib/libxml2/HTMLparser.c
 htmlNewDoc                                       src/lib/libxml2/HTMLparser.c
 htmlParseHTMLName                                src/lib/libxml2/HTMLparser.c
 htmlParseName                                    src/lib/libxml2/HTMLparser.c
@@ -1634,12 +1635,14 @@ xmlStrncat                                       src/lib/libxml2/parser.c
 areBlanks_010DEA50                               src/lib/libxml2/parser.c
 xmlSplitQName                                    src/lib/libxml2/parser.c
 xmlParseName                                     src/lib/libxml2/parser.c
+xmlParseNameComplex                              src/lib/libxml2/parser.c
 xmlParseStringName                               src/lib/libxml2/parser.c
 xmlParseNmtoken                                  src/lib/libxml2/parser.c
 xmlParseEntityValue                              src/lib/libxml2/parser.c
 xmlParseAttValue                                 src/lib/libxml2/parser.c
 xmlParsePubidLiteral                             src/lib/libxml2/parser.c
 xmlParseCharData                                 src/lib/libxml2/parser.c
+xmlParseCharDataComplex                          src/lib/libxml2/parser.c
 xmlParseExternalID                               src/lib/libxml2/parser.c
 xmlParseComment                                  src/lib/libxml2/parser.c
 xmlParsePITarget                                 src/lib/libxml2/parser.c
@@ -1748,6 +1751,7 @@ xmlSwitchToEncoding                              src/lib/libxml2/parserInternals
 xmlNewEntityInputStream                          src/lib/libxml2/parserInternals.c
 xmlNewStringInputStream                          src/lib/libxml2/parserInternals.c
 xmlNewInputFromFile                              src/lib/libxml2/parserInternals.c
+xmlInitParserCtxt                                src/lib/libxml2/parserInternals.c
 xmlFreeParserCtxt                                src/lib/libxml2/parserInternals.c
 xmlParserAddNodeInfo                             src/lib/libxml2/parserInternals.c
 xmlCheckLanguageID                               src/lib/libxml2/parserInternals.c
@@ -1948,14 +1952,15 @@ xmlAddNotationDecl                               src/lib/libxml2/valid.c
 xmlAddID                                         src/lib/libxml2/valid.c
 xmlAddRef                                        src/lib/libxml2/valid.c
 xmlGetDtdElementDesc                             src/lib/libxml2/valid.c
-xmlGetDtdAttrDesc                                src/lib/libxml2/valid.c
 xmlValidateNameValue                             src/lib/libxml2/valid.c
 xmlValidateNamesValue                            src/lib/libxml2/valid.c
 xmlValidateNmtokenValue                          src/lib/libxml2/valid.c
 xmlValidateNmtokensValue                         src/lib/libxml2/valid.c
 xmlValidateAttributeValue2                       src/lib/libxml2/valid.c
+xmlValidNormalizeAttributeValue                  src/lib/libxml2/valid.c
 xmlValidateAttributeDecl                         src/lib/libxml2/valid.c
 xmlValidateElementDecl                           src/lib/libxml2/valid.c
+xmlValidateOneAttribute                          src/lib/libxml2/valid.c
 xmlValidateFindNextElement                       src/lib/libxml2/valid.c
 xmlValidateElementTypeExpr                       src/lib/libxml2/valid.c
 xmlValidateElementTypeElement                    src/lib/libxml2/valid.c
@@ -1997,6 +2002,7 @@ xmlValidateElement                               src/lib/libxml2/valid.c
 xmlValidateDocumentFinal                         src/lib/libxml2/valid.c
 xmlValidateNotationUse                           src/lib/libxml2/valid.c
 xmlIsMixedElement                                src/lib/libxml2/valid.c
+xmlGetDtdAttrDesc                                src/lib/libxml2/valid.c
 xmlGetDtdNotationDesc                            src/lib/libxml2/valid.c
 xmlScanAttributeDecl                             src/lib/libxml2/valid.c
 xmlFreeElement                                   src/lib/libxml2/valid.c
@@ -2081,6 +2087,7 @@ xmlXPathDebugDumpNodeSet                         src/lib/libxml2/xpath.c
 xmlXPathDebugDumpValueTree                       src/lib/libxml2/xpath.c
 xmlXPathDebugDumpObject                          src/lib/libxml2/xpath.c
 xmlXPathDebugDumpStepOp                          src/lib/libxml2/xpath.c
+xmlXPathFormatNumber                             src/lib/libxml2/xpath.c
 xmlXPatherror                                    src/lib/libxml2/xpath.c
 xmlXPathCmpNodes                                 src/lib/libxml2/xpath.c
 xmlXPathNodeSetAdd                               src/lib/libxml2/xpath.c
@@ -2095,6 +2102,7 @@ xmlXPathCompareNodeSetString                     src/lib/libxml2/xpath.c
 xmlXPathCompareNodeSets                          src/lib/libxml2/xpath.c
 xmlXPathCompareNodeSetValue                      src/lib/libxml2/xpath.c
 xmlXPathEqualNodeSets                            src/lib/libxml2/xpath.c
+xmlXPathEqualValues                              src/lib/libxml2/xpath.c
 xmlXPathCompareValues                            src/lib/libxml2/xpath.c
 xmlXPathValueFlipSign                            src/lib/libxml2/xpath.c
 xmlXPathAddValues                                src/lib/libxml2/xpath.c
@@ -2103,6 +2111,7 @@ xmlXPathMultValues                               src/lib/libxml2/xpath.c
 xmlXPathDivValues                                src/lib/libxml2/xpath.c
 xmlXPathModValues                                src/lib/libxml2/xpath.c
 xmlXPathNextDescendantOrSelf                     src/lib/libxml2/xpath.c
+xmlXPathNextAncestor                             src/lib/libxml2/xpath.c
 xmlXPathLastFunction                             src/lib/libxml2/xpath.c
 xmlXPathPositionFunction                         src/lib/libxml2/xpath.c
 xmlXPathCountFunction                            src/lib/libxml2/xpath.c
@@ -2244,6 +2253,7 @@ xmlXPtrAdvanceChar                               src/lib/libxml2/xpointer.c
 xmlXPtrMatchString                               src/lib/libxml2/xpointer.c
 xmlXPtrSearchString                              src/lib/libxml2/xpointer.c
 xmlXPtrGetLastChar                               src/lib/libxml2/xpointer.c
+xmlXPtrStringRangeFunction                       src/lib/libxml2/xpointer.c
 xmlXPtrEvalRangePredicate                        src/lib/libxml2/xpointer.c
 xmlXPtrLocationSetCreate                         src/lib/libxml2/xpointer.c
 xmlXPtrFreeLocationSet                           src/lib/libxml2/xpointer.c

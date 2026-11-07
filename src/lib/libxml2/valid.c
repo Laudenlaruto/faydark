@@ -2047,7 +2047,7 @@ xmlGetDtdQElementDesc(xmlDtdPtr dtd, const xmlChar *name,
  * returns the xmlAttributePtr if found or NULL
  */
 
-xmlAttributePtr
+inline xmlAttributePtr  /* Faydark: inline here; retail inlines it into its callers in this file */
 xmlGetDtdAttrDesc(xmlDtdPtr dtd, const xmlChar *elem, const xmlChar *name) {
     xmlAttributeTablePtr table;
     xmlAttributePtr cur;

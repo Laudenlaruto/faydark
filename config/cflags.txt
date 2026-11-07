@@ -27,3 +27,6 @@ src/lib/zlib/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/zlib/s
 
 # libxml2 2.3.6 (src/lib/libxml2/README.md)
 src/lib/libxml2/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/libxml2/sys -Isrc/lib/libxml2/include -Isrc/lib/libxml2 --source-path=../ui/libxml/ --assembler=ee-gcc2.9-991111
+src/lib/libxml2/xpath.c  -include src/lib/libxml2/pad/xpath.h
+src/lib/libxml2/xpointer.c  -include src/lib/libxml2/pad/xpointer.h
+src/lib/libxml2/parser.c  -include src/lib/libxml2/pad/parser.h

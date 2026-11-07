@@ -1710,16 +1710,12 @@ segments:
       - [0x3DA30C, asm, srs/unk_01053ACC]  # 0 funcs
       - [0x3DA310, asm, srs/endpoint_create]  # 35 funcs
       - [0x3DBDD8, cpp, decomp/valid_689]  # decompiled, see config/decompiled.txt
-      - [0x3DE7F0, asm, srs/xmlValidNormalizeAttributeValue]  # 1 funcs
-      - [0x3DEE88, cpp, decomp/valid_690]  # decompiled, see config/decompiled.txt
-      - [0x3DF4D0, asm, srs/xmlValidateOneAttribute]  # 1 funcs
-      - [0x3DFF58, cpp, decomp/valid_691]  # decompiled, see config/decompiled.txt
       - [0x3E3520, asm, srs/VIHSpriteAnim]  # 19 funcs
-      - [0x3E3AB0, cpp, decomp/entities_692]  # decompiled, see config/decompiled.txt
+      - [0x3E3AB0, cpp, decomp/entities_690]  # decompiled, see config/decompiled.txt
       - [0x3E5428, asm, srs/VIActorFilter]  # 4 funcs
       - [0x3E5478, asm, srs/VIHSprite]  # 82 funcs
       - [0x3EAE80, asm, srs/VIVect4D]  # 5 funcs
-      - [0x3EB400, cpp, decomp/error_693]  # decompiled, see config/decompiled.txt
+      - [0x3EB400, cpp, decomp/error_691]  # decompiled, see config/decompiled.txt
       - [0x3EC128, asm, srs/VIActor]  # 3 funcs
       - [0x3EC268, asm, srs/VIIconDefinition]  # 6 funcs
       - [0x3EC81C, asm, srs/unk_01065FDC]  # 0 funcs
@@ -1739,21 +1735,19 @@ segments:
       - [0x3F9230, asm, srs/GenericAPI_GenericMessage]  # 3 funcs
       - [0x3F9280, asm, srs/VILoader]  # 23 funcs
       - [0x3FA1C0, asm, srs/VIWadFile]  # 10 funcs
-      - [0x3FA5B0, cpp, decomp/gzio_694]  # decompiled, see config/decompiled.txt
+      - [0x3FA5B0, cpp, decomp/gzio_692]  # decompiled, see config/decompiled.txt
       - [0x3FC3F0, asm, srs/VIBRect]  # 13 funcs
       - [0x3FCB28, asm, srs/VILODSprite]  # 11 funcs
       - [0x3FD320, asm, srs/VIWalkCamera]  # 21 funcs
-      - [0x3FF290, cpp, decomp/hash_695]  # decompiled, see config/decompiled.txt
+      - [0x3FF290, cpp, decomp/hash_693]  # decompiled, see config/decompiled.txt
       - [0x3FFFA0, asm, srs/VICameraEffect]  # 14 funcs
       - [0x400778, asm, srs/VIWalkControl]  # 38 funcs
-      - [0x403DB8, cpp, decomp/HTMLparser_696]  # decompiled, see config/decompiled.txt
-      - [0x4053B8, asm, srs/areBlanks]  # 1 funcs
-      - [0x405530, cpp, decomp/HTMLparser_697]  # decompiled, see config/decompiled.txt
+      - [0x403DB8, cpp, decomp/HTMLparser_694]  # decompiled, see config/decompiled.txt
       - [0x409830, asm, srs/htmlParseTryOrFinish]  # 1 funcs
-      - [0x40B158, cpp, decomp/HTMLparser_698]  # decompiled, see config/decompiled.txt
+      - [0x40B158, cpp, decomp/HTMLparser_695]  # decompiled, see config/decompiled.txt
       - [0x40C118, asm, srs/VICamera]  # 10 funcs
       - [0x40DBA8, asm, srs/VIWidget]  # 27 funcs
-      - [0x40EF58, cpp, decomp/HTMLtree_699]  # decompiled, see config/decompiled.txt
+      - [0x40EF58, cpp, decomp/HTMLtree_696]  # decompiled, see config/decompiled.txt
       - [0x4109A8, asm, srs/VICapsule]  # 1 funcs
       - [0x410BD0, asm, srs/VIMatrix33]  # 24 funcs
       - [0x4119C8, asm, srs/VICollBuffer]  # 18 funcs
@@ -1761,25 +1755,25 @@ segments:
       - [0x412778, asm, srs/VIClipper]  # 3 funcs
       - [0x412AA8, asm, srs/VIMatrix44D]  # 44 funcs
       - [0x418E48, asm, srs/VICollide]  # 43 funcs
-      - [0x41DA88, cpp, decomp/infblock_700]  # decompiled, see config/decompiled.txt
+      - [0x41DA88, cpp, decomp/infblock_697]  # decompiled, see config/decompiled.txt
       - [0x41E980, asm, srs/VIClipStack]  # 15 funcs
       - [0x41FF18, asm, srs/VIMatrix44]  # 34 funcs
       - [0x421B90, asm, srs/VIWindowManager]  # 7 funcs
-      - [0x421F18, cpp, decomp/infcodes_701]  # decompiled, see config/decompiled.txt
+      - [0x421F18, cpp, decomp/infcodes_698]  # decompiled, see config/decompiled.txt
       - [0x4227C8, asm, srs/VICollRay]  # 9 funcs
       - [0x422F18, asm, srs/VIWndMcErr]  # 41 funcs
       - [0x426650, asm, srs/VIWndCombo]  # 10 funcs
-      - [0x426918, cpp, decomp/inffast_702]  # decompiled, see config/decompiled.txt
+      - [0x426918, cpp, decomp/inffast_699]  # decompiled, see config/decompiled.txt
       - [0x426D78, asm, srs/VICollSphere]  # 4 funcs
       - [0x427178, asm, srs/VINameSprite]  # 17 funcs
       - [0x427B58, asm, srs/VIWndConnect]  # 13 funcs
-      - [0x4295A0, cpp, decomp/inflate_703]  # decompiled, see config/decompiled.txt
+      - [0x4295A0, cpp, decomp/inflate_700]  # decompiled, see config/decompiled.txt
       - [0x429FC8, asm, srs/VINetworkStatus]  # 4 funcs
-      - [0x42A248, cpp, decomp/inftrees_704]  # decompiled, see config/decompiled.txt
+      - [0x42A248, cpp, decomp/inftrees_701]  # decompiled, see config/decompiled.txt
       - [0x42ABB8, asm, srs/VICSFFile]  # 7 funcs
       - [0x42B5D8, asm, srs/VIObjFile]  # 62 funcs
       - [0x42E0A0, asm, srs/VIWndDnas]  # 10 funcs
-      - [0x42EE18, cpp, decomp/infutil_705]  # decompiled, see config/decompiled.txt
+      - [0x42EE18, cpp, decomp/infutil_702]  # decompiled, see config/decompiled.txt
       - [0x42EF88, asm, srs/VICSpriteCust]  # 10 funcs
       - [0x4302F8, asm, srs/VIParticleSprite]  # 10 funcs
       - [0x431008, asm, srs/VIWndEdit]  # 30 funcs
@@ -1799,7 +1793,7 @@ segments:
       - [0x4467E8, asm, srs/VIColorBuffer]  # 10 funcs
       - [0x447120, asm, srs/VIPlaneD]  # 3 funcs
       - [0x447760, asm, srs/VIWndMessage]  # 12 funcs
-      - [0x447F48, cpp, decomp/list_706]  # decompiled, see config/decompiled.txt
+      - [0x447F48, cpp, decomp/list_703]  # decompiled, see config/decompiled.txt
       - [0x448DB8, asm, srs/VIConsole]  # 4 funcs
       - [0x449548, asm, srs/VIPlane]  # 5 funcs
       - [0x449970, asm, srs/VIWnd]  # 13 funcs
@@ -1823,22 +1817,16 @@ segments:
       - [0x459528, asm, srs/VIMemCardStatus]  # 22 funcs
       - [0x45A950, asm, srs/VIRadialFloraSystem]  # 16 funcs
       - [0x45C650, asm, srs/VIWndSplash]  # 12 funcs
-      - [0x45D8F0, cpp, decomp/parserInternals_707]  # decompiled, see config/decompiled.txt
-      - [0x4612C0, asm, srs/xmlInitParserCtxt]  # 1 funcs
-      - [0x461718, cpp, decomp/parserInternals_708]  # decompiled, see config/decompiled.txt
+      - [0x45D8F0, cpp, decomp/parserInternals_704]  # decompiled, see config/decompiled.txt
       - [0x4630C8, asm, srs/VIMovieStartup]  # 3 funcs
       - [0x463358, asm, srs/VIWndStationLogin]  # 8 funcs
-      - [0x463C58, cpp, decomp/parser_709]  # decompiled, see config/decompiled.txt
-      - [0x465AE0, asm, srs/xmlParseNameComplex]  # 1 funcs
-      - [0x466058, cpp, decomp/parser_710]  # decompiled, see config/decompiled.txt
+      - [0x463C58, cpp, decomp/parser_705]  # decompiled, see config/decompiled.txt
       - [0x467670, asm, srs/xmlParseSystemLiteral]  # 1 funcs
-      - [0x467B50, cpp, decomp/parser_711]  # decompiled, see config/decompiled.txt
-      - [0x4682C0, asm, srs/xmlParseCharDataComplex]  # 1 funcs
-      - [0x4686C8, cpp, decomp/parser_712]  # decompiled, see config/decompiled.txt
+      - [0x467B50, cpp, decomp/parser_706]  # decompiled, see config/decompiled.txt
       - [0x469A50, asm, srs/xmlParsePI]  # 1 funcs
-      - [0x46A320, cpp, decomp/parser_713]  # decompiled, see config/decompiled.txt
+      - [0x46A320, cpp, decomp/parser_707]  # decompiled, see config/decompiled.txt
       - [0x475FA0, asm, srs/xmlParseCDSect]  # 1 funcs
-      - [0x476670, cpp, decomp/parser_714]  # decompiled, see config/decompiled.txt
+      - [0x476670, cpp, decomp/parser_708]  # decompiled, see config/decompiled.txt
       - [0x4801E0, asm, srs/VIEEDebugVU0Memory]  # 11 funcs
       - [0x480578, asm, srs/VIRaster]  # 5 funcs
       - [0x4811F8, asm, srs/VIWorld]  # 44 funcs
@@ -1875,7 +1863,7 @@ segments:
       - [0x4BE1D0, asm, srs/route_cache_touch]  # 9 funcs
       - [0x4BE818, asm, srs/VIWave]  # 19 funcs
       - [0x4BEB30, asm, srs/VISceneFilter]  # 4 funcs
-      - [0x4BEBA0, cpp, decomp/xinclude_715]  # decompiled, see config/decompiled.txt
+      - [0x4BEBA0, cpp, decomp/xinclude_709]  # decompiled, see config/decompiled.txt
       - [0x4BFDC8, asm, srs/route_create]  # 32 funcs
       - [0x4C0EC0, asm, srs/VIXm]  # 11 funcs
       - [0x4C10D0, asm, srs/VIScene]  # 164 funcs
@@ -1883,30 +1871,22 @@ segments:
       - [0x4CCA48, asm, srs/route_table_update_range]  # 9 funcs
       - [0x4CCF38, asm, srs/VIEffectVolume]  # 32 funcs
       - [0x4D0BF8, asm, srs/VISceneQuery]  # 5 funcs
-      - [0x4D0D48, cpp, decomp/xmlIO_716]  # decompiled, see config/decompiled.txt
-      - [0x4D2890, cpp, decomp/SAX_717]  # decompiled, see config/decompiled.txt
+      - [0x4D0D48, cpp, decomp/xmlIO_710]  # decompiled, see config/decompiled.txt
+      - [0x4D2890, cpp, decomp/SAX_711]  # decompiled, see config/decompiled.txt
       - [0x4D47A0, asm, srs/VIEffectVolumeSprite]  # 10 funcs
       - [0x4D5118, asm, srs/VISceneSoundTrack]  # 5 funcs
-      - [0x4D5370, cpp, decomp/xmlmemory_718]  # decompiled, see config/decompiled.txt
+      - [0x4D5370, cpp, decomp/xmlmemory_712]  # decompiled, see config/decompiled.txt
       - [0x4D5B70, asm, srs/VIEmitterQuery]  # 2 funcs
       - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
-      - [0x4D75D8, cpp, decomp/xpath_719]  # decompiled, see config/decompiled.txt
-      - [0x4D89C0, asm, srs/xmlXPathFormatNumber]  # 1 funcs
-      - [0x4D8E48, cpp, decomp/xpath_720]  # decompiled, see config/decompiled.txt
-      - [0x4DAC48, asm, srs/xmlXPathEqualValues]  # 1 funcs
-      - [0x4DB598, cpp, decomp/xpath_721]  # decompiled, see config/decompiled.txt
-      - [0x4DD028, asm, srs/xmlXPathNextAncestor]  # 1 funcs
-      - [0x4DD0F0, cpp, decomp/xpath_722]  # decompiled, see config/decompiled.txt
+      - [0x4D75D8, cpp, decomp/xpath_713]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
       - [0x4ED580, asm, srs/static_initialization_and_destruction_0_4]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
-      - [0x4EDB68, cpp, decomp/xpointer_723]  # decompiled, see config/decompiled.txt
-      - [0x4F1EC8, asm, srs/xmlXPtrStringRangeFunction]  # 1 funcs
-      - [0x4F26B8, cpp, decomp/xpointer_724]  # decompiled, see config/decompiled.txt
+      - [0x4EDB68, cpp, decomp/xpointer_714]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
       - [0x4F3958, asm, srs/VIEnvRay]  # 6 funcs
       - [0x4F3B28, asm, srs/VISkinSprite]  # 11 funcs
-      - [0x4F3EB8, cpp, decomp/zutil_725]  # decompiled, see config/decompiled.txt
+      - [0x4F3EB8, cpp, decomp/zutil_715]  # decompiled, see config/decompiled.txt
       - [0x4F3F28, asm, srs/Base_CStatisticTimer]  # 3 funcs
       - [0x4F4080, asm, srs/VIESFParse]  # 117 funcs
       - [0x501FC8, asm, srs/VISound]  # 4 funcs

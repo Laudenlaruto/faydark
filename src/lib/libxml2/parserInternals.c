@@ -2120,7 +2120,7 @@ xmlInitParserCtxt(xmlParserCtxtPtr ctxt)
 
     /* Allocate the Input stack */
     ctxt->inputTab = (xmlParserInputPtr *)
-	        xmlMalloc(5 * sizeof(xmlParserInputPtr));
+	        xmlMalloc(50 * sizeof(xmlParserInputPtr));  /* Faydark: 5 in libxml2; the game allocates 50 (inputMax stays 5) */
     if (ctxt->inputTab == NULL) {
         xmlGenericError(xmlGenericErrorContext,
 		"xmlInitParserCtxt: out of memory\n");
@@ -2182,7 +2182,7 @@ xmlInitParserCtxt(xmlParserCtxtPtr ctxt)
     ctxt->name = NULL;
 
     /* Allocate the space stack */
-    ctxt->spaceTab = (int *) xmlMalloc(10 * sizeof(int));
+    ctxt->spaceTab = (int *) xmlMalloc(40 * sizeof(int));  /* Faydark: 10 in libxml2; the game allocates 40 (spaceMax stays 10) */
     if (ctxt->spaceTab == NULL) {
         xmlGenericError(xmlGenericErrorContext,
 		"xmlInitParserCtxt: out of memory\n");

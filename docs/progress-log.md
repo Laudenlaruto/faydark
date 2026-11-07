@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive, later): libxml2 861 of 865 (16.7%)
+- libxml2 has 865 functions: the 21 `UTF8_*` C++ functions the symbol map counts with it are a separate helper file.
+- The game's copy: `isinf` a macro for 0, two functions declared `inline` (xmlXPathEqualNodeSetFloat,
+  xmlGetDtdAttrDesc: GCC 2.96 auto-inlines only below 8 x (8 + arguments) insns), bigger stacks in
+  xmlInitParserCtxt. Layout pads for xpath.c, xpointer.c, parser.c (src/lib/libxml2/pad, found by search).
+- Tooling: eecc.py gives every string and jump table a section of its own (binutils 2.9-ee appends its constant
+  pool for 64-bit immediates to .rodata), drops a shared string from a chunk that does not use it; place_data.py
+  places data reached through the pointers of placed data, and accepts name_<ADDR>; match.py FAYDARK_MATCH_OUT.
+  The --source-path link's temporary name is random (containers share pid numbers: parallel compiles collided).
+- Left: xmlParseSystemLiteral, xmlParsePI, xmlParseCDSect, htmlParseTryOrFinish (no layout pad gets them).
+
 ## 2026-11-07 (interactive, later): libxml2 851 of 885 (16.3%): an older assembler
 - libxml2 was compiled with ee-gcc 2.96 but assembled with binutils 2.9-ee (from decomp.me's ee-gcc2.9-991111
   package): unlike 2.10-ee it does not fill a call's delay slot with an instruction that uses a register loaded

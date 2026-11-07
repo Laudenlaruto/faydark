@@ -119,7 +119,7 @@ def move_literals(chunks):
     function that uses it (or, gzdopen's "<fd:%d>", ahead of another one), but a function's chunk is linked
     only if it is decompiled, and tools/place_data.py places a chunk's data by that chunk's own references:
     a shared literal must be in every chunk that uses it. Each copy gets a section of its own (placed by itself,
-    at the same retail address as the others); the chunk that has it keeps it where it is."""
+    at the same retail address as the others); the chunk that has it keeps it only if it uses it too."""
     defs = {}
     for ci, (_, body) in enumerate(chunks):
         for line in body:
@@ -146,6 +146,8 @@ def move_literals(chunks):
         # a section of its own, so that it is placed by itself (the owner's sections keep their retail layout)
         flags = '"a"' if kind == "rodata" else '"aw"'
         block = [f"\t.section .{kind}.{lab.lstrip('$')},{flags},@progbits"] + body[start:end]
+        if ci not in users:  # copied to its users: left here, it would be placed with data it has no part in
+            del body[start:end]
         for cj in users:
             if cj == ci:
                 continue
@@ -158,11 +160,13 @@ DATA_ITEM = re.compile(r"\s*\.(ascii|asciz|string|byte|half|word|dword|space|flo
 
 
 def own_sections(body: list[str]) -> list[str]:
-    """Every jump table of a function in a section of its own, so that tools/place_data.py places it at its
-    retail address. In one section with the strings, the linker rounds the section's address up to the table's
-    16-byte alignment: xmlDumpEntityDecl's strings start 8 bytes past a 16-byte boundary in retail, and the
-    whole section came out 8 bytes late. Strings stay together: a table of string pointers (a local array
-    initialiser) refers to them, and only code references place a section."""
+    """Every jump table and every string of a function in a section of its own, so that tools/place_data.py
+    places each at its own retail address (through code references, or through the pointers of a placed
+    table). In one section, the linker rounds the section's address up to the largest alignment inside it
+    (xmlDumpEntityDecl's strings start 8 bytes past a 16-byte boundary in retail, and the jump table after them
+    made them all 8 bytes late), strings the original file had in different places (libxml2 HTMLparser's
+    areBlanks) cannot all be placed, and the assembler appends its own constant pool to .rodata (binutils
+    2.9-ee's 64-bit immediates: xmlXPathFormatNumber's doubles came after two unused strings)."""
     out, kind, pending = [], None, []
     for line in body:
         s = line.strip()
@@ -178,7 +182,7 @@ def own_sections(body: list[str]) -> list[str]:
         if kind and re.match(r"\.(p2)?align\b", s):
             pending.append(line)
             continue
-        lab = re.match(r"(\$L\d+):", s)  # a jump table (strings are $LC)
+        lab = re.match(r"(\$L\d+|\$LC\d+):", s)
         if kind and lab:
             flags = '"a"' if kind == "rodata" else '"aw"'
             out.append(f"\t.section .{kind}.{lab.group(1).lstrip('$')},{flags},@progbits")
@@ -303,7 +307,7 @@ def source_path(src: Path, cflags: list[str]):
     cwd.mkdir(parents=True, exist_ok=True)
     link.parent.mkdir(parents=True, exist_ok=True)
     if not (link.is_symlink() and Path(os.readlink(link)) == want):
-        tmp = link.with_name(f"{link.name}.{os.getpid()}")
+        tmp = link.with_name(f"{link.name}.{os.urandom(6).hex()}")  # not the pid: containers share pid numbers
         tmp.symlink_to(want)
         os.replace(tmp, link)  # atomic: parallel compiles of the same directory agree
     out, absolute = [], False

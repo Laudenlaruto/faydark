@@ -2738,7 +2738,7 @@ xmlXPathEqualNodeSetString(xmlXPathObjectPtr arg, const xmlChar *str) {
  *
  * Returns 0 or 1 depending on the results of the test.
  */
-static int
+static inline int  /* Faydark: inline here; retail inlines it into xmlXPathEqualValues (too big to inline unasked) */
 xmlXPathEqualNodeSetFloat(xmlXPathObjectPtr arg, double f) {
     char buf[100] = "";
 

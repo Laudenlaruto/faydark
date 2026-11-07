@@ -46,6 +46,8 @@ class Retail:
         for s in e.get_section_by_name(".symtab").iter_symbols():
             if s.name and s["st_info"]["type"] == "STT_FUNC":
                 self.syms.setdefault(s.name, s["st_value"])
+                # duplicate statics are spelled name_<ADDR> (config/symbol_addrs.txt, tools/eecc.py)
+                self.syms.setdefault(f"{s.name}_{s['st_value']:08X}", s["st_value"])
 
     def word(self, addr: int) -> int:
         for a, n, d in self.secs:
@@ -97,7 +99,35 @@ def placements(obj_path: Path, func: str, retail: Retail):
                 inner = sym["st_value"] + sext16(word(off))
                 real = GP + sext16(retail.word(fbase + off))
                 votes[name][real - inner] += 1
-    return {name: v.most_common(1)[0][0] for name, v in votes.items()}
+    placed = {name: v.most_common(1)[0][0] for name, v in votes.items()}
+    # Data only other data refers to (the strings of a local `char *names[] = {...}` table) is placed through the
+    # pointers in a placed section: retail's word at the same spot is the target's real address.
+    R_MIPS_32 = 2
+    while True:
+        more = defaultdict(Counter)
+        for rs in sections:
+            if not isinstance(rs, RelocationSection):
+                continue
+            src = sections[rs["sh_info"]]
+            if src.name not in placed:
+                continue
+            data = src.data()
+            for r in rs.iter_relocations():
+                if r["r_info_type"] != R_MIPS_32:
+                    continue
+                sym = symtab.get_symbol(r["r_info_sym"])
+                if not isinstance(sym["st_shndx"], int):
+                    continue
+                target = sections[sym["st_shndx"]]
+                if target.name in placed or target.name.startswith(SKIP) or not (target["sh_flags"] & 2):
+                    continue
+                off = r["r_offset"]
+                inner = sym["st_value"] + int.from_bytes(data[off:off + 4], "little")
+                real = retail.word(placed[src.name] + off)
+                more[target.name][real - inner] += 1
+        if not more:
+            return placed
+        placed.update({name: v.most_common(1)[0][0] for name, v in more.items()})
 
 
 def main():
