@@ -159,22 +159,53 @@ def nonmatching():
     return out
 
 
-def remaining(drafts):
-    """The recap table in docs/remaining.md, with a live count of the drafts
-    (NONMATCHING blocks) under each row's paths."""
+def subsystems():
+    """Per subsystem of build/symbol_map.json: {label: {"funcs": {mangled: size},
+    "names": {base name}}}, the base name being the pretty name before "(" so
+    NONMATCHING drafts (named without their arguments) can be placed."""
+    p = ROOT / "build" / "symbol_map.json"
+    def load():
+        out, seen = {}, set()
+        if not p.exists():
+            return out
+        for f in json.loads(p.read_text())["files"]:
+            if f["subsystem"] == "Data":
+                continue
+            s = out.setdefault(f["subsystem"], {"funcs": {}, "names": set()})
+            for fn in f["functions"]:
+                if fn["size"] and fn["name"] not in seen:
+                    seen.add(fn["name"])
+                    s["funcs"][fn["name"]] = fn["size"]
+                    s["names"].add(fn["pretty"].split("(")[0])
+        return out
+    return cached("subsystems", mtime(p), load)
+
+
+def remaining(done: set, drafts):
+    """The recap table in docs/remaining.md, one row per subsystem, with the share
+    done and the drafts of each counted live. Subsystems the file doesn't list get
+    a bare row, so the table always covers the whole binary."""
+    subs = subsystems()
     doc = ROOT / "docs" / "remaining.md"
-    if not doc.exists():
-        return []
     rows = []
-    for l in doc.read_text().splitlines():
+    for l in (doc.read_text().splitlines() if doc.exists() else []):
         cells = [c.strip() for c in l.strip().strip("|").split("|")]
         if not l.lstrip().startswith("|") or len(cells) < 5 or cells[0] == "Area" or set(cells[0]) <= set("-: "):
             continue
-        area, paths, left, step, state = cells[:5]
-        prefixes = [s.strip().rstrip("/") + "/" for s in paths.split(",") if s.strip().startswith("src")]
-        rows.append({"area": area, "paths": paths, "left": left, "next": step, "status": state,
-                     "drafts": sum(1 for d in drafts if any(d["file"].startswith(x) for x in prefixes))
-                     if prefixes else None})
+        area, key, left, step, state = cells[:5]
+        label = next((k for k in subs if k.startswith(key)), None) if key else None
+        rows.append({"area": area, "subsystem": label or key, "left": left, "next": step, "status": state})
+    listed = {r["subsystem"] for r in rows}
+    rows += [{"area": k, "subsystem": k, "left": "", "next": "", "status": ""} for k in subs if k not in listed]
+    for r in rows:
+        s = subs.get(r["subsystem"])
+        if not s:
+            r.update(functions=None, done_functions=None, bytes=None, done_bytes=None, drafts=None)
+            continue
+        f = s["funcs"]
+        r.update(functions=len(f), done_functions=sum(1 for n in f if n in done),
+                 bytes=sum(f.values()), done_bytes=sum(z for n, z in f.items() if n in done),
+                 drafts=sum(1 for d in drafts if d["function"] in s["names"]))
     return rows
 
 
@@ -388,7 +419,7 @@ def status():
         "queue": queue(done),
         "runs": runs,
         "nonmatching": drafts,
-        "remaining": remaining(drafts),
+        "remaining": remaining(done, drafts),
         "permuter": permuter(),
         "farm": farm(),
         "model_candidates": model_candidates(),
