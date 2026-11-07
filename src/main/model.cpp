@@ -26,29 +26,26 @@ void modelSetRelightAttachment(Point3 at)
     attachmentLightPos = at;
 }
 
-#ifdef NONMATCHING
-// 14/20 aligned, same size: retail clamps x2 and y2 in place (movz a2,t0,t2 / movz a3,v0,t1); ours keeps the clamped x2 in
-// another register (movn v0,a2,t2) and orders the clamps differently. Ternaries per global are worse (7/20).
-// Clips the next model to the rectangle (x in half pixels, 1280 x 448 at most).
+// Clips the next model to the rectangle (x in half pixels, 1280 x 448 at most). The doubled x2 is its own variable `w`
+// (upstream shape); clamping x2 in place gives another register allocation.
 void modelSetScissor(int x1, int y1, int x2, int y2)
 {
-    x1 *= 2;
-    x2 *= 2;
+    x1 <<= 1;
+    int w = x2 << 1;
     modelOption |= 0x4;
     if (x1 < 0)
         x1 = 0;
     if (y1 < 0)
         y1 = 0;
-    if (x2 > 0x4FF)
-        x2 = 0x4FF;
+    if (w > 0x4FF)
+        w = 0x4FF;
     if (y2 > 0x1BF)
         y2 = 0x1BF;
     scx1 = x1;
     scy1 = y1;
-    scx2 = x2;
+    scx2 = w;
     scy2 = y2;
 }
-#endif
 
 // Puts the per-model drawing options back to their defaults.
 void modelResetOptionalParams(void)
