@@ -36,6 +36,17 @@ struct DynamicLight {
     char light[0x3C];
 };
 
+// A request in the route queue (0x30 bytes), as far as the queue walk reads it.
+struct RouteQueue {
+    char pad00[0x28];
+    int f28;                    // 0x28: 0 = nothing to plot
+    char pad2C[0x04];
+};
+
+extern RouteQueue routeQueue[128];      // a ring of 128: rqTail is the oldest request
+void routePlot(RouteQueue &q);
+void worldPlotRouteProcess(int);
+
 extern WorldAnimTable worldAnimation;
 extern DynamicLight DynamicLightArray[16];
 extern int routeClearStart;
