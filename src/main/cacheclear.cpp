@@ -129,6 +129,44 @@ char *textureLockCacheBuffer(void)
 }
 #endif
 
+#ifdef NONMATCHING
+// 38/71 aligned, same size (0x124): retail reloads *s after the store into the codes table (as if they aliased) and
+// keeps p in a copy of the argument register; ours holds the value across the store and allocates the loop differently.
+// Tried: pointer vs indexed forms, int/unsigned element types, `&gsubtracts[32] - len`; permuter 2 minutes without gain.
+extern unsigned int gsubtracts[32];
+extern int gbits[64];
+
+// Prepares the decoding tables from a Huffman code description: the first word is the shortest code length, then pairs
+// (code, offset) up to a pair whose offset is -1. Fills gsubtracts (indexed from the longest length down) and gbits
+// (the codes, 32 slots padded with 0x7FFFFFFF, each group of four reversed).
+void processHuffman(unsigned int *p)
+{
+    int codes[32];
+    gsubtracts[0] = 33 - *p;
+    int len = *p;
+    p++;
+    int *c = codes;
+    unsigned int *s = &gsubtracts[32] - len;
+    while (p[1] != -1) {
+        *s = *p >> (32 - len);
+        len++;
+        *c++ = *p++ >> 2;
+        *s -= *p++;
+        s--;
+    }
+    while (c - codes != 32)
+        *c++ = 0x7FFFFFFF;
+    int *src = codes;
+    int *dst = gbits;
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 4; j++)
+            *(dst + 3 - j) = src[j];
+        dst += 4;
+        src += 4;
+    }
+}
+#endif
+
 // Walks the page chains of the textures in the buffer (a consistency check) while nothing is being decoded.
 void checkDecompCache(void)
 {
@@ -340,3 +378,61 @@ void cacheClear(void)
         cache_006E5D80[j].refs = 0;
     }
 }
+
+#ifdef NONMATCHING
+// FAKEMATCH: 95/97 with decodeQTail and texDecodeStarted declared `volatile` (the decompression thread shares them):
+// retail re-reads decodeQTail for `decodeQHead = decodeQTail` and keeps the texDecodeStarted store after the head store.
+// Without volatile (written here) the compiler stores the constants and reorders them.
+extern char texturesAreLoading;
+extern char texturesAreDecompressing;
+extern char loadInProgress;
+extern int decompressThreadid;
+extern unsigned char segmentUsed[256];
+extern unsigned char texturePageSegLoc[17][128];
+extern int texturePageBlock[17];
+extern "C" int TerminateThread(int thread);
+extern "C" int StartThread(int thread, void *arg);
+void textureInternalInit(void);
+
+// Forgets everything loaded: the queues, the always-loaded pages, the decompression buffer's owners and the page tables,
+// then restarts the decompression thread.
+void textureClear(void)
+{
+    decodeQTail = 0;
+    texturesAreLoading = 0;
+    decodeQHead = decodeQTail;
+    texturesAreDecompressing = 0;
+    for (int i = 0; i < nmAlwaysPages; i++) {
+        if (alwaysLoadedPage[i].data) {
+            memFree(alwaysLoadedPage[i].data);
+            alwaysLoadedPage[i].data = 0;
+        }
+    }
+    for (int i = 0; i < 0x500; i++) {
+        if (uncompMap[i].owner)
+            uncompMap[i].owner->data = 0;
+        uncompMap[i].owner = 0;
+    }
+    uncompSpin = 0;
+    for (int i = 0; i < 0x9C40; i++)
+        texturePageTable[i] = 0xFF;
+    for (int i = 0; i < 17; i++) {
+        texturePageBlock[i] = -1;
+        for (int j = 127; j >= 0; j--)
+            texturePageSegLoc[i][j] = 0xFF;
+    }
+    unsigned char *used = segmentUsed;
+    used += 255;
+    for (int i = 255; i >= 0; i--)
+        *used-- = 0;
+    decodeQTail = 0;
+    decodeQHead = decodeQTail;
+    texDecodeStarted = 0;
+    TerminateThread(decompressThreadid);
+    StartThread(decompressThreadid, 0);
+    loadInProgress = 0;
+    cacheClear();
+    textureInternalInit();
+    textureUncompBufferLocked = 0;
+}
+#endif
