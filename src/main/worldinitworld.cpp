@@ -67,6 +67,16 @@ void worldSetViewCenter()
     worldViewCenter = worldCameraPos + Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 600.0f;
 }
 
+extern const float D_004800C8;      // horizontal squash of the screen projection
+
+// Projects a world position to the 640 x 480 screen: out = (x, y, depth) in camera space, then pixels.
+void worldWorldToScreen(Point3 *out, Point3 *in)
+{
+    matTransform(out, &worldCameraMatrix, in);
+    out->x = out->x * D_004800C8 / out->z * 320.0f + 320.0f;
+    out->y = out->y * 2.0f / out->z * 240.0f + 240.0f;
+}
+
 // (Re)allocates the pool of water patches: n patches, none when n is 0.
 void worldAllocateWaterPatches(int n)
 {

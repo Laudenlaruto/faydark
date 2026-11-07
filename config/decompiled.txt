@@ -1309,3 +1309,4 @@ debugClearStartMenu__Fv src/main/debugrecall.cpp
 newLevel__FPc src/main/debugrecall.cpp
 extractRotation__FP4Quat                      src/main/animationstate.cpp
 modelSetScissor__Fiiii src/main/model.cpp
+worldWorldToScreen__FP6Point3T0 src/main/worldinitworld.cpp
