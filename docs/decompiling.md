@@ -484,6 +484,24 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - Retail reloads thread-shared globals and keeps stores out of delay slots exactly as `volatile` would; tools/fakematch.py
   rejects `volatile`, so such functions stay drafts with a FAKEMATCH note (texProcessDecompress).
 
+## More matching notes (run 33)
+
+- **Re-shape a long-standing near miss after the upstream C** before anything else: `modelSetScissor` (14/20 for two runs)
+  matched at once once the doubled `x2` lived in its own variable (`int w = x2 << 1; ... scx2 = w;`) instead of being
+  clamped in place; the upstream's variable structure often carries the register allocation.
+- **Queue/ring entries**: when one retail function appends fields at `entry + 0x28` and another tests the same field, put
+  the complete entry in the header (`RouteQueue`: world, from, to, radius, buffer, flag, `ListHead` at 0x28, f2C). The
+  `worldPlotRoute*` twins then differ only in one constant and match first try; `listOnewayLink(&entry.list, &obj->list00,
+  obj)` is the object link, `obj->msg_route(0)` (vtable offset 0x38) is the queue-full fallback.
+- **`short`-typed loop data** `(users + 1)` truncation: `users = (short)(users + 1)` gives the `sll 16 / sra 16` pair of
+  `worldAddToPaths`; the count-up/clamp pair of `worldRemoveFromPaths` is the same with `> 0` and `- 1`.
+- **`(char)(sign ^ 1)` indices** come from `box[0][s[0] ^ 1]` with `s` a `signed char *`; no explicit cast is needed.
+- **Chained float zero stores** (`a->x = a->z = a->y = 0.0f`) make GCC load 0.0 into an FP register and store it with
+  `swc1` where separate `a->x = 0.0f` statements give `sw zero`.
+- GS packet builders (texture/font draw functions of cacheClear and fontStringSize) write their words in strict source
+  order through freshly computed `glistp + n` addresses; plain stores get scheduled freely here, so none of them matched
+  without `volatile`. Look for that pattern before spending time on one.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
