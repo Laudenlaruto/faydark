@@ -5,10 +5,11 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-11-07 (run 33): worldInitWorld queries and route queue, a few cacheClear/font drafts
 - Candidates: all 38 files of build/candidates/matched are already in config/decompiled.txt. The leftovers patch
   (`worldClipCubeToFrustumOnce` with an unused `float v[3]` local) is a FAKEMATCH and was dropped.
-- Matched (9 functions): `modelSetScissor` (main/modelDrawHalo: the doubled x2 in its own variable, the upstream shape, fixed
-  the allocation), unit main/worldInitWorld: `worldWorldToScreen`, `getDynamicLightNumber`, `worldAddToPaths`,
-  `worldRemoveFromPaths`, `worldCheckForWater`, `worldFreeWorld`, `worldPlotRouteCloseTo`, `worldPlotRouteCanShoot`,
-  `worldPlotRouteCantShoot`. Headers: world.h (`WorldAnim`/`WorldAnimTable`, `DynamicLight`, `RouteQueue` with its
+- Matched (11 functions, 1319 in total): `modelSetScissor` (main/modelDrawHalo: the doubled x2 in its own variable, the
+  upstream shape, fixed the allocation), unit main/worldInitWorld: `worldWorldToScreen`, `getDynamicLightNumber`,
+  `worldAddToPaths`, `worldRemoveFromPaths`, `worldCheckForWater`, `worldFreeWorld`, `worldPlotRouteCloseTo`,
+  `worldPlotRouteCanShoot`, `worldPlotRouteCantShoot`, `worldClipCubeToClipFrustum` (a pointer walk `pl++, s += 3` and
+  `e = pl->d; e += a*x; e += b*y; ...` as separate statements fixed a mul/add order that one expression got wrong). Headers: world.h (`WorldAnim`/`WorldAnimTable`, `DynamicLight`, `RouteQueue` with its
   request fields, `FrustumPlane`, water globals), texture.h (`WorldEntry`/`WorldEntryData`/route grid and page fields of
   `_worldHeader`, `texturePageTable`/`texturePageLoc`), light.h (`PolysetHeader::dynLight`, `Packet::gif/vif`), font.h (`Font`,
   `FontGlyph`, `FontKern`).
