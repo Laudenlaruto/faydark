@@ -29,6 +29,7 @@ Writes <outdir>/<mangled>.o for each function and <outdir>/index.json.
 from __future__ import annotations
 
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -223,10 +224,12 @@ def source_path(src: Path, cflags: list[str]):
     if not prefixes:
         return flags, ROOT, str(src)
     prefix = prefixes[-1]
-    base = ROOT / "build" / "source-path" / re.sub(r"\W", "_", prefix)
+    want = (ROOT / src).resolve().parent if not src.is_absolute() else src.resolve().parent
+    # one directory per prefix and source directory: an experimental copy can't repoint the build's link
+    key = hashlib.sha1(str(want).encode()).hexdigest()[:8]
+    base = ROOT / "build" / "source-path" / (re.sub(r"\W", "_", prefix) + key)
     cwd = base / "cc"
     link = Path(os.path.normpath(cwd / prefix))
-    want = (ROOT / src).resolve().parent if not src.is_absolute() else src.resolve().parent
     cwd.mkdir(parents=True, exist_ok=True)
     link.parent.mkdir(parents=True, exist_ok=True)
     if not (link.is_symlink() and Path(os.readlink(link)) == want):
