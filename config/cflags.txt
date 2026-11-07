@@ -26,4 +26,4 @@ src/runtime/*   -fexceptions -mcheck-zero-division
 src/lib/zlib/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/zlib/sys
 
 # libxml2 2.3.6 (src/lib/libxml2/README.md)
-src/lib/libxml2/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/libxml2/sys -Isrc/lib/libxml2/include -Isrc/lib/libxml2 --source-path=../ui/libxml/
+src/lib/libxml2/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/libxml2/sys -Isrc/lib/libxml2/include -Isrc/lib/libxml2 --source-path=../ui/libxml/ --assembler=ee-gcc2.9-991111

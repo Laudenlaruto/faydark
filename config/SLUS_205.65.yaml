@@ -1888,48 +1888,25 @@ segments:
       - [0x4D47A0, asm, srs/VIEffectVolumeSprite]  # 10 funcs
       - [0x4D5118, asm, srs/VISceneSoundTrack]  # 5 funcs
       - [0x4D5370, cpp, decomp/xmlmemory_718]  # decompiled, see config/decompiled.txt
-      - [0x4D5498, asm, srs/xmlMemoryStrdup]  # 1 funcs
-      - [0x4D55B8, cpp, decomp/xmlmemory_719]  # decompiled, see config/decompiled.txt
-      - [0x4D5670, asm, srs/xmlMemUsed]  # 1 funcs
-      - [0x4D5688, cpp, decomp/xmlmemory_720]  # decompiled, see config/decompiled.txt
-      - [0x4D5A40, asm, srs/xmlMemStrdupLoc]  # 1 funcs
-      - [0x4D5B6C, asm, srs/unk_0114F32C]  # 0 funcs
       - [0x4D5B70, asm, srs/VIEmitterQuery]  # 2 funcs
       - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
-      - [0x4D75D8, cpp, decomp/xpath_721]  # decompiled, see config/decompiled.txt
+      - [0x4D75D8, cpp, decomp/xpath_719]  # decompiled, see config/decompiled.txt
       - [0x4D89C0, asm, srs/xmlXPathFormatNumber]  # 1 funcs
-      - [0x4D8E48, cpp, decomp/xpath_722]  # decompiled, see config/decompiled.txt
+      - [0x4D8E48, cpp, decomp/xpath_720]  # decompiled, see config/decompiled.txt
       - [0x4DAC48, asm, srs/xmlXPathEqualValues]  # 1 funcs
-      - [0x4DB598, cpp, decomp/xpath_723]  # decompiled, see config/decompiled.txt
-      - [0x4DBA48, asm, srs/xmlXPathValueFlipSign]  # 6 funcs
-      - [0x4DCF78, cpp, decomp/xpath_724]  # decompiled, see config/decompiled.txt
+      - [0x4DB598, cpp, decomp/xpath_721]  # decompiled, see config/decompiled.txt
       - [0x4DD028, asm, srs/xmlXPathNextAncestor]  # 1 funcs
-      - [0x4DD0F0, cpp, decomp/xpath_725]  # decompiled, see config/decompiled.txt
-      - [0x4E00A8, asm, srs/xmlXPathSubstringFunction]  # 1 funcs
-      - [0x4E0610, cpp, decomp/xpath_726]  # decompiled, see config/decompiled.txt
-      - [0x4E1358, asm, srs/xmlXPathConvertBoolean]  # 1 funcs
-      - [0x4E14A8, cpp, decomp/xpath_727]  # decompiled, see config/decompiled.txt
-      - [0x4E24A0, asm, srs/xmlXPathRoundFunction]  # 1 funcs
-      - [0x4E2628, cpp, decomp/xpath_728]  # decompiled, see config/decompiled.txt
-      - [0x4E28F8, asm, srs/xmlXPathStringEvalNumber]  # 2 funcs
-      - [0x4E2EA8, cpp, decomp/xpath_729]  # decompiled, see config/decompiled.txt
-      - [0x4EA1C8, asm, srs/xmlXPathCompile]  # 4 funcs
-      - [0x4EB190, cpp, decomp/xpath_730]  # decompiled, see config/decompiled.txt
-      - [0x4EB808, asm, srs/xmlXPathEvalPredicate]  # 1 funcs
-      - [0x4EB8F8, cpp, decomp/xpath_731]  # decompiled, see config/decompiled.txt
-      - [0x4EC890, asm, srs/xmlXPathEvaluatePredicateResult]  # 1 funcs
-      - [0x4EC988, cpp, decomp/xpath_732]  # decompiled, see config/decompiled.txt
-      - [0x4ED2B0, asm, srs/xmlXPathCeilingFunction]  # 1 funcs
+      - [0x4DD0F0, cpp, decomp/xpath_722]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
       - [0x4ED580, asm, srs/static_initialization_and_destruction_0_4]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
-      - [0x4EDB68, cpp, decomp/xpointer_733]  # decompiled, see config/decompiled.txt
+      - [0x4EDB68, cpp, decomp/xpointer_723]  # decompiled, see config/decompiled.txt
       - [0x4F1EC8, asm, srs/xmlXPtrStringRangeFunction]  # 1 funcs
-      - [0x4F26B8, cpp, decomp/xpointer_734]  # decompiled, see config/decompiled.txt
+      - [0x4F26B8, cpp, decomp/xpointer_724]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
       - [0x4F3958, asm, srs/VIEnvRay]  # 6 funcs
       - [0x4F3B28, asm, srs/VISkinSprite]  # 11 funcs
-      - [0x4F3EB8, cpp, decomp/zutil_735]  # decompiled, see config/decompiled.txt
+      - [0x4F3EB8, cpp, decomp/zutil_725]  # decompiled, see config/decompiled.txt
       - [0x4F3F28, asm, srs/Base_CStatisticTimer]  # 3 funcs
       - [0x4F4080, asm, srs/VIESFParse]  # 117 funcs
       - [0x501FC8, asm, srs/VISound]  # 4 funcs

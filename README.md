@@ -20,6 +20,7 @@ You need your own copy of the game. Nothing from the disc is in this repo.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 tools/build_binutils.sh                           # PS2 (R5900) binutils, ~5 min
 tools/get_compiler.sh                             # ee-gcc 2.96 (needs Docker/OrbStack)
+tools/get_compiler.sh ee-gcc2.9-991111            # its binutils 2.9-ee assembles libxml2
 .venv/bin/python tools/extract_iso.py "/path/to/Champions of Norrath (USA).iso"
 .venv/bin/python configure.py
 .venv/bin/ninja

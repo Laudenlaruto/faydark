@@ -332,6 +332,13 @@ def main():
     stem = re.sub(r"\W", "_", src.stem)
 
     s_file = outdir / f"{stem}.full.s"
+    # --assembler=<compiler package>: assemble with that package's ee-as (libxml2: binutils 2.9-ee, which leaves a
+    # call's delay slot empty after an instruction that uses a register loaded just before it)
+    assemblers = [f.split("=", 1)[1] for f in cflags if f.startswith("--assembler=")]
+    cflags = [f for f in cflags if not f.startswith("--assembler=")]
+    assembler = ROOT / "tools" / "compilers" / assemblers[-1] / "ee" / "bin" / "as" if assemblers else AS
+    if not assembler.exists():
+        sys.exit(f"{assembler}: missing (tools/get_compiler.sh {assemblers[-1]})")
     cflags, cwd, name = source_path(src, cflags)
     r = ee_run([str(GCC), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
     if r.returncode != 0:
@@ -347,7 +354,7 @@ def main():
         co = outdir / f"{safe}.o"
         cs.write_text(text)
         index[name] = str(co.relative_to(ROOT)) if co.is_absolute() and ROOT in co.parents else str(co)
-        script.append(f'"{AS}" -EL -O2 -mabi=eabi -o "{co}" "{cs}" || exit 1')
+        script.append(f'"{assembler}" -EL -O2 -mabi=eabi -o "{co}" "{cs}" || exit 1')
     sh = outdir / "assemble.sh"
     sh.write_text("set -e\n" + "\n".join(script) + "\n")
     r = ee_run(["sh", str(sh)])

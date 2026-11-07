@@ -3,7 +3,7 @@
 The game links libxml2 2.3.6 (`xmlCheckVersion` compares with 20306) in the `.srs` code
 region: 885 functions from 20 of its source files (no nanoftp, nanohttp, xlink or trio).
 These are the original sources compiled the way the game's developers built them, not
-decompiled code. 830 functions match (`config/decompiled.txt`).
+decompiled code. 851 functions match (`config/decompiled.txt`).
 
 - **Source:** `libxml2-2.3.6.tar.gz` from https://download.gnome.org/sources/libxml2/2.3/
   (1,218,303 bytes, sha256 `634663bb53c46ca3fde80bcfbbbc9b083eff14f6f41397e7c142002d2929acff`,
@@ -28,14 +28,16 @@ decompiled code. 830 functions match (`config/decompiled.txt`).
   -G0 -g`), and `--source-path=../ui/libxml/`: tools/eecc.py compiles each file as
   `../ui/libxml/<file>.c`, the path the original build used. `__FILE__` (in the internal
   error messages) is part of the retail data, and the path changes what the compiler
-  allocates, which decides some functions' code.
+  allocates, which decides some functions' code. And `--assembler=ee-gcc2.9-991111`: it was assembled with
+  binutils 2.9-ee, not the game's 2.10-ee, which leaves a call's delay slot empty after an
+  instruction that uses a register loaded just before it (`ld s0; move a0,s0; jal; nop`:
+  every soft-float call of xpath.c). `tools/get_compiler.sh ee-gcc2.9-991111` fetches it.
 - `config/extra.ld` names xmlmemory.c's static `block` (retail: `block_011B1E08`).
 - `xpath.c`: one marked `#line` directive. The game's copy had 34 lines fewer above
   `xmlXPathCompareNodeSetValue`: every `__LINE__` its error calls pass is 34 lower in retail.
 
-Not matching yet: 55 functions (about 43 KB), most of them in xpath.c. The largest group
-leaves the delay slot of soft-float calls (`dpadd`, `dptoli`...) empty in retail where our
-build fills it; others inline differently (xmlXPathEqualValues, valid.c's attribute
-normalisation); a few in parser.c depend on the compiler's memory layout (tools/fragile.py).
+Not matching yet: 34 functions. The sources are most likely a development snapshot between
+2.3.5 and 2.3.6 (xpath.c's line numbers are 2 off from 2.3.5's, 34 from 2.3.6's, and
+xmlXPathNextAncestor matches as 2.3.5 wrote it); the rest need that snapshot's text.
 
 Do not edit these files to change the code they compile to.

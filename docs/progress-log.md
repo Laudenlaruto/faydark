@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive, later): libxml2 851 of 885 (16.3%): an older assembler
+- libxml2 was compiled with ee-gcc 2.96 but assembled with binutils 2.9-ee (from decomp.me's ee-gcc2.9-991111
+  package): unlike 2.10-ee it does not fill a call's delay slot with an instruction that uses a register loaded
+  by the instruction before (`ld s0; move a0,s0; jal dptoli; nop`), nor a return's after such a chain
+  (xmlMemUsed). eecc.py takes `--assembler=<package>` in config/cflags.txt. The ee-as -O level does not change it.
+- The sources look like a CVS snapshot between 2.3.5 and 2.3.6 (xpath.c's error-call line numbers).
+
 ## 2026-11-07 (interactive, later): libxml2 830 of 885 (+33 KB, 16.0%)
 - The port stubbed what a PS2 lacks: `read`/`write` return 0, `close` does nothing, `getcwd` gives its buffer,
   `getenv` NULL (sys/unistd.h, sys/stdlib.h); `toupper`/`tolower` are newlib's `_ctype_` macros.

@@ -2061,9 +2061,11 @@ xmlFileClose                                     src/lib/libxml2/xmlIO.c
 xmlFileFlush                                     src/lib/libxml2/xmlIO.c
 xmlDefaultExternalEntityLoader                   src/lib/libxml2/xmlIO.c
 xmlMallocLoc                                     src/lib/libxml2/xmlmemory.c
+xmlMemoryStrdup                                  src/lib/libxml2/xmlmemory.c
 xmlMemSetup                                      src/lib/libxml2/xmlmemory.c
 xmlMemGet                                        src/lib/libxml2/xmlmemory.c
 xmlInitMemory                                    src/lib/libxml2/xmlmemory.c
+xmlMemUsed                                       src/lib/libxml2/xmlmemory.c
 xmlMemDisplay                                    src/lib/libxml2/xmlmemory.c
 xmlMemShow                                       src/lib/libxml2/xmlmemory.c
 xmlMemoryDump                                    src/lib/libxml2/xmlmemory.c
@@ -2073,6 +2075,7 @@ xmlMemRealloc                                    src/lib/libxml2/xmlmemory.c
 xmlMemFree                                       src/lib/libxml2/xmlmemory.c
 debugmem_tag_error                               src/lib/libxml2/xmlmemory.c
 xmlReallocLoc                                    src/lib/libxml2/xmlmemory.c
+xmlMemStrdupLoc                                  src/lib/libxml2/xmlmemory.c
 xmlXPathNewCompExpr                              src/lib/libxml2/xpath.c
 xmlXPathDebugDumpNodeSet                         src/lib/libxml2/xpath.c
 xmlXPathDebugDumpValueTree                       src/lib/libxml2/xpath.c
@@ -2093,6 +2096,12 @@ xmlXPathCompareNodeSets                          src/lib/libxml2/xpath.c
 xmlXPathCompareNodeSetValue                      src/lib/libxml2/xpath.c
 xmlXPathEqualNodeSets                            src/lib/libxml2/xpath.c
 xmlXPathCompareValues                            src/lib/libxml2/xpath.c
+xmlXPathValueFlipSign                            src/lib/libxml2/xpath.c
+xmlXPathAddValues                                src/lib/libxml2/xpath.c
+xmlXPathSubValues                                src/lib/libxml2/xpath.c
+xmlXPathMultValues                               src/lib/libxml2/xpath.c
+xmlXPathDivValues                                src/lib/libxml2/xpath.c
+xmlXPathModValues                                src/lib/libxml2/xpath.c
 xmlXPathNextDescendantOrSelf                     src/lib/libxml2/xpath.c
 xmlXPathLastFunction                             src/lib/libxml2/xpath.c
 xmlXPathPositionFunction                         src/lib/libxml2/xpath.c
@@ -2107,10 +2116,12 @@ xmlXPathStringLengthFunction                     src/lib/libxml2/xpath.c
 xmlXPathConcatFunction                           src/lib/libxml2/xpath.c
 xmlXPathContainsFunction                         src/lib/libxml2/xpath.c
 xmlXPathStartsWithFunction                       src/lib/libxml2/xpath.c
+xmlXPathSubstringFunction                        src/lib/libxml2/xpath.c
 xmlXPathSubstringBeforeFunction                  src/lib/libxml2/xpath.c
 xmlXPathSubstringAfterFunction                   src/lib/libxml2/xpath.c
 xmlXPathNormalizeFunction                        src/lib/libxml2/xpath.c
 xmlXPathTranslateFunction                        src/lib/libxml2/xpath.c
+xmlXPathConvertBoolean                           src/lib/libxml2/xpath.c
 xmlXPathBooleanFunction                          src/lib/libxml2/xpath.c
 xmlXPathTrueFunction                             src/lib/libxml2/xpath.c
 xmlXPathFalseFunction                            src/lib/libxml2/xpath.c
@@ -2118,8 +2129,11 @@ xmlXPathLangFunction                             src/lib/libxml2/xpath.c
 xmlXPathConvertNumber                            src/lib/libxml2/xpath.c
 xmlXPathNumberFunction                           src/lib/libxml2/xpath.c
 xmlXPathSumFunction                              src/lib/libxml2/xpath.c
+xmlXPathRoundFunction                            src/lib/libxml2/xpath.c
 xmlXPathParseNCName                              src/lib/libxml2/xpath.c
 xmlXPathParseName                                src/lib/libxml2/xpath.c
+xmlXPathStringEvalNumber                         src/lib/libxml2/xpath.c
+xmlXPathCompNumber                               src/lib/libxml2/xpath.c
 xmlXPathParseLiteral                             src/lib/libxml2/xpath.c
 xmlXPathCompLiteral                              src/lib/libxml2/xpath.c
 xmlXPathCompVariableReference                    src/lib/libxml2/xpath.c
@@ -2144,6 +2158,10 @@ xmlXPathCompRelativeLocationPath                 src/lib/libxml2/xpath.c
 xmlXPathCompLocationPath                         src/lib/libxml2/xpath.c
 xmlXPathNodeCollectAndTest                       src/lib/libxml2/xpath.c
 xmlXPathCompOpEval                               src/lib/libxml2/xpath.c
+xmlXPathCompile                                  src/lib/libxml2/xpath.c
+xmlXPathCompiledEval                             src/lib/libxml2/xpath.c
+xmlXPathEval                                     src/lib/libxml2/xpath.c
+xmlXPathEvalExpression                           src/lib/libxml2/xpath.c
 xmlXPathRegisterAllFunctions                     src/lib/libxml2/xpath.c
 xmlXPathNodeSetCreate                            src/lib/libxml2/xpath.c
 xmlXPathFreeNodeSetList                          src/lib/libxml2/xpath.c
@@ -2151,6 +2169,7 @@ xmlXPathFreeNodeSet                              src/lib/libxml2/xpath.c
 xmlXPathInit                                     src/lib/libxml2/xpath.c
 xmlXPathNewContext                               src/lib/libxml2/xpath.c
 xmlXPathFreeContext                              src/lib/libxml2/xpath.c
+xmlXPathEvalPredicate                            src/lib/libxml2/xpath.c
 xmlXPathFreeCompExpr                             src/lib/libxml2/xpath.c
 xmlXPathRegisterVariableLookup                   src/lib/libxml2/xpath.c
 xmlXPathDebugDumpCompExpr                        src/lib/libxml2/xpath.c
@@ -2179,6 +2198,7 @@ xmlXPathNodeSetAddUnique                         src/lib/libxml2/xpath.c
 xmlXPathNodeSetSort                              src/lib/libxml2/xpath.c
 xmlXPathRoot                                     src/lib/libxml2/xpath.c
 xmlXPathEvalExpr                                 src/lib/libxml2/xpath.c
+xmlXPathEvaluatePredicateResult                  src/lib/libxml2/xpath.c
 xmlXPathNodeSetDel                               src/lib/libxml2/xpath.c
 xmlXPathNodeSetRemove                            src/lib/libxml2/xpath.c
 xmlXPathWrapNodeSet                              src/lib/libxml2/xpath.c
@@ -2196,6 +2216,7 @@ xmlXPathNextPreceding                            src/lib/libxml2/xpath.c
 xmlXPathNextPrecedingSibling                     src/lib/libxml2/xpath.c
 xmlXPathNotFunction                              src/lib/libxml2/xpath.c
 xmlXPathFloorFunction                            src/lib/libxml2/xpath.c
+xmlXPathCeilingFunction                          src/lib/libxml2/xpath.c
 xmlXPtrNewRangePoints                            src/lib/libxml2/xpointer.c
 xmlXPtrNewRangePointNode                         src/lib/libxml2/xpointer.c
 xmlXPtrNewRangeNodePoint                         src/lib/libxml2/xpointer.c
