@@ -3,6 +3,7 @@
 #include "texture.h"
 #include "world.h"
 #include "vec.h"
+#include "light.h"          // lightDeactivate
 
 extern const char D_004636A0[];     // "water patches"
 
@@ -80,3 +81,29 @@ void worldAllocateWaterPatches(int n)
         waterInit();
     }
 }
+
+#ifdef NONMATCHING
+// 30/41 aligned, same size: only the first loop's pointer differs: retail forms (worldAnimation + 4) with a separate
+// addiu, keeps the 1 for routeEnable in v1 from before the pointer and counts in v1 afterwards; ours folds the 4 into the
+// symbol and uses v0 for the 1. Tried: pointer declared first, a `char one` local, indexed loop.
+// Forgets the animated parts, the route queue and the dynamic lights.
+void worldClear()
+{
+    WorldAnim *a = worldAnimation.slots;
+    routeClearStart = 0;
+    rqTail = 0;
+    rqHead = 0;
+    worldWaterRainTimer = 0;
+    routeEnable = 1;
+    for (int i = 63; i >= 0; i--) {
+        a->f24 = 0;
+        a->active = 0;
+        a++;
+    }
+    for (int i = 0; i < 16; i++) {
+        lightDeactivate((Light *)DynamicLightArray[i].light);
+        DynamicLightArray[i].f04 = 0;
+        DynamicLightArray[i].f00 = 0;
+    }
+}
+#endif

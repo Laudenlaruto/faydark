@@ -15,7 +15,37 @@ struct WaterPatch {
     char pad[0x12B0];
 };
 
-extern WaterPatch *waterPatch;      // the pool of water patches, allocated by worldAllocateWaterPatches
+// A slot of the world's animation table (0x30 bytes).
+struct WorldAnim {
+    char active;                // 0x00
+    char pad01[0x24 - 0x01];
+    int f24;                    // 0x24
+    char pad28[0x08];
+};
+
+struct WorldAnimTable {
+    int f00;
+    WorldAnim slots[64];
+};
+
+// A dynamic light: two words of bookkeeping, then the light itself (a Light, 0x3C bytes) at 0x08.
+struct DynamicLight {
+    int f00;
+    int f04;
+    char light[0x3C];
+};
+
+extern WorldAnimTable worldAnimation;
+extern DynamicLight DynamicLightArray[16];
+extern int routeClearStart;
+extern int rqHead;                      // the route request queue
+extern int rqTail;
+extern int worldWaterRainTimer;
+extern char routeEnable;
+
+void worldClear();
+
+extern WaterPatch *waterPatch;     // the pool of water patches, allocated by worldAllocateWaterPatches
 extern int nmWaterPatches;
 
 void waterInit();
