@@ -44,11 +44,25 @@ struct WorldPolyset {
 };
 
 // An entry of the world's second table (0x3C bytes).
+struct WaterPatch;
+
+// What an entry with bit 7 set points at: a water polyset.
+struct WorldEntryData {
+    int f00;
+    int f04;
+    WaterPatch *patch;              // 0x08: its water patch, which points back at it
+    char pad0C[0x04];
+    char waterBits[0x80];           // 0x10: set to 0xFF when the water is set up
+};
+
 struct WorldEntry {
-    char *data;                     // 0x00: bit 7 of flags: 0x80 bytes of it, at 0x10, are reset when the water is set up
-    char pad04[0x24 - 0x04];
-    int flags;                      // 0x24: bit 8 = flash
-    char pad28[0x3C - 0x28];
+    WorldEntryData *data;           // 0x00: only when bit 7 of flags is set
+    char pad04[0x20 - 0x04];
+    int textureOffset;              // 0x20: offset of the texture in its page
+    int flags;                      // 0x24: bit 7 = water, bit 8 = flash
+    char pad28[0x34 - 0x28];
+    short page;                     // 0x34: texture page, or 0
+    char pad36[0x3C - 0x36];
 };
 
 // The world, as far as the texture and door code read it.
@@ -69,9 +83,16 @@ struct _worldHeader {
     int lastPage;                   // 0x5C: the number of the last texture page
     char pad060[0x64 - 0x60];
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
-    char pad068[0x70 - 0x68];
+    char pad068[0x6C - 0x68];
+    _texture *f6C;                  // 0x6C: a texture of the world, freed with it
     int megatiled;                  // 0x70: non-zero for a world built from megatiles (random levels)
+    char pad074[0x7C - 0x74];
+    void *f7C;                      // 0x7C: allocated memory, freed with the world
 };
+
+extern char texturePageTable[0x9C40];   // slot in texturePageLoc of each texture page, or -1
+extern char *texturePageLoc[17];        // where each loaded page lives; the first nine slots belong to the level's own pages
+void texClearAlwaysLoadedPages();
 
 struct AlwaysLoadedPage {
     int page;                       // 0x00: texture page number

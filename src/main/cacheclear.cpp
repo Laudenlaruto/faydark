@@ -311,8 +311,6 @@ extern const char D_00463620[];     // "always loaded page"
 extern const char D_00484100[];     // "%s.tex"
 extern int nmAlwaysPages;
 extern AlwaysLoadedPage alwaysLoadedPage[];
-extern unsigned char texturePageTable[];
-extern char *texturePageLoc[];      // the first nine slots belong to the level's own pages
 extern _worldHeader *world;
 void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *page);
 

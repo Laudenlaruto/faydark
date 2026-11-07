@@ -4,6 +4,7 @@
 
 #include "item.h"
 #include "math3d.h"
+#include "texture.h"
 
 extern Matrix34 worldCameraMatrix;      // the camera's orientation; the view direction is the third column
 extern Point3 worldCameraPos;
@@ -12,7 +13,9 @@ extern Point3 worldViewCenter;          // 600 units ahead of the camera
 void worldSetViewCenter();
 
 struct WaterPatch {
-    char pad[0x12B0];
+    char pad[0x12A0];
+    WorldEntryData *owner;      // 0x12A0
+    char pad12A4[0x12B0 - 0x12A4];
 };
 
 // A slot of the world's animation table (0x30 bytes).
@@ -67,6 +70,9 @@ extern int worldWaterColor;
 int worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound);
 int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height);
 void worldSetWaterProperties(_texture *t);
+extern void *mt_dyndat;                 // megatile data, freed with the world
+extern void *mt_throwaway;
+void worldFreeWorld(_worldHeader *w);
 void worldClear();
 int getDynamicLightNumber(PolysetHeader *ps);
 

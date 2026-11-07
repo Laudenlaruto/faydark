@@ -69,6 +69,45 @@ void worldSetViewCenter()
 
 extern const float D_004800C0;      // the default water wavyness
 
+// Frees what the world holds on to: the textures of its entries, the water patches' links, the megatile data.
+void worldFreeWorld(_worldHeader *w)
+{
+    int i = 0;
+    if (w->numEntries > 0) {
+        do {
+            WorldEntry *e = &w->entries[i];
+            if (e->page != 0) {
+                int slot = texturePageTable[e->page];
+                if (slot != -1)
+                    textureFreeTexture((_texture *)(texturePageLoc[slot] + e->textureOffset));
+            }
+            if (e->flags & 0x80) {
+                WorldEntryData *d = e->data;
+                if (d->patch) {
+                    d->patch->owner = 0;
+                    d->patch = 0;
+                }
+            }
+            i++;
+        } while (i < w->numEntries);
+    }
+    if (w->f6C)
+        textureFreeTexture(w->f6C);
+    if (w->f7C) {
+        memFree(w->f7C);
+        w->f7C = 0;
+    }
+    if (mt_dyndat) {
+        memFree(mt_dyndat);
+        mt_dyndat = 0;
+    }
+    if (mt_throwaway) {
+        memFree(mt_throwaway);
+        mt_throwaway = 0;
+    }
+    texClearAlwaysLoadedPages();
+}
+
 #ifdef NONMATCHING
 // 51/52 aligned: retail adds the entry address as `offset + entries` (the strength-reduced offset register first), ours as
 // `entries + offset`. FAKEMATCH: `(WorldEntry *)(i * sizeof(WorldEntry) + (int)world->entries)` matches exactly, but it is
@@ -88,7 +127,7 @@ void worldSetWaterProperties(_texture *t)
         for (int i = 0; i < world->numEntries; i++) {
             WorldEntry *e = &world->entries[i];
             if (e->flags & 0x80)
-                memset(e->data + 0x10, 0xFF, 0x80);
+                memset(e->data->waterBits, 0xFF, 0x80);
         }
     }
 }
