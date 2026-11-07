@@ -226,6 +226,84 @@ void worldPlotRouteProcess(int)
 }
 #endif
 
+extern "C" float tanf(float x);
+extern const float D_00480040;      // degrees to radians
+extern const float D_00480044;
+extern const float D_00480048;      // degrees to radians for the clip frustum
+extern float worldScrz;             // distance of the screen plane
+extern Point3 viewFrustum[6];       // the side planes' normals (x, y, z), unit length: left, right, top, bottom, near, far
+extern Point3 clipViewFrustum[6];
+
+#ifdef NONMATCHING
+// 136 instructions, same size (0x238), 117/136 aligned: both normalising loops are retail's; the 18 plane stores come out
+// in another order (retail: 0x38, 0x18, 0x2C, 0x14, 0x1C, 0x20, 0x24, 0x28, 0x0, ...; ours moves 0xC and 0x14 up), so the
+// register assignment of the constants follows. src/perm/worldSetFrustum__Fffff.cpp steers the farm over the store order.
+// Sets the view volumes: fov (degrees) gives the screen distance and, with the aspect factors, the side planes of the view
+// frustum (extended by one degree) and of the clip frustum (clipFov).
+void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
+{
+    float k = D_00480040;
+    worldScrz = D_00480044 / tanf(fov * k * 0.5f);
+    float t = tanf((fov + 1.0f) * k * 0.5f);
+    float ty = t * aspectY;
+    float tx = t * aspectX;
+    viewFrustum[4].z = -1.0f;
+    viewFrustum[2].x = 0.0f;
+    viewFrustum[3].z = ty;
+    viewFrustum[1].z = tx;
+    viewFrustum[2].y = 1.0f;
+    viewFrustum[2].z = ty;
+    viewFrustum[3].x = 0.0f;
+    viewFrustum[3].y = -1.0f;
+    viewFrustum[0].x = 1.0f;
+    viewFrustum[0].y = 0.0f;
+    viewFrustum[0].z = tx;
+    viewFrustum[1].x = -1.0f;
+    viewFrustum[1].y = 0.0f;
+    viewFrustum[4].x = 0.0f;
+    viewFrustum[4].y = 0.0f;
+    viewFrustum[5].x = 0.0f;
+    viewFrustum[5].y = 0.0f;
+    viewFrustum[5].z = 1.0f;
+    Point3 *p = viewFrustum;
+    for (int n = 5; n >= 0; n--) {
+        float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
+        p->x *= inv;
+        p->y *= inv;
+        p->z *= inv;
+        p++;
+    }
+    float t2 = tanf(clipFov * D_00480048 * 0.5f);
+    float tx2 = t2 * aspectX;
+    clipViewFrustum[2].x = 0.0f;
+    clipViewFrustum[4].z = -1.0f;
+    clipViewFrustum[1].z = tx2;
+    clipViewFrustum[2].y = 1.0f;
+    clipViewFrustum[2].z = t2;
+    clipViewFrustum[3].x = 0.0f;
+    clipViewFrustum[3].y = -1.0f;
+    clipViewFrustum[3].z = t2;
+    clipViewFrustum[0].x = 1.0f;
+    clipViewFrustum[0].y = 0.0f;
+    clipViewFrustum[0].z = tx2;
+    clipViewFrustum[1].x = -1.0f;
+    clipViewFrustum[1].y = 0.0f;
+    clipViewFrustum[4].x = 0.0f;
+    clipViewFrustum[4].y = 0.0f;
+    clipViewFrustum[5].x = 0.0f;
+    clipViewFrustum[5].y = 0.0f;
+    clipViewFrustum[5].z = 1.0f;
+    p = clipViewFrustum;
+    for (int n = 5; n >= 0; n--) {
+        float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
+        p->x *= inv;
+        p->y *= inv;
+        p->z *= inv;
+        p++;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // 44/77 aligned, 0x134 vs 0x12c: same branch layout and expressions as retail (the (char)(sign ^ 1) index shape comes out
 // right); retail's sign pointer starts two bytes into the table and is addressed -2/-1/0 (the upstream C forces it with
