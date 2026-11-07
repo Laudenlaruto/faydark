@@ -124,6 +124,8 @@ def apply_match(src: Path, mangled: str, pretty: str, body: str, summary: str) -
     head, tail = text[start:m.start()], text[end_def:endif]
     if any(l.strip() and not l.strip().startswith(("//", "#ifdef")) for l in head.splitlines()) or tail.strip():
         return "the NONMATCHING block holds more than this function"
+    if tree_dirty():
+        return "the tree has edits the farm did not make"
     new_text = text[:start] + f"// Matched by the permuter farm ({summary}).\n" + body + text[endif + len("#endif"):]
     listing = ROOT / "config" / "decompiled.txt"
     old_listing = listing.read_text()
@@ -144,7 +146,8 @@ def apply_match(src: Path, mangled: str, pretty: str, body: str, summary: str) -
         undo("the full build does not match with it")
         subprocess.run(f"{PY} configure.py --split > build/configure.log 2>&1", shell=True, cwd=ROOT)
         return "the full build does not match with it"
-    subprocess.run(["git", "add", "src", "config"], cwd=ROOT)
+    # stage only what this function changed: the file, the listing, and the yaml configure regenerates
+    subprocess.run(["git", "add", "--", str(src), "config/decompiled.txt", "config/SLUS_205.65.yaml"], cwd=ROOT)
     msg = (f"Decompile {pretty} (permuter farm)\n\nThe permuter's match reduced to its minimal change "
            f"(tools/minimize_perm.py), verified with the full build.\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
     c = subprocess.run(["git", "commit", "-q", "-m", msg], cwd=ROOT, capture_output=True, text=True)
@@ -167,6 +170,14 @@ def regalloc_verdict(src: Path, mangled: str, aligned: int, total: int) -> dict:
     verdict = "exact" if res["match"] else "partial" if b[0] * total > aligned * b[1] else "none"
     return {"verdict": verdict, "best": res["best"], "explanation": res["explanation"],
             "register_changes": res["register_changes"]}
+
+
+def tree_dirty() -> bool:
+    """src/ or config/ has uncommitted changes (someone working by hand, or an agent's
+    leftovers): the farm then neither applies nor commits anything."""
+    r = subprocess.run(["git", "status", "--porcelain", "--", "src", "config"], cwd=ROOT,
+                       capture_output=True, text=True)
+    return bool(r.stdout.strip())
 
 
 def agent_running() -> bool:
@@ -542,6 +553,9 @@ def main():
             break
         if agent_running() or agent_could_start():
             print("the agent is starting (or could): stopping", flush=True)
+            break
+        if (ROOT / "build" / ".farm.pause").exists():
+            print("paused (build/.farm.pause): stopping", flush=True)
             break
         h = item["hash"]
         ra = None

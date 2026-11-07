@@ -11,6 +11,8 @@ LOCK="$ROOT/build/.farm.lock"
 [ -e build/.farm.pause ] && exit 0
 if [ -e build/.agent.lock ] && kill -0 "$(cat build/.agent.lock)" 2>/dev/null; then exit 0; fi
 if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
+# someone (you, or an agent's leftovers) has uncommitted work in the tree: stay out of it
+[ -n "$(git status --porcelain -- src config)" ] && exit 0
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 mkdir -p build/permute-farm
@@ -20,12 +22,21 @@ docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" --user 
   -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
   -v "$ROOT:$ROOT" -w "$ROOT" faydark-worker \
   .venv/bin/python tools/worker/permute_farm.py --budget 50 --per-function 10 -j 16 >> build/permute-farm/farm.log 2>&1
-# a round interrupted while applying a match could leave edits: the agent never has
-# work in progress while the farm runs (its leftovers are committed or saved as a
-# patch when its run ends), so put the tree back
-if [ -n "$(git status --porcelain -- src config)" ]; then
-  git checkout -q -- src config && git clean -fdq -- src
-  echo "$(date) discarded uncommitted farm edits" >> build/permute-farm/farm.log
+# a round interrupted while applying a match can leave its edit behind. The round
+# started on a clean tree, but someone may have started editing since (touching
+# build/.farm.pause stops the round between functions): then save the changes as a
+# patch and leave the tree alone. Untracked files are never removed: the farm only
+# edits tracked ones.
+if [ -n "$(git status --porcelain -uno -- src config)" ]; then
+  if [ -e build/.farm.pause ]; then
+    PATCH="build/permute-farm/leftover-$(date +%Y%m%d-%H%M%S).patch"
+    git diff -- src config > "$PATCH"
+    echo "$(date) paused with uncommitted edits: saved $PATCH, tree left as is" >> build/permute-farm/farm.log
+    exit 0
+  fi
+  git diff -- src config > "build/permute-farm/discarded-$(date +%Y%m%d-%H%M%S).patch"
+  git checkout -q -- src config
+  echo "$(date) put back uncommitted edits (saved as a patch in build/permute-farm)" >> build/permute-farm/farm.log
 fi
 # push what the round committed
 if [ -n "$(git log --oneline @{u}..HEAD 2>/dev/null)" ]; then
