@@ -57,7 +57,12 @@ struct _worldHeader {
     char pad004[0x20 - 0x04];
     WorldPolyset *polysets;         // 0x20
     WorldEntry *entries;            // 0x24
-    char pad028[0x50 - 0x28];
+    int pathX;                      // 0x28: origin of the route grid, in cells
+    int pathY;                      // 0x2C
+    int pathWidth;                  // 0x30: cells per row
+    char pad034[0x04];
+    int *pathCells;                 // 0x38: one int per cell, the low 16 bits are flags, the high 16 the number of users
+    char pad03C[0x50 - 0x3C];
     int numDoors;                   // 0x50
     WorldDoor *doors;               // 0x54
     int firstPage;                  // 0x58: the number of the first texture page

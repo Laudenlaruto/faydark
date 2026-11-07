@@ -141,6 +141,51 @@ int getSegmentBlocks(_worldHeader *w, int x, int y)
 }
 #endif
 
+extern const float D_004800AC;      // route grid cells per world unit
+extern const float D_004800B0;      // worldAddToPaths reads its own copy of the constant
+
+// Takes one use off the route grid cells under a circle of radius t (plus a margin).
+void worldRemoveFromPaths(_worldHeader *w, Point3 p, float t)
+{
+    int wd = w->pathWidth;
+    float s = D_004800AC;
+    int x0 = (int)((p.x - (t + 5.0f)) * s + 1.0f) - w->pathX;
+    int x1 = (int)((p.x + t + 5.0f) * s + 1.0f) - w->pathX;
+    int y1 = (int)((p.y + t + 5.0f) * s + 1.0f) - w->pathY;
+    int y0 = (int)((p.y - (t + 5.0f)) * s + 1.0f) - w->pathY;
+    for (int x = x0; x < x1; x++) {
+        for (int y = y0; y < y1; y++) {
+            int *cell = &w->pathCells[x + y * wd];
+            int v = *cell;
+            int users = v >> 16;
+            if (users > 0)
+                users = (short)(users - 1);
+            *cell = (v & 0xFFFF) | (users << 16);
+        }
+    }
+}
+
+// Marks the route grid cells under a circle of radius t (plus a margin) as used once more (at most 16 users per cell).
+void worldAddToPaths(_worldHeader *w, Point3 p, float t)
+{
+    int wd = w->pathWidth;
+    float s = D_004800B0;
+    int x0 = (int)((p.x - (t + 5.0f)) * s + 1.0f) - w->pathX;
+    int x1 = (int)((p.x + t + 5.0f) * s + 1.0f) - w->pathX;
+    int y1 = (int)((p.y + t + 5.0f) * s + 1.0f) - w->pathY;
+    int y0 = (int)((p.y - (t + 5.0f)) * s + 1.0f) - w->pathY;
+    for (int x = x0; x < x1; x++) {
+        for (int y = y0; y < y1; y++) {
+            int *cell = &w->pathCells[x + y * wd];
+            int v = *cell;
+            int users = v >> 16;
+            if (users < 16)
+                users = (short)(users + 1);
+            *cell = (v & 0xFFFF) | (users << 16);
+        }
+    }
+}
+
 extern const float D_004800C8;      // horizontal squash of the screen projection
 
 // Projects a world position to the 640 x 480 screen: out = (x, y, depth) in camera space, then pixels.
