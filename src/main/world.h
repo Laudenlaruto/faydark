@@ -53,6 +53,8 @@ extern int worldWaterBumpTimer;
 extern int worldWaterAlpha;
 extern int worldWaterColor;
 
+int worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound);
+int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height);
 void worldSetWaterProperties(_texture *t);
 void worldClear();
 int getDynamicLightNumber(PolysetHeader *ps);

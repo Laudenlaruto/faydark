@@ -1313,3 +1313,4 @@ worldWorldToScreen__FP6Point3T0 src/main/worldinitworld.cpp
 getDynamicLightNumber__FP13PolysetHeader src/main/worldinitworld.cpp
 worldAddToPaths__FP12_worldHeaderG6Point3f src/main/worldinitworld.cpp
 worldRemoveFromPaths__FP12_worldHeaderG6Point3f src/main/worldinitworld.cpp
+worldCheckForWater__FP12_worldHeaderG6Point3fPf src/main/worldinitworld.cpp

@@ -94,6 +94,19 @@ void worldSetWaterProperties(_texture *t)
 }
 #endif
 
+// Whether there is water within radius of pos (from the floor up to 60 units above): the height of the first patch is
+// stored in *height when asked for.
+int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height)
+{
+    PolysetHeader *found[4];
+    Point3 min(pos.x - radius - 1.0f, pos.y - radius - 1.0f, pos.z - 1.0f);
+    Point3 max(pos.x + radius + 1.0f, pos.y + radius + 1.0f, pos.z + 60.0f);
+    worldFindWaterPatches(w, min, max, found, 2);
+    if (height && found[0])
+        *height = found[0]->box.min.z;
+    return found[0] != 0;
+}
+
 extern int drawFrameNm;
 
 // The number of the dynamic light slot (of 16) the polyset uses: a polyset keeps its slot while nobody takes it; otherwise
