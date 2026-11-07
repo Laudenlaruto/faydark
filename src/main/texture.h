@@ -57,7 +57,9 @@ struct WorldEntryData {
 
 struct WorldEntry {
     WorldEntryData *data;           // 0x00: only when bit 7 of flags is set
-    char pad04[0x20 - 0x04];
+    char pad04[0x08 - 0x04];
+    float minX, minY, minZ;         // 0x08: bounding box
+    float maxX, maxY, maxZ;         // 0x14
     int textureOffset;              // 0x20: offset of the texture in its page
     int flags;                      // 0x24: bit 7 = water, bit 8 = flash
     char pad28[0x34 - 0x28];

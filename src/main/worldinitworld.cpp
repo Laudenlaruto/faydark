@@ -234,6 +234,49 @@ extern float worldScrz;             // distance of the screen plane
 extern Point3 viewFrustum[6];       // the side planes' normals (x, y, z), unit length: left, right, top, bottom, near, far
 extern Point3 clipViewFrustum[6];
 
+extern const float D_00480004;      // lower than any coordinate
+extern const float D_00480008;      // higher than any coordinate
+
+#ifdef NONMATCHING
+// 69/121 aligned, same size (0x1e4): the loop and the final copies are retail's; the float registers are numbered the other
+// way round (retail min.x in f4, ours f2) and the zero stores for a negative door come out y before z (the chained
+// assignment is what makes retail load the 0.0 into a register at all; a plain store of 0.0f gives `sw zero`).
+// Box around the entries of a door, pulled in by 48 units on every side; both corners are zero for a negative door.
+void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 *outMax)
+{
+    if (door < 0) {
+        outMin->x = outMin->z = outMin->y = 0.0f;
+        outMax->x = outMax->z = outMax->y = 0.0f;
+        return;
+    }
+    Point3 min(D_00480008, D_00480008, D_00480008);
+    Point3 max(D_00480004, D_00480004, D_00480004);
+    for (int i = 0; i < w->doors[door].count; i++) {
+        WorldEntry *e = &w->entries[w->doors[door].first + i];
+        if (e->minX < min.x)
+            min.x = e->minX;
+        if (e->minY < min.y)
+            min.y = e->minY;
+        if (e->minZ < min.z)
+            min.z = e->minZ;
+        if (max.x < e->maxX)
+            max.x = e->maxX;
+        if (max.y < e->maxY)
+            max.y = e->maxY;
+        if (max.z < e->maxZ)
+            max.z = e->maxZ;
+    }
+    min.x += 48.0f;
+    min.y += 48.0f;
+    min.z += 48.0f;
+    max.x -= 48.0f;
+    max.y -= 48.0f;
+    max.z -= 48.0f;
+    *outMin = min;
+    *outMax = max;
+}
+#endif
+
 #ifdef NONMATCHING
 // 136 instructions, same size (0x238), 117/136 aligned: both normalising loops are retail's; the 18 plane stores come out
 // in another order (retail: 0x38, 0x18, 0x2C, 0x14, 0x1C, 0x20, 0x24, 0x28, 0x0, ...; ours moves 0xC and 0x14 up), so the
