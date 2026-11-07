@@ -29,9 +29,10 @@ struct WorldAnimTable {
 };
 
 // A dynamic light: two words of bookkeeping, then the light itself (a Light, 0x3C bytes) at 0x08.
+struct PolysetHeader;
 struct DynamicLight {
-    int f00;
-    int f04;
+    int lastUsed;               // 0x00: drawFrameNm when the slot was last asked for
+    PolysetHeader *owner;       // 0x04: the polyset using the slot
     char light[0x3C];
 };
 
@@ -44,6 +45,7 @@ extern int worldWaterRainTimer;
 extern char routeEnable;
 
 void worldClear();
+int getDynamicLightNumber(PolysetHeader *ps);
 
 extern WaterPatch *waterPatch;     // the pool of water patches, allocated by worldAllocateWaterPatches
 extern int nmWaterPatches;

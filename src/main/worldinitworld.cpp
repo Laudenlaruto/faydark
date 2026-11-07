@@ -67,6 +67,53 @@ void worldSetViewCenter()
     worldViewCenter = worldCameraPos + Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 600.0f;
 }
 
+extern int drawFrameNm;
+
+// The number of the dynamic light slot (of 16) the polyset uses: a polyset keeps its slot while nobody takes it; otherwise
+// it takes the slot unused the longest.
+int getDynamicLightNumber(PolysetHeader *ps)
+{
+    int slot = (ps->dynLight & 0x7FFFFFFF) - 1;
+    if ((unsigned)slot >= 16) {
+        int oldest = drawFrameNm;
+        slot = 0;
+        for (int i = 0; i < 16; i++) {
+            if (DynamicLightArray[i].lastUsed < oldest) {
+                oldest = DynamicLightArray[i].lastUsed;
+                slot = i;
+            }
+        }
+        PolysetHeader *prev = DynamicLightArray[slot].owner;
+        if (prev)
+            prev->dynLight &= 0x80000000;
+        DynamicLightArray[slot].owner = ps;
+        ps->dynLight = (ps->dynLight & 0x80000000) | (slot + 1);
+    }
+    DynamicLightArray[slot].lastUsed = drawFrameNm;
+    return slot;
+}
+
+extern short texmapstart;          // first cell of the level's grid of texture pages
+extern short texmapend;
+extern short texmap[0xC80];         // texture page of each grid cell (100 cells per row)
+
+#ifdef NONMATCHING
+// 24/45 aligned, 0xb0 vs 0xb4: retail copies the world pointer into a3 up front (a0 becomes a temporary) and shares one
+// `return 0` for the grid test; the single-result form is worse (16/45); permuter 2 minutes without gain.
+// How many 128 KB blocks the texture page of the grid cell (x, y) takes; 0 outside the grid or the level's pages.
+int getSegmentBlocks(_worldHeader *w, int x, int y)
+{
+    int cell = y * 100 + x;
+    if (cell < texmapstart || cell > texmapend)
+        return 0;
+    int first = w->firstPage;
+    int page = texmap[cell - texmapstart];
+    if (page < first || page > w->lastPage)
+        return 0;
+    return (w->pages[page - first].size + 0x1FFFF) / 0x20000;
+}
+#endif
+
 extern const float D_004800C8;      // horizontal squash of the screen projection
 
 // Projects a world position to the 640 x 480 screen: out = (x, y, depth) in camera space, then pixels.
@@ -112,8 +159,8 @@ void worldClear()
     }
     for (int i = 0; i < 16; i++) {
         lightDeactivate((Light *)DynamicLightArray[i].light);
-        DynamicLightArray[i].f04 = 0;
-        DynamicLightArray[i].f00 = 0;
+        DynamicLightArray[i].owner = 0;
+        DynamicLightArray[i].lastUsed = 0;
     }
 }
 #endif

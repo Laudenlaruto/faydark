@@ -48,7 +48,8 @@ struct Box {
 
 // The part of a world polyset header that lightSetupForWorld reads.
 struct PolysetHeader {
-    char pad00[0x08];
+    char pad00[0x04];
+    unsigned dynLight;          // 0x04: bit 31 = flag, low bits = number of its dynamic light slot + 1 (0 = none)
     Box box;                    // 0x08: bounding box
     unsigned flags;             // 0x20
     unsigned lightFlags;        // 0x24: bit 0 = lights are directional (use the matrix below)

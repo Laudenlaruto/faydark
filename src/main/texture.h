@@ -59,7 +59,8 @@ struct _worldHeader {
     int numDoors;                   // 0x50
     WorldDoor *doors;               // 0x54
     int firstPage;                  // 0x58: the number of the first texture page
-    char pad05C[0x64 - 0x5C];
+    int lastPage;                   // 0x5C: the number of the last texture page
+    char pad060[0x64 - 0x60];
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
     char pad068[0x70 - 0x68];
     int megatiled;                  // 0x70: non-zero for a world built from megatiles (random levels)
