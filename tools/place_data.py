@@ -71,8 +71,14 @@ def placements(obj_path: Path, func: str, retail: Retail):
     for rs in sections:
         if not isinstance(rs, RelocationSection) or sections[rs["sh_info"]] is not text:
             continue
-        pending_hi = {}
-        for r in rs.iter_relocations():
+        # A LO16 goes with the nearest HI16 of the same symbol before it in the code. The assembler can write
+        # the records out of order (a lui moved up by scheduling comes after the LO16s: xmlXPathAddValues).
+        his = defaultdict(list)
+        relocs = list(rs.iter_relocations())
+        for r in relocs:
+            if r["r_info_type"] == R_MIPS_HI16:
+                his[r["r_info_sym"]].append(r["r_offset"])
+        for r in relocs:
             sym = symtab.get_symbol(r["r_info_sym"])
             if not isinstance(sym["st_shndx"], int):
                 continue
@@ -81,10 +87,9 @@ def placements(obj_path: Path, func: str, retail: Retail):
             if name.startswith(SKIP) or not (target_sec["sh_flags"] & 2):
                 continue
             t, off = r["r_info_type"], r["r_offset"]
-            if t == R_MIPS_HI16:
-                pending_hi[r["r_info_sym"]] = off
-            elif t == R_MIPS_LO16 and r["r_info_sym"] in pending_hi:
-                hoff = pending_hi[r["r_info_sym"]]
+            if t == R_MIPS_LO16 and his.get(r["r_info_sym"]):
+                before = [h for h in his[r["r_info_sym"]] if h < off]
+                hoff = max(before) if before else min(his[r["r_info_sym"]])
                 inner = sym["st_value"] + ((word(hoff) & 0xFFFF) << 16) + sext16(word(off))
                 real = ((retail.word(fbase + hoff) & 0xFFFF) << 16) + sext16(retail.word(fbase + off))
                 votes[name][real - inner] += 1

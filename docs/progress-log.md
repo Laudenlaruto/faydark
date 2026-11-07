@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive, later): libxml2 797 of 885 (+32 KB, 15.1%)
+- xpath.c: retail passes `__LINE__` values 34 lower from the first error call on (line 2680); one marked `#line`
+  directive gives that numbering (83 -> 119 of its functions).
+- tools/place_data.py pairs a LO16 with the nearest HI16 of its symbol before it in the code, not the last one in
+  the relocation table: the assembler can write the records out of order when scheduling moves a `lui` up
+  (strings placed 0x50000 off in xmlXPathAddValues).
+
 ## 2026-11-07 (interactive): libxml2 2.3.6 from its original source, 761 of 885 functions (+338 KB, 5.4% -> 14.3%)
 - The game's libxml2 (xmlCheckVersion: 20306) builds from the original 2.3.6 sources with hand-written config.h/
   xmlversion.h (read off what retail calls: no zlib, no snprintf, isnan only...), the zlib stand-in headers

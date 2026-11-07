@@ -3,7 +3,7 @@
 The game links libxml2 2.3.6 (`xmlCheckVersion` compares with 20306) in the `.srs` code
 region: 885 functions from 20 of its source files (no nanoftp, nanohttp, xlink or trio).
 These are the original sources compiled the way the game's developers built them, not
-decompiled code. 761 functions match (`config/decompiled.txt`).
+decompiled code. 797 functions match (`config/decompiled.txt`).
 
 - **Source:** `libxml2-2.3.6.tar.gz` from https://download.gnome.org/sources/libxml2/2.3/
   (1,218,303 bytes, sha256 `634663bb53c46ca3fde80bcfbbbc9b083eff14f6f41397e7c142002d2929acff`,
@@ -27,8 +27,13 @@ decompiled code. 761 functions match (`config/decompiled.txt`).
   error messages) is part of the retail data, and the path changes what the compiler
   allocates, which decides some functions' code.
 - `config/extra.ld` names xmlmemory.c's static `block` (retail: `block_011B1E08`).
+- `xpath.c`: one marked `#line` directive. The game's copy had 34 lines fewer above
+  `xmlXPathCompareNodeSetValue`: every `__LINE__` its error calls pass is 34 lower in retail.
 
-Not matching yet: 124 functions (about 108 KB), among them the two static `areBlanks`
+Not matching yet: 88 functions (about 74 KB), among them the two static `areBlanks`
 (parser.c and HTMLparser.c), whose name the retail symbol table only has with an address.
+Most of the rest are in xpath.c: strings 8 bytes off from retail (a different layout of
+some function's string data), one call-scheduling detail (`dpadd` without its delay slot
+filled), and `xmlXPathEqualNodeSetFloat`, which retail inlines into xmlXPathEqualValues.
 
 Do not edit these files to change the code they compile to.

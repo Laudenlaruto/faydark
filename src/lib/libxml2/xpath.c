@@ -2635,6 +2635,8 @@ xmlXPathCompareNodeSets(int inf, int strict,
     return(0);
 }
 
+/* Faydark: the game copy of xpath.c had 34 lines fewer above here (__LINE__ in its error calls) */
+#line 2604
 /**
  * xmlXPathCompareNodeSetValue:
  * @ctxt:  the XPath Parser context
