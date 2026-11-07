@@ -348,16 +348,20 @@ void worldRunWaterTask()
         worldRunWater(world);
 }
 
-#ifdef NONMATCHING
-// store order: GCC emits the nmAlwaysPages store before `loaded`, retail after (9/11 identical)
-void texAddAlwaysLoadedPage(int page)
-{
+// Matched by the permuter farm (6 changed lines from the draft).
+void texAddAlwaysLoadedPage(int page) {
     int n = nmAlwaysPages;
+    int new_var;
     nmAlwaysPages = n + 1;
-    alwaysLoadedPage[n].page = page;
-    alwaysLoadedPage[n].loaded = 0;
+    alwaysLoadedPage[n] . page = page;
+    alwaysLoadedPage[n] . loaded = 0;
+    new_var = 0;
+    do {
+    }
+    while (new_var);
+    nmAlwaysPages = n + 1;
 }
-#endif
+
 
 void engineClear()
 {

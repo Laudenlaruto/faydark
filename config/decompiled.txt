@@ -2266,3 +2266,4 @@ xmlXPtrLocationSetRemove                         src/lib/libxml2/xpointer.c
 xmlXPtrAdvanceNode                               src/lib/libxml2/xpointer.c
 xmlXPtrHereFunction                              src/lib/libxml2/xpointer.c
 xmlXPtrOriginFunction                            src/lib/libxml2/xpointer.c
+texAddAlwaysLoadedPage__Fi                    src/main/stubs10.cpp
