@@ -167,7 +167,9 @@ def main():
 
     n.rule("as", "$as $asflags -o $out $in", description="AS $in")
     n.rule("eecc", f"EE_CFLAGS='{CFLAGS}' $python tools/eecc.py $in $outdir", description="EECC $in")
-    n.rule("place", "$python tools/place_data.py $pairs > $out", description="PLACE data of decompiled functions")
+    # the pairs go through a response file: one shell argument is limited to 128 KB
+    n.rule("place", "$python tools/place_data.py @$out.rsp > $out", rspfile="$out.rsp", rspfile_content="$pairs",
+           description="PLACE data of decompiled functions")
     n.rule("ld", "$ld $ldflags -T build/data_place.ld -T linker_scripts/jtbl_labels.ld -T $ldscript "
                  "-T linker_scripts/undefined_syms_auto.txt -T linker_scripts/undefined_funcs_auto.txt "
                  "-T config/extra.ld -Map $mapfile -o $out", description="LD $out")

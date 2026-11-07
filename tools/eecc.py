@@ -84,9 +84,11 @@ SECTION = r"\s*(\.rdata|\.sdata|\.data|\.section\s+\.(rodata|sdata|data|lit[48])
 
 
 def move_literals(chunks):
-    """A literal GCC emitted ahead of one function but that only another uses (gzdopen's "<fd:%d>", put
-    before check_header) goes with the function that uses it: tools/place_data.py places a chunk's data by
-    that chunk's own references, so it would otherwise not be linked at all."""
+    """Each function gets its own copy of the literals it uses. GCC emits a literal once, ahead of the first
+    function that uses it (or, gzdopen's "<fd:%d>", ahead of another one), but a function's chunk is linked
+    only if it is decompiled, and tools/place_data.py places a chunk's data by that chunk's own references:
+    a shared literal must be in every chunk that uses it. Each copy gets a section of its own (placed by itself,
+    at the same retail address as the others); the chunk that has it keeps it where it is."""
     defs = {}
     for ci, (_, body) in enumerate(chunks):
         for line in body:
@@ -97,7 +99,7 @@ def move_literals(chunks):
         use = re.compile(rf"{re.escape(lab)}\b")
         users = [cj for cj, (_, b) in enumerate(chunks)
                  if any(use.search(l) and not l.strip().startswith(lab + ":") for l in b)]
-        if ci in users or len(users) != 1:
+        if users == [ci] or not users:
             continue
         body = chunks[ci][1]
         i = next(k for k, l in enumerate(body) if l.strip() == lab + ":")
@@ -109,11 +111,16 @@ def move_literals(chunks):
                                            body[end]):
             end += 1
         section = next((l for l in reversed(body[:start]) if re.match(SECTION, l)), "\t.rdata")
-        block = [section] + body[start:end]
-        del body[start:end]
-        target = chunks[users[0]][1]
-        k = next(k for k, l in enumerate(target) if re.match(r"\s*\.section\s+\.text\.", l))
-        target[k:k] = block
+        kind = "sdata" if "sdata" in section else "data" if re.match(r"\s*\.(data|section\s+\.data)", section) else "rodata"
+        # a section of its own, so that it is placed by itself (the owner's sections keep their retail layout)
+        flags = '"a"' if kind == "rodata" else '"aw"'
+        block = [f"\t.section .{kind}.{lab.lstrip('$')},{flags},@progbits"] + body[start:end]
+        for cj in users:
+            if cj == ci:
+                continue
+            target = chunks[cj][1]
+            k = next(k for k, l in enumerate(target) if re.match(r"\s*\.section\s+\.text\.", l))
+            target[k:k] = block
 
 
 def split_functions(asm: str, stem: str):
@@ -166,7 +173,7 @@ def split_functions(asm: str, stem: str):
         # debug info (-g: stabs in .mdebug) is not linked, and its lines name other chunks' symbols; what -g
         # changes in the code itself (register allocation, scheduling: src/lib/zlib) stays
         text = re.sub(r"(?m)^\s*\.stab[snd]\b.*\n", "", text)
-        globls = {name} | set(re.findall(rf"^(__lc_{stem}_\d+):", text, re.M))
+        globls = {name}  # literals are local: every chunk has its own copies (move_literals)
         head = ("\n".join(preamble) + "\n" + "\n".join(externs) + "\n"
                 + "".join(f"\t.globl\t{g}\n" for g in sorted(globls)))
         out.append((name, head + text + "\n"))
@@ -201,8 +208,41 @@ def file_flags(src: Path) -> list[str]:
     return flags
 
 
-def ee_run(cmd: list[str]):
-    return subprocess.run([str(ROOT / "tools" / "ee-run"), *cmd], capture_output=True, text=True, cwd=ROOT)
+def ee_run(cmd: list[str], cwd: Path = ROOT):
+    env = dict(os.environ, PWD=str(cwd))  # tools/ee-run gives docker -w "$PWD"
+    return subprocess.run([str(ROOT / "tools" / "ee-run"), *cmd], capture_output=True, text=True, cwd=cwd, env=env)
+
+
+def source_path(src: Path, cflags: list[str]):
+    """(flags, directory to compile in, name to give the compiler) for a `--source-path=<prefix>` in the flags
+    (config/cflags.txt): the file is compiled as <prefix><file name>, from a directory where that path leads
+    to it, so __FILE__ is the original build's ("../ui/libxml/encoding.c" in the game's libxml2) and so is what
+    the compiler allocates for the name. Relative -I/-include paths are made absolute."""
+    prefixes = [f.split("=", 1)[1] for f in cflags if f.startswith("--source-path=")]
+    flags = [f for f in cflags if not f.startswith("--source-path=")]
+    if not prefixes:
+        return flags, ROOT, str(src)
+    prefix = prefixes[-1]
+    base = ROOT / "build" / "source-path" / re.sub(r"\W", "_", prefix)
+    cwd = base / "cc"
+    link = Path(os.path.normpath(cwd / prefix))
+    want = (ROOT / src).resolve().parent if not src.is_absolute() else src.resolve().parent
+    cwd.mkdir(parents=True, exist_ok=True)
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if not (link.is_symlink() and Path(os.readlink(link)) == want):
+        tmp = link.with_name(f"{link.name}.{os.getpid()}")
+        tmp.symlink_to(want)
+        os.replace(tmp, link)  # atomic: parallel compiles of the same directory agree
+    out, absolute = [], False
+    for f in flags:
+        if absolute and not Path(f).is_absolute():
+            f, absolute = str(ROOT / f), False
+        elif f == "-include":
+            absolute = True
+        elif f.startswith("-I") and not Path(f[2:]).is_absolute():
+            f = "-I" + str(ROOT / f[2:])
+        out.append(f)
+    return out, cwd, prefix + src.name
 
 
 def main():
@@ -219,7 +259,8 @@ def main():
     stem = re.sub(r"\W", "_", src.stem)
 
     s_file = outdir / f"{stem}.full.s"
-    r = ee_run([str(GCC), *cflags, "-ffunction-sections", "-S", str(src), "-o", str(s_file)])
+    cflags, cwd, name = source_path(src, cflags)
+    r = ee_run([str(GCC), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         sys.exit(r.returncode)

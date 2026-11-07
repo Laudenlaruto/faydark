@@ -120,7 +120,7 @@ def check_text(text: str, label: str = "") -> list[str]:
     return found
 
 
-VENDORED = ["src/lib/zlib"]  # unmodified upstream library sources (see their README.md)
+VENDORED = ["src/lib/zlib", "src/lib/libxml2"]  # unmodified upstream library sources (see their README.md)
 
 
 def main():

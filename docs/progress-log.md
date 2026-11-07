@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive): libxml2 2.3.6 from its original source, 761 of 885 functions (+338 KB, 5.4% -> 14.3%)
+- The game's libxml2 (xmlCheckVersion: 20306) builds from the original 2.3.6 sources with hand-written config.h/
+  xmlversion.h (read off what retail calls: no zlib, no snprintf, isnan only...), the zlib stand-in headers
+  extended (newlib's stdio streams and ctype), the zlib flags, and its original path: compiled as
+  `../ui/libxml/<file>.c` (`--source-path`), which `__FILE__` and the compiler's memory layout depend on.
+  src/lib/libxml2/README.md.
+- Tooling: eecc.py `--source-path=<prefix>` (cflags.txt); every function gets its own copy of the literals it uses,
+  each copy in a section of its own (a shared literal was emitted once, in a function that may not be linked);
+  literal labels are local; place_data.py reads its pairs from a ninja response file (one argument is limited to
+  128 KB). config/extra.ld: xmlmemory.c's static `block`.
+
 ## 2026-11-07 (interactive, later): all 86 zlib functions (+40,380 bytes in all)
 - The last 7 came from the build configuration, not the code: `-g` (debug info changes register allocation and
   scheduling: huft_build, gzread), `ESPIPE` defined (destroy), malloc/calloc/free declared under their C names with

@@ -41,7 +41,7 @@ OUT = ROOT / "build" / "fragile"
 def compile_bodies(src: Path, tag: str, extra: list[str]) -> dict[str, str]:
     """{function: its assembly from the label to .end}"""
     s_file = OUT / f"{src.stem}.{tag}.s"
-    flags = shlex.split(DEFAULT_CFLAGS) + file_flags(src) + extra
+    flags = shlex.split(DEFAULT_CFLAGS) + [f for f in file_flags(src) if not f.startswith("--source-path=")] + extra
     r = ee_run([str(GCC), *flags, "-ffunction-sections", "-S", str(src.relative_to(ROOT)),
                 "-o", str(s_file.relative_to(ROOT))])
     if r.returncode != 0:

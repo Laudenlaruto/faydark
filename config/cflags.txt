@@ -24,3 +24,6 @@ src/runtime/*   -fexceptions -mcheck-zero-division
 
 # zlib 1.1.4 (src/lib/zlib/README.md): built with debug info (-g changes its register allocation and scheduling)
 src/lib/zlib/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/zlib/sys
+
+# libxml2 2.3.6 (src/lib/libxml2/README.md)
+src/lib/libxml2/*  -mcheck-zero-division -finline-functions -G0 -g -Isrc/lib/libxml2/sys -Isrc/lib/libxml2/include -Isrc/lib/libxml2 --source-path=../ui/libxml/
