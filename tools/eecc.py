@@ -302,7 +302,12 @@ def source_path(src: Path, cflags: list[str]):
     # one directory per prefix and source directory: an experimental copy can't repoint the build's link
     key = hashlib.sha1(str(want).encode()).hexdigest()[:8]
     base = ROOT / "build" / "source-path" / (re.sub(r"\W", "_", prefix) + key)
+    # as deep as the prefix climbs ("../../../../../../src/newlib/libc/stdio/"); one level is plain "cc", which
+    # libxml2's "../ui/libxml/" was matched with (with -g the directory is part of what the compiler allocates)
+    ups = len(re.match(r"(?:\.\./)*", prefix).group(0)) // 3
     cwd = base / "cc"
+    for i in range(1, ups):
+        cwd = cwd / f"d{i}"
     link = Path(os.path.normpath(cwd / prefix))
     cwd.mkdir(parents=True, exist_ok=True)
     link.parent.mkdir(parents=True, exist_ok=True)

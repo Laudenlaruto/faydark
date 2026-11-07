@@ -280,7 +280,9 @@ def decompiled_runs(syms, section=".text", end_of_text=0x31B510, first=0):
     padding goes with it. Returns [(start, end, run_name, src, [symbols])];
     run names are numbered from `first`."""
     funcs = sorted({(s["addr"], s["name"]) for s in syms if s["type"] == "STT_FUNC" and s["sec"] == section})
-    addrs = [a for a, _ in funcs]
+    # a function ends where the next symbol starts, data objects included: newlib's p_environ sits between
+    # _getenv_r and strcspn in .srs, and a run that swallowed it lost its definition
+    addrs = sorted({s["addr"] for s in syms if s["type"] in ("STT_FUNC", "STT_OBJECT") and s["sec"] == section})
     by_name = {n: a for a, n in funcs}
     code = {s["name"] for s in syms if s["type"] == "STT_FUNC" and s["sec"] in (".text", ".srs")}
     import bisect

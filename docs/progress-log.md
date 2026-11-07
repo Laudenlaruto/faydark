@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive, evening): newlib 1.9.0, 107 functions (17.2%)
+- The C library is newlib from Sony's EE toolchain tree; the binary keeps its paths
+  (`../../../../../../src/newlib/libc/...`). newlib 1.9.0's own sources and headers, `-G0 -g`, the original path and
+  binutils 2.9-ee (as libxml2) match 107 functions: src/lib/newlib-1.9.0 (README.md).
+- Tooling: eecc.py nests its working directory as deep as a --source-path climbs (six levels here; libxml2's one
+  level keeps its directory). gen_config.py ends a decompiled function at the next symbol of any kind: a data
+  object between two functions (newlib's p_environ, in .srs) was swallowed by the run.
+- Left in newlib: _vfprintf_r, _strtod_r, _fdopen_r, the libm math functions (fdlibm, not swept yet), malloc's
+  wrappers; the R5900 string functions stay assembly and the system-call layer is Sony's.
+
 ## 2026-11-07 (interactive, later): libxml2 861 of 865 (16.7%)
 - libxml2 has 865 functions: the 21 `UTF8_*` C++ functions the symbol map counts with it are a separate helper file.
 - The game's copy: `isinf` a macro for 0, two functions declared `inline` (xmlXPathEqualNodeSetFloat,
