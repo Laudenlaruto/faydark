@@ -21,3 +21,6 @@ src/lib/*       -mcheck-zero-division
 # GCC/libstdc++ runtime: the only code with exception data (.eh_frame FDEs,
 # __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).
 src/runtime/*   -fexceptions -mcheck-zero-division
+
+# zlib 1.1.4 (the game links --wrap=malloc,calloc,free; uLong is 32-bit in zconf.h)
+src/lib/zlib/*  -mcheck-zero-division -finline-functions -G0 -Isrc/lib/zlib/sys

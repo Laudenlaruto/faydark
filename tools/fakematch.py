@@ -120,9 +120,15 @@ def check_text(text: str, label: str = "") -> list[str]:
     return found
 
 
+VENDORED = ["src/lib/zlib"]  # unmodified upstream library sources (see their README.md)
+
+
 def main():
     files = [Path(a) for a in sys.argv[1:]] or sorted(p for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".h", ".c")
                                                   and "perm" not in p.relative_to(ROOT / "src").parts)  # src/perm: permuter hints
+    # vendored library sources are the original authors' code, not decompiled: their `register` and the like are
+    # what the original build compiled
+    files = [f for f in files if not any(f.resolve().is_relative_to(ROOT / v) for v in VENDORED)]
     found = []
     for f in files:
         rel = f.resolve().relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f

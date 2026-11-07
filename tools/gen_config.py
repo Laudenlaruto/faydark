@@ -273,19 +273,23 @@ def load_decompiled():
     return out
 
 
-def decompiled_runs(syms, section="", end_of_text=0x31B510):
-    """Group decompiled functions into runs of adjacent functions.
+def decompiled_runs(syms, section=".text", end_of_text=0x31B510, first=0):
+    """Group the decompiled functions of one code section into runs of adjacent functions.
 
     Each function covers [address, next function's address), so alignment
-    padding goes with it. Returns [(start, end, run_name, src, [symbols])]."""
-    funcs = sorted({(s["addr"], s["name"]) for s in syms if s["type"] == "STT_FUNC" and s["sec"] == ".text"})
+    padding goes with it. Returns [(start, end, run_name, src, [symbols])];
+    run names are numbered from `first`."""
+    funcs = sorted({(s["addr"], s["name"]) for s in syms if s["type"] == "STT_FUNC" and s["sec"] == section})
     addrs = [a for a, _ in funcs]
     by_name = {n: a for a, n in funcs}
+    code = {s["name"] for s in syms if s["type"] == "STT_FUNC" and s["sec"] in (".text", ".srs")}
     import bisect
     items = []
     for sym, src in load_decompiled():
         if sym not in by_name:
-            raise SystemExit(f"config/decompiled.txt: {sym} is not a .text function")
+            if sym not in code:
+                raise SystemExit(f"config/decompiled.txt: {sym} is not a .text or .srs function")
+            continue
         a = by_name[sym]
         i = bisect.bisect_right(addrs, a)
         end = addrs[i] if i < len(addrs) else end_of_text
@@ -298,7 +302,7 @@ def decompiled_runs(syms, section="", end_of_text=0x31B510):
             runs[-1][4].append(sym)
         else:
             runs.append([a, end, None, src, [sym]])
-    for i, r in enumerate(runs):
+    for i, r in enumerate(runs, first):
         r[2] = f"decomp/{Path(r[3]).stem}_{i:03d}"
     return [tuple(r) for r in runs]
 
@@ -377,14 +381,19 @@ def main():
     text_tus = name_pieces([s for s in syms if s["sec"] == ".text"], t_pieces, 0x31B510, used)
     run_name = {r[0]: r[2] for r in runs}
     text_tus = [(a, k, run_name[a] if a in run_name else n, c) for a, k, n, c in text_tus]
-    import json
-    (ROOT / "build").mkdir(exist_ok=True)
-    (ROOT / "build" / "decompiled.json").write_text(json.dumps(
-        {r[2]: {"src": r[3], "symbols": r[4], "start": r[0], "end": r[1]} for r in runs}, indent=1))
     srs = secs[".srs"]
     s_pieces = split_code_section(syms, ".srs", srs["sh_addr"], 0x013590B0, srs.data() + b"\0" * 4, classify=True,
                                   data_after=0x0118E53C)  # end of the contiguous .srs code block
+    # decompiled .srs functions (zlib...): same as .text, numbered after its runs
+    srs_runs = decompiled_runs(syms, ".srs", 0x0118E53C, first=len(runs))
+    s_pieces = apply_decompiled(s_pieces, srs_runs)
     srs_tus = name_pieces([s for s in syms if s["sec"] == ".srs"], s_pieces, 0x013590B0, used)
+    run_name.update({r[0]: r[2] for r in srs_runs})
+    srs_tus = [(a, k, run_name[a] if a in run_name else n, c) for a, k, n, c in srs_tus]
+    import json
+    (ROOT / "build").mkdir(exist_ok=True)
+    (ROOT / "build" / "decompiled.json").write_text(json.dumps(
+        {r[2]: {"src": r[3], "symbols": r[4], "start": r[0], "end": r[1]} for r in runs + srs_runs}, indent=1))
 
     def sub(vram, kind, name, extra=""):
         return f"      - [0x{rom_of(vram):06X}, {kind}, {name}]{extra}\n"
@@ -519,7 +528,9 @@ segments:
     subsegments:
 """)
     for a, kind, name, n in srs_tus:
-        if kind == "code":
+        if kind == "cpp":
+            y.append(sub(a, "cpp", name, "  # decompiled, see config/decompiled.txt"))
+        elif kind == "code":
             y.append(sub(a, "asm", f"srs/{name}", f"  # {n} funcs"))
         elif kind == "blob":
             y.append(f"      - {{ start: 0x{rom_of(a):06X}, type: textbin, name: srs/{name}, linker_section_order: .text }}  # {n} encrypted funcs\n")

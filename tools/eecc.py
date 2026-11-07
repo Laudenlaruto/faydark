@@ -47,6 +47,39 @@ AS = ROOT / "tools" / "compilers" / CC_NAME / "ee" / "bin" / "as"
 DEFAULT_CFLAGS = "-O2 -G8 -ffast-math -mno-check-zero-division -fno-exceptions"
 
 
+def retail_symbols() -> set[str]:
+    """Names in config/symbol_addrs.txt (the retail symbol table)."""
+    path = ROOT / "config" / "symbol_addrs.txt"
+    if not path.exists():
+        return set()
+    return set(re.findall(r"(?m)^\s*([^\s=/]+)\s*=", path.read_text()))
+
+
+def drop_retail_data(lines: list[str], retail: set[str]) -> list[str]:
+    """Remove the definitions of named data objects the retail binary has (zlib's _dist_code,
+    z_errmsg...): the disassembled data defines them at their real addresses, and references
+    resolve there. Functions, jump tables and $LC literals are kept (tools/place_data.py places
+    the data that goes with a function)."""
+    funcs = {m.group(1) for l in lines if (m := re.match(r"\s*\.ent\s+(\S+)", l))}
+    labels = {m.group(1) for l in lines if (m := re.match(r"([A-Za-z_.][\w.$]*):", l.strip()))}
+    drop = (labels - funcs) & retail
+    if not drop:
+        return lines
+    out, skipping = [], False
+    for line in lines:
+        s = line.strip()
+        m = re.match(r"([A-Za-z_.$][\w.$]*):", s)
+        if m:
+            skipping = m.group(1) in drop
+        elif re.match(r"\.(section|text|data|rdata|sdata|bss|sbss|globl|type|ent|align)\b", s):
+            skipping = False
+        d = re.match(r"\.(globl|type|size)\s+([^\s,]+)", s)
+        if skipping or (d and d.group(2) in drop):
+            continue
+        out.append(line)
+    return out
+
+
 def split_functions(asm: str, stem: str):
     """[(function name, assembly text)] for every function in GCC's output."""
     lines = asm.splitlines()
@@ -64,6 +97,8 @@ def split_functions(asm: str, stem: str):
     pending: list[str] = []
     cur = None
     body: list[str] = []
+    retail = retail_symbols()
+    lines = lines[:i] + drop_retail_data(lines[i:], retail)
     for line in lines[i:]:
         m = re.match(r"\s*\.section\s+\.text\.([^,\s]+)", line)
         if cur is None and m:

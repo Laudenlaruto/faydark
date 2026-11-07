@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive): zlib 1.1.4 from its original source, 79 of 86 functions (+35,540 bytes)
+- The binary names its zlib ("deflate 1.1.4 Copyright 1995-2002 Jean-loup Gailly"). The original 1.1.4 sources, with
+  `uLong` as `unsigned int` in zconf.h, stand-in libc headers (newlib's `errno` and `ferror`, `--wrap` for
+  malloc/calloc/free) and `-mcheck-zero-division -finline-functions -G0`, match 79 functions in the full build:
+  src/lib/zlib/ (vendored, see its README.md for provenance and the 7 that do not match).
+- Tooling: gen_config.py accepts decompiled functions in `.srs` (the second code region); eecc.py drops definitions
+  of named data the retail binary has (`_dist_code`, `z_errmsg`), which the disassembled data defines at their real
+  addresses; fakematch.py skips vendored sources.
+- The same route may work for the other open-source libraries in the binary (libxml2 446 KB, the OpenSSL-derived
+  crypto 316 KB, newlib/libstdc++ 253 KB): find the exact version, then the configuration and flags.
+
 ## 2026-11-07 (run 33): worldInitWorld queries and route queue, a few cacheClear/font drafts
 - Candidates: all 38 files of build/candidates/matched are already in config/decompiled.txt. The leftovers patch
   (`worldClipCubeToFrustumOnce` with an unused `float v[3]` local) is a FAKEMATCH and was dropped.
