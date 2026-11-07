@@ -81,3 +81,69 @@ void fontPrintu(int x, int y, unsigned short *text, int color)
 {
     _fontPrintu(x, y, text, color);
 }
+
+#ifdef NONMATCHING
+// 105/154 aligned, 0x278 vs 0x268: the logic is retail's (language 5 wraps after every character; a newline adds a
+// million to the line width to force a break). Retail loads the current character with lbu into two registers (one used
+// as a char through sll/sra, one as the loop test) and tests the first char of a word through them; plain `char c` gives
+// lb and a different branch layout. `unsigned char` + `char` copies are worse (86/156).
+// Prints the text word-wrapped to maxWidth, every line centered on cx, lineHeight apart; a line is only drawn when its y
+// is between clipTop and clipBottom. Returns the height used.
+int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
+{
+    int startY = y;
+    int lineWidth = 0;
+    char *lineStart = text;
+    char *p = text;
+    char c = *p;
+    while (c) {
+        char *e;
+        if (language == 5) {
+            e = p;
+            if (c)
+                e = p + 1;
+        } else {
+            e = p;
+            if (c && c != ' ' && c != '\n') {
+                e++;
+                while (*e && *e != ' ' && *e != '\n')
+                    e++;
+            }
+            if (*e == ' ')
+                e++;
+        }
+        int w = _fontStringSize(curFont, p, e - p);
+        if (lineWidth + w >= maxWidth) {
+            if (clipTop < y && y < clipBottom) {
+                unsigned short buf[0x400];
+                int len = p - lineStart;
+                int x = cx - (_fontStringSize(curFont, lineStart, len) >> 1);
+                ustrcpy(buf, lineStart);
+                _fontPrintu(x, y, buf, len);
+            }
+            lineStart = p;
+            y += lineHeight;
+            lineWidth = w;
+        } else {
+            lineWidth += w;
+        }
+        if (*e == '\n') {
+            lineWidth += 1000000;
+            e++;
+        }
+        p = e;
+        c = *p;
+    }
+    if (lineStart < p) {
+        if (clipTop < y && y < clipBottom) {
+            unsigned short buf[0x400];
+            int len = p - lineStart;
+            int x = cx - (_fontStringSize(curFont, lineStart, len) >> 1);
+            ustrcpy(buf, lineStart);
+            _fontPrintu(x, y, buf, len);
+        }
+        y += lineHeight;
+    }
+    return y - startY;
+}
+#endif

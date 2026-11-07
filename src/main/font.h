@@ -25,6 +25,11 @@ struct Font {
 };
 
 extern char supersampleMode;
+extern Font *curFont;
+extern char language;               // 5 = Japanese (a "word" is one character)
+
+void ustrcpy(unsigned short *dst, char *src);
+int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, int clipBottom, int lineHeight);
 
 int _fontStringSize(Font *f, char *text, int arg);
 int _fontStringSizeu(Font *f, unsigned short *text, int arg);
