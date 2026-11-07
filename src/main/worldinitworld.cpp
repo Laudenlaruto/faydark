@@ -234,6 +234,24 @@ extern float worldScrz;             // distance of the screen plane
 extern Point3 viewFrustum[6];       // the side planes' normals (x, y, z), unit length: left, right, top, bottom, near, far
 extern Point3 clipViewFrustum[6];
 
+// Sets the bits of mask for the clip frustum planes (whose bit is clear) that the box is completely inside.
+int worldClipCubeToClipFrustum(float (*box)[2], int mask)
+{
+    FrustumPlane *pl = worldClipFrustum;
+    signed char *s = clipFrustumNormalSign[0];
+    for (int i = 0; i < 6; i++, pl++, s += 3) {
+        if ((mask >> i) & 1)
+            continue;
+        float e = pl->d;
+        e += pl->a * box[0][s[0] ^ 1];
+        e += pl->b * box[1][s[1] ^ 1];
+        e += pl->c * box[2][s[2] ^ 1];
+        if (e >= 0.0f)
+            mask |= 1 << i;
+    }
+    return mask;
+}
+
 extern const float D_00480004;      // lower than any coordinate
 extern const float D_00480008;      // higher than any coordinate
 

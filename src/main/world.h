@@ -85,7 +85,11 @@ struct FrustumPlane {
 extern FrustumPlane worldFrustum[6];
 extern signed char frustumNormalSign[6][3];     // per plane and axis: which end (0 min, 1 max) of a box is the far one
 
+extern FrustumPlane worldClipFrustum[6];        // the same for the clip frustum
+extern signed char clipFrustumNormalSign[6][3];
+
 int worldClipCubeToFrustum(float (*box)[2], int mask);
+int worldClipCubeToClipFrustum(float (*box)[2], int mask);
 void worldClear();
 int getDynamicLightNumber(PolysetHeader *ps);
 
