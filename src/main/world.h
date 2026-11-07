@@ -85,6 +85,15 @@ struct FrustumPlane {
 extern FrustumPlane worldFrustum[6];
 extern signed char frustumNormalSign[6][3];     // per plane and axis: which end (0 min, 1 max) of a box is the far one
 
+extern Matrix44 worldViewMatrix;                // camera * projection, for the world, the characters and the world's own objects
+extern Matrix44 worldWorldViewMatrix;
+void matMakeViewMatrix(Matrix44 *m, float a, float b, float screenZ, float c, float d, float nearZ, float farZ);
+void matMakeCharViewMatrix(Matrix44 *m, float a, float b, float screenZ, float c, float d, float nearZ, float farZ);
+void matMakeWorldViewMatrix(Matrix44 *m, float a, float b, float screenZ, float c, float d, float nearZ, float farZ);
+void matScale(Matrix34 *m, float s);
+void worldTransformFrustum(Matrix34 *cam);
+void worldSetViewMatricies(Point3 *pos, Matrix34 *cam);
+
 extern FrustumPlane worldClipFrustum[6];        // the same for the clip frustum
 extern signed char clipFrustumNormalSign[6][3];
 

@@ -252,6 +252,40 @@ int worldClipCubeToClipFrustum(float (*box)[2], int mask)
     return mask;
 }
 
+#ifdef NONMATCHING
+extern const float D_00480074;
+extern const float D_00480078;
+extern const float D_0048007C;
+extern float worldScrz;
+
+// 137/149 aligned, same size (0x254): the calls and copies are retail's; the float constants live in other registers
+// (retail: 1.0 f21, D_0048007C f22, 18.0 f23, 1800.0 f24; ours D_0048007C f24 and the constants one lower), a pure
+// allocation-order difference (farm material; passing D_0048007C inline instead of through `d` is worse, 139 aligned but
+// the loads move behind the constants).
+// Takes the camera (position and orientation) and builds the view matrices of the world, of the characters and of the
+// world's own objects (scaled by 4) from it.
+void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
+{
+    float a = D_00480074;
+    worldCameraPos = *pos;
+    float b = D_00480078;
+    Matrix34 m = *cam;
+    float d = D_0048007C;
+    matTrans((Matrix34 *)&m, -pos->x, -pos->y, -pos->z);
+    float screenZ = worldScrz;
+    worldCameraMatrix = m;
+    Matrix44 v;
+    matMakeViewMatrix(&v, a, b, screenZ, 1.0f, d, 18.0f, 1800.0f);
+    matMul(&worldViewMatrix, &m, &v);
+    matMakeCharViewMatrix(&v, a, b, screenZ, 1.0f, d, 18.0f, 1800.0f);
+    matMul((Matrix44 *)worldCharViewMatrix, &m, &v);
+    matMakeWorldViewMatrix(&v, a, b, screenZ, 1.0f, d, 18.0f, 1800.0f);
+    matScale(&m, 4.0f);
+    matMul(&worldWorldViewMatrix, &m, &v);
+    worldTransformFrustum(&worldCameraMatrix);
+}
+#endif
+
 extern const float D_00480004;      // lower than any coordinate
 extern const float D_00480008;      // higher than any coordinate
 
