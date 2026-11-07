@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (run 33): worldInitWorld queries and route queue, a few cacheClear/font drafts
+- Candidates: all 38 files of build/candidates/matched are already in config/decompiled.txt. The leftovers patch
+  (`worldClipCubeToFrustumOnce` with an unused `float v[3]` local) is a FAKEMATCH and was dropped.
+- Matched (9 functions): `modelSetScissor` (main/modelDrawHalo: the doubled x2 in its own variable, the upstream shape, fixed
+  the allocation), unit main/worldInitWorld: `worldWorldToScreen`, `getDynamicLightNumber`, `worldAddToPaths`,
+  `worldRemoveFromPaths`, `worldCheckForWater`, `worldFreeWorld`, `worldPlotRouteCloseTo`, `worldPlotRouteCanShoot`,
+  `worldPlotRouteCantShoot`. Headers: world.h (`WorldAnim`/`WorldAnimTable`, `DynamicLight`, `RouteQueue` with its
+  request fields, `FrustumPlane`, water globals), texture.h (`WorldEntry`/`WorldEntryData`/route grid and page fields of
+  `_worldHeader`, `texturePageTable`/`texturePageLoc`), light.h (`PolysetHeader::dynLight`, `Packet::gif/vif`), font.h (`Font`,
+  `FontGlyph`, `FontKern`).
+- Drafts (NONMATCHING, reasons in the source): `processHuffman` (38/71), `textureClear` (87/97, FAKEMATCH: needs `volatile`
+  on `decodeQTail` and `texDecodeStarted`), `_textureDrawColor` (retail writes the GS packet in strict source order,
+  as if the display list were volatile: every texture draw function of cacheClear has this shape, so none was attempted),
+  `_fontStringSize` (33/65), `fontPrintWrapCentered` (105/154), `worldClear` (30/41), `getSegmentBlocks` (24/45),
+  `worldSetWaterProperties` (51/52, FAKEMATCH: operand order of `offset + entries` only matches with an `(int)` cast of the
+  pointer), `worldPlotRouteProcess` (28/46), `worldClipCubeToFrustum` (44/77, same expressions, retail's sign pointer is
+  biased by +2), `worldSetFrustum` (110/136, plane store order; PERM hint in src/perm).
+- Not attempted: `textureInternalInit` (the thread parameter block takes `gp` with a hand-written `add`, no C spelling),
+  `drawWorldParticleEmitter` (needs `drawParticleEmitter` and its types from the ParticleDef unit),
+  `worldFindClosestDoor`, `worldReset`, `waterInit` (GS packets).
+- Lessons: (1) A near-miss draft that has upstream C should be re-shaped after it before anything else: `modelSetScissor`
+  (14/20 for two runs) matched at once with the upstream's separate `w = x2 << 1` variable. (2) Queue-style structs: when a
+  retail function adds the same field to `entry + 0x28` in one place and tests it in another, put the real layout in the
+  header (RouteQueue) and three more functions come out first try (the Can/CantShoot twins differ only in one constant).
+  (3) `worldClipCubeToFrustum`'s `(char)(sign ^ 1)` index shape comes from indexing with `s[k] ^ 1` where `s` is a
+  `signed char *`: no cast needed.
+- tools/fakematch.py rejects every `volatile`, so thread-shared data (`decodeQTail`, `texDecodeStarted`) can only be left
+  in NONMATCHING drafts.
+
 ## 2026-11-06 (run 32): AnimationState copy constructors, new model.cpp, cacheClear
 - Candidates: all already integrated; farm `clean` results are stale (matched already or no longer exact: the
   `netSendPacket` one shrank the function by 4 bytes, not applied).
