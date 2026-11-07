@@ -6,7 +6,7 @@
 Serves tools/worker/dashboard.html and two JSON/text endpoints built from what
 the agent runs leave behind; it never writes to the repo:
   /api/status   agent state, quota, progress (+ history from git), queue,
-                runs, NONMATCHING drafts, permuter results, model candidates,
+                runs, NONMATCHING drafts, what's left (docs/remaining.md), permuter results, model candidates,
                 recent commits
   /api/log      tail of one run's log (?name=20261022-1903&lines=400)
 """
@@ -157,6 +157,25 @@ def nonmatching():
             out.append({"file": str(src.relative_to(ROOT)), "line": i + 1,
                         "function": name or "?", "reason": " ".join(reason)})
     return out
+
+
+def remaining(drafts):
+    """The recap table in docs/remaining.md, with a live count of the drafts
+    (NONMATCHING blocks) under each row's paths."""
+    doc = ROOT / "docs" / "remaining.md"
+    if not doc.exists():
+        return []
+    rows = []
+    for l in doc.read_text().splitlines():
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if not l.lstrip().startswith("|") or len(cells) < 5 or cells[0] == "Area" or set(cells[0]) <= set("-: "):
+            continue
+        area, paths, left, step, state = cells[:5]
+        prefixes = [s.strip().rstrip("/") + "/" for s in paths.split(",") if s.strip().startswith("src")]
+        rows.append({"area": area, "paths": paths, "left": left, "next": step, "status": state,
+                     "drafts": sum(1 for d in drafts if any(d["file"].startswith(x) for x in prefixes))
+                     if prefixes else None})
+    return rows
 
 
 def farm():
@@ -351,6 +370,7 @@ def status():
     runs = [parse_run(l) for l in logs if LOG_NAME.match(l.name[:-4])][:60]
     quota = next(({"info": r["quota"], "observed": r["quota_t"]} for r in runs if r["quota"]), None)
     hist = progress_history(head)
+    drafts = nonmatching()
     for r in runs:
         end = r["end"] or time.time()
         before = [p for p in hist if p["t"] < r["start"]]
@@ -367,7 +387,8 @@ def status():
         "history": hist,
         "queue": queue(done),
         "runs": runs,
-        "nonmatching": nonmatching(),
+        "nonmatching": drafts,
+        "remaining": remaining(drafts),
         "permuter": permuter(),
         "farm": farm(),
         "model_candidates": model_candidates(),

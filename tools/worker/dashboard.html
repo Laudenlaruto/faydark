@@ -121,6 +121,11 @@ details[open] summary { margin-bottom: 6px; }
 
   <div class="grid tiles" id="tiles"></div>
 
+  <div class="card" style="margin-bottom: 12px">
+    <h2>What's left <span class="muted" id="left-summary"></span></h2>
+    <div class="scroll"><table id="remaining"></table></div>
+  </div>
+
   <div class="grid two">
     <div class="card">
       <div class="chart-head">
@@ -279,6 +284,19 @@ function render(d) {
       <td>${statusTag(u.status)}</td>
       <td class="num">${u.matched} / ${u.functions}</td>
       <td style="width:90px"><div class="meter small"><span style="width:${(100 * u.matched / Math.max(1, u.functions)).toFixed(1)}%"></span></div></td></tr>`).join("");
+
+  // what's left (docs/remaining.md; drafts counted live)
+  const left = p.total_bytes - p.bytes;
+  $("left-summary").textContent = `(${nf.format(left)} code bytes, ${fmtPct(left / p.total_bytes)}, and ` +
+    `${nf.format(p.total_functions - p.functions)} functions to go)`;
+  const leftTag = { "done": "good", "in progress": "good pulse", "todo": "", "blocked": "critical", "needs approval": "warning" };
+  $("remaining").innerHTML = (d.remaining || []).length ? `<tr><th>Area</th><th>What's left</th><th class="num">Drafts</th><th>Next step</th><th>Status</th></tr>` +
+    d.remaining.map((r) => `<tr><td class="wrapword" title="${esc(r.paths)}"><strong>${esc(r.area)}</strong></td>
+      <td>${esc(r.left)}</td>
+      <td class="num">${r.drafts == null ? "–" : r.drafts}</td>
+      <td class="muted">${esc(r.next)}</td>
+      <td style="white-space:nowrap"><span class="status-tag"><span class="dot ${leftTag[r.status] ?? ""}"></span>${esc(r.status)}</span></td></tr>`).join("")
+    : `<tr><td class="empty">docs/remaining.md not found</td></tr>`;
 
   // nonmatching
   $("nm-count").textContent = `(${d.nonmatching.length})`;
