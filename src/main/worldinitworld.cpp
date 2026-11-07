@@ -226,6 +226,31 @@ void worldPlotRouteProcess(int)
 }
 #endif
 
+#ifdef NONMATCHING
+// 44/77 aligned, 0x134 vs 0x12c: same branch layout and expressions as retail (the (char)(sign ^ 1) index shape comes out
+// right); retail's sign pointer starts two bytes into the table and is addressed -2/-1/0 (the upstream C forces it with
+// `(mask & 0) + 2`, written as `frustumNormalSign[i] + 2` it still folds into the symbol here), and it loads the two table
+// symbols in the other order.
+// Tests the box (min and max per axis) against the planes whose bit is clear in mask: 0 when it is outside one of them,
+// else mask with the bits set of the planes the box is completely inside.
+int worldClipCubeToFrustum(float (*box)[2], int mask)
+{
+    for (int i = 0; i < 6; i++) {
+        if ((mask >> i) & 1)
+            continue;
+        FrustumPlane *pl = &worldFrustum[i];
+        signed char *s = frustumNormalSign[i];
+        float d = pl->d + pl->a * box[0][s[0]] + pl->b * box[1][s[1]] + pl->c * box[2][s[2]];
+        float e = pl->d + pl->a * box[0][s[0] ^ 1] + pl->b * box[1][s[1] ^ 1] + pl->c * box[2][s[2] ^ 1];
+        if (d < 0.0f)
+            return 0;
+        if (e >= 0.0f)
+            mask |= 1 << i;
+    }
+    return mask;
+}
+#endif
+
 extern const float D_004800AC;      // route grid cells per world unit
 extern const float D_004800B0;      // worldAddToPaths reads its own copy of the constant
 
