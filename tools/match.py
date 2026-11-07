@@ -44,6 +44,8 @@ def elf_syms(path: Path):
     for s in e.get_section_by_name(".symtab").iter_symbols():
         if s.name and s["st_info"]["type"] in ("STT_FUNC", "STT_OBJECT", "STT_NOTYPE") and s["st_shndx"] != "SHN_UNDEF":
             out.setdefault(s.name, (s["st_value"], s["st_size"], s["st_info"]["type"]))
+            # duplicate statics are spelled name_<ADDR> (config/symbol_addrs.txt, tools/eecc.py renames them)
+            out.setdefault(f"{s.name}_{s['st_value']:08X}", (s["st_value"], s["st_size"], s["st_info"]["type"]))
     return out
 
 

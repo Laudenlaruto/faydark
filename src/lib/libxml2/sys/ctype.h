@@ -19,6 +19,7 @@ extern const char _ctype_[];
 #define isalnum(c) ((_ctype_ + 1)[(unsigned)(c)] & (_U | _L | _N))
 #define isprint(c) ((_ctype_ + 1)[(unsigned)(c)] & (_P | _U | _L | _N | _B))
 #define iscntrl(c) ((_ctype_ + 1)[(unsigned)(c)] & _C)
-int toupper(int);
-int tolower(int);
+/* newlib, with GNU C: macros on _ctype_ (retail encoding.c has no toupper calls) */
+#define toupper(c) ({ __typeof__(c) __x = (c); islower(__x) ? (__x - 'a' + 'A') : __x; })
+#define tolower(c) ({ __typeof__(c) __x = (c); isupper(__x) ? (__x - 'A' + 'a') : __x; })
 #endif

@@ -13,5 +13,5 @@ int atoi(const char *);
 double atof(const char *);
 long strtol(const char *, char **, int);
 double strtod(const char *, char **);
-char *getenv(const char *);
+#define getenv(name) NULL     /* no environment: retail xmlInitMemory has no getenv branch */
 #endif

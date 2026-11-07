@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-07 (interactive, later): libxml2 830 of 885 (+33 KB, 16.0%)
+- The port stubbed what a PS2 lacks: `read`/`write` return 0, `close` does nothing, `getcwd` gives its buffer,
+  `getenv` NULL (sys/unistd.h, sys/stdlib.h); `toupper`/`tolower` are newlib's `_ctype_` macros.
+- Tooling: eecc.py drops common blocks the retail binary defines (the table was allocated in each object alone),
+  renames a static function retail only has as name_<ADDR> (the one in the file's address range: the two
+  areBlanks), and puts each jump table in a section of its own (a 16-byte-aligned table in the strings' section
+  pushed them 8 bytes late). gen_config.py and match.py accept name_<ADDR> spellings.
+- An experimental copy must sit at a path of the same length as the real one (build/lx/libxml for
+  src/lib/libxml2): include path lengths change the compiler's memory layout and a few parser.c functions.
+
 ## 2026-11-07 (interactive, later): libxml2 797 of 885 (+32 KB, 15.1%)
 - xpath.c: retail passes `__LINE__` values 34 lower from the first error call on (line 2680); one marked `#line`
   directive gives that numbering (83 -> 119 of its functions).

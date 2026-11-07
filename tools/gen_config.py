@@ -285,12 +285,17 @@ def decompiled_runs(syms, section=".text", end_of_text=0x31B510, first=0):
     code = {s["name"] for s in syms if s["type"] == "STT_FUNC" and s["sec"] in (".text", ".srs")}
     import bisect
     items = []
+    by_addr_name = {(n, a) for a, n in funcs}
     for sym, src in load_decompiled():
-        if sym not in by_name:
-            if sym not in code:
-                raise SystemExit(f"config/decompiled.txt: {sym} is not a .text or .srs function")
-            continue
-        a = by_name[sym]
+        m = re.fullmatch(r"(.+)_([0-9A-F]{8})", sym)
+        if m and (m.group(1), int(m.group(2), 16)) in by_addr_name:
+            a = int(m.group(2), 16)  # a duplicate static, spelled name_<ADDR> as in config/symbol_addrs.txt
+        elif sym in by_name:
+            a = by_name[sym]
+        elif sym in code or (m and any(s["name"] == m.group(1) for s in syms)):
+            continue  # a function of the other code section
+        else:
+            raise SystemExit(f"config/decompiled.txt: {sym} is not a .text or .srs function")
         i = bisect.bisect_right(addrs, a)
         end = addrs[i] if i < len(addrs) else end_of_text
         items.append((a, end, sym, src))

@@ -56,6 +56,33 @@ def retail_symbols() -> set[str]:
     return set(re.findall(r"(?m)^\s*([^\s=/]+)\s*=", path.read_text()))
 
 
+def retail_addresses() -> dict[str, int]:
+    """{name: address} from config/symbol_addrs.txt."""
+    path = ROOT / "config" / "symbol_addrs.txt"
+    if not path.exists():
+        return {}
+    return {m.group(1): int(m.group(2), 16)
+            for m in re.finditer(r"(?m)^\s*([^\s=/]+)\s*=\s*0x([0-9A-Fa-f]+);", path.read_text())}
+
+
+def retail_static_names(chunks, addrs: dict[str, int]) -> dict[str, str]:
+    """{our name: retail name} for static functions the retail symbol table only has with an address suffix
+    (several files have a static of that name: libxml2's two areBlanks are areBlanks_0107EB78 and
+    areBlanks_010DEA50). The one inside the address range of this file's other functions is ours."""
+    known = [addrs[n] for n, _ in chunks if n in addrs]
+    if not known:
+        return {}
+    lo, hi = min(known), max(known)
+    renames = {}
+    for name, _ in chunks:
+        if name in addrs:
+            continue
+        cands = [s for s, a in addrs.items() if re.fullmatch(re.escape(name) + r"_[0-9A-F]{8}", s) and lo <= a <= hi]
+        if len(cands) == 1:
+            renames[name] = cands[0]
+    return renames
+
+
 def drop_retail_data(lines: list[str], retail: set[str]) -> list[str]:
     """Remove the definitions of named data objects the retail binary has (zlib's _dist_code,
     z_errmsg...): the disassembled data defines them at their real addresses, and references
@@ -64,6 +91,9 @@ def drop_retail_data(lines: list[str], retail: set[str]) -> list[str]:
     funcs = {m.group(1) for l in lines if (m := re.match(r"\s*\.ent\s+(\S+)", l))}
     labels = {m.group(1) for l in lines if (m := re.match(r"([A-Za-z_.][\w.$]*):", l.strip()))}
     drop = (labels - funcs) & retail
+    # common blocks too (libxml2's xmlInputCallbackTable): the retail definition is the one to use
+    common = re.compile(r"\s*\.(l?comm)\s+([^\s,]+)")
+    lines = [l for l in lines if not ((m := common.match(l)) and m.group(2) in retail)]
     if not drop:
         return lines
     out, skipping = [], False
@@ -124,6 +154,40 @@ def move_literals(chunks):
             target[k:k] = block
 
 
+DATA_ITEM = re.compile(r"\s*\.(ascii|asciz|string|byte|half|word|dword|space|float|double|gpword)\b")
+
+
+def own_sections(body: list[str]) -> list[str]:
+    """Every jump table of a function in a section of its own, so that tools/place_data.py places it at its
+    retail address. In one section with the strings, the linker rounds the section's address up to the table's
+    16-byte alignment: xmlDumpEntityDecl's strings start 8 bytes past a 16-byte boundary in retail, and the
+    whole section came out 8 bytes late. Strings stay together: a table of string pointers (a local array
+    initialiser) refers to them, and only code references place a section."""
+    out, kind, pending = [], None, []
+    for line in body:
+        s = line.strip()
+        m = re.match(SECTION, line)
+        if m or re.match(r"\.(text|section)\b", s):
+            kind = None
+            if m:
+                kind = "sdata" if "sdata" in s else "rodata" if ("rdata" in s or "rodata" in s) else "data"
+            out += pending
+            pending = []
+            out.append(line)
+            continue
+        if kind and re.match(r"\.(p2)?align\b", s):
+            pending.append(line)
+            continue
+        lab = re.match(r"(\$L\d+):", s)  # a jump table (strings are $LC)
+        if kind and lab:
+            flags = '"a"' if kind == "rodata" else '"aw"'
+            out.append(f"\t.section .{kind}.{lab.group(1).lstrip('$')},{flags},@progbits")
+        out += pending
+        pending = []
+        out.append(line)
+    return out + pending
+
+
 def split_functions(asm: str, stem: str):
     """[(function name, assembly text)] for every function in GCC's output."""
     lines = asm.splitlines()
@@ -160,6 +224,12 @@ def split_functions(asm: str, stem: str):
     # leftovers (eh_frame, vtables, statics of the file) are not linked: the
     # retail versions in the disassembled data are used instead
     move_literals(chunks)
+    chunks = [(name, own_sections(body)) for name, body in chunks]
+    renames = retail_static_names(chunks, retail_addresses())
+    if renames:
+        word = re.compile(r"(?<![\w$.])(" + "|".join(map(re.escape, renames)) + r")(?![\w$])")
+        chunks = [(renames.get(name, name), [word.sub(lambda m: renames[m.group(1)], l) for l in body])
+                  for name, body in chunks]
 
     # The compiler declares the size of every external it uses (`.extern x,4`),
     # mostly at the end of the file. The assembler needs them in each chunk to

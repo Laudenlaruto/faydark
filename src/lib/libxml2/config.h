@@ -6,6 +6,7 @@
 #define HAVE_STRING_H 1
 #define HAVE_MATH_H 1
 #define HAVE_ERRNO_H 1
+#define HAVE_UNISTD_H 1
 #define HAVE_ISNAN 1
 #define HAVE_FPRINTF 1
 #define HAVE_PRINTF 1
