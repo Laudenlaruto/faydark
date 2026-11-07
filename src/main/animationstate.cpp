@@ -385,28 +385,28 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
     if (!h)
         return;
     for (int i = 0; i < a->count; i++) {
-        if (a->slots[i].anim == (AnimData *)h) {
-            if (time == 0.0f) {
-                animResetFramestates(a);
-                for (int j = i; j < a->count - 1; j++)
-                    a->slots[j] = a->slots[j + 1];
-                a->count--;
-                i--;
-            } else {
-                animComponent *s = &a->slots[i];
-                float rate;
-                if (s->f08 > 1.0f)
-                    s->f08 = 1.0f;
-                if (time < D_0047FF54)
-                    rate = 1.0f;
-                else
-                    rate = 1.0f / (time * 60.0f);
-                s->f0C = -rate;
-                if (s->f10 > 1.0f)
-                    s->f10 = 1.0f;
-                s->f14 = 0;
-                s->flags &= 0xEFFB;
-            }
+        if (a->slots[i].anim != (AnimData *)h)
+            continue;
+        if (time == 0.0f) {
+            animResetFramestates(a);
+            for (int j = i; j < a->count - 1; j++)
+                a->slots[j] = a->slots[j + 1];
+            a->count--;
+            i--;
+        } else {
+            animComponent *s = &a->slots[i];
+            float rate;
+            if (s->f08 > 1.0f)
+                s->f08 = 1.0f;
+            if (time < D_0047FF54)
+                rate = 1.0f;
+            else
+                rate = 1.0f / (time * 60.0f);
+            s->f0C = -rate;
+            if (s->f10 > 1.0f)
+                s->f10 = 1.0f;
+            s->f14 = 0;
+            s->flags &= 0xEFFB;
         }
     }
 }

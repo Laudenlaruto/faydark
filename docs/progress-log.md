@@ -28,6 +28,11 @@ Newest first. One entry per working session / scheduled run.
   header (RouteQueue) and three more functions come out first try (the Can/CantShoot twins differ only in one constant).
   (3) `worldClipCubeToFrustum`'s `(char)(sign ^ 1)` index shape comes from indexing with `s[k] ^ 1` where `s` is a
   `signed char *`: no cast needed.
+- For a maintainer: `animRemove` and `animAddOneShot` (animationstate.cpp) get a permuter base score of 0 although
+  tools/match.py reports a difference (`bnel`/`bc1fl` where we emit `bne`/`bc1f` with the same delay-slot instruction, and a
+  branch target one instruction later). The permuter's scorer apparently ignores branch forms and offsets, so it can never
+  separate these cases; the difference is in how the compiler (or the post-processing in eecc.py) chooses between a
+  branch-likely whose delay slot is copied from the target and a plain branch.
 - tools/fakematch.py rejects every `volatile`, so thread-shared data (`decodeQTail`, `texDecodeStarted`) can only be left
   in NONMATCHING drafts.
 
