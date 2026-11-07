@@ -5,6 +5,7 @@
 #include "item.h"
 #include "math3d.h"
 #include "texture.h"
+#include "list.h"
 
 extern Matrix34 worldCameraMatrix;      // the camera's orientation; the view direction is the third column
 extern Point3 worldCameraPos;
@@ -39,11 +40,19 @@ struct DynamicLight {
     char light[0x3C];
 };
 
-// A request in the route queue (0x30 bytes), as far as the queue walk reads it.
+struct RouteBuffer;
+class GameObject;
+
+// A request in the route queue (0x30 bytes).
 struct RouteQueue {
-    char pad00[0x28];
-    int f28;                    // 0x28: 0 = nothing to plot
-    char pad2C[0x04];
+    _worldHeader *world;        // 0x00
+    Point3 from;                // 0x04
+    Point3 to;                  // 0x10
+    float radius;               // 0x1C
+    RouteBuffer *buffer;        // 0x20: where the route is written
+    int flag;                   // 0x24
+    ListHead list;              // 0x28: links the request to the object that asked (empty = nothing to plot)
+    int f2C;                    // 0x2C
 };
 
 extern RouteQueue routeQueue[128];      // a ring of 128: rqTail is the oldest request

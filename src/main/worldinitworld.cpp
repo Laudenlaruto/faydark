@@ -206,7 +206,7 @@ void worldPlotRouteProcess(int)
     int head = rqHead;
     if (head == tail)
         return;
-    if (routeQueue[tail].f28 == 0) {
+    if (routeQueue[tail].list.first == 0) {
         int i = tail;
         for (;;) {
             i = (i + 1) & 0x7F;
@@ -214,7 +214,7 @@ void worldPlotRouteProcess(int)
                 rqTail = i;
                 return;
             }
-            if (routeQueue[i].f28 != 0)
+            if (routeQueue[i].list.first != 0)
                 break;
         }
         rqTail = i;
@@ -250,6 +250,64 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
     return mask;
 }
 #endif
+
+// Queues a request to plot a route from `from` to within radius of `to` for obj, which gets msg_route(0) at once when
+// the queue is full. The route will be written to buf.
+void worldPlotRouteCloseTo(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *obj, RouteBuffer *buf, int flag)
+{
+    if (((rqHead + 1) & 0x7F) == rqTail) {
+        obj->msg_route(0);
+        return;
+    }
+    if (radius < 24.0f)
+        radius = 24.0f;
+    routeQueue[rqHead].world = w;
+    routeQueue[rqHead].from = from;
+    routeQueue[rqHead].to = to;
+    routeQueue[rqHead].radius = radius;
+    listOnewayLink(&routeQueue[rqHead].list, &obj->list00, obj);
+    routeQueue[rqHead].buffer = buf;
+    routeQueue[rqHead].flag = flag;
+    routeQueue[rqHead].f2C = 0;
+    rqHead = (rqHead + 1) & 0x7F;
+}
+
+// Queues a request to plot a route to a spot from which `to` can be shot (f2C = 1); obj gets msg_route(0) when the queue
+// is full.
+void worldPlotRouteCanShoot(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *obj, RouteBuffer *buf, int flag)
+{
+    if (((rqHead + 1) & 0x7F) == rqTail) {
+        obj->msg_route(0);
+        return;
+    }
+    routeQueue[rqHead].world = w;
+    routeQueue[rqHead].from = from;
+    routeQueue[rqHead].to = to;
+    routeQueue[rqHead].radius = radius;
+    listOnewayLink(&routeQueue[rqHead].list, &obj->list00, obj);
+    routeQueue[rqHead].buffer = buf;
+    routeQueue[rqHead].flag = flag;
+    routeQueue[rqHead].f2C = 1;
+    rqHead = (rqHead + 1) & 0x7F;
+}
+
+// The same for a spot from which `to` cannot be shot (f2C = 2).
+void worldPlotRouteCantShoot(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *obj, RouteBuffer *buf, int flag)
+{
+    if (((rqHead + 1) & 0x7F) == rqTail) {
+        obj->msg_route(0);
+        return;
+    }
+    routeQueue[rqHead].world = w;
+    routeQueue[rqHead].from = from;
+    routeQueue[rqHead].to = to;
+    routeQueue[rqHead].radius = radius;
+    listOnewayLink(&routeQueue[rqHead].list, &obj->list00, obj);
+    routeQueue[rqHead].buffer = buf;
+    routeQueue[rqHead].flag = flag;
+    routeQueue[rqHead].f2C = 2;
+    rqHead = (rqHead + 1) & 0x7F;
+}
 
 extern const float D_004800AC;      // route grid cells per world unit
 extern const float D_004800B0;      // worldAddToPaths reads its own copy of the constant
