@@ -4,6 +4,7 @@
 #include "world.h"
 #include "vec.h"
 #include "light.h"          // lightDeactivate
+#include "particle.h"
 
 extern const char D_004636A0[];     // "water patches"
 
@@ -147,6 +148,32 @@ int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height)
 }
 
 extern int drawFrameNm;
+extern int frameNm;
+
+#ifdef NONMATCHING
+// 63/67 aligned, same size: only the v0/v1 numbering of the two values reloaded after the call differs (rasolve: no
+// allocation order fixes it; a ?: for the final update is worse, 60/67).
+// Draws the particle emitter a polyset stands for (its type is the low bits of dynLight, its position the polyset's x4
+// y4 z4 / 4, mirrored by the flip bits of dirFlags). The emitter keeps its clock in f38 and its on/off state in the top
+// bit of dynLight.
+void drawWorldParticleEmitter(PolysetHeader *ps)
+{
+    Point3 at;
+    at.x = ps->x4 * 0.25f;
+    at.y = ps->y4 * 0.25f;
+    at.z = ps->z4 * 0.25f;
+    ParticleEmitterData *data = ps->emitter;
+    data->f38 = ps->flags;
+    data->f3C = ps->dynLight >> 31;
+    drawParticleEmitter(at, &emitterDefs[ps->dynLight & 0x7FFFFFFF], data, frameNm, 0, (ps->dirFlags >> 16) & 1,
+                        (ps->dirFlags >> 17) & 1, (ps->dirFlags >> 18) & 1);
+    ps->flags = data->f38;
+    if (data->f3C)
+        ps->dynLight |= 0x80000000;
+    else
+        ps->dynLight &= 0x7FFFFFFF;
+}
+#endif
 
 // The number of the dynamic light slot (of 16) the polyset uses: a polyset keeps its slot while nobody takes it; otherwise
 // it takes the slot unused the longest.
@@ -428,6 +455,27 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
             mask |= 1 << i;
     }
     return mask;
+}
+#endif
+
+#ifdef NONMATCHING
+// 32/43 aligned, 0xa4 vs retail's 0xac: the same two differences as worldClipCubeToFrustum (the sign pointer starts two
+// bytes into the table and is addressed -2/-1/0; the table symbols load in the other order), plus retail has a 16-byte
+// stack frame (addiu sp,-16 / +16 around the body, nothing stored: the upstream C has an unused `f32 v[3]`).
+// 1 when the box is on the inner side of every plane of the frustum, else 0.
+int worldClipCubeToFrustumOnce(float (*box)[2])
+{
+    FrustumPlane *pl = worldFrustum;
+    signed char *s = frustumNormalSign[0];
+    for (int i = 0; i < 6; i++, pl++, s += 3) {
+        float d = pl->d;
+        d += pl->a * box[0][s[0]];
+        d += pl->b * box[1][s[1]];
+        d += pl->c * box[2][s[2]];
+        if (d < 0.0f)
+            return 0;
+    }
+    return 1;
 }
 #endif
 

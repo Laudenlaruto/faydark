@@ -47,14 +47,16 @@ struct Box {
 };
 
 // The part of a world polyset header that lightSetupForWorld reads.
+struct ParticleEmitterData;
 struct PolysetHeader {
-    char pad00[0x04];
-    unsigned dynLight;          // 0x04: bit 31 = flag, low bits = number of its dynamic light slot + 1 (0 = none)
+    ParticleEmitterData *emitter;   // 0x00: the state of the particle emitter, for an emitter polyset
+    unsigned dynLight;          // 0x04: bit 31 = flag, low bits = number of its dynamic light slot + 1 (0 = none); for an
+                                // emitter polyset, its emitter type
     Box box;                    // 0x08: bounding box
     unsigned flags;             // 0x20
     unsigned lightFlags;        // 0x24: bit 0 = lights are directional (use the matrix below)
-    char pad28[0x34 - 0x28];
-    unsigned dirFlags;          // 0x34: bit 16 = negate x, bit 17 = negate z, bit 18 = swap x/y
+    int x4, y4, z4;             // 0x28: where the polyset sits, in quarter units (an emitter's position)
+    int dirFlags;         // 0x34: bit 16 = negate x, bit 17 = negate z, bit 18 = swap x/y
     short yaw;                  // 0x36
     short pitch;                // 0x38
 };
