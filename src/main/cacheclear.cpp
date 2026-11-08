@@ -437,6 +437,68 @@ void textureClear(void)
 #endif
 
 #ifdef NONMATCHING
+// Everything is retail's (the loops as in textureClear) except where the thread's gp comes from: retail reads the $gp
+// register itself (`add a2,zero,gp`, a hand-written instruction: inline asm in the original), ours loads the address of
+// _gp (lui/addiu) and so schedules the constants around it differently. No plain C++ spelling reads $gp.
+struct ThreadParam {
+    unsigned status;
+    void (*entry)(void *);
+    void *stack;
+    int stackSize;
+    void *gpReg;
+    int initPriority;
+    char rest[0x18];
+};
+extern ThreadParam texdecompress;
+extern char decompressStack[];
+extern "C" int CreateThread(ThreadParam *param);
+extern "C" int StartThread(int thread, void *arg);
+extern char _gp[];
+void texDecompressThread(void *arg);
+void makeUnscrambleTable(void);
+
+// Sets the texture caches up empty: the ring of cached textures, the decompression buffer's owners, the page tables, and
+// starts the decompression thread once.
+void textureInternalInit(void)
+{
+    cacheTail = 0;
+    cacheHead = 0;
+    for (int j = 0; j < 16; j++) {
+        cache_006E5D80[j].tex = &dummyTex;
+        cache_006E5D80[j].f04 = 0;
+        cache_006E5D80[j].f06 = 0;
+        cache_006E5D80[j].refs = 0;
+    }
+    for (int i = 0x4FF; i >= 0; i--)
+        uncompMap[i].owner = 0;
+    uncompSpin = 0;
+    for (int i = 0; i < 0x9C40; i++)
+        texturePageTable[i] = 0xFF;
+    for (int i = 0; i < 17; i++) {
+        texturePageBlock[i] = -1;
+        for (int j = 127; j >= 0; j--)
+            texturePageSegLoc[i][j] = 0xFF;
+    }
+    unsigned char *used = segmentUsed;
+    used += 255;
+    for (int i = 255; i >= 0; i--)
+        *used-- = 0;
+    memset(texturePageLoc, 0, 0x44);
+    makeUnscrambleTable();
+    if (!decompressThreadid) {
+        texdecompress.entry = texDecompressThread;
+        texdecompress.stack = decompressStack;
+        texdecompress.stackSize = 0x4000;
+        texdecompress.gpReg = _gp;
+        texdecompress.initPriority = 6;
+        int id = CreateThread(&texdecompress);
+        decompressThreadid = id;
+        StartThread(id, 0);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 extern int GLISTSIZE;
 extern unsigned long long *glistp;
 extern unsigned long long *gstart;
