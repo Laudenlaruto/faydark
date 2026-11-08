@@ -4,7 +4,8 @@
 
 // One glyph of a font (16 bytes), as far as the size code reads it.
 struct FontGlyph {
-    char pad00[0x0C];
+    unsigned short code;            // 0x00: the 16-bit character it draws
+    char pad02[0x0A];
     short advance;                  // 0x0C: width in 1/16 pixel
     short kern;                     // 0x0E: index of its first kerning entry, or -1
 };
@@ -17,13 +18,24 @@ struct FontKern {
 };
 
 struct Font {
-    char pad00[0x08];
-    FontGlyph *glyphs;              // 0x08
+    short nmGlyphs;                 // 0x00
+    char pad02[0x06];
+    FontGlyph *glyphs;             // 0x08
     FontKern *kerns;                // 0x0C
     char pad10[0x04];
     short glyphOf[256];             // 0x14: glyph number of each 8-bit character (0 = none)
 };
 
+#include "light.h"          // Packet
+
+extern Packet p;                            // the display list the font code appends to
+extern unsigned short *reglistLoopCount;    // the REGLIST loop count of the open GIF tag
+extern int nmChars;                         // characters queued under it
+extern int nmDirectQWords;
+extern int scissored;
+extern int fontCharAlpha;
+extern int lastFontCharAlpha;
+extern unsigned lastFontColor;
 extern char supersampleMode;
 extern Font *curFont;
 extern char language;               // 5 = Japanese (a "word" is one character)

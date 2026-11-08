@@ -67,6 +67,109 @@ int _fontStringSize(Font *f, char *text, int n)
 }
 #endif
 
+#ifdef NONMATCHING
+// 17/50 aligned, 0xc8 vs retail's 0xb8: retail keeps the tag word read-modify-write (ld/or/sd of q[0] after the
+// other stores) and reloads nmChars/nmDirectQWords at the second use, as if the packet writes could alias them; ours
+// folds the `|= 1` into the constant and orders the stores differently. The tag is not yet written the way the original
+// macro did.
+// Closes the characters queued under the open GIF tag and starts a new one that draws in `color` (its alpha is `alpha`);
+// unless `keep`, the color becomes the one fontEnd restores.
+void fontColor(unsigned color, int alpha, int keep)
+{
+    unsigned long long *q = (unsigned long long *)p.cur;
+    *reglistLoopCount += nmChars * 2;
+    nmDirectQWords += nmChars * 2;
+    nmChars = 0;
+    q[0] = (unsigned long long)0x8000 << 45;
+    q[1] = 0xE;
+    ((unsigned *)&q[2])[0] = color;
+    ((unsigned *)&q[2])[1] = 0;
+    q[3] = 1;
+    q[0] |= 1;
+    p.cur = (unsigned *)(q + 6);
+    reglistLoopCount = (unsigned short *)&q[4];
+    q[5] = 0x53;
+    q[4] = ((unsigned long long)0x24000000 << 32) | 0x8000;
+    p.gif = (unsigned *)q;
+    nmDirectQWords += 3;
+    if (!keep) {
+        lastFontColor = color;
+        lastFontCharAlpha = alpha;
+        fontCharAlpha = alpha;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// 34/93 aligned, 0x188 vs retail's 0x180: the logic is retail's (same kerning walk as _fontStringSize), but retail keeps
+// the constants 10 and 0x7FF out of the loop-invariant set (it rebuilds them in the delay slot / at the compare) and
+// keeps `f` itself in a register where ours hoists f + 4; that moves every register after it.
+// The width in pixels of the first `n` characters of 16-bit text, as _fontStringSize; the characters below 256 use the
+// font's table (an unknown one takes the glyph of '-'), the others are searched in the glyph list, and a newline adds
+// nothing.
+int _fontStringSizeu(Font *f, unsigned short *text, int n)
+{
+    int width = 0;
+    int prev = -1;
+    if (!n)
+        return 0;
+    if (!*text)
+        return 0;
+    do {
+        unsigned short c = *text;
+        unsigned short g;
+        if (c == '\n') {
+            g = 0x7FF;
+        } else if (c < 256) {
+            g = f->glyphOf[c];
+            if ((short)g < 0)
+                g = f->glyphOf['-'];
+        } else {
+            g = 0;
+            int count = f->nmGlyphs;
+            if (count > 0) {
+                FontGlyph *p = f->glyphs;
+                int i = 0;
+                do {
+                    if (p->code == c) {
+                        g = i;
+                        break;
+                    }
+                    p++;
+                    i++;
+                } while (i < count);
+            }
+        }
+        if (g != 0x7FF) {
+            if (g == 0) {
+                width += f->glyphs[0].advance << 4;
+            } else {
+                if (f->glyphs[g].kern >= 0) {
+                    FontKern *k = &f->kerns[f->glyphs[g].kern];
+                    if (k->cur == g) {
+                        do {
+                            if (k->prev == prev) {
+                                if (supersampleMode)
+                                    width += k->amount << 4;
+                                else
+                                    width += k->amount << 3;
+                                break;
+                            }
+                            k++;
+                        } while (k->cur == g);
+                    }
+                }
+                width += f->glyphs[g].advance << 4;
+            }
+            prev = g;
+        }
+        n--;
+        text++;
+    } while (n != 0 && *text);
+    return width >> 4;
+}
+#endif
+
 int fontStringSize(Font *f, char *text, int arg)
 {
     return _fontStringSize(f, text, arg);
