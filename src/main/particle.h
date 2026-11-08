@@ -33,6 +33,15 @@ struct ParticleSystem {
     int f134;                   // 0x134
 };
 
+extern char particlesPaused;
+extern char objectDrawEnable;
+extern char cutMode;
+extern int pushLevel;
+extern unsigned short P_FrameNum;           // the particle clock; wraps at 0x8000
+int gameIsPaused();
+void updateTrails(void);
+int updatePS(ParticleSystem *ps);           // non-zero while the system still has particles
+void P_DeleteParticleSystem(int id);
 void matIdent(Matrix34 *m);
 void frameNumWrappedPS(ParticleSystem *ps);
 

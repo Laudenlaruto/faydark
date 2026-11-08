@@ -1316,6 +1316,7 @@ checkCanAllocDescriptor__Fv src/main/particledef.cpp
 endLightning__FPv src/main/particledef.cpp
 P_CreateParticleSystem__Fv src/main/particledef.cpp
 frameNumWrapped__Fv src/main/particledef.cpp
+P_Update__Fv src/main/particledef.cpp
 __11ParticleDef src/main/particledef.cpp
 __11ParticleDefiiiiiiiifffiiiPFPv_v src/main/particledef.cpp
 modelSetScissor__Fiiii src/main/model.cpp

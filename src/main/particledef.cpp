@@ -79,6 +79,42 @@ void frameNumWrapped(void)
     }
 }
 
+// Advances the particles by one tick (unless they are paused or the game is): the particle clock (which wraps), the
+// trails, the global system and every system in use; a system that stays empty for 31 ticks is deleted.
+void P_Update(void)
+{
+    if (particlesPaused)
+        return;
+    if (!objectDrawEnable)
+        return;
+    if (gameIsPaused())
+        return;
+    int ticks = 1;
+    do {
+        P_FrameNum++;
+        if ((short)P_FrameNum == -0x8000) {
+            P_FrameNum = 0;
+            frameNumWrapped();
+        }
+        if (!pushLevel)
+            updateTrails();
+        updatePS(&globalSystem);
+        if (!cutMode) {
+            for (int i = 0; i < 16; i++) {
+                if (PS[i].id) {
+                    if (!updatePS(&PS[i])) {
+                        if (PS[i].f134++ >= 31)
+                            P_DeleteParticleSystem(PS[i].id);
+                    } else {
+                        PS[i].f134 = 0;
+                    }
+                }
+            }
+        }
+        ticks--;
+    } while (ticks);
+}
+
 ParticleDef::ParticleDef()
 {
     f04 = -1;
