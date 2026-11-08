@@ -6,9 +6,11 @@ Newest first. One entry per working session / scheduled run.
 - All 28 n8n candidates in build/candidates/matched were already integrated; the farm's `clean` results were applied.
   main/GameObject's remaining `todo` are the 43 monster `clone()`s, all blocked by Creature::clone's copy schedule.
 - ParticleDef (new file particledef.cpp, header particle.h): matched drawParticlesTask, initParticleSystems,
-  P_CloseParticleSystem, P_CreateParticleSystem, P_Update, frameNumWrapped, both ParticleDef constructors, initTrails,
-  checkCanAllocDescriptor, endLightning. Near misses (drafts): P_OpenParticleSystem, P_SetTrailWidth/Color/Lifetime,
-  P_HideTrail, P_DeleteTrail, P_LightningIsLive, P_MoveLightning, P_SetParticleSystemMatrix and updateTrails.
+  P_CloseParticleSystem, P_CreateParticleSystem, P_Update, P_Line, frameNumWrapped, both ParticleDef constructors,
+  initTrails, checkCanAllocDescriptor, endLightning, ParticleEmitterData::operator==. Near misses (drafts):
+  P_OpenParticleSystem, P_SetTrailWidth/Color/Lifetime, P_HideTrail, P_DeleteTrail, P_LightningIsLive, P_MoveLightning,
+  P_SetParticleSystemMatrix, P_StartTrail, P_DeleteParticleSystem and updateTrails. P_Line only matched once the
+  `width` store was written last in the source (the scheduler hoists it to the front, as in retail).
 - Lesson: every "handle -> slot" function of this file (`if (id) { slot = &array[id & 0xFF]; if (slot->id == id) ... }`)
   comes out two to three instructions short of retail, which copies the handle into a second register (`move a2,a0`; the
   masked index takes a0) and the slot pointer into another before reading its id (`move v0,a3; lh a0,0x400(v0)`). A single
