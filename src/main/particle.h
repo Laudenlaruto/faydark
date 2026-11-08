@@ -42,7 +42,22 @@ struct Trail {
     char pad40E;
     unsigned char width;        // 0x40F: a quarter of the width
 };
-extern Trail trails[] asm("trail_00780B00");   // retail data without a name yet
+extern Trail trails[64] asm("trail_00780B00");   // retail data without a name yet
+extern int trailSequenceNm;                 // the next handle to give out
+
+// One lightning bolt (0x734 bytes); `id` is its handle, and `live` is set while the bolt exists.
+struct Bolt {
+    char pad000[0x720];
+    Trail *trailA;              // 0x720: the two trails that draw it
+    Trail *trailB;              // 0x724
+    char pad728[4];
+    char live;                  // 0x72C
+    char pad72D[3];
+    int id;                     // 0x730
+};
+extern Bolt bolt[20];
+void P_DeleteTrail(int id);
+extern int descListMark[32];                // -1 marks a free descriptor
 
 extern ParticleDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
 bool drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,

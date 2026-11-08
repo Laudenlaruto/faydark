@@ -40,6 +40,59 @@ void P_CloseParticleSystem(int id)
     }
 }
 
+// Makes every trail and every lightning bolt free; handles restart at 1.
+void initTrails(void)
+{
+    for (int i = 0; i < 64; i++)
+        trails[i].id = 0;
+    for (int i = 0; i < 20; i++)
+        bolt[i].live = 0;
+    trailSequenceNm = 1;
+}
+
+// Whether a descriptor slot is free.
+int checkCanAllocDescriptor(void)
+{
+    int i = 0;
+    while (i < 32 && descListMark[i] != -1)
+        i++;
+    return i != 32;
+}
+
+#ifdef NONMATCHING
+// 12/25 aligned, 0x64 vs retail's 0x58: the same handle-copy quirk as the trail setters below (retail copies the handle
+// into a2 and the slot pointer into v1 before reading id); the nested ifs are retail's branch layout.
+// Whether the bolt with this handle exists and both its trails are still there.
+int P_LightningIsLive(int id)
+{
+    if (id) {
+        Bolt *b = &bolt[(unsigned char)id];
+        if (b->id == id) {
+            if (b->live) {
+                if (b->trailA) {
+                    if (b->trailB)
+                        return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
+// Frees the trails of a bolt and marks it dead.
+void endLightning(void *p)
+{
+    Bolt *b = (Bolt *)p;
+    if (b) {
+        P_DeleteTrail(b->trailA->id);
+        P_DeleteTrail(b->trailB->id);
+        b->trailA = 0;
+        b->trailB = 0;
+        b->live = 0;
+    }
+}
+
 #ifdef NONMATCHING
 // The four trail setters below (P_SetTrailWidth, P_SetTrailColor, P_HideTrail, P_DeleteTrail) share one near miss, 4/16 to
 // 7/18 aligned and 8 bytes short: retail copies the handle into a second register (`move a2,a0`, the masked index takes
