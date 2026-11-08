@@ -112,7 +112,7 @@ struct TexCacheEntry {
     _texture *tex;                  // 0x00
     short f04;                      // 0x04
     short f06;                      // 0x06
-    unsigned short refs;            // 0x08
+    short refs;                     // 0x08
     char pad0A[2];
 };
 

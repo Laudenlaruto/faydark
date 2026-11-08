@@ -499,6 +499,68 @@ void textureInternalInit(void)
 #endif
 
 #ifdef NONMATCHING
+// 58/144 aligned, 0x230 vs 0x240: the logic is retail's (refs is a signed short: lh). Retail walks the ring with two
+// registers (the entry index `i`, and a1 = the new tail written to cacheTail, copied to i at the loop end) and keeps the
+// newest entry's address in a register across the loops; ours uses one variable and recomputes it.
+extern int textureBufferSize;
+extern unsigned short textureBufferStartAddress asm("textureBufferStartAddress_0048695C");
+
+// Gives the texture a place in the cache buffer: right after the newest cached texture when it fits, else at the start
+// of the buffer. Textures in the way (from the oldest on) are dropped from the ring; one still in use (refs) makes it
+// give up and leave the texture uncached.
+void textureCacheIn(_texture *t)
+{
+    int size = t->blockSize;
+    if (!size)
+        size = 1;
+    int head = cacheHead;
+    int tail = cacheTail;
+    int start;
+    if (head != tail && textureBufferSize - cache_006E5D80[(head - 1) & 0xF].f06 >= size) {
+        start = cache_006E5D80[(head - 1) & 0xF].f06;
+    } else {
+        start = 0;
+        TexCacheEntry *newest = &cache_006E5D80[(head - 1) & 0xF];
+        while (newest->f04 < cache_006E5D80[tail].f04) {
+            if (cache_006E5D80[tail].refs)
+                return;
+            cache_006E5D80[tail].tex->flag18 = 0;
+            tail = (tail + 1) & 0xF;
+            cacheTail = tail;
+        }
+        head = cacheHead;
+    }
+    if (tail != head && cache_006E5D80[tail].f04 >= start) {
+        while (cache_006E5D80[tail].f04 < start + size) {
+            if (cache_006E5D80[tail].refs)
+                return;
+            cache_006E5D80[tail].tex->flag18 = 0;
+            tail = (tail + 1) & 0xF;
+            cacheTail = tail;
+            if (tail == head || cache_006E5D80[tail].f04 < start)
+                break;
+        }
+        head = cacheHead;
+    }
+    int next = (head + 1) & 0xF;
+    if (next == tail) {
+        if (cache_006E5D80[next].refs)
+            return;
+        cache_006E5D80[next].tex->flag18 = 0;
+        cacheTail = (next + 1) & 0xF;
+    }
+    TexCacheEntry *e = &cache_006E5D80[head];
+    e->f06 = start + size;
+    e->f04 = start;
+    e->refs = 0;
+    e->tex = t;
+    t->cacheIndex = cacheHead;
+    t->flag18 = textureBufferStartAddress + start;
+    cacheHead = next;
+}
+#endif
+
+#ifdef NONMATCHING
 extern int GLISTSIZE;
 extern unsigned long long *glistp;
 extern unsigned long long *gstart;
