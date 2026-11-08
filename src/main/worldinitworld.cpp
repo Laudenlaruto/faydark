@@ -459,6 +459,54 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
 #endif
 
 #ifdef NONMATCHING
+// 72/108 aligned, 0x1a4 vs retail's 0x1b0: the logic is retail's; retail keeps the local position through a pointer
+// (addiu t5,sp,16: the x store goes through it) and schedules the int-to-float conversions and the 0.25 multiplies in
+// another order, which moves the constants' registers ($f6..$f9); the rotated point (retail's sp+0x20) is a Point3 too.
+extern const float D_00480000;      // door angles are 16-bit fractions of one turn
+
+// The door nearest to the point (within 80 units) that has not been taken yet, which it takes; -1 when none. A door's
+// position is turned by its angle (the other way round when its first entry is mirrored, bit 6) before measuring.
+int worldFindClosestDoor(_worldHeader *w, Point3 pos)
+{
+    float best = 6400.0f;
+    int found = -1;
+    for (int i = 0; i < w->numDoors; i++) {
+        WorldDoor *d = &w->doors[i];
+        Point3 at;
+        at.x = d->x * 0.25f;
+        at.y = d->y * 0.25f;
+        at.z = d->z * 0.25f;
+        float c = d->cosine * D_00480000;
+        float s = d->sine * D_00480000;
+        Point3 r;
+        if (w->entries[d->first].flags & 0x40) {
+            r.x = at.x * c + at.y * s;
+            r.y = at.x * s - at.y * c;
+        } else {
+            r.x = at.x * c - at.y * s;
+            r.y = at.x * s + at.y * c;
+        }
+        r.z = at.z;
+        float dx = pos.x - r.x;
+        float dy = pos.y - r.y;
+        float dz = pos.z - r.z;
+        float dist = dx * dx + dy * dy + dz * dz;
+        if (!(best < dist)) {
+            best = dist;
+            found = i;
+        }
+    }
+    if (found < 0)
+        return -1;
+    WorldDoor *d = &w->doors[found];
+    if (d->flags & 1)
+        return -1;
+    d->flags |= 1;
+    return found;
+}
+#endif
+
+#ifdef NONMATCHING
 // 32/43 aligned, 0xa4 vs retail's 0xac: the same two differences as worldClipCubeToFrustum (the sign pointer starts two
 // bytes into the table and is addressed -2/-1/0; the table symbols load in the other order), plus retail has a 16-byte
 // stack frame (addiu sp,-16 / +16 around the body, nothing stored: the upstream C has an unused `f32 v[3]`).

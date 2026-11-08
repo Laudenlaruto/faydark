@@ -31,8 +31,9 @@ struct WorldDoor {
     int first;                      // 0x00: index of its first entry in _worldHeader::entries
     short count;                    // 0x04: entries it owns
     short flags;                    // 0x06: bit 0 = taken (kept active)
-    char pad08[0x18 - 0x08];
-    short polyset;                  // 0x18: index into _worldHeader::polysets
+    int x, y, z;                    // 0x08: where it sits, in quarter units
+    short cosine, sine;             // 0x14: its angle (scaled by D_00480000)
+    short polyset;                // 0x18: index into _worldHeader::polysets
     char pad1A[2];
 };
 
