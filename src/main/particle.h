@@ -54,12 +54,19 @@ struct Matrix34;
 void P_DrawParticles(Matrix34 *camera);
 
 // One trail (0x410 bytes); a handle is the slot number (low byte) plus a sequence number in `id`, which is 0 for a free slot.
+struct TrailPoint {
+    char pad00[6];              // the position
+    short time;                 // 0x06: the trail's age when the point was added
+};
+
 struct Trail {
-    char pad000[0x400];
+    TrailPoint points[128];     // 0x000: a ring of points
     short id;                   // 0x400
-    short shown;                // 0x402
-    char pad404[2];             // 0x404, 0x405: cleared when the trail is hidden
-    char pad406[2];
+    short age;                  // 0x402: ticks since it started
+    unsigned char tail;         // 0x404: the oldest point in the ring
+    unsigned char head;         // 0x405: where the next one goes
+    char f406;                  // 0x406
+    unsigned char flags;        // 0x407: 1 = frozen, 2 = points come in pairs, 0x10 = its age does not advance
     short lifetime;             // 0x408: in 1/60 s
     unsigned char r, g, b, a;   // 0x40A
     char pad40E;

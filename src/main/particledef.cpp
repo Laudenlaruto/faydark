@@ -130,6 +130,41 @@ ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h,
     setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
 }
 
+#ifdef NONMATCHING
+// 19/97 aligned, 0x184 vs retail's 0x154: the logic is retail's (two loop copies, one per ring step, as in retail), but
+// retail keeps the ring pointer and `age` in registers across the loop and tests the flags straight from the lbu (ours
+// adds an andi 0xff for `continue`), and enters the loop with the first test peeled. Needs a different loop shape.
+// Ages the trails and drops the points that outlived the trail's lifetime from the tail of their ring; a trail whose ring
+// empties is freed. A frozen trail (flag 1) is left alone.
+void updateTrails(void)
+{
+    for (int n = 0; n < 64; n++) {
+        Trail *t = &trails[n];
+        if (!t->id)
+            continue;
+        if (t->flags & 1)
+            continue;
+        if (!(t->flags & 0x10))
+            t->age++;
+        unsigned char head = t->head;
+        unsigned char i = t->tail;
+        if (t->flags & 2) {
+            while (i != head && (short)(t->age - t->points[i].time) >= (short)t->lifetime) {
+                i = (i + 2) & 0x7F;
+                t->tail = i;
+            }
+        } else {
+            while (i != head && (short)(t->age - t->points[i].time) >= (short)t->lifetime) {
+                i = (i + 1) & 0x7F;
+                t->tail = i;
+            }
+        }
+        if (i == head)
+            t->id = 0;
+    }
+}
+#endif
+
 // Makes every trail and every lightning bolt free; handles restart at 1.
 void initTrails(void)
 {
@@ -228,9 +263,9 @@ void P_HideTrail(int id)
     if (id) {
         Trail *t = &trails[(unsigned char)id];
         if (t->id == id) {
-            t->shown = 0;
-            t->pad404[1] = 0;
-            t->pad404[0] = 0;
+            t->age = 0;
+            t->head = 0;
+            t->tail = 0;
         }
     }
 }
