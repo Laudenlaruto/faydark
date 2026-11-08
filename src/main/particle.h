@@ -19,7 +19,15 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
 
 // The state of one particle emitter placed in the world (drawParticleEmitter).
 struct ParticleEmitterData {
-    char pad00[0x38];
+    unsigned char b0, b1, b2, b3, b4, b5, b6, b7;   // 0x00
+    unsigned short f08;         // 0x08
+    unsigned short f0A;         // 0x0A
+    short f0C;                  // 0x0C
+    unsigned char f0E;          // 0x0E
+    unsigned char f0F;          // 0x0F
+    unsigned char f10;          // 0x10
+    char pad11[0x38 - 0x11];
+    int operator==(const ParticleEmitterData &o);
     int f38;                    // 0x38
     signed char f3C;            // 0x3C: bit 31 of the polyset's emitter word, while it is drawn
 };

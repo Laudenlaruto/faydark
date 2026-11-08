@@ -130,6 +130,14 @@ ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h,
     setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
 }
 
+// Two emitters are equal when all their settings (the first 0x11 bytes) are.
+int ParticleEmitterData::operator==(const ParticleEmitterData &o)
+{
+    return b0 == o.b0 && b1 == o.b1 && b2 == o.b2 && b3 == o.b3 && b4 == o.b4 && b5 == o.b5 && b6 == o.b6 &&
+           b7 == o.b7 && f08 == o.f08 && f0A == o.f0A && f0C == o.f0C && f0E == o.f0E && f0F == o.f0F &&
+           f10 == o.f10;
+}
+
 // Queues a line between two points, drawn by drawLines (128 at most per frame).
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
             unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width)
