@@ -3,10 +3,19 @@
 #define PARTICLE_H
 
 #include "vec.h"
+#include "math3d.h"
 
 struct ParticleDef {
-    char pad00[0x98];           // fields not decompiled yet
+    char pad00[0x04];
+    int f04;                    // 0x04: -1 in a fresh definition
+    int f08;                    // 0x08
+    char pad0C[0x98 - 0x0C];    // fields not decompiled yet
+    ParticleDef();
+    ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j, int k,
+                void (*fn)(void *));
 };
+void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z,
+                    int i, int j, int k, void (*fn)(void *));
 
 // The state of one particle emitter placed in the world (drawParticleEmitter).
 struct ParticleEmitterData {
@@ -16,11 +25,16 @@ struct ParticleEmitterData {
 };
 
 // One of the 16 particle systems (0x138 bytes); `id` is the handle P_CreateParticleSystem gave out, 0 for a free slot.
+struct Matrix34;
 struct ParticleSystem {
-    char pad000[0x130];
+    char pad000[0x100];
+    Matrix34 matrix;            // 0x100: where the system sits
     int id;                     // 0x130
-    char pad134[4];
+    int f134;                   // 0x134
 };
+
+void matIdent(Matrix34 *m);
+void frameNumWrappedPS(ParticleSystem *ps);
 
 extern ParticleSystem PS[16];
 extern ParticleSystem *currentPS;           // the system new particles go to

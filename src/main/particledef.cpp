@@ -40,6 +40,60 @@ void P_CloseParticleSystem(int id)
     }
 }
 
+// Takes a free particle system slot and returns its handle (the sequence number above the slot number), or 0 when all 16
+// are in use; the new system sits at the origin.
+int P_CreateParticleSystem(void)
+{
+    int i = 0;
+    while (i < 16 && PS[i].id != 0)
+        i++;
+    if (i == 16)
+        return 0;
+    PS[i].id = (psSequenceNm++ << 8) | i;
+    matIdent(&PS[i].matrix);
+    PS[i].f134 = 0;
+    return PS[i].id;
+}
+
+#ifdef NONMATCHING
+// 9/41 aligned, 0x9c vs retail's 0xa4: the handle-copy quirk of the trail setters (retail copies the handle into a2 and the
+// slot pointer into v0 before comparing the id), and the matrix copy goes through different registers.
+// Moves a particle system.
+void P_SetParticleSystemMatrix(int id, Matrix34 *m)
+{
+    if (id) {
+        ParticleSystem *ps = &PS[(unsigned char)id];
+        if (ps->id == id)
+            ps->matrix = *m;
+    }
+}
+#endif
+
+// Tells the global system and every system in use that the frame counter wrapped.
+void frameNumWrapped(void)
+{
+    frameNumWrappedPS(&globalSystem);
+    for (int i = 0; i < 16; i++) {
+        if (PS[i].id)
+            frameNumWrappedPS(&PS[i]);
+    }
+}
+
+ParticleDef::ParticleDef()
+{
+    f04 = -1;
+    f08 = 0;
+    setParticleDef(this, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f, 1.0f, 0.0f, 3, 1, 1, 0);
+}
+
+ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j,
+                         int k, void (*fn)(void *))
+{
+    f04 = -1;
+    f08 = 0;
+    setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
+}
+
 // Makes every trail and every lightning bolt free; handles restart at 1.
 void initTrails(void)
 {
