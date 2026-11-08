@@ -971,3 +971,98 @@ int animFindComponentWithFlags(AnimationState *a, int flags)
     }
     return -1000000000;
 }
+
+#ifdef NONMATCHING
+// 307/312 (all code identical to retail): only the five float literals differ, because tools/place_data.py puts this
+// function's .lit4 at 0x483F84 instead of 0x47FF84 (the 0x4000 comes from the vote of the five literal loads); the
+// literals are the right values (0.99999995f assembles to 0x3F7FFFFF). Using the D_0047FF84.. externs instead changes
+// the schedule (loads sink into the stores). Needs a look at place_data for functions whose pool has 5 literals.
+// Every 16th frame the volume scale of the 300 sound groups goes back to its default (just under 1), with a few
+// groups quieter: 0.9 (10, 14, 21, 31..34, 43), 0.85 (5, 18, 40), 0.8 (12) and 0.65 (72).
+void animFrame(void)
+{
+    if (drawFrameNm & 15)
+        return;
+    const float full = 0.99999995f;
+    groupVolumeScale[12] = 0.8f;
+    groupVolumeScale[0] = full; groupVolumeScale[1] = full; groupVolumeScale[2] = full; groupVolumeScale[3] = full;
+    groupVolumeScale[4] = full; groupVolumeScale[5] = 0.85f;
+    groupVolumeScale[6] = full; groupVolumeScale[7] = full; groupVolumeScale[8] = full; groupVolumeScale[9] = full;
+    groupVolumeScale[10] = 0.9f; groupVolumeScale[11] = full; groupVolumeScale[13] = full; groupVolumeScale[14] = 0.9f;
+    groupVolumeScale[15] = full; groupVolumeScale[16] = full; groupVolumeScale[17] = full; groupVolumeScale[18] = 0.85f;
+    groupVolumeScale[19] = full; groupVolumeScale[20] = full; groupVolumeScale[21] = 0.9f;
+    groupVolumeScale[22] = full; groupVolumeScale[23] = full; groupVolumeScale[24] = full; groupVolumeScale[25] = full;
+    groupVolumeScale[26] = full; groupVolumeScale[27] = full; groupVolumeScale[28] = full; groupVolumeScale[29] = full;
+    groupVolumeScale[30] = full; groupVolumeScale[31] = 0.9f; groupVolumeScale[32] = 0.9f; groupVolumeScale[33] = 0.9f;
+    groupVolumeScale[34] = 0.9f;
+    groupVolumeScale[35] = full; groupVolumeScale[36] = full; groupVolumeScale[37] = full; groupVolumeScale[38] = full;
+    groupVolumeScale[39] = full; groupVolumeScale[40] = 0.85f; groupVolumeScale[41] = full; groupVolumeScale[42] = full;
+    groupVolumeScale[43] = 0.9f;
+    groupVolumeScale[44] = full; groupVolumeScale[45] = full; groupVolumeScale[46] = full; groupVolumeScale[47] = full;
+    groupVolumeScale[48] = full; groupVolumeScale[49] = full; groupVolumeScale[50] = full; groupVolumeScale[51] = full;
+    groupVolumeScale[52] = full; groupVolumeScale[53] = full; groupVolumeScale[54] = full; groupVolumeScale[55] = full;
+    groupVolumeScale[56] = full; groupVolumeScale[57] = full; groupVolumeScale[58] = full; groupVolumeScale[59] = full;
+    groupVolumeScale[60] = full; groupVolumeScale[61] = full; groupVolumeScale[62] = full; groupVolumeScale[63] = full;
+    groupVolumeScale[64] = full; groupVolumeScale[65] = full; groupVolumeScale[66] = full; groupVolumeScale[67] = full;
+    groupVolumeScale[72] = 0.65f;
+    groupVolumeScale[68] = full; groupVolumeScale[69] = full; groupVolumeScale[70] = full; groupVolumeScale[71] = full;
+    groupVolumeScale[73] = full; groupVolumeScale[74] = full; groupVolumeScale[75] = full; groupVolumeScale[76] = full;
+    groupVolumeScale[77] = full; groupVolumeScale[78] = full; groupVolumeScale[79] = full; groupVolumeScale[80] = full;
+    groupVolumeScale[81] = full; groupVolumeScale[82] = full; groupVolumeScale[83] = full; groupVolumeScale[84] = full;
+    groupVolumeScale[85] = full; groupVolumeScale[86] = full; groupVolumeScale[87] = full; groupVolumeScale[88] = full;
+    groupVolumeScale[89] = full; groupVolumeScale[90] = full; groupVolumeScale[91] = full; groupVolumeScale[92] = full;
+    groupVolumeScale[93] = full; groupVolumeScale[94] = full; groupVolumeScale[95] = full; groupVolumeScale[96] = full;
+    groupVolumeScale[97] = full; groupVolumeScale[98] = full; groupVolumeScale[99] = full; groupVolumeScale[100] = full;
+    groupVolumeScale[101] = full; groupVolumeScale[102] = full; groupVolumeScale[103] = full; groupVolumeScale[104] = full;
+    groupVolumeScale[105] = full; groupVolumeScale[106] = full; groupVolumeScale[107] = full; groupVolumeScale[108] = full;
+    groupVolumeScale[109] = full; groupVolumeScale[110] = full; groupVolumeScale[111] = full; groupVolumeScale[112] = full;
+    groupVolumeScale[113] = full; groupVolumeScale[114] = full; groupVolumeScale[115] = full; groupVolumeScale[116] = full;
+    groupVolumeScale[117] = full; groupVolumeScale[118] = full; groupVolumeScale[119] = full; groupVolumeScale[120] = full;
+    groupVolumeScale[121] = full; groupVolumeScale[122] = full; groupVolumeScale[123] = full; groupVolumeScale[124] = full;
+    groupVolumeScale[125] = full; groupVolumeScale[126] = full; groupVolumeScale[127] = full; groupVolumeScale[128] = full;
+    groupVolumeScale[129] = full; groupVolumeScale[130] = full; groupVolumeScale[131] = full; groupVolumeScale[132] = full;
+    groupVolumeScale[133] = full; groupVolumeScale[134] = full; groupVolumeScale[135] = full; groupVolumeScale[136] = full;
+    groupVolumeScale[137] = full; groupVolumeScale[138] = full; groupVolumeScale[139] = full; groupVolumeScale[140] = full;
+    groupVolumeScale[141] = full; groupVolumeScale[142] = full; groupVolumeScale[143] = full; groupVolumeScale[144] = full;
+    groupVolumeScale[145] = full; groupVolumeScale[146] = full; groupVolumeScale[147] = full; groupVolumeScale[148] = full;
+    groupVolumeScale[149] = full; groupVolumeScale[150] = full; groupVolumeScale[151] = full; groupVolumeScale[152] = full;
+    groupVolumeScale[153] = full; groupVolumeScale[154] = full; groupVolumeScale[155] = full; groupVolumeScale[156] = full;
+    groupVolumeScale[157] = full; groupVolumeScale[158] = full; groupVolumeScale[159] = full; groupVolumeScale[160] = full;
+    groupVolumeScale[161] = full; groupVolumeScale[162] = full; groupVolumeScale[163] = full; groupVolumeScale[164] = full;
+    groupVolumeScale[165] = full; groupVolumeScale[166] = full; groupVolumeScale[167] = full; groupVolumeScale[168] = full;
+    groupVolumeScale[169] = full; groupVolumeScale[170] = full; groupVolumeScale[171] = full; groupVolumeScale[172] = full;
+    groupVolumeScale[173] = full; groupVolumeScale[174] = full; groupVolumeScale[175] = full; groupVolumeScale[176] = full;
+    groupVolumeScale[177] = full; groupVolumeScale[178] = full; groupVolumeScale[179] = full; groupVolumeScale[180] = full;
+    groupVolumeScale[181] = full; groupVolumeScale[182] = full; groupVolumeScale[183] = full; groupVolumeScale[184] = full;
+    groupVolumeScale[185] = full; groupVolumeScale[186] = full; groupVolumeScale[187] = full; groupVolumeScale[188] = full;
+    groupVolumeScale[189] = full; groupVolumeScale[190] = full; groupVolumeScale[191] = full; groupVolumeScale[192] = full;
+    groupVolumeScale[193] = full; groupVolumeScale[194] = full; groupVolumeScale[195] = full; groupVolumeScale[196] = full;
+    groupVolumeScale[197] = full; groupVolumeScale[198] = full; groupVolumeScale[199] = full; groupVolumeScale[200] = full;
+    groupVolumeScale[201] = full; groupVolumeScale[202] = full; groupVolumeScale[203] = full; groupVolumeScale[204] = full;
+    groupVolumeScale[205] = full; groupVolumeScale[206] = full; groupVolumeScale[207] = full; groupVolumeScale[208] = full;
+    groupVolumeScale[209] = full; groupVolumeScale[210] = full; groupVolumeScale[211] = full; groupVolumeScale[212] = full;
+    groupVolumeScale[213] = full; groupVolumeScale[214] = full; groupVolumeScale[215] = full; groupVolumeScale[216] = full;
+    groupVolumeScale[217] = full; groupVolumeScale[218] = full; groupVolumeScale[219] = full; groupVolumeScale[220] = full;
+    groupVolumeScale[221] = full; groupVolumeScale[222] = full; groupVolumeScale[223] = full; groupVolumeScale[224] = full;
+    groupVolumeScale[225] = full; groupVolumeScale[226] = full; groupVolumeScale[227] = full; groupVolumeScale[228] = full;
+    groupVolumeScale[229] = full; groupVolumeScale[230] = full; groupVolumeScale[231] = full; groupVolumeScale[232] = full;
+    groupVolumeScale[233] = full; groupVolumeScale[234] = full; groupVolumeScale[235] = full; groupVolumeScale[236] = full;
+    groupVolumeScale[237] = full; groupVolumeScale[238] = full; groupVolumeScale[239] = full; groupVolumeScale[240] = full;
+    groupVolumeScale[241] = full; groupVolumeScale[242] = full; groupVolumeScale[243] = full; groupVolumeScale[244] = full;
+    groupVolumeScale[245] = full; groupVolumeScale[246] = full; groupVolumeScale[247] = full; groupVolumeScale[248] = full;
+    groupVolumeScale[249] = full; groupVolumeScale[250] = full; groupVolumeScale[251] = full; groupVolumeScale[252] = full;
+    groupVolumeScale[253] = full; groupVolumeScale[254] = full; groupVolumeScale[255] = full; groupVolumeScale[256] = full;
+    groupVolumeScale[257] = full; groupVolumeScale[258] = full; groupVolumeScale[259] = full; groupVolumeScale[260] = full;
+    groupVolumeScale[261] = full; groupVolumeScale[262] = full; groupVolumeScale[263] = full; groupVolumeScale[264] = full;
+    groupVolumeScale[265] = full; groupVolumeScale[266] = full; groupVolumeScale[267] = full; groupVolumeScale[268] = full;
+    groupVolumeScale[269] = full; groupVolumeScale[270] = full; groupVolumeScale[271] = full;
+    groupVolumeScale[272] = full; groupVolumeScale[273] = full; groupVolumeScale[274] = full; groupVolumeScale[275] = full;
+    groupVolumeScale[276] = full; groupVolumeScale[277] = full; groupVolumeScale[278] = full; groupVolumeScale[279] = full;
+    groupVolumeScale[280] = full; groupVolumeScale[281] = full; groupVolumeScale[282] = full; groupVolumeScale[283] = full;
+    groupVolumeScale[284] = full; groupVolumeScale[285] = full; groupVolumeScale[286] = full; groupVolumeScale[287] = full;
+    groupVolumeScale[288] = full; groupVolumeScale[289] = full; groupVolumeScale[290] = full; groupVolumeScale[291] = full;
+    groupVolumeScale[292] = full; groupVolumeScale[293] = full; groupVolumeScale[294] = full; groupVolumeScale[295] = full;
+    groupVolumeScale[296] = full; groupVolumeScale[297] = full; groupVolumeScale[298] = full;
+    groupVolumeScale[299] = full;
+}
+#endif
