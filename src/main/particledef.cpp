@@ -130,6 +130,49 @@ ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h,
     setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
 }
 
+#ifdef NONMATCHING
+// 12/66 aligned, 0xf8 vs 0x110: the logic is retail's; retail walks the 4 x 4 lists with one running offset (a2 += 16 in the
+// inner loop, reset to row * 64 in the outer one) and the four field addresses as separate invariant bases, and splices
+// the blocks with the free-list head kept in a register; the same walk appears three times in P_Clear. Plus the handle-copy
+// quirk of the trail functions.
+// Frees a particle system: its blocks go back to the free list, its lists are emptied and the slot is released.
+void P_DeleteParticleSystem(int id)
+{
+    if (id) {
+        ParticleSystem *ps = &PS[(unsigned char)id];
+        ParticleBlock *free = freeBlocks;
+        if (ps->id == id) {
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    ParticleList *l = &ps->lists[i][j];
+                    if (l->first) {
+                        ParticleBlock *a = l->first;
+                        ParticleBlock *b = a;
+                        do {
+                            a = a->next;
+                            b->next = free;
+                            free = b;
+                            b = a;
+                        } while (free != l->last);
+                    }
+                }
+            }
+            freeBlocks = free;
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    ParticleList *l = &ps->lists[i][j];
+                    l->first = 0;
+                    l->last = 0;
+                    l->f08 = 1;
+                    l->f0C = 0x101;
+                }
+            }
+            ps->id = 0;
+        }
+    }
+}
+#endif
+
 // Two emitters are equal when all their settings (the first 0x11 bytes) are.
 int ParticleEmitterData::operator==(const ParticleEmitterData &o)
 {

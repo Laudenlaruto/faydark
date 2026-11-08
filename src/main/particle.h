@@ -34,8 +34,22 @@ struct ParticleEmitterData {
 
 // One of the 16 particle systems (0x138 bytes); `id` is the handle P_CreateParticleSystem gave out, 0 for a free slot.
 struct Matrix34;
+
+// A block of particles (the first word links the blocks of a list).
+struct ParticleBlock {
+    ParticleBlock *next;
+};
+
+// A list of particle blocks (16 bytes), first to last.
+struct ParticleList {
+    ParticleBlock *first;       // 0x00
+    ParticleBlock *last;        // 0x04
+    int f08;                    // 0x08: 1 when empty
+    int f0C;                    // 0x0C: 0x101 when empty
+};
+
 struct ParticleSystem {
-    char pad000[0x100];
+    ParticleList lists[4][4];   // 0x000
     Matrix34 matrix;            // 0x100: where the system sits
     int id;                     // 0x130
     int f134;                   // 0x134
@@ -53,6 +67,7 @@ void P_DeleteParticleSystem(int id);
 void matIdent(Matrix34 *m);
 void frameNumWrappedPS(ParticleSystem *ps);
 
+extern ParticleBlock *freeBlocks;           // the particle blocks nobody uses
 extern ParticleSystem PS[16];
 extern ParticleSystem *currentPS;           // the system new particles go to
 extern ParticleSystem globalSystem;         // the one used outside any opened system
