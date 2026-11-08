@@ -130,6 +130,54 @@ ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h,
     setParticleDef(this, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
 }
 
+// Queues a line between two points, drawn by drawLines (128 at most per frame).
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
+            unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width)
+{
+    if (nmLines != 128) {
+        ParticleLine *l = &lineBuffer[nmLines++];
+        l->from = from;
+        l->to = to;
+        l->fromColor[0] = r0;
+        l->fromColor[1] = g0;
+        l->fromColor[2] = b0;
+        l->fromColor[3] = a0;
+        l->toColor[0] = r1;
+        l->toColor[1] = g1;
+        l->toColor[2] = b1;
+        l->toColor[3] = a1;
+        l->width = width;
+    }
+}
+
+#ifdef NONMATCHING
+// Takes a free trail slot and starts a trail in it: returns its handle (the sequence number above the slot number), or 0
+// when all 64 are in use.
+short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a)
+{
+    int i = 0;
+    while (i < 64 && trails[i].id)
+        i++;
+    if (i == 64)
+        return 0;
+    Trail *t = &trails[i];
+    t->r = r;
+    t->g = g;
+    t->b = b;
+    t->a = a;
+    t->lifetime = (int)(seconds * 60.0f);
+    t->id = (trailSequenceNm << 8) | i;
+    t->width = width >> 2;
+    t->f406 = f406;
+    t->flags = flags;
+    t->head = 0;
+    t->tail = 0;
+    t->age = 0;
+    trailSequenceNm++;
+    return t->id;
+}
+#endif
+
 #ifdef NONMATCHING
 // 19/97 aligned, 0x184 vs retail's 0x154: the logic is retail's (two loop copies, one per ring step, as in retail), but
 // retail keeps the ring pointer and `age` in registers across the loop and tests the flags straight from the lbu (ours

@@ -92,6 +92,17 @@ extern Bolt bolt[20];
 void P_DeleteTrail(int id);
 extern int descListMark[32];                // -1 marks a free descriptor
 
+// A line queued for drawing (0x24 bytes): two end points, a color at each end, and a width.
+struct ParticleLine {
+    Point3 from;                // 0x00
+    Point3 to;                  // 0x0C
+    unsigned char fromColor[4]; // 0x18
+    unsigned char toColor[4];   // 0x1C
+    float width;                // 0x20
+};
+extern ParticleLine lineBuffer[128];
+extern int nmLines;
+
 extern ParticleDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
 bool drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
                          bool flipY, bool flipZ);
