@@ -150,30 +150,27 @@ int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height)
 extern int drawFrameNm;
 extern int frameNm;
 
-#ifdef NONMATCHING
-// 63/67 aligned, same size: only the v0/v1 numbering of the two values reloaded after the call differs (rasolve: no
-// allocation order fixes it; a ?: for the final update is worse, 60/67).
-// Draws the particle emitter a polyset stands for (its type is the low bits of dynLight, its position the polyset's x4
-// y4 z4 / 4, mirrored by the flip bits of dirFlags). The emitter keeps its clock in f38 and its on/off state in the top
-// bit of dynLight.
-void drawWorldParticleEmitter(PolysetHeader *ps)
-{
+// Matched by the permuter farm (8 changed lines from the draft).
+void drawWorldParticleEmitter(PolysetHeader * ps) {
     Point3 at;
-    at.x = ps->x4 * 0.25f;
-    at.y = ps->y4 * 0.25f;
-    at.z = ps->z4 * 0.25f;
-    ParticleEmitterData *data = ps->emitter;
+    ParticleEmitterData * new_var2;
+    PolysetHeader * new_var;
+    at . x = ps->x4 * 0.25f;
+    at . y = ps->y4 * 0.25f;
+    at . z = ps->z4 * 0.25f;
+    ParticleEmitterData * data = ps->emitter;
     data->f38 = ps->flags;
+    new_var = ps;
     data->f3C = ps->dynLight >> 31;
-    drawParticleEmitter(at, &emitterDefs[ps->dynLight & 0x7FFFFFFF], data, frameNm, 0, (ps->dirFlags >> 16) & 1,
-                        (ps->dirFlags >> 17) & 1, (ps->dirFlags >> 18) & 1);
+    drawParticleEmitter(at, & emitterDefs[new_var->dynLight & 0x7FFFFFFF], data, frameNm, 0, (ps->dirFlags >> 16) & 1, (ps->dirFlags >> 17) & 1, (ps->dirFlags >> 18) & 1);
+    new_var2 = data;
+    ps->dirFlags++;
+    ps->dirFlags--;
     ps->flags = data->f38;
-    if (data->f3C)
-        ps->dynLight |= 0x80000000;
-    else
-        ps->dynLight &= 0x7FFFFFFF;
+    if (data->f3C) ps->dynLight |= 0x80000000;
+    else ps->dynLight &= 0x7FFFFFFF;
 }
-#endif
+
 
 // The number of the dynamic light slot (of 16) the polyset uses: a polyset keeps its slot while nobody takes it; otherwise
 // it takes the slot unused the longest.

@@ -2387,3 +2387,4 @@ toupper                                          src/lib/newlib-1.9.0/libc/ctype
 ungetc                                           src/lib/newlib-1.9.0/libc/stdio/ungetc.c
 vfprintf                                         src/lib/newlib-1.9.0/libc/stdio/vfprintf.c
 vprintf                                          src/lib/newlib-1.9.0/libc/stdio/vprintf.c
+drawWorldParticleEmitter__FP13PolysetHeader   src/main/worldinitworld.cpp
