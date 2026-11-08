@@ -1308,6 +1308,9 @@ showCoords__Fv src/main/debugrecall.cpp
 debugClearStartMenu__Fv src/main/debugrecall.cpp
 newLevel__FPc src/main/debugrecall.cpp
 extractRotation__FP4Quat                      src/main/animationstate.cpp
+drawParticlesTask__Fv src/main/particledef.cpp
+initParticleSystems__Fv src/main/particledef.cpp
+P_CloseParticleSystem__Fi src/main/particledef.cpp
 modelSetScissor__Fiiii src/main/model.cpp
 worldWorldToScreen__FP6Point3T0 src/main/worldinitworld.cpp
 getDynamicLightNumber__FP13PolysetHeader src/main/worldinitworld.cpp
