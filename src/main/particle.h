@@ -77,10 +77,13 @@ extern int trailSequenceNm;                 // the next handle to give out
 
 // One lightning bolt (0x734 bytes); `id` is its handle, and `live` is set while the bolt exists.
 struct Bolt {
-    char pad000[0x720];
-    Trail *trailA;              // 0x720: the two trails that draw it
+    char pad000[0x700];
+    Point3 from;                // 0x700
+    Point3 to;                  // 0x70C
+    char pad718[8];
+    Trail *trailA;             // 0x720: the two trails that draw it
     Trail *trailB;              // 0x724
-    char pad728[4];
+    int endFrame;               // 0x728: the frame it fades out on
     char live;                  // 0x72C
     char pad72D[3];
     int id;                     // 0x730

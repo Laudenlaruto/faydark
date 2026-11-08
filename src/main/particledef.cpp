@@ -205,6 +205,38 @@ int P_LightningIsLive(int id)
 }
 #endif
 
+#ifdef NONMATCHING
+// 39/61 aligned, 0xf4 vs retail's 0xec: the offsets and the nested ifs are retail's; what is left is the handle-copy
+// quirk shared with P_LightningIsLive and the trail setters (retail copies the handle and the slot pointer), and the
+// order of the Point3 argument copies.
+extern int frameNm;
+
+// Keeps a bolt alive for two more frames between two new end points, in a new alpha (and width unless negative).
+void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width)
+{
+    if (id) {
+        Bolt *b = &bolt[(unsigned char)id];
+        if (b->id == id) {
+            if (b->live) {
+                if (b->trailA) {
+                    if (b->trailB) {
+                        b->endFrame = frameNm + 2;
+                        b->from = from;
+                        b->to = to;
+                        b->trailA->a = alpha;
+                        b->trailB->a = alpha;
+                        if (width >= 0) {
+                            b->trailA->width = width >> 2;
+                            b->trailB->width = width >> 2;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
 // Frees the trails of a bolt and marks it dead.
 void endLightning(void *p)
 {

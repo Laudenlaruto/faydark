@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-08 (scheduled run): ParticleDef started (src/main/particledef.cpp), drafts in four wip units
+- All 28 n8n candidates in build/candidates/matched were already integrated; the farm's `clean` results were applied.
+  main/GameObject's remaining `todo` are the 43 monster `clone()`s, all blocked by Creature::clone's copy schedule.
+- ParticleDef (new file particledef.cpp, header particle.h): matched drawParticlesTask, initParticleSystems,
+  P_CloseParticleSystem, P_CreateParticleSystem, P_Update, frameNumWrapped, both ParticleDef constructors, initTrails,
+  checkCanAllocDescriptor, endLightning. Near misses (drafts): P_OpenParticleSystem, P_SetTrailWidth/Color/Lifetime,
+  P_HideTrail, P_DeleteTrail, P_LightningIsLive, P_MoveLightning, P_SetParticleSystemMatrix and updateTrails.
+- Lesson: every "handle -> slot" function of this file (`if (id) { slot = &array[id & 0xFF]; if (slot->id == id) ... }`)
+  comes out two to three instructions short of retail, which copies the handle into a second register (`move a2,a0`; the
+  masked index takes a0) and the slot pointer into another before reading its id (`move v0,a3; lh a0,0x400(v0)`). A single
+  idiom must cause all ten (plain pointer, reference, `&&` chains, early return, inline helper returning the slot or a
+  bool were tried; the helpers give movz/bool code). Finding it matches them all. P_Update-style code (loop with
+  nested ifs) matched once the `if (!updatePS(..))` branch was written in retail's order.
+- Other drafts: animFrame (animationstate.cpp) is byte-identical except for its five float literals, which
+  tools/place_data.py puts 0x4000 off (the build check fails); looks like a tooling issue with a 5-literal pool, left under
+  NONMATCHING. _fontStringSizeu and fontColor (fontstringsize.cpp, Font fields added), textureInternalInit (87/100: only the
+  `add a2,zero,gp` read of $gp differs, inline asm in the original) and textureCacheIn (cacheclear.cpp),
+  drawWorldParticleEmitter (63/67), worldFindClosestDoor, worldClipCubeToFrustumOnce (worldinitworld.cpp).
+- Header changes that mattered: TexCacheEntry::refs is signed; PolysetHeader got `emitter`, x4/y4/z4 and a signed dirFlags;
+  WorldDoor got its position and angle fields; a definition of ParticleDef in creature.h changed how item.cpp compiled
+  (GCC's symbol hashing), so the particle types live in the new particle.h only.
+- config/decomp_queue.txt: tools/unit.py --queue reports 7 wrong labels in the newlib units (fwalk, rewind, srget,
+  fiprintf, submore...: all matched, still `todo`); not touched here.
+
 ## 2026-11-07 (interactive, evening): newlib 1.9.0, 107 functions (17.2%)
 - The C library is newlib from Sony's EE toolchain tree; the binary keeps its paths
   (`../../../../../../src/newlib/libc/...`). newlib 1.9.0's own sources and headers, `-G0 -g`, the original path and
