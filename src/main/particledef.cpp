@@ -39,3 +39,66 @@ void P_CloseParticleSystem(int id)
             currentPS = &globalSystem;
     }
 }
+
+#ifdef NONMATCHING
+// The four trail setters below (P_SetTrailWidth, P_SetTrailColor, P_HideTrail, P_DeleteTrail) share one near miss, 4/16 to
+// 7/18 aligned and 8 bytes short: retail copies the handle into a second register (`move a2,a0`, the masked index takes
+// a0) and copies the slot pointer before reading its id (`move v0,a3; lh a0,0x400(v0)`), as P_SetTrailLifetime in
+// stubs17.cpp. A helper returning the slot (inline) gives movz conversions instead (worse).
+// Sets the width of a trail (it is kept in quarters).
+void P_SetTrailWidth(int id, int width)
+{
+    if (id) {
+        Trail *t = &trails[(unsigned char)id];
+        if (t->id == id)
+            t->width = width >> 2;
+    }
+}
+
+// Sets how long a trail lives, in seconds.
+void P_SetTrailLifetime(int id, float seconds)
+{
+    if (id) {
+        Trail *t = &trails[(unsigned char)id];
+        if (t->id == id)
+            t->lifetime = (int)(seconds * 60.0f);
+    }
+}
+
+// Sets the color of a trail.
+void P_SetTrailColor(int id, int r, int g, int b, int a)
+{
+    if (id) {
+        Trail *t = &trails[(unsigned char)id];
+        if (t->id == id) {
+            t->a = a;
+            t->r = r;
+            t->g = g;
+            t->b = b;
+        }
+    }
+}
+
+// Stops showing a trail without freeing it.
+void P_HideTrail(int id)
+{
+    if (id) {
+        Trail *t = &trails[(unsigned char)id];
+        if (t->id == id) {
+            t->shown = 0;
+            t->pad404[1] = 0;
+            t->pad404[0] = 0;
+        }
+    }
+}
+
+// Frees a trail.
+void P_DeleteTrail(int id)
+{
+    if (id) {
+        Trail *t = &trails[(unsigned char)id];
+        if (t->id == id)
+            t->id = 0;
+    }
+}
+#endif

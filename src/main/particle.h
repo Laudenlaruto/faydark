@@ -30,6 +30,20 @@ extern int psSequenceNm;                    // the next handle to give out
 struct Matrix34;
 void P_DrawParticles(Matrix34 *camera);
 
+// One trail (0x410 bytes); a handle is the slot number (low byte) plus a sequence number in `id`, which is 0 for a free slot.
+struct Trail {
+    char pad000[0x400];
+    short id;                   // 0x400
+    short shown;                // 0x402
+    char pad404[2];             // 0x404, 0x405: cleared when the trail is hidden
+    char pad406[2];
+    short lifetime;             // 0x408: in 1/60 s
+    unsigned char r, g, b, a;   // 0x40A
+    char pad40E;
+    unsigned char width;        // 0x40F: a quarter of the width
+};
+extern Trail trails[] asm("trail_00780B00");   // retail data without a name yet
+
 extern ParticleDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
 bool drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
                          bool flipY, bool flipZ);
