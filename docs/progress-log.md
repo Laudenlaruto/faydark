@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-11 (scheduled run): audit of farm matches, no new matches
+- All n8n candidates were already integrated; every farm `clean` result was already applied. No upstream entry for the
+  current unit (main/GameObject) was usable: its 43 `todo` monster clones stay blocked behind Creature::clone.
+- Tried and discarded: `long` for Creature's chunkSet/createdFrame/f0FC (long is 8 bytes on the EE, size changes), an
+  `int` f64 in Ice (63 vs 69 aligned), reordering netBlankController's stores (worse); those drafts stay with the farm.
+- Two farm "clean" matches were fake matches and are now NONMATCHING drafts with a FAKEMATCH note, unlisted:
+  `drawWorldParticleEmitter` (`ps->dirFlags++; ps->dirFlags--;` no-op) and `texAddAlwaysLoadedPage` (`do {} while
+  (new_var)` plus a duplicate store). The minimiser's "clean" verdict missed both, so check farm commits for no-op
+  statements. Dummy temporaries in the farm's `Trigger::msg_load`, `Generator::msg_load`, `FloorSwitch::msg_load` and
+  `scriptActivatePostAction` (`new_var = 1`) were left, as they are plain named steps or borderline.
+- Queue: seven newlib one-function units (fgetc, fileno, fwalk, rewind, srget, fiprintf, submore) were labelled `todo`
+  although matched; now `done`, `tools/unit.py --queue` is consistent.
+
 ## 2026-11-08 (scheduled run): ParticleDef started (src/main/particledef.cpp), drafts in four wip units
 - All 28 n8n candidates in build/candidates/matched were already integrated; the farm's `clean` results were applied.
   main/GameObject's remaining `todo` are the 43 monster `clone()`s, all blocked by Creature::clone's copy schedule.

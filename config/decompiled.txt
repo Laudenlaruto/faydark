@@ -2279,7 +2279,6 @@ xmlXPtrLocationSetRemove                         src/lib/libxml2/xpointer.c
 xmlXPtrAdvanceNode                               src/lib/libxml2/xpointer.c
 xmlXPtrHereFunction                              src/lib/libxml2/xpointer.c
 xmlXPtrOriginFunction                            src/lib/libxml2/xpointer.c
-texAddAlwaysLoadedPage__Fi                    src/main/stubs10.cpp
 _Balloc                                          src/lib/newlib-1.9.0/libc/stdlib/mprec.c
 _Bfree                                           src/lib/newlib-1.9.0/libc/stdlib/mprec.c
 __env_lock                                       src/lib/newlib-1.9.0/libc/stdlib/envlock.c
