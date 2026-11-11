@@ -790,6 +790,110 @@ int MissileWeapon::findClosestShadowBall(GameObject *target)
 }
 #endif
 
+struct fxWeaponState;
+void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
+                 AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
+void matRot(Matrix34 *m, int axis, short angle);
+void matScale(Matrix34 *m, float x, float y, float z);
+extern char modelClippingOn;
+struct AmbientOffset {
+    short v[4];
+};
+struct SparkColor {
+    int r, g, b, a;
+};
+extern AmbientOffset D_00483B78[];      // the ambient offset of a missile
+extern SparkColor D_00462180[];         // the color of its sparkles
+extern float D_0047FD28;        // sparkle trail: step of the first point
+extern float D_0047FD2C;        // the spacing of the sparkles
+extern float D_0047FD30;
+
+#ifdef NONMATCHING
+// 304/307 aligned, same size: three instructions differ in the set-up of the sparkle loop: retail takes the address of
+// `at` into s3 before zeroing the counter in s1 and stores the first coordinate of the preliminary `at` through s3
+// (we store it relative to sp, with s1 first). Declaration order of i and at, `for (; ...)`, ++i and permuter runs did
+// not change it (D_0047FD28/2C/30 must be non-const floats: retail reloads them in the loop; the colour and ambient
+// blocks are structs, copied with ldl/ldr).
+// A missile: its matrix (spun by fFA..fFE when set), the ambient light, then either the model of the object it
+// follows (its shadow position used as the origin) or the weapon effect; the model is drawn and, for kinds 2, 5 and 6
+// with nothing followed, ten sparkles trail behind it.
+void MissileWeapon::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYawScale(&mat, pos, heading, 1.0f);
+    modelClippingOn = 1;
+    if (fFA)
+        matRot(&mat, fFE, fFC);
+    modelSetHalo(0, 0);
+    AmbientOffset amb = D_00483B78[0];
+    if (levelFlags & 0x100) {
+        amb.v[0] = 0x28;
+        amb.v[1] = 0x28;
+        amb.v[2] = 0x28;
+        amb.v[3] = 0x3C;
+    }
+    lightSetAmbientOffset(amb.v);
+    if (f124.first) {
+        Creature *c = (Creature *)f124.first->object;
+        _modelHeader *model = c->getModel();
+        if (model) {
+            Point3 origin;
+            Matrix33 rot;
+            modelGetShadowPos(model, &c->animation, c->pos, c->heading, fF4, &origin, 0, &rot, c->speedScale);
+            matMul(&rot, &rot, (Matrix33 *)&f100);
+            matMakeTransYaw(&mat, origin, 0);
+            matMul(&mat, &rot, &mat);
+            matTrans(&mat, 0.0f, -24.0f, 0.0f);
+            matScale(&mat, 3.0f, 1.0f, 3.0f);
+        }
+    }
+    if (!f124.first) {
+        item::description *d = (item::description *)f128;
+        if (d && *(int *)d) {
+            if (fF8) {
+                fF8 = 0;
+                fxRunWeapon(d, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0, 1.0f, &mat);
+            } else {
+                fxRunWeapon(d, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0, 1.0f, &mat);
+            }
+        }
+    }
+    modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 1, pos, &mat, 0, -1, 0, 0);
+    lightResetOptionalParams();
+    modelResetOptionalParams();
+    if (!f124.first) {
+        int kind = fD0;
+        if (kind == 2 || kind == 5 || kind == 6) {
+            SparkColor color = D_00462180[0];
+            if (kind != 2) {
+                color.r = 50;
+                color.g = 100;
+                color.b = 255;
+                color.a = 128;
+            }
+            if (kind == 0 || kind == 3)
+                color.a = 0;
+            int i;
+            Point3 at;
+            at.x = pos.x + f1AC.x * D_0047FD28;
+            at.y = pos.y + f1AC.y * D_0047FD28;
+            at.z = pos.z + f1AC.z * D_0047FD28;
+            for (i = 0; i < 10; i++) {
+                float t = D_0047FD30 - i * D_0047FD2C;
+                at.x = pos.x + f1AC.x * t;
+                at.y = pos.y + f1AC.y * t;
+                at.z = pos.z + f1AC.z * t;
+                int a = color.a;
+                if (a > 128)
+                    a = 128;
+                P_FaceSprite(at, 5.0f, (float)(5000 - i * 200) + isin(frameNm << 10) * 250.0f, color.r, color.g,
+                             color.b, a, haloTexture1, (short)(frameNm << 9), 3);
+            }
+        }
+    }
+}
+#endif
+
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()

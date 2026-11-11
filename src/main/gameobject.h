@@ -970,10 +970,10 @@ public:
     unsigned char fCC;
     unsigned char fCD;
     int fD0, fD4, fD8, fDC, fE0, fE4, fE8, fEC, fF0, fF4;
-    unsigned char fF8;
-    unsigned short fFA;
-    unsigned short fFC;
-    unsigned char fFE;
+    signed char fF8;            // a fresh start: the first weapon effect runs once with other parameters
+    short fFA;                  // spin angle's flag (0 = none)
+    short fFC;                  // spin angle
+    signed char fFE;            // spin axis
     struct Block32 {            // copied as a block (contents unknown)
         int w[8];
     } f100;
@@ -993,6 +993,7 @@ public:
     MissileWeapon();        // not defined; the subclasses' implicit constructors need one
     ~MissileWeapon();
     int findClosestShadowBall(GameObject *target);
+    void msg_draw();
 };
 
 class playerProjectile : public MissileWeapon {
