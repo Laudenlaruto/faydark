@@ -6,6 +6,17 @@ struct MegatileInstBank {
     int unk8;
 };
 
+struct MegatileInst {
+    int rot;  // 0x00
+    int tile; // 0x04
+};
+
+void megatileInstInit(MegatileInst *inst, void *base)
+{
+    inst->tile = inst->tile + (int)base;
+    inst->rot = inst->rot + (int)base;
+}
+
 void megatileBankInit(MegatileInstBank *bank, void *base)
 {
     int count;
