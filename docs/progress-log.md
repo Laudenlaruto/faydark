@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-11 (second scheduled run): megatileInstInit integrated, near misses re-measured
+- `ninja` first failed with a stale build.ninja (`src/lib/libm/acos.c` missing): `configure.py --split` fixes it.
+- Integrated `megatileInstInit` (src/main/megatileinst.cpp). The n8n candidate read two uninitialized locals and was
+  rewritten from the asm (add `base` to the words at +0 and +4); the candidate file is not a template for the logic.
+- Tried again and discarded (same as the previous entry): `long` members in Creature (8 bytes), netBlankController.
+  `MissileWeapon::msg_draw` (304/307): `Point3 *pa = &at; pa->x = ...` fixes the s3/s1 order and the `swc1 0(s3)` but
+  moves the f1AC loads (298/307), so it stays at the original draft; a PERM hint (src/perm/msg_draw__13MissileWeapon.cpp)
+  steers the farm to the sparkle set-up.
+- Common thread of three near misses in animationstate.cpp: `animAddOneShot` (66/66 aligned, only the first `bc1t` target
+  differs: retail jumps past a `lui at,0x3f80` it already did), `animRemove` (retail `bnel`/`bc1fl`, ours `bne`/`bc1f`),
+  `animLoadIdentityMatricies` (retail keeps the `p->tag` store last, in the return's delay slot). All are delay-slot /
+  branch-likely filling, not register or statement order; `-fno-thread-jumps` and `-fno-gcse` (--cflag) change nothing for
+  animRemove. No source-level lever found.
+- main/GameObject stays `wip`: its 43 `todo` are the monster clones, blocked behind Creature::clone.
+
 ## 2026-11-11 (scheduled run): audit of farm matches, no new matches
 - All n8n candidates were already integrated; every farm `clean` result was already applied. No upstream entry for the
   current unit (main/GameObject) was usable: its 43 `todo` monster clones stay blocked behind Creature::clone.
