@@ -46,3 +46,7 @@ src/lib/newlib-1.9.0/libc/stdlib/atexit.c  -include src/lib/newlib-1.9.0/wrap/ma
 src/lib/newlib-1.9.0/libc/errno/*  -mcheck-zero-division -G0 -g -DMISSING_SYSCALL_NAMES -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc --source-path=../../../../../../src/newlib/libc/errno/ --assembler=ee-gcc2.9-991111
 src/lib/newlib-1.8.2/libc/stdio/*  -mcheck-zero-division -G0 -g -DMISSING_SYSCALL_NAMES -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc --source-path=../../../../../../src/newlib/libc/stdio/ --assembler=ee-gcc2.9-991111
 src/lib/newlib-1.8.2/libc/string/*  -mcheck-zero-division -G0 -g -DMISSING_SYSCALL_NAMES -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc --source-path=../../../../../../src/newlib/libc/string/ --assembler=ee-gcc2.9-991111
+
+# newlib 1.10.0: the single-precision fdlibm (src/lib/newlib-1.10.0/README.md)
+src/lib/newlib-1.10.0/libm/math/*  -mcheck-zero-division -G0 -g -fno-fast-math -fno-builtin -D_IEEE_LIBM -D_FLT_LARGEST_EXPONENT_IS_NORMAL -D_FLT_NO_DENORMALS -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc -Isrc/lib/newlib-1.10.0/libm/common --source-path=../../../../../../src/newlib/libm/math/
+src/lib/newlib-1.10.0/libm/common/*  -mcheck-zero-division -G0 -g -fno-fast-math -fno-builtin -D_IEEE_LIBM -D_FLT_LARGEST_EXPONENT_IS_NORMAL -D_FLT_NO_DENORMALS -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc -Isrc/lib/newlib-1.10.0/libm/common --source-path=../../../../../../src/newlib/libm/common/

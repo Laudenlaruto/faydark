@@ -39,12 +39,8 @@ each visible in retail code:
 - `-fno-builtin` (newlib's own configure sets it for every target): `atan` and
   `__ieee754_atan2` call `fabs` instead of inlining it.
 
-Not matching in libm: every single-precision function with real code (`__ieee754_sqrtf`,
-`__ieee754_powf`, `__kernel_sinf`, `floorf`, `sinf`... 17 functions). Retail tests
-`ix < 0x00800000` where 1.9.0 has the zero/subnormal/infinity code: these are the
-`FLT_UWORD_IS_ZERO`/`FLT_UWORD_IS_FINITE` macros with `_FLT_NO_DENORMALS` and
-`_FLT_LARGEST_EXPONENT_IS_NORMAL` (the R5900's FPU), which public newlib only got after
-1.9.0. The next release, 1.10.0, is the one to try for them.
+The single-precision functions with real code are not in 1.9.0's text (retail has the
+`FLT_UWORD_*` code): 16 of them match from 1.10.0, see `../newlib-1.10.0/README.md`.
 
 Not from newlib: the R5900 string functions (assembly, Cygnus's port), the system-call
 layer (Sony's), and malloc's wrappers (`--wrap`).
