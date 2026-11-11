@@ -165,7 +165,6 @@ public:
     char f50;
     GameObject *clone();
     int move(Point3 delta);     // 0 free, 1 hit the floor, 2 hit something else
-    virtual int hitEffect();    // 0x88: the effect shown on impact
     Projectile(Point3, GameObject *, resourceMap *);
     Projectile();           // not defined; the subclasses' implicit constructors need one
 };
@@ -255,6 +254,7 @@ public:
     int f6C;
     AnimationState anim;   // 0x70
     GameObject *clone();
+    virtual int hitEffect();    // 0x88: the effect shown on impact
     void draw(_modelHeader *model, _texture *texture, float scale);
     void msg_collision(GameObject *other);
     void msg_run();
@@ -992,7 +992,7 @@ public:
     GameObject *clone();
     MissileWeapon();        // not defined; the subclasses' implicit constructors need one
     ~MissileWeapon();
-    int findClosestShadowBall(GameObject *target);
+    virtual int findClosestShadowBall(GameObject *target);  // 0x88
     void msg_draw();
 };
 
