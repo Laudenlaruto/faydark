@@ -509,6 +509,62 @@ int worldFindClosestDoor(_worldHeader *w, Point3 pos)
 }
 #endif
 
+extern "C" float floorf(float);
+extern const float D_0048000C;      // door angles: 32768
+extern const float D_00480010;      // 1 / 32768
+
+#ifdef NONMATCHING
+// 97/161 aligned, 0x280 vs retail's 0x284: the logic is retail's (entries' position/angle fields identified); retail
+// keeps the address of `pos` in a callee-saved register (move s3,sp; the loop reads pos through it) where ours
+// addresses pos directly off sp, so the prologue and the loop's register numbers shift.
+// Moves door `door` to `pos` turned by `heading`: each of its entries gets the rotated position (the other way round
+// for a mirrored one, bit 6) and the door's angle turned by heading, both clamped to 16 bits.
+void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
+{
+    if (door < 0)
+        return;
+    Point3 *at = &pos;
+    at->x *= 4.0f;
+    pos.y *= 4.0f;
+    pos.z *= 4.0f;
+    float k = D_0048000C;
+    float s = isin(heading);
+    float c = icos(heading);
+    WorldDoor *d = &w->doors[door];
+    float dc = d->cosine;
+    float ds = d->sine;
+    float rc = (c * dc * D_00480010 - s * ds * D_00480010) * k;
+    float rs = (s * dc * D_00480010 + c * ds * D_00480010) * k;
+    int ncos = (int)floorf(rc + 0.5f);
+    int nsin = (int)floorf(rs + 0.5f);
+    if (ncos > 0x7FFF)
+        ncos = 0x7FFF;
+    if (ncos < -0x8000)
+        ncos = -0x8000;
+    if (nsin > 0x7FFF)
+        nsin = 0x7FFF;
+    if (nsin < -0x8000)
+        nsin = -0x8000;
+    for (int i = 0; i < w->doors[door].count; i++) {
+        WorldDoor *dd = &w->doors[door];
+        WorldEntry *e = &w->entries[dd->first + i];
+        float x = dd->x + at->x;
+        float y = dd->y + at->y;
+        float z = dd->z + at->z;
+        if (e->flags & 0x40) {
+            e->doorX = (int)(x * c - y * s);
+            e->doorY = (int)(x * s + y * c);
+        } else {
+            e->doorY = (int)(-x * s + y * c);
+            e->doorX = (int)(x * c + y * s);
+        }
+        e->doorSin = nsin;
+        e->doorZ = (int)z;
+        e->doorCos = ncos;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // 32/43 aligned, 0xa4 vs retail's 0xac: the same two differences as worldClipCubeToFrustum (the sign pointer starts two
 // bytes into the table and is addressed -2/-1/0; the table symbols load in the other order), plus retail has a 16-byte
@@ -681,5 +737,65 @@ void worldClear()
         DynamicLightArray[i].owner = 0;
         DynamicLightArray[i].lastUsed = 0;
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// 74/149 aligned, 0x234 vs retail's 0x264: the logic is retail's. Retail keeps the route grid's outer loop counting up
+// (ours counts down), reloads the entries pointer only before the first and the fifth door-entry store, and re-reads
+// the door fields from memory at every store; ours keeps them in registers.
+// Puts the world back as the level file had it: route grid cells keep only their flag byte, the water data and the
+// bit-11 entries are released, every door is untaken and back at its own position and angle with its polyset's
+// collision on, the animated parts are cleared and the water look is the default.
+void worldReset(_worldHeader *w)
+{
+    int height = w->pathHeight;
+    int width = w->pathWidth;
+    int cell = 0;
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            w->pathCells[cell + x] = (unsigned char)w->pathCells[cell + x];
+        }
+        cell += width;
+    }
+    for (int i = 0; i < w->numEntries; i++) {
+        WorldEntry *e = &w->entries[i];
+        if (e->flags & 0x80) {
+            WorldEntryData *data = e->data;
+            if (data->patch) {
+                data->patch->owner = 0;
+                data->patch = 0;
+            }
+        }
+        if (e->flags & 0x800)
+            e->f04 = 0;
+    }
+    for (int i = 0; i < w->numDoors; i++) {
+        WorldDoor *d = &w->doors[i];
+        d->flags &= ~1;
+        for (int k = 0; k < d->count; k++) {
+            w->entries[d->first + k].doorX = d->x;
+            w->entries[d->first + k].doorY = d->y;
+            w->entries[d->first + k].doorZ = d->z;
+            w->entries[d->first + k].doorCos = d->cosine;
+            w->entries[d->first + k].doorSin = d->sine;
+            w->polysets[d->polyset].flags &= ~2;
+        }
+    }
+    WorldAnim *a = worldAnimation;
+    for (int i = 63; i >= 0; i--) {
+        a->active = 0;
+        a->f28 = 0;
+        a++;
+    }
+    worldWaterWavyness = 0.0234375f;
+    worldWaterBumpAmount = 41.0f;
+    worldWaterBumpRadius = 4.0f;
+    worldWaterBumpTimer = 6;
+    worldWaterAlpha = 0x62;
+    worldWaterColor = 0x808080;
+    worldWaterWavyness2 = 0;
+    worldWaterAlpha2 = 0;
+    worldWaterColor2 = 0;
 }
 #endif

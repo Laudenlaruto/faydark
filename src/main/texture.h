@@ -58,14 +58,15 @@ struct WorldEntryData {
 
 struct WorldEntry {
     WorldEntryData *data;           // 0x00: only when bit 7 of flags is set
-    char pad04[0x08 - 0x04];
+    int f04;                        // 0x04: cleared by worldReset when bit 11 of flags is set
     float minX, minY, minZ;         // 0x08: bounding box
     float maxX, maxY, maxZ;         // 0x14
     int textureOffset;              // 0x20: offset of the texture in its page
     int flags;                      // 0x24: bit 7 = water, bit 8 = flash
-    char pad28[0x34 - 0x28];
+    int doorX, doorY, doorZ;        // 0x28: where a door's entry sits once the door is moved
     short page;                     // 0x34: texture page, or 0
-    char pad36[0x3C - 0x36];
+    short doorCos, doorSin;         // 0x36: the door's angle, set by worldMoveDoor
+    char pad3A[2];
 };
 
 // The world, as far as the texture and door code read it.
@@ -77,8 +78,8 @@ struct _worldHeader {
     int pathX;                      // 0x28: origin of the route grid, in cells
     int pathY;                      // 0x2C
     int pathWidth;                  // 0x30: cells per row
-    char pad034[0x04];
-    int *pathCells;                 // 0x38: one int per cell, the low 16 bits are flags, the high 16 the number of users
+    int pathHeight;                 // 0x34: rows of the route grid
+    int *pathCells;                // 0x38: one int per cell, the low 16 bits are flags, the high 16 the number of users
     char pad03C[0x50 - 0x3C];
     int numDoors;                   // 0x50
     WorldDoor *doors;               // 0x54

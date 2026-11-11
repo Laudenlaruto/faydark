@@ -71,6 +71,9 @@ extern float worldWaterBumpRadius;
 extern int worldWaterBumpTimer;
 extern int worldWaterAlpha;
 extern int worldWaterColor;
+extern int worldWaterWavyness2;
+extern int worldWaterAlpha2;
+extern int worldWaterColor2;
 
 int worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound);
 int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height);
