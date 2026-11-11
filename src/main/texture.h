@@ -38,11 +38,15 @@ struct WorldDoor {
 };
 
 // A polyset of the world (0x24 bytes), as far as the doors touch it.
-struct WorldPolyset {
-    char pad00[0x10];
+struct collisionPart {
+    short minX, minY;               // 0x00: its box on the collision grid
+    short maxX, maxY;               // 0x04
+    int frame;                      // 0x08: collisionFrame when the part was last listed
+    char pad0C[0x04];
     unsigned short flags;           // 0x10: bit 1 = collision off
     char pad12[0x24 - 0x12];
 };
+typedef collisionPart WorldPolyset;
 
 // An entry of the world's second table (0x3C bytes).
 struct WaterPatch;
@@ -72,8 +76,14 @@ struct WorldEntry {
 // The world, as far as the texture and door code read it.
 struct _worldHeader {
     int numEntries;                 // 0x00: entries in the second table
-    char pad004[0x20 - 0x04];
-    WorldPolyset *polysets;         // 0x20
+    char pad004[0x08 - 0x04];
+    int gridX;                      // 0x08: origin of the collision grid, in cells
+    int gridY;                      // 0x0C
+    int gridW;                      // 0x10: cells per row
+    int gridH;                      // 0x14: rows
+    short **gridCells;              // 0x18: one list of polyset numbers (ended by -1) per cell
+    char pad01C[0x20 - 0x1C];
+    WorldPolyset *polysets;        // 0x20
     WorldEntry *entries;            // 0x24
     int pathX;                      // 0x28: origin of the route grid, in cells
     int pathY;                      // 0x2C

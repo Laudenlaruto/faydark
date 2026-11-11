@@ -799,3 +799,56 @@ void worldReset(_worldHeader *w)
     worldWaterColor2 = 0;
 }
 #endif
+
+extern const float D_0048001C;      // world units to collision grid cells
+extern int collisionFrame;          // bumped by each query: marks the parts already listed
+
+#ifdef NONMATCHING
+// 95/154 aligned, 0x268 vs retail's 0x254: the logic is retail's (the grid and the part boxes identified). Retail loads
+// the grid origin (0x08) before the row count and subtracts in the order y0, x1, y1, x0 with the clamps interleaved;
+// the list loop is rotated differently (retail reads each index with `lh` twice, ours extends a `lhu` copy).
+// Lists (ended by a null) in `out` up to max - 1 parts of the world that touch the box and have collision on, each
+// once, going through the grid cells the box covers.
+void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max)
+{
+    float k = D_0048001C;
+    int x0 = (int)floorf(minX * k);
+    int y0 = (int)floorf(minY * k);
+    int x1 = (int)floorf(maxX * k);
+    int y1 = (int)floorf(maxY * k);
+    y0 -= w->gridY;
+    x1 -= w->gridX;
+    y1 -= w->gridY;
+    x0 -= w->gridX;
+    int yEnd = w->gridH - 1;
+    int yStart = y0 >= 0 ? y0 : 0;
+    if (y1 > yEnd)
+        y1 = yEnd;
+    int xEnd = w->gridW - 1;
+    if (x1 > xEnd)
+        x1 = xEnd;
+    if (x0 < 0)
+        x0 = 0;
+    int n = 0;
+    for (int y = yStart; y <= y1; y++) {
+        for (int x = x0; x <= x1; x++) {
+            short *list = w->gridCells[y * w->gridW + x];
+            if (*list == -1)
+                continue;
+            do {
+                collisionPart *p = &w->polysets[*list];
+                list++;
+                if (p->frame == collisionFrame || (p->flags & 2) || maxX < p->minX || maxY < p->minY ||
+                    p->maxX < minX || p->maxY < minY)
+                    continue;
+                p->frame = collisionFrame;
+                out[n++] = p;
+                if (n == max - 1)
+                    goto done;
+            } while (*list != -1);
+        }
+    }
+done:
+    out[n] = 0;
+}
+#endif
