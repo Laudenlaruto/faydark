@@ -11,7 +11,7 @@ row. Update a row's text when its state changes.
 |------|-----------|-------------|-----------|--------|
 | Game code | Game code | the game's own classes: the units in config/decomp_queue.txt | the agent works the queue top to bottom; the permuter farm retries drafts | in progress |
 | Snowblind engine | Snowblind engine | the VI* engine classes: not started | queue its units after the game code they serve | todo |
-| C/C++ runtime | C/C++ runtime | newlib libc: _vfprintf_r, _strtod_r, _fdopen_r, the malloc wrappers; newlib libm/math (fdlibm) not swept yet (12 functions in src/lib/libm by hand); libgcc, libstdc++, RTTI and EH not started | sweep newlib libm/math; for the rest, the GCC 2.96-ee sources (a download to approve) | needs approval |
+| C/C++ runtime | C/C++ runtime | newlib libc: _vfprintf_r, _strtod_r, _fdopen_r, the malloc wrappers; newlib libm: the 17 single-precision fdlibm functions (they need a newlib after 1.9.0: src/lib/newlib-1.9.0/README.md); libgcc, libstdc++, RTTI and EH not started | newlib 1.10.0 for the float libm (a download to approve); for the rest, the GCC 2.96-ee sources (a download to approve) | needs approval |
 | libxml2 2.3.6 | libxml2 | 4 misses (xmlParseSystemLiteral, xmlParsePI, xmlParseCDSect, htmlParseTryOrFinish); the rest of the gap is functions labelled libxml2 that the 2.3.6 sweep didn't cover | no layout pad fixes the 4; check what the other labelled functions are | blocked |
 | Sony SDK | SCE SDK | Sony's runtime libraries: no source release, matched by hand | through the queue, as for game code | in progress |
 | Crypto | Crypto | RSA BSAFE / OpenSSL: not started | identify the OpenSSL version (its sources are public, like zlib) | todo |

@@ -1334,38 +1334,38 @@ segments:
       - [0x1EDAE8, asm, main/RPE_grid_selection]  # 4 funcs
       - [0x1EE650, asm, main/Calculation_of_the_LTP_parameters]  # 5 funcs
       - [0x1EF5C8, asm, main/Decoding_of_the_coded_Log_Area_Ratios]  # 5 funcs
-      - [0x1F0860, asm, main/ceil]  # 1 funcs
-      - [0x1F0A70, asm, main/cos]  # 1 funcs
-      - [0x1F0B98, asm, main/floor]  # 1 funcs
-      - [0x1F0DB0, asm, main/isnan]  # 1 funcs
-      - [0x1F0DF0, asm, main/sin]  # 1 funcs
+      - [0x1F0860, cpp, decomp/s_ceil_636]  # decompiled, see config/decompiled.txt
+      - [0x1F0A70, cpp, decomp/s_cos_637]  # decompiled, see config/decompiled.txt
+      - [0x1F0B98, cpp, decomp/s_floor_638]  # decompiled, see config/decompiled.txt
+      - [0x1F0DB0, cpp, decomp/s_isnan_639]  # decompiled, see config/decompiled.txt
+      - [0x1F0DF0, cpp, decomp/s_sin_640]  # decompiled, see config/decompiled.txt
       - [0x1F0F28, asm, main/atanf]  # 1 funcs
       - [0x1F11B8, asm, main/ceilf]  # 1 funcs
       - [0x1F1290, asm, main/cosf]  # 1 funcs
-      - [0x1F1368, asm, main/fabsf]  # 1 funcs
+      - [0x1F1368, cpp, decomp/sf_fabs_641]  # decompiled, see config/decompiled.txt
       - [0x1F1390, asm, main/floorf]  # 1 funcs
       - [0x1F1468, asm, main/sinf]  # 1 funcs
       - [0x1F1550, asm, main/tanf]  # 1 funcs
-      - [0x1F15C8, cpp, decomp/acos_636]  # decompiled, see config/decompiled.txt
-      - [0x1F15E0, cpp, decomp/atan2_637]  # decompiled, see config/decompiled.txt
-      - [0x1F15F8, cpp, decomp/fmod_638]  # decompiled, see config/decompiled.txt
-      - [0x1F1610, cpp, decomp/log_639]  # decompiled, see config/decompiled.txt
-      - [0x1F1628, cpp, decomp/log10_640]  # decompiled, see config/decompiled.txt
-      - [0x1F1640, cpp, decomp/pow_641]  # decompiled, see config/decompiled.txt
-      - [0x1F1658, cpp, decomp/sqrt_642]  # decompiled, see config/decompiled.txt
-      - [0x1F1670, cpp, decomp/acosf_643]  # decompiled, see config/decompiled.txt
-      - [0x1F1688, cpp, decomp/atan2f_644]  # decompiled, see config/decompiled.txt
-      - [0x1F16A0, cpp, decomp/expf_645]  # decompiled, see config/decompiled.txt
-      - [0x1F16B8, cpp, decomp/fmodf_646]  # decompiled, see config/decompiled.txt
-      - [0x1F16D0, cpp, decomp/powf_647]  # decompiled, see config/decompiled.txt
-      - [0x1F16E8, asm, main/ieee754_acos]  # 1 funcs
-      - [0x1F1E10, asm, main/ieee754_atan2]  # 1 funcs
-      - [0x1F2150, asm, main/ieee754_fmod]  # 1 funcs
-      - [0x1F2570, asm, main/ieee754_log]  # 1 funcs
-      - [0x1F2B78, asm, main/ieee754_log10]  # 1 funcs
-      - [0x1F2D28, asm, main/ieee754_pow]  # 1 funcs
+      - [0x1F15C8, cpp, decomp/w_acos_642]  # decompiled, see config/decompiled.txt
+      - [0x1F15E0, cpp, decomp/w_atan2_643]  # decompiled, see config/decompiled.txt
+      - [0x1F15F8, cpp, decomp/w_fmod_644]  # decompiled, see config/decompiled.txt
+      - [0x1F1610, cpp, decomp/w_log_645]  # decompiled, see config/decompiled.txt
+      - [0x1F1628, cpp, decomp/w_log10_646]  # decompiled, see config/decompiled.txt
+      - [0x1F1640, cpp, decomp/w_pow_647]  # decompiled, see config/decompiled.txt
+      - [0x1F1658, cpp, decomp/w_sqrt_648]  # decompiled, see config/decompiled.txt
+      - [0x1F1670, cpp, decomp/wf_acos_649]  # decompiled, see config/decompiled.txt
+      - [0x1F1688, cpp, decomp/wf_atan2_650]  # decompiled, see config/decompiled.txt
+      - [0x1F16A0, cpp, decomp/wf_exp_651]  # decompiled, see config/decompiled.txt
+      - [0x1F16B8, cpp, decomp/wf_fmod_652]  # decompiled, see config/decompiled.txt
+      - [0x1F16D0, cpp, decomp/wf_pow_653]  # decompiled, see config/decompiled.txt
+      - [0x1F16E8, cpp, decomp/e_acos_654]  # decompiled, see config/decompiled.txt
+      - [0x1F1E10, cpp, decomp/e_atan2_655]  # decompiled, see config/decompiled.txt
+      - [0x1F2150, cpp, decomp/e_fmod_656]  # decompiled, see config/decompiled.txt
+      - [0x1F2570, cpp, decomp/e_log_657]  # decompiled, see config/decompiled.txt
+      - [0x1F2B78, cpp, decomp/e_log10_658]  # decompiled, see config/decompiled.txt
+      - [0x1F2D28, cpp, decomp/e_pow_659]  # decompiled, see config/decompiled.txt
       - [0x1F3C78, asm, main/ieee754_rem_pio2]  # 1 funcs
-      - [0x1F4230, asm, main/ieee754_sqrt]  # 1 funcs
+      - [0x1F4230, cpp, decomp/e_sqrt_660]  # decompiled, see config/decompiled.txt
       - [0x1F4550, asm, main/ieee754_acosf]  # 1 funcs
       - [0x1F4978, asm, main/ieee754_atan2f]  # 1 funcs
       - [0x1F4B58, asm, main/ieee754_expf]  # 1 funcs
@@ -1373,19 +1373,19 @@ segments:
       - [0x1F4F80, asm, main/ieee754_powf]  # 1 funcs
       - [0x1F5760, asm, main/ieee754_rem_pio2f]  # 1 funcs
       - [0x1F5B10, asm, main/ieee754_sqrtf]  # 1 funcs
-      - [0x1F5BE0, asm, main/kernel_cos]  # 1 funcs
-      - [0x1F5EB8, asm, main/kernel_rem_pio2]  # 1 funcs
-      - [0x1F6A08, asm, main/kernel_sin]  # 1 funcs
+      - [0x1F5BE0, cpp, decomp/k_cos_661]  # decompiled, see config/decompiled.txt
+      - [0x1F5EB8, cpp, decomp/k_rem_pio2_662]  # decompiled, see config/decompiled.txt
+      - [0x1F6A08, cpp, decomp/k_sin_663]  # decompiled, see config/decompiled.txt
       - [0x1F6C40, asm, main/kernel_cosf]  # 1 funcs
       - [0x1F6D90, asm, main/kernel_rem_pio2f]  # 1 funcs
       - [0x1F75F8, asm, main/kernel_sinf]  # 1 funcs
       - [0x1F7700, asm, main/kernel_tanf]  # 1 funcs
-      - [0x1F7988, asm, main/atan]  # 1 funcs
-      - [0x1F7E50, asm, main/fabs]  # 1 funcs
-      - [0x1F7E88, asm, main/scalbn]  # 1 funcs
+      - [0x1F7988, cpp, decomp/s_atan_664]  # decompiled, see config/decompiled.txt
+      - [0x1F7E50, cpp, decomp/s_fabs_665]  # decompiled, see config/decompiled.txt
+      - [0x1F7E88, cpp, decomp/s_scalbn_666]  # decompiled, see config/decompiled.txt
       - [0x1F8070, asm, main/scalbnf]  # 1 funcs
-      - [0x1F8138, asm, main/copysign]  # 1 funcs
-      - [0x1F8180, asm, main/copysignf]  # 1 funcs
+      - [0x1F8138, cpp, decomp/s_copysign_667]  # decompiled, see config/decompiled.txt
+      - [0x1F8180, cpp, decomp/sf_copysign_668]  # decompiled, see config/decompiled.txt
       - [0x1F81C0, asm, main/muldi3]  # 1 funcs
       - [0x1F8238, asm, main/divdi3]  # 1 funcs
       - [0x1F88D0, asm, main/moddi3]  # 1 funcs
@@ -1397,16 +1397,16 @@ segments:
       - [0x1F9CF0, asm, main/fixunssfdi]  # 1 funcs
       - [0x1F9E18, asm, main/fixsfdi]  # 1 funcs
       - [0x1F9E58, asm, main/do_global_dtors]  # 3 funcs
-      - [0x1F9FE0, cpp, decomp/pure_virtual_648]  # decompiled, see config/decompiled.txt
-      - [0x1F9FF8, cpp, decomp/default_terminate_649]  # decompiled, see config/decompiled.txt
+      - [0x1F9FE0, cpp, decomp/pure_virtual_669]  # decompiled, see config/decompiled.txt
+      - [0x1F9FF8, cpp, decomp/default_terminate_670]  # decompiled, see config/decompiled.txt
       - [0x1FA010, asm, main/terminate]  # 2 funcs
-      - [0x1FA058, cpp, decomp/default_terminate_650]  # decompiled, see config/decompiled.txt
+      - [0x1FA058, cpp, decomp/default_terminate_671]  # decompiled, see config/decompiled.txt
       - [0x1FA060, asm, main/new_eh_context]  # 5 funcs
-      - [0x1FA338, cpp, decomp/default_terminate_651]  # decompiled, see config/decompiled.txt
+      - [0x1FA338, cpp, decomp/default_terminate_672]  # decompiled, see config/decompiled.txt
       - [0x1FA350, asm, main/eh_context_initialize]  # 9 funcs
-      - [0x1FA910, cpp, decomp/default_terminate_652]  # decompiled, see config/decompiled.txt
+      - [0x1FA910, cpp, decomp/default_terminate_673]  # decompiled, see config/decompiled.txt
       - [0x1FA920, asm, main/old_find_exception_handler]  # 5 funcs
-      - [0x1FACD8, cpp, decomp/default_terminate_653]  # decompiled, see config/decompiled.txt
+      - [0x1FACD8, cpp, decomp/default_terminate_674]  # decompiled, see config/decompiled.txt
       - [0x1FACE0, asm, main/throw_helper]  # 3 funcs
       - [0x1FB320, asm, main/fptodp]  # 1 funcs
       - [0x1FB360, asm, main/fpadd_parts]  # 3 funcs
@@ -1427,177 +1427,177 @@ segments:
       - [0x1FEDF0, asm, main/builtin_delete]  # 1 funcs
       - [0x1FEE10, asm, main/builtin_vec_delete]  # 1 funcs
       - [0x1FEE30, asm, main/terminate_2]  # 1 funcs
-      - [0x1FEE48, cpp, decomp/exception_654]  # decompiled, see config/decompiled.txt
+      - [0x1FEE48, cpp, decomp/exception_675]  # decompiled, see config/decompiled.txt
       - [0x1FEE88, asm, main/exception]  # 14 funcs
       - [0x1FF4A8, asm, main/unpack_f]  # 1 funcs
       - [0x1FF508, asm, main/make_fp]  # 1 funcs
       - [0x1FF538, asm, main/pack_d]  # 1 funcs
       - [0x1FF610, asm, main/unpack_d]  # 1 funcs
       - [0x1FF6D0, asm, main/fpcmp_parts_d]  # 1 funcs
-      - [0x1FF7F0, cpp, decomp/stubs5_655]  # decompiled, see config/decompiled.txt
+      - [0x1FF7F0, cpp, decomp/stubs5_676]  # decompiled, see config/decompiled.txt
       - [0x1FF808, asm, main/pack_f]  # 1 funcs
       - [0x1FF8BC, asm, main/unk_002FF8BC]  # 0 funcs
       - [0x1FF8C0, asm, main/abort]  # 1 funcs
       - [0x1FF8D8, asm, main/atexit]  # 1 funcs
-      - [0x1FF978, cpp, decomp/atof_656]  # decompiled, see config/decompiled.txt
-      - [0x1FF990, cpp, decomp/atoi_657]  # decompiled, see config/decompiled.txt
-      - [0x1FF9B8, cpp, decomp/atol_658]  # decompiled, see config/decompiled.txt
+      - [0x1FF978, cpp, decomp/atof_677]  # decompiled, see config/decompiled.txt
+      - [0x1FF990, cpp, decomp/atoi_678]  # decompiled, see config/decompiled.txt
+      - [0x1FF9B8, cpp, decomp/atol_679]  # decompiled, see config/decompiled.txt
       - [0x1FF9D8, asm, main/calloc]  # 1 funcs
       - [0x1FFA40, asm, main/calloc_r]  # 1 funcs
       - [0x1FFAF4, asm, main/unk_002FFAF4]  # 0 funcs
-      - [0x1FFAF8, cpp, decomp/errno_659]  # decompiled, see config/decompiled.txt
-      - [0x1FFB08, cpp, decomp/exit_660]  # decompiled, see config/decompiled.txt
-      - [0x1FFBB8, cpp, decomp/fclose_661]  # decompiled, see config/decompiled.txt
+      - [0x1FFAF8, cpp, decomp/errno_680]  # decompiled, see config/decompiled.txt
+      - [0x1FFB08, cpp, decomp/exit_681]  # decompiled, see config/decompiled.txt
+      - [0x1FFBB8, cpp, decomp/fclose_682]  # decompiled, see config/decompiled.txt
       - [0x1FFCB8, asm, main/fdopen_r]  # 1 funcs
-      - [0x1FFDC0, cpp, decomp/fdopen_662]  # decompiled, see config/decompiled.txt
-      - [0x1FFDE8, cpp, decomp/fflush_663]  # decompiled, see config/decompiled.txt
-      - [0x1FFF00, cpp, decomp/fgetc_664]  # decompiled, see config/decompiled.txt
-      - [0x1FFF48, cpp, decomp/fileno_665]  # decompiled, see config/decompiled.txt
-      - [0x1FFF98, cpp, decomp/findfp_666]  # decompiled, see config/decompiled.txt
-      - [0x200238, cpp, decomp/flags_667]  # decompiled, see config/decompiled.txt
-      - [0x2002F0, cpp, decomp/fopen_668]  # decompiled, see config/decompiled.txt
-      - [0x2003F8, cpp, decomp/fprintf_669]  # decompiled, see config/decompiled.txt
-      - [0x200450, cpp, decomp/fputc_670]  # decompiled, see config/decompiled.txt
-      - [0x2004E8, cpp, decomp/fread_671]  # decompiled, see config/decompiled.txt
+      - [0x1FFDC0, cpp, decomp/fdopen_683]  # decompiled, see config/decompiled.txt
+      - [0x1FFDE8, cpp, decomp/fflush_684]  # decompiled, see config/decompiled.txt
+      - [0x1FFF00, cpp, decomp/fgetc_685]  # decompiled, see config/decompiled.txt
+      - [0x1FFF48, cpp, decomp/fileno_686]  # decompiled, see config/decompiled.txt
+      - [0x1FFF98, cpp, decomp/findfp_687]  # decompiled, see config/decompiled.txt
+      - [0x200238, cpp, decomp/flags_688]  # decompiled, see config/decompiled.txt
+      - [0x2002F0, cpp, decomp/fopen_689]  # decompiled, see config/decompiled.txt
+      - [0x2003F8, cpp, decomp/fprintf_690]  # decompiled, see config/decompiled.txt
+      - [0x200450, cpp, decomp/fputc_691]  # decompiled, see config/decompiled.txt
+      - [0x2004E8, cpp, decomp/fread_692]  # decompiled, see config/decompiled.txt
       - [0x200608, asm, main/free_r]  # 2 funcs
-      - [0x200A70, cpp, decomp/fseek_672]  # decompiled, see config/decompiled.txt
+      - [0x200A70, cpp, decomp/fseek_693]  # decompiled, see config/decompiled.txt
       - [0x200F20, asm, main/fstat_r]  # 1 funcs
-      - [0x200F80, cpp, decomp/ftell_673]  # decompiled, see config/decompiled.txt
-      - [0x201088, cpp, decomp/fwalk_674]  # decompiled, see config/decompiled.txt
-      - [0x201120, cpp, decomp/fwrite_675]  # decompiled, see config/decompiled.txt
-      - [0x2011A8, cpp, decomp/index_676]  # decompiled, see config/decompiled.txt
-      - [0x2011C0, cpp, decomp/makebuf_677]  # decompiled, see config/decompiled.txt
+      - [0x200F80, cpp, decomp/ftell_694]  # decompiled, see config/decompiled.txt
+      - [0x201088, cpp, decomp/fwalk_695]  # decompiled, see config/decompiled.txt
+      - [0x201120, cpp, decomp/fwrite_696]  # decompiled, see config/decompiled.txt
+      - [0x2011A8, cpp, decomp/index_697]  # decompiled, see config/decompiled.txt
+      - [0x2011C0, cpp, decomp/makebuf_698]  # decompiled, see config/decompiled.txt
       - [0x201318, asm, main/memalign]  # 1 funcs
       - [0x201380, asm, main/memalign_r]  # 1 funcs
       - [0x201548, asm, main/malloc]  # 2 funcs
       - [0x2015E8, asm, main/malloc_extend_top]  # 6 funcs
       - [0x202270, asm, main/malloc_lock]  # 2 funcs
-      - [0x202340, cpp, decomp/mstats_678]  # decompiled, see config/decompiled.txt
+      - [0x202340, cpp, decomp/mstats_699]  # decompiled, see config/decompiled.txt
       - [0x202410, asm, main/open_r]  # 1 funcs
-      - [0x202470, cpp, decomp/perror_679]  # decompiled, see config/decompiled.txt
-      - [0x202500, cpp, decomp/printf_680]  # decompiled, see config/decompiled.txt
-      - [0x2025D0, cpp, decomp/qsort_681]  # decompiled, see config/decompiled.txt
-      - [0x202FC0, cpp, decomp/rand_682]  # decompiled, see config/decompiled.txt
+      - [0x202470, cpp, decomp/perror_700]  # decompiled, see config/decompiled.txt
+      - [0x202500, cpp, decomp/printf_701]  # decompiled, see config/decompiled.txt
+      - [0x2025D0, cpp, decomp/qsort_702]  # decompiled, see config/decompiled.txt
+      - [0x202FC0, cpp, decomp/rand_703]  # decompiled, see config/decompiled.txt
       - [0x203040, asm, main/realloc]  # 1 funcs
       - [0x2030A8, asm, main/realloc_r]  # 1 funcs
-      - [0x203648, cpp, decomp/refill_683]  # decompiled, see config/decompiled.txt
-      - [0x203800, cpp, decomp/rewind_684]  # decompiled, see config/decompiled.txt
-      - [0x203838, cpp, decomp/rget_685]  # decompiled, see config/decompiled.txt
+      - [0x203648, cpp, decomp/refill_704]  # decompiled, see config/decompiled.txt
+      - [0x203800, cpp, decomp/rewind_705]  # decompiled, see config/decompiled.txt
+      - [0x203838, cpp, decomp/rget_706]  # decompiled, see config/decompiled.txt
       - [0x203880, asm, main/sbrk_r]  # 3 funcs
-      - [0x203998, cpp, decomp/signal_686]  # decompiled, see config/decompiled.txt
+      - [0x203998, cpp, decomp/signal_707]  # decompiled, see config/decompiled.txt
       - [0x203C80, asm, main/kill_r]  # 1 funcs
-      - [0x203CE0, cpp, decomp/kill_r_687]  # decompiled, see config/decompiled.txt
+      - [0x203CE0, cpp, decomp/kill_r_708]  # decompiled, see config/decompiled.txt
       - [0x203CF8, asm, main/snprintf_r]  # 2 funcs
       - [0x203E30, asm, main/sprintf_r]  # 2 funcs
-      - [0x203F48, cpp, decomp/eofread_688]  # decompiled, see config/decompiled.txt
-      - [0x203F50, cpp, decomp/sscanf_689]  # decompiled, see config/decompiled.txt
-      - [0x203FF8, cpp, decomp/stdio_690]  # decompiled, see config/decompiled.txt
-      - [0x204168, cpp, decomp/strcasecmp_691]  # decompiled, see config/decompiled.txt
+      - [0x203F48, cpp, decomp/eofread_709]  # decompiled, see config/decompiled.txt
+      - [0x203F50, cpp, decomp/sscanf_710]  # decompiled, see config/decompiled.txt
+      - [0x203FF8, cpp, decomp/stdio_711]  # decompiled, see config/decompiled.txt
+      - [0x204168, cpp, decomp/strcasecmp_712]  # decompiled, see config/decompiled.txt
       - [0x204240, asm, main/strcat]  # 4 funcs
-      - [0x204758, cpp, decomp/strdup_692]  # decompiled, see config/decompiled.txt
-      - [0x204778, cpp, decomp/strdup_r_693]  # decompiled, see config/decompiled.txt
+      - [0x204758, cpp, decomp/strdup_713]  # decompiled, see config/decompiled.txt
+      - [0x204778, cpp, decomp/strdup_r_714]  # decompiled, see config/decompiled.txt
       - [0x2047E8, asm, main/strerror]  # 2 funcs
-      - [0x204E38, cpp, decomp/strlwr_694]  # decompiled, see config/decompiled.txt
-      - [0x204E88, cpp, decomp/strncasecmp_695]  # decompiled, see config/decompiled.txt
+      - [0x204E38, cpp, decomp/strlwr_715]  # decompiled, see config/decompiled.txt
+      - [0x204E88, cpp, decomp/strncasecmp_716]  # decompiled, see config/decompiled.txt
       - [0x204F60, asm, main/strncmp]  # 2 funcs
-      - [0x2052D8, cpp, decomp/strrchr_696]  # decompiled, see config/decompiled.txt
-      - [0x205328, cpp, decomp/strstr_697]  # decompiled, see config/decompiled.txt
+      - [0x2052D8, cpp, decomp/strrchr_717]  # decompiled, see config/decompiled.txt
+      - [0x205328, cpp, decomp/strstr_718]  # decompiled, see config/decompiled.txt
       - [0x2053B0, asm, main/strtod_r]  # 1 funcs
-      - [0x2062C8, cpp, decomp/strtod_698]  # decompiled, see config/decompiled.txt
-      - [0x206318, cpp, decomp/strtok_699]  # decompiled, see config/decompiled.txt
-      - [0x206338, cpp, decomp/strtok_r_700]  # decompiled, see config/decompiled.txt
+      - [0x2062C8, cpp, decomp/strtod_719]  # decompiled, see config/decompiled.txt
+      - [0x206318, cpp, decomp/strtok_720]  # decompiled, see config/decompiled.txt
+      - [0x206338, cpp, decomp/strtok_r_721]  # decompiled, see config/decompiled.txt
       - [0x206400, asm, main/strtol_r]  # 2 funcs
       - [0x206668, asm, main/strtoul_r]  # 2 funcs
-      - [0x2068C8, cpp, decomp/strupr_701]  # decompiled, see config/decompiled.txt
-      - [0x206918, cpp, decomp/tolower_702]  # decompiled, see config/decompiled.txt
-      - [0x206938, cpp, decomp/toupper_703]  # decompiled, see config/decompiled.txt
-      - [0x206958, cpp, decomp/user_strerror_704]  # decompiled, see config/decompiled.txt
+      - [0x2068C8, cpp, decomp/strupr_722]  # decompiled, see config/decompiled.txt
+      - [0x206918, cpp, decomp/tolower_723]  # decompiled, see config/decompiled.txt
+      - [0x206938, cpp, decomp/toupper_724]  # decompiled, see config/decompiled.txt
+      - [0x206958, cpp, decomp/user_strerror_725]  # decompiled, see config/decompiled.txt
       - [0x206960, asm, main/sprint]  # 2 funcs
-      - [0x206A60, cpp, decomp/vfprintf_705]  # decompiled, see config/decompiled.txt
+      - [0x206A60, cpp, decomp/vfprintf_726]  # decompiled, see config/decompiled.txt
       - [0x206AD8, asm, main/vfprintf_r]  # 1 funcs
-      - [0x208148, cpp, decomp/vfprintf_706]  # decompiled, see config/decompiled.txt
+      - [0x208148, cpp, decomp/vfprintf_727]  # decompiled, see config/decompiled.txt
       - [0x208308, asm, main/exponent]  # 1 funcs
       - [0x2083E8, asm, main/svfscanf]  # 2 funcs
-      - [0x209178, cpp, decomp/vprintf_707]  # decompiled, see config/decompiled.txt
+      - [0x209178, cpp, decomp/vprintf_728]  # decompiled, see config/decompiled.txt
       - [0x2091A0, asm, main/vsprintf]  # 2 funcs
-      - [0x209250, cpp, decomp/wbuf_708]  # decompiled, see config/decompiled.txt
+      - [0x209250, cpp, decomp/wbuf_729]  # decompiled, see config/decompiled.txt
       - [0x209360, asm, main/write_r]  # 1 funcs
-      - [0x2093C0, cpp, decomp/wsetup_709]  # decompiled, see config/decompiled.txt
+      - [0x2093C0, cpp, decomp/wsetup_730]  # decompiled, see config/decompiled.txt
       - [0x2094D0, asm, main/close_r]  # 1 funcs
       - [0x209528, asm, main/quorem]  # 2 funcs
-      - [0x20A9C0, cpp, decomp/fiprintf_710]  # decompiled, see config/decompiled.txt
-      - [0x20AA18, cpp, decomp/fputs_711]  # decompiled, see config/decompiled.txt
-      - [0x20AA68, cpp, decomp/fvwrite_712]  # decompiled, see config/decompiled.txt
+      - [0x20A9C0, cpp, decomp/fiprintf_731]  # decompiled, see config/decompiled.txt
+      - [0x20AA18, cpp, decomp/fputs_732]  # decompiled, see config/decompiled.txt
+      - [0x20AA68, cpp, decomp/fvwrite_733]  # decompiled, see config/decompiled.txt
       - [0x20AE48, asm, main/setlocale_r]  # 1 funcs
-      - [0x20AED8, cpp, decomp/setlocale_r_713]  # decompiled, see config/decompiled.txt
+      - [0x20AED8, cpp, decomp/setlocale_r_734]  # decompiled, see config/decompiled.txt
       - [0x20AEE8, asm, main/setlocale]  # 2 funcs
       - [0x20AF30, asm, main/lseek_r]  # 1 funcs
       - [0x20AF90, asm, main/malloc_update_mallinfo]  # 2 funcs
       - [0x20B118, asm, main/mallopt_r]  # 1 funcs
       - [0x20B1E8, asm, main/malloc_stats_r]  # 1 funcs
-      - [0x20B2E0, cpp, decomp/mbtowc_r_714]  # decompiled, see config/decompiled.txt
+      - [0x20B2E0, cpp, decomp/mbtowc_r_735]  # decompiled, see config/decompiled.txt
       - [0x20B314, asm, main/memchr]  # 1 funcs
-      - [0x20B3F8, cpp, decomp/mprec_715]  # decompiled, see config/decompiled.txt
+      - [0x20B3F8, cpp, decomp/mprec_736]  # decompiled, see config/decompiled.txt
       - [0x20C410, asm, main/read_r]  # 1 funcs
-      - [0x20C470, asm, main/isinf]  # 1 funcs
-      - [0x20C4B8, cpp, decomp/ungetc_716]  # decompiled, see config/decompiled.txt
+      - [0x20C470, cpp, decomp/s_isinf_737]  # decompiled, see config/decompiled.txt
+      - [0x20C4B8, cpp, decomp/ungetc_738]  # decompiled, see config/decompiled.txt
       - [0x20C728, asm, main/sprint_2]  # 4 funcs
       - [0x20D498, asm, main/fixdfdi]  # 2 funcs
-      - [0x20D560, cpp, decomp/stubs4_717]  # decompiled, see config/decompiled.txt
+      - [0x20D560, cpp, decomp/stubs4_739]  # decompiled, see config/decompiled.txt
       - [0x20D588, asm, main/GroundPoundEffect_2]  # 48 funcs
-      - [0x20E818, cpp, decomp/stubs4_718]  # decompiled, see config/decompiled.txt
+      - [0x20E818, cpp, decomp/stubs4_740]  # decompiled, see config/decompiled.txt
       - [0x20E830, asm, main/Player_5]  # 13 funcs
-      - [0x20ECA0, cpp, decomp/stubs4_719]  # decompiled, see config/decompiled.txt
+      - [0x20ECA0, cpp, decomp/stubs4_741]  # decompiled, see config/decompiled.txt
       - [0x20ECA8, asm, main/Cyclops_3]  # 6 funcs
-      - [0x20EF20, cpp, decomp/stubs4_720]  # decompiled, see config/decompiled.txt
+      - [0x20EF20, cpp, decomp/stubs4_742]  # decompiled, see config/decompiled.txt
       - [0x20EF28, asm, main/Froglock_2]  # 4 funcs
-      - [0x20F0A0, cpp, decomp/stubs4_721]  # decompiled, see config/decompiled.txt
+      - [0x20F0A0, cpp, decomp/stubs4_743]  # decompiled, see config/decompiled.txt
       - [0x20F0A8, asm, main/Ghoul_3]  # 30 funcs
-      - [0x20FBA0, cpp, decomp/stubs4_722]  # decompiled, see config/decompiled.txt
+      - [0x20FBA0, cpp, decomp/stubs4_744]  # decompiled, see config/decompiled.txt
       - [0x20FBA8, asm, main/GutChunk_2]  # 55 funcs
-      - [0x2113C0, cpp, decomp/stubs4_723]  # decompiled, see config/decompiled.txt
+      - [0x2113C0, cpp, decomp/stubs4_745]  # decompiled, see config/decompiled.txt
       - [0x2113D0, asm, main/playerProjectile_2]  # 51 funcs
-      - [0x212880, cpp, decomp/stubs4_724]  # decompiled, see config/decompiled.txt
+      - [0x212880, cpp, decomp/stubs4_746]  # decompiled, see config/decompiled.txt
       - [0x212888, asm, main/poisonGasSpell_2]  # 16 funcs
-      - [0x212E10, cpp, decomp/stubs5_725]  # decompiled, see config/decompiled.txt
+      - [0x212E10, cpp, decomp/stubs5_747]  # decompiled, see config/decompiled.txt
       - [0x212E28, asm, main/GameObject_2]  # 1 funcs
-      - [0x212E48, cpp, decomp/stubs4_726]  # decompiled, see config/decompiled.txt
+      - [0x212E48, cpp, decomp/stubs4_748]  # decompiled, see config/decompiled.txt
       - [0x212E88, asm, main/GameObject_3]  # 1 funcs
-      - [0x212EB0, cpp, decomp/stubs4_727]  # decompiled, see config/decompiled.txt
+      - [0x212EB0, cpp, decomp/stubs4_749]  # decompiled, see config/decompiled.txt
       - [0x212EB8, asm, main/GameObject_4]  # 1 funcs
-      - [0x212EE0, cpp, decomp/stubs4_728]  # decompiled, see config/decompiled.txt
+      - [0x212EE0, cpp, decomp/stubs4_750]  # decompiled, see config/decompiled.txt
       - [0x212EF0, asm, main/GameObject_5]  # 3 funcs
-      - [0x2130E0, cpp, decomp/stubs4_729]  # decompiled, see config/decompiled.txt
+      - [0x2130E0, cpp, decomp/stubs4_751]  # decompiled, see config/decompiled.txt
       - [0x2130E8, asm, main/ParticleMorphEffect_2]  # 3 funcs
-      - [0x2131B8, cpp, decomp/stubs4_730]  # decompiled, see config/decompiled.txt
+      - [0x2131B8, cpp, decomp/stubs4_752]  # decompiled, see config/decompiled.txt
       - [0x2131C0, asm, main/Skill]  # 3 funcs
-      - [0x213248, cpp, decomp/stubs4_731]  # decompiled, see config/decompiled.txt
+      - [0x213248, cpp, decomp/stubs4_753]  # decompiled, see config/decompiled.txt
       - [0x213268, asm, main/Skill_2]  # 6 funcs
-      - [0x213780, cpp, decomp/stubs4_732]  # decompiled, see config/decompiled.txt
+      - [0x213780, cpp, decomp/stubs4_754]  # decompiled, see config/decompiled.txt
       - [0x213788, asm, main/Skill_3]  # 11 funcs
-      - [0x213B38, cpp, decomp/skilllevels_733]  # decompiled, see config/decompiled.txt
+      - [0x213B38, cpp, decomp/skilllevels_755]  # decompiled, see config/decompiled.txt
       - [0x213B48, asm, main/SkillSlashing]  # 2 funcs
-      - [0x213C28, cpp, decomp/skilllevels_734]  # decompiled, see config/decompiled.txt
+      - [0x213C28, cpp, decomp/skilllevels_756]  # decompiled, see config/decompiled.txt
       - [0x213C38, asm, main/SkillResistPoison]  # 2 funcs
-      - [0x213D10, cpp, decomp/skilllevels_735]  # decompiled, see config/decompiled.txt
+      - [0x213D10, cpp, decomp/skilllevels_757]  # decompiled, see config/decompiled.txt
       - [0x213D20, asm, main/LavaBomb_2]  # 23 funcs
-      - [0x214628, cpp, decomp/stubs4_736]  # decompiled, see config/decompiled.txt
+      - [0x214628, cpp, decomp/stubs4_758]  # decompiled, see config/decompiled.txt
       - [0x214638, asm, main/Spell]  # 21 funcs
-      - [0x214DE8, cpp, decomp/stubs4_737]  # decompiled, see config/decompiled.txt
+      - [0x214DE8, cpp, decomp/stubs4_759]  # decompiled, see config/decompiled.txt
       - [0x214DF0, asm, main/Vehicle_6]  # 256 funcs
-      - [0x21A2A8, cpp, decomp/gameobject_738]  # decompiled, see config/decompiled.txt
+      - [0x21A2A8, cpp, decomp/gameobject_760]  # decompiled, see config/decompiled.txt
       - [0x21A2D8, asm, main/SkillClericRoot_3]  # 21 funcs
-      - [0x21A9A8, cpp, decomp/user_type_info_2_739]  # decompiled, see config/decompiled.txt
+      - [0x21A9A8, cpp, decomp/user_type_info_2_761]  # decompiled, see config/decompiled.txt
       - [0x21A9B0, asm, main/type_info_2]  # 2 funcs
-      - [0x21AA20, cpp, decomp/user_type_info_2_740]  # decompiled, see config/decompiled.txt
+      - [0x21AA20, cpp, decomp/user_type_info_2_762]  # decompiled, see config/decompiled.txt
       - [0x21AA30, asm, main/bad_cast]  # 2 funcs
-      - [0x21AAB8, cpp, decomp/user_type_info_2_741]  # decompiled, see config/decompiled.txt
+      - [0x21AAB8, cpp, decomp/user_type_info_2_763]  # decompiled, see config/decompiled.txt
       - [0x21AAC8, asm, main/bad_typeid]  # 3 funcs
-      - [0x21ABB8, cpp, decomp/user_type_info_2_742]  # decompiled, see config/decompiled.txt
+      - [0x21ABB8, cpp, decomp/user_type_info_2_764]  # decompiled, see config/decompiled.txt
       - [0x21AC20, asm, main/si_type_info]  # 25 funcs
-      - [0x21B410, cpp, decomp/user_type_info_2_743]  # decompiled, see config/decompiled.txt
+      - [0x21B410, cpp, decomp/user_type_info_2_765]  # decompiled, see config/decompiled.txt
       - [0x21B420, asm, main/bad_exception]  # 3 funcs
-      - [0x21B4E0, cpp, decomp/user_type_info_2_744]  # decompiled, see config/decompiled.txt
+      - [0x21B4E0, cpp, decomp/user_type_info_2_766]  # decompiled, see config/decompiled.txt
       - [0x21B4F8, asm, main/operator_new]  # 1 funcs
       - { start: 0x21B510, type: textbin, name: main/vutext, linker_section: .vutext }
       - { start: 0x21F250, type: databin, name: main/ctors, linker_section: .ctors }
@@ -1647,7 +1647,7 @@ segments:
     start: 0x386840
     vram: 0x01000000
     subsegments:
-      - [0x386840, cpp, decomp/adler32_745]  # decompiled, see config/decompiled.txt
+      - [0x386840, cpp, decomp/adler32_767]  # decompiled, see config/decompiled.txt
       - [0x3869E0, asm, srs/VIGetFeatureFlags]  # 2 funcs
       - [0x386A00, asm, srs/VISpellEffect]  # 9 funcs
       - [0x3870C8, asm, srs/VICdStreamInit]  # 9 funcs
@@ -1666,11 +1666,11 @@ segments:
       - [0x38D858, asm, srs/VIFlyCamera]  # 13 funcs
       - [0x38E710, asm, srs/VISprite]  # 11 funcs
       - [0x38E9A0, asm, srs/Base_BlockAllocator]  # 4 funcs
-      - [0x38EBA0, cpp, decomp/tree_746]  # decompiled, see config/decompiled.txt
+      - [0x38EBA0, cpp, decomp/tree_768]  # decompiled, see config/decompiled.txt
       - [0x398438, asm, srs/VIFont]  # 14 funcs
       - [0x398AF0, asm, srs/VIStaticLighting]  # 4 funcs
       - [0x398C48, asm, srs/buffer_readm]  # 82 funcs
-      - [0x39B440, cpp, decomp/trees_747]  # decompiled, see config/decompiled.txt
+      - [0x39B440, cpp, decomp/trees_769]  # decompiled, see config/decompiled.txt
       - [0x39D8D8, asm, srs/VIFrustum]  # 9 funcs
       - [0x39DE58, asm, srs/VIStation]  # 14 funcs
       - [0x39EF38, asm, srs/Clock]  # 7 funcs
@@ -1681,8 +1681,8 @@ segments:
       - [0x39FFF8, asm, srs/get_errno_constant]  # 4 funcs
       - [0x3A0120, asm, srs/VIGameOptions]  # 13 funcs
       - [0x3A03C8, asm, srs/VIString]  # 50 funcs
-      - [0x3A1818, cpp, decomp/compress_748]  # decompiled, see config/decompiled.txt
-      - [0x3A1968, cpp, decomp/uncompr_749]  # decompiled, see config/decompiled.txt
+      - [0x3A1818, cpp, decomp/compress_770]  # decompiled, see config/decompiled.txt
+      - [0x3A1968, cpp, decomp/uncompr_771]  # decompiled, see config/decompiled.txt
       - [0x3A1A08, asm, srs/ClearVRAM]  # 1 funcs
       - [0x3A1CD8, asm, srs/VIStringTable]  # 10 funcs
       - [0x3A2678, asm, srs/Base_CConfig]  # 5 funcs
@@ -1704,18 +1704,18 @@ segments:
       - [0x3B6F2C, asm, srs/unk_010306EC]  # 0 funcs
       - [0x3B6F30, asm, srs/VIGUIDialog]  # 16 funcs
       - [0x3B7878, asm, srs/GetUISound]  # 1 funcs
-      - [0x3B78A8, cpp, decomp/crc32_750]  # decompiled, see config/decompiled.txt
+      - [0x3B78A8, cpp, decomp/crc32_772]  # decompiled, see config/decompiled.txt
       - [0x3B7A58, asm, srs/VIGUIObject]  # 43 funcs
       - [0x3B8558, asm, srs/VIUITextScroll]  # 7 funcs
       - [0x3B8AA0, asm, srs/Plat_Unicode]  # 11 funcs
       - [0x3BA4C0, asm, srs/VIGUIPageBuilder]  # 17 funcs
       - [0x3BC6C8, asm, srs/GetUITexture]  # 1 funcs
-      - [0x3BC700, cpp, decomp/debugXML_751]  # decompiled, see config/decompiled.txt
+      - [0x3BC700, cpp, decomp/debugXML_773]  # decompiled, see config/decompiled.txt
       - [0x3C0DF0, asm, srs/uns16_cmp]  # 3 funcs
       - [0x3C0E90, asm, srs/VIGUIPage]  # 33 funcs
       - [0x3C2770, asm, srs/VIUIWindow]  # 38 funcs
-      - [0x3C62D0, cpp, decomp/deflate_752]  # decompiled, see config/decompiled.txt
-      - [0x3C8790, cpp, decomp/uri_753]  # decompiled, see config/decompiled.txt
+      - [0x3C62D0, cpp, decomp/deflate_774]  # decompiled, see config/decompiled.txt
+      - [0x3C8790, cpp, decomp/uri_775]  # decompiled, see config/decompiled.txt
       - [0x3CCAF0, asm, srs/VIGUIStringDataModel]  # 8 funcs
       - [0x3CCCC8, asm, srs/pf_mask]  # 5 funcs
       - [0x3CCE00, asm, srs/usocket_create_socket]  # 16 funcs
@@ -1732,18 +1732,18 @@ segments:
       - [0x3D4D00, asm, srs/UTF8_charValid]  # 21 funcs
       - [0x3D5A08, asm, srs/VIGUIToggleDataModel]  # 6 funcs
       - [0x3D5AA0, asm, srs/VIVect3]  # 7 funcs
-      - [0x3D5D70, cpp, decomp/encoding_754]  # decompiled, see config/decompiled.txt
+      - [0x3D5D70, cpp, decomp/encoding_776]  # decompiled, see config/decompiled.txt
       - [0x3D8710, asm, srs/Base]  # 30 funcs
       - [0x3DA1B0, asm, srs/VIHashResourceID_Icon]  # 2 funcs
       - [0x3DA30C, asm, srs/unk_01053ACC]  # 0 funcs
       - [0x3DA310, asm, srs/endpoint_create]  # 35 funcs
-      - [0x3DBDD8, cpp, decomp/valid_755]  # decompiled, see config/decompiled.txt
+      - [0x3DBDD8, cpp, decomp/valid_777]  # decompiled, see config/decompiled.txt
       - [0x3E3520, asm, srs/VIHSpriteAnim]  # 19 funcs
-      - [0x3E3AB0, cpp, decomp/entities_756]  # decompiled, see config/decompiled.txt
+      - [0x3E3AB0, cpp, decomp/entities_778]  # decompiled, see config/decompiled.txt
       - [0x3E5428, asm, srs/VIActorFilter]  # 4 funcs
       - [0x3E5478, asm, srs/VIHSprite]  # 82 funcs
       - [0x3EAE80, asm, srs/VIVect4D]  # 5 funcs
-      - [0x3EB400, cpp, decomp/error_757]  # decompiled, see config/decompiled.txt
+      - [0x3EB400, cpp, decomp/error_779]  # decompiled, see config/decompiled.txt
       - [0x3EC128, asm, srs/VIActor]  # 3 funcs
       - [0x3EC268, asm, srs/VIIconDefinition]  # 6 funcs
       - [0x3EC81C, asm, srs/unk_01065FDC]  # 0 funcs
@@ -1763,19 +1763,19 @@ segments:
       - [0x3F9230, asm, srs/GenericAPI_GenericMessage]  # 3 funcs
       - [0x3F9280, asm, srs/VILoader]  # 23 funcs
       - [0x3FA1C0, asm, srs/VIWadFile]  # 10 funcs
-      - [0x3FA5B0, cpp, decomp/gzio_758]  # decompiled, see config/decompiled.txt
+      - [0x3FA5B0, cpp, decomp/gzio_780]  # decompiled, see config/decompiled.txt
       - [0x3FC3F0, asm, srs/VIBRect]  # 13 funcs
       - [0x3FCB28, asm, srs/VILODSprite]  # 11 funcs
       - [0x3FD320, asm, srs/VIWalkCamera]  # 21 funcs
-      - [0x3FF290, cpp, decomp/hash_759]  # decompiled, see config/decompiled.txt
+      - [0x3FF290, cpp, decomp/hash_781]  # decompiled, see config/decompiled.txt
       - [0x3FFFA0, asm, srs/VICameraEffect]  # 14 funcs
       - [0x400778, asm, srs/VIWalkControl]  # 38 funcs
-      - [0x403DB8, cpp, decomp/HTMLparser_760]  # decompiled, see config/decompiled.txt
+      - [0x403DB8, cpp, decomp/HTMLparser_782]  # decompiled, see config/decompiled.txt
       - [0x409830, asm, srs/htmlParseTryOrFinish]  # 1 funcs
-      - [0x40B158, cpp, decomp/HTMLparser_761]  # decompiled, see config/decompiled.txt
+      - [0x40B158, cpp, decomp/HTMLparser_783]  # decompiled, see config/decompiled.txt
       - [0x40C118, asm, srs/VICamera]  # 10 funcs
       - [0x40DBA8, asm, srs/VIWidget]  # 27 funcs
-      - [0x40EF58, cpp, decomp/HTMLtree_762]  # decompiled, see config/decompiled.txt
+      - [0x40EF58, cpp, decomp/HTMLtree_784]  # decompiled, see config/decompiled.txt
       - [0x4109A8, asm, srs/VICapsule]  # 1 funcs
       - [0x410BD0, asm, srs/VIMatrix33]  # 24 funcs
       - [0x4119C8, asm, srs/VICollBuffer]  # 18 funcs
@@ -1783,25 +1783,25 @@ segments:
       - [0x412778, asm, srs/VIClipper]  # 3 funcs
       - [0x412AA8, asm, srs/VIMatrix44D]  # 44 funcs
       - [0x418E48, asm, srs/VICollide]  # 43 funcs
-      - [0x41DA88, cpp, decomp/infblock_763]  # decompiled, see config/decompiled.txt
+      - [0x41DA88, cpp, decomp/infblock_785]  # decompiled, see config/decompiled.txt
       - [0x41E980, asm, srs/VIClipStack]  # 15 funcs
       - [0x41FF18, asm, srs/VIMatrix44]  # 34 funcs
       - [0x421B90, asm, srs/VIWindowManager]  # 7 funcs
-      - [0x421F18, cpp, decomp/infcodes_764]  # decompiled, see config/decompiled.txt
+      - [0x421F18, cpp, decomp/infcodes_786]  # decompiled, see config/decompiled.txt
       - [0x4227C8, asm, srs/VICollRay]  # 9 funcs
       - [0x422F18, asm, srs/VIWndMcErr]  # 41 funcs
       - [0x426650, asm, srs/VIWndCombo]  # 10 funcs
-      - [0x426918, cpp, decomp/inffast_765]  # decompiled, see config/decompiled.txt
+      - [0x426918, cpp, decomp/inffast_787]  # decompiled, see config/decompiled.txt
       - [0x426D78, asm, srs/VICollSphere]  # 4 funcs
       - [0x427178, asm, srs/VINameSprite]  # 17 funcs
       - [0x427B58, asm, srs/VIWndConnect]  # 13 funcs
-      - [0x4295A0, cpp, decomp/inflate_766]  # decompiled, see config/decompiled.txt
+      - [0x4295A0, cpp, decomp/inflate_788]  # decompiled, see config/decompiled.txt
       - [0x429FC8, asm, srs/VINetworkStatus]  # 4 funcs
-      - [0x42A248, cpp, decomp/inftrees_767]  # decompiled, see config/decompiled.txt
+      - [0x42A248, cpp, decomp/inftrees_789]  # decompiled, see config/decompiled.txt
       - [0x42ABB8, asm, srs/VICSFFile]  # 7 funcs
       - [0x42B5D8, asm, srs/VIObjFile]  # 62 funcs
       - [0x42E0A0, asm, srs/VIWndDnas]  # 10 funcs
-      - [0x42EE18, cpp, decomp/infutil_768]  # decompiled, see config/decompiled.txt
+      - [0x42EE18, cpp, decomp/infutil_790]  # decompiled, see config/decompiled.txt
       - [0x42EF88, asm, srs/VICSpriteCust]  # 10 funcs
       - [0x4302F8, asm, srs/VIParticleSprite]  # 10 funcs
       - [0x431008, asm, srs/VIWndEdit]  # 30 funcs
@@ -1821,7 +1821,7 @@ segments:
       - [0x4467E8, asm, srs/VIColorBuffer]  # 10 funcs
       - [0x447120, asm, srs/VIPlaneD]  # 3 funcs
       - [0x447760, asm, srs/VIWndMessage]  # 12 funcs
-      - [0x447F48, cpp, decomp/list_769]  # decompiled, see config/decompiled.txt
+      - [0x447F48, cpp, decomp/list_791]  # decompiled, see config/decompiled.txt
       - [0x448DB8, asm, srs/VIConsole]  # 4 funcs
       - [0x449548, asm, srs/VIPlane]  # 5 funcs
       - [0x449970, asm, srs/VIWnd]  # 13 funcs
@@ -1845,16 +1845,16 @@ segments:
       - [0x459528, asm, srs/VIMemCardStatus]  # 22 funcs
       - [0x45A950, asm, srs/VIRadialFloraSystem]  # 16 funcs
       - [0x45C650, asm, srs/VIWndSplash]  # 12 funcs
-      - [0x45D8F0, cpp, decomp/parserInternals_770]  # decompiled, see config/decompiled.txt
+      - [0x45D8F0, cpp, decomp/parserInternals_792]  # decompiled, see config/decompiled.txt
       - [0x4630C8, asm, srs/VIMovieStartup]  # 3 funcs
       - [0x463358, asm, srs/VIWndStationLogin]  # 8 funcs
-      - [0x463C58, cpp, decomp/parser_771]  # decompiled, see config/decompiled.txt
+      - [0x463C58, cpp, decomp/parser_793]  # decompiled, see config/decompiled.txt
       - [0x467670, asm, srs/xmlParseSystemLiteral]  # 1 funcs
-      - [0x467B50, cpp, decomp/parser_772]  # decompiled, see config/decompiled.txt
+      - [0x467B50, cpp, decomp/parser_794]  # decompiled, see config/decompiled.txt
       - [0x469A50, asm, srs/xmlParsePI]  # 1 funcs
-      - [0x46A320, cpp, decomp/parser_773]  # decompiled, see config/decompiled.txt
+      - [0x46A320, cpp, decomp/parser_795]  # decompiled, see config/decompiled.txt
       - [0x475FA0, asm, srs/xmlParseCDSect]  # 1 funcs
-      - [0x476670, cpp, decomp/parser_774]  # decompiled, see config/decompiled.txt
+      - [0x476670, cpp, decomp/parser_796]  # decompiled, see config/decompiled.txt
       - [0x4801E0, asm, srs/VIEEDebugVU0Memory]  # 11 funcs
       - [0x480578, asm, srs/VIRaster]  # 5 funcs
       - [0x4811F8, asm, srs/VIWorld]  # 44 funcs
@@ -1891,7 +1891,7 @@ segments:
       - [0x4BE1D0, asm, srs/route_cache_touch]  # 9 funcs
       - [0x4BE818, asm, srs/VIWave]  # 19 funcs
       - [0x4BEB30, asm, srs/VISceneFilter]  # 4 funcs
-      - [0x4BEBA0, cpp, decomp/xinclude_775]  # decompiled, see config/decompiled.txt
+      - [0x4BEBA0, cpp, decomp/xinclude_797]  # decompiled, see config/decompiled.txt
       - [0x4BFDC8, asm, srs/route_create]  # 32 funcs
       - [0x4C0EC0, asm, srs/VIXm]  # 11 funcs
       - [0x4C10D0, asm, srs/VIScene]  # 164 funcs
@@ -1899,22 +1899,22 @@ segments:
       - [0x4CCA48, asm, srs/route_table_update_range]  # 9 funcs
       - [0x4CCF38, asm, srs/VIEffectVolume]  # 32 funcs
       - [0x4D0BF8, asm, srs/VISceneQuery]  # 5 funcs
-      - [0x4D0D48, cpp, decomp/xmlIO_776]  # decompiled, see config/decompiled.txt
-      - [0x4D2890, cpp, decomp/SAX_777]  # decompiled, see config/decompiled.txt
+      - [0x4D0D48, cpp, decomp/xmlIO_798]  # decompiled, see config/decompiled.txt
+      - [0x4D2890, cpp, decomp/SAX_799]  # decompiled, see config/decompiled.txt
       - [0x4D47A0, asm, srs/VIEffectVolumeSprite]  # 10 funcs
       - [0x4D5118, asm, srs/VISceneSoundTrack]  # 5 funcs
-      - [0x4D5370, cpp, decomp/xmlmemory_778]  # decompiled, see config/decompiled.txt
+      - [0x4D5370, cpp, decomp/xmlmemory_800]  # decompiled, see config/decompiled.txt
       - [0x4D5B70, asm, srs/VIEmitterQuery]  # 2 funcs
       - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
-      - [0x4D75D8, cpp, decomp/xpath_779]  # decompiled, see config/decompiled.txt
+      - [0x4D75D8, cpp, decomp/xpath_801]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
       - [0x4ED580, asm, srs/static_initialization_and_destruction_0_4]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
-      - [0x4EDB68, cpp, decomp/xpointer_780]  # decompiled, see config/decompiled.txt
+      - [0x4EDB68, cpp, decomp/xpointer_802]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
       - [0x4F3958, asm, srs/VIEnvRay]  # 6 funcs
       - [0x4F3B28, asm, srs/VISkinSprite]  # 11 funcs
-      - [0x4F3EB8, cpp, decomp/zutil_781]  # decompiled, see config/decompiled.txt
+      - [0x4F3EB8, cpp, decomp/zutil_803]  # decompiled, see config/decompiled.txt
       - [0x4F3F28, asm, srs/Base_CStatisticTimer]  # 3 funcs
       - [0x4F4080, asm, srs/VIESFParse]  # 117 funcs
       - [0x501FC8, asm, srs/VISound]  # 4 funcs
@@ -2577,15 +2577,15 @@ segments:
       - { start: 0x6C1F00, type: data, name: srs/data_fmt_6, linker_section_order: .text }  # 1 objects
       - [0x6C1F18, asm, srs/sceInsockSetErrnoMode]  # 52 funcs
       - { start: 0x6C5060, type: data, name: srs/data_ps2_libinfo_2, linker_section_order: .text }  # 12 objects
-      - [0x6C51E8, cpp, decomp/bcopy_782]  # decompiled, see config/decompiled.txt
-      - [0x6C5208, cpp, decomp/bsearch_783]  # decompiled, see config/decompiled.txt
+      - [0x6C51E8, cpp, decomp/bcopy_804]  # decompiled, see config/decompiled.txt
+      - [0x6C5208, cpp, decomp/bsearch_805]  # decompiled, see config/decompiled.txt
       - { start: 0x6C52D8, type: data, name: srs/data_initial_env, linker_section_order: .text }  # 2 objects
-      - [0x6C52E0, cpp, decomp/envlock_784]  # decompiled, see config/decompiled.txt
-      - [0x6C52F0, cpp, decomp/fgets_785]  # decompiled, see config/decompiled.txt
-      - [0x6C5428, cpp, decomp/getenv_786]  # decompiled, see config/decompiled.txt
-      - [0x6C5478, cpp, decomp/getenv_r_787]  # decompiled, see config/decompiled.txt
+      - [0x6C52E0, cpp, decomp/envlock_806]  # decompiled, see config/decompiled.txt
+      - [0x6C52F0, cpp, decomp/fgets_807]  # decompiled, see config/decompiled.txt
+      - [0x6C5428, cpp, decomp/getenv_808]  # decompiled, see config/decompiled.txt
+      - [0x6C5478, cpp, decomp/getenv_r_809]  # decompiled, see config/decompiled.txt
       - { start: 0x6C55DC, type: data, name: srs/data_p_environ, linker_section_order: .text }  # 1 objects
-      - [0x6C55E0, cpp, decomp/strcspn_788]  # decompiled, see config/decompiled.txt
+      - [0x6C55E0, cpp, decomp/strcspn_810]  # decompiled, see config/decompiled.txt
       - [0x6C5660, asm, srs/strncat]  # 1 funcs
       - [0x6C5810, asm, srs/sceGifPkInit]  # 1 funcs
       - { start: 0x6C5820, type: data, name: srs/data_ps2_libinfo_3, linker_section_order: .text }  # 1 objects
