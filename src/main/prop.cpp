@@ -579,11 +579,6 @@ int Projectile::move(Point3 delta)
 }
 #endif
 
-#ifdef NONMATCHING
-// 130/134 aligned: the only difference is the argument of the call through vtable slot 0x88. Retail passes none (the
-// slot is Projectile's own virtual returning the hit effect), but the header declares that slot as
-// objectInside(GameObject *) on GameObject, so the call sets $a1 = 0 and the function is 8 bytes longer. A real fix
-// moves objectInside into Trigger and gives Projectile its own slot 0x88 (reshuffles the GameObject vtable declaration).
 // Flies the shot and ends it on impact (f58 = 0 makes it expire at once): `move` says what it hit (1 the floor,
 // 2 something else, which only counts when f54 is set); the hit effect is the one the class names in vtable slot 0x88.
 void AnimatedMissile::msg_run()
@@ -594,7 +589,7 @@ void AnimatedMissile::msg_run()
     if (r == 0) {
     } else if (r == 2 && f54) {
         f58 = 0;
-        addEffect(objectInside(0), pos);
+        addEffect(hitEffect(), pos);
         if (f6C)
             soundPlaySound((_vagHeader *)f6C, &pos, 1.0f, 1.0f, 0.0f);
     } else if (r == 1) {
@@ -602,7 +597,7 @@ void AnimatedMissile::msg_run()
         float t = worldFindStandHeight(world, pos, 0.0f);
         if (pos.z < t)
             pos.z = t;
-        addEffect(objectInside(0), pos);
+        addEffect(hitEffect(), pos);
         if (f6C)
             soundPlaySound((_vagHeader *)f6C, &pos, 1.0f, 1.0f, 0.0f);
     }
@@ -611,9 +606,8 @@ void AnimatedMissile::msg_run()
     if (frameNm >= f58 && this)
         delete this;
 }
-#endif
 
-extern const float D_0047FD38;      // 1 / 60
+extern const float D_0047FD38;     // 1 / 60
 extern const float D_0047FD3C;      // 0.001
 extern const float D_0047FD40;      // 27 (gravity)
 extern const float D_0047FD44;      // 1 / 60
@@ -1800,7 +1794,7 @@ extern const float D_0047FD5C;      // 1 / 60
 // constant pool at 0x47FD60/64 next to D_0047FD5C), so the full build reports 2 differing bytes (and 3 with 1/60 as a
 // literal too). With extern constants instead the compiler merges the two arms (151/157, 0xC bytes smaller): the
 // retail source used float literals here. Needs the float pool placed at retail's addresses (tooling) before it can
-// be listed.
+// be listed. Retried 2026-11-11: the full build still reports the same 2 bytes.
 // Sets up the rigid body (at 0x190) from the model's bounding box: size, start position, the velocity from the Prop's
 // fFC/f100/f30 per frame, a random spin (stronger when `c` has 0x10 or 0x400), the orientation from the matrix, and
 // the log2 of the scale word; 0x1000 makes the body immovable.

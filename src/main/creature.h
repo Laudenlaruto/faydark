@@ -116,17 +116,7 @@ public:
     virtual void msg_poke(int who);                                     // 0x70
     virtual GameObject *clone();                                        // 0x78
     virtual _modelHeader *getModel();                                   // 0x80
-    // Retail's GameObject vtable ends here. These are Creature's (0x88-0xB8),
-    // kept here for now because some callers still reach them through GameObject*.
-    virtual int objectInside(GameObject *o);            // 0x88: Trigger's zone test
-    virtual void vfn17();
-    virtual void vfn18();
-    virtual int isEnemy(GameObject *other);             // 0xA0: 0 no, 1 or 2 (2: the other is a player-side object)
-    virtual void vfn19b();
-    virtual int turnToFace(int what, Point3 target);    // 0xB0
-    virtual void setState(int state);                   // 0xB8
-    virtual void vfnC0();                               // 0xC0: called after the load of a dead creature
-    virtual void vfnC8();                               // 0xC8: called after the load of the common fields
+    // Retail's GameObject vtable ends here; Creature, Trigger and Projectile each start their own slots at 0x88.
 
     void genericMove(Point3 delta, GameObject *other);
     unsigned int eRand();
@@ -243,6 +233,16 @@ public:
     int hasDialog;              // 0x37C
     int timers[16];             // 0x380: status effect timers (frames left, 0 = off); 12 does not count down
 
+    virtual void vfn16();                               // 0x88
+    virtual void vfn17();                               // 0x90
+    virtual void vfn18();                               // 0x98
+    virtual int isEnemy(GameObject *other);             // 0xA0: 0 no, 1 or 2 (2: the other is a player-side object)
+    virtual void vfn19b();                              // 0xA8
+    virtual int turnToFace(int what, Point3 target);    // 0xB0
+    virtual void setState(int state);                   // 0xB8
+    virtual void vfnC0();                               // 0xC0: called after the load of a dead creature
+    virtual void vfnC8();                               // 0xC8: called after the load of the common fields
+
     Creature();
     ~Creature();
     Creature(Point3 pos, short heading, resourceMap *res, float hp, char **tags);
@@ -261,7 +261,6 @@ public:
     int objectInZone(GameObject *o, float radius, short zone);
     int pointInZone(Point3 p, float minR, float maxR, short dir, short zone);
     int turnToFaceEnemy();
-    int turnToFace(int what, Point3 target);
     int setStateProcessing(int *state);
     int bFarFromHome();
     Point3 getCurrentRoutePoint();
@@ -284,7 +283,6 @@ public:
     void setActiveChunks();
     void addSpell(Spell *spell);
     void runSpells(Point3 p);
-    int isEnemy(GameObject *o);
     int objectActivationCheck(int range);
     Spell *checkIfSpellIsRunning(const type_info &t);
     void terminateSpell(const type_info &t);

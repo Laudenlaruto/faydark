@@ -165,6 +165,7 @@ public:
     char f50;
     GameObject *clone();
     int move(Point3 delta);     // 0 free, 1 hit the floor, 2 hit something else
+    virtual int hitEffect();    // 0x88: the effect shown on impact
     Projectile(Point3, GameObject *, resourceMap *);
     Projectile();           // not defined; the subclasses' implicit constructors need one
 };

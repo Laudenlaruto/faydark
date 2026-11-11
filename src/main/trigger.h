@@ -17,7 +17,7 @@ public:
     TriggerParams *params;      // 0x6C
 
     Trigger(Point3 pos, char **tags);
-    int objectInside(GameObject *o);
+    virtual int objectInside(GameObject *o);            // 0x88: the zone test
     GameObject *clone();
     void msg_run();
     int msg_save(char *buf);
