@@ -502,6 +502,15 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   order through freshly computed `glistp + n` addresses; plain stores get scheduled freely here, so none of them matched
   without `volatile`. Look for that pattern before spending time on one.
 
+## A second checkout must have a path of the same length
+
+The layout luck of GCC 2.96 (tools/fragile.py) reaches the checkout's absolute path: a clone at
+`~/faydark-lib` built everything identically except xmlParseComment, htmlParseComment and
+xmlParseAttributeListDecl (libxml2), which came out different; the same clone renamed to `~/faylibs`
+(as long as `~/faydark`) matches. To work beside the unattended agent without sharing its tree, clone to a
+path of the same length, symlink `iso`, `.venv`, `tools/compilers`, `tools/binutils`, `tools/ext` and
+`tools/src` from the main checkout, and build inside the faydark-worker image with both directories mounted.
+
 ## How decompiled functions are linked
 
 The source file is compiled once with `-ffunction-sections`. `gen_config.py`
