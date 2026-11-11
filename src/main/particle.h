@@ -114,6 +114,15 @@ struct Bolt {
 extern Bolt bolt[20];
 void P_DeleteTrail(int id);
 extern int descListMark[32];                // -1 marks a free descriptor
+struct ParticleDefHead {        // the first 0x50 bytes of a ParticleDef: what the descriptor list is built from
+    char b[0x50];
+};
+struct ParticleDesc {           // 0x40 bytes of a definition (from 0x10), as kept in descList
+    char b[0x40];
+};
+extern ParticleDesc descList[32];
+void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
+                          float z, int i, int j, int k, void (*fn)(void *));
 
 // A line queued for drawing (0x24 bytes): two end points, a color at each end, and a width.
 struct ParticleLine {

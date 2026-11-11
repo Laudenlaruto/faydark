@@ -411,3 +411,17 @@ void P_DeleteTrail(int id)
     }
 }
 #endif
+
+extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+
+// Redefines a particle type and, when the definition changed, refreshes its descriptor.
+void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
+                          float z, int i, int j, int k, void (*fn)(void *))
+{
+    ParticleDefHead save = *(ParticleDefHead *)def;
+    setParticleDef(def, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
+    if (def->f04 != -1) {
+        if (memcmp(&save, def, 0x50) != 0)
+            descList[def->f04] = *(ParticleDesc *)((char *)def + 0x10);
+    }
+}

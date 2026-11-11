@@ -488,8 +488,8 @@ segments:
       - [0x080380, cpp, decomp/particledef_260]  # decompiled, see config/decompiled.txt
       - [0x0803C0, asm, main/P_SetParticleSystemMatrix]  # 2 funcs
       - [0x080578, cpp, decomp/stubs_261]  # decompiled, see config/decompiled.txt
-      - [0x080588, asm, main/P_Clear]  # 3 funcs
-      - [0x080D08, cpp, decomp/particledef_262]  # decompiled, see config/decompiled.txt
+      - [0x080588, asm, main/P_Clear]  # 2 funcs
+      - [0x080AC0, cpp, decomp/particledef_262]  # decompiled, see config/decompiled.txt
       - [0x080DA0, asm, main/P_AddParticle]  # 2 funcs
       - [0x0812E0, cpp, decomp/particledef_263]  # decompiled, see config/decompiled.txt
       - [0x081430, cpp, decomp/stubs_264]  # decompiled, see config/decompiled.txt

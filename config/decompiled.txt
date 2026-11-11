@@ -1311,6 +1311,7 @@ P_Line__FG6Point3T0UcUcUcUcUcUcUcUcf src/main/particledef.cpp
 __eq__19ParticleEmitterDataRC19ParticleEmitterData src/main/particledef.cpp
 __11ParticleDef src/main/particledef.cpp
 __11ParticleDefiiiiiiiifffiiiPFPv_v src/main/particledef.cpp
+P_UpdateParticleType__FP11ParticleDefiiiiiiiifffiiiPFPv_v src/main/particledef.cpp
 modelSetScissor__Fiiii src/main/model.cpp
 worldWorldToScreen__FP6Point3T0 src/main/worldinitworld.cpp
 getDynamicLightNumber__FP13PolysetHeader src/main/worldinitworld.cpp
