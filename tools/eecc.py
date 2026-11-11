@@ -182,7 +182,10 @@ def own_sections(body: list[str]) -> list[str]:
         if kind and re.match(r"\.(p2)?align\b", s):
             pending.append(line)
             continue
-        lab = re.match(r"(\$L\d+|\$LC\d+):", s)
+        # named objects too (fdlibm's `static const double bp[]` tables): in the file's own .rodata they would be
+        # placed with the assembler's constant pool, whose distance to them is not the original file's once the
+        # $LC literals have left (e_pow.c: 32 bytes)
+        lab = re.match(r"(\$L\d+|\$LC\d+|[A-Za-z_][\w.]*):", s)
         if kind and lab:
             flags = '"a"' if kind == "rodata" else '"aw"'
             out.append(f"\t.section .{kind}.{lab.group(1).lstrip('$')},{flags},@progbits")

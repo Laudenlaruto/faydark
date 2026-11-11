@@ -1,5 +1,0 @@
-/* main/log: libm wrapper over the fdlibm kernel. */
-
-double __ieee754_log(double x);
-
-double log(double x) { return __ieee754_log(x); }
