@@ -157,15 +157,16 @@ int Trigger::msg_save(char *buf)
     return buf - start;
 }
 
-// Matched by the permuter farm (4 changed lines from the draft).
-int Trigger::msg_load(char * buf) {
-    char new_var;
-    char * start = buf;
+// Matched by the permuter farm: the state goes through a local, read back from just behind the advanced pointer.
+int Trigger::msg_load(char *buf)
+{
+    char loadedState;
+    char *start = buf;
     buf += 4;
-    delay = ((int *) buf) [- 1];
+    delay = ((int *)buf)[-1];
     buf += 1;
-    new_var = buf [- 1];
-    state = new_var;
+    loadedState = buf[-1];
+    state = loadedState;
     return buf - start;
 }
 

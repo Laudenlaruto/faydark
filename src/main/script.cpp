@@ -154,24 +154,26 @@ void scriptSetPostAction(char *name)
     strcpy(postAction, name);
 }
 
-// Matched by the permuter farm (4 changed lines from the draft).
-void scriptActivatePostAction() {
-    int new_var;
+// Runs the script public named by the pending post action (cleared first) with scriptInPostAction set around it.
+// Matched by the permuter farm: the flag's value is held in a local set before the script test.
+void scriptActivatePostAction()
+{
+    int inPostAction;
     if (postAction[0]) {
         char name[0xD0];
         strcpy(name, postAction);
         postAction[0] = 0;
-        AMX * amx = curScriptPtr;
-        new_var = 1;
+        AMX *amx = curScriptPtr;
+        inPostAction = 1;
         if (amx) {
-            scriptInPostAction = new_var;
+            scriptInPostAction = inPostAction;
             int index;
-            int ret = amx_FindPublic(amx, name, & index);
+            int ret = amx_FindPublic(amx, name, &index);
             if (ret) {
-                if (complainFrame < drawFrameNm) complainFrame = drawFrameNm + 20;
-            }
-            else {
-                amx_Exec(amx, & ret, index, 0, 0);
+                if (complainFrame < drawFrameNm)
+                    complainFrame = drawFrameNm + 20;
+            } else {
+                amx_Exec(amx, &ret, index, 0, 0);
             }
         }
         scriptInPostAction = 0;
