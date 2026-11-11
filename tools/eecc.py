@@ -358,6 +358,10 @@ def main():
         sys.exit(r.returncode)
 
     chunks = split_functions(s_file.read_text(errors="replace"), stem)
+    # gcc gives its -G to the assembler: at -G0 a float constant is built in a register (lui/ori/mtc1), not
+    # loaded from .lit4 through gp (newlib's float fdlibm). The default (-G8) is the assembler's own.
+    gs = [f for f in cflags if re.fullmatch(r"-G\d+", f)]
+    gflag = f" -G {gs[-1][2:]}" if gs and gs[-1] != "-G8" else ""
     index = {}
     script = []
     for name, text in chunks:
@@ -366,7 +370,7 @@ def main():
         co = outdir / f"{safe}.o"
         cs.write_text(text)
         index[name] = str(co.relative_to(ROOT)) if co.is_absolute() and ROOT in co.parents else str(co)
-        script.append(f'"{assembler}" -EL -O2 -mabi=eabi -o "{co}" "{cs}" || exit 1')
+        script.append(f'"{assembler}" -EL -O2 -mabi=eabi{gflag} -o "{co}" "{cs}" || exit 1')
     sh = outdir / "assemble.sh"
     sh.write_text("set -e\n" + "\n".join(script) + "\n")
     r = ee_run(["sh", str(sh)])
