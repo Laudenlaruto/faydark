@@ -425,3 +425,120 @@ void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, i
             descList[def->f04] = *(ParticleDesc *)((char *)def + 0x10);
     }
 }
+
+extern char blockList[];            // one word per particle block: the link to the next
+extern char block_00700080[];       // the blocks, 0x1000 bytes (256 particles of 16 bytes) each
+extern int lifeTimes[4];            // the age at which the particles of each list die
+
+// A particle in a block (16 bytes).
+struct Particle {
+    char pad00[6];
+    short time;                     // 0x06: when it was added
+    char pad08[6];
+    unsigned short ref;             // 0x0E: its descriptor number in the upper bits, 0 once it is gone
+};
+
+#ifdef NONMATCHING
+// 141/152 aligned, same size, three differences: the list address is `addu v0,v1` (offset first) in retail, ours `addu v1,v0`;
+// retail forms the descriptor table's base as descList + 8 (a loop invariant, then the 0x10 displacement of the
+// definition pointer) where ours folds the whole 0x18 into the symbol (a nested struct folds it the other way round).
+// Kills the particles whose time has come in each list of the system (calling the type's terminate hook and releasing
+// the type when its last particle goes); blocks that were emptied go back to the free list. Non-zero while any
+// particle is still waiting in a list.
+int updatePS(ParticleSystem *ps)
+{
+    int result = 0;
+    for (int i = 0; i < 4; i++) {
+        ParticleList *l = (ParticleList *)((char *)ps + (i << 6));
+        for (int j = 0; j < 4; j++, l++) {
+            ParticleBlock *first = l->first;
+            if (!first)
+                continue;
+            ParticleBlock *n = first;
+            ParticleBlock *end = l->last;
+            int idx = l->f08;
+            int limit = l->f0C;
+            char *base = block_00700080 + (((char *)n - blockList) << 10);
+            int off = lifeTimes[j];
+            while (!(n == end && idx == limit)) {
+                Particle *p = (Particle *)(base + idx * 16);
+                result = 1;
+                if (!(p->time + off < (short)P_FrameNum))
+                    break;
+                ParticleDef *def = *(ParticleDef **)(descList[(short)p->ref >> 2].b + 0x18);
+                if (def->terminate)
+                    def->terminate(p);
+                p->ref = 0;
+                if (--def->f08 == 0) {
+                    descListMark[def->f04] = -1;
+                    def->f04 = -1;
+                }
+                idx++;
+                if ((idx & 0x1F) == 0x1F) {
+                    if (idx == 0xFF && n != end) {
+                        ParticleBlock *c = n;
+                        n = n->next;
+                        idx = 1;
+                        c->next = freeBlocks;
+                        freeBlocks = c;
+                        base = block_00700080 + (((char *)n - blockList) << 10);
+                        continue;
+                    }
+                    idx += 2;
+                }
+            }
+            l->first = n;
+            l->f08 = idx;
+            if (n == l->last && idx == l->f0C) {
+                n->next = freeBlocks;
+                l->f08 = 1;
+                l->f0C = 0x101;
+                freeBlocks = l->first;
+                l->first = 0;
+                l->last = 0;
+            }
+        }
+    }
+    return result;
+}
+#endif
+
+#ifdef NONMATCHING
+// 60/69 aligned, 0x110 vs retail's 0x114: the logic is retail's; retail lays the "next block" step (idx = 1 and the base
+// of the new block, with its own copies of the two symbol addresses) in front of the loop test and reaches it from the
+// end of the loop body, where ours puts it after the body behind a jump. The updatePS shape (`idx == 0xFF && n != end`,
+// else idx += 2) is 4 bytes smaller still. Not found: the loop form that gives that layout.
+// The particle clock wrapped: every waiting particle's time moves back by 0x8000 ticks.
+void frameNumWrappedPS(ParticleSystem *ps)
+{
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            ParticleList *l = &ps->lists[i][j];
+            ParticleBlock *first = l->first;
+            if (!first)
+                continue;
+            ParticleBlock *n = first;
+            ParticleBlock *end = l->last;
+            int idx = l->f08;
+            int limit = l->f0C;
+            char *base = block_00700080 + (((char *)n - blockList) << 10);
+            while (!(n == end && idx == limit)) {
+                Particle *p = (Particle *)(base + idx * 16);
+                idx++;
+                p->time -= 0x8000;
+                if ((idx & 0x1F) == 0x1F) {
+                    if (idx != 0xFF) {
+                        idx += 2;
+                    } else if (n != end) {
+                        n = n->next;
+                        idx = 1;
+                        base = block_00700080 + (((char *)n - blockList) << 10);
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+#endif

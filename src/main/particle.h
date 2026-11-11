@@ -9,7 +9,8 @@ struct ParticleDef {
     char pad00[0x04];
     int f04;                    // 0x04: -1 in a fresh definition
     int f08;                    // 0x08
-    char pad0C[0x98 - 0x0C];    // fields not decompiled yet
+    void (*terminate)(void *);  // 0x0C: called with each particle that dies
+    char pad10[0x98 - 0x10];    // fields not decompiled yet
     ParticleDef();
     ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j, int k,
                 void (*fn)(void *));
