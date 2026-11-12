@@ -14,7 +14,7 @@ the two instantiation files of GCC 2.95.3, unchanged. 8 functions match
 - **`cstrmain.cc`:** what the makefile builds as `cstrmain.o` (`-DC` and every name of
   `STRFUNCS`, `sinst.cc`). Ours defines the macros and includes the file.
 - **Flags** (`config/cflags.txt`): `-mcheck-zero-division -G0 -g -fno-fast-math`, libio's and
-  newlib's headers, `-include .../wrap/malloc.h`, `--source-path=../../../../src/libstdc++/`,
+  newlib's headers, `<new>`/`<exception>` of `../gcc-20001003/gcc/cp/inc`, `-include .../wrap/malloc.h`, `--source-path=../../../../src/libstdc++/`,
   `--assembler=ee-gcc2.9-991111`.
 - These functions are in link-once sections (`.gnu.linkonce.t.<name>`); tools/eecc.py splits
   them like `-ffunction-sections`' own.

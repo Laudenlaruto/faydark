@@ -1,19 +1,62 @@
-# GCC's sources of 2000-10-03 (vendored)
+# GCC's sources of 2000-10-03 (vendored: libgcc, the C++ runtime, iostream.cc)
 
 The game's toolchain is Sony's ee-gcc `2.96-ee-001003`: a GCC development snapshot of
-3 October 2000, not a release. Where the runtime's code is not GCC 2.95.3's text (see
-`../gcc-2.95.3`, `../libio-2.95.3`, `../libstdc++-2.95.3`), it is the text GCC's own history
-has on that date. These files are from commit `7e51098e709b1248a2334b7a19b6d27e6ce88cfc`
-(2000-10-03 20:19 UTC) of https://github.com/gcc-mirror/gcc, unchanged; the downloaded set and
-its sha256 sums are in `build/gcc-20001003-dl/SHA256SUMS` on the build server. Licence: GPL
-with the runtime exceptions stated in the files (`COPYING`).
+3 October 2000, not a release. Its runtime library is the text GCC's own history has on that
+date. These files are from commit `7e51098e709b1248a2334b7a19b6d27e6ce88cfc` (2000-10-03
+20:19 UTC) of https://github.com/gcc-mirror/gcc, unchanged, compiled the way that build compiled
+them; they are not decompiled code. 268 functions match (`config/decompiled.txt`).
+The downloaded set (50 files, 694,593 bytes) and its sha256 sums are in
+`build/gcc-20001003-dl/SHA256SUMS` on the build server. Licence: GPL with the runtime exceptions
+stated in the files (`COPYING`).
 
-- `libio/iostream.cc`: all of its 119 functions in the game match, `endl` and `ends` included
-  (2.95.3's copy has other text for those two). Compiled like `../libio-2.95.3` (same flags and,
-  for now, its headers).
+## What is here
 
-Downloaded and matching in tests, not vendored yet (they need more files of the same commit):
-`gcc/longlong.h` (with it libgcc2's `__divdi3`, `__moddi3`, `__udivdi3`, `__umoddi3` match),
-`gcc/config/fp-bit.c`, `gcc/libgcc2.c`, `gcc/frame.c`, `gcc/cp/*`, `libstdc++/std/bastring.*`.
+- **`gcc/config/fp-bit.c`** (soft float, 12 functions): the EE has no double-precision FPU.
+  Built one object per function, as `mklibgcc` does (`-DFINE_GRAINED_LIBRARIES -DL_addsub_df
+  dp-bit.c`...), under the "GOFAST" names of `gcc/config/mips/t-elf` (`dpadd`, `dptoli`...).
+  `dp-bit.c`/`fp-bit.c` are the files t-elf generates (a few `#define`s, then fp-bit.c: ours
+  include it); `_addsub_df.c`... define the macros and include those.
+- **`gcc/libgcc2.c`** (24 functions): the 64-bit arithmetic (`__muldi3`, `__divdi3`,
+  `__moddi3`, `__udivdi3`, `__umoddi3`, `__floatdidf`, `__floatdisf`, `__fixdfdi`,
+  `__fixunsdfdi`, `__fixunssfdi`), `__main`, and of the exception runtime (`_eh.c`)
+  `__terminate`, `__throw_type_match`, `__get_eh_context`, `__get_eh_info`,
+  `init_reg_size_table`, `eh_context_static`, `__eh_alloc`, `__eh_free`,
+  `__get_dynamic_handler_chain`, `__sjpopnthrow`, `find_exception_handler`, `copy_reg`...
+  One object per function (`_muldi3.c`: `#define L_muldi3`, `#include "libgcc2.c"`).
+- **`gcc/frame-dwarf2.c`** (12 functions): the unwinder's FDE tables.
+- **`gcc/cp`** (101 functions): `tinfo.cc` and `tinfo2.cc` (RTTI, `dynamic_cast`, the
+  `__tf*` functions), `exception.cc`, `new.cc`, and `new1.cc`/`new2.cc` through `opnew.cc`,
+  `opvnew.cc`, `opdel.cc`, `opvdel.cc` (one operator per object, as `gcc/cp/Make-lang.in`).
+- **`libio/iostream.cc`** (119 functions): compiled like `../libio-2.95.3`, with its headers.
+
+## Stand-ins and flags
+
+- **`gen/tconfig.h`:** stands in for the target headers GCC generates when configured. Sony's
+  port (`mips/r5900.h`) is not public; this has the few macros libgcc2.c and the frame code
+  read. Retail shows them: the functions are `__muldi3`, not `__multi3` (32-bit words,
+  `MIN_UNITS_PER_WORD` 4); the CIEs of the game's `.eh_frame` have mips.h's register
+  numbering (return address column 0x40).
+- **`pre/cp.h`** (`-include` for `gcc/cp`): `<string.h>` and the malloc `--wrap` names.
+- **Flags** (`config/cflags.txt`): `-mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC
+  -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED`, `--source-path=../../gcc/`,
+  `--assembler=ee-gcc2.9-991111`; `gcc/cp` also `-fexceptions` and `../../gcc/cp/`.
+- tools/eecc.py gives a function the exception-table entries its code refers to
+  (`__builtin_new`), and splits link-once sections (the `__tf*` functions).
+
+## Not matching
+
+- `__pack_d`, `__unpack_d`, `__pack_f`, `__unpack_f`, `dpmul`, `dpdiv`: retail's handle
+  infinity in a way no public fp-bit.c has (an infinite operand gets exponent 1023 and the
+  implicit bit; denormals are zero): Sony's changes for the R5900's FPU. `NO_DENORMALS` gets
+  `__unpack_d` to 17/47 instructions only.
+- `__fixsfdi`: one `nop` after `c.lt.s`, which the 2.9-ee assembler adds.
+- `__do_global_ctors`, `__do_global_dtors`, and of the exception runtime `__throw`,
+  `__rethrow`, `throw_helper`, `next_stack_level`, `get_reg_addr`, `__sjthrow`,
+  `eh_context_initialize`, `__eh_rtime_match`: they read more of the real target headers.
+- `__register_frame_info`, `__register_frame_info_table`, `__deregister_frame_info`,
+  `find_fde`: retail locks with `WaitSema`/`SignalSema` (Sony's thread header, `gthr-*.h`);
+  `decode_stack_op`, `execute_cfa_insn`, `__frame_state_for`.
+- `operator new[](size_t, void *)` matches but is not listed: it is the last function of
+  `.text`, which tools/gen_config.py cannot cut out.
 
 Do not edit these files to change the code they compile to.
