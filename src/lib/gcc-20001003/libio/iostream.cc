@@ -1,5 +1,5 @@
 /* This is part of libio/iostream, providing -*- C++ -*- input/output.
-   Copyright (C) 1993, 1997, 2000 Free Software Foundation, Inc.
+   Copyright (C) 1993, 1997 Free Software Foundation, Inc.
 
    This file is part of the GNU IO Library.  This library is free
    software; you can redistribute it and/or modify it under the
@@ -687,10 +687,6 @@ ostream& ostream::operator<<(double n)
 				      /* extra: */ 0,
 #if __GLIBC_MINOR__ >= 1
 				      /* is_char: */ 0,
-#if __GLIBC_MINOR__ >= 2
-				      /* wide: */ 0,
-				      /* i18n: */ 0,
-#endif
 #endif
 #endif
 				      /* pad: */ fill()
@@ -797,10 +793,6 @@ ostream& ostream::operator<<(long double n)
 				  /* extra: */ 0,
 #if __GLIBC_MINOR__ >= 1
 				  /* is_char: */ 0,
-#if __GLIBC_MINOR__ >= 2
-				  /* wide: */ 0,
-				  /* i18n: */ 0,
-#endif
 #endif
 #endif
 				  /* pad: */ fill()
@@ -965,13 +957,16 @@ int istream::_skip_ws()
 
 ostream& ends(ostream& outs)
 {
-    outs.put('\0');
+    if (outs.opfx())
+	outs.put('\0');
     return outs;
 }
 
 ostream& endl(ostream& outs)
 {
-    return flush(outs.put('\n'));
+    if (outs.opfx())
+        flush(outs.put('\n'));
+    return outs;
 }
 
 istream& lock(istream& ins)
