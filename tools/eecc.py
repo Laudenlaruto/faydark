@@ -163,6 +163,48 @@ def move_literals(chunks):
             target[k:k] = block
 
 
+def move_eh_entries(chunks, leftovers):
+    """Each function gets a copy of the exception-table entries its code refers to (-fexceptions: a cleanup
+    calls __rethrow with the address of its entry, `lui/addiu $LRTHn`: libio's constructors, operator new).
+    GCC writes the file's table (.gcc_except_table) after the last function, and that is not linked; an
+    entry is four words (start and end of the region, the handler, the type), all labels of the function
+    itself. In a section of its own it is placed at its retail address through the code's reference
+    (tools/place_data.py), on top of the disassembled table, which must then hold the same words."""
+    entries, labels, cur, inside = {}, [], None, False
+    for line in leftovers:
+        st = line.strip()
+        if re.match(r"\.section\b", st):
+            inside = ".gcc_except_table" in st
+            labels, cur = [], None
+            continue
+        if not inside:
+            continue
+        m = re.match(r"(\$LRTH\d+):", st)
+        if m:
+            if cur is not None:
+                labels, cur = [], None
+            labels.append(m.group(1))
+        elif st.startswith(".word") and labels:
+            if cur is None:
+                cur = []
+                for lab in labels:
+                    entries[lab] = cur
+            cur.append(line)
+        elif st:
+            labels, cur = [], None
+    if not entries:
+        return
+    for _, body in chunks:
+        used = sorted({m for l in body for m in re.findall(r"\$LRTH\d+", l)} & set(entries))
+        if not used:
+            continue
+        k = next(k for k, l in enumerate(body) if re.match(r"\s*\.section\s+\.text\.", l))
+        block = []
+        for lab in used:
+            block += [f'\t.section .gcc_except_table.{lab.lstrip("$")},"aw",@progbits', "\t.align\t2", f"{lab}:"] + entries[lab]
+        body[k:k] = block
+
+
 DATA_ITEM = re.compile(r"\s*\.(ascii|asciz|string|byte|half|word|dword|space|float|double|gpword)\b")
 
 
@@ -238,6 +280,7 @@ def split_functions(asm: str, stem: str):
     # leftovers (eh_frame, vtables, statics of the file) are not linked: the
     # retail versions in the disassembled data are used instead
     move_literals(chunks)
+    move_eh_entries(chunks, pending)
     chunks = [(name, own_sections(body)) for name, body in chunks]
     renames = retail_static_names(chunks, retail_addresses())
     if renames:
