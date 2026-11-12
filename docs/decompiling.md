@@ -256,7 +256,9 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   two branches; locals like `int s = f & 0x40` or `&&` merge them into `andi 0x60`.
 - **`movz` vs branch:** to get a branch over `li a2,imm` / `move a2,a1` before one `jal` instead of a
   `movz`, write the call twice (`if (c) x = f(a, K); else x = f(a, r);`); cross-jumping merges the tail.
-- **Float constants:** declare `extern const float D_xxxx;` (plain `float` changes the load schedule).
+- **Float constants:** write them as literals (`0.32f`), not `extern const float D_xxxx;` for a constant in
+  .lit4/.lit8 (see "Float constants are literals"). `extern const float` is right only for real data (a table,
+  a variable another file writes).
 - **Float stores in runs:** compute all differences into locals, then store them (stores through a pointer
   to a local force reloads of the source Point3, which is how retail's reloads appear).
 - Prefer early `return 0/1` over a `result` variable when retail sets `v0` in branch delay slots.
@@ -502,6 +504,25 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - GS packet builders (texture/font draw functions of cacheClear and fontStringSize) write their words in strict source
   order through freshly computed `glistp + n` addresses; plain stores get scheduled freely here, so none of them matched
   without `volatile`. Look for that pattern before spending time on one.
+
+## Float constants are literals
+
+A float the assembler puts in the literal pool (.lit4/.lit8, 0x47FA00..0x48319C; `lwc1 $fN,-x(gp)` or `lui`/`lwc1`)
+was a literal in the original. Declared as `extern const float D_0047F...` it becomes a variable, and GCC treats it
+differently: it hoists or shares the load (a loop-invariant load moved out, one load for several switch arms, a load
+pulled into a delay slot), where a literal is loaded at its use. That was the "loop-invariant float loads" puzzle.
+
+- Write the literal; tools/place_data.py places the function's literal-pool entry at retail's address (an
+  R_MIPS_LITERAL immediate is relative to the object's own gp, .reginfo's 0x4000).
+- **GCC 2.96 truncates decimal float literals** instead of rounding: `1.7f` gives 0x3FD99999 (retail's value), the
+  nearest float is 0x3FD9999A. So retail's constants read back as the obvious decimals: 0.32f, 1.7f, 0.01f. A value
+  with no short spelling may be folded from an expression: D_0047FFB4 (1.4705882) is `/ (1.0f - 0.32f)`.
+- tools/match.py does not compare the literal's bytes: only the full build does (`check.py` reports the byte at the
+  literal's address).
+- `tools/lit_convert.py` rewrites the literal-pool D_ symbols of drafts as literals and reports which drafts match or
+  improve (`--apply` keeps them). Its first pass matched animAddOneShot, animGlobalSync, creatureBossHPScale,
+  Creature::getSmartRandomDestination, Prop::msg_load and processAnalogInput, and improved 12 more
+  (Player1::Player1 57% -> 96%, worldFindDoorBoundingBox 55% -> 98%).
 
 ## When `volatile` is real
 

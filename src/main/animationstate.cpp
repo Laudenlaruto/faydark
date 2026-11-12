@@ -143,9 +143,7 @@ extern const float D_0047FF48;      // fade-out times below this are instant (an
 extern const float D_0047FF4C;
 extern const float D_0047FF50;      // fade times below this are instant (animAddTransitionTo)
 
-#ifdef NONMATCHING
-// 65/66 identical, same size and every instruction aligned: only the target of the first branch differs (retail jumps
-// past the `lui at,0x3f80` that precedes the second 1.0 constant, ours onto it).
+// Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 // Adds h in a slot of its own, fading in over `fadeIn` seconds and fading out `fadeOut` seconds before its end; it
 // takes the last slot when they are all in use.
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float fadeIn, float fadeOut, int mode)
@@ -172,22 +170,21 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float fadeIn, float f
         s->flags = mode;
         s->f08 = 0;
         float in;
-        if (fadeIn < D_0047FF44)
+        if (fadeIn < 0.016666666f)
             in = 1.0f;
         else
             in = 1.0f / (fadeIn * 60.0f);
         s->f0C = in;
         float out;
-        if (fadeOut < D_0047FF48)
+        if (fadeOut < 0.016666666f)
             out = 1.0f;
         else
             out = 1.0f / (fadeOut * 60.0f);
         s->f14 = -out;
-        float seconds = (float)h->length * D_0047FF4C * 60.0f;
+        float seconds = (float)h->length * 0.016666666f * 60.0f;
         s->f10 = seconds * out;
     }
 }
-#endif
 
 // Adds h in a slot of its own, fading in over `time` seconds (not at all when it is the first); it takes the last slot
 // when they are all in use.
@@ -332,21 +329,16 @@ extern "C" float fmodf(float, float);
 extern const float D_0047FF98;
 extern int frameNm;
 
-#ifdef NONMATCHING
-// 58/62 aligned, same size: retail keeps the scale (D_0047FF98) in $f21 and 60.0 in $f20, ours the opposite; the
-// permuter found nothing in 100 s. rasolve: "exact" with the 60.0 constant allocated first (global allocator), i.e.
-// retail's 60.0f pseudo outranks the scale; a named `const float` for it, pointer iteration and reordered
-// operands did not change that. Farm material.
-// Puts every slot at the position the global frame counter gives it (60 frames a second of the scale in D_0047FF98).
+// Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
+// Puts every slot at the position the global frame counter gives it (60 frames a second of the scale in 0.016666666f).
 void animGlobalSync(AnimationState *a)
 {
     for (int i = 0; i < a->count; i++) {
         animComponent *s = &a->slots[i];
-        s->f18 = fmodf((float)frameNm * D_0047FF98 * 60.0f, (float)((AnimationHeader *)s->anim)->length);
+        s->f18 = fmodf((float)frameNm * 0.016666666f * 60.0f, (float)((AnimationHeader *)s->anim)->length);
         syncFrame(s);
     }
 }
-#endif
 
 extern const float D_0047FF54;      // fade times below this are instant (animRemove)
 
@@ -692,7 +684,7 @@ void animInit(void)
         }
     }
     for (int i = -64; i < 64; i++)
-        pitchTab[i + 64] = powf(D_0047FF80, (float)i);
+        pitchTab[i + 64] = powf(1.0594631f, (float)i);
 }
 #endif
 

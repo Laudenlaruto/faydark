@@ -624,10 +624,10 @@ extern const float D_0047FD54;      // 0.1
 void Prop::msg_run()
 {
     if (!(f140 & 1)) {
-        float fx = fFC.x * D_0047FD38;
-        float fy = fFC.y * D_0047FD38;
+        float fx = fFC.x * 0.016666666f;
+        float fy = fFC.y * 0.016666666f;
         float zero = 0.0f;
-        float eps = D_0047FD3C;
+        float eps = 0.001f;
         Point3 step;
         step.x = fx;
         step.y = fy;
@@ -651,14 +651,14 @@ void Prop::msg_run()
             }
         }
         float floorZ = f108 + worldFindStandHeight(world, pos, radius);
-        f30 = f30 - D_0047FD40;
-        pos.z = pos.z + f30 * D_0047FD44;
+        f30 = f30 - 26.999999f;
+        pos.z = pos.z + f30 * 0.016666666f;
         if (pos.z <= floorZ && f30 <= 0.0f) {
-            fFC.x = fFC.x * D_0047FD48;
-            fFC.y = fFC.y * D_0047FD48;
+            fFC.x = fFC.x * 0.98f;
+            fFC.y = fFC.y * 0.98f;
             pos.z = floorZ;
-            if (f30 < D_0047FD4C)
-                f30 = -f30 * D_0047FD50;
+            if (f30 < (-0.1f))
+                f30 = -f30 * 0.4f;
             else
                 f30 = 0.0f;
         }
@@ -676,8 +676,8 @@ void Prop::msg_run()
         }
     }
     if (f10E < -60) {
-        pos.z = pos.z - D_0047FD54;
-        f110.m[11] = f110.m[11] - D_0047FD54;
+        pos.z = pos.z - 0.1f;
+        f110.m[11] = f110.m[11] - 0.1f;
         if (f10E < -300)
             delete this;
     }
@@ -767,7 +767,7 @@ int MissileWeapon::findClosestShadowBall(GameObject *target)
     if (!n)
         return 0;
     float maxWeight = 0.0f;
-    float best = D_0047FD34;
+    float best = 1e+8f;
     int bestIndex = 0;
     Point3 p;
     float w;
@@ -1091,7 +1091,7 @@ void ParticleProp::msg_run()
         OBJ_RAND_IN_SPHERE(vel);
         vel.x *= 2.0f;
         vel.y *= 2.0f;
-        vel.z = vel.z * 2.0f + D_0047FD58;
+        vel.z = vel.z * 2.0f + 4.8f;
         OBJ_RAND_IN_SPHERE(p);
         p.x *= 2.0f;
         p.y *= 2.0f;
@@ -1550,10 +1550,7 @@ extern const float D_0047FDA0;      // 1 / 127
 extern const float D_0047FDA4;      // 1 / 10000
 void quatToMat(Matrix34 *m, Quat *q);
 
-#ifdef NONMATCHING
-// 100/119 aligned, same size: retail loads the 1/127 constant before the branch on the scale byte and keeps it in
-// $f0 (the bytes convert into $f1..$f4, the 1/10000 constant is loaded after the multiplies); ours loads both
-// constants after the branch into $f4/$f5.
+// Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 int Prop::msg_load(char *buf)
 {
     char *start = buf;
@@ -1586,10 +1583,10 @@ int Prop::msg_load(char *buf)
     buf += 2;
     int bw = ((short *)buf)[-1];
     buf += 2;
-    q.x = bx * D_0047FDA0;
-    q.y = by * D_0047FDA0;
-    q.z = bz * D_0047FDA0;
-    q.w = bw * D_0047FDA4;
+    q.x = bx * 0.007874016f;
+    q.y = by * 0.007874016f;
+    q.z = bz * 0.007874016f;
+    q.w = bw * 0.0001f;
     quatToMat(&f110, &q);
     float tx = ((short *)buf)[-1];
     buf += 2;
@@ -1603,7 +1600,6 @@ int Prop::msg_load(char *buf)
     f50 = (_texture *)lumpFindResource(f54, fA4);
     return buf - start;
 }
-#endif
 
 // The item is saved packed, followed by the Prop's own data.
 int ItemProp::msg_save(char *buf)

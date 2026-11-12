@@ -331,8 +331,8 @@ void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 
         outMax->x = outMax->z = outMax->y = 0.0f;
         return;
     }
-    Point3 min(D_00480008, D_00480008, D_00480008);
-    Point3 max(D_00480004, D_00480004, D_00480004);
+    Point3 min(1e+6f, 1e+6f, 1e+6f);
+    Point3 max((-1e+6f), (-1e+6f), (-1e+6f));
     for (int i = 0; i < w->doors[door].count; i++) {
         WorldEntry *e = &w->entries[w->doors[door].first + i];
         if (e->minX < min.x)

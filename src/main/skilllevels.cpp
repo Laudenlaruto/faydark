@@ -405,8 +405,8 @@ void SkillHammerOfWrath::getRankDescription(unsigned short *buf, int level)
     int a = getRankValue(0, level);
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
-    usprintf(buf, textGetString((char *)D_004793E8), (float)a, (float)roundHalf(a + a * D_00482E08), (float)b,
-             (float)roundHalf(b + b * D_00482E08), (float)c, 0, 0, 0);
+    usprintf(buf, textGetString((char *)D_004793E8), (float)a, (float)roundHalf(a + a * 0.2f), (float)b,
+             (float)roundHalf(b + b * 0.2f), (float)c, 0, 0, 0);
 }
 #endif
 

@@ -3110,3 +3110,8 @@ textureLockCacheBuffer__Fv                    src/main/cacheclear.cpp
 textureClear__Fv                              src/main/cacheclear.cpp
 engineGetField__Fv                            src/main/stubs5.cpp
 processAnalogInput__FiiPfT2                   src/main/padinit.cpp
+animAddOneShot__FP14AnimationStateP15AnimationHeaderffi src/main/animationstate.cpp
+animGlobalSync__FP14AnimationState            src/main/animationstate.cpp
+creatureBossHPScale__Fv                       src/main/creature.cpp
+getSmartRandomDestination__8Creaturei         src/main/creature.cpp
+msg_load__4PropPc                             src/main/prop.cpp

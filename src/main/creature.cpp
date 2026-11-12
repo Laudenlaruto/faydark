@@ -100,21 +100,21 @@ void setDirLight(short az, short el, short r, short g, short b, float flicker, b
 // ours loads it early and allocates v0/v1/a0 differently (a swapped addend order made it worse).
 int Creature::turnToFace(int what, Point3 target)
 {
-    int maxTurn = (int)(D_0047FB90 * turnSpeed);
+    int maxTurn = (int)(1092.2667f * turnSpeed);
     int ang = iatan2(target.y - pos.y, target.x - pos.x);
     if (what == 1)
         ang += 0x8000;
     int h = (unsigned short)heading;
     short diff = ang - h;
-    int t = (unsigned short)turnVel + (int)(diff * D_0047FB94);
-    t -= (int)(sqrtf(D_0047FB98) * (short)t);
+    int t = (unsigned short)turnVel + (int)(diff * 0.05f);
+    t -= (int)(sqrtf(0.2f) * (short)t);
     turnVel = t;
     if ((short)t > maxTurn)
         turnVel = maxTurn;
     else if ((short)t < -maxTurn)
         turnVel = -maxTurn;
     if ((unsigned char)(slowPct - 1) < 60)
-        heading = h + (int)(turnVel * ((60 - slowPct) * D_0047FB9C));
+        heading = h + (int)(turnVel * ((60 - slowPct) * 0.016666666f));
     else
         heading = h + (unsigned short)turnVel;
 }
@@ -672,7 +672,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     if (flags & 0x100)
         lightSetAmbientColor(flashColor);
     if (flags & 0x2000000)
-        lightSetColorScale(D_0047FB6C, D_0047FB6C, D_0047FB6C);
+        lightSetColorScale(0.6f, 0.6f, 0.6f);
     runStandardGlow();
     Point3 sp;
     float sf;
@@ -680,7 +680,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < n; i++) {
             modelGetShadowPos(model, &animation, pos, heading, i, &sp, &sf, 0, speedScale);
-            P_FaceSprite(sp, D_0047FB70, sf + isin(frameNm << 10) * 250.0f, glow.r, glow.g, glow.b, glow.a,
+            P_FaceSprite(sp, (-12.856f), sf + isin(frameNm << 10) * 250.0f, glow.r, glow.g, glow.b, glow.a,
                          haloTexture2, (short)(frameNm << 6), 3);
         }
     }
@@ -710,7 +710,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
         for (int i = n; i > 0; i--) {
             Point3 p = pos;
             p.z += height;
-            P_FaceSprite(p, 10.0f, isin(frameNm << 10) * 250.0f + D_0047FB74, 0, 0xC8, 0, 0x46,
+            P_FaceSprite(p, 10.0f, isin(frameNm << 10) * 250.0f + 1.2e+4f, 0, 0xC8, 0, 0x46,
                          haloTexture1, 0, 0);
         }
     }
@@ -741,37 +741,37 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
                 idx = 5;
             }
             if (timers[6]) {
-                scale = D_0047FB78;
+                scale = 0.2f;
                 c0[0] = 0x7D; c0[1] = 0x64; c0[2] = 0x32; c0[3] = 0x40;
                 c1[0] = 0xBB; c1[1] = 0x96; c1[2] = 0x4B; c1[3] = 0x16;
                 idx = 6;
             }
             if (timers[8]) {
-                scale = D_0047FB7C;
+                scale = 0.2f;
                 c0[0] = 0x7D; c0[1] = 0x32; c0[2] = 0x32; c0[3] = 0x40;
                 c1[0] = 0xFA; c1[1] = 0x4B; c1[2] = 0x4B; c1[3] = 0x16;
                 idx = 8;
             }
             if (timers[9]) {
-                scale = D_0047FB80;
+                scale = 0.2f;
                 c0[0] = 0x32; c0[1] = 0x7D; c0[2] = 0x32; c0[3] = 0x40;
                 c1[0] = 0x4B; c1[1] = 0xFA; c1[2] = 0x4B; c1[3] = 0x16;
                 idx = 9;
             }
             if (timers[10]) {
-                scale = D_0047FB84;
+                scale = 0.2f;
                 c0[0] = 0x32; c0[1] = 0x32; c0[2] = 0x7D; c0[3] = 0x40;
                 c1[0] = 0x4B; c1[1] = 0x4B; c1[2] = 0xFA; c1[3] = 0x16;
                 idx = 10;
             }
             if (timers[11]) {
-                scale = D_0047FB88;
+                scale = 0.2f;
                 c0[0] = 0x7D; c0[1] = 0x32; c0[2] = 0x7D; c0[3] = 0x40;
                 c1[0] = 0xFA; c1[1] = 0x4B; c1[2] = 0xFA; c1[3] = 0x16;
                 idx = 11;
             }
             if (timers[13]) {
-                scale = D_0047FB8C;
+                scale = 0.2f;
                 c0[0] = 0x53; c0[1] = 0x21; c0[2] = 0x53; c0[3] = 0x30;
                 c1[0] = 0xBB; c1[1] = 0x38; c1[2] = 0xBB; c1[3] = 0x16;
                 idx = 13;
@@ -847,7 +847,7 @@ int Creature::creatureAdvanceAnimation(float dt)
     if (active) {
         Point3 *p = (flags64 & 0x2000000) ? 0 : &pos;
         if ((unsigned char)(slowPct - 1) < 60) {
-            dt = dt * (float)(60 - slowPct) * D_0047FC64;
+            dt = dt * (float)(60 - slowPct) * 0.016666666f;
             result = animAdvanceAnimationTime(&animation, dt, p, v, &turnRate);
         } else
             result = animAdvanceAnimationTime(&animation, dt, p, v, &turnRate);
@@ -861,10 +861,10 @@ int Creature::creatureAdvanceAnimation(float dt)
     v->x = -x * c + y * s;
     vel.y = -x * s - y * c;
     if ((unsigned char)(slowPct - 1) < 60) {
-        float k = (float)(60 - slowPct) * D_0047FC68;
+        float k = (float)(60 - slowPct) * 0.016666666f;
         v->y *= k;
         v->x *= k;
-        turnRate = (short)(turnRate * ((float)(60 - slowPct) * D_0047FC68));
+        turnRate = (short)(turnRate * ((float)(60 - slowPct) * 0.016666666f));
     }
     return result;
 }
@@ -1454,30 +1454,25 @@ extern const float D_0047FB58, D_0047FB5C, D_0047FB60, D_0047FB64, D_0047FB68;
 extern const char D_004837B8[];  // "Dead"
 extern const float D_0047FC70, D_0047FC74, D_0047FC78;  // boss HP scale: easy, hard, two players
 
-#ifdef NONMATCHING
-// 26/33 aligned, 0x84 vs 0x78: retail duplicates the nmPlayers load into each switch arm
-// (switch with 1.0f preloaded, if-chain and default: variants all tried).
-// FAKEMATCH: matches exactly when D_0047FC70/74/78 are declared `volatile float` (as the upstream C does); the farm's
-// do { } while (scale = 0) is a trick too.
+// Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 float creatureBossHPScale()
 {
     float scale = 1.0f;
     switch (gameDifficulty) {
     case 0:
-        scale = D_0047FC70;
+        scale = 0.7f;
         break;
     case 2:
-        scale = D_0047FC74;
+        scale = 1.3f;
         break;
     case 3:
         scale = 5.0f;
         break;
     }
     if (nmPlayers == 2)
-        scale *= D_0047FC78;
+        scale *= 1.7f;
     return scale;
 }
-#endif
 
 void Creature::setParameters(float hpScale, float p1, float p2, float p3, float p4, int rollHp)
 {
@@ -1571,15 +1566,13 @@ void Creature::dropTreasure(Point3 pos, int angle, float p0, float p1, float p2,
 
 extern const float D_0047FBC0, D_0047FBC4;
 
-#ifdef NONMATCHING
-// 104/117 identical, same size: retail leaves a nop in the beqz delay slot after the flags64 test where we
-// hoist the lwc1 of D_0047FBC4 (||, nested else-if, non-const float, > vs < all tried)
+// Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 Point3 Creature::getSmartRandomDestination(int range)
 {
     float reach = range;
     if (homeRadius < reach)
         reach = (int)homeRadius;
-    int span = (int)(reach * D_0047FBC0);
+    int span = (int)(reach * 0.707f);
     Point3 *me = &pos;
     Point3 *center = &home;
     float dx = me->x - center->x;
@@ -1589,7 +1582,7 @@ Point3 Creature::getSmartRandomDestination(int range)
     Point3 dest;
     if ((float)(span * span) <= distSq) {
         dest = *center;
-    } else if ((flags64 & 0x400000) && distSq > D_0047FBC4) {
+    } else if ((flags64 & 0x400000) && distSq > 1e+4f) {
         dest = *center;
     } else {
         for (int tries = 0; tries < 10; tries++) {
@@ -1603,7 +1596,6 @@ Point3 Creature::getSmartRandomDestination(int range)
     }
     return dest;
 }
-#endif
 
 short Creature::creatureFindLeadYaw(GameObject *target, float speed)
 {
@@ -2096,7 +2088,7 @@ int Creature::steerAndRouteToPosition(Point3 target)
     from.x = pos.x;
     from.y = pos.y;
     from.z = pos.z + 13.0f;
-    float clear = worldHitscan(world, from, d, D_0047FC48, 3);
+    float clear = worldHitscan(world, from, d, 1.1f, 3);
     if (!processing && !((frameNm ^ frameSlot) & 7)) {
         float reach = radius + 10.0f;
         steer = wallAndObjectSteering(this, dist > reach ? reach : dist, radius + radius, 0);
@@ -2137,7 +2129,7 @@ int Creature::steerAndRouteToPosition(Point3 target)
         pv->y = pv->y * 0.5f;
     }
     if ((unsigned char)slowPct - 1 < 0x3C)
-        speed = speed * ((float)(0x3C - slowPct) * D_0047FC4C);
+        speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
     Point3 mv;
     float vx = icos(heading) * speed;
     float vy = isin(heading) * speed;
@@ -2212,7 +2204,7 @@ int Creature::steerToPosition(Point3 target)
         pv->y = pv->y * 0.5f;
     }
     if ((unsigned char)slowPct - 1 < 0x3C)
-        speed = speed * ((float)(0x3C - slowPct) * D_0047FC50);
+        speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
     Point3 mv;
     float vx = icos(heading) * speed;
     float vy = isin(heading) * speed;
@@ -2272,7 +2264,7 @@ void Creature::flee2(GameObject *from)
     }
     float speed = moveSpeed;
     if ((unsigned char)slowPct - 1 < 0x3C)
-        speed = speed * ((float)(0x3C - slowPct) * D_0047FC5C);
+        speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
     float vx = icos(heading) * speed;
     float vy = isin(heading) * speed;
     Point3 mv;
@@ -2318,7 +2310,7 @@ void Creature::persue2(GameObject *target, float unused, float reach, float shoo
         pf->x = pos.x;
         from.y = pos.y;
         from.z = pos.z + 13.0f;
-        float hit = worldHitscan(world, from, d, D_0047FC54, 3);
+        float hit = worldHitscan(world, from, d, 1.1f, 3);
         if (hit < 0.0f || hit > 1.0f) {
             turn = turnToFace(0, target->pos);
         } else {
@@ -2347,7 +2339,7 @@ void Creature::persue2(GameObject *target, float unused, float reach, float shoo
         pv->y = pv->y * 0.5f;
     }
     if ((unsigned char)slowPct - 1 < 0x3C)
-        speed = speed * ((float)(0x3C - slowPct) * D_0047FC58);
+        speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
     if (reach + 5.0f < dist) {
         float vx = icos(heading) * speed;
         float vy = isin(heading) * speed;

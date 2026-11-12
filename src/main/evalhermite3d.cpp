@@ -919,9 +919,9 @@ float rayHit(Point3 *p, Point3 *dir, Point3 *c, Point3 *n)
     v.z = n->z * t;
     w = v;
     float k = -(w.x * dir->x + w.y * dir->y + w.z * dir->z);
-    if (fabsf(k) > D_0047FEC4)
+    if (fabsf(k) > 0.001f)
         return t * (t / k);
-    return t * (t * D_0047FEC8);
+    return t * (t * 1000.0001f);
 }
 #endif
 

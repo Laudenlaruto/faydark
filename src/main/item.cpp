@@ -327,7 +327,7 @@ int item::createNamedRandom(description *out, int maxValue, int kind, int level)
             if (steps < 0)
                 steps = 0;
             steps /= 2000;
-            int bonus = (int)powf(steps, D_0047FB10) * 2 + 1;
+            int bonus = (int)powf(steps, 0.66f) * 2 + 1;
             if (bonus > 0x32)
                 bonus = 0x32;
             for (n = 0; n < 4; n++) {
@@ -514,23 +514,23 @@ int item::createRandom(description *out, int maxValue, int kind, int suffixMode,
     if (kind == 0) {
         float f = syncRand() * 0.0000152587890625f;
         pickWeapon = 0;
-        if (!(f < D_0047FB14)) {
+        if (!(f < 0.05f)) {
             pickWeapon = 2;
-            if (f < D_0047FB18)
+            if (f < 0.1f)
                 pickWeapon = 1;
         }
     } else if (kind == 1) {
         float f = syncRand() * 0.0000152587890625f;
         pickArmor = 0;
-        if (!(f < D_0047FB1C)) {
+        if (!(f < 0.16f)) {
             pickArmor = 1;
-            if (!(f < D_0047FB20)) {
+            if (!(f < 0.32f)) {
                 pickArmor = 2;
-                if (!(f < D_0047FB24)) {
+                if (!(f < 0.48f)) {
                     pickArmor = 3;
-                    if (!(f < D_0047FB28)) {
+                    if (!(f < 0.64f)) {
                         pickArmor = 4;
-                        if (!(f < D_0047FB2C))
+                        if (!(f < 0.8f))
                             pickArmor = 5;
                     }
                 }
@@ -626,7 +626,7 @@ int item::createRandom(description *out, int maxValue, int kind, int suffixMode,
                 cur.suffix = 0;
             int value = getValue(&cur);
             if (!strstr(e->name, D_00483250))
-                addValueBonus(&cur, value, D_0047FB30);
+                addValueBonus(&cur, value, 0.66f);
             if (value >= best && value <= maxValue) {
                 *out = cur;
                 best = value;
@@ -660,7 +660,7 @@ int item::createRandom(description *out, int maxValue, int kind, int suffixMode,
                 }
                 int value = getValue(&cur);
                 if (!strstr(e->name, D_00483250))
-                    addValueBonus(&cur, value, D_0047FB34);
+                    addValueBonus(&cur, value, 0.66f);
                 if (value >= best && value <= maxValue) {
                     *out = cur;
                     best = value;
@@ -988,10 +988,10 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
     goldChance *= 65536.0f;
     for (i = count; i > 0; i--) {
         if (syncRand() < goldChance)
-            dropGold(pos, (int)((syncRand() % 40 + 40) * goldScale * D_0047FA00));
+            dropGold(pos, (int)((syncRand() % 40 + 40) * goldScale * 0.035f));
     }
 
-    if ((nmPlayers - 1) * D_0047FA04 + 0.125f > 0.0f && syncRand() < ((nmPlayers - 1) * D_0047FA04 + 0.125f) * 65536.0f) {
+    if ((nmPlayers - 1) * 0.05f + 0.125f > 0.0f && syncRand() < ((nmPlayers - 1) * 0.05f + 0.125f) * 65536.0f) {
         description d;
         if (syncRand() < 8000)
             create((char *)D_00483218, &d, -1, 0);
@@ -1000,7 +1000,7 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
         makeItemProp(pos, height, &d);
     }
 
-    if (syncRand() < D_0047FA08) {
+    if (syncRand() < 655.36f) {
         description d;
         if (kind == 0) {
             if (!createRandomCombineableItem(&d, (short)(int)worldDifficulty, 0))
@@ -1015,12 +1015,12 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
     if (syncRand() < itemChance * 65536.0f) {
         description d;
         float ramp = gameItemTreasureRamp();
-        float level = mult * (syncRand() * 0.0000152587890625f * D_0047FA0C + D_0047FA10) * (ramp * 200.0f);
+        float level = mult * (syncRand() * 0.0000152587890625f * 0.4f + 0.8f) * (ramp * 200.0f);
         int r = syncRand();
         int category, ok;
-        if (r < D_0047FA14)
+        if (r < 655.35f)
             level = level * 3.0f;
-        else if (r < D_0047FA18)
+        else if (r < 3276.7498f)
             level = level + level;
         category = 0;
         if ((unsigned)syncRand() >= 0x7530) {
@@ -1028,7 +1028,7 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
             if (syncRand() > 0xEA5F)
                 category = 2;
         }
-        if (syncRand() < D_0047FA1C || extra != 0)
+        if (syncRand() < 1966.08f || extra != 0)
             ok = createNamedRandom(&d, (int)level * 7, category, (int)worldDifficulty);
         else
             ok = createRandom(&d, (int)level, category, -1, (int)worldDifficulty);
@@ -1249,163 +1249,163 @@ int item::getValue(description *d)
         getDamageRangeAll(d, &lo, &hi, 0);
         mn = lo;
         mx = hi;
-        mn *= D_0047FA20;
-        mx *= D_0047FA20;
+        mn *= 0.465994f;
+        mx *= 0.465994f;
         for (i = 0; i < 4; i++) {
             switch (d->attributes[i].type) {
             case 0x1D:
-                mn += getAttribute(d, 0x1D) * D_0047FA24 * 2.0f * mn * D_0047FA28;
-                mx += getAttribute(d, 0x1D, 1) * D_0047FA2C * 2.0f * mx * D_0047FA30;
+                mn += getAttribute(d, 0x1D) * 0.01f * 2.0f * mn * 0.459002f;
+                mx += getAttribute(d, 0x1D, 1) * 0.01f * 2.0f * mx * 0.459002f;
                 break;
             case 0x15:
-                mn += getAttribute(d, 0x15) * D_0047FA34;
-                mx += getAttribute(d, 0x15, 1) * D_0047FA38;
+                mn += getAttribute(d, 0x15) * 0.455006f;
+                mx += getAttribute(d, 0x15, 1) * 0.455006f;
                 break;
             case 0x16:
-                mn += getAttribute(d, 0x16) * D_0047FA3C;
-                mx += getAttribute(d, 0x16, 1) * D_0047FA40;
+                mn += getAttribute(d, 0x16) * 0.457002f;
+                mx += getAttribute(d, 0x16, 1) * 0.457002f;
                 break;
             case 0x17:
-                mn += getAttribute(d, 0x17) * D_0047FA44;
-                mx += getAttribute(d, 0x17, 1) * D_0047FA48;
+                mn += getAttribute(d, 0x17) * 0.444f;
+                mx += getAttribute(d, 0x17, 1) * 0.444f;
                 break;
             case 0x26:
-                mn += getAttribute(d, 0x26) * D_0047FA4C;
-                mx += getAttribute(d, 0x26, 1) * D_0047FA50;
+                mn += getAttribute(d, 0x26) * 0.453001f;
+                mx += getAttribute(d, 0x26, 1) * 0.453001f;
                 break;
             case 0x18:
-                mn += getAttribute(d, 0x18) * D_0047FA54;
-                mx += getAttribute(d, 0x18, 1) * D_0047FA58;
+                mn += getAttribute(d, 0x18) * 0.452f;
+                mx += getAttribute(d, 0x18, 1) * 0.452f;
                 break;
             case 0x19:
-                mn += getAttribute(d, 0x19) * D_0047FA5C;
-                mx += getAttribute(d, 0x19, 1) * D_0047FA60;
+                mn += getAttribute(d, 0x19) * 0.22f;
+                mx += getAttribute(d, 0x19, 1) * 0.22f;
                 break;
             case 0x1B:
-                mn += getAttribute(d, 0x1B) * D_0047FA64 * mn * D_0047FA68;
-                mx += getAttribute(d, 0x1B, 1) * D_0047FA6C * mx * D_0047FA70;
+                mn += getAttribute(d, 0x1B) * 1.271993f * mn * 0.01f;
+                mx += getAttribute(d, 0x1B, 1) * 1.271993f * mx * 0.01f;
                 break;
             case 0x1F: {
-                float t = getAttribute(d, 0x1F) * D_0047FA74;
-                mn += getAttribute(d, 0x1F, 1) * t * D_0047FA78;
-                mx += getAttribute(d, 0x1F, 2) * t * D_0047FA7C;
+                float t = getAttribute(d, 0x1F) * 0.01f;
+                mn += getAttribute(d, 0x1F, 1) * t * 0.938997f;
+                mx += getAttribute(d, 0x1F, 2) * t * 0.938997f;
                 break;
             }
             case 0x20: {
-                float t = getAttribute(d, 0x20) * D_0047FA80;
-                mn += getAttribute(d, 0x20, 1) * t * D_0047FA84;
-                mx += getAttribute(d, 0x20, 2) * t * D_0047FA88;
+                float t = getAttribute(d, 0x20) * 0.01f;
+                mn += getAttribute(d, 0x20, 1) * t * 0.953996f;
+                mx += getAttribute(d, 0x20, 2) * t * 0.953996f;
                 break;
             }
             case 0x21: {
-                float t = getAttribute(d, 0x21) * D_0047FA8C;
-                mn += getAttribute(d, 0x21, 1) * t * D_0047FA90;
-                mx += getAttribute(d, 0x21, 1) * t * D_0047FA94;
+                float t = getAttribute(d, 0x21) * 0.01f;
+                mn += getAttribute(d, 0x21, 1) * t * 145.0816f;
+                mx += getAttribute(d, 0x21, 1) * t * 145.0816f;
                 break;
             }
             case 0x22: {
-                float t = getAttribute(d, 0x22) * D_0047FA98;
-                mn += getAttribute(d, 0x22, 1) * t * D_0047FA9C;
-                mx += getAttribute(d, 0x22, 2) * t * D_0047FAA0;
+                float t = getAttribute(d, 0x22) * 0.01f;
+                mn += getAttribute(d, 0x22, 1) * t * 1.018995f;
+                mx += getAttribute(d, 0x22, 2) * t * 1.018995f;
                 break;
             }
             case 0x14:
-                mn = (getAttribute)(d, 0x14) * D_0047FAA4 * mn + mn;
-                mx = (getAttribute)(d, 0x14) * D_0047FAA8 * mx + mx;
+                mn = (getAttribute)(d, 0x14) * 0.09f * mn + mn;
+                mx = (getAttribute)(d, 0x14) * 0.09f * mx + mx;
                 break;
             }
         }
         float t = typeScaleTab[d->entry->weaponKind];
         mn *= t;
         mx *= t;
-        base = (mn + mx) * 0.5f - (mx - mn) * D_0047FAAC;
+        base = (mn + mx) * 0.5f - (mx - mn) * 0.1f;
     }
     if (d->entry->category == 1) {
-        base = getArmorBonus(d) * D_0047FAB0;
+        base = getArmorBonus(d) * 0.6f;
     } else if (d->entry->category == 2) {
         base = 5.0f;
     }
 
 #undef getAttribute
-    value = powf(base, D_0047FAB4);
+    value = powf(base, 1.95f);
     for (j = 0; j < 4; j++) {
         switch (d->attributes[j].type) {
         case 0:
             getAttribute(d, 0);
             arg = getAttribute(d, 0);
-            expo = D_0047FAB8;
+            expo = 1.853973f;
             goto power;
         case 1:
             getAttribute(d, 1);
             arg = getAttribute(d, 1);
-            expo = D_0047FABC;
+            expo = 1.874942f;
             goto power;
         case 2:
             getAttribute(d, 2);
             arg = getAttribute(d, 2);
-            expo = D_0047FAC0;
+            expo = 1.670979f;
             goto power;
         case 3:
             getAttribute(d, 3);
             arg = getAttribute(d, 3);
-            expo = D_0047FAC4;
+            expo = 1.506976f;
             goto power;
         case 4:
             getAttribute(d, 4);
             arg = getAttribute(d, 4);
-            expo = D_0047FAC8;
+            expo = 1.781993f;
             goto power;
         case 5:
-            BONUS(5, D_0047FACC, 66.0f);
+            BONUS(5, 1.391993f, 66.0f);
             break;
         case 6:
-            BONUS(6, D_0047FAD0, 66.0f);
+            BONUS(6, 1.392998f, 66.0f);
             break;
         case 7:
-            BONUS(7, D_0047FAD4, 66.0f);
+            BONUS(7, 1.887978f, 66.0f);
             break;
         case 8:
-            BONUS(8, D_0047FAD8, 66.0f);
+            BONUS(8, 1.889985f, 66.0f);
             break;
         case 9:
-            BONUS(9, D_0047FADC, 66.0f);
+            BONUS(9, 1.94099f, 66.0f);
             break;
         case 10:
-            BONUS(10, D_0047FAE0, 66.0f);
+            BONUS(10, 1.919994f, 66.0f);
             break;
         case 11:
-            BONUS(11, D_0047FAE4, 53.0f);
+            BONUS(11, 1.72899f, 53.0f);
             break;
         case 12:
-            BONUS(12, D_0047FAE8, 53.0f);
+            BONUS(12, 1.699988f, 53.0f);
             break;
         case 13:
             if (d->entry->category == 1)
                 goto armorPower;
             getAttribute(d, 13);
             arg = getAttribute(d, 13);
-            expo = D_0047FAEC;
+            expo = 0.753997f;
         power:
             value += powf(arg, expo);
             break;
         case 26:
         armorPower:
-            BONUS(26, D_0047FAF0, 48.0f);
+            BONUS(26, 1.996988f, 48.0f);
             break;
         case 28:
-            BONUS(28, D_0047FAF4, 67.0f);
+            BONUS(28, 2.151992f, 67.0f);
             break;
         case 30:
-            BONUS(30, D_0047FAF8, 80.0f);
+            BONUS(30, 1.982983f, 80.0f);
             break;
         case 37:
-            value = getAttribute(d, 37) * D_0047FAFC * value + value;
+            value = getAttribute(d, 37) * 0.01f * value + value;
             break;
         }
     }
     value *= 40.0f;
     if (strstr(d->entry->name, D_00483248))
-        value *= D_0047FB00;
+        value *= 0.005f;
     return (int)(value + 0.5f) * d->quantity;
 }
 #undef getAttribute
