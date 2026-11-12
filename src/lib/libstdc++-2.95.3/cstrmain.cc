@@ -1,0 +1,30 @@
+/* What libstdc++'s makefile builds as cstrmain.o ("-DC" and every name of STRFUNCS, sinst.cc): the
+   instantiations of basic_string<char>. The file is included, unchanged. */
+#define C
+#define REP
+#define MAIN
+#define TRAITS
+#define ADDSS
+#define ADDPS
+#define ADDCS
+#define ADDSP
+#define ADDSC
+#define EQSS
+#define EQPS
+#define EQSP
+#define NESS
+#define NEPS
+#define NESP
+#define LTSS
+#define LTPS
+#define LTSP
+#define GTSS
+#define GTPS
+#define GTSP
+#define LESS
+#define LEPS
+#define LESP
+#define GESS
+#define GEPS
+#define GESP
+#include "sinst.cc"

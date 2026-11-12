@@ -20,7 +20,8 @@ file's order gives: the toolchain's GCC is a 2.96 snapshot of late 2000, whose f
 rewritten in parts (and split per function). `NO_NANS`/`NO_DENORMALS` do not explain them.
 ## The C++ runtime (`gcc/cp`)
 
-34 functions match from the files GCC links into libgcc for C++: `tinfo2.cc` (25: the `__tf*`
+65 functions match from the files GCC links into libgcc for C++ (with the type-info
+functions and destructors these files emit in link-once sections): `tinfo2.cc` (25: the `__tf*`
 type-info functions of the built-in types, `__rtti_*`, `type_info::before`, `__is_pointer`),
 `tinfo.cc` (5: `type_info`'s destructor and `==`, `__rtti_class`, `__rtti_si`, `__rtti_user`),
 `new.cc` (`set_new_handler`) and `new1.cc`/`new2.cc` (`__builtin_new`, `__builtin_vec_new`,
@@ -56,6 +57,11 @@ Not matching: the divisions (`__divdi3`, `__moddi3`, `__udivdi3`, `__umoddi3`: r
 in 32 bits where 2.95.3's longlong.h has `1L <<`, 64 bits on the EE; a later longlong.h has
 `(UWtype) 1 <<`), `__fixsfdi`, `__floatdisf`, `__do_global_ctors/dtors`, and the rest of the
 exception runtime (`new_eh_context`, `__sjthrow`, `__throw`...), which also needs the real
-target headers (the DWARF unwinder). Not tried: `gcc/frame.c`.
+target headers (the DWARF unwinder). `gcc/frame.c`: 8 functions match (`decode_uleb128`, `decode_sleb128`, `fde_merge`, `count_fdes`,
+`extract_cie_info`, `__register_frame`, `__register_frame_table`, `__deregister_frame`); the
+others have the 2.96 snapshot's text (another sort, locking).
+
+`operator new[](size_t, void *)` matches but is not listed: it is the last function of `.text`,
+which tools/gen_config.py cannot cut out.
 
 Do not edit these files to change the code they compile to.
