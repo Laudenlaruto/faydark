@@ -3031,3 +3031,10 @@ __fixsfdi                                     src/lib/gcc-20001003/gcc/_fixsfdi.
 replace__t12basic_string3ZcZt18string_char_traits1ZcZt24__default_alloc_template2b0i0UiUiPCcUi src/lib/libstdc++-2.95.3/cstrmain_ndebug.cc
 resize__t12basic_string3ZcZt18string_char_traits1ZcZt24__default_alloc_template2b0i0Uic src/lib/libstdc++-2.95.3/cstrmain_ndebug.cc
 compare__Ct12basic_string3ZcZt18string_char_traits1ZcZt24__default_alloc_template2b0i0RCt12basic_string3ZcZt18string_char_traits1ZcZt24__default_alloc_template2b0i0UiUi src/lib/libstdc++-2.95.3/cstrmain_ndebug.cc
+new_eh_context                                src/lib/gcc-20001003/gcc/_eh.c
+eh_context_free                               src/lib/gcc-20001003/gcc/_eh.c
+eh_context_initialize                         src/lib/gcc-20001003/gcc/_eh.c
+__register_frame_info                         src/lib/gcc-20001003/gcc/frame-dwarf2.c
+__register_frame_info_table                   src/lib/gcc-20001003/gcc/frame-dwarf2.c
+__deregister_frame_info                       src/lib/gcc-20001003/gcc/frame-dwarf2.c
+find_fde                                      src/lib/gcc-20001003/gcc/frame-dwarf2.c

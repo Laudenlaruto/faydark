@@ -4,7 +4,7 @@ The game's toolchain is Sony's ee-gcc `2.96-ee-001003`: a GCC development snapsh
 3 October 2000, not a release. Its runtime library is the text GCC's own history has on that
 date. These files are from commit `7e51098e709b1248a2334b7a19b6d27e6ce88cfc` (2000-10-03
 20:19 UTC) of https://github.com/gcc-mirror/gcc, unchanged, compiled the way that build compiled
-them; they are not decompiled code. 269 functions match (`config/decompiled.txt`).
+them; they are not decompiled code. 276 functions match (`config/decompiled.txt`).
 The downloaded set (50 files, 694,593 bytes) and its sha256 sums are in
 `build/gcc-20001003-dl/SHA256SUMS` on the build server. Licence: GPL with the runtime exceptions
 stated in the files (`COPYING`).
@@ -23,7 +23,7 @@ stated in the files (`COPYING`).
   `init_reg_size_table`, `eh_context_static`, `__eh_alloc`, `__eh_free`,
   `__get_dynamic_handler_chain`, `__sjpopnthrow`, `find_exception_handler`, `copy_reg`...
   One object per function (`_muldi3.c`: `#define L_muldi3`, `#include "libgcc2.c"`).
-- **`gcc/frame-dwarf2.c`** (12 functions): the unwinder's FDE tables.
+- **`gcc/frame-dwarf2.c`** (16 functions): the unwinder's FDE tables.
 - **`gcc/cp`** (101 functions): `tinfo.cc` and `tinfo2.cc` (RTTI, `dynamic_cast`, the
   `__tf*` functions), `exception.cc`, `new.cc`, and `new1.cc`/`new2.cc` through `opnew.cc`,
   `opvnew.cc`, `opdel.cc`, `opvdel.cc` (one operator per object, as `gcc/cp/Make-lang.in`).
@@ -36,6 +36,11 @@ stated in the files (`COPYING`).
   read. Retail shows them: the functions are `__muldi3`, not `__multi3` (32-bit words,
   `MIN_UNITS_PER_WORD` 4); the CIEs of the game's `.eh_frame` have mips.h's register
   numbering (return address column 0x40).
+- **`gen/gthr-default.h`** (`-DHAVE_GTHR_DEFAULT`): stands in for Sony's thread header, written
+  from what retail does: every lock is `WaitSema(__sce_eh_sema_id)`/`SignalSema(...)` (one
+  kernel semaphore of the SDK, whatever the mutex), thread-specific data is
+  `key_value[GetThreadId()]`, `__gthread_once` does nothing. With it the frame functions that
+  lock, `new_eh_context`, `eh_context_free` and `eh_context_initialize` match.
 - **`pre/cp.h`** (`-include` for `gcc/cp`): `<string.h>` and the malloc `--wrap` names.
 - **Flags** (`config/cflags.txt`): `-mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC
   -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED`, `--source-path=../../gcc/`,
@@ -52,10 +57,9 @@ stated in the files (`COPYING`).
   `__unpack_d` to 17/47 instructions only.
 - `__do_global_ctors`, `__do_global_dtors`, and of the exception runtime `__throw`,
   `__rethrow`, `throw_helper`, `next_stack_level`, `get_reg_addr`, `__sjthrow`,
-  `eh_context_initialize`, `__eh_rtime_match`: they read more of the real target headers.
-- `__register_frame_info`, `__register_frame_info_table`, `__deregister_frame_info`,
-  `find_fde`: retail locks with `WaitSema`/`SignalSema` (Sony's thread header, `gthr-*.h`);
-  `decode_stack_op`, `execute_cfa_insn`, `__frame_state_for`.
+  `__eh_rtime_match`, and of the frame code `decode_stack_op`, `execute_cfa_insn`,
+  `__frame_state_for`: they read more of the real target headers.
+- `eh_context_specific`: 33 of 34 instructions (a `bnezl` where we get `bnez`).
 - `operator new[](size_t, void *)` matches but is not listed: it is the last function of
   `.text`, which tools/gen_config.py cannot cut out.
 
