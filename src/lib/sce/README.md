@@ -32,7 +32,7 @@ Do not use leaked SDK material.
 - **Hardware registers are `volatile`**, as in Sony's eeregs.h (DGET_/DPUT_): retail keeps dead reads
   (sceDmaPutEnv) and re-reads registers in wait loops (WaitDma). Write them as casts,
   `*(volatile u_int *)0x1000E000` or `*(volatile u_int *)&d->chcr`: tools/fakematch.py allows a
-  `(volatile T *)` cast in src/lib/sce (and nowhere else); a volatile variable or global is still rejected.
+  `(volatile T *)` cast in src/lib/sce (docs/decompiling.md, "When `volatile` is real").
 
 ## Files
 

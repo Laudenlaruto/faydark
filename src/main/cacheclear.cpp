@@ -40,10 +40,13 @@ struct DecodeRequest {
     int arg;                    // 0x04
 };
 
-#ifdef NONMATCHING
+// The decode ring is shared with the decompression thread (texDecompressThread takes from the tail): its indices
+// and texDecodeStarted are volatile in the original (retail re-reads them; config/volatile_globals.txt).
 extern volatile int decodeQHead;
-extern int decodeQTail;
+extern volatile int decodeQTail;
 extern DecodeRequest decodeQ[64];   // a ring: the decompression thread takes from the tail
+
+#ifdef NONMATCHING
 
 // 11/21 aligned, 8 bytes over: retail reads the volatile head three times as here, but forms the address of the second
 // field as (decodeQ + 4) + head * 8 in its own register and stores the new head last; ours stores the head before the arg.
@@ -59,11 +62,7 @@ void texCacheData(_texture *t, int arg)
 }
 #endif
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches (exact bytes) only with `volatile` on texDecodeStarted (retail reloads it, as the decompression
-// thread sets it) and on the two timer reads (`*(volatile int *)0x10000000`). Both are plausible for thread-shared data
-// and a hardware register, but tools/fakematch.py rejects volatile; written here without it (17/21 aligned).
-extern _texture *texDecodeStarted;
+extern _texture *volatile texDecodeStarted;
 extern int drawFrameNm;
 extern int decompressThreadid;
 extern int texLastDecompressionTime;
@@ -72,13 +71,12 @@ extern "C" int WakeupThread(int thread);
 // Wakes the decompression thread and records how long (in timer ticks) that took.
 void texProcessDecompress(void)
 {
-    int start = *(int *)0x10000000;
+    int start = *(volatile int *)0x10000000;
     if (texDecodeStarted)
         texDecodeStarted->drawFrame = drawFrameNm;
     WakeupThread(decompressThreadid);
-    texLastDecompressionTime = *(int *)0x10000000 - start;
+    texLastDecompressionTime = *(volatile int *)0x10000000 - start;
 }
-#endif
 
 extern const float D_0047FFF8;      // texture units to pixels
 extern const float D_0047FFFC;
@@ -100,13 +98,9 @@ extern "C" void *memset(void *, int, unsigned);
 extern char textureUncompBufferLocked;      // 0 free, 1 and 2 on the way to locked, 3 locked
 extern UncompEntry uncompMap[0x500];
 extern int uncompSpin;
-extern _texture *texDecodeStarted;
+extern _texture *volatile texDecodeStarted;
 extern char needToClearCacheBuffer;
 
-#ifdef NONMATCHING
-// 35/36 aligned, same size: retail does not fill the delay slot of the `if (needToClearCacheBuffer)` branch with the store
-// of texDecodeStarted (it uses the lw of the buffer), as if that store were volatile (the decompression thread owns it);
-// FAKEMATCH candidate: `extern _texture *volatile texDecodeStarted` (not tried: fakematch rejects volatile).
 // Takes the decompression buffer for the caller once it is locked (3): forgets which textures lived in it and clears it
 // when asked. Returns the buffer, or 0 while it is not locked yet.
 char *textureLockCacheBuffer(void)
@@ -128,7 +122,6 @@ char *textureLockCacheBuffer(void)
     }
     return uncompCacheBuffer;
 }
-#endif
 
 #ifdef NONMATCHING
 // 38/71 aligned, same size (0x124): retail reloads *s after the store into the codes table (as if they aliased) and
@@ -378,10 +371,8 @@ void cacheClear(void)
     }
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: 95/97 with decodeQTail and texDecodeStarted declared `volatile` (the decompression thread shares them):
-// retail re-reads decodeQTail for `decodeQHead = decodeQTail` and keeps the texDecodeStarted store after the head store.
-// Without volatile (written here) the compiler stores the constants and reorders them.
+// decodeQTail, decodeQHead and texDecodeStarted are volatile (shared with the decompression thread): retail re-reads
+// decodeQTail for `decodeQHead = decodeQTail` and keeps the texDecodeStarted store after the head store.
 extern char texturesAreLoading;
 extern char texturesAreDecompressing;
 extern char loadInProgress;
@@ -434,7 +425,6 @@ void textureClear(void)
     textureInternalInit();
     textureUncompBufferLocked = 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // Everything is retail's (the loops as in textureClear) except where the thread's gp comes from: retail reads the $gp

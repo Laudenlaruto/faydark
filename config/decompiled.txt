@@ -3105,3 +3105,7 @@ WatchDma                                      src/lib/sce/waitdma.c
 sceDmaReset                                   src/lib/sce/waitdma.c
 sceDmaPutEnv                                  src/lib/sce/waitdma.c
 sceDmaPause                                   src/lib/sce/waitdma.c
+texProcessDecompress__Fv                      src/main/cacheclear.cpp
+textureLockCacheBuffer__Fv                    src/main/cacheclear.cpp
+textureClear__Fv                              src/main/cacheclear.cpp
+engineGetField__Fv                            src/main/stubs5.cpp

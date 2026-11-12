@@ -10,8 +10,11 @@ matches"); it catches the mechanical ones:
 
   - identity / no-op inline helpers (`inline float same(float f) { return f; }`)
   - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks
-  - `volatile` or `register` used to steer register allocation (except hardware-register
-    access in the Sony SDK libraries: a `(volatile T *)` cast in src/lib/sce, as Sony's eeregs.h writes it)
+  - `volatile` or `register` used to steer register allocation. `volatile` is accepted where it is what the
+    original meant: a `(volatile T *)` cast to a hardware address (0x10000000..0x12FFFFFF: EE I/O, VU, GS)
+    anywhere; any `(volatile T *)` cast in the Sony SDK (src/lib/sce: register structs, eeregs.h style); and
+    the declaration of a global listed in config/volatile_globals.txt (shared with an interrupt handler or a
+    thread, with the evidence there). A volatile local, or volatile on anything else, is still rejected.
   - self-assignments (`x = x;`)
   - `if (c) { X } else { X }` with identical branches
   - asm("...") symbol labels, except for retail names with no C++ spelling yet:
@@ -44,6 +47,29 @@ ASM_LABEL = re.compile(r'\basm\s*\(\s*"([^"]+)"\s*\)')
 # global is still rejected.
 HARDWARE_DIRS = ["src/lib/sce"]
 VOLATILE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)")
+# a volatile cast to a fixed hardware address: EE I/O (0x1000xxxx), VU memory (0x11xxxxxx), GS privileged (0x12xxxxxx)
+HARDWARE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)\s*\(?\s*0x1[0-2][0-9A-Fa-f]{6}\b")
+VOLATILE_GLOBALS = ROOT / "config" / "volatile_globals.txt"
+
+
+def volatile_globals() -> set[str]:
+    """Globals the original declared volatile (config/volatile_globals.txt: `name  evidence`)."""
+    if not VOLATILE_GLOBALS.exists():
+        return set()
+    return {line.split()[0] for line in VOLATILE_GLOBALS.read_text().splitlines()
+            if line.strip() and not line.lstrip().startswith("#")}
+
+
+def volatile_declarations(code: str, names: set[str]) -> list[tuple[int, int]]:
+    """Spans of the declarations (no parentheses: not functions) that declare one of `names`."""
+    spans = []
+    if not names:
+        return spans
+    for m in re.finditer(r"(?m)^[ \t]*(?:extern\s+|static\s+)?[^;(){}#]*\bvolatile\b[^;(){}]*;", code):
+        declared = set(re.findall(r"\b(\w+)\s*(?:\[[^\]]*\]\s*)*(?:=[^,;]*)?(?=[,;])", m.group(0)))
+        if declared and declared <= names:
+            spans.append(m.span())
+    return spans
 ALLOWED_LABEL = re.compile(r"(\.\d+(_[0-9A-Fa-f]{8})?|_[0-9A-Fa-f]{8})$")  # local static / unnamed data
 
 
@@ -112,6 +138,8 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
     code = active_code(strip_comments(text))
     found = []
     casts = [m.span() for m in VOLATILE_CAST.finditer(code)] if hardware else []
+    casts += [m.span() for m in HARDWARE_CAST.finditer(code)]
+    casts += volatile_declarations(code, volatile_globals())
     for rx, why in CHECKS:
         for m in rx.finditer(code):
             if why.startswith("`volatile`") and any(a <= m.start() < b for a, b in casts):

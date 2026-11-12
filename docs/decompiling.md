@@ -188,8 +188,8 @@ the compiler is a *fake match* and is not accepted:
 - identity or no-op helpers and casts (`inline float same(float f) { return f; }`,
   `x + same(y)`), extra parentheses or blocks that exist only for the compiler;
 - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks;
-- `volatile` or `register` to steer register allocation (hardware-register access in the Sony SDK is the
-  exception: a `(volatile T *)` cast in src/lib/sce, as Sony's eeregs.h writes it; src/lib/sce/README.md);
+- `volatile` or `register` to steer register allocation (`volatile` where the original meant it is fine: see
+  "When `volatile` is real" below);
 - dummy variables, self-assignments (`x = x;`), meaningless temporaries;
 - `asm("symbol")` labels for anything that has a C++ spelling (class static
   members are `class map { static int revealed; };`, methods are methods).
@@ -482,8 +482,8 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - A float compare branch `c.lt.s` + `bc1t` comes from `if (x < 0.0f) continue;`; `if (!(x < 0.0f))` gives `c.le.s` + `bc1f`.
 - Indexing `ranges[i]` / `ranges[i + 1]` in a counted loop keeps `i` counting up (retail) where a moving pointer lets GCC
   count down; `base + n * 52` operand order (`addu v0,s2,v0` vs `addu v0,v0,s2`) of the first use stayed unexplained.
-- Retail reloads thread-shared globals and keeps stores out of delay slots exactly as `volatile` would; tools/fakematch.py
-  rejects `volatile`, so such functions stay drafts with a FAKEMATCH note (texProcessDecompress).
+- Retail reloads thread-shared globals and keeps stores out of delay slots exactly as `volatile` would: they were
+  volatile (see "When `volatile` is real").
 
 ## More matching notes (run 33)
 
@@ -502,6 +502,25 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - GS packet builders (texture/font draw functions of cacheClear and fontStringSize) write their words in strict source
   order through freshly computed `glistp + n` addresses; plain stores get scheduled freely here, so none of them matched
   without `volatile`. Look for that pattern before spending time on one.
+
+## When `volatile` is real
+
+`volatile` is a fake-match trick when it only steers the compiler, and the original's own code when the data
+really changes behind the compiler's back. tools/fakematch.py accepts it in three places:
+
+- **A cast to a hardware address** (0x10000000..0x12FFFFFF: EE I/O, VU memory, GS privileged registers), anywhere:
+  `*(volatile int *)0x10000000` (timer 0's count), `*(volatile u_long *)0x12001010` (GS IMR).
+- **Any `(volatile T *)` cast in the Sony SDK** (src/lib/sce), as eeregs.h writes register access
+  (`*(volatile u_int *)&d->chcr`; src/lib/sce/README.md).
+- **The declaration of a global listed in config/volatile_globals.txt**: data shared with an interrupt handler or
+  another thread (the game has a GS interrupt, DMA-end handlers, timers, the texture decompression thread, the
+  loading-screen thread...). A global goes there with its evidence, both of:
+  1. what shares it (the handler or thread, and how it uses it);
+  2. tools/volatile_audit.py: declared volatile in the files that use it, it fixes or improves drafts and breaks no
+     matched function. A global whose volatile declaration breaks a matched function was not volatile.
+
+Never: volatile locals (an unused `volatile int pad[2]` for a frame size), or `volatile` on literal-pool constants
+(`D_0047F...`/`D_0048...` in .lit4: they were literals in the source, write them as such).
 
 ## A second checkout must have a path of the same length
 

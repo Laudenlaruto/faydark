@@ -99,11 +99,10 @@ void modelSetHalo(HaloDef *h, int n)
     nmHalos = n;
 }
 
-#ifdef NONMATCHING
-// retail loads &draw into a register and then `lw 8(v1)`; GCC folds the offset into the symbol
-extern int draw[];
+// draw is shared with the vblank interrupt handler (it scans and writes the struct): volatile in the original, which
+// keeps &draw in a register and reads `lw 8(v1)` instead of folding the offset into the symbol (config/volatile_globals.txt)
+extern volatile int draw[];
 int engineGetField() { return draw[2]; }
-#endif
 
 class Skelight {
 public:
