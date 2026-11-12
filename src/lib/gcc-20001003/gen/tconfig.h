@@ -20,7 +20,11 @@
 /* the DWARF 2 unwinder (frame.c, libgcc2.c's exception part): mips.h's register numbering, which the CIEs of
    the game's .eh_frame confirm (return address column 0x40) */
 #define DWARF2_UNWIND_INFO 1
-#define FIRST_PSEUDO_REGISTER 76
+#define STACK_GROWS_DOWNWARD
+#define EH_FRAME_SECTION_ASM_OP "\t.section\t.eh_frame,\"aw\""
+#define EH_FRAME_SECTION
+
+#define FIRST_PSEUDO_REGISTER 122
 #define GP_REG_FIRST 0
 #define FP_REG_LAST 63
 #define STACK_POINTER_REGNUM 29

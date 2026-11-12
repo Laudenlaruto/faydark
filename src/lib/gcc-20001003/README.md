@@ -4,7 +4,7 @@ The game's toolchain is Sony's ee-gcc `2.96-ee-001003`: a GCC development snapsh
 3 October 2000, not a release. Its runtime library is the text GCC's own history has on that
 date. These files are from commit `7e51098e709b1248a2334b7a19b6d27e6ce88cfc` (2000-10-03
 20:19 UTC) of https://github.com/gcc-mirror/gcc, unchanged, compiled the way that build compiled
-them; they are not decompiled code. 276 functions match (`config/decompiled.txt`).
+them; they are not decompiled code. 286 functions match (`config/decompiled.txt`).
 The downloaded set (50 files, 694,593 bytes) and its sha256 sums are in
 `build/gcc-20001003-dl/SHA256SUMS` on the build server. Licence: GPL with the runtime exceptions
 stated in the files (`COPYING`).
@@ -36,6 +36,17 @@ stated in the files (`COPYING`).
   read. Retail shows them: the functions are `__muldi3`, not `__multi3` (32-bit words,
   `MIN_UNITS_PER_WORD` 4); the CIEs of the game's `.eh_frame` have mips.h's register
   numbering (return address column 0x40).
+- **`ee/frame.h`:** stands in for Sony's `frame.h`: the public one with the members of
+  `struct frame_state` in the order retail uses (`base_offset` at offset 16, then `args_size`;
+  `indirect` right after `saved[]`). `ee/libgcc2.c` and `ee/frame-dwarf2.c` are symbolic links
+  to the unchanged files, so that their `#include "frame.h"` finds it; `ee/_eh.c` and
+  `ee/_frame.c` are the wrappers. With it and 122 registers (`FIRST_PSEUDO_REGISTER`: the
+  R5900 has more than mips.h's 76; the size of retail's state struct gives the number), the
+  unwinder matches: `decode_stack_op`, `execute_cfa_insn`, `__frame_state_for`,
+  `get_reg_addr`, `next_stack_level`, `throw_helper`, `__rethrow`.
+- `gen/tconfig.h` also has `EH_FRAME_SECTION` (`__do_global_ctors`/`dtors` register the frame
+  tables) and `STACK_GROWS_DOWNWARD`; the flags have `-Dinhibit_libc` (a cross build:
+  `__eh_rtime_match` has no `fprintf`).
 - **`gen/gthr-default.h`** (`-DHAVE_GTHR_DEFAULT`): stands in for Sony's thread header, written
   from what retail does: every lock is `WaitSema(__sce_eh_sema_id)`/`SignalSema(...)` (one
   kernel semaphore of the SDK, whatever the mutex), thread-specific data is
@@ -55,11 +66,8 @@ stated in the files (`COPYING`).
   R5900's FPU (no rounding, no denormals, single precision without NaN or infinity). They are
   reconstructed by hand in `src/runtime/ee_fpbit.h`: the four pack/unpack functions match;
   `dpmul` and `dpdiv` are drafts, three branch-likely bits away.
-- `__do_global_ctors`, `__do_global_dtors`, and of the exception runtime `__throw`,
-  `__rethrow`, `throw_helper`, `next_stack_level`, `get_reg_addr`, `__sjthrow`,
-  `__eh_rtime_match`, and of the frame code `decode_stack_op`, `execute_cfa_insn`,
-  `__frame_state_for`: they read more of the real target headers.
-- `eh_context_specific`: 33 of 34 instructions (a `bnezl` where we get `bnez`).
+- `__throw` (83 of 84 instructions) and `eh_context_specific` (33 of 34): one branch-likely bit
+  each; `__sjthrow` (72 of 88).
 - `operator new[](size_t, void *)` matches but is not listed: it is the last function of
   `.text`, which tools/gen_config.py cannot cut out.
 
