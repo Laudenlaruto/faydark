@@ -51,9 +51,23 @@ separate UTF-8 helper, not part of libxml2.
 - `xpath.c`: one marked `#line` directive. The game's copy had 34 lines fewer above
   `xmlXPathCompareNodeSetValue`: every `__LINE__` its error calls pass is 34 lower in retail.
 
-Not matching yet: 4 functions. `xmlParseSystemLiteral`, `xmlParsePI`, `xmlParseCDSect`
-(parser.c: two loads scheduled the other way round, register choices) and
-`htmlParseTryOrFinish` (HTMLparser.c: register choices). No layout pad gets them all: the
-game's copies of these files probably differed inside, as xpath.c does.
+Not matching: 4 functions, all layout luck (tools/fragile.py): `xmlParseSystemLiteral`, `xmlParsePI`,
+`xmlParseCDSect` (parser.c: two loads scheduled the other way round, register choices) and
+`htmlParseTryOrFinish` (HTMLparser.c: register choices). Their code is right; what the compiler read
+before them was not quite the original's. What was checked:
+
+- **Every CVS revision of the two files from January to June 2001** (libxml2's git history), each
+  compiled in place of the 2.3.6 copy. The 2.3.6 release files (parser.c of 2001-03-26 `50582114`,
+  HTMLparser.c `c86a4fae`) are the best: 114/117 and 50/51. The parser.c just before it
+  (`04be4f51`) matches `xmlParseCDSect`, but loses xmlParseCharRef and xmlParseCharData, whose 2.3.6
+  code retail has: the release's 4-line change moves xmlParseCDSect only through the layout (either
+  half of it alone breaks it too). The parsing macros (NEXTL, CUR_CHAR, COPY_BUF) are the same in every
+  revision up to 2001-04-29.
+- **Line numbers do not matter** (a `#line` before the function, -200..+20 lines: no change).
+- **Unused declarations inside the file do**: 5 in front of xmlParseSystemLiteral match it and
+  xmlParseCDSect but break xmlParsePI, xmlParseAttributeListDecl and xmlParseReference. A search for a
+  set of such pads might match everything, but they would be arbitrary edits of these files with nothing
+  in retail behind them, so they are not made: the front pads (`pad/*.h`, through `-include`) are the only
+  layout stand-ins. The game's copies differed inside (as xpath.c's did) in a way that cannot be known.
 
 Do not edit these files to change the code they compile to.
