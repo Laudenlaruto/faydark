@@ -137,7 +137,7 @@ def main():
     results = {}
     for name, obj in index.items():
         obj = ROOT / obj if not Path(obj).is_absolute() else Path(obj)
-        pretty = demangle(name).pretty
+        pretty = name if os.environ.get("FAYDARK_MATCH_MANGLED") else demangle(name).pretty  # mangled names for scripts
         if only and not any(k in name or k in pretty for k in only):
             continue
         total += 1
