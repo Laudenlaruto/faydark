@@ -3076,3 +3076,15 @@ __do_global_dtors                             src/lib/gcc-20001003/gcc/__main.c
 __do_global_ctors                             src/lib/gcc-20001003/gcc/__main.c
 sceScfGetGMTfromRTC                           src/lib/sce/getromname.c
 _sceFsSigSema                                 src/lib/sce/sceFsIobSemaMK.c
+sceGifPkInit                                  src/lib/sce/libpkt_gif.c
+sceGifPkReset                                 src/lib/sce/libpkt_gif.c
+sceGifPkTerminate                             src/lib/sce/libpkt_gif.c
+sceGifPkSize                                  src/lib/sce/libpkt_gif.c
+sceGifPkCnt                                   src/lib/sce/libpkt_gif.c
+sceGifPkRef                                   src/lib/sce/libpkt_gif.c
+sceGifPkEnd                                   src/lib/sce/libpkt_gif.c
+sceGifPkReserve                               src/lib/sce/libpkt_gif.c
+sceGifPkOpenGifTag                            src/lib/sce/libpkt_gif.c
+sceGifPkCloseGifTag                           src/lib/sce/libpkt_gif.c
+sceGifPkAddGsData                             src/lib/sce/libpkt_gif.c
+sceGifPkAddGsAD                               src/lib/sce/libpkt_gif.c
