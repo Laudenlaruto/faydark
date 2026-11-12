@@ -69,6 +69,10 @@ def placements(obj_path: Path, func: str, retail: Retail):
         return {}
     tdata = text.data()
     word = lambda off: int.from_bytes(tdata[off:off + 4], "little")  # noqa: E731
+    # A gp-relative reference to a local section (a float literal in .lit4: R_MIPS_LITERAL) holds its offset relative
+    # to the object's own gp value (.reginfo's ri_gp_value; the assembler uses 0x4000): offset = immediate + gp0.
+    reginfo = e.get_section_by_name(".reginfo")
+    gp0 = int.from_bytes(reginfo.data()[20:24], "little", signed=True) if reginfo is not None and reginfo["sh_size"] >= 24 else 0
     votes = defaultdict(Counter)
     for rs in sections:
         if not isinstance(rs, RelocationSection) or sections[rs["sh_info"]] is not text:
@@ -96,7 +100,7 @@ def placements(obj_path: Path, func: str, retail: Retail):
                 real = ((retail.word(fbase + hoff) & 0xFFFF) << 16) + sext16(retail.word(fbase + off))
                 votes[name][real - inner] += 1
             elif t in (R_MIPS_GPREL16, R_MIPS_LITERAL):
-                inner = sym["st_value"] + sext16(word(off))
+                inner = sym["st_value"] + sext16(word(off)) + gp0
                 real = GP + sext16(retail.word(fbase + off))
                 votes[name][real - inner] += 1
     placed = {name: v.most_common(1)[0][0] for name, v in votes.items()}

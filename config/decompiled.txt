@@ -3109,3 +3109,4 @@ texProcessDecompress__Fv                      src/main/cacheclear.cpp
 textureLockCacheBuffer__Fv                    src/main/cacheclear.cpp
 textureClear__Fv                              src/main/cacheclear.cpp
 engineGetField__Fv                            src/main/stubs5.cpp
+processAnalogInput__FiiPfT2                   src/main/padinit.cpp

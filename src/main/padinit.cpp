@@ -13,8 +13,6 @@ extern int padAcceptButton;
 extern const float D_0047FFA4;
 extern const float D_0047FFA8;
 extern const float D_0047FFAC;
-extern const float D_0047FFB0;
-extern float D_0047FFB4;
 
 extern "C" int scePadSetActDirect(int port, int slot, unsigned char *data);
 extern "C" int scePadRead(int port, int slot, padRaw *data);
@@ -413,20 +411,22 @@ void padBigRumble(int pad, float strength, float power)
     }
 }
 
-// 29/32 aligned: retail loads D_0047FFB4 after the divide, we hoist it into the delay slot of the first branch (bc1fl).
+#endif
+
+// Stick dead zone 0.32: written with literals, as the original (retail's .lit4 holds 0.32f and the folded
+// 1 / (1 - 0.32f)); declared as extern floats (D_0047FFB0/B4) GCC hoisted their loads.
 void processAnalogInput(int x, int y, float *outX, float *outY)
 {
     float fx = (float)(x - 0x80) * 0.0078125f;
     float fy = (float)(y - 0x80) * 0.0078125f;
     float len = sqrtf(fx * fx + fy * fy);
-    if (len < D_0047FFB0) {
+    if (len < 0.32f) {
         *outX = 0;
         *outY = 0;
         return;
     }
-    float ratio = D_0047FFB0 / len;
-    float scale = (1.0f - ratio) * D_0047FFB4;
+    float ratio = 0.32f / len;
+    float scale = (1.0f - ratio) / (1.0f - 0.32f);
     *outX = fx * scale;
     *outY = fy * scale;
 }
-#endif
