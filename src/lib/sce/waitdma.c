@@ -4,14 +4,6 @@ typedef unsigned char u_char;
 typedef unsigned short u_short;
 typedef unsigned int u_int;
 
-/* D_STADR, written plainly: sceDmaPutStallAddr matches without volatile */
-#define D_STADR (*(u_int *)0x1000E060)
-
-/* FAKEMATCH: these match (exact bytes) with the DMA controller's registers read and written as
-   `volatile` (Sony's eeregs.h DGET_/DPUT_ macros: retail keeps every access, even the dead reads at the top
-   of sceDmaPutEnv, and re-reads CHCR/MADR in the wait loops). tools/fakematch.py rejects volatile, so they
-   stay drafts here. */
-#ifdef NONMATCHING
 #define DMAREG(a)   (*(volatile u_int *)(a))
 #define D_CTRL      DMAREG(0x1000E000)
 #define D_STAT      DMAREG(0x1000E010)
@@ -19,9 +11,9 @@ typedef unsigned int u_int;
 #define D_SQWC      DMAREG(0x1000E030)
 #define D_RBSR      DMAREG(0x1000E040)
 #define D_RBOR      DMAREG(0x1000E050)
+#define D_STADR     DMAREG(0x1000E060)
 #define D_ENABLER   DMAREG(0x1000F520)
 #define D_ENABLEW   DMAREG(0x1000F590)
-#endif
 
 /* D_CHCR */
 typedef struct {
@@ -61,9 +53,6 @@ extern int DIntr(void);
 extern int EIntr(void);
 u_int sceDmaPause(sceDmaChan *d);
 int sceDmaPutEnv(sceDmaEnv *env);
-/* static in retail; drafts below (they need volatile) */
-void WaitDma(sceDmaChan *d);
-void WatchDma(sceDmaChan *d, u_int addr, int count);
 
 sceDmaChan *dch[10] = {
     (sceDmaChan *)0x10008000, (sceDmaChan *)0x10009000, (sceDmaChan *)0x1000A000, (sceDmaChan *)0x1000B000,
@@ -78,8 +67,7 @@ static const u_char stdtbl[10] = { 0, 1, 2, 0, 0, 0, 3, 0, 0, 0 };
 static const u_char mfdtbl[10] = { 0, 2, 3, 0, 0, 0, 0, 0, 0, 0 };
 sceDmaEnv sceDmaCurrentEnv;
 
-#ifdef NONMATCHING
-void WaitDma(sceDmaChan *d)
+static void WaitDma(sceDmaChan *d)
 {
     int n = 0x1000000;
 
@@ -91,7 +79,7 @@ void WaitDma(sceDmaChan *d)
     }
 }
 
-void WatchDma(sceDmaChan *d, u_int addr, int count)
+static void WatchDma(sceDmaChan *d, u_int addr, int count)
 {
     int n = count ? count : 0x1000000;
 
@@ -102,7 +90,6 @@ void WatchDma(sceDmaChan *d, u_int addr, int count)
         }
     }
 }
-#endif
 
 /* a scratchpad address (0x7xxxxxxx) as the DMA controller wants it: bit 31 set */
 static u_int CheckAddress(u_int addr)
@@ -129,7 +116,6 @@ sceDmaChan *sceDmaGetChan(int ch)
     return 0;
 }
 
-#ifdef NONMATCHING
 int sceDmaReset(int mode)
 {
     sceDmaEnv env;
@@ -193,7 +179,6 @@ int sceDmaPutEnv(sceDmaEnv *env)
     sceDmaCurrentEnv = *env;
     return 0;
 }
-#endif
 
 sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env)
 {
@@ -298,7 +283,6 @@ int sceDmaWatch(sceDmaChan *d, void *addr, int mode, int count)
     return 0;
 }
 
-#ifdef NONMATCHING
 /* stops a channel (clears STR with the DMA controller held); returns its old CHCR */
 u_int sceDmaPause(sceDmaChan *d)
 {
@@ -317,7 +301,6 @@ u_int sceDmaPause(sceDmaChan *d)
         EIntr();
     return chcr;
 }
-#endif
 
 /* writes a channel's CHCR and returns its old STR (running) bit */
 u_int sceDmaRestart(sceDmaChan *d, u_int chcr)

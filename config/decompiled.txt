@@ -3100,3 +3100,8 @@ sceDmaRecvN                                   src/lib/sce/waitdma.c
 sceDmaRecvI                                   src/lib/sce/waitdma.c
 sceDmaSync                                    src/lib/sce/waitdma.c
 sceDmaWatch                                   src/lib/sce/waitdma.c
+WaitDma                                       src/lib/sce/waitdma.c
+WatchDma                                      src/lib/sce/waitdma.c
+sceDmaReset                                   src/lib/sce/waitdma.c
+sceDmaPutEnv                                  src/lib/sce/waitdma.c
+sceDmaPause                                   src/lib/sce/waitdma.c

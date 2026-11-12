@@ -10,7 +10,8 @@ matches"); it catches the mechanical ones:
 
   - identity / no-op inline helpers (`inline float same(float f) { return f; }`)
   - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks
-  - `volatile` or `register` used to steer register allocation
+  - `volatile` or `register` used to steer register allocation (except hardware-register
+    access in the Sony SDK libraries: a `(volatile T *)` cast in src/lib/sce, as Sony's eeregs.h writes it)
   - self-assignments (`x = x;`)
   - `if (c) { X } else { X }` with identical branches
   - asm("...") symbol labels, except for retail names with no C++ spelling yet:
@@ -37,6 +38,12 @@ CHECKS = [
      "self-assignment"),
 ]
 ASM_LABEL = re.compile(r'\basm\s*\(\s*"([^"]+)"\s*\)')
+# Hardware registers are volatile in the original: the Sony SDK libraries (src/lib/sce) reach them through
+# `*(volatile u_int *)0x1000E000`-style casts (eeregs.h's DGET_/DPUT_ macros) or a register struct's field
+# (`*(volatile u_int *)&d->chcr`). There a `volatile` inside a pointer cast is allowed; a volatile variable or
+# global is still rejected.
+HARDWARE_DIRS = ["src/lib/sce"]
+VOLATILE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)")
 ALLOWED_LABEL = re.compile(r"(\.\d+(_[0-9A-Fa-f]{8})?|_[0-9A-Fa-f]{8})$")  # local static / unnamed data
 
 
@@ -100,12 +107,15 @@ def identical_branches(code: str) -> list[int]:
     return found
 
 
-def check_text(text: str, label: str = "") -> list[str]:
+def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
     raw = text
     code = active_code(strip_comments(text))
     found = []
+    casts = [m.span() for m in VOLATILE_CAST.finditer(code)] if hardware else []
     for rx, why in CHECKS:
         for m in rx.finditer(code):
+            if why.startswith("`volatile`") and any(a <= m.start() < b for a, b in casts):
+                continue
             line = code.count("\n", 0, m.start()) + 1
             found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
     for pos in identical_branches(code):
@@ -132,7 +142,8 @@ def main():
     found = []
     for f in files:
         rel = f.resolve().relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f
-        found += check_text(f.read_text(errors="replace"), f"{rel}:")
+        hardware = any(f.resolve().is_relative_to(ROOT / d) for d in HARDWARE_DIRS)
+        found += check_text(f.read_text(errors="replace"), f"{rel}:", hardware)
     for x in found:
         print(x)
     if found:

@@ -29,17 +29,17 @@ Do not use leaked SDK material.
   stores first, so write them in the order that reproduces retail's (sceGifPkInit, sceDmaReset).
 - **Small `static inline` helpers** are real: sceGifPkCloseGifTag's quadword padding is one (its
   parameter gets a register of its own).
-- **Hardware registers are `volatile` in the original** (eeregs.h's DGET_/DPUT_ macros): retail keeps
-  dead reads and re-reads registers in wait loops. tools/fakematch.py rejects `volatile`, so the
-  functions that need it are kept as exact drafts in `#ifdef NONMATCHING` with a FAKEMATCH note
-  (WaitDma, WatchDma, sceDmaReset, sceDmaPutEnv, sceDmaPause): `tools/match.py` shows them matching.
+- **Hardware registers are `volatile`**, as in Sony's eeregs.h (DGET_/DPUT_): retail keeps dead reads
+  (sceDmaPutEnv) and re-reads registers in wait loops (WaitDma). Write them as casts,
+  `*(volatile u_int *)0x1000E000` or `*(volatile u_int *)&d->chcr`: tools/fakematch.py allows a
+  `(volatile T *)` cast in src/lib/sce (and nowhere else); a volatile variable or global is still rejected.
 
 ## Files
 
 | File | Library | Functions |
 |---|---|---|
 | `libpkt_gif.c` | libpkt (GIF packets) | 12/12 |
-| `waitdma.c` | libdma | 14/19 listed, 5 exact drafts that need `volatile` |
+| `waitdma.c` | libdma | 19/19 |
 | `getromname.c` | libscf | 1 |
 | `sceFsIobSemaMK.c` | libfs | 1 |
 | `set_sreg.c` | libsif | 2 |

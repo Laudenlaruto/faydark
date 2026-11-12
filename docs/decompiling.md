@@ -188,7 +188,8 @@ the compiler is a *fake match* and is not accepted:
 - identity or no-op helpers and casts (`inline float same(float f) { return f; }`,
   `x + same(y)`), extra parentheses or blocks that exist only for the compiler;
 - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks;
-- `volatile` or `register` to steer register allocation;
+- `volatile` or `register` to steer register allocation (hardware-register access in the Sony SDK is the
+  exception: a `(volatile T *)` cast in src/lib/sce, as Sony's eeregs.h writes it; src/lib/sce/README.md);
 - dummy variables, self-assignments (`x = x;`), meaningless temporaries;
 - `asm("symbol")` labels for anything that has a C++ spelling (class static
   members are `class map { static int revealed; };`, methods are methods).
