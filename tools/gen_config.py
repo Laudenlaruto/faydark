@@ -307,8 +307,9 @@ def decompiled_runs(syms, section=".text", end_of_text=0x31B510, first=0):
         if runs and runs[-1][1] == a and runs[-1][3] == src:
             runs[-1][1] = end
             runs[-1][4].append(sym)
+            runs[-1][5] = a
         else:
-            runs.append([a, end, None, src, [sym]])
+            runs.append([a, end, None, src, [sym], a])
     for i, r in enumerate(runs, first):
         r[2] = f"decomp/{Path(r[3]).stem}_{i:03d}"
     return [tuple(r) for r in runs]
@@ -317,10 +318,16 @@ def decompiled_runs(syms, section=".text", end_of_text=0x31B510, first=0):
 def apply_decompiled(pieces, runs):
     """Cut decompiled runs out of the surrounding asm pieces."""
     pts = dict(pieces)
-    for start, end, _name, _src, _syms in runs:
+    for start, end, _name, _src, _syms, last in runs:
         for addr in list(pts):
-            if start < addr < end:
+            # data after the run's last function stays (libio's _IO_outfloat: its jump table follows it in .srs,
+            # without a symbol; the function's own copy is placed on top of it by tools/place_data.py)
+            if start < addr < end and not (addr > last and pts[addr] == "data"):
                 del pts[addr]
+            elif start < addr < end and addr % 8:
+                # the function's object is padded to 8 bytes: the data piece starts after the padding
+                del pts[addr]
+                pts[(addr + 7) & ~7] = "data"
         pts[start] = "cpp"
         pts.setdefault(end, "code")
     return sorted(pts.items())

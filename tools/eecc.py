@@ -68,7 +68,8 @@ def retail_addresses() -> dict[str, int]:
 def retail_static_names(chunks, addrs: dict[str, int]) -> dict[str, str]:
     """{our name: retail name} for static functions the retail symbol table only has with an address suffix
     (several files have a static of that name: libxml2's two areBlanks are areBlanks_0107EB78 and
-    areBlanks_010DEA50). The one inside the address range of this file's other functions is ours."""
+    areBlanks_010DEA50). The one inside the address range of this file's other functions, or else the nearest
+    to it, is ours."""
     known = [addrs[n] for n, _ in chunks if n in addrs]
     if not known:
         return {}
@@ -77,7 +78,13 @@ def retail_static_names(chunks, addrs: dict[str, int]) -> dict[str, str]:
     for name, _ in chunks:
         if name in addrs:
             continue
-        cands = [s for s, a in addrs.items() if re.fullmatch(re.escape(name) + r"_[0-9A-F]{8}", s) and lo <= a <= hi]
+        named = [(s, a) for s, a in addrs.items() if re.fullmatch(re.escape(name) + r"_[0-9A-F]{8}", s)]
+        cands = [s for s, a in named if lo <= a <= hi]
+        if not cands:
+            # or right next to the range, with no other symbol in between (newlib dtoa.c: quorem is just before
+            # _dtoa_r, the file's only other function; libio's vfscanf: __sccl is just after)
+            cands = [s for s, a in named if not any(min(a, lo) < b < max(a, lo) and min(a, hi) < b < max(a, hi)
+                                                    for b in addrs.values())]
         if len(cands) == 1:
             renames[name] = cands[0]
     return renames
