@@ -2,7 +2,7 @@
 
 The C++ runtime's stream library (`_IO_*`), from the libstdc++-v2 of the game's toolchain. These
 are libio files of GCC 2.95.3, unchanged, compiled the way the game's copy was; they are
-not decompiled code. 234 functions match (`config/decompiled.txt`). C++ (143): streambuf.cc,
+not decompiled code. 238 functions match (`config/decompiled.txt`). C++ (147): streambuf.cc,
 iostream.cc, filebuf.cc, stdiostream.cc, isgetline.cc, isscan.cc, sbscan.cc, ioassign.cc,
 stdstreams.cc and the static initialisers of stdstrbufs.cc and streambuf.cc. C (91): all of genops.c (43),
 fileops.c (17) and floatconv.c but one (21), `_IO_vfscanf` and its `__sccl`, and
@@ -31,9 +31,6 @@ Not matching:
 - `_IO_strtod` (317/978 instructions, the same kind of difference as newlib's `_strtod_r`);
 - `endl` and `ends` (iostream.cc): retail's text differs (it tests `opfx()` inline), as a
   2.96 snapshot's would;
-- the constructors `filebuf::filebuf()`, `(int)`, `(int, char *, int)` and
-  `stdiobuf::stdiobuf(FILE *)`: identical but for the address of their entry in the file's
-  exception table, which the per-function build (tools/eecc.py) does not link;
 - `istream::gets` matches (tools/match.py) but is not listed: the exception-frame data
   (`__FRAME_BEGIN__`) starts right after it at an address that is not 8-aligned, and the
   function's object is padded over its first word.

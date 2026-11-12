@@ -1,4 +1,4 @@
-# libgcc of GCC 2.95.3 (vendored: the soft-float library)
+# libgcc of GCC 2.95.3 (vendored: soft float and the C++ runtime)
 
 The EE has no double-precision FPU: GCC's `fp-bit.c` does that arithmetic, under the "GOFAST"
 names (`dpadd`, `dpsub`, `dptoli`...). This is `gcc/config/fp-bit.c` of GCC 2.95.3, unchanged,
@@ -18,7 +18,28 @@ Not matching: `__pack_d`, `__unpack_d`, `__pack_f`, `__unpack_f`, `dpmul`, `dpdi
 `_fpadd_parts` (147/149 instructions). Retail's are shorter and sit in other places than this
 file's order gives: the toolchain's GCC is a 2.96 snapshot of late 2000, whose fp-bit.c was
 rewritten in parts (and split per function). `NO_NANS`/`NO_DENORMALS` do not explain them.
-Not tried yet: `gcc/libgcc2.c` (`__muldi3`, `__divdi3`...; it needs GCC's generated target
-headers), `gcc/frame.c` and `gcc/cp` (exceptions, RTTI, `new`).
+## The C++ runtime (`gcc/cp`)
+
+35 functions match from the files GCC links into libgcc for C++: `tinfo2.cc` (25: the `__tf*`
+type-info functions of the built-in types, `__rtti_*`, `type_info::before`, `__is_pointer`),
+`tinfo.cc` (5: `type_info`'s destructor and `==`, `__rtti_class`, `__rtti_si`, `__rtti_user`),
+`new.cc` (`set_new_handler`) and `new1.cc`/`new2.cc` (`__builtin_new`, `__builtin_vec_new`,
+`__builtin_delete`).
+
+- `opnew.cc`, `opvnew.cc`, `opdel.cc`, `opvdel.cc`: one object per operator, as
+  `gcc/cp/Make-lang.in` builds them (`-DL_op_new new1.cc`...). Ours define the macro and
+  include the file.
+- **Flags:** as above plus `-fno-fast-math -fexceptions`, `--source-path=../../gcc/cp/`, and
+  `-include pre/cp.h`: `<string.h>` (the 2.96 compiler no longer declares `strcmp` by itself,
+  which tinfo.cc relies on) and the malloc `--wrap` names.
+- `__builtin_new` and `__builtin_vec_new` pass the address of an exception-table entry to
+  `__rethrow`; tools/eecc.py gives each function its own copy of the entries it refers to.
+
+Not matching, because the toolchain's 2.96 snapshot has other text: the dynamic-cast machinery
+of tinfo.cc (`__user_type_info::upcast/dyncast/do_upcast`... where 2.95.3 has `dcast`),
+`__dynamic_cast`, `__throw_type_match_rtti`, `operator delete[]` (retail calls
+`operator delete`), and all of `exception.cc`, which the 2.96 compiler rejects.
+Not tried yet: `gcc/libgcc2.c` (`__muldi3`, `__divdi3`, the exception runtime; it needs GCC's
+generated target headers) and `gcc/frame.c`.
 
 Do not edit these files to change the code they compile to.
