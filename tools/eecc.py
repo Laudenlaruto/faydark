@@ -407,7 +407,10 @@ def main():
         sys.stderr.write(r.stderr)
         sys.exit(r.returncode)
 
-    chunks = split_functions(s_file.read_text(errors="replace"), stem)
+    # A template instantiation or an inline function emitted out of line is in a link-once section
+    # (.gnu.linkonce.t.<name>) instead of -ffunction-sections' .text.<name>: the same thing for the split.
+    asm = re.sub(r"(?m)^(\s*\.section\s+)\.gnu\.linkonce\.t\.", r"\1.text.", s_file.read_text(errors="replace"))
+    chunks = split_functions(asm, stem)
     # gcc gives its -G to the assembler: at -G0 a float constant is built in a register (lui/ori/mtc1), not
     # loaded from .lit4 through gp (newlib's float fdlibm). The default (-G8) is the assembler's own.
     gs = [f for f in cflags if re.fullmatch(r"-G\d+", f)]
