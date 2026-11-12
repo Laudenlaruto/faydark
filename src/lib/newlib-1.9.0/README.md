@@ -3,8 +3,8 @@
 The game's C library is newlib built in Sony's EE toolchain tree (the binary keeps paths
 such as `../../../../../../src/newlib/libc/machine/r5900/strncpy.S`). These are the
 original newlib sources compiled the way that build compiled them; they are not
-decompiled code. 171 functions match (`config/decompiled.txt`), and 2 more from the 1.8.2
-text (`../newlib-1.8.2`): 137 of libc (stdio, stdlib (mprec, qsort, getenv, atoi, strtol...),
+decompiled code. 173 functions match (`config/decompiled.txt`), and 2 more from the 1.8.2
+text (`../newlib-1.8.2`): 139 of libc (stdio, stdlib (mprec, qsort, getenv, atoi, strtol...),
 string, signal, ctype, locale, errno and the `reent` system-call shims) and 34 of libm (`libm/math` and
 `libm/common`: fdlibm's double-precision functions and the wrappers).
 
@@ -19,6 +19,7 @@ string, signal, ctype, locale, errno and the `reent` system-call shims) and 34 o
 - **`wrap/malloc.h`:** the game links with `--wrap=malloc,...`; given with `-include` to
   the files that call `malloc` (atexit.c), it makes the call go to `__wrap_malloc` as in retail.
 - **Flags** (`config/cflags.txt`): the retail ones plus `-mcheck-zero-division -G0 -g`,
+  `-fno-fast-math` (`_dtoa_r` adds its terms in source order; nothing else in libc changes),
   `-DMISSING_SYSCALL_NAMES` (newlib's configure sets it for targets whose system calls have no
   underscore: `_fdopen_r` calls `fcntl`, not `_fcntl`, and the `reent/*r.c` shims call `read`,
   `write`...),
@@ -30,7 +31,7 @@ The version: 1.9.0 (December 2000) is the closest release. Its `vfprintf` has th
 1.8.2 text (`exponent` of vfprintf.c, with its `char expbuf[MAXEXP]`, and `strerror`): the
 game's copy is a development snapshot between the two releases (Sony's toolchain is dated
 2000-10-03; 1.9.0 is from December 2000). Still different from both releases: `_vfprintf_r`,
-`_strtod_r`, `_dtoa_r` (1145/1162 instructions), `__svfscanf` and `__sccl`.
+`_strtod_r`, `__svfscanf` and `__sccl`.
 **libm** is `libm/math` (fdlibm), not `libm/mathfp`. Its flags differ from libc's in three ways,
 each visible in retail code:
 - `-D_IEEE_LIBM`: the wrappers (`w_*.c`, `wf_*.c`) only call the `__ieee754_*` function (no
