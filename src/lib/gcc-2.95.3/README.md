@@ -1,4 +1,4 @@
-# libgcc of GCC 2.95.3 (vendored: soft float and the C++ runtime)
+# libgcc of GCC 2.95.3 (vendored: soft float, libgcc2 and the C++ runtime)
 
 The EE has no double-precision FPU: GCC's `fp-bit.c` does that arithmetic, under the "GOFAST"
 names (`dpadd`, `dpsub`, `dptoli`...). This is `gcc/config/fp-bit.c` of GCC 2.95.3, unchanged,
@@ -20,7 +20,7 @@ file's order gives: the toolchain's GCC is a 2.96 snapshot of late 2000, whose f
 rewritten in parts (and split per function). `NO_NANS`/`NO_DENORMALS` do not explain them.
 ## The C++ runtime (`gcc/cp`)
 
-35 functions match from the files GCC links into libgcc for C++: `tinfo2.cc` (25: the `__tf*`
+34 functions match from the files GCC links into libgcc for C++: `tinfo2.cc` (25: the `__tf*`
 type-info functions of the built-in types, `__rtti_*`, `type_info::before`, `__is_pointer`),
 `tinfo.cc` (5: `type_info`'s destructor and `==`, `__rtti_class`, `__rtti_si`, `__rtti_user`),
 `new.cc` (`set_new_handler`) and `new1.cc`/`new2.cc` (`__builtin_new`, `__builtin_vec_new`,
@@ -39,7 +39,23 @@ Not matching, because the toolchain's 2.96 snapshot has other text: the dynamic-
 of tinfo.cc (`__user_type_info::upcast/dyncast/do_upcast`... where 2.95.3 has `dcast`),
 `__dynamic_cast`, `__throw_type_match_rtti`, `operator delete[]` (retail calls
 `operator delete`), and all of `exception.cc`, which the 2.96 compiler rejects.
-Not tried yet: `gcc/libgcc2.c` (`__muldi3`, `__divdi3`, the exception runtime; it needs GCC's
-generated target headers) and `gcc/frame.c`.
+## libgcc2.c
+
+10 functions match: `__muldi3`, `__fixdfdi`, `__fixunsdfdi`, `__fixunssfdi`, `__floatdidf`,
+`__main`, and from its exception part `__throw_type_match`, `__get_eh_context`,
+`__get_eh_info`, `__get_dynamic_handler_chain`.
+
+- `_muldi3.c`, `_fixdfdi.c`, ... `__main.c`, `_eh.c`: one object per function, as GCC's makefile
+  builds libgcc (`-DL_muldi3 libgcc2.c`...). Ours define the macro and include the file.
+- **`gen/tconfig.h`:** a stand-in for the target headers GCC generates when configured (Sony's
+  port, `mips/r5900.h`, is not in GCC 2.95.3): the few macros libgcc2.c reads. Retail's names
+  show `MIN_UNITS_PER_WORD` is 4 (the functions are `__muldi3`, not `__multi3`: 32-bit words).
+- **Flags:** as fp-bit plus `-fno-fast-math -DIN_GCC -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED`.
+
+Not matching: the divisions (`__divdi3`, `__moddi3`, `__udivdi3`, `__umoddi3`: retail shifts
+in 32 bits where 2.95.3's longlong.h has `1L <<`, 64 bits on the EE; a later longlong.h has
+`(UWtype) 1 <<`), `__fixsfdi`, `__floatdisf`, `__do_global_ctors/dtors`, and the rest of the
+exception runtime (`new_eh_context`, `__sjthrow`, `__throw`...), which also needs the real
+target headers (the DWARF unwinder). Not tried: `gcc/frame.c`.
 
 Do not edit these files to change the code they compile to.

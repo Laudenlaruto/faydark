@@ -1110,8 +1110,6 @@ lseek                                         src/lib/newlib/sceresetttyinit.c
 isatty                                        src/lib/newlib/sceresetttyinit.c
 fstat                                         src/lib/newlib/sceresetttyinit.c
 getpid                                        src/lib/newlib/sceresetttyinit.c
-__default_terminate                           src/runtime/default_terminate.c
-__empty                                       src/runtime/default_terminate.c
 eh_threads_initialize                         src/runtime/default_terminate.c
 __get_eh_table_version                        src/runtime/default_terminate.c
 __get_eh_table_language                       src/runtime/default_terminate.c
@@ -2740,3 +2738,15 @@ __7filebuf                                    src/lib/libio-2.95.3/filebuf.cc
 __7filebufi                                   src/lib/libio-2.95.3/filebuf.cc
 __7filebufiPci                                src/lib/libio-2.95.3/filebuf.cc
 __8stdiobufP7__sFILE                          src/lib/libio-2.95.3/stdiostream.cc
+__main                                        src/lib/gcc-2.95.3/gcc/__main.c
+__default_terminate                           src/runtime/default_terminate.c
+__throw_type_match                            src/lib/gcc-2.95.3/gcc/_eh.c
+__empty                                       src/runtime/default_terminate.c
+__get_eh_context                              src/lib/gcc-2.95.3/gcc/_eh.c
+__get_eh_info                                 src/lib/gcc-2.95.3/gcc/_eh.c
+__get_dynamic_handler_chain                   src/lib/gcc-2.95.3/gcc/_eh.c
+__fixdfdi                                     src/lib/gcc-2.95.3/gcc/_fixdfdi.c
+__fixunsdfdi                                  src/lib/gcc-2.95.3/gcc/_fixunsdfdi.c
+__fixunssfdi                                  src/lib/gcc-2.95.3/gcc/_fixunssfdi.c
+__floatdidf                                   src/lib/gcc-2.95.3/gcc/_floatdidf.c
+__muldi3                                      src/lib/gcc-2.95.3/gcc/_muldi3.c
