@@ -2750,3 +2750,13 @@ __fixunsdfdi                                  src/lib/gcc-2.95.3/gcc/_fixunsdfdi
 __fixunssfdi                                  src/lib/gcc-2.95.3/gcc/_fixunssfdi.c
 __floatdidf                                   src/lib/gcc-2.95.3/gcc/_floatdidf.c
 __muldi3                                      src/lib/gcc-2.95.3/gcc/_muldi3.c
+old_find_exception_handler                    src/lib/gcc-2.95.3/gcc/_eh.c
+find_exception_handler                        src/lib/gcc-2.95.3/gcc/_eh.c
+decode_uleb128                                src/lib/gcc-2.95.3/gcc/frame.c
+decode_sleb128                                src/lib/gcc-2.95.3/gcc/frame.c
+fde_merge                                     src/lib/gcc-2.95.3/gcc/frame.c
+count_fdes                                    src/lib/gcc-2.95.3/gcc/frame.c
+extract_cie_info                              src/lib/gcc-2.95.3/gcc/frame.c
+__register_frame                              src/lib/gcc-2.95.3/gcc/frame.c
+__register_frame_table                        src/lib/gcc-2.95.3/gcc/frame.c
+__deregister_frame                            src/lib/gcc-2.95.3/gcc/frame.c

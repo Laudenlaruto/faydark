@@ -59,3 +59,4 @@ src/lib/gcc-2.95.3/gcc/*  -mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC -
 src/lib/gcc-2.95.3/gcc/_eh.c  -include src/lib/newlib-1.9.0/wrap/malloc.h
 src/lib/libio-2.95.3/*.cc  -fexceptions
 src/lib/gcc-2.95.3/gcc/cp/*  -mcheck-zero-division -G0 -g -fno-fast-math -fexceptions -Isrc/lib/gcc-2.95.3/gcc/cp/inc -Isrc/lib/gcc-2.95.3/gcc/cp -Isrc/lib/gcc-2.95.3/gcc -Isrc/lib/gcc-2.95.3/include -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/gcc-2.95.3/pre/cp.h --source-path=../../gcc/cp/ --assembler=ee-gcc2.9-991111
+src/lib/gcc-2.95.3/gcc/frame.c  -include src/lib/newlib-1.9.0/wrap/malloc.h

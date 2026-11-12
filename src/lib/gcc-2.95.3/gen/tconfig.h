@@ -15,4 +15,13 @@
 #define POINTER_SIZE 32
 #define TARGET_FLOAT_FORMAT 1 /* IEEE_FLOAT_FORMAT */
 #define IEEE_FLOAT_FORMAT 1
+/* the DWARF 2 unwinder (frame.c, libgcc2.c's exception part): mips.h's register numbering, which the CIEs of
+   the game's .eh_frame confirm (return address column 0x40) */
+#define DWARF2_UNWIND_INFO 1
+#define FIRST_PSEUDO_REGISTER 76
+#define GP_REG_FIRST 0
+#define FP_REG_LAST 63
+#define STACK_POINTER_REGNUM 29
+#define DWARF_FRAME_RETURN_COLUMN (FP_REG_LAST + 1)
+#define DWARF_FRAME_REGNUM(REG) ((REG) == GP_REG_FIRST + 31 ? DWARF_FRAME_RETURN_COLUMN : (REG))
 #endif
