@@ -56,3 +56,4 @@ src/lib/libio-2.95.3/*  -mcheck-zero-division -G0 -g -fno-fast-math -Isrc/lib/li
 
 # libgcc of GCC 2.95.3: the soft-float library (src/lib/gcc-2.95.3/README.md)
 src/lib/gcc-2.95.3/gcc/*  -mcheck-zero-division -G0 -g -Isrc/lib/gcc-2.95.3/gcc --source-path=../../gcc/ --assembler=ee-gcc2.9-991111
+src/lib/libio-2.95.3/*.cc  -fexceptions
