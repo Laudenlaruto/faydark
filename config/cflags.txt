@@ -20,7 +20,7 @@ src/lib/*       -mcheck-zero-division
 
 # Sony SDK 2.8 libraries (src/lib/sce/README.md): Sony built them with its egcs-based
 # ee-gcc 2.9-ee-991111 at -O2 -G0 (it turns a final void call into a bare `j`, which 2.96 never does)
-src/lib/sce/*   --compiler=ee-gcc2.9-991111 -G0
+src/lib/sce/*   --compiler=ee-gcc2.9-991111 --assembler=ee-gcc2.96 -G0
 
 # GCC/libstdc++ runtime: the only code with exception data (.eh_frame FDEs,
 # __EXCEPTION_TABLE__); zero checks on (__divdi3 & co.).

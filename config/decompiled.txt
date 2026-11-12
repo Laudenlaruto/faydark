@@ -3088,3 +3088,15 @@ sceGifPkOpenGifTag                            src/lib/sce/libpkt_gif.c
 sceGifPkCloseGifTag                           src/lib/sce/libpkt_gif.c
 sceGifPkAddGsData                             src/lib/sce/libpkt_gif.c
 sceGifPkAddGsAD                               src/lib/sce/libpkt_gif.c
+CheckAddress                                  src/lib/sce/waitdma.c
+memclr                                        src/lib/sce/waitdma.c
+sceDmaGetChan                                 src/lib/sce/waitdma.c
+sceDmaGetEnv                                  src/lib/sce/waitdma.c
+sceDmaSend                                    src/lib/sce/waitdma.c
+sceDmaSendN                                   src/lib/sce/waitdma.c
+sceDmaSendI                                   src/lib/sce/waitdma.c
+sceDmaRecv                                    src/lib/sce/waitdma.c
+sceDmaRecvN                                   src/lib/sce/waitdma.c
+sceDmaRecvI                                   src/lib/sce/waitdma.c
+sceDmaSync                                    src/lib/sce/waitdma.c
+sceDmaWatch                                   src/lib/sce/waitdma.c
