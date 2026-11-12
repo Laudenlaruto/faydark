@@ -396,13 +396,19 @@ def main():
     s_file = outdir / f"{stem}.full.s"
     # --assembler=<compiler package>: assemble with that package's ee-as (libxml2: binutils 2.9-ee, which leaves a
     # call's delay slot empty after an instruction that uses a register loaded just before it)
-    assemblers = [f.split("=", 1)[1] for f in cflags if f.startswith("--assembler=")]
-    cflags = [f for f in cflags if not f.startswith("--assembler=")]
+    # --compiler=<compiler package>: compile with that package's ee-gcc, and assemble with its ee-as unless
+    # --assembler= says otherwise (the Sony SDK libraries: ee-gcc 2.9-ee-991111, the egcs-based EE compiler)
+    compilers = [f.split("=", 1)[1] for f in cflags if f.startswith("--compiler=")]
+    assemblers = [f.split("=", 1)[1] for f in cflags if f.startswith("--assembler=")] or compilers[-1:]
+    cflags = [f for f in cflags if not f.startswith(("--assembler=", "--compiler="))]
+    gcc = ROOT / "tools" / "compilers" / compilers[-1] / "bin" / "ee-gcc" if compilers else GCC
+    if not gcc.exists():
+        sys.exit(f"{gcc}: missing (tools/get_compiler.sh {compilers[-1]})")
     assembler = ROOT / "tools" / "compilers" / assemblers[-1] / "ee" / "bin" / "as" if assemblers else AS
     if not assembler.exists():
         sys.exit(f"{assembler}: missing (tools/get_compiler.sh {assemblers[-1]})")
     cflags, cwd, name = source_path(src, cflags)
-    r = ee_run([str(GCC), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
+    r = ee_run([str(gcc), *cflags, "-ffunction-sections", "-S", name, "-o", str(s_file.resolve())], cwd)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         sys.exit(r.returncode)

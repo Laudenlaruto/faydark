@@ -4,7 +4,5 @@ extern int _fs_semid[];         /* a static in the original (not gp-relative in 
 
 extern int SignalSema(int semid);
 
-#ifdef NONMATCHING
-/* retail is a bare `j SignalSema` with no frame (as for sceScfGetGMTfromRTC): ee-gcc -O2 wraps the tail call in an sp/ra save */
-int _sceFsSigSema(void) { return SignalSema(_fs_semid[0]); }
-#endif
+/* void: ee-gcc 2.9 turns a final void call into a bare `j` (it keeps the frame when the value is returned) */
+void _sceFsSigSema(void) { SignalSema(_fs_semid[0]); }

@@ -3074,3 +3074,5 @@ execute_cfa_insn                              src/lib/gcc-20001003/ee/_frame.c
 __frame_state_for                             src/lib/gcc-20001003/ee/_frame.c
 __do_global_dtors                             src/lib/gcc-20001003/gcc/__main.c
 __do_global_ctors                             src/lib/gcc-20001003/gcc/__main.c
+sceScfGetGMTfromRTC                           src/lib/sce/getromname.c
+_sceFsSigSema                                 src/lib/sce/sceFsIobSemaMK.c
