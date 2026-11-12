@@ -51,10 +51,10 @@ stated in the files (`COPYING`).
 
 ## Not matching
 
-- `__pack_d`, `__unpack_d`, `__pack_f`, `__unpack_f`, `dpmul`, `dpdiv`: retail's handle
-  infinity in a way no public fp-bit.c has (an infinite operand gets exponent 1023 and the
-  implicit bit; denormals are zero): Sony's changes for the R5900's FPU. `NO_DENORMALS` gets
-  `__unpack_d` to 17/47 instructions only.
+- `__pack_d`, `__unpack_d`, `__pack_f`, `__unpack_f`, `dpmul`, `dpdiv`: Sony changed them for the
+  R5900's FPU (no rounding, no denormals, single precision without NaN or infinity). They are
+  reconstructed by hand in `src/runtime/ee_fpbit.h`: the four pack/unpack functions match;
+  `dpmul` and `dpdiv` are drafts, three branch-likely bits away.
 - `__do_global_ctors`, `__do_global_dtors`, and of the exception runtime `__throw`,
   `__rethrow`, `throw_helper`, `next_stack_level`, `get_reg_addr`, `__sjthrow`,
   `__eh_rtime_match`, and of the frame code `decode_stack_op`, `execute_cfa_insn`,

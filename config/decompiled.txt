@@ -3053,3 +3053,14 @@ _mallopt_r                                    src/lib/newlib-1.9.0/libc/stdlib/m
 _malloc_stats_r                               src/lib/newlib-1.9.0/libc/stdlib/mallstatsr.c
 _realloc_r                                    src/lib/newlib-1.9.0/libc/stdlib/reallocr.c
 __ieee754_rem_pio2                            src/lib/newlib-1.9.0/libm/math/e_rem_pio2.c
+malloc                                        src/lib/newlib/malloc.c
+free                                          src/lib/newlib/malloc.c
+calloc                                        src/lib/newlib/malloc.c
+realloc                                       src/lib/newlib/malloc.c
+memalign                                      src/lib/newlib/malloc.c
+__malloc_lock                                 src/lib/newlib/mlock.c
+__malloc_unlock                               src/lib/newlib/mlock.c
+__pack_d                                      src/runtime/ee_dpbit.c
+__unpack_d                                    src/runtime/ee_dpbit.c
+__pack_f                                      src/runtime/ee_fpbit.c
+__unpack_f                                    src/runtime/ee_fpbit.c
