@@ -4,7 +4,7 @@ The game's toolchain is Sony's ee-gcc `2.96-ee-001003`: a GCC development snapsh
 3 October 2000, not a release. Its runtime library is the text GCC's own history has on that
 date. These files are from commit `7e51098e709b1248a2334b7a19b6d27e6ce88cfc` (2000-10-03
 20:19 UTC) of https://github.com/gcc-mirror/gcc, unchanged, compiled the way that build compiled
-them; they are not decompiled code. 268 functions match (`config/decompiled.txt`).
+them; they are not decompiled code. 269 functions match (`config/decompiled.txt`).
 The downloaded set (50 files, 694,593 bytes) and its sha256 sums are in
 `build/gcc-20001003-dl/SHA256SUMS` on the build server. Licence: GPL with the runtime exceptions
 stated in the files (`COPYING`).
@@ -17,7 +17,7 @@ stated in the files (`COPYING`).
   `dp-bit.c`/`fp-bit.c` are the files t-elf generates (a few `#define`s, then fp-bit.c: ours
   include it); `_addsub_df.c`... define the macros and include those.
 - **`gcc/libgcc2.c`** (24 functions): the 64-bit arithmetic (`__muldi3`, `__divdi3`,
-  `__moddi3`, `__udivdi3`, `__umoddi3`, `__floatdidf`, `__floatdisf`, `__fixdfdi`,
+  `__moddi3`, `__udivdi3`, `__umoddi3`, `__floatdidf`, `__floatdisf`, `__fixdfdi`, `__fixsfdi`,
   `__fixunsdfdi`, `__fixunssfdi`), `__main`, and of the exception runtime (`_eh.c`)
   `__terminate`, `__throw_type_match`, `__get_eh_context`, `__get_eh_info`,
   `init_reg_size_table`, `eh_context_static`, `__eh_alloc`, `__eh_free`,
@@ -39,7 +39,8 @@ stated in the files (`COPYING`).
 - **`pre/cp.h`** (`-include` for `gcc/cp`): `<string.h>` and the malloc `--wrap` names.
 - **Flags** (`config/cflags.txt`): `-mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC
   -DIN_LIBGCC2 -D__GCC_FLOAT_NOT_NEEDED`, `--source-path=../../gcc/`,
-  `--assembler=ee-gcc2.9-991111`; `gcc/cp` also `-fexceptions` and `../../gcc/cp/`.
+  `--assembler=ee-gcc2.9-991111` (but `_fixsfdi.c` with the game's own assembler: 2.9-ee puts a
+  `nop` after `c.lt.s`, as in newlib's float libm); `gcc/cp` also `-fexceptions` and `../../gcc/cp/`.
 - tools/eecc.py gives a function the exception-table entries its code refers to
   (`__builtin_new`), and splits link-once sections (the `__tf*` functions).
 
@@ -49,7 +50,6 @@ stated in the files (`COPYING`).
   infinity in a way no public fp-bit.c has (an infinite operand gets exponent 1023 and the
   implicit bit; denormals are zero): Sony's changes for the R5900's FPU. `NO_DENORMALS` gets
   `__unpack_d` to 17/47 instructions only.
-- `__fixsfdi`: one `nop` after `c.lt.s`, which the 2.9-ee assembler adds.
 - `__do_global_ctors`, `__do_global_dtors`, and of the exception runtime `__throw`,
   `__rethrow`, `throw_helper`, `next_stack_level`, `get_reg_addr`, `__sjthrow`,
   `eh_context_initialize`, `__eh_rtime_match`: they read more of the real target headers.

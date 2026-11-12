@@ -66,3 +66,4 @@ src/lib/gcc-20001003/gcc/*  -mcheck-zero-division -G0 -g -fno-fast-math -DIN_GCC
 src/lib/gcc-20001003/gcc/_eh.c  -include src/lib/newlib-1.9.0/wrap/malloc.h
 src/lib/gcc-20001003/gcc/frame-dwarf2.c  -include src/lib/newlib-1.9.0/wrap/malloc.h
 src/lib/gcc-20001003/gcc/cp/*  -mcheck-zero-division -G0 -g -fno-fast-math -fexceptions -Isrc/lib/gcc-20001003/gen -Isrc/lib/gcc-20001003/gcc/cp/inc -Isrc/lib/gcc-20001003/gcc/cp -Isrc/lib/gcc-20001003/gcc -Isrc/lib/gcc-20001003/include -Isrc/lib/newlib-1.9.0/libc/include -Isrc/lib/newlib-1.9.0/gccinc -include src/lib/gcc-20001003/pre/cp.h --source-path=../../gcc/cp/ --assembler=ee-gcc2.9-991111
+src/lib/gcc-20001003/gcc/_fixsfdi.c  --assembler=ee-gcc2.96
