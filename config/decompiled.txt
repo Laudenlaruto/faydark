@@ -3217,3 +3217,13 @@ sceGsSyncV                                    src/lib/sce/libgraph.c
 sceGsPutDrawEnv                               src/lib/sce/libgraph.c
 sceGsSwapDBuffDc                              src/lib/sce/libgraph.c
 sceGsSetDefDBuffDc                            src/lib/sce/libgraph.c
+GetRomName                                    src/lib/sce/getromname.c
+IsT10K                                        src/lib/sce/getromname.c
+sceScfSetT10kConfig                           src/lib/sce/getromname.c
+sceScfGetAspect                               src/lib/sce/getromname.c
+sceScfGetSpdif                                src/lib/sce/getromname.c
+tobcd                                         src/lib/sce/getromname.c
+convertfrombcd                                src/lib/sce/getromname.c
+converttobcd                                  src/lib/sce/getromname.c
+addhour                                       src/lib/sce/getromname.c
+subhour                                       src/lib/sce/getromname.c

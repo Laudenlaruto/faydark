@@ -61,7 +61,7 @@ Do not use leaked SDK material.
 | `libpkt_gif.c` | libpkt (GIF packets) | 12/12 |
 | `waitdma.c` | libdma | 19/19 |
 | `libgraph.c` | libgraph | 8/16 (2 drafts; 6 are asm) |
-| `getromname.c` | libscf | 1 |
+| `getromname.c` | libscf | 11/21 (10 drafts) |
 | `sceFsIobSemaMK.c` | libfs | 1 |
 | `set_sreg.c` | libsif | 2 |
 | `supplement_crt0.c` | crt0 support | 1 |
