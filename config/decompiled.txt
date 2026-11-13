@@ -3198,3 +3198,6 @@ Transpose__10VIMatrix44RC10VIMatrix44         src/engine/vimatrix44.cpp
 SwapRows__10VIMatrix44ii                      src/engine/vimatrix44.cpp
 Store__C10VIMatrix44Pf                        src/engine/vimatrix44.cpp
 Debug__10VIMatrix44                           src/engine/vimatrix44.cpp
+Add__10VIMatrix44RC10VIMatrix44T1             src/engine/vimatrix44.cpp
+Add__10VIMatrix44RC10VIMatrix44f              src/engine/vimatrix44.cpp
+StoreTranspose__C10VIMatrix44Pf               src/engine/vimatrix44.cpp

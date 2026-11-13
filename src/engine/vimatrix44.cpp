@@ -126,3 +126,72 @@ int VIMatrix44::Debug()
 {
     return 0;
 }
+
+void VIMatrix44::Add(const VIMatrix44 &a, const VIMatrix44 &b)
+{
+    row[0].Add(a.row[0], b.row[0]);
+    row[1].Add(a.row[1], b.row[1]);
+    row[2].Add(a.row[2], b.row[2]);
+    row[3].Add(a.row[3], b.row[3]);
+}
+
+void VIMatrix44::Add(const VIMatrix44 &a, float f)
+{
+    row[0].Add(a.row[0], f);
+    row[1].Add(a.row[1], f);
+    row[2].Add(a.row[2], f);
+    row[3].Add(a.row[3], f);
+}
+
+void VIMatrix44::StoreTranspose(float *p) const
+{
+    *p++ = row[0].x;
+    *p++ = row[1].x;
+    *p++ = row[2].x;
+    *p++ = row[3].x;
+    *p++ = row[0].y;
+    *p++ = row[1].y;
+    *p++ = row[2].y;
+    *p++ = row[3].y;
+    *p++ = row[0].z;
+    *p++ = row[1].z;
+    *p++ = row[2].z;
+    *p++ = row[3].z;
+    *p++ = row[0].w;
+    *p++ = row[1].w;
+    *p++ = row[2].w;
+    *p++ = row[3].w;
+}
+
+#ifdef NONMATCHING
+// UnitRotate 37/48 and Rotate 50/57, same sizes: the products and the stores are retail's, their order is not
+// (retail stores m[2][1], m[1][0], m[2][0] first).
+// The rotation of a unit quaternion.
+void VIMatrix44::UnitRotate(const VIQuat &q)
+{
+    float x2 = 2.0f * q.x, y2 = 2.0f * q.y, z2 = 2.0f * q.z, w2 = 2.0f * q.w;
+    float xx = x2 * q.x, yy = y2 * q.y, zz = z2 * q.z;
+    float xy = x2 * q.y, xz = x2 * q.z, yz = y2 * q.z;
+    float wx = w2 * q.x, wy = w2 * q.y, wz = w2 * q.z;
+
+    row[0][0] = 1.0f - (yy + zz); row[0][1] = xy + wz;          row[0][2] = xz - wy;          row[0][3] = 0.0f;
+    row[1][0] = xy - wz;          row[1][1] = 1.0f - (xx + zz); row[1][2] = yz + wx;          row[1][3] = 0.0f;
+    row[2][0] = xz + wy;          row[2][1] = yz - wx;          row[2][2] = 1.0f - (xx + yy); row[2][3] = 0.0f;
+    row[3][0] = 0.0f;             row[3][1] = 0.0f;             row[3][2] = 0.0f;             row[3][3] = 1.0f;
+}
+
+// The rotation of any quaternion (scaled by 2 / its squared norm).
+void VIMatrix44::Rotate(const VIQuat &q)
+{
+    float s = 2.0f / (q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+    float xs = q.x * s, ys = q.y * s, zs = q.z * s;
+    float xx = q.x * xs, yy = q.y * ys, zz = q.z * zs;
+    float xy = q.x * ys, xz = q.x * zs, yz = q.y * zs;
+    float wx = q.w * xs, wy = q.w * ys, wz = q.w * zs;
+
+    row[0][0] = 1.0f - (yy + zz); row[0][1] = xy + wz;          row[0][2] = xz - wy;          row[0][3] = 0.0f;
+    row[1][0] = xy - wz;          row[1][1] = 1.0f - (xx + zz); row[1][2] = yz + wx;          row[1][3] = 0.0f;
+    row[2][0] = xz + wy;          row[2][1] = yz - wx;          row[2][2] = 1.0f - (xx + yy); row[2][3] = 0.0f;
+    row[3][0] = 0.0f;             row[3][1] = 0.0f;             row[3][2] = 0.0f;             row[3][3] = 1.0f;
+}
+#endif

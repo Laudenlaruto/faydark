@@ -180,6 +180,9 @@ public:
 
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
+
+    void Add(const VIVect4 &a, const VIVect4 &b) { x = a.x + b.x; y = a.y + b.y; z = a.z + b.z; w = a.w + b.w; }
+    void Add(const VIVect4 &a, float f) { x = a.x + f; y = a.y + f; z = a.z + f; w = a.w + f; }
 };
 
 // 4x4 matrix, row-major; the translation is row 3.
@@ -205,7 +208,12 @@ public:
     void ConvertTo(VIVect3 &hpr, float &f, VIVect3 &v) const;
     void SwapRows(int i, int j);
     void Store(float *p) const;
+    void StoreTranspose(float *p) const;
     int Debug();
+    void Add(const VIMatrix44 &a, const VIMatrix44 &b);
+    void Add(const VIMatrix44 &a, float f);
+    void Rotate(const VIQuat &q);
+    void UnitRotate(const VIQuat &q);
 };
 
 // Quaternion.
