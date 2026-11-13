@@ -14,6 +14,11 @@ Newest first. One entry per working session / scheduled run.
   `GameLine *`), `WaveMaker::doWavelet`. WaveEntry is a Matrix33 row set (side, -normal, up).
 - Not started: `MissileWeapon::msg_collision` needs Player/Skeleton/AutoContainer class declarations and the global
   `skills` array (no header has them); `ParticleMorphEffect::msg_run` keeps the LCG constants in stack slots.
+- Two old near misses noted as "float pool placed at the wrong address" now match with the current place_data:
+  `PhProp::initStuff` and `animFrame` (both listed, full build OK). Sweep of the other files with drafts
+  (creature, item, light, evalhermite3d, worldinitworld, particledef): no further unlisted OK functions.
+- The farm's `Player1::Player1` "clean" result (extra `gotPlayerStartThisLevel = 2` in an else) is not a match: 160/165
+  aligned but 4 bytes larger than retail (the draft is 4 smaller); left as it was.
 - Fixed 7 stale labels in config/decomp_queue.txt (`tools/unit.py --queue` now consistent).
 
 ## 2026-11-11 (second scheduled run): megatileInstInit integrated, near misses re-measured
