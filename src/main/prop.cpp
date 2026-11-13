@@ -2088,13 +2088,8 @@ void PushPhysicsProp::msg_collision(GameObject *other)
 
 extern const float D_0047FD5C;      // 1 / 60
 
-#ifdef NONMATCHING
-// 155/157 aligned, same size: the code is retail's with the two constants written as literals (-0.1f, -0.4f); the
-// only difference is the gp offset of the two `lwc1` (our literals land in .lit4, retail reads them from the shared
-// constant pool at 0x47FD60/64 next to D_0047FD5C), so the full build reports 2 differing bytes (and 3 with 1/60 as a
-// literal too). With extern constants instead the compiler merges the two arms (151/157, 0xC bytes smaller): the
-// retail source used float literals here. Needs the float pool placed at retail's addresses (tooling) before it can
-// be listed. Retried 2026-11-11: the full build still reports the same 2 bytes.
+// (-0.1f and -0.4f are literals: retail reads them from the constant pool next to D_0047FD5C, which place_data
+// puts at the retail addresses.)
 // Sets up the rigid body (at 0x190) from the model's bounding box: size, start position, the velocity from the Prop's
 // fFC/f100/f30 per frame, a random spin (stronger when `c` has 0x10 or 0x400), the orientation from the matrix, and
 // the log2 of the scale word; 0x1000 makes the body immovable.
@@ -2150,7 +2145,6 @@ void PhProp::initStuff(int c)
         body.invInertia[2] = 0;
     }
 }
-#endif
 
 extern const char D_00462260[];
 // (the format takes one number: retail passes no fourth argument, the 3 in $a3 is only the divisor's register)

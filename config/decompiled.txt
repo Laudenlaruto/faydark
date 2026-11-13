@@ -1268,6 +1268,7 @@ __15PushPhysicsPropG6Point3sPcN23f src/main/prop.cpp
 msg_save__15PushPhysicsPropPc src/main/prop.cpp
 msg_load__15PushPhysicsPropPc src/main/prop.cpp
 init__4Propi src/main/prop.cpp
+initStuff__6PhPropi src/main/prop.cpp
 msg_run__15AnimatedMissile src/main/prop.cpp
 animInitAnimation__FP15AnimationHeader        src/main/animationstate.cpp
 modelSetRelightAttachment__FG6Point3 src/main/model.cpp

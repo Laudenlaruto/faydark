@@ -270,7 +270,7 @@ segments:
       - [0x047A48, cpp, decomp/prop_121]  # decompiled, see config/decompiled.txt
       - [0x047E30, asm, main/Prop_2]  # 2 funcs
       - [0x048480, cpp, decomp/prop_122]  # decompiled, see config/decompiled.txt
-      - [0x048738, asm, main/PhProp]  # 3 funcs
+      - [0x0489C0, asm, main/PhProp]  # 2 funcs
       - [0x049068, cpp, decomp/prop_123]  # decompiled, see config/decompiled.txt
       - [0x049438, asm, main/PhProp_2]  # 1 funcs
       - [0x04A468, cpp, decomp/prop_124]  # decompiled, see config/decompiled.txt
