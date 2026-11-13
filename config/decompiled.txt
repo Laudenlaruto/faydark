@@ -3209,3 +3209,10 @@ Transform__10VIMatrix44RC7VIVect3fT1          src/engine/vimatrix44.cpp
 Transform__10VIMatrix44RC7VIVect3N21          src/engine/vimatrix44.cpp
 ConvertTo__C10VIMatrix44R6VIQuat              src/engine/vimatrix44.cpp
 ConvertTo__C10VIMatrix44R6VIQuatRfR7VIVect3   src/engine/vimatrix44.cpp
+sceGsGetGParam                                src/lib/sce/libgraph.c
+checkModelVersion                             src/lib/sce/libgraph.c
+sceGsPutDispEnv                               src/lib/sce/libgraph.c
+sceGszbufaddr                                 src/lib/sce/libgraph.c
+sceGsSyncV                                    src/lib/sce/libgraph.c
+sceGsPutDrawEnv                               src/lib/sce/libgraph.c
+sceGsSwapDBuffDc                              src/lib/sce/libgraph.c

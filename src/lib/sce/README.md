@@ -34,12 +34,26 @@ Do not use leaked SDK material.
   `*(volatile u_int *)0x1000E000` or `*(volatile u_int *)&d->chcr`: tools/fakematch.py allows a
   `(volatile T *)` cast in src/lib/sce (docs/decompiling.md, "When `volatile` is real").
 
+- **A function that keeps the callee's value in a local** does not tail-call: sceGsSwapDBuffDc is
+  `r = sceGsPutDrawEnv(...)` in both branches and `return r;` (two `jal`s and a frame). Written as two
+  plain calls the compiler merges them into one.
+- **A structure read as one word**: sceGszbufaddr tests `(*(u_long *)gp & 0x0000ffff0000ffff) == 1`
+  (interlace mode 1 and field mode 0 of sceGsGParam in one compare).
+
+## Stays asm
+
+- Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
+  in the original, and this tree has none: libgraph's sceGsResetPath, sceGsSetDefClear and
+  _GetGsDxDyOffset; libvu0 (`sceVu0*`); libkernl's syscall stubs (`klib.s`); DNAS
+  (`_sce_dnas2_symbol*`, obfuscated).
+
 ## Files
 
 | File | Library | Functions |
 |---|---|---|
 | `libpkt_gif.c` | libpkt (GIF packets) | 12/12 |
 | `waitdma.c` | libdma | 19/19 |
+| `libgraph.c` | libgraph | 7/16 (2 drafts; 3 are asm) |
 | `getromname.c` | libscf | 1 |
 | `sceFsIobSemaMK.c` | libfs | 1 |
 | `set_sreg.c` | libsif | 2 |
