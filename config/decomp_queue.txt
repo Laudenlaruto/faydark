@@ -58,11 +58,11 @@ partial srs/VIRect                                 13    1316
 wip   srs/VIBRect                                13    1836
 partial srs/VILList                                20    1180
 wip   srs/VIFrustum                               9    1400
-todo  srs/VICollRay                               9    1856
 todo  srs/VIQuat                                 13    2428
 todo  srs/VIMatrix33                             24    3536
-todo  srs/VIMatrix44                             34    7216
-todo  srs/VIMatrix44_2                           13    1768
+wip   srs/VIMatrix44                             34    7216
+todo  srs/VICollRay                               9    1856
+# srs/VIMatrix44_2 (13 functions): VU0 macro code (lqc2/vmula/sqc2), assembly in the original; not decompilable without inline asm
 todo  srs/VIString                               50    5084
 todo  srs/VIQuatD                                13    4412
 todo  srs/VIMatrix44D                            44   25408

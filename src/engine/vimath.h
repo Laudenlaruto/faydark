@@ -157,6 +157,66 @@ public:
     VIVect2 Center() const;
 };
 
+class VIQuat;
+
+class VIVect4D {
+public:
+    double x, y, z, w;
+};
+
+class VIMatrix44D {
+public:
+    VIVect4D row[4];
+};
+
+// 4-component float vector (a matrix row).
+class VIVect4 {
+public:
+    float x, y, z, w;
+
+    VIVect4() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
+    VIVect4 &operator=(const VIVect4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
+    VIVect4 &operator=(const VIVect4D &v);
+
+    float &operator[](int i) { return (&x)[i]; }
+    const float &operator[](int i) const { return (&x)[i]; }
+};
+
+// 4x4 matrix, row-major; the translation is row 3.
+class VIMatrix44 {
+public:
+    VIVect4 row[4];     // 0x00
+
+    ~VIMatrix44();
+    void Identity();
+    void Zero();
+    void Transpose();
+    void Transpose(const VIMatrix44 &m);
+    VIMatrix44 &operator=(const VIMatrix44D &m);
+    void Translate(const VIVect3 &v);
+    void Scale(float s);
+    void Scale(const VIVect3 &s);
+    void RotateX(float a);
+    void RotateY(float a);
+    void RotateZ(float a);
+    void ConvertTo(VIQuat &q, VIVect3 &a, VIVect3 &b) const;
+    void ConvertTo(VIQuat &q, float &f, VIVect3 &v) const;
+    void ConvertTo(VIVect3 &hpr, VIVect3 &a, VIVect3 &b) const;
+    void ConvertTo(VIVect3 &hpr, float &f, VIVect3 &v) const;
+    void SwapRows(int i, int j);
+    void Store(float *p) const;
+    int Debug();
+};
+
+// Quaternion.
+class VIQuat {
+public:
+    float x, y, z, w;
+
+    VIQuat() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
+    void ConvertTo(VIVect3 &hpr) const;
+};
+
 // Double-precision vector.
 class VIVect3D {
 public:
