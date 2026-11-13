@@ -352,7 +352,7 @@ segments:
       - [0x060490, cpp, decomp/animationstate_171]  # decompiled, see config/decompiled.txt
       - [0x060830, asm, main/animAdvanceAnimationTime]  # 7 funcs
       - [0x062BF0, cpp, decomp/animationstate_172]  # decompiled, see config/decompiled.txt
-      - [0x063260, asm, main/animFrame]  # 2 funcs
+      - [0x063740, asm, main/static_initialization_and_destruction_0_3]  # 1 funcs
       - [0x0637A8, cpp, decomp/stubs_173]  # decompiled, see config/decompiled.txt
       - [0x0637B0, cpp, decomp/animationstate_174]  # decompiled, see config/decompiled.txt
       - [0x063CB0, asm, main/animGetVolumeScale]  # 1 funcs
@@ -1159,7 +1159,7 @@ segments:
       - [0x1B5840, asm, main/SkillHammerOfWrath_2]  # 2 funcs
       - [0x1B5898, asm, main/SpellConeOfFire]  # 3 funcs
       - [0x1B6788, cpp, decomp/skilllevels_587]  # decompiled, see config/decompiled.txt
-      - [0x1B6898, asm, main/static_initialization_and_destruction_0_3]  # 1 funcs
+      - [0x1B6898, asm, main/static_initialization_and_destruction_0_4]  # 1 funcs
       - [0x1B69E0, cpp, decomp/skilllevels_588]  # decompiled, see config/decompiled.txt
       - [0x1B6A10, asm, main/SkillConeOfFire]  # 2 funcs
       - [0x1B6AF8, cpp, decomp/skilllevels_589]  # decompiled, see config/decompiled.txt
@@ -1917,7 +1917,7 @@ segments:
       - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
       - [0x4D75D8, cpp, decomp/xpath_903]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
-      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_4]  # 3 funcs
+      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_5]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
       - [0x4EDB68, cpp, decomp/xpointer_904]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs

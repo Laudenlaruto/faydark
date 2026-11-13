@@ -3116,3 +3116,4 @@ animGlobalSync__FP14AnimationState            src/main/animationstate.cpp
 creatureBossHPScale__Fv                       src/main/creature.cpp
 getSmartRandomDestination__8Creaturei         src/main/creature.cpp
 msg_load__4PropPc                             src/main/prop.cpp
+animFrame__Fv                                 src/main/animationstate.cpp

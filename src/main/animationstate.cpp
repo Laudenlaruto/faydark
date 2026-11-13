@@ -964,11 +964,7 @@ int animFindComponentWithFlags(AnimationState *a, int flags)
     return -1000000000;
 }
 
-#ifdef NONMATCHING
-// 307/312 (all code identical to retail): only the five float literals differ, because tools/place_data.py puts this
-// function's .lit4 at 0x483F84 instead of 0x47FF84 (the 0x4000 comes from the vote of the five literal loads); the
-// literals are the right values (0.99999995f assembles to 0x3F7FFFFF). Using the D_0047FF84.. externs instead changes
-// the schedule (loads sink into the stores). Needs a look at place_data for functions whose pool has 5 literals.
+// (the float literals, 0.99999995f among them, are placed at retail's pool addresses by tools/place_data.py)
 // Every 16th frame the volume scale of the 300 sound groups goes back to its default (just under 1), with a few
 // groups quieter: 0.9 (10, 14, 21, 31..34, 43), 0.85 (5, 18, 40), 0.8 (12) and 0.65 (72).
 void animFrame(void)
@@ -1057,4 +1053,3 @@ void animFrame(void)
     groupVolumeScale[296] = full; groupVolumeScale[297] = full; groupVolumeScale[298] = full;
     groupVolumeScale[299] = full;
 }
-#endif
