@@ -3216,3 +3216,4 @@ sceGszbufaddr                                 src/lib/sce/libgraph.c
 sceGsSyncV                                    src/lib/sce/libgraph.c
 sceGsPutDrawEnv                               src/lib/sce/libgraph.c
 sceGsSwapDBuffDc                              src/lib/sce/libgraph.c
+sceGsSetDefDBuffDc                            src/lib/sce/libgraph.c

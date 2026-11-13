@@ -37,13 +37,20 @@ Do not use leaked SDK material.
 - **A function that keeps the callee's value in a local** does not tail-call: sceGsSwapDBuffDc is
   `r = sceGsPutDrawEnv(...)` in both branches and `return r;` (two `jal`s and a frame). Written as two
   plain calls the compiler merges them into one.
+- **A value converted through a local of its own type keeps the conversion.** sceGsSetDefDBuffDc
+  stores a halved page number in three registers; retail sign-extends it for one of them only. It is
+  `short half = fbp >> 1;` for that one and `fbp >> 1` for the others. With a cast in the expression
+  the compiler folds the conversion away.
+- **Bitfield statements grouped per object**: the two GIF tags of sceGsSetDefDBuffDc are filled one
+  after the other (NLOOP, EOP, NREG, REGS0 of the first, then of the second), not field by field.
 - **A structure read as one word**: sceGszbufaddr tests `(*(u_long *)gp & 0x0000ffff0000ffff) == 1`
   (interlace mode 1 and field mode 0 of sceGsGParam in one compare).
 
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
-  in the original, and this tree has none: libgraph's sceGsResetPath, sceGsSetDefClear and
+  in the original, and this tree has none: libgraph's sceGsResetPath, sceGsSyncPath,
+  sceGsSetDefDrawEnv, sceGsSetDefDrawEnv2, sceGsSetDefClear (each ends with a `sync`) and
   _GetGsDxDyOffset; libvu0 (`sceVu0*`); libkernl's syscall stubs (`klib.s`); DNAS
   (`_sce_dnas2_symbol*`, obfuscated).
 
@@ -53,7 +60,7 @@ Do not use leaked SDK material.
 |---|---|---|
 | `libpkt_gif.c` | libpkt (GIF packets) | 12/12 |
 | `waitdma.c` | libdma | 19/19 |
-| `libgraph.c` | libgraph | 7/16 (2 drafts; 3 are asm) |
+| `libgraph.c` | libgraph | 8/16 (2 drafts; 6 are asm) |
 | `getromname.c` | libscf | 1 |
 | `sceFsIobSemaMK.c` | libfs | 1 |
 | `set_sreg.c` | libsif | 2 |

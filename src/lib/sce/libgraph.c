@@ -4,6 +4,7 @@ typedef unsigned char u_char;
 typedef unsigned short u_short;
 typedef unsigned int u_int;
 typedef unsigned long u_long;
+typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 #define GS_CSR  (*(volatile u_long *)0x12001000)
 
@@ -31,9 +32,19 @@ extern void _GetGsDxDyOffset(int omode, int *dx, int *dy, int *dw, int *dh);
 
 /* the privileged display registers as a display environment keeps them */
 typedef struct {
+    u_long FBP : 9;
+    u_long FBW : 6;
+    u_long PSM : 5;
+    u_long p0 : 12;
+    u_long DBX : 11;
+    u_long DBY : 11;
+    u_long p1 : 10;
+} tGS_DISPFB;
+
+typedef struct {
     u_long pmode;       /* 0x00 */
     u_long smode2;      /* 0x08 */
-    u_long dispfb;      /* 0x10 */
+    tGS_DISPFB dispfb;  /* 0x10 */
     u_long display;     /* 0x18 */
     u_long bgcolor;     /* 0x20 */
 } sceGsDispEnv;
@@ -151,7 +162,7 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
     else
         smode2 = 1;
     disp->smode2 = smode2;
-    disp->dispfb = ((u_long)(psm & 0xf) << 15) | ((u_long)(((w + 63) >> 6) & 0x3f) << 9);
+    *(u_long *)&disp->dispfb = ((u_long)(psm & 0xf) << 15) | ((u_long)(((w + 63) >> 6) & 0x3f) << 9);
     if (omode == 2) {
         if (inter == 1) {
             magh = (w + 2559) / w;
@@ -189,13 +200,13 @@ void sceGsPutDispEnv(sceGsDispEnv *disp)
 
     if (gp->sceGsVersion == 1) {
         GS_PMODE = disp->pmode;
-        GS_DISPFB1 = disp->dispfb;
+        GS_DISPFB1 = *(u_long *)&disp->dispfb;
         GS_DISPLAY1 = disp->display;
         GS_EXTDATA = disp->bgcolor;
     } else {
         GS_PMODE = disp->pmode;
         GS_SMODE2 = disp->smode2;
-        GS_DISPFB2 = disp->dispfb;
+        GS_DISPFB2 = *(u_long *)&disp->dispfb;
         GS_DISPLAY2 = disp->display;
         GS_BGCOLOR = disp->bgcolor;
     }
@@ -244,7 +255,8 @@ typedef struct {
     u_long PRIM : 11;
     u_long FLG : 2;
     u_long NREG : 4;
-    u_long REGS;
+    u_long REGS0 : 4;
+    u_long REGS1 : 60;
 } sceGifTag;
 
 #define D2_CHCR (*(volatile u_int *)0x1000A000)
@@ -273,12 +285,80 @@ int sceGsPutDrawEnv(sceGifTag *giftag)
 
 /* a double buffer with drawing contexts: two display environments, then per buffer a GIF tag and its registers */
 typedef struct {
+    u_long FBP : 9;
+    u_long p0 : 7;
+    u_long FBW : 6;
+    u_long p1 : 2;
+    u_long PSM : 6;
+    u_long p2 : 2;
+    u_long FBMSK : 32;
+} sceGsFrame;
+
+/* the register settings of a drawing context (16 registers and their addresses) and of a clear (12) */
+typedef struct {
+    sceGsFrame frame;
+    u_long rest[15];
+} sceGsDrawEnv;
+
+typedef struct {
+    u_long regs[12];
+} sceGsClear;
+
+typedef struct {
     sceGsDispEnv disp[2];       /* 0x000 */
     sceGifTag giftag0;          /* 0x050 */
-    u_long draw0[44];           /* 0x060 */
+    sceGsDrawEnv draw01;        /* 0x060 */
+    sceGsDrawEnv draw02;        /* 0x0E0 */
+    sceGsClear clear0;          /* 0x160 */
     sceGifTag giftag1;          /* 0x1C0 */
-    u_long draw1[44];           /* 0x1D0 */
+    sceGsDrawEnv draw11;        /* 0x1D0 */
+    sceGsDrawEnv draw12;        /* 0x250 */
+    sceGsClear clear1;          /* 0x2D0 */
 } sceGsDBuffDc;
+
+extern int sceGsSetDefDrawEnv(sceGsDrawEnv *draw, short psm, short w, short h, short ztest, short zpsm);
+extern int sceGsSetDefDrawEnv2(sceGsDrawEnv *draw, short psm, short w, short h, short ztest, short zpsm);
+extern int sceGsSetDefClear(sceGsClear *cp, short ztest, short x, short y, short w, short h,
+                            u_char r, u_char g, u_char b, u_char a, u_int z);
+void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy);
+
+/* both buffers of a double buffer with two drawing contexts each, the second buffer right after the first */
+void sceGsSetDefDBuffDc(sceGsDBuffDc *db, short psm, short w, short h, short ztest, short zpsm, short clear)
+{
+    sceGsGParam *gp;
+    int fbp;
+    short half;
+
+    gp = sceGsGetGParam();
+    sceGsSetDefDispEnv(&db->disp[0], psm, w, h, 0, 0);
+    sceGsSetDefDispEnv(&db->disp[1], psm, w, h, 0, 0);
+    sceGsSetDefDrawEnv(&db->draw01, psm, w, h, ztest, zpsm);
+    sceGsSetDefDrawEnv2(&db->draw02, psm, w, h, ztest, zpsm);
+    sceGsSetDefDrawEnv(&db->draw11, psm, w, h, ztest, zpsm);
+    sceGsSetDefDrawEnv2(&db->draw12, psm, w, h, ztest, zpsm);
+    if (clear) {
+        sceGsSetDefClear(&db->clear0, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
+        sceGsSetDefClear(&db->clear1, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
+    }
+    *(u_long128 *)&db->giftag0 = 0;
+    *(u_long128 *)&db->giftag1 = 0;
+    db->giftag0.NLOOP = clear ? 22 : 16;
+    db->giftag0.EOP = 1;
+    db->giftag0.NREG = 1;
+    db->giftag0.REGS0 = 0xe;
+    db->giftag1.NLOOP = clear ? 22 : 16;
+    db->giftag1.EOP = 1;
+    db->giftag1.NREG = 1;
+    db->giftag1.REGS0 = 0xe;
+    fbp = sceGszbufaddr(psm, w, h);
+    if ((*(u_long *)gp & 0x0000ffff0000ffff) == 0x0000000100000001 || gp->sceGsInterMode == 0) {
+        half = fbp >> 1;
+        db->disp[1].dispfb.FBP = half;
+        db->draw01.frame.FBP = fbp >> 1;
+        db->draw02.frame.FBP = fbp >> 1;
+    }
+}
+
 
 int sceGsSwapDBuffDc(sceGsDBuffDc *db, int id)
 {
