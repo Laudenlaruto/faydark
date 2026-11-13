@@ -3205,3 +3205,5 @@ RotateHPR__10VIMatrix44RC7VIVect3             src/engine/vimatrix44.cpp
 SubMatrixBlendAccum__C10VIMatrix44RC7VIVect3fR7VIVect3 src/engine/vimatrix44.cpp
 ConvertToEulerXYZ__C10VIMatrix44R7VIVect3     src/engine/vimatrix44.cpp
 ConvertToEulerZXY__C10VIMatrix44R7VIVect3     src/engine/vimatrix44.cpp
+Transform__10VIMatrix44RC7VIVect3fT1          src/engine/vimatrix44.cpp
+Transform__10VIMatrix44RC7VIVect3N21          src/engine/vimatrix44.cpp

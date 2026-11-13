@@ -217,6 +217,10 @@ public:
     void RotateHPR(const VIVect3 &hpr);
     void SubMatrixBlendAccum(const VIVect3 &v, float f, VIVect3 &out) const;
     void ConvertToEulerZXY(VIVect3 &e) const;
+    void Transform(const VIVect3 &hpr, float s, const VIVect3 &t);
+    void Transform(const VIVect3 &hpr, const VIVect3 &s, const VIVect3 &t);
+    void Transform(const VIQuat &q, float s, const VIVect3 &t);
+    void Transform(const VIQuat &q, const VIVect3 &s, const VIVect3 &t);
     void ConvertToEulerXYZ(VIVect3 &e) const;
 };
 
