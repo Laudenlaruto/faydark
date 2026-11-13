@@ -321,6 +321,109 @@ extern ParticleDef waveTrail;
 // The next random fraction in [0, 1) from the object's own generator.
 #define OBJ_RAND01() (seed = seed * 0x19660D + 0x3C6EF35F, (float)(int)(seed >> 16) * (1.0f / 65536.0f))
 
+void matRot(Matrix33 *m, int axis, short angle);
+extern ParticleDef waveMainParticle;
+extern ParticleDef waveMainAlternate;
+extern ParticleDef waveRandomFoam;
+extern float D_0047FE38, D_0047FE3C, D_0047FE40;    // random spread, offset and length of the wave's direction
+extern float D_0047FE44;                            // spread of the crest particles
+extern float D_0047FE48, D_0047FE4C, D_0047FE50;    // crest lift, its vertical spread, the ripple strength
+
+#ifdef NONMATCHING
+// 315/468 aligned, 56 bytes smaller than retail (0x718 against 0x750): retail keeps the loop angle in memory (its own
+// call to matRot takes a constant built with lui/sra), holds 5/34/36 in f26/f25/f24 across the loop, has the zero of
+// vel.z in a register (f23, loaded from the stack slot) and walks p through two address registers (s7, fp). The
+// flags test is nested ifs because retail does not merge the 0x20 and 1 masks. One wavelet crest: turns the wave's direction by the current angle, pushes
+// the creatures in front of it, then walks the full circle in steps of 0x2BB2 spraying trail particles below the water
+// line and crest particles above it; every 32 frames it ripples the water.
+void WaveMaker::doWavelet(Point3 *at, Matrix33 *m, int phase)
+{
+    Point3 vel, pos, p;
+    Point3 dir;
+    Point3 loc;
+    Point3 fwd;
+    loc.x = 0.0f;
+    loc.y = ((OBJ_RAND01() * D_0047FE38) + D_0047FE3C) * -15.0f;
+    loc.z = 0.0f;
+    fwd.x = 0.0f;
+    fwd.y = D_0047FE40;
+    fwd.z = 0.0f;
+    matTransform(&dir, m, &fwd);
+    matRot(m, 0, f754);
+    if (!((frameNm + phase) & 0xF)) {
+        Point3 lo, hi;
+        GameObject *found[64];
+        lo.x = at->x - 12.0f;
+        lo.y = at->y - 12.0f;
+        lo.z = at->z - 60.0f;
+        hi.x = lo.x;
+        hi.y = at->y + 12.0f;
+        hi.z = at->z + 10.0f;
+        objectFindInBox(lo, hi, found, 0x40);
+        for (int i = 0; found[i]; i++) {
+            GameObject *o = found[i];
+            if (o->flags & 0x20) {
+                if (!(o->flags & 1)) {
+                    if (at->z - o->pos.z > 12.0f) {
+                        Creature *c = (Creature *)o;
+                        c->slideSpeed = 82.0f;
+                        c->hurtDir = iatan2(dir.y + (OBJ_RAND01() - 0.5f) * 0.25f,
+                                            dir.x + (OBJ_RAND01() - 0.5f) * 0.25f);
+                    }
+                }
+            }
+        }
+    }
+    vel.z = 0.0f;
+    for (int a = 0; a <= 0xFFFF; a += 0x2BB2) {
+        matTransform(&p, m, &loc);
+        Point3 q;
+        q.x = p.x + at->x;
+        q.y = p.y + at->y;
+        q.z = p.z + at->z;
+        p = q;
+        if (p.z < f760) {
+            vel.x = (OBJ_RAND01() - 0.5f) * 5.0f;
+            vel.y = (OBJ_RAND01() - 0.5f) * 5.0f;
+            pos.x = p.x - dir.x * 34.0f + (OBJ_RAND01() - 0.5f) * 36.0f;
+            pos.y = p.y - dir.y * 34.0f + (OBJ_RAND01() - 0.5f) * 36.0f;
+            pos.z = f760;
+            P_AddParticle(&waveTrail, &pos, &vel, 0.0f);
+        } else if ((seed = seed * 0x19660D + 0x3C6EF35F, (seed >> 16) & 1)) {
+            Point3 up, w;
+            up.x = vel.z;
+            up.y = vel.z;
+            up.z = (float)-f756 * 15.0f * D_0047FE48;
+            matTransform(&w, m, &up);
+            w.x = w.x + dir.x + (OBJ_RAND01() - 0.5f) * D_0047FE44;
+            w.y = w.y + dir.y + (OBJ_RAND01() - 0.5f) * D_0047FE44;
+            w.z = w.z + dir.z + (OBJ_RAND01() - 0.5f) * D_0047FE44 * D_0047FE4C;
+            if (w.z < -2.0f)
+                w.z = -2.0f;
+            seed = seed * 0x19660D + 0x3C6EF35F;
+            if ((seed >> 16) & 0xFF)
+                P_AddParticle(&waveMainParticle, &p, &w, 0.0f);
+            else
+                P_AddParticle(&waveMainAlternate, &p, &w, 0.0f);
+            seed = seed * 0x19660D + 0x3C6EF35F;
+            if (!((seed >> 16) & 0x1FF)) {
+                w.x = dir.x;
+                w.y = dir.z;
+                w.z = OBJ_RAND01() * 10.0f + 2.0f;
+                P_AddParticle(&waveRandomFoam, &p, &w, 0.0f);
+            }
+        }
+        matRot(m, 0, 0x2BB2);
+    }
+    if (!((frameNm + phase) & 0x1F)) {
+        pos.x = at->x - dir.x;
+        pos.y = at->y - dir.y;
+        pos.z = at->z - dir.z;
+        worldPerturbWater(world, *at, D_0047FE50, 24.0f);
+    }
+}
+#endif
+
 // A splash of particles where a wavelet bounces off a wall: moving a little at random, around the point.
 void WaveMaker::doWaveletReflection(Point3 *at)
 {

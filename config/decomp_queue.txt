@@ -185,12 +185,12 @@ todo  main/Calculation_of_the_LTP_parameters      5    3960
 todo  main/Decoding_of_the_coded_Log_Area_Ratios    5    4760
 todo  main/dpmul                                  1     648
 todo  main/dpdiv                                  1     320
-todo  main/dpcmp                                  1      80
-todo  main/litodp                                 1     184
-todo  main/dptoli                                 1     160
-todo  main/dptofp                                 1      84
+done  main/dpcmp                                 1      80
+done  main/litodp                                1     184
+done  main/dptoli                                1     160
+done  main/dptofp                                1      84
 todo  main/unk_002FBC74                           0       4
-todo  main/dptoul                                 1     160
+done  main/dptoul                                1     160
 done  main/set_new_handler                        1      24
 todo  main/unk_002FF8BC                           0       4
 todo  main/unk_002FFAF4                           0       4
@@ -199,7 +199,7 @@ done  main/fileno                                1      80
 done  main/fwalk                                 1     152
 todo  main/unk_003011A4                           0       4
 done  main/index                                  1      24
-todo  main/memalign                               1     104
+done  main/memalign                              1     104
 done  main/rewind                                1      56
 done  main/srget                                 1      72
 done  main/user_strerror                          1       8
