@@ -202,6 +202,7 @@ public:
     void RotateX(float a);
     void RotateY(float a);
     void RotateZ(float a);
+    void ConvertTo(VIQuat &q) const;
     void ConvertTo(VIQuat &q, VIVect3 &a, VIVect3 &b) const;
     void ConvertTo(VIQuat &q, float &f, VIVect3 &v) const;
     void ConvertTo(VIVect3 &hpr, VIVect3 &a, VIVect3 &b) const;
@@ -212,6 +213,9 @@ public:
     int Debug();
     void Add(const VIMatrix44 &a, const VIMatrix44 &b);
     void Add(const VIMatrix44 &a, float f);
+    void Mul(const VIMatrix44 &a, float f);
+    void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;
+    void BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const;
     void Rotate(const VIQuat &q);
     void UnitRotate(const VIQuat &q);
     void RotateHPR(const VIVect3 &hpr);
@@ -230,6 +234,8 @@ public:
     float x, y, z, w;
 
     VIQuat() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
+    float &operator[](int i) { return (&x)[i]; }
+    const float &operator[](int i) const { return (&x)[i]; }
     void ConvertTo(VIVect3 &hpr) const;
 };
 

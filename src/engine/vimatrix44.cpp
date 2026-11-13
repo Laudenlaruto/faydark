@@ -249,6 +249,126 @@ void VIMatrix44::Transform(const VIVect3 &hpr, const VIVect3 &s, const VIVect3 &
     row[3][0] = t[0];                          row[3][1] = t[1];           row[3][2] = t[2];                          row[3][3] = 1.0f;
 }
 
+// The rotation as a quaternion (Shoemake's method: from the trace, or from the largest diagonal element).
+void VIMatrix44::ConvertTo(VIQuat &q) const
+{
+    int nxt[3] = { 1, 2, 0 };
+    float tr = row[0][0] + row[1][1] + row[2][2];
+    float s;
+    if (tr > 0.0f) {
+        s = sqrtf(tr + 1.0f);
+        q.w = s * 0.5f;
+        s = 0.5f / s;
+        q.x = (row[1][2] - row[2][1]) * s;
+        q.y = (row[2][0] - row[0][2]) * s;
+        q.z = (row[0][1] - row[1][0]) * s;
+    } else {
+        int i = 0;
+        if (row[1][1] > row[0][0])
+            i = 1;
+        if (row[2][2] > row[i][i])
+            i = 2;
+        int j = nxt[i];
+        int k = nxt[j];
+        s = sqrtf((row[i][i] - (row[j][j] + row[k][k])) + 1.0f);
+        q[i] = s * 0.5f;
+        if (s != 0.0f)
+            s = 0.5f / s;
+        q.w = (row[j][k] - row[k][j]) * s;
+        q[j] = (row[i][j] + row[j][i]) * s;
+        q[k] = (row[i][k] + row[k][i]) * s;
+    }
+}
+
+// The rotation as a quaternion with the uniform scale (row 0's length) and the translation.
+void VIMatrix44::ConvertTo(VIQuat &q, float &scale, VIVect3 &t) const
+{
+    int nxt[3] = { 1, 2, 0 };
+    float inv = 1.0f;
+    float s;
+
+    t[0] = row[3][0];
+    t[1] = row[3][1];
+    t[2] = row[3][2];
+    scale = row[0][0] * row[0][0] + row[0][1] * row[0][1] + row[0][2] * row[0][2];
+    if (scale > 0.0f) {
+        scale = scale * (1.0f / sqrtf(scale));
+        inv = 1.0f / scale;
+    }
+    float tr = (row[0][0] + row[1][1] + row[2][2]) * inv;
+    if (tr > 0.0f) {
+        s = sqrtf(tr + 1.0f);
+        q.w = s * 0.5f;
+        s = 0.5f / s;
+        q.x = (row[1][2] - row[2][1]) * s * inv;
+        q.y = (row[2][0] - row[0][2]) * s * inv;
+        q.z = (row[0][1] - row[1][0]) * s * inv;
+    } else {
+        int i = 0;
+        if (row[1][1] > row[0][0])
+            i = 1;
+        if (row[2][2] > row[i][i])
+            i = 2;
+        int j = nxt[i];
+        int k = nxt[j];
+        s = sqrtf((row[i][i] - (row[j][j] + row[k][k])) * inv + 1.0f);
+        q[i] = s * 0.5f;
+        if (s != 0.0f)
+            s = 0.5f / s;
+        q.w = (row[j][k] - row[k][j]) * s * inv;
+        q[j] = (row[i][j] + row[j][i]) * s * inv;
+        q[k] = (row[i][k] + row[k][i]) * s * inv;
+    }
+}
+
+#ifdef NONMATCHING
+// 86/189, 12 bytes over: the per-row scales and the conversion are retail's; the loop and the order of the
+// scaled products differ.
+// The rotation as a quaternion with the scale of each axis (each row's length) and the translation.
+void VIMatrix44::ConvertTo(VIQuat &q, VIVect3 &scale, VIVect3 &t) const
+{
+    int nxt[3] = { 1, 2, 0 };
+    VIVect3 inv;
+    float s;
+
+    t[0] = row[3][0];
+    t[1] = row[3][1];
+    t[2] = row[3][2];
+    inv.Set(1.0f, 1.0f, 1.0f);
+    for (int n = 0; n < 3; n++) {
+        scale[n] = row[n][0] * row[n][0] + row[n][1] * row[n][1] + row[n][2] * row[n][2];
+        if (scale[n] > 0.0f) {
+            scale[n] = scale[n] * (1.0f / sqrtf(scale[n]));
+            inv[n] = 1.0f / scale[n];
+        }
+    }
+    float tr = row[0][0] * inv[0] + row[1][1] * inv[1] + row[2][2] * inv[2];
+    if (tr > 0.0f) {
+        s = sqrtf(tr + 1.0f);
+        q.w = s * 0.5f;
+        s = 0.5f / s;
+        q.x = (row[1][2] * inv[1] - row[2][1] * inv[2]) * s;
+        q.y = (row[2][0] * inv[2] - row[0][2] * inv[0]) * s;
+        q.z = (row[0][1] * inv[0] - row[1][0] * inv[1]) * s;
+    } else {
+        int i = 0;
+        if (row[1][1] * inv[1] > row[0][0] * inv[0])
+            i = 1;
+        if (row[2][2] * inv[2] > row[i][i] * inv[i])
+            i = 2;
+        int j = nxt[i];
+        int k = nxt[j];
+        s = sqrtf((row[i][i] * inv[i] - (row[j][j] * inv[j] + row[k][k] * inv[k])) + 1.0f);
+        q[i] = s * 0.5f;
+        if (s != 0.0f)
+            s = 0.5f / s;
+        q.w = (row[j][k] * inv[j] - row[k][j] * inv[k]) * s;
+        q[j] = (row[i][j] * inv[i] + row[j][i] * inv[j]) * s;
+        q[k] = (row[i][k] * inv[i] + row[k][i] * inv[k]) * s;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Transform(VIQuat, float, VIVect3) 49/60 and Transform(VIQuat, VIVect3, VIVect3) 52/75, same sizes: the
 // quaternion products as UnitRotate's, and the same store-order difference.
@@ -311,5 +431,43 @@ void VIMatrix44::Rotate(const VIQuat &q)
     row[1][0] = xy - wz;          row[1][1] = 1.0f - (xx + zz); row[1][2] = yz + wx;          row[1][3] = 0.0f;
     row[2][0] = xz + wy;          row[2][1] = yz - wx;          row[2][2] = 1.0f - (xx + yy); row[2][3] = 0.0f;
     row[3][0] = 0.0f;             row[3][1] = 0.0f;             row[3][2] = 0.0f;             row[3][3] = 1.0f;
+}
+#endif
+
+#ifdef NONMATCHING
+// VU0 macro code in retail (lqc2, vmulx, vadd, sqc2: a row times a scalar added into a quadword, through inline
+// asm in the original); this tree has no inline asm, so these stay assembly. What they compute:
+void VIMatrix44::Mul(const VIMatrix44 &a, float f)
+{
+    for (int i = 0; i < 4; i++) {
+        row[i].x = a.row[i].x * f;
+        row[i].y = a.row[i].y * f;
+        row[i].z = a.row[i].z * f;
+        row[i].w = a.row[i].w * f;
+    }
+}
+
+// out += v * this, scaled by f
+void VIMatrix44::BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const
+{
+    for (int i = 0; i < 4; i++) {
+        float s = v[i] * f;
+        out.x += row[i].x * s;
+        out.y += row[i].y * s;
+        out.z += row[i].z * s;
+        out.w += row[i].w * s;
+    }
+}
+
+// out += (v, 1) * this, scaled by f
+void VIMatrix44::BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const
+{
+    for (int i = 0; i < 4; i++) {
+        float s = (i < 3 ? v[i] : 1.0f) * f;
+        out.x += row[i].x * s;
+        out.y += row[i].y * s;
+        out.z += row[i].z * s;
+        out.w += row[i].w * s;
+    }
 }
 #endif
