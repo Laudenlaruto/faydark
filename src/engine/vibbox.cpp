@@ -1,29 +1,21 @@
 // srs/VIBBox: the Snowblind engine's axis-aligned bounding box.
 #include "vimath.h"
 
-#ifdef NONMATCHING
-// 1/40, 0x13c vs 0xa0: retail computes each corner in registers with one store per component; ours keeps the
-// operator temporaries in memory. The expression shape (temporaries, a member Scale helper?) is not found yet.
 // Scales the box about the sum of its corners (as retail computes it: min + max, not the centre).
 void VIBBox::Scale(float s)
 {
     VIVect3 c = min + max;
-    min = (min - c) * s + c;
-    max = (max - c) * s + c;
+    min.ScaleAbout(c, s);
+    max.ScaleAbout(c, s);
 }
-#endif
 
 #ifdef NONMATCHING
 // 51/56, same size: only the order of the first loads differs (retail loads min.z before max.x).
 void VIBBox::Scale(const VIVect3 &s)
 {
     VIVect3 c = min + max;
-    min -= c;
-    min *= s;
-    min += c;
-    max -= c;
-    max *= s;
-    max += c;
+    min.ScaleAbout(c, s);
+    max.ScaleAbout(c, s);
 }
 #endif
 

@@ -3138,3 +3138,13 @@ HPR__C7VIVect3PfN21                           src/engine/vivect3.cpp
 RayIntersection__C7VIPlaneRC7VIVect3T1RfR7VIVect3 src/engine/viplane.cpp
 LineIntersection__C7VIPlaneRC7VIVect3T1RfR7VIVect3 src/engine/viplane.cpp
 __as__7VIPlaneRC8VIPlaneD                     src/engine/viplane.cpp
+Scale__7VIBRectf                              src/engine/vibrect.cpp
+Union__7VIBRectRC7VIBRect                     src/engine/vibrect.cpp
+Union__7VIBRectRC7VIBRectT1                   src/engine/vibrect.cpp
+Contains__C7VIBRectRC7VIVect2                 src/engine/vibrect.cpp
+Intersects__C7VIBRectRC7VIBRect               src/engine/vibrect.cpp
+Store__C7VIBRectP7VIVect2                     src/engine/vibrect.cpp
+Bound__7VIBRectiRC7VIVect2                    src/engine/vibrect.cpp
+Size__7VIBRect                                src/engine/vibrect.cpp
+Center__C7VIBRect                             src/engine/vibrect.cpp
+Scale__6VIBBoxf                               src/engine/vibbox.cpp

@@ -24,12 +24,24 @@ not the original build).
   `min.x > b.max.x` in Intersects; a test written `if (a && b && ...) return 1; return 0;` or
   `if (a || b ...) return 0; return 1;` decides the branch layout: try both.
 - Leftover 16-byte frames in leaf functions (VIBBox::Scale) come from inlined operator temporaries.
+- **VIVect3's default constructor zeroes** (retail stores zeros into a default-constructed local before
+  assigning it: VIPlane::operator()), and it has a cross product (`^`), `*=`, `Set`.
+- **Small inline vector methods are real**: `min.ScaleAbout(c, s)` (VIBBox/VIBRect::Scale) works on the
+  vector through a pointer, which loads both components before storing either; the same arithmetic written
+  out in the caller interleaves them.
+- **The degenerate case comes last**: `if (denom != 0) { ...; return 1; } t = 0; ...; return 0;`
+  (VIPlane::RayIntersection, LineIntersection).
+- A `?:` folds into `min.s`/`max.s` unless an operand is an `operator[]` call (`d[i] < t ? t : d[i]` branches).
+- Retail's own bugs stay: VIBRect::Store never reads max.y.
 
 ## Units
 
 | Unit | File | Functions |
 |---|---|---|
-| `srs/VIBBox` | `vibbox.cpp` | 8/20 listed; Scale x2 and Intersect are drafts, 9 not written yet |
+| `srs/VIVect3` | `vivect3.cpp` | 7/7 |
+| `srs/VIBBox` | `vibbox.cpp` | 12/20; Transform x2 wait for VIMatrix44 |
+| `srs/VIPlane` | `viplane.cpp` | 3/5 |
+| `srs/VIBRect` | `vibrect.cpp` | 9/13; Transform waits for VIMatrix33 |
 
 The engine's core units are queued for the agent in config/decomp_queue.txt (vectors, boxes, planes,
 rects, lists, quaternions, matrices, strings) ahead of the classes that use them.

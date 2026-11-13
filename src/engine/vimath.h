@@ -37,6 +37,15 @@ public:
     // cross product
     VIVect3 operator^(const VIVect3 &v) const { return VIVect3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
 
+    // (v - c) * s + c: scaled about c
+    void ScaleAbout(const VIVect3 &c, float s)
+    {
+        x = (x - c.x) * s + c.x;
+        y = (y - c.y) * s + c.y;
+        z = (z - c.z) * s + c.z;
+    }
+    void ScaleAbout(const VIVect3 &c, const VIVect3 &s) { *this -= c; *this *= s; *this += c; }
+
     float Magnitude() const;
     int Normalize();
     float NormalizeMagn();
@@ -47,6 +56,58 @@ public:
     // componentwise minimum / maximum with v
     void Min(const VIVect3 &v) { x = v.x < x ? v.x : x; y = v.y < y ? v.y : y; z = v.z < z ? v.z : z; }
     void Max(const VIVect3 &v) { x = x > v.x ? x : v.x; y = y > v.y ? y : v.y; z = z > v.z ? z : v.z; }
+};
+
+// 2-D float vector (the same conventions as VIVect3).
+class VIVect2 {
+public:
+    float x, y;
+
+    VIVect2() { x = 0.0f; y = 0.0f; }
+    VIVect2(float ax, float ay) { x = ax; y = ay; }
+    VIVect2 &operator=(const VIVect2 &v) { x = v.x; y = v.y; return *this; }
+    void Set(float ax, float ay) { x = ax; y = ay; }
+
+    float &operator[](int i) { return (&x)[i]; }
+    const float &operator[](int i) const { return (&x)[i]; }
+
+    VIVect2 operator+(const VIVect2 &v) const { return VIVect2(x + v.x, y + v.y); }
+    VIVect2 operator-(const VIVect2 &v) const { return VIVect2(x - v.x, y - v.y); }
+    VIVect2 operator*(float s) const { return VIVect2(x * s, y * s); }
+    VIVect2 &operator+=(const VIVect2 &v) { x += v.x; y += v.y; return *this; }
+    VIVect2 &operator-=(const VIVect2 &v) { x -= v.x; y -= v.y; return *this; }
+    VIVect2 &operator*=(const VIVect2 &v) { x *= v.x; y *= v.y; return *this; }
+    VIVect2 &operator*=(float s) { x *= s; y *= s; return *this; }
+
+    // (v - c) * s + c: scaled about c
+    void ScaleAbout(const VIVect2 &c, float s) { x = (x - c.x) * s + c.x; y = (y - c.y) * s + c.y; }
+    void ScaleAbout(const VIVect2 &c, const VIVect2 &s) { *this -= c; *this *= s; *this += c; }
+
+    void Min(const VIVect2 &v) { x = v.x < x ? v.x : x; y = v.y < y ? v.y : y; }
+    void Max(const VIVect2 &v) { x = x > v.x ? x : v.x; y = y > v.y ? y : v.y; }
+};
+
+class VIMatrix33;
+
+// A 2-D axis-aligned rectangle: min corner, max corner.
+class VIBRect {
+public:
+    VIVect2 min;    // 0x00
+    VIVect2 max;    // 0x08
+
+    void Scale(float s);
+    void Scale(const VIVect2 &s);
+    void Union(const VIBRect &b);
+    void Union(const VIBRect &a, const VIBRect &b);
+    int Intersect(const VIBRect &a, const VIBRect &b);
+    int Contains(const VIVect2 &p) const;
+    int Intersects(const VIBRect &b) const;
+    int Store(VIVect2 *corners) const;
+    void Transform(const VIMatrix33 &m, VIVect2 *corners) const;
+    float DistanceSquared(const VIVect2 &p) const;
+    void Bound(int first, const VIVect2 &p);
+    VIVect2 Size();
+    VIVect2 Center() const;
 };
 
 // Double-precision vector.
