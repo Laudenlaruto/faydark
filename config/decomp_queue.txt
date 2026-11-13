@@ -56,7 +56,7 @@ wip   srs/VIBBox                                 20    6332
 partial srs/VIPlane                                 5    1052
 partial srs/VIRect                                 13    1316
 wip   srs/VIBRect                                13    1836
-todo  srs/VILList                                20    1180
+partial srs/VILList                                20    1180
 todo  srs/VIFrustum                               9    1400
 todo  srs/VICollRay                               9    1856
 todo  srs/VIQuat                                 13    2428
