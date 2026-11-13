@@ -63,6 +63,12 @@ Do not use leaked SDK material.
 - tools for store order: when only the order of a run of stores differs, try moving the statements one
   at a time; sceSifInitRpc and sceSifMInitRpc matched with `pid = 1` moved after the other fields.
 
+- **A C function at the end of a run loses retail's alignment padding.** sceMtapGetModVersion matches
+  (tools/match.py), but the kernel stubs after it start on a 64-byte boundary and the 24 bytes of padding
+  belong to its asm; listed in config/decompiled.txt, everything after it moves. It stays unlisted.
+- **Debug output compiled out**: libmtap's DPRINT is an empty variadic function (its prologue still
+  spills the argument registers).
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -95,6 +101,7 @@ Do not use leaked SDK material.
 | `iopreset.c` | libkernl (IOP reset) | 2/4 (2 drafts) |
 | `rebootnotify.c` | libkernl (reboot handlers) | 3/5 (2 are asm: $gp) |
 | `sifmrpc.c` | libkernl (multi-thread RPC) | 7/10 (sceSifMUnBindRpc is a draft; 2 are asm: $gp) |
+| `libmtap.c` | libmtap | 6/7 (sceMtapGetModVersion matches but stays asm: see below) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 

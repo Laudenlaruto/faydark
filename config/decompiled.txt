@@ -3303,3 +3303,9 @@ _sceRpcGetPacket_002E4700                     src/lib/sce/sifmrpc.c
 _sceRpcFreePacket_002E47A8                    src/lib/sce/sifmrpc.c
 sceSifMBindRpc                                src/lib/sce/sifmrpc.c
 sceSifMBindRpcParam                           src/lib/sce/sifmrpc.c
+DPRINT                                        src/lib/sce/libmtap.c
+sceMtapInit                                   src/lib/sce/libmtap.c
+sceMtapPortOpen                               src/lib/sce/libmtap.c
+sceMtapPortClose                              src/lib/sce/libmtap.c
+sceMtapGetConnection                          src/lib/sce/libmtap.c
+sceMtapChangeThreadPriority                   src/lib/sce/libmtap.c
