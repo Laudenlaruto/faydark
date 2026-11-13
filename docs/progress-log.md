@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-13: first drafts in main/Prop (no new matches)
+- `ninja` first failed with a stale build.ninja (`src/lib/gcc-20001003/gcc/_eh.c` missing, the file lives in `ee/`):
+  `configure.py --split` fixes it; the build then matched retail.
+- All n8n candidates were already in config/decompiled.txt. main/GameObject stays `wip` (monster clones blocked behind
+  Creature::clone, see the earlier entries); its `Gold::Gold(Point3, char **)` draft in prop.cpp is still disabled.
+- main/Prop: the `todo` functions had no source at all. Added NONMATCHING drafts: `WaveMaker::doWavelet` (315/468
+  aligned; retail keeps the loop angle in memory and the constants 5/34/36 in f26..f24, we don't) and
+  `WaveMaker::WaveMaker(Point3, short, char **)` (117/369, 156 bytes short: retail's cross product / rsqrt-normalise are
+  probably inline helpers). New shared declarations: `GameLine`/`GameLinePoint` (gameobject.h; `WaveMaker::f764` is a
+  `GameLine *`), `WaveMaker::doWavelet`. WaveEntry is a Matrix33 row set (side, -normal, up).
+- Not started: `MissileWeapon::msg_collision` needs Player/Skeleton/AutoContainer class declarations and the global
+  `skills` array (no header has them); `ParticleMorphEffect::msg_run` keeps the LCG constants in stack slots.
+- Fixed 7 stale labels in config/decomp_queue.txt (`tools/unit.py --queue` now consistent).
+
 ## 2026-11-11 (second scheduled run): megatileInstInit integrated, near misses re-measured
 - `ninja` first failed with a stale build.ninja (`src/lib/libm/acos.c` missing): `configure.py --split` fixes it.
 - Integrated `megatileInstInit` (src/main/megatileinst.cpp). The n8n candidate read two uninitialized locals and was
