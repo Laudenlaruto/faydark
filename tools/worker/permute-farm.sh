@@ -11,6 +11,12 @@ LOCK="$ROOT/build/.farm.lock"
 [ -e build/.farm.pause ] && exit 0
 if [ -e build/.agent.lock ] && kill -0 "$(cat build/.agent.lock)" 2>/dev/null; then exit 0; fi
 if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
+# The agent's next tick would start a run: leave it the machine. A round takes minutes to get going (ranking
+# the drafts) and holds the farm lock meanwhile, so checking only inside the round starved the agent: every
+# agent tick found the lock held, every farm tick started a round that then stopped for the agent.
+if python3 -c 'import sys; sys.path[:0] = ["tools/worker", "tools"]; import permute_farm as p; sys.exit(0 if p.agent_could_start() else 1)' 2>/dev/null; then
+  exit 0
+fi
 # someone (you, or an agent's leftovers) has uncommitted work in the tree: stay out of it
 [ -n "$(git status --porcelain -- src config)" ] && exit 0
 echo $$ > "$LOCK"
