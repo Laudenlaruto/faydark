@@ -3506,3 +3506,4 @@ sceSdTransToIOP                               src/lib/sce/libsdr.c
 sceSdRemoteCallbackQuit                       src/lib/sce/libsdr.c
 _sdrCBThread                                  src/lib/sce/libsdr.c
 frameNumWrappedPS__FP14ParticleSystem         src/main/particledef.cpp
+rayHit__FP6Point3N30                          src/main/evalhermite3d.cpp
