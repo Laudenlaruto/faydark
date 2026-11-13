@@ -3201,3 +3201,7 @@ Debug__10VIMatrix44                           src/engine/vimatrix44.cpp
 Add__10VIMatrix44RC10VIMatrix44T1             src/engine/vimatrix44.cpp
 Add__10VIMatrix44RC10VIMatrix44f              src/engine/vimatrix44.cpp
 StoreTranspose__C10VIMatrix44Pf               src/engine/vimatrix44.cpp
+RotateHPR__10VIMatrix44RC7VIVect3             src/engine/vimatrix44.cpp
+SubMatrixBlendAccum__C10VIMatrix44RC7VIVect3fR7VIVect3 src/engine/vimatrix44.cpp
+ConvertToEulerXYZ__C10VIMatrix44R7VIVect3     src/engine/vimatrix44.cpp
+ConvertToEulerZXY__C10VIMatrix44R7VIVect3     src/engine/vimatrix44.cpp

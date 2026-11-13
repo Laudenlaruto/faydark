@@ -163,6 +163,64 @@ void VIMatrix44::StoreTranspose(float *p) const
     *p++ = row[3].w;
 }
 
+// Rotation by heading (y axis), pitch (x) and roll (z).
+void VIMatrix44::RotateHPR(const VIVect3 &hpr)
+{
+    float sh = sinf(hpr[0]), ch = cosf(hpr[0]);
+    float sp = sinf(hpr[1]), cp = cosf(hpr[1]);
+    float sr = sinf(hpr[2]), cr = cosf(hpr[2]);
+    float srsp = sr * sp, crsp = cr * sp;
+
+    row[0][0] = cr * ch + srsp * sh;  row[0][1] = sr * cp; row[0][2] = -cr * sh + srsp * ch; row[0][3] = 0.0f;
+    row[1][0] = -sr * ch + crsp * sh; row[1][1] = cr * cp; row[1][2] = sr * sh + crsp * ch;  row[1][3] = 0.0f;
+    row[2][0] = cp * sh;              row[2][1] = -sp;     row[2][2] = cp * ch;              row[2][3] = 0.0f;
+    row[3][0] = 0.0f;                 row[3][1] = 0.0f;    row[3][2] = 0.0f;                 row[3][3] = 1.0f;
+}
+
+// out += (v rotated by the upper 3x3) * f
+void VIMatrix44::SubMatrixBlendAccum(const VIVect3 &v, float f, VIVect3 &out) const
+{
+    out[0] += row[0][0] * v[0] * f;
+    out[1] += row[0][1] * v[0] * f;
+    out[2] += row[0][2] * v[0] * f;
+    out[0] += row[1][0] * v[1] * f;
+    out[1] += row[1][1] * v[1] * f;
+    out[2] += row[1][2] * v[1] * f;
+    out[0] += row[2][0] * v[2] * f;
+    out[1] += row[2][1] * v[2] * f;
+    out[2] += row[2][2] * v[2] * f;
+}
+
+// Euler angles, Z then X then Y.
+void VIMatrix44::ConvertToEulerZXY(VIVect3 &e) const
+{
+    float cx = sqrtf(row[2][2] * row[2][2] + row[2][0] * row[2][0]);
+    if (cx > 0.0f) {
+        e.z = atan2f(row[0][1], row[1][1]);
+        e.y = atan2f(-row[2][1], cx);
+        e.x = atan2f(row[2][0], row[2][2]);
+    } else {
+        e.z = atan2f(-row[1][0], row[0][0]);
+        e.y = atan2f(-row[2][1], cx);
+        e.x = 0.0f;
+    }
+}
+
+// Euler angles, X then Y then Z.
+void VIMatrix44::ConvertToEulerXYZ(VIVect3 &e) const
+{
+    float cy = sqrtf(row[0][0] * row[0][0] + row[0][1] * row[0][1]);
+    if (cy > 0.0f) {
+        e.z = atan2f(row[1][2], row[2][2]);
+        e.y = atan2f(-row[0][2], cy);
+        e.x = atan2f(row[0][1], row[0][0]);
+    } else {
+        e.z = atan2f(-row[2][1], row[1][1]);
+        e.y = atan2f(-row[0][2], cy);
+        e.x = 0.0f;
+    }
+}
+
 #ifdef NONMATCHING
 // UnitRotate 37/48 and Rotate 50/57, same sizes: the products and the stores are retail's, their order is not
 // (retail stores m[2][1], m[1][0], m[2][0] first).

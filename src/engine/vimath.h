@@ -214,6 +214,10 @@ public:
     void Add(const VIMatrix44 &a, float f);
     void Rotate(const VIQuat &q);
     void UnitRotate(const VIQuat &q);
+    void RotateHPR(const VIVect3 &hpr);
+    void SubMatrixBlendAccum(const VIVect3 &v, float f, VIVect3 &out) const;
+    void ConvertToEulerZXY(VIVect3 &e) const;
+    void ConvertToEulerXYZ(VIVect3 &e) const;
 };
 
 // Quaternion.
