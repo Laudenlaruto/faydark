@@ -33,15 +33,28 @@ not the original build).
   (VIPlane::RayIntersection, LineIntersection).
 - A `?:` folds into `min.s`/`max.s` unless an operand is an `operator[]` call (`d[i] < t ? t : d[i]` branches).
 - Retail's own bugs stay: VIBRect::Store never reads max.y.
+- **`#pragma interface`/`#pragma implementation`**: small methods inline in the header (VILList's Remove,
+  AddTail...) are inlined into the others yet also emitted as global functions in the unit's file.
+- **Matrices index through `operator[]`** (`row[i][j]`, `hpr[i]`): retail keeps the unfolded element
+  pointers in saved registers across calls (RotateHPR, ConvertToEuler*). Per-row work goes through inline
+  VIVect4 methods (`row[i].Add(a.row[i], b.row[i])`).
+- **VU0 code** (lqc2/vmul/sqc2) was inline asm or assembly in the original: those functions stay asm.
+- Unsolved, for the permuter: the store order of the quaternion-to-matrix builders (Rotate, UnitRotate,
+  Transform(VIQuat...)), and the box classes' Intersect and DistanceSquared.
 
 ## Units
 
 | Unit | File | Functions |
 |---|---|---|
 | `srs/VIVect3` | `vivect3.cpp` | 7/7 |
-| `srs/VIBBox` | `vibbox.cpp` | 12/20; Transform x2 wait for VIMatrix44 |
+| `srs/VIBBox` | `vibbox.cpp` | 12/20; Transform x2 (now possible: VIMatrix44 is in) and the segment test to do |
 | `srs/VIPlane` | `viplane.cpp` | 3/5 |
+| `srs/VIRect` | `virect.cpp` | 11/13 |
 | `srs/VIBRect` | `vibrect.cpp` | 9/13; Transform waits for VIMatrix33 |
+| `srs/VILList` | `vililist.cpp` | 17/20 (`#pragma interface`/`implementation`) |
+| `srs/VIFrustum` | `vifrustum.cpp` | 7/9 |
+| `srs/VIMatrix44` | `vimatrix44.cpp` | 26/34; Mul(float) and BlendAccum x2 are VU0 inline asm |
+| `srs/VIMatrix44_2` | — | VU0 assembly (Identity, Zero, Mul, Invert...): stays asm |
 
 The engine's core units are queued for the agent in config/decomp_queue.txt (vectors, boxes, planes,
 rects, lists, quaternions, matrices, strings) ahead of the classes that use them.
