@@ -3128,3 +3128,10 @@ Bound__6VIBBoxiRC7VIVect3                     src/engine/vibbox.cpp
 Store__C6VIBBoxP7VIVect3                      src/engine/vibbox.cpp
 StoreOutward__C6VIBBoxP7VIPlane               src/engine/vibbox.cpp
 StoreInward__C6VIBBoxP7VIPlane                src/engine/vibbox.cpp
+__as__7VIVect3RC8VIVect3D                     src/engine/vivect3.cpp
+Magnitude__C7VIVect3                          src/engine/vivect3.cpp
+Normalize__7VIVect3                           src/engine/vivect3.cpp
+NormalizeMagn__7VIVect3                       src/engine/vivect3.cpp
+Distance__C7VIVect3RC7VIVect3                 src/engine/vivect3.cpp
+HPR__7VIVect3fff                              src/engine/vivect3.cpp
+HPR__C7VIVect3PfN21                           src/engine/vivect3.cpp
