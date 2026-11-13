@@ -925,34 +925,29 @@ void animSetToEndFullyBlended(AnimationState *a)
     }
 }
 
-#ifdef NONMATCHING
-// 33/42 aligned, same size: the integers match (one variable for the offset and the index); left: retail has the
-// group's scale in $f0 and the result in $f1 copied to $f0 in the return's delay slot (rasolve: partial, 35/42).
-
-// The volume of an animation sound of a group: the group's scale times a table entry picked around the middle (64)
-// with a random offset of up to `variance` * 2 below it, clamped to 0..1.
-float animGetVolumeScale(int group, int variance)
-{
+// Matched by the permuter farm (11 changed lines from the draft).
+float animGetVolumeScale(int group, int variance) {
     int range = variance * 2;
     int offset = 0;
+    float new_var;
     if (variance > 0) {
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-        offset = (int)(eRandState >> 16) % (range + 1) - range;
+        offset = (int) (eRandState >> 16) % (range + 1) - range;
     }
     offset += 64;
-    if (offset < 0)
-        offset = 0;
-    if (offset >= 128)
-        offset = 127;
+    if (offset < 0) offset = 0;
+    if (offset >= 128) offset = 127;
     float scale = groupVolumeScale[group];
-    float v = pitchTab[offset] * scale;
-    if (v < 0.0f)
+    float v = (v = pitchTab[offset]) * scale;
+    if ((new_var = v) < 0.0f) {
         v = 0.0f;
-    if (v > 1.0f)
+    }
+    if (v > 1.0f) {
         v = 1.0f;
+    }
     return v;
 }
-#endif
+
 
 // Index of the first slot with any of `flags` set, or -1000000000 (no slot).
 int animFindComponentWithFlags(AnimationState *a, int flags)
