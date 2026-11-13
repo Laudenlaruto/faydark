@@ -17,7 +17,7 @@ class VIVect3 {
 public:
     float x, y, z;
 
-    VIVect3() {}
+    VIVect3() { x = 0.0f; y = 0.0f; z = 0.0f; }
     VIVect3(float ax, float ay, float az) { x = ax; y = ay; z = az; }
 
     VIVect3 &operator=(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; return *this; }
@@ -33,6 +33,9 @@ public:
     VIVect3 &operator+=(const VIVect3 &v) { x += v.x; y += v.y; z += v.z; return *this; }
     VIVect3 &operator-=(const VIVect3 &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
     VIVect3 &operator*=(const VIVect3 &v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
+    VIVect3 &operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
+    // cross product
+    VIVect3 operator^(const VIVect3 &v) const { return VIVect3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
 
     float Magnitude() const;
     int Normalize();
@@ -52,11 +55,23 @@ public:
     double x, y, z;
 };
 
+class VIPlaneD {
+public:
+    VIVect3D n;     // 0x00
+    double d;       // 0x18
+};
+
 // A plane: n.p + d = 0.
 class VIPlane {
 public:
     VIVect3 n;      // 0x00
     float d;        // 0x0C
+
+    VIVect3 Project(const VIVect3 &p) const;
+    int RayIntersection(const VIVect3 &org, const VIVect3 &dir, float &t, VIVect3 &out) const;
+    int LineIntersection(const VIVect3 &a, const VIVect3 &b, float &t, VIVect3 &out) const;
+    int operator()(const VIVect3 &a, const VIVect3 &b, const VIVect3 &c);
+    VIPlane &operator=(const VIPlaneD &p);
 };
 
 class VISphere {

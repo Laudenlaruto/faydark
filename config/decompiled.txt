@@ -3135,3 +3135,6 @@ NormalizeMagn__7VIVect3                       src/engine/vivect3.cpp
 Distance__C7VIVect3RC7VIVect3                 src/engine/vivect3.cpp
 HPR__7VIVect3fff                              src/engine/vivect3.cpp
 HPR__C7VIVect3PfN21                           src/engine/vivect3.cpp
+RayIntersection__C7VIPlaneRC7VIVect3T1RfR7VIVect3 src/engine/viplane.cpp
+LineIntersection__C7VIPlaneRC7VIVect3T1RfR7VIVect3 src/engine/viplane.cpp
+__as__7VIPlaneRC8VIPlaneD                     src/engine/viplane.cpp

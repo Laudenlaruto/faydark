@@ -53,7 +53,7 @@ partial main/Generator                             7    1928
 # Snowblind engine core (src/engine/README.md): ee-gcc 2.96 at the game's flags + -mcheck-zero-division; one file per unit in src/engine/
 done  srs/VIVect3                                 7     712
 wip   srs/VIBBox                                 20    6332
-todo  srs/VIPlane                                 5    1052
+partial srs/VIPlane                                 5    1052
 todo  srs/VIRect                                 13    1316
 todo  srs/VIBRect                                13    1836
 todo  srs/VILList                                20    1180
