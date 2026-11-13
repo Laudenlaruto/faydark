@@ -87,6 +87,53 @@ public:
     void Max(const VIVect2 &v) { x = x > v.x ? x : v.x; y = y > v.y ? y : v.y; }
 };
 
+// 2-D integer vector.
+class VIVect2I {
+public:
+    int x, y;
+
+    VIVect2I() { x = 0; y = 0; }
+    VIVect2I(int ax, int ay) { x = ax; y = ay; }
+    VIVect2I &operator=(const VIVect2I &v) { x = v.x; y = v.y; return *this; }
+    void Set(int ax, int ay) { x = ax; y = ay; }
+
+    int &operator[](int i) { return (&x)[i]; }
+    const int &operator[](int i) const { return (&x)[i]; }
+
+    VIVect2I operator+(const VIVect2I &v) const { return VIVect2I(x + v.x, y + v.y); }
+    VIVect2I operator-(const VIVect2I &v) const { return VIVect2I(x - v.x, y - v.y); }
+    VIVect2I &operator+=(const VIVect2I &v) { x += v.x; y += v.y; return *this; }
+    VIVect2I &operator-=(const VIVect2I &v) { x -= v.x; y -= v.y; return *this; }
+    VIVect2I &operator*=(const VIVect2I &v) { x *= v.x; y *= v.y; return *this; }
+
+    void ScaleAbout(const VIVect2I &c, int s) { x = (x - c.x) * s + c.x; y = (y - c.y) * s + c.y; }
+    void ScaleAbout(const VIVect2I &c, const VIVect2I &s) { *this -= c; *this *= s; *this += c; }
+
+    void Min(const VIVect2I &v) { x = v.x < x ? v.x : x; y = v.y < y ? v.y : y; }
+    void Max(const VIVect2I &v) { x = x > v.x ? x : v.x; y = y > v.y ? y : v.y; }
+};
+
+// A 2-D integer rectangle, corners inclusive.
+class VIRect {
+public:
+    VIVect2I min;   // 0x00
+    VIVect2I max;   // 0x08
+
+    void Scale(int s);
+    void Scale(const VIVect2I &s);
+    void Union(const VIRect &b);
+    void Union(const VIRect &a, const VIRect &b);
+    int Intersect(const VIRect &a, const VIRect &b);
+    int Contains(const VIVect2I &p) const;
+    int Intersects(const VIRect &b) const;
+    int Store(VIVect2I *corners) const;
+    int DistanceSquared(const VIVect2I &p) const;
+    void Bound(int first, const VIVect2I &p);
+    VIVect2I Size() const;
+    int Area();
+    VIVect2I Center() const;
+};
+
 class VIMatrix33;
 
 // A 2-D axis-aligned rectangle: min corner, max corner.

@@ -3148,3 +3148,14 @@ Bound__7VIBRectiRC7VIVect2                    src/engine/vibrect.cpp
 Size__7VIBRect                                src/engine/vibrect.cpp
 Center__C7VIBRect                             src/engine/vibrect.cpp
 Scale__6VIBBoxf                               src/engine/vibbox.cpp
+Scale__6VIRecti                               src/engine/virect.cpp
+Scale__6VIRectRC8VIVect2I                     src/engine/virect.cpp
+Union__6VIRectRC6VIRect                       src/engine/virect.cpp
+Union__6VIRectRC6VIRectT1                     src/engine/virect.cpp
+Contains__C6VIRectRC8VIVect2I                 src/engine/virect.cpp
+Intersects__C6VIRectRC6VIRect                 src/engine/virect.cpp
+Store__C6VIRectP8VIVect2I                     src/engine/virect.cpp
+Bound__6VIRectiRC8VIVect2I                    src/engine/virect.cpp
+Size__C6VIRect                                src/engine/virect.cpp
+Area__6VIRect                                 src/engine/virect.cpp
+Center__C6VIRect                              src/engine/virect.cpp
