@@ -329,6 +329,103 @@ extern float D_0047FE38, D_0047FE3C, D_0047FE40;    // random spread, offset and
 extern float D_0047FE44;                            // spread of the crest particles
 extern float D_0047FE48, D_0047FE4C, D_0047FE50;    // crest lift, its vertical spread, the ripple strength
 
+int gameLineGet(char *name);
+GameLine *gameLineGetPtr(int index);
+extern char D_00483E28[];               // "wave"
+extern unsigned char range[];           // per wavelet: how far it travels before it meets land, in steps of 24
+extern int splashInfoBits[];            // one bit per wavelet type: set for the big splash
+extern float D_0047FDF0;
+
+#ifdef NONMATCHING
+// 117/369 aligned, 156 bytes smaller than retail (0x53c against 0x5d8): first draft of the logic, the vector helpers
+// (cross product, rsqrt normalise) are probably inline functions in the original. The waves follow the level's "wave" line: for every segment a rotation
+// matrix (the segment's direction, the downhill normal and up), then one wavelet every 17 units along it, each marched
+// in steps of 24 along its own direction until the ground rises above the water by 4 (its range) and flagged in
+// splashInfoBits when that ground is more than 12 above the water (a wall rather than a beach).
+WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
+{
+    Point3 up(0.0f, 0.0f, 1.0f);
+    Point3 axis(0.0f, -1.0f, 0.0f);
+    int total = 0;
+    objectAddToRunList(this);
+    flags |= 1;
+    f764 = gameLineGetPtr(gameLineGet(D_00483E28));
+    Point3 start = f764->points[0].pos;
+    start.z = worldFindHeight(world, start, 32.0f);
+    worldCheckForWater(world, start, 32.0f, &f760);
+    for (int i = 0; i < f764->count; i++) {
+        Point3 *n = &f764->points[i].normal;
+        Point3 side;
+        side.x = n->y * up.z - n->z * up.y;
+        side.y = n->z * up.x - n->x * up.z;
+        side.z = n->x * up.y - n->y * up.x;
+        Point3 u = side;
+        float inv = 1.0f / sqrtf(u.x * u.x + u.y * u.y + u.z * u.z);
+        u.x *= inv;
+        u.y *= inv;
+        u.z *= inv;
+        float *w = (float *)&waves[i];
+        w[0] = u.x;
+        w[1] = u.y;
+        w[2] = u.z;
+        w[3] = -f764->points[i].normal.x;
+        w[4] = -f764->points[i].normal.y;
+        w[5] = -f764->points[i].normal.z;
+        w[6] = up.x;
+        w[7] = up.y;
+        w[8] = up.z;
+    }
+    int segments = f764->count - (f764->closed == 0);
+    memset(splashInfoBits, 0, 0x1F8);
+    for (int i = 0; i < segments; i++) {
+        float t = 0.0f;
+        GameLinePoint *pt = &f764->points[i];
+        Point3 a = pt->pos;
+        Point3 step;
+        step.x = pt->dir.x * 17.0f;
+        step.y = pt->dir.y * 17.0f;
+        step.z = pt->dir.z * 17.0f;
+        if (pt->length >= 0.0f) {
+            do {
+                Matrix33 m;
+                getWaveletMat(i, t / pt->length, &m);
+                Point3 v;
+                matTransform(&v, &m, &axis);
+                range[total] = 0;
+                v.x *= 24.0f;
+                v.y *= 24.0f;
+                v.z *= 24.0f;
+                Point3 q = a;
+                for (;;) {
+                    float ground = worldFindHeight(world, q, 8.0f);
+                    if (!(f760 - ground < 4.0f)) {
+                        range[total]++;
+                        q.x += v.x;
+                        q.y += v.y;
+                        q.z += v.z;
+                        if (range[total] < 0xFF)
+                            continue;
+                    } else if (ground - f760 > 12.0f) {
+                        splashInfoBits[total >> 5] |= 1 << (total & 31);
+                    }
+                    break;
+                }
+                if (range[total] == 0xFF)
+                    range[total] = 0;
+                t += 17.0f;
+                total++;
+                a.x += step.x;
+                a.y += step.y;
+                a.z += step.z;
+            } while (t <= pt->length);
+        }
+    }
+    f75C = (int)((float)total * D_0047FDF0);
+    f756 = 0x4A8;
+    f758 = 0;
+}
+#endif
+
 #ifdef NONMATCHING
 // 315/468 aligned, 56 bytes smaller than retail (0x718 against 0x750): retail keeps the loop angle in memory (its own
 // call to matRot takes a constant built with lui/sra), holds 5/34/36 in f26/f25/f24 across the loop, has the zero of

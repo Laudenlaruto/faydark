@@ -335,6 +335,24 @@ struct WaveEntry {
     int f00[9];
 };
 
+// A point of a "game line" (a polyline placed in the level editor), 0x40 bytes.
+struct GameLinePoint {
+    Point3 pos;                 // 0x00
+    Point3 dir;                 // 0x0C: step to the next point
+    char pad18[0x24 - 0x18];
+    Point3 normal;              // 0x24
+    float length;               // 0x30: distance to the next point
+    char pad34[0x40 - 0x34];
+};
+
+struct GameLine {
+    int f00;
+    int count;                  // 0x04: number of points
+    int closed;                 // 0x08
+    char pad0C[0x14 - 0x0C];
+    GameLinePoint *points;      // 0x14
+};
+
 class WaveMaker : public GameObject {
 public:
     WaveEntry waves[50];   // 0x4C
@@ -343,7 +361,8 @@ public:
     int f758;
     int f75C;
     float f760;
-    void *f764;             // a struct whose word at +4 is the number of wavelets in the cycle
+    GameLine *f764;         // the line the waves travel along; its point count is the number of wavelets in the cycle
+    WaveMaker(Point3 at, short h, char **tags);
     GameObject *clone();
     void getWaveletMat(int index, float t, Matrix33 *out);
     void doWaveletReflection(Point3 *at);
