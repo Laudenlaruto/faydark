@@ -161,7 +161,7 @@ def vtables(elf: Elf):
 def pieces_with_members(elf: Elf):
     syms = elf.syms
     secs = {s.name: s for s in elf.f.iter_sections()}
-    used = Counter()
+    used = set()   # gen_config.name_pieces: casefolded names already taken
     text = secs[".text"]
     tp = gen_config.split_code_section(syms, ".text", text["sh_addr"], 0x31B510, b"", classify=False)
     tt = gen_config.name_pieces([s for s in syms if s["sec"] == ".text"], tp, 0x31B510, used)

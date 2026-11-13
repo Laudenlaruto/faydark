@@ -50,6 +50,22 @@ done  main/Cat                                 10    2992
 todo  main/Badger                                 5    3952
 todo  main/Critter                                9    6928
 partial main/Generator                             7    1928
+# Snowblind engine core (src/engine/README.md): ee-gcc 2.96 at the game's flags + -mcheck-zero-division; one file per unit in src/engine/
+todo  srs/VIVect3                                 7     712
+wip   srs/VIBBox                                 20    6332
+todo  srs/VIPlane                                 5    1052
+todo  srs/VIRect                                 13    1316
+todo  srs/VIBRect                                13    1836
+todo  srs/VILList                                20    1180
+todo  srs/VIFrustum                               9    1400
+todo  srs/VICollRay                               9    1856
+todo  srs/VIQuat                                 13    2428
+todo  srs/VIMatrix33                             24    3536
+todo  srs/VIMatrix44                             34    7216
+todo  srs/VIMatrix44_2                           13    1768
+todo  srs/VIString                               50    5084
+todo  srs/VIQuatD                                13    4412
+todo  srs/VIMatrix44D                            44   25408
 todo  main/Scorpion                               5    3520
 todo  main/Soul                                  12    8520
 todo  main/Ulthork                                6    4760

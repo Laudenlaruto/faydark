@@ -3117,3 +3117,11 @@ creatureBossHPScale__Fv                       src/main/creature.cpp
 getSmartRandomDestination__8Creaturei         src/main/creature.cpp
 msg_load__4PropPc                             src/main/prop.cpp
 animFrame__Fv                                 src/main/animationstate.cpp
+Union__6VIBBoxRC6VIBBox                       src/engine/vibbox.cpp
+Union__6VIBBoxRC6VIBBoxT1                     src/engine/vibbox.cpp
+Contains__C6VIBBoxRC7VIVect3                  src/engine/vibbox.cpp
+Intersects__C6VIBBoxRC6VIBBox                 src/engine/vibbox.cpp
+Size__C6VIBBox                                src/engine/vibbox.cpp
+Center__C6VIBBox                              src/engine/vibbox.cpp
+Init__6VIBBoxiP7VIVect3                       src/engine/vibbox.cpp
+Bound__6VIBBoxiRC7VIVect3                     src/engine/vibbox.cpp

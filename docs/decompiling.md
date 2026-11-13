@@ -49,7 +49,7 @@ with its own directory and flag profile in `config/cflags.txt`:
 | Family | Directory | Flags beyond the game's |
 |---|---|---|
 | Game code (C++ and a few C files) | `src/main/` | none |
-| Snowblind engine (`.srs` module, `VI*` classes) | `src/engine/` | `-mcheck-zero-division` |
+| Snowblind engine (`.srs` module, `VI*` classes; src/engine/README.md) | `src/engine/` | `-mcheck-zero-division` |
 | C libraries (Sony SDK, newlib, zlib, libxml2, crypto, network) | `src/lib/<library>/` | `-mcheck-zero-division` |
 | GCC / libstdc++ runtime | `src/runtime/` | `-fexceptions -mcheck-zero-division` |
 
