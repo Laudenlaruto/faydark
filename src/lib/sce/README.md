@@ -46,6 +46,23 @@ Do not use leaked SDK material.
 - **A structure read as one word**: sceGszbufaddr tests `(*(u_long *)gp & 0x0000ffff0000ffff) == 1`
   (interlace mode 1 and field mode 0 of sceGsGParam in one compare).
 
+- **A value read into a local before the stores** keeps retail's load-load-store-store order: the SIF
+  handlers copy a packet's address and client with `paddr = p->pkt_addr; cl = p->cl;` first
+  (_request_call, _request_rdata, _request_bind). Written store by store, each load follows the
+  previous store, because the compiler cannot tell the two packets apart.
+- **Early returns and loop exits are placed as written.** sceSifBindRpc and sceSifGetOtherData test
+  `if (!(mode & 1)) { ...wait on a semaphore...; return 0; }` before the no-wait path; _lf_bind keeps
+  the whole "bound" tail inside the retry loop; sceSifGetIopAddr is an if/else chain, not a `switch`.
+- **Results read into locals before being handed out**: `res = _senddata.r.res; id = _senddata.r.id;
+  *result = res; return id;` (_sceSifLoadModuleBuffer, _sceSifLoadModule, sceSifStopModule).
+- **A packet type with an alignment attribute** is accessed in 64-bit units: sceSifResetIop clears
+  the header's 24-bit size field with `ld`/`and`/`sd`, which the plain structure (32-bit `lw`/`sw`)
+  never gives. The reset packet type is `__attribute__((aligned(16)))`.
+- **Packet numbers**: _sceRpcGetPacket is `if (++rd->pid == 1) { rd->pid++; rid = 1; } else rid = rd->pid;`
+  (retail reloads the constant 1).
+- tools for store order: when only the order of a run of stores differs, try moving the statements one
+  at a time; sceSifInitRpc and sceSifMInitRpc matched with `pid = 1` moved after the other fields.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -54,6 +71,9 @@ Do not use leaked SDK material.
   _GetGsDxDyOffset; libvu0 (`sceVu0*`); libkernl's syscall stubs (`klib.s`), its interrupt masking (main/QueryIntrContext: all nine functions
   have `mfc0` or `sync`) and cache routines (`_sceSDC`, `SyncDCache`, `_sceIDC`, `InvalidDCache`); DNAS
   (`_sce_dnas2_symbol*`, obfuscated).
+- Functions that read or switch `$gp` (the callers of user handlers): sceSifAddCmdHandler,
+  _sceSifCmdIntrHdlr (also `sync`/`ei`), both _request_end, sceSifCallRpc, sceSifMCallRpc,
+  sceSifAddRebootNotifyHandler, sceSifExecNotifyHandler. sceSifWriteBackDCache is cache instructions.
 
 ## Files
 
@@ -68,6 +88,13 @@ Do not use leaked SDK material.
 | `initalarm.c` | libkernl (timer alarms) | 1/6 (2 drafts, 3 not written) |
 | `sceFsIobSemaMK.c` | libfs | 1 |
 | `set_sreg.c` | libsif | 2 |
+| `sifcmd.c` | libkernl (SIF commands) | 10/14 (sceSifInitCmd is a draft; 3 are asm: $gp, sync/ei, cache) |
+| `sifrpc.c` | libkernl (SIF RPC) | 20/24 (2 drafts; _request_end and sceSifCallRpc are asm: $gp) |
+| `iopheap.c` | libkernl (IOP heap) | 10/11 (sceSifInitIopHeap is a draft) |
+| `loadfile.c` | libkernl (module loading) | 18/18 |
+| `iopreset.c` | libkernl (IOP reset) | 2/4 (2 drafts) |
+| `rebootnotify.c` | libkernl (reboot handlers) | 3/5 (2 are asm: $gp) |
+| `sifmrpc.c` | libkernl (multi-thread RPC) | 7/10 (sceSifMUnBindRpc is a draft; 2 are asm: $gp) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
