@@ -77,6 +77,13 @@ Do not use leaked SDK material.
   retail has one copy, entered from the first test in the middle of the second.
 - **An unused array still takes stack**: _send_to_iop declares `sceSifDmaData sdd[16]` and uses one.
 
+- **Folding stops at a statement boundary.** sceMcWrite's count of leading unaligned bytes is two
+  statements, `e = (u_int)b - 16; n = (((u_int)b - 1) & 0xfffffff0) - e;` (retail subtracts the two values).
+  As one expression the compiler folds it to `(... + 16) - b`.
+- **A parameter updated in place stays in its register**: sceMcSetFileInfo is `valid &= 7;` then the store.
+- **A flag set by an `if`** gives `slti`: sceMcSync is `r = 0; if (PollSema(...) < 0) r = 1;` where
+  `r = PollSema(...) < 0` gives a shift. Its tail is `if (r) { ... } return r;`, not an early return.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -111,6 +118,7 @@ Do not use leaked SDK material.
 | `sifmrpc.c` | libkernl (multi-thread RPC) | 7/10 (sceSifMUnBindRpc is a draft; 2 are asm: $gp) |
 | `libmtap.c` | libmtap | 6/7 (sceMtapGetModVersion matches but stays asm: see below) |
 | `libpad.c` | libpad | 29/30 (scePadPortOpen is a draft, 103/121) |
+| `libmc.c` | libmc | 27/27 |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
