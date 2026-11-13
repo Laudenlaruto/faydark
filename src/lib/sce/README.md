@@ -69,6 +69,14 @@ Do not use leaked SDK material.
 - **Debug output compiled out**: libmtap's DPRINT is an empty variadic function (its prologue still
   spills the argument registers).
 
+- **A value kept in a local across a store**: libpad's _send_to_iop is `count = p->count + 1; addr = ... +
+  (count & 1) * 32; p->count = count;` (retail loads the IOP address between the increment and the store).
+- **A local pointer to a global buffer** keeps its address in one saved register across a loop and a call
+  (scePadSetActAlign: `int *b = buffer;`); written with the global's name the address is formed twice.
+- **Cross-jumping merges identical blocks**: _send_to_iop prints its warning in two places in the source;
+  retail has one copy, entered from the first test in the middle of the second.
+- **An unused array still takes stack**: _send_to_iop declares `sceSifDmaData sdd[16]` and uses one.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -102,6 +110,7 @@ Do not use leaked SDK material.
 | `rebootnotify.c` | libkernl (reboot handlers) | 3/5 (2 are asm: $gp) |
 | `sifmrpc.c` | libkernl (multi-thread RPC) | 7/10 (sceSifMUnBindRpc is a draft; 2 are asm: $gp) |
 | `libmtap.c` | libmtap | 6/7 (sceMtapGetModVersion matches but stays asm: see below) |
+| `libpad.c` | libpad | 29/30 (scePadPortOpen is a draft, 103/121) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
