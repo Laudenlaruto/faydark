@@ -3227,3 +3227,9 @@ convertfrombcd                                src/lib/sce/getromname.c
 converttobcd                                  src/lib/sce/getromname.c
 addhour                                       src/lib/sce/getromname.c
 subhour                                       src/lib/sce/getromname.c
+QueueInit                                     src/lib/sce/queueinit.c
+QueuePeekWriteDone                            src/lib/sce/queueinit.c
+QueuePeekReadDone                             src/lib/sce/queueinit.c
+iSyncDCache                                   src/lib/sce/scesdc.c
+iInvalidDCache                                src/lib/sce/scesdc.c
+_InitAlarm                                    src/lib/sce/initalarm.c

@@ -51,7 +51,8 @@ Do not use leaked SDK material.
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
   in the original, and this tree has none: libgraph's sceGsResetPath, sceGsSyncPath,
   sceGsSetDefDrawEnv, sceGsSetDefDrawEnv2, sceGsSetDefClear (each ends with a `sync`) and
-  _GetGsDxDyOffset; libvu0 (`sceVu0*`); libkernl's syscall stubs (`klib.s`); DNAS
+  _GetGsDxDyOffset; libvu0 (`sceVu0*`); libkernl's syscall stubs (`klib.s`), its interrupt masking (main/QueryIntrContext: all nine functions
+  have `mfc0` or `sync`) and cache routines (`_sceSDC`, `SyncDCache`, `_sceIDC`, `InvalidDCache`); DNAS
   (`_sce_dnas2_symbol*`, obfuscated).
 
 ## Files
@@ -62,6 +63,9 @@ Do not use leaked SDK material.
 | `waitdma.c` | libdma | 19/19 |
 | `libgraph.c` | libgraph | 8/16 (2 drafts; 6 are asm) |
 | `getromname.c` | libscf | 11/21 (10 drafts) |
+| `queueinit.c` | libkernl (tty queue) | 3/7 (sceTty* not written) |
+| `scesdc.c` | libkernl (cache) | 2/6 (the other 4 are asm: cache instructions, mfc0) |
+| `initalarm.c` | libkernl (timer alarms) | 1/6 (2 drafts, 3 not written) |
 | `sceFsIobSemaMK.c` | libfs | 1 |
 | `set_sreg.c` | libsif | 2 |
 | `supplement_crt0.c` | crt0 support | 1 |
