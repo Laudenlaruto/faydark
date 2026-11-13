@@ -503,42 +503,39 @@ int updatePS(ParticleSystem *ps)
 }
 #endif
 
-#ifdef NONMATCHING
-// 60/69 aligned, 0x110 vs retail's 0x114: the logic is retail's; retail lays the "next block" step (idx = 1 and the base
-// of the new block, with its own copies of the two symbol addresses) in front of the loop test and reaches it from the
-// end of the loop body, where ours puts it after the body behind a jump. The updatePS shape (`idx == 0xFF && n != end`,
-// else idx += 2) is 4 bytes smaller still. Not found: the loop form that gives that layout.
-// The particle clock wrapped: every waiting particle's time moves back by 0x8000 ticks.
-void frameNumWrappedPS(ParticleSystem *ps)
-{
+// Matched by the permuter farm (10 changed lines from the draft).
+void frameNumWrappedPS(ParticleSystem * ps) {
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
-            ParticleList *l = &ps->lists[i][j];
-            ParticleBlock *first = l->first;
-            if (!first)
-                continue;
-            ParticleBlock *n = first;
-            ParticleBlock *end = l->last;
+            ParticleList * l = & ps->lists[i][j];
+            ParticleBlock * first = l->first;
+            if (!first) continue;
+            ParticleBlock * n = first;
+            ParticleBlock * end = l->last;
             int idx = l->f08;
             int limit = l->f0C;
-            char *base = block_00700080 + (((char *)n - blockList) << 10);
+            char * base = block_00700080 + (((char *) n - blockList) << 10);
             while (!(n == end && idx == limit)) {
-                Particle *p = (Particle *)(base + idx * 16);
+                Particle * p = (Particle *) (base + idx * 16);
                 idx++;
                 p->time -= 0x8000;
                 if ((idx & 0x1F) == 0x1F) {
-                    if (idx != 0xFF) {
+                    if (!(idx != 0xFF)) {
+                        if (!(n != end)) {
+                            break;
+                        }
+                        else if (n != end) {
+                            n = n->next;
+                            idx = 1;
+                            base = block_00700080 - (- ((((char *) n) - blockList) << 10));
+                        }
+                    }
+                    else {
                         idx += 2;
-                    } else if (n != end) {
-                        n = n->next;
-                        idx = 1;
-                        base = block_00700080 + (((char *)n - blockList) << 10);
-                    } else {
-                        break;
                     }
                 }
             }
         }
     }
 }
-#endif
+

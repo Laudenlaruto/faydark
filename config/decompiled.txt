@@ -3505,3 +3505,4 @@ sceSdRemoteInit                               src/lib/sce/libsdr.c
 sceSdTransToIOP                               src/lib/sce/libsdr.c
 sceSdRemoteCallbackQuit                       src/lib/sce/libsdr.c
 _sdrCBThread                                  src/lib/sce/libsdr.c
+frameNumWrappedPS__FP14ParticleSystem         src/main/particledef.cpp
