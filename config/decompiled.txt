@@ -3125,3 +3125,6 @@ Size__C6VIBBox                                src/engine/vibbox.cpp
 Center__C6VIBBox                              src/engine/vibbox.cpp
 Init__6VIBBoxiP7VIVect3                       src/engine/vibbox.cpp
 Bound__6VIBBoxiRC7VIVect3                     src/engine/vibbox.cpp
+Store__C6VIBBoxP7VIVect3                      src/engine/vibbox.cpp
+StoreOutward__C6VIBBoxP7VIPlane               src/engine/vibbox.cpp
+StoreInward__C6VIBBoxP7VIPlane                src/engine/vibbox.cpp

@@ -4,8 +4,6 @@
 #define VIMATH_H
 
 class VIMatrix44;
-class VIPlane;
-class VISphere;
 
 class VIVect3 {
 public:
@@ -15,6 +13,7 @@ public:
     VIVect3(float ax, float ay, float az) { x = ax; y = ay; z = az; }
 
     VIVect3 &operator=(const VIVect3 &v) { x = v.x; y = v.y; z = v.z; return *this; }
+    void Set(float ax, float ay, float az) { x = ax; y = ay; z = az; }
 
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
@@ -29,6 +28,19 @@ public:
     // componentwise minimum / maximum with v
     void Min(const VIVect3 &v) { x = v.x < x ? v.x : x; y = v.y < y ? v.y : y; z = v.z < z ? v.z : z; }
     void Max(const VIVect3 &v) { x = x > v.x ? x : v.x; y = y > v.y ? y : v.y; z = z > v.z ? z : v.z; }
+};
+
+// A plane: n.p + d = 0.
+class VIPlane {
+public:
+    VIVect3 n;      // 0x00
+    float d;        // 0x0C
+};
+
+class VISphere {
+public:
+    VIVect3 c;      // 0x00
+    float r;        // 0x0C
 };
 
 // An axis-aligned box: min corner, max corner.
@@ -47,9 +59,9 @@ public:
     int Intersects(const VIVect3 &p, const VIVect3 &q) const;
     int Intersects(const VISphere &s) const;
     int CullIntersect(const VISphere &s) const;
-    void Store(VIVect3 *corners) const;
-    void StoreOutward(VIPlane *planes) const;
-    void StoreInward(VIPlane *planes) const;
+    int Store(VIVect3 *corners) const;
+    int StoreOutward(VIPlane *planes) const;
+    int StoreInward(VIPlane *planes) const;
     void Transform(const VIMatrix44 &m, VIVect3 *corners) const;
     void Transform(const VIMatrix44 &m, VIBBox &out) const;
     VIVect3 Size() const;

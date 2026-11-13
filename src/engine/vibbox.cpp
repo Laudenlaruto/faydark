@@ -107,3 +107,83 @@ void VIBBox::Bound(int first, const VIVect3 &p)
         max = p;
     }
 }
+
+#ifdef NONMATCHING
+// 11/43, 4 bytes short: same tests; ours copies `this` into a2 first, retail uses a0 throughout.
+// The sphere lies wholly outside one of the box's faces (1), so it can be culled.
+int VIBBox::CullIntersect(const VISphere &s) const
+{
+    if (s.r < min[0] - s.c[0]) return 1;
+    if (s.r < min[1] - s.c[1]) return 1;
+    if (s.r < min[2] - s.c[2]) return 1;
+    if (s.r < s.c[0] - max.x) return 1;
+    if (s.r < s.c[1] - max.y) return 1;
+    if (s.r < s.c[2] - max.z) return 1;
+    return 0;
+}
+#endif
+
+// The 8 corners.
+int VIBBox::Store(VIVect3 *corners) const
+{
+    corners[0][0] = min[0]; corners[0][1] = min[1]; corners[0][2] = min[2];
+    corners[1][0] = max[0]; corners[1][1] = min[1]; corners[1][2] = min[2];
+    corners[2][0] = max[0]; corners[2][1] = min[1]; corners[2][2] = max[2];
+    corners[3][0] = min[0]; corners[3][1] = min[1]; corners[3][2] = max[2];
+    corners[4][0] = min[0]; corners[4][1] = max[1]; corners[4][2] = min[2];
+    corners[5][0] = max[0]; corners[5][1] = max[1]; corners[5][2] = min[2];
+    corners[6][0] = max[0]; corners[6][1] = max[1]; corners[6][2] = max[2];
+    corners[7][0] = min[0]; corners[7][1] = max[1]; corners[7][2] = max[2];
+    return 0;
+}
+
+// The 6 face planes, normals pointing out of the box.
+int VIBBox::StoreOutward(VIPlane *planes) const
+{
+    planes[0].n.Set(-1.0f, 0.0f, 0.0f); planes[0].d = min.x;
+    planes[1].n.Set(1.0f, 0.0f, 0.0f);  planes[1].d = -max.x;
+    planes[2].n.Set(0.0f, -1.0f, 0.0f); planes[2].d = min.y;
+    planes[3].n.Set(0.0f, 1.0f, 0.0f);  planes[3].d = -max.y;
+    planes[4].n.Set(0.0f, 0.0f, -1.0f); planes[4].d = min.z;
+    planes[5].n.Set(0.0f, 0.0f, 1.0f);  planes[5].d = -max.z;
+    return 0;
+}
+
+// The 6 face planes, normals pointing into the box.
+int VIBBox::StoreInward(VIPlane *planes) const
+{
+    planes[0].n.Set(1.0f, 0.0f, 0.0f);  planes[0].d = -min.x;
+    planes[1].n.Set(-1.0f, 0.0f, 0.0f); planes[1].d = max.x;
+    planes[2].n.Set(0.0f, 1.0f, 0.0f);  planes[2].d = -min.y;
+    planes[3].n.Set(0.0f, -1.0f, 0.0f); planes[3].d = max.y;
+    planes[4].n.Set(0.0f, 0.0f, 1.0f);  planes[4].d = -min.z;
+    planes[5].n.Set(0.0f, 0.0f, -1.0f); planes[5].d = max.z;
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 24/79, 20 bytes short: d stays in the frame and the tests branch as retail's (operator[] on both sides of the
+// ?: keeps GCC from folding them into max.s); retail rebuilds the 0.0 for every component of the first pass.
+// Squared distance from p to the box (0 inside).
+float VIBBox::DistanceSquared(const VIVect3 &p) const
+{
+    VIVect3 d(0.0f, 0.0f, 0.0f);
+    float t;
+
+    t = min[0] - p[0]; d[0] = d[0] < t ? t : d[0];
+    t = min[1] - p[1]; d[1] = d[1] < t ? t : d[1];
+    t = min[2] - p[2]; d[2] = d[2] < t ? t : d[2];
+    t = p[0] - max.x; d[0] = d[0] < t ? t : d[0];
+    t = p[1] - max.y; d[1] = d[1] < t ? t : d[1];
+    t = p[2] - max.z; d[2] = d[2] < t ? t : d[2];
+    return d.x * d.x + d.y * d.y + d.z * d.z;
+}
+#endif
+
+#ifdef NONMATCHING
+// DistanceSquared inlined (retail repeats its body), then compared with the radius: matches with it.
+int VIBBox::Intersects(const VISphere &s) const
+{
+    return DistanceSquared(s.c) < s.r * s.r;
+}
+#endif
