@@ -667,16 +667,19 @@ void netFree(bool downInterface)
 }
 
 #ifdef NONMATCHING
-// 382/391 aligned, 8 bytes shorter than retail: the first statements are scheduled differently (retail loads the 1 for
-// the frame counters into one register and the one for netInitState into another, after the memset argument setup)
-// and the first store group is ordered differently; found no source order that gives retail's.
+// 384/391 aligned, same size as retail with netInitState set first and the three frame counters as separate
+// statements; what is left is the first store group: retail keeps the 1 for the frame counters in v1 (stored -16812,
+// -16820, -16816 before the memset argument setup) and a second 1 in v0 for netInitState (stored after them), where
+// we use v1 for the char store and v0 for the counters; no source order found that gives retail's.
 // Resets the network state (frame counters, pad state, the four compression states) and brings the library up.
 void netInit()
 {
     if (netInitState)
         return;
-    trueNetFrameNm = localNetFrameNm = localNetSentFrameNm = 1;
     netInitState = 1;
+    trueNetFrameNm = 1;
+    localNetFrameNm = 1;
+    localNetSentFrameNm = 1;
     totallyDisconnected = 0;
     netTrouble = 0;
     netKickedOut = 0;
