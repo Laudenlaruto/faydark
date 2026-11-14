@@ -4,6 +4,7 @@
 #include "trigger.h"
 #include "cat.h"
 #include "generator.h"
+#include "monsters.h"
 
 extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
@@ -62,7 +63,8 @@ GameObject *UserParamProp::clone() { return new (blockAlloc(sizeof(UserParamProp
 #ifdef NONMATCHING
 // 81/92 aligned (f64 and f68 as pointers): the base fields at 0x34/0x44 are copied in another order by retail and the
 // run 0x58..0x68 differs in two loads
-GameObject *Container::clone() { return new (blockAlloc(sizeof(Container))) Container(*this); }
+GameObject *Container::clone()
+{ return new (blockAlloc(sizeof(Container))) Container(*this); }
 #endif
 GameObject *Prop::clone() { return new (blockAlloc(sizeof(Prop))) Prop(*this); }
 GameObject *ParticleProp::clone() { return new (blockAlloc(sizeof(ParticleProp))) ParticleProp(*this); }
@@ -83,7 +85,8 @@ GameObject *RollDoor::clone() { return new (blockAlloc(sizeof(RollDoor))) RollDo
 GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) FloorSwitch(*this); }
 #ifdef NONMATCHING
 // 66/78 aligned: retail copies the base field at 0x44 after the one at 0x40 and the last ints of the class out of order.
-GameObject *Ice::clone() { return new (blockAlloc(sizeof(Ice))) Ice(*this); }
+GameObject *Ice::clone()
+{ return new (blockAlloc(sizeof(Ice))) Ice(*this); }
 #endif
 GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
 GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))) DummyDamager(*this); }
@@ -100,10 +103,13 @@ GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(
 #ifdef NONMATCHING
 // 235/245 aligned, same size: retail computes the source of the f124 ListHead copy late (delay slot) and loads
 // f1C0 before f1B8/f1BC at the end; int/pointer variants of f120, f1B8..f1C0 do not change it
-GameObject *MissileWeapon::clone() { return new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(*this); }
-GameObject *playerProjectile::clone() { return new (blockAlloc(sizeof(playerProjectile))) playerProjectile(*this); }
+GameObject *MissileWeapon::clone()
+{ return new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(*this); }
+GameObject *playerProjectile::clone()
+{ return new (blockAlloc(sizeof(playerProjectile))) playerProjectile(*this); }
 // 242/252 aligned: the MissileWeapon part is the same as above (inlined copy), then the ListHead at 0x1C4
-GameObject *beetleProjectile::clone() { return new (blockAlloc(sizeof(beetleProjectile))) beetleProjectile(*this); }
+GameObject *beetleProjectile::clone()
+{ return new (blockAlloc(sizeof(beetleProjectile))) beetleProjectile(*this); }
 #endif
 GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
@@ -123,8 +129,10 @@ GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this)
 // still unknown (some 4-byte type that is not int/unsigned int and shares an alias set with pointers).
 // All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0, so fixing Creature fixes them
 // (Generator's own part, from 0x3C0, already matches).
-GameObject *Cat::clone() { return new (blockAlloc(sizeof(Cat))) Cat(*this); }
-GameObject *Generator::clone() { return new (blockAlloc(sizeof(Generator))) Generator(*this); }
+GameObject *Cat::clone()
+{ return new (blockAlloc(sizeof(Cat))) Cat(*this); }
+GameObject *Generator::clone()
+{ return new (blockAlloc(sizeof(Generator))) Generator(*this); }
 #endif
 #ifdef NONMATCHING
 // 303/334 aligned, same size (fD0 and f100 as pointers, each +4): only the schedule of two groups of word copies
@@ -132,20 +140,93 @@ GameObject *Generator::clone() { return new (blockAlloc(sizeof(Generator))) Gene
 // hurtDir early and hurtFlags in the delay slot of the next ListHead call), see the pointer lesson in
 // docs/decompiling.md.
 // The monster clones (Ghoul...) are this plus their own fields from 0x3C0.
-GameObject *Creature::clone() { return new (blockAlloc(sizeof(Creature))) Creature(*this); }// 72/85 aligned (f58 a pointer): retail loads the base field at 0x34 first and copies f58 last; the pointer/int mix of
+GameObject *Creature::clone()
+{ return new (blockAlloc(sizeof(Creature))) Creature(*this); }
+// CosmeticPropAnim::clone, 72/85 aligned (f58 a pointer): retail loads the base field at 0x34 first and copies f58 last; the pointer/int mix of
 // f4C..f60 that gives that schedule is not found
-GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
+GameObject *CosmeticPropAnim::clone()
+{ return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
+#endif
+#ifdef NONMATCHING
+// The monster clones: Creature's part (the same schedule problem as Creature::clone above, see there) plus the
+// monster's own fields from 0x3C0, still padding in monsters.h (the allocation sizes are retail's).
+GameObject *Ant::clone()
+{ return new (blockAlloc(sizeof(Ant))) Ant(*this); }
+GameObject *AntQueen::clone()
+{ return new (blockAlloc(sizeof(AntQueen))) AntQueen(*this); }
+GameObject *AntWave::clone()
+{ return new (blockAlloc(sizeof(AntWave))) AntWave(*this); }
+GameObject *Badger::clone()
+{ return new (blockAlloc(sizeof(Badger))) Badger(*this); }
+GameObject *BlackWidow::clone()
+{ return new (blockAlloc(sizeof(BlackWidow))) BlackWidow(*this); }
+GameObject *Critter::clone()
+{ return new (blockAlloc(sizeof(Critter))) Critter(*this); }
+GameObject *Cyclops::clone()
+{ return new (blockAlloc(sizeof(Cyclops))) Cyclops(*this); }
+GameObject *FemaleDarkElf::clone()
+{ return new (blockAlloc(sizeof(FemaleDarkElf))) FemaleDarkElf(*this); }
+GameObject *FireBeetle::clone()
+{ return new (blockAlloc(sizeof(FireBeetle))) FireBeetle(*this); }
+GameObject *FireFly::clone()
+{ return new (blockAlloc(sizeof(FireFly))) FireFly(*this); }
+GameObject *Froglock::clone()
+{ return new (blockAlloc(sizeof(Froglock))) Froglock(*this); }
+GameObject *Ghoul::clone()
+{ return new (blockAlloc(sizeof(Ghoul))) Ghoul(*this); }
+GameObject *Gnome::clone()
+{ return new (blockAlloc(sizeof(Gnome))) Gnome(*this); }
+GameObject *Goblin::clone()
+{ return new (blockAlloc(sizeof(Goblin))) Goblin(*this); }
+GameObject *LavaMonster::clone()
+{ return new (blockAlloc(sizeof(LavaMonster))) LavaMonster(*this); }
+GameObject *MaleDarkElf::clone()
+{ return new (blockAlloc(sizeof(MaleDarkElf))) MaleDarkElf(*this); }
+GameObject *Orc::clone()
+{ return new (blockAlloc(sizeof(Orc))) Orc(*this); }
+GameObject *Scorpion::clone()
+{ return new (blockAlloc(sizeof(Scorpion))) Scorpion(*this); }
+GameObject *Skeleton::clone()
+{ return new (blockAlloc(sizeof(Skeleton))) Skeleton(*this); }
+GameObject *Skelight::clone()
+{ return new (blockAlloc(sizeof(Skelight))) Skelight(*this); }
+GameObject *Spider::clone()
+{ return new (blockAlloc(sizeof(Spider))) Spider(*this); }
+GameObject *SpiderQueen::clone()
+{ return new (blockAlloc(sizeof(SpiderQueen))) SpiderQueen(*this); }
+GameObject *SmallSpider::clone()
+{ return new (blockAlloc(sizeof(SmallSpider))) SmallSpider(*this); }
+GameObject *SuperOrc::clone()
+{ return new (blockAlloc(sizeof(SuperOrc))) SuperOrc(*this); }
+GameObject *CdEyeball::clone()
+{ return new (blockAlloc(sizeof(CdEyeball))) CdEyeball(*this); }
+GameObject *UndeadKnight::clone()
+{ return new (blockAlloc(sizeof(UndeadKnight))) UndeadKnight(*this); }
+GameObject *Vampire::clone()
+{ return new (blockAlloc(sizeof(Vampire))) Vampire(*this); }
+GameObject *VampireLord::clone()
+{ return new (blockAlloc(sizeof(VampireLord))) VampireLord(*this); }
+GameObject *WoodElfSoldier::clone()
+{ return new (blockAlloc(sizeof(WoodElfSoldier))) WoodElfSoldier(*this); }
+GameObject *Wraith::clone()
+{ return new (blockAlloc(sizeof(Wraith))) Wraith(*this); }
+GameObject *NPC::clone()
+{ return new (blockAlloc(sizeof(NPC))) NPC(*this); }
+GameObject *Teleporter::clone()
+{ return new (blockAlloc(sizeof(Teleporter))) Teleporter(*this); }
 #endif
 #ifdef NONMATCHING
 // 121/143 aligned, same size: retail copies pointers fF4..fFC interleaved with f10C..f114 and the ints f104/f108
 // last (loads hoisted); the layout of 0xF4..0x118 that gives that schedule is not found
-GameObject *PushPhysicsProp::clone() { return new (blockAlloc(sizeof(PushPhysicsProp))) PushPhysicsProp(*this); }
+GameObject *PushPhysicsProp::clone()
+{ return new (blockAlloc(sizeof(PushPhysicsProp))) PushPhysicsProp(*this); }
 #endif
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
 #ifdef NONMATCHING
 // 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
-GameObject *PointSourceSound::clone() { return new (blockAlloc(sizeof(PointSourceSound))) PointSourceSound(*this); }
+GameObject *PointSourceSound::clone()
+{ return new (blockAlloc(sizeof(PointSourceSound))) PointSourceSound(*this); }
 #endif
 GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
 GameObject *HolyBolt::clone() { return new (blockAlloc(sizeof(HolyBolt))) HolyBolt(*this); }

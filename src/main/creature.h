@@ -327,7 +327,11 @@ public:
 };
 
 // Monster subclasses; only declared so typeid() can name them.
-class AntQueen : public Creature {};
+class AntQueen : public Creature {
+public:
+    char pad3C0[0x3E0 - 0x3C0];
+    GameObject *clone();
+};
 class Arenabeast : public Creature {
 public:
     void msg_draw();
@@ -339,15 +343,29 @@ public:
 };
 class Innoruuk : public Creature {};
 class Minion : public Creature {};
-class SuperOrc : public Creature {};
+class SuperOrc : public Creature {
+public:
+    char pad3C0[0x458 - 0x3C0];
+    GameObject *clone();
+};
 class MummyKing : public Creature {};
-class SpiderQueen : public Creature {};
-class UndeadKnight : public Creature {};
+class SpiderQueen : public Creature {
+public:
+    char pad3C0[0x428 - 0x3C0];
+    GameObject *clone();
+};
+class UndeadKnight : public Creature {
+public:
+    char pad3C0[0x460 - 0x3C0];
+    GameObject *clone();
+};
 class VampireLord : public Creature {
 public:
     char pad3C0[0x3C4 - 0x3C0];
     int hasCustomModel;         // 0x3C4
+    char pad3C8[0x490 - 0x3C8];
     _modelHeader *getModel();
+    GameObject *clone();
 };
 
 int isBoss(GameObject *o);

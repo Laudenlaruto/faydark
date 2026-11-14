@@ -696,6 +696,8 @@ struct PropBlock {
 class NPC : public Creature {   // only what objectFindAnimation uses
 public:
     char lumpName[1];           // 0x3C0
+    char pad3C1[0x478 - 0x3C1]; // the rest of the class is not laid out yet (clone() allocates 0x478)
+    GameObject *clone();
 };
 
 class ParticleMorphEffect : public GameObject {

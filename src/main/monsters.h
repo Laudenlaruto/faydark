@@ -14,19 +14,115 @@ public:
     void msg_draw();
 };
 
+// The monster classes below carry `padXXX` where their own fields (from 0x3C0, sizes from the clone() allocations) are
+// not laid out yet; the clone() drafts in gameobject.cpp need the sizes.
 class Ghoul : public Creature {
 public:
+    char pad3C0[0x3D0 - sizeof(Creature)];
     void msg_draw();
+    GameObject *clone();
 };
 
 class BlackWidow : public Creature {
 public:
+    char pad3C0[0x410 - sizeof(Creature)];
     void msg_draw();
+    GameObject *clone();
 };
 
 class Vampire : public Creature {
 public:
     void msg_draw();
+    GameObject *clone();
+};
+
+class Ant : public Creature {
+public:
+    char pad3C0[0x3E0 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class AntWave : public Creature {
+public:
+    char pad3C0[0x3D0 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Badger : public Creature {
+public:
+    char pad3C0[0x3C8 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Critter : public Creature {
+public:
+    char pad3C0[0x440 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class FemaleDarkElf : public Creature {
+public:
+    char pad3C0[0x458 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class FireBeetle : public Creature {
+public:
+    char pad3C0[0x428 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class FireFly : public Creature {
+public:
+    char pad3C0[0x468 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Froglock : public Creature {
+public:
+    char pad3C0[0x458 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Gnome : public Creature {
+public:
+    char pad3C0[0x3D0 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class LavaMonster : public Creature {
+public:
+    char pad3C0[0x420 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Skeleton : public Creature {
+public:
+    char pad3C0[0x468 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Skelight : public Creature {
+public:
+    char pad3C0[0x458 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Spider : public Creature {
+public:
+    char pad3C0[0x3C8 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class CdEyeball : public Creature {
+public:
+    char pad3C0[0x3C8 - sizeof(Creature)];
+    GameObject *clone();
+};
+
+class Teleporter : public Creature {
+public:
+    GameObject *clone();
 };
 
 class Cthulu : public Creature {
@@ -44,12 +140,15 @@ public:
 class SmallSpider : public Creature {
 public:
     void msg_draw();
+    GameObject *clone();
 };
 
 class WoodElfSoldier : public Creature {
 public:
+    char pad3C0[0x3E0 - sizeof(Creature)];
     void msg_draw();
     void drawArrow();
+    GameObject *clone();
 };
 
 class Scorpion : public Creature {
@@ -57,6 +156,7 @@ public:
     char pad4D[0x3C0 - sizeof(Creature)];
     signed char variant;        // 0x3C0
     void msg_draw();
+    GameObject *clone();
 };
 
 void modelSetShadowScale(float f);
@@ -65,33 +165,43 @@ void modelResetOptionalParams();
 
 class Cyclops : public Creature {
 public:
+    char pad3C0[0x3C8 - sizeof(Creature)];
     void msg_draw();
     void initMiniboss();
     const char *getMinibossName();
+    GameObject *clone();
 };
 
 class Wraith : public Creature {
 public:
+    char pad3C0[0x3D0 - sizeof(Creature)];
     void initMiniboss();
     const char *getMinibossName();
+    GameObject *clone();
 };
 
 class MaleDarkElf : public Creature {
 public:
+    char pad3C0[0x460 - sizeof(Creature)];
     void initMiniboss();
     const char *getMinibossName();
+    GameObject *clone();
 };
 
 class Orc : public Creature {
 public:
+    char pad3C0[0x478 - sizeof(Creature)];
     void initMiniboss();
     const char *getMinibossName();
+    GameObject *clone();
 };
 
 class Goblin : public Creature {
 public:
+    char pad3C0[0x478 - sizeof(Creature)];
     void initMiniboss();
     const char *getMinibossName();
+    GameObject *clone();
 };
 
 class Mummy : public Creature {

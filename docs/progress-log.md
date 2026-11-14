@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-14: main/GameObject marked partial (monster clone drafts), netInit closer
+- No new matches. Build matched retail at start and end.
+- The 32 monster clones (Ant ... Teleporter, NPC) had no source, which kept the unit `wip`. Added NONMATCHING drafts in
+  gameobject.cpp (`new (blockAlloc(sizeof(T))) T(*this)`), with the classes in monsters.h/creature.h carrying a
+  `pad3C0[size - 0x3C0]` of the right size (sizes from the retail clone() allocations) until their own fields are
+  laid out. Ghoul/Vampire/SmallSpider/Teleporter-like ones with no extra fields are 306/337 aligned: they differ from
+  retail only in Creature's part, so they match as soon as Creature::clone does.
+- Single-line drafts (`{ return new ...; }`) are not seen by tools/unit.py (its regex rejects a `;` after the `(`), so
+  they showed as `todo`; the drafts are now written with the body on a second line.
+- Creature::clone experiment: `long` for chunkSet/createdFrame/f0FC is wrong (8 bytes on the EE). Still open: which
+  4-byte non-int type gives retail's copy schedule at 0xEC..0x100.
+- netInit: setting netInitState first and the three frame counters as separate statements brings the draft to retail's
+  size (384/391 aligned); retail keeps the counters' 1 in v1 and netInitState's 1 in v0. The permuter cannot parse the
+  `CCompress()` assignments of that function.
+- netBlankController(Buttons): tried the pointer form; retail uses two address registers (a copy of the pointer), not found.
+
 ## 2026-11-13: first drafts in main/Prop (no new matches)
 - `ninja` first failed with a stale build.ninja (`src/lib/gcc-20001003/gcc/_eh.c` missing, the file lives in `ee/`):
   `configure.py --split` fixes it; the build then matched retail.
