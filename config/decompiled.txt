@@ -3501,3 +3501,7 @@ sceInsockGetsockname                          src/lib/sce/libinsck.c
 sceInsockGetpeername                          src/lib/sce/libinsck.c
 sceInsockAbortGethostbyname                   src/lib/sce/libinsck.c
 sceInsockAbortGethostbyaddr                   src/lib/sce/libinsck.c
+sceSdRemoteInit                               src/lib/sce/libsdr.c
+sceSdTransToIOP                               src/lib/sce/libsdr.c
+sceSdRemoteCallbackQuit                       src/lib/sce/libsdr.c
+_sdrCBThread                                  src/lib/sce/libsdr.c

@@ -122,7 +122,8 @@ Do not use leaked SDK material.
 - Functions that read or switch `$gp` (the callers of user handlers): sceSifAddCmdHandler,
   _sceSifCmdIntrHdlr (also `sync`/`ei`), both _request_end, sceSifCallRpc, sceSifMCallRpc,
   sceSifAddRebootNotifyHandler, sceSifExecNotifyHandler. libcdvd's sceCdCallback and sceCdPOffCallback
-  (store `$gp`), _Cdvd_cbLoop and _sceCd_Poff_Intr (switch it). sceSifWriteBackDCache is cache instructions.
+  (store `$gp`), _Cdvd_cbLoop and _sceCd_Poff_Intr (switch it). libsdr's sceSdCallBack (reads it), sceSdRemote and
+  _sdrCB (switch it). sceSifWriteBackDCache is cache instructions.
 
 ## Files
 
@@ -154,6 +155,7 @@ Do not use leaked SDK material.
 | `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
 | `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 9/11 (inet_aton and inet_network are drafts) |
 | `libinsck.c` | libinsck (socket layer over libnet) | 35/52 (17 drafts) |
+| `libsdr.c` | libsdr (sound remote calls) | 4/8 (1 draft; 3 are asm: $gp) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
