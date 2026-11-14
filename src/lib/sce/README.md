@@ -84,6 +84,9 @@ Do not use leaked SDK material.
 - **A flag set by an `if`** gives `slti`: sceMcSync is `r = 0; if (PollSema(...) < 0) r = 1;` where
   `r = PollSema(...) < 0` gives a shift. Its tail is `if (r) { ... } return r;`, not an early return.
 
+- **Early returns as written**: sceCdStRead tests `stm_status` before clearing its counters, and its
+  retry loop is `do { ... } while (cnt != size && (e == 0 || rsize != 0));`.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -94,7 +97,8 @@ Do not use leaked SDK material.
   (`_sce_dnas2_symbol*`, obfuscated).
 - Functions that read or switch `$gp` (the callers of user handlers): sceSifAddCmdHandler,
   _sceSifCmdIntrHdlr (also `sync`/`ei`), both _request_end, sceSifCallRpc, sceSifMCallRpc,
-  sceSifAddRebootNotifyHandler, sceSifExecNotifyHandler. sceSifWriteBackDCache is cache instructions.
+  sceSifAddRebootNotifyHandler, sceSifExecNotifyHandler. libcdvd's sceCdCallback and sceCdPOffCallback
+  (store `$gp`), _Cdvd_cbLoop and _sceCd_Poff_Intr (switch it). sceSifWriteBackDCache is cache instructions.
 
 ## Files
 
@@ -119,6 +123,8 @@ Do not use leaked SDK material.
 | `libmtap.c` | libmtap | 6/7 (sceMtapGetModVersion matches but stays asm: see below) |
 | `libpad.c` | libpad | 29/30 (scePadPortOpen is a draft, 103/121) |
 | `libmc.c` | libmc | 27/27 |
+| `libcdvd_scmd.c` | libcdvd (S commands, streaming) | 16/16 |
+| `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
