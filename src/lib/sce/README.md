@@ -147,6 +147,7 @@ Do not use leaked SDK material.
 | `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 31/36 (3 drafts; 2 are asm: $gp) |
 | `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
 | `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 9/11 (inet_aton and inet_network are drafts) |
+| `libinsck.c` | libinsck (allocator, errno mode, lock) | 8/52 (3 drafts; 41 not written: the thread registry and socket calls) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 

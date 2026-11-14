@@ -3466,3 +3466,11 @@ sceInsockInetNtoa                             src/lib/sce/inet_ntoa.c
 sceInsockInetNtop                             src/lib/sce/inet_ntop.c
 inet_ntop4                                    src/lib/sce/inet_ntop.c
 inet_ntop6                                    src/lib/sce/inet_ntop.c
+sceInsockSetErrnoMode                         src/lib/sce/libinsck.c
+sceInsockGetErrnoMode                         src/lib/sce/libinsck.c
+my_malloc                                     src/lib/sce/libinsck.c
+my_free                                       src/lib/sce/libinsck.c
+sceInsockSetMallocFunction                    src/lib/sce/libinsck.c
+sceInsockSetFreeFunction                      src/lib/sce/libinsck.c
+block_0133BB00                                src/lib/sce/libinsck.c
+unblock                                       src/lib/sce/libinsck.c
