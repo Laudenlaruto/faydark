@@ -90,6 +90,11 @@ Do not use leaked SDK material.
 - **A static of the same name in two units**: libipu's setD4_CHCR is in both; each file maps it to its
   retail name with `#define setD4_CHCR setD4_CHCR_<addr>` (tools/place_data.py looks the object up by it).
 
+- **tools/match.py does not check jump-table contents.** _getpic matched there with `case 4: break;`;
+  the full build found one byte wrong in its table: in retail case 4 shares case 3's code.
+- **Error helpers take the bad value**: libmpeg's `_Error1(d, fmt, d->outbuf)` (the third argument is
+  why retail loads the buffer address into a2).
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -129,6 +134,7 @@ Do not use leaked SDK material.
 | `libcdvd_scmd.c` | libcdvd (S commands, streaming) | 16/16 |
 | `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
 | `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
+| `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 31/36 (3 drafts; 2 are asm: $gp) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
