@@ -1,0 +1,3 @@
+# config/decompiled.txt is append-only: the agent, the permuter farm and people each add lines at its end, so a
+# `git pull --rebase` after someone else pushed conflicts although nothing clashes. Union keeps both sides.
+config/decompiled.txt merge=union
