@@ -87,6 +87,9 @@ Do not use leaked SDK material.
 - **Early returns as written**: sceCdStRead tests `stm_status` before clearing its counters, and its
   retry loop is `do { ... } while (cnt != size && (e == 0 || rsize != 0));`.
 
+- **A static of the same name in two units**: libipu's setD4_CHCR is in both; each file maps it to its
+  retail name with `#define setD4_CHCR setD4_CHCR_<addr>` (tools/place_data.py looks the object up by it).
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -125,6 +128,7 @@ Do not use leaked SDK material.
 | `libmc.c` | libmc | 27/27 |
 | `libcdvd_scmd.c` | libcdvd (S commands, streaming) | 16/16 |
 | `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
+| `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 

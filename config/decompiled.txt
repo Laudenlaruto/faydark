@@ -3387,3 +3387,9 @@ sceCdStPause                                  src/lib/sce/libcdvd_scmd.c
 sceCdStResume                                 src/lib/sce/libcdvd_scmd.c
 sceCdStStat                                   src/lib/sce/libcdvd_scmd.c
 sceCdStream                                   src/lib/sce/libcdvd_scmd.c
+setD3_CHCR                                    src/lib/sce/libipu.c
+setD4_CHCR_01347EB8                           src/lib/sce/libipu.c
+sceIpuStopDMA                                 src/lib/sce/libipu.c
+sceIpuRestartDMA                              src/lib/sce/libipu.c
+sceIpuSync                                    src/lib/sce/libipu.c
+setD4_CHCR_013481D0                           src/lib/sce/ipuinit.c
