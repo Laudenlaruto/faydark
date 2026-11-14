@@ -105,6 +105,12 @@ Do not use leaked SDK material.
   library's when the errno mode says so. As a macro the constant is loaded after the call, as in retail;
   as an inline function's argument it is kept in a saved register.
 
+- **A 64-bit return type shows as a move after the call**: libinsck's send/receive functions return
+  `ssize_t` (`long`, 64 bits on the EE) while thread_leave returns `int`, so `return thread_leave(t, e);`
+  is followed by `daddu v0,v0,zero`. Declared `int`, the four functions miss that instruction.
+- **Drafts that matched functions call** keep a plain (non-static) prototype, so the matched callers link
+  against the retail asm of thread_enter, connect_check, add_listen and the others.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -147,7 +153,7 @@ Do not use leaked SDK material.
 | `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 31/36 (3 drafts; 2 are asm: $gp) |
 | `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
 | `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 9/11 (inet_aton and inet_network are drafts) |
-| `libinsck.c` | libinsck (allocator, errno mode, lock) | 8/52 (3 drafts; 41 not written: the thread registry and socket calls) |
+| `libinsck.c` | libinsck (socket layer over libnet) | 35/52 (17 drafts) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
