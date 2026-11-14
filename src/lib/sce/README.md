@@ -99,6 +99,12 @@ Do not use leaked SDK material.
   each branch (`return sceInsockSetsockopt(s, 0, optname, &val, 4);` and the plain call); retail has one
   `jal` with each branch setting up its arguments.
 
+- **tools/match.py does not compare literal data either.** sceInsockInetNtoa matched there with the wrong
+  string; the full build showed retail's is BSD's `strcpy(ret, "[inet_ntoa error]")` (an inlined 18-byte copy).
+- **errno through a macro, not an inline function**: libinsck sets its own errno and copies it to the C
+  library's when the errno mode says so. As a macro the constant is loaded after the call, as in retail;
+  as an inline function's argument it is kept in a saved register.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -140,6 +146,7 @@ Do not use leaked SDK material.
 | `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
 | `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 31/36 (3 drafts; 2 are asm: $gp) |
 | `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
+| `inet_addr.c`, `inet_ntoa.c`, `inet_ntop.c` | libinsck (address helpers, BSD/ISC) | 9/11 (inet_aton and inet_network are drafts) |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 

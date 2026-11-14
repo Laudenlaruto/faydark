@@ -3457,3 +3457,12 @@ sceNetGlueSendto                              src/lib/sce/netglue.c
 sceNetGlueSetsockopt                          src/lib/sce/netglue.c
 sceNetGlueShutdown                            src/lib/sce/netglue.c
 sceNetGlueSocket                              src/lib/sce/netglue.c
+strtoui_internal                              src/lib/sce/inet_addr.c
+sceInsockInetAddr                             src/lib/sce/inet_addr.c
+sceInsockInetLnaof                            src/lib/sce/inet_addr.c
+sceInsockInetMakeaddr                         src/lib/sce/inet_addr.c
+sceInsockInetNetof                            src/lib/sce/inet_addr.c
+sceInsockInetNtoa                             src/lib/sce/inet_ntoa.c
+sceInsockInetNtop                             src/lib/sce/inet_ntop.c
+inet_ntop4                                    src/lib/sce/inet_ntop.c
+inet_ntop6                                    src/lib/sce/inet_ntop.c
