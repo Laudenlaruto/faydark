@@ -95,6 +95,10 @@ Do not use leaked SDK material.
 - **Error helpers take the bad value**: libmpeg's `_Error1(d, fmt, d->outbuf)` (the third argument is
   why retail loads the buffer address into a2).
 
+- **Two calls merged by cross-jumping**: sceNetGlueSetsockopt and sceNetGlueGetsockopt call libinsck in
+  each branch (`return sceInsockSetsockopt(s, 0, optname, &val, 4);` and the plain call); retail has one
+  `jal` with each branch setting up its arguments.
+
 ## Stays asm
 
 - Functions with `sync`, `cfc2`/`ctc2` or a `syscall` in their body are inline or hand-written assembly
@@ -135,6 +139,7 @@ Do not use leaked SDK material.
 | `libcdvd.c` | libcdvd (init, callbacks, N commands, reads) | 6/23 (13 first-pass drafts; 4 are asm: $gp) |
 | `libipu.c`, `ipuinit.c` | libipu | 6/7 (sceIpuInit is a draft) |
 | `libmpeg.c` (+ `mpeg_struct.inc`) | libmpeg (decoder object, picture loop) | 31/36 (3 drafts; 2 are asm: $gp) |
+| `netglue.c` | netglue (BSD names over libinsck) | 33/33 |
 | `supplement_crt0.c` | crt0 support | 1 |
 | `setup_kbd_device.c` | keyboard/mouse support | 2 |
 
