@@ -964,8 +964,9 @@ public:
 class Gold : public GameObject {
 public:
     Gold(Point3 pos, int amount);
+    Gold(Point3 at, char **tags);
 
-    char f4C;              // 0x4C: the coin has landed (its drop animation finished)
+    char f4C;             // 0x4C: the coin has landed (its drop animation finished)
     int f50;               // 0x50: frameNm when it was created
     int f54;
     AnimationState anim;   // 0x58
@@ -1013,6 +1014,9 @@ public:
     int f1C0;
     GameObject *clone();
     MissileWeapon();        // not defined; the subclasses' implicit constructors need one
+    MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,
+                  _vagHeader *shot, _vagHeader *hit, int a, int b, int c, int d, int e, int f,
+                  item::description *desc);
     ~MissileWeapon();
     virtual int findClosestShadowBall(GameObject *target);  // 0x88
     void msg_draw();

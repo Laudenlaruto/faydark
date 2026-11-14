@@ -26,7 +26,7 @@ struct Light {
     short colR;                 // 0x0A
     short colG;                 // 0x0C
     short colB;                 // 0x0E
-    char pad10[0x12 - 0x10];
+    short f10;                  // 0x10
     unsigned short worldCol[4]; // 0x12: colour written for world lighting
     char pad1A[0x1C - 0x1A];
     float radius;               // 0x1C
@@ -38,6 +38,7 @@ struct Light {
     float y;                    // 0x34
     float z;                    // 0x38
     ~Light();
+    Light() {}
     Light(const Light &o);
 };
 
