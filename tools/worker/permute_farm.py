@@ -360,6 +360,21 @@ def score_model_candidate(path: Path, record: dict) -> dict:
     }
 
 
+def compiler_generated(src: Path, mangled: str) -> bool:
+    """A type-info function, or a destructor the source never writes out: the compiler makes them with the
+    vtable, there is no source to permute (they failed setup, "could not find the definition"), and they
+    match when the class's layout and first virtual function do."""
+    if mangled.startswith("__tf"):
+        return True
+    if mangled.startswith("_$_"):
+        d = demangle(mangled)
+        if not d.cls or not d.name:
+            return True
+        written = rf"\b{re.escape(d.cls.split('::')[-1])}\s*::\s*{re.escape(d.name)}\s*\("
+        return not re.search(written, (ROOT / src).read_text(errors="replace"))
+    return False
+
+
 def is_fakematch(src: Path, pretty: str) -> bool:
     """The draft's comment already says only a trick matches it."""
     qual = pretty.split("(")[0]
@@ -430,12 +445,16 @@ def main():
     FARM.mkdir(parents=True, exist_ok=True)
     (FARM / "clean").mkdir(exist_ok=True)
     results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+    # results of compiler-made functions, from before they were skipped: no longer farm work
+    results = {k: v for k, v in results.items()
+               if not (isinstance(v, dict) and v.get("src", "").startswith("src/")
+                       and (ROOT / v["src"]).exists() and compiler_generated(Path(v["src"]), k))}
 
     matched = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
                if l.split() and not l.startswith("#")}
     work = []
     drafts = [d for d in score_drafts() if d[1] not in matched
-              and d[4] <= a.max_insns]
+              and d[4] <= a.max_insns and not compiler_generated(d[0], d[1])]
     def due(d):
         src, mangled, pretty = d[0], d[1], d[2]
         h = draft_hash(src, pretty, mangled)

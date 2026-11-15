@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -31,9 +32,34 @@ from gcc2_demangle import demangle  # noqa: E402
 
 BIN = ROOT / "tools" / "binutils" / "bin" / "mips64r5900el-ps2-elf-"
 PERMUTER = ROOT / "tools" / "ext" / "decomp-permuter" / "permuter.py"
-from eecc import AS, DEFAULT_CFLAGS, GCC  # noqa: E402
+from eecc import AS, DEFAULT_CFLAGS, GCC, file_flags  # noqa: E402
 from permute_cxx import to_c  # noqa: E402
 CFLAGS = os.environ.get("EE_CFLAGS", DEFAULT_CFLAGS)
+
+
+def compile_setup(src: Path):
+    """(gcc, assembler, flags, assembler flags) for one source file, as tools/eecc.py builds it: the global
+    flags plus config/cflags.txt's (the Sony SDK's ee-gcc 2.9 at -G0, the engine's -mcheck-zero-division...).
+    --source-path is left out (it only names the file as the original build did); relative -I/-include
+    paths are made absolute, since the permuter compiles elsewhere."""
+    flags = shlex.split(CFLAGS) + file_flags(src)
+    compilers = [f.split("=", 1)[1] for f in flags if f.startswith("--compiler=")]
+    assemblers = [f.split("=", 1)[1] for f in flags if f.startswith("--assembler=")] or compilers[-1:]
+    flags = [f for f in flags if not f.startswith(("--compiler=", "--assembler=", "--source-path="))]
+    gcc = ROOT / "tools" / "compilers" / compilers[-1] / "bin" / "ee-gcc" if compilers else GCC
+    assembler = ROOT / "tools" / "compilers" / assemblers[-1] / "ee" / "bin" / "as" if assemblers else AS
+    out, absolute = [], False
+    for f in flags:
+        if absolute and not Path(f).is_absolute():
+            f, absolute = str(ROOT / f), False
+        elif f == "-include":
+            absolute = True
+        elif f.startswith("-I") and not Path(f[2:]).is_absolute():
+            f = "-I" + str(ROOT / f[2:])
+        out.append(f)
+    gs = [f for f in out if re.fullmatch(r"-G\d+", f)]
+    asflags = f"-G {gs[-1][2:]}" if gs and gs[-1] != "-G8" else ""
+    return gcc, assembler, out, asflags
 
 
 def extract_function(src: str, name: str) -> str:
@@ -81,9 +107,12 @@ def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
     inline_bodies: keep the whole definition of inline (and static inline)
     functions, which later functions inline: for the real compile, where a
     prototype alone would turn them into calls. Off for the permuter's C parser.
-    Preprocessor directives are dropped, multi-line macros included."""
+    Preprocessor directives are dropped, multi-line macros included; with
+    inline_bodies the file's #define/#undef lines come first (a function body
+    uses them: libcdvd.c's UNCACHED), the parser does not need them."""
     src = re.sub(r"//[^\n]*", "", src)
     src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    macros = re.findall(r"(?m)^[ \t]*#[ \t]*(?:define|undef)\b(?:[^\n]*\\\n)*[^\n]*$", src) if inline_bodies else []
     src = re.sub(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*$", "", src)
     src = re.sub(r'extern\s+"C"\s*\{|namespace\s+\w+\s*\{', "", src)  # wrappers: keep their contents
     out, stmt, depth = [], "", 0
@@ -112,7 +141,7 @@ def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
             if stmt.strip() and stmt.strip() != ";":
                 out.append(stmt.strip())
             stmt = ""
-    return "\n".join(out) + "\n"
+    return "\n".join(macros + out) + "\n"
 
 
 def refs_to_pointers(text: str) -> str:
@@ -264,6 +293,12 @@ def main():
     direct = [(src_path.parent / h).resolve() for h in re.findall(r'#include "([^"]+)"', src)]
     prelude = "".join(f'#include "{h}"\n' for h in direct + [out / "file_decls.h"])
     (out / "prelude.h").write_text(prelude)
+    gcc, assembler, flags, asflags = compile_setup(src_path)
+    # C sources (the Sony SDK, newlib...) compile as C; -fpermissive is C++ only
+    ext = "c" if src_path.suffix == ".c" else "cpp"
+    if ext == "cpp":
+        flags.append("-fpermissive")
+    flags = " ".join(shlex.quote(f) for f in flags).replace("'", "'\\''")
     (out / "compile.sh").write_text(f"""#!/bin/sh
 # $1: permuted C source, $3: output object
 set -e
@@ -271,15 +306,15 @@ set -e
 mkdir -p {ROOT}/build/permute/tmp
 base="$(mktemp {ROOT}/build/permute/tmp/c.XXXXXX)"
 # failed compiles are common while permuting: always clean up
-trap 'rm -f "$base" "$base.cpp" "$base.cpp.s" "$base.body" "$base.o"' EXIT
+trap 'rm -f "$base" "$base.{ext}" "$base.{ext}.s" "$base.body" "$base.o"' EXIT
 {sys.executable} {ROOT}/tools/permute_cxx.py < "$1" > "$base.body"
-cat "{out}/prelude.h" "$base.body" > "$base.cpp"
-# Same flags and steps as tools/eecc.py (the build): -S, trunc.w.s -> cvt.w.s
-# (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
-# -fpermissive: the permuter writes C, which C++ is stricter about (void* conversions)
+cat "{out}/prelude.h" "$base.body" > "$base.{ext}"
+# Same compiler, flags and steps as tools/eecc.py (the build; config/cflags.txt for this file): -S,
+# trunc.w.s -> cvt.w.s (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
+# -fpermissive (C++): the permuter writes C, which C++ is stricter about (void* conversions)
 # -DNONMATCHING: drafts are, and so are the class declarations they need (guarded in the headers too)
-{ROOT}/tools/ee-run sh -c '"$0" {CFLAGS} -DNONMATCHING -fpermissive -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi -o "$3" "$1.s"' \
-  "{GCC}" "$base.cpp" "{AS}" "$base.o"
+{ROOT}/tools/ee-run sh -c '"$0" {flags} -DNONMATCHING -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi {asflags} -o "$3" "$1.s"' \\
+  "{gcc}" "$base.{ext}" "{assembler}" "$base.o"
 mv "$base.o" "$3"
 """)
     (out / "compile.sh").chmod(0o755)
