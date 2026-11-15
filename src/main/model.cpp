@@ -546,4 +546,81 @@ void modelSetupCharacter(Packet *p, Matrix44 *view, Point3 *at, _modelHeader *m,
     p->cur = (unsigned *)e;
     *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
 }
+
+extern int modelOption;
+extern Point3 attachmentLightPos;
+
+// Draft, 63/194 aligned, 0x78 bytes short (store scheduling as in modelSetupCharacterWorld; byte 0x13 of the header is
+// taken from pad13 until it has a name). The packet layout of modelSetupCharacter, 4 words shorter. Opens the packet of an
+// attachment `m` hung on `parent`: GIF block as for a character, then (when the model has a bone, byte 0x13, or `bone`
+// names one) the VU block that places it: the attachment point's 3x4 matrix of the parent, mirrored in x when
+// modelOption has 0x80; lit as the character at attachmentLightPos when modelOption has 0x40.
+void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int bone)
+{
+    char *t = (char *)p->cur;
+    ((unsigned *)t)[2] = 0x11000000;
+    char *a = t + 12;
+    p->tag = (unsigned *)t;
+    p->cur = (unsigned *)a;
+    while (((int)a & 0xF) != 0xC)
+        *a++ = 0;
+    char *gif = a + 4;
+    *(unsigned long long *)(a + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    *(unsigned long long *)(a + 0xC) = 0xE;
+    int glow = m->flags & 0x10;
+    *(unsigned long long *)(a + 0x1C) = 0x3F;
+    *(unsigned long long *)(a + 0x14) = 0;
+    *(unsigned long long *)(a + 0x2C) = 6;
+    *(unsigned long long *)(a + 0x24) = 0;
+    *(unsigned *)a = ((glow != 0) + 4) | 0x50000000;
+    *(unsigned long long *)(a + 0x3C) = 0x42;
+    p->gif = (unsigned *)gif;
+    *(unsigned long long *)(a + 0x34) = *(unsigned long long *)((char *)m + 0x18);
+    p->cur = (unsigned *)(a + 0x44);
+    if (glow) {
+        *(unsigned long long *)(a + 0x4C) = 0x43;
+        p->cur = (unsigned *)(a + 0x54);
+        *(unsigned long long *)(a + 0x44) = ((unsigned long long)*(int *)((char *)m + 0x20) << 32) | 0x64;
+    }
+    unsigned *gifTag = p->gif;
+    char *q = (char *)p->cur;
+    *(unsigned long long *)gifTag |= ((((q - (char *)gifTag) >> 3) - 2) >> 1);
+    int part = m->pad13[0];
+    if (part != -1) {
+        *(unsigned *)q = 0x6001C000;
+        if (bone != -1)
+            part = bone;
+        ModelAttachment *att = (ModelAttachment *)((char *)parent + parent->attachAt * 16) + part;
+        p->cur = (unsigned *)(q + 0xC);
+        *(unsigned *)(q + 8) = 0x6C03C001;
+        *(int *)(q + 4) = att->bone * 4;
+        float *r = (float *)(q + 0xC);
+        float *s = att->mat.m;
+        float sign = (modelOption & 0x80) ? -1.0f : 1.0f;
+        p->cur = (unsigned *)(q + 0x3C);
+        r[0] = s[0] * sign;
+        r[1] = s[3];
+        r[2] = s[6];
+        r[3] = s[9];
+        r[4] = s[1] * sign;
+        r[5] = s[4];
+        r[6] = s[7];
+        r[7] = s[10];
+        r[8] = s[2] * sign;
+        r[9] = s[5];
+        r[10] = s[8];
+        r[11] = s[11];
+        char *w = (char *)p->cur;
+        *(unsigned *)w = 0x1400001A;
+        p->cur = (unsigned *)(w + 4);
+    }
+    if (modelOption & 0x40)
+        lightSetupForCharacter(p, attachmentLightPos);
+    char *e = (char *)p->cur;
+    while ((int)e & 0xF)
+        *e++ = 0;
+    unsigned long long *tag = (unsigned long long *)p->tag;
+    p->cur = (unsigned *)e;
+    *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
+}
 #endif
