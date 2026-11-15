@@ -349,6 +349,54 @@ void _fontPrintu(int x, int y, unsigned short *text, int n);
 
 extern int fontLastPrintedPosition;     // how many characters of the text the last wrapped print drew
 extern int restrictChars;
+extern int GLISTSIZE;
+extern unsigned long long *gstart;
+extern int engineFullFrameMode;
+extern int scanMask;
+void subfontPrintu(int x, int y, unsigned short *text, int n);
+
+// Closes the characters queued under the open GIF tag and opens a new one whose first register write is the scan mask
+// word `mask` (register 0x22), as fontColor does for a color.
+static void fontScanRun(unsigned long long mask)
+{
+    unsigned long long *q = (unsigned long long *)p.cur;
+    *reglistLoopCount += nmChars * 2;
+    nmDirectQWords += nmChars * 2;
+    nmChars = 0;
+    q[0] = (unsigned long long)0x8000 << 45;
+    q[1] = 0xE;
+    q[2] = mask;
+    q[3] = 0x22;
+    p.cur = (unsigned *)(q + 6);
+    p.gif = (unsigned *)q;
+    q[0] |= 1;
+    reglistLoopCount = (unsigned short *)(q + 4);
+    q[5] = 0x53;
+    q[4] = ((unsigned long long)0x24000000 << 32) | 0x8000;
+    nmDirectQWords += 3;
+}
+
+// Draft, 24/172 aligned, 0xD0 bytes short (retail has the run opening expanded three times in place, here a static
+// function; same packet-store ordering caveat as fontColor). Prints `n` characters of 16-bit text at (x, y):
+// in interlaced (full-frame) mode as the two fields one after the other, each under its own scan mask word (2 then 3,
+// 0 afterwards), otherwise straight with subfontPrintu; only if the display list has room.
+void _fontPrintu(int x, int y, unsigned short *text, int n)
+{
+    if (GLISTSIZE - ((unsigned long long *)glistp - gstart) >= 6000) {
+        if (!engineFullFrameMode) {
+            subfontPrintu(x, y, text, n);
+            return;
+        }
+        fontScanRun(2);
+        scanMask = 2;
+        subfontPrintu(x, y, text, n);
+        fontScanRun(3);
+        scanMask = 3;
+        subfontPrintu(x, y, text, n);
+        fontScanRun(0);
+        scanMask = 0;
+    }
+}
 
 // Draft, 71/158 aligned, same size. Prints `text` left-aligned at x, word-wrapped to `maxWidth` pixels (a word longer than the
 // line is cut where it no longer fits), lines `lineHeight` apart; only the lines between clipTop and clipBottom are
