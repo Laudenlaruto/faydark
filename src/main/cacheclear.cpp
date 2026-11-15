@@ -606,4 +606,245 @@ void _textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)
 // FAKEMATCH: retail writes the packet words strictly in source order, each through a fresh `glistp + n` address (as if
 // the display list were volatile; the upstream C uses volatile pointers for it), where this compiler schedules the stores
 // freely (2/129 aligned). Every texture draw function of this unit (0x16D6D8..0x16F5E8) builds its packet this way.
+
+// Draft, 23/168 aligned, 0x7C bytes short (same FAKEMATCH caveat as above). Queues the texture as a flat quad at (x, y) with the colour
+// word `color` and no dithering: a GS packet at the end of the display list holding the fixed state registers, the
+// colour, the rectangle (position in 1/16 pixel steps, the size from the texture) and the closing GIF/VIF sizes.
+void textureDrawColorND(_texture *t, int x, int y, int a, unsigned int color)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        unsigned long long *g = glistp;
+        short w = t->width;
+        long long y0 = y * 16 + 0x7200;
+        int h16 = t->height * 16;
+        int x0 = (x << 5) + 0x5800;
+        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        unsigned long long *end = g + 26;
+        unsigned long long tag = ((((end - g) * 8) >> 3) - 2) >> 1 | 0x10000000;
+        g[3] = 0xE;
+        g[5] = 0x3F;
+        g[4] = 0;
+        g[7] = 6;
+        g[6] = 0;
+        g[9] = 0x14;
+        g[8] = 0x61;
+        g[11] = 1;
+        ((unsigned *)g)[20] = color;
+        g[13] = 0x42;
+        g[12] = 0x2A;
+        g[14] = 0x156;
+        g[15] = 0;
+        g[17] = 0x47;
+        g[16] = 0x3001C;
+        g[18] = 0x40004;
+        g[19] = 3;
+        unsigned long long z = 0xA000ULL << 20;
+        g[21] = 5;
+        g[20] = x0 | (y0 << 16) | z;
+        g[23] = 3;
+        g[22] = (((h16 + 4) << 16) | (w * 16 + 4));
+        g[25] = 5;
+        g[24] = (x0 + (w << 5)) | ((y0 + h16) << 16) | z;
+        ((unsigned *)g)[2] = 0x11000000;
+        ((unsigned *)g)[3] = 0x5000000C;
+        unsigned long long *gif = g + 2;
+        ((unsigned *)g)[21] = 0;
+        *gif |= (((end - gif) * 8 >> 3) - 2) >> 1;
+        *g = tag;
+        unsigned long long *next = end;
+        if (((tag >> 0x1C) & 7) == 1) {
+            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            *end = 0x60000000;
+            end[1] = 0;
+            next = g + 28;
+        }
+        unsigned long long *list = glistp;
+        glistp = next;
+        drawAddToList(list, a, t, 0, 0);
+    }
+}
+
+// Draft, 41/131 aligned, 0x10 bytes short (same FAKEMATCH caveat as above). Queues the texture at (x, y) drawn with subtractive blending
+// in `color` (a GS packet with the blend state, then drawTexture for the quad, then the closing sizes).
+void textureDrawColorSubtractive(_texture *t, int x, int y, int a, unsigned int color)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        Packet pk;
+        unsigned long long *g = glistp;
+        ((unsigned *)g)[2] = 0x11000000;
+        pk.tag = (unsigned *)g;
+        ((unsigned *)g)[3] = 0x50000000;
+        pk.vif = (unsigned *)g + 3;
+        g[3] = 0xE;
+        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        pk.gif = (unsigned *)(g + 2);
+        g[5] = 0x3F;
+        g[4] = 0;
+        g[7] = 6;
+        g[6] = 0;
+        g[9] = 0x14;
+        g[8] = 1;
+        g[11] = 1;
+        ((unsigned *)g)[20] = color;
+        ((unsigned *)g)[21] = 0;
+        g[13] = 0x42;
+        g[12] = ((unsigned long long)0x80 << 32) | 0xA1;
+        g[14] = 0x156;
+        g[15] = 0;
+        g[16] = 0x3001D;
+        g[17] = 0x47;
+        pk.cur = (unsigned *)(g + 18);
+        drawTexture(pk, t, x, y + 1, 0, 0, t->width, t->height);
+        unsigned *e = pk.cur;
+        unsigned long long tag = ((((e - (unsigned *)g) * 4) >> 3) - 2) >> 1 | 0x10000000;
+        *(unsigned long long *)pk.gif |= (((e - pk.gif) * 4 >> 3) - 2) >> 1;
+        *pk.vif |= ((e - pk.vif) * 4 - 4) >> 4;
+        *g = tag;
+        if (((tag >> 0x1C) & 7) == 1) {
+            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            e[2] = 0;
+            e[0] = 0x60000000;
+            e += 4;
+        }
+        unsigned long long *list = glistp;
+        glistp = (unsigned long long *)e;
+        drawAddToList(list, a, t, 0, 0);
+    }
+}
+
+extern char supersampleMode;
+extern int engineFullFrameMode;
+int engineGetField();
+
+// Draft, 48/252 aligned, 0x64 bytes short (same FAKEMATCH caveat as above). Appends to the packet the GS registers of a textured quad:
+// the texture's w x h at (x, y) with the texel rectangle (u0, v0)-(u1, v1). Full-frame (interlaced) mode draws it as
+// two field-sized strips, supersampling moves it by a field's worth of lines, the plain mode is one sprite.
+void drawTexture(Packet &pk, _texture *t, int x, int y, int u0, int v0, int u1, int v1)
+{
+    unsigned long long z = 0xA000ULL << 20;
+    unsigned long long *c = (unsigned long long *)pk.cur;
+    long long yy = y * 16 + 0x7200;
+    if (engineFullFrameMode) {
+        int h = t->height << 16;
+        int x0 = (x << 5) + 0x5800;
+        int half = ((h >> 17) * 16);
+        int bit = yy & 0x10;
+        int ua = u0 * 16 + 4;
+        int ub = u1 * 16 + 4;
+        unsigned long long p1 = x0 | (yy << 16) | z;
+        unsigned long long p2 = (x0 + (t->width << 5)) | ((yy + (h >> 12)) << 16) | z;
+        c[0] = bit ? 2 : 3;
+        c[1] = 0x22;
+        c[2] = ua | ((v0 * 8 + 4) << 16);
+        c[3] = 3;
+        c[5] = 5;
+        c[4] = p1;
+        pk.cur = (unsigned *)(c + 22);
+        c[6] = ub | ((v1 * 8 + 4) << 16);
+        c[7] = 3;
+        c[9] = 5;
+        c[8] = p2;
+        c[11] = 0x22;
+        c[10] = bit ? 3 : 2;
+        c[12] = ua | ((half + v0 * 8) << 16);
+        c[13] = 3;
+        c[14] = p1;
+        c[15] = 5;
+        c[17] = 3;
+        c[16] = ub | ((half + v1 * 8) << 16);
+        c[19] = 5;
+        c[18] = p2;
+        c[21] = 0x22;
+        c[20] = 0;
+        return;
+    }
+    if (!supersampleMode) {
+        long long sx = x * 16 + 0x6C00;
+        c[0] = (u0 * 16 + 8) | ((v0 << 20) + 0x80000);
+        c[1] = 3;
+        pk.cur = (unsigned *)(c + 8);
+        c[2] = sx | (yy << 16) | z;
+        c[3] = 5;
+        c[5] = 3;
+        c[4] = (u1 * 16 + 8) | ((v1 << 20) + 0x80000);
+        c[7] = 5;
+        c[6] = (sx + t->width * 16) | ((yy + t->height * 16) << 16) | z;
+        return;
+    }
+    int sx = (x << 5) + 0x5800;
+    int dv;
+    if (yy & 0x10) {
+        long long next = yy + 0x10;
+        yy = !(engineGetField() & 1) ? yy - 0x10 : next;
+        dv = !(engineGetField() & 1) ? -4 : (t->height >> 1) * 16;
+    } else if (!(engineGetField() & 1)) {
+        dv = (t->height >> 1) * 16 - 4;
+    } else {
+        dv = 0;
+    }
+    c[0] = (u0 * 16 + 4) | (((v0 * 8) + dv + 4) << 16);
+    c[1] = 3;
+    pk.cur = (unsigned *)(c + 8);
+    c[2] = sx | (yy << 16) | z;
+    c[3] = 5;
+    c[5] = 3;
+    c[4] = (u1 * 16 + 4) | (((v1 * 8) + dv + 4) << 16);
+    c[7] = 5;
+    c[6] = (sx + (t->width << 5)) | ((yy + t->height * 16) << 16) | z;
+}
+
+// Draft, 25/150 aligned, 0x7C bytes short (same FAKEMATCH caveat as above). Queues a filled rectangle from (x0, y0) to (x1, y1) in the
+// colour word `color` (positions in 1/16 pixels; doubled in x with supersampling) as a GS packet.
+void rectangleDraw(int x0, int y0, int x1, int y1, int a, unsigned int color)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        unsigned long long *g = glistp;
+        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        g[3] = 0xE;
+        ((unsigned *)g)[2] = 0x11000000;
+        g[5] = 1;
+        ((unsigned *)g)[3] = 0x50000007;
+        g[7] = 0x42;
+        g[6] = 0x44;
+        ((unsigned *)g)[8] = color;
+        g[8] = 0x46;
+        g[9] = 0;
+        ((unsigned *)g)[9] = 0;
+        g[11] = 0x47;
+        g[10] = 0x31001;
+        long long px, py, qx, qy;
+        if (supersampleMode) {
+            px = (x0 << 5) + 0x5800;
+            py = y0 * 16 + 0x7200;
+            qx = (x1 << 5) + 0x5800;
+        } else {
+            px = x0 * 16 + 0x6C00;
+            py = y0 * 16 + 0x7200;
+            qx = x1 * 16 + 0x6C00;
+        }
+        qy = y1 * 16 + 0x7200;
+        unsigned long long z = 0xA000ULL << 20;
+        g[12] = px | (py << 16) | z;
+        g[13] = 5;
+        g[14] = qx | (qy << 16) | z;
+        g[15] = 5;
+        unsigned long long *end = g + 16;
+        unsigned long long tag = ((((end - g) * 8) >> 3) - 2) >> 1 | 0x10000000;
+        g[2] |= (((end - (g + 2)) * 8 >> 3) - 2) >> 1;
+        *g = tag;
+        unsigned long long *next = end;
+        if (((tag >> 0x1C) & 7) == 1) {
+            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            *end = 0x60000000;
+            end[1] = 0;
+            next = g + 18;
+        }
+        unsigned long long *list = glistp;
+        glistp = next;
+        drawAddToList(list, a, 0, 0, 0);
+    }
+}
 #endif
