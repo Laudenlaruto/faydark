@@ -1511,6 +1511,123 @@ extern const float D_0047FD58;      // upward bias of the sparks' speed
         (v).z = OBJ_RAND01() * 2.0f - 1.0f; \
     } while ((v).x * (v).x + (v).y * (v).y + (v).z * (v).z > 1.0f)
 
+extern ParticleDef morpheffectParticle1;
+extern ParticleDef morpheffectParticle2;
+extern float D_0047FE54, D_0047FE58, D_0047FE5C, D_0047FE60, D_0047FE64, D_0047FE68, D_0047FE6C;
+void objectRemoveFromGrid(GameObject *o);
+
+#ifdef NONMATCHING
+// Draft, 189/488 aligned, 0xAC bytes short (retail keeps the LCG constants in stack slots and the model lookups are not
+// shared as here). The change of one creature into another over f4C - f50 frames: first the `from` creature
+// glows up while sparks (morpheffectParticle1) fly from random shadow points of one model to those of the other, then
+// in a window of frames both flash and throw 20 bursts, then `to` fades in (and `from` leaves the grid); after f4C it
+// deletes itself.
+void ParticleMorphEffect::msg_run()
+{
+    if (frameNm >= f4C) {
+        delete this;
+        return;
+    }
+    int t = frameNm - f50;
+    if ((float)t < D_0047FE54) {
+        float s = (float)t * D_0047FE58;
+        if (s > 1.0f)
+            s = 1.0f;
+        float c = s * 220.0f;
+        Creature *a = f54;
+        a->glow.b2 = 0;
+        a->glow.b = 0;
+        a->glow.r = (short)s;
+        a->glow.g = (short)c;
+        a->glow.r2 = (short)s;
+        a->glow.g2 = (short)c;
+        a->glow.a = (short)c;
+        a->glow.pad = (short)c;
+        float spread = D_0047FE5C;
+        int nFrom = modelGetNmShadowPoints(f54->getModel());
+        int nTo = modelGetNmShadowPoints(f58->getModel());
+        for (int i = 19; i >= 0; i--) {
+            Point3 p, q;
+            seed = seed * 0x19660D + 0x3C6EF35F;
+            modelGetShadowPos(f54->getModel(), &f54->animation, f54->pos, f54->heading, (seed >> 16) % nFrom, &p, 0, 0,
+                              f54->speedScale);
+            seed = seed * 0x19660D + 0x3C6EF35F;
+            modelGetShadowPos(f58->getModel(), &f58->animation, f58->pos, f58->heading, (seed >> 16) % nTo, &q, 0, 0,
+                              f58->speedScale);
+            Point3 d;
+            d.x = q.x - p.x;
+            d.y = q.y - p.y;
+            d.z = q.z - p.z;
+            Point3 vel = d;
+            vel.x *= spread;
+            vel.y *= spread;
+            vel.z *= spread;
+            P_AddParticle(&morpheffectParticle1, &p, &vel, 0.0f);
+        }
+        t = frameNm - f50;
+        if ((float)t < D_0047FE60 && D_0047FE64 < (float)t) {
+            objectUpdateInGrid(f58);
+            f58->processing &= ~8;
+            int n1 = modelGetNmShadowPoints(f54->getModel());
+            int n2 = modelGetNmShadowPoints(f58->getModel());
+            for (int i = 0; i < 20; i++) {
+                Point3 p, q;
+                seed = seed * 0x19660D + 0x3C6EF35F;
+                modelGetShadowPos(f54->getModel(), &f54->animation, f54->pos, f54->heading, (seed >> 16) % n1, &p, 0, 0,
+                                  f54->speedScale);
+                seed = seed * 0x19660D + 0x3C6EF35F;
+                modelGetShadowPos(f58->getModel(), &f58->animation, f58->pos, f58->heading, (seed >> 16) % n2, &q, 0, 0,
+                                  f58->speedScale);
+                Point3 r;
+                OBJ_RAND_IN_SPHERE(r);
+                Point3 vel;
+                vel.x = r.x * 16.0f;
+                vel.y = r.y * 16.0f;
+                vel.z = r.z * 16.0f;
+                P_AddParticle(&morpheffectParticle2, &p, &vel, 0.0f);
+                P_AddParticle(&morpheffectParticle2, &q, &vel, 0.0f);
+            }
+            Creature *to = f58;
+            Creature *from = f54;
+            from->glow.g2 = 0x14;
+            from->glow.g = 0x14;
+            from->glow.r2 = 0xDC;
+            from->glow.a = 0xFA;
+            from->glow.r = 0xDC;
+            from->glow.b2 = 0;
+            from->glow.b = 0;
+            from->glow.pad = 0xFA;
+            to->glow.g = 0x14;
+            to->glow.g2 = 0x14;
+            to->glow.a = 0xFA;
+            to->glow.r = 0xDC;
+            to->glow.r2 = 0xDC;
+            to->glow.b2 = 0;
+            to->glow.b = 0;
+            to->glow.pad = 0xFA;
+            t = frameNm - f50;
+        }
+    }
+    if (D_0047FE68 < (float)t) {
+        float s = 1.0f - ((float)t - D_0047FE68) * D_0047FE6C;
+        if (s < 0.0f)
+            s = 0.0f;
+        float c = s * 220.0f;
+        Creature *to = f58;
+        to->glow.b2 = 0;
+        to->glow.b = 0;
+        to->glow.r = (short)s;
+        to->glow.g = (short)c;
+        to->glow.g2 = (short)c;
+        to->glow.a = (short)c;
+        to->glow.r2 = (short)s;
+        to->glow.pad = (short)c;
+        objectRemoveFromGrid(f54);
+        f54->processing |= 8;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 113/208 aligned, 0x38 bytes short: the logic (two draws in the unit sphere, the loop of one pass that GCC
 // counts down with bgezl) is retail's, but retail also hoists the high halves of both particle defs into s8/fp, copies

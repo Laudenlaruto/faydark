@@ -17,6 +17,15 @@ Newest first. One entry per working session / scheduled run.
   size (384/391 aligned); retail keeps the counters' 1 in v1 and netInitState's 1 in v0. The permuter cannot parse the
   `CCompress()` assignments of that function.
 - netBlankController(Buttons): tried the pointer form; retail uses two address registers (a copy of the pointer), not found.
+- main/Prop is now `partial` (every function attempted). New NONMATCHING drafts: `MissileWeapon::MissileWeapon(...)`
+  (169/330 aligned, retail expands the Projectile constructor inline; the three `getAttribute` tests are inlined loops),
+  `MissileWeapon::msg_collision` (203/328, rebuilt by hand from the m2c gotos), `ParticleMorphEffect::msg_run`
+  (189/488), and `Gold::Gold(Point3, char **)` enabled again (the `Gold(Point3, char **)` declaration in gameobject.h no
+  longer disturbs peerMsg). New declarations: `AutoContainer`, `Light::Light()`, `Light::f10`; prop.cpp declares a
+  local `SkillDodge`/`Player` view because skill.h and creature.h both declare `Spell` and cannot be included together.
+- `netPlayerIsConnected` became "matched by luck" when gameobject.h grew (tools/fragile.py: differs in 5 of 8 layouts);
+  moved to the end of isolated.cpp.
+- Farm results marked `clean` for modelGetAttachmentMatrix/Pos are stale (both are already listed).
 
 ## 2026-11-13: first drafts in main/Prop (no new matches)
 - `ninja` first failed with a stale build.ninja (`src/lib/gcc-20001003/gcc/_eh.c` missing, the file lives in `ee/`):

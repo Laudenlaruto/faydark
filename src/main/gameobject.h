@@ -707,6 +707,7 @@ public:
     Creature *f54;          // the creature that turns into
     Creature *f58;          // the one it turns from
     ParticleMorphEffect(Creature *from, Creature *to);
+    void msg_run();
 };
 
 #ifndef PHPROP_STUB     // prop.h declares a stand-in PhProp for the files that only construct one
