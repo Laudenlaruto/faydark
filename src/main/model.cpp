@@ -813,4 +813,88 @@ void modelDrawMatrix(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix44 
     glistp = p.cur;
     drawAddToList(list, a, tex, rec, 0);
 }
+
+// Draft, 23/331 aligned, 0x1C0 bytes short (retail inlines the part loop; store scheduling as in the other packet
+// builders). The model drawn as an effect: its
+// matrix `mat` (times the character view matrix, with the translation pushed along the depth row by `scale`), the ambient
+// light only, the parts not in `hide`, and a last small GIF packet that restores the state.
+void modelDrawEffect(_modelHeader *m, _texture *tex, int a, Matrix34 *mat, float scale, AnimationState *anim,
+                     unsigned long hide)
+{
+    Packet p;
+    unsigned *list = glistp;
+    p.cur = list;
+    Matrix44 vm;
+    matMul(&vm, mat, (Matrix44 *)worldCharViewMatrix);
+    p.tag = list;
+    vm.m[2] += vm.m[3] * scale * 4.3980465e12f;
+    vm.m[6] += vm.m[7] * scale * 4.3980465e12f;
+    vm.m[10] += vm.m[11] * scale * 4.3980465e12f;
+    vm.m[14] += vm.m[15] * scale * 4.3980465e12f;
+    ((unsigned *)list)[2] = 0x11000000;
+    char *b = (char *)list + 12;
+    p.cur = (unsigned *)b;
+    while (((int)b & 0xF) != 0xC)
+        *b++ = 0;
+    char *Q = b + 4;
+    p.cur = (unsigned *)Q;
+    char *gif = Q;
+    *(unsigned long long *)Q = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    *(unsigned long long *)(Q + 8) = 0xE;
+    *(unsigned long long *)(Q + 0x18) = 0x3F;
+    *(unsigned long long *)(Q + 0x10) = 0;
+    *(unsigned long long *)(Q + 0x28) = 6;
+    *(unsigned long long *)(Q + 0x20) = 0;
+    *(unsigned long long *)(Q + 0x38) = 0x42;
+    *(unsigned long long *)(Q + 0x30) = *(unsigned long long *)((char *)m + 0x18);
+    *(unsigned long long *)(Q + 0x48) = 0x47;
+    *(unsigned long long *)(Q + 0x40) = 0x51001;
+    *(unsigned long long *)(Q + 0x58) = 0x45;
+    *(unsigned long long *)(Q + 0x50) = 0;
+    *(unsigned *)b = 0x50000006;
+    *(unsigned long long *)gif |= (((Q + 0x60 - gif) >> 3) - 2) >> 1;
+    *(unsigned *)(Q + 0x60) = 0x6C04C000;
+    for (int i = 0; i < 16; i++)
+        ((float *)(Q + 0x64))[i] = vm.m[i];
+    *(unsigned *)(Q + 0xA4) = 0x14000002;
+    p.cur = (unsigned *)(Q + 0xA8);
+    lightSetupAmbientOnly(&p);
+    char *e = (char *)p.cur;
+    while ((int)e & 0xF)
+        *e++ = 0;
+    p.cur = (unsigned *)e;
+    *(unsigned long long *)p.tag = ((((e - (char *)p.tag) >> 3) - 2) >> 1) | 0x10000000;
+    unsigned long long word = 0x1400001E;
+    if (anim) {
+        animLoadBoneMatricies(&p, anim);
+        word = 0x1400000C;
+    }
+    p.tag = p.cur;
+    unsigned long long *q = (unsigned long long *)p.cur;
+    q[0] = 0x10000000;
+    q[1] = word;
+    p.cur = (unsigned *)(q + 2);
+    modelDrawCharacter(&p, m, hide, 0);
+    char *t = (char *)p.cur;
+    p.tag = (unsigned *)t;
+    char *c = t + 8;
+    p.cur = (unsigned *)c;
+    while (((int)c & 0xF) != 0xC)
+        *c++ = 0;
+    char *Q2 = c + 4;
+    p.cur = (unsigned *)Q2;
+    gif = Q2;
+    *(unsigned long long *)(Q2 + 8) = 0xE;
+    *(unsigned long long *)Q2 = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    char *end = Q2 + 0x20;
+    p.cur = (unsigned *)end;
+    *(unsigned long long *)(Q2 + 0x18) = 0x45;
+    *(unsigned long long *)(Q2 + 0x10) = 1;
+    *(unsigned long long *)gif |= (((end - gif) >> 3) - 2) >> 1;
+    *(unsigned *)c = 0x50000002;
+    *(unsigned long long *)t = ((((end - t) >> 3) - 2) >> 1) | 0x10000000;
+    modelEndPacket(&p);
+    glistp = p.cur;
+    drawAddToList(list, a, tex, 0, 0);
+}
 #endif
