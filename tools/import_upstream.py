@@ -7,7 +7,9 @@
 Upstream C source is not copied automatically: its types and declarations do
 not map directly to Faydark's C++ units. This tool finds existing guarded
 Faydark drafts whose retail addresses are marked matched upstream, checks them
-with the local matcher, and optionally promotes only exact matches.
+with the local matcher, and optionally promotes only exact matches. Matched
+functions the build's compile already emits outside any guard (compiler-made
+destructors and type-info functions) are promoted by listing them.
 """
 
 from __future__ import annotations
@@ -148,6 +150,10 @@ def main() -> int:
     }
 
     proposals: list[tuple[Path, str]] = []
+    # Matched symbols the build's own compile (no -DNONMATCHING) already emits: compiler-generated functions (a
+    # class's destructor `_$_X`, its type-info function `__tfX`) come out with the vtable, outside any guard, so
+    # promoting them only takes listing them. Several sources can emit the same one: the first source wins.
+    unguarded: set[tuple[Path, str]] = set()
     symbols_by_source: dict[Path, set[str]] = defaultdict(set)
     verified_by_source: dict[Path, set[str]] = defaultdict(set)
     sources = sorted(
@@ -185,6 +191,8 @@ def main() -> int:
             if demangle(symbol).pretty in ok_pretty:
                 proposals.append((src, symbol))
                 verified_by_source[src].add(symbol)
+                if "/drafts/" not in index[symbol]:
+                    unguarded.add((src, symbol))
 
     promotable: dict[Path, list[tuple[int, int, set[str]]]] = {}
     for src, symbols in symbols_by_source.items():
@@ -198,14 +206,26 @@ def main() -> int:
         for _, _, symbols in ranges
         for symbol in symbols
     }
+    guarded_names = {symbol for _, symbol in promotable_symbols}
+    listable: dict[str, Path] = {}
     for src, symbol in proposals:
-        state = "PROMOTABLE" if (src, symbol) in promotable_symbols else "MATCHED, GUARD NEEDS MANUAL REVIEW"
+        if (src, symbol) in unguarded and symbol not in guarded_names:
+            listable.setdefault(symbol, src)
+    for src, symbol in proposals:
+        if (src, symbol) in promotable_symbols:
+            state = "PROMOTABLE"
+        elif listable.get(symbol) == src:
+            state = "LISTABLE (built unguarded)"
+        elif symbol in listable or symbol in guarded_names:
+            state = "ALSO EMITTED BY ANOTHER SOURCE"
+        else:
+            state = "MATCHED, GUARD NEEDS MANUAL REVIEW"
         print(f"{state:34s} {symbol}  ({src.relative_to(ROOT)})")
     print(f"{len(proposals)} upstream-confirmed local draft(s) match; "
           f"{len(promotable_symbols)} function(s) in {sum(len(r) for r in promotable.values())} "
-          "guard block(s) are safe to promote.")
+          f"guard block(s) are safe to promote, {len(listable)} more only need listing.")
 
-    if not args.apply or not promotable:
+    if not args.apply or not (promotable or listable):
         return 0
 
     snapshots = {
@@ -223,6 +243,7 @@ def main() -> int:
                 for _, _, symbols in ranges
                 for symbol in symbols
             )
+        promoted.extend((symbol, str(src.relative_to(ROOT))) for symbol, src in listable.items())
         with decompiled_path.open("a") as f:
             for symbol, src in sorted(promoted):
                 f.write(f"{symbol:<48} {src}\n")
