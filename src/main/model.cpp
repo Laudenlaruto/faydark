@@ -623,4 +623,101 @@ void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int 
     p->cur = (unsigned *)e;
     *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
 }
+
+// Draft, 20/289 aligned, 0xDC bytes short (retail inlines the part loop, here a modelDrawCharacter call; store
+// scheduling as in the other packet builders). Adds the halo passes of a glowing model (flag 0x20) to the packet: a state packet (GS
+// settings for the halo blend, `flag` choosing the alpha test), then for each of the `n` halos (8 bytes each: RGBA
+// colour, then the float size) a packet with its colour and size followed by the parts of the model at the first level
+// of detail, and a closing state packet that puts the settings back.
+void modelDrawHalo(Packet *p, _modelHeader *m, char flag, HaloDef *halos, int n)
+{
+    if (!(m->flags & 0x20))
+        return;
+    char *t = (char *)p->cur;
+    char *a = t + 8;
+    p->tag = (unsigned *)t;
+    p->cur = (unsigned *)a;
+    while (((int)a & 0xF) != 0xC)
+        *a++ = 0;
+    char *gif = a + 4;
+    *(unsigned long long *)(a + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    *(unsigned long long *)(a + 0xC) = 0xE;
+    *(unsigned *)a = 0x50000000;
+    *(unsigned long long *)(a + 0x1C) = 0x1A;
+    *(unsigned long long *)(a + 0x14) = 0;
+    p->gif = (unsigned *)gif;
+    *(unsigned long long *)(a + 0x2C) = 0x1B;
+    p->vif = (unsigned *)a;
+    *(unsigned long long *)(a + 0x24) = 0x48;
+    if (flag) {
+        *(unsigned long long *)(a + 0x3C) = 0x42;
+        *(unsigned long long *)(a + 0x34) = 0x48;
+    } else {
+        *(unsigned long long *)(a + 0x34) = 0x44;
+        *(unsigned long long *)(a + 0x3C) = 0x42;
+    }
+    char *q = a + 0x44;
+    p->cur = (unsigned *)q;
+    *(unsigned long long *)(q + 8) = 0x47;
+    *(unsigned long long *)q = 0x71001;
+    q += 0x10;
+    *(unsigned long long *)gif |= (((q - gif) >> 3) - 2) >> 1;
+    *(unsigned *)a |= (q - a - 4) >> 4;
+    *(unsigned long long *)t = ((((q - t) >> 3) - 2) >> 1) | 0x10000000;
+    p->cur = (unsigned *)q;
+    char *h = (char *)halos;
+    for (int i = 0; i < n; i++) {
+        char *r = (char *)p->cur;
+        p->cur = (unsigned *)(r + 0x1C);
+        *(float *)(r + 0x14) = *(float *)(h + 4);
+        p->tag = (unsigned *)r;
+        *(unsigned *)(r + 8) = 0x13000000;
+        *(unsigned *)(r + 0xC) = 0x6002C000;
+        *(unsigned *)(r + 0x10) = 1;
+        *(unsigned *)(r + 0x18) = 0x6E01C002;
+        r[0x1C] = h[0];
+        r[0x1D] = h[1];
+        r[0x1E] = h[2];
+        r[0x1F] = h[3];
+        *(unsigned *)(r + 0x20) = 0x1400002A;
+        char *e = r + 0x24;
+        p->cur = (unsigned *)e;
+        while ((int)e & 0xF)
+            *e++ = 0;
+        p->cur = (unsigned *)e;
+        *(unsigned long long *)p->tag = ((((e - (char *)p->tag) >> 3) - 2) >> 1) | 0x10000000;
+        modelDrawCharacter(p, m, 0, 0);
+        h += 8;
+    }
+    char *r = (char *)p->cur;
+    *(unsigned *)(r + 8) = 0x13000000;
+    *(unsigned *)(r + 0xC) = 0x6001C000;
+    *(unsigned *)(r + 0x14) = 0x1400002A;
+    p->tag = (unsigned *)r;
+    *(unsigned *)(r + 0x10) = 0;
+    char *b = r + 0x18;
+    p->cur = (unsigned *)b;
+    while (((int)b & 0xF) != 0xC)
+        *b++ = 0;
+    gif = b + 4;
+    *(unsigned long long *)(b + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    *(unsigned long long *)(b + 0xC) = 0xE;
+    *(unsigned long long *)(b + 0x14) = 1;
+    *(unsigned long long *)(b + 0x1C) = 0x1A;
+    *(unsigned long long *)(b + 0x2C) = 0x42;
+    *(unsigned long long *)(b + 0x24) = *(unsigned long long *)((char *)m + 0x18);
+    *(unsigned long long *)(b + 0x3C) = 0x47;
+    *(unsigned long long *)(b + 0x34) = 0x507F5;
+    char *e = b + 0x44;
+    *(unsigned long long *)(b + 4) |= (((e - gif) >> 3) - 2) >> 1;
+    *(unsigned *)b = ((e - b - 4) >> 4) | 0x50000000;
+    p->vif = (unsigned *)b;
+    p->gif = (unsigned *)gif;
+    p->cur = (unsigned *)e;
+    while ((int)e & 0xF)
+        *e++ = 0;
+    unsigned long long *tag = (unsigned long long *)p->tag;
+    p->cur = (unsigned *)e;
+    *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
+}
 #endif
