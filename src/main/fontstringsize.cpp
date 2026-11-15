@@ -376,6 +376,131 @@ static void fontScanRun(unsigned long long mask)
     nmDirectQWords += 3;
 }
 
+#include "texture.h"
+extern unsigned char D_0048698B;        // character alpha used when fontCharAlpha is -1
+int engineGetField();
+void drawTexture(Packet &pk, int a, int b, int c, int d, int e, int f, int g, int h);
+
+// Draft, 118/341 aligned, 0x1C bytes long (same packet-store ordering caveat as fontColor; the arguments of the drawTexture overload
+// that m2c lost are passed as zeros). Draws up to `n` characters of 16-bit text at (x, y) with the current font: each
+// glyph (looked up from the 8-bit table, or searched in the glyph list above 255) adds its quad to the packet, moves
+// the pen by its advance and by the kerning of the previous glyph; the glyphs 0x5B..0x68 are drawn dimmed. Rows are
+// 1/16 pixel (doubled in x with supersampling, which also shifts odd lines by a field).
+void subfontPrintu(int x, int y, unsigned short *text, int n)
+{
+    if ((unsigned)(y + 100) < 0x385U && n != 0) {
+        int prevGlyph = -1;
+        int dimmed = 0;
+        int fieldShift;
+        int unitShift;
+        int penStep;
+        int px;
+        int py;
+        if (supersampleMode) {
+            py = y * 16 + 0x7200;
+            px = (x << 5) + 0x5800;
+            if (py & 0x10) {
+                py = !(engineGetField() & 1) ? y * 16 + 0x71F0 : y * 16 + 0x7210;
+                fieldShift = (engineGetField() & 1) ? (curFont->texture->height >> 1) * 16 : -4;
+            } else if (engineGetField() & 1) {
+                fieldShift = 0;
+            } else {
+                fieldShift = (curFont->texture->height >> 1) * 16 - 4;
+            }
+            penStep = 5;
+            unitShift = 3;
+        } else {
+            fieldShift = 0;
+            penStep = 4;
+            px = x * 16 + 0x6C00;
+            unitShift = 4;
+            py = y * 16 + 0x7200;
+        }
+        while (*text) {
+            Font *f = curFont;
+            unsigned short c = *text;
+            unsigned short g = 0x7FF;
+            if (c != '\n') {
+                if (c >= 0x100) {
+                    g = 0;
+                    for (int i = 0; i < f->nmGlyphs; i++) {
+                        if (f->glyphs[i].code == c) {
+                            g = i;
+                            break;
+                        }
+                    }
+                } else {
+                    short idx = f->glyphOf[c];
+                    g = idx >= 0 ? idx : f->glyphOf['-'];
+                }
+            }
+            if (g != 0x7FF) {
+                if (g > 0) {
+                    FontGlyph *gl = &f->glyphs[g];
+                    int u0 = gl->f02 * 16;
+                    int w0 = gl->f06 << unitShift;
+                    int v0 = gl->f04 * 16;
+                    int w1 = gl->f08 << unitShift;
+                    int dy = gl->f0A << unitShift;
+                    if (gl->kern >= 0) {
+                        FontKern *k = &f->kerns[gl->kern];
+                        if (k->cur == g) {
+                            while (k->prev != prevGlyph) {
+                                k++;
+                                if (k->cur != g)
+                                    break;
+                            }
+                            if (k->cur == g && k->prev == prevGlyph)
+                                px += supersampleMode ? k->amount * 16 : k->amount * 8;
+                        }
+                    }
+                    if ((unsigned)(g - 0x5B) >= 0xEU) {
+                        if (dimmed) {
+                            dimmed = 0;
+                            fontColor(lastFontColor, lastFontCharAlpha, 0);
+                        }
+                    } else {
+                        dimmed = 1;
+                        fontColor((((fontCharAlpha == -1) ? D_0048698B : (unsigned char)fontCharAlpha) << 24) | 0x606060,
+                                  -1, 1);
+                    }
+                    if (engineFullFrameMode) {
+                        drawTexture(p, curFont->texture->height, px, py + dy * 2, v0, w1, 0, 0, 0);
+                        px += f->glyphs[g].advance << 5;
+                    } else if (supersampleMode) {
+                        unsigned long long *q = (unsigned long long *)p.cur;
+                        q[0] = (((long long)(fieldShift + w0 + 4)) << 16) | (u0 + 4);
+                        q[1] = px | ((long long)(py + dy * 2) << 16);
+                        q[2] = (((long long)(fieldShift + w1 + 4)) << 16) | (v0 + 4);
+                        q[3] = (px + (v0 - u0) * 2) | ((long long)(py + (dy + (w1 - w0)) * 2) << 16);
+                        p.cur = (unsigned *)(q + 4);
+                        px += f->glyphs[g].advance << 5;
+                    } else {
+                        int top = py + dy;
+                        unsigned long long *q = (unsigned long long *)p.cur;
+                        q[0] = (((long long)(w0 + 8)) << 16) | (u0 + 8);
+                        q[3] = ((px + v0) - u0) | ((long long)(top + (w1 - w0)) << 16);
+                        q[1] = px | ((long long)top << 16);
+                        q[2] = (((long long)(w1 + 8)) << 16) | (v0 + 8);
+                        p.cur = (unsigned *)(q + 4);
+                        px += f->glyphs[g].advance * 16;
+                    }
+                    nmChars++;
+                } else {
+                    px += f->glyphs[0].advance << penStep;
+                }
+            }
+            prevGlyph = g;
+            text++;
+            n--;
+            if (n == 0 || !*text)
+                break;
+        }
+        if (dimmed)
+            fontColor(lastFontColor, lastFontCharAlpha, 0);
+    }
+}
+
 // Draft, 24/172 aligned, 0xD0 bytes short (retail has the run opening expanded three times in place, here a static
 // function; same packet-store ordering caveat as fontColor). Prints `n` characters of 16-bit text at (x, y):
 // in interlaced (full-frame) mode as the two fields one after the other, each under its own scan mask word (2 then 3,

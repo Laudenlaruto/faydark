@@ -5,7 +5,7 @@
 // One glyph of a font (16 bytes), as far as the size code reads it.
 struct FontGlyph {
     unsigned short code;            // 0x00: the 16-bit character it draws
-    char pad02[0x0A];
+    short f02, f04, f06, f08, f0A;  // 0x02: texel rectangle of the glyph and its offset (subfontPrintu)
     short advance;                  // 0x0C: width in 1/16 pixel
     short kern;                     // 0x0E: index of its first kerning entry, or -1
 };

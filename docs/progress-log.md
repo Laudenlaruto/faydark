@@ -40,6 +40,11 @@ Newest first. One entry per working session / scheduled run.
   textureSmoothBorder and putBlock (the DMA copy to the decompression ring; its type `uncompMap` is UncompEntry's retail
   name, visible in the mangled signature). All the texture drawers build GS packets like `_textureDrawColor` (FAKEMATCH
   note there): 11/186 to 141/388 aligned, the sizes within 0x4C..0xEC bytes of retail.
+- main/fontStringSize is `partial`: drafts of fontStart, fontScissor, fontEnd, _fontPrintu, subfontPrintu,
+  fontPrintWrapu and fontPrintWrapCenteredu (fontstringsize.cpp; Font::texture and FontGlyph::f02..f0A named in
+  font.h). fontPrintWrapu is the same size as retail (71/158 aligned); fontPrintWrapCenteredu 99/147; the packet
+  builders have the usual store-order problem. The two upstream-listed functions of the unit (fontScissor, fontPrintf)
+  are written with `volatile` display-list pointers upstream, so fontScissor stays a draft (38/64).
 - Lesson: `tools/unit.py` only sees a NONMATCHING draft whose first line has no `;` after the `(`, so write a one-line
   body on the next line.
 - `tools/tu_check.py` reports 5 flag/language conflicts that were there before this run (zlib/libxml2 files).
