@@ -720,4 +720,97 @@ void modelDrawHalo(Packet *p, _modelHeader *m, char flag, HaloDef *halos, int n)
     p->cur = (unsigned *)e;
     *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
 }
+
+extern const float D_0047FFE8;
+extern const float D_0047FFEC;
+extern const float D_0047FFF0;
+
+// Draft, 25/313 aligned, 0x19C bytes short (retail inlines the part loop; store scheduling as in the other packet
+// builders; the three small VU tables are as the m2c output shows them). The model drawn with the 4x4 matrix `mat` (a scale of `scale` for the effect tables), showing the parts not in
+// `hide`; the setup packet is built here, the bones of `anim` are loaded unless a draw record is given.
+void modelDrawMatrix(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix44 *mat, float scale, AnimationState *anim,
+                     unsigned long hide, _drawRecord *rec)
+{
+    Packet p;
+    unsigned *list = glistp;
+    p.cur = list;
+    p.tag = list;
+    ((unsigned *)list)[2] = 0x11000000;
+    char *b = (char *)list + 12;
+    p.cur = (unsigned *)b;
+    while (((int)b & 0xF) != 0xC)
+        *b++ = 0;
+    char *Q = b + 4;
+    p.cur = (unsigned *)Q;
+    char *gif = Q;
+    *(unsigned long long *)Q = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    *(unsigned long long *)(Q + 8) = 0xE;
+    *(unsigned long long *)(Q + 0x18) = 0x3F;
+    *(unsigned long long *)(Q + 0x10) = 0;
+    *(unsigned long long *)(Q + 0x20) = 0;
+    *(unsigned long long *)(Q + 0x28) = 6;
+    *(unsigned long long *)(Q + 0x38) = 0x42;
+    *(unsigned long long *)(Q + 0x30) = *(unsigned long long *)((char *)m + 0x18);
+    *(unsigned long long *)(Q + 0x48) = 0x47;
+    *(unsigned long long *)(Q + 0x40) = 0x507F5;
+    *(unsigned *)b = 0x50000005;
+    *(unsigned long long *)gif |= (((Q + 0x50 - gif) >> 3) - 2) >> 1;
+    *(unsigned *)(Q + 0x50) = 0x6C04C000;
+    for (int i = 0; i < 16; i++)
+        ((float *)(Q + 0x54))[i] = mat->m[i];
+    *(unsigned *)(Q + 0x94) = 0x04000000;
+    *(unsigned *)(Q + 0x98) = 0x14000002;
+    *(unsigned *)(Q + 0x9C) = 0x6C03C000;
+    *(unsigned *)(Q + 0xD0) = 0x14000010;
+    *(unsigned *)(Q + 0xD4) = 0x6D058000;
+    *(unsigned *)(Q + 0x100) = 0x14000024;
+    p.cur = (unsigned *)(Q + 0x104);
+    short *s = (short *)(Q + 0xD8);
+    s[0] = (short)(scale * 35.0f);
+    s[1] = (short)(scale * 30.0f);
+    s[2] = 0;
+    s[3] = 0;
+    float *f = (float *)(Q + 0xA0);
+    f[0] = D_0047FFEC;
+    f[4] = D_0047FFE8;
+    f[8] = D_0047FFF0;
+    for (int i = 0; i < 3; i++) {
+        short *e = (short *)(Q + 0xE0) + i * 4;
+        e[0] = 0;
+        e[1] = 0;
+        e[2] = 0;
+        e[3] = 0;
+        f[1 + i] = 0;
+        f[5 + i] = 0;
+        f[9 + i] = 0;
+    }
+    s = (short *)(Q + 0xF8);
+    s[0] = 0;
+    s[1] = 0;
+    s[2] = 0;
+    s[3] = 0;
+    char *e = (char *)p.cur;
+    while ((int)e & 0xF)
+        *e++ = 0;
+    p.cur = (unsigned *)e;
+    *(unsigned long long *)p.tag = ((((e - (char *)p.tag) >> 3) - 2) >> 1) | 0x10000000;
+    p.tag = (unsigned *)e;
+    unsigned long long word = 0x1400001E;
+    if (anim) {
+        if (!rec)
+            animLoadBoneMatricies(&p, anim);
+        p.tag = p.cur;
+        word = 0x1400000C;
+    } else {
+        p.tag = p.cur;
+    }
+    unsigned long long *q = (unsigned long long *)p.cur;
+    q[0] = 0x10000000;
+    q[1] = word;
+    p.cur = (unsigned *)(q + 2);
+    modelDrawCharacter(&p, m, hide, 0);
+    modelEndPacket(&p);
+    glistp = p.cur;
+    drawAddToList(list, a, tex, rec, 0);
+}
 #endif
