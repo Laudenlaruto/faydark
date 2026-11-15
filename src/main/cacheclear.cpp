@@ -665,6 +665,119 @@ void textureDrawColorND(_texture *t, int x, int y, int a, unsigned int color)
     }
 }
 
+// Draft, 11/186 aligned, 0xEC bytes short (same FAKEMATCH caveat as above). Retail also turns the float position into
+// x * 32 + 22528 and y * 16 + 29184 and the call to drawAddToList takes them (m2c shows two float arguments); the last
+// two floats are not understood and left out. A quad of the whole texture at the float position (x, y) in the
+// colour word `color`, with the fixed 0x46E40000 corner words: a GS packet like textureDrawColorND's.
+void _textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, float u, float v)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        unsigned long long *g = glistp;
+        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        unsigned long long *end = g + 26;
+        unsigned long long tag = ((((end - g) * 8) >> 3) - 2) >> 1 | 0x10000000;
+        g[3] = 0xE;
+        g[5] = 0x3F;
+        g[4] = 0;
+        g[7] = 6;
+        g[6] = 0;
+        g[9] = 0x14;
+        g[8] = 0x61;
+        g[11] = 1;
+        g[12] = 0x44;
+        g[13] = 0x42;
+        g[14] = 0x156;
+        g[15] = 0;
+        g[17] = 0x47;
+        g[16] = 0x3001D;
+        g[18] = 0x80008;
+        g[19] = 3;
+        g[21] = 5;
+        unsigned long long corner = 0x46E40000ULL | (0x46E40000ULL << 16) | (0xA000ULL << 20);
+        g[20] = corner;
+        g[23] = 3;
+        g[22] = ((unsigned long long)t->height << 20) | (t->width * 16);
+        g[24] = corner;
+        g[25] = 5;
+        ((unsigned *)g)[2] = 0x11000000;
+        ((unsigned *)g)[3] = 0x5000000C;
+        ((unsigned *)g)[20] = color;
+        ((unsigned *)g)[21] = 0;
+        g[2] |= (((end - (g + 2)) * 8 >> 3) - 2) >> 1;
+        *g = tag;
+        unsigned long long *next = end;
+        if (((tag >> 0x1C) & 7) == 1) {
+            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            *end = 0x60000000;
+            end[1] = 0;
+            next = g + 28;
+        }
+        unsigned long long *list = glistp;
+        glistp = next;
+        drawAddToList(list, a, t, 0, 0);
+    }
+}
+
+extern "C" void *memcpy(void *, const void *, unsigned);
+extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
+
+// Draft, 89/173 aligned, 0x34 bytes short. Sends the scratchpad bytes up to p->cur (the DMA tag chain being collected at 0x70000000) to
+// one 4 KB page of the decompression ring (the oldest page not used in the last 3 frames is freed first), in at most
+// 0xFF0 bytes; the rest is moved down to the scratchpad start and p->cur follows. The page is chained after *prevLink,
+// its DMA tag goes into **prevTag (ending the chain when `last` is set and nothing is left over).
+void putBlock(_texture *t, Packet *p, struct uncompMap ***prevLinkArg, int **prevTag, int last)
+{
+    // retail's name for UncompEntry is `uncompMap` (it shows in the mangled name)
+    UncompEntry ***prevLink = (UncompEntry ***)prevLinkArg;
+    t->drawFrame = drawFrameNm;
+    int slot = uncompSpin;
+    if (uncompMap[slot].owner && drawFrameNm - 3 < uncompMap[slot].owner->drawFrame) {
+        do {
+            slot++;
+            if (slot >= 0x500)
+                slot = 0;
+            uncompSpin = slot;
+        } while (uncompMap[slot].owner && drawFrameNm - 3 < uncompMap[slot].owner->drawFrame);
+    }
+    _texture *old = uncompMap[slot].owner;
+    if (old) {
+        UncompEntry *e = &uncompMap[(old->data - uncompCache) >> 12];
+        old->data = 0;
+        for (; e; e = e->next)
+            e->owner = 0;
+        slot = uncompSpin;
+    }
+    int cur = (int)p->cur;
+    *(volatile int *)0x1000E010 = 0x100;
+    int used = cur - 0x70000000;
+    *(volatile int *)0x1000D010 = (int)uncompCache + (slot << 12) + 0x10;
+    int sent = used > 0xFF0 ? 0xFF0 : used;
+    *(volatile int *)0x1000D080 = 0x70000000;
+    *(volatile int *)0x1000D020 = (sent + 15) >> 4;
+    uncompMap[slot].owner = t;
+    *(volatile int *)0x1000D000 = 0x100;
+    int left;
+    do {
+        left = cur - sent;
+    } while (!(*(volatile int *)0x1000E010 & 0x100));
+    int rest = left - 0x70000000;
+    if (rest > 0)
+        memcpy((void *)0x70000000, (void *)(sent + 0x70000000), rest);
+    p->cur = (unsigned *)left;
+    if (*prevLink)
+        **prevLink = &uncompMap[uncompSpin];
+    **prevTag = (int)uncompCache + (uncompSpin << 12);
+    *prevLink = (UncompEntry **)((char *)uncompMapEnd + uncompSpin * 8);
+    unsigned *tag = (unsigned *)(((int)uncompCache + (uncompSpin << 12)) | 0x20000000);
+    unsigned id = 0x20000000;
+    if (last && rest == 0)
+        id = 0x60000000;
+    *tag = (sent >> 4) | id;
+    *prevTag = (int *)tag;
+    uncompSpin = uncompSpin + 1 >= 0x500 ? 0 : uncompSpin + 1;
+}
+
 // Draft, 41/131 aligned, 0x10 bytes short (same FAKEMATCH caveat as above). Queues the texture at (x, y) drawn with subtractive blending
 // in `color` (a GS packet with the blend state, then drawTexture for the quad, then the closing sizes).
 void textureDrawColorSubtractive(_texture *t, int x, int y, int a, unsigned int color)
