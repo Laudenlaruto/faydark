@@ -10,6 +10,9 @@
                           (the permuter may move or edit the init calls; they go back to the
                           initializer list in the order they are found)
   ctor/dtor               get `void` (C needs a return type), dropped again
+  T &x (parameters)       T__PERMREF x          (written by tools/permute.py, which knows the types)
+  T x(args);              T x = __perm_ctor__(args);
+  delete p;               __perm_delete__(p);
 """
 
 from __future__ import annotations
@@ -116,6 +119,12 @@ def new_to_cpp(text: str) -> str:
 
 
 def to_cpp(text: str) -> str:
+    # tools/permute.py's spellings: reference parameters, constructor-call declarations
+    text = re.sub(r"\b(\w+)__PERMREF\b", r"\1 &", text)
+    text = re.sub(r"\b(\w+)\s*=\s*__perm_ctor__\s*\(", r"\1(", text)
+    while m := re.search(r"\b__perm_delete__\s*\(", text):
+        end = close_paren(text, m.end() - 1)
+        text = text[:m.start()] + f"delete ({text[m.end():end - 1]})" + text[end:]
     text = new_to_cpp(text.replace("__QQ__", "::").replace("::__tilde__", "::~"))
     return ctor_to_cpp(text)
 

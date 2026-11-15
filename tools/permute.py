@@ -87,11 +87,26 @@ def find_asm(sym: str):
     raise SystemExit(f"{sym} not found in asm/ (already decompiled into the build?)")
 
 
+def top_level_includes(text: str) -> list[str]:
+    """The `#include "..."` names outside braces: one inside a struct body is part of the struct
+    (libmpeg.c's mpeg_struct.inc, the members two structs share), not a header."""
+    text = re.sub(r"/\*.*?\*/", "", re.sub(r"//[^\n]*", "", text), flags=re.S)
+    out, depth = [], 0
+    for line in text.splitlines():
+        m = re.match(r'\s*#\s*include\s+"([^"]+)"', line)
+        if m:
+            if depth == 0:
+                out.append(m.group(1))
+        elif not line.lstrip().startswith("#"):
+            depth += line.count("{") - line.count("}")
+    return out
+
+
 def local_headers(text: str, base: Path, seen=None) -> list:
     """Every `#include "..."` header, recursively, each after the headers it includes."""
     seen = set() if seen is None else seen
     out = []
-    for name in re.findall(r'#include "([^"]+)"', text):
+    for name in top_level_includes(text):
         h = (base / name).resolve()
         if h in seen or not h.exists():
             continue
@@ -278,19 +293,41 @@ def main():
     quals = sorted(set(re.findall(r"\b(\w+)::\w+", func)))
     func = re.sub(r"\b(\w+)::(\w+)", r"\1__QQ__\2", func)
     names = type_names(headers)
-    typedefs = " ".join(f"typedef struct {t} {t};" for t in names) + " typedef int bool;"
     decls = c_declarations(headers)
+    # a struct and a variable of the same name (`struct pad pad[4]`) are fine in C++; for the parser the
+    # name stays the variable's
+    clash = set(re.findall(r"\bstruct\s+(\w+)\s+\1\b", decls))
+    for t in clash:  # its uses as a type (`pad *p` in a prototype) say `struct`
+        decls = re.sub(rf"(?<![\w.>])(?<!struct )\b{re.escape(t)}\b(?=\s*\*|\s+[A-Za-z_])", f"struct {t}", decls)
+    typedefs = " ".join(f"typedef struct {t} {t};" for t in names if t not in clash) + " typedef int bool;"
+    # C++ in the function the parser can't read; tools/permute_cxx.py turns it back:
+    #   `T &x` (parameters)  -> `T__PERMREF x`, a typedef of T (member access stays `.`)
+    #   `T x(args);`         -> `T x = __perm_ctor__(args);` (a constructor call: ListSafeIterator it(&list, 0))
+    brace = func.find("{") if "{" in func else len(func)
+    head, body = func[:brace], func[brace:]
+    ref = r"\b(\w+)\s*&(?!&)\s*(?=\w)"
+    refs = sorted(set(re.findall(ref, head)))
+    head = re.sub(ref, r"\1__PERMREF ", head)
+    if names:
+        tn = "|".join(re.escape(t) for t in sorted(names, key=len, reverse=True))
+        body = re.sub(rf"(?<=[;{{}}(\s])((?:{tn})\s+\w+)\s*\((?!\s*\))", r"\1 = __perm_ctor__(", body)
+    #   `delete p;`          -> `__perm_delete__(p);`
+    body = re.sub(r"\bdelete\s+(?!\[)([^;]+);", r"__perm_delete__(\1);", body)
+    func = head + body
+    ref_typedefs = "".join(
+        f" typedef struct {t.split('__QQ__')[-1]} {t}__PERMREF;" if t.split("__QQ__")[-1] in names
+        else f" typedef {t} {t}__PERMREF;" for t in refs)
     # qualified type names used by the function, and by the declarations (`item::description` in item.h)
     pairs = {(q, t) for q in quals for t in names} | set(re.findall(r"\b(\w+)__QQ__(\w+)", decls))
     typedefs += "".join(f" typedef struct {t} {q}__QQ__{t};" for q, t in sorted(pairs) if t in names and q != t)  # X::X is the constructor
     # structs defined inside the function, used by bare name as C++ allows (the parser only)
     typedefs += "".join(f" typedef struct {t} {t};" for t in sorted(set(re.findall(r"\bstruct\s+(\w+)\s*\{", func)) - set(names)))
     decls = decls.replace(",", "(,)")  # commas must be escaped inside PERM macros
-    (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls})\n\n{func}\n")
+    (out / "base.c").write_text(f"PERM_PRETEND({typedefs}\n{decls}\n{ref_typedefs})\n\n{func}\n")
     c_name = re.match(r"\s*void\s+(\w+)\s*\(|", func).group(1) or (f"{d.cls}__QQ__{fn_name}" if d.cls else fn_name)
 
     # the real compile only needs the file's own includes (they include the rest)
-    direct = [(src_path.parent / h).resolve() for h in re.findall(r'#include "([^"]+)"', src)]
+    direct = [(src_path.parent / h).resolve() for h in top_level_includes(src)]
     prelude = "".join(f'#include "{h}"\n' for h in direct + [out / "file_decls.h"])
     (out / "prelude.h").write_text(prelude)
     gcc, assembler, flags, asflags = compile_setup(src_path)
