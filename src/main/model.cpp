@@ -420,4 +420,69 @@ void modelDrawNoCamera(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix3
     glistp = p.cur;
     drawAddToList(list, a, tex, 0, 0);
 }
+
+// Draft, 16/134 aligned, 0x24 bytes short. Opens a DMA packet holding a GIF block (A+D writes: the model's register word
+// at 0x18 and fixed GS settings) and a VU block with the 4x4 `view` matrix, both aligned the way the DMA wants them
+// (qword boundary after the 12 byte header); p->tag, p->gif and p->cur are set up, and the DMA size is patched into the
+// tag word. As for the other packet builders of the display-list units (see _textureDrawColor in cacheclear.cpp),
+// retail seems to write the words strictly in source order where this compiler schedules the stores freely; no upstream
+// C exists for this function to confirm it.
+void modelSetupCharacterWorld(Packet *p, Matrix44 *view, _modelHeader *m)
+{
+    char *t = (char *)p->cur;
+    ((unsigned *)t)[2] = 0x11000000;
+    char *a = t + 12;
+    p->tag = (unsigned *)t;
+    p->cur = (unsigned *)a;
+    while (((int)a & 0xF) != 0xC)
+        *a++ = 0;
+    char *b = a;
+    char *gif = b + 4;
+    ((float *)b)[0x5C / 4] = view->m[0];
+    *(unsigned long long *)(b + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    ((float *)b)[0x60 / 4] = view->m[1];
+    *(unsigned long long *)(b + 0xC) = 0xE;
+    *(unsigned long long *)(b + 0x1C) = 0x3F;
+    ((float *)b)[0x64 / 4] = view->m[2];
+    *(unsigned long long *)(b + 0x14) = 0;
+    *(unsigned long long *)(b + 0x2C) = 6;
+    ((float *)b)[0x68 / 4] = view->m[3];
+    *(unsigned long long *)(b + 0x24) = 0;
+    ((float *)b)[0x6C / 4] = view->m[4];
+    *(unsigned long long *)(b + 0x3C) = 0x42;
+    *(unsigned long long *)(b + 0x34) = *(unsigned long long *)((char *)m + 0x18);
+    ((float *)b)[0x70 / 4] = view->m[5];
+    *(unsigned long long *)(b + 0x4C) = 0x47;
+    *(unsigned long long *)(b + 0x44) = 0x507F5;
+    ((float *)b)[0x74 / 4] = view->m[6];
+    *(unsigned *)b = 0x50000005;
+    ((float *)b)[0x78 / 4] = view->m[7];
+    *(unsigned *)(b + 0x54) = 0x04000001;
+    *(unsigned long long *)(b + 4) |= ((((b + 0x54) - gif) >> 3) - 2) >> 1;
+    *(unsigned *)(b + 0x58) = 0x6C04C000;
+    p->gif = (unsigned *)gif;
+    ((float *)b)[0x7C / 4] = view->m[8];
+    *(unsigned *)(b + 0x9C) = 0x14000016;
+    *(unsigned *)(b + 0xA0) = 0x04000001;
+    ((float *)b)[0x80 / 4] = view->m[9];
+    *(unsigned *)(b + 0xA4) = 0x14000034;
+    *(unsigned *)(b + 0xA8) = 0x30000000;
+    ((float *)b)[0x84 / 4] = view->m[10];
+    *(unsigned *)(b + 0xAC) = 0;
+    *(unsigned *)(b + 0xB0) = 0;
+    ((float *)b)[0x88 / 4] = view->m[11];
+    *(unsigned *)(b + 0xB4) = 0;
+    *(unsigned *)(b + 0xB8) = 0;
+    ((float *)b)[0x8C / 4] = view->m[12];
+    char *e = b + 0xBC;
+    p->cur = (unsigned *)e;
+    ((float *)b)[0x90 / 4] = view->m[13];
+    ((float *)b)[0x94 / 4] = view->m[14];
+    ((float *)b)[0x98 / 4] = view->m[15];
+    while ((int)e & 0xF)
+        *e++ = 0;
+    unsigned long long *tag = (unsigned long long *)p->tag;
+    p->cur = (unsigned *)e;
+    *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
+}
 #endif
