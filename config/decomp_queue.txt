@@ -22,7 +22,7 @@ partial main/AnimationState                      42   17816
 partial main/textRemoveText                        5    1440
 partial main/padInit                              12    3800
 partial main/modelDrawHalo                    43   19064
-wip   main/cacheClear                         50   23600
+partial main/cacheClear                       50   23600
 wip   main/fontStringSize                        24    6944
 wip   main/worldInitWorld                        71   38872
 todo  main/debugRecall                           12    8808

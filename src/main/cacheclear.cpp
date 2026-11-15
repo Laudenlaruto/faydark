@@ -892,6 +892,96 @@ void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color,
     }
 }
 
+struct BorderLumpEntry {
+    int pad00;
+    _texture *tex;                  // 0x04
+};
+BorderLumpEntry *lumpFind(void *lump, char *name);
+extern const char D_00463548[];     // "interfac.lmp"
+extern const char D_00463558[];     // "%stopleft.tex"
+extern const char D_00463568[];     // "%stopright.tex"
+extern const char D_00463578[];     // "%sbotleft.tex"
+extern const char D_00463588[];     // "%sbotright.tex"
+extern const char D_00463598[];     // "%sleft.tex"
+extern const char D_004635A8[];     // "%sright.tex"
+extern const char D_004635B8[];     // "%sbot.tex"
+extern const char D_004635C8[];     // "%stop.tex"
+extern const char D_004635D8[];     // "%scenter.tex"
+extern const char D_004840B8[];     // "tile"
+extern const char D_004840C0[];     // "btile"
+extern const char D_004840C8[];     // "ctile"
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+
+// Draft, 141/388 aligned, 0x4C bytes short (same FAKEMATCH caveat as above; read from the m2c output, whose last arguments of the
+// textureDrawSuperColor calls are partly lost, so the scissor values passed there are a guess). Draws a frame of
+// interface tiles ("tile", "btile" or "ctile" by `kind`) around the rectangle (x, y, w, h): the four corners, the edges
+// repeated along the sides and (unless `noCenter`) the centre tile repeated over the inside; `skipEdges` leaves out
+// the corners and edges.
+void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int kind, int noCenter, int skipEdges)
+{
+    if (GLISTSIZE - (glistp - gstart) < 3000)
+        return;
+    void *lump = lumpLoad((char *)D_00463548);
+    const char *style;
+    switch (kind) {
+    case 2:
+        style = D_004840B8;
+        break;
+    case 1:
+        style = D_004840C0;
+        break;
+    default:
+        style = D_004840C8;
+        break;
+    }
+    char topleft[64], topright[64], botleft[64], botright[64], bot[64], top[64], left[64], right[64], center[64];
+    sprintf(topleft, D_00463558, style);
+    sprintf(topright, D_00463568, style);
+    sprintf(botleft, D_00463578, style);
+    sprintf(botright, D_00463588, style);
+    sprintf(left, D_00463598, style);
+    sprintf(right, D_004635A8, style);
+    sprintf(bot, D_004635B8, style);
+    sprintf(top, D_004635C8, style);
+    sprintf(center, D_004635D8, style);
+    int c = lumpFind(lump, topleft)->tex->width;
+    int inner = c * 2;
+    if (!skipEdges) {
+        int bottom = y + h;
+        int xr = x + w - c;
+        int yb = bottom - c;
+        _textureDrawColor(lumpFind(lump, botleft)->tex, x, yb - 1, a, color);
+        _textureDrawColor(lumpFind(lump, botright)->tex, xr, yb - 1, a, color);
+        _textureDrawColor(lumpFind(lump, topleft)->tex, x, y - 1, a, color);
+        _textureDrawColor(lumpFind(lump, topright)->tex, xr, y - 1, a, color);
+        for (int i = 0; i < w - inner; i += c) {
+            textureDrawSuperColor(lumpFind(lump, top)->tex, x + c + i, y, a, color, 0, 0, 0x280, yb, 0, 0);
+            textureDrawSuperColor(lumpFind(lump, bot)->tex, x + c + i, yb, a, color, 0, 0, 0x280, bottom, 0, 0);
+        }
+        for (int i = 0; i < h - inner; i += c) {
+            textureDrawSuperColor(lumpFind(lump, left)->tex, x, y + c + i, a, color, 0, 0, 0x280, bottom - c, 0, 0);
+            textureDrawSuperColor(lumpFind(lump, right)->tex, x + w - c, y + c + i, a, color, 0, 0, 0x280, bottom - c,
+                                  0, 0);
+        }
+    }
+    _texture *tile = lumpFind(lump, center)->tex;
+    int tw = tile->width;
+    int th = tile->height;
+    if (!noCenter) {
+        if (kind == 2) {
+            int inset = c - 0x19;
+            for (int j = 0; j <= h - inner + 0x32; j += th)
+                for (int i = 0; i < w - inner + 0x34; i += tw)
+                    textureDrawSuperColor(tile, x + inset + i, y + (c - 0x1A) + j, a, color, 0, 0, 0x280,
+                                          (y + h) - (c - 0x1A), 0, 0);
+        } else {
+            for (int j = 0; j < h - inner; j += th)
+                for (int i = 0; i < w - inner; i += tw)
+                    textureDrawSuperColor(tile, x + c + i, y + c + j, a, color, 0, 0, 0x280, (y + h) - c, 0, 0);
+        }
+    }
+}
+
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 

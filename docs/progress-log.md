@@ -35,6 +35,11 @@ Newest first. One entry per working session / scheduled run.
   retail inlines the part-range loop (`modelDrawCharacter`, itself a draft) into each, hence the 0x80..0x1EC byte
   shortfalls, and writes the words in source order (a `volatile`-like store order in the upstream C, see the FAKEMATCH
   note on `_textureDrawColor`). `modelEndPacket` (static) holds the common "close the last tag" tail.
+- main/cacheClear is `partial`: drafts (NONMATCHING, cacheclear.cpp) of textureDrawColorND, _textureDrawFloat,
+  drawTexture, textureDrawColorSpecialHalo, textureDrawColorSubtractive, textureDrawSuperColor, rectangleDraw,
+  textureSmoothBorder and putBlock (the DMA copy to the decompression ring; its type `uncompMap` is UncompEntry's retail
+  name, visible in the mangled signature). All the texture drawers build GS packets like `_textureDrawColor` (FAKEMATCH
+  note there): 11/186 to 141/388 aligned, the sizes within 0x4C..0xEC bytes of retail.
 - Lesson: `tools/unit.py` only sees a NONMATCHING draft whose first line has no `;` after the `(`, so write a one-line
   body on the next line.
 - `tools/tu_check.py` reports 5 flag/language conflicts that were there before this run (zlib/libxml2 files).
