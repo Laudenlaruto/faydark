@@ -719,6 +719,179 @@ void _textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color,
     }
 }
 
+extern int engineScissory1;
+extern int engineScissory2;
+extern int engineScreenSlide;
+extern char supersampleMode;
+int engineGetField();
+
+// Draft, 48/254 aligned, 0x54 bytes short (same FAKEMATCH caveat as above). Draws the texture at (x, y) in `color` as a halo (the
+// special blend word `halo`), clipped to the scissor rectangle (x1, y1)-(x2, y2) (screen slide taken off y, doubled
+// when supersampling) which is put back to the full screen afterwards.
+void textureDrawColorSpecialHalo(_texture *t, int x, int y, int a, unsigned int color, int halo, int x1, int y1, int x2,
+                                 int y2)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        Packet pk;
+        unsigned long long *g = glistp;
+        unsigned long long blend = (halo * 16) | 0x1000C | 0x20001;
+        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        g[3] = 0xE;
+        g[5] = 0x3F;
+        ((unsigned *)g)[2] = 0x11000000;
+        int cx2 = x2 >= 0x280 ? 0x27F : x2;
+        g[4] = 0;
+        g[7] = 6;
+        g[6] = 0;
+        g[9] = 0x14;
+        g[8] = 1;
+        g[11] = 1;
+        g[13] = 0x42;
+        g[12] = 0x48;
+        g[15] = 0x3D;
+        g[14] = 0xFFFFFF & color;
+        g[17] = 0xA;
+        g[16] = 0;
+        g[18] = 0x176;
+        g[19] = 0;
+        g[20] = 0x1212303012123030ULL;
+        ((unsigned *)g)[3] = 0x50000000;
+        g[21] = 0x44;
+        ((unsigned *)g)[20] = 0x80808080;
+        int cx1 = x1 < 0 ? 0 : x1;
+        ((unsigned *)g)[21] = 0;
+        g[23] = 0x47;
+        g[22] = blend;
+        pk.tag = (unsigned *)g;
+        pk.gif = (unsigned *)(g + 2);
+        pk.vif = (unsigned *)g + 3;
+        long long cy1 = y1 - engineScreenSlide;
+        long long cy2 = y2 - engineScreenSlide;
+        if (cy2 >= 0x1C0)
+            cy2 = 0x1BF;
+        if (cy1 < 0)
+            cy1 = 0;
+        unsigned long long *c = g + 24;
+        if (supersampleMode) {
+            int extra = (engineGetField() & 1) * (cy2 & 1);
+            c[1] = 0x40;
+            c[0] = (cx1 * 2) | (((((cy2 >> 1) + extra) * 2) - 1) << 0x30) | (cy1 << 0x20) | (((cx2 * 2) - 1) << 0x10);
+        } else {
+            c[0] = cx1 | (cy2 << 0x30) | (cy1 << 0x20) | ((long long)cx2 << 0x10);
+            c[1] = 0x40;
+        }
+        pk.cur = (unsigned *)(c + 2);
+        drawTexture(pk, t, x, y, 0, 0, t->width, t->height);
+        unsigned long long *q = (unsigned long long *)pk.cur;
+        q[0] = 0x3131757531317575ULL;
+        q[1] = 0x44;
+        q[2] = ((unsigned long long)engineScissory2 << 0x30) | ((unsigned long long)engineScissory1 << 0x20) |
+               0x04FF0000;
+        q[3] = 0x40;
+        unsigned *e = (unsigned *)(q + 4);
+        unsigned long long tag = ((((e - (unsigned *)g) * 4) >> 3) - 2) >> 1 | 0x10000000;
+        *(unsigned long long *)pk.gif |= (((e - pk.gif) * 4 >> 3) - 2) >> 1;
+        *pk.vif |= ((e - pk.vif) * 4 - 4) >> 4;
+        *g = tag;
+        if (((tag >> 0x1C) & 7) == 1) {
+            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            e[0] = 0x60000000;
+            e[2] = 0;
+            e += 4;
+        }
+        unsigned long long *list = glistp;
+        glistp = (unsigned long long *)e;
+        drawAddToList(list, a, t, 0, 0);
+    }
+}
+
+// Draft, 31/234 aligned, 0x5C bytes short (same FAKEMATCH caveat as above; the retail swap is a template `swap`). Draws the texture at (x, y) in `color` clipped to the
+// scissor rectangle (x1, y1)-(x2, y2), flipped in u and/or v (with a swap of the texel corners) as asked, and puts the
+// full-screen scissor back.
+void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2,
+                           char flipU, char flipV)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        Packet pk;
+        unsigned long long *g = glistp;
+        g[2] = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        g[3] = 0xE;
+        long long cy2 = y2 - engineScreenSlide;
+        g[5] = 0x3F;
+        long long cy1 = y1 - engineScreenSlide;
+        int cx2 = x2 > 0x280 ? 0x280 : x2;
+        g[4] = 0;
+        g[7] = 6;
+        g[6] = 0;
+        if (cy2 >= 0x1C0)
+            cy2 = 0x1BF;
+        g[9] = 0x14;
+        g[8] = 1;
+        g[11] = 1;
+        g[13] = 0x42;
+        g[12] = 0x44;
+        ((unsigned *)g)[2] = 0x11000000;
+        g[14] = 0x156;
+        g[15] = 0;
+        ((unsigned *)g)[3] = 0x50000000;
+        int cx1 = x1 < 0 ? 0 : x1;
+        ((unsigned *)g)[20] = color;
+        if (cy1 < 0)
+            cy1 = 0;
+        g[17] = 0x47;
+        g[16] = 0x3001D;
+        ((unsigned *)g)[21] = 0;
+        pk.tag = (unsigned *)g;
+        pk.gif = (unsigned *)(g + 2);
+        pk.vif = (unsigned *)g + 3;
+        unsigned long long *c = g + 18;
+        if (supersampleMode) {
+            int extra = (engineGetField() & 1) * (cy2 & 1);
+            c[1] = 0x40;
+            c[0] = (cx1 * 2) | (((((cy2 >> 1) + extra) * 2) - 1) << 0x30) | (cy1 << 0x20) | (((cx2 * 2) - 1) << 0x10);
+            pk.cur = (unsigned *)(c + 2);
+        } else {
+            c[0] = cx1 | (cy2 << 0x30) | (cy1 << 0x20) | ((long long)cx2 << 0x10);
+            c[1] = 0x40;
+            pk.cur = (unsigned *)(c + 2);
+        }
+        int u0 = 0;
+        int u1 = t->width;
+        int v0 = 0;
+        int v1 = t->height;
+        if (flipU) {
+            int tmp = u0;
+            u0 = u1;
+            u1 = tmp;
+        }
+        if (flipV) {
+            int tmp = v0;
+            v0 = v1;
+            v1 = tmp;
+        }
+        drawTexture(pk, t, x, y, u0, v0, u1, v1);
+        unsigned long long *q = (unsigned long long *)pk.cur;
+        q[0] = ((unsigned long long)engineScissory2 << 0x30) | ((unsigned long long)engineScissory1 << 0x20) | 0x04FF0000;
+        q[1] = 0x40;
+        unsigned *e = (unsigned *)(q + 2);
+        unsigned long long tag = ((((e - (unsigned *)g) * 4) >> 3) - 2) >> 1 | 0x10000000;
+        *(unsigned long long *)pk.gif |= (((e - pk.gif) * 4 >> 3) - 2) >> 1;
+        *pk.vif |= ((e - pk.vif) * 4 - 4) >> 4;
+        *g = tag;
+        if (((tag >> 0x1C) & 7) == 1) {
+            *g = (tag & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            e[0] = 0x60000000;
+            e[2] = 0;
+            e += 4;
+        }
+        unsigned long long *list = glistp;
+        glistp = (unsigned long long *)e;
+        drawAddToList(list, a, t, 0, 0);
+    }
+}
+
 extern "C" void *memcpy(void *, const void *, unsigned);
 extern UncompEntry *uncompMapEnd[];     // &D_006E5E84: the page list heads, 8 bytes per page
 
