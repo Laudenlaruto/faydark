@@ -17,12 +17,15 @@ struct FontKern {
     short amount;                   // 0x04
 };
 
+struct _texture;
+struct _drawRecord;
+
 struct Font {
     short nmGlyphs;                 // 0x00
     char pad02[0x06];
     FontGlyph *glyphs;             // 0x08
     FontKern *kerns;                // 0x0C
-    char pad10[0x04];
+    _texture *texture;              // 0x10
     short glyphOf[256];             // 0x14: glyph number of each 8-bit character (0 = none)
 };
 

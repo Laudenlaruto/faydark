@@ -250,3 +250,126 @@ int fontPrintWrapCentered(int cx, int y, char *text, int maxWidth, int clipTop, 
     return y - startY;
 }
 #endif
+
+extern unsigned short *vifDirectQWordCount;     // the DIRECT size word of the open VIF packet
+extern int engineScissory1;
+extern int engineScissory2;
+extern char coreLoadingScreenRunning;
+extern int drawBucket;
+extern unsigned *glistp;
+_drawRecord *drawAddToList(void *list, int bucket, _texture *tex, _drawRecord *rec, int mode);
+
+#ifdef NONMATCHING
+extern int restrictChars;
+
+// Draft, 32/123 aligned, 0x64 bytes short (same packet-store ordering caveat as fontColor). Starts the font drawing with `font`, queued in
+// bucket `bucket`, text color `color` and character alpha `alpha`: opens a DMA packet (qword-aligned DIRECT block, GIF
+// tag with the fixed state registers and the color) and the first character run.
+void fontStart(Font *font, int bucket, unsigned int color, int alpha)
+{
+    Packet pk;
+    pk.cur = glistp;
+    p = pk;
+    drawBucket = bucket;
+    char *t = (char *)p.cur;
+    curFont = font;
+    char *a = t + 12;
+    restrictChars = 100000;
+    fontCharAlpha = alpha;
+    p.cur = (unsigned *)a;
+    nmChars = 0;
+    lastFontColor = color;
+    ((unsigned *)t)[2] = 0x11000000;
+    p.tag = (unsigned *)t;
+    while (((int)a & 0xF) != 0xC)
+        *a++ = 0;
+    char *gif = a + 4;
+    vifDirectQWordCount = (unsigned short *)a;
+    *(unsigned long long *)(a + 4) = (unsigned long long)0x8000 << 45;
+    *(unsigned long long *)(a + 0xC) = 0xE;
+    *(unsigned long long *)(a + 0x1C) = 0x3F;
+    *(unsigned long long *)(a + 0x14) = 0;
+    *(unsigned long long *)(a + 0x2C) = 6;
+    *(unsigned long long *)(a + 0x24) = 0;
+    *(unsigned long long *)(a + 0x3C) = 0x14;
+    *(unsigned long long *)(a + 0x34) = 1;
+    *(unsigned long long *)(a + 0x4C) = 1;
+    *(unsigned long long *)(a + 0x5C) = 0x42;
+    *(unsigned long long *)(a + 0x54) = 0x44;
+    *(unsigned long long *)(a + 0x64) = 0x156;
+    *(unsigned long long *)(a + 0x6C) = 0;
+    *(unsigned long long *)(a + 0x7C) = 0x47;
+    *(unsigned long long *)(a + 0x74) = 0x3001D;
+    *(unsigned long long *)(a + 4) |= (((a + 0x84 - gif) >> 3) - 2) >> 1;
+    *(unsigned *)a = 0x50000000;
+    p.cur = (unsigned *)(a + 0x94);
+    *(unsigned *)(a + 0x44) = color;
+    *(unsigned *)(a + 0x48) = 0;
+    p.gif = (unsigned *)gif;
+    reglistLoopCount = (unsigned short *)(a + 0x84);
+    *(unsigned long long *)(a + 0x8C) = 0x53;
+    *(unsigned long long *)(a + 0x84) = ((unsigned long long)0x24000000 << 32) | 0x8000;
+    nmDirectQWords = ((char *)p.cur - gif) >> 4;
+    scissored = 0;
+}
+
+// Draft, 38/64 aligned, 0x10 bytes short (same packet-store ordering caveat as fontColor; the upstream C writes the
+// display list through volatile pointers). Clips the font to the rectangle (x1, y1)-(x2, y2) (x doubled for the GS, so up to 0x280): closes the
+// open GIF tag and starts a new one holding the scissor register, then continues the character run after it.
+void fontScissor(int x1, int y1, int x2, int y2)
+{
+    *reglistLoopCount += nmChars * 2;
+    if (x2 > 0x280)
+        x2 = 0x280;
+    if (x1 < 0)
+        x1 = 0;
+    if (y1 < 0)
+        y1 = 0;
+    if (y2 >= 0x1C0)
+        y2 = 0x1BF;
+    unsigned long long *q = (unsigned long long *)p.cur;
+    nmDirectQWords += nmChars * 2;
+    nmChars = 0;
+    q[0] = (unsigned long long)0x8000 << 45;
+    q[1] = 0xE;
+    q[3] = 0x40;
+    q[2] = ((unsigned long long)(x1 * 2)) | ((unsigned long long)(x2 * 2 - 1) << 16) | ((unsigned long long)y1 << 32) |
+           ((unsigned long long)y2 << 48);
+    p.cur = (unsigned *)(q + 6);
+    p.gif = (unsigned *)q;
+    q[0] |= 1;
+    reglistLoopCount = (unsigned short *)(q + 4);
+    q[5] = 0x53;
+    q[4] = ((unsigned long long)0x24000000 << 32) | 0x8000;
+    scissored = 1;
+    nmDirectQWords += 3;
+}
+
+// Draft, 39/68 aligned, 0x10 bytes long. Ends the font drawing: puts the full-screen scissor back if one was set, patches the DMA sizes
+// of the open packet (the DIRECT size, the REGLIST loop count and the tag word, closed as in modelEndPacket) and queues
+// the packet with the font's texture unless the loading screen is running.
+void fontEnd()
+{
+    if (scissored)
+        fontScissor(0, engineScissory1, 0x280, engineScissory2);
+    unsigned *cur = p.cur;
+    unsigned *tag = p.tag;
+    *vifDirectQWordCount = nmDirectQWords + nmChars * 2;
+    unsigned long long word = (((((cur + 4) - tag) * 4 >> 3) - 2) >> 1) | 0x10000000;
+    *(unsigned long long *)tag = word;
+    *reglistLoopCount += nmChars * 2;
+    if (((word >> 28) & 7) == 1) {
+        *(unsigned long long *)tag = (word & 0x8FFFFFFF) | 0x60000000;
+    } else {
+        p.tag = 0;
+        p.cur = cur + 4;
+        ((unsigned long long *)cur)[1] = 0;
+        ((unsigned long long *)cur)[0] = 0x60000000;
+    }
+    if (!coreLoadingScreenRunning) {
+        unsigned *list = glistp;
+        glistp = p.cur;
+        drawAddToList(list, drawBucket, curFont->texture, 0, 1);
+    }
+}
+#endif
