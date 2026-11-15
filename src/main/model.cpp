@@ -485,4 +485,65 @@ void modelSetupCharacterWorld(Packet *p, Matrix44 *view, _modelHeader *m)
     p->cur = (unsigned *)e;
     *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
 }
+
+void lightSetupForCharacter(Packet *p, Point3 at);
+extern char modelClippingOn;
+
+// Draft, 51/176 aligned, 0x80 bytes short (the same store-scheduling problem as modelSetupCharacterWorld; retail also
+// unrolls the matrix copy as separate loads). Same packet layout as modelSetupCharacterWorld, plus the GS fade/alpha words. Opens the DMA
+// packet of a character: GIF block with the model's register word at 0x18 (or, when `fade` is set, the fade as alpha),
+// the glow word at 0x20 for a glowing model (flag 0x10), the 4x4 `view` matrix for the VU, the clipping flag and the
+// lights of the character standing at `at`.
+void modelSetupCharacter(Packet *p, Matrix44 *view, Point3 *at, _modelHeader *m, char fade)
+{
+    char *t = (char *)p->cur;
+    ((unsigned *)t)[2] = 0x11000000;
+    char *a = t + 12;
+    p->tag = (unsigned *)t;
+    p->cur = (unsigned *)a;
+    while (((int)a & 0xF) != 0xC)
+        *a++ = 0;
+    unsigned flags = m->flags;
+    *(unsigned *)a = (((flags & 0x10) != 0) + 5) | 0x50000000;
+    char *gif = a + 4;
+    *(unsigned long long *)(a + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+    *(unsigned long long *)(a + 0xC) = 0xE;
+    p->gif = (unsigned *)gif;
+    *(unsigned long long *)(a + 0x14) = 0;
+    *(unsigned long long *)(a + 0x1C) = 0x3F;
+    *(unsigned long long *)(a + 0x24) = 0;
+    *(unsigned long long *)(a + 0x2C) = 6;
+    if (fade) {
+        *(unsigned long long *)(a + 0x3C) = 0x42;
+        *(unsigned long long *)(a + 0x34) = ((unsigned long long)(0x80 - fade) << 32) | 0x64;
+    } else {
+        *(unsigned long long *)(a + 0x3C) = 0x42;
+        *(unsigned long long *)(a + 0x34) = *(unsigned long long *)((char *)m + 0x18);
+    }
+    p->cur = (unsigned *)(a + 0x44);
+    if (flags & 0x10) {
+        char *q = (char *)p->cur;
+        *(unsigned long long *)q = ((unsigned long long)*(int *)((char *)m + 0x20) << 32) | 0x64;
+        *(unsigned long long *)(q + 8) = 0x43;
+        p->cur = (unsigned *)(q + 0x10);
+    }
+    char *q = (char *)p->cur;
+    unsigned *gifTag = p->gif;
+    for (int i = 0; i < 16; i++)
+        ((float *)(q + 0x14))[i] = view->m[i];
+    *(unsigned long long *)(q + 8) = 0x47;
+    *(unsigned long long *)q = 0x507F5;
+    *(unsigned *)(q + 0x10) = 0x6C04C000;
+    *(unsigned long long *)gifTag |= ((((q + 0x10) - (char *)gifTag) >> 3) - 2) >> 1;
+    *(unsigned *)(q + 0x54) = modelClippingOn | 0x04000000;
+    *(unsigned *)(q + 0x58) = 0x14000002;
+    p->cur = (unsigned *)(q + 0x5C);
+    lightSetupForCharacter(p, *at);
+    char *e = (char *)p->cur;
+    while ((int)e & 0xF)
+        *e++ = 0;
+    unsigned long long *tag = (unsigned long long *)p->tag;
+    p->cur = (unsigned *)e;
+    *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
+}
 #endif
