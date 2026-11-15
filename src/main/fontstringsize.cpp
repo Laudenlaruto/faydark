@@ -345,6 +345,139 @@ void fontScissor(int x1, int y1, int x2, int y2)
     nmDirectQWords += 3;
 }
 
+void _fontPrintu(int x, int y, unsigned short *text, int n);
+
+extern int fontLastPrintedPosition;     // how many characters of the text the last wrapped print drew
+extern int restrictChars;
+
+// Draft, 71/158 aligned, same size. Prints `text` left-aligned at x, word-wrapped to `maxWidth` pixels (a word longer than the
+// line is cut where it no longer fits), lines `lineHeight` apart; only the lines between clipTop and clipBottom are
+// drawn and no more than restrictChars characters in all (fontLastPrintedPosition is how many were drawn). Returns the
+// height used.
+int fontPrintWrapu(int x, int y, unsigned short *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
+{
+    int startY = y;
+    fontLastPrintedPosition = 0;
+    unsigned short *lineStart = text;
+    unsigned short *p = text;
+    int lineWidth = 0;
+    int done = 0;
+    int full = 0;
+    if (*lineStart) {
+        do {
+            unsigned short *e = p;
+            if (language == 5) {
+                if (*p)
+                    e = p + 1;
+            } else {
+                for (;;) {
+                    unsigned short c = *e;
+                    if (c && c != ' ' && c != '\n') {
+                        if (_fontStringSizeu(curFont, p, e - p) < maxWidth) {
+                            e++;
+                            continue;
+                        }
+                        e--;
+                        c = *e;
+                    }
+                    if (c == ' ')
+                        e++;
+                    break;
+                }
+            }
+            int w = _fontStringSizeu(curFont, p, e - p);
+            int total = lineWidth + w;
+            if (total >= maxWidth) {
+                int n = p - lineStart;
+                int room = restrictChars - done;
+                int cnt = room >= n ? n : room;
+                if (clipTop < y && y < clipBottom && !full) {
+                    _fontPrintu(x, y, lineStart, cnt);
+                    fontLastPrintedPosition = done + cnt;
+                }
+                done += cnt;
+                lineStart = p;
+                if (done >= restrictChars)
+                    full = 1;
+                total = w;
+                y += lineHeight;
+            }
+            lineWidth = total;
+            if (*e == '\n') {
+                lineWidth += 1000000;
+                e++;
+            }
+            p = e;
+        } while (*p);
+    }
+    if (lineStart < p) {
+        if (clipTop < y && y < clipBottom && !full) {
+            int n = p - lineStart;
+            int room = restrictChars - done;
+            int cnt = room >= n ? n : room;
+            _fontPrintu(x, y, lineStart, cnt);
+            fontLastPrintedPosition = done + cnt;
+        }
+        y += lineHeight;
+    }
+    return y - startY;
+}
+
+// Draft, 99/147 aligned, 0x18 bytes long (the 16-bit text version of fontPrintWrapCentered above). Prints `text` word-wrapped to
+// `maxWidth` pixels with every line centred on `cx`, lines `lineHeight` apart; only the lines between clipTop and
+// clipBottom are drawn. Returns the height used.
+int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, int clipTop, int clipBottom, int lineHeight)
+{
+    int startY = y;
+    int lineWidth = 0;
+    unsigned short *lineStart = text;
+    unsigned short *p = text;
+    unsigned short c = *p;
+    while (c) {
+        unsigned short *e;
+        if (language == 5) {
+            e = p;
+            if (c)
+                e = p + 1;
+        } else {
+            e = p;
+            if (c && c != ' ' && c != '\n') {
+                e++;
+                while (*e && *e != ' ' && *e != '\n')
+                    e++;
+            }
+            if (*e == ' ')
+                e++;
+        }
+        int w = _fontStringSizeu(curFont, p, e - p);
+        if (lineWidth + w >= maxWidth) {
+            if (clipTop < y && y < clipBottom) {
+                int len = p - lineStart;
+                _fontPrintu(cx - (_fontStringSizeu(curFont, lineStart, len) >> 1), y, lineStart, len);
+            }
+            lineStart = p;
+            y += lineHeight;
+            lineWidth = w;
+        } else {
+            lineWidth += w;
+        }
+        if (*e == '\n') {
+            lineWidth += 1000000;
+            e++;
+        }
+        p = e;
+        c = *p;
+    }
+    if (lineStart < p) {
+        if (clipTop < y && y < clipBottom) {
+            int len = p - lineStart;
+            _fontPrintu(cx - (_fontStringSizeu(curFont, lineStart, len) >> 1), y, lineStart, len);
+        }
+        y += lineHeight;
+    }
+    return y - startY;
+}
+
 // Draft, 39/68 aligned, 0x10 bytes long. Ends the font drawing: puts the full-screen scissor back if one was set, patches the DMA sizes
 // of the open packet (the DIRECT size, the REGLIST loop count and the tag word, closed as in modelEndPacket) and queues
 // the packet with the font's texture unless the loading screen is running.
