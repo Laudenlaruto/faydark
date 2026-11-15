@@ -343,3 +343,81 @@ int modelGetNmTri(_modelHeader *m, long parts)
     }
     return total;
 }
+
+struct _texture;
+struct _drawRecord;
+extern unsigned *glistp;            // where the next display list packet goes
+extern float worldScrz;
+extern const float D_0047FFB8;
+extern const float D_0047FFBC;
+void drawAddToList(void *list, int a, _texture *tex, _drawRecord *rec, int b);
+void modelDrawHalo(Packet *p, _modelHeader *m, char a, HaloDef *halos, int n);
+void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int a);
+void modelSetupCharacter(Packet *p, Matrix44 *view, Point3 *at, _modelHeader *m, char a);
+void matMakeCharViewMatrix(Matrix44 *m, float a, float b, float screenZ, float c, float d, float nearZ, float farZ);
+void animLoadBoneMatricies(Packet *p, AnimationState *anim);
+
+// Ends the packet: the last DMA tag becomes the closing one, or a closing tag is added when it is not a plain `cnt`.
+static void modelEndPacket(Packet *p)
+{
+    unsigned long long *last = (unsigned long long *)p->tag;
+    if (((*last >> 28) & 7) == 1) {
+        *last = (*last & 0x8FFFFFFF) | 0x60000000;
+    } else {
+        p->tag = 0;
+        unsigned long long *q = (unsigned long long *)p->cur;
+        q[0] = 0x60000000;
+        q[1] = 0;
+        p->cur = (unsigned *)(q + 2);
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 39/117 aligned, 0xEC bytes short: retail inlines the part loop (modelDrawCharacter, still a NONMATCHING draft),
+// so the call here is the whole difference in size. Draws the model `m` as the attachment of `parent`, showing the parts not in `hide` at level of
+// detail `lod`; the packet is built at glistp and queued with drawAddToList (a2 is the draw priority, rec the record).
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec,
+                         unsigned long hide, int b, int lod)
+{
+    Packet p;
+    p.cur = glistp;
+    if (m) {
+        modelSetupAttachment(&p, m, parent, b);
+        if ((m->flags & 0x20) && nmHalos > 0)
+            modelDrawHalo(&p, m, 1, halos, nmHalos);
+        modelDrawCharacter(&p, m, hide, lod);
+        modelEndPacket(&p);
+        unsigned *list = glistp;
+        glistp = p.cur;
+        drawAddToList(list, a, tex, rec, 0);
+    }
+}
+
+// Draft, 46/147 aligned, 0xF8 bytes short (the part loop is a call here, inline in retail). The model drawn with a view matrix of its own (no camera): a character view matrix placed by
+// `mat`, the model set up with it (and the bones of `anim` when there are some), all its parts at the first level of
+// detail.
+void modelDrawNoCamera(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix34 *mat, AnimationState *anim)
+{
+    Packet p;
+    p.cur = glistp;
+    Matrix44 view;
+    matMakeCharViewMatrix(&view, 1.0f, D_0047FFB8, worldScrz, 1.0f, D_0047FFBC, 18.0f, 1800.0f);
+    matMul(&view, mat, &view);
+    modelSetupCharacter(&p, &view, &at, m, 0);
+    unsigned long long word = 0x1400001E;
+    if (anim) {
+        animLoadBoneMatricies(&p, anim);
+        word = 0x1400000C;
+    }
+    p.tag = p.cur;
+    unsigned long long *q = (unsigned long long *)p.cur;
+    q[0] = 0x10000000;
+    q[1] = word;
+    p.cur = (unsigned *)(q + 2);
+    modelDrawCharacter(&p, m, 0, 0);
+    modelEndPacket(&p);
+    unsigned *list = glistp;
+    glistp = p.cur;
+    drawAddToList(list, a, tex, 0, 0);
+}
+#endif
