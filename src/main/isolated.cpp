@@ -481,3 +481,17 @@ int noShootGoal(Point2 p)
     dir.z = 0.0f;
     return worldHitscan(shootGoalWorld, from, dir, 1200.0f, 0) < D_00480030;
 }
+
+// --- netPlayerIsConnected (main/GameObject; NetPartner as for netDisconnectPlayer above). Matched by luck in
+// gameobject.cpp: the pooled-name hashing changes with the text before it.
+extern char netNetworkMode;
+
+int netPlayerIsConnected(int i)
+{
+    if (!netNetworkMode)
+        return 1;
+    if (i >= nmPartners)
+        return 0;
+    NetPartner *p = &partners[i];
+    return p->disconnected == 0;
+}

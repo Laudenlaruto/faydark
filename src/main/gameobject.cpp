@@ -417,15 +417,6 @@ void netStart()
     derivedFrameNm = localNetFrameNm - 10;
 }
 
-int netPlayerIsConnected(int i)
-{
-    if (!netNetworkMode)
-        return 1;
-    if (i >= nmPartners)
-        return 0;
-    NetPartner *p = &partners[i];
-    return p->disconnected == 0;
-}
 
 void netDisconnect()
 {

@@ -1199,6 +1199,135 @@ void MissileWeapon::msg_draw()
 }
 #endif
 
+#include "monsters.h"
+
+// The dodge skill as far as the missile's collision needs it (skill.h cannot be included next to creature.h: both
+// declare Spell). Its vptr is at 0x60; vfn11 is the virtual at vtable slot 0x60.
+class SkillDodge {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual void vfn10();
+    virtual int vfn11(int a, int b);
+    float getDeflectionChance(int level);
+};
+
+// A player character, as far as the missile's collision needs it.
+class Player : public Creature {
+public:
+    int slot;                   // 0x3C0
+    void playerBlockSparks(int hit);
+};
+int playerGetSkillRank(int player, int skill);
+void matIdent(Matrix33 *m);
+extern SkillDodge *skills[];    // skills[2] is the dodge skill
+
+#ifdef NONMATCHING
+// Draft, 203/328 aligned, 8 bytes short (the flag tests / early returns are not retail's shape yet; the structure of the
+// m2c output with its gotos was reconstructed by hand). A missile
+// touching `other`: a non-creature (flag 0x20 clear) just stops it (a hidden AutoContainer is opened); a creature hit by
+// a player-owned missile of kind 0 is linked into the hit list and the missile spins to its shadow ball's orientation;
+// then the target gets a chance to block it (a player: the dodge skill's deflection chance, another creature: its skill
+// rank by the world difficulty): a blocked missile leaves a PhProp of its model and is deleted, otherwise the attack
+// resolver decides (fCC = 1 for a hit on a player, 2 or 3 otherwise).
+void MissileWeapon::msg_collision(GameObject *other)
+{
+    if (fCC)
+        return;
+    Creature *owner = 0;
+    if (f4C.first)
+        owner = (Creature *)f4C.first->object;
+    if (!(other->flags & 0x20)) {
+        if (typeid(*other) == typeid(AutoContainer))
+            other->msg_hurt(0.0f, 0, 0);
+        fCC = 2;
+        return;
+    }
+    if (owner && (owner->flags & 0x20) && !owner->isEnemy(other))
+        return;
+    if ((other->flags & 0x20) && owner && (owner->flags & 0x40)) {
+        if (other->flags & 0x40)
+            return;
+        if (other->flags & 0x1000000)
+            return;
+        if (fD0 == 0) {
+            listOnewayLink(&f124, &other->list00, other);
+            fF4 = findClosestShadowBall(other);
+            if (fF4 && !(typeid(*other) == typeid(Skeleton))) {
+                _modelHeader *model = other->getModel();
+                if (model) {
+                    Point3 origin;
+                    Matrix33 rot;
+                    Matrix33 spin;
+                    modelGetShadowPos(model, &((Creature *)other)->animation, other->pos, other->heading, fF4, &origin,
+                                      0, &rot, ((Creature *)other)->speedScale);
+                    matTranspose(&rot, &rot);
+                    matIdent(&spin);
+                    matRot(&spin, 2, heading);
+                    matMul((Matrix33 *)&f100, &spin, &rot);
+                }
+            } else {
+                listDestroy(&f124);
+            }
+            flags |= 1;
+        }
+        switch (fD0) {
+        case 1:
+            fE8 = 0x20;
+            fE4 = 10000;
+            break;
+        case 5:
+            fE8 = 0x400;
+            fE4 = 10000;
+            break;
+        case 6:
+            fE8 = 0x80;
+            fE4 = 10000;
+            break;
+        }
+    }
+    Player *player = 0;
+    int chance = 0;
+    if (other->flags & 0x40) {
+        player = (Player *)other;
+        chance = (int)(((SkillDodge *)skills[2])->getDeflectionChance(playerGetSkillRank(player->slot, 2)) * 100.0f);
+    } else if (((Creature *)other)->fD8) {
+        chance = skills[2]->vfn11(0, (int)worldDifficulty);
+    }
+    if ((unsigned)syncRand() % 100 + 1 < chance) {
+        if (other->flags & 0x40)
+            player->playerBlockSparks(0);
+        if (f1BC && f1C0)
+            new (blockAlloc(sizeof(PhProp))) PhProp(pos, (_modelHeader *)f1BC, (_texture *)f1C0, 0x2A, 1, 0, 1.0f);
+        objectAddToDeleteList(this);
+        return;
+    }
+    if (!(other->flags & 0x20)) {
+        if (typeid(*other) == typeid(PushPhysicsProp))
+            fCC = 2;
+        return;
+    }
+    GameObject *attacker = this;
+    if (owner)
+        attacker = owner;
+    int result = gameAttackResolver(other, attacker, (float)fD4, (float)fD8, fE4, fDC, fE0, fE8,
+                                    (item::description *)f128, false);
+    if (result == 1 && !(other->flags & 0x40))
+        fCC = 3;
+    else
+        fCC = 2;
+}
+#endif
+
 void P_DeleteTrail(int id);
 
 MissileWeapon::~MissileWeapon()

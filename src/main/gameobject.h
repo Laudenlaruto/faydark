@@ -1020,7 +1020,10 @@ public:
     ~MissileWeapon();
     virtual int findClosestShadowBall(GameObject *target);  // 0x88
     void msg_draw();
+    void msg_collision(GameObject *other);
 };
+
+class AutoContainer : public Container {};      // only declared so typeid() can name it
 
 class playerProjectile : public MissileWeapon {
 public:
