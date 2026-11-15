@@ -377,28 +377,28 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
     if (!h)
         return;
     for (int i = 0; i < a->count; i++) {
-        if (a->slots[i].anim != (AnimData *)h)
-            continue;
-        if (time == 0.0f) {
-            animResetFramestates(a);
-            for (int j = i; j < a->count - 1; j++)
-                a->slots[j] = a->slots[j + 1];
-            a->count--;
-            i--;
-        } else {
-            animComponent *s = &a->slots[i];
-            float rate;
-            if (s->f08 > 1.0f)
-                s->f08 = 1.0f;
-            if (time < D_0047FF54)
-                rate = 1.0f;
-            else
-                rate = 1.0f / (time * 60.0f);
-            s->f0C = -rate;
-            if (s->f10 > 1.0f)
-                s->f10 = 1.0f;
-            s->f14 = 0;
-            s->flags &= 0xEFFB;
+        if (a->slots[i].anim == (AnimData *)h) {
+            if (time == 0.0f) {
+                animResetFramestates(a);
+                for (int j = i; j < a->count - 1; j++)
+                    a->slots[j] = a->slots[j + 1];
+                a->count--;
+                i--;
+            } else {
+                animComponent *s = &a->slots[i];
+                float rate;
+                if (s->f08 > 1.0f)
+                    s->f08 = 1.0f;
+                if (time < D_0047FF54)
+                    rate = 1.0f;
+                else
+                    rate = 1.0f / (time * 60.0f);
+                s->f0C = -rate;
+                if (s->f10 > 1.0f)
+                    s->f10 = 1.0f;
+                s->f14 = 0;
+                s->flags &= 0xEFFB;
+            }
         }
     }
 }
@@ -690,7 +690,9 @@ void animInit(void)
 
 #ifdef NONMATCHING
 // 8/10 aligned, same size: retail stores the tag pointer (0x04) last, in the delay slot of the return, after both
-// quadword stores; ours moves it up to the top whatever the source order or pointer types.
+// quadword stores; ours moves it up to the top whatever the source order or pointer types (a struct tag type and
+// moving the stores around do not change it).
+// FAKEMATCH: the upstream match writes the stores through `volatile` pointers (nothing is reordered); not listed.
 // Starts a VIF packet that loads the identity matrices: a DMA tag (cnt) followed by an MSCAL.
 void animLoadIdentityMatricies(Packet *p)
 {

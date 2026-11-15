@@ -18,7 +18,7 @@ partial main/quaternionToMatrix                    12    5944
 partial main/SkillDiseaseWeapons                   16    2504
 partial main/drawAddToList                      10    4192
 todo  main/static_initialization_and_destruction_0    2      40
-wip   main/AnimationState                        42   17816
+partial main/AnimationState                      42   17816
 partial main/textRemoveText                        5    1440
 partial main/padInit                              12    3800
 wip   main/modelDrawHalo                      43   19064
