@@ -26,6 +26,18 @@ Newest first. One entry per working session / scheduled run.
 - `netPlayerIsConnected` became "matched by luck" when gameobject.h grew (tools/fragile.py: differs in 5 of 8 layouts);
   moved to the end of isolated.cpp.
 - Farm results marked `clean` for modelGetAttachmentMatrix/Pos are stale (both are already listed).
+- main/AnimationState is `partial` (its todo list was already empty): animLoadIdentityMatricies matches only with the
+  upstream's `volatile` stores (FAKEMATCH note added); animRemove is 105/107, only `bne`/`bnel` and `bc1f`/`bc1fl` differ
+  (same delay-slot instruction; if/else instead of `continue` does not change it).
+- main/modelDrawHalo is `partial`: drafts (all NONMATCHING, in model.cpp) of modelDrawHalo, modelSetupCharacter,
+  modelSetupCharacterWorld, modelSetupAttachment, modelDrawAttachment, modelDrawNoCamera, modelDrawMatrix,
+  modelDrawEffect and modelDraw. They are packet builders (DMA/GIF/VIF words) read from the asm and the m2c output;
+  retail inlines the part-range loop (`modelDrawCharacter`, itself a draft) into each, hence the 0x80..0x1EC byte
+  shortfalls, and writes the words in source order (a `volatile`-like store order in the upstream C, see the FAKEMATCH
+  note on `_textureDrawColor`). `modelEndPacket` (static) holds the common "close the last tag" tail.
+- Lesson: `tools/unit.py` only sees a NONMATCHING draft whose first line has no `;` after the `(`, so write a one-line
+  body on the next line.
+- `tools/tu_check.py` reports 5 flag/language conflicts that were there before this run (zlib/libxml2 files).
 
 ## 2026-11-13: first drafts in main/Prop (no new matches)
 - `ninja` first failed with a stale build.ninja (`src/lib/gcc-20001003/gcc/_eh.c` missing, the file lives in `ee/`):

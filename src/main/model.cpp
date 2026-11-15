@@ -350,7 +350,7 @@ extern unsigned *glistp;            // where the next display list packet goes
 extern float worldScrz;
 extern const float D_0047FFB8;
 extern const float D_0047FFBC;
-void drawAddToList(void *list, int a, _texture *tex, _drawRecord *rec, int b);
+_drawRecord *drawAddToList(void *list, int a, _texture *tex, _drawRecord *rec, int b);
 void modelDrawHalo(Packet *p, _modelHeader *m, char a, HaloDef *halos, int n);
 void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int a);
 void modelSetupCharacter(Packet *p, Matrix44 *view, Point3 *at, _modelHeader *m, char a);
@@ -896,5 +896,173 @@ void modelDrawEffect(_modelHeader *m, _texture *tex, int a, Matrix34 *mat, float
     modelEndPacket(&p);
     glistp = p.cur;
     drawAddToList(list, a, tex, 0, 0);
+}
+
+extern long long zwritesOff;        // the GS register word that turns z writes off
+extern long long zwritesOn;
+extern int engineScissory1;
+extern int engineScissory2;
+
+// Draft, 61/479 aligned, 0x1EC bytes short (retail inlines the part loop; store scheduling as in the other packet
+// builders; the packets that set the GS state for modelOption and put it back are the two blocks before and after the
+// parts, as read from the m2c output). The general model drawing: the model at `at` placed by `mat` (times
+// the character view matrix), its halos and glow points, then the parts not in `hide` at level of detail `lod`; the
+// per-model GS options in modelOption (1 no z writes, 2 position dither, 4 scissor rectangle, 8 and 0x20 alpha
+// blending modes, 0x10 a flag word) are set around it.
+_drawRecord *modelDraw(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix34 *mat, AnimationState *anim,
+                       unsigned long hide, _drawRecord *rec, int lod)
+{
+    Packet p;
+    unsigned *list = glistp;
+    p.cur = list;
+    Matrix44 view;
+    matMul(&view, mat, (Matrix44 *)worldCharViewMatrix);
+    modelSetupCharacter(&p, &view, &at, m, 0);
+    if (modelOption) {
+        char *t = (char *)p.cur;
+        p.tag = (unsigned *)t;
+        char *c = t + 8;
+        p.cur = (unsigned *)c;
+        while (((int)c & 0xF) != 0xC)
+            *c++ = 0;
+        char *gif = c + 4;
+        p.cur = (unsigned *)gif;
+        p.gif = (unsigned *)gif;
+        *(unsigned *)c = 0x50000000;
+        *(unsigned long long *)(c + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        *(unsigned long long *)(c + 0xC) = 0xE;
+        p.vif = (unsigned *)c;
+        char *q = gif + 0x10;
+        p.cur = (unsigned *)q;
+        if (modelOption & 1) {
+            *(unsigned long long *)(q + 8) = 0x4E;
+            *(long long *)q = zwritesOff;
+            *(unsigned long long *)(q + 0x18) = 0x4F;
+            *(long long *)(q + 0x10) = zwritesOff;
+            q += 0x20;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 0x28) {
+            int blend = 1;
+            int mode = 0;
+            if (modelOption & 8) {
+                blend = 0;
+                mode = 2;
+            }
+            unsigned long long v = (blend * 2) | 0x10 | 0x10000;
+            v |= (((modelOption & 0x20) ? 1 : 2) << 0x11) | 1 | (mode << 12);
+            *(unsigned long long *)(q + 8) = 0x47;
+            *(unsigned long long *)q = v;
+            *(unsigned long long *)(q + 0x18) = 0x48;
+            *(unsigned long long *)(q + 0x10) = v;
+            q += 0x20;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 2) {
+            *(unsigned long long *)q = 0x1212303012123030ULL;
+            *(unsigned long long *)(q + 8) = 0x44;
+            q += 0x10;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 4) {
+            unsigned long long v = (unsigned)scx1 | ((unsigned long long)scy2 << 0x30) |
+                                   ((unsigned long long)scy1 << 0x20) | ((unsigned long long)scx2 << 0x10);
+            *(unsigned long long *)(q + 8) = 0x40;
+            *(unsigned long long *)q = v;
+            *(unsigned long long *)(q + 0x18) = 0x41;
+            *(unsigned long long *)(q + 0x10) = v;
+            q += 0x20;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 0x10) {
+            *(unsigned long long *)(q + 8) = 0x1A;
+            *(unsigned long long *)q = 0;
+            *(unsigned long long *)(q + 0x18) = 0x1B;
+            *(unsigned long long *)(q + 0x10) = 0x80;
+            q += 0x20;
+            p.cur = (unsigned *)q;
+        }
+        *(unsigned long long *)gif |= (((q - gif) >> 3) - 2) >> 1;
+        *(unsigned *)c |= (q - c - 4) >> 4;
+        *(unsigned long long *)t = ((((q - t) >> 3) - 2) >> 1) | 0x10000000;
+    }
+    unsigned long long word = 0x1400001E;
+    if (anim) {
+        if (!rec)
+            animLoadBoneMatricies(&p, anim);
+        word = 0x1400000C;
+    }
+    p.tag = p.cur;
+    unsigned long long *w = (unsigned long long *)p.cur;
+    w[0] = 0x10000000;
+    w[1] = word;
+    p.cur = (unsigned *)(w + 2);
+    if (m->flags & 0x20) {
+        if (nmHalos > 0)
+            modelDrawHalo(&p, m, 1, halos, nmHalos);
+    }
+    if (m->flags & 0x40)
+        modelProcessGlows(m, anim, mat);
+    modelDrawCharacter(&p, m, hide, lod);
+    if (modelOption) {
+        char *t = (char *)p.cur;
+        p.tag = (unsigned *)t;
+        ((unsigned *)t)[2] = 0x11000000;
+        char *c = t + 12;
+        p.cur = (unsigned *)c;
+        while (((int)c & 0xF) != 0xC)
+            *c++ = 0;
+        char *gif = c + 4;
+        p.cur = (unsigned *)gif;
+        *(unsigned *)c = 0x50000000;
+        p.gif = (unsigned *)gif;
+        *(unsigned long long *)(c + 4) = ((unsigned long long)0x10000000 << 32) | 0x8000;
+        *(unsigned long long *)(c + 0xC) = 0xE;
+        p.vif = (unsigned *)c;
+        char *q = gif + 0x10;
+        p.cur = (unsigned *)q;
+        if (modelOption & 1) {
+            *(unsigned long long *)(q + 8) = 0x4E;
+            *(long long *)q = zwritesOn;
+            *(unsigned long long *)(q + 0x18) = 0x4F;
+            *(long long *)(q + 0x10) = zwritesOn;
+            q += 0x20;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 0x28) {
+            *(unsigned long long *)q = 0x50013;
+            *(unsigned long long *)(q + 8) = 0x48;
+            q += 0x10;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 2) {
+            *(unsigned long long *)q = 0x3131757531317575ULL;
+            *(unsigned long long *)(q + 8) = 0x44;
+            q += 0x10;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 4) {
+            unsigned long long v = ((unsigned long long)engineScissory2 << 0x30) |
+                                   ((unsigned long long)engineScissory1 << 0x20) | 0x04FF0000;
+            *(unsigned long long *)(q + 8) = 0x40;
+            *(unsigned long long *)q = v;
+            *(unsigned long long *)(q + 0x18) = 0x41;
+            *(unsigned long long *)(q + 0x10) = v;
+            q += 0x20;
+            p.cur = (unsigned *)q;
+        }
+        if (modelOption & 0x10) {
+            *(unsigned long long *)q = 1;
+            *(unsigned long long *)(q + 8) = 0x1A;
+            q += 0x10;
+            p.cur = (unsigned *)q;
+        }
+        *(unsigned long long *)gif |= (((q - gif) >> 3) - 2) >> 1;
+        *(unsigned *)c |= (q - c - 4) >> 4;
+        *(unsigned long long *)t = ((((q - t) >> 3) - 2) >> 1) | 0x10000000;
+    }
+    modelEndPacket(&p);
+    glistp = p.cur;
+    return drawAddToList(list, a, tex, rec, 0);
 }
 #endif
