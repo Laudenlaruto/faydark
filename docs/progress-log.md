@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-18: main/worldInitWorld (wip), worldFindDoorBoundingBox matched
+- Matched worldFindDoorBoundingBox: the retail store order for the zeroed corners (x, z, y) comes out of
+  `x = y = z = 0.0f` chains (the other chain orders reschedule differently).
+- Drafts added (NONMATCHING): waterInit (41/108; retail walks the packet grid with a pointer whose final value it spills),
+  worldFindWaterPatches (54/129; box-tree walk, logic is retail's, `_worldHeader::tree` added, returns void),
+  worldCanPass (70/152; retail keeps the direction in memory). WaterPatch/WaterTile layout and waterList globals added to
+  world.h.
+- All 38 `build/candidates/matched` entries were already integrated. A PERM_ hint for worldSetViewMatricies (constant
+  load order) is in src/perm for the farm. Unit stays `wip`: the larger todo functions (worldTestForbidden, worldPrecacheWorld,
+  worldClipMotion...) are untouched.
+
 ## 2026-11-14: main/GameObject marked partial (monster clone drafts), netInit closer
 - No new matches. Build matched retail at start and end.
 - The 32 monster clones (Ant ... Teleporter, NPC) had no source, which kept the unit `wip`. Added NONMATCHING drafts in
