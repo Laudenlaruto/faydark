@@ -320,16 +320,12 @@ void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
 extern const float D_00480004;      // lower than any coordinate
 extern const float D_00480008;      // higher than any coordinate
 
-#ifdef NONMATCHING
-// 69/121 aligned, same size (0x1e4): the loop and the final copies are retail's; the float registers are numbered the other
-// way round (retail min.x in f4, ours f2) and the zero stores for a negative door come out y before z (the chained
-// assignment is what makes retail load the 0.0 into a register at all; a plain store of 0.0f gives `sw zero`).
 // Box around the entries of a door, pulled in by 48 units on every side; both corners are zero for a negative door.
 void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 *outMax)
 {
     if (door < 0) {
-        outMin->x = outMin->z = outMin->y = 0.0f;
-        outMax->x = outMax->z = outMax->y = 0.0f;
+        outMin->x = outMin->y = outMin->z = 0.0f;
+        outMax->x = outMax->y = outMax->z = 0.0f;
         return;
     }
     Point3 min(1e+6f, 1e+6f, 1e+6f);
@@ -358,7 +354,6 @@ void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 
     *outMin = min;
     *outMax = max;
 }
-#endif
 
 #ifdef NONMATCHING
 // 136 instructions, same size (0x238), 117/136 aligned: both normalising loops are retail's; the 18 plane stores come out
