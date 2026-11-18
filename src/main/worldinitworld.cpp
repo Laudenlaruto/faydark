@@ -1739,6 +1739,110 @@ void worldRunWater(_worldHeader *w)
 }
 #endif
 
+void texCacheData(_texture *t, int page);
+extern signed char worldLastDrawSucceded;
+
+// A node of the walk of worldPrecacheWorld: the tree node, the planes of the frustum still to be tested, its box.
+struct PrecacheNode {
+    short *node;                    // 0x00
+    int mask;                       // 0x04
+    float box[3][2];                // 0x08
+};
+
+#ifdef NONMATCHING
+// 117/281 aligned, 0x430 vs retail's 0x464, same frame (688): the stack (16 nodes of 0x20 bytes, popped first) and the leaf
+// test with an aggregate-initialised `float box[3][2]` (which gives retail's staging copy) are retail's. The split node is
+// decoded with a moving pointer in retail (`lh 2(s1); addiu s1,s1,4`); a `short *p` walk gave 75/281 and a bigger frame.
+// Walks the tree of boxes of the world against the frustum of cam and asks the texture cache for
+// the page of every visible entry that is not loaded yet; a page that is not even on the level's list marks the last draw
+// as failed. Nodes: see worldFindWaterPatches; the 0x803F mask means "inside every plane", which needs no more clipping.
+void worldPrecacheWorld(_worldHeader *w, Matrix34 *cam)
+{
+    if (!w)
+        return;
+    worldTransformFrustum(cam);
+    PrecacheNode stack[16];
+    stack[0].node = w->tree;
+    stack[0].mask = 0x8000;
+    stack[0].box[0][0] = -100000.0f;
+    stack[0].box[0][1] = 100000.0f;
+    stack[0].box[1][0] = -100000.0f;
+    stack[0].box[1][1] = 100000.0f;
+    stack[0].box[2][0] = -60.0f;
+    stack[0].box[2][1] = 780.0f;
+    int sp = 1;
+    do {
+        PrecacheNode *e = &stack[--sp];
+        short *n = e->node;
+        short h = n[0];
+        if (h & 0x8000) {
+            int mask = e->mask;
+            int axis = (unsigned short)h & 0xFFF;
+            int planeLo = ((unsigned short)n[3] | n[4] << 16);
+            if (mask == 0x803F) {
+                stack[sp + 1].mask = 0x803F;
+                stack[sp + 1].node = n + 9 + n[9];
+                e->node = n + 10;
+                sp += 2;
+            } else {
+                float planeHi = ((unsigned short)n[1] | n[2] << 16) * 4;
+                e->box[2][0] = ((unsigned short)n[5] | n[6] << 16) * 4;
+                e->box[2][1] = ((unsigned short)n[7] | n[8] << 16) * 4;
+                float oldHi = e->box[axis][1];
+                e->box[axis][1] = planeHi;
+                int lowMask = worldClipCubeToFrustum(e->box, mask);
+                e->box[axis][1] = oldHi;
+                float oldLo = e->box[axis][0];
+                e->box[axis][0] = planeLo * 4;
+                int highMask = worldClipCubeToFrustum(e->box, mask);
+                if (lowMask) {
+                    if (highMask) {
+                        stack[sp + 1] = *e;
+                        e->box[axis][0] = oldLo;
+                        e->mask = lowMask;
+                        e->node = n + 10;
+                        e->box[axis][1] = planeHi;
+                        stack[sp + 1].mask = highMask;
+                        stack[sp + 1].node = n + 9 + n[9];
+                        sp += 2;
+                    } else {
+                        e->box[axis][0] = oldLo;
+                        e->mask = lowMask;
+                        sp += 1;
+                        e->node = n + 10;
+                        e->box[axis][1] = planeHi;
+                    }
+                } else if (highMask) {
+                    sp += 1;
+                    e->mask = highMask;
+                    e->node = n + 9 + n[9];
+                }
+            }
+        } else {
+            int mask = e->mask;
+            for (int i = 0; i < h; i++) {
+                WorldEntry *entry = &w->entries[(unsigned short)n[1 + i]];
+                float box[3][2] = {{entry->minX, entry->maxX}, {entry->minY, entry->maxY}, {entry->minZ, entry->maxZ}};
+                if ((mask == 0x803F || worldClipCubeToFrustum(box, mask)) && !(entry->flags & 0xC880)) {
+                    int page = entry->page;
+                    if (page != 0) {
+                        int slot = texturePageTable[page];
+                        if (slot != -1) {
+                            _texture *tex = (_texture *)(texturePageLoc[slot] + entry->textureOffset);
+                            if (tex && (tex->flags & 0x100) && tex->data == 0)
+                                texCacheData(tex, page);
+                        } else {
+                            worldLastDrawSucceded = 0;
+                        }
+                    }
+                }
+            }
+        }
+    } while (sp > 0);
+    worldTransformFrustum(&worldCameraMatrix);
+}
+#endif
+
 void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
 void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
 void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }
