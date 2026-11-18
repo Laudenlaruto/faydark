@@ -148,6 +148,74 @@ int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height)
     return found[0] != 0;
 }
 
+extern signed char cutSkipMode;
+extern const float D_00480060;      // 1 / 12: the grid's cell size in world units
+
+#ifdef NONMATCHING
+// 79/195 aligned, same frame (176), 16 bytes smaller than retail (0x30c vs 0x31c): the whole body is retail's. Retail keeps
+// the found-list pointer ($a3) and the patch counter ($t7) apart and does not hoist D_00480060 out of the loop; ours
+// merges them ($s0/$t6), schedules the constant loads differently and has no `nop` in the inner loop head.
+// Pushes the water near pos down by `amount` with a falloff to radius (a splash): every water patch in reach has its speed
+// grid raised by amount - amount * dist^2 / radius^2 at the points inside the circle (kept below 0x7FFF). Returns the
+// number of patches found, or 0 during a cutscene skip.
+int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
+{
+    PolysetHeader *found[16];
+    int result = 0;
+    if (cutSkipMode == 0) {
+        Point3 min(pos.x - radius, pos.y - radius, pos.z - 1.0f);
+        Point3 max(pos.x + radius, pos.y + radius, pos.z + 60.0f);
+        worldFindWaterPatches(w, min, max, found, 16);
+        int count = 0;
+        for (PolysetHeader **f = found; *f; f++, count++) {
+            WorldEntry *e = (WorldEntry *)*f;
+            WaterPatch *patch = e->data->patch;
+            if (!patch)
+                continue;
+            Point3 g;
+            Point3 *pg = &g;
+            pg->x = pos.y - e->doorY * 0.25f;
+            g.z = pos.z - e->doorZ * 0.25f;
+            float scale = 1.0f / ((int)((e->maxX - e->minX) * D_00480060 + 0.5f) * 12.0f);
+            float cx = (pos.x - e->doorX * 0.25f) * 32.0f * scale + 16.0f;
+            float cy = g.x * 32.0f * scale + 16.0f;
+            float r = radius * 32.0f * scale;
+            g.y = cx;
+            g.x = cy;
+            int x0 = (int)(cx - radius - 1.0f);
+            int x1 = (int)(cx + radius + 1.0f);
+            int y0 = (int)(cy - radius - 1.0f);
+            int y1 = (int)(cy + radius + 1.0f);
+            if (x0 < 0)
+                x0 = 0;
+            if (x1 > 31)
+                x1 = 31;
+            if (y0 < 0)
+                y0 = 0;
+            if (y1 > 31)
+                y1 = 31;
+            float rr = r * r;
+            float falloff = amount / rr;
+            for (int i = x0; i <= x1; i++) {
+                for (int j = y0; j <= y1; j++) {
+                    float dx = i - cx;
+                    float dy = j - cy;
+                    float d = dx * dx + dy * dy;
+                    if (rr < d)
+                        continue;
+                    int v = (int)(amount - d * falloff) + patch->velocity[i][j];
+                    if (v > 0x7FFF)
+                        v = 0x7FFF;
+                    patch->velocity[i][j] = v;
+                }
+            }
+        }
+        result = count;
+    }
+    return result;
+}
+#endif
+
 extern int drawFrameNm;
 extern int frameNm;
 
