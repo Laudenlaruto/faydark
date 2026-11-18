@@ -1232,12 +1232,10 @@ void worldReset(_worldHeader *w)
 {
     int height = w->pathHeight;
     int width = w->pathWidth;
-    int cell = 0;
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            w->pathCells[cell + x] = (unsigned char)w->pathCells[cell + x];
+            w->pathCells[y * width + x] = (unsigned char)w->pathCells[y * width + x];
         }
-        cell += width;
     }
     for (int i = 0; i < w->numEntries; i++) {
         WorldEntry *e = &w->entries[i];
