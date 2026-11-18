@@ -37,16 +37,25 @@ struct WorldDoor {
     char pad1A[2];
 };
 
+// The grid of heights under a polyset: samples in 1/16 units, row by row.
+struct HeightMap {
+    int x0, y0;                     // 0x00: origin of the grid
+    int width, height;              // 0x08
+    char pad10[0x04];
+    short samples[1];               // 0x14
+};
+
 // A polyset of the world (0x24 bytes), as far as the doors touch it.
 struct collisionPart {
     short minX, minY;               // 0x00: its box on the collision grid
     short maxX, maxY;               // 0x04
     int frame;                      // 0x08: collisionFrame when the part was last listed
-    char pad0C[0x04];
-    unsigned short flags;           // 0x10: bit 1 = collision off
-    char pad12[0x1C - 0x12];
+    HeightMap *map;                 // 0x0C
+    unsigned short flags;           // 0x10: bit 0 = mirrored, bit 1 = collision off
+    char pad12[0x14 - 0x12];
+    int posX, posY;                 // 0x14: where it sits, in quarter units
     int height;                     // 0x1C: a door's height (worldSetDoorHeight)
-    char pad20[0x04];
+    short cosine, sine;             // 0x20: its angle (scaled by D_00480000)
 };
 typedef collisionPart WorldPolyset;
 

@@ -974,6 +974,61 @@ done:
 }
 #endif
 
+extern const float D_00480014;      // world units to height grid cells
+extern const float D_00480018;      // polyset angles: 1 / 32768
+
+#ifdef NONMATCHING
+// 129/201 aligned, same size (0x324): the logic is retail's; retail schedules the loads of the polyset's position, angle
+// and the point differently (float registers numbered other ways) and does its subtractions after the cos/sin loads.
+// The highest height of the polysets under a point (looked up in each polyset's own height grid, turned by its angle),
+// 0 when there are none.
+float worldFindPointHeight(_worldHeader *w, Point3 p)
+{
+    float k = D_00480014;
+    int gx = (int)floorf(p.x * k) - w->gridX;
+    int gy = (int)floorf(p.y * k) - w->gridY;
+    if (gx < 0 || gy < 0 || gx >= w->gridW || gy >= w->gridH)
+        return 0.0f;
+    int best = -1000000;
+    short *list = w->gridCells[gy * w->gridW + gx];
+    for (int i = 0; list[i] != -1; i++) {
+        collisionPart *part = &w->polysets[list[i]];
+        int flags = part->flags;
+        if (flags & 2)
+            continue;
+        if (p.x < part->minX || p.y < part->minY || part->maxX < p.x || part->maxY < p.y)
+            continue;
+        float c = part->cosine * D_00480018;
+        float s = part->sine * D_00480018;
+        Point3 d;
+        d.x = p.x - part->posX;
+        d.y = p.y - part->posY;
+        HeightMap *map = part->map;
+        Point3 r;
+        if (flags & 1) {
+            r.x = d.x * c + d.y * s;
+            r.y = d.x * s - d.y * c;
+        } else {
+            r.x = d.x * c + d.y * s;
+            r.y = -d.x * s + d.y * c;
+        }
+        r.x *= 0.25f;
+        r.y *= 0.25f;
+        int hx = (int)floorf(r.x);
+        int hy = (int)floorf(r.y);
+        int row = hy - map->y0;
+        if (row < 0 || row > map->height - 1)
+            continue;
+        int col = hx - map->x0;
+        if (col < 0 || col > map->width - 1)
+            continue;
+        int v = (map->samples[row * map->width + col] >> 4) + part->height;
+        best = best < v ? v : best;
+    }
+    return best >= -100000 ? (float)best : 0.0f;
+}
+#endif
+
 void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
 void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
 void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }
