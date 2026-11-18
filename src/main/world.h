@@ -89,6 +89,7 @@ extern int worldWaterWavyness2;
 extern int worldWaterAlpha2;
 extern int worldWaterColor2;
 
+int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
 void worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound);
 int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height);
 void worldSetWaterProperties(_texture *t);
