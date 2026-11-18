@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-18 (second run): main/worldInitWorld (wip), no new matches, 7 new drafts
+- Build matched retail at start and end (3637 functions, 22.7 % of the code). All `build/candidates/matched` entries were
+  already integrated; the upstream-candidate entries of the unit (worldClipCubeToFrustumOnce, drawWorldParticleEmitter,
+  worldSetWaterProperties) are the known near misses (41/43 needing a dummy frame, 63/67 and 51/52 operand/register order).
+- The interrupted run's patch (loop bounds of the height-grid scans in locals, the sample in a `short`) helped a lot:
+  worldFindStandHeight 129 -> 187/230, worldTestForbidden 112 -> 149/197; the same change on worldFindHeight 111 -> 154/211.
+- New NONMATCHING drafts (all with the unit's types, no fake constructs): worldPerturbWater (79/195), drawWorldDynamicLight
+  (197/219, same size; `DynamicLightData` in world.h), worldHitscanWithObjects (155/239), worldAllocateSegments (196/401;
+  `_worldHeader::segmentBlocks`; retail inlines getSegmentBlocks nine times), worldRunWater (147/316; `WaterPatch::world`,
+  `owner` is a WorldEntry), worldPrecacheWorld (117/281) and worldDrawWorld (71/337), which share one box-tree walk.
+- Lessons: (1) a list walk written `while (sp-- > 0) { e = &stack[sp]; ...; sp += 2 }` is retail's `li s7,1 / addiu s7,-1` stack;
+  (2) an aggregate-initialised local `float box[3][2] = {{..},{..},{..}}` gives retail's "stage the six floats, then copy
+  with ldl/sdl" before the call; (3) indexing `waterPatch[i].field` each time (no local pointer) is what makes retail's
+  per-iteration reload of the global and its offset induction variable (worldRunWater 101 -> 147/316).
+- Still `todo` in the unit: worldInitWorld, worldDrawRouteData, worldClipMotion, drawWaterPatch, worldHitscan (all over
+  800 bytes; worldDrawRouteData spills with `sq`/`lq` because it uses every saved register).
+
 ## 2026-11-18: main/worldInitWorld (wip), 3 matched, 12 stub functions moved into the unit
 - Matched worldFindDoorBoundingBox (the retail store order for the zeroed corners comes out of `x = y = z = 0.0f`),
   worldClipCubeToFrustum (shared plane-distance local, `base + 2` sign pointer) and worldClear (indexed loop, see
