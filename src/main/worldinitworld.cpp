@@ -1646,6 +1646,99 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 }
 #endif
 
+extern "C" void waterStep(short *height, short *velocity, char *bits);      // retail's static helper: one step of the water
+
+#ifdef NONMATCHING
+// 190/321 aligned (147/316 identical), 0x50c vs retail's 0x4f8: the rain bump loop and the first loop match up to register
+// numbers (it needs `waterPatch[i]` spelled out each time, a local patch pointer gives 101/316). In the edge-copy loop retail
+// reloads `waterPatch` every iteration and copies with `lhu`/`sh` through plain halfword pointers (stride 0x50 / 0x40 bytes),
+// so those are probably `unsigned short *` walks rather than struct member copies; ours hoists `waterPatch` out.
+// Runs the water: patches nobody asked for in 200 frames are given back; a random raindrop bump
+// is added now and then (every random number of frames) to every patch, each patch takes one step, and the edges of
+// neighbouring patches are made to meet (heights and speeds of the border rows are copied both ways).
+void worldRunWater(_worldHeader *w)
+{
+    if (gameIsPaused())
+        return;
+    for (int i = 0; i < nmWaterPatches; i++) {
+        if (!waterPatch[i].owner)
+            continue;
+        if (frameNm - waterPatch[i].f1294 >= 200) {
+            waterPatch[i].owner->data->patch = 0;
+            waterPatch[i].owner = 0;
+            continue;
+        }
+        if (worldWaterRainTimer-- < 0) {
+            float r = worldWaterBumpRadius;
+            float amount = worldWaterBumpAmount;
+            float rr = r * r;
+            float falloff = amount / rr;
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            int cx = (eRandState >> 16) % 20 + 6;
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            int cy = (eRandState >> 16) % 20 + 6;
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            worldWaterRainTimer = (int)(eRandState >> 16) % worldWaterBumpTimer;
+            int x0 = (int)(cx - r);
+            int x1 = (int)(cx + r + 1.0f);
+            int y0 = (int)(cy - r);
+            int y1 = (int)(cy + r + 1.0f);
+            if (x0 < 0)
+                x0 = 0;
+            if (x1 > 31)
+                x1 = 31;
+            if (y0 < 0)
+                y0 = 0;
+            if (y1 > 31)
+                y1 = 31;
+            for (int y = y0; y <= y1; y++) {
+                for (int x = x0; x <= x1; x++) {
+                    float d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                    if (rr < d)
+                        continue;
+                    int v = (int)(amount - d * falloff) + waterPatch[i].velocity[y][x];
+                    if (v > 0x7FFF)
+                        v = 0x7FFF;
+                    waterPatch[i].velocity[y][x] = v;
+                }
+            }
+        }
+        waterStep(waterPatch[i].tile[0].height, &waterPatch[i].velocity[0][0], waterPatch[i].owner->data->waterBits);
+    }
+    for (int i = 0; i < nmWaterPatches; i++) {
+        if (!waterPatch[i].owner)
+            continue;
+        WaterPolysetData *d = (WaterPolysetData *)waterPatch[i].owner->data;
+        if (d->neighbor[0] != -1) {
+            WaterPatch *n = waterPatch[i].world->entries[d->neighbor[0]].data->patch;
+            if (n) {
+                for (int k = 0; k < 32; k++)
+                    waterPatch[i].tile[k].height[0] = n->tile[k].height[30];
+                for (int k = 0; k < 32; k++)
+                    n->tile[k].height[31] = waterPatch[i].tile[k].height[1];
+                for (int k = 0; k < 32; k++)
+                    waterPatch[i].velocity[k][0] = n->velocity[k][30];
+                for (int k = 0; k < 32; k++)
+                    n->velocity[k][31] = waterPatch[i].velocity[k][1];
+            }
+        }
+        if (d->neighbor[2] != -1) {
+            WaterPatch *n = waterPatch[i].world->entries[d->neighbor[2]].data->patch;
+            if (n) {
+                for (int k = 0; k < 32; k++)
+                    waterPatch[i].tile[0].height[k] = n->tile[30].height[k];
+                for (int k = 0; k < 32; k++)
+                    n->tile[31].height[k] = waterPatch[i].tile[1].height[k];
+                for (int k = 0; k < 32; k++)
+                    waterPatch[i].velocity[0][k] = n->velocity[30][k];
+                for (int k = 0; k < 32; k++)
+                    n->velocity[31][k] = waterPatch[i].velocity[1][k];
+            }
+        }
+    }
+}
+#endif
+
 void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
 void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
 void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }

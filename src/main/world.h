@@ -26,11 +26,11 @@ struct WaterPatch {
     char pad00[0x40];
     WaterTile tile[33];         // 0x40
     short velocity[32][32];     // 0xA90: the water's speed per point, cleared by smoothPatch
-    char pad1290[0x1294 - 0x1290];
-    int f1294;                  // 0x1294
+    _worldHeader *world;        // 0x1290
+    int f1294;                  // 0x1294: frame the patch was last wanted (it is given up after 200 frames)
     WaterPatch *next;           // 0x1298
     WaterPatch *prev;           // 0x129C
-    WorldEntryData *owner;      // 0x12A0
+    WorldEntry *owner;          // 0x12A0: the world entry whose water the patch holds (0 for a free patch)
     char pad12A4[0x12B0 - 0x12A4];
 };
 
