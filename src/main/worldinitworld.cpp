@@ -442,11 +442,10 @@ int getSegmentBlocks(_worldHeader *w, int x, int y)
     int cell = y * 100 + x;
     if (cell < texmapstart || cell > texmapend)
         return 0;
-    int first = w->firstPage;
     int page = texmap[cell - texmapstart];
-    if (page < first || page > w->lastPage)
+    if (page < w->firstPage || page > w->lastPage)
         return 0;
-    return (w->pages[page - first].size + 0x1FFFF) / 0x20000;
+    return (w->pages[page - w->firstPage].size + 0x1FFFF) / 0x20000;
 }
 #endif
 
@@ -866,9 +865,9 @@ void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
     if (door < 0)
         return;
     Point3 *at = &pos;
-    at->x *= 4.0f;
-    at->y *= 4.0f;
-    at->z *= 4.0f;
+    pos.x *= 4.0f;
+    pos.y *= 4.0f;
+    pos.z *= 4.0f;
     float k = D_0048000C;
     float s = isin(heading);
     float c = icos(heading);
