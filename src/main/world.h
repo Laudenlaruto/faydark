@@ -19,13 +19,14 @@ struct WaterTile {
     int f04;                    // 0x04
     int f08;                    // 0x08
     int f0C;                    // 0x0C
-    char pad10[0x40];
+    short height[32];           // 0x10: a row of the water's heights (smoothPatch)
 };
 
 struct WaterPatch {
     char pad00[0x40];
     WaterTile tile[33];         // 0x40
-    char padA90[0x1294 - 0xA90];
+    short velocity[32][32];     // 0xA90: the water's speed per point, cleared by smoothPatch
+    char pad1290[0x1294 - 0x1290];
     int f1294;                  // 0x1294
     WaterPatch *next;           // 0x1298
     WaterPatch *prev;           // 0x129C

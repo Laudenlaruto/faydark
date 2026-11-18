@@ -1167,6 +1167,71 @@ float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
 }
 #endif
 
+extern const float D_0048004C;      // weight of one point of distance (0.1)
+
+// A water polyset: the entries of its four neighbours (-1 for none) and its patch.
+struct WaterPolysetData {
+    short neighbor[4];              // 0x00: the left, right, previous and next polyset
+    WaterPatch *patch;              // 0x08
+};
+
+#ifdef NONMATCHING
+// 119/157 aligned, same size (0x27c): the whole body is retail's. Retail keeps a copy of `w` in $a3 for the four neighbour
+// lookups and reuses $a2/$a0 as the entry index (ours uses $v1 and leaves `w` in $a0), and hoists `10 - y` before `y < 10`
+// where we hoist the compare first. A local `entries` pointer or an inline lookup helper made it worse (85 and 119/161).
+// Resets the water of a patch: every point takes the average of its own old height and of the neighbouring patches' edge
+// heights that are within 10 points of it (weighted by how close they are), and its speed is cleared.
+void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
+{
+    WaterPatch *left = 0;
+    if (ps->neighbor[0] != -1)
+        left = w->entries[ps->neighbor[0]].data->patch;
+    WaterPatch *right = 0;
+    if (ps->neighbor[1] != -1)
+        right = w->entries[ps->neighbor[1]].data->patch;
+    WaterPatch *prev = 0;
+    if (ps->neighbor[2] != -1)
+        prev = w->entries[ps->neighbor[2]].data->patch;
+    WaterPatch *next = 0;
+    if (ps->neighbor[3] != -1)
+        next = w->entries[ps->neighbor[3]].data->patch;
+    WaterPatch *p = ps->patch;
+    for (int y = 0; y < 32; y++) {
+        for (int x = 0; x < 32; x++) {
+            float sum = 0.0f;
+            float weight = 0.0f;
+            if (x < 10 && left) {
+                float k = (10 - x) * D_0048004C;
+                sum = left->tile[y].height[31] * k;
+                weight = k;
+            }
+            if (y < 10 && prev) {
+                float k = (10 - y) * D_0048004C;
+                float v = prev->tile[31].height[x] * k;
+                weight += k;
+                sum += v;
+            }
+            if (x >= 22 && right) {
+                float k = (x - 21) * D_0048004C;
+                float v = right->tile[y].height[0] * k;
+                weight += k;
+                sum += v;
+            }
+            if (y >= 22 && next) {
+                float k = (y - 21) * D_0048004C;
+                float v = next->tile[0].height[x] * k;
+                weight += k;
+                sum += v;
+            }
+            if (weight < 1.0f)
+                weight = 1.0f;
+            p->velocity[y][x] = 0;
+            p->tile[y].height[x] = (int)(sum / weight);
+        }
+    }
+}
+#endif
+
 void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
 void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
 void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }
