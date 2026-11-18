@@ -51,6 +51,21 @@ struct DynamicLight {
     char light[0x3C];
 };
 
+// What a dynamic light polyset's first word points at (drawWorldDynamicLight): how the light's radius changes over time.
+struct DynamicLightData {
+    char pad00[0x10];
+    unsigned short minRadius;   // 0x10
+    unsigned short maxRadius;   // 0x12
+    unsigned short type;        // 0x14: 0 = steady, 1 = random, 2 = ramps between the two, 3 = flips, 4 = no light (halo only)
+    unsigned short period;      // 0x16: frames between changes
+    short color[4];             // 0x18
+    unsigned short haloSpin;    // 0x20
+    unsigned char haloSpinShift;    // 0x22
+    unsigned char haloR, haloG, haloB, haloA;   // 0x23
+    signed char halo;           // 0x27: draws a halo sprite
+    unsigned char haloSize;     // 0x28
+};
+
 struct RouteBuffer;
 class GameObject;
 
