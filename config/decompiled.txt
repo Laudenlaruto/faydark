@@ -619,8 +619,8 @@ fontPrint__FiiPci                             src/main/stubs17.cpp
 hudNetLevelWarp__FPc                          src/main/stubs11.cpp
 ustrcat__FPUsT0                               src/main/stubs9.cpp
 ustrcat__FPUsPc                               src/main/stubs9.cpp
-worldGetDoorHeight__FP12_worldHeaderi         src/main/stubs10.cpp
-worldSetDoorHeight__FP12_worldHeaderif        src/main/stubs10.cpp
+worldGetDoorHeight__FP12_worldHeaderi         src/main/worldinitworld.cpp
+worldSetDoorHeight__FP12_worldHeaderif        src/main/worldinitworld.cpp
 fontInitFont__FP4Font                         src/main/stubs10.cpp
 textureInit__Fii                              src/main/stubs10.cpp
 textureLock__FP8_texture                      src/main/stubs10.cpp

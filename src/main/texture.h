@@ -44,7 +44,9 @@ struct collisionPart {
     int frame;                      // 0x08: collisionFrame when the part was last listed
     char pad0C[0x04];
     unsigned short flags;           // 0x10: bit 1 = collision off
-    char pad12[0x24 - 0x12];
+    char pad12[0x1C - 0x12];
+    int height;                     // 0x1C: a door's height (worldSetDoorHeight)
+    char pad20[0x04];
 };
 typedef collisionPart WorldPolyset;
 

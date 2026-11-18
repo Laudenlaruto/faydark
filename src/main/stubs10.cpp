@@ -366,19 +366,6 @@ float playerGetSlamDamageAdd(int level)
     return ((float)(level - 1) * D_00480554 + D_00480558) * D_0048055C;
 }
 
-int worldGetDoorHeight(_worldHeader *w, int i)
-{
-    if (i < 0)
-        return 0;
-    return w->subs[w->doors[i].sub].height;
-}
-
-void worldSetDoorHeight(_worldHeader *w, int i, float h)
-{
-    if (i >= 0)
-        w->subs[w->doors[i].sub].height = (int)h;
-}
-
 struct Font {
     char pad000[8];
     int f08;

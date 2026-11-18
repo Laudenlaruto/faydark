@@ -996,6 +996,19 @@ void worldReleaseDoor(_worldHeader *w, int door)
         w->doors[door].flags &= 0xFFFE;
 }
 
+int worldGetDoorHeight(_worldHeader *w, int door)
+{
+    if (door < 0)
+        return 0;
+    return w->polysets[w->doors[door].polyset].height;
+}
+
+void worldSetDoorHeight(_worldHeader *w, int door, float h)
+{
+    if (door >= 0)
+        w->polysets[w->doors[door].polyset].height = (int)h;
+}
+
 void worldSetFarClip(float f)
 {
     if (f > 1800.0f)
