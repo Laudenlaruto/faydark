@@ -12,6 +12,9 @@ Newest first. One entry per working session / scheduled run.
   worldPlotRouteSetEnable, worldSetHalfFrustumMode, worldSetLightHaloTexture, the four *TweekValues/Copy* stubs,
   worldRunWaterTask, worldReleaseDoor, worldGetDoorHeight, worldSetDoorHeight (`collisionPart::height` at 0x1C),
   worldSetFarClip.
+- Drafts (NONMATCHING): worldFindPointHeight (129/201, same size; `HeightMap` and the position/angle fields of
+  collisionPart added to texture.h; worldFindHeight / worldFindStandHeight / worldTestForbidden walk the same polyset
+  grid and are the next ones to try), worldFindWaterPatches (rasolve: no pure allocation fix, best 68/129).
 - tools/tu_check.py reports 5 flag/language conflicts in library files (not touched this run).
 - Drafts added (NONMATCHING): waterInit (41/108; retail walks the packet grid with a pointer whose final value it spills),
   worldFindWaterPatches (54/129; box-tree walk, logic is retail's, `_worldHeader::tree` added, returns void),
