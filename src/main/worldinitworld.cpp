@@ -772,7 +772,7 @@ void worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeade
             }
         } else {
             unsigned short *ids = (unsigned short *)n + 1;
-            for (int k = h; k > 0; k--) {
+            for (int k = h; k != 0; k--) {
                 WorldEntry *e = &w->entries[*ids++];
                 if (!(e->flags & 0x80))
                     continue;
