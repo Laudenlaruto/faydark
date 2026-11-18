@@ -225,26 +225,24 @@ int getSegmentBlocks(_worldHeader *w, int x, int y)
 #endif
 
 #ifdef NONMATCHING
-// 28/46 aligned, 0xb0 vs 0xb8: the logic is retail's; registers differ (retail: tail a1, head a3, scan index a2) and the
-// early exits are laid out differently (retail ends the scan with a shared store of rqTail). The do/while form is worse
-// (17/46); permuter 2 minutes without gain.
+// 45/46 aligned, same size (farm's improved-clean form): only the store of rqTail on the `head == i` exit differs (retail
+// stores the scan index register, ours the head register, equal on that path). `i == head` is worse (44/46).
 // Every other frame, plots the oldest queued route: empty requests at the tail are skipped first.
 void worldPlotRouteProcess(int)
 {
     if (frameNm & 1)
         return;
     int tail = rqTail;
+    int i = tail;
     int head = rqHead;
     if (head == tail)
         return;
     if (routeQueue[tail].list.first == 0) {
-        int i = tail;
         for (;;) {
             i = (i + 1) & 0x7F;
-            if (head == i) {
-                rqTail = i;
+            rqTail = i;
+            if (head == i)
                 return;
-            }
             if (routeQueue[i].list.first != 0)
                 break;
         }
