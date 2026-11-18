@@ -450,7 +450,7 @@ segments:
       - [0x07B740, cpp, decomp/worldinitworld_235]  # decompiled, see config/decompiled.txt
       - [0x07B7E0, asm, main/worldHitscan]  # 2 funcs
       - [0x07C368, cpp, decomp/worldinitworld_236]  # decompiled, see config/decompiled.txt
-      - [0x07C398, asm, main/worldClear]  # 2 funcs
+      - [0x07C448, asm, main/worldReset]  # 1 funcs
       - [0x07C6B0, cpp, decomp/worldinitworld_237]  # decompiled, see config/decompiled.txt
       - [0x07C930, asm, main/drawWorldParticleEmitter]  # 1 funcs
       - [0x07CA40, cpp, decomp/worldinitworld_238]  # decompiled, see config/decompiled.txt

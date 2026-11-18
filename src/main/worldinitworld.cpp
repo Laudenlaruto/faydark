@@ -846,23 +846,17 @@ void worldAllocateWaterPatches(int n)
     }
 }
 
-#ifdef NONMATCHING
-// 30/41 aligned, same size: only the first loop's pointer differs: retail forms (worldAnimation + 4) with a separate
-// addiu, keeps the 1 for routeEnable in v1 from before the pointer and counts in v1 afterwards; ours folds the 4 into the
-// symbol and uses v0 for the 1. Tried: pointer declared first, a `char one` local, indexed loop.
 // Forgets the animated parts, the route queue and the dynamic lights.
 void worldClear()
 {
-    WorldAnim *a = worldAnimation;
     routeClearStart = 0;
     rqTail = 0;
     rqHead = 0;
     worldWaterRainTimer = 0;
     routeEnable = 1;
-    for (int i = 63; i >= 0; i--) {
-        a->active = 0;
-        a->f28 = 0;
-        a++;
+    for (int i = 0; i < 64; i++) {
+        worldAnimation[i].f28 = 0;
+        worldAnimation[i].active = 0;
     }
     for (int i = 0; i < 16; i++) {
         lightDeactivate((Light *)DynamicLightArray[i].light);
@@ -870,7 +864,6 @@ void worldClear()
         DynamicLightArray[i].lastUsed = 0;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 74/149 aligned, 0x234 vs retail's 0x264: the logic is retail's. Retail keeps the route grid's outer loop counting up
