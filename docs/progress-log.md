@@ -16,8 +16,11 @@ Newest first. One entry per working session / scheduled run.
   (2) an aggregate-initialised local `float box[3][2] = {{..},{..},{..}}` gives retail's "stage the six floats, then copy
   with ldl/sdl" before the call; (3) indexing `waterPatch[i].field` each time (no local pointer) is what makes retail's
   per-iteration reload of the global and its offset induction variable (worldRunWater 101 -> 147/316).
-- Still `todo` in the unit: worldInitWorld, worldDrawRouteData, worldClipMotion, drawWaterPatch, worldHitscan (all over
-  800 bytes; worldDrawRouteData spills with `sq`/`lq` because it uses every saved register).
+- Later in the run: worldFindClosestDoor 77/108 identical (same size, pointer idiom for the local position; only the float
+  constants' registers differ), worldSetViewMatricies 145/149 (named near/far planes), worldReset's route-grid loop now
+  matches (indexed `y * width + x`), worldDrawRouteData drafted (84/209; retail spills with `sq`/`lq` because it uses every
+  saved register). Durable lessons are in docs/decompiling.md ("run 35").
+- Still `todo` in the unit: worldInitWorld, worldClipMotion, drawWaterPatch, worldHitscan (all over 1.7 KB).
 
 ## 2026-11-18: main/worldInitWorld (wip), 3 matched, 12 stub functions moved into the unit
 - Matched worldFindDoorBoundingBox (the retail store order for the zeroed corners comes out of `x = y = z = 0.0f`),

@@ -522,6 +522,25 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   `addiu sp,-16` retail has and matches exactly); it is a dummy variable, so the function stays NONMATCHING with a
   FAKEMATCH note.
 
+## More matching notes (run 35, worldInitWorld drafts)
+
+- **An explicit-stack tree walk** (worldPrecacheWorld, worldDrawWorld; the water/collision walks are the same): retail's
+  `li s7,1 ... addiu s7,s7,-1` prologue and `bgtz s7,loop / addiu s7,s7,-1` tail are `int sp = 1; while (sp-- > 0) { e =
+  &stack[sp]; ...; sp += 2 /* two children */ or sp += 1 /* one */ }`. A `do { e = &stack[--sp]; } while (sp > 0)` form
+  compiles differently.
+- **`float box[3][2] = {{a, b}, {c, d}, {e, f}};` as a local** gives retail's "store the six floats into a staging area, copy
+  with ldl/sdl into the real array" before the call (assigning the six elements one by one does not).
+- **Spelling `waterPatch[i].field` every time** (no `WaterPatch *p = &waterPatch[i]`) is what makes retail reload the global
+  pool pointer each iteration and step an offset induction variable (worldRunWater: 101 -> 147/316 identical).
+- **Naming constants shared by several calls** (`float nearZ = 18.0f, farZ = 1800.0f;` used by three matMake*ViewMatrix calls)
+  changes the float registers they get: worldSetViewMatricies went from 137 to 145/149 aligned; naming only one of them or the
+  1.0 was worse. Check it before reaching for a permuter run when constants sit in the wrong registers.
+- **Loop bounds computed once into locals** (`int xmax = hx + cells + 1;` before the loops) brought the three height-grid scans
+  from 129/112/111 to 187/149/154 aligned; `y * width + x` written in the body (not a running `cell += width`) keeps the
+  outer counter counting up like retail (worldReset's route grid loop).
+- **`Point3 *pa = &at; pa->x = ...; at.y = ...; at.z = ...`** (run 10) fixed worldFindClosestDoor outright (72 -> 77/108
+  identical, same size); the same idiom for worldCanPass's `dir` and `move` brings its size close but costs alignment.
+
 ## Float constants are literals
 
 A float the assembler puts in the literal pool (.lit4/.lit8, 0x47FA00..0x48319C; `lwc1 $fN,-x(gp)` or `lui`/`lwc1`)
