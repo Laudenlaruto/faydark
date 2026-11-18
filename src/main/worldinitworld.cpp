@@ -1029,6 +1029,144 @@ float worldFindPointHeight(_worldHeader *w, Point3 p)
 }
 #endif
 
+extern "C" float ceilf(float);
+extern const float D_00480020;      // polyset angles: 1 / 32768
+
+#ifdef NONMATCHING
+// 129/230 aligned, 0x390 vs retail's 0x398: the logic is retail's (map min/max heights, the cell window around the
+// rotated point). Retail numbers part/map/hx as s2/s1/s0 (ours s1/s0/s2), keeps 0.25 in $f21 and the angle scale in $f22
+// (ours the other way), and addresses the samples row through a pointer that it steps by 2 (ours recomputes
+// row * width + col); hoisting x0/y0/width into locals did not change that. rasolve: no exact allocation.
+// The height of the highest floor within radius of pos that is at most 12 units above it (looked up in the height grids
+// of the polysets near it), -1000000 when there is none.
+float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
+{
+    collisionPart *list[64];
+    Point3 d;
+    Point3 r;
+    collisionFrame++;
+    makeCollisionList(w, pos.x - radius, pos.y - radius, pos.x + radius, pos.y + radius, list, 64);
+    radius *= 0.25f;
+    int cells = (int)ceilf(radius);
+    radius *= radius;
+    int best = -1000000;
+    for (int i = 0; list[i]; i++) {
+        collisionPart *part = list[i];
+        HeightMap *map = part->map;
+        if (!(best < map->maxH + part->height))
+            continue;
+        if (pos.z + 12.0f < map->minH + part->height)
+            continue;
+        d.x = pos.x - part->posX;
+        d.y = pos.y - part->posY;
+        int flags = part->flags;
+        float c = part->cosine * D_00480020;
+        float s = part->sine * D_00480020;
+        if (flags & 1) {
+            r.x = d.x * c + d.y * s;
+            r.y = d.x * s - d.y * c;
+        } else {
+            r.x = d.x * c + d.y * s;
+            r.y = -d.x * s + d.y * c;
+        }
+        r.x *= 0.25f;
+        r.y *= 0.25f;
+        int hx = (int)floorf(r.x);
+        int hy = (int)floorf(r.y);
+        int x0 = map->x0;
+        int y0 = map->y0;
+        int width = map->width;
+        for (int y = hy - cells; y <= hy + cells + 1; y++) {
+            int row = y - y0;
+            if (row < 0 || row >= map->height)
+                continue;
+            for (int x = hx - cells; x <= hx + cells + 1; x++) {
+                int col = x - x0;
+                if (col < 0 || col >= width)
+                    continue;
+                int h = (map->samples[row * width + col] >> 4) + part->height;
+                if (!(best < h))
+                    continue;
+                if (pos.z + 12.0f < h)
+                    continue;
+                float dx = x - r.x;
+                float dy = y - r.y;
+                if (dx * dx + dy * dy < radius) {
+                    best = h;
+                    if (!(best < map->maxH + part->height))
+                        goto nextPart;
+                }
+            }
+        }
+    nextPart:;
+    }
+    return best;
+}
+#endif
+
+extern const float D_00480024;      // polyset angles: 1 / 32768
+
+#ifdef NONMATCHING
+// Same as worldFindStandHeight without the 12-unit ceiling over pos.z and the lower bound of the height range: the highest
+// floor near pos at all, -1000000 when there is none. Aligned like it (the same register numbering differences).
+float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
+{
+    collisionPart *list[64];
+    Point3 d;
+    Point3 r;
+    collisionFrame++;
+    makeCollisionList(w, pos.x - radius, pos.y - radius, pos.x + radius, pos.y + radius, list, 64);
+    radius *= 0.25f;
+    int cells = (int)ceilf(radius);
+    radius *= radius;
+    int best = -1000000;
+    for (int i = 0; list[i]; i++) {
+        collisionPart *part = list[i];
+        HeightMap *map = part->map;
+        if (!(best < map->maxH + part->height))
+            continue;
+        d.x = pos.x - part->posX;
+        d.y = pos.y - part->posY;
+        int flags = part->flags;
+        float c = part->cosine * D_00480024;
+        float s = part->sine * D_00480024;
+        if (flags & 1) {
+            r.x = d.x * c + d.y * s;
+            r.y = d.x * s - d.y * c;
+        } else {
+            r.x = d.x * c + d.y * s;
+            r.y = -d.x * s + d.y * c;
+        }
+        r.x *= 0.25f;
+        r.y *= 0.25f;
+        int hx = (int)floorf(r.x);
+        int hy = (int)floorf(r.y);
+        for (int y = hy - cells; y <= hy + cells + 1; y++) {
+            int row = y - map->y0;
+            if (row < 0 || row >= map->height)
+                continue;
+            for (int x = hx - cells; x <= hx + cells + 1; x++) {
+                int col = x - map->x0;
+                if (col < 0 || col >= map->width)
+                    continue;
+                int h = (map->samples[row * map->width + col] >> 4) + part->height;
+                if (!(best < h))
+                    continue;
+                float dx = x - r.x;
+                float dy = y - r.y;
+                if (dx * dx + dy * dy < radius) {
+                    best = h;
+                    if (!(best < map->maxH + part->height))
+                        goto nextPart;
+                }
+            }
+        }
+    nextPart:;
+    }
+    return best;
+}
+#endif
+
 void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
 void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
 void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }

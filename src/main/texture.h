@@ -41,7 +41,7 @@ struct WorldDoor {
 struct HeightMap {
     int x0, y0;                     // 0x00: origin of the grid
     int width, height;              // 0x08
-    char pad10[0x04];
+    short minH, maxH;               // 0x10: lowest and highest sample (before the polyset's own height)
     short samples[1];               // 0x14
 };
 
