@@ -1771,8 +1771,8 @@ void worldPrecacheWorld(_worldHeader *w, Matrix34 *cam)
     stack[0].box[2][0] = -60.0f;
     stack[0].box[2][1] = 780.0f;
     int sp = 1;
-    do {
-        PrecacheNode *e = &stack[--sp];
+    while (sp-- > 0) {
+        PrecacheNode *e = &stack[sp];
         short *n = e->node;
         short h = n[0];
         if (h & 0x8000) {
@@ -1838,8 +1838,131 @@ void worldPrecacheWorld(_worldHeader *w, Matrix34 *cam)
                 }
             }
         }
-    } while (sp > 0);
+    }
     worldTransformFrustum(&worldCameraMatrix);
+}
+#endif
+
+extern char worldDrawEnable;
+extern char modelClippingOn;
+extern int GLISTSIZE;
+extern unsigned long long *gstart;
+extern unsigned long long *glistp;
+void drawWorldPolyset(_worldHeader *w, PolysetHeader *ps, int clip);
+
+#ifdef NONMATCHING
+// 71/337 aligned, 0x50c vs retail's 0x544 (frame 720 vs 736): the animation loop, the stack setup and the tree walk follow
+// worldPrecacheWorld's draft (same open differences); the frame is 16 bytes short (retail keeps the zero vector for
+// animAdvanceAnimationTime at sp+0x10, below the node stack at sp+0x20).
+// Same walk as worldPrecacheWorld, but a visible entry is drawn (drawWorldPolyset, with a flag
+// when it still crosses the clip frustum) while the display list has room; with drawing off it only asks for its texture.
+// First the world's animated textures advance (not while paused). Gives up when less than 3000 words of display list are left.
+void worldDrawWorld(_worldHeader *w)
+{
+    worldLastDrawSucceded = 1;
+    if (!w)
+        return;
+    if (!gameIsPaused()) {
+        for (int i = 0; i < 64 && worldAnimation[i].active; i++) {
+            Point3 v;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            animAdvanceAnimationTime((AnimationState *)&worldAnimation[i], 1.0f, &v, 0, 0);
+        }
+    }
+    PrecacheNode stack[16];
+    stack[0].node = w->tree;
+    stack[0].mask = 0x8000;
+    stack[0].box[0][0] = -100000.0f;
+    stack[0].box[0][1] = 100000.0f;
+    stack[0].box[1][0] = -100000.0f;
+    stack[0].box[1][1] = 100000.0f;
+    stack[0].box[2][0] = -60.0f;
+    stack[0].box[2][1] = 780.0f;
+    int sp = 1;
+    while (sp-- > 0) {
+        PrecacheNode *e = &stack[sp];
+        short *n = e->node;
+        short h = n[0];
+        if (h & 0x8000) {
+            int mask = e->mask;
+            int axis = (unsigned short)h & 0xFFF;
+            int planeLo = ((unsigned short)n[3] | n[4] << 16);
+            if (mask == 0x803F) {
+                stack[sp + 1].mask = 0x803F;
+                stack[sp + 1].node = n + 9 + n[9];
+                e->node = n + 10;
+                sp += 2;
+            } else {
+                float planeHi = ((unsigned short)n[1] | n[2] << 16) * 4;
+                e->box[2][0] = ((unsigned short)n[5] | n[6] << 16) * 4;
+                e->box[2][1] = ((unsigned short)n[7] | n[8] << 16) * 4;
+                float oldHi = e->box[axis][1];
+                e->box[axis][1] = planeHi;
+                int lowMask = worldClipCubeToFrustum(e->box, mask);
+                e->box[axis][1] = oldHi;
+                float oldLo = e->box[axis][0];
+                e->box[axis][0] = planeLo * 4;
+                int highMask = worldClipCubeToFrustum(e->box, mask);
+                if (lowMask) {
+                    if (highMask) {
+                        stack[sp + 1] = *e;
+                        e->box[axis][0] = oldLo;
+                        e->mask = lowMask;
+                        e->node = n + 10;
+                        e->box[axis][1] = planeHi;
+                        stack[sp + 1].mask = highMask;
+                        stack[sp + 1].node = n + 9 + n[9];
+                        sp += 2;
+                    } else {
+                        e->box[axis][0] = oldLo;
+                        e->mask = lowMask;
+                        sp += 1;
+                        e->node = n + 10;
+                        e->box[axis][1] = planeHi;
+                    }
+                } else if (highMask) {
+                    sp += 1;
+                    e->mask = highMask;
+                    e->node = n + 9 + n[9];
+                }
+            }
+        } else {
+            int mask = e->mask;
+            for (int i = 0; i < h; i++) {
+                WorldEntry *entry = &w->entries[(unsigned short)n[1 + i]];
+                int clip = 0;
+                if (mask != 0x803F) {
+                    float box[3][2] = {{entry->minX, entry->maxX}, {entry->minY, entry->maxY}, {entry->minZ, entry->maxZ}};
+                    int inside = worldClipCubeToFrustum(box, mask);
+                    if (!inside)
+                        continue;
+                    clip = worldClipCubeToClipFrustum(box, inside) != 0x803F;
+                }
+                if (worldDrawEnable) {
+                    if (GLISTSIZE - (glistp - gstart) < 3000)
+                        return;
+                    drawWorldPolyset(w, (PolysetHeader *)entry, clip);
+                } else if (!(entry->flags & 0xC880)) {
+                    int page = entry->page;
+                    if (page != 0) {
+                        int slot = texturePageTable[page];
+                        if (slot != -1) {
+                            _texture *tex = (_texture *)(texturePageLoc[slot] + entry->textureOffset);
+                            if (tex && (tex->flags & 0x100) && tex->data == 0) {
+                                worldLastDrawSucceded = 0;
+                                texCacheData(tex, page);
+                            }
+                        } else {
+                            worldLastDrawSucceded = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    modelClippingOn = 0;
 }
 #endif
 
