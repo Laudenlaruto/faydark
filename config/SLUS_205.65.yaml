@@ -444,8 +444,8 @@ segments:
       - [0x0755F0, cpp, decomp/worldinitworld_232]  # decompiled, see config/decompiled.txt
       - [0x0757D8, asm, main/worldMoveDoor]  # 6 funcs
       - [0x0769E0, cpp, decomp/isolated_233]  # decompiled, see config/decompiled.txt
-      - [0x076B40, asm, main/worldDrawRouteData]  # 6 funcs
-      - [0x078008, cpp, decomp/worldinitworld_234]  # decompiled, see config/decompiled.txt
+      - [0x076B40, asm, main/worldDrawRouteData]  # 5 funcs
+      - [0x077ED0, cpp, decomp/worldinitworld_234]  # decompiled, see config/decompiled.txt
       - [0x0780D8, asm, main/worldClipCubeToFrustumOnce]  # 12 funcs
       - [0x07B740, cpp, decomp/worldinitworld_235]  # decompiled, see config/decompiled.txt
       - [0x07B7E0, asm, main/worldHitscan]  # 2 funcs
