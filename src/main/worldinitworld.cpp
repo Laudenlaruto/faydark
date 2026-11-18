@@ -110,10 +110,6 @@ void worldFreeWorld(_worldHeader *w)
     texClearAlwaysLoadedPages();
 }
 
-#ifdef NONMATCHING
-// 51/52 aligned: retail adds the entry address as `offset + entries` (the strength-reduced offset register first), ours as
-// `entries + offset`. FAKEMATCH: `(WorldEntry *)(i * sizeof(WorldEntry) + (int)world->entries)` matches exactly, but it is
-// an integer cast of a pointer (useless for the PC port) written only for the operand order.
 // Sets the water's look (wave size, bump size, alpha, color) and, in levels with flag 8, clears the 0x80 bytes of water
 // data of every entry that has bit 7 set.
 void worldSetWaterProperties(_texture *t)
@@ -127,13 +123,11 @@ void worldSetWaterProperties(_texture *t)
     worldWaterColor = 0x6D6B5F;
     if (levelFlags & 8) {
         for (int i = 0; i < world->numEntries; i++) {
-            WorldEntry *e = &world->entries[i];
-            if (e->flags & 0x80)
-                memset(e->data->waterBits, 0xFF, 0x80);
+            if (world->entries[i].flags & 0x80)
+                memset(world->entries[i].data->waterBits, 0xFF, 0x80);
         }
     }
 }
-#endif
 
 // Whether there is water within radius of pos (from the floor up to 60 units above): the height of the first patch is
 // stored in *height when asked for.
