@@ -907,11 +907,9 @@ void worldReset(_worldHeader *w)
             w->polysets[d->polyset].flags &= ~2;
         }
     }
-    WorldAnim *a = worldAnimation;
-    for (int i = 63; i >= 0; i--) {
-        a->active = 0;
-        a->f28 = 0;
-        a++;
+    for (int i = 0; i < 64; i++) {
+        worldAnimation[i].f28 = 0;
+        worldAnimation[i].active = 0;
     }
     worldWaterWavyness = 0.0234375f;
     worldWaterBumpAmount = 41.0f;
