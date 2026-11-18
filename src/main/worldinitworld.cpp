@@ -339,7 +339,8 @@ int getDynamicLightNumber(PolysetHeader *ps)
 extern unsigned int eRandState;
 
 #ifdef NONMATCHING
-// 197/219 aligned, same size (0x374): only the schedule of the light's field stores differs (retail loads the four colours
+// 202/219 aligned (declaring the four colour locals c3..c0 instead of c0..c3 helps; 197 the other way), same size (0x374):
+// only the schedule of the light's field stores differs (retail loads the four colours
 // into $v0/$a1-$a3 and stores worldCol first, then radius/worldRadius/worldDirW, then colR..colB, intensity, worldDirZ,
 // f10; ours interleaves them differently); a 2-minute permuter run reached score 455. Reading the colours straight from
 // `d` is worse (110/219, lhu instead of lh).
@@ -403,7 +404,7 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         float r = radius;
         float inv = 1.0f / (r * r);
         Point3 pos = at;
-        short c0 = d->color[0], c1 = d->color[1], c2 = d->color[2], c3 = d->color[3];
+        short c3 = d->color[3], c2 = d->color[2], c1 = d->color[1], c0 = d->color[0];
         *(Point3 *)&l->x = pos;
         l->worldCol[0] = c0;
         l->worldCol[1] = c1;
@@ -415,8 +416,8 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         l->colR = c0;
         l->colG = c1;
         l->colB = c2;
-        l->intensity = inv;
         l->worldDirZ = inv;
+        l->intensity = inv;
         l->f10 = c3;
         l->mode = 0;
         lightAdd(l);
