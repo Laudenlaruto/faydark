@@ -1221,9 +1221,10 @@ void worldClear()
 }
 
 #ifdef NONMATCHING
-// 74/149 aligned, 0x234 vs retail's 0x264: the logic is retail's. Retail keeps the route grid's outer loop counting up
-// (ours counts down), reloads the entries pointer only before the first and the fifth door-entry store, and re-reads
-// the door fields from memory at every store; ours keeps them in registers.
+// 76/149 aligned (23 identical), 0x24c vs retail's 0x264: the logic is retail's. Retail keeps the route grid's outer loop
+// counting up (ours counts down), reloads the entries pointer only before the first and the fifth door-entry store, and
+// re-reads the door fields from memory at every store; spelling the door as `w->doors[i]` each time (no `d` local)
+// brought the size from 0x234 to 0x24c, but retail still keeps the door pointer in a register ($a3) and ours does not.
 // Puts the world back as the level file had it: route grid cells keep only their flag byte, the water data and the
 // bit-11 entries are released, every door is untaken and back at its own position and angle with its polyset's
 // collision on, the animated parts are cleared and the water look is the default.
@@ -1251,15 +1252,14 @@ void worldReset(_worldHeader *w)
             e->f04 = 0;
     }
     for (int i = 0; i < w->numDoors; i++) {
-        WorldDoor *d = &w->doors[i];
-        d->flags &= ~1;
-        for (int k = 0; k < d->count; k++) {
-            w->entries[d->first + k].doorX = d->x;
-            w->entries[d->first + k].doorY = d->y;
-            w->entries[d->first + k].doorZ = d->z;
-            w->entries[d->first + k].doorCos = d->cosine;
-            w->entries[d->first + k].doorSin = d->sine;
-            w->polysets[d->polyset].flags &= ~2;
+        w->doors[i].flags &= ~1;
+        for (int k = 0; k < w->doors[i].count; k++) {
+            w->entries[w->doors[i].first + k].doorX = w->doors[i].x;
+            w->entries[w->doors[i].first + k].doorY = w->doors[i].y;
+            w->entries[w->doors[i].first + k].doorZ = w->doors[i].z;
+            w->entries[w->doors[i].first + k].doorCos = w->doors[i].cosine;
+            w->entries[w->doors[i].first + k].doorSin = w->doors[i].sine;
+            w->polysets[w->doors[i].polyset].flags &= ~2;
         }
     }
     for (int i = 0; i < 64; i++) {
