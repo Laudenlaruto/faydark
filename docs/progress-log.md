@@ -2,10 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-18 (second run): main/worldInitWorld (wip), no new matches, 7 new drafts
-- Build matched retail at start and end (3637 functions, 22.7 % of the code). All `build/candidates/matched` entries were
-  already integrated; the upstream-candidate entries of the unit (worldClipCubeToFrustumOnce, drawWorldParticleEmitter,
-  worldSetWaterProperties) are the known near misses (41/43 needing a dummy frame, 63/67 and 51/52 operand/register order).
+## 2026-11-18 (second run): main/worldInitWorld (wip), 1 match (worldSetWaterProperties), 8 new drafts
+- Build matched retail at start and end (3638 functions, 22.74 % of the code). All `build/candidates/matched` entries were
+  already integrated. worldSetWaterProperties (upstream candidate, was 51/52 with a FAKEMATCH note) now matches exactly: the
+  entry address is spelled `world->entries[i]` at each of its two uses instead of through a local `WorldEntry *e`, which gives
+  retail's `offset + entries` operand order. The other upstream candidates are still near misses (worldClipCubeToFrustumOnce
+  needs a dummy 16-byte frame, drawWorldParticleEmitter 63/67 differs by $v0/$v1 numbering).
 - The interrupted run's patch (loop bounds of the height-grid scans in locals, the sample in a `short`) helped a lot:
   worldFindStandHeight 129 -> 187/230, worldTestForbidden 112 -> 149/197; the same change on worldFindHeight 111 -> 154/211.
 - New NONMATCHING drafts (all with the unit's types, no fake constructs): worldPerturbWater (79/195), drawWorldDynamicLight
