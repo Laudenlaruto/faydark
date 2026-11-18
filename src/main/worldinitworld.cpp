@@ -456,6 +456,58 @@ int getSegmentBlocks(_worldHeader *w, int x, int y)
 }
 #endif
 
+extern const char D_00484180[];     // "%s.lmp"
+extern const char D_00463650[];     // "segment cache"
+void texLoadAlwaysLoadedPages();
+
+// getSegmentBlocks, inlined into worldAllocateSegments.
+inline int segmentBlocksAt(_worldHeader *w, int x, int y)
+{
+    int cell = y * 100 + x;
+    if (cell < texmapstart || cell > texmapend)
+        return 0;
+    int first = w->firstPage;
+    int page = texmap[cell - texmapstart];
+    if (page < first || page > w->lastPage)
+        return 0;
+    return (w->pages[page - first].size + 0x1FFFF) / 0x20000;
+}
+
+#ifdef NONMATCHING
+// 196/401 aligned, 0x634 vs retail's 0x644: the nine inlined cell lookups (getSegmentBlocks' early-return form; the
+// nested-if form gives 0x61c) match the first one or two, then retail lays the miss paths out differently (it shares
+// x + 1 in a register from the first branch's delay slot) and sums its nine terms as ((a+b)+(c+d))+((e+f)+(g+h))+i, which
+// as written (0x600 and 24/401) is worse than the plain row-order sum.
+// Loads the lumps of the entries flagged 0x800 and, for a level with a segment cache, sizes it:
+// the cache holds the most 128 KB blocks the texture pages of any 3x3 area of the level's grid take together.
+void worldAllocateSegments(_worldHeader *w)
+{
+    char name[0x90];
+    for (int i = 0; i < w->numEntries; i++) {
+        WorldEntry *e = &w->entries[i];
+        if (e->flags & 0x800) {
+            sprintf(name, D_00484180, (char *)e->data);
+            lumpLoad(name);
+        }
+    }
+    texLoadAlwaysLoadedPages();
+    if (w->segmentBlocks && !w->f7C) {
+        int most = 0;
+        for (int y = 1; y < 99; y++) {
+            for (int x = 1; x < 99; x++) {
+                int sum = segmentBlocksAt(w, x - 1, y - 1) + segmentBlocksAt(w, x, y - 1) + segmentBlocksAt(w, x + 1, y - 1) +
+                          segmentBlocksAt(w, x - 1, y) + segmentBlocksAt(w, x, y) + segmentBlocksAt(w, x + 1, y) +
+                          segmentBlocksAt(w, x - 1, y + 1) + segmentBlocksAt(w, x, y + 1) + segmentBlocksAt(w, x + 1, y + 1);
+                if (sum > most)
+                    most = sum;
+            }
+        }
+        w->segmentBlocks = most;
+        w->f7C = memAlloc(most << 17, (char *)D_00463650);
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // 45/46 aligned, same size (farm's improved-clean form): only the store of rqTail on the `head == i` exit differs (retail
 // stores the scan index register, ours the head register, equal on that path). `i == head` is worse (44/46).

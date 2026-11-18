@@ -106,7 +106,7 @@ struct _worldHeader {
     WorldDoor *doors;               // 0x54
     int firstPage;                  // 0x58: the number of the first texture page
     int lastPage;                   // 0x5C: the number of the last texture page
-    char pad060[0x64 - 0x60];
+    int segmentBlocks;              // 0x60: non-zero for a level with a segment cache; then the blocks of the largest 3x3 grid area
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
     char pad068[0x6C - 0x68];
     _texture *f6C;                  // 0x6C: a texture of the world, freed with it
