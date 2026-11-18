@@ -505,6 +505,23 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   order through freshly computed `glistp + n` addresses; plain stores get scheduled freely here, so none of them matched
   without `volatile`. Look for that pattern before spending time on one.
 
+## More matching notes (run 34, worldInitWorld)
+
+- **A loop over a table of structs: write it indexed, and put the field retail stores first first.** GCC's strength
+  reduction picks the address of the first memory reference in the loop as the induction pointer, so
+  `worldAnimation[i].f28 = 0; worldAnimation[i].active = 0;` gives retail's pointer at `base + 4` (the lower field) with
+  the other store at `+0x24`, where a `WorldAnim *a; a->active = 0; a->f28 = 0; a++` walk (or the other store order)
+  folds the offset into the symbol. `worldClear` matched with it.
+- **Chained zero stores in the other direction**: `outMin->x = outMin->y = outMin->z = 0.0f` stores x, z, y (the chain
+  evaluates right to left, the scheduler then reorders); `x = z = y` and `y = z = x` give other orders.
+- **Two values that differ only in one operand and share a load** (`worldClipCubeToFrustum`: the plane distance for the
+  near and far corner): keep the shared term in a local (`float pd = pl->d; d = pd; d += ...; e = pd; e += ...`), else GCC
+  loads it twice. A sign pointer that retail starts two bytes into a table is `base + 2` with `[-2]`, `[-1]`, `[0]`
+  indices (`base` kept as its own pointer); loop increments in `for (...; s += 3, pl++)` set the order of the two adds.
+- **An unused local array can give retail's stack frame** (`worldClipCubeToFrustumOnce`: `float v[3];` unused gives the
+  `addiu sp,-16` retail has and matches exactly); it is a dummy variable, so the function stays NONMATCHING with a
+  FAKEMATCH note.
+
 ## Float constants are literals
 
 A float the assembler puts in the literal pool (.lit4/.lit8, 0x47FA00..0x48319C; `lwc1 $fN,-x(gp)` or `lui`/`lwc1`)

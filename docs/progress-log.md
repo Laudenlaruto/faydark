@@ -2,9 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-18: main/worldInitWorld (wip), worldFindDoorBoundingBox matched
-- Matched worldFindDoorBoundingBox: the retail store order for the zeroed corners (x, z, y) comes out of
-  `x = y = z = 0.0f` chains (the other chain orders reschedule differently).
+## 2026-11-18: main/worldInitWorld (wip), 3 matched, 12 stub functions moved into the unit
+- Matched worldFindDoorBoundingBox (the retail store order for the zeroed corners comes out of `x = y = z = 0.0f`),
+  worldClipCubeToFrustum (shared plane-distance local, `base + 2` sign pointer) and worldClear (indexed loop, see
+  docs/decompiling.md "run 34"). worldPlotRouteProcess is 45/46 (farm's improved-clean form applied).
+- worldClipCubeToFrustumOnce differs only by retail's 16-byte frame, which an unused `float v[3]` reproduces: dummy
+  variable, left NONMATCHING with a FAKEMATCH note.
+- Moved from stubs.cpp / stubs7.cpp / stubs10.cpp into worldinitworld.cpp (paths in config/decompiled.txt updated):
+  worldPlotRouteSetEnable, worldSetHalfFrustumMode, worldSetLightHaloTexture, the four *TweekValues/Copy* stubs,
+  worldRunWaterTask, worldReleaseDoor, worldGetDoorHeight, worldSetDoorHeight (`collisionPart::height` at 0x1C),
+  worldSetFarClip.
+- tools/tu_check.py reports 5 flag/language conflicts in library files (not touched this run).
 - Drafts added (NONMATCHING): waterInit (41/108; retail walks the packet grid with a pointer whose final value it spills),
   worldFindWaterPatches (54/129; box-tree walk, logic is retail's, `_worldHeader::tree` added, returns void),
   worldCanPass (70/152; retail keeps the direction in memory). WaterPatch/WaterTile layout and waterList globals added to
