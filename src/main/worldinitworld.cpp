@@ -1388,10 +1388,10 @@ extern "C" float ceilf(float);
 extern const float D_00480020;      // polyset angles: 1 / 32768
 
 #ifdef NONMATCHING
-// 129/230 aligned, 0x390 vs retail's 0x398: the logic is retail's (map min/max heights, the cell window around the
-// rotated point). Retail numbers part/map/hx as s2/s1/s0 (ours s1/s0/s2), keeps 0.25 in $f21 and the angle scale in $f22
-// (ours the other way), and addresses the samples row through a pointer that it steps by 2 (ours recomputes
-// row * width + col); hoisting x0/y0/width into locals did not change that. rasolve: no exact allocation.
+// 187/230 aligned (the loop bounds computed once into xmin/xmax/ymin/ymax, from the interrupted run's patch), 0x390 vs
+// retail's 0x398: the logic is retail's (map min/max heights, the cell window around the rotated point). Retail keeps 0.25
+// in $f21 and the angle scale in $f22 (ours the other way) and addresses the samples row through a pointer that it steps by
+// 2 (ours recomputes row * width + col). rasolve: no exact allocation.
 // The height of the highest floor within radius of pos that is at most 12 units above it (looked up in the height grids
 // of the polysets near it), -1000000 when there is none.
 float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
@@ -1430,12 +1430,16 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
         int hy = (int)floorf(r.y);
         int x0 = map->x0;
         int y0 = map->y0;
+        int xmin = hx - cells;
+        int xmax = hx + cells + 1;
+        int ymin = hy - cells;
+        int ymax = hy + cells + 1;
         int width = map->width;
-        for (int y = hy - cells; y <= hy + cells + 1; y++) {
+        for (int y = ymin; y <= ymax; y++) {
             int row = y - y0;
             if (row < 0 || row >= map->height)
                 continue;
-            for (int x = hx - cells; x <= hx + cells + 1; x++) {
+            for (int x = xmin; x <= xmax; x++) {
                 int col = x - x0;
                 if (col < 0 || col >= width)
                     continue;
@@ -1463,7 +1467,7 @@ extern const float D_00480024;      // polyset angles: 1 / 32768
 extern const float D_00480028;      // polyset angles: 1 / 32768
 
 #ifdef NONMATCHING
-// 112/197 aligned, 0x304 vs retail's 0x314: same skeleton and same differences as worldFindStandHeight (register numbers of
+// 149/197 aligned (loop bounds in locals, the sample in a short), 0x30c vs retail's 0x314: same skeleton and same differences as worldFindStandHeight (register numbers of
 // part/map/hx and of the two float constants, and retail steps a pointer into the samples where ours recomputes the address
 // of each sample); here the whole inner loop also comes out shorter than retail's.
 // Whether a point of the height grids within radius of pos is flagged (bit 0 of its sample): 1.0 when there is one, else 0.
@@ -1499,15 +1503,23 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
         r.y *= 0.25f;
         int hx = (int)floorf(r.x);
         int hy = (int)floorf(r.y);
-        for (int y = hy - cells; y <= hy + cells + 1; y++) {
-            int row = y - map->y0;
+        int x0 = map->x0;
+        int y0 = map->y0;
+        int width = map->width;
+        int xmin = hx - cells;
+        int xmax = hx + cells + 1;
+        int ymin = hy - cells;
+        int ymax = hy + cells + 1;
+        for (int y = ymin; y <= ymax; y++) {
+            int row = y - y0;
             if (row < 0 || row >= map->height)
                 continue;
-            for (int x = hx - cells; x <= hx + cells + 1; x++) {
-                int col = x - map->x0;
-                if (col < 0 || col >= map->width)
+            for (int x = xmin; x <= xmax; x++) {
+                int col = x - x0;
+                if (col < 0 || col >= width)
                     continue;
-                if (map->samples[row * map->width + col] & 1) {
+                short sample = map->samples[row * width + col];
+                if (sample & 1) {
                     float dx = x - r.x;
                     float dy = y - r.y;
                     if (dx * dx + dy * dy < radius)
@@ -1555,15 +1567,22 @@ float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
         r.y *= 0.25f;
         int hx = (int)floorf(r.x);
         int hy = (int)floorf(r.y);
-        for (int y = hy - cells; y <= hy + cells + 1; y++) {
-            int row = y - map->y0;
+        int x0 = map->x0;
+        int y0 = map->y0;
+        int width = map->width;
+        int xmin = hx - cells;
+        int xmax = hx + cells + 1;
+        int ymin = hy - cells;
+        int ymax = hy + cells + 1;
+        for (int y = ymin; y <= ymax; y++) {
+            int row = y - y0;
             if (row < 0 || row >= map->height)
                 continue;
-            for (int x = hx - cells; x <= hx + cells + 1; x++) {
-                int col = x - map->x0;
-                if (col < 0 || col >= map->width)
+            for (int x = xmin; x <= xmax; x++) {
+                int col = x - x0;
+                if (col < 0 || col >= width)
                     continue;
-                int h = (map->samples[row * map->width + col] >> 4) + part->height;
+                int h = (map->samples[row * width + col] >> 4) + part->height;
                 if (!(best < h))
                     continue;
                 float dx = x - r.x;
