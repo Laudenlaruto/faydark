@@ -873,8 +873,8 @@ void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
         return;
     Point3 *at = &pos;
     at->x *= 4.0f;
-    pos.y *= 4.0f;
-    pos.z *= 4.0f;
+    at->y *= 4.0f;
+    at->z *= 4.0f;
     float k = D_0048000C;
     float s = isin(heading);
     float c = icos(heading);
@@ -1048,9 +1048,10 @@ void worldWorldToScreen(Point3 *out, Point3 *in)
 }
 
 #ifdef NONMATCHING
-// 70/152 aligned, 0x238 vs 0x270: the logic is retail's. Retail keeps the direction (and a copy of it) in memory at
-// sp+0x30/0x40 and the step vector at sp+0x50 reached through two registers (s4 and s5), and keeps the mask in its own
-// saved register; ours holds the direction in registers.
+// 59/152 aligned (it was 70 before the pointer idiom below, but the size went from 0x238 to 0x258 of retail's 0x270 and
+// the dir/move accesses now go through pointers like retail's $s1/$s4): the logic is retail's. Retail keeps the direction
+// (and a copy of it) in memory at sp+0x30/0x40 and the step vector at sp+0x50, and the mask in its own saved register; it
+// numbers the saved float registers radius $f21, stepLen $f22 (ours the other way), which shifts everything after.
 // Whether something of the given radius can walk from `from` to `to` (only x and y count): the way is tried in steps of up
 // to 24 units (twice the radius at most); a step that is blocked is retried once with a short step of 3, and a second block
 // ends it.
@@ -1060,12 +1061,13 @@ int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask
     float stepLen = 24.0f < radius + radius ? 24.0f : radius + radius;
     Point3 cur = from;
     Point3 dir;
-    dir.x = to.x - from.x;
+    Point3 *pd = &dir;
+    pd->x = to.x - from.x;
     dir.y = to.y - from.y;
     dir.z = 0.0f;
     float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
     float inv = 1.0f / len;
-    dir.x = dir.x * inv;
+    pd->x = pd->x * inv;
     dir.y = dir.y * inv;
     dir.z = dir.z * inv;
     Point3 unit = dir;
@@ -1075,7 +1077,8 @@ int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask
             float s = retry ? 3.0f : stepLen;
             s = len < s ? len : s;
             Point3 move;
-            move.x = dir.x * s;
+            Point3 *pm = &move;
+            pm->x = dir.x * s;
             move.y = dir.y * s;
             move.z = dir.z * s;
             float t = worldClipMotion(w, cur, move, radius, mask, 0);
