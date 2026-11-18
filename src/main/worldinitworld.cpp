@@ -1990,6 +1990,39 @@ void worldDrawWorld(_worldHeader *w)
 }
 #endif
 
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
+            unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width);
+
+#ifdef NONMATCHING
+// 84/209 aligned, 0x324 vs retail's 0x344 (frame 352 vs 368): the cell window and the first instructions are retail's.
+// Retail needs every saved register for the loop and the line call, and spills the caller-saved temporaries with `sq`/`lq`
+// around P_Line; its two direction tables and the stack Point3s are laid out as sp+0x20/0x40/0x60..0x90.
+// A debug view of the
+// route grid: around the point (3 cells each way) every cell shows, for each of its 8 neighbour directions whose bit is set
+// in the cell, a 6-unit white line from the cell's corner (cells are 24 units, drawn 180 units up).
+void worldDrawRouteData(_worldHeader *w, Point3 pos)
+{
+    int gx = (int)(pos.x * (1.0f / 24.0f) - w->pathX + 0.5f);
+    int gy = (int)(pos.y * (1.0f / 24.0f) - w->pathY + 0.5f);
+    for (int y = gy - 3; y <= gy + 3; y++) {
+        for (int x = gx - 3; x <= gx + 3; x++) {
+            Point3 corner((x + w->pathX) * 24, (y + w->pathY) * 24, 180.0f);
+            int bits = w->pathCells[y * w->pathWidth + x];
+            float dirX[8] = {-1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, -1.0f, -1.0f};
+            float dirY[8] = {-1.0f, -1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f};
+            for (int b = 0; b < 8; b++) {
+                if (!((bits >> b) & 1))
+                    continue;
+                Point3 d(dirX[b], dirY[b], 0.0f);
+                Point3 step(d.x * 6.0f, d.y * 6.0f, 0.0f);
+                Point3 to(corner.x + step.x, corner.y + step.y, corner.z + step.z);
+                P_Line(corner, to, 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+            }
+        }
+    }
+}
+#endif
+
 void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
 void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
 void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }
