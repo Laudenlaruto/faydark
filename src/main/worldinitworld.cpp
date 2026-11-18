@@ -216,6 +216,77 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 }
 #endif
 
+#ifdef NONMATCHING
+// 155/239 aligned, 0x3d4 vs retail's 0x3cc, same frame: retail keeps `ignore` and `ghosts` in their 0x470/0x474 stack slots
+// (ours moves `ghosts` to $s7, pushing a save and shifting everything), reads the points in another order for the box and
+// computes the sqrt operand with y first; the box min/max pairs come out as min.s/max.s like retail.
+// Marches along the ray in steps of 240 units of horizontal distance, looks at every object in the
+// box of each step and keeps the nearest one whose circle (radius, or 60 for ghosts flagged 0x40000) the ray crosses;
+// returns the distance to it, or the world hit's when that is nearer, -1 when nothing was hit.
+float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 dir, float maxDist, GameObject *ignore,
+                              GameObject **hit, int mask, int ghosts)
+{
+    if (maxDist <= 0.0f)
+        return -1.0f;
+    float wh = worldHitscan(w, from, dir, maxDist, mask);
+    if (hit)
+        *hit = 0;
+    float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
+    if (len < 0.01f)
+        return -1.0f;
+    float inv = 1.0f / len;
+    Point3 u(dir.x * inv, dir.y * inv, dir.z * inv);
+    float step = inv * 240.0f;
+    dir.x *= step;
+    dir.y *= step;
+    dir.z *= step;
+    Point3 cur = from;
+    maxDist = wh < 0.0f ? maxDist : wh;
+    GameObject *found = 0;
+    GameObject *list[256];
+    int n = (int)(maxDist * len * (1.0f / 240.0f)) + 1;
+    for (; n > 0; n--) {
+        Point3 next(cur.x + dir.x, cur.y + dir.y, cur.z + dir.z);
+        Point3 lo(next.x < cur.x ? next.x : cur.x, next.y < cur.y ? next.y : cur.y, -10000.0f);
+        Point3 hi(next.x > cur.x ? next.x : cur.x, next.y > cur.y ? next.y : cur.y, 10000.0f);
+        objectFindInBox(lo, hi, list, 256);
+        for (int i = 0; list[i]; i++) {
+            GameObject *o = list[i];
+            if (o->flags & 5) {
+                if (!ghosts)
+                    continue;
+                if (!(o->flags & 0x40000))
+                    continue;
+            }
+            if (o == ignore)
+                continue;
+            float r = 60.0f;
+            if (!(o->flags & 0x40000))
+                r = o->radius;
+            float dx = o->pos.x - from.x;
+            float dy = o->pos.y - from.y;
+            float side = fabsf(u.y * dx - u.x * dy);
+            if (r < side)
+                continue;
+            float t = u.x * dx + u.y * dy - sqrtf(r * r - side * side);
+            if (t < 0.0f)
+                continue;
+            t *= inv;
+            if (!(t < maxDist))
+                continue;
+            maxDist = t;
+            found = o;
+        }
+        cur = next;
+    }
+    if (hit)
+        *hit = found;
+    if (wh < 0.0f && !found)
+        return -1.0f;
+    return maxDist;
+}
+#endif
+
 extern int drawFrameNm;
 extern int frameNm;
 
