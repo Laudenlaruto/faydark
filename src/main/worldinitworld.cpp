@@ -571,10 +571,10 @@ extern const float D_00480078;
 extern const float D_0048007C;
 extern float worldScrz;
 
-// 137/149 aligned, same size (0x254): the calls and copies are retail's; the float constants live in other registers
-// (retail: 1.0 f21, D_0048007C f22, 18.0 f23, 1800.0 f24; ours D_0048007C f24 and the constants one lower), a pure
-// allocation-order difference (farm material; passing D_0048007C inline instead of through `d` is worse, 139 aligned but
-// the loads move behind the constants).
+// 145/149 aligned, same size (0x254): the calls and copies are retail's, and with the near and far plane in locals
+// (`nearZ`, `farZ`, used by all three calls) the constants get retail's registers (1.0 f21, D_0048007C f22, 18.0 f23,
+// 1800.0 f24; before that D_0048007C was f24). What is left is when the constants are loaded: retail loads 1.0 early and
+// 1800.0 only after the first call, ours the other way round (a local for 1.0 or for only one of the planes is worse).
 // Takes the camera (position and orientation) and builds the view matrices of the world, of the characters and of the
 // world's own objects (scaled by 4) from it.
 void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
@@ -587,12 +587,14 @@ void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
     matTrans((Matrix34 *)&m, -pos->x, -pos->y, -pos->z);
     float screenZ = worldScrz;
     worldCameraMatrix = m;
+    float nearZ = 18.0f;
+    float farZ = 1800.0f;
     Matrix44 v;
-    matMakeViewMatrix(&v, a, b, screenZ, 1.0f, d, 18.0f, 1800.0f);
+    matMakeViewMatrix(&v, a, b, screenZ, 1.0f, d, nearZ, farZ);
     matMul(&worldViewMatrix, &m, &v);
-    matMakeCharViewMatrix(&v, a, b, screenZ, 1.0f, d, 18.0f, 1800.0f);
+    matMakeCharViewMatrix(&v, a, b, screenZ, 1.0f, d, nearZ, farZ);
     matMul((Matrix44 *)worldCharViewMatrix, &m, &v);
-    matMakeWorldViewMatrix(&v, a, b, screenZ, 1.0f, d, 18.0f, 1800.0f);
+    matMakeWorldViewMatrix(&v, a, b, screenZ, 1.0f, d, nearZ, farZ);
     matScale(&m, 4.0f);
     matMul(&worldWorldViewMatrix, &m, &v);
     worldTransformFrustum(&worldCameraMatrix);
