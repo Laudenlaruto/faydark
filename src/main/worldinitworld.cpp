@@ -699,6 +699,94 @@ void worldWorldToScreen(Point3 *out, Point3 *in)
     out->y = out->y * 2.0f / out->z * 240.0f + 240.0f;
 }
 
+#ifdef NONMATCHING
+// 65/129 aligned, 0x1f8 vs 0x204: the logic is retail's. Retail keeps w, the two boxes and the stack in registers one
+// number higher, does not hoist w->entries out of the leaf loop (it reloads it every entry) and counts the leaf's
+// entries in a different register than the entry pointer.
+// Walks the world's tree of boxes and collects (up to maxFound - 1, then a 0) the water entries whose box touches the
+// box min..max. A tree node is a halfword header: bit 15 set = split node (bit 14 = it has children, the low 12 bits the
+// axis), otherwise a leaf with that many entry numbers after it.
+void worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound)
+{
+    short *stack[16];
+    int sp = 1;
+    *found = 0;
+    stack[0] = w->tree;
+    while (sp > 0) {
+        short *n = stack[--sp];
+        short h = *n;
+        if (h & 0x8000) {
+            int axis = *(unsigned short *)n & 0xFFF;
+            if (h & 0x4000) {
+                short *p = n + 1;
+                float lo = (p[0] | p[1] << 16) << 2;
+                p += 2;
+                float hi = (p[0] | p[1] << 16) << 2;
+                p += 6;
+                if ((&min.x)[axis] <= lo)
+                    stack[sp++] = p + 1;
+                if (hi <= (&max.x)[axis])
+                    stack[sp++] = p + *p;
+            }
+        } else {
+            unsigned short *ids = (unsigned short *)n + 1;
+            for (int k = h; k > 0; k--) {
+                WorldEntry *e = &w->entries[*ids++];
+                if (!(e->flags & 0x80))
+                    continue;
+                if (max.x < e->minX || min.x > e->maxX || max.y < e->minY || min.y > e->maxY || max.z < e->minZ ||
+                    min.z > e->maxZ)
+                    continue;
+                *found++ = (PolysetHeader *)e;
+                if (--maxFound == 1)
+                    goto done;
+            }
+        }
+    }
+done:
+    *found = 0;
+}
+#endif
+
+#ifdef NONMATCHING
+// 41/108 aligned, 0x19c vs retail's 0x1bc. Retail walks the grid with a pointer that starts at the tile's word 2
+// and is advanced by 8 per tile, whose final value it spills to the stack at the end of every patch (a local we
+// don't have); it keeps the loop constants in registers and reads waterPatch once per patch, not per tile.
+// Clears the pool, links the patches into a list and sets up each patch's grid of packet tags.
+void waterInit()
+{
+    memset(waterPatch, 0, nmWaterPatches * sizeof(WaterPatch));
+    waterList = waterPatch;
+    waterPatch[0].next = &waterPatch[1];
+    int i;
+    for (i = 1; i < nmWaterPatches - 1; i++) {
+        waterPatch[i].prev = &waterPatch[i - 1];
+        waterPatch[i].next = &waterPatch[i + 1];
+    }
+    waterListBack = &waterPatch[i];
+    waterListBack->prev = &waterPatch[i - 1];
+    for (int n = 0; n < nmWaterPatches; n++)
+        waterPatch[n].f1294 = 0xFFFE7960;
+    for (int n = 0; n < nmWaterPatches; n++) {
+        int j = 0;
+        do {
+            WaterTile *t = &waterPatch[n].tile[j];
+            t->tag = j == 0 ? 0 : 0x14000038;
+            t->f04 = 0;
+            if (j == 32) {
+                t->f08 = 0;
+                t->f0C = 0;
+            } else {
+                int v = ((j + 1) % 3) * 0x12C;
+                t->f08 = v | 0x04000000;
+                t->f0C = v | 0x60000000 | 0x01200000;
+            }
+            j++;
+        } while (j < 33);
+    }
+}
+#endif
+
 // (Re)allocates the pool of water patches: n patches, none when n is 0.
 void worldAllocateWaterPatches(int n)
 {

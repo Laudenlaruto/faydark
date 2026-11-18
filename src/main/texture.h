@@ -76,7 +76,7 @@ struct WorldEntry {
 // The world, as far as the texture and door code read it.
 struct _worldHeader {
     int numEntries;                 // 0x00: entries in the second table
-    char pad004[0x08 - 0x04];
+    short *tree;                    // 0x04: root of the tree of polyset boxes, a stream of halfwords
     int gridX;                      // 0x08: origin of the collision grid, in cells
     int gridY;                      // 0x0C
     int gridW;                      // 0x10: cells per row

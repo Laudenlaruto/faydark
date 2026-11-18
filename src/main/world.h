@@ -13,8 +13,22 @@ extern Point3 worldViewCenter;          // 600 units ahead of the camera
 
 void worldSetViewCenter();
 
+// A DMA packet word group of a patch's grid (0x50 bytes).
+struct WaterTile {
+    int tag;                    // 0x00
+    int f04;                    // 0x04
+    int f08;                    // 0x08
+    int f0C;                    // 0x0C
+    char pad10[0x40];
+};
+
 struct WaterPatch {
-    char pad[0x12A0];
+    char pad00[0x40];
+    WaterTile tile[33];         // 0x40
+    char padA90[0x1294 - 0xA90];
+    int f1294;                  // 0x1294
+    WaterPatch *next;           // 0x1298
+    WaterPatch *prev;           // 0x129C
     WorldEntryData *owner;      // 0x12A0
     char pad12A4[0x12B0 - 0x12A4];
 };
@@ -75,7 +89,7 @@ extern int worldWaterWavyness2;
 extern int worldWaterAlpha2;
 extern int worldWaterColor2;
 
-int worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound);
+void worldFindWaterPatches(_worldHeader *w, Point3 min, Point3 max, PolysetHeader **found, int maxFound);
 int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height);
 void worldSetWaterProperties(_texture *t);
 extern void *mt_dyndat;                 // megatile data, freed with the world
@@ -107,6 +121,8 @@ int getDynamicLightNumber(PolysetHeader *ps);
 
 extern WaterPatch *waterPatch;     // the pool of water patches, allocated by worldAllocateWaterPatches
 extern int nmWaterPatches;
+extern WaterPatch *waterList;      // the patches as a doubly linked list
+extern WaterPatch *waterListBack;
 
 void waterInit();
 void worldAllocateWaterPatches(int n);
