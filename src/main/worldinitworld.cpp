@@ -423,6 +423,77 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
 }
 #endif
 
+#ifdef NONMATCHING
+// 182/289 aligned, same size (0x484): the structure is retail's (a local `vf` for the base of viewFrustum made the
+// difference, 164 -> 182, and `o` declared before `d` gives retail's frame). What is left is register numbering: retail
+// keeps -translation in $f0/$f7/$f1 where ours uses $f6/$f7/$f0, reads the half-frustum mode (lb) after the rotated offset
+// is computed, and numbers the three plane addresses of the first loop a0/a1/a2.
+// Turns the view and clip frustums (side planes in camera space) into world space planes for the camera matrix: each plane's
+// normal is rotated, its distance is taken from the camera's position, and the far planes are pushed out to farClip and the
+// near plane back by 18. frustumNormalSign (and the clip one) record which sign each normal component has. In the half
+// frustum modes (1 and 3: no left plane, 2 and 3: no right plane) the side normals are made straight ahead for the
+// transform and put back afterwards.
+void worldTransformFrustum(Matrix34 *cam)
+{
+    Point3 o;
+    Point3 d;
+    d.x = -cam->m[9];
+    d.y = -cam->m[10];
+    d.z = -cam->m[11];
+    o.x = d.x * cam->m[0] + d.y * cam->m[1] + d.z * cam->m[2];
+    o.y = d.x * cam->m[3] + d.y * cam->m[4] + d.z * cam->m[5];
+    o.z = d.x * cam->m[6] + d.y * cam->m[7] + d.z * cam->m[8];
+    Point3 *vf = viewFrustum;
+    Point3 saved0 = vf[0];
+    Point3 saved1 = vf[1];
+    if (halfFrustumMode != 0) {
+        if (halfFrustumMode == 1 || halfFrustumMode == 3) {
+            vf[0].x = 1.0f;
+            vf[0].y = 0.0f;
+            vf[0].z = 0.0f;
+        }
+        if ((unsigned char)(halfFrustumMode - 2) < 2) {
+            vf[1].x = -1.0f;
+            vf[1].y = 0.0f;
+            vf[1].z = 0.0f;
+        }
+    }
+    for (int i = 0; i < 6; i++) {
+        Point3 *v = &vf[i];
+        worldFrustum[i].a = v->x * cam->m[0] + v->y * cam->m[1] + v->z * cam->m[2];
+        worldFrustum[i].b = v->x * cam->m[3] + v->y * cam->m[4] + v->z * cam->m[5];
+        worldFrustum[i].c = v->x * cam->m[6] + v->y * cam->m[7] + v->z * cam->m[8];
+        worldFrustum[i].d = -(worldFrustum[i].a * o.x + worldFrustum[i].b * o.y + worldFrustum[i].c * o.z);
+    }
+    vf[0] = saved0;
+    vf[1] = saved1;
+    worldFrustum[4].d += farClip;
+    worldFrustum[5].d -= 18.0f;
+    for (int i = 0; i < 6; i++) {
+        frustumNormalSign[i][0] = worldFrustum[i].a > 0.0f;
+        frustumNormalSign[i][1] = worldFrustum[i].b > 0.0f;
+        frustumNormalSign[i][2] = worldFrustum[i].c > 0.0f;
+    }
+    for (int i = 0; i < 6; i++) {
+        Point3 *v = &clipViewFrustum[i];
+        float a = v->x * cam->m[0] + v->y * cam->m[1] + v->z * cam->m[2];
+        worldClipFrustum[i].a = a;
+        float b = v->x * cam->m[3] + v->y * cam->m[4] + v->z * cam->m[5];
+        worldClipFrustum[i].b = b;
+        float c = v->x * cam->m[6] + v->y * cam->m[7] + v->z * cam->m[8];
+        worldClipFrustum[i].c = c;
+        worldClipFrustum[i].d = -(a * o.x + b * o.y + c * o.z);
+    }
+    worldClipFrustum[4].d += farClip;
+    worldClipFrustum[5].d -= 18.0f;
+    for (int i = 0; i < 6; i++) {
+        clipFrustumNormalSign[i][0] = worldClipFrustum[i].a > 0.0f;
+        clipFrustumNormalSign[i][1] = worldClipFrustum[i].b > 0.0f;
+        clipFrustumNormalSign[i][2] = worldClipFrustum[i].c > 0.0f;
+    }
+}
+#endif
+
 // Tests the box (min and max per axis) against the planes whose bit is clear in mask: 0 when it is outside one of them,
 // else mask with the bits set of the planes the box is completely inside.
 int worldClipCubeToFrustum(float (*box)[2], int mask)
@@ -1105,6 +1176,65 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
 #endif
 
 extern const float D_00480024;      // polyset angles: 1 / 32768
+extern const float D_00480028;      // polyset angles: 1 / 32768
+
+#ifdef NONMATCHING
+// 112/197 aligned, 0x304 vs retail's 0x314: same skeleton and same differences as worldFindStandHeight (register numbers of
+// part/map/hx and of the two float constants, and retail steps a pointer into the samples where ours recomputes the address
+// of each sample); here the whole inner loop also comes out shorter than retail's.
+// Whether a point of the height grids within radius of pos is flagged (bit 0 of its sample): 1.0 when there is one, else 0.
+float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
+{
+    collisionPart *list[64];
+    Point3 d;
+    Point3 r;
+    collisionFrame++;
+    makeCollisionList(w, pos.x - radius, pos.y - radius, pos.x + radius, pos.y + radius, list, 64);
+    radius *= 0.25f;
+    int cells = (int)ceilf(radius);
+    radius *= radius;
+    int best = -1000000;
+    for (int i = 0; list[i]; i++) {
+        collisionPart *part = list[i];
+        HeightMap *map = part->map;
+        if (!(best < map->maxH + part->height))
+            continue;
+        d.x = pos.x - part->posX;
+        d.y = pos.y - part->posY;
+        int flags = part->flags;
+        float c = part->cosine * D_00480028;
+        float s = part->sine * D_00480028;
+        if (flags & 1) {
+            r.x = d.x * c + d.y * s;
+            r.y = d.x * s - d.y * c;
+        } else {
+            r.x = d.x * c + d.y * s;
+            r.y = -d.x * s + d.y * c;
+        }
+        r.x *= 0.25f;
+        r.y *= 0.25f;
+        int hx = (int)floorf(r.x);
+        int hy = (int)floorf(r.y);
+        for (int y = hy - cells; y <= hy + cells + 1; y++) {
+            int row = y - map->y0;
+            if (row < 0 || row >= map->height)
+                continue;
+            for (int x = hx - cells; x <= hx + cells + 1; x++) {
+                int col = x - map->x0;
+                if (col < 0 || col >= map->width)
+                    continue;
+                if (map->samples[row * map->width + col] & 1) {
+                    float dx = x - r.x;
+                    float dy = y - r.y;
+                    if (dx * dx + dy * dy < radius)
+                        return 1.0f;
+                }
+            }
+        }
+    }
+    return 0.0f;
+}
+#endif
 
 #ifdef NONMATCHING
 // Same as worldFindStandHeight without the 12-unit ceiling over pos.z and the lower bound of the height range: the highest
