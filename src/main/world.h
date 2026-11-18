@@ -76,6 +76,8 @@ extern int rqHead;                      // the route request queue
 extern int rqTail;
 extern int worldWaterRainTimer;
 extern char routeEnable;
+extern char halfFrustumMode;
+extern _texture *lightHaloTexture;
 
 struct _texture;
 extern _texture *waterTexture;

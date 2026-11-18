@@ -51,9 +51,6 @@ extern int nmAlwaysPages;
 extern char texturesAreDecompressing;
 extern char modelDrawFade;
 extern float modelShadowScale;
-extern char routeEnable;
-extern char halfFrustumMode;
-extern _texture *lightHaloTexture;
 extern char startMenuState_004841C8;
 
 void texClearAlwaysLoadedPages() { nmAlwaysPages = 0; }
@@ -62,14 +59,7 @@ int texNormalizedWidth(_texture *t) { return t->width; }
 int texNormalizedHeight(_texture *t) { return t->height; }
 void modelSetFade(char fade) { modelDrawFade = fade; }
 void modelSetShadowScale(float scale) { modelShadowScale = scale; }
-void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
-void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
-void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }
 int debugStartMenuIsOn() { return startMenuState_004841C8; }
-int ReportParticleEmitterTweekValues() { return 1; }
-int CopyParticleEmitterValues() { return 1; }
-int DynamicLightReportTweekValues() { return 1; }
-int CopyDynamicLightValues() { return 1; }
 void P_Push() {}
 void P_Pop() {}
 void P_GetTerminatePosition(P_Particle *p, Point3 *out) {}

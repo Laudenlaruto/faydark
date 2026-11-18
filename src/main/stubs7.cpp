@@ -220,12 +220,6 @@ void fontRestrict(int c)
         restrictChars = c;
 }
 
-void worldSetFarClip(float f)
-{
-    if (f > 1800.0f)
-        f = 1800.0f;
-    farClip = f;
-}
 
 void engineSetBlur(int v)
 {

@@ -342,12 +342,6 @@ void textureUnlock(_texture *t)
     e->refs = v - 1;
 }
 
-void worldRunWaterTask()
-{
-    if (world)
-        worldRunWater(world);
-}
-
 #ifdef NONMATCHING
 // store order: GCC emits the nmAlwaysPages store before `loaded`, retail after (9/11 identical)
 // FAKEMATCH: the farm's match stores nmAlwaysPages twice with an empty `do {} while (new_var)` in between
@@ -438,12 +432,6 @@ void *objectFindObject(char *name)
     GameObject *o;
     objectFindObject(name, &o, 2);
     return o;
-}
-
-void worldReleaseDoor(_worldHeader *w, int i)
-{
-    if (i >= 0)
-        w->doors[i].flags &= 0xFFFE;
 }
 
 void enginePrintTasks()

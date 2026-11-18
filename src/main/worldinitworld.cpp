@@ -973,3 +973,32 @@ done:
     out[n] = 0;
 }
 #endif
+
+void worldPlotRouteSetEnable(int enable) { routeEnable = enable; }
+void worldSetHalfFrustumMode(int mode) { halfFrustumMode = mode; }
+void worldSetLightHaloTexture(_texture *t) { lightHaloTexture = t; }
+int ReportParticleEmitterTweekValues() { return 1; }
+int CopyParticleEmitterValues() { return 1; }
+int DynamicLightReportTweekValues() { return 1; }
+int CopyDynamicLightValues() { return 1; }
+
+void worldRunWater(_worldHeader *w);
+
+void worldRunWaterTask()
+{
+    if (world)
+        worldRunWater(world);
+}
+
+void worldReleaseDoor(_worldHeader *w, int door)
+{
+    if (door >= 0)
+        w->doors[door].flags &= 0xFFFE;
+}
+
+void worldSetFarClip(float f)
+{
+    if (f > 1800.0f)
+        f = 1800.0f;
+    farClip = f;
+}
