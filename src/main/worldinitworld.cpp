@@ -211,6 +211,146 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 }
 #endif
 
+extern const float D_00480038;      // polyset angles: 1 / 32768
+extern const float D_0048003C;      // slack on the distance of a sample from the line of the motion
+extern int collisionFrame;
+void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max);
+extern "C" float floorf(float);
+extern "C" float ceilf(float);
+
+#ifdef NONMATCHING
+// First draft from the asm: 267/445 aligned, 0x704 vs retail's 0x714 (frame 0x550 vs 0x540). Same stack layout as retail
+// (list, dir, best at 0x430, hit, r, rdir, rel, p, stop, mv); retail keeps `best` in memory (0x430) and so needs only
+// $f20..$f26 where ours also uses $f27/$f28, which shifts the schedule. Moves a circle of `radius` from `from` by `delta` through the
+// height grids of the polysets near it and returns the fraction (0..1) of the motion that is free; with `normal` it also
+// gives the horizontal direction away from the sample that stopped it. The circle is tested against every grid sample that
+// is not lower than the start (minus 12 units): `mask` bits in a sample make it a wall (height 0x7D00).
+float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, int mask, Point3 *normal)
+{
+    collisionPart *list[256];
+    Point3 dir;
+    float best;
+    Point2 hit;
+    Point2 r;
+    Point2 rdir;
+    Point2 rel;
+    Point3 p;
+    Point3 stop;
+    Point3 mv;
+    collisionFrame++;
+    float toX = from.x + delta.x;
+    float toY = from.y + delta.y;
+    makeCollisionList(w, (from.x < toX ? from.x : toX) - radius, (from.y < toY ? from.y : toY) - radius,
+                      (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);
+    delta.x *= 0.25f;
+    radius *= 0.25f;
+    float r2 = radius * radius;
+    delta.y *= 0.25f;
+    float len = sqrtf(delta.x * delta.x + delta.y * delta.y);
+    float inv = 1.0f / len;
+    dir.x = delta.x * inv;
+    dir.y = delta.y * inv;
+    dir.z = delta.z * inv;
+    int cells = (int)ceilf(radius);
+    float lowZ = from.z < from.z + delta.z ? from.z : from.z + delta.z;
+    int zlo = (int)floorf(lowZ);
+    best = len;
+    for (int i = 0; list[i]; i++) {
+        collisionPart *part = list[i];
+        HeightMap *map = part->map;
+        if (!(part->flags & 4) && map->maxH + part->height < zlo + 12)
+            continue;
+        rel.x = from.x - part->posX;
+        rel.y = from.y - part->posY;
+        float c = part->cosine * D_00480038;
+        float s = part->sine * D_00480038;
+        if (part->flags & 1) {
+            r.x = rel.x * c + rel.y * s;
+            r.y = rel.x * s - rel.y * c;
+            rdir.x = dir.x * c + dir.y * s;
+            rdir.y = dir.x * s - dir.y * c;
+        } else {
+            r.x = rel.x * c + rel.y * s;
+            r.y = -rel.x * s + rel.y * c;
+            rdir.x = dir.x * c + dir.y * s;
+            rdir.y = -dir.x * s + dir.y * c;
+        }
+        r.x *= 0.25f;
+        r.y *= 0.25f;
+        int hx = (int)floorf(r.x);
+        int hy = (int)floorf(r.y);
+        int ex = (int)floorf(r.x + rdir.x * len);
+        int ey = (int)floorf(r.y + rdir.y * len);
+        int xmin = (hx < ex ? hx : ex) - cells;
+        int xmax = (ex < hx ? hx : ex) + cells + 1;
+        int ymin = (hy < ey ? hy : ey) - cells;
+        int ymax = (ey < hy ? hy : ey) + cells + 1;
+        int x0 = map->x0;
+        int y0 = map->y0;
+        int width = map->width;
+        for (int y = ymin; y <= ymax; y++) {
+            int row = y - y0;
+            if (row < 0 || row >= map->height)
+                continue;
+            for (int x = xmin; x <= xmax; x++) {
+                int col = x - x0;
+                if (col < 0 || col >= width)
+                    continue;
+                short sample = map->samples[row * width + col];
+                int h = (sample & mask) ? 0x7D00 : (sample >> 4) + part->height;
+                if (h < zlo + 12)
+                    continue;
+                float dx = x - r.x;
+                float dy = y - r.y;
+                float cross = dx * rdir.y - dy * rdir.x;
+                if (radius + D_0048003C < fabsf(cross))
+                    continue;
+                float along = dx * rdir.x + dy * rdir.y;
+                if (along < 0.0f)
+                    continue;
+                if ((float)h < from.z + along * dir.z + 12.0f)
+                    continue;
+                float chord = r2 - cross * cross;
+                float back = 0.0f;
+                if (chord > 0.0f)
+                    back = sqrtf(chord);
+                float t = along - back;
+                if (!(t < best))
+                    continue;
+                best = t;
+                float tx = x * 4;
+                float ty = y * 4;
+                if (part->flags & 1) {
+                    hit.y = tx * s - ty * c + part->posY;
+                    hit.x = tx * c + ty * s + part->posX;
+                } else {
+                    hit.y = tx * s + ty * c + part->posY;
+                    hit.x = tx * c - ty * s + part->posX;
+                }
+            }
+        }
+    }
+    if (len <= best)
+        return 1.0f;
+    if (normal) {
+        mv.x = dir.x * best;
+        mv.y = dir.y * best;
+        mv.z = dir.z * best;
+        normal->z = 0.0f;
+        stop.x = from.x + mv.x;
+        stop.y = from.y + mv.y;
+        stop.z = from.z + mv.z;
+        p = stop;
+        float nx = p.x - hit.x;
+        float ny = p.y - hit.y;
+        float il = 1.0f / sqrtf(nx * nx + ny * ny);
+        normal->y = ny * il;
+        normal->x = nx * il;
+    }
+    return best * inv;
+}
+#endif
+
 extern const float D_00480080;      // the shortest horizontal ray that is walked
 extern const float D_00480084;      // "nothing hit yet"
 extern const float D_00480088;      // lower than any floor
