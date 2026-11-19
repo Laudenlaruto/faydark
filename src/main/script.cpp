@@ -46,13 +46,15 @@ char scriptGetGameState(char *name)
 }
 
 #ifdef NONMATCHING
-// 39/62: retail compares the clamp bounds from registers (slt + movz with li -128 / li 127), ours folds them
-// into slti + movn; the lookup loop's argument moves around strcmp/strcpy also differ.
+// 55/62: the clamp bounds are named locals (`int lo = -128, hi = 127`), which keeps them in registers like retail's
+// slt + movz (literals folded into slti + movn: 39/62). Left: the order of the argument moves around strcmp/strcpy.
 void scriptSetGameState(char *name, int value)
 {
     char buf[256];
-    value = value > -128 ? value : -128;
-    value = value < 127 ? value : 127;
+    int lo = -128;
+    int hi = 127;
+    value = value > lo ? value : lo;
+    value = value < hi ? value : hi;
     strcpy(buf, name);
     for (char *c = buf; *c; c++)
         *c = tolower(*c);
