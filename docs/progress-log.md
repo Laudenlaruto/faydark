@@ -3,20 +3,24 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-11-19 (9): main/Player (wip, new files src/main/player.cpp and player.h)
-- **Matched (3):** `playerNetDead`, `Player::dismount` (the last animation slot's f10/f14 plus the state fields), and
-  `Player::isEnemy` (a chain of early `return 0` tests, then `long long state = flags64; if (state & 0x800) return 0;
+- **Matched (6):** `playerLogInventory` (an `int *used = &pages[0].used` stepped by the page size: the pointer-to-field form
+  gives retail's base `player + 0x1348`), `playerNetDead`, `Player::dismount` (the last animation slot's f10/f14 plus the state fields),
+  `Player::outsideFrustum` (four planes, `distanceToPlane` < 0), `Player::consumeEnergy` (`PlayerGold::Energy *e =
+  &player[slot].energy; e->current`: a pointer to the sub-struct at 0xC0 reproduces retail's `base + 0xC0` with the field at
+  +4, where `player[slot].energyField` folded to 0xC4; the same fold is what `playerAmmoRemaining` and `playerLogInventory`
+  still need), and `Player::isEnemy` (a chain of early `return 0` tests, then `long long state = flags64; if (state & 0x800) return 0;
   return 1;`: a `(state & 0x800) == 0` on the 64-bit value becomes a bit extract (dsll/dsra32/xori), the `if` gives retail's
   `andi` + `sltiu`; `&&` chains of single-bit tests get merged into one mask, separate `if`s do not).
 - `player.h` has the first real `class Player : public Creature` (slot 0x3C0, f440, f578); prop.cpp and stubs4.cpp still
   carry their own partial copies (to be replaced when their functions move here). `PlayerGold` (net.h) got the skills array
   at 0x5CA0 (`SkillRank {id, rank}` pairs, id -1 ends the list).
 - **Drafts (NONMATCHING):** `playerGetSkillRank` (13/21: ours keeps the id as `lhu` + sign extension), `playerSetSkillRank`
-  (9/37), `playerAmmoRemaining` (18/21) and `playerLogInventory` (15/17): the last two differ only in the base register.
-  **Open question:** retail reads the inventory from `player + 0x140` with the item entry at +8 and the quantity at +0xC,
-  and the page counts from `player + 0x1348` at offset 0 (same addresses as net.h's `pages[k].slots[i]` / `pages[k].used`, but
-  folded into the base register differently, so the slot/page types in retail differ from `InventoryPage`). I tried
-  `{used, pad, slots[64]}` x 4 from 0x140: it contradicts the layout that prop.cpp and debugrecall.cpp use (count after the
-  slots), so net.h is unchanged. `playerClearSpellEffect` (25/26: retail's store order and address-hoisting order disagree).
+  (9/37) and `playerAmmoRemaining` (18/21, only the base register differs).
+  **Open question:** retail reads the ammo slots from `player + 0x140` with the item entry at +8 and the quantity at +0xC
+  (same addresses as net.h's `pages[0].slots[i]`, folded into the base register differently; the pointer-to-field trick that
+  matched playerLogInventory and consumeEnergy is the next thing to try there). I tried `{used, pad, slots[64]}` x 4 from
+  0x140: it contradicts the layout that prop.cpp and debugrecall.cpp use (count after the slots), so net.h keeps its
+  layout. `playerClearSpellEffect` (25/26: retail's store order and address-hoisting order disagree).
 - Not tried: the rest of the unit's small functions needing more of the Player layout (`footFallSound`, `playerCanBlock`
   read player fields at 0x5588-0x55B0).
 

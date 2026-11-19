@@ -106,22 +106,17 @@ int playerNetDead(void)
     return 1;
 }
 
-#ifdef NONMATCHING
-// Draft, 15/17 aligned, same size: only the base register differs (retail walks pointers that start at player + 0x1348 and read
-// `used` at offset 0; ours starts at 0x148 and reads it at +0x1200). Same question as playerAmmoRemaining: the constant part
-// of the address is folded into the base differently (tried {used, pad, slots[64]} x 4 from 0x140: it cannot hold, the
-// slots of a page and its count are 0x1200 apart in the {slots, used, pad} layout the other code relies on).
-// What retail's debug log left: a walk over the items of the three inventory pages that prints nothing.
+// What retail's debug log left: a walk over the items of the three inventory pages that prints nothing. The counters are
+// reached through a pointer to the first page's `used`, stepping a page at a time (a pointer to the page gives the same walk
+// from a base 0x1200 lower).
 void playerLogInventory(int p)
 {
-    PlayerGold::InventoryPage *page = player[p].pages;
-    for (int n = 2; n >= 0; n--, page++) {
-        for (int i = 0; i < page->used; i++) {
+    int *used = &player[p].pages[0].used;
+    for (int n = 2; n >= 0; n--, used += sizeof(PlayerGold::InventoryPage) / 4) {
+        for (int i = 0; i < *used; i++) {
         }
     }
 }
-
-#endif
 
 #ifdef NONMATCHING
 // Draft, 13/21 aligned (0x4c vs 0x5c): our loop keeps the id in a register as lhu and sign-extends it again; retail loads it
