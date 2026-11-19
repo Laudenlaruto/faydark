@@ -3149,6 +3149,7 @@ RayIntersection__C7VIPlaneRC7VIVect3T1RfR7VIVect3 src/engine/viplane.cpp
 LineIntersection__C7VIPlaneRC7VIVect3T1RfR7VIVect3 src/engine/viplane.cpp
 __as__7VIPlaneRC8VIPlaneD                     src/engine/viplane.cpp
 Scale__7VIBRectf                              src/engine/vibrect.cpp
+Transform__C7VIBRectRC10VIMatrix33P7VIVect2   src/engine/vibrect.cpp
 Union__7VIBRectRC7VIBRect                     src/engine/vibrect.cpp
 Union__7VIBRectRC7VIBRectT1                   src/engine/vibrect.cpp
 Contains__C7VIBRectRC7VIVect2                 src/engine/vibrect.cpp

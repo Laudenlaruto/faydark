@@ -102,6 +102,25 @@ void VIBRect::Bound(int first, const VIVect2 &p)
     }
 }
 
+// The 4 corners (every one has min.y, as in Store) through the matrix: each is (x, y, 1), multiplied, and its x and y kept.
+int VIBRect::Transform(const VIMatrix33 &m, VIVect2 *c) const
+{
+    VIVect3 v;
+    v[0] = min[0]; v[1] = min[1]; v[2] = 1.0f;
+    v = v * m;
+    c[0][0] = v[0]; c[0][1] = v[1];
+    v[0] = max[0]; v[1] = min[1]; v[2] = 1.0f;
+    v = v * m;
+    c[1][0] = v[0]; c[1][1] = v[1];
+    v[0] = max[0]; v[1] = min[1]; v[2] = 1.0f;
+    v = v * m;
+    c[2][0] = v[0]; c[2][1] = v[1];
+    v[0] = min[0]; v[1] = min[1]; v[2] = 1.0f;
+    v = v * m;
+    c[3][0] = v[0]; c[3][1] = v[1];
+    return 0;
+}
+
 VIVect2 VIBRect::Size()
 {
     return VIVect2(max.x - min.x, max.y - min.y);

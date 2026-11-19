@@ -1876,7 +1876,7 @@ segments:
       - [0x3FC4F8, cpp, decomp/vibrect_953]  # decompiled, see config/decompiled.txt
       - [0x3FC5F0, asm, srs/VIBRect_2]  # 1 funcs
       - [0x3FC6A0, cpp, decomp/vibrect_954]  # decompiled, see config/decompiled.txt
-      - [0x3FC7B8, asm, srs/VIBRect_3]  # 2 funcs
+      - [0x3FC988, asm, srs/VIBRect_3]  # 1 funcs
       - [0x3FCA50, cpp, decomp/vibrect_955]  # decompiled, see config/decompiled.txt
       - [0x3FCB28, asm, srs/VILODSprite]  # 11 funcs
       - [0x3FD320, asm, srs/VIWalkCamera]  # 21 funcs

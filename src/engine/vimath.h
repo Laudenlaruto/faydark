@@ -150,7 +150,7 @@ public:
     int Contains(const VIVect2 &p) const;
     int Intersects(const VIBRect &b) const;
     int Store(VIVect2 *corners) const;
-    void Transform(const VIMatrix33 &m, VIVect2 *corners) const;
+    int Transform(const VIMatrix33 &m, VIVect2 *corners) const;
     float DistanceSquared(const VIVect2 &p) const;
     void Bound(int first, const VIVect2 &p);
     VIVect2 Size();
@@ -158,6 +158,8 @@ public:
 };
 
 class VIQuat;
+
+VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m);   // row vector times matrix
 
 class VIVect4D {
 public:
