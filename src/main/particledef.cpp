@@ -148,6 +148,7 @@ void P_DeleteParticleSystem(int id)
                 for (int j = 0; j < 4; j++) {
                     ParticleList *l = &ps->lists[i][j];
                     if (l->first) {
+                        ParticleBlock *last = l->last;
                         ParticleBlock *a = l->first;
                         ParticleBlock *b = a;
                         do {
@@ -155,7 +156,7 @@ void P_DeleteParticleSystem(int id)
                             b->next = free;
                             free = b;
                             b = a;
-                        } while (free != l->last);
+                        } while (free != last);
                     }
                 }
             }
@@ -298,6 +299,55 @@ int allocDescriptor(ParticleDef *def)
     descList[i] = *(ParticleDesc *)((char *)def + 0x10);
     return 1;
 }
+
+extern char block_00700080[];       // the blocks, 0x1000 bytes (256 particles of 16 bytes) each
+
+#ifdef NONMATCHING
+// 57/120 aligned, 0x1d0 vs retail's 0x1ec: retail's frame is 0x20 bigger: it stores the address of the next entry
+// (entry + 0x10) to sp+0 in the tag branch and to sp+0x10 in the end branch, locals whose address is used somewhere
+// we can't see (probably an inlined helper filling a DMA tag struct), and it keeps the loop constants in saved registers.
+// Starts the particle code: the circle table, the empty descriptor list, the blocks' DMA tags (every 32nd entry of a block
+// starts a packet, alternating 0x240 and 0x80 quadwords; the last one ends it) and the two tasks.
+void P_Init(void)
+{
+    for (int i = 0; i < 64; i++) {
+        wigglyTab[i][0] = (int)(isin(i << 10) * 5.0f);
+        wigglyTab[i][1] = (int)(icos(i << 10) * 5.0f);
+    }
+    nmSingle = 0;
+    nmLines = 0;
+    P_FrameNum = 0;
+    for (int i = 31; i >= 0; i--)
+        descListMark[i] = -1;
+    allocDescriptor(&invisible);
+    for (int b = 0; b < 128; b++) {
+        int *e = (int *)(block_00700080 + b * 0x1000);
+        int toggle = 0;
+        for (int n = 0; n < 256; n++, e += 4) {
+            if ((n & 0x1F) == 0) {
+                int qw = toggle ? 0x80 : 0x240;
+                toggle ^= 1;
+                e[2] = qw | 0x04000000;
+                e[3] = qw | 0x60000000 | 0x013C0000 | 0x0C000000;
+                e[0] = 0;
+                e[1] = 0;
+            } else if ((n & 0x1F) != 0x1F) {
+                ((short *)e)[7] = 0;
+            } else {
+                e[0] = 0x14000018;
+                e[1] = 0;
+                e[2] = 0;
+                e[3] = 0;
+            }
+        }
+    }
+    P_Clear();
+    initTrails();
+    initParticleSystems();
+    engineAddTask(P_Update, 0xF, (char *)D_00463E60, 2);
+    engineAddTask(drawParticlesTask, 0x41, (char *)D_00463E70, 1);
+}
+#endif
 
 #ifdef NONMATCHING
 // 12/25 aligned, 0x64 vs retail's 0x58: the same handle-copy quirk as the trail setters below (retail copies the handle
@@ -751,8 +801,90 @@ void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, i
 }
 
 extern char blockList[];            // one word per particle block: the link to the next
-extern char block_00700080[];       // the blocks, 0x1000 bytes (256 particles of 16 bytes) each
-extern int lifeTimes[4];            // the age at which the particles of each list die
+
+#ifdef NONMATCHING
+// Drops every particle: the descriptors in use are released, the blocks of the global system and of every system in use go
+// back to the free list, and the free list is rebuilt as the chain of all 128 blocks.
+void P_Clear(void)
+{
+    if (pushLevel)
+        P_Pop();
+    for (int i = 1; i < 32; i++) {
+        if (descListMark[i] != -1) {
+            ParticleDef *d = ((ParticleDef **)descList)[i * 16 + 6];
+            d->f04 = -1;
+            d->f08 = 0;
+            descListMark[i] = -1;
+        }
+    }
+    nmSingle = 0;
+    nmLines = 0;
+    ParticleBlock *free = freeBlocks;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            ParticleList *l = &globalSystem.lists[i][j];
+            if (l->first) {
+                ParticleBlock *last = l->last;
+                ParticleBlock *a = l->first;
+                ParticleBlock *b = a;
+                do {
+                    a = a->next;
+                    b->next = free;
+                    free = b;
+                    b = a;
+                } while (free != last);
+            }
+        }
+    }
+    freeBlocks = free;
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            ParticleList *l = &globalSystem.lists[i][j];
+            l->first = 0;
+            l->last = 0;
+            l->f08 = 1;
+            l->f0C = 0x101;
+        }
+    }
+    free = freeBlocks;
+    for (int s = 0; s < 16; s++) {
+        if (PS[s].id) {
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    ParticleList *l = &PS[s].lists[i][j];
+                    if (l->first) {
+                        ParticleBlock *last = l->last;
+                        ParticleBlock *a = l->first;
+                        ParticleBlock *b = a;
+                        do {
+                            a = a->next;
+                            b->next = free;
+                            free = b;
+                            b = a;
+                        } while (free != last);
+                    }
+                }
+            }
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    ParticleList *l = &PS[s].lists[i][j];
+                    l->first = 0;
+                    l->last = 0;
+                    l->f08 = 1;
+                    l->f0C = 0x101;
+                }
+            }
+        }
+    }
+    ParticleBlock *blocks = (ParticleBlock *)blockList;
+    freeBlocks = blocks;
+    for (int i = 0; i < 127; i++)
+        blocks[i].next = &blocks[i + 1];
+    blocks[127].next = 0;
+    initTrails();
+    initParticleSystems();
+}
+#endif
 
 // A particle in a block (16 bytes).
 struct Particle {

@@ -147,9 +147,24 @@ struct ParticleDefHead {        // the first 0x50 bytes of a ParticleDef: what t
     char b[0x50];
 };
 struct ParticleDesc {           // 0x40 bytes of a definition (from 0x10), as kept in descList
-    char b[0x40];
+    char b[0x40];               // 0x18 holds the ParticleDef * it was made from
 };
+void P_Pop(void);
 extern ParticleDesc descList[32];
+extern int wigglyTab[64][2];                // sin and cos of the 64 steps of a circle, times 5
+extern ParticleDef invisible;               // the definition particles of no visible kind use
+extern int nmSingle;
+float isin(int a);
+float icos(int a);
+void engineAddTask(void (*task)(), int priority, char *name, int flags);
+void P_Clear(void);
+void initTrails(void);
+void initParticleSystems(void);
+void P_Update(void);
+void drawParticlesTask(void);
+int allocDescriptor(ParticleDef *def);
+extern const char D_00463E60[];             // "updateParticles"
+extern const char D_00463E70[];             // "drawParticles"
 void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
                           float z, int i, int j, int k, void (*fn)(void *));
 
