@@ -33,16 +33,17 @@ void VIRect::Union(const VIRect &a, const VIRect &b)
 }
 
 #ifdef NONMATCHING
-// 13/38, 12 bytes over: the min/max selection and the final test (see VIBBox::Intersect).
+// 16/35, same size: the final test is retail's (`max[0] < min[0]` early return, then `!(max[1] < min[1])` as slt/sltiu);
+// left: the order of the address computations and loads of the min/max selects (see VIBBox::Intersect).
 int VIRect::Intersect(const VIRect &a, const VIRect &b)
 {
     min[0] = b.min[0] < a.min[0] ? a.min[0] : b.min[0];
     min[1] = b.min[1] < a.min[1] ? a.min[1] : b.min[1];
     max[0] = b.max[0] < a.max[0] ? b.max[0] : a.max[0];
     max[1] = b.max[1] < a.max[1] ? b.max[1] : a.max[1];
-    if (max[0] >= min[0] && max[1] >= min[1])
-        return 1;
-    return 0;
+    if (max[0] < min[0])
+        return 0;
+    return !(max[1] < min[1]);
 }
 #endif
 

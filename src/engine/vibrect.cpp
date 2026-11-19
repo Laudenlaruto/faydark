@@ -36,7 +36,7 @@ void VIBRect::Union(const VIBRect &a, const VIBRect &b)
 }
 
 #ifdef NONMATCHING
-// 37/43, 4 bytes over: the final test, as VIBBox::Intersect.
+// 42/44, 4 bytes over: the tests are retail's `c.lt.s` + `bc1t`; the return-0 tail differs as in VIBBox::Intersect.
 // The overlap of a and b; 0 when they do not overlap.
 int VIBRect::Intersect(const VIBRect &a, const VIBRect &b)
 {
@@ -44,9 +44,9 @@ int VIBRect::Intersect(const VIBRect &a, const VIBRect &b)
     min[1] = b.min[1] < a.min[1] ? a.min[1] : b.min[1];
     max[0] = b.max[0] < a.max[0] ? b.max[0] : a.max[0];
     max[1] = b.max[1] < a.max[1] ? b.max[1] : a.max[1];
-    if (max[0] >= min[0] && max[1] >= min[1])
-        return 1;
-    return 0;
+    if (max[0] < min[0] || max[1] < min[1])
+        return 0;
+    return 1;
 }
 #endif
 
