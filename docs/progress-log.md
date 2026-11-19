@@ -2,6 +2,33 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (2): main/ParticleDef (wip), srs/VIBBox and srs/VIBRect (now partial)
+- Build matched retail at start and end; all `build/candidates/matched` entries were already integrated; no upstream
+  candidates for the unit's remaining functions.
+- **Matched (3):** `VIBBox::Transform(VIMatrix44, VIVect3 *)`, `VIBBox::Transform(VIMatrix44, VIBBox &)` and
+  `VIBRect::Transform(VIMatrix33, VIVect2 *)`. Recipe, which took the first from 128/267 aligned to exact:
+  (1) read the box only through `operator[]` (`max[0]`, `max[2]`), never `.x/.y/.z`: that is what gives retail's spilled
+  `this + 12/16/20` addresses and frame; (2) one reused local (`VIVect4 v`, or `VIVect3 v` + `VIVect3 p`) filled with
+  `v[i] = ...` and `v = v * m;` (the temporary of `v * m` gets its own slot, as in retail), then `c[k][i] = v[i]`; building
+  a new `VIVect3(...)` temporary per call gave 8 extra frame slots. `VIBRect::Transform` has retail's min.y-for-every-corner
+  quirk (same as `Store`). vimath.h gained `operator*(VIVect4, VIMatrix44)`, `operator*(VIVect3, VIMatrix33)`,
+  `VIMatrix44::Mul(VIVect3 const &, VIVect3 &) const`; the three Transforms return `int` (0).
+- **Drafts (NONMATCHING):** P_Init (57/120: retail's frame is 0x20 bigger, two stack words hold `entry + 0x10` in the tag
+  branches: probably an inlined helper filling a DMA tag struct), P_Clear (61/159, needs retail's cached `l->last` walk and
+  pointer-walked PS loop), P_CircleTrail (84/268, retail builds each cross product in a temporary Point3 and copies it into
+  the basis vector). `VIBBox::Intersect` improved to 64/66 (retail's `c.lt.s`/`bc1t` tests; the tail with `move v0,zero` in
+  the first branch's delay slot is the rest).
+- **Lessons:** (1) in P_Clear/P_DeleteParticleSystem retail loads `l->last` once into a register before the free-list walk
+  (`ParticleBlock *last = l->last; ... while (free != last)`), not per iteration; (2) declaring the `blockList`/
+  `block_00700080` externs *before* `P_UpdateParticleType` in the file made cc1plus ICE (reload_cse_simplify_operands in
+  that function's `descList[...] = *(ParticleDesc *)...` block move): keep new functions that use them below it; a
+  `ParticleDesc` with a pointer member also triggers it (alignment 4), so its `self` pointer (0x18) is read by cast.
+  (3) In `tools/match.py` output the header's first size is ours and the second retail's, whichever column is which:
+  read the frame line (`addiu sp`) of each column against `tools/show.py` before drawing conclusions.
+- Not attempted this run (all 1000+ bytes: GS packet builders and float splines): drawSingleParticles, P_GetSplineTrailPos,
+  P_SplineTrail, drawLines, drawPS; ParticleDef stays `wip`. VIBBox/VIBRect marked `partial` (all functions attempted; the
+  nonmatching ones are the DistanceSquared/Intersect/Scale/CullIntersect/Intersects(sphere) near misses).
+
 ## 2026-11-19: main/worldInitWorld (wip), worldInitWorld drafted (362/429 aligned)
 - Build matched retail at start and end; every `build/candidates/matched` entry was already integrated; the upstream
   candidates left in the unit (worldClipCubeToFrustumOnce, drawWorldParticleEmitter) are the known near misses.
