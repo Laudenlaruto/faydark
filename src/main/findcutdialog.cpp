@@ -3,6 +3,8 @@
 #include "findcutdialog.h"
 #include "net.h"            // gameCam
 #include "world.h"          // worldPlotRouteProcess
+#include "script.h"         // scriptActivatePostAction
+#include "pad.h"
 
 extern char cutSceneName[];
 extern unsigned int nmDialogNodes;      // how many dialog nodes the scene's .dbin holds
@@ -128,6 +130,123 @@ float advanceFrame(float time)
         }
     }
     return time;
+}
+#endif
+
+extern const float D_004801AC;          // percent -> scale
+extern const float D_004801B0;          // seconds per frame
+extern const float D_004801B4;
+extern const float D_004801B8;
+extern const float D_004801BC;
+extern const float D_004801C0;
+extern const float D_004801C4;          // seconds per frame while skipping
+extern const char D_004843B8[];         // "%s.anm"
+void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
+int cdIsBusy(void);
+void cutInitScene(_cutscene *scene);
+void engineSetDisplayDisable(int v);
+void soundResetStream(int stream);
+char *soundGetDialogFilename(void);
+void matIdent(Matrix34 *m);
+void matRot(Matrix34 *m, int axis, short angle);
+extern struct pad pad[4];       // the variable hides the type name
+
+#ifdef NONMATCHING
+// 295/298 aligned, same size: only the delay slot of the branch past the skip loop differs (retail fills it with the load of
+// frontEndRunning, ours with the hoisted constant of the loop).
+// Runs one frame of the scene: streams in the animation of the next dialog node (two buffers, filled alternately), advances the
+// actions (unless the scene is being skipped), places the camera, and ends the scene once every action ran; the start button of
+// any pad skips it (every action runs at once, with the display off).
+void cutRunFrame(bool paused)
+{
+    char animName[0x50];
+    Matrix34 view;
+    static char animationLoaded;
+    gameControlPaused = 0x3C;
+    if (animationLoadPos <= displayDialogPos && dialogPacket && dlgDir) {
+        if (animationLoaded) {
+            animationLoaded = 0;
+            animationLoadPos++;
+            animationLoading = 0;
+        } else if (anim_00790F60[0].data) {
+            if (!cdIsBusy() && animationLoadPos < (int)nmDialogNodes && !anim_00790F60[animationLoadPos & 1].size) {
+                sprintf(animName, D_004843B8, dialogPacket + animationLoadPos * 0x448 + 0x31);
+                int i = 0;
+                for (; dlgDir[i].name[0]; i++) {
+                    if (!strcmp(animName, dlgDir[i].name)) {
+                        cdLoadAsync(soundGetDialogFilename(), anim_00790F60[animationLoadPos & 1].data, &animationLoaded,
+                                    dlgDir[i + 1].offset - dlgDir[i].offset, dlgDir[i].offset);
+                        anim_00790F60[animationLoadPos & 1].size = 1;
+                        animationLoading = 1;
+                        break;
+                    }
+                }
+                if (!dlgDir[i].name[0]) {
+                    animationLoaded = 1;
+                    anim_00790F60[animationLoadPos & 1].size = 0;
+                }
+            }
+        }
+    }
+    lightGlobalCharLightScale(cutCurrentScene->charLightScale * D_004801AC);
+    if (!cutInit) {
+        cutInitScene(cutCurrentScene);
+        cutInit = 1;
+    }
+    float time = displayFrame * D_004801B0;
+    if ((!coreLoading || netNetworkMode) && !cutSkipMode && !paused)
+        time = advanceFrame(time);
+    setCamera(time);
+    if (frontEndRunning)
+        worldSetFrustum(myFOV, D_004801B8, myFOV * D_004801B4, 1.0f);
+    else
+        worldSetFrustum(myFOV, D_004801C0, myFOV * D_004801BC, 0.75f);
+    matIdent(&view);
+    matRot(&view, 0, 0x3FD3);
+    matRot(&view, 1, myRoll);
+    matRot(&view, 0, myPitch);
+    matRot(&view, 2, myYaw);
+    worldSetViewMatricies(&cutCameraPos, &view);
+    worldSetViewCenter();
+    if (coreLoadingScreenRunning)
+        return;
+    if (!frontEndRunning) {
+        for (int i = 0; i < nmPlayers; i++) {
+            if (pad[i].pressed & 0x800)
+                cutSkipMode = 1;
+        }
+    }
+    if (cutSkipMode) {
+        engineSyncVBlank();
+        engineSetDisplayDisable(1);
+        cutSkipMode = 1;
+        soundResetStream(2);
+        if ((soundGetStreamPlayStatus(0) & 0x80) && !(soundGetStreamPlayStatus(0) & 0x100))
+            soundResetStream(0);
+        if (displayActionPos != nmActions) {
+            do
+                advanceFrame(displayFrame * D_004801C4);
+            while (displayActionPos != nmActions);
+        }
+    }
+    if (displayActionPos == nmActions) {
+        if (frontEndRunning) {
+            displayFrame = 0;
+            displayActionPos = 0;
+            cutTime = 0;
+            return;
+        }
+        cutStop();
+        if (!(flags & 4) || cutSkipMode) {
+            engineDisplayDisable = 3;
+            coreStartLoading();
+        }
+        hudNoDraw = 0;
+        gameCam->SetMode(1);
+        gameCam->SetCutWasActive();
+        scriptActivatePostAction();
+    }
+    eRandState = frameNm;
 }
 #endif
 

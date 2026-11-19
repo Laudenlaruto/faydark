@@ -177,6 +177,7 @@ public:
     int f34;                    // 0x34: 1 = the camera follows the players
     short GetYaw();
     void SetMode(int mode);
+    void SetCutWasActive();
 };
 
 typedef void (*NetHandler)(unsigned char *, int);

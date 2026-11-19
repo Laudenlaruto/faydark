@@ -29,6 +29,15 @@ void cutClear(void);
 // A cutscene description, as far as the code decompiled so far reads it.
 struct _cutscene {
     unsigned int flags;         // 0x00: bit 1 = the scene brings no loading screen
+    char pad04[0x6C];
+    int charLightScale;         // 0x70: the characters' light scale, in percent
+};
+
+// An entry of the dialog animation directory (0x50 bytes): the entries are in the file's order, the last one has no name.
+struct DlgDirEntry {
+    char name[0x40];            // 0x00
+    int offset;                 // 0x40: where the animation starts in the file (the next entry's offset ends it)
+    int pad44[3];
 };
 
 extern _cutscene *cutCurrentScene;
@@ -72,6 +81,23 @@ extern Action *action;
 extern int nmActors;
 extern int nmActions;
 extern int cutMsgHandler;
+extern char *dialogPacket;              // the scene's dialog nodes (0x448 bytes each, the animation name at +0x31)
+extern DlgDirEntry *dlgDir;
+extern int displayDialogPos;
+extern int animationLoadPos;
+extern float myFOV;
+extern short myRoll;
+extern short myPitch;
+extern short myYaw;
+extern Point3 cutCameraPos;
+extern int flags;
+extern int engineDisplayDisable;
+extern char coreLoadingScreenRunning;
+extern int coreLoading;
+extern int nmPlayers;
+extern char netNetworkMode;
+void setCamera(float time);
+void cutStop(void);
 void executeAction(Action *a);
 float advanceFrame(float time);
 
