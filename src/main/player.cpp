@@ -75,9 +75,9 @@ int playerNetDead(void)
 
 #ifdef NONMATCHING
 // Draft, 15/17 aligned, same size: only the base register differs (retail walks pointers that start at player + 0x1348 and read
-// `used` at offset 0; ours starts at 0x148 and reads it at +0x1200). Same layout question as playerAmmoRemaining: retail's
-// inventory page looks like {used, pad, slots[64]}, an array of four from 0x140 with the three pages at index 1..3 (net.h
-// has {slots[64], used, pad} x 3 from 0x148; changing it touches prop.cpp and debugrecall.cpp).
+// `used` at offset 0; ours starts at 0x148 and reads it at +0x1200). Same question as playerAmmoRemaining: the constant part
+// of the address is folded into the base differently (tried {used, pad, slots[64]} x 4 from 0x140: it cannot hold, the
+// slots of a page and its count are 0x1200 apart in the {slots, used, pad} layout the other code relies on).
 // What retail's debug log left: a walk over the items of the three inventory pages that prints nothing.
 void playerLogInventory(int p)
 {
@@ -125,8 +125,8 @@ void playerSetSkillRank(int p, int id, int rank)
 }
 
 // Draft, 18/21 aligned, same size: only the base differs. Retail walks the inventory from 0x140 with the entry at +8 and the
-// quantity at +0xC (our pages[0].slots start at 0x148 with them at +0 and +4): the inventory page is {used, pad, slots[64]}
-// in retail, not {slots[64], used, pad} as net.h has it (same addresses, other grouping).
+// quantity at +0xC (our pages[0].slots start at 0x148 with them at +0 and +4): the same addresses, folded into the base
+// register differently (a different type for the slot array in retail; not found).
 // How many arrows or bolts player `p` carries in the first ammunition item of the first inventory page, 0 when there is none.
 int playerAmmoRemaining(int p)
 {

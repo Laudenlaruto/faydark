@@ -12,12 +12,11 @@ Newest first. One entry per working session / scheduled run.
   at 0x5CA0 (`SkillRank {id, rank}` pairs, id -1 ends the list).
 - **Drafts (NONMATCHING):** `playerGetSkillRank` (13/21: ours keeps the id as `lhu` + sign extension), `playerSetSkillRank`
   (9/37), `playerAmmoRemaining` (18/21) and `playerLogInventory` (15/17): the last two differ only in the base register.
-  **Layout note:** retail reads the inventory from `player + 0x140` with the item entry at +8 and the quantity at +0xC, and
-  the page counts from `player + 0x1348` at offset 0: its inventory page is `{used, pad, slots[64]}` with the three pages at
-  index 1..3 of an array of four starting at 0x140, not `{slots[64], used, pad}` x 3 from 0x148 as net.h has it (same
-  addresses). Switching net.h to that grouping would fix both, but it touches `pages[...]` uses in prop.cpp and the
-  debugrecall.cpp drafts (index + 1), so it is left for a run with time to re-verify them. `playerClearSpellEffect` (25/26:
-  retail's store order and address-hoisting order disagree).
+  **Open question:** retail reads the inventory from `player + 0x140` with the item entry at +8 and the quantity at +0xC,
+  and the page counts from `player + 0x1348` at offset 0 (same addresses as net.h's `pages[k].slots[i]` / `pages[k].used`, but
+  folded into the base register differently, so the slot/page types in retail differ from `InventoryPage`). I tried
+  `{used, pad, slots[64]}` x 4 from 0x140: it contradicts the layout that prop.cpp and debugrecall.cpp use (count after the
+  slots), so net.h is unchanged. `playerClearSpellEffect` (25/26: retail's store order and address-hoisting order disagree).
 - Not tried: the rest of the unit's small functions needing more of the Player layout (`footFallSound`, `playerCanBlock`
   read player fields at 0x5588-0x55B0).
 
