@@ -219,6 +219,56 @@ void engineFrameStart(unsigned int a, bool b)
 }
 #endif
 
+extern const char D_00484480[];         // "%d"
+extern const char D_00484488[];         // "%s"
+extern const char D_00484490[];         // "%.2f"
+
+#ifdef NONMATCHING
+// Draft. A printf for UTF-16 strings whose arguments are all floats: %d takes the float as an integer, %c as a character, %s
+// as the address of an 8-bit string and %u as the address of a 16-bit one, %f prints it with two decimals; %% is a percent.
+void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h)
+{
+    float args[8] = { a, b, c, d, e, f, g, h };
+    float *arg = args;
+    char number[0x50];
+    char text[0x100];
+    char real[0x50];
+    char *p;
+    do {
+        if (*fmt == '%') {
+            if (fmt[1] == '%')
+                *dst++ = '%';
+            if (fmt[1] == 'd') {
+                sprintf(number, D_00484480, (int)*arg++);
+                for (p = number; *p; p++)
+                    *dst++ = *p;
+            }
+            if (fmt[1] == 'c')
+                *dst++ = (int)*arg++;
+            if (fmt[1] == 's') {
+                sprintf(text, D_00484488, (int)*arg++);
+                for (p = text; *p; p++)
+                    *dst++ = *p;
+            }
+            if (fmt[1] == 'u') {
+                unsigned short *s = (unsigned short *)(int)*arg++;
+                while (*s)
+                    *dst++ = *s++;
+            }
+            if (fmt[1] == 'f') {
+                sprintf(real, D_00484490, (double)*arg++);
+                for (p = real; *p; p++)
+                    *dst++ = *p;
+            }
+            fmt += 2;
+        } else {
+            *dst++ = *fmt++;
+        }
+    } while (*fmt);
+    *dst = 0;
+}
+#endif
+
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
 
 // The same with an 8-bit format string.
@@ -250,6 +300,97 @@ unsigned int colorScale(unsigned int color, float f)
     int g = clampByte((int)((float)(int)((color >> 8) & 0xFF) * f));
     int b = clampByte((int)((float)(int)((color >> 16) & 0xFF) * f));
     return (color >> 24 << 24) | (b << 16) | (g << 8) | r;
+}
+#endif
+
+extern int engineDisplayDisable;
+extern char powerOffMode;
+extern char coreLoadingScreenRunning;
+extern int vblankSemaphore;
+extern const char D_00464268[];         // "engine.cc"
+extern "C" int PollSema(int sema);
+extern "C" int DIntr(void);
+extern "C" int EIntr(int state);
+extern "C" int sceGsSyncPath(int mode, int timeout);
+void drawWaitFinished(void);
+void texturePackDown(void);
+void engineSetVideoMode(bool full);
+void doSuperSample(int field, int full, bool b);
+
+// The frame's bookkeeping in the draw block: two entries from 0x18 on, 0x10 bytes each: [0] drawn, [1] full-frame mode,
+// [2] field, [3] the frame number.
+#define DRAW_ENTRY(n, field) draw[6 + 4 * (n) + (field)]
+
+#ifdef NONMATCHING
+// Draft. Ends a frame: waits for the GS, counts the frame, switches the video mode between half and full frame when the frame
+// time stays short or long, publishes this frame's entry for the vblank handler and hands the finished frame to doSuperSample
+// (with the power off, waits on the vblank forever). Retail reads vblankCount and vblankField as volatile (see engineSyncVBlank).
+void engineFrameEnd(bool b)
+{
+    static int switchToHalfCounter;
+    static int switchTo30Counter;
+    if (!coreLoadingScreenRunning) {
+        // retail has _engineCheckStack(__FILE__, __LINE__) expanded here
+        unsigned char *stack = D_1FC0000;
+        for (int i = 0; i < 0x1400; i++) {
+            if (stack[i] != 0xA5) {
+                scePrintf(D_00464328, D_00464268, 0x4DD);
+                *(int *)0 = 0;
+            }
+        }
+    }
+    drawWaitFinished();
+    sceGsSyncPath(0, 0);
+    drawFrameNm++;
+    texturePackDown();
+    int timer;
+    if (fullFrameMode && (timer = *(volatile int *)0x10000000) < 0x2627) {
+        switchToHalfCounter += 0x2626 - timer;
+        if (switchToHalfCounter >= 0x7273)
+            engineSetVideoMode(false);
+    } else {
+        switchToHalfCounter = 0;
+    }
+    if (DRAW_ENTRY(draw[15], 1))
+        WaitSema(vblankSemaphore);
+    while (PollSema(vblankSemaphore) == vblankSemaphore)
+        ;
+    DIntr();
+    int slot = 0;
+    int waited;
+    if (draw[4] || DRAW_ENTRY(0, 1)) {
+        waited = 1;
+    } else {
+        slot = draw[13] < draw[9];
+        waited = DRAW_ENTRY(slot, 3) == draw[14];
+    }
+    DRAW_ENTRY(slot, 0) = 1;
+    DRAW_ENTRY(slot, 1) = draw[4];
+    DRAW_ENTRY(slot, 2) = draw[5];
+    DRAW_ENTRY(slot, 3) = drawFrameNm;
+    if (DRAW_ENTRY(slot, 1))
+        DRAW_ENTRY(slot ? 0 : 1, 3) = 0;
+    draw[3] = 0;
+    int full = draw[4];
+    EIntr(0);
+    if (waited) {
+        WaitSema(vblankSemaphore);
+        switchTo30Counter = 0;
+    } else if (switchTo30Counter++ >= 0x1F) {
+        engineSetVideoMode(true);
+        switchTo30Counter = 0;
+    }
+    if (engineDisplayDisable > 0)
+        engineDisplayDisable--;
+    int ticks = *(volatile int *)0x10000000;
+    *(volatile int *)0x10000000 = 0;
+    lastFrameVBlankCount_00486A38 = (unsigned)(ticks + 0x1314) / 0x2626;
+    doSuperSample(slot, full, b);
+    if (powerOffMode) {
+        engineDisplayDisable = 0x3E8;
+        for (;;)
+            engineSyncVBlank();
+    }
 }
 #endif
 
