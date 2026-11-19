@@ -2,6 +2,32 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (7): main/vblankHandler (wip, new file src/main/vblankhandler.cpp)
+- **Matched (8):** `engineRebootIOP`, `engineGetAIStepCount`, `engineAddTask`, `engineTaskActive`, `engineRemoveTask`,
+  `engineGetIOPModuleName`, `_engineCheckStack`, `usprintf(ushort *, char *, ...)`. The unit's file is named
+  `vblankhandler.cpp`.
+- **Lessons.** (1) An inline helper whose clamp bounds are *parameters* (`atLeast(v, 1)`, `atMost(v, 2)`) keeps the constants
+  in registers (`slt` + `movz` with the 1 and 2 loaded up front), where a literal `MIN(2, MAX(1, x))` folds them into `slti`:
+  engineGetAIStepCount. (2) `engineAddTask`: two separate index variables (`int i` for the duplicate search, `int pos` for the
+  insertion) and the stores in the order func, priority, name, flags; the task list shifts with a plain struct assignment
+  (`ldl/ldr` pairs). `engineRemoveTask` reuses its index as the shifting loop's counter (`for (; i < nmTasks - 1; i++)`).
+  (3) A global *array* symbol (`D_1FC0000`) copied into a local pointer first gives retail's operand order (`base + i`) in
+  `_engineCheckStack`. (4) `static char buffer[0x50]` in a function is retail's `buffer.744`; `toupper` from resource.h.
+  (5) `usprintf(ushort *, char *, ...)`: `char *p; while (*p) *w++ = (unsigned char)*p++;` (the test loads `lb`, the copy `lbu`).
+- **Blocked on `config/volatile_globals.txt` (this run may not edit it):** `vblankCount` and `vblankField` are written by the
+  vblank handler; retail reads the count twice and loads the field with `lbu` + sign extension, which only `volatile` gives
+  (engineSyncVBlank matches 18/18 with them, also the inlined copy at the end of engineFrameEnd and the field read in
+  engineFrameStart). Evidence for the entry: the vblank handler (`vblankHandler`) increments `vblankCount` and stores
+  `vblankField` from an interrupt; engineSyncVBlank waits on the semaphore until the count changes.
+- **Drafts (NONMATCHING):** `engineRunTasks` (43/47, v0/v1 of the flags test), `engineMemReport` (61/62, scheduling of one
+  `subu`), `engineFrameStart` (37/63), `engineFrameEnd` (133/183: retail works through pointers into the draw block, and has
+  `_engineCheckStack(__FILE__, 0x4DD)` expanded inline), `usprintf(ushort *, ushort *, ...)` (90/156: retail stores the eight
+  floats before saving s0-s7), `colorScale` (moved here from evalhermite3d.cpp with its real signature `(unsigned, float)`:
+  alpha is kept, the three channels are clamped; retail zero-fills each result and `movz`es it).
+- Not drafted (reasons in the file's header): vblankHandler (`ei`/`sync`), engineRestore and engineLoadEnvTex (`sync`),
+  initVIF (`ctc2`), engineReboot (five `nop`s + `b .`), the GS packet builders makeSamplePacket, initSupersample,
+  frameStartPacket, doSuperSample, and engineInit. The unit stays `wip`.
+
 ## 2026-11-19 (6): main/findCutDialog (now partial)
 - Build matched retail at start and end; every `build/candidates/matched` entry was already integrated. The first queue entry
   (`static_initialization_and_destruction_0`) only holds deferred functions and stays `todo`.

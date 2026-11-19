@@ -240,15 +240,17 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
                 *dst++ = '%';
             if (fmt[1] == 'd') {
                 sprintf(number, D_00484480, (int)*arg++);
-                for (p = number; *p; p++)
-                    *dst++ = *p;
+                p = number;
+                while (*p)
+                    *dst++ = *p++;
             }
             if (fmt[1] == 'c')
                 *dst++ = (int)*arg++;
             if (fmt[1] == 's') {
                 sprintf(text, D_00484488, (int)*arg++);
-                for (p = text; *p; p++)
-                    *dst++ = *p;
+                p = text;
+                while (*p)
+                    *dst++ = *p++;
             }
             if (fmt[1] == 'u') {
                 unsigned short *s = (unsigned short *)(int)*arg++;
@@ -257,8 +259,9 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
             }
             if (fmt[1] == 'f') {
                 sprintf(real, D_00484490, (double)*arg++);
-                for (p = real; *p; p++)
-                    *dst++ = *p;
+                p = real;
+                while (*p)
+                    *dst++ = *p++;
             }
             fmt += 2;
         } else {
