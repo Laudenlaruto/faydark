@@ -4,34 +4,41 @@
 #include "vilist.h"
 
 #ifdef NONMATCHING
-// 29/37, same size: Length, Remove and AddHead inlined as in retail; the loop's registers differ.
+// 31/37, same size: Length, Remove and AddHead inlined as in retail; starts at `head->next` (the list head is a sentinel).
+// Left: retail keeps a second copy of `next` (move v1,a2) for the inlined Remove, and a different loop tail.
 // Reverses the order of the nodes.
 void VILList::Reverse()
 {
     if (Length() < 2)
         return;
-    VILNode *n = head;
-    VILNode *next = n->next;
-    while (next) {
+    VILNode *n = head->next;
+    VILNode *next;
+    while ((next = n->next) != 0) {
         n->Remove();
         AddHead(n);
         n = next;
-        next = n->next;
     }
 }
 #endif
 
 #ifdef NONMATCHING
-// 37/48, 24 bytes over: the mode test (retail tests mode 0 and 1 once per node with beql) and the inlined
-// InsertAfter / AddTail are there; the loop shape is not yet retail's.
-// Inserts n by priority: mode 0 before the first node of higher priority, mode 1 before the first of higher or
-// equal priority; at the tail when there is none.
+// 37/44, 8 bytes over (retail's comparisons are now ours: mode 0 inserts before the first node with p->pri >= n->pri,
+// mode 1 before the first with n->pri >= p->pri; any other mode never inserts): retail tests mode 0 and 1 with beql
+// and shares one slt; our branch layout differs.
+// Inserts n by priority; at the tail when there is no such node.
 void VILList::PriorityInsert(VILNode *n, int mode)
 {
     for (VILNode *p = head; p->next; p = p->next) {
-        if (mode == 0 ? n->pri < p->pri : mode == 1 ? n->pri <= p->pri : 0) {
-            n->InsertAfter(p->prev);
-            return;
+        if (mode == 0) {
+            if (!(p->pri < n->pri)) {
+                n->InsertAfter(p->prev);
+                return;
+            }
+        } else if (mode == 1) {
+            if (!(n->pri < p->pri)) {
+                n->InsertAfter(p->prev);
+                return;
+            }
         }
     }
     AddTail(n);
