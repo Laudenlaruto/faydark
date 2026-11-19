@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (3): main/ParticleDef (wip, spline and packet drafts)
+- Build matched retail at start and end; every `build/candidates/matched` entry was already integrated.
+- **No new exact matches.** New NONMATCHING drafts: `P_GetSplineTrailPos` (416/429 aligned, same size: only the clamped
+  `t` sits in f10 in retail and f12 here), `P_SplineTrail` (327/363, 8 bytes short: f23/f24 and t1-t3 numbering), `drawPS`
+  (47/257, packet builder, untuned). `drawLines` and `drawSingleParticles` are still `todo` (packet builders).
+- **Lessons:** (1) the Hermite spline code of retail copies every operand: a file-local `scaled(Point3 v, float s)` taking
+  the point *by value* (vec.h's `operator*` takes it by reference) reproduces its frame and stack slots; (2) a tangent
+  `((a - b) + (c - d)) * 0.5f` written as one expression of unnamed temporaries gives retail's four stack slots (named
+  `d0`/`d1` locals shift them), and the end tangent there is `(p[i+2]-p[i+1]) + (p[i+1]-p[i])`; (3) tools/permute.py
+  crashes (internal failure) on `for (int i = 0; ...)` declarations and cannot parse `Point3(...)` constructor calls, so
+  the hand-tuned drafts of this file stay with the farm only if their loops use a declared-outside counter.
+- P_RevolveTrail (130/133, `t->age++` in v1 vs v0), P_LightningIsLive and P_StartTrail were retried: no change.
+
 ## 2026-11-19 (2): main/ParticleDef (wip), srs/VIBBox and srs/VIBRect (now partial)
 - Build matched retail at start and end; all `build/candidates/matched` entries were already integrated; no upstream
   candidates for the unit's remaining functions.
