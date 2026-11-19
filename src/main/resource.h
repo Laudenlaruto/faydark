@@ -180,6 +180,7 @@ int initFile(char *name, void *data, int size);
 void lumpUnload(void *lump);
 void *lumpQuery(char *name);
 void *lumpFindResource(char *lump, char *name);
+LumpEntry *lumpFind(void *lump, char *name);
 void cdProcess(void);
 void cdWait(void);
 void issueCommand(void);

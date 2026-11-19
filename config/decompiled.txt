@@ -612,6 +612,7 @@ fontPrintCenteredu__FiiPUsi                   src/main/stubs18.cpp
 drawRemoveInterrupts__Fv                      src/main/drawaddtolist.cpp
 textureFreeTexture__FP8_texture               src/main/stubs17.cpp
 showHiddenObjects__FP10GameObject             src/main/stubs17.cpp
+findCutDialog__Fv src/main/findcutdialog.cpp
 hideHiddenObjects__FP10GameObject             src/main/stubs17.cpp
 removeMonster__FP10GameObject                 src/main/stubs17.cpp
 unremoveMonster__FP10GameObject               src/main/stubs17.cpp
