@@ -211,6 +211,167 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 }
 #endif
 
+extern const float D_00480080;      // the shortest horizontal ray that is walked
+extern const float D_00480084;      // "nothing hit yet"
+extern const float D_00480088;      // lower than any floor
+extern const float D_0048008C;      // polyset angles: 1 / 32768
+extern const float D_00480090;      // a direction component that is too small to cross a cell edge
+extern const float D_00480094;      // the same, negated
+extern const float D_00480098;      // "nothing hit" test of the nearest hit
+extern int collisionFrame;
+void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max);
+float worldFindPointHeight(_worldHeader *w, Point3 p);
+
+#ifdef NONMATCHING
+// First draft from the asm: 69/480 aligned, 0x7b0 vs retail's 0x728 (frame 0x4e0 vs 0x530: retail keeps the four edge
+// clips' offsets (`k * rd`) in stack slots at 0x470.. and uses $f9..$f13 for the loop constants, ours spills $f24 too).
+// Walks a ray through the height grids of the polysets near it, 240 units of horizontal distance at a time: each polyset's
+// grid is entered where the ray crosses its edge and stepped one cell at a time until a sample is above the ray, which
+// gives the distance (in units of the ray's horizontal length) at which it hit. A sample whose low bits match `mask` counts
+// as a wall. Returns the distance along the ray to the nearest hit, -1 when there is none within maxDist.
+float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int mask)
+{
+    Point3 cur = from;
+    Point3 d = dir;
+    Point3 end;
+    Point3 chunk;
+    collisionPart *list[256];
+    Point3 r;
+    Point3 rd;
+    d.x *= 0.25f;
+    d.y *= 0.25f;
+    float len = sqrtf(d.x * d.x + d.y * d.y);
+    if (len < D_00480080) {
+        if (d.z < 0.0f)
+            return cur.z - worldFindPointHeight(w, cur);
+        return -1.0f;
+    }
+    float limit = maxDist * len;
+    int steps = 0;
+    int m = mask << 16;
+    float inv = 1.0f / len;
+    float walked = 0.0f;
+    collisionFrame++;
+    d.x *= inv;
+    d.y *= inv;
+    d.z *= inv;
+    if (limit > 0.0f) {
+        while (steps++ < 1001) {
+            chunk.x = d.x * 240.0f;
+            chunk.y = d.y * 240.0f;
+            chunk.z = d.z * 240.0f;
+            end.x = cur.x + chunk.x;
+            end.y = cur.y + chunk.y;
+            end.z = cur.z + chunk.z;
+            makeCollisionList(w, end.x < cur.x ? end.x : cur.x, end.y < cur.y ? end.y : cur.y, cur.x < end.x ? end.x : cur.x,
+                              cur.y < end.y ? end.y : cur.y, list, 256);
+            float floorZ = D_00480084;
+            float lowest = d.z < 0.0f ? D_00480088 : cur.z;
+            for (int i = 0; list[i]; i++) {
+                collisionPart *part = list[i];
+                HeightMap *map = part->map;
+                if (!(m && (part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
+                    continue;
+                float dx = cur.x - part->posX;
+                float dy = cur.y - part->posY;
+                float dz = cur.z - part->height;
+                float c = part->cosine * D_0048008C;
+                float s = part->sine * D_0048008C;
+                if (part->flags & 1) {
+                    r.x = dx * c + dy * s;
+                    r.y = dx * s - dy * c;
+                    rd.x = d.x * c + d.y * s;
+                    rd.y = d.x * s - d.y * c;
+                } else {
+                    r.x = dx * c + dy * s;
+                    r.y = -dx * s + dy * c;
+                    rd.x = d.x * c + d.y * s;
+                    rd.y = -d.x * s + d.y * c;
+                }
+                int x0 = map->x0;
+                int y0 = map->y0;
+                int width = map->width;
+                int height = map->height;
+                r.x *= 0.25f;
+                r.y *= 0.25f;
+                float t = 0.0f;
+                if (r.x < x0) {
+                    if (rd.x <= D_00480090)
+                        continue;
+                    float k = (x0 - r.x) / rd.x;
+                    t = k;
+                    r.x += rd.x * k;
+                    r.y += rd.y * k;
+                    dz += d.z * k;
+                }
+                if ((float)(x0 + width) < r.x) {
+                    if (D_00480094 <= rd.x)
+                        continue;
+                    float k = ((x0 + width) - r.x) / rd.x;
+                    t += k;
+                    r.x += rd.x * k;
+                    r.y += rd.y * k;
+                    dz += d.z * k;
+                }
+                if (r.y < y0) {
+                    if (rd.y <= D_00480090)
+                        continue;
+                    float k = (y0 - r.y) / rd.y;
+                    t += k;
+                    r.x += rd.x * k;
+                    r.y += rd.y * k;
+                    dz += d.z * k;
+                }
+                if ((float)(y0 + height) < r.y) {
+                    if (D_00480094 <= rd.y)
+                        continue;
+                    float k = ((y0 + height) - r.y) / rd.y;
+                    t += k;
+                    r.x += rd.x * k;
+                    r.y += rd.y * k;
+                    dz += d.z * k;
+                }
+                int outside = 0;
+                int n = 1;
+                int ix = (int)r.x - x0;
+                int iy = (int)r.y - y0;
+                for (;;) {
+                    if (ix >= 0 && iy >= 0 && ix < width && iy < height) {
+                        int h = (short)map->samples[iy * width + ix] << 16;
+                        if (dz < (float)((h >> 20) + (h & m))) {
+                            if (t < floorZ)
+                                floorZ = t;
+                            break;
+                        }
+                    } else if (outside++ >= 4) {
+                        break;
+                    }
+                    t += 1.0f;
+                    r.x += rd.x;
+                    r.y += rd.y;
+                    ix = (int)r.x - x0;
+                    iy = (int)r.y - y0;
+                    dz += d.z;
+                    if (!(n++ < 1001))
+                        break;
+                }
+            }
+            if (floorZ < D_00480098) {
+                float hit = floorZ + walked * 0.25f;
+                if (hit < limit)
+                    return hit * inv;
+                return -1.0f;
+            }
+            walked += 240.0f;
+            cur = end;
+            if (!(walked * 0.25f < limit))
+                break;
+        }
+    }
+    return -1.0f;
+}
+#endif
+
 #ifdef NONMATCHING
 // 155/239 aligned, 0x3d4 vs retail's 0x3cc, same frame: retail keeps `ignore` and `ghosts` in their 0x470/0x474 stack slots
 // (ours moves `ghosts` to $s7, pushing a save and shifting everything), reads the points in another order for the box and
