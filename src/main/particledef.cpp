@@ -691,6 +691,66 @@ void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
     }
 }
 
+#ifdef NONMATCHING
+static inline Point3 scaled(Point3 v, float s) { return Point3(v.x * s, v.y * s, v.z * s); }
+
+// Draft. Fills a trail with a Catmull-Rom spline through `n` points, `total` steps in all (stepsPer per segment); the
+// first segment starts at `startFrac` of its length and the last stops at `endFrac`. The tangent at an end point is zero.
+// 275/363 aligned, 8 bytes short of retail's 0x5b4, same frame (720). The by-value `scaled` helper gives retail's operand
+// copies (the by-reference operator* of vec.h gave a 0x60 smaller frame). Left: retail has endFrac/startFrac in f24/f23 where we
+// swap them, and `segs` in t3 / `stepsPer` in t2 with &m1 in t1 (ours: t2, t1, t3). Declaring m0/m1 at function scope was worse.
+// The permuter cannot parse the Point3(...) constructor calls.
+void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, int total)
+{
+    if (id) {
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
+        if (t->id == id) {
+            int segs = n - 1;
+            t->head = 0;
+            int stepsPer = total / segs;
+            t->tail = 0;
+            t->age = 0;
+            float dt = 1.0f / (float)stepsPer;
+            t->lifetime = stepsPer * segs;
+            for (int i = 0; i < segs; i++) {
+                int first = 0;
+                int last = stepsPer;
+                Point3 m0;
+                if (i > 0) {
+                    Point3 d0 = pts[i] - pts[i - 1];
+                    Point3 d1 = pts[i + 1] - pts[i];
+                    m0 = (d0 + d1) * 0.5f;
+                } else {
+                    m0 = Point3(0.0f, 0.0f, 0.0f);
+                    first = (int)(startFrac * (float)stepsPer);
+                }
+                Point3 m1;
+                if (i < n - 2) {
+                    Point3 d0 = pts[i + 1] - pts[i];
+                    Point3 d1 = pts[i + 2] - pts[i + 1];
+                    m1 = (d0 + d1) * 0.5f;
+                } else {
+                    m1 = Point3(0.0f, 0.0f, 0.0f);
+                    last = (int)(endFrac * (float)stepsPer);
+                }
+                Point3 p0 = pts[i];
+                Point3 p1 = pts[i + 1];
+                for (int j = first; j < last; j++) {
+                    float s = dt * (float)j;
+                    float s2 = s * s;
+                    float s3 = s2 * s;
+                    Point3 pos = scaled(p0, 2.0f * s3 - 3.0f * s2 + 1.0f) + scaled(p1, -2.0f * s3 + 3.0f * s2) +
+                                 scaled(m0, s3 - 2.0f * s2 + s) + scaled(m1, s3 - s2);
+                    P_ExtendTrail(t->id, pos);
+                    t->age++;
+                }
+            }
+        }
+    }
+}
+#endif
+
 void quatTransform(Point3 *out, Quat *q, Point3 *v);
 
 #ifdef NONMATCHING
