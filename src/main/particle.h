@@ -109,8 +109,13 @@ extern Trail trails[64] asm("trail_00780B00");   // retail data without a name y
 extern int trailSequenceNm;                 // the next handle to give out
 
 // One lightning bolt (0x734 bytes); `id` is its handle, and `live` is set while the bolt exists.
+struct BoltSegment {            // 0x1C bytes: a point of the fractal line, moving
+    Point3 pos;                 // 0x00
+    Point3 vel;                 // 0x0C
+    int timer;                  // 0x18: frames until it picks a new velocity
+};
 struct Bolt {
-    char pad000[0x700];
+    BoltSegment seg[64];        // 0x000: the points of the line, in the order the recursion visits them
     Point3 from;                // 0x700
     Point3 to;                  // 0x70C
     char pad718[8];

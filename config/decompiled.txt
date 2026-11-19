@@ -1303,6 +1303,7 @@ P_CloseParticleSystem__Fi src/main/particledef.cpp
 initTrails__Fv src/main/particledef.cpp
 checkCanAllocDescriptor__Fv src/main/particledef.cpp
 allocDescriptor__FP11ParticleDef src/main/particledef.cpp
+moveFractalLine__FP4Boltfi src/main/particledef.cpp
 endLightning__FPv src/main/particledef.cpp
 P_CreateParticleSystem__Fv src/main/particledef.cpp
 frameNumWrapped__Fv src/main/particledef.cpp

@@ -485,8 +485,8 @@ segments:
       - [0x082A20, cpp, decomp/stubs_254]  # decompiled, see config/decompiled.txt
       - [0x082A28, asm, main/P_SetTrailLifetime]  # 11 funcs
       - [0x084248, cpp, decomp/particledef_255]  # decompiled, see config/decompiled.txt
-      - [0x0842B8, asm, main/startFractalLine]  # 3 funcs
-      - [0x084880, cpp, decomp/particledef_256]  # decompiled, see config/decompiled.txt
+      - [0x0842B8, asm, main/startFractalLine]  # 2 funcs
+      - [0x0846D0, cpp, decomp/particledef_256]  # decompiled, see config/decompiled.txt
       - [0x0848C8, asm, main/P_StartLightning]  # 7 funcs
       - [0x086A70, cpp, decomp/particledef_257]  # decompiled, see config/decompiled.txt
       - [0x086B58, asm, main/drawParticleEmitter]  # 1 funcs

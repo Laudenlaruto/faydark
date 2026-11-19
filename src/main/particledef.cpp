@@ -350,6 +350,39 @@ void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width)
 }
 #endif
 
+extern int linePos;                 // the next point of the fractal line to move
+extern unsigned int eRandState;
+extern const float D_004800DC;      // how much of the way to a new target a point's velocity covers
+
+// Moves the points of a fractal line one frame (the line is a binary subdivision, so `depth` levels below this call
+// move 2^depth points, `amp` halving at each level): a point advances by its velocity, and when its timer runs out it picks
+// a new velocity towards a random point within `amp`, and a new timer.
+void moveFractalLine(Bolt *b, float amp, int depth)
+{
+    BoltSegment *s = &b->seg[linePos++];
+    s->pos.x += s->vel.x;
+    s->pos.y += s->vel.y;
+    s->pos.z += s->vel.z;
+    if (s->timer-- <= 0) {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float rx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+        s->vel.x = ((rx + rx - 1.0f) * amp - s->pos.x) * D_004800DC;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float ry = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+        s->vel.y = ((ry + ry - 1.0f) * amp - s->pos.y) * D_004800DC;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float rz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+        s->vel.z = ((rz + rz - 1.0f) * amp - s->pos.z) * D_004800DC;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        s->timer = (eRandState >> 21) & 7;
+    }
+    if (depth) {
+        float half = amp * 0.5f;
+        moveFractalLine(b, half, depth - 1);
+        moveFractalLine(b, half, depth - 1);
+    }
+}
+
 // Frees the trails of a bolt and marks it dead.
 void endLightning(void *p)
 {
