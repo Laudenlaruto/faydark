@@ -1368,3 +1368,131 @@ void drawLines()
 }
 #endif
 
+#ifdef NONMATCHING
+#include "texture.h"
+extern int GLISTSIZE;
+extern unsigned long long *gstart;
+
+// Draft, 70/494 aligned, 0x6ac vs retail's 0x7e0 (not tuned: GS packet builder, plain stores; retail keeps the packet in a
+// stack Packet and stores in source order).
+// Draws the single sprites of singleBuffer: `mode` picks the sprites whose flag bit 2 matches; the
+// packet takes the sprites of one texture and one flag set (bit 0: rotated, drawn as a quad of four vertices; bit 1: the
+// other blend mode) at a time, taking each from the buffer (tex = 0) as it goes, and is added to draw list 3 (4 when mode).
+// Each sprite is cut when it is behind the camera (w < 20) or outside the view (|x| > 700 w, |y| > 300 w).
+void drawSingleParticles(int mode)
+{
+    if (nmSingle == 0)
+        return;
+    if (GLISTSIZE - (glistp - gstart) < 3000) {
+        nmSingle = 0;
+        return;
+    }
+    while (nmSingle != 0) {
+        int i = 0;
+        _texture *tex = 0;
+        int key = 0;
+        for (; i < nmSingle; i++) {
+            SingleParticle *s = &singleBuffer[i];
+            if (s->tex && ((s->f1E >> 2) & 1) == mode) {
+                tex = s->tex;
+                key = s->f1E;
+                break;
+            }
+        }
+        if (i == nmSingle)
+            return;
+        unsigned *t = (unsigned *)glistp;
+        t[2] = 0x11000000;
+        unsigned char *p = (unsigned char *)(t + 3);
+        while (((int)p & 0xF) != 0xC)
+            *p++ = 0;
+        *(unsigned *)p = 0x50000000;
+        unsigned long long *g = (unsigned long long *)(p + 4);
+        g[0] = ((unsigned long long)(singleBuffer[i].f1E & 1 ? 0x10AE4000 : 0x10AF4000) << 32) | 0x8000;
+        g[1] = 0xE;
+        g[2] = 0;
+        g[3] = 0x3F;
+        g[4] = 0;
+        g[5] = 6;
+        g[6] = 0x61;
+        g[7] = 0x14;
+        g[8] = 0x71001;
+        g[9] = 0x47;
+        g[10] = 0x1212303012123030ull;
+        g[11] = 0x44;
+        g[12] = singleBuffer[i].f1E & 2 ? 0x48 : 0x44;
+        g[13] = 0x42;
+        unsigned long long *w = g + 14;
+        for (; i < nmSingle; i++) {
+            SingleParticle *s = &singleBuffer[i];
+            if (s->tex != tex || s->f1E != (short)key)
+                continue;
+            s->tex = 0;
+            if (GLISTSIZE - (w - gstart) < 3000)
+                continue;
+            Point3 a(s->pos.x - worldCameraMatrix.m[2] * s->f10, s->pos.y - worldCameraMatrix.m[5] * s->f10,
+                     s->pos.z - worldCameraMatrix.m[8] * s->f10);
+            float wa = matTransform(&a, &worldViewMatrix, &a) + s->f10;
+            if (wa < 20.0f || wa * 700.0f < fabsf(a.x) || wa * 300.0f < fabsf(a.y))
+                continue;
+            float iz = 1.0f / (wa - s->f10);
+            float ia = 1.0f / wa;
+            ((unsigned *)w)[0] = *(unsigned *)&s->r;
+            ((unsigned *)w)[1] = 0;
+            w[1] = 1;
+            a.x *= ia;
+            a.y *= ia;
+            a.z *= iz;
+            int x = (int)(a.x * 16.0f) + 0x8000;
+            int y = (int)(a.y * 16.0f) + 0x8000;
+            int z = (int)(a.z * 16.0f);
+            int h = (int)(s->f0C * 16.0f * ia);
+            w += 2;
+            if (s->f1E & 1) {
+                int c = (int)(icos(s->f1C) * (float)h);
+                int sn = (int)(isin(s->f1C) * (float)h);
+                w[1] = 3;
+                w[0] = 0x100010;
+                w[3] = 0xD;
+                w[2] = (unsigned long long)z << 32 | (y - sn) << 16 | (x - c * 2);
+                w[5] = 3;
+                w[4] = ((tex->height - 1) << 20) | 0x10;
+                w[7] = 0xD;
+                w[6] = (unsigned long long)z << 32 | (y - c) << 16 | (x + sn * 2);
+                w[9] = 3;
+                w[8] = ((tex->width - 1) << 4) | 0x100000;
+                w[11] = 5;
+                w[10] = (unsigned long long)z << 32 | (y + sn) << 16 | (x - sn * 2);
+                w[13] = 3;
+                w[12] = ((tex->width - 1) << 4) | ((tex->height - 1) << 20);
+                w[15] = 5;
+                w[14] = (unsigned long long)z << 32 | (y + c) << 16 | (x + c * 2);
+                w += 16;
+            } else {
+                w[1] = 3;
+                w[0] = 0x100010;
+                w[3] = 5;
+                w[2] = (unsigned long long)z << 32 | (y - h) << 16 | (x - h * 2);
+                w[5] = 3;
+                w[4] = ((tex->width - 1) << 4) | ((tex->height - 1) << 20);
+                w[7] = 5;
+                w[6] = (unsigned long long)z << 32 | (y + h) << 16 | (x + h * 2);
+                w += 8;
+            }
+        }
+        w[0] = 0x3131757531317575ull;
+        w[1] = 0x44;
+        w += 2;
+        *g |= (((char *)w - (char *)g) >> 3) - 2 >> 1;
+        *(unsigned *)p |= ((char *)w - (char *)p - 4) >> 4;
+        unsigned char *e = (unsigned char *)w;
+        while ((int)e & 0xF)
+            *e++ = 0;
+        unsigned long long *list = glistp;
+        *list = (((char *)e - (char *)list) >> 3) - 2 >> 1 | 0x10000000;
+        glistp = (unsigned long long *)e;
+        drawAddToList(list, mode ? 4 : 3, tex, 0, 0);
+    }
+}
+#endif
+

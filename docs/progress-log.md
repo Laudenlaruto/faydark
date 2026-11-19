@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (4): main/ParticleDef (now partial)
+- Build matched retail at start and end; all `build/candidates/matched` entries were already in `config/decompiled.txt`.
+- **No new exact matches.** Drafted the last two `todo` functions, `drawLines` (55/372 aligned, 0x458 vs 0x5f8) and
+  `drawSingleParticles` (70/494, 0x6ac vs 0x7e0): both are GS packet builders written with plain stores, which this compiler
+  schedules freely (see drawPS and the cacheClear texture draws). Every function of the unit is now attempted.
+- Retried P_LightningIsLive (early-return and `&&` forms: worse), P_RevolveTrail (`trails[slot].age++`: worse; the permuter
+  crashes on its `for (int n ...)`), updatePS/setParticleDef (unchanged: descriptor base folding, `move a3,ra`).
+
 ## 2026-11-19 (3): main/ParticleDef (wip, spline and packet drafts)
 - Build matched retail at start and end; every `build/candidates/matched` entry was already integrated.
 - **No new exact matches.** New NONMATCHING drafts: `P_GetSplineTrailPos` (416/429 aligned, same size: only the clamped
