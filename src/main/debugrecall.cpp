@@ -157,3 +157,103 @@ void newLevel(char *name)
     if (soundGetStreamPlayStatus(0) & 0x40)
         soundFadeStream(0);
 }
+
+extern int GLISTSIZE;
+extern unsigned long long *glistp;
+extern unsigned long long *gstart;
+extern const char D_004842F0[];     // "lava3"
+extern const char D_00463DD8[];     // "pauseMenu"
+extern "C" int strcmp(const char *, const char *);
+extern int jumping;
+
+// A per-player block of the controller state (0x58 bytes each, starting at `pad`).
+struct PlayerPad {
+    char pad00[0xC];
+    unsigned int buttons;       // 0xC: bit 11 = start
+    char pad10[0x58 - 0x10];
+};
+
+#ifdef NONMATCHING
+// Draft, 175/228 aligned, 0x37c vs retail's 0x390: the guard matches to 0x124 except `gameCam->f34 ^ 1` (retail tests
+// `xori 1; bnezl`, ours `li 1; bnel`); the rest differs in the shape of the loop (retail keeps `mainMenu`, `pad` and
+// `levelName` bases in s-registers the other way round, and branches on `startMenuState` after the call to MC_Busy with
+// `sltiu a2` computed once in the delay slot, for the three stores of the toggled value).
+// Opens the pause menu of a player who presses start (and closes it again when it is the main menu), unless the game is
+// in a state that does not allow it (paused, cutscene, loading, jump gate, dialog...).
+void debugCheckForPauseMenuStart(void)
+{
+    if (GLISTSIZE - (glistp - gstart) >= 3000) {
+        if (coreLoading || recallOn)
+            return;
+        if ((!gameIsPaused() && !cutMode && !jumpGateJumping() && !hudNetWaiting &&
+             (netNetworkMode || (!(gameCam->f34 ^ 1) && !DLG_Active())) &&
+             !(player[netGetLocalPlayerNm(0)].creature && (player[netGetLocalPlayerNm(0)].creature->flags & 0x400000))) ||
+            startMenuState_004841C8) {
+        for (int i = 0; i < nmPlayers; i++) {
+            if (!netPlayerIsLocal(i))
+                continue;
+            if (!(((PlayerPad *)&pad)[i].buttons & 0x800))
+                continue;
+            if (!netNetworkMode && player[i].hp <= 0.0f)
+                continue;
+            if (MC_Busy())
+                continue;
+            if (startMenuState_004841C8 && menu_004842D4 != mainMenu)
+                continue;
+            menuPlayerNm = i;
+            char toggled = !startMenuState_004841C8;
+            if (!startMenuState_004841C8) {
+                startMenuState_004841C8 = toggled;
+                msgHudSetPlayerBusy(menuPlayerNm, 1);
+                if (!netNetworkMode) {
+                    gamePause = 1;
+                    particlesPaused = 1;
+                }
+                if (MC_Debug) {
+                    if (*(int *)((char *)&pad + 8) == 0x803)
+                        menu_004842D4 = superMainMenu;
+                    else
+                        menu_004842D4 = mainMenu;
+                } else {
+                    menu_004842D4 = mainMenu;
+                }
+                if (strcmp(levelName + 0x51, D_004842F0) == 0)
+                    useRaceMenu = 1;
+                else
+                    useRaceMenu = 0;
+                if (useRaceMenu)
+                    menu_004842D4 = raceMainMenu;
+                menuSetPos(menu_004842D4, 0);
+                menuNm_004842D0 = 0;
+                coreInterfaceFlare(0);
+                debugPauseMenuOn = 1;
+                engineAddTask(pauseMenuFrameRun, 0x34, (char *)D_00463DD8, 1);
+                waitNetExitCount = 0;
+                return;
+            }
+            if (menu_004842D4 != mainMenu) {
+                startMenuState_004841C8 = toggled;
+                return;
+            }
+            if (debugPauseMenuOn) {
+                startMenuState_004841C8 = 0;
+                exitToMenuMode = 0;
+                if (!netNetworkMode) {
+                    gamePause = 0;
+                    particlesPaused = 0;
+                }
+                debugPauseMenuOn = 0;
+                msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
+                engineRemoveTask(pauseMenuFrameRun);
+            } else {
+                startMenuState_004841C8 = toggled;
+            }
+            if (soundGetStreamPlayStatus(0) & 0x40)
+                soundFadeStream(0);
+            gameMaybeSaveConfig(0, 0);
+            return;
+        }
+        }
+    }
+}
+#endif
