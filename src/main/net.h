@@ -66,7 +66,11 @@ struct PlayerGold {
     } pages[3];                 // 0x148
     char pad3760[0x5570 - 0x3760];
     Creature *creature;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
+    char pad5574[0x5CA0 - 0x5574];
+    struct SkillRank {          // the learned skills end with an id of -1
+        short id;
+        short rank;
+    } skills[(0x5DB0 - 0x5CA0) / 4];   // 0x5CA0
 };
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
