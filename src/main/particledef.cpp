@@ -354,6 +354,41 @@ extern int linePos;                 // the next point of the fractal line to mov
 extern unsigned int eRandState;
 extern const float D_004800DC;      // how much of the way to a new target a point's velocity covers
 
+extern const float D_004800D8;      // how much of the way to a new target a point's velocity covers when it starts
+extern "C" int rand(void);
+
+// Sets up the points of a fractal line (same recursion as moveFractalLine): each takes a random position within `amp` of
+// the origin, a velocity towards another random point (the z velocity is measured from the point's y, as in retail), and
+// a random timer.
+void startFractalLine(Bolt *b, float amp, int depth)
+{
+    BoltSegment *s = &b->seg[linePos++];
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float rx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    s->pos.x = (rx + rx - 1.0f) * amp;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float ry = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    s->pos.y = (ry + ry - 1.0f) * amp;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float rz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    s->pos.z = (rz + rz - 1.0f) * amp;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float vx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    s->vel.x = ((vx + vx - 1.0f) * amp - s->pos.x) * D_004800D8;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float vy = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    s->vel.y = ((vy + vy - 1.0f) * amp - s->pos.y) * D_004800D8;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float vz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    s->vel.z = ((vz + vz - 1.0f) * amp - s->pos.y) * D_004800D8;
+    s->timer = rand() & 7;
+    if (depth) {
+        float half = amp * 0.5f;
+        startFractalLine(b, half, depth - 1);
+        startFractalLine(b, half, depth - 1);
+    }
+}
+
 // Moves the points of a fractal line one frame (the line is a binary subdivision, so `depth` levels below this call
 // move 2^depth points, `amp` halving at each level): a point advances by its velocity, and when its timer runs out it picks
 // a new velocity towards a random point within `amp`, and a new timer.
