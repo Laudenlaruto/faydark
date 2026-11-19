@@ -223,27 +223,28 @@ void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, floa
 float worldFindPointHeight(_worldHeader *w, Point3 p);
 
 #ifdef NONMATCHING
-// First draft from the asm: 69/480 aligned, 0x7b0 vs retail's 0x728 (frame 0x4e0 vs 0x530: retail keeps the four edge
-// clips' offsets (`k * rd`) in stack slots at 0x470.. and uses $f9..$f13 for the loop constants, ours spills $f24 too).
+// First draft from the asm: 104/480 aligned, 0x770 vs retail's 0x728 (frame 0x510 vs 0x530). The locals follow retail's
+// stack layout (from, dir, stop, chunk, list[256], then the Point2s r, rdir, rel and one offset per edge clip, 16 bytes
+// apart); `from` and `dir` are the by-value parameters, modified in place as retail does. Retail also spills `w` and the
+// step count to 0x4b0/0x4b4 and keeps the loop constants in $f9..$f13; the schedule of the cell walk is still far off.
 // Walks a ray through the height grids of the polysets near it, 240 units of horizontal distance at a time: each polyset's
 // grid is entered where the ray crosses its edge and stepped one cell at a time until a sample is above the ray, which
 // gives the distance (in units of the ray's horizontal length) at which it hit. A sample whose low bits match `mask` counts
 // as a wall. Returns the distance along the ray to the nearest hit, -1 when there is none within maxDist.
 float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int mask)
 {
-    Point3 cur = from;
-    Point3 d = dir;
-    Point3 end;
+    Point3 stop;
     Point3 chunk;
     collisionPart *list[256];
-    Point3 r;
-    Point3 rd;
-    d.x *= 0.25f;
-    d.y *= 0.25f;
-    float len = sqrtf(d.x * d.x + d.y * d.y);
+    Point2 r;
+    Point2 rdir;
+    Point2 rel;
+    dir.x *= 0.25f;
+    dir.y *= 0.25f;
+    float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
     if (len < D_00480080) {
-        if (d.z < 0.0f)
-            return cur.z - worldFindPointHeight(w, cur);
+        if (dir.z < 0.0f)
+            return from.z - worldFindPointHeight(w, from);
         return -1.0f;
     }
     float limit = maxDist * len;
@@ -252,41 +253,41 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
     float inv = 1.0f / len;
     float walked = 0.0f;
     collisionFrame++;
-    d.x *= inv;
-    d.y *= inv;
-    d.z *= inv;
+    dir.x *= inv;
+    dir.y *= inv;
+    dir.z *= inv;
     if (limit > 0.0f) {
         while (steps++ < 1001) {
-            chunk.x = d.x * 240.0f;
-            chunk.y = d.y * 240.0f;
-            chunk.z = d.z * 240.0f;
-            end.x = cur.x + chunk.x;
-            end.y = cur.y + chunk.y;
-            end.z = cur.z + chunk.z;
-            makeCollisionList(w, end.x < cur.x ? end.x : cur.x, end.y < cur.y ? end.y : cur.y, cur.x < end.x ? end.x : cur.x,
-                              cur.y < end.y ? end.y : cur.y, list, 256);
+            chunk.x = dir.x * 240.0f;
+            chunk.y = dir.y * 240.0f;
+            chunk.z = dir.z * 240.0f;
+            stop.x = from.x + chunk.x;
+            stop.y = from.y + chunk.y;
+            stop.z = from.z + chunk.z;
+            makeCollisionList(w, stop.x < from.x ? stop.x : from.x, stop.y < from.y ? stop.y : from.y,
+                              from.x < stop.x ? stop.x : from.x, from.y < stop.y ? stop.y : from.y, list, 256);
             float floorZ = D_00480084;
-            float lowest = d.z < 0.0f ? D_00480088 : cur.z;
+            float lowest = dir.z < 0.0f ? D_00480088 : from.z;
             for (int i = 0; list[i]; i++) {
                 collisionPart *part = list[i];
                 HeightMap *map = part->map;
                 if (!(m && (part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
                     continue;
-                float dx = cur.x - part->posX;
-                float dy = cur.y - part->posY;
-                float dz = cur.z - part->height;
+                rel.x = from.x - part->posX;
+                rel.y = from.y - part->posY;
+                float dz = from.z - part->height;
                 float c = part->cosine * D_0048008C;
                 float s = part->sine * D_0048008C;
                 if (part->flags & 1) {
-                    r.x = dx * c + dy * s;
-                    r.y = dx * s - dy * c;
-                    rd.x = d.x * c + d.y * s;
-                    rd.y = d.x * s - d.y * c;
+                    r.x = rel.x * c + rel.y * s;
+                    r.y = rel.x * s - rel.y * c;
+                    rdir.x = dir.x * c + dir.y * s;
+                    rdir.y = dir.x * s - dir.y * c;
                 } else {
-                    r.x = dx * c + dy * s;
-                    r.y = -dx * s + dy * c;
-                    rd.x = d.x * c + d.y * s;
-                    rd.y = -d.x * s + d.y * c;
+                    r.x = rel.x * c + rel.y * s;
+                    r.y = -rel.x * s + rel.y * c;
+                    rdir.x = dir.x * c + dir.y * s;
+                    rdir.y = -dir.x * s + dir.y * c;
                 }
                 int x0 = map->x0;
                 int y0 = map->y0;
@@ -296,40 +297,52 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                 r.y *= 0.25f;
                 float t = 0.0f;
                 if (r.x < x0) {
-                    if (rd.x <= D_00480090)
+                    if (rdir.x <= D_00480090)
                         continue;
-                    float k = (x0 - r.x) / rd.x;
+                    float k = (x0 - r.x) / rdir.x;
+                    Point2 off;
                     t = k;
-                    r.x += rd.x * k;
-                    r.y += rd.y * k;
-                    dz += d.z * k;
+                    off.x = rdir.x * k;
+                    off.y = rdir.y * k;
+                    r.x += off.x;
+                    r.y += off.y;
+                    dz += dir.z * k;
                 }
                 if ((float)(x0 + width) < r.x) {
-                    if (D_00480094 <= rd.x)
+                    if (D_00480094 <= rdir.x)
                         continue;
-                    float k = ((x0 + width) - r.x) / rd.x;
+                    float k = ((x0 + width) - r.x) / rdir.x;
+                    Point2 off;
                     t += k;
-                    r.x += rd.x * k;
-                    r.y += rd.y * k;
-                    dz += d.z * k;
+                    off.x = rdir.x * k;
+                    off.y = rdir.y * k;
+                    r.x += off.x;
+                    r.y += off.y;
+                    dz += dir.z * k;
                 }
                 if (r.y < y0) {
-                    if (rd.y <= D_00480090)
+                    if (rdir.y <= D_00480090)
                         continue;
-                    float k = (y0 - r.y) / rd.y;
+                    float k = (y0 - r.y) / rdir.y;
+                    Point2 off;
                     t += k;
-                    r.x += rd.x * k;
-                    r.y += rd.y * k;
-                    dz += d.z * k;
+                    off.x = rdir.x * k;
+                    off.y = rdir.y * k;
+                    r.x += off.x;
+                    r.y += off.y;
+                    dz += dir.z * k;
                 }
                 if ((float)(y0 + height) < r.y) {
-                    if (D_00480094 <= rd.y)
+                    if (D_00480094 <= rdir.y)
                         continue;
-                    float k = ((y0 + height) - r.y) / rd.y;
+                    float k = ((y0 + height) - r.y) / rdir.y;
+                    Point2 off;
                     t += k;
-                    r.x += rd.x * k;
-                    r.y += rd.y * k;
-                    dz += d.z * k;
+                    off.x = rdir.x * k;
+                    off.y = rdir.y * k;
+                    r.x += off.x;
+                    r.y += off.y;
+                    dz += dir.z * k;
                 }
                 int outside = 0;
                 int n = 1;
@@ -347,11 +360,11 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                         break;
                     }
                     t += 1.0f;
-                    r.x += rd.x;
-                    r.y += rd.y;
+                    r.x += rdir.x;
+                    r.y += rdir.y;
                     ix = (int)r.x - x0;
                     iy = (int)r.y - y0;
-                    dz += d.z;
+                    dz += dir.z;
                     if (!(n++ < 1001))
                         break;
                 }
@@ -363,7 +376,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                 return -1.0f;
             }
             walked += 240.0f;
-            cur = end;
+            from = stop;
             if (!(walked * 0.25f < limit))
                 break;
         }
