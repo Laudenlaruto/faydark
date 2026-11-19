@@ -1,4 +1,5 @@
 // Unit main/vblankHandler: the engine's frame loop support (vertical blank, display lists, task list, IOP reboot).
+#include "resource.h"
 
 extern "C" int scePadEnd(void);
 extern "C" int WaitSema(int sema);
@@ -22,7 +23,7 @@ extern int lastFrameVBlankCount_00486A38;
 // field with lbu + sign extension). Both are written by the vblank handler, so they are volatile for real; they need an entry
 // in config/volatile_globals.txt (a file this run may not edit) before the declaration can say so.
 // Waits for the next vertical blank. Returns the field it belongs to.
-char engineSyncVBlank(void)
+int engineSyncVBlank(void)
 {
     int count = vblankCount;
     while (vblankCount == count)
@@ -106,6 +107,35 @@ void engineRunTasks(int mask, int which)
     }
 }
 #endif
+
+extern const char D_00463FD0[];         // "cdrom0:\\bg\\0mod\\%s;1"
+extern const char D_00463FE8[];         // "load iop module '%s'\n"
+extern const char D_00464328[];         // "stack error!  %s:%d\n"
+
+// The disc path of an IOP module (upper case after the device name), in a buffer of its own.
+char *engineGetIOPModuleName(char *name)
+{
+    static char buffer[0x50];
+    sprintf(buffer, D_00463FD0, name);
+    for (char *p = buffer + 7; *p; p++)
+        *p = toupper(*p);
+    scePrintf(D_00463FE8, buffer);
+    return buffer;
+}
+
+extern unsigned char D_1FC0000[];       // the stack area (0x1FC0000), filled with 0xA5 at start
+
+// Checks that the first 0x1400 bytes of the stack area still hold the 0xA5 fill; crashes on purpose when they don't.
+void _engineCheckStack(const char *file, int line)
+{
+    unsigned char *stack = D_1FC0000;
+    for (int i = 0; i < 0x1400; i++) {
+        if (stack[i] != 0xA5) {
+            scePrintf(D_00464328, file, line);
+            *(int *)0 = 0;
+        }
+    }
+}
 
 // Restarts the IOP side after a module reload: the pad, the power-off hook, the sound and the disc get initialised again.
 void engineRebootIOP(void)
