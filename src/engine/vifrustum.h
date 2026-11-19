@@ -9,7 +9,7 @@ public:
     VIVect3 vertex[8];  // 0x00
     VIPlane plane[6];   // 0x60
 
-    void CalcPlanes();
+    int CalcPlanes();
     int Cull(const VIBBox &b, const VIMatrix44 &m) const;
     int Init();
     int Cull(const VIVect3 &p, float r) const;

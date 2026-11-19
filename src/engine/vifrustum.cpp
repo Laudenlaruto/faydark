@@ -1,28 +1,29 @@
 // srs/VIFrustum: the view frustum.
 #include "vifrustum.h"
 
-#ifdef NONMATCHING
-// 51/223, 76 bytes over: the corners and calls are retail's; retail loads a face's four corners before storing
-// any of them into v (ours interleaves loads and stores).
-// The 6 face planes from the corners: each face's corners go through v, and the plane through three of them.
-void VIFrustum::CalcPlanes()
+// The 6 face planes from the corners: each face's corners go through v, and the plane through three of them. The corners
+// are copied component by component (`Set(vertex[k].x, ...)`): copying through `operator=` takes the address of each
+// vertex, and GCC then keeps 8 of them in callee-saved registers where retail reads off `this` directly.
+int VIFrustum::CalcPlanes()
 {
     VIVect3 v[4];
 
-    v[0] = vertex[3]; v[1] = vertex[2]; v[2] = vertex[1]; v[3] = vertex[0];
+#define SETV(i, k) v[i].Set(vertex[k].x, vertex[k].y, vertex[k].z)
+    SETV(0, 3); SETV(1, 2); SETV(2, 1); SETV(3, 0);
     plane[0](v[2], v[1], v[0]);
-    v[0] = vertex[6]; v[1] = vertex[7]; v[2] = vertex[4]; v[3] = vertex[5];
+    SETV(0, 6); SETV(1, 7); SETV(2, 4); SETV(3, 5);
     plane[1](v[2], v[1], v[0]);
-    v[0] = vertex[7]; v[1] = vertex[3]; v[2] = vertex[0]; v[3] = vertex[4];
+    SETV(0, 7); SETV(1, 3); SETV(2, 0); SETV(3, 4);
     plane[2](v[2], v[1], v[0]);
-    v[0] = vertex[2]; v[1] = vertex[6]; v[2] = vertex[5]; v[3] = vertex[1];
+    SETV(0, 2); SETV(1, 6); SETV(2, 5); SETV(3, 1);
     plane[3](v[2], v[1], v[0]);
-    v[0] = vertex[0]; v[1] = vertex[1]; v[2] = vertex[5]; v[3] = vertex[4];
+    SETV(0, 0); SETV(1, 1); SETV(2, 5); SETV(3, 4);
     plane[4](v[2], v[1], v[0]);
-    v[0] = vertex[7]; v[1] = vertex[6]; v[2] = vertex[2]; v[3] = vertex[3];
+    SETV(0, 7); SETV(1, 6); SETV(2, 2); SETV(3, 3);
     plane[5](v[2], v[1], v[0]);
+#undef SETV
+    return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 // 38/63, 20 bytes over: the corners (VIBBox::Transform) and the plane tests are retail's; retail walks the
