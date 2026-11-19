@@ -5,6 +5,26 @@
 
 extern const float D_00480548;
 
+extern float lightIntensity[];          // per player: the glow of the spell effect and how fast it changes
+extern float lightInc[];
+extern float spellAlpha[];              // the effect's opacity
+extern float spellAlphaInc[];
+
+#ifdef NONMATCHING
+// 25/26 aligned, same size: retail stores intensity, alpha, inc, alphaInc but hoists the array addresses in the order
+// intensity, inc, alpha, alphaInc; in either source order of the four stores one pair of stores (or addresses) swaps.
+// Stops every player's spell glow.
+void playerClearSpellEffect(void)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        lightIntensity[i] = 0;
+        lightInc[i] = 0;
+        spellAlpha[i] = 0;
+        spellAlphaInc[i] = 0;
+    }
+}
+#endif
+
 // Whether the player may attack `other`: a creature that is not charmed, not an ally or a player-side object and not
 // invulnerable (flags 8, 0x40, 0x1000000, flags64 0x4000000), unless the creature is marked friendly (flags64 0x800).
 int Player::isEnemy(GameObject *other)

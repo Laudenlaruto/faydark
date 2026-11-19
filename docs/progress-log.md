@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (9): main/Player (wip, new files src/main/player.cpp and player.h)
+- **Matched (3):** `playerNetDead`, `Player::dismount` (the last animation slot's f10/f14 plus the state fields), and
+  `Player::isEnemy` (a chain of early `return 0` tests, then `long long state = flags64; if (state & 0x800) return 0;
+  return 1;`: a `(state & 0x800) == 0` on the 64-bit value becomes a bit extract (dsll/dsra32/xori), the `if` gives retail's
+  `andi` + `sltiu`; `&&` chains of single-bit tests get merged into one mask, separate `if`s do not).
+- `player.h` has the first real `class Player : public Creature` (slot 0x3C0, f440, f578); prop.cpp and stubs4.cpp still
+  carry their own partial copies (to be replaced when their functions move here). `PlayerGold` (net.h) got the skills array
+  at 0x5CA0 (`SkillRank {id, rank}` pairs, id -1 ends the list).
+- **Drafts (NONMATCHING):** `playerGetSkillRank` (13/21: ours keeps the id as `lhu` + sign extension), `playerSetSkillRank`
+  (9/37), `playerAmmoRemaining` (18/21) and `playerLogInventory` (15/17): the last two differ only in the base register.
+  **Layout note:** retail reads the inventory from `player + 0x140` with the item entry at +8 and the quantity at +0xC, and
+  the page counts from `player + 0x1348` at offset 0: its inventory page is `{used, pad, slots[64]}` with the three pages at
+  index 1..3 of an array of four starting at 0x140, not `{slots[64], used, pad}` x 3 from 0x148 as net.h has it (same
+  addresses). Switching net.h to that grouping would fix both, but it touches `pages[...]` uses in prop.cpp and the
+  debugrecall.cpp drafts (index + 1), so it is left for a run with time to re-verify them. `playerClearSpellEffect` (25/26:
+  retail's store order and address-hoisting order disagree).
+- Not tried: the rest of the unit's small functions needing more of the Player layout (`footFallSound`, `playerCanBlock`
+  read player fields at 0x5588-0x55B0).
+
 ## 2026-11-19 (8): main/menuRun (partial, new file src/main/menurun.cpp)
 - Done beside the wip vblankHandler unit (whose remaining functions are hardware-bound, see entry 7) so the run's time went
   to something matchable. **Matched (1):** `menuSetPos` (first try: the position lives in the colour field of the menu's
