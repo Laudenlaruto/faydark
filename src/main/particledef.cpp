@@ -389,6 +389,38 @@ void startFractalLine(Bolt *b, float amp, int depth)
     }
 }
 
+extern int drawFrameNm;
+
+#ifdef NONMATCHING
+// 88/138 aligned, 0x228 vs retail's 0x21c: the calls, the trail choice and the three-random sequence are retail's (one
+// store of eRandState). Retail sets `&mid` (s3) up in the prologue and keeps $f8 = 1/65536, $f9 = 1.0, one register lower than
+// ours; its schedule of the random offsets interleaves the three differently.
+// Draws the fractal line between two points: the middle is the average of the ends, moved by the line's own point and by a
+// random offset within `amp` (scaled by the bolt's jitter); it is added to one of the bolt's two trails (alternating by
+// frame) and the two halves are drawn the same way `depth` levels down.
+void drawFractalLine(Bolt *b, Point3 from, Point3 to, float amp, int depth)
+{
+    Point3 mid;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float rx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float ry = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float rz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
+    BoltSegment *s = &b->seg[linePos++];
+    mid.x = (from.x + to.x) * 0.5f + s->pos.x + (rx + rx - 1.0f) * amp * b->jitter;
+    mid.y = (from.y + to.y) * 0.5f + s->pos.y + (ry + ry - 1.0f) * amp * b->jitter;
+    mid.z = (from.z + to.z) * 0.5f + s->pos.z + (rz + rz - 1.0f) * amp * b->jitter;
+    if (depth)
+        drawFractalLine(b, from, mid, amp * 0.5f, depth - 1);
+    Trail *t = (drawFrameNm & 1) ? b->trailA : b->trailB;
+    P_ExtendTrail(t->id, mid);
+    t->age++;
+    if (depth)
+        drawFractalLine(b, mid, to, amp * 0.5f, depth - 1);
+}
+#endif
+
 // Moves the points of a fractal line one frame (the line is a binary subdivision, so `depth` levels below this call
 // move 2^depth points, `amp` halving at each level): a point advances by its velocity, and when its timer runs out it picks
 // a new velocity towards a random point within `amp`, and a new timer.

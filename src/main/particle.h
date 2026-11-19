@@ -118,7 +118,8 @@ struct Bolt {
     BoltSegment seg[64];        // 0x000: the points of the line, in the order the recursion visits them
     Point3 from;                // 0x700
     Point3 to;                  // 0x70C
-    char pad718[8];
+    char pad718[4];
+    float jitter;               // 0x71C: scale of the random offset of the points of its fractal line
     Trail *trailA;             // 0x720: the two trails that draw it
     Trail *trailB;              // 0x724
     int endFrame;               // 0x728: the frame it fades out on
@@ -128,6 +129,8 @@ struct Bolt {
 };
 extern Bolt bolt[20];
 void P_DeleteTrail(int id);
+void P_ExtendTrail(int id, Point3 p);
+void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width);
 extern int descListMark[32];                // -1 marks a free descriptor
 struct ParticleDefHead {        // the first 0x50 bytes of a ParticleDef: what the descriptor list is built from
     char b[0x50];
