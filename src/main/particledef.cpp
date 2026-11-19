@@ -401,6 +401,27 @@ void P_HideTrail(int id)
     }
 }
 
+// 54/63 aligned, 4 bytes short: the same near miss as the setters above (retail computes the slot pointer into $a3, copies it
+// to $v0 and compares the id through the copy; the slot index sits in $a0, here $a1); everything after it is retail's.
+// Adds a point to a trail unless its ring has no room left (two free slots are kept).
+void P_ExtendTrail(int id, Point3 p)
+{
+    if (id) {
+        Trail *t;
+        unsigned char slot = id;
+        t = &trails[slot];
+        if (trails[slot].id == id) {
+            if (((t->head + 1) & 0x7F) != t->tail && ((t->head + 2) & 0x7F) != t->tail) {
+                t->points[t->head].x = (int)(p.x + p.x);
+                t->points[t->head].y = (int)(p.y + p.y);
+                t->points[t->head].z = (int)(p.z + p.z);
+                t->points[t->head].time = t->age + 1;
+                t->head = (t->head + 1) & 0x7F;
+            }
+        }
+    }
+}
+
 // Frees a trail.
 void P_DeleteTrail(int id)
 {

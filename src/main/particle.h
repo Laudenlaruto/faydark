@@ -88,7 +88,7 @@ void P_DrawParticles(Matrix34 *camera);
 
 // One trail (0x410 bytes); a handle is the slot number (low byte) plus a sequence number in `id`, which is 0 for a free slot.
 struct TrailPoint {
-    char pad00[6];              // the position
+    short x, y, z;              // 0x00: the position, doubled
     short time;                 // 0x06: the trail's age when the point was added
 };
 
