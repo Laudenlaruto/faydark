@@ -219,6 +219,20 @@ void engineFrameStart(unsigned int a, bool b)
 }
 #endif
 
+void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
+
+// The same with an 8-bit format string.
+void usprintf(unsigned short *dst, char *fmt, float a, float b, float c, float d, float e, float f, float g, float h)
+{
+    unsigned short wide[0x100];
+    unsigned short *w = wide;
+    char *p = fmt;
+    while (*p)
+        *w++ = (unsigned char)*p++;
+    *w = 0;
+    usprintf(dst, wide, a, b, c, d, e, f, g, h);
+}
+
 #ifdef NONMATCHING
 // 14/46 aligned, 0xac vs retail's 0xb0: retail zero-fills each channel's result register up front and overwrites it with movz
 // (`slti` against 0, then against 256, 255 held in one register for the three channels); ours turns both clamps into movn
