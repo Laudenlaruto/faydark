@@ -573,6 +573,73 @@ void P_DeleteTrail(int id)
 #endif
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+extern int lifeTimes[4];            // the age at which the particles of each list die
+extern const char D_00463E80[];     // "particle.cc"
+extern const char D_00463E90[];     // "!terminateCallBackIn"
+extern const float D_004800D0;
+void __assert(const char *file, unsigned int line, const char *expr, int value);
+
+#ifdef NONMATCHING
+// 162/165 aligned, same size (0x29c). Left: the assert's last argument (retail reads the $ra register: `move a3,ra`;
+// __builtin_return_address(0) reloads the saved copy, the same limit as objectCheck and memAlloc) and the order of two
+// scheduled pairs (`mul.s`/`addiu`, `swc1`/`li`). The sprite cell must be written with shifts and a shared `cx`/`cy`
+// (multiplications fold into `<< 9`). Fills a particle definition: x, y and z are the size at the start, the
+// size at the end and a scale; (a b c d) is the colour at birth and (e f g h) the colour at death; i is the life-time class
+// (0..3), j the behaviour (0..3: 2 = size moves from x to y, 3 = the colour is not offset into the float range) and k picks
+// the sprite cell in the 16 x 16 texture sheet. A terminate callback is not allowed (assert).
+void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z,
+                    int i, int j, int k, void (*fn)(void *))
+{
+    if (fn)
+        __assert(D_00463E80, 0x1F6, D_00463E90, (int)__builtin_return_address(0));
+    if (i < 0)
+        i = 0;
+    if (j < 0)
+        j = 0;
+    if (i >= 4)
+        i = 3;
+    if (j >= 4)
+        j = 3;
+    float zs = z * (1.0f / 256.0f);
+    float life = 1.0f / lifeTimes[i];
+    x *= 100.0f;
+    y *= 100.0f;
+    def->kind = ((j * 4 + i) << 4) >> 4;
+    def->terminate = fn;
+    def->f18 = zs;
+    float step;
+    if (j == 2) {
+        *(float *)&def->u0 = zs;
+        step = x * D_004800D0;
+    } else {
+        step = (y - x) * life;
+        int cx = (k & 0xF) << 5;
+        int cy = (k >> 4) << 5;
+        def->u0 = (cx + 1) << 4;
+        def->v0 = (cy + 1) << 4;
+        def->u1 = (cx + 0x1F) << 4;
+        def->v1 = (cy + 0x1F) << 4;
+    }
+    def->f1C = step;
+    def->self = def;
+    def->size = x;
+    if (j == 3) {
+        def->colorStart[0] = a;
+        def->colorStart[1] = b;
+        def->colorStart[2] = c;
+        def->colorStart[3] = d;
+    } else {
+        def->colorStart[0] = a + 8388608.0f;
+        def->colorStart[1] = b + 8388608.0f;
+        def->colorStart[2] = c + 8388608.0f;
+        def->colorStart[3] = d + 8388608.0f;
+    }
+    def->colorStep[0] = (e - a) * life;
+    def->colorStep[1] = (f - b) * life;
+    def->colorStep[2] = (g - c) * life;
+    def->colorStep[3] = (h - d) * life;
+}
+#endif
 
 // Redefines a particle type and, when the definition changed, refreshes its descriptor.
 void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,

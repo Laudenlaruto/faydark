@@ -6,11 +6,21 @@
 #include "math3d.h"
 
 struct ParticleDef {
-    char pad00[0x04];
+    int kind;                   // 0x00: 4 * the particle's behaviour + its life-time class
     int f04;                    // 0x04: -1 in a fresh definition
     int f08;                    // 0x08
     void (*terminate)(void *);  // 0x0C: called with each particle that dies
-    char pad10[0x98 - 0x10];    // fields not decompiled yet
+    // 0x10..0x50 is the descriptor part, copied into descList (see allocDescriptor)
+    int u0, v0;                 // 0x10: lower corner of the sprite cell in the particle texture (1/16 texel); a float in a
+                                //       moving-size definition (behaviour 2)
+    float f18;                  // 0x18
+    float f1C;                  // 0x1C
+    int u1, v1;                 // 0x20: upper corner of the cell
+    ParticleDef *self;          // 0x28
+    float size;                 // 0x2C
+    float colorStart[4];        // 0x30
+    float colorStep[4];         // 0x40: per unit of life
+    char pad50[0x98 - 0x50];    // fields not decompiled yet
     ParticleDef();
     ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j, int k,
                 void (*fn)(void *));
