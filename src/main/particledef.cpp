@@ -1011,9 +1011,10 @@ void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
 #endif
 
 #ifdef NONMATCHING
-// 141/152 aligned, same size, three differences: the list address is `addu v0,v1` (offset first) in retail, ours `addu v1,v0`;
-// retail forms the descriptor table's base as descList + 8 (a loop invariant, then the 0x10 displacement of the
-// definition pointer) where ours folds the whole 0x18 into the symbol (a nested struct folds it the other way round).
+// 150/152 aligned, same size (`&ps->lists[i][j]` instead of a walked pointer fixed the list addresses); left: retail forms
+// the descriptor table's base as descList + 8 (a loop invariant, then the 0x10 displacement of the definition pointer) where
+// ours folds the whole 0x18 into the symbol. Tried: a nested struct (folds the other way round), `.b + 8 + 0x10` (folded
+// again), a local `char *dtab = (char *)descList + 8` (hoisted too early: 126/152).
 // Kills the particles whose time has come in each list of the system (calling the type's terminate hook and releasing
 // the type when its last particle goes); blocks that were emptied go back to the free list. Non-zero while any
 // particle is still waiting in a list.
@@ -1021,8 +1022,8 @@ int updatePS(ParticleSystem *ps)
 {
     int result = 0;
     for (int i = 0; i < 4; i++) {
-        ParticleList *l = (ParticleList *)((char *)ps + (i << 6));
-        for (int j = 0; j < 4; j++, l++) {
+        for (int j = 0; j < 4; j++) {
+            ParticleList *l = &ps->lists[i][j];
             ParticleBlock *first = l->first;
             if (!first)
                 continue;
