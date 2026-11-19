@@ -1,5 +1,6 @@
 // Unit main/findCutDialog: the cutscene player (the dialog table of a scene, camera, frame stepping).
 #include "resource.h"
+#include "findcutdialog.h"
 
 extern char cutSceneName[];
 extern unsigned int nmDialogNodes;      // how many dialog nodes the scene's .dbin holds
@@ -24,4 +25,31 @@ void *findCutDialog(void)
     else
         nmDialogNodes = 0;
     return dialog;
+}
+
+// Ends the cutscene mode: the scissor, camera and light settings go back to the game's and the loaded cutscene animations
+// are freed.
+void cutClear(void)
+{
+    engineScissory2 = 0x1BF;
+    cutMode = 0;
+    cutSkipMode = 0;
+    engineScissory1 = 0;
+    engineRemoveTask(cutRunFrameTask);
+    engineRemoveTask(cutDrawFrame);
+    worldSetFarClip(1800.0f);
+    worldSetFrustum(50.0f, D_004801C8, 80.0f, 1.0f);
+    lightGlobalCharLightScale(1.0f);
+    for (int i = 0; i < 2; i++) {
+        if (anim_00790F60[i].data) {
+            if (animationLoading) {
+                animationLoading = 0;
+                cdWait();
+            }
+            memFree(anim_00790F60[i].data);
+            anim_00790F60[i].data = 0;
+            anim_00790F60[i].size = 0;
+        }
+    }
+    thereIsACutPlayer = 0;
 }
