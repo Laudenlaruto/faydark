@@ -391,6 +391,60 @@ void startFractalLine(Bolt *b, float amp, int depth)
 }
 
 extern int drawFrameNm;
+extern char netTrueStep;
+
+#ifdef NONMATCHING
+// 159/168 aligned, same size (0x2ac). Left: the cap of `depth` at 5 (retail loads 5 into a register and compares with slt,
+// then sign-extends for the call; `depth > 5 ? 5 : depth` gives `slti 6` plus movz) and a register name for the constant 1.
+// Starts a lightning bolt between two points: a free bolt slot, two
+// trails (colour `color`, packed r, g, b, a) both given the start point, a fractal line `depth` (at most 5) levels deep,
+// and a handle (slot plus sequence number). Returns 0 when there is no slot or no trail left.
+int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color)
+{
+    int i = 0;
+    int r = color & 0xFF;
+    int g = (color & 0xFF00) >> 8;
+    int bl = (color >> 16) & 0xFF;
+    int al = color >> 24;
+    while (i < 20 && bolt[i].live)
+        i++;
+    if (i == 20)
+        return 0;
+    Bolt *b = &bolt[i];
+    b->live = 1;
+    int ta = P_StartTrail(0, width, 1.0f, 5, r, g, bl, al);
+    if (!ta) {
+        b->live = 0;
+        return 0;
+    }
+    b->trailA = &trails[(unsigned char)ta];
+    P_ExtendTrail(b->trailA->id, from);
+    int tb = P_StartTrail(0, width, 1.0f, 5, r, g, bl, al);
+    if (!tb) {
+        P_DeleteTrail(b->trailA->id);
+        b->trailA = 0;
+        b->live = 0;
+        return 0;
+    }
+    b->trailB = &trails[(unsigned char)tb];
+    P_ExtendTrail(b->trailB->id, from);
+    b->from = from;
+    b->to = to;
+    b->jitter = jitter;
+    b->amp = amp;
+    depth = depth > 5 ? 5 : depth;
+    b->depth = depth;
+    linePos = 0;
+    startFractalLine(b, amp, b->depth);
+    b->endFrame = frameNm + 10;
+    if (netTrueStep)
+        b->netStep = 1;
+    else
+        b->netStep = 0;
+    b->id = i | (trailSequenceNm++ << 8);
+    return b->id;
+}
+#endif
 
 #ifdef NONMATCHING
 // 88/138 aligned, 0x228 vs retail's 0x21c: the calls, the trail choice and the three-random sequence are retail's (one

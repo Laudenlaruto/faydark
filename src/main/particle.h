@@ -128,17 +128,18 @@ struct Bolt {
     BoltSegment seg[64];        // 0x000: the points of the line, in the order the recursion visits them
     Point3 from;                // 0x700
     Point3 to;                  // 0x70C
-    char pad718[4];
+    float amp;                  // 0x718: size of its fractal line
     float jitter;               // 0x71C: scale of the random offset of the points of its fractal line
     Trail *trailA;             // 0x720: the two trails that draw it
     Trail *trailB;              // 0x724
     int endFrame;               // 0x728: the frame it fades out on
     char live;                  // 0x72C
-    char pad72D[3];
+    char depth;                 // 0x72D: levels of its fractal line
+    char netStep;               // 0x72E: set when it was started on a true network step
+    char pad72F;
     int id;                     // 0x730
 };
-extern Bolt bolt[20];
-void P_DeleteTrail(int id);
+extern Bolt bolt[20];void P_DeleteTrail(int id);
 void P_ExtendTrail(int id, Point3 p);
 void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width);
 extern int descListMark[32];                // -1 marks a free descriptor

@@ -16,6 +16,16 @@ Newest first. One entry per working session / scheduled run.
 - Then main/ParticleDef (wip, 18 todo at the start): allocDescriptor matched (1 exact match this run); P_ExtendTrail (56/63)
   and P_ExtendSwoosh (82/107) drafted with `TrailPoint::pos[3]` (index form folds the offsets into the displacement like
   retail; separate x/y/z fields shared base registers). Both show the same slot-copy near miss as the trail setters.
+- Also in ParticleDef: moveFractalLine and startFractalLine matched (3 exact matches this run in total, with allocDescriptor);
+  drafts: drawFractalLine (88/138), setParticleDef (162/165: only the assert's `$ra` argument and two scheduled pairs
+  differ), P_RevolveTrail (119/133), P_StartLightning (159/168). `ParticleDef` gained its real fields (kind, u0/v0/u1/v1,
+  size, colorStart/colorStep), `Bolt` its segments (`BoltSegment seg[64]`, amp, jitter, depth, netStep).
+- Lessons: (1) several consecutive `eRandState = eRandState * A + C;` statements lose their intermediate stores in one
+  block; retail keeps every store, which is what you get by writing each random next to the store of its result (see
+  moveFractalLine: the stores of the three velocity components separate the updates). (2) `(int)(eRandState >> 16)` avoids
+  the unsigned-to-float fixup. (3) A sprite cell written as `(cx + 1) << 4` with shared `cx = (k & 0xF) << 5` keeps retail's
+  shifts, multiplications fold into `<< 9`. (4) An `assert` whose last argument is the return address is `move a3,ra` in
+  retail; `__builtin_return_address(0)` reloads it (same limit as objectCheck and memAlloc).
 - Lesson: a loop written `for (int i = 0; i < n; i++)` over a pointer gives retail's `blez` + `bnez` down-counter form;
   `for (; n > 0; n--)` gives `bgtz`. A sample test through a local `int v = *s` avoids the extra `andi 0xffff` of an
   `unsigned short` bit test.
