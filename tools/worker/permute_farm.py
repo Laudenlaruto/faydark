@@ -121,12 +121,32 @@ def apply_match(src: Path, mangled: str, pretty: str, body: str, summary: str) -
     endif = text.find("#endif", end_def)
     if start < 0 or endif < 0:
         return "not in a NONMATCHING block"
-    head, tail = text[start:m.start()], text[end_def:endif]
-    if any(l.strip() and not l.strip().startswith(("//", "#ifdef")) for l in head.splitlines()) or tail.strip():
-        return "the NONMATCHING block holds more than this function"
+    block = text[start:endif]
+    if re.search(r"(?m)^\s*#\s*endif\b", text[start:m.start()]):
+        return "not in a NONMATCHING block"  # the nearest one closed before the function
+    if re.search(r"(?m)^\s*#\s*(?:if|ifdef|ifndef|else|elif|endif)\b", block[len("#ifdef NONMATCHING"):]):
+        return "the NONMATCHING block has nested conditionals"
+    # A block can hold several drafts: the others keep their own guard. The function's own comment lines
+    # (the draft's notes, just above it) go with it, replaced by the farm's line.
+    inner = text.index("\n", start) + 1
+    lines_before = text[inner:m.start()].splitlines(keepends=True)
+    while lines_before and lines_before[-1].strip().startswith("//"):
+        lines_before.pop()
+    before, after = "".join(lines_before), text[end_def:endif]
+
+    def guard(part: str) -> str:
+        if not part.strip():
+            return ""
+        if not any(l.strip() and not l.strip().startswith("//") for l in part.splitlines()):
+            return part.strip("\n") + "\n"  # comments only: about the block, keep them unguarded
+        return "#ifdef NONMATCHING\n" + part.strip("\n") + "\n#endif\n"
+
     if tree_dirty():
         return "the tree has edits the farm did not make"
-    new_text = text[:start] + f"// Matched by the permuter farm ({summary}).\n" + body + text[endif + len("#endif"):]
+    before_text = guard(before) + "\n" if before.strip() else ""
+    after_text = "\n\n" + guard(after).rstrip("\n") if after.strip() else ""
+    new_text = (text[:start] + before_text + f"// Matched by the permuter farm ({summary}).\n"
+                + body.rstrip("\n") + after_text + text[endif + len("#endif"):])
     listing = ROOT / "config" / "decompiled.txt"
     old_listing = listing.read_text()
     path.write_text(new_text)
