@@ -25,6 +25,39 @@ void playerClearSpellEffect(void)
 }
 #endif
 
+void playerPlaySound(int slot, int sound);
+void gameBuildCollisionPlanes(Point3 *p);
+float distanceToPlane(Point3 *a, Point3 *b, Point3 *c);
+extern Point3 gameFlatCollidePoints[];      // the four planes of the view frustum, as points and normals
+extern Point3 gameFlatCollideNormals[];
+
+// Spends `cost` of the player's energy; when there is not enough, the special attack in progress is cancelled and the
+// "not enough" sound plays. Returns whether it was paid.
+int Player::consumeEnergy(float cost)
+{
+    PlayerGold::Energy *e = &player[slot].energy;
+    if (cost <= e->current) {
+        e->current -= cost;
+        return 1;
+    }
+    f470 = 0;
+    if (f578 == 5)
+        f578 = 2;
+    playerPlaySound(slot, 4);
+    return 0;
+}
+
+// Whether `p` is outside the view frustum (behind one of its four planes).
+int Player::outsideFrustum(Point3 *p)
+{
+    gameBuildCollisionPlanes(p);
+    for (int i = 0; i < 4; i++) {
+        if (distanceToPlane(&gameFlatCollidePoints[i], &gameFlatCollideNormals[i], p) < 0.0f)
+            return 1;
+    }
+    return 0;
+}
+
 // Whether the player may attack `other`: a creature that is not charmed, not an ally or a player-side object and not
 // invulnerable (flags 8, 0x40, 0x1000000, flags64 0x4000000), unless the creature is marked friendly (flags64 0x800).
 int Player::isEnemy(GameObject *other)

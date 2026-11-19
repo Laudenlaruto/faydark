@@ -50,7 +50,12 @@ struct PlayerGold {
     char pad0A0[0xAC - 0xA0];
     float hp;                   // 0xAC
     long long f0B0;             // 0xB0: makes the struct 8-byte aligned (copies use ld/sd)
-    char pad0B8[0xE8 - 0xB8];
+    char pad0B8[0xC0 - 0xB8];
+    struct Energy {             // 0xC0
+        float f00;
+        float current;          // 0xC4: what spells and special attacks cost
+    } energy;
+    char pad0C8[0xE8 - 0xC8];
     int gold;                   // 0xE8
     char pad0EC[0x130 - 0xEC];
     struct Carry {              // 0x130
