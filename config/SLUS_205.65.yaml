@@ -491,7 +491,7 @@ segments:
       - [0x086A70, cpp, decomp/particledef_257]  # decompiled, see config/decompiled.txt
       - [0x086B58, asm, main/drawParticleEmitter]  # 1 funcs
       - [0x087268, cpp, decomp/particledef_258]  # decompiled, see config/decompiled.txt
-      - [0x0872C0, asm, main/allocDescriptor]  # 3 funcs
+      - [0x087440, asm, main/static_initialization_and_destruction_0_4]  # 2 funcs
       - [0x087A58, asm, main/findCutDialog]  # 12 funcs
       - [0x08E308, cpp, decomp/stubs17_259]  # decompiled, see config/decompiled.txt
       - [0x08E428, cpp, decomp/stubs7_260]  # decompiled, see config/decompiled.txt
@@ -1146,7 +1146,7 @@ segments:
       - [0x1B5840, asm, main/SkillHammerOfWrath_2]  # 2 funcs
       - [0x1B5898, asm, main/SpellConeOfFire]  # 3 funcs
       - [0x1B6788, cpp, decomp/skilllevels_575]  # decompiled, see config/decompiled.txt
-      - [0x1B6898, asm, main/static_initialization_and_destruction_0_4]  # 1 funcs
+      - [0x1B6898, asm, main/static_initialization_and_destruction_0_5]  # 1 funcs
       - [0x1B69E0, cpp, decomp/skilllevels_576]  # decompiled, see config/decompiled.txt
       - [0x1B6A10, asm, main/SkillConeOfFire]  # 2 funcs
       - [0x1B6AF8, cpp, decomp/skilllevels_577]  # decompiled, see config/decompiled.txt
@@ -2035,7 +2035,7 @@ segments:
       - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
       - [0x4D75D8, cpp, decomp/xpath_985]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
-      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_5]  # 3 funcs
+      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_6]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
       - [0x4EDB68, cpp, decomp/xpointer_986]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs

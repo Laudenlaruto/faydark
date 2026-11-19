@@ -283,6 +283,20 @@ int checkCanAllocDescriptor(void)
     return i != 32;
 }
 
+// Takes a free descriptor slot for the definition and copies the definition's descriptor part into it; 0 when none is free.
+int allocDescriptor(ParticleDef *def)
+{
+    int i = 0;
+    while (i < 32 && descListMark[i] != -1)
+        i++;
+    if (i == 32)
+        return 0;
+    descListMark[i] = 1;
+    def->f04 = i;
+    descList[i] = *(ParticleDesc *)((char *)def + 0x10);
+    return 1;
+}
+
 #ifdef NONMATCHING
 // 12/25 aligned, 0x64 vs retail's 0x58: the same handle-copy quirk as the trail setters below (retail copies the handle
 // into a2 and the slot pointer into v1 before reading id); the nested ifs are retail's branch layout.
