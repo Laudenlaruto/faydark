@@ -465,7 +465,6 @@ segments:
       - [0x07FB90, cpp, decomp/debugrecall_242]  # decompiled, see config/decompiled.txt
       - [0x07FF10, cpp, decomp/stubs_243]  # decompiled, see config/decompiled.txt
       - [0x07FF18, cpp, decomp/debugrecall_244]  # decompiled, see config/decompiled.txt
-      - [0x07FF78, asm, main/colorLevelNames]  # 1 funcs
       - [0x080018, cpp, decomp/particledef_245]  # decompiled, see config/decompiled.txt
       - [0x080038, asm, main/P_Init]  # 1 funcs
       - [0x080228, cpp, decomp/particledef_246]  # decompiled, see config/decompiled.txt

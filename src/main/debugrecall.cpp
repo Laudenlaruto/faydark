@@ -126,27 +126,23 @@ void debugClearStartMenu(void)
 
 void debugClearStartMenu(void);
 
-#ifdef NONMATCHING
-// 31/40 aligned: retail reloads `menu->name` for the call argument in the jal delay slot (no sharing with the loop test)
-// and builds the colour as `v0 = 0; movn v0, 6, act ^ current` after the call; ours shares the load and uses movz.
 // Colours the lines of a level list: the level being played (7 when a line is no level, 6 for the other levels, 0 for the
-// current one).
+// current one). Indexed (`menu[i]`) so the name is read again for the call, as retail does; the colour is stored as 0 and
+// then 6.
 void colorLevelNames(Menu *menu)
 {
     int current = MC_NameToAct(levelName + 0x51);
-    for (; menu->name; menu++) {
-        int act = MC_NameToAct(menu->name);
+    for (int i = 0; menu[i].name; i++) {
+        int act = MC_NameToAct(menu[i].name);
         if (act == -1) {
-            menu->color = 7;
+            menu[i].color = 7;
         } else {
-            int color = 0;
+            menu[i].color = 0;
             if (act != current)
-                color = 6;
-            menu->color = color;
+                menu[i].color = 6;
         }
     }
 }
-#endif
 
 // Starts the level `name` from the debug menu.
 void newLevel(char *name)

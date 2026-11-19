@@ -1296,6 +1296,7 @@ cleanUpFunc2__FP10GameObject src/main/debugrecall.cpp
 showCoords__Fv src/main/debugrecall.cpp
 debugClearStartMenu__Fv src/main/debugrecall.cpp
 newLevel__FPc src/main/debugrecall.cpp
+colorLevelNames__FP4Menu src/main/debugrecall.cpp
 extractRotation__FP4Quat                      src/main/animationstate.cpp
 drawParticlesTask__Fv src/main/particledef.cpp
 initParticleSystems__Fv src/main/particledef.cpp
