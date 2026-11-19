@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19: main/worldInitWorld (wip), worldInitWorld drafted (362/429 aligned)
+- Build matched retail at start and end; every `build/candidates/matched` entry was already integrated; the upstream
+  candidates left in the unit (worldClipCubeToFrustumOnce, drawWorldParticleEmitter) are the known near misses.
+- worldInitWorld (the world's relocation of offsets to addresses, .tex page table, emitter collection, texture grid or
+  megatile set-up) drafted as NONMATCHING: same frame size (0x5130), 362/429 aligned. Left: register numbering in the
+  page-table loop, delay-slot placement of two stores, the order of the emitter call's arguments. The permuter crashes on
+  `for (int i...)` DeclList in this function, so it has not been permuted.
+- Header work: `_worldHeader` gained numPolysets (0x1C), f4C, f68 (960.0 default), `MegatileRoot *megatiled`, flags (0x74),
+  f78, f80; `ParticleEmitterSlot` (0x98 bytes: the 0x48-byte emitter data, then the `ParticleDef` it makes: retail's
+  `emitterDefs` is `ParticleEmitterArray + 0x48`, which is why one base register serves both) and `nmParticleEmitterRecs`
+  in particle.h; `map::earlyInit` in trigger.h.
+- Lesson: a loop written `for (int i = 0; i < n; i++)` over a pointer gives retail's `blez` + `bnez` down-counter form;
+  `for (; n > 0; n--)` gives `bgtz`. A sample test through a local `int v = *s` avoids the extra `andi 0xffff` of an
+  `unsigned short` bit test.
+- Still `todo`: worldClipMotion, drawWaterPatch (GS packet building), worldHitscan (ray walk over the height grid): all
+  over 1.7 KB, not started this run.
+
 ## 2026-11-18 (second run): main/worldInitWorld (wip), 1 match (worldSetWaterProperties), 8 new drafts
 - Build matched retail at start and end (3638 functions, 22.74 % of the code). All `build/candidates/matched` entries were
   already integrated. worldSetWaterProperties (upstream candidate, was 51/52 with a FAKEMATCH note) now matches exactly: the

@@ -467,11 +467,10 @@ int worldInitWorld(_worldHeader *w)
     }
     if (w->polysets) {
         w->polysets = (WorldPolyset *)((char *)w->polysets + (int)w);
-        WorldPolyset *ps = w->polysets;
-        for (int i = 0; i < w->numPolysets; i++) {
+        WorldPolyset *ps;
+        int i;
+        for (i = 0, ps = w->polysets; i < w->numPolysets; i++, ps++)
             ps->map = (HeightMap *)((int)ps->map + (int)w);
-            ps++;
-        }
     }
     if (w->pathCells)
         w->pathCells = (int *)((char *)w->pathCells + (int)w);
