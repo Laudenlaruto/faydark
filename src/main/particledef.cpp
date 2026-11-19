@@ -349,14 +349,17 @@ void P_Init(void)
 #endif
 
 #ifdef NONMATCHING
-// 12/25 aligned, 0x64 vs retail's 0x58: the same handle-copy quirk as the trail setters below (retail copies the handle
-// into a2 and the slot pointer into v1 before reading id); the nested ifs are retail's branch layout.
+// 22/25 aligned, 4 bytes short: handle test through `bolt[slot].id` and the pointer taken inside, as the trail functions;
+// retail puts `jr ra; move v0,zero` right after the id test (the `lb` of `live` in a branch-likely delay slot), we put the
+// failing returns at the end. Early-return and `return a && b && c` forms were worse (10/25, 13/25).
 // Whether the bolt with this handle exists and both its trails are still there.
 int P_LightningIsLive(int id)
 {
     if (id) {
-        Bolt *b = &bolt[(unsigned char)id];
-        if (b->id == id) {
+        unsigned char slot = id;
+        Bolt *b;
+        if (bolt[slot].id == id) {
+            b = &bolt[slot];
             if (b->live) {
                 if (b->trailA) {
                     if (b->trailB)
@@ -369,18 +372,16 @@ int P_LightningIsLive(int id)
 }
 #endif
 
-#ifdef NONMATCHING
-// 39/61 aligned, 0xf4 vs retail's 0xec: the offsets and the nested ifs are retail's; what is left is the handle-copy
-// quirk shared with P_LightningIsLive and the trail setters (retail copies the handle and the slot pointer), and the
-// order of the Point3 argument copies.
 extern int frameNm;
 
 // Keeps a bolt alive for two more frames between two new end points, in a new alpha (and width unless negative).
 void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width)
 {
     if (id) {
-        Bolt *b = &bolt[(unsigned char)id];
-        if (b->id == id) {
+        unsigned char slot = id;
+        Bolt *b;
+        if (bolt[slot].id == id) {
+            b = &bolt[slot];
             if (b->live) {
                 if (b->trailA) {
                     if (b->trailB) {
@@ -399,7 +400,6 @@ void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width)
         }
     }
 }
-#endif
 
 extern int linePos;                 // the next point of the fractal line to move
 extern unsigned int eRandState;
