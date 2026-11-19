@@ -29,7 +29,7 @@ partial main/debugRecall                         12    8808
 partial main/ParticleDef                         57   31296
 partial main/findCutDialog                       20   27208
 wip   main/vblankHandler                        43   14136
-todo  main/menuRun                                4    4632
+partial main/menuRun                               4    4632
 done  main/paramRunning                           1       8
 partial main/ListSafeIterator                   14    1656
 todo  main/Player                                77   97600

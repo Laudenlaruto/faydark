@@ -3669,4 +3669,5 @@ engineRemoveTask__FPFv_v                         src/main/vblankhandler.cpp
 engineGetIOPModuleName__FPc                      src/main/vblankhandler.cpp
 _engineCheckStack__FPCci                         src/main/vblankhandler.cpp
 usprintf__FPUsPcffffffff                         src/main/vblankhandler.cpp
+menuSetPos__FP4Menui                             src/main/menurun.cpp
 engineGetAIStepCount__Fv                         src/main/vblankhandler.cpp

@@ -5,8 +5,11 @@
 // One line of a debug menu (16 bytes); a menu ends with a line without name.
 struct Menu {
     char *name;                 // 0x00
-    int color;                  // 0x04: text colour index
-    char pad08[8];
+    int color;                  // 0x04: text colour index; menuRun also reads it as the line's kind (1 int, 2 float, 3 on/off,
+                                //       4 slider, 5 not selectable); in the terminating line: the selected line (low byte)
+                                //       and the previous one (the next byte)
+    int *value;                 // 0x08: what the line edits
+    int flags;                  // 0x0C: bit 0 = not selectable
 };
 
 int MC_NameToAct(char *name);

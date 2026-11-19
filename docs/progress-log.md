@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (8): main/menuRun (partial, new file src/main/menurun.cpp)
+- Done beside the wip vblankHandler unit (whose remaining functions are hardware-bound, see entry 7) so the run's time went
+  to something matchable. **Matched (1):** `menuSetPos` (first try: the position lives in the colour field of the menu's
+  terminating line, low byte and the next byte).
+- **Drafts (NONMATCHING):** `lerpColor` (160/176, same size: red/alpha/blue/green computed in that order, alpha-or folded in
+  early; only the result registers differ, rasolve finds no order), `menuRun` (231/351, 0x584 vs 0x56c). `Menu` in
+  debugrecall.h now has `value` (0x08) and `flags` (0x0C) instead of padding. `menuDraw` (2424 bytes) stays deferred.
+
 ## 2026-11-19 (7): main/vblankHandler (wip, new file src/main/vblankhandler.cpp)
 - **Matched (8):** `engineRebootIOP`, `engineGetAIStepCount`, `engineAddTask`, `engineTaskActive`, `engineRemoveTask`,
   `engineGetIOPModuleName`, `_engineCheckStack`, `usprintf(ushort *, char *, ...)`. The unit's file is named
