@@ -1293,3 +1293,78 @@ void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tange
 }
 #endif
 
+#ifdef NONMATCHING
+extern unsigned long long *glistp;
+void drawAddToList(void *list, int slot, _texture *tex, struct _drawRecord *rec, int flags);
+
+// Draft, 55/372 aligned, 0x458 vs retail's 0x5f8 (not tuned: GS packet builder, written with plain stores; retail keeps the
+// packet cursor, the two tags and the DMA tag in a stack Packet like drawPS and stores strictly in source order). Queues the lines of lineBuffer as one GS
+// packet: a header (alpha/prim state), then for each line that is in front of the camera and inside the view a pair of
+// flat-shaded vertices (colour, then xyz packed in 12.4) at each end, widened by the line's width along the camera's z axis
+// as seen from the view matrix; then the sizes of the GIF and VIF tags and the DMA tag are patched and the packet is added
+// to draw list 3.
+void drawLines()
+{
+    if (nmLines == 0)
+        return;
+    unsigned *tag = (unsigned *)glistp;
+    tag[2] = 0x11000000;
+    unsigned char *p = (unsigned char *)(tag + 3);
+    while (((int)p & 0xF) != 0xC)
+        *p++ = 0;
+    unsigned long long *gif = (unsigned long long *)(p + 4);
+    gif[0] = (unsigned long long)0x1064C000 << 32 | 0x8000;
+    gif[1] = 0xE;
+    ((unsigned long long *)(p + 0x14))[0] = 0;
+    ((unsigned long long *)(p + 0x14))[1] = 0x3F;
+    ((unsigned long long *)(p + 0x24))[0] = 0x71001;
+    ((unsigned long long *)(p + 0x24))[1] = 0x47;
+    ((unsigned long long *)(p + 0x34))[0] = 0x48;
+    ((unsigned long long *)(p + 0x34))[1] = 0x42;
+    *(unsigned long long *)p = 0x50000000;
+    unsigned long long *w = (unsigned long long *)(p + 0x44);
+    for (int n = 0; n < nmLines; n++) {
+        ParticleLine *l = &lineBuffer[n];
+        Point3 a(l->from.x - worldCameraMatrix.m[2] * l->width, l->from.y - worldCameraMatrix.m[5] * l->width,
+                 l->from.z - worldCameraMatrix.m[8] * l->width);
+        float wa = matTransform(&a, &worldViewMatrix, &a) + l->width;
+        if (wa < 20.0f || wa * 1400.0f < fabsf(a.x) || wa * 1000.0f < fabsf(a.y))
+            continue;
+        float ia = 1.0f / wa;
+        a.x *= ia;
+        a.y *= ia;
+        a.z *= ia;
+        Point3 b(l->to.x - worldCameraMatrix.m[2] * l->width, l->to.y - worldCameraMatrix.m[5] * l->width,
+                 l->to.z - worldCameraMatrix.m[8] * l->width);
+        float wb = matTransform(&b, &worldViewMatrix, &b) + l->width;
+        if (wb < 20.0f || wb * 1400.0f < fabsf(b.x) || wb * 1000.0f < fabsf(b.y))
+            continue;
+        float ib = 1.0f / wb;
+        b.x *= ib;
+        b.y *= ib;
+        b.z *= ib;
+        w[1] = 1;
+        ((unsigned *)w)[0] = *(unsigned *)l->fromColor;
+        w[3] = 5;
+        w[2] = (unsigned long long)(int)(a.y * 16.0f) << 32 | ((int)(a.y * 16.0f) + 0x8000) << 16 |
+               ((int)(a.x * 16.0f) + 0x8000);
+        w[5] = 1;
+        ((unsigned *)(w + 4))[0] = *(unsigned *)l->toColor;
+        w[7] = 5;
+        w[6] = (unsigned long long)(int)(b.y * 16.0f) << 32 | ((int)(b.y * 16.0f) + 0x8000) << 16 |
+               ((int)(b.x * 16.0f) + 0x8000);
+        w += 8;
+    }
+    *gif |= (((char *)w - (char *)gif) >> 3) - 2 >> 1;
+    *(unsigned *)p |= ((char *)w - (char *)p - 4) >> 4;
+    unsigned char *e = (unsigned char *)w;
+    while ((int)e & 0xF)
+        *e++ = 0;
+    unsigned long long *list = glistp;
+    *list = (((char *)e - (char *)list) >> 3) - 2 >> 1 | 0x10000000;
+    glistp = (unsigned long long *)e;
+    drawAddToList(list, 3, 0, 0, 0);
+    nmLines = 0;
+}
+#endif
+
