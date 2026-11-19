@@ -181,6 +181,40 @@ int VIBBox::Intersects(const VISphere &s) const
 }
 #endif
 
+// The box of the eight transformed corners: the first sets both corners of `out`, the others grow them (min.s / max.s).
+// One VIVect3 `v` holds each corner in turn.
+int VIBBox::Transform(const VIMatrix44 &m, VIBBox &out) const
+{
+    VIVect3 v;
+    VIVect3 p;
+    v[0] = min[0]; v[1] = min[1]; v[2] = min[2];
+    m.Mul(v, p);
+    out.min = p;
+    out.max = p;
+    v[0] = max[0]; v[1] = min[1]; v[2] = min[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    v[0] = max[0]; v[1] = min[1]; v[2] = max[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    v[0] = min[0]; v[1] = min[1]; v[2] = max[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    v[0] = min[0]; v[1] = max[1]; v[2] = min[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    v[0] = max[0]; v[1] = max[1]; v[2] = min[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    v[0] = max[0]; v[1] = max[1]; v[2] = max[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    v[0] = min[0]; v[1] = max[1]; v[2] = max[2];
+    m.Mul(v, p);
+    out.min.Min(p); out.max.Max(p);
+    return 0;
+}
+
 // The eight corners through the matrix, one VIVect4 reused for each: set its x, y, z (w = 1), multiply by the matrix, take
 // the result back into it and store its three components. Reading the box through operator[] (not .x/.y/.z) is what makes
 // retail's spilled `this + 12/16/20` addresses.

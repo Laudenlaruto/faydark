@@ -214,6 +214,7 @@ public:
     void Add(const VIMatrix44 &a, const VIMatrix44 &b);
     void Add(const VIMatrix44 &a, float f);
     void Mul(const VIMatrix44 &a, float f);
+    void Mul(const VIVect3 &v, VIVect3 &out) const;    // v transformed as a point
     void BlendAccum(const VIVect4 &v, float f, VIVect4 &out) const;
     void BlendAccum(const VIVect3 &v, float f, VIVect4 &out) const;
     void Rotate(const VIQuat &q);
@@ -292,7 +293,7 @@ public:
     int StoreOutward(VIPlane *planes) const;
     int StoreInward(VIPlane *planes) const;
     int Transform(const VIMatrix44 &m, VIVect3 *corners) const;
-    void Transform(const VIMatrix44 &m, VIBBox &out) const;
+    int Transform(const VIMatrix44 &m, VIBBox &out) const;
     VIVect3 Size() const;
     VIVect3 Center() const;
     float DistanceSquared(const VIVect3 &p) const;
