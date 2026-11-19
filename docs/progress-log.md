@@ -25,6 +25,26 @@ Newest first. One entry per working session / scheduled run.
   `ParticleDesc` with a pointer member also triggers it (alignment 4), so its `self` pointer (0x18) is read by cast.
   (3) In `tools/match.py` output the header's first size is ours and the second retail's, whichever column is which:
   read the frame line (`addiu sp`) of each column against `tools/show.py` before drawing conclusions.
+- **Second half of the run, ParticleDef and engine near misses (13 more exact matches):** P_OpenParticleSystem,
+  P_SetParticleSystemMatrix, P_SetTrailColor, P_HideTrail, P_ExtendTrail, P_ExtendSwoosh, P_MoveLightning, P_StartLightning,
+  P_FaceSprite (new draft, matched at once), VIFrustum::CalcPlanes, VIFrustum::Cull(VIBBox, VIMatrix44) (VIFrustum is
+  `done`) and the three Transforms above. Lessons:
+  (1) **the "handle-copy quirk" is `unsigned char slot = id; T *p; if (arr[slot].id == id) { p = &arr[slot]; ... }`**: test the
+  handle through the array element and take the slot pointer *inside* the `if` (farm result for P_ExtendTrail); it fixed
+  every multi-store trail/bolt/system function at once. (2) With a run of byte stores the emission order is [last, then the
+  others in source order]: write them so the one retail emits first comes last (P_SetTrailColor: r, g, b, a;
+  P_HideTrail: head, tail, age; P_FaceSprite: the 16-bit field last). (3) A cap kept in a register in retail
+  (`li v1,5; slt v0,v1,s2; movn`) is a named local (`int maxDepth = 5; if (depth > maxDepth) depth = maxDepth;`);
+  the literal gives `slti 6` + `movz`. (4) VIFrustum::CalcPlanes: copy each corner with `v[i].Set(vertex[k].x, ...)`
+  instead of `v[i] = vertex[k]`: the by-reference copy takes the vertex address and GCC keeps eight of them in saved
+  registers. (5) `c[j][0] * pl->n[0] + ...` (operator[]) instead of `.x` made Cull walk the corners with one pointer. (6)
+  updatePS: `&ps->lists[i][j]` instead of a walked pointer. (7) `e1 = b; e1 -= a;` (not `e1 = b - a`) gives
+  VIPlane::operator()'s 80-byte frame (the temporary of `b - a` costs 16 bytes).
+  P_UpdateParticleType moved to isolated.cpp: its 0x40-byte block copy made cc1plus ICE (reload/final) depending on the text
+  of particledef.cpp before it (an edit to P_OpenParticleSystem triggered it).
+- Open: P_StartTrail (retail addresses everything off `&trails[i].id`: small displacements from a pointer 0x400 into the
+  slot, so the original `Trail` is probably a point ring followed by a header sub-struct `hdr`); updatePS (descList + 8
+  base), setParticleDef (assert reads `$ra`), P_AddParticle, drawFractalLine.
 - Not attempted this run (all 1000+ bytes: GS packet builders and float splines): drawSingleParticles, P_GetSplineTrailPos,
   P_SplineTrail, drawLines, drawPS; ParticleDef stays `wip`. VIBBox/VIBRect marked `partial` (all functions attempted; the
   nonmatching ones are the DistanceSquared/Intersect/Scale/CullIntersect/Intersects(sphere) near misses).

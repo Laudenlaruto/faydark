@@ -541,6 +541,22 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - **`Point3 *pa = &at; pa->x = ...; at.y = ...; at.z = ...`** (run 10) fixed worldFindClosestDoor outright (72 -> 77/108
   identical, same size); the same idiom for worldCanPass's `dir` and `move` brings its size close but costs alignment.
 
+## More matching notes (run 36, ParticleDef and engine)
+
+- **Handle lookups** (`P_SetTrailColor`, `P_HideTrail`, `P_ExtendTrail`, `P_MoveLightning`, `P_OpenParticleSystem`...): `unsigned char
+  slot = id; T *p; if (arr[slot].id == id) { p = &arr[slot]; ... }`. Testing through the array element and taking the pointer
+  inside the `if` gives retail's copy of the handle (`move a2,a0`) and of the slot pointer.
+- **A constant held in a register by retail** (`li v1,5; slt v0,v1,s2; movn s2,v1,v0`): a named local (`int maxDepth = 5;`), not the
+  literal (`slti 6` + `movz`).
+- **Byte-store runs are emitted [last, rest in order]**: to get retail's order, put the field it emits first at the end of the source.
+- **Engine vectors**: read box/vector components through `operator[]` (`max[0]`) rather than `.x`: retail then spills `this + 12/16/20`
+  and walks arrays with one pointer (VIBBox::Transform, VIFrustum::Cull). Reuse one local (`VIVect4 v; v = v * m;`) rather
+  than building a `VIVect3(...)` temporary per call (8 extra frame slots). Copy through `Set(a.x, a.y, a.z)` when retail
+  reads straight off `this` (VIFrustum::CalcPlanes); `e1 = b; e1 -= a;` rather than `e1 = b - a` (a temporary).
+- `tools/match.py`: the left column is retail; in the header line the first size is ours, the second retail's.
+- cc1plus can ICE (`reload_cse_simplify_operands`, `final_scan_insn`) on a 0x40-byte block copy (`descList[i] = *(ParticleDesc *)...`)
+  depending on the text before it; such a function goes to isolated.cpp (`tools/fragile.py` shows nothing, the compile just fails).
+
 ## Float constants are literals
 
 A float the assembler puts in the literal pool (.lit4/.lit8, 0x47FA00..0x48319C; `lwc1 $fN,-x(gp)` or `lui`/`lwc1`)
