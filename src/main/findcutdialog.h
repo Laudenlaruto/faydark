@@ -1,6 +1,7 @@
 // The cutscene player (unit main/findCutDialog).
 #ifndef FINDCUTDIALOG_H
 #define FINDCUTDIALOG_H
+#include "creature.h"
 
 // A cutscene animation file loaded for the scene (two of them): its memory block and size.
 struct CutAnim {
@@ -34,8 +35,8 @@ extern _cutscene *cutCurrentScene;
 extern char cutInit;
 extern char cutPlayMode;
 extern char hudNoDraw;
-extern int cutTime;
-extern int dialogActor;
+extern float cutTime;
+extern Creature *dialogActor;       // the actor whose animation follows the dialog's sound
 extern int displayActionPos;
 extern int displayCutPos;
 extern int displayFrame;
@@ -52,5 +53,26 @@ void coreStartLoading(void);
 void gameNetKick(int a);
 void engineAddTask(void (*task)(void), int priority, char *name, int flags);
 void cutStartScene(_cutscene *scene, char *name);
+
+// One step of a scene's action list (0x14 bytes).
+struct Action {
+    float time;                 // 0x00: when it runs
+    int type;                   // 0x04: 0x3FF9D = wait for the other players
+    int args[3];                // 0x08
+};
+
+// A scene actor (0x2C bytes).
+struct CutActor {
+    GameObject *object;         // 0x00
+    int pad[10];
+};
+
+extern CutActor *actor;
+extern Action *action;
+extern int nmActors;
+extern int nmActions;
+extern int cutMsgHandler;
+void executeAction(Action *a);
+float advanceFrame(float time);
 
 #endif

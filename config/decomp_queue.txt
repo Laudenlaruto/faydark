@@ -17,7 +17,7 @@ partial main/evalHermite3D                      71   18752
 partial main/quaternionToMatrix                    12    5944
 partial main/SkillDiseaseWeapons                   16    2504
 partial main/drawAddToList                      10    4192
-todo  main/static_initialization_and_destruction_0    2      40
+todo  main/static_initialization_and_destruction_0  2      40
 partial main/AnimationState                      42   17816
 partial main/textRemoveText                        5    1440
 partial main/padInit                              12    3800
@@ -27,7 +27,7 @@ partial main/fontStringSize                      24    6944
 partial main/worldInitWorld                      71   38872
 partial main/debugRecall                         12    8808
 partial main/ParticleDef                         57   31296
-todo  main/findCutDialog                         20   27208
+wip   main/findCutDialog                        20   27208
 todo  main/vblankHandler                         43   14136
 todo  main/menuRun                                4    4632
 done  main/paramRunning                           1       8

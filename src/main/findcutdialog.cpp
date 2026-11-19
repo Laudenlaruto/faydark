@@ -2,6 +2,7 @@
 #include "resource.h"
 #include "findcutdialog.h"
 #include "net.h"            // gameCam
+#include "world.h"          // worldPlotRouteProcess
 
 extern char cutSceneName[];
 extern unsigned int nmDialogNodes;      // how many dialog nodes the scene's .dbin holds
@@ -54,6 +55,81 @@ void cutClear(void)
     }
     thereIsACutPlayer = 0;
 }
+
+extern const float D_00480188;          // the animation's time unit
+extern const float D_0048018C;          // seconds per sample of the dialog stream
+extern const float D_00480190;          // how far the animation may drift from the sound
+extern const float D_00480194;          // the sound's start offset
+extern const float D_00480198;          // length of a frame
+extern const float D_0048019C;          // speed-up
+extern const float D_004801A0;          // slow-down
+int soundGetStreamPlayStatus(int stream);
+int soundGetStreamAmountPlayed(int stream);
+int netSendMessage(int handle, unsigned char *buf, int len);
+int netGetNmConnectedPartners(void);
+
+#ifdef NONMATCHING
+// 176/191 aligned, 0xc bytes short: retail compares the partner count against the register holding 1 (slt, not slti), keeps
+// the correction branches without a filled delay slot, and loads the sound/animation constants in another order.
+// Runs one frame of the scene: the actors' msg_run, the route plotter, then every action due by `time`. Waits for the other
+// players on a sync action (the time steps back one frame), and keeps the dialog actor's animation in step with the sound.
+// Returns the time to go on with.
+float advanceFrame(float time)
+{
+    static int lastAmountPlayed;
+    static float correction = 0.0f;
+    for (int i = 0; i < nmActors; i++) {
+        eRandState = displayFrame + i;
+        if (actor[i].object)
+            actor[i].object->msg_run();
+    }
+    worldPlotRouteProcess(1);
+    displayFrame++;
+    while (displayActionPos < nmActions && action[displayActionPos].time <= time) {
+        Action *a = &action[displayActionPos++];
+        if (!cutSkipMode && a->type == 0x3FF9D && cutPlayMode) {
+            if (!netWeSentReady && !soundGetStreamPlayStatus(2)) {
+                netWeSentReady = 1;
+                netSendMessage(cutMsgHandler, 0, 0);
+            }
+            int partners = netGetNmConnectedPartners();
+            if (netNmReady < (partners >= 1 ? partners : 1)) {
+                displayFrame--;
+                displayActionPos--;
+                time = displayFrame * D_00480198;
+                cutTime -= D_00480198;
+                break;
+            }
+            netWeSentReady = 0;
+            netNmReady = 0;
+        }
+        executeAction(a);
+    }
+    if (dialogActor) {
+        AnimationState *anim = &dialogActor->animation;
+        int c = animFindComponentWithFlags(anim, 0x20);
+        if (c >= 0) {
+            int played = soundGetStreamAmountPlayed(2);
+            if (played != lastAmountPlayed) {
+                float sound = (played - 0x400) * D_0048018C;
+                float pos = anim->slots[c].f18 * D_00480188 - D_00480194;
+                lastAmountPlayed = played;
+                if (fabsf(sound - pos) < D_00480190)
+                    correction = 0.0f;
+                else if (pos < sound)
+                    correction = D_0048019C;
+                else
+                    correction = D_004801A0;
+            }
+            if (correction != 0.0f) {
+                for (int i = 0; i < anim->count; i++)
+                    anim->slots[i].f18 += correction;
+            }
+        }
+    }
+    return time;
+}
+#endif
 
 #ifdef NONMATCHING
 // 74/80 aligned, 8 bytes short: retail loads only the first frustum argument (50.0f) before the `frontEndRunning` test, the
