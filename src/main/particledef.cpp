@@ -708,6 +708,49 @@ void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int 
 
 #endif
 
+#ifdef NONMATCHING
+// 84/268 aligned, 0x440 vs retail's 0x418. Retail builds each cross product in a temporary Point3 (sp+0x60, sp+0x80) and copies
+// it by value into the basis vector, normalises it in place through a pointer (x) and the frame (y, z), and passes the unit
+// vector to the second cross product as a by-value copy; ours folds the temporaries. Fills a trail with a circle of `radius` around `center`, in the plane
+// perpendicular to `axis`, in `steps` steps (at most 120): the two in-plane directions come from crossing the axis with the
+// x axis (the z axis when the axis is the x axis), the point of each step is center + u cos + v sin.
+void P_CircleTrail(int id, Point3 center, Point3 axis, float radius, int steps)
+{
+    if (id) {
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
+        if (t->id == id) {
+            t->head = 0;
+            Point3 ref(1.0f, 0.0f, 0.0f);
+            if (steps > 120)
+                steps = 120;
+            t->tail = 0;
+            t->age = 0;
+            float dx = axis.x - ref.x;
+            if (dx * dx + axis.y * axis.y + axis.z * axis.z < 0.001f)
+                ref = Point3(0.0f, 0.0f, 1.0f);
+            int step = 0xFFFF / steps;
+            Point3 u(axis.y * ref.z - axis.z * ref.y, axis.z * ref.x - axis.x * ref.z, axis.x * ref.y - axis.y * ref.x);
+            float inv = 1.0f / __builtin_sqrtf(u.x * u.x + u.y * u.y + u.z * u.z);
+            u = u * inv;
+            Point3 v(u.y * axis.z - u.z * axis.y, u.z * axis.x - u.x * axis.z, u.x * axis.y - u.y * axis.x);
+            inv = 1.0f / __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+            v = v * inv;
+            u = u * radius;
+            v = v * radius;
+            short angle = 0;
+            for (int n = 0; n < steps; n++) {
+                Point3 a = center + u * icos(angle);
+                Point3 p = a + v * isin(angle);
+                P_ExtendTrail(t->id, p);
+                angle += step;
+                t->age++;
+            }
+        }
+    }
+}
+#endif
+
 // Frees a trail.
 void P_DeleteTrail(int id)
 {
