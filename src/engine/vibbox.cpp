@@ -166,9 +166,9 @@ float VIBBox::DistanceSquared(const VIVect3 &p) const
     t = min[0] - p[0]; d[0] = d[0] < t ? t : d[0];
     t = min[1] - p[1]; d[1] = d[1] < t ? t : d[1];
     t = min[2] - p[2]; d[2] = d[2] < t ? t : d[2];
-    t = p[0] - max.x; d[0] = d[0] < t ? t : d[0];
-    t = p[1] - max.y; d[1] = d[1] < t ? t : d[1];
-    t = p[2] - max.z; d[2] = d[2] < t ? t : d[2];
+    t = p[0] - max[0]; d[0] = d[0] < t ? t : d[0];
+    t = p[1] - max[1]; d[1] = d[1] < t ? t : d[1];
+    t = p[2] - max[2]; d[2] = d[2] < t ? t : d[2];
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 #endif
