@@ -139,7 +139,8 @@ struct Bolt {
     char pad72F;
     int id;                     // 0x730
 };
-extern Bolt bolt[20];void P_DeleteTrail(int id);
+extern Bolt bolt[20];short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
+void P_DeleteTrail(int id);
 void P_ExtendTrail(int id, Point3 p);
 void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width);
 extern int descListMark[32];                // -1 marks a free descriptor

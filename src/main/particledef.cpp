@@ -464,9 +464,6 @@ void startFractalLine(Bolt *b, float amp, int depth)
 extern int drawFrameNm;
 extern char netTrueStep;
 
-#ifdef NONMATCHING
-// 159/168 aligned, same size (0x2ac). Left: the cap of `depth` at 5 (retail loads 5 into a register and compares with slt,
-// then sign-extends for the call; `depth > 5 ? 5 : depth` gives `slti 6` plus movz) and a register name for the constant 1.
 // Starts a lightning bolt between two points: a free bolt slot, two
 // trails (colour `color`, packed r, g, b, a) both given the start point, a fractal line `depth` (at most 5) levels deep,
 // and a handle (slot plus sequence number). Returns 0 when there is no slot or no trail left.
@@ -503,7 +500,9 @@ int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, fl
     b->to = to;
     b->jitter = jitter;
     b->amp = amp;
-    depth = depth > 5 ? 5 : depth;
+    int maxDepth = 5;
+    if (depth > maxDepth)
+        depth = maxDepth;
     b->depth = depth;
     linePos = 0;
     startFractalLine(b, amp, b->depth);
@@ -515,7 +514,6 @@ int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, fl
     b->id = i | (trailSequenceNm++ << 8);
     return b->id;
 }
-#endif
 
 #ifdef NONMATCHING
 // 88/138 aligned, 0x228 vs retail's 0x21c: the calls, the trail choice and the three-random sequence are retail's (one
@@ -696,8 +694,8 @@ void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
 void quatTransform(Point3 *out, Quat *q, Point3 *v);
 
 #ifdef NONMATCHING
-// 123/133 aligned, same size. Left: the cap of `steps` at 60 (retail loads 60 into a register and compares with `slt`;
-// we emit `slti 61`, and the two stores around it come out in another order).
+// 130/133 aligned, same size: the cap of `steps` is a named local (`int maxSteps = 60`), which keeps the constant in a
+// register and compares with `slt` like retail (a literal gave `slti 61`). Left: `t->age++` uses v1 in retail, v0 here.
 
 // Fills a swoosh trail with a sweep: two points `a` and `b` (relative to `center`) are turned about `axis` a little further
 // at each of `steps` steps (at least 60), a pair of swoosh points being added at each.
@@ -708,7 +706,8 @@ void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int 
         Trail *t;
         if (trails[slot].id == id) {
             t = &trails[slot];
-            steps = steps < 60 ? steps : 60;
+            int maxSteps = 60;
+            steps = steps < maxSteps ? steps : maxSteps;
             t->head = 0;
             t->tail = 0;
             Quat q;
