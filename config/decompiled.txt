@@ -3658,3 +3658,4 @@ __tf9Savepoint                                   src/main/gameobject.cpp
 __tf9WaveMaker                                   src/main/gameobject.cpp
 __tf9WorldPart                                   src/main/gameobject.cpp
 __tf9dustCloud                                   src/main/gameobject.cpp
+Rotate__10VIMatrix44RC6VIQuat                 src/engine/vimatrix44.cpp

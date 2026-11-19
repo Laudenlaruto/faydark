@@ -417,7 +417,9 @@ void VIMatrix44::UnitRotate(const VIQuat &q)
     row[2][0] = xz + wy;          row[2][1] = yz - wx;          row[2][2] = 1.0f - (xx + yy); row[2][3] = 0.0f;
     row[3][0] = 0.0f;             row[3][1] = 0.0f;             row[3][2] = 0.0f;             row[3][3] = 1.0f;
 }
+#endif
 
+// Matched by the permuter farm (1 changed line from the draft).
 // The rotation of any quaternion (scaled by 2 / its squared norm).
 void VIMatrix44::Rotate(const VIQuat &q)
 {
@@ -429,10 +431,9 @@ void VIMatrix44::Rotate(const VIQuat &q)
 
     row[0][0] = 1.0f - (yy + zz); row[0][1] = xy + wz;          row[0][2] = xz - wy;          row[0][3] = 0.0f;
     row[1][0] = xy - wz;          row[1][1] = 1.0f - (xx + zz); row[1][2] = yz + wx;          row[1][3] = 0.0f;
-    row[2][0] = xz + wy;          row[2][1] = yz - wx;          row[2][2] = 1.0f - (xx + yy); row[2][3] = 0.0f;
+    row[2][1] = yz - wx;          row[2][2] = 1.0f - (xx + yy); row[2][3] = 0.0f;             row[2][0] = xz + wy;
     row[3][0] = 0.0f;             row[3][1] = 0.0f;             row[3][2] = 0.0f;             row[3][3] = 1.0f;
 }
-#endif
 
 #ifdef NONMATCHING
 // VU0 macro code in retail (lqc2, vmulx, vadd, sqc2: a row times a scalar added into a quadword, through inline

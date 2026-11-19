@@ -1900,7 +1900,7 @@ segments:
       - [0x41DA88, cpp, decomp/infblock_962]  # decompiled, see config/decompiled.txt
       - [0x41E980, asm, srs/VIClipStack]  # 15 funcs
       - [0x41FF18, cpp, decomp/vimatrix44_963]  # decompiled, see config/decompiled.txt
-      - [0x420080, asm, srs/VIMatrix44]  # 2 funcs
+      - [0x420170, asm, srs/VIMatrix44]  # 1 funcs
       - [0x420230, cpp, decomp/vimatrix44_964]  # decompiled, see config/decompiled.txt
       - [0x4205C8, asm, srs/VIMatrix44_2]  # 2 funcs
       - [0x4207E8, cpp, decomp/vimatrix44_965]  # decompiled, see config/decompiled.txt
