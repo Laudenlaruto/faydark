@@ -17,21 +17,20 @@ void initParticleSystems(void)
     psSequenceNm = 1;
 }
 
-#ifdef NONMATCHING
-// 11/18 aligned: retail stores the pointer under a branch-likely (`beql id; sw a2,currentPS`), ours reads currentPS and
-// turns the if into a conditional move (movz) after computing the address late. Tried: && form, early return,
-// recomputing &PS[...] in the assignment (worse).
-// Makes the system with this handle the current one (if it still exists).
+// Makes the system with this handle the current one (if it still exists). The handle is tested through `PS[slot]` and the
+// slot pointer is taken inside the `if` (as in the trail functions): that gives retail's copy of the handle and its
+// branch-likely store.
 void P_OpenParticleSystem(int id)
 {
     if (id) {
         unsigned char slot = id;
-        ParticleSystem *ps = &PS[slot];
-        if (ps->id == id)
-            currentPS = &PS[slot];
+        ParticleSystem *ps;
+        if (PS[slot].id == id) {
+            ps = &PS[slot];
+            currentPS = ps;
+        }
     }
 }
-#endif
 
 // Goes back to the global system when the one being closed is the system with this handle.
 void P_CloseParticleSystem(int id)
@@ -57,19 +56,18 @@ int P_CreateParticleSystem(void)
     return PS[i].id;
 }
 
-#ifdef NONMATCHING
-// 9/41 aligned, 0x9c vs retail's 0xa4: the handle-copy quirk of the trail setters (retail copies the handle into a2 and the
-// slot pointer into v0 before comparing the id), and the matrix copy goes through different registers.
 // Moves a particle system.
 void P_SetParticleSystemMatrix(int id, Matrix34 *m)
 {
     if (id) {
-        ParticleSystem *ps = &PS[(unsigned char)id];
-        if (ps->id == id)
+        unsigned char slot = id;
+        ParticleSystem *ps;
+        if (PS[slot].id == id) {
+            ps = &PS[slot];
             ps->matrix = *m;
+        }
     }
 }
-#endif
 
 // Tells the global system and every system in use that the frame counter wrapped.
 void frameNumWrapped(void)
@@ -141,9 +139,10 @@ ParticleDef::ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h,
 void P_DeleteParticleSystem(int id)
 {
     if (id) {
-        ParticleSystem *ps = &PS[(unsigned char)id];
-        ParticleBlock *free = freeBlocks;
-        if (ps->id == id) {
+        unsigned char slot = id;
+        if (PS[slot].id == id) {
+            ParticleSystem *ps = &PS[slot];
+            ParticleBlock *free = freeBlocks;
             for (int i = 0; i < 4; i++) {
                 for (int j = 0; j < 4; j++) {
                     ParticleList *l = &ps->lists[i][j];
@@ -594,21 +593,20 @@ void P_SetTrailLifetime(int id, float seconds)
     }
 }
 
-#ifdef NONMATCHING
-// 7/18 aligned, same size (0x48): the stores come out in another order (retail: a, r, g, b) and the copy of the slot pointer
-// is used for them instead of for the handle test.
-
-// Sets the color of a trail.
+// Sets the color of a trail. (Functions with several stores test the handle through `trails[slot].id` and take the slot
+// pointer inside the `if`: that gives retail's copies of the handle and the pointer; the stores are written in the order
+// that comes out as retail's, the last one being emitted first.)
 void P_SetTrailColor(int id, int r, int g, int b, int a)
 {
     if (id) {
         unsigned char slot = id;
-        Trail *t = &trails[slot];
+        Trail *t;
         if (trails[slot].id == id) {
-            t->a = a;
+            t = &trails[slot];
             t->r = r;
             t->g = g;
             t->b = b;
+            t->a = a;
         }
     }
 }
@@ -618,24 +616,24 @@ void P_HideTrail(int id)
 {
     if (id) {
         unsigned char slot = id;
-        Trail *t = &trails[slot];
+        Trail *t;
         if (trails[slot].id == id) {
-            t->age = 0;
+            t = &trails[slot];
             t->head = 0;
             t->tail = 0;
+            t->age = 0;
         }
     }
 }
 
-// 54/63 aligned, 4 bytes short: the same near miss as the setters above (retail computes the slot pointer into $a3, copies it
-// to $v0 and compares the id through the copy; the slot index sits in $a0, here $a1); everything after it is retail's.
 // Adds a point to a trail unless its ring has no room left (two free slots are kept).
 void P_ExtendTrail(int id, Point3 p)
 {
     if (id) {
         unsigned char slot = id;
-        Trail *t = &trails[slot];
+        Trail *t;
         if (trails[slot].id == id) {
+            t = &trails[slot];
             if (((t->head + 1) & 0x7F) != t->tail && ((t->head + 2) & 0x7F) != t->tail) {
                 t->points[t->head].pos[0] = (int)(p.x + p.x);
                 t->points[t->head].pos[1] = (int)(p.y + p.y);
@@ -647,16 +645,17 @@ void P_ExtendTrail(int id, Point3 p)
     }
 }
 
-// 82/107 aligned, 4 bytes short (the same slot-copy near miss as P_ExtendTrail; retail also reloads the second point's x
-// after the head update where ours converts it with the others). With `short pos[3]` in TrailPoint the position stores fold
-// their offsets into the displacement like retail's (separate x/y/z fields shared `base + 2/4/6` registers).
+// With `short pos[3]` in TrailPoint the position stores fold their offsets into the displacement like retail's (separate
+// x/y/z fields shared `base + 2/4/6` registers).
 // Adds a pair of points to a swoosh trail (flag 2): the first at `a` with the usual time stamp, the second at `b` with the
 // width of the swoosh (0..1 scaled to 255) in its time field.
 void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
 {
     if (id) {
-        Trail *t = &trails[(unsigned char)id];
-        if (t->id == id) {
+        unsigned char slot = id;
+        Trail *t;
+        if (trails[slot].id == id) {
+            t = &trails[slot];
             if (((t->head + 1) & 0x7F) != t->tail && ((t->head + 2) & 0x7F) != t->tail) {
                 t->points[t->head].pos[0] = (int)(a.x + a.x);
                 t->points[t->head].pos[1] = (int)(a.y + a.y);
@@ -675,25 +674,26 @@ void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
 
 void quatTransform(Point3 *out, Quat *q, Point3 *v);
 
-// 119/133 aligned, 8 bytes short. Checking the handle through `trails[slot].id` and taking `&trails[slot]` separately
-// gives retail's two address computations here (it made P_DeleteTrail worse, which computes one pointer and copies it).
-// Left: the cap of `steps` at 60 (retail loads 60 first and compares with slt: `slti 61` here) and the
-// scheduling of the stores around makeQuaternion.
+#ifdef NONMATCHING
+// 123/133 aligned, same size. Left: the cap of `steps` at 60 (retail loads 60 into a register and compares with `slt`;
+// we emit `slti 61`, and the two stores around it come out in another order).
 
 // Fills a swoosh trail with a sweep: two points `a` and `b` (relative to `center`) are turned about `axis` a little further
 // at each of `steps` steps (at least 60), a pair of swoosh points being added at each.
 void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int steps)
 {
     if (id) {
-        if (trails[(unsigned char)id].id == id) {
-            Trail *t = &trails[(unsigned char)id];
+        unsigned char slot = id;
+        Trail *t;
+        if (trails[slot].id == id) {
+            t = &trails[slot];
             steps = steps < 60 ? steps : 60;
             t->head = 0;
             t->tail = 0;
             Quat q;
-            makeQuaternion(&q, 0x10000 / (steps - 2), axis.x, axis.y, axis.z);
             t->age = 0;
             t->lifetime = steps;
+            makeQuaternion(&q, 0x10000 / (steps - 2), axis.x, axis.y, axis.z);
             for (int n = 0; n < steps; n++) {
                 Point3 p(a.x + center.x, a.y + center.y, a.z + center.z);
                 Point3 r(b.x + center.x, b.y + center.y, b.z + center.z);
@@ -831,17 +831,7 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
 }
 #endif
 
-// Redefines a particle type and, when the definition changed, refreshes its descriptor.
-void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
-                          float z, int i, int j, int k, void (*fn)(void *))
-{
-    ParticleDefHead save = *(ParticleDefHead *)def;
-    setParticleDef(def, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
-    if (def->f04 != -1) {
-        if (memcmp(&save, def, 0x50) != 0)
-            descList[def->f04] = *(ParticleDesc *)((char *)def + 0x10);
-    }
-}
+// P_UpdateParticleType lives in isolated.cpp (its descriptor block copy ICEs cc1plus depending on the text before it).
 
 extern char blockList[];            // one word per particle block: the link to the next
 

@@ -495,3 +495,33 @@ int netPlayerIsConnected(int i)
     NetPartner *p = &partners[i];
     return p->disconnected == 0;
 }
+
+// --- P_UpdateParticleType (main/ParticleDef). The 0x40-byte descriptor block copy makes cc1plus ICE
+// (reload_cse_simplify_operands / final_scan_insn) depending on the text before it in particledef.cpp.
+struct ParticleDef {
+    int kind;
+    int f04;
+    char pad[0x98 - 8];
+};
+struct ParticleDefHead {
+    char b[0x50];
+};
+struct ParticleDesc {
+    char b[0x40];
+};
+extern ParticleDesc descList[32];
+extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z,
+                    int i, int j, int k, void (*fn)(void *));
+
+// Redefines a particle type and, when the definition changed, refreshes its descriptor.
+void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
+                          float z, int i, int j, int k, void (*fn)(void *))
+{
+    ParticleDefHead save = *(ParticleDefHead *)def;
+    setParticleDef(def, a, b, c, d, e, f, g, h, x, y, z, i, j, k, fn);
+    if (def->f04 != -1) {
+        if (memcmp(&save, def, 0x50) != 0)
+            descList[def->f04] = *(ParticleDesc *)((char *)def + 0x10);
+    }
+}

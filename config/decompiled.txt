@@ -1308,6 +1308,12 @@ startFractalLine__FP4Boltfi src/main/particledef.cpp
 P_SetTrailWidth__Fii src/main/particledef.cpp
 P_SetTrailLifetime__Fif src/main/particledef.cpp
 P_DeleteTrail__Fi src/main/particledef.cpp
+P_OpenParticleSystem__Fi src/main/particledef.cpp
+P_SetParticleSystemMatrix__FiP8Matrix34 src/main/particledef.cpp
+P_SetTrailColor__Fiiiii src/main/particledef.cpp
+P_HideTrail__Fi src/main/particledef.cpp
+P_ExtendTrail__FiG6Point3 src/main/particledef.cpp
+P_ExtendSwoosh__FiG6Point3T1f src/main/particledef.cpp
 endLightning__FPv src/main/particledef.cpp
 P_CreateParticleSystem__Fv src/main/particledef.cpp
 frameNumWrapped__Fv src/main/particledef.cpp
@@ -1316,7 +1322,7 @@ P_Line__FG6Point3T0UcUcUcUcUcUcUcUcf src/main/particledef.cpp
 __eq__19ParticleEmitterDataRC19ParticleEmitterData src/main/particledef.cpp
 __11ParticleDef src/main/particledef.cpp
 __11ParticleDefiiiiiiiifffiiiPFPv_v src/main/particledef.cpp
-P_UpdateParticleType__FP11ParticleDefiiiiiiiifffiiiPFPv_v src/main/particledef.cpp
+P_UpdateParticleType__FP11ParticleDefiiiiiiiifffiiiPFPv_v src/main/isolated.cpp
 modelSetScissor__Fiiii src/main/model.cpp
 worldWorldToScreen__FP6Point3T0 src/main/worldinitworld.cpp
 getDynamicLightNumber__FP13PolysetHeader src/main/worldinitworld.cpp
