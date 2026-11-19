@@ -16,6 +16,7 @@ extern char animationLoading;
 extern char thereIsACutPlayer;
 extern int engineScissory1;
 extern int engineScissory2;
+extern int engineScreenSlide;
 extern const float D_004801C8;
 
 void cutRunFrameTask(void);
@@ -66,14 +67,22 @@ void cutStartScene(_cutscene *scene, char *name);
 // One step of a scene's action list (0x14 bytes).
 struct Action {
     float time;                 // 0x00: when it runs
-    int type;                   // 0x04: 0x3FF9D = wait for the other players
+    union {
+        int type;               // 0x04: 0x3FF9D = wait for the other players
+        struct {
+            short id;           // 0x04: -99 = start of a dialog line (sub 0) or the wait for the other players (sub 3)
+            short sub;          // 0x06
+        };
+    };
     int args[3];                // 0x08
 };
 
 // A scene actor (0x2C bytes).
 struct CutActor {
     GameObject *object;         // 0x00
-    int pad[10];
+    int pad04;
+    char name[0x23];            // 0x08: "Player" for the actors standing in for the players
+    char created;               // 0x2B: the scene made the object (it is deleted at the end), else it is only released
 };
 
 extern CutActor *actor;

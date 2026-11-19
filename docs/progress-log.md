@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (6): main/findCutDialog (now partial)
+- Build matched retail at start and end; every `build/candidates/matched` entry was already integrated. The first queue entry
+  (`static_initialization_and_destruction_0`) only holds deferred functions and stays `todo`.
+- **No new exact matches.** New NONMATCHING drafts in `findcutdialog.cpp`: `advanceFrame` (176/191, 0xc bytes short: retail
+  compares the partner count with the register holding 1, and fills the delay slots of the correction branches differently),
+  `cutRunFrame` (295/298, same size: one delay slot after the skip loop), `cutDrawFrame` (269/349, 0x598 vs 0x57c: retail
+  walks the action list through a pointer; the pointer spellings I tried came out worse), `cutStop` (222/306: retail keeps a
+  loop counter on the stack and has three Point3 temporaries). Every function of the unit is now attempted.
+- Declarations added to `findcutdialog.h`: `Action` (id/sub overlay the type word), `CutActor`, `DlgDirEntry`, the cutscene
+  globals; `cutTime` is a float, `dialogActor` a `Creature *`. `static float correction = 0.0f` is what puts retail's
+  `correction.1087` in .sdata (an initialised zero), `lastAmountPlayed` stays in .sbss.
+- `executeAction` (2484), `setCamera` (14908) and `cutInitScene` (3696) stay deferred.
+
 ## 2026-11-19 (5): main/debugRecall (now partial)
 - **Matched (1):** `colorLevelNames` (upstream's `volatile` name field was the hint that retail re-reads `menu->name`): an
   *indexed* loop (`for (int i = 0; menu[i].name; i++)`, colour stored as `0` then `6`) gives the second load and the movn.

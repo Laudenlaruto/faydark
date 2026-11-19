@@ -151,6 +151,193 @@ void matIdent(Matrix34 *m);
 void matRot(Matrix34 *m, int axis, short angle);
 extern struct pad pad[4];       // the variable hides the type name
 
+extern const char D_004843C0[];         // "Player"
+extern const float D_004801CC;
+void soundClearStreamQue(int stream);
+void objectCancelAllAlwaysDraw(void);
+void unremoveMonster(GameObject *o);
+void animRemoveNonpermanentAnimations(AnimationState *a);
+
+#ifdef NONMATCHING
+// Draft. Ends a scene: puts the players where the scene's player actors stand (the others are moved to a free spot round
+// them), deletes the objects the scene made and releases the others, and gives the camera, light and monsters back.
+void cutStop(void)
+{
+    soundResetStream(2);
+    if (!(soundGetStreamPlayStatus(0) & 0x100)) {
+        if (soundGetStreamPlayStatus(0) & 0x80)
+            soundResetStream(0);
+        else
+            soundClearStreamQue(0);
+    }
+    engineScissory2 = 0x1BF;
+    cutMode = 0;
+    thereIsACutPlayer = 0;
+    cutSkipMode = 0;
+    engineScissory1 = 0;
+    engineRemoveTask(cutRunFrameTask);
+    engineRemoveTask(cutDrawFrame);
+    objectCancelAllAlwaysDraw();
+    for (int i = 0; i < nmActors; i++) {
+        if (!strcmp(actor[i].name, D_004843C0)) {
+            if (actor[i].object && player[0].creature && player[0].hp > 0) {
+                player[0].creature->pos = actor[i].object->pos;
+                player[0].creature->heading = actor[i].object->heading;
+                objectUpdateInGrid(player[0].creature);
+            }
+            for (int p = 1; p < nmPlayers; p++) {
+                if (actor[i].object && player[p].creature && player[p].hp > 0) {
+                    player[p].creature->pos = actor[i].object->pos;
+                    Point3 spot = objectFindEmptySpot(actor[i].object->pos, 0x24, 0xE, 0);
+                    player[p].creature->pos = spot;
+                    player[p].creature->heading = actor[i].object->heading + 0x1F40 * p;
+                    Point3 at = player[p].creature->pos;
+                    player[p].creature->pos.z = worldFindHeight(world, at, 12.0f);
+                    objectUpdateInGrid(player[p].creature);
+                }
+            }
+        }
+        if (actor[i].created) {
+            delete actor[i].object;
+        } else if (actor[i].object) {
+            int old = actor[i].object->flags;
+            actor[i].object->flags &= 0xFFF77FFF;
+            if (old & 0x20)
+                ((Creature *)actor[i].object)->processing &= 0xFE;
+        }
+    }
+    if (!frontEndRunning) {
+        for (int p = 0; p < nmPlayers; p++) {
+            if (player[p].creature && player[p].hp > 0)
+                animRemoveNonpermanentAnimations(&player[p].creature->animation);
+        }
+    }
+    worldSetFarClip(1800.0f);
+    worldSetFrustum(50.0f, D_004801CC, 80.0f, 1.0f);
+    lightGlobalCharLightScale(1.0f);
+    if (flags & 8)
+        objectIterateRunLists(unremoveMonster);
+    else
+        creature::wakeMonsters();
+    if (flags & 0x10)
+        engineScreenSlide = 0;
+    for (int i = 0; i < 2; i++) {
+        if (anim_00790F60[i].data) {
+            if (animationLoading) {
+                animationLoading = 0;
+                cdWait();
+            }
+            memFree(anim_00790F60[i].data);
+            anim_00790F60[i].data = 0;
+            anim_00790F60[i].size = 0;
+        }
+    }
+    if (dialogActor) {
+        dialogActor->flags64 &= 0xFFFFFFFFEFFFFFFFLL;
+        dialogActor = 0;
+    }
+}
+#endif
+
+struct Font;
+extern Font *smallFont;
+extern int subtitlesOn;
+extern int displayTextDisable;
+extern char levelName[];
+extern const char D_00463F50[];         // "actintro"
+extern const float D_004801A4;
+extern const float D_004801A8;
+void fontStart(Font *font, int a, unsigned int color, int b);
+void fontEnd(void);
+void fontScissor(int x1, int y1, int x2, int y2);
+int fontPrintWrapCenteredu(int cx, int y, unsigned short *text, int maxWidth, int clipTop, int clipBottom, int lineHeight);
+void hudLetterBox(void);
+void resetScissor(void);
+
+#ifdef NONMATCHING
+// Draft, 173/342 aligned, 0x598 vs retail's 0x57c: retail walks the action list through a pointer bumped by 0x14 (the
+// pointer-walk spellings tried came out worse) and keeps displayActionPos in a2 and the line count in t0 over the calls.
+// Draws a scene's frame: the letterbox scissor, the subtitle of the current dialog line (in the intro scene, the text
+// scrolls up as the voice goes; otherwise a line too long for the box slides up while the next line is due), the black bars.
+void cutDrawFrame(void)
+{
+    unsigned short *line;
+    if (!coreLoadingScreenRunning) {
+    if (!frontEndRunning) {
+        engineScissory1 = 0x3A - engineScreenSlide;
+        engineScissory2 = 0x185 - engineScreenSlide;
+    }
+    resetScissor();
+    if (cutInit) {
+    if (displayFrame >= 2 && musicSize > 40000 && !strcmp(D_00463F50, &levelName[0x51])) {
+        if (dialogPacket && displayDialogPos > 0 && displayDialogPos - 1 < (int)nmDialogNodes) {
+            fontStart(smallFont, 5, 0x805A6E83, -1);
+            line = textGetString(dialogPacket + displayDialogPos * 0x448 - 0x427);
+            float speed = (fontPrintWrapCenteredu(0x140, 0x1D9 - (displayFrame >> 1), line, 0x26C, -100, -100, 0x21) * 0x357 + 0x537F0) /
+                          (float)musicSize;
+            line = textGetString(dialogPacket + displayDialogPos * 0x448 - 0x427);
+            fontPrintWrapCenteredu(0x140, 0x1AC - (int)(displayFrame * speed), line, 0x26C, -100, 0x244, 0x21);
+            fontEnd();
+            displayTextDisable = 1;
+        }
+    }
+    if (subtitlesOn && dialogPacket && !displayTextDisable && displayDialogPos > 0 && displayDialogPos - 1 < (int)nmDialogNodes &&
+        strcmp(D_00463F50, &levelName[0x51])) {
+        fontStart(smallFont, 7, 0x805A5A5A, -1);
+        line = textGetString(dialogPacket + displayDialogPos * 0x448 - 0x427);
+        int extra = fontPrintWrapCenteredu(0x140, 0x186, line, 0x26C, -100, -0x5A, 0x12) - 11;
+        if (extra < 0x2B) {
+            line = textGetString(dialogPacket + displayDialogPos * 0x448 - 0x427);
+            fontPrintWrapCenteredu(0x140, 0x184, line, 0x26C, -100, 0x244, 0x12);
+        } else {
+            float time = displayFrame * D_004801A4;
+            int i = displayActionPos;
+            if (i < nmActions && action[i].time < time) {
+                i++;
+                while (i < nmActions && action[i].time < time)
+                    i++;
+            }
+            Action *prev = 0;
+            for (; i >= 0; i--) {
+                if (action[i].id == -99 && action[i].sub == 0 && action[i].time <= time) {
+                    prev = &action[i];
+                    break;
+                }
+            }
+            float later = time + D_004801A8;
+            int j = displayActionPos;
+            while (j > 0 && later <= action[j].time)
+                j--;
+            Action *next = 0;
+            for (; j < nmActions; j++) {
+                if (action[j].id == -99 && action[j].sub == 0 && later <= action[j].time) {
+                    next = &action[j];
+                    break;
+                }
+            }
+            float start = prev->time;
+            float end = next ? next->time : action[nmActions - 1].time;
+            float half = (end - start - 0.5f) * 0.5f;
+            int slide = 0;
+            if (!(time - start < half)) {
+                float f = (time - start - half) / (end - start - half - half);
+                f = f > 0.0f ? f : 0.0f;
+                f = f < 1.0f ? f : 1.0f;
+                slide = (int)(f * (extra - 0x2B));
+            }
+            fontScissor(0, 0x179, 0x280, 0x1B1);
+            line = textGetString(dialogPacket + displayDialogPos * 0x448 - 0x427);
+            fontPrintWrapCenteredu(0x140, 0x184 - slide, line, 0x26C, 0x172, 0x1BA, 0x12);
+        }
+        fontEnd();
+    }
+    if (!frontEndRunning)
+        hudLetterBox();
+    }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // 295/298 aligned, same size: only the delay slot of the branch past the skip loop differs (retail fills it with the load of
 // frontEndRunning, ours with the hoisted constant of the loop).
