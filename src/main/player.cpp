@@ -10,20 +10,16 @@ extern float lightInc[];
 extern float spellAlpha[];              // the effect's opacity
 extern float spellAlphaInc[];
 
-#ifdef NONMATCHING
-// 25/26 aligned, same size: retail stores intensity, alpha, inc, alphaInc but hoists the array addresses in the order
-// intensity, inc, alpha, alphaInc; in either source order of the four stores one pair of stores (or addresses) swaps.
-// Stops every player's spell glow.
-void playerClearSpellEffect(void)
-{
+// Matched by the permuter farm (1 changed lines from the draft).
+void playerClearSpellEffect(void) {
     for (int i = 0; i < nmPlayers; i++) {
         lightIntensity[i] = 0;
         lightInc[i] = 0;
         spellAlpha[i] = 0;
+        lightInc[i] = 0;
         spellAlphaInc[i] = 0;
     }
 }
-#endif
 
 void playerPlaySound(int slot, int sound);
 void gameBuildCollisionPlanes(Point3 *p);
