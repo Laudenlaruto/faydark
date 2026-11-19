@@ -176,6 +176,7 @@ public:
     char pad00[0x34];
     int f34;                    // 0x34: 1 = the camera follows the players
     short GetYaw();
+    void SetMode(int mode);
 };
 
 typedef void (*NetHandler)(unsigned char *, int);
