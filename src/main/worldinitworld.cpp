@@ -2129,6 +2129,150 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 
 extern "C" void waterStep(short *height, short *velocity, char *bits);      // retail's static helper: one step of the water
 
+extern const float D_00480050;      // scale of the patch width in its draw packet
+extern const float D_00480054;      // strength of a raindrop bump
+extern ParticleDef rainSplashParticle asm("rainSplashParticle_006EBAF0");   // retail data without a name yet
+extern ParticleDef droplet;
+extern unsigned long long *glistp;
+void drawAddToList(void *list, int priority, _texture *tex, _drawRecord *rec, int flag);
+
+#ifdef NONMATCHING
+// First draft from the asm: 127/476 aligned, 0x738 vs retail's 0x788. Retail writes the packet words strictly in source
+// order and keeps `ps`, `w` and the priority in $s2/$s4/$s5; the packet is built here with raw pointer arithmetic until
+// a shared packet type exists (compare modelSetupCharacterWorld). `patch->owner` is a polyset here, a world entry in
+// worldFreeWorld: both start with the pointer to the water data. Draws the water patch of a water polyset: the patch is taken from
+// the back of the patch list when the polyset has none (and smoothed), or moved to the front when it has one; then a
+// packet is built at glistp (a GIF block with the alpha and colour of the water, then the view matrix of the patch, then a
+// REF tag to the patch's height rows) and queued with drawAddToList. In levels with flag 0x10 a raindrop splash and a
+// droplet are now and then added on the polyset (1 time in 300 frames).
+void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
+{
+    WaterPolysetData *data = (WaterPolysetData *)ps->emitter;
+    WaterPatch *patch = data->patch;
+    if (!patch) {
+        patch = waterListBack;
+        waterListBack = patch->prev;
+        waterListBack->next = 0;
+        if (patch->owner)
+            patch->owner->data->patch = 0;
+        patch->next = waterList;
+        patch->owner = (WorldEntry *)ps;
+        waterList->prev = patch;
+        waterList = patch;
+        patch->prev = 0;
+        patch->f1294 = frameNm;
+        data->patch = patch;
+        patch->world = w;
+        smoothPatch(w, data);
+        patch = data->patch;
+    } else {
+        patch->f1294 = frameNm;
+        if (patch->prev) {
+            if (patch->next)
+                patch->next->prev = patch->prev;
+            else
+                waterListBack = patch->prev;
+            patch->prev->next = patch->next;
+            patch->next = waterList;
+            waterList->prev = patch;
+            waterList = patch;
+            patch->prev = 0;
+        }
+    }
+    unsigned long long *start = glistp;
+    ((unsigned *)start)[2] = 0x11000000;
+    int alt = ps->lightFlags & 0x1000;
+    char *q = (char *)start + 12;
+    while (((int)q & 0xF) != 0xC)
+        *q++ = 0;
+    char *gif = q + 4;
+    char *top = q;
+    *(unsigned long long *)(q + 4) = (0x10000000ULL << 32) | 0x8000;
+    *(unsigned long long *)(q + 0xC) = 0xE;
+    *(unsigned long long *)(q + 0x1C) = 0x3F;
+    *(unsigned long long *)(q + 0x14) = 0;
+    *(unsigned *)q = 0x50000000;
+    *(unsigned long long *)(q + 0x2C) = 6;
+    *(unsigned long long *)(q + 0x24) = 0;
+    *(unsigned long long *)(q + 0x3C) = 0x47;
+    *(unsigned long long *)(q + 0x34) = 0x71001;
+    int alpha = alt ? worldWaterAlpha2 : worldWaterAlpha;
+    if (alpha < 0)
+        *(unsigned long long *)(q + 0x44) = ((unsigned long long)-alpha << 32) | 0x68;
+    else
+        *(unsigned long long *)(q + 0x44) = ((unsigned long long)alpha << 32) | 0x64;
+    *(unsigned long long *)(q + 0x4C) = 0x42;
+    char *p = q + 0x54;
+    *(unsigned long long *)p = 0x61;
+    *(unsigned long long *)(p + 8) = 0x14;
+    *(unsigned long long *)(p + 0x18) = 1;
+    *(unsigned long long *)(p + 0x10) = alt ? worldWaterColor2 : worldWaterColor;
+    float width = floorf(ps->box.max.x - ps->box.min.x + 0.5f);
+    char *e = p + 0x20;
+    *(unsigned long long *)gif |= (((e - gif) >> 3) - 2) >> 1;
+    *(unsigned *)top |= ((e - top) - 4) >> 4;
+    *(unsigned *)e = priority | 0x04000000;
+    *(unsigned *)(p + 0x24) = 0x6C054000;
+    char *cur = p + 0x28;
+    Matrix34 flat;
+    memset(&flat, 0, sizeof flat);
+    flat.m[2] = alt ? worldWaterWavyness2 : worldWaterWavyness;
+    flat.m[6] = 1.0f;
+    flat.m[4] = 1.0f;
+    Matrix34 place = flat;
+    place.m[9] = floorf(ps->box.min.x + 0.5f);
+    place.m[10] = floorf(ps->box.min.y + 0.5f);
+    place.m[11] = ps->z4 * 0.25f;
+    Matrix44 view;
+    matMul(&view, &place, (Matrix44 *)worldCharViewMatrix);
+    *(Matrix44 *)cur = view;
+    cur += 0x40;
+    float scaled = width * D_00480050;
+    *(unsigned *)(cur) = 0x803E;
+    *(unsigned *)(cur + 4) = 0x20AE4000;
+    *(unsigned long long *)(cur + 8) = ((unsigned long long)*(unsigned *)&scaled << 32) | 0x43;
+    *(unsigned *)(cur + 0x10) = 0x14000036;
+    cur += 0x14;
+    while ((int)cur & 0xF)
+        *cur++ = 0;
+    unsigned long long tag = ((unsigned long long)((int)patch + 0x40) << 32) | 0xA1 | 0x30000000;
+    *start = (((cur - (char *)start) >> 3) - 2 >> 1) | 0x10000000;
+    char *next = cur + 0x10;
+    *(unsigned long long *)cur = tag;
+    *(unsigned long long *)(cur + 8) = 0;
+    if (((tag >> 28) & 3) == 1) {
+        *(unsigned long long *)cur = (tag & 0x8FFFFFFF) | 0x60000000;
+    } else {
+        *(unsigned long long *)next = 0x60000000;
+        *(unsigned long long *)(next + 8) = 0;
+        next = cur + 0x20;
+    }
+    unsigned long long *list = glistp;
+    glistp = (unsigned long long *)next;
+    drawAddToList(list, 3, waterTexture, 0, 0);
+    if ((levelFlags & 0x10) && !gameIsPaused()) {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        if ((eRandState >> 16) % 300 == 0) {
+            Point3 at(ps->box.min.x, ps->box.min.y, ps->box.min.z);
+            Point3 hi(ps->box.max.x, ps->box.max.y, ps->box.max.z);
+            Point3 span(hi.x - at.x, hi.y - at.y, hi.z - at.z);
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            float r = (eRandState >> 16) * (1.0f / 65536.0f);
+            Point3 off(span.x * r, span.y * r, span.z * r);
+            at.x += off.x;
+            at.y += off.y;
+            worldPerturbWater(w, at, D_00480054, 6.0f);
+            Point3 vel(0.0f, 0.0f, 0.0f);
+            at.z = worldFindHeight(w, at, 6.0f);
+            P_AddParticle(&rainSplashParticle, &at, &vel, 0.0f);
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            at.z = at.z + (eRandState >> 16) * (1.0f / 65536.0f) * 80.0f + 24.0f;
+            P_AddParticle(&droplet, &at, &vel, 0.0f);
+        }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // 190/321 aligned (147/316 identical), 0x50c vs retail's 0x4f8: the rain bump loop and the first loop match up to register
 // numbers (it needs `waterPatch[i]` spelled out each time, a local patch pointer gives 101/316). In the edge-copy loop retail

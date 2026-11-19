@@ -108,7 +108,7 @@ extern float worldWaterBumpRadius;
 extern int worldWaterBumpTimer;
 extern int worldWaterAlpha;
 extern int worldWaterColor;
-extern int worldWaterWavyness2;
+extern float worldWaterWavyness2;
 extern int worldWaterAlpha2;
 extern int worldWaterColor2;
 

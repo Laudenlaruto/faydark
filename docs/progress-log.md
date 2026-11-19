@@ -16,8 +16,13 @@ Newest first. One entry per working session / scheduled run.
 - Lesson: a loop written `for (int i = 0; i < n; i++)` over a pointer gives retail's `blez` + `bnez` down-counter form;
   `for (; n > 0; n--)` gives `bgtz`. A sample test through a local `int v = *s` avoids the extra `andi 0xffff` of an
   `unsigned short` bit test.
-- Still `todo`: worldClipMotion, drawWaterPatch (GS packet building), worldHitscan (ray walk over the height grid): all
-  over 1.7 KB, not started this run.
+- The other three big `todo` functions got first drafts too, so the unit is now `partial`: worldClipMotion (267/445
+  aligned; retail keeps `best` in memory at 0x430, ours takes a 9th float register), worldHitscan (104/480; the by-value
+  `from`/`dir` parameters are modified in place and the locals are `Point2`s in retail's stack layout, which brought the
+  frame from 0x4e0 to 0x510 of 0x530) and drawWaterPatch (127/476; packet written with raw pointer arithmetic;
+  `worldWaterWavyness2` is a float, not an int). All three: the farm should take them from here.
+- Lesson: struct locals (Point2/Point3) are always memory-resident in this compiler, so retail's "k * dir" offsets that are
+  stored and reloaded are a `Point2 off;` per block, and the frame size tells how many such locals there are.
 
 ## 2026-11-18 (second run): main/worldInitWorld (wip), 1 match (worldSetWaterProperties), 8 new drafts
 - Build matched retail at start and end (3638 functions, 22.74 % of the code). All `build/candidates/matched` entries were

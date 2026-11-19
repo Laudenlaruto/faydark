@@ -24,7 +24,7 @@ partial main/padInit                              12    3800
 partial main/modelDrawHalo                    43   19064
 partial main/cacheClear                       50   23600
 partial main/fontStringSize                      24    6944
-wip   main/worldInitWorld                        71   38872
+partial main/worldInitWorld                      71   38872
 todo  main/debugRecall                           12    8808
 wip   main/ParticleDef                           57   31296
 todo  main/findCutDialog                         20   27208
