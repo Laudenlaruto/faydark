@@ -3670,4 +3670,5 @@ engineGetIOPModuleName__FPc                      src/main/vblankhandler.cpp
 _engineCheckStack__FPCci                         src/main/vblankhandler.cpp
 usprintf__FPUsPcffffffff                         src/main/vblankhandler.cpp
 menuSetPos__FP4Menui                             src/main/menurun.cpp
+playerNetDead__Fv                                src/main/player.cpp
 engineGetAIStepCount__Fv                         src/main/vblankhandler.cpp

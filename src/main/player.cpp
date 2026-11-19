@@ -4,6 +4,36 @@
 
 extern PlayerGold player[];
 
+extern int nmPlayersAlive;
+extern int playersAlive[];              // the numbers of the players that are alive
+
+// Whether no local player is alive (the game is over for this machine).
+int playerNetDead(void)
+{
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        if (netPlayerIsLocal(playersAlive[i]))
+            return 0;
+    }
+    return 1;
+}
+
+#ifdef NONMATCHING
+// Draft, 15/17 aligned, same size: only the base register differs (retail walks pointers that start at player + 0x1348 and read
+// `used` at offset 0; ours starts at 0x148 and reads it at +0x1200). Same layout question as playerAmmoRemaining: retail's
+// inventory page looks like {used, pad, slots[64]}, an array of four from 0x140 with the three pages at index 1..3 (net.h
+// has {slots[64], used, pad} x 3 from 0x148; changing it touches prop.cpp and debugrecall.cpp).
+// What retail's debug log left: a walk over the items of the three inventory pages that prints nothing.
+void playerLogInventory(int p)
+{
+    PlayerGold::InventoryPage *page = player[p].pages;
+    for (int n = 2; n >= 0; n--, page++) {
+        for (int i = 0; i < page->used; i++) {
+        }
+    }
+}
+
+#endif
+
 #ifdef NONMATCHING
 // Draft, 13/21 aligned (0x4c vs 0x5c): our loop keeps the id in a register as lhu and sign-extends it again; retail loads it
 // with lh at each test (the first test outside the loop, then the pointer walk).
