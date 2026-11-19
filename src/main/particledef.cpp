@@ -1204,3 +1204,91 @@ void frameNumWrappedPS(ParticleSystem * ps) {
     }
 }
 
+#ifdef NONMATCHING
+#include "light.h"      // Packet
+
+typedef unsigned long long u64;
+
+// Draft, 47/257 aligned, 0x344 vs retail's 0x434 (not tuned: GS packet builders do not match without volatile, see
+// docs/decompiling.md). Retail keeps `ps` and the two VIF words 0x50000002 / 0x14000022 in stack slots (sp+0, +4, +8), as
+// if they were three elements of one local array, and walks the lists with a running pointer. Queues the
+// particles of one system for drawing: for each of the 3 kinds a DIRECT packet that sets the GS state (alpha/test, the
+// kind decides), then one DMA `ref` tag per run of 0x20-particle slices of each of the 4 lists, then the closing
+// padding of the VIF unpack.
+void drawPS(Packet &pk, ParticleSystem *ps)
+{
+    for (int kind = 0; kind < 3; kind++) {
+        if (kind == 2) {
+            unsigned *tag = pk.cur;
+            pk.tag = tag;
+            pk.cur = tag + 4;
+            tag[2] = 0x14000022;
+            tag[3] = 0x11000000;
+            *(u64 *)tag = (((char *)pk.cur - (char *)tag) >> 3) - 2 >> 1 | 0x10000000;
+        } else {
+            unsigned *tag = pk.cur;
+            pk.tag = tag;
+            tag[2] = 0x11000000;
+            unsigned char *p = (unsigned char *)(tag + 3);
+            pk.cur = (unsigned *)p;
+            while (((int)p & 0xF) != 0xC)
+                *p++ = 0;
+            u64 *gif = (u64 *)(p + 4);
+            gif[0] = (u64)0x10000000 << 32 | 0x8000;
+            gif[1] = 0xE;
+            ((u64 *)(p + 0x14))[0] = kind ? 0x48 : 0x44;
+            ((u64 *)(p + 0x14))[1] = 0x42;
+            u64 *end = (u64 *)(p + 0x24);
+            gif[0] |= (((char *)end - (char *)gif) >> 3) - 2 >> 1;
+            *(u64 *)pk.tag = (((char *)end - (char *)pk.tag) >> 3) - 2 >> 1 | 0x10000000;
+            pk.gif = (unsigned *)gif;
+            *(unsigned *)p = 0x50000002;
+            pk.cur = (unsigned *)end;
+        }
+        for (int j = 0; j < 4; j++) {
+            ParticleList *l = &ps->lists[kind][j];
+            if (!l->first)
+                continue;
+            ParticleBlock *n = l->first;
+            ParticleBlock *last = l->last;
+            int count = l->f0C;
+            unsigned *tag;
+            for (;;) {
+                int start = (n == l->first ? l->f08 : 0) & ~0x1F;
+                int stop = n == last ? ((count + 0x1E) & ~0x1F) - 1 : 0x100;
+                tag = pk.cur;
+                pk.cur = tag + 4;
+                tag[2] = 0;
+                tag[3] = 0;
+                pk.tag = tag;
+                *(u64 *)tag = (u64)(unsigned)(block_00700080 + ((((char *)n - blockList) << 6) + start) * 16) << 32 |
+                              (stop - start) | 0x30000000;
+                if (n == last)
+                    break;
+                n = n->next;
+            }
+            int rest = 0x1F - (count & 0x1F);
+            pk.tag = pk.cur;
+            pk.cur = tag + 6;
+            if (rest < 0x1E) {
+                unsigned *w = tag + 6;
+                int pad = (0x1E - rest) * 2;
+                *w = (((count - 2) >> 5 & 1) ? pad + 0x80 : pad + 0x240) | 0x60000000 | rest << 17 | 0x02000000 | 0x0C000000;
+                pk.cur = ++w;
+                for (int k = rest * 2; k > 0; k--)
+                    *pk.cur++ = 0;
+            }
+            unsigned *q = pk.cur;
+            q[0] = 0x14000017;
+            q[1] = 0x11000000;
+            unsigned char *e = (unsigned char *)(q + 2);
+            pk.cur = (unsigned *)e;
+            while ((int)e & 0xF)
+                *e++ = 0;
+            pk.cur = (unsigned *)e;
+            *(u64 *)pk.tag = (((char *)e - (char *)pk.tag) >> 3) - 2 >> 1 | 0x10000000;
+        }
+    }
+}
+#endif
+
