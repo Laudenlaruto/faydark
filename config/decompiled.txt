@@ -3191,6 +3191,7 @@ Find__C7VILListPCc                            src/engine/vililist.cpp
 Find__C7VILListUi                             src/engine/vililist.cpp
 Init__9VIFrustum                              src/engine/vifrustum.cpp
 CalcPlanes__9VIFrustum                        src/engine/vifrustum.cpp
+Cull__C9VIFrustumRC6VIBBoxRC10VIMatrix44      src/engine/vifrustum.cpp
 Cull__C9VIFrustumRC7VIVect3f                  src/engine/vifrustum.cpp
 Cull__C9VIFrustumRC8VISphere                  src/engine/vifrustum.cpp
 Plane__C9VIFrustumi                           src/engine/vifrustum.cpp

@@ -25,10 +25,8 @@ int VIFrustum::CalcPlanes()
     return 0;
 }
 
-#ifdef NONMATCHING
-// 38/63, 20 bytes over: the corners (VIBBox::Transform) and the plane tests are retail's; retail walks the
-// planes and corners with pointers and leaves the inner loop differently.
-// The box, moved by m, wholly in front of one of the planes (1): it can be culled.
+// The box, moved by m, wholly in front of one of the planes (1): it can be culled. The components are read through
+// operator[] (as in VIBBox::Transform): that makes GCC walk the corners with one pointer like retail.
 int VIFrustum::Cull(const VIBBox &b, const VIMatrix44 &m) const
 {
     VIVect3 c[8];
@@ -37,14 +35,13 @@ int VIFrustum::Cull(const VIBBox &b, const VIMatrix44 &m) const
     for (int i = 0; i < 6; i++, pl++) {
         int j;
         for (j = 0; j < 8; j++)
-            if (c[j].x * pl->n.x + c[j].y * pl->n.y + c[j].z * pl->n.z + pl->d < 0.0f)
+            if (c[j][0] * pl->n[0] + c[j][1] * pl->n[1] + c[j][2] * pl->n[2] + pl->d < 0.0f)
                 break;
         if (j == 8)
             return 1;
     }
     return 0;
 }
-#endif
 
 int VIFrustum::Init()
 {
