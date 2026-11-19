@@ -691,15 +691,17 @@ void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
     }
 }
 
-#ifdef NONMATCHING
+// A point times a factor; takes the point by value, as the spline code of retail does (it copies each operand).
 static inline Point3 scaled(Point3 v, float s) { return Point3(v.x * s, v.y * s, v.z * s); }
 
+#ifdef NONMATCHING
 // Draft. Fills a trail with a Catmull-Rom spline through `n` points, `total` steps in all (stepsPer per segment); the
 // first segment starts at `startFrac` of its length and the last stops at `endFrac`. The tangent at an end point is zero.
-// 275/363 aligned, 8 bytes short of retail's 0x5b4, same frame (720). The by-value `scaled` helper gives retail's operand
-// copies (the by-reference operator* of vec.h gave a 0x60 smaller frame). Left: retail has endFrac/startFrac in f24/f23 where we
-// swap them, and `segs` in t3 / `stepsPer` in t2 with &m1 in t1 (ours: t2, t1, t3). Declaring m0/m1 at function scope was worse.
-// The permuter cannot parse the Point3(...) constructor calls.
+// 327/363 aligned, 8 bytes short of retail's 0x5b4, same frame (720). The by-value `scaled` helper gives retail's operand
+// copies (the by-reference operator* of vec.h gave a 0x60 smaller frame), and the tangents written as one expression of
+// unnamed temporaries give retail's stack slots (the end tangent adds p[i+2]-p[i+1] first). Left: retail has
+// startFrac/endFrac in f23/f24 where we swap them, and `segs` in t3 / `stepsPer` in t2 with &m1 in t1 (ours: t2, t1, t3).
+// Declaring m0/m1 at function scope was worse. The permuter cannot parse the Point3(...) constructor calls.
 void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, int total)
 {
     if (id) {
@@ -718,18 +720,14 @@ void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, i
                 int last = stepsPer;
                 Point3 m0;
                 if (i > 0) {
-                    Point3 d0 = pts[i] - pts[i - 1];
-                    Point3 d1 = pts[i + 1] - pts[i];
-                    m0 = (d0 + d1) * 0.5f;
+                    m0 = ((pts[i] - pts[i - 1]) + (pts[i + 1] - pts[i])) * 0.5f;
                 } else {
                     m0 = Point3(0.0f, 0.0f, 0.0f);
                     first = (int)(startFrac * (float)stepsPer);
                 }
                 Point3 m1;
                 if (i < n - 2) {
-                    Point3 d0 = pts[i + 1] - pts[i];
-                    Point3 d1 = pts[i + 2] - pts[i + 1];
-                    m1 = (d0 + d1) * 0.5f;
+                    m1 = ((pts[i + 2] - pts[i + 1]) + (pts[i + 1] - pts[i])) * 0.5f;
                 } else {
                     m1 = Point3(0.0f, 0.0f, 0.0f);
                     last = (int)(endFrac * (float)stepsPer);
@@ -748,6 +746,41 @@ void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, i
             }
         }
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft. The point (`pos`) and the tangent (`tangent`, either may be null) of a Catmull-Rom spline through `n` points at
+// `t` in [0, 1] along the whole spline: the same Hermite basis as P_SplineTrail, and its derivative for the tangent.
+// 416/429 aligned, same size. Left: the clamped `t` lives in f10 in retail (max.s f10,zero,t / min.s f10,one,f10, constants
+// first) and in f12 here, which renames f12 to f10 in 13 places; `if` clamps and either ternary form gave the same or worse.
+void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tangent)
+{
+    float c = t < 0.0f ? 0.0f : t;
+    c = c > 1.0f ? 1.0f : c;
+    float x = c * (float)(n - 1);
+    int i = (int)x;
+    float s = x - (float)i;
+    Point3 m0;
+    if (i > 0)
+        m0 = ((pts[i] - pts[i - 1]) + (pts[i + 1] - pts[i])) * 0.5f;
+    else
+        m0 = Point3(0.0f, 0.0f, 0.0f);
+    Point3 m1;
+    if (i < n - 2)
+        m1 = ((pts[i + 2] - pts[i + 1]) + (pts[i + 1] - pts[i])) * 0.5f;
+    else
+        m1 = Point3(0.0f, 0.0f, 0.0f);
+    Point3 p0 = pts[i];
+    Point3 p1 = pts[i + 1];
+    float s2 = s * s;
+    float s3 = s2 * s;
+    if (pos)
+        *pos = scaled(p0, 2.0f * s3 - 3.0f * s2 + 1.0f) + scaled(p1, -2.0f * s3 + 3.0f * s2) +
+               scaled(m0, s3 - 2.0f * s2 + s) + scaled(m1, s3 - s2);
+    if (tangent)
+        *tangent = scaled(p0, 6.0f * s2 - 6.0f * s) + scaled(p1, -6.0f * s2 + 6.0f * s) +
+                   scaled(m0, 3.0f * s2 - 4.0f * s + 1.0f) + scaled(m1, 3.0f * s2 - 2.0f * s);
 }
 #endif
 
