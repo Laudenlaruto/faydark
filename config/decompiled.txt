@@ -3671,4 +3671,6 @@ _engineCheckStack__FPCci                         src/main/vblankhandler.cpp
 usprintf__FPUsPcffffffff                         src/main/vblankhandler.cpp
 menuSetPos__FP4Menui                             src/main/menurun.cpp
 playerNetDead__Fv                                src/main/player.cpp
+dismount__6Player                                src/main/player.cpp
+isEnemy__6PlayerP10GameObject                    src/main/player.cpp
 engineGetAIStepCount__Fv                         src/main/vblankhandler.cpp

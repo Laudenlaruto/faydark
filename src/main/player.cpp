@@ -1,6 +1,42 @@
 // Unit main/Player: the player character and the per-player data (skills, feats, ammunition, armor caches).
 #include "net.h"
 #include "item.h"
+#include "player.h"
+
+extern const float D_00480548;
+
+// Whether the player may attack `other`: a creature that is not charmed, not an ally or a player-side object and not
+// invulnerable (flags 8, 0x40, 0x1000000, flags64 0x4000000), unless the creature is marked friendly (flags64 0x800).
+int Player::isEnemy(GameObject *other)
+{
+    int f = other->flags;
+    Creature *c = (Creature *)other;
+    if (!(f & 0x20))
+        return 0;
+    if (f & 8)
+        return 0;
+    if (f & 0x40)
+        return 0;
+    if (f & 0x1000000)
+        return 0;
+    if (c->charmTimer)
+        return 0;
+    long long state = c->flags64;
+    if (state & 0x4000000)
+        return 0;
+    if (state & 0x800)
+        return 0;
+    return 1;
+}
+
+// Gets the player off a mount: the last animation slot is reset and the state returns to 2.
+void Player::dismount()
+{
+    animation.slots[animation.count - 1].f10 = 1.0f;
+    f578 = 2;
+    f440 = frameNm;
+    animation.slots[animation.count - 1].f14 = D_00480548;
+}
 
 extern PlayerGold player[];
 
