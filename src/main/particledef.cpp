@@ -1,6 +1,7 @@
 // Unit main/ParticleDef: particle systems, particles, trails and lightning.
 #include "world.h"
 #include "particle.h"
+#include "body.h"           // Quat, makeQuaternion
 
 // The task that draws all particles from the camera's point of view.
 void drawParticlesTask(void)
@@ -556,6 +557,39 @@ void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
                 t->points[t->head].pos[2] = (int)(b.z + b.z);
                 t->points[t->head].time = (int)(width * 255.0f);
                 t->head = (t->head + 1) & 0x7F;
+            }
+        }
+    }
+}
+
+void quatTransform(Point3 *out, Quat *q, Point3 *v);
+
+// 119/133 aligned, 8 bytes short. Checking the handle through `trails[slot].id` and taking `&trails[slot]` separately
+// gives retail's two address computations here (it made P_DeleteTrail worse, which computes one pointer and copies it).
+// Left: the cap of `steps` at 60 (retail loads 60 first and compares with slt: `slti 61` here) and the
+// scheduling of the stores around makeQuaternion.
+
+// Fills a swoosh trail with a sweep: two points `a` and `b` (relative to `center`) are turned about `axis` a little further
+// at each of `steps` steps (at least 60), a pair of swoosh points being added at each.
+void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int steps)
+{
+    if (id) {
+        if (trails[(unsigned char)id].id == id) {
+            Trail *t = &trails[(unsigned char)id];
+            steps = steps < 60 ? steps : 60;
+            t->head = 0;
+            t->tail = 0;
+            Quat q;
+            makeQuaternion(&q, 0x10000 / (steps - 2), axis.x, axis.y, axis.z);
+            t->age = 0;
+            t->lifetime = steps;
+            for (int n = 0; n < steps; n++) {
+                Point3 p(a.x + center.x, a.y + center.y, a.z + center.z);
+                Point3 r(b.x + center.x, b.y + center.y, b.z + center.z);
+                P_ExtendSwoosh(id, p, r, 1.0f);
+                quatTransform(&a, &q, &a);
+                quatTransform(&b, &q, &b);
+                t->age++;
             }
         }
     }
