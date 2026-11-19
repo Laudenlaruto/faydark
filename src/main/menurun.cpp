@@ -157,12 +157,8 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
 }
 #endif
 
-#ifdef NONMATCHING
-// 160/176 aligned, same size: only the numbering of the three result registers is left (retail keeps red in v1 and reuses a0 for
-// blue and green); tools/regalloc/rasolve.py finds no allocation order that changes it.
-// The colour `t` of the way from `a` to `b` (0.0 = a, 1.0 = b), channel by channel.
-unsigned int lerpColor(unsigned int a, unsigned int b, float t)
-{
+// Matched by the permuter farm (6 changed lines from the draft).
+unsigned int lerpColor(unsigned int a, unsigned int b, float t) {
     float ar = a & 0xFF;
     float ag = (a & 0xFF00) >> 8;
     float ab = (a & 0xFF0000) >> 16;
@@ -171,14 +167,13 @@ unsigned int lerpColor(unsigned int a, unsigned int b, float t)
     float bg = (b & 0xFF00) >> 8;
     float bb = (b & 0xFF0000) >> 16;
     float ba = (b & 0xFF000000) >> 24;
-    unsigned int r = (unsigned int)(ar + (br - ar) * t);
-    unsigned int al = (unsigned int)(aa + (ba - aa) * t);
+    unsigned int r = (unsigned int) (ar + (br - ar) * t);
+    unsigned int al = (unsigned int) (aa + (ba - aa) * t);
     r |= al << 24;
-    unsigned int bl = (unsigned int)(ab + (bb - ab) * t);
-    unsigned int g = (unsigned int)(ag + (bg - ag) * t);
-    return r | (bl << 16 | g << 8);
+    unsigned int bl = (unsigned int) (ab + ((bb - ab) * t));
+    unsigned int g;
+    return r | ((bl << 16) | (((unsigned int) (ag + ((bg - ag) * t))) << 8));
 }
-#endif
 
 // Selects line `line` of the menu, clamped to its lines: the position is kept in the colour field of the terminating line
 // (both bytes of the low half), where menuRun reads it.
