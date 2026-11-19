@@ -747,11 +747,73 @@ extern int lifeTimes[4];            // the age at which the particles of each li
 
 // A particle in a block (16 bytes).
 struct Particle {
-    char pad00[6];
+    short x, y, z;                  // 0x00: where it started
     short time;                     // 0x06: when it was added
-    char pad08[6];
+    short vx, vy, vz;               // 0x08: its velocity, in 1/256 units
     unsigned short ref;             // 0x0E: its descriptor number in the upper bits, 0 once it is gone
 };
+
+#ifdef NONMATCHING
+// First draft from the asm: 96/183 aligned, 0x2dc vs retail's 0x2cc (the schedule of the backdating arithmetic and of the
+// free-list splice differ; the stores of the two branches are retail's up to their order). Adds a particle of a type to the open system: the list of its kind
+// gets a block from the free list when it is empty (list.f0C == 0x101), the particle takes the next slot of the last
+// block (slot 31 of each 32 holds the link, so it is skipped), and the type's use count goes up (a type being used for the
+// first time takes a descriptor). A positive `life` backdates the particle by that many seconds: its start is moved back
+// along its velocity with the type's gravity applied over that time.
+void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
+{
+    ParticleList *list = &currentPS->lists[0][0] + def->kind;
+    if (def->f08 == 0 && !checkCanAllocDescriptor())
+        return;
+    if (list->f0C == 0x101) {
+        ParticleBlock *blk = freeBlocks;
+        if (!blk)
+            return;
+        if (list->last)
+            list->last->next = blk;
+        list->last = blk;
+        freeBlocks = blk->next;
+        if (!list->first)
+            list->first = blk;
+        list->f0C = 1;
+    }
+    if (def->f08 == 0)
+        allocDescriptor(def);
+    int slot = list->f0C;
+    Particle *p = (Particle *)(block_00700080 + (((char *)list->last - blockList) << 10) + (slot << 4));
+    list->f0C = slot + 1;
+    if (((slot + 1) & 0x1F) == 0x1F)
+        list->f0C = slot + 3;
+    def->f08++;
+    p->ref = def->f04 << 2;
+    Point3 v = *vel;
+    if (life > 0.0f) {
+        int age = (int)(life * 60.0f);
+        float t = age * (1.0f / 16.0f);
+        float g = def->f18;
+        p->time = P_FrameNum - age;
+        Point3 s;
+        s.x = at->x - v.x * t;
+        s.y = at->y - v.y * t;
+        v.z -= age * 32 * g;
+        s.z = at->z - v.z * t - g * age * age;
+        p->vx = (int)(v.x * 256.0f);
+        p->vy = (int)(v.y * 256.0f);
+        p->vz = (int)(v.z * 256.0f);
+        p->x = (int)s.x;
+        p->y = (int)s.y;
+        p->z = (int)s.z;
+    } else {
+        p->z = (int)at->z;
+        p->time = P_FrameNum;
+        p->x = (int)at->x;
+        p->y = (int)at->y;
+        p->vx = (int)(v.x * 256.0f);
+        p->vy = (int)(v.y * 256.0f);
+        p->vz = (int)(v.z * 256.0f);
+    }
+}
+#endif
 
 #ifdef NONMATCHING
 // 141/152 aligned, same size, three differences: the list address is `addu v0,v1` (offset first) in retail, ours `addu v1,v0`;
