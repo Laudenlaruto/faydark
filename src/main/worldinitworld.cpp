@@ -5,6 +5,7 @@
 #include "vec.h"
 #include "light.h"          // lightDeactivate
 #include "particle.h"
+#include "trigger.h"        // map::earlyInit
 #include "objectlists.h"    // worldClipMotion
 
 extern const char D_004636A0[];     // "water patches"
@@ -433,6 +434,155 @@ void drawWorldDynamicLight(PolysetHeader *ps)
 extern short texmapstart;          // first cell of the level's grid of texture pages
 extern short texmapend;
 extern short texmap[0xC80];         // texture page of each grid cell (100 cells per row)
+
+extern const char D_00463640[];     // "world.cc"
+extern const char D_00484168[];     // "%s.tex"
+extern const char D_00484170[];     // "qmt1\n"
+extern const char D_00484178[];     // "qmt2\n"
+
+#ifdef NONMATCHING
+// 362/429 aligned, same frame (0x5130). Left: register numbering of the page-table loop (retail keeps the entry in a0, the
+// copy in a1, firstPage in v1), the polysets/doors stores landing in the delay slots of the loop tests, the swapped a0/a1
+// of the height-sample loop, and the order the emitter call's arguments are loaded. `for (int ...)` loops make the
+// permuter crash (DeclList), so it hasn't been permuted yet.
+// Turns a freshly loaded world file into a world: every offset in the header becomes an address, the height maps of the
+// doors are marked, the level's .tex file gives the pages' places, the emitters of the level are collected (one set of
+// particle data per distinct emitter), and the texture grid or the megatiles are set up. Returns the megatile offset
+// (f78) for a megatiled world, else 0.
+int worldInitWorld(_worldHeader *w)
+{
+    char texBuf[0x5040];
+    char texName[112];
+    if (w->tree)
+        w->tree = (short *)((char *)w->tree + (int)w);
+    w->entries = (WorldEntry *)((char *)w->entries + (int)w);
+    if (w->gridCells) {
+        short **p = (short **)((char *)w->gridCells + (int)w);
+        int n = w->gridH * w->gridW;
+        w->gridCells = p;
+        for (int i = 0; i < n; i++) {
+            *p = (short *)((int)*p + (int)w + w->f78);
+            p++;
+        }
+    }
+    if (w->polysets) {
+        w->polysets = (WorldPolyset *)((char *)w->polysets + (int)w);
+        WorldPolyset *ps = w->polysets;
+        for (int i = 0; i < w->numPolysets; i++) {
+            ps->map = (HeightMap *)((int)ps->map + (int)w);
+            ps++;
+        }
+    }
+    if (w->pathCells)
+        w->pathCells = (int *)((char *)w->pathCells + (int)w);
+    if (w->f4C)
+        w->f4C = (char *)w->f4C + (int)w;
+    if (w->doors) {
+        w->doors = (WorldDoor *)((char *)w->doors + (int)w);
+        WorldPolyset *polys = w->polysets;
+        WorldDoor *d = w->doors;
+        for (int i = 0; i < w->numDoors; i++) {
+            HeightMap *m = polys[d->polyset].map;
+            unsigned short *s = (unsigned short *)m->samples;
+            for (int k = 0; k < m->width * m->height; k++) {
+                int v = *s;
+                if (v & 1)
+                    *s = (v & 0xF) + 0x7D00;
+                s++;
+            }
+            m->maxH = 2000;
+            d++;
+        }
+    }
+    w->pages = (TexPageInfo *)((char *)w->pages + (int)w);
+    int *t = (int *)texBuf;
+    while ((int)t & 0x3F)
+        t++;
+    sprintf(texName, D_00484168, engineCurrentLevelName);
+    cdLoad(texName, t, 0x5000, 0);
+    t++;
+    int pg = t[0];
+    if (pg != 0) {
+        for (int i = 0; i < w->lastPage - w->firstPage + 1; i++) {
+            w->pages[i].offset = 0;
+            w->pages[i].size = 0x40;
+        }
+        pg = t[0];
+        for (int k = pg; (unsigned)(k + 2) >= 2; k = pg) {
+            w->pages[k - w->firstPage].offset = t[1];
+            w->pages[t[0] - w->firstPage].size = t[2];
+            t += 3;
+            pg = t[0];
+        }
+    }
+    if (pg == -2)
+        megatile_ramkmax = 0x3C00;
+    nmParticleEmitterRecs = 0;
+    for (int i = 0; i < 16; i++) {
+        lightDeactivate((Light *)DynamicLightArray[i].light);
+        DynamicLightArray[i].owner = 0;
+        DynamicLightArray[i].lastUsed = 0;
+    }
+    if (w->f80)
+        w->f80 = (char *)w->f80 + (int)w;
+    for (int i = 0; i < w->numEntries; i++) {
+        WorldEntry *e = &w->entries[i];
+        ParticleEmitterData *em = (ParticleEmitterData *)((char *)e->data + (int)w);
+        e->data = (WorldEntryData *)em;
+        if (e->flags & 0x80)
+            continue;
+        if (e->flags & 0x4000) {
+            if (nmParticleEmitterRecs < 16) {
+                int j = 0;
+                while (j < nmParticleEmitterRecs) {
+                    if (*em == ParticleEmitterArray[j].data)
+                        break;
+                    j++;
+                }
+                w->entries[i].f04 = j;
+                if (j == nmParticleEmitterRecs) {
+                    P_UpdateParticleType((ParticleDef *)ParticleEmitterArray[j].def, em->b0, em->b1, em->b2, em->b3, em->b4, em->b5, em->b6, em->b7,
+                                         em->f08, em->f0A, em->f0C, em->f0E, em->f0F, em->f10, 0);
+                    ParticleEmitterArray[j].data = *em;
+                    nmParticleEmitterRecs++;
+                }
+            }
+        } else if (e->flags & 0x8000) {
+            e->f04 = 0;
+        }
+    }
+    if (w->f68 == 0.0f)
+        w->f68 = 960.0f;
+    if (w->f6C) {
+        w->f6C = (_texture *)((char *)w->f6C + (int)w);
+        textureInitTexture(w->f6C);
+    }
+    if (w->megatiled) {
+        w->numDoors = 0;
+        w->megatiled = (MegatileRoot *)((char *)w->megatiled + (int)w);
+        w->doors = 0;
+        megatileInit(w->megatiled, w);
+        _engineCheckStack(D_00463640, 0x147);
+        scePrintf(D_00484170);
+        megatileGenerate(w);
+        scePrintf(D_00484178);
+        _engineCheckStack(D_00463640, 0x14B);
+    } else {
+        texmapstart = w->firstPage;
+        texmapend = w->lastPage;
+        if (w->flags & 1) {
+            texmapstart = texmapstart / 4;
+            texmapend = texmapend / 4;
+        }
+        for (int i = 0; i < texmapend - texmapstart + 1; i++)
+            texmap[i] = texmapstart + i;
+    }
+    if (w->tree && *w->tree == 0x4567)
+        w->tree += 1;
+    map::earlyInit(w);
+    return w->megatiled ? w->f78 : 0;
+}
+#endif
 
 #ifdef NONMATCHING
 // 24/45 aligned, 0xb0 vs 0xb4: retail copies the world pointer into a3 up front (a0 becomes a temporary) and shares one

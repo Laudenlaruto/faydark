@@ -31,7 +31,16 @@ struct ParticleEmitterData {
     int operator==(const ParticleEmitterData &o);
     int f38;                    // 0x38
     signed char f3C;            // 0x3C: bit 31 of the polyset's emitter word, while it is drawn
+    char pad3D[0x48 - 0x3D];
 };
+
+// A slot of the table of distinct emitters of a level: the data, then the room up to the next one (0x98 bytes).
+struct ParticleEmitterSlot {
+    ParticleEmitterData data;
+    char def[0x98 - 0x48];      // 0x48: the ParticleDef made from it (emitterDefs[i] is this address)
+};
+extern ParticleEmitterSlot ParticleEmitterArray[16];
+extern int nmParticleEmitterRecs;
 
 // One of the 16 particle systems (0x138 bytes); `id` is the handle P_CreateParticleSystem gave out, 0 for a free slot.
 struct Matrix34;

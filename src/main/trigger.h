@@ -4,6 +4,7 @@
 
 #include "creature.h"
 
+struct _worldHeader;
 class TriggerParams;
 class Trigger : public GameObject {
 public:
@@ -37,6 +38,7 @@ public:
 // The minimap; only the icon registration used by triggers is declared so far.
 class map {
 public:
+    static void earlyInit(_worldHeader *world);
     static int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value,
                        char *script);
 };

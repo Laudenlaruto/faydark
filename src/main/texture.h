@@ -84,6 +84,8 @@ struct WorldEntry {
     char pad3A[2];
 };
 
+struct MegatileRoot;
+
 // The world, as far as the texture and door code read it.
 struct _worldHeader {
     int numEntries;                 // 0x00: entries in the second table
@@ -93,7 +95,7 @@ struct _worldHeader {
     int gridW;                      // 0x10: cells per row
     int gridH;                      // 0x14: rows
     short **gridCells;              // 0x18: one list of polyset numbers (ended by -1) per cell
-    char pad01C[0x20 - 0x1C];
+    int numPolysets;                // 0x1C
     WorldPolyset *polysets;        // 0x20
     WorldEntry *entries;            // 0x24
     int pathX;                      // 0x28: origin of the route grid, in cells
@@ -101,18 +103,21 @@ struct _worldHeader {
     int pathWidth;                  // 0x30: cells per row
     int pathHeight;                 // 0x34: rows of the route grid
     int *pathCells;                // 0x38: one int per cell, the low 16 bits are flags, the high 16 the number of users
-    char pad03C[0x50 - 0x3C];
-    int numDoors;                   // 0x50
+    char pad03C[0x4C - 0x3C];
+    void *f4C;                      // 0x4C: an offset until worldInitWorld, then the address
+    int numDoors;                  // 0x50
     WorldDoor *doors;               // 0x54
     int firstPage;                  // 0x58: the number of the first texture page
     int lastPage;                   // 0x5C: the number of the last texture page
     int segmentBlocks;              // 0x60: non-zero for a level with a segment cache; then the blocks of the largest 3x3 grid area
     TexPageInfo *pages;             // 0x64: one entry per page from firstPage on
-    char pad068[0x6C - 0x68];
+    float f68;                      // 0x68: 960.0 when the file leaves it 0
     _texture *f6C;                  // 0x6C: a texture of the world, freed with it
-    int megatiled;                  // 0x70: non-zero for a world built from megatiles (random levels)
-    char pad074[0x7C - 0x74];
+    MegatileRoot *megatiled;        // 0x70: non-zero for a world built from megatiles (random levels)
+    int flags;                      // 0x74: bit 0 = the texture grid is in units of four cells
+    int f78;                        // 0x78: added to the grid's cell lists when they are made absolute
     void *f7C;                      // 0x7C: allocated memory, freed with the world
+    void *f80;                      // 0x80: an offset until worldInitWorld, then the address
 };
 
 extern char texturePageTable[0x9C40];   // slot in texturePageLoc of each texture page, or -1

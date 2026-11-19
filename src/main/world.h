@@ -13,6 +13,11 @@ extern Point3 worldViewCenter;          // 600 units ahead of the camera
 
 void worldSetViewCenter();
 
+void megatileInit(MegatileRoot *root, void *world);
+void megatileGenerate(_worldHeader *world);
+extern int megatile_ramkmax;
+void _engineCheckStack(const char *file, int line);
+
 // A DMA packet word group of a patch's grid (0x50 bytes).
 struct WaterTile {
     int tag;                    // 0x00
