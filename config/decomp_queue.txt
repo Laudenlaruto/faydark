@@ -25,7 +25,7 @@ partial main/modelDrawHalo                    43   19064
 partial main/cacheClear                       50   23600
 partial main/fontStringSize                      24    6944
 partial main/worldInitWorld                      71   38872
-todo  main/debugRecall                           12    8808
+partial main/debugRecall                         12    8808
 partial main/ParticleDef                         57   31296
 todo  main/findCutDialog                         20   27208
 todo  main/vblankHandler                         43   14136

@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-19 (5): main/debugRecall (now partial)
+- **Matched (1):** `colorLevelNames` (upstream's `volatile` name field was the hint that retail re-reads `menu->name`): an
+  *indexed* loop (`for (int i = 0; menu[i].name; i++)`, colour stored as `0` then `6`) gives the second load and the movn.
+- **Drafts (NONMATCHING):** `debugCheckForPauseMenuStart` (175/228: the guard matches to 0x124; retail's `gameCam->f34 ^ 1`
+  test and the loop's register layout differ), `cleanUp` (137/237: switch over the inventory page and by-value
+  `item::description` copies are retail's; the page base is kept as stack-slot offsets in retail), `debugRecall` (167/204:
+  retail shares one error tail). New declarations: the menu globals in `debugrecall.h`, `RecallEffect(Point3)` in gameobject.h.
+- `pauseMenuFrameRun` (4292 bytes) stays deferred.
+
 ## 2026-11-19 (4): main/ParticleDef (now partial)
 - Build matched retail at start and end; all `build/candidates/matched` entries were already in `config/decompiled.txt`.
 - **No new exact matches.** Drafted the last two `todo` functions, `drawLines` (55/372 aligned, 0x458 vs 0x5f8) and

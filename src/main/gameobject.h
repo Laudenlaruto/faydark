@@ -570,6 +570,7 @@ public:
     unsigned char f55;
     float f58;
     float f5C;
+    RecallEffect(Point3 at);
     GameObject *clone();
 };
 
