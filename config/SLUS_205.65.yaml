@@ -1861,7 +1861,7 @@ segments:
       - [0x3F7880, cpp, decomp/vibbox_946]  # decompiled, see config/decompiled.txt
       - [0x3F7998, asm, srs/VIBBox_3]  # 3 funcs
       - [0x3F7F58, cpp, decomp/vibbox_947]  # decompiled, see config/decompiled.txt
-      - [0x3F81B8, asm, srs/VIBBox_4]  # 2 funcs
+      - [0x3F85E8, asm, srs/VIBBox_4]  # 1 funcs
       - [0x3F8A88, cpp, decomp/vibbox_948]  # decompiled, see config/decompiled.txt
       - [0x3F8B10, asm, srs/VIBBox_5]  # 1 funcs
       - [0x3F8C50, cpp, decomp/vibbox_949]  # decompiled, see config/decompiled.txt

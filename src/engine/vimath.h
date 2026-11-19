@@ -228,6 +228,8 @@ public:
     void ConvertToEulerXYZ(VIVect3 &e) const;
 };
 
+VIVect4 operator*(const VIVect4 &v, const VIMatrix44 &m);   // row vector times matrix
+
 // Quaternion.
 class VIQuat {
 public:
@@ -289,7 +291,7 @@ public:
     int Store(VIVect3 *corners) const;
     int StoreOutward(VIPlane *planes) const;
     int StoreInward(VIPlane *planes) const;
-    void Transform(const VIMatrix44 &m, VIVect3 *corners) const;
+    int Transform(const VIMatrix44 &m, VIVect3 *corners) const;
     void Transform(const VIMatrix44 &m, VIBBox &out) const;
     VIVect3 Size() const;
     VIVect3 Center() const;

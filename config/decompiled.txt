@@ -3158,6 +3158,7 @@ Bound__7VIBRectiRC7VIVect2                    src/engine/vibrect.cpp
 Size__7VIBRect                                src/engine/vibrect.cpp
 Center__C7VIBRect                             src/engine/vibrect.cpp
 Scale__6VIBBoxf                               src/engine/vibbox.cpp
+Transform__C6VIBBoxRC10VIMatrix44P7VIVect3    src/engine/vibbox.cpp
 Scale__6VIRecti                               src/engine/virect.cpp
 Scale__6VIRectRC8VIVect2I                     src/engine/virect.cpp
 Union__6VIRectRC6VIRect                       src/engine/virect.cpp

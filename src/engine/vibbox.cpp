@@ -40,7 +40,8 @@ void VIBBox::Union(const VIBBox &a, const VIBBox &b)
 }
 
 #ifdef NONMATCHING
-// 57/65, 4 bytes over: the final test (retail reuses the max pointers and keeps max.z in $f2).
+// 64/66, 4 bytes over: the tests are now retail's (`c.lt.s` + `bc1t`); retail keeps one `move v0,zero` in the first branch's
+// delay slot and ends with `bc1fl ...; li v0,1`, we return 0 through a separate tail. `!(a < b) &&` forms give `c.le.s`.
 // The overlap of a and b; 0 when they do not overlap.
 int VIBBox::Intersect(const VIBBox &a, const VIBBox &b)
 {
@@ -50,9 +51,9 @@ int VIBBox::Intersect(const VIBBox &a, const VIBBox &b)
     max[0] = b.max[0] < a.max[0] ? b.max[0] : a.max[0];
     max[1] = b.max[1] < a.max[1] ? b.max[1] : a.max[1];
     max[2] = b.max[2] < a.max[2] ? b.max[2] : a.max[2];
-    if (max[0] >= min[0] && max[1] >= min[1] && max[2] >= min[2])
-        return 1;
-    return 0;
+    if (max[0] < min[0] || max[1] < min[1] || max[2] < min[2])
+        return 0;
+    return 1;
 }
 #endif
 
@@ -179,3 +180,36 @@ int VIBBox::Intersects(const VISphere &s) const
     return DistanceSquared(s.c) < s.r * s.r;
 }
 #endif
+
+// The eight corners through the matrix, one VIVect4 reused for each: set its x, y, z (w = 1), multiply by the matrix, take
+// the result back into it and store its three components. Reading the box through operator[] (not .x/.y/.z) is what makes
+// retail's spilled `this + 12/16/20` addresses.
+int VIBBox::Transform(const VIMatrix44 &m, VIVect3 *c) const
+{
+    VIVect4 v;
+    v[0] = min[0]; v[1] = min[1]; v[2] = min[2]; v[3] = 1.0f;
+    v = v * m;
+    c[0][0] = v[0]; c[0][1] = v[1]; c[0][2] = v[2];
+    v[0] = max[0]; v[1] = min[1]; v[2] = min[2]; v[3] = 1.0f;
+    v = v * m;
+    c[1][0] = v[0]; c[1][1] = v[1]; c[1][2] = v[2];
+    v[0] = max[0]; v[1] = min[1]; v[2] = max[2]; v[3] = 1.0f;
+    v = v * m;
+    c[2][0] = v[0]; c[2][1] = v[1]; c[2][2] = v[2];
+    v[0] = min[0]; v[1] = min[1]; v[2] = max[2]; v[3] = 1.0f;
+    v = v * m;
+    c[3][0] = v[0]; c[3][1] = v[1]; c[3][2] = v[2];
+    v[0] = min[0]; v[1] = max[1]; v[2] = min[2]; v[3] = 1.0f;
+    v = v * m;
+    c[4][0] = v[0]; c[4][1] = v[1]; c[4][2] = v[2];
+    v[0] = max[0]; v[1] = max[1]; v[2] = min[2]; v[3] = 1.0f;
+    v = v * m;
+    c[5][0] = v[0]; c[5][1] = v[1]; c[5][2] = v[2];
+    v[0] = max[0]; v[1] = max[1]; v[2] = max[2]; v[3] = 1.0f;
+    v = v * m;
+    c[6][0] = v[0]; c[6][1] = v[1]; c[6][2] = v[2];
+    v[0] = min[0]; v[1] = max[1]; v[2] = max[2]; v[3] = 1.0f;
+    v = v * m;
+    c[7][0] = v[0]; c[7][1] = v[1]; c[7][2] = v[2];
+    return 0;
+}
