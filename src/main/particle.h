@@ -153,6 +153,19 @@ void P_Pop(void);
 extern ParticleDesc descList[32];
 extern int wigglyTab[64][2];                // sin and cos of the 64 steps of a circle, times 5
 extern ParticleDef invisible;               // the definition particles of no visible kind use
+struct _texture;
+
+// A single camera-facing sprite queued for drawing (0x20 bytes, drawSingleParticles).
+struct SingleParticle {
+    Point3 pos;                 // 0x00
+    float f0C;                  // 0x0C
+    float f10;                  // 0x10
+    unsigned char r, g, b, a;   // 0x14
+    _texture *tex;              // 0x18
+    short f1C;                  // 0x1C
+    short f1E;                  // 0x1E
+};
+extern SingleParticle singleBuffer[0x400];
 extern int nmSingle;
 float isin(int a);
 float icos(int a);

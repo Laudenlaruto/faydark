@@ -183,6 +183,25 @@ int ParticleEmitterData::operator==(const ParticleEmitterData &o)
            f10 == o.f10;
 }
 
+// Queues a camera-facing sprite, drawn by drawSingleParticles (1024 at most). The stores are written with the 16-bit
+// field last: the scheduler emits the last store of a run first.
+void P_FaceSprite(Point3 p, float w, float h, int r, int g, int b, int a, _texture *tex, short s, int t)
+{
+    if (nmSingle != 0x400) {
+        SingleParticle *e = &singleBuffer[nmSingle++];
+        e->pos = p;
+        e->f10 = w;
+        e->f0C = h;
+        e->r = r;
+        e->g = g;
+        e->b = b;
+        e->a = a;
+        e->tex = tex;
+        e->f1E = t;
+        e->f1C = s;
+    }
+}
+
 // Queues a line between two points, drawn by drawLines (128 at most per frame).
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
             unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width)
@@ -232,9 +251,11 @@ short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, 
 #endif
 
 #ifdef NONMATCHING
-// 19/97 aligned, 0x184 vs retail's 0x154: the logic is retail's (two loop copies, one per ring step, as in retail), but
-// retail keeps the ring pointer and `age` in registers across the loop and tests the flags straight from the lbu (ours
-// adds an andi 0xff for `continue`), and enters the loop with the first test peeled. Needs a different loop shape.
+// 20/97 aligned, ours 0x13c vs retail's 0x184 (the age/time/lifetime difference is a plain int compare of the shorts, as
+// retail's lh/lh/subu/slt; casts to short gave sll/sra pairs). The logic is retail's (two loop copies, one per ring step),
+// but retail keeps the ring index in an int (it masks it with `andi 0xff` before indexing, even straight after the lbu),
+// the ring pointer and `age` in registers across the loop, tests the flags straight from the lbu (ours adds an andi 0xff for
+// `continue`), and enters the loop with the first test peeled.
 // Ages the trails and drops the points that outlived the trail's lifetime from the tail of their ring; a trail whose ring
 // empties is freed. A frozen trail (flag 1) is left alone.
 void updateTrails(void)
@@ -250,12 +271,12 @@ void updateTrails(void)
         unsigned char head = t->head;
         unsigned char i = t->tail;
         if (t->flags & 2) {
-            while (i != head && (short)(t->age - t->points[i].time) >= (short)t->lifetime) {
+            while (i != head && t->age - t->points[i].time >= t->lifetime) {
                 i = (i + 2) & 0x7F;
                 t->tail = i;
             }
         } else {
-            while (i != head && (short)(t->age - t->points[i].time) >= (short)t->lifetime) {
+            while (i != head && t->age - t->points[i].time >= t->lifetime) {
                 i = (i + 1) & 0x7F;
                 t->tail = i;
             }

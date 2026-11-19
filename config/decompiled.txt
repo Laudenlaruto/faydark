@@ -1315,6 +1315,7 @@ P_HideTrail__Fi src/main/particledef.cpp
 P_ExtendTrail__FiG6Point3 src/main/particledef.cpp
 P_ExtendSwoosh__FiG6Point3T1f src/main/particledef.cpp
 P_MoveLightning__FiG6Point3T1ii src/main/particledef.cpp
+P_FaceSprite__FG6Point3ffiiiiP8_texturesi src/main/particledef.cpp
 endLightning__FPv src/main/particledef.cpp
 P_CreateParticleSystem__Fv src/main/particledef.cpp
 frameNumWrapped__Fv src/main/particledef.cpp
