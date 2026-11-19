@@ -1,4 +1,10 @@
 // Unit main/vblankHandler: the engine's frame loop support (vertical blank, display lists, task list, IOP reboot).
+//
+// Not decompiled, with the reason: vblankHandler (`ei` and `sync` in the interrupt handler), engineRestore and
+// engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), engineReboot
+// (retail ends in five `nop`s and a branch to itself), the packet builders makeSamplePacket, initSupersample,
+// frameStartPacket, doSuperSample, and engineInit/engineFrameEnd (large hardware setup over the `draw` block; see the
+// engineFrameStart draft). initSif stays deferred (2676 bytes).
 #include "resource.h"
 
 extern "C" int scePadEnd(void);
@@ -136,6 +142,102 @@ void _engineCheckStack(const char *file, int line)
         }
     }
 }
+
+extern const char D_00464340[];         // "\n**** memory report\n"
+extern const char D_00464358[];         // "%dk program (%dk text,%dk stack)\n"
+extern const char D_00464380[];         // "**** total %dk\n"
+extern const char D_00464390[];         // "**** %dk left\n"
+extern const char D_004643A0[];         // "**** %dk sound ram left\n\n"
+extern const char D_004643C0[];         // "**** iop biggest free block=%dk\n"
+extern char _start[];                   // the program's first byte
+extern char D_8EC91C[];                 // the end of its data
+extern char loadVU0Program[];           // the end of the text
+void lumpMemoryReport(void);
+void memListNonLumpAllocations(void);
+int memTotalAllocations(void);
+int soundGetFreeRam(void);
+extern "C" unsigned int sceSifQueryMaxFreeMemSize(void);
+
+#ifdef NONMATCHING
+// 61/62 aligned, same size: retail does the text size's `subu` after the program size's `addu` (ours before it); a 2-minute
+// permuter run and the program/text order found nothing.
+// Prints how the 32 MB are used (program, lumps, other allocations, sound and IOP memory); returns the main memory left.
+int engineMemReport(void)
+{
+    scePrintf(D_00464340);
+    int program = D_8EC91C - _start + 0x55C00;
+    int text = loadVU0Program - _start;
+    scePrintf(D_00464358, program >> 10, text >> 10, 0x157);
+    lumpMemoryReport();
+    memListNonLumpAllocations();
+    int allocated = memTotalAllocations();
+    scePrintf(D_00464380, (program + allocated) >> 10);
+    int left = 0x1F00000 - allocated - program;
+    scePrintf(D_00464390, left >> 10);
+    scePrintf(D_004643A0, soundGetFreeRam() >> 10);
+    scePrintf(D_004643C0, sceSifQueryMaxFreeMemSize() >> 10);
+    return left;
+}
+#endif
+
+extern volatile int draw[];             // the draw state: [0] a frame is being drawn, [1] full frame mode, [2] field, [3] started,
+                                        // [4] and [5] the previous frame's mode and field (0 when none was drawn)
+extern int fullFrameMode;
+extern int drawFrameNm;
+extern unsigned long long *gstart;      // start and fill pointer of the frame's display list
+extern unsigned long long *glistp;
+extern char packetBuffer[];             // two display lists of 0x445C0 bytes, drawn alternately
+void lightVU0StoppedProcessing(void);
+void frameStartPacket(unsigned int a, bool b, int field);
+void drawStart(void);
+
+#ifdef NONMATCHING
+// Draft. Starts a frame: the VU0 is told to stop, the frame's packet is built, and the display list of this frame (one of two
+// buffers) is made current; the field to draw is the vblank's unless the full frame mode is on.
+void engineFrameStart(unsigned int a, bool b)
+{
+    lightVU0StoppedProcessing();
+    frameStartPacket(a, b, draw[2]);
+    FlushCache(0);
+    drawStart();
+    draw[3] = 1;
+    if (draw[0]) {
+        draw[5] = draw[2];
+        draw[4] = draw[1];
+    } else {
+        draw[5] = 0;
+        draw[4] = 0;
+    }
+    int field = 0;
+    draw[0] = 0;
+    gstart = glistp = (unsigned long long *)((unsigned)(packetBuffer + (drawFrameNm & 1) * 0x445C0) | 0x30000000);
+    draw[0] = 1;
+    if (!fullFrameMode)
+        field = (char)vblankField;
+    draw[2] = field;
+    draw[1] = fullFrameMode;
+}
+#endif
+
+#ifdef NONMATCHING
+// 14/46 aligned, 0xac vs retail's 0xb0: retail zero-fills each channel's result register up front and overwrites it with movz
+// (`slti` against 0, then against 256, 255 held in one register for the three channels); ours turns both clamps into movn
+// on the value itself. Spellings tried: ternaries, if-assignments, an inline taking lo/hi as variables.
+inline int clampByte(int value)
+{
+    int least = value < 0 ? 0 : value;
+    return least < 256 ? least : 255;
+}
+
+// Scales the red, green and blue bytes of a packed colour by f, clamping each to 0..255; the alpha byte stays.
+unsigned int colorScale(unsigned int color, float f)
+{
+    int r = clampByte((int)((float)(int)(color & 0xFF) * f));
+    int g = clampByte((int)((float)(int)((color >> 8) & 0xFF) * f));
+    int b = clampByte((int)((float)(int)((color >> 16) & 0xFF) * f));
+    return (color >> 24 << 24) | (b << 16) | (g << 8) | r;
+}
+#endif
 
 // Restarts the IOP side after a module reload: the pad, the power-off hook, the sound and the disc get initialised again.
 void engineRebootIOP(void)
