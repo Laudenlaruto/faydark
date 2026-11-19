@@ -1305,6 +1305,9 @@ checkCanAllocDescriptor__Fv src/main/particledef.cpp
 allocDescriptor__FP11ParticleDef src/main/particledef.cpp
 moveFractalLine__FP4Boltfi src/main/particledef.cpp
 startFractalLine__FP4Boltfi src/main/particledef.cpp
+P_SetTrailWidth__Fii src/main/particledef.cpp
+P_SetTrailLifetime__Fif src/main/particledef.cpp
+P_DeleteTrail__Fi src/main/particledef.cpp
 endLightning__FPv src/main/particledef.cpp
 P_CreateParticleSystem__Fv src/main/particledef.cpp
 frameNumWrapped__Fv src/main/particledef.cpp

@@ -16,7 +16,13 @@ Newest first. One entry per working session / scheduled run.
 - Then main/ParticleDef (wip, 18 todo at the start): allocDescriptor matched (1 exact match this run); P_ExtendTrail (56/63)
   and P_ExtendSwoosh (82/107) drafted with `TrailPoint::pos[3]` (index form folds the offsets into the displacement like
   retail; separate x/y/z fields shared base registers). Both show the same slot-copy near miss as the trail setters.
-- Also in ParticleDef: moveFractalLine and startFractalLine matched (3 exact matches this run in total, with allocDescriptor);
+- Also in ParticleDef: P_SetTrailWidth, P_SetTrailLifetime and P_DeleteTrail matched with the idiom "slot index in an
+  `unsigned char`, `Trail *t = &trails[slot]`, test the handle through `t->id`, write through `trails[slot].field` again":
+  that is what makes retail copy the handle (`move a2,a0`) and the slot pointer (`move v0,a3` before the `lh`). It does not
+  carry over to multi-store bodies (P_SetTrailColor, P_HideTrail: the copy ends up on the stores), nor to
+  P_OpenParticleSystem (conditional move instead of retail's branch-likely). This is the "handle-copy quirk" noted for
+  the trail/bolt functions; P_LightningIsLive and P_MoveLightning still use the old form.
+- Also in ParticleDef: moveFractalLine and startFractalLine matched (6 exact matches this run in total, with allocDescriptor);
   drafts: drawFractalLine (88/138), setParticleDef (162/165: only the assert's `$ra` argument and two scheduled pairs
   differ), P_RevolveTrail (119/133), P_StartLightning (159/168). `ParticleDef` gained its real fields (kind, u0/v0/u1/v1,
   size, colorStart/colorStep), `Bolt` its segments (`BoltSegment seg[64]`, amp, jitter, depth, netStep).

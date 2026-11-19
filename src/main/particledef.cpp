@@ -24,11 +24,12 @@ void initParticleSystems(void)
 // Makes the system with this handle the current one (if it still exists).
 void P_OpenParticleSystem(int id)
 {
-    if (id == 0)
-        return;
-    ParticleSystem *ps = &PS[(unsigned char)id];
-    if (ps->id == id)
-        currentPS = ps;
+    if (id) {
+        unsigned char slot = id;
+        ParticleSystem *ps = &PS[slot];
+        if (ps->id == id)
+            currentPS = &PS[slot];
+    }
 }
 #endif
 
@@ -518,18 +519,17 @@ void endLightning(void *p)
     }
 }
 
-#ifdef NONMATCHING
-// The four trail setters below (P_SetTrailWidth, P_SetTrailColor, P_HideTrail, P_DeleteTrail) share one near miss, 4/16 to
-// 7/18 aligned and 8 bytes short: retail copies the handle into a second register (`move a2,a0`, the masked index takes
-// a0) and copies the slot pointer before reading its id (`move v0,a3; lh a0,0x400(v0)`), as P_SetTrailLifetime in
-// stubs17.cpp. A helper returning the slot (inline) gives movz conversions instead (worse).
+// The trail functions test the handle through the slot pointer `t` and write through `trails[slot]` again: that is what
+// gives retail's copy of the handle (`move a2,a0`) and of the slot pointer (`move v0,a3` before the `lh`). With several
+// stores the copy is used for the stores here instead (P_SetTrailColor, P_HideTrail, P_ExtendTrail below).
 // Sets the width of a trail (it is kept in quarters).
 void P_SetTrailWidth(int id, int width)
 {
     if (id) {
-        Trail *t = &trails[(unsigned char)id];
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
         if (t->id == id)
-            t->width = width >> 2;
+            trails[slot].width = width >> 2;
     }
 }
 
@@ -537,18 +537,24 @@ void P_SetTrailWidth(int id, int width)
 void P_SetTrailLifetime(int id, float seconds)
 {
     if (id) {
-        Trail *t = &trails[(unsigned char)id];
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
         if (t->id == id)
-            t->lifetime = (int)(seconds * 60.0f);
+            trails[slot].lifetime = (int)(seconds * 60.0f);
     }
 }
+
+#ifdef NONMATCHING
+// 7/18 aligned, same size (0x48): the stores come out in another order (retail: a, r, g, b) and the copy of the slot pointer
+// is used for them instead of for the handle test.
 
 // Sets the color of a trail.
 void P_SetTrailColor(int id, int r, int g, int b, int a)
 {
     if (id) {
-        Trail *t = &trails[(unsigned char)id];
-        if (t->id == id) {
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
+        if (trails[slot].id == id) {
             t->a = a;
             t->r = r;
             t->g = g;
@@ -561,8 +567,9 @@ void P_SetTrailColor(int id, int r, int g, int b, int a)
 void P_HideTrail(int id)
 {
     if (id) {
-        Trail *t = &trails[(unsigned char)id];
-        if (t->id == id) {
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
+        if (trails[slot].id == id) {
             t->age = 0;
             t->head = 0;
             t->tail = 0;
@@ -649,16 +656,18 @@ void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int 
     }
 }
 
+#endif
+
 // Frees a trail.
 void P_DeleteTrail(int id)
 {
     if (id) {
-        Trail *t = &trails[(unsigned char)id];
+        unsigned char slot = id;
+        Trail *t = &trails[slot];
         if (t->id == id)
-            t->id = 0;
+            trails[slot].id = 0;
     }
 }
-#endif
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 extern int lifeTimes[4];            // the age at which the particles of each list die
