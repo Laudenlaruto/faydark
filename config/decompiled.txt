@@ -3663,4 +3663,7 @@ __tf9WorldPart                                   src/main/gameobject.cpp
 __tf9dustCloud                                   src/main/gameobject.cpp
 Rotate__10VIMatrix44RC6VIQuat                 src/engine/vimatrix44.cpp
 engineRebootIOP__Fv                              src/main/vblankhandler.cpp
+engineAddTask__FPFv_viPci                        src/main/vblankhandler.cpp
+engineTaskActive__FPc                            src/main/vblankhandler.cpp
+engineRemoveTask__FPFv_v                         src/main/vblankhandler.cpp
 engineGetAIStepCount__Fv                         src/main/vblankhandler.cpp

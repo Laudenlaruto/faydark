@@ -31,6 +31,82 @@ char engineSyncVBlank(void)
 }
 #endif
 
+// A task of the engine's frame loop (0x10 bytes); the list is kept sorted by priority.
+struct EngineTask {
+    void (*func)(void);         // 0x00
+    int priority;               // 0x04
+    char *name;                 // 0x08
+    int flags;                  // 0x0C: the kinds of run it takes no part in
+};
+
+extern EngineTask taskList[];
+extern int nmTasks;
+extern int currentTask;                 // the task being run: removing or adding a task before it keeps it in place
+void enginePrintTasks(void);
+extern "C" int strcmp(const char *a, const char *b);
+
+// Adds a task by priority (lowest first); a task already in the list is left alone.
+void engineAddTask(void (*func)(void), int priority, char *name, int flags)
+{
+    for (int i = 0; i < nmTasks; i++) {
+        if (taskList[i].func == func)
+            return;
+    }
+    int pos;
+    for (pos = nmTasks; pos > 0 && priority < taskList[pos - 1].priority; pos--)
+        taskList[pos] = taskList[pos - 1];
+    taskList[pos].func = func;
+    taskList[pos].priority = priority;
+    taskList[pos].name = name;
+    taskList[pos].flags = flags;
+    if (!(currentTask < pos))
+        currentTask++;
+    nmTasks++;
+    enginePrintTasks();
+}
+
+int engineTaskActive(char *name)
+{
+    for (int i = 0; i < nmTasks; i++) {
+        if (!strcmp(taskList[i].name, name))
+            return 1;
+    }
+    return 0;
+}
+
+void engineRemoveTask(void (*func)(void))
+{
+    int i;
+    for (i = 0; i < nmTasks; i++) {
+        if (taskList[i].func == func)
+            break;
+    }
+    if (i == nmTasks)
+        return;
+    if (!(currentTask < i))
+        currentTask--;
+    for (; i < nmTasks - 1; i++)
+        taskList[i] = taskList[i + 1];
+    nmTasks--;
+    enginePrintTasks();
+}
+
+#ifdef NONMATCHING
+// 43/47 aligned, same size: only the temporary of the `flags & mask` test (v1, with a likely branch) and the address register
+// (v1) differ. A 2-minute permuter run found nothing.
+// Runs the tasks that take part in this kind of run (`mask` lists the flags that exclude one). `which` picks the tasks whose
+// position + 1 shares a bit with it, -1 for all of them.
+void engineRunTasks(int mask, int which)
+{
+    for (currentTask = 0; currentTask < nmTasks; currentTask++) {
+        if (taskList[currentTask].flags & mask)
+            continue;
+        if (which == -1 || ((currentTask + 1) & which))
+            taskList[currentTask].func();
+    }
+}
+#endif
+
 // Restarts the IOP side after a module reload: the pad, the power-off hook, the sound and the disc get initialised again.
 void engineRebootIOP(void)
 {
