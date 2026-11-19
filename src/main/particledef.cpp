@@ -421,15 +421,40 @@ void P_HideTrail(int id)
 void P_ExtendTrail(int id, Point3 p)
 {
     if (id) {
-        Trail *t;
         unsigned char slot = id;
-        t = &trails[slot];
+        Trail *t = &trails[slot];
         if (trails[slot].id == id) {
             if (((t->head + 1) & 0x7F) != t->tail && ((t->head + 2) & 0x7F) != t->tail) {
-                t->points[t->head].x = (int)(p.x + p.x);
-                t->points[t->head].y = (int)(p.y + p.y);
-                t->points[t->head].z = (int)(p.z + p.z);
+                t->points[t->head].pos[0] = (int)(p.x + p.x);
+                t->points[t->head].pos[1] = (int)(p.y + p.y);
+                t->points[t->head].pos[2] = (int)(p.z + p.z);
                 t->points[t->head].time = t->age + 1;
+                t->head = (t->head + 1) & 0x7F;
+            }
+        }
+    }
+}
+
+// 82/107 aligned, 4 bytes short (the same slot-copy near miss as P_ExtendTrail; retail also reloads the second point's x
+// after the head update where ours converts it with the others). With `short pos[3]` in TrailPoint the position stores fold
+// their offsets into the displacement like retail's (separate x/y/z fields shared `base + 2/4/6` registers).
+// Adds a pair of points to a swoosh trail (flag 2): the first at `a` with the usual time stamp, the second at `b` with the
+// width of the swoosh (0..1 scaled to 255) in its time field.
+void P_ExtendSwoosh(int id, Point3 a, Point3 b, float width)
+{
+    if (id) {
+        Trail *t = &trails[(unsigned char)id];
+        if (t->id == id) {
+            if (((t->head + 1) & 0x7F) != t->tail && ((t->head + 2) & 0x7F) != t->tail) {
+                t->points[t->head].pos[0] = (int)(a.x + a.x);
+                t->points[t->head].pos[1] = (int)(a.y + a.y);
+                t->points[t->head].pos[2] = (int)(a.z + a.z);
+                t->points[t->head].time = t->age + 1;
+                t->head = (t->head + 1) & 0x7F;
+                t->points[t->head].pos[0] = (int)(b.x + b.x);
+                t->points[t->head].pos[1] = (int)(b.y + b.y);
+                t->points[t->head].pos[2] = (int)(b.z + b.z);
+                t->points[t->head].time = (int)(width * 255.0f);
                 t->head = (t->head + 1) & 0x7F;
             }
         }

@@ -13,6 +13,9 @@ Newest first. One entry per working session / scheduled run.
   f78, f80; `ParticleEmitterSlot` (0x98 bytes: the 0x48-byte emitter data, then the `ParticleDef` it makes: retail's
   `emitterDefs` is `ParticleEmitterArray + 0x48`, which is why one base register serves both) and `nmParticleEmitterRecs`
   in particle.h; `map::earlyInit` in trigger.h.
+- Then main/ParticleDef (wip, 18 todo at the start): allocDescriptor matched (1 exact match this run); P_ExtendTrail (56/63)
+  and P_ExtendSwoosh (82/107) drafted with `TrailPoint::pos[3]` (index form folds the offsets into the displacement like
+  retail; separate x/y/z fields shared base registers). Both show the same slot-copy near miss as the trail setters.
 - Lesson: a loop written `for (int i = 0; i < n; i++)` over a pointer gives retail's `blez` + `bnez` down-counter form;
   `for (; n > 0; n--)` gives `bgtz`. A sample test through a local `int v = *s` avoids the extra `andi 0xffff` of an
   `unsigned short` bit test.
