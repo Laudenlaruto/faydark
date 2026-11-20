@@ -794,3 +794,71 @@ int addItemToInventory(int p, item::description *item, int hint)
     return index;
 }
 #endif
+
+extern const char D_00466470[], D_004667B0[], D_004667C8[], D_004667E0[], D_004664D0[], D_004664E8[], D_00466500[],
+    D_00466518[], D_00466530[];     // inv_drop_ mdwp_wd, chain, sm_shield, plate, mdwp_mtl, leather, cloth, potion, jewelry (".anm")
+
+// Takes an item off the player (clears the place it was worn or held in) and plays the matching drop sound for its material.
+void unequipItem(int p, item::description *d)
+{
+    char name[0x40];
+    PlayerGold *g = &player[p];
+    int slot = d->entry->armorKind;
+    int category = d->entry->category;
+    if (category == 0) {
+        if (g->weaponSets[2] && slot == 0) {
+            inventorySwitchDualWield(p, d);
+        } else {
+            if (d->entry->armorKind != 8) {
+                if (g->weaponSets[g->weaponSet] == d) {
+                    g->animSet = 5;
+                    resetPlayerAnimations(p);
+                    inventorySetAnim(p, &animState_007CC5C8[p], 0);
+                }
+            }
+            g->equipped[slot] = 0;
+            for (int i = 0; i < 2; i++) {
+                if (g->weaponSets[i] == d)
+                    g->weaponSets[i] = 0;
+            }
+        }
+    } else if (category == 1) {
+        g->equipped[slot] = 0;
+    } else if (category == 2) {
+        if (g->equipped[6] == d)
+            g->equipped[6] = 0;
+        else if (g->equipped[5] == d)
+            g->equipped[5] = 0;
+        else if (slot == 7)
+            g->equipped[7] = 0;
+        else if (slot == 14)
+            g->equipped[14] = 0;
+    }
+    long long flags = d->flags;
+    if (flags & 0x800000)
+        sprintf(name, D_00466470);
+    else if (flags & 0x200000)
+        sprintf(name, D_004667B0);
+    else if (d->entry->armorKind == 3)
+        sprintf(name, D_004667C8);
+    else if (flags & 0x400000)
+        sprintf(name, D_004667E0);
+    else if (flags & 0x40000)
+        sprintf(name, D_004664D0);
+    else if (flags & 0x100000)
+        sprintf(name, D_004664E8);
+    else if (flags & 0x80000)
+        sprintf(name, D_00466500);
+    else if (flags & 0x1000000)
+        sprintf(name, D_00466518);
+    else if (flags & 0x4000000)
+        sprintf(name, D_00466530);
+    else if (flags & 0x2000000)
+        sprintf(name, D_00466530);
+    else
+        sprintf(name, D_00466530);
+    if (netPlayerIsLocal(p))
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+    inventorySetAnim(p, &animState_007CC5C8[p], 0);
+    playerRecomputeAbilityModifiers();
+}
