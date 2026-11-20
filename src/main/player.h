@@ -19,7 +19,8 @@ public:
     int f440;                   // 0x440: frameNm of the last dismount
     char pad444[0x452 - 0x444];
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
-    char pad453[0x465 - 0x453];
+    char idling;                // 0x453: an idle animation is playing
+    char pad454[0x465 - 0x454];
     signed char energyRegenBonus;   // 0x465: points of energy regeneration (from the character's gear)
     char pad466;
     signed char healthRegenBonus;   // 0x467: points of health regeneration
@@ -50,6 +51,7 @@ public:
     void playerEvadeHandler(pad *p);
     void setState(int state);
     void playerRegenerateHealth();
+    void playerPlayRandomIdle();
     int playerAdvanceAnimation(float dt);
 };
 

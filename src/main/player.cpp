@@ -899,3 +899,52 @@ int playerAmmoRemaining(int p)
     return 0;
 }
 #endif
+
+// From here on the global `pad` array hides the type name `pad`.
+extern struct pad pad[4];
+extern const float D_00480524;
+extern const float D_00480528;
+extern const char D_004662C8[];         // "nw_idled.anm"
+extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
+
+#ifdef NONMATCHING
+// Draft, 85/156 aligned (0x238 vs 0x278): the logic is right; ours folds `pad + slot*88 + 0x10` for the stick fields where retail
+// uses the base plus 0x14/0x18, and the idle-name chain is laid out per branch in retail (the lumpFindResource and
+// animAddTransitionTo calls are repeated in the last two branches), ours merges them.
+// While standing still with all four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of
+// the weapon style; moving ends it and gives the extra slots their blend weights back.
+void Player::playerPlayRandomIdle()
+{
+    if (D_00480524 < sqrtf(pad[slot].leftX * pad[slot].leftX + pad[slot].leftY * pad[slot].leftY)) {
+        if (idling) {
+            idling = 0;
+            for (int i = 4; i <= animation.count - 1; i++) {
+                animation.slots[i].f10 = 1.0f;
+                animation.slots[i].f14 = D_00480528;
+            }
+        }
+    } else if (animation.count == 4) {
+        if (syncRand() % 0x10000 < 0xE2 && !idling) {
+            char *name;
+            int set = player[slot].animSet;
+            if (set == 1)
+                name = (char *)D_00464B48;
+            else if (set == 2)
+                name = (char *)D_00464B58;
+            else if (set == 3)
+                name = (char *)D_00464B68;
+            else if (set == 4)
+                name = (char *)D_00464B78;
+            else if (set == 5)
+                name = (char *)D_004662C8;
+            else if (set == 7)
+                name = (char *)D_00464B88;
+            else
+                name = (char *)D_00464B98;
+            animAddTransitionTo(&animation,
+                                (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, name), 0.5f, 1);
+            idling = 1;
+        }
+    }
+}
+#endif
