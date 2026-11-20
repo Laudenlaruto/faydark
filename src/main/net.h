@@ -49,16 +49,24 @@ struct PlayerGold {
     } color[4];                 // 0x90
     char pad0A0[0xAC - 0xA0];
     float hp;                   // 0xAC
+    struct HpPair {
+        float maxHp;            // 0xB0
+        float healthPool;       // 0xB4: health still to be given back (by a potion), at healthPoolStep per frame
+    };
     union {
         long long align;        // makes the struct 8-byte aligned (copies use ld/sd)
-        float maxHp;            // 0xB0
+        HpPair hpv;
     };
-    char pad0B8[0xC0 - 0xB8];
+    float healthPoolStep;       // 0xB8
+    char pad0BC[0xC0 - 0xBC];
     struct Energy {             // 0xC0
         float f00;
         float current;          // 0xC4: what spells and special attacks cost
+        float max;              // 0xC8
+        float pool;             // 0xCC: energy still to be given back, at poolStep per frame
+        float poolStep;         // 0xD0
     } energy;
-    char pad0C8[0xE8 - 0xC8];
+    char pad0D4[0xE8 - 0xD4];
     int gold;                   // 0xE8
     char pad0EC[0xF3 - 0xEC];
     signed char featRank[64];   // 0xF3: the rank of each feat of the class's skill tree (negative = not learned)
@@ -76,14 +84,9 @@ struct PlayerGold {
     char pad3760[0x5570 - 0x3760];
     Creature *creature;         // 0x5570
     char pad5574[0x5588 - 0x5574];
-    item::description *equipped5588;    // 0x5588: an equipped item (blocking checks only that one is there)
-    char pad558C[4];
-    item::description *equipped5590;    // 0x5590: its table entry's weaponKind 4 (a bow) stops the player blocking
-    item::description *equipped5594;    // 0x5594
-    item::description *equipped5598;   // 0x5598: an equipped item (footFallSound reads its flags)
-    char pad559C[0x55B0 - 0x559C];
-    item::description *equipped55B0;    // 0x55B0: the one tried when 0x5598 is empty
-    char pad55B4[0x5BFC - 0x55B4];
+    item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
+                                        // footFallSound reads the flags of [4], else of [10]
+    char pad55C8[0x5BFC - 0x55C8];
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
     char pad5C00[0x5C1E - 0x5C00];
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)

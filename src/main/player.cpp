@@ -105,8 +105,8 @@ extern PlayerGold player[];
 void Player::footFallSound()
 {
     int flags = 0x80000;
-    item::description *d = player[slot].equipped5598;
-    if (d || (d = player[slot].equipped55B0))
+    item::description *d = player[slot].equipped[4];
+    if (d || (d = player[slot].equipped[10]))
         flags = d->flags;
     gameFootstepSound(pos, quiet, 0, flags);
 }
@@ -163,17 +163,17 @@ EqEntry *eqFind(char *name, int weapon)
 // Whether player `p` can block with `action` (11 never): not with a bow in the hand, and only while holding something.
 int playerCanBlock(int p, int action)
 {
-    item::description *weapon = player[p].equipped5590;
+    item::description *weapon = player[p].equipped[2];
     if (action == 11)
         return 0;
     if (weapon && weapon->entry->weaponKind == 4)
         return 0;
     PlayerGold *g = &player[p];
-    if (g->equipped5590)
+    if (g->equipped[2])
         return 1;
-    if (g->equipped5588)
+    if (g->equipped[0])
         return 1;
-    return g->equipped5594 != 0;
+    return g->equipped[3] != 0;
 }
 #endif
 
@@ -426,7 +426,7 @@ void playerRaisePlayer(int p, Point3 at)
     Player *np = (Player *)blockAlloc(sizeof(Player));
     if (np)
         new (np) Player(objectFindEmptySpot(at, 0x60, 0x18, 0), syncRand(), p, 0);
-    player[p].hp = player[p].maxHp * 0.5f;
+    player[p].hp = player[p].hpv.maxHp * 0.5f;
     ((Player *)player[p].creature)->resurectEffect();
 }
 
@@ -481,6 +481,61 @@ void playerCheckRecallHotKey(void)
         msgHudRecall(p);
     }
 }
+
+extern const float D_004803C0;
+extern const float D_004803C4;
+extern const float D_004803C8;
+extern const float D_004803CC;
+
+#ifdef NONMATCHING
+// Draft, 79/119 aligned (0x1d4 vs 0x1dc): retail swaps the two float registers (0.0 in f21, the rate in f22), walks the
+// equipment pointers upwards with a separate down-counter and finds the attribute with a byte offset from d + 4 (d + 6 for
+// the value) and an exit value of 0 reached from the loop's end; we use pointer + index walks. Player::playerRegenerateEnergy
+// (0x200 feat, attribute 12, fields 0xC4-0xD0, byte 0x465) has the same shape.
+// The health the player regenerates in a frame: a share of the maximum health that the regeneration feat (0x10), the gear
+// bonus and the equipped items' attribute 11 raise; then the pool of health a potion left is paid out.
+void Player::playerRegenerateHealth()
+{
+    if (flags & 0x20000)
+        return;
+    PlayerGold *g = &player[slot];
+    if (g->hp <= 0)
+        return;
+    if (g->hp < g->hpv.maxHp) {
+        float rate = g->hpv.maxHp * D_004803C0;
+        float rank = playerGetFeatRank(slot, 0x10);
+        if (rank > 0)
+            rate *= rank * D_004803C4 + D_004803C8;
+        rate += healthRegenBonus * D_004803C0;
+        for (int i = 0; i < 16; i++) {
+            item::description *d = g->equipped[i];
+            if (!d || !d->entry)
+                continue;
+            int value = 0;
+            for (int k = 0; k < 4; k++) {
+                if (d->attributes[k].type == 11) {
+                    value = d->attributes[k].value;
+                    break;
+                }
+            }
+            rate *= value * D_004803CC + 1.0f;
+        }
+        g->hp += rate;
+        if (g->hp > g->hpv.maxHp)
+            g->hp = g->hpv.maxHp;
+    }
+    if (g->hpv.healthPool > 0) {
+        g->hp += g->healthPoolStep;
+        if (g->hp > g->hpv.maxHp) {
+            g->hp = g->hpv.maxHp;
+            g->hpv.healthPool = 0;
+        }
+        g->hpv.healthPool -= g->healthPoolStep;
+        if (g->hpv.healthPool < 0)
+            g->hpv.healthPool = 0;
+    }
+}
+#endif
 
 extern const char D_00464B48[];         // "dhs_idled.anm"
 extern const char D_00464B58[];         // "dha_idled.anm"

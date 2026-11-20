@@ -19,7 +19,11 @@ public:
     int f440;                   // 0x440: frameNm of the last dismount
     char pad444[0x452 - 0x444];
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
-    char pad453[0x470 - 0x453];
+    char pad453[0x465 - 0x453];
+    signed char energyRegenBonus;   // 0x465: points of energy regeneration (from the character's gear)
+    char pad466;
+    signed char healthRegenBonus;   // 0x467: points of health regeneration
+    char pad468[0x470 - 0x468];
     char f470;                 // 0x470: cleared when an action fails for lack of energy
     char pad471[0x474 - 0x471];
     unsigned char canEvade;     // 0x474
@@ -45,6 +49,7 @@ public:
     void playerNewQuickSpellToggle(pad *p);
     void playerEvadeHandler(pad *p);
     void setState(int state);
+    void playerRegenerateHealth();
     int playerAdvanceAnimation(float dt);
 };
 
@@ -87,6 +92,8 @@ extern int nmEqGroups;
 extern EqGroup *wGroup;
 extern int nmWGroups;
 EqEntry *eqFind(char *name, int weapon);
+int playerGetFeatRank(int p, long long featId);
+void playerSetFeatRank(int p, long long featId, int rank);
 
 // The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.
 struct SkillTree {
