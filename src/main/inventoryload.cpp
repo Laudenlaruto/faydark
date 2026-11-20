@@ -58,6 +58,34 @@ void inventoryInit(void)
 }
 #endif
 
+#ifdef NONMATCHING
+// Draft, 46/84 aligned (0x144 vs 0x150): retail walks `&player[0].pages[2]` with a pointer stepped by 0x5DB0 for the other
+// players and recomputes the page of player `p` (p * 0x5DB0 + const) inside the loop; ours keeps different registers.
+// Quest items (flag bit 39) are shared: the other players lose the ones they hold on the third page, then get a copy of
+// each one player `p` holds there.
+void inventorySyncQuestItems(int p)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (i == p)
+            continue;
+        PlayerGold::InventoryPage *theirs = &player[i].pages[2];
+        for (int j = 0; j < theirs->used; j++) {
+            item::description *d = (item::description *)&theirs->slots[j];
+            if (d->flags & (1LL << 39)) {
+                removeItemFromInventory(i, j, 2, 0);
+                j--;
+            }
+        }
+        PlayerGold::InventoryPage *mine = &player[p].pages[2];
+        for (int j = 0; j < mine->used; j++) {
+            item::description *d = (item::description *)&mine->slots[j];
+            if (d->flags & (1LL << 39))
+                addItemToInventory(i, d, 1);
+        }
+    }
+}
+#endif
+
 // Finishes a load in progress, then frees the inventory resources.
 void inventoryUnload(void)
 {
@@ -117,6 +145,48 @@ void inventoryFrameRun(void)
 extern const char D_00484828[];         // "fx.lmp"
 extern const char D_00466548[];         // "menu_char_incr.anm"
 void playerRecomputeAbilityModifiers(void);
+
+struct SkillHead {
+    char pad00[8];
+    int f08;                    // 0x08: 3 for the skills that start at rank 1
+};
+extern SkillHead *skills[];
+void givePlayerFeat(long long id, int p, int rank);
+void givePlayerSkill(int id, int p);
+int playerGetFeatRank(int p, long long id);
+void playerSetFeatRank(int p, long long id, int rank);
+int playerGetSkillRank(int p, int id);
+void playerSetSkillRank(int p, int id, int rank);
+
+#ifdef NONMATCHING
+// Draft, 63/94 aligned (0x178 vs 0x158 retail): the logic is right; retail ends its three last calls (playerSetFeatRank,
+// playerSetSkillRank(…, 1), givePlayerSkill) as tail calls (`j`) with the epilogue before them, ours calls and returns.
+// Spends a skill point of player `p` on the feat (`type` 0) or the skill `id`, up to rank 20.
+void inventoryAdjustSkill(int p, char type, long long id)
+{
+    PlayerGold *g = &player[p];
+    if (g->skillPoints <= 0)
+        return;
+    if (type == 0) {
+        if (playerGetFeatRank(p, id) < 20) {
+            g->skillPoints--;
+            givePlayerFeat(id, p, -1);
+            playerSetFeatRank(p, id, playerGetFeatRank(p, id) + 1);
+        }
+    } else {
+        int skill = (int)id;
+        if (playerGetSkillRank(p, skill) < 20) {
+            g->skillPoints--;
+            if (playerGetSkillRank(p, skill) > 0)
+                playerSetSkillRank(p, skill, playerGetSkillRank(p, skill) + 1);
+            else if (skills[skill]->f08 == 3)
+                playerSetSkillRank(p, skill, 1);
+            else
+                givePlayerSkill(skill, p);
+        }
+    }
+}
+#endif
 
 // Spends an ability point of player `p` on attribute `which`.
 void inventoryAdjustAbility(int p, int which)

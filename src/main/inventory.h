@@ -35,5 +35,7 @@ void inventoryLoad(void);
 void textureReleaseCacheBuffer(void);
 void coreStartLoading(void);
 int queryInventoryItem(char *name, int player);
+void removeItemFromInventory(int player, int index, int page, int drop);
+int addItemToInventory(int player, item::description *item, int page);
 
 #endif

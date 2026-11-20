@@ -67,7 +67,7 @@ struct PlayerGold {
     } energy;
     char pad0D4[0xE8 - 0xD4];
     int gold;                   // 0xE8
-    char pad0EC[0xF0 - 0xEC];
+    int skillPoints;            // 0xEC: points left to spend on feats and skills
     unsigned char abilityPoints;    // 0xF0: points left to spend on the attributes
     char pad0F1;
     char f0F2;                  // 0xF2: set when the points are used up
