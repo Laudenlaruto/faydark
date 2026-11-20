@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-20 (1): main/Player continued (wip)
+- No candidates were left to integrate (all 39 in build/candidates/matched are in decompiled.txt). vblankHandler stays `wip`
+  (its remaining todos are `sync`/`ctc2`/`nop`-loop functions, see entry 7), so the run went on in Player.
+- **Matched (12):** `Player::playerIsAnimPlaying`, `playerGetMarkerColor`, `Player::footFallSound`, `playerGetFeatRank`,
+  `playerSetFeatRank`, `eqFind`, `playerCheckRecallHotKey`, `playerRaisePlayer`, `playerInitArmorCache`,
+  `playerCheckArmorCacheRaces`, `playerDeallocateArmorCaches`, `Player::msg_collision`.
+- **Drafts (NONMATCHING):** `playerLocalPlayerBusy` (39/41: the 0x400000 mask register is loaded one instruction early),
+  `playerCanBlock` (retail recomputes the player address three times), `Player::playerNewQuickSpellToggle` (29/41, two
+  pointers to the same slot), `Player::playerEvadeHandler` (39/50, store scheduling), `Player::setState` (52/74, register
+  swap), `playerRecomputeWeight` (48/73, page loop counted up by retail), `Player::playerAdvanceAnimation` (38/62, the same
+  near miss as Creature::creatureAdvanceAnimation), `cacheEquipment` (90/134, s0/s1 swapped), `playerAllocateArmorCache`
+  (166/237) and `resetPlayerAnimations`.
+- **Layout learned (net.h / player.h):** `PlayerGold` has `texIndex` as an int at 0x54, `featRank[64]` (signed bytes) at 0xF3
+  (Carry now starts at 0x134), `maxHp` at 0xB0 (union with the alignment `long long`), equipped item pointers at 0x5588 /
+  0x5590 / 0x5594 / 0x5598 / 0x55B0, `quickSpellStep` at 0x5BFC and `animSet` at 0x5C1E (13 animations per set in the resource
+  map: set * 13 + 8.. idle, + 20 evade). `ArmorCache` (0x58 bytes, cache_007CB770[10 sets][4 players]; sets 5-9 are the weapon
+  caches) and the `EqGroup`/`EqEntry` equipment tables (two entries per item: texture, model, in 2 KB units) are in player.h;
+  `gSkillTree` is 5 classes x (64 nodes of 0x38 + 8 bytes).
+- Lessons: a `switch` over 1,2,3,4,7 becomes a jump table here while retail has an if-chain; a loop-invariant bool used in the
+  loop body (`nmPlayers >= 2 || coreForceSmallCharacters`) must be written inside the loop to get retail's hoisting order;
+  prototypes moved into creature.h shift the CSE order of `msg_poke` (keep new prototypes in player.h).
+
 ## 2026-11-19 (9): main/Player (wip, new files src/main/player.cpp and player.h)
 - **Matched (6):** `playerLogInventory` (an `int *used = &pages[0].used` stepped by the page size: the pointer-to-field form
   gives retail's base `player + 0x1348`), `playerNetDead`, `Player::dismount` (the last animation slot's f10/f14 plus the state fields),
