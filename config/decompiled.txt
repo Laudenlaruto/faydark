@@ -3704,3 +3704,4 @@ playerClearSpellEffect__Fv                    src/main/player.cpp
 lerpColor__FUiUif                             src/main/menurun.cpp
 playerAmmoRemaining__Fi                       src/main/isolated.cpp
 playerGetPotionsLeft__Fii                     src/main/player.cpp
+setState__6Playeri                            src/main/player.cpp

@@ -540,11 +540,11 @@ segments:
       - [0x095BB8, cpp, decomp/player_288]  # decompiled, see config/decompiled.txt
       - [0x095CB8, asm, main/Player_3]  # 17 funcs
       - [0x0A4A90, cpp, decomp/player_289]  # decompiled, see config/decompiled.txt
-      - [0x0A4D50, asm, main/Player_4]  # 2 funcs
+      - [0x0A4E78, asm, main/playerRecallSpell]  # 1 funcs
       - [0x0A5358, cpp, decomp/player_290]  # decompiled, see config/decompiled.txt
-      - [0x0A5480, asm, main/Player_5]  # 8 funcs
+      - [0x0A5480, asm, main/Player_4]  # 8 funcs
       - [0x0A8B80, cpp, decomp/player_291]  # decompiled, see config/decompiled.txt
-      - [0x0A8D00, asm, main/Player_6]  # 9 funcs
+      - [0x0A8D00, asm, main/Player_5]  # 9 funcs
       - [0x0AB1E8, cpp, decomp/player_292]  # decompiled, see config/decompiled.txt
       - [0x0AB4C0, asm, main/static_initialization_and_destruction_0_5]  # 1 funcs
       - [0x0AB7E8, cpp, decomp/stubs7_293]  # decompiled, see config/decompiled.txt
@@ -1623,7 +1623,7 @@ segments:
       - [0x20E5A0, cpp, decomp/gameobject_894]  # decompiled, see config/decompiled.txt
       - [0x20E7C8, asm, main/tf6Player]  # 1 funcs
       - [0x20E818, cpp, decomp/stubs4_895]  # decompiled, see config/decompiled.txt
-      - [0x20E830, asm, main/Player_7]  # 13 funcs
+      - [0x20E830, asm, main/Player_6]  # 13 funcs
       - [0x20ECA0, cpp, decomp/stubs4_896]  # decompiled, see config/decompiled.txt
       - [0x20ECA8, asm, main/Cyclops_3]  # 6 funcs
       - [0x20EF20, cpp, decomp/stubs4_897]  # decompiled, see config/decompiled.txt

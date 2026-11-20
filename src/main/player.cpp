@@ -719,10 +719,6 @@ extern const float D_00480490;
 extern const float D_00480494;
 extern const float D_00480498;
 
-#ifdef NONMATCHING
-// Draft, 52/74 aligned (0x120 vs 0x128; rasolve: 69/74 by allocating the base temporary first, no source spelling found:
-// computing it per case is worse): retail has `this` in s1 and the animation base in s0 (we swap them) and ends each
-// of the two state-0 branches with its own jump to the exit; we merge their `f578 = 0` tails.
 // Changes the player's state: 0 goes to the idle animation, 1 to the ready stance (speed 80).
 void Player::setState(int state)
 {
@@ -731,11 +727,10 @@ void Player::setState(int state)
     case 0:
         if (levelFlags & 0x10000000) {
             animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, D_00480490, 3);
-            f578 = 0;
         } else {
             animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 8].anim, D_00480494, 3);
-            f578 = 0;
         }
+        f578 = 0;
         break;
     case 1:
         moveSpeed = 80.0f;
@@ -747,7 +742,6 @@ void Player::setState(int state)
         break;
     }
 }
-#endif
 
 // While charging (state 9) the player runs into things with its charge spell: the enemy in front of it at about the same height
 // is hit, anything else only ends the charge.
