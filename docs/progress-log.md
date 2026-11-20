@@ -22,6 +22,10 @@ Newest first. One entry per working session / scheduled run.
   tail temporaries; rasolve partial), `inventoryLoad` 94/109 (the grid is cleared with an 8-byte-cell index and a +0xBDD8 plane
   walk: layout [4][3][9][75][9]), `addItemToInventory` 155/212, `inventorySetAnim` (logic done; needs inlined `strcpy` of string
   *literals*, which cannot be written while strings stay `D_xxxxxxxx` externs).
+- Later in the run: `dropItem` draft 261/266 (same size; retail reloads `quantity` with `lhu` after the `slti/movn`
+  min, ours hoists the `lhu` into the branch delay slot), `invInitSharedInterfaceTextures` matched, `inventoryLoad` draft.
+  Declaring `InventoryState *s` before `PlayerGold *g` (the order of the two `p * size` multiplies) and a fresh
+  `player[p].creature->pos` expression (not through `g`) were what the prologue/spot copy needed; `name[0x40]` fixed the frame.
 - **Headers:** `InventoryState` got f10/f1C/f20/f28/f30/f38/f44/f48/f50/f58/f70 (inventory.h; `statsScreen[]` shares the
   layout), `PlayerGold::f058/f0F1/f5BF0`, `SkillHead` (player.h; `SkillRegeneration` derives from it), `Player::drinkPotion`,
   `doSlamEffect`, `playerFindTarget`. `inventoryLoad` returns int (1 when loaded).
