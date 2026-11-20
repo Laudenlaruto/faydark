@@ -185,6 +185,39 @@ extern const char D_00464BC8[];         // "eqCache header"
 extern const char D_00464BD8[];         // "wcache.hdr"
 extern const char D_00464BE8[];         // "wCache header"
 
+extern "C" void *memset(void *dst, int c, unsigned int n);
+extern void *cacheLoadCache;
+extern char cacheCdDone;
+
+// Frees the armour caches of the four players, waiting for a load that is still running, and the equipment headers.
+void playerDeallocateArmorCaches(void)
+{
+    if (cacheLoadCache) {
+        while (!cacheCdDone)
+            cdWait();
+        cacheLoadCache = 0;
+    }
+    for (int p = 0; p < 4; p++) {
+        for (int s = 0; s < 10; s++) {
+            ArmorCache *c = &cache_007CB770[s][p];
+            if (c->mem) {
+                memFree(c->mem);
+                c->mem = 0;
+                c->f0A = 0;
+            }
+            memset(c, 0, sizeof(ArmorCache));
+        }
+    }
+    if (eqLumpHeader) {
+        memFree(eqLumpHeader);
+        eqLumpHeader = 0;
+    }
+    if (wLumpHeader) {
+        memFree(wLumpHeader);
+        wLumpHeader = 0;
+    }
+}
+
 // Whether every player's cached armour was built for the player's texture set and for the current character size.
 int playerCheckArmorCacheRaces(void)
 {
