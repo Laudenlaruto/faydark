@@ -1031,8 +1031,9 @@ class playerProjectile : public MissileWeapon {
 public:
     ListHead f1C4;
     unsigned short f1C8;
-    unsigned char f1CA;
+    signed char f1CA;
     GameObject *clone();
+    void msg_draw();
 };
 
 class beetleProjectile : public MissileWeapon {

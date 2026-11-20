@@ -924,6 +924,33 @@ int playerAmmoRemaining(int p)
 }
 #endif
 
+#include "gameobject.h"
+
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+void matRot(Matrix34 *m, int axis, short angle);
+struct fxWeaponState;
+void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
+                 AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
+
+// Draws a thrown weapon of a player: spun by f1C8 around the x axis; the weapon's effects run first unless f1CA is set.
+void playerProjectile::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    matRot(&mat, 0, f1C8);
+    if (!f1CA) {
+        if (fF8) {
+            fF8 = 0;
+            fxRunWeapon((item::description *)f128, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0,
+                        1.0f, &mat);
+        } else {
+            fxRunWeapon((item::description *)f128, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0,
+                        1.0f, &mat);
+        }
+    }
+    modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 3, pos, &mat, 0, -1, 0, 0);
+}
+
 // From here on the global `pad` array hides the type name `pad`.
 extern struct pad pad[4];
 extern const float D_00480524;
