@@ -1224,3 +1224,49 @@ void Player::playerProcessEffectTimers()
     }
 }
 #endif
+
+extern const float D_00480210;
+extern const float D_00480214;
+// (declared here, not in creature.h: one more prototype there changed how compareStatePackets compiles)
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
+                               Point3 *dir, float scale);
+
+inline Point3 pointAdd(Point3 *a, Point3 *b) { return Point3(a->x + b->x, a->y + b->y, a->z + b->z); }
+inline Point3 pointScale(Point3 *a, float s) { return Point3(a->x * s, a->y * s, a->z * s); }
+
+#ifdef NONMATCHING
+// Draft, 52/171 aligned (0x27c vs 0x2ac): the logic of the second half agrees instruction for instruction (animation component
+// test, min.s cap, spell delete); the difference is the frame: retail has 208 bytes (eight 16-byte Point3 slots: two
+// attachment points, two argument copies of `pos`, the sum, the middle and the argument copy for vfn16, with two slots
+// unused) where ours has 192; the sum/middle Point3 values come back from inline helpers here (without them 176).
+// While a special attack is held, the weapon's two attachment points (their middle is handed to vfn16) are followed;
+// when it is let go (or the energy ran out) the glow of the spell effect starts to fade, its animation component is capped
+// and the spell that was running is deleted.
+void Player::runNewStyleSpells(struct pad *p)
+{
+    Point3 a;
+    Point3 b;
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
+    Point3 sum = pointAdd(&a, &b);
+    vfn16(pointScale(&sum, 0.5f));
+    PlayerGold *g = &player[slot];
+    if ((p->buttons & g->spellButtons) && f578 == 5 && g->energy.current > 0.0f)
+        return;
+    int comp = animFindComponentWithFlags(&animation, 0x8000);
+    if (comp >= 0 && animation.slots[comp].f08 < 1.0f)
+        return;
+    spellAlphaInc[slot] = -1;
+    lightInc[slot] = D_00480210;
+    if (comp >= 0) {
+        float f10 = animation.slots[comp].f10;
+        animation.slots[comp].f10 = f10 < 1.0f ? f10 : 1.0f;
+        animation.slots[comp].f14 = D_00480214;
+    }
+    f470 = 0;
+    if (f578 == 5)
+        f578 = 2;
+    if (list574.first && list574.first->object)
+        delete (Spell *)list574.first->object;
+}
+#endif

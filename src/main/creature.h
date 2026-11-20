@@ -233,7 +233,7 @@ public:
     int hasDialog;              // 0x37C
     int timers[16];             // 0x380: status effect timers (frames left, 0 = off); 12 does not count down
 
-    virtual void vfn16();                               // 0x88
+    virtual void vfn16(Point3 at);                      // 0x88 (runNewStyleSpells calls it with the middle of the weapon)
     virtual void vfn17();                               // 0x90
     virtual void vfn18();                               // 0x98
     virtual int isEnemy(GameObject *other);             // 0xA0: 0 no, 1 or 2 (2: the other is a player-side object)
@@ -444,8 +444,7 @@ extern char netNetworkMode;
 int netPlayerIsConnected(int i);
 
 void modelGetBoundingBox(_modelHeader *m, long what, int *minX, int *minY, int *minZ, int *maxX, int *maxY,
-                         int *maxZ);
-int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage, float maxDamage, int kind,
+                         int *maxZ);int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage, float maxDamage, int kind,
                        int a, int b, int flagsArg, item::description *weapon, bool c);
 struct ParticleDef;
 extern ParticleDef fxDust;

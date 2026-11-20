@@ -44,7 +44,8 @@ public:
     Light light4B8;             // 0x4B8
     Light light4F4;             // 0x4F4
     int f530;                   // 0x530: non-zero while the player cannot use the recall key
-    char pad534[0x54C - 0x534];
+    _modelHeader *modelHeader;  // 0x534: the character's model (attachment points)
+    char pad538[0x54C - 0x538];
     AnimationState anim54C;     // 0x54C (0x28 bytes)
     ListHead list574;           // 0x574
     int f578;                  // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
@@ -62,6 +63,7 @@ public:
     int playerIsAnimPlaying(char *name);
     void footFallSound();
     void playerNewQuickSpellToggle(pad *p);
+    void runNewStyleSpells(pad *p);
     void playerEvadeHandler(pad *p);
     void setState(int state);
     void playerRegenerateHealth();
