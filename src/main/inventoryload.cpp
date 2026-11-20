@@ -925,3 +925,68 @@ int inventoryLoad(void)
     return 0;
 }
 #endif
+
+extern void *iconLump, *hudLump;
+extern void *moneyTex[7], *scaleTex[7], *selectionBox[4], *taskBar[12], *tinyIcon[9];
+extern void *invHeader, *lcursor, *rcursor, *marble, *bevel, *stage, *arrowLeft, *arrowRight;
+extern char *iconName[9] asm("iconName.1132");     // static of this unit: the names of the nine tiny icons
+extern const char D_00466838[], D_00466848[], D_00466858[], D_00466868[], D_00466878[], D_00466888[], D_00466898[],
+    D_004668A8[], D_004668B8[], D_004668C8[], D_004668D8[], D_004668E8[], D_004668F8[], D_00466908[], D_00466918[],
+    D_00466928[], D_00466938[], D_00466948[], D_00466958[], D_00466970[], D_00466988[], D_004669A0[], D_004669B8[],
+    D_004669D0[], D_004669E8[], D_00466A00[], D_00466A10[], D_00466A30[];
+                                                    // "icons.lmp", "gold0%d.tex", "scale0%d.tex", "inv_header.tex",
+                                                    // "cursorleft.tex", "cursorright.tex", "bigback.tex", "marblebevel.tex",
+                                                    // "stage.tex", "striptop.tex", "stripbottom.tex", "stripright.tex",
+                                                    // "stripleft.tex", "tabweapon.tex", ... the tabs and their glow
+                                                    // textures, "arrowleft.tex", "arrowright.tex", "tiny%s.tex"
+
+#define INV_TEX(name) ((void *)lumpFind(inventoryLump, (char *)(name))->offset)
+
+// Loads the lumps the inventory screens share (the inventory, the icons and the hud) and looks up their textures.
+void invInitSharedInterfaceTextures(void)
+{
+    char name[0x10];
+    char name2[0x10];
+    char tiny[0xA0];
+    inventoryLump = lumpLoad((char *)D_004662F0);
+    iconLump = lumpLoad((char *)D_00466838);
+    hudLump = lumpLoad(D_00484888);
+    for (int i = 0; i < 7; i++) {
+        sprintf(name, D_00466848, i);
+        moneyTex[i] = INV_TEX(name);
+    }
+    for (int i = 0; i < 7; i++) {
+        sprintf(name2, D_00466858, i);
+        scaleTex[i] = INV_TEX(name2);
+    }
+    invHeader = INV_TEX(D_00466868);
+    lcursor = INV_TEX(D_00466878);
+    rcursor = INV_TEX(D_00466888);
+    marble = INV_TEX(D_00466898);
+    bevel = INV_TEX(D_004668A8);
+    stage = INV_TEX(D_004668B8);
+    selectionBox[0] = INV_TEX(D_004668C8);
+    selectionBox[1] = INV_TEX(D_004668D8);
+    selectionBox[2] = INV_TEX(D_004668E8);
+    selectionBox[3] = INV_TEX(D_004668F8);
+    taskBar[0] = INV_TEX(D_00466908);
+    taskBar[1] = INV_TEX(D_00466918);
+    taskBar[2] = INV_TEX(D_00466928);
+    taskBar[3] = INV_TEX(D_00466938);
+    taskBar[4] = INV_TEX(D_00466948);
+    taskBar[5] = INV_TEX(D_00466958);
+    taskBar[6] = INV_TEX(D_00466970);
+    taskBar[7] = INV_TEX(D_00466988);
+    taskBar[8] = INV_TEX(D_004669A0);
+    taskBar[9] = INV_TEX(D_004669B8);
+    taskBar[10] = INV_TEX(D_004669D0);
+    taskBar[11] = INV_TEX(D_004669E8);
+    arrowLeft = INV_TEX(D_00466A00);
+    arrowRight = INV_TEX(D_00466A10);
+    for (int i = 0; i < 9; i++) {
+        sprintf(tiny, D_00466A30, iconName[i]);
+        tinyIcon[i] = INV_TEX(tiny);
+    }
+    lcursor = INV_TEX(D_00466878);
+    rcursor = INV_TEX(D_00466888);
+}

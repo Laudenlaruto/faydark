@@ -3720,3 +3720,4 @@ inventorySwitchDualWield__FiPQ24item11description src/main/inventoryload.cpp
 inventoryDrawPlayerColor__Fiii                src/main/inventoryload.cpp
 invMsgCallback__FPUci                         src/main/inventoryload.cpp
 unequipItem__FiPQ24item11description          src/main/inventoryload.cpp
+invInitSharedInterfaceTextures__Fv            src/main/inventoryload.cpp
