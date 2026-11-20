@@ -14,6 +14,9 @@ Newest first. One entry per working session / scheduled run.
   before (its 10 todos need `sync`/`ctc2`/`nop` loops); I tried three more spellings of `engineRunTasks` (do-while with the
   upstream's shape, a local for the flags test, `mask & flags`), all 43/47 still: only the `bnezl` likely-branch and the
   temporary of the `flags & mask` test differ.
+- The leftover patch of the interrupted run (20261120-0050) held an unverified `playerGlobalInit` (a per-class inline copier
+  with `SkillTree::Info`); it is the same approach as the draft here, which found the table terminator is "END" and also
+  tried an inline copier taking pointers (worse: 0x380 bytes vs retail's 0x3a0).
 - **Matched (5):** `playerGetSkillRank`, `playerSetSkillRank`, `playerCanBlock`, `Player::playerNewQuickSpellToggle`,
   `recomputePaperDollModifiers`.
 - **Lessons (docs/decompiling.md has the first two):**
