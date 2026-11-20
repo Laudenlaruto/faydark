@@ -11,12 +11,13 @@ struct InventoryState {
     char f10;                   // 0x10: set on the stats screen when an inventory screen is left (inventoryExit)
     char pad11[0x18 - 0x11];
     int f18;                    // 0x18: cleared by inventoryReset
-    char pad1C[0x24 - 0x1C];
+    int f1C;                    // 0x1C: cleared when the screen is opened (inventoryStart)
+    int f20;                    // 0x20: likewise
     int f24;                    // 0x24: cleared by inventoryReset
-    char pad28[0x30 - 0x28];
+    int f28;                    // 0x28: cleared when the screen is opened
+    char pad2C[0x30 - 0x2C];
     int f30;                    // 0x30: a sub-menu is open (the back button closes it first)
-
-    int f34;                    // 0x34: the player this screen belongs to (-1 at start)
+    int f34;                   // 0x34: the player this screen belongs to (-1 at start)
     int f38;                    // 0x38: the player again (inventoryUnpack)
     char pad3C[0x44 - 0x3C];
     float f44;                  // 0x44: x of the screen's anchor (inventoryUnpack: the screen's column * 320 + 100)

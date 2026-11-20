@@ -99,7 +99,9 @@ struct PlayerGold {
     item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
     item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
-    char pad55D8[0x5BFC - 0x55D8];
+    char pad55D8[0x5BF0 - 0x55D8];
+    int f5BF0;                  // 0x5BF0: cleared when the inventory is opened
+    char pad5BF4[0x5BFC - 0x5BF4];
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
     char pad5C00[0x5C14 - 0x5C00];
     signed char weaponSet;      // 0x5C14: which weapon set is active

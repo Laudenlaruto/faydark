@@ -610,3 +610,72 @@ void inventoryRun(int p)
     }
 }
 #endif
+
+#include "light.h"
+void hudClearInfoMessage(void);
+void P_Push(void);
+extern const char D_004663D0[];         // "inventoryRun"
+extern const char D_004663E0[];         // "inventoryDraw"
+
+#ifdef NONMATCHING
+// 136/146 aligned, same size: only the temporaries of the tail (the address of player[p], the constant 9) swap v0/v1
+// (rasolve: partial, 140/146 with `g` allocated after the constant).
+// Opens the inventory screens for player `p` (both when the game is not networked): the scene is dimmed and lit for the
+// character, the screen's tasks are added and, when `announce` is set, the others are told that the screen was opened.
+void inventoryStart(int p, int announce)
+{
+    Point3 dir;
+    unsigned char msg[0x190];
+    if (!netPlayerIsLocal(p))
+        return;
+    if (!netNetworkMode && DLG_SetMutex())
+        return;
+    interfaceOn = 1;
+    engineSetBlur(0x80);
+    hudClearInfoMessage();
+    P_Push();
+    Point3 *pd = &dir;
+    pd->x = -0.5f;
+    dir.y = -0.5f;
+    dir.z = 0.5f;
+    lightPushSceneLights(dir, 0x65, 0x6B, 0x4E, 0, 0x26, 0x28, 0x30, 0, 0x80);
+    gameNoDraw = 1;
+    floorDrawEnable = 0;
+    objectDrawEnable = 0;
+    int n = 2;
+    if (netNetworkMode)
+        n = 1;
+    for (int i = 0; i < n; i++) {
+        inventory[i].f34 = -1;
+        inventory[i].f38 = p;
+        inventory[i].f4C = 2;
+        inventory[i].f18 = 0;
+        inventory[i].f1C = 0;
+        inventory[i].f24 = 0;
+        inventory[i].f28 = 0;
+        inventory[i].f20 = 0;
+    }
+    gameCam->SetMode(0);
+    msgHudSetPlayerBusy(p, 1);
+    player[p].f5BF0 = 0;
+    if (!netNetworkMode)
+        gamePause = 1;
+    inventoryUnpack(p, 0, true);
+    inventoryDrawDelay = 2;
+    engineAddTask(inventoryFrameRun, 0x32, (char *)D_004663D0, 1);
+    engineAddTask(inventoryFrameDraw, 0x32, (char *)D_004663E0, 1);
+    if (announce) {
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466348), 0, 1.0f);
+        PlayerGold *g = &player[p];
+        int level = g->level;
+        msg[0] = 9;
+        msg[2] = level;
+        msg[1] = p;
+        netSendMessage(invMsgHandle, msg, 3);
+        inventory[0].f50 = 5;
+        statsScreen[0].f10 = 1;
+        player[p].f0F1 = p;
+        player[p].f0F2 = 0;
+    }
+}
+#endif
