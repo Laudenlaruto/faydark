@@ -3714,5 +3714,6 @@ inventoryPadFindButton__Fi                    src/main/inventoryload.cpp
 inventoryGetItemIndex__FiPcPiT2               src/main/inventoryload.cpp
 inventoryAdjustAbility__Fii                   src/main/inventoryload.cpp
 inventoryAdjustSkill__Ficx                    src/main/inventoryload.cpp
+listInit__Fv                                  src/main/list.cpp
 inventorySwitchDualWield__FiPQ24item11description src/main/inventoryload.cpp
 inventoryDrawPlayerColor__Fiii                src/main/inventoryload.cpp

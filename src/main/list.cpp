@@ -30,22 +30,22 @@ void _listCheckAllIntegrity(const char *file, int line)
     }
 }
 
-#ifdef NONMATCHING
-// 1/21: retail builds &nodes[0x17CE] / &nodes[0x17CF] as symbol + a separate 0x1DC18 constant (lui/ori/addu),
-// ours folds the offset into the relocation.
+// Chains the node pool into the free list. Going through a local pointer keeps retail's `symbol + 0x1DC18` (lui/ori/addu)
+// instead of folding the offset into the relocation.
 void listInit()
 {
-    __listNode *p = &nodes_007AD000[0x17CE];
-    __listNode *q = &nodes_007AD000[0x17CF];
+    __listNode *nodes = nodes_007AD000;
+    __listNode *p = &nodes[0x17CE];
+    __listNode *q = &nodes[0x17CF];
     for (int i = 0x17CE; i >= 0; i--) {
         p->next = q;
         p--;
         q--;
     }
-    freeNodes = nodes_007AD000;
-    nodes_007AD000[0x17CF].next = 0;
+    nodes = nodes_007AD000;
+    freeNodes = nodes;
+    nodes[0x17CF].next = 0;
 }
-#endif
 
 void listStartCopy()
 {

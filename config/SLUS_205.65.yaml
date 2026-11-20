@@ -530,8 +530,8 @@ segments:
       - [0x092F38, asm, main/menuRun]  # 2 funcs
       - [0x093E20, cpp, decomp/menurun_283]  # decompiled, see config/decompiled.txt
       - [0x094150, cpp, decomp/list_284]  # decompiled, see config/decompiled.txt
-      - [0x094390, asm, main/listOnewayLink]  # 2 funcs
-      - [0x094480, cpp, decomp/list_285]  # decompiled, see config/decompiled.txt
+      - [0x094390, asm, main/listOnewayLink]  # 1 funcs
+      - [0x094420, cpp, decomp/list_285]  # decompiled, see config/decompiled.txt
       - [0x094520, asm, main/listMutualLink]  # 1 funcs
       - [0x0945A8, cpp, decomp/list_286]  # decompiled, see config/decompiled.txt
       - [0x0947D0, asm, main/Player_2]  # 2 funcs
