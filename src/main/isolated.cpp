@@ -525,3 +525,32 @@ void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, i
             descList[def->f04] = *(ParticleDesc *)((char *)def + 0x10);
     }
 }
+
+// --- playerAmmoRemaining (main/Player). Layout dependent in player.cpp (fragile.py: differs in 6 of 8 layouts).
+struct AmmoItemEntry {
+    char pad00[0x1C];
+    char armorKind;             // 0x1C
+};
+struct AmmoSlot {               // PlayerGold::InvEntry
+    char pad00[8];
+    AmmoItemEntry *entry;       // 0x08
+    short quantity;             // 0x0C
+    char pad0E[0x3A];
+};
+struct AmmoPlayer {             // PlayerGold: 0x5DB0 bytes, the inventory view starts at 0x140
+    char pad000[0x140];
+    AmmoSlot slots[(0x5DB0 - 0x140) / 0x48];
+    char pad[(0x5DB0 - 0x140) % 0x48];
+};
+extern AmmoPlayer player[];
+
+// How many arrows or bolts player `p` carries in the first ammunition item of the first inventory page, 0 when there is none.
+int playerAmmoRemaining(int p)
+{
+    AmmoSlot *s = player[p].slots;
+    for (int i = 0; i < 64; i++, s++) {
+        if (s->entry && s->entry->armorKind == 8)
+            return s->quantity;
+    }
+    return 0;
+}

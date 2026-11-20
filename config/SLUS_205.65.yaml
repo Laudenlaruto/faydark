@@ -550,10 +550,8 @@ segments:
       - [0x0AB7E8, cpp, decomp/stubs7_293]  # decompiled, see config/decompiled.txt
       - [0x0AB800, cpp, decomp/player_294]  # decompiled, see config/decompiled.txt
       - [0x0ABAE8, cpp, decomp/stubs2_295]  # decompiled, see config/decompiled.txt
-      - [0x0ABAF0, asm, main/playerAmmoRemaining]  # 1 funcs
-      - [0x0ABB48, cpp, decomp/player_296]  # decompiled, see config/decompiled.txt
-      - [0x0ABD68, asm, main/playerGetPotionsLeft]  # 1 funcs
-      - [0x0ABEA0, cpp, decomp/player_297]  # decompiled, see config/decompiled.txt
+      - [0x0ABAF0, cpp, decomp/isolated_296]  # decompiled, see config/decompiled.txt
+      - [0x0ABB48, cpp, decomp/player_297]  # decompiled, see config/decompiled.txt
       - [0x0AC258, cpp, decomp/stubs2_298]  # decompiled, see config/decompiled.txt
       - [0x0AC260, cpp, decomp/player_299]  # decompiled, see config/decompiled.txt
       - [0x0AC358, cpp, decomp/stubs10_300]  # decompiled, see config/decompiled.txt

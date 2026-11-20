@@ -78,6 +78,16 @@ struct PlayerGold {
         int used;
         int pad;
     } pages[3];                 // 0x148
+
+    // The inventory loops of retail read a slot through a view that starts 8 bytes before the item (0x140 + 0x1208 * page,
+    // 0x48 bytes each), which keeps the +8 in the load offsets instead of folding it into the base register.
+    struct InvEntry {
+        char pad00[8];
+        item::itemTableEntry *entry;    // 0x08
+        short quantity;                 // 0x0C
+        char pad0E[0x3A];
+    };
+    InvEntry *invEntries(int page) { return (InvEntry *)((char *)this + 0x140 + page * 0x1208); }
     char pad3760[0x5570 - 0x3760];
     Creature *creature;         // 0x5570
     int f5574[5];               // 0x5574: cleared when the player's object is destroyed

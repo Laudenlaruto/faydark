@@ -485,9 +485,6 @@ extern const char D_00466170[], D_00466160[], D_00466150[], D_00466140[], D_0046
 extern int manaPotionsLeft[4];
 extern int healthPotionsLeft[4];
 
-#ifdef NONMATCHING
-// Draft, 75/78 aligned, same size: only the slot pointer differs: retail walks s4 + 0x2550 with the entry at +8 and the quantity
-// at +0xC (our pages[2].slots start at 0x2558 with them at +0 and +4): the inventory-slot layout question of playerAmmoRemaining.
 // How many potions of the nine kinds of mana (`mana` = 1) or health potions player `p` carries on the third inventory page.
 int playerGetPotionsLeft(int p, int mana)
 {
@@ -501,7 +498,7 @@ int playerGetPotionsLeft(int p, int mana)
     PlayerGold *g = &player[p];
     for (int i = first; i < first + 9; i++) {
         for (int j = 0; j < g->pages[2].used; j++) {
-            item::description *d = (item::description *)&g->pages[2].slots[j];
+            PlayerGold::InvEntry *d = &g->invEntries(2)[j];
             if (!strcmp(d->entry->name, potionType[i]))
                 left += d->quantity;
         }
@@ -512,7 +509,6 @@ int playerGetPotionsLeft(int p, int mana)
         healthPotionsLeft[p] = left;
     return left;
 }
-#endif
 
 extern char netPrediction;
 extern char thereIsACutPlayer;
@@ -790,6 +786,27 @@ void Player::playerEvadeHandler(pad *p)
     }
 }
 
+extern int spellButton1[4];
+extern int spellButtonUp[4];
+extern int spellButtonDown[4];
+
+// Quick spell selection: unless the spell button is held, the player is in state 5 or a step is already waiting, the up and
+// down buttons ask for the previous or the next spell.
+void Player::playerNewQuickSpellToggle(pad *p)
+{
+    PlayerGold *g = &player[slot];
+    if (p->buttons & spellButton1[slot])
+        return;
+    if (((Player *)player[slot].creature)->f578 == 5)
+        return;
+    if (g->quickSpellStep)
+        return;
+    if (p->pressed & spellButtonUp[slot])
+        g->quickSpellStep = -1;
+    else if (p->pressed & spellButtonDown[slot])
+        g->quickSpellStep = 1;
+}
+
 void equipItem(int slot, item::description *d, int a);
 
 #include "vec.h"
@@ -914,27 +931,6 @@ void Player::playerNewQuickToggle(pad *p)
     playerRecomputeDamage(g->weaponSets[g->weaponSet], 1);
 }
 #endif
-
-extern int spellButton1[4];
-extern int spellButtonUp[4];
-extern int spellButtonDown[4];
-
-// Quick spell selection: unless the spell button is held, the player is in state 5 or a step is already waiting, the up and
-// down buttons ask for the previous or the next spell.
-void Player::playerNewQuickSpellToggle(pad *p)
-{
-    PlayerGold *g = &player[slot];
-    if (p->buttons & spellButton1[slot])
-        return;
-    if (((Player *)player[slot].creature)->f578 == 5)
-        return;
-    if (g->quickSpellStep)
-        return;
-    if (p->pressed & spellButtonUp[slot])
-        g->quickSpellStep = -1;
-    else if (p->pressed & spellButtonDown[slot])
-        g->quickSpellStep = 1;
-}
 
 // The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
 int playerGetFeatRank(int p, long long featId)
@@ -1062,21 +1058,7 @@ void playerSetSkillRank(int p, int id, int rank)
     g->skills[i].rank = rank;
 }
 
-#ifdef NONMATCHING
-// Draft, 18/21 aligned, same size: only the base differs. Retail walks the inventory from 0x140 with the entry at +8 and the
-// quantity at +0xC (our pages[0].slots start at 0x148 with them at +0 and +4): the same addresses, folded into the base
-// register differently (a different type for the slot array in retail; not found).
-// How many arrows or bolts player `p` carries in the first ammunition item of the first inventory page, 0 when there is none.
-int playerAmmoRemaining(int p)
-{
-    for (int i = 0; i < 64; i++) {
-        item::description *d = (item::description *)&player[p].pages[0].slots[i];
-        if (d->entry && d->entry->armorKind == 8)
-            return d->quantity;
-    }
-    return 0;
-}
-#endif
+// playerAmmoRemaining (the first ammunition item of the first page) is in isolated.cpp: layout dependent.
 
 #include "gameobject.h"
 

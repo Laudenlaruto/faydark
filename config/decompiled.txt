@@ -3702,3 +3702,5 @@ engineGetAIStepCount__Fv                         src/main/vblankhandler.cpp
 engineReboot__Fv                                 src/main/vblankhandler.cpp
 playerClearSpellEffect__Fv                    src/main/player.cpp
 lerpColor__FUiUif                             src/main/menurun.cpp
+playerAmmoRemaining__Fi                       src/main/isolated.cpp
+playerGetPotionsLeft__Fii                     src/main/player.cpp
