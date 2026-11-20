@@ -2,6 +2,34 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-20 (4): main/inventoryLoad continued (wip), main/Player drafts, one upstream function
+- Candidates: all 38 files in build/candidates/matched were already integrated. vblankHandler stays `wip` (its todos need
+  `sync`/`ctc2`/idle `nop` loops; engineMemReport 61/62 is still the order of two address computations, tried the
+  `text` local and `0x55C00 + (...)`).
+- **Matched (4):** `objectSaveAddToStringPool` (upstream's single `n` variable declared before the loop, `n = *p + 1; p++;`
+  ... `p += n;` fixed the register swap that two earlier runs could not), `invMsgCallback` (message stream read with
+  `#define MSG_READ(T) (*(T *)(p += sizeof(T), p - sizeof(T)))`, switch on `MSG_READ(signed char)`, every case a tail call:
+  `return f(...)`), `unequipItem`, `invInitSharedInterfaceTextures` (a fresh `for (int i...)` per loop: reusing one `i`
+  for three loops swapped s1/s2 and s0/s2).
+- **rasolve is worth running first** on a same-size near miss: `unequipItem` was 218/226 and rasolve said `exact`
+  ("`category` wants a3, the entry temporary v1"); declaring `slot` before `category` did it. Five minutes beat an hour of
+  guessing. It said `partial`/nothing for inventoryExit, inventoryStart, doSlamEffect, inventoryUnpack.
+- **Drafts (NONMATCHING, committed):** `Player::doSlamEffect` 133/150 (the four spilled addresses take other stack slots),
+  `Player::playerFindTarget` 82/199 (retail keeps all five vector addresses and &pos in saved registers, spills both indices),
+  `inventoryUnpack` 58/72 (store order of seven fields), `inventoryExit` 69/89 (saved registers only), `invShutDown` 113/115
+  (floorDrawEnable byte store is scheduled first; `msg[1] = f38` is `lbu` instead of `lw`), `inventoryRun` 110/161
+  (retail loads two bytes of player[btn] off a shared `&player[btn] + 0x50`), `inventoryStart` 136/146 (v0/v1 numbering of the
+  tail temporaries; rasolve partial), `inventoryLoad` 94/109 (the grid is cleared with an 8-byte-cell index and a +0xBDD8 plane
+  walk: layout [4][3][9][75][9]), `addItemToInventory` 155/212, `inventorySetAnim` (logic done; needs inlined `strcpy` of string
+  *literals*, which cannot be written while strings stay `D_xxxxxxxx` externs).
+- **Headers:** `InventoryState` got f10/f1C/f20/f28/f30/f38/f44/f48/f50/f58/f70 (inventory.h; `statsScreen[]` shares the
+  layout), `PlayerGold::f058/f0F1/f5BF0`, `SkillHead` (player.h; `SkillRegeneration` derives from it), `Player::drinkPotion`,
+  `doSlamEffect`, `playerFindTarget`. `inventoryLoad` returns int (1 when loaded).
+- Lessons: a by-value `Point3` argument is passed as the address of the original local when that local is passed as is
+  (`f(dir)`), but `f(*pd)` makes a copy; `signed char` message bytes need `int level = ...; msg[2] = level;` to get `lb`
+  instead of `lbu`; function-local statics are `extern T x asm("name.1038")`.
+- Not attempted (data-initialised local arrays with relocations): `equipMenu`.
+
 ## 2026-11-20 (3): main/Player continued, main/inventoryLoad started (src/main/inventoryload.cpp, inventory.h)
 - Candidates: all 38 files in build/candidates/matched were already in config/decompiled.txt. vblankHandler: another spelling of
   `engineRunTasks` (single `&&` condition) is still 43/47; its todo functions are the hardware ones listed in the file header,
