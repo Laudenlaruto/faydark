@@ -932,6 +932,22 @@ struct fxWeaponState;
 void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
                  AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
 
+// A weapon thrown by a player: it spins at 2000 (the other way when `f` is 0) and is linked to its owner.
+playerProjectile::playerProjectile(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,
+                                   _vagHeader *shot, _vagHeader *hit, int a, int b, int c, int d, int e, char f,
+                                   item::description *desc)
+    : MissileWeapon(0, model, tex, at, dir, h, owner, shot, hit, a, b, c, d, e, 4, desc)
+{
+    ListHead *links = &f1C4;
+    links->first = 0;
+    f1C8 = 2000;
+    f1CA = f;
+    if (!f)
+        f1C8 = -2000;
+    if (owner)
+        listOnewayLink(links, &owner->list00, owner);
+}
+
 // Draws a thrown weapon of a player: spun by f1C8 around the x axis; the weapon's effects run first unless f1CA is set.
 void playerProjectile::msg_draw()
 {

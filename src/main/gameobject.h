@@ -1032,6 +1032,8 @@ public:
     ListHead f1C4;
     unsigned short f1C8;
     signed char f1CA;
+    playerProjectile(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot,
+                     _vagHeader *hit, int a, int b, int c, int d, int e, char f, item::description *desc);
     GameObject *clone();
     void msg_draw();
 };
