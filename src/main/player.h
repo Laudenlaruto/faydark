@@ -58,6 +58,7 @@ public:
     int isEnemy(GameObject *other);
     int consumeEnergy(float cost);
     int outsideFrustum(Point3 *p);
+    int clipVelocityToFrustum(Point3 *vel, int *planeMask);
     int playerIsAnimPlaying(char *name);
     void footFallSound();
     void playerNewQuickSpellToggle(pad *p);

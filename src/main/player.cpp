@@ -868,40 +868,33 @@ void playerLogInventory(int p)
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 13/21 aligned (0x4c vs 0x5c): our loop keeps the id in a register as lhu and sign-extends it again; retail loads it
-// with lh at each test (the first test outside the loop, then the pointer walk).
 // The rank of skill `id` of player `p`, 0 when it is not learned.
 int playerGetSkillRank(int p, int id)
 {
-    for (PlayerGold::SkillRank *s = player[p].skills; s->id != -1; s++) {
-        if (s->id == id)
-            return s->rank;
+    PlayerGold *g = &player[p];
+    for (int i = 0; g->skills[i].id != -1; i++) {
+        if (g->skills[i].id == id)
+            return g->skills[i].rank;
     }
     return 0;
 }
 
-// Draft, 9/37 aligned (0x7c vs 0x94): retail keeps a byte offset (`i * 4 + 0x5CA0`) next to the pointer.
 // Sets the rank of skill `id`, adding the skill at the end of the list when it is new.
 void playerSetSkillRank(int p, int id, int rank)
 {
-    PlayerGold::SkillRank *s = player[p].skills;
-    int i = 0;
-    if (s[0].id != -1) {
-        for (;;) {
-            if (s[i].id == id) {
-                s[i].rank = rank;
-                return;
-            }
-            i++;
-            if (s[i].id == -1)
-                break;
+    PlayerGold *g = &player[p];
+    int i;
+    for (i = 0; g->skills[i].id != -1; i++) {
+        if (g->skills[i].id == id) {
+            g->skills[i].rank = rank;
+            return;
         }
     }
-    s[i].id = id;
-    s[i].rank = rank;
+    g->skills[i].id = id;
+    g->skills[i].rank = rank;
 }
 
+#ifdef NONMATCHING
 // Draft, 18/21 aligned, same size: only the base differs. Retail walks the inventory from 0x140 with the entry at +8 and the
 // quantity at +0xC (our pages[0].slots start at 0x148 with them at +0 and +4): the same addresses, folded into the base
 // register differently (a different type for the slot array in retail; not found).
@@ -1006,5 +999,58 @@ void Player::playerPlayRandomIdle()
             idling = 1;
         }
     }
+}
+#endif
+
+extern const float D_004803D0;
+
+// Player::outsideFrustum as retail inlines it into clipVelocityToFrustum.
+inline int frustumTest(Point3 *p)
+{
+    gameBuildCollisionPlanes(p);
+    for (int i = 0; i < 4; i++) {
+        if (distanceToPlane(&gameFlatCollidePoints[i], &gameFlatCollideNormals[i], p) < 0.0f)
+            return 1;
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// Draft, 113/162 aligned (0x288 vs 0x270): the control flow and the inlined frustum test agree; retail keeps `1 << i` in a
+// fresh register (ours hoists the constant 1 into s8, which shifts the dot product's schedule and the register numbers).
+// Slides the player's velocity (scaled by D_004803D0 for the test, 60 for the result) along the view frustum: when the
+// player is outside it, each plane it is behind goes into *planeMask and a velocity heading into the plane loses that part;
+// a second such plane stops it. Returns 1 when *vel was replaced by the clipped velocity.
+int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
+{
+    Point3 v;
+    int clipped = 0;
+    *planeMask = 0;
+    v = Point3(vel->x * D_004803D0, vel->y * D_004803D0, vel->z * D_004803D0);
+    if (frustumTest(&pos)) {
+        for (int i = 0; i < 4; i++) {
+            Point3 *n = &gameFlatCollideNormals[i];
+            if (distanceToPlane(&gameFlatCollidePoints[i], n, &pos) < 0.0f) {
+                *planeMask |= 1 << i;
+                float d = v.x * n->x + v.y * n->y + v.z * n->z;
+                if (d < 0.0f) {
+                    if (!clipped) {
+                        clipped = 1;
+                        Point3 part = Point3(n->x * d, n->y * d, n->z * d);
+                        v = Point3(v.x - part.x, v.y - part.y, v.z - part.z);
+                    } else {
+                        v.x = 0.0f;
+                        v.y = 0.0f;
+                        v.z = 0.0f;
+                    }
+                }
+            }
+        }
+        if (clipped) {
+            *vel = Point3(v.x * 60.0f, v.y * 60.0f, v.z * 60.0f);
+            return 1;
+        }
+    }
+    return 0;
 }
 #endif
