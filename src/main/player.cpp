@@ -482,6 +482,60 @@ void playerCheckRecallHotKey(void)
     }
 }
 
+extern const char D_00464B48[];         // "dhs_idled.anm"
+extern const char D_00464B58[];         // "dha_idled.anm"
+extern const char D_00464B68[];         // "l_idled.anm"
+extern const char D_00464B78[];         // "b_idled.anm"
+extern const char D_00464B88[];         // "dw_idled.anm"
+extern const char D_00464B98[];         // "ohw_idled.anm"
+
+#ifdef NONMATCHING
+// Draft, 33/116 aligned (0x1d0 vs 0x1c0): the logic and field offsets agree (slot 0 f08/f10 = 1, flags 0x1205, slots 1-3 get
+// resources[8 + 13 * animSet + k], slot 4 f08/f10 cleared); retail keeps the creature pointer in t0 (a caller-saved register,
+// re-read after the lumpFindResource call) with the player base and index kept in a3/a2, and its stores run in a scheduled order.
+// An earlier version with the stores in retail's order and a local PlayerGold pointer was 41/112 at 0x1b4.
+// Puts the first four animation slots of a living player back to its idle set (weapon style `animSet`) and clears the rest.
+void resetPlayerAnimations(int p)
+{
+    Player *c = (Player *)player[p].creature;
+    if (!c)
+        return;
+    if (player[p].hp <= 0)
+        return;
+    int base = player[p].animSet * 13;
+    c->animation.slots[0].f08 = 1.0f;
+    c->animation.slots[0].f10 = 1.0f;
+    c->animation.slots[0].flags = 0x1205;
+    if (c->f452) {
+        char *name;
+        if (player[p].animSet == 1)
+            name = (char *)D_00464B48;
+        else if (player[p].animSet == 2)
+            name = (char *)D_00464B58;
+        else if (player[p].animSet == 3)
+            name = (char *)D_00464B68;
+        else if (player[p].animSet == 4)
+            name = (char *)D_00464B78;
+        else if (player[p].animSet == 7)
+            name = (char *)D_00464B88;
+        else
+            name = (char *)D_00464B98;
+        c->animation.slots[0].anim = (AnimData *)lumpFindResource((char *)player[p].creature->resources->id, name);
+        c = (Player *)player[p].creature;
+    } else
+        c->animation.slots[0].anim = c->resources[base + 8].anim;
+    for (int k = 1; k <= 3; k++) {
+        c->animation.slots[k].anim = c->resources[base + 8 + k].anim;
+        c->animation.slots[k].f08 = 0;
+        c->animation.slots[k].f10 = 0;
+        c->animation.slots[k].flags = 0x1205;
+    }
+    c->animation.slots[4].f08 = 0;
+    c->animation.slots[4].f10 = 0;
+    animResetFramestates(&c->animation);
+}
+#endif
+
 extern const float D_004804E8;
 
 #ifdef NONMATCHING

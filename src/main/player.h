@@ -17,8 +17,10 @@ public:
     int slot;                   // 0x3C0: which player (index into player[])
     char pad3C4[0x440 - 0x3C4];
     int f440;                   // 0x440: frameNm of the last dismount
-    char pad444[0x470 - 0x444];
-    char f470;                  // 0x470: cleared when an action fails for lack of energy
+    char pad444[0x452 - 0x444];
+    char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
+    char pad453[0x470 - 0x453];
+    char f470;                 // 0x470: cleared when an action fails for lack of energy
     char pad471[0x474 - 0x471];
     unsigned char canEvade;     // 0x474
     char pad475;
