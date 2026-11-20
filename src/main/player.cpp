@@ -540,6 +540,22 @@ void Player::setState(int state)
 }
 #endif
 
+// While charging (state 9) the player runs into things with its charge spell: the enemy in front of it at about the same height
+// is hit, anything else only ends the charge.
+void Player::msg_collision(GameObject *other)
+{
+    if (flags & 0x20000)
+        return;
+    if (f578 != 9)
+        return;
+    SpellCharge *charge = (SpellCharge *)checkIfSpellIsRunning(typeid(SpellCharge));
+    if ((other->flags & 0x1000220) == 0x20 && fabsf(other->pos.z - pos.z) < 60.0f) {
+        charge->hitSomething(other);
+        return;
+    }
+    charge->hitSomething(0);
+}
+
 extern int weaponToggleButton[4];
 extern int blockButton[4];
 extern const float D_0048054C;

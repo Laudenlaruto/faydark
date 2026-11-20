@@ -6,6 +6,12 @@
 struct Point3;
 struct pad;
 
+// The charge spell of the player's special attack.
+class SpellCharge : public Spell {
+public:
+    void hitSomething(GameObject *other);
+};
+
 class Player : public Creature {
 public:
     int slot;                   // 0x3C0: which player (index into player[])
@@ -27,6 +33,7 @@ public:
 
     Player(Point3 pos, short heading, int slot, int extra);
     void resurectEffect();
+    void msg_collision(GameObject *other);
     void dismount();
     int isEnemy(GameObject *other);
     int consumeEnergy(float cost);
