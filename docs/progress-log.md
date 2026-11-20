@@ -3,6 +3,13 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-11-20 (2): main/Player continued (wip), second run of the day
+- **vblankHandler: `engineReboot` matched** with upstream's `for (;;) {}`: the five `nop`s before its jump-to-self are the
+  alignment of the empty loop, not hardware code (the old header comment was wrong). `sync` (engineLoadEnvTex, engineRestore,
+  vblankHandler) and `ctc2` (initVIF) remain uncompilable without inline asm.
+- **Request for a maintainer (config/volatile_globals.txt is not editable by the agent):** add `vblankCount` and
+  `vblankField` (written by the vblank interrupt handler, read by engineSyncVBlank / engineFrameStart / engineFrameEnd).
+  Tested locally: with `volatile` on them `engineSyncVBlank` matches 18/18 and `engineFrameStart` goes from 37/63 (movz
+  instead of a branch, 0xf8 bytes) to 50/63 at the retail size; `engineFrameEnd` also reads them.
 - All 39 candidates in build/candidates/matched were already integrated. vblankHandler stays `wip` for the same reason as
   before (its 10 todos need `sync`/`ctc2`/`nop` loops); I tried three more spellings of `engineRunTasks` (do-while with the
   upstream's shape, a local for the flags test, `mask & flags`), all 43/47 still: only the `bnezl` likely-branch and the

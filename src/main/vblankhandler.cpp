@@ -191,7 +191,10 @@ void frameStartPacket(unsigned int a, bool b, int field);
 void drawStart(void);
 
 #ifdef NONMATCHING
-// Draft. Starts a frame: the VU0 is told to stop, the frame's packet is built, and the display list of this frame (one of two
+// Draft, 37/63 aligned, 0xf8 vs 0xfc: tested with `volatile` on vblankField (needs config/volatile_globals.txt, see
+// engineSyncVBlank) it is the right size and 50/63: the field test becomes a branch instead of a movz; what remains is that
+// retail writes draw[2] through one copy of the draw pointer (s1) and draw[1] through another (a3).
+// Starts a frame: the VU0 is told to stop, the frame's packet is built, and the display list of this frame (one of two
 // buffers) is made current; the field to draw is the vblank's unless the full frame mode is on.
 void engineFrameStart(unsigned int a, bool b)
 {
