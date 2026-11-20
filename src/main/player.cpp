@@ -547,10 +547,10 @@ extern const float D_004803C8;
 extern const float D_004803CC;
 
 #ifdef NONMATCHING
-// Draft, 79/119 aligned (0x1d4 vs 0x1dc): retail swaps the two float registers (0.0 in f21, the rate in f22), walks the
-// equipment pointers upwards with a separate down-counter and finds the attribute with a byte offset from d + 4 (d + 6 for
-// the value) and an exit value of 0 reached from the loop's end; we use pointer + index walks. Player::playerRegenerateEnergy
-// (0x200 feat, attribute 12, fields 0xC4-0xD0, byte 0x465) has the same shape.
+// Draft, 109/119 aligned, same size: the attribute search is the inlined getAttribute (item.h); only the two float registers
+// differ (retail: 0.0 in f21 and the rate constant in f22, ours the other way round). tools/regalloc/rasolve.py says an
+// allocation order alone gives retail (two temporaries swapped). Player::playerRegenerateEnergy (0x200 feat, attribute 12,
+// fields 0xC4-0xD0, byte 0x465) has the same shape.
 // The health the player regenerates in a frame: a share of the maximum health that the regeneration feat (0x10), the gear
 // bonus and the equipped items' attribute 11 raise; then the pool of health a potion left is paid out.
 void Player::playerRegenerateHealth()
@@ -570,14 +570,7 @@ void Player::playerRegenerateHealth()
             item::description *d = g->equipped[i];
             if (!d || !d->entry)
                 continue;
-            int value = 0;
-            for (int k = 0; k < 4; k++) {
-                if (d->attributes[k].type == 11) {
-                    value = d->attributes[k].value;
-                    break;
-                }
-            }
-            rate *= value * D_004803CC + 1.0f;
+            rate *= getAttribute(d, 11) * D_004803CC + 1.0f;
         }
         g->hp += rate;
         if (g->hp > g->hpv.maxHp)
