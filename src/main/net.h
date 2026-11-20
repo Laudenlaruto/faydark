@@ -83,7 +83,7 @@ struct PlayerGold {
     char pad55B4[0x5BFC - 0x55B4];
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
     char pad5C00[0x5C1E - 0x5C00];
-    signed char evadeSet;       // 0x5C1E: which group of 13 animations (from the 20th) holds the player's evade
+    signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
     char pad5C1F[0x5CA0 - 0x5C1F];
     struct SkillRank {          // the learned skills end with an id of -1
         short id;

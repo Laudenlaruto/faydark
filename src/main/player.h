@@ -28,6 +28,7 @@ public:
     void footFallSound();
     void playerNewQuickSpellToggle(pad *p);
     void playerEvadeHandler(pad *p);
+    void setState(int state);
 };
 
 // The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.
@@ -42,6 +43,8 @@ struct SkillTree {
 extern SkillTree gSkillTree[5];
 
 struct AnimationHeader;
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animGlobalSync(AnimationState *a);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void gameFootstepSound(Point3 at, int surface, int a, int flags);
 

@@ -131,6 +131,39 @@ int playerCanBlock(int p, int action)
 }
 #endif
 
+extern const float D_00480490;
+extern const float D_00480494;
+extern const float D_00480498;
+
+#ifdef NONMATCHING
+// Draft, 52/74 aligned (0x120 vs 0x128): retail has `this` in s1 and the animation base in s0 (we swap them) and ends each
+// of the two state-0 branches with its own jump to the exit; we merge their `f578 = 0` tails.
+// Changes the player's state: 0 goes to the idle animation, 1 to the ready stance (speed 80).
+void Player::setState(int state)
+{
+    int base = player[slot].animSet * 13;
+    switch (state) {
+    case 0:
+        if (levelFlags & 0x10000000) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, D_00480490, 3);
+            f578 = 0;
+        } else {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 8].anim, D_00480494, 3);
+            f578 = 0;
+        }
+        break;
+    case 1:
+        moveSpeed = 80.0f;
+        resetRouting();
+        if (f578 != state)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 9].anim, D_00480498, 3);
+        animGlobalSync(&animation);
+        f578 = state;
+        break;
+    }
+}
+#endif
+
 extern int weaponToggleButton[4];
 extern int blockButton[4];
 extern const float D_0048054C;
@@ -150,7 +183,7 @@ void Player::playerEvadeHandler(pad *p)
         return;
     if (p->buttons & blockButton[slot]) {
         f578 = 11;
-        AnimationHeader *evade = (AnimationHeader *)resources[player[slot].evadeSet * 13 + 20].anim;
+        AnimationHeader *evade = (AnimationHeader *)resources[player[slot].animSet * 13 + 20].anim;
         f476 = 0x2F;
         animAddOneShot(&animation, evade, D_0048054C, D_00480550, 0x808);
     }
@@ -210,6 +243,29 @@ void playerSetFeatRank(int p, long long featId, int rank)
         }
     }
 }
+
+#ifdef NONMATCHING
+// Draft, 48/73 aligned (0x118 vs 0x124): retail counts the pages up and finds the slots from the page number
+// (`page << 12` plus a separate 0x208 step), keeping the used-counter pointer apart; ours turns the page loop into a countdown
+// and walks one pointer.
+// Adds up the weight of everything player `p` carries; ammunition counts for half with the feat 0x10000.
+void playerRecomputeWeight(int p)
+{
+    PlayerGold *g = &player[p];
+    g->carry.weight = 0;
+    for (int page = 0; page < 3; page++) {
+        for (int i = 0; i < g->pages[page].used; i++) {
+            item::description *d = (item::description *)&g->pages[page].slots[i];
+            if (d) {
+                float scale = 1.0f;
+                if (d->entry->armorKind == 8 && playerGetFeatRank(p, 0x10000))
+                    scale = 0.5f;
+                g->carry.weight += item::getWeight(d) * scale;
+            }
+        }
+    }
+}
+#endif
 
 extern int nmPlayersAlive;
 extern int playersAlive[];              // the numbers of the players that are alive
