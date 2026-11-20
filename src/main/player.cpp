@@ -482,6 +482,41 @@ void playerCheckRecallHotKey(void)
     }
 }
 
+extern const char D_00466248[], D_00466230[], D_00466220[], D_00466208[], D_004661F0[], D_004661E0[];
+extern const char D_004661C8[], D_004661B0[], D_00465F20[], D_004661A0[], D_00466190[], D_00466180[];
+extern const char D_00466170[], D_00466160[], D_00466150[], D_00466140[], D_00466130[], D_00465F08[];
+extern int manaPotionsLeft[4];
+extern int healthPotionsLeft[4];
+
+#ifdef NONMATCHING
+// Draft, 75/78 aligned, same size: only the slot pointer differs: retail walks s4 + 0x2550 with the entry at +8 and the quantity
+// at +0xC (our pages[2].slots start at 0x2558 with them at +0 and +4): the inventory-slot layout question of playerAmmoRemaining.
+// How many potions of the nine kinds of mana (`mana` = 1) or health potions player `p` carries on the third inventory page.
+int playerGetPotionsLeft(int p, int mana)
+{
+    static char *potionType[18] = {
+        (char *)D_00466248, (char *)D_00466230, (char *)D_00466220, (char *)D_00466208, (char *)D_004661F0,
+        (char *)D_004661E0, (char *)D_004661C8, (char *)D_004661B0, (char *)D_00465F20, (char *)D_004661A0,
+        (char *)D_00466190, (char *)D_00466180, (char *)D_00466170, (char *)D_00466160, (char *)D_00466150,
+        (char *)D_00466140, (char *)D_00466130, (char *)D_00465F08};  // .1289
+    int left = 0;
+    int first = mana ? 0 : 9;
+    PlayerGold *g = &player[p];
+    for (int i = first; i < first + 9; i++) {
+        for (int j = 0; j < g->pages[2].used; j++) {
+            item::description *d = (item::description *)&g->pages[2].slots[j];
+            if (!strcmp(d->entry->name, potionType[i]))
+                left += d->quantity;
+        }
+    }
+    if (mana == 1)
+        manaPotionsLeft[p] = left;
+    else
+        healthPotionsLeft[p] = left;
+    return left;
+}
+#endif
+
 extern const float D_004803C0;
 extern const float D_004803C4;
 extern const float D_004803C8;
