@@ -1432,3 +1432,37 @@ void Player::runNewStyleSpells(struct pad *p)
         delete (Spell *)list574.first->object;
 }
 #endif
+
+extern ParticleDef playerSlamParticle asm("slamParticle_007CB6E0");     // static in the unit; its initialiser is not decompiled yet
+
+#ifdef NONMATCHING
+// 133/150 aligned, same size: the loop counter and &to swap registers (s4/s5) and the four loop-invariant addresses
+// (pos, animation of both objects) are spilled to the stack in another slot order (retail: this.pos 0x68, this.anim 0x60,
+// other.anim 0x64, other.pos 0x6c). Same shape as Creature::creatureSlamEffect.
+// The ground slam: sparks fly from points on the player's model towards points on the victim's.
+void Player::doSlamEffect(Creature *other)
+{
+    int nSrc = modelGetNmShadowPoints(modelHeader);
+    int nDst = modelGetNmShadowPoints(other->getModel());
+    int i = 99;
+    do {
+        Point3 dir, from, to;
+        float f0, f1;
+        i--;
+        modelGetShadowPos(modelHeader, &animation, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
+        Point3 *pto = &to, *pdir = &dir;
+        pdir->x = pto->x - from.x;
+        dir.y = to.y - from.y;
+        dir.z = to.z - from.z;
+        float inv = 1.0f / sqrtf(pdir->x * pdir->x + dir.y * dir.y + dir.z * dir.z);
+        pdir->x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
+        pdir->x *= 30.0f;
+        dir.y *= 30.0f;
+        dir.z *= 30.0f;
+        P_AddParticle(&playerSlamParticle, pto, pdir, 0.0f);
+    } while (i >= 0);
+}
+#endif
