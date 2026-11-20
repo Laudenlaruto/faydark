@@ -42,8 +42,8 @@ public:
 // The cached armour of one player in one pose/model slot (0x58 bytes); cache_007CB770 holds 10 slots of 4 players.
 struct ArmorCache {
     void *mem;                  // 0x00: the memAlloc block holding the piece: its texture, then its model
-    int pad04;
-    short loading;              // 0x08: the data is being read (0) or has been read and waits to be set up (1)
+    int size;                   // 0x04: the size of the block
+    short loading;             // 0x08: the data is being read (0) or has been read and waits to be set up (1)
     short loaded;               // 0x0A: the cache holds the piece named below
     char name[0x40];            // 0x0C: the piece it holds
     int modelOffset;            // 0x4C: where the model starts in the block

@@ -199,6 +199,82 @@ extern char cacheLoadName[];
 int cdIsBusy(void);
 void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
 
+extern const char D_004845B0[];         // "cloth"
+extern const char D_004845B8[];         // "%s_%s"
+extern const char D_00464BF8[], D_00464C08[], D_00464C18[], D_00464C28[], D_00464C38[];
+extern const char D_00464C48[], D_00464C58[], D_00464C68[], D_00464C80[], D_00464C98[];
+extern char *racePrefix[10];
+extern "C" char *strstr(const char *s, const char *sub);
+
+#ifdef NONMATCHING
+// Draft, 166/237 aligned (0x39c vs 0x3b4): the logic is right (data statics, loops, memAlloc part); retail keeps the item
+// table pointer in a3 at first and the race on the stack, and orders the callee-saved registers differently (s6 first), so
+// the register assignment and the layout of the two strstr branches differ.
+// Sizes the armour caches of player `p` for the race `race`: for each cache slot, the largest piece of equipment any item could
+// put there, then a memAlloc block of that size for it.
+void playerAllocateArmorCache(int p, int race)
+{
+    static int equipmentSlot2Cache[18] = {7, 8, 6, 9, 0, -1, -1, -1, -1, 2, 1, 3, 4, 5, -1, -1, -1, -1};  // .1137
+    static char *armorName[10] = {(char *)D_00464BF8, (char *)D_00464C08, (char *)D_00464C18, (char *)D_00464C28,
+                                  (char *)D_00464C38, (char *)D_00464C48, (char *)D_00464C58, (char *)D_00464C68,
+                                  (char *)D_00464C80, (char *)D_00464C98};  // .1138
+    int need[10];
+    char buf[160];
+    memset(need, 0, sizeof(need));
+    for (item::itemTableEntry *e = item::itemTable; e->name; e++) {
+        if (!e->texture)
+            continue;
+        int slot = equipmentSlot2Cache[e->armorKind];
+        if (slot == -1)
+            continue;
+        if ((unsigned)(slot - 6) < 4)
+            strcpy(buf, e->texture);
+        else {
+            if ((unsigned)(race - 6) < 2) {
+                if (!strstr(e->texture, D_004845B0))
+                    continue;
+            } else if (strstr(e->texture, D_004845B0))
+                continue;
+            sprintf(buf, (char *)D_004845B8, racePrefix[race], e->texture);
+        }
+        while (buf[strlen(buf) - 1] >= '0' && buf[strlen(buf) - 1] <= '9')
+            buf[strlen(buf) - 1] = 0;
+        EqGroup *group = 0;
+        if (cache_007CB770[slot][p].isWeapon) {
+            for (int i = 0; i < nmWGroups; i++) {
+                if (!strcmp(buf, wGroup[i].name)) {
+                    group = &wGroup[i];
+                    break;
+                }
+            }
+        } else {
+            for (int i = 0; i < nmEqGroups; i++) {
+                if (!strcmp(buf, eqGroup[i].name)) {
+                    group = &eqGroup[i];
+                    break;
+                }
+            }
+        }
+        if (!group)
+            continue;
+        for (int j = 0; j < group->count; j += 2) {
+            int bytes = ((group->entries[j].size + group->entries[j + 1].size) << 11) + 0x7FF & ~0x7FF;
+            if (need[slot] < bytes)
+                need[slot] = bytes;
+        }
+    }
+    if (need[7] > need[8])
+        need[8] = need[7];
+    for (int i = 0; i < 10; i++) {
+        ArmorCache *c = &cache_007CB770[i][p];
+        c->mem = memAlloc(need[i], armorName[i]);
+        c->size = need[i];
+        c->texIndex = race + 1;
+        c->small = nmPlayers >= 2 || coreForceSmallCharacters;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 90/134 aligned, same size: the logic and layout agree; retail keeps `c` in s0 and the texture pointer in s1 (shared
 // with `loading`), we have them swapped, and the weapon/equipment cdLoadAsync branches are laid out differently.
