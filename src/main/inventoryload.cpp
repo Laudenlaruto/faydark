@@ -114,6 +114,27 @@ void inventoryFrameRun(void)
     }
 }
 
+extern const char D_00484828[];         // "fx.lmp"
+extern const char D_00466548[];         // "menu_char_incr.anm"
+void playerRecomputeAbilityModifiers(void);
+
+// Spends an ability point of player `p` on attribute `which`.
+void inventoryAdjustAbility(int p, int which)
+{
+    PlayerGold *g = &player[p];
+    if (g->abilityPoints) {
+        g->baseAttr[which]++;
+        g->abilityPoints--;
+    }
+    if (netPlayerIsLocal(p))
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466548), 0, 1.0f);
+    if (g->abilityPoints == 0) {
+        g->abilityPoints = 0;
+        g->f0F2 = 1;
+    }
+    playerRecomputeAbilityModifiers();
+}
+
 // Looks for the last item of player `p` whose name `name` contains; `*index` is its slot and `*page` its page, -1 and
 // unchanged when there is none.
 void inventoryGetItemIndex(int p, char *name, int *index, int *page)
@@ -161,6 +182,38 @@ void displayAcceptBack(void)
     fontPrintCentered(0x140, 0x1B, text, 10000);
     fontEnd();
     textureDrawColor((_texture *)lumpFindResource(D_00484888, (char *)D_00466A50), 0xC9, 0x17, 7, 0x80808080);
+}
+
+extern int invMsgHandle;
+extern AnimationState8 animState_007CC5C8[];    // the inventory screen's character animation of each player
+int netSendMessage(int handle, unsigned char *buf, int len);
+void resetPlayerAnimations(int p);
+void inventorySetAnim(int p, AnimationState *anim, int flag);
+
+// Takes the off-hand weapon away: unequipping the main hand weapon of a pair sends the unequip message for the off-hand one,
+// unequipping the off-hand one puts the player back to the one-handed animations.
+void inventorySwitchDualWield(int p, item::description *d)
+{
+    unsigned char msg[0x190];
+    PlayerGold *g = &player[p];
+    if (d == g->weaponSets[0]) {
+        item::description *off = g->weaponSets[2];
+        *(short *)(msg + 2) = p;
+        g->weaponSets[0] = 0;
+        g->equipped[0] = 0;
+        msg[1] = 0;
+        msg[0] = 1;
+        *(item::description **)(msg + 4) = off;
+        netSendMessage(invMsgHandle, msg, 8);
+        g->weaponSets[2] = 0;
+        g->equipped[1] = 0;
+    } else if (d == g->weaponSets[2]) {
+        g->weaponSets[2] = 0;
+        g->equipped[1] = 0;
+        g->animSet = 0;
+        resetPlayerAnimations(p);
+        inventorySetAnim(p, &animState_007CC5C8[p], 0);
+    }
 }
 
 // The first living local player whose pad just pressed one of `buttons`, -1 when there is none.

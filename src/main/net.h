@@ -42,7 +42,9 @@ struct PlayerGold {
     int texIndex;               // 0x54: which armour texture set the character wears (read as a word)
     char pad058[0x59 - 0x58];
     signed char level;          // 0x59
-    char pad05A[0x90 - 0x5A];
+    char pad05A[0x78 - 0x5A];
+    int baseAttr[4];            // 0x78: the attributes before the gear (inventoryAdjustAbility raises them)
+    char pad088[0x90 - 0x88];
     int attr[4];                // 0x90: attributes; half of [2] goes into the armour total (recomputePaperDollModifiers)
     char pad0A0[0xAC - 0xA0];
     float hp;                   // 0xAC
@@ -65,7 +67,10 @@ struct PlayerGold {
     } energy;
     char pad0D4[0xE8 - 0xD4];
     int gold;                   // 0xE8
-    char pad0EC[0xF3 - 0xEC];
+    char pad0EC[0xF0 - 0xEC];
+    unsigned char abilityPoints;    // 0xF0: points left to spend on the attributes
+    char pad0F1;
+    char f0F2;                  // 0xF2: set when the points are used up
     signed char featRank[64];   // 0xF3: the rank of each feat of the class's skill tree (negative = not learned)
     char pad133;
     struct Carry {              // 0x134
