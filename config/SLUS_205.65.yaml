@@ -538,7 +538,7 @@ segments:
       - [0x0951D0, cpp, decomp/player_287]  # decompiled, see config/decompiled.txt
       - [0x095358, asm, main/Player_3]  # 44 funcs
       - [0x0AB1E8, cpp, decomp/player_288]  # decompiled, see config/decompiled.txt
-      - [0x0AB388, asm, main/playerRaisePlayer]  # 2 funcs
+      - [0x0AB4C0, asm, main/static_initialization_and_destruction_0_5]  # 1 funcs
       - [0x0AB7E8, cpp, decomp/stubs7_289]  # decompiled, see config/decompiled.txt
       - [0x0AB800, cpp, decomp/player_290]  # decompiled, see config/decompiled.txt
       - [0x0AB988, asm, main/Player_4]  # 1 funcs
@@ -1173,7 +1173,7 @@ segments:
       - [0x1B5840, asm, main/SkillHammerOfWrath_2]  # 2 funcs
       - [0x1B5898, asm, main/SpellConeOfFire]  # 3 funcs
       - [0x1B6788, cpp, decomp/skilllevels_597]  # decompiled, see config/decompiled.txt
-      - [0x1B6898, asm, main/static_initialization_and_destruction_0_5]  # 1 funcs
+      - [0x1B6898, asm, main/static_initialization_and_destruction_0_6]  # 1 funcs
       - [0x1B69E0, cpp, decomp/skilllevels_598]  # decompiled, see config/decompiled.txt
       - [0x1B6A10, asm, main/SkillConeOfFire]  # 2 funcs
       - [0x1B6AF8, cpp, decomp/skilllevels_599]  # decompiled, see config/decompiled.txt
@@ -2059,7 +2059,7 @@ segments:
       - [0x4D5BF8, asm, srs/VISetup]  # 18 funcs
       - [0x4D75D8, cpp, decomp/xpath_1006]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
-      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_6]  # 3 funcs
+      - [0x4ED580, asm, srs/static_initialization_and_destruction_0_7]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 13 funcs
       - [0x4EDB68, cpp, decomp/xpointer_1007]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs

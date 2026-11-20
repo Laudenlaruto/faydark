@@ -177,6 +177,22 @@ int playerCanBlock(int p, int action)
 }
 #endif
 
+void gameNetKick(int a);
+
+// Brings player `p` back to life at `at`: the old player object is replaced by a new one built on a free spot nearby, facing a
+// random way, with half of its maximum health.
+void playerRaisePlayer(int p, Point3 at)
+{
+    if (netPlayerIsLocal(p))
+        gameNetKick(1);
+    delete player[p].creature;
+    Player *np = (Player *)blockAlloc(sizeof(Player));
+    if (np)
+        new (np) Player(objectFindEmptySpot(at, 0x60, 0x18, 0), syncRand(), p, 0);
+    player[p].hp = player[p].maxHp * 0.5f;
+    ((Player *)player[p].creature)->resurectEffect();
+}
+
 extern int localPlayersAlive[4];
 extern int localNmPlayersAlive;
 extern int actionButton[4];

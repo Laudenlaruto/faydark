@@ -23,7 +23,10 @@ public:
     int f530;                   // 0x530: non-zero while the player cannot use the recall key
     char pad534[0x578 - 0x534];
     int f578;                   // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
+    char pad57C[4];             // (blockAlloc(0x580) in playerRaisePlayer)
 
+    Player(Point3 pos, short heading, int slot, int extra);
+    void resurectEffect();
     void dismount();
     int isEnemy(GameObject *other);
     int consumeEnergy(float cost);

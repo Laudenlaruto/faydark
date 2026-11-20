@@ -49,7 +49,10 @@ struct PlayerGold {
     } color[4];                 // 0x90
     char pad0A0[0xAC - 0xA0];
     float hp;                   // 0xAC
-    long long f0B0;             // 0xB0: makes the struct 8-byte aligned (copies use ld/sd)
+    union {
+        long long align;        // makes the struct 8-byte aligned (copies use ld/sd)
+        float maxHp;            // 0xB0
+    };
     char pad0B8[0xC0 - 0xB8];
     struct Energy {             // 0xC0
         float f00;
