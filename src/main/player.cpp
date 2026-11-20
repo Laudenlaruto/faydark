@@ -2,6 +2,7 @@
 #include "net.h"
 #include "item.h"
 #include "player.h"
+#include "pad.h"
 
 extern const float D_00480548;
 
@@ -127,6 +128,31 @@ int playerCanBlock(int p, int action)
     if (g->equipped5588)
         return 1;
     return g->equipped5594 != 0;
+}
+#endif
+
+extern int spellButton1[4];
+extern int spellButtonUp[4];
+extern int spellButtonDown[4];
+
+#ifdef NONMATCHING
+// Draft, 29/41 aligned (0x9c vs 0xa4): retail takes the player address into t0 and copies it to a2 for the last accesses
+// (two pointers to the same slot); we keep one. Loading the creature through player[slot] separately gives 19/41.
+// Quick spell selection: unless the spell button is held, the player is in state 5 or a step is already waiting, the up and
+// down buttons ask for the previous or the next spell.
+void Player::playerNewQuickSpellToggle(pad *p)
+{
+    PlayerGold *g = &player[slot];
+    if (p->buttons & spellButton1[slot])
+        return;
+    if (((Player *)g->creature)->f578 == 5)
+        return;
+    if (g->quickSpellStep)
+        return;
+    if (p->pressed & spellButtonUp[slot])
+        g->quickSpellStep = -1;
+    else if (p->pressed & spellButtonDown[slot])
+        g->quickSpellStep = 1;
 }
 #endif
 

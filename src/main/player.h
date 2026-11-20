@@ -4,6 +4,7 @@
 #include "creature.h"
 
 struct Point3;
+struct pad;
 
 class Player : public Creature {
 public:
@@ -21,6 +22,7 @@ public:
     int outsideFrustum(Point3 *p);
     int playerIsAnimPlaying(char *name);
     void footFallSound();
+    void playerNewQuickSpellToggle(pad *p);
 };
 
 // The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.

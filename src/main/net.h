@@ -80,7 +80,9 @@ struct PlayerGold {
     item::description *equipped5598;   // 0x5598: an equipped item (footFallSound reads its flags)
     char pad559C[0x55B0 - 0x559C];
     item::description *equipped55B0;    // 0x55B0: the one tried when 0x5598 is empty
-    char pad55B4[0x5CA0 - 0x55B4];
+    char pad55B4[0x5BFC - 0x55B4];
+    int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
+    char pad5C00[0x5CA0 - 0x5C00];
     struct SkillRank {          // the learned skills end with an id of -1
         short id;
         short rank;
