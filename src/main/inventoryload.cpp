@@ -67,6 +67,44 @@ void inventoryFrameRun(void)
     }
 }
 
+// Looks for the last item of player `p` whose name `name` contains; `*index` is its slot and `*page` its page, -1 and
+// unchanged when there is none.
+void inventoryGetItemIndex(int p, char *name, int *index, int *page)
+{
+    *index = -1;
+    PlayerGold::InventoryPage *pg = &player[p].pages[0];
+    for (int k = 0; k < 3; k++, pg++) {
+        for (int i = 0; i < pg->used; i++) {
+            item::description *d = (item::description *)&pg->slots[i];
+            if (strstr(name, d->entry->name)) {
+                *index = i;
+                *page = k;
+            }
+        }
+    }
+}
+
+extern const char D_00466B98[];         // "invtagred.tex"
+extern const char D_00466BA8[];         // "invtaggreen.tex"
+extern const char D_00466BB8[];         // "invtagyellow.tex"
+extern const char D_00466BD0[];         // "invtagblue.tex"
+extern const char D_00466BF0[];         // "shop.lmp"
+extern const char D_004662F0[];         // "inventry.lmp"
+
+// Draws the colour tag of player `color` in column `column` of the inventory (or shop) screen.
+void inventoryDrawPlayerColor(int color, int column, int shop)
+{
+    char *tag[4] = {(char *)D_00466B98, (char *)D_00466BA8, (char *)D_00466BB8, (char *)D_00466BD0};
+    if ((unsigned)color < 4) {
+        if (shop)
+            textureDrawColor((_texture *)lumpFindResource((char *)D_00466BF0, tag[color]), column * 320 + 0x83, 0x15, 1,
+                             0x80808080);
+        else
+            textureDrawColor((_texture *)lumpFindResource((char *)D_004662F0, tag[color]), column * 320 + 0x83, 0x15, 1,
+                             0x80808080);
+    }
+}
+
 // The "Accept / Back" help line at the bottom of the screen.
 void displayAcceptBack(void)
 {

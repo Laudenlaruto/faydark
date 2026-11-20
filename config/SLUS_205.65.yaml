@@ -568,9 +568,8 @@ segments:
       - [0x0B1B68, cpp, decomp/inventoryload_307]  # decompiled, see config/decompiled.txt
       - [0x0B1CB0, cpp, decomp/stubs8_308]  # decompiled, see config/decompiled.txt
       - [0x0B1CD8, cpp, decomp/stubs10_309]  # decompiled, see config/decompiled.txt
-      - [0x0B1D78, asm, main/inventoryGetItemIndex]  # 1 funcs
-      - [0x0B1E50, cpp, decomp/inventoryload_310]  # decompiled, see config/decompiled.txt
-      - [0x0B1F08, asm, main/inventoryLoad_2]  # 3 funcs
+      - [0x0B1D78, cpp, decomp/inventoryload_310]  # decompiled, see config/decompiled.txt
+      - [0x0B1FE8, asm, main/inventoryLoad_2]  # 2 funcs
       - [0x0B2028, asm, main/shopMsgCallback]  # 26 funcs
       - [0x0BBD60, cpp, decomp/stubs2_311]  # decompiled, see config/decompiled.txt
       - [0x0BBD68, asm, main/msgShopBuy]  # 2 funcs
