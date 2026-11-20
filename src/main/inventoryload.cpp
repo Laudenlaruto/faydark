@@ -397,3 +397,80 @@ void inventoryExit(int screen, int p, int last)
     }
 }
 #endif
+
+void lightPopSceneLights();
+void P_Pop(void);
+void engineRemoveTask(void (*task)(void));
+void inventoryFrameDraw(void);
+void msgHudSetPlayerBusy(char player, char busy);
+int netGetLocalPlayerNm(int i);
+void DLG_ForceMutexRelease(void);
+void engineSetBlur(int amount);
+extern int gameControlPaused;
+extern char objectDrawEnable;
+extern int gameNoDraw;
+extern char floorDrawEnable;
+extern int gamePause;
+
+#ifdef NONMATCHING
+// 113/115 aligned, same size: retail stores objectDrawEnable, gameNoDraw, floorDrawEnable in this order, ours schedules the
+// floorDrawEnable byte store first (any source order), and msg[1] = inventory[i].f38 is a `lbu` here, a `lw` in retail.
+// Closes the inventory screens: the scene is restored (lights, particles, camera), the screen's tasks and resources are
+// released (the body of inventoryUnload, inlined), every local player's weapon is announced and the game is released.
+void invShutDown(int)
+{
+    if (!interfaceOn)
+        return;
+    lightPopSceneLights();
+    P_Pop();
+    gameCam->SetMode(1);
+    engineRemoveTask(inventoryFrameRun);
+    int state = inventoryLoadState;
+    if (state != 0 && state != 2) {
+        do {
+            cdWait();
+            inventoryLoad();
+            state = inventoryLoadState;
+        } while (state != 2);
+    }
+    textureReleaseCacheBuffer();
+    if (inventoryLump) {
+        lumpUnload(inventoryLump);
+        inventoryLump = 0;
+    }
+    invGrid = 0;
+    shopGrid = 0;
+    inventoryLoadState = 0;
+    coreStartLoading();
+    engineRemoveTask(inventoryFrameDraw);
+    msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
+    for (int i = 0; i < 2; i++) {
+        if (netPlayerIsLocal(inventory[i].f38)) {
+            unsigned char msg[0x190];
+            PlayerGold *g = &player[inventory[i].f38];
+            int set = g->weaponSet;
+            item::description *weapon = g->weaponSets[set];
+            int kind = 5;
+            if (weapon) {
+                if (g->equipped[1] && set == 0)
+                    kind = 7;
+                else
+                    kind = weapon->entry->weaponKind;
+            }
+            msg[0] = 5;
+            msg[1] = inventory[i].f38;
+            msg[2] = kind;
+            netSendMessage(invMsgHandle, msg, 3);
+        }
+    }
+    if (!netNetworkMode)
+        DLG_ForceMutexRelease();
+    gameControlPaused = 60;
+    objectDrawEnable = 1;
+    gameNoDraw = 0;
+    floorDrawEnable = 1;
+    gamePause = 0;
+    engineSetBlur(0x80);
+    interfaceOn = 0;
+}
+#endif
