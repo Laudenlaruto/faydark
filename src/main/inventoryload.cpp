@@ -726,3 +726,71 @@ void inventorySetAnim(int p, AnimationState *anim, int flag)
         animAddTransitionTo(anim, (AnimationHeader *)lumpFindResource(lump, (char *)name), blend, 0x43);
 }
 #endif
+
+void hudAddHelpMessage(int p, unsigned short *title, unsigned short *body);
+int playerGetPotionsLeft(int p, int which);
+void playerRecomputeWeight(int p);
+int scriptGetGameState(char *name);
+void scriptSetGameState(char *name, int value);
+extern const char D_004663F0[];         // "recallpotion"
+extern const char D_00466400[];         // "PLAY_firstRecall"
+extern const char D_00466418[];         // "HelpfulHint"
+extern const char D_00466428[];         // "TutRecallUseBody"
+extern const char D_00484838[];         // "heart"
+extern const char D_00484840[];         // "shell"
+
+#ifdef NONMATCHING
+// 155/212 aligned, 0x338 vs 0x358: the flow agrees (stack search, heart/shell duplicate check, free slot copy) but retail
+// walks the stack search with two induction variables (a pointer for the entry, an index for the flags), and our
+// registers for the page and the item are swapped. `&&` on the prefix/suffix bytes gets merged into one 16-bit compare.
+// Puts `item` on the first free place of its page of player p's inventory (stackable items join the stack of an identical
+// one), returning the place, or -1 when there is none (or the player already has that heart or shell). The first recall
+// potion of the game (when `hint` is set, on the hard difficulty) shows a help message.
+int addItemToInventory(int p, item::description *item, int hint)
+{
+    item::itemTableEntry *entry = item->entry;
+    PlayerGold::InventoryPage *page = &player[p].pages[(int)entry->category];
+    if (item->flags & 0x100) {
+        for (int i = 0; i < 64; i++) {
+            item::description *d = (item::description *)&page->slots[i];
+            if (d->entry != entry || ((item::description *)&page->slots[i])->flags != item->flags)
+                continue;
+            if (d->prefix != item->prefix)
+                continue;
+            if (d->suffix == item->suffix) {
+                if (gameDifficulty == 1 && hint && !strcmp(entry->name, (char *)D_004663F0) &&
+                    !scriptGetGameState((char *)D_00466400)) {
+                    scriptSetGameState((char *)D_00466400, 1);
+                    hudAddHelpMessage(p, textGetString((char *)D_00466418), textGetString((char *)D_00466428));
+                }
+                d->quantity += item->quantity;
+                playerRecomputeWeight(p);
+                playerGetPotionsLeft(p, 0);
+                playerGetPotionsLeft(p, 1);
+                return i;
+            }
+        }
+    }
+    if (!strcmp(entry->name, (char *)D_00484838) || !strcmp(item->entry->name, (char *)D_00484840)) {
+        for (int i = 0; i < page->used; i++) {
+            item::description *d = (item::description *)&page->slots[i];
+            if (d->entry && !strcmp(d->entry->name, item->entry->name))
+                return -1;
+        }
+    }
+    item::description *slot = (item::description *)&page->slots[page->used];
+    if (slot->entry)
+        return -1;
+    *slot = *item;
+    if (hint && !strcmp(item->entry->name, (char *)D_004663F0) && !scriptGetGameState((char *)D_00466400)) {
+        scriptSetGameState((char *)D_00466400, 1);
+        hudAddHelpMessage(p, textGetString((char *)D_00466418), textGetString((char *)D_00466428));
+    }
+    playerGetPotionsLeft(p, 0);
+    playerGetPotionsLeft(p, 1);
+    int index = page->used;
+    slot->pad22 = page->used;
+    page->used = index + 1;
+    return index;
+}
+#endif
