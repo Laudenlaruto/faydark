@@ -51,7 +51,7 @@ void msgInventoryExit(int screen, int p, int last);
 int inventoryPadFindButton(int buttons);
 void inventoryUnpack(int p, int screen, bool noShop);
 void invShutDown(int);
-void inventoryLoad(void);
+int inventoryLoad(void);
 void textureReleaseCacheBuffer(void);
 void coreStartLoading(void);
 int queryInventoryItem(char *name, int player);

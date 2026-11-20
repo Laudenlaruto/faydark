@@ -862,3 +862,66 @@ void unequipItem(int p, item::description *d)
     inventorySetAnim(p, &animState_007CC5C8[p], 0);
     playerRecomputeAbilityModifiers();
 }
+
+extern char loadFinished asm("loadFinished.1038");     // static of inventoryLoad: set by cdLoadAsync when the file is read
+void _shopCheck(int);
+void *textureLockCacheBuffer(void);
+void lumpAdd(void *lump, const char *name);
+void invInitSharedInterfaceTextures(void);
+extern const char D_004662F0[];         // "inventry.lmp"
+
+// One cell of the inventory screen's item grid (the first word is the item that occupies it).
+struct InvGridCell {
+    void *item;
+    int pad;
+};
+
+#ifdef NONMATCHING
+// 94/109 aligned, 0x1c0 vs 0x1b8: the control flow (switch on the state) agrees; retail clears the grid with an index
+// (t * 18225 + x * 9 + y * 675, in 8-byte cells) and a k loop that adds 0xBDD8 bytes per plane; ours folds the plane
+// offsets into the base (hoisted 0x17BB0 / -0xBDD8) and counts the planes backwards. The grid's real type is unknown.
+// Loads the inventory resources in steps (called every frame until it returns 1): reserves the texture cache buffer, starts
+// reading "inventry.lmp" into it, clears the item grid that follows the lump and, once the read is finished, adds it as a lump.
+int inventoryLoad(void)
+{
+    _shopCheck(0x9A);
+    switch (inventoryLoadState) {
+    case 0: {
+        char *mem = (char *)textureLockCacheBuffer();
+        if (mem && !cdIsBusy()) {
+            inventoryLoadState = 1;
+            cdLoadAsync((char *)D_004662F0, mem, &loadFinished, 0, 0);
+            InvGridCell *grid = (InvGridCell *)(mem + 0x300000);
+            invGrid = grid;
+            for (int t = 0; t < 4; t++) {
+                for (int x = 0; x < 75; x++) {
+                    for (int y = 0; y < 9; y++) {
+                        for (int k = 0; k < 3; k++)
+                            grid[t * 18225 + x * 9 + y * 675 + k * 6075].item = 0;
+                    }
+                }
+            }
+            shopUnpackToGrid(inventory[0].f34, 0, 0);
+            shopGrid = mem + 0x400000;
+        }
+        break;
+    }
+    case 1:
+        if (loadFinished) {
+            char *mem = (char *)textureLockCacheBuffer();
+            if (mem == 0)
+                *(int *)mem = 0;
+            lumpAdd(mem, D_004662F0);
+            inventoryLoadState = 2;
+            inventoryLump = mem;
+            invInitSharedInterfaceTextures();
+            return 1;
+        }
+        break;
+    case 2:
+        return 1;
+    }
+    _shopCheck(0xCB);
+    return 0;
+}
+#endif
