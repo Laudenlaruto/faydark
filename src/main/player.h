@@ -20,6 +20,9 @@ public:
     int consumeEnergy(float cost);
     int outsideFrustum(Point3 *p);
     int playerIsAnimPlaying(char *name);
+    void footFallSound();
 };
+
+void gameFootstepSound(Point3 at, int surface, int a, int flags);
 
 #endif

@@ -71,7 +71,11 @@ struct PlayerGold {
     } pages[3];                 // 0x148
     char pad3760[0x5570 - 0x3760];
     Creature *creature;         // 0x5570
-    char pad5574[0x5CA0 - 0x5574];
+    char pad5574[0x5598 - 0x5574];
+    item::description *equipped5598;    // 0x5598: an equipped item (footFallSound reads its flags)
+    char pad559C[0x55B0 - 0x559C];
+    item::description *equipped55B0;    // 0x55B0: the one tried when 0x5598 is empty
+    char pad55B4[0x5CA0 - 0x55B4];
     struct SkillRank {          // the learned skills end with an id of -1
         short id;
         short rank;

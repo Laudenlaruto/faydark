@@ -100,6 +100,16 @@ int Player::playerIsAnimPlaying(char *name)
 
 extern PlayerGold player[];
 
+// The sound of a step: the flags of the item in hand (the first equipped one) pick the sound; 0x80000 when there is none.
+void Player::footFallSound()
+{
+    int flags = 0x80000;
+    item::description *d = player[slot].equipped5598;
+    if (d || (d = player[slot].equipped55B0))
+        flags = d->flags;
+    gameFootstepSound(pos, quiet, 0, flags);
+}
+
 extern int nmPlayersAlive;
 extern int playersAlive[];              // the numbers of the players that are alive
 
