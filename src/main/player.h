@@ -87,6 +87,7 @@ public:
     void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);
     void doSlamEffect(Creature *other);
+    void playerFindTarget(float r);
 };
 
 // The cached armour of one player in one pose/model slot (0x58 bytes); cache_007CB770 holds 10 slots of 4 players.

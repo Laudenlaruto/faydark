@@ -1466,3 +1466,81 @@ void Player::doSlamEffect(Creature *other)
     } while (i >= 0);
 }
 #endif
+
+extern const float D_00480514;      // the worst score a target can have
+
+#ifdef NONMATCHING
+// Picks the enemy the player is most nearly facing within `r`: in front of them (cosine of at least 0.5), in sight
+// (nothing in the way of a hitscan from the player's chest), and the nearest once the angle is taken off the distance.
+// It becomes the only member of the player's enemies list.
+// 82/199 aligned, 0x310 vs 0x32c: retail keeps the five vector addresses (d, n, off, from, dir) and &pos in saved registers
+// and spills the two indices (idx, bestIdx) to the stack; ours leaves &d out of the registers and keeps idx in one.
+void Player::playerFindTarget(float r)
+{
+    float best = D_00480514;
+    int bestIdx = -1;
+    int idx = 0;
+    Point3 fwd;
+    fwd.x = icos(heading);
+    fwd.y = isin(heading);
+    fwd.z = 0.0f;
+    Point3 lo, hi;
+    lo.x = pos.x - r;
+    lo.y = pos.y - r;
+    lo.z = pos.z - 72.0f;
+    hi.x = pos.x + r;
+    hi.y = pos.y + r;
+    hi.z = pos.z + 72.0f;
+    GameObject *list[256];
+    Point3 d, n, off, from, dir;
+    Point3 *pd = &d, *pn = &n, *poff = &off, *pfrom = &from, *pdir = &dir;
+    Point3 *me = &pos;
+    objectFindInBox(lo, hi, list, 256);
+    listDestroy(&list4A8);
+    for (int i = 0; list[i]; i++, idx++) {
+        GameObject *o = list[i];
+        if (o == this)
+            continue;
+        if (o->flags & 0x49)
+            continue;
+        if (!(o->flags & 0x20))
+            continue;
+        if (((Creature *)o)->charmTimer)
+            continue;
+        pd->x = o->pos.x - pos.x;
+        d.y = o->pos.y - pos.y;
+        d.z = 0.0f;
+        float len = sqrtf(pd->x * pd->x + d.y * d.y);
+        float inv = 1.0f / len;
+        pn->x = pd->x * inv;
+        n.y = d.y * inv;
+        n.z = 0.0f;
+        float dot = pn->x * fwd.x + n.y * fwd.y;
+        if (dot < 0.5f)
+            continue;
+        float dist = len - o->radius;
+        if (r <= dist)
+            continue;
+        poff->x = 0.0f;
+        off.y = 0.0f;
+        off.z = 36.0f;
+        pfrom->x = me->x + poff->x;
+        from.y = me->y;
+        from.z = me->z + 36.0f;
+        Point3 *op = &o->pos;
+        pdir->x = op->x - me->x;
+        dir.y = op->y - me->y;
+        dir.z = op->z - me->z;
+        float score = dist - dot * 32.0f;
+        if (worldHitscan(world, from, dir, 1.0f, 0) >= 0.0f)
+            continue;
+        if (best < score)
+            continue;
+        best = score;
+        bestIdx = idx;
+    }
+    listDestroy(&enemies);
+    if (bestIdx != -1)
+        listOnewayLink(&enemies, &list[bestIdx]->list00, list[bestIdx]);
+}
+#endif
