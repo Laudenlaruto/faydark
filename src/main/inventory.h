@@ -26,7 +26,9 @@ struct InventoryState {
     int f50;                    // 0x50: 5 when the screen is left for the next one (inventoryExit)
     char pad54[0x58 - 0x54];
     int f58;                    // 0x58: 1 while the help text is shown (the back button closes it first)
-    char pad5C[0x70 - 0x5C];
+    char pad5C[4];
+    void *f60;                  // 0x60: the item the screen has picked up (item::description *)
+    char pad64[0x70 - 0x64];
     int f70;                    // 0x70
 };
 
