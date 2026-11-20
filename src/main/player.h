@@ -13,6 +13,18 @@ public:
     void hitSomething(GameObject *other);
 };
 
+// The Blessed spell and the regeneration skill, as far as the player reads them (skill.h has the full skill classes, but it
+// redeclares Spell, which creature.h already owns).
+class SpellBlessed : public Spell {
+public:
+    int getRegenAmount();
+};
+class SkillRegeneration {
+public:
+    int getRegenAmount(int level);
+};
+extern SkillRegeneration *skills[];     // skills[19] is the regeneration skill
+
 class Player : public Creature {
 public:
     int slot;                   // 0x3C0: which player (index into player[])
@@ -67,6 +79,7 @@ public:
     void playerEvadeHandler(pad *p);
     void setState(int state);
     void playerRegenerateHealth();
+    void playerRegenerateEnergy();
     void playerPlayRandomIdle();
     void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);

@@ -55,7 +55,7 @@ struct PlayerGold {
         HpPair hpv;
     };
     float healthPoolStep;       // 0xB8
-    char pad0BC[0xC0 - 0xBC];
+    float energyPoolStep;       // 0xBC: energy.pool is paid out at this rate per frame
     struct Energy {             // 0xC0
         float f00;
         float current;          // 0xC4: what spells and special attacks cost

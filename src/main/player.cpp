@@ -586,6 +586,59 @@ void Player::playerRegenerateHealth()
 }
 #endif
 
+int playerGetSkillRank(int p, int id);
+extern const float D_004803A8,D_004803AC, D_004803B0, D_004803B4, D_004803B8, D_004803BC;
+
+#ifdef NONMATCHING
+// Draft, 141/152 aligned, same size: only the float registers differ, as in playerRegenerateHealth (retail: 0.0 in f21 and
+// the rate constant in f22; ours the other way round).
+// The energy the player regenerates in a frame: a share of the maximum energy that the energy feat (0x200), the gear bonus,
+// the equipped items' attribute 12, the Blessed spell and the regeneration skill raise; then the pool of energy left is paid out.
+void Player::playerRegenerateEnergy()
+{
+    if (flags & 0x20000)
+        return;
+    PlayerGold *g = &player[slot];
+    if (g->hp <= 0)
+        return;
+    if (g->energy.current < g->energy.max) {
+        float share = D_004803A8;
+        float rate = g->energy.max * share;
+        float rank = playerGetFeatRank(slot, 0x200);
+        if (rank > 0)
+            rate *= rank * D_004803AC + D_004803B0;
+        rate += energyRegenBonus * share;
+        if (g->charClass == 0)
+            rate = 0;
+        for (int i = 0; i < 16; i++) {
+            item::description *d = g->equipped[i];
+            if (!d || !d->entry)
+                continue;
+            rate *= getAttribute(d, 12) * D_004803B4 + 1.0f;
+        }
+        SpellBlessed *blessed = (SpellBlessed *)checkIfSpellIsRunning(typeid(SpellBlessed));
+        if (blessed)
+            rate += rate * (blessed->getRegenAmount() * D_004803B8);
+        int regen = playerGetSkillRank(slot, 0x13);
+        if (regen)
+            rate += rate * (skills[19]->getRegenAmount(regen) * D_004803BC);
+        g->energy.current += rate;
+        if (g->energy.current > g->energy.max)
+            g->energy.current = g->energy.max;
+    }
+    if (g->energy.pool > 0) {
+        g->energy.current += g->energyPoolStep;
+        if (g->energy.current > g->energy.max) {
+            g->energy.current = g->energy.max;
+            g->energy.pool = 0;
+        }
+        g->energy.pool -= g->energyPoolStep;
+        if (g->energy.pool < 0)
+            g->energy.pool = 0;
+    }
+}
+#endif
+
 extern const char D_00464B48[];         // "dhs_idled.anm"
 extern const char D_00464B58[];         // "dha_idled.anm"
 extern const char D_00464B68[];         // "l_idled.anm"

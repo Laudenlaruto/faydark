@@ -106,9 +106,7 @@ void engineRemoveTask(void (*func)(void))
 void engineRunTasks(int mask, int which)
 {
     for (currentTask = 0; currentTask < nmTasks; currentTask++) {
-        if (taskList[currentTask].flags & mask)
-            continue;
-        if (which == -1 || ((currentTask + 1) & which))
+        if (!(taskList[currentTask].flags & mask) && (which == -1 || ((currentTask + 1) & which)))
             taskList[currentTask].func();
     }
 }
