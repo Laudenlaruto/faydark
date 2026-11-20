@@ -679,3 +679,50 @@ void inventoryStart(int p, int announce)
     }
 }
 #endif
+
+extern const char D_00466A60[], D_00466A70[], D_00466A80[], D_00466A90[], D_00466AA0[], D_00466AB0[], D_00466AC0[],
+    D_00466AD0[], D_00466AE0[], D_00466AF0[];     // the players' lump files: sonya2, ragnar2, elf_mdk, eru_male, elf_fdk2,
+                                                  // elf_fhi2, elf_fwo2, eru_fem, hem_high, elf_mwo2 (".lmp")
+extern const char D_00466B00[], D_00466B10[], D_00466B20[], D_00466B30[], D_00466B40[], D_00466B50[], D_00466B60[];
+                                                  // the idle animations: dhs, dha, l, b, nw, dw, ohw ("_idleb.anm")
+extern const float D_00480598;                    // the blend time of a transition
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+
+#ifdef NONMATCHING
+// Logic complete (the jump table and the animSet chain read right) but not matchable yet: retail copies the lump names with
+// inlined strcpy of string *literals* (ld/sd word copies), which needs the text in the source; a call with an
+// extern array (as here) stays a strcpy call. Wait for the unit's data to be split out (docs/decompiling.md, String literals).
+// Starts the idle animation of the player's weapon style (animSet) on `anim`, loaded from the lump of the player's character.
+void inventorySetAnim(int p, AnimationState *anim, int flag)
+{
+    char lump[0x10];
+    if (!player[p].creature)
+        return;
+    switch (player[p].texIndex) {
+    case 0: strcpy(lump, D_00466A70); break;
+    case 1: strcpy(lump, D_00466A60); break;
+    case 2: strcpy(lump, D_00466AF0); break;
+    case 3: strcpy(lump, D_00466AC0); break;
+    case 4: strcpy(lump, D_00466AE0); break;
+    case 5: strcpy(lump, D_00466AB0); break;
+    case 6: strcpy(lump, D_00466A90); break;
+    case 7: strcpy(lump, D_00466AD0); break;
+    case 8: strcpy(lump, D_00466A80); break;
+    case 9: strcpy(lump, D_00466AA0); break;
+    default: return;
+    }
+    float blend = flag ? 0.0f : D_00480598;
+    const char *name;
+    switch (player[p].animSet) {
+    case 1: name = D_00466B00; break;
+    case 2: name = D_00466B10; break;
+    case 3: name = D_00466B20; break;
+    case 4: name = D_00466B30; break;
+    case 5: name = D_00466B40; break;
+    case 7: name = D_00466B50; break;
+    default: name = D_00466B60; break;
+    }
+    if (!animGetAnimComponent(anim, (AnimationHeader *)lumpFindResource(lump, (char *)name)))
+        animAddTransitionTo(anim, (AnimationHeader *)lumpFindResource(lump, (char *)name), blend, 0x43);
+}
+#endif
