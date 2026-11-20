@@ -186,8 +186,82 @@ extern const char D_00464BD8[];         // "wcache.hdr"
 extern const char D_00464BE8[];         // "wCache header"
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
-extern void *cacheLoadCache;
-extern char cacheCdDone;
+
+extern const char D_004845C8[];         // "%s"
+extern const char D_00464CA8[];         // "wcache.dat"
+extern const char D_00464CB8[];         // "eqcache2.dat"
+extern const char D_00464CC8[];         // "eqcache.dat"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern int drawFrameNm;
+extern int cacheLoadValid;
+extern int cacheLoadDelayTime;
+extern char cacheLoadName[];
+int cdIsBusy(void);
+void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
+
+#ifdef NONMATCHING
+// Draft, 90/134 aligned, same size: the logic and layout agree; retail keeps `c` in s0 and the texture pointer in s1 (shared
+// with `loading`), we have them swapped, and the weapon/equipment cdLoadAsync branches are laid out differently.
+// Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
+// from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived.
+void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
+{
+    if (c->loaded && !strcmp(name, c->name)) {
+        *tex = (_texture *)c->mem;
+        *model = (_modelHeader *)((char *)c->mem + c->modelOffset);
+        return;
+    }
+    *model = 0;
+    *tex = 0;
+    ArmorCache *loading = cacheLoadCache;
+    if (!loading) {
+        char buf[64];
+        if (c->retryDelay) {
+            c->retryDelay--;
+            return;
+        }
+        sprintf(buf, (char *)D_004845C8, name);
+        if (eqFind(buf, c->isWeapon)) {
+            cacheLoadValid = c->loaded;
+            cacheLoadDelayTime = drawFrameNm;
+            cacheLoadCache = c;
+            strcpy(cacheLoadName, name);
+            c->loading = 0;
+            c->loaded = 0;
+        } else
+            c->retryDelay = 600;
+    } else {
+        if (drawFrameNm - cacheLoadDelayTime < 4)
+            return;
+        if (!loading->loading) {
+            if (cdIsBusy())
+                return;
+            if (cacheLoadValid)
+                textureFreeTexture((_texture *)loading->mem);
+            loading->loading = 1;
+            EqEntry *e = eqFind(cacheLoadName, loading->isWeapon);
+            int modelOffset = (e[1].offset << 11) - (e[0].offset << 11);
+            int size = modelOffset + (e[1].size << 11);
+            if (loading->isWeapon) {
+                cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
+                loading->modelOffset = modelOffset;
+            } else {
+                cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size,
+                            e[0].offset << 11);
+                loading->modelOffset = modelOffset;
+            }
+        } else {
+            if (!cacheCdDone)
+                return;
+            textureInitTexture((_texture *)loading->mem);
+            modelInitModel((char *)loading->mem + loading->modelOffset);
+            strcpy(loading->name, cacheLoadName);
+            loading->loaded = 1;
+            cacheLoadCache = 0;
+        }
+    }
+}
+#endif
 
 // Frees the armour caches of the four players, waiting for a load that is still running, and the equipment headers.
 void playerDeallocateArmorCaches(void)
@@ -203,7 +277,7 @@ void playerDeallocateArmorCaches(void)
             if (c->mem) {
                 memFree(c->mem);
                 c->mem = 0;
-                c->f0A = 0;
+                c->loaded = 0;
             }
             memset(c, 0, sizeof(ArmorCache));
         }
@@ -258,11 +332,11 @@ void playerInitArmorCache(void)
         wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (int)wLumpHeader);
     }
     for (int p = 0; p < 4; p++) {
-        cache_007CB770[6][p].f54 = 1;
-        cache_007CB770[5][p].f54 = 1;
-        cache_007CB770[9][p].f54 = 1;
-        cache_007CB770[7][p].f54 = 1;
-        cache_007CB770[8][p].f54 = 1;
+        cache_007CB770[6][p].isWeapon = 1;
+        cache_007CB770[5][p].isWeapon = 1;
+        cache_007CB770[9][p].isWeapon = 1;
+        cache_007CB770[7][p].isWeapon = 1;
+        cache_007CB770[8][p].isWeapon = 1;
     }
 }
 

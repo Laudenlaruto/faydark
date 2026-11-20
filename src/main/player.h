@@ -41,26 +41,32 @@ public:
 
 // The cached armour of one player in one pose/model slot (0x58 bytes); cache_007CB770 holds 10 slots of 4 players.
 struct ArmorCache {
-    void *mem;                  // 0x00: the memAlloc block holding the loaded pieces
-    char pad04[6];
-    short f0A;                  // 0x0A
-    char pad0C[0x54 - 0x0C];
-    char f54;                   // 0x54: set to 1 for the slots 5-9 when the cache is initialised
+    void *mem;                  // 0x00: the memAlloc block holding the piece: its texture, then its model
+    int pad04;
+    short loading;              // 0x08: the data is being read (0) or has been read and waits to be set up (1)
+    short loaded;               // 0x0A: the cache holds the piece named below
+    char name[0x40];            // 0x0C: the piece it holds
+    int modelOffset;            // 0x4C: where the model starts in the block
+    int retryDelay;             // 0x50: frames to wait before asking for a piece that could not be found again
+    signed char isWeapon;       // 0x54: 1 for the slots 5-9 (the weapon caches), set when the cache is initialised
     signed char texIndex;       // 0x55: the texture index (player's texIndex + 1) this cache was built for
     signed char small;          // 0x56: whether it was built for the small characters
     char pad57;
 };
 extern ArmorCache cache_007CB770[10][4];
 extern signed char coreForceSmallCharacters;
+extern ArmorCache *cacheLoadCache;     // the cache that is being loaded
+extern char cacheCdDone;
 extern char *eqLumpHeader;
 extern char *wLumpHeader;
 void playerInitArmorCache(void);
 int playerCheckArmorCacheRaces(void);
 
 // A named group of equipment (or weapons) of the tables eqFind searches: its entries are told apart by number.
-struct EqEntry {                // 8 bytes
+struct EqEntry {                // 8 bytes; an item takes two: its texture, then its model
     short id;                   // 0x00
-    char pad02[6];
+    short size;                 // 0x02: in 2 KB units
+    int offset;                 // 0x04: where the piece starts in the cache file, in 2 KB units
 };
 struct EqGroup {                // 0xC bytes
     EqEntry *entries;           // 0x00
