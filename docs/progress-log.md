@@ -39,7 +39,14 @@ Newest first. One entry per working session / scheduled run.
   hoist the constant 1 shared by `1 << i`, `clipped = 1`), `playerRegenerateHealth` (109/119, rasolve: exact by swapping two
   float temporaries' allocation order), `cacheEquipment` (rasolve: `c` first), `setState` (rasolve: base temporary first).
   `playerRegenerateEnergy` needs SpellBlessed / the skills table types, `playerProcessEffectTimers` is the same effect
-  countdown three times (attribute types 0x15, 0x16, 0x18) with pointer-walk search loops.
+  countdown three times (attribute types 0x15, 0x16, 0x18) with pointer-walk search loops (draft, 104/305).
+- **More drafts:** `Player::runNewStyleSpells` (52/171: the second half agrees, the frame differs by two Point3 slots; adds
+  `Player::modelHeader` at 0x534, `PlayerGold::spellButtons` at 0x5C18, `Creature::vfn16(Point3)`),
+  `playerPlayRandomIdle` (85 -> 91/156 by repeating the lumpFindResource/animAddTransitionTo calls in the last two branches),
+  `resetPlayerAnimations` (33 -> 36/116).
+- **Gotchas:** (1) after `#include "gameobject.h"` in player.cpp the name `pad` no longer names the struct: write
+  `struct pad *p` in later member definitions. (2) A prototype added to creature.h (`modelGetCharAttachmentPos`) changed how
+  `compareStatePackets` compiles (8 bytes longer; GCC hashes symbols by name address): the prototype lives in player.cpp now.
 
 ## 2026-11-20 (1): main/Player continued (wip)
 - No candidates were left to integrate (all 39 in build/candidates/matched are in decompiled.txt). vblankHandler stays `wip`
