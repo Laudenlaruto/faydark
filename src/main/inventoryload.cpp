@@ -329,3 +329,31 @@ int queryInventoryItem(char *name, int p)
     }
     return count;
 }
+
+void animGlobalSync(AnimationState *a);
+void shopUnpackToGrid(int p, int screen, int flag);
+
+#ifdef NONMATCHING
+// 58/72 aligned, same size: the seven stores come out in another order (retail: f00, f4C, statsScreen.f34, f44, f34, f48 and
+// f38 in the branch's delay slot; ours moves the statsScreen store last) and the address temporaries (inventory + 4/8,
+// +0x30/0x40) take other registers; tried eight store orders.
+// Sets up the character animation and the position of the screen of player `p` in column `screen` (the shop packs its
+// grid unless it is told not to).
+void inventoryUnpack(int p, int screen, bool noShop)
+{
+    AnimationState8 *a = &animState_007CC5C8[p];
+    animInitState(a);
+    inventorySetAnim(p, a, 1);
+    animGlobalSync(a);
+    int x = screen * 320;
+    statsScreen[screen].f34 = p;
+    inventory[screen].f00 = x;
+    inventory[screen].f4C = 0;
+    inventory[screen].f44 = x + 100.0f;
+    inventory[screen].f34 = p;
+    inventory[screen].f48 = 200.0f;
+    inventory[screen].f38 = p;
+    if (!noShop)
+        shopUnpackToGrid(p, screen, 0);
+}
+#endif

@@ -14,7 +14,10 @@ struct InventoryState {
     int f24;                    // 0x24: cleared by inventoryReset
     char pad28[0x34 - 0x28];
     int f34;                    // 0x34: the player this screen belongs to (-1 at start)
-    char pad38[0x4C - 0x38];
+    int f38;                    // 0x38: the player again (inventoryUnpack)
+    char pad3C[0x44 - 0x3C];
+    float f44;                  // 0x44: x of the screen's anchor (inventoryUnpack: the screen's column * 320 + 100)
+    float f48;                  // 0x48: y of the anchor (200)
     int f4C;                    // 0x4C: 2 at start
     char pad50[0x74 - 0x50];
 };
@@ -23,6 +26,7 @@ struct playerStruct;            // PlayerGold, under the name retail's mangled f
 struct screenStruct;            // InventoryState (and the shop and stats screens that share its start)
 
 extern InventoryState inventory[];
+extern InventoryState statsScreen[];
 extern int nmPlayers;
 extern int localNmPlayersAlive;
 extern void *inventoryLump;             // the loaded inventory resources; 0 when the screen is not loaded
