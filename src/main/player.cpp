@@ -517,6 +517,30 @@ int playerGetPotionsLeft(int p, int mana)
 }
 #endif
 
+extern char netPrediction;
+extern char thereIsACutPlayer;
+void enumerateAlivePlayers(void);
+
+#ifdef NONMATCHING
+// Draft, 63/89 aligned (0x164 vs 0x15c): the body matches; the member destructors are laid out as in retail (list574,
+// anim54C, light4F4, light4B8, list4A8, then slots3C8 backwards) but retail keeps `this` in s1 and computes the array pointer
+// (this + 0x3C8, s2) before the first member destructor, so its null check stays a compare against s2; ours holds `this` in s2
+// and folds the check into `this == -968`.
+// Takes the player's object out of the player table (unless the net prediction owns it) and refreshes the alive list.
+Player::~Player()
+{
+    if (!netPrediction) {
+        if (!f452)
+            player[slot].creature = 0;
+        else
+            thereIsACutPlayer = 0;
+        for (int i = 0; i < 5; i++)
+            player[slot].f5574[i] = 0;
+    }
+    enumerateAlivePlayers();
+}
+#endif
+
 extern const float D_004803C0;
 extern const float D_004803C4;
 extern const float D_004803C8;

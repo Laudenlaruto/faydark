@@ -83,7 +83,7 @@ struct PlayerGold {
     } pages[3];                 // 0x148
     char pad3760[0x5570 - 0x3760];
     Creature *creature;         // 0x5570
-    char pad5574[0x5588 - 0x5574];
+    int f5574[5];               // 0x5574: cleared when the player's object is destroyed
     item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
     char pad55C8[0x5BFC - 0x55C8];

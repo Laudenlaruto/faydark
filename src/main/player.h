@@ -2,6 +2,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 #include "creature.h"
+#include "light.h"
 
 struct Point3;
 struct pad;
@@ -15,7 +16,12 @@ public:
 class Player : public Creature {
 public:
     int slot;                   // 0x3C0: which player (index into player[])
-    char pad3C4[0x440 - 0x3C4];
+    char pad3C4[4];
+    struct Slot3C8 {            // 0x18 bytes
+        char pad00[8];
+        ListHead list;          // 0x08
+        char pad0C[0x0C];
+    } slots3C8[5];              // 0x3C8: ~Player destroys the list of each
     int f440;                   // 0x440: frameNm of the last dismount
     char pad444[0x452 - 0x444];
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
@@ -32,13 +38,20 @@ public:
     unsigned char f476;         // 0x476: 0x2F while evading
     char pad477[0x4A4 - 0x477];
     short f4A4;                 // 0x4A4: non-zero while the player cannot use the recall key
-    char pad4A6[0x530 - 0x4A6];
+    char pad4A6[2];
+    ListHead list4A8;           // 0x4A8
+    char pad4AC[0x4B8 - 0x4AC];
+    Light light4B8;             // 0x4B8
+    Light light4F4;             // 0x4F4
     int f530;                   // 0x530: non-zero while the player cannot use the recall key
-    char pad534[0x578 - 0x534];
-    int f578;                   // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
+    char pad534[0x54C - 0x534];
+    AnimationState anim54C;     // 0x54C (0x28 bytes)
+    ListHead list574;           // 0x574
+    int f578;                  // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
     char pad57C[4];             // (blockAlloc(0x580) in playerRaisePlayer)
 
     Player(Point3 pos, short heading, int slot, int extra);
+    ~Player();
     void resurectEffect();
     void msg_collision(GameObject *other);
     void dismount();
