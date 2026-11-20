@@ -3698,5 +3698,6 @@ consumeEnergy__6Playerf                          src/main/player.cpp
 playerLogInventory__Fi                           src/main/player.cpp
 outsideFrustum__6PlayerP6Point3                  src/main/player.cpp
 engineGetAIStepCount__Fv                         src/main/vblankhandler.cpp
+engineReboot__Fv                                 src/main/vblankhandler.cpp
 playerClearSpellEffect__Fv                    src/main/player.cpp
 lerpColor__FUiUif                             src/main/menurun.cpp

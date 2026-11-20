@@ -522,8 +522,8 @@ segments:
       - [0x091770, asm, main/engineRunTasks]  # 1 funcs
       - [0x091830, cpp, decomp/stubs9_279]  # decompiled, see config/decompiled.txt
       - [0x0919D0, cpp, decomp/vblankhandler_280]  # decompiled, see config/decompiled.txt
-      - [0x091A20, asm, main/colorScale_2]  # 2 funcs
-      - [0x091B58, cpp, decomp/vblankhandler_281]  # decompiled, see config/decompiled.txt
+      - [0x091A20, asm, main/colorScale_2]  # 1 funcs
+      - [0x091AD0, cpp, decomp/vblankhandler_281]  # decompiled, see config/decompiled.txt
       - [0x091BA8, cpp, decomp/stubs2_282]  # decompiled, see config/decompiled.txt
       - [0x091BB8, asm, main/GLOBAL_I_engineLastAITime]  # 1 funcs
       - [0x091BD8, asm, main/floorGetSaveInfo]  # 6 funcs

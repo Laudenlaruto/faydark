@@ -1,8 +1,8 @@
 // Unit main/vblankHandler: the engine's frame loop support (vertical blank, display lists, task list, IOP reboot).
 //
 // Not decompiled, with the reason: vblankHandler (`ei` and `sync` in the interrupt handler), engineRestore and
-// engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), engineReboot
-// (retail ends in five `nop`s and a branch to itself), the packet builders makeSamplePacket, initSupersample,
+// engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), the packet
+// builders makeSamplePacket, initSupersample,
 // frameStartPacket, doSuperSample, and engineInit/engineFrameEnd (large hardware setup over the `draw` block; see the
 // engineFrameStart draft). initSif stays deferred (2676 bytes).
 #include "resource.h"
@@ -166,13 +166,12 @@ int engineMemReport(void)
 {
     scePrintf(D_00464340);
     int program = D_8EC91C - _start + 0x55C00;
-    int text = loadVU0Program - _start;
-    scePrintf(D_00464358, program >> 10, text >> 10, 0x157);
+    scePrintf(D_00464358, program >> 10, (loadVU0Program - _start) >> 10, 0x157);
     lumpMemoryReport();
     memListNonLumpAllocations();
     int allocated = memTotalAllocations();
     scePrintf(D_00464380, (program + allocated) >> 10);
-    int left = 0x1F00000 - allocated - program;
+    int left = (0x1F00000 - allocated) - program;
     scePrintf(D_00464390, left >> 10);
     scePrintf(D_004643A0, soundGetFreeRam() >> 10);
     scePrintf(D_004643C0, sceSifQueryMaxFreeMemSize() >> 10);
@@ -421,4 +420,33 @@ int engineGetAIStepCount(void)
     if (!trippleBufferMode)
         return clampSteps(lastFrameVBlankCount_00486A38);
     return clampSteps(nextFrameDrop + 1);
+}
+
+extern int vblankHID;                   // the handler id of the vertical blank interrupt
+extern const char D_004643E8[];         // "cdrom0:\\SLUS_205.65;1"
+extern "C" int DisableIntc(int cause);
+extern "C" int RemoveIntcHandler(int cause, int id);
+extern "C" void sceSifExitCmd(void);
+extern "C" int LoadExecPS2(const char *file, int argc, char **argv);
+void soundQuiet(void);
+void netFree(bool downInterface);
+void drawRemoveInterrupts(void);
+void texTerminateThread(void);
+
+// Shuts the engine down and starts the game's executable again from the disc; never returns (the nops before the final
+// jump-to-self are the alignment of that empty loop).
+void engineReboot(void)
+{
+    soundQuiet();
+    netFree(true);
+    DisableIntc(2);
+    RemoveIntcHandler(2, vblankHID);
+    drawRemoveInterrupts();
+    texTerminateThread();
+    scePadEnd();
+    UnpreparePowerOff();
+    sceSifExitCmd();
+    LoadExecPS2(D_004643E8, 0, 0);
+    for (;;) {
+    }
 }
