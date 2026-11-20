@@ -111,6 +111,52 @@ void Player::footFallSound()
     gameFootstepSound(pos, quiet, 0, flags);
 }
 
+extern "C" {
+char *strcpy(char *dst, const char *src);
+char *strrchr(const char *s, int c);
+unsigned int strlen(const char *s);
+int strcmp(const char *a, const char *b);
+int atoi(const char *s);
+}
+
+// Finds an entry of the equipment (or weapon) tables from a name like "helmet12": the name without its extension and trailing
+// number picks the group, the number the entry of it. Returns 0 when there is none.
+EqEntry *eqFind(char *name, int weapon)
+{
+    char buf[80];
+    int nmGroups;
+    EqGroup *groups;
+    if (weapon) {
+        nmGroups = nmWGroups;
+        groups = wGroup;
+    } else {
+        nmGroups = nmEqGroups;
+        groups = eqGroup;
+    }
+    strcpy(buf, name);
+    if (strrchr(buf, '.'))
+        *strrchr(buf, '.') = 0;
+    if (!buf[0])
+        return 0;
+    char *p = buf + strlen(buf) - 1;
+    while (p > buf && *p >= '0' && *p <= '9')
+        p--;
+    p++;
+    int num = atoi(p);
+    if (!*p)
+        num = -1;
+    *p = 0;
+    for (int i = 0; i < nmGroups; i++) {
+        if (!strcmp(buf, groups[i].name)) {
+            for (int j = 0; j < groups[i].count; j++) {
+                if (groups[i].entries[j].id == num)
+                    return &groups[i].entries[j];
+            }
+        }
+    }
+    return 0;
+}
+
 #ifdef NONMATCHING
 // Draft, 20/31 aligned (0x78 vs 0x7c): retail recomputes the player address for each of the last three tests (a copy in a2,
 // then a fresh sum for 0x5594); we compute it once. Written with player[p].x each time it is 22/32 but 0x80 bytes.
@@ -128,6 +174,31 @@ int playerCanBlock(int p, int action)
     if (g->equipped5588)
         return 1;
     return g->equipped5594 != 0;
+}
+#endif
+
+extern const float D_004804E8;
+
+#ifdef NONMATCHING
+// Draft, 38/62 aligned, same size: the same near miss as Creature::creatureAdvanceAnimation (two calls give retail's argument
+// set-ups; retail computes the position argument with a movz before the branch and merges the jal; a single call is 19/62).
+// Plays the animation for `dt` (slowed by the slow effect) and turns the velocity it produced to the player's heading.
+int Player::playerAdvanceAnimation(float dt)
+{
+    Point3 *at = (flags & 0x200000) ? 0 : &pos;
+    int result;
+    if ((unsigned char)(slowPct - 1) < 60) {
+        dt = dt * (float)(60 - slowPct) * D_004804E8;
+        result = animAdvanceAnimationTime(&animation, dt, at, &vel, 0);
+    } else
+        result = animAdvanceAnimationTime(&animation, dt, at, &vel, 0);
+    float c = icos(heading - 0x4000);
+    float s = isin(heading - 0x4000);
+    float x = vel.x;
+    float y = vel.y;
+    vel.x = -x * c + y * s;
+    vel.y = -x * s - y * c;
+    return result;
 }
 #endif
 

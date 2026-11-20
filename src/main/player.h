@@ -29,7 +29,24 @@ public:
     void playerNewQuickSpellToggle(pad *p);
     void playerEvadeHandler(pad *p);
     void setState(int state);
+    int playerAdvanceAnimation(float dt);
 };
+
+// A named group of equipment (or weapons) of the tables eqFind searches: its entries are told apart by number.
+struct EqEntry {                // 8 bytes
+    short id;                   // 0x00
+    char pad02[6];
+};
+struct EqGroup {                // 0xC bytes
+    EqEntry *entries;           // 0x00
+    char *name;                 // 0x04
+    int count;                  // 0x08
+};
+extern EqGroup *eqGroup;
+extern int nmEqGroups;
+extern EqGroup *wGroup;
+extern int nmWGroups;
+EqEntry *eqFind(char *name, int weapon);
 
 // The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.
 struct SkillTree {

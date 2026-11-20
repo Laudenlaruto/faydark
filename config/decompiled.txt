@@ -3675,6 +3675,7 @@ playerIsAnimPlaying__6PlayerPc                   src/main/player.cpp
 playerGetMarkerColor__Fii                        src/main/player.cpp
 footFallSound__6Player                           src/main/player.cpp
 playerGetFeatRank__Fix                           src/main/player.cpp
+eqFind__FPci                                     src/main/player.cpp
 playerSetFeatRank__Fixi                          src/main/player.cpp
 dismount__6Player                                src/main/player.cpp
 isEnemy__6PlayerP10GameObject                    src/main/player.cpp
