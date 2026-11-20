@@ -66,6 +66,7 @@ public:
     void setState(int state);
     void playerRegenerateHealth();
     void playerPlayRandomIdle();
+    void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);
 };
 

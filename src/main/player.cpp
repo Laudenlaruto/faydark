@@ -1148,3 +1148,79 @@ void playerGlobalInit(void)
     strcpy(gSkillTree[3].nodes[i].name, "END");
 }
 #endif
+
+// The timed attributes of worn items (types 0x15, 0x16 and 0x18) count down in their last halfword.
+inline int attributeV1(item::description *d, int type)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (d->attributes[i].type == type)
+            return d->attributes[i].v1;
+    return 0;
+}
+
+inline int attributeV2(item::description *d, int type)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (d->attributes[i].type == type)
+            return d->attributes[i].v2;
+    return 0;
+}
+
+// Stores the attribute in the slot that already holds `type`, else in the first free one.
+inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (d->attributes[i].type == -1 || d->attributes[i].type == type) {
+            d->attributes[i].type = type;
+            d->attributes[i].value = value;
+            d->attributes[i].v1 = v1;
+            d->attributes[i].v2 = v2;
+            break;
+        }
+    }
+}
+
+inline void clearAttribute(item::description *d, int type)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (d->attributes[i].type == type)
+            d->attributes[i].type = -1;
+}
+
+// One tick of a timed attribute: the remaining time drops by one, and the attribute goes away when it runs out.
+inline void tickAttribute(item::description *d, int type)
+{
+    int left = attributeV2(d, type);
+    if (left > 0) {
+        left--;
+        int value = getAttribute(d, type);
+        int v1 = attributeV1(d, type);
+        setAttribute(d, type, value, v1, left);
+        if (left <= 0)
+            clearAttribute(d, type);
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 104/305 aligned (0x4e8 vs 0x4bc): the logic is right (read the time, value and v1 of the attribute, store it back with
+// the time minus one, clear it at 0); retail's search loops walk two pointers (type and field, both += 8) where the
+// index loops of getAttribute-style inlines use one offset register. A pointer-walk spelling is worse (100/294).
+// Counts down the timed effects on the items the player wears.
+void Player::playerProcessEffectTimers()
+{
+    if (flags & 0x20000)
+        return;
+    for (int i = 0; i < 16; i++) {
+        item::description *d = player[slot].equipped[i];
+        if (d && d->entry) {
+            tickAttribute(d, 0x15);
+            tickAttribute(d, 0x16);
+            tickAttribute(d, 0x18);
+        }
+    }
+}
+#endif
