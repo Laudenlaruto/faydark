@@ -5,7 +5,14 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-11-20 (1): main/Player continued (wip)
 - No candidates were left to integrate (all 39 in build/candidates/matched are in decompiled.txt). vblankHandler stays `wip`
   (its remaining todos are `sync`/`ctc2`/`nop`-loop functions, see entry 7), so the run went on in Player.
-- **Matched (14):** `Player::playerIsAnimPlaying`, `playerGetMarkerColor`, `Player::footFallSound`, `playerGetFeatRank`,
+- Also matched later in the run: `playerProjectile::msg_draw` (the class lives in gameobject.h; `f1CA` became a
+  `signed char`, the override was declared) and `playerProjectile::playerProjectile` (an `ListHead *links = &f1C4` local
+  shares the address with the `listOnewayLink` call and fixes the store order). `Player::~Player` is a draft (63/89): Player now
+  has its real members at 0x3C8-0x578 (five 0x18-byte list holders, `list4A8`, two `Light`s, an `AnimationState` and `list574`);
+  rasolve gives 79/89 by allocating the `this + 0x3C8` temporary last, which no plain source change reproduces yet.
+  `rasolve` also showed `cacheEquipment` (123/134 with `c` in s0 / `tex` and `loading` in s1) and `setState` (69/74 with
+  `base` in s0 and `this` in s1) are register-only misses.
+- **Matched (14, before these two):** `Player::playerIsAnimPlaying`, `playerGetMarkerColor`, `Player::footFallSound`, `playerGetFeatRank`,
   `playerSetFeatRank`, `eqFind`, `playerCheckRecallHotKey`, `playerRaisePlayer`, `playerInitArmorCache`,
   `playerCheckArmorCacheRaces`, `playerDeallocateArmorCaches`, `Player::msg_collision`, `playerRecomputeWeight` (the
   `int *used = &pages[0].used` stepped by the page size again, with the increments written `used += ..., page++`) and
