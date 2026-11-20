@@ -953,9 +953,10 @@ extern const char D_004662C8[];         // "nw_idled.anm"
 extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
 
 #ifdef NONMATCHING
-// Draft, 85/156 aligned (0x238 vs 0x278): the logic is right; ours folds `pad + slot*88 + 0x10` for the stick fields where retail
-// uses the base plus 0x14/0x18, and the idle-name chain is laid out per branch in retail (the lumpFindResource and
-// animAddTransitionTo calls are repeated in the last two branches), ours merges them.
+// Draft, 91/156 aligned (0x274 vs 0x278): the logic is right and the last two branches repeat the lumpFindResource /
+// animAddTransitionTo calls as retail does (that took it from 85 to 91); ours folds `pad + slot*88 + 0x10` for the stick
+// fields where retail uses the base plus 0x14/0x18, and keeps the constant 1 of `set == 1` in s1 across the calls where
+// retail reloads it for `idling = 1` (with a 16-byte frame).
 // While standing still with all four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of
 // the weapon style; moving ends it and gives the extra slots their blend weights back.
 void Player::playerPlayRandomIdle()
@@ -982,10 +983,19 @@ void Player::playerPlayRandomIdle()
                 name = (char *)D_00464B78;
             else if (set == 5)
                 name = (char *)D_004662C8;
-            else if (set == 7)
-                name = (char *)D_00464B88;
-            else
-                name = (char *)D_00464B98;
+            else if (set == 7) {
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B88), 0.5f, 1);
+                idling = 1;
+                return;
+            } else {
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B98), 0.5f, 1);
+                idling = 1;
+                return;
+            }
             animAddTransitionTo(&animation,
                                 (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id, name), 0.5f, 1);
             idling = 1;
