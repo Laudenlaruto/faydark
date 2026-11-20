@@ -291,7 +291,9 @@ void usprintf(unsigned short *dst, char *fmt, float a, float b, float c, float d
 #ifdef NONMATCHING
 // 14/46 aligned, 0xac vs retail's 0xb0: retail zero-fills each channel's result register up front and overwrites it with movz
 // (`slti` against 0, then against 256, 255 held in one register for the three channels); ours turns both clamps into movn
-// on the value itself. Spellings tried: ternaries, if-assignments, an inline taking lo/hi as variables.
+// on the value itself. Spellings tried: ternaries, if-assignments, an inline taking lo/hi as variables, results declared
+// `= 0` up front with `if (v >= 0) r = v;` and the channels evaluated in retail's order g, b, r (GCC still merges the result
+// with the value: 12/44, 0xa4 bytes).
 inline int clampByte(int value)
 {
     int least = value < 0 ? 0 : value;
