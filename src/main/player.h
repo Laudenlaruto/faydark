@@ -81,6 +81,7 @@ public:
     void playerRegenerateHealth();
     void playerRegenerateEnergy();
     void playerNewQuickToggle(pad *p);
+    void maybeDrawMultiPlayerMarkers();
     void playerRecomputeDamage(item::description *weapon, int flag);
     void playerPlayRandomIdle();
     void playerProcessEffectTimers();

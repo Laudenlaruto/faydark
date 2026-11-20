@@ -792,6 +792,66 @@ void Player::playerEvadeHandler(pad *p)
 
 void equipItem(int slot, item::description *d, int a);
 
+#include "vec.h"
+extern int gameMultiPlayerMarkersOn;
+extern _texture *haloTexture5;
+extern const float D_00480518, D_0048051C, D_00480520;
+
+#ifdef NONMATCHING
+// Draft, 136/178 aligned, same size: retail keeps the outgoing Point3 at sp+0 and `off` at sp+0x10 (ours the other way round)
+// and numbers the colour/alpha/texture registers differently. `pos + off` (vec.h) is what puts `off` in memory.
+// In a multi-player game, a ring of 45 sprites around the player's feet in the player's marker colour (white-flashing when the
+// health is low), pulsing in size and opacity.
+void Player::maybeDrawMultiPlayerMarkers()
+{
+    if (f530 || nmPlayers == 1 || !gameMultiPlayerMarkersOn)
+        return;
+    if (netGetCameraCustomControl(slot) && !(flags & 0x400000))
+        return;
+    if (DLG_Active())
+        return;
+    if (player[slot].hp <= 0)
+        return;
+    Point3 off;
+    off.z = 0;
+    float degrees = D_00480518;
+    float pulse = isin((slot * 500 + frameNm % 0x10000) * 0x232);
+    float radius = pulse + 20.0f;
+    int alpha = (int)(pulse * 14.0f + 57.0f);
+    PlayerGold *g = &player[slot];
+    _texture *tex = haloTexture5;
+    int r, gr, b;
+    if (g->hp / g->hpv.maxHp < D_0048051C && (frameNm & 2)) {
+        r = 0;
+        gr = 0;
+        b = 0;
+    } else if (slot == 0) {
+        r = 0xB6;
+        gr = 0x2F;
+        b = 0x3A;
+    } else if (slot == 1) {
+        r = 0x18;
+        gr = 0xD9;
+        b = 0x1E;
+    } else if (slot == 2) {
+        r = 0xD8;
+        gr = 0xDB;
+        b = 0x21;
+    } else {
+        r = 0x47;
+        gr = 0x3D;
+        b = 0xD1;
+    }
+    for (int i = 0; i < 360; i += 8) {
+        short angle = (short)(int)(i * degrees);
+        off.x = radius * isin(angle);
+        off.y = radius * icos(angle);
+        Point3 at = pos + off;
+        P_FaceSprite(at, 6.0f, D_00480520, r, gr, b, alpha, tex, 0, 0);
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 140/185 aligned (0x2c4 vs 0x2e4): retail keeps the pad in t2 and re-reads the state and `player` base (t3) in the
 // block-button test, and ours spends fewer instructions there; the later weapon-set loops line up. equipItem takes three
