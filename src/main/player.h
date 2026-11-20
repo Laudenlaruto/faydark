@@ -17,7 +17,11 @@ public:
     unsigned char canEvade;     // 0x474
     char pad475;
     unsigned char f476;         // 0x476: 0x2F while evading
-    char pad477[0x578 - 0x477];
+    char pad477[0x4A4 - 0x477];
+    short f4A4;                 // 0x4A4: non-zero while the player cannot use the recall key
+    char pad4A6[0x530 - 0x4A6];
+    int f530;                   // 0x530: non-zero while the player cannot use the recall key
+    char pad534[0x578 - 0x534];
     int f578;                   // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
 
     void dismount();

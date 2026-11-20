@@ -177,6 +177,58 @@ int playerCanBlock(int p, int action)
 }
 #endif
 
+extern int localPlayersAlive[4];
+extern int localNmPlayersAlive;
+extern int actionButton[4];
+extern pad netLocalPad[4];
+extern const char D_00464E18[];         // "jumpgate"
+extern const char D_004662D8[];         // "pausemenu"
+extern int gameControlPaused;
+extern char hudNetWaiting;
+extern char recallOn;
+int gameIsPaused(void);
+int DLG_Active(void);
+int engineTaskActive(char *name);
+int netGetCameraCustomControl(int player);
+void msgHudRecall(char c);
+
+// Reads the recall key of every local player: pressing the action button together with button 0x100 calls the recall menu, as
+// long as nothing else (a pause, a dialog, a jump gate, a camera cut...) has the player's attention.
+void playerCheckRecallHotKey(void)
+{
+    for (int i = 0; i < localNmPlayersAlive; i++) {
+        int p = localPlayersAlive[i];
+        Player *pl = (Player *)player[p].creature;
+        if (gameControlPaused)
+            continue;
+        if (gameIsPaused())
+            continue;
+        if (DLG_Active())
+            continue;
+        if (pl->f4A4)
+            continue;
+        if (recallOn)
+            continue;
+        if (hudNetWaiting)
+            continue;
+        if (netGetCameraCustomControl(p))
+            continue;
+        if (engineTaskActive((char *)D_00464E18))
+            continue;
+        if (engineTaskActive((char *)D_004662D8))
+            continue;
+        if (pl->f530)
+            continue;
+        if (pl->flags & 0x400000)
+            continue;
+        if (!(netLocalPad[p].buttons & actionButton[p]))
+            continue;
+        if (!(netLocalPad[p].pressed & 0x100))
+            continue;
+        msgHudRecall(p);
+    }
+}
+
 extern const float D_004804E8;
 
 #ifdef NONMATCHING
