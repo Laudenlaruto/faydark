@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-20 (2): main/Player continued (wip), second run of the day
+- All 39 candidates in build/candidates/matched were already integrated. vblankHandler stays `wip` for the same reason as
+  before (its 10 todos need `sync`/`ctc2`/`nop` loops); I tried three more spellings of `engineRunTasks` (do-while with the
+  upstream's shape, a local for the flags test, `mask & flags`), all 43/47 still: only the `bnezl` likely-branch and the
+  temporary of the `flags & mask` test differ.
+- **Matched (5):** `playerGetSkillRank`, `playerSetSkillRank`, `playerCanBlock`, `Player::playerNewQuickSpellToggle`,
+  `recomputePaperDollModifiers`.
+- **Lessons (docs/decompiling.md has the first two):**
+  1. A search loop over `player[p].skills[i]` written with an *index* off a local `PlayerGold *g = &player[p]` gives retail's
+     `lh` at every test and the folded base; the pointer-walk spelling made GCC keep the id in a register as `lhu` + `sll/sra`.
+  2. When retail recomputes `player + p * 0x5DB0` for some accesses and copies it for others, mix the spellings: the first
+     access through `player[p].x`, a local `g = &player[p]` for the middle ones, `player[p].y` again for the last
+     (`playerCanBlock`, `playerNewQuickSpellToggle`).
+  3. The inlined `getAttribute(d, type)` of item.h is exactly the "find attribute `type`, 0 if absent" loop that appears all
+     over the player code (`playerRegenerateHealth` went from 79/119 to 109/119 by using it; `recomputePaperDollModifiers`
+     is five calls to it). Declaring `int armor = 0;` before a clearing loop moved `move s4,zero` to retail's place and
+     swapped the registers of `armor` and the slot counter.
+  4. `D_00484608` in playerGlobalInit is the string `"END"` (bytes 45 4E 44 00): the class feat tables end in a node named
+     END, and `strcpy(dst, "END")` is inlined as a word copy.
+- **Layout (net.h / player.h):** `PlayerGold::attr[4]` at 0x90 (was an unused `Color` array), `weaponSets[4]` at 0x55C8 and
+  `weaponSet` at 0x5C14; `SkillTree::Node` has its name (0x20 bytes), `props` (f20 = -1 for an unused node, f21, f22, f24,
+  featId) and f30; `Creature::f58[5]` are the five resistances written by recomputePaperDollModifiers.
+- **Drafts:** `playerGlobalInit` (64/232 but same size: retail keeps `i * 56 + 0x20` in one register and adds the two table
+  bases to it), `Player::clipVelocityToFrustum` (113/162: the frustum test is Player::outsideFrustum inlined; retail does not
+  hoist the constant 1 shared by `1 << i`, `clipped = 1`), `playerRegenerateHealth` (109/119, rasolve: exact by swapping two
+  float temporaries' allocation order), `cacheEquipment` (rasolve: `c` first), `setState` (rasolve: base temporary first).
+  `playerRegenerateEnergy` needs SpellBlessed / the skills table types, `playerProcessEffectTimers` is the same effect
+  countdown three times (attribute types 0x15, 0x16, 0x18) with pointer-walk search loops.
+
 ## 2026-11-20 (1): main/Player continued (wip)
 - No candidates were left to integrate (all 39 in build/candidates/matched are in decompiled.txt). vblankHandler stays `wip`
   (its remaining todos are `sync`/`ctc2`/`nop`-loop functions, see entry 7), so the run went on in Player.

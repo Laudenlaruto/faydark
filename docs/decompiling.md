@@ -225,6 +225,13 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   last one in the source is emitted first. Write them in the order
   `retail[1..n], retail[0]`. For 4–5 stores it's quicker to brute-force the
   permutations with the matcher.
+- **Search loops over a struct array with a `short` key** (`playerGetSkillRank`): write them with an index off a local struct
+  pointer (`g->skills[i].id`). The pointer-walk form (`for (s = g->skills; s->id != -1; s++)`) keeps the key in a register as
+  `lhu` + `sll/sra`, retail reloads it with `lh` at every test.
+- **Retail recomputing `base + p * size` for some accesses and copying it for others**: spell the first access as
+  `table[p].x`, the middle ones through a local `T *g = &table[p]`, the last as `table[p].y` again (`playerCanBlock`).
+- **Find-attribute loops** (`lh type; bne; ... lh value; 4 iterations; 0 when absent`) are the inline `getAttribute(d, type)`
+  of item.h; use it instead of writing the loop (`recomputePaperDollModifiers`, `playerRegenerateHealth`).
 - **Indexed loops**: `for (i = 0; i < n; i++) e[i]...` produces the pointer-copy
   and count-down code GCC's strength reduction leaves behind; a hand-written
   pointer loop does not match.

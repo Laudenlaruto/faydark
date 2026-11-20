@@ -273,7 +273,8 @@ void playerAllocateArmorCache(int p, int race)
 
 #ifdef NONMATCHING
 // Draft, 90/134 aligned, same size: the logic and layout agree; retail keeps `c` in s0 and the texture pointer in s1 (shared
-// with `loading`), we have them swapped, and the weapon/equipment cdLoadAsync branches are laid out differently.
+// with `loading`), we have them swapped (rasolve: 123/134 by allocating `c` first; swapping the two stores to *model / *tex
+// does not do it), and the weapon/equipment cdLoadAsync branches are laid out differently.
 // Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
 // from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived.
 void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
