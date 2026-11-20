@@ -553,3 +553,60 @@ void invMsgCallback(unsigned char *p, int n)
     }
     }
 }
+
+extern char multiHelpMessageOn[4];
+void displayItems(int p, int who, screenStruct *s, int mode);
+extern int padAcceptButton;
+extern int padBackButton;
+int scriptStart(char *name);
+extern const char D_00466330[];         // "*exitInventoryNotify"
+
+#ifdef NONMATCHING
+// 110/161 aligned, 0x264 vs 0x284 (retail 0x20 bytes bigger): the two accesses of player[btn] (bytes 0x58 and 0x59) are
+// 8 and 9 off a shared `&player[btn] + 0x50` (a struct starting at charClass?), which makes retail load the table address
+// once; the saved registers of `p * 8`, the pointer and `p` are also numbered differently.
+// Runs the inventory screen of player `p` for a frame: leaving it for good once both screens are done, accepting a second
+// player's button press into the screen, and the back button (closes the help text, then the menu, then the screen).
+void inventoryRun(int p)
+{
+    InventoryState *s = &inventory[p];
+    if ((inventory[0].f4C == 2 && inventory[1].f4C == 2) || (localNmPlayersAlive == 1 && inventory[p].f4C == 2))
+        return invShutDown(p);
+    if (s->f4C == 2) {
+        int btn = inventoryPadFindButton(padAcceptButton);
+        if (inventory[0].f34 == btn)
+            return;
+        if (inventory[1].f34 == btn)
+            return;
+        if (btn < 0)
+            return;
+        if (inventory[p].f34 == btn)
+            return;
+        PlayerGold *g = &player[btn];
+        if (g->f058 < g->level)
+            return msgInventoryExit(p, btn, 1);
+        else
+            return msgInventoryExit(p, btn, 0);
+    } else if (s->f4C == 0) {
+        displayItems(p, s->f34, (screenStruct *)s, s->f58 == 1 ? 3 : 2);
+        int who = s->f34;
+        int pressed = netLocalPad[who].pressed;
+        if ((pressed & padBackButton) || (pressed & 0x100)) {
+            if (multiHelpMessageOn[who])
+                return;
+            if (s->f58) {
+                s->f58 = 0;
+            } else if (s->f30) {
+                s->f30 = 0;
+            } else {
+                for (int i = 0; i < nmPlayers; i++) {
+                    if (player[i].pages[0].used >= 2)
+                        scriptStart((char *)D_00466330);
+                }
+                s->f34 = -1;
+                s->f4C = 2;
+            }
+        }
+    }
+}
+#endif

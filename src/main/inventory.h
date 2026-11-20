@@ -13,7 +13,9 @@ struct InventoryState {
     int f18;                    // 0x18: cleared by inventoryReset
     char pad1C[0x24 - 0x1C];
     int f24;                    // 0x24: cleared by inventoryReset
-    char pad28[0x34 - 0x28];
+    char pad28[0x30 - 0x28];
+    int f30;                    // 0x30: a sub-menu is open (the back button closes it first)
+
     int f34;                    // 0x34: the player this screen belongs to (-1 at start)
     int f38;                    // 0x38: the player again (inventoryUnpack)
     char pad3C[0x44 - 0x3C];
@@ -21,7 +23,9 @@ struct InventoryState {
     float f48;                  // 0x48: y of the anchor (200)
     int f4C;                    // 0x4C: 2 at start
     int f50;                    // 0x50: 5 when the screen is left for the next one (inventoryExit)
-    char pad54[0x70 - 0x54];
+    char pad54[0x58 - 0x54];
+    int f58;                    // 0x58: 1 while the help text is shown (the back button closes it first)
+    char pad5C[0x70 - 0x5C];
     int f70;                    // 0x70
 };
 
@@ -42,6 +46,8 @@ extern void *shopGrid;
 
 void inventoryRun(int player);
 void inventoryExit(int screen, int p, int last);
+void msgInventoryExit(int screen, int p, int last);
+int inventoryPadFindButton(int buttons);
 void inventoryUnpack(int p, int screen, bool noShop);
 void invShutDown(int);
 void inventoryLoad(void);
