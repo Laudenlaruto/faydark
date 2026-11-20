@@ -3677,6 +3677,7 @@ footFallSound__6Player                           src/main/player.cpp
 playerGetFeatRank__Fix                           src/main/player.cpp
 playerGetSkillRank__Fii                          src/main/player.cpp
 playerSetSkillRank__Fiii                         src/main/player.cpp
+playerCanBlock__Fii                              src/main/player.cpp
 eqFind__FPci                                     src/main/player.cpp
 playerCheckRecallHotKey__Fv                      src/main/player.cpp
 playerRaisePlayer__FiG6Point3                    src/main/player.cpp
