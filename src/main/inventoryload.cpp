@@ -2,7 +2,14 @@
 #include "resource.h"
 #include "net.h"
 #include "item.h"
+#include "pad.h"
+#include "netlobby.h"
 #include "inventory.h"
+
+extern const char D_00466A40[];         // "%cAccept %cBack"
+extern const char D_00466A50[];         // "menulong.tex"
+extern char D_00484888[];               // "hud.lmp"
+extern struct pad netLocalPad[4];
 
 // Finishes a load in progress, then frees the inventory resources.
 void inventoryUnload(void)
@@ -58,6 +65,27 @@ void inventoryFrameRun(void)
         if (interfaceOn)
             inventoryRun(0);
     }
+}
+
+// The "Accept / Back" help line at the bottom of the screen.
+void displayAcceptBack(void)
+{
+    char text[0x80];
+    sprintf(text, D_00466A40, padAcceptButtonFontChar, padBackButtonFontChar);
+    fontStart(defaultFont, 7, 0x80464646, -1);
+    fontPrintCentered(0x140, 0x1B, text, 10000);
+    fontEnd();
+    textureDrawColor((_texture *)lumpFindResource(D_00484888, (char *)D_00466A50), 0xC9, 0x17, 7, 0x80808080);
+}
+
+// The first living local player whose pad just pressed one of `buttons`, -1 when there is none.
+int inventoryPadFindButton(int buttons)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (player[i].hp > 0 && netPlayerIsLocal(i) && (netLocalPad[i].pressed & buttons))
+            return i;
+    }
+    return -1;
 }
 
 // How many items called `name` player `p` carries, over the three inventory pages.

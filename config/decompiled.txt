@@ -3709,3 +3709,5 @@ inventoryReset__Fv                            src/main/inventoryload.cpp
 inventoryFrameRun__Fv                         src/main/inventoryload.cpp
 inventoryUnload__Fv                           src/main/inventoryload.cpp
 queryInventoryItem__FPci                      src/main/inventoryload.cpp
+displayAcceptBack__Fv                         src/main/inventoryload.cpp
+inventoryPadFindButton__Fi                    src/main/inventoryload.cpp
