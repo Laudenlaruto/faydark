@@ -4,11 +4,19 @@
 
 // The state of one player's inventory screen (0x74 bytes), indexed by player.
 struct InventoryState {
-    char pad00[0x18];
+    int f00;                    // 0x00
+    int f04;                    // 0x04
+    int f08;                    // 0x08: 0x140 at start
+    int f0C;                    // 0x0C: 0x1C0 at start
+    char pad10[0x18 - 0x10];
     int f18;                    // 0x18: cleared by inventoryReset
     char pad1C[0x24 - 0x1C];
     int f24;                    // 0x24: cleared by inventoryReset
-    char pad28[0x74 - 0x28];
+    char pad28[0x34 - 0x28];
+    int f34;                    // 0x34: -1 at start
+    char pad38[0x4C - 0x38];
+    int f4C;                    // 0x4C: 2 at start
+    char pad50[0x74 - 0x50];
 };
 
 extern InventoryState inventory[];

@@ -11,6 +11,53 @@ extern const char D_00466A50[];         // "menulong.tex"
 extern char D_00484888[];               // "hud.lmp"
 extern struct pad netLocalPad[4];
 
+#ifdef NONMATCHING
+// Draft, 34/45 aligned (0xcc vs 0xc8): retail tests the category first and jumps to the worn-items scan for everything but a
+// weapon, with the base `player + 0x5588` of that scan set up in the delay slots (the weapon sets are read at 0x40 and 0x48
+// from it, i.e. as items 16-18 of one array; that spelling was tried and is no closer).
+// Whether player `p` wears or wields `d`: weapons (but not ammunition) are looked for among the held items of the weapon sets,
+// everything else among the worn items.
+int itemEquipped(int p, item::description *d)
+{
+    PlayerGold *g = &player[p];
+    if (!d || !d->entry)
+        return 0;
+    if (d->entry->category == 0 && d->entry->armorKind != 8) {
+        for (int i = 0; i < 2; i++) {
+            if (g->weaponSets[i] == d)
+                return 1;
+        }
+        if (g->weaponSets[2] == d)
+            return 1;
+        return 0;
+    }
+    for (int i = 0; i < 16; i++) {
+        if (g->equipped[i] == d)
+            return 1;
+    }
+    return 0;
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 26/27 aligned, same size: only the order of the constant loads before the loop differs (retail: 2, 320, 448, -1, then
+// the counter 1; ours the counter first).
+// Starts the inventory screens of the two local players empty.
+void inventoryInit(void)
+{
+    memset(inventory, 0, 0x1D0);
+    InventoryState *s = inventory;
+    for (int i = 1; i >= 0; i--, s++) {
+        s->f4C = 2;
+        s->f08 = 0x140;
+        s->f0C = 0x1C0;
+        s->f00 = 0;
+        s->f04 = 0;
+        s->f34 = -1;
+    }
+}
+#endif
+
 // Finishes a load in progress, then frees the inventory resources.
 void inventoryUnload(void)
 {
