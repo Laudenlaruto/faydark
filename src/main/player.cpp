@@ -669,7 +669,8 @@ extern const float D_00480494;
 extern const float D_00480498;
 
 #ifdef NONMATCHING
-// Draft, 52/74 aligned (0x120 vs 0x128): retail has `this` in s1 and the animation base in s0 (we swap them) and ends each
+// Draft, 52/74 aligned (0x120 vs 0x128; rasolve: 69/74 by allocating the base temporary first, no source spelling found:
+// computing it per case is worse): retail has `this` in s1 and the animation base in s0 (we swap them) and ends each
 // of the two state-0 branches with its own jump to the exit; we merge their `f578 = 0` tails.
 // Changes the player's state: 0 goes to the idle animation, 1 to the ready stance (speed 80).
 void Player::setState(int state)
@@ -728,9 +729,7 @@ void Player::playerEvadeHandler(pad *p)
         return;
     if (!canEvade)
         return;
-    if (!(p->pressed & weaponToggleButton[slot]))
-        return;
-    if (p->buttons & blockButton[slot]) {
+    if ((p->pressed & weaponToggleButton[slot]) && (p->buttons & blockButton[slot])) {
         f578 = 11;
         AnimationHeader *evade = (AnimationHeader *)resources[player[slot].animSet * 13 + 20].anim;
         f476 = 0x2F;
@@ -743,9 +742,6 @@ extern int spellButton1[4];
 extern int spellButtonUp[4];
 extern int spellButtonDown[4];
 
-#ifdef NONMATCHING
-// Draft, 29/41 aligned (0x9c vs 0xa4): retail takes the player address into t0 and copies it to a2 for the last accesses
-// (two pointers to the same slot); we keep one. Loading the creature through player[slot] separately gives 19/41.
 // Quick spell selection: unless the spell button is held, the player is in state 5 or a step is already waiting, the up and
 // down buttons ask for the previous or the next spell.
 void Player::playerNewQuickSpellToggle(pad *p)
@@ -753,7 +749,7 @@ void Player::playerNewQuickSpellToggle(pad *p)
     PlayerGold *g = &player[slot];
     if (p->buttons & spellButton1[slot])
         return;
-    if (((Player *)g->creature)->f578 == 5)
+    if (((Player *)player[slot].creature)->f578 == 5)
         return;
     if (g->quickSpellStep)
         return;
@@ -762,7 +758,6 @@ void Player::playerNewQuickSpellToggle(pad *p)
     else if (p->pressed & spellButtonDown[slot])
         g->quickSpellStep = 1;
 }
-#endif
 
 // The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
 int playerGetFeatRank(int p, long long featId)
@@ -1050,3 +1045,35 @@ int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
     return 0;
 }
 #endif
+
+extern const float D_0048048C;
+
+// Adds up what the worn items give player `p`: the armour total (returned, with half of attribute 2) and, written into the
+// creature, the five resistances (attributes 0-4) and into the player's maximum health and energy (attributes 5 and 6).
+// The off-hand slot (3) is skipped while the active weapon set holds a bow.
+int recomputePaperDollModifiers(int p)
+{
+    PlayerGold *g = &player[p];
+    if (!g->creature)
+        return 0;
+    int armor = 0;
+    for (int i = 4; i >= 0; i--)
+        g->creature->f58[i] = 0.0f;
+    item::description *held = g->weaponSets[g->weaponSet];
+    for (int slot = 0; slot < 16; slot++) {
+        if (held && slot == 3 && held->entry->weaponKind == 4)
+            continue;
+        item::description *d = g->equipped[slot];
+        if (!d)
+            continue;
+        if (d->entry->category == 1)
+            armor += item::getArmorBonus(d);
+        for (int k = 0; k < 5; k++)
+            g->creature->f58[k] += getAttribute(d, k) * D_0048048C;
+        if (g->equipped[slot]->entry->category != 1)
+            armor += getAttribute(d, 13);
+        g->hpv.maxHp += getAttribute(d, 5);
+        g->energy.max += getAttribute(d, 6);
+    }
+    return armor + g->attr[2] / 2;
+}

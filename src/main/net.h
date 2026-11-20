@@ -43,10 +43,7 @@ struct PlayerGold {
     char pad058[0x59 - 0x58];
     signed char level;          // 0x59
     char pad05A[0x90 - 0x5A];
-    struct Color {
-        unsigned char v;
-        char pad[3];
-    } color[4];                 // 0x90
+    int attr[4];                // 0x90: attributes; half of [2] goes into the armour total (recomputePaperDollModifiers)
     char pad0A0[0xAC - 0xA0];
     float hp;                   // 0xAC
     struct HpPair {
@@ -86,9 +83,12 @@ struct PlayerGold {
     int f5574[5];               // 0x5574: cleared when the player's object is destroyed
     item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
-    char pad55C8[0x5BFC - 0x55C8];
+    item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
+    char pad55D8[0x5BFC - 0x55D8];
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
-    char pad5C00[0x5C1E - 0x5C00];
+    char pad5C00[0x5C14 - 0x5C00];
+    signed char weaponSet;      // 0x5C14: which weapon set is active
+    char pad5C15[0x5C1E - 0x5C15];
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
     char pad5C1F[0x5CA0 - 0x5C1F];
     struct SkillRank {          // the learned skills end with an id of -1
