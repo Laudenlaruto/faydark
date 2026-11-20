@@ -2,6 +2,7 @@
 #include "resource.h"
 #include "net.h"
 #include "item.h"
+#include "player.h"
 #include "pad.h"
 #include "netlobby.h"
 #include "inventory.h"
@@ -169,11 +170,6 @@ extern const char D_00484828[];         // "fx.lmp"
 extern const char D_00466548[];         // "menu_char_incr.anm"
 void playerRecomputeAbilityModifiers(void);
 
-struct SkillHead {
-    char pad00[8];
-    int f08;                    // 0x08: 3 for the skills that start at rank 1
-};
-extern SkillHead *skills[];
 void givePlayerFeat(long long id, int p, int rank);
 void givePlayerSkill(int id, int p);
 int playerGetFeatRank(int p, long long id);
@@ -474,3 +470,86 @@ void invShutDown(int)
     interfaceOn = 0;
 }
 #endif
+
+void inventoryGridDropItem(int p, int a, char b, int c, int d, int e, int f);
+void equipItem(int p, item::description *d, int c);
+void unequipItem(int p, item::description *d);
+void shopItemSetAttributes(int p, int a, char *b, item::description *d);
+
+// Reads a value of type T from the message and steps over it.
+#define MSG_READ(T) (*(T *)(p += sizeof(T), p - sizeof(T)))
+
+// The messages of the inventory screens, as sent by msgEquipItem, msgUnequipItem, msgInventoryExit and the like.
+void invMsgCallback(unsigned char *p, int n)
+{
+    switch (MSG_READ(signed char)) {
+    case 0: {
+        int pl = MSG_READ(signed char);
+        int b = MSG_READ(short);
+        int c = MSG_READ(int);
+        int d = MSG_READ(short);
+        char e = MSG_READ(signed char);
+        int f = MSG_READ(signed char);
+        int g = MSG_READ(signed char);
+        return inventoryGridDropItem(pl, c, e, b, d, f, g);
+    }
+    case 1: {
+        int c = MSG_READ(signed char);
+        int pl = MSG_READ(short);
+        item::description *d = MSG_READ(item::description *);
+        return equipItem(pl, d, c);
+    }
+    case 2: {
+        MSG_READ(signed char);
+        int pl = MSG_READ(short);
+        item::description *d = MSG_READ(item::description *);
+        return unequipItem(pl, d);
+    }
+    case 4: {
+        int a = MSG_READ(signed char);
+        int b = MSG_READ(signed char);
+        int c = MSG_READ(signed char);
+        return inventoryExit(a, b, c);
+    }
+    case 5: {
+        int pl = MSG_READ(signed char);
+        int set = MSG_READ(signed char);
+        player[pl].animSet = set;
+        return resetPlayerAnimations(pl);
+    }
+    case 6: {
+        int pl = MSG_READ(signed char);
+        int which = MSG_READ(short);
+        return inventoryAdjustAbility(pl, which);
+    }
+    case 7: {
+        int pl = MSG_READ(signed char);
+        int type = MSG_READ(signed char);
+        MSG_READ(signed char);
+        long long id = MSG_READ(int);
+        return inventoryAdjustSkill(pl, type, id);
+    }
+    case 8: {
+        int pl = MSG_READ(signed char);
+        MSG_READ(short);
+        int a = MSG_READ(int);
+        int b = MSG_READ(int);
+        int c = MSG_READ(int);
+        return shopItemSetAttributes(pl, a, (char *)b, (item::description *)c);
+    }
+    case 9: {
+        int pl = MSG_READ(signed char);
+        int v = MSG_READ(short);
+        player[pl].f058 = v;
+        break;
+    }
+    case 10: {
+        int pl = MSG_READ(signed char);
+        int a = MSG_READ(short);
+        int b = MSG_READ(short);
+        int c = MSG_READ(short);
+        int d = MSG_READ(short);
+        return ((Player *)player[pl].creature)->drinkPotion(a, b, c, d);
+    }
+    }
+}

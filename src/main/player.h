@@ -19,7 +19,11 @@ class SpellBlessed : public Spell {
 public:
     int getRegenAmount();
 };
-class SkillRegeneration {
+struct SkillHead {              // the start every skill object has
+    char pad00[8];
+    int f08;                    // 0x08: 3 for the skills that start at rank 1
+};
+class SkillRegeneration : public SkillHead {
 public:
     int getRegenAmount(int level);
 };
@@ -87,6 +91,7 @@ public:
     void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);
     void doSlamEffect(Creature *other);
+    void drinkPotion(int a, int b, int c, int d);
     void playerFindTarget(float r);
 };
 

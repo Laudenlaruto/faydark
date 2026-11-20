@@ -40,7 +40,7 @@ struct PlayerGold {
     char pad024[0x50 - 0x24];
     int charClass;              // 0x50: 4 = the class the named-item drops favour (see item::createNamedRandom)
     int texIndex;               // 0x54: which armour texture set the character wears (read as a word)
-    char pad058[0x59 - 0x58];
+    char f058;                  // 0x58: set by the inventory message 9
     signed char level;          // 0x59
     char pad05A[0x78 - 0x5A];
     int baseAttr[4];            // 0x78: the attributes before the gear (inventoryAdjustAbility raises them)

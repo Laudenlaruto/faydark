@@ -41,6 +41,9 @@ extern void *invGrid;                   // the inventory's item grid, while the 
 extern void *shopGrid;
 
 void inventoryRun(int player);
+void inventoryExit(int screen, int p, int last);
+void inventoryUnpack(int p, int screen, bool noShop);
+void invShutDown(int);
 void inventoryLoad(void);
 void textureReleaseCacheBuffer(void);
 void coreStartLoading(void);
