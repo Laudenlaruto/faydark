@@ -5,15 +5,19 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-11-20 (1): main/Player continued (wip)
 - No candidates were left to integrate (all 39 in build/candidates/matched are in decompiled.txt). vblankHandler stays `wip`
   (its remaining todos are `sync`/`ctc2`/`nop`-loop functions, see entry 7), so the run went on in Player.
-- **Matched (12):** `Player::playerIsAnimPlaying`, `playerGetMarkerColor`, `Player::footFallSound`, `playerGetFeatRank`,
+- **Matched (14):** `Player::playerIsAnimPlaying`, `playerGetMarkerColor`, `Player::footFallSound`, `playerGetFeatRank`,
   `playerSetFeatRank`, `eqFind`, `playerCheckRecallHotKey`, `playerRaisePlayer`, `playerInitArmorCache`,
-  `playerCheckArmorCacheRaces`, `playerDeallocateArmorCaches`, `Player::msg_collision`.
-- **Drafts (NONMATCHING):** `playerLocalPlayerBusy` (39/41: the 0x400000 mask register is loaded one instruction early),
-  `playerCanBlock` (retail recomputes the player address three times), `Player::playerNewQuickSpellToggle` (29/41, two
-  pointers to the same slot), `Player::playerEvadeHandler` (39/50, store scheduling), `Player::setState` (52/74, register
-  swap), `playerRecomputeWeight` (48/73, page loop counted up by retail), `Player::playerAdvanceAnimation` (38/62, the same
-  near miss as Creature::creatureAdvanceAnimation), `cacheEquipment` (90/134, s0/s1 swapped), `playerAllocateArmorCache`
-  (166/237) and `resetPlayerAnimations`.
+  `playerCheckArmorCacheRaces`, `playerDeallocateArmorCaches`, `Player::msg_collision`, `playerRecomputeWeight` (the
+  `int *used = &pages[0].used` stepped by the page size again, with the increments written `used += ..., page++`) and
+  `playerLocalPlayerBusy` (the `unsigned busyFlag = 0x400000` local declared after the creature pointer: loop-invariant
+  constants are hoisted in order of appearance, so the declaration order sets the order of the `li`/`lui` in the preheader).
+- **Drafts (NONMATCHING):** `playerCanBlock` (retail recomputes the player address three times),
+  `Player::playerNewQuickSpellToggle` (29/41, two pointers to the same slot), `Player::playerEvadeHandler` (39/50, store
+  scheduling), `Player::setState` (52/74, register swap), `Player::playerAdvanceAnimation` (38/62, the same near miss as
+  Creature::creatureAdvanceAnimation), `cacheEquipment` (90/134, s0/s1 swapped), `playerAllocateArmorCache` (166/237),
+  `resetPlayerAnimations`, `Player::playerRegenerateHealth` (79/119; `playerRegenerateEnergy` has the same shape but also
+  needs SpellBlessed / SkillRegeneration) and `playerGetPotionsLeft` (75/78: the slot-layout question again, retail's slot
+  pointer is 8 below net.h's, entry at +8 and quantity at +0xC).
 - **Layout learned (net.h / player.h):** `PlayerGold` has `texIndex` as an int at 0x54, `featRank[64]` (signed bytes) at 0xF3
   (Carry now starts at 0x134), `maxHp` at 0xB0 (union with the alignment `long long`), equipped item pointers at 0x5588 /
   0x5590 / 0x5594 / 0x5598 / 0x55B0, `quickSpellStep` at 0x5BFC and `animSet` at 0x5C1E (13 animations per set in the resource
