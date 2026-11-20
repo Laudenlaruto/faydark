@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-20 (3): main/Player continued, main/inventoryLoad started (src/main/inventoryload.cpp, inventory.h)
+- Candidates: all 38 files in build/candidates/matched were already in config/decompiled.txt. vblankHandler: another spelling of
+  `engineRunTasks` (single `&&` condition) is still 43/47; its todo functions are the hardware ones listed in the file header,
+  so it stays `wip`.
+- **Player matched (2):** `playerGetPotionsLeft`, `Player::setState` (upstream's `f578 = 0` after the if/else; the old comment about
+  merged tails was wrong). `playerAmmoRemaining` matched too but is **layout dependent** (fragile.py: differs in 6 of 8
+  layouts), so it lives at the end of `isolated.cpp`. The inventory loops match only through `PlayerGold::invEntries(page)`
+  (a view starting 8 bytes before the item, see docs/decompiling.md).
+- **Player drafts (new):** `playerRegenerateEnergy` (141/152 same size; the same f21/f22 swap as `playerRegenerateHealth`;
+  rasolve: allocation order only, pseudos 103 and 156; the permuter cannot parse the class cast `SpellBlessed`),
+  `playerNewQuickToggle` (140/185), `maybeDrawMultiPlayerMarkers` (136/178, same size; `pos + off` from vec.h puts the offset
+  in memory). New fields: `PlayerGold::{baseAttr 0x78, skillPoints 0xEC, abilityPoints 0xF0, f0F2, weaponToggle 0x5C15,
+  energyPoolStep 0xBC}`. `SpellBlessed`/`SkillRegeneration` are minimal classes in player.h (skill.h redeclares `Spell`).
+- **inventoryLoad matched (11):** `inventoryReset`, `inventoryFrameRun`, `inventoryUnload`, `queryInventoryItem`,
+  `displayAcceptBack`, `inventoryPadFindButton`, `inventoryGetItemIndex`, `inventoryDrawPlayerColor`, `inventoryAdjustAbility`,
+  `inventorySwitchDualWield`, `inventoryAdjustSkill`. Drafts: `inventoryInit` (26/27: order of the loop-invariant constant
+  loads), `itemEquipped` (34/45), `inventorySyncQuestItems` (46/84), `inventoryDraw` (38/59, same shape with the tail call).
+  Lessons: tail calls need `return f(...)` (even void); `(unsigned)color < 4` gives `sltiu`; two calls instead of a `?:` on the
+  lump name when retail duplicates the tail; stores before a `jal` come out reversed from source order (put them in reverse).
+  `inventory.h` declares `InventoryState` (0x74 bytes, retail's `screenStruct`) with the fields used so far.
+- `tools/match.py` reminder: left column = retail, and in the header line the first size is ours.
+
 ## 2026-11-20 (2): main/Player continued (wip), second run of the day
 - **vblankHandler: `engineReboot` matched** with upstream's `for (;;) {}`: the five `nop`s before its jump-to-self are the
   alignment of the empty loop, not hardware code (the old header comment was wrong). `sync` (engineLoadEnvTex, engineRestore,

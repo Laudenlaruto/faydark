@@ -22,14 +22,15 @@ void doHelpfulMessage(int p, int owner, screenStruct *s, int a, int b, item::des
 void inventoryDraw(int p)
 {
     InventoryState *s = &inventory[p];
-    PlayerGold *g = &player[s->f34];
+    int *owner = &s->f34;
+    PlayerGold *g = &player[*owner];
     if (s->f4C != 2) {
         displayGold((playerStruct *)g, (screenStruct *)s);
         displayWeight((playerStruct *)g, (screenStruct *)s);
         if (s->f4C != 2)
             return;
     }
-    return doHelpfulMessage(p, s->f34, (screenStruct *)s, -2, 1, 0);
+    return doHelpfulMessage(p, *owner, (screenStruct *)s, -2, 1, 0);
 }
 #endif
 
