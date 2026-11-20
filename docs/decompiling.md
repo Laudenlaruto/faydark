@@ -561,6 +561,14 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
   than building a `VIVect3(...)` temporary per call (8 extra frame slots). Copy through `Set(a.x, a.y, a.z)` when retail
   reads straight off `this` (VIFrustum::CalcPlanes); `e1 = b; e1 -= a;` rather than `e1 = b - a` (a temporary).
 - `tools/match.py`: the left column is retail; in the header line the first size is ours, the second retail's.
+- **Tail calls (`j` instead of `jal` + epilogue)** need the call written as `return f(...);`, even in a `void` function
+  calling a `void` one (`inventoryAdjustSkill`, `inventoryDraw`); a bare `f(...);` at the end is not turned into a sibling call.
+  Put the branch that ends in an ordinary call last and test its opposite first (`if (rank <= 0) { return a(); } b();`).
+- **Inventory slots**: retail reads the three inventory pages through a view that starts 8 bytes before the item
+  (`PlayerGold::invEntries(page)`, entry at +8, quantity at +0xC); the loops of `playerGetPotionsLeft` and `playerAmmoRemaining`
+  match only that way (GCC then keeps the +8 in the load offsets). The page walks with `used` at +0x1200 of the page
+  (`queryInventoryItem`, `inventoryGetItemIndex`) use the plain `pages[k].slots[i]` and a pointer stepped by 0x1208.
+- **Positions as `pos + off`** (vec.h `operator+`): the temporary `off` then lives in memory like retail's (`maybeDrawMultiPlayerMarkers`).
 - cc1plus can ICE (`reload_cse_simplify_operands`, `final_scan_insn`) on a 0x40-byte block copy (`descList[i] = *(ParticleDesc *)...`)
   depending on the text before it; such a function goes to isolated.cpp (`tools/fragile.py` shows nothing, the compile just fails).
 

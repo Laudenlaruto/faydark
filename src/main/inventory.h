@@ -13,11 +13,14 @@ struct InventoryState {
     char pad1C[0x24 - 0x1C];
     int f24;                    // 0x24: cleared by inventoryReset
     char pad28[0x34 - 0x28];
-    int f34;                    // 0x34: -1 at start
+    int f34;                    // 0x34: the player this screen belongs to (-1 at start)
     char pad38[0x4C - 0x38];
     int f4C;                    // 0x4C: 2 at start
     char pad50[0x74 - 0x50];
 };
+
+struct playerStruct;            // PlayerGold, under the name retail's mangled functions give it
+struct screenStruct;            // InventoryState (and the shop and stats screens that share its start)
 
 extern InventoryState inventory[];
 extern int nmPlayers;

@@ -11,6 +11,28 @@ extern const char D_00466A50[];         // "menulong.tex"
 extern char D_00484888[];               // "hud.lmp"
 extern struct pad netLocalPad[4];
 
+void displayGold(playerStruct *p, screenStruct *s);
+void displayWeight(playerStruct *p, screenStruct *s);
+void doHelpfulMessage(int p, int owner, screenStruct *s, int a, int b, item::description *item);
+
+#ifdef NONMATCHING
+// Draft, 33/59 aligned (0xd8 vs 0xec): `return doHelpfulMessage(...)` is what gives retail's tail call (`j`); retail also
+// keeps the address of the screen's owner field (inventory + p * 0x74 + 0x34) in a register and loads it through that.
+// Draws the gold and weight of an open inventory screen, then its help message.
+void inventoryDraw(int p)
+{
+    InventoryState *s = &inventory[p];
+    PlayerGold *g = &player[s->f34];
+    if (s->f4C != 2) {
+        displayGold((playerStruct *)g, (screenStruct *)s);
+        displayWeight((playerStruct *)g, (screenStruct *)s);
+        if (s->f4C != 2)
+            return;
+    }
+    return doHelpfulMessage(p, s->f34, (screenStruct *)s, -2, 1, 0);
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 34/45 aligned (0xcc vs 0xc8): retail tests the category first and jumps to the worn-items scan for everything but a
 // weapon, with the base `player + 0x5588` of that scan set up in the delay slots (the weapon sets are read at 0x40 and 0x48
@@ -158,9 +180,6 @@ void playerSetFeatRank(int p, long long id, int rank);
 int playerGetSkillRank(int p, int id);
 void playerSetSkillRank(int p, int id, int rank);
 
-#ifdef NONMATCHING
-// Draft, 63/94 aligned (0x178 vs 0x158 retail): the logic is right; retail ends its three last calls (playerSetFeatRank,
-// playerSetSkillRank(…, 1), givePlayerSkill) as tail calls (`j`) with the epilogue before them, ours calls and returns.
 // Spends a skill point of player `p` on the feat (`type` 0) or the skill `id`, up to rank 20.
 void inventoryAdjustSkill(int p, char type, long long id)
 {
@@ -171,22 +190,21 @@ void inventoryAdjustSkill(int p, char type, long long id)
         if (playerGetFeatRank(p, id) < 20) {
             g->skillPoints--;
             givePlayerFeat(id, p, -1);
-            playerSetFeatRank(p, id, playerGetFeatRank(p, id) + 1);
+            return playerSetFeatRank(p, id, playerGetFeatRank(p, id) + 1);
         }
     } else {
         int skill = (int)id;
         if (playerGetSkillRank(p, skill) < 20) {
             g->skillPoints--;
-            if (playerGetSkillRank(p, skill) > 0)
-                playerSetSkillRank(p, skill, playerGetSkillRank(p, skill) + 1);
-            else if (skills[skill]->f08 == 3)
-                playerSetSkillRank(p, skill, 1);
-            else
-                givePlayerSkill(skill, p);
+            if (playerGetSkillRank(p, skill) <= 0) {
+                if (skills[skill]->f08 == 3)
+                    return playerSetSkillRank(p, skill, 1);
+                return givePlayerSkill(skill, p);
+            }
+            playerSetSkillRank(p, skill, playerGetSkillRank(p, skill) + 1);
         }
     }
 }
-#endif
 
 // Spends an ability point of player `p` on attribute `which`.
 void inventoryAdjustAbility(int p, int which)
