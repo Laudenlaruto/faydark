@@ -87,6 +87,17 @@ void Player::dismount()
     animation.slots[animation.count - 1].f14 = D_00480548;
 }
 
+// Whether the animation `name` of the player's resources is playing in one of its animation slots.
+int Player::playerIsAnimPlaying(char *name)
+{
+    void *anim = lumpFindResource((char *)resources->id, name);
+    for (int i = 0; i < animation.count; i++) {
+        if (animation.slots[i].anim == anim)
+            return 1;
+    }
+    return 0;
+}
+
 extern PlayerGold player[];
 
 extern int nmPlayersAlive;

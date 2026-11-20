@@ -19,6 +19,7 @@ public:
     int isEnemy(GameObject *other);
     int consumeEnergy(float cost);
     int outsideFrustum(Point3 *p);
+    int playerIsAnimPlaying(char *name);
 };
 
 #endif
