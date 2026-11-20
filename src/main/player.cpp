@@ -766,7 +766,7 @@ int playerGetFeatRank(int p, long long featId)
         return 0;
     PlayerGold *g = &player[p];
     for (int i = 0; i < 64; i++) {
-        if (gSkillTree[g->charClass].nodes[i].featId == featId) {
+        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
             if (g->featRank[i] < 0)
                 return 0;
             return g->featRank[i];
@@ -780,7 +780,7 @@ void playerSetFeatRank(int p, long long featId, int rank)
 {
     PlayerGold *g = &player[p];
     for (int i = 0; i < 64; i++) {
-        if (gSkillTree[g->charClass].nodes[i].featId == featId) {
+        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
             if (g->featRank[i] < rank)
                 g->featRank[i] = rank;
             return;
@@ -1077,3 +1077,73 @@ int recomputePaperDollModifiers(int p)
     }
     return armor + g->attr[2] / 2;
 }
+
+extern SkillTree::Node WarriorSkillTree[];      // each class's feats as the game ships them, ended by the name "END"
+extern SkillTree::Node ClericSkillTree[];
+extern SkillTree::Node ShadowKnightSkillTree[];
+extern SkillTree::Node WizardSkillTree[];
+extern SkillTree::Node RangerSkillTree[];
+extern "C" int strcmp(const char *a, const char *b);
+extern "C" char *strcpy(char *dst, const char *src);
+
+// Copies the fields after the name of a feat node.
+inline void copyProps(SkillTree::Node::Props *to, SkillTree::Node::Props *from)
+{
+    to->f20 = from->f20;
+    to->f21 = from->f21;
+    to->f22 = from->f22;
+    to->featId = from->featId;
+    to->f24 = from->f24;
+}
+
+#ifdef NONMATCHING
+// Draft. Builds gSkillTree from the five classes' feat tables: every node starts unused, then each table's nodes are copied
+// up to the "END" node, whose name is copied too as the terminator. Draft, 64/232 aligned, same size: retail keeps
+// `i * 56 + 0x20` in one register and adds the two table bases to it (the fields are not folded into the load offsets), with
+// the table pointers kept per class; ours forms a pointer to each node's fields. The tables end in "END" (D_00484608).
+void playerGlobalInit(void)
+{
+    for (int i = 0; i < 64; i++) {
+        for (int c = 0; c < 5; c++) {
+            gSkillTree[c].nodes[i].props.f20 = -1;
+            gSkillTree[c].nodes[i].props.f21 = 1;
+            gSkillTree[c].nodes[i].f30 = 0;
+        }
+    }
+    int i = 0;
+    while (strcmp(WarriorSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[0].nodes[i].name, WarriorSkillTree[i].name);
+        copyProps(&gSkillTree[0].nodes[i].props, &WarriorSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[0].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(ClericSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[1].nodes[i].name, ClericSkillTree[i].name);
+        copyProps(&gSkillTree[1].nodes[i].props, &ClericSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[1].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(ShadowKnightSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[2].nodes[i].name, ShadowKnightSkillTree[i].name);
+        copyProps(&gSkillTree[2].nodes[i].props, &ShadowKnightSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[2].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(WizardSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[4].nodes[i].name, WizardSkillTree[i].name);
+        copyProps(&gSkillTree[4].nodes[i].props, &WizardSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[4].nodes[i].name, "END");
+    i = 0;
+    while (strcmp(RangerSkillTree[i].name, "END") != 0) {
+        strcpy(gSkillTree[3].nodes[i].name, RangerSkillTree[i].name);
+        copyProps(&gSkillTree[3].nodes[i].props, &RangerSkillTree[i].props);
+        i++;
+    }
+    strcpy(gSkillTree[3].nodes[i].name, "END");
+}
+#endif

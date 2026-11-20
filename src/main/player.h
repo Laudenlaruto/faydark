@@ -114,13 +114,22 @@ void playerSetFeatRank(int p, long long featId, int rank);
 // The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.
 struct SkillTree {
     struct Node {               // 0x38 bytes
-        char pad00[0x28];
-        long long featId;       // 0x28
-        char pad30[8];
+        char name[0x20];        // 0x00: the feat's name (empty ends a class's table)
+        struct Props {          // 0x20
+            unsigned char f20;  // 0x20: -1 for an unused node
+            unsigned char f21;  // 0x21
+            unsigned char f22;  // 0x22
+            char pad23;
+            float f24;          // 0x24
+            long long featId;   // 0x28
+        } props;
+        int f30;                // 0x30
+        char pad34[4];
     } nodes[64];
     char padE00[8];
 };
 extern SkillTree gSkillTree[5];
+void playerGlobalInit(void);
 
 struct AnimationHeader;
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
