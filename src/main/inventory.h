@@ -18,6 +18,14 @@ extern void *inventoryLump;             // the loaded inventory resources; 0 whe
 extern int inventoryDrawDelay;          // frames to wait before the screen is first run
 extern char interfaceOn;
 
+extern int inventoryLoadState;          // 0: not loaded, 2: loaded, else loading
+extern void *invGrid;                   // the inventory's item grid, while the screen is loaded
+extern void *shopGrid;
+
 void inventoryRun(int player);
+void inventoryLoad(void);
+void textureReleaseCacheBuffer(void);
+void coreStartLoading(void);
+int queryInventoryItem(char *name, int player);
 
 #endif

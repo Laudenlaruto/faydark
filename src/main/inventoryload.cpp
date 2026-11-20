@@ -1,5 +1,30 @@
 // Unit main/inventoryLoad: the inventory screen (loading, running, equipping and dropping items).
+#include "resource.h"
+#include "net.h"
+#include "item.h"
 #include "inventory.h"
+
+// Finishes a load in progress, then frees the inventory resources.
+void inventoryUnload(void)
+{
+    int state = inventoryLoadState;
+    if (state != 0 && state != 2) {
+        do {
+            cdWait();
+            inventoryLoad();
+            state = inventoryLoadState;
+        } while (state != 2);
+    }
+    textureReleaseCacheBuffer();
+    if (inventoryLump) {
+        lumpUnload(inventoryLump);
+        inventoryLump = 0;
+    }
+    invGrid = 0;
+    shopGrid = 0;
+    inventoryLoadState = 0;
+    coreStartLoading();
+}
 
 // Forgets the open item menus of every player.
 void inventoryReset(void)
@@ -33,4 +58,19 @@ void inventoryFrameRun(void)
         if (interfaceOn)
             inventoryRun(0);
     }
+}
+
+// How many items called `name` player `p` carries, over the three inventory pages.
+int queryInventoryItem(char *name, int p)
+{
+    int count = 0;
+    PlayerGold::InventoryPage *page = &player[p].pages[0];
+    for (int n = 2; n >= 0; n--, page++) {
+        for (int i = 0; i < page->used; i++) {
+            item::description *d = (item::description *)&page->slots[i];
+            if (!strcmp(d->entry->name, name))
+                count += d->quantity;
+        }
+    }
+    return count;
 }
