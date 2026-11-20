@@ -542,7 +542,6 @@ segments:
       - [0x0ABAE8, cpp, decomp/stubs2_290]  # decompiled, see config/decompiled.txt
       - [0x0ABAF0, asm, main/Player_4]  # 9 funcs
       - [0x0AC160, cpp, decomp/player_291]  # decompiled, see config/decompiled.txt
-      - [0x0AC1D0, asm, main/playerGetMarkerColor]  # 1 funcs
       - [0x0AC258, cpp, decomp/stubs2_292]  # decompiled, see config/decompiled.txt
       - [0x0AC260, asm, main/playerGetSkillRank]  # 2 funcs
       - [0x0AC358, cpp, decomp/stubs10_293]  # decompiled, see config/decompiled.txt

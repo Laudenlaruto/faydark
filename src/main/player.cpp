@@ -113,6 +113,36 @@ int playerNetDead(void)
     return 1;
 }
 
+// The colour (ABGR) of the map marker of player `p`, with `alpha` as its alpha.
+unsigned playerGetMarkerColor(int p, int alpha)
+{
+    if (p == 0)
+        return alpha << 24 | 0x3A2FB6;
+    if (p == 1)
+        return alpha << 24 | 0x1ED918;
+    if (p == 2)
+        return alpha << 24 | 0x21DBD8;
+    if (p == 3)
+        return alpha << 24 | 0xD13D47;
+    return alpha << 24 | 0x808080;
+}
+
+#ifdef NONMATCHING
+// Draft, 39/41 aligned, same size: retail loads the 0x400000 mask (lui s4) after `li s2,0x5DB0` (we load it before); the
+// mask only stays in a register when it sits in a variable declared in the if. A plain constant gives `sra 22; andi 1`.
+// Whether the first local player alive is busy (flag 0x400000 of its creature).
+int playerLocalPlayerBusy(void)
+{
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        if (netPlayerIsLocal(playersAlive[i])) {
+            unsigned busyFlag = 0x400000;
+            return (player[playersAlive[i]].creature->flags & busyFlag) != 0;
+        }
+    }
+    return 0;
+}
+#endif
+
 // What retail's debug log left: a walk over the items of the three inventory pages that prints nothing. The counters are
 // reached through a pointer to the first page's `used`, stepping a page at a time (a pointer to the page gives the same walk
 // from a base 0x1200 lower).
