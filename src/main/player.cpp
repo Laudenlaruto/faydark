@@ -826,21 +826,18 @@ unsigned playerGetMarkerColor(int p, int alpha)
     return alpha << 24 | 0x808080;
 }
 
-#ifdef NONMATCHING
-// Draft, 39/41 aligned, same size: retail loads the 0x400000 mask (lui s4) after `li s2,0x5DB0` (we load it before); the
-// mask only stays in a register when it sits in a variable declared in the if. A plain constant gives `sra 22; andi 1`.
 // Whether the first local player alive is busy (flag 0x400000 of its creature).
 int playerLocalPlayerBusy(void)
 {
     for (int i = 0; i < nmPlayersAlive; i++) {
         if (netPlayerIsLocal(playersAlive[i])) {
+            Creature *c = player[playersAlive[i]].creature;
             unsigned busyFlag = 0x400000;
-            return (player[playersAlive[i]].creature->flags & busyFlag) != 0;
+            return (c->flags & busyFlag) != 0;
         }
     }
     return 0;
 }
-#endif
 
 // What retail's debug log left: a walk over the items of the three inventory pages that prints nothing. The counters are
 // reached through a pointer to the first page's `used`, stepping a page at a time (a pointer to the page gives the same walk
