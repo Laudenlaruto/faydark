@@ -131,6 +131,32 @@ int playerCanBlock(int p, int action)
 }
 #endif
 
+extern int weaponToggleButton[4];
+extern int blockButton[4];
+extern const float D_0048054C;
+extern const float D_00480550;
+
+#ifdef NONMATCHING
+// Draft, 39/50 aligned, same size: only register numbering and the scheduling of the stores (retail: sw 0x578 early, sb 0x476
+// after the evade lookup) differ; with both stores before the lookup it is 40/50.
+// Dodging: the weapon-toggle button went down while the block button is held.
+void Player::playerEvadeHandler(pad *p)
+{
+    if (levelFlags & 0x10000000)
+        return;
+    if (!canEvade)
+        return;
+    if (!(p->pressed & weaponToggleButton[slot]))
+        return;
+    if (p->buttons & blockButton[slot]) {
+        f578 = 11;
+        AnimationHeader *evade = (AnimationHeader *)resources[player[slot].evadeSet * 13 + 20].anim;
+        f476 = 0x2F;
+        animAddOneShot(&animation, evade, D_0048054C, D_00480550, 0x808);
+    }
+}
+#endif
+
 extern int spellButton1[4];
 extern int spellButtonUp[4];
 extern int spellButtonDown[4];

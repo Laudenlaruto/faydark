@@ -13,7 +13,11 @@ public:
     int f440;                   // 0x440: frameNm of the last dismount
     char pad444[0x470 - 0x444];
     char f470;                  // 0x470: cleared when an action fails for lack of energy
-    char pad471[0x578 - 0x471];
+    char pad471[0x474 - 0x471];
+    unsigned char canEvade;     // 0x474
+    char pad475;
+    unsigned char f476;         // 0x476: 0x2F while evading
+    char pad477[0x578 - 0x477];
     int f578;                   // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
 
     void dismount();
@@ -23,6 +27,7 @@ public:
     int playerIsAnimPlaying(char *name);
     void footFallSound();
     void playerNewQuickSpellToggle(pad *p);
+    void playerEvadeHandler(pad *p);
 };
 
 // The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.
@@ -36,6 +41,8 @@ struct SkillTree {
 };
 extern SkillTree gSkillTree[5];
 
+struct AnimationHeader;
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void gameFootstepSound(Point3 at, int surface, int a, int flags);
 
 #endif
