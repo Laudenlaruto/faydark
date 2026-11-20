@@ -80,6 +80,8 @@ public:
     void setState(int state);
     void playerRegenerateHealth();
     void playerRegenerateEnergy();
+    void playerNewQuickToggle(pad *p);
+    void playerRecomputeDamage(item::description *weapon, int flag);
     void playerPlayRandomIdle();
     void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);

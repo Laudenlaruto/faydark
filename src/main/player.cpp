@@ -790,6 +790,71 @@ void Player::playerEvadeHandler(pad *p)
     }
 }
 
+void equipItem(int slot, item::description *d, int a);
+
+#ifdef NONMATCHING
+// Draft, 140/185 aligned (0x2c4 vs 0x2e4): retail keeps the pad in t2 and re-reads the state and `player` base (t3) in the
+// block-button test, and ours spends fewer instructions there; the later weapon-set loops line up. equipItem takes three
+// arguments (its mangled name) although retail leaves the `busy` flag in a3 when it calls it.
+// Switches between the two weapon sets (toggle button; backwards when pressed with no request pending) and equips the first
+// set that has an item, then recomputes the damage. While block is held the weapons are not touched when one is in use.
+void Player::playerNewQuickToggle(pad *p)
+{
+    PlayerGold *g = &player[slot];
+    int busy;
+    int tries = 0;
+    if (f578 == 11 || f578 == 8)
+        g->weaponToggle = 0;
+    if (p->buttons & blockButton[slot]) {
+        busy = 0;
+        if (f578 != 11 && (!player[slot].equipped[2] || player[slot].equipped[2]->entry->weaponKind != 4)) {
+            busy = 1;
+            if (!player[slot].equipped[2] && !player[slot].equipped[0])
+                busy = player[slot].equipped[3] != 0;
+        }
+        if (busy)
+            return;
+    }
+    if (!(levelFlags & 0x10000000)) {
+        if ((unsigned)(f578 - 2) >= 2) {
+            if (p->pressed & weaponToggleButton[slot])
+                g->weaponToggle = 1;
+        }
+        if (f578 == 2) {
+            if (g->weaponToggle) {
+                g->weaponToggle = 0;
+                do {
+                    g->weaponSet++;
+                    if (g->weaponSet >= 2)
+                        g->weaponSet = 0;
+                    tries++;
+                } while (!g->weaponSets[g->weaponSet] && tries < 3);
+            } else if (p->pressed & weaponToggleButton[slot]) {
+                busy = 1;
+                do {
+                    g->weaponSet--;
+                    if (g->weaponSet < 0)
+                        g->weaponSet = 1;
+                    tries++;
+                } while (!g->weaponSets[g->weaponSet] && tries < 3);
+            }
+            int active = g->weaponSet;
+            item::description *set = g->weaponSets[active];
+            if (set) {
+                if (g->equipped[2] != set && g->equipped[0] != set)
+                    equipItem(slot, set, 0);
+                if (active == 0) {
+                    item::description *off = g->weaponSets[2];
+                    if (off && g->equipped[1] != off)
+                        equipItem(slot, off, 0);
+                }
+            }
+        }
+    }
+    playerRecomputeDamage(g->weaponSets[g->weaponSet], 1);
+}
+#endif
+
 extern int spellButton1[4];
 extern int spellButtonUp[4];
 extern int spellButtonDown[4];

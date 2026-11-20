@@ -88,7 +88,8 @@ struct PlayerGold {
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
     char pad5C00[0x5C14 - 0x5C00];
     signed char weaponSet;      // 0x5C14: which weapon set is active
-    char pad5C15[0x5C18 - 0x5C15];
+    signed char weaponToggle;   // 0x5C15: the weapon set is to be changed (set by the toggle button, cleared in states 8 and 11)
+    char pad5C16[0x5C18 - 0x5C16];
     int spellButtons;           // 0x5C18: the pad buttons that hold a special attack
     char pad5C1C[0x5C1E - 0x5C1C];
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
