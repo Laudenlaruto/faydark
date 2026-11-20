@@ -3679,6 +3679,7 @@ playerGetSkillRank__Fii                          src/main/player.cpp
 playerSetSkillRank__Fiii                         src/main/player.cpp
 playerCanBlock__Fii                              src/main/player.cpp
 playerNewQuickSpellToggle__6PlayerP3pad          src/main/player.cpp
+playerEvadeHandler__6PlayerP3pad                 src/main/player.cpp
 recomputePaperDollModifiers__Fi                  src/main/player.cpp
 eqFind__FPci                                     src/main/player.cpp
 playerCheckRecallHotKey__Fv                      src/main/player.cpp
