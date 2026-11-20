@@ -39,8 +39,8 @@ struct PlayerGold {
     unsigned char look3;        // 0x23
     char pad024[0x50 - 0x24];
     int charClass;              // 0x50: 4 = the class the named-item drops favour (see item::createNamedRandom)
-    unsigned char texIndex;     // 0x54
-    char pad055[0x59 - 0x55];
+    int texIndex;               // 0x54: which armour texture set the character wears (read as a word)
+    char pad058[0x59 - 0x58];
     signed char level;          // 0x59
     char pad05A[0x90 - 0x5A];
     struct Color {

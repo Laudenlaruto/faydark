@@ -39,6 +39,24 @@ public:
     int playerAdvanceAnimation(float dt);
 };
 
+// The cached armour of one player in one pose/model slot (0x58 bytes); cache_007CB770 holds 10 slots of 4 players.
+struct ArmorCache {
+    void *mem;                  // 0x00: the memAlloc block holding the loaded pieces
+    char pad04[6];
+    short f0A;                  // 0x0A
+    char pad0C[0x54 - 0x0C];
+    char f54;                   // 0x54: set to 1 for the slots 5-9 when the cache is initialised
+    signed char texIndex;       // 0x55: the texture index (player's texIndex + 1) this cache was built for
+    signed char small;          // 0x56: whether it was built for the small characters
+    char pad57;
+};
+extern ArmorCache cache_007CB770[10][4];
+extern signed char coreForceSmallCharacters;
+extern char *eqLumpHeader;
+extern char *wLumpHeader;
+void playerInitArmorCache(void);
+int playerCheckArmorCacheRaces(void);
+
 // A named group of equipment (or weapons) of the tables eqFind searches: its entries are told apart by number.
 struct EqEntry {                // 8 bytes
     short id;                   // 0x00

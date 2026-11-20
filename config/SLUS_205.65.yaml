@@ -536,7 +536,7 @@ segments:
       - [0x0945A8, cpp, decomp/list_286]  # decompiled, see config/decompiled.txt
       - [0x0947D0, asm, main/Player_2]  # 2 funcs
       - [0x0951D0, cpp, decomp/player_287]  # decompiled, see config/decompiled.txt
-      - [0x095358, asm, main/Player_3]  # 44 funcs
+      - [0x0955E8, asm, main/Player_3]  # 42 funcs
       - [0x0AB1E8, cpp, decomp/player_288]  # decompiled, see config/decompiled.txt
       - [0x0AB4C0, asm, main/static_initialization_and_destruction_0_5]  # 1 funcs
       - [0x0AB7E8, cpp, decomp/stubs7_289]  # decompiled, see config/decompiled.txt

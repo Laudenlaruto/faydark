@@ -179,6 +179,60 @@ int playerCanBlock(int p, int action)
 
 void gameNetKick(int a);
 
+extern const char D_00464BA8[];         // "eqcache2.hdr"
+extern const char D_00464BB8[];         // "eqcache.hdr"
+extern const char D_00464BC8[];         // "eqCache header"
+extern const char D_00464BD8[];         // "wcache.hdr"
+extern const char D_00464BE8[];         // "wCache header"
+
+// Whether every player's cached armour was built for the player's texture set and for the current character size.
+int playerCheckArmorCacheRaces(void)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (cache_007CB770[0][i].texIndex != player[i].texIndex + 1)
+            return 0;
+        if (cache_007CB770[0][i].small != (nmPlayers >= 2 || coreForceSmallCharacters))
+            return 0;
+    }
+    return 1;
+}
+
+// Loads the headers of the equipment and weapon caches from the disc and turns their offsets into pointers.
+void playerInitArmorCache(void)
+{
+    int size;
+    int small = nmPlayers >= 2 || coreForceSmallCharacters;
+    char *name = small ? (char *)D_00464BA8 : (char *)D_00464BB8;
+    cdDirectoryLookup(name, 0, &size, 0);
+    size = (size + 0x7FF) & ~0x7FF;
+    eqLumpHeader = (char *)memAlloc(size, (char *)D_00464BC8);
+    cdLoad(name, eqLumpHeader, size, 0);
+    nmEqGroups = *(int *)eqLumpHeader;
+    eqGroup = (EqGroup *)(eqLumpHeader + 4);
+    for (int i = 0; i < nmEqGroups; i++) {
+        eqGroup[i].name += (int)eqLumpHeader;
+        eqGroup[i].entries = (EqEntry *)((char *)eqGroup[i].entries + (int)eqLumpHeader);
+    }
+    char *wname = (char *)D_00464BD8;
+    cdDirectoryLookup(wname, 0, &size, 0);
+    size = (size + 0x7FF) & ~0x7FF;
+    wLumpHeader = (char *)memAlloc(size, (char *)D_00464BE8);
+    cdLoad(wname, wLumpHeader, size, 0);
+    nmWGroups = *(int *)wLumpHeader;
+    wGroup = (EqGroup *)(wLumpHeader + 4);
+    for (int i = 0; i < nmWGroups; i++) {
+        wGroup[i].name += (int)wLumpHeader;
+        wGroup[i].entries = (EqEntry *)((char *)wGroup[i].entries + (int)wLumpHeader);
+    }
+    for (int p = 0; p < 4; p++) {
+        cache_007CB770[6][p].f54 = 1;
+        cache_007CB770[5][p].f54 = 1;
+        cache_007CB770[9][p].f54 = 1;
+        cache_007CB770[7][p].f54 = 1;
+        cache_007CB770[8][p].f54 = 1;
+    }
+}
+
 // Brings player `p` back to life at `at`: the old player object is replaced by a new one built on a free spot nearby, facing a
 // random way, with half of its maximum health.
 void playerRaisePlayer(int p, Point3 at)
