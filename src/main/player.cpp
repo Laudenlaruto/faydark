@@ -110,6 +110,26 @@ void Player::footFallSound()
     gameFootstepSound(pos, quiet, 0, flags);
 }
 
+#ifdef NONMATCHING
+// Draft, 20/31 aligned (0x78 vs 0x7c): retail recomputes the player address for each of the last three tests (a copy in a2,
+// then a fresh sum for 0x5594); we compute it once. Written with player[p].x each time it is 22/32 but 0x80 bytes.
+// Whether player `p` can block with `action` (11 never): not with a bow in the hand, and only while holding something.
+int playerCanBlock(int p, int action)
+{
+    item::description *weapon = player[p].equipped5590;
+    if (action == 11)
+        return 0;
+    if (weapon && weapon->entry->weaponKind == 4)
+        return 0;
+    PlayerGold *g = &player[p];
+    if (g->equipped5590)
+        return 1;
+    if (g->equipped5588)
+        return 1;
+    return g->equipped5594 != 0;
+}
+#endif
+
 // The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
 int playerGetFeatRank(int p, long long featId)
 {
