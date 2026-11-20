@@ -251,7 +251,6 @@ segments:
       - [0x043A58, cpp, decomp/stubs10_109]  # decompiled, see config/decompiled.txt
       - [0x043A80, cpp, decomp/isolated_110]  # decompiled, see config/decompiled.txt
       - [0x043BB0, cpp, decomp/gameobject_111]  # decompiled, see config/decompiled.txt
-      - [0x043C38, asm, main/objectSaveAddToStringPool]  # 1 funcs
       - [0x043D10, cpp, decomp/stubs7_112]  # decompiled, see config/decompiled.txt
       - [0x043D28, cpp, decomp/stubs_113]  # decompiled, see config/decompiled.txt
       - [0x043D38, cpp, decomp/gameobject_114]  # decompiled, see config/decompiled.txt

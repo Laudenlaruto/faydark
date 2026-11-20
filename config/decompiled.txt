@@ -8,6 +8,7 @@ msg_run__7Trigger                            src/main/trigger.cpp
 clone__13TriggerParams                       src/main/gameobject.cpp
 clone__7Trigger                              src/main/gameobject.cpp
 objectFindObjectByClass__FPcPP10GameObjecti  src/main/gameobject.cpp
+objectSaveAddToStringPool__FPCc              src/main/gameobject.cpp
 objectGetListInRadius__FG6Point3sfP8ListHead src/main/gameobject.cpp
 __9GeneratorG6Point3sPPc                     src/main/generator.cpp
 cdCheckForFileInCurrentLayer__FPc            src/main/resource.cpp

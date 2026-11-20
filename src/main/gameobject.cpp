@@ -1320,30 +1320,27 @@ void objectIterateRunLists(void (*f)(GameObject *))
 }
 #endif
 
-#ifdef NONMATCHING
-// Same size, all instructions right, but the registers of `p` and `s` are swapped (retail: p in s0, s in s1) and the
-// instruction schedule follows; found no source form that swaps them.
 // The save string pool holds [length][text\0] records; returns the offset of the text, adding the string if absent.
 int objectSaveAddToStringPool(const char *s)
 {
     char *p = poolStart;
     if (!p || !s)
         return 0;
+    int n;
     while (p != poolEnd) {
-        char len = *p;
+        n = *p + 1;
         p++;
         if (*p == *s && strcmp(p, s) == 0)
             return p - poolStart;
-        p += len + 1;
+        p += n;
     }
-    int n = strlen(s);
+    n = strlen(s);
     *p = n;
     p++;
     strcpy(p, s);
     poolEnd = poolEnd + n + 2;
     return p - poolStart;
 }
-#endif
 
 #ifdef NONMATCHING
 // objectSaveAddToStringPool, inlined into objGet.
@@ -2468,7 +2465,7 @@ void netStartNetworkGameInit()
     self->look[2] = me.look3;
     self->look[3] = me.look2;
     for (int i = 0; i < 4; i++)
-        self->color[i] = me.color[i].v;
+        self->color[i] = (unsigned char)me.attr[i];
     self->level = me.level;
     self->gold = me.gold;
     int *cfg = (int *)&MC_GameConfig;
