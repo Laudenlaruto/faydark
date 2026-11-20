@@ -3681,6 +3681,7 @@ playerRaisePlayer__FiG6Point3                    src/main/player.cpp
 playerInitArmorCache__Fv                         src/main/player.cpp
 playerDeallocateArmorCaches__Fv                  src/main/player.cpp
 msg_collision__6PlayerP10GameObject              src/main/player.cpp
+playerRecomputeWeight__Fi                        src/main/player.cpp
 playerCheckArmorCacheRaces__Fv                   src/main/player.cpp
 playerSetFeatRank__Fixi                          src/main/player.cpp
 dismount__6Player                                src/main/player.cpp

@@ -780,17 +780,14 @@ void playerSetFeatRank(int p, long long featId, int rank)
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 48/73 aligned (0x118 vs 0x124): retail counts the pages up and finds the slots from the page number
-// (`page << 12` plus a separate 0x208 step), keeping the used-counter pointer apart; ours turns the page loop into a countdown
-// and walks one pointer.
 // Adds up the weight of everything player `p` carries; ammunition counts for half with the feat 0x10000.
 void playerRecomputeWeight(int p)
 {
     PlayerGold *g = &player[p];
     g->carry.weight = 0;
-    for (int page = 0; page < 3; page++) {
-        for (int i = 0; i < g->pages[page].used; i++) {
+    int *used = &g->pages[0].used;
+    for (int page = 0; page < 3; used += sizeof(PlayerGold::InventoryPage) / 4, page++) {
+        for (int i = 0; i < *used; i++) {
             item::description *d = (item::description *)&g->pages[page].slots[i];
             if (d) {
                 float scale = 1.0f;
@@ -801,7 +798,6 @@ void playerRecomputeWeight(int p)
         }
     }
 }
-#endif
 
 extern int nmPlayersAlive;
 extern int playersAlive[];              // the numbers of the players that are alive
