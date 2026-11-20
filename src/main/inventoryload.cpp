@@ -357,3 +357,43 @@ void inventoryUnpack(int p, int screen, bool noShop)
         shopUnpackToGrid(p, screen, 0);
 }
 #endif
+
+extern int buySellVertSpacing;
+extern const char D_00466348[];         // "game_lvl_complet.anm"
+void resetMenu(screenStruct *s);
+void inventoryUnpack(int p, int screen, bool noShop);
+
+#ifdef NONMATCHING
+// 69/89 aligned, same size: everything agrees but the saved registers: retail puts the screen pointer in s0 and the
+// parameters in s1..s3 (ours the pointer in s3, screen in s0); tried the order of the statements and no `s` at all.
+// Leaves the inventory of column `screen` for player `p`: the menu is reset and the screen laid out again; when `last` is
+// set the player is told (and the others, over the network) that the screen was left, and the stats screen is flagged.
+void inventoryExit(int screen, int p, int last)
+{
+    signed char msg[0x190];
+    InventoryState *s = &inventory[screen];
+    resetMenu((screenStruct *)s);
+    int v = s->f70;
+    s->f4C = 0;
+    s->f18 = v;
+    s->f24 = v * buySellVertSpacing;
+    inventoryUnpack(p, screen, false);
+    if (last) {
+        int who = s->f34;
+        if (netPlayerIsLocal(who))
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466348), 0, 1.0f);
+        msg[0] = 9;
+        msg[1] = who;
+        int level = player[who].level;
+        msg[2] = level;
+        netSendMessage(invMsgHandle, (unsigned char *)msg, 3);
+        inventory[screen].f50 = 5;
+        player[who].f0F1 = who;
+        player[who].f0F2 = 0;
+        if (netNetworkMode)
+            statsScreen[0].f10 = 1;
+        else
+            statsScreen[screen].f10 = 1;
+    }
+}
+#endif

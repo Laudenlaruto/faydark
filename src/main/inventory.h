@@ -8,7 +8,8 @@ struct InventoryState {
     int f04;                    // 0x04
     int f08;                    // 0x08: 0x140 at start
     int f0C;                    // 0x0C: 0x1C0 at start
-    char pad10[0x18 - 0x10];
+    char f10;                   // 0x10: set on the stats screen when an inventory screen is left (inventoryExit)
+    char pad11[0x18 - 0x11];
     int f18;                    // 0x18: cleared by inventoryReset
     char pad1C[0x24 - 0x1C];
     int f24;                    // 0x24: cleared by inventoryReset
@@ -19,7 +20,9 @@ struct InventoryState {
     float f44;                  // 0x44: x of the screen's anchor (inventoryUnpack: the screen's column * 320 + 100)
     float f48;                  // 0x48: y of the anchor (200)
     int f4C;                    // 0x4C: 2 at start
-    char pad50[0x74 - 0x50];
+    int f50;                    // 0x50: 5 when the screen is left for the next one (inventoryExit)
+    char pad54[0x70 - 0x54];
+    int f70;                    // 0x70
 };
 
 struct playerStruct;            // PlayerGold, under the name retail's mangled functions give it
