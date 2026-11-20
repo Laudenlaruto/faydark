@@ -110,6 +110,35 @@ void Player::footFallSound()
     gameFootstepSound(pos, quiet, 0, flags);
 }
 
+// The rank player `p` has in the feat `featId` of its class's skill tree, 0 when it is unlearned or not in the tree.
+int playerGetFeatRank(int p, long long featId)
+{
+    if ((unsigned)p >= 5)
+        return 0;
+    PlayerGold *g = &player[p];
+    for (int i = 0; i < 64; i++) {
+        if (gSkillTree[g->charClass].nodes[i].featId == featId) {
+            if (g->featRank[i] < 0)
+                return 0;
+            return g->featRank[i];
+        }
+    }
+    return 0;
+}
+
+// Raises the rank of the feat `featId` of player `p` to `rank` (it never lowers it).
+void playerSetFeatRank(int p, long long featId, int rank)
+{
+    PlayerGold *g = &player[p];
+    for (int i = 0; i < 64; i++) {
+        if (gSkillTree[g->charClass].nodes[i].featId == featId) {
+            if (g->featRank[i] < rank)
+                g->featRank[i] = rank;
+            return;
+        }
+    }
+}
+
 extern int nmPlayersAlive;
 extern int playersAlive[];              // the numbers of the players that are alive
 

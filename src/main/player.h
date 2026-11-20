@@ -23,6 +23,17 @@ public:
     void footFallSound();
 };
 
+// The skill tree of a class (0xE08 bytes): 64 feats in the order of PlayerGold::featRank, then 8 bytes.
+struct SkillTree {
+    struct Node {               // 0x38 bytes
+        char pad00[0x28];
+        long long featId;       // 0x28
+        char pad30[8];
+    } nodes[64];
+    char padE00[8];
+};
+extern SkillTree gSkillTree[5];
+
 void gameFootstepSound(Point3 at, int surface, int a, int flags);
 
 #endif

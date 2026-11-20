@@ -57,9 +57,10 @@ struct PlayerGold {
     } energy;
     char pad0C8[0xE8 - 0xC8];
     int gold;                   // 0xE8
-    char pad0EC[0x130 - 0xEC];
-    struct Carry {              // 0x130
-        int pad00;
+    char pad0EC[0xF3 - 0xEC];
+    signed char featRank[64];   // 0xF3: the rank of each feat of the class's skill tree (negative = not learned)
+    char pad133;
+    struct Carry {              // 0x134
         float weight;           // 0x134: carried weight
         float maxWeight;        // 0x138: what can be carried
     } carry;
