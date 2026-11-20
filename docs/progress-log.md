@@ -17,8 +17,10 @@ Newest first. One entry per working session / scheduled run.
 - The leftover patch of the interrupted run (20261120-0050) held an unverified `playerGlobalInit` (a per-class inline copier
   with `SkillTree::Info`); it is the same approach as the draft here, which found the table terminator is "END" and also
   tried an inline copier taking pointers (worse: 0x380 bytes vs retail's 0x3a0).
-- **Matched (5):** `playerGetSkillRank`, `playerSetSkillRank`, `playerCanBlock`, `Player::playerNewQuickSpellToggle`,
-  `recomputePaperDollModifiers`.
+- **Matched (6, + `engineReboot` in vblankHandler):** `playerGetSkillRank`, `playerSetSkillRank`, `playerCanBlock`,
+  `Player::playerNewQuickSpellToggle`, `recomputePaperDollModifiers`, `Player::playerEvadeHandler` (a named local for the
+  `animSet` load, `int set = player[slot].animSet;`, between the two stores puts the `sb 0x476` store after the `lb` as
+  retail has it: store/load scheduling follows where a named local is read).
 - **Lessons (docs/decompiling.md has the first two):**
   1. A search loop over `player[p].skills[i]` written with an *index* off a local `PlayerGold *g = &player[p]` gives retail's
      `lh` at every test and the folded base; the pointer-walk spelling made GCC keep the id in a register as `lhu` + `sll/sra`.
