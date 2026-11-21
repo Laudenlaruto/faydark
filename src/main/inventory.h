@@ -9,7 +9,8 @@ struct InventoryState {
     int f08;                    // 0x08: 0x140 at start
     int f0C;                    // 0x0C: 0x1C0 at start
     char f10;                   // 0x10: set on the stats screen when an inventory screen is left (inventoryExit)
-    char pad11[0x18 - 0x11];
+    char pad11[0x14 - 0x11];
+    int f14;                    // 0x14: the direction a screen's cursor is moving in (shop getMoveDir: 1, -1, 4 or 2, 0 at rest)
     int f18;                    // 0x18: cleared by inventoryReset
     int f1C;                    // 0x1C: cleared when the screen is opened (inventoryStart)
     int f20;                    // 0x20: likewise

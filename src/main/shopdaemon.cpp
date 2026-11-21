@@ -2,6 +2,7 @@
 #include "resource.h"
 #include "net.h"
 #include "item.h"
+#include "pad.h"
 #include "netlobby.h"
 #include "inventory.h"
 
@@ -182,4 +183,26 @@ void shopDrawGradient(int x0, int y0, int x1, int y1)
         if (y0 != y1)
             y0 += step;
     }
+}
+
+extern struct pad netLocalPad[4];
+
+// Starts a cursor move of the shop screen from a player's pad (right 1, left -1, down 4, up 2) when none is in progress and
+// the cursor has room to go that way; returns the direction in progress.
+int getMoveDir(int p, int rows, int cols, screenStruct *s)
+{
+    if ((netLocalPad[p].buttons & 0x4000) || (netLocalPad[p].buttons & 0x200000)) {
+        if (s->f14 == 0 && s->f18 <= cols - 2)
+            s->f14 = 1;
+    } else if ((netLocalPad[p].buttons & 0x1000) || (netLocalPad[p].buttons & 0x100000)) {
+        if (s->f14 == 0 && s->f18 > 0)
+            s->f14 = -1;
+    } else if ((netLocalPad[p].buttons & 0x2000) || (netLocalPad[p].buttons & 0x800000)) {
+        if (s->f14 == 0 && s->f1C < rows - 1)
+            s->f14 = 4;
+    } else if ((netLocalPad[p].buttons & 0x8000) || (netLocalPad[p].buttons & 0x400000)) {
+        if (s->f14 == 0 && s->f1C > 0)
+            s->f14 = 2;
+    }
+    return s->f14;
 }
