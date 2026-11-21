@@ -337,6 +337,80 @@ void countItems(GameObject *o)
 }
 #endif
 
+extern int padAcceptButton;
+extern int sellMode[4];
+extern char helpMessageOn;
+extern const char D_00484930[];         // "fx.lmp"
+extern const char D_00466C48[];         // "game_butn_tab.anm"
+extern const char D_00466C60[];         // "menu_shop_tab.anm"
+extern int shopRunning;
+void soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);
+
+#ifdef NONMATCHING
+// Draft, 143/152 aligned, same size: the pad reads are read twice like retail's (a combined mask folds them), the `pad` repeat
+// store takes another base register here, and in the shared left/right tail the scheduler moves `s->f20 = 0` ahead of the
+// others (retail keeps it in the delay slot of netPlayerIsLocal's call, with f30, f50, f18, f1C, f24, f28 before it in source order).
+// Reads the pad for the shop's task bar (the tabs of the menu): the accept button picks the tab the mouse is over,
+// left/right moves one tab (3 in the shop, 6 otherwise); a change clears the cursor and scroll state of the screen and of the
+// stats screen and plays the tab sound for a local player.
+void updateTaskBar(int p, screenStruct *s)
+{
+    if (multiHelpMessageOn[p] || sellMode[p] || helpMessageOn)
+        return;
+    int tabs = 6;
+    if (shopRunning)
+        tabs = 3;
+    int hot = shopMouseOnHotSpot(s);
+    if (netLocalPad[p].pressed & padAcceptButton) {
+        if (hot >= 0) {
+            ((struct pad *)&pad)[p].repeat = 0;     // netlobby.h declares the four pads as one PadInfo
+            netLocalPad[p].repeat = 0;
+            s->f50 = hot;
+            s->f18 = 0;
+            s->f1C = 0;
+            s->f24 = 0;
+            s->f28 = 0;
+            s->f20 = 0;
+            if (netPlayerIsLocal(p))
+                soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C48), 0, 1.0f);
+            statsScreen[p].f24 = 0;
+            statsScreen[p].f28 = 0;
+            statsScreen[p].f18 = 0;
+            s->f14 = 0;
+            return;
+        }
+    }
+    int next;
+    if ((netLocalPad[p].repeat & 8) || (netLocalPad[p].repeat & 2)) {
+        int cur = s->f50;
+        s->f14 = 0;
+        if (cur > tabs - 2)
+            return;
+        next = cur + 1;
+    } else if ((netLocalPad[p].repeat & 4) || (netLocalPad[p].repeat & 1)) {
+        int cur = s->f50;
+        s->f14 = 0;
+        if (cur <= 0)
+            return;
+        next = cur - 1;
+    } else {
+        return;
+    }
+    s->f30 = 0;
+    s->f50 = next;
+    s->f18 = 0;
+    s->f1C = 0;
+    s->f24 = 0;
+    s->f28 = 0;
+    s->f20 = 0;
+    if (netPlayerIsLocal(p))
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C60), 0, 1.0f);
+    statsScreen[p].f24 = 0;
+    statsScreen[p].f28 = 0;
+    statsScreen[p].f18 = 0;
+}
+#endif
+
 extern InventoryState shop[];           // each player's shop screen
 extern int shopActiveFrame;
 void displayGold(playerStruct *p, screenStruct *s);
