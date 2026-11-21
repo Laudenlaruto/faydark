@@ -19,6 +19,120 @@ void shopClipGridCoordinates(int *unused0, int *x, int *unused2, int *y)
     if (*y >= 0x259) *y = 0x258;
 }
 
+extern int shopRunning;
+
+// Which hot spot of the shop's row of buttons (3 in the shop, 6 otherwise) the mouse is over; -1 outside the row.
+int shopMouseOnHotSpot(screenStruct *s)
+{
+    int y = (int)s->f48;
+    int x = (int)(s->f44 - (float)s->f00);
+    int first = 0x10;
+    if (shopRunning)
+        first = 0x5B;
+    int row = -1;
+    if (y < 0x62) {
+        row = (x - first) / 47;
+        if (row < 0)
+            row = 0;
+        if (shopRunning) {
+            if (row >= 3)
+                row = 2;
+        } else if (row >= 6) {
+            row = 5;
+        }
+    }
+    return row;
+}
+
+struct ShopMouseDecay {
+    int x;
+    int y;
+};
+extern ShopMouseDecay shopMouseDecay;
+extern int sellMode[4];
+extern int gameNoDraw;
+extern int gameControlPaused;
+extern int gamePause;
+extern char objectDrawEnable;
+extern char floorDrawEnable;
+void inventoryUnload(void);
+void engineRemoveTask(void (*func)(void));
+void shopFrame(void);
+void hudNetWaitMsgReady(void);
+
+#ifdef NONMATCHING
+// Draft, 30/39 aligned, same size: everything agrees (the order of these stores gives retail's `li a1,3` for the loop counter)
+// except that retail addresses shopMouseDecay from its first byte (`sw zero,4(a0)` for y then `sw zero,0(a0)`), where ours takes
+// the address of y as the base (-4(a0), 0(a0)). With x stored before y the base is right but the scheduler moves the floor store
+// before `li a1,3` and the counter lands in v0 (34/39).
+// Closes the shop: the game is drawn and runs again, the camera goes back, and the shop's task stops. In a network game the
+// players wait for each other before the pause is lifted.
+void shopKick(void)
+{
+    if (shopRunning) {
+        objectDrawEnable = 1;
+        shopMouseDecay.y = 0;
+        shopRunning = 0;
+        gameNoDraw = 0;
+        floorDrawEnable = 1;
+        shopMouseDecay.x = 0;
+        for (int i = 3; i >= 0; i--)
+            sellMode[i] = 0;
+        gameControlPaused = 0x3C;
+        interfaceOn = 0;
+        gameCam->Pop();
+        inventoryUnload();
+        engineRemoveTask(shopFrame);
+        if (netNetworkMode) {
+            hudNetWaitMsgReady();
+            return;
+        }
+        gamePause = 0;
+    }
+}
+#endif
+
+// One of the shop's three item lists (the shop's own, and the two the sell mode shows).
+struct ShopList {
+    item::description items[64];
+    int count;                  // 0x1200
+    int pad1204;
+};
+extern ShopList shopList[3];
+extern int shopMsgHandle;
+int netSendMessage(int handle, unsigned char *buf, int len);
+
+#define MSG_WRITE(T, v) (*(T *)p = (v), p += sizeof(T))
+
+#ifdef NONMATCHING
+// Draft, 57/60 aligned, 0xec vs 0xf0: retail has an `xori v0,v0,0` on the compareToItem result before the `movn` (what writes
+// `x ^ 0` for a bool? `!= false`, `== true`-free spellings and a `bool same` local all compile to the bare movn) and loads
+// `move s0,s2` before the `blez`. The message layout (0, who, short 0, the item) and the stack buffer agree.
+// Tells the other players that a player buys the shop's item that matches `item`.
+void msgShopBuy(char who, item::description *item)
+{
+    unsigned char msg[0x190];
+    unsigned char *p = msg;
+    item::description *found = 0;
+    ShopList *list = shopList;
+    for (int l = 0; l < 3; l++, list++) {
+        item::description *d = list->items;
+        for (int i = 0; i < list->count; i++, d++) {
+            bool same = d->compareToItem(item);
+            if (same)
+                found = d;
+        }
+    }
+    if (found) {
+        MSG_WRITE(signed char, 0);
+        MSG_WRITE(signed char, who);
+        MSG_WRITE(short, 0);
+        MSG_WRITE(item::description *, found);
+        netSendMessage(shopMsgHandle, msg, p - msg);
+    }
+}
+#endif
+
 // Runs the item grid of a player's shop screen, and draws it when the player is a local one.
 void displayItems(int a, int p, screenStruct *s, int d)
 {
@@ -43,5 +157,29 @@ void shopBuy(char p, item::description *d)
     if (!(g->gold < item::getValue(d))) {
         g->gold -= item::getValue(d);
         addItemToInventory(p, d, 1);
+    }
+}
+
+void rectangleDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags);
+
+// Draws a vertical gradient from line y0 to line y1: one line of the rectangle between x0 and x1 per step, its alpha going
+// from 0 towards 128 over the lines (lines above 0x5D are skipped).
+void shopDrawGradient(int x0, int y0, int x1, int y1)
+{
+    int step = 1;
+    if (y1 < y0)
+        step = -1;
+    float per = 128.0f / (float)(y1 - y0);
+    float alpha = 0.0f;
+    while (y0 != y1) {
+        alpha += per * (float)step;
+        if (alpha > 128.0f)
+            alpha = 128.0f;
+        if (alpha < 0.0f)
+            alpha = 0.0f;
+        if (y0 >= 0x5D)
+            rectangleDraw(x0, y0, x1, y0 + 1, 4, (int)alpha << 24);
+        if (y0 != y1)
+            y0 += step;
     }
 }

@@ -591,7 +591,7 @@ segments:
       - [0x0BC250, cpp, decomp/stubs7_324]  # decompiled, see config/decompiled.txt
       - [0x0BC268, cpp, decomp/stubs2_325]  # decompiled, see config/decompiled.txt
       - [0x0BC270, cpp, decomp/shopdaemon_326]  # decompiled, see config/decompiled.txt
-      - [0x0BC2D8, asm, main/shopDrawGradient]  # 5 funcs
+      - [0x0BC488, asm, main/shopDrawItemBitmapGlow]  # 3 funcs
       - [0x0BC620, asm, main/displayQuestInfo]  # 21 funcs
       - [0x0C1CC8, asm, main/hudMsgCallback]  # 23 funcs
       - [0x0C75B0, cpp, decomp/stubs11_327]  # decompiled, see config/decompiled.txt

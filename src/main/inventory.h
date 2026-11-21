@@ -33,7 +33,8 @@ struct InventoryState {
 };
 
 struct playerStruct;            // PlayerGold, under the name retail's mangled functions give it
-struct screenStruct;            // InventoryState (and the shop and stats screens that share its start)
+struct screenStruct : InventoryState {};    // InventoryState under the name retail's mangled functions give it (the shop and stats
+                                            // screens share its start)
 
 extern InventoryState inventory[];
 extern InventoryState statsScreen[];

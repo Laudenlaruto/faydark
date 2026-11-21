@@ -1052,6 +1052,8 @@ shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 displayItems__FiiP12screenStructi             src/main/shopdaemon.cpp
 printHelpMessage__FPUs                        src/main/shopdaemon.cpp
 shopBuy__FcPQ24item11description              src/main/shopdaemon.cpp
+shopMouseOnHotSpot__FP12screenStruct          src/main/shopdaemon.cpp
+shopDrawGradient__Fiiii                       src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
 fxClear__Fv                                   src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
