@@ -453,3 +453,90 @@ void engineReboot(void)
     for (;;) {
     }
 }
+
+extern "C" int sceDmaSend(int channel, void *packet);
+extern int dmaGif_00486A3C;
+extern char frameStatePacket[];
+extern int engineDrawBufferStartAddress;
+extern int engineYOffset;
+extern int engineScreenSlide;
+extern int engineScissory1;
+extern int engineScissory2;
+
+// The GIF packet being built: write cursor, start, and the tag whose loop count is patched at the end.
+struct GifPacket {
+    unsigned long long *cur;
+    unsigned long long *base;
+    unsigned long long *tag;
+};
+
+static inline void gifAD(GifPacket &pk, unsigned long long reg, unsigned long long data)
+{
+    pk.cur[1] = reg;
+    pk.cur[0] = data;
+    pk.cur += 2;
+}
+
+#ifdef NONMATCHING
+// Draft. Builds the GIF packet that opens a frame (frame buffer, scissor, offsets, optional clear sprites) and sends it.
+void frameStartPacket(unsigned int a, bool noSlide, int field)
+{
+    GifPacket pk;
+    pk.base = (unsigned long long *)((unsigned)frameStatePacket | 0x30000000);
+    pk.cur = pk.base;
+    pk.cur[1] = 0;
+    pk.cur += 2;
+    pk.tag = pk.cur;
+    pk.cur[0] = (0x10000000ULL << 32) | 0x8000;
+    pk.cur[1] = 0xE;
+    pk.cur += 2;
+    int fb = engineDrawBufferStartAddress >> 13;
+    gifAD(pk, 0x4C, fb | 0x02140000);
+    gifAD(pk, 0x4E, (fb + 0x8C) | 0x02000000);
+    unsigned long long scissor = ((0x01BF0000ULL << 16 | 0x4FF) << 16);
+    gifAD(pk, 0x40, scissor);
+    gifAD(pk, 0x41, scissor);
+    int yoff = field ? 0x7208 : 0x7200;
+    unsigned long long xyoffset = ((unsigned long long)engineYOffset << 32) | 0x5800;
+    gifAD(pk, 0x18, xyoffset);
+    gifAD(pk, 0x19, xyoffset);
+    if (noSlide)
+        engineYOffset = yoff;
+    else
+        engineYOffset = yoff + engineScreenSlide * 16;
+    gifAD(pk, 0x45, 1);
+    gifAD(pk, 0x49, 0);
+    gifAD(pk, 0x46, 1);
+    gifAD(pk, 0x1A, 1);
+    if (a) {
+        gifAD(pk, 1, a);
+        gifAD(pk, 0x47, 0x387F4);
+        gifAD(pk, 0, 6);
+        unsigned long long x = 0x5800, y = 0x5C00;
+        for (int i = 0x4C0; i >= 0; i -= 0x40) {
+            gifAD(pk, 5, x | 0x72000000);
+            gifAD(pk, 5, y | ((unsigned long long)((engineScreenSlide + 0x8E0) * 16) << 16));
+            x += 0x400;
+            y += 0x400;
+        }
+    }
+    if (!noSlide) {
+        unsigned long long s = ((unsigned long long)engineScissory2 << 0x30) | ((unsigned long long)engineScissory1 << 0x20) | 0x04FF0000;
+        gifAD(pk, 0x40, s);
+        gifAD(pk, 0x41, s);
+    }
+    unsigned long long head = ((((char *)pk.cur - (char *)pk.base) >> 3) - 2 >> 1) | 0x10000000;
+    *pk.tag |= (((char *)pk.cur - (char *)pk.tag) >> 3) - 2 >> 1;
+    *pk.base = head;
+    if (((head >> 0x1C) & 7) == 1) {
+        *pk.base = (head & 0x8FFFFFFF) | 0x60000000;
+    } else {
+        pk.cur[0] = 0x60000000;
+        pk.cur[1] = 0;
+        pk.cur += 2;
+        pk.base = 0;
+    }
+    sceDmaSend(dmaGif_00486A3C, frameStatePacket);
+    sceGsSyncPath(0, 0);
+}
+#endif

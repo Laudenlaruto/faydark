@@ -1073,3 +1073,50 @@ void dropItem(int p, item::description *d, int index, int drop)
     playerRecomputeAbilityModifiers();
 }
 #endif
+
+void menuSwitch(char **labels, int *actions, int p, int arg);
+extern "C" int sprintf(char *, const char *, ...);
+
+#ifdef NONMATCHING
+// Draft, same frame size (0x90) and data layout as retail; the code differs only in that retail compares both loops against
+// copies of the item pointer (t0, a1) instead of the register itself, so the instruction counts differ by 2 and tools/match.py
+// cannot place the data (the build is not affected). Tried: the item re-read from inventory[p] in the loops, an inline helper.
+// Opens the pop-up menu of the item the screen holds: a stack can be dropped (its label shows the amount), a worn item can be
+// unequipped, anything else equipped or dropped.
+void equipMenu(int p, int arg)
+{
+    PlayerGold *g = &player[p];
+    item::description *d = (item::description *)inventory[p].f60;
+    int worn = 0;
+    for (int i = 0; i < 16; i++) {
+        if (g->equipped[i] == d)
+            worn = 1;
+    }
+    for (int i = 0; i < 2; i++) {
+        if (g->weaponSets[i] == d)
+            worn = 1;
+    }
+    if (d->flags & 0x100) {
+        int actions[] = {4};
+        if (d->entry->armorKind == 8) {
+            char *labels[] = {"Drop x 20", 0};
+            if (d->quantity < 20)
+                sprintf(labels[0], "Drop x %d", d->quantity);
+            menuSwitch(labels, actions, p, arg);
+        } else {
+            char *labels[] = {"Drop", 0};
+            menuSwitch(labels, actions, p, arg);
+        }
+        return;
+    }
+    if (worn) {
+        char *labels[] = {"Unequip", "Drop", 0};
+        int actions[] = {6, 4};
+        menuSwitch(labels, actions, p, arg);
+    } else {
+        char *labels[] = {"Equip", "Drop", 0};
+        int actions[] = {5, 4};
+        menuSwitch(labels, actions, p, arg);
+    }
+}
+#endif
