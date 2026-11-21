@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-21: main/vblankHandler, main/inventoryLoad and main/Player drafts (no new match this run)
+- Candidates: all 38 files in build/candidates/matched were already in config/decompiled.txt; the farm's `clean` results that
+  results.json still lists as unapplied were already in the sources.
+- **Drafts (NONMATCHING, committed, build unchanged):**
+  - `equipMenu` (inventoryLoad): the code is the retail shape and frame (0x90); the data-initialised local arrays work as plain
+    C++ initialisers (`char *labels[] = {"Unequip", "Drop", 0}; int actions[] = {6, 4};`, GCC copies them from .rdata/.sdata
+    blobs with ldl/ldr). The tables hold *Drop*, not Equip, in the worn case ({"Unequip","Drop"}, {"Equip","Drop"}, {"Drop"},
+    {"Drop x 20"} whose `labels[0]` is sprintf's destination, a string literal). What differs is that retail compares both
+    loops against *copies* of the item pointer (t0, a1), two extra moves, so tools/match.py's data placement then votes on the
+    wrong code and crashes (`ValueError`); inline helper, re-reading `inventory[p].f60` in the loops: neither makes the copies.
+  - `removeItemFromInventory` 80/265 (retail frame 144 with all of s0-s8 used, `index` kept on the stack, t0-t2 saved with
+    sq/lq around the grid loop's calls; the grid is [which][page][9 columns][75 rows] of 0x48-byte descriptions).
+  - `Player::preCacheArmor` 139/269 (one case per equipped slot; retail repeats the `gamePlayersPresent`/texture tests in each
+    case and only shares the getPicName/strlen/cacheEquipment tail, keeping `&tex` in s3 set up at the case start; ours cross-jumps
+    the tests too). `cacheEquipment` got a prototype in player.h.
+  - `frameStartPacket` (0x32c vs 0x340) and `initSupersample` (46/188): GIF packet builders written with a small
+    `GifPacket {cur, base, tag}` struct and an inline `gifAD(reg, data)`; the struct lives on the stack exactly as retail's
+    sp0/sp4/sp8 and the values/entries agree, the scheduling does not (retail addresses packetBuffer + n through separate
+    lui/addiu, ours off one base register).
+  - `inventoryInit`, `engineRunTasks`, `dropItem`: more spellings tried, rasolve says no register move helps (inventoryInit: retail
+    loads the counter after the hoisted constants; engineRunTasks: the `flags & mask` temp is v1 so the likely branch can use
+    the delay slot; dropItem: retail's `lhu` of the quantity is in v0, ours in a0, which lets the scheduler hoist it).
+- Still not drafted in vblankHandler: makeSamplePacket, doSuperSample, engineInit (same GIF-packet style), initVIF/vblankHandler/
+  engineRestore/engineLoadEnvTex need `ctc2`/`sync`/`ei`.
+
 ## 2026-11-20 (4): main/inventoryLoad continued (wip), main/Player drafts, one upstream function
 - Candidates: all 38 files in build/candidates/matched were already integrated. vblankHandler stays `wip` (its todos need
   `sync`/`ctc2`/idle `nop` loops; engineMemReport 61/62 is still the order of two address computations, tried the
