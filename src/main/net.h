@@ -235,6 +235,7 @@ extern KickState kickState;
 
 
 extern PlayerGold player[];
+struct playerStruct : PlayerGold {};    // PlayerGold under the name retail's mangled functions give it
 extern int nmPlayers;
 extern char netNetworkMode;
 extern int nmPartners;

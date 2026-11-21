@@ -3,6 +3,7 @@
 #include "net.h"
 #include "item.h"
 #include "pad.h"
+#include "font.h"
 #include "netlobby.h"
 #include "inventory.h"
 
@@ -206,3 +207,50 @@ int getMoveDir(int p, int rows, int cols, screenStruct *s)
     }
     return s->f14;
 }
+
+extern _texture *scaleTex[];            // the weight scale's bar, one per 14 percent
+extern const char D_00484950[];         // "%.1f/%d"
+void fontPrint(int x, int y, char *text, int color);
+
+// Draws the carried weight: a bar that fills in steps of 14 percent (the 7th for everything above) and "weight/max" at its
+// right edge.
+void displayWeight(playerStruct *p, screenStruct *s)
+{
+    char text[0x10];
+    int step = (int)(p->carry.weight / p->carry.maxWeight * 100.0f) / 14;
+    if (step > 5)
+        step = 6;
+    textureDrawColor(scaleTex[step], s->f00 + 8, s->f04 + 4, 1, 0x80808080);
+    fontStart(smallFont, 1, 0x80323C3C, -1);
+    int max = (int)p->carry.maxWeight;
+    sprintf(text, D_00484950, (double)p->carry.weight, max);
+    fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x7F, s->f04 + 0x11, text, 100000);
+    fontEnd();
+}
+
+extern "C" unsigned int strlen(const char *s);
+
+#ifdef NONMATCHING
+// Draft, 23/52 aligned (0xb8 vs 0xd0): the logic is retail's (its odd `len % 3 ? : len / 2` carry included) and with `half`
+// as a named local the choice is a movz like retail's, but retail first copies the remainder (`move a2,a0`), builds the test with
+// `xori v0,a0,0` and keeps the loop counter and the offset in other registers (same `xori x,0` + movn/movz as msgShopBuy).
+// Puts commas into a number written as digits ("1234567" -> "1,234,567"): one per group of three digits, made room for by
+// shifting the tail of the string right.
+void commaString(char *s)
+{
+    int len = strlen(s);
+    int commas = (len - 1) / 3;
+    int end = len + commas + 1;
+    int off = 0;
+    for (int i = 0; i < commas; i++) {
+        int half = len / 2;
+        int first = len % 3;
+        len = first == 0 ? half : first;
+        int pos = len + off;
+        for (int k = end; k >= pos; k--)
+            s[k] = s[k - 1];
+        s[off + len] = ',';
+        off += 4;
+    }
+}
+#endif

@@ -33,7 +33,7 @@ struct InventoryState {
     int f70;                    // 0x70
 };
 
-struct playerStruct;            // PlayerGold, under the name retail's mangled functions give it
+struct playerStruct;            // PlayerGold (net.h defines it)
 struct screenStruct : InventoryState {};    // InventoryState under the name retail's mangled functions give it (the shop and stats
                                             // screens share its start)
 
