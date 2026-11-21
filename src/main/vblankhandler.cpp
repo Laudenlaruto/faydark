@@ -680,3 +680,108 @@ void makeSamplePacket(bool full)
     FlushCache(0);
 }
 #endif
+
+extern int compositeAlpha;
+extern int compositeR;
+extern int compositeG;
+extern int compositeB;
+extern int displayBuffer1StartAddress;
+extern int displayBuffer2StartAddress;
+extern float engineBrightnessCorrection;
+extern float D_004801D8;                // the lowest brightness factor
+extern int madePacket_769;
+
+// Moves a composite channel one step of 4 towards 0x80 (and onto it when within 4).
+static inline int approach128(int v)
+{
+    int next;
+    if (v < 0x85) {
+        if (v >= 0x7C)
+            next = 0x80;
+        else
+            next = v + 4;
+    } else {
+        next = v - 4;
+    }
+    return next;
+}
+
+#ifdef NONMATCHING
+// Draft, 125/248 aligned (0x3d4 vs 0x3e0): the packet's values agree and the stack struct has retail's layout; retail keeps
+// 0x80 in t3 across the whole tail (used by the alpha clamp and the G/B stores, `beqzl` branch-likely arms) and clamps the
+// three channels with 255 preset in registers (movn), where ours merges the `?:` into movz; the composite G/B updates only
+// become branches like retail's when written out in the body, not through the inline helper.
+// Hands a finished frame to the GS for the supersampling: rebuilds the sample packet when the mode changed, blends the
+// previous frame in with the composite alpha (a flat-colour packet when triple buffering and the alpha is below 0x80), writes
+// the alpha, the colour (the composite channels scaled by the brightness, doubled and clamped to a byte) and the buffer to
+// read from into the sample packet, moves the composite values towards 0x80 and sends it.
+void doSuperSample(int field, int full, bool plain)
+{
+    static int madePacket;
+    if (full != madePacket) {
+        madePacket = full;
+        makeSamplePacket(full != 0);
+    }
+    int alpha = plain ? 0x80 : compositeAlpha;
+    int r = plain ? 0x80 : compositeR;
+    int g = plain ? 0x80 : compositeG;
+    int b = plain ? 0x80 : compositeB;
+    if (trippleBufferMode && alpha < 0x80) {
+        GifPacket pk;
+        pk.base = (unsigned long long *)((unsigned)frameStatePacket | 0x30000000);
+        pk.base[1] = 0;
+        pk.tag = pk.base + 2;
+        pk.cur = pk.base + 4;
+        pk.tag[0] = (0x10000000ULL << 32) | 0x8000;
+        pk.tag[1] = 0xE;
+        gifAD(pk, 0x50, ((field ? displayBuffer1StartAddress : displayBuffer2StartAddress) >> 8) | 0xA0000 |
+                            ((unsigned long long)((field ? displayBuffer2StartAddress : displayBuffer1StartAddress) >> 8) << 32) |
+                            (0xA000ULL << 36));
+        gifAD(pk, 0x51, 0);
+        gifAD(pk, 0x52, (0xE0ULL << 32) | 0x280);
+        gifAD(pk, 0x53, 2);
+        unsigned long long head = ((((char *)pk.cur - (char *)pk.base) >> 3) - 2 >> 1) | 0x10000000;
+        *pk.tag |= (((char *)pk.cur - (char *)pk.tag) >> 3) - 2 >> 1;
+        *pk.base = head;
+        if (((head >> 0x1C) & 7) == 1) {
+            *pk.base = (head & 0x8FFFFFFF) | 0x60000000;
+        } else {
+            pk.cur[0] = 0x60000000;
+            pk.cur[1] = 0;
+            pk.cur += 2;
+            pk.base = 0;
+        }
+        sceDmaSend(dmaGif_00486A3C, frameStatePacket);
+        sceGsSyncPath(0, 0);
+    }
+    int a = alpha < 0x81 ? alpha : 0x80;
+    *(char *)copyScreenAlpha = a < 0 ? 0 : a;
+    float bright = engineBrightnessCorrection;
+    compositeAlpha += 3;
+    if (bright < D_004801D8)
+        bright = D_004801D8;
+    float fg = 2.0f * ((float)g * bright);
+    float fr = 2.0f * ((float)r * bright);
+    float fb = 2.0f * ((float)b * bright);
+    int ig = (int)fg, ir = (int)fr, ib = (int)fb;
+    ig = ig < 0x100 ? ig : 0xFF;
+    ir = ir < 0x100 ? ir : 0xFF;
+    ib = ib < 0x100 ? ib : 0xFF;
+    ig = ig < 0 ? 0 : ig;
+    ir = ir < 0 ? 0 : ir;
+    ib = ib < 0 ? 0 : ib;
+    *(int *)copyScreenColor = ir | (ig << 8) | (ib << 16);
+    if (compositeR >= 0x85)
+        compositeR -= 4;
+    else if (compositeR >= 0x7C)
+        compositeR = 0x80;
+    else
+        compositeR += 4;
+    compositeG = approach128(compositeG);
+    compositeB = approach128(compositeB);
+    *(int *)copyScreenFrame = ((field ? displayBuffer2StartAddress : displayBuffer1StartAddress) >> 13) | 0xA0000;
+    FlushCache(0);
+    sceDmaSend(dmaGif_00486A3C, copyScreen);
+    sceGsSyncPath(0, 0);
+}
+#endif
