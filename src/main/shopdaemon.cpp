@@ -250,6 +250,93 @@ void commaString(char *s)
 }
 #endif
 
+extern char multiHelpMessageOn[4];
+extern int shopDisableMouse[2];
+extern int hideAbilityAdjustMouse[2];
+extern struct pad zeroPad_007D03E8;     // a pad with nothing pressed
+extern const float D_004805D8;          // the mouse's speed with the stick
+extern const float D_004805DC;
+extern const float D_004805E0;
+extern const float D_004805E4;
+
+#ifdef NONMATCHING
+// Draft, 97/103 aligned (0x194 vs 0x19c): everything agrees except that each `c.lt.s`/`bc1f` of the four scroll tests keeps a
+// plain `nop` delay slot in retail (and the next float constant is loaded after the block), where ours fills the slot with the
+// next `lwc1` (branch-likely, bc1fl).
+// Moves the shop's mouse cursor with the stick of the player's pad (keeping it on the screen's half) and scrolls the item grid
+// (its first row, `f28`, up to `last`) when the cursor reaches the top or the bottom of the screen.
+void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
+{
+    struct pad *pd;
+    if (gameControlPaused)
+        pd = &zeroPad_007D03E8;
+    else
+        pd = &netLocalPad[p];
+    if (!multiHelpMessageOn[p]) {
+        if (!shopDisableMouse[side] && !hideAbilityAdjustMouse[side]) {
+            s->f44 += pd->leftX * D_004805D8;
+            s->f48 += pd->leftY * D_004805D8;
+        }
+        if (s->f44 < (float)s->f00)
+            s->f44 = (float)s->f00;
+        if ((float)(s->f00 + 0x140) < s->f44)
+            s->f44 = (float)(s->f00 + 0x140);
+        if (s->f48 < 0.0f)
+            s->f48 = 0.0f;
+        if (s->f48 > 428.0f)
+            s->f48 = 428.0f;
+        if (D_004805DC < s->f48)
+            s->f28 += 2;
+        if (D_004805E0 < s->f48)
+            s->f28 += 2;
+        if (s->f48 < 112.0f)
+            s->f28 -= 2;
+        if (s->f48 < D_004805E4)
+            s->f28 -= 2;
+        if (s->f28 < 0)
+            s->f28 = 0;
+        if (last < s->f28)
+            s->f28 = last;
+    }
+}
+#endif
+
+extern int fullCount;
+extern float maxDistance;
+extern GameObject *itemToDestroy;
+
+#ifdef NONMATCHING
+// Draft, 65/67 aligned, 0x110 vs 0x114: only the type test differs: retail calls type_info::operator== and negates the result
+// with `xori v0,v0,1` before the branch-likely, ours branches on the call's result directly (beqzl). `!=` (calls __ne__), a
+// `== false` compare and a bool return type for the operators all give the same thing.
+// For every item lying about that is not marked: remembers the one farthest from the first player that is there (the second
+// player when there is no first), to be destroyed when there are too many.
+void countItems(GameObject *o)
+{
+    if (!(typeid(*o) == typeid(ItemProp)))
+        return;
+    if (((ItemProp *)o)->contents.flags & 0x8000000000LL)
+        return;
+    fullCount++;
+    Creature *c = player[0].creature;
+    if (!c) {
+        c = player[1].creature;
+        if (!c)
+            return;
+    }
+    Point3 *a = &c->pos;
+    Point3 *b = &o->pos;
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    float dz = a->z - b->z;
+    float d = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (maxDistance < d) {
+        maxDistance = d;
+        itemToDestroy = o;
+    }
+}
+#endif
+
 extern "C" float expf(float x);
 extern const float D_004805F4;          // the glow's falloff
 void textureDrawColorSpecialHalo(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int w, int h);
