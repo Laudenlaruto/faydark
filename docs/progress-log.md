@@ -2,6 +2,37 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-21 (2): main/ShopDaemon started (12 matches), vblankHandler packet drafts
+- Candidates: all 38 files in build/candidates/matched were already integrated; no clean farm result was left unapplied.
+- **Matched (12, all in src/main/shopdaemon.cpp):** `displayItems`, `printHelpMessage`, `shopBuy`, `shopMouseOnHotSpot`,
+  `shopDrawGradient`, `getMoveDir`, `displayWeight`, `shopDrawItemBitmapGlow`, `ShopDaemon::ShopDaemon`, `shopRestock`,
+  `shopDraw`, and `ShopDaemon::msg_run` (moved from stubs12.cpp; the class is now only in gameobject.h).
+  Shared declarations that came with them: `mediumFont` (netlobby.h), `Camera::Pop` (net.h), `struct playerStruct : PlayerGold`
+  (net.h), `struct screenStruct : InventoryState` + `InventoryState::f14` (inventory.h), `ShopDaemon` ctor/`msg_run`/`lastRestock`.
+- **Lessons:**
+  - `(a == 0) ... xori v,a,0` and `xori v,v,1` in conditional moves/branches show up wherever retail used a `bool`
+    comparison (`type_info::operator==`, `compareToItem`); no plain spelling reproduced them (see the drafts below).
+  - Two reads of the same field are only merged into one `(x - 2) < 2` range test when both are the same tree: writing the
+    first as `s->f4C` and the second as `shop[p].f4C` keeps retail's two compares (shopDraw).
+  - `(a & X) || (a & Y)` on a local gets folded into one mask test; reading `netLocalPad[p].buttons` twice does not (getMoveDir).
+  - A loop-invariant `per * (float)step` written inside the loop is hoisted after the loop's entry test like retail's
+    (shopDrawGradient); modifying the parameter `y0` itself in the loop fixed the register order.
+  - An `extern const double` is addressed off $gp; a literal (`13.723`) gives retail's `lui`/`ld` rodata access
+    (shopDrawItemBitmapGlow).
+  - Defining `shopRestock` before `ShopDaemon::msg_run` in the same file turned msg_run's `bnezl` into `bnez` (full build
+    mismatch while the filtered `tools/match.py` said OK): keep callee definitions after their callers here.
+- **Drafts (NONMATCHING, committed):** `shopKick` 30/39 (retail addresses `shopMouseDecay` from its first byte), `msgShopBuy` 57/60
+  (the `xori v0,v0,0` on the bool result), `commaString` 23/52 (same `xori`; it is inlined in `displayGold`, which waits for it),
+  `shopRunMouseLogic` 97/103 (branch-likely delay slots of the four scroll tests), `countItems` 65/67 (`xori v0,v0,1` after
+  `type_info::operator==`), and in vblankHandler `makeSamplePacket` 38/376 (strength reduction of the tile loops) and
+  `doSuperSample` 125/248 (0x80 kept in a register across the tail).
+- Not done in this unit: shopMsgCallback, shopFrame, updateCursor, updateTaskBar, mainMenu, shopRun, shopUnpackToGrid,
+  shopPackToList, doHelpfulMessage, shopDrawInfoBox, shopDrawItemBitmap, shopDrawTaskBar (local initialised arrays),
+  shopInventoryGridDraw, displayGold (needs commaString inline). The unit stays `wip`.
+- main/Player: `castNewStyle` needs the Skill vtable names (slots 0x8/0x10/0x38 = canCast/spawn/getEnergyCost) and the three
+  Creature virtuals after 0xC8 declared; not started. main/vblankHandler: engineLoadEnvTex/engineRestore/vblankHandler/initVIF
+  still need `sync`/`ctc2`/`ei` (no spelling without inline asm).
+
 ## 2026-11-21: main/vblankHandler, main/inventoryLoad and main/Player drafts (no new match this run)
 - Candidates: all 38 files in build/candidates/matched were already in config/decompiled.txt; the farm's `clean` results that
   results.json still lists as unapplied were already in the sources.

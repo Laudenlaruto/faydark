@@ -34,7 +34,7 @@ done  main/paramRunning                           1       8
 partial main/ListSafeIterator                   14    1656
 wip   main/Player                               77   97600
 wip   main/inventoryLoad                        51   23320
-todo  main/ShopDaemon                            46   42488
+wip   main/ShopDaemon                          46   42488
 todo  main/displayQuestInfo                      21   22184
 todo  main/hudMsgCallback                        51   25552
 todo  main/runFrontEnd                           13   10664
