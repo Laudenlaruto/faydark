@@ -1074,6 +1074,80 @@ void dropItem(int p, item::description *d, int index, int drop)
 }
 #endif
 
+#ifdef NONMATCHING
+// Draft, 80/265 aligned, 0x38c vs 0x448: the flow agrees with retail, whose frame is far bigger (144 bytes: all of s0-s8 are
+// taken by derived values: the player and the player + 8 (the equipped/weaponSets view the offsets 0x5580/0x55C0 hang off),
+// the slot, index * 8, the page base...) and which keeps `index` on the stack and saves t0-t2 with sq/lq around the grid loop's
+// calls; ours strength-reduces everything into fewer registers. The grid is [which][page][9 columns][75 rows] of descriptions.
+// Takes the item `index` of a page out of player p's inventory: it is unequipped, the items behind it move up one place
+// (anything worn or held that pointed at them follows), and the places of the inventory grid that show the page are renumbered.
+void removeItemFromInventory(int p, int index, int page, int which)
+{
+    PlayerGold *g = &player[p];
+    PlayerGold::InventoryPage *pg = &g->pages[page];
+    item::description *slots = (item::description *)pg->slots;
+    item::description *d = &slots[index];
+    int kind = d->entry->armorKind;
+    if ((unsigned)(kind - 5) < 2) {
+        if (d != g->equipped[5]) {
+            if (d == g->equipped[6])
+                g->equipped[6] = 0;
+        } else {
+            g->equipped[5] = 0;
+        }
+    } else if (d == g->equipped[kind]) {
+        g->equipped[kind] = 0;
+    }
+    if (g->weaponSets[g->weaponSet] == d) {
+        g->animSet = 5;
+        resetPlayerAnimations(p);
+    }
+    for (int i = 0; i < 2; i++) {
+        if (g->weaponSets[i] == d) {
+            g->weaponSets[i] = 0;
+            break;
+        }
+    }
+    for (int i = index; i < pg->used - 1; i++) {
+        item::description *to = &slots[i];
+        item::description *from = &slots[i + 1];
+        *to = *from;
+        for (int j = 0; j < 16; j++) {
+            if (g->equipped[j] == from)
+                g->equipped[j] = to;
+        }
+        for (int j = 0; j < 2; j++) {
+            if (g->weaponSets[j] == from)
+                g->weaponSets[j] = to;
+            if (g->weaponSets[2] == from)
+                g->weaponSets[2] = to;
+        }
+        from->entry = 0;
+    }
+    if (netPlayerIsLocal(p) && interfaceOn && invGrid) {
+        item::description *grid = (item::description *)((char *)invGrid + which * 0x23988 + page * 0xBDD8);
+        for (int i = 0; i < 75; i++) {
+            for (int j = 0; j < 9; j++) {
+                item::description *cell = &grid[j * 75 + i];
+                if (cell->entry) {
+                    for (int k = 0; k < 64; k++) {
+                        if (cell->compareToItem(&slots[k]))
+                            cell->pad22 = k;
+                    }
+                }
+            }
+        }
+    }
+    int n = pg->used;
+    for (int i = index; i < n - 1; i++)
+        slots[i].pad22--;
+    for (int i = index < n - 1 ? n - 1 : index; i < 64; i++)
+        slots[i].entry = 0;
+    pg->used = n - 1;
+    playerRecomputeAbilityModifiers();
+}
+#endif
+
 void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
 
