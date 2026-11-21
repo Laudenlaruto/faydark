@@ -344,9 +344,10 @@ static inline void loadPiece(ArmorCache *cache, char (*names)[0x80], int k, Play
                              _modelHeader **model, _texture **tex)
 {
     if (gamePlayersPresent && d->entry->texture) {
-        item::getPicName(names[k], g->texIndex, d);
-        names[k][strlen(names[k]) - 4] = 0;
-        cacheEquipment(names[k], cache, model, tex);
+        char *name = names[k];
+        item::getPicName(name, g->texIndex, d);
+        name[strlen(name) - 4] = 0;
+        cacheEquipment(name, cache, model, tex);
     }
 }
 
