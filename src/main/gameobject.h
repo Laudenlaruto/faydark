@@ -87,8 +87,10 @@ public:
 
 class ShopDaemon : public GameObject {
 public:
-    int f4C;
+    int lastRestock;            // 0x4C: frame of the last restock (every 0x79 frames)
+    ShopDaemon(Point3 pos);
     GameObject *clone();
+    void msg_run();
 };
 
 class Weather : public GameObject {

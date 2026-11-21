@@ -6,6 +6,7 @@
 #include "font.h"
 #include "netlobby.h"
 #include "inventory.h"
+#include "gameobject.h"
 
 extern const char D_004849F0[];         // "hud.lmp"
 extern const char D_00467820[];         // "helpbar.tex"
@@ -273,5 +274,35 @@ void shopDrawItemBitmapGlow(_texture *tex, int x, int y)
                 alpha = 0;
             textureDrawColorSpecialHalo(tex, x + dx, y + dy, 5, (alpha << 8) | 0x80000000, 0x32, 0, 0x66, 0x280, 0x258);
         }
+    }
+}
+
+extern const char D_00484958[];         // "arrows"
+extern const char D_00466E10[];         // "healingpotion"
+void objectAddToRunList(GameObject *o);
+void shopRestock(void);
+
+// The shop's keeper object: runs every frame, stocks the first list with arrows and the third with a healing potion, then
+// restocks.
+ShopDaemon::ShopDaemon(Point3 pos) : GameObject(pos, 0, 0)
+{
+    flags |= 0xB;
+    lastRestock = frameNm;
+    objectAddToRunList(this);
+    ShopList *list = shopList;
+    item::create((char *)D_00484958, list->items, -1, 0);
+    list->count = 1;
+    list += 2;
+    item::create((char *)D_00466E10, list->items, -1, 0);
+    list->count = 1;
+    shopRestock();
+}
+
+// Restocks the shop every 0x79 frames.
+void ShopDaemon::msg_run()
+{
+    if (drawFrameNm - lastRestock >= 0x79) {
+        lastRestock = drawFrameNm;
+        shopRestock();
     }
 }

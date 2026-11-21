@@ -16,13 +16,6 @@ public:
     void msg_trigger(int on);
 };
 
-class ShopDaemon : public GameObject {
-public:
-    char pad04C[0x4C - sizeof(GameObject)];
-    int lastRestock;            // 0x4C
-    void msg_run();
-};
-
 struct DlgCreature {
     char pad000[0x10];
     float x;                    // 0x10
@@ -73,7 +66,6 @@ void objectRemoveFromRunList(GameObject *o);
 void engineRemoveTask(void (*fn)());
 void jumpGateTaskRun();
 void jumpGateTaskDraw();
-void shopRestock();
 DialogEntry *soundFindDialog(char *name);
 
 char **backtrace(char **p, char **limit)
@@ -168,14 +160,6 @@ void MissileTrap::msg_trigger(int on)
 
 void DoorSwing::msg_trigger(int id) { msg_poke(-10); }
 void RollDoor::msg_trigger(int id) { msg_poke(0); }
-
-void ShopDaemon::msg_run()
-{
-    if (drawFrameNm - lastRestock >= 0x79) {
-        lastRestock = drawFrameNm;
-        shopRestock();
-    }
-}
 
 int DLG_GetPlayerYaw(Point3 *p) { return iatan2(dialogCreature->y - p->y, dialogCreature->x - p->x); }
 
