@@ -95,13 +95,7 @@ void shopKick(void)
 }
 #endif
 
-// One of the shop's three item lists (the shop's own, and the two the sell mode shows).
-struct ShopList {
-    item::description items[64];
-    int count;                  // 0x1200
-    int pad1204;
-};
-extern ShopList shopList[3];
+extern item::list shopList[3];          // the shop's three item lists
 extern int shopMsgHandle;
 int netSendMessage(int handle, unsigned char *buf, int len);
 
@@ -117,9 +111,9 @@ void msgShopBuy(char who, item::description *item)
     unsigned char msg[0x190];
     unsigned char *p = msg;
     item::description *found = 0;
-    ShopList *list = shopList;
+    item::list *list = shopList;
     for (int l = 0; l < 3; l++, list++) {
-        item::description *d = list->items;
+        item::description *d = (item::description *)list->items;
         for (int i = 0; i < list->count; i++, d++) {
             bool same = d->compareToItem(item);
             if (same)
@@ -289,11 +283,11 @@ ShopDaemon::ShopDaemon(Point3 pos) : GameObject(pos, 0, 0)
     flags |= 0xB;
     lastRestock = frameNm;
     objectAddToRunList(this);
-    ShopList *list = shopList;
-    item::create((char *)D_00484958, list->items, -1, 0);
+    item::list *list = shopList;
+    item::create((char *)D_00484958, (item::description *)list->items, -1, 0);
     list->count = 1;
     list += 2;
-    item::create((char *)D_00466E10, list->items, -1, 0);
+    item::create((char *)D_00466E10, (item::description *)list->items, -1, 0);
     list->count = 1;
     shopRestock();
 }
@@ -305,4 +299,35 @@ void ShopDaemon::msg_run()
         lastRestock = drawFrameNm;
         shopRestock();
     }
+}
+
+// Stocks the three item lists with five random items of each of three price levels (half the first player's gold, all of it, and
+// twice that); the first and the third list keep one entry from the start.
+void shopRestock(void)
+{
+    int gold = player[0].gold;
+    item::list *list = &shopList[0];
+    list->count = 1;
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold / 2, i, 0);
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold, i, 0);
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold * 2, i, 0);
+    list = &shopList[1];
+    list->count = 0;
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold / 2, i, 1);
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold, i, 1);
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold * 2, i, 1);
+    list = &shopList[2];
+    list->count = 1;
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold / 2, i, 2);
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold, i, 2);
+    for (int i = 0; i < 5; i++)
+        item::createUniqueRandom(list, gold * 2, i, 2);
 }
