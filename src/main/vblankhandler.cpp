@@ -547,6 +547,33 @@ extern unsigned long long zwritesOff;
 extern int engineEnvTexAddress;
 extern "C" int FlushCache(int mode);
 void makeSamplePacket(bool b);
+extern unsigned long long copyScreen[]; // the packet that copies the screen back for the supersampling
+extern unsigned long long *copyScreenFrame;
+extern unsigned long long *copyScreenColor;
+extern void *copyScreenAlpha;
+
+// One pass of sprites over the 640x448 screen in 64x64 tiles: a texture coordinate pair and a vertex per corner. In full mode
+// the vertical position runs at 16 per pixel, else at 8.
+static inline void sampleSprites(GifPacket &pk, bool full, int xbase)
+{
+    for (int y = 0; y < 0x1C0; y += 0x40) {
+        for (int x = 0; x < 0x280; x += 0x40) {
+            unsigned long long uv0 = ((x * 16 + 0x10) | ((y * 16 + 0x10) << 16));
+            unsigned long long uv1 = (((x + 0x40) * 16 + 0x10) | (((y + 0x40) * 16 + 0x10) << 16));
+            if (full) {
+                gifAD(pk, 3, uv0);
+                gifAD(pk, 5, (xbase + x * 8) | ((y * 16 + 0x7900) << 16) | 0xA0000000ULL);
+                gifAD(pk, 3, uv1);
+                gifAD(pk, 5, (xbase + (x + 0x40) * 8) | (((y + 0x40) * 16 + 0x7900) << 16) | 0xA0000000ULL);
+            } else {
+                gifAD(pk, 3, uv0);
+                gifAD(pk, 5, (xbase + x * 8) | ((y * 8 + 0x7900) << 16) | 0xA0000000ULL);
+                gifAD(pk, 3, uv1);
+                gifAD(pk, 5, (xbase + (x + 0x40) * 8) | (((y + 0x40) * 8 + 0x7900) << 16) | 0xA0000000ULL);
+            }
+        }
+    }
+}
 
 #ifdef NONMATCHING
 // Draft, 46/188 aligned (0x2d8 vs 0x2f0): the entries and values agree with retail, which reaches the entries 0x20-0x40 and 0xA0
@@ -595,5 +622,61 @@ void initSupersample(void)
     sceDmaSend(dmaGif_00486A3C, packetBuffer);
     sceGsSyncPath(0, 0);
     makeSamplePacket(fullFrameMode);
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 38/376 aligned (0x5e0 vs 0x5d4, frame 160 vs 96): the values and entries agree with retail, but with the loops written as
+// y/x counters GCC strength-reduces the tile arithmetic (spills the per-row values to the stack); retail recomputes `x * 8`,
+// `x * 16` from the counters (sll) and keeps `full` in s7. With a ?: for the y part instead of if/else it is 0x5a0, 43/373.
+// Builds the GIF packet that copies the screen back: frame, scissor, texture and colour set-up, then a pass of sprites
+// per half of the screen (the second one a texture 0x140 pages on), and ends it like the other packets. The addresses of the
+// frame, colour and alpha words are published for the supersampling code to patch.
+void makeSamplePacket(bool full)
+{
+    GifPacket pk;
+    pk.base = copyScreen;
+    pk.cur = copyScreen;
+    pk.cur[1] = 0;
+    pk.cur += 2;
+    pk.tag = pk.cur;
+    pk.cur[0] = (0x10000000ULL << 32) | 0x8000;
+    pk.cur[1] = 0xE;
+    pk.cur += 2;
+    gifAD(pk, 0x45, 0);
+    copyScreenFrame = pk.cur;
+    gifAD(pk, 0x4C, 0x010A0000);
+    unsigned long long scissor = full ? ((0x01BF0000ULL << 16 | 0x27F) << 16) : ((0xDF0000ULL << 16 | 0x27F) << 16);
+    gifAD(pk, 0x40, scissor);
+    gifAD(pk, 0x41, scissor);
+    gifAD(pk, 0x18, (0x7900ULL << 32) | 0x6C00);
+    gifAD(pk, 0x14, 0x61);
+    gifAD(pk, 0x47, 0x31001);
+    copyScreenColor = pk.cur;
+    gifAD(pk, 1, 0x80808080);
+    gifAD(pk, 0, 0x156);
+    copyScreenAlpha = (char *)pk.cur + 4;
+    gifAD(pk, 0x42, (0x80ULL << 32) | 0x64);
+    gifAD(pk, 0x3F, 0);
+    gifAD(pk, 6, (engineDrawBufferStartAddress >> 8) | 0x28000000 | 0x250000 | (0x8000ULL << 46) | (0x8000ULL << 21) |
+                     (0xA000ULL << 18));
+    sampleSprites(pk, full, 0x6C00);
+    gifAD(pk, 6, ((engineDrawBufferStartAddress >> 8) + 0x140) | 0x28000000 | 0x250000 | (0x8000ULL << 46) |
+                     (0x8000ULL << 21) | (0xA000ULL << 18));
+    sampleSprites(pk, full, 0x8000);
+    gifAD(pk, 0x45, 1);
+    gifAD(pk, 0x44, 0x3131757531317575ULL);
+    *pk.tag |= (((char *)pk.cur - (char *)pk.tag) >> 3) - 2 >> 1;
+    unsigned long long head = ((((char *)pk.cur - (char *)pk.base) >> 3) - 2 >> 1) | 0x10000000;
+    *pk.base = head;
+    if (((head >> 0x1C) & 7) == 1) {
+        *pk.base = (head & 0x8FFFFFFF) | 0x60000000;
+    } else {
+        pk.cur[0] = 0x60000000;
+        pk.cur[1] = 0;
+        pk.cur += 2;
+        pk.base = 0;
+    }
+    FlushCache(0);
 }
 #endif
