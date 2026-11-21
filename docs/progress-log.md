@@ -16,9 +16,11 @@ Newest first. One entry per working session / scheduled run.
     gives the copies but with the first load in t0 and the item a copy in a2. rasolve: no allocation helps.
   - `removeItemFromInventory` 80/265 (retail frame 144 with all of s0-s8 used, `index` kept on the stack, t0-t2 saved with
     sq/lq around the grid loop's calls; the grid is [which][page][9 columns][75 rows] of 0x48-byte descriptions).
-  - `Player::preCacheArmor` 139/269 (one case per equipped slot; retail repeats the `gamePlayersPresent`/texture tests in each
-    case and only shares the getPicName/strlen/cacheEquipment tail, keeping `&tex` in s3 set up at the case start; ours cross-jumps
-    the tests too). `cacheEquipment` got a prototype in player.h.
+  - `Player::preCacheArmor` 178/289 (one case per equipped slot; retail repeats the `gamePlayersPresent`/texture tests in each
+    case and only shares the getPicName/strlen/cacheEquipment tail, keeping `&tex` in s3 set up at the case start. Picking the
+    name buffer *inside* the guarded block of the inline helper (`names[k]`, not a `char *name` argument) stopped the cases'
+    tests from being cross-jumped into one: 139 -> 178 aligned, but the function is now 0x50 bytes bigger than retail).
+    `cacheEquipment` got a prototype in player.h.
   - `frameStartPacket` (0x32c vs 0x340) and `initSupersample` (46/188): GIF packet builders written with a small
     `GifPacket {cur, base, tag}` struct and an inline `gifAD(reg, data)`; the struct lives on the stack exactly as retail's
     sp0/sp4/sp8 and the values/entries agree, the scheduling does not (retail addresses packetBuffer + n through separate
