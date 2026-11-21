@@ -103,8 +103,8 @@ int netSendMessage(int handle, unsigned char *buf, int len);
 
 #ifdef NONMATCHING
 // Draft, 57/60 aligned, 0xec vs 0xf0: retail has an `xori v0,v0,0` on the compareToItem result before the `movn` (what writes
-// `x ^ 0` for a bool? `!= false`, `== true`-free spellings and a `bool same` local all compile to the bare movn) and loads
-// `move s0,s2` before the `blez`. The message layout (0, who, short 0, the item) and the stack buffer agree.
+// `x ^ 0` for a bool? `!= false`, `bool same` locals and plain `if` compile to the bare movn; `== true` gives `xori 1` + movz
+// at the right size, 0xf0) and loads `move s0,s2` before the `blez`. The message layout (0, who, short 0, the item) and the stack buffer agree.
 // Tells the other players that a player buys the shop's item that matches `item`.
 void msgShopBuy(char who, item::description *item)
 {
@@ -115,8 +115,7 @@ void msgShopBuy(char who, item::description *item)
     for (int l = 0; l < 3; l++, list++) {
         item::description *d = (item::description *)list->items;
         for (int i = 0; i < list->count; i++, d++) {
-            bool same = d->compareToItem(item);
-            if (same)
+            if (d->compareToItem(item))
                 found = d;
         }
     }
@@ -297,6 +296,54 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
             s->f28 = 0;
         if (last < s->f28)
             s->f28 = last;
+    }
+}
+#endif
+
+extern const char D_00484928[];         // "spear"
+extern const float D_004805A0;          // what a sale pays of an item's value
+extern "C" char *strstr(const char *a, const char *b);
+void playerLogInventory(int p);
+void inventoryGridDropItem(int p, int index, char page, int a, int b, int c, int d);
+
+#define MSG_READ(T) (*(T *)(p += sizeof(T), p - sizeof(T)))
+
+#ifdef NONMATCHING
+// Draft, 56/134 aligned (0x218 vs 0x220): the logic and the message layout agree (checked against the asm); retail keeps the
+// read pointer in s1 (our copy of `p` lands in t1), allocates the player pointer and the slot address first (s1 = player,
+// s0 = slot) and gets the sale's final `slt`/`movz` clamp in another order.
+// The messages of the shop: 0 a purchase (who, the item), 1 a sale (who, the grid slot and page of the item): the
+// player is paid the item's value for its quantity (twenty times for arrows and spears, at least 1) and the slot is emptied.
+void shopMsgCallback(unsigned char *p, int len)
+{
+    switch (MSG_READ(signed char)) {
+    case 0: {
+        int who = MSG_READ(signed char);
+        MSG_READ(short);
+        item::description *d = MSG_READ(item::description *);
+        playerLogInventory(who);
+        shopBuy(who, d);
+        break;
+    }
+    case 1: {
+        int who = MSG_READ(signed char);
+        int a = MSG_READ(short);
+        int index = MSG_READ(int);
+        int b = MSG_READ(short);
+        int page = MSG_READ(signed char);
+        int c = MSG_READ(signed char);
+        int d = MSG_READ(signed char);
+        playerLogInventory(who);
+        PlayerGold *g = &player[who];
+        item::description *item = (item::description *)&g->pages[page].slots[index];
+        float value = (float)item::getValue(item);
+        if (item->entry->armorKind == 8 || strstr(item->entry->name, D_00484928))
+            value *= 20.0f;
+        int pay = (int)(value / (float)item->quantity * D_004805A0);
+        g->gold += pay > 0 ? pay : 1;
+        inventoryGridDropItem(who, index, page, a, b, c, d);
+        break;
+    }
     }
 }
 #endif
