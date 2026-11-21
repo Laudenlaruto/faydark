@@ -540,3 +540,60 @@ void frameStartPacket(unsigned int a, bool noSlide, int field)
     sceGsSyncPath(0, 0);
 }
 #endif
+
+extern int dispEnv[];
+extern unsigned long long zwritesOn;
+extern unsigned long long zwritesOff;
+extern int engineEnvTexAddress;
+extern "C" int FlushCache(int mode);
+void makeSamplePacket(bool b);
+
+#ifdef NONMATCHING
+// Draft, 46/188 aligned (0x2d8 vs 0x2f0): the entries and values agree with retail, which reaches the entries 0x20-0x40 and 0xA0
+// and 0xB0 of the packet through their own `lui/addiu` of packetBuffer + offset (and 0x50-0x80 through registers) where ours
+// addresses everything off one base register; the scheduling follows from that.
+// Builds the GIF packet that sets the GS up for the supersampling passes (frame buffer, scissor, texture of the previous
+// frame, Z-write on/off values) and sends it, then builds the sample packets.
+void initSupersample(void)
+{
+    GifPacket pk;
+    unsigned long long *buf = (unsigned long long *)packetBuffer;
+    pk.base = buf;
+    pk.cur = buf;
+    dispEnv[4] &= ~0x1FF;
+    pk.cur[1] = 0;
+    pk.cur += 2;
+    pk.tag = pk.cur;
+    pk.cur[1] = 0xE;
+    pk.cur += 2;
+    int fb = engineDrawBufferStartAddress >> 13;
+    gifAD(pk, 0x4D, fb | 0x02140000);
+    gifAD(pk, 0x4F, (fb + 0x8C) | 0x02000000);
+    unsigned long long scissor = ((0x01BF0000ULL << 16 | 0x4FF) << 16);
+    gifAD(pk, 0x40, scissor);
+    gifAD(pk, 0x41, scissor);
+    gifAD(pk, 0x19, (0x7200ULL << 32) | 0x5800);
+    gifAD(pk, 0x43, 0x2A);
+    gifAD(pk, 0x48, 0x50013);
+    gifAD(pk, 7, (engineEnvTexAddress >> 8) | 0x1C008000 | (0x8000ULL << 46) | (0xE000ULL << 17));
+    gifAD(pk, 0x15, 0x61);
+    gifAD(pk, 9, 0);
+    zwritesOff = ((fb + 0x8C) | 0x02000000) | (0x8000ULL << 17);
+    zwritesOn = (fb + 0x8C) | 0x02000000;
+    pk.tag[0] = ((0x10000000ULL << 32) | 0x8000) | ((((char *)pk.cur - (char *)pk.tag) >> 3) - 2 >> 1);
+    unsigned long long head = ((((char *)pk.cur - (char *)pk.base) >> 3) - 2 >> 1) | 0x10000000;
+    *pk.base = head;
+    if (((head >> 0x1C) & 7) == 1) {
+        *pk.base = (head & 0x8FFFFFFF) | 0x60000000;
+    } else {
+        pk.cur[0] = 0x60000000;
+        pk.cur[1] = 0;
+        pk.cur += 2;
+        pk.base = 0;
+    }
+    FlushCache(0);
+    sceDmaSend(dmaGif_00486A3C, packetBuffer);
+    sceGsSyncPath(0, 0);
+    makeSamplePacket(fullFrameMode);
+}
+#endif
