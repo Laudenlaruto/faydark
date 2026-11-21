@@ -340,18 +340,21 @@ extern int gamePlayersPresent;
 extern char interfaceOn;
 
 // Asks for the piece `d` of the armour in `cache` (its picture name, without the extension, names it).
-static inline void loadPiece(ArmorCache *cache, char *name, PlayerGold *g, item::description *d, _modelHeader **model,
-                             _texture **tex)
+static inline void loadPiece(ArmorCache *cache, char (*names)[0x80], int k, PlayerGold *g, item::description *d,
+                             _modelHeader **model, _texture **tex)
 {
     if (gamePlayersPresent && d->entry->texture) {
-        item::getPicName(name, g->texIndex, d);
-        name[strlen(name) - 4] = 0;
-        cacheEquipment(name, cache, model, tex);
+        item::getPicName(names[k], g->texIndex, d);
+        names[k][strlen(names[k]) - 4] = 0;
+        cacheEquipment(names[k], cache, model, tex);
     }
 }
 
 #ifdef NONMATCHING
-// Draft. Asks for the model and texture of every piece of equipment the player wears to be loaded into its armour cache, and
+// Draft, 178/289 aligned (0x484 vs 0x434): the cases are laid out like retail's (each tests gamePlayersPresent and the texture
+// itself, then jumps to a shared getPicName/strlen/cacheEquipment tail) but retail keeps `&tex` in s3 from the start of each
+// case, the player's slot in s5 and the pointer to the player in s4, and its tail is merged more tightly (smaller).
+// Asks for the model and texture of every piece of equipment the player wears to be loaded into its armour cache, and
 // returns whether one of them is not there yet.
 int Player::preCacheArmor()
 {
@@ -394,22 +397,22 @@ int Player::preCacheArmor()
             }
             break;
         case 4:
-            loadPiece(&cache_007CB770[0][slot], names[0], g, d, &model, &tex);
+            loadPiece(&cache_007CB770[0][slot], names, 0, g, d, &model, &tex);
             break;
         case 9:
-            loadPiece(&cache_007CB770[2][slot], names[2], g, d, &model, &tex);
+            loadPiece(&cache_007CB770[2][slot], names, 2, g, d, &model, &tex);
             break;
         case 10:
-            loadPiece(&cache_007CB770[1][slot], names[1], g, d, &model, &tex);
+            loadPiece(&cache_007CB770[1][slot], names, 1, g, d, &model, &tex);
             break;
         case 11:
-            loadPiece(&cache_007CB770[3][slot], names[3], g, d, &model, &tex);
+            loadPiece(&cache_007CB770[3][slot], names, 3, g, d, &model, &tex);
             break;
         case 12:
-            loadPiece(&cache_007CB770[4][slot], names[4], g, d, &model, &tex);
+            loadPiece(&cache_007CB770[4][slot], names, 4, g, d, &model, &tex);
             break;
         case 13:
-            loadPiece(&cache_007CB770[5][slot], names[5], g, d, &model, &tex);
+            loadPiece(&cache_007CB770[5][slot], names, 5, g, d, &model, &tex);
             break;
         default:
             model = (_modelHeader *)item::globalItem[item::getProxyMeshId(d)].resource0;
