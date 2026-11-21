@@ -70,6 +70,7 @@ public:
     Player(Point3 pos, short heading, int slot, int extra);
     ~Player();
     void resurectEffect();
+    int preCacheArmor();
     void msg_collision(GameObject *other);
     void dismount();
     int isEnemy(GameObject *other);
@@ -115,6 +116,7 @@ extern ArmorCache *cacheLoadCache;     // the cache that is being loaded
 extern char cacheCdDone;
 extern char *eqLumpHeader;
 extern char *wLumpHeader;
+void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex);
 void playerInitArmorCache(void);
 int playerCheckArmorCacheRaces(void);
 

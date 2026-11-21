@@ -336,6 +336,93 @@ void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **
 }
 #endif
 
+extern int gamePlayersPresent;
+extern char interfaceOn;
+
+// Asks for the piece `d` of the armour in `cache` (its picture name, without the extension, names it).
+static inline void loadPiece(ArmorCache *cache, char *name, PlayerGold *g, item::description *d, _modelHeader **model,
+                             _texture **tex)
+{
+    if (gamePlayersPresent && d->entry->texture) {
+        item::getPicName(name, g->texIndex, d);
+        name[strlen(name) - 4] = 0;
+        cacheEquipment(name, cache, model, tex);
+    }
+}
+
+#ifdef NONMATCHING
+// Draft. Asks for the model and texture of every piece of equipment the player wears to be loaded into its armour cache, and
+// returns whether one of them is not there yet.
+int Player::preCacheArmor()
+{
+    _modelHeader *model = 0;
+    _texture *tex = 0;
+    int missing = 0;
+    char names[7][0x80];
+    PlayerGold *g = &player[slot];
+    for (int i = 0; i < 16; i++) {
+        if (!g->equipped[i])
+            continue;
+        item::description *weapon = g->weaponSets[g->weaponSet];
+        if (weapon && i == 3 && weapon->entry->weaponKind == 4)
+            continue;
+        item::description *d = g->equipped[i];
+        item::itemTableEntry *e = d->entry;
+        int kind = e->armorKind;
+        if (kind == 8 || kind == 5 || kind == 6 || kind == 7)
+            continue;
+        if (!interfaceOn && (levelFlags & 0x10000000)) {
+            if (kind == 2 || kind == 0 || kind == 3)
+                continue;
+        }
+        char *name;
+        ArmorCache *cache;
+        switch (i) {
+        case 3:
+            cache = &cache_007CB770[9][slot];
+            name = names[6];
+            if (!gamePlayersPresent) {
+                tex = 0;
+                model = 0;
+            } else if (e->texture) {
+                item::getPicName(name, g->texIndex, d);
+                name[strlen(name) - 4] = 0;
+                cacheEquipment(name, cache, &model, &tex);
+            } else {
+                model = (_modelHeader *)item::globalItem[e->proxyMeshId].resource0;
+                tex = (_texture *)item::globalItem[e->proxyMeshId].resource1;
+            }
+            break;
+        case 4:
+            loadPiece(&cache_007CB770[0][slot], names[0], g, d, &model, &tex);
+            break;
+        case 9:
+            loadPiece(&cache_007CB770[2][slot], names[2], g, d, &model, &tex);
+            break;
+        case 10:
+            loadPiece(&cache_007CB770[1][slot], names[1], g, d, &model, &tex);
+            break;
+        case 11:
+            loadPiece(&cache_007CB770[3][slot], names[3], g, d, &model, &tex);
+            break;
+        case 12:
+            loadPiece(&cache_007CB770[4][slot], names[4], g, d, &model, &tex);
+            break;
+        case 13:
+            loadPiece(&cache_007CB770[5][slot], names[5], g, d, &model, &tex);
+            break;
+        default:
+            model = (_modelHeader *)item::globalItem[item::getProxyMeshId(d)].resource0;
+            tex = (_texture *)item::globalItem[item::getProxyMeshId(d)].resource1;
+            break;
+        }
+        if (!model || !tex)
+            missing = 1;
+    }
+    return missing;
+}
+#endif
+
 // Frees the armour caches of the four players, waiting for a load that is still running, and the equipment headers.
 void playerDeallocateArmorCaches(void)
 {
