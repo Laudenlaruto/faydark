@@ -572,6 +572,25 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - cc1plus can ICE (`reload_cse_simplify_operands`, `final_scan_insn`) on a 0x40-byte block copy (`descList[i] = *(ParticleDesc *)...`)
   depending on the text before it; such a function goes to isolated.cpp (`tools/fragile.py` shows nothing, the compile just fails).
 
+## More matching notes (run 37, ShopDaemon)
+
+- `type_info::operator==` returns `bool` and `operator!=` is inline (`return !(*this == other)`, as in libstdc++ 2.95): a
+  `typeid(*a) != typeid(*b)` is then `__eq__` + `xori v0,v0,1` + branch on the value (countItems, AnimatedMissile::msg_collision).
+  With an `int` operator== and a declared `!=` it is a `__ne__` call or a folded `beqzl`.
+- `(a & X) || (a & Y)` on a local is folded into one mask test; reading the same global field twice (`netLocalPad[p].buttons`
+  in both operands) keeps retail's two `andi`/`lui+and` tests. Likewise `x != 2 && x != 3` is one `(x - 2) < 2` range test unless
+  the two reads are different trees (`s->f4C` and `shop[p].f4C`: same address, retail's copy of the pointer in between).
+- A multiplication or division that is loop-invariant written *inside* the loop (`alpha += per * (float)step`) is hoisted by
+  GCC after the loop's entry test, as retail has it; a precomputed `delta` local is hoisted before the test.
+- Reuse a parameter as the loop variable (`while (y0 != y1) ... y0 += step`) when retail copies the argument register to a saved
+  register right at the start.
+- A double that retail loads with `lui`/`ld` from .rodata was a literal in the source (`* 13.723`); `extern const double` is
+  addressed off $gp. (A float read off $gp is the variable.)
+- Local callee definitions placed *before* their caller in the file can change the caller's delay slots (`bnezl` -> `bnez`
+  in ShopDaemon::msg_run): `tools/match.py NAME` still said OK; only the full build showed it. Define callers first.
+- `bool == true` gives `xori v,x,1` + movz, `bool != false` a bare movn; retail's `xori v,x,0` + movn (msgShopBuy, commaString)
+  is still unexplained.
+
 ## Float constants are literals
 
 A float the assembler puts in the literal pool (.lit4/.lit8, 0x47FA00..0x48319C; `lwc1 $fN,-x(gp)` or `lui`/`lwc1`)
