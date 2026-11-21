@@ -1049,6 +1049,9 @@ padProcess__Fv                                src/main/padinit.cpp
 megatileBankInit__FP16MegatileInstBankPv      src/main/megatileinst.cpp
 megatileInstInit__FP12MegatileInstPv      src/main/megatileinst.cpp
 shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
+displayItems__FiiP12screenStructi             src/main/shopdaemon.cpp
+printHelpMessage__FPUs                        src/main/shopdaemon.cpp
+shopBuy__FcPQ24item11description              src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
 fxClear__Fv                                   src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp

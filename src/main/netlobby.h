@@ -54,6 +54,7 @@ void netStartNetworkGameInit();
 
 // Launch screen (showNetPlayerStatus).
 extern Font *smallFont;
+extern Font *mediumFont;
 extern char hostStartedWithoutMe;
 extern int netLaunchTimer;
 extern int netLaunchExpirationCount;
