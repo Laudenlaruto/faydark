@@ -726,6 +726,7 @@ msg_trigger__8RollDoori                       src/main/stubs12.cpp
 msg_run__10ShopDaemon                         src/main/shopdaemon.cpp
 __10ShopDaemonG6Point3                        src/main/shopdaemon.cpp
 shopRestock__Fv                               src/main/shopdaemon.cpp
+shopDraw__Fi                                  src/main/shopdaemon.cpp
 DLG_GetPlayerYaw__FP6Point3                   src/main/stubs12.cpp
 getHairStyle__Fi                              src/main/stubs12.cpp
 jumpGateClear__Fv                             src/main/stubs12.cpp

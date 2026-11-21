@@ -337,6 +337,42 @@ void countItems(GameObject *o)
 }
 #endif
 
+extern InventoryState shop[];           // each player's shop screen
+extern int shopActiveFrame;
+void displayGold(playerStruct *p, screenStruct *s);
+void mainMenu(int p, int who);
+void doHelpfulMessage(int p, int who, screenStruct *s, int a, int b, item::description *d);
+void shopDrawTaskBar(screenStruct *s);
+
+// Draws one player's shop screen: the gold and the weight (not on the menus), then what the screen being shown has (the shop's
+// items, the player's own, or the menu with its task bar), and the help message.
+void shopDraw(int p)
+{
+    shopActiveFrame = frameNm;
+    screenStruct *s = (screenStruct *)&shop[p];
+    int who = s->f34;
+    if (s->f4C != 2 && shop[p].f4C != 3) {
+        playerStruct *pl = (playerStruct *)&player[who];
+        displayGold(pl, s);
+        displayWeight(pl, s);
+    }
+    switch (shop[p].f4C) {
+    case 3:
+        mainMenu(p, who);
+        doHelpfulMessage(p, who, s, -2, 0, 0);
+        shopDrawTaskBar(s);
+        break;
+    case 0:
+        displayItems(p, who, s, 0);
+        doHelpfulMessage(p, who, s, 0, 0, 0);
+        break;
+    case 1:
+        displayItems(p, who, (screenStruct *)&inventory[p], 1);
+        doHelpfulMessage(p, who, (screenStruct *)&inventory[p], 1, 0, 0);
+        break;
+    }
+}
+
 extern "C" float expf(float x);
 extern const float D_004805F4;          // the glow's falloff
 void textureDrawColorSpecialHalo(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int w, int h);
