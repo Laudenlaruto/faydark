@@ -7,6 +7,7 @@
 #include "netlobby.h"
 #include "inventory.h"
 #include "gameobject.h"
+#include "texture.h"
 
 extern const char D_004849F0[];         // "hud.lmp"
 extern const char D_00467820[];         // "helpbar.tex"
@@ -490,6 +491,69 @@ void shopDraw(int p)
         break;
     }
 }
+
+extern _texture *marble;
+extern _texture *bevel;
+extern int shopIntro;
+extern int startFrame;
+extern const char D_00466C00[];         // "inventry.lmp"
+extern const char D_00466C10[];         // "shop.lmp"
+extern const char D_00466C20[];         // "front.tex"
+void shopRun(int p);
+void shopUnpackToGrid(int p, int a, int b);
+void inventoryDrawPlayerColor(int p, int side, int c);
+void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
+                           char flipV);
+
+#ifdef NONMATCHING
+// Draft, 217/219 aligned, same size: only the first dead-player test differs, where ours multiplies the player index by 0x5DB0
+// with `mult` + `mflo` and retail with the three-operand `mult v0,a0,v0` (the second, identical test matches).
+// The shop's task, every frame: loads the inventory resources first, then runs and draws the screens of one or two
+// players on the marble backdrop, closes the screen of a dead player, ends the intro, and draws the front frame.
+void shopFrame(void)
+{
+    if (!lumpQuery((char *)D_00466C00)) {
+        inventoryLoad();
+        if (lumpQuery((char *)D_00466C00))
+            shopUnpackToGrid(0, 0, 1);
+        return;
+    }
+    if (nmPlayers == 1 || netNetworkMode) {
+        shopRun(0);
+        if (lumpQuery((char *)D_00466C00)) {
+            for (int i = 0; i < 2; i++)
+                textureDrawColor(marble, 0, i * marble->height + 0x6F, 0, 0x80808080);
+        }
+    } else if (nmPlayers >= 2 && netNetworkMode == 0) {
+        shopRun(1);
+        shopRun(0);
+        if (shop[0].f34 >= 0 && player[shop[0].f34].hp <= 0.0f)
+            shop[shop[0].f34].f4C = 2;
+        if (shop[1].f34 >= 0 && player[shop[1].f34].hp <= 0.0f)
+            shop[shop[1].f34].f4C = 2;
+        if (lumpQuery((char *)D_00466C00)) {
+            for (int i = 0; i < 2; i++)
+                textureDrawColor(marble, 0, i * marble->height + 0x6F, 0, 0x80808080);
+            if (shop[1].f4C == 2) {
+                inventoryDrawPlayerColor(shop[0].f34, 0, 1);
+            } else {
+                inventoryDrawPlayerColor(shop[0].f34, 0, 1);
+                inventoryDrawPlayerColor(shop[1].f34, 1, 1);
+                for (int i = 0; i < 2; i++)
+                    textureDrawColor(marble, 0x140, i * marble->height + 0x6F, 0, 0x80808080);
+                textureDrawColor(bevel, 0x13A, 0, 1, 0x80808080);
+            }
+        }
+    }
+    shopIntro = drawFrameNm - startFrame == 0x14 ? 0 : shopIntro;
+    if (nmPlayers == 1 || shop[1].f4C == 2) {
+        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C20), 0x140, 0, 1, 0x80808080);
+    } else if (shop[0].f4C == 2) {
+        textureDrawSuperColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C20), 0, 0, 1, 0x80808080, 0, 0,
+                              0x280, 0x1C0, 1, 0);
+    }
+}
+#endif
 
 extern "C" float expf(float x);
 extern const float D_004805F4;          // the glow's falloff
