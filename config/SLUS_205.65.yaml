@@ -584,7 +584,7 @@ segments:
       - [0x0B3920, cpp, decomp/shopdaemon_318]  # decompiled, see config/decompiled.txt
       - [0x0B3B20, asm, main/shopStart]  # 1 funcs
       - [0x0B46A0, cpp, decomp/shopdaemon_319]  # decompiled, see config/decompiled.txt
-      - [0x0B48B0, asm, main/countItems]  # 14 funcs
+      - [0x0B49C8, asm, main/displayItemStats]  # 13 funcs
       - [0x0BBD60, cpp, decomp/stubs2_320]  # decompiled, see config/decompiled.txt
       - [0x0BBD68, asm, main/msgShopBuy]  # 1 funcs
       - [0x0BBE58, cpp, decomp/shopdaemon_321]  # decompiled, see config/decompiled.txt

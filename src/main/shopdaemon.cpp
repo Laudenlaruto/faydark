@@ -305,15 +305,13 @@ extern int fullCount;
 extern float maxDistance;
 extern GameObject *itemToDestroy;
 
-#ifdef NONMATCHING
-// Draft, 65/67 aligned, 0x110 vs 0x114: only the type test differs: retail calls type_info::operator== and negates the result
-// with `xori v0,v0,1` before the branch-likely, ours branches on the call's result directly (beqzl). `!=` (calls __ne__), a
-// `== false` compare and a bool return type for the operators all give the same thing.
+// (type_info::operator== returns bool and operator!= is inline, `!(*this == other)`: that is where the `xori v0,v0,1` before
+// the branch comes from.)
 // For every item lying about that is not marked: remembers the one farthest from the first player that is there (the second
 // player when there is no first), to be destroyed when there are too many.
 void countItems(GameObject *o)
 {
-    if (!(typeid(*o) == typeid(ItemProp)))
+    if (typeid(*o) != typeid(ItemProp))
         return;
     if (((ItemProp *)o)->contents.flags & 0x8000000000LL)
         return;
@@ -335,7 +333,6 @@ void countItems(GameObject *o)
         itemToDestroy = o;
     }
 }
-#endif
 
 extern int padAcceptButton;
 extern int sellMode[4];
