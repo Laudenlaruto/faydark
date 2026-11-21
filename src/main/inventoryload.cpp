@@ -1223,22 +1223,25 @@ void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
 
 #ifdef NONMATCHING
-// Draft, same frame size (0x90) and data layout as retail; the code differs only in that retail compares both loops against
-// copies of the item pointer (t0, a1) instead of the register itself, so the instruction counts differ by 2 and tools/match.py
-// cannot place the data (the build is not affected). Tried: the item re-read from inventory[p] in the loops, an inline helper.
+// Draft, 135/139 aligned, same size, frame and data layout as retail. The loops compare against `s->f60` (re-read in the loop,
+// which GCC hoists and turns into copies of the first load); retail makes the first load the item itself (a2) and both loop
+// invariants copies (t0, a1), ours loads into t0, copies into a2 for the item and copies that for loop 2; rasolve finds no
+// allocation order that fixes it (the roles of the pseudos differ). Tried: `d` in the loops (no copies), an inline helper,
+// `inventory[p].f60` in the loops (index recomputed for loop 2), `d` declared after the loops.
 // Opens the pop-up menu of the item the screen holds: a stack can be dropped (its label shows the amount), a worn item can be
 // unequipped, anything else equipped or dropped.
 void equipMenu(int p, int arg)
 {
     PlayerGold *g = &player[p];
-    item::description *d = (item::description *)inventory[p].f60;
+    InventoryState *s = &inventory[p];
+    item::description *d = (item::description *)s->f60;
     int worn = 0;
     for (int i = 0; i < 16; i++) {
-        if (g->equipped[i] == d)
+        if (g->equipped[i] == s->f60)
             worn = 1;
     }
     for (int i = 0; i < 2; i++) {
-        if (g->weaponSets[i] == d)
+        if (g->weaponSets[i] == s->f60)
             worn = 1;
     }
     if (d->flags & 0x100) {

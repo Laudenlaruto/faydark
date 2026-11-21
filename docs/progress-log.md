@@ -9,9 +9,11 @@ Newest first. One entry per working session / scheduled run.
   - `equipMenu` (inventoryLoad): the code is the retail shape and frame (0x90); the data-initialised local arrays work as plain
     C++ initialisers (`char *labels[] = {"Unequip", "Drop", 0}; int actions[] = {6, 4};`, GCC copies them from .rdata/.sdata
     blobs with ldl/ldr). The tables hold *Drop*, not Equip, in the worn case ({"Unequip","Drop"}, {"Equip","Drop"}, {"Drop"},
-    {"Drop x 20"} whose `labels[0]` is sprintf's destination, a string literal). What differs is that retail compares both
-    loops against *copies* of the item pointer (t0, a1), two extra moves, so tools/match.py's data placement then votes on the
-    wrong code and crashes (`ValueError`); inline helper, re-reading `inventory[p].f60` in the loops: neither makes the copies.
+    {"Drop x 20"} whose `labels[0]` is sprintf's destination, a string literal). Final state 135/139 aligned: retail compares
+    both loops against *copies* of the item pointer (t0, a1) of the first load (a2, which stays the item); comparing against
+    `d` gives no copies (tools/match.py then crashes in place_data: the code is two instructions short, `ValueError`), and
+    comparing against `s->f60` (an `InventoryState *s = &inventory[p]`, re-read in the loops, GCC hoists the loads into copies)
+    gives the copies but with the first load in t0 and the item a copy in a2. rasolve: no allocation helps.
   - `removeItemFromInventory` 80/265 (retail frame 144 with all of s0-s8 used, `index` kept on the stack, t0-t2 saved with
     sq/lq around the grid loop's calls; the grid is [which][page][9 columns][75 rows] of 0x48-byte descriptions).
   - `Player::preCacheArmor` 139/269 (one case per equipped slot; retail repeats the `gamePlayersPresent`/texture tests in each
