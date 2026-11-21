@@ -1268,3 +1268,79 @@ void equipMenu(int p, int arg)
     }
 }
 #endif
+
+void matIdent(Matrix34 *m);
+void matRot(Matrix34 *m, int axis, short angle);
+void worldSetViewMatricies(Point3 *pos, Matrix34 *cam);
+void inventoryDrawPlayer(int p, int a, AnimationState *anim, int b);
+void textureDrawSuperColor(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int d, char e, char f);
+
+// Looks at the character models from the front, for the inventory screens.
+static inline void setInventoryCamera()
+{
+    Point3 pos;
+    Matrix34 view;
+    pos.x = 0.0f;
+    pos.y = -108.0f;
+    pos.z = 0.0f;
+    matIdent(&view);
+    matRot(&view, 0, 0x4000);
+    matRot(&view, 2, 0);
+    worldSetViewMatricies(&pos, &view);
+}
+
+#ifdef NONMATCHING
+// Draft, 229/288 aligned (0x468 vs 0x480): the flow and every argument agree. Retail's frame is 16 bytes bigger because it keeps
+// the high half of &inventory in s3 for the whole function (and the full address in s2 in the two-player branch, where it reads
+// inventory[0/1].f34/f4C as s2 + 0x34/0xA8/0x4C/0xC0) and the first branch reads inventory[0].f34 through its own lui/lw.
+// Draws the inventory screens of one or two local players: the character models in front of the stage, the headers and
+// marble backgrounds, and the item grids.
+void inventoryFrameDraw(void)
+{
+    if (!inventoryLump) {
+        inventoryLoad();
+    } else if (inventoryDrawDelay > 0) {
+        inventoryDrawDelay--;
+    } else {
+        Point3 light;
+        light.x = -0.5f;
+        light.y = -0.5f;
+        light.z = 0.5f;
+        lightSetSceneLights(light, 0x65, 0x6B, 0x4E, 0, 0x26, 0x28, 0x30, 0, 0x80);
+        if (localNmPlayersAlive == 1) {
+            setInventoryCamera();
+            inventoryDrawPlayer(inventory[0].f34, 1, (AnimationState *)&animState_007CC5C8[inventory[0].f34], 0);
+            textureDrawColor((_texture *)invHeader, 0, 0, 0, 0x80808080);
+            textureDrawColor((_texture *)marble, 0, 0x69, 0, 0x80808080);
+            textureDrawColor((_texture *)stage, 0x13F, 0, 0, 0x80808080);
+            inventoryDraw(0);
+        } else {
+            if (inventory[1].f4C == 2) {
+                setInventoryCamera();
+                inventoryDrawPlayerColor(inventory[0].f34, 0, 0);
+                inventoryDrawPlayer(inventory[0].f34, 1, (AnimationState *)&animState_007CC5C8[inventory[0].f34], 0);
+                textureDrawColor((_texture *)stage, 0x13F, 0, 0, 0x80808080);
+            } else {
+                inventoryDrawPlayerColor(inventory[0].f34, 0, 0);
+                inventoryDrawPlayerColor(inventory[1].f34, 1, 0);
+                textureDrawColor((_texture *)invHeader, 0x140, 0, 0, 0x80808080);
+                textureDrawColor((_texture *)marble, 0x140, 0x69, 0, 0x80808080);
+            }
+            if (inventory[0].f4C == 2) {
+                setInventoryCamera();
+                inventoryDrawPlayer(inventory[1].f34, 2, (AnimationState *)&animState_007CC5C8[inventory[1].f34], 1);
+                textureDrawSuperColor((_texture *)stage, 0, 1, 0, 0x80808080, 0, 0, 0x280, 0x200, 1, 0);
+            } else {
+                textureDrawColor((_texture *)invHeader, 0, 0, 0, 0x80808080);
+                textureDrawColor((_texture *)marble, 0, 0x69, 0, 0x80808080);
+            }
+            if (inventory[0].f4C != 2 && inventory[1].f4C != 2)
+                textureDrawColor((_texture *)bevel, 0x13A, 0, 6, 0x80808080);
+            setInventoryCamera();
+            inventoryDraw(1);
+            if (interfaceOn)
+                inventoryDraw(0);
+        }
+    }
+}
+#endif
