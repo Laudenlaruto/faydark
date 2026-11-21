@@ -36,7 +36,11 @@ void inventoryDraw(int p)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 34/45 aligned (0xcc vs 0xc8): retail tests the category first and jumps to the worn-items scan for everything but a
+// Draft, 36/44 aligned (0xbc vs 0xc8): every `return 0` is one shared exit, as in retail, but retail computes the player's
+// address before the null tests and puts `v0 = 0` of that exit into the delay slot of the first one (ours: the address
+// calculation there and `move v0,zero` in the final delay slot); a returned `a == b` for the last weapon set (xor/sltiu) is
+// avoided by nesting the weapon scan so that its failure falls into the common `return 0`.
+// Retail tests the category first and jumps to the worn-items scan for everything but a
 // weapon, with the base `player + 0x5588` of that scan set up in the delay slots (the weapon sets are read at 0x40 and 0x48
 // from it, i.e. as items 16-18 of one array; that spelling was tried and is no closer).
 // Whether player `p` wears or wields `d`: weapons (but not ammunition) are looked for among the held items of the weapon sets,
@@ -44,20 +48,20 @@ void inventoryDraw(int p)
 int itemEquipped(int p, item::description *d)
 {
     PlayerGold *g = &player[p];
-    if (!d || !d->entry)
-        return 0;
-    if (d->entry->category == 0 && d->entry->armorKind != 8) {
-        for (int i = 0; i < 2; i++) {
-            if (g->weaponSets[i] == d)
+    if (d && d->entry) {
+        if (d->entry->category == 0 && d->entry->armorKind != 8) {
+            for (int i = 0; i < 2; i++) {
+                if (g->weaponSets[i] == d)
+                    return 1;
+            }
+            if (g->weaponSets[2] == d)
                 return 1;
+        } else {
+            for (int i = 0; i < 16; i++) {
+                if (g->equipped[i] == d)
+                    return 1;
+            }
         }
-        if (g->weaponSets[2] == d)
-            return 1;
-        return 0;
-    }
-    for (int i = 0; i < 16; i++) {
-        if (g->equipped[i] == d)
-            return 1;
     }
     return 0;
 }
