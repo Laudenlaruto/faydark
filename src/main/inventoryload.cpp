@@ -1148,6 +1148,77 @@ void removeItemFromInventory(int p, int index, int page, int which)
 }
 #endif
 
+extern const char D_004848D8[];         // "circlet"
+
+#ifdef NONMATCHING
+// Draft, 183/296 aligned (0x4cc vs 0x4e8): the logic is complete. Retail keeps p * 0x5DB0 (s0) and &player (s2) in separate
+// saved registers, forms the pointer to the player (s4) from them and recomputes `player[p]` in the circlet branch, and its
+// attribute lookups share one loop-exit block per lookup; ours has different saved registers and prologue order.
+// Why player p cannot use item `d` (0 when they can): the class cannot wield that kind of weapon or armour (1), the
+// level (2), an attribute (3-6) or a skill (7, 8) the item asks for is too low, or the item is made for another class (1).
+int inventoryCheckWieldingStatus(int p, item::description *d)
+{
+    int result = 0;
+    PlayerGold *g = &player[p];
+    item::itemTableEntry *e = d->entry;
+    if (e->category == 1) {
+        if (d->flags & 0x80000) {
+            result = g->charClass != 4;
+        } else if (!strstr(e->name, D_004848D8) && g->charClass == 4) {
+            result = 1;
+        }
+    } else {
+        switch (g->charClass) {
+        case 1: {
+            int kind = e->weaponKind;
+            result = kind == 4 ? 1 : kind == 3;
+            if (e->flags == 8 || e->flags == 4)
+                result = 1;
+            break;
+        }
+        case 3: {
+            int kind = e->weaponKind;
+            result = kind == 1 ? 1 : kind == 2;
+            if (kind == 3)
+                result = 1;
+            break;
+        }
+        case 4: {
+            int kind = e->weaponKind;
+            result = kind == 4 ? 1 : kind == 1 ? 1 : kind == 2;
+            if (e->flags == 8 || e->flags == 4)
+                result = 1;
+            if (d->flags & (0x8000LL << 21))
+                result = 0;
+            break;
+        }
+        }
+    }
+    int level = g->f058;
+    if (level < getAttribute(d, 0xE))
+        result = 2;
+    if (g->attr[0] < getAttribute(d, 0xF))
+        result = 3;
+    if (g->attr[1] < getAttribute(d, 0x10))
+        result = 4;
+    if (g->attr[2] < getAttribute(d, 0x11))
+        result = 5;
+    if (g->attr[3] < getAttribute(d, 0x12))
+        result = 6;
+    int rank = playerGetSkillRank(p, 0x3C);
+    if (rank < getAttribute(d, 0x27))
+        result = 7;
+    rank = playerGetSkillRank(p, 0x3D);
+    if (rank < getAttribute(d, 0x28))
+        result = 8;
+    if (getAttribute(d, 0x13)) {
+        if (g->charClass != getAttribute(d, 0x13) - 1)
+            result = 1;
+    }
+    return result;
+}
+#endif
+
 void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
 
