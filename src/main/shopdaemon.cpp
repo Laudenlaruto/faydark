@@ -254,3 +254,24 @@ void commaString(char *s)
     }
 }
 #endif
+
+extern "C" float expf(float x);
+extern const float D_004805F4;          // the glow's falloff
+void textureDrawColorSpecialHalo(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int w, int h);
+
+// Draws the halo of a picked up item over its bitmap: a 10 by 10 field of halo sprites around (x, y), the alpha of each falling
+// off with its distance from the middle.
+void shopDrawItemBitmapGlow(_texture *tex, int x, int y)
+{
+    for (int dy = -5; dy < 5; dy++) {
+        for (int dx = -5; dx < 5; dx++) {
+            int d = (int)sqrtf((float)(dy * dy + dx * dx));
+            int alpha = (int)(expf((float)(-d * d) * D_004805F4) * 13.723);
+            if (alpha > 255)
+                alpha = 255;
+            if (alpha < 0)
+                alpha = 0;
+            textureDrawColorSpecialHalo(tex, x + dx, y + dy, 5, (alpha << 8) | 0x80000000, 0x32, 0, 0x66, 0x280, 0x258);
+        }
+    }
+}

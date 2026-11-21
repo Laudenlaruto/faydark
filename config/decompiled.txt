@@ -1056,6 +1056,7 @@ shopMouseOnHotSpot__FP12screenStruct          src/main/shopdaemon.cpp
 shopDrawGradient__Fiiii                       src/main/shopdaemon.cpp
 getMoveDir__FiiiP12screenStruct               src/main/shopdaemon.cpp
 displayWeight__FP12playerStructP12screenStruct  src/main/shopdaemon.cpp
+shopDrawItemBitmapGlow__FP8_textureii         src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
 fxClear__Fv                                   src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
