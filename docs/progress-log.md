@@ -23,6 +23,14 @@ Newest first. One entry per working session / scheduled run.
     `GifPacket {cur, base, tag}` struct and an inline `gifAD(reg, data)`; the struct lives on the stack exactly as retail's
     sp0/sp4/sp8 and the values/entries agree, the scheduling does not (retail addresses packetBuffer + n through separate
     lui/addiu, ours off one base register).
+  - `inventoryCheckWieldingStatus` 183/296 (logic complete: class/weapon-kind table, level, five attributes, two skills, the
+    class an item is made for; retail keeps `p * 0x5DB0` and `&player` in separate saved registers) and `inventoryFrameDraw`
+    229/288 (every argument agrees; the camera set-up is a static inline helper, which gives retail's per-use stack slots;
+    retail's frame is 16 bytes bigger because it keeps the high half of &inventory in s3 and reads inventory[0/1] fields as
+    s2 + const in the two-player branch).
+  - rasolve says `exact` for `Player::playerRegenerateHealth/Energy` (pseudo "zero" must be allocated before the rate
+    constant, and the `1.0f` constant before the attribute-scale constant, in the equipped-items loop); `1.0f + ...` order, an
+    explicit `share` variable or none: no lever found yet.
   - `inventoryInit`, `engineRunTasks`, `dropItem`: more spellings tried, rasolve says no register move helps (inventoryInit: retail
     loads the counter after the hoisted constants; engineRunTasks: the `flags & mask` temp is v1 so the likely branch can use
     the delay slot; dropItem: retail's `lhu` of the quantity is in v0, ours in a0, which lets the scheduler hoist it).
