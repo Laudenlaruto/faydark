@@ -47,9 +47,10 @@ extern volatile int decodeQTail;
 extern DecodeRequest decodeQ[64];   // a ring: the decompression thread takes from the tail
 
 #ifdef NONMATCHING
-
-// 11/21 aligned, 8 bytes over: retail reads the volatile head three times as here, but forms the address of the second
-// field as (decodeQ + 4) + head * 8 in its own register and stores the new head last; ours stores the head before the arg.
+// FAKEMATCH: matches (21/21) with the two slot words stored through `*(volatile int *)((char *)decodeQ + head * 8 [+ 4])`:
+// the queue is shared with the decompression thread, so its stores are volatile for real, but decodeQ is not in
+// config/volatile_globals.txt (a file this run may not edit), so a plain declaration gives 13/21 (the head is stored before
+// the argument and the second field's address is formed from the base). The upstream C has the same volatile stores.
 // Asks the decompression thread to unpack the texture (dropped when the queue is full).
 void texCacheData(_texture *t, int arg)
 {
@@ -892,11 +893,8 @@ void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color,
     }
 }
 
-struct BorderLumpEntry {
-    int pad00;
-    _texture *tex;                  // 0x04
-};
-BorderLumpEntry *lumpFind(void *lump, char *name);
+// The texture of a lump entry (lumpInitNames has made `offset` a pointer).
+inline _texture *lumpTexture(void *lump, char *name) { return (_texture *)lumpFind(lump, name)->offset; }
 extern const char D_00463548[];     // "interfac.lmp"
 extern const char D_00463558[];     // "%stopleft.tex"
 extern const char D_00463568[];     // "%stopright.tex"
@@ -944,27 +942,27 @@ void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, 
     sprintf(bot, D_004635B8, style);
     sprintf(top, D_004635C8, style);
     sprintf(center, D_004635D8, style);
-    int c = lumpFind(lump, topleft)->tex->width;
+    int c = lumpTexture(lump, topleft)->width;
     int inner = c * 2;
     if (!skipEdges) {
         int bottom = y + h;
         int xr = x + w - c;
         int yb = bottom - c;
-        _textureDrawColor(lumpFind(lump, botleft)->tex, x, yb - 1, a, color);
-        _textureDrawColor(lumpFind(lump, botright)->tex, xr, yb - 1, a, color);
-        _textureDrawColor(lumpFind(lump, topleft)->tex, x, y - 1, a, color);
-        _textureDrawColor(lumpFind(lump, topright)->tex, xr, y - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, botleft), x, yb - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, botright), xr, yb - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, topleft), x, y - 1, a, color);
+        _textureDrawColor(lumpTexture(lump, topright), xr, y - 1, a, color);
         for (int i = 0; i < w - inner; i += c) {
-            textureDrawSuperColor(lumpFind(lump, top)->tex, x + c + i, y, a, color, 0, 0, 0x280, yb, 0, 0);
-            textureDrawSuperColor(lumpFind(lump, bot)->tex, x + c + i, yb, a, color, 0, 0, 0x280, bottom, 0, 0);
+            textureDrawSuperColor(lumpTexture(lump, top), x + c + i, y, a, color, 0, 0, 0x280, yb, 0, 0);
+            textureDrawSuperColor(lumpTexture(lump, bot), x + c + i, yb, a, color, 0, 0, 0x280, bottom, 0, 0);
         }
         for (int i = 0; i < h - inner; i += c) {
-            textureDrawSuperColor(lumpFind(lump, left)->tex, x, y + c + i, a, color, 0, 0, 0x280, bottom - c, 0, 0);
-            textureDrawSuperColor(lumpFind(lump, right)->tex, x + w - c, y + c + i, a, color, 0, 0, 0x280, bottom - c,
+            textureDrawSuperColor(lumpTexture(lump, left), x, y + c + i, a, color, 0, 0, 0x280, bottom - c, 0, 0);
+            textureDrawSuperColor(lumpTexture(lump, right), x + w - c, y + c + i, a, color, 0, 0, 0x280, bottom - c,
                                   0, 0);
         }
     }
-    _texture *tile = lumpFind(lump, center)->tex;
+    _texture *tile = lumpTexture(lump, center);
     int tw = tile->width;
     int th = tile->height;
     if (!noCenter) {
