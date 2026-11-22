@@ -1322,6 +1322,89 @@ int recomputePaperDollModifiers(int p)
     return armor + g->attr[2] / 2;
 }
 
+extern const float D_004804A0;
+extern const float D_004804A4;
+extern const float D_004804A8;
+extern int cheatMode;
+
+#ifdef NONMATCHING
+// Draft, 240/336 aligned, 0x4 bytes over: the logic agrees; retail strength-reduces two addresses of the player (s1 = &player[p]
+// for the attribute copy and the item loop, s0 = &player[p].energy for everything else, both stepped by 0x5DB0) where ours
+// forms one base from the index (or, with a stepped pointer, a single base). Works out from the attributes (the character's own
+// plus what the worn items give) what the creature gets: the bonus of each attribute, the maximum health, energy and weight,
+// the armour (statE); the current health and energy are cut to the new maximum.
+void playerRecomputeAbilityModifiers(void)
+{
+    for (int p = 0; p < nmPlayers; p++) {
+        PlayerGold *g = &player[p];
+        if (!g->creature)
+            continue;
+        for (int i = 0; i < 4; i++)
+            g->attr[i] = g->baseAttr[i];
+        g->f0E0 = 0.0f;
+        for (int i = 0; i < 16; i++) {
+            item::description *d = g->equipped[i];
+            if (!d)
+                continue;
+            g->attr[0] += getAttribute(d, 7);
+            g->attr[1] += getAttribute(d, 8);
+            g->attr[2] += getAttribute(d, 9);
+            g->attr[3] += getAttribute(d, 10);
+            g->f0E0 += getAttribute(d, 0x1E) * D_004804A0;
+        }
+        for (int k = 0; k < 4; k++) {
+            ((Player *)g->creature)->abilityBonus[k] = g->attr[k] - 5;
+            if (k == 0 || k == 2)
+                ((Player *)g->creature)->abilityBonus[k] = g->attr[k] - 0x1E;
+            if (((Player *)g->creature)->abilityBonus[k] < 0)
+                ((Player *)g->creature)->abilityBonus[k] = 0;
+        }
+        int c = g->charClass;
+        if (c == 0) {
+            g->energy.perLevel = 0x12;
+            g->energy.max = 4.0f;
+        } else if (c == 2) {
+            g->energy.perLevel = 0xE;
+            g->energy.max = 5.0f;
+        } else if (c == 1) {
+            g->energy.perLevel = 0x10;
+            g->energy.max = 7.0f;
+        } else if (c == 4) {
+            g->energy.perLevel = 0xC;
+            g->energy.max = 10.0f;
+        } else if (c == 3) {
+            g->energy.perLevel = 0xE;
+            g->energy.max = 6.0f;
+        }
+        g->hpv.maxHp = g->energy.perLevel * (g->level + 1);
+        g->hpv.maxHp = g->hpv.maxHp + playerGetFeatRank(p, 0x80) * 3 + g->attr[3] / 2;
+        int base;
+        if (c == 0)
+            base = 6;
+        else if (c == 2)
+            base = 8;
+        else if (c == 1)
+            base = 10;
+        else
+            base = c == 4 ? 14 : c == 3 ? 9 : 0;
+        g->energy.max = base * g->level;
+        g->energy.max = g->energy.max + playerGetFeatRank(((Player *)g->creature)->slot, 0x100) * 5 + g->attr[1] / 2;
+        g->carry.maxWeight = g->attr[0] + 0x7D;
+        g->carry.maxWeight += playerGetFeatRank(((Player *)g->creature)->slot, 0x40) * 15.0f;
+        if (cheatMode)
+            g->carry.maxWeight += D_004804A4;
+        if (D_004804A8 < g->carry.maxWeight)
+            g->carry.maxWeight = D_004804A8;
+        if (g->creature)
+            g->creature->statE = recomputePaperDollModifiers(p);
+        if (g->energy.max < g->energy.current)
+            g->energy.current = g->energy.max;
+        if (g->hpv.maxHp < g->hp)
+            g->hp = g->hpv.maxHp;
+    }
+}
+#endif
+
 extern SkillTree::Node WarriorSkillTree[];      // each class's feats as the game ships them, ended by the name "END"
 extern SkillTree::Node ClericSkillTree[];
 extern SkillTree::Node ShadowKnightSkillTree[];

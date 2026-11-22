@@ -59,13 +59,16 @@ struct PlayerGold {
     float healthPoolStep;       // 0xB8
     float energyPoolStep;       // 0xBC: energy.pool is paid out at this rate per frame
     struct Energy {             // 0xC0
-        float f00;
+        signed char perLevel;   // 0xC0: the class's energy per level (playerRecomputeAbilityModifiers)
+        char pad01[3];
         float current;          // 0xC4: what spells and special attacks cost
         float max;              // 0xC8
         float pool;             // 0xCC: energy still to be given back, at poolStep per frame
         float poolStep;         // 0xD0
     } energy;
-    char pad0D4[0xE8 - 0xD4];
+    char pad0D4[0xE0 - 0xD4];
+    float f0E0;                 // 0xE0: the sum of the gear's attribute 30, times a constant (playerRecomputeAbilityModifiers)
+    char pad0E4[0xE8 - 0xE4];
     int gold;                   // 0xE8
     int skillPoints;            // 0xEC: points left to spend on feats and skills
     unsigned char abilityPoints;    // 0xF0: points left to spend on the attributes
