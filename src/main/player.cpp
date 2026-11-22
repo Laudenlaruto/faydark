@@ -1087,7 +1087,7 @@ extern const float D_0048049C;
 extern char levelName[];
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" char *strcpy(char *dst, const char *src);
-extern signed char cutMode;
+extern char cutMode;
 extern signed char playerRecalled;
 extern signed char recallEnter;
 extern Point3 recallPos[];              // where each player stood when the recall began
@@ -2081,6 +2081,86 @@ void playerDrawWeaponEffectsDraft(Player *self, float f)
             runHandEffect(self, g, d, &cache_007CB770[8][self->slot], 1, f, &model, &tex);
         if (where == 2)
             runHandEffect(self, g, d, &cache_007CB770[6][self->slot], 0, f, &model, &tex);
+    }
+}
+#endif
+
+#include "particle.h"
+extern const float D_004804C8, D_004804CC, D_004804D0, D_004804D4, D_004804D8, D_004804DC, D_004804E0, D_004804E4;
+extern char D_00465130[];       // "spel_cas_curelw.anm"
+
+#ifdef NONMATCHING
+// Draft, 112/355 aligned (0x50c vs 0x58c): the logic, the LightEffect call (floats in f12-f19, 4 on the stack) and the function-
+// local ParticleDef agree; retail keeps `off`, `at` and the particle vectors (q, dir, to, diff, fast, vel) as separate Point3
+// temporaries in memory (frame 0x1C0 vs ours 0x190) and reloads each component through them, ours folds most away.
+// The effect when the player rises from the dead: the recall key is locked for a while, a light flashes on the player, a sound
+// plays, and a spray of particles bursts from the surface of the model (one more burst for every `D_004804DC` of cubed
+// shadow-point scale).
+void Player::resurectEffect()
+{
+    f4A4 = netNetworkMode ? 0x5A : 0x3C;
+    if (recallOn)
+        f4A4 = 1;
+    flags |= 2;
+    void *mem = blockAlloc(0xBC);
+    if (mem) {
+        Point3 off;
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = 36.0f;
+        Point3 at = pos;
+        at.x += off.x;
+        at.z += off.z;
+        new (mem) LightEffect(at, 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
+                              f4A4 * D_004804C8);
+    }
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
+    static ParticleDef resurectParticle(0x46, 0x53, 0x4A, 0x23, 0x1F, 0x2B, 0x4B, 0x37, 0.0f, D_004804CC, 0.0f, 3, 1, 8, 0);
+    int n = modelGetNmShadowPoints(modelHeader);
+    float acc = 0.0f;
+    for (int i = 0; i < n; i++) {
+        Point3 sp;
+        float sf;
+        modelGetShadowPos(modelHeader, &animation, pos, heading, i, &sp, &sf, 0, 1.0f);
+        acc += sf * sf * sf;
+        while (0.0f < acc) {
+            float scale = sf * D_004804D8 * D_004804E0;
+            acc -= D_004804DC;
+            Point3 q;
+            q.x = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
+            q.y = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
+            q.z = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
+            q.x += sp.x;
+            q.y += sp.y;
+            q.z += sp.z;
+            Point3 v;
+            do {
+                v.x = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                v.y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                v.z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            Point3 dir;
+            dir.x = v.x * D_004804D0;
+            dir.y = v.y * D_004804D0;
+            dir.z = v.z * D_004804D0;
+            Point3 to;
+            to.x = q.x + dir.x;
+            to.y = q.y + dir.y;
+            to.z = q.z + dir.z;
+            Point3 diff;
+            diff.x = to.x - q.x;
+            diff.y = to.y - q.y;
+            diff.z = to.z - q.z;
+            Point3 fast;
+            fast.x = diff.x * D_004804D4;
+            fast.y = diff.y * D_004804D4;
+            fast.z = diff.z * D_004804D4;
+            Point3 vel;
+            vel.x = fast.x * 0.5f;
+            vel.y = fast.y * 0.5f;
+            vel.z = fast.z * 0.5f;
+            P_AddParticle(&resurectParticle, &to, &vel, (float)(int)eRand() * (1.0f / 65536.0f) * D_004804E4);
+        }
     }
 }
 #endif
