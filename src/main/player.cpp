@@ -1105,17 +1105,7 @@ int playerLocalPlayerBusy(void)
     return 0;
 }
 
-// What retail's debug log left: a walk over the items of the three inventory pages that prints nothing. The counters are
-// reached through a pointer to the first page's `used`, stepping a page at a time (a pointer to the page gives the same walk
-// from a base 0x1200 lower).
-void playerLogInventory(int p)
-{
-    int *used = &player[p].pages[0].used;
-    for (int n = 2; n >= 0; n--, used += sizeof(PlayerGold::InventoryPage) / 4) {
-        for (int i = 0; i < *used; i++) {
-        }
-    }
-}
+// playerLogInventory moved to isolated.cpp (layout dependent).
 
 // The rank of skill `id` of player `p`, 0 when it is not learned.
 int playerGetSkillRank(int p, int id)
@@ -1523,6 +1513,53 @@ void Player::runNewStyleSpells(struct pad *p)
         delete (Spell *)list574.first->object;
 }
 #endif
+
+void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float arc, ListHead *out, Creature *who);
+
+// Casts a skill of the player's list: when the skill can be used, the spell is made at the middle of the weapon, turned to the
+// nearest enemy in front of the player (or straight ahead), and the energy it costs is taken.
+void Player::castNewStyle(spellStruct *spell)
+{
+    if (f49E > 0 || !spell || strcmp(spell->name, "newstyle"))
+        return;
+    SkillHead *skill = skills[spell->skill];
+    if (!(skill->f04 & 1) && (flags & 0x20000))
+        return;
+    if (!skill->canUse(this))
+        return;
+    Point3 mid;
+    Point3 a;
+    Point3 b;
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
+    mid.x = (a.x + b.x) * 0.5f;
+    mid.y = (a.y + b.y) * 0.5f;
+    mid.z = (a.z + b.z) * 0.5f;
+    ListHead list;
+    ListHead *out = &list;
+    out->first = 0;
+    objectGetSortedCreatureList(pos, heading, 340.0f, 20.0f, out, 0);
+    Creature *target = 0;
+    for (__listNode *n = list.first; n; n = n->next) {
+        if (isEnemy((GameObject *)n->object)) {
+            target = (Creature *)n->object;
+            break;
+        }
+    }
+    short ang = target ? 0x41C2 - iatan2(target->pos.x - pos.x, target->pos.y - pos.y) : heading;
+    Spell *s = skill->makeSpell(getSkillRank(spell->skill), this, &mid, ang);
+    if (s) {
+        if (flags & 0x20000) {
+            delete s;
+        } else {
+            addSpell(s);
+            if (skill->f08 == 1)
+                listOnewayLink(&list574, (ListHead *)((char *)s + 4), s);
+        }
+    }
+    f49E = skill->cooldown;
+    player[slot].energy.current -= skill->getEnergyCost(getSkillRank(spell->skill));
+}
 
 extern ParticleDef playerSlamParticle asm("slamParticle_007CB6E0");     // static in the unit; its initialiser is not decompiled yet
 

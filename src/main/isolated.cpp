@@ -554,3 +554,15 @@ int playerAmmoRemaining(int p)
     }
     return 0;
 }
+
+// --- playerLogInventory (main/Player). Layout dependent in player.cpp (fragile.py: differs in 7 of 8 layouts).
+// What retail's debug log left: a walk over the items of the three inventory pages that prints nothing. The counters are
+// reached through a pointer to the first page's `used` (0x1348 into the player), stepping a page (0x1208 bytes) at a time.
+void playerLogInventory(int p)
+{
+    int *used = (int *)((char *)player[p].slots + 0x1208);
+    for (int n = 2; n >= 0; n--, used += 0x1208 / 4) {
+        for (int i = 0; i < *used; i++) {
+        }
+    }
+}

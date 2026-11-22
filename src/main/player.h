@@ -19,9 +19,25 @@ class SpellBlessed : public Spell {
 public:
     int getRegenAmount();
 };
-struct SkillHead {              // the start every skill object has
-    char pad00[8];
-    int f08;                    // 0x08: 3 for the skills that start at rank 1
+struct SkillHead {              // the start every skill object has (the vptr sits at 0x60, see skill.h)
+    char pad00[4];
+    int f04;                    // 0x04: bit 0 = may be used by a creature that is not under the player's control
+    int f08;                    // 0x08: 3 for the skills that start at rank 1; 1 = the spell it makes is linked to the caster
+    short cooldown;             // 0x0C: frames before the next cast (set in Player::f49E)
+    char pad0E[0x60 - 0x0E];
+    virtual int canUse(Creature *by);                                           // 0x08
+    virtual Spell *makeSpell(int rank, Creature *by, Point3 *at, short heading);// 0x10
+    virtual void vfn2();                                                        // 0x18
+    virtual void vfn3();                                                        // 0x20
+    virtual void vfn4();                                                        // 0x28
+    virtual void vfn5();                                                        // 0x30
+    virtual float getEnergyCost(int rank);                                      // 0x38
+};
+
+// A spell of the skill list (hotbar): its name and the skill it casts.
+struct spellStruct {
+    char name[0x20];            // 0x00: "newstyle" for the special attack
+    short skill;                // 0x20: index into skills[]
 };
 class SkillRegeneration : public SkillHead {
 public:
@@ -52,7 +68,9 @@ public:
     unsigned char canEvade;     // 0x474
     char pad475;
     unsigned char f476;         // 0x476: 0x2F while evading
-    char pad477[0x4A4 - 0x477];
+    char pad477[0x49E - 0x477];
+    short f49E;                 // 0x49E: the cooldown of the last cast (castNewStyle)
+    char pad4A0[0x4A4 - 0x4A0];
     short f4A4;                 // 0x4A4: non-zero while the player cannot use the recall key
     char pad4A6[2];
     ListHead list4A8;           // 0x4A8
@@ -67,7 +85,12 @@ public:
     int f578;                  // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
     char pad57C[4];             // (blockAlloc(0x580) in playerRaisePlayer)
 
+    virtual void vfnD0();                               // 0xD0
+    virtual void vfnD8();                               // 0xD8
+    virtual int getSkillRank(int skill);                // 0xE0: the rank of a skill of the character
+
     Player(Point3 pos, short heading, int slot, int extra);
+    void castNewStyle(spellStruct *spell);
     ~Player();
     void resurectEffect();
     int preCacheArmor();
