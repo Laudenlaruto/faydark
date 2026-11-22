@@ -19,6 +19,14 @@ Newest first. One entry per working session / scheduled run.
 - New header facts: `SkillHead` has the vptr at 0x60 with `canUse`/`makeSpell`/`getEnergyCost` (slots 0x08/0x10/0x38), `Player` has
   `getSkillRank` at vtable 0xE0, `spellStruct` (name inline, skill index at 0x20), `Player::abilityBonus[4]` at 0x464,
   `PlayerGold::energy.perLevel` (a `signed char` at 0xC0) and `f0E0`.
+- **Drafts that match with the current tooling (found by running tools/match.py over every file with NONMATCHING
+  functions and comparing its OK count to config/decompiled.txt):** `transformSceneLightTask` (light.cpp), `equipMenu`
+  (inventoryload.cpp) and `SkillFireArrow::getRankDescription` (skilllevels.cpp, the unchecked division); `SkillColdArrow::
+  getRankDescription` needed its ranks read as 2, 1/12, 3 (not 0, 1/12, 2). Counts that stay above the listed ones are the
+  compiler-generated destructors/type_info/clone functions, which are not listed. Still near: `SkillHammerOfWrath::
+  getRankDescription` 95/96 (two `mtc1`s swapped), `MissileWeapon::msg_draw` 304/307.
+- `src/main/cacheclear.cpp` does not compile under -DNONMATCHING (a `lumpFind` redeclaration at line 899 conflicts with
+  resource.h): its drafts cannot be checked with tools/match.py until that is fixed.
 - `playerLogInventory` moved to isolated.cpp (it was matched by luck in player.cpp: 7 of 8 layouts differed).
 - Lessons: a float literal that comes out as a `.sdata` load instead of `lui`/`mtc1` is a wrong constant (0x43AA0000 is 340.0, not
   333.0); an array member `name[0x20]` at offset 0 passes `this` itself to strcmp (`move a0,s4`), a `const char *` does `lw a0,0(s4)`.
