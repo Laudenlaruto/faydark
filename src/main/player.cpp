@@ -1743,10 +1743,10 @@ void playerRecomputeAbilityModifiers(void)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 433/439 aligned, same size: only the scheduling differs, in the archery step retail loads damageMax into the register
-// damageMin just freed (ours loads it earlier into a0), and in the two inlined feat searches the `lui` of the 0x40000 constant
-// sits after the `p < 5` branch (ours before it). Tried: addScaled helper, local lo/hi, unsigned p / rank variable (all worse).
-// The permuter cannot parse Player.
+// Draft, 435/439 aligned, same size: only the scheduling differs, in the archery step retail loads damageMax into the register
+// damageMin just freed (ours loads it earlier into a0; playerAttackEnemy's slam bonus has the same pair). Tried: addScaled
+// helper, local lo/hi, unsigned p / rank variable (all worse). The feat id as an `int` parameter (not `long long`) put the `lui`
+// of 0x40000 where retail has it. The permuter cannot parse Player.
 // The player's attack rating and damage range from the weapon in hand (`flag` is passed on to getDamageRangeAll): the
 // weapon's own range and attack bonus plus a quarter of strength (dexterity for bows), the archery and one/two-handed feat
 // scales, an Ancestral Call aura of any player, then the Charm and Confuse-like status timers.
@@ -1756,7 +1756,7 @@ static inline int roundHalf(float v)
 }
 
 // playerGetFeatRank, inlined by the compiler here.
-static inline int featRankOf(int p, long long featId)
+static inline int featRankOf(int p, int featId)
 {
     if ((unsigned)p >= 5)
         return 0;
