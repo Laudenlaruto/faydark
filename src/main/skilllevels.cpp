@@ -393,8 +393,9 @@ void SkillAncestralCall::getRankDescription(unsigned short *buf, int level)
 }
 
 #ifdef NONMATCHING
-// 69/96: same operations; retail loads D_00482E08 once and copies it (mov.s f1,f0) so both a*k and b*k are issued
-// before the first rounding, ours schedules the two roundings one after the other.
+// 93/96 aligned (95/96 with the rounding of the second pair): same operations and size; only `mtc1 zero,$f0` and the `mtc1 v0,$f13`
+// of the second rounding are in the opposite order (a scheduling difference; the local-variable spellings of the roundings
+// are worse, 51/98).
 void SkillHammerOfWrath::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
