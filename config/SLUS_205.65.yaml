@@ -559,7 +559,7 @@ segments:
       - [0x0AEB00, cpp, decomp/inventoryload_302]  # decompiled, see config/decompiled.txt
       - [0x0AEC78, asm, main/equipItem]  # 1 funcs
       - [0x0AF3A8, cpp, decomp/inventoryload_303]  # decompiled, see config/decompiled.txt
-      - [0x0AF738, asm, main/equipMenu]  # 2 funcs
+      - [0x0AF968, asm, main/menuSwitch]  # 1 funcs
       - [0x0AFDD0, cpp, decomp/inventoryload_304]  # decompiled, see config/decompiled.txt
       - [0x0B01B0, asm, main/inventorySetAnim]  # 9 funcs
       - [0x0B1698, cpp, decomp/inventoryload_305]  # decompiled, see config/decompiled.txt

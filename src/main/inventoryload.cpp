@@ -1226,12 +1226,7 @@ int inventoryCheckWieldingStatus(int p, item::description *d)
 void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
 
-#ifdef NONMATCHING
-// Draft, 135/139 aligned, same size, frame and data layout as retail. The loops compare against `s->f60` (re-read in the loop,
-// which GCC hoists and turns into copies of the first load); retail makes the first load the item itself (a2) and both loop
-// invariants copies (t0, a1), ours loads into t0, copies into a2 for the item and copies that for loop 2; rasolve finds no
-// allocation order that fixes it (the roles of the pseudos differ). Tried: `d` in the loops (no copies), an inline helper,
-// `inventory[p].f60` in the loops (index recomputed for loop 2), `d` declared after the loops.
+// The loops compare against `s->f60` (re-read in the loop, which GCC hoists into copies of the first load).
 // Opens the pop-up menu of the item the screen holds: a stack can be dropped (its label shows the amount), a worn item can be
 // unequipped, anything else equipped or dropped.
 void equipMenu(int p, int arg)
@@ -1271,7 +1266,6 @@ void equipMenu(int p, int arg)
         menuSwitch(labels, actions, p, arg);
     }
 }
-#endif
 
 void matIdent(Matrix34 *m);
 void matRot(Matrix34 *m, int axis, short angle);
