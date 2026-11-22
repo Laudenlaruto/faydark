@@ -3695,7 +3695,7 @@ playerCanBlock__Fii                              src/main/player.cpp
 playerNewQuickSpellToggle__6PlayerP3pad          src/main/player.cpp
 playerEvadeHandler__6PlayerP3pad                 src/main/player.cpp
 recomputePaperDollModifiers__Fi                  src/main/player.cpp
-castNewStyle__6PlayerP11spellStruct              src/main/player.cpp
+msg_hurt__6PlayerfP10GameObjecti                 src/main/player.cpp
 eqFind__FPci                                     src/main/player.cpp
 playerCheckRecallHotKey__Fv                      src/main/player.cpp
 playerRaisePlayer__FiG6Point3                    src/main/player.cpp

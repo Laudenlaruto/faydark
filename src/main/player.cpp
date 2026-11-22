@@ -1516,6 +1516,11 @@ void Player::runNewStyleSpells(struct pad *p)
 
 void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float arc, ListHead *out, Creature *who);
 
+#ifdef NONMATCHING
+// Matched (221/221) in some layouts of the file but not in others: with other text before it, the last statement comes out as
+// `mult v0,v1; mflo v0` and the call register differs (tools/fragile.py: 7 of 8 layouts differ; the same with `cost` in a
+// local, with a pointer to `energy` or with a `PlayerGold *`). Moving it to isolated.cpp needs Player/Creature stand-ins with the
+// vtable layout; left as a draft until then.
 // Casts a skill of the player's list: when the skill can be used, the spell is made at the middle of the weapon, turned to the
 // nearest enemy in front of the player (or straight ahead), and the energy it costs is taken.
 void Player::castNewStyle(spellStruct *spell)
@@ -1559,6 +1564,82 @@ void Player::castNewStyle(spellStruct *spell)
     }
     f49E = skill->cooldown;
     player[slot].energy.current -= skill->getEnergyCost(getSkillRank(spell->skill));
+}
+#endif
+
+extern char recallOn;
+extern char interfaceOn;
+extern char levelName[];
+extern int gameControlPaused;
+extern int gameFlags[];
+int jumpGateJumping(void);
+void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
+extern const float D_00480484;
+extern const float D_00480488;
+extern char D_00465FB8[];       // "actintro"
+extern char D_00465FC8[];       // "hit_mtlplate_bludg_med.anm"
+extern char D_004845F8[];       // "fx.lmp"
+
+inline float dotXY(Point3 *a, Point3 *b) { return a->x * b->x + a->y * b->y; }
+
+// The player is hit: nothing happens during a recall, a jump or a pause. A blocking player (states 8 and 11) who faces the
+// attacker hears the block and loses all of the damage of a physical hit (half of the spell kinds); the Holy Shield takes a
+// share out of the mana; then the damage and the direction of the hit are recorded like Creature::msg_hurt does.
+void Player::msg_hurt(float damage, GameObject *from, int kind)
+{
+    PlayerGold *g = &player[slot];
+    if (recallOn || f4A4 || f530 || !strcmp(levelName + 0x51, D_00465FB8) || jumpGateJumping() || gameControlPaused)
+        return;
+    if (interfaceOn && netPlayerIsLocal(slot))
+        engineSetScreenColor(0x40, 0, 0, 0);
+    if (from && (f578 == 8 || f578 == 11) && !(kind & 0x40)) {
+        int base = g->animSet * 13;
+        if (syncRand() % 0x10000 < 0xAFC8)
+            animAddOneShot(&animation, (AnimationHeader *)resources[base + 18].anim, D_00480484, D_00480484, 0x812);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[base + 17].anim, D_00480488, D_00480488, 0x812);
+        float c = icos(heading);
+        float s = isin(heading);
+        Point3 fwd(c, s, 0.0f);
+        Point3 rel(from->pos.x - pos.x, from->pos.y - pos.y, 0.0f);
+        if (dotXY(&fwd, &rel) > 0.0f) {
+            char name[0x40];
+            sprintf(name, D_00465FC8);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, name), pos, 1.0f);
+            playerBlockSparks(0);
+            if (kind & 0x20000)
+                damage *= 0.5f;
+            else
+                damage = 0.0f;
+        }
+    }
+    Spell *shield = checkIfSpellIsRunning(typeid(SpellHolyShield));
+    if (shield && g->energy.current > 0.0f) {
+        float absorbed = damage * ((SpellHolyShield *)shield)->manaAbsorbOnHit();
+        damage -= absorbed;
+        g->energy.current -= absorbed;
+        if (damage < 0.0f)
+            damage = 0.0f;
+        if (g->energy.current < 0.0f)
+            g->energy.current = 0.0f;
+    }
+    hurtFlags |= kind;
+    damageTaken += damage;
+    if (from) {
+        if (!(hurtFlags & 0x800000))
+            hurtDir = 0x4000 - iatan2(pos.x - from->pos.x, pos.y - from->pos.y);
+        listDestroy(&hurtBy);
+        GameObject *o = from;
+        if (o->flags & 0x80) {
+            ListNode *n = ((LinkedObject *)o)->link;
+            if (n)
+                o = (GameObject *)n->object;
+        }
+        if (o)
+            listOnewayLink(&hurtBy, &o->list00, o);
+    }
+    if (damageTaken > 0.0f)
+        gameFlags[slot] |= 1;
 }
 
 extern ParticleDef playerSlamParticle asm("slamParticle_007CB6E0");     // static in the unit; its initialiser is not decompiled yet

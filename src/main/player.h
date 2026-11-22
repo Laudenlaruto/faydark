@@ -19,6 +19,11 @@ class SpellBlessed : public Spell {
 public:
     int getRegenAmount();
 };
+// The Holy Shield spell: takes a share of the damage the player receives out of the player's mana.
+class SpellHolyShield : public Spell {
+public:
+    float manaAbsorbOnHit();
+};
 struct SkillHead {              // the start every skill object has (the vptr sits at 0x60, see skill.h)
     char pad00[4];
     int f04;                    // 0x04: bit 0 = may be used by a creature that is not under the player's control
@@ -91,6 +96,8 @@ public:
 
     Player(Point3 pos, short heading, int slot, int extra);
     void castNewStyle(spellStruct *spell);
+    void msg_hurt(float damage, GameObject *from, int kind);
+    void playerBlockSparks(int kind);
     ~Player();
     void resurectEffect();
     int preCacheArmor();
