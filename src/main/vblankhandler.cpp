@@ -1,11 +1,12 @@
 // Unit main/vblankHandler: the engine's frame loop support (vertical blank, display lists, task list, IOP reboot).
 //
-// Not decompiled, with the reason: vblankHandler (`ei` and `sync` in the interrupt handler), engineRestore and
-// engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), the packet
-// builders makeSamplePacket, initSupersample,
-// frameStartPacket, doSuperSample, and engineInit/engineFrameEnd (large hardware setup over the `draw` block; see the
+// Drafts only (NONMATCHING), with the reason: vblankHandler (`ei` and `sync` in the interrupt handler), engineRestore and
+// engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), engineInit
+// (`mfc0`, the same `sync`), the packet builders makeSamplePacket, initSupersample,
+// frameStartPacket, doSuperSample, and engineFrameEnd (large hardware setup over the `draw` block; see the
 // engineFrameStart draft). initSif stays deferred (2676 bytes).
 #include "resource.h"
+#include "texture.h"
 
 extern "C" int scePadEnd(void);
 extern "C" int WaitSema(int sema);
@@ -783,5 +784,249 @@ void doSuperSample(int field, int full, bool plain)
     FlushCache(0);
     sceDmaSend(dmaGif_00486A3C, copyScreen);
     sceGsSyncPath(0, 0);
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 0x30 bytes short of retail: retail has a `sync` (the store barrier of the EE) between the register write and the
+// DMA, which has no C++ spelling without inline asm.
+extern "C" struct sceDmaChan *sceDmaGetChan(int ch);
+extern "C" int sceDmaSendN(void *chan, void *addr, unsigned short qwc);
+
+// Uploads a texture of the engine's lump into the GS memory at the environment map's address.
+void engineLoadEnvTex(_texture *tex)
+{
+    void *chan = sceDmaGetChan(2);
+    char *data = (char *)tex->tableAt;
+    *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineEnvTexAddress >> 8;
+    sceDmaSendN(chan, data, tex->size6);
+    sceGsSyncPath(0, 0);
+}
+
+extern "C" int AddIntcHandler(int cause, int (*handler)(int), int next);
+extern "C" int EnableIntc(int cause);
+extern "C" int GetThreadId(void);
+extern "C" int ChangeThreadPriority(int id, int prio);
+extern char D_00464238[];               // "engine.lmp"
+extern char D_00464248[];               // "shadowblob.tex"
+extern int engineShadowTexAddress;
+int vblankHandler(int cause);
+void drawRestoreInterrupts(void);
+void initVIF(void);
+
+// Draft (retail has a `sync` before the DMA, like engineLoadEnvTex): puts the vblank interrupt, the DMA and the GS shadow texture
+// back after a module reload.
+void engineRestore(void)
+{
+    vblankHID = AddIntcHandler(2, vblankHandler, 0);
+    EnableIntc(2);
+    ChangeThreadPriority(GetThreadId(), 10);
+    drawRestoreInterrupts();
+    *(volatile int *)0x10000010 = 0x82;
+    *(volatile int *)0x10000000 = 0;
+    *(volatile int *)0x10000810 = 0x9F;
+    _texture *tex = (_texture *)lumpFindResource(D_00464238, D_00464248);
+    char *data = (char *)tex->tableAt;
+    *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
+    sceDmaSendN((void *)dmaGif_00486A3C, data, tex->size6);
+    initSupersample();
+    initVIF();
+    padInit();
+}
+
+extern "C" int iSignalSema(int sema);
+extern signed char specialMpegMode;
+extern int displayBuffer2StartAddress;
+
+// Draft, not compared: retail ends with `sync; ei` (the interrupt handler's epilogue, no C++ spelling) and the loop and the
+// GS register stores are scheduled by the compiler in a way only the whole body shows. The vertical blank handler: turns the
+// display on or off, picks the next entry of the draw block by frame number to show, switches the GS to full frame or field
+// mode and the display buffer, then counts the blank and wakes the waiters.
+int vblankHandler(int cause)
+{
+    volatile unsigned long long *gs = (volatile unsigned long long *)0x12000000;
+    if (engineDisplayDisable)
+        gs[0] = 0;
+    else
+        gs[0] = 2;
+    if (!specialMpegMode) {
+        int best = -1;
+        int bestNm = 0x7FFFFFFF;
+        for (int i = 0; i < 2; i++) {
+            int nm = draw[9 + 4 * i];
+            if (draw[14] < nm && nm < bestNm) {
+                bestNm = nm;
+                best = i;
+            }
+        }
+        if (best != -1) {
+            draw[14] = bestNm;
+            draw[15] = best;
+            if (draw[7 + 4 * best]) {
+                gs[4] = 1;
+                unsigned long long frame = (displayBuffer1StartAddress >> 13) | 0x1400;
+                gs[0x70 / 8] = frame | (0x8000ULL << 28);
+                gs[0x90 / 8] = frame;
+                unsigned long long display = (((0x1BE9FFULL << 16) | 0x183) << 16) | 0x227C;
+                gs[0x80 / 8] = display;
+                gs[0xA0 / 8] = display;
+            } else {
+                gs[4] = 3;
+                int buffer = best == 0 ? displayBuffer1StartAddress : displayBuffer2StartAddress;
+                gs[0x90 / 8] = (buffer >> 13) | 0x1400;
+            }
+        }
+    }
+    vblankField = (*(volatile unsigned long long *)0x12001000 >> 13) & 1;
+    vblankCount++;
+    iSignalSema(vblankSemaphore);
+    iSignalSema(vblankSemaphore2);
+    return 0;
+}
+
+extern "C" int CreateSema(void *param);
+extern "C" int sceGsResetGraph(int mode, int inter, int omode, int ffmode);
+extern "C" int sceGsSetDefDispEnv(void *env, int psm, int w, int h);
+extern "C" int sceGsPutDispEnv(void *env);
+extern "C" int sceGsResetPath(void);
+extern "C" int sceDmaReset(int mode);
+extern "C" unsigned int sceSifQueryTotalFreeMemSize(void);
+extern "C" void *__wrap_malloc(unsigned int size);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sscanf(const char *s, const char *fmt, ...);
+extern "C" double strtod(const char *s, char **end);
+extern "C" void *memset(void *dst, int c, unsigned int n);
+extern char D_00464258[];
+extern "C" int sceDmaSync(int channel, int mode, int timeout);
+struct Font;
+extern Font *defaultFont;
+extern _texture *haloTexture1;
+extern char D_00464278[];
+extern char D_00464290[];
+extern char D_004642A8[];
+extern char D_004642C0[];
+extern char D_004642D8[];
+extern char D_004642E8[];
+extern char D_004642F8[];
+extern char D_00464308[];
+extern char D_8EC91C[];
+extern int memAllocPtr;
+extern int memAllocSize;
+extern int textureBufferStartAddress_00486A34;
+extern _texture ntsc_legallineTex;
+extern _texture ntsc_legallinebottomTex;
+extern int engineDrawBufferStartAddress;
+void memInit(void *start, int size);
+void emathInit(void);
+void textureAllocateCacheBuffer(void);
+void textureInit(int start, int size);
+void drawInit(void);
+void blockAllocInit(void);
+void listInit(void);
+void soundInit(float volume);
+void scriptInit(void);
+void animInit(void);
+void objectInit(void);
+void worldInit(void);
+void floorInit(void);
+void P_Init(void);
+void lightInit(void);
+void lumpLock(int bytes);
+
+// Draft, not compared (about 480 instructions): the engine's start-up. Retail reads the cop0 count register into eRandState
+// (`mfc0`) and has the same `sync` as engineLoadEnvTex after each texture upload and the sprintf/sscanf/strtod calls on
+// strings that only exist there; the legal-notice and texture setup details are not reproduced. The stack area size depends
+// on the 32 or 128 MB machine (the area filled with 0xA5 for _engineCheckStack).
+void engineInit(float volume)
+{
+    *(volatile unsigned long long *)0x12000000 = 0;
+    bool small = (unsigned)D_1FC0000 < 0x2000000;
+    int stackEnd = small ? 0x2000000 : 0x8000000;
+    scePrintf(D_00464258, stackEnd - (int)D_1FC0000);
+    memset((void *)(stackEnd - 0x1400), 0xA5, 0x1400);
+    ChangeThreadPriority(GetThreadId(), 10);
+    int params[3] = {0, 0x7FFFFC17, 0};
+    vblankSemaphore = CreateSema(params);
+    vblankSemaphore2 = CreateSema(params);
+    displayBuffer2StartAddress = 0x2BC000;
+    engineEnvTexAddress = 0x348000;
+    engineShadowTexAddress = 0x358000;
+    displayBuffer1StartAddress = 0x230000;
+    textureBufferStartAddress_00486A34 = 0x359000;
+    engineDrawBufferStartAddress = 0;
+    sceGsResetGraph(0, 1, 2, 1);
+    vblankHID = AddIntcHandler(2, vblankHandler, 0);
+    EnableIntc(2);
+    engineSyncVBlank();
+    *(volatile unsigned long long *)0x12000000 = 0;
+    engineSyncVBlank();
+    int heap = (small ? 0x2000000 : 0x5A00000) - (int)D_8EC91C + 0xFFFB1000;
+    memAllocPtr = (int)__wrap_malloc(heap - 0x1000);
+    memAllocSize = heap - 0x1400;
+    memset((void *)(memAllocPtr + memAllocSize), 0xA5, 0x400);
+    memInit((void *)memAllocPtr, memAllocSize);
+    _engineCheckStack(D_00464268, 0x433);
+    FlushCache(0);
+    initSif();
+    padInit();
+    scePrintf(D_00464278, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10);
+    cdInit();
+    scePrintf(D_00464290, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10);
+    sceGsResetPath();
+    sceDmaReset(1);
+    textureAllocateCacheBuffer();
+    textureInit(textureBufferStartAddress_00486A34, 0x400000 - textureBufferStartAddress_00486A34);
+    drawInit();
+    blockAllocInit();
+    listInit();
+    scePrintf(D_004642A8, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10);
+    soundInit(volume);
+    scePrintf(D_004642C0, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10);
+    scriptInit();
+    animInit();
+    objectInit();
+    worldInit();
+    floorInit();
+    initSupersample();
+    lumpLoad(D_00464238);
+    lumpLoad(D_004642D8);
+    defaultFont = (Font *)lumpFindResource(D_004642D8, D_004642E8);
+    lumpLock(100000);
+    haloTexture1 = (_texture *)lumpFindResource(D_00464238, D_004642F8);
+    P_Init();
+    lightInit();
+    engineCurrentLevelName[0] = 0;
+    engineSyncVBlank();
+    sceDmaSync(dmaGif_00486A3C, 0, 0);
+    FlushCache(0);
+    scePrintf(D_00464308, sceSifQueryMaxFreeMemSize() >> 10, sceSifQueryTotalFreeMemSize() >> 10);
+}
+
+extern "C" int sceDmaSync(int channel, int mode, int timeout);
+extern "C" int sceGsSyncV(int mode);
+extern int dmaVif0_00486A40;
+extern int dmaVif1_00486A44;
+extern char loadVU1Program[];
+
+// Draft (retail starts with `ctc2.ni $v0,$vi28`, writing 0x400 to a VU0 control register, which has no C++ spelling): loads
+// the two VU programs, resets the GS's two DMA tags and sets up the VU1 memory's first words.
+void initVIF(void)
+{
+    sceDmaSend(dmaVif1_00486A44, loadVU1Program);
+    sceDmaSync(dmaVif1_00486A44, 0, 0);
+    sceDmaSend(dmaVif0_00486A40, loadVU0Program);
+    sceDmaSync(dmaVif0_00486A40, 0, 0);
+    FlushCache(0);
+    sceGsSyncPath(0, 0);
+    *(volatile int *)0x10003820 = 2;
+    *(volatile int *)0x10003C20 = 2;
+    sceGsSyncV(0);
+    sceGsSyncV(0);
+    *(volatile int *)0x1100FFB4 = 0x30AE4000;
+    *(volatile int *)0x1100FFB8 = 0x30BE4000;
+    *(volatile int *)0x1100FF60 = 0x8000;
+    *(volatile int *)0x1100FF64 = 0;
+    *(volatile int *)0x1100FF68 = 0;
+    *(volatile int *)0x1100FF6C = 0;
 }
 #endif
