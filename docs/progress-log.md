@@ -19,6 +19,11 @@ Newest first. One entry per working session / scheduled run.
   `if (hits >= 2) {knockdown} else {hurt}`, every access is `player[slot].x` (no local pointer), race 0/1 is
   `(unsigned)race < 2`; the "ease the last animation out" pair (`f14 = t; if (f10 > 1) f10 = 1`, only with 5+ slots) is an
   inline helper in the original (three copies).
+- **Draft:** `playerAttackEnemy` (free function `playerAttackEnemyDraft`, 147/431 as a method, retail is 0x90 bytes bigger):
+  logic from the asm — ray check unless the target is an `AutoProp` (typeid via the virtual type_info getter), off-hand weapon
+  when the feat 0x40000 is learned and `f450 & 1`, kind bits (0x1000 / 0x40000 / 0x80000 / 0x200000), slam bonus of feat
+  0x20000 through `playerGetSlamDamageAdd`, `SpellHarmTouch::attack`, `gameAttackResolver`, then bytes 0x3D/0x3E of the hand's
+  weapon effect state (0x5C20 + 0x40 * hand) say what was hit. `Player::f450`, `AutoProp`, `SpellHarmTouch` declared in player.h.
 - `playerAdvanceAnimation`: `at = &pos; if (flags & 0x200000) at = 0;` gives retail's `movn` (43/62 instead of 38).
 - **Fragile move:** the new `PlayerGold` names (net.h) changed how `getMoveDir` and then `displayWeight` compile in shopdaemon.cpp
   (symbol-hash CSE); both now live at the end of isolated.cpp with their own minimal declarations.

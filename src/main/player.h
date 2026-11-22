@@ -24,6 +24,13 @@ class SpellHolyShield : public Spell {
 public:
     float manaAbsorbOnHit();
 };
+// Only declared so typeid() can name them.
+class AutoProp : public GameObject {};
+// The Harm Touch spell: changes the damage of the player's next hit.
+class SpellHarmTouch : public Spell {
+public:
+    void attack(GameObject *target, int *minDamage, int *maxDamage);
+};
 // The Ancestral Call spell: raises the damage of the players in its aura.
 class SpellAncestralCall : public Spell {
 public:
@@ -70,7 +77,8 @@ public:
     } slots3C8[5];              // 0x3C8: ~Player destroys the list of each
     int f440;                   // 0x440: frameNm of the last dismount
     int f444;                   // 0x444: 2 while the player is in the middle of a special attack
-    char pad448[0x451 - 0x448];
+    char pad448[0x450 - 0x448];
+    unsigned char f450;         // 0x450: bit 0 = the off-hand weapon is in use
     signed char f451;           // 0x451: the attack animation that was played last (1-5)
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
     char idling;                // 0x453: an idle animation is playing
