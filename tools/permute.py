@@ -205,6 +205,12 @@ def c_declarations(headers) -> str:
                 depth_class += 1
                 out.append(f"struct {m.group(2)} {{")
                 continue
+            # an anonymous struct or union member (`struct { ... } pages[3];`): its `}` closes it, not the class
+            a = re.match(r"(struct|union)\s*\{\s*$", st)
+            if a and depth_class:
+                depth_class += 1
+                out.append(f"{a.group(1)} {{")
+                continue
             if depth_class:
                 if st.startswith("}") and st.endswith(";"):  # `};` or `} member[16];`
                     depth_class -= 1
