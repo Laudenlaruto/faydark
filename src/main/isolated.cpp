@@ -566,3 +566,74 @@ void playerLogInventory(int p)
         }
     }
 }
+
+// --- getMoveDir (main/ShopDaemon). Layout dependent in shopdaemon.cpp: the header edits of the Player unit changed how it
+// compiles there (the pad bits are loaded once into a register here, reloaded per test there).
+struct MovePad {                // pad (0x58 bytes)
+    char pad00[8];
+    int buttons;                // 0x08
+    char pad0C[0x58 - 0x0C];
+};
+struct screenStruct {
+    int f00;                    // 0x00: where the screen is drawn
+    int f04;
+    char pad08[0x14 - 0x08];
+    int f14;                    // 0x14: the move in progress
+    int f18;                    // 0x18: cursor column
+    int f1C;                    // 0x1C: cursor row
+};
+extern MovePad netLocalPad[4];
+
+// Starts a cursor move of the shop screen from a player's pad (right 1, left -1, down 4, up 2) when none is in progress and
+// the cursor has room to go that way; returns the direction in progress.
+int getMoveDir(int p, int rows, int cols, screenStruct *s)
+{
+    if ((netLocalPad[p].buttons & 0x4000) || (netLocalPad[p].buttons & 0x200000)) {
+        if (s->f14 == 0 && s->f18 <= cols - 2)
+            s->f14 = 1;
+    } else if ((netLocalPad[p].buttons & 0x1000) || (netLocalPad[p].buttons & 0x100000)) {
+        if (s->f14 == 0 && s->f18 > 0)
+            s->f14 = -1;
+    } else if ((netLocalPad[p].buttons & 0x2000) || (netLocalPad[p].buttons & 0x800000)) {
+        if (s->f14 == 0 && s->f1C < rows - 1)
+            s->f14 = 4;
+    } else if ((netLocalPad[p].buttons & 0x8000) || (netLocalPad[p].buttons & 0x400000)) {
+        if (s->f14 == 0 && s->f1C > 0)
+            s->f14 = 2;
+    }
+    return s->f14;
+}
+
+// --- displayWeight (main/ShopDaemon). Layout dependent in shopdaemon.cpp (follows getMoveDir above, which moved out of it).
+struct _texture;
+struct Font;
+struct playerStruct {           // PlayerGold
+    char pad00[0x134];
+    float weight;               // 0x134: carried weight
+    float maxWeight;            // 0x138: what can be carried
+};
+extern _texture *scaleTex[];            // the weight scale's bar, one per 14 percent
+extern const char D_00484950[];         // "%.1f/%d"
+extern Font *smallFont;
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
+void fontStart(Font *font, int a, unsigned int color, int b);
+void fontEnd();
+int fontStringSize(Font *f, char *text, int arg);
+void fontPrint(int x, int y, char *text, int color);
+
+// Draws the carried weight: a bar that fills in steps of 14 percent (the 7th for everything above) and "weight/max" at its
+// right edge.
+void displayWeight(playerStruct *p, screenStruct *s)
+{
+    char text[0x10];
+    int step = (int)(p->weight / p->maxWeight * 100.0f) / 14;
+    if (step > 5)
+        step = 6;
+    textureDrawColor(scaleTex[step], s->f00 + 8, s->f04 + 4, 1, 0x80808080);
+    fontStart(smallFont, 1, 0x80323C3C, -1);
+    int max = (int)p->maxWeight;
+    sprintf(text, D_00484950, (double)p->weight, max);
+    fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x7F, s->f04 + 0x11, text, 100000);
+    fontEnd();
+}

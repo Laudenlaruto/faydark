@@ -24,7 +24,12 @@ class SpellHolyShield : public Spell {
 public:
     float manaAbsorbOnHit();
 };
-struct SkillHead {              // the start every skill object has (the vptr sits at 0x60, see skill.h)
+// The Ancestral Call spell: raises the damage of the players in its aura.
+class SpellAncestralCall : public Spell {
+public:
+    int posInAura(Point3 *p, float *boost, float *unused);
+};
+struct SkillHead {            // the start every skill object has (the vptr sits at 0x60, see skill.h)
     char pad00[4];
     int f04;                    // 0x04: bit 0 = may be used by a creature that is not under the player's control
     int f08;                    // 0x08: 3 for the skills that start at rank 1; 1 = the spell it makes is linked to the caster
@@ -47,6 +52,10 @@ struct spellStruct {
 class SkillRegeneration : public SkillHead {
 public:
     int getRegenAmount(int level);
+};
+class SkillArchery : public SkillHead {
+public:
+    float getDamageScale(int level);
 };
 extern SkillRegeneration *skills[];     // skills[19] is the regeneration skill
 

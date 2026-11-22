@@ -9,6 +9,13 @@ Newest first. One entry per working session / scheduled run.
   `f556C`, `f5BF4`, `f5C00[5]`, `f5C16`, `f5C1C/D`, `timers()` (15 entries of 0x68 from 0x55F0: id -1 / active). Retail
   recomputes `&player[p]` for each group of stores; spelling every access `player[p].x` gets 118/393 at 0x550 (not committed as it
   needs a macro or 150 repeated expressions), so the original is probably a chain of inlined initialisers.
+- **Draft:** `Player::playerRecomputeDamage` (NONMATCHING, 433/439 aligned, same size 0x6dc). Fields 0xD0/0xD4/0xD8 of `PlayerGold`
+  are `attack`, `damageMin`, `damageMax` (and `Spell` got `caster` at 0xC, `SpellAncestralCall`/`SkillArchery` partial classes in
+  player.h). The two inlined `playerGetFeatRank` searches and a `roundHalf` helper reproduce retail; what differs is the placement
+  of three instructions (`lui` of 0x40000 after the `p < 5` branch; damageMax load in the archery step). The permuter cannot
+  parse Player.
+- **Fragile move:** the new `PlayerGold` names (net.h) changed how `getMoveDir` and then `displayWeight` compile in shopdaemon.cpp
+  (symbol-hash CSE); both now live at the end of isolated.cpp with their own minimal declarations.
 - `playerRegenerateHealth`: two more variants of the rate constant (a `share` local, operand order) leave 109/119; rasolve
   says the temporaries at pseudo 103/155 must swap.
 

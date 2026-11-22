@@ -69,8 +69,11 @@ struct PlayerGold {
         float current;          // 0xC4: what spells and special attacks cost
         float max;              // 0xC8
         float pool;             // 0xCC: energy still to be given back, at poolStep per frame
-        int f0D0[4];            // 0xD0: set by playerInit to 11, 1, 2, 1
     } energy;
+    int attack;                 // 0xD0: the attack rating (playerRecomputeDamage)
+    int damageMin;              // 0xD4: the damage the player does (playerRecomputeDamage)
+    int damageMax;              // 0xD8
+    int f0DC;                   // 0xDC
     float f0E0;                 // 0xE0: the sum of the gear's attribute 30, times a constant (playerRecomputeAbilityModifiers)
     char f0E4[3];               // 0xE4
     char f0E7;                  // 0xE7

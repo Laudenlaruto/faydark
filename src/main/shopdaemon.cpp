@@ -183,45 +183,11 @@ void shopDrawGradient(int x0, int y0, int x1, int y1)
 
 extern struct pad netLocalPad[4];
 
-// Starts a cursor move of the shop screen from a player's pad (right 1, left -1, down 4, up 2) when none is in progress and
-// the cursor has room to go that way; returns the direction in progress.
-int getMoveDir(int p, int rows, int cols, screenStruct *s)
-{
-    if ((netLocalPad[p].buttons & 0x4000) || (netLocalPad[p].buttons & 0x200000)) {
-        if (s->f14 == 0 && s->f18 <= cols - 2)
-            s->f14 = 1;
-    } else if ((netLocalPad[p].buttons & 0x1000) || (netLocalPad[p].buttons & 0x100000)) {
-        if (s->f14 == 0 && s->f18 > 0)
-            s->f14 = -1;
-    } else if ((netLocalPad[p].buttons & 0x2000) || (netLocalPad[p].buttons & 0x800000)) {
-        if (s->f14 == 0 && s->f1C < rows - 1)
-            s->f14 = 4;
-    } else if ((netLocalPad[p].buttons & 0x8000) || (netLocalPad[p].buttons & 0x400000)) {
-        if (s->f14 == 0 && s->f1C > 0)
-            s->f14 = 2;
-    }
-    return s->f14;
-}
-
 extern _texture *scaleTex[];            // the weight scale's bar, one per 14 percent
 extern const char D_00484950[];         // "%.1f/%d"
 void fontPrint(int x, int y, char *text, int color);
+void displayWeight(playerStruct *p, screenStruct *s);       // in isolated.cpp
 
-// Draws the carried weight: a bar that fills in steps of 14 percent (the 7th for everything above) and "weight/max" at its
-// right edge.
-void displayWeight(playerStruct *p, screenStruct *s)
-{
-    char text[0x10];
-    int step = (int)(p->carry.weight / p->carry.maxWeight * 100.0f) / 14;
-    if (step > 5)
-        step = 6;
-    textureDrawColor(scaleTex[step], s->f00 + 8, s->f04 + 4, 1, 0x80808080);
-    fontStart(smallFont, 1, 0x80323C3C, -1);
-    int max = (int)p->carry.maxWeight;
-    sprintf(text, D_00484950, (double)p->carry.weight, max);
-    fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x7F, s->f04 + 0x11, text, 100000);
-    fontEnd();
-}
 
 extern "C" unsigned int strlen(const char *s);
 

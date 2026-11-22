@@ -792,10 +792,10 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
     g->f0E4[1] = 0;
     g->f0E4[2] = 0;
     g->f0E0 = 0;
-    g->energy.f0D0[0] = 11;
-    g->energy.f0D0[2] = 2;
-    g->energy.f0D0[1] = 1;
-    g->energy.f0D0[3] = 1;
+    g->attack = 11;
+    g->damageMax = 2;
+    g->damageMin = 1;
+    g->f0DC = 1;
     g->hpv.healthPool = 0;
     g->f05C = 0;
     g->level = 1;
@@ -1735,6 +1735,114 @@ void playerRecomputeAbilityModifiers(void)
             g->energy.current = g->energy.max;
         if (g->hpv.maxHp < g->hp)
             g->hp = g->hpv.maxHp;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 433/439 aligned, same size: only the scheduling differs, in the archery step retail loads damageMax into the register
+// damageMin just freed (ours loads it earlier into a0), and in the two inlined feat searches the `lui` of the 0x40000 constant
+// sits after the `p < 5` branch (ours before it). Tried: addScaled helper, local lo/hi, unsigned p / rank variable (all worse).
+// The permuter cannot parse Player.
+// The player's attack rating and damage range from the weapon in hand (`flag` is passed on to getDamageRangeAll): the
+// weapon's own range and attack bonus plus a quarter of strength (dexterity for bows), the archery and one/two-handed feat
+// scales, an Ancestral Call aura of any player, then the Charm and Confuse-like status timers.
+static inline int roundHalf(float v)
+{
+    return v >= 0.0f ? (int)(v + 0.5f) : (int)(v - 0.5f);
+}
+
+// playerGetFeatRank, inlined by the compiler here.
+static inline int featRankOf(int p, long long featId)
+{
+    if ((unsigned)p >= 5)
+        return 0;
+    PlayerGold *g = &player[p];
+    for (int i = 0; i < 64; i++) {
+        if (gSkillTree[g->charClass].nodes[i].props.featId == featId) {
+            if (g->featRank[i] < 0)
+                return 0;
+            return g->featRank[i];
+        }
+    }
+    return 0;
+}
+
+void Player::playerRecomputeDamage(item::description *weapon, int flag)
+{
+    PlayerGold *g = &player[slot];
+    int strBonus = g->attr[0] / 4;
+    int dexBonus = g->attr[2] / 4;
+    g->damageMin = 1;
+    g->damageMax = 2;
+    g->attack = g->f058 * 20;
+    if (weapon) {
+        item::getDamageRangeAll(weapon, &g->damageMin, &g->damageMax, flag);
+        g->attack += item::getAttackBonus(weapon);
+        if (weapon->entry->weaponKind != 4 && weapon->entry->weaponKind != 6) {
+            g->damageMin += strBonus;
+            g->damageMax += strBonus;
+            g->attack += strBonus;
+        } else {
+            g->damageMin += dexBonus;
+            g->damageMax += dexBonus;
+            g->attack += dexBonus;
+        }
+        float oneHand = 1.0f;
+        float twoHand = 1.0f;
+        if (playerGetSkillRank(slot, 0x3C))
+            oneHand = playerGetSkillRank(slot, 0x3C) * 0.05f + 1.15f;
+        if (playerGetSkillRank(slot, 0x3D))
+            twoHand = playerGetSkillRank(slot, 0x3D) * 0.05f + 1.15f;
+        if (weapon->entry->weaponKind == 4) {
+            float scale = ((SkillArchery *)skills[48])->getDamageScale(playerGetSkillRank(slot, 0x30));
+            g->damageMin += roundHalf(g->damageMin * scale);
+            g->damageMax += roundHalf(g->damageMax * scale);
+        }
+        if (g->weaponSets[2]) {
+            if (weapon->entry->flags == 1)
+                oneHand *= (featRankOf(slot, 0x40000) * 2.0f + 60.0f) * 0.01f;
+            else if (weapon->entry->flags == 8)
+                twoHand *= (featRankOf(slot, 0x40000) * 2.0f + 60.0f) * 0.01f;
+        }
+        if (weapon->entry->flags == 1) {
+            g->damageMin = (int)(g->damageMin * oneHand + 0.5f);
+            g->damageMax = (int)(g->damageMax * oneHand + 0.5f);
+        } else if (weapon->entry->flags == 8) {
+            g->damageMin = (int)(g->damageMin * twoHand + 0.5f);
+            g->damageMax = (int)(g->damageMax * twoHand + 0.5f);
+        }
+    } else {
+        g->damageMin = strBonus + 1;
+        g->damageMax = strBonus + 2;
+        g->attack = g->f058 * 20 + strBonus;
+    }
+    float boost = 0;
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        SpellAncestralCall *aura = (SpellAncestralCall *)player[playersAlive[i]].creature->checkIfSpellIsRunning(
+            typeid(SpellAncestralCall));
+        if (aura) {
+            float amount;
+            if (aura->posInAura(&pos, &amount, 0) || aura->caster == this) {
+                if (boost < amount)
+                    boost = amount;
+            }
+        }
+    }
+    if (boost != 0) {
+        g->damageMin = roundHalf(g->damageMin * boost);
+        g->damageMax = roundHalf(g->damageMax * boost);
+        g->attack = roundHalf(g->attack * boost);
+    }
+    if (timers[2]) {
+        g->damageMin = (int)(g->damageMin * 1.5f);
+        g->damageMax = (int)(g->damageMax * 1.5f);
+        g->attack = (int)(g->attack * 1.5f);
+    }
+    if (timers[4]) {
+        g->damageMin = (int)(g->damageMin * 1.2f);
+        g->damageMax = (int)(g->damageMax * 1.2f);
+        g->attack = (int)(g->attack * 1.2f);
     }
 }
 #endif

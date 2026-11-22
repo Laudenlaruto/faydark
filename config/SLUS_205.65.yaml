@@ -574,9 +574,9 @@ segments:
       - [0x0B1D78, cpp, decomp/inventoryload_314]  # decompiled, see config/decompiled.txt
       - [0x0B1FE8, asm, main/inventoryLoad_2]  # 2 funcs
       - [0x0B2028, asm, main/shopMsgCallback]  # 2 funcs
-      - [0x0B25B8, cpp, decomp/shopdaemon_315]  # decompiled, see config/decompiled.txt
+      - [0x0B25B8, cpp, decomp/isolated_315]  # decompiled, see config/decompiled.txt
       - [0x0B26F0, asm, main/updateCursor]  # 4 funcs
-      - [0x0B33D0, cpp, decomp/shopdaemon_316]  # decompiled, see config/decompiled.txt
+      - [0x0B33D0, cpp, decomp/isolated_316]  # decompiled, see config/decompiled.txt
       - [0x0B3500, asm, main/shopRun]  # 1 funcs
       - [0x0B3920, cpp, decomp/shopdaemon_317]  # decompiled, see config/decompiled.txt
       - [0x0B3B20, asm, main/shopStart]  # 1 funcs
