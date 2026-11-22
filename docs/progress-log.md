@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-22 (12:40 run): main/Player continued (1 match, 3 new drafts)
+- Candidates: all 39 files of build/candidates/matched were already integrated; the upstream manifest has no Player entries.
+- **Matched:** `playerRecallSpell` (new `PlayerGold::savedLevel` at 0x24 and `savedPos` at 0x44; the hub names are copied with
+  `memcpy(levelName, D_.., 9 or 7)`, which gives retail's inline unaligned copies; `strcpy` stays a call for the saved level; the
+  by-value `Point3` result of `objectFindEmptySpot` must be assigned straight into `player[i].savedPos` — a named local changes the
+  stack slots; the order of the stores in the light loop decides which `lui` comes first).
+- **Drafts (NONMATCHING, committed):** `playerDrawWeaponEffects` 237/308 aligned (same frame; retail keeps the constant 1 in s7
+  and `&player[slot]` in s5 unspilled; written as a free function `playerDrawWeaponEffectsDraft` because declaring a new method in
+  `Player` changed how `Player::msg_hurt` compiles, the build then mismatched at msg_hurt), `Player::resurectEffect` 112/355
+  (logic, LightEffect call and function-local `ParticleDef` right; retail keeps every Point3 temporary in memory),
+  `Player::playerBlockSparks` 185/398 (structure right, ours 0x70 bytes bigger).
+- Near misses re-checked: `playerRegenerateHealth` 109/119 (rasolve: exact, two float temporaries swapped: the 0.0 constant must
+  get $f21 and the rate constant $f22; reordering the rank test did not move them) and `doSlamEffect` 133/150 (rasolve finds no
+  allocation change; counter/`&to` swap and the order of four spills).
+- Lessons: adding a method declaration to `Player` or a field to `PlayerGold` is not free (a `weaponFx` field next to the method
+  made tools/place_data.py crash); test with `ninja` after each header edit in this unit.
+- Not attempted yet in Player: `playerInit`, `playerDamageHandler`, `playerAttackEnemy`, `playerRecomputeDamage`.
+
 ## 2026-11-22: main/vblankHandler closed as partial, main/Player (1 match, 3 drafts)
 - Candidates: all 39 files in build/candidates/matched were already integrated.
 - **vblankHandler** is `partial`: its remaining functions need instructions with no C++ spelling (`ei`/`sync`, `ctc2`, `mfc0`).
