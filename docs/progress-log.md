@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-22: main/vblankHandler closed as partial, main/Player (1 match, 3 drafts)
+- Candidates: all 39 files in build/candidates/matched were already integrated.
+- **vblankHandler** is `partial`: its remaining functions need instructions with no C++ spelling (`ei`/`sync`, `ctc2`, `mfc0`).
+  Drafts (NONMATCHING) added for `engineLoadEnvTex` (17/23 aligned), `engineRestore` (48/51), `initVIF` (35/60), `vblankHandler`
+  (42/128, ends in `sync; ei`) and `engineInit` (147/482); `engineSyncVBlank` still needs `volatile` on `vblankCount`/`vblankField`
+  (config/volatile_globals.txt, which the agent cannot edit).
+- **Matched in Player:** `Player::msg_hurt(float, GameObject *, int)` (new `SpellHolyShield`, `Player::playerBlockSparks`
+  declarations; a blocking player facing the attacker; the dot product of the facing and the attacker direction is an inline
+  `dotXY(Point3 *, Point3 *)`, which gives retail's loads through a pointer; the sprintf buffer is 0x40 bytes, not 0x50: the frame
+  size depended on it).
+- **Drafts:** `Player::castNewStyle` matched 221/221 but only in some layouts of the file (tools/fragile.py: 7 of 8 layouts differ;
+  the last statement `player[slot].energy.current -= cost` comes out as `mult v0,v1; mflo` and another call register); it is kept
+  as a draft (NONMATCHING) with the reason; `playerRecomputeAbilityModifiers` 240/336 (retail strength-reduces two bases of
+  `player[p]`: s1 = `&player[p]`, s0 = `&player[p].energy`; ours forms one).
+- New header facts: `SkillHead` has the vptr at 0x60 with `canUse`/`makeSpell`/`getEnergyCost` (slots 0x08/0x10/0x38), `Player` has
+  `getSkillRank` at vtable 0xE0, `spellStruct` (name inline, skill index at 0x20), `Player::abilityBonus[4]` at 0x464,
+  `PlayerGold::energy.perLevel` (a `signed char` at 0xC0) and `f0E0`.
+- `playerLogInventory` moved to isolated.cpp (it was matched by luck in player.cpp: 7 of 8 layouts differed).
+- Lessons: a float literal that comes out as a `.sdata` load instead of `lui`/`mtc1` is a wrong constant (0x43AA0000 is 340.0, not
+  333.0); an array member `name[0x20]` at offset 0 passes `this` itself to strcmp (`move a0,s4`), a `const char *` does `lw a0,0(s4)`.
+
 ## 2026-11-21 (2): main/ShopDaemon started (12 matches), vblankHandler packet drafts
 - Candidates: all 38 files in build/candidates/matched were already integrated; no clean farm result was left unapplied.
 - **Matched (12, all in src/main/shopdaemon.cpp):** `displayItems`, `printHelpMessage`, `shopBuy`, `shopMouseOnHotSpot`,
