@@ -2027,3 +2027,60 @@ void Player::playerFindTarget(float r)
         listOnewayLink(&enemies, &list[bestIdx]->list00, list[bestIdx]);
 }
 #endif
+
+#ifdef NONMATCHING
+// Draft, 237/308 aligned (0x4d0 vs 0x4b0), same frame and stack layout as retail (model/tex shared at sp+0x10, one name buffer
+// and one by-value Point3 per slot). Retail keeps the constant 1 in s7 (loop-invariant: the `where == 1` test, `f578 == 1` and
+// the hand argument of slot 1) and `&player[slot]` in s5 without a spill, and loads texIndex before the gamePlayersPresent test;
+// ours spills g to the stack and rematerialises the 1. Passing texIndex/the fx pointer instead of g made it worse (219).
+extern char netPredictionFastForward;
+int inventoryItemCheckSlot(int p, item::description *d);
+
+// Runs the effect of the weapon `d` held in `hand` (its effect state is that hand's), with the model that was cached for it.
+static inline void runHandEffect(Player *p, PlayerGold *g, item::description *d, ArmorCache *cache, int hand, float f,
+                                 _modelHeader **model, _texture **tex)
+{
+    char name[0x80];
+    if (!gamePlayersPresent) {
+        *model = 0;
+        *tex = 0;
+    } else if (d->entry->texture) {
+        item::getPicName(name, g->texIndex, d);
+        name[strlen(name) - 4] = 0;
+        cacheEquipment(name, cache, model, tex);
+    } else {
+        *model = (_modelHeader *)item::globalItem[d->entry->proxyMeshId].resource0;
+        *tex = (_texture *)item::globalItem[d->entry->proxyMeshId].resource1;
+    }
+    fxRunWeapon(d, *model, (fxWeaponState *)((char *)g + 0x5C20 + hand * 0x40), p->pos, p->heading, p->modelHeader, &p->animation, f,
+                p->f578 == 1 || p->f578 == 6, hand, 1.0f, 0);
+}
+
+// Draws the effects of the weapons the player holds: the one of the active weapon set and the one in the second hand, each
+// with the model cached for the slot (0, 1 or 2) it is worn in. Not for a local player of a network game that is not
+// being predicted.
+// (Written as a free function: declaring `void playerDrawWeaponEffects(float)` in Player changes how Player::msg_hurt compiles.
+// The real function is Player::playerDrawWeaponEffects(float).)
+void playerDrawWeaponEffectsDraft(Player *self, float f)
+{
+    if (netNetworkMode && netPlayerIsLocal(self->slot)) {
+        if (!(self->flags & 0x20000) || netPredictionFastForward)
+            return;
+    }
+    PlayerGold *g = &player[self->slot];
+    for (int hand = 0; hand < 2; hand++) {
+        item::description *d = hand ? g->weaponSets[2] : g->weaponSets[g->weaponSet];
+        if (!d)
+            continue;
+        _modelHeader *model;
+        _texture *tex;
+        int where = inventoryItemCheckSlot(self->slot, d);
+        if (where == 0)
+            runHandEffect(self, g, d, &cache_007CB770[7][self->slot], 0, f, &model, &tex);
+        if (where == 1)
+            runHandEffect(self, g, d, &cache_007CB770[8][self->slot], 1, f, &model, &tex);
+        if (where == 2)
+            runHandEffect(self, g, d, &cache_007CB770[6][self->slot], 0, f, &model, &tex);
+    }
+}
+#endif

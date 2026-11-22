@@ -105,8 +105,7 @@ public:
     void castNewStyle(spellStruct *spell);
     void playerFindRandomAttackAnim(int type);
     void msg_hurt(float damage, GameObject *from, int kind);
-    void playerBlockSparks(int kind);
-    ~Player();
+    void playerBlockSparks(int kind);    ~Player();
     void resurectEffect();
     int preCacheArmor();
     void msg_collision(GameObject *other);
