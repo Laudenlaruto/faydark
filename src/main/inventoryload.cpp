@@ -67,24 +67,20 @@ int itemEquipped(int p, item::description *d)
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 26/27 aligned, same size: only the order of the constant loads before the loop differs (retail: 2, 320, 448, -1, then
-// the counter 1; ours the counter first).
-// Starts the inventory screens of the two local players empty.
+// Starts the inventory screens of the two local players empty. (Indexing `inventory[i]` in an upward loop is what gets the
+// counter reversed after the hoisted constants; a pointer stepped by hand loaded the counter first.)
 void inventoryInit(void)
 {
     memset(inventory, 0, 0x1D0);
-    InventoryState *s = inventory;
-    for (int i = 1; i >= 0; i--, s++) {
-        s->f4C = 2;
-        s->f08 = 0x140;
-        s->f0C = 0x1C0;
-        s->f00 = 0;
-        s->f04 = 0;
-        s->f34 = -1;
+    for (int i = 0; i < 2; i++) {
+        inventory[i].f4C = 2;
+        inventory[i].f08 = 0x140;
+        inventory[i].f0C = 0x1C0;
+        inventory[i].f00 = 0;
+        inventory[i].f04 = 0;
+        inventory[i].f34 = -1;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 46/84 aligned (0x144 vs 0x150): retail walks `&player[0].pages[2]` with a pointer stepped by 0x5DB0 for the other

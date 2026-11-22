@@ -3725,6 +3725,7 @@ playerGetPotionsLeft__Fii                     src/main/player.cpp
 setState__6Playeri                            src/main/player.cpp
 playerRecallSpell__Fv                         src/main/player.cpp
 inventoryReset__Fv                            src/main/inventoryload.cpp
+inventoryInit__Fv                             src/main/inventoryload.cpp
 equipMenu__Fii                                src/main/inventoryload.cpp
 inventoryFrameRun__Fv                         src/main/inventoryload.cpp
 inventoryUnload__Fv                           src/main/inventoryload.cpp
