@@ -1322,6 +1322,117 @@ int recomputePaperDollModifiers(int p)
     return armor + g->attr[2] / 2;
 }
 
+#ifdef NONMATCHING
+// Draft, 196/236 aligned, 8 bytes off: retail folds `player + 0x54` into the offset of the first read of texIndex and computes
+// the address again (mult) for the two later reads; ours forms `player + 0x50` for all and some of the branch layouts differ.
+// Picks the animation that follows the last attack animation (f451, 1-5) for an attack of kind `type` (0 light, 1 and 5
+// heavy, 2 and 3 ranged, 7 special): a table of transitions, some of them chosen by chance (r is a 16-bit random number);
+// the characters of texture set 9 have their own transitions.
+void Player::playerFindRandomAttackAnim(int type)
+{
+    int r = syncRand() % 0x10000;
+    if (player[slot].texIndex == 9) {
+        if (type == 5) {
+            if (f451 == 1)
+                f451 = 2;
+            else if (f451 == 2)
+                f451 = 3;
+            else if (f451 == 3)
+                f451 = 1;
+        } else if (type == 0) {
+            if (f451 == 1) {
+                if (r < 0x5555)
+                    f451 = 2;
+                else if (r > 0xAAA9)
+                    f451 = 1;
+                else
+                    f451 = 3;
+            } else if (f451 == 2) {
+                if (r < 0x7FFF)
+                    f451 = 1;
+                else
+                    f451 = 3;
+            } else if (f451 == 3) {
+                f451 = 4;
+            } else if (f451 == 4) {
+                if (r < 0x7FFF)
+                    f451 = 2;
+                else
+                    f451 = 1;
+            } else if (f451 == 5) {
+                f451 = 4;
+                if (r >= 0x5555) {
+                    if (r > 0xAAA9)
+                        f451 = 1;
+                    else
+                        f451 = 3;
+                }
+            }
+        } else if (type == 1) {
+            if (f451 == 1)
+                f451 = 2;
+            else if (f451 == 2) {
+                if (r < 0x7FFF)
+                    f451 = 1;
+                else
+                    f451 = 3;
+            } else if (f451 == 3)
+                f451 = 2;
+        }
+    }
+    if (type == 0) {
+        if (player[slot].texIndex != 9) {
+            if (f451 == 1) {
+                f451 = r < 0x7FFF ? 2 : 4;
+            } else if (f451 == 2) {
+                if (r < 0x5555)
+                    f451 = 1;
+                else if (r > 0xAAA9)
+                    f451 = 5;
+                else
+                    f451 = 3;
+            } else if (f451 == 3) {
+                f451 = r < 0x7FFF ? 2 : 4;
+            } else if (f451 == 4) {
+                if (r < 0x5555)
+                    f451 = 1;
+                else if (r > 0xAAA9)
+                    f451 = 5;
+                else
+                    f451 = 3;
+            } else {
+                f451 = r < 0x7FFF ? 2 : 4;
+            }
+        }
+    } else if (type == 2 || type == 3) {
+        if (f451 == 1) {
+            f451 = r < 0x7FFF ? 2 : 4;
+        } else if (f451 == 2) {
+            f451 = r < 0x7FFF ? 1 : 3;
+        } else if (f451 == 3) {
+            f451 = r < 0x7FFF ? 2 : 4;
+        } else if (f451 == 4) {
+            f451 = r < 0x7FFF ? 1 : 3;
+        }
+    } else {
+        if (type == 5 || type == 1) {
+            if (player[slot].texIndex != 9) {
+                if (f451 == 1 || f451 == 3)
+                    f451 = 2;
+                else if (f451 == 2)
+                    f451 = r < 0x7FFF ? 1 : 3;
+            }
+        }
+        if (type == 7) {
+            if (f451 == 1)
+                f451 = 2;
+            else
+                f451 = 1;
+        }
+    }
+}
+#endif
+
 extern const float D_004804A0;
 extern const float D_004804A4;
 extern const float D_004804A8;

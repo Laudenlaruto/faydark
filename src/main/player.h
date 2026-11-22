@@ -60,7 +60,8 @@ public:
         char pad0C[0x0C];
     } slots3C8[5];              // 0x3C8: ~Player destroys the list of each
     int f440;                   // 0x440: frameNm of the last dismount
-    char pad444[0x452 - 0x444];
+    char pad444[0x451 - 0x444];
+    signed char f451;           // 0x451: the attack animation that was played last (1-5)
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
     char idling;                // 0x453: an idle animation is playing
     char pad454[0x464 - 0x454];
@@ -102,6 +103,7 @@ public:
 
     Player(Point3 pos, short heading, int slot, int extra);
     void castNewStyle(spellStruct *spell);
+    void playerFindRandomAttackAnim(int type);
     void msg_hurt(float damage, GameObject *from, int kind);
     void playerBlockSparks(int kind);
     ~Player();
