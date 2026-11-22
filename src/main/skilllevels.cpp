@@ -228,10 +228,6 @@ void SkillEntangle::getRankDescription(unsigned short *buf, int level)
     usprintf(buf, fmt, (float)a, (float)(int)word, (float)b, (float)c, 0, 0, 0, 0);
 }
 
-#ifdef NONMATCHING
-// FireArrow/ColdArrow: identical except that retail's `div` has no zero-divisor check (`beqzl/break 7`). The retail
-// build used -mno-check-zero-division (its unsigned `divu` in Cat::setState has none either) and tools/eecc.py's
-// DEFAULT_CFLAGS does not pass it, so every function with an integer division is blocked until it does.
 void SkillFireArrow::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
@@ -242,12 +238,11 @@ void SkillFireArrow::getRankDescription(unsigned short *buf, int level)
 
 void SkillColdArrow::getRankDescription(unsigned short *buf, int level)
 {
-    int a = getRankValue(0, level);
+    int a = getRankValue(2, level);
     int b = getRankValue(1, level) / 12;
-    int c = getRankValue(2, level);
+    int c = getRankValue(3, level);
     usprintf(buf, textGetString((char *)D_00478248), (float)a, (float)b, (float)c, 0, 0, 0, 0, 0);
 }
-#endif
 
 void SkillHarmTouch::getRankDescription(unsigned short *buf, int level)
 {

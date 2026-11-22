@@ -352,6 +352,8 @@ getRankDescription__18SkillConvertUndeadPUsi  src/main/skilllevels.cpp
 getRankDescription__15SkillClericRootPUsi     src/main/skilllevels.cpp
 getRankDescription__13SkillEntanglePUsi       src/main/skilllevels.cpp
 getRankDescription__14SkillHarmTouchPUsi      src/main/skilllevels.cpp
+getRankDescription__14SkillFireArrowPUsi      src/main/skilllevels.cpp
+getRankDescription__14SkillColdArrowPUsi      src/main/skilllevels.cpp
 getRankDescription__13SkillDarknessPUsi       src/main/skilllevels.cpp
 getRankDescription__16SkillConeOfFrostPUsi    src/main/skilllevels.cpp
 getRankDescription__15SkillFrostStormPUsi     src/main/skilllevels.cpp
