@@ -25,8 +25,11 @@ Newest first. One entry per working session / scheduled run.
   getRankDescription` needed its ranks read as 2, 1/12, 3 (not 0, 1/12, 2). Counts that stay above the listed ones are the
   compiler-generated destructors/type_info/clone functions, which are not listed. Still near: `SkillHammerOfWrath::
   getRankDescription` 95/96 (two `mtc1`s swapped), `MissileWeapon::msg_draw` 304/307.
-- `src/main/cacheclear.cpp` does not compile under -DNONMATCHING (a `lumpFind` redeclaration at line 899 conflicts with
-  resource.h): its drafts cannot be checked with tools/match.py until that is fixed.
+- `src/main/cacheclear.cpp` did not compile under -DNONMATCHING (a local `lumpFind` redeclaration returning another type
+  conflicted with resource.h), so none of its functions could be checked with tools/match.py; fixed with a `lumpTexture` helper
+  over resource.h's `LumpEntry` (its `offset` is the resource pointer once the lump is loaded). `texCacheData` then matches
+  21/21 only with volatile stores into `decodeQ` (as the upstream C has): it needs `decodeQ` in config/volatile_globals.txt
+  (maintainer), kept as a draft with a FAKEMATCH note.
 - `playerLogInventory` moved to isolated.cpp (it was matched by luck in player.cpp: 7 of 8 layouts differed).
 - Lessons: a float literal that comes out as a `.sdata` load instead of `lui`/`mtc1` is a wrong constant (0x43AA0000 is 340.0, not
   333.0); an array member `name[0x20]` at offset 0 passes `this` itself to strcmp (`move a0,s4`), a `const char *` does `lw a0,0(s4)`.
