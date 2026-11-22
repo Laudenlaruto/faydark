@@ -30,6 +30,12 @@ Newest first. One entry per working session / scheduled run.
   over resource.h's `LumpEntry` (its `offset` is the resource pointer once the lump is loaded). `texCacheData` then matches
   21/21 only with volatile stores into `decodeQ` (as the upstream C has): it needs `decodeQ` in config/volatile_globals.txt
   (maintainer), kept as a draft with a FAKEMATCH note.
+- The permuter setup (tools/permute.py and the farm) fails on every function of Player.cpp: it flattens the class bodies into C
+  structs and stops at `PlayerGold::invEntries` (an inline method with a body) and at the `virtual` declarations in `Player`
+  (`Syntax error in base.c`). Moving `invEntries` out of the struct was tried and only moved the failure to `virtual void
+  vfnD0();`; the farm's near-misses for Player (regenerate health/energy 109/119, 141/152; the markers 136/178) wait for a
+  tooling fix.
+- Totals at the end of the run: 3739 functions, 901,500 of 3,840,588 code bytes (23.47%).
 - `playerLogInventory` moved to isolated.cpp (it was matched by luck in player.cpp: 7 of 8 layouts differed).
 - Lessons: a float literal that comes out as a `.sdata` load instead of `lui`/`mtc1` is a wrong constant (0x43AA0000 is 340.0, not
   333.0); an array member `name[0x20]` at offset 0 passes `this` itself to strcmp (`move a0,s4`), a `const char *` does `lw a0,0(s4)`.
