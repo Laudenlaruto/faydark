@@ -1,8 +1,8 @@
 // Lighting (main/Light).
 #include "light.h"
 
-#ifdef NONMATCHING
-// 69/71: only `move a2,sp` and `lui v0,%hi(charDirectDir)` are scheduled in the opposite order.
+// Transforms the scene's two directional lights into camera space (the second one's direction is flattened by half and
+// normalised) and keeps a copy for the characters' light.
 void transformSceneLightTask()
 {
     matTransform34Vec(&scene.dirA, &worldCameraMatrix, &scene.dir0);
@@ -21,7 +21,6 @@ void transformSceneLightTask()
     scene.dirB.z = -scene.dirB.z;
     charDirectDir2 = scene.dirB;
 }
-#endif
 
 void lightSetSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level)
 {
