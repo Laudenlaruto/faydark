@@ -37,7 +37,8 @@ struct PlayerGold {
     unsigned char look1;        // 0x21
     unsigned char look2;        // 0x22
     unsigned char look3;        // 0x23
-    char pad024[0x50 - 0x24];
+    char savedLevel[0x20];      // 0x24: the level the character was saved in (the recall spell returns there)
+    Point3 savedPos;            // 0x44: and where in it
     int charClass;              // 0x50: 4 = the class the named-item drops favour (see item::createNamedRandom)
     int texIndex;               // 0x54: which armour texture set the character wears (read as a word)
     char f058;                  // 0x58: set by the inventory message 9

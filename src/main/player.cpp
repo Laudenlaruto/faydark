@@ -1078,6 +1078,89 @@ int playerNetDead(void)
     return 1;
 }
 
+struct LightColor {
+    int r, g, b, a;
+};
+extern LightColor haloColor[];          // per player: the colours of the recall effect's halo and light
+extern LightColor castLightColor[];
+extern const float D_0048049C;
+extern char levelName[];
+extern "C" int strcmp(const char *a, const char *b);
+extern "C" char *strcpy(char *dst, const char *src);
+extern signed char cutMode;
+extern signed char playerRecalled;
+extern signed char recallEnter;
+extern Point3 recallPos[];              // where each player stood when the recall began
+extern const char D_00465FE8[];         // "kelethin"
+extern const char D_00464DB8[];         // "gnomehub"
+extern const char D_00465FF8[];         // "beachhub"
+extern const char D_004846E0[];         // "elfhub"
+extern const char D_004846E8[];         // "airhub"
+extern void gameGetFullLevelName(char *name);
+
+// Runs the recall spell: the lights of the effect are set when it starts (60 frames), and when it ends the players go
+// back to the hub of the area they are in (or to the level they were saved in, if they are in a hub already).
+void playerRecallSpell(void)
+{
+    if (!recallOn)
+        return;
+    if (recallOn == 60) {
+        for (int i = 0; i < nmPlayers; i++) {
+            haloColor[i].r = 100;
+            haloColor[i].g = 200;
+            haloColor[i].b = 255;
+            castLightColor[i].r = 0x56;
+            castLightColor[i].g = 0x7E;
+            castLightColor[i].b = 0xFA;
+            castLightColor[i].a = -0x60;
+            lightIntensity[i] = 0;
+            lightInc[i] = D_0048049C;
+        }
+    }
+    recallOn--;
+    if (recallOn)
+        return;
+    for (int i = 0; i < nmPlayers; i++) {
+        lightIntensity[i] = 0;
+        lightInc[i] = 0;
+        Creature *c = player[i].creature;
+        if (c)
+            lightDeactivate(&((Player *)c)->light4F4);
+    }
+    if (cutMode || !nmPlayersAlive)
+        return;
+    char *level = levelName + 0x51;
+    if (strcmp(D_00465FE8, level) && strcmp(D_00464DB8, level) && strcmp(D_00465FF8, level) &&
+        strcmp(D_004846E0, level) && strcmp(D_004846E8, level)) {
+        for (int i = 0; i < nmPlayers; i++) {
+            Creature *c = player[i].creature;
+            if (c && player[i].hp > 0) {
+                player[i].savedPos = c->pos;
+            } else {
+                player[i].savedPos = objectFindEmptySpot(player[playersAlive[0]].creature->pos, 0x48, 0x18, 0);
+            }
+            gameGetFullLevelName(player[i].savedLevel);
+        }
+        recallEnter = 1;
+        if (levelFlags & 0x20000)
+            memcpy(levelName, D_00465FE8, 9);
+        else if (levelFlags & 0x10000)
+            memcpy(levelName, D_00464DB8, 9);
+        else if (levelFlags & 0x8000)
+            memcpy(levelName, D_00465FF8, 9);
+        else if (levelFlags & 0x400)
+            memcpy(levelName, D_004846E0, 7);
+        else if (levelFlags & 0x200)
+            memcpy(levelName, D_004846E8, 7);
+    } else {
+        playerRecalled = 1;
+        for (int i = 0; i < nmPlayers; i++)
+            recallPos[i] = player[i].savedPos;
+        strcpy(levelName, player[0].savedLevel);
+    }
+    levelName[0x50] = -3;
+}
+
 // The colour (ABGR) of the map marker of player `p`, with `alpha` as its alpha.
 unsigned playerGetMarkerColor(int p, int alpha)
 {
@@ -1521,8 +1604,6 @@ extern SkillTree::Node ClericSkillTree[];
 extern SkillTree::Node ShadowKnightSkillTree[];
 extern SkillTree::Node WizardSkillTree[];
 extern SkillTree::Node RangerSkillTree[];
-extern "C" int strcmp(const char *a, const char *b);
-extern "C" char *strcpy(char *dst, const char *src);
 
 // Copies the fields after the name of a feat node.
 inline void copyProps(SkillTree::Node::Props *to, SkillTree::Node::Props *from)
@@ -1763,7 +1844,6 @@ void Player::castNewStyle(spellStruct *spell)
 
 extern char recallOn;
 extern char interfaceOn;
-extern char levelName[];
 extern int gameControlPaused;
 extern int gameFlags[];
 int jumpGateJumping(void);
