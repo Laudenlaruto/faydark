@@ -2,7 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-22 (17:40 run): main/Player continued (0 matches, 1 new draft)
+## 2026-11-22 (17:40 run): main/Player continued (1 match: castNewStyle; 5 new drafts)
+- **Matched:** `Player::castNewStyle` (221/221): it was a layout-dependent draft (7 of 8 layouts differed); the new `PlayerGold`
+  names of this run moved it to a layout where it matches, and `tools/fragile.py` now says 2 of 8 layouts differ ("the usual
+  outcome"). Listed in config/decompiled.txt.
+- `playerPlayRandomIdle` 91/156 -> 149/156 (same size): every name arm of the `animSet` chain makes its own
+  `animAddTransitionTo(lumpFindResource(player[slot].creature->resources->id, name))` call and GCC cross-jumps them, as
+  retail. The same shape took `resetPlayerAnimations` from 36 to 62/115 (its three slots are unrolled, no loop).
 - Candidates: all 39 files of build/candidates/matched were already integrated; no Player entries in the upstream manifest.
 - **Draft:** `playerInit` (NONMATCHING, 74/393 aligned, 0x4b8 vs 0x664). Every store and offset is retail's. `PlayerGold` gained
   `f05C`, `f0A8`, `f0E4/f0E7`, `energy.f0D0[4]` (four ints 11/1/2/1; replaces the unused `poolStep`), `f4560`, `f5568`,
