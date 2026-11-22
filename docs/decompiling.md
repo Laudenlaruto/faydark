@@ -603,7 +603,20 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - `player[i].savedPos = objectFindEmptySpot(...)` (the by-value Point3 result assigned straight into the field) gives retail's
   stack slots (result at sp+0, argument copy at sp+0x10, temporary copy at sp+0x20); a named `Point3 spot` local changes them.
 - Player::msg_hurt is fragile to *any* new declaration in `class Player` (it matches in 7 of 8 layouts: tools/fragile.py); a draft
-  of a Player method must be written as a free function until msg_hurt is moved out of the way.
+  of a Player method must be written as a free function until msg_hurt is moved out of the way. To measure such a draft add the
+  declaration and rename the function temporarily (tools/match.py needs the real mangled name), then undo both.
+- **Out-parameter helpers** (playerDrawWeaponEffects): when retail reads a local right after a call that filled it through its
+  address (`lw a1,16(sp)`), write the per-slot code as `static inline void load(..., T **out)` that only *writes* `*out`, and read
+  the function's own local afterwards. Reading `*out` inside the helper reloads through the pointer register; locals declared
+  inside an inline helper get their own stack slots per expansion (frame too big), locals written out per branch share one name
+  buffer (frame too small).
+- **Repeated `player[slot].field` (no `PlayerGold *g`)** is what retail has in playerDamageHandler (482/509 vs 390/503 with a
+  local pointer), while playerDrawWeaponEffects and playerAttackEnemy keep `&player[slot]` in a register: check both forms.
+- `at = &pos; if (flags & 0x200000) at = 0;` gives a `movn`, the ternary `flags & m ? 0 : &pos` a `movz` (playerAdvanceAnimation).
+- `x += roundHalf(x * k)` for the pair damageMin/damageMax: retail loads the second operand right after the first sum, ours one
+  instruction earlier (playerRecomputeDamage 435/439, playerAttackEnemy's slam bonus): still open.
+- A new field name in `PlayerGold` (net.h) shifts the symbol hash order of every file that includes it: `getMoveDir` and
+  `displayWeight` of shopdaemon.cpp had to move to isolated.cpp.
 
 ## Float constants are literals
 

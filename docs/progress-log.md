@@ -24,6 +24,9 @@ Newest first. One entry per working session / scheduled run.
   when the feat 0x40000 is learned and `f450 & 1`, kind bits (0x1000 / 0x40000 / 0x80000 / 0x200000), slam bonus of feat
   0x20000 through `playerGetSlamDamageAdd`, `SpellHarmTouch::attack`, `gameAttackResolver`, then bytes 0x3D/0x3E of the hand's
   weapon effect state (0x5C20 + 0x40 * hand) say what was hit. `Player::f450`, `AutoProp`, `SpellHarmTouch` declared in player.h.
+- **`playerDrawWeaponEffects` draft 237/308 -> 272/300 aligned, same size:** the per-slot code is an inline helper that only
+  *writes* `*model`/`*tex` (through `cacheEquipment`), while the function reads its own locals `model`/`tex` for `fxRunWeapon`:
+  retail reads them straight from the stack (`lw a1,16(sp)`), where a helper that reads `*model` reloads through the pointer.
 - `playerAdvanceAnimation`: `at = &pos; if (flags & 0x200000) at = 0;` gives retail's `movn` (43/62 instead of 38).
 - **Fragile move:** the new `PlayerGold` names (net.h) changed how `getMoveDir` and then `displayWeight` compile in shopdaemon.cpp
   (symbol-hash CSE); both now live at the end of isolated.cpp with their own minimal declarations.
