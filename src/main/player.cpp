@@ -2388,16 +2388,17 @@ void Player::playerFindTarget(float r)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 237/308 aligned (0x4d0 vs 0x4b0), same frame and stack layout as retail (model/tex shared at sp+0x10, one name buffer
-// and one by-value Point3 per slot). Retail keeps the constant 1 in s7 (loop-invariant: the `where == 1` test, `f578 == 1` and
-// the hand argument of slot 1) and `&player[slot]` in s5 without a spill, and loads texIndex before the gamePlayersPresent test;
-// ours spills g to the stack and rematerialises the 1. Passing texIndex/the fx pointer instead of g made it worse (219).
+// Draft, 272/300 aligned, same size (measured as the method Player::playerDrawWeaponEffects(float)), same frame and stack
+// layout as retail (model/tex shared at sp+0x10, one name buffer and one by-value Point3 per slot). What made the difference:
+// `model`/`tex` are locals of the function that the three slots fill through a helper (retail reads them straight from the
+// stack, a helper that read `*model` reloaded them through the pointer). What is left: retail loads texIndex (`lw a1,84(s5)`)
+// before the gamePlayersPresent test in every slot (passing g->texIndex by value gets that load but costs 8 bytes elsewhere).
 extern char netPredictionFastForward;
 int inventoryItemCheckSlot(int p, item::description *d);
 
-// Runs the effect of the weapon `d` held in `hand` (its effect state is that hand's), with the model that was cached for it.
-static inline void runHandEffect(Player *p, PlayerGold *g, item::description *d, ArmorCache *cache, int hand, float f,
-                                 _modelHeader **model, _texture **tex)
+// Gets the model and texture of the weapon `d` from the cache slot `cache` (loading it), or the proxy model of its item.
+static inline void loadWeaponModel(PlayerGold *g, item::description *d, ArmorCache *cache, _modelHeader **model,
+                                   _texture **tex)
 {
     char name[0x80];
     if (!gamePlayersPresent) {
@@ -2411,8 +2412,6 @@ static inline void runHandEffect(Player *p, PlayerGold *g, item::description *d,
         *model = (_modelHeader *)item::globalItem[d->entry->proxyMeshId].resource0;
         *tex = (_texture *)item::globalItem[d->entry->proxyMeshId].resource1;
     }
-    fxRunWeapon(d, *model, (fxWeaponState *)((char *)g + 0x5C20 + hand * 0x40), p->pos, p->heading, p->modelHeader, &p->animation, f,
-                p->f578 == 1 || p->f578 == 6, hand, 1.0f, 0);
 }
 
 // Draws the effects of the weapons the player holds: the one of the active weapon set and the one in the second hand, each
@@ -2434,12 +2433,21 @@ void playerDrawWeaponEffectsDraft(Player *self, float f)
         _modelHeader *model;
         _texture *tex;
         int where = inventoryItemCheckSlot(self->slot, d);
-        if (where == 0)
-            runHandEffect(self, g, d, &cache_007CB770[7][self->slot], 0, f, &model, &tex);
-        if (where == 1)
-            runHandEffect(self, g, d, &cache_007CB770[8][self->slot], 1, f, &model, &tex);
-        if (where == 2)
-            runHandEffect(self, g, d, &cache_007CB770[6][self->slot], 0, f, &model, &tex);
+        if (where == 0) {
+            loadWeaponModel(g, d, &cache_007CB770[7][self->slot], &model, &tex);
+            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
+                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+        }
+        if (where == 1) {
+            loadWeaponModel(g, d, &cache_007CB770[8][self->slot], &model, &tex);
+            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C60), self->pos, self->heading, self->modelHeader,
+                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
+        }
+        if (where == 2) {
+            loadWeaponModel(g, d, &cache_007CB770[6][self->slot], &model, &tex);
+            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
+                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+        }
     }
 }
 #endif
