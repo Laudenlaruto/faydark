@@ -2161,11 +2161,10 @@ void Player::runNewStyleSpells(struct pad *p)
 
 void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float arc, ListHead *out, Creature *who);
 
-#ifdef NONMATCHING
-// Matched (221/221) in some layouts of the file but not in others: with other text before it, the last statement comes out as
-// `mult v0,v1; mflo v0` and the call register differs (tools/fragile.py: 7 of 8 layouts differ; the same with `cost` in a
-// local, with a pointer to `energy` or with a `PlayerGold *`). Moving it to isolated.cpp needs Player/Creature stand-ins with the
-// vtable layout; left as a draft until then.
+// Layout dependent: it matches (221/221) in some layouts of the file but not in others: with other text before it, the last
+// statement comes out as `mult v0,v1; mflo v0` and the call register differs (tools/fragile.py: 7 of 8 layouts differ; the same
+// with `cost` in a local, with a pointer to `energy` or with a `PlayerGold *`). Moving it to isolated.cpp needs Player/Creature
+// stand-ins with the vtable layout. It matches with the PlayerGold names of playerInit in net.h.
 // Casts a skill of the player's list: when the skill can be used, the spell is made at the middle of the weapon, turned to the
 // nearest enemy in front of the player (or straight ahead), and the energy it costs is taken.
 void Player::castNewStyle(spellStruct *spell)
@@ -2210,7 +2209,6 @@ void Player::castNewStyle(spellStruct *spell)
     f49E = skill->cooldown;
     player[slot].energy.current -= skill->getEnergyCost(getSkillRank(spell->skill));
 }
-#endif
 
 extern char recallOn;
 extern char interfaceOn;
