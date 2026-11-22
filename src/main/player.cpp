@@ -726,7 +726,7 @@ void Player::playerRegenerateEnergy()
 }
 #endif
 
-extern int fadeTimer[4][7];             // per player: the countdowns and heights of the fading HUD icons
+extern int fadeTimer[4][7];           // per player: the countdowns and heights of the fading HUD icons
 extern int fadeIconY[4][7];
 extern int abilityTable[5][4];          // per class: the starting attributes
 void playerRecomputeWeight(int p);
@@ -924,12 +924,15 @@ void resetPlayerAnimations(int p)
 extern const float D_004804E8;
 
 #ifdef NONMATCHING
-// Draft, 38/62 aligned, same size: the same near miss as Creature::creatureAdvanceAnimation (two calls give retail's argument
-// set-ups; retail computes the position argument with a movz before the branch and merges the jal; a single call is 19/62).
+// Draft, 43/62 aligned (0xf0 vs 0xf8): the same near miss as Creature::creatureAdvanceAnimation (two calls give retail's argument
+// set-ups; `at = &pos; if (flags & 0x200000) at = 0;` gives retail's movn where the ternary gave a movz; retail merges the two
+// calls into one jal (nop in its delay slot) and keeps `at` in a2 and the mask in a1; a single call is 19/62).
 // Plays the animation for `dt` (slowed by the slow effect) and turns the velocity it produced to the player's heading.
 int Player::playerAdvanceAnimation(float dt)
 {
-    Point3 *at = (flags & 0x200000) ? 0 : &pos;
+    Point3 *at = &pos;
+    if (flags & 0x200000)
+        at = 0;
     int result;
     if ((unsigned char)(slowPct - 1) < 60) {
         dt = dt * (float)(60 - slowPct) * D_004804E8;
@@ -2330,6 +2333,178 @@ void playerDrawWeaponEffectsDraft(Player *self, float f)
         if (where == 2)
             runHandEffect(self, g, d, &cache_007CB770[6][self->slot], 0, f, &model, &tex);
     }
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 483/509 aligned (0x7f4 vs 0x7dc, measured as the method Player::playerDamageHandler(); the rest is the order of the
+// stores and a register of the player base: retail keeps `lui s2,%hi(player)` for several uses and spells every access
+// `player[slot].x`; the branch to knock down comes first (`hits >= 2`), race 0/1 is `(unsigned)race < 2`).
+// Written as a free function for now, as playerDrawWeaponEffectsDraft is: declaring a new method in Player changes how
+// Player::msg_hurt compiles. The real function is Player::playerDamageHandler().
+// What the player does with the damage it received this frame (kinds in hurtFlags): knockback and the hurt or knockdown
+// animation, the health lost with blood and gut chunks, the death (disintegration, falling animation, the other player's
+// "ouch"), and the chance of a flinch.
+extern int cheatInvulnerability;
+extern int g_BloodLevel;
+extern char netForceLocalUpdate;
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern const char D_00465F60[];         // "knockdown2_"
+extern const char D_00465F70[];         // "knockdown1_"
+extern const char D_004846C0[];         // "a.anm"
+extern const char D_004846C8[];         // "c.anm"
+extern const char D_004846D0[];         // "b.anm"
+extern const char D_004846D8[];         // "d.anm"
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void disintegrationEffect(GameObject *o, _modelHeader *m, AnimationState *a, Point3 at, short heading, float s, float t,
+                          int flag);
+void enumerateAlivePlayers(void);
+
+// Eases the last playing animation out: it fades over `t`, and its weight is not above 1.
+static inline void easeLastAnimation(Player *p, float t)
+{
+    if (p->animation.count >= 5) {
+        p->animation.slots[p->animation.count - 1].f14 = t;
+        if (p->animation.slots[p->animation.count - 1].f10 > 1.0f)
+            p->animation.slots[p->animation.count - 1].f10 = 1.0f;
+    }
+}
+
+void playerDamageHandlerDraft(Player *self)
+{
+    if (!(self->hurtFlags & 0x20000000)) {
+        if (cutMode || DLG_Active()) {
+            self->hurtFlags = 0;
+            self->damageTaken = 0;
+            return;
+        }
+    }
+    int hits = 0;
+    if (self->hurtFlags & 0x3C0000) {
+        if (self->hurtFlags & 0x40000) {
+            self->slideSpeed = 100.0f;
+            hits = 1;
+        } else if (self->hurtFlags & 0x80000) {
+            self->slideSpeed = 150.0f;
+            hits = 2;
+        } else if (self->hurtFlags & 0x100000) {
+            self->slideSpeed = 200.0f;
+            hits = 3;
+        } else if (self->hurtFlags & 0x200000) {
+            self->slideSpeed = 250.0f;
+            hits = 3;
+        }
+    }
+    if (hits > 0) {
+        short dir = self->hurtDir - self->heading;
+        if (self->f578 == 8) {
+            if (dir < -0x5FFF || dir >= 0x6000)
+                hits = 1;
+        }
+        self->f578 = 3;
+        self->f440 = frameNm;
+        if (netPlayerIsLocal(self->slot))
+            netForceLocalUpdate = 1;
+        playerPlaySound(self->slot, 12);
+        if (hits >= 2) {
+            char name[0x40];
+            if ((unsigned char)(player[self->slot].animSet - 2) < 2)
+                sprintf(name, D_00465F60);
+            else
+                sprintf(name, D_00465F70);
+            if (dir < -0x5FFF || dir >= 0x6000)
+                strcat(name, D_004846C0);
+            else if ((unsigned short)(dir + 0x6000) < 0x4001)
+                strcat(name, D_004846C8);
+            else if ((unsigned short)(dir + 0x2000) < 0x4001)
+                strcat(name, D_004846D0);
+            else
+                strcat(name, D_004846D8);
+            if (!self->playerIsAnimPlaying(name)) {
+                easeLastAnimation(self, -0.083333328f);
+                animAddOneShot(&self->animation, (AnimationHeader *)lumpFindResource((char *)self->resources->id, name), 0.1f,
+                               0.1f, 0x80A);
+            }
+        } else {
+            easeLastAnimation(self, -0.083333328f);
+            animAddOneShot(&self->animation,
+                           (AnimationHeader *)self->resources[8 + 13 * player[self->slot].animSet + 7].anim, 0.1f, 0.1f, 10);
+        }
+    }
+    float damage = self->damageTaken;
+    if (damage > 0 && self->f578 != 4) {
+        if (cheatInvulnerability) {
+            if (!(self->hurtFlags & 0x20000000)) {
+                self->damageTaken = 0;
+                damage = 0;
+            }
+        }
+        player[self->slot].hp -= damage;
+        Point3 at;
+        at.x = self->pos.x;
+        at.y = self->pos.y;
+        at.z = self->pos.z + 36.0f;
+        if (g_BloodLevel > 0 || netNetworkMode) {
+            if (self->hurtFlags & 0xD) {
+                if (g_BloodLevel > 0)
+                    addEffect(0, at);
+                if (!(syncRand() & 7)) {
+                    void *mem = blockAlloc(0x268);
+                    if (mem)
+                        new (mem) GutChunk(at, 2, 1, 1.0f);
+                }
+            }
+        }
+        if (self->hurtFlags & 0x10) {
+            if (player[self->slot].hp <= 0)
+                disintegrationEffect(self, self->modelHeader, &self->animation, self->pos, self->heading, 1.0f, 0.0f, 0);
+        }
+        self->damageTaken = 0;
+        self->flags |= 0x100;
+        if (player[self->slot].hp <= self->damageTaken) {
+            self->flags |= 0x8;
+            player[self->slot].hp = self->damageTaken;
+            int race = player[self->slot].texIndex;
+            if ((unsigned)race < 2 || race == 4 || race == 5 || race == 8 || race == 9) {
+                if (player[self->slot].animSet == 2)
+                    animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[2].anim, 0.5f, 0x206);
+                else
+                    animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[1].anim, 0.5f, 0x206);
+            } else
+                animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[1].anim, 0.5f, 0x206);
+            self->f578 = 4;
+            self->f440 = frameNm;
+            self->flags |= 1;
+            enumerateAlivePlayers();
+            if (netPlayerIsLocal(self->slot)) {
+                gameNetKick(1);
+                netForceLocalUpdate = 1;
+            }
+            if (nmPlayers >= 2) {
+                int other = self->slot == 0;
+                if (player[other].hp > 0)
+                    playerPlaySound(other, 3);
+            }
+        } else if (!(self->hurtFlags & 0x400000)) {
+            if (self->f578 != 3 && self->f578 != 7 && self->f444 != 2) {
+                float chance = 0.04f - player[self->slot].f0E0 * 0.04f;
+                if (chance < self->damageTaken)
+                    chance = self->damageTaken;
+                if ((float)syncRand() < chance * 65536.0f || (self->hurtFlags & 0x4000000)) {
+                    self->f578 = 3;
+                    self->f440 = frameNm;
+                    if (netPlayerIsLocal(self->slot))
+                        netForceLocalUpdate = 1;
+                    playerPlaySound(self->slot, 12);
+                    easeLastAnimation(self, -0.083333328f);
+                    animAddOneShot(&self->animation,
+                                   (AnimationHeader *)self->resources[8 + 13 * player[self->slot].animSet + 7].anim, 0.1f,
+                                   0.1f, 10);
+                }
+            }
+        }
+    }
+    self->hurtFlags = 0;
 }
 #endif
 

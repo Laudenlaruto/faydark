@@ -69,7 +69,8 @@ public:
         char pad0C[0x0C];
     } slots3C8[5];              // 0x3C8: ~Player destroys the list of each
     int f440;                   // 0x440: frameNm of the last dismount
-    char pad444[0x451 - 0x444];
+    int f444;                   // 0x444: 2 while the player is in the middle of a special attack
+    char pad448[0x451 - 0x448];
     signed char f451;           // 0x451: the attack animation that was played last (1-5)
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
     char idling;                // 0x453: an idle animation is playing

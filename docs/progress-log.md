@@ -14,6 +14,12 @@ Newest first. One entry per working session / scheduled run.
   player.h). The two inlined `playerGetFeatRank` searches and a `roundHalf` helper reproduce retail; what differs is the placement
   of three instructions (`lui` of 0x40000 after the `p < 5` branch; damageMax load in the archery step). The permuter cannot
   parse Player.
+- **Draft:** `playerDamageHandler` (free function `playerDamageHandlerDraft`; measured as the method at 483/509 aligned, 0x7f4
+  vs 0x7dc). `Player::f444` and `GutChunk::GutChunk(Point3, int, int, float)` declared. Lessons: the hurt/knockdown branch is
+  `if (hits >= 2) {knockdown} else {hurt}`, every access is `player[slot].x` (no local pointer), race 0/1 is
+  `(unsigned)race < 2`; the "ease the last animation out" pair (`f14 = t; if (f10 > 1) f10 = 1`, only with 5+ slots) is an
+  inline helper in the original (three copies).
+- `playerAdvanceAnimation`: `at = &pos; if (flags & 0x200000) at = 0;` gives retail's `movn` (43/62 instead of 38).
 - **Fragile move:** the new `PlayerGold` names (net.h) changed how `getMoveDir` and then `displayWeight` compile in shopdaemon.cpp
   (symbol-hash CSE); both now live at the end of isolated.cpp with their own minimal declarations.
 - `playerRegenerateHealth`: two more variants of the rate constant (a `share` local, operand order) leave 109/119; rasolve

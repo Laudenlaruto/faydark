@@ -751,6 +751,7 @@ public:
 
 class GutChunk : public PhProp {
 public:
+    GutChunk(Point3 pos, int kind, int count, float scale);
     int f248;
     float f24C;
     Point3 f250;
