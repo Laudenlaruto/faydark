@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-22 (17:40 run): main/Player continued (0 matches, 1 new draft)
+- Candidates: all 39 files of build/candidates/matched were already integrated; no Player entries in the upstream manifest.
+- **Draft:** `playerInit` (NONMATCHING, 74/393 aligned, 0x4b8 vs 0x664). Every store and offset is retail's. `PlayerGold` gained
+  `f05C`, `f0A8`, `f0E4/f0E7`, `energy.f0D0[4]` (four ints 11/1/2/1; replaces the unused `poolStep`), `f4560`, `f5568`,
+  `f556C`, `f5BF4`, `f5C00[5]`, `f5C16`, `f5C1C/D`, `timers()` (15 entries of 0x68 from 0x55F0: id -1 / active). Retail
+  recomputes `&player[p]` for each group of stores; spelling every access `player[p].x` gets 118/393 at 0x550 (not committed as it
+  needs a macro or 150 repeated expressions), so the original is probably a chain of inlined initialisers.
+- `playerRegenerateHealth`: two more variants of the rate constant (a `share` local, operand order) leave 109/119; rasolve
+  says the temporaries at pseudo 103/155 must swap.
+
 ## 2026-11-22 (12:40 run): main/Player continued (1 match, 3 new drafts)
 - Candidates: all 39 files of build/candidates/matched were already integrated; the upstream manifest has no Player entries.
 - **Matched:** `playerRecallSpell` (new `PlayerGold::savedLevel` at 0x24 and `savedPos` at 0x44; the hub names are copied with

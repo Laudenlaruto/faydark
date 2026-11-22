@@ -734,7 +734,9 @@ void setupDefaultEquipment(int p);
 
 #ifdef NONMATCHING
 // Draft, 74/393 aligned (0x4b8 vs 0x664): all stores and offsets are retail's, but retail recomputes `&player[p]` for every block
-// of stores (it looks like a chain of small inlined initialisers) where ours keeps one pointer, so it is 0x1ac bytes shorter.
+// of stores where ours keeps one pointer, so it is 0x1ac bytes shorter. Spelling every access `player[p].x` (no local pointer)
+// gets 118/393 at 0x550; the rest is the stores' scheduling. Not done as is: the real source is probably a chain of inlined
+// initialisers.
 // The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
 // class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
 void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
