@@ -726,6 +726,144 @@ void Player::playerRegenerateEnergy()
 }
 #endif
 
+extern int fadeTimer[4][7];             // per player: the countdowns and heights of the fading HUD icons
+extern int fadeIconY[4][7];
+extern int abilityTable[5][4];          // per class: the starting attributes
+void playerRecomputeWeight(int p);
+void setupDefaultEquipment(int p);
+
+#ifdef NONMATCHING
+// Draft, 74/393 aligned (0x4b8 vs 0x664): all stores and offsets are retail's, but retail recomputes `&player[p]` for every block
+// of stores (it looks like a chain of small inlined initialisers) where ours keeps one pointer, so it is 0x1ac bytes shorter.
+// The state of a new character in slot p: everything cleared, the starting values of its class (hit points and energy by
+// class, 10 energy, 500 gold, 125 weight capacity), the attributes from `stats` or from the class table.
+void playerInit(int p, int race, char *name, signed char look0, signed char look1, signed char look2, signed char look3,
+                char *stats)
+{
+    PlayerGold *g = &player[p];
+    memset(g, 0, sizeof(PlayerGold));
+    g->f0A8 = 0xAA;
+    g->f0E7 = 0xAA;
+    *(char *)&g->skills[67].rank = 0xAA;
+    for (int i = 0; i < 64; i++) {
+        g->skills[i].id = -1;
+        g->skills[i].rank = -1;
+    }
+    g->texIndex = race;
+    if (race < 2)
+        g->charClass = 0;
+    else if (race == 8 || race == 9)
+        g->charClass = 2;
+    else if (race == 4 || race == 5)
+        g->charClass = 1;
+    else if (race == 2 || race == 3)
+        g->charClass = 3;
+    else if (race == 6 || race == 7)
+        g->charClass = 4;
+    else
+        g->charClass = 3;
+    for (int i = 0; i < 7; i++) {
+        fadeTimer[p][i] = 0;
+        fadeIconY[p][i] = 0;
+    }
+    for (int i = 0; i < 64; i++)
+        for (int page = 2; page >= 0; page--)
+            g->invEntries(page)[i].entry = 0;
+    g->pages[0].used = 0;
+    g->pages[1].used = 0;
+    g->pages[2].used = 0;
+    strcpy(g->savedLevel, "None");
+    g->energy.max = 10.0f;
+    g->energy.pool = 0;
+    g->energy.current = 10.0f;
+    g->gold = 500;
+    g->energyPoolStep = 0.075f;
+    g->healthPoolStep = 0.075f;
+    g->carry.maxWeight = 125.0f;
+    g->carry.weight = 0;
+    g->f0F2 = 1;
+    g->abilityPoints = 0;
+    g->f0F1 = 0;
+    for (int i = 63; i >= 0; i--)
+        g->featRank[i] = 0;
+    g->f0E4[0] = 0;
+    g->f0E4[1] = 0;
+    g->f0E4[2] = 0;
+    g->f0E0 = 0;
+    g->energy.f0D0[0] = 11;
+    g->energy.f0D0[2] = 2;
+    g->energy.f0D0[1] = 1;
+    g->energy.f0D0[3] = 1;
+    g->hpv.healthPool = 0;
+    g->f05C = 0;
+    g->level = 1;
+    g->f058 = 1;
+    g->f4560 = 0;
+    g->creature = 0;
+    g->f556C = -1;
+    g->f5568 = 0;
+    g->animSet = 5;
+    for (int i = 15; i >= 0; i--)
+        g->equipped[i] = 0;
+    g->f5BF0 = 0;
+    g->f5C16 = 0;
+    g->f5BF4 = 0;
+    g->spellButtons = 0;
+    g->weaponSet = 0;
+    g->f5C1C = 0;
+    g->f5C1D = 1;
+    g->f5C00[3] = 0;
+    g->f5C00[0] = 0;
+    for (int i = 1; i >= 0; i--)
+        g->weaponSets[i] = 0;
+    for (int i = 14; i >= 0; i--) {
+        g->timers()[i].active = 0;
+        g->timers()[i].id = -1;
+    }
+    g->f5C00[1] = 0;
+    g->quickSpellStep = 0;
+    g->hp = g->hpv.maxHp;
+    g->f5C00[2] = 0;
+    g->energy.current = g->energy.max;
+    g->carry.weight = 0;
+    if (stats) {
+        g->baseAttr[0] = stats[0];
+        g->baseAttr[1] = stats[1];
+        g->baseAttr[2] = stats[2];
+        g->baseAttr[3] = stats[3];
+    } else {
+        g->baseAttr[0] = abilityTable[g->charClass][0];
+        g->baseAttr[1] = abilityTable[g->charClass][1];
+        g->baseAttr[2] = abilityTable[g->charClass][2];
+        g->baseAttr[3] = abilityTable[g->charClass][3];
+    }
+    playerRecomputeWeight(p);
+    strcpy(g->name, name);
+    g->look3 = look3;
+    g->look0 = look0;
+    g->look1 = look1;
+    g->look2 = look2;
+    if (g->charClass == 0) {
+        g->hp = 53.0f;
+        g->energy.current = 16.0f;
+    } else if (g->charClass == 1) {
+        g->hp = 53.0f;
+        g->energy.current = 25.0f;
+    } else if (g->charClass == 2) {
+        g->hp = 53.0f;
+        g->energy.current = 35.0f;
+    } else if (g->charClass == 3) {
+        g->hp = 53.0f;
+        g->energy.current = 21.0f;
+    } else if (g->charClass == 4) {
+        g->hp = 53.0f;
+        g->energy.current = 40.0f;
+    }
+    playerRecomputeAbilityModifiers();
+    setupDefaultEquipment(p);
+}
+#endif
+
 extern const char D_00464B48[];         // "dhs_idled.anm"
 extern const char D_00464B58[];         // "dha_idled.anm"
 extern const char D_00464B68[];         // "l_idled.anm"

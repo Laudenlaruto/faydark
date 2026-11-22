@@ -43,11 +43,15 @@ struct PlayerGold {
     int texIndex;               // 0x54: which armour texture set the character wears (read as a word)
     char f058;                  // 0x58: set by the inventory message 9
     signed char level;          // 0x59
-    char pad05A[0x78 - 0x5A];
+    char pad05A[0x5C - 0x5A];
+    int f05C;                   // 0x5C: cleared by playerInit
+    char pad060[0x78 - 0x60];
     int baseAttr[4];            // 0x78: the attributes before the gear (inventoryAdjustAbility raises them)
     char pad088[0x90 - 0x88];
     int attr[4];                // 0x90: attributes; half of [2] goes into the armour total (recomputePaperDollModifiers)
-    char pad0A0[0xAC - 0xA0];
+    char pad0A0[0xA8 - 0xA0];
+    char f0A8;                  // 0xA8: playerInit sets it to 0xAA, as 0xE7 and 0x5DAE
+    char pad0A9[0xAC - 0xA9];
     float hp;                   // 0xAC
     struct HpPair {
         float maxHp;            // 0xB0
@@ -65,11 +69,12 @@ struct PlayerGold {
         float current;          // 0xC4: what spells and special attacks cost
         float max;              // 0xC8
         float pool;             // 0xCC: energy still to be given back, at poolStep per frame
-        float poolStep;         // 0xD0
+        int f0D0[4];            // 0xD0: set by playerInit to 11, 1, 2, 1
     } energy;
-    char pad0D4[0xE0 - 0xD4];
     float f0E0;                 // 0xE0: the sum of the gear's attribute 30, times a constant (playerRecomputeAbilityModifiers)
-    char pad0E4[0xE8 - 0xE4];
+    char f0E4[3];               // 0xE4
+    char f0E7;                  // 0xE7
+
     int gold;                   // 0xE8
     int skillPoints;            // 0xEC: points left to spend on feats and skills
     unsigned char abilityPoints;    // 0xF0: points left to spend on the attributes
@@ -97,22 +102,37 @@ struct PlayerGold {
         char pad0E[0x3A];
     };
     InvEntry *invEntries(int page) { return (InvEntry *)((char *)this + 0x140 + page * 0x1208); }
-    char pad3760[0x5570 - 0x3760];
+    char pad3760[0x4560 - 0x3760];
+    int f4560;                  // 0x4560
+    char pad4564[0x5568 - 0x4564];
+    int f5568;                  // 0x5568
+    int f556C;                  // 0x556C: playerInit sets it to -1
     Creature *creature;         // 0x5570
     int f5574[5];               // 0x5574: cleared when the player's object is destroyed
     item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
     item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
     char pad55D8[0x5BF0 - 0x55D8];
+    struct Timer {              // 0x68 bytes each, 15 of them from 0x55F0 (the last overlaps the fields that follow)
+        char pad00[8];
+        short id;               // 0x08: -1 = unused
+        char pad0A[2];
+        char active;            // 0x0C
+        char pad0D[0x68 - 0x0D];
+    };
+    Timer *timers() { return (Timer *)((char *)this + 0x55F0); }
     int f5BF0;                  // 0x5BF0: cleared when the inventory is opened
-    char pad5BF4[0x5BFC - 0x5BF4];
+    int f5BF4;                  // 0x5BF4
+    char pad5BF8[0x5BFC - 0x5BF8];
     int quickSpellStep;         // 0x5BFC: -1 / 1 when a quick-spell button asked for the previous / next spell
-    char pad5C00[0x5C14 - 0x5C00];
+    int f5C00[5];               // 0x5C00: cleared by playerInit
     signed char weaponSet;      // 0x5C14: which weapon set is active
     signed char weaponToggle;   // 0x5C15: the weapon set is to be changed (set by the toggle button, cleared in states 8 and 11)
-    char pad5C16[0x5C18 - 0x5C16];
+    char f5C16;                 // 0x5C16
+    char pad5C17;
     int spellButtons;           // 0x5C18: the pad buttons that hold a special attack
-    char pad5C1C[0x5C1E - 0x5C1C];
+    char f5C1C;                 // 0x5C1C
+    char f5C1D;                 // 0x5C1D
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
     char pad5C1F[0x5CA0 - 0x5C1F];
     struct SkillRank {          // the learned skills end with an id of -1
