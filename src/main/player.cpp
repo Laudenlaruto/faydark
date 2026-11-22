@@ -2164,3 +2164,97 @@ void Player::resurectEffect()
     }
 }
 #endif
+
+extern const float D_004804EC, D_004804F0, D_004804F4;
+extern const char D_004660D8[];         // "hit_mtlplate_slash_miss.anm"
+extern ParticleDef trailParticleSpark asm("trailParticleSpark_007CB550");   // static in the unit; initialiser not decompiled
+extern ParticleDef blueSpark;
+extern ParticleDef redSpark;
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *a, int index, Point3 *out,
+                               Point3 *out2, float scale);
+
+#ifdef NONMATCHING
+// Draft, 185/398 aligned (0x638 vs 0x5c8): the structure agrees (sound + two attachment points, the 50-spark fan of kind 0, the
+// per-shadow-point loop of kinds 1 and 2) but ours is 0x70 bytes bigger: retail copies the hit point and `at`/`off` through
+// separate Point3 temporaries once (fp-relative struct copies) where ours rebuilds them in every pass, and reuses one 0xC0 vector.
+// The sparks of a blocked blow: kind 0 (the first call, with its sound) sprays 50 sparks from the middle of the player's two
+// hands; kinds 1 and 2 (blue, red) throw five sparks from each point of the model.
+void Player::playerBlockSparks(int kind)
+{
+    char name[0x50];
+    if (kind == 0) {
+        sprintf(name, D_004660D8);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, name), player[slot].creature, 1.0f);
+    }
+    Point3 a, b;
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
+    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
+    Point3 mid;
+    mid.x = (a.x + b.x) * 0.5f;
+    mid.y = (a.y + b.y) * 0.5f;
+    mid.z = (a.z + b.z) * 0.5f;
+    if (kind == 0) {
+        Point3 vel;
+        vel.x = icos(heading) * 10.0f;
+        vel.y = isin(heading) * 10.0f;
+        vel.z = 10.0f;
+        for (int i = 0; i < 50; i++) {
+            Point3 v;
+            do {
+                v.x = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                v.y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                v.z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            v.x *= 5.0f;
+            v.y *= 5.0f;
+            v.z *= 5.0f;
+            vel.x += v.x;
+            vel.y += v.y;
+            vel.z += v.z;
+            P_AddParticle(&trailParticleSpark, &mid, &vel, 0.0f);
+        }
+        return;
+    }
+    int n = modelGetNmShadowPoints(modelHeader);
+    if (!n)
+        return;
+    for (int i = 0; i < n; i++) {
+        Point3 hit;
+        float w;
+        modelGetShadowPos(modelHeader, &player[slot].creature->animation, pos, heading, i, &hit, &w, 0, 1.0f);
+        Point3 off;
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = 36.0f;
+        Point3 at = pos;
+        at.x += off.x;
+        at.z += off.z;
+        for (int k = 4; k >= 0; k--) {
+            Point3 d;
+            d.x = hit.x - at.x;
+            d.y = hit.y - at.y;
+            d.z = hit.z - at.z;
+            Point3 vel;
+            vel.x = d.x * D_004804EC;
+            vel.y = d.y * D_004804EC;
+            vel.z = d.z * D_004804EC;
+            Point3 v;
+            do {
+                v.x = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                v.y = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+                v.z = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            v.x *= D_004804F0;
+            v.y *= D_004804F0;
+            v.z *= D_004804F0;
+            vel.x += v.x;
+            vel.y += v.y;
+            vel.z += v.z;
+            if (kind == 1)
+                P_AddParticle(&blueSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * D_004804F4);
+            else if (kind == 2)
+                P_AddParticle(&redSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * D_004804F4);
+        }
+    }
+}
+#endif
