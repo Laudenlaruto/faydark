@@ -874,7 +874,11 @@ extern const char D_00464B88[];         // "dw_idled.anm"
 extern const char D_00464B98[];         // "ohw_idled.anm"
 
 #ifdef NONMATCHING
-// Draft, 36/116 aligned (0x1d0 vs 0x1c0; with a local PlayerGold *g for the reads before the call): the logic and field offsets agree (slot 0 f08/f10 = 1, flags 0x1205, slots 1-3 get
+// Draft, 62/115 aligned (0x1cc vs 0x1c0), up from 36/116: retail has no loop (the three slots are unrolled; a `for k` loop was
+// 0x1d0), the call is written in every name arm (`lumpFindResource(player[p].creature->resources->id, name)`; the first arm,
+// animSet 1, uses the saved `c` instead) and the creature is read again after the call through `g` (the callee-saved pointer).
+// What is left is the register numbering of the prologue (retail: p * 0x5DB0 in a2, &player in a3, creature in t0).
+// (older notes, with a local PlayerGold *g for the reads before the call): the logic and field offsets agree (slot 0 f08/f10 = 1, flags 0x1205, slots 1-3 get
 // resources[8 + 13 * animSet + k], slot 4 f08/f10 cleared); retail keeps the creature pointer in t0 (a caller-saved register,
 // re-read after the lumpFindResource call) with the player base and index kept in a3/a2, and its stores run in a scheduled order.
 // An earlier version with the stores in retail's order and a local PlayerGold pointer was 41/112 at 0x1b4.
@@ -892,29 +896,35 @@ void resetPlayerAnimations(int p)
     c->animation.slots[0].f10 = 1.0f;
     c->animation.slots[0].flags = 0x1205;
     if (c->f452) {
-        char *name;
+        void *idle;
         if (g->animSet == 1)
-            name = (char *)D_00464B48;
+            idle = lumpFindResource((char *)c->resources->id, (char *)D_00464B48);
         else if (g->animSet == 2)
-            name = (char *)D_00464B58;
+            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B58);
         else if (g->animSet == 3)
-            name = (char *)D_00464B68;
+            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B68);
         else if (g->animSet == 4)
-            name = (char *)D_00464B78;
+            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B78);
         else if (g->animSet == 7)
-            name = (char *)D_00464B88;
+            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B88);
         else
-            name = (char *)D_00464B98;
-        c->animation.slots[0].anim = (AnimData *)lumpFindResource((char *)player[p].creature->resources->id, name);
-        c = (Player *)player[p].creature;
+            idle = lumpFindResource((char *)player[p].creature->resources->id, (char *)D_00464B98);
+        c = (Player *)g->creature;
+        c->animation.slots[0].anim = (AnimData *)idle;
     } else
         c->animation.slots[0].anim = c->resources[base + 8].anim;
-    for (int k = 1; k <= 3; k++) {
-        c->animation.slots[k].anim = c->resources[base + 8 + k].anim;
-        c->animation.slots[k].f08 = 0;
-        c->animation.slots[k].f10 = 0;
-        c->animation.slots[k].flags = 0x1205;
-    }
+    c->animation.slots[1].anim = c->resources[base + 9].anim;
+    c->animation.slots[1].f08 = 0;
+    c->animation.slots[1].f10 = 0;
+    c->animation.slots[1].flags = 0x1205;
+    c->animation.slots[2].anim = c->resources[base + 10].anim;
+    c->animation.slots[2].f08 = 0;
+    c->animation.slots[2].f10 = 0;
+    c->animation.slots[2].flags = 0x1205;
+    c->animation.slots[3].anim = c->resources[base + 11].anim;
+    c->animation.slots[3].f08 = 0;
+    c->animation.slots[3].f10 = 0;
+    c->animation.slots[3].flags = 0x1205;
     c->animation.slots[4].f08 = 0;
     c->animation.slots[4].f10 = 0;
     animResetFramestates(&c->animation);
