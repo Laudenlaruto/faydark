@@ -18,7 +18,12 @@ Newest first. One entry per working session / scheduled run.
   allocation change; counter/`&to` swap and the order of four spills).
 - Lessons: adding a method declaration to `Player` or a field to `PlayerGold` is not free (a `weaponFx` field next to the method
   made tools/place_data.py crash); test with `ninja` after each header edit in this unit.
-- Not attempted yet in Player: `playerInit`, `playerDamageHandler`, `playerAttackEnemy`, `playerRecomputeDamage`.
+- **Matched in inventoryLoad:** `inventoryInit` (draft was 26/27: indexing `inventory[i]` in an upward loop reverses the counter
+  after the hoisted constants, see docs/decompiling.md run 38). `dropItem` `n = 1; if (kind == 8) n = MIN(...)` now has retail's
+  branch shape (261/266 aligned, only the placement of the `lhu` of the quantity differs). `invShutDown` (113/115),
+  `inventoryStart` (136/146; rasolve: `g` wants v1 and one temporary v0, partial) not closed.
+- Not attempted yet in Player: `playerInit`, `playerDamageHandler`, `playerAttackEnemy`, `playerRecomputeDamage` (all big, with
+  typeid checks on `AutoProp`/`SpellAncestralCall`, inlined skill-tree searches and many unnamed `PlayerGold` fields).
 
 ## 2026-11-22: main/vblankHandler closed as partial, main/Player (1 match, 3 drafts)
 - Candidates: all 39 files in build/candidates/matched were already integrated.

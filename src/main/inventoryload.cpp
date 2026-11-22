@@ -1050,10 +1050,8 @@ void dropItem(int p, item::description *d, int index, int drop)
         resetPlayerAnimations(p);
     }
     item::description *cur = (item::description *)s->f60;
-    int n;
-    if (cur->entry->armorKind != 8)
-        n = 1;
-    else
+    int n = 1;
+    if (cur->entry->armorKind == 8)
         n = cur->quantity < 20 ? cur->quantity : 20;
     cur->quantity -= n;
     ItemProp *prop = (ItemProp *)blockAlloc(0x190);

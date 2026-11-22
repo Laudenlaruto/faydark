@@ -591,6 +591,20 @@ matches with a trick stays in `#ifdef NONMATCHING` with a
 - `bool == true` gives `xori v,x,1` + movz, `bool != false` a bare movn; retail's `xori v,x,0` + movn (msgShopBuy, commaString)
   is still unexplained.
 
+## More matching notes (run 38, Player and inventoryLoad)
+
+- A short counted loop over a global array written `for (int i = 0; i < 2; i++) arr[i].f = c;` is what gives retail's counter set
+  *after* the hoisted constants (`li a2,2; li a1,320; ...; li v0,1`) and the reversed `bgez` loop; the same loop with a hand-stepped
+  pointer (`s++`, `i--`) loads the counter first (inventoryInit).
+- `int n = 1; if (k == 8) n = MIN(..)` and `if (k != 8) n = 1; else n = MIN(..)` are different trees: the first has retail's
+  branch-likely with `li n,1` in the delay slot (dropItem).
+- Inline expansion of `strcpy(dst, "literal")` is reproduced with `memcpy(dst, D_xxx, len + 1)` on an `extern const char D_xxx[]`
+  (unaligned `ldl/ldr` + tail bytes), `strcpy` stays a call when the source is a variable (playerRecallSpell).
+- `player[i].savedPos = objectFindEmptySpot(...)` (the by-value Point3 result assigned straight into the field) gives retail's
+  stack slots (result at sp+0, argument copy at sp+0x10, temporary copy at sp+0x20); a named `Point3 spot` local changes them.
+- Player::msg_hurt is fragile to *any* new declaration in `class Player` (it matches in 7 of 8 layouts: tools/fragile.py); a draft
+  of a Player method must be written as a free function until msg_hurt is moved out of the way.
+
 ## Float constants are literals
 
 A float the assembler puts in the literal pool (.lit4/.lit8, 0x47FA00..0x48319C; `lwc1 $fN,-x(gp)` or `lui`/`lwc1`)
