@@ -324,7 +324,7 @@ segments:
       - [0x05A900, cpp, decomp/body_158]  # decompiled, see config/decompiled.txt
       - [0x05AB08, asm, main/bodyGetAcceleration]  # 1 funcs
       - [0x05AC48, cpp, decomp/body_159]  # decompiled, see config/decompiled.txt
-      - [0x05ADF0, asm, main/bodyApplyImpulse]  # 3 funcs
+      - [0x05B118, asm, main/bodyApplyForce]  # 2 funcs
       - [0x05B600, cpp, decomp/body_160]  # decompiled, see config/decompiled.txt
       - [0x05B6F8, asm, main/findContactForces]  # 2 funcs
       - [0x05BEF8, cpp, decomp/body_161]  # decompiled, see config/decompiled.txt
