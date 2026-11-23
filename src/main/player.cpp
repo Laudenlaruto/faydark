@@ -1757,7 +1757,11 @@ void playerRecomputeAbilityModifiers(void)
 // Draft, 435/439 aligned, same size: only the scheduling differs, in the archery step retail loads damageMax into the register
 // damageMin just freed (ours loads it earlier into a0; playerAttackEnemy's slam bonus has the same pair). Tried: addScaled
 // helper, local lo/hi, unsigned p / rank variable (all worse). The feat id as an `int` parameter (not `long long`) put the `lui`
-// of 0x40000 where retail has it. The permuter cannot parse Player.
+// of 0x40000 where retail has it. Both differences are one thing: retail keeps a store of the damage pair before the next
+// load (sw damageMin before lw damageMax, sw damageMax before the reload of weapon->entry) where ours hoists the load. Also
+// tried (2026-11-23): ref/pointer helpers, `int *d` into the pair (it is how the early part keeps &damageMin/&damageMax in
+// s2/s3, but not this step), temporaries, a value-returning helper; the permuter (now able to parse Player) 104k random
+// iterations and 80k with PERM_RANDOMIZE around the archery and off-hand blocks: nothing below its 135 base score.
 // The player's attack rating and damage range from the weapon in hand (`flag` is passed on to getDamageRangeAll): the
 // weapon's own range and attack bonus plus a quarter of strength (dexterity for bows), the archery and one/two-handed feat
 // scales, an Ancestral Call aura of any player, then the Charm and Confuse-like status timers.
