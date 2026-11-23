@@ -13,6 +13,7 @@
   T &x (parameters)       T__PERMREF x          (written by tools/permute.py, which knows the types)
   T x(args);              T x = __perm_ctor__(args);
   delete p;               __perm_delete__(p);
+  typeid(T)               __perm_typeid__((T *)0)
 """
 
 from __future__ import annotations
@@ -122,6 +123,7 @@ def to_cpp(text: str) -> str:
     # tools/permute.py's spellings: reference parameters, constructor-call declarations
     text = re.sub(r"\b(\w+)__PERMREF\b", r"\1 &", text)
     text = re.sub(r"\b(\w+)\s*=\s*__perm_ctor__\s*\(", r"\1(", text)
+    text = re.sub(r"\b__perm_typeid__\s*\(\s*\(\s*(\w+)\s*\*\s*\)\s*0\s*\)", r"typeid(\1)", text)
     while m := re.search(r"\b__perm_delete__\s*\(", text):
         end = close_paren(text, m.end() - 1)
         text = text[:m.start()] + f"delete ({text[m.end():end - 1]})" + text[end:]

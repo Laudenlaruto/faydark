@@ -135,6 +135,8 @@ def file_scope_declarations(src: str, inline_bodies: bool = False) -> str:
         stmt += ch
         if ch == "{":
             depth += 1
+        elif ch == "}" and depth == 0:
+            stmt = stmt[:-1]  # the close of a wrapper whose `{` was removed above (`extern "C" { ... }`)
         elif ch == "}":
             depth -= 1
             # a type definition has no parameter list before its `{` (a function
@@ -319,6 +321,21 @@ def main():
         body = re.sub(rf"(?<=[;{{}}(\s])((?:{tn})\s+\w+)\s*\((?!\s*\))", r"\1 = __perm_ctor__(", body)
     #   `delete p;`          -> `__perm_delete__(p);`
     body = re.sub(r"\bdelete\s+(?!\[)([^;]+);", r"__perm_delete__(\1);", body)
+    #   `for (int i = 0; ...)` -> `int i;` at the top of the body and `for (i = 0; ...)`: the permuter's
+    #   randomizer fails on declarations in a for (DeclList), and the compiled code is the same
+    loop_vars = re.findall(r"\bfor\s*\(\s*((?:unsigned\s+|signed\s+|const\s+)*\w+(?:\s*\*+\s*|\s+))(\w+)\s*=", body)
+    types: dict[str, set[str]] = {}
+    for t, v in loop_vars:
+        types.setdefault(v, set()).add(re.sub(r"\s+", " ", t).strip())
+    hoist = {v: next(iter(ts)) for v, ts in types.items() if len(ts) == 1}
+    if hoist and body.startswith("{"):
+        body = re.sub(r"\bfor\s*\(\s*(?:unsigned\s+|signed\s+|const\s+)*\w+(?:\s*\*+\s*|\s+)(\w+)\s*=",
+                      lambda m: f"for ({m.group(1)} =" if m.group(1) in hoist else m.group(0), body)
+        decls_top = "".join(f"\n    {t}{'' if t.endswith('*') else ' '}{v};" for v, t in hoist.items())
+        body = "{" + decls_top + body[1:]
+    #   `typeid(T)` (a type) -> `__perm_typeid__((T *)0)`; `typeid(*o)` is already an expression
+    body = re.sub(r"\btypeid\s*\(\s*(\w+)\s*\)",
+                  lambda m: f"__perm_typeid__(({m.group(1)} *)0)" if m.group(1) in names else m.group(0), body)
     func = head + body
     ref_typedefs = "".join(
         f" typedef struct {t.split('__QQ__')[-1]} {t}__PERMREF;" if t.split("__QQ__")[-1] in names
@@ -356,7 +373,8 @@ cat "{out}/prelude.h" "$base.body" > "$base.{ext}"
 # trunc.w.s -> cvt.w.s (the R5900's CVT.W.S truncates; retail uses it), then the toolchain's ee-as.
 # -fpermissive (C++): the permuter writes C, which C++ is stricter about (void* conversions)
 # -DNONMATCHING: drafts are, and so are the class declarations they need (guarded in the headers too)
-{ROOT}/tools/ee-run sh -c '"$0" {flags} -DNONMATCHING -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/" "$1.s" && "$2" -EL -O2 -mabi=eabi {asflags} -o "$3" "$1.s"' \\
+# `typeid(T)` makes GCC emit T's type-info function next to the candidate: its section is cut from the .s
+{ROOT}/tools/ee-run sh -c '"$0" {flags} -DNONMATCHING -w -S "$1" -o "$1.s" && sed -i "s/^\\(\\s*\\)trunc\\.w\\.s/\\1cvt.w.s/; /^\\s*\\.section\\s*\\.gnu\\.linkonce\\.t\\.__tf/,/^\\s*\\.end\\s*__tf/d" "$1.s" && "$2" -EL -O2 -mabi=eabi {asflags} -o "$3" "$1.s"' \\
   "{gcc}" "$base.{ext}" "{assembler}" "$base.o"
 mv "$base.o" "$3"
 """)
