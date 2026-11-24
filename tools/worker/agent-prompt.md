@@ -2,7 +2,7 @@ You are continuing the matching decompilation of Champions of Norrath (PS2, SLUS
 
 ## 0. How your permissions work (read this first)
 Shell commands run through an allowlist (tools/worker/agent-settings.json). These are allowed:
-`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch,tu_check,minimize_perm,layout}.py`,
+`.venv/bin/python` with `configure.py` or `tools/{match,show,draft,permute,progress,check,symbol_map,fence_unlisted,gcc2_demangle,unit,fakematch,tu_check,minimize_perm,layout,lit_convert}.py`,
 `timeout 300|120 .venv/bin/python tools/permute.py ...`, `.venv/bin/ninja`, `tools/ee-cc`,
 `git status|diff|log|add|commit`, `date`, and `grep`, `ls`, `head`, `tail`, `wc`, `sort`, `uniq`.
 File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and `config/decomp_queue.txt`.
@@ -58,6 +58,13 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 - A short permuter try is still fine for a function you are actively shaping: `timeout 120 .venv/bin/python tools/permute.py <src> <mangled> -j 12 --stop-on-zero`, then `.venv/bin/python tools/minimize_perm.py <src> <mangled>` reduces a match to its minimal change and says whether it is clean or a fake match. Only apply `clean` results.
 - After ~10 focused attempts plus a permuter try, wrap the function in `#ifdef NONMATCHING` with a one-line reason and move on.
 - String literals: `extern const char D_xxxxxxxx[]; // "text"`. No inline asm, no byte hacks.
+- **Float and double constants are literals** (`0.0001f`, `1.2f`), never `extern const float D_...` for an address in
+  the literal pool (.lit4/.lit8, 0x47FA00-0x48319C): GCC loads a literal where it is used, an extern as a variable it
+  may hoist or share, which changes register allocation (docs/decompiling.md, "Float constants are literals"). GCC 2.96
+  truncates decimal literals, so take the spelling from the bits: `.venv/bin/python tools/lit_convert.py <file>` shows
+  which drafts of a file match once converted, `--apply --only only.json` converts just those blocks. On 2026-11-24 it
+  matched five drafts written with D_ constants (playerRegenerateHealth/Energy, cutRunFrame, cutStartScene,
+  shopRunMouseLogic).
 - **No fake matches.** The source must be what a programmer would plausibly have written; it becomes the PC port. Not allowed: identity/no-op helpers or casts that only change code generation (`x + same(y)`), `do { } while (0)` or `if (1)` wrappers, `volatile`/`register` to steer allocation, dummy variables or self-assignments, `asm("symbol")` labels for anything with a C++ spelling (static members, methods; allowed only for retail data with no C++ name yet, like `vatname.844` or `trail_00780B00`). Natural variations are fine: statement and declaration order, which variable holds what, loop forms, `if`/`else` order, a `MIN()`-style ternary. If a function only matches with a trick, keep it in `#ifdef NONMATCHING` with a `// FAKEMATCH: <the trick>` note and don't list it. See "Fake matches" in docs/decompiling.md.
 - For each function that prints `OK`, add `<mangled name> <source file>` to `config/decompiled.txt`.
 
