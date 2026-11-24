@@ -3746,3 +3746,5 @@ bodyApplyImpulse__FP5_bodyG6Point3T1f         src/main/body.cpp
 adddate                                       src/lib/sce/getromname.c
 subdate                                       src/lib/sce/getromname.c
 sceScfGetLocalTimefromRTC                     src/lib/sce/getromname.c
+playerRegenerateHealth__6Player               src/main/player.cpp
+playerRegenerateEnergy__6Player               src/main/player.cpp
