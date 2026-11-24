@@ -3751,3 +3751,4 @@ playerRegenerateEnergy__6Player               src/main/player.cpp
 cutRunFrame__Fb                               src/main/findcutdialog.cpp
 cutStartScene__FP9_cutscenePc                 src/main/findcutdialog.cpp
 shopRunMouseLogic__FiiP12screenStructi        src/main/shopdaemon.cpp
+playerPlayRandomIdle__6Player                 src/main/player.cpp

@@ -1410,60 +1410,6 @@ extern const float D_00480528;
 extern const char D_004662C8[];         // "nw_idled.anm"
 extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
 
-#ifdef NONMATCHING
-// Draft, 149/156 aligned, same size 0x278 (was 91/156): every name arm makes its own lumpFindResource / animAddTransitionTo
-// call as retail does (the arms are cross-jumped), `idling = 1` once after the chain. Only the stick expression is left: ours
-// folds `pad + slot*88 + 0x10` where retail uses the base plus 0x14/0x18; with a local `struct pad *pd = &pad[slot]` that
-// is retail's (154/156) but the function shrinks by two instructions (the reload of animation.count after the loop is gone).
-// While standing still with all four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of
-// the weapon style; moving ends it and gives the extra slots their blend weights back.
-void Player::playerPlayRandomIdle()
-{
-    if (D_00480524 < sqrtf(pad[slot].leftX * pad[slot].leftX + pad[slot].leftY * pad[slot].leftY)) {
-        if (idling) {
-            idling = 0;
-            for (int i = 4; i <= animation.count - 1; i++) {
-                animation.slots[i].f10 = 1.0f;
-                animation.slots[i].f14 = D_00480528;
-            }
-        }
-    } else if (animation.count == 4) {
-        if (syncRand() % 0x10000 < 0xE2 && !idling) {
-            int set = player[slot].animSet;
-            if (set == 1)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B48), 0.5f, 1);
-            else if (set == 2)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B58), 0.5f, 1);
-            else if (set == 3)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B68), 0.5f, 1);
-            else if (set == 4)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B78), 0.5f, 1);
-            else if (set == 5)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_004662C8), 0.5f, 1);
-            else if (set == 7)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B88), 0.5f, 1);
-            else
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B98), 0.5f, 1);
-            idling = 1;
-        }
-    }
-}
-#endif
-
 extern const float D_004803D0;
 
 // Player::outsideFrustum as retail inlines it into clipVelocityToFrustum.
@@ -2800,3 +2746,53 @@ void Player::playerBlockSparks(int kind)
     }
 }
 #endif
+
+// Moving the stick during an idle animation ends it and gives the extra slots their blend weights back; otherwise, with all
+// four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of the weapon style. As retail
+// tests it, that also happens while the player moves, as long as no idle animation is playing.
+// (At the end of the file: compiled before Player::msg_hurt it changes how msg_hurt adds the base of an array.)
+void Player::playerPlayRandomIdle()
+{
+    struct pad *p = &pad[slot];
+
+    if (D_00480524 < sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) && idling) {
+        idling = 0;
+        for (int i = 4; i <= animation.count - 1; i++) {
+            animation.slots[i].f10 = 1.0f;
+            animation.slots[i].f14 = D_00480528;
+        }
+    } else if (animation.count == 4) {
+        if (syncRand() % 0x10000 < 0xE2 && !idling) {
+            int set = player[slot].animSet;
+            if (set == 1)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B48), 0.5f, 1);
+            else if (set == 2)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B58), 0.5f, 1);
+            else if (set == 3)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B68), 0.5f, 1);
+            else if (set == 4)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B78), 0.5f, 1);
+            else if (set == 5)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_004662C8), 0.5f, 1);
+            else if (set == 7)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B88), 0.5f, 1);
+            else
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
+                                                                        (char *)D_00464B98), 0.5f, 1);
+            idling = 1;
+        }
+    }
+}
