@@ -3748,3 +3748,6 @@ subdate                                       src/lib/sce/getromname.c
 sceScfGetLocalTimefromRTC                     src/lib/sce/getromname.c
 playerRegenerateHealth__6Player               src/main/player.cpp
 playerRegenerateEnergy__6Player               src/main/player.cpp
+cutRunFrame__Fb                               src/main/findcutdialog.cpp
+cutStartScene__FP9_cutscenePc                 src/main/findcutdialog.cpp
+shopRunMouseLogic__FiiP12screenStructi        src/main/shopdaemon.cpp

@@ -225,10 +225,6 @@ extern const float D_004805DC;
 extern const float D_004805E0;
 extern const float D_004805E4;
 
-#ifdef NONMATCHING
-// Draft, 97/103 aligned (0x194 vs 0x19c): everything agrees except that each `c.lt.s`/`bc1f` of the four scroll tests keeps a
-// plain `nop` delay slot in retail (and the next float constant is loaded after the block), where ours fills the slot with the
-// next `lwc1` (branch-likely, bc1fl).
 // Moves the shop's mouse cursor with the stick of the player's pad (keeping it on the screen's half) and scrolls the item grid
 // (its first row, `f28`, up to `last`) when the cursor reaches the top or the bottom of the screen.
 void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
@@ -240,8 +236,8 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
         pd = &netLocalPad[p];
     if (!multiHelpMessageOn[p]) {
         if (!shopDisableMouse[side] && !hideAbilityAdjustMouse[side]) {
-            s->f44 += pd->leftX * D_004805D8;
-            s->f48 += pd->leftY * D_004805D8;
+            s->f44 += pd->leftX * 5.594952f;
+            s->f48 += pd->leftY * 5.594952f;
         }
         if (s->f44 < (float)s->f00)
             s->f44 = (float)s->f00;
@@ -251,13 +247,13 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
             s->f48 = 0.0f;
         if (s->f48 > 428.0f)
             s->f48 = 428.0f;
-        if (D_004805DC < s->f48)
+        if (380.79996f < s->f48)
             s->f28 += 2;
-        if (D_004805E0 < s->f48)
+        if (425.6f < s->f48)
             s->f28 += 2;
         if (s->f48 < 112.0f)
             s->f28 -= 2;
-        if (s->f48 < D_004805E4)
+        if (s->f48 < 22.399998f)
             s->f28 -= 2;
         if (s->f28 < 0)
             s->f28 = 0;
@@ -265,7 +261,6 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
             s->f28 = last;
     }
 }
-#endif
 
 extern const char D_00484928[];         // "spear"
 extern const float D_004805A0;          // what a sale pays of an item's value

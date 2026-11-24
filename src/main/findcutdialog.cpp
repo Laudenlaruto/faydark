@@ -338,9 +338,6 @@ void cutDrawFrame(void)
 }
 #endif
 
-#ifdef NONMATCHING
-// 295/298 aligned, same size: only the delay slot of the branch past the skip loop differs (retail fills it with the load of
-// frontEndRunning, ours with the hoisted constant of the loop).
 // Runs one frame of the scene: streams in the animation of the next dialog node (two buffers, filled alternately), advances the
 // actions (unless the scene is being skipped), places the camera, and ends the scene once every action ran; the start button of
 // any pad skips it (every action runs at once, with the display off).
@@ -375,19 +372,19 @@ void cutRunFrame(bool paused)
             }
         }
     }
-    lightGlobalCharLightScale(cutCurrentScene->charLightScale * D_004801AC);
+    lightGlobalCharLightScale(cutCurrentScene->charLightScale * 0.1f);
     if (!cutInit) {
         cutInitScene(cutCurrentScene);
         cutInit = 1;
     }
-    float time = displayFrame * D_004801B0;
+    float time = displayFrame * 0.016666666f;
     if ((!coreLoading || netNetworkMode) && !cutSkipMode && !paused)
         time = advanceFrame(time);
     setCamera(time);
     if (frontEndRunning)
-        worldSetFrustum(myFOV, D_004801B8, myFOV * D_004801B4, 1.0f);
+        worldSetFrustum(myFOV, 1.33f, myFOV * 1.6f, 1.0f);
     else
-        worldSetFrustum(myFOV, D_004801C0, myFOV * D_004801BC, 0.75f);
+        worldSetFrustum(myFOV, 1.33f, myFOV * 1.6f, 0.75f);
     matIdent(&view);
     matRot(&view, 0, 0x3FD3);
     matRot(&view, 1, myRoll);
@@ -412,7 +409,7 @@ void cutRunFrame(bool paused)
             soundResetStream(0);
         if (displayActionPos != nmActions) {
             do
-                advanceFrame(displayFrame * D_004801C4);
+                advanceFrame(displayFrame * 0.016666666f);
             while (displayActionPos != nmActions);
         }
     }
@@ -435,11 +432,7 @@ void cutRunFrame(bool paused)
     }
     eRandState = frameNm;
 }
-#endif
 
-#ifdef NONMATCHING
-// 74/80 aligned, 8 bytes short: retail loads only the first frustum argument (50.0f) before the `frontEndRunning` test, the
-// rest in each branch; ours also hoists the 80.0f and the 1.0f above it (a `?:` argument gave 72/80, 0x128).
 // Starts a cutscene: the loading screen (unless the scene brings none), the camera and the frame tasks that run and draw it.
 void cutStartScene(_cutscene *scene, char *name)
 {
@@ -464,14 +457,13 @@ void cutStartScene(_cutscene *scene, char *name)
     hudNoDraw = 1;
     gameCam->SetMode(0);
     if (frontEndRunning != 0)
-        worldSetFrustum(50.0f, D_004801D4, 80.0f, 1.0f);
+        worldSetFrustum(50.0f, 1.33f, 80.0f, 1.0f);
     else
-        worldSetFrustum(50.0f, D_004801D4, 80.0f, 0.75f);
+        worldSetFrustum(50.0f, 1.33f, 80.0f, 0.75f);
     strcpy(cutSceneName, name);
     engineAddTask(cutRunFrameTask, 0x12C, (char *)D_00463FB0, 0);
     engineAddTask(cutDrawFrame, 0x12C, (char *)D_00463FC0, 1);
 }
-#endif
 
 #ifdef NONMATCHING
 extern char coreLoadingScreenRunning;
