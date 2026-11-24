@@ -222,8 +222,6 @@ void converttobcd(sceCdCLOCK *t)
     t->second = tobcd(t->second);
 }
 
-#ifdef NONMATCHING
-/* Draft: retail reads t->year again after the days[] copy, we keep it in a register. */
 void adddate(sceCdCLOCK *t)
 {
     char days[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
@@ -235,7 +233,9 @@ void adddate(sceCdCLOCK *t)
         t->day = 1;
         t->month++;
         if (t->month == 13) {
-            if (t->year == 99)
+            int year = t->year;
+
+            if (year == 99)
                 t->year = 0;
             else
                 t->year++;
@@ -243,10 +243,7 @@ void adddate(sceCdCLOCK *t)
         }
     }
 }
-#endif
 
-#ifdef NONMATCHING
-/* Draft: as adddate. */
 void subdate(sceCdCLOCK *t)
 {
     char days[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
@@ -257,7 +254,9 @@ void subdate(sceCdCLOCK *t)
     if (t->day == 0) {
         t->month--;
         if (t->month == 0) {
-            if (t->year == 0)
+            int year = t->year;
+
+            if (year == 0)
                 t->year = 99;
             else
                 t->year--;
@@ -266,7 +265,6 @@ void subdate(sceCdCLOCK *t)
         t->day = days[t->month - 1];
     }
 }
-#endif
 
 void addhour(sceCdCLOCK *t)
 {
@@ -316,11 +314,9 @@ void sceScfGetGMTfromRTC(sceCdCLOCK *rtc)
     AdjustTime(rtc, -9 * 60);
 }
 
-#ifdef NONMATCHING
-/* Draft: rtc and the time zone get each other's saved register. */
+/* The RTC keeps Japan time: the local time is the RTC's minus 9 hours plus the time zone and summer time offsets. */
 void sceScfGetLocalTimefromRTC(sceCdCLOCK *rtc)
 {
-    AdjustTime(rtc, sceScfGetTimeZone() + (sceScfGetSummerTime() * 60 - 9 * 60));
+    AdjustTime(rtc, sceScfGetTimeZone() - 9 * 60 + sceScfGetSummerTime() * 60);
 }
-#endif
 
