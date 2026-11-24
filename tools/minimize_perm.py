@@ -136,7 +136,7 @@ class Checker:
     def score(self, body: str) -> tuple[int, int] | None:
         """(aligned, total) of the function with this body; (1, 1) when it matches; None if it doesn't compile."""
         self.calls += 1
-        path = self.work / f"{self.src.stem}__min.cpp"
+        path = self.work / f"{self.src.stem}__min{self.src.suffix}"
         path.write_text(self.before + body.rstrip() + "\n" + self.after)
         r = subprocess.run([PY, "tools/match.py", str(path), self.mangled], cwd=ROOT, capture_output=True, text=True,
                            env=dict(os.environ, EE_FLAGS_FOR=str(self.src.resolve())))
@@ -212,7 +212,7 @@ def main():
             (perm / "MINIMAL.cpp").write_text(body + "\n")
     elif not checker.matches(win):
         # does it only compile with the permuter's -fpermissive?
-        path = checker.work / f"{src.stem}__min.cpp"
+        path = checker.work / f"{src.stem}__min{src.suffix}"
         r = subprocess.run([PY, "tools/match.py", str(path), mangled], cwd=ROOT, capture_output=True, text=True,
                            env=dict(os.environ, EE_FLAGS_FOR=str(src.resolve())))
         result["status"] = "permissive" if r.returncode != 0 else "lost"
