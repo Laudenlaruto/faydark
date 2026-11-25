@@ -2335,70 +2335,7 @@ void Player::playerFindTarget(float r)
 }
 #endif
 
-#ifdef NONMATCHING
-// Exact (300/300) in tools/match.py, but layout dependent: tools/fragile.py has it differ in 6 of 8 layouts and the real build
-// (without the other drafts) makes it 8 bytes longer, so it is not listed. Moving it to isolated.cpp needs a Player stand-in with
-// the vtable layout. What made it match: `model`/`tex` are locals of the function that the three slots fill through a helper
-// (retail reads them straight from the stack, a helper that read `*model` reloaded them through the pointer), and the helper reads
-// texIndex into a local before testing gamePlayersPresent (retail loads it ahead of that test in every slot).
-extern char netPredictionFastForward;
-int inventoryItemCheckSlot(int p, item::description *d);
-
-// Gets the model and texture of the weapon `d` from the cache slot `cache` (loading it), or the proxy model of its item.
-static inline void loadWeaponModel(PlayerGold *g, item::description *d, ArmorCache *cache, _modelHeader **model,
-                                   _texture **tex)
-{
-    char name[0x80];
-    int texIndex = g->texIndex;
-    if (!gamePlayersPresent) {
-        *model = 0;
-        *tex = 0;
-    } else if (d->entry->texture) {
-        item::getPicName(name, texIndex, d);
-        name[strlen(name) - 4] = 0;
-        cacheEquipment(name, cache, model, tex);
-    } else {
-        *model = (_modelHeader *)item::globalItem[d->entry->proxyMeshId].resource0;
-        *tex = (_texture *)item::globalItem[d->entry->proxyMeshId].resource1;
-    }
-}
-
-// Draws the effects of the weapons the player holds: the one of the active weapon set and the one in the second hand, each
-// with the model cached for the slot (0, 1 or 2) it is worn in. Not for a local player of a network game that is not
-// being predicted.
-void Player::playerDrawWeaponEffects(float f)
-{
-    Player *self = this;
-    if (netNetworkMode && netPlayerIsLocal(self->slot)) {
-        if (!(self->flags & 0x20000) || netPredictionFastForward)
-            return;
-    }
-    PlayerGold *g = &player[self->slot];
-    for (int hand = 0; hand < 2; hand++) {
-        item::description *d = hand ? g->weaponSets[2] : g->weaponSets[g->weaponSet];
-        if (!d)
-            continue;
-        _modelHeader *model;
-        _texture *tex;
-        int where = inventoryItemCheckSlot(self->slot, d);
-        if (where == 0) {
-            loadWeaponModel(g, d, &cache_007CB770[7][self->slot], &model, &tex);
-            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
-                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
-        }
-        if (where == 1) {
-            loadWeaponModel(g, d, &cache_007CB770[8][self->slot], &model, &tex);
-            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C60), self->pos, self->heading, self->modelHeader,
-                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
-        }
-        if (where == 2) {
-            loadWeaponModel(g, d, &cache_007CB770[6][self->slot], &model, &tex);
-            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
-                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
-        }
-    }
-}
-#endif
+// Player::playerDrawWeaponEffects is in isolated.cpp: layout dependent.
 
 #ifdef NONMATCHING
 // Draft, 483/509 aligned (0x7f4 vs 0x7dc; the rest is the order of the

@@ -150,7 +150,6 @@ public:
     void doSlamEffect(Creature *other);
     void drinkPotion(int a, int b, int c, int d);
     void playerFindTarget(float r);
-    void playerDrawWeaponEffects(float dt);
     void playerDamageHandler();
 };
 

@@ -637,3 +637,120 @@ void displayWeight(playerStruct *p, screenStruct *s)
     fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x7F, s->f04 + 0x11, text, 100000);
     fontEnd();
 }
+
+// --- Player::playerDrawWeaponEffects (main/Player). Layout dependent in player.cpp (fragile.py: differs in 6 of 8 layouts).
+struct _modelHeader;
+struct AnimationState;
+struct Matrix34;
+struct fxWeaponState;
+struct ArmorCache {
+    char pad00[0x58];
+};
+extern ArmorCache cache_007CB770[10][4];
+struct item {
+    struct itemTableEntry {
+        char pad00[0x30];
+        char *texture;          // 0x30: picture name (empty: use globalItem[proxyMeshId])
+        short proxyMeshId;      // 0x34
+    };
+    struct globalItemEntry {
+        char pad00[8];
+        void *resource0;        // 0x08
+        void *resource1;        // 0x0C
+    };
+    struct description {
+        itemTableEntry *entry;  // 0x00
+    };
+    static void getPicName(char *out, int size, description *d);
+    static globalItemEntry globalItem[];
+};
+struct WeaponPlayer {           // PlayerGold
+    char pad00[0x54];
+    int texIndex;               // 0x54
+    char pad58[0x55C8 - 0x58];
+    item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
+    char pad55D8[0x5C14 - 0x55D8];
+    signed char weaponSet;      // 0x5C14
+    char pad5C18[0x5DB0 - 0x5C18];
+};
+class Player {
+public:
+    char pad00[0x0C];
+    unsigned int flags;         // 0x0C
+    Point3 pos;                 // 0x10
+    char pad1C[0x38 - 0x1C];
+    short heading;              // 0x38
+    char pad3A[0x120 - 0x3A];
+    char animation[0x28];       // 0x120
+    char pad148[0x3C0 - 0x148];
+    int slot;                   // 0x3C0
+    char pad3C4[0x534 - 0x3C4];
+    _modelHeader *modelHeader;  // 0x534
+    char pad538[0x578 - 0x538];
+    int f578;                   // 0x578
+    void playerDrawWeaponEffects(float f);
+};
+extern int gamePlayersPresent;
+extern char netPredictionFastForward;
+int netPlayerIsLocal(int player);
+int inventoryItemCheckSlot(int p, item::description *d);
+void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex);
+void fxRunWeapon(item::description *d, _modelHeader *m, fxWeaponState *st, Point3 at, short heading, _modelHeader *m2,
+                 AnimationState *a, float f0, int i0, int i1, float f1, Matrix34 *mat);
+
+// Gets the model and texture of the weapon `d` from the cache slot `cache` (loading it), or the proxy model of its item.
+static inline void loadWeaponModel(WeaponPlayer *g, item::description *d, ArmorCache *cache, _modelHeader **model,
+                                   _texture **tex)
+{
+    char name[0x80];
+    int texIndex = g->texIndex;
+    if (!gamePlayersPresent) {
+        *model = 0;
+        *tex = 0;
+    } else if (d->entry->texture) {
+        item::getPicName(name, texIndex, d);
+        name[strlen(name) - 4] = 0;
+        cacheEquipment(name, cache, model, tex);
+    } else {
+        *model = (_modelHeader *)item::globalItem[d->entry->proxyMeshId].resource0;
+        *tex = (_texture *)item::globalItem[d->entry->proxyMeshId].resource1;
+    }
+}
+
+// Draws the effects of the weapons the player holds: the one of the active weapon set and the one in the second hand, each
+// with the model cached for the slot (0, 1 or 2) it is worn in. Not for a local player of a network game that is not
+// being predicted. `model`/`tex` are locals of the function that the three slots fill through the helper (retail reads them
+// straight from the stack), and the helper reads texIndex into a local before testing gamePlayersPresent (retail loads it
+// ahead of that test in every slot).
+void Player::playerDrawWeaponEffects(float f)
+{
+    Player *self = this;
+    if (netNetworkMode && netPlayerIsLocal(self->slot)) {
+        if (!(self->flags & 0x20000) || netPredictionFastForward)
+            return;
+    }
+    WeaponPlayer *g = (WeaponPlayer *)&player[self->slot];
+    for (int hand = 0; hand < 2; hand++) {
+        item::description *d = hand ? g->weaponSets[2] : g->weaponSets[g->weaponSet];
+        if (!d)
+            continue;
+        _modelHeader *model;
+        _texture *tex;
+        int where = inventoryItemCheckSlot(self->slot, d);
+        if (where == 0) {
+            loadWeaponModel(g, d, &cache_007CB770[7][self->slot], &model, &tex);
+            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
+                        (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+        }
+        if (where == 1) {
+            loadWeaponModel(g, d, &cache_007CB770[8][self->slot], &model, &tex);
+            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C60), self->pos, self->heading, self->modelHeader,
+                        (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
+        }
+        if (where == 2) {
+            loadWeaponModel(g, d, &cache_007CB770[6][self->slot], &model, &tex);
+            fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
+                        (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+        }
+    }
+}
