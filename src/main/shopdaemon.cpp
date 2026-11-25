@@ -853,6 +853,187 @@ void mainMenu(int p, int who)
 }
 #endif
 
+extern char helpfulMessageShown[4];     // the player's help bar has been drawn once
+extern int drewHelpfulMessageHelpBar;
+extern int infoButtonFontChar, equipButtonFontChar, dropButtonFontChar;
+extern const char D_00467740[];         // "OtherEnter"
+extern const char D_00467750[];         // "Player1Enter"
+extern const char D_00467760[];         // "Player2Enter"
+extern const char D_00467770[];         // "AcceptExit"
+extern const char D_00467780[];         // "ChooseBack"
+extern const char D_00467790[];         // "SelectChooseDone"
+extern const char D_004677A8[];         // "SpellBookChooseDone"
+extern const char D_004677C0[];         // "ChooseDone"
+extern const char D_004677D0[];         // "SellBack"
+extern const char D_004677E0[];         // "UnequipDropBack"
+extern const char D_004677F0[];         // "DropBack"
+extern const char D_00467800[];         // "EquipDropBack"
+extern const char D_00467810[];         // "CombineWith"
+extern const char D_004849E0[];         // "Back"
+extern const char D_004849E8[];         // "BuyBack"
+void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int b, int c, int d);
+int itemEquipped(int p, item::description *d);
+
+#ifdef NONMATCHING
+// Draft, 201/461 aligned, 0x6ec vs 0x74c: the frame is retail's (a 0x200-byte text buffer). Retail builds each case's
+// usprintf call separately (the floats set up per case, no shared tail) where ours shares one call. `helpfulMessageShown` is
+// the byte array at gp-0x2FD0 (no name known).
+// The help bar at the bottom of a player's shop screen: first the "press accept to enter the shop" hint when `showHint`,
+// then the line that tells the buttons of the screen being shown (`mode`: -2 the menu, -1 leaving, 0 buying, 1 selling,
+// 2 the player's items, 3 combining; the stats pages have their own), written with usprintf from the button characters, over
+// a smooth border. Not drawn for a dead player, in the demo of a player that is not there, or once for a creature that is busy (flag 8).
+void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, item::description *item)
+{
+    unsigned short text[0x100];
+    int draw = 1;
+    if (s->f58 == 0) {
+        if ((unsigned)mode >= 2)
+            mode = mode != -2 ? 2 : mode;
+    }
+    int off = 0;
+    if (localNmPlayersAlive >= 2)
+        off = p != 0 ? 0xA0 : -0xA0;
+    if (showHint) {
+        const char *key;
+        if (localNmPlayersAlive >= 3)
+            key = D_00467740;
+        else if (p == 0)
+            key = D_00467750;
+        else
+            key = D_00467760;
+        usprintf(text, textGetString((char *)key), (float)padAcceptButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        fontStart(mediumFont, 7, 0x80464646, -1);
+        if (localNmPlayersAlive >= 2 && language != 0 && mode == 2 && s->f50 < 3) {
+            fontPrintWrapCenteredu(off + 0x140, 0x17E, text, 0x140, -100, 0x244, 0x1F);
+        } else {
+            for (unsigned short *c = text; *c; c++) {
+                if (*c == 0xA)
+                    *c = 0x20;
+            }
+            fontPrintWrapCenteredu(off + 0x140, 0x19C, text, 0x280, -100, 0x244, 0x15);
+        }
+        fontEnd();
+        int w = fontStringSizeu(mediumFont, text, 1000000);
+        textureSmoothBorder(off - w / 2 + 0x132, 0x19A, w + 0x1E, 0x1F, 6, 0x40808080, 0, 0, 0);
+    }
+    PlayerGold *g = &player[who];
+    if (g->creature) {
+        int drew = drewHelpfulMessageHelpBar;
+        if (helpfulMessageShown[p]) {
+            if (who >= 0 && who < nmPlayers && !(g->creature->flags & 8)) {
+                fontStart(mediumFont, 7, 0x80464646, -1);
+                if (mode != -1) {
+                    int tab = s->f50;
+                    const char *key = 0;
+                    float a = 0.0f, b = 0.0f, c = 0.0f, d = 0.0f, e = 0.0f, f = 0.0f;
+                    if ((unsigned)(tab - 3) < 2) {
+                        key = D_004849E0;
+                        a = (float)padBackButtonFontChar;
+                    } else if (tab == 5) {
+                        if (g->f0F2 != 0) {
+                            if (s->f30 == 0) {
+                                key = D_004677A8;
+                                a = (float)infoButtonFontChar;
+                                b = (float)padAcceptButtonFontChar;
+                                c = (float)padBackButtonFontChar;
+                            } else {
+                                key = D_00467790;
+                                a = 127.0f;
+                                b = 128.0f;
+                                c = 129.0f;
+                                d = 130.0f;
+                                e = (float)padAcceptButtonFontChar;
+                                f = (float)padBackButtonFontChar;
+                            }
+                        } else {
+                            key = D_00467780;
+                            a = (float)padAcceptButtonFontChar;
+                            b = (float)padBackButtonFontChar;
+                        }
+                    } else {
+                        switch (mode) {
+                        case -2:
+                            key = D_004677C0;
+                            a = (float)padAcceptButtonFontChar;
+                            b = (float)padBackButtonFontChar;
+                            break;
+                        case 0:
+                            key = D_004849E8;
+                            a = (float)infoButtonFontChar;
+                            b = (float)padBackButtonFontChar;
+                            break;
+                        case 1:
+                            key = D_004677D0;
+                            a = (float)infoButtonFontChar;
+                            b = (float)padBackButtonFontChar;
+                            break;
+                        case 2: {
+                            item::description *slots = (item::description *)g->pages[tab].slots;
+                            if (item) {
+                                item::description *d2 = &slots[item->pad22];
+                                if (itemEquipped(who, d2)) {
+                                    key = D_004677E0;
+                                    a = (float)equipButtonFontChar;
+                                    b = (float)dropButtonFontChar;
+                                    c = (float)padBackButtonFontChar;
+                                } else if (!(d2->entry->flags2 & (1LL << 41))) {
+                                    key = D_00467800;
+                                    a = (float)equipButtonFontChar;
+                                    b = (float)dropButtonFontChar;
+                                    c = (float)padBackButtonFontChar;
+                                } else {
+                                    key = D_004677F0;
+                                    a = (float)dropButtonFontChar;
+                                    b = (float)padBackButtonFontChar;
+                                }
+                            } else {
+                                key = D_004849E0;
+                                a = (float)padBackButtonFontChar;
+                            }
+                            break;
+                        }
+                        case 3:
+                            if (!item)
+                                draw = 0;
+                            else if (s->f58 != 0) {
+                                key = D_00467810;
+                                a = (float)equipButtonFontChar;
+                                b = (float)padBackButtonFontChar;
+                            }
+                            break;
+                        }
+                    }
+                    if (key)
+                        usprintf(text, textGetString((char *)key), a, b, c, d, e, f, 0.0f, 0.0f);
+                } else {
+                    usprintf(text, textGetString((char *)D_00467770), (float)padAcceptButtonFontChar,
+                             (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                }
+                if (draw) {
+                    if (localNmPlayersAlive >= 2 && language != 0 && mode == 2 && s->f50 < 3) {
+                        fontPrintWrapCenteredu(off + 0x140, 0x17E, text, 0x140, -100, 0x244, 0x1F);
+                    } else {
+                        for (unsigned short *c = text; *c; c++) {
+                            if (*c == 0xA)
+                                *c = 0x20;
+                        }
+                        fontPrintWrapCenteredu(off + 0x140, 0x19C, text, 0x280, -100, 0x244, 0x15);
+                    }
+                }
+                fontEnd();
+            }
+        }
+        drewHelpfulMessageHelpBar = drew < drawFrameNm ? 0 : drew;
+        if (helpfulMessageShown[p] && draw) {
+            int w = fontStringSizeu(mediumFont, text, 1000000);
+            textureSmoothBorder(off - w / 2 + 0x132, 0x19A, w + 0x1E, 0x1F, 6, 0x40808080, 0, 0, 0);
+            drewHelpfulMessageHelpBar = drawFrameNm;
+        }
+        helpfulMessageShown[p] = 1;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 249/264 aligned, same size: retail stores f40 first and f3C after the four int stores (both `swc1` of one `mtc1 zero`,
 // which a named float or `a = b = 0.0f` gives and two plain `= 0.0f` do not: they are `sw zero`), f34 last in the call's delay
