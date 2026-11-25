@@ -466,7 +466,6 @@ void inventoryDrawPlayerColor(int p, int side, int c);
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
                            char flipV);
 
-#ifdef NONMATCHING
 // Draft, 217/219 aligned, same size: only the first dead-player test differs, where ours multiplies the player index by 0x5DB0
 // with `mult` + `mflo` and retail with the three-operand `mult v0,a0,v0` (the second, identical test matches).
 // The shop's task, every frame: loads the inventory resources first, then runs and draws the screens of one or two
@@ -514,7 +513,6 @@ void shopFrame(void)
                               0x280, 0x1C0, 1, 0);
     }
 }
-#endif
 
 extern "C" float expf(float x);
 extern const float D_004805F4;          // the glow's falloff
