@@ -1337,6 +1337,72 @@ void inventoryFrameDraw(void)
 }
 #endif
 
+extern const double D_00466360;         // the torch's drift per frame
+extern const double D_00466368;         // 41.0: where it starts
+extern ParticleDef torchParticle asm("torchParticle_007CC9E8");     // static in the unit; its initialiser is not decompiled yet
+extern ParticleDef heatParticle asm("heatParticle_007CCA38");
+extern int drawFrameNm;
+
+// A random point of the unit ball (rejection sampling on the global generator).
+static inline void eRandBall(Point3 *v)
+{
+    float x, y, z;
+    do {
+        eRandState = eRandState * 1664525 + 1013904223;
+        x = (float)(int)(eRandState >> 16) * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        eRandState = eRandState * 1664525 + 1013904223;
+        y = (float)(int)(eRandState >> 16) * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        eRandState = eRandState * 1664525 + 1013904223;
+        z = (float)(int)(eRandState >> 16) * (1.0f / 65536.0f) * 2.0f - 1.0f;
+    } while (x * x + y * y + z * z > 1.0f);
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+#ifdef NONMATCHING
+// Draft, 156/260 aligned, 0x3e8 vs 0x410: the shape is retail's (three inlined ball samplers with the generator state kept in a
+// register, the third one's result thrown away); retail keeps the constants of the generator in s1/s2 and its structure of the
+// samples differs in the order of the stores to the two points.
+// The sparks of the torch of the inventory screen at a spot that drifts with `t` (double arithmetic): a flame particle
+// with a random upward velocity, and every 8th frame a heat haze particle.
+void drawInventoryTorch(int t)
+{
+    Point3 vel, pos;
+    float base[3];
+    base[0] = (float)(D_00466368 - (double)t * D_00466360);
+    base[1] = 151.0f;
+    base[2] = 46.0f;
+    for (int n = 0; n < 1; n++) {
+        eRandBall(&vel);
+        vel.x *= 2.0f;
+        vel.y *= 2.0f;
+        vel.z = vel.z * 2.0f + 4.8f;
+        eRandBall(&pos);
+        pos.x *= 2.0f;
+        pos.y *= 2.0f;
+        pos.z *= 2.0f;
+        if (pos.z < 0.0f)
+            pos.z = -pos.z;
+        pos.x += base[0];
+        pos.y += base[1];
+        pos.z += base[2];
+        P_AddParticle(&torchParticle, &pos, &vel, 0.0f);
+        eRandBall(&pos);
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        pos.x += base[0];
+        pos.y = base[1] + pos.y;
+        pos.z = base[2] + pos.z;
+        if (!(drawFrameNm & 7)) {
+            vel.z += 10.0f;
+            P_AddParticle(&heatParticle, &pos, &vel, 0.0f);
+        }
+    }
+}
+#endif
+
 extern "C" double sin(double x);
 void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound);
 void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
