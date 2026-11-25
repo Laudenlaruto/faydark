@@ -642,6 +642,68 @@ void shopRestock(void)
 }
 
 #ifdef NONMATCHING
+// Draft, 30/207 aligned (0x324 vs 0x354): the flow is retail's (the clear loop, the search with its `col + cols < 10` and
+// `row + rows < 76` limits, the block copy), the register use and the frame (0x80, with p * 0x5DB0, screen * 0x23988 and the
+// shop flag spilled) are not.
+// Lays the items of a player's inventory pages (or of the shop's lists) out on the screen's grid: the grid is emptied,
+// then each item, in order, goes to the first place (rows from the top, then columns) where a block of its picture's size
+// (32 by 34 pixel cells, 9 columns by 75 rows) is free; every cell of the block gets a copy of the item and its index in the list.
+void shopUnpackToGrid(int p, int screen, int fromShop)
+{
+    if (p < 0)
+        return;
+    PlayerGold *g = &player[p];
+    for (int pg = 0; pg < 3; pg++) {
+        item::description *items = (item::description *)g->pages[pg].slots;
+        int count = g->pages[pg].used;
+        item::description *grid = (item::description *)((char *)invGrid + screen * 0x23988 + pg * 0xBDD8);
+        if (fromShop) {
+            items = (item::description *)shopList[pg].items;
+            count = shopList[pg].count;
+            grid = (item::description *)((char *)shopGrid + screen * 0x23988 + pg * 0xBDD8);
+        }
+        for (int row = 0; row < 75; row++) {
+            for (int col = 8; col >= 0; col--) {
+                grid[col * 75 + row].pad22 = 0;
+                grid[col * 75 + row].entry = 0;
+            }
+        }
+        for (short i = 0; i < count; i++) {
+            item::description *it = &items[i];
+            int width, height;
+            item::getPicSize(g->texIndex, it, &width, &height);
+            it->pad22 = i;
+            int cols = width / 32 + 1;
+            int rows = (height - 6) / 34 + 1;
+            for (int row = 0; row < 75; row++) {
+                for (int col = 0; col < 9; col++) {
+                    bool fits = true;
+                    for (int r = 0; r < rows; r++) {
+                        for (int c = 0; c < cols; c++) {
+                            if (grid[(col + c) * 75 + row + r].entry)
+                                fits = false;
+                        }
+                    }
+                    if (col + cols >= 10 || row + rows >= 76)
+                        fits = false;
+                    if (!fits)
+                        continue;
+                    for (int r = 0; r < rows; r++) {
+                        for (int c = 0; c < cols; c++) {
+                            grid[(col + c) * 75 + row + r] = *it;
+                            grid[(col + c) * 75 + row + r].pad22 = i;
+                        }
+                    }
+                    goto placed;
+                }
+            }
+        placed:;
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Draft, 70/109 aligned, same size: retail keeps p * 0x5DB0 in $fp (ours spills it), indexes the pages from `player` with the
 // whole 0x2558 in the displacement (ours folds the 0x148 into the base) and recomputes the row pointer from the row in the
 // grid loop (ours strength-reduces it into a second counter: tried a typed [page][column][row] grid and `grid[col * 75 + row]`).
