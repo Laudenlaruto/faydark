@@ -1337,6 +1337,130 @@ void inventoryFrameDraw(void)
 }
 #endif
 
+extern const char D_004848D0[];         // "spear"
+
+#ifdef NONMATCHING
+// Draft, 259/424 aligned (0x660 vs 0x6a0, frame 224 vs retail 608: retail leaves 0x188 bytes of stack between the 0x40-byte name
+// buffer / 8-byte message and the Point3 temporaries, and keeps player[p] in s1 and the item in s5 where ours uses other
+// registers; the cause is unknown). Drops (or gives away: `mode` 0 drops one on the floor, 1 only removes it, 2 or more silently) one
+// item or part of a stack of the grid cell (col, row) of the inventory screen `screen`, for item `index` of page `page` of
+// player p: the sound of the material, the weapon taken out of the hands (the second one of a dual wield first), the quantity
+// lowered (also in the cells of the grid that show the same stack) and the whole item removed when nothing is left.
+void inventoryGridDropItem(int p, int index, char page, int col, int row, int screen, int mode)
+{
+    char name[0x40];
+    PlayerGold *g = &player[p];
+    item::description *d = (item::description *)&g->pages[page].slots[index];
+    if (!d->entry)
+        return;
+    *((char *)g->creature + 0x46A) = 0;     // a flag of the player's creature (no name yet)
+    if (mode < 2) {
+        long long flags = d->flags;
+        if (flags & 0x800000) {
+            if ((unsigned)((unsigned char)d->entry->weaponKind - 1) < 4)
+                sprintf(name, D_00466440);
+            else if (flags & 0x20000000)
+                sprintf(name, D_00466458);
+            else
+                sprintf(name, D_00466470);
+        } else if (flags & 0x200000) {
+            sprintf(name, D_004667B0);
+        } else if (d->entry->armorKind == 3) {
+            sprintf(name, D_004667C8);
+        } else if (flags & 0x400000) {
+            sprintf(name, D_004667E0);
+        } else if (flags & 0x40000) {
+            if ((unsigned)((unsigned char)d->entry->weaponKind - 1) < 3)
+                sprintf(name, D_004664A0);
+            else if (flags & 0x20000000)
+                sprintf(name, D_004664B8);
+            else
+                sprintf(name, D_004664D0);
+        } else if (flags & 0x100000) {
+            sprintf(name, D_004664E8);
+        } else if (flags & 0x80000) {
+            sprintf(name, D_00466500);
+        } else if (flags & 0x1000000) {
+            sprintf(name, D_00466518);
+        } else if ((flags & 0x4000000) || (flags & 0x2000000)) {
+            sprintf(name, D_00466530);
+        } else {
+            sprintf(name, D_00466530);
+        }
+        if (netPlayerIsLocal(p))
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+    }
+    if (g->animSet == 7) {
+        if (d != g->weaponSets[0]) {
+            if (d == g->weaponSets[2]) {
+                g->animSet = 0;
+                g->weaponSets[2] = 0;
+                g->equipped[3] = 0;
+                resetPlayerAnimations(p);
+                inventorySetAnim(p, &animState_007CC5C8[p], 0);
+            }
+        } else {
+            signed char msg[8];
+            msg[0] = 1;
+            g->weaponSets[0] = 0;
+            g->equipped[0] = 0;
+            *(int *)(msg + 4) = (int)g->weaponSets[2];
+            msg[1] = 0;
+            *(short *)(msg + 2) = p;
+            netSendMessage(invMsgHandle, (unsigned char *)msg, 8);
+            g->equipped[3] = 0;
+            g->weaponSets[2] = 0;
+        }
+    }
+    if (g->weaponSets[g->weaponSet] == d) {
+        g->animSet = 5;
+        resetPlayerAnimations(p);
+    }
+    short n;
+    if (d->entry->armorKind != 8 && strstr(d->entry->name, D_004848D0) == 0)
+        n = 1;
+    else
+        n = d->quantity < 20 ? d->quantity : 20;
+    d->quantity -= n;
+    if (netPlayerIsLocal(p) && invGrid) {
+        item::description *grid = (item::description *)((char *)invGrid + screen * 0x23988 + d->entry->category * 0xBDD8);
+        for (int r = 0; r < 75; r++) {
+            for (int c = 0; c < 9; c++) {
+                item::description *cell = &grid[c * 75 + r];
+                if (cell->compareToItem(d))
+                    cell->quantity -= n;
+            }
+        }
+    }
+    if (mode == 0) {
+        Point3 spot = objectFindEmptySpot(g->creature->pos, 0x30, 0xC, 0);
+        ItemProp *prop = (ItemProp *)blockAlloc(0x190);
+        if (prop) {
+            new (prop) ItemProp(spot, d, 0);
+            if (prop)
+                prop->contents.quantity = n;
+        }
+    }
+    if (d->quantity <= 0) {
+        int category = d->entry->category;
+        if (netPlayerIsLocal(p) && invGrid) {
+            item::description *grid = (item::description *)((char *)invGrid + screen * 0x23988 + d->entry->category * 0xBDD8);
+            for (int r = 0; r < 75; r++) {
+                for (int c = 0; c < 9; c++) {
+                    if ((c != col || r != row) && grid[c * 75 + r].compareToItem(d))
+                        grid[c * 75 + r].entry = 0;
+                }
+            }
+            grid[col * 75 + row].entry = 0;
+        }
+        removeItemFromInventory(p, index, category, screen);
+        inventorySetAnim(p, &animState_007CC5C8[p], 0);
+    }
+    playerRecomputeWeight(p);
+    playerRecomputeAbilityModifiers();
+}
+#endif
+
 extern const char D_00466560[];         // "game_butn_cantdo.anm"
 extern const char D_00466608[];         // the table of the reasons an item can not be equipped (10 string keys)
 extern const char D_00466630[];         // "ElfNoBigTitle"
