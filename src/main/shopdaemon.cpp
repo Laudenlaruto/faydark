@@ -768,6 +768,91 @@ void shopKick(void);
 void doHelpfulMessage(int p, int who, screenStruct *s, int a, int b, item::description *d);
 void mainMenu(int p, int who);
 
+extern int padBackButton;
+extern _texture *rcursor, *lcursor;
+extern const char D_00466C78[];         // "buttontop.tex"
+extern const char D_00466C88[];         // "buttonbottom.tex"
+extern const char D_00466CA0[];         // "menu_shop_back.anm"
+extern const char D_00466CB8[];         // "buysell.tex"
+extern const char D_00484938[];         // "Buy"
+extern const char D_00484940[];         // "Sell"
+extern "C" double sin(double x);
+void resetMenu(screenStruct *s);
+
+#ifdef NONMATCHING
+// Draft, 261/324 aligned, 0x50c vs 0x510: retail keeps `mid` in s6 and the "shop.lmp" address in s3 over the whole function
+// (frame 0x50, ours 0x40 with other registers); the text and the sin arithmetic (double helpers) agree.
+// The shop's Buy/Sell menu of one player: the task bar, the cursor, the button picture (top or bottom lit by the choice,
+// f18), "Buy" and "Sell" (the chosen one in the highlight colour; accept on it opens the shop's items screen (0) or the
+// player's own (1)), back (play the sound and leave: f4C = 2), and the two cursors that swing around the button.
+void mainMenu(int p, int who)
+{
+    screenStruct *s = (screenStruct *)&shop[p];
+    shopDrawTaskBar(s);
+    updateCursor(who, 0, 2, 0, 0x27, s, 1);
+    *(int *)((char *)s + 0x54) = s->f18;       // the choice, for the screens that follow (InventoryState has it as padding)
+    if (s->f18 == 0)
+        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C78), s->f00 + 0x42, 0xD2, 0, 0x80808080);
+    else
+        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466C88), s->f00 + 0x42, 0xF8, 0, 0x80808080);
+    int mid = s->f00 + s->f08 / 2;
+    fontStart(defaultFont, 0, 0x80323C3C, -1);
+    if (s->f18 == 0) {
+        fontColor(0x8049616A, -1, 0);
+        fontPrintCenteredu(mid, 0xCB, textGetString((char *)D_00484938), 1000000);
+        if ((netLocalPad[who].pressed & padAcceptButton) && s->f3C == 0.0f) {
+            resetMenu(s);
+            s->f4C = 0;
+        }
+    } else {
+        fontColor(0x80323C3C, -1, 0);
+        fontPrintCenteredu(mid, 0xCB, textGetString((char *)D_00484938), 1000000);
+    }
+    if (s->f18 == 1) {
+        fontColor(0x8049616A, -1, 0);
+        fontPrintCenteredu(mid, 0xF3, textGetString((char *)D_00484940), 1000000);
+        if ((netLocalPad[who].pressed & padAcceptButton) && s->f3C == 0.0f) {
+            inventoryUnpack(who, p, false);
+            resetMenu(s);
+            s->f4C = 1;
+        }
+    } else {
+        fontColor(0x80323C3C, -1, 0);
+        fontPrintCenteredu(mid, 0xF3, textGetString((char *)D_00484940), 1000000);
+    }
+    if (!shopDisableMouse[p] && !hideAbilityAdjustMouse[p] && (netLocalPad[who].pressed & padBackButton)) {
+        if (netPlayerIsLocal(who))
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466CA0), 0, 1.0f);
+        s->f4C = 2;
+    }
+    fontEnd();
+    if (s->f4C == 3) {
+        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, (char *)D_00466CB8), s->f00 + 0x3C, 0xAE, 0, 0x80808080);
+        int gap = 0;
+        int swing = 0;
+        if (language == 3) {
+            gap = 6;
+            swing = -5;
+        } else if (language == 4) {
+            gap = 5;
+            swing = -3;
+        } else if (language == 1) {
+            gap = 9;
+            swing = -3;
+        }
+        float rate = 0.1f;
+        int left = mid - gap - rcursor->width;
+        double amp = (double)(swing + 10);
+        double phase = (double)who * 1.5;
+        textureDrawColor(rcursor, left - (int)(amp * sin(phase + (double)((float)drawFrameNm * rate))) - 0x26, s->f24 + 0xCE, 1,
+                         0x80808080);
+        _texture *lc = lcursor;
+        textureDrawColor(lc, mid + (int)(amp * sin(phase + (double)((float)drawFrameNm * rate))) + gap + 0x2C, s->f24 + 0xCE, 1,
+                         0x80808080);
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 249/264 aligned, same size: retail stores f40 first and f3C after the four int stores (both `swc1` of one `mtc1 zero`,
 // which a named float or `a = b = 0.0f` gives and two plain `= 0.0f` do not: they are `sw zero`), f34 last in the call's delay
