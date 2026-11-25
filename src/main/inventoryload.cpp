@@ -1337,6 +1337,173 @@ void inventoryFrameDraw(void)
 }
 #endif
 
+extern const char D_00466560[];         // "game_butn_cantdo.anm"
+extern const char D_00466608[];         // the table of the reasons an item can not be equipped (10 string keys)
+extern const char D_00466630[];         // "ElfNoBigTitle"
+extern const char D_00466640[];         // "*bowEquipNotify"
+extern const char D_00466650[];         // "bowEquipped"
+extern const char D_00466660[];         // "*weaponEquipNotify"
+extern const char D_00466678[], D_00466690[], D_004666A8[], D_004666C0[], D_004666D8[], D_004666F0[], D_00466708[],
+    D_00466720[], D_00466738[], D_00466750[], D_00466768[], D_00466780[], D_00466798[];   // "inv_equip_*.anm"
+void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *text, int second);
+unsigned short *textGetString(char *name);
+void inventorySetAnim(int p, AnimationState *anim, int arg);
+struct EquipMsgs {
+    char *key[10];
+};
+
+#ifdef NONMATCHING
+// Draft, 350/456 aligned, 0x6d4 vs 0x72c: in the refusal branch retail copies the first 0x20 bytes of the item onto the stack
+// (four ldl/sdl pairs, a by-value start of a description, unused afterwards by the call that follows), and its frame is 0xC0.
+// Equips the item `d` of player p: refused (with a message naming the reason) when the player can not wield it; else it
+// goes to its place: a weapon to the weapon set of its hand (a bow or the 6th kind: the second set; an off-hand weapon with the
+// feat 0x40000 to the second slot), other items to their body slot, the previous owner of the place is displaced, the animation
+// set follows the weapon, and the sound of the item's material plays unless `silent`.
+void equipItem(int p, item::description *d, int silent)
+{
+    PlayerGold *g = &player[p];
+    if (!d->entry || d->entry->armorKind == 0xF)
+        return;
+    int status = inventoryCheckWieldingStatus(p, d);
+    if (status != 0) {
+        if (netPlayerIsLocal(p))
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466560), 0, 1.0f);
+        EquipMsgs msgs = *(EquipMsgs *)D_00466608;
+        int second = 0;
+        if (inventory[0].f38 != p)
+            second = inventory[1].f38 == p;
+        multiHudAddHelpMessage(p, textGetString((char *)D_00466630), textGetString(msgs.key[status]), second);
+        return;
+    }
+    signed char hand = -1;
+    if (d->entry->category == 0) {
+        if (d->entry->armorKind != 8) {
+            int kind = d->entry->weaponKind;
+            if (kind != 4 && (hand = 0, kind != 6)) {
+                scriptStart((char *)D_00466660);
+            } else {
+                hand = 1;
+                scriptStart((char *)D_00466640);
+                scriptSetGameState((char *)D_00466650, 1);
+            }
+        }
+    }
+    if (d->entry->armorKind == 3) {
+        hand = 0;
+        if (g->weaponSets[0])
+            equipItem(p, g->weaponSets[0], 0);
+    }
+    if (hand != -1) {
+        g->weaponSet = hand;
+        if (d->entry->category == 0) {
+            for (int i = 1; i >= 0; i--) {
+                if (g->weaponSets[i] == d)
+                    g->weaponSets[i] = 0;
+            }
+            if (d->entry->armorKind == 0 && playerGetFeatRank(p, 0x40000) > 0 && g->weaponSets[0] &&
+                g->weaponSets[0]->entry->armorKind == 0) {
+                if (g->equipped[0] != g->weaponSets[0])
+                    equipItem(p, g->weaponSets[0], 0);
+                g->weaponSets[2] = d;
+            } else {
+                g->weaponSets[hand] = d;
+            }
+        }
+    }
+    int slot = d->entry->armorKind;
+    if (g->equipped[slot] != d) {
+        int cat = d->entry->category;
+        if (cat == 0) {
+            g->animSet = d->entry->weaponKind;
+            if (d->entry->armorKind == 2) {
+                g->equipped[2] = 0;
+                g->equipped[0] = 0;
+                g->equipped[1] = 0;
+                if (d->entry->weaponKind != 4 && d->entry->weaponKind != 6) {
+                    g->weaponSets[2] = 0;
+                    g->equipped[3] = 0;
+                }
+            } else if (d->entry->armorKind == 0) {
+                if (g->equipped[2] && g->equipped[2]->entry->category == 0) {
+                    g->equipped[2] = 0;
+                    g->equipped[0] = 0;
+                }
+                if (playerGetFeatRank(p, 0x40000) > 0 && g->equipped[0]) {
+                    g->equipped[3] = 0;
+                    g->animSet = 7;
+                    slot = 4;
+                }
+            }
+            if (d->entry->armorKind != 8) {
+                resetPlayerAnimations(p);
+                inventorySetAnim(p, &animState_007CC5C8[p], 0);
+            }
+        } else if (cat == 1) {
+            if (slot == 3) {
+                if (g->equipped[2] && g->equipped[2]->entry->category != 0) {
+                    g->equipped[2] = 0;
+                    g->weaponSets[g->weaponSet] = 0;
+                    g->animSet = 5;
+                    resetPlayerAnimations(p);
+                    inventorySetAnim(p, &animState_007CC5C8[p], 0);
+                } else if (g->weaponSets[2]) {
+                    g->animSet = 0;
+                    g->weaponSets[2] = 0;
+                    g->equipped[3] = 0;
+                    resetPlayerAnimations(p);
+                    inventorySetAnim(p, &animState_007CC5C8[p], 0);
+                }
+            }
+        } else if (cat == 2) {
+            if (slot == 5) {
+                if (g->equipped[7])
+                    slot = g->equipped[8] == 0 ? 6 : slot;
+            }
+        }
+        g->equipped[slot] = d;
+    }
+    if (!silent) {
+        char name[0x80];
+        long long flags = d->flags;
+        const char *anim;
+        if (flags & 0x800000) {
+            if ((unsigned)((unsigned char)d->entry->weaponKind - 1) < 4)
+                anim = D_00466678;
+            else if (flags & 0x20000000)
+                anim = D_00466690;
+            else
+                anim = D_004666A8;
+        } else if (flags & 0x200000) {
+            anim = D_004666C0;
+        } else if (d->entry->armorKind == 3) {
+            anim = D_004666D8;
+        } else if (flags & 0x400000) {
+            anim = D_004666F0;
+        } else if (flags & 0x40000) {
+            if ((unsigned)((unsigned char)d->entry->weaponKind - 1) < 3)
+                anim = D_00466708;
+            else if (flags & 0x20000000)
+                anim = D_00466720;
+            else
+                anim = D_00466738;
+        } else if (flags & 0x100000) {
+            anim = D_00466750;
+        } else if (flags & 0x80000) {
+            anim = D_00466768;
+        } else if (flags & 0x1000000) {
+            anim = D_00466780;
+        } else {
+            anim = D_00466798;
+        }
+        sprintf(name, anim);
+        if (netPlayerIsLocal(p))
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, name), 0, 1.0f);
+    }
+    inventorySetAnim(p, &animState_007CC5C8[p], 0);
+    playerRecomputeAbilityModifiers();
+}
+#endif
+
 extern const double D_00466360;         // the torch's drift per frame
 extern const double D_00466368;         // 41.0: where it starts
 extern ParticleDef torchParticle asm("torchParticle_007CC9E8");     // static in the unit; its initialiser is not decompiled yet
