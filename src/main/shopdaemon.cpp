@@ -595,3 +595,35 @@ void shopRestock(void)
     for (int i = 0; i < 5; i++)
         item::createUniqueRandom(list, gold * 2, i, 2);
 }
+
+#ifdef NONMATCHING
+// Draft, 70/109 aligned, same size: retail keeps p * 0x5DB0 in $fp (ours spills it), indexes the pages from `player` with the
+// whole 0x2558 in the displacement (ours folds the 0x148 into the base) and recomputes the row pointer from the row in the
+// grid loop (ours strength-reduces it into a second counter: tried a typed [page][column][row] grid and `grid[col * 75 + row]`).
+// Puts the items of a screen's grid (the shop's when `fromShop` is set, else the inventory's) back into the player's inventory
+// pages (or the shop's lists): every slot is emptied first, then each item of the grid that differs from the one before it is added.
+void shopPackToList(int screen, int fromShop)
+{
+    int p = shop[screen].f34;
+    for (int i = 0; i < 64; i++) {
+        for (int pg = 2; pg >= 0; pg--)
+            ((item::description *)&player[p].pages[pg].slots[i])->entry = 0;
+    }
+    for (int pg = 0; pg < 3; pg++) {
+        int *count = &player[p].pages[pg].used;
+        item::description *grid = (item::description *)((char *)invGrid + screen * 0x23988 + pg * 0xBDD8);
+        if (fromShop) {
+            count = &shopList[pg].count;
+            grid = (item::description *)((char *)shopGrid + screen * 0x23988 + pg * 0xBDD8);
+        }
+        *count = 0;
+        for (int row = 0; row < 75; row++) {
+            for (int col = 0; col < 9; col++) {
+                item::description *d = &grid[col * 75 + row];
+                if (d && d->entry && !(d - 1)->compareToItem(d))
+                    addItemToInventory(p, d, 1);
+            }
+        }
+    }
+}
+#endif
