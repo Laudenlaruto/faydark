@@ -641,6 +641,45 @@ void shopRestock(void)
         item::createUniqueRandom(list, gold * 2, i, 2);
 }
 
+extern _texture *taskBar[];             // the task bar's tabs: the 6 pictures, then their 6 glowing ones
+extern _texture *invHeader;
+extern const char D_00466C10[];         // "shop.lmp"
+extern char *const D_004678D8[6];       // "tabweapons.tex" ... "tabmagicglow.tex"
+extern const int D_004678F0[3];         // 0x61, 0x8E, 0xBC: the x of the shop's three tabs
+extern const int D_00467900[6];         // 0x1B, 0x48, 0x76, 0xA5, 0xD3, 0x100: the x of the six tabs
+float isin(int a);
+struct TabNames {
+    char *name[6];
+};
+struct Tab3 {
+    int x[3];
+};
+struct Tab6 {
+    int x[6];
+};
+
+// The tables are retail's data copied as one block each (the original wrote them as local arrays initialised from constants,
+// which retail copies with ldl/ldr from rodata; compiling them here would add a second copy of the data).
+// The task bar of the shop screens: the tab of the screen being shown, drawn over its glowing twin whose alpha pulses with the
+// frame, over the header.
+void shopDrawTaskBar(screenStruct *s)
+{
+    if (shopRunning) {
+        TabNames names = *(TabNames *)D_004678D8;
+        Tab3 xs = *(Tab3 *)D_004678F0;
+        _texture *glow = (_texture *)lumpFindResource((char *)D_00466C10, names.name[s->f50 + 3]);
+        int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
+        textureDrawColor(glow, s->f00 + xs.x[s->f50], 0x3B, 0, (alpha << 24) | 0x808080);
+        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C10, names.name[s->f50]), s->f00, 0x30, 0, 0x80808080);
+        textureDrawColor(invHeader, s->f00, 0, 0, 0x80808080);
+    } else {
+        Tab6 xs = *(Tab6 *)D_00467900;
+        int alpha = (int)(isin(drawFrameNm << 10) * 32.0f + 132.0f);
+        textureDrawColor(taskBar[s->f50 + 6], s->f00 + xs.x[s->f50], 0x3B, 0, (alpha << 24) | 0x808080);
+        textureDrawColor(taskBar[s->f50], s->f00, 0x30, 0, 0x80808080);
+    }
+}
+
 int inventoryPadFindButton(int buttons);
 void msgHudSetPlayerBusy(char player, char busy);
 int netGetLocalPlayerNm(int i);
