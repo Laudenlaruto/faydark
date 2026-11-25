@@ -7,7 +7,19 @@ Newest first. One entry per working session / scheduled run.
   config/decompiled.txt); no Player / inventoryLoad / ShopDaemon entries in the upstream manifest; the farm results marked
   "not applied" (modelGetAttachment*) are already in the source.
 - **Matched:** `shopFrame` (it was in the tree as a leftover of the interrupted run; re-checked with tools/match.py and the full
-  build, committed).
+  build, committed) and `shopDrawTaskBar` (first try): its two local tables (`char *names[6]`, `int x[3]` / `int x[6]`) are
+  retail's rodata copied as one block each (`TabNames names = *(TabNames *)D_004678D8;` gives the ldl/ldr/sdl/sdr copies);
+  compiling the tables here would add a second copy of the data.
+- **More drafts:** `updateCursor` (183/231; retail computes `f18 * cellW` in two separate `mult`s, ours shares one), `mainMenu`
+  (261/324; double `dp*` helpers and `sin` reproduce retail), `doHelpfulMessage` (201/461; retail builds each case's usprintf
+  separately), `menuSwitch` (inventoryLoad, 192/279), `drawInventoryTorch` (156/260). Hint files for the farm: `src/perm/`
+  `shopRun__Fi`, `dropItem__...`, `invShutDown__Fi`. Adding an int field `f54` to `InventoryState` (instead of the padding) made
+  the matched `shopRunMouseLogic` 8 bytes longer, so mainMenu writes it through a cast; `f3C`/`f40` (floats) are fine.
+- Sweep for drafts that match now: compared the number of `OK` lines of tools/match.py with decompiled.txt for evalhermite3d,
+  creature, item, gameobject, worldinitworld, prop, particledef, vblankhandler, animationstate, cacheclear, light,
+  fontstringsize, resource, body and padinit: no new match (the extra OKs are compiler-generated type_info/dtor functions).
+- Not drafted: `shopDrawInfoBox`, `shopDrawItemBitmap`, `shopInventoryGridDraw` (ShopDaemon), `inventoryDrawPlayer`, `equipItem`,
+  `inventoryGridDropItem` (inventoryLoad): 1.4-1.9 KB each with stack-passed parameters m2c garbles.
 - Player (3 `todo`: playerDamageHandler, playerAttackEnemy, playerDrawWeaponEffects) already have free-function drafts from earlier
   runs; nothing new there. inventoryLoad: `invShutDown` (113/115: store order of the three draw flags and a `lw`/`lbu` of
   `inventory[i].f38` that a local does not fix: 37/115 and a new saved register) and `dropItem` (261/266, the quantity min:
