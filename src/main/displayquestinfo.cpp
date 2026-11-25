@@ -5,6 +5,27 @@
 extern "C" char *strcpy(char *, const char *);
 extern "C" float powf(float, float);
 
+extern "C" int strcmp(const char *, const char *);
+
+// Adds a quest (its name and its text) to the log of every player; stops at the first player whose log is full or already has
+// a quest of that name.
+void addQuestToLog(char *name, char *text)
+{
+    for (int p = 0; p < nmPlayers; p++) {
+        PlayerGold *g = &player[p];
+        if (g->f5568 >= 64)
+            return;
+        for (int i = 0; i < g->f5568; i++) {
+            if (!strcmp(g->quests[i].name, name))
+                return;
+        }
+        PlayerGold::Quest *q = &g->quests[g->f5568];
+        strcpy(q->name, name);
+        strcpy(q->text, text);
+        g->f5568++;
+    }
+}
+
 // Empties the quest log of every player.
 void removeAllQuestsFromLog(void)
 {

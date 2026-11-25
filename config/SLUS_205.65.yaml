@@ -610,8 +610,8 @@ segments:
       - [0x0BC268, cpp, decomp/stubs2_335]  # decompiled, see config/decompiled.txt
       - [0x0BC270, cpp, decomp/shopdaemon_336]  # decompiled, see config/decompiled.txt
       - [0x0BC5E0, asm, main/GLOBAL_I_shopActiveFrame]  # 2 funcs
-      - [0x0BC620, asm, main/displayQuestInfo]  # 17 funcs
-      - [0x0C1B50, cpp, decomp/displayquestinfo_337]  # decompiled, see config/decompiled.txt
+      - [0x0BC620, asm, main/displayQuestInfo]  # 16 funcs
+      - [0x0C1A60, cpp, decomp/displayquestinfo_337]  # decompiled, see config/decompiled.txt
       - [0x0C1BE0, asm, main/displayQuestInfo_2]  # 3 funcs
       - [0x0C1CC8, asm, main/hudMsgCallback]  # 23 funcs
       - [0x0C75B0, cpp, decomp/stubs11_338]  # decompiled, see config/decompiled.txt
