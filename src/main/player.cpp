@@ -2338,9 +2338,10 @@ void Player::playerFindTarget(float r)
 // Player::playerDrawWeaponEffects is in isolated.cpp: layout dependent.
 
 #ifdef NONMATCHING
-// Draft, 483/509 aligned (0x7f4 vs 0x7dc; the rest is the order of the
-// stores and a register of the player base: retail keeps `lui s2,%hi(player)` for several uses and spells every access
-// `player[slot].x`; the branch to knock down comes first (`hits >= 2`), race 0/1 is `(unsigned)race < 2`).
+// Draft, 502/513 aligned (0x804 vs 0x7dc). What made the difference: the early return stores damageTaken first (retail then
+// jumps past the final `hurtFlags = 0`), and `at` is written through a pointer (retail keeps &at in s1). What is left: the
+// first `player[slot].hp -= damage` has the multiplication as `mult a3,v0` + `mflo v0` where retail has the 3-operand
+// `mult v0,a3,v0` (one instruction fewer, here and in the later accesses).
 // What the player does with the damage it received this frame (kinds in hurtFlags): knockback and the hurt or knockdown
 // animation, the health lost with blood and gut chunks, the death (disintegration, falling animation, the other player's
 // "ouch"), and the chance of a flinch.
@@ -2374,8 +2375,8 @@ void Player::playerDamageHandler()
     Player *self = this;
     if (!(self->hurtFlags & 0x20000000)) {
         if (cutMode || DLG_Active()) {
-            self->hurtFlags = 0;
             self->damageTaken = 0;
+            self->hurtFlags = 0;
             return;
         }
     }
@@ -2441,7 +2442,8 @@ void Player::playerDamageHandler()
         }
         player[self->slot].hp -= damage;
         Point3 at;
-        at.x = self->pos.x;
+        Point3 *pat = &at;
+        pat->x = self->pos.x;
         at.y = self->pos.y;
         at.z = self->pos.z + 36.0f;
         if (g_BloodLevel > 0 || netNetworkMode) {
