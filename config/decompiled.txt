@@ -3757,5 +3757,6 @@ removeAllQuestsFromLog__Fv                    src/main/displayquestinfo.cpp
 addQuestToLog__FPcT0                          src/main/displayquestinfo.cpp
 removeQuestFromLog__FPc                       src/main/displayquestinfo.cpp
 displaySkillInfo__FP11skillStructi            src/main/displayquestinfo.cpp
+displayQuestInfo__FP11questStructi            src/main/displayquestinfo.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp

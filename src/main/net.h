@@ -31,6 +31,11 @@ struct InvSlot {                // 0x48 bytes: an inventory item (only the field
     }
 };
 
+struct questStruct {            // an entry of the quest log: its name, then its text
+    char name[0x20];            // 0x00
+    char text[0x20];            // 0x20
+};
+
 struct PlayerGold {
     char name[0x20];            // 0x00
     unsigned char look0;        // 0x20
@@ -108,10 +113,7 @@ struct PlayerGold {
     char pad3760[0x4560 - 0x3760];
     int f4560;                  // 0x4560
     char pad4564[0x4568 - 0x4564];
-    struct Quest {              // 0x40 bytes: the quest log of the character
-        char name[0x20];        // 0x00
-        char text[0x20];        // 0x20
-    } quests[64];               // 0x4568
+    questStruct quests[64];     // 0x4568: the quest log of the character
     int f5568;                  // 0x5568: how many quests are in the log
     int f556C;                  // 0x556C: playerInit sets it to -1
     Creature *creature;         // 0x5570

@@ -3,6 +3,7 @@
 #include "player.h"
 #include "netlobby.h"
 #include "inventory.h"
+#include "font.h"
 
 extern "C" char *strcpy(char *, const char *);
 extern "C" float powf(float, float);
@@ -12,6 +13,18 @@ extern "C" int strcmp(const char *, const char *);
 struct skillStruct {            // an entry of the skill tables: the name of its description text comes first
     char name[0x20];
 };
+
+// Shows a quest (its name, then its text below) in the stats screen of player `p`.
+void displayQuestInfo(questStruct *quest, int p)
+{
+    InventoryState *s = &statsScreen[p];
+    fontStart(smallFont, 6, 0x80323C3C, -1);
+    fontColor(0x80323C3C, -1, 0);
+    fontPrintu(s->f00 + 0x18, 0x5B, textGetString(quest->name), 1000000);
+    fontColor(0x802D2D2D, -1, 0);
+    fontPrintWrapu(s->f00 + 0x18, 0x71, textGetString(quest->text), 0x12C, -500, 600, 0x15);
+    fontEnd();
+}
 
 // Shows the description of a skill in the stats screen of player `p`, in a frame at the bottom of the screen.
 void displaySkillInfo(skillStruct *skill, int p)
@@ -36,7 +49,7 @@ void addQuestToLog(char *name, char *text)
             if (!strcmp(g->quests[i].name, name))
                 return;
         }
-        PlayerGold::Quest *q = &g->quests[g->f5568];
+        questStruct *q = &g->quests[g->f5568];
         strcpy(q->name, name);
         strcpy(q->text, text);
         g->f5568++;
