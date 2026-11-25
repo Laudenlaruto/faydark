@@ -3753,5 +3753,6 @@ cutStartScene__FP9_cutscenePc                 src/main/findcutdialog.cpp
 shopRunMouseLogic__FiiP12screenStructi        src/main/shopdaemon.cpp
 playerPlayRandomIdle__6Player                 src/main/player.cpp
 playerDrawWeaponEffects__6Playerf             src/main/isolated.cpp
+removeAllQuestsFromLog__Fv                    src/main/displayquestinfo.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp

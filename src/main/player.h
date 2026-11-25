@@ -204,7 +204,7 @@ struct SkillTree {
         struct Props {          // 0x20
             unsigned char f20;  // 0x20: -1 for an unused node
             unsigned char f21;  // 0x21
-            unsigned char f22;  // 0x22
+            signed char f22;    // 0x22
             char pad23;
             float f24;          // 0x24
             long long featId;   // 0x28

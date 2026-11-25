@@ -107,8 +107,12 @@ struct PlayerGold {
     InvEntry *invEntries(int page) { return (InvEntry *)((char *)this + 0x140 + page * 0x1208); }
     char pad3760[0x4560 - 0x3760];
     int f4560;                  // 0x4560
-    char pad4564[0x5568 - 0x4564];
-    int f5568;                  // 0x5568
+    char pad4564[0x4568 - 0x4564];
+    struct Quest {              // 0x40 bytes: the quest log of the character
+        char name[0x20];        // 0x00
+        char text[0x20];        // 0x20
+    } quests[64];               // 0x4568
+    int f5568;                  // 0x5568: how many quests are in the log
     int f556C;                  // 0x556C: playerInit sets it to -1
     Creature *creature;         // 0x5570
     int f5574[5];               // 0x5574: cleared when the player's object is destroyed
