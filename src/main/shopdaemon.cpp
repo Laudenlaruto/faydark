@@ -216,6 +216,51 @@ void commaString(char *s)
 }
 #endif
 
+extern _texture *moneyTex[];            // the gold pile's picture, one per 100 gold (the 7th for everything above)
+extern const char D_00484948[];         // "%d"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+int fontStringSize(Font *f, char *text, int arg);
+
+#ifdef NONMATCHING
+// Draft, 79/115 aligned, 0x1b4 vs 0x1cc: the comma insertion is commaString's body, written out (same logic, same differences
+// from retail: the remainder copy and `xori` test, the loop registers). Retail tests the texture's flag with `andi 0x800` +
+// `sltu` where `(flags & 0x800) != 0` gives `srl 11` + `andi 1` (`!!` and a bool-valued ternary make it branch).
+// Draws the gold: the pile of coins (bigger with more gold) and the amount with a comma every three digits, capped at 99999999,
+// at the right edge of the screen.
+void displayGold(playerStruct *p, screenStruct *s)
+{
+    char text[0x30];
+    int pile = p->gold / 100;
+    int size = 6;
+    if (pile < 6)
+        size = pile;
+    _texture *tex = moneyTex[size];
+    unsigned short flags = tex->flags;
+    int lift = (flags & 0x800) != 0;
+    textureDrawColor(tex, s->f00 + 0x116, lift + s->f04 + 0x26 - tex->height, 1, 0x80808080);
+    fontStart(smallFont, 1, 0x80323C3C, -1);
+    if (p->gold > 99999999)
+        p->gold = 99999999;
+    sprintf(text, D_00484948, p->gold);
+    int len = strlen(text);
+    int commas = (len - 1) / 3;
+    int end = len + commas + 1;
+    int off = 0;
+    for (int i = 0; i < commas; i++) {
+        int half = len / 2;
+        int first = len % 3;
+        len = first == 0 ? half : first;
+        int pos = len + off;
+        for (int k = end; k >= pos; k--)
+            text[k] = text[k - 1];
+        text[off + len] = ',';
+        off += 4;
+    }
+    fontPrint(s->f00 - fontStringSize(smallFont, text, 100000) + 0x113, s->f04 + 0x10, text, 100000);
+    fontEnd();
+}
+#endif
+
 extern char multiHelpMessageOn[4];
 extern int shopDisableMouse[2];
 extern int hideAbilityAdjustMouse[2];
