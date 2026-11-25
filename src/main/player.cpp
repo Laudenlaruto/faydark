@@ -2336,11 +2336,11 @@ void Player::playerFindTarget(float r)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 292/300 aligned, same size, same frame and stack
-// layout as retail (model/tex shared at sp+0x10, one name buffer and one by-value Point3 per slot). What made the difference:
-// `model`/`tex` are locals of the function that the three slots fill through a helper (retail reads them straight from the
-// stack, a helper that read `*model` reloaded them through the pointer). What is left: retail loads texIndex (`lw a1,84(s5)`)
-// before the gamePlayersPresent test in every slot (passing g->texIndex by value gets that load but costs 8 bytes elsewhere).
+// Exact (300/300) in tools/match.py, but layout dependent: tools/fragile.py has it differ in 6 of 8 layouts and the real build
+// (without the other drafts) makes it 8 bytes longer, so it is not listed. Moving it to isolated.cpp needs a Player stand-in with
+// the vtable layout. What made it match: `model`/`tex` are locals of the function that the three slots fill through a helper
+// (retail reads them straight from the stack, a helper that read `*model` reloaded them through the pointer), and the helper reads
+// texIndex into a local before testing gamePlayersPresent (retail loads it ahead of that test in every slot).
 extern char netPredictionFastForward;
 int inventoryItemCheckSlot(int p, item::description *d);
 
@@ -2349,11 +2349,12 @@ static inline void loadWeaponModel(PlayerGold *g, item::description *d, ArmorCac
                                    _texture **tex)
 {
     char name[0x80];
+    int texIndex = g->texIndex;
     if (!gamePlayersPresent) {
         *model = 0;
         *tex = 0;
     } else if (d->entry->texture) {
-        item::getPicName(name, g->texIndex, d);
+        item::getPicName(name, texIndex, d);
         name[strlen(name) - 4] = 0;
         cacheEquipment(name, cache, model, tex);
     } else {
