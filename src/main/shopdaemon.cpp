@@ -641,6 +641,93 @@ void shopRestock(void)
         item::createUniqueRandom(list, gold * 2, i, 2);
 }
 
+int inventoryPadFindButton(int buttons);
+void msgHudSetPlayerBusy(char player, char busy);
+int netGetLocalPlayerNm(int i);
+void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
+extern const char D_00466CC8[];         // "PressEnterShop"
+void shopKick(void);
+void doHelpfulMessage(int p, int who, screenStruct *s, int a, int b, item::description *d);
+void mainMenu(int p, int who);
+
+#ifdef NONMATCHING
+// Draft, 248/264 aligned, same size: retail stores f40 first and f3C after the four int stores (both `swc1` of one `mtc1 zero`,
+// which a named float or `a = b = 0.0f` gives and two plain `= 0.0f` do not: they are `sw zero`), f34 last in the call's delay
+// slot; ours schedules f3C, f34, f40 first. The alive-player test multiplies the player index with `mult` + `mflo` where retail
+// has the three-operand `mult`.
+// Runs one player's shop screen, as shopDraw draws it. While both players are on the menu (or alone) the shop is closed
+// by the accept button; a player on the menu who presses accept on a button of another player's screen moves to that player's
+// screen (shopUnpackToGrid); otherwise the choice is cleared, and when the other player is alive a hint tells to press accept.
+void shopRun(int p)
+{
+    shopActiveFrame = frameNm;
+    screenStruct *s = (screenStruct *)&shop[p];
+    int who = s->f34;
+    if (s->f4C != 2) {
+        playerStruct *pl = (playerStruct *)&player[who];
+        displayGold(pl, s);
+        displayWeight(pl, s);
+    }
+    switch (shop[p].f4C) {
+    case 3:
+        doHelpfulMessage(p, who, s, -2, 0, 0);
+        mainMenu(p, who);
+        return;
+    case 0:
+        displayItems(p, who, s, 0);
+        doHelpfulMessage(p, who, s, 0, 0, 0);
+        break;
+    case 1:
+        displayItems(p, who, (screenStruct *)&inventory[p], 1);
+        doHelpfulMessage(p, who, (screenStruct *)&inventory[p], 1, 0, 0);
+        break;
+    case 2: {
+        int button = inventoryPadFindButton(padAcceptButton);
+        if ((shop[0].f4C == 2 && shop[1].f4C == 2) || nmPlayers == 1) {
+            msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
+            shopKick();
+        } else if (button != -1 && button != shop[p ^ 1].f34) {
+            if (shop[0].f34 != button && shop[1].f34 != button && button >= 0 && shop[p].f34 != button) {
+                s->f4C = 3;
+                float still = 0.0f;
+                s->f40 = still;
+                s->f24 = 0;
+                s->f28 = 0;
+                s->f18 = 0;
+                s->f1C = 0;
+                s->f3C = still;
+                s->f14 = 0;
+                s->f34 = button;
+                shopUnpackToGrid(button, p, 1);
+            }
+        } else {
+            shop[p].f34 = -1;
+            int alive = 0;
+            for (int i = 0; i < nmPlayers; i++) {
+                int other = shop[p ^ 1].f34;
+                if (other >= 0 && player[other].hp > 0.0f) {
+                    if (i != other && localNmPlayersAlive >= 2)
+                        alive = 1;
+                }
+            }
+            if (alive) {
+                int x = s->f00;
+                int mid = x + s->f08 / 2;
+                int y = (int)((float)s->f0C * 0.75f);
+                unsigned short text[0x80];
+                textureDrawBorder(x + 0x1E, y + 0x19, 0x10E, 0x33, 4, 0x80616369, 0, 0, 0);
+                fontStart(defaultFont, 5, 0x80323C3C, -1);
+                usprintf(text, textGetString((char *)D_00466CC8), 0, 0, 0, 0, 0, 0, 0, 0);
+                fontPrintCenteredu(mid, y + 0x23, text, 250);
+                fontEnd();
+            }
+        }
+        break;
+    }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 30/207 aligned (0x324 vs 0x354): the flow is retail's (the clear loop, the search with its `col + cols < 10` and
 // `row + rows < 76` limits, the block copy), the register use and the frame (0x80, with p * 0x5DB0, screen * 0x23988 and the

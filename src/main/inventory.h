@@ -20,7 +20,8 @@ struct InventoryState {
     int f30;                    // 0x30: a sub-menu is open (the back button closes it first)
     int f34;                   // 0x34: the player this screen belongs to (-1 at start)
     int f38;                    // 0x38: the player again (inventoryUnpack)
-    char pad3C[0x44 - 0x3C];
+    float f3C;                  // 0x3C: the cursor's progress along its move (shop updateCursor), cleared when a screen is left
+    float f40;                  // 0x40: cleared when a player picks another player's screen (shopRun)
     float f44;                  // 0x44: x of the screen's anchor (inventoryUnpack: the screen's column * 320 + 100)
     float f48;                  // 0x48: y of the anchor (200)
     int f4C;                    // 0x4C: 2 at start
