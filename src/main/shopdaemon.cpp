@@ -205,8 +205,9 @@ void commaString(char *s)
     int off = 0;
     for (int i = 0; i < commas; i++) {
         int half = len / 2;
-        int first = len % 3;
-        len = first == 0 ? half : first;
+        len %= 3;
+        if (len == 0)
+            len = half;
         int pos = len + off;
         for (int k = end; k >= pos; k--)
             s[k] = s[k - 1];
@@ -1203,5 +1204,112 @@ void shopPackToList(int screen, int fromShop)
             }
         }
     }
+}
+#endif
+
+extern int itemInfoHeight[];            // per player: how many lines the info box of the picked item takes
+extern _texture *tinyIcon[];            // the small icons; the 8th is the gold coin of the info box
+extern const char D_00484948[];         // "%d"
+extern const char D_004849F8[];         // "x %d"
+void fontPrint(int x, int y, char *text, int color);
+void fontScissor(int x1, int y1, int x2, int y2);
+void displayItemStats(int p, int x, int y, item::description *d, int a, int b, int lines);
+
+#ifdef NONMATCHING
+// Draft, 273/359 aligned (0x5a4 vs 0x570; same frame, the stack layout and the float/constant code agree): retail keeps the
+// text buffer's address in s0 for strlen and the comma loop (ours in a separate register), c1 in $fp and c2 in s5 (ours s7/s8), and
+// has the `y` of the box in s6 and the x in s4. Draws the info box of an item the cursor is on: the name (cut with "..." until it fits 0x11D pixels,
+// printed wrapped in the quality's color), its value (what a sale pays when `sell` is set; with commas) beside the coin and the
+// quantity when there are several, then the item's stats under it. `slide` moves the box in and out (the screen's f40 goes
+// 0..1 while `s->f2C` is set); `y` below 0x106 puts it under the cursor.
+void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int c1, int c2, int unused, int y)
+{
+    char text[0x20];
+    unsigned short name[0x100];
+    unsigned short fit[0x100];
+    int top, x;
+    if (y < 0x106) {
+        top = 0xE5;
+        x = s->f00 + 0xA4;
+    } else {
+        top = 0x4E;
+        x = s->f00 + 0xA3;
+    }
+    if (*(int *)((char *)s + 0x2C))         // a field of the screen without a name yet (header padding: naming it breaks shopRunMouseLogic)
+        s->f40 += 0.09090909f;
+    else
+        s->f40 -= 0.09090909f;
+    if (s->f40 < 0.0f)
+        s->f40 = 0.0f;
+    else if (s->f40 > 1.0f)
+        s->f40 = 1.0f;
+    top -= (int)((evalHermite(s->f40, 0.0f, 1.0f, 0.0f, 0.0f) + 0.01f) * 96.0f);
+    if (!d->entry)
+        return;
+    ustrcpy(name, item::getName(d, 1));
+    int len = ustrlen(name);
+    for (;;) {
+        ustrcpy(fit, name);
+        if (fontStringSizeu(smallFont, fit, 1000000) < 0x11D)
+            break;
+        len--;
+        name[len] = '.';
+        name[len + 1] = '.';
+        name[len + 2] = '.';
+        name[len + 3] = 0;
+    }
+    unsigned short *full = item::getName(d, 1);
+    fontStart(smallFont, 6, c1 | (c1 << 16) | (c1 << 8) | 0x80000000, -1);
+    if (d->suffix != 0xFF)
+        fontColor(0x805C2913, -1, 0);
+    else if (d->flags & 0x2000000000LL)
+        fontColor(0x80004444, -1, 0);
+    int lines = fontPrintWrapCenteredu(x, top, full, 0xD8, -100, 0x244, 0x14) / 20;
+    itemInfoHeight[p] += lines;
+    top = top + lines * 22 - 22;
+    fontEnd();
+    fontStart(smallFont, 6, c1 | (c1 << 16) | (c1 << 8) | 0x80000000, -1);
+    fontScissor(0, top, 0x280, 0x197);
+    float value = (float)item::getValue(d);
+    if (sell) {
+        if (d->entry->armorKind != 8 && !strstr(d->entry->name, D_00484928))
+            value /= (float)d->quantity;
+        value *= 0.2f;
+    }
+    sprintf(text, D_00484948, (int)value);
+    int dy = 0;
+    if (d->entry->armorKind == 8)
+        dy = -0x13;
+    int len2 = strlen(text);
+    int commas = (len2 - 1) / 3;
+    int end = len2 + commas + 1;
+    int off = 0;
+    for (int i = 0; i < commas; i++) {
+        int half = len2 / 2;
+        len2 %= 3;
+        if (len2 == 0)
+            len2 = half;
+        int pos = len2 + off;
+        for (int k = end; k >= pos; k--)
+            text[k] = text[k - 1];
+        text[off + len2] = ',';
+        off += 4;
+    }
+    int ty = top + dy;
+    if (d->entry->category != 2 && (d->flags & 0x100))
+        fontPrint(x - 0x40, ty + 0x40, text, 100000);
+    else
+        fontPrint(x - 0x4A, ty + 0x2B, text, 100000);
+    if (d->quantity >= 2) {
+        sprintf(text, D_004849F8, d->quantity);
+        fontPrintCentered(x, top + 0x14, text, 10000);
+    }
+    fontEnd();
+    unsigned int color = c2 | (c2 << 16) | (c2 << 8) | 0x80000000;
+    if (d->entry->category != 2 && (d->flags & 0x100))
+        textureDrawSuperColor(tinyIcon[7], x - 0x55, ty + 0x44, 6, color, 0, 0x5C, 0x27F, 0x1BF, 0, 0);
+    else
+        textureDrawSuperColor(tinyIcon[7], x - 0x5F, ty + 0x2F, 6, color, 0, 0x5C, 0x27F, 0x1BF, 0, 0);
+    displayItemStats(p, x, top + 0x17, d, c2, c1, lines);
 }
 #endif
