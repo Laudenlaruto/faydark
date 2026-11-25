@@ -1336,3 +1336,68 @@ void inventoryFrameDraw(void)
     }
 }
 #endif
+
+extern "C" double sin(double x);
+void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound);
+void textureDrawBorder(int x, int y, int w, int h, int color, unsigned int flags, char *unused, int a, int b);
+void fontColor(unsigned int color, int a, int b);
+
+#ifdef NONMATCHING
+// Draft, 192/279 aligned, 0x460 vs 0x468: retail's frame is 0x90 (nine saved registers; the loop keeps three running offsets,
+// the label y, the label pointer and the action pointer) where ours is 0x80; `p` is spilled to the stack in both.
+// The pop-up menu of the inventory screen (equipMenu's): the labels, one per line from y 0x14D, the one under the cursor
+// in the highlight colour (accept on it chooses: the screen's state becomes the label's action, 0 closing the menu), the two
+// cursors swinging around it, the frame, and the back button closing the menu.
+void menuSwitch(char **labels, int *actions, int p, int who)
+{
+    InventoryState *s = &inventory[p];
+    int mid = s->f00 + s->f08 / 2;
+    int chosen = -1;
+    int count = 0;
+    while (labels[count])
+        count++;
+    updateCursor(p, 0, count, 0, 0x1E, (screenStruct *)s, 1);
+    for (int i = 0; i < count; i++) {
+        int y = 0x14D + i * 0x1E;
+        if (s->f18 == i) {
+            fontStart(defaultFont, 5, 0x80323C3C, -1);
+            fontColor(0x8049616A, -1, 0);
+            fontPrintCentered(mid, y, labels[i], 10000);
+            fontEnd();
+            if ((netLocalPad[inventory[who].f34].pressed & padAcceptButton) && s->f3C == 0.0f) {
+                chosen = i;
+                resetMenu((screenStruct *)s);
+                s->f4C = actions[i];
+            }
+        } else {
+            fontStart(defaultFont, 5, 0x80323C3C, -1);
+            fontColor(0x80323C3C, -1, 0);
+            fontPrintCentered(mid, y, labels[i], 10000);
+            fontEnd();
+        }
+    }
+    if (chosen != -1 && actions[chosen] == 0) {
+        s->f18 = s->f70;
+        s->f24 = s->f70 * buySellVertSpacing;
+    }
+    if (s->f4C != 0) {
+        float rate = 0.1f;
+        _texture *rc = (_texture *)rcursor;
+        double phase = (double)p * 1.5;
+        textureDrawColor(rc, mid - *(short *)rc - (int)(sin(phase + (double)((float)drawFrameNm * rate)) * 10.0) - 0x50,
+                         s->f24 + 0x150, 1, 0x80808080);
+        _texture *lc = (_texture *)lcursor;
+        textureDrawColor(lc, mid + (int)(sin(phase + (double)((float)drawFrameNm * rate)) * 10.0) + 0x50, s->f24 + 0x150, 1,
+                         0x80808080);
+    }
+    textureDrawBorder(s->f00 + 0x14, s->f04 + 0x118, 0x118, 0xA0, 0, 0, 0, 0, 0);
+    struct pad *pd = &netLocalPad[inventory[who].f34];
+    if ((pd->pressed & padBackButton) && multiHelpMessageOn[p] == 0) {
+        resetMenu((screenStruct *)s);
+        s->f4C = 0;
+        s->f18 = s->f70;
+        s->f24 = s->f70 * buySellVertSpacing;
+    }
+    displayAcceptBack();
+}
+#endif
