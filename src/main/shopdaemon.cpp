@@ -197,7 +197,7 @@ extern "C" unsigned int strlen(const char *s);
 // `xori v0,a0,0` and keeps the loop counter and the offset in other registers (same `xori x,0` + movn/movz as msgShopBuy).
 // Puts commas into a number written as digits ("1234567" -> "1,234,567"): one per group of three digits, made room for by
 // shifting the tail of the string right.
-void commaString(char *s)
+inline void commaString(char *s)
 {
     int len = strlen(s);
     int commas = (len - 1) / 3;
@@ -1216,9 +1216,9 @@ void fontScissor(int x1, int y1, int x2, int y2);
 void displayItemStats(int p, int x, int y, item::description *d, int a, int b, int lines);
 
 #ifdef NONMATCHING
-// Draft, 273/359 aligned (0x5a4 vs 0x570; same frame, the stack layout and the float/constant code agree): retail keeps the
-// text buffer's address in s0 for strlen and the comma loop (ours in a separate register), c1 in $fp and c2 in s5 (ours s7/s8), and
-// has the `y` of the box in s6 and the x in s4. Draws the info box of an item the cursor is on: the name (cut with "..." until it fits 0x11D pixels,
+// Draft, 285/359 aligned (0x5a4 vs 0x570; same frame, the stack layout and the float/constant code agree; commaString is inlined
+// here as in retail, which also has its counting loop upward where ours is reversed): retail has c1 in $fp and c2 in s5 (ours
+// s7/s8) and the `y` of the box in s6 (ours s5). Draws the info box of an item the cursor is on: the name (cut with "..." until it fits 0x11D pixels,
 // printed wrapped in the quality's color), its value (what a sale pays when `sell` is set; with commas) beside the coin and the
 // quantity when there are several, then the item's stats under it. `slide` moves the box in and out (the screen's f40 goes
 // 0..1 while `s->f2C` is set); `y` below 0x106 puts it under the cursor.
@@ -1280,21 +1280,7 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
     int dy = 0;
     if (d->entry->armorKind == 8)
         dy = -0x13;
-    int len2 = strlen(text);
-    int commas = (len2 - 1) / 3;
-    int end = len2 + commas + 1;
-    int off = 0;
-    for (int i = 0; i < commas; i++) {
-        int half = len2 / 2;
-        len2 %= 3;
-        if (len2 == 0)
-            len2 = half;
-        int pos = len2 + off;
-        for (int k = end; k >= pos; k--)
-            text[k] = text[k - 1];
-        text[off + len2] = ',';
-        off += 4;
-    }
+    commaString(text);
     int ty = top + dy;
     if (d->entry->category != 2 && (d->flags & 0x100))
         fontPrint(x - 0x40, ty + 0x40, text, 100000);
