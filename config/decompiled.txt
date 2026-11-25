@@ -3755,5 +3755,7 @@ playerPlayRandomIdle__6Player                 src/main/player.cpp
 playerDrawWeaponEffects__6Playerf             src/main/isolated.cpp
 removeAllQuestsFromLog__Fv                    src/main/displayquestinfo.cpp
 addQuestToLog__FPcT0                          src/main/displayquestinfo.cpp
+removeQuestFromLog__FPc                       src/main/displayquestinfo.cpp
+displaySkillInfo__FP11skillStructi            src/main/displayquestinfo.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp

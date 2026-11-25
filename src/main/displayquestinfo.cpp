@@ -1,11 +1,28 @@
 // Unit main/displayQuestInfo: the stats screen (character sheet, skill tree, quest log).
 #include "net.h"
 #include "player.h"
+#include "netlobby.h"
+#include "inventory.h"
 
 extern "C" char *strcpy(char *, const char *);
 extern "C" float powf(float, float);
 
 extern "C" int strcmp(const char *, const char *);
+
+struct skillStruct {            // an entry of the skill tables: the name of its description text comes first
+    char name[0x20];
+};
+
+// Shows the description of a skill in the stats screen of player `p`, in a frame at the bottom of the screen.
+void displaySkillInfo(skillStruct *skill, int p)
+{
+    InventoryState *s = &statsScreen[p];
+    fontStart(smallFont, 6, 0x80323C3C, -1);
+    fontColor(0x80323C3C, -1, 0);
+    fontPrintWrapu(s->f00 + 0xC, 0xA, textGetString(skill->name), 0x10A, -500, 500, 0x15);
+    fontEnd();
+    rectangleDraw(s->f00 + 5, 6, s->f00 + s->f08 - 5, 0xBC, 3, 0x3C000000);
+}
 
 // Adds a quest (its name and its text) to the log of every player; stops at the first player whose log is full or already has
 // a quest of that name.
@@ -23,6 +40,29 @@ void addQuestToLog(char *name, char *text)
         strcpy(q->name, name);
         strcpy(q->text, text);
         g->f5568++;
+    }
+}
+
+// Takes the quest called `name` out of the log of every player: its entry is blanked, then the entries after it move up.
+void removeQuestFromLog(char *name)
+{
+    for (int p = 0; p < nmPlayers; p++) {
+        PlayerGold *g = &player[p];
+        int found = -1;
+        for (int i = 0; i < g->f5568; i++) {
+            if (!strcmp(name, g->quests[i].name)) {
+                strcpy(g->quests[i].name, "NoQuests");
+                strcpy(g->quests[i].text, "NoQuests");
+                found = i;
+            }
+        }
+        if (found != -1) {
+            for (int i = found; i < g->f5568 - 1; i++) {
+                strcpy(g->quests[i].name, g->quests[i + 1].name);
+                strcpy(g->quests[i].text, g->quests[i + 1].text);
+            }
+            g->f5568--;
+        }
     }
 }
 
