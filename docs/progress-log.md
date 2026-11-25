@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-25 (16:10 run): main/ShopDaemon (1 match from the previous run's leftovers; 5 new drafts)
+- Start: build matched; all 39 files of build/candidates/matched were already integrated (checked each mangled name against
+  config/decompiled.txt); no Player / inventoryLoad / ShopDaemon entries in the upstream manifest; the farm results marked
+  "not applied" (modelGetAttachment*) are already in the source.
+- **Matched:** `shopFrame` (it was in the tree as a leftover of the interrupted run; re-checked with tools/match.py and the full
+  build, committed).
+- Player (3 `todo`: playerDamageHandler, playerAttackEnemy, playerDrawWeaponEffects) already have free-function drafts from earlier
+  runs; nothing new there. inventoryLoad: `invShutDown` (113/115: store order of the three draw flags and a `lw`/`lbu` of
+  `inventory[i].f38` that a local does not fix: 37/115 and a new saved register) and `dropItem` (261/266, the quantity min:
+  if/else form is worse) left for the farm; the permuter cannot parse inventoryload.cpp (`pad` typedef clash).
+- **Drafts (ShopDaemon):** `shopPackToList` (70/109, same size), `displayGold` (79/115), `shopUnpackToGrid` (30/207),
+  `shopRun` (249/264, same size; the stores of the pick branch are the difference). `InventoryState` gained `f3C`/`f40` (floats;
+  replace the padding).
+- Lessons: the shop grids are `[screen][page 3][column 9][row 75]` of 0x48-byte descriptions (cell = `grid[col * 75 + row]`),
+  `shop[screen].f34` is the player of the screen. Two `= 0.0f` stores to float members compile to `sw zero`; retail's `mtc1 zero` +
+  two `swc1` comes from a named float (`float still = 0.0f;`) or `a = b = 0.0f`. `(flags & 0x800) != 0` added to an int gives
+  `srl 11; andi 1`, retail's `andi 0x800; sltu` is not reached by `!= 0`, `> 0`, `!!` or a ternary (displayGold).
+- Not attempted (too many unknowns for the time): `shopDrawTaskBar` needs the string/int tables copied from rodata
+  (D_004678D8...), `updateCursor`/`shopDrawItemBitmap` take 7 stack-passed parameters m2c garbles, `mainMenu` uses the double
+  `dp*` helpers.
+
 ## 2026-11-22 (17:40 run): main/Player continued (1 match: castNewStyle; 5 new drafts)
 - **Matched:** `Player::castNewStyle` (221/221): it was a layout-dependent draft (7 of 8 layouts differed); the new `PlayerGold`
   names of this run moved it to a layout where it matches, and `tools/fragile.py` now says 2 of 8 layouts differ ("the usual
