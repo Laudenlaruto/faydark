@@ -651,9 +651,9 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int a, int b, item::descr
 void mainMenu(int p, int who);
 
 #ifdef NONMATCHING
-// Draft, 248/264 aligned, same size: retail stores f40 first and f3C after the four int stores (both `swc1` of one `mtc1 zero`,
+// Draft, 249/264 aligned, same size: retail stores f40 first and f3C after the four int stores (both `swc1` of one `mtc1 zero`,
 // which a named float or `a = b = 0.0f` gives and two plain `= 0.0f` do not: they are `sw zero`), f34 last in the call's delay
-// slot; ours schedules f3C, f34, f40 first. The alive-player test multiplies the player index with `mult` + `mflo` where retail
+// slot; ours (f40 written last in the source) schedules f34 and f3C right after f40, before the int stores. The alive-player test multiplies the player index with `mult` + `mflo` where retail
 // has the three-operand `mult`.
 // Runs one player's shop screen, as shopDraw draws it. While both players are on the menu (or alone) the shop is closed
 // by the accept button; a player on the menu who presses accept on a button of another player's screen moves to that player's
@@ -690,12 +690,12 @@ void shopRun(int p)
             if (shop[0].f34 != button && shop[1].f34 != button && button >= 0 && shop[p].f34 != button) {
                 s->f4C = 3;
                 float still = 0.0f;
-                s->f40 = still;
+                s->f3C = still;
                 s->f24 = 0;
                 s->f28 = 0;
                 s->f18 = 0;
                 s->f1C = 0;
-                s->f3C = still;
+                s->f40 = still;
                 s->f14 = 0;
                 s->f34 = button;
                 shopUnpackToGrid(button, p, 1);
