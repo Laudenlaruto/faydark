@@ -86,7 +86,7 @@ struct PlayerGold {
     int gold;                   // 0xE8
     int skillPoints;            // 0xEC: points left to spend on feats and skills
     unsigned char abilityPoints;    // 0xF0: points left to spend on the attributes
-    unsigned char f0F1;         // 0xF1: the player's number again (inventoryExit)
+    signed char f0F1;           // 0xF1: the player's number again (inventoryExit); -1 for none
     char f0F2;                 // 0xF2: set when the points are used up
     signed char featRank[64];   // 0xF3: the rank of each feat of the class's skill tree (negative = not learned)
     char pad133;

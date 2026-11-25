@@ -5,6 +5,11 @@
 #include "inventory.h"
 #include "font.h"
 
+#include "animationstate.h"
+#include "light.h"
+#include "resource.h"
+#include "texture.h"
+
 extern "C" char *strcpy(char *, const char *);
 extern "C" float powf(float, float);
 
@@ -13,6 +18,91 @@ extern "C" int strcmp(const char *, const char *);
 struct skillStruct {            // an entry of the skill tables: the name of its description text comes first
     char name[0x20];
 };
+
+extern const char D_00484A48[];         // "fx.lmp"
+extern const char D_00468EE0[];         // "menu_lvlup.anm"
+extern const char D_00468EF0[];         // "LevelUpMessage"
+extern int experienceTable[];           // the experience each level starts at
+void soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
+
+extern const char D_00468C80[];         // "inventry.lmp"
+extern int statsDrawDelay;              // frames to wait before the stats screen is first drawn
+extern _texture *marble;
+extern _texture *stage;
+extern AnimationState animState_007D0440[];     // the stats screen's character animation of each player
+void matIdent(Matrix34 *m);
+void matRot(Matrix34 *m, int axis, short angle);
+void worldSetViewMatricies(Point3 *pos, Matrix34 *cam);
+void inventoryDrawPlayer(int p, int a, AnimationState *anim, int b);
+void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
+
+// Draws the stats screen: the character in front of the stage, over three marble panels. (Loads the inventory resources
+// first when they are not there.)
+void statsFrame(void)
+{
+    if (!lumpQuery((char *)D_00468C80)) {
+        inventoryLoad();
+        return;
+    }
+    if (statsDrawDelay > 0) {
+        statsDrawDelay--;
+        return;
+    }
+    Point3 light(-0.5f, -0.5f, 0.5f);
+    lightSetSceneLights(light, 0x65, 0x6B, 0x4E, 0, 0x26, 0x28, 0x30, 0, 0x80);
+    int p = statsScreen[0].f34;
+    if (player[p].f0F1 != -1) {
+        Point3 pos(0.0f, -108.0f, 0.0f);
+        Matrix34 view;
+        matIdent(&view);
+        matRot(&view, 0, 0x4000);
+        matRot(&view, 2, 0);
+        worldSetViewMatricies(&pos, &view);
+        inventoryDrawPlayer(player[p].f0F1, 1, &animState_007D0440[player[p].f0F1], 0);
+        for (int i = 0; i < 3; i++)
+            textureDrawColor(marble, 0, i * marble->height, 0, 0x80808080);
+        textureDrawColor(stage, 0x140, 0, 0, 0x80808080);
+        statsScreen[0].f34 = player[p].f0F1;
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 70/109 aligned, 0x1b4 vs 0x1a4: retail checks the first level with a separate `lb` of the level and keeps the
+// experience table's base out of a register until the bottom of the loop (ours hoists it, one more saved register), and it
+// carries the level as a byte (`lbu` + `sll/sra`) from the bottom check into the next pass. A do-while inside an `if`, or a
+// `signed char` local, did not give that.
+// Gives player `p` experience; for every level it brings, the player gets skill points (1 up to level 5, then 2, 3, 4 and 5
+// from levels 6, 16, 26 and 36) and 3 ability points, the health and energy are restored, and the level-up sound and message
+// play.
+void givePlayerExperience(int p, int xp)
+{
+    PlayerGold *g = &player[p];
+    g->f05C += xp;
+    while (g->f05C >= experienceTable[g->level]) {
+        int level = g->level;
+        if (level < 6)
+            g->skillPoints += 1;
+        else if (level < 16)
+            g->skillPoints += 2;
+        else if (level < 26)
+            g->skillPoints += 3;
+        else if (level < 36)
+            g->skillPoints += 4;
+        else
+            g->skillPoints += 5;
+        g->level++;
+        g->abilityPoints += 3;
+        playerRecomputeAbilityModifiers();
+        if (g->hp > 0.0f) {
+            g->hp = g->hpv.maxHp;
+            g->energy.current = g->energy.max;
+        }
+        if (netPlayerIsLocal(p))
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484A48, (char *)D_00468EE0), 0, 1.0f);
+        hudSetInfoMessage(textGetString((char *)D_00468EF0), 180, p, 0);
+    }
+}
+#endif
 
 // Shows a quest (its name, then its text below) in the stats screen of player `p`.
 void displayQuestInfo(questStruct *quest, int p)
