@@ -150,6 +150,8 @@ public:
     void doSlamEffect(Creature *other);
     void drinkPotion(int a, int b, int c, int d);
     void playerFindTarget(float r);
+    void playerDrawWeaponEffects(float dt);
+    void playerDamageHandler();
 };
 
 // The cached armour of one player in one pose/model slot (0x58 bytes); cache_007CB770 holds 10 slots of 4 players.

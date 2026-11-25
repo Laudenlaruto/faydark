@@ -1802,9 +1802,10 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 147/431 aligned as the method (0x62c vs 0x6bc: retail builds the by-value Point3 arguments of worldHitscan in two
-// 12-byte temporaries each and keeps `&player[slot]` in a register across the whole function). A free function, as
-// playerDamageHandlerDraft; the real one is Player::playerAttackEnemy(GameObject *, int, float, int), whose int is unused. One attack of the player on `enemy`: with a weight of 0 a ray from the
+// Draft, 209/431 aligned as the method (0x62c vs 0x6bc: retail builds the by-value Point3 arguments of worldHitscan in two
+// 12-byte temporaries each and keeps `&player[slot]` in a register across the whole function). A free function: declaring
+// `playerAttackEnemy` in Player (any position) changes how playerPlayRandomIdle compiles. The real one is
+// Player::playerAttackEnemy(GameObject *, int, float, int), whose int is unused. One attack of the player on `enemy`: with a weight of 0 a ray from the
 // player's chest to it must not be blocked (unless it is an AutoProp); the weapon of the attacking hand (the off-hand one while
 // the feat 0x40000 is learned and the off-hand weapon is in use), its damage, the attack kind bits of the animation set, the
 // slam bonus of the feat 0x20000, the Harm Touch spell; then the attack is resolved and the weapon effect told how it went.
@@ -2242,23 +2243,21 @@ void Player::doSlamEffect(Creature *other)
         i--;
         modelGetShadowPos(modelHeader, &animation, pos, heading, syncRand() % nSrc, &from, &f0, 0, 1.0f);
         modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, syncRand() % nDst, &to, &f1, 0, 1.0f);
-        Point3 *pto = &to, *pdir = &dir;
-        pdir->x = pto->x - from.x;
+        Point3 *pto = &to;
+        dir.x = pto->x - from.x;
         dir.y = to.y - from.y;
         dir.z = to.z - from.z;
-        float inv = 1.0f / sqrtf(pdir->x * pdir->x + dir.y * dir.y + dir.z * dir.z);
-        pdir->x *= inv;
+        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+        dir.x *= inv;
         dir.y *= inv;
         dir.z *= inv;
-        pdir->x *= 30.0f;
+        dir.x *= 30.0f;
         dir.y *= 30.0f;
         dir.z *= 30.0f;
-        P_AddParticle(&playerSlamParticle, pto, pdir, 0.0f);
+        P_AddParticle(&playerSlamParticle, &to, &dir, 0.0f);
     } while (i >= 0);
 }
 #endif
-
-extern const float D_00480514;      // the worst score a target can have
 
 #ifdef NONMATCHING
 // Picks the enemy the player is most nearly facing within `r`: in front of them (cosine of at least 0.5), in sight
@@ -2268,7 +2267,7 @@ extern const float D_00480514;      // the worst score a target can have
 // and spills the two indices (idx, bestIdx) to the stack; ours leaves &d out of the registers and keeps idx in one.
 void Player::playerFindTarget(float r)
 {
-    float best = D_00480514;
+    float best = 1e13f;      // the worst score a target can have
     int bestIdx = -1;
     int idx = 0;
     Point3 fwd;
@@ -2337,7 +2336,7 @@ void Player::playerFindTarget(float r)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 272/300 aligned, same size (measured as the method Player::playerDrawWeaponEffects(float)), same frame and stack
+// Draft, 292/300 aligned, same size, same frame and stack
 // layout as retail (model/tex shared at sp+0x10, one name buffer and one by-value Point3 per slot). What made the difference:
 // `model`/`tex` are locals of the function that the three slots fill through a helper (retail reads them straight from the
 // stack, a helper that read `*model` reloaded them through the pointer). What is left: retail loads texIndex (`lw a1,84(s5)`)
@@ -2366,10 +2365,9 @@ static inline void loadWeaponModel(PlayerGold *g, item::description *d, ArmorCac
 // Draws the effects of the weapons the player holds: the one of the active weapon set and the one in the second hand, each
 // with the model cached for the slot (0, 1 or 2) it is worn in. Not for a local player of a network game that is not
 // being predicted.
-// (Written as a free function: declaring `void playerDrawWeaponEffects(float)` in Player changes how Player::msg_hurt compiles.
-// The real function is Player::playerDrawWeaponEffects(float).)
-void playerDrawWeaponEffectsDraft(Player *self, float f)
+void Player::playerDrawWeaponEffects(float f)
 {
+    Player *self = this;
     if (netNetworkMode && netPlayerIsLocal(self->slot)) {
         if (!(self->flags & 0x20000) || netPredictionFastForward)
             return;
@@ -2402,11 +2400,9 @@ void playerDrawWeaponEffectsDraft(Player *self, float f)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 483/509 aligned (0x7f4 vs 0x7dc, measured as the method Player::playerDamageHandler(); the rest is the order of the
+// Draft, 483/509 aligned (0x7f4 vs 0x7dc; the rest is the order of the
 // stores and a register of the player base: retail keeps `lui s2,%hi(player)` for several uses and spells every access
 // `player[slot].x`; the branch to knock down comes first (`hits >= 2`), race 0/1 is `(unsigned)race < 2`).
-// Written as a free function for now, as playerDrawWeaponEffectsDraft is: declaring a new method in Player changes how
-// Player::msg_hurt compiles. The real function is Player::playerDamageHandler().
 // What the player does with the damage it received this frame (kinds in hurtFlags): knockback and the hurt or knockdown
 // animation, the health lost with blood and gut chunks, the death (disintegration, falling animation, the other player's
 // "ouch"), and the chance of a flinch.
@@ -2435,8 +2431,9 @@ static inline void easeLastAnimation(Player *p, float t)
     }
 }
 
-void playerDamageHandlerDraft(Player *self)
+void Player::playerDamageHandler()
 {
+    Player *self = this;
     if (!(self->hurtFlags & 0x20000000)) {
         if (cutMode || DLG_Active()) {
             self->hurtFlags = 0;
