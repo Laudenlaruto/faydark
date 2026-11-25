@@ -397,6 +397,85 @@ extern const char D_00466C60[];         // "menu_shop_tab.anm"
 extern int shopRunning;
 void soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);
 
+extern const char D_00466C30[];         // "game_butn_browse.anm"
+int getMoveDir(int p, int rows, int cols, screenStruct *s);
+float evalHermite(float t, float p0, float p1, float m0, float m1);
+
+#ifdef NONMATCHING
+// Draft, 183/231 aligned, 0x398 vs 0x39c: retail computes `f18 * cellW` (and the row's `f1C * cellH`) twice, in two separate
+// `mult`s with the same operands (ours shares one), keeps p in s2 and the cell height in s1 (ours the other way round), and
+// loads f18 before the 1/100 constant where ours loads f14 first.
+// Moves the cursor of a screen's grid with the pad: the direction of the stick or d-pad (getMoveDir; 4 and 2 are down
+// and up, -1 and 1 left and right), limited to the `rows` by `cols` of the grid, then eased over frames (f3C steps by 1/11
+// through evalHermite) from the cell it is in (f18 column, f1C row) to the next one; the pixel position (f24, f20) follows with
+// cells `cellW` by `cellH` pixels, and the cell is changed once it has been crossed (with a sound when `sound` is set; when it is
+// not, the pad's confirm and cancel buttons are cleared first).
+void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound)
+{
+    if (multiHelpMessageOn[p] || sellMode[p] || helpMessageOn)
+        return;
+    if (!sound) {
+        netLocalPad[p].buttons &= 0xFFDFFFFF;
+        netLocalPad[p].buttons &= 0xFFEFFFFF;
+        netLocalPad[p].buttons &= 0xFF7FFFFF;
+        netLocalPad[p].buttons &= 0xFFBFFFFF;
+    }
+    s->f14 = getMoveDir(p, rows, cols, s);
+    if (rows > 0) {
+        int dir = s->f14;
+        if (dir == -1) {
+            if (s->f18 < 0)
+                s->f14 = 0;
+        } else if (dir == 1) {
+            if (cols - 1 < s->f18)
+                s->f14 = 0;
+        } else if (dir == 4) {
+            if (rows < s->f1C + 1)
+                s->f14 = 0;
+        } else if (dir == 2) {
+            if (s->f1C - 1 < 0)
+                s->f14 = 0;
+        }
+    }
+    if (s->f14 == -1 || s->f14 == 1) {
+        s->f3C += 0.09090909f;
+        float h = evalHermite(s->f3C, 0.0f, 1.0f, 0.0f, 0.0f);
+        int x = s->f18 * cellW + (int)((h + 0.01f) * (float)cellW * (float)s->f14);
+        s->f24 = x;
+        if (x >= s->f18 * cellW + cellW || cellW * (s->f18 - 1) >= x) {
+            int col = s->f18 + s->f14;
+            if (sound) {
+                if (netPlayerIsLocal(p))
+                    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C30), 0, 1.0f);
+                col = s->f18 + s->f14;
+            }
+            s->f14 = 0;
+            s->f3C = 0.0f;
+            s->f18 = col;
+            s->f24 = col * cellW;
+        }
+    } else if (cellH > 0 && (s->f14 == 4 || s->f14 == 2)) {
+        s->f3C += 0.09090909f;
+        float h = evalHermite(s->f3C, 0.0f, 1.0f, 0.0f, 0.0f);
+        int y = s->f1C * cellH + (int)((h + 0.01f) * (float)cellH * (float)(s->f14 - 3));
+        s->f20 = y;
+        if (y >= s->f1C * cellH + cellH || cellH * (s->f1C - 1) >= y) {
+            int row = s->f1C + s->f14;
+            if (sound) {
+                if (netPlayerIsLocal(p))
+                    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C30), 0, 1.0f);
+                row = s->f1C + s->f14;
+            }
+            s->f14 = 0;
+            row -= 3;
+            s->f3C = 0.0f;
+            s->f1C = row;
+            s->f20 = row * cellH;
+        }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 143/152 aligned, same size: the pad reads are read twice like retail's (a combined mask folds them), the `pad` repeat
 // store takes another base register here, and in the shared left/right tail the scheduler moves `s->f20 = 0` ahead of the
