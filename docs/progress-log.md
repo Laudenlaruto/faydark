@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-25 (18:50 run): inventoryLoad / ShopDaemon drafts (no new match)
+- Start: build matched; all 38 files of build/candidates/matched already integrated; the only upstream entries of the queue's
+  first units are in later units. Leftover patch of the 16:10 run (the `inventoryGridDropItem` draft) applied and corrected.
+- **Drafts committed:** `inventoryGridDropItem` (259/424; retail leaves 0x188 bytes of stack between the 0x40-byte name buffer
+  and the Point3 temporaries and keeps player[p] in s1: cause unknown; the jewelry branch tests `0x4000000 || 0x2000000` and
+  both end in the same sprintf), `shopDrawInfoBox` (285/359, same frame: `commaString` is inlined in retail, declared `inline`
+  here; retail's comma loop counts upward where ours is reversed; remaining differences are registers: c1 in $fp, c2 in s5).
+- Hand-tried without gain: `dropItem` quantity min (if/else, ternary, `short n`: all worse than 261/266), `invShutDown`
+  (a local for `inventory[i].f38`: 37/115), `commaString` (`len %= 3; if (!len) len = half`: same output; retail's `xori x,0`
+  and upward counter are not reproduced), `inventoryDraw`.
+- Naming the 0x2C field of `InventoryState` (replacing `pad2C`) breaks the matched `shopRunMouseLogic` (8 bytes longer), like
+  `f54` before: the draft reads it through a cast. `fontPrintWrapCenteredu` is `int` in netlobby.h now (number of lines).
+- Player: its 3 `todo` are the free-function drafts of earlier runs (queue stays `wip`); the farm's `improved-clean` results for
+  doSlamEffect / cacheEquipment are rewrites with junk temporaries (`new_var`, a duplicated branch): not applied.
+- Not drafted: `shopDrawItemBitmap`, `shopInventoryGridDraw` (many unnamed globals: buySellVertSpacing, localRandState,
+  iRandState, runStats...), `inventoryDrawPlayer`, `equipItem` follow-ups.
+
 ## 2026-11-25 (16:10 run): main/ShopDaemon (1 match from the previous run's leftovers; 5 new drafts)
 - Start: build matched; all 39 files of build/candidates/matched were already integrated (checked each mangled name against
   config/decompiled.txt); no Player / inventoryLoad / ShopDaemon entries in the upstream manifest; the farm results marked
