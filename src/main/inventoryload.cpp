@@ -1270,11 +1270,8 @@ void textureDrawSuperColor(_texture *tex, int x, int y, int z, unsigned int colo
 // Looks at the character models from the front, for the inventory screens.
 static inline void setInventoryCamera()
 {
-    Point3 pos;
+    Point3 pos(0.0f, -108.0f, 0.0f);
     Matrix34 view;
-    pos.x = 0.0f;
-    pos.y = -108.0f;
-    pos.z = 0.0f;
     matIdent(&view);
     matRot(&view, 0, 0x4000);
     matRot(&view, 2, 0);
@@ -1282,9 +1279,10 @@ static inline void setInventoryCamera()
 }
 
 #ifdef NONMATCHING
-// Draft, 229/288 aligned (0x468 vs 0x480): the flow and every argument agree. Retail's frame is 16 bytes bigger because it keeps
-// the high half of &inventory in s3 for the whole function (and the full address in s2 in the two-player branch, where it reads
-// inventory[0/1].f34/f4C as s2 + 0x34/0xA8/0x4C/0xC0) and the first branch reads inventory[0].f34 through its own lui/lw.
+// Exact in tools/match.py, but the real build differs by one byte: retail calls inventoryDraw (defined above in the same unit)
+// with `jal` at the end, while with inventoryDraw still a NONMATCHING draft the last call becomes a tail call (`j`). It matches
+// once inventoryDraw does. (The light and the camera position are built with Point3's constructor: what retail's stores
+// through a pointer to the first field come from.)
 // Draws the inventory screens of one or two local players: the character models in front of the stage, the headers and
 // marble backgrounds, and the item grids.
 void inventoryFrameDraw(void)
@@ -1294,10 +1292,7 @@ void inventoryFrameDraw(void)
     } else if (inventoryDrawDelay > 0) {
         inventoryDrawDelay--;
     } else {
-        Point3 light;
-        light.x = -0.5f;
-        light.y = -0.5f;
-        light.z = 0.5f;
+        Point3 light(-0.5f, -0.5f, 0.5f);
         lightSetSceneLights(light, 0x65, 0x6B, 0x4E, 0, 0x26, 0x28, 0x30, 0, 0x80);
         if (localNmPlayersAlive == 1) {
             setInventoryCamera();
