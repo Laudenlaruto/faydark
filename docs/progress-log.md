@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-26 (00:00 run): main/displayQuestInfo (1 match, 6 drafts), main/hudMsgCallback (16 matches)
+- Start: build matched; all 39 files of build/candidates/matched already integrated; no farm results to apply. Player (one
+  free-function draft left as `todo`), inventoryLoad and ShopDaemon (commaString) near misses retried by hand without gain
+  (`invShutDown`: a signed `char` message buffer does not turn the `lbu` into retail's `lw`; `dropItem` quantity min written as
+  `n = 20; if (q < 20) n = q;`; `commaString` as a real function with a forward/`i * 4` counter: all same or worse).
+- **displayQuestInfo:** matched `displayNextLevel` (the `rank + 1` is a local read only by the damage case, so the compiler
+  hoists it into a branch delay slot: it must exist as a variable, and `sprintf(buf, "+1")` takes no argument). Drafts:
+  `givePlayerSkill` 72/103, `statsInit` 103/139, `printStat` 121/144, `displayResistances` 90/150 (the loop is retail's),
+  `describeLevel` 178/221, `givePlayerFeat` 68/247 (the table is retail's `spellTable.1065`, rows in the player's slot layout).
+  All the unit's functions are attempted: queue `partial`.
+- **PlayerGold layout:** the 15 skill slots at 0x55D8 (0x68 bytes each) are a real member array `skillSlots[15]` now (it
+  replaces the pad; `timers()` stays as the older view of the same data). With a member array the `0x55F8` folds into the
+  load offsets like retail's; through a `timers()` pointer GCC hoists the address. `learnedFeats` is the long long at 0x140.
+- **hudMsgCallback (new file src/main/hudmsgcallback.cpp, headers hud.h and mcconfig.h):** matched `hudLetterBox`,
+  `hudFadeScreen`, `hudKick`, `hudSetInfoMessage`, `msgHudSetPlayerBusy`, `hudNetWaitMsgReady`, `multiHudAddHelpMessage`,
+  `hudGetRemappedButtonIcon`, `hudGetFadeIconPos`, `msgHudPlayerExit`, `hudAssignQuickSpell`, `hudFinishGold`, `runGold`,
+  `HUDInit`, `hudAddHelpMessage`, `hudSmoothRectangle`, `doNetCamToggle`. `hudShowCompass` is a draft (36/40): retail tests the
+  camera mode as `xori v0,v0,1` + `bnezl` where `== 1` gives `li a0,1` + `bnel` (same as debugrecall's guard).
+  Lessons: a char array of 4 (`multiRelease[4]`) is small data (gp-relative), an int array of 4 is not: declare the real size.
+  `if (v > 0x80) { v = 0x80; store } else { store }` keeps the clamp a branch where one shared store gives a `movz`.
+  `soundPlaySequence` returns the sequence id (`int` now in creature.h and the three files that redeclared it).
+- Not attempted yet in the unit: hudMsgCallback, helpfulMessagesDraw, hudRunYesNo, hudRunNoControllers, hudRunSlider,
+  HUDRunFrame/HUDDrawFrame, hudGivePlayerGold, drawGold, helpMessageFrame, hudAssignSpellBookSpell, drawNewQuickSpellMenu,
+  hudShowMsg, drawCompass, drawBust, hudShowBust (the camera `xori` again), hudGetFadeIconPos' neighbours.
+
 ## 2026-11-25 (18:50 run): inventoryLoad / ShopDaemon drafts (no new match)
 - Start: build matched; all 38 files of build/candidates/matched already integrated; the only upstream entries of the queue's
   first units are in later units. Leftover patch of the 16:10 run (the `inventoryGridDropItem` draft) applied and corrected.
