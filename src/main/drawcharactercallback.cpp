@@ -659,6 +659,117 @@ void gameNetKick(int keep)
     }
 }
 
+extern int shopActiveFrame;
+extern int bossMeterCurrent;
+extern int bossMeterMax;
+extern int bossMeterAlpha;
+extern int coreClearColor;
+extern char gameHidePlayers;
+extern char recallOn;
+extern char helpMessageOn;
+extern char multiHelpMessageOn[4];
+extern char particlesPaused;
+extern const char D_0046C570[];         // "gameclear\n"
+extern const char D_00484CE0[];         // "game.cc"
+void _listCheckAllIntegrity(const char *file, int line);
+void memCheckHeapReal(const char *file, int line);
+void _engineCheckStack(const char *file, int line);
+void hudFinishGold(void);
+void hudClearInfoMessage(void);
+void cutClear(void);
+void worldSetFarClip(float far);
+void floorClear(void);
+void cdClear(void);
+void P_Clear(void);
+void objectClear(void);
+void drawListClear(void);
+void worldReset(_worldHeader *w);
+void worldClear(void);
+void lightClear(void);
+void textureClear(void);
+void fxClear(void);
+void gameLineClear(void);
+void worldAllocateWaterPatches(int n);
+void lumpClear(int n);
+void inventoryReset(void);
+void scriptClear(void);
+void DLG_Clear(void);
+void jumpGateClear(void);
+void padClear(void);
+void playerClearSpellEffect(void);
+void blockAllocInit(void);
+extern "C" void scePrintf(const char *fmt, ...);
+
+#ifdef NONMATCHING
+// Draft, 122/132 aligned (same size): the calls and their order are retail's; ours schedules the death timer stores a little
+// earlier, uses an index register for the byte loop where retail walks a pointer, and has the 240 constant in the other
+// register.
+// Tears the game down between levels (`full`: also the water patches and the lump memory): every subsystem is cleared and
+// the integrity checks of the lists, the heap and the stack are run along the way.
+void gameClear(int full)
+{
+    scePrintf(D_0046C570);
+    _listCheckAllIntegrity(D_00484CE0, 0x1B4);
+    memCheckHeapReal(D_00484CE0, 0x1B5);
+    _engineCheckStack(D_00484CE0, 0x1B6);
+    memCheckHeapReal(D_00484CE0, 0x1B9);
+    _engineCheckStack(D_00484CE0, 0x1BA);
+    hudFinishGold();
+    hudClearInfoMessage();
+    shopActiveFrame = -10000;
+    cutClear();
+    gameRecallInhibit = 0;
+    bossMeterCurrent = 0;
+    bossMeterMax = 0;
+    bossMeterAlpha = 0;
+    gameCameraShake = 0;
+    gameShowEnemiesInMap = 0;
+    coreClearColor = 0x80000000;
+    gameDeathTimer = 240;
+    for (int i = 3; i >= 0; i--)
+        gameDeathTimerSingle[i] = 240;
+    gameHidePlayers = 0;
+    worldSetFarClip(1800.0f);
+    recallOn = 0;
+    helpMessageOn = 0;
+    lastNmLocalPlayersAlive = 0;
+    localNmPlayersAlive = 0;
+    for (int i = 3; i >= 0; i--)
+        multiHelpMessageOn[i] = 0;
+    floorClear();
+    cdClear();
+    P_Clear();
+    _listCheckAllIntegrity(D_00484CE0, 0x1DE);
+    objectClear();
+    _listCheckAllIntegrity(D_00484CE0, 0x1E0);
+    drawListClear();
+    P_Clear();
+    if (world)
+        worldReset(world);
+    worldClear();
+    lightClear();
+    textureClear();
+    fxClear();
+    gameLineClear();
+    if (full) {
+        worldAllocateWaterPatches(0);
+        lumpClear(0);
+    }
+    inventoryReset();
+    scriptClear();
+    DLG_Clear();
+    jumpGateClear();
+    padClear();
+    particlesPaused = 0;
+    gamePause = 0;
+    playerClearSpellEffect();
+    world = 0;
+    _listCheckAllIntegrity(D_00484CE0, 0x247);
+    _engineCheckStack(D_00484CE0, 0x248);
+    blockAllocInit();
+}
+#endif
+
 extern char controlStyle;
 void soundUpdateMusicVolume(void);
 
