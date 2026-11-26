@@ -23,9 +23,13 @@ Newest first. One entry per working session / scheduled run.
   Lessons: a char array of 4 (`multiRelease[4]`) is small data (gp-relative), an int array of 4 is not: declare the real size.
   `if (v > 0x80) { v = 0x80; store } else { store }` keeps the clamp a branch where one shared store gives a `movz`.
   `soundPlaySequence` returns the sequence id (`int` now in creature.h and the three files that redeclared it).
-- Not attempted yet in the unit: hudMsgCallback, helpfulMessagesDraw, hudRunYesNo, hudRunNoControllers, hudRunSlider,
-  HUDRunFrame/HUDDrawFrame, hudGivePlayerGold, drawGold, helpMessageFrame, hudAssignSpellBookSpell, drawNewQuickSpellMenu,
-  hudShowMsg, drawCompass, drawBust, hudShowBust (the camera `xori` again), hudGetFadeIconPos' neighbours.
+- `HUDDrawFrame` is a draft too (127/128, same size): the second branch of `!coreLoading && !cutMode` is a branch-likely in ours,
+  a plain `bnez` with the copied `lb netNetworkMode` in retail's delay slot; `!(a || b)` compiles the same.
+- Not attempted yet in the unit: hudMsgCallback (a 7-case switch: quick-spell, spell-book, busy, recall, save point, exit, level
+  warp), helpfulMessagesDraw, hudRunYesNo, hudRunNoControllers, hudRunSlider (reads `pad[p].repeat`: the `pad` global of
+  netlobby.h is a PadInfo, not the `struct pad` array: needs sorting out first), HUDRunFrame, hudGivePlayerGold, drawGold,
+  helpMessageFrame, hudAssignSpellBookSpell (strstr for "newstyle"), drawNewQuickSpellMenu, hudShowMsg, drawCompass, drawBust,
+  hudShowBust (the camera `xori` again).
 
 ## 2026-11-25 (18:50 run): inventoryLoad / ShopDaemon drafts (no new match)
 - Start: build matched; all 38 files of build/candidates/matched already integrated; the only upstream entries of the queue's
