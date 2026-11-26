@@ -1,4 +1,6 @@
 // Unit main/playSoundForDlg: dialog state accessors.
+#include "net.h"
+
 extern void *curDlg;
 extern void *dialogCreature;
 
@@ -12,7 +14,21 @@ void *DLG_GetDialogCreature()
 
 struct DlgAnim {                // the two animations of the dialog box (0x10 bytes each)
     void *data;                 // 0x00: allocated while the animation is loaded
-    char pad04[0x0C];
+    int loading;                // 0x04: 1 while there is an animation file to load
+    int size;                   // 0x08: its size
+    int soundSize;              // 0x0C: the size of the voice stream
+};
+
+struct DlgPacket {
+    char pad00[0x31];
+    char sound[1];              // 0x31: the name of the voice and the animation of the line
+};
+
+struct SoundDialog {            // an entry of the dialog sound table
+    char pad00[0x40];
+    int start;                  // 0x40: where its animation data starts in the archive
+    char pad44[0x90 - 0x44];
+    int end;                    // 0x90
 };
 
 extern DlgAnim anim_007D0DC8[2];
@@ -50,6 +66,91 @@ void DLG_Clear(void)
     DLG_SwoopMode = 0;
 }
 #endif
+
+extern char animLoadingComplete;
+extern char animLoadBuffer;             // the animation slot being loaded
+extern char animUseBuffer;              // the slot being played
+extern char animStarted;
+extern char waitForSound;
+extern const char D_00485028[];         // "%s.vag"
+extern const char D_00485030[];         // "%s.anm"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void cdProcess(void);
+void soundStartDialogStream(int stream, char *name, int volume);
+int soundGetDialogSize(char *name);
+SoundDialog *soundFindDialog(char *name);
+char *soundGetDialogFilename(void);
+void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
+
+// Starts the voice of a dialog line and loads its animation, into the animation slot that is not being played.
+void playSoundForDlg(DlgPacket *pkt)
+{
+    char voice[0x40];
+    char animName[0x50];
+    while (!animLoadingComplete)
+        cdProcess();
+    sprintf(voice, D_00485028, pkt->sound);
+    soundStartDialogStream(2, voice, 0x2A);
+    anim_007D0DC8[animLoadBuffer].soundSize = soundGetDialogSize(voice);
+    waitForSound = 1;
+    sprintf(animName, D_00485030, pkt->sound);
+    SoundDialog *dlg = soundFindDialog(animName);
+    if (dlg) {
+        int size = dlg->end - dlg->start;
+        cdLoadAsync(soundGetDialogFilename(), anim_007D0DC8[animLoadBuffer].data, &animLoadingComplete, size, dlg->start);
+        anim_007D0DC8[animLoadBuffer].size = size;
+        anim_007D0DC8[animLoadBuffer].loading = 1;
+    } else {
+        animLoadingComplete = 1;
+        anim_007D0DC8[animLoadBuffer].loading = 0;
+    }
+    animUseBuffer = animLoadBuffer;
+    animLoadBuffer = animLoadBuffer == 0;
+    animStarted = 0;
+}
+
+extern int DLG_StartWithSwoopDone;
+extern int dialogMsgHandle;
+extern Point3 worldCameraPos;
+extern "C" unsigned int strlen(const char *s);
+int netPlayerIsLocal(int p);
+int netSendMessage(int handle, unsigned char *buf, int len);
+
+// Starts the dialog `name` for the active player: with the network up, the other machines are told which line ("pkt"), who
+// talks and where the camera is (position, yaw, pitch), so they can show it too.
+void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2)
+{
+    unsigned char buf[0x100];
+    gameCam->Update();
+    DLG_StartWithSwoopDone = 0;
+    if (netPlayerIsLocal(activePlayer) && !curDlg) {
+        buf[0] = 0;
+        unsigned char *w = buf + 1;
+        int len = strlen(name);
+        *w++ = len;
+        for (int i = 0; name[i]; i++)
+            *w++ = name[i];
+        while ((int)w & 3)
+            *w++ = 0xFF;
+        *(DlgPacket **)w = pkt;
+        w += 4;
+        *w++ = activePlayer;
+        *w++ = extra1;
+        *w++ = extra2;
+        *w++ = 0;
+        *(float *)w = worldCameraPos.x;
+        w += 4;
+        *(float *)w = worldCameraPos.y;
+        w += 4;
+        *(float *)w = worldCameraPos.z;
+        w += 4;
+        *(short *)w = gameCam->GetYaw();
+        w += 2;
+        *(short *)w = gameCam->GetPitch();
+        w += 2;
+        netSendMessage(dialogMsgHandle, buf, w - buf);
+    }
+}
 
 extern void *boxTex;
 extern const char D_0046CDD8[];         // "dlgbox.lmp"
