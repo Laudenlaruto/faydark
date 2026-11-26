@@ -735,7 +735,7 @@ void playerInit(int p, int race, char *name, signed char look0, signed char look
     memset(g, 0, sizeof(PlayerGold));
     g->f0A8 = 0xAA;
     g->f0E7 = 0xAA;
-    *(char *)&g->skills[67].rank = 0xAA;
+    g->f5DA1[0x5DAE - 0x5DA1] = 0xAA;
     for (int i = 0; i < 64; i++) {
         g->skills[i].id = -1;
         g->skills[i].rank = -1;
@@ -1028,9 +1028,10 @@ void Player::playerNewQuickSpellToggle(pad *p)
         return;
     if (g->quickSpellStep)
         return;
-    if (p->pressed & spellButtonUp[slot])
+    int pressed = p->pressed;
+    if (pressed & spellButtonUp[slot])
         g->quickSpellStep = -1;
-    else if (p->pressed & spellButtonDown[slot])
+    else if (pressed & spellButtonDown[slot])
         g->quickSpellStep = 1;
 }
 

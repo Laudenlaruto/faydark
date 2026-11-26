@@ -166,7 +166,9 @@ struct PlayerGold {
     struct SkillRank {          // the learned skills end with an id of -1
         short id;
         short rank;
-    } skills[(0x5DB0 - 0x5CA0) / 4];   // 0x5CA0
+    } skills[64];               // 0x5CA0
+    unsigned char f5DA0;        // 0x5DA0: frames the controls stay blanked after the player left a menu (hudMsgCallback)
+    char f5DA1[0x5DB0 - 0x5DA1];    // 0x5DA1: playerInit sets the byte at 0x5DAE to 0xAA
 };
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
