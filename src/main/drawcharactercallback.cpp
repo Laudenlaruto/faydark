@@ -242,6 +242,59 @@ void gamePopConfig()
     commEnable = pushedConfig.commEnable;
 }
 
+extern void *domeLump;
+extern char modelClippingOn;
+extern short domeAmbient[4] asm("c.1130");      // the dome's ambient light color (a static of drawDome)
+void matMakeTrans(Matrix34 *m, Point3 p);
+void matRot(Matrix34 *a, int axis, short angle);
+void modelSetNoZWrite();
+void lightDisableLocalLights();
+void lightSetAmbientOnly();
+void modelResetOptionalParams();
+LumpEntry *lumpFindByType(void *lump, char *type, int index);
+
+// Draws the sky dome around the camera; in the Hate levels and the intro it also turns.
+void drawDome()
+{
+    if (!domeLump)
+        return;
+    Matrix34 m;
+    matMakeTrans(&m, worldCameraPos);
+    if (strcmp(levelName + 0x51, "hate1") == 0 || strcmp(levelName + 0x51, "hate3") == 0 ||
+        strcmp(levelName + 0x51, "hatecut") == 0 || strcmp(levelName + 0x51, "intro") == 0)
+        matRot(&m, 2, (short)(frameNm % 0x10000 * 3));
+    modelClippingOn = 1;
+    modelSetNoZWrite();
+    lightDisableLocalLights();
+    lightSetAmbientColor(domeAmbient);
+    lightSetAmbientOnly();
+    LumpEntry *vif;
+    LumpEntry *tex;
+    for (int i = 0; (vif = lumpFindByType(domeLump, "vif", i)) && (tex = lumpFindByType(domeLump, "tex", i)); i++) {
+        modelDraw((_modelHeader *)vif->offset, (_texture *)tex->offset, 0, Point3(1000000.0f, 0.0f, 0.0f), &m, 0, -1, 0,
+                  0);
+    }
+    modelResetOptionalParams();
+    lightResetOptionalParams();
+}
+
+struct Font;
+int fontStringSize(Font *f, char *text, int arg);
+extern "C" unsigned int strlen(const char *s);
+
+// Fits a player's name into `width` pixels of `font`: letters are cut off the end until it fits and "..." is added when
+// anything was cut. The result goes to `out`.
+void gameGetShortPlayerName(char *name, Font *font, int width, char *out)
+{
+    char buf[0x100];
+    sprintf(buf, "%s", name);
+    while (width < fontStringSize(font, buf, 100000))
+        buf[strlen(buf) - 1] = 0;
+    if (strlen(buf) != strlen(name))
+        strcpy(buf + strlen(buf), "...");
+    strcpy(out, buf);
+}
+
 extern int gamePlayersPresent;
 extern int padFilter;
 void scriptSetGameState(char *name, int value);

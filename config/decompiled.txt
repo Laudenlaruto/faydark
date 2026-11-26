@@ -3812,4 +3812,6 @@ gameInitPostFrontend__Fv                      src/main/drawcharactercallback.cpp
 gamePositionVisible__FP6Point3f               src/main/drawcharactercallback.cpp
 checkSave__FP10GameObject                     src/main/drawcharactercallback.cpp
 gameCheckForDeathScreen__Fv                   src/main/drawcharactercallback.cpp
+gameGetShortPlayerName__FPcP4FontiT0          src/main/drawcharactercallback.cpp
+drawDome__Fv                                  src/main/drawcharactercallback.cpp
 gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp
