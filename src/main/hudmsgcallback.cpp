@@ -734,3 +734,86 @@ void hudMsgCallback(unsigned char *p, int n)
         break;
     }
 }
+
+extern const char D_0046A768[];         // "jumpgate"
+extern const char D_0046A778[];         // "*inventoryOnNotify"
+extern int levelUpFade[4];
+void inventoryStart(int p, int levelUp);
+void givePlayerExperience(int p, int amount);
+int jumpGateJumping(void);
+int engineTaskActive(char *name);
+int scriptStart(char *name);
+extern char drawCompassOn;
+extern char drawBustOn;
+extern char MC_Debug;
+
+#ifdef NONMATCHING
+// Draft, 180/191 identical, same size: retail tests the camera mode with `xori` + `bnezl` (as in hudShowCompass) and its `continue`
+// branches of the checks before the first call land on the loop's increment with `addiu s3,s3,1` in the delay slot, where ours
+// jump to the block that reloads nmPlayers. Runs the HUD once a frame: the gold, the countdown of the information message (and the bust
+// hidden when four players share the screen), and for each player whose button 0x100 was pressed (and the game is in a state
+// that allows it) opens the inventory (at the level-up page when points are to be spent) and tells the script; with MC_Debug
+// a pad shortcut hands out gold and experience; and the bust and compass countdowns.
+void HUDRunFrame(void)
+{
+    runGold();
+    if (!hudNoDraw && !coreLoading && infoMessageTimer > 0) {
+        infoMessageTimer--;
+        if (nmPlayers == 4 && !netNetworkMode)
+            hudBustCovered = 1;
+    }
+    struct pad *pads = (struct pad *)&pad;      // netlobby.h declares the four pads as one PadInfo
+    for (int p = 0; p < nmPlayers; p++) {
+        if (!(netLocalPad[p].pressed & 0x100))
+            continue;
+        if (netLocalPad[p].buttons & 0x80)
+            continue;
+        if (interfaceOn)
+            continue;
+        if (gameIsPaused())
+            continue;
+        if (gameCam->f34 != 1)
+            continue;
+        if (cutMode)
+            continue;
+        if (hudNetWaiting)
+            continue;
+        Creature *c = player[p].creature;
+        if (c && ((Player *)c)->f530)
+            continue;
+        if (jumpGateJumping())
+            continue;
+        if (engineTaskActive((char *)D_0046A768))
+            continue;
+        if (recallOn)
+            continue;
+        c = player[p].creature;
+        if (!c)
+            continue;
+        if (c->flags & 0x400000)
+            continue;
+        if (!(c->flags & 8) && player[p].hp > 0.0f) {
+            if (player[p].level > player[p].f058) {
+                inventoryStart(p, 1);
+                levelUpFade[p] = 0;
+            } else
+                inventoryStart(p, 0);
+        }
+        for (int q = 0; q < nmPlayers; q++) {
+            if (player[q].pages[0].used > 0)
+                scriptStart((char *)D_0046A778);
+        }
+    }
+    if (MC_Debug && (pads[0].pressed & 0x4000)) {
+        if (pads[0].buttons & 8) {
+            player[0].gold = 0x16E360;
+            for (int i = 0; i < nmPlayers; i++)
+                givePlayerExperience(i, 0x4E20);
+        }
+    }
+    if (drawBustOn)
+        drawBustOn--;
+    if (drawCompassOn)
+        drawCompassOn--;
+}
+#endif
