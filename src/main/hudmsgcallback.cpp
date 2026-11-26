@@ -1116,6 +1116,103 @@ void drawBust(void)
 }
 #endif
 
+void fontPrint(int x, int y, char *text, int color);
+extern unsigned *glistp;
+extern int GLISTSIZE;
+extern unsigned long long *gstart;
+extern char particlesPaused;
+extern int gamePause;
+extern int gameControlPaused;
+extern const char D_00484B88[];         // "%c"
+extern const char D_0046A858[];         // "Affirmation"
+int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int c);
+void scriptActivatePostAction(void);
+void msgHudSetPlayerBusy(char p, char busy);
+
+#ifdef NONMATCHING
+// Draft, 314/344 aligned, same size: what is left is the first block (retail stores the 1 of `particlesPaused = 1; gamePause = 1`
+// from one register, ours loads two) and the register numbers after it. Runs the help windows: the one for everybody (`helpMessageOn`, which pauses the game on a local
+// game and is closed by the accept button of any pad once the window has been up for a moment) drawn in the middle with its
+// title, its body and a hint to press the accept button that fades in, or the per-player ones (`multiHelpMessageOn`) drawn on the
+// side of the screen of their player, closed by a new press of the accept button of that player.
+void helpMessageFrame(void)
+{
+    if (controlPaused > 0)
+        controlPaused--;
+    if (helpMessageOn) {
+        if (!netNetworkMode)
+            gamePause = particlesPaused = 1;
+        if (GLISTSIZE - ((unsigned long long *)glistp - gstart) >= 0xBB8) {
+            fontStart(mediumFont, 6, colorScale(0x8028444E, coreInterfaceBrightness[0]), -1);
+            if (title)
+                fontPrintCenteredu(0x144, 0x64, title, 1000000);
+            fontColor(colorScale(0x80464646, coreInterfaceBrightness[0]), -1, 0);
+            int lines = 0;
+            if (body)
+                lines = fontPrintWrapu(0x84, 0x82, body, 0x194, 0, 0x1C0, 0x15);
+            char text[0x10];
+            sprintf(text, D_00484B88, padAcceptButtonFontChar);
+            unsigned short *ok = textGetString((char *)D_0046A858);
+            int w = fontStringSizeu(mediumFont, ok, 1000000);
+            int x = 0x144;
+            int alpha = 0x80 - controlPaused * 10;
+            if (alpha < 0)
+                alpha = 0;
+            if (alpha > 0x80)
+                alpha = 0x80;
+            fontColor(colorScale((alpha << 24) | 0x464646, coreInterfaceBrightness[0]), -1, 0);
+            x -= w / 2;
+            fontPrint(x - 0x19, lines + 0x8B, text, 100000);
+            fontPrintu(x, lines + 0x8B, textGetString((char *)D_0046A858), 1000000);
+            fontEnd();
+            textureDrawBorder(0x74, 0x5E, 0x1A0, lines + 0x4C, 6, colorScale(0x80808080, coreInterfaceBrightness[0]), 0, 0, 0);
+            rectangleDraw(0x7C, 0x66, 0x21C, lines + 0xB9, 6, 0x3F000000);
+        }
+        if (controlPaused)
+            return;
+        for (int i = 0; i < nmPlayers; i++) {
+            if (netLocalPad[i].pressed & padAcceptButton) {
+                helpMessageOn = 0;
+                gameControlPaused = 0x3C;
+                if (!netNetworkMode)
+                    scriptActivatePostAction();
+                gamePause = interfaceOn ? gamePause : 0;
+                controlPaused = 0x3C;
+                particlesPaused = 0;
+                for (int j = 0; j < nmPlayersAlive; j++) {
+                    if (netPlayerIsLocal(playersAlive[j]))
+                        msgHudSetPlayerBusy(playersAlive[j], 0);
+                }
+            }
+        }
+        return;
+    }
+    for (int i = 0; i < nmPlayers; i++) {
+        if (!multiHelpMessageOn[i])
+            continue;
+        int x = multiSide[i] * 320;
+        char text[0x10];
+        fontStart(mediumFont, 6, colorScale(0x8028444E, coreInterfaceBrightness[i]), -1);
+        fontPrintCenteredu(x + 0xA0, 0x64, multiTitle[i], 1000000);
+        fontColor(colorScale(0x80464646, coreInterfaceBrightness[i]), -1, 0);
+        int lines = fontPrintWrapu(x + 0x24, 0x82, multiBody[i], 0x100, 0, 0x1C0, 0x15);
+        sprintf(text, D_00484B88, padAcceptButtonFontChar);
+        fontPrint(x + 0x87, lines + 0x87, text, 100000);
+        fontPrintu(x + 0xA0, lines + 0x87, textGetString((char *)D_0046A858), 1000000);
+        fontEnd();
+        textureDrawBorder(x + 0x1A, 0x5E, 0x10C, lines + 0x4C, 6, colorScale(0x80808080, coreInterfaceBrightness[i]), 0, 0, 0);
+        rectangleDraw(x + 0x22, 0x66, x + 0x12E, lines + 0xB2, 6, 0x3F000000);
+        if (!(((struct pad *)&pad)[i].buttons & padAcceptButton))
+            multiRelease[i] = 1;
+        if (multiRelease[i] && (((struct pad *)&pad)[i].pressed & padAcceptButton)) {
+            gameControlPaused = 0x3C;
+            scriptActivatePostAction();
+            multiHelpMessageOn[i] = 0;
+        }
+    }
+}
+#endif
+
 extern int playerGoldx[4];              // where each player's gold counter is on the screen
 extern int playerGoldy[4];
 extern int playerGoldIconx[4];          // where each player's gold icon is
@@ -1123,7 +1220,6 @@ extern const char D_00484B58[];         // "%d"
 extern const char D_0046A848[];         // "gold03.tex"
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 void commaString(char *s);
-void fontPrint(int x, int y, char *text, int color);
 void fontColor(unsigned int color, int a, int b);
 int fontStringSize(Font *f, char *text, int arg);
 
