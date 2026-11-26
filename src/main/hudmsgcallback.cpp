@@ -469,24 +469,28 @@ void hudSetInfoMessage(unsigned short *text, int frames, int p, char always)
 }
 
 #ifdef NONMATCHING
-// Draft, 37/112 aligned, 0x1c0 vs 0x18c: the arithmetic is retail's, but retail keeps `x + 10` (spilled to the stack) and `knob + 10`
-// (in the register that holds the constant 10) as shared subexpressions and adds them up to the rectangle corners, where ours
-// folds the constants into `x + knob + 6`; it also spills h, the colour and the result pointer to the stack. Draws a slider at (x, y) of width w and height h, its knob a fraction of the way along, and reads
-// the pad `p` (-1 for none): left (0x408000) sets *change to -1, right (0x802000) to 1 (right wins); returns *change.
+// Draft, 38/112 aligned, 0x1c0 vs 0x19c: the corner arithmetic is retail's (`x + 10` and `knob + 10` as named sums, the
+// `x + 1 + k + 4` left unfolded), but retail has more values live across the four calls and spills h, the colour and the result
+// pointer to the stack, which ours keeps in registers. Draws a slider at (x, y) of width w and height h, its knob a fraction of
+// the way along, and reads the pad `p` (-1 for none): left (0x408000) sets *change to -1, right (0x802000) to 1 (right wins); returns *change.
 int hudRunSlider(int x, int y, int w, int h, int layer, unsigned int color, float frac, int *change, int p)
 {
     int knob = (int)((w - 20) * frac);
-    int mid = y + h / 2;
-    rectangleDraw(x + 10 + knob - 4, mid - 12, x + 4 + knob + 10, mid + 12, layer, 0x80606060);
-    rectangleDraw(x + 10 + knob - 3, mid - 11, x + 1 + knob + 10 + 4, mid + 13, layer, 0x40000000);
-    rectangleDraw(x + 10, mid - 1, x + w - 10, mid + 1, layer, (color >> 24) << 24);
+    int half = h / 2;
+    int mid = y + half;
+    int left = x + 10;
+    int k = knob + 10;
+    int kx = left + knob;
+    rectangleDraw(kx - 4, mid - 12, x + 4 + k, mid + 12, layer, 0x80606060);
+    rectangleDraw(kx - 3, mid - 11, x + 1 + k + 4, y + (half + 12) + 1, layer, 0x40000000);
+    rectangleDraw(left, mid - 1, x + w - 10, mid + 1, layer, (color >> 24) << 24);
     rectangleDraw(x, y, x + w, y + h, layer, color);
     *change = 0;
+    // netlobby.h declares the four pads as one PadInfo
     if (p != -1) {
-        struct pad *pads = (struct pad *)&pad;      // netlobby.h declares the four pads as one PadInfo
-        if (pads[p].repeat & 0x408000)
+        if (((struct pad *)&pad)[p].repeat & 0x408000)
             *change = -1;
-        if (pads[p].repeat & 0x802000)
+        if (((struct pad *)&pad)[p].repeat & 0x802000)
             *change = 1;
     }
     return *change;
