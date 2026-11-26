@@ -875,3 +875,55 @@ void drawCompass(void)
     fontEnd();
 }
 #endif
+
+extern int playerGoldx[4];              // where each player's gold counter is on the screen
+extern int playerGoldy[4];
+extern "C" float sqrtf(float);
+
+#ifdef NONMATCHING
+// Draft, 45/210 aligned, 0x29c vs 0x364: retail builds the screen position, the goal and the direction as Point3 temporaries
+// (sp20, sp30, sp40, sp50) through inline Point3 operations, which this version folds away. Gives player `p` gold dropped at `at`: in the first free slot of goldNumber a number starts
+// at the drop's place on the screen and flies to the player's counter (a sideways kick of random strength gives it a curve);
+// with no free slot, or a drop off the screen, the gold is added at once (the flag marks the off-screen drop). The slot is
+// read through its first 0x18 bytes as a position (0x00) and a velocity (0x0C), which hud.h still has as padding.
+void hudGivePlayerGold(int p, Point3 at, int amount)
+{
+    int i = 0;
+    while (i < 8 && goldNumber[i].amount)
+        i++;
+    if (i == 8) {
+        player[p].gold += amount;
+        return;
+    }
+    GoldNumber *g = &goldNumber[i];
+    float *pos = (float *)g;
+    float *vel = (float *)g + 3;
+    g->amount = amount;
+    g->frame = frameNm;
+    g->player = p;
+    g->flag21 = 0;
+    Point3 screen;
+    float w = matTransform(&screen, &worldViewMatrix, &at);
+    if (w < 20.0f || fabsf(screen.x) > w * 700.0f || fabsf(screen.y) > w * 300.0f)
+        g->flag21 = 1;
+    float inv = 1.0f / w;
+    screen.x = screen.x * inv * 0.5f;
+    screen.y = screen.y * inv;
+    screen.z = screen.z * inv;
+    pos[0] = screen.x + 320.0f;
+    pos[1] = screen.y + 240.0f;
+    pos[2] = screen.z;
+    pos[2] = 0.0f;
+    float dx = (float)playerGoldx[p] - pos[0];
+    float dy = (float)playerGoldy[p] - pos[1];
+    float dz = -pos[2];
+    float len = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    float kick = ((float)(eRandState >> 16) * (1.0f / 65536.0f) - 0.5f) * 9.0f;
+    dx *= len;
+    dy *= len;
+    vel[0] = dy * kick;
+    vel[1] = -dx * kick;
+    vel[2] = 0.0f;
+}
+#endif
