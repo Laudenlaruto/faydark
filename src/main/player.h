@@ -135,13 +135,13 @@ public:
     int clipVelocityToFrustum(Point3 *vel, int *planeMask);
     int playerIsAnimPlaying(char *name);
     void footFallSound();
-    void playerNewQuickSpellToggle(pad *p);
-    void runNewStyleSpells(pad *p);
-    void playerEvadeHandler(pad *p);
+    void playerNewQuickSpellToggle(struct pad *p);
+    void runNewStyleSpells(struct pad *p);
+    void playerEvadeHandler(struct pad *p);
     void setState(int state);
     void playerRegenerateHealth();
     void playerRegenerateEnergy();
-    void playerNewQuickToggle(pad *p);
+    void playerNewQuickToggle(struct pad *p);
     void maybeDrawMultiPlayerMarkers();
     void playerRecomputeDamage(item::description *weapon, int flag);
     void playerPlayRandomIdle();
