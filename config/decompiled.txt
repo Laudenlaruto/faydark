@@ -3767,6 +3767,12 @@ hudFadeScreen__Fi                             src/main/hudmsgcallback.cpp
 hudKick__Fv                                   src/main/hudmsgcallback.cpp
 multiHudAddHelpMessage__FiPUsT1i              src/main/hudmsgcallback.cpp
 hudGetRemappedButtonIcon__Fii                 src/main/hudmsgcallback.cpp
+hudGetFadeIconPos__Fii                        src/main/hudmsgcallback.cpp
+msgHudPlayerExit__Fv                          src/main/hudmsgcallback.cpp
+hudAssignQuickSpell__Fiii                     src/main/hudmsgcallback.cpp
+hudFinishGold__Fv                             src/main/hudmsgcallback.cpp
+runGold__Fv                                   src/main/hudmsgcallback.cpp
+HUDInit__Fv                                   src/main/hudmsgcallback.cpp
 hudSetInfoMessage__FPUsiic                    src/main/hudmsgcallback.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp

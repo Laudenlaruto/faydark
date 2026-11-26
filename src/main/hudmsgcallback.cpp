@@ -2,6 +2,7 @@
 #include "netlobby.h"
 #include "inventory.h"
 #include "mcconfig.h"
+#include "hud.h"
 
 int netSendMessage(int handle, unsigned char *buf, int len);
 int netPlayerIsLocal(int p);
@@ -79,6 +80,135 @@ int hudGetRemappedButtonIcon(int p, int slot)
             return i + 0x7B;
     }
     return 0;
+}
+
+extern int frameNm;
+
+extern _texture *crystalTex[4];         // the coloured gem of each player
+extern float bustAlpha;
+extern char hudBustCovered;
+extern char hudNetWaiting;
+extern const char D_00484B80[];         // "HUD Run"
+extern const char D_0046A7F0[];         // "HUD Draw"
+extern const char D_00484B30[];         // "hud.lmp"
+extern const char D_0046A800[];         // "playerred.tex"
+extern const char D_0046A810[];         // "playergreen.tex"
+extern const char D_0046A820[];         // "playeryellow.tex"
+extern const char D_0046A838[];         // "playerblue.tex"
+void engineAddTask(void (*task)(), int priority, char *name, int flags);
+
+// Starts the HUD: its run and draw tasks, and the gem textures of the four players.
+void HUDInit(void)
+{
+    engineAddTask(HUDRunFrame, 0x32, (char *)D_00484B80, 0);
+    engineAddTask(HUDDrawFrame, 0x33, (char *)D_0046A7F0, 1);
+    crystalTex[0] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A800);
+    crystalTex[1] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A810);
+    crystalTex[2] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A820);
+    crystalTex[3] = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A838);
+    bustAlpha = 1.0f;
+    hudBustCovered = 0;
+    hudNetWaiting = 0;
+}
+
+// Pays the gold numbers that are still flying and everything still counting up, at once, and clears the gold effects.
+void hudFinishGold(void)
+{
+    for (int i = 0; i < 8; i++) {
+        if (goldNumber[i].amount) {
+            int amount = goldNumber[i].amount;
+            goldNumber[i].amount = 0;
+            player[(int)goldNumber[i].player].gold += amount;
+        }
+    }
+    for (int p = 0; p < 4; p++) {
+        if (countUp[p] > 0) {
+            int amount = countUp[p];
+            countUp[p] = 0;
+            player[p].gold += amount;
+        }
+    }
+    for (int p = 0; p < 4; p++) {
+        playerGettinIt[p] = 0;
+        goldAlpha[p] = 0;
+    }
+}
+
+// Moves the gold: a number that has flown for 43 frames is added to its player's counter-up, and every counter-up pays an
+// eighth of what is left into the player's gold each frame.
+void runGold(void)
+{
+    for (int i = 0; i < 8; i++) {
+        if (goldNumber[i].amount && (frameNm - goldNumber[i].frame) * 3 >= 0x80) {
+            countUp[(int)goldNumber[i].player] += goldNumber[i].amount;
+            goldNumber[i].amount = 0;
+        }
+    }
+    for (int p = 0; p < 4; p++) {
+        if (countUp[p] > 0) {
+            int step = (countUp[p] + 7) >> 3;
+            player[p].gold += step;
+            countUp[p] -= step;
+        }
+    }
+}
+
+extern int fadeTimer[4][7];             // per player: the countdowns of the fading HUD icons
+extern const char D_00484B38[];         // "fx.lmp"
+extern const char D_0046A948[];         // "menu_spell_assign.anm"
+void soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
+
+// How many fading icons of player `p` are showing besides icon `which` (icons 4-6 are not counted while the one they stand
+// beside, 1-3, is showing).
+int hudGetFadeIconPos(int p, int which)
+{
+    int count = 0;
+    for (int i = 0; i < 7; i++) {
+        if (fadeTimer[p][i] == 0)
+            continue;
+        if (i == 5 && fadeTimer[p][2])
+            continue;
+        if (i == 4 && fadeTimer[p][1])
+            continue;
+        if (i == 6 && fadeTimer[p][3])
+            continue;
+        if (which != i)
+            count++;
+    }
+    return count;
+}
+
+// Tells the other machines that the local player is leaving: the number of the first local player.
+void msgHudPlayerExit(void)
+{
+    unsigned char buf[0x190];
+    if (netNetworkMode && nmPlayers >= 2) {
+        unsigned char *w = buf;
+        int p = 0;
+        while (p < nmPlayers && !netPlayerIsLocal(p))
+            p++;
+        *w++ = 5;
+        *w++ = p;
+        netSendMessage(hudMsgHandle, buf, w - buf);
+    }
+}
+
+// Binds the quick-spell button `slot` (0 or 1) of player `p` to `spell`; when the other button already holds that spell the
+// two swap.
+void hudAssignQuickSpell(int p, int slot, int spell)
+{
+    PlayerGold *g = &player[p];
+    if (netPlayerIsLocal(p))
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A948), 0, 1.0f);
+    if (slot == 0) {
+        if (g->f5C1D == spell)
+            g->f5C1D = g->f5C1C;
+        g->f5C1C = spell;
+    } else {
+        if (g->f5C1C == spell)
+            g->f5C1C = g->f5C1D;
+        g->f5C1D = spell;
+    }
 }
 
 // Draws the black bars of the cutscene letter box, top and bottom.
