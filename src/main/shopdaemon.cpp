@@ -1300,14 +1300,119 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
 }
 #endif
 
+extern const char D_00467830[];         // "inventrybox%d.tex"
+extern const char D_00467848[];         // "inventryboxend.tex"
+extern int iRandState;
+extern int buySellVertSpacing;
+extern int drewBitmap[4];               // per player: the mouse is over an item's bitmap this frame
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+float isin(int angle);
+int inventoryCheckWieldingStatus(int p, item::description *d);
+
+#ifdef NONMATCHING
+// Draft, 123/473 aligned (0x764 vs 0x688; retail keeps the box size in a stack struct and divides with the mult1/madd pipeline,
+// and its compareToItem calls on the neighbours leave their results unused, as here). Draws the
+// bitmap of one item of the grid at row `row`, column `col`: the backdrop strips every third column of the odd rows, a frame
+// for the picked or worn item (green when it is worn, blue when it is wielded) and the item's picture, which glows while the
+// mouse is over it. An item that continues the one before it in the grid (the same item) draws nothing of its own.
+void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description *d, int col, int row, int inv)
+{
+    int owner = s->f34;
+    char *grid = (char *)(inv == 0 ? invGrid : shopGrid) + column * 0x23988 + s->f50 * 0xBDD8;
+    item::description *base = inv == 0 ? (item::description *)&player[owner].pages[s->f50]
+                                       : (item::description *)&shopList[s->f50];
+    struct {
+        int w;
+        int h;
+        int xoff;
+        _texture *pic;
+        int picW;
+        int picH;
+    } box = {0x20, 0x22, col << 5, 0, 0, 0};
+    if (d->entry) {
+        box.pic = (_texture *)item::getPic(player[owner].texIndex, d);
+        box.picH = box.pic->height;
+        box.picW = box.pic->width;
+        box.w = (box.picW / 0x20 + 1) * 0x20;
+        box.h = ((box.picH - 6) / box.h + 1) * box.h;
+    }
+    int x = s->f00 + box.xoff + 0xE;
+    int top = (int)(y - 24.0f);
+    int cell[4];
+    cell[0] = x + 1;
+    cell[1] = top;
+    cell[2] = x + 0x21;
+    cell[3] = top + 1;
+    shopClipGridCoordinates(&cell[0], &cell[1], &cell[2], &cell[3]);
+    item::description *at = (item::description *)(grid + col * 0x1518 + row * 72);
+    at->compareToItem(at - 1);
+    cell[0] = x + 0x20;
+    cell[1] = top;
+    cell[2] = x + 0x21;
+    cell[3] = buySellVertSpacing + top;
+    shopClipGridCoordinates(&cell[0], &cell[1], &cell[2], &cell[3]);
+    at->compareToItem((item::description *)(grid + (col + 1) * 0x1518 + row * 72));
+    cell[0] = x + 1;
+    cell[1] = top;
+    cell[2] = x + 0x21;
+    cell[3] = top + 1;
+    if (col % 3 == 0 && ((row - 1) & 1)) {
+        char name[0x20];
+        iRandState = (owner * 0x352927 + row * 0x3CC5B + col * 0x2EEC) * 0x19660D + 0x3C6EF35F;
+        sprintf(name, D_00467830, (int)(iRandState >> 16) % 3 + 1);
+        textureDrawSuperColor((_texture *)lumpFindResource((char *)D_00466C00, name), cell[0], cell[1], 0, 0x80808080, 0, 0x69,
+                              0x280, 0x200, 0, 0);
+        if (col == 6)
+            textureDrawSuperColor((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467848), cell[0] + 0x60, cell[1], 0,
+                                  0x80808080, 0, 0x69, 0x280, 0x200, 0, 0);
+    }
+    if (!d->entry)
+        return;
+    int first = 1;
+    if (row != 0)
+        first = !at->compareToItem(d);
+    if (col != 0 && at[-0x1518 / 0x48].compareToItem(d))
+        first = 0;
+    int glow = 0x80;
+    bool over = false;
+    int by = (int)(y - 31.0f);
+    int picX = s->f00 + (box.w / 2 - box.picW / 2) + box.xoff + 0xF;
+    int picY = (box.h - box.picH) / 2 + 6 + by;
+    cell[3] = s->f00 + box.xoff + 0x11;
+    cell[1] = s->f00 + box.w + box.xoff + 0xF;
+    cell[2] = by + 9;
+    cell[0] = by + 9 + box.h - 2;
+    shopClipGridCoordinates(&cell[3], &cell[2], &cell[1], &cell[0]);
+    if ((float)cell[3] <= s->f44 && s->f44 <= (float)(cell[1] + 2) && (float)(cell[2] - 4) <= s->f48 &&
+        s->f48 <= (float)(cell[0] - 2)) {
+        over = true;
+        drewBitmap[owner] = 1;
+        glow = (int)(isin(drawFrameNm << 10) * 32.0f + 140.0f);
+    }
+    item::description *slot = base + at->pad22;
+    unsigned int tint = glow | (glow << 8) | (glow << 16) | 0x80000000;
+    if (!itemEquipped(owner, slot)) {
+        int wielded = inventoryCheckWieldingStatus(owner, d);
+        if (!first)
+            return;
+        rectangleDraw(cell[3], cell[2], cell[1], cell[0], 1, wielded ? 0x20000080 : 0x20445558);
+    } else {
+        if (!first)
+            return;
+        rectangleDraw(cell[3], cell[2], cell[1], cell[0], 1, 0x20008000);
+    }
+    textureDrawSuperColor(box.pic, picX, picY, 5, tint, 0, 0x66, 0x280, 0x258, 0, 0);
+    if (over)
+        shopDrawItemBitmapGlow(box.pic, picX, picY);
+}
+#endif
+
 extern const char D_00467918[];         // "mousecursor.tex"
 extern const char D_00467928[];         // "mousecursor2.tex"
 extern const char D_00467940[];         // "inventoryunderbar.tex"
 extern const float D_004805CC;          // how much the fade under the grid grows per line
 extern const float D_004805D0;          // the lowest line of the grid that is drawn
-extern int iRandState;
 extern int localRandState;
-extern int buySellVertSpacing;
 void textureDrawFloat(_texture *t, float x, float y, int z, unsigned int color, float sx, float sy);
 void runStats(int column, int page);
 void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description *d, int col, int row, int inv);
