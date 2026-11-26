@@ -1033,14 +1033,147 @@ int hudRunYesNo(unsigned short *text, int width, int who, int x, int y)
 }
 #endif
 
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern const char D_00484B88[];         // "%c"
+void fontPrint(int x, int y, char *text, int color);
+void fontPrintu(int x, int y, unsigned short *text, int color);
+int MC_Busy(void);
+extern InventoryState quickSpellMenu[4];    // the quick spell menu of each player (as a screen)
+extern int spellButtonUp[4];            // the pad button each player scrolls the quick spells up with, and down
+extern int spellButtonDown[4];
+extern const char D_00484B48[];         // "%s"
+extern const char D_00484B90[];         // "_name"
+extern const char D_00484B98[];         // "?"
+extern const char D_0046A8E8[];         // "EmptySpellSlot"
+extern const char D_0046A980[];         // "butn_spell_scroll.anm"
+extern const char D_0046A998[];         // "RangedTag"
+extern const char D_0046A9A8[];         // "MeleeTag"
+extern const char D_0046A9B8[];         // "%c%c%c%c"
+extern "C" char *strcat(char *dst, const char *src);
+void updateCursor(int p, int rows, int cols, int cellH, int cellW, screenStruct *s, int sound);
+int hudGetButtonIcon(int button);
+
+#ifdef NONMATCHING
+// Draft, 262/459 aligned (0x720 vs 0x72c; `menuAlpha` is retail's static `a` of the function, the x tables are two const arrays
+// copied to the stack, retail's string buffer is 0x20 bytes). Draws player p's quick spell
+// menu: the three rows (the melee/ranged tag, then the two quick spells, with the buttons that cast them) under a highlight
+// whose alpha fades in while the menu is being used, scrolls the selected spell with the quick-spell step and draws a "?" while
+// the menu is not set up.
+void drawNewQuickSpellMenu(int p)
+{
+    static int menuAlpha[4];
+    const int x1[4] = {0, 0x237, 0x8F, 0x135};
+    const int x2[4] = {0, 0x13C, -1, 0xA2};
+    InventoryState *s = &quickSpellMenu[p];
+    PlayerGold *g = &player[p];
+    struct pad *pd = &((struct pad *)&pad)[p];
+    int baseX = x1[p];
+    int row = s->f18 - 1;
+    if (row < 0)
+        row = 0;
+    int moved = s->f14 == 0;
+    signed char *selected = (signed char *)&g->f5C1C;
+    if (!gameControlPaused && !DLG_Active() && gameCam->f34 == 1 && !gamePause && !engineTaskActive((char *)D_0046A768) &&
+        !MC_Busy()) {
+        if (s->f18 == 0)
+            ((Player *)g->creature)->playerNewQuickToggle(pd);
+        else
+            ((Player *)g->creature)->playerNewQuickSpellToggle(pd);
+        updateCursor(p, 0, 3, 0, 0x14, (screenStruct *)s, 0);
+    }
+    if (s->f14)
+        moved++;
+    if (moved == 2)
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A980), 0, 1.0f);
+    if (menuAlpha[p] > 0) {
+        int dx = p == 1 ? -0x5E : 0;
+        rectangleDraw(baseX + dx + 0x13, s->f24 + 0x4A, baseX + dx + 0x8C, s->f24 + 0x5C, 1, ((menuAlpha[p] / 2) << 24) | 0x808080);
+    }
+    int y0 = 0x46, y1 = 0x46, y2 = 0x46;
+    for (int i = 0; i < 3; i++) {
+        char text[0x20];
+        fontStart(smallFont, 3, (menuAlpha[p] << 24) | 0x323C3C, -1);
+        int slot = selected[row];
+        PlayerGold::SkillSlot *sk = &g->skillSlots[slot];
+        bool filled = sk->skill != -1;
+        char *key;
+        if (i > 0) {
+            if (!filled) {
+                key = (char *)D_0046A8E8;
+            } else {
+                sprintf(text, D_00484B48, sk->name);
+                strcat(text, D_00484B90);
+                key = text;
+            }
+        } else
+            key = (char *)(g->weaponSet ? D_0046A998 : D_0046A9A8);
+        unsigned short *label = textGetString(key);
+        if (p) {
+            int w = fontStringSizeu(defaultFont, textGetString(text), 1000000);
+            fontPrintu(x2[p] - w + 0xFC, y2, label, 1000000);
+        } else {
+            int w = fontStringSizeu(smallFont, textGetString(text), 1000000);
+            fontPrintu(0x32, y1, label, 1000000);
+            if (i > 0 && filled) {
+                PlayerGold::SkillSlot *k = &g->skillSlots[selected[row]];
+                if (k->kind == 4)
+                    sprintf(text, D_0046A9B8, hudGetButtonIcon(k->f50[0]), hudGetButtonIcon(k->f50[1]),
+                            hudGetButtonIcon(k->f50[2]), hudGetButtonIcon(k->f50[3]));
+                else
+                    sprintf(text, D_00484B88, 0x7B);
+                fontPrint(w + 0x34, y0, text, 100000);
+            }
+        }
+        fontEnd();
+        y0 += 0x15;
+        y1 += 0x15;
+        y2 += 0x15;
+    }
+    if (!gameControlPaused && !DLG_Active() && gameCam->f34 == 1 && !gamePause) {
+        int pressed = pd->pressed;
+        if ((pressed & spellButtonUp[p]) || (pressed & spellButtonDown[p]) || (pressed & 0x5000)) {
+            if (((float *)g->f5C00)[3] == 0.0f)
+                menuAlpha[p] = 0;
+            g->f5C00[4] = 4;
+            ((float *)g->f5C00)[3] = 300.0f;
+        }
+    }
+    int step = g->quickSpellStep;
+    if (step == -1 || step == 1) {
+        if (menuAlpha[p] == 0x80) {
+            if (step == -1) {
+                if (--selected[row] < 0)
+                    selected[row] = 0xE;
+            } else if (++selected[row] >= 0xF)
+                selected[row] = 0;
+            g->quickSpellStep = 0;
+            g->f5C00[2] += step;
+        }
+    } else
+        g->quickSpellStep = 0;
+    if (((float *)g->f5C00)[3] == 0.0f)
+        g->f5C00[4] = -1;
+    float t = ((float *)g->f5C00)[3];
+    menuAlpha[p] += g->f5C00[4] * 4;
+    ((float *)g->f5C00)[3] = t - 1.0f;
+    if (menuAlpha[p] > 0x80)
+        menuAlpha[p] = 0x80;
+    else if (menuAlpha[p] < 0)
+        menuAlpha[p] = 0;
+    if (g->f5C16 == 0) {
+        fontStart(smallFont, 6, (menuAlpha[p] << 24) | 0x404040, -1);
+        fontPrint(baseX + 0x14, 0x5B, (char *)D_00484B98, 100000);
+        fontEnd();
+    }
+}
+#endif
+
 extern const char D_0046AA28[];         // "bust.lmp"
 extern const char D_0046AA38[];         // "frame.tex"
 extern const char D_0046AA48[];         // "fieldmeter.tex"
 extern const char D_0046AA58[];         // "bar_yellow0%d.tex"
 extern const char D_0046AA70[];         // "fieldnumber.tex"
-void fontPrintu(int x, int y, unsigned short *text, int color);
 void fontPrintCentered(int x, int y, char *text, int color);
-extern "C" int sprintf(char *dst, const char *fmt, ...);
 extern const char D_00484B58[];         // "%d"
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
                            char flipV);
@@ -1116,14 +1249,12 @@ void drawBust(void)
 }
 #endif
 
-void fontPrint(int x, int y, char *text, int color);
 extern unsigned *glistp;
 extern int GLISTSIZE;
 extern unsigned long long *gstart;
 extern char particlesPaused;
 extern int gamePause;
 extern int gameControlPaused;
-extern const char D_00484B88[];         // "%c"
 extern const char D_0046A858[];         // "Affirmation"
 int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int c);
 void scriptActivatePostAction(void);
@@ -1218,7 +1349,6 @@ extern int playerGoldy[4];
 extern int playerGoldIconx[4];          // where each player's gold icon is
 extern const char D_00484B58[];         // "%d"
 extern const char D_0046A848[];         // "gold03.tex"
-extern "C" int sprintf(char *dst, const char *fmt, ...);
 void commaString(char *s);
 void fontColor(unsigned int color, int a, int b);
 int fontStringSize(Font *f, char *text, int arg);
