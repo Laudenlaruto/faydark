@@ -17,6 +17,8 @@ extern "C" int strcmp(const char *, const char *);
 
 struct skillStruct {            // an entry of the skill tables: the name of its description text comes first
     char name[0x20];
+    char pad20[8];
+    long long flags;            // 0x28: which bonus the entry gives (0x20 armour, 0x40 weight, ... 0x20000 slam damage)
 };
 
 extern const char D_00484A48[];         // "fx.lmp"
@@ -108,7 +110,82 @@ int playerGetSkillRank(int p, int skill);
 void playerSetSkillRank(int p, int skill, int rank);
 
 extern const char D_00484A30[];         // "%d"
+extern const char D_00468F10[];         // "OLD STYLE DESC NEEDED"
+extern const char D_00484A60[];         // " "
+extern const char D_00484A90[];         // "+1"
+extern const char D_00484A98[];         // "+%d"
+extern const char D_00484AA8[];         // "+3"
+extern const char D_00484AB0[];         // "+5"
 extern const char D_00484AC0[];         // "%d%%"
+extern const char D_00484AC8[];         // "1-%d"
+extern const char D_00468F28[], D_00484AA0[], D_00468F38[], D_00484AB8[], D_00468F48[], D_00468F58[], D_00468F68[],
+    D_00484AD0[], D_00468F80[];         // ArmorBonus, Pounds, HitPoints, Mana, ManaRegenRate, BindWoundStats, dualwield_rankdesc,
+                                        // Dmg, slam_rankdesc
+void ustrcat(unsigned short *dst, unsigned short *src);
+void ustrcat(unsigned short *dst, char *src);
+float playerGetSlamDamageAdd(int rank);
+
+#ifdef NONMATCHING
+// Draft, 178/221 aligned, 0x358 vs 0x374: the branches and their texts agree. Retail loads the key into a0 in each branch and
+// jumps to one shared `textGetString` + `ustrcat` block placed before the slam branch, sets a1 of `ustrcat(out, " ")` before a0
+// (ours the other way round), and ends the dual-wield branch with a jump to the common epilogue.
+// Writes into `out` what rank `rank` of a skill-tree entry gives, from the bonus its flags name (a number, then the
+// name of what it raises; the dual-wield and slam entries are texts with the number in them).
+void describeLevel(unsigned short *out, skillStruct *skill, int rank, int unused)
+{
+    char buf[0x200];
+    char *key;
+    ustrcpy(out, (char *)D_00468F10);
+    long long f = skill->flags;
+    if (f & 0x20) {
+        sprintf(buf, D_00484A90);
+        ustrcpy(out, buf);
+        ustrcat(out, (char *)D_00484A60);
+        key = (char *)D_00468F28;
+    } else if (f & 0x40) {
+        sprintf(buf, D_00484A98, rank * 15);
+        ustrcpy(out, buf);
+        ustrcat(out, (char *)D_00484A60);
+        key = (char *)D_00484AA0;
+    } else if (f & 0x80) {
+        sprintf(buf, D_00484AA8);
+        ustrcpy(out, buf);
+        ustrcat(out, (char *)D_00484A60);
+        key = (char *)D_00468F38;
+    } else if (f & 0x100) {
+        sprintf(buf, D_00484AB0);
+        ustrcpy(out, buf);
+        ustrcat(out, (char *)D_00484A60);
+        key = (char *)D_00484AB8;
+    } else if (f & 0x200) {
+        sprintf(buf, D_00484AC0, rank * 15 + 120);
+        ustrcpy(out, buf);
+        ustrcat(out, (char *)D_00484A60);
+        key = (char *)D_00468F48;
+    } else if (f & 0x10) {
+        sprintf(buf, D_00484AC0, rank * 10 + 110);
+        ustrcpy(out, buf);
+        key = (char *)D_00468F58;
+    } else if (f & 0x40000) {
+        usprintf(out, textGetString((char *)D_00468F68), (float)(rank * 2 + 60), 0, 0, 0, 0, 0, 0, 0);
+        return;
+    } else if (f & 0x8000) {
+        sprintf(buf, D_00484AC8, (int)powf((float)(rank * 5), 1.1f) + 5);
+        ustrcpy(out, buf);
+        ustrcat(out, (char *)D_00484A60);
+        key = (char *)D_00484AD0;
+    } else if (f & 0x20000) {
+        unsigned short *text = textGetString((char *)D_00468F80);
+        int pct = playerGetSlamDamageAdd(rank) * 100.0f >= 0 ? (int)(playerGetSlamDamageAdd(rank) * 100.0f + 0.5f)
+                                                              : (int)(playerGetSlamDamageAdd(rank) * 100.0f - 0.5f);
+        usprintf(out, text, (float)pct, 0, 0, 0, 0, 0, 0, 0);
+        return;
+    } else {
+        return;
+    }
+    ustrcat(out, textGetString(key));
+}
+#endif
 extern const char D_00468FA0[], D_00468FB0[], D_00468FC0[], D_00468FD0[], D_00468FE8[], D_00469000[];
                                         // the heading and the five resistance names of the stats screen
 extern "C" int sprintf(char *dst, const char *fmt, ...);
