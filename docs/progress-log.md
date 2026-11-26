@@ -2,6 +2,34 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-26 (20:28 run): Player, inventoryLoad, ShopDaemon, hudMsgCallback, runFrontEnd, drawCharacterCallBack: 1 match, 14 drafts
+- Start: build matched; all 39 n8n candidates already integrated; no upstream manifest entries for these units; the permuter farm's
+  `improved-clean` results for Player (`cacheEquipment`, `doSlamEffect`, `preCacheArmor`, `playerRecomputeAbilityModifiers`) are
+  dummy-variable rewrites, not applied. Total now 3819 matched functions, 24.14% of the code bytes.
+- **Matched:** `gameBoot` (drawCharacterCallBack): `static Camera c; gameCam = &c; gameInitSkillRamps(); gameNetReplicateQuestItems = 0;`
+  (needed `Camera();` declared in net.h; the static and its guard take their retail names by themselves).
+- **New drafts (every todo function of the units below was drafted; each unit is `partial` or still `wip` for the reason given):**
+  `inventoryDrawPlayer` 283/435, `shopInventoryGridDraw` 263/457, `shopDrawItemBitmap` 123/473 (ShopDaemon, only the inline
+  `commaString` draft is left `todo`), `hudGivePlayerGold` 45/210, `helpfulMessagesDraw` 145/240, `drawGold` 150/287,
+  `hudRunYesNo` 288/337 same size, `drawBust` 323/351, `helpMessageFrame` 314/344 same size, `drawNewQuickSpellMenu` 262/459
+  (hudMsgCallback, now `partial`), `setSRSInfo` 97/195 (runFrontEnd, now `partial`), `gameBuildCollisionPlanes` 9/77,
+  `gameRadialDamage` 103/152, `gameInit` 141/181 same size (drawCharacterCallBack, still `wip`: `loadPlayerLumps` and
+  `gameMaybeSaveConfig` are todo).
+- Near misses worth the farm: `gameInit` (the induction pointer of the per-player button copy sits at the first-read field in
+  retail: weaponToggle, with offsets -0x20..0), `hudRunYesNo` (rasolve ran out of its 5 minutes: retail has font/brightness/state
+  addresses in s1/s2/s0, ours s0/s1/s2, and recomputes `buttonY - 0x20`), `helpMessageFrame` (retail stores the 1 of
+  `particlesPaused = 1; gamePause = 1` from one register), `drawBust` (the fade clamp's copy sits in the branch delay slot).
+- `inventoryUnpack`: store order now 59/72 (was 58). `dropItem`: the quantity update as `n = 1; if (...) n = min(q, 20)` stays the
+  closest (261/266); an if/else or `n = 20; if (q < 20) n = q` give 260-261 and a different branch shape. `inventoryLoad`: the grid
+  clear with a pointer stepped by 6075 cells matches retail's k loop but turns `t * 18225` into an induction variable (85/107
+  instead of 94/109), so the index form stays.
+- **Header fragility, again:** adding a field *or only a method declaration* to `Player` (net.h/player.h) breaks
+  `playerNewQuickSpellToggle` (a function matched by luck): `drawAttachments` and `playerDrawWeaponEffects` are called through their
+  mangled symbols (`extern "C"`) in the `inventoryDrawPlayer` draft instead. `hud.h` is included by netlobby.h, so its
+  `GoldNumber` padding is read through casts in the `hudGivePlayerGold` / `drawGold` drafts.
+- Tooling: the permuter fails on `hudmsgcallback.cpp`, `drawcharactercallback.cpp` and `inventoryload.cpp` ("Non-typedef 'pad'
+  previously declared as typedef"), so the near misses above can only be hand-tuned here.
+
 ## 2026-11-26 (19:40 run): Player unit, 0 new matches, `cacheEquipment` draft 90 -> 129/134
 - Start: build matched; all n8n candidates already integrated (checked every name in build/candidates/matched); the upstream
   manifest had nothing for Player; the previous run's leftover patch only held a NONMATCHING `gameRadialDamage` draft.
