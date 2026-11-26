@@ -3791,3 +3791,5 @@ frontEndCleanUp__Fi                           src/main/runfrontend.cpp
 startNetLaunch__Fv                            src/main/runfrontend.cpp
 frontEndStartInNetMenu__Fv                    src/main/runfrontend.cpp
 frontendInitControllerConfig__Fi              src/main/runfrontend.cpp
+launchPlayerSelect__Fv                        src/main/runfrontend.cpp
+frontEndInit__Fi                              src/main/runfrontend.cpp
