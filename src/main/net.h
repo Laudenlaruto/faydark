@@ -279,6 +279,8 @@ public:
     void Pop();
     void SetMode(int mode);
     void SetCutWasActive();
+    void ChangeNetCam(int toggle);
+    int GetTargetNum();         // the player the camera is following
 };
 
 typedef void (*NetHandler)(unsigned char *, int);

@@ -25,7 +25,7 @@ extern const char D_00484A48[];         // "fx.lmp"
 extern const char D_00468EE0[];         // "menu_lvlup.anm"
 extern const char D_00468EF0[];         // "LevelUpMessage"
 extern int experienceTable[];           // the experience each level starts at
-void soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
+int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
 extern const char D_00468C80[];         // "inventry.lmp"
 extern int statsDrawDelay;              // frames to wait before the stats screen is first drawn

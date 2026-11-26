@@ -508,7 +508,7 @@ int worldPerturbWater(_worldHeader *w, Point3 at, float radius, float strength);
 int worldCheckForWater(_worldHeader *w, Point3 at, float radius, float *depth);
 int objectMoveWithWorldCollision(Point3 *pos, Point3 delta, float radius, int mode, Point3 *hit);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
-void soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);
+int soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);     // returns the sequence's id
 void *lumpFindResource(char *lump, char *name);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 void animSetToEndFullyBlended(AnimationState *a);

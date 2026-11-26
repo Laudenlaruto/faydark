@@ -346,7 +346,7 @@ extern int nmPlayersAlive;
 extern int playersAlive[4];
 int gameCheckNoSaveZone(void);
 struct AnimationHeader;
-void soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
+int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void *lumpFindResource(char *lump, char *name);
 
 #ifdef NONMATCHING

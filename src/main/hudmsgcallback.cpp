@@ -1,4 +1,5 @@
 // Unit main/hudMsgCallback: the HUD (messages, gold, quick-spell menus, compass, bust, fades).
+#include "pad.h"
 #include "netlobby.h"
 #include "inventory.h"
 #include "mcconfig.h"
@@ -134,6 +135,44 @@ void hudFinishGold(void)
     }
 }
 
+extern int controlPaused;               // frames the pad is dead for after a message opens
+extern unsigned short *title;           // the help window's texts
+extern unsigned short *body;
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+extern const char D_00484B38[];         // "fx.lmp"
+extern const char D_0046A628[];         // "butn_message.anm"
+int soundMakeSequenceUnpausable(int seq);
+
+// Opens the help window with a title and a body text for player `p` (everyone when -1): in a network game only when a local
+// player is alive to answer, and that player is told to stay busy. A sound plays.
+void hudAddHelpMessage(int p, unsigned short *titleText, unsigned short *bodyText)
+{
+    int show = 0;
+    if (p == -1 || netPlayerIsLocal(p)) {
+        if (netNetworkMode) {
+            for (int i = 0; i < nmPlayersAlive; i++) {
+                if (netPlayerIsLocal(playersAlive[i])) {
+                    msgHudSetPlayerBusy(playersAlive[i], 1);
+                    show = 1;
+                    break;
+                }
+            }
+        } else {
+            show = 1;
+        }
+        if (show) {
+            soundMakeSequenceUnpausable(
+                soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A628), 0, 1.0f));
+            coreInterfaceFlare(0);
+            helpMessageOn = 1;
+            title = titleText;
+            body = bodyText;
+            controlPaused = 0x5A;
+        }
+    }
+}
+
 // Moves the gold: a number that has flown for 43 frames is added to its player's counter-up, and every counter-up pays an
 // eighth of what is left into the player's gold each frame.
 void runGold(void)
@@ -154,9 +193,7 @@ void runGold(void)
 }
 
 extern int fadeTimer[4][7];             // per player: the countdowns of the fading HUD icons
-extern const char D_00484B38[];         // "fx.lmp"
 extern const char D_0046A948[];         // "menu_spell_assign.anm"
-void soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 
 // How many fading icons of player `p` are showing besides icon `which` (icons 4-6 are not counted while the one they stand
 // beside, 1-3, is showing).
@@ -208,6 +245,64 @@ void hudAssignQuickSpell(int p, int slot, int spell)
         if (g->f5C1C == spell)
             g->f5C1C = g->f5C1D;
         g->f5C1D = spell;
+    }
+}
+
+extern struct pad netLocalPad[4];
+extern int padAcceptButton;
+extern short gameDeathTimerSingle[4];   // frames until a dead player's respawn
+extern char cutMode;
+extern const char D_0046AA80[];         // "netCamToggle"
+int DLG_Active(void);
+int playerGetMarkerColor(int p, int alpha);
+
+// While every local player is dead, the camera follows another player: draws that player's name and, when there is a choice,
+// a hint for the accept button that picks the next one.
+void doNetCamToggle(void)
+{
+    unsigned short text[0x80];
+    if (netNetworkMode) {
+        int p = 0;
+        while (p < nmPlayers && !netPlayerIsLocal(p))
+            p++;
+        if (player[p].hp == 0.0f && (!player[p].creature || gameDeathTimerSingle[p] == 0)) {
+            if (nmPlayersAlive) {
+                gameCam->ChangeNetCam(0);
+                if (!DLG_Active() && !cutMode) {
+                    if (netLocalPad[p].pressed & padAcceptButton)
+                        gameCam->ChangeNetCam(1);
+                    fontStart(defaultFont, 6, playerGetMarkerColor(gameCam->GetTargetNum(), 0x80), -1);
+                    fontPrintCentered(0x140, 0x160, player[gameCam->GetTargetNum()].name, 10000);
+                    if (nmPlayersAlive >= 2) {
+                        fontColor(0x804D4D4D, -1, 0);
+                        usprintf(text, textGetString((char *)D_0046AA80), (float)padAcceptButtonFontChar, 0, 0, 0, 0, 0, 0, 0);
+                        fontPrintCenteredu(0x140, 0x174, text, 1000000);
+                    }
+                    fontEnd();
+                }
+            }
+        }
+    }
+}
+
+extern "C" float powf(float, float);
+
+// Draws a filled rectangle with rounded sides: one row at a time, each row pulled in from both sides by a power of how far it
+// is from the middle (0 at the middle, 12.35 at the top and bottom).
+void hudSmoothRectangle(int x1, int y1, int x2, int y2, int color, int flags)
+{
+    int width = x2 - x1;
+    int height = y2 - y1;
+    int half = height / 2;
+    for (int i = 0; i < height; i++) {
+        float t = (float)(i - half) / (float)half;
+        if (t < -1.0f)
+            t = -1.0f;
+        if (t > 1.0f)
+            t = 1.0f;
+        int d = (int)(powf(fabsf(t), 3.358858824f) * 12.34985352f);
+        int inner = width - d * 2;
+        rectangleDraw(x1 + d, y1 + i, x1 + d + inner, y1 + i + 1, color, flags);
     }
 }
 

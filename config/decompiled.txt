@@ -3773,6 +3773,9 @@ hudAssignQuickSpell__Fiii                     src/main/hudmsgcallback.cpp
 hudFinishGold__Fv                             src/main/hudmsgcallback.cpp
 runGold__Fv                                   src/main/hudmsgcallback.cpp
 HUDInit__Fv                                   src/main/hudmsgcallback.cpp
+hudAddHelpMessage__FiPUsT1                    src/main/hudmsgcallback.cpp
+hudSmoothRectangle__Fiiiiii                   src/main/hudmsgcallback.cpp
+doNetCamToggle__Fv                            src/main/hudmsgcallback.cpp
 hudSetInfoMessage__FPUsiic                    src/main/hudmsgcallback.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp

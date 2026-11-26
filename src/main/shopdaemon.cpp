@@ -396,7 +396,7 @@ extern const char D_00484930[];         // "fx.lmp"
 extern const char D_00466C48[];         // "game_butn_tab.anm"
 extern const char D_00466C60[];         // "menu_shop_tab.anm"
 extern int shopRunning;
-void soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);
+int soundPlaySequence(struct AnimationHeader *h, GameObject *at, float volume);
 
 extern const char D_00466C30[];         // "game_butn_browse.anm"
 int getMoveDir(int p, int rows, int cols, screenStruct *s);
