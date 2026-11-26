@@ -272,9 +272,9 @@ void playerAllocateArmorCache(int p, int race)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 90/134 aligned, same size: the logic and layout agree; retail keeps `c` in s0 and the texture pointer in s1 (shared
-// with `loading`), we have them swapped (rasolve: 123/134 by allocating `c` first; swapping the two stores to *model / *tex
-// does not do it), and the weapon/equipment cdLoadAsync branches are laid out differently.
+// Draft, 129/134 aligned, same size (permuter farm step: the modelOffset store after the if/else, `loaded = 0` before
+// `loading = 0`). What is left: retail recomputes `e[0].offset << 11` in each cdLoadAsync branch (we share one shift before the
+// branch) and loads e[1] before e[0].
 // Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
 // from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived.
 void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
@@ -299,8 +299,8 @@ void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **
             cacheLoadDelayTime = drawFrameNm;
             cacheLoadCache = c;
             strcpy(cacheLoadName, name);
-            c->loading = 0;
             c->loaded = 0;
+            c->loading = 0;
         } else
             c->retryDelay = 600;
     } else {
@@ -317,12 +317,11 @@ void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **
             int size = modelOffset + (e[1].size << 11);
             if (loading->isWeapon) {
                 cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
-                loading->modelOffset = modelOffset;
             } else {
                 cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size,
                             e[0].offset << 11);
-                loading->modelOffset = modelOffset;
             }
+            loading->modelOffset = modelOffset;
         } else {
             if (!cacheCdDone)
                 return;
