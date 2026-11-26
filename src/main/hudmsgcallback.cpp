@@ -589,12 +589,10 @@ void hudShowMsg(unsigned short *title, unsigned short *body, unsigned short *foo
 void givePlayerFeat(long long feat, int p, int slot);
 int playerGetSkillRank(int p, int skill);
 
-#ifdef NONMATCHING
-// Draft, 121/154 identical (132 aligned), same size: retail keeps the other slot in s0 and the "newstyle" literal in s1 (ours the
-// reverse) and does not share the address of `skills` between its two uses (it folds the %lo into the loads, ours adds it first).
-// rasolve: exact if one compiler temporary were allocated first (allocation only; no plain code found for it).
-// The slot is read as `unsigned short` (retail's lhu + sll/sra test). Puts `spell` into slot `slot` of the spell book of player `p`: a skill (`kind` 1) or a feat. The
-// spell already sitting in another slot of the first eight moves to the slot being left (given again as skill or feat).
+// Puts `spell` into slot `slot` of the spell book of player `p`: a skill (`kind` 1) or a feat. The spell already sitting in
+// another slot of the first eight moves to the slot being left (given again as skill or feat). The slot's skill is read as
+// `unsigned short` (retail's lhu + sll/sra test), and `old` is declared before `other`: that order gives retail's allocation
+// (rasolve had said it was allocation only).
 void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
 {
     PlayerGold::SkillSlot *dst = &player[p].skillSlots[slot];
@@ -609,8 +607,8 @@ void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
         }
     }
     if (found != -1) {
-        PlayerGold::SkillSlot *other = &player[p].skillSlots[found];
         unsigned short old = dst->skill;
+        PlayerGold::SkillSlot *other = &player[p].skillSlots[found];
         other->feat = -1;
         other->skill = old;
         if ((short)old != -1) {
@@ -636,7 +634,6 @@ void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
     if (netPlayerIsLocal(p))
         soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A948), 0, 1.0f);
 }
-#endif
 
 #include "gameobject.h"
 extern const char D_0046A590[];         // "MSG RECV:  Set player %d to busy=%d, countdown=%d\n"
