@@ -3,7 +3,21 @@
 
 #include "animationstate.h"
 
-extern void *curDlg;
+struct DlgOption {              // an answer of the dialog (0x54 bytes): the name of the script that tells whether it is offered
+    char script[0x54];
+};
+
+struct DlgPacket {              // a line of the dialog (0x448 bytes)
+    char pad00[0x21];
+    char text[0x10];            // 0x21: the key of the line's text
+    char sound[0x23];           // 0x31: the name of the voice and the animation of the line
+    int optionCount;            // 0x54
+    char pad58[0x68 - 0x58];
+    DlgOption options[1];       // 0x68
+    char padBC[0x448 - 0xBC];
+};
+
+extern DlgPacket *curDlg;
 extern Creature *dialogCreature;
 
 void *DLG_GetDialogCreature()
@@ -19,11 +33,6 @@ struct DlgAnim {                // the two animations of the dialog box (0x10 by
     int loading;                // 0x04: 1 while there is an animation file to load
     int size;                   // 0x08: its size
     int soundSize;              // 0x0C: the size of the voice stream
-};
-
-struct DlgPacket {
-    char pad00[0x31];
-    char sound[1];              // 0x31: the name of the voice and the animation of the line
 };
 
 struct SoundDialog {            // an entry of the dialog sound table
@@ -230,6 +239,106 @@ void runAnimation(void)
         for (int i = 0; i < anim->count; i++)
             anim->slots[i].f18 += correction;
     }
+}
+#endif
+
+struct Font;
+extern Font *mediumFont;
+extern DlgPacket *dlgArrayPtr;
+extern DlgPacket *curDlgStart;
+extern float cursorTween;
+extern int letterAtATime;
+extern int textPageDone;
+extern int textBodyChars;
+extern int cancelStreamWait;
+extern int showOptions;
+extern int showMore;
+extern int optionIndex;
+extern int nextIndex;
+extern int scrollY;
+extern int scrollTarget;
+extern int lastYAnchor;
+extern int textBodyLen;
+extern int optionCount;
+extern int scrollEnd;
+extern unsigned short textBody[];
+extern int optTbl[];
+extern int optionLinePos[];
+extern const char D_00485040[];         // ""
+extern "C" int strcmp(const char *a, const char *b);
+void soundResetStream(int stream);
+void animAdd(AnimationState *a, AnimationHeader *h, int mode);
+unsigned short *textGetString(char *name);
+int scriptStart(char *name);
+void fontStart(Font *font, int a, unsigned int color, int b);
+void fontEnd(void);
+int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int c);
+
+#ifdef NONMATCHING
+// Draft, 158/180 identical (169 aligned), same size: only the prologue differs (retail holds n in a2, the packet in a1 and -1 in
+// v1; ours n in a1, the packet in v1 and -1 in a2, so the first stores come out in another order; rasolve: allocating `n` last
+// gives 173/180, no plain code found for it). Starts the line `n` of the dialog: resets the scrolling and text state, puts the dialog creature
+// back to its idle animation, copies the text of the line (`^` is a line break) and counts the answers whose script allows
+// them; the printed height of the text sets how far the box can scroll.
+void startPacket(int n)
+{
+    cursorTween = 1.0f;
+    realDlgPos = -1;
+    curDlgStart = &dlgArrayPtr[n];
+    letterAtATime = 1;
+    textPageDone = 0;
+    textBodyChars = 0;
+    cancelStreamWait = 0;
+    showOptions = 0;
+    showMore = 0;
+    optionIndex = 0;
+    nextIndex = 0;
+    scrollY = 0;
+    scrollTarget = 0;
+    lastYAnchor = 0;
+    dlgPos = n;
+    curDlg = curDlgStart;
+    waitForSound = 0;
+    soundResetStream(1);
+    if (dialogCreature) {
+        if (dialogCreature->animation.count >= 2)
+            dialogCreature->animation.count = 1;
+        if ((void *)dialogCreature->animation.slots[0].anim != (void *)dialogIdleAnimation) {
+            dialogCreature->animation.count = 0;
+            animAdd(&dialogCreature->animation, dialogIdleAnimation, 1);
+        }
+    }
+    unsigned short *src = textGetString(curDlg->text);
+    textBodyLen = 2;
+    textBody[1] = 0x20;
+    textBody[0] = 0x20;
+    for (; *src; src++) {
+        if (*src == 0x5E)
+            textBody[textBodyLen++] = 0xA;
+        else
+            textBody[textBodyLen++] = *src;
+    }
+    textBody[textBodyLen] = 0;
+    playSoundForDlg(curDlgStart);
+    optionCount = 0;
+    int i;
+    for (i = 0; i < curDlg->optionCount; i++) {
+        int offered = strcmp(D_00485040, curDlg->options[i].script) ? scriptStart(curDlg->options[i].script) : 1;
+        if (offered) {
+            optTbl[optionCount] = i;
+            optionCount++;
+        }
+    }
+    fontStart(mediumFont, 1, 0x80323C3C, -1);
+    int textHeight = fontPrintWrapu(0x38, 0, textBody, 0x20C, 0, 0, 0x12);
+    int optionsHeight = 0;
+    for (i = 0; i < optionCount; i++) {
+        optionLinePos[i] = 0x1A0 - (optionCount - i) * 0x12;
+        optionsHeight += 0x12;
+    }
+    fontEnd();
+    int end = textHeight + optionsHeight - 0x5A;
+    scrollEnd = end < 0 ? 0 : end;
 }
 #endif
 
