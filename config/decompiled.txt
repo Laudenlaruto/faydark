@@ -3776,6 +3776,7 @@ HUDInit__Fv                                   src/main/hudmsgcallback.cpp
 hudAddHelpMessage__FiPUsT1                    src/main/hudmsgcallback.cpp
 hudSmoothRectangle__Fiiiiii                   src/main/hudmsgcallback.cpp
 doNetCamToggle__Fv                            src/main/hudmsgcallback.cpp
+DLG_Init__Fv                                  src/main/playsoundfordlg.cpp
 hudSetInfoMessage__FPUsiic                    src/main/hudmsgcallback.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp

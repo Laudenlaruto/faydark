@@ -432,6 +432,29 @@ void hudShowCompass(Point3 where, unsigned short *title)
 }
 #endif
 
+extern char drawBustOn;
+extern char drawBustTexName[];
+extern unsigned short drawBustTitle[];
+extern int drawBustCur;
+extern int drawBustMax;
+extern "C" char *strcpy(char *dst, const char *src);
+
+#ifdef NONMATCHING
+// Draft, 39/43 aligned, same size: the same camera-mode `xori` difference as hudShowCompass (`!(f34 ^ 1)` is folded back into
+// `== 1` by the compiler, so retail's form is something else).
+// Puts a character's bust on screen for a few frames: its picture, its name and a counter (`cur` of `max`).
+void hudShowBust(char *tex, unsigned short *name, int cur, int max)
+{
+    if (!hudNoDraw && !interfaceOn && gameCam->f34 == 1 && !coreLoadingScreenRunning && !gameNoDraw) {
+        drawBustOn = 5;
+        strcpy(drawBustTexName, tex);
+        ustrcpy(drawBustTitle, name);
+        drawBustCur = cur;
+        drawBustMax = max;
+    }
+}
+#endif
+
 // Shows `text` at the bottom of the screen for `frames` frames, to player `p` (everyone when -1); `always` shows it even while
 // an interface screen is open.
 void hudSetInfoMessage(unsigned short *text, int frames, int p, char always)
