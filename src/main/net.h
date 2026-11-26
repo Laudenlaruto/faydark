@@ -94,7 +94,8 @@ struct PlayerGold {
         float weight;           // 0x134: carried weight
         float maxWeight;        // 0x138: what can be carried
     } carry;
-    char pad13C[0x148 - 0x13C];
+    char pad13C[0x140 - 0x13C];
+    long long learnedFeats;     // 0x140: the feats whose one-off bonus was given (givePlayerFeat)
     struct InventoryPage {      // 0x1208 bytes each: the items, then how many are in use
         InvSlot slots[64];
         int used;
@@ -124,12 +125,21 @@ struct PlayerGold {
     struct SkillSlot {          // 0x68 bytes each: a special attack the player has learned (and the timers() view of the same table)
         char name[0x20];        // 0x00: "newstyle"
         short skill;            // 0x20: index into skills[], -1 = free
-        char pad22[2];
+        short f22;              // 0x22
         char active;            // 0x24
         unsigned char kind;     // 0x25: the low byte of the skill's f08
-        char pad26[2];
-        long long f28;
-        char pad30[0x68 - 0x30];
+        short f26;              // 0x26
+        short f28;              // 0x28
+        char pad2A[2];
+        float f2C;              // 0x2C
+        short f30[4];           // 0x30
+        short f38[4];           // 0x38
+        float f40;              // 0x40
+        char pad44[4];
+        long long feat;         // 0x48: the feat that gives the slot (the rows of givePlayerFeat's table)
+        int f50[4];             // 0x50
+        int f60;                // 0x60
+        char pad64[4];
     } skillSlots[15];           // 0x55D8
     struct Timer {              // 0x68 bytes each, 15 of them from 0x55F0 (the last overlaps the fields that follow)
         char pad00[8];

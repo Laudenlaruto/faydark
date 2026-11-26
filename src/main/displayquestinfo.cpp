@@ -125,6 +125,72 @@ void ustrcat(unsigned short *dst, unsigned short *src);
 void ustrcat(unsigned short *dst, char *src);
 float playerGetSlamDamageAdd(int rank);
 
+extern PlayerGold::SkillSlot spellTable[] asm("spellTable.1065");     // the special attacks and feats' bonuses, ended by "END"
+
+#ifdef NONMATCHING
+// Draft, 68/247 aligned, 0x33c vs 0x3e4 (ours is 0xa8 smaller): retail keeps the player's address and `p` in registers across
+// the whole table walk and rebuilds the slot address inside the loop, copies the row field by field with the table rows read
+// through `row + 0x20`, and ends every path through one `ld`/`or`/`sd` of the learned-feats mask. The table (retail's
+// `spellTable.1065`, rows of 0x68 bytes in the player's slot layout) is declared with its asm name because it has no C++ one.
+// Gives player `p` the feat `feat` (a bit of the feat flags): finds a free slot of the player's list unless `slot` names
+// one, copies the feat's row of the table into it, and gives the one-off bonus of the weight (0x40), health (0x80) and energy
+// (0x100) feats.
+void givePlayerFeat(long long feat, int p, int slot)
+{
+    PlayerGold *g = &player[p];
+    if (slot == -1) {
+        for (int i = 0; i < 15; i++) {
+            if (!(g->learnedFeats & feat) && g->skillSlots[i].skill == -1) {
+                slot = i;
+                break;
+            }
+        }
+    }
+    if (slot == -1)
+        return;
+    PlayerGold::SkillSlot *s = &player[p].skillSlots[slot];
+    for (int i = 0; strcmp(spellTable[i].name, "END") != 0; i++) {
+        PlayerGold::SkillSlot *row = &spellTable[i];
+        if (row->feat != feat)
+            continue;
+        if (row->skill != 0x1D) {
+            strcpy(s->name, row->name);
+            s->skill = row->skill;
+            s->f22 = row->f22;
+            s->active = row->active;
+            s->kind = row->kind;
+            s->f26 = row->f26;
+            s->f28 = row->f28;
+            s->f2C = row->f2C;
+            for (int j = 0; j < 4; j++)
+                s->f30[j] = row->f30[j];
+            for (int j = 0; j < 4; j++)
+                s->f38[j] = row->f38[j];
+            s->f40 = row->f40;
+            s->feat = row->feat;
+            for (int j = 0; j < 4; j++)
+                s->f50[j] = row->f50[j];
+            s->f60 = row->f60;
+        }
+        if (feat == 0x40) {
+            player[p].carry.maxWeight += 15.0f;
+        } else if (feat == 0x80) {
+            g->hpv.maxHp += 3.0f;
+            g->hp += 3.0f;
+            if (g->hpv.maxHp < g->hp)
+                g->hp = g->hpv.maxHp;
+        } else if (feat == 0x100) {
+            player[p].energy.max += 5.0f;
+            player[p].energy.current += 5.0f;
+            if (g->energy.max < g->energy.current)
+                g->energy.current = g->energy.max;
+        }
+        g->learnedFeats |= feat;
+        return;
+    }
+}
+#endif
+
 extern const char D_00468F90[];         // "NextLevel"
 extern const char D_00484AD8[];         // "+15"
 extern const char D_00484A70[];         // "%d-%d"
