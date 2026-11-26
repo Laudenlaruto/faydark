@@ -1001,6 +1001,48 @@ void specialSoundHandler(int who, Point3 pos)
         gameFootstepSound(pos, 0, 0, 0);
 }
 
+#ifdef NONMATCHING
+// Draft, 103/152 aligned (same frame, 0x25c vs 0x268: the registers of the arguments are held in another order and the loop
+// reloads the list through a pointer in retail). Hurts everything within `radius` of `center` (a box search, then a cheap octagon distance
+// dx + dy - min(dx, dy) / 3 less the object's own radius): the damage is `damage` out to `inner` and falls off to nothing at
+// `radius` (never below `minDamage`, never above `damage`); `hurtKind` is passed on, bit 27 of it restricts the hurt to the
+// players' friends (creatures whose +0xAC is 0x10) and `ignoreMask` is a set of object flags that are spared.
+void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, float radius, int hurtKind, int minDamage,
+                      int ignoreMask)
+{
+    GameObject *found[0x80];
+    Point3 lo(center.x - radius, center.y - radius, center.z - radius);
+    Point3 hi(center.x + radius, center.y + radius, center.z + radius);
+    objectFindInBox(lo, hi, found, 0x80);
+    float scale = 100.0f;
+    float span = radius - inner;
+    if (span > 1.0f)
+        scale = (float)damage / span;
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (o->flags & 0x20) {
+            if ((hurtKind & 0x8000000) && *((char *)o + 0xAC) != 0x10)
+                continue;
+        } else if (hurtKind & 0x8000000)
+            continue;
+        if (o == src || (o->flags & ignoreMask))
+            continue;
+        float dx = fabsf(o->pos.x - center.x);
+        float dy = fabsf(o->pos.y - center.y);
+        float lesser = dx < dy ? dx : dy;
+        float dist = dx + dy - lesser * 0.333f - o->radius;
+        if (radius <= dist)
+            continue;
+        float hurt = (radius - dist) * scale;
+        if (hurt < (float)minDamage)
+            hurt = (float)minDamage;
+        if (hurt > (float)damage)
+            hurt = (float)damage;
+        o->msg_hurt((float)(int)hurt, src, hurtKind);
+    }
+}
+#endif
+
 extern int gameNetReplicateQuestItems;      // set while the quest items of a net game are being copied to the peers
 
 extern Point3 gameFlatCollidePoints[];      // the four sides of the view frustum, as points and normals on the ground
