@@ -66,6 +66,7 @@ unsigned short *textGetString(char *name);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g,
               float h);
+void usprintf(unsigned short *dst, char *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
 int fontPrintWrapCenteredu(int x, int y, unsigned short *text, int w, int a, int b, int c);   // the number of lines printed
 int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int c);
 void rectangleDraw(int x1, int y1, int x2, int y2, int color, unsigned int flags);

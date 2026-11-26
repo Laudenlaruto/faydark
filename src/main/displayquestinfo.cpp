@@ -107,6 +107,61 @@ void givePlayerExperience(int p, int xp)
 int playerGetSkillRank(int p, int skill);
 void playerSetSkillRank(int p, int skill, int rank);
 
+extern const char D_00484A30[];         // "%d"
+
+#ifdef NONMATCHING
+// Draft, 121/144 aligned, 0x220 vs 0x240: retail has a separate `language == 3` case that zeroes the two offsets (already zero:
+// written out, ours turns the whole thing into conditional moves), builds the heading's y with a branch where ours uses a
+// movn, and keeps the usprintf calls in the same order.
+// Prints a line of the character sheet: the label `text`, right-aligned at a column of the screen of player `which`, and
+// the number `value` beside it (right-aligned, or centred when `centered` is set); `row` picks the place (-6/-5 the headings
+// at the top, 1-4 the four ability rows, -2 the points line, any other the main block) and `shift` moves the label up.
+void printStat(int which, unsigned short *text, int value, int row, int centered, int shift)
+{
+    unsigned short buf[256];
+    int base = which * 320 + 0x80;
+    int dx = 0;
+    int dy = 0;
+    if (language == 4 || language == 1) {
+        dx = 0x16;
+        dy = 0xB;
+    }
+    int labelX, valueX, y;
+    if (row < -5) {
+        labelX = base + dx - 10;
+        valueX = base - 0x4B;
+        if (row == -6)
+            y = 0xB3;
+        else
+            y = 0x9E;
+    } else if ((unsigned)(row - 1) < 4) {
+        valueX = base + 0x33;
+        labelX = base + 4;
+        y = row * 20 + 0x13D;
+    } else if (row == -2) {
+        valueX = base - 0x2F;
+        labelX = base - 0x2B;
+        y = 0x11E;
+    } else {
+        valueX = base - 0x59;
+        labelX = base + dy - 0x30;
+        y = 0x101;
+    }
+    usprintf(buf, text, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (shift)
+        y -= 0x38;
+    fontPrintu(labelX - fontStringSizeu(smallFont, buf, 1000000), y, buf, 1000000);
+    usprintf(buf, (char *)D_00484A30, (float)value, 0, 0, 0, 0, 0, 0, 0);
+    if (!centered) {
+        fontPrintu(valueX - fontStringSizeu(smallFont, buf, 1000000), y, buf, 1000000);
+    } else if (which) {
+        fontPrintCenteredu(labelX + valueX - 0x140, y, buf, 1000000);
+    } else {
+        fontPrintCenteredu(labelX + valueX, y, buf, 1000000);
+    }
+}
+#endif
+
 extern const char D_00468EC8[];         // "game_lvl_complet.anm"
 extern const char D_00484A80[];         // "stats"
 extern int gamePause;
