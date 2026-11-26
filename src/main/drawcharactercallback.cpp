@@ -340,6 +340,91 @@ static inline unsigned int eRandStep()
     return eRandState >> 16;
 }
 
+extern "C" char *strcat(char *dst, const char *src);
+
+// Plays the sound of a hit: "hit_<material>" by what was hit (a creature's flags64 bits, or the armor the player wears in
+// slot 4), then "_slsh" / "_slash" / "_pierce" / "_bludg" by the damage kind, and "_miss", "_lt", "_med" or "_hvy" by the
+// damage against the hit points. `type` 0: `c` was hit; else the player `p`. Nothing for the damage kinds 0xC000.
+void playHitSound(int type, Creature *c, int p, int kinds, float damage, int hit)
+{
+    char buf[0x40];
+    char suffix[0x40];
+    int material = 0;
+    if (kinds & 0xC000)
+        return;
+    sprintf(buf, "hit_flesh");
+    if (type == 0) {
+        long long f = c->flags64;
+        if (f & 0x800000000LL) {
+            sprintf(buf, "hit_lthr");
+            material = 2;
+        } else if (f & 0x1000000000LL) {
+            sprintf(buf, "hit_chnmail");
+            material = 3;
+        } else if (f & 0x2000000000LL) {
+            sprintf(buf, "hit_mtlplate");
+            material = 4;
+        } else if (f & 0x10000000000LL) {
+            sprintf(buf, "hit_bone");
+            material = 5;
+        } else if (f & 0x8000000000LL) {
+            sprintf(buf, "hit_exo");
+            material = 6;
+        } else if (f & 0x4000000000LL) {
+            sprintf(buf, "hit_stone");
+            material = 7;
+        } else if (f & 0x400000000LL) {
+            sprintf(buf, "hit_cloth");
+            material = 1;
+        }
+    } else {
+        item::description *armor = player[p].equipped[4];
+        if (armor) {
+            long long f = armor->flags;
+            if (f & 0x80000) {
+                sprintf(buf, "hit_cloth");
+                material = 1;
+            } else if (f & 0x100000) {
+                sprintf(buf, "hit_lthr");
+                material = 2;
+            } else if (f & 0x200000) {
+                sprintf(buf, "hit_chnmail");
+                material = 3;
+            } else if (f & 0x400000) {
+                sprintf(buf, "hit_mtlplate");
+                material = 4;
+            }
+        }
+    }
+    if (kinds & 8) {
+        if ((unsigned)(material - 6) < 2)
+            sprintf(suffix, "_slsh");
+        else
+            sprintf(suffix, "_slash");
+    } else if (kinds & 4)
+        sprintf(suffix, "_pierce");
+    else if (material == 5)
+        sprintf(suffix, "_bludg");
+    else
+        sprintf(suffix, "_bludg");
+    if (!hit)
+        strcat(suffix, "_miss.anm");
+    else {
+        float ratio = damage / (type == 0 ? c->maxHitPoints : player[p].hpv.maxHp);
+        if (ratio < 0.25f)
+            strcat(suffix, "_lt.anm");
+        else if (ratio < 0.6f)
+            strcat(suffix, "_med.anm");
+        else
+            strcat(suffix, "_hvy.anm");
+    }
+    strcat(buf, suffix);
+    if (type == 0)
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", buf), c, 1.0f);
+    else
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", buf), player[p].creature, 1.0f);
+}
+
 // Plays the footstep sound at `at`: in water, or by the armor worn (`flags` bits 0x400000 plate, 0x200000 chainmail,
 // 0x100000 leather, any other of 0x780000 cloth; no armor, no sound), a random one of the variants.
 void gameFootstepSound(Point3 at, int water, int unused, int flags)

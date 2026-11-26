@@ -3816,4 +3816,5 @@ gameGetShortPlayerName__FPcP4FontiT0          src/main/drawcharactercallback.cpp
 drawDome__Fv                                  src/main/drawcharactercallback.cpp
 gameFootstepSound__FG6Point3iii               src/main/drawcharactercallback.cpp
 gameSetObjectVis__Fv                          src/main/drawcharactercallback.cpp
+playHitSound__FiP8Creatureiifi                src/main/drawcharactercallback.cpp
 gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp

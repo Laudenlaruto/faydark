@@ -668,7 +668,7 @@ segments:
       - [0x0CD2B0, cpp, decomp/drawcharactercallback_371]  # decompiled, see config/decompiled.txt
       - [0x0CD3E0, asm, main/gameBuildCollisionPlanes]  # 1 funcs
       - [0x0CD528, cpp, decomp/drawcharactercallback_372]  # decompiled, see config/decompiled.txt
-      - [0x0CDE30, asm, main/playHitSound]  # 2 funcs
+      - [0x0CE218, asm, main/gameAttackResolver]  # 1 funcs
       - [0x0D05F8, cpp, decomp/drawcharactercallback_373]  # decompiled, see config/decompiled.txt
       - [0x0D0698, asm, main/gameRadialDamage]  # 1 funcs
       - [0x0D0900, cpp, decomp/drawcharactercallback_374]  # decompiled, see config/decompiled.txt
