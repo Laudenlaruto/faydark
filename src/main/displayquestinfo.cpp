@@ -107,6 +107,67 @@ void givePlayerExperience(int p, int xp)
 int playerGetSkillRank(int p, int skill);
 void playerSetSkillRank(int p, int skill, int rank);
 
+extern const char D_00468EC8[];         // "game_lvl_complet.anm"
+extern const char D_00484A80[];         // "stats"
+extern int gamePause;
+extern int gameNoDraw;
+extern char floorDrawEnable;
+extern char objectDrawEnable;
+void hudClearInfoMessage(void);
+void P_Push(void);
+void resetMenu(screenStruct *s);
+void animGlobalSync(AnimationState *a);
+void inventorySetAnim(int p, AnimationState *a, int flag);
+
+#ifdef NONMATCHING
+// Draft, 103/139 aligned, 0x224 vs 0x22c: the structure is retail's; the pause/draw flag stores come in another order (retail
+// stores gamePause and gameNoDraw first, whichever order they are written in), the reset loop walks a pointer up where ours
+// walks it down with a different counter register, and retail's `xor`/`movz` for the 5 is a `xori`/`movn` here.
+// Opens the stats screen of player `p` (`mode` 1 = after a level up: the level-up sound plays and the menu is reset):
+// the game is paused, both stats screens are reset, the character is lit and given its idle animation, and the screen's task
+// is added.
+void statsInit(int mode, int p)
+{
+    hudClearInfoMessage();
+    floorDrawEnable = 0;
+    objectDrawEnable = 0;
+    gamePause = 1;
+    gameNoDraw = 1;
+    player[p].f0F1 = p;
+    player[p].f0F2 = 0;
+    P_Push();
+    if (mode == 1) {
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484A48, (char *)D_00468EC8), 0, 1.0f);
+        resetMenu((screenStruct *)statsScreen);
+        player[p].f058++;
+    }
+    for (int i = 0; i < 2; i++) {
+        statsScreen[i].f10 = mode;
+        statsScreen[i].f50 = mode != 1 ? 0 : 5;
+        statsScreen[i].f08 = 0x140;
+        statsScreen[i].f0C = 0x1C0;
+        statsScreen[i].f24 = 0;
+        statsScreen[i].f18 = 0;
+        statsScreen[i].f3C = 0;
+        statsScreen[i].f4C = 0;
+        statsScreen[i].f34 = -1;
+        statsScreen[i].f00 = 0;
+        statsScreen[i].f04 = 0;
+    }
+    if (player[p].f0F1 != -1 || nmPlayers == 1) {
+        Point3 dir(41.0f, 151.0f, 46.0f);
+        lightPushSceneLights(dir, 0, 0, 0, 0, 0, 0, 0, 0, 0x80);
+        AnimationState *a = &animState_007D0440[p];
+        animInitState(a);
+        inventorySetAnim(p, a, 1);
+        animGlobalSync(a);
+        statsScreen[0].f00 = 0;
+    }
+    statsDrawDelay = 2;
+    engineAddTask(statsFrame, 0x32, (char *)D_00484A80, 1);
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 72/103 aligned, 0x18c vs 0x19c: the scans and the slot address agree with retail (the slots are a member array so the
 // 0x55F8 folds into the loads). Retail keeps a constant 1 in s1 across the calls (`slt v1,v0,s1`, `move a2,s1`) and the
