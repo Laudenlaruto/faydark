@@ -1000,3 +1000,15 @@ void specialSoundHandler(int who, Point3 pos)
     if (who == -2)
         gameFootstepSound(pos, 0, 0, 0);
 }
+
+extern int gameNetReplicateQuestItems;      // set while the quest items of a net game are being copied to the peers
+
+// Boots the game: the one camera is made (its constructor runs the first time through), the skill ramps are built and no quest
+// items are being replicated.
+void gameBoot(void)
+{
+    static Camera c;
+    gameCam = &c;
+    gameInitSkillRamps();
+    gameNetReplicateQuestItems = 0;
+}

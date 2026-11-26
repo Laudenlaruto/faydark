@@ -277,6 +277,7 @@ class Camera {
 public:
     char pad00[0x34];
     int f34;                    // 0x34: 1 = the camera follows the players
+    Camera();
     short GetYaw();
     short GetPitch();
     void Update();
