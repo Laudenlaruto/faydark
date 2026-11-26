@@ -191,6 +191,51 @@ void initAnimation(void)
 }
 #endif
 
+// runAnimation's function-local `static int lastAmountPlayed` (retail data with no C++ name: a local static here is placed
+// wrongly by tools/place_data.py because its gp-relative reference has a named symbol).
+extern int lastAmountPlayed asm("lastAmountPlayed.1084");
+extern float correction;                // how far the dialog animation is nudged each frame to follow the voice
+int animFindComponentWithFlags(AnimationState *a, int flags);
+int soundGetStreamAmountPlayed(int stream);
+extern "C" float fabsf(float);
+
+#ifdef NONMATCHING
+// Exact in tools/match.py (all 76 instructions; `pos` is built in two statements so the allocator gives it a register of its
+// own), but listing it makes the full build fail: "loader image differs ... atanhi sits at 0x47caf0 instead of 0x47da18, bitoff
+// is 3880 bytes shorter" with 0 differing bytes, whether `lastAmountPlayed` is a local static or the asm-labelled extern below.
+// Unexplained (the six float literals are the only data of the object); not listed until that is understood.
+// Keeps the dialog creature's talking animation in step with the voice: when the stream's position drifts from the animation's
+// by more than a small amount, every playing slot is nudged a little towards it each frame.
+void runAnimation(void)
+{
+    if (!dialogCreature)
+        return;
+    AnimationState *anim = &dialogCreature->animation;
+    if (!anim)
+        return;
+    int c = animFindComponentWithFlags(anim, 0x20);
+    if (c < 0)
+        return;
+    int played = soundGetStreamAmountPlayed(2);
+    if (played != lastAmountPlayed) {
+        float sound = (played - 0x400) * 7.29167e-05f;
+        float pos = anim->slots[c].f18 * 0.016666666f;
+        pos -= 0.07f;
+        lastAmountPlayed = played;
+        if (fabsf(sound - pos) < 0.02f)
+            correction = 0;
+        else if (pos < sound)
+            correction = 0.1f;
+        else
+            correction = -0.1f;
+    }
+    if (correction != 0) {
+        for (int i = 0; i < anim->count; i++)
+            anim->slots[i].f18 += correction;
+    }
+}
+#endif
+
 extern void *boxTex;
 extern const char D_0046CDD8[];         // "dlgbox.lmp"
 extern const char D_00485048[];         // "box.tex"

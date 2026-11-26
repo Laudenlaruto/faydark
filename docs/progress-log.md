@@ -30,7 +30,12 @@ Newest first. One entry per working session / scheduled run.
   *w++ = len;`, written as `*w++ = strlen(name)` the compiler keeps two pointers and a fifth saved register). Drafts: `DLG_Clear`
   (31/32: it hoists the `dlgPos = -1` store next to `realDlgPos = -1` in any statement order), `initAnimation` (58/73: retail
   keeps the table address and the slot pointer in two registers and has two pool entries for the two 0.3 constants).
-  Not attempted: runAnimation, runDialog, drawDialog, startPacket (720 bytes: textBody copy loop, option scan, scroll end).
+  `runAnimation` is exact in tools/match.py (the trick: `float pos = f18 * c; pos -= 0.07f;` as two statements gives the
+  allocator a register of its own, as retail has it) but listing it breaks the full build ("loader image differs, atanhi sits
+  at 0x47caf0 instead of 0x47da18, bitoff 3880 bytes shorter", 0 differing bytes), with a local static or the asm-labelled
+  extern for `lastAmountPlayed.1084`: kept as an unlisted `#ifdef NONMATCHING` block, cause not found (a maintainer who knows
+  tools/place_data.py / the splitter should look at it: the object's only data is six .lit4 floats).
+  Not attempted: runDialog, drawDialog, startPacket (720 bytes: textBody copy loop, option scan, scroll end).
 - Not attempted yet in the unit: hudMsgCallback (a 7-case switch: quick-spell, spell-book, busy, recall, save point, exit, level
   warp), helpfulMessagesDraw, hudRunYesNo, hudRunNoControllers, hudRunSlider (reads `pad[p].repeat`: the `pad` global of
   netlobby.h is a PadInfo, not the `struct pad` array: needs sorting out first), HUDRunFrame, hudGivePlayerGold, drawGold,
