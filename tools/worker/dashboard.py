@@ -317,6 +317,16 @@ def permuter():
 
 # ---------------------------------------------------------------- agent runs
 
+# why a run stopped before the agent started (first match wins)
+STOP_REASONS = [
+    (r"Could not resolve hostname|GitHub unreachable|Network is unreachable|Connection timed out", "GitHub unreachable (network down)"),
+    (r"pull failed", "git pull failed (local changes or a rebase conflict)"),
+    (r"queue and upstream candidate list are empty", "nothing left in the queue"),
+    (r"quota gate: (.*?); next run", "weekly quota gate"),
+    (r"paused; stopping", "paused"),
+]
+
+
 def parse_run(log: Path):
     jsonl = Path(str(log) + ".jsonl")
     def load():
@@ -356,6 +366,11 @@ def parse_run(log: Path):
             run["quota_t"] = mtime(jsonl)
         if "agent finished" in text:
             run["end"] = mtime(log)
+        # a run that stopped before the agent started: say why, so the page can fold a streak of them into one row
+        run["started"] = " agent (deadline" in text or run["tools"] > 0 or run["duration"] is not None
+        if not run["started"]:
+            run["end"] = run["end"] or mtime(log)
+            run["stop"] = next((why for pat, why in STOP_REASONS if re.search(pat, text)), "stopped before the agent started")
         return run
     return cached(("run", log.name), (mtime(log), mtime(jsonl)), load)
 

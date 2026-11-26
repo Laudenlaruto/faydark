@@ -135,6 +135,7 @@ one_run() {
 {
   echo "== $(date) pull"
   # rebase so commits left by an earlier run whose push failed are kept
+  git fetch -q || { echo "GitHub unreachable (fetch failed), stopping"; return 1; }
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; return 1; }
   BEFORE=$(git rev-parse HEAD)
   echo "== $(date) refresh upstream candidates"

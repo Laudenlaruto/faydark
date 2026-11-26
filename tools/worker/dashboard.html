@@ -98,6 +98,7 @@ button[aria-pressed="true"] { background: var(--text-primary); color: var(--surf
 pre.log { margin: 0; background: var(--surface-2); border-radius: 8px; padding: 12px; height: 460px; overflow: auto;
   font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-secondary); }
 details summary { cursor: pointer; color: var(--text-secondary); }
+tr.skipped td { color: var(--text-muted); padding-top: 4px; padding-bottom: 4px; }
 details[open] summary { margin-bottom: 6px; }
 .report { white-space: pre-wrap; font-size: 12px; color: var(--text-secondary); max-width: 720px; }
 .empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
@@ -255,7 +256,9 @@ function render(d) {
 
   // tiles
   const p = d.progress;
-  const today = d.runs.filter((r) => now - r.start < 86400);
+  const day24 = d.runs.filter((r) => now - r.start < 86400);
+  const today = day24.filter((r) => r.started !== false || r.name === a.current);
+  const skippedToday = day24.length - today.length;
   const wip = d.queue.find((u) => u.status === "wip") || d.queue.find((u) => u.status === "todo");
   const doneUnits = d.queue.filter((u) => u.status === "done").length;
   const partialUnits = d.queue.filter((u) => u.status === "partial").length;
@@ -271,8 +274,9 @@ function render(d) {
       wip ? `${wip.matched} / ${wip.functions} functions · ${doneUnits} units done, ${partialUnits} partial, of ${d.queue.length}` : "queue empty",
       wip ? wip.matched / Math.max(1, wip.functions) : 0),
     tile("Runs, last 24 h", `${today.length}`,
-      `${fmtDur(today.reduce((s, r) => s + (r.duration || (r.end ? 0 : now - r.start)), 0))} of agent time · ` +
-      `${today.filter((r) => r.limit).length} hit the limit`),
+      `${fmtDur(today.reduce((s, r) => s + (r.duration ?? ((r.end || now) - r.start)), 0))} of agent time · ` +
+      `${today.filter((r) => r.limit || r.capped).length} hit the limit` +
+      (skippedToday ? ` · ${skippedToday} didn't start` : "")),
   ].join("");
 
   renderQuota(d);
@@ -313,16 +317,30 @@ function render(d) {
     d.nonmatching.map((n) => `<tr><td class="mono wrapword" title="${esc(n.file)}:${n.line}">${esc(n.function)}</td>
       <td class="muted">${esc(n.reason) || "–"}</td></tr>`).join("") : `<tr><td class="empty">none</td></tr>`;
 
-  // runs
+  // runs: a streak of runs that stopped before the agent started (network down, quota gate…) folds into one row
+  const rows = [];
+  for (const r of d.runs) {
+    const prev = rows[rows.length - 1];
+    if (r.started === false && a.current !== r.name) {
+      if (prev && prev.skipped && prev.stop === r.stop) { prev.count++; prev.first = r.start; continue; }
+      rows.push({ skipped: true, stop: r.stop, count: 1, first: r.start, last: r.start });
+    } else rows.push(r);
+  }
   $("runs").innerHTML = `<tr><th>Started</th><th>Outcome</th><th class="num">Duration</th><th class="num">Turns</th>
     <th class="num">Matched</th><th class="num" title="What these tokens would cost on the API; on the Pro plan this is quota, not money">API-equiv.</th><th>Pushed</th></tr>` +
-    d.runs.slice(0, 25).map((r) => {
+    rows.slice(0, 25).map((r) => {
+      if (r.skipped) {
+        const span = r.count > 1 ? `${fmtTime(r.first)} → ${fmtTime(r.last)}` : fmtTime(r.first);
+        return `<tr class="skipped"><td class="num" style="text-align:left">${span}</td>
+          <td colspan="6"><span class="status-tag"><span class="dot serious"></span>${r.count > 1 ? `${r.count} runs didn't start` : "didn't start"}</span>
+          <span class="muted"> · ${esc(r.stop)}</span></td></tr>`;
+      }
       const live = a.current === r.name;
       const outcome = live ? ["good pulse", "running"] : r.capped ? ["warning", "stopped at 5-hour cap"]
         : r.is_error ? ["critical", "error"] : r.limit ? ["warning", "usage limit"]
         : r.duration != null ? ["good", "finished"] : r.end ? ["serious", "no result"] : ["", "–"];
       const extra = (r.autosaved ? " · auto-saved" : "") + (r.stashed ? " · leftovers kept as patch" : "");
-      const dur = r.duration != null ? r.duration : live ? now - r.start : null;
+      const dur = r.duration != null ? r.duration : live ? now - r.start : r.end ? r.end - r.start : null;
       return `<tr><td class="num" style="text-align:left">${fmtTime(r.start)}</td>
         <td><span class="status-tag"><span class="dot ${outcome[0]}"></span>${outcome[1]}</span><span class="muted">${extra}</span>
           ${r.report ? `<details><summary>report</summary><div class="report">${esc(r.report)}</div></details>` : ""}
@@ -335,7 +353,7 @@ function render(d) {
 
   // log selector
   const sel = $("log-select");
-  const names = d.runs.slice(0, 40).map((r) => r.name);
+  const names = d.runs.filter((r) => r.started !== false || r.name === a.current).slice(0, 40).map((r) => r.name);
   if (sel.options.length !== names.length || sel.options[0]?.value !== names[0]) {
     if (!selectedLog || (a.current && selectedLog !== a.current && $("follow").checked)) selectedLog = a.current || names[0];
     sel.innerHTML = names.map((n) => `<option value="${n}">${n}${n === a.current ? " (running)" : ""}</option>`).join("");
