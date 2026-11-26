@@ -241,6 +241,166 @@ void gamePopConfig()
     commEnable = pushedConfig.commEnable;
 }
 
+extern int localNmPlayersAlive;
+extern int lastNmLocalPlayersAlive;
+extern int validLocalPlayer;
+extern int localPlayersAlive[];
+int netPlayerIsLocal(int p);
+
+// Lists the living players (and, among them, the ones on this machine) in playersAlive / localPlayersAlive.
+void enumerateAlivePlayers()
+{
+    lastNmLocalPlayersAlive = localNmPlayersAlive;
+    validLocalPlayer = -1;
+    nmPlayersAlive = 0;
+    localNmPlayersAlive = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c && !(c->flags & 8)) {
+            playersAlive[nmPlayersAlive++] = i;
+            if (netPlayerIsLocal(i)) {
+                localPlayersAlive[localNmPlayersAlive++] = i;
+                if (validLocalPlayer == -1)
+                    validLocalPlayer = i;
+            }
+        }
+    }
+}
+
+void engineRemoveTask(void (*task)(void));
+extern char deathState;
+extern char deathNetHack;
+extern int engineDisplayDisable;
+int hudFadeScreen(int speed);
+void MC_LoadRamSlot(void);
+char *MC_GetLoadName(void);
+extern "C" int strcmp(const char *a, const char *b);
+
+// The death screen's steps: fade out, reload the saved game, then wait until the saved level is the one loaded.
+void gameDeath()
+{
+    switch (deathState) {
+    case 0:
+        if (hudFadeScreen(4) == 0x80)
+            deathState++;
+        break;
+    case 1:
+        engineDisplayDisable = 1;
+        if (deathNetHack)
+            netNetworkMode = 1;
+        MC_LoadRamSlot();
+        deathState++;
+        break;
+    case 2:
+        if (levelName[0] == 0) {
+            char name[0x40];
+            gameGetFullLevelName(name);
+            if (strcmp(name, MC_GetLoadName()) == 0)
+                engineRemoveTask(gameDeath);
+        }
+        break;
+    }
+}
+
+extern char startEntranceName[];
+extern char engineCurrentLevelName[];
+extern float gamePlayerLightAttenuate;
+extern char cheatOn;
+extern char gameOver;
+extern char levelSeeds[];
+extern char objectDrawEnable;
+extern char floorDrawEnable;
+void MC_NewGame(int slot);
+void textInit(void);
+void commInit(void);
+void removeAllQuestsFromLog(void);
+void playerGlobalInit(void);
+void scriptSuperClear(void);
+void scriptClearAllGameState(void);
+void scriptSetGameState(char *name, int value);
+extern "C" void *memset(void *dst, int c, unsigned int n);
+
+#ifdef NONMATCHING
+// Draft, 40/51 aligned (same size): retail keeps the stores in source order (startEntranceName, objectDrawEnable, the level
+// names, lighting, flags...), ours lets the scheduler move them around (the char-array stores don't alias each other here).
+// Starts a new game's state: the level names and the display flags are reset and every subsystem is cleared.
+void gameResetGameState()
+{
+    strcpy(startEntranceName, "");
+    objectDrawEnable = 1;
+    engineCurrentLevelName[0] = 0;
+    levelName[0xF2] = 0;
+    gamePlayerLightAttenuate = 1.0f;
+    floorDrawEnable = 1;
+    gameAutoMapMode = 2;
+    gameRecallInhibit = 0;
+    cheatOn = 0;
+    gameNoDraw = 0;
+    hudNoDraw = 0;
+    levelName[0x51] = 0;
+    gameOver = 0;
+    MC_NewGame(0);
+    textInit();
+    memset(levelSeeds, 0, 0x1000);
+    commInit();
+    removeAllQuestsFromLog();
+    playerGlobalInit();
+    scriptSuperClear();
+    scriptClearAllGameState();
+    scriptSetGameState("needPlayers", 1);
+}
+#endif
+
+extern float gameCameraShake;
+void padBigRumble(int pad, float strength, float power);
+
+// Shakes the camera by `amount` (it only grows until the next frame) and, unless `quiet`, rumbles the pad of each living
+// player in proportion.
+void gameSetCameraShake(float amount, bool quiet)
+{
+    if (gameCameraShake < amount)
+        gameCameraShake = amount;
+    if (!quiet) {
+        for (int i = 0; i < nmPlayers; i++) {
+            if (player[i].creature && player[i].hp > 0)
+                padBigRumble(i, amount * 3.0f * 0.016666666f, 1.0f);
+        }
+    }
+}
+
+class Vehicle {
+public:
+    void Kick();
+};
+int netGetLocalPlayerNm(int i);
+void msgHudSetPlayerBusy(char p, char busy);
+void debugClearStartMenu(void);
+void invShutDown(int p);
+void hudKick(void);
+void MC_Kick(void);
+void shopKick(void);
+
+// Closes everything the local players could have open (menus, inventory, shop, memory card screens) in a network game; with
+// `keep` 0 it also kicks the vehicle (f530) of every living player.
+void gameNetKick(int keep)
+{
+    if (netNetworkMode) {
+        msgHudSetPlayerBusy(netGetLocalPlayerNm(0), 0);
+        debugClearStartMenu();
+        invShutDown(0);
+        hudKick();
+        MC_Kick();
+        shopKick();
+        if (keep == 0) {
+            for (int i = 0; i < nmPlayersAlive; i++) {
+                Player *p = (Player *)player[playersAlive[i]].creature;
+                if (p->f530)
+                    ((Vehicle *)p->f530)->Kick();
+            }
+        }
+    }
+}
+
 // The icon (in the buttons' picture list) of a pad button mask; -1 for none.
 int gameButtonToIcon(int button)
 {

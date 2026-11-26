@@ -3804,4 +3804,8 @@ gameIsPaused__Fv                              src/main/drawcharactercallback.cpp
 gameButtonToIcon__Fi                          src/main/drawcharactercallback.cpp
 gameFindClosestPlayer__FG6Point3              src/main/drawcharactercallback.cpp
 gamePopConfig__Fv                             src/main/drawcharactercallback.cpp
+gameNetKick__Fi                               src/main/drawcharactercallback.cpp
+gameSetCameraShake__Ffb                       src/main/drawcharactercallback.cpp
+enumerateAlivePlayers__Fv                     src/main/drawcharactercallback.cpp
+gameDeath__Fv                                 src/main/drawcharactercallback.cpp
 gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp
