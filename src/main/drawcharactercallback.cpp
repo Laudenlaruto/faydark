@@ -1003,6 +1003,45 @@ void specialSoundHandler(int who, Point3 pos)
 
 extern int gameNetReplicateQuestItems;      // set while the quest items of a net game are being copied to the peers
 
+extern Point3 gameFlatCollidePoints[];      // the four sides of the view frustum, as points and normals on the ground
+extern Point3 gameFlatCollideNormals[];
+
+#ifdef NONMATCHING
+// Draft, 9/77 aligned (0x12c vs 0x144; retail steps the frustum and normal pointers and indexes the points by an offset, reads
+// the normal's z back from memory after `sw zero` where this forwards the constant, and keeps the first Point3 temporary
+// through a pointer). Builds the flat collision planes of the view for the camera at worldCameraPos looking at a point at the
+// height of `eye`: each of the four side planes of the frustum becomes its horizontal normal and the point where it meets the
+// eye's height, pushed 60 units out.
+void gameBuildCollisionPlanes(Point3 *eye)
+{
+    FrustumPlane *f = worldFrustum;
+    Point3 *n = gameFlatCollideNormals;
+    Point3 *at = gameFlatCollidePoints;
+    for (int i = 0; i < 4; i++, f++, n++, at++) {
+        float inv = 1.0f / sqrtf(f->a * f->a + f->b * f->b);
+        float nx = f->a * inv;
+        float ny = f->b * inv;
+        n->x = nx;
+        n->y = ny;
+        n->z = 0;
+        float k = (worldCameraPos.z - eye->z) * (f->c / sqrtf(1.0f - f->c * f->c));
+        Point3 off, pt, push;
+        off.x = nx * k;
+        off.y = ny * k;
+        off.z = n->z;
+        pt.x = worldCameraPos.x + off.x;
+        pt.y = worldCameraPos.y + off.y;
+        pt.z = worldCameraPos.z;
+        *at = pt;
+        push.x = nx * 60.0f;
+        push.y = ny * 60.0f;
+        push.z = n->z;
+        at->x += push.x;
+        at->y += push.y;
+    }
+}
+#endif
+
 // Boots the game: the one camera is made (its constructor runs the first time through), the skill ramps are built and no quest
 // items are being replicated.
 void gameBoot(void)
