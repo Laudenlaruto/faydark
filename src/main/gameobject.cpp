@@ -317,25 +317,7 @@ void netWaitForPeersToCatchUp()
 // peerSendDataMsg is in isolated.cpp.
 
 // The controller buttons of one player as saved in the game configuration.
-struct ButtonSet {
-    int attack;                 // 0x00
-    int spell1;                 // 0x04
-    int spell2;                 // 0x08
-    int action;                 // 0x0C
-    int block;                  // 0x10
-    int healthPotion;           // 0x14
-    int energyPotion;           // 0x18
-    int automap;                // 0x1C
-    int weaponToggle;           // 0x20
-};
-
-struct MCConfig {
-    char pad00[0x34];
-    ButtonSet buttons[4];       // 0x34
-    char padC4[0xFC - 0xC4];
-};
-
-extern MCConfig MC_GameConfig;
+#include "mcconfig.h"
 extern int attackButton[4];
 extern int spellButton1[4];
 extern int spellButton2[4];

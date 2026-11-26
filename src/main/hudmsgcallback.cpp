@@ -1,6 +1,7 @@
 // Unit main/hudMsgCallback: the HUD (messages, gold, quick-spell menus, compass, bust, fades).
 #include "netlobby.h"
 #include "inventory.h"
+#include "mcconfig.h"
 
 int netSendMessage(int handle, unsigned char *buf, int len);
 int netPlayerIsLocal(int p);
@@ -48,6 +49,38 @@ void hudNetWaitMsgReady(void)
     netSendMessage(netWaitMsgHandler, buf, w - buf);
 }
 
+extern int multiSide[4];                // which side of the screen player p's help window is on
+extern unsigned short *multiTitle[4];
+extern unsigned short *multiBody[4];
+void coreInterfaceFlare(int p);
+
+// Opens the help window of player `p` with a title and a body text, on `side` of the screen (only on the machine that owns
+// the player).
+void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *body, int side)
+{
+    if (netPlayerIsLocal(p)) {
+        coreInterfaceFlare(p);
+        multiHelpMessageOn[p] = 1;
+        multiTitle[p] = title;
+        multiBody[p] = body;
+        multiSide[p] = side;
+        multiRelease[p] = 0;
+    }
+}
+
+// The icon (0x7B + index) of the pad button player `p` has bound to the action `slot` of the button set (0 when it is not one
+// of the twelve pad buttons).
+int hudGetRemappedButtonIcon(int p, int slot)
+{
+    int buttons[12] = {0x20, 0x10, 0x80, 0x40, 0x8000, 0x2000, 0x1000, 0x4000, 4, 1, 8, 2};
+    int bound = ((int *)&MC_GameConfig.buttons[p])[slot];       // the button sets by slot number, in the order of ButtonSet
+    for (int i = 0; i < 12; i++) {
+        if (buttons[i] == bound)
+            return i + 0x7B;
+    }
+    return 0;
+}
+
 // Draws the black bars of the cutscene letter box, top and bottom.
 void hudLetterBox(void)
 {
@@ -87,6 +120,28 @@ void hudKick(void)
     }
     helpMessageOn = 0;
 }
+
+extern char hudNoDraw;
+extern char coreLoadingScreenRunning;
+extern int gameNoDraw;
+extern char drawCompassOn;
+extern unsigned short drawCompassTitle[];
+extern Point3 drawCompassPoint;
+
+#ifdef NONMATCHING
+// Draft, 36/40 aligned, same size: retail tests the camera mode with `xori v0,v0,1` + `bnezl` where `== 1` gives `li a0,1` +
+// `bnel` (the same difference as debugrecall's guard, which needs `f34 ^ 1`).
+// Puts the compass on screen for a few frames, pointing at `where` and labelled `title` (not while a screen, a cutscene or a
+// loading screen covers the game).
+void hudShowCompass(Point3 where, unsigned short *title)
+{
+    if (!hudNoDraw && !interfaceOn && gameCam->f34 == 1 && !coreLoadingScreenRunning && !gameNoDraw) {
+        drawCompassOn = 5;
+        ustrcpy(drawCompassTitle, title);
+        drawCompassPoint = where;
+    }
+}
+#endif
 
 // Shows `text` at the bottom of the screen for `frames` frames, to player `p` (everyone when -1); `always` shows it even while
 // an interface screen is open.
