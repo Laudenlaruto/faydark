@@ -213,3 +213,73 @@ void frontendInitControllerConfig(int focus)
     finishFrameCount = 0;
     texturePrepareToLockCacheBuffer();
 }
+
+extern const char D_0046C500[];         // "Kelethin"
+extern const char D_0046C510[];         // "Courageous"
+extern const char D_0046C520[];         // "Champion"
+extern const char D_00484C58[];         // "%s"
+extern const char D_00484C60[];         // "(%s)"
+extern const char D_00484C68[];         // "..."
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern "C" char *strcpy(char *dst, const char *src);
+extern "C" char *strcat(char *dst, const char *src);
+extern "C" unsigned int strlen(const char *s);
+void MC_GetNetGameInfo(int *a, int *b, char *name);
+
+#ifdef NONMATCHING
+// Draft, 97/195 aligned (0x2a0 vs 0x324: the emptying of the item slots, which retail leaves in as plain loops over the 2 pages
+// of 64 slots with the attribute and field stores of item::description's constructor, is dropped by the compiler here). Fills the strings the launch screen shows about the game being started (the level's name, the
+// host's character name and race, the difficulty in brackets after the level, each cut to the width of the screen with "...")
+// into netGameLaunchInfo, from the character chosen on this machine (the player select entry when joining, the memory card's
+// character when loading a game, the ram character otherwise). The character is a PlayerGold on the stack whose item slots are
+// first emptied.
+void setSRSInfo(void)
+{
+    static const char *raceStrings[] = {0};
+    char name[0x100];
+    int info0 = 1, difficulty = 1;
+    PlayerGold g;
+    for (int page = 0; page < 2; page++) {
+        for (int i = 0; i < 64; i++)
+            new (&g.pages[page].slots[i]) item::description();
+    }
+    char *info = (char *)&netGameLaunchInfo;
+    sprintf(info + 7, D_0046C500);
+    char *title = info + 7;
+    if (info[0] & 2) {
+        char *entry = (char *)playerSelectInfo;     // playerEntry is still opaque here: name at 0, race at 0x20
+        strcpy(info + 0x87, entry);
+        strcpy(info + 0xC7, raceStrings[(signed char)entry[0x20]]);
+        info[0x127] = 1;
+    } else {
+        PlayerGold *src;
+        if (info[0] & 4) {
+            src = MC_GetTempPlayerStorage(0);
+            MC_ByteCopy(&g, src, 0x5DB0);
+            difficulty = gameDifficulty;
+        } else {
+            src = MC_GetRamPlayerPtr(0);
+            MC_ByteCopy(&g, src, 0x5DB0);
+            MC_GetNetGameInfo(&info0, &difficulty, name);
+            sprintf(info + 7, D_00484C58, name);
+        }
+        strcpy(info + 0x87, g.name);
+        strcpy(info + 0xC7, raceStrings[(int)g.look0]);
+        info[0x127] = g.look1;
+    }
+    if (difficulty >= 2) {
+        char text[0x40];
+        sprintf(text, D_00484C60, difficulty == 2 ? D_0046C510 : D_0046C520);
+        strcat(text, title);
+        strcpy(title, text);
+    }
+    if (strlen(title) >= 0x17) {
+        title[0x16] = 0;
+        strcat(title, D_00484C68);
+    }
+    if (strlen(title + 0x80) >= 10) {
+        title[0x89] = 0;
+        strcat(title + 0x80, D_00484C68);
+    }
+}
+#endif
