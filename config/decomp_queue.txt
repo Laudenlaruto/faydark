@@ -40,7 +40,7 @@ wip   main/hudMsgCallback                      51   25552
 todo  main/runFrontEnd                           13   10664
 todo  main/drawCharacterCallBack                 50   26776
 partial main/Trigger                             10    2136
-todo  main/playSoundForDlg                       21    7824
+wip   main/playSoundForDlg                    21    7824
 partial main/scriptGetGameState                   14    1736
 todo  main/GutChunk                              91   76456
 todo  main/CloudGiant                            12   12432

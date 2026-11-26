@@ -25,6 +25,12 @@ Newest first. One entry per working session / scheduled run.
   `soundPlaySequence` returns the sequence id (`int` now in creature.h and the three files that redeclared it).
 - `HUDDrawFrame` is a draft too (127/128, same size): the second branch of `!coreLoading && !cutMode` is a branch-likely in ours,
   a plain `bnez` with the copied `lb netNetworkMode` in retail's delay slot; `!(a || b)` compiles the same.
+- **playSoundForDlg (queue `wip`; file src/main/playsoundfordlg.cpp):** matched `DLG_Init`, `playSoundForDlg`, `DLG_StartDialog`
+  (the message is built through a single `unsigned char *w` that is incremented after the call: `int len = strlen(name);
+  *w++ = len;`, written as `*w++ = strlen(name)` the compiler keeps two pointers and a fifth saved register). Drafts: `DLG_Clear`
+  (31/32: it hoists the `dlgPos = -1` store next to `realDlgPos = -1` in any statement order), `initAnimation` (58/73: retail
+  keeps the table address and the slot pointer in two registers and has two pool entries for the two 0.3 constants).
+  Not attempted: runAnimation, runDialog, drawDialog, startPacket (720 bytes: textBody copy loop, option scan, scroll end).
 - Not attempted yet in the unit: hudMsgCallback (a 7-case switch: quick-spell, spell-book, busy, recall, save point, exit, level
   warp), helpfulMessagesDraw, hudRunYesNo, hudRunNoControllers, hudRunSlider (reads `pad[p].repeat`: the `pad` global of
   netlobby.h is a PadInfo, not the `struct pad` array: needs sorting out first), HUDRunFrame, hudGivePlayerGold, drawGold,

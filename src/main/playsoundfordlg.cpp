@@ -1,8 +1,10 @@
 // Unit main/playSoundForDlg: dialog state accessors.
 #include "net.h"
 
+#include "animationstate.h"
+
 extern void *curDlg;
-extern void *dialogCreature;
+extern Creature *dialogCreature;
 
 void *DLG_GetDialogCreature()
 {
@@ -151,6 +153,43 @@ void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2)
         netSendMessage(dialogMsgHandle, buf, w - buf);
     }
 }
+
+extern AnimationHeader *dialogIdleAnimation;
+extern const char D_00485050[];         // "talk"
+void *objectFindAnimation(GameObject *o, char *name);
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode);
+
+#ifdef NONMATCHING
+// Draft, 58/73 aligned, 0x124 vs 0x118: retail keeps the address of anim_007D0DC8 in s1 and the slot pointer in s0 (it indexes
+// the table again for the voice size), and uses two separate pool entries for the two 0.3 constants (D_0048069C in the "talk"
+// branch, D_004806A8 in the loaded one) where ours shares one.
+// Starts the talking animation of the dialog creature: the "talk" animation when the line has no animation file, else the
+// animation loaded for it, each followed by the idle one; the playing position is set from the length of the voice.
+void initAnimation(void)
+{
+    if (!dialogCreature)
+        return;
+    DlgAnim *slot = &anim_007D0DC8[animUseBuffer];
+    if (!slot->loading) {
+        AnimationHeader *talk = (AnimationHeader *)objectFindAnimation(dialogCreature, (char *)D_00485050);
+        if (talk) {
+            animAddTransitionTo(&dialogCreature->animation, talk, 0.3f, 3);
+            if (dialogIdleAnimation) {
+                float t = (float)anim_007D0DC8[animUseBuffer].soundSize * 7.29167e-05f * 60.0f;
+                animAddTransitionTo(&dialogCreature->animation, dialogIdleAnimation, 0.4f, 3);
+                dialogCreature->animation.slots[dialogCreature->animation.count - 1].f18 = -t;
+            }
+        }
+    } else {
+        AnimationHeader *loaded = (AnimationHeader *)slot->data;
+        animInitAnimation(loaded);
+        animAddTransitionTo(&dialogCreature->animation, loaded, 0.3f, 0x26);
+        if (dialogIdleAnimation)
+            animAddToEnd(&dialogCreature->animation, dialogIdleAnimation, 3);
+    }
+}
+#endif
 
 extern void *boxTex;
 extern const char D_0046CDD8[];         // "dlgbox.lmp"
