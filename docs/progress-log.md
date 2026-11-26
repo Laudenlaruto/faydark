@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-26 (19:40 run): Player unit, 0 new matches, `cacheEquipment` draft 90 -> 129/134
+- Start: build matched; all n8n candidates already integrated (checked every name in build/candidates/matched); the upstream
+  manifest had nothing for Player; the previous run's leftover patch only held a NONMATCHING `gameRadialDamage` draft.
+- `cacheEquipment`: the permuter (works on this file now) + `minimize_perm.py` gave a clean 125/134 (the `modelOffset` store after
+  the weapon/non-weapon if-else), plus `loaded = 0` before `loading = 0`: 129/134. Left: retail recomputes `e[0].offset << 11` in each
+  cdLoadAsync branch and loads e[1] before e[0]; `size = (e[1].size << 11) + modelOffset` is worse (128).
+- Retried without gain: `playerAdvanceAnimation` (a single call: 0xe8 vs 0xf8, 19/62), `playerRecomputeDamage` (435/439 as before),
+  `doSlamEffect` / `playerFindRandomAttackAnim` permuter runs (many "internal permuter failure": the permuter's typemap lacks
+  methods such as `getModel`, `syncRand`, `sqrtf` and the field `f451`, so most random mutations of Player code crash).
+
 ## 2026-11-26 (09:30 run): hudMsgCallback (2 matches, 6 drafts), playSoundForDlg (2 drafts)
 - Start: build matched; all 39 n8n candidates already integrated; the upstream manifest was empty; the permuter farm had no
   result for the Player unit. Player near misses retried by hand without gain (`doSlamEffect`: declaring the three Point3
