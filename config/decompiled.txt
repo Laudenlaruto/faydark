@@ -3786,3 +3786,8 @@ DLG_Clear__Fv                                 src/main/playsoundfordlg.cpp
 hudRunNoControllers__Fi                       src/main/hudmsgcallback.cpp
 hudMsgCallback__FPUci                         src/main/hudmsgcallback.cpp
 hudAssignSpellBookSpell__Fiiil                src/main/hudmsgcallback.cpp
+stopCredits__Fv                               src/main/runfrontend.cpp
+frontEndCleanUp__Fi                           src/main/runfrontend.cpp
+startNetLaunch__Fv                            src/main/runfrontend.cpp
+frontEndStartInNetMenu__Fv                    src/main/runfrontend.cpp
+frontendInitControllerConfig__Fi              src/main/runfrontend.cpp
