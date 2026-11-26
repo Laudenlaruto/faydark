@@ -2,6 +2,8 @@
 #include "player.h"
 #include "netlobby.h"
 #include "world.h"
+#include "map.h"
+#include "debugrecall.h"
 
 void playerRecallSpell();
 void playerCheckRecallHotKey();
@@ -31,6 +33,19 @@ void drawAutoMap();
 void drawDome();
 void gameLineDebugDraw();
 void worldDrawWorld(_worldHeader *world);
+extern int gamePause;
+extern char hudNoController;
+extern int gameRecallInhibit;
+extern int saveOk;
+extern int gameAutoMapMode;
+struct MapPos {
+    float x, y;
+};
+extern MapPos loc[];                // where the automap is drawn, per mode (3 for one player, then 3 for split screen)
+extern float scale[];
+extern MapPos scissor[];            // its clip rectangle's corner
+extern float mapX, mapY, mapScale, mapScissorX, mapScissorY;
+void checkSave(GameObject *o);
 extern int gameDifficulty;
 extern float worldDifficulty;
 
@@ -97,6 +112,204 @@ void gameDrawWorld()
         gameLineDebugDraw();
     }
 }
+
+// Whether the game is paused: in a network game by the pause flag only; otherwise (after the first second) while the pause
+// flag or the loading is set, or no controller is attached (and no dialog or cutscene runs).
+int gameIsPaused()
+{
+    if (netNetworkMode)
+        return gamePause;
+    if (cutMode)
+        return coreLoading;
+    if (frameNm < 60)
+        return 0;
+    int paused = 0;
+    if (gamePause || coreLoading || (hudNoController && !DLG_Active() && !cutMode))
+        paused = 1;
+    return paused;
+}
+
+// Whether saving is forbidden here: recall is inhibited, a dialog runs, a player cannot use the recall key, or an object
+// (checkSave) says no.
+int gameCheckNoSaveZone()
+{
+    if (gameRecallInhibit)
+        return 1;
+    if (DLG_Active())
+        return 1;
+    saveOk = 1;
+    objectIterateRunLists(checkSave);
+    for (int i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c && ((Player *)c)->f530)
+            return 1;
+    }
+    return saveOk == 0;
+}
+
+// The options (sound, controller, display, voice chat) as gamePushConfig saved them, for gamePopConfig.
+struct GameConfig {
+    int f00;                    // 0x00
+    float brightness;           // 0x04
+    float musicVolume;          // 0x08
+    float sfxVolume;            // 0x0C
+    int stereo;                 // 0x10
+    int vibration;              // 0x14
+    int dialogText;             // 0x18
+    int subtitles;              // 0x1C
+    int damageDisplay;          // 0x20
+    int bloodLevel;             // 0x24
+    int multiPlayerMarkers;     // 0x28
+    int combatCamera;           // 0x2C
+    int reverseCameraYaw;       // 0x30
+    char pad34[0xC4 - 0x34];
+    int chat;                   // 0xC4
+    float commRecord;           // 0xC8
+    float commThresh;           // 0xCC
+    float commPlayback;         // 0xD0
+    int commEnable;             // 0xD4
+    int commEcho;               // 0xD8
+};
+extern GameConfig pushedConfig;
+extern int soundStereoEnable;
+extern float soundSfxVolume;
+extern float soundMusicVolume;
+extern int g_BloodLevel;
+extern float engineBrightnessCorrection;
+extern int padVibrationEnable;
+extern int DLG_ShowDialogText;
+extern int subtitlesOn;
+extern int damageDisplayOn;
+extern int gameMultiPlayerMarkersOn;
+extern int gameCombatCamera;
+extern int gameReverseCameraYaw;
+extern int chatOn;
+extern float commRecord;
+extern float commThresh;
+extern float commPlayback;
+extern int commEcho;
+extern int commEnable;
+
+#ifdef NONMATCHING
+// Draft, 25/39 aligned (same size): only the order of the loads (and so the registers) differs; retail loads stereo, sfx,
+// music, blood level, brightness, then the rest in field order, which no order of these statements gives (the blood
+// level's load always comes out first or last). Pop is the same code reversed and matches.
+// Saves the options (the pause menu changes them and can cancel).
+void gamePushConfig()
+{
+    pushedConfig.brightness = engineBrightnessCorrection;
+    pushedConfig.musicVolume = soundMusicVolume;
+    pushedConfig.sfxVolume = soundSfxVolume;
+    pushedConfig.stereo = soundStereoEnable;
+    pushedConfig.vibration = padVibrationEnable;
+    pushedConfig.dialogText = DLG_ShowDialogText;
+    pushedConfig.subtitles = subtitlesOn;
+    pushedConfig.damageDisplay = damageDisplayOn;
+    pushedConfig.bloodLevel = g_BloodLevel;
+    pushedConfig.multiPlayerMarkers = gameMultiPlayerMarkersOn;
+    pushedConfig.combatCamera = gameCombatCamera;
+    pushedConfig.reverseCameraYaw = gameReverseCameraYaw;
+    pushedConfig.chat = chatOn;
+    pushedConfig.commRecord = commRecord;
+    pushedConfig.commThresh = commThresh;
+    pushedConfig.commPlayback = commPlayback;
+    pushedConfig.commEcho = commEcho;
+    pushedConfig.commEnable = commEnable;
+}
+#endif
+
+// Restores the options saved by gamePushConfig.
+void gamePopConfig()
+{
+    soundStereoEnable = pushedConfig.stereo;
+    soundSfxVolume = pushedConfig.sfxVolume;
+    soundMusicVolume = pushedConfig.musicVolume;
+    g_BloodLevel = pushedConfig.bloodLevel;
+    engineBrightnessCorrection = pushedConfig.brightness;
+    padVibrationEnable = pushedConfig.vibration;
+    DLG_ShowDialogText = pushedConfig.dialogText;
+    subtitlesOn = pushedConfig.subtitles;
+    damageDisplayOn = pushedConfig.damageDisplay;
+    gameMultiPlayerMarkersOn = pushedConfig.multiPlayerMarkers;
+    gameCombatCamera = pushedConfig.combatCamera;
+    gameReverseCameraYaw = pushedConfig.reverseCameraYaw;
+    chatOn = pushedConfig.chat;
+    commRecord = pushedConfig.commRecord;
+    commThresh = pushedConfig.commThresh;
+    commPlayback = pushedConfig.commPlayback;
+    commEcho = pushedConfig.commEcho;
+    commEnable = pushedConfig.commEnable;
+}
+
+// The icon (in the buttons' picture list) of a pad button mask; -1 for none.
+int gameButtonToIcon(int button)
+{
+    if (button == 0x80)
+        return 0x7D;
+    if (button == 0x20)
+        return 0x7B;
+    if (button == 0x10)
+        return 0x7C;
+    if (button == 0x40)
+        return 0x7E;
+    if (button == 0x8000)
+        return 0x7F;
+    if (button == 0x2000)
+        return 0x80;
+    if (button == 0x1000)
+        return 0x81;
+    if (button == 0x4000)
+        return 0x82;
+    if (button == 4)
+        return 0x83;
+    if (button == 1)
+        return 0x84;
+    if (button == 8)
+        return 0x85;
+    return button == 2 ? 0x86 : -1;
+}
+
+// The creature of the player closest to `from` (squared distance, from a huge start value), or 0 when no player exists.
+Creature *gameFindClosestPlayer(Point3 from)
+{
+    Point3 *at = &from;
+    Creature *closest = 0;
+    float best = 100000000000.0f;
+    for (int i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c) {
+            Point3 *pos = &c->pos;
+            float dx = pos->x - at->x;
+            float dy = pos->y - at->y;
+            float dz = pos->z - at->z;
+            float d = dx * dx + dy * dy + dz * dz;
+            if (d < best) {
+                best = d;
+                closest = c;
+            }
+        }
+    }
+    return closest;
+}
+
+#ifdef NONMATCHING
+// Draft, 15/38 aligned (0x8c vs 0x98): retail selects the byte offsets of the x and y entries separately (movz/movn on
+// mode*8 + 0/0x18 and mode*8 + 4/0x1C, no shared index); `loc[i].x`/`.y` with one index shares it, and float indexes
+// (mode*2 or mode*2+6) shift after the select.
+// Places the automap on the screen: its position, scale and clip rectangle depend on the map mode and on whether the
+// screen is split.
+void gameAutoMapInit(int level)
+{
+    map::init(level);
+    int mode = gameAutoMapMode;
+    int i = nmPlayers < 2 ? mode : mode + 3;
+    mapX = loc[i].x;
+    mapY = loc[i].y;
+    mapScale = scale[mode];
+    mapScissorX = scissor[i].x;
+    mapScissorY = scissor[i].y;
+}
+#endif
 
 // Lets every player skill build its tables of values per rank.
 void gameInitSkillRamps()

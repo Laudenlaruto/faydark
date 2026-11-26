@@ -3800,3 +3800,8 @@ gameSomeoneInShop__Fv                         src/main/drawcharactercallback.cpp
 gameDrawWorld__Fv                             src/main/drawcharactercallback.cpp
 gameInitSkillRamps__Fv                        src/main/drawcharactercallback.cpp
 specialSoundHandler__FiG6Point3               src/main/drawcharactercallback.cpp
+gameIsPaused__Fv                              src/main/drawcharactercallback.cpp
+gameButtonToIcon__Fi                          src/main/drawcharactercallback.cpp
+gameFindClosestPlayer__FG6Point3              src/main/drawcharactercallback.cpp
+gamePopConfig__Fv                             src/main/drawcharactercallback.cpp
+gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp
