@@ -956,6 +956,84 @@ void helpfulMessagesDraw(void)
 
 extern int playerGoldx[4];              // where each player's gold counter is on the screen
 extern int playerGoldy[4];
+extern int playerGoldIconx[4];          // where each player's gold icon is
+extern const char D_00484B58[];         // "%d"
+extern const char D_0046A848[];         // "gold03.tex"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void commaString(char *s);
+void fontPrint(int x, int y, char *text, int color);
+void fontColor(unsigned int color, int a, int b);
+int fontStringSize(Font *f, char *text, int arg);
+
+#ifdef NONMATCHING
+// Draft, 150/287 aligned (0x47c vs 0x41c: retail keeps the flight's vectors as Point3 temporaries in a 0x140-byte frame, as
+// hudGivePlayerGold does; its first loop counts down with a rising pointer). Draws the gold of the screen: every gold number in flight (a flying number is pulled toward its
+// player's counter with a drag on its speed and fades after 43 frames), then each local player's gold, with commas, at its
+// counter (right-aligned for the right-hand players) while it is showing, and the coin icon under it.
+void drawGold(void)
+{
+    if (gameNoDraw || hudNoDraw)
+        return;
+    fontStart(defaultFont, 6, 0x804080E4, -1);
+    for (int i = 0; i < 8; i++) {
+        GoldNumber *g = &goldNumber[i];
+        float *pos = (float *)g;
+        float *vel = (float *)g + 3;
+        if (netPlayerIsLocal(g->player) && g->amount) {
+            char text[0x30];
+            sprintf(text, D_00484B58, g->amount);
+            playerGettinIt[(int)g->player] = 0x3C;
+            pos[0] += vel[0];
+            pos[1] += vel[1];
+            pos[2] += vel[2];
+            float dx = (float)playerGoldx[(int)g->player] - pos[0];
+            float dy = (float)playerGoldy[(int)g->player] - pos[1];
+            float dz = -pos[2];
+            vel[0] += dx * 0.006366f;
+            vel[1] += dy * 0.006366f;
+            vel[2] += dz * 0.006366f;
+            vel[0] -= vel[0] * 0.0877659f;
+            vel[1] -= vel[1] * 0.0877659f;
+            vel[2] -= vel[2] * 0.0877659f;
+            int alpha = 0x80 - (frameNm - g->frame) * 3;
+            if (alpha > 0x80)
+                alpha = 0x80;
+            if (alpha < 0)
+                alpha = 0;
+            fontColor((alpha << 24) | 0x4080E4, -1, 0);
+            fontPrint((int)pos[0], (int)pos[1], text, 100000);
+        }
+    }
+    for (int p = 0; p < 4; p++) {
+        if (!netPlayerIsLocal(p))
+            continue;
+        if (playerGettinIt[p]) {
+            playerGettinIt[p]--;
+            if (goldAlpha[p] < 0x80)
+                goldAlpha[p] += 4;
+        } else if (goldAlpha[p] > 0) {
+            goldAlpha[p] -= 4;
+        }
+        if (goldAlpha[p] <= 0)
+            continue;
+        char text[0x30];
+        fontColor((goldAlpha[p] << 24) | 0x4080E4, -1, 0);
+        sprintf(text, D_00484B58, player[p].gold);
+        commaString(text);
+        if (p == 1 || p == 3)
+            fontPrint(playerGoldx[p] - fontStringSize(defaultFont, text, 100000), playerGoldy[p], text, 100000);
+        else
+            fontPrint(playerGoldx[p], playerGoldy[p], text, 100000);
+    }
+    fontEnd();
+    for (int p = 0; p < 4; p++) {
+        if (goldAlpha[p] > 0)
+            textureDrawColor((_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A848), playerGoldIconx[p],
+                             playerGoldy[p] - 10, 6, (goldAlpha[p] << 24) | 0x808080);
+    }
+}
+#endif
+
 extern "C" float sqrtf(float);
 
 #ifdef NONMATCHING
