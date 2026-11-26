@@ -1299,3 +1299,106 @@ void shopDrawInfoBox(int p, screenStruct *s, item::description *d, int sell, int
     displayItemStats(p, x, top + 0x17, d, c2, c1, lines);
 }
 #endif
+
+extern const char D_00467918[];         // "mousecursor.tex"
+extern const char D_00467928[];         // "mousecursor2.tex"
+extern const char D_00467940[];         // "inventoryunderbar.tex"
+extern const float D_004805CC;          // how much the fade under the grid grows per line
+extern const float D_004805D0;          // the lowest line of the grid that is drawn
+extern int iRandState;
+extern int localRandState;
+extern int buySellVertSpacing;
+void textureDrawFloat(_texture *t, float x, float y, int z, unsigned int color, float sx, float sy);
+void runStats(int column, int page);
+void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description *d, int col, int row, int inv);
+
+#ifdef NONMATCHING
+// Draft, not compared closely. Draws one column of the shop (`inv` 0) or of the inventory screen (`inv` 1): the mouse cursor
+// (with the picked item under it), then by the screen's page the stats or the grid of items, whose rows are drawn from
+// the scroll position `f28` with a fade at the bottom; the item under the cursor gets its info box.
+void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
+{
+    if (p < 0)
+        return;
+    buySellVertSpacing = 0x22;
+    localRandState = p * 0xE171F;
+    for (int i = 0; i < 4; i++)
+        itemInfoHeight[i] = 0;
+    int visible = s->f24 - buySellVertSpacing * 2;
+    hideAbilityAdjustMouse[column] = 0;
+    if (visible < 0)
+        visible = 0;
+    if (player[p].abilityPoints != 0 && s->f50 == 5)
+        hideAbilityAdjustMouse[column] = 1;
+    if (multiHelpMessageOn[p])
+        shopDisableMouse[column] = 1;
+    if (!shopDisableMouse[column] && !(&shopMouseDecay.x)[column] && !hideAbilityAdjustMouse[column]) {
+        if (s->f58 == 0) {
+            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467918), s->f44, s->f48, 7,
+                             0x80808080, 1.0f, 1.0f);
+            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467918), s->f44, s->f48 + 3.0f, 7,
+                             0x34000000, 1.0f, 1.0f);
+        } else {
+            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467928), s->f44, s->f48, 7,
+                             0x80808080, 1.0f, 1.0f);
+            textureDrawFloat((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467928), s->f44, s->f48 + 3.0f, 7,
+                             0x34000000, 1.0f, 1.0f);
+            _texture *pic = (_texture *)item::getPic(player[p].texIndex, *(item::description **)((char *)s + 0x64));
+            textureDrawColor(pic, (int)(s->f44 + 22.0f), (int)(s->f48 + 22.0f), 7, 0x80808080);
+            textureDrawColor(pic, (int)(s->f44 + 22.0f), (int)(s->f48 + 25.0f), 7, 0x34000000);
+        }
+    }
+    shopDisableMouse[column] = 0;
+    if ((&shopMouseDecay.x)[column] > 0)
+        (&shopMouseDecay.x)[column]--;
+    if (s->f30 == 1)
+        shopDisableMouse[column] = s->f30;
+    switch (s->f50) {
+    case 3:
+        runStats(column, 0);
+        break;
+    case 4:
+        runStats(column, 1);
+        break;
+    case 5:
+        if (player[p].f0F2 == 0)
+            runStats(column, 2);
+        else
+            runStats(column, 3);
+        break;
+    default: {
+        int cx = (int)(s->f44 - (float)s->f00 - 17.0f);
+        int hoverCol = cx < -4 ? -4 : cx / 32;
+        int cy = (int)(s->f48 + (float)(-(rcursor->height / 2) - visible + 0x8C) + (float)s->f28 - 229.0f);
+        int hoverRow = cy < 0 ? -1 : cy / 34;
+        float fade = 0.0f;
+        for (int y = 0x19D; y != 0x1DE; y++) {
+            fade += D_004805CC;
+            if (fade > 128.0f)
+                fade = 128.0f;
+            if (fade < 0.0f)
+                fade = 0.0f;
+            if (y >= 0x5D)
+                rectangleDraw(s->f00 + 0xF, y, s->f00 + 0x131, y + 1, 4, (int)fade << 24);
+        }
+        textureDrawColor((_texture *)lumpFindResource((char *)D_00466C00, (char *)D_00467940), column * 0x140, 0x62, 5,
+                         0x80808080);
+        iRandState = p * 0x3184B3;
+        for (int row = 0; row < 0x4B; row++) {
+            for (int c = 0; c < 9; c++) {
+                char *grid = (char *)(inv == 0 ? shopGrid : invGrid);
+                item::description *d = (item::description *)(grid + s->f50 * 0xBDD8 + column * 0x23988 + row * 72 + c * 0x1518);
+                float y = (float)(-(rcursor->height / 2) - visible + buySellVertSpacing * row + 0x8C) - (float)s->f28;
+                if (y < D_004805D0 && y > -50.0f) {
+                    if (hoverRow == row && hoverCol == c)
+                        shopDrawInfoBox(p, s, d, inv, 0x46, 0x80, (int)s->f44, (int)(s->f48 + 32.0f));
+                    shopDrawItemBitmap(column, s, y, d, c, row, inv == 0);
+                }
+            }
+        }
+        break;
+    }
+    }
+    shopDrawTaskBar(s);
+}
+#endif
