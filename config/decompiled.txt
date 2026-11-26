@@ -3819,3 +3819,4 @@ gameSetObjectVis__Fv                          src/main/drawcharactercallback.cpp
 playHitSound__FiP8Creatureiifi                src/main/drawcharactercallback.cpp
 gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp
 gameBoot__Fv                                  src/main/drawcharactercallback.cpp
+HUDRunFrame__Fv                               src/main/hudmsgcallback.cpp
