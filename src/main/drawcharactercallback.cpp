@@ -4,10 +4,65 @@
 #include "world.h"
 #include "trigger.h"
 #include "resource.h"
+#include "mcconfig.h"
 #include "debugrecall.h"
 
 void playerRecallSpell();
 void playerCheckRecallHotKey();
+
+extern GameObject **mapObjList;
+extern int gameShowEnemiesInMap;
+
+#ifdef NONMATCHING
+// Draft, 93/100 aligned (0x188 vs 0x190): same logic; retail shares the tails differently (cases 0 and 3 store their three
+// values through one common store sequence, cases 1/2 and the enemy case share the final `*c = 0`).
+// The map marker of object `index`: where it is, its heading and a color (a, b, c = the three channels) by whom it is: each
+// player has its own, enemies (when shown) are red or blue. Returns 1, or -1 for an empty slot or a hidden enemy.
+int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b, int *c)
+{
+    GameObject *o = mapObjList[index];
+    if (!o)
+        return -1;
+    if (typeid(*o) == typeid(Player)) {
+        switch (((Player *)o)->slot) {
+        case 0:
+            *a = 0xB6;
+            *b = 0x2F;
+            *c = 0x3A;
+            break;
+        case 1:
+            *a = 0;
+            *b = 0xBF;
+            *c = 0;
+            break;
+        case 2:
+            *a = 0xB4;
+            *b = 0xB2;
+            *c = 0;
+            break;
+        case 3:
+            *a = 0x1D;
+            *b = 0x20;
+            *c = 0xA1;
+            break;
+        }
+    } else {
+        if (!gameShowEnemiesInMap)
+            return -1;
+        if (o->flags & 0x1000000) {
+            *a = 0;
+            *b = 0x40;
+        } else {
+            *a = 0x40;
+            *b = 0;
+        }
+        *c = 0;
+    }
+    *pos = o->pos;
+    *heading = o->heading;
+    return 1;
+}
+#endif
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
 // levelName as its parts: the level's file name, then the world's and the area's name for display.
@@ -148,30 +203,9 @@ int gameCheckNoSaveZone()
     return saveOk == 0;
 }
 
-// The options (sound, controller, display, voice chat) as gamePushConfig saved them, for gamePopConfig.
-struct GameConfig {
-    int f00;                    // 0x00
-    float brightness;           // 0x04
-    float musicVolume;          // 0x08
-    float sfxVolume;            // 0x0C
-    int stereo;                 // 0x10
-    int vibration;              // 0x14
-    int dialogText;             // 0x18
-    int subtitles;              // 0x1C
-    int damageDisplay;          // 0x20
-    int bloodLevel;             // 0x24
-    int multiPlayerMarkers;     // 0x28
-    int combatCamera;           // 0x2C
-    int reverseCameraYaw;       // 0x30
-    char pad34[0xC4 - 0x34];
-    int chat;                   // 0xC4
-    float commRecord;           // 0xC8
-    float commThresh;           // 0xCC
-    float commPlayback;         // 0xD0
-    int commEnable;             // 0xD4
-    int commEcho;               // 0xD8
-};
-extern GameConfig pushedConfig;
+// The options (sound, controller, display, voice chat) as gamePushConfig saved them, for gamePopConfig: a copy of the
+// memory card's configuration.
+extern MCConfig pushedConfig;
 extern int soundStereoEnable;
 extern float soundSfxVolume;
 extern float soundMusicVolume;
@@ -295,6 +329,38 @@ void gameGetShortPlayerName(char *name, Font *font, int width, char *out)
     strcpy(out, buf);
 }
 
+struct AnimationHeader;
+int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
+void *lumpFindResource(char *lump, char *name);
+
+// One step of eRand(): the global generator.
+static inline unsigned int eRandStep()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+// Plays the footstep sound at `at`: in water, or by the armor worn (`flags` bits 0x400000 plate, 0x200000 chainmail,
+// 0x100000 leather, any other of 0x780000 cloth; no armor, no sound), a random one of the variants.
+void gameFootstepSound(Point3 at, int water, int unused, int flags)
+{
+    char name[0x80];
+    if (water) {
+        sprintf(name, "fs_water%d.anm", eRandStep() % 2 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), at, 1.0f);
+    } else if (flags & 0x780000) {
+        if (flags & 0x400000)
+            sprintf(name, "foly_plate%d.anm", eRandStep() % 5 + 1);
+        else if (flags & 0x200000)
+            sprintf(name, "foly_chainmail%d.anm", eRandStep() % 5 + 1);
+        else if (flags & 0x100000)
+            sprintf(name, "foly_leather%d.anm", eRandStep() % 5 + 1);
+        else
+            sprintf(name, "foly_cloth%d.anm", eRandStep() % 4 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", name), at, 1.0f);
+    }
+}
+
 extern int gamePlayersPresent;
 extern int padFilter;
 void scriptSetGameState(char *name, int value);
@@ -360,6 +426,37 @@ void checkSave(GameObject *o)
 }
 
 extern char objectVisUseCamCenter;
+
+extern char objectVisCount;
+extern Point3 objectVisPoints[];
+Creature *DLG_GetDialogCreature();
+
+// Collects the points the objects' visibility is judged from: the creature in dialog, else every player's position (or
+// the view center when the camera is not on the players and nothing network-related forbids it).
+void gameSetObjectVis()
+{
+    if (DLG_GetDialogCreature()) {
+        Creature *speaker = DLG_GetDialogCreature();
+        objectVisUseCamCenter = 0;
+        objectVisCount = 1;
+        objectVisPoints[0] = speaker->pos;
+        return;
+    }
+    int free = gameCam->f34 != 1;
+    if (netNetworkMode) {
+        if (cutMode)
+            objectVisUseCamCenter = free;
+        else
+            objectVisUseCamCenter = 0;
+    } else
+        objectVisUseCamCenter = free;
+    objectVisCount = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c)
+            objectVisPoints[objectVisCount++] = c->pos;
+    }
+}
 
 // Whether `p` lies within `range` (on the ground plane) of the view center, or of any player when objects are not judged
 // from the camera.
@@ -561,6 +658,68 @@ void gameNetKick(int keep)
         }
     }
 }
+
+extern char controlStyle;
+void soundUpdateMusicVolume(void);
+
+#ifdef NONMATCHING
+// Draft, 66/105 aligned (0x19c vs 0x1a4): the logic and the order of each global/field store pair is retail's (known from its
+// stores), but ours schedules the later stores (the field copies of the voice chat values, the blood level...) up among
+// the first ones where retail keeps source order, and the button loop is entered differently.
+// Resets the options to their defaults (`player` -1: all of them, with the sound and display options) and the button
+// bindings of the player (or of all of them) to the layout of the control style.
+void gameSetDefaultGameConfig(int which)
+{
+    if (which == -1) {
+        soundSfxVolume = MC_GameConfig.sfxVolume = 0.5f;
+        soundMusicVolume = MC_GameConfig.musicVolume = 0.5f;
+        soundUpdateMusicVolume();
+        commRecord = 0.8f;
+        commThresh = 0.25f;
+        commPlayback = 0.5f;
+        commEnable = MC_GameConfig.commEnable = 1;
+        MC_GameConfig.dialogText = DLG_ShowDialogText = 1;
+        MC_GameConfig.subtitles = subtitlesOn = 1;
+        MC_GameConfig.damageDisplay = damageDisplayOn = 1;
+        soundStereoEnable = MC_GameConfig.stereo = 1;
+        padVibrationEnable = MC_GameConfig.vibration = 1;
+        g_BloodLevel = MC_GameConfig.bloodLevel = 0;
+        engineBrightnessCorrection = MC_GameConfig.brightness = 0.5f;
+        gameMultiPlayerMarkersOn = MC_GameConfig.multiPlayerMarkers = 1;
+        gameReverseCameraYaw = MC_GameConfig.reverseCameraYaw = 0;
+        gameCombatCamera = MC_GameConfig.combatCamera = 1;
+        chatOn = MC_GameConfig.chat = 1;
+        MC_GameConfig.f00 = 0;
+        MC_GameConfig.commRecord = 0.8f;
+        MC_GameConfig.commThresh = 0.25f;
+        MC_GameConfig.commPlayback = 0.5f;
+        MC_GameConfig.commEcho = 0;
+        commEcho = 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (which == -1 || i == which) {
+            ButtonSet *b = &MC_GameConfig.buttons[i];
+            if (controlStyle == 1) {
+                b->energyPotion = 1;
+                b->attack = 0x40;
+                b->spell1 = 0x20;
+                b->spell2 = 0x10;
+            } else if (controlStyle == 0) {
+                b->energyPotion = 1;
+                b->attack = 0x20;
+                b->spell1 = 0x10;
+                b->spell2 = 0x40;
+            } else
+                continue;
+            b->action = 0x80;
+            b->automap = 0x400;
+            b->block = 8;
+            b->healthPotion = 2;
+            b->weaponToggle = 4;
+        }
+    }
+}
+#endif
 
 // The icon (in the buttons' picture list) of a pad button mask; -1 for none.
 int gameButtonToIcon(int button)
