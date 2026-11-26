@@ -3,8 +3,9 @@
 
 #include "animationstate.h"
 
-struct DlgOption {              // an answer of the dialog (0x54 bytes): the name of the script that tells whether it is offered
-    char script[0x54];
+struct DlgOption {              // an answer of the dialog (0x54 bytes)
+    char text[0x10];            // 0x00: the key of its text
+    char script[0x44];          // 0x10: the name of the script that tells whether it is offered
 };
 
 struct DlgPacket {              // a line of the dialog (0x448 bytes)
@@ -12,9 +13,7 @@ struct DlgPacket {              // a line of the dialog (0x448 bytes)
     char text[0x10];            // 0x21: the key of the line's text
     char sound[0x23];           // 0x31: the name of the voice and the animation of the line
     int optionCount;            // 0x54
-    char pad58[0x68 - 0x58];
-    DlgOption options[1];       // 0x68
-    char padBC[0x448 - 0xBC];
+    DlgOption options[12];      // 0x58
 };
 
 extern DlgPacket *curDlg;
@@ -360,3 +359,133 @@ void DLG_Init(void)
     engineAddTask(drawDialog, 0x6E, (char *)D_0046CE00, 1);
     curDlg = 0;
 }
+
+extern int flaredIn;
+extern int flaredOut;
+extern int DLG_ShowDialogText;
+extern int nameChars;
+extern unsigned short dlgName[];
+extern float coreInterfaceFadeUpVal[4];
+extern int padAcceptButtonFontChar;
+extern const char D_0046CE38[];         // "Affirmation"
+extern const char D_0046CE48[];         // "dialogMore"
+extern const char D_00485060[];         // "%c"
+extern const char D_00485068[];         // "(%s)"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+struct _texture;
+void coreInterfaceFadeUp(int i);
+void fontRestrict(int c);
+void fontScissor(int x1, int y1, int x2, int y2);
+void fontColor(unsigned int color, int a, int b);
+void fontPrint(int x, int y, char *text, int color);
+void fontPrintu(int x, int y, unsigned short *text, int color);
+void fontPrintCentered(int x, int y, char *text, int color);
+void fontPrintCenteredu(int x, int y, unsigned short *text, int color);
+void textureDrawColor(_texture *tex, int x, int y, int z, unsigned int color);
+void ustrcpy(unsigned short *dst, unsigned short *src);
+float evalHermite(float t, float p0, float p1, float m0, float m1);
+int lineToY(int line);
+int soundGetStreamPlayStatus(int stream);
+
+#ifdef NONMATCHING
+// Draft, 269/362 identical (343 aligned), 0x5a4 vs 0x5a8: retail keeps the alpha word in s3 and the highlight colour in s2 (ours
+// the other way round; rasolve finds no allocation-only fix), and the `max(1, d)` of the name fade compiles to `slti` here where
+// retail compares against a register holding 1. Draws the dialog box: the text of the line, then, once all of it is shown, the answers (the chosen
+// one highlighted, the marker sliding between the lines) or the "Affirmation" prompt, or the "more" prompt, the box texture and
+// the name of the speaker, which fades out letter by letter at the end (and `(player)` on a remote machine).
+void drawDialog(void)
+{
+    char buf[0x100];
+    unsigned short name[0x80];
+    if (!curDlg)
+        return;
+    if (swooping)
+        return;
+    if (!flaredIn) {
+        flaredIn = 1;
+        coreInterfaceFadeUp(0);
+    }
+    float fade;
+    if (flaredOut)
+        fade = (1.0f - coreInterfaceFadeUpVal[0]) * 128.0f;
+    else
+        fade = coreInterfaceFadeUpVal[0] * 128.0f;
+    unsigned int alpha = (int)fade << 24;
+    unsigned int textColor = alpha | 0x3A5262;
+    unsigned int nameColor = alpha | 0x806464;
+    unsigned int promptColor = alpha | 0x606060;
+    unsigned int chosenColor = alpha | 0x36775A;
+    unsigned int optionColor = alpha | 0x404040;
+    fontStart(mediumFont, 6, textColor, -1);
+    if (letterAtATime)
+        fontRestrict(textBodyChars);
+    int top = lineToY(1) + 6;
+    fontScissor(0, top, 0x280, lineToY(6));
+    fontPrintWrapu(0x38, lineToY(1) - scrollY, textBody, 0x20C, 0x127, DLG_ShowDialogText ? 0x181 : 0x127, 0x12);
+    fontRestrict(-1);
+    fontScissor(0, 0, 0x280, 0x1C0);
+    if (textPageDone) {
+        if (showOptions) {
+            if (DLG_ShowDialogText || !(waitForSound || soundGetStreamPlayStatus(2)) || cancelStreamWait) {
+                if (optionCount) {
+                    for (int i = 0; i < optionCount; i++) {
+                        if (i == optionIndex)
+                            fontColor(chosenColor, -1, 0);
+                        else
+                            fontColor(optionColor, -1, 0);
+                        fontPrintWrapu(0x56, optionLinePos[i], textGetString(curDlg->options[optTbl[i]].text), 0x20C, -0x64,
+                                       0x244, 0x12);
+                    }
+                } else {
+                    fontColor(chosenColor, -1, 0);
+                    int y = lineToY(6);
+                    fontPrintu(0x56, y, textGetString((char *)D_0046CE38), 1000000);
+                }
+                fontColor(chosenColor, -1, 0);
+                int y;
+                if (curDlg->optionCount) {
+                    float t = evalHermite(cursorTween, 0.0f, 1.0f, -1.0f, -1.0f);
+                    int from = optionLinePos[optionIndex];
+                    int to = optionLinePos[nextIndex];
+                    y = (int)((float)(int)(from + (to - from) * t) + 0.5f);
+                } else
+                    y = 0x18E;
+                fontColor(promptColor, -1, 0);
+                sprintf(buf, D_00485060, padAcceptButtonFontChar);
+                fontPrint(0x38, y, buf, 100000);
+                optionsShowing = 1;
+            }
+        }
+    }
+    if (textPageDone && showMore) {
+        fontColor(promptColor, -1, 0);
+        sprintf(buf, D_00485060, padAcceptButtonFontChar);
+        fontPrint(0x33, 0x18E, buf, 100000);
+        fontColor(chosenColor, -1, 0);
+        fontPrintu(0x51, 0x18E, textGetString((char *)D_0046CE48), 1000000);
+    }
+    fontEnd();
+    textureDrawColor((_texture *)boxTex, 0x23, 0x118, 5, alpha | 0x808080);
+    if (DLG_ShowDialogText) {
+        ustrcpy(name, dlgName);
+        name[nameChars] = 0;
+        if (flaredOut) {
+            if (nameChars) {
+                int d = (int)(nameChars * 0.6f);
+                nameChars -= d < 1 ? 1 : d;
+            }
+            if (nameChars < 0)
+                nameChars = 0;
+        }
+        fontStart(mediumFont, 6, nameColor, -1);
+        fontPrintCenteredu(0xAE, 0x11D, name, 1000000);
+        fontEnd();
+        if (!netPlayerIsLocal(activePlayer)) {
+            fontStart(mediumFont, 6, nameColor, -1);
+            sprintf(buf, D_00485068, player[activePlayer].name);
+            fontPrintCentered(0xB0, 0x100, buf, 10000);
+            fontEnd();
+        }
+    }
+}
+#endif
