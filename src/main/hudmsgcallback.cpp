@@ -817,3 +817,60 @@ void HUDRunFrame(void)
         drawCompassOn--;
 }
 #endif
+
+#include "math3d.h"
+#include "world.h"
+extern int validLocalPlayer;
+extern const char D_0046A9F8[];         // "compass.lmp"
+extern const char D_0046AA08[];         // "compass.vif"
+extern const char D_0046AA18[];         // "compass.tex"
+void matRot(Matrix34 *m, int axis, short angle);
+void matIdent(Matrix34 *m);
+void modelSetNoZRead(void);
+void modelResetOptionalParams(void);
+
+#ifdef NONMATCHING
+// Draft, 1/213 identical (152 aligned), 0x344 vs 0x354: the calls and their arguments are retail's; the frame is 16 bytes smaller
+// (retail gives each by-value Point3 argument of modelDraw its own temporary and keeps the address of the offset in a register),
+// and the saved registers hold the lump names in another order. Draws the compass arrow in front of the camera, turned towards the point the compass shows (twice,
+// the second time without the local lights), and its label under it; only for a local player with a body and no dialog open.
+void drawCompass(void)
+{
+    Matrix44 view;
+    Matrix34 m;
+    Point3 ofs;
+    Point3 at;
+    ofs.x = -0.114f;
+    ofs.y = 0.157f;
+    ofs.z = -5.75479f;
+    if (!localNmPlayersAlive || validLocalPlayer == -1 || !player[validLocalPlayer].creature || DLG_Active() || !drawCompassOn)
+        return;
+    view = worldViewMatrix;
+    matTrans(&view, 0.0f, 0.0f, 0.0f);
+    matUntransform(&at, &view, &ofs);
+    at.x += worldCameraPos.x;
+    at.y += worldCameraPos.y;
+    at.z += worldCameraPos.z;
+    matIdent(&m);
+    matTrans(&m, at.x, at.y, at.z);
+    Creature *c = player[validLocalPlayer].creature;
+    matRot(&m, 2, (short)(iatan2(c->pos.y - drawCompassPoint.y, c->pos.x - drawCompassPoint.x) - 0x8000));
+    modelSetNoZRead();
+    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA08);
+    _texture *tex = (_texture *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA18);
+    Point3 scale1(0.0f, 0.0f, 1.0f);
+    modelDraw(model, tex, 5, scale1, &m, 0, -1, 0, 0);
+    modelResetOptionalParams();
+    lightDisableVolumetricLighting();
+    lightDisableLocalLights();
+    model = (_modelHeader *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA08);
+    tex = (_texture *)lumpFindResource((char *)D_0046A9F8, (char *)D_0046AA18);
+    Point3 scale2(0.0f, 0.0f, 1.0f);
+    modelDraw(model, tex, 5, scale2, &m, 0, -1, 0, 0);
+    modelResetOptionalParams();
+    lightResetOptionalParams();
+    fontStart(smallFont, 5, 0x632F6159, -1);
+    fontPrintWrapCenteredu(0x41, 0x18A, drawCompassTitle, 0x83, -0x64, 0x1F4, 0x12);
+    fontEnd();
+}
+#endif
