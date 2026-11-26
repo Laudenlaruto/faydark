@@ -3793,3 +3793,10 @@ frontEndStartInNetMenu__Fv                    src/main/runfrontend.cpp
 frontendInitControllerConfig__Fi              src/main/runfrontend.cpp
 launchPlayerSelect__Fv                        src/main/runfrontend.cpp
 frontEndInit__Fi                              src/main/runfrontend.cpp
+gameItemTreasureRamp__Fv                      src/main/drawcharactercallback.cpp
+gameGetFullLevelName__FPc                     src/main/drawcharactercallback.cpp
+gameCloseToCamera__FP6Point3                  src/main/drawcharactercallback.cpp
+gameSomeoneInShop__Fv                         src/main/drawcharactercallback.cpp
+gameDrawWorld__Fv                             src/main/drawcharactercallback.cpp
+gameInitSkillRamps__Fv                        src/main/drawcharactercallback.cpp
+specialSoundHandler__FiG6Point3               src/main/drawcharactercallback.cpp
