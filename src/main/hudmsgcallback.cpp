@@ -4,6 +4,7 @@
 #include "inventory.h"
 #include "mcconfig.h"
 #include "hud.h"
+#include "texture.h"
 
 int netSendMessage(int handle, unsigned char *buf, int len);
 int netPlayerIsLocal(int p);
@@ -284,6 +285,69 @@ void doNetCamToggle(void)
         }
     }
 }
+
+extern int netTrouble;                  // frames the connection has been bad for
+extern char netKickedOut;
+extern int coreLoading;
+extern int drawFrameNm;
+extern int gameBailFromGameLoop;
+extern const char D_0046A790[];         // "noconnect.tex"
+extern const char D_0046A7A0[];         // "netMessageLostConnection"
+extern const char D_0046A7C0[];         // "netMessageKickedOut"
+extern const char D_0046A7D8[];         // "netMessageHostGone"
+void gameNetKick(int p);
+int netPlayerIsConnected(int p);
+void drawGold(void);
+void runHUD(int p);
+void helpfulMessagesDraw(void);
+void drawBust(void);
+void drawCompass(void);
+int hudRunNoControllers(int p);
+
+// Shows `key`'s text as the information message for 300 frames, over any screen.
+inline void showNetMessage(const char *key)
+{
+    ustrcpy(infoMessage, textGetString((char *)key));
+    infoMessageTimer = 300;
+    infoMessageAlways = 1;
+}
+
+#ifdef NONMATCHING
+// Draft, 127/128 aligned, same size: the one difference is the second branch of the `!coreLoading && !cutMode` test, a
+// branch-likely in ours (retail's plain `bnez` carries the copy of the `netNetworkMode` load in its delay slot); `!(a || b)`
+// compiles the same.
+// The HUD of the frame: gold, every player's HUD, the help windows, the bust and compass, the camera hint of dead
+// players and the "no controller" message; and, in a network game with trouble, the lost-connection icon and the messages that
+// end the game when the connection is gone for good.
+void HUDDrawFrame(void)
+{
+    drawGold();
+    for (int i = 0; i < nmPlayers; i++)
+        runHUD(i);
+    helpfulMessagesDraw();
+    drawBust();
+    drawCompass();
+    doNetCamToggle();
+    if (!coreLoading && !cutMode)
+        hudRunNoControllers(nmPlayers);
+    if (netNetworkMode && netTrouble) {
+        if (drawFrameNm & 0x20) {
+            _texture *tex = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A790);
+            textureDrawColor(tex, 0x140 - tex->width / 2, 0xE0 - tex->height / 2, 7, 0x80808080);
+        }
+        if (netTrouble > 0x4B0)
+            showNetMessage(D_0046A7A0);
+        if (netKickedOut)
+            showNetMessage(D_0046A7C0);
+        if (!netPlayerIsConnected(0))
+            showNetMessage(D_0046A7D8);
+        if (netTrouble > 0x708 || (netTrouble > 0x258 && (netKickedOut || !netPlayerIsConnected(0)))) {
+            gameNetKick(0);
+            gameBailFromGameLoop = 1;
+        }
+    }
+}
+#endif
 
 extern "C" float powf(float, float);
 
