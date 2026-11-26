@@ -123,6 +123,11 @@ def to_cpp(text: str) -> str:
     # tools/permute.py's spellings: reference parameters, constructor-call declarations
     text = re.sub(r"\b(\w+)__PERMREF\b", r"\1 &", text)
     text = re.sub(r"\b(\w+)\s*=\s*__perm_ctor__\s*\(", r"\1(", text)
+    text = re.sub(r"\b__perm_tmp__(\w+)\s*\(", r"\1(", text)
+    ops = {"call": "()", "index": "[]", "eq": "==", "ne": "!=", "addset": "+=", "subset": "-=", "mulset": "*=",
+           "divset": "/=", "le": "<=", "ge": ">=", "add": "+", "sub": "-", "mul": "*", "div": "/", "set": "=", "lt": "<",
+           "gt": ">"}  # tools/permute.py's OPERATORS
+    text = re.sub(r"__perm_op_([a-z]+)__", lambda m: "operator" + ops[m.group(1)], text)
     text = re.sub(r"\b__perm_typeid__\s*\(\s*\(\s*(\w+)\s*\*\s*\)\s*0\s*\)", r"typeid(\1)", text)
     while m := re.search(r"\b__perm_delete__\s*\(", text):
         end = close_paren(text, m.end() - 1)
@@ -131,5 +136,18 @@ def to_cpp(text: str) -> str:
     return ctor_to_cpp(text)
 
 
+def restore_const(text: str, name: str) -> str:
+    """`) const` back after the parameters of the definition of `name` (`VIPlane::Project`): tools/permute.py
+    drops it for the C parser (`--const NAME` in the permuter's compile.sh)."""
+    m = re.search(rf"{re.escape(name)}\s*\(", text)
+    if not m:
+        return text
+    end = close_paren(text, m.end() - 1)
+    return text[:end] + " const" + text[end:]
+
+
 if __name__ == "__main__":
-    sys.stdout.write(to_cpp(sys.stdin.read()))
+    out = to_cpp(sys.stdin.read())
+    if len(sys.argv) == 3 and sys.argv[1] == "--const":
+        out = restore_const(out, sys.argv[2])
+    sys.stdout.write(out)
