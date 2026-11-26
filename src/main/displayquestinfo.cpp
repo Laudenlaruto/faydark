@@ -125,6 +125,61 @@ void ustrcat(unsigned short *dst, unsigned short *src);
 void ustrcat(unsigned short *dst, char *src);
 float playerGetSlamDamageAdd(int rank);
 
+extern const char D_00468F90[];         // "NextLevel"
+extern const char D_00484AD8[];         // "+15"
+extern const char D_00484A70[];         // "%d-%d"
+void fontPrint(int x, int y, char *text, int color);
+int fontStringSize(Font *f, char *text, int arg);
+
+// Shows what the next rank of a feat gives, in the skill-tree description box of the screen shifted by `x`: the heading, then
+// the bonus of that rank (a number and the name of what it raises) from the feat's flags; `p` is the player, `feat` the feat's
+// index in the player's ranks. (`next` is only read by the damage case, the "+1" text takes no number.)
+int displayNextLevel(skillStruct *skill, int feat, int p, int x)
+{
+    char buf[0x20];
+    unsigned short ubuf[0x100];
+    PlayerGold *g = &player[p];
+    fontPrintWrapu(x + 0x156, 0x10E, textGetString((char *)D_00468F90), 0x10A, -0x32, 0x258, 0x15);
+    int rank = g->featRank[feat];
+    int next = rank + 1;
+    long long f = skill->flags;
+    if (f & 0x20) {
+        sprintf(buf, D_00484A90);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00468F28), 1000000);
+    } else if (f & 0x40) {
+        sprintf(buf, D_00484AD8);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AA0), 1000000);
+    } else if (f & 0x80) {
+        sprintf(buf, D_00484AA8);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00468F38), 1000000);
+    } else if (f & 0x8) {
+        sprintf(buf, D_00484A70, next * 5 + 8, next * 5 + 16);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AD0), 1000000);
+    } else if (f & 0x100) {
+        sprintf(buf, D_00484AB0);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AB8), 1000000);
+    } else if (f & 0x200) {
+        sprintf(buf, D_00484AC0, rank * 15 + 135);
+        ustrcpy(ubuf, buf);
+        ustrcat(ubuf, (char *)D_00484A60);
+        ustrcat(ubuf, textGetString((char *)D_00468F48));
+        fontPrintu(x + 0x1B8, 0x10E, ubuf, 1000000);
+    } else if (f & 0x10) {
+        sprintf(buf, D_00484AC0, rank * 10 + 120);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+    } else if (f & 0x8000) {
+        sprintf(buf, D_00484AC8, (int)powf((float)(rank * 5 + 5), 1.1f) + 5);
+        fontPrint(x + 0x1B8, 0x10E, buf, 100000);
+        fontPrintu(x + fontStringSize(smallFont, buf, 100000) + 0x1BF, 0x10E, textGetString((char *)D_00484AD0), 1000000);
+    }
+    return 0;
+}
+
 #ifdef NONMATCHING
 // Draft, 178/221 aligned, 0x358 vs 0x374: the branches and their texts agree. Retail loads the key into a0 in each branch and
 // jumps to one shared `textGetString` + `ustrcat` block placed before the slam branch, sets a1 of `ustrcat(out, " ")` before a0
