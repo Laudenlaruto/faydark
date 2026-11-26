@@ -876,6 +876,84 @@ void drawCompass(void)
 }
 #endif
 
+extern int bossMeterCurrent;            // the boss's health, bossMeterMax its largest value so far
+extern int bossMeterMax;
+extern int bossMeterAlpha;
+extern char bossMeterName[];            // the text key of the boss's name
+extern const char D_00484B30[];         // "hud.lmp"
+extern const char D_0046A600[];         // "bossmeter.tex"
+extern const char D_0046A610[];         // "bossmeter_pal.tex"
+extern const float D_00480610;
+void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int b, int c, int d);
+int fontStringSizeu(Font *f, unsigned short *text, int arg);
+
+#ifdef NONMATCHING
+// Draft, 145/240 aligned (0x3bc vs 0x3c8: retail holds 6 and 7 in saved registers for the two message-style uses, and the
+// `infoMessageAlways` test is made before the timer test's frame). Draws the HUD's information message (fading in and out with its timer) and, while a boss is
+// fighting, its name and health meter: a bar whose width is the health's share (fading out after the death), under the meter
+// texture (the Japanese one has its own, wider texture).
+void helpfulMessagesDraw(void)
+{
+    static int messageAlpha;
+    static char bossInitFlag;
+    static short lastBossHealth;
+    if (infoMessageTimer > 0 && (!hudNoDraw || infoMessageAlways)) {
+        int a = infoMessageTimer < 0x20 ? infoMessageTimer * 4 : messageAlpha + 3;
+        messageAlpha = a;
+        if (a > 0x80) {
+            messageAlpha = 0x80;
+            a = 0x80;
+        }
+        fontStart(defaultFont, infoMessageAlways ? 7 : 6, (a << 24) | 0x1E6464, -1);
+        fontPrintCenteredu(0x140, 0x4E, infoMessage, 1000000);
+        fontEnd();
+        int w = fontStringSizeu(defaultFont, infoMessage, 1000000);
+        if (w > 300)
+            w = 300;
+        textureSmoothBorder(300 - w / 2, 0x4C, w + 0x28, 0x20, infoMessageAlways ? 7 : 6, (messageAlpha / 2) << 24, 0, 0, 0);
+    }
+    if (hudNoDraw || interfaceOn || gameCam->f34 != 1)
+        return;
+    int cur = bossMeterCurrent;
+    bossMeterMax = bossMeterMax < cur ? cur : bossMeterMax;
+    int alpha = bossMeterAlpha;
+    if (!(cur > 0 && bossMeterMax > 0) && alpha <= 0) {
+        bossInitFlag = 0;
+        return;
+    }
+    if (cur <= 0) {
+        alpha -= 3;
+        bossMeterCurrent = 0;
+        bossMeterAlpha = alpha;
+    }
+    fontStart(smallFont, 5, (alpha << 24) | 0x464646, -1);
+    fontPrintCenteredu(0x140, 0x198, textGetString(bossMeterName), 1000000);
+    fontEnd();
+    float share = (float)cur / (float)bossMeterMax;
+    int bar = (int)(share * 203.0f);
+    int left = 0xDA;
+    if (language == 3 || language == 4) {
+        left = 0xA2;
+        bar = (int)(share * D_00480610);
+    }
+    if (bossInitFlag) {
+        unsigned int color = cur < lastBossHealth ? 0x808080 : 0x181850;
+        rectangleDraw(left, 0x19E, left + bar, 0x1AD, 5, (bossMeterAlpha << 24) | color);
+    } else {
+        bossMeterAlpha = 0x4E;
+        rectangleDraw(left, 0x19E, left + bar, 0x1AD, 5, 0x4E181850);
+    }
+    static ResourceMap bossMeterTex((char *)D_00484B30, (char *)D_0046A600);
+    static ResourceMap bossMeterTexPal((char *)D_00484B30, (char *)D_0046A610);
+    if (language == 3 || language == 4)
+        textureDrawColor((_texture *)bossMeterTexPal.get(), 0x9E, 0x199, 6, 0x80808080);
+    else
+        textureDrawColor((_texture *)bossMeterTex.get(), 0xD1, 0x199, 6, 0x80808080);
+    bossInitFlag = 1;
+    lastBossHealth = (unsigned short)bossMeterCurrent;
+}
+#endif
+
 extern int playerGoldx[4];              // where each player's gold counter is on the screen
 extern int playerGoldy[4];
 extern "C" float sqrtf(float);
