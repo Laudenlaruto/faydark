@@ -954,6 +954,85 @@ void helpfulMessagesDraw(void)
 }
 #endif
 
+extern float coreInterfaceBrightness[4];
+extern const char D_00484B68[];         // "yes"
+extern const char D_00484B70[];         // "no"
+extern const char D_0046A728[];         // "button.tex"
+extern const char D_0046A738[];         // "game_butn_browse.anm"
+unsigned int colorScale(unsigned int color, float scale);
+int fontPrintWrapCenteredu(int x, int y, unsigned short *text, int w, int a, int b, int c);
+
+#ifdef NONMATCHING
+// Draft, 288/337 aligned, same size (stack slots agree; retail keeps the font in s1, the brightness address in s2 and the
+// yesNoPos address in s0, ours has them in s0/s1/s2 and shares `buttonY - 0x20` in a register, retail recomputes it). Asks `text` with a yes and a no button in a box under it (the title lines print the box's
+// height: `y` is the box's top offset, `x` its centre offset, `width` how much wider than 400 it is); player `who` (-1: any local
+// player) moves between the two with left/right and answers with the accept button. Returns 0 while open, 1 for yes, 2 for no.
+int hudRunYesNo(unsigned short *text, int width, int who, int x, int y)
+{
+    int yesX = x + 0xD7;
+    int noX = x + 0x151;
+    int p = who < 0 ? 0 : who;
+    int boxW = width + 0x190;
+    int top = y + 0x96;
+    Font *font = frontEndRunning ? (Font *)lumpFindResource((char *)D_0046A700, (char *)D_0046A710) : mediumFont;
+    fontStart(font, 7, colorScale(0x801E6464, coreInterfaceBrightness[p]), -1);
+    int lines = fontPrintWrapCenteredu(x + 0x140, top, text, boxW, -100, 0x244, 0x15) + 0x30;
+    if (yesNoPos[p] == 1)
+        fontColor(colorScale(0x801E6464, coreInterfaceBrightness[p] * 1.4f), -1, 0);
+    int buttonY = top + lines;
+    fontPrintCenteredu(yesX + 0x28, buttonY - 0x20, textGetString((char *)D_00484B68), 1000000);
+    if (yesNoPos[p] == 0)
+        fontColor(colorScale(0x801E6464, coreInterfaceBrightness[p] * 1.4f), -1, 0);
+    else
+        fontColor(colorScale(0x801E6464, coreInterfaceBrightness[p]), -1, 0);
+    fontPrintCenteredu(noX + 0x28, buttonY - 0x20, textGetString((char *)D_00484B70), 1000000);
+    fontEnd();
+    int c = yesNoPos[p] != 1 ? 0x80 : 0xC8;
+    char *lump = frontEndRunning ? (char *)D_0046A700 : (char *)D_00484B30;
+    textureDrawColor((_texture *)lumpFindResource(lump, (char *)D_0046A728), yesX, buttonY - 0x25, 7,
+                     colorScale((c << 16) | (c << 8) | c | 0x80000000, coreInterfaceBrightness[p]));
+    c = yesNoPos[p] != 0 ? 0x80 : 0xC8;
+    lump = frontEndRunning ? (char *)D_0046A700 : (char *)D_00484B30;
+    textureDrawColor((_texture *)lumpFindResource(lump, (char *)D_0046A728), noX, buttonY - 0x25, 7,
+                     colorScale((c << 16) | (c << 8) | c | 0x80000000, coreInterfaceBrightness[p]));
+    textureDrawBorder(x - boxW / 2 + 0x138, top - 8, boxW + 0x10, lines + 0x10, 7,
+                      colorScale(0x80808080, coreInterfaceBrightness[p]), frontEndRunning ? (char *)D_0046A700 : 0, 0, 0);
+    if (activeDelay[p] > 0) {
+        activeDelay[p]--;
+        return 0;
+    }
+    int pressed;
+    if (who == -1) {
+        pressed = 0;
+        for (int i = 0; i < nmPlayers; i++) {
+            if (netPlayerIsLocal(i))
+                pressed |= ((struct pad *)&pad)[i].pressed;
+        }
+    } else
+        pressed = ((struct pad *)&pad)[who].pressed;
+    if (pressed & 0x802000) {
+        if (yesNoPos[p] == 1) {
+            yesNoPos[p] = 0;
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A738), 0, 1.0f);
+        }
+    }
+    if (pressed & 0x408000) {
+        if (yesNoPos[p] == 0) {
+            yesNoPos[p] = 1;
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A738), 0, 1.0f);
+        }
+    }
+    if (pressed & (padAcceptButton | 0x80)) {
+        int answer = yesNoPos[p] + 1;
+        yesNoPos[p] = 0;
+        activeDelay[p] = 3;
+        coreInterfaceFlare(p);
+        return answer;
+    }
+    return 0;
+}
+#endif
+
 extern int playerGoldx[4];              // where each player's gold counter is on the screen
 extern int playerGoldy[4];
 extern int playerGoldIconx[4];          // where each player's gold icon is
