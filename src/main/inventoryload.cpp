@@ -330,7 +330,7 @@ void animGlobalSync(AnimationState *a);
 void shopUnpackToGrid(int p, int screen, int flag);
 
 #ifdef NONMATCHING
-// 58/72 aligned, same size: the seven stores come out in another order (retail: f00, f4C, statsScreen.f34, f44, f34, f48 and
+// 59/72 aligned, same size: the seven stores come out in another order (retail: f00, f4C, statsScreen.f34, f44, f34, f48 and
 // f38 in the branch's delay slot; ours moves the statsScreen store last) and the address temporaries (inventory + 4/8,
 // +0x30/0x40) take other registers; tried eight store orders.
 // Sets up the character animation and the position of the screen of player `p` in column `screen` (the shop packs its
@@ -342,13 +342,13 @@ void inventoryUnpack(int p, int screen, bool noShop)
     inventorySetAnim(p, a, 1);
     animGlobalSync(a);
     int x = screen * 320;
-    statsScreen[screen].f34 = p;
     inventory[screen].f00 = x;
     inventory[screen].f4C = 0;
-    inventory[screen].f44 = x + 100.0f;
     inventory[screen].f34 = p;
-    inventory[screen].f48 = 200.0f;
+    inventory[screen].f44 = x + 100.0f;
     inventory[screen].f38 = p;
+    inventory[screen].f48 = 200.0f;
+    statsScreen[screen].f34 = p;
     if (!noShop)
         shopUnpackToGrid(p, screen, 0);
 }
@@ -1752,5 +1752,118 @@ void menuSwitch(char **labels, int *actions, int p, int who)
         s->f24 = s->f70 * buySellVertSpacing;
     }
     displayAcceptBack();
+}
+#endif
+
+extern const char D_00466370[];         // "dhs_idlec.anm"
+extern const char D_00466380[];         // "nw_idlep.anm"
+extern const char D_00466390[];         // "nw_idled.anm"
+extern const char D_004663A0[];         // "nw_idlec.anm"
+extern const char D_004663B0[];         // "stand.vif"
+extern const char D_004663C0[];         // "stand.tex"
+extern int charAnimTest;                // frames since the idle test animation of the screen began (0 = not running)
+extern int worldWaterBumpSpeed;
+void matMakeYPRScale34_ReallySlow(Matrix34 *m, Point3 pos, short yaw, short pitch, short roll, float scale);
+void matRot(Matrix34 *m, int axis, short angle);
+// Player::drawAttachments and Player::playerDrawWeaponEffects, called through their symbols: declaring either in Player
+// moves playerNewQuickSpellToggle (layout dependent, see fragile.py).
+extern "C" void drawAttachments__6PlayerP11_drawRecordf(Creature *self, _drawRecord *rec, float scale);
+extern "C" void playerDrawWeaponEffects__6Playerf(Creature *self, float scale);
+
+#ifdef NONMATCHING
+// Draft, not compared yet. Draws the character of player `p` in column `side` of the inventory screens (1 = the right-hand
+// one, 2 = the shop's, 0 = the left-hand ones): the character is spun by the right stick of the pad that owns the screen, and
+// now and then an idle animation is started (the choice of animation depends on the weapon style, `charAnimTest` runs a
+// longer one once the stick buttons were pressed), then the model of the stand and its texture are drawn behind it.
+void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
+{
+    Point3 pos;
+    pos.x = 32.0f;
+    pos.y = -36.0f;
+    pos.z = 403.0f;
+    if ((unsigned)p < 5) {
+        PlayerGold *g = &player[p];
+        if (g->creature) {
+            Matrix34 m;
+            Point3 at;
+            animAdvanceAnimation(anim, &pos, 0, 0);
+            g->f5BF0 += (int)(netLocalPad[inventory[screen].f34].rightX * 608.0f);
+            unsigned long long chunks = g->creature->activeChunks;
+            if (side == 1) {
+                at.x = 47.0f;
+                at.y = 30.0f;
+                at.z = -44.0f;
+                matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)g->f5BF0 - 0x4000, -0x57, -0x37, 1.19f);
+            } else if (side == 2) {
+                at.x = -43.446f;
+                at.y = 30.0f;
+                at.z = -44.0f;
+                matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)g->f5BF0 - 0x2C78, -0x57, -0x37, 1.19f);
+            } else if (side == 0) {
+                if (p != 0) {
+                    at.x = 19.0f;
+                    at.y = 0;
+                    at.z = 3.0f;
+                    matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)g->f5BF0 - 0x399E, -0x57, -0x37, 0.47f);
+                } else {
+                    at.x = -17.0f;
+                    at.y = 0;
+                    at.z = 3.0f;
+                    matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)player[0].f5BF0 - 0x2BF6, -0x57, -0x37, 0.47f);
+                }
+            }
+            Player *pl = (Player *)player[p].creature;
+            drawAttachments__6PlayerP11_drawRecordf(
+                pl, modelDraw(pl->modelHeader, *(_texture **)((char *)pl + 0x540), 4, pos, &m, anim, chunks, 0, 0), 1.5f);
+            signed char style = player[p].animSet;
+            int roll = (int)(eRandState >> 16) % 0x10000;
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            if (style == 1) {
+                int cls = player[p].charClass;
+                if ((cls == 0 || cls == 2) && animState_007CC5C8[0].count == 1 && roll < 0xE1)
+                    animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)pl + 0x24), (char *)D_00466370), 0, 0.3f, 0.3f);
+            } else if (style == 5) {
+                if (player[p].charClass != 0) {
+                    if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
+                        animState_007CC5C8[0].count == 1 && roll < 0xC3)
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)pl + 0x24), (char *)D_004663A0), 0, 0.3f, 0.3f);
+                } else {
+                    if (charAnimTest != 0)
+                        charAnimTest++;
+                    if (charAnimTest == 0x117) {
+                        for (int i = 15; i >= 0; i--)
+                            player[p].equipped[i] = 0;
+                    }
+                    if (charAnimTest == 0 && worldWaterBumpSpeed != 0) {
+                        int held = netLocalPad[inventory[screen].f34].buttons;
+                        if ((held & 0x400) && (held & 0x200)) {
+                            charAnimTest = 1;
+                            animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466380), 0, 0.3f, 0.3f);
+                        }
+                    } else if (player[p].equipped[12] == 0 && animState_007CC5C8[0].count == 1 && roll < 0xC3 &&
+                               charAnimTest != 0) {
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466390), 0, 0.3f, 0.3f);
+                    }
+                    if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
+                        animState_007CC5C8[0].count == 1 && roll < 0xC3)
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)player[p].creature + 0x24), (char *)D_004663A0), 0, 0.3f, 0.3f);
+                }
+            }
+            _modelHeader *stand = (_modelHeader *)lumpFindResource((char *)D_004662F0, (char *)D_004663B0);
+            _texture *standTex = (_texture *)lumpFindResource((char *)D_004662F0, (char *)D_004663C0);
+            at.x = 492.0f;
+            at.y = 1465.0f;
+            at.z = -491.0f;
+            int standRoll = -0x334;
+            if (side == 2) {
+                at.x = -494.0f;
+                standRoll = 0x518;
+            }
+            matMakeYPRScale34_ReallySlow(&m, at, 0, 0, standRoll, 14.6168f);
+            matRot(&m, 2, (short)player[p].f5BF0);
+            modelDraw(stand, standTex, 4, pos, &m, 0, -1, 0, 0);
+            playerDrawWeaponEffects__6Playerf(player[p].creature, 1.0f);
+        }
+    }
 }
 #endif
