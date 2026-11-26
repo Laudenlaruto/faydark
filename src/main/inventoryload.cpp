@@ -409,8 +409,9 @@ extern char floorDrawEnable;
 extern int gamePause;
 
 #ifdef NONMATCHING
-// 113/115 aligned, same size: retail stores objectDrawEnable, gameNoDraw, floorDrawEnable in this order, ours schedules the
-// floorDrawEnable byte store first (any source order), and msg[1] = inventory[i].f38 is a `lbu` here, a `lw` in retail.
+// 114/115 aligned, same size: the store order of the three draw flags matches with gameNoDraw, floorDrawEnable,
+// objectDrawEnable; what is left is msg[1] = inventory[i].f38, a `lbu` here and a `lw` in retail (a (char) cast or an int
+// local changes nothing / the allocation).
 // Closes the inventory screens: the scene is restored (lights, particles, camera), the screen's tasks and resources are
 // released (the body of inventoryUnload, inlined), every local player's weapon is announced and the game is released.
 void invShutDown(int)
@@ -462,9 +463,9 @@ void invShutDown(int)
     if (!netNetworkMode)
         DLG_ForceMutexRelease();
     gameControlPaused = 60;
-    objectDrawEnable = 1;
     gameNoDraw = 0;
     floorDrawEnable = 1;
+    objectDrawEnable = 1;
     gamePause = 0;
     engineSetBlur(0x80);
     interfaceOn = 0;
