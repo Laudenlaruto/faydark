@@ -1045,6 +1045,87 @@ void gameRadialDamage(GameObject *src, Point3 center, int damage, float inner, f
 
 extern int gameNetReplicateQuestItems;      // set while the quest items of a net game are being copied to the peers
 
+extern const char D_00484EB0[];         // "camera"
+extern const char D_0046C9A0[];         // "drawWorld"
+extern const char D_0046C530[];         // "globsnd.lmp"
+extern int dropButton, infoButton, dropButtonFontChar, infoButtonFontChar, padAcceptButton, padBackButton, equipButton,
+    equipButtonFontChar;
+extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4],
+    healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];
+void gameCameraTask(void);
+void helpMessageInit(void);
+void animSetSpecialSoundHandler(void (*handler)(int, Point3));
+void worldSetLightHaloTexture(_texture *t);
+
+#ifdef NONMATCHING
+// Draft, 141/181 aligned, same size: retail's per-player button copy keeps its induction pointer at the weaponToggle field
+// (offsets -0x20..0 from it, ours picks the energy potion entry), the two register-numbering swaps of the control style blocks
+// and the order of the last four option stores (retail: bloodLevel last but one). Starts the game: the camera and world drawing tasks, the button layout of the control style for the
+// menus, the players' bindings and the options from the memory card configuration, the global sound lump, and the help
+// messages, the game state and the animation sound hook are reset.
+void gameInit(void)
+{
+    engineAddTask(gameCameraTask, 0xB, (char *)D_00484EB0, 0);
+    engineAddTask(gameDrawWorld, 0x1E, (char *)D_0046C9A0, 1);
+    if (controlStyle == 1) {
+        dropButton = 0x10;
+        infoButton = 0x80;
+        dropButtonFontChar = 0x7C;
+        infoButtonFontChar = 0x7D;
+        padAcceptButtonFontChar = 0x7E;
+        padBackButtonFontChar = 0x7B;
+        padAcceptButton = 0x40;
+        padBackButton = 0x20;
+        equipButton = 0x40;
+        equipButtonFontChar = 0x7E;
+    } else if (controlStyle == 0) {
+        dropButton = 0x80;
+        dropButtonFontChar = 0x7C;
+        padAcceptButtonFontChar = 0x7B;
+        padBackButtonFontChar = 0x7E;
+        padAcceptButton = 0x20;
+        padBackButton = 0x140;
+        equipButton = 0x20;
+        equipButtonFontChar = 0x7B;
+    }
+    for (int i = 0; i < 4; i++) {
+        weaponToggleButton[i] = MC_GameConfig.buttons[i].weaponToggle;
+        attackButton[i] = MC_GameConfig.buttons[i].attack;
+        spellButton1[i] = MC_GameConfig.buttons[i].spell1;
+        spellButton2[i] = MC_GameConfig.buttons[i].spell2;
+        actionButton[i] = MC_GameConfig.buttons[i].action;
+        automapButton[i] = MC_GameConfig.buttons[i].automap;
+        blockButton[i] = MC_GameConfig.buttons[i].block;
+        healthPotionButton[i] = MC_GameConfig.buttons[i].healthPotion;
+        energyPotionButton[i] = MC_GameConfig.buttons[i].energyPotion;
+    }
+    soundSfxVolume = MC_GameConfig.sfxVolume;
+    soundMusicVolume = MC_GameConfig.musicVolume;
+    soundUpdateMusicVolume();
+    commEcho = MC_GameConfig.commEcho;
+    soundStereoEnable = MC_GameConfig.stereo;
+    engineBrightnessCorrection = MC_GameConfig.brightness;
+    padVibrationEnable = MC_GameConfig.vibration;
+    DLG_ShowDialogText = MC_GameConfig.dialogText;
+    subtitlesOn = MC_GameConfig.subtitles;
+    damageDisplayOn = MC_GameConfig.damageDisplay;
+    gameMultiPlayerMarkersOn = MC_GameConfig.multiPlayerMarkers;
+    gameReverseCameraYaw = MC_GameConfig.reverseCameraYaw;
+    gameCombatCamera = MC_GameConfig.combatCamera;
+    chatOn = MC_GameConfig.chat;
+    commRecord = MC_GameConfig.commRecord;
+    commThresh = MC_GameConfig.commThresh;
+    commPlayback = MC_GameConfig.commPlayback;
+    commEnable = MC_GameConfig.commEnable;
+    g_BloodLevel = MC_GameConfig.bloodLevel;
+    lumpLoad((char *)D_0046C530);
+    helpMessageInit();
+    gameResetGameState();
+    animSetSpecialSoundHandler(specialSoundHandler);
+    worldSetLightHaloTexture(haloTexture2);
+}
+#endif
+
 extern Point3 gameFlatCollidePoints[];      // the four sides of the view frustum, as points and normals on the ground
 extern Point3 gameFlatCollideNormals[];
 
