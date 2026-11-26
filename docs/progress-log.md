@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-26 (09:30 run): hudMsgCallback (2 matches, 6 drafts), playSoundForDlg (2 drafts)
+- Start: build matched; all 39 n8n candidates already integrated; the upstream manifest was empty; the permuter farm had no
+  result for the Player unit. Player near misses retried by hand without gain (`doSlamEffect`: declaring the three Point3
+  locals outside the loop does not change the register swap; `playerAdvanceAnimation`: a single call or a ternary argument
+  gives the other frame (0xe8, a saved register for `&vel`) instead of the two-call draft that shares the jal).
+- **Matched:** `hudRunNoControllers` (the pads go through `((struct pad *)&pad)[i]` every time, a `pads` local is hoisted into a
+  saved register; the `hudNoController = 0` store is the `else` of the `out >= 0` test) and `hudMsgCallback` (message
+  switch; the int of message 1 sits after a padding byte, `p++; MSG_READ(int)`; message 2's countdown is the byte at 0x5DA0, a
+  real member of PlayerGold now: `player[pl].f5DA0` — through a pointer to it GCC folds the offset into the symbol).
+- **Drafts:** `startPacket` 158/180 (only the prologue allocation: rasolve says `n` must be allocated last), `drawDialog` 343/362
+  (alpha word and highlight colour swap saved registers; retail's `max(1, d)` compares against a register holding 1),
+  `hudRunSlider` 37/112, `hudShowMsg` 107/177 (same size; rasolve: `bodyH` first, 140/177), `hudAssignSpellBookSpell` 132/154
+  (rasolve: exact if one temporary is allocated first), `HUDRunFrame` 180/191 (the camera-mode `xori` and the loop's
+  `continue` targets), `drawCompass` 152/213. `hudShowCompass`/`HUDDrawFrame`: `f34 != 1`, `!(f34 ^ 1)` and `(f34 ^ 1)`
+  in an early return all compile to `li` + `bne(l)`, not retail's `xori` + `bnez(l)` (same as before).
+- **Layouts:** `DlgPacket` is a real 0x448-byte struct now (text key at 0x21, voice name at 0x31, answer count at 0x54, twelve
+  0x54-byte `DlgOption`s from 0x58: text key then script name), `curDlg` is typed. `PlayerGold` ends with `f5DA0` (the busy
+  countdown) and `f5DA1[0xF]` instead of `skills[68]` (the skill table has 64 entries; playerInit's 0xAA at 0x5DAE is
+  `f5DA1[0xD]`). `player.h` writes `struct pad *` in its method parameters (netlobby.h's `pad` variable hides the type).
+  `Savepoint::saveActivate()` is declared in gameobject.h (defined in stubs5.cpp).
+- **Fragility:** `playerNewQuickSpellToggle` is `MATCHED BY LUCK` (fragile.py: differs in 5 of 8 layouts); it broke when the
+  PlayerGold edit added four new identifiers and came back with two (`f5DA0`, `f5DA1`). Candidate for isolated.cpp if it
+  breaks again.
+- tu_check still reports 5 flag/language conflicts in src/lib files (not touched by this run).
+
 ## 2026-11-26 (00:00 run): main/displayQuestInfo (1 match, 6 drafts), main/hudMsgCallback (16 matches)
 - Start: build matched; all 39 files of build/candidates/matched already integrated; no farm results to apply. Player (one
   free-function draft left as `todo`), inventoryLoad and ShopDaemon (commaString) near misses retried by hand without gain
