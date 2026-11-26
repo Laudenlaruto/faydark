@@ -44,16 +44,13 @@ extern int swooping;
 extern int DLG_SwoopMode;
 void memFree(void *p);
 
-#ifdef NONMATCHING
-// Draft, 31/32 aligned, same size: only the order of the stores differs (retail writes dlgPos after activePlayer, ours hoists
-// it next to realDlgPos whichever way the statements are ordered).
-// Frees the two dialog animations and resets the state of the dialog system (no dialog, nobody talking).
-void DLG_Clear(void)
-{
-    for (int i = 0; i < 2; i++) {
-        if (anim_007D0DC8[i].data) {
-            memFree(anim_007D0DC8[i].data);
-            anim_007D0DC8[i].data = 0;
+// Matched by the permuter farm (1 changed lines from the draft).
+void DLG_Clear(void) {
+    int i;
+    for (i = 0; i < 2; i++) {
+        if (anim_007D0DC8[i] . data) {
+            memFree(anim_007D0DC8[i] . data);
+            anim_007D0DC8[i] . data = 0;
         }
     }
     dialogCreature = 0;
@@ -63,11 +60,11 @@ void DLG_Clear(void)
     curDlg = 0;
     activePlayer = 0;
     dlgPos = -1;
+    realDlgPos = -1;
     optionsShowing = 0;
     swooping = 0;
     DLG_SwoopMode = 0;
 }
-#endif
 
 extern char animLoadingComplete;
 extern char animLoadBuffer;             // the animation slot being loaded
