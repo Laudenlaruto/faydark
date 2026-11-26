@@ -35,13 +35,7 @@ public:
     void msg_trigger(int on);
 };
 
-// The minimap; only the icon registration used by triggers is declared so far.
-class map {
-public:
-    static void earlyInit(_worldHeader *world);
-    static int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value,
-                       char *script);
-};
+#include "map.h"
 
 // A plain GameObject (its clone() copies 0x4C bytes), not a Trigger.
 class PushTrigger : public GameObject {

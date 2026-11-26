@@ -3808,4 +3808,8 @@ gameNetKick__Fi                               src/main/drawcharactercallback.cpp
 gameSetCameraShake__Ffb                       src/main/drawcharactercallback.cpp
 enumerateAlivePlayers__Fv                     src/main/drawcharactercallback.cpp
 gameDeath__Fv                                 src/main/drawcharactercallback.cpp
+gameInitPostFrontend__Fv                      src/main/drawcharactercallback.cpp
+gamePositionVisible__FP6Point3f               src/main/drawcharactercallback.cpp
+checkSave__FP10GameObject                     src/main/drawcharactercallback.cpp
+gameCheckForDeathScreen__Fv                   src/main/drawcharactercallback.cpp
 gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp

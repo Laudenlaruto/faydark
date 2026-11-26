@@ -2,7 +2,8 @@
 #include "player.h"
 #include "netlobby.h"
 #include "world.h"
-#include "map.h"
+#include "trigger.h"
+#include "resource.h"
 #include "debugrecall.h"
 
 void playerRecallSpell();
@@ -239,6 +240,113 @@ void gamePopConfig()
     commPlayback = pushedConfig.commPlayback;
     commEcho = pushedConfig.commEcho;
     commEnable = pushedConfig.commEnable;
+}
+
+extern int gamePlayersPresent;
+extern int padFilter;
+void scriptSetGameState(char *name, int value);
+void gameNetKick(int keep);
+extern short gameDeathTimer;
+extern short gameDeathTimerSingle[4];
+void gameDeathStart(int p);
+
+// Watches for deaths: when every player is dead the death timer runs down (then the last act's intro replays after the
+// final fight, or the game ends); otherwise the timer of each dead player counts down.
+void gameCheckForDeathScreen()
+{
+    if (cutMode)
+        return;
+    if (gamePlayersPresent && nmPlayersAlive == 0) {
+        if (nmPlayers == 0)
+            return;
+        if (!gameIsPaused()) {
+            padFilter = 10;
+            if (gameDeathTimer > 0) {
+                gameDeathTimer--;
+                if (gameDeathTimer == 0) {
+                    if (strcmp(levelName + 0x51, "hate3") == 0 && nmPlayers == 1) {
+                        gamePlayersPresent = 0;
+                        scriptSetGameState("whichAct", -1);
+                        strcpy(levelName, "actintro");
+                        levelName[0x50] = -1;
+                    } else {
+                        gameNetKick(0);
+                        gameDeathStart(0);
+                    }
+                }
+            }
+        }
+    }
+    if (nmPlayers == 0)
+        return;
+    if (nmPlayers == nmPlayersAlive)
+        return;
+    for (int i = 0; i < nmPlayers; i++) {
+        if (player[i].hp <= 0 && gameDeathTimerSingle[i] > 0) {
+            gameDeathTimerSingle[i]--;
+            if (gameDeathTimerSingle[i] < 0)
+                gameDeathTimerSingle[i] = 0;
+        }
+    }
+}
+
+// A trigger run by objectIterateRunLists: a "noSaveZone" trigger with a living player inside forbids saving.
+void checkSave(GameObject *o)
+{
+    if (typeid(*o) != typeid(Trigger))
+        return;
+    Trigger *t = (Trigger *)o;
+    if (t->script && strcmp(t->script, "noSaveZone") == 0) {
+        for (int i = 0; i < nmPlayers; i++) {
+            Creature *c = player[i].creature;
+            if (c && player[i].hp > 0 && t->zoneMin.x <= c->pos.x && t->zoneMin.y <= c->pos.y &&
+                c->pos.x <= t->zoneMax.x && c->pos.y <= t->zoneMax.y)
+                saveOk = 0;
+        }
+    }
+}
+
+extern char objectVisUseCamCenter;
+
+// Whether `p` lies within `range` (on the ground plane) of the view center, or of any player when objects are not judged
+// from the camera.
+int gamePositionVisible(Point3 *p, float range)
+{
+    if (objectVisUseCamCenter) {
+        int visible = 0;
+        if (p->x <= worldViewCenter.x + range && worldViewCenter.x - range <= p->x &&
+            p->y <= worldViewCenter.y + range && worldViewCenter.y - range <= p->y)
+            visible = 1;
+        return visible;
+    }
+    int i;
+    for (i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c && p->x <= c->pos.x + range && c->pos.x - range <= p->x && p->y <= c->pos.y + range &&
+            c->pos.y - range <= p->y)
+            break;
+    }
+    return i != nmPlayers;
+}
+
+extern int globalIcons[0x98 / 4];       // the HUD's picture offsets in icons.lmp
+void HUDInit(void);
+
+// Loads the HUD icons shared by all the levels and starts the HUD.
+void gameInitPostFrontend()
+{
+    void *icons = lumpLoad("icons.lmp");
+    globalIcons[0x78 / 4] = lumpFind(icons, "noarrows.tex")->offset;
+    globalIcons[0x7C / 4] = lumpFind(icons, "nohealth.tex")->offset;
+    globalIcons[0x80 / 4] = lumpFind(icons, "nomana.tex")->offset;
+    globalIcons[0x84 / 4] = lumpFind(icons, "nocamera.tex")->offset;
+    globalIcons[0x90 / 4] = lumpFind(icons, "countarrows.tex")->offset;
+    globalIcons[0x88 / 4] = lumpFind(icons, "counthealth.tex")->offset;
+    globalIcons[0x8C / 4] = lumpFind(icons, "countmana.tex")->offset;
+    globalIcons[0x94 / 4] = lumpFind(icons, "icslam.tex")->offset;
+    globalIcons[0x70 / 4] = lumpFind(icons, "icfroststorm.tex")->offset;
+    globalIcons[0x64 / 4] = lumpFind(icons, "icroot.tex")->offset;
+    HUDInit();
 }
 
 extern int localNmPlayersAlive;
