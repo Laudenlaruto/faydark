@@ -3783,3 +3783,4 @@ hudSetInfoMessage__FPUsiic                    src/main/hudmsgcallback.cpp
 shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp
 DLG_Clear__Fv                                 src/main/playsoundfordlg.cpp
+hudRunNoControllers__Fi                       src/main/hudmsgcallback.cpp

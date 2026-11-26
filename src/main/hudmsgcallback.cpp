@@ -302,7 +302,7 @@ void runHUD(int p);
 void helpfulMessagesDraw(void);
 void drawBust(void);
 void drawCompass(void);
-int hudRunNoControllers(int p);
+void hudRunNoControllers(int p);
 
 // Shows `key`'s text as the information message for 300 frames, over any screen.
 inline void showNetMessage(const char *key)
@@ -466,4 +466,71 @@ void hudSetInfoMessage(unsigned short *text, int frames, int p, char always)
             infoMessageAlways = always;
         }
     }
+}
+
+#ifdef NONMATCHING
+// Draft, 37/112 aligned, 0x1c0 vs 0x18c: the arithmetic is retail's, but retail keeps `x + 10` (spilled to the stack) and `knob + 10`
+// (in the register that holds the constant 10) as shared subexpressions and adds them up to the rectangle corners, where ours
+// folds the constants into `x + knob + 6`; it also spills h, the colour and the result pointer to the stack. Draws a slider at (x, y) of width w and height h, its knob a fraction of the way along, and reads
+// the pad `p` (-1 for none): left (0x408000) sets *change to -1, right (0x802000) to 1 (right wins); returns *change.
+int hudRunSlider(int x, int y, int w, int h, int layer, unsigned int color, float frac, int *change, int p)
+{
+    int knob = (int)((w - 20) * frac);
+    int mid = y + h / 2;
+    rectangleDraw(x + 10 + knob - 4, mid - 12, x + 4 + knob + 10, mid + 12, layer, 0x80606060);
+    rectangleDraw(x + 10 + knob - 3, mid - 11, x + 1 + knob + 10 + 4, mid + 13, layer, 0x40000000);
+    rectangleDraw(x + 10, mid - 1, x + w - 10, mid + 1, layer, (color >> 24) << 24);
+    rectangleDraw(x, y, x + w, y + h, layer, color);
+    *change = 0;
+    if (p != -1) {
+        struct pad *pads = (struct pad *)&pad;      // netlobby.h declares the four pads as one PadInfo
+        if (pads[p].repeat & 0x408000)
+            *change = -1;
+        if (pads[p].repeat & 0x802000)
+            *change = 1;
+    }
+    return *change;
+}
+#endif
+
+extern char powerOffMode;
+extern char playerSelectCount;
+extern int frontEndRunning;
+extern char hudNoController;
+extern const char D_00484B78[];         // "kelsel2"
+extern const char D_0046A750[];         // "controllerOutMsg"
+extern const char D_0046A700[];         // "frontend.lmp"
+extern const char D_0046A710[];         // "gamefontsmall.fnt"
+extern "C" int strcmp(const char *a, const char *b);
+
+// Tells the player(s) a controller was pulled out: the first n pads (only pad 0 on the network, and the character-select
+// count on "kelsel2") are checked and the last silent one is named in a message box.
+void hudRunNoControllers(int n)
+{
+    if (powerOffMode)
+        return;
+    if (!strcmp(&levelName[0x51], D_00484B78))
+        n = playerSelectCount;
+    // netlobby.h declares the four pads as one PadInfo
+    int out = -1;
+    if (netNetworkMode) {
+        if (((struct pad *)&pad)[0].timeout == 0)
+            out = 0;
+    } else {
+        for (int i = 0; i < n; i++) {
+            if (((struct pad *)&pad)[i].timeout == 0)
+                out = i;
+        }
+    }
+    if (out >= 0) {
+        unsigned short text[0x190];
+        usprintf(text, textGetString((char *)D_0046A750), (float)(int)((struct pad *)&pad)[out].name, 0, 0, 0, 0, 0, 0, 0);
+        Font *font = frontEndRunning ? (Font *)lumpFindResource((char *)D_0046A700, (char *)D_0046A710) : mediumFont;
+        fontStart(font, 7, 0x801E6464, -1);
+        int lines = fontPrintWrapCenteredu(0x140, 0xC8, text, 0x190, -0x64, 0x244, 0x15);
+        fontEnd();
+        textureDrawBorder(0x70, 0xC0, 0x1A0, lines + 0x15, 7, 0x80808080, frontEndRunning ? (char *)D_0046A700 : 0, 0, 0);
+        hudNoController = 1;
+    } else
+        hudNoController = 0;
 }
