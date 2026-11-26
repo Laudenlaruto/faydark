@@ -104,6 +104,44 @@ void givePlayerExperience(int p, int xp)
 }
 #endif
 
+int playerGetSkillRank(int p, int skill);
+void playerSetSkillRank(int p, int skill, int rank);
+
+#ifdef NONMATCHING
+// Draft, 72/103 aligned, 0x18c vs 0x19c: the scans and the slot address agree with retail (the slots are a member array so the
+// 0x55F8 folds into the loads). Retail keeps a constant 1 in s1 across the calls (`slt v1,v0,s1`, `move a2,s1`) and the
+// skill * 4 in a fifth saved register; ours uses `slti` and four.
+// Puts the skill on the player's list of "newstyle" special attacks, in the first free slot, unless a skill of the kind that
+// starts at rank 1 or a slot of that skill is already there; the skill's rank is raised to at least 1.
+void givePlayerSkill(int skill, int p)
+{
+    PlayerGold *g = &player[p];
+    if (skills[skill]->f08 == 3)
+        return;
+    int free = -1;
+    for (int i = 0; i < 15; i++) {
+        if (g->skillSlots[i].skill == -1) {
+            free = i;
+            break;
+        }
+    }
+    for (int i = 0; i < 15; i++) {
+        if (g->skillSlots[i].skill == skill)
+            free = -1;
+    }
+    if (free == -1)
+        return;
+    PlayerGold::SkillSlot *s = &player[p].skillSlots[free];
+    memset(s, 0, sizeof(PlayerGold::SkillSlot));
+    strcpy(s->name, "newstyle");
+    s->skill = skill;
+    s->active = 1;
+    s->kind = skills[skill]->f08;
+    int rank = playerGetSkillRank(p, skill);
+    playerSetSkillRank(p, skill, rank < 1 ? 1 : rank);
+}
+#endif
+
 // Shows a quest (its name, then its text below) in the stats screen of player `p`.
 void displayQuestInfo(questStruct *quest, int p)
 {

@@ -121,7 +121,16 @@ struct PlayerGold {
     item::description *equipped[16];    // 0x5588: the worn and held items; [2] is the weapon (a bow, weaponKind 4, stops blocking),
                                         // footFallSound reads the flags of [4], else of [10]
     item::description *weaponSets[4];   // 0x55C8: the held items of each weapon set, indexed by weaponSet
-    char pad55D8[0x5BF0 - 0x55D8];
+    struct SkillSlot {          // 0x68 bytes each: a special attack the player has learned (and the timers() view of the same table)
+        char name[0x20];        // 0x00: "newstyle"
+        short skill;            // 0x20: index into skills[], -1 = free
+        char pad22[2];
+        char active;            // 0x24
+        unsigned char kind;     // 0x25: the low byte of the skill's f08
+        char pad26[2];
+        long long f28;
+        char pad30[0x68 - 0x30];
+    } skillSlots[15];           // 0x55D8
     struct Timer {              // 0x68 bytes each, 15 of them from 0x55F0 (the last overlaps the fields that follow)
         char pad00[8];
         short id;               // 0x08: -1 = unused
