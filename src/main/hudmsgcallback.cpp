@@ -534,3 +534,49 @@ void hudRunNoControllers(int n)
     } else
         hudNoController = 0;
 }
+
+extern Font *smallFont;
+
+#ifdef NONMATCHING
+// Draft, 43/177 identical (107 aligned), same size: the logic is retail's but the allocation is not: retail keeps the title height in
+// s3 and reuses s0 (the dead alpha parameter) for the body height, ours spills the title height to the stack and the parameters
+// land in other saved registers. Shows a message box in the middle of the screen: a title, a body text (centred under it, or
+// in the middle of a box of fixed height) and a footer, the box sized to the texts (the texts are first printed outside the
+// clip to measure them) and drawn with the border texture; `alpha` fades the whole box.
+void hudShowMsg(unsigned short *title, unsigned short *body, unsigned short *footer, int alpha, int width, int fixedHeight)
+{
+    int w = width ? width : 0x208;
+    Font *font = frontEndRunning ? (Font *)lumpFindResource((char *)D_0046A700, (char *)D_0046A710) : smallFont;
+    unsigned int a = alpha << 24;
+    fontStart(font, 6, a | 0x323C3C, -1);
+    int titleH = 0;
+    if (title && !fixedHeight)
+        titleH = fontPrintWrapCenteredu(0x140, 0xD4, title, w - 0x32, 0x64, 0x64, 0x11);
+    int bodyH = 0;
+    if (body)
+        bodyH = fontPrintWrapCenteredu(0x140, 0xD4, body, w - 0x32, 0x64, 0x64, 0x11);
+    int textH = fixedHeight;
+    if (body && !fixedHeight)
+        textH = bodyH;
+    int total = titleH + textH;
+    int h = total + (footer ? 0x55 : 0x44);
+    int top = 0xE1 - h / 2;
+    if (title) {
+        fontColor(a | 0x1E6464, -1, 0);
+        fontPrintWrapCenteredu(0x140, top, title, w - 0x32, -0x64, 0x244, 0x11);
+    }
+    if (body) {
+        fontColor(a | 0x323C3C, -1, 0);
+        if (!fixedHeight)
+            fontPrintWrapCenteredu(0x140, top + titleH + 0x11, body, w - 0x32, -0x64, 0x244, 0x11);
+        else
+            fontPrintWrapCenteredu(0x140, 0xD4 - bodyH / 2, body, w - 0x32, -0x64, 0x244, 0x11);
+    }
+    if (footer) {
+        fontColor(a | 0x3C4646, -1, 0);
+        fontPrintCenteredu(0x140, h / 2 + 0xBB, footer, 1000000);
+    }
+    fontEnd();
+    textureDrawBorder(0x140 - w / 2, 0xDC - h / 2, w, h, 6, a | 0x808080, (char *)D_0046A700, 0, 0);
+}
+#endif
