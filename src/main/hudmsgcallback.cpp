@@ -1033,6 +1033,89 @@ int hudRunYesNo(unsigned short *text, int width, int who, int x, int y)
 }
 #endif
 
+extern const char D_0046AA28[];         // "bust.lmp"
+extern const char D_0046AA38[];         // "frame.tex"
+extern const char D_0046AA48[];         // "fieldmeter.tex"
+extern const char D_0046AA58[];         // "bar_yellow0%d.tex"
+extern const char D_0046AA70[];         // "fieldnumber.tex"
+void fontPrintu(int x, int y, unsigned short *text, int color);
+void fontPrintCentered(int x, int y, char *text, int color);
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern const char D_00484B58[];         // "%d"
+void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
+                           char flipV);
+
+#ifdef NONMATCHING
+// Draft, 323/351 aligned (0x578 vs 0x584: the fade's clamp compiles to a copy and a nop before the branch where retail has
+// the copy in the branch's delay slot; the clamp as a ternary or an if/else store gives 0x568/0x570). Draws the portrait of a speaker (or a boss's or a player's bust) at the corner for the number of
+// players: the picture in a frame with a title above, then either a meter of how much of `drawBustMax` is `drawBustCur`
+// (its bar animated by the frame number) or just the number; the whole thing fades in while uncovered and out while covered.
+void drawBust(void)
+{
+    char text[0x100];
+    if (!drawBustOn)
+        return;
+    float a = bustAlpha;
+    if (hudBustCovered)
+        a -= 0.0844495f;
+    else
+        a += 0.0844495f;
+    bustAlpha = a;
+    if (a > 1.0f) {
+        a = 1.0f;
+        bustAlpha = a;
+    }
+    if (a < 0.0f) {
+        a = 0.0f;
+        bustAlpha = a;
+    }
+    if (drawBustCur < 0)
+        drawBustCur = 0;
+    hudBustCovered = 0;
+    int x, y;
+    if (nmPlayers == 3) {
+        x = 0x15D;
+        y = 0x16;
+    } else if (nmPlayers < 3) {
+        x = 0x10B;
+        y = 0x17;
+    } else {
+        x = 0x10B;
+        y = 0x4B;
+    }
+    fontStart(smallFont, 6, ((unsigned int)(bustAlpha * 110.0f) << 24) | 0x395F6B, -1);
+    if (drawBustMax == -1) {
+        fontPrintu(x + 0x18, y + 0x18, drawBustTitle, 1000000);
+        fontColor(((unsigned int)(bustAlpha * 128.0f) << 24) | 0x395F6B, -1, 0);
+        sprintf(text, D_00484B58, drawBustCur);
+        fontPrintCentered(x + 0x2B, y + 2, text, 10000);
+    } else {
+        fontPrintu(x + 0x1C, y + 0x14, drawBustTitle, 1000000);
+    }
+    fontEnd();
+    _texture *frame = (_texture *)lumpFindResource((char *)D_0046AA28, (char *)D_0046AA38);
+    _texture *pic = (_texture *)lumpFindResource((char *)D_0046AA28, drawBustTexName);
+    if (drawBustMax != -1) {
+        _texture *meter = (_texture *)lumpFindResource((char *)D_0046AA28, (char *)D_0046AA48);
+        int mx = x + 0xC;
+        sprintf(text, D_0046AA58, frameNm / 2 % 10);
+        int my = y + 2;
+        _texture *bar = (_texture *)lumpFindResource((char *)D_0046AA28, text);
+        float fill = (float)drawBustCur / (float)drawBustMax * (float)bar->width;
+        int w = (int)(fill >= 0.0f ? fill + 0.5f : fill - 0.5f);
+        textureDrawSuperColor(bar, mx + 10, my + 6, 6, ((unsigned int)(bustAlpha * 128.0f) << 24) | 0x808080, mx + 10, my + 6,
+                              mx + 10 + w - 2, my + 6 + bar->height, 0, 0);
+        textureDrawColor(meter, mx, my, 6, ((unsigned int)(bustAlpha * 128.0f) << 24) | 0x808080);
+    } else {
+        _texture *number = (_texture *)lumpFindResource((char *)D_0046AA28, (char *)D_0046AA70);
+        textureDrawColor(number, x + 0xB, y + 1, 6, ((unsigned int)(bustAlpha * 128.0f) << 24) | 0x808080);
+    }
+    textureDrawColor(pic, x - pic->width / 2, y + frame->height - pic->height - 3, 6,
+                     ((unsigned int)(bustAlpha * 128.0f) << 24) | 0x808080);
+    textureDrawColor(frame, x - frame->width / 2, y, 6, ((unsigned int)(bustAlpha * 128.0f) << 24) | 0x808080);
+}
+#endif
+
 extern int playerGoldx[4];              // where each player's gold counter is on the screen
 extern int playerGoldy[4];
 extern int playerGoldIconx[4];          // where each player's gold icon is
