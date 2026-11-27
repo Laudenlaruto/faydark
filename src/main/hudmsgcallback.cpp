@@ -441,7 +441,10 @@ extern "C" char *strcpy(char *dst, const char *src);
 
 #ifdef NONMATCHING
 // Draft, 39/43 aligned, same size: the same camera-mode `xori` difference as hudShowCompass (`!(f34 ^ 1)` is folded back into
-// `== 1` by the compiler, so retail's form is something else).
+// `== 1` by the compiler, so retail's form is something else). FAKEMATCH? lead (2026-11-27): the permuter matches it (score 0, in
+// 330 iterations) with the camera test moved into `inline int f(Camera *c) { return c->f34 == 1; }`, most likely an inline
+// method of Camera in the original; declaring one in net.h's Camera makes playerNewQuickSpellToggle and hudAssignSpellBookSpell
+// mismatch (see the progress log), so it waits for those to be isolated. hudShowCompass probably has the same shape.
 // Puts a character's bust on screen for a few frames: its picture, its name and a counter (`cur` of `max`).
 void hudShowBust(char *tex, unsigned short *name, int cur, int max)
 {

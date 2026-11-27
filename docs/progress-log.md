@@ -11,6 +11,10 @@ Newest first. One entry per working session / scheduled run.
   `shopKick` (ShopDaemon) matched too: the permuter's best (score 20) showed `int i;` declared first and `gameNoDraw =
   shopRunning = 0` chained; ordering the remaining stores by hand (floor, x, object, y) finished it. `shopRun` got the
   permuter's store order (261/264 aligned, was 257) and a hint; `updateTaskBar` has a hint (store groups). Total 3825.
+  Lead for a maintainer: `hudShowBust` (and probably `hudShowCompass`) match once the camera test is `inline int f(Camera *c)
+  { return c->f34 == 1; }` (permuter verdict `permissive`); it is most likely an inline method of `Camera` in the original, but a
+  new method in net.h's `Camera` breaks `playerNewQuickSpellToggle` and `hudAssignSpellBookSpell` (140 bytes), so those two
+  would have to go to isolated.cpp first (needs a Player stand-in with the pad/spell-button fields). Not listed.
   Lesson: run the permuter (2 minutes) on every same-size near miss before hand-tuning, and a `PERM_LINESWAP` hint over a
   long run of independent stores; both found what half an hour of hand ordering (`gamePushConfig`, `gameResetGameState`) did not.
 - Start: build matched; all 39 n8n candidates already integrated; the upstream manifest has no entries for these units; no new
