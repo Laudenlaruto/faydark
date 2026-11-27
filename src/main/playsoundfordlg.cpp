@@ -164,19 +164,18 @@ extern const char D_00485050[];         // "talk"
 void *objectFindAnimation(GameObject *o, char *name);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode);
-
 #ifdef NONMATCHING
-// Draft, 58/73 aligned, 0x124 vs 0x118: retail keeps the address of anim_007D0DC8 in s1 and the slot pointer in s0 (it indexes
-// the table again for the voice size), and uses two separate pool entries for the two 0.3 constants (D_0048069C in the "talk"
-// branch, D_004806A8 in the loaded one) where ours shares one.
+// Exact in tools/match.py with literals (the slot is indexed again for each use, so one base register), but listing it makes the
+// full build fail like runAnimation below ("atanhi sits at ... bitoff is 3880 bytes shorter", 0 differing bytes): retail has two
+// pool entries for the 0.3 (D_0048069C, D_004806A8) and any float literal of this unit's functions breaks the image. With
+// all four pool entries (D_0048069C..A8) as externs the image check passes but the constants are loaded earlier (68/73).
 // Starts the talking animation of the dialog creature: the "talk" animation when the line has no animation file, else the
 // animation loaded for it, each followed by the idle one; the playing position is set from the length of the voice.
 void initAnimation(void)
 {
     if (!dialogCreature)
         return;
-    DlgAnim *slot = &anim_007D0DC8[animUseBuffer];
-    if (!slot->loading) {
+    if (!anim_007D0DC8[animUseBuffer].loading) {
         AnimationHeader *talk = (AnimationHeader *)objectFindAnimation(dialogCreature, (char *)D_00485050);
         if (talk) {
             animAddTransitionTo(&dialogCreature->animation, talk, 0.3f, 3);
@@ -187,7 +186,7 @@ void initAnimation(void)
             }
         }
     } else {
-        AnimationHeader *loaded = (AnimationHeader *)slot->data;
+        AnimationHeader *loaded = (AnimationHeader *)anim_007D0DC8[animUseBuffer].data;
         animInitAnimation(loaded);
         animAddTransitionTo(&dialogCreature->animation, loaded, 0.3f, 0x26);
         if (dialogIdleAnimation)
@@ -208,7 +207,8 @@ extern "C" float fabsf(float);
 // Exact in tools/match.py (all 76 instructions; `pos` is built in two statements so the allocator gives it a register of its
 // own), but listing it makes the full build fail: "loader image differs ... atanhi sits at 0x47caf0 instead of 0x47da18, bitoff
 // is 3880 bytes shorter" with 0 differing bytes, whether `lastAmountPlayed` is a local static or the asm-labelled extern below.
-// Unexplained (the six float literals are the only data of the object); not listed until that is understood.
+// Unexplained (the six float literals are the only data of the object); not listed until that is understood. Retried
+// 2026-11-27 with the six pool entries as `extern float D_004806AC..C0`: that no longer matches (71/76 aligned), so literals stay.
 // Keeps the dialog creature's talking animation in step with the voice: when the stream's position drifts from the animation's
 // by more than a small amount, every playing slot is nudged a little towards it each frame.
 void runAnimation(void)
