@@ -122,6 +122,7 @@ class MissileTrap : public GameObject {
 public:
     unsigned short f4C;
     unsigned short f4E;
+    MissileTrap(Point3 pos, int heading, char **tagList);
     GameObject *clone();
 };
 

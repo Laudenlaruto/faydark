@@ -88,6 +88,26 @@ Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
     f4C = 100;
 }
 
+extern const char D_004850F0[];         // "%d,%d"
+
+#ifdef NONMATCHING
+// Draft, 42/43 aligned, same size: only the two result loads and the stores of f4C/f4E use the two registers the other way
+// round (retail loads a into v1 and b into a0 and stores in that order; ours loads b first). Tried the stores in either order and
+// narrowing locals.
+// A trap that shoots missiles: its tag holds the two numbers "a,b".
+MissileTrap::MissileTrap(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
+{
+    int a = 0;
+    int b = 0;
+    if (tags[0])
+        sscanf(tags[0], D_004850F0, &a, &b);
+    flags |= 9;
+    this->heading = heading;
+    f4C = a;
+    f4E = b;
+}
+#endif
+
 // A flame that burns for `seconds` (without a limit when it is 0), with a random flicker phase and speed.
 FireEffect::FireEffect(Point3 pos, float seconds) : GameObject(pos, 0, 0)
 {
