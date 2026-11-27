@@ -225,22 +225,19 @@ extern float commPlayback;
 extern int commEcho;
 extern int commEnable;
 
-#ifdef NONMATCHING
-// Draft, 25/39 aligned (same size): only the order of the loads (and so the registers) differs; retail loads stereo, sfx,
-// music, blood level, brightness, then the rest in field order, which no order of these statements gives (the blood
-// level's load always comes out first or last). Pop is the same code reversed and matches.
-// Saves the options (the pause menu changes them and can cancel).
+// Saves the options (the pause menu changes them and can cancel). The statement order is the one that gives retail's load
+// order (found by the permuter): sfx, music, stereo, blood level, brightness, then the rest in field order.
 void gamePushConfig()
 {
-    pushedConfig.brightness = engineBrightnessCorrection;
-    pushedConfig.musicVolume = soundMusicVolume;
     pushedConfig.sfxVolume = soundSfxVolume;
+    pushedConfig.musicVolume = soundMusicVolume;
     pushedConfig.stereo = soundStereoEnable;
+    pushedConfig.bloodLevel = g_BloodLevel;
+    pushedConfig.brightness = engineBrightnessCorrection;
     pushedConfig.vibration = padVibrationEnable;
     pushedConfig.dialogText = DLG_ShowDialogText;
     pushedConfig.subtitles = subtitlesOn;
     pushedConfig.damageDisplay = damageDisplayOn;
-    pushedConfig.bloodLevel = g_BloodLevel;
     pushedConfig.multiPlayerMarkers = gameMultiPlayerMarkersOn;
     pushedConfig.combatCamera = gameCombatCamera;
     pushedConfig.reverseCameraYaw = gameReverseCameraYaw;
@@ -251,7 +248,6 @@ void gamePushConfig()
     pushedConfig.commEcho = commEcho;
     pushedConfig.commEnable = commEnable;
 }
-#endif
 
 // Restores the options saved by gamePushConfig.
 void gamePopConfig()
