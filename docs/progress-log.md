@@ -8,6 +8,9 @@ Newest first. One entry per working session / scheduled run.
   `gameResetGameState` (store order, 43k iterations of the `PERM_LINESWAP` hint over all twelve stores, clean). `cacheEquipment`
   had to go to the END of player.cpp: placed where the draft was, it changed `playerNewQuickSpellToggle`, `playerEvadeHandler`
   and `castNewStyle` (matched by luck); `tools/fragile.py` reports it layout-independent there. Total: 3824 functions.
+  `shopKick` (ShopDaemon) matched too: the permuter's best (score 20) showed `int i;` declared first and `gameNoDraw =
+  shopRunning = 0` chained; ordering the remaining stores by hand (floor, x, object, y) finished it. `shopRun` got the
+  permuter's store order (261/264 aligned, was 257) and a hint; `updateTaskBar` has a hint (store groups). Total 3825.
   Lesson: run the permuter (2 minutes) on every same-size near miss before hand-tuning, and a `PERM_LINESWAP` hint over a
   long run of independent stores; both found what half an hour of hand ordering (`gamePushConfig`, `gameResetGameState`) did not.
 - Start: build matched; all 39 n8n candidates already integrated; the upstream manifest has no entries for these units; no new
