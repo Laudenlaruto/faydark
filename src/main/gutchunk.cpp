@@ -1102,3 +1102,34 @@ void fxRunBallLightning(fxBallLightningState *state, GameObject *from, GameObjec
 {
     char scratch[0x320];
 }
+
+#ifdef NONMATCHING
+// Draft, 34/122 aligned, 0x1c4 vs 0x1e8 bytes. Retail inlines IceChunk's constructor here (writing `inline` before the definition
+// of IceChunk::IceChunk above gives that shape, but then the listed out-of-line constructor disappears, so the draft is built
+// with the call: 0x178). Retail also keeps the shadow-point count and `anim` on the stack, holds a fourth float (f23 = 0.0) and
+// reads push.x through a pointer register (s7) while y and z are sp-relative; the permuter (2 min) found nothing.
+// A creature turning to ice: twenty ice chunks, one every twentieth of the way round the points of its model's shadow, pushed
+// sideways by `drift` along its heading when that is not 0.
+void fxRunCreatureIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
+                      float scale, float drift)
+{
+    int step = modelGetNmShadowPoints(model) / 20;
+    int idx = 0;
+    for (int n = 20; n > 0; n--) {
+        Point3 p;
+        float f;
+        idx = (idx + step) % modelGetNmShadowPoints(model);
+        modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
+        if (drift != 0.0f) {
+            Point3 push;
+            push.x = icos(heading) * drift;
+            push.y = isin(heading) * drift;
+            push.z = 0.0f;
+            p.x += push.x;
+            p.y += push.y;
+            p.z += push.z;
+        }
+        new (blockAlloc(sizeof(IceChunk))) IceChunk(p, 0);
+    }
+}
+#endif
