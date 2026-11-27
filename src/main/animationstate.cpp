@@ -57,7 +57,8 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode)
     }
 }
 
-// Matched by the permuter farm (2 changed lines from the draft).
+// Turns the offsets in a freshly loaded animation into pointers: the header's tables, then every entry of the sound list
+// (it ends with a zero offset).
 void animInitAnimation(AnimationHeader * h) {
     int base = (int) h;
     h->f08 = h->f08 + base;
@@ -66,12 +67,8 @@ void animInitAnimation(AnimationHeader * h) {
     if (h->sounds) {
         AnimSoundEntry * e = (AnimSoundEntry *) ((char *) h->sounds + base);
         h->sounds = e;
-        while (e->offset) {
-            e++;
-            e--;
-            e->offset += base;
-            e++;
-        }
+        for (int i = 0; e[i].offset; i++)
+            e[i].offset += base;
     }
     if (h->f38) h->f38 = h->f38 + base;
 }

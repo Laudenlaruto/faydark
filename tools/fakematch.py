@@ -39,6 +39,11 @@ CHECKS = [
     # the target must start a statement, so `a.size = size;` is not `size = size;`
     (re.compile(r"(?:^|[;{}]|\belse\b|\)(?=\s))[ \t]*([A-Za-z_][\w.\[\]]*(?:->[\w.\[\]]+)*)\s*=\s*\1\s*;", re.M),
      "self-assignment"),
+    # `n++; n--;` back to back (the permuter's way to shift a live range)
+    # (a statement after `;`/`{`/`}`: not `while (...) p--;` followed by `p++;`)
+    (re.compile(r"[;{}]\s*(?:([A-Za-z_]\w*)\s*(\+\+|--)|(\+\+|--)\s*([A-Za-z_]\w*))\s*;\s*"
+                r"(?:(?:\1|\4)\s*(?!\2|\3)(?:\+\+|--)|(?!\2|\3)(?:\+\+|--)\s*(?:\1|\4))\s*;", re.M),
+     "increment and decrement that cancel out"),
 ]
 ASM_LABEL = re.compile(r'\basm\s*\(\s*"([^"]+)"\s*\)')
 # Hardware registers are volatile in the original: the Sony SDK libraries (src/lib/sce) reach them through
