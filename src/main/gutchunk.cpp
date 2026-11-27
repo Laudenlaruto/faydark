@@ -90,6 +90,34 @@ Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
 
 extern const char D_004850F0[];         // "%d,%d"
 
+// A cloud of dust: it lives from now for `delay` frames, with a puff rate of at least 10.
+dustCloud::dustCloud(Point3 pos, int delay, int rate, int a, int b) : GameObject(pos, 0, 0)
+{
+    f4C = pos;
+    f58 = frameNm + delay;
+    f64 = a;
+    f68 = b;
+    f5C = rate;
+    if (f5C < 10)
+        f5C = 10;
+    flags |= 3;
+    f60 = 10.0f;
+    objectAddToRunList(this);
+}
+
+// A shaft of light that lives for `life` frames.
+GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObject(pos, 0, 0)
+{
+    f4C = life;
+    f50 = life;
+    f54 = a;
+    f56 = b;
+    f58 = c;
+    flags |= 0x4009;
+    objectAddToRunList(this);
+    c28 = 0x30;
+}
+
 #ifdef NONMATCHING
 // Draft, 42/43 aligned, same size: only the two result loads and the stores of f4C/f4E use the two registers the other way
 // round (retail loads a into v1 and b into a0 and stores in that order; ours loads b first). Tried the stores in either order and

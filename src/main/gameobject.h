@@ -155,6 +155,7 @@ public:
     unsigned short f54;
     unsigned short f56;
     unsigned short f58;
+    GlowingShaft(Point3 pos, int life, int a, int b, int c);
     GameObject *clone();
     void msg_run();
 };
@@ -300,6 +301,7 @@ public:
     float f60;
     int f64;
     int f68;
+    dustCloud(Point3 pos, int delay, int rate, int a, int b);
     GameObject *clone();
 };
 
