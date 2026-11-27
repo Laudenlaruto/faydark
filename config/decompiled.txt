@@ -1070,6 +1070,8 @@ gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
 fxClear__Fv                                   src/main/gutchunk.cpp
 _$_15FxCreatureState                          src/main/gutchunk.cpp
 msg_draw__8IceChunk                           src/main/gutchunk.cpp
+msg_run__10FireEffect                         src/main/gutchunk.cpp
+msg_run__9LooseFire                           src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
@@ -3761,7 +3763,7 @@ playerRegenerateHealth__6Player               src/main/player.cpp
 playerRegenerateEnergy__6Player               src/main/player.cpp
 cutRunFrame__Fb                               src/main/findcutdialog.cpp
 cutStartScene__FP9_cutscenePc                 src/main/findcutdialog.cpp
-shopRunMouseLogic__FiiP12screenStructi        src/main/shopdaemon.cpp
+shopRunMouseLogic__FiiP12screenStructi        src/main/isolated.cpp
 playerPlayRandomIdle__6Player                 src/main/player.cpp
 playerDrawWeaponEffects__6Playerf             src/main/isolated.cpp
 removeAllQuestsFromLog__Fv                    src/main/displayquestinfo.cpp

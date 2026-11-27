@@ -158,8 +158,9 @@ public:
 class LooseFire : public GameObject {
 public:
     ListHead f4C;
-    int f50;
+    int f50;                    // 0x50: the frame after which it goes out
     GameObject *clone();
+    void msg_run();
 };
 
 class Projectile : public GameObject {
@@ -394,8 +395,9 @@ public:
     ListHead f4C;
     int f50;
     unsigned short f54;
-    unsigned char f56;
+    char f56;
     GameObject *clone();
+    void msg_run();
 };
 
 class FrostStormSpell : public GameObject {

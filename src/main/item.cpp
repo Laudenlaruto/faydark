@@ -1049,20 +1049,23 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
 }
 #endif
 
+// The potion names by strength, as retail data: GCC numbers function-local statics by declaration count, so
+// the headers must not decide their names.
+static char *manaPotions[9] asm("manaPotions.1170") = {
+    (char *)D_0045E618, (char *)D_0045E5F0, (char *)D_0045E5D0,
+    (char *)D_0045E5A0, (char *)D_0045E578, (char *)D_0045E558,
+    (char *)D_0045E540, (char *)D_0045E528, (char *)D_0045E518
+};
+static char *healthPotions[9] asm("healthPotions.1171") = {
+    (char *)D_0045E4F8, (char *)D_0045E4D8, (char *)D_0045E4C8,
+    (char *)D_0045E4A8, (char *)D_0045E488, (char *)D_0045E478,
+    (char *)D_0045E468, (char *)D_0045E458, (char *)D_0045E440
+};
+
 // Picks a random potion for a drop: mana, health or (rarely) recall, with the
 // strength depending on the world and game difficulty.
 void item::makeRandomPotion(description *d)
 {
-    static char *manaPotions[9] = {
-        (char *)D_0045E618, (char *)D_0045E5F0, (char *)D_0045E5D0,
-        (char *)D_0045E5A0, (char *)D_0045E578, (char *)D_0045E558,
-        (char *)D_0045E540, (char *)D_0045E528, (char *)D_0045E518
-    };
-    static char *healthPotions[9] = {
-        (char *)D_0045E4F8, (char *)D_0045E4D8, (char *)D_0045E4C8,
-        (char *)D_0045E4A8, (char *)D_0045E488, (char *)D_0045E478,
-        (char *)D_0045E468, (char *)D_0045E458, (char *)D_0045E440
-    };
     float diff = worldDifficulty * D_0047FB38;
     int roll = syncRand();
     float f;

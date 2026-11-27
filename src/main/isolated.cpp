@@ -572,7 +572,10 @@ void playerLogInventory(int p)
 struct MovePad {                // pad (0x58 bytes)
     char pad00[8];
     int buttons;                // 0x08
-    char pad0C[0x58 - 0x0C];
+    char pad0C[0x14 - 0x0C];
+    float leftX;                // 0x14
+    float leftY;                // 0x18
+    char pad1C[0x58 - 0x1C];
 };
 struct screenStruct {
     int f00;                    // 0x00: where the screen is drawn
@@ -581,6 +584,11 @@ struct screenStruct {
     int f14;                    // 0x14: the move in progress
     int f18;                    // 0x18: cursor column
     int f1C;                    // 0x1C: cursor row
+    char pad20[0x28 - 0x20];
+    int f28;                    // 0x28: first row shown of the item grid
+    char pad2C[0x44 - 0x2C];
+    float f44;                  // 0x44: the mouse cursor
+    float f48;
 };
 extern MovePad netLocalPad[4];
 
@@ -752,5 +760,50 @@ void Player::playerDrawWeaponEffects(float f)
             fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
                         (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
         }
+    }
+}
+
+// --- shopRunMouseLogic (main/ShopDaemon). Layout dependent in shopdaemon.cpp (7 of 8 layouts; the Camera/GutChunk header edits
+// broke it there).
+extern int gameControlPaused;
+extern char multiHelpMessageOn[4];
+extern int shopDisableMouse[2];
+extern int hideAbilityAdjustMouse[2];
+extern MovePad zeroPad_007D03E8;        // a pad with nothing pressed
+
+// Moves the shop's mouse cursor with the stick of the player's pad (keeping it on the screen's half) and scrolls the item grid
+// (its first row, `f28`, up to `last`) when the cursor reaches the top or the bottom of the screen.
+void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
+{
+    MovePad *pd;
+    if (gameControlPaused)
+        pd = &zeroPad_007D03E8;
+    else
+        pd = &netLocalPad[p];
+    if (!multiHelpMessageOn[p]) {
+        if (!shopDisableMouse[side] && !hideAbilityAdjustMouse[side]) {
+            s->f44 += pd->leftX * 5.594952f;
+            s->f48 += pd->leftY * 5.594952f;
+        }
+        if (s->f44 < (float)s->f00)
+            s->f44 = (float)s->f00;
+        if ((float)(s->f00 + 0x140) < s->f44)
+            s->f44 = (float)(s->f00 + 0x140);
+        if (s->f48 < 0.0f)
+            s->f48 = 0.0f;
+        if (s->f48 > 428.0f)
+            s->f48 = 428.0f;
+        if (380.79996f < s->f48)
+            s->f28 += 2;
+        if (425.6f < s->f48)
+            s->f28 += 2;
+        if (s->f48 < 112.0f)
+            s->f28 -= 2;
+        if (s->f48 < 22.399998f)
+            s->f28 -= 2;
+        if (s->f28 < 0)
+            s->f28 = 0;
+        if (last < s->f28)
+            s->f28 = last;
     }
 }

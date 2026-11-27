@@ -13,6 +13,24 @@ FxCreatureState::~FxCreatureState()
 {
 }
 
+// Counts the frames of its flicker and the life time that is left; the object deletes itself when that runs out.
+void FireEffect::msg_run()
+{
+    if (++f56 >= 60)
+        f56 = 0;
+    if (f50) {
+        if (--f50 == 0)
+            delete this;
+    }
+}
+
+// A loose flame burns until the frame stored when it was lit.
+void LooseFire::msg_run()
+{
+    if (f50 < frameNm)
+        delete this;
+}
+
 // An ice chunk with nothing left of its count is removed the next time it is drawn.
 void IceChunk::msg_draw()
 {
