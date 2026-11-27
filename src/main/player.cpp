@@ -1739,39 +1739,31 @@ void Player::playerRecomputeDamage(item::description *weapon, int flag)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 209/431 aligned as the method (0x62c vs 0x6bc: retail builds the by-value Point3 arguments of worldHitscan in two
-// 12-byte temporaries each and keeps `&player[slot]` in a register across the whole function). A free function: declaring
-// `playerAttackEnemy` in Player (any position) changes how playerPlayRandomIdle compiles. The real one is
-// Player::playerAttackEnemy(GameObject *, int, float, int), whose int is unused. One attack of the player on `enemy`: with a weight of 0 a ray from the
+// Draft, same size, 393/431 aligned. What is left is register allocation (the enemy and the kind swap s3/s4; the `bit`
+// variable is a retail-like guess: written as `kind |= 0x80000;` etc. the registers match but it is 2 instructions longer),
+// the `blocked` flag (retail has an extra `sltu` after the xori of typeid !=) and the retail frame layout of `range`
+// (the lowest slot, hence declared first). Retail builds the ray from `pos + Point3(0, 0, 36)` and `enemy->pos - pos` as
+// temporaries. Declaring this method in Player now (at the end) leaves playerPlayRandomIdle matching.
+// The int argument is unused. One attack of the player on `enemy`: with a weight of 0 a ray from the
 // player's chest to it must not be blocked (unless it is an AutoProp); the weapon of the attacking hand (the off-hand one while
 // the feat 0x40000 is learned and the off-hand weapon is in use), its damage, the attack kind bits of the animation set, the
 // slam bonus of the feat 0x20000, the Harm Touch spell; then the attack is resolved and the weapon effect told how it went.
 float playerGetSlamDamageAdd(int rank);
 
-void playerAttackEnemyDraft(Player *self, GameObject *enemy, int unused, float weight, int extraFlags)
+void Player::playerAttackEnemy(GameObject *enemy, int unused, float weight, int extraFlags)
 {
+    Player *self = this;
+    PlayerGold *g = &player[self->slot];
+    int range[2];
     if (self->flags & 0x20000)
         return;
     if (weight == 0) {
-        Point3 up;
-        up.x = 0;
-        up.y = 0;
-        up.z = 36.0f;
-        Point3 from;
-        from.x = self->pos.x + up.x;
-        from.y = self->pos.y + up.y;
-        from.z = self->pos.z + up.z;
-        Point3 dir;
-        dir.x = enemy->pos.x - self->pos.x;
-        dir.y = enemy->pos.y - self->pos.y;
-        dir.z = enemy->pos.z - self->pos.z;
-        int blocked = 0;
-        if (worldHitscan(world, from, dir, 1.0f, 0) >= 0)
-            blocked = !(typeid(*enemy) == typeid(AutoProp));
+        bool blocked = false;
+        if (worldHitscan(world, self->pos + Point3(0, 0, 36.0f), enemy->pos - self->pos, 1.0f, 0) >= 0)
+            blocked = typeid(*enemy) != typeid(AutoProp);
         if (blocked)
             return;
     }
-    PlayerGold *g = &player[self->slot];
     int bonus = 0;
     int weaponFlags = 0;
     int kind = 1;
@@ -1820,7 +1812,6 @@ void playerAttackEnemyDraft(Player *self, GameObject *enemy, int unused, float w
         g->damageMin = roundHalf(g->damageMin * weight);
         g->damageMax = roundHalf(g->damageMax * weight);
     }
-    int range[2];
     range[0] = g->damageMin;
     range[1] = g->damageMax;
     SpellHarmTouch *touch = (SpellHarmTouch *)self->checkIfSpellIsRunning(typeid(SpellHarmTouch));
@@ -1832,16 +1823,15 @@ void playerAttackEnemyDraft(Player *self, GameObject *enemy, int unused, float w
                            weapon, 0)) {
         if (enemy->flags & 0x20) {
             long long state = ((Creature *)enemy)->flags64;
-            char *fx = (char *)g + 0x5C20 + hand * 0x40;    // the weapon effect state of the hand
             if (state & 0x2000)
-                fx[0x3D] = 3;
+                player[self->slot].weaponEffect[hand].hitKind = 3;
             else if (state & 0x1000)
-                fx[0x3D] = 2;
+                player[self->slot].weaponEffect[hand].hitKind = 2;
             else if (state & 0x40000)
-                fx[0x3D] = 1;
+                player[self->slot].weaponEffect[hand].hitKind = 1;
             else
-                fx[0x3D] = 0;
-            fx[0x3E] = 5;
+                player[self->slot].weaponEffect[hand].hitKind = 0;
+            player[self->slot].weaponEffect[hand].phase = 5;
         }
     }
 }

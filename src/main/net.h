@@ -162,7 +162,13 @@ struct PlayerGold {
     char f5C1C;                 // 0x5C1C
     char f5C1D;                 // 0x5C1D
     signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
-    char pad5C1F[0x5CA0 - 0x5C1F];
+    char pad5C1F;
+    struct WeaponEffect {       // the weapon effect state of a hand (0x40 bytes)
+        char pad00[0x3D];
+        signed char hitKind;    // 0x3D: how the last hit landed (0 normal, 1-3 on a stunned, frozen or held enemy)
+        signed char phase;      // 0x3E: 5 after an attack
+        char pad3F;
+    } weaponEffect[2];          // 0x5C20: the main hand, then the off hand
     struct SkillRank {          // the learned skills end with an id of -1
         short id;
         short rank;

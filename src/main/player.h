@@ -151,6 +151,7 @@ public:
     void drinkPotion(int a, int b, int c, int d);
     void playerFindTarget(float r);
     void playerDamageHandler();
+    void playerAttackEnemy(GameObject *enemy, int unused, float weight, int extraFlags);
 };
 
 // The cached armour of one player in one pose/model slot (0x58 bytes); cache_007CB770 holds 10 slots of 4 players.
