@@ -417,20 +417,15 @@ extern char drawCompassOn;
 extern unsigned short drawCompassTitle[];
 extern Point3 drawCompassPoint;
 
-#ifdef NONMATCHING
-// Draft, 36/40 aligned, same size: retail tests the camera mode with `xori v0,v0,1` + `bnezl` where `== 1` gives `li a0,1` +
-// `bnel` (the same difference as debugrecall's guard, which needs `f34 ^ 1`).
-// Puts the compass on screen for a few frames, pointing at `where` and labelled `title` (not while a screen, a cutscene or a
-// loading screen covers the game).
-void hudShowCompass(Point3 where, unsigned short *title)
-{
-    if (!hudNoDraw && !interfaceOn && gameCam->f34 == 1 && !coreLoadingScreenRunning && !gameNoDraw) {
+// Matched by the permuter farm (3 changed lines from the draft).
+void hudShowCompass(Point3 where, unsigned short * title) {
+    int new_var;
+    if (((((!hudNoDraw) && (!interfaceOn)) && (new_var = gameCam->f34 == 1)) && (!coreLoadingScreenRunning)) && (!gameNoDraw)) {
         drawCompassOn = 5;
         ustrcpy(drawCompassTitle, title);
         drawCompassPoint = where;
     }
 }
-#endif
 
 extern char drawBustOn;
 extern char drawBustTexName[];

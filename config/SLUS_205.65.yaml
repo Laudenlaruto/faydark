@@ -654,7 +654,7 @@ segments:
       - [0x0C7B30, cpp, decomp/hudmsgcallback_363]  # decompiled, see config/decompiled.txt
       - [0x0C7DA0, cpp, decomp/stubs7_364]  # decompiled, see config/decompiled.txt
       - [0x0C7DB8, cpp, decomp/hudmsgcallback_365]  # decompiled, see config/decompiled.txt
-      - [0x0C7E18, asm, main/hudShowCompass]  # 2 funcs
+      - [0x0C7EB8, asm, main/hudShowBust]  # 1 funcs
       - [0x0C7F68, cpp, decomp/stubs11_366]  # decompiled, see config/decompiled.txt
       - [0x0C7F90, cpp, decomp/hudmsgcallback_367]  # decompiled, see config/decompiled.txt
       - [0x0C8070, cpp, decomp/stubs2_368]  # decompiled, see config/decompiled.txt
