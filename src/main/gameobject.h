@@ -644,6 +644,7 @@ public:
     float f64;
     int f68;
     int f6C;
+    poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c);
     GameObject *clone();
 };
 
@@ -937,6 +938,7 @@ public:
     unsigned short f6C;
     unsigned short f6E;
     int f70;
+    DummyDamager(Point3 pos, Point3 vel, int a, int radius, int flags, float f, int c, Creature *owner, short s);
     GameObject *clone();
 };
 

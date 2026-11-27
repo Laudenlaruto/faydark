@@ -634,6 +634,42 @@ void IceChunk::msg_draw()
 
 void objectUpdateInGrid(GameObject *o);
 
+// An invisible missile that only hurts: it flies on with `vel`; bit 4 of `dmgFlags` makes it collide too.
+DummyDamager::DummyDamager(Point3 pos, Point3 vel, int a, int size, int dmgFlags, float f, int c, Creature *owner, short s)
+    : Projectile(pos, owner, 0)
+{
+    f54 = vel;
+    f6C = a;
+    radius = (float)size;
+    flags |= 0x4008;
+    f68 = f;
+    f64 = c;
+    f6E = s;
+    f60 = dmgFlags;
+    if (dmgFlags & 4)
+        flags |= 1;
+    objectAddToRunList(this);
+}
+
+// A cloud of poison gas: it works `delay` frames from now, `a` is its strength (at least 10), linked to its owner if it has one.
+poisonGasSpell::poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c) : GameObject(pos, 0, 0)
+{
+    ListHead *links = &f4C;
+    links->first = 0;
+    f50 = pos;
+    f5C = frameNm + delay;
+    f60 = a;
+    f68 = b;
+    f6C = c;
+    if (owner)
+        listOnewayLink(links, (ListHead *)owner, owner);
+    if (f60 < 10)
+        f60 = 10;
+    flags |= 3;
+    f64 = 10.0f;
+    objectAddToRunList(this);
+}
+
 FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : GameObject(at, 0, 0)
 {
     flags |= 0x421D;
