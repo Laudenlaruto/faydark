@@ -64,7 +64,11 @@ MODEL_MATCHED = ROOT / "build" / "candidates" / "matched"
 AGENT_LOCK = ROOT / "build" / ".agent.lock"
 RETRY_AFTER = 7 * 86400
 # a setup failure is retried once the draft or this tooling changes, not every round
-TOOLS = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("tools/permute.py", "tools/worker/permute_farm.py"))).hexdigest()[:8]
+# the farm's own tools: results that failed for a tooling reason are retried when one of them changes
+TOOLS = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in (
+    "tools/permute.py", "tools/permute_cxx.py", "tools/minimize_perm.py", "tools/fakematch.py",
+    "tools/worker/permute_farm.py"))).hexdigest()[:8]
+TOOLING_FAILURES = ("setup_failed", "minimize_failed")
 
 
 def agent_could_start() -> bool:
@@ -479,7 +483,9 @@ def main():
         src, mangled, pretty = d[0], d[1], d[2]
         h = draft_hash(src, pretty, mangled)
         prev = results.get(mangled, {})
-        recent = prev.get("hash") in (h, f"{h}/{TOOLS}") and time.time() - prev.get("last_run", 0) < RETRY_AFTER
+        # a tooling failure counts only under the tools that produced it (older ones lack the suffix)
+        ok = (f"{h}/{TOOLS}",) if prev.get("status") in TOOLING_FAILURES else (h, f"{h}/{TOOLS}")
+        recent = prev.get("hash") in ok and time.time() - prev.get("last_run", 0) < RETRY_AFTER
         return not recent and not is_fakematch(ROOT / src, pretty)
 
     for src, mangled, pretty, aligned, total, same in drafts:
@@ -508,7 +514,8 @@ def main():
             if previous.get("staged_match"):
                 update_model_candidate(record, "staged_match")
                 continue
-            if (previous.get("hash") in (fingerprint, f"{fingerprint}/{TOOLS}")
+            if (previous.get("hash") in ((f"{fingerprint}/{TOOLS}",) if previous.get("status") in TOOLING_FAILURES
+                                         else (fingerprint, f"{fingerprint}/{TOOLS}"))
                     and time.time() - previous.get("last_run", 0) < RETRY_AFTER):
                 continue
             if previous.get("hash") == fingerprint and previous.get("status") == "too_large":
@@ -680,7 +687,7 @@ def main():
                     changed = sum(1 for l in entry["diff"].splitlines() if l[:1] in "+-" and l[:3] not in ("+++", "---"))
                     entry["applied"] = apply_match(src, mangled, pretty, body, f"{changed} changed lines from the draft")
                     print(f"  apply: {entry['applied']}", flush=True)
-        if entry["status"] == "setup_failed":
+        if entry["status"] in TOOLING_FAILURES:
             entry["hash"] = f"{entry['hash']}/{TOOLS}"  # a tooling problem: retry when the tools or the draft change
         if item["kind"] == "model":
             lifecycle_status = {
