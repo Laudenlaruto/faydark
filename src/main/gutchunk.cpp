@@ -838,6 +838,59 @@ static inline unsigned int eRandStep()
     return eRandState >> 16;
 }
 
+// crispyCritterEffect below is a draft too: 71/210 aligned, 0x304 vs 0x348; the logic is the m2c reading of retail (the six
+// random steps and the particle call), but retail keeps more constants in float registers across the loops (f27 = D_00480820
+// from the start) and numbers the saved registers differently.
+extern ParticleDef crispyCritterParticle;
+extern float D_00480820;
+extern float D_00480824;
+extern float D_00480828;
+extern float D_0048082C;
+extern float D_00480830;
+
+// Burns a creature to a crisp: embers at its shadow points, as many as the cubed size of the point's neighbourhood allows,
+// flung out with a random velocity and pushed sideways by `drift` along the heading when that is not 0.
+void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
+                         float drift)
+{
+    if (model) {
+        float acc = 0.0f;
+        o->flags |= 2;
+        int count = modelGetNmShadowPoints(model);
+        for (int i = 0; i < count; i++) {
+            Point3 p;
+            float f;
+            modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+            acc += f * f * f;
+            while (acc > 0.0f) {
+                acc -= D_0048082C;
+                Point3 start;
+                Point3 vel;
+                float s = f * D_00480824 * D_00480828;
+                start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+                start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+                start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+                start.x += p.x;
+                start.y += p.y;
+                start.z += p.z;
+                vel.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * D_00480820;
+                vel.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * D_00480820;
+                vel.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * D_00480830;
+                if (drift != 0.0f) {
+                    Point3 push;
+                    push.x = icos(heading) * drift;
+                    push.y = isin(heading) * drift;
+                    push.z = 0;
+                    start.x += push.x;
+                    start.y += push.y;
+                    start.z += push.z;
+                }
+                P_AddParticle(&crispyCritterParticle, &start, &vel, 0.0f);
+            }
+        }
+    }
+}
+
 // Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
 void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
                     float unused, int attach)
