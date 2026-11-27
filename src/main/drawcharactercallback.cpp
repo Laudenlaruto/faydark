@@ -855,6 +855,99 @@ void gameClear(int full)
 }
 #endif
 
+// loadPlayerLumps' function-local statics: the lump of each armour texture set (the normal and the low-detail one).
+extern char *playerLumpName[10] asm("playerLumpName.1068");
+extern char *playerLowLumpName[10] asm("playerLowLumpName.1069");
+extern char *racePrefix[10];
+extern const char D_0046C660[];         // "select.lmp"
+extern const char D_0046C670[];         // "select2.lmp"
+extern const char D_0046C680[];         // "%s_hair%da.vif"
+extern const char D_0046C690[];         // "%s_hair%d%c.tex"
+extern const char D_0046C6A0[];         // "%s_beard%da.vif"
+extern const char D_0046C6B0[];         // "%s_beard%d%c.tex"
+extern const char D_0046C6C8[];         // "%s_bodyv1.vif"
+extern const char D_0046C6D8[];         // "%s_bodyv%d.tex"
+void lumpRename(char *from, char *to);
+void lumpLock(int n);
+void *lumpPartialLoad(char *lumpName, char *name);
+void playerAllocateArmorCache(int p, int race);
+void playerDeallocateArmorCaches(void);
+int MC_GetAsyncMode(void);
+
+#ifdef NONMATCHING
+// Draft, 226/263 identical, same size (aligned 237). Left: retail walks one pointer per player that starts at player + 0x50 (its
+// reads are 4(p) = texIndex and -45(p) = look3) where ours walks `g` from player + 0 (84(g), 35(g)); and the first loops swap
+// a1/a2 for the player count. The hair and beard blocks index `player[i]` (retail re-derives the address there), the rest
+// uses the walking pointer. Tried: g = &player[i] per iteration (i, offset both spilled), one `look` pointer into the player.
+// Loads the armour texture sets the players wear (nothing to do while the loaded ones already cover every player and
+// the memory card is busy): per player the set's lump, then the hair, beard and body models and textures of the look
+// (a look that fails to load is reset to -1), and the armour cache of the player. The looks are signed bytes here.
+int loadPlayerLumps(void)
+{
+    int used[10];
+    char name[0xA0];
+    char buf[0x40];
+    for (int i = 0; i < 10; i++) {
+        if (playerLumpName[i] && lumpQuery(playerLumpName[i]))
+            used[i] = 1;
+        else
+            used[i] = 0;
+    }
+    for (int i = 0; i < nmPlayers; i++)
+        used[player[i].texIndex]--;
+    int unused = 1;
+    for (int i = 0; i < 10; i++) {
+        if (used[i])
+            unused = 0;
+    }
+    if (!playerCheckArmorCacheRaces())
+        unused = 0;
+    if (unused) {
+        if (MC_GetAsyncMode() != 7)
+            return 0;
+    }
+    lumpClear(5);
+    playerDeallocateArmorCaches();
+    playerInitArmorCache();
+    PlayerGold *g = player;
+    for (int i = 0; i < nmPlayers; g++) {
+        strcpy(name, playerLumpName[g->texIndex]);
+        if (nmPlayers >= 3 || coreForceSmallCharacters)
+            strcpy(name, playerLowLumpName[g->texIndex]);
+        char *lump = (char *)D_0046C660;
+        lumpLoad(name);
+        lumpRename(name, playerLumpName[g->texIndex]);
+        if (nmPlayers >= 2 || coreForceSmallCharacters)
+            lump = (char *)D_0046C670;
+        if ((signed char)player[i].look0 != -1) {
+            sprintf(buf, D_0046C680, racePrefix[player[i].texIndex], (signed char)player[i].look0 + 1);
+            void *model = lumpPartialLoad(lump, buf);
+            sprintf(buf, D_0046C690, racePrefix[player[i].texIndex], (signed char)player[i].look0 + 1,
+                    (signed char)player[i].look1 + 'a');
+            void *tex = lumpPartialLoad(lump, buf);
+            if (!model || !tex)
+                player[i].look0 = -1;
+        }
+        if ((signed char)player[i].look2 != -1) {
+            sprintf(buf, D_0046C6A0, racePrefix[player[i].texIndex], (signed char)player[i].look2 + 1);
+            void *model = lumpPartialLoad(lump, buf);
+            sprintf(buf, D_0046C6B0, racePrefix[player[i].texIndex], (signed char)player[i].look2 + 1,
+                    (signed char)player[i].look1 + 'a');
+            void *tex = lumpPartialLoad(lump, buf);
+            if (!model || !tex)
+                player[i].look2 = -1;
+        }
+        sprintf(buf, D_0046C6C8, racePrefix[g->texIndex]);
+        lumpPartialLoad(lump, buf);
+        sprintf(buf, D_0046C6D8, racePrefix[g->texIndex], (signed char)g->look3 + 1);
+        lumpPartialLoad(lump, buf);
+        playerAllocateArmorCache(i++, g->texIndex);
+    }
+    lumpLock(5);
+    return 1;
+}
+#endif
+
 extern char controlStyle;
 void soundUpdateMusicVolume(void);
 
