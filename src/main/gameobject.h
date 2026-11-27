@@ -171,6 +171,19 @@ public:
     void msg_run();
 };
 
+// A shard of ice thrown by the Frost Storm: it flies on with `vel` and is gone 120 frames after its creation.
+class FrostStormIceShard : public GameObject {
+public:
+    int f4C;
+    float scale;                // 0x50
+    Point3 vel;                 // 0x54
+    int expireFrame;            // 0x60
+    FrostStormIceShard(Point3 at, Point3 vel, float scale);
+    GameObject *clone();
+    void msg_run();
+    void msg_draw();
+};
+
 class Projectile : public GameObject {
 public:
     ListHead f4C;

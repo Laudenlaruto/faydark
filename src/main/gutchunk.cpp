@@ -632,6 +632,21 @@ void IceChunk::msg_draw()
         delete this;
 }
 
+void objectUpdateInGrid(GameObject *o);
+
+FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : GameObject(at, 0, 0)
+{
+    flags |= 0x421D;
+    pos = at;
+    f4C = 0;
+    expireFrame = frameNm + 120;
+    this->vel = vel;
+    radius = scale * 12.0f;
+    this->scale = scale;
+    objectUpdateInGrid(this);
+    objectAddToRunList(this);
+}
+
 struct fxBallLightningState;
 
 // What is left of the ball lightning effect: only a big local buffer.

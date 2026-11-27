@@ -746,7 +746,6 @@ segments:
       - [0x0E6708, asm, main/poisonGasSpell]  # 1 funcs
       - [0x0E6820, cpp, decomp/stubs4_426]  # decompiled, see config/decompiled.txt
       - [0x0E6828, cpp, decomp/gutchunk_427]  # decompiled, see config/decompiled.txt
-      - [0x0E6A10, asm, main/FrostStormIceShard_2]  # 1 funcs
       - [0x0E6B08, cpp, decomp/stubs4_428]  # decompiled, see config/decompiled.txt
       - [0x0E6B10, asm, main/GLOBAL_I_fxResourceMap]  # 1 funcs
       - [0x0E6B30, asm, main/CloudGiant]  # 7 funcs
@@ -1785,7 +1784,7 @@ segments:
       - [0x213C28, cpp, decomp/skilllevels_1002]  # decompiled, see config/decompiled.txt
       - [0x213C38, asm, main/SkillResistPoison]  # 2 funcs
       - [0x213D10, cpp, decomp/skilllevels_1003]  # decompiled, see config/decompiled.txt
-      - [0x213D20, asm, main/FrostStormIceShard_3]  # 7 funcs
+      - [0x213D20, asm, main/FrostStormIceShard_2]  # 7 funcs
       - [0x213FC8, cpp, decomp/creature_1004]  # decompiled, see config/decompiled.txt
       - [0x214018, asm, main/LavaBomb_2]  # 15 funcs
       - [0x214628, cpp, decomp/stubs4_1005]  # decompiled, see config/decompiled.txt
