@@ -88,6 +88,33 @@ Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
     f4C = 100;
 }
 
+// A flame that burns for `seconds` (without a limit when it is 0), with a random flicker phase and speed.
+FireEffect::FireEffect(Point3 pos, float seconds) : GameObject(pos, 0, 0)
+{
+    flags |= 0x420C;
+    f50 = 0;
+    f4C.first = 0;
+    if (seconds > 0)
+        f50 = (int)(seconds * 60.0f);
+    f56 = eRand() % 60;
+    f54 = eRand() % 6000 + 8000;
+    objectAddToRunList(this);
+}
+
+// A flame that goes out 120 frames from now; when `owner` is given it is linked to it.
+LooseFire::LooseFire(Point3 pos, GameObject *owner) : GameObject(pos, 0, 0)
+{
+    ListHead *links = &f4C;
+    links->first = 0;
+    if (owner)
+        listOnewayLink(links, (ListHead *)owner, owner);
+    f50 = frameNm + 120;
+    addEffect(5, this->pos);
+    objectAddToRunList(this);
+    flags |= 0x420C;
+    radius = 10.0f;
+}
+
 LooseIceChunk::LooseIceChunk(Point3 pos, int drawFlags)
     : PhProp(pos, (char *)D_00485098, (char *)D_0046D020, (char *)D_0046D030, drawFlags, 0x30A, 0, 1.0f)
 {

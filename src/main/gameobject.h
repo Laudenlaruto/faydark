@@ -162,6 +162,7 @@ class LooseFire : public GameObject {
 public:
     ListHead f4C;
     int f50;                    // 0x50: the frame after which it goes out
+    LooseFire(Point3 pos, GameObject *owner);
     GameObject *clone();
     void msg_run();
 };
@@ -400,6 +401,7 @@ public:
     int f50;
     unsigned short f54;
     char f56;
+    FireEffect(Point3 pos, float seconds);
     GameObject *clone();
     void msg_run();
 };
