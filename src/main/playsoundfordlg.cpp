@@ -387,6 +387,178 @@ float evalHermite(float t, float p0, float p1, float m0, float m1);
 int lineToY(int line);
 int soundGetStreamPlayStatus(int stream);
 
+// Kept out of the build with `#if 0`, not NONMATCHING: it needs `int Camera::AdvanceDialogSwoop(int step, float *progress)`
+// declared in the Camera class (net.h), and adding that method changes how playerNewQuickSpellToggle and hudAssignSpellBookSpell
+// compile (the build then fails with 140 differing bytes in those two). Declare it once those two are made robust (isolated.cpp),
+// then turn this into a plain NONMATCHING draft.
+#if 0
+#include "pad.h"
+extern char levelName[];
+extern int scrollEnd;
+extern float scrollSpan;
+extern int sentEndMsg;
+extern int shopRunning;
+extern int padAcceptButton;
+extern int fontLastPrintedPosition;
+extern int lastNmQ asm("lastNmQ.1088");
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+extern float D_004806C4;                // how far the music ducks while a dialog runs
+extern float D_004806C8;                // how fast the answer marker slides per frame
+extern const char D_0046CE18[];         // "kelethin"
+extern const char D_0046CE28[];         // "pauseMenu"
+extern char netNetworkMode;
+extern struct pad netLocalPad[4];
+void worldSetFarClip(float far);
+void soundSetMusicDuckAmount(float f);
+int engineTaskActive(char *name);
+int soundGetStreamPreloadDone(int stream);
+int soundGetNmQueued(int stream);
+void soundContinueStream(int stream);
+
+// Draft, 343/377 aligned, 0x5d4 vs 0x5e4 (2026-11-27). The swoop-in loop is a `goto` (a for/do-while loop makes GCC hoist the
+// constants into saved registers, retail doesn't). Open: retail keeps a separate `li v0,1; b` after the swoop-out call (the
+// `done == 1` test is not shared), builds the one-byte end message's length as `(msg + 1) - msg` at run time (ours folds it or
+// reuses the pointer), and its scroll block has scrollY / scrollTarget in the other registers (movz with `xori x,0` as in
+// commaString). Tried: `waitForSound` read once into a local (worse), loop forms.
+// The dialog's per-frame task: the camera swoops in or out, otherwise it reads the buttons of the local player
+// (accept, up/down for the answers; each sent as a dialog message), starts the speaker's animation once the voice plays,
+// scrolls the text a page at a time and prints it, and slides the answer marker.
+void runDialog(void)
+{
+    optionsShowing = 0;
+    if (swooping) {
+        int done;
+        float t;
+        if (swooping == 1) {
+        again:
+            done = gameCam->AdvanceDialogSwoop(0x2D, &t);
+            if (t > 0.75f) {
+                if (strcmp(levelName + 0x51, D_0046CE18) != 0 || dlgName[0] != 0x54)
+                    worldSetFarClip(720.0f);
+            }
+            if (DLG_StartWithSwoopDone && !done)
+                goto again;
+        } else {
+            done = 0;
+            if (!shopRunning) {
+                done = gameCam->AdvanceDialogSwoop(-0x2D, &t);
+                if (t > 0.25f)
+                    worldSetFarClip(1800.0f);
+            }
+        }
+        if (done == 1) {
+            if (swooping == -1) {
+                unsigned char msg[0x100];
+                msg[0] = 3;
+                netSendMessage(dialogMsgHandle, msg, 1);
+            }
+            swooping = 0;
+        }
+    } else if (curDlg) {
+        int buttons = 0;
+        soundSetMusicDuckAmount(D_004806C4);
+        realDlgPos = dlgPos;
+        if (!engineTaskActive((char *)D_0046CE28)) {
+            if (netNetworkMode) {
+                for (int i = 0; i < nmPlayersAlive; i++) {
+                    if (netPlayerIsLocal(playersAlive[i])) {
+                        buttons = netLocalPad[playersAlive[i]].pressed;
+                        break;
+                    }
+                }
+            } else {
+                Creature *c = player[activePlayer].creature;
+                buttons = netLocalPad[activePlayer].pressed;
+                if (!c || (c->flags & 8))
+                    activePlayer ^= 1;
+            }
+        }
+        if (waitForSound == 1 &&soundGetStreamPreloadDone(2) && animLoadingComplete) {
+            waitForSound = 0;
+            lastNmQ = soundGetNmQueued(2);
+            soundContinueStream(2);
+        }
+        if (animLoadingComplete && !animStarted && !waitForSound && soundGetNmQueued(2) != lastNmQ &&
+            soundGetStreamAmountPlayed(2) > 0) {
+            initAnimation();
+            correction = 0;
+            animStarted = 1;
+        }
+        if (animStarted)
+            runAnimation();
+        if (flaredOut && coreInterfaceFadeUpVal[0] == 1.0f) {
+            if (!sentEndMsg) {
+                unsigned char msg[0x100];
+                unsigned char *p = msg;
+                sentEndMsg = 1;
+                if (DLG_SwoopMode)
+                    *p++ = 4;
+                else
+                    *p++ = 3;
+                netSendMessage(dialogMsgHandle, msg, p - msg);
+            }
+        } else if (DLG_ShowDialogText || (!waitForSound && !soundGetStreamPlayStatus(2)) || cancelStreamWait) {
+            if (cursorTween == 1.0f) {
+                if (buttons & 0x101000) {
+                    unsigned char msg[0x100];
+                    msg[0] = 2;
+                    msg[1] = -1;
+                    netSendMessage(dialogMsgHandle, msg, 2);
+                }
+                if (buttons & 0x204000) {
+                    unsigned char msg[0x100];
+                    msg[0] = 2;
+                    msg[1] = 1;
+                    netSendMessage(dialogMsgHandle, msg, 2);
+                }
+            }
+            if (buttons & padAcceptButton) {
+                unsigned char msg[0x100];
+                msg[0] = 1;
+                netSendMessage(dialogMsgHandle, msg, 1);
+            }
+        }
+        if (scrollY == scrollTarget && !showMore && !showOptions) {
+            if (scrollY != scrollEnd) {
+                if (!DLG_ShowDialogText) {
+                    int next = scrollY + 0x48;
+                    scrollTarget = next < scrollEnd ? next : scrollEnd;
+                    scrollSpan = scrollTarget - scrollY;
+                } else
+                    showMore = 1;
+            } else {
+                showMore = 0;
+                showOptions = 1;
+            }
+        } else {
+            int next = scrollY + 5;
+            scrollY = scrollTarget < next ? scrollTarget : next;
+        }
+        fontStart(mediumFont, 6, 0x80808080, -1);
+        if (letterAtATime)
+            fontRestrict(textBodyChars);
+        int top = lineToY(1) + 6;
+        fontScissor(0, top, 0, lineToY(6));
+        fontPrintWrapu(0x38, lineToY(1) - scrollY, textBody, 0x20C, 0x127, DLG_ShowDialogText ? 0x181 : 0x127, 0x12);
+        fontEnd();
+        if (letterAtATime && !textPageDone) {
+            if (fontLastPrintedPosition < textBodyChars)
+                textPageDone = 1;
+            else
+                textBodyChars++;
+        }
+        float next = cursorTween + D_004806C8;
+        if (next > 1.0f) {
+            cursorTween = 1.0f;
+            if (nextIndex != optionIndex)
+                optionIndex = nextIndex;
+        } else
+            cursorTween = next;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 269/362 identical (343 aligned), 0x5a4 vs 0x5a8: retail keeps the alpha word in s3 and the highlight colour in s2 (ours
 // the other way round; rasolve finds no allocation-only fix), and the `max(1, d)` of the name fade compiles to `slti` here where

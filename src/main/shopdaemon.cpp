@@ -192,12 +192,14 @@ void displayWeight(playerStruct *p, screenStruct *s);       // in isolated.cpp
 extern "C" unsigned int strlen(const char *s);
 
 #ifdef NONMATCHING
-// Draft, 23/52 aligned (0xb8 vs 0xd0): the logic is retail's (its odd `len % 3 ? : len / 2` carry included) and with `half`
+// Draft, 30/52 aligned (0xb8 vs 0xd0): the logic is retail's (its odd `len % 3 ? : len / 2` carry included) and with `half`
 // as a named local the choice is a movz like retail's, but retail first copies the remainder (`move a2,a0`), builds the test with
 // `xori v0,a0,0` and keeps the loop counter and the offset in other registers (same `xori x,0` + movn/movz as msgShopBuy).
+// Ours turns the loop into a down-counter (bnez on the count) where retail counts up with `slt`; tried (2026-11-27): i*4 for the
+// offset (merged with the counter), a `char *p = s + len` for the store (retail's `addu v0,t0,v0` shape), `?:` for the remainder.
 // Puts commas into a number written as digits ("1234567" -> "1,234,567"): one per group of three digits, made room for by
 // shifting the tail of the string right.
-inline void commaString(char *s)
+void commaString(char *s)
 {
     int len = strlen(s);
     int commas = (len - 1) / 3;
@@ -208,10 +210,10 @@ inline void commaString(char *s)
         len %= 3;
         if (len == 0)
             len = half;
-        int pos = len + off;
-        for (int k = end; k >= pos; k--)
+        char *p = s + len;
+        for (int k = end; k >= len + off; k--)
             s[k] = s[k - 1];
-        s[off + len] = ',';
+        p[off] = ',';
         off += 4;
     }
 }
