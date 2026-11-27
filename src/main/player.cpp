@@ -271,70 +271,6 @@ void playerAllocateArmorCache(int p, int race)
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 129/134 aligned, same size (permuter farm step: the modelOffset store after the if/else, `loaded = 0` before
-// `loading = 0`). What is left: retail recomputes `e[0].offset << 11` in each cdLoadAsync branch (we share one shift before the
-// branch) and loads e[1] before e[0].
-// Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
-// from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived.
-void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
-{
-    if (c->loaded && !strcmp(name, c->name)) {
-        *tex = (_texture *)c->mem;
-        *model = (_modelHeader *)((char *)c->mem + c->modelOffset);
-        return;
-    }
-    *model = 0;
-    *tex = 0;
-    ArmorCache *loading = cacheLoadCache;
-    if (!loading) {
-        char buf[64];
-        if (c->retryDelay) {
-            c->retryDelay--;
-            return;
-        }
-        sprintf(buf, (char *)D_004845C8, name);
-        if (eqFind(buf, c->isWeapon)) {
-            cacheLoadValid = c->loaded;
-            cacheLoadDelayTime = drawFrameNm;
-            cacheLoadCache = c;
-            strcpy(cacheLoadName, name);
-            c->loaded = 0;
-            c->loading = 0;
-        } else
-            c->retryDelay = 600;
-    } else {
-        if (drawFrameNm - cacheLoadDelayTime < 4)
-            return;
-        if (!loading->loading) {
-            if (cdIsBusy())
-                return;
-            if (cacheLoadValid)
-                textureFreeTexture((_texture *)loading->mem);
-            loading->loading = 1;
-            EqEntry *e = eqFind(cacheLoadName, loading->isWeapon);
-            int modelOffset = (e[1].offset << 11) - (e[0].offset << 11);
-            int size = modelOffset + (e[1].size << 11);
-            if (loading->isWeapon) {
-                cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
-            } else {
-                cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size,
-                            e[0].offset << 11);
-            }
-            loading->modelOffset = modelOffset;
-        } else {
-            if (!cacheCdDone)
-                return;
-            textureInitTexture((_texture *)loading->mem);
-            modelInitModel((char *)loading->mem + loading->modelOffset);
-            strcpy(loading->name, cacheLoadName);
-            loading->loaded = 1;
-            cacheLoadCache = 0;
-        }
-    }
-}
-#endif
-
 extern int gamePlayersPresent;
 extern char interfaceOn;
 
@@ -1033,6 +969,7 @@ void Player::playerNewQuickSpellToggle(pad *p)
     else if (pressed & spellButtonDown[slot])
         g->quickSpellStep = 1;
 }
+
 
 void equipItem(int slot, item::description *d, int a);
 
@@ -2730,6 +2667,67 @@ void Player::playerPlayRandomIdle()
                                     (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
                                                                         (char *)D_00464B98), 0.5f, 1);
             idling = 1;
+        }
+    }
+}
+
+// Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
+// from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived. Last in the file:
+// castNewStyle, playerEvadeHandler and playerNewQuickSpellToggle are matched by luck and change when this is compiled
+// before them (tools/fragile.py).
+void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
+{
+    if (c->loaded && !strcmp(name, c->name)) {
+        *tex = (_texture *)c->mem;
+        *model = (_modelHeader *)((char *)c->mem + c->modelOffset);
+        return;
+    }
+    *model = 0;
+    *tex = 0;
+    ArmorCache *loading = cacheLoadCache;
+    if (!loading) {
+        char buf[64];
+        if (c->retryDelay) {
+            c->retryDelay--;
+            return;
+        }
+        sprintf(buf, (char *)D_004845C8, name);
+        if (eqFind(buf, c->isWeapon)) {
+            cacheLoadValid = c->loaded;
+            cacheLoadDelayTime = drawFrameNm;
+            cacheLoadCache = c;
+            strcpy(cacheLoadName, name);
+            c->loaded = 0;
+            c->loading = 0;
+        } else
+            c->retryDelay = 600;
+    } else {
+        if (drawFrameNm - cacheLoadDelayTime < 4)
+            return;
+        if (!loading->loading) {
+            if (cdIsBusy())
+                return;
+            if (cacheLoadValid)
+                textureFreeTexture((_texture *)loading->mem);
+            loading->loading = 1;
+            EqEntry *e = eqFind(cacheLoadName, loading->isWeapon);
+            int start = e[0].offset << 11;
+            int modelOffset = (e[1].offset << 11) - start;
+            int size = modelOffset + (e[1].size << 11);
+            if (loading->isWeapon) {
+                cdLoadAsync((char *)D_00464CA8, loading->mem, &cacheCdDone, size, e[0].offset << 11);
+            } else {
+                cdLoadAsync(loading->small ? (char *)D_00464CB8 : (char *)D_00464CC8, loading->mem, &cacheCdDone, size, start);
+            }
+            loading->modelOffset = modelOffset;
+        } else {
+            if (!cacheCdDone)
+                return;
+            textureInitTexture((_texture *)loading->mem);
+            modelInitModel((char *)loading->mem + loading->modelOffset);
+            strcpy(loading->name, cacheLoadName);
+            loading->loaded = 1;
+            cacheLoadCache = 0;
         }
     }
 }

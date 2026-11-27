@@ -3711,6 +3711,7 @@ playerLocalPlayerBusy__Fv                        src/main/player.cpp
 msg_draw__16playerProjectile                     src/main/player.cpp
 __16playerProjectileP12_modelHeaderP8_textureG6Point3T3iP8CreatureP10_vagHeaderT7iiiiicPQ24item11description src/main/player.cpp
 playerCheckArmorCacheRaces__Fv                   src/main/player.cpp
+cacheEquipment__FPcP10ArmorCachePP12_modelHeaderPP8_texture src/main/player.cpp
 playerSetFeatRank__Fixi                          src/main/player.cpp
 dismount__6Player                                src/main/player.cpp
 isEnemy__6PlayerP10GameObject                    src/main/player.cpp
