@@ -11,7 +11,11 @@ Newest first. One entry per working session / scheduled run.
   argument) and `MissileTrap::MissileTrap`, which the permuter solved in 2 minutes (`tools/minimize_perm.py`: clean; `flags |= 9`
   goes after the two field stores). Draft `fxGetWeaponMotion` (45/85: retail keeps three Point3 temporaries in memory) with
   `src/main/fx.h` (`fxWeaponState`, first field at 0x24). 2-minute permuter runs on `RecallEffect`, `FlyingText` and `Shooter`
-  constructors found nothing. Hints for the farm: none written. `tools/unit.py main/GutChunk`: 39 of 91 matched. Total 3861 functions.
+  constructors found nothing, so `RecallEffect` got a `PERM_LINESWAP` hint over its four stores: zero in 6 iterations
+  (clean; matched, order f50, f58, float, f54; the hint file stays because the sandbox cannot delete files, it is harmless) and
+  `FlyingText::FlyingText` a hint on its last select (`src/perm/__10FlyingTextG6Point3PciiiiPUs.cpp`, not solved in 100 s).
+  Lesson again: write the `PERM_LINESWAP` hint at once for a store-order near miss. `tools/unit.py main/GutChunk`: 40 of 91
+  matched. Total 3862 functions.
 - Start: build matched; all 38 n8n candidates were already integrated; no farm result needed applying; the Player unit has
   nothing left but `playerAttackEnemy` (a free-function draft) and drawCharacterCallBack/playSoundForDlg only nonmatching drafts,
   so the run went on with the next queue unit, **main/GutChunk** (`wip`; Player and playSoundForDlg stay `wip` because
