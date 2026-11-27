@@ -3,6 +3,8 @@
 #include "gameobject.h"
 
 #include "particle.h"
+#include "model.h"
+#include "math3d.h"
 
 void fxUpdateDust(int, int, int, int, int, int, int, int);
 
@@ -168,6 +170,41 @@ FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsign
     f94 = 128;
 }
 #endif
+
+// Turns a creature into dust: a dust effect at each of the points of its model's shadow.
+void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused)
+{
+    int count = modelGetNmShadowPoints(model);
+    for (int i = 0; i < count; i++) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+        addEffect(2, p);
+    }
+}
+
+void modelGetAttachmentMatrix(_modelHeader *m, AnimationState *anim, int n, Matrix34 *out, float scale);
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+void modelGetShadowPos(_modelHeader *m, Matrix34 *mat, int index, Point3 *out, float *outF);
+
+// Turns a weapon into sparkles: an effect at each point of the weapon's shadow, in the space of its attachment point on the
+// holder.
+void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
+                        float unused, int attach)
+{
+    Matrix34 mat;
+    Matrix34 turn;
+    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, scale);
+    matMakeTransYaw(&turn, at, heading + 0x4000);
+    matMul(&mat, &mat, &turn);
+    int count = modelGetNmShadowPoints(weapon);
+    for (int i = 0; i < count; i++) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(weapon, &mat, i, &p, &f);
+        addEffect(14, p);
+    }
+}
 
 // A block of ice: not created at all once the ice sheet of the level has been broken.
 Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, char *b) : GameObject(pos, 0, 0)

@@ -16,7 +16,8 @@ struct _modelHeader {
     long long chunks;           // 0x08: the chunks drawn by default (bit per chunk)
     unsigned short flags;       // 0x10: 2 = has chunk sets
     char nmParts;               // 0x12
-    char pad13[0x21 - 0x13];
+    signed char weaponAttach;   // 0x13: the attachment point the effects of a weapon start from
+    char pad14[0x21 - 0x14];
     unsigned char setsAt;       // 0x21: the chunk sets start this many 16-byte entries after the header
     unsigned char attachAt;     // 0x22: the attachment points start this many 16-byte entries after the header
     unsigned char glowAt;       // 0x23: the glow points start this many 16-byte entries after the header
