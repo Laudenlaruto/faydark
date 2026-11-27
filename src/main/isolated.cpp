@@ -537,10 +537,17 @@ struct AmmoSlot {               // PlayerGold::InvEntry
     short quantity;             // 0x0C
     char pad0E[0x3A];
 };
+struct HudCreature;
 struct AmmoPlayer {             // PlayerGold: 0x5DB0 bytes, the inventory view starts at 0x140
-    char pad000[0x140];
-    AmmoSlot slots[(0x5DB0 - 0x140) / 0x48];
-    char pad[(0x5DB0 - 0x140) % 0x48];
+    char name[0xAC];            // 0x00
+    float hp;                   // 0xAC
+    char padB0[0x140 - 0xB0];
+    AmmoSlot slots[(0x5570 - 0x140) / 0x48];
+    char pad[(0x5570 - 0x140) % 0x48];
+    HudCreature *creature;      // 0x5570
+    char pad5574[0x5DA0 - 0x5574];
+    unsigned char f5DA0;        // 0x5DA0: frames the controls stay blanked after the player left a menu
+    char pad5DA1[0x5DB0 - 0x5DA1];
 };
 extern AmmoPlayer player[];
 
@@ -699,6 +706,7 @@ public:
     char pad538[0x578 - 0x538];
     int f578;                   // 0x578
     void playerDrawWeaponEffects(float f);
+    void playerDamageHandler();
 };
 extern int gamePlayersPresent;
 extern char netPredictionFastForward;
@@ -883,5 +891,124 @@ void item::makeRandomPotion(description *d)
             create(healthPotions[9 - gameDifficulty * 3], d, -1, 0);
     } else {
         create((char *)D_0045E640, d, -1, 0);
+    }
+}
+
+// --- hudMsgCallback (main/hudMsgCallback). Layout dependent in hudmsgcallback.cpp: its jump table is addressed differently
+// whenever gameobject.h gains a declaration (the Savepoint class comes from there).
+struct Savepoint {
+    void saveActivate();
+};
+struct HudCreature {                    // Creature
+    char pad00[0x0C];
+    unsigned int flags;                 // 0x0C
+    char pad10[0x48 - 0x10];
+    virtual ~HudCreature();             // 0x08
+    virtual void msg_hurt(float damage, void *from, int kind);      // 0x10
+};
+extern const char D_0046A590[];         // "MSG RECV:  Set player %d to busy=%d, countdown=%d\n"
+extern const char D_0046A5C8[];         // "netMessagePlayerExit"
+extern char levelName[];
+extern char recallOn;
+extern int gamePause;
+extern char particlesPaused;
+extern "C" void scePrintf(const char *fmt, ...);
+void hudAssignQuickSpell(int p, int slot, int spell);
+void hudAssignSpellBookSpell(int p, int slot, int kind, long spell);
+void netBlankControllerButtons(int p, int a, int b);
+int DLG_Active(void);
+void debugRecall(int n);
+void gameNetKick(int p);
+void ustrcpy(unsigned short *dst, char *src);
+void ustrcat(unsigned short *dst, unsigned short *src);
+unsigned short *textGetString(char *name);
+void hudSetInfoMessage(unsigned short *text, int frames, int p, char always);
+void netDisconnectPlayer(int p);
+void debugClearStartMenu(void);
+int soundGetStreamPlayStatus(int stream);
+void soundFadeStream(int stream);
+
+// Reads a value of type T from the message and steps over it.
+#define MSG_READ(T) (*(T *)(p += sizeof(T), p - sizeof(T)))
+
+// The HUD messages: 0 quick spell, 1 spell book spell, 2 a player is busy in a menu (its controls are blanked for a moment
+// when it stops being), 3 recall, 4 a savepoint is activated, 5 a player leaves, 6 a new level name.
+void hudMsgCallback(unsigned char *p, int n)
+{
+    switch (MSG_READ(signed char)) {
+    case 0: {
+        int a = MSG_READ(signed char);
+        int b = MSG_READ(signed char);
+        int c = MSG_READ(signed char);
+        hudAssignQuickSpell(a, b, c);
+        break;
+    }
+    case 1: {
+        int pl = MSG_READ(signed char);
+        int slot = MSG_READ(signed char);
+        p++;
+        int kind = MSG_READ(int);
+        long spell = MSG_READ(long);
+        hudAssignSpellBookSpell(pl, slot, kind, spell);
+        break;
+    }
+    case 2: {
+        int pl = MSG_READ(signed char);
+        int busy = *(signed char *)p;
+        scePrintf(D_0046A590, pl, busy, player[pl].f5DA0);
+        HudCreature *c = player[pl].creature;
+        if (c) {
+            if (busy) {
+                c->flags |= 0x400000;
+                player[pl].f5DA0 = 0;
+                if (busy >= 2)
+                    player[pl].creature->flags |= 0x800000;
+            } else {
+                netBlankControllerButtons(pl, 0x3C, 0xF0);
+                player[pl].f5DA0 = 10;
+                player[pl].creature->flags &= ~0x800000;
+            }
+        }
+        break;
+    }
+    case 3:
+        if (!DLG_Active()) {
+            debugRecall(*(signed char *)p);
+            if (recallOn)
+                gameNetKick(0);
+        }
+        break;
+    case 4:
+        ((Savepoint *)*(int *)(p + 3))->saveActivate();
+        break;
+    case 5: {
+        int pl = *(signed char *)p;
+        if (!netPlayerIsLocal(pl)) {
+            HudCreature *c = player[pl].creature;
+            if (c) {
+                c->flags &= ~0x400000;
+                if (player[pl].hp > 0.0f) {
+                    c->msg_hurt(100000000.0f, 0, 0x20000040);
+                    ((Player *)player[pl].creature)->playerDamageHandler();
+                }
+            }
+            unsigned short text[0x100];
+            ustrcpy(text, player[pl].name);
+            ustrcat(text, textGetString((char *)D_0046A5C8));
+            hudSetInfoMessage(text, 300, -1, 0);
+            netDisconnectPlayer(pl);
+        }
+        break;
+    }
+    case 6:
+        strcpy(levelName, (char *)p);
+        levelName[0x50] = -1;
+        debugClearStartMenu();
+        gameControlPaused = 0x3C;
+        gamePause = 0;
+        particlesPaused = 0;
+        if (soundGetStreamPlayStatus(0) & 0x40)
+            soundFadeStream(0);
+        break;
     }
 }

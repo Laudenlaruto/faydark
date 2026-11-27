@@ -65,6 +65,27 @@ void LooseFire::msg_run()
         delete this;
 }
 
+extern const char D_0046D010[];         // "equipmnt.lmp"
+extern const char D_0046D020[];         // "icechunk.vif"
+extern const char D_0046D030[];         // "icechunk.tex"
+extern float D_00480910;                // the chunk's size
+void matMakeTrans(Matrix34 *m, Point3 at);
+void matRot(Matrix34 *m, int axis, short angle);
+void matScale(Matrix34 *m, float x, float y, float z);
+
+// A falling ice chunk: counts its frames down and draws itself spinning around the vertical axis.
+void IceChunk::msg_run()
+{
+    Matrix34 mat;
+    f4C--;
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, frameNm * 128);
+    matScale(&mat, D_00480910, D_00480910, 1.0f);
+    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_0046D010, (char *)D_0046D020);
+    _texture *tex = (_texture *)lumpFindResource((char *)D_0046D010, (char *)D_0046D030);
+    modelDraw(model, tex, 5, pos, &mat, 0, -1, 0, 0);
+}
+
 // An ice chunk with nothing left of its count is removed the next time it is drawn.
 void IceChunk::msg_draw()
 {

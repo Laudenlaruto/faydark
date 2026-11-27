@@ -1074,6 +1074,7 @@ msg_run__10FireEffect                         src/main/gutchunk.cpp
 msg_run__9LooseFire                           src/main/gutchunk.cpp
 msg_run__10FlyingText                         src/main/gutchunk.cpp
 msg_draw__8GutChunk                           src/main/gutchunk.cpp
+msg_run__8IceChunk                            src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
@@ -3799,7 +3800,7 @@ shopFrame__Fv                                    src/main/shopdaemon.cpp
 shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp
 DLG_Clear__Fv                                 src/main/playsoundfordlg.cpp
 hudRunNoControllers__Fi                       src/main/hudmsgcallback.cpp
-hudMsgCallback__FPUci                         src/main/hudmsgcallback.cpp
+hudMsgCallback__FPUci                         src/main/isolated.cpp
 hudAssignSpellBookSpell__Fiiil                src/main/hudmsgcallback.cpp
 stopCredits__Fv                               src/main/runfrontend.cpp
 frontEndCleanUp__Fi                           src/main/runfrontend.cpp
