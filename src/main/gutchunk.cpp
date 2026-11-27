@@ -5,6 +5,7 @@
 #include "particle.h"
 #include "model.h"
 #include "math3d.h"
+#include "fx.h"
 
 void fxUpdateDust(int, int, int, int, int, int, int, int);
 
@@ -370,6 +371,43 @@ GutChunk::GutChunk(Point3 at, char *lump, char *model, char *texture, long drawF
     f25C = 2;
     f260 = 0;
 }
+
+extern "C" float sqrtf(float);
+
+#ifdef NONMATCHING
+// Draft, 45/85 aligned, 0x134 vs 0x15c: the logic is right (attachment matrix, turned by the heading, its translation against
+// the previous tip, sqrt of the horizontal motion against |dz|, iatan2); retail keeps the current tip, the previous one and the
+// difference as three Point3 temporaries in memory (0x70, 0x80, 0x90) that are stored and reloaded, ours folds them into registers.
+// Which way the tip of a weapon is moving: the heading of its motion since the last frame (from the position of the weapon's
+// attachment point on the holder), or the holder's own heading when it barely moves sideways.
+int fxGetWeaponMotion(_modelHeader *weapon, fxWeaponState *state, Point3 at, short heading, _modelHeader *holder,
+                      AnimationState *anim, int attach)
+{
+    Matrix34 mat;
+    Matrix34 turn;
+    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, 1.0f);
+    matMakeTransYaw(&turn, at, heading + 0x4000);
+    matMul(&mat, &mat, &turn);
+    Point3 now;
+    Point3 before;
+    Point3 d;
+    now.x = mat.m[9];
+    now.y = mat.m[10];
+    now.z = mat.m[11];
+    before.x = state->prevTip.x;
+    before.y = state->prevTip.y;
+    before.z = state->prevTip.z;
+    d.x = now.x - before.x;
+    d.y = now.y - before.y;
+    d.z = now.z - before.z;
+    int up = (int)d.z;
+    if (up < 0)
+        up = -up;
+    if (sqrtf(d.x * d.x + d.y * d.y) < (float)up)
+        return heading;
+    return iatan2(d.y, d.x);
+}
+#endif
 
 // The same for a model that is shown with an animation state.
 GutChunk::GutChunk(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture,
