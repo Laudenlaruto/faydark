@@ -66,9 +66,10 @@ public:
 
 class Fire : public GameObject {
 public:
-    unsigned short f4C;
+    short f4C;
     Fire(Point3 pos);
     GameObject *clone();
+    void msg_run();
 };
 
 class Lever : public GameObject {

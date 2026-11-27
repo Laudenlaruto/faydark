@@ -809,11 +809,6 @@ void LightEffect::msg_run()
 extern ParticleDef flyingIcePuffParticle;
 extern ParticleDef iceHitParticle;
 
-#ifdef NONMATCHING
-// Draft, same size, 143/158 aligned: only the allocation of the saved registers differs (retail: s2 = the copy of the direction,
-// s3 = the particle velocity, s4 = &pos, s5 = the particle definition, s6 = the direction being drawn; ours rotates them), the
-// stack layout (velocity at 0x10, copy at 0x20, direction at 0x30) is right.
-
 // A random point of the unit ball (the first one of the random cube that falls inside).
 static inline Point3 randomUnitDirection(GameObject *o)
 {
@@ -825,6 +820,60 @@ static inline Point3 randomUnitDirection(GameObject *o)
     } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
     return dir;
 }
+
+extern ParticleDef fireParticle_007D5FC0;
+extern float D_004807F0;
+
+#ifdef NONMATCHING
+// Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
+// variables (0 and 0x10) and the position copy (0x30), and reads the count signed (`lh`) at the start but unsigned (`lhu`) at the
+// end, where it tests `(short)(f4C - 1) <= 0`; the two random loops write straight into `vel` and `at`.
+// Draft of the flame: its glow sprite (fading over the first 20 and the last 20 frames of its 100), then two sparks per frame
+// thrown from random points around it, and it deletes itself when the count runs out.
+void Fire::msg_run()
+{
+    Point3 vel;
+    Point3 at;
+    int alpha = 60;
+    if (f4C < 20)
+        alpha = 60 - (20 - f4C) * 3;
+    else if (f4C >= 81)
+        alpha = (100 - f4C) * 3;
+    P_FaceSprite(pos, 5.0f, isin(frameNm << 10) * 250.0f + 8000.0f, 0xFF, 0x96, 0, alpha, haloTexture2, 0, 0);
+    for (int i = 0; i >= -1; i--) {
+        do {
+            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+        vel.x *= 2.0f;
+        vel.y *= 2.0f;
+        vel.z = vel.z * 2.0f + D_004807F0;
+        do {
+            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+        at.x *= 2.0f;
+        at.y *= 2.0f;
+        at.z *= 2.0f;
+        if (at.z < 0.0f)
+            at.z = -at.z;
+        at.x += pos.x;
+        at.y += pos.y;
+        at.z += pos.z;
+        P_AddParticle(&fireParticle_007D5FC0, &at, &vel, 0.0f);
+    }
+    f4C--;
+    if (f4C <= 0)
+        delete this;
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, same size, 143/158 aligned: only the allocation of the saved registers differs (retail: s2 = the copy of the direction,
+// s3 = the particle velocity, s4 = &pos, s5 = the particle definition, s6 = the direction being drawn; ours rotates them), the
+// stack layout (velocity at 0x10, copy at 0x20, direction at 0x30) is right.
 
 // A flying block of ice leaves a trail of puffs for its first 90 frames; once it has hit something (up to three times) it
 // throws 30 ice particles in random directions around it.
