@@ -95,21 +95,17 @@ extern const char D_004850F0[];         // "%d,%d"
 
 extern float D_00480B14;                // the recall effect's starting size
 
-#ifdef NONMATCHING
-// Draft, 45/47 aligned, same size: the stores after the cylinder come out as f54, f5C, f58, f50 where retail has f54, f50, f58, f5C
-// (retail loads the float first, then stores 1 to f54, 0 to f50 and f58, the float last). Tried the six useful orders of the
-// four statements.
-// The effect of a recall: a glowing cylinder where the player stands, and the effect's own timers.
+// The effect of a recall: a glowing cylinder where the player stands, and the effect's own timers (the order of the four
+// stores is the permuter's: f50, f58, the float, f54).
 RecallEffect::RecallEffect(Point3 at) : GameObject(at, 0, 0)
 {
     flags |= 0x4009;
     new (blockAlloc(sizeof(GlowingCylinder))) GlowingCylinder(pos, 70, 86, 126, 250);
-    f5C = D_00480B14;
-    f54 = 1;
     f50 = 0;
     f58 = 0;
+    f5C = D_00480B14;
+    f54 = 1;
 }
-#endif
 
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 
