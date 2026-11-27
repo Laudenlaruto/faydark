@@ -825,6 +825,54 @@ extern ParticleDef fireParticle_007D5FC0;
 extern float D_004807F0;
 
 #ifdef NONMATCHING
+// Draft, 93/178 aligned, 0x2a8 vs 0x2c8: the calls and the random direction loop are right; retail keeps the shadow-point count
+// in s7 and the matrix in fp (ours s5/s7) and spends eight more instructions in the loops (the global generator state is kept in
+// a register across the three particles in a way this order of statements does not reproduce).
+extern unsigned int eRandState;
+extern float D_00480914;                // how fast the dust of a weapon flies
+
+// One step of GameObject::eRand(), on the global state.
+static inline unsigned int eRandStep()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+// Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
+void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
+                    float unused, int attach)
+{
+    Matrix34 mat;
+    Matrix34 turn;
+    modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, scale);
+    matMakeTransYaw(&turn, at, heading + 0x4000);
+    matMul(&mat, &mat, &turn);
+    int count = modelGetNmShadowPoints(weapon);
+    for (int i = 0; i < count; i++) {
+        Point3 p;
+        float f;
+        modelGetShadowPos(weapon, &mat, i, &p, &f);
+        for (int k = 0; k < 3; k++) {
+            Point3 dir;
+            do {
+                dir.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                dir.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                dir.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+            dir.x *= D_00480914;
+            dir.y *= D_00480914;
+            dir.z = dir.z * D_00480914 - 4.0f;
+            Point3 start;
+            start.x = (float)((int)(eRandStep() % 6) - 3) + p.x;
+            start.y = (float)((int)(eRandStep() % 6) - 3) + p.y;
+            start.z = (float)((int)(eRandStep() % 6) - 3) + p.z;
+            P_AddParticle(&fxDust, &start, &dir, 0.0f);
+        }
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
 // variables (0 and 0x10) and the position copy (0x30), and reads the count signed (`lh`) at the start but unsigned (`lhu`) at the
 // end, where it tests `(short)(f4C - 1) <= 0`; the two random loops write straight into `vel` and `at`.

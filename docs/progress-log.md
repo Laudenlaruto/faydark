@@ -21,6 +21,15 @@ Newest first. One entry per working session / scheduled run.
   `vel`, `unit`, `dir` declared in that order give the slots 0x10/0x20/0x30), `LightEffect::msg_run` 46/120 (retail clamps in two
   branches and copies the position as a 12-byte Point3), `FireEffect::msg_draw` 50/123 (retail keeps the (0, 0, 8) offset in
   memory and reads its x back through a pointer). `FireEffect::f54` is `short` (retail reads it with `lh`).
+- Later: **`GlowingShaft::msg_draw` matched** (same shape as `GlowingCylinder::msg_draw`: `Matrix34` declared before the `Point3`s,
+  `-(fade + c)` kept in a `depth` variable, and the permuter's one change: the first scale constant goes through a temporary
+  `width`; `FireEffect::f54`, `GlowingShaft::f54..f58` are signed `short`). Its float constants had to be `extern float D_...`
+  (retail has the 1/30 of the fade-in and fade-out as two pool entries): with literals `ninja` failed the image check ("atanhi
+  sits at ... bitoff is 3880 bytes shorter") although `tools/match.py` said OK. Always run the full build before committing a
+  function with float literals. Drafts added: `MissileTrap::msg_run` (99/154 with the `Sparks` constructor call; declaring
+  `Sparks::Sparks(...)` in gameobject.h breaks `playerPlayRandomIdle`, the last function of player.cpp, so the call is a comment
+  until that one is moved to isolated.cpp), `Fire::msg_run` (135/208; retail's frame has an extra unused Point3 slot) and
+  `fxWeaponToDust` (93/178; uses the global `eRandState` generator through a static inline `eRandStep`).
 - Not done: `playSoundForDlg::runDialog` stays `#if 0` (needs `Camera::AdvanceDialogSwoop`, which changes two matched functions);
   `LooseFire::msg_collision`/`DummyDamager::msg_collision` need the inlined attack-effect slot code of gameAttackResolver (a
   4-slot array of `{short id, a, b}` with an `-1` sentinel and two bytes at 0x20); `fxWaterSplash` inlines the random number
