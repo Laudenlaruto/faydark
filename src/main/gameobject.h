@@ -396,6 +396,7 @@ public:
     int f90;
     short f94;                  // 0x94: how visible the text is
     short f96;                  // 0x96: frames left
+    FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr);
     GameObject *clone();
     void msg_run();
 };

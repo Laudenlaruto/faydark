@@ -113,6 +113,62 @@ void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 extern const char D_0046D070[];         // "iceSheetBroken"
 char scriptGetGameState(char *name);
 
+extern float D_00480B18;                // how long the cylinder's two trails live
+
+#ifdef NONMATCHING
+// Draft, 82/88 aligned, same size: retail loads D_00480B18 into $f20 before the call of the GameObject constructor (the load
+// sits in its argument set-up), ours after it; and the arguments b/d of the shorts at 0x50/0x54 swap their saved registers
+// (retail s3 = d, s4 = b).
+// A cylinder of light around a point: its two trails start (and are extended) at its position.
+GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0)
+{
+    float seconds = D_00480B18;
+    f4C = a;
+    flags |= 0x4009;
+    f50 = b;
+    f52 = c;
+    f54 = d;
+    objectAddToRunList(this);
+    c28 = 0x30;
+    f58 = P_StartTrail(1, 0xF4, seconds, 4, 0x56, 0x7E, 0xFA, 0xC8);
+    P_ExtendTrail(f58, this->pos);
+    f5C = P_StartTrail(1, 0xF4, seconds, 4, 0x56, 0x7E, 0xFA, 0xC8);
+    P_ExtendTrail(f5C, this->pos);
+}
+#endif
+
+extern "C" char *strcpy(char *dst, const char *src);
+void ustrcpy(unsigned short *dst, unsigned short *src);
+
+#ifdef NONMATCHING
+// Draft, 79/85 aligned, same size: only the last select differs: retail reuses $v0 for the frame count through a branch-likely
+// (`bnel v1,v0` with the 30 in its delay slot, then 180), ours puts the count in $a0 with a plain branch. Tried `!= 1 ? 30 : 180`,
+// a local and the other order of the two stores.
+// A floating text, given as an ASCII string or as wide characters, with a random drift; it shows for 3 seconds (30 frames of
+// fading, or 180 when f8C is 1).
+FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr) : GameObject(pos, 0, 0)
+{
+    flags |= 0x4009;
+    f90 = 0;
+    if (str)
+        strcpy((char *)text, str);
+    else
+        f90 = 1;
+    if (wstr)
+        ustrcpy(wtext, wstr);
+    f84 = a;
+    f88 = b;
+    f80 = c;
+    f8C = d;
+    f78 = eRand() % 60 - 30;
+    f7C = eRand() % 60 - 30;
+    c28 = -16;
+    objectAddToRunList(this);
+    f96 = f8C == 1 ? 180 : 30;
+    f94 = 128;
+}
+#endif
+
 // A block of ice: not created at all once the ice sheet of the level has been broken.
 Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, char *b) : GameObject(pos, 0, 0)
 {
