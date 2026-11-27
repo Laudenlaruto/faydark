@@ -525,14 +525,16 @@ public:
 
 class Ice : public GameObject {
 public:
-    int f4C;
-    int f50;
-    int f54;
-    int f58;
-    int f5C;
-    GameObject *f60;
-    GameObject *f64;
+    char *f4C;                  // the lump of its model and texture
+    char *f50;                  // the model's name
+    char *f54;                  // the texture's name
+    char *f58;
+    char *f5C;
+    GameObject *f60;            // 0x60: its model (a _modelHeader)
+    GameObject *f64;            // 0x64: its texture
+    Ice(Point3 pos, short heading, char *lump, char *model, char *texture, char *a, char *b);
     GameObject *clone();
+    void msg_draw();
 };
 
 class CosmeticProp : public GameObject {

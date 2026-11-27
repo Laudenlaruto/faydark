@@ -108,6 +108,41 @@ RecallEffect::RecallEffect(Point3 at) : GameObject(at, 0, 0)
 }
 #endif
 
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+
+extern const char D_0046D070[];         // "iceSheetBroken"
+char scriptGetGameState(char *name);
+
+// A block of ice: not created at all once the ice sheet of the level has been broken.
+Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, char *b) : GameObject(pos, 0, 0)
+{
+    c28 = 0x78;
+    if (scriptGetGameState((char *)D_0046D070)) {
+        delete this;
+        return;
+    }
+    heading = h;
+    flags |= 9;
+    f54 = texture;
+    f58 = a;
+    f5C = b;
+    f4C = lump;
+    f50 = model;
+    f60 = (GameObject *)lumpFindResource(lump, model);
+    f64 = (GameObject *)lumpFindResource(f4C, f54);
+    radius = 200.0f;
+    height = 200.0f;
+    objectAddToRunList(this);
+}
+
+// Draws the block of ice with its model and texture, turned a quarter around its heading.
+void Ice::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    modelDraw((_modelHeader *)f60, (_texture *)f64, 1, pos, &mat, 0, -1, 0, 0);
+}
+
 // An ice chunk that is not drawn until its count has been used up once.
 IceChunk::IceChunk(Point3 pos, int heading) : GameObject(pos, 0, 0)
 {

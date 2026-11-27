@@ -1077,6 +1077,8 @@ msg_draw__8GutChunk                           src/main/gutchunk.cpp
 msg_run__8IceChunk                            src/main/gutchunk.cpp
 msg_run__12GlowingShaft                       src/main/gutchunk.cpp
 __4FireG6Point3                               src/main/gutchunk.cpp
+msg_draw__3Ice                                src/main/gutchunk.cpp
+__3IceG6Point3sPcN43                          src/main/gutchunk.cpp
 __8IceChunkG6Point3i                          src/main/gutchunk.cpp
 __9dustCloudG6Point3iiii                      src/main/gutchunk.cpp
 __12GlowingShaftG6Point3iiii                  src/main/gutchunk.cpp
