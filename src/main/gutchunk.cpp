@@ -247,6 +247,35 @@ void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationSta
     }
 }
 
+extern float D_004807EC;                // 1 / 35: the trail colours fade over the last 35 frames
+void P_SetTrailColor(int id, int r, int g, int b, int a);
+
+// The two trails of the cylinder circle around its centre (20 units out, turning with the frame number) while it rises; for
+// its last 35 frames their colours fade out, and when its count runs out it removes itself.
+void GlowingCylinder::msg_run()
+{
+    Point3 p;
+    p.x = pos.x + icos(frameNm << 11) * 20.0f;
+    p.y = pos.y + isin(frameNm << 11) * 20.0f;
+    p.z = pos.z + (float)((70 - f4C) * 2);
+    P_ExtendTrail(f58, p);
+    p.x = pos.x - icos(frameNm << 11) * 20.0f;
+    p.y = pos.y - isin(frameNm << 11) * 20.0f;
+    P_ExtendTrail(f5C, p);
+    if (f4C < 35) {
+        float t = f4C * D_004807EC;
+        int r, g, b, a;
+        a = (int)(t * 200.0f);
+        r = (int)(t * 86.0f);
+        b = (int)(t * 250.0f);
+        g = (int)(t * 126.0f);
+        P_SetTrailColor(f58, r, g, b, a);
+        P_SetTrailColor(f5C, r, g, b, a);
+    }
+    if (--f4C <= 0)
+        delete this;
+}
+
 // A block of ice: not created at all once the ice sheet of the level has been broken.
 Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, char *b) : GameObject(pos, 0, 0)
 {

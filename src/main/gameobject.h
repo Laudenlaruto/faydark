@@ -282,6 +282,7 @@ public:
     int f5C;
     GlowingCylinder(Point3 pos, int a, int b, int c, int d);
     GameObject *clone();
+    void msg_run();
 };
 
 class FireBomb : public GameObject {
