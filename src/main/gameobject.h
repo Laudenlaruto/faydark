@@ -67,6 +67,7 @@ public:
 class Fire : public GameObject {
 public:
     unsigned short f4C;
+    Fire(Point3 pos);
     GameObject *clone();
 };
 
@@ -761,11 +762,13 @@ public:
 
 class LooseIceChunk : public PhProp {
 public:
+    LooseIceChunk(Point3 pos, int drawFlags);
     GameObject *clone();
 };
 
 class FrostStormIceChunk : public PhProp {
 public:
+    FrostStormIceChunk(Point3 pos, int drawFlags);
     GameObject *clone();
 };
 
@@ -773,6 +776,7 @@ class PhIce : public PhProp {
 public:
     int f248;
     int f24C;
+    PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c);
     GameObject *clone();
 };
 #endif

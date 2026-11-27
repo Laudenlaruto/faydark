@@ -1076,6 +1076,10 @@ msg_run__10FlyingText                         src/main/gutchunk.cpp
 msg_draw__8GutChunk                           src/main/gutchunk.cpp
 msg_run__8IceChunk                            src/main/gutchunk.cpp
 msg_run__12GlowingShaft                       src/main/gutchunk.cpp
+__4FireG6Point3                               src/main/gutchunk.cpp
+__13LooseIceChunkG6Point3i                    src/main/gutchunk.cpp
+__18FrostStormIceChunkG6Point3i               src/main/gutchunk.cpp
+__5PhIceG6Point3PcN22li                       src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp

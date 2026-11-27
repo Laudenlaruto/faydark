@@ -72,9 +72,40 @@ void LooseFire::msg_run()
         delete this;
 }
 
-extern const char D_0046D010[];         // "equipmnt.lmp"
+extern const char D_00485098[];         // "fx.lmp"
 extern const char D_0046D020[];         // "icechunk.vif"
 extern const char D_0046D030[];         // "icechunk.tex"
+extern const char D_0046D040[];         // "iceshard.vif"
+extern const char D_0046D050[];         // "iceshard.tex"
+void objectAddToRunList(GameObject *o);
+
+// A flame: deletable, drawn and run every frame, with its life time of 100 frames.
+Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
+{
+    c28 = -16;
+    flags |= 0x4001;
+    objectAddToRunList(this);
+    f4C = 100;
+}
+
+LooseIceChunk::LooseIceChunk(Point3 pos, int drawFlags)
+    : PhProp(pos, (char *)D_00485098, (char *)D_0046D020, (char *)D_0046D030, drawFlags, 0x30A, 0, 1.0f)
+{
+}
+
+FrostStormIceChunk::FrostStormIceChunk(Point3 pos, int drawFlags)
+    : PhProp(pos, (char *)D_00485098, (char *)D_0046D040, (char *)D_0046D050, drawFlags, 0x302, 0, 1.0f)
+{
+}
+
+PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c)
+    : PhProp(pos, lump, model, texture, drawFlags, c, 0, 1.0f)
+{
+    f24C = 0;
+    f248 = 0;
+}
+
+extern const char D_0046D010[];         // "equipmnt.lmp"
 extern float D_00480910;                // the chunk's size
 void matMakeTrans(Matrix34 *m, Point3 at);
 void matRot(Matrix34 *m, int axis, short angle);
