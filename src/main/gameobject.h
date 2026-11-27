@@ -225,6 +225,7 @@ public:
     int fB4;
     int fB8;
     GameObject *clone();
+    void msg_run();
 };
 
 class PushPhysicsProp : public GameObject {

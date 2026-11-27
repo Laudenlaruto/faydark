@@ -706,6 +706,48 @@ void FrostStormIceShard::msg_draw()
     }
 }
 
+#ifdef NONMATCHING
+// Draft, 46/120 aligned, 0x1e0 vs 0x1e8: retail clamps in two full branches (fB8 set: [-255, 255], else [0, 255]) and keeps `this`
+// in a3, stores the three colours right after their clamp and uses another statement order for the light's fields; the position is
+// a 12-byte copy of a Point3 temporary (`owner->pos + Point3(0, 0, 36)`) into light.x.
+// A light that changes its colour (f8C..f98 plus the steps f9C..fA8) and size (fAC plus fB0) every frame, sits above its owner
+// and goes out at frame fB4. With fB8 set the colours may go negative (the light then darkens).
+void LightEffect::msg_run()
+{
+    f8C += f9C;
+    f90 += fA0;
+    f94 += fA4;
+    f98 += fA8;
+    fAC += fB0;
+    if (fB8) {
+        f8C = f8C < -255.0f ? -255.0f : f8C;
+        f90 = f90 < -255.0f ? -255.0f : f90;
+        f94 = f94 < -255.0f ? -255.0f : f94;
+    } else {
+        f8C = f8C < 0.0f ? 0.0f : f8C;
+        f90 = f90 < 0.0f ? 0.0f : f90;
+        f94 = f94 < 0.0f ? 0.0f : f94;
+    }
+    f8C = f8C > 255.0f ? 255.0f : f8C;
+    f90 = f90 > 255.0f ? 255.0f : f90;
+    f94 = f94 > 255.0f ? 255.0f : f94;
+    light.colR = light.worldCol[0] = (int)f8C;
+    light.colG = light.worldCol[1] = (int)f90;
+    light.colB = light.worldCol[2] = (int)f94;
+    light.f10 = light.worldCol[3] = (int)f98;
+    light.radius = fAC;
+    light.intensity = light.worldDirZ = 1.0f / (fAC * fAC);
+    light.worldRadius = fAC;
+    GameObject *owner = 0;
+    if (f88.first)
+        owner = (GameObject *)f88.first->object;
+    if (owner)
+        *(Point3 *)&light.x = owner->pos + Point3(0, 0, 36.0f);
+    if (!(frameNm < fB4))
+        delete this;
+}
+#endif
+
 extern ParticleDef flyingIcePuffParticle;
 extern ParticleDef iceHitParticle;
 
