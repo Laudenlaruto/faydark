@@ -800,6 +800,51 @@ void PhIce::msg_run()
 }
 #endif
 
+extern const char D_0046CFD0[];         // "swsh_arrow%d.anm"
+extern const char D_00485098[];         // "fx.lmp"
+
+#ifdef NONMATCHING
+// Draft without the Sparks branch's constructor call (see below): with it 99/154 aligned, 0x25c vs 0x268; the frame and the calls are right; retail keeps both 4.0 and 100.0 in saved registers
+// (f23, f22: four saved floats, ours three) because it loads 100.0 before the first icos call, so the two `* 100` are not
+// adjacent in its source; the arrow's x/y (icos/isin times 4, then times 100 after the random z) are held in f21/f20.
+
+// Every `f4E` frames the trap shoots: kind 0 a spray of sparks along its heading, kind 1 a random one of five arrows (with its
+// swish sound) fanned 500 units around the heading.
+void MissileTrap::msg_run()
+{
+    if (frameNm % f4E == 0) {
+        if (f4C == 0) {
+            float dx = icos(heading) * 240.0f;
+            float dy = isin(heading) * 240.0f;
+            Point3 vel;
+            vel.x = dx;
+            vel.y = dy;
+            vel.z = 0;
+            // new (blockAlloc(sizeof(Sparks))) Sparks(pos, vel, 0, 0, 0, 25, 12, 0, 80): declaring the constructor
+            // `Sparks(Point3, Point3, Creature *, _vagHeader *, _vagHeader *, int, int, int, int)` in gameobject.h breaks
+            // playerPlayRandomIdle (the last function of player.cpp), so it is left out until that one is isolated.
+        } else if (f4C == 1) {
+            int ang = heading + eRand() % 1000 - 500;
+            float dx = icos(ang) * 4.0f;
+            float dy = isin(ang) * 4.0f;
+            int up = eRand() % 60 - 30;
+            dx *= 100.0f;
+            dy *= 100.0f;
+            Point3 vel;
+            vel.x = dx;
+            vel.y = dy;
+            vel.z = (float)up;
+            char name[0x50];
+            sprintf(name, D_0046CFD0, eRand() % 5 + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), this, 1.0f);
+            new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
+                                                                  (_texture *)item::globalItem[0].resource1, pos, vel,
+                                                                  ang - 0x4000, 0, 0, 0, 2, 8, 0, 0, 100, 4, 0);
+        }
+    }
+}
+#endif
+
 extern const char D_0046D080[];         // "fire%d.tex"
 
 #ifdef NONMATCHING

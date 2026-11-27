@@ -121,10 +121,11 @@ public:
 
 class MissileTrap : public GameObject {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
+    short f4C;                  // 0x4C: what it shoots (0 sparks, 1 an arrow)
+    short f4E;                  // 0x4E: the period in frames
     MissileTrap(Point3 pos, int heading, char **tagList);
     GameObject *clone();
+    void msg_run();
 };
 
 class Candle2 : public GameObject {
