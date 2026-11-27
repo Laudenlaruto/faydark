@@ -30,7 +30,7 @@ extern char cutMode;
 int MC_Busy(void);
 void menuSetPos(Menu *menu, int line);
 void coreInterfaceFlare(int a);
-void gameMaybeSaveConfig(int a, int b);
+int gameMaybeSaveConfig(int a, int b);
 int gameIsPaused(void);
 int jumpGateJumping(void);
 int DLG_Active(void);

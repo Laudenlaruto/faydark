@@ -948,6 +948,121 @@ int loadPlayerLumps(void)
 }
 #endif
 
+extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4],
+    healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];
+extern char netNetworkMode;
+void MC_SaveConfig(void);
+
+#ifdef NONMATCHING
+// Draft, 132/298 aligned, same size (0x4a8): the structure is retail's (the options are loaded once and kept for the copy, the
+// counter bumps are movn/branch like retail's); left are the `changed` register (s0, retail s5), the order the globals are
+// loaded in, and the button loops, where retail walks one pointer based at the last field of the set (-0x20(p) .. 0(p), p =
+// config + 0x54) and ours at the first (reordering the comparisons did not move it).
+// Compares the options in force with MC_GameConfig (the card's copy) and counts how many differ; with `noSave` clear
+// the changed ones are copied into the config and the card is written when anything changed or `force` is set. Returns the
+// number of differing options.
+int gameMaybeSaveConfig(int force, int noSave)
+{
+    int changed = 0;
+    if (MC_GameConfig.sfxVolume != soundSfxVolume)
+        changed++;
+    if (MC_GameConfig.musicVolume != soundMusicVolume)
+        changed++;
+    if (MC_GameConfig.stereo != soundStereoEnable)
+        changed++;
+    if (MC_GameConfig.bloodLevel != g_BloodLevel)
+        changed++;
+    if (MC_GameConfig.brightness != engineBrightnessCorrection)
+        changed++;
+    if (MC_GameConfig.vibration != padVibrationEnable)
+        changed++;
+    if (MC_GameConfig.dialogText != DLG_ShowDialogText)
+        changed++;
+    if (MC_GameConfig.subtitles != subtitlesOn)
+        changed++;
+    if (MC_GameConfig.damageDisplay != damageDisplayOn)
+        changed++;
+    if (MC_GameConfig.multiPlayerMarkers != gameMultiPlayerMarkersOn)
+        changed++;
+    if (MC_GameConfig.combatCamera != gameCombatCamera)
+        changed++;
+    if (MC_GameConfig.reverseCameraYaw != gameReverseCameraYaw)
+        changed++;
+    if (MC_GameConfig.chat != chatOn)
+        changed++;
+    if (MC_GameConfig.commRecord != commRecord)
+        changed++;
+    if (MC_GameConfig.commThresh != commThresh)
+        changed++;
+    if (MC_GameConfig.commPlayback != commPlayback)
+        changed++;
+    if (MC_GameConfig.commEcho != commEcho)
+        changed++;
+    if (MC_GameConfig.commEnable != commEnable)
+        changed++;
+    if (!netNetworkMode) {
+        for (int i = 0; i < 4; i++) {
+            ButtonSet *b = &MC_GameConfig.buttons[i];
+            if (attackButton[i] != b->attack)
+                changed++;
+            if (spellButton1[i] != b->spell1)
+                changed++;
+            if (spellButton2[i] != b->spell2)
+                changed++;
+            if (actionButton[i] != b->action)
+                changed++;
+            if (automapButton[i] != b->automap)
+                changed++;
+            if (blockButton[i] != b->block)
+                changed++;
+            if (healthPotionButton[i] != b->healthPotion)
+                changed++;
+            if (energyPotionButton[i] != b->energyPotion)
+                changed++;
+            if (weaponToggleButton[i] != b->weaponToggle)
+                changed++;
+        }
+    }
+    if (!noSave) {
+        if (changed) {
+            MC_GameConfig.sfxVolume = soundSfxVolume;
+            MC_GameConfig.musicVolume = soundMusicVolume;
+            MC_GameConfig.stereo = soundStereoEnable;
+            MC_GameConfig.brightness = engineBrightnessCorrection;
+            MC_GameConfig.bloodLevel = g_BloodLevel;
+            MC_GameConfig.vibration = padVibrationEnable;
+            MC_GameConfig.dialogText = DLG_ShowDialogText;
+            MC_GameConfig.subtitles = subtitlesOn;
+            MC_GameConfig.chat = chatOn;
+            MC_GameConfig.damageDisplay = damageDisplayOn;
+            MC_GameConfig.commRecord = commRecord;
+            MC_GameConfig.commThresh = commThresh;
+            MC_GameConfig.commPlayback = commPlayback;
+            MC_GameConfig.commEcho = commEcho;
+            MC_GameConfig.commEnable = commEnable;
+            MC_GameConfig.multiPlayerMarkers = gameMultiPlayerMarkersOn;
+            MC_GameConfig.combatCamera = gameCombatCamera;
+            MC_GameConfig.reverseCameraYaw = gameReverseCameraYaw;
+            for (int i = 0; i < 4; i++) {
+                ButtonSet *b = &MC_GameConfig.buttons[i];
+                b->attack = attackButton[i];
+                b->spell1 = spellButton1[i];
+                b->spell2 = spellButton2[i];
+                b->action = actionButton[i];
+                b->automap = automapButton[i];
+                b->block = blockButton[i];
+                b->healthPotion = healthPotionButton[i];
+                b->energyPotion = energyPotionButton[i];
+                b->weaponToggle = weaponToggleButton[i];
+            }
+        }
+        if (changed || force)
+            MC_SaveConfig();
+    }
+    return changed;
+}
+#endif
+
 extern char controlStyle;
 void soundUpdateMusicVolume(void);
 
