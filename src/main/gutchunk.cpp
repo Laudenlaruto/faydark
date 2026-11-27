@@ -90,6 +90,33 @@ Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
 
 extern const char D_004850F0[];         // "%d,%d"
 
+extern float D_00480B14;                // the recall effect's starting size
+
+#ifdef NONMATCHING
+// Draft, 45/47 aligned, same size: the stores after the cylinder come out as f54, f5C, f58, f50 where retail has f54, f50, f58, f5C
+// (retail loads the float first, then stores 1 to f54, 0 to f50 and f58, the float last). Tried the six useful orders of the
+// four statements.
+// The effect of a recall: a glowing cylinder where the player stands, and the effect's own timers.
+RecallEffect::RecallEffect(Point3 at) : GameObject(at, 0, 0)
+{
+    flags |= 0x4009;
+    new (blockAlloc(sizeof(GlowingCylinder))) GlowingCylinder(pos, 70, 86, 126, 250);
+    f5C = D_00480B14;
+    f54 = 1;
+    f50 = 0;
+    f58 = 0;
+}
+#endif
+
+// An ice chunk that is not drawn until its count has been used up once.
+IceChunk::IceChunk(Point3 pos, int heading) : GameObject(pos, 0, 0)
+{
+    f4C = 1;
+    this->heading = heading;
+    flags = 9;
+    objectAddToRunList(this);
+}
+
 // A cloud of dust: it lives from now for `delay` frames, with a puff rate of at least 10.
 dustCloud::dustCloud(Point3 pos, int delay, int rate, int a, int b) : GameObject(pos, 0, 0)
 {

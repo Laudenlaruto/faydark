@@ -113,6 +113,7 @@ public:
 class IceChunk : public GameObject {
 public:
     short f4C;                  // 0x4C: a chunk whose count is 0 deletes itself when drawn
+    IceChunk(Point3 pos, int heading);
     GameObject *clone();
     void msg_draw();
     void msg_run();
@@ -279,6 +280,7 @@ public:
     unsigned short f54;
     int f58;
     int f5C;
+    GlowingCylinder(Point3 pos, int a, int b, int c, int d);
     GameObject *clone();
 };
 
