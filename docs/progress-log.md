@@ -2,7 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-27 (05:50 run): GutChunk unit started: 21 matches, 7 drafts; 4 luck-matched functions isolated
+## 2026-11-27 (05:50 run): GutChunk unit started: 26 matches, 9 drafts; 4 luck-matched functions isolated
+- Later in the run (after the list below): `GlowingCylinder::msg_run` and `::msg_draw` (the first needed `int b` computed before
+  `int g` for the saved-register order; the second `frameNm * 128`), the three `GutChunk` constructors (the first passes a literal
+  `1.0f` to PhProp and ignores its `scale`), plus drafts `FlyingText::msg_draw` (73/122) and `Shooter::Shooter` (44/51: retail keeps
+  a dead store GCC drops). `tools/unit.py main/GutChunk`: 37 of 91 matched, 9 drafts. Total 3859 functions, 24.352%.
 - Start: build matched; all 38 n8n candidates were already integrated; no farm result needed applying; the Player unit has
   nothing left but `playerAttackEnemy` (a free-function draft) and drawCharacterCallBack/playSoundForDlg only nonmatching drafts,
   so the run went on with the next queue unit, **main/GutChunk** (`wip`; Player and playSoundForDlg stay `wip` because
