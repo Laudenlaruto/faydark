@@ -34,6 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import permute_cxx  # noqa: E402
 from fakematch import check_text  # noqa: E402
+from gcc2_demangle import demangle  # noqa: E402
+from permute import extract_function  # noqa: E402
 
 PY = str(ROOT / ".venv" / "bin" / "python")
 
@@ -78,8 +80,12 @@ def extract(text: str, cname: str) -> str | None:
     return text[m.start():body_end(text, m.end() - 1)].rstrip("\n")
 
 
+CONST_METHOD = None  # `Class::name` of a const method: tools/permute.py drops its `) const` for the C parser
+
+
 def to_cpp(c: str) -> str:
-    return permute_cxx.to_cpp(c)
+    c = permute_cxx.to_cpp(c)
+    return permute_cxx.restore_const(c, CONST_METHOD) if CONST_METHOD else c
 
 
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[A-Za-z_]\w*|0[xX][0-9a-fA-F]+[uUlL]*|\d+\.?\d*(?:[eE][+-]?\d+)?[fFuUlL]*'
@@ -125,10 +131,10 @@ class Checker:
         self.src, self.mangled = src, mangled
         text = src.read_text(errors="replace")
         text = re.sub(r'#include "([^"]+)"', lambda m: f'#include "{(src.parent / m.group(1)).resolve()}"', text)
-        m = re.search(rf"^[\w:*&<> \t]*\b{re.escape(qual)}\s*\([^;{{]*\)\s*\n?\{{", text, re.M)
-        if not m:
-            raise SystemExit(f"{qual} not found in {src}")
-        self.before, self.after = text[:m.start()], text[body_end(text, m.end() - 1):]
+        # the definition tools/permute.py took (const methods; among overloads, the one with the symbol's arguments)
+        self.original = extract_function(text, qual, getattr(demangle(mangled), "args", None))
+        start = text.index(self.original)
+        self.before, self.after = text[:start], text[start + len(self.original):]
         self.work = ROOT / "build" / "minimize"
         self.work.mkdir(parents=True, exist_ok=True)
         self.calls = 0
@@ -189,15 +195,20 @@ def main():
     win = extract((out / "source.c").read_text(), cname)
     if not base or not win:
         sys.exit("could not find the function in base.c / the output")
-    base, win = to_cpp(base), to_cpp(win)
+    d = demangle(mangled)
+    global CONST_METHOD
+    CONST_METHOD = f"{d.cls}::{d.name}" if getattr(d, "const", False) else None
+    checker = Checker(src, mangled, permute_cxx.to_cpp(cname))
+    # base.c of a draft with PERM_ hints (src/perm/) holds the macros, which do not compile: start from the draft itself
+    base = checker.original if "PERM_" in base else to_cpp(base)
+    win = to_cpp(win)
     base_lines, win_lines = normalize(base), normalize(win)
-    checker = Checker(src, mangled, to_cpp(cname))
 
     result = {"function": mangled, "output": str(out.relative_to(ROOT)), "status": None}
     if perm_score not in (0, None):
         # an improvement, not a match: keep the winner's aligned score while undoing edits
         start, target = checker.score("\n".join(base_lines)), checker.score("\n".join(win_lines))
-        if not target or (start and target[0] / target[1] <= start[0] / start[1]):
+        if not target or not start or target[0] / target[1] <= start[0] / start[1]:
             result["status"] = "no_gain"
             result["detail"] = f"draft {start}, permuter best {target} in the real build"
         else:
