@@ -86,7 +86,10 @@ public:
 
 class Gnome : public Creature {
 public:
-    char pad3C0[0x3D0 - sizeof(Creature)];
+    int f3C0;
+    int f3C4;
+    ListHead list3C8;           // 0x3C8: destroyed by ~Gnome
+    int f3CC;
     GameObject *clone();
 };
 
