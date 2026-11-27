@@ -385,9 +385,10 @@ public:
     int f88;
     int f8C;
     int f90;
-    unsigned short f94;
-    unsigned short f96;
+    short f94;                  // 0x94: how visible the text is
+    short f96;                  // 0x96: frames left
     GameObject *clone();
+    void msg_run();
 };
 
 class FireEffect : public GameObject {

@@ -24,6 +24,17 @@ void FireEffect::msg_run()
     }
 }
 
+// Fades the text out over its last frames and removes it when they are used up.
+void FlyingText::msg_run()
+{
+    if (f96 < 31)
+        f94 -= 3;
+    if (f94 < 0)
+        f94 = 0;
+    if (--f96 <= 0)
+        delete this;
+}
+
 // A loose flame burns until the frame stored when it was lit.
 void LooseFire::msg_run()
 {

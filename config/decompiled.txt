@@ -66,7 +66,7 @@ getWeight__4itemPQ24item11description         src/main/item.cpp
 compareToItem__Q24item11descriptionPQ24item11description src/main/item.cpp
 init__4itemv                                  src/main/item.cpp
 findAndStripGender__4itemPUs                  src/main/item.cpp
-makeRandomPotion__4itemPQ24item11description  src/main/item.cpp
+makeRandomPotion__4itemPQ24item11description  src/main/isolated.cpp
 createNamedList__4itemv                       src/main/item.cpp
 blockGetNmFree__Fv                            src/main/mem.cpp
 memSetMark__Fi                                src/main/mem.cpp
@@ -1072,6 +1072,7 @@ _$_15FxCreatureState                          src/main/gutchunk.cpp
 msg_draw__8IceChunk                           src/main/gutchunk.cpp
 msg_run__10FireEffect                         src/main/gutchunk.cpp
 msg_run__9LooseFire                           src/main/gutchunk.cpp
+msg_run__10FlyingText                         src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp

@@ -671,6 +671,8 @@ struct item {
     };
     static void getPicName(char *out, int size, description *d);
     static globalItemEntry globalItem[];
+    static void makeRandomPotion(description *d);
+    static void create(char *name, description *d, int rarity, int named);
 };
 struct WeaponPlayer {           // PlayerGold
     char pad00[0x54];
@@ -805,5 +807,81 @@ void shopRunMouseLogic(int p, int side, screenStruct *s, int last)
             s->f28 = 0;
         if (last < s->f28)
             s->f28 = last;
+    }
+}
+
+// --- item::makeRandomPotion (main/item). Layout dependent in item.cpp: any new method declared in gameobject.h changed how its
+// tables are addressed there.
+extern const char D_0045E440[];  // "leshealingpotion"
+extern const char D_0045E458[];  // "smallhealpotion"
+extern const char D_0045E468[];  // "minorhealpotion"
+extern const char D_0045E478[];  // "healingpotion"
+extern const char D_0045E488[];  // "largehealpotion"
+extern const char D_0045E4A8[];  // "greathealpotion"
+extern const char D_0045E4C8[];  // "exhealingpotion"
+extern const char D_0045E4D8[];  // "gianthealpotion"
+extern const char D_0045E4F8[];  // "fullhealpotion"
+extern const char D_0045E518[];  // "lesrejuvpotion"
+extern const char D_0045E528[];  // "smallrejuvpotion"
+extern const char D_0045E540[];  // "minorrejuvpotion"
+extern const char D_0045E558[];  // "rejuvpotion"
+extern const char D_0045E578[];  // "largerejuvpotion"
+extern const char D_0045E5A0[];  // "greatrejuvpotion"
+extern const char D_0045E5D0[];  // "exrejuvpotion"
+extern const char D_0045E5F0[];  // "giantrejuvpotion"
+extern const char D_0045E618[];  // "fullrejuvpotion"
+extern const char D_0045E640[];  // "recallpotion"
+extern const float D_0047FB38;  // difficulty weight
+extern const float D_0047FB3C;  // mana roll scale
+extern const float D_0047FB40;  // health roll scale
+extern int gameDifficulty;
+extern float worldDifficulty;
+extern unsigned int syncRandState;
+
+static inline int syncRand()
+{
+    syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
+    return syncRandState >> 16;
+}
+
+// The potion names by strength, as retail data: GCC numbers function-local statics by declaration count, so
+// the headers must not decide their names.
+static char *manaPotions[9] asm("manaPotions.1170") = {
+    (char *)D_0045E618, (char *)D_0045E5F0, (char *)D_0045E5D0,
+    (char *)D_0045E5A0, (char *)D_0045E578, (char *)D_0045E558,
+    (char *)D_0045E540, (char *)D_0045E528, (char *)D_0045E518
+};
+static char *healthPotions[9] asm("healthPotions.1171") = {
+    (char *)D_0045E4F8, (char *)D_0045E4D8, (char *)D_0045E4C8,
+    (char *)D_0045E4A8, (char *)D_0045E488, (char *)D_0045E478,
+    (char *)D_0045E468, (char *)D_0045E458, (char *)D_0045E440
+};
+
+// Picks a random potion for a drop: mana, health or (rarely) recall, with the
+// strength depending on the world and game difficulty.
+void item::makeRandomPotion(description *d)
+{
+    float diff = worldDifficulty * D_0047FB38;
+    int roll = syncRand();
+    float f;
+
+    if (roll <= 0x8C9F) {
+        f = syncRand() * 0.0000152587890625f * D_0047FB3C + diff;
+        if (f <= 1.0f)
+            create(manaPotions[11 - gameDifficulty * 3], d, -1, 0);
+        else if (f <= 2.0f)
+            create(manaPotions[10 - gameDifficulty * 3], d, -1, 0);
+        else
+            create(manaPotions[9 - gameDifficulty * 3], d, -1, 0);
+    } else if (roll <= 0xEA5F) {
+        f = syncRand() * 0.0000152587890625f * D_0047FB40 + diff;
+        if (f <= 1.0f)
+            create(healthPotions[11 - gameDifficulty * 3], d, -1, 0);
+        else if (f <= 2.0f)
+            create(healthPotions[10 - gameDifficulty * 3], d, -1, 0);
+        else
+            create(healthPotions[9 - gameDifficulty * 3], d, -1, 0);
+    } else {
+        create((char *)D_0045E640, d, -1, 0);
     }
 }

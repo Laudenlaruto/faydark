@@ -1049,47 +1049,7 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
 }
 #endif
 
-// The potion names by strength, as retail data: GCC numbers function-local statics by declaration count, so
-// the headers must not decide their names.
-static char *manaPotions[9] asm("manaPotions.1170") = {
-    (char *)D_0045E618, (char *)D_0045E5F0, (char *)D_0045E5D0,
-    (char *)D_0045E5A0, (char *)D_0045E578, (char *)D_0045E558,
-    (char *)D_0045E540, (char *)D_0045E528, (char *)D_0045E518
-};
-static char *healthPotions[9] asm("healthPotions.1171") = {
-    (char *)D_0045E4F8, (char *)D_0045E4D8, (char *)D_0045E4C8,
-    (char *)D_0045E4A8, (char *)D_0045E488, (char *)D_0045E478,
-    (char *)D_0045E468, (char *)D_0045E458, (char *)D_0045E440
-};
-
-// Picks a random potion for a drop: mana, health or (rarely) recall, with the
-// strength depending on the world and game difficulty.
-void item::makeRandomPotion(description *d)
-{
-    float diff = worldDifficulty * D_0047FB38;
-    int roll = syncRand();
-    float f;
-
-    if (roll <= 0x8C9F) {
-        f = syncRand() * 0.0000152587890625f * D_0047FB3C + diff;
-        if (f <= 1.0f)
-            create(manaPotions[11 - gameDifficulty * 3], d, -1, 0);
-        else if (f <= 2.0f)
-            create(manaPotions[10 - gameDifficulty * 3], d, -1, 0);
-        else
-            create(manaPotions[9 - gameDifficulty * 3], d, -1, 0);
-    } else if (roll <= 0xEA5F) {
-        f = syncRand() * 0.0000152587890625f * D_0047FB40 + diff;
-        if (f <= 1.0f)
-            create(healthPotions[11 - gameDifficulty * 3], d, -1, 0);
-        else if (f <= 2.0f)
-            create(healthPotions[10 - gameDifficulty * 3], d, -1, 0);
-        else
-            create(healthPotions[9 - gameDifficulty * 3], d, -1, 0);
-    } else {
-        create((char *)D_0045E640, d, -1, 0);
-    }
-}
+// item::makeRandomPotion is in isolated.cpp.
 
 #ifdef NONMATCHING
 // 75/83: the three stores of the new entry load/store in another order (retail
