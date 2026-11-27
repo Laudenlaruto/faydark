@@ -400,6 +400,7 @@ public:
     short f96;                  // 0x96: frames left
     FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr);
     GameObject *clone();
+    void msg_draw();
     void msg_run();
 };
 
