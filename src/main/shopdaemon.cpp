@@ -64,23 +64,19 @@ void engineRemoveTask(void (*func)(void));
 void shopFrame(void);
 void hudNetWaitMsgReady(void);
 
-#ifdef NONMATCHING
-// Draft, 30/39 aligned, same size: everything agrees (the order of these stores gives retail's `li a1,3` for the loop counter)
-// except that retail addresses shopMouseDecay from its first byte (`sw zero,4(a0)` for y then `sw zero,0(a0)`), where ours takes
-// the address of y as the base (-4(a0), 0(a0)). With x stored before y the base is right but the scheduler moves the floor store
-// before `li a1,3` and the counter lands in v0 (34/39).
+// The order of the stores is the one that gives retail's schedule (found with the permuter's hint on the store order).
 // Closes the shop: the game is drawn and runs again, the camera goes back, and the shop's task stops. In a network game the
 // players wait for each other before the pause is lifted.
 void shopKick(void)
 {
+    int i;
     if (shopRunning) {
-        objectDrawEnable = 1;
-        shopMouseDecay.y = 0;
-        shopRunning = 0;
-        gameNoDraw = 0;
+        gameNoDraw = shopRunning = 0;
         floorDrawEnable = 1;
         shopMouseDecay.x = 0;
-        for (int i = 3; i >= 0; i--)
+        objectDrawEnable = 1;
+        shopMouseDecay.y = 0;
+        for (i = 3; i >= 0; i--)
             sellMode[i] = 0;
         gameControlPaused = 0x3C;
         interfaceOn = 0;
@@ -94,7 +90,6 @@ void shopKick(void)
         gamePause = 0;
     }
 }
-#endif
 
 extern item::list shopList[3];          // the shop's three item lists
 extern int shopMsgHandle;
