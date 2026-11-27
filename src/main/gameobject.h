@@ -111,8 +111,9 @@ public:
 
 class IceChunk : public GameObject {
 public:
-    unsigned short f4C;
+    short f4C;                  // 0x4C: a chunk whose count is 0 deletes itself when drawn
     GameObject *clone();
+    void msg_draw();
 };
 
 class MissileTrap : public GameObject {
