@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-27 (05:50 run): GutChunk unit started: 21 matches, 7 drafts; 4 luck-matched functions isolated
+- Start: build matched; all 38 n8n candidates were already integrated; no farm result needed applying; the Player unit has
+  nothing left but `playerAttackEnemy` (a free-function draft) and drawCharacterCallBack/playSoundForDlg only nonmatching drafts,
+  so the run went on with the next queue unit, **main/GutChunk** (`wip`; Player and playSoundForDlg stay `wip` because
+  `tools/unit.py` counts their `#if 0`/free-function drafts as `todo`).
+- **Matched (GutChunk):** `FxCreatureState::~FxCreatureState`, `IceChunk::msg_draw/msg_run/IceChunk`, `FireEffect::msg_run/FireEffect`,
+  `LooseFire::msg_run/LooseFire`, `FlyingText::msg_run`, `GlowingShaft::msg_run/GlowingShaft`, `GutChunk::msg_draw`, `Fire`,
+  `LooseIceChunk`, `FrostStormIceChunk`, `PhIce` and `dustCloud` constructors, `Ice::msg_draw` and the `Ice` constructor,
+  `fxCreatureToDust`, `fxWeaponToSparkles`. Patterns worth knowing: `delete this` is `if (this) vtable[1](this, 3)`: a plain
+  `delete this;`; `matRot(&m, 2, frameNm * 128)` keeps the full `lw` of `frameNm` where `frameNm << 7` is narrowed to `lhu`;
+  a `ListHead` member is cleared in the constructor with `ListHead *links = &f4C; links->first = 0;`; decrementing a `short`
+  field loads it with `lhu` (`short f96` / `if (--f96 <= 0)`); `char` (not `unsigned char`) for a counter that is compared
+  signed after `++`. `model.h`: `_modelHeader::weaponAttach` at 0x13.
+- **New drafts (NONMATCHING, comments say why):** `fxUpdateDust` (register shuffle before the call; permuter 475), `MissileTrap::MissileTrap`
+  (42/43, two load registers), `RecallEffect::RecallEffect` (45/47, order of four stores), `GlowingCylinder::GlowingCylinder`
+  (82/88, retail loads a float global before the base constructor call), `FlyingText::FlyingText` (79/85, a branch-likely select),
+  `fxRunCreatureShimmer` (50/106, saved-register numbering). Not tried: `fxRunBallLightning` (36 bytes, a 0x330-byte frame that
+  only holds a Point3 copy: the original had debug code that was compiled out).
+- **Luck-matched functions broken by the header edits, and what was done (the "matched by luck" trap is real, see
+  `tools/fragile.py`):** every new method declared in gameobject.h shifts GCC's declaration numbering. `item::makeRandomPotion`
+  (function-local statics are named `manaPotions.1170` by declaration count; the table is now a file-scope static with
+  `asm("manaPotions.1170")`, and the function moved to isolated.cpp), `shopRunMouseLogic` and `hudMsgCallback` (jump table
+  addressing) went to the end of src/main/isolated.cpp (its local `AmmoPlayer`/`screenStruct`/`MovePad` stand-ins gained
+  the fields they need; `tools/fragile.py` says 0 layout-dependent there). Adding `GlowingShaft::msg_run` before `hudMsgCallback`
+  was isolated broke the build with 8 bytes: do the isolation first, then declare.
+- Declaring `int Camera::AdvanceDialogSwoop(int, float *)` in net.h still breaks `playerNewQuickSpellToggle` and `shopFrame`
+  (110 bytes; `runDialog` in playsoundfordlg.cpp stays `#if 0`): both would need to go to isolated.cpp first.
+- Total: 3854 functions, 24.305% of the code bytes.
+
 ## 2026-11-27 (00:40 run): Player, ShopDaemon, playSoundForDlg, drawCharacterCallBack: 3 matches, 3 new drafts
 - **Also matched, by plain/hinted permuter runs:** `cacheEquipment` (Player; `tools/permute.py` now parses player.cpp: 1 minute,
   `minimize_perm.py` clean: `int start = e[0].offset << 11;` used in the second cdLoadAsync and the model offset) and
