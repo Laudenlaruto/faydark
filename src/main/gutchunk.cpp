@@ -171,6 +171,47 @@ FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsign
 }
 #endif
 
+extern ParticleDef shimmerElementalParticle;
+int gameCloseToCamera(Point3 *p);
+
+#ifdef NONMATCHING
+// Draft, 50/106 aligned, 0x1a8 vs 0x190 bytes: the logic is right (calls, constants and the loop are the same) but retail numbers
+// the saved registers differently (model s3, anim s6, heading s2) and keeps the icos product in $f20 across the isin call,
+// while ours spills more; `vel` as 0.0f or 0 and `drift != 0` made no difference.
+// The shimmer of an elemental creature: a particle at every sixth point of the shadow of its model (counting down), pushed
+// sideways by `drift` along its heading when that is not 0. Only when the creature is close to the camera.
+void fxRunCreatureShimmer(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
+                          float scale, float drift)
+{
+    if (!gameCloseToCamera(&at))
+        return;
+    if (!model)
+        return;
+    int i = modelGetNmShadowPoints(model) - 1;
+    if (i == 0)
+        return;
+    for (; i >= 0; i -= 6) {
+        Point3 p;
+        float f;
+        Point3 vel;
+        Point3 push;
+        modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
+        vel.x = 0.0f;
+        vel.y = 0.0f;
+        vel.z = 0.0f;
+        if (drift != 0.0f) {
+            push.x = icos(heading) * drift;
+            push.y = isin(heading) * drift;
+            push.z = 0;
+            p.x += push.x;
+            p.y += push.y;
+            p.z += push.z;
+        }
+        P_AddParticle(&shimmerElementalParticle, &p, &vel, 0.0f);
+    }
+}
+#endif
+
 // Turns a creature into dust: a dust effect at each of the points of its model's shadow.
 void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused)
 {
