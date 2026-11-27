@@ -24,6 +24,15 @@ void FireEffect::msg_run()
     }
 }
 
+extern int g_BloodLevel;
+
+// A gut chunk is only drawn with the blood setting on (or in a single player game), and not while its flag 1 is set.
+void GutChunk::msg_draw()
+{
+    if ((g_BloodLevel || !netNetworkMode) && !(f248 & 1))
+        PhProp::msg_draw();
+}
+
 // Fades the text out over its last frames and removes it when they are used up.
 void FlyingText::msg_run()
 {

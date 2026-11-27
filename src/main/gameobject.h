@@ -754,6 +754,7 @@ public:
     int f25C;
     unsigned char f260;
     GameObject *clone();
+    void msg_draw();
 };
 
 class LooseIceChunk : public PhProp {
