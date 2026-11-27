@@ -478,12 +478,21 @@ GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObje
     c28 = 0x30;
 }
 
-#ifdef NONMATCHING
-// Draft, 42/43 aligned, same size: only the two result loads and the stores of f4C/f4E use the two registers the other way
-// round (retail loads a into v1 and b into a0 and stores in that order; ours loads b first). Tried the stores in either order and
-// narrowing locals.
 extern const char D_004850F8[];         // "%d"
 void objectAddToMediumRunList(GameObject *o);
+
+// A water spout: its direction (18.4 units long) follows the heading it is given.
+WaterSpout::WaterSpout(Point3 pos, int h) : GameObject(pos, 0, 0)
+{
+    c28 = -16;
+    heading = h;
+    f4C.x = icos((short)h) * 18.4;
+    f4C.y = isin(heading) * 18.4;
+    flags = 9;
+    objectAddToRunList(this);
+    f58 = 0;
+    f59 = 0;
+}
 
 #ifdef NONMATCHING
 // Draft, 44/51 aligned, 0xc8 vs 0xd8: retail keeps the store of the parsed number to f54 (`lhu v1,16(sp); sh v1,84(s0)`) before the
@@ -506,6 +515,10 @@ Shooter::Shooter(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, t
 }
 #endif
 
+#ifdef NONMATCHING
+// Draft, 42/43 aligned, same size: only the two result loads and the stores of f4C/f4E use the two registers the other way
+// round (retail loads a into v1 and b into a0 and stores in that order; ours loads b first). Tried the stores in either order and
+// narrowing locals.
 // A trap that shoots missiles: its tag holds the two numbers "a,b".
 MissileTrap::MissileTrap(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
 {

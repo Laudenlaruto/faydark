@@ -146,6 +146,7 @@ public:
     Point3 f4C;
     unsigned char f58;
     unsigned char f59;
+    WaterSpout(Point3 pos, int h);
     GameObject *clone();
 };
 
