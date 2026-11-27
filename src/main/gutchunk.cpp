@@ -647,6 +647,29 @@ FrostStormIceShard::FrostStormIceShard(Point3 at, Point3 vel, float scale) : Gam
     objectAddToRunList(this);
 }
 
+void matIdent(Matrix34 *m);
+void matTrans(Matrix34 *a, float x, float y, float z);
+
+// Draws the shard (while its count is 0) with a little ambient light, turned a quarter around and stretched to twice its size
+// along the first axis.
+void FrostStormIceShard::msg_draw()
+{
+    Matrix34 mat;
+    if (f4C == 0) {
+        short ambient[4] = {7, 7, 0x2B, 0x80};
+        lightSetAmbientOffset(ambient);
+        matIdent(&mat);
+        matTrans(&mat, pos.x, pos.y, pos.z);
+        matRot(&mat, 1, -0x3FFF);
+        float size = scale * 0.5f;
+        matScale(&mat, size + size, size, size);
+        _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046D040);
+        _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046D050);
+        modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+        lightResetOptionalParams();
+    }
+}
+
 struct fxBallLightningState;
 
 // What is left of the ball lightning effect: only a big local buffer.
