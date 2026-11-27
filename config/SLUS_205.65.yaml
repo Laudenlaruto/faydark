@@ -733,7 +733,6 @@ segments:
       - [0x0E5988, cpp, decomp/gutchunk_417]  # decompiled, see config/decompiled.txt
       - [0x0E5A00, asm, main/FlyingText]  # 1 funcs
       - [0x0E5B58, cpp, decomp/gutchunk_418]  # decompiled, see config/decompiled.txt
-      - [0x0E5BC8, asm, main/MissileTrap]  # 1 funcs
       - [0x0E5C78, cpp, decomp/stubs12_419]  # decompiled, see config/decompiled.txt
       - [0x0E5CA8, asm, main/Shooter]  # 1 funcs
       - [0x0E5D80, cpp, decomp/savestubs_420]  # decompiled, see config/decompiled.txt
