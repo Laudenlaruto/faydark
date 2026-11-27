@@ -154,6 +154,7 @@ public:
     unsigned short f56;
     unsigned short f58;
     GameObject *clone();
+    void msg_run();
 };
 
 class LooseFire : public GameObject {

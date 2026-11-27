@@ -58,6 +58,13 @@ void FlyingText::msg_run()
         delete this;
 }
 
+// The shaft's life time counts down; at 0 it removes itself.
+void GlowingShaft::msg_run()
+{
+    if (--f4C <= 0)
+        delete this;
+}
+
 // A loose flame burns until the frame stored when it was lit.
 void LooseFire::msg_run()
 {
