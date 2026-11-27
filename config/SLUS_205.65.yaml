@@ -723,8 +723,8 @@ segments:
       - [0x0DECF0, cpp, decomp/gutchunk_411]  # decompiled, see config/decompiled.txt
       - [0x0DEDF8, asm, main/fxRunCreatureIce]  # 3 funcs
       - [0x0DF560, cpp, decomp/gutchunk_412]  # decompiled, see config/decompiled.txt
-      - [0x0DF588, asm, main/PhIce]  # 9 funcs
-      - [0x0E1918, cpp, decomp/gutchunk_413]  # decompiled, see config/decompiled.txt
+      - [0x0DF588, asm, main/PhIce]  # 8 funcs
+      - [0x0E15B0, cpp, decomp/gutchunk_413]  # decompiled, see config/decompiled.txt
       - [0x0E1A40, asm, main/FrostStormSpell]  # 6 funcs
       - [0x0E5048, cpp, decomp/gutchunk_414]  # decompiled, see config/decompiled.txt
       - [0x0E5278, asm, main/LightEffect]  # 1 funcs

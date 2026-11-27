@@ -297,6 +297,64 @@ void GlowingCylinder::msg_draw()
     lightResetOptionalParams();
 }
 
+extern void lightSetAmbientColor(short *color);
+extern float D_00480938;                // 1 / 30 twice (the fade-in and the fade-out are separate constants)
+extern float D_0048093C;
+extern float D_00480940;                // 2.965: the depth of the shaft's cylinders below the fade
+extern float D_00480944;                // 1.137 and 1.083: the first cylinder's width
+extern float D_00480948;
+extern float D_0048094C;                // 371.638: how high the shaft stands
+extern float D_00480950;                // 0.2 and 0.4: how much wider the second and third cylinders are
+extern float D_00480954;
+
+// A shaft of light: its colour (f54, f56, f58) fades in over the first 30 frames of its life and out over the last 30; the
+// ambient light takes the faded colour and the model of the cylinder is drawn three times around the shaft, the first
+// one scaled by the fade, the second turning the other way and the third faster.
+void GlowingShaft::msg_draw()
+{
+    short color[4];
+    float fade = 1.0f;
+    float width;
+    int n = f4C;
+    if (n > f50 - 30) {
+        fade = ((float)f50 - n) * D_00480938;
+        color[0] = (int)(f54 * fade);
+        color[1] = (int)(f56 * fade);
+        color[2] = (int)(f58 * fade);
+    } else if (n < 30) {
+        fade = n * D_0048093C;
+        color[0] = (int)(f54 * fade);
+        color[1] = (int)(f56 * fade);
+        color[2] = (int)(f58 * fade);
+    } else {
+        color[0] = f54;
+        color[1] = f56;
+        color[2] = f58;
+    }
+    color[3] = 0;
+    lightSetAmbientColor(color);
+    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CFB0);
+    _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046CFC0);
+    Matrix34 mat;
+    width = D_00480944;
+    float depth = -(fade + D_00480940);
+    Point3 scale(width, D_00480948, depth);
+    Point3 at = pos + Point3(0, 0, depth + D_0048094C);
+    matMakeTrans(&mat, at);
+    matRot(&mat, 2, frameNm * 128);
+    matScale(&mat, scale.x, scale.y, scale.z);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, at);
+    matRot(&mat, 2, -frameNm * 145);
+    matScale(&mat, scale.x + D_00480950, scale.y + D_00480950, scale.z + D_00480950);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, at);
+    matRot(&mat, 2, frameNm * 630 / 4);
+    matScale(&mat, scale.x + D_00480954, scale.y + D_00480954, scale.z + D_00480954);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    lightResetOptionalParams();
+}
+
 struct Font;
 extern Font *defaultFont;
 extern Matrix44 worldViewMatrix;

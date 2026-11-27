@@ -155,12 +155,13 @@ class GlowingShaft : public GameObject {
 public:
     int f4C;
     int f50;
-    unsigned short f54;
-    unsigned short f56;
-    unsigned short f58;
+    short f54;
+    short f56;
+    short f58;
     GlowingShaft(Point3 pos, int life, int a, int b, int c);
     GameObject *clone();
     void msg_run();
+    void msg_draw();
 };
 
 class LooseFire : public GameObject {
