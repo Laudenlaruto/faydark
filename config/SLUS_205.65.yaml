@@ -666,8 +666,8 @@ segments:
       - [0x0CB4E8, cpp, decomp/drawcharactercallback_370]  # decompiled, see config/decompiled.txt
       - [0x0CB5F8, asm, main/gameClear]  # 4 funcs
       - [0x0CC920, cpp, decomp/drawcharactercallback_371]  # decompiled, see config/decompiled.txt
-      - [0x0CCA60, asm, main/gameMaybeSaveConfig]  # 3 funcs
-      - [0x0CD2B0, cpp, decomp/drawcharactercallback_372]  # decompiled, see config/decompiled.txt
+      - [0x0CCA60, asm, main/gameMaybeSaveConfig]  # 2 funcs
+      - [0x0CD1E0, cpp, decomp/drawcharactercallback_372]  # decompiled, see config/decompiled.txt
       - [0x0CD3E0, asm, main/gameBuildCollisionPlanes]  # 1 funcs
       - [0x0CD528, cpp, decomp/drawcharactercallback_373]  # decompiled, see config/decompiled.txt
       - [0x0CE218, asm, main/gameAttackResolver]  # 1 funcs

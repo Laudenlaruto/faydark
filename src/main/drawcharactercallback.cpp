@@ -659,26 +659,22 @@ void scriptClearAllGameState(void);
 void scriptSetGameState(char *name, int value);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
-#ifdef NONMATCHING
-// Draft, 48/51 aligned (46 identical, same size): retail keeps the stores in source order (startEntranceName, objectDrawEnable,
-// the level names, lighting, flags...), ours lets the scheduler move them around (the char-array stores don't alias each other
-// here). This order (the order a permuter run found, score 35) gets all but four stores: retail has recallInhibit, cheatOn,
-// gameNoDraw, hudNoDraw in a row, then levelName[0x51], and gameOver in the delay slot of MC_NewGame.
+// The order of the stores is the one the permuter found (retail's schedule is not the source order here).
 // Starts a new game's state: the level names and the display flags are reset and every subsystem is cleared.
 void gameResetGameState()
 {
     strcpy(startEntranceName, "");
-    gameNoDraw = 0;
-    hudNoDraw = 0;
     gameRecallInhibit = 0;
+    cheatOn = 0;
     floorDrawEnable = 1;
     objectDrawEnable = 1;
-    gameOver = 0;
-    engineCurrentLevelName[0] = 0;
+    gameNoDraw = 0;
+    hudNoDraw = 0;
     levelName[0x51] = 0;
+    engineCurrentLevelName[0] = 0;
     levelName[0xF2] = 0;
-    cheatOn = 0;
     gamePlayerLightAttenuate = 1.0f;
+    gameOver = 0;
     gameAutoMapMode = 2;
     MC_NewGame(0);
     textInit();
@@ -690,7 +686,6 @@ void gameResetGameState()
     scriptClearAllGameState();
     scriptSetGameState("needPlayers", 1);
 }
-#endif
 
 extern float gameCameraShake;
 void padBigRumble(int pad, float strength, float power);
