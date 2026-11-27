@@ -1097,6 +1097,7 @@ __10FireEffectG6Point3f                       src/main/gutchunk.cpp
 __13LooseIceChunkG6Point3i                    src/main/gutchunk.cpp
 __18FrostStormIceChunkG6Point3i               src/main/gutchunk.cpp
 __5PhIceG6Point3PcN22li                       src/main/gutchunk.cpp
+fxRunBallLightning__FP20fxBallLightningStateP10GameObjectT1G6Point3fii  src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp

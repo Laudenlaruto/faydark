@@ -631,3 +631,11 @@ void IceChunk::msg_draw()
     if (f4C == 0)
         delete this;
 }
+
+struct fxBallLightningState;
+
+// What is left of the ball lightning effect: only a big local buffer.
+void fxRunBallLightning(fxBallLightningState *state, GameObject *from, GameObject *to, Point3 at, float size, int a, int b)
+{
+    char scratch[0x320];
+}
