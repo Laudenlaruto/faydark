@@ -48,10 +48,18 @@ GameObject *WeaponRack::clone() { return new (blockAlloc(sizeof(WeaponRack))) We
 GameObject *Counter::clone() { return new (blockAlloc(sizeof(Counter))) Counter(*this); }
 GameObject *Fire::clone() { return new (blockAlloc(sizeof(Fire))) Fire(*this); }
 GameObject *Lever::clone() { return new (blockAlloc(sizeof(Lever))) Lever(*this); }
+GameObject *WorldPart::clone() { return new (blockAlloc(sizeof(WorldPart))) WorldPart(*this); }
 GameObject *Switch::clone() { return new (blockAlloc(sizeof(Switch))) Switch(*this); }
 GameObject *ShopDaemon::clone() { return new (blockAlloc(sizeof(ShopDaemon))) ShopDaemon(*this); }
 GameObject *Weather::clone() { return new (blockAlloc(sizeof(Weather))) Weather(*this); }
-GameObject *WorldPart::clone() { return new (blockAlloc(sizeof(WorldPart))) WorldPart(*this); }
+void worldSetDoorHeight(_worldHeader *w, int door, float h);
+void worldReleaseDoor(_worldHeader *w, int door);
+// A part of the world (a door of the map, f4C) goes away with its object: the door is set to its height and let go.
+WorldPart::~WorldPart()
+{
+    worldSetDoorHeight(world, f4C, f4E);
+    worldReleaseDoor(world, f4C);
+}
 GameObject *IceChunk::clone() { return new (blockAlloc(sizeof(IceChunk))) IceChunk(*this); }
 GameObject *MissileTrap::clone() { return new (blockAlloc(sizeof(MissileTrap))) MissileTrap(*this); }
 GameObject *Candle2::clone() { return new (blockAlloc(sizeof(Candle2))) Candle2(*this); }

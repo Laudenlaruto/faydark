@@ -32,7 +32,7 @@ partial main/vblankHandler                43   14136
 partial main/menuRun                               4    4632
 done  main/paramRunning                           1       8
 partial main/ListSafeIterator                   14    1656
-wip   main/Player                               77   97600
+wip   main/Player                         77   97600
 partial main/inventoryLoad                      51   23320
 partial main/ShopDaemon                          46   42488
 partial main/displayQuestInfo                  21   22184

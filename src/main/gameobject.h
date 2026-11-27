@@ -78,10 +78,17 @@ public:
     GameObject *clone();
 };
 
-class Switch : public GameObject {
+class WorldPart : public GameObject {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
+    short f4C;                  // 0x4C: the door of the map
+    short f4E;                  // 0x4E: its height
+
+    virtual ~WorldPart();
+    GameObject *clone();
+};
+
+class Switch : public WorldPart {
+public:
     GameObject *clone();
 };
 
@@ -99,13 +106,6 @@ public:
     int f50;
     float f54;
     unsigned short f58;
-    GameObject *clone();
-};
-
-class WorldPart : public GameObject {
-public:
-    unsigned short f4C;
-    unsigned short f4E;
     GameObject *clone();
 };
 
@@ -485,20 +485,16 @@ public:
     GameObject *clone();
 };
 
-class DoorSwing : public GameObject {
+class DoorSwing : public WorldPart {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
     unsigned short f50;
     float f54;
     unsigned char f58;
     GameObject *clone();
 };
 
-class RollDoor : public GameObject {
+class RollDoor : public WorldPart {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
     float f50;
     int f54;
     unsigned short f58;
@@ -506,10 +502,8 @@ public:
     GameObject *clone();
 };
 
-class FloorSwitch : public GameObject {
+class FloorSwitch : public WorldPart {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
     unsigned char f50;
     float f54;
     GameObject *clone();
@@ -585,10 +579,8 @@ public:
     GameObject *clone();
 };
 
-class DoorSecret : public GameObject {
+class DoorSecret : public WorldPart {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
     unsigned short f50;
     unsigned short f52;
     int f54;
@@ -904,10 +896,8 @@ public:
     GameObject *clone();
 };
 
-class FallPlatform : public GameObject {
+class FallPlatform : public WorldPart {
 public:
-    unsigned short f4C;
-    unsigned short f4E;
     GameObject *f50;
     int f54;
     float f58;

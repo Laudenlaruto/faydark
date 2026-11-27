@@ -3618,6 +3618,13 @@ _$_8LostSoul                                     src/main/gameobject.cpp
 _$_9FireTrail                                    src/main/gameobject.cpp
 _$_9LooseFire                                    src/main/gameobject.cpp
 _$_9Savepoint                                    src/main/gameobject.cpp
+_$_9WorldPart                                    src/main/gameobject.cpp
+_$_6Switch                                       src/main/gameobject.cpp
+_$_9DoorSwing                                    src/main/gameobject.cpp
+_$_8RollDoor                                     src/main/gameobject.cpp
+_$_11FloorSwitch                                 src/main/gameobject.cpp
+_$_10DoorSecret                                  src/main/gameobject.cpp
+_$_12FallPlatform                                src/main/gameobject.cpp
 _$_9WaveMaker                                    src/main/gameobject.cpp
 _$_9dustCloud                                    src/main/gameobject.cpp
 __tf10CloudGiant                                 src/main/creature.cpp
