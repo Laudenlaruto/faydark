@@ -482,6 +482,30 @@ GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObje
 // Draft, 42/43 aligned, same size: only the two result loads and the stores of f4C/f4E use the two registers the other way
 // round (retail loads a into v1 and b into a0 and stores in that order; ours loads b first). Tried the stores in either order and
 // narrowing locals.
+extern const char D_004850F8[];         // "%d"
+void objectAddToMediumRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// Draft, 44/51 aligned, 0xc8 vs 0xd8: retail keeps the store of the parsed number to f54 (`lhu v1,16(sp); sh v1,84(s0)`) before the
+// one of the heading and the 100, and sign-extends the heading (sll/sra) with a `li a0,1` in between: what that stands for
+// is not known (a dead store is dropped here).
+// A shooter: the number in its tag is read, then its timer is set to 100 frames.
+Shooter::Shooter(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
+{
+    int value = 0;
+    if (tags[0])
+        sscanf(tags[0], D_004850F8, &value);
+    f54 = value;
+    f52 = heading;
+    f54 = 100;
+    for (int i = 3; i >= 0; i--)
+        f4D[i] = 0;
+    f4C = 0;
+    flags |= 9;
+    objectAddToMediumRunList(this);
+}
+#endif
+
 // A trap that shoots missiles: its tag holds the two numbers "a,b".
 MissileTrap::MissileTrap(Point3 pos, int heading, char **tagList) : GameObject(pos, 0, tagList)
 {

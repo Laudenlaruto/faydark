@@ -596,6 +596,7 @@ public:
     unsigned char f4D[4];
     unsigned short f52;
     unsigned short f54;
+    Shooter(Point3 pos, int heading, char **tagList);
     GameObject *clone();
 };
 
