@@ -422,11 +422,12 @@ class FireEffect : public GameObject {
 public:
     ListHead f4C;
     int f50;
-    unsigned short f54;
+    short f54;
     char f56;
     FireEffect(Point3 pos, float seconds);
     GameObject *clone();
     void msg_run();
+    void msg_draw();
 };
 
 class FrostStormSpell : public GameObject {

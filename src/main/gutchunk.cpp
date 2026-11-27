@@ -706,6 +706,48 @@ void FrostStormIceShard::msg_draw()
     }
 }
 
+extern const char D_0046D080[];         // "fire%d.tex"
+
+#ifdef NONMATCHING
+// Draft, 50/123 aligned, 0x1c8 vs 0x1ec: retail keeps each sprite's offset (0, 0, 8) in memory and reads its x back through a
+// pointer (`lwc1 $f0,0(a1)`) while the y and z of the position are added directly, with the 0x100 frame that implies (ours folds
+// the zeros away); what does that is not found (an inlined helper taking the offset by pointer?). The `short f54` of FireEffect is
+// read signed (`lh`).
+// A flickering flame: two sprites, an orange one on top of a glowing yellow halo; both fade out over the last 32 frames.
+void FireEffect::msg_draw()
+{
+    char name[32];
+    sprintf(name, D_0046D080, f56);
+    ResourceMap map((char *)D_00485098, name);
+    _texture *tex = (_texture *)map.get();
+    int alpha = 128;
+    if (f50 != 0 && f50 < 32)
+        alpha -= (32 - f50) * 4;
+    int halo = 48;
+    Point3 *p = &pos;
+    Point3 up;
+    up.x = 0;
+    up.y = 0;
+    up.z = 8.0f;
+    Point3 at;
+    at.x = p->x + up.x;
+    at.y = p->y;
+    at.z = p->z + up.z;
+    P_FaceSprite(at, 5.0f, f54 + isin(frameNm << 10) * 250.0f, 0x8B, 0x64, 0x6A, alpha, tex, 0x2000, 3);
+    Point3 up2;
+    up2.x = 0;
+    up2.y = 0;
+    up2.z = 8.0f;
+    Point3 at2;
+    at2.x = p->x + up2.x;
+    at2.y = p->y;
+    at2.z = p->z + up2.z;
+    if (alpha < halo)
+        halo = alpha;
+    P_FaceSprite(at2, 10.0f, (f54 + 5000) + isin(frameNm << 10) * 250.0f, 0xFF, 0x96, 0, halo, haloTexture2, 0, 2);
+}
+#endif
+
 struct fxBallLightningState;
 
 // What is left of the ball lightning effect: only a big local buffer.
