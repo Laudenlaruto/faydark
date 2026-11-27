@@ -2,7 +2,21 @@
 #include "creature.h"
 #include "gameobject.h"
 
+#include "particle.h"
+
 void fxUpdateDust(int, int, int, int, int, int, int, int);
+
+extern const float D_00480B1C;          // the dust particle's first float parameter
+
+#ifdef NONMATCHING
+// Draft, same size (0x80), 15/32 aligned: the calls' arguments are right, only the order of the register shuffle before the call
+// differs (retail copies a0 to t4 first and goes through v0/v1; ours picks other temporaries). A 2-minute permuter run reached 475.
+// Sets the colours and fading of the dust particle that the fire and ice effects throw (8 colour values).
+void fxUpdateDust(int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1)
+{
+    P_UpdateParticleType(&fxDust, r0, g0, b0, a0, r1, g1, b1, a1, D_00480B1C, 9.5f, -5.0f, 2, 0, 2, 0);
+}
+#endif
 
 void fxClear()
 {
