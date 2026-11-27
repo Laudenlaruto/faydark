@@ -1038,15 +1038,17 @@ void doHelpfulMessage(int p, int who, screenStruct *s, int mode, int showHint, i
 #endif
 
 #ifdef NONMATCHING
-// Draft, 249/264 aligned, same size: retail stores f40 first and f3C after the four int stores (both `swc1` of one `mtc1 zero`,
-// which a named float or `a = b = 0.0f` gives and two plain `= 0.0f` do not: they are `sw zero`), f34 last in the call's delay
-// slot; ours (f40 written last in the source) schedules f34 and f3C right after f40, before the int stores. The alive-player test multiplies the player index with `mult` + `mflo` where retail
-// has the three-operand `mult`.
+// Draft, 261/264 aligned (251 identical), same size: the store order of the move to another player's screen is the one a
+// permuter run found (f40 and f3C are both `swc1` of one `mtc1 zero`, which a named float gives and two plain `= 0.0f` do not).
+// What is left: the epilogue of the `case 3: return` is placed before the displayItems tail in retail (`ld s0` / `b`), the
+// delay slots of the two displayItems/doHelpfulMessage calls differ, and the alive-player test multiplies the player index
+// with `mult` + `mflo` where retail has the three-operand `mult`.
 // Runs one player's shop screen, as shopDraw draws it. While both players are on the menu (or alone) the shop is closed
 // by the accept button; a player on the menu who presses accept on a button of another player's screen moves to that player's
 // screen (shopUnpackToGrid); otherwise the choice is cleared, and when the other player is alive a hint tells to press accept.
 void shopRun(int p)
 {
+    int i;
     shopActiveFrame = frameNm;
     screenStruct *s = (screenStruct *)&shop[p];
     int who = s->f34;
@@ -1077,20 +1079,20 @@ void shopRun(int p)
             if (shop[0].f34 != button && shop[1].f34 != button && button >= 0 && shop[p].f34 != button) {
                 s->f4C = 3;
                 float still = 0.0f;
-                s->f3C = still;
-                s->f24 = 0;
                 s->f28 = 0;
                 s->f18 = 0;
                 s->f1C = 0;
-                s->f40 = still;
+                s->f3C = still;
                 s->f14 = 0;
                 s->f34 = button;
+                s->f40 = still;
+                s->f24 = 0;
                 shopUnpackToGrid(button, p, 1);
             }
         } else {
             shop[p].f34 = -1;
             int alive = 0;
-            for (int i = 0; i < nmPlayers; i++) {
+            for (i = 0; i < nmPlayers; i++) {
                 int other = shop[p ^ 1].f34;
                 if (other >= 0 && player[other].hp > 0.0f) {
                     if (i != other && localNmPlayersAlive >= 2)

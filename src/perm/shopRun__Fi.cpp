@@ -1,5 +1,4 @@
-// 249/264, same size: retail stores f40 first, f3C after the four int stores, f34 last (in the call's delay slot);
-// the alive-player test also multiplies with the three-operand mult.
+// Retail stores f40 first and f3C after the four int stores; f34 last in the call's delay slot. Try the orders of the stores.
 void shopRun(int p)
 {
     shopActiveFrame = frameNm;
@@ -40,8 +39,8 @@ void shopRun(int p)
                 s->f1C = 0;
                 s->f40 = still;
                 s->f14 = 0;
-                s->f34 = button;
                 )
+                s->f34 = button;
                 shopUnpackToGrid(button, p, 1);
             }
         } else {

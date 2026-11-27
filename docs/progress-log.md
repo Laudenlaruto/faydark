@@ -2,7 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-11-27 (00:40 run): Player, ShopDaemon, playSoundForDlg, drawCharacterCallBack: 1 match, 3 new drafts
+## 2026-11-27 (00:40 run): Player, ShopDaemon, playSoundForDlg, drawCharacterCallBack: 3 matches, 3 new drafts
+- **Also matched, by plain/hinted permuter runs:** `cacheEquipment` (Player; `tools/permute.py` now parses player.cpp: 1 minute,
+  `minimize_perm.py` clean: `int start = e[0].offset << 11;` used in the second cdLoadAsync and the model offset) and
+  `gameResetGameState` (store order, 43k iterations of the `PERM_LINESWAP` hint over all twelve stores, clean). `cacheEquipment`
+  had to go to the END of player.cpp: placed where the draft was, it changed `playerNewQuickSpellToggle`, `playerEvadeHandler`
+  and `castNewStyle` (matched by luck); `tools/fragile.py` reports it layout-independent there. Total: 3824 functions.
+  Lesson: run the permuter (2 minutes) on every same-size near miss before hand-tuning, and a `PERM_LINESWAP` hint over a
+  long run of independent stores; both found what half an hour of hand ordering (`gamePushConfig`, `gameResetGameState`) did not.
 - Start: build matched; all 39 n8n candidates already integrated; the upstream manifest has no entries for these units; no new
   farm results to apply. `tools/match.py player.cpp` showed no draft matching with the new tooling (every NONMATCHING of the unit is
   still the same score); `playerAttackEnemy` stays a free-function draft (a `Player` method declaration breaks `playerPlayRandomIdle`),
