@@ -767,6 +767,7 @@ public:
     float f23C;                     // 0x23C: -0.1 or -0.4, set by initStuff
     float scale;                    // 0x240
     GameObject *clone();
+    void msg_run();
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int who);
     void msg_draw();
@@ -813,6 +814,7 @@ public:
     int f24C;
     PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c);
     GameObject *clone();
+    void msg_run();
 };
 #endif
 

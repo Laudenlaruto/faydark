@@ -706,6 +706,58 @@ void FrostStormIceShard::msg_draw()
     }
 }
 
+extern ParticleDef flyingIcePuffParticle;
+extern ParticleDef iceHitParticle;
+
+#ifdef NONMATCHING
+// Draft, same size, 143/158 aligned: only the allocation of the saved registers differs (retail: s2 = the copy of the direction,
+// s3 = the particle velocity, s4 = &pos, s5 = the particle definition, s6 = the direction being drawn; ours rotates them), the
+// stack layout (velocity at 0x10, copy at 0x20, direction at 0x30) is right.
+
+// A random point of the unit ball (the first one of the random cube that falls inside).
+static inline Point3 randomUnitDirection(GameObject *o)
+{
+    Point3 dir;
+    do {
+        dir.x = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        dir.y = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        dir.z = (int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+    return dir;
+}
+
+// A flying block of ice leaves a trail of puffs for its first 90 frames; once it has hit something (up to three times) it
+// throws 30 ice particles in random directions around it.
+void PhIce::msg_run()
+{
+    Point3 drift;
+    drift.x = body.vel.x * body.invMass;
+    drift.y = body.vel.y * body.invMass;
+    drift.z = body.vel.z * body.invMass;
+    if (f248++ < 90) {
+        if ((eRand() & 7) == 0)
+            P_AddParticle(&flyingIcePuffParticle, &pos, &drift, 0.0f);
+    }
+    if (f230 && f24C < 3) {
+        for (int i = 29; i >= 0; i--) {
+            Point3 vel;
+            Point3 unit = randomUnitDirection(this);
+            float speed = (int)eRand() * 0.0000152587890625f * 20.0f;
+            vel.x = unit.x * speed;
+            vel.y = unit.y * speed;
+            vel.z = unit.z * speed * 0.25;
+            if (vel.z < 0.0f)
+                vel.z = -vel.z;
+            vel.x += drift.x;
+            vel.y += drift.y;
+            P_AddParticle(&iceHitParticle, &pos, &vel, 0.0f);
+        }
+        f24C++;
+    }
+    PhProp::msg_run();
+}
+#endif
+
 extern const char D_0046D080[];         // "fire%d.tex"
 
 #ifdef NONMATCHING
