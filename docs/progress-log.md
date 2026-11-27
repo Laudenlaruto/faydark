@@ -2,6 +2,29 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-27 (00:40 run): Player, ShopDaemon, playSoundForDlg, drawCharacterCallBack: 1 match, 3 new drafts
+- Start: build matched; all 39 n8n candidates already integrated; the upstream manifest has no entries for these units; no new
+  farm results to apply. `tools/match.py player.cpp` showed no draft matching with the new tooling (every NONMATCHING of the unit is
+  still the same score); `playerAttackEnemy` stays a free-function draft (a `Player` method declaration breaks `playerPlayRandomIdle`),
+  so `tools/unit.py` keeps listing it as `todo` and Player stays `wip`.
+- **Matched:** `gamePushConfig` (drawCharacterCallBack). A `PERM_LINESWAP` hint on the two groups of loads (`src/perm/gamePushConfig__Fv.cpp`,
+  2 minutes of `tools/permute.py`) found the order: sfx, music, stereo, blood level, brightness, then field order; `minimize_perm.py`
+  said clean. The earlier note "no order of these statements gives it" was wrong: the hand tries missed this exact permutation.
+  Lesson: for a draft whose only difference is the order of independent global loads/stores, write the hint instead of trying
+  orders by hand. (The hint file could not be deleted from the sandbox; it is harmless.) Hints written for the next farm round:
+  `gameResetGameState` (store order; best 135 after 2 minutes) and `gameInit` (control-style blocks and last option stores).
+- **New drafts:** `loadPlayerLumps` 226/263 identical, same size (left: retail walks one per-player pointer based at player + 0x50
+  where ours walks from player + 0; the hair/beard blocks index `player[i]` and the rest uses the pointer; scoped loop variables and
+  `if/else` instead of `?:` in the first loop were needed), `gameMaybeSaveConfig` 132/298 aligned, same size (structure matches;
+  registers and the induction base of the button loops differ), `runDialog` 343/377 (playSoundForDlg; kept under `#if 0` because it
+  needs `int Camera::AdvanceDialogSwoop(int, float *)` declared in net.h and that method makes `playerNewQuickSpellToggle` and
+  `hudAssignSpellBookSpell` mismatch, 140 bytes; the swoop-in loop has to be a `goto` or GCC hoists the constants into saved
+  registers). `debugrecall.h` now declares `int gameMaybeSaveConfig(int, int)` (returns the number of changed options).
+- `commaString` (ShopDaemon): now a plain function draft, 30/52; GCC turns the comma loop into a down-counter where retail counts up;
+  `msgShopBuy` still needs `xori x,0` before the movn (bool return of `compareToItem`; `?:` form tried, no change).
+- Queue: Player and playSoundForDlg stay `wip` (a todo function each that is drafted outside the unit tool's view), ShopDaemon
+  `partial`, drawCharacterCallBack `wip`.
+
 ## 2026-11-26 (20:28 run): Player, inventoryLoad, ShopDaemon, hudMsgCallback, runFrontEnd, drawCharacterCallBack: 1 match, 14 drafts
 - Start: build matched; all 39 n8n candidates already integrated; no upstream manifest entries for these units; the permuter farm's
   `improved-clean` results for Player (`cacheEquipment`, `doSlamEffect`, `preCacheArmor`, `playerRecomputeAbilityModifiers`) are
