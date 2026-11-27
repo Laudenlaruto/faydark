@@ -7,6 +7,11 @@ Newest first. One entry per working session / scheduled run.
   `int g` for the saved-register order; the second `frameNm * 128`), the three `GutChunk` constructors (the first passes a literal
   `1.0f` to PhProp and ignores its `scale`), plus drafts `FlyingText::msg_draw` (73/122) and `Shooter::Shooter` (44/51: retail keeps
   a dead store GCC drops). `tools/unit.py main/GutChunk`: 37 of 91 matched, 9 drafts. Total 3859 functions, 24.352%.
+- Last part: `WaterSpout::WaterSpout` (`icos((short)h) * 18.4`: the double multiply is soft-float, the first call sign-extends the
+  argument) and `MissileTrap::MissileTrap`, which the permuter solved in 2 minutes (`tools/minimize_perm.py`: clean; `flags |= 9`
+  goes after the two field stores). Draft `fxGetWeaponMotion` (45/85: retail keeps three Point3 temporaries in memory) with
+  `src/main/fx.h` (`fxWeaponState`, first field at 0x24). 2-minute permuter runs on `RecallEffect`, `FlyingText` and `Shooter`
+  constructors found nothing. Hints for the farm: none written. `tools/unit.py main/GutChunk`: 39 of 91 matched. Total 3861 functions.
 - Start: build matched; all 38 n8n candidates were already integrated; no farm result needed applying; the Player unit has
   nothing left but `playerAttackEnemy` (a free-function draft) and drawCharacterCallBack/playSoundForDlg only nonmatching drafts,
   so the run went on with the next queue unit, **main/GutChunk** (`wip`; Player and playSoundForDlg stay `wip` because
