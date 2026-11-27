@@ -247,6 +247,59 @@ void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationSta
     }
 }
 
+extern const char D_0046CFB0[];         // "cylinder.vif"
+extern const char D_0046CFC0[];         // "cylinder.tex"
+extern float D_004807DC;                // 1 / 10: the fade-in of the cylinder's ambient light
+extern float D_004807E0;
+extern float D_004807E4;                // the size of the first and second cylinder
+extern float D_004807E8;                // the size of the third
+_drawRecord *modelDrawEffect(_modelHeader *m, _texture *t, int a, Matrix34 *mat, float f, AnimationState *st, unsigned long flags);
+void matMakeTrans(Matrix34 *m, Point3 at);
+void matRot(Matrix34 *m, int axis, short angle);
+void matScale(Matrix34 *m, float x, float y, float z);
+
+// Three copies of the cylinder model, the first two turning one way and back and the third faster, with an ambient light
+// of the cylinder's colour that fades in over its first frames and out over its last ones.
+void GlowingCylinder::msg_draw()
+{
+    short color[4];
+    float fade = 1.0f;
+    int n = f4C;
+    if (n >= 61) {
+        fade = (70.0f - n) * D_004807DC;
+        color[0] = (int)(f50 * fade);
+        color[1] = (int)(f52 * fade);
+        color[2] = (int)(f54 * fade);
+    } else if (n < 10) {
+        fade = n * D_004807E0;
+        color[0] = (int)(f50 * fade);
+        color[1] = (int)(f52 * fade);
+        color[2] = (int)(f54 * fade);
+    } else {
+        color[0] = f50;
+        color[1] = f52;
+        color[2] = f54;
+    }
+    color[3] = 0;
+    lightSetAmbientColor(color);
+    Matrix34 mat;
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, frameNm * 128);
+    matScale(&mat, D_004807E4, D_004807E4, fade + 1.0f);
+    _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CFB0);
+    _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046CFC0);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, -frameNm * 145);
+    matScale(&mat, 1.0f, 1.0f, fade + 1.0f);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    matMakeTrans(&mat, pos);
+    matRot(&mat, 2, frameNm * 630 / 4);
+    matScale(&mat, D_004807E8, D_004807E8, fade + 1.0f);
+    modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
+    lightResetOptionalParams();
+}
+
 extern float D_004807EC;                // 1 / 35: the trail colours fade over the last 35 frames
 void P_SetTrailColor(int id, int r, int g, int b, int a);
 

@@ -275,13 +275,14 @@ public:
 class GlowingCylinder : public GameObject {
 public:
     int f4C;
-    unsigned short f50;
-    unsigned short f52;
-    unsigned short f54;
+    short f50;
+    short f52;
+    short f54;
     int f58;
     int f5C;
     GlowingCylinder(Point3 pos, int a, int b, int c, int d);
     GameObject *clone();
+    void msg_draw();
     void msg_run();
 };
 

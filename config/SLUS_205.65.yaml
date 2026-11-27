@@ -717,8 +717,8 @@ segments:
       - [0x0D3CA0, cpp, decomp/script_408]  # decompiled, see config/decompiled.txt
       - [0x0D3E48, asm, main/scriptSetScript]  # 1 funcs
       - [0x0D3E88, cpp, decomp/script_409]  # decompiled, see config/decompiled.txt
-      - [0x0D4088, asm, main/DummyDamager]  # 9 funcs
-      - [0x0D8F50, cpp, decomp/gutchunk_410]  # decompiled, see config/decompiled.txt
+      - [0x0D4088, asm, main/DummyDamager]  # 8 funcs
+      - [0x0D8C08, cpp, decomp/gutchunk_410]  # decompiled, see config/decompiled.txt
       - [0x0D9120, asm, main/Fire]  # 14 funcs
       - [0x0DECF0, cpp, decomp/gutchunk_411]  # decompiled, see config/decompiled.txt
       - [0x0DEDF8, asm, main/GutChunk]  # 23 funcs
