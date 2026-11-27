@@ -759,11 +759,16 @@ public:
            float sc);
     PhProp(Point3 at, char *lump, char *model, char *texture, long drawFlags, int c, item::description *d, float sc);
     PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, int c, item::description *d, float sc);
+    PhProp(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture, long drawFlags,
+           int c, item::description *d, float sc);
 };
 
 class GutChunk : public PhProp {
 public:
     GutChunk(Point3 pos, int kind, int count, float scale);
+    GutChunk(Point3 at, char *lump, char *model, char *texture, long drawFlags, int c, int kind, float scale);
+    GutChunk(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture,
+             long drawFlags, int c, int kind, float scale);
     int f248;
     float f24C;
     Point3 f250;

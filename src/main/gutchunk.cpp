@@ -349,6 +349,39 @@ void FlyingText::msg_draw()
 }
 #endif
 
+extern char *fxResourceMap[28];         // the names of the resources of the effects (the lump first)
+
+// A gut chunk of the effects lump: the texture depends on bit 1 of its kind.
+GutChunk::GutChunk(Point3 at, int drawFlags, int kind, float scale)
+    : PhProp(at, fxResourceMap[0], fxResourceMap[20], fxResourceMap[kind & 2 ? 24 : 22], drawFlags, 0xA41, 0, 1.0f)
+{
+    f248 = kind;
+    f250 = pos;
+    f25C = 2;
+    f260 = 0;
+}
+
+// A chunk of gore or ice from a model of the given lump: it remembers where it started.
+GutChunk::GutChunk(Point3 at, char *lump, char *model, char *texture, long drawFlags, int c, int kind, float scale)
+    : PhProp(at, lump, model, texture, drawFlags, c, 0, scale)
+{
+    f248 = kind;
+    f250 = pos;
+    f25C = 2;
+    f260 = 0;
+}
+
+// The same for a model that is shown with an animation state.
+GutChunk::GutChunk(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture,
+                   long drawFlags, int c, int kind, float scale)
+    : PhProp(at, h, model, anim, lump, name, texture, drawFlags, c, 0, scale)
+{
+    f248 = kind;
+    f250 = pos;
+    f25C = 2;
+    f260 = 0;
+}
+
 extern float D_004807EC;                // 1 / 35: the trail colours fade over the last 35 frames
 void P_SetTrailColor(int id, int r, int g, int b, int a);
 
