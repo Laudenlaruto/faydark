@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-27 (15:10 run): Player closed (partial), GutChunk: 5 matches, 3 drafts
+- Start: build matched; all 38 n8n candidates were already integrated; no farm result to apply.
+- **Player** (now `partial`): `playerAttackEnemy` is a real `Player` method now (declared last in the class: that position keeps
+  `playerPlayRandomIdle` matching) and the draft went from 209/431 to 393/431 aligned, same size. What fixed the layout: the ray
+  is `worldHitscan(world, pos + Point3(0, 0, 36.0f), enemy->pos - pos, 1.0f, 0)` (vec.h operators; their temporaries are the
+  three 16-byte slots retail has), `&player[slot]` is taken before the first test, `range[2]` is declared first (lowest slot),
+  and the weapon effect state is `player[slot].weaponEffect[hand]` (new `PlayerGold::WeaponEffect` at 0x5C20, 0x40 bytes).
+  Open: the enemy/kind register swap (s3/s4; writing `kind |= 0x80000` directly fixes it but is 2 instructions longer) and
+  the `blocked` flag (retail has an extra `sltu` after the xori of `typeid != `). `src/perm/playerAttackEnemy__...cpp` hints
+  the farm. rasolve timed out (300 s).
+- **GutChunk matched:** `fxRunBallLightning` (an unused `char scratch[0x320]` is the whole function: the Point3 argument is
+  copied by the callee), `FrostStormIceShard` constructor and `msg_draw` (the local `Matrix34` declared before the `short[4]`
+  ambient colour gives the frame; the `{7, 7, 0x2B, 0x80}` array is retail's D_00485100), `poisonGasSpell` and `DummyDamager`
+  constructors. `FrostStormIceShard`, `PhIce::msg_run`, `LightEffect::msg_run`, `FireEffect::msg_draw`, `poisonGasSpell`,
+  `DummyDamager` declarations are in gameobject.h.
+- **GutChunk drafts:** `PhIce::msg_run` 143/158 (same size; the stack layout is right, only the saved-register order differs:
+  `vel`, `unit`, `dir` declared in that order give the slots 0x10/0x20/0x30), `LightEffect::msg_run` 46/120 (retail clamps in two
+  branches and copies the position as a 12-byte Point3), `FireEffect::msg_draw` 50/123 (retail keeps the (0, 0, 8) offset in
+  memory and reads its x back through a pointer). `FireEffect::f54` is `short` (retail reads it with `lh`).
+- Not done: `playSoundForDlg::runDialog` stays `#if 0` (needs `Camera::AdvanceDialogSwoop`, which changes two matched functions);
+  `LooseFire::msg_collision`/`DummyDamager::msg_collision` need the inlined attack-effect slot code of gameAttackResolver (a
+  4-slot array of `{short id, a, b}` with an `-1` sentinel and two bytes at 0x20); `fxWaterSplash` inlines the random number
+  generator with its global state (`eRandState`).
+- Total 3867 functions matched, 24.397%.
+
 ## 2026-11-27 (05:50 run): GutChunk unit started: 26 matches, 9 drafts; 4 luck-matched functions isolated
 - Later in the run (after the list below): `GlowingCylinder::msg_run` and `::msg_draw` (the first needed `int b` computed before
   `int g` for the saved-register order; the second `frameNm * 128`), the three `GutChunk` constructors (the first passes a literal
