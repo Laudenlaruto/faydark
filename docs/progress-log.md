@@ -2,6 +2,29 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-27 (23:40 run): playSoundForDlg/GutChunk: 1 match, 4 drafts moved
+- Start: build matched; the 38 n8n candidates were all integrated already; no exact farm result to apply (the `clean` results of
+  `__15GlowingCylinderG6Point3iiii` (an uninitialised float) and `initAnimation` (`slot = anim_007D0DC8` dummy) are fake/UB: not applied).
+- **Matched: `FlyingText::FlyingText`** (the last select is `if (f8C == 1) f96 = 180; else f96 = 30;`: the `?:` and the other
+  `if` order gave another register and a plain branch instead of retail's branch-likely).
+- **Float literals break the image check in playsoundfordlg.cpp:** `runAnimation` and `initAnimation` are exact in tools/match.py
+  (`initAnimation` after dropping the `DlgAnim *slot` local: retail indexes `anim_007D0DC8[animUseBuffer]` again for each use and
+  keeps one base register), but listing either makes `ninja` fail ("atanhi sits at 0x47caf0 instead of 0x47da18, bitoff is 3880
+  bytes shorter", 0 differing bytes). Writing the pool entries as `extern float D_...` passes the image check but loads the
+  constants earlier (initAnimation 68/73, runAnimation 71/76). Both stay NONMATCHING; cause unknown (the pools of the unit's
+  functions are placed at 0x48069C..0x4806C0, next to D_004806C4/C8 that drawDialog/runDialog use as externs).
+- `drawDialog` 343 -> 359/362 aligned with the farm's change (the fade goes through the function's `int i`, no float `fade`);
+  what is left is `max(1, d)` of the name fade (retail compares against a register holding 1: `slt`, not `slti`).
+- `GlowingCylinder::GlowingCylinder` 82 -> 84/88: D_00480B18 is the literal `0.4f` (the `$f20` load now sits before the base
+  constructor call, as retail has it); only the saved registers of `b`/`d` are swapped. `startPacket` stays 169/180 aligned
+  (retail stores `curDlgStart` first and `dlgPos`/`curDlg` last).
+- New GutChunk drafts: `fxRunCreatureIce` (retail inlines `IceChunk::IceChunk`: writing `inline` on its definition gives that
+  shape, but the listed out-of-line constructor then disappears; draft uses the call), `LightEffect::LightEffect` 148/158
+  aligned (floats: colour r,g,b,a, targets r2..a2, radius, radius2, sort key, seconds; `Light *l = &light` and
+  `ListHead *owners = &f88` pointers give retail's early address computation; hint in src/perm).
+- `src/perm/__10FlyingTextG6Point3PciiiiPUs.cpp` is obsolete now (the function matches); this run's tooling can't delete files.
+- Total 3869 functions listed (24.429%).
+
 ## 2026-11-27 (15:10 run): Player closed (partial), GutChunk: 5 matches, 3 drafts
 - Start: build matched; all 38 n8n candidates were already integrated; no farm result to apply.
 - **Player** (now `partial`): `playerAttackEnemy` is a real `Player` method now (declared last in the class: that position keeps
