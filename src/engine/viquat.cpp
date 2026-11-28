@@ -59,6 +59,46 @@ void VIQuat::ConvertFrom(const VIVect3 &hpr)
     w = ca * cb * cc + sa * sb * sc;
 }
 
+#ifdef NONMATCHING
+// Draft, 32/119 identical, 0x1dc vs 0x1ec: the structure is retail's (both signs, the nearly-parallel fallback, the same calls) but
+// retail builds the 1e-4 limit with `lui/ori/mtc1` (0x38D1B717) inside each branch, while ours loads it from the literal pool
+// (`lwc1 ..(gp)`) once; the rest follows from that.
+// Spherical interpolation from a (t = 0) to b (t = 1), taking the short way round (a negative dot product flips b); nearly equal
+// quaternions are interpolated linearly.
+void VIQuat::Slerp(const VIQuat &a, const VIQuat &b, float t)
+{
+    float cosom = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+    float k0;
+    float k1;
+    if (cosom > 0.0f) {
+        if (1.0f - cosom > 0.0001f) {
+            float omega = acosf(cosom);
+            float s = 1.0f / sinf(omega);
+            k0 = sinf((1.0f - t) * omega) * s;
+            k1 = sinf(t * omega) * s;
+        } else {
+            k0 = 1.0f - t;
+            k1 = t;
+        }
+    } else {
+        cosom = -cosom;
+        if (1.0f - cosom > 0.0001f) {
+            float omega = acosf(cosom);
+            float s = 1.0f / sinf(omega);
+            k0 = sinf((1.0f - t) * omega) * s;
+            k1 = -(sinf(t * omega) * s);
+        } else {
+            k0 = 1.0f - t;
+            k1 = -t;
+        }
+    }
+    x = a.x * k0 + b.x * k1;
+    y = a.y * k0 + b.y * k1;
+    z = a.z * k0 + b.z * k1;
+    w = a.w * k0 + b.w * k1;
+}
+#endif
+
 // The product a * b.
 void VIQuat::Mul(const VIQuat &a, const VIQuat &b)
 {

@@ -10,6 +10,7 @@ extern "C" {
 float sqrtf(float);
 float sinf(float);
 float cosf(float);
+float acosf(float);
 float atan2f(float, float);
 }
 
@@ -249,6 +250,7 @@ public:
     void Mul(const VIQuat &a, const VIQuat &b);
     VIQuat operator*(const VIQuat &o) const;
     void ConvertFrom(const VIVect3 &hpr);
+    void Slerp(const VIQuat &a, const VIQuat &b, float t);
     void RotateX(float angle);
     void RotateY(float angle);
     void RotateZ(float angle);

@@ -40,8 +40,9 @@ Newest first. One entry per working session / scheduled run.
   longer; naming the fields `f3C0`/`f3C4`/`f3C8`/`f3CC` like Gnome's, which are identifiers the compiler already knows, kept it exact.
   Reusing identifier names that already exist in the headers is the cheapest way to avoid the fragile-function breakage. Open: `Demon::initAttackVariant` and `LavaMonster::msg_load`: both call vtable slot 0x60 of
   `skills[13]` (`SkillHead` in player.h and `Skill` in skill.h do not declare it; skill.h cannot be included with creature.h).
-- **Matched (unit srs/VIQuat, new src/engine/viquat.cpp): `Conjugate`, `InvertUnit`, `Invert`, `Normalize`, `RotateX/Y/Z`, `Mul`**
-  (8 of 13). `Invert` returns `Normalize()`'s int (1, or 0 for the zero quaternion), which is what makes retail tail-call it;
+- **Matched (unit srs/VIQuat, new src/engine/viquat.cpp): `Conjugate`, `InvertUnit`, `Invert`, `Normalize`, `RotateX/Y/Z`, `Mul`,
+  `ConvertFrom`** (9 of 13; `ConvertFrom` needs the angles read through `hpr[0..2]` and `y = -ca*sb*sc + sa*cb*cc`).
+  `Slerp` is a draft with the right structure: retail builds the 1e-4 limit with `lui/ori/mtc1`, ours loads it from the pool. `Invert` returns `Normalize()`'s int (1, or 0 for the zero quaternion), which is what makes retail tail-call it;
   `Normalize` needs the `if (len2 != 0) {...; return 1;} return 0;` shape and the stores in x, y, z, w order (the scheduler rotates
   them); `RotateX` stores x before y and z. Open: `operator*` (draft: retail keeps all sixteen products live and has no zero
   stores for the result; the default constructor's zeroing makes ours longer), `ConvertTo` (VU0 `vsub` of VIMatrix44's
