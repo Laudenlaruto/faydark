@@ -46,6 +46,41 @@ int Demon::isEnemy(GameObject *other)
     return r;
 }
 
+void objectAddToSlowRunList(GameObject *o);
+
+// A demon: radius 20, 0.8 turn speed, half of them with a random attack variant 1..4, a creature of 1.4 / 1.2 / 1 / 1 / 1; its
+// animation events (the sounds and effects of its attacks) are set for five of its animations.
+Demon::Demon(Point3 pos, short h, char **tags) : Creature(pos, h, demonResourceMap, 10.0f, tags)
+{
+    turnSpeed = 0.8f;
+    radius = 20.0f;
+    f58[1] = -0.25f;
+    createdFrame = frameNm;
+    flags64 |= 0x8001LL << 18;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    f3C4 = 0;
+    f58[0] = 1.0f;
+    if ((int)eRand() * 0.0000152587890625f < 0.5f)
+        fD0 = (GameObject *)((eRand() & 3) + 1);
+    initAttackVariant();
+    speedScale = 1.0f;
+    attackVariant = 17;
+    setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.3f, 1, 0.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 1, 0.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(14, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(15, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
                                float scale);
 void *blockAlloc(int size);
