@@ -1,5 +1,6 @@
 // Unit main/Demon.
 #include "creature.h"
+#include "gameobject.h"
 #include "demon.h"
 #include "soul.h"
 
@@ -43,4 +44,24 @@ int Demon::isEnemy(GameObject *other)
     if (!r && other && typeid(*other) == typeid(Soul) && !(other->flags & 8))
         r = 3;
     return r;
+}
+
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+void *blockAlloc(int size);
+
+// The demon lets go of its weapon: the attachment model of its attack variant falls from where it was held, as a physical
+// prop (and the demon is then drawn without it).
+void Demon::dropWeapon()
+{
+    if (attackVariant) {
+        Point3 held = pos;
+        Point3 dir;
+        modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4001, &animation, 0, &held, &dir, 1.0f);
+        PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+        if (prop)
+            new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[attackVariant].id,
+                              (char *)resources[attackVariant + 1].id, 1, 0x4001, 0, 1.0f);
+    }
+    attackVariant = 0;
 }
