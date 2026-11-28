@@ -3,6 +3,7 @@
 #include "gameobject.h"
 #include "demon.h"
 #include "soul.h"
+#include "player.h"
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -100,3 +101,43 @@ void Demon::dropWeapon()
     }
     attackVariant = 0;
 }
+
+#ifdef NONMATCHING
+// Draft, same size (0x180), 66/93 aligned (the permuter reached nothing better). Needs `virtual int getPower(int rank, int
+// difficulty)` at vtable offset 0x60 in SkillHead (player.h, after vfn7..vfn10 for 0x40-0x58); adding those virtuals changes
+// gameInitSkillRamps by one byte, so declare them together with a fix for that function. Retail keeps &attack in s3 and the constant
+// 0x15 in s2 for the attribute search, which walks two pointers (type, v2) instead of an index; ours indexes.
+// Sets up the attacks that go with the attack variant in fD0: the demon's attack list is cleared, then variant 1 gets an
+// attribute of type 0x15 scaled by the difficulty (with some random spread), 2 and 3 glow type 8, 4 glow type 6.
+void Demon::initAttackVariant()
+{
+    for (int i = 3; i >= 0; i--)
+        attack.attributes[i].type = -1;
+    glowType = 0;
+    switch ((int)fD0) {
+    case 1: {
+            int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            int spread = base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f));
+            for (int i = 0; i < 4; i++) {
+                if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x15) {
+                    attack.attributes[i].type = 0x15;
+                    attack.attributes[i].v2 = 0;
+                    attack.attributes[i].value = base;
+                    attack.attributes[i].v1 = spread;
+                    break;
+                }
+            }
+            glowType = 2;
+            break;
+        }
+    case 2:
+    case 3:
+        glowType = 8;
+        break;
+    case 4:
+        glowType = 6;
+        break;
+    }
+}
+#endif
