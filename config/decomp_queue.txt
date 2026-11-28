@@ -58,7 +58,7 @@ partial srs/VIRect                                 13    1316
 partial srs/VIBRect                               13    1836
 partial srs/VILList                                20    1180
 done  srs/VIFrustum                              9    1400
-todo  srs/VIQuat                                 13    2428
+wip   srs/VIQuat                                13    2428
 todo  srs/VIMatrix33                             24    3536
 partial srs/VIMatrix44                             34    7216
 todo  srs/VICollRay                               9    1856

@@ -242,6 +242,10 @@ public:
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
     void ConvertTo(VIVect3 &hpr) const;
+    void Conjugate(const VIQuat &q);
+    void InvertUnit(const VIQuat &q);
+    VIQuat &Invert(const VIQuat &q);
+    VIQuat &Normalize();
 };
 
 // Double-precision vector.

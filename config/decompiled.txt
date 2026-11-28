@@ -3884,3 +3884,6 @@ msg_draw__11LavaMonster                       src/main/lavamonster.cpp
 msg_draw__6Badger                             src/main/badger.cpp
 msg_collision__7CritterP10GameObject          src/main/critter.cpp
 msg_draw__7Critter                            src/main/critter.cpp
+Conjugate__6VIQuatRC6VIQuat                   src/engine/viquat.cpp
+InvertUnit__6VIQuatRC6VIQuat                  src/engine/viquat.cpp
+Invert__6VIQuatRC6VIQuat                      src/engine/viquat.cpp
