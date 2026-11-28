@@ -560,9 +560,10 @@ void runDialog(void)
 #endif
 
 #ifdef NONMATCHING
-// Draft, 269/362 identical (343 aligned), 0x5a4 vs 0x5a8: retail keeps the alpha word in s3 and the highlight colour in s2 (ours
-// the other way round; rasolve finds no allocation-only fix), and the `max(1, d)` of the name fade compiles to `slti` here where
-// retail compares against a register holding 1. Draws the dialog box: the text of the line, then, once all of it is shown, the answers (the chosen
+// Draft, 294/362 identical (359 aligned), 0x5a4 vs 0x5a8: the permuter farm's change (the fade goes through the `int i` instead of
+// a float `fade`) fixed the register numbering of the colours; what is left is the `max(1, d)` of the name fade, which compiles
+// to `slti` here where retail compares against a register holding 1 (also tried: `d > 0 ? d : 1`, `int step = 1; if (d >= step)`).
+// Draws the dialog box: the text of the line, then, once all of it is shown, the answers (the chosen
 // one highlighted, the marker sliding between the lines) or the "Affirmation" prompt, or the "more" prompt, the box texture and
 // the name of the speaker, which fades out letter by letter at the end (and `(player)` on a remote machine).
 void drawDialog(void)
@@ -577,12 +578,12 @@ void drawDialog(void)
         flaredIn = 1;
         coreInterfaceFadeUp(0);
     }
-    float fade;
+    int i;
     if (flaredOut)
-        fade = (1.0f - coreInterfaceFadeUpVal[0]) * 128.0f;
+        i = (1.0f - coreInterfaceFadeUpVal[0]) * 128.0f;
     else
-        fade = coreInterfaceFadeUpVal[0] * 128.0f;
-    unsigned int alpha = (int)fade << 24;
+        i = coreInterfaceFadeUpVal[0] * 128.0f;
+    unsigned int alpha = i << 24;
     unsigned int textColor = alpha | 0x3A5262;
     unsigned int nameColor = alpha | 0x806464;
     unsigned int promptColor = alpha | 0x606060;
