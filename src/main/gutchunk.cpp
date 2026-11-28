@@ -1124,6 +1124,46 @@ void fxRunCreatureIce(_modelHeader *model, AnimationState *anim, Point3 at, shor
 }
 #endif
 
+extern const char D_0046D060[];         // "expl_ice%d.anm"
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void soundPlaySequence(AnimationHeader *anim, Point3 at, float volume);
+
+#ifdef NONMATCHING
+// Draft, 122/174 aligned, 0x2b4 vs 0x2b8 with LooseIceChunk's constructor `inline` (retail inlines it here, like IceChunk's in
+// fxRunCreatureIce; as a plain call it is 0x240 and the listed out-of-line constructor would vanish with `inline`). What is left:
+// retail adds `push` to p in the order z, x, y with p read before push is stored, and numbers the saved registers differently
+// (step s5, index s7, &p s6). The permuter can't parse syncRand().
+// A creature turning to ice: the shatter sound, then `n` ice chunks (of random look) at the points of its model's shadow, stepping
+// through them evenly, pushed sideways by `drift` along its heading when that is not 0.
+void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float n,
+                     float scale, float drift)
+{
+    int count = (int)n;
+    int step = modelGetNmShadowPoints(model) / count;
+    char name[64];
+    sprintf(name, D_0046D060, (unsigned)syncRand() % 3 + 1);
+    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), at, 1.0f);
+    if (step == 0)
+        return;
+    int idx = 0;
+    for (; count > 0; count--) {
+        Point3 p;
+        float f;
+        idx = (idx + step) % modelGetNmShadowPoints(model);
+        modelGetShadowPos(model, anim, at, heading, idx, &p, &f, 0, scale);
+        int look = 2;
+        int r = (unsigned short)((unsigned)syncRand() % 10);
+        if (r)
+            look = r < 3 ? 3 : 4;
+        if (drift != 0.0f) {
+            Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
+            p += push;
+        }
+        new (blockAlloc(sizeof(LooseIceChunk))) LooseIceChunk(p, look);
+    }
+}
+#endif
+
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 
