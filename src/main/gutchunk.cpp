@@ -112,18 +112,14 @@ void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 extern const char D_0046D070[];         // "iceSheetBroken"
 char scriptGetGameState(char *name);
 
-#ifdef NONMATCHING
-// Draft, 84/88 identical, same size: with the trail time as the literal 0.4f (D_00480B18) the f20 load is where retail has it;
-// only the saved registers of b and d are swapped (retail s3 = b, s4 = d; ours s3 = d, s4 = b). Reordering the three short
-// stores moves the swap to c/d or worsens it.
-// A cylinder of light around a point: its two trails start (and are extended) at its position.
-GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0)
-{
+// Matched by the permuter farm (1 changed lines from the draft).
+GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0) {
     f4C = a;
     flags |= 0x4009;
     f50 = b;
     f52 = c;
     f54 = d;
+    flags |= 0x4009;
     objectAddToRunList(this);
     c28 = 0x30;
     f58 = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
@@ -131,7 +127,6 @@ GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameO
     f5C = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
     P_ExtendTrail(f5C, this->pos);
 }
-#endif
 
 extern "C" char *strcpy(char *dst, const char *src);
 void ustrcpy(unsigned short *dst, unsigned short *src);

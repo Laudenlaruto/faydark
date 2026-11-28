@@ -734,8 +734,7 @@ segments:
       - [0x0E56F8, cpp, decomp/stubs4_418]  # decompiled, see config/decompiled.txt
       - [0x0E5700, cpp, decomp/gutchunk_419]  # decompiled, see config/decompiled.txt
       - [0x0E57E8, cpp, decomp/stubs12_420]  # decompiled, see config/decompiled.txt
-      - [0x0E5828, asm, main/GlowingCylinder]  # 1 funcs
-      - [0x0E5988, cpp, decomp/gutchunk_421]  # decompiled, see config/decompiled.txt
+      - [0x0E5828, cpp, decomp/gutchunk_421]  # decompiled, see config/decompiled.txt
       - [0x0E5C78, cpp, decomp/stubs12_422]  # decompiled, see config/decompiled.txt
       - [0x0E5CA8, asm, main/Shooter]  # 1 funcs
       - [0x0E5D80, cpp, decomp/savestubs_423]  # decompiled, see config/decompiled.txt
