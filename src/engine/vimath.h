@@ -248,6 +248,7 @@ public:
     int Normalize();                    // 0 for the zero quaternion, which is left as it is
     void Mul(const VIQuat &a, const VIQuat &b);
     VIQuat operator*(const VIQuat &o) const;
+    void ConvertFrom(const VIVect3 &hpr);
     void RotateX(float angle);
     void RotateY(float angle);
     void RotateZ(float angle);

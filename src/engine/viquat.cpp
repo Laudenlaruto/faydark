@@ -44,6 +44,21 @@ int VIQuat::Normalize()
     return 0;
 }
 
+// The quaternion of the three half angles of `hpr`, combined as sines and cosines.
+void VIQuat::ConvertFrom(const VIVect3 &hpr)
+{
+    float sa = sinf(hpr[0] * 0.5f);
+    float ca = cosf(hpr[0] * 0.5f);
+    float sb = sinf(hpr[1] * 0.5f);
+    float cb = cosf(hpr[1] * 0.5f);
+    float sc = sinf(hpr[2] * 0.5f);
+    float cc = cosf(hpr[2] * 0.5f);
+    x = sa * cb * sc + ca * sb * cc;
+    y = -ca * sb * sc + sa * cb * cc;
+    z = -sa * sb * cc + ca * cb * sc;
+    w = ca * cb * cc + sa * sb * sc;
+}
+
 // The product a * b.
 void VIQuat::Mul(const VIQuat &a, const VIQuat &b)
 {

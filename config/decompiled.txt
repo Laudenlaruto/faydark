@@ -3892,3 +3892,4 @@ RotateX__6VIQuatf                             src/engine/viquat.cpp
 RotateY__6VIQuatf                             src/engine/viquat.cpp
 RotateZ__6VIQuatf                             src/engine/viquat.cpp
 Mul__6VIQuatRC6VIQuatT1                       src/engine/viquat.cpp
+ConvertFrom__6VIQuatRC7VIVect3                src/engine/viquat.cpp
