@@ -28,6 +28,12 @@ Newest first. One entry per working session / scheduled run.
   addresses GCC's CSE hashes). playerEvadeHandler was restored by moving the two externs it uses
   (`weaponToggleButton`, `blockButton`) to the top of player.cpp; renaming a field did nothing. Check with
   `tools/match.py src/main/player.cpp playerEvadeHandler` after every creature.h edit.
+- **Matched (unit main/Demon, new src/main/demon.cpp, demon.h, soul.h): `Demon::msg_draw`, `msg_load`, `isEnemy`,
+  `dropWeapon`, `Demon::Demon`** (`msg_save` moved there from stubs14.cpp). soul.h has only the empty `Soul` class that
+  `typeid` needs (unit main/Soul extends it). The constructor matched once the three float stores were written in the order
+  turn speed, radius, `f58[1]` (the constants are loaded in reverse source order). `Demon` has the inline `item::description`
+  at 0x408 (its constructor is the loop at the start of `Demon::Demon` and of `initAttackVariant`, which is not drafted yet:
+  it calls vtable slot 0x60 of `skills[13]` with `(0, (int)worldDifficulty)`, that slot has no declaration in SkillHead).
 - Queue: playSoundForDlg and GutChunk stay `wip` (todo functions left: runDialog is blocked on `Camera::AdvanceDialogSwoop`,
   GutChunk's remaining todos are all over 800 bytes), CloudGiant is `wip`.
 - Lesson: `Point3 push(icos(h) * d, isin(h) * d, 0.0f); p += push;` (a constructed temporary) keeps the first product in a
