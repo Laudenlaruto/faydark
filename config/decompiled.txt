@@ -3879,3 +3879,4 @@ HUDRunFrame__Fv                               src/main/hudmsgcallback.cpp
 _decodeOrSkipFrame                            src/lib/sce/libmpeg.c
 hudShowCompass__FG6Point3PUs                  src/main/hudmsgcallback.cpp
 __15GlowingCylinderG6Point3iiii               src/main/gutchunk.cpp
+msg_save__11LavaMonsterPc                     src/main/lavamonster.cpp

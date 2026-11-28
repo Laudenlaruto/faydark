@@ -95,8 +95,11 @@ public:
 
 class LavaMonster : public Creature {
 public:
-    char pad3C0[0x420 - sizeof(Creature)];
+    char pad3C0[0x3D0 - sizeof(Creature)];
+    item::description attack;   // 0x3D0: the effects of its attacks
+    char pad418[0x420 - 0x418];
     GameObject *clone();
+    int msg_save(char *buf);
 };
 
 class Skeleton : public Creature {
