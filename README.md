@@ -57,6 +57,7 @@ OK: build/SLUS_205.65.elf matches SLUS_205.65 (0x1e18200 bytes, sha1 9d3925b2...
 - [docs/symbol-map.md](docs/symbol-map.md): what the 14,370 functions are, by subsystem; class hierarchy
 - [docs/asset-formats.md](docs/asset-formats.md): disc file formats, what's decoded
 - [docs/decompiling.md](docs/decompiling.md): compiler, workflow, path to a PC port
+- [docs/matching-notes.md](docs/matching-notes.md): what the runs learned about matching this compiler (search it)
 
 ## Assets
 

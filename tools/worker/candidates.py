@@ -139,7 +139,7 @@ class Repo:
             self.queue += parts
             if unit == cur:
                 self.current = set(parts)
-        notes = (ROOT / "docs" / "decompiling.md").read_text()
+        notes = (ROOT / "docs" / "matching-notes.md").read_text()
         i = notes.find("## Matching notes")
         self.notes = notes[i:i + 6000] if i >= 0 else ""
 

@@ -4,6 +4,7 @@
     tools/unit.py main/Creature      # one unit (as named in config/decomp_queue.txt)
     tools/unit.py                    # the unit to work on: first `wip`, else first `todo`
     tools/unit.py --queue            # every queue label checked against the unit's real state
+    tools/unit.py main/Creature --all   # matched functions listed one by one too (by default: counted per file)
 
 Queue statuses (config/decomp_queue.txt):
   todo     nothing attempted yet
@@ -129,8 +130,10 @@ def main():
         done = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
                 if l.split() and not l.startswith("#")}
         check_queue(files, done, nonmatching_names())
-    if len(sys.argv) > 1:
-        unit = sys.argv[1]
+    show_all = "--all" in sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--all"]
+    if args:
+        unit = args[0]
     else:
         units = list(queue_units())
         unit = next((u for s, u in units if s == "wip"), None) or next((u for s, u in units if s == "todo"), None)
@@ -149,13 +152,20 @@ def main():
     drafts = nonmatching_names()
 
     counts = {"matched": 0, "candidate": 0, "nonmatching": 0, "deferred": 0, "todo": 0}
+    matched_in: dict[str, int] = {}
     print(f"{unit}")
     for fn in sorted(funcs, key=lambda f: f["addr"]):
         status = classify(fn, done, drafts)
         where = (done[fn["name"]] if status == "matched" else
                  str(candidate_file(fn["name"]).relative_to(ROOT)) if status == "candidate" else "")
         counts[status] += 1
+        if status == "matched" and not show_all:  # what's left is what matters; --all lists these too
+            matched_in[where] = matched_in.get(where, 0) + 1
+            continue
         print(f"  {fn['addr']:08X} {fn['size']:6d}  {status:11s} {fn['pretty']}  [{fn['name']}]  {where}")
+    if matched_in:
+        print("  matched (--all lists them): " + ", ".join(f"{n} in {f}" for f, n in
+                                                         sorted(matched_in.items(), key=lambda x: -x[1])))
     print(f"{len(funcs)} functions: {counts['matched']} matched, {counts['candidate']} candidate, "
           f"{counts['nonmatching']} nonmatching, {counts['deferred']} deferred, {counts['todo']} todo")
 
