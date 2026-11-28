@@ -148,6 +148,11 @@ one_run() {
   fi
   rm -f "$CAPPED"
   docker rm -f "$CONTAINER" > /dev/null 2>&1
+  # Token use (2026-11-28): every API call re-reads the whole conversation, which grew to 300-540k tokens with the
+  # 1M window; ~80% of the quota went to those re-reads. The context is compacted at 150k instead (finished
+  # functions leave it), and the session carries only the tools the agent uses (it called nothing else in 30 runs)
+  # and no bundled skills, cron, advisor or workflows: ~26k fixed tokens on every call before.
+  AGENT_TOOLS="Bash,Read,Edit,Write,Grep,Glob,Monitor,TaskStop"
   python3 tools/worker/session_watch.py "$LOG.jsonl" "$CONTAINER" "$CAPPED" &
   WATCH=$!
   echo "== $(date) agent (deadline $DEADLINE UTC)"
@@ -155,9 +160,12 @@ one_run() {
     --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
     -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
     -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
+    -e CLAUDE_CODE_AUTO_COMPACT_WINDOW="${AGENT_COMPACT_WINDOW:-150000}" \
+    -e CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1 -e CLAUDE_CODE_DISABLE_CRON=1 -e CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1 \
+    -e CLAUDE_CODE_DISABLE_WORKFLOWS=1 \
     -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
     claude -p "$(sed "s/{{START}}/$(date -u -d "@$START" +%H:%M)/g; s/{{DEADLINE}}/$DEADLINE/g" tools/worker/agent-prompt.md; [ -n "$NOTE" ] && printf '\n## Leftovers\n%s\n' "$NOTE")" --model "${AGENT_MODEL:-sonnet}" \
-      --settings tools/worker/agent-settings.json --output-format stream-json --verbose \
+      --settings tools/worker/agent-settings.json --tools "$AGENT_TOOLS" --output-format stream-json --verbose \
     | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
   kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"

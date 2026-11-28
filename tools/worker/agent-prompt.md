@@ -9,6 +9,7 @@ File edits are allowed in `src/`, `docs/`, `build/`, `config/decompiled.txt` and
 - Run ONE command per Bash call. Pipes and `;`/`&&` chains are checked part by part, and any part outside the list is refused.
 - If a command is refused, that refusal applies to that command only: rephrase it with allowed commands, or use the Read/Grep/Glob tools. A refusal never means the shell is unavailable, so don't stop the run because of one.
 - Read files with the Read tool and change them with the Edit/Write tools (never shell redirects or `sed -i`).
+- **Keep tool output small**: every line a tool prints stays in your context for the rest of the run, and each later step re-reads it, so large outputs cost the run's quota many times over. `tools/match.py` shows only the differing instructions of a miss (add `--full` for the whole listing only when you need it) and, without a name filter, only the summary of each miss: pass the function's name when you work on one. Search with `grep -n ... | head -40`, `grep -c` or `grep -l` rather than printing every hit; read big files (results.json, logs, the progress log) with Read's `offset`/`limit` or a targeted grep, not whole.
 
 ## 1. Check the starting point
 - Read `README.md`, `docs/decompiling.md` (workflow and matching notes for this compiler) and the newest entries of `docs/progress-log.md`.

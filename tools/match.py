@@ -4,6 +4,10 @@
     tools/match.py src/main/lump.cpp            # every function in the file
     tools/match.py src/main/lump.cpp lumpLoad   # only functions containing "lumpLoad"
     tools/match.py src/main/lump.cpp --cflag=-fwritable-strings   # try a flag (config/cflags.txt decides the build)
+    tools/match.py src/main/lump.cpp lumpLoad --full   # every instruction of the diff, not just the differing parts
+
+A miss shows the differing instructions with 3 lines of context (runs of identical ones are folded); with no
+name filter and several misses, only their summary lines (name one to see its diff).
 
 Compiles exactly like the build (tools/eecc.py: ee-gcc 2.96, the retail flags,
 one object per function; NONMATCHING drafts from a second compile), then links each function
@@ -97,6 +101,31 @@ def aligned(name: str, want: list[str], got: list[str]) -> int:
     return sum(b.size for b in sm.get_matching_blocks())
 
 
+def diff_lines(a: list[str], b: list[str], full: bool, context: int = 3) -> list[str]:
+    """Retail | ours, one instruction per line, `!=` where they differ; unless full, only the differing ones and
+    `context` lines around them, with each run of identical lines left out counted."""
+    n = max(len(a), len(b))
+    rows = [(i, a[i] if i < len(a) else "", b[i] if i < len(b) else "") for i in range(n)]
+    show = [full] * n
+    if not full:
+        for i, x, y in rows:
+            if x != y:
+                for j in range(max(0, i - context), min(n, i + context + 1)):
+                    show[j] = True
+    out, hidden = [], 0
+    for (i, x, y), s in zip(rows, show):
+        if not s:
+            hidden += 1
+            continue
+        if hidden:
+            out.append(f"   ... {hidden} identical")
+            hidden = 0
+        out.append(f"   {i * 4:4x} {'  ' if x == y else '!='} {x:44.44} | {y}")
+    if hidden:
+        out.append(f"   ... {hidden} identical")
+    return out
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -104,7 +133,8 @@ def main():
     json_output = "--json" in sys.argv[2:]
     # --cflag=-fwritable-strings: try a flag on this file (the build's flags stay those of config/cflags.txt)
     extra = [arg.split("=", 1)[1] for arg in sys.argv[2:] if arg.startswith("--cflag=")]
-    only = [arg for arg in sys.argv[2:] if arg != "--json" and not arg.startswith("--cflag=")]
+    full = "--full" in sys.argv[2:]
+    only = [arg for arg in sys.argv[2:] if arg not in ("--json", "--full") and not arg.startswith("--cflag=")]
     OUT.mkdir(parents=True, exist_ok=True)
     outdir = OUT / src.stem
     # Functions outside NONMATCHING blocks come from a compile without -DNONMATCHING, exactly the build's: GCC's
@@ -135,6 +165,7 @@ def main():
 
     total = ok = 0
     results = {}
+    listings = []  # (summary line, diff lines) of the misses
     for name, obj in index.items():
         obj = ROOT / obj if not Path(obj).is_absolute() else Path(obj)
         pretty = name if os.environ.get("FAYDARK_MATCH_MANGLED") else demangle(name).pretty  # mangled names for scripts
@@ -173,13 +204,17 @@ SECTIONS {{
         results[name] = False
         a, b = disasm(ORIG, oaddr, osize), disasm(linked, oaddr, size)
         n_same = sum(1 for x, y in zip(a, b) if x == y)
-        print(f"-- {pretty}: {n_same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}, "
-              f"aligned {aligned(name, a, b)}/{max(len(a), len(b))}")
-        for i in range(max(len(a), len(b))):
-            x = a[i] if i < len(a) else ""
-            y = b[i] if i < len(b) else ""
-            mark = "  " if x == y else "!="
-            print(f"   {i * 4:4x} {mark} {x:44.44} | {y}")
+        summary = (f"-- {pretty}: {n_same}/{len(a)} instructions identical, size {size:#x} vs {osize:#x}, "
+                   f"aligned {aligned(name, a, b)}/{max(len(a), len(b))}")
+        listings.append((summary, diff_lines(a, b, full)))
+    # several misses and no name filter: their summaries only (the diffs would fill an agent's context)
+    brief = not only and not full and len(listings) > 1
+    for summary, lines in listings:
+        print(summary)
+        if not brief:
+            print("\n".join(lines))
+    if brief:
+        print("   (several misses: pass a name filter to see a diff, --full for every instruction)")
     print(f"{ok}/{total} functions match")
     if json_output:
         print("MATCH_JSON " + json.dumps(results, sort_keys=True))
