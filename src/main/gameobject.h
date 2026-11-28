@@ -172,6 +172,7 @@ public:
     LooseFire(Point3 pos, GameObject *owner);
     GameObject *clone();
     void msg_run();
+    void msg_collision(GameObject *other);
 };
 
 // A shard of ice thrown by the Frost Storm: it flies on with `vel` and is gone 120 frames after its creation.

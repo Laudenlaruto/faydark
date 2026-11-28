@@ -22,6 +22,11 @@ Newest first. One entry per working session / scheduled run.
   shape, but the listed out-of-line constructor then disappears; draft uses the call), `LightEffect::LightEffect` 148/158
   aligned (floats: colour r,g,b,a, targets r2..a2, radius, radius2, sort key, seconds; `Light *l = &light` and
   `ListHead *owners = &f88` pointers give retail's early address computation; hint in src/perm).
+- `DummyDamager::msg_collision` (85/117 aligned) and `LooseFire::msg_collision` (97/166) drafted: the "attack-effect slot code"
+  of the earlier notes is an inlined `item::description` (its constructor is already inline in item.h) plus a loop that puts
+  attribute 0x15/0x16 into the first free slot (`type == -1 || type == t`, then value, v1, v2 = 0), called with
+  `&desc` as gameAttackResolver's weapon; the owner is `f4C.first->object`, the enemy test is `Creature::isEnemy` (vtable 0xA0).
+  Open: retail's loops walk two induction pointers (`&attr[n]`, `&attr[n].v2`), ours a base register plus offset.
 - `src/perm/__10FlyingTextG6Point3PciiiiPUs.cpp` is obsolete now (the function matches); this run's tooling can't delete files.
 - Total 3869 functions listed (24.429%).
 

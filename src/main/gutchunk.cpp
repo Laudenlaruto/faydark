@@ -1193,13 +1193,13 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
 #endif
 
 // Puts attribute `type` with `amount` into the first free slot of the description (or the one that already has that type).
-static inline void setAttribute(item::description *d, int type, int amount)
+static inline void setAttribute(item::description *d, int type, int amount, int amount1)
 {
     for (int n = 0; n < 4; n++) {
         if (d->attributes[n].type == -1 || d->attributes[n].type == type) {
             d->attributes[n].type = type;
             d->attributes[n].value = amount;
-            d->attributes[n].v1 = amount;
+            d->attributes[n].v1 = amount1;
             d->attributes[n].v2 = 0;
             break;
         }
@@ -1223,15 +1223,45 @@ void DummyDamager::msg_collision(GameObject *other)
     }
     item::description desc;
     if (f60 & 0x10) {
-        setAttribute(&desc, 0x16, (int)f68);
+        setAttribute(&desc, 0x16, (int)f68, (int)f68);
         f68 = 0;
     } else if (f60 & 8) {
-        setAttribute(&desc, 0x15, (int)f68);
+        setAttribute(&desc, 0x15, (int)f68, (int)f68);
         f68 = 0;
     }
     GameObject *owner = 0;
     if (f4C.first)
         owner = (GameObject *)f4C.first->object;
     gameAttackResolver(other, owner, f68, f68, 1000000, 0, 0, f64, &desc, false);
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 97/166 aligned, 0x2b4 vs 0x280: same structure as DummyDamager::msg_collision (four inline attribute loops, retail's
+// walk two pointers, ours index off a base register, which also costs the extra instructions).
+// Every 20 frames the fire burns what it touches: a player (attribute 0x15 worth 2 or 3 on the two harder difficulties,
+// 1 otherwise) or a creature (worth 8); nothing when the fire's owner is a player and the victim is one too.
+void LooseFire::msg_collision(GameObject *other)
+{
+    if (frameNm % 20 != 0)
+        return;
+    int victimFlags = other->flags;
+    __listNode *node = f4C.first;
+    if (node && (((GameObject *)node->object)->flags & 0x40)) {
+        if (victimFlags & 0x40)
+            return;
+    }
+    item::description desc;
+    if (victimFlags & 0x40) {
+        if (gameDifficulty == 2)
+            setAttribute(&desc, 0x15, 2, 2);
+        else if (gameDifficulty == 3)
+            setAttribute(&desc, 0x15, 3, 3);
+        else
+            setAttribute(&desc, 0x15, 1, 1);
+    } else if (victimFlags & 0x20) {
+        setAttribute(&desc, 0x15, 8, 8);
+    }
+    gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
 }
 #endif
