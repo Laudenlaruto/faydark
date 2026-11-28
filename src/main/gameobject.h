@@ -947,6 +947,7 @@ public:
     int f70;
     DummyDamager(Point3 pos, Point3 vel, int a, int radius, int flags, float f, int c, Creature *owner, short s);
     GameObject *clone();
+    void msg_collision(GameObject *other);
 };
 
 class FallPlatform : public WorldPart {

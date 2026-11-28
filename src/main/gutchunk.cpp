@@ -1191,3 +1191,47 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
     fB8 = flag;
 }
 #endif
+
+// Puts attribute `type` with `amount` into the first free slot of the description (or the one that already has that type).
+static inline void setAttribute(item::description *d, int type, int amount)
+{
+    for (int n = 0; n < 4; n++) {
+        if (d->attributes[n].type == -1 || d->attributes[n].type == type) {
+            d->attributes[n].type = type;
+            d->attributes[n].value = amount;
+            d->attributes[n].v1 = amount;
+            d->attributes[n].v2 = 0;
+            break;
+        }
+    }
+}
+
+#ifdef NONMATCHING
+// Draft, 85/117 aligned, 0x1e8 vs 0x1e4: the logic, the description's constructor (inline) and the call are right; retail's two
+// attribute loops walk two pointers (&attr[n] and &attr[n].v2, `sh t1,0(a0); sh a3,-2(a0); sh a3,-4(a0)`) with the counter, ours
+// index off a base register; with a walking `attribute *` or the loops written out in the function it gets worse (81/116, 80/116).
+// What the damager does to what it touches: a creature is hit only if it is an enemy of the damager's owner; the damage
+// is gameAttackResolver's, with an item description that carries the effect asked for in f60 (bit 4: attribute 0x16, bit 3:
+// 0x15, worth `f68` and used up once).
+void DummyDamager::msg_collision(GameObject *other)
+{
+    if (other->flags & 0x40)
+        return;
+    if (other->flags & 0x20) {
+        if (!((Creature *)other)->isEnemy((GameObject *)f4C.first->object))
+            return;
+    }
+    item::description desc;
+    if (f60 & 0x10) {
+        setAttribute(&desc, 0x16, (int)f68);
+        f68 = 0;
+    } else if (f60 & 8) {
+        setAttribute(&desc, 0x15, (int)f68);
+        f68 = 0;
+    }
+    GameObject *owner = 0;
+    if (f4C.first)
+        owner = (GameObject *)f4C.first->object;
+    gameAttackResolver(other, owner, f68, f68, 1000000, 0, 0, f64, &desc, false);
+}
+#endif
