@@ -57,17 +57,27 @@ public:
 
 class Critter : public Creature {
 public:
-    char pad3C0[0x40C - sizeof(Creature)];
+    char pad3C0[0x3FC - sizeof(Creature)];
+    int f3FC;                   // 0x3FC: frames added to the wake-up time of state 1
+    int f400;                   // 0x400: ... of state 0
+    int f404;                   // 0x404: ... of the animation timer of states 0 and 13
+    int f408;                   // 0x408: the frame at which the animation timer runs out
     _modelHeader *model;        // 0x40C
     _texture *texture;          // 0x410
-    char pad3C4[0x428 - 0x414];
+    AnimationHeader *anim414;   // 0x414: the animation of states 0 and 13
+    char pad418[0x420 - 0x418];
+    AnimationHeader *anim420;   // 0x420: the idle animation (state 12)
+    AnimationHeader *anim424;   // 0x424
     int f3CC;                   // 0x428: set while it may attack what touches it (named like Gnome's field: see LavaMonster)
-    char pad3C8[0x438 - 0x42C];
+    AnimationHeader *anim42C;   // 0x42C
+    AnimationHeader *anim430;   // 0x430
+    int f434;                   // 0x434
     float lift;                 // 0x438: how far above the ground it is drawn (a dying critter rises)
     char pad43C[4];
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_draw();
+    void setState(int newState);
 };
 
 class FemaleDarkElf : public Creature {
