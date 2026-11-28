@@ -95,11 +95,16 @@ public:
 
 class LavaMonster : public Creature {
 public:
-    char pad3C0[0x3D0 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: draws its second model (the lava on its back) while set
+    int f3C4;
+    float f3C8;                 // 0x3C8: how bright it is drawn
+    int f3CC;
     item::description attack;   // 0x3D0: the effects of its attacks
     char pad418[0x420 - 0x418];
     GameObject *clone();
     int msg_save(char *buf);
+    void msg_draw();
+    _texture *getTexture();
 };
 
 class Skeleton : public Creature {
