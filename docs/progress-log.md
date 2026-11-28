@@ -17,6 +17,19 @@ Newest first. One entry per working session / scheduled run.
   `Ice::msg_run` (135/219 with the flag; `Ice::msg_run` is now declared in gameobject.h), `fxRunCreatureFireBurst` (114/222; the
   first two fields of `FxCreatureState` are an index and a float, but naming them in creature.h makes `Creature::msg_poke` 8
   bytes longer, so the draft casts).
+- **Matched (unit main/CloudGiant, new file src/main/cloudgiant.cpp + cloudgiant.h): `CloudGiant::msg_draw`, `msg_load`,
+  `msg_trigger`, `msg_hurt`** (and `msg_save` moved there from stubs14.cpp, which lost its stand-in `CloudGiant` class).
+  `msg_load` needs `buf += n; buf += 4; fD0 = *(GameObject **)(buf - 4)` (retail adds 4 first, then reads at -4);
+  `msg_trigger` copies "CloudGiantKing" with an inline strcpy of a string literal (an `extern D_` array makes it a call).
+  Draft `BoltGoRound::BoltGoRound` (145 insns, 0x234 vs 0x244; the class is in cloudgiant.h), `BoltGoRound::msg_run` and the
+  rest of the unit are not started (msg_run inlines the attack-effect slot loop of DummyDamager).
+- **Fragile functions again:** naming CloudGiant's five methods in creature.h made `compareStatePackets` (gameobject.cpp, now at
+  the end of isolated.cpp) 8 bytes longer and `Player::playerEvadeHandler` compile differently (any new declaration moves the
+  addresses GCC's CSE hashes). playerEvadeHandler was restored by moving the two externs it uses
+  (`weaponToggleButton`, `blockButton`) to the top of player.cpp; renaming a field did nothing. Check with
+  `tools/match.py src/main/player.cpp playerEvadeHandler` after every creature.h edit.
+- Queue: playSoundForDlg and GutChunk stay `wip` (todo functions left: runDialog is blocked on `Camera::AdvanceDialogSwoop`,
+  GutChunk's remaining todos are all over 800 bytes), CloudGiant is `wip`.
 - Lesson: `Point3 push(icos(h) * d, isin(h) * d, 0.0f); p += push;` (a constructed temporary) keeps the first product in a
   callee-saved float register across the `isin` call like retail; assigning the fields one by one spills it.
 
