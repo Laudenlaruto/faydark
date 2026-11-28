@@ -40,10 +40,10 @@ partial main/hudMsgCallback                    51   25552
 partial main/runFrontEnd                          13   10664
 partial main/drawCharacterCallBack              50   26776
 partial main/Trigger                             10    2136
-partial main/playSoundForDlg               21    7824
+wip   main/playSoundForDlg              21    7824
 partial main/scriptGetGameState                   14    1736
 wip   main/GutChunk                              91   76456
-todo  main/CloudGiant                            12   12432
+wip   main/CloudGiant                            12   12432
 todo  main/Demon                                  9    6432
 todo  main/LavaMonster                           14   11952
 done  main/Cat                                 10    2992

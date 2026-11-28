@@ -159,13 +159,6 @@ public:
     int msg_save(char *buf);
 };
 
-class CloudGiant : public Creature {
-public:
-    char pad000[0xD0 - 4];
-    int fD0;                    // 0xD0
-    int msg_save(char *buf);
-};
-
 class Demon : public Creature {
 public:
     char pad000[0xD0 - 4];
@@ -174,15 +167,6 @@ public:
 };
 
 int Ant::msg_save(char *buf)
-{
-    char *start = buf;
-    buf += Creature::msg_save(buf);
-    *(int *)buf = fD0;
-    buf += 4;
-    return buf - start;
-}
-
-int CloudGiant::msg_save(char *buf)
 {
     char *start = buf;
     buf += Creature::msg_save(buf);

@@ -701,7 +701,11 @@ msg_getPokeName__13AutoContainerPUsi          src/main/stubs14.cpp
 msg_save__5ChestPc                            src/main/stubs14.cpp
 msg_save__9AutoChestPc                        src/main/stubs14.cpp
 msg_save__3AntPc                              src/main/stubs14.cpp
-msg_save__10CloudGiantPc                      src/main/stubs14.cpp
+msg_save__10CloudGiantPc                      src/main/cloudgiant.cpp
+msg_draw__10CloudGiant                        src/main/cloudgiant.cpp
+msg_load__10CloudGiantPc                      src/main/cloudgiant.cpp
+msg_hurt__10CloudGiantfP10GameObjecti         src/main/cloudgiant.cpp
+msg_trigger__10CloudGianti                    src/main/cloudgiant.cpp
 msg_save__5DemonPc                            src/main/stubs14.cpp
 msg_save__9DoorSwingPc                        src/main/savestubs.cpp
 msg_save__9SavepointPc                        src/main/savestubs.cpp
@@ -955,7 +959,7 @@ clone__17charAmbient_Light                    src/main/gameobject.cpp
 clone__21charDirectional_Light                src/main/gameobject.cpp
 clone__22charDirectional_LightD               src/main/gameobject.cpp
 clone__13PokeReflector                        src/main/gameobject.cpp
-compareStatePackets__FP11statePacketT0i       src/main/gameobject.cpp
+compareStatePackets__FP11statePacketT0i       src/main/isolated.cpp
 netRegisterMessageHandler__FPFPUci_v          src/main/gameobject.cpp
 netRegisterPacketHandler__FPFPUci_v           src/main/gameobject.cpp
 netDisconnect__Fv                             src/main/gameobject.cpp

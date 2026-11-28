@@ -1012,3 +1012,43 @@ void hudMsgCallback(unsigned char *p, int n)
         break;
     }
 }
+
+// --- compareStatePackets (main/GameObject: it was first in gameobject.cpp, and moved here when naming CloudGiant's methods in
+// creature.h moved the text before it)
+struct statePacket {
+    int active;                 // 0x0
+    int pad04;
+    int frame;                  // 0x8
+};
+struct NetPartnerSync {
+    char pad0000[0x44D7];
+    char f44D7;                 // 0x44D7: state packet mismatch seen
+    char pad44D8[0x44E0 - 0x44D8];
+};
+extern char MC_Debug;
+extern int megatileSeed;
+extern int megatileRot;
+extern unsigned int eRandState;
+extern const char D_004608A0[];         // "Out of sync (seed=%08x:%d)\n"
+void engineSetScreenColor(int r, int g, int b, int a);
+
+void compareStatePackets(statePacket *a, statePacket *b, int idx)
+{
+    if (a->active != 0 && a->frame != b->frame) {
+        if (MC_Debug) {
+            char buf[80];
+            unsigned short wbuf[80];
+            sprintf(buf, D_004608A0, megatileSeed, megatileRot);
+            ustrcpy(wbuf, buf);
+            hudSetInfoMessage(wbuf, 300, -1, 0);
+            eRandState = eRandState * 1664525 + 1013904223;
+            int r = (eRandState >> 16) & 0xff;
+            eRandState = eRandState * 1664525 + 1013904223;
+            int g = (eRandState >> 16) & 0xff;
+            eRandState = eRandState * 1664525 + 1013904223;
+            int bl = (eRandState >> 16) & 0xff;
+            engineSetScreenColor(r, g, bl, 128);
+        }
+        ((NetPartnerSync *)partners)[idx].f44D7 = 1;
+    }
+}

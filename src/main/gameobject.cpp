@@ -10,28 +10,7 @@ extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
 extern const char D_00461E30[];     // "drawObjects"
 
-// First in the file on purpose: GCC's CSE hashes `partners` by the address of its name, so this function compiles
-// differently depending on the text before it (tools/fragile.py), and the clones below keep growing.
-void compareStatePackets(statePacket *a, statePacket *b, int idx)
-{
-    if (a->active != 0 && a->frame != b->frame) {
-        if (MC_Debug) {
-            char buf[80];
-            unsigned short wbuf[80];
-            sprintf(buf, D_004608A0, megatileSeed, megatileRot);
-            ustrcpy(wbuf, buf);
-            hudSetInfoMessage(wbuf, 300, -1, 0);
-            eRandState = eRandState * 1664525 + 1013904223;
-            int r = (eRandState >> 16) & 0xff;
-            eRandState = eRandState * 1664525 + 1013904223;
-            int g = (eRandState >> 16) & 0xff;
-            eRandState = eRandState * 1664525 + 1013904223;
-            int bl = (eRandState >> 16) & 0xff;
-            engineSetScreenColor(r, g, bl, 128);
-        }
-        partners[idx].f44D7 = 1;
-    }
-}
+// compareStatePackets is in isolated.cpp (it depends on the text before it).
 
 GameObject *GameObject::clone() { return new (blockAlloc(sizeof(GameObject))) GameObject(*this); }
 GameObject *Blocker::clone() { return new (blockAlloc(sizeof(Blocker))) Blocker(*this); }

@@ -120,7 +120,7 @@ segments:
       - [0x0293A0, asm, main/Teleporter]  # 1 funcs
       - [0x0298E8, cpp, decomp/gameobject_026]  # decompiled, see config/decompiled.txt
       - [0x029B78, asm, main/PointSourceSound]  # 2 funcs
-      - [0x029F00, cpp, decomp/gameobject_027]  # decompiled, see config/decompiled.txt
+      - [0x029F00, cpp, decomp/isolated_027]  # decompiled, see config/decompiled.txt
       - [0x029FE8, asm, main/netSendPacket]  # 1 funcs
       - [0x02A190, cpp, decomp/gameobject_028]  # decompiled, see config/decompiled.txt
       - [0x02A248, asm, main/runPrediction]  # 1 funcs
@@ -747,9 +747,9 @@ segments:
       - [0x0E6828, cpp, decomp/gutchunk_429]  # decompiled, see config/decompiled.txt
       - [0x0E6B08, cpp, decomp/stubs4_430]  # decompiled, see config/decompiled.txt
       - [0x0E6B10, asm, main/GLOBAL_I_fxResourceMap]  # 1 funcs
-      - [0x0E6B30, asm, main/CloudGiant]  # 7 funcs
-      - [0x0E9A00, cpp, decomp/stubs14_431]  # decompiled, see config/decompiled.txt
-      - [0x0E9A48, asm, main/CloudGiant_2]  # 4 funcs
+      - [0x0E6B30, asm, main/CloudGiant]  # 6 funcs
+      - [0x0E9990, cpp, decomp/cloudgiant_431]  # decompiled, see config/decompiled.txt
+      - [0x0E9BA0, asm, main/GLOBAL_I_cloudgiantResourceMap]  # 1 funcs
       - [0x0E9BC0, asm, main/Demon]  # 6 funcs
       - [0x0EB3B8, cpp, decomp/stubs14_432]  # decompiled, see config/decompiled.txt
       - [0x0EB400, asm, main/Demon_2]  # 2 funcs

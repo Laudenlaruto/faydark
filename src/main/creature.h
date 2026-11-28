@@ -342,6 +342,13 @@ class CloudGiant : public Creature {
 public:
     char pad3C0[0x3D0 - 0x3C0];
     int phase;                  // 0x3D0
+    char pad3D4[4];
+    int showCloud;              // 0x3D8: drawn with its second model (the cloud under it) while set
+    void msg_draw();
+    void msg_trigger(int id);
+    void msg_hurt(float damage, GameObject *from, int kind);
+    int msg_load(char *buf);
+    int msg_save(char *buf);
 };
 class Innoruuk : public Creature {};
 class Minion : public Creature {};

@@ -5,6 +5,8 @@
 #include "pad.h"
 
 extern const float D_00480548;
+extern int weaponToggleButton[4];
+extern int blockButton[4];
 
 extern float lightIntensity[];          // per player: the glow of the spell effect and how fast it changes
 extern float lightInc[];
@@ -927,8 +929,6 @@ void Player::msg_collision(GameObject *other)
     charge->hitSomething(0);
 }
 
-extern int weaponToggleButton[4];
-extern int blockButton[4];
 extern const float D_0048054C;
 extern const float D_00480550;
 
