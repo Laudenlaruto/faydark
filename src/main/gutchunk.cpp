@@ -112,16 +112,13 @@ void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 extern const char D_0046D070[];         // "iceSheetBroken"
 char scriptGetGameState(char *name);
 
-extern float D_00480B18;                // how long the cylinder's two trails live
-
 #ifdef NONMATCHING
-// Draft, 82/88 aligned, same size: retail loads D_00480B18 into $f20 before the call of the GameObject constructor (the load
-// sits in its argument set-up), ours after it; and the arguments b/d of the shorts at 0x50/0x54 swap their saved registers
-// (retail s3 = d, s4 = b).
+// Draft, 84/88 identical, same size: with the trail time as the literal 0.4f (D_00480B18) the f20 load is where retail has it;
+// only the saved registers of b and d are swapped (retail s3 = b, s4 = d; ours s3 = d, s4 = b). Reordering the three short
+// stores moves the swap to c/d or worsens it.
 // A cylinder of light around a point: its two trails start (and are extended) at its position.
 GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameObject(pos, 0, 0)
 {
-    float seconds = D_00480B18;
     f4C = a;
     flags |= 0x4009;
     f50 = b;
@@ -129,9 +126,9 @@ GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameO
     f54 = d;
     objectAddToRunList(this);
     c28 = 0x30;
-    f58 = P_StartTrail(1, 0xF4, seconds, 4, 0x56, 0x7E, 0xFA, 0xC8);
+    f58 = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
     P_ExtendTrail(f58, this->pos);
-    f5C = P_StartTrail(1, 0xF4, seconds, 4, 0x56, 0x7E, 0xFA, 0xC8);
+    f5C = P_StartTrail(1, 0xF4, 0.4f, 4, 0x56, 0x7E, 0xFA, 0xC8);
     P_ExtendTrail(f5C, this->pos);
 }
 #endif
