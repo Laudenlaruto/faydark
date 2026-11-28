@@ -1164,6 +1164,47 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
 }
 #endif
 
+extern ParticleDef splashParticle_0042AE10;
+extern unsigned int eRandState;
+
+// A random point of the unit ball, from the global generator.
+static inline Point3 randomBallPoint()
+{
+    Point3 dir;
+    do {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        dir.x = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        dir.y = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        dir.z = (int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+    return dir;
+}
+
+#ifdef NONMATCHING
+// Draft, same size (0x31c), 174/199 aligned: only the stack slots (retail puts the Point3 temporary of the result at 0x50 and
+// `off` at 0x60, ours the other way round) and the order of the two constants held in registers differ.
+// A splash of 407 droplets at `at`: each one starts at a random point of a disc of radius 19.11 around it and flies with a random
+// velocity (flattened sideways, thrown upwards), its particle parameter shrinking the faster it goes up.
+void fxWaterSplash(Point3 at, float unused)
+{
+    int i = 0;
+    do {
+        Point3 vel = randomBallPoint();
+        Point3 p = randomBallPoint();
+        i++;
+        p.z = 0.0f;
+        Point3 off(p.x * 19.11f, p.y * 19.11f, 0.0f);
+        p = Point3(off.x + at.x, off.y + at.y, at.z);
+        vel.x *= 40.4f;
+        vel.y *= 40.4f;
+        vel.z = (vel.z + 1.2f) * 14.4f;
+        P_AddParticle(&splashParticle_0042AE10, &p, &vel, 1.0f - vel.z * 3.03f * 0.01f);
+    } while (i < 407);
+}
+#endif
+
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 
