@@ -3883,3 +3883,4 @@ msg_save__11LavaMonsterPc                     src/main/lavamonster.cpp
 msg_draw__11LavaMonster                       src/main/lavamonster.cpp
 msg_draw__6Badger                             src/main/badger.cpp
 msg_collision__7CritterP10GameObject          src/main/critter.cpp
+msg_draw__7Critter                            src/main/critter.cpp

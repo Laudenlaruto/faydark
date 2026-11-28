@@ -57,11 +57,17 @@ public:
 
 class Critter : public Creature {
 public:
-    char pad3C0[0x428 - sizeof(Creature)];
+    char pad3C0[0x40C - sizeof(Creature)];
+    _modelHeader *model;        // 0x40C
+    _texture *texture;          // 0x410
+    char pad3C4[0x428 - 0x414];
     int f3CC;                   // 0x428: set while it may attack what touches it (named like Gnome's field: see LavaMonster)
-    char pad3C8[0x440 - 0x42C];
+    char pad3C8[0x438 - 0x42C];
+    float lift;                 // 0x438: how far above the ground it is drawn (a dying critter rises)
+    char pad43C[4];
     GameObject *clone();
     void msg_collision(GameObject *other);
+    void msg_draw();
 };
 
 class FemaleDarkElf : public Creature {
