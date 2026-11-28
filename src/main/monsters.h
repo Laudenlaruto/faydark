@@ -57,8 +57,11 @@ public:
 
 class Critter : public Creature {
 public:
-    char pad3C0[0x440 - sizeof(Creature)];
+    char pad3C0[0x428 - sizeof(Creature)];
+    int f3CC;                   // 0x428: set while it may attack what touches it (named like Gnome's field: see LavaMonster)
+    char pad3C8[0x440 - 0x42C];
     GameObject *clone();
+    void msg_collision(GameObject *other);
 };
 
 class FemaleDarkElf : public Creature {
