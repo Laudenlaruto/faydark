@@ -65,7 +65,8 @@ public:
     _modelHeader *model;        // 0x40C
     _texture *texture;          // 0x410
     AnimationHeader *anim414;   // 0x414: the animation of states 0 and 13
-    char pad418[0x420 - 0x418];
+    AnimationHeader *anim418;   // 0x418
+    AnimationHeader *anim41C;   // 0x41C
     AnimationHeader *anim420;   // 0x420: the idle animation (state 12)
     AnimationHeader *anim424;   // 0x424
     int f3CC;                   // 0x428: set while it may attack what touches it (named like Gnome's field: see LavaMonster)
@@ -73,11 +74,12 @@ public:
     AnimationHeader *anim430;   // 0x430
     int f434;                   // 0x434
     float lift;                 // 0x438: how far above the ground it is drawn (a dying critter rises)
-    char pad43C[4];
+    int f43C;                   // 0x43C
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_draw();
     void setState(int newState);
+    void specificInit(char *name, char *lump);
 };
 
 class FemaleDarkElf : public Creature {
