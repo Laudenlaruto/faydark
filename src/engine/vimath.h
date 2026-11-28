@@ -244,8 +244,11 @@ public:
     void ConvertTo(VIVect3 &hpr) const;
     void Conjugate(const VIQuat &q);
     void InvertUnit(const VIQuat &q);
-    VIQuat &Invert(const VIQuat &q);
-    VIQuat &Normalize();
+    int Invert(const VIQuat &q);
+    int Normalize();                    // 0 for the zero quaternion, which is left as it is
+    void RotateX(float angle);
+    void RotateY(float angle);
+    void RotateZ(float angle);
 };
 
 // Double-precision vector.
