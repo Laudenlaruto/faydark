@@ -34,6 +34,11 @@ Newest first. One entry per working session / scheduled run.
   turn speed, radius, `f58[1]` (the constants are loaded in reverse source order). `Demon` has the inline `item::description`
   at 0x408 (its constructor is the loop at the start of `Demon::Demon` and of `initAttackVariant`, which is not drafted yet:
   it calls vtable slot 0x60 of `skills[13]` with `(0, (int)worldDifficulty)`, that slot has no declaration in SkillHead).
+- **Matched (unit main/LavaMonster, new src/main/lavamonster.cpp): `LavaMonster::msg_save`** (`getAttribute(&attack, 0x15) != 0`
+  with the inline `item::description` at 0x3D0). `LavaMonster::msg_draw` matches too (second model resources[28]/[29], fields at
+  0x3C0 / 0x3C8) but naming those fields and `msg_draw` in monsters.h makes `Creature::msg_poke` 8 bytes longer; left in an `#if 0`
+  in lavamonster.cpp. Same blocker for `Demon::initAttackVariant` and `LavaMonster::msg_load`: both call vtable slot 0x60 of
+  `skills[13]` (`SkillHead` in player.h and `Skill` in skill.h do not declare it; skill.h cannot be included with creature.h).
 - Queue: playSoundForDlg and GutChunk stay `wip` (todo functions left: runDialog is blocked on `Camera::AdvanceDialogSwoop`,
   GutChunk's remaining todos are all over 800 bytes), CloudGiant is `wip`.
 - Lesson: `Point3 push(icos(h) * d, isin(h) * d, 0.0f); p += push;` (a constructed temporary) keeps the first product in a
