@@ -139,10 +139,6 @@ GlowingCylinder::GlowingCylinder(Point3 pos, int a, int b, int c, int d) : GameO
 extern "C" char *strcpy(char *dst, const char *src);
 void ustrcpy(unsigned short *dst, unsigned short *src);
 
-#ifdef NONMATCHING
-// Draft, 79/85 aligned, same size: only the last select differs: retail reuses $v0 for the frame count through a branch-likely
-// (`bnel v1,v0` with the 30 in its delay slot, then 180), ours puts the count in $a0 with a plain branch. Tried `!= 1 ? 30 : 180`,
-// a local and the other order of the two stores.
 // A floating text, given as an ASCII string or as wide characters, with a random drift; it shows for 3 seconds (30 frames of
 // fading, or 180 when f8C is 1).
 FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsigned short *wstr) : GameObject(pos, 0, 0)
@@ -163,10 +159,12 @@ FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsign
     f7C = eRand() % 60 - 30;
     c28 = -16;
     objectAddToRunList(this);
-    f96 = f8C == 1 ? 180 : 30;
+    if (f8C == 1)
+        f96 = 180;
+    else
+        f96 = 30;
     f94 = 128;
 }
-#endif
 
 extern ParticleDef shimmerElementalParticle;
 int gameCloseToCamera(Point3 *p);
