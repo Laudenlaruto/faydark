@@ -915,6 +915,63 @@ void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *
 }
 #endif
 
+extern ParticleDef fireElementalBurstParticle;
+
+#ifdef NONMATCHING
+// Draft, 114/222 aligned, 0x370 vs 0x378: retail tests the budget only after each spark (`if (acc > 0) do {...} while (budget > 0
+// && acc > 0)`, which came out smaller, 0x360) and orders the additions of the start point differently. Same shape as
+// crispyCritterEffect.
+// Draft of a fire elemental's burst of sparks (like crispyCritterEffect): while the budget (`amount` of 113) lasts, picks a random
+// point of the shadow of its model and throws sparks there for as long as the size of that point (squared, kept in the state)
+// lasts, each with a random start around the point, a random velocity and a random particle parameter.
+void fxRunCreatureFireBurst(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
+                            float amount, float scale, float drift)
+{
+    // The start of FxCreatureState (still padding in creature.h: naming the fields there makes Creature::msg_poke 8 bytes longer).
+    struct BurstState {
+        int point;
+        float left;
+    } *burst = (BurstState *)state;
+    if (!gameCloseToCamera(&at))
+        return;
+    if (!model)
+        return;
+    if (amount > 1.0f)
+        amount = 1.0f;
+    int budget = (int)(amount * 113.0f);
+    int count = modelGetNmShadowPoints(model);
+    if (!count)
+        return;
+    Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
+    at.x += push.x;
+    at.y += push.y;
+    while (budget > 0) {
+        Point3 p;
+        float f;
+        burst->point = (int)eRandStep() % count;
+        modelGetShadowPos(model, anim, at, heading, burst->point, &p, &f, 0, scale);
+        burst->left = f * f;
+        while (burst->left > 0.0f && budget > 0) {
+            burst->left -= 28315000.0f;
+            budget--;
+            float s = f * 0.00001f * 35.35f;
+            Point3 start;
+            Point3 vel;
+            start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+            start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+            start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+            start.x += p.x;
+            start.y += p.y;
+            start.z += p.z;
+            vel.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f;
+            vel.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f;
+            vel.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f;
+            P_AddParticle(&fireElementalBurstParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.4f);
+        }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
 // variables (0 and 0x10) and the position copy (0x30), and reads the count signed (`lh`) at the start but unsigned (`lhu`) at the

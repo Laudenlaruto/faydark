@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-11-28 (04:50 run): GutChunk: 4 new drafts, `-finline-functions` finding
+- Start: build matched; all 38 n8n candidates already integrated; the upstream manifest has no entry for the current units.
+  `main/playSoundForDlg` marked `partial` (runDialog stays an `#if 0` draft: needs `Camera::AdvanceDialogSwoop` declared, see
+  its comment).
+- **Flag candidate: `-finline-functions` for `src/main/gutchunk.cpp`.** `tools/match.py src/main/gutchunk.cpp --cflag=-finline-functions`
+  inlines the (non-`inline`) constructors `LooseIceChunk`, `IceChunk` and `PhIce` into their callers, which is what retail does in
+  `fxCreatureToIce`, `fxRunCreatureIce` and `Ice::msg_run` while the out-of-line constructors also exist at the end of the unit.
+  Whole file: 38/56 match with and without the flag (no matched function changes); `fxCreatureToIce` goes 76 -> 122/174 aligned
+  (0x2b4 vs 0x2b8 bytes), `fxRunCreatureIce` 21 -> 34/122. A maintainer can add it to config/cflags.txt for this file.
+- New drafts: `fxCreatureToIce` (122/174 with the flag; `syncRand()` as unsigned `% 3`/`% 10`, the chunk look is
+  `r == 0 ? 2 : r < 3 ? 3 : 4`), `fxWaterSplash` (same size 0x31c, 174/199: two random unit-ball points from the global
+  `eRandState` through an inline helper that returns a `Point3`; left: the stack slots of the result temporary and `off`),
+  `Ice::msg_run` (135/219 with the flag; `Ice::msg_run` is now declared in gameobject.h), `fxRunCreatureFireBurst` (114/222; the
+  first two fields of `FxCreatureState` are an index and a float, but naming them in creature.h makes `Creature::msg_poke` 8
+  bytes longer, so the draft casts).
+- Lesson: `Point3 push(icos(h) * d, isin(h) * d, 0.0f); p += push;` (a constructed temporary) keeps the first product in a
+  callee-saved float register across the `isin` call like retail; assigning the fields one by one spills it.
+
 ## 2026-11-27 (23:40 run): playSoundForDlg/GutChunk: 1 match, 4 drafts moved
 - Start: build matched; the 38 n8n candidates were all integrated already; no exact farm result to apply (the `clean` results of
   `__15GlowingCylinderG6Point3iiii` (an uninitialised float) and `initAnimation` (`slot = anim_007D0DC8` dummy) are fake/UB: not applied).
