@@ -3881,3 +3881,4 @@ hudShowCompass__FG6Point3PUs                  src/main/hudmsgcallback.cpp
 __15GlowingCylinderG6Point3iiii               src/main/gutchunk.cpp
 msg_save__11LavaMonsterPc                     src/main/lavamonster.cpp
 msg_draw__11LavaMonster                       src/main/lavamonster.cpp
+msg_draw__6Badger                             src/main/badger.cpp

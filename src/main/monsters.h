@@ -52,6 +52,7 @@ class Badger : public Creature {
 public:
     char pad3C0[0x3C8 - sizeof(Creature)];
     GameObject *clone();
+    void msg_draw();
 };
 
 class Critter : public Creature {

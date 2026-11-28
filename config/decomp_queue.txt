@@ -47,7 +47,7 @@ wip   main/CloudGiant                            12   12432
 wip   main/Demon                                 9    6432
 wip   main/LavaMonster                          14   11952
 done  main/Cat                                 10    2992
-todo  main/Badger                                 5    3952
+wip   main/Badger                                5    3952
 todo  main/Critter                                9    6928
 partial main/Generator                             7    1928
 # Snowblind engine core (src/engine/README.md): ee-gcc 2.96 at the game's flags + -mcheck-zero-division; one file per unit in src/engine/
