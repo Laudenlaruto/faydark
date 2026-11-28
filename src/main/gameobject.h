@@ -559,6 +559,7 @@ public:
     Ice(Point3 pos, short heading, char *lump, char *model, char *texture, char *a, char *b);
     GameObject *clone();
     void msg_draw();
+    void msg_run();
 };
 
 class CosmeticProp : public GameObject {

@@ -1164,6 +1164,53 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
 }
 #endif
 
+extern ParticleDef vaporParticle;
+
+#ifdef NONMATCHING
+// Draft, 135/219 aligned, 0x34c vs 0x374, built with --cflag=-finline-functions (retail inlines PhIce's constructor here, see the
+// progress log). Retail reloads x, y, z from `vel` after the random loop and computes the sum of squares again for the rsqrt
+// (ours reuses the loop test's value), numbers the model / counter registers the other way round and keeps the vapour particle's
+// address in s6. Once the ice sheet
+// of the level has been broken, the block shatters into one flying piece of ice for every second part of its model (each
+// with a random velocity and a trail of vapour puffs thrown in random directions), and deletes itself.
+void Ice::msg_run()
+{
+    Point3 vel;
+    if (!scriptGetGameState((char *)D_0046D070))
+        return;
+    _modelHeader *model = (_modelHeader *)lumpFindResource(f4C, f58);
+    for (int i = 0; i < model->nmParts; i += 2) {
+        PhIce *chunk = new (blockAlloc(sizeof(PhIce))) PhIce(pos, f4C, f58, f5C, 1 << i, 0x614);
+        if (chunk) {
+            chunk->f234 = 0x14;
+            chunk->body.vel.x = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
+            chunk->body.vel.y = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
+            chunk->f30 = (int)eRand() * 0.0000152587890625f * 200.0f + 100.0f;
+            chunk->initStuff(0x614);
+        }
+        for (int j = 0; j >= -1; j--) {
+            do {
+                vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+            float inv = 1.0f / sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
+            vel.z *= inv;
+            vel.x *= inv;
+            vel.y *= inv;
+            float speed = (int)eRand() * 0.0000152587890625f * 10.0f * 35.0f;
+            vel.z = 0.0f;
+            vel.y *= speed;
+            vel.x = vel.x * speed * 0.005f;
+            if (vel.y > vel.z)
+                vel.y = -vel.y;
+            P_AddParticle(&vaporParticle, &chunk->pos, &vel, vel.z);
+        }
+    }
+    delete this;
+}
+#endif
+
 extern ParticleDef splashParticle_0042AE10;
 extern unsigned int eRandState;
 
