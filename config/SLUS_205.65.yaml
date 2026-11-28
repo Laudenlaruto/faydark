@@ -750,9 +750,8 @@ segments:
       - [0x0E6B30, asm, main/CloudGiant]  # 6 funcs
       - [0x0E9990, cpp, decomp/cloudgiant_431]  # decompiled, see config/decompiled.txt
       - [0x0E9BA0, asm, main/GLOBAL_I_cloudgiantResourceMap]  # 1 funcs
-      - [0x0E9BC0, asm, main/Demon]  # 6 funcs
-      - [0x0EB3B8, cpp, decomp/stubs14_432]  # decompiled, see config/decompiled.txt
-      - [0x0EB400, asm, main/Demon_2]  # 2 funcs
+      - [0x0E9BC0, asm, main/Demon]  # 5 funcs
+      - [0x0EB348, cpp, decomp/demon_432]  # decompiled, see config/decompiled.txt
       - [0x0EB4E0, asm, main/LavaMonster]  # 9 funcs
       - [0x0EE278, cpp, decomp/stubs4_433]  # decompiled, see config/decompiled.txt
       - [0x0EE280, cpp, decomp/stubs8_434]  # decompiled, see config/decompiled.txt

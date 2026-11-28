@@ -706,7 +706,10 @@ msg_draw__10CloudGiant                        src/main/cloudgiant.cpp
 msg_load__10CloudGiantPc                      src/main/cloudgiant.cpp
 msg_hurt__10CloudGiantfP10GameObjecti         src/main/cloudgiant.cpp
 msg_trigger__10CloudGianti                    src/main/cloudgiant.cpp
-msg_save__5DemonPc                            src/main/stubs14.cpp
+msg_save__5DemonPc                            src/main/demon.cpp
+msg_draw__5Demon                              src/main/demon.cpp
+msg_load__5DemonPc                            src/main/demon.cpp
+isEnemy__5DemonP10GameObject                  src/main/demon.cpp
 msg_save__9DoorSwingPc                        src/main/savestubs.cpp
 msg_save__9SavepointPc                        src/main/savestubs.cpp
 msg_save__8RollDoorPc                         src/main/savestubs.cpp
