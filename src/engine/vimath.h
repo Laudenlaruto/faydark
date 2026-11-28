@@ -246,6 +246,8 @@ public:
     void InvertUnit(const VIQuat &q);
     int Invert(const VIQuat &q);
     int Normalize();                    // 0 for the zero quaternion, which is left as it is
+    void Mul(const VIQuat &a, const VIQuat &b);
+    VIQuat operator*(const VIQuat &o) const;
     void RotateX(float angle);
     void RotateY(float angle);
     void RotateZ(float angle);
