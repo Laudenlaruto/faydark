@@ -6,6 +6,39 @@ extern char ramSlot[0xB29C8];       // the saved game being built in RAM: header
 int jumpGateSaveFootPrint(void);
 void convertPointersToIndicies(int);
 
+struct McDirEntry {             // MCA_DirContents: the memory card's directory, 0x40 bytes per save
+    char pad00[9];
+    unsigned char sec, min, hour, day, month;   // 0x09: the save's time stamp
+    unsigned short year;        // 0x0E
+    char pad10[0x30];
+};
+extern McDirEntry MCA_DirContents[];
+
+// Whether directory entry a is at least as recent as b (compares year, month, day, then hour/min/sec as one number).
+int moreRecent(int a, int b)
+{
+    McDirEntry *x = &MCA_DirContents[a];
+    McDirEntry *y = &MCA_DirContents[b];
+    unsigned int ka, kb;
+    if (x->year < y->year)
+        return 0;
+    if (y->year < x->year)
+        return 1;
+    if (x->month < y->month)
+        return 0;
+    if (y->month < x->month)
+        return 1;
+    if (x->day < y->day)
+        return 0;
+    if (y->day < x->day)
+        return 1;
+    ka = (x->hour << 16) | (x->min << 8) | x->sec;
+    kb = (y->hour << 16) | (y->min << 8) | y->sec;
+    if (ka < kb)
+        return 0;
+    return 1;
+}
+
 // Starts player p from its packed entry (41 bytes each: name, class, look bytes) and converts the pointers of the save.
 void MC_BuildPackedPlayer(playerEntry *e, int p)
 {
