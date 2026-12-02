@@ -29,6 +29,10 @@ void Orc::msg_draw()
     }
 }
 
+// Orc::addCommander (0x22B7C8, takes the first free entry of the static ListHead _3Orc$m_commanderList[20]) is not matched:
+// retail walks a pointer (addiu a0,v1,4 at the loop head, entered through `b` to the i < 20 test); the pointer, index and
+// `for (; i < 20; i++, p = q + 1)` forms all give gcc's rotated loop (0x54-0x58 bytes against 0x50).
+
 // Links itself to the commander found for it (the list at 0x468) and counts itself in the commander's byte at 0x46C; 1 when
 // there is one, else 0.
 int Orc::joinCommander()
