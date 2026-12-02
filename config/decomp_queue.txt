@@ -97,7 +97,7 @@ todo  main/VampireLord                           15   15856
 todo  main/Skeleton                              22   15256
 todo  main/WoodElfSoldier                        22   11184
 todo  main/Ascii2Sjis                             2     424
-todo  main/convertPointersToIndicies             83   50056
+wip   main/convertPointersToIndicies            83   50056
 todo  main/MCA_Process                           10    2220
 todo  main/unk_0025C8E4                           0       4
 todo  main/MegatileInst                          53   42496
