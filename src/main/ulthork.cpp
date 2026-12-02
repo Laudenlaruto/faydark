@@ -1,5 +1,26 @@
 // Unit main/Ulthork.
 #include "ulthork.h"
+#include "fx.h"
+
+void modelSetShadowScale(float scale);
+void modelResetOptionalParams(void);
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws it (the weapon effect of its attacks first while f3C0 is set), its shadow twice as big; the second model of the
+// resource map goes on it in the form the phase picks, and the attachment of f3C0 on top.
+void Ulthork::msg_draw()
+{
+    if (f3C0)
+        fxRunWeapon(&attack, (_modelHeader *)resources[f3C0].anim, (fxWeaponState *)fxState, pos, heading,
+                    (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
+    modelSetShadowScale(2.0f);
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[phase + 2].anim, 0);
+    modelResetOptionalParams();
+    if (f3C0)
+        modelDrawAttachment((_modelHeader *)resources[f3C0].anim, (_texture *)resources[f3C0 + 1].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+}
 
 int Ulthork::msg_save(char *buf)
 {
