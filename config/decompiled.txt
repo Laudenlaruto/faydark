@@ -490,6 +490,7 @@ msg_save__4GoldPc                             src/main/savestubs.cpp
 msg_load__4GoldPc                             src/main/savestubs.cpp
 msg_save__7ShooterPc                          src/main/savestubs.cpp
 msg_save__5TorchPc                            src/main/savestubs.cpp
+msg_load__5TorchPc                            src/main/torch.cpp
 msg_save__8AutoPropPc                         src/main/savestubs.cpp
 msg_save__13AutoContainerPc                   src/main/savestubs.cpp
 isRevealed__3mapv                             src/main/map.cpp

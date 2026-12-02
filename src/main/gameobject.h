@@ -837,6 +837,7 @@ public:
     unsigned char f89;
     unsigned char f8A;
     GameObject *clone();
+    int msg_load(char *buf);
 };
 
 class Lamp : public GameObject {
