@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-02 (16:40 run): upstream "exact as is" candidates
+- Matched from build/upstream: FlyingText::msg_draw, LavaBomb::msg_draw, Scorpion::loseBodyPart, Froglock::msg_save/msg_load/
+  bCrossingWater, Cyclops::msg_load, Wraith::msg_draw; new antqueen.cpp (Ant::msg_draw/msg_load, AntQueen::msg_draw,
+  addTurnAnimation, subTurnAnimation, msg_trigger, msg_hurt, AntWave::msg_draw); new web.cpp/web.h (Spider::msg_draw,
+  SmallSpider::msg_collision/msg_run, SpiderQueen::msg_draw/msg_trigger/canGrab, PoisonProjectile::msg_draw, Web::start);
+  new container.cpp/timer.h (Timer::msg_trigger, msg_run). Build matches throughout (sha1 unchanged).
+- NONMATCHING drafts: Ant::loseBodyPart (switch: its jump table is our own .rodata, not retail's migrated jtbl) and
+  AntQueen::loseBodyPart (matches only with a declaration in creature.h, which changes showCoords); Lever::msg_run/msg_load and
+  Sparks/IceBall::msg_draw (container.cpp, under `#ifdef LEVER_DRAFT`: match in match.py, but declaring the members in
+  gameobject.h changes peerMsg, and taking the classes out of gameobject.h changes inventoryload.cpp's equipMenu).
+- Lessons: (1) declaring a member in a class of creature.h/gameobject.h can change unrelated units (showCoords, peerMsg);
+  put new classes in a header of their own (timer.h, web.h worked; SmallSpider and Timer were moved out that way), but moving
+  some classes out also shifts neighbours, so check ninja each time. (2) In a partly decompiled unit, strings must be
+  `extern const char D_xxxxxxxx[]` (place_data votes get confused by literals); gp floats `extern const float D_xxxxxxxx`.
+  (3) A result variable (`int r = 0; ... return r;`) gives retail's branch-likely shape; `float z; a=(z=0.0f); b=z;` shares a
+  zero register. (4) `Matrix44 mat` cast to `(Matrix34 *)` gives matMakeTransYawScale's frame; a char-array member where
+  retail has an AnimationState makes the generated destructor miss: use the real member.
+
 ## 2026-12-02 (09:50 run): Critter constructor draft
 - Re-created the leftover draft of `Critter::Critter(char *, Point3, short, char **)` (critter.cpp, new `gameLinePathState` and
   `f3F8` in monsters.h): 484/486 aligned, same size; only the scheduling of `li t0,18` against the frameNm load differs, the
