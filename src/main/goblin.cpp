@@ -27,6 +27,25 @@ void Goblin::msg_draw()
                             (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
 }
 
+// Picks its weapon (f3DC) from its kind (f3CC): a random one of 5 to 7 for most kinds, 3 for kind 4, 2 for kind 5.
+void Goblin::setWeapons()
+{
+    int kind = f3CC;
+    if (kind == 0) {
+        f3DC = eRand() % 3 + 5;
+    } else if (kind == 1) {
+        f3DC = eRand() % 3 + 5;
+    } else if (kind == 3) {
+        f3DC = (unsigned short)(eRand() % kind) + 5;
+    } else if (kind == 2) {
+        f3DC = eRand() % 3 + 5;
+    } else if (kind == 4) {
+        f3DC = 3;
+    } else if (kind == 5) {
+        f3DC = 2;
+    }
+}
+
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 
 // Touching the world in state 8 plays the animation of resource 0x15 once, unless one has just finished (status bit 0x20).
