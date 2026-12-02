@@ -171,8 +171,10 @@ public:
 
 class Spider : public Creature {
 public:
-    char pad3C0[0x3C8 - sizeof(Creature)];
+    int kind;                   // 0x3C0: 1 and 2 are the other two skins
+    char pad3C4[0x3C8 - 0x3C4];
     GameObject *clone();
+    void msg_draw();
 };
 
 class CdEyeball : public Creature {
@@ -200,6 +202,7 @@ public:
 
 class SmallSpider : public Creature {
 public:
+    void msg_collision(GameObject *other);
     void msg_draw();
     GameObject *clone();
 };

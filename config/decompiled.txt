@@ -3976,6 +3976,13 @@ subTurnAnimation__8AntQueen                      src/main/antqueen.cpp
 msg_draw__7AntWave                               src/main/antqueen.cpp
 msg_trigger__8AntQueeni                          src/main/antqueen.cpp
 msg_hurt__8AntQueenfP10GameObjecti               src/main/antqueen.cpp
+msg_draw__6Spider                                src/main/web.cpp
+msg_collision__11SmallSpiderP10GameObject        src/main/web.cpp
+msg_draw__11SpiderQueen                          src/main/web.cpp
+msg_trigger__11SpiderQueeni                      src/main/web.cpp
+canGrab__11SpiderQueen                           src/main/web.cpp
+_$_11SmallSpider                                 src/main/web.cpp
+__tf11SmallSpider                                src/main/web.cpp
 _$_8LavaBomb                                     src/main/lavamonster.cpp
 __tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp

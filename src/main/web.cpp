@@ -1,0 +1,60 @@
+// Unit main/Web.
+#include "monsters.h"
+
+extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+extern char bossMeterName[];            // the text key of the boss's name
+extern "C" char *strcpy(char *dst, const char *src);
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+
+// Draws the spider with the skin of its kind (resources 3 and 4, or 5 and 6, else 1 and 2).
+void Spider::msg_draw()
+{
+    modelSetShadowScale(2.0f);
+    if (kind == 1)
+        draw((_modelHeader *)resources[3].anim, (_texture *)resources[4].anim, 0);
+    else if (kind == 2)
+        draw((_modelHeader *)resources[5].anim, (_texture *)resources[6].anim, 0);
+    else
+        draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    modelResetOptionalParams();
+}
+
+// Whatever it bumps into that has flag 0x40 sets it dying (state 10).
+void SmallSpider::msg_collision(GameObject *other)
+{
+    if (other && state != 10 && (other->flags & 0x40))
+        setState(10);
+    Creature::msg_collision(other);
+}
+
+// Draws the queen with a big shadow.
+void SpiderQueen::msg_draw()
+{
+    modelSetShadowScale(4.0f);
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    modelResetOptionalParams();
+}
+
+// The trigger puts the queen on the boss meter and starts her music.
+void SpiderQueen::msg_trigger(int id)
+{
+    strcpy(bossMeterName, "Shelox");
+    bossMeterCurrent = (int)hitPoints;
+    soundResetStream(0);
+    soundStartMusic("mx_boss_act1_spidboss_l.vag", 0x103);
+}
+
+// She can grab what she is fighting when it is charmable and not being knocked back (not in the modes 0x10 and 0x11).
+int SpiderQueen::canGrab()
+{
+    int grab = 0;
+    if ((unsigned)(mode - 0x10) >= 2) {
+        if (enemies.first) {
+            Creature *target = (Creature *)enemies.first->object;
+            if ((target->flags & 0x20) && target->slideSpeed == 0.0f)
+                grab = 1;
+        }
+    }
+    return grab;
+}

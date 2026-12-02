@@ -369,8 +369,13 @@ public:
 class MummyKing : public Creature {};
 class SpiderQueen : public Creature {
 public:
-    char pad3C0[0x428 - 0x3C0];
+    char pad3C0[0x3C4 - 0x3C0];
+    int mode;                   // 0x3C4: 0x10 and 0x11 are the modes it cannot grab in
+    char pad3C8[0x428 - 0x3C8];
     GameObject *clone();
+    void msg_draw();
+    void msg_trigger(int id);
+    int canGrab();
 };
 class UndeadKnight : public Creature {
 public:
