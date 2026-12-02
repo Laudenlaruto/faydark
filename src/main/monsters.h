@@ -171,6 +171,8 @@ public:
     int f464;                   // 0x464
     void msg_draw();
     int msg_save(char *buf);
+    int msg_load(char *buf);
+    void initType(bool flag);
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
 };

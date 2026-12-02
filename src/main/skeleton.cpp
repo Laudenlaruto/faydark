@@ -42,6 +42,25 @@ int Skeleton::msg_save(char *buf)
     return buf - start;
 }
 
+// Reads them back and sets its type again; a skeleton in state 10 comes back with f464 cleared.
+int Skeleton::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_load(buf);
+    buf += 4;
+    f3C8 = *(int *)(buf - 4);
+    buf += 4;
+    f3D0 = *(int *)(buf - 4);
+    buf += 4;
+    f460 = *(int *)(buf - 4);
+    buf += 4;
+    *(int *)&fD0 = *(int *)(buf - 4);
+    initType(1);
+    if (state == 10)
+        f464 = 0;
+    return buf - start;
+}
+
 // Hurt by anything but another skeleton.
 void Skeleton::msg_hurt(float damage, GameObject *from, int kind)
 {
