@@ -300,6 +300,9 @@ public:
 
 class Mummy : public Creature {
 public:
+    int type;                   // 0x3C0: 0-5, which kind of mummy
+    int weapon;                 // 0x3C4: the weapon set from the type
+    void setWeapon();
     void initMiniboss();
     const char *getMinibossName();
 };
