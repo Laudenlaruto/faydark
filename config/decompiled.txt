@@ -712,6 +712,7 @@ msg_load__5DemonPc                            src/main/demon.cpp
 isEnemy__5DemonP10GameObject                  src/main/demon.cpp
 dropWeapon__5Demon                            src/main/demon.cpp
 __5DemonG6Point3sPPc                          src/main/demon.cpp
+setState__5Demoni                             src/main/demon.cpp
 msg_save__9DoorSwingPc                        src/main/savestubs.cpp
 msg_save__9SavepointPc                        src/main/savestubs.cpp
 msg_save__8RollDoorPc                         src/main/savestubs.cpp

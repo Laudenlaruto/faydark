@@ -141,3 +141,78 @@ void Demon::initAttackVariant()
     }
 }
 #endif
+
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// The demon's states: 0 idle, 1 wander, 3 walk (not from the attacks 6 and 8), 5 and 9 transitions, 6, 16, 17 and 13 one-shot
+// attacks, 8 the same but waiting for the current one (states 6 and 9), 14 and 15 attack with a pause timer (f100), 10 dying
+// (drops treasure, then calls vfnC0). Other states are taken as they are.
+void Demon::setState(int newState)
+{
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (state == 6 || state == 8)
+            break;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        break;
+    case 16:
+        animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 8);
+        break;
+    case 17:
+        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 8);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        f100 = (GameObject *)(stunStart + (int)((float)(int)eRand() * 0.0000152587890625f * 180.0f) + 0xF0);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 8);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x3C);
+        flags64 |= 0x200;
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 3);
+        break;
+    case 10:
+        f100 = (GameObject *)stunStart;
+        flags |= 0x4000;
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 6);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}

@@ -19,6 +19,7 @@ public:
     int msg_load(char *buf);
     int msg_save(char *buf);
     int isEnemy(GameObject *other);
+    void setState(int newState);
 };
 
 #endif
