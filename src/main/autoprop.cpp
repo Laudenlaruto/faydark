@@ -1,6 +1,11 @@
 // Unit main/AutoProp.
 #include "autoprop.h"
 
+// Does nothing; the only code is the callee's copy of the by-value Point3.
+void AddParticle::run(Point3 at)
+{
+}
+
 // Switches the light on (and marks it lit) if there is one.
 void AddParticle::lightOn()
 {

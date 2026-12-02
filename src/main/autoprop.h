@@ -12,6 +12,7 @@ public:
     char pad58[0xFC - 0x58];
     int lit;                    // 0xFC: the light is switched on
     Light light;                // 0x100
+    void run(Point3 at);
     void lightOn();
     void lightOff();
 };
