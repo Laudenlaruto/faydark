@@ -169,6 +169,7 @@ void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode);
 // full build fail like runAnimation below ("atanhi sits at ... bitoff is 3880 bytes shorter", 0 differing bytes): retail has two
 // pool entries for the 0.3 (D_0048069C, D_004806A8) and any float literal of this unit's functions breaks the image. With
 // all four pool entries (D_0048069C..A8) as externs the image check passes but the constants are loaded earlier (68/73).
+// Retried 2026-12-02: same failure (also with only initAnimation listed).
 // Starts the talking animation of the dialog creature: the "talk" animation when the line has no animation file, else the
 // animation loaded for it, each followed by the idle one; the playing position is set from the length of the voice.
 void initAnimation(void)
@@ -209,6 +210,7 @@ extern "C" float fabsf(float);
 // is 3880 bytes shorter" with 0 differing bytes, whether `lastAmountPlayed` is a local static or the asm-labelled extern below.
 // Unexplained (the six float literals are the only data of the object); not listed until that is understood. Retried
 // 2026-11-27 with the six pool entries as `extern float D_004806AC..C0`: that no longer matches (71/76 aligned), so literals stay.
+// Retried 2026-12-02 with literals: same failure.
 // Keeps the dialog creature's talking animation in step with the voice: when the stream's position drifts from the animation's
 // by more than a small amount, every playing slot is nudged a little towards it each frame.
 void runAnimation(void)

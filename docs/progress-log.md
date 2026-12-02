@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-02 (09:50 run): Critter constructor draft
+- Re-created the leftover draft of `Critter::Critter(char *, Point3, short, char **)` (critter.cpp, new `gameLinePathState` and
+  `f3F8` in monsters.h): 484/486 aligned, same size; only the scheduling of `li t0,18` against the frameNm load differs, the
+  1.2f is retail's .sdata `D_00480D28` (extern float). The permuter can't run on it (its parser fails on method calls), so
+  statement-order tries were by hand. NONMATCHING, not listed.
+- `initAnimation` and `runAnimation` (playSoundForDlg) are exact in tools/match.py again, but the full build still fails with
+  the same pool-size mismatch ("atanhi sits at ..."), also with only one of them listed. Left as drafts.
+
 ## 2026-11-28 (04:50 run): GutChunk: 4 new drafts, `-finline-functions` finding
 - Start: build matched; all 38 n8n candidates already integrated; the upstream manifest has no entry for the current units.
   `main/playSoundForDlg` marked `partial` (runDialog stays an `#if 0` draft: needs `Camera::AdvanceDialogSwoop` declared, see
