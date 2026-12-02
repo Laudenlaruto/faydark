@@ -2,17 +2,37 @@
 #include "gameobject.h"
 #include "trigger.h"
 #include "timer.h"
+#include "container.h"
 
 void objectAddToRunList(GameObject *obj);
 extern const char D_004853A0[];     // "onOnly"
 extern const char D_004853A8[];     // "offOnly"
 extern const char D_004853E0[];     // "time"
 extern const float D_00481598;      // the time step of a frame
+extern const float D_004816E0;      // base height of the sparks' glow
 
-// FAKEMATCH-free draft, matches with these declared in Lever (gameobject.h): `void msg_run(); int msg_load(char *buf);`
-// and the fields renamed level (0x4C), dir (0x50, signed char), active (0x51, signed char). Declaring them there changes
-// peerMsg's code (header fragility), so they stay out of the build.
-#ifdef NONMATCHING
+#ifdef LEVER_DRAFT
+// Drafts that match once Sparks and IceBall (gameobject.h) declare `void msg_draw();` (the declaration changes other
+// units' code; moving the classes to a header of their own shifts inventoryload.cpp's equipMenu).
+// A glowing halo sprite that pulses with the frame counter (orange for sparks).
+void Sparks::msg_draw()
+{
+    float f = isin(frameNm << 10) * 250.0f;
+    P_FaceSprite(pos, 5.0f, f + D_004816E0, 0xFF, 0xC8, 0x32, 0x80, haloTexture1, (short)(frameNm << 9), 3);
+}
+
+// The same halo in blue.
+void IceBall::msg_draw()
+{
+    float f = isin(frameNm << 10) * 250.0f;
+    P_FaceSprite(pos, 5.0f, f + 8000.0f, 0x32, 0x64, 0xFF, 0x80, haloTexture1, (short)(frameNm << 9), 3);
+}
+#endif
+
+// Draft: matches once Lever (gameobject.h) declares `void msg_run(); int msg_load(char *buf);` and names its fields level
+// (0x4C), dir (0x50, signed char), active (0x51, signed char); the declarations change other units' code (header
+// fragility: moving the class to container.h shifts inventoryload.cpp's equipMenu instead).
+#ifdef LEVER_DRAFT
 // Swings on and off while active; at either end it sends the actions (on, or off when it was swinging down), unless the
 // "onOnly" or "offOnly" tag forces the side, and leaves itself ready (flag 0x100000) when not forced.
 void Lever::msg_run()
