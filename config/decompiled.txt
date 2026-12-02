@@ -3997,5 +3997,7 @@ msg_run__11SmallSpider                           src/main/web.cpp
 worldPlotRouteProcess__Fi                     src/main/worldinitworld.cpp
 msg_draw__8Froglock                           src/main/froglock.cpp
 run__11AddParticleG6Point3                    src/main/autoprop.cpp
+msg_save__3OrcPc                              src/main/orc.cpp
+msg_load__3OrcPc                              src/main/orc.cpp
 lightOn__11AddParticle                        src/main/autoprop.cpp
 lightOff__11AddParticle                       src/main/autoprop.cpp
