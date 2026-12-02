@@ -4016,4 +4016,5 @@ lightOn__11AddParticle                        src/main/autoprop.cpp
 lightOff__11AddParticle                       src/main/autoprop.cpp
 msg_hurt__8SkeletonfP10GameObjecti            src/main/skeleton.cpp
 msg_draw__3Orc                                src/main/orc.cpp
+msg_draw__8Skeleton                           src/main/skeleton.cpp
 msg_draw__6Goblin                             src/main/goblin.cpp

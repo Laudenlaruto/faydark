@@ -165,9 +165,11 @@ public:
     int f3C8;                   // 0x3C8: saved with the skeleton
     char pad3CC[0x3D0 - 0x3CC];
     int f3D0;                   // 0x3D0: saved with the skeleton
-    char pad3D4[0x460 - 0x3D4];
+    char fxState[0x418 - 0x3D4];    // 0x3D4: fxWeaponState of the weapon effect
+    item::description attack;   // 0x418: the effects of its attacks
     int f460;                   // 0x460: saved with the skeleton
-    char pad464[0x468 - 0x464];
+    int f464;                   // 0x464
+    void msg_draw();
     int msg_save(char *buf);
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
