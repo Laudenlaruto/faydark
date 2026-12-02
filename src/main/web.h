@@ -15,4 +15,21 @@ public:
     void msg_draw();
 };
 
+// A strand of web the spiders spin (the Web array of the unit); only the members decompiled so far.
+class Web {
+public:
+    int active;                 // 0x00: 1 while it is out
+    int pad04;
+    int life;                   // 0x08: frames it lasts (40 once started)
+    int f0C;
+    Point3 from;                // 0x10
+    char pad1C[4];
+    Point3 to;                  // 0x20
+    int f2C;                    // 0x2C: set at start to f30 plus the delay
+    int f30;
+    int pad34;
+    int f38;
+    void start(Point3 from, Point3 to, int delay);
+};
+
 #endif

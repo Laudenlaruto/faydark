@@ -9,6 +9,18 @@ extern "C" char *strcpy(char *dst, const char *src);
 void soundResetStream(int stream);
 void soundStartMusic(char *name, int flags);
 
+// Starts the strand from one point to the other, living 40 frames, f2C a delay after f30.
+void Web::start(Point3 a, Point3 b, int delay)
+{
+    from = a;
+    to = b;
+    life = 40;
+    active = 1;
+    f0C = 0;
+    f2C = f30 + delay;
+    f38 = 0;
+}
+
 // Draws the spit, turned a quarter and scaled.
 void PoisonProjectile::msg_draw()
 {
