@@ -288,6 +288,7 @@ public:
     Orc *findCommander();
     int joinCommander();
     void deleteCommander();
+    void leaveCommander();
     static ListHead m_commanderList[20];
     void initMiniboss();
     const char *getMinibossName();
