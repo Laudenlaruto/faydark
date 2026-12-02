@@ -161,7 +161,14 @@ public:
 
 class Skeleton : public Creature {
 public:
-    char pad3C0[0x468 - sizeof(Creature)];
+    char pad3C0[0x3C8 - 0x3C0];
+    int f3C8;                   // 0x3C8: saved with the skeleton
+    char pad3CC[0x3D0 - 0x3CC];
+    int f3D0;                   // 0x3D0: saved with the skeleton
+    char pad3D4[0x460 - 0x3D4];
+    int f460;                   // 0x460: saved with the skeleton
+    char pad464[0x468 - 0x464];
+    int msg_save(char *buf);
     GameObject *clone();
 };
 
