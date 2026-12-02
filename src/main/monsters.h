@@ -49,6 +49,7 @@ class AntWave : public Creature {
 public:
     char pad3C0[0x3D0 - sizeof(Creature)];
     GameObject *clone();
+    void msg_draw();
 };
 
 class Badger : public Creature {

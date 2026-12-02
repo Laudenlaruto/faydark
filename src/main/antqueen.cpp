@@ -76,6 +76,34 @@ void AntQueen::subTurnAnimation()
     }
 }
 
+extern ParticleDef AntWaveParticle1;
+
+// Every third frame a particle drifts off from a random point within 10 units of the wave.
+void AntWave::msg_draw()
+{
+    if (stunStart % 3 == 0) {
+        Point3 at;
+        Point3 dir;
+        Point3 vel;
+        do {
+            dir.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            dir.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            dir.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+        at = dir;
+        Point3 *p = &pos;
+        Point3 *pv = &vel;
+        at.x = at.x * 10.0f + p->x;
+        at.y = at.y * 10.0f + p->y;
+        at.z = at.z * 10.0f + p->z;
+        float z;
+        pv->x = (z = 0.0f);
+        pv->y = z;
+        pv->z = z;
+        P_AddParticle(&AntWaveParticle1, &at, pv, z);
+    }
+}
+
 // Drawn turned back by f3DC, with a big shadow.
 void AntQueen::msg_draw()
 {
