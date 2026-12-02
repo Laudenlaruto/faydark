@@ -211,7 +211,11 @@ public:
 
 class WoodElfSoldier : public Creature {
 public:
-    char pad3C0[0x3E0 - sizeof(Creature)];
+    char pad3C0[0x3C4 - 0x3C0];
+    int variant;                // 0x3C4: 0 and 1 (a commander) get their own chunk set, 3 the last one
+    char pad3C8[0x3E0 - 0x3C8];
+    void initType();
+    void addCommander();
     WoodElfSoldier *findCommander();
     int joinCommander();
     void leaveCommander();
