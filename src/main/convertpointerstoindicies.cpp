@@ -199,6 +199,47 @@ done:
     return act == curAct;
 }
 
+struct sceMcTblGetDir {         // an entry of the card's directory; its first 8 bytes are the creation time
+    unsigned int sec_min_hour_pad;
+    unsigned short day_month;
+    unsigned short year;
+};
+struct McStampTime {
+    unsigned long long a:8;
+    unsigned long long b:16;
+    unsigned long long c:8;
+    unsigned long long d:16;
+    unsigned short e;
+};
+struct McEntryTime {
+    unsigned int a:8;
+    unsigned int b:16;
+    unsigned int c:8;
+    unsigned int d:16;
+    unsigned short e;
+};
+extern char D_007F7FE0[];
+
+// Whether the card's directory entry is the one the quick load stamp was made for (same name and creation time).
+int dirEntryIsQuickLoad(sceMcTblGetDir *dir)
+{
+    char *p = D_007F7FE0;
+    int r = strcmp((char *)dir + 0x20, p);
+    McStampTime *k = (McStampTime *)(p - 0x20);
+    McEntryTime *e = (McEntryTime *)dir;
+    if (r == 0) {
+        if (e->b == (int)k->b) {
+            if (e->c == k->c) {
+                if (e->d == (int)k->d) {
+                    if (e->e == k->e)
+                        return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 extern unsigned int eRandState;
 
 // The name of a random level of the current act.
