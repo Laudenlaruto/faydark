@@ -38,8 +38,11 @@ public:
 
 class Ant : public Creature {
 public:
-    char pad3C0[0x3E0 - sizeof(Creature)];
+    signed char variant;        // 0x3C0: draws its second texture when set
+    char pad3C1[0x3E0 - 0x3C1];
     GameObject *clone();
+    void msg_draw();
+    int msg_load(char *buf);
 };
 
 class AntWave : public Creature {

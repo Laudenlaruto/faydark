@@ -3968,6 +3968,9 @@ msg_load__7CyclopsPc                             src/main/cyclops.cpp
 msg_draw__6Wraith                                src/main/wraith.cpp
 msg_load__8FroglockPc                            src/main/froglock.cpp
 bCrossingWater__8Froglock                        src/main/froglock.cpp
+msg_draw__3Ant                                   src/main/antqueen.cpp
+msg_load__3AntPc                                 src/main/antqueen.cpp
+msg_draw__8AntQueen                              src/main/antqueen.cpp
 _$_8LavaBomb                                     src/main/lavamonster.cpp
 __tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp
