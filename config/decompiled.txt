@@ -3804,6 +3804,9 @@ MC_HasThisLevelBeenSaved__Fv                  src/main/convertpointerstoindicies
 resetFile__FPc                                src/main/convertpointerstoindicies.cpp
 popPause__Fi                                  src/main/convertpointerstoindicies.cpp
 getLongLevelName__FPc                         src/main/convertpointerstoindicies.cpp
+stopCardQuery__Fv                             src/main/convertpointerstoindicies.cpp
+MC_NameToAct__FPc                             src/main/convertpointerstoindicies.cpp
+MC_IsLevelInCurAct__FPc                       src/main/convertpointerstoindicies.cpp
 MC_ResetAutoCheckPointSave__FPc               src/main/convertpointerstoindicies.cpp
 inventoryFrameRun__Fv                         src/main/inventoryload.cpp
 inventoryUnload__Fv                           src/main/inventoryload.cpp

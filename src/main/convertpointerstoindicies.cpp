@@ -127,6 +127,65 @@ extern "C" char *strcpy(char *, const char *);
 extern "C" unsigned int strlen(const char *);
 unsigned short *textGetString(char *name);
 
+extern int MCA_FileOpen;
+extern int syncState;
+extern int errorCondition;
+void MCA_Reset(void);
+int MCA_Sync(int *p);
+
+// Abandons the card query that is running: resets the card (closing the open file) and forgets its error and sync state.
+void stopCardQuery(void)
+{
+    MCA_Reset();
+    if (MCA_FileOpen != 0) {
+        MCA_Cmd(1, 0, 0, 0);
+        MCA_Sync(&errorCondition);
+    }
+    errorCondition = 0;
+    if (asyncMode == -1)
+        syncState = 0;
+}
+
+struct ActLevel {               // allActs[act][n]: a level of the act
+    char *name;
+    int f04;
+};
+extern int actLevelCount[];     // the number of levels in each act
+extern ActLevel *allActs[];
+extern int actCount;
+extern int curAct;
+extern "C" int strncmp(const char *, const char *, unsigned int);
+
+// The act whose level list holds the level name, or -1.
+int MC_NameToAct(char *name)
+{
+    int i, j;
+    for (i = 0; i < actCount; i++) {
+        for (j = 0; j < actLevelCount[i]; j++) {
+            if (strncmp(allActs[i][j].name, name, strlen(allActs[i][j].name)) == 0)
+                goto done;
+        }
+    }
+done:
+    return i != actCount ? i : -1;
+}
+
+// Whether the level name is one of the current act's (MC_NameToAct, inlined).
+int MC_IsLevelInCurAct(char *name)
+{
+    int i, j, act;
+    for (i = 0; i < actCount; i++) {
+        for (j = 0; j < actLevelCount[i]; j++) {
+            char *s = allActs[i][j].name;
+            if (strncmp(allActs[i][j].name, name, strlen(s)) == 0)
+                goto done;
+        }
+    }
+done:
+    act = (i != actCount) ? i : -1;
+    return act == curAct;
+}
+
 // Sends the card the command sequence that resets the named file.
 void resetFile(char *name)
 {
