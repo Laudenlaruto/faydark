@@ -287,6 +287,8 @@ public:
     void initType(bool flag);
     Orc *findCommander();
     int joinCommander();
+    void deleteCommander();
+    static ListHead m_commanderList[20];
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();

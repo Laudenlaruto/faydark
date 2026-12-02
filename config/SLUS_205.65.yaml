@@ -923,8 +923,8 @@ segments:
       - [0x12B550, cpp, decomp/stubs8_534]  # decompiled, see config/decompiled.txt
       - [0x12B570, asm, main/Orc_2]  # 1 funcs
       - [0x12B6B8, cpp, decomp/orc_535]  # decompiled, see config/decompiled.txt
-      - [0x12B7B8, asm, main/Orc_3]  # 2 funcs
-      - [0x12B880, cpp, decomp/orc_536]  # decompiled, see config/decompiled.txt
+      - [0x12B7B8, asm, main/Orc_3]  # 1 funcs
+      - [0x12B810, cpp, decomp/orc_536]  # decompiled, see config/decompiled.txt
       - [0x12B8E0, asm, main/Orc_4]  # 1 funcs
       - [0x12B930, cpp, decomp/stubs13_537]  # decompiled, see config/decompiled.txt
       - [0x12B960, cpp, decomp/minibosses_538]  # decompiled, see config/decompiled.txt

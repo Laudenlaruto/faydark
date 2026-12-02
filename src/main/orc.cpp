@@ -33,6 +33,16 @@ void Orc::msg_draw()
 // retail walks a pointer (addiu a0,v1,4 at the loop head, entered through `b` to the i < 20 test); the pointer, index and
 // `for (; i < 20; i++, p = q + 1)` forms all give gcc's rotated loop (0x54-0x58 bytes against 0x50).
 
+// Takes itself out of the commander list: destroys the entry whose commander is this orc.
+void Orc::deleteCommander()
+{
+    for (int i = 0; i < 20; i++) {
+        ListHead *e = &m_commanderList[i];
+        if (e->first && e->first->object == this)
+            listDestroy(e);
+    }
+}
+
 // Links itself to the commander found for it (the list at 0x468) and counts itself in the commander's byte at 0x46C; 1 when
 // there is one, else 0.
 int Orc::joinCommander()
