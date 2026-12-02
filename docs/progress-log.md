@@ -4,8 +4,13 @@ Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-02 (22:40 run): Ice/CosmeticPropAnim clones, memory card code
 - Matched: Ice::clone, CosmeticPropAnim::clone, MC_SetRamNmPlayers, MC_GetRamPlayerPtr, MC_BuildPackedPlayer, moreRecent,
-  MC_SaveConfigSilent, MC_ResetAutoCheckPointSave, MC_ConvertTempPlayerToReal, MC_HasThisLevelBeenSaved (new
-  src/main/convertpointerstoindicies.cpp). Build matches (sha1 unchanged). 4036 functions, 25.151% of code bytes.
+  MC_SaveConfigSilent, MC_ResetAutoCheckPointSave, MC_ConvertTempPlayerToReal, MC_HasThisLevelBeenSaved, resetFile, popPause,
+  getLongLevelName, stopCardQuery, MC_NameToAct, MC_NameToSize, MC_IsLevelInCurAct, prepareBrowserUndo, undoBrowser (new
+  src/main/convertpointerstoindicies.cpp). Build matches (sha1 unchanged). 4045 functions, 25.193% of code bytes.
+- MC_GetNetGameInfo is kept under NONMATCHING (43/67 aligned): GCC keeps ramSlot's base in a register, retail does not.
+  MC_IsLevelInCurAct is retail's MC_NameToAct inlined (written out, GCC does not inline the call). getSlotName/memcardTitle
+  need the contents of small-data string literals (0x485B18/BA8/BD8), not read yet.
+- getLongLevelName: `if (n == 0) return textGetString(path); return n;` gives retail's two epilogues; the other shapes do not.
 - Lessons: a pointer field that is only copied by clone() (Ice f64, CosmeticPropAnim f60) is `int`: pointer fields change
   the alias sets and the copy-constructor schedule. Declaring a method in Camera (net.h) broke equipMenu in inventoryload.cpp
   in all 8 layouts; it now has its own file (equipmenu.cpp). Not in isolated.cpp: place_data.py votes the whole shared
