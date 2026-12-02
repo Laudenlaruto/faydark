@@ -22,6 +22,12 @@ fi
 echo $$ > "$LOCK"
 trap 'rm -f "$LOCK"' EXIT
 mkdir -p build/permute-farm
+# a few minutes of checking new upstream references with our toolchain (verdicts cached in build/upstream-verify,
+# read by tools/upstream_candidates.py to rank the agent's candidates); writes nothing outside build/
+if [ -d build/upstream/.git ]; then
+  timeout 900 tools/worker/run.sh .venv/bin/python tools/upstream_verify.py build/upstream --minutes 3 \
+    < /dev/null > build/upstream-verify.log 2>&1
+fi
 docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" --user "$(id -u):$(id -g)" \
   -e HOME="$ROOT/build/home" \
   -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
