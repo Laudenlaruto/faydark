@@ -33,6 +33,34 @@ void Orc::msg_draw()
 // retail walks a pointer (addiu a0,v1,4 at the loop head, entered through `b` to the i < 20 test); the pointer, index and
 // `for (; i < 20; i++, p = q + 1)` forms all give gcc's rotated loop (0x54-0x58 bytes against 0x50).
 
+// The nearest commander (within 600 units) that is not flagged 8; leaves its own commander first.
+Orc *Orc::findCommander()
+{
+    float best = 360000.0f;
+    Orc *found = 0;
+    if (*(ListNode **)((char *)this + 0x468))
+        leaveCommander();
+    ListHead *l = m_commanderList;
+    for (int i = 19; i >= 0; i--, l++) {
+        if (!l->first)
+            continue;
+        Orc *o = (Orc *)l->first->object;
+        if (o->flags & 8)
+            continue;
+        Point3 *a = &pos;
+        Point3 *b = &o->pos;
+        float dx = a->x - b->x;
+        float dy = a->y - b->y;
+        float dz = a->z - b->z;
+        float d = dx * dx + dy * dy + dz * dz;
+        if (d < best) {
+            found = o;
+            best = d;
+        }
+    }
+    return found;
+}
+
 // Picks its weapon (f3CC) from its kind (f45C) and a random number; kind 4 also gets the plume (f464).
 void Orc::setWeapon()
 {

@@ -4016,6 +4016,7 @@ joinCommander__3Orc                           src/main/orc.cpp
 deleteCommander__3Orc                         src/main/orc.cpp
 leaveCommander__3Orc                          src/main/orc.cpp
 setWeapon__3Orc                               src/main/orc.cpp
+findCommander__3Orc                           src/main/orc.cpp
 msg_save__3OrcPc                              src/main/orc.cpp
 msg_load__3OrcPc                              src/main/orc.cpp
 lightOn__11AddParticle                        src/main/autoprop.cpp
