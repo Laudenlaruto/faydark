@@ -1,6 +1,32 @@
 // Unit main/Mummy.
 #include "monsters.h"
 
+#ifdef NONMATCHING
+// Matches (75/76 -> all) once Mummy (monsters.h) declares `char fxState[0x408 - 0x3C8]; item::description attack;
+// void msg_draw();` after `weapon`, and this file includes "fx.h"; but that declaration changes the data the build emits
+// (the image comes out 3880 bytes short before atanhi), so it is not listed.
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+void modelSetRelightAttachment(Point3 at);
+
+// Draws it (the weapon effect of its attacks first while it has a weapon), and the weapon on top, lit by its surroundings.
+void Mummy::msg_draw()
+{
+    if (weapon)
+        fxRunWeapon(&attack, (_modelHeader *)resources[weapon].anim, (fxWeaponState *)fxState, pos, heading,
+                    (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (weapon) {
+        modelSetRelightAttachment(pos);
+        lightSetAmbientOffset((short *)((char *)this + 0x420));
+        modelDrawAttachment((_modelHeader *)resources[weapon].anim, (_texture *)resources[weapon + 1].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+        lightResetOptionalParams();
+        modelResetOptionalParams();
+    }
+}
+#endif
+
 // Picks the weapon of its type (types 0 and 2: 0x2C, 1 and 3: 0x30, 4: 0x2E, 5: 0x32).
 void Mummy::setWeapon()
 {
