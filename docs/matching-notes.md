@@ -434,7 +434,12 @@ section, one bullet each, subject in bold first.
   gameobject.cpp touches) shifts the image ("msg_poke is 8 bytes longer"); keep such bodies as comment notes. Orc::
   leaveCommander hit the same failure when declared last in the class, and built fine once declared next to
   `deleteCommander` and the static `m_commanderList` (a stale build may have fooled the first diagnosis): if one member
-  breaks the image, try another position and a full `configure.py --split` before giving up.
+  breaks the image, try another position and a full `configure.py --split` before giving up. A new virtual override
+  (Goblin::msg_moveCollision, SuperOrc::msg_draw) failed the image in every position tried.
+- **Compare chains**: retail's `kind == 0`, `kind == 1`, ... branches match separate `if / else if`; `||` merges into
+  `sltiu` and `switch` makes a jump table.
+- **Distance squared** matches through `Point3 *a = &pos; Point3 *b = &o->pos;` and then `a->x - b->x`.
+- **Editing decompiled.txt**: when removing a line with Edit, include its newline in the old text, or the next line joins it.
 - **Unrotated pointer loops**: Orc::addCommander (retail enters its `i < 20` loop through `b`) stayed a note; the pointer
   and index forms all rotate. Orc::deleteCommander (`for (i = 0; i < 20; i++)` over the static list) matched at once.
 - **Signed vs unsigned counter**: `signed char *c; c[off]--` gives `addiu -1`, an unsigned one `addiu 255`. Load the

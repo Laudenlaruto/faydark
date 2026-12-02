@@ -6,10 +6,11 @@ Newest first. One entry per working session / scheduled run.
 - Matched: Orc::msg_draw/msg_save/msg_load/joinCommander, Goblin::msg_draw/msg_save/msg_load/msg_collisionWorld, Skeleton::
   msg_draw/msg_save/msg_hurt, Froglock::msg_draw, Torch::msg_load, AddParticle::lightOn/lightOff/run, WoodElfSoldier::
   joinCommander/leaveCommander/initType, Mummy::setWeapon, UndeadKnight::setHorse, VampireLord::convertToBat/convertToLord,
-  VIQuat::operator*. Build matches (sha1 unchanged). 4018 functions, 25.071% of code bytes.
-- Also matched: Orc::deleteCommander, Orc::leaveCommander (after a first failed build; see matching-notes).
-- Notes only (declaring them breaks the image): MummyKing::bSpawnSnake, NPC::msg_save; Orc::addCommander (loop shape);
-  Mummy::msg_draw is NONMATCHING.
+  VIQuat::operator*. Build matches (sha1 unchanged). 4026 functions, 25.109% of code bytes.
+- Also matched: Orc::deleteCommander, leaveCommander, setWeapon, findCommander, SuperOrc::msg_trigger, Goblin::setWeapons,
+  Skeleton::msg_load, Skelight::msg_draw.
+- Notes only (declaring them breaks the image): MummyKing::bSpawnSnake, NPC::msg_save, Goblin::msg_moveCollision, SuperOrc::
+  msg_draw (matches in match.py, body kept as a comment); Orc::addCommander (loop shape); Mummy::msg_draw is NONMATCHING.
 - Lessons: see docs/matching-notes.md (Monster draw/save style).
 
 ## 2026-12-02 (16:40 run): upstream "exact as is" candidates

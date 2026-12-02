@@ -51,6 +51,18 @@ void SuperOrc::msg_trigger(int id)
     soundStartMusic(name, 0x103);
 }
 
+// SuperOrc::msg_draw (0x229F90) matches with this body, but declaring it in creature.h shifts the image (as for Goblin::
+// msg_moveCollision), so it is left out until the header layout is sorted:
+//   fxRunWeapon((item::description *)((char *)this + 0x410), (_modelHeader *)resources[15].anim,
+//               (fxWeaponState *)((char *)this + 0x3CC), pos, heading, (_modelHeader *)resources[1].anim,
+//               (AnimationState *)&animation, 0.5f, state == 6, 0, speedScale, 0);
+//   _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+//   modelSetRelightAttachment(pos);
+//   lightSetAmbientOffset((short *)((char *)this + 0x428));
+//   modelDrawAttachment(resources[15].anim, resources[16].anim, 0, resources[1].anim, rec, -1, -1, 0);
+//   lightResetOptionalParams();
+//   modelResetOptionalParams();
+
 // The nearest commander (within 600 units) that is not flagged 8; leaves its own commander first.
 Orc *Orc::findCommander()
 {
