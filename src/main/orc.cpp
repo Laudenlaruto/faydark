@@ -43,6 +43,17 @@ int Orc::joinCommander()
     return 0;
 }
 
+// Orc::leaveCommander (0x22B8E0) matches in tools/match.py with the body below, but declaring it in monsters.h breaks the
+// image (msg_poke__8Creaturei comes out 8 bytes longer), so it stays a note:
+//     ListNode *n = *(ListNode **)((char *)this + 0x468);
+//     ListHead *mine = (ListHead *)((char *)this + 0x468);
+//     if (n) {
+//         signed char *c = (signed char *)n->object;
+//         if (c[0x46C] > 0) c[0x46C]--;
+//         listDestroy(mine);
+//         mine->first = 0;
+//     }
+
 // Saves what the orc keeps beyond the creature: f45C, f3CC, f458 and fD0.
 int Orc::msg_save(char *buf)
 {

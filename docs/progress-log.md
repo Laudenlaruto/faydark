@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-02 (21:20 run): monster save/load/draw
+- Matched: Orc::msg_draw/msg_save/msg_load/joinCommander, Goblin::msg_draw/msg_save/msg_load/msg_collisionWorld, Skeleton::
+  msg_draw/msg_save/msg_hurt, Froglock::msg_draw, Torch::msg_load, AddParticle::lightOn/lightOff/run, WoodElfSoldier::
+  joinCommander/leaveCommander/initType, Mummy::setWeapon, UndeadKnight::setHorse, VampireLord::convertToBat/convertToLord,
+  VIQuat::operator*. Build matches (sha1 unchanged). 4018 functions, 25.071% of code bytes.
+- Notes only (declaring them breaks the image): MummyKing::bSpawnSnake, NPC::msg_save, Orc::leaveCommander; Mummy::msg_draw is
+  NONMATCHING.
+- Lessons: see docs/matching-notes.md (Monster draw/save style).
+
 ## 2026-12-02 (16:40 run): upstream "exact as is" candidates
 - Matched from build/upstream: FlyingText::msg_draw, LavaBomb::msg_draw, Scorpion::loseBodyPart, Froglock::msg_save/msg_load/
   bCrossingWater, Cyclops::msg_load, Wraith::msg_draw; new antqueen.cpp (Ant::msg_draw/msg_load, AntQueen::msg_draw,

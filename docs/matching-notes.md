@@ -420,3 +420,20 @@ section, one bullet each, subject in bold first.
 - A new field name in `PlayerGold` (net.h) shifts the symbol hash order of every file that includes it: `getMoveDir` and
   `displayWeight` of shopdaemon.cpp had to move to isolated.cpp.
 
+## Monster draw/save/load (21:20 run)
+- **msg_save/msg_load style**: `char *start = buf; buf += Creature::msg_save(buf); *(int *)buf = X; buf += 4; ...; return
+  buf - start;`; msg_load uses `buf += 4; v = *(int *)(buf - 4);` chains.
+- **msg_draw of armed monsters**: `fxRunWeapon(&attack, (_modelHeader *)tbl[n].anim, (fxWeaponState *)fxState, pos, heading,
+  (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, scale, 0)`, then `draw(...)`, then
+  `modelDrawAttachment` per gear piece. `resources[n].anim` sits at `n*8+4`; the texture is the next entry (Skeleton),
+  +7 (Goblin) or +17 (Orc).
+- **Named tables**: use the names of config/symbol_addrs.txt (`goblinWeaponResourceMap`, `skeletonResMap`); `D_xxxx` names
+  are undefined references in match.py.
+- **By-value Point3 parameters** are passed by invisible reference: no extra Point3 local.
+- **Header fragility**: declaring members on MummyKing, NPC or Mummy (classes whose typeid/vtable creature.cpp or
+  gameobject.cpp touches) shifts the image ("msg_poke is 8 bytes longer"). Orc::leaveCommander hit the same failure even
+  though it matches in match.py; keep such bodies as comment notes.
+- **Signed vs unsigned counter**: `signed char *c; c[off]--` gives `addiu -1`, an unsigned one `addiu 255`. Load the
+  null-tested pointer through a raw cast before computing the ListHead pointer to get retail's register order.
+- **match.py columns**: the left column is retail.
+
