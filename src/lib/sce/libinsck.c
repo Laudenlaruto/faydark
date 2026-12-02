@@ -1198,48 +1198,52 @@ ssize_t sceInsockRecvfrom(int s, void *buf, u_int len, int flags, struct sockadd
 
 #ifdef NONMATCHING
 /* 87 of 94: the socket-list unlink loads prev once in the delay slot (the same layout as thread_terminate). */
-int sceInsockShutdown(int s, int how)
-{
-    thread_info *t = thread_enter(0);
-    sock *so, *p;
-    int r;
+#endif
 
-    if (t == 0)
-        return -1;
+// Matched by the permuter farm (27 changed lines from the draft).
+int sceInsockShutdown(int s, int how) {
+    thread_info * t = thread_enter(0);
+    sock * so;
+    sock * p;
+    struct sock * new_var;
+    int r;
+    if (t == 0) return -1;
     so = socket_info(s);
-    if (so == 0)
-        return thread_leave(t, 9);
+    if (so == 0) return thread_leave(t, 9);
     r = 0;
     if (so->cid) {
         unblock();
-        r = sceInetClose(&t->libnet, t->abuf, so->cid, so->shtimeo);
-        if (block() < 0)
+        r = sceInetClose(& t->libnet, t->abuf, so->cid, so->shtimeo);
+        if (block_0133BB00() < 0) {
             return thread_leave(t, -1);
+        }
     }
-    if (so->next)
-        so->next->prev = so->prev;
-    else
+    new_var = so->prev;
+    if (so->next) {
+        so->next->prev = new_var;
+    }
+    else {
         socket_tail = so->prev;
-    if (so->prev)
+    }
+    if (so->prev) {
         so->prev->next = so->next;
-    else
+    }
+    else {
         socket_head = so->next;
-    while ((p = so->lhead)) {
+    }
+    while (p = so->lhead) {
         so->lhead = p->next;
         if (p->cid) {
             unblock();
-            sceInetClose(&t->libnet, t->abuf, p->cid, 0);
-            if (block() < 0)
-                return thread_leave(t, -1);
+            sceInetClose(& t->libnet, t->abuf, p->cid, 0);
+            if (block() < 0) return thread_leave(t, -1);
         }
         my_free(p);
     }
     my_free(so);
-    if (r < 0)
-        return thread_leave(t, conv_errno(r));
+    if (r < 0) return thread_leave(t, conv_errno(r));
     return thread_leave(t, 0);
 }
-#endif
 
 int sceInsockPoll(sceInetPollFd *fds, int nfds, int ms)
 {

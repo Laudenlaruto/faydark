@@ -3946,3 +3946,4 @@ __tf11MaleDarkElf                            src/main/gameobject.cpp
 __tf3Orc                                     src/main/gameobject.cpp
 __tf6Goblin                                  src/main/gameobject.cpp
 sceGsResetGraph                               src/lib/sce/libgraph.c
+sceInsockShutdown                             src/lib/sce/libinsck.c
