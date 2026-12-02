@@ -227,14 +227,17 @@ public:
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
+    int msg_load(char *buf);
 };
 
 class Wraith : public Creature {
 public:
-    char pad3C0[0x3D0 - sizeof(Creature)];
+    signed char fade;           // 0x3C0: how faded out it is (0x62 and over: not drawn)
+    char pad3C1[0x3D0 - 0x3C1];
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
+    void msg_draw();
 };
 
 class MaleDarkElf : public Creature {
