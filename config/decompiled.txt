@@ -3992,3 +3992,4 @@ __tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp
 msg_trigger__5Timeri                             src/main/container.cpp
 msg_run__5Timer                                  src/main/container.cpp
+msg_run__11SmallSpider                           src/main/web.cpp

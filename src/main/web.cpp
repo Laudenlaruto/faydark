@@ -54,6 +54,31 @@ void SmallSpider::msg_collision(GameObject *other)
     Creature::msg_collision(other);
 }
 
+// Waits for its wake-up time (state 0), wanders (state 1), and leaves the run list once its death animation is over (state 10).
+void SmallSpider::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    creatureAdvanceAnimation(1.0f);
+    slideBack(1.0f);
+    switch (state) {
+    case 0:
+        if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        smartWander();
+        break;
+    case 10:
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    }
+}
+
 // Draws the queen with a big shadow.
 void SpiderQueen::msg_draw()
 {

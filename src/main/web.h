@@ -4,6 +4,14 @@
 
 #include "gameobject.h"
 
+class SmallSpider : public Creature {
+public:
+    void msg_run();
+    void msg_collision(GameObject *other);
+    void msg_draw();
+    GameObject *clone();
+};
+
 class PoisonProjectile : public Projectile {
 public:
     int modelIndex;             // 0x54: resource of its model

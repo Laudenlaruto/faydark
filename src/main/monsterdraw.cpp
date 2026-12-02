@@ -1,6 +1,7 @@
 // msg_draw of monsters that just draw their first model/texture; moves into the per-monster units
 // (main/Ghoul, main/Web, main/VampireLord, main/Cthulu) as they are decompiled.
 #include "monsters.h"
+#include "web.h"
 
 void Ghoul::msg_draw()
 {

@@ -200,13 +200,6 @@ public:
     const char *getMinibossName();
 };
 
-class SmallSpider : public Creature {
-public:
-    void msg_collision(GameObject *other);
-    void msg_draw();
-    GameObject *clone();
-};
-
 class WoodElfSoldier : public Creature {
 public:
     char pad3C0[0x3E0 - sizeof(Creature)];
