@@ -42,13 +42,6 @@ public:
     GameObject *clone();
 };
 
-class Timer : public GameObject {
-public:
-    int f4C;
-    int f50;
-    GameObject *clone();
-};
-
 class WeaponRack : public GameObject {
 public:
     int f4C;

@@ -5,6 +5,7 @@
 #include "cat.h"
 #include "generator.h"
 #include "monsters.h"
+#include "timer.h"
 
 extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"

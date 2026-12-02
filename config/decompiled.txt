@@ -3990,3 +3990,5 @@ __tf16PoisonProjectile                           src/main/web.cpp
 _$_8LavaBomb                                     src/main/lavamonster.cpp
 __tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp
+msg_trigger__5Timeri                             src/main/container.cpp
+msg_run__5Timer                                  src/main/container.cpp
