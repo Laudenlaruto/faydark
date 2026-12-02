@@ -761,8 +761,8 @@ segments:
       - [0x0EE280, cpp, decomp/stubs8_437]  # decompiled, see config/decompiled.txt
       - [0x0EE2C0, asm, main/LavaBomb]  # 2 funcs
       - [0x0EE390, cpp, decomp/cat_438]  # decompiled, see config/decompiled.txt
-      - [0x0EEF40, asm, main/Badger]  # 3 funcs
-      - [0x0EFE40, cpp, decomp/badger_439]  # decompiled, see config/decompiled.txt
+      - [0x0EEF40, asm, main/Badger]  # 2 funcs
+      - [0x0EFAA8, cpp, decomp/badger_439]  # decompiled, see config/decompiled.txt
       - [0x0EFEA8, cpp, decomp/stubs4_440]  # decompiled, see config/decompiled.txt
       - [0x0EFEB0, asm, main/Critter]  # 2 funcs
       - [0x0F0F48, cpp, decomp/critter_441]  # decompiled, see config/decompiled.txt

@@ -50,9 +50,11 @@ public:
 
 class Badger : public Creature {
 public:
-    char pad3C0[0x3C8 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: cleared by the one-shot states
+    char pad3C4[0x3C8 - 0x3C4];
     GameObject *clone();
     void msg_draw();
+    void setState(int newState);
 };
 
 struct gameLinePathState {      // 0x38 bytes: where the path a critter follows has got to
