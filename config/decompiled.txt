@@ -4005,6 +4005,7 @@ leaveCommander__14WoodElfSoldier              src/main/woodelfsoldier.cpp
 msg_collisionWorld__6GoblinG6Point3           src/main/goblin.cpp
 setWeapons__6Goblin                           src/main/goblin.cpp
 msg_load__8SkeletonPc                         src/main/skeleton.cpp
+msg_draw__8Skelight                           src/main/skeleton.cpp
 msg_save__6GoblinPc                           src/main/goblin.cpp
 msg_load__6GoblinPc                           src/main/goblin.cpp
 convertToBat__11VampireLord                   src/main/vampirelord.cpp

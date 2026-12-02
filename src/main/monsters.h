@@ -179,7 +179,12 @@ public:
 
 class Skelight : public Creature {
 public:
-    char pad3C0[0x458 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: set while it carries its sword
+    char pad3C4[0x3C8 - 0x3C4];
+    char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
+    item::description attack;   // 0x408: the effects of its attacks
+    char pad450[0x458 - 0x450];
+    void msg_draw();
     GameObject *clone();
 };
 

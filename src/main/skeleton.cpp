@@ -61,6 +61,20 @@ int Skeleton::msg_load(char *buf)
     return buf - start;
 }
 
+// Draws it (the weapon effect of its attacks first while it carries its sword), then the sword on top.
+void Skelight::msg_draw()
+{
+    if (f3C0)
+        fxRunWeapon(&attack, (_modelHeader *)lumpFindResource("equipmnt.lmp", "long_sword1.vif"), (fxWeaponState *)fxState, pos,
+                    heading, (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (f3C0) {
+        _modelHeader *sword = (_modelHeader *)lumpFindResource("equipmnt.lmp", "long_sword1.vif");
+        modelDrawAttachment(sword, (_texture *)lumpFindResource("equipmnt.lmp", "long_sword1.tex"), 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+    }
+}
+
 // Hurt by anything but another skeleton.
 void Skeleton::msg_hurt(float damage, GameObject *from, int kind)
 {
