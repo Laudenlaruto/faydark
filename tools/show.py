@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Print a function's disassembly compactly, with string literals inlined.
 
-    tools/show.py lumpLoad__FPc [more names or demangled substrings...]
+    tools/show.py [--addr] lumpLoad__FPc [more names or demangled substrings...]
+
+Branch targets are printed as labels, so instruction addresses are left out
+unless --addr is given.
 """
 
 from __future__ import annotations
@@ -45,7 +48,9 @@ def find(name: str):
 
 
 def main():
-    for name in sys.argv[1:]:
+    args = sys.argv[1:]
+    addr = "--addr" in args
+    for name in (a for a in args if a != "--addr"):
         hit = find(name)
         if not hit:
             print(f"{name}: not found")
@@ -56,6 +61,11 @@ def main():
         for line in body.splitlines():
             line = re.sub(r"/\* [0-9A-F]+ ([0-9A-F]+) [0-9A-F]+ \*/\s*", r"\1 ", line)
             line = re.sub(r"^\s+", "", line)
+            # opcodes the disassembler only knows as data: keep the decoded instruction
+            line = re.sub(r"\.word\s+0x[0-9A-Fa-f]+\s+# (.*?) # [0-9A-F]+ <InstrIdType: [^>]*>", r"\1", line)
+            if not addr:
+                line = re.sub(r"^[0-9A-F]{8} ", "", line)
+            line = re.sub(r"(?<=\S) {2,}(?=\S)", " ", line)
             if not line or line.startswith(".align"):
                 continue
             notes = [f'"{s[l]}"' for l in re.findall(r"\b(D_[0-9A-F]{8})\b", line) if l in s]
