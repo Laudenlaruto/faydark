@@ -232,6 +232,22 @@ found:
 }
 #endif
 
+extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
+extern char quickLoadStamp[0x40];
+extern char undoQuickLoadStamp[0x40];
+
+// Keeps the quick load stamp so the browser can undo a change of it.
+void prepareBrowserUndo(void)
+{
+    memcpy(undoQuickLoadStamp, quickLoadStamp, 0x40);
+}
+
+// Puts the quick load stamp back as prepareBrowserUndo kept it.
+void undoBrowser(void)
+{
+    memcpy(quickLoadStamp, undoQuickLoadStamp, 0x40);
+}
+
 // Sends the card the command sequence that resets the named file.
 void resetFile(char *name)
 {
