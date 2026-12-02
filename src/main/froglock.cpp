@@ -1,5 +1,21 @@
 // Unit main/Froglock.
 #include "monsters.h"
+#include "fx.h"
+
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws it (the weapon effect of its attacks first while f3C0 is set), and the attachment of f3C0 on top.
+void Froglock::msg_draw()
+{
+    if (f3C0)
+        fxRunWeapon(&attack, (_modelHeader *)resources[f3C0].anim, (fxWeaponState *)fxState, pos, heading,
+                    (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (f3C0)
+        modelDrawAttachment((_modelHeader *)resources[f3C0].anim, (_texture *)resources[f3C0 + 2].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+}
 
 // Writes the words at 0x3C0 and 0xD0 after the creature's own state.
 int Froglock::msg_save(char *buf)

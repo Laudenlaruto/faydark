@@ -122,11 +122,13 @@ public:
 class Froglock : public Creature {
 public:
     int f3C0;                   // 0x3C0: saved with the creature, cleared when its state is 10
-    char pad3C4[0x450 - 0x3C4];
+    char fxState[0x408 - 0x3C4];    // 0x3C4: fxWeaponState of the weapon effect
+    item::description attack;   // 0x408: the effects of its attacks
     char f450;
     char f451;
     char f452;
     char pad453[0x458 - 0x453];
+    void msg_draw();
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);

@@ -3995,3 +3995,4 @@ msg_trigger__5Timeri                             src/main/container.cpp
 msg_run__5Timer                                  src/main/container.cpp
 msg_run__11SmallSpider                           src/main/web.cpp
 worldPlotRouteProcess__Fi                     src/main/worldinitworld.cpp
+msg_draw__8Froglock                           src/main/froglock.cpp
