@@ -3818,6 +3818,7 @@ statsFrame__Fv                                src/main/displayquestinfo.cpp
 displayNextLevel__FP11skillStructiii          src/main/displayquestinfo.cpp
 msgHudSetPlayerBusy__Fcc                      src/main/hudmsgcallback.cpp
 hudNetWaitMsgReady__Fv                        src/main/hudmsgcallback.cpp
+hudShowBust__FPcPUsii                         src/main/hudmsgcallback.cpp
 hudLetterBox__Fv                              src/main/hudmsgcallback.cpp
 hudFadeScreen__Fi                             src/main/hudmsgcallback.cpp
 hudKick__Fv                                   src/main/hudmsgcallback.cpp

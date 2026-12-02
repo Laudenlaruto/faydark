@@ -656,7 +656,6 @@ segments:
       - [0x0C7B30, cpp, decomp/hudmsgcallback_366]  # decompiled, see config/decompiled.txt
       - [0x0C7DA0, cpp, decomp/stubs7_367]  # decompiled, see config/decompiled.txt
       - [0x0C7DB8, cpp, decomp/hudmsgcallback_368]  # decompiled, see config/decompiled.txt
-      - [0x0C7EB8, asm, main/hudShowBust]  # 1 funcs
       - [0x0C7F68, cpp, decomp/stubs11_369]  # decompiled, see config/decompiled.txt
       - [0x0C7F90, cpp, decomp/hudmsgcallback_370]  # decompiled, see config/decompiled.txt
       - [0x0C8070, cpp, decomp/stubs2_371]  # decompiled, see config/decompiled.txt

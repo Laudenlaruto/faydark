@@ -434,24 +434,26 @@ extern int drawBustCur;
 extern int drawBustMax;
 extern "C" char *strcpy(char *dst, const char *src);
 
-#ifdef NONMATCHING
-// Draft, 39/43 aligned, same size: the same camera-mode `xori` difference as hudShowCompass (`!(f34 ^ 1)` is folded back into
-// `== 1` by the compiler, so retail's form is something else). FAKEMATCH? lead (2026-11-27): the permuter matches it (score 0, in
-// 330 iterations) with the camera test moved into `inline int f(Camera *c) { return c->f34 == 1; }`, most likely an inline
-// method of Camera in the original; declaring one in net.h's Camera makes playerNewQuickSpellToggle and hudAssignSpellBookSpell
-// mismatch (see the progress log), so it waits for those to be isolated. hudShowCompass probably has the same shape.
+// The camera test is written `(f34 ^ 1) != 0` (the upstream form): retail has the xori there, `!= 1` gives a different branch.
 // Puts a character's bust on screen for a few frames: its picture, its name and a counter (`cur` of `max`).
 void hudShowBust(char *tex, unsigned short *name, int cur, int max)
 {
-    if (!hudNoDraw && !interfaceOn && gameCam->f34 == 1 && !coreLoadingScreenRunning && !gameNoDraw) {
-        drawBustOn = 5;
-        strcpy(drawBustTexName, tex);
-        ustrcpy(drawBustTitle, name);
-        drawBustCur = cur;
-        drawBustMax = max;
-    }
+    if (hudNoDraw)
+        return;
+    if (interfaceOn)
+        return;
+    if ((gameCam->f34 ^ 1) != 0)
+        return;
+    if (coreLoadingScreenRunning)
+        return;
+    if (gameNoDraw)
+        return;
+    drawBustOn = 5;
+    strcpy(drawBustTexName, tex);
+    ustrcpy(drawBustTitle, name);
+    drawBustCur = cur;
+    drawBustMax = max;
 }
-#endif
 
 // Shows `text` at the bottom of the screen for `frames` frames, to player `p` (everyone when -1); `always` shows it even while
 // an interface screen is open.
