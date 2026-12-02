@@ -55,9 +55,17 @@ public:
     void msg_draw();
 };
 
+struct gameLinePathState {      // 0x38 bytes: where the path a critter follows has got to
+    char pad00[0x14];
+    int f14;                    // 0x14: non-zero when the critter has a path
+    char pad18[0x38 - 0x18];
+};
+void gameLineInitPathState(gameLinePathState *s, char *path, Point3 *start);
+
 class Critter : public Creature {
 public:
-    char pad3C0[0x3FC - sizeof(Creature)];
+    gameLinePathState path;     // 0x3C0
+    float f3F8;                 // 0x3F8: from the "turnSpeed" tag (1.0 without one)
     int f3FC;                   // 0x3FC: frames added to the wake-up time of state 1
     int f400;                   // 0x400: ... of state 0
     int f404;                   // 0x404: ... of the animation timer of states 0 and 13
@@ -75,6 +83,7 @@ public:
     int f434;                   // 0x434
     float lift;                 // 0x438: how far above the ground it is drawn (a dying critter rises)
     int f43C;                   // 0x43C
+    Critter(char *name, Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_collision(GameObject *other);
     void msg_draw();

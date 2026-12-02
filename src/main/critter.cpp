@@ -236,3 +236,162 @@ void Critter::specificInit(char *name, char *lump)
         c28 = 0x78;
     }
 }
+
+extern "C" char *strcpy(char *dst, const char *src);
+void objectAddToRunList(GameObject *o);
+void objectAddToSlowRunList(GameObject *o);
+void animRandomizeTime(AnimationState *a);
+extern float D_00480D28;  // 1.2f, in .sdata
+extern const char D_0046DC90[];  // "lumpname"
+extern const char D_00485158[];  // "%s.lmp"
+extern const char D_00485160[];  // "wakname"
+extern const char D_00485168[];  // "%s.vif"
+extern const char D_00485170[];  // "rawname"
+extern const char D_00485178[];  // "%s.tex"
+extern const char D_00485180[];  // "%s.anm"
+extern const char D_00485188[];  // "%f"
+extern const char D_0046DCA0[];  // "idlename"
+extern const char D_0046DCB0[];  // "%s_idle.anm"
+extern const char D_0046DCC0[];  // "movename"
+extern const char D_0046DCD0[];  // "%s_move.anm"
+extern const char D_0046DCE0[];  // "followname"
+extern const char D_0046DCF0[];  // "%s_follow.anm"
+extern const char D_0046DD00[];  // "fleename"
+extern const char D_0046DD10[];  // "%s_flee.anm"
+extern const char D_0046DD20[];  // "osidlename"
+extern const char D_0046DD30[];  // "%s_osidle.anm"
+extern const char D_0046DD40[];  // "osfleename"
+extern const char D_0046DD50[];  // "%s_osflee.anm"
+extern const char D_0046DD60[];  // "turnSpeed"
+extern const char D_0046DD70[];  // "change%d"
+
+#ifdef NONMATCHING
+// Draft, same size (0x798), 484/486 aligned: only the scheduling of `li t0,18` (fAC) against the frameNm load / the cvt store of
+// f43C differs (retail loads frameNm first); statement order tried. D_00480D28 is retail's .sdata 1.2f.
+// A critter of the model `name` (lower-cased in place): hit points 4..17, its lump (default "<name>.lmp"), model, texture and
+// animations (idle, move, follow, flee and the oneshot idle / flee, each "<name>_<what>.anm" unless a tag names it) are looked up
+// by tag; the oneshot ones default to the normal ones. It starts in the state its tags and animations allow, the "changeN" tags
+// choose its model chunks, and specificInit sets what depends on the kind.
+Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, (float)(int)(eRand() % 14 + 4), tags)
+{
+    f43C = (int)homeRadius;
+    c28 = 10;
+    flags |= 8;
+    turnSpeed = D_00480D28;
+    radius = 10.0f;
+    createdFrame = frameNm;
+    fAC = 0x12;
+    f434 = 2;
+    chunkSet = 0;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    lift = 0.0f;
+    setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);
+    f3FC = 0xB4;
+    f400 = 0x3C;
+    f404 = 0xB4;
+    f408 = 0;
+    model = 0;
+    texture = 0;
+    anim430 = 0;
+    anim42C = 0;
+    f3CC = 0;
+    anim424 = 0;
+    anim420 = 0;
+    anim41C = 0;
+    anim418 = 0;
+    anim414 = 0;
+    for (char *p = name; *p; p++) {
+        int c = *p;
+        int lower = c;
+        if ((_ctype_ + 1)[c] & 1)
+            lower = c + 0x20;
+        *p = lower;
+    }
+    char base[16];
+    strcpy(base, name);
+    char lump[16];
+    char file[0x40];
+    if (findTagString((char *)D_0046DC90, 0))
+        sprintf(lump, D_00485158, findTagString((char *)D_0046DC90, 0));
+    else
+        sprintf(lump, D_00485158, base);
+    if (findTagString((char *)D_00485160, 0))
+        sprintf(file, D_00485168, findTagString((char *)D_00485160, 0));
+    else
+        sprintf(file, D_00485168, base);
+    model = (_modelHeader *)lumpFindResource(lump, file);
+    if (findTagString((char *)D_00485170, 0))
+        sprintf(file, D_00485178, findTagString((char *)D_00485170, 0));
+    else
+        sprintf(file, D_00485178, base);
+    texture = (_texture *)lumpFindResource(lump, file);
+    if (findTagString((char *)D_0046DCA0, 0))
+        sprintf(file, D_00485180, findTagString((char *)D_0046DCA0, 0));
+    else
+        sprintf(file, D_0046DCB0, base);
+    anim414 = (AnimationHeader *)lumpFindResource(lump, file);
+    if (findTagString((char *)D_0046DCC0, 0))
+        sprintf(file, D_00485180, findTagString((char *)D_0046DCC0, 0));
+    else
+        sprintf(file, D_0046DCD0, base);
+    anim420 = (AnimationHeader *)lumpFindResource(lump, file);
+    if (findTagString((char *)D_0046DCE0, 0))
+        sprintf(file, D_00485180, findTagString((char *)D_0046DCE0, 0));
+    else
+        sprintf(file, D_0046DCF0, base);
+    anim424 = (AnimationHeader *)lumpFindResource(lump, file);
+    if (findTagString((char *)D_0046DD00, 0))
+        sprintf(file, D_00485180, findTagString((char *)D_0046DD00, 0));
+    else
+        sprintf(file, D_0046DD10, base);
+    f3CC = (int)lumpFindResource(lump, file);
+    if (findTagString((char *)D_0046DD20, 0))
+        sprintf(file, D_00485180, findTagString((char *)D_0046DD20, 0));
+    else
+        sprintf(file, D_0046DD30, base);
+    anim42C = (AnimationHeader *)lumpFindResource(lump, file);
+    if (!anim42C)
+        anim42C = anim414;
+    if (findTagString((char *)D_0046DD40, 0))
+        sprintf(file, D_00485180, findTagString((char *)D_0046DD40, 0));
+    else
+        sprintf(file, D_0046DD50, base);
+    anim430 = (AnimationHeader *)lumpFindResource(lump, file);
+    if (!anim430)
+        anim430 = (AnimationHeader *)f3CC;
+    char *turn = findTagString((char *)D_0046DD60, 0);
+    if (turn)
+        sscanf(turn, D_00485188, &f3F8);
+    else
+        f3F8 = 1.0f;
+    animInitState(&animation);
+    gameLineInitPathState(&path, findTagString((char *)D_00485190, 0), &this->pos);
+    if (path.f14) {
+        flags |= 5;
+        animAdd(&animation, anim420, 0x801);
+        animRandomizeTime(&animation);
+        setState(12);
+    } else if (findTagInt((char *)D_00485198, 0))
+        setState(13);
+    else if (anim414)
+        setState(0);
+    else if (anim420)
+        setState(1);
+    for (int i = 0; i < 32; i++) {
+        char change[16];
+        sprintf(change, D_0046DD70, i);
+        if (findTagString(change, 0))
+            chunkSet |= 1 << i;
+    }
+    specificInit(base, lump);
+    activeChunks = modelGetActiveChunks(model, chunkSet);
+    if (state == 12)
+        objectAddToRunList(this);
+    else
+        objectAddToSlowRunList(this);
+    finishConstruction();
+}
+#endif
