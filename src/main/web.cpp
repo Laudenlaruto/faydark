@@ -1,11 +1,25 @@
 // Unit main/Web.
 #include "monsters.h"
+#include "web.h"
+#include "math3d.h"
 
 extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
 void soundResetStream(int stream);
 void soundStartMusic(char *name, int flags);
+
+// Draws the spit, turned a quarter and scaled.
+void PoisonProjectile::msg_draw()
+{
+    Matrix44 mat;
+    Point3 at = pos;
+    matMakeTransYawScale((Matrix34 *)&mat, at, heading + 0x4000, scale);
+    _modelHeader *model = (_modelHeader *)resources[modelIndex].anim;
+    _texture *texture = (_texture *)resources[textureIndex].anim;
+    Point3 at2 = pos;
+    modelDraw(model, texture, 1, at2, (Matrix34 *)&mat,&animation,-1, 0, 0);
+}
 
 // Draws the spider with the skin of its kind (resources 3 and 4, or 5 and 6, else 1 and 2).
 void Spider::msg_draw()
