@@ -4,6 +4,15 @@
 
 extern char ramSlot[0xB29C8];       // the saved game being built in RAM: header, then camera/jump gate parts, then players
 int jumpGateSaveFootPrint(void);
+void convertPointersToIndicies(int);
+
+// Starts player p from its packed entry (41 bytes each: name, class, look bytes) and converts the pointers of the save.
+void MC_BuildPackedPlayer(playerEntry *e, int p)
+{
+    char *q = (char *)(p * 0x29 + (int)e);
+    playerInit(p, q[0x20], q, q[0x21], q[0x22], q[0x24], q[0x23], q + 0x25);
+    convertPointersToIndicies(p);
+}
 
 // Sets the number of players the RAM slot holds (in its header and again in the player table after the camera's and
 // jump gates' parts of the save).
