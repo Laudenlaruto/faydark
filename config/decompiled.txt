@@ -3996,3 +3996,5 @@ msg_run__5Timer                                  src/main/container.cpp
 msg_run__11SmallSpider                           src/main/web.cpp
 worldPlotRouteProcess__Fi                     src/main/worldinitworld.cpp
 msg_draw__8Froglock                           src/main/froglock.cpp
+lightOn__11AddParticle                        src/main/autoprop.cpp
+lightOff__11AddParticle                       src/main/autoprop.cpp
