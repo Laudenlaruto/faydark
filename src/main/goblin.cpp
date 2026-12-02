@@ -55,6 +55,15 @@ void Goblin::msg_collisionWorld(Point3 where)
         animAddOneShot((AnimationState *)&animation, (AnimationHeader *)resources[0x15].anim, 0.1f, 0.1f, 0x20);
 }
 
+// Goblin::msg_moveCollision(GameObject **) (0x22F240) matches in tools/match.py with the body below (needs gameobject.h for
+// Container), but declaring it in monsters.h makes msg_poke__8Creaturei 8 bytes longer in the image, wherever in the class:
+//     if (state == 8 && !(((AnimationState *)&animation)->status & 0x20)) {
+//         animAddOneShot((AnimationState *)&animation, (AnimationHeader *)resources[0x15].anim, 0.1f, 0.1f, 0x20);
+//         for (int i = 0; others[i]; i++)
+//             if (typeid(*others[i]) == typeid(Container))
+//                 others[i]->msg_hurt(1.0f, this, 1);
+//     }
+
 // Saves what the goblin keeps beyond the creature: f3CC, f3DC, f3E0 and fD0.
 int Goblin::msg_save(char *buf)
 {
