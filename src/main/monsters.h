@@ -212,6 +212,9 @@ public:
 class WoodElfSoldier : public Creature {
 public:
     char pad3C0[0x3E0 - sizeof(Creature)];
+    WoodElfSoldier *findCommander();
+    int joinCommander();
+    void leaveCommander();
     void msg_draw();
     void drawArrow();
     GameObject *clone();
