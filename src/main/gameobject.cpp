@@ -127,10 +127,7 @@ GameObject *Generator::clone()
 // The monster clones (Ghoul...) are this plus their own fields from 0x3C0.
 GameObject *Creature::clone()
 { return new (blockAlloc(sizeof(Creature))) Creature(*this); }
-// CosmeticPropAnim::clone, 72/85 aligned (f58 a pointer): retail loads the base field at 0x34 first and copies f58 last; the pointer/int mix of
-// f4C..f60 that gives that schedule is not found
-GameObject *CosmeticPropAnim::clone()
-{ return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
+GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
 // Not linked (see the note above Container::clone).
 // The monster clones: Creature's part (the same schedule problem as Creature::clone above, see there) plus the
 // monster's own fields from 0x3C0, still padding in monsters.h (the allocation sizes are retail's).

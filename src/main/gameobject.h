@@ -577,7 +577,7 @@ public:
     char *f54;
     char *f58;             // animation name
     void *f5C;
-    void *f60;
+    int f60;
     AnimationState anim;   // 0x64
     char f8C;
     int f90;

@@ -163,7 +163,7 @@ int CosmeticPropAnim::msg_load(char *buf)
     c29 = (int)height;
     c28 = (int)radius;
     f5C = lumpFindResource(f4C, f50);
-    f60 = lumpFindResource(f4C, f54);
+    f60 = (int)lumpFindResource(f4C, f54);
     if (f94 & 2)
         mode = 4;
     animAdd(&anim, (AnimationHeader *)lumpFindResource(f4C, f58), mode);
@@ -243,7 +243,7 @@ CosmeticPropAnim::CosmeticPropAnim(Point3 at, short h, int addFlags, int ht, int
     f4C = lump;
     f50 = res;
     f5C = lumpFindResource(f4C, f50);
-    f60 = lumpFindResource(f4C, f54);
+    f60 = (int)lumpFindResource(f4C, f54);
     int mode = 1;
     if (f94 & 2)
         mode = 4;
