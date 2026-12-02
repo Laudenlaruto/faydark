@@ -69,13 +69,13 @@ sceGsGParam *sceGsGetGParam(void);
 #ifdef NONMATCHING
 /* Draft, 96/100: in case 0 retail has the registers of the sceGsFFMode value and of the sceGsVSCfunc test
    (v1 and v0) the other way round. */
-void sceGsResetGraph(short mode, short inter, short omode, short ffmode)
-{
-    sceGsGParam *gp;
+#endif
 
+// Matched by the permuter farm (1 changed lines from the draft).
+void sceGsResetGraph(short mode, short inter, short omode, short ffmode) {
+    sceGsGParam * gp;
     switch (mode) {
-    case 0:
-        gp = sceGsGetGParam();
+        case 0 : gp = sceGsGetGParam();
         GS_CSR = 0x200;
         gp->sceGsInterMode = inter;
         gp->sceGsOutMode = omode;
@@ -83,6 +83,7 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)
         GsPutIMR(0xff00);
         gp->sceGsFFMode = ffmode ? 1 : 0;
         if (gp->sceGsVSCfunc) {
+            gp->sceGsFFMode = ffmode != 0;
             DisableIntc(2);
             RemoveIntcHandler(2, gp->sceGsVSCid);
             gp->sceGsVSCfunc = 0;
@@ -90,11 +91,9 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)
         }
         SetGsCrt(inter & 1, omode & 0xff, ffmode & 1);
         break;
-    case 1:
-        GS_CSR = 0x100;
+        case 1 : GS_CSR = 0x100;
         break;
-    case 5:
-        gp = sceGsGetGParam();
+        case 5 : gp = sceGsGetGParam();
         gp->sceGsInterMode = inter;
         gp->sceGsOutMode = omode;
         gp->sceGsFFMode = ffmode != 0;
@@ -103,8 +102,6 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode)
         break;
     }
 }
-
-#endif
 
 sceGsGParam *sceGsGetGParam(void)
 {
