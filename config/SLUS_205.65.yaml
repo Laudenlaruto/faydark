@@ -777,7 +777,6 @@ segments:
       - [0x0F2E00, asm, main/Scorpion_2]  # 1 funcs
       - [0x0F2F08, asm, main/Soul]  # 7 funcs
       - [0x0F4EE8, cpp, decomp/soul_450]  # decompiled, see config/decompiled.txt
-      - [0x0F4F40, asm, main/Soul_2]  # 2 funcs
       - [0x0F5010, cpp, decomp/stubs8_451]  # decompiled, see config/decompiled.txt
       - [0x0F5030, asm, main/GLOBAL_I_soulResourceMap]  # 1 funcs
       - [0x0F5050, asm, main/Ulthork]  # 6 funcs
