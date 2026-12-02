@@ -3806,6 +3806,7 @@ popPause__Fi                                  src/main/convertpointerstoindicies
 getLongLevelName__FPc                         src/main/convertpointerstoindicies.cpp
 stopCardQuery__Fv                             src/main/convertpointerstoindicies.cpp
 MC_NameToAct__FPc                             src/main/convertpointerstoindicies.cpp
+MC_NameToSize__FPc                            src/main/convertpointerstoindicies.cpp
 MC_IsLevelInCurAct__FPc                       src/main/convertpointerstoindicies.cpp
 MC_ResetAutoCheckPointSave__FPc               src/main/convertpointerstoindicies.cpp
 inventoryFrameRun__Fv                         src/main/inventoryload.cpp

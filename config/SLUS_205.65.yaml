@@ -1035,7 +1035,6 @@ segments:
       - [0x15AEA0, cpp, decomp/convertpointerstoindicies_594]  # decompiled, see config/decompiled.txt
       - [0x15AFB8, cpp, decomp/stubs2_595]  # decompiled, see config/decompiled.txt
       - [0x15AFC0, cpp, decomp/convertpointerstoindicies_596]  # decompiled, see config/decompiled.txt
-      - [0x15B148, asm, main/MC_NameToSize]  # 1 funcs
       - [0x15B248, cpp, decomp/stubs11_597]  # decompiled, see config/decompiled.txt
       - [0x15B298, asm, main/MC_ChangePlayers]  # 1 funcs
       - [0x15B308, cpp, decomp/convertpointerstoindicies_598]  # decompiled, see config/decompiled.txt

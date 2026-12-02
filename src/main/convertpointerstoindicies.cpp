@@ -148,7 +148,7 @@ void stopCardQuery(void)
 
 struct ActLevel {               // allActs[act][n]: a level of the act
     char *name;
-    int f04;
+    int size;                   // the level's size class
 };
 extern int actLevelCount[];     // the number of levels in each act
 extern ActLevel *allActs[];
@@ -170,6 +170,19 @@ done:
     return i != actCount ? i : -1;
 }
 
+// The size class of the level called name, or -1.
+int MC_NameToSize(char *name)
+{
+    int i, j;
+    for (i = 0; i < actCount; i++) {
+        for (j = 0; j < actLevelCount[i]; j++) {
+            if (strcmp(allActs[i][j].name, name) == 0)
+                return allActs[i][j].size;
+        }
+    }
+    return -1;
+}
+
 // Whether the level name is one of the current act's (MC_NameToAct, inlined).
 int MC_IsLevelInCurAct(char *name)
 {
@@ -185,6 +198,39 @@ done:
     act = (i != actCount) ? i : -1;
     return act == curAct;
 }
+
+#ifdef NONMATCHING
+// Reads the RAM slot's save for the network game list: the name of its level (copied into name), its byte at 0x6C (a2) and a
+// byte of the first player (a1).
+// NONMATCHING (43/67 aligned): retail re-materializes the address of ramSlot after the loop (lui s2) and keeps only
+// ramSlot+0x70 in a register; GCC keeps the base in a register (s2) and derives +0x70 from it.
+void MC_GetNetGameInfo(int *a1, int *a2, char *name)
+{
+    char *p = ramSlot + 0x70;
+    unsigned short *s;
+    int n;
+    p = gameCam->GetSaveFootPrint() + p;
+    p += jumpGateSaveFootPrint();
+    p += 0x1008;
+    for (int k = 0; k < 4; k++) {   // MC_GetRamPlayerPtr(0), inlined
+        p += 0xE;
+        if (k == 0)
+            goto found;
+        p += 0x5DB0;
+    }
+    p = 0;
+found:
+    s = textGetString(ramSlot);
+    n = 0;
+    while (s[n] != 0) {
+        name[n] = s[n];
+        n++;
+    }
+    name[n] = s[n];
+    *a2 = ramSlot[0x6C];
+    *a1 = p[0x58];
+}
+#endif
 
 // Sends the card the command sequence that resets the named file.
 void resetFile(char *name)
