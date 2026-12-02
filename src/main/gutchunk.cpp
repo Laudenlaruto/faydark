@@ -507,7 +507,7 @@ Ice::Ice(Point3 pos, short h, char *lump, char *model, char *texture, char *a, c
     f4C = lump;
     f50 = model;
     f60 = (GameObject *)lumpFindResource(lump, model);
-    f64 = (GameObject *)lumpFindResource(f4C, f54);
+    f64 = (int)lumpFindResource(f4C, f54);
     radius = 200.0f;
     height = 200.0f;
     objectAddToRunList(this);

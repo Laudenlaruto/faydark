@@ -913,6 +913,7 @@ clone__5Timer                                 src/main/gameobject.cpp
 clone__7Counter                               src/main/gameobject.cpp
 clone__4Fire                                  src/main/gameobject.cpp
 clone__5Lever                                 src/main/gameobject.cpp
+clone__3Ice                                   src/main/gameobject.cpp
 clone__6Switch                                src/main/gameobject.cpp
 clone__10ShopDaemon                           src/main/gameobject.cpp
 clone__7Weather                               src/main/gameobject.cpp

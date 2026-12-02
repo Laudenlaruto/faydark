@@ -105,8 +105,8 @@ segments:
       - [0x013CE0, cpp, decomp/gameobject_018]  # decompiled, see config/decompiled.txt
       - [0x013DD8, asm, main/Creature_9]  # 1 funcs
       - [0x014310, cpp, decomp/gameobject_019]  # decompiled, see config/decompiled.txt
-      - [0x0154D8, asm, main/Container]  # 2 funcs
-      - [0x015780, cpp, decomp/gameobject_020]  # decompiled, see config/decompiled.txt
+      - [0x0154D8, asm, main/Container]  # 1 funcs
+      - [0x015648, cpp, decomp/gameobject_020]  # decompiled, see config/decompiled.txt
       - [0x0158C0, asm, main/CosmeticPropAnim]  # 1 funcs
       - [0x015A18, cpp, decomp/gameobject_021]  # decompiled, see config/decompiled.txt
       - [0x016388, asm, main/Player]  # 33 funcs

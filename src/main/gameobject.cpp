@@ -74,10 +74,7 @@ GameObject *GroundPoundEffect::clone() { return new (blockAlloc(sizeof(GroundPou
 GameObject *DoorSwing::clone() { return new (blockAlloc(sizeof(DoorSwing))) DoorSwing(*this); }
 GameObject *RollDoor::clone() { return new (blockAlloc(sizeof(RollDoor))) RollDoor(*this); }
 GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) FloorSwitch(*this); }
-// Not linked (see the note above Container::clone).
-// 66/78 aligned: retail copies the base field at 0x44 after the one at 0x40 and the last ints of the class out of order.
-GameObject *Ice::clone()
-{ return new (blockAlloc(sizeof(Ice))) Ice(*this); }
+GameObject *Ice::clone() { return new (blockAlloc(sizeof(Ice))) Ice(*this); }
 GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
 GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))) DummyDamager(*this); }
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }

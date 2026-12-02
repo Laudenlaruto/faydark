@@ -547,8 +547,8 @@ public:
     char *f54;                  // the texture's name
     char *f58;
     char *f5C;
-    GameObject *f60;            // 0x60: its model (a _modelHeader)
-    GameObject *f64;            // 0x64: its texture
+    void *f60;                  // 0x60: its model (a _modelHeader)
+    int f64;                    // 0x64: its texture
     Ice(Point3 pos, short heading, char *lump, char *model, char *texture, char *a, char *b);
     GameObject *clone();
     void msg_draw();
