@@ -4002,6 +4002,7 @@ joinCommander__14WoodElfSoldier               src/main/woodelfsoldier.cpp
 leaveCommander__14WoodElfSoldier              src/main/woodelfsoldier.cpp
 msg_save__6GoblinPc                           src/main/goblin.cpp
 msg_load__6GoblinPc                           src/main/goblin.cpp
+joinCommander__3Orc                           src/main/orc.cpp
 msg_save__3OrcPc                              src/main/orc.cpp
 msg_load__3OrcPc                              src/main/orc.cpp
 lightOn__11AddParticle                        src/main/autoprop.cpp

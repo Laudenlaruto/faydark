@@ -1,5 +1,20 @@
 // Unit main/Orc.
 #include "monsters.h"
+#include "list.h"
+
+// Links itself to the commander found for it (the list at 0x468) and counts itself in the commander's byte at 0x46C; 1 when
+// there is one, else 0.
+int Orc::joinCommander()
+{
+    Orc *c = findCommander();
+    ListHead *mine = (ListHead *)((char *)this + 0x468);
+    if (c) {
+        listOnewayLink(mine, (ListHead *)c, c);
+        ((unsigned char *)mine->first->object)[0x46C]++;
+        return 1;
+    }
+    return 0;
+}
 
 // Saves what the orc keeps beyond the creature: f45C, f3CC, f458 and fD0.
 int Orc::msg_save(char *buf)

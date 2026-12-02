@@ -274,6 +274,8 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initType(bool flag);
+    Orc *findCommander();
+    int joinCommander();
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
