@@ -51,8 +51,8 @@ void SuperOrc::msg_trigger(int id)
     soundStartMusic(name, 0x103);
 }
 
-// SuperOrc::msg_draw (0x229F90) matches with this body, but declaring it in creature.h shifts the image (as for Goblin::
-// msg_moveCollision), so it is left out until the header layout is sorted:
+// SuperOrc::msg_draw (0x229F90) matches in match.py with this body, but declaring it in creature.h shifts the image (as for
+// Goblin::msg_moveCollision; before or after clone() makes no difference), so it stays a note:
 //   fxRunWeapon((item::description *)((char *)this + 0x410), (_modelHeader *)resources[15].anim,
 //               (fxWeaponState *)((char *)this + 0x3CC), pos, heading, (_modelHeader *)resources[1].anim,
 //               (AnimationState *)&animation, 0.5f, state == 6, 0, speedScale, 0);
