@@ -1,5 +1,6 @@
 // Unit main/LavaMonster.
 #include "monsters.h"
+#include "lavamonster.h"
 
 void modelSetShadowScale(float scale);
 void lightSetColorScale(float r, float g, float b);
@@ -19,6 +20,18 @@ void LavaMonster::msg_draw()
     if (f3C0)
         modelDrawAttachment((_modelHeader *)resources[28].anim, (_texture *)resources[29].anim, 0, getModel(), rec, -1, -1, 0);
     modelResetOptionalParams();
+}
+
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+void matRot(Matrix34 *m, int axis, short angle);
+
+// Draws the bomb tumbling about its x axis, turned to its heading.
+void LavaBomb::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    matRot(&mat, 0, f1C4);
+    modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 3, pos, &mat, 0, -1, 0, 0);
 }
 
 // Writes whether its attacks carry attribute 0x15 after the creature's own state.

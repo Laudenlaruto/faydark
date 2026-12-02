@@ -3961,4 +3961,7 @@ __tf15PushPhysicsProp                            src/main/gameobject.cpp
 __tf16CosmeticPropAnim                           src/main/gameobject.cpp
 __tf3Ice                                         src/main/gameobject.cpp
 msg_draw__10FlyingText                           src/main/gutchunk.cpp
+msg_draw__8LavaBomb                              src/main/lavamonster.cpp
+_$_8LavaBomb                                     src/main/lavamonster.cpp
+__tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp
