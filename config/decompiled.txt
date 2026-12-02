@@ -3993,3 +3993,4 @@ __tf9Container                                   src/main/gameobject.cpp
 msg_trigger__5Timeri                             src/main/container.cpp
 msg_run__5Timer                                  src/main/container.cpp
 msg_run__11SmallSpider                           src/main/web.cpp
+worldPlotRouteProcess__Fi                     src/main/worldinitworld.cpp

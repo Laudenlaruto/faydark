@@ -965,36 +965,27 @@ void worldAllocateSegments(_worldHeader *w)
 }
 #endif
 
-#ifdef NONMATCHING
-// 45/46 aligned, same size (farm's improved-clean form): only the store of rqTail on the `head == i` exit differs (retail
-// stores the scan index register, ours the head register, equal on that path). `i == head` is worse (44/46).
-// Every other frame, plots the oldest queued route: empty requests at the tail are skipped first.
-void worldPlotRouteProcess(int)
-{
-    if (frameNm & 1)
-        return;
+// Matched by the permuter farm (1 changed lines from the draft).
+void worldPlotRouteProcess(int) {
+    if (frameNm & 1) return;
     int tail = rqTail;
     int i = tail;
     int head = rqHead;
-    if (head == tail)
-        return;
-    if (routeQueue[tail].list.first == 0) {
+    if (head == tail) return;
+    if (routeQueue[tail] . list . first == 0) {
+        rqTail = i;
         for (;;) {
             i = (i + 1) & 0x7F;
             rqTail = i;
-            if (head == i)
-                return;
-            if (routeQueue[i].list.first != 0)
-                break;
+            if (head == i) return;
+            if (routeQueue[i] . list . first != 0) break;
         }
         rqTail = i;
         tail = i;
     }
-    if (head == tail)
-        return;
+    if (head == tail) return;
     routePlot(routeQueue[tail]);
 }
-#endif
 
 extern "C" float tanf(float x);
 extern const float D_00480040;      // degrees to radians
