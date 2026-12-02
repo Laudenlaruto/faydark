@@ -377,9 +377,11 @@ public:
     void msg_trigger(int id);
     int canGrab();
 };
+class Nightmare;
 class UndeadKnight : public Creature {
 public:
     char pad3C0[0x460 - 0x3C0];
+    void setHorse(Nightmare *horse);
     GameObject *clone();
 };
 class VampireLord : public Creature {
