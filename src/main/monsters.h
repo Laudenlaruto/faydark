@@ -43,6 +43,7 @@ public:
     GameObject *clone();
     void msg_draw();
     int msg_load(char *buf);
+    void loseBodyPart(int part);
 };
 
 class AntWave : public Creature {

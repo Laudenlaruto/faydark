@@ -1,5 +1,100 @@
 // Unit main/AntQueen.
 #include "monsters.h"
+#include "gameobject.h"
+
+extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+extern char bossMeterName[];            // the text key of the boss's name
+extern "C" char *strcpy(char *dst, const char *src);
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+
+// The chunk of the model that the lost parts (mask) leave behind.
+static inline GutChunk *makeChunk(Creature *s, long long mask, int flags)
+{
+    GutChunk *chunk = (GutChunk *)blockAlloc(0x268);
+    if (chunk)
+        new (chunk) GutChunk(s->pos, s->heading, (_modelHeader *)s->resources[1].anim, &s->animation,
+                             (char *)s->resources[0].id, (char *)s->resources[1].id, (char *)s->resources[2].id, mask, 14, flags,
+                             1.0f);
+    return chunk;
+}
+
+#ifdef NONMATCHING
+// Identical to retail but for the jump-table address: our switch emits its own .rodata table, retail's is jtbl_0046FAF0 in the
+// migrated rodata (the whole link then shifts), so it stays out of the build until rodata is migrated.
+// Marks body part `part` (0 to 7) as lost and throws what was showing of it off as a chunk, hopping up.
+void Ant::loseBodyPart(int part)
+{
+    long long before = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    switch (part) {
+    case 0:
+        chunkSet |= 2;
+        break;
+    case 1:
+        chunkSet |= 4;
+        break;
+    case 2:
+        chunkSet |= 8;
+        break;
+    case 3:
+        chunkSet |= 0x10;
+        break;
+    case 4:
+        chunkSet |= 0x20;
+        break;
+    case 5:
+        chunkSet |= 0x40;
+        break;
+    case 6:
+        chunkSet |= 0x80;
+        break;
+    case 7:
+        chunkSet |= 0x100;
+        break;
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    before &= ~activeChunks;
+    GutChunk *chunk = makeChunk(this, before, 2);
+    if (chunk)
+        chunk->body.vel.z += 2.0f;
+}
+#endif
+
+#ifdef NONMATCHING
+// Matches retail (checked with the declaration `void loseBodyPart(int part);` added to AntQueen in creature.h), but that one
+// line in the header changes how debugrecall.cpp's showCoords compiles (8 bytes longer: the CSE-hash fragility), so the
+// function stays out until a declaration can go somewhere else.
+// Throws what showed of the queen's chunks off as a gut chunk, hopping up.
+void AntQueen::loseBodyPart(int part)
+{
+    long long before = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    before &= ~activeChunks;
+    GutChunk *chunk = makeChunk(this, before, 0);
+    if (chunk)
+        chunk->body.vel.z += 2.0f;
+}
+#endif
+
+// The trigger puts the queen on the boss meter and starts the boss music, one of four tracks.
+void AntQueen::msg_trigger(int id)
+{
+    char name[32];
+    strcpy(bossMeterName, "AntQueen");
+    bossMeterCurrent = (int)hitPoints;
+    soundResetStream(0);
+    sprintf(name, "mx_boss_generic%d_l.vag", (eRand() & 3) + 1);
+    soundStartMusic(name, 0x103);
+}
+
+// The meter follows her hit points.
+void AntQueen::msg_hurt(float damage, GameObject *from, int kind)
+{
+    Creature::msg_hurt(damage, from, kind);
+    strcpy(bossMeterName, "AntQueen");
+    bossMeterCurrent = (int)hitPoints;
+}
 
 // Draws the ant with its second texture when its variant is set.
 void Ant::msg_draw()

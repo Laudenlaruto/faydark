@@ -819,7 +819,7 @@ segments:
       - [0x108820, cpp, decomp/antqueen_472]  # decompiled, see config/decompiled.txt
       - [0x108870, cpp, decomp/stubs14_473]  # decompiled, see config/decompiled.txt
       - [0x1088B8, cpp, decomp/antqueen_474]  # decompiled, see config/decompiled.txt
-      - [0x1089A0, asm, main/AntQueen]  # 3 funcs
+      - [0x108A80, asm, main/AntQueen]  # 1 funcs
       - [0x108B68, cpp, decomp/antqueen_475]  # decompiled, see config/decompiled.txt
       - [0x108BE8, asm, main/AntWave_2]  # 3 funcs
       - [0x108D80, asm, main/Spider]  # 25 funcs

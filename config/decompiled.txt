@@ -3974,6 +3974,8 @@ msg_draw__8AntQueen                              src/main/antqueen.cpp
 addTurnAnimation__8AntQueen                      src/main/antqueen.cpp
 subTurnAnimation__8AntQueen                      src/main/antqueen.cpp
 msg_draw__7AntWave                               src/main/antqueen.cpp
+msg_trigger__8AntQueeni                          src/main/antqueen.cpp
+msg_hurt__8AntQueenfP10GameObjecti               src/main/antqueen.cpp
 _$_8LavaBomb                                     src/main/lavamonster.cpp
 __tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp

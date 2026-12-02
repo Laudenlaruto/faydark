@@ -340,6 +340,8 @@ public:
     void msg_draw();
     void addTurnAnimation();
     void subTurnAnimation();
+    void msg_trigger(int id);
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 class Arenabeast : public Creature {
 public:
