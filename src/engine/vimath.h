@@ -251,6 +251,7 @@ public:
     void Mul(const VIQuat &a, const VIQuat &b);
     VIQuat operator*(const VIQuat &o) const;
     void ConvertFrom(const VIVect3 &hpr);
+    void UnitRotate(const VIVect3 &v, VIVect3 &out) const;
     void Slerp(const VIQuat &a, const VIQuat &b, float t);
     void RotateX(float angle);
     void RotateY(float angle);

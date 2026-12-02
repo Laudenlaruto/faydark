@@ -117,6 +117,42 @@ VIQuat VIQuat::operator*(const VIQuat &o) const
                   o.w * w - o.x * x - o.y * y - o.z * z);
 }
 
+#ifdef NONMATCHING
+// Draft, 7/128 aligned, 0xc8 (call form) vs retail's 0x200: retail inlines the product twice into four zero-initialised VIQuat
+// locals (0x00..0x3F), while a standalone operator* (no zeroing) is also emitted at 0x10D00E8, so the inline form differs
+// from the out-of-line one in some way not found.
+// The vector rotated by this unit quaternion, q * (v, 0) * conjugate(q).
+void VIQuat::UnitRotate(const VIVect3 &v, VIVect3 &out) const
+{
+    VIQuat conj;
+    conj.x = -x;
+    conj.y = -y;
+    conj.z = -z;
+    conj.w = w;
+    VIQuat p;
+    p.x = v.x;
+    p.y = v.y;
+    p.z = v.z;
+    VIQuat t = p * conj;
+    VIQuat r = *this * t;
+    out.x = r.x;
+    out.y = r.y;
+    out.z = r.z;
+}
+#endif
+
+#ifdef NONMATCHING
+// Draft, 27/35 aligned, 0x70 vs 0x8c: retail zeroes the matrix a second time after its constructor with VU0 macro code
+// (`vsub.xyzw vf4,vf0,vf0` and four `sqc2`, the inline VIMatrix44::Zero), which has no C++ spelling here.
+// The heading, pitch and roll of this quaternion, through its rotation matrix.
+void VIQuat::ConvertTo(VIVect3 &hpr) const
+{
+    VIMatrix44 m;
+    m.Rotate(*this);
+    m.ConvertToEulerZXY(hpr);
+}
+#endif
+
 // The rotation of `angle` radians around the x axis.
 void VIQuat::RotateX(float angle)
 {
