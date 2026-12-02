@@ -85,6 +85,36 @@ void MC_ResetAutoCheckPointSave(char *level)
     }
 }
 
+extern PlayerGold tempPlayerStruct[];
+void convertIndiciesToPointers(int);
+
+// Makes the temporary player i (as unpacked from a save) the real one.
+void MC_ConvertTempPlayerToReal(int i)
+{
+    player[i] = tempPlayerStruct[i];
+    convertIndiciesToPointers(i);
+}
+
+struct SavedLevelName {         // D_00839850: the levels saved so far (26 at most)
+    char name[0x18];
+};
+extern SavedLevelName D_00839850[];
+void gameGetFullLevelName(char *buf);
+
+// Whether the level being played is already in the table of saved levels.
+int MC_HasThisLevelBeenSaved(void)
+{
+    char buf[0x100];
+    SavedLevelName *p = D_00839850;
+    int i;
+    gameGetFullLevelName(buf);
+    for (i = 0; i < 26 && p[i].name[0] != 0; i++) {
+        if (strcmp(p[i].name, buf) == 0)
+            return 1;
+    }
+    return 0;
+}
+
 // Starts player p from its packed entry (41 bytes each: name, class, look bytes) and converts the pointers of the save.
 void MC_BuildPackedPlayer(playerEntry *e, int p)
 {
