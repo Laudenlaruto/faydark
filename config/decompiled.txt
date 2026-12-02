@@ -3810,6 +3810,7 @@ MC_NameToSize__FPc                            src/main/convertpointerstoindicies
 prepareBrowserUndo__Fv                        src/main/convertpointerstoindicies.cpp
 undoBrowser__Fv                               src/main/convertpointerstoindicies.cpp
 MC_IsLevelInCurAct__FPc                       src/main/convertpointerstoindicies.cpp
+MC_GetRandomLevelInAct__Fv                    src/main/convertpointerstoindicies.cpp
 MC_ResetAutoCheckPointSave__FPc               src/main/convertpointerstoindicies.cpp
 inventoryFrameRun__Fv                         src/main/inventoryload.cpp
 inventoryUnload__Fv                           src/main/inventoryload.cpp

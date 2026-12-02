@@ -199,6 +199,15 @@ done:
     return act == curAct;
 }
 
+extern unsigned int eRandState;
+
+// The name of a random level of the current act.
+char *MC_GetRandomLevelInAct(void)
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return allActs[curAct][(int)(eRandState >> 16) % actLevelCount[curAct]].name;
+}
+
 #ifdef NONMATCHING
 // Reads the RAM slot's save for the network game list: the name of its level (copied into name), its byte at 0x6C (a2) and a
 // byte of the first player (a1).
