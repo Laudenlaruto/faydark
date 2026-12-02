@@ -16,3 +16,10 @@ int Skeleton::msg_save(char *buf)
     buf += 4;
     return buf - start;
 }
+
+// Hurt by anything but another skeleton.
+void Skeleton::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (from && typeid(*from) != typeid(Skeleton))
+        Creature::msg_hurt(damage, from, kind);
+}

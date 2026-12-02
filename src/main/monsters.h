@@ -169,6 +169,7 @@ public:
     int f460;                   // 0x460: saved with the skeleton
     char pad464[0x468 - 0x464];
     int msg_save(char *buf);
+    void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
 };
 
