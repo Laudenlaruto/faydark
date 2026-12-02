@@ -288,6 +288,7 @@ public:
     short GetPitch();
     void Update();
     void Pop();
+    int GetSaveFootPrint();     // the size of the camera's part of a saved game
     void SetMode(int mode);
     void SetCutWasActive();
     void ChangeNetCam(int toggle);

@@ -1221,46 +1221,7 @@ int inventoryCheckWieldingStatus(int p, item::description *d)
 void menuSwitch(char **labels, int *actions, int p, int arg);
 extern "C" int sprintf(char *, const char *, ...);
 
-// The loops compare against `s->f60` (re-read in the loop, which GCC hoists into copies of the first load).
-// Opens the pop-up menu of the item the screen holds: a stack can be dropped (its label shows the amount), a worn item can be
-// unequipped, anything else equipped or dropped.
-void equipMenu(int p, int arg)
-{
-    PlayerGold *g = &player[p];
-    InventoryState *s = &inventory[p];
-    item::description *d = (item::description *)s->f60;
-    int worn = 0;
-    for (int i = 0; i < 16; i++) {
-        if (g->equipped[i] == s->f60)
-            worn = 1;
-    }
-    for (int i = 0; i < 2; i++) {
-        if (g->weaponSets[i] == s->f60)
-            worn = 1;
-    }
-    if (d->flags & 0x100) {
-        int actions[] = {4};
-        if (d->entry->armorKind == 8) {
-            char *labels[] = {"Drop x 20", 0};
-            if (d->quantity < 20)
-                sprintf(labels[0], "Drop x %d", d->quantity);
-            menuSwitch(labels, actions, p, arg);
-        } else {
-            char *labels[] = {"Drop", 0};
-            menuSwitch(labels, actions, p, arg);
-        }
-        return;
-    }
-    if (worn) {
-        char *labels[] = {"Unequip", "Drop", 0};
-        int actions[] = {6, 4};
-        menuSwitch(labels, actions, p, arg);
-    } else {
-        char *labels[] = {"Equip", "Drop", 0};
-        int actions[] = {5, 4};
-        menuSwitch(labels, actions, p, arg);
-    }
-}
+// equipMenu moved to isolated.cpp (layout dependent).
 
 void matIdent(Matrix34 *m);
 void matRot(Matrix34 *m, int axis, short angle);
