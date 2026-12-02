@@ -3963,6 +3963,9 @@ __tf3Ice                                         src/main/gameobject.cpp
 msg_draw__10FlyingText                           src/main/gutchunk.cpp
 msg_draw__8LavaBomb                              src/main/lavamonster.cpp
 loseBodyPart__8Scorpioni                         src/main/scorpion.cpp
+msg_save__8FroglockPc                            src/main/froglock.cpp
+msg_load__8FroglockPc                            src/main/froglock.cpp
+bCrossingWater__8Froglock                        src/main/froglock.cpp
 _$_8LavaBomb                                     src/main/lavamonster.cpp
 __tf8LavaBomb                                    src/main/lavamonster.cpp
 __tf9Container                                   src/main/gameobject.cpp

@@ -116,8 +116,17 @@ public:
 
 class Froglock : public Creature {
 public:
-    char pad3C0[0x458 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: saved with the creature, cleared when its state is 10
+    char pad3C4[0x450 - 0x3C4];
+    char f450;
+    char f451;
+    char f452;
+    char pad453[0x458 - 0x453];
     GameObject *clone();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+    void initAttackVariant();
+    int bCrossingWater();
 };
 
 class Gnome : public Creature {
