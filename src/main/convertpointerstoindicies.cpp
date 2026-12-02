@@ -1,6 +1,7 @@
 // main/convertPointersToIndicies (the memory card code)
 #include "net.h"
 #include "netlobby.h"
+#include "mcconfig.h"
 
 extern char ramSlot[0xB29C8];       // the saved game being built in RAM: header, then camera/jump gate parts, then players
 int jumpGateSaveFootPrint(void);
@@ -37,6 +38,51 @@ int moreRecent(int a, int b)
     if (ka < kb)
         return 0;
     return 1;
+}
+
+extern int asyncMode;
+extern int disableMC;
+extern int ranConfig;
+extern int delayCount;
+extern int saveCheckPointCount;
+extern unsigned char saveConfigEndGame;
+extern int gameBailFromGameLoop;
+extern char D_00474CC8[];
+extern char D_00485A78[];
+void newMode(int mode, int keep);
+void pushPause(void);
+int engineTaskActive(char *name);
+extern "C" int strcmp(const char *, const char *);
+
+// Asks for the game configuration to be saved in the background: flags is or-ed into the configuration's first word; with the
+// memory card disabled this only asks the game to bail out of its loop (when endGame is set).
+void MC_SaveConfigSilent(int flags, int endGame)
+{
+    int *p = (int *)&MC_GameConfig;
+    *p |= flags;
+    if (disableMC != 0) {
+        if (endGame != 0)
+            gameBailFromGameLoop = 0x65;
+    } else {
+        saveConfigEndGame = endGame;
+        ranConfig = 0;
+        delayCount = 0;
+        pushPause();
+        newMode(5, 0);
+    }
+}
+
+// Restarts the auto check point save countdown (10 when level is the saved one, else 1), unless the card is busy.
+void MC_ResetAutoCheckPointSave(char *level)
+{
+    if (asyncMode != 7 && asyncMode != 3) {
+        if (engineTaskActive(D_00474CC8) == 0) {
+            if (strcmp(level, D_00485A78) == 0)
+                saveCheckPointCount = 10;
+            else
+                saveCheckPointCount = 1;
+        }
+    }
 }
 
 // Starts player p from its packed entry (41 bytes each: name, class, look bytes) and converts the pointers of the save.

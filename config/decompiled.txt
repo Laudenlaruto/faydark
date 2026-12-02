@@ -3798,6 +3798,8 @@ MC_SetRamNmPlayers__Fi                        src/main/convertpointerstoindicies
 MC_GetRamPlayerPtr__Fi                        src/main/convertpointerstoindicies.cpp
 MC_BuildPackedPlayer__FP11playerEntryi        src/main/convertpointerstoindicies.cpp
 moreRecent__Fii                               src/main/convertpointerstoindicies.cpp
+MC_SaveConfigSilent__Fii                      src/main/convertpointerstoindicies.cpp
+MC_ResetAutoCheckPointSave__FPc               src/main/convertpointerstoindicies.cpp
 inventoryFrameRun__Fv                         src/main/inventoryload.cpp
 inventoryUnload__Fv                           src/main/inventoryload.cpp
 queryInventoryItem__FPci                      src/main/inventoryload.cpp
