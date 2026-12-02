@@ -1,6 +1,33 @@
 // Unit main/Orc.
 #include "monsters.h"
 #include "list.h"
+#include "fx.h"
+
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws it (the weapon effect of its attacks first while f3CC is set), then its weapon (f3CC), shield (f458) and, in mode 4,
+// the helmet and its plume (f464) of the gear table on top; each model's texture is 17 entries after it.
+void Orc::msg_draw()
+{
+    if (f3CC)
+        fxRunWeapon(&attack, (_modelHeader *)gear[f3CC].anim, (fxWeaponState *)fxState, pos, heading,
+                    (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, speedScale, 0);
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (f3CC)
+        modelDrawAttachment((_modelHeader *)gear[f3CC].anim, (_texture *)gear[f3CC + 17].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+    if (f458)
+        modelDrawAttachment((_modelHeader *)gear[f458].anim, (_texture *)gear[f458 + 17].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+    if (f45C == 4) {
+        modelDrawAttachment((_modelHeader *)gear[6].anim, (_texture *)gear[23].anim, 0, (_modelHeader *)resources[1].anim,
+                            rec, -1, -1, 0);
+        if (f464)
+            modelDrawAttachment((_modelHeader *)gear[17].anim, (_texture *)gear[34].anim, 0,
+                                (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+    }
+}
 
 // Links itself to the commander found for it (the list at 0x468) and counts itself in the commander's byte at 0x46C; 1 when
 // there is one, else 0.

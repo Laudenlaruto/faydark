@@ -270,12 +270,16 @@ class Orc : public Creature {
 public:
     char pad3C0[0x3CC - 0x3C0];
     int f3CC;                   // 0x3CC: saved with the orc
-    char pad3D0[0x458 - 0x3D0];
+    char fxState[0x410 - 0x3D0];    // 0x3D0: fxWeaponState of the weapon effect
+    item::description attack;   // 0x410: the effects of its attacks
     int f458;                   // 0x458: saved with the orc, passed to initType
     int f45C;                   // 0x45C: saved with the orc
     char pad460[0x464 - 0x460];
     int f464;                   // 0x464: cleared when it loads in state 10
-    char pad468[0x478 - 0x468];
+    char pad468[0x470 - 0x468];
+    resourceMap *gear;          // 0x470: the weapon and shield models
+    char pad474[0x478 - 0x474];
+    void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initType(bool flag);

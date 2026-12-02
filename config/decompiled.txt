@@ -4015,3 +4015,4 @@ msg_load__3OrcPc                              src/main/orc.cpp
 lightOn__11AddParticle                        src/main/autoprop.cpp
 lightOff__11AddParticle                       src/main/autoprop.cpp
 msg_hurt__8SkeletonfP10GameObjecti            src/main/skeleton.cpp
+msg_draw__3Orc                                src/main/orc.cpp
