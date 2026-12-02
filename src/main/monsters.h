@@ -51,7 +51,9 @@ public:
 class Badger : public Creature {
 public:
     int f3C0;                   // 0x3C0: cleared by the one-shot states
-    char pad3C4[0x3C8 - 0x3C4];
+    char variant;               // 0x3C4: 1 is the small kind
+    char pad3C5[0x3C8 - 0x3C5];
+    Badger(Point3 pos, short heading, char **tags, int variant);
     GameObject *clone();
     void msg_draw();
     void setState(int newState);

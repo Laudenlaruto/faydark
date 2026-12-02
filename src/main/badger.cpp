@@ -1,6 +1,59 @@
 // Unit main/Badger.
 #include "monsters.h"
 
+extern GameObject::resourceMap badgerResourceMap[][22];
+extern char levelName[];
+extern const char D_0046DBE0[];  // "faydark1"
+extern "C" int strcmp(const char *a, const char *b);
+void animAdd(AnimationState *a, AnimationHeader *h, int mode);
+void animInitState(AnimationState *a);
+void objectAddToSlowRunList(GameObject *o);
+
+// A badger of the given variant (1: the small kind, which is faster and turns quicker; the other is bigger, and its speed
+// depends on the level "faydark1"). It starts in state 0 with the animation 16 and has the animation event flags of its steps.
+Badger::Badger(Point3 pos, short heading, char **tags, int variant) : Creature(pos, heading, badgerResourceMap[variant], 10.0f, tags)
+{
+    c28 = 0x28;
+    moveSpeed = 0.0f;
+    turnSpeed = 1.0f;
+    radius = 35.0f;
+    createdFrame = frameNm;
+    fAC = 3;
+    flags64 |= 0x200000000LL;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    this->variant = variant;
+    if (this->variant == 1) {
+        f58[1] = 1.0f;
+        f58[0] = -0.3f;
+        speedScale = 0.8f;
+        fE4 = -10.0f;
+        radius = 25.0f;
+        setParameters(6.0f, 3.2f, 3.0f, 1.8f, 2.0f, 1);
+    } else {
+        c28 = 0x2D;
+        fE4 = -15.0f;
+        if (!strcmp(levelName + 0x51, D_0046DBE0))
+            setParameters(20.0f, 4.6f, 3.0f, 3.0f, 4.5f, 1);
+        else
+            setParameters(10.0f, 4.2f, 2.5f, 1.8f, 2.0f, 1);
+    }
+    chunkSet = 0;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[16].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(4, 0.3f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.3f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.3f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 0.3f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(10, 0.5f, 1, 0.9f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(11, 1.0f, 5, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(12, 1.0f, 5, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);

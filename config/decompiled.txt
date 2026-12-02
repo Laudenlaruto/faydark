@@ -3887,6 +3887,7 @@ msg_draw__7Critter                            src/main/critter.cpp
 setState__7Critteri                           src/main/critter.cpp
 specificInit__7CritterPcT1                    src/main/critter.cpp
 setState__6Badgeri                            src/main/badger.cpp
+__6BadgerG6Point3sPPci                        src/main/badger.cpp
 Conjugate__6VIQuatRC6VIQuat                   src/engine/viquat.cpp
 InvertUnit__6VIQuatRC6VIQuat                  src/engine/viquat.cpp
 Invert__6VIQuatRC6VIQuat                      src/engine/viquat.cpp
