@@ -75,6 +75,63 @@ void Skelight::msg_draw()
     }
 }
 
+// Picks the nearest skeleton in front of it (within 120 units, not itself, without a leader, not circular) as its leader and
+// links the two lists (0x3C4 of the leader, 0x3C0 of itself).
+// Draft, not matching (0x240 against 0x244 bytes, gcc takes an extra float register for the hoisted 0.5f); it needs
+// `int bIsCircular(Skeleton *, Skeleton *)` and `void findLeader()` declared on Skeleton.
+#ifdef NONMATCHING
+void Skeleton::findLeader()
+{
+    GameObject *found[32];
+    Point3 lo, hi;
+    Skeleton *leader = 0;
+    float best = 120.0f;
+    int i = 0;
+    lo.x = pos.x - 200.0f;
+    lo.y = pos.y - 200.0f;
+    lo.z = pos.z - 200.0f;
+    hi.x = pos.x + 200.0f;
+    hi.y = pos.y + 200.0f;
+    hi.z = pos.z + 200.0f;
+    objectFindInBox(lo, hi, found, 32);
+    for (; found[i]; i++) {
+        GameObject *o = found[i];
+        if (!(typeid(*o) == typeid(Skeleton)))
+            continue;
+        if (o == this)
+            continue;
+        if (*(int *)((char *)o + 0x3C4))
+            continue;
+        if (bIsCircular((Skeleton *)o, this))
+            continue;
+        Point3 d;
+        d.x = found[i]->pos.x - pos.x;
+        d.y = found[i]->pos.y - pos.y;
+        d.z = (found[i]->pos.z + *(float *)((char *)found[i] + 0x20) * 0.5f) - (pos.z + *(float *)((char *)this + 0x20) * 0.5f);
+        short a = 0x4000 - iatan2(d.x, d.y);
+        if ((unsigned)(a - 1) >= 0x1FFF) {
+            if (a >= 0)
+                continue;
+            if (a < -0x4E1F)
+                continue;
+        }
+        Point3 *p = &pos;
+        Point3 *q = &found[i]->pos;
+        float dy = p->y - q->y;
+        float dx = p->x - q->x;
+        float dist = dx * dx + dy * dy;
+        if (dist < best) {
+            leader = (Skeleton *)found[i];
+            best = dist;
+        }
+    }
+    if (leader) {
+        listOnewayLink((ListHead *)((char *)leader + 0x3C4), (ListHead *)this, this);
+        listOnewayLink((ListHead *)((char *)this + 0x3C0), (ListHead *)leader, leader);
+    }
+}
+#endif
+
 // Hurt by anything but another skeleton.
 void Skeleton::msg_hurt(float damage, GameObject *from, int kind)
 {
