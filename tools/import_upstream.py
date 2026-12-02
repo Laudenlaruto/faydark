@@ -169,13 +169,12 @@ def main() -> int:
             capture_output=True,
             env=PYTHON_ENV,
         )
-        if result.returncode:
-            print(f"Matcher failed for {src.relative_to(ROOT)}:\n{result.stdout}{result.stderr}", file=sys.stderr)
-            return 1
         index_path = ROOT / "build" / "match" / src.stem / "index.json"
-        if not index_path.is_file():
-            print(f"Matcher did not produce {index_path}", file=sys.stderr)
-            return 1
+        if result.returncode or not index_path.is_file():
+            # one draft that doesn't compile must not hold back every other unit's imports
+            errors = [l for l in (result.stdout + result.stderr).splitlines() if "error" in l or ": no " in l or "undeclared" in l]
+            print(f"skipping {src.relative_to(ROOT)}: the matcher failed" + "".join(f"\n  {l}" for l in errors[:5]), file=sys.stderr)
+            continue
         index = json.loads(index_path.read_text())
         symbols_by_source[src].update(index)
         ok_pretty = {

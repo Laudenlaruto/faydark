@@ -73,7 +73,7 @@ refresh_upstream() {
     echo "upstream refresh failed; using the last generated candidate manifest"
   fi
   if [ -d build/upstream/.git ]; then
-    .venv/bin/python tools/import_upstream.py build/upstream --apply ||
+    tools/worker/run.sh .venv/bin/python tools/import_upstream.py build/upstream --apply < /dev/null ||
       echo "upstream exact-match import failed; continuing with candidate generation"
     python3 tools/upstream_candidates.py build/upstream ||
       echo "upstream candidate manifest refresh failed"
@@ -203,7 +203,7 @@ one_run() {
   kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"
   if [ -d build/upstream/.git ]; then
-    .venv/bin/python tools/import_upstream.py build/upstream --apply ||
+    tools/worker/run.sh .venv/bin/python tools/import_upstream.py build/upstream --apply < /dev/null ||
       echo "post-agent upstream exact-match import failed"
     python3 tools/upstream_candidates.py build/upstream ||
       echo "post-agent candidate manifest refresh failed"
