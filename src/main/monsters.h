@@ -56,6 +56,7 @@ public:
     Badger(Point3 pos, short heading, char **tags, int variant);
     GameObject *clone();
     void msg_draw();
+    void msg_run();
     void setState(int newState);
 };
 

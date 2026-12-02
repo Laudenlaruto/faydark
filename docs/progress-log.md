@@ -9,6 +9,10 @@ Newest first. One entry per working session / scheduled run.
   statement-order tries were by hand. NONMATCHING, not listed.
 - `initAnimation` and `runAnimation` (playSoundForDlg) are exact in tools/match.py again, but the full build still fails with
   the same pool-size mismatch ("atanhi sits at ..."), also with only one of them listed. Left as drafts.
+- main/Badger: `Badger::setState` and the constructor `Badger::Badger(Point3, short, char **, int)` match (the constructor
+  needed `moveSpeed = 0.0f` before `turnSpeed = 1.0f`, which sets the order of the two stores). `Badger::msg_run` is a draft:
+  456/497 aligned, 0x7b4 vs 0x7c4; retail's frame is 16 bytes larger (its two Point3 locals sit at 0x10/0x20, ours at 0/0x10),
+  cause unknown. `slideBack(D_00480CF0)` reads the pool float by symbol, as Cat does. Unit marked `partial`.
 
 ## 2026-11-28 (04:50 run): GutChunk: 4 new drafts, `-finline-functions` finding
 - Start: build matched; all 38 n8n candidates already integrated; the upstream manifest has no entry for the current units.

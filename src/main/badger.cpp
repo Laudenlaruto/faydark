@@ -9,6 +9,146 @@ void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 void animInitState(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+extern const float D_00480CF0;  // 0.2f
+
+// Each frame: states 0 and 1 watch for enemies (0 goes on the hunt, 1 goes back to idle), 3 closes in on an enemy and
+// picks one of the attacks (6, 14, 15, 16) by where it stands, 5 waits to bite, 6 and 13..16 are the attacks (the damage
+// is produced once, when the animation says so), 8 and 9 wait for their animation or timer, 10 (dying) leaves a splash.
+// NONMATCHING: 456/497 aligned, 0x7b4 vs 0x7c4. Retail's frame is 16 bytes larger: its Point3 locals sit at 0x10 and 0x20
+// (the one passed to move2 and the copy of pos for floorAdd) where ours are at 0 and 0x10; it is not known what
+// occupies retail's lowest 16 bytes. The rest of the diff follows from that.
+#ifdef NONMATCHING
+void Badger::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    Point3 none;
+    int adv = creatureAdvanceAnimation(1.0f);
+    slideBack(D_00480CF0);
+    vfn19b();
+    switch (state) {
+    case 0:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if (enemyInZone(500.0f, 0x3E80))
+            setState(3);
+        else if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(0);
+        else if (enemyInZone(500.0f, 0x3E80))
+            setState(0);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first) {
+            setState(0);
+        } else if (enemyInZone2(0.0f, 60.0f, heading, 3000, 0.0f, 0)) {
+            unsigned short r = eRand() % 5;
+            if (r == 0)
+                setState(14);
+            else if (r == 1)
+                setState(15);
+            else
+                setState(6);
+        } else if (enemyInZone2(radius + 25.0f, 100.0f, heading, 3000, 0.0f, 0)) {
+            setState(16);
+        } else if (enemyInZone2(0.0f, 60.0f, heading + 8000, 3000, 0.0f, 0)) {
+            setState(14);
+        } else if (enemyInZone2(0.0f, 60.0f, heading - 8000, 3000, 0.0f, 0)) {
+            setState(15);
+        } else if (alternateEnemyInZone(0.0f, radius + 25.0f, heading, 3000)) {
+            unsigned short r = eRand() % 5;
+            if (r == 0)
+                setState(14);
+            else if (r == 1)
+                setState(15);
+            else
+                setState(6);
+        } else if (alternateEnemyInZone(0.0f, radius + 25.0f, heading + 8000, 3000)) {
+            setState(14);
+        } else if (alternateEnemyInZone(0.0f, radius + 25.0f, heading - 8000, 3000)) {
+            setState(15);
+        } else if (enemyInZone(radius + 20.0f, 0x7FFF)) {
+            turnToFaceEnemy();
+        } else {
+            steerAndRouteToEnemy();
+        }
+        break;
+    case 5:
+        if (enemies.first) {
+            if (enemyInZone2(0.0f, radius + 25.0f, heading, 3000, 0.0f, 0))
+                setState(6);
+            else if (alternateEnemyInZone(0.0f, radius + 25.0f, heading, 3000))
+                setState(6);
+            else if (bExitStatePersueIdle())
+                setState(3);
+        } else if (bExitStatePersueIdle()) {
+            setState(3);
+        }
+        break;
+    case 6:
+    case 13:
+    case 14:
+    case 15:
+    case 16: {
+        none.x = 0.0f;
+        none.z = 0.0f;
+        none.y = 0.0f;
+        move2(none);
+        if (adv & 1) {
+            int kind = 8;
+            if (variant != 1) {
+                if (state == 6 || state == 16 || state == 13)
+                    kind = eRand() % 3 ? 0x40008 : 0x80008;
+            }
+            produceGeneralDamage(0.0f, radius + 25.0f, heading, 3000, statA, statB, statC, kind, 0);
+            f3C0 = 1;
+        }
+        if (enemies.first) {
+            if (state == 6 && !f3C0 && (animation.status & 8) && enemyInZone(radius + 10.0f, 3000))
+                turnToFaceEnemy();
+            if (state == 16 && (animation.status & 8) && enemyInZone(radius + 10.0f, 3000))
+                turnToFaceEnemy();
+            if (state == 13 && (animation.status & 8) && enemyInZone(radius + 10.0f, 3000))
+                turnToFaceEnemy();
+        }
+        if ((adv & 2) && state != 6 && enemyInZone2(0.0f, 60.0f, heading, 3000, 0.0f, 0))
+            setState(6);
+        if (!(animation.status & 8))
+            setState(3);
+        break;
+    }
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(3);
+        break;
+    case 9:
+        if (stunEnd < stunStart)
+            setState(3);
+        break;
+    case 10:
+        if (animation.status & 0x80)
+            objectAddToSlowRunList(this);
+        if (adv & 4)
+            flags |= 1;
+        if (adv & 1) {
+            Point3 p = pos;
+            short ang = eRand();
+            floorAdd(p, ang, (float)(int)(eRand() % 10 + 35), 0, 1);
+        }
+        break;
+    }
+}
+#endif
+
 // A badger of the given variant (1: the small kind, which is faster and turns quicker; the other is bigger, and its speed
 // depends on the level "faydark1"). It starts in state 0 with the animation 16 and has the animation event flags of its steps.
 Badger::Badger(Point3 pos, short heading, char **tags, int variant) : Creature(pos, heading, badgerResourceMap[variant], 10.0f, tags)
