@@ -33,6 +33,33 @@ void Orc::msg_draw()
 // retail walks a pointer (addiu a0,v1,4 at the loop head, entered through `b` to the i < 20 test); the pointer, index and
 // `for (; i < 20; i++, p = q + 1)` forms all give gcc's rotated loop (0x54-0x58 bytes against 0x50).
 
+// Picks its weapon (f3CC) from its kind (f45C) and a random number; kind 4 also gets the plume (f464).
+void Orc::setWeapon()
+{
+    unsigned int r = eRand();
+    if (f45C == 0 || f45C == 4) {
+        if (f45C == 4) {
+            f3CC = 2;
+            f464 = 1;
+        } else if (r & 8) {
+            f3CC = 1;
+        } else if (r & 0x16) {
+            f3CC = 4;
+        } else {
+            f3CC = 3;
+        }
+    } else if (f45C == 1) {
+        if (r & 0x16)
+            f3CC = 5;
+        else if (r & 0x32)
+            f3CC = 7;
+        else
+            f3CC = 0xE;
+    } else if ((unsigned)(f45C - 2) < 2) {
+        f3CC = eRand() % 3 + 0xE;
+    }
+}
+
 // Takes itself out of the commander list: destroys the entry whose commander is this orc.
 void Orc::deleteCommander()
 {
