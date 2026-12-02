@@ -127,6 +127,38 @@ for l in open(sys.argv[1], errors="replace"):
 print(r)' "$LOG.jsonl" 2>/dev/null || echo none
 }
 
+# Work left uncommitted in the agent paths (an interrupted run, or a run whose script was killed
+# with the machine): commit it if the build still matches, otherwise keep it as a patch for the
+# next run and clean the tree, so the pull never stops on it.
+save_leftovers() {
+  if [ -n "$(git status --porcelain -- $AGENT_PATHS)" ]; then
+    # Interrupted run (usage limit, timeout...): keep its work if it verifies.
+    echo "uncommitted changes left by the agent:"; git status --short
+    if docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" --user "$(id -u):$(id -g)" \
+         -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" faydark-worker sh -c \
+         '.venv/bin/python tools/fence_unlisted.py && .venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja 2>&1 | tail -1' \
+         | grep -q '^OK:'; then
+      git add -A $AGENT_PATHS
+      git commit -q -m "Commit work the agent left uncommitted (build verified)
+
+Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build matches"
+    else
+      # keep them as a patch for the next run (which is told about it), then clean the tree
+      mkdir -p "$LEFTOVERS"
+      patch="$LEFTOVERS/$(basename "$LOG" .log).patch"
+      git add -A -N -- $AGENT_PATHS
+      git diff -- $AGENT_PATHS > "$patch"
+      git reset -q
+      git checkout -- $AGENT_PATHS
+      git clean -fdq -- $AGENT_PATHS
+      echo "build/agent-leftovers/$(basename "$patch")" > "$LEFTOVERS/LATEST"
+      echo "leftovers did not verify; saved as $patch for the next run"
+      docker run --rm --user "$(id -u):$(id -g)" -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" \
+        faydark-worker sh -c '.venv/bin/python configure.py --split > build/configure.log 2>&1'
+    fi
+  fi
+}
+
 # One run; returns 0 when another run should follow right away.
 one_run() {
   LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
@@ -136,6 +168,7 @@ one_run() {
   echo "== $(date) pull"
   # rebase so commits left by an earlier run whose push failed are kept
   git fetch -q || { echo "GitHub unreachable (fetch failed), stopping"; return 1; }
+  save_leftovers
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull failed: uncommitted changes or a rebase conflict, stopping"; return 1; }
   BEFORE=$(git rev-parse HEAD)
   echo "== $(date) refresh upstream candidates"
@@ -175,32 +208,7 @@ one_run() {
     python3 tools/upstream_candidates.py build/upstream ||
       echo "post-agent candidate manifest refresh failed"
   fi
-  if [ -n "$(git status --porcelain -- $AGENT_PATHS)" ]; then
-    # Interrupted run (usage limit, timeout...): keep its work if it verifies.
-    echo "uncommitted changes left by the agent:"; git status --short
-    if docker run --rm --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" --user "$(id -u):$(id -g)" \
-         -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" faydark-worker sh -c \
-         '.venv/bin/python tools/fence_unlisted.py && .venv/bin/python configure.py --split > build/configure.log 2>&1 && .venv/bin/ninja 2>&1 | tail -1' \
-         | grep -q '^OK:'; then
-      git add -A $AGENT_PATHS
-      git commit -q -m "Commit work the agent left uncommitted (build verified)
-
-Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build matches"
-    else
-      # keep them as a patch for the next run (which is told about it), then clean the tree
-      mkdir -p "$LEFTOVERS"
-      patch="$LEFTOVERS/$(basename "$LOG" .log).patch"
-      git add -A -N -- $AGENT_PATHS
-      git diff -- $AGENT_PATHS > "$patch"
-      git reset -q
-      git checkout -- $AGENT_PATHS
-      git clean -fdq -- $AGENT_PATHS
-      echo "build/agent-leftovers/$(basename "$patch")" > "$LEFTOVERS/LATEST"
-      echo "leftovers did not verify; saved as $patch for the next run"
-      docker run --rm --user "$(id -u):$(id -g)" -e HOME="$ROOT/build/home" -v "$ROOT:$ROOT" -w "$ROOT" \
-        faydark-worker sh -c '.venv/bin/python configure.py --split > build/configure.log 2>&1'
-    fi
-  fi
+  save_leftovers
   echo "== $(date) push"
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; return 1; }
   git push -q && echo "pushed $(git log --oneline -1)"
