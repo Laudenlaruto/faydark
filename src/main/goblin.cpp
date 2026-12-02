@@ -1,0 +1,38 @@
+// Unit main/Goblin.
+#include "monsters.h"
+
+// Saves what the goblin keeps beyond the creature: f3CC, f3DC, f3E0 and fD0.
+int Goblin::msg_save(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_save(buf);
+    *(int *)buf = f3CC;
+    buf += 4;
+    *(int *)buf = f3DC;
+    buf += 4;
+    *(int *)buf = f3E0;
+    buf += 4;
+    *(int *)buf = *(int *)&fD0;
+    buf += 4;
+    return buf - start;
+}
+
+// Reads them back and sets its type again; a goblin in state 10 comes back with f3E4 cleared.
+int Goblin::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_load(buf);
+    buf += 4;
+    f3CC = *(int *)(buf - 4);
+    buf += 4;
+    f3DC = *(int *)(buf - 4);
+    buf += 4;
+    int t = *(int *)(buf - 4);
+    buf += 4;
+    f3E0 = t;
+    *(int *)&fD0 = *(int *)(buf - 4);
+    initType(1);
+    if (state == 10)
+        f3E4 = 0;
+    return buf - start;
+}

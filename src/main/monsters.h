@@ -271,7 +271,16 @@ public:
 
 class Goblin : public Creature {
 public:
-    char pad3C0[0x478 - sizeof(Creature)];
+    char pad3C0[0x3CC - 0x3C0];
+    int f3CC;                   // 0x3CC: saved with the goblin
+    char pad3D0[0x3DC - 0x3D0];
+    int f3DC;                   // 0x3DC: saved with the goblin
+    int f3E0;                   // 0x3E0: saved with the goblin
+    int f3E4;                   // 0x3E4: cleared when it loads in state 10
+    char pad3E8[0x478 - 0x3E8];
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+    void initType(bool flag);
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
