@@ -3738,6 +3738,8 @@ engineRebootIOP__Fv                              src/main/vblankhandler.cpp
 engineRunTasks__Fii                              src/main/vblankhandler.cpp
 msg_trigger__4Souli                              src/main/soul.cpp
 msg_save__4SoulPc                                src/main/soul.cpp
+msg_save__7UlthorkPc                             src/main/ulthork.cpp
+msg_load__7UlthorkPc                             src/main/ulthork.cpp
 msg_load__4SoulPc                                src/main/soul.cpp
 engineAddTask__FPFv_viPci                        src/main/vblankhandler.cpp
 engineTaskActive__FPc                            src/main/vblankhandler.cpp
