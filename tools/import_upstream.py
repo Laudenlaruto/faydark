@@ -243,6 +243,8 @@ def main() -> int:
                 for symbol in symbols
             )
         promoted.extend((symbol, str(src.relative_to(ROOT))) for symbol, src in listable.items())
+        if not decompiled_path.read_text().endswith("\n"):
+            decompiled_path.write_text(decompiled_path.read_text() + "\n")
         with decompiled_path.open("a") as f:
             for symbol, src in sorted(promoted):
                 f.write(f"{symbol:<48} {src}\n")

@@ -5,7 +5,10 @@
     tools/fence_unlisted.py [src/main/item.cpp ...]   (default: every src/**/*.cpp)
 
 Used to rescue work left by an interrupted run: unlisted functions would
-otherwise clash with their asm versions at link time.
+otherwise clash with their asm versions at link time. Functions the last
+commit already compiles unlisted are left alone: they are there on purpose
+(e.g. near-miss key functions kept outside the guard so GCC emits their
+class's destructor and type-info, see src/main/gameobject.cpp).
 """
 
 import subprocess
@@ -25,12 +28,34 @@ def main():
     listed = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
               if l.strip() and not l.startswith("#")}
     obj = ROOT / "build" / "fence.o"
-    for src in srcs:
+
+    def unlisted(src):
         subprocess.check_call([str(ROOT / "tools" / "ee-cc"), "-O2", "-G8", "-ffunction-sections",
                                "-c", str(src), "-o", str(obj)], cwd=ROOT)
-        syms = [s.name for s in ELFFile(open(obj, "rb")).get_section_by_name(".symtab").iter_symbols()
+        return [s.name for s in ELFFile(open(obj, "rb")).get_section_by_name(".symtab").iter_symbols()
                 if s["st_info"]["type"] == "STT_FUNC" and s["st_info"]["bind"] != "STB_LOCAL"
                 and s.name not in listed]
+
+    def committed_unlisted(src):
+        """Unlisted functions the committed version of src already compiles."""
+        rel = src.resolve().relative_to(ROOT)
+        head = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=ROOT, capture_output=True, text=True)
+        if head.returncode:
+            return set()
+        tmp = src.with_name(f".fence-head-{src.name}")  # same directory: the same includes resolve
+        try:
+            tmp.write_text(head.stdout)
+            return set(unlisted(tmp))
+        except subprocess.CalledProcessError:
+            return set()
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    for src in srcs:
+        syms = unlisted(src)
+        if syms:
+            keep = committed_unlisted(src)
+            syms = [s for s in syms if s not in keep]
         text = src.read_text()
         for sym in syms:
             d = demangle(sym)

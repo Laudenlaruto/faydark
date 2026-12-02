@@ -47,12 +47,14 @@ GameObject *poisonGasSpell::clone() { return new (blockAlloc(sizeof(poisonGasSpe
 GameObject *FireBomblet::clone() { return new (blockAlloc(sizeof(FireBomblet))) FireBomblet(*this); }
 GameObject *Lantern::clone() { return new (blockAlloc(sizeof(Lantern))) Lantern(*this); }
 GameObject *UserParamProp::clone() { return new (blockAlloc(sizeof(UserParamProp))) UserParamProp(*this); }
-#ifdef NONMATCHING
+// Not linked yet (not in config/decompiled.txt, so the build takes retail's asm): the near-miss clones marked
+// "not linked" stay outside #ifdef NONMATCHING because each is its class's key function (its first non-inline
+// virtual), and compiling it is what makes GCC emit the class's destructor `_$_X` and type-info `__tfX` in this
+// file. Those match and are listed. List a clone once it matches; tools/fence_unlisted.py leaves these alone.
 // 81/92 aligned (f64 and f68 as pointers): the base fields at 0x34/0x44 are copied in another order by retail and the
 // run 0x58..0x68 differs in two loads
 GameObject *Container::clone()
 { return new (blockAlloc(sizeof(Container))) Container(*this); }
-#endif
 GameObject *Prop::clone() { return new (blockAlloc(sizeof(Prop))) Prop(*this); }
 GameObject *ParticleProp::clone() { return new (blockAlloc(sizeof(ParticleProp))) ParticleProp(*this); }
 GameObject *ItemProp::clone() { return new (blockAlloc(sizeof(ItemProp))) ItemProp(*this); }
@@ -70,11 +72,10 @@ GameObject *GroundPoundEffect::clone() { return new (blockAlloc(sizeof(GroundPou
 GameObject *DoorSwing::clone() { return new (blockAlloc(sizeof(DoorSwing))) DoorSwing(*this); }
 GameObject *RollDoor::clone() { return new (blockAlloc(sizeof(RollDoor))) RollDoor(*this); }
 GameObject *FloorSwitch::clone() { return new (blockAlloc(sizeof(FloorSwitch))) FloorSwitch(*this); }
-#ifdef NONMATCHING
+// Not linked (see the note above Container::clone).
 // 66/78 aligned: retail copies the base field at 0x44 after the one at 0x40 and the last ints of the class out of order.
 GameObject *Ice::clone()
 { return new (blockAlloc(sizeof(Ice))) Ice(*this); }
-#endif
 GameObject *CosmeticProp::clone() { return new (blockAlloc(sizeof(CosmeticProp))) CosmeticProp(*this); }
 GameObject *DummyDamager::clone() { return new (blockAlloc(sizeof(DummyDamager))) DummyDamager(*this); }
 GameObject *Torch::clone() { return new (blockAlloc(sizeof(Torch))) Torch(*this); }
@@ -87,7 +88,7 @@ GameObject *PhIce::clone() { return new (blockAlloc(sizeof(PhIce))) PhIce(*this)
 GameObject *GutChunk::clone() { return new (blockAlloc(sizeof(GutChunk))) GutChunk(*this); }
 GameObject *PhProp::clone() { return new (blockAlloc(sizeof(PhProp))) PhProp(*this); }
 GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(*this); }
-#ifdef NONMATCHING
+// Not linked (see the note above Container::clone).
 // 235/245 aligned, same size: retail computes the source of the f124 ListHead copy late (delay slot) and loads
 // f1C0 before f1B8/f1BC at the end; int/pointer variants of f120, f1B8..f1C0 do not change it
 GameObject *MissileWeapon::clone()
@@ -97,12 +98,11 @@ GameObject *playerProjectile::clone()
 // 242/252 aligned: the MissileWeapon part is the same as above (inlined copy), then the ListHead at 0x1C4
 GameObject *beetleProjectile::clone()
 { return new (blockAlloc(sizeof(beetleProjectile))) beetleProjectile(*this); }
-#endif
 GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
-#ifdef NONMATCHING
+// Not linked (see the note above Container::clone).
 // 320/351 aligned, same size: only the Creature part differs, as in Creature::clone (0xDC..0x100 and 0x2E0..0x2EC
 // copy schedule, plus the registers of the 0x358 ldl/sdl run).
 // The copy schedule follows the alias sets of the members (loads from the source may move above stores to the new
@@ -120,8 +120,7 @@ GameObject *Cat::clone()
 { return new (blockAlloc(sizeof(Cat))) Cat(*this); }
 GameObject *Generator::clone()
 { return new (blockAlloc(sizeof(Generator))) Generator(*this); }
-#endif
-#ifdef NONMATCHING
+// Not linked (see the note above Container::clone).
 // 303/334 aligned, same size (fD0 and f100 as pointers, each +4): only the schedule of two groups of word copies
 // differs (0xEC..0x100: retail copies chunkSet/createdFrame first; and hurtFlags/hurtDir at 0x2E8: retail copies
 // hurtDir early and hurtFlags in the delay slot of the next ListHead call), see the pointer lesson in
@@ -133,8 +132,7 @@ GameObject *Creature::clone()
 // f4C..f60 that gives that schedule is not found
 GameObject *CosmeticPropAnim::clone()
 { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
-#endif
-#ifdef NONMATCHING
+// Not linked (see the note above Container::clone).
 // The monster clones: Creature's part (the same schedule problem as Creature::clone above, see there) plus the
 // monster's own fields from 0x3C0, still padding in monsters.h (the allocation sizes are retail's).
 GameObject *Ant::clone()
@@ -201,13 +199,11 @@ GameObject *NPC::clone()
 { return new (blockAlloc(sizeof(NPC))) NPC(*this); }
 GameObject *Teleporter::clone()
 { return new (blockAlloc(sizeof(Teleporter))) Teleporter(*this); }
-#endif
-#ifdef NONMATCHING
+// Not linked (see the note above Container::clone).
 // 121/143 aligned, same size: retail copies pointers fF4..fFC interleaved with f10C..f114 and the ints f104/f108
 // last (loads hoisted); the layout of 0xF4..0x118 that gives that schedule is not found
 GameObject *PushPhysicsProp::clone()
 { return new (blockAlloc(sizeof(PushPhysicsProp))) PushPhysicsProp(*this); }
-#endif
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
 #ifdef NONMATCHING
