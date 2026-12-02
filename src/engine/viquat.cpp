@@ -108,20 +108,14 @@ void VIQuat::Mul(const VIQuat &a, const VIQuat &b)
     w = b.w * a.w - b.x * a.x - b.y * a.y - b.z * a.z;
 }
 
-#ifdef NONMATCHING
-// Draft, 34/52 aligned, 0xd0 vs 0xa8: retail computes the sixteen products first (f0..f16 all live, no zero stores) and writes
-// x, y, w, z straight into the return slot; the default constructor's zeroing of `r` and a sequential schedule make ours longer.
-// The product of this and o.
+// The product of this and o (built straight into the return slot; a local VIQuat would be zeroed first).
 VIQuat VIQuat::operator*(const VIQuat &o) const
 {
-    VIQuat r;
-    r.x = o.y * z - o.z * y + o.w * x + o.x * w;
-    r.y = o.z * x - o.x * z + o.w * y + o.y * w;
-    r.z = o.x * y - o.y * x + o.w * z + o.z * w;
-    r.w = o.w * w - o.x * x - o.y * y - o.z * z;
-    return r;
+    return VIQuat(o.y * z - o.z * y + o.w * x + o.x * w,
+                  o.z * x - o.x * z + o.w * y + o.y * w,
+                  o.x * y - o.y * x + o.w * z + o.z * w,
+                  o.w * w - o.x * x - o.y * y - o.z * z);
 }
-#endif
 
 // The rotation of `angle` radians around the x axis.
 void VIQuat::RotateX(float angle)

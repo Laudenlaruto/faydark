@@ -240,6 +240,7 @@ public:
     float x, y, z, w;
 
     VIQuat() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
+    VIQuat(float qx, float qy, float qz, float qw) { x = qx; y = qy; z = qz; w = qw; }
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
     void ConvertTo(VIVect3 &hpr) const;
