@@ -3960,4 +3960,5 @@ _$_10CloudGiant                                  src/main/cloudgiant.cpp
 __tf15PushPhysicsProp                            src/main/gameobject.cpp
 __tf16CosmeticPropAnim                           src/main/gameobject.cpp
 __tf3Ice                                         src/main/gameobject.cpp
+msg_draw__10FlyingText                           src/main/gutchunk.cpp
 __tf9Container                                   src/main/gameobject.cpp

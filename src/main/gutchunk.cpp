@@ -355,9 +355,6 @@ void fontPrintCentered(int x, int y, char *text, int color);
 void fontPrintCenteredu(int x, int y, unsigned short *text, int color);
 float matTransform(Point3 *out, Matrix44 *m, Point3 *in);
 
-#ifdef NONMATCHING
-// Draft, 73/122 aligned, 0x1e0 vs 0x1f0: the logic is right; retail keeps the address of the projected point in $s0 (its x is
-// scaled through it, the y and z through $sp) and a frame 16 bytes bigger.
 // The number (or text) that floats up from a hit, projected to the screen: not at all with the damage display off; f8C 1 is the
 // text of a heal-like effect (reddish, lifted and bouncing), f88 1 hides it, f84 picks the colour of the text otherwise.
 void FlyingText::msg_draw()
@@ -366,6 +363,7 @@ void FlyingText::msg_draw()
         return;
     Point3 at;
     Point3 screen;
+    Point3 *p;
     at.x = pos.x;
     at.y = pos.y;
     at.z = pos.z + 72.0f;
@@ -381,9 +379,10 @@ void FlyingText::msg_draw()
         else
             fontStart(defaultFont, 5, (f94 << 24) | 0x323C3C, -1);
     }
-    float w = matTransform(&screen, &worldViewMatrix, &at);
+    p = &screen;
+    float w = matTransform(p,&worldViewMatrix, &at);
     float scale = 1.0f / w;
-    screen.x *= scale;
+    p->x *= scale;
     screen.y *= scale;
     screen.z *= scale;
     if (f90)
@@ -392,7 +391,6 @@ void FlyingText::msg_draw()
         fontPrintCentered(f78 + (int)(screen.x * 0.5f) + 0x140, f7C + (int)screen.y + 0xE0, (char *)text, 10000);
     fontEnd();
 }
-#endif
 
 extern char *fxResourceMap[28];         // the names of the resources of the effects (the lump first)
 
