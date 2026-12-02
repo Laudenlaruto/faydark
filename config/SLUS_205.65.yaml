@@ -929,7 +929,7 @@ segments:
       - [0x12B9D8, asm, main/SuperOrc]  # 4 funcs
       - [0x12BB10, asm, main/Goblin]  # 11 funcs
       - [0x12F0D8, cpp, decomp/goblin_538]  # decompiled, see config/decompiled.txt
-      - [0x12F1D8, asm, main/Goblin_2]  # 2 funcs
+      - [0x12F240, asm, main/Goblin_2]  # 1 funcs
       - [0x12F350, cpp, decomp/stubs3_539]  # decompiled, see config/decompiled.txt
       - [0x12F360, asm, main/SnowballSpell]  # 2 funcs
       - [0x12F4F8, cpp, decomp/minibosses_540]  # decompiled, see config/decompiled.txt

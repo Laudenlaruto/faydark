@@ -293,6 +293,7 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initType(bool flag);
+    void msg_collisionWorld(Point3 where);
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();

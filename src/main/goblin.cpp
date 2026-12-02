@@ -1,5 +1,15 @@
 // Unit main/Goblin.
 #include "monsters.h"
+#include "animationstate.h"
+
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+
+// Touching the world in state 8 plays the animation of resource 0x15 once, unless one has just finished (status bit 0x20).
+void Goblin::msg_collisionWorld(Point3 where)
+{
+    if (state == 8 && !(((AnimationState *)&animation)->status & 0x20))
+        animAddOneShot((AnimationState *)&animation, (AnimationHeader *)resources[0x15].anim, 0.1f, 0.1f, 0x20);
+}
 
 // Saves what the goblin keeps beyond the creature: f3CC, f3DC, f3E0 and fD0.
 int Goblin::msg_save(char *buf)
