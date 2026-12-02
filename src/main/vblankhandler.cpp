@@ -99,19 +99,15 @@ void engineRemoveTask(void (*func)(void))
     enginePrintTasks();
 }
 
-#ifdef NONMATCHING
-// 43/47 aligned, same size: only the temporary of the `flags & mask` test (v1, with a likely branch) and the address register
-// (v1) differ. A 2-minute permuter run found nothing.
 // Runs the tasks that take part in this kind of run (`mask` lists the flags that exclude one). `which` picks the tasks whose
-// position + 1 shares a bit with it, -1 for all of them.
+// flags share a bit with it, -1 for all of them.
 void engineRunTasks(int mask, int which)
 {
     for (currentTask = 0; currentTask < nmTasks; currentTask++) {
-        if (!(taskList[currentTask].flags & mask) && (which == -1 || ((currentTask + 1) & which)))
+        if (!(taskList[currentTask].flags & mask) && (which == -1 || (taskList[currentTask].flags & which)))
             taskList[currentTask].func();
     }
 }
-#endif
 
 extern const char D_00463FD0[];         // "cdrom0:\\bg\\0mod\\%s;1"
 extern const char D_00463FE8[];         // "load iop module '%s'\n"

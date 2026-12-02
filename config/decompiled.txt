@@ -3735,6 +3735,7 @@ __tf9WorldPart                                   src/main/gameobject.cpp
 __tf9dustCloud                                   src/main/gameobject.cpp
 Rotate__10VIMatrix44RC6VIQuat                 src/engine/vimatrix44.cpp
 engineRebootIOP__Fv                              src/main/vblankhandler.cpp
+engineRunTasks__Fii                              src/main/vblankhandler.cpp
 engineAddTask__FPFv_viPci                        src/main/vblankhandler.cpp
 engineTaskActive__FPc                            src/main/vblankhandler.cpp
 engineRemoveTask__FPFv_v                         src/main/vblankhandler.cpp
@@ -3947,3 +3948,8 @@ __tf3Orc                                     src/main/gameobject.cpp
 __tf6Goblin                                  src/main/gameobject.cpp
 sceGsResetGraph                               src/lib/sce/libgraph.c
 sceInsockShutdown                             src/lib/sce/libinsck.c
+_$_10CloudGiant                                  src/main/cloudgiant.cpp
+__tf15PushPhysicsProp                            src/main/gameobject.cpp
+__tf16CosmeticPropAnim                           src/main/gameobject.cpp
+__tf3Ice                                         src/main/gameobject.cpp
+__tf9Container                                   src/main/gameobject.cpp
