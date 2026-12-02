@@ -4003,6 +4003,8 @@ leaveCommander__14WoodElfSoldier              src/main/woodelfsoldier.cpp
 msg_collisionWorld__6GoblinG6Point3           src/main/goblin.cpp
 msg_save__6GoblinPc                           src/main/goblin.cpp
 msg_load__6GoblinPc                           src/main/goblin.cpp
+convertToBat__11VampireLord                   src/main/vampirelord.cpp
+convertToLord__11VampireLord                  src/main/vampirelord.cpp
 setHorse__12UndeadKnightP9Nightmare           src/main/undeadknight.cpp
 setWeapon__5Mummy                             src/main/mummy.cpp
 joinCommander__3Orc                           src/main/orc.cpp

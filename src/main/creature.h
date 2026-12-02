@@ -390,6 +390,8 @@ public:
     int hasCustomModel;         // 0x3C4
     char pad3C8[0x490 - 0x3C8];
     _modelHeader *getModel();
+    void convertToBat();
+    void convertToLord();
     GameObject *clone();
 };
 
