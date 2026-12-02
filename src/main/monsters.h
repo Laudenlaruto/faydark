@@ -204,6 +204,7 @@ public:
     signed char variant;        // 0x3C0
     void msg_draw();
     GameObject *clone();
+    void loseBodyPart(int part);
 };
 
 void modelSetShadowScale(float f);
