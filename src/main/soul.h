@@ -5,6 +5,8 @@
 #include "creature.h"
 
 class Soul : public Creature {
+public:
+    void msg_trigger(int id);
 };
 
 #endif
