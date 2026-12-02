@@ -365,6 +365,7 @@ class SuperOrc : public Creature {
 public:
     char pad3C0[0x458 - 0x3C0];
     GameObject *clone();
+    void msg_trigger(int id);
 };
 class MummyKing : public Creature {};
 class SpiderQueen : public Creature {

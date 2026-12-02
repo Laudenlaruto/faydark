@@ -3,6 +3,13 @@
 #include "list.h"
 #include "fx.h"
 
+extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+extern char bossMeterName[];            // the text key of the boss's name
+extern "C" char *strcpy(char *dst, const char *src);
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 
@@ -32,6 +39,17 @@ void Orc::msg_draw()
 // Orc::addCommander (0x22B7C8, takes the first free entry of the static ListHead _3Orc$m_commanderList[20]) is not matched:
 // retail walks a pointer (addiu a0,v1,4 at the loop head, entered through `b` to the i < 20 test); the pointer, index and
 // `for (; i < 20; i++, p = q + 1)` forms all give gcc's rotated loop (0x54-0x58 bytes against 0x50).
+
+// The trigger puts the super orc on the boss meter and starts the boss music, one of four tracks.
+void SuperOrc::msg_trigger(int id)
+{
+    char name[32];
+    strcpy(bossMeterName, "SuperOrc");
+    bossMeterCurrent = (int)hitPoints;
+    soundResetStream(0);
+    sprintf(name, "mx_boss_generic%d_l.vag", (eRand() & 3) + 1);
+    soundStartMusic(name, 0x103);
+}
 
 // The nearest commander (within 600 units) that is not flagged 8; leaves its own commander first.
 Orc *Orc::findCommander()
