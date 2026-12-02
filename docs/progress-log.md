@@ -7,8 +7,9 @@ Newest first. One entry per working session / scheduled run.
   msg_draw/msg_save/msg_hurt, Froglock::msg_draw, Torch::msg_load, AddParticle::lightOn/lightOff/run, WoodElfSoldier::
   joinCommander/leaveCommander/initType, Mummy::setWeapon, UndeadKnight::setHorse, VampireLord::convertToBat/convertToLord,
   VIQuat::operator*. Build matches (sha1 unchanged). 4018 functions, 25.071% of code bytes.
-- Notes only (declaring them breaks the image): MummyKing::bSpawnSnake, NPC::msg_save, Orc::leaveCommander; Mummy::msg_draw is
-  NONMATCHING.
+- Also matched: Orc::deleteCommander, Orc::leaveCommander (after a first failed build; see matching-notes).
+- Notes only (declaring them breaks the image): MummyKing::bSpawnSnake, NPC::msg_save; Orc::addCommander (loop shape);
+  Mummy::msg_draw is NONMATCHING.
 - Lessons: see docs/matching-notes.md (Monster draw/save style).
 
 ## 2026-12-02 (16:40 run): upstream "exact as is" candidates

@@ -431,8 +431,12 @@ section, one bullet each, subject in bold first.
   are undefined references in match.py.
 - **By-value Point3 parameters** are passed by invisible reference: no extra Point3 local.
 - **Header fragility**: declaring members on MummyKing, NPC or Mummy (classes whose typeid/vtable creature.cpp or
-  gameobject.cpp touches) shifts the image ("msg_poke is 8 bytes longer"). Orc::leaveCommander hit the same failure even
-  though it matches in match.py; keep such bodies as comment notes.
+  gameobject.cpp touches) shifts the image ("msg_poke is 8 bytes longer"); keep such bodies as comment notes. Orc::
+  leaveCommander hit the same failure when declared last in the class, and built fine once declared next to
+  `deleteCommander` and the static `m_commanderList` (a stale build may have fooled the first diagnosis): if one member
+  breaks the image, try another position and a full `configure.py --split` before giving up.
+- **Unrotated pointer loops**: Orc::addCommander (retail enters its `i < 20` loop through `b`) stayed a note; the pointer
+  and index forms all rotate. Orc::deleteCommander (`for (i = 0; i < 20; i++)` over the static list) matched at once.
 - **Signed vs unsigned counter**: `signed char *c; c[off]--` gives `addiu -1`, an unsigned one `addiu 255`. Load the
   null-tested pointer through a raw cast before computing the ListHead pointer to get retail's register order.
 - **match.py columns**: the left column is retail.
