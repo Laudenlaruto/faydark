@@ -115,6 +115,62 @@ int MC_HasThisLevelBeenSaved(void)
     return 0;
 }
 
+extern char pauseStack[5];
+extern char pauseStackPos;
+extern int gamePause;
+extern int gameControlPaused;
+extern int frontEndRunning;
+extern char particlesPaused;
+extern char netNetworkMode;
+int MCA_Cmd(int a, int b, int c, int d);
+extern "C" char *strcpy(char *, const char *);
+extern "C" unsigned int strlen(const char *);
+unsigned short *textGetString(char *name);
+
+// Sends the card the command sequence that resets the named file.
+void resetFile(char *name)
+{
+    MCA_Cmd(0, (int)name, 2, 0);
+    MCA_Cmd(2, 0x1B610, 0, 0);
+    MCA_Cmd(5, 0, 0x288, 0);
+    MCA_Cmd(1, 0, 0, 0);
+}
+
+// Pops the pause stack (dropping the pop's own level when clear is set) and applies the level that is left, except in a
+// network game.
+void popPause(int clear)
+{
+    char v;
+    if (netNetworkMode == 0) {
+        pauseStackPos--;
+        if (clear != 0)
+            pauseStack[pauseStackPos] = 0;
+        v = pauseStack[pauseStackPos];
+        gamePause = v;
+        if (frontEndRunning == 0)
+            particlesPaused = pauseStack[pauseStackPos];
+        if (v == 0)
+            gameControlPaused = 0x3C;
+    }
+}
+
+// The text of a level's long name: tries the name with its last characters cut off until a text of type 0x3A is found.
+unsigned short *getLongLevelName(char *path)
+{
+    char buf[0x80];
+    unsigned short *n = 0;
+    strcpy(buf, path);
+    while (strlen(buf) >= 2) {
+        n = textGetString(buf);
+        if (n[2] != 0x3A)
+            break;
+        buf[strlen(buf) - 1] = 0;
+    }
+    if (n == 0)
+        return textGetString(path);
+    return n;
+}
+
 // Starts player p from its packed entry (41 bytes each: name, class, look bytes) and converts the pointers of the save.
 void MC_BuildPackedPlayer(playerEntry *e, int p)
 {
