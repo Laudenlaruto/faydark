@@ -140,6 +140,22 @@ void VIMatrix33::SwapRows(int i, int j)
 }
 #endif
 
+#ifdef NONMATCHING
+// 17/32 aligned, 0x70 vs retail 0x80: retail keeps extra induction variables (4i, 2i, 12i) that gcc folds away here;
+// m[i][j], (&row[i].x)[j] and flat m[i*3+j] indexing all compile identically.
+void VIMatrix33::Transpose()
+{
+    float (*m)[3] = (float (*)[3])this;
+    for (int i = 0; i < 3; i++) {
+        for (int j = i; j < 3; j++) {
+            float t = m[i][j];
+            m[i][j] = m[j][i];
+            m[j][i] = t;
+        }
+    }
+}
+#endif
+
 void VIMatrix33::Store(float *p) const
 {
     for (int i = 0; i < 3; i++) {
@@ -167,9 +183,7 @@ VIVect3 operator*(const VIVect2 &v, const VIMatrix33 &m)
 }
 #endif
 
-#ifdef NONMATCHING
-// 17/22 aligned: retail keeps addressing row 2 off `this` (36(a0)) after zeroing it through a pointer, and sets up its row
-// pointers in the other order; ours reuses the row-2 pointer.
+// The translation is stored after the three rows (floats 9 and 10 of the object), not in row 2.
 void VIMatrix33::Translate(const VIVect2 &v)
 {
     ZeroRow(row[0]);
@@ -178,20 +192,73 @@ void VIMatrix33::Translate(const VIVect2 &v)
     row[0].x = 1.0f;
     row[1].y = 1.0f;
     row[2].z = 1.0f;
-    row[2].x = v.x;
-    row[2].y = v.y;
+    (&row[0].x)[9] = v.x;
+    (&row[0].x)[10] = v.y;
 }
 
-// 16/21 aligned: the same Identity-inlined prologue as Translate, retail has a different pointer set-up and store order.
 void VIMatrix33::Scale(float s)
 {
     ZeroRow(row[0]);
     ZeroRow(row[1]);
     ZeroRow(row[2]);
+    float *p = &row[1].y;
     row[0].x = 1.0f;
-    row[1].y = 1.0f;
+    *p = 1.0f;
     row[2].z = 1.0f;
     row[0].x = s;
-    row[1].y = s;
+    *p = s;
 }
-#endif
+
+void VIMatrix33::Rotate(float a)
+{
+    float s = sinf(a);
+    float c = cosf(a);
+    ZeroRow(row[0]);
+    ZeroRow(row[1]);
+    ZeroRow(row[2]);
+    float *p = &row[1].y;
+    row[0].x = 1.0f;
+    *p = 1.0f;
+    row[0].y = s;
+    row[2].z = 1.0f;
+    row[0].x = c;
+    row[1].x = -s;
+    *p = c;
+}
+
+void VIMatrix33::Transform(float a, float s, const VIVect2 &v)
+{
+    float sn = sinf(a);
+    float cs = cosf(a);
+    row[0].y = sn * s;
+    row[0].x = cs * s;
+    row[1].y = cs * s;
+    row[1].x = -sn * s;
+    row[2].x = v.x;
+    row[2].y = v.y;
+}
+
+void VIMatrix33::Transform(float a, const VIVect2 &s, const VIVect2 &v)
+{
+    float sn = sinf(a);
+    float cs = cosf(a);
+    row[0].x = cs * s[0];
+    row[0][1] = sn * s[1];
+    row[1].x = -sn * s[0];
+    row[1].y = cs * s[1];
+    row[2].x = v[0];
+    row[2].y = v[1];
+}
+
+void VIMatrix33::Scale(const VIVect2 &v)
+{
+    ZeroRow(row[0]);
+    ZeroRow(row[1]);
+    ZeroRow(row[2]);
+    float *p = &row[1].y;
+    row[0].x = 1.0f;
+    *p = 1.0f;
+    row[2].z = 1.0f;
+    row[0].x = v.x;
+    *p = v.y;
+}

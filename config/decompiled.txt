@@ -4157,3 +4157,9 @@ __10VIMatrix33                                  src/engine/vimatrix33.cpp
 __10VIMatrix33RC10VIMatrix33                    src/engine/vimatrix33.cpp
 __as__10VIMatrix33RC10VIMatrix33                src/engine/vimatrix33.cpp
 Store__C10VIMatrix33Pf                          src/engine/vimatrix33.cpp
+Translate__10VIMatrix33RC7VIVect2               src/engine/vimatrix33.cpp
+Scale__10VIMatrix33f                            src/engine/vimatrix33.cpp
+Scale__10VIMatrix33RC7VIVect2                   src/engine/vimatrix33.cpp
+Rotate__10VIMatrix33f                           src/engine/vimatrix33.cpp
+Transform__10VIMatrix33ffRC7VIVect2             src/engine/vimatrix33.cpp
+Transform__10VIMatrix33fRC7VIVect2T2            src/engine/vimatrix33.cpp
