@@ -328,6 +328,49 @@ void Container::msg_hurt(float damage, GameObject *from, int kind)
     }
 }
 
+extern const char D_004853E8[];     // "count"
+extern char D_00470C10[];     // "OpenChest"
+extern char D_00470C20[];     // "PickUpGold"
+void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g,
+              float h);
+
+// Triggered on (counts up) or off (counts down): when the count reaches the "count" tag (1 without one) it does its
+// actions, as on unless "onOnly" forces on or "offOnly" forces off.
+void Counter::msg_trigger(int on)
+{
+    int target = findTagString((char *)D_004853E8, 0) ? findTagInt((char *)D_004853E8, 0) : 1;
+    int hit = 0;
+    if (on) {
+        int n = f4C + 1;
+        f4C = n;
+        if (n == target)
+            hit = 1;
+    } else {
+        int old = f4C;
+        f4C = old - 1;
+        hit = old == target;
+    }
+    if (hit) {
+        int v = findTagInt((char *)D_004853A0, 0) ? 1 : on;
+        objectDoMyActions(this, findTagInt((char *)D_004853A8, 0) ? 0 : v);
+    }
+}
+
+// Names the poke "OpenChest" while it is closed and "PickUpGold" (with the amount) once open and not empty.
+int Chest::msg_getPokeName(unsigned short *buf, int who)
+{
+    unsigned short tmp[200];
+    if (!f84) {
+        ustrcpy(buf, textGetString(D_00470C10));
+        return 1;
+    }
+    if (f4C > 0) {
+        usprintf(tmp, textGetString(D_00470C20), f4C, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        ustrcpy(buf, tmp);
+    }
+    return 1;
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {

@@ -56,9 +56,10 @@ class Counter : public GameObject {
 public:
     int f4C;
     GameObject *clone();
+    void msg_trigger(int on);
 };
 
-class Fire : public GameObject {
+class Fire: public GameObject {
 public:
     short f4C;
     Fire(Point3 pos);
@@ -1028,6 +1029,7 @@ public:
     GameObject *clone();
     int msg_load(char *buf);
     void msg_draw();
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 // A pile of gold on the floor (size 0xC0).
