@@ -10,6 +10,7 @@ extern const char _ctype_[];    // here, ahead of the classes: GCC's CSE hashes 
 
 class Blocker : public GameObject {
 public:
+    Blocker(Point3 pos, short heading, char **tags);
     GameObject *clone();
 };
 

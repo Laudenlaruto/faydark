@@ -381,6 +381,29 @@ Counter::Counter(Point3 pos, char **tags) : GameObject(pos, 0, tags)
     flags |= 3;
 }
 
+extern const char D_00485400[];     // "radius"
+extern const char D_00485408[];     // "radius2"
+extern const char D_00470830[];     // "standable"
+
+// An invisible blocker: its radius (24, or from the "radius" and "radius2" tags) and, if "standable", a floor of height 1;
+// a zero radius makes it hit nothing.
+Blocker::Blocker(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags)
+{
+    radius = 24.0f;
+    this->heading = heading;
+    if (findTagString((char *)D_00485400, 0))
+        radius = findTagInt((char *)D_00485400, 0);
+    if (findTagString((char *)D_00485408, 0))
+        radius = findTagInt((char *)D_00485408, 0);
+    if (findTagInt((char *)D_00470830, 0)) {
+        flags |= 0x10;
+        height = 1.0f;
+    }
+    if (radius == 0.0f)
+        flags |= 0x205;
+    flags |= 2;
+}
+
 PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 0x100003;
