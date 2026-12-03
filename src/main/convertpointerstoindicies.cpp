@@ -542,6 +542,44 @@ void MC_SaveGameBrowser(int pad)
     }
 }
 
+struct SaveHeaderEntry {        // the card's header table, 0x18 bytes per level
+    char name[0x14];
+    int size;                   // 0x14: the bytes the level takes in the file
+};
+
+// The index of the level called name in the header read from the card, with its offset in the file stored in *offset;
+// -1 when the card cannot be read or it is not there.
+int findHeaderEntryAsync(char *name, int *offset)
+{
+    SaveHeaderEntry table[27];
+    int i, pos = 0;
+    MCA_Cmd(2, 0x1B610, 0, 0);
+    MCA_Cmd(3, (int)table, 0x288, 0);
+    if (MCA_Sync(&errorCondition))
+        return -1;
+    for (i = 0; i < 0x1A && table[i].name[0]; i++) {
+        if (strcmp(table[i].name, name) == 0) {
+            *offset = pos;
+            return i;
+        }
+        pos += table[i].size;
+    }
+    return -1;
+}
+
+// The index of the level whose name starts the given name in the current act's level list, or -1.
+int getSaveTableEntry(char *name)
+{
+    int i;
+    if (curAct == -1)
+        return -1;
+    for (i = 0; i < actLevelCount[curAct]; i++) {
+        if (strncmp(allActs[curAct][i].name, name, strlen(allActs[curAct][i].name)) == 0)
+            return i;
+    }
+    return -1;
+}
+
 class map {
 public:
     static int autoMapBitsSize;
