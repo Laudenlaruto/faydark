@@ -1830,3 +1830,77 @@ void GutChunk::msg_run()
     f24C = body.vel.z;
 }
 #endif
+
+extern ParticleDef coneOfColdParticle1;
+extern ParticleDef snowParticle1_007D5F70;
+extern unsigned int eRandState;
+
+// The global generator, which retail inlines here (the members above use GameObject's own seed).
+static inline unsigned int eRand()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return eRandState >> 16;
+}
+
+// Cone of cold: sprays frost and snow particles along `angle`, and every 8th frame throws out an invisible damager.
+// NONMATCHING draft, 123/405 aligned, size 0x528 vs 0x654: retail inlines the unit-sphere random into the loops with different scheduling, and builds the
+// DummyDamager's fields inline after the Projectile constructor.
+#ifdef NONMATCHING
+void coneOfCold(Point3 pos, int angle, Creature *owner)
+{
+    Point3 at, vel, spawn, dir;
+    float dx = icos(angle) * 61.32f;
+    float dy = isin(angle) * 61.32f;
+    for (int i = 0; i < 16; i++) {
+        do {
+            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+        at.x *= 1.12f;
+        at.y *= 1.12f;
+        at.z *= 1.12f;
+        at.x += pos.x;
+        at.y += pos.y;
+        at.z += pos.z;
+        do {
+            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+        vel.x *= 12.129f;
+        vel.z *= 12.129f;
+        vel.y = vel.y * 12.129f + dy;
+        vel.x += dx;
+        P_AddParticle(&coneOfColdParticle1, &at, &vel, 0.0f);
+    }
+    for (int i = 0; i < 32; i++) {
+        do {
+            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+        at.x *= 10.0f;
+        at.y *= 10.0f;
+        at.z *= 10.0f;
+        at.x += pos.x;
+        at.y += pos.y;
+        at.z += pos.z;
+        do {
+            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+        vel.x *= 12.129f;
+        vel.z *= 12.129f;
+        vel.x += dx * 0.5f;
+        vel.y = vel.y * 12.129f + dy * 0.5f;
+        P_AddParticle(&snowParticle1_007D5F70, &at, &vel, 0.0f);
+    }
+    dir.x = vel.x * 4.0f;
+    dir.y = vel.y * 4.0f;
+    dir.z = vel.z * 4.0f;
+    if ((frameNm & 7) == 0)
+        new DummyDamager(at, dir, 30, 4, 0x12, 5.0f, 0x80C040, owner, 1);
+}
+#endif
