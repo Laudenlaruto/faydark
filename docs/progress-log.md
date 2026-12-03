@@ -13,7 +13,8 @@ Newest first. One entry per working session / scheduled run.
   `FrostStormIceShard::msg_run` (175/362). A `FrostStormSpell` constructor draft was dropped (2/255: retail inlines the
   `LightEffect` constructor, which is not reproducible yet).
   Spell effects with the inlined global `eRandState` generator: `coneOfCold` (123/405), `burningHands` (148/448),
-  `fxRunCreatureFire` (75/381; retail repeats the sparks loop per pass). `RainOfFireSpell` ctor skipped (inlined `LightEffect` ctor).
+  `fxRunCreatureFire` (75/381; retail repeats the sparks loop per pass), `fxRunCreatureShock` (158/451),
+  `makeExplosion` (119/369; the gravity step is `(float)((double)z - 0.02)`). `RainOfFireSpell` ctor skipped (inlined `LightEffect` ctor).
   VIString `operator+(char)` / `str8to16` stay out: retail inlines the copy ctor and `Concat(char)`, which needs header
   inline definitions first.
 - Remaining GameObject todos are the big `clone()` copy constructors (368 bytes and up); Container::clone stays 81/92.

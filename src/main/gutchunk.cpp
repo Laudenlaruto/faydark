@@ -2129,3 +2129,70 @@ void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, sh
     }
 }
 #endif
+
+extern ParticleDef ballParticle_007D6010;
+extern ParticleDef trailParticle_007D6060;
+
+// Draft of an explosion of `scale` (1 = a fireball): a burst of 44 ball particles flung from a sphere of 9.8 * scale around it,
+// then scale * 16 sparks that fly out (1.89 * scale), fall (0.02 per frame, in double arithmetic) and leave a trail particle each
+// frame for 40 frames, all within this one call.
+// NONMATCHING draft, 119/369 aligned, size 0x598 vs 0x5e0: retail's frame, the double arithmetic and the unit-sphere loops are scheduled differently, and the
+// 120-spark limit of its frame is a guess from the stack size.
+#ifdef NONMATCHING
+void makeExplosion(Point3 pos, float scale)
+{
+    struct Spark {
+        Point3 pos;
+        Point3 vel;
+    } sparks[120];
+    int n = (int)(scale * 0.5f * 32.0f);
+    Point3 at, vel, dir;
+    for (int i = 0; i < 44; i++) {
+        do {
+            at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+        at.x *= scale * 9.799999237f;
+        at.y *= scale * 9.799999237f;
+        at.z *= scale * 9.799999237f;
+        dir = at;
+        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+        vel.x = dir.x * inv * (scale * 2.059999943f);
+        vel.y = dir.y * inv * (scale * 2.059999943f);
+        vel.z = dir.z * inv * (scale * 2.059999943f);
+        at.x += pos.x;
+        at.y += pos.y;
+        at.z += pos.z;
+        P_AddParticle(&ballParticle_007D6010, &at, &vel, (int)eRandStep() * 0.0000152587890625f * 0.1899999976f);
+    }
+    for (int i = 0; i < n; i++) {
+        do {
+            at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+        sparks[i].vel.x = at.x * (scale * 1.889999986f);
+        sparks[i].vel.y = at.y * (scale * 1.889999986f);
+        sparks[i].vel.z = at.z * (scale * 1.889999986f);
+        sparks[i].pos = pos;
+    }
+    for (int frame = 0; frame < 40; frame++) {
+        for (int i = 0; i < n; i++) {
+            sparks[i].pos.x += sparks[i].vel.x;
+            sparks[i].pos.y += sparks[i].vel.y;
+            sparks[i].pos.z += sparks[i].vel.z;
+            sparks[i].vel.z = (float)((double)sparks[i].vel.z - 0.02);
+            do {
+                at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+            at.x *= scale * 1.539999962f;
+            at.y *= scale * 1.539999962f;
+            at.z *= scale * 1.539999962f;
+            P_AddParticle(&trailParticle_007D6060, &sparks[i].pos, &at, (float)frame * 0.02499999851f);
+        }
+    }
+}
+#endif
