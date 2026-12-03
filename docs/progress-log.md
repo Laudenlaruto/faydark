@@ -8,6 +8,9 @@ Newest first. One entry per working session / scheduled run.
   asm-label declaration, which is a fake match); Scorpion ctor (176/180), `setState` (253/255), `msg_run` (97/361,
   frame 16 bytes short, branch shapes inverted). Soul `msg_run` (4384 bytes) not attempted.
 - Permuter found nothing on the Scorpion ctor/`setState` in about four minutes each.
+- srs drafts: `VICollRay::Init(ray, matrix)` (59/117 aligned), `VICollRay::Skitter` (77/194), `VIMatrix33::Invert` (43/191).
+  VIString `operator+(char)` / `str8to16` stay out: retail inlines the copy ctor and `Concat(char)`, which needs header
+  inline definitions first.
 - Remaining GameObject todos are the big `clone()` copy constructors (368 bytes and up); Container::clone stays 81/92.
 - Total: 993,156 / 3,840,588 code bytes (25.859%), 4208 functions.
 
