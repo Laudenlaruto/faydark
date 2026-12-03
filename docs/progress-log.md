@@ -12,6 +12,8 @@ Newest first. One entry per working session / scheduled run.
 - Draft `WeaponRack::WeaponRack` (104/109: register choice in the inlined `item::description` ctor loop); `WeaponRack::f50` is now an
   `item::description`. Lesson: split a long float product into `value = a; value *= b; value *= c;` to get retail's register order;
   `eRand()` results converted to float need `(int)` (retail uses a signed `cvt.s.w`, no unsigned fix-up).
+- Draft `IceBall::IceBall` (80/99: register choice for the Point3 temporary and the light constants; `fA0` is a `_vagHeader *`).
+  Lesson: a store that retail shows in the delay slot of `lightAdd` was written *before* the call in the source (`l->mode = 0; lightAdd(l);`).
 - Lesson: a retail saved register holding `this+offset` of a ListHead member (used for the store, the listOnewayLink arg and the later load)
   is matched by a local `ListHead *list = &member;`; the same for a `Light *l = &light;` in UnholyAura.
 - Lesson: fragile functions that break when their neighbours change go to src/main/isolated.cpp (netPlayerIsLocal, objectUpdateInGrid, objectAddToGrid).

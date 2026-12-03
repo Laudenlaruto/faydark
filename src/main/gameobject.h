@@ -525,9 +525,10 @@ public:
     int f54;
     Point3 f58;
     Light light;           // 0x64
-    GameObject *fA0;
+    _vagHeader *fA0;
     int fA4;
     int fA8;
+    IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n);
     GameObject *clone();
     void msg_draw();
 };

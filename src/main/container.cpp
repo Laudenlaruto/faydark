@@ -1021,3 +1021,39 @@ WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags
     }
 }
 #endif
+
+extern char D_00470908[];   // "spel_cas_otiluk.anm"
+
+// NONMATCHING (80/99 aligned): same instructions, but our register choice for the Point3 temporary and the 100/-32/255
+// light constants differs, which reorders the light stores.
+#ifdef NONMATCHING
+// A glowing ball of ice: a blue light that follows it, and the casting sound.
+IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n) : Projectile(pos, owner, 0)
+{
+    Light *l = &light;
+    l->castsFloorLight = 0;
+    Point3 at = pos;
+    *(Point3 *)&l->x = at;    l->worldCol[1] = 100;
+    l->worldCol[3] = -32;
+    l->colG = 100;
+    l->f10 = -32;
+    l->worldRadius = 120.0f;
+    l->worldDirZ = 0.0000694444388f;
+    l->worldCol[2] = 255;
+    l->radius = 120.0f;
+    l->intensity = 0.0000694444388f;
+    l->colB = 255;
+    l->worldDirW = 0.0f;
+    l->colR = 0;
+    l->worldCol[0] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    f58 = dir;
+    fA8 = n;
+    f54 = frameNm + 600;
+    flags |= 1;
+    objectAddToRunList(this);
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470908), this, 1.0f);
+    fA0 = v2;
+}
+#endif
