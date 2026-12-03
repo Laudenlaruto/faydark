@@ -172,6 +172,24 @@ void Container::msg_draw()
 
 void matRot(Matrix34 *m, int axis, short ang);
 
+#ifdef NONMATCHING
+// 58/61 aligned, same size 0xf4: only the store of mid.x is scheduled later than retail (after the activeChunks load).
+// Draws the eyeball and its lid, tilted by the pitch tag and centred on half its height.
+void CdEyeball::msg_draw()
+{
+    struct { float m[16]; } m44;    // retail reserves a 4x4 for the 3x4 transform
+    Point3 at = pos;
+    matMakeTransYawScale((Matrix34 *)&m44, at, heading, speedScale);
+    matRot((Matrix34 *)&m44, 1, f3C0);
+    Point3 mid;
+    mid.x = pos.x;
+    mid.z = pos.z + height * 0.5f;
+    mid.y = pos.y;
+    modelDraw((_modelHeader *)resources[3].anim, (_texture *)resources[4].anim, 1, mid, (Matrix34 *)&m44, 0, activeChunks, 0, 0);
+    modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 1, mid, (Matrix34 *)&m44, 0, activeChunks, 0, 0);
+}
+#endif
+
 // Looks at its first enemy, never turning more than 0x1770 away from its resting heading.
 void CdEyeball::msg_run()
 {

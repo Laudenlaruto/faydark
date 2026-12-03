@@ -208,6 +208,7 @@ public:
     CdEyeball(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_run();
+    void msg_draw();
 };
 
 class Teleporter : public Creature {
