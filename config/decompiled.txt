@@ -4163,3 +4163,10 @@ Scale__10VIMatrix33RC7VIVect2                   src/engine/vimatrix33.cpp
 Rotate__10VIMatrix33f                           src/engine/vimatrix33.cpp
 Transform__10VIMatrix33ffRC7VIVect2             src/engine/vimatrix33.cpp
 Transform__10VIMatrix33fRC7VIVect2T2            src/engine/vimatrix33.cpp
+__9VICollRay                                    src/engine/vicollray.cpp
+GetHitTime__9VICollRay                          src/engine/vicollray.cpp
+GetHitDistance__9VICollRay                      src/engine/vicollray.cpp
+GetHitNormal__9VICollRay                        src/engine/vicollray.cpp
+GetHitPoint__9VICollRay                         src/engine/vicollray.cpp
+Precalc__9VICollRay                             src/engine/vicollray.cpp
+Init__9VICollRayRC7VIVect3T1                    src/engine/vicollray.cpp
