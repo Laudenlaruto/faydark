@@ -73,15 +73,14 @@
       "Bash(git show:*)",
       "Bash(git stash:*)",
       "Bash(git restore:*)",
-      "Bash(git checkout -- :*)",
-      "Bash(git checkout src/:*)",
       "Bash(git blame:*)",
       "Bash(git grep:*)",
       "Bash(git rev-parse:*)",
       "Bash(git ls-files:*)",
       "Bash(git rm:*)",
       "Bash(git mv:*)",
-      "Edit(//tmp/**)"
+      "Edit(//tmp/**)",
+      "Bash(git checkout --:*)"
     ],
     "deny": [
       "Bash(git push:*)",
