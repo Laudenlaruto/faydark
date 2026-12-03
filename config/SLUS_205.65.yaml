@@ -925,9 +925,9 @@ segments:
       - [0x11DF18, asm, main/AutoProp]  # 27 funcs
       - [0x124AA0, cpp, decomp/autoprop_554]  # decompiled, see config/decompiled.txt
       - [0x124B00, asm, main/AutoChest]  # 3 funcs
-      - [0x124D00, cpp, decomp/savestubs_555]  # decompiled, see config/decompiled.txt
-      - [0x124D18, asm, main/AutoProp_2]  # 4 funcs
-      - [0x124FC8, cpp, decomp/autoprop_556]  # decompiled, see config/decompiled.txt
+      - [0x124D00, cpp, decomp/autoprop_555]  # decompiled, see config/decompiled.txt
+      - [0x124D70, asm, main/AutoProp_2]  # 1 funcs
+      - [0x124E78, cpp, decomp/autoprop_556]  # decompiled, see config/decompiled.txt
       - [0x125090, asm, main/AutoContainer]  # 2 funcs
       - [0x125150, cpp, decomp/autoprop_557]  # decompiled, see config/decompiled.txt
       - [0x125240, cpp, decomp/stubs2_558]  # decompiled, see config/decompiled.txt

@@ -166,22 +166,6 @@ int Torch::msg_save(char *buf)
     return buf - start;
 }
 
-class AutoProp {
-public:
-    char pad000[0x178];
-    int state;                  // 0x178
-
-    int msg_save(char *buf);
-};
-
-int AutoProp::msg_save(char *buf)
-{
-    char *start = buf;
-    *(int *)buf = state;
-    buf += 4;
-    return buf - start;
-}
-
 class DoorSwing {
 public:
     char pad000[0x50];
