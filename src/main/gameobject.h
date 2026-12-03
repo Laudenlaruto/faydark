@@ -1069,6 +1069,7 @@ public:
     signed char f59;
     AnimationState anim;   // 0x5C
     int f84;
+    Chest(Point3 pos, short heading, char **tags, int type);
     GameObject *clone();
     int msg_load(char *buf);
     void msg_draw();

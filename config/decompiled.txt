@@ -4127,3 +4127,4 @@ msg_collision__9ContainerP10GameObject          src/main/container.cpp
 __10UnholyAuraG6Point3P10GameObjectfP10_vagHeader  src/main/container.cpp
 __9FireTrailG6Point3T1iP10GameObjectf           src/main/container.cpp
 __9ContainerG6Point3sPcN43iiiPPc                src/main/container.cpp
+__5ChestG6Point3sPPci                           src/main/container.cpp
