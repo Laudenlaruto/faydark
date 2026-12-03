@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (final stretch): Soul and Scorpion drafts
+- Matched: `Soul::demonNear`, `msg_trigger`, `msg_save`, `msg_load`.
+- NONMATCHING drafts: Soul `msg_hurt` (48/166), ctor (124/130), `setState` (288/418), `msg_draw` (only matches with an
+  asm-label declaration, which is a fake match); Scorpion ctor (176/180), `setState` (253/255), `msg_run` (97/361,
+  frame 16 bytes short, branch shapes inverted). Soul `msg_run` (4384 bytes) not attempted.
+- Permuter found nothing on the Scorpion ctor/`setState` in about four minutes each.
+- Remaining GameObject todos are the big `clone()` copy constructors (368 bytes and up); Container::clone stays 81/92.
+- Total: 993,156 / 3,840,588 code bytes (25.859%), 4208 functions.
+
 ## 2026-12-03 (late run): srs/VIQuatD started, GameObject marked partial
 - Upstream "exact as is" rows tried: matMakeYPRScale34_ReallySlow, worldClipCubeToFrustumOnce (both need the upstream's unused
   local: fake), Innoruuk::msg_draw (waits on the shared-header issue noted in innoruuk.cpp), animRemove (still 105/107, only

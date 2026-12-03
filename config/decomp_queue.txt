@@ -66,7 +66,7 @@ wip   srs/VICollRay                             9    1856
 wip   srs/VIString                             50    5084
 todo  srs/VIQuatD                                13    4412
 todo  srs/VIMatrix44D                            44   25408
-todo  main/Scorpion                               5    3520
+partial main/Scorpion                               5    3520
 wip   main/Soul                                12    8520
 todo  main/Ulthork                                6    4760
 todo  main/Ghoul                                  6    5048
