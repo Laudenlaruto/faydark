@@ -448,6 +448,37 @@ void MC_ChangePlayers(int pad, unsigned short *title, int nmPlayers, int launch,
     }
 }
 
+struct SortedDirEntry {         // sortedDir: the directory in slot order, 0x40 bytes per save
+    char pad00[0x20];
+    char name[0x20];            // 0x20: "BASLUS-20565_slotN"
+};
+extern SortedDirEntry sortedDir[];
+extern int sortedDirCount;
+extern "C" int sscanf(const char *s, const char *fmt, ...);
+extern char D_004753C8[];
+extern char D_00474BE8[];
+extern char D_00485B78[];
+
+// Writes the name of the first "slot%d" number (up to 63) that no save in the directory uses.
+void getBestSlotName(char *out)
+{
+    int n, i;
+    int found;
+    char tmp[0x100];
+    char *names = sortedDir[0].name + 1;
+    for (n = 0; n < 0x40; n++) {
+        for (i = 0; i < sortedDirCount; i++) {
+            strcpy(tmp, names + i * 0x40 + 0xC);
+            sscanf(tmp, D_00485B78, &found);
+            if (found == n)
+                break;
+        }
+        if (i == sortedDirCount)
+            break;
+    }
+    sprintf(out, D_004753C8, D_00474BE8, n);
+}
+
 class map {
 public:
     static int autoMapBitsSize;
