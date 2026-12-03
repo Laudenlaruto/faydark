@@ -86,12 +86,14 @@ public:
     short f4C;                  // 0x4C: the door of the map
     short f4E;                  // 0x4E: its height
 
+    WorldPart(Point3 pos, resourceMap *res, char **tags);
     virtual ~WorldPart();
     GameObject *clone();
 };
 
 class Switch : public WorldPart {
 public:
+    Switch(Point3 pos, char **tags);
     GameObject *clone();
     void msg_poke(int who);
 };
@@ -534,6 +536,7 @@ public:
     unsigned short f50;
     float f54;
     unsigned char f58;
+    DoorSwing(Point3 pos, char **tags);
     GameObject *clone();
     int msg_getPokeName(unsigned short *buf, int who);
 };
@@ -544,6 +547,7 @@ public:
     int f54;
     short f58;
     short f5A;
+    RollDoor(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_draw();
     int msg_load(char *buf);
@@ -554,6 +558,7 @@ class FloorSwitch : public WorldPart {
 public:
     unsigned char f50;
     float f54;
+    FloorSwitch(Point3 pos, char **tags);
     GameObject *clone();
 };
 
@@ -637,6 +642,7 @@ public:
     unsigned short f52;
     int f54;
     unsigned char f58;
+    DoorSecret(Point3 pos, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
 };
@@ -985,6 +991,7 @@ public:
     unsigned char f69;
     unsigned short f6A;
     unsigned short f6C;
+    FallPlatform(Point3 pos, char **tags, int variant);
     GameObject *clone();
     void msg_trigger(int id);
 };

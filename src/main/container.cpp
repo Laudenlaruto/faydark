@@ -442,6 +442,23 @@ Container::Container(Point3 pos, short heading, char **tags) : GameObject(pos, 0
     f7C = worldCheckForWater(world, this->pos, 12.0f, 0);
 }
 
+extern char D_00485358[];   // "name"
+int worldFindClosestDoor(_worldHeader *w, Point3 pos);
+void objectAddToDeleteList(GameObject *o);
+
+// Binds itself to the closest door of the map; a part with none deletes itself.
+WorldPart::WorldPart(Point3 pos, resourceMap *res, char **tags) : GameObject(pos, res, tags)
+{
+    flags |= 0x100003;
+    if (findTagString(D_00485358, 0))
+        flags &= ~0x100000;
+    f4C = worldFindClosestDoor(world, this->pos);
+    worldSetDoorCollision(world, f4C, 1);
+    f4E = worldGetDoorHeight(world, f4C);
+    if (f4C < 0)
+        objectAddToDeleteList(this);
+}
+
 class Trap : public GameObject {
 public:
     char f4C[4];
