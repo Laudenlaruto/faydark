@@ -816,6 +816,75 @@ void FrostStormIceShard::msg_draw()
     }
 }
 
+extern ParticleDef froststormParticle3;
+
+#ifdef NONMATCHING
+// NONMATCHING draft from the asm (same shape as dustCloud::msg_run), 175/362 aligned, size 0x510 vs 0x5a8.
+// The shard falls (gravity -0.404) leaving a trail of frost particles, and shatters into a burst of them when it is within 16
+// units of the floor, or when its time is up; after that it is deleted.
+void FrostStormIceShard::msg_run()
+{
+    if (f4C == 0 && frameNm < expireFrame) {
+        vel.z += -0.403998971f;
+        pos.x += vel.x;
+        pos.y += vel.y;
+        pos.z += vel.z;
+        for (int i = 0; i < scale * 0.008333332837f * (scale * 4.072700977f); i++) {
+            Point3 at;
+            Point3 v;
+            do {
+                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+            at.x *= 0.8540049791f;
+            at.y *= 0.8540049791f;
+            at.z *= 0.8540049791f;
+            at.x += pos.x;
+            at.y += pos.y;
+            at.z += pos.z;
+            do {
+                v.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            v.x *= 1.078003883f;
+            v.y *= 1.078003883f;
+            v.z *= 1.078003883f;
+            P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
+        }
+        if (pos.z - worldFindHeight(world, pos, radius) < 16.0f)
+            f4C = 1;
+    } else {
+        for (int i = 0; i < scale * scale * 4.072700977f; i++) {
+            Point3 at;
+            Point3 v;
+            do {
+                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+            at.x *= 0.8540049791f;
+            at.y *= 0.8540049791f;
+            at.z *= 0.8540049791f;
+            at.x += pos.x;
+            at.y += pos.y;
+            at.z += pos.z;
+            do {
+                v.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            v.x *= 10.78003883f;
+            v.y *= 10.78003883f;
+            v.z *= 10.78003883f;
+            P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
+        }
+        delete this;
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 46/120 aligned, 0x1e0 vs 0x1e8: retail clamps in two full branches (fB8 set: [-255, 255], else [0, 255]) and keeps `this`
 // in a3, stores the three colours right after their clamp and uses another statement order for the light's fields; the position is
