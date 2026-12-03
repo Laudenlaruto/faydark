@@ -338,6 +338,79 @@ unsigned short *VIString::strdup16(const unsigned short *s)
 }
 #endif
 
+unsigned short VIString::char8to16(char c)
+{
+    unsigned char b = c;
+    if ((unsigned char)(b + 0x80) < 0x20)
+        return ConversionTable1252[b - 0x80];
+    return b;
+}
+
+#ifdef NONMATCHING
+// 24/35 aligned: retail hoists *needle into t0 and tests the andi'd char.
+const unsigned short *VIString::strstr16(const unsigned short *hay, const unsigned short *needle)
+{
+    if (!hay || !needle)
+        return 0;
+    unsigned short first = *needle;
+    unsigned short c = *hay;
+    while (c) {
+        int i = 0;
+        if (c == first) {
+            if (c) {
+                i = 1;
+                do {
+                    if (!needle[i])
+                        return hay;
+                    if (hay[i] != needle[i])
+                        break;
+                    if (!hay[i])
+                        break;
+                    i++;
+                } while (1);
+            }
+            hay++;
+        } else {
+            hay++;
+        }
+        c = *hay;
+    }
+    return 0;
+}
+#endif
+
+unsigned short *VIString::strcat16(unsigned short *dst, unsigned int n, const unsigned short *src)
+{
+    unsigned short *ret = dst;
+    int i = 0;
+    if (*dst) {
+        do
+            i++;
+        while (dst[i]);
+    }
+    dst += i;
+    while (*src && (unsigned int)(dst - ret + 1) * 2 < n)
+        *dst++ = *src++;
+    *dst = 0;
+    return ret;
+}
+
+unsigned short *VIString::strcat16(unsigned short *dst, unsigned int n, const char *src)
+{
+    unsigned short *ret = dst;
+    int i = 0;
+    if (*dst) {
+        do
+            i++;
+        while (dst[i]);
+    }
+    dst += i;
+    while (*src && (unsigned int)(dst - ret + 1) * 2 < n)
+        *dst++ = *src++;
+    *dst = 0;
+    return ret;
+}
+
 int VIString::strcmp16(const unsigned short *a, const unsigned short *b)
 {
     int r = 0;
