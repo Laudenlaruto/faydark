@@ -622,6 +622,7 @@ public:
     int f54;
     unsigned char f58;
     GameObject *clone();
+    int msg_load(char *buf);
 };
 
 class PointSourceSound : public GameObject {

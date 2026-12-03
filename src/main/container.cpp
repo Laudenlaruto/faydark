@@ -92,6 +92,25 @@ int Lever::msg_load(char *buf)
 }
 #endif
 
+void worldSetDoorCollision(_worldHeader *w, int door, int on);
+void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading);
+
+// Loads whether the door is open; an open one is moved up out of the way (300 units below its closed place) and drops
+// the ready flag.
+int DoorSecret::msg_load(char *buf)
+{
+    char *start = buf;
+    buf++;
+    char c = buf[-1];
+    f58 = c;
+    if (c) {
+        worldSetDoorCollision(world, f4C, 0);
+        worldMoveDoor(world, f4C, Point3(0.0f, 0.0f, -300.0f), 0);
+        flags &= 0xFFEFFFFF;
+    }
+    return buf - start;
+}
+
 // Started by a trigger: runs for the "time" tag's seconds, then does the actions of the id.
 void Timer::msg_trigger(int id)
 {
