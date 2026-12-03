@@ -36,6 +36,9 @@ class AutoObject : public GameObject {
 public:
     char modelName[0x90 - 0x4C];    // 0x4C
     _modelHeader *model;        // 0x90
+    char pad94[0x98 - 0x94];
+    AnimationState anim;        // 0x98
+    char padC0[0xC8 - 0xC0];
     void msg_draw();
     void msg_run();
     int msg_save(char *buf);
@@ -46,11 +49,14 @@ public:
 // A prop that steps through states; subclasses override the two state hooks.
 class AutoProp : public AutoObject {
 public:
-    char pad94[0x11C - 0x94];
-    int f11C;                   // 0x11C: bit 0x10 = advance when poked, bit 0x40 = advance when triggered
+    char padC8[0x11C - 0xC8];
+    int f11C;                  // 0x11C: bit 0x10 = advance when poked, bit 0x40 = advance when triggered
     int f120;                   // 0x120
     char pad124[0x178 - 0x124];
     int state;                  // 0x178
+    char pad17C[0x18C - 0x17C];
+    int doorId;                 // 0x18C: the world door this prop blocks
+    ~AutoProp();
     virtual void advanceState();        // 0x88
     virtual void setState(int s);       // 0x90
     void msg_poke(int who);
@@ -62,8 +68,7 @@ public:
 
 class AutoChest : public AutoObject {
 public:
-    char pad94[0xC8 - 0x94];
-    int fC8;                    // 0xC8
+    int fC8;                   // 0xC8
     char padCC[0xD8 - 0xCC];
     int fD8;                    // 0xD8
     short fDC;                  // 0xDC
@@ -86,13 +91,15 @@ public:
 
 class AutoContainer : public AutoObject {
 public:
-    char pad94[0x124 - 0x94];
+    char padC8[0x124 - 0xC8];
     int contents;               // 0x124: bit 4 = poked
     char pad128[0x130 - 0x128];
     int f130;                   // 0x130
     char pad134[0x13C - 0x134];
     int state;                  // 0x13C
-    char pad140[0x148 - 0x140];
+    GameObject *f140;           // 0x140: owned objects, deleted with the container
+    GameObject *f144;           // 0x144
+    ~AutoContainer();
     void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);

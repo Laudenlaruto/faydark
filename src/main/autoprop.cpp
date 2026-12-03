@@ -1,5 +1,6 @@
 // Unit main/AutoProp.
 #include "autoprop.h"
+#include "objectlists.h"
 
 void objectAddToRunList(GameObject *o);
 unsigned short *textGetString(char *key);
@@ -24,6 +25,13 @@ extern char D_00470D78[];  // "PickUpGold"
 extern char D_00485508[];  // "fx.lmp"
 extern char D_00470F00[];  // "spel_he_repulse.anm"
 extern char D_00470F18[];  // "hit_chnmail_bludg_hvy.anm"
+
+void worldReleaseDoor(_worldHeader *w, int id);
+
+AutoProp::~AutoProp()
+{
+    worldReleaseDoor(world, doorId);
+}
 
 int AutoProp::msg_save(char *buf)
 {
@@ -130,6 +138,14 @@ int AutoChest::msg_save(char *buf)
     *(int *)buf = fD8;
     buf += 4;
     return buf - start;
+}
+
+AutoContainer::~AutoContainer()
+{
+    if (!objectKillingEveryone) {
+        delete f140;
+        delete f144;
+    }
 }
 
 int AutoContainer::msg_save(char *buf)

@@ -922,17 +922,17 @@ segments:
       - [0x11DE50, cpp, decomp/container_552]  # decompiled, see config/decompiled.txt
       - [0x11DEF0, cpp, decomp/stubs4_553]  # decompiled, see config/decompiled.txt
       - [0x11DEF8, asm, main/Switch]  # 1 funcs
-      - [0x11DF18, asm, main/AutoProp]  # 27 funcs
-      - [0x124AA0, cpp, decomp/autoprop_554]  # decompiled, see config/decompiled.txt
+      - [0x11DF18, asm, main/AutoProp]  # 15 funcs
+      - [0x121870, cpp, decomp/autoprop_554]  # decompiled, see config/decompiled.txt
+      - [0x121940, asm, main/AddParticle]  # 11 funcs
+      - [0x124AA0, cpp, decomp/autoprop_555]  # decompiled, see config/decompiled.txt
       - [0x124B00, asm, main/AutoChest]  # 1 funcs
-      - [0x124BC0, cpp, decomp/autoprop_555]  # decompiled, see config/decompiled.txt
-      - [0x124C70, asm, main/AutoProp_2]  # 1 funcs
-      - [0x124D00, cpp, decomp/autoprop_556]  # decompiled, see config/decompiled.txt
+      - [0x124BC0, cpp, decomp/autoprop_556]  # decompiled, see config/decompiled.txt
       - [0x125240, cpp, decomp/stubs2_557]  # decompiled, see config/decompiled.txt
-      - [0x125250, asm, main/AutoChestLP]  # 2 funcs
-      - [0x125358, cpp, decomp/autoprop_558]  # decompiled, see config/decompiled.txt
-      - [0x125430, asm, main/AutoContainerLP]  # 4 funcs
-      - [0x125610, cpp, decomp/autoprop_559]  # decompiled, see config/decompiled.txt
+      - [0x125250, asm, main/AutoChestLP]  # 1 funcs
+      - [0x1252E0, cpp, decomp/autoprop_558]  # decompiled, see config/decompiled.txt
+      - [0x125430, asm, main/AutoChestLP_2]  # 3 funcs
+      - [0x1255A8, cpp, decomp/autoprop_559]  # decompiled, see config/decompiled.txt
       - [0x1256E8, asm, main/hasLightOrParticleNumber]  # 1 funcs
       - [0x125708, asm, main/AntTrap]  # 11 funcs
       - [0x126290, cpp, decomp/stubs4_560]  # decompiled, see config/decompiled.txt

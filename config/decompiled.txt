@@ -538,6 +538,10 @@ msg_trigger__8AutoPropi                       src/main/autoprop.cpp
 msg_hurt__8AutoPropfP10GameObjecti            src/main/autoprop.cpp
 msg_hurt__13AutoContainerfP10GameObjecti      src/main/autoprop.cpp
 msg_poke__13AutoContaineri                    src/main/autoprop.cpp
+_$_8AutoProp                                  src/main/autoprop.cpp
+_$_13AutoContainer                            src/main/autoprop.cpp
+_$_15AutoContainerLP                          src/main/autoprop.cpp
+_$_11AutoChestLP                              src/main/autoprop.cpp
 msg_getPokeName__9AutoChestPUsi               src/main/autoprop.cpp
 msg_save__13AutoContainerPc                   src/main/autoprop.cpp
 isRevealed__3mapv                             src/main/map.cpp
