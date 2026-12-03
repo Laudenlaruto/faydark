@@ -152,6 +152,11 @@ msg_load__10DoorSecretPc                src/main/container.cpp
 msg_load__9SavepointPc                  src/main/container.cpp
 msg_draw__9Container                    src/main/container.cpp
 msg_load__5ChestPc                      src/main/container.cpp
+msg_draw__5Chest                        src/main/container.cpp
+msg_draw__6Sparks                       src/main/container.cpp
+msg_draw__7IceBall                      src/main/container.cpp
+msg_run__5Lever                         src/main/container.cpp
+msg_load__5LeverPc                      src/main/container.cpp
 msg_save__9ContainerPc                  src/main/container.cpp
 msg_load__9ContainerPc                  src/main/container.cpp
 msg_hurt__8CreaturefP10GameObjecti      src/main/creature.cpp

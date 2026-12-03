@@ -67,10 +67,12 @@ public:
 
 class Lever : public GameObject {
 public:
-    float f4C;
-    unsigned char f50;
-    unsigned char f51;
+    float level;                // 0x4C: how far it is thrown (0..1)
+    signed char dir;            // 0x50: 1 swinging up, -1 down
+    signed char active;         // 0x51: swinging
     GameObject *clone();
+    void msg_run();
+    int msg_load(char *buf);
 };
 
 class WorldPart : public GameObject {
@@ -454,6 +456,7 @@ public:
     int fB0;
     int fB4;
     GameObject *clone();
+    void msg_draw();
 };
 
 class OniBall : public Projectile {
@@ -501,6 +504,7 @@ public:
     int fA4;
     int fA8;
     GameObject *clone();
+    void msg_draw();
 };
 
 class GroundPoundEffect : public GameObject {
@@ -1013,6 +1017,7 @@ public:
     int f84;
     GameObject *clone();
     int msg_load(char *buf);
+    void msg_draw();
 };
 
 // A pile of gold on the floor (size 0xC0).

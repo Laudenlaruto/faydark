@@ -11,9 +11,6 @@ extern const char D_004853E0[];     // "time"
 extern const float D_00481598;      // the time step of a frame
 extern const float D_004816E0;      // base height of the sparks' glow
 
-#ifdef LEVER_DRAFT
-// Drafts that match once Sparks and IceBall (gameobject.h) declare `void msg_draw();` (the declaration changes other
-// units' code; moving the classes to a header of their own shifts inventoryload.cpp's equipMenu).
 // A glowing halo sprite that pulses with the frame counter (orange for sparks).
 void Sparks::msg_draw()
 {
@@ -27,12 +24,7 @@ void IceBall::msg_draw()
     float f = isin(frameNm << 10) * 250.0f;
     P_FaceSprite(pos, 5.0f, f + 8000.0f, 0x32, 0x64, 0xFF, 0x80, haloTexture1, (short)(frameNm << 9), 3);
 }
-#endif
 
-// Draft: matches once Lever (gameobject.h) declares `void msg_run(); int msg_load(char *buf);` and names its fields level
-// (0x4C), dir (0x50, signed char), active (0x51, signed char); the declarations change other units' code (header
-// fragility: moving the class to container.h shifts inventoryload.cpp's equipMenu instead).
-#ifdef LEVER_DRAFT
 // Swings on and off while active; at either end it sends the actions (on, or off when it was swinging down), unless the
 // "onOnly" or "offOnly" tag forces the side, and leaves itself ready (flag 0x100000) when not forced.
 void Lever::msg_run()
@@ -90,7 +82,6 @@ int Lever::msg_load(char *buf)
         objectAddToRunList(this);
     return buf - start;
 }
-#endif
 
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
 void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading);
@@ -175,6 +166,18 @@ void Container::msg_draw()
 }
 
 extern GameObject::resourceMap *chestResourceList[];
+
+// Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
+void Chest::msg_draw()
+{
+    Matrix34 mat;
+    _modelHeader *model = (_modelHeader *)resources[1].anim;
+    _texture *tex = (_texture *)resources[2].anim;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    AnimationState *a = anim.count ? &anim : 0;
+    _drawRecord *rec = modelDrawShadow(model, 1, &mat, a, 0);
+    modelDraw(model, tex, 1, pos, &mat, a, f54, rec, 0);
+}
 
 // Loads the chest's contents (f54), amount (f4C), two flag bytes and whether it is open; an open one plays its opening
 // animation to the end (and drops the ready flag when empty). f59 picks the resources of its look.
