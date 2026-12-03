@@ -35,7 +35,9 @@ int Soul::demonNear()
 
 _drawRecord *modelGetAttachmentMatrix(_modelHeader *m, AnimationState *a, int index, Matrix34 *out, float scale);
 void matRot(Matrix34 *m, int axis, short angle);
-// Minion::getSoulAttachMatrix(Matrix34 *): declared as a plain function so creature.h (which every unit includes) stays as is.
+#ifdef NONMATCHING
+// FAKEMATCH: Minion::getSoulAttachMatrix(Matrix34 *) is declared as a plain function with an asm label, because a
+// Minion member in creature.h shifts the data layout (launchPeers moves by 0x40) and breaks the link check.
 void getSoulAttachMatrix(Minion *m, Matrix34 *out) asm("getSoulAttachMatrix__6MinionP8Matrix34");
 
 // Carried by a minion it is drawn on the minion's attachment point; in state 0x11 it is drawn turned over.
@@ -71,6 +73,7 @@ void Soul::msg_draw()
         draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     }
 }
+#endif
 
 extern ParticleDef soulParticle;
 

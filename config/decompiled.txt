@@ -4208,4 +4208,3 @@ char8to16__8VIStringc                           src/engine/vistring.cpp
 strcat16__8VIStringPUsUiPCUs                    src/engine/vistring.cpp
 strcat16__8VIStringPUsUiPCc                     src/engine/vistring.cpp
 demonNear__4Soul                                src/main/soul.cpp
-msg_draw__4Soul                                 src/main/soul.cpp
