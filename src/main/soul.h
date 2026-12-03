@@ -4,8 +4,15 @@
 
 #include "creature.h"
 
+struct SoulOwner {
+    char pad00[0xC];
+    Minion *minion;             // 0xC
+};
+
 class Soul : public Creature {
 public:
+    SoulOwner *owner;           // 0x3C0: set while it is carried by a minion
+    void msg_draw();
     void msg_trigger(int id);
     int msg_save(char *buf);
     int msg_load(char *buf);
