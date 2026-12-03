@@ -2,6 +2,50 @@
 #include "monsters.h"
 #include "debugrecall.h"
 
+extern GameObject::resourceMap gnomeResourceMap[];
+extern const char D_0046F310[];  // "gnomesoldier"
+extern const char D_0046F320[];  // "gnomeworker"
+extern const char D_0046F330[];  // "gnomepeasant"
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// 94/118 aligned, same size: only the order/registers of the field stores before setParameters differ (retail keeps 15
+// and 9 in the same register and builds the flags first).
+// A gnome of a random kind, or the kind the name says (soldier, worker or peasant).
+Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos, heading, gnomeResourceMap, 10.0f, tags)
+{
+    c28 = 15;
+    radius = 15.0f;
+    flags |= 0x1000000;
+    flags64 |= 0x400040000LL;
+    fAC = 9;
+    createdFrame = frameNm;
+    charmTimer = -1;
+    turnSpeed = 1.2f;
+    list3C8.first = 0;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f3CC = 0;
+    setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
+    f3C4 = eRand() % 3;
+    if (!strticmp(name, D_0046F310))
+        f3C4 = 0;
+    else if (!strticmp(name, D_0046F320))
+        f3C4 = 1;
+    else if (!strticmp(name, D_0046F330))
+        f3C4 = 2;
+    initType();
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[3].anim, 1);
+    objectAddToSlowRunList(this);
+    finishConstruction();
+}
+#endif
+
 // Picks its chunk set: one of several bits by its type.
 void Gnome::initType()
 {
