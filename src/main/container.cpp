@@ -594,6 +594,15 @@ Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
     objectAddToSlowRunList(this);
 }
 
+extern GameObject::resourceMap leverResourceMap[];
+
+Lever::Lever(Point3 pos, int heading, char **tags) : GameObject(pos, leverResourceMap, tags)
+{
+    this->heading = heading;
+    flags |= 0x100001;
+    dir = 1;
+}
+
 PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 0x100003;

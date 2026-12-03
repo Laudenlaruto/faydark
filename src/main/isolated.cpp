@@ -1207,3 +1207,18 @@ void Player::playerPlayRandomIdle()
         }
     }
 }
+
+// --- netPlayerIsLocal (main/GameObject; NetPartner seen through its isLocal flag, the same 0x44E0 bytes)
+struct NetPartnerFlags {
+    char pad0000[0x44D4];
+    char isLocal;               // 0x44D4
+    char pad44D5[0x44E0 - 0x44D5];
+};
+
+int netPlayerIsLocal(int i)
+{
+    if (i >= nmPartners)
+        return 1;
+    NetPartnerFlags *p = (NetPartnerFlags *)partners + i;
+    return p->isLocal;
+}

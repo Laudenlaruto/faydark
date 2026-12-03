@@ -434,14 +434,6 @@ int netGetCameraCustomControl(int player)
     return netCameraYaw[player] & 1;
 }
 
-int netPlayerIsLocal(int i)
-{
-    if (i >= nmPartners)
-        return 1;
-    NetPartner *p = &partners[i];
-    return p->isLocal;
-}
-
 int netGetLocalPlayerNm(int n)
 {
     if (!netNetworkMode)

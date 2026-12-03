@@ -184,6 +184,7 @@ msg_getPokeName__13PokeReflectorPUsi    src/main/container.cpp
 msg_draw__7IceBall                      src/main/container.cpp
 msg_run__5Lever                         src/main/container.cpp
 msg_load__5LeverPc                      src/main/container.cpp
+__5LeverG6Point3iPPc                    src/main/container.cpp
 msg_save__9ContainerPc                  src/main/container.cpp
 msg_load__9ContainerPc                  src/main/container.cpp
 msg_hurt__8CreaturefP10GameObjecti      src/main/creature.cpp
@@ -1012,7 +1013,7 @@ netRegisterMessageHandler__FPFPUci_v          src/main/gameobject.cpp
 netRegisterPacketHandler__FPFPUci_v           src/main/gameobject.cpp
 netDisconnect__Fv                             src/main/gameobject.cpp
 netGetCameraYaw__Fi                           src/main/gameobject.cpp
-netPlayerIsLocal__Fi                           src/main/gameobject.cpp
+netPlayerIsLocal__Fi                           src/main/isolated.cpp
 netGetLocalObject__FP8Creature                src/main/isolated.cpp
 netGetLocalPlayerNm__Fi                       src/main/gameobject.cpp
 netKickPlayer__Fi                             src/main/gameobject.cpp
