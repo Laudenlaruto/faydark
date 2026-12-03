@@ -883,3 +883,28 @@ void Container::msg_collision(GameObject *other)
         objectAddToRunList(this);
     }
 }
+
+// NONMATCHING (31/63 aligned): retail converts the end frame with cvt.w.s where we emit trunc.w.s, and keeps &f98 in a saved register.
+#ifdef NONMATCHING
+// Lasts `seconds`, and flags the creature its owner is hurting (the first one on its list).
+UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound) : GameObject(pos, 0, 0)
+{
+    struct Target {
+        char pad00[0x3B0];
+        int f3B0;
+    };
+    light.mode = 0;
+    light.castsFloorLight = 0;
+    f98.first = 0;
+    flags |= 0x4001;
+    if (owner)
+        listOnewayLink(&f98, (ListHead *)owner, owner);
+    objectAddToRunList(this);
+    f4C = frameNm;
+    f54 = -1;
+    f58 = 0;
+    f50 = (int)(frameNm + seconds * 60.0f);
+    if (f98.first)
+        ((Target *)f98.first->object)->f3B0 = 1;
+}
+#endif

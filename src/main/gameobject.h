@@ -515,6 +515,7 @@ public:
     Light light;           // 0x5C
     ListHead f98;
     int f9C;
+    UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound);
     GameObject *clone();
 };
 
