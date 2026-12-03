@@ -972,7 +972,8 @@ public:
 
 class FallPlatform : public WorldPart {
 public:
-    GameObject *f50;
+    GameObject *f50;            // 0x50: (its copy in clone() needs the pointer type) saved with the platform as an int state,
+                                // 0 until triggered
     int f54;
     float f58;
     float f5C;
@@ -983,6 +984,7 @@ public:
     unsigned short f6A;
     unsigned short f6C;
     GameObject *clone();
+    void msg_trigger(int id);
 };
 
 class Candle : public GameObject {

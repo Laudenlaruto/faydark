@@ -391,6 +391,17 @@ Weather::Weather(int kind) : GameObject(Point3(0.0f, 0.0f, 0.0f), 0, 0)
     f4C = kind;
 }
 
+// The first trigger starts the platform off, with a random shake time of 0x10 to 0x17 frames.
+void FallPlatform::msg_trigger(int id)
+{
+    if (f50 == 0) {
+        objectAddToRunList(this);
+        int r = eRand() & 7;
+        f50 = (GameObject *)1;
+        f6C = r + 0x10;
+    }
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {
