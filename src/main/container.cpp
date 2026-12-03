@@ -1120,3 +1120,48 @@ Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHead
     fA0 = v2;
 }
 #endif
+
+short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
+void P_ExtendTrail(int id, Point3 p);
+
+#ifdef NONMATCHING
+// match.py: aligned 120/135 (size 0x21c vs 0x210). Retail keeps 0.0f in $f20 (mtc1 zero,$f20 before the base ctor call)
+// for the worldDirW and radius stores; ours stores `zero` directly, so the schedule differs.
+LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
+    : Projectile(pos, 0, 0)
+{
+    Light *l = &light;
+    l->castsFloorLight = 0;
+    Point3 at = pos;
+    *(Point3 *)&l->x = at;
+    l->radius = 120.0f;
+    l->intensity = 0.0000694444388f;
+    l->colR = 172;
+    l->colG = 252;
+    l->colB = 500;
+    l->f10 = -32;
+    l->worldRadius = 120.0f;
+    l->worldDirZ = 0.0000694444388f;
+    l->worldCol[0] = 172;
+    l->worldCol[1] = 252;
+    l->worldCol[2] = 500;
+    l->worldCol[3] = -32;
+    l->worldDirW = radius = 0.0f;
+    l->mode = 0;
+    lightAdd(l);
+    heading = h;
+    f58 = dir;
+    fA8 = b;
+    fA4 = a;
+    flags |= 0x4001;
+    if (a == 1)
+        f54 = frameNm + 60;
+    else
+        f54 = frameNm + 600;
+    objectAddToRunList(this);
+    fAC = P_StartTrail(4, 750, 0.322f, 4, 107, 100, 234, 171);
+    P_ExtendTrail(fAC, this->pos);
+    if (fA4 == 1 && fA8 == 0)
+        lightDeactivate(l);
+}
+#endif

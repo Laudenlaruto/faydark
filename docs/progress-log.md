@@ -19,6 +19,8 @@ Newest first. One entry per working session / scheduled run.
 - `Sparks::Sparks` (9 arguments) is 108/108 identical in `tools/match.py` (light stores: radius group before the world group;
   `f54` before `fB0`), but listing it in decompiled.txt makes the image check fail (loader image 3880 bytes short before
   atanhi; its `.lit4` is placed at 0x4816DC). Cause not found, so it is kept under `#ifdef NONMATCHING` and unlisted.
+- `LostSoul::LostSoul` draft (NONMATCHING, aligned 120/135): retail holds 0.0f in `$f20` for the `worldDirW` and `radius`
+  stores, ours stores zero directly; chained `a = b = 0.0f` did not change it.
 - Lesson: a retail saved register holding `this+offset` of a ListHead member (used for the store, the listOnewayLink arg and the later load)
   is matched by a local `ListHead *list = &member;`; the same for a `Light *l = &light;` in UnholyAura.
 - Lesson: fragile functions that break when their neighbours change go to src/main/isolated.cpp (netPlayerIsLocal, objectUpdateInGrid, objectAddToGrid).
