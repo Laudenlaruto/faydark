@@ -3799,6 +3799,7 @@ MC_SetRamNmPlayers__Fi                        src/main/convertpointerstoindicies
 MC_GetRamPlayerPtr__Fi                        src/main/convertpointerstoindicies.cpp
 MC_BuildPackedPlayer__FP11playerEntryi        src/main/convertpointerstoindicies.cpp
 moreRecent__Fii                               src/main/convertpointerstoindicies.cpp
+asyncConfigure__Fv                            src/main/convertpointerstoindicies.cpp
 MC_SaveConfigSilent__Fii                      src/main/convertpointerstoindicies.cpp
 MC_ConvertTempPlayerToReal__Fi                src/main/convertpointerstoindicies.cpp
 MC_HasThisLevelBeenSaved__Fv                  src/main/convertpointerstoindicies.cpp

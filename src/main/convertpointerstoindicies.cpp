@@ -377,3 +377,20 @@ PlayerGold *MC_GetRamPlayerPtr(int i)
     }
     return 0;
 }
+
+extern char D_00474E48[];
+extern char whichPad;
+int runConfigure(int a, unsigned short *text, int b);
+
+// Opens the configuration screen with its title text; anything but a result of 0 or 2 leaves the game's loop.
+void asyncConfigure(void)
+{
+    unsigned short buf[0x80];
+    usprintf(buf, textGetString(D_00474E48), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    whichPad = 0;
+    int r = runConfigure(1, buf, 0);
+    if (r != 0 && r != 2) {
+        newMode(-1, 0);
+        gameBailFromGameLoop = 1;
+    }
+}
