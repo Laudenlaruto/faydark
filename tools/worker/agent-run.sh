@@ -130,7 +130,23 @@ print(r)' "$LOG.jsonl" 2>/dev/null || echo none
 # Work left uncommitted in the agent paths (an interrupted run, or a run whose script was killed
 # with the machine): commit it if the build still matches, otherwise keep it as a patch for the
 # next run and clean the tree, so the pull never stops on it.
+# The allowlist includes shell tools that can write anywhere (sed, cp, redirects): changes to tracked files outside
+# the agent's paths (tools/ above all) are saved as a patch and undone, never committed or pushed.
+outside_paths() {
+  # shellcheck disable=SC2046
+  git "$@" -- . $(for p in $AGENT_PATHS; do printf ":(exclude)%s " "$p"; done)
+}
+drop_outside_changes() {
+  [ -n "$(outside_paths diff --name-only HEAD)" ] || return 0
+  mkdir -p "$LEFTOVERS"
+  patch="$LEFTOVERS/$(basename "$LOG" .log)-outside.patch"
+  outside_paths diff HEAD > "$patch"
+  echo "changes outside the agent's paths, undone (saved as $patch):"; outside_paths diff --name-only HEAD
+  outside_paths checkout -q HEAD
+}
+
 save_leftovers() {
+  drop_outside_changes
   if [ -n "$(git status --porcelain -- $AGENT_PATHS)" ]; then
     # Interrupted run (usage limit, timeout...): keep its work if it verifies.
     echo "uncommitted changes left by the agent:"; git status --short
@@ -209,6 +225,14 @@ one_run() {
       echo "post-agent candidate manifest refresh failed"
   fi
   save_leftovers
+  # commits of this run that touch files outside the agent's paths stay local, for review
+  if [ -n "$(outside_paths diff --name-only "$BEFORE" HEAD)" ]; then
+    echo "commits of this run change files outside the agent's paths; not pushed, review them:"
+    outside_paths diff --name-only "$BEFORE" HEAD
+    echo "agent commits touch files outside its paths: review and push by hand" > "$REASON"
+    date -d "+100 years" +%s > "$UNTIL"
+    return 1
+  fi
   echo "== $(date) push"
   git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; return 1; }
   git push -q && echo "pushed $(git log --oneline -1)"
