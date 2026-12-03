@@ -520,6 +520,28 @@ void mcHeartBeat(void)
         actionCoolOff--;
 }
 
+void msgHudSetPlayerBusy(char pad, char busy);
+
+// Opens the save game browser for a pad, when some player is alive and the cards are free (and in a net game, the pad is local).
+void MC_SaveGameBrowser(int pad)
+{
+    int anyAlive = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        Creature *c = player[i].creature;
+        if (c && !(c->flags & 8) && player[i].hp > 0.0f)
+            anyAlive = 1;
+    }
+    if (anyAlive && disableMC == 0 && asyncMode == -1 && actionCoolOff == 0 && (netNetworkMode == 0 || netPlayerIsLocal(pad))) {
+        pushPause();
+        whichPad = pad;
+        ranConfig = 0;
+        ranBrowser = 0;
+        MC_LastModeSuccessful = 0;
+        msgHudSetPlayerBusy(pad, 1);
+        newMode(2, 0);
+    }
+}
+
 class map {
 public:
     static int autoMapBitsSize;
