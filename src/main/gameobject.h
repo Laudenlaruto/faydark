@@ -78,6 +78,7 @@ public:
     signed char active;         // 0x51: swinging
     GameObject *clone();
     Lever(Point3 pos, int heading, char **tags);
+    void msg_draw();
     void msg_run();
     int msg_load(char *buf);
     void msg_poke(int who);

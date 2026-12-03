@@ -246,6 +246,25 @@ void RollDoor::msg_draw()
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
+float evalHermite(float t, float p0, float p1, float m0, float m1);
+extern float D_004816CC;      // the lever's angle when thrown down
+extern float D_004816D0;      // the lever's angle when thrown up
+
+#ifdef NONMATCHING
+// 57/59 aligned, same size 0xec: retail loads the second hermite bound ($f14) before the call and fills the delay slot with
+// the copy of the zero tangent; here the load goes in the delay slot instead.
+// Draws the handle, swung about the x axis by how far it is thrown.
+void Lever::msg_draw()
+{
+    Matrix34 mat;
+    _modelHeader *model = (_modelHeader *)resources[1].anim;
+    _texture *tex = (_texture *)resources[2].anim;
+    matMakeTransYaw(&mat, pos, heading);
+    matRot(&mat, 0, (short)evalHermite(level, D_004816CC, D_004816D0, 0.0f, 0.0f));
+    modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+}
+#endif
+
 int worldGetDoorHeight(_worldHeader *w, int door);
 
 // Loads its door, speed, state and whether it is moving; a moving one rejoins the run list and drops the ready flag.
