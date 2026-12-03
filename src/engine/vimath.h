@@ -184,6 +184,7 @@ public:
     VIVect4() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
     VIVect4 &operator=(const VIVect4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
     VIVect4 &operator=(const VIVect4D &v);
+    int Normalize();
 
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
@@ -237,6 +238,7 @@ public:
 };
 
 VIVect4 operator*(const VIVect4 &v, const VIMatrix44 &m);   // row vector times matrix
+VIVect4 operator*(const VIVect3 &v, const VIMatrix44 &m);   // (x, y, z, 1) times matrix
 
 // 3x3 matrix, row-major: the 2-D transform (the translation is row 2).
 class VIMatrix33 {
