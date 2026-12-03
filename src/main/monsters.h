@@ -255,6 +255,7 @@ public:
     signed char variant;        // 0x3C0
     Scorpion(Point3 pos, short h, char **tags);
     void setState(int newState);
+    void msg_run();
     void msg_draw();
     GameObject *clone();
     void loseBodyPart(int part);

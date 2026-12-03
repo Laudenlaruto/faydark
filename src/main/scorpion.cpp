@@ -155,3 +155,130 @@ void Scorpion::setState(int newState)
     state = newState;
 }
 #endif
+
+extern int gameDifficulty;
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+void objectRemoveFromRunList(GameObject *o);
+
+// NONMATCHING: 97/361 identical, size 0x5cc vs 0x5b0. Retail's stack frame is 16 bytes larger and the branch shapes in
+// the state cases (inverted beqzl/bnezl) differ from ours; not tuned further.
+#ifdef NONMATCHING
+void Scorpion::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    int adv = creatureAdvanceAnimation(1.0f);
+    slideBack(0.5f);
+    vfn19b();
+    switch (state) {
+    case 0:
+        if (enemyInZone(400.0f, 0x7FFF) || enemyInZone(500.0f, 0x3E80))
+            setState(3);
+        else if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(0);
+        else if (enemyInZone(500.0f, 0x3E80))
+            setState(0);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first)
+            setState(0);
+        else if (enemyInZone(radius + 20.0f, 0x1770))
+            setState(6);
+        else if (enemyInZone(radius + 20.0f, 0x7FFF))
+            turnToFaceEnemy();
+        else
+            steerAndRouteToEnemy();
+        break;
+    case 5:
+        if (enemyInZone(radius + 20.0f, 0x1770))
+            setState(6);
+        else if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 6:
+    case 13:
+        if (enemies.first) {
+            if (adv & 1) {
+                if (state == 0xD) {
+                    item::description d;
+                    if (gameDifficulty == 2) {
+                        statA /= 4;
+                        statB /= 4;
+                    } else if (gameDifficulty == 3) {
+                        statA /= 8;
+                        statB /= 8;
+                    }
+                    for (int i = 0; i < 4; i++) {
+                        if (d.attributes[i].type == -1 || d.attributes[i].type == 0x17) {
+                            d.attributes[i].type = 0x17;
+                            d.attributes[i].v2 = 0;
+                            d.attributes[i].value = statA;
+                            d.attributes[i].v1 = statB;
+                            break;
+                        }
+                    }
+                    produceMeleeDamage(36.0f, statA, statB, statC, 0x10004, &d);
+                } else {
+                    produceMeleeDamage(36.0f, statA, statB, statC, 8, 0);
+                }
+            }
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            f100 = (GameObject *)((int)f100 - 1);
+        if ((int)f100 <= 0) {
+            unsigned r = eRand();
+            if (r & 1)
+                setState(14);
+            else if (r & 2)
+                setState(15);
+            else
+                setState(3);
+        }
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(3);
+        break;
+    case 9:
+        if (stunEnd < stunStart)
+            setState(0);
+        break;
+    case 10:
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        if (adv & 1) {
+            if (flags & 2)
+                return;
+            Point3 p;
+            p.x = pos.x + icos(heading);
+            p.y = pos.y + isin(heading);
+            p.z = pos.z;
+            short ang = eRand();
+            floorAdd(p, ang, (float)(int)(eRand() % 10 + 25), 6, 1);
+        }
+        break;
+    case 14:
+    case 15: {
+        Point3 none;
+        none.x = 0.0f;
+        none.z = 0.0f;
+        none.y = 0.0f;
+        move2(none);
+        if (!(animation.status & 8))
+            setState(3);
+        break;
+    }
+    }
+}
+#endif
