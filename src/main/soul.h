@@ -12,6 +12,9 @@ struct SoulOwner {
 class Soul : public Creature {
 public:
     SoulOwner *owner;           // 0x3C0: set while it is carried by a minion
+    int f3C4;                   // 0x3C4
+    Soul(Point3 pos, short h, char **tags, Minion *minion);
+    void setState(int newState);
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);

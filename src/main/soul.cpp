@@ -6,6 +6,56 @@
 extern char levelName[];
 extern const char D_00485240[];     // "airhub"
 extern "C" int strcasecmp(const char *a, const char *b);
+extern GameObject::resourceMap soulResourceMap[];
+extern const float D_00480DB0;
+extern const float D_00480DB4;
+extern const float D_00480DB8;
+void objectAddToRunList(GameObject *o);
+
+// NONMATCHING: 124/130 identical, same size; only the register for the -1 (a0/a1) and the setParameters delay-slot
+// store differ (the permuter did not get below score 250).
+#ifdef NONMATCHING
+// Carried by a minion it is linked to it; in the "airhub" level it starts in state 0x18.
+Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, soulResourceMap, 10.0f, tags)
+{
+    ListHead *link = (ListHead *)&owner;
+    link->first = 0;
+    c28 = 0x1E;
+    radius = 15.0f;
+    charmTimer = -1;
+    createdFrame = frameNm;
+    flags64 |= 0x200080000LL;
+    flags64 |= 0x4800000;
+    f3C4 = 0;
+    moveSpeed = 0;
+    turnSpeed = D_00480DB0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    f58[0] = 1.0f;
+    f58[1] = 1.0f;
+    f58[4] = 1.0f;
+    f58[2] = 1.0f;
+    f58[3] = 1.0f;
+    setParameters(D_00480DB4, D_00480DB0, 1.0f, 1.0f, 1.0f, 1);
+    animInitState(&animation);
+    if (minion) {
+        flags |= 9;
+        listOnewayLink(link, (ListHead *)minion, minion);
+        animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    } else if (strcasecmp(levelName + 0x51, D_00485240) == 0) {
+        animAdd(&animation, (AnimationHeader *)resources[6].anim, 1);
+        setState(0x18);
+    } else {
+        animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
+    }
+    active = 1;
+    objectAddToRunList(this);
+    setAnimEventFlags(0xB, D_00480DB8, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
 
 // Whether a Demon that is not flagged 8 stands within 300 units.
 int Soul::demonNear()
