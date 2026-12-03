@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (09:17 run): HateProjectile::msg_draw, initAnimation, runAnimation
+- Matched HateProjectile::msg_draw (main/Innoruuk), initAnimation and runAnimation (main/playSoundForDlg). 4111 functions, 25.548% of code bytes.
+- Lesson (also in matching-notes): a "loader image differs, atanhi shifted" failure with 0 differing bytes usually means a float literal
+  whose truncated bits differ from the retail pool entry. Compare the `li.s` values in build/src/main/<unit>/<fn>.s with asm/data/main/lit4.lit4.s.
+- Sweeps of vblankhandler, drawcharactercallback, cacheclear, fontstringsize, light and resource found no further drafts that match.
+- Still open: Creature::clone (field type), animRemove and HUDDrawFrame (branch-likely), drawDialog, startPacket, engineMemReport (lui/ori order).
+
 ## 2026-12-03 (07:54 run): main/Container constructors and door handlers
 - container.cpp now holds 42 matched functions (main/Container is wip). This stretch: Blocker, Teleporter, CdEyeball, Container,
   Trap and WorldPart constructors, DoorSwing::msg_load, DoorSecret::msg_poke, RollDoor::msg_run, and the earlier
