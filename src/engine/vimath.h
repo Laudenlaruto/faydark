@@ -234,6 +234,37 @@ public:
 
 VIVect4 operator*(const VIVect4 &v, const VIMatrix44 &m);   // row vector times matrix
 
+// 3x3 matrix, row-major: the 2-D transform (the translation is row 2).
+class VIMatrix33 {
+public:
+    VIVect3 row[3];     // 0x00
+
+    VIMatrix33();
+    VIMatrix33(const VIMatrix33 &m);
+    ~VIMatrix33();
+    VIMatrix33 &operator=(const VIMatrix33 &m);
+    void Identity();
+    void Zero();
+    void Transpose();
+    void Transpose(const VIMatrix33 &m);
+    void Translate(const VIVect2 &v);
+    void Scale(float s);
+    void Scale(const VIVect2 &s);
+    void Rotate(float a);
+    void Transform(float a, float s, const VIVect2 &t);
+    void Transform(float a, const VIVect2 &s, const VIVect2 &t);
+    void Mul(const VIMatrix33 &a, const VIMatrix33 &b);
+    void Mul(const VIMatrix33 &a, float f);
+    void Invert(const VIMatrix33 &m);
+    void Add(const VIMatrix33 &a, float f);
+    void Add(const VIMatrix33 &a, const VIMatrix33 &b);
+    void SwapRows(int i, int j);
+    void Store(float *p) const;
+    int Debug();
+};
+
+VIVect2 operator*(const VIVect2 &v, const VIMatrix33 &m);   // row vector times matrix
+
 // Quaternion.
 class VIQuat {
 public:

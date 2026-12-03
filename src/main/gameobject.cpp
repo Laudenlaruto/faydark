@@ -538,15 +538,16 @@ int netCheckActivation(Point3 p, float radius)
 // address registers for the read and the writes); 6/17 and 8/15 identical
 void netBlankController(int i, int v)
 {
-    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
+    int cur = padBlank[i].maxValue;
     padBlank[i].blank = 1;
+    padBlank[i].maxValue = v < cur ? cur : v;
     padBlank[i].buttons = -1;
 }
 
 void netBlankControllerButtons(int i, int v, int buttons)
 {
-    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
     padBlank[i].blank = 0;
+    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
     padBlank[i].buttons = buttons;
 }
 #endif
@@ -860,6 +861,7 @@ GameObject::~GameObject()
 // objectAddString (the same two inlined tag lookups as the destructor).
 extern char D_00483AE0[];
 void objectAddString(char *s, GameObject *o);
+void objectAddToGrid(GameObject *o);
 GameObject::GameObject(Point3 at, resourceMap *res, char **t)
 {
     list00.first = 0;

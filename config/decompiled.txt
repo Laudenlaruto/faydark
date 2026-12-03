@@ -4146,3 +4146,14 @@ __9ContainerG6Point3sPcN43iiiPPc                src/main/container.cpp
 __5ChestG6Point3sPPci                           src/main/container.cpp
 thread_terminate                              src/lib/sce/libinsck.c
 msg_load__9AutoChestPc                          src/main/autoprop.cpp
+Debug__10VIMatrix33                             src/engine/vimatrix33.cpp
+_$_10VIMatrix33                                 src/engine/vimatrix33.cpp
+Zero__10VIMatrix33                              src/engine/vimatrix33.cpp
+Identity__10VIMatrix33                          src/engine/vimatrix33.cpp
+Mul__10VIMatrix33RC10VIMatrix33f                src/engine/vimatrix33.cpp
+Add__10VIMatrix33RC10VIMatrix33f                src/engine/vimatrix33.cpp
+Add__10VIMatrix33RC10VIMatrix33T1               src/engine/vimatrix33.cpp
+__10VIMatrix33                                  src/engine/vimatrix33.cpp
+__10VIMatrix33RC10VIMatrix33                    src/engine/vimatrix33.cpp
+__as__10VIMatrix33RC10VIMatrix33                src/engine/vimatrix33.cpp
+Store__C10VIMatrix33Pf                          src/engine/vimatrix33.cpp
