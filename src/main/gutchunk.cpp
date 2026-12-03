@@ -1627,3 +1627,68 @@ void BoltGoRound::msg_run()
     }
 }
 #endif
+
+extern ParticleDef gasParticle;
+
+#ifdef NONMATCHING
+// NONMATCHING draft, 160/296 aligned, size 0x438 vs 0x4ac; structure from the asm (same shape as dustCloud::msg_run).
+// Until f5C it puffs out f60 / 10 gas particles a frame from random points within f64 units (the radius grows towards f60);
+// every 30 frames it poisons (attribute 0x17 worth f6C) everything in its box that its owner considers an enemy.
+void poisonGasSpell::msg_run()
+{
+    if (frameNm < f5C) {
+        if (f64 < (float)f60)
+            f64 += 0.5f;
+        for (int i = 0; i < f60 / 10; i++) {
+            Point3 at;
+            Point3 vel;
+            do {
+                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+            at.x = at.x * f64;
+            at.y = at.y * f64;
+            at.z = at.z * f64;
+            at.x = at.x + pos.x;
+            at.y = at.y + pos.y;
+            at.z = at.z + pos.z;
+            do {
+                vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+            vel.x *= 5.0f;
+            vel.y *= 5.0f;
+            vel.z *= 5.0f;
+            P_AddParticle(&gasParticle, &at, &vel, 0.0f);
+        }
+        if (frameNm % 30 == 0 && f4C.first) {
+            Point3 lo, hi;
+            lo.x = pos.x - f64;
+            lo.y = pos.y - f64;
+            lo.z = pos.z - f64;
+            hi.x = pos.x + f64;
+            hi.y = pos.y + f64;
+            hi.z = pos.z + f64;
+            GameObject *list[64];
+            objectFindInBox(lo, hi, list, 64);
+            GameObject **p = list;
+            if (list[0]) {
+                do {
+                    GameObject *o = *p;
+                    Creature *owner = (Creature *)f4C.first->object;
+                    if (owner->isEnemy(o)) {
+                        item::description desc;
+                        setAttribute(&desc, 0x17, f6C, f6C);
+                        gameAttackResolver(o, 0, 0.0f, 0.0f, 100000, 0, 0, 0, &desc, false);
+                    }
+                    p++;
+                } while (*p);
+            }
+        }
+    } else {
+        delete this;
+    }
+}
+#endif

@@ -694,6 +694,7 @@ public:
     int f68;
     int f6C;
     poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c);
+    void msg_run();
     GameObject *clone();
 };
 
