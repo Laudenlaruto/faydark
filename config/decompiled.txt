@@ -4105,3 +4105,5 @@ translate__FP13PolysetHeaderiii               src/main/deprerotate.cpp
 deprerotate__FP13PolysetHeader                src/main/deprerotate.cpp
 getVariableradius__FPCc                       src/main/addpmlist.cpp
 prerotate__FP13PolysetHeader src/main/deprerotate.cpp
+_$_4Trap                                         src/main/container.cpp
+__tf4Trap                                        src/main/container.cpp
