@@ -2032,3 +2032,100 @@ void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, sho
     }
 }
 #endif
+
+extern ParticleDef ballSparkParticle_007D6330;
+extern ParticleDef ballSmokeParticle_007D6380;
+int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);
+
+// Draft of the shock effect on a creature: three lightning bolts between random points of its model's shadow (kept in the state as
+// two point numbers and the bolt's id, 8 bytes each from state + 8). A bolt is re-rolled when it has none or 20000 in 65536 of the
+// time, otherwise it follows its two points, and each end spits a spark (and every tenth time a puff of smoke).
+// NONMATCHING draft, 158/451 aligned, size 0x64c vs 0x70c: written from the m2c output alone; the arguments of P_MoveLightning and the first float are guesses.
+#ifdef NONMATCHING
+void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
+                        float scale, float drift, unsigned int color)
+{
+    struct Bolt {
+        short p;
+        short q;
+        int id;
+    } *bolts = (Bolt *)((char *)state + 8);
+    if (!gameCloseToCamera(&at))
+        return;
+    if (!model)
+        return;
+    int count = modelGetNmShadowPoints(model);
+    if (!count)
+        return;
+    for (int i = 0; i < 3; i++) {
+        Bolt *b = &bolts[i];
+        Point3 from, to;
+        float f;
+        if (b->id == 0 || eRandStep() < 20000) {
+            b->id = 0;
+            b->p = (int)eRandStep() % count;
+            b->q = (int)eRandStep() % count;
+            modelGetShadowPos(model, anim, at, heading, b->p, &from, &f, 0, scale);
+            modelGetShadowPos(model, anim, at, heading, b->q, &to, &f, 0, scale);
+            if (drift != 0.0f) {
+                Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
+                from.x += push.x;
+                from.y += push.y;
+                from.z += push.z;
+                to.x += push.x;
+                to.y += push.y;
+                to.z += push.z;
+            }
+            b->id = P_StartLightning(from, to, 0xCF, 4, 7.779999733f, 4.46999979f, color);
+        } else {
+            if (b->p > count)
+                b->p = 0;
+            if (b->q > count)
+                b->q = 0;
+            modelGetShadowPos(model, anim, at, heading, b->p, &from, &f, 0, scale);
+            modelGetShadowPos(model, anim, at, heading, b->q, &to, &f, 0, scale);
+            if (drift != 0.0f) {
+                Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
+                from.x += push.x;
+                from.y += push.y;
+                from.z += push.z;
+                to.x += push.x;
+                to.y += push.y;
+                to.z += push.z;
+            }
+            P_MoveLightning(b->id, from, to, 0xCF, 4);
+            Point3 v;
+            do {
+                v.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            v.x *= 21.59999847f;
+            v.y *= 21.59999847f;
+            v.z = v.z * 21.59999847f + 1.632999897f;
+            P_AddParticle(&ballSparkParticle_007D6330, &from, &v, 0.0f);
+            if (eRandStep() % 10 == 0) {
+                v.x *= 0.25f;
+                v.y *= 0.25f;
+                v.z *= 0.25f;
+                P_AddParticle(&ballSmokeParticle_007D6380, &from, &v, 0.0f);
+            }
+            do {
+                v.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                v.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+            v.x *= 21.59999847f;
+            v.y *= 21.59999847f;
+            v.z = v.z * 21.59999847f + 1.632999897f;
+            P_AddParticle(&ballSparkParticle_007D6330, &to, &v, 0.0f);
+            if (eRandStep() % 10 == 0) {
+                v.x *= 0.25f;
+                v.y *= 0.25f;
+                v.z *= 0.25f;
+                P_AddParticle(&ballSmokeParticle_007D6380, &to, &v, 0.0f);
+            }
+        }
+    }
+}
+#endif
