@@ -5,6 +5,7 @@
 #include "container.h"
 #include "monsters.h"
 #include "vec.h"
+#include "map.h"
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
@@ -931,3 +932,44 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
     if (list->first)
         ((Target *)list->first->object)->f3B0 = 1;
 }
+
+extern GameObject::resourceMap crystalResourceMap[];
+extern char D_004853B8[];       // "crystal"
+
+// NONMATCHING (38/105 aligned): retail divides 1.0 by 0.0 at run time (we fold it to a constant load), copies the position
+// through a second Point3 temporary, and orders the light stores differently.
+#ifdef NONMATCHING
+// A crystal that saves the game when poked: a white-blue light that stays off until it is activated.
+Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystalResourceMap, tags)
+{
+    light.castsFloorLight = 0;
+    *(Point3 *)&light.x = pos;
+    light.worldDirW = 0.0f;
+    light.worldDirZ = 1.0f / 0.0f;
+    light.radius = 0.0f;
+    light.worldRadius = 0.0f;
+    light.intensity = 1.0f / 0.0f;
+    light.worldCol[2] = 300;
+    light.worldCol[3] = -16;
+    light.colB = 300;
+    light.f10 = -16;
+    light.worldCol[1] = 140;
+    light.colR = 140;
+    light.colG = 140;
+    light.worldCol[0] = 140;
+    light.mode = 0;
+    lightAdd(&light);
+    c28 = 0x24;
+    flags |= 0x100008;
+    f84 = 0;
+    fC5 = 0;
+    fC6 = 0;
+    lightDeactivate(&light);
+    map::addIcon(&pos, 0, D_004853B8, 0, 0, 0, 0, 0);
+    animInitState(&anim);
+    f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    heading = h;
+    objectAddToRunList(this);
+    fC4 = 1;
+}
+#endif

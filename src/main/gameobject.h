@@ -1048,6 +1048,7 @@ public:
     unsigned char fC8;
     unsigned char fC9;
     int fCC;
+    Savepoint(Point3 pos, short heading, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
     void msg_poke(int who);
