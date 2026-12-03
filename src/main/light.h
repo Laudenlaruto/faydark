@@ -57,8 +57,13 @@ struct PolysetHeader {
     unsigned flags;             // 0x20
     unsigned lightFlags;        // 0x24: bit 0 = lights are directional (use the matrix below)
     int x4, y4, z4;             // 0x28: where the polyset sits, in quarter units (an emitter's position)
-    int dirFlags;         // 0x34: bit 16 = negate x, bit 17 = negate z, bit 18 = swap x/y
-    short yaw;                  // 0x36
+    union {
+        int dirFlags;           // 0x34: bit 16 = negate x, bit 17 = negate z, bit 18 = swap x/y
+        struct {
+            short pad34;
+            short yaw;          // 0x36: when lightFlags bit 0 is clear
+        };
+    };
     short pitch;                // 0x38
 };
 
