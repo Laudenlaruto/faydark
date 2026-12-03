@@ -539,6 +539,7 @@ public:
     GameObject *clone();
     void msg_draw();
     int msg_load(char *buf);
+    void msg_poke(int who);
 };
 
 class FloorSwitch : public WorldPart {

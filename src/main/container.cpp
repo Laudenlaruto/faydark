@@ -231,6 +231,20 @@ int RollDoor::msg_load(char *buf)
     return buf - start;
 }
 
+extern char D_00485380[];     // "fx.lmp"
+extern char D_00470610[];     // "door_stn_open.anm"
+
+// Poked: drops the ready flag and, if it has a door, starts opening with the stone door sound.
+void RollDoor::msg_poke(int who)
+{
+    flags &= 0xFFEFFFFF;
+    if (f4C >= 0) {
+        objectAddToRunList(this);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470610), this, 1.0f);
+        f5A = 1;
+    }
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {
