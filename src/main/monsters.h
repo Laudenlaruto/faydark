@@ -142,7 +142,6 @@ public:
     int f3C4;
     ListHead list3C8;           // 0x3C8: destroyed by ~Gnome
     int f3CC;
-    Gnome(Point3 pos, short heading, char **tags, char *name);
     GameObject *clone();
     void msg_moveCollision(GameObject **others);
     void msg_collision(GameObject *other);

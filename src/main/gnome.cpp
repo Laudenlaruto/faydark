@@ -10,6 +10,8 @@ int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
 #ifdef NONMATCHING
+// Needs `Gnome(Point3 pos, short heading, char **tags, char *name);` in monsters.h's Gnome; declared there, an unmatched
+// constructor shifts the build (netPlayerIsLocal), so the declaration waits for the match.
 // 94/118 aligned, same size: only the order/registers of the field stores before setParameters differ (retail keeps 15
 // and 9 in the same register and builds the flags first).
 // A gnome of a random kind, or the kind the name says (soldier, worker or peasant).
