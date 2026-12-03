@@ -4201,3 +4201,5 @@ Concat__8VIStringRC8VIString                    src/engine/vistring.cpp
 Concat__8VIStringPCc                            src/engine/vistring.cpp
 Concat__8VIStringc                              src/engine/vistring.cpp
 Init__8VIStringRC8VIStringii                    src/engine/vistring.cpp
+charTto8__H1ZUs_X01_c                           src/engine/vistring.cpp
+charTto8__H1Zc_X01_c                            src/engine/vistring.cpp

@@ -241,6 +241,17 @@ void VIString::vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt
     VI_vsnprintf(dst, n, fmt, args);
 }
 
+#ifdef NONMATCHING
+// Only the alloca stack-pointer save differs: retail saves sp twice (s4 and s8), ours once (s8).
+void VIString::vsnprintf16(unsigned short *dst, int n, const char *fmt, void *args)
+{
+    unsigned int size = strlen(fmt) * 2 + 2;
+    unsigned short *wfmt = (unsigned short *)__builtin_alloca(size * 2);
+    str8to16(wfmt, size, fmt);
+    vsnprintf16(dst, n, wfmt, args);
+}
+#endif
+
 void VIString::strlwr(char *s)
 {
     ::strlwr(s);
@@ -352,6 +363,18 @@ unsigned short *VIString::strncpy16(unsigned short *dst, unsigned int n, const u
     *dst = 0;
     return ret;
 }
+
+template <class T> char charTto8(T c)
+{
+    return (char)c;
+}
+
+template <> char charTto8(unsigned short c)
+{
+    return VIString::char16to8(c);
+}
+
+template char charTto8(char);
 
 int StringIncludes(const char *s, char c)
 {

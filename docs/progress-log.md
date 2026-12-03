@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (evening run): srs/VICollRay, srs/VIString
+- `VICollRay` class: 7 functions matched (Init(ray, matrix44) and Skitter remain drafts).
+- `VIString` in `vistring.h` / `src/engine/vistring.cpp`: 31 matched (ctors, dtor, Init x5, Clear, Allocate, Deallocate, both
+  vsnprintf, strlwr/strupr x4, strcasecmp x3, strlen16, strcpy8/16, strncpy16, StringIncludes, operator<, Replace, Concat x3).
+  Total 992,396 / 3,840,588 code bytes (25.84%).
+- Lessons: store order is len, cap, buf for the ctors (source order is only loosely followed); a `void` return avoids a tail call
+  `j func`; `(dst - ret + 1) < n` reproduces the copy-loop induction variable; no `<string.h>` in the build, so libc calls get an
+  `extern "C"` block; `if (cmp < 0) return 1; return 0;` gives `slti` where `return cmp < 0;` gives `srl`.
+- Drafts: strdup16 (34/35, `bnezl` vs `bnez` in the length loop), snprintf x3 (retail spills the va_list; same as fontstringsize),
+  vsnprintf16(char fmt) (alloca saves sp twice in retail). Not attempted: operator= and operator+ x3.
+
 ## 2026-12-03 (afternoon run): srs/VIMatrix33
 - New `VIMatrix33` class in `vimath.h`, `src/engine/vimatrix33.cpp`: 17 of 24 matched (Debug, dtor, Zero, Identity, Mul(f), Add x2,
   ctors, operator=, Store, Translate, Scale x2, Rotate, Transform x2). Total 989,308 / 3,840,588 code bytes (25.76%).
