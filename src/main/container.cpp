@@ -442,6 +442,21 @@ Container::Container(Point3 pos, short heading, char **tags) : GameObject(pos, 0
     f7C = worldCheckForWater(world, this->pos, 12.0f, 0);
 }
 
+class Trap : public GameObject {
+public:
+    char f4C[4];
+    Trap(Point3 pos, short heading, char **tags);
+};
+
+Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
+{
+    radius = 24.0f;
+    flags |= 0x400F;
+    for (int i = 3; i >= 0; i--)
+        f4C[i] = 0;
+    objectAddToSlowRunList(this);
+}
+
 PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 0x100003;
