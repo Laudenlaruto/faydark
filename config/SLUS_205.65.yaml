@@ -885,9 +885,7 @@ segments:
       - [0x11CAD8, asm, main/Lever]  # 1 funcs
       - [0x11CBC8, cpp, decomp/stubs14_521]  # decompiled, see config/decompiled.txt
       - [0x11CC08, cpp, decomp/stubs4_522]  # decompiled, see config/decompiled.txt
-      - [0x11CC10, asm, main/Timer]  # 1 funcs
-      - [0x11CC70, cpp, decomp/container_523]  # decompiled, see config/decompiled.txt
-      - [0x11CD08, asm, main/Counter]  # 1 funcs
+      - [0x11CC10, cpp, decomp/container_523]  # decompiled, see config/decompiled.txt
       - [0x11CD68, cpp, decomp/savestubs_524]  # decompiled, see config/decompiled.txt
       - [0x11CD98, asm, main/Weather]  # 1 funcs
       - [0x11CDF8, cpp, decomp/stubs4_525]  # decompiled, see config/decompiled.txt

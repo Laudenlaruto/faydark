@@ -371,6 +371,16 @@ int Chest::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
+Timer::Timer(Point3 pos, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 3;
+}
+
+Counter::Counter(Point3 pos, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 3;
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {

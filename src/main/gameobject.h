@@ -55,6 +55,7 @@ public:
 class Counter : public GameObject {
 public:
     int f4C;
+    Counter(Point3 pos, char **tags);
     GameObject *clone();
     void msg_trigger(int on);
 };
