@@ -275,6 +275,28 @@ void RollDoor::msg_poke(int who)
     }
 }
 
+extern char D_00485368[];     // "key"
+extern char D_004705D0[];     // "DoorLocked"
+void playerPlaySound(int who, int sound);
+void hudSetInfoMessage(unsigned short *text, int time, int a, char b);
+
+// Poked: a door with a "key" script only opens when that script allows it, else it says it is locked; once open it starts the stone door sound.
+void DoorSecret::msg_poke(int who)
+{
+    if (findTagString(D_00485368, 0)) {
+        if (scriptStart(findTagString(D_00485368, 0)) == 0) {
+            playerPlaySound(who, 7);
+            hudSetInfoMessage(textGetString(D_004705D0), 0xB4, -1, 0);
+            return;
+        }
+    }
+    flags &= 0xFFEFFFFF;
+    f58 = 1;
+    objectAddToRunList(this);
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470610), this, 1.0f);
+    f54 = frameNm;
+}
+
 // Poked: opens the save browser for the poker (unless a card access or dialog is busy), lights up and does its actions.
 void Savepoint::msg_poke(int who)
 {

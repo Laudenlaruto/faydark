@@ -646,6 +646,7 @@ public:
     DoorSecret(Point3 pos, char **tags);
     GameObject *clone();
     int msg_load(char *buf);
+    void msg_poke(int who);
 };
 
 class PointSourceSound : public GameObject {
