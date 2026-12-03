@@ -668,20 +668,22 @@ public:
 
 class Container : public GameObject {
 public:
-    int f4C;
-    int f50;
-    int f54;
-    int f58;
-    int f5C;
-    int f60;
-    GameObject *f64;
-    GameObject *f68;
+    char *f4C;                  // the lump, then the names of the resources it holds
+    char *f50;
+    char *f54;
+    char *f58;
+    char *f5C;
+    void *f60;
+    void *f64;
+    int f68;                    // 0x68: contents flags (bit 4 = poked)
     Point2 f6C;
     int f74;
     int f78;
     unsigned char f7C;
     int f80;
     GameObject *clone();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class Prop : public GameObject {

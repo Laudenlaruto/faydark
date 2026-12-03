@@ -140,6 +140,48 @@ int Savepoint::msg_load(char *buf)
     return buf - start;
 }
 
+// Saves its five names (through the string pool), its size and its flags.
+int Container::msg_save(char *buf)
+{
+    char *start = buf;
+    *(int *)buf = objectSaveAddToStringPool(f4C);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f50);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f54);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f58);
+    buf += 4;
+    *(int *)buf = objectSaveAddToStringPool(f5C);
+    buf += 4;
+    *(short *)buf = (short)radius;
+    buf += 2;
+    *(short *)buf = (short)height;
+    buf += 2;
+    *(int *)buf = f68;
+    buf += 4;
+    return buf - start;
+}
+
+// Loads what msg_save wrote and looks the model and texture up in the lump.
+int Container::msg_load(char *buf)
+{
+    char *start = buf;
+    f4C = (char *)objectSaveGetFromStringPool(*(int *)((buf += 4) - 4));
+    f50 = (char *)objectSaveGetFromStringPool(*(int *)((buf += 4) - 4));
+    f54 = (char *)objectSaveGetFromStringPool(*(int *)((buf += 4) - 4));
+    f58 = (char *)objectSaveGetFromStringPool(*(int *)((buf += 4) - 4));
+    f5C = (char *)objectSaveGetFromStringPool(*(int *)((buf += 4) - 4));
+    radius = *(short *)((buf += 2) - 2);
+    height = *(short *)((buf += 2) - 2);
+    f68 = *(int *)((buf += 4) - 4);
+    f60 = lumpFindResource(f4C, f50);
+    f64 = lumpFindResource(f4C, f54);
+    if (f68 & 4)
+        flags |= 0x100000;
+    return buf - start;
+}
+
 // Started by a trigger: runs for the "time" tag's seconds, then does the actions of the id.
 void Timer::msg_trigger(int id)
 {
