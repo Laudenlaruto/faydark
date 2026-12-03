@@ -257,6 +257,52 @@ void mcHeartBeatRun(void)
 }
 #endif
 
+extern int gameNetReplicateQuestItems;
+
+#ifdef NONMATCHING
+// Draft, 74/78 aligned: same code, but ours fills the delay slot of the first `i == 0` branch with the load of the else side
+// (retail leaves a nop there, 0x130 vs 0x138); the lb/lb loads need the int temporaries.
+
+// Copies the first player's saved important things (a 2 byte and a 12 byte header, the name, the 12 bytes at 0x44 and the 0x1004
+// at 0x4568) into every other player's slot of the RAM save; the headers go through a stack buffer.
+void MC_ReplicateFirstPlayersImportantThings(void)
+{
+    signed char *p = (signed char *)ramSlot + 0x70;
+    signed char *first = 0;
+    signed char b2[2];
+    char b12[12];
+    p = (signed char *)gameCam->GetSaveFootPrint() + (int)p;
+    p += jumpGateSaveFootPrint();
+    p += 0x1008;
+    for (int i = 0; i < 4; i++) {
+        if (i == 0) {
+            int c0 = p[0];
+            int c1 = p[1];
+            b2[0] = c0;
+            b2[1] = c1;
+        } else {
+            p[0] = b2[0];
+            p[1] = b2[1];
+        }
+        p += 2;
+        if (i == 0)
+            memcpy(b12, p, 12);
+        else
+            memcpy(p, b12, 12);
+        p += 0xC;
+        if (i == 0) {
+            first = p;
+        } else {
+            strcpy((char *)p + 0x24, (char *)first + 0x24);
+            MC_ByteCopy(p + 0x44, first + 0x44, 0xC);
+            MC_ByteCopy(p + 0x4568, first + 0x4568, 0x1004);
+        }
+        p += 0x5DB0;
+    }
+    gameNetReplicateQuestItems = 1;
+}
+#endif
+
 void MC_SetNewAct(int act);
 
 // Switches to the act that holds the level (MC_NameToAct, inlined); 1 when the act changed.
