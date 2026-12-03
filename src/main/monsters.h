@@ -199,9 +199,10 @@ public:
 
 class CdEyeball : public Creature {
 public:
-    char pad3C0[0x3C2 - sizeof(Creature)];
+    short f3C0;                 // 0x3C0: from the "pitch" tag
     unsigned short f3C2;        // 0x3C2: the heading it rests at
     char pad3C4[4];
+    CdEyeball(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_run();
 };

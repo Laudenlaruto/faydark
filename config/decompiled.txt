@@ -170,6 +170,7 @@ __13PokeReflectorG6Point3PPc            src/main/container.cpp
 __7Weatheri                             src/main/container.cpp
 __7BlockerG6Point3sPPc                  src/main/container.cpp
 __10TeleporterG6Point3sPPc              src/main/container.cpp
+__9CdEyeballG6Point3sPPc                src/main/container.cpp
 msg_trigger__12FallPlatformi            src/main/container.cpp
 msg_getPokeName__5ChestPUsi             src/main/container.cpp
 msg_getPokeName__9DoorSwingPUsi         src/main/container.cpp

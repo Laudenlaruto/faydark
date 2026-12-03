@@ -413,6 +413,24 @@ Teleporter::Teleporter(Point3 pos, short heading, char **tags) : Creature(pos, h
     objectAddToSlowRunList(this);
 }
 
+extern GameObject::resourceMap wallEyeResourceMap[];
+extern const float D_004816D8;      // 0.01
+extern char D_00485410[];   // "pitch"
+extern char D_00485418[];   // "scale"
+
+CdEyeball::CdEyeball(Point3 pos, short heading, char **tags) : Creature(pos, heading, wallEyeResourceMap, 1.0f, tags)
+{
+    f3C2 = heading;
+    turnSpeed = 1.0f;
+    f3C0 = findTagInt(D_00485410, 0);
+    speedScale = 1.0f;
+    int scale = findTagInt(D_00485418, 0);
+    if (scale)
+        speedScale = scale * D_004816D8;
+    flags |= 9;
+    objectAddToSlowRunList(this);
+}
+
 PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 0x100003;

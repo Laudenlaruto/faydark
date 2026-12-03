@@ -893,8 +893,8 @@ segments:
       - [0x11CE78, cpp, decomp/stubs4_529]  # decompiled, see config/decompiled.txt
       - [0x11CE88, asm, main/TestLocation]  # 2 funcs
       - [0x11CF88, cpp, decomp/stubs13_530]  # decompiled, see config/decompiled.txt
-      - [0x11CFB8, asm, main/PointSourceSound_2]  # 3 funcs
-      - [0x11D1E0, cpp, decomp/container_531]  # decompiled, see config/decompiled.txt
+      - [0x11CFB8, asm, main/PointSourceSound_2]  # 2 funcs
+      - [0x11D0F8, cpp, decomp/container_531]  # decompiled, see config/decompiled.txt
       - [0x11D2A0, asm, main/Sparks_2]  # 1 funcs
       - [0x11D450, cpp, decomp/container_532]  # decompiled, see config/decompiled.txt
       - [0x11D578, asm, main/Container_2]  # 1 funcs
