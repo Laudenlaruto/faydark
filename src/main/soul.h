@@ -9,6 +9,7 @@ public:
     void msg_trigger(int id);
     int msg_save(char *buf);
     int msg_load(char *buf);
+    int demonNear();
 };
 
 #endif
