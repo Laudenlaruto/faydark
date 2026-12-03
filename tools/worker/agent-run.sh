@@ -175,6 +175,38 @@ Co-Authored-By: Claude <noreply@anthropic.com>" && echo "auto-saved: build match
   fi
 }
 
+# One agent session in its container; $1 is the prompt, further arguments go to claude (--resume <id>). The event
+# stream is appended to $LOG.jsonl, so a resumed session follows the first in the same log.
+run_agent() {
+  prompt=$1; shift
+  left=$((DEADLINE_AT + 20 * 60 - $(date +%s)))
+  [ "$left" -gt 60 ] || return 0
+  docker rm -f "$CONTAINER" > /dev/null 2>&1
+  timeout "$left" docker run --rm --name "$CONTAINER" --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
+    --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
+    -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
+    -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
+    -e CLAUDE_CODE_AUTO_COMPACT_WINDOW="${AGENT_COMPACT_WINDOW:-150000}" \
+    -e CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1 -e CLAUDE_CODE_DISABLE_CRON=1 -e CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1 \
+    -e CLAUDE_CODE_DISABLE_WORKFLOWS=1 \
+    -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
+    claude -p "$prompt" "$@" --model "${AGENT_MODEL:-sonnet}" \
+      --settings tools/worker/agent-settings.json --tools "$AGENT_TOOLS" --output-format stream-json --verbose \
+    | tee -a "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
+}
+
+# A field of the last result event of the run's stream (result text, session_id...)
+last_result() {
+  python3 -c '
+import json, sys
+v = ""
+for l in open(sys.argv[1], errors="replace"):
+    try: e = json.loads(l)
+    except ValueError: continue
+    if e.get("type") == "result": v = e.get(sys.argv[2]) or ""
+print(v)' "$LOG.jsonl" "$1" 2>/dev/null
+}
+
 # One run; returns 0 when another run should follow right away.
 one_run() {
   LOG="$LOGDIR/$(date +%Y%m%d-%H%M).log"
@@ -205,17 +237,21 @@ one_run() {
   python3 tools/worker/session_watch.py "$LOG.jsonl" "$CONTAINER" "$CAPPED" &
   WATCH=$!
   echo "== $(date) agent (deadline $DEADLINE UTC)"
-  timeout 100m docker run --rm --name "$CONTAINER" --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
-    --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
-    -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
-    -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
-    -e CLAUDE_CODE_AUTO_COMPACT_WINDOW="${AGENT_COMPACT_WINDOW:-150000}" \
-    -e CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1 -e CLAUDE_CODE_DISABLE_CRON=1 -e CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1 \
-    -e CLAUDE_CODE_DISABLE_WORKFLOWS=1 \
-    -v "$AGENT_HOME:$AGENT_HOME" -v "$ROOT:$ROOT" -w "$ROOT" faydark-agent \
-    claude -p "$(sed "s/{{START}}/$(date -u -d "@$START" +%H:%M)/g; s/{{DEADLINE}}/$DEADLINE/g" tools/worker/agent-prompt.md; [ -n "$NOTE" ] && printf '\n## Leftovers\n%s\n' "$NOTE")" --model "${AGENT_MODEL:-sonnet}" \
-      --settings tools/worker/agent-settings.json --tools "$AGENT_TOOLS" --output-format stream-json --verbose \
-    | tee "$LOG.jsonl" | python3 -u tools/worker/stream_fmt.py
+  DEADLINE_AT=$((START + 80 * 60))
+  : > "$LOG.jsonl"
+  run_agent "$(sed "s/{{START}}/$(date -u -d "@$START" +%H:%M)/g; s/{{DEADLINE}}/$DEADLINE/g" tools/worker/agent-prompt.md; [ -n "$NOTE" ] && printf '\n## Leftovers\n%s\n' "$NOTE")"
+  # A run that ends itself well before its deadline (it sums up "about an hour remains, next I'll ...") is resumed
+  # in the same session, which keeps its context and skips a new run's startup reading (~$1 each time).
+  resumes=0
+  while [ "$resumes" -lt "${AGENT_RESUMES:-3}" ] && [ ! -s "$CAPPED" ] && [ "$(run_result)" = ok ] \
+      && [ $((DEADLINE_AT - $(date +%s))) -gt 900 ] && ! grep -q 'hit your [a-z ]*limit' "$LOG.jsonl" \
+      && ! last_result result | grep -q '^DONE:'; do
+    session=$(last_result session_id)
+    [ -n "$session" ] || break
+    resumes=$((resumes + 1))
+    echo "== $(date) ended $(( (DEADLINE_AT - $(date +%s)) / 60 )) min before its deadline: resuming the session ($resumes)"
+    run_agent "It is $(date -u +%H:%M) UTC and this run's deadline is $DEADLINE UTC, so there is time left: continue with the next function (the next exact upstream reference, then the unit queue) instead of stopping, and write a final message only at the deadline. If both queues are really empty, or a blocker stops all remaining work, reply with exactly one line: DONE: <the reason>." --resume "$session"
+  done
   kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"
   if [ -d build/upstream/.git ]; then
