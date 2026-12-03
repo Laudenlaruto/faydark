@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (02:00 run): GutChunk drafts, no new matches
+- No function matched this run; the build is unchanged (4047 functions, 25.200% of code bytes).
+- Drafted under NONMATCHING: dustCloud::msg_run and DummyDamager::msg_run (GutChunk). DummyDamager::msg_run is 158/279 aligned,
+  0x450 vs 0x464: retail walks p, v and pos through pointer copies (three more saved registers) and orders the locals dir/at
+  the other way round. Added StaticFire(Point3, float, int, float) and DummyDamager::msg_run to gameobject.h (build still matches).
+- playSoundForDlg and GutChunk are marked partial. CloudGiant is next: BoltGoRound::msg_run (1000 bytes, min.s/rsqrt, hitscan,
+  attack resolver) is not drafted; BoltGoRound::BoltGoRound is 13/145 identical, aligned 100/145.
+
 ## 2026-12-02 (22:40 run): Ice/CosmeticPropAnim clones, memory card code
 - Matched: Ice::clone, CosmeticPropAnim::clone, MC_SetRamNmPlayers, MC_GetRamPlayerPtr, MC_BuildPackedPlayer, moreRecent,
   MC_SaveConfigSilent, MC_ResetAutoCheckPointSave, MC_ConvertTempPlayerToReal, MC_HasThisLevelBeenSaved, resetFile, popPause,
