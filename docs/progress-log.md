@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (afternoon run): srs/VIMatrix33
+- New `VIMatrix33` class in `vimath.h`, `src/engine/vimatrix33.cpp`: 17 of 24 matched (Debug, dtor, Zero, Identity, Mul(f), Add x2,
+  ctors, operator=, Store, Translate, Scale x2, Rotate, Transform x2). Total 989,308 / 3,840,588 code bytes (25.76%).
+- Lessons: per-row `static inline` helpers reproduce retail's hoisted row pointers; a `float *p = &row[1].y` local reproduces the
+  shared (a0+16) address in the Identity-inlined prologues (Rotate/Scale); source order x,y,z for the 1.0 stores gives retail's 32,0,16;
+  Transform(float, VIVect2, VIVect2) needs `s[0]`/`s[1]`/`row[0][1]` operator[] indexing (retail forms `+4` index registers).
+- Translate stores the offset at floats 9 and 10 of the object (past the three rows), written as `(&row[0].x)[9]`.
+- Drafts: Mul(a,b) (66/113, same size), SwapRows (19/23, dead 16-byte frame), both `operator*` (retail does per-row ops with
+  hoisted row pointers and a dead frame), Transpose() (retail keeps extra 4i/2i/12i induction variables).
+
 ## 2026-12-03 (12:40 run): Gnome and main/Container
 - Gnome: 3 functions matched, ctor kept as a draft (94/118). Container: Lever ctor, TestLocation ctor/dtor/type_info and
   PointSourceSound ctor/dtor/type_info/msg_run matched.
