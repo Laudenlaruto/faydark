@@ -96,7 +96,8 @@ void MC_ConvertTempPlayerToReal(int i)
 }
 
 struct SavedLevelName {         // D_00839850: the levels saved so far (26 at most)
-    char name[0x18];
+    char name[0x14];
+    int size;                   // the bytes the level's save data takes
 };
 extern SavedLevelName D_00839850[];
 void gameGetFullLevelName(char *buf);
@@ -734,6 +735,49 @@ void saveLevelDataASync(char *buf, int size)
     buf += floorBytes;
     map::writeMap((unsigned char *)buf + 8);
 }
+
+extern int levelFlags;
+extern unsigned char gameOver;
+extern char D_00839AD8[];
+
+#ifdef NONMATCHING
+// Draft, 72/117 aligned: retail reads the cop0 Count register (mfc0, result unused) after the asyncMode test, which has no C++
+// spelling here, and indexes the table with i*24 where ours walks pointers.
+// Records the level in the table of saved levels (adding its size when new) and saves its data if it still fits.
+int MC_SaveLevelEntities(char *name)
+{
+    int i;
+    unsigned int total, size;
+    SavedLevelName *tbl = D_00839850;
+    if (asyncMode == 3)
+        return 0;
+    if (levelFlags & 0x800)
+        return 0;
+    size = 0x88B8;
+    if (!gameOver) {
+        i = getSaveTableEntry(name);
+        if (i == -1)
+            return 0;
+        size = allActs[curAct][i].size;
+    }
+    total = 0;
+    for (i = 0; i < 26 && tbl[i].name[0] != 0 && strcmp(tbl[i].name, name) != 0; i++)
+        total += tbl[i].size;
+    if (tbl[i].name[0] == 0) {
+        strcpy(tbl[i].name, name);
+        tbl[i].size = size;
+    }
+    if (total + tbl[i].size + 0x1B898 <= 0xB29C8) {
+        saveLevelDataASync(D_00839AD8 + total, tbl[i].size);
+        return 0;
+    }
+    if (tbl[0].name[0]) {
+        for (i = 1; i < 26 && tbl[i].name[0]; i++)
+            ;
+    }
+    return 0;
+}
+#endif
 
 extern char D_00474E70[];
 extern char D_00485B18[];
