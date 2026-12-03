@@ -185,6 +185,7 @@ msg_draw__7IceBall                      src/main/container.cpp
 msg_run__5Lever                         src/main/container.cpp
 msg_load__5LeverPc                      src/main/container.cpp
 __5LeverG6Point3iPPc                    src/main/container.cpp
+__12TestLocationG6Point3sPPc            src/main/container.cpp
 msg_save__9ContainerPc                  src/main/container.cpp
 msg_load__9ContainerPc                  src/main/container.cpp
 msg_hurt__8CreaturefP10GameObjecti      src/main/creature.cpp

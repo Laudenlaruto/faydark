@@ -143,6 +143,12 @@ public:
     GameObject *clone();
 };
 
+class TestLocation : public GameObject {
+public:
+    int index;                  // 0x4C
+    TestLocation(Point3 pos, short heading, char **tags);
+};
+
 class Vehicle;
 
 class VehicleBodySphere : public GameObject {

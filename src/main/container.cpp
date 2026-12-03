@@ -593,6 +593,18 @@ Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
     objectAddToSlowRunList(this);
 }
 
+extern char D_004853F8[];       // "testLoc"
+void objectAddString(char *name, GameObject *obj);
+
+// A marker numbered in creation order and named "testLoc".
+TestLocation::TestLocation(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags)
+{
+    static int locationNumber = 0;
+    flags |= 3;
+    index = locationNumber++;
+    objectAddString(D_004853F8, this);
+}
+
 extern Point3 shite;
 
 #ifdef NONMATCHING
