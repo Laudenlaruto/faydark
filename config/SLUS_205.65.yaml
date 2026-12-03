@@ -2976,7 +2976,7 @@ segments:
       - [0x6C2588, cpp, decomp/libinsck_1229]  # decompiled, see config/decompiled.txt
       - [0x6C2860, asm, srs/unused_socket_id]  # 2 funcs
       - [0x6C2A78, cpp, decomp/libinsck_1230]  # decompiled, see config/decompiled.txt
-      - [0x6C2D98, asm, srs/thread_terminate]  # 2 funcs
+      - [0x6C2E18, asm, srs/sceInsockTerminate]  # 1 funcs
       - [0x6C2F00, cpp, decomp/libinsck_1231]  # decompiled, see config/decompiled.txt
       - [0x6C32A8, asm, srs/add_listen]  # 1 funcs
       - [0x6C3490, cpp, decomp/libinsck_1232]  # decompiled, see config/decompiled.txt

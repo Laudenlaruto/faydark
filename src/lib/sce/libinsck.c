@@ -703,15 +703,29 @@ int sceInsockAbort(int s, int flags)
 
 #ifdef NONMATCHING
 /* 28 of 33 aligned: the unlink's branch layout (beqz with the load in the delay slot); three shapes tried. */
-void thread_terminate(thread_info *t)
-{
-    UNLINK(t, thread_head, thread_tail);
-    sceLibnetTerminate(&t->libnet);
+#endif
+
+// Matched by the permuter farm (15 changed lines from the draft).
+void thread_terminate(thread_info * t) {
+    struct thread_info * new_var;
+    new_var = t->next;
+    if (t->prev) {
+        t->prev->next = t->next;
+    }
+    else {
+        thread_head = new_var;
+    }
+    if (t->next) {
+        t->next->prev = t->prev;
+    }
+    else {
+        thread_tail = t->prev;
+    }
+    sceLibnetTerminate(& t->libnet);
     my_free(t->buf);
     my_free(t);
     thread_count--;
 }
-#endif
 
 #ifdef NONMATCHING
 /* 40 of 61 aligned: retail keeps three saved registers for the list and count addresses. */
