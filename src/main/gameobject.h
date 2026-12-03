@@ -40,6 +40,7 @@ public:
 class PokeReflector : public GameObject {
 public:
     GameObject *clone();
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class WeaponRack : public GameObject {
@@ -533,9 +534,10 @@ class RollDoor : public WorldPart {
 public:
     float f50;
     int f54;
-    unsigned short f58;
+    short f58;
     unsigned short f5A;
     GameObject *clone();
+    void msg_draw();
 };
 
 class FloorSwitch : public WorldPart {

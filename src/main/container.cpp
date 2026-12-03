@@ -5,6 +5,7 @@
 #include "container.h"
 
 void objectAddToRunList(GameObject *obj);
+extern GameObject::resourceMap *chestResourceList[];
 extern const char D_004853A0[];     // "onOnly"
 extern const char D_004853A8[];     // "offOnly"
 extern const char D_004853E0[];     // "time"
@@ -165,7 +166,32 @@ void Container::msg_draw()
     modelDraw((_modelHeader *)f60, (_texture *)f64, 1, pos, &mat, 0, -1, rec, 0);
 }
 
-extern GameObject::resourceMap *chestResourceList[];
+void matRot(Matrix34 *m, int axis, short ang);
+GameObject *objectFindObject(char *name);
+extern char D_004853C8[];       // "target"
+
+// Names the poke the same as its target does.
+int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
+{
+    *buf = 0;
+    if (findTagString(D_004853C8, 0)) {
+        GameObject *o = objectFindObject(findTagString(D_004853C8, 0));
+        if (o)
+            return o->msg_getPokeName(buf, who);
+    }
+}
+
+// Draws the door's model turned half way round, then rolled by f58 about the x axis.
+void RollDoor::msg_draw()
+{
+    Matrix34 mat;
+    _modelHeader *model = (_modelHeader *)resources[1].anim;
+    _texture *tex = (_texture *)resources[2].anim;
+    matMakeTransYaw(&mat, pos, heading - 0x8000);
+    matRot(&mat, 0, f58);
+    modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+}
+
 
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
