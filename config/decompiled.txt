@@ -4060,3 +4060,4 @@ msg_draw__3Orc                                src/main/orc.cpp
 msg_draw__8Skeleton                           src/main/skeleton.cpp
 msg_draw__6Goblin                             src/main/goblin.cpp
 dirEntryIsQuickLoad__FP14sceMcTblGetDir          src/main/convertpointerstoindicies.cpp
+sceIpuInit                                    src/lib/sce/ipuinit.c
