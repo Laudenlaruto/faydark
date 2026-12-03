@@ -1692,3 +1692,72 @@ void poisonGasSpell::msg_run()
     }
 }
 #endif
+
+extern ParticleDef particleBloodDrop;
+extern ParticleDef particleEctoDrop;
+extern ParticleDef particleSlimeDrop;
+extern const char D_0046CF38[];
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+
+#ifdef NONMATCHING
+// NONMATCHING draft from the asm, 149/326 aligned, size 0x44c vs 0x518; floorAdd's arguments are guessed (retail also passes 12.0f).
+// A chunk of gore tumbling about: it drips blood (ecto with bit 1, slime with bit 2) while it rises, splats a decal on the
+// floor when it lands hard (and once more when it comes to rest), and squelches as it bounces.
+void GutChunk::msg_run()
+{
+    PhProp::msg_run();
+    Point3 here = pos;
+    if (body.vel.z > 1.0f) {
+        if (eRand() % 3 == 0 && g_BloodLevel) {
+            Point3 at = here;
+            Point3 still;
+            still.x = 0.0f;
+            still.y = 0.0f;
+            still.z = 0.0f;
+            if (f248 & 4)
+                P_AddParticle(&particleSlimeDrop, &at, &still, 0.0f);
+            else if (f248 & 2)
+                P_AddParticle(&particleEctoDrop, &at, &still, 0.0f);
+            else
+                P_AddParticle(&particleBloodDrop, &at, &still, 0.0f);
+        }
+    }
+    float floorZ = worldFindHeight(world, here, 8.0f);
+    Point3 where = here;
+    where.z = floorZ;
+    if ((f248 & 9) == 1 && floorZ < pos.z) {
+        if (-10000.0f < floorZ && ((f24C > -1.0f && body.vel.z < -1.0f) || (f24C > -2.0f && body.vel.z < -2.0f))) {
+            int kind = (f248 & 4) ? 4 : (f248 & 2) ? 7 : 1;
+            short h = eRand();
+            floorAdd(where, h, (float)(kind + (eRand() & 1)), 0, 0);
+        }
+    }
+    if (f24C < 0.0f && body.vel.z > 0.0f) {
+        if (f24C < -1.0f)
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CF38), this, 0.5f);
+        if (!(f248 & 1) && f25C != 0) {
+            int n = f25C - 1;
+            if (!(f248 & 8) && floorZ < pos.z && -10000.0f < floorZ) {
+                int kind = (f248 & 4) ? 4 : (f248 & 2) ? 7 : 1;
+                short h = eRand();
+                eRand();
+                floorAdd(where, h, (float)kind, 0, 0);
+                n = f25C - 1;
+            }
+            f25C = n;
+        }
+    }
+    if (!(f248 & 1) && f260 == 0 && body.vel.x < 0.1f && body.vel.y < 0.1f) {
+        f260 = 1;
+        if (!(f248 & 8) && floorZ <= pos.z && -10000.0f < floorZ) {
+            if (f248 & 4)
+                floorAdd(where, eRand(), 3.0f, 1, 0);
+            else if (f248 & 2)
+                floorAdd(where, eRand(), 6.0f, 1, 0);
+            else
+                floorAdd(where, eRand(), 0.0f, 1, 0);
+        }
+    }
+    f24C = body.vel.z;
+}
+#endif

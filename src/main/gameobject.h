@@ -851,6 +851,7 @@ public:
     int f25C;
     unsigned char f260;
     GameObject *clone();
+    void msg_run();
     void msg_draw();
 };
 
