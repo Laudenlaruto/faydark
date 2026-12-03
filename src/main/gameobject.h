@@ -535,9 +535,10 @@ public:
     float f50;
     int f54;
     short f58;
-    unsigned short f5A;
+    short f5A;
     GameObject *clone();
     void msg_draw();
+    int msg_load(char *buf);
 };
 
 class FloorSwitch : public WorldPart {

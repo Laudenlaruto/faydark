@@ -208,6 +208,28 @@ void RollDoor::msg_draw()
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
+int worldGetDoorHeight(_worldHeader *w, int door);
+
+// Loads its door, speed, state and whether it is moving; a moving one rejoins the run list and drops the ready flag.
+int RollDoor::msg_load(char *buf)
+{
+    char *start = buf;
+    int a = *(int *)((buf += 4) - 4);
+    int b = *(int *)((buf += 4) - 4);
+    float c = *(float *)((buf += 4) - 4);
+    int d = *(int *)((buf += 4) - 4);
+    f4C = b;
+    f5A = a;
+    f50 = c;
+    f54 = d;
+    worldSetDoorCollision(world, (short)b, 1);
+    f4E = worldGetDoorHeight(world, f4C);
+    if (f5A) {
+        flags &= 0xFFEFFFFF;
+        objectAddToRunList(this);
+    }
+    return buf - start;
+}
 
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()

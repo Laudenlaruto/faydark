@@ -156,6 +156,7 @@ msg_draw__5Chest                        src/main/container.cpp
 msg_draw__6Sparks                       src/main/container.cpp
 msg_draw__8RollDoor                     src/main/container.cpp
 msg_run__9CdEyeball                     src/main/container.cpp
+msg_load__8RollDoorPc                   src/main/container.cpp
 msg_getPokeName__13PokeReflectorPUsi    src/main/container.cpp
 msg_draw__7IceBall                      src/main/container.cpp
 msg_run__5Lever                         src/main/container.cpp
