@@ -7,6 +7,9 @@
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
+int MC_Busy(void);
+int DLG_CheckMutex();
+void MC_SaveGameBrowser(int player);
 extern const char D_004853A0[];     // "onOnly"
 extern const char D_004853A8[];     // "offOnly"
 extern const char D_004853E0[];     // "time"
@@ -242,6 +245,42 @@ void RollDoor::msg_poke(int who)
         objectAddToRunList(this);
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470610), this, 1.0f);
         f5A = 1;
+    }
+}
+
+// Poked: opens the save browser for the poker (unless a card access or dialog is busy), lights up and does its actions.
+void Savepoint::msg_poke(int who)
+{
+    if (!MC_Busy() && !DLG_CheckMutex()) {
+        f84 = 1;
+        MC_SaveGameBrowser(who);
+        lightActivate(&light);
+        fC4 = 1;
+        objectDoMyActions(this, 1);
+    }
+}
+
+// Poked: drops the ready flag, shoves its door 8 units along x and does its actions.
+void Switch::msg_poke(int who)
+{
+    flags &= 0xFFEFFFFF;
+    Point3 p;
+    p.z = p.y = 0.0f;
+    p.x = 8.0f;
+    worldMoveDoor(world, f4C, p, 0);
+    objectDoMyActions(this, 1);
+}
+
+// Poked (when its contents flags say so): drops the ready flag and, if idle, starts its state 3 countdown of 0xB4 frames.
+void Container::msg_poke(int who)
+{
+    if (f68 & 4) {
+        flags &= 0xFFEFFFFF;
+        if (f80 == 0) {
+            f80 = 3;
+            objectAddToRunList(this);
+            f74 = 0xB4;
+        }
     }
 }
 

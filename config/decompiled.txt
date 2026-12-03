@@ -158,6 +158,9 @@ msg_draw__8RollDoor                     src/main/container.cpp
 msg_run__9CdEyeball                     src/main/container.cpp
 msg_load__8RollDoorPc                   src/main/container.cpp
 msg_poke__8RollDoori                    src/main/container.cpp
+msg_poke__9Savepointi                   src/main/container.cpp
+msg_poke__6Switchi                      src/main/container.cpp
+msg_poke__9Containeri                   src/main/container.cpp
 msg_getPokeName__13PokeReflectorPUsi    src/main/container.cpp
 msg_draw__7IceBall                      src/main/container.cpp
 msg_run__5Lever                         src/main/container.cpp

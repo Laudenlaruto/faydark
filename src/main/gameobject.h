@@ -88,6 +88,7 @@ public:
 class Switch : public WorldPart {
 public:
     GameObject *clone();
+    void msg_poke(int who);
 };
 
 class ShopDaemon : public GameObject {
@@ -693,6 +694,7 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_draw();
+    void msg_poke(int who);
 };
 
 class Prop : public GameObject {
@@ -1007,6 +1009,7 @@ public:
     int fCC;
     GameObject *clone();
     int msg_load(char *buf);
+    void msg_poke(int who);
     void saveActivate();    // defined in stubs5.cpp
 };
 
