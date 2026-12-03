@@ -884,8 +884,29 @@ void Container::msg_collision(GameObject *other)
     }
 }
 
-// NONMATCHING (31/63 aligned): retail converts the end frame with cvt.w.s where we emit trunc.w.s, and keeps &f98 in a saved register.
-#ifdef NONMATCHING
+void objectUpdateInGrid(GameObject *o);
+
+// Burns for `seconds`; the owner it is linked to decides whether it also hits what stands on it.
+FireTrail::FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner, float seconds) : GameObject(pos, 0, 0)
+{
+    flags |= 0x421A;
+    ListHead *list = &f60;
+    list->first = 0;
+    if (owner)
+        listOnewayLink(list, (ListHead *)owner, owner);
+    radius = 12.0f;
+    height = 12.0f;
+    if (list->first && (((GameObject *)list->first->object)->flags & 0x40)) {
+        flags |= 0x800;
+        objectUpdateInGrid(this);
+        radius = 28.0f;
+    }
+    f4C = dir;
+    f5C = kind;
+    f58 = frameNm + (int)(seconds * 60.0f);
+    objectAddToRunList(this);
+}
+
 // Lasts `seconds`, and flags the creature its owner is hurting (the first one on its list).
 UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound) : GameObject(pos, 0, 0)
 {
@@ -893,18 +914,20 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
         char pad00[0x3B0];
         int f3B0;
     };
-    light.mode = 0;
-    light.castsFloorLight = 0;
-    f98.first = 0;
+    ListHead *list = &f98;
+    Light *l = &light;
+    l->mode = 0;
+    l->castsFloorLight = 0;
+    list->first = 0;
     flags |= 0x4001;
     if (owner)
-        listOnewayLink(&f98, (ListHead *)owner, owner);
+        listOnewayLink(list, (ListHead *)owner, owner);
     objectAddToRunList(this);
     f4C = frameNm;
     f54 = -1;
     f58 = 0;
-    f50 = (int)(frameNm + seconds * 60.0f);
-    if (f98.first)
-        ((Target *)f98.first->object)->f3B0 = 1;
+    seconds *= 60.0f;
+    f50 = (int)(frameNm + seconds);
+    if (list->first)
+        ((Target *)list->first->object)->f3B0 = 1;
 }
-#endif

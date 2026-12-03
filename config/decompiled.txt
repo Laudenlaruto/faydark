@@ -4124,3 +4124,5 @@ msg_moveCollision__5GnomePP10GameObject          src/main/gnome.cpp
 initType__5Gnome                                 src/main/gnome.cpp
 msg_collision__5GnomeP10GameObject               src/main/gnome.cpp
 msg_collision__9ContainerP10GameObject          src/main/container.cpp
+__10UnholyAuraG6Point3P10GameObjectfP10_vagHeader  src/main/container.cpp
+__9FireTrailG6Point3T1iP10GameObjectf           src/main/container.cpp

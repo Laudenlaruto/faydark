@@ -365,6 +365,7 @@ public:
     int f58;
     unsigned char f5C;
     ListHead f60;
+    FireTrail(Point3 pos, Point3 dir, int f5C, GameObject *owner, float seconds);
     GameObject *clone();
 };
 
