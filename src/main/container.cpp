@@ -3,6 +3,7 @@
 #include "trigger.h"
 #include "timer.h"
 #include "container.h"
+#include "monsters.h"
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
@@ -167,6 +168,21 @@ void Container::msg_draw()
 }
 
 void matRot(Matrix34 *m, int axis, short ang);
+
+// Looks at its first enemy, never turning more than 0x1770 away from its resting heading.
+void CdEyeball::msg_run()
+{
+    objectActivationCheck(0x258);
+    vfn19b();
+    if (enemies.first)
+        turnToFace(0, ((GameObject *)enemies.first->object)->pos);
+    int cur = f3C2;
+    int diff = (short)(cur - heading);
+    if (diff > 0x1770)
+        heading = cur - 0x1770;
+    else if (diff < -0x1770)
+        heading = cur + 0x1770;
+}
 GameObject *objectFindObject(char *name);
 extern char D_004853C8[];       // "target"
 

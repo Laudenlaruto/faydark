@@ -199,8 +199,11 @@ public:
 
 class CdEyeball : public Creature {
 public:
-    char pad3C0[0x3C8 - sizeof(Creature)];
+    char pad3C0[0x3C2 - sizeof(Creature)];
+    unsigned short f3C2;        // 0x3C2: the heading it rests at
+    char pad3C4[4];
     GameObject *clone();
+    void msg_run();
 };
 
 class Teleporter : public Creature {
