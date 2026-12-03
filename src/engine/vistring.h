@@ -16,6 +16,7 @@ public:
     int Init(const char *s);
     int Init(const char *s, int n);
     int Init(const VIString &s);
+    int Init(const VIString &s, int first, int last);
     int Clear();
     int Allocate();
     int Deallocate();

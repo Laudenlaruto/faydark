@@ -4200,3 +4200,4 @@ Replace__8VIStringcc                            src/engine/vistring.cpp
 Concat__8VIStringRC8VIString                    src/engine/vistring.cpp
 Concat__8VIStringPCc                            src/engine/vistring.cpp
 Concat__8VIStringc                              src/engine/vistring.cpp
+Init__8VIStringRC8VIStringii                    src/engine/vistring.cpp

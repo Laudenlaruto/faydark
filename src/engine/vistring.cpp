@@ -90,6 +90,24 @@ int VIString::Init(const VIString &s)
     return 0;
 }
 
+int VIString::Init(const VIString &s, int first, int last)
+{
+    if (last < first)
+        return -1;
+    if (s.len - 1 < last)
+        return -1;
+    len = 0;
+    cap = last - first + 2;
+    if (Allocate() < 0)
+        return -1;
+    if (s.buf) {
+        len = cap - 1;
+        strncpy(buf, s.buf + first, len);
+        buf[len] = 0;
+    }
+    return 0;
+}
+
 int VIString::Clear()
 {
     return Deallocate();
