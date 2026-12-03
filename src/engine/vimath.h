@@ -12,6 +12,10 @@ float sinf(float);
 float cosf(float);
 float acosf(float);
 float atan2f(float, float);
+double sin(double);
+double cos(double);
+double sqrt(double);
+double acos(double);
 }
 
 class VIVect3 {
@@ -294,6 +298,16 @@ public:
 class VIVect3D {
 public:
     double x, y, z;
+};
+
+// Double-precision quaternion.
+class VIQuatD {
+public:
+    double x, y, z, w;
+    void Conjugate(const VIQuatD &q);
+    void RotateX(double angle);
+    void RotateY(double angle);
+    void RotateZ(double angle);
 };
 
 class VIPlaneD {

@@ -8,7 +8,7 @@
 partial main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
 partial main/item                                39   33488
 partial   main/Creature                             86   47032
-wip     main/GameObject                       169  137952
+wip     main/GameObject                   169  137952
 partial main/Light                              36   10008
 partial main/GameObject_2                         55   21656
 partial main/blockAllocInit                      26    3040

@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (late run): srs/VIQuatD started, GameObject marked partial
+- Upstream "exact as is" rows tried: matMakeYPRScale34_ReallySlow, worldClipCubeToFrustumOnce (both need the upstream's unused
+  local: fake), Innoruuk::msg_draw (waits on the shared-header issue noted in innoruuk.cpp), animRemove (still 105/107, only
+  `bnel`/`bc1fl`). All 39 n8n candidates were already integrated.
+- `VIQuatD` class added to `vimath.h` (+ double sin/cos/sqrt/acos externs); `src/engine/viquatd.cpp` holds NONMATCHING drafts of
+  Conjugate and RotateX/Y/Z. Blocker for the whole unit (and likely VIMatrix44D): retail leaves a `nop` in the delay slot of every
+  soft-float libcall (dpsub, dpmul is the same, sin, cos), ours fills it with the argument load. Not changed by
+  -fno-delayed-branch, -fno-builtin or `--compiler=ee-gcc2.9-991111`; plain `dpsub(0, q.x)` calls fill too.
+- GameObject: netBlankController/Buttons retried (3 variants), still drafts for the farm.
+
 ## 2026-12-03 (evening run): srs/VICollRay, srs/VIString
 - `VICollRay` class: 7 functions matched (Init(ray, matrix44) and Skitter remain drafts).
 - `VIString` in `vistring.h` / `src/engine/vistring.cpp`: 31 matched (ctors, dtor, Init x5, Clear, Allocate, Deallocate, both

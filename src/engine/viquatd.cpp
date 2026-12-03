@@ -1,0 +1,47 @@
+// srs/VIQuatD: double-precision quaternions (doubles are soft-float here: dpmul, dpsub, sin, cos...).
+#include "vimath.h"
+
+#ifdef NONMATCHING
+// Drafts: the operations and their order are retail's (Conjugate 25/31 aligned, RotateX 23/27), but retail leaves a `nop`
+// in the delay slot of every call (dpsub, sin, cos) where this compiler fills it with the argument load (`ld a1`,
+// `move a0`): 2-3 instructions shorter. Same with -fno-delayed-branch, -fno-builtin and the 2.9-991111 compiler.
+
+// The conjugate of q: the vector part negated.
+void VIQuatD::Conjugate(const VIQuatD &q)
+{
+    x = -q.x;
+    y = -q.y;
+    z = -q.z;
+    w = q.w;
+}
+
+// The rotation of `angle` radians around the x axis.
+void VIQuatD::RotateX(double angle)
+{
+    double h = angle * 0.5;
+    x = sin(h);
+    y = 0.0;
+    z = 0.0;
+    w = cos(h);
+}
+
+// The rotation of `angle` radians around the y axis.
+void VIQuatD::RotateY(double angle)
+{
+    double h = angle * 0.5;
+    x = 0.0;
+    y = sin(h);
+    z = 0.0;
+    w = cos(h);
+}
+
+// The rotation of `angle` radians around the z axis.
+void VIQuatD::RotateZ(double angle)
+{
+    double h = angle * 0.5;
+    x = 0.0;
+    y = 0.0;
+    z = sin(h);
+    w = cos(h);
+}
+#endif
