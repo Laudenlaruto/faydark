@@ -593,6 +593,28 @@ Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
     objectAddToSlowRunList(this);
 }
 
+void soundStopSound(int id);
+
+// A sound that plays from a point in the world; it stops it when it goes.
+PointSourceSound::PointSourceSound(Point3 pos, AnimationHeader *anim, void *data, int a, int b, float c)
+    : GameObject(pos, 0, 0)
+{
+    f4C = anim;
+    flags |= 0x4003;
+    f50 = data;
+    f54 = a;
+    f58 = b;
+    f5C = c;
+    f60 = -1;
+    objectAddToSlowRunList(this);
+}
+
+PointSourceSound::~PointSourceSound()
+{
+    if (f60 != -1)
+        soundStopSound(f60);
+}
+
 extern char D_004853F8[];       // "testLoc"
 void objectAddString(char *name, GameObject *obj);
 

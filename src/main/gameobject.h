@@ -664,13 +664,15 @@ public:
 
 class PointSourceSound : public GameObject {
 public:
-    GameObject *f4C;
-    int f50;
+    AnimationHeader *f4C;
+    void *f50;
     int f54;
     int f58;
     float f5C;
-    int f60;
+    int f60;                    // 0x60: the sound's id, -1 while none plays
     unsigned char f64;
+    PointSourceSound(Point3 pos, AnimationHeader *anim, void *data, int a, int b, float c);
+    ~PointSourceSound();
     GameObject *clone();
 };
 

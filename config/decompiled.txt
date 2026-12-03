@@ -4109,6 +4109,11 @@ getVariableradius__FPCc                       src/main/addpmlist.cpp
 prerotate__FP13PolysetHeader src/main/deprerotate.cpp
 _$_4Trap                                         src/main/container.cpp
 __tf4Trap                                        src/main/container.cpp
+_$_12TestLocation                                src/main/container.cpp
+__tf12TestLocation                               src/main/container.cpp
+__16PointSourceSoundG6Point3P15AnimationHeaderPviif src/main/container.cpp
+_$_16PointSourceSound                            src/main/container.cpp
+__tf16PointSourceSound                           src/main/container.cpp
 __tf14HateProjectile                             src/main/innoruuk.cpp
 msg_draw__14HateProjectile                       src/main/innoruuk.cpp
 runAnimation__Fv                                 src/main/playsoundfordlg.cpp
