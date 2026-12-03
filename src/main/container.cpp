@@ -276,6 +276,41 @@ void RollDoor::msg_poke(int who)
 }
 
 extern const float D_00481594;
+extern const float D_00481560;
+extern const float D_00481564;
+extern const float D_00481568;
+extern char levelName[];
+extern char D_00485388[];     // "gothic"
+char *strstr(const char *s, const char *sub);
+
+#ifdef NONMATCHING
+// 61/73 aligned, 4 bytes smaller than retail (0x120 against 0x124): retail loads f50 (lhu) early, ahead of the bounce tests, and f58
+// (lbu + sll/sra) only after them; here the compiler loads f58 first (lb) in the delay slots.
+// Runs: swings by its speed, damped; on the gothic levels it bounces back at one end and everywhere else at the other, then
+// stops once it is slow enough.
+void DoorSwing::msg_run()
+{
+    float zero = 0.0f;
+    f50 = (short)((short)f50 + f54);
+    f54 = f54 * D_00481560;
+    Point3 p;
+    p.x = zero;
+    p.y = zero;
+    p.z = zero;
+    if (strstr(levelName + 0x51, D_00485388)) {
+        if ((short)f50 >= 0x43E9 && f54 > zero)
+            f54 = -f54 * D_00481564;
+    } else {
+        if ((short)f50 >= 0x637D && f54 > zero)
+            f54 = -f54 * D_00481568;
+    }
+    unsigned char u = f58;
+    int dir = (signed char)u;
+    worldMoveDoor(world, f4C, p, (short)(f50 * dir));
+    if (fabsf(f54) < 1.0f)
+        objectRemoveFromRunList(this);
+}
+#endif
 
 // Runs: rolls up along its heading while speeding up, switches its collision off after 0x78 frames and stops after 0x96.
 void RollDoor::msg_run()

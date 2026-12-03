@@ -3,10 +3,11 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-03 (07:54 run): main/Container constructors and door handlers
-- container.cpp now holds 41 matched functions (main/Container is wip). This stretch: Blocker, Teleporter, CdEyeball, Container,
-  Trap and WorldPart constructors, DoorSwing::msg_load, DoorSecret::msg_poke, and the earlier msg_load/msg_poke/msg_trigger
-  handlers. Build matches (sha1 unchanged). 4104 functions, 25.512% of code bytes.
-- Not matched: Switch::Switch (retail has the WorldPart ctor both out of line and inlined; `inline` drops the out-of-line copy),
+- container.cpp now holds 42 matched functions (main/Container is wip). This stretch: Blocker, Teleporter, CdEyeball, Container,
+  Trap and WorldPart constructors, DoorSwing::msg_load, DoorSecret::msg_poke, RollDoor::msg_run, and the earlier
+  msg_load/msg_poke/msg_trigger handlers. Build matches (sha1 unchanged). 4105 functions, 25.518% of code bytes.
+- DoorSwing::msg_run is kept under NONMATCHING (61/73 aligned, 4 bytes short): retail loads f50 early and f58 after the bounce tests.
+- Not matched: FloorSwitch ctor (same inlined WorldPart ctor as Switch::Switch), Switch::Switch (retail has the WorldPart ctor both out of line and inlined; `inline` drops the out-of-line copy),
   PointSourceSound::msg_run, CdEyeball::msg_draw, VehicleBodySphere ctor, Lever::msg_draw and msg_getPokeName, PokeReflector::msg_poke,
   Savepoint::msg_getPokeName, WeaponRack ctor.
 - Lessons: a class that gains a non-default ctor needs declared ctors in every derived class (declared-only is enough). Editing
