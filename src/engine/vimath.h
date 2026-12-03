@@ -263,7 +263,8 @@ public:
     int Debug();
 };
 
-VIVect2 operator*(const VIVect2 &v, const VIMatrix33 &m);   // row vector times matrix
+VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m);   // row vector times matrix
+VIVect3 operator*(const VIVect2 &v, const VIMatrix33 &m);   // (x, y, 1) times matrix
 
 // Quaternion.
 class VIQuat {
