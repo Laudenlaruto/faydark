@@ -4,6 +4,7 @@
 #include "timer.h"
 #include "container.h"
 #include "monsters.h"
+#include "vec.h"
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
@@ -262,6 +263,34 @@ void Lever::msg_draw()
     matMakeTransYaw(&mat, pos, heading);
     matRot(&mat, 0, (short)evalHermite(level, D_004816CC, D_004816D0, 0.0f, 0.0f));
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+}
+#endif
+
+struct PlayerSlot {
+    char pad0000[0x5570];
+    GameObject *creature;       // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern PlayerSlot player[];
+float icos(int a);
+float isin(int a);
+extern char D_004707E0[];     // "PullLever"
+extern char D_004707F0[];     // "PushLever"
+
+#ifdef NONMATCHING
+// 56/84 aligned, 8 bytes smaller than retail (0x148 against 0x150): retail multiplies the slot index in the prologue
+// (3-operand mult, the 0x5570 offset folded into the %hi/%lo pair), and orders the loads of the subtraction differently.
+// Names the poke "PullLever" or "PushLever" by which side of the handle the player stands on.
+int Lever::msg_getPokeName(unsigned short *buf, int who)
+{
+    Point3 p = player[who].creature->pos;
+    Point3 fwd(icos(heading - 0x4000), isin(heading - 0x4000), 0.0f);
+    Point3 d = p - pos;
+    if ((d.x * fwd.x + d.y * fwd.y + d.z * fwd.z) * dir > 0.0f)
+        ustrcpy(buf, textGetString(D_004707E0));
+    else
+        ustrcpy(buf, textGetString(D_004707F0));
+    return 1;
 }
 #endif
 

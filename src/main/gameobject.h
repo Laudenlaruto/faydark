@@ -81,6 +81,7 @@ public:
     void msg_draw();
     void msg_run();
     int msg_load(char *buf);
+    int msg_getPokeName(unsigned short *buf, int who);
     void msg_poke(int who);
 };
 
