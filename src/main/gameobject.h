@@ -473,12 +473,13 @@ public:
     int f54;
     Point3 f58;
     Light light;           // 0x64
-    GameObject *fA0;
+    _vagHeader *fA0;
     int fA4;
     int fA8;
     int fAC;
     int fB0;
     int fB4;
+    Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d);
     GameObject *clone();
     void msg_draw();
 };
