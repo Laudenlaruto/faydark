@@ -404,6 +404,15 @@ Blocker::Blocker(Point3 pos, short heading, char **tags) : GameObject(pos, 0, ta
     flags |= 2;
 }
 
+void objectAddToSlowRunList(GameObject *o);
+
+Teleporter::Teleporter(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 10000.0f, tags)
+{
+    state = 0;
+    flags |= 0xF;
+    objectAddToSlowRunList(this);
+}
+
 PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 0x100003;
