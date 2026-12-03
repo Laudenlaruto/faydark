@@ -43,6 +43,7 @@ public:
     PokeReflector(Point3 pos, char **tags);
     GameObject *clone();
     int msg_getPokeName(unsigned short *buf, int who);
+    void msg_poke(int who);
 };
 
 class WeaponRack : public GameObject {
@@ -142,10 +143,13 @@ public:
     GameObject *clone();
 };
 
+class Vehicle;
+
 class VehicleBodySphere : public GameObject {
 public:
     void *f4C;
     float f50;
+    VehicleBodySphere(Vehicle *vehicle, float f, float r);
     GameObject *clone();
 };
 

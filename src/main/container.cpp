@@ -203,7 +203,6 @@ int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
 void *objectFindObject(char *name, GameObject **out, int mode);
 
 #ifdef NONMATCHING
-// Needs `void msg_poke(int who);` in PokeReflector (gameobject.h), left out until it matches.
 // 38/43 aligned, same size 0xac: retail reloads found[0] at the top of the loop, here the first test's load is reused
 // (lw v0 kept in a2).
 // Passes the poke on to everything its target names.
@@ -593,6 +592,20 @@ Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
         f4C[i] = 0;
     objectAddToSlowRunList(this);
 }
+
+extern Point3 shite;
+
+#ifdef NONMATCHING
+// 26/31 aligned, same size 0x7c: only the two float registers are swapped (retail keeps the first float argument in $f21
+// and the second in $f20, here the other way round); the store order does not change that.
+VehicleBodySphere::VehicleBodySphere(Vehicle *vehicle, float f, float r) : GameObject(shite, 0, 0)
+{
+    radius = r;
+    flags |= 0x4002;
+    f4C = vehicle;
+    f50 = f;
+}
+#endif
 
 extern GameObject::resourceMap leverResourceMap[];
 
