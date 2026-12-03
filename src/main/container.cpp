@@ -973,3 +973,28 @@ Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystal
     fC4 = 1;
 }
 #endif
+
+void matRot(Matrix34 *a, int axis, short angle);
+void matTrans(Matrix34 *a, float x, float y, float z);
+
+// NONMATCHING: every instruction matches except the stack layout (our frame is 0x10 smaller: retail keeps a separate
+// slot for the pos - off temporary besides the Point3 argument copies).
+#ifdef NONMATCHING
+void WeaponRack::msg_draw()
+{
+    item::description *d = (item::description *)&f50;
+    _modelHeader *model = (_modelHeader *)item::globalItem[item::getProxyMeshId(d)].resource0;
+    _texture *tex = (_texture *)item::globalItem[item::getProxyMeshId(d)].resource1;
+    Matrix34 mat;
+    Point3 off(0.0f, 0.0f, 14.0f);
+    matMakeTransYaw(&mat, pos - off, heading + 0xBB8);
+    item::setupHalo(d, 5.0f);
+    if ((unsigned char)d->entry->weaponKind < 2) {
+        matTrans(&mat, 0.0f, 0.0f, 30.0f);
+        matRot(&mat, 0, -0x4000);
+    } else {
+        matRot(&mat, 0, 0x4000);
+    }
+    modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+}
+#endif

@@ -53,6 +53,7 @@ public:
         long long w[9];
     } f50;
     GameObject *clone();
+    void msg_draw();
 };
 
 class Counter : public GameObject {
