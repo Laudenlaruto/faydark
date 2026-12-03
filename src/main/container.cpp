@@ -990,7 +990,7 @@ void WeaponRack::msg_draw()
     matMakeTransYaw(&mat, pos - off, heading + 0xBB8);
     item::setupHalo(d, 5.0f);
     if ((unsigned char)d->entry->weaponKind < 2) {
-        matTrans(&mat, 0.0f, 0.0f, 30.0f);
+        matTrans(&mat, 0.0f, 0.0f, 28.0f);
         matRot(&mat, 0, -0x4000);
     } else {
         matRot(&mat, 0, 0x4000);
