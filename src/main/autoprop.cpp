@@ -140,6 +140,32 @@ int AutoChest::msg_save(char *buf)
     return buf - start;
 }
 
+// Reads the chest state; an opened chest is put at the end of its opening animation.
+int AutoChest::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += 4;
+    fC8 = ((int *)buf)[-1];
+    buf += 2;
+    int amount = ((short *)buf)[-1];
+    fDC = amount;
+    buf += 1;
+    int b4 = ((signed char *)buf)[-1];
+    bE4 = b4;
+    buf += 1;
+    int b5 = ((signed char *)buf)[-1];
+    bE5 = b5;
+    buf += 4;
+    fD8 = ((int *)buf)[-1];
+    if (fD8) {
+        animAdd(&anim, openAnim, 0x204);
+        animSetToEnd(&anim);
+        if (fDC <= 0)
+            flags &= 0xFFEFFFFF;
+    }
+    return buf - start;
+}
+
 AutoContainer::~AutoContainer()
 {
     if (!objectKillingEveryone) {

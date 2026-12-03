@@ -68,16 +68,18 @@ public:
 
 class AutoChest : public AutoObject {
 public:
-    int fC8;                   // 0xC8
-    char padCC[0xD8 - 0xCC];
+    long long fC8;              // 0xC8
+    char padD0[0xD8 - 0xD0];
     int fD8;                    // 0xD8
     short fDC;                  // 0xDC
     char padDE[0xE4 - 0xDE];
     unsigned char bE4;          // 0xE4
     unsigned char bE5;          // 0xE5
-    char padE6[0xF8 - 0xE6];
+    char padE6[0xF4 - 0xE6];
+    AnimationHeader *openAnim;  // 0xF4
     void msg_run();
     int msg_save(char *buf);
+    int msg_load(char *buf);
     int msg_getPokeName(unsigned short *buf, int n);
 };
 

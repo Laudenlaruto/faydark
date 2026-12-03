@@ -4145,3 +4145,4 @@ __9FireTrailG6Point3T1iP10GameObjectf           src/main/container.cpp
 __9ContainerG6Point3sPcN43iiiPPc                src/main/container.cpp
 __5ChestG6Point3sPPci                           src/main/container.cpp
 thread_terminate                              src/lib/sce/libinsck.c
+msg_load__9AutoChestPc                          src/main/autoprop.cpp
