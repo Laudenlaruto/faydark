@@ -324,14 +324,54 @@ int VIString::strlen16(const unsigned short *s)
 // 34/35 identical; the length loop branch is bnezl here, bnez in retail.
 unsigned short *VIString::strdup16(const unsigned short *s)
 {
-    int n;
-    for (n = 0; s[n]; n++)
-        ;
+    int n = 0;
+    if (s[0]) {
+        do
+            n++;
+        while (s[n]);
+    }
     unsigned int size = n * 2 + 2;
     unsigned short *p = (unsigned short *)__wrap_malloc(size);
     if (p)
         memcpy(p, s, size);
     return p;
+}
+#endif
+
+int VIString::strcmp16(const unsigned short *a, const unsigned short *b)
+{
+    int r = 0;
+    if (*a) {
+        do {
+            r = *a++ - *b++;
+            if (r)
+                break;
+        } while (*a);
+    }
+    return r;
+}
+
+#ifdef NONMATCHING
+// 13/36 aligned: retail keeps the loaded char in one register across the loop and precomputes the
+// `(dst - ret + 1) * 2 < n` test before the next lbu; ours reloads and recomputes.
+unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const char *src)
+{
+    unsigned short *ret = dst;
+    unsigned int c = *(unsigned char *)src;
+    if (c && (unsigned int)(dst - ret + 1) * 2 < n) {
+        do {
+            unsigned short w = c;
+            src++;
+            if ((unsigned char)(c + 0x80) < 0x20)
+                w = ConversionTable1252[c - 0x80];
+            *dst++ = w;
+            c = *(unsigned char *)src;
+            if (!c)
+                break;
+        } while ((unsigned int)(dst - ret + 1) * 2 < n);
+    }
+    *dst = 0;
+    return ret;
 }
 #endif
 

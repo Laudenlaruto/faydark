@@ -33,6 +33,8 @@ public:
     static void vsnprintf(char *dst, int n, const char *fmt, void *args);
     static void vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt, void *args);
     static void vsnprintf16(unsigned short *dst, int n, const char *fmt, void *args);
+    static unsigned short ConversionTable1252[32];
+    static int strcmp16(const unsigned short *a, const unsigned short *b);
     static unsigned short *str8to16(unsigned short *dst, unsigned int n, const char *src);
     static void strlwr(char *s);
     static void strupr(char *s);
