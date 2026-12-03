@@ -200,6 +200,24 @@ int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
     }
 }
 
+void *objectFindObject(char *name, GameObject **out, int mode);
+
+#ifdef NONMATCHING
+// Needs `void msg_poke(int who);` in PokeReflector (gameobject.h), left out until it matches.
+// 38/43 aligned, same size 0xac: retail reloads found[0] at the top of the loop, here the first test's load is reused
+// (lw v0 kept in a2).
+// Passes the poke on to everything its target names.
+void PokeReflector::msg_poke(int who)
+{
+    GameObject *found[16];
+    if (findTagString(D_004853C8, 0)) {
+        objectFindObject(findTagString(D_004853C8, 0), found, 0x10);
+        for (GameObject **p = found; *p; p++)
+            (*p)->msg_poke(who);
+    }
+}
+#endif
+
 // Draws the door's model turned half way round, then rolled by f58 about the x axis.
 void RollDoor::msg_draw()
 {
