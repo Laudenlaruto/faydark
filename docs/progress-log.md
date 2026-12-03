@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (07:54 run): main/Container constructors and door handlers
+- container.cpp now holds 41 matched functions (main/Container is wip). This stretch: Blocker, Teleporter, CdEyeball, Container,
+  Trap and WorldPart constructors, DoorSwing::msg_load, DoorSecret::msg_poke, and the earlier msg_load/msg_poke/msg_trigger
+  handlers. Build matches (sha1 unchanged). 4104 functions, 25.512% of code bytes.
+- Not matched: Switch::Switch (retail has the WorldPart ctor both out of line and inlined; `inline` drops the out-of-line copy),
+  PointSourceSound::msg_run, CdEyeball::msg_draw, VehicleBodySphere ctor, Lever::msg_draw and msg_getPokeName, PokeReflector::msg_poke,
+  Savepoint::msg_getPokeName, WeaponRack ctor.
+- Lessons: a class that gains a non-default ctor needs declared ctors in every derived class (declared-only is enough). Editing
+  PointSourceSound's field types in gameobject.h broke netPlayerIsLocal: always run ninja after header edits. `extern T arr[]`
+  avoids $gp addressing for resource maps, `extern const float` forces a gp-relative literal. A zero Point3 stored through a
+  `float zero` local and assigned x, y, z gives retail's swc1 order; `unsigned char u = f58; (signed char)u` gives lbu + sll/sra.
+  Many upstream "exact as is" rows are fake. permute.py is unusable on container.cpp.
+
 ## 2026-12-03 (02:00 run): GutChunk drafts, no new matches
 - No function matched this run; the build is unchanged (4047 functions, 25.200% of code bytes).
 - Drafted under NONMATCHING: dustCloud::msg_run and DummyDamager::msg_run (GutChunk). DummyDamager::msg_run is 158/279 aligned,

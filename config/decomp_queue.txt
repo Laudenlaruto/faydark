@@ -81,7 +81,7 @@ todo  main/Wraith                                10    5744
 todo  main/AntQueen                              23   14872
 todo  main/Web                                   43   29128
 todo  main/FireBeetle                            16   10104
-todo  main/Container                            132   47192
+wip   main/Container                            132   47192
 todo  main/AutoProp                              64   30704
 todo  main/GothTrap                              20    3728
 todo  main/Orc                                   29   21880
@@ -96,7 +96,7 @@ todo  main/UndeadKnight                          13   14152
 todo  main/VampireLord                           15   15856
 todo  main/Skeleton                              22   15256
 todo  main/WoodElfSoldier                        22   11184
-todo  main/Ascii2Sjis                             2     424
+partial main/Ascii2Sjis                            2     424
 wip   main/convertPointersToIndicies            83   50056
 todo  main/MCA_Process                           10    2220
 todo  main/unk_0025C8E4                           0       4
