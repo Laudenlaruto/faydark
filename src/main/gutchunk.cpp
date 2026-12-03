@@ -1571,3 +1571,59 @@ void LooseFire::msg_collision(GameObject *other)
     gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
 }
 #endif
+
+#ifdef NONMATCHING
+#include "cloudgiant.h"
+float gameDifficultyScale();
+void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width);
+void soundStopSound(int id);
+// NONMATCHING draft, 125/245 aligned, size 0x3dc vs 0x3e8; structure from the asm, the attack description (attribute 0x18) is a guess. Every other frame (while its time lasts) each bolt reaches from the cloud towards its target
+// as far as f54 allows (f54 grows to 500 and shrinks again after endFrame); a creature on the way (bit 0x40 set, hit before the
+// end) is struck. When the time is over and the bolts have faded, the thunder stops and the object is deleted (vtable slot 3).
+void BoltGoRound::msg_run()
+{
+    if (frameNm >= endFrame) {
+        f54 -= 15.0f;
+        if (f54 < 0.0f)
+            f54 = 0.0f;
+    } else if (f54 < 500.0f) {
+        f54 += 15.0f;
+    }
+    for (int i = frameNm & 1; i < nmBolts; i += 2) {
+        Point3 from = pos;
+        Point3 d;
+        d.x = targets[i].x - from.x;
+        d.y = targets[i].y - from.y;
+        d.z = targets[i].z - from.z;
+        float dist = d.x * d.x + d.y * d.y + d.z * d.z;
+        float inv = 1.0f / __builtin_sqrtf(dist);
+        float reach = f54;
+        if (dist * inv < reach)
+            reach = dist * inv;
+        Point3 step;
+        step.x = d.x * inv * reach;
+        step.y = d.y * inv * reach;
+        step.z = d.z * inv * reach;
+        Point3 end;
+        end.x = from.x + step.x;
+        end.y = from.y + step.y;
+        end.z = from.z + step.z;
+        if (frameNm < endFrame) {
+            GameObject *hit = 0;
+            float t = worldHitscanWithObjects(world, from, step, 1.1f, this, &hit, 3, 1);
+            if (hit && (hit->flags & 0x40) && t < 1.0f) {
+                end = hit->pos;
+                item::description desc;
+                gameDifficultyScale();
+                setAttribute(&desc, 0x18, 1, 1);
+                gameAttackResolver(hit, 0, 0.0f, 0.0f, 100000, 0, 0, 0, &desc, false);
+            }
+        }
+        P_MoveLightning(bolts[i], from, end, 0x5E, 0);
+    }
+    if (endFrame < frameNm && f54 == 0.0f) {
+        soundStopSound(sound);
+        delete this;
+    }
+}
+#endif
