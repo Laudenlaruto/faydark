@@ -19,9 +19,19 @@ public:
     int Clear();
     int Allocate();
     int Deallocate();
+    int Replace(char from, char to);
+    int Concat(const VIString &s);
+    int Concat(const char *s);
+    int Concat(char c);
+    int operator<(const VIString &s) const;
+
+    static void snprintf(char *dst, int n, const char *fmt, ...);
+    static void snprintf16(unsigned short *dst, int n, const char *fmt, ...);
+    static void snprintf16(unsigned short *dst, int n, const unsigned short *fmt, ...);
 
     static void vsnprintf(char *dst, int n, const char *fmt, void *args);
     static void vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt, void *args);
+    static void vsnprintf16(unsigned short *dst, int n, const char *fmt, void *args);
     static void strlwr(char *s);
     static void strupr(char *s);
     static void strlwr16(unsigned short *s);

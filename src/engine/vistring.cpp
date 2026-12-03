@@ -11,6 +11,8 @@ char *strlwr(char *);
 char *strupr(char *);
 int strcasecmp(const char *, const char *);
 int strncasecmp(const char *, const char *, int);
+int strcmp(const char *, const char *);
+char *strcat(char *, const char *);
 }
 
 template <class T> void VI_vsnprintf(T *dst, int n, const T *fmt, void *args);
@@ -121,6 +123,95 @@ int VIString::Deallocate()
     }
     return 0;
 }
+
+int VIString::operator<(const VIString &s) const
+{
+    if (!buf)
+        return 1;
+    if (!s.buf)
+        return 0;
+    if (strcmp(buf, s.buf) < 0)
+        return 1;
+    return 0;
+}
+
+int VIString::Concat(const VIString &s)
+{
+    int n = len + s.len + 1;
+    if (cap < n) {
+        cap = n;
+        if (Allocate() < 0)
+            return -1;
+    }
+    if (s.buf) {
+        strcat(buf + len, s.buf);
+        len += s.len;
+    }
+    return 0;
+}
+
+int VIString::Concat(const char *s)
+{
+    int n = strlen(s);
+    int total = len + n + 1;
+    if (cap < total) {
+        cap = total;
+        if (Allocate() < 0)
+            return -1;
+    }
+    if (s) {
+        strcpy(buf + len, s);
+        len += n;
+    }
+    return 0;
+}
+
+int VIString::Concat(char c)
+{
+    int n = len + 2;
+    if (cap < n) {
+        cap = n;
+        if (Allocate() < 0)
+            return -1;
+    }
+    buf[len] = c;
+    buf[++len] = 0;
+    return 0;
+}
+
+int VIString::Replace(char from, char to)
+{
+    for (int i = 0; i < len;) {
+        char *p = buf + i++;
+        if (*p == from) {
+            *p = to;
+        }
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// Retail spills the va_list to a stack slot (sw v0,0(sp)) and uses a 0x70 frame; ours is 0x60. Same
+// unsolved va_list problem as fontstringsize.cpp.
+void VIString::snprintf(char *dst, int n, const char *fmt, ...)
+{
+    void *ap = __builtin_next_arg(fmt);
+    VI_vsnprintf(dst, n, fmt, ap);
+}
+
+void VIString::snprintf16(unsigned short *dst, int n, const char *fmt, ...)
+{
+    void *ap = __builtin_next_arg(fmt);
+    vsnprintf16(dst, n, fmt, ap);
+}
+
+void VIString::snprintf16(unsigned short *dst, int n, const unsigned short *fmt, ...)
+{
+    void *ap = __builtin_next_arg(fmt);
+    VI_vsnprintf(dst, n, fmt, ap);
+}
+
+#endif
 
 void VIString::vsnprintf(char *dst, int n, const char *fmt, void *args)
 {

@@ -4195,3 +4195,8 @@ strcpy8__8VIStringPcUiPCc                       src/engine/vistring.cpp
 strcpy16__8VIStringPUsUiPCUs                    src/engine/vistring.cpp
 strncpy16__8VIStringPUsUiPCUsi                  src/engine/vistring.cpp
 StringIncludes__FPCcc                           src/engine/vistring.cpp
+__lt__C8VIStringRC8VIString                     src/engine/vistring.cpp
+Replace__8VIStringcc                            src/engine/vistring.cpp
+Concat__8VIStringRC8VIString                    src/engine/vistring.cpp
+Concat__8VIStringPCc                            src/engine/vistring.cpp
+Concat__8VIStringc                              src/engine/vistring.cpp
