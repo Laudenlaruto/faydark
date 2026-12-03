@@ -1977,3 +1977,58 @@ void burningHands(Point3 pos, int angle, Creature *owner)
         new DummyDamager(at, dir, 30, 4, 10, 1.067f, 0x80C040, owner, 1);
 }
 #endif
+
+extern ParticleDef cFireParticle;
+extern ParticleDef cSmokeParticle;
+
+// Draft of a burning creature's flames: two passes over random points of its model's shadow, first fire (budget 16.59 per unit of
+// `intensity`) then smoke (3.76 per unit); at each point it throws sparks for as long as the point's size (squared) lasts, each
+// started at a random spot around the point and flung in a random direction (10 for fire, 9 for smoke) with a random particle parameter.
+// NONMATCHING draft, 75/381 aligned, size 0x3f0 vs 0x5f4: written from the m2c output alone, so the first float and the last one
+// (unused here) are guesses; retail has the sparks loop twice (once per pass) where this has it once.
+#ifdef NONMATCHING
+void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
+                       float intensity, float drift, float f3)
+{
+    if (!gameCloseToCamera(&at))
+        return;
+    if (!model)
+        return;
+    int count = modelGetNmShadowPoints(model);
+    if (!count)
+        return;
+    for (int pass = 0; pass < 2; pass++) {
+        int budget = (int)(intensity * (pass == 0 ? 16.59358788f : 3.760937929f));
+        for (; budget > 0; budget--) {
+            Point3 p;
+            float f;
+            modelGetShadowPos(model, anim, at, heading, (int)eRandStep() % count, &p, &f, 0, intensity);
+            Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
+            p.x += push.x;
+            p.y += push.y;
+            p.z += push.z;
+            for (float left = f * f; left > 0.0f; left -= 114511400.0f) {
+                float s = f * 1.005969882f * 0.0001f;
+                Point3 start;
+                Point3 vel;
+                start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+                start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+                start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
+                start.x += p.x;
+                start.y += p.y;
+                start.z += p.z;
+                do {
+                    vel.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                    vel.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                    vel.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+                float k = pass == 0 ? 10.0f : 9.0f;
+                vel.x *= k;
+                vel.y *= k;
+                vel.z *= k;
+                P_AddParticle(pass == 0 ? &cFireParticle : &cSmokeParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.3f);
+            }
+        }
+    }
+}
+#endif
