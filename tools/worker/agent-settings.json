@@ -31,6 +31,7 @@
       "Bash(timeout 120 .venv/bin/python tools/permute.py:*)",
       "Bash(.venv/bin/python tools/symbol_map.py:*)",
       "Bash(.venv/bin/ninja:*)",
+      "Bash(ninja:*)",
       "Bash(tools/ee-cc:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",

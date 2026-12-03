@@ -183,7 +183,7 @@ run_agent() {
   [ "$left" -gt 60 ] || return 0
   docker rm -f "$CONTAINER" > /dev/null 2>&1
   timeout "$left" docker run --rm --name "$CONTAINER" --cpus="${WORKER_CPUS:-16}" --memory="${WORKER_MEM:-6g}" \
-    --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" \
+    --user "$(id -u):$(id -g)" -e HOME="$AGENT_HOME" -e PATH="$ROOT/.venv/bin:/usr/local/bin:/usr/bin:/bin" \
     -e GIT_AUTHOR_NAME="$(git config user.name)" -e GIT_AUTHOR_EMAIL="$(git config user.email)" \
     -e GIT_COMMITTER_NAME="$(git config user.name)" -e GIT_COMMITTER_EMAIL="$(git config user.email)" \
     -e CLAUDE_CODE_AUTO_COMPACT_WINDOW="${AGENT_COMPACT_WINDOW:-150000}" \
@@ -250,7 +250,7 @@ one_run() {
     [ -n "$session" ] || break
     resumes=$((resumes + 1))
     echo "== $(date) ended $(( (DEADLINE_AT - $(date +%s)) / 60 )) min before its deadline: resuming the session ($resumes)"
-    run_agent "It is $(date -u +%H:%M) UTC and this run's deadline is $DEADLINE UTC, so there is time left: continue with the next function (the next exact upstream reference, then the unit queue) instead of stopping, and write a final message only at the deadline. If both queues are really empty, or a blocker stops all remaining work, reply with exactly one line: DONE: <the reason>." --resume "$session"
+    run_agent "It is $(date -u +%H:%M) UTC and this run's deadline is $DEADLINE UTC, so there is time left: continue with the next function (the next exact upstream reference, then the unit queue) instead of stopping, and write a final message only at the deadline. A denied command is not a blocker: run it in the allowed form your instructions give (such as .venv/bin/ninja). If both queues are really empty, or a blocker stops all remaining work, reply with exactly one line: DONE: <the reason>." --resume "$session"
   done
   kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"
