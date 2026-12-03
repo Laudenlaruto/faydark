@@ -4063,3 +4063,4 @@ dirEntryIsQuickLoad__FP14sceMcTblGetDir          src/main/convertpointerstoindic
 sceIpuInit                                    src/lib/sce/ipuinit.c
 AsciiString2Sjis__FPUcPUs                     src/main/ascii2sjis.cpp
 fixboundbox__FP13PolysetHeader                src/main/deprerotate.cpp
+getVariableradius__FPCc                       src/main/addpmlist.cpp
