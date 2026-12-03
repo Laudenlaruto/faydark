@@ -899,8 +899,8 @@ segments:
       - [0x11D450, cpp, decomp/container_528]  # decompiled, see config/decompiled.txt
       - [0x11D578, asm, main/Container_2]  # 1 funcs
       - [0x11D630, cpp, decomp/container_529]  # decompiled, see config/decompiled.txt
-      - [0x11D6F0, asm, main/Container_3]  # 2 funcs
-      - [0x11D900, cpp, decomp/container_530]  # decompiled, see config/decompiled.txt
+      - [0x11D6F0, asm, main/Container_3]  # 1 funcs
+      - [0x11D870, cpp, decomp/container_530]  # decompiled, see config/decompiled.txt
       - [0x11D9C0, cpp, decomp/stubs14_531]  # decompiled, see config/decompiled.txt
       - [0x11DA08, cpp, decomp/container_532]  # decompiled, see config/decompiled.txt
       - [0x11DA68, cpp, decomp/stubs14_533]  # decompiled, see config/decompiled.txt

@@ -309,6 +309,25 @@ int DoorSwing::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
+// Hurt: unless it is already breaking, a container that takes hits starts breaking (faster for a kind-0x800 hit), and one
+// that only opens when hurt just opens.
+void Container::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (f80 != 1) {
+        if (f68 & 4) {
+            objectAddToRunList(this);
+            f80 = 1;
+            f74 = 0;
+            if (kind & 0x800)
+                f74 = 7;
+        } else if (f68 & 1) {
+            objectAddToRunList(this);
+            f80 = 1;
+            f74 = 0;
+        }
+    }
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {

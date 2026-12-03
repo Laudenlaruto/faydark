@@ -697,6 +697,7 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     void msg_poke(int who);
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 
 class Prop : public GameObject {

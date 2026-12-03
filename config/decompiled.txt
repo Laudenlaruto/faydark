@@ -162,6 +162,7 @@ msg_poke__9Savepointi                   src/main/container.cpp
 msg_poke__6Switchi                      src/main/container.cpp
 msg_poke__9Containeri                   src/main/container.cpp
 msg_poke__5Leveri                       src/main/container.cpp
+msg_hurt__9ContainerfP10GameObjecti     src/main/container.cpp
 msg_getPokeName__9DoorSwingPUsi         src/main/container.cpp
 msg_getPokeName__13PokeReflectorPUsi    src/main/container.cpp
 msg_draw__7IceBall                      src/main/container.cpp
