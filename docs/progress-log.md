@@ -9,6 +9,9 @@ Newest first. One entry per working session / scheduled run.
   Lever::msg_draw (57/59), Lever::msg_getPokeName (56/84), Switch::Switch (exact only with `inline` on the WorldPart ctor, which drops the out-of-line copy).
 - Later in the run: Container::msg_collision, FireTrail ctor and UnholyAura ctor matched; Savepoint ctor is a draft (38/105: retail divides 1.0/0.0 at run time, we fold it).
 - Draft `WeaponRack::msg_draw`: all instructions match except the frame size (ours 0x10 smaller: retail has one more Point3 temporary slot for `pos - off`).
+- Draft `WeaponRack::WeaponRack` (104/109: register choice in the inlined `item::description` ctor loop); `WeaponRack::f50` is now an
+  `item::description`. Lesson: split a long float product into `value = a; value *= b; value *= c;` to get retail's register order;
+  `eRand()` results converted to float need `(int)` (retail uses a signed `cvt.s.w`, no unsigned fix-up).
 - Lesson: a retail saved register holding `this+offset` of a ListHead member (used for the store, the listOnewayLink arg and the later load)
   is matched by a local `ListHead *list = &member;`; the same for a `Light *l = &light;` in UnholyAura.
 - Lesson: fragile functions that break when their neighbours change go to src/main/isolated.cpp (netPlayerIsLocal, objectUpdateInGrid, objectAddToGrid).

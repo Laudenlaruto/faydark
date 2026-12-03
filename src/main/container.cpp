@@ -982,7 +982,7 @@ void matTrans(Matrix34 *a, float x, float y, float z);
 #ifdef NONMATCHING
 void WeaponRack::msg_draw()
 {
-    item::description *d = (item::description *)&f50;
+    item::description *d = &f50;
     _modelHeader *model = (_modelHeader *)item::globalItem[item::getProxyMeshId(d)].resource0;
     _texture *tex = (_texture *)item::globalItem[item::getProxyMeshId(d)].resource1;
     Matrix34 mat;
@@ -996,5 +996,28 @@ void WeaponRack::msg_draw()
         matRot(&mat, 0, 0x4000);
     }
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+}
+#endif
+
+extern char D_004853D0[];   // "random"
+extern char D_004853D8[];   // "arrows"
+
+// NONMATCHING: 104/109 aligned; the inlined item::description constructor's first loop keeps the -1 in $a0 and the counter
+// in $v1 in retail (ours the other way round).
+#ifdef NONMATCHING
+WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags)
+{
+    heading = h;
+    c28 = 40;
+    flags |= 0x100001;
+    float value = gameItemTreasureRamp();
+    value *= (int)eRand() * 0.0000152587890625f * 0.1f + 0.95f;
+    value *= (worldDifficulty * 0.2f + 0.8f) * 200.0f;
+    if (findTagString(D_004853D0, 0))
+        value *= findTagFloat(D_004853D0, 0);
+    if (!item::createRandom(&f50, (int)value, 0, -1, 1)) {
+        item::create(D_004853D8, &f50, -1, 0);
+        f50.quantity = 40;
+    }
 }
 #endif

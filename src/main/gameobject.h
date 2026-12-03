@@ -49,9 +49,8 @@ public:
 class WeaponRack : public GameObject {
 public:
     int f4C;
-    struct Slots {         // 0x50..0x98, 8-aligned block copy (contents unknown)
-        long long w[9];
-    } f50;
+    item::description f50;  // 0x50: the weapon on display
+    WeaponRack(Point3 pos, int heading, char **tags);
     GameObject *clone();
     void msg_draw();
 };
