@@ -199,6 +199,64 @@ done:
     return act == curAct;
 }
 
+#ifdef NONMATCHING
+// Draft, 83/96 aligned: the only real difference is the 393.0f limit, which retail builds with lui/mtc1 and ours loads from the
+// sdata pool (float or int spelling, either branch order); retail also loads asyncMode after the progress block on both paths.
+extern float progress;
+extern float D_0048204C;
+extern float D_00482050;
+extern int shopRunning;
+extern char interfaceOn;
+extern int curPlaySeconds;
+extern int MC_CheckPointAge;
+extern int gameRecallInhibit;
+extern int gameNoDraw;
+extern char engineCurrentLevelName[];
+extern char D_00485AD0[];
+extern char D_00474D00[];
+extern "C" void scePrintf(const char *fmt, ...);
+extern "C" char *strstr(const char *, const char *);
+void MC_SaveCheckPoint(int a, int b, int c);
+
+extern int localFrameCount asm("localFrameCount.1158");   // function-local static of mcHeartBeatRun in retail
+
+// Once a frame: advances the save progress timer and the play clock, and counts the auto check point countdown down.
+void mcHeartBeatRun(void)
+{
+    if (progress < 393) {
+        if (asyncMode == 3)
+            progress = progress + D_0048204C;
+        else
+            progress = progress + D_00482050;
+    } else {
+        progress = 393;
+    }
+    if (gamePause == 0 || (shopRunning == 0 && interfaceOn == 0)) {
+        if (++localFrameCount >= 0x3D) {
+            localFrameCount = 0;
+            curPlaySeconds++;
+        }
+    }
+    MC_CheckPointAge++;
+    if (disableMC != 0 && asyncMode != 0 && asyncMode != 7)
+        return;
+    if (asyncMode != -1 || saveCheckPointCount <= 0 || frontEndRunning != 0)
+        return;
+    if (gameRecallInhibit != 0 && strcmp(engineCurrentLevelName, D_00485A78) != 0)
+        return;
+    if (gameNoDraw != 0 || gameCam->f34 != 1)
+        return;
+    if (strstr(engineCurrentLevelName, D_00485AD0) != 0 || gamePause != 0)
+        return;
+    if (saveCheckPointCount == 0x63) {
+        saveCheckPointCount = 0;
+    } else if (--saveCheckPointCount == 0) {
+        scePrintf(D_00474D00);
+        MC_SaveCheckPoint(0, 1, 0);
+    }
+}
+#endif
+
 void MC_SetNewAct(int act);
 
 // Switches to the act that holds the level (MC_NameToAct, inlined); 1 when the act changed.
