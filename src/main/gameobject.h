@@ -995,6 +995,7 @@ public:
     unsigned char fC9;
     int fCC;
     GameObject *clone();
+    int msg_load(char *buf);
     void saveActivate();    // defined in stubs5.cpp
 };
 

@@ -111,6 +111,35 @@ int DoorSecret::msg_load(char *buf)
     return buf - start;
 }
 
+extern char D_004706A8[];     // "savepnt.lmp"
+extern char D_00470700[];     // "float.anm"
+
+// Loads whether it is lit (and how); a lit savepoint switches its light on and floats, and always rejoins the run list.
+int Savepoint::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += 4;
+    int v = *(int *)(buf - 4);
+    buf++;
+    f80 = v;
+    if (v) {
+        lightActivate(&light);
+        fC4 = 1;
+        f78 = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
+        anim.count = 0;
+        animAdd(&anim, (AnimationHeader *)lumpFindResource(D_004706A8, D_00470700), 3);
+    }
+    objectAddToRunList(this);
+    int b1 = (signed char)buf[-1];
+    buf++;
+    fC5 = b1;
+    int b2 = (signed char)buf[-1];
+    fC6 = b2;
+    if (f80)
+        fC5 = 1;
+    return buf - start;
+}
+
 // Started by a trigger: runs for the "time" tag's seconds, then does the actions of the id.
 void Timer::msg_trigger(int id)
 {
