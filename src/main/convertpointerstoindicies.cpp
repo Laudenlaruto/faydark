@@ -199,6 +199,29 @@ done:
     return act == curAct;
 }
 
+void MC_SetNewAct(int act);
+
+// Switches to the act that holds the level (MC_NameToAct, inlined); 1 when the act changed.
+int MC_SetActByLevelName(char *name)
+{
+    int i, j, act;
+    for (i = 0; i < actCount; i++) {
+        for (j = 0; j < actLevelCount[i]; j++) {
+            if (strncmp(allActs[i][j].name, name, strlen(allActs[i][j].name)) == 0)
+                goto done;
+        }
+    }
+done:
+    act = (i != actCount) ? i : -1;
+    if (act == -1)
+        return 0;
+    if (curAct != act) {
+        MC_SetNewAct(act);
+        return 1;
+    }
+    return 0;
+}
+
 struct sceMcTblGetDir {         // an entry of the card's directory; its first 8 bytes are the creation time
     unsigned int sec_min_hour_pad;
     unsigned short day_month;
