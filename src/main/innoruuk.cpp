@@ -30,3 +30,15 @@ int HateProjectile::alreadyChained(GameObject *o)
     }
     return 0;
 }
+
+// The chained shock's glow: fades in over the last 180 frames before its end frame, pulsing with the frame counter.
+void HateProjectile::msg_draw()
+{
+    float k = (float)(endFrame - frameNm + 180) * 0.03333333135f;
+    if (k > 1.0f)
+        k = 1.0f;
+    float s = isin((frameNm % 32768) * 0xA8D);
+    float a = k * 10000.0f;
+    P_FaceSprite(pos, 0.0f, (float)(int)(a + s * (float)(int)(a * 0.25f)), 0x50, 0, 0, (int)(k * 128.0f), haloTexture5,
+                 (short)(frameNm << 10), 1);
+}
