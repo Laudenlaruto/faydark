@@ -161,25 +161,3 @@ void Web::breakWeb()
     active = 0;
 }
 
-class AddParticle {
-public:
-    char pad000[0x5C];
-    int f5C;                    // 0x5C
-    int f60;                    // 0x60
-    char pad064[0x90 - 0x64];
-    int f90;                    // 0x90
-    char pad094[0x9C - 0x94];
-    int f9C;                    // 0x9C
-    char fA0;                   // 0xA0
-
-    void particleOn(bool on);
-};
-void AddParticle::particleOn(bool on)
-{
-    f60 = on;
-    f5C = 1;
-    if (on) {
-        fA0 = 1;
-        f9C = frameNm + f90;
-    }
-}

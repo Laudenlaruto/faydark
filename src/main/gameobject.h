@@ -1139,11 +1139,6 @@ public:
     void msg_collision(GameObject *other);
 };
 
-class AutoContainer : public Container {        // only declared so typeid() can name it
-public:
-    AutoContainer(Point3 pos, short heading, char **tags);
-};
-
 class playerProjectile : public MissileWeapon {
 public:
     ListHead f1C4;

@@ -3,18 +3,89 @@
 #define AUTOPROP_H
 
 #include "light.h"
+#include "creature.h"
 
 // A particle effect with an optional light, both switched together.
-class AddParticle {
+class AddParticle : public GameObject {
 public:
-    char pad00[0x54];
+    char pad4C[0x54 - 0x4C];
     int hasLight;               // 0x54: nonzero when the light at 0x100 exists
-    char pad58[0xFC - 0x58];
+    char pad58[0x5C - 0x58];
+    int particle;               // 0x5C
+    int f60;                    // 0x60
+    char pad64[0x90 - 0x64];
+    int f90;                    // 0x90
+    char pad94[0x9C - 0x94];
+    int f9C;                    // 0x9C
+    char fA0;                   // 0xA0
+    char padA1[0xFC - 0xA1];
     int lit;                    // 0xFC: the light is switched on
     Light light;                // 0x100
-    void run(Point3 at);
+    virtual void draw(Point3 at, Point3 *offset, int flag);     // 0x88
+    virtual void run(Point3 at);                                // 0x90
+    void particleOn(bool on);
+    void particleOff();
+    void debugReport();
+    int bEdit();
     void lightOn();
     void lightOff();
+};
+
+// The scripted props: the model at 0x90, the animation state of the subclasses behind it.
+class AutoObject : public GameObject {
+public:
+    char pad4C[0x90 - 0x4C];
+    _modelHeader *model;        // 0x90
+    void msg_draw();
+    void msg_run();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+    _modelHeader *getModel();
+};
+
+class AutoChest : public AutoObject {
+public:
+    char pad94[0xC8 - 0x94];
+    int fC8;                    // 0xC8
+    char padCC[0xD8 - 0xCC];
+    int fD8;                    // 0xD8
+    unsigned short fDC;         // 0xDC
+    char padDE[0xE4 - 0xDE];
+    unsigned char bE4;          // 0xE4
+    unsigned char bE5;          // 0xE5
+    char padE6[0xF8 - 0xE6];
+    void msg_run();
+    int msg_save(char *buf);
+};
+
+// Chest with a light/particle effect.
+class AutoChestLP : public AutoChest {
+public:
+    AddParticle *effect;        // 0xF8
+    void msg_draw();
+    void msg_run();
+};
+
+class AutoContainer : public AutoObject {
+public:
+    char pad94[0x124 - 0x94];
+    int contents;               // 0x124: bit 4 = poked
+    char pad128[0x130 - 0x128];
+    int f130;                   // 0x130
+    char pad134[0x13C - 0x134];
+    int state;                  // 0x13C
+    char pad140[0x148 - 0x140];
+    void msg_run();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+    int msg_getPokeName(unsigned short *buf, int n);
+};
+
+class AutoContainerLP : public AutoContainer {
+public:
+    AddParticle *effect;        // 0x148
+    void msg_draw();
+    void msg_run();
 };
 
 #endif

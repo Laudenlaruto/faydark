@@ -281,18 +281,3 @@ int Savepoint::msg_save(char *buf)
     return buf - start;
 }
 
-class AutoContainer {
-public:
-    char pad000[0x13C];
-    int state;                  // 0x13C
-
-    int msg_save(char *buf);
-};
-
-int AutoContainer::msg_save(char *buf)
-{
-    char *start = buf;
-    *(int *)buf = state;
-    buf += 4;
-    return buf - start;
-}

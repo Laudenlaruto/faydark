@@ -56,20 +56,6 @@ int Container::msg_getPokeName(unsigned short *buf, int n)
     return 1;
 }
 
-class AutoContainer {
-public:
-    char pad000[0x124];
-    int flags;                  // 0x124
-    int msg_getPokeName(unsigned short *buf, int n);
-};
-
-int AutoContainer::msg_getPokeName(unsigned short *buf, int n)
-{
-    if (flags & 4)
-        ustrcpy(buf, textGetString(D_004855D8));
-    return 1;
-}
-
 extern "C" int strcmp(const char *a, const char *b);
 void ustrcpy(unsigned short *dst, char *src);
 extern char D_00485390[];
@@ -113,36 +99,6 @@ int Chest::msg_save(char *buf)
     *buf = b59;
     buf += 1;
     *(int *)buf = f84;
-    buf += 4;
-    return buf - start;
-}
-
-class AutoChest {
-public:
-    char pad000[0xC8];
-    int fC8;                    // 0xC8
-    char pad0CC[0xD8 - 0xCC];
-    int fD8;                    // 0xD8
-    unsigned short fDC;         // 0xDC
-    char pad0DE[0xE4 - 0xDE];
-    unsigned char bE4;          // 0xE4
-    unsigned char bE5;          // 0xE5
-
-    int msg_save(char *buf);
-};
-
-int AutoChest::msg_save(char *buf)
-{
-    char *start = buf;
-    *(int *)buf = fC8;
-    buf += 4;
-    *(short *)buf = fDC;
-    buf += 2;
-    *buf = bE4;
-    buf += 1;
-    *buf = bE5;
-    buf += 1;
-    *(int *)buf = fD8;
     buf += 4;
     return buf - start;
 }

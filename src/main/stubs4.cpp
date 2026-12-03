@@ -155,30 +155,6 @@ public:
 };
 void Trap::msg_draw() {}
 
-class AutoObject {
-public:
-    void msg_run();
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-    void *getModel();
-    char pad000[0x90];
-    void *model;
-};
-void AutoObject::msg_run() {}
-int AutoObject::msg_save(char *buf) { return 0; }
-int AutoObject::msg_load(char *buf) { return 0; }
-
-class AddParticle {
-public:
-    void particleOff();
-    void debugReport();
-    int bEdit();
-    char pad000[0x5C];
-    int particle;
-};
-void AddParticle::particleOff() { particle = 0; }
-void AddParticle::debugReport() {}
-int AddParticle::bEdit() { return 0; }
 
 class GothTrap {
 public:
@@ -233,7 +209,6 @@ int Spell::canQueue() { return 0; }
 
 void *Critter::getModel() { return model; }
 void *NPC::getModel() { return model; }
-void *AutoObject::getModel() { return model; }
 
 class Player {
 public:

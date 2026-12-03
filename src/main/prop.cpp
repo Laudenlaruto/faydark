@@ -6,6 +6,7 @@
 #include "objectlists.h"
 #include "trigger.h"
 #include "script.h"      // tolower
+#include "autoprop.h"
 
 extern char *neverSave[];
 
