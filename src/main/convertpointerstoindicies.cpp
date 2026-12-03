@@ -479,6 +479,47 @@ void getBestSlotName(char *out)
     sprintf(out, D_004753C8, D_00474BE8, n);
 }
 
+void MCA_Process(int *error);
+void asyncSaveGame(void);
+void asyncLoadGame(void);
+void asyncSaveConfig(void);
+void asyncSaveConfigSilent(void);
+void asyncChangePlayers(void);
+void netBlankController(int pad, int flag);
+
+// Called every frame: runs the memory card queue, then the job selected by asyncMode (0 configure, 2 save, 3 load,
+// 4/5 save the config, 7 change players), and counts down the cool-off after an action.
+void mcHeartBeat(void)
+{
+    if (disableMC != 0 && asyncMode != 0 && asyncMode != 7)
+        return;
+    MCA_Process(&errorCondition);
+    switch (asyncMode) {
+    case 2:
+        asyncSaveGame();
+        netBlankController(whichPad, 1);
+        break;
+    case 3:
+        asyncLoadGame();
+        break;
+    case 4:
+        asyncSaveConfig();
+        break;
+    case 5:
+        asyncSaveConfigSilent();
+        break;
+    case 0:
+        asyncConfigure();
+        break;
+    case 7:
+        asyncChangePlayers();
+        break;
+    }
+    errorCondition = 0;
+    if (actionCoolOff != 0)
+        actionCoolOff--;
+}
+
 class map {
 public:
     static int autoMapBitsSize;

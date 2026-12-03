@@ -3806,6 +3806,7 @@ MC_LoadGameBrowser__Fii                       src/main/convertpointerstoindicies
 MC_ChangePlayers__FiPUsiii                    src/main/convertpointerstoindicies.cpp
 saveLevelDataASync__FPci                      src/main/convertpointerstoindicies.cpp
 getBestSlotName__FPc                          src/main/convertpointerstoindicies.cpp
+mcHeartBeat__Fv                               src/main/convertpointerstoindicies.cpp
 MC_SaveConfigSilent__Fii                      src/main/convertpointerstoindicies.cpp
 MC_ConvertTempPlayerToReal__Fi                src/main/convertpointerstoindicies.cpp
 MC_HasThisLevelBeenSaved__Fv                  src/main/convertpointerstoindicies.cpp
