@@ -319,6 +319,7 @@ public:
     int f68;
     dustCloud(Point3 pos, int delay, int rate, int a, int b);
     GameObject *clone();
+    void msg_run();
 };
 
 class FireBombletJr : public GameObject {

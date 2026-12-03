@@ -545,6 +545,70 @@ dustCloud::dustCloud(Point3 pos, int delay, int rate, int a, int b) : GameObject
     objectAddToRunList(this);
 }
 
+extern ParticleDef hitParticleDust2_007D69C0;
+#include "monsters.h"
+
+// Until it ends, the cloud puffs out f5C / 10 dust particles a frame from random points within f60 units (the radius
+// grows towards f5C); every second it hurts everything in its box (f68 damage), except Cyclopes when f64 is 0.
+#ifdef NONMATCHING // 212/263 aligned: register numbering and the typeid loop's branch-likely shape differ
+void dustCloud::msg_run()
+{
+    if (frameNm < f58) {
+        if (f60 < (float)f5C)
+            f60 += 0.5f;
+        for (int i = 0; i < f5C / 10; i++) {
+            Point3 vel;
+            Point3 at;
+            do {
+                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+            Point3 *pa = &at;
+            Point3 *pp = &pos;
+            pa->x = pa->x * f60;
+            at.y = at.y * f60;
+            at.z = at.z * f60;
+            pa->x = pa->x + pp->x;
+            at.y = at.y + pp->y;
+            at.z = at.z + pp->z;
+            Point3 *pv = &vel;
+            do {
+                pv->x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                pv->y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                pv->z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (pv->x * pv->x + pv->y * pv->y + pv->z * pv->z > 1.0f);
+            vel.x *= 5.0f;
+            vel.y *= 5.0f;
+            vel.z *= 5.0f;
+            P_AddParticle(&hitParticleDust2_007D69C0, &at, &vel, 0.0f);
+        }
+        if (frameNm % 60 == 0) {
+            float r = (float)(int)f60;
+            Point3 lo, hi;
+            lo.x = pos.x - r;
+            lo.y = pos.y - r;
+            lo.z = pos.z - r;
+            hi.x = pos.x + r;
+            hi.y = pos.y + r;
+            hi.z = pos.z + r;
+            GameObject *list[64];
+            objectFindInBox(lo, hi, list, 64);
+            GameObject **p = list;
+            if (list[0]) {
+                do {
+                    GameObject *o = *p++;
+                    if (f64 || !(typeid(*o) == typeid(Cyclops)))
+                        gameAttackResolver(o, 0, (float)f68, (float)f68, 100000, 0, 0, 0x5000040, 0, false);
+                } while (*p);
+            }
+        }
+    } else {
+        delete this;
+    }
+}
+#endif
+
 // A shaft of light that lives for `life` frames.
 GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObject(pos, 0, 0)
 {
