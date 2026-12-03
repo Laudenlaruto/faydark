@@ -261,7 +261,7 @@ public:
     void Transform(float a, const VIVect2 &s, const VIVect2 &t);
     void Mul(const VIMatrix33 &a, const VIMatrix33 &b);
     void Mul(const VIMatrix33 &a, float f);
-    void Invert(const VIMatrix33 &m);
+    int Invert(const VIMatrix33 &m);
     void Add(const VIMatrix33 &a, float f);
     void Add(const VIMatrix33 &a, const VIMatrix33 &b);
     void SwapRows(int i, int j);

@@ -262,3 +262,48 @@ void VIMatrix33::Scale(const VIVect2 &v)
     row[0].x = v.x;
     *p = v.y;
 }
+
+// NONMATCHING: 43/191 aligned, size 0x2d0 vs 0x304 (retail frame is 112, ours 128; the row updates are scheduled differently). Gauss-Jordan with row pivoting: `a` is the copy being reduced to the
+// identity while this becomes the inverse; -1 when a column has no pivot.
+#ifdef NONMATCHING
+int VIMatrix33::Invert(const VIMatrix33 &m)
+{
+    VIMatrix33 a(m);
+    Identity();
+    for (int c = 0; c < 3; c++) {
+        int pivot = c;
+        float best = a.row[c][c];
+        for (int r = c + 1; r < 3; r++) {
+            if (__builtin_fabsf(a.row[r][c]) > __builtin_fabsf(best)) {
+                best = a.row[r][c];
+                pivot = r;
+            }
+        }
+        if (best == 0.0f)
+            return -1;
+        if (pivot != c) {
+            a.SwapRows(c, pivot);
+            SwapRows(c, pivot);
+        }
+        float inv = 1.0f / a.row[c][c];
+        a.row[c].x *= inv;
+        a.row[c].y *= inv;
+        a.row[c].z *= inv;
+        row[c].x *= inv;
+        row[c].y *= inv;
+        row[c].z *= inv;
+        for (int r = 0; r < 3; r++) {
+            if (r == c)
+                continue;
+            float f = -a.row[r][c];
+            a.row[r].x += a.row[c].x * f;
+            a.row[r].y += a.row[c].y * f;
+            a.row[r].z += a.row[c].z * f;
+            row[r].x += row[c].x * f;
+            row[r].y += row[c].y * f;
+            row[r].z += row[c].z * f;
+        }
+    }
+    return 0;
+}
+#endif
