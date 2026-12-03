@@ -727,6 +727,8 @@ public:
     unsigned char f7C;
     int f80;
     Container(Point3 pos, short heading, char **tags);
+    Container(Point3 pos, short heading, char *lump, char *name0, char *name1, char *name2, char *name3, int radius, int height,
+              int contents, char **tags);
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);

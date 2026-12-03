@@ -1057,3 +1057,26 @@ IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHe
     fA0 = v2;
 }
 #endif
+
+// A container made from code, with its own lump and resource names; bit 4 of `contents` makes it ready to be poked.
+Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, char *name2, char *name3, int rad, int ht,
+                     int contents, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 0x10;
+    f78 = -1;
+    f68 = contents;
+    heading = h;
+    f54 = name1;
+    f58 = name2;
+    f5C = name3;
+    f4C = lump;
+    f50 = name0;
+    f74 = 0;
+    f60 = lumpFindResource(lump, name0);
+    f64 = lumpFindResource(f4C, f54);
+    radius = rad;
+    height = ht;
+    if (f68 & 4)
+        flags |= 0x100000;
+    f7C = worldCheckForWater(world, this->pos, 12.0f, 0);
+}
