@@ -373,11 +373,12 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
 {
     if (!h)
         return;
-    int i, j;
+    int i;
     for (i = 0; i < a->count; i++) {
         if (a->slots[i].anim != (AnimData *)h)
             continue;
         if (time == 0.0f) {
+            int j;
             animResetFramestates(a);
             for (j = i; j < a->count - 1; j++)
                 a->slots[j] = a->slots[j + 1];

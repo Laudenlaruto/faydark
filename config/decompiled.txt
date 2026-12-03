@@ -4061,3 +4061,4 @@ msg_draw__8Skeleton                           src/main/skeleton.cpp
 msg_draw__6Goblin                             src/main/goblin.cpp
 dirEntryIsQuickLoad__FP14sceMcTblGetDir          src/main/convertpointerstoindicies.cpp
 sceIpuInit                                    src/lib/sce/ipuinit.c
+AsciiString2Sjis__FPUcPUs                     src/main/ascii2sjis.cpp
