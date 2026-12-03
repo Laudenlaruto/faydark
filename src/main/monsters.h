@@ -143,6 +143,7 @@ public:
     ListHead list3C8;           // 0x3C8: destroyed by ~Gnome
     int f3CC;
     GameObject *clone();
+    void msg_moveCollision(GameObject **others);
 };
 
 class LavaMonster : public Creature {

@@ -4112,3 +4112,4 @@ msg_draw__14HateProjectile                       src/main/innoruuk.cpp
 runAnimation__Fv                                 src/main/playsoundfordlg.cpp
 initAnimation__Fv                                src/main/playsoundfordlg.cpp
 sceSifRebootIop                               src/lib/sce/iopreset.c
+msg_moveCollision__5GnomePP10GameObject          src/main/gnome.cpp
