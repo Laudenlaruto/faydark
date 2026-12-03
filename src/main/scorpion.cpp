@@ -70,3 +70,88 @@ Scorpion::Scorpion(Point3 pos, short h, char **tags) : Creature(pos, h, scorpion
     finishConstruction();
 }
 #endif
+
+extern const float D_00480D7C;
+extern const float D_00480D80;
+extern const float D_00480D84;
+extern const float D_00480D88;
+extern const float D_00480D8C;
+extern const float D_00480D90;
+extern const float D_00480D94;
+extern const float D_00480D98;
+extern const float D_00480D9C;
+extern const float D_00480DA0;
+extern const float D_00480DA4;
+extern const float D_00480DA8;
+extern const float D_00480DAC;
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+
+// NONMATCHING: 253/255 identical. In state 10 retail loads the third treasure float before `move a0,s1` and fills the call delay
+// slot with the move; ours swaps those two.
+#ifdef NONMATCHING
+void Scorpion::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, D_00480D7C, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, D_00480D80, 0x803);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, D_00480D84, 0x803);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, D_00480D88, 3);
+        break;
+    case 6: {
+        float t = D_00480D8C;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, t, 3);
+        if (eRand() % 6 != 0) {
+            animAddOneShot(&animation, (AnimationHeader *)resources[5 + eRand() % 3].anim, t, t, 8);
+        } else {
+            newState = 0xD;
+            animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, t, t, 8);
+        }
+        f100 = (GameObject *)(eRand() % 0x14);
+        break;
+    }
+    case 14: {
+        float t = D_00480D90;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, t, t, 0x808);
+        break;
+    }
+    case 15: {
+        float t = D_00480D94;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, t, t, 0x808);
+        break;
+    }
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, D_00480D98, 3);
+        break;
+    case 8:
+        if (state == 9 || (state == 6 && (animation.status & 8)))
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, D_00480D9C, D_00480D9C, 0x10);
+        break;
+    case 10:
+        if (eRand() % 3 == 0)
+            loseBodyPart(eRand() % 6);
+        dropTreasure(pos, heading, 36.0f, 2.0f, D_00480DA0, D_00480DA4, D_00480DA8, 0.25f, "poisongland");
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11 + (eRand() & 1)].anim, D_00480DAC, 0x806);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
