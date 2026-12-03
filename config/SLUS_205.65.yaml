@@ -807,8 +807,8 @@ segments:
       - [0x0FFE10, cpp, decomp/froglock_467]  # decompiled, see config/decompiled.txt
       - [0x0FFEF8, asm, main/Froglock_2]  # 2 funcs
       - [0x1010E8, cpp, decomp/froglock_468]  # decompiled, see config/decompiled.txt
-      - [0x1011F8, asm, main/Gnome]  # 10 funcs
-      - [0x102588, cpp, decomp/gnome_469]  # decompiled, see config/decompiled.txt
+      - [0x1011F8, asm, main/Gnome]  # 8 funcs
+      - [0x1023E8, cpp, decomp/gnome_469]  # decompiled, see config/decompiled.txt
       - [0x102678, asm, main/Cyclops]  # 6 funcs
       - [0x103BC8, cpp, decomp/monsterdraw_470]  # decompiled, see config/decompiled.txt
       - [0x103C10, cpp, decomp/cyclops_471]  # decompiled, see config/decompiled.txt

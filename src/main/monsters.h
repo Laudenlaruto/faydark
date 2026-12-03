@@ -144,6 +144,8 @@ public:
     int f3CC;
     GameObject *clone();
     void msg_moveCollision(GameObject **others);
+    void msg_collision(GameObject *other);
+    void initType();
 };
 
 class LavaMonster : public Creature {

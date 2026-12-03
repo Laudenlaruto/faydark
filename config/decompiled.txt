@@ -4113,3 +4113,5 @@ runAnimation__Fv                                 src/main/playsoundfordlg.cpp
 initAnimation__Fv                                src/main/playsoundfordlg.cpp
 sceSifRebootIop                               src/lib/sce/iopreset.c
 msg_moveCollision__5GnomePP10GameObject          src/main/gnome.cpp
+initType__5Gnome                                 src/main/gnome.cpp
+msg_collision__5GnomeP10GameObject               src/main/gnome.cpp
