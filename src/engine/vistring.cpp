@@ -347,6 +347,21 @@ unsigned short VIString::char8to16(char c)
 }
 
 #ifdef NONMATCHING
+// unverified: left by an interrupted run
+char VIString::char16to8(unsigned short c)
+{
+    static int ConversionTableSize = 32;
+    if (c < 0x100)
+        return c;
+    for (int i = 0; i < ConversionTableSize; i++) {
+        if (c == ConversionTable1252[i])
+            return i + 0x80;
+    }
+    return '?';
+}
+#endif
+
+#ifdef NONMATCHING
 // 24/35 aligned: retail hoists *needle into t0 and tests the andi'd char.
 const unsigned short *VIString::strstr16(const unsigned short *hay, const unsigned short *needle)
 {
