@@ -163,6 +163,47 @@ int Container::msg_save(char *buf)
     return buf - start;
 }
 
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
+
+// Draws its model (f60, texture f64) with a shadow, turned a quarter turn from its heading.
+void Container::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    _drawRecord *rec = modelDrawShadow((_modelHeader *)f60, 1, &mat, 0, 1);
+    modelDraw((_modelHeader *)f60, (_texture *)f64, 1, pos, &mat, 0, -1, rec, 0);
+}
+
+extern GameObject::resourceMap *chestResourceList[];
+
+// Loads the chest's contents (f54), amount (f4C), two flag bytes and whether it is open; an open one plays its opening
+// animation to the end (and drops the ready flag when empty). f59 picks the resources of its look.
+int Chest::msg_load(char *buf)
+{
+    char *start = buf;
+    int v = *(int *)((buf += 4) - 4);
+    short s = *(short *)((buf += 2) - 2);
+    buf++;
+    f54 = v;
+    f4C = s;
+    char c = buf[-1];
+    buf++;
+    f58 = c;
+    char d = buf[-1];
+    buf += 4;
+    f59 = d;
+    int open = *(int *)(buf - 4);
+    f84 = open;
+    if (open) {
+        animAdd(&anim, (AnimationHeader *)resources[3].anim, 0x204);
+        animSetToEnd(&anim);
+        if (f4C <= 0)
+            flags &= 0xFFEFFFFF;
+    }
+    setResource(chestResourceList[f59]);
+    return buf - start;
+}
+
 // Loads what msg_save wrote and looks the model and texture up in the lump.
 int Container::msg_load(char *buf)
 {

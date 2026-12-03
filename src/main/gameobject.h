@@ -684,6 +684,7 @@ public:
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_draw();
 };
 
 class Prop : public GameObject {
@@ -1003,14 +1004,15 @@ public:
 
 class Chest : public GameObject {
 public:
-    unsigned short f4C;
+    short f4C;
     int f50;
     int f54;
     unsigned char f58;
-    unsigned char f59;
+    signed char f59;
     AnimationState anim;   // 0x5C
     int f84;
     GameObject *clone();
+    int msg_load(char *buf);
 };
 
 // A pile of gold on the floor (size 0xC0).

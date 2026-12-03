@@ -150,6 +150,8 @@ findClearPath__8CreatureG6Point3scf           src/main/creature.cpp
 runStandardGlow__8Creature              src/main/creature.cpp
 msg_load__10DoorSecretPc                src/main/container.cpp
 msg_load__9SavepointPc                  src/main/container.cpp
+msg_draw__9Container                    src/main/container.cpp
+msg_load__5ChestPc                      src/main/container.cpp
 msg_save__9ContainerPc                  src/main/container.cpp
 msg_load__9ContainerPc                  src/main/container.cpp
 msg_hurt__8CreaturefP10GameObjecti      src/main/creature.cpp
