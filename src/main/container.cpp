@@ -431,6 +431,17 @@ CdEyeball::CdEyeball(Point3 pos, short heading, char **tags) : Creature(pos, hea
     objectAddToSlowRunList(this);
 }
 
+int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height);
+
+Container::Container(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 0x10;
+    this->heading = heading;
+    f78 = -1;
+    f74 = 0;
+    f7C = worldCheckForWater(world, this->pos, 12.0f, 0);
+}
+
 PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     flags |= 0x100003;

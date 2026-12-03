@@ -697,6 +697,7 @@ public:
     int f78;
     unsigned char f7C;
     int f80;
+    Container(Point3 pos, short heading, char **tags);
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -1101,7 +1102,10 @@ public:
     void msg_collision(GameObject *other);
 };
 
-class AutoContainer : public Container {};      // only declared so typeid() can name it
+class AutoContainer : public Container {        // only declared so typeid() can name it
+public:
+    AutoContainer(Point3 pos, short heading, char **tags);
+};
 
 class playerProjectile : public MissileWeapon {
 public:
