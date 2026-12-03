@@ -877,17 +877,15 @@ segments:
       - [0x11C5A0, cpp, decomp/container_515]  # decompiled, see config/decompiled.txt
       - [0x11C658, cpp, decomp/stubs12_516]  # decompiled, see config/decompiled.txt
       - [0x11C690, cpp, decomp/container_517]  # decompiled, see config/decompiled.txt
-      - [0x11C768, asm, main/PokeReflector]  # 1 funcs
-      - [0x11C7D0, cpp, decomp/container_518]  # decompiled, see config/decompiled.txt
-      - [0x11C870, asm, main/PokeReflector_2]  # 2 funcs
-      - [0x11C9A0, cpp, decomp/savestubs_519]  # decompiled, see config/decompiled.txt
-      - [0x11C9E0, cpp, decomp/container_520]  # decompiled, see config/decompiled.txt
+      - [0x11C870, asm, main/PokeReflector]  # 2 funcs
+      - [0x11C9A0, cpp, decomp/savestubs_518]  # decompiled, see config/decompiled.txt
+      - [0x11C9E0, cpp, decomp/container_519]  # decompiled, see config/decompiled.txt
       - [0x11CAD8, asm, main/Lever]  # 1 funcs
-      - [0x11CBC8, cpp, decomp/stubs14_521]  # decompiled, see config/decompiled.txt
-      - [0x11CC08, cpp, decomp/stubs4_522]  # decompiled, see config/decompiled.txt
-      - [0x11CC10, cpp, decomp/container_523]  # decompiled, see config/decompiled.txt
-      - [0x11CD68, cpp, decomp/savestubs_524]  # decompiled, see config/decompiled.txt
-      - [0x11CD98, asm, main/Weather]  # 1 funcs
+      - [0x11CBC8, cpp, decomp/stubs14_520]  # decompiled, see config/decompiled.txt
+      - [0x11CC08, cpp, decomp/stubs4_521]  # decompiled, see config/decompiled.txt
+      - [0x11CC10, cpp, decomp/container_522]  # decompiled, see config/decompiled.txt
+      - [0x11CD68, cpp, decomp/savestubs_523]  # decompiled, see config/decompiled.txt
+      - [0x11CD98, cpp, decomp/container_524]  # decompiled, see config/decompiled.txt
       - [0x11CDF8, cpp, decomp/stubs4_525]  # decompiled, see config/decompiled.txt
       - [0x11CE00, asm, main/Teleporter_2]  # 1 funcs
       - [0x11CE78, cpp, decomp/stubs4_526]  # decompiled, see config/decompiled.txt

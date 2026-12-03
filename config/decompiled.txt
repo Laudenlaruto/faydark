@@ -166,6 +166,8 @@ msg_hurt__9ContainerfP10GameObjecti     src/main/container.cpp
 msg_trigger__7Counteri                  src/main/container.cpp
 __5TimerG6Point3PPc                     src/main/container.cpp
 __7CounterG6Point3PPc                   src/main/container.cpp
+__13PokeReflectorG6Point3PPc            src/main/container.cpp
+__7Weatheri                             src/main/container.cpp
 msg_getPokeName__5ChestPUsi             src/main/container.cpp
 msg_getPokeName__9DoorSwingPUsi         src/main/container.cpp
 msg_getPokeName__13PokeReflectorPUsi    src/main/container.cpp

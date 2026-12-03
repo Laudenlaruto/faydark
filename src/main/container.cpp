@@ -381,6 +381,16 @@ Counter::Counter(Point3 pos, char **tags) : GameObject(pos, 0, tags)
     flags |= 3;
 }
 
+PokeReflector::PokeReflector(Point3 pos, char **tags) : GameObject(pos, 0, tags)
+{
+    flags |= 0x100003;
+}
+
+Weather::Weather(int kind) : GameObject(Point3(0.0f, 0.0f, 0.0f), 0, 0)
+{
+    f4C = kind;
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {

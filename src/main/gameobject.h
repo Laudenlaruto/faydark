@@ -39,6 +39,7 @@ public:
 
 class PokeReflector : public GameObject {
 public:
+    PokeReflector(Point3 pos, char **tags);
     GameObject *clone();
     int msg_getPokeName(unsigned short *buf, int who);
 };
@@ -108,6 +109,7 @@ public:
     int f50;
     float f54;
     unsigned short f58;
+    Weather(int kind);
     GameObject *clone();
 };
 
