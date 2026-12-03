@@ -4170,3 +4170,14 @@ GetHitNormal__9VICollRay                        src/engine/vicollray.cpp
 GetHitPoint__9VICollRay                         src/engine/vicollray.cpp
 Precalc__9VICollRay                             src/engine/vicollray.cpp
 Init__9VICollRayRC7VIVect3T1                    src/engine/vicollray.cpp
+__8VIString                                     src/engine/vistring.cpp
+__8VIStringRC8VIString                          src/engine/vistring.cpp
+__8VIStringPCc                                  src/engine/vistring.cpp
+_$_8VIString                                    src/engine/vistring.cpp
+Init__8VIStringi                                src/engine/vistring.cpp
+Init__8VIStringPCc                              src/engine/vistring.cpp
+Init__8VIStringPCci                             src/engine/vistring.cpp
+Init__8VIStringRC8VIString                      src/engine/vistring.cpp
+Clear__8VIString                                src/engine/vistring.cpp
+Allocate__8VIString                             src/engine/vistring.cpp
+Deallocate__8VIString                           src/engine/vistring.cpp
