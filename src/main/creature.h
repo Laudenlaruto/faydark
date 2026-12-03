@@ -349,10 +349,18 @@ public:
 };
 class CloudGiant : public Creature {
 public:
-    char pad3C0[0x3D0 - 0x3C0];
+    char pad3C0[0x3C4 - 0x3C0];
+    char f3C4;                  // 0x3C4
+    char pad3C5[3];
+    int f3C8;                   // 0x3C8
+    char pad3CC[4];
     int phase;                  // 0x3D0
-    char pad3D4[4];
+    int angry;                  // 0x3D4: picks the other set of animations in some states
     int showCloud;              // 0x3D8: drawn with its second model (the cloud under it) while set
+    char pad3DC[0x518 - 0x3DC];
+    int f518;                   // 0x518
+    int sound;                  // 0x51C: the sequence playing (-1 when none)
+    void setState(int toState);
     void msg_draw();
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);

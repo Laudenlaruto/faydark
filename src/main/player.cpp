@@ -2611,56 +2611,6 @@ void Player::playerBlockSparks(int kind)
 }
 #endif
 
-// Moving the stick during an idle animation ends it and gives the extra slots their blend weights back; otherwise, with all
-// four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of the weapon style. As retail
-// tests it, that also happens while the player moves, as long as no idle animation is playing.
-// (At the end of the file: compiled before Player::msg_hurt it changes how msg_hurt adds the base of an array.)
-void Player::playerPlayRandomIdle()
-{
-    struct pad *p = &pad[slot];
-
-    if (D_00480524 < sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) && idling) {
-        idling = 0;
-        for (int i = 4; i <= animation.count - 1; i++) {
-            animation.slots[i].f10 = 1.0f;
-            animation.slots[i].f14 = D_00480528;
-        }
-    } else if (animation.count == 4) {
-        if (syncRand() % 0x10000 < 0xE2 && !idling) {
-            int set = player[slot].animSet;
-            if (set == 1)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B48), 0.5f, 1);
-            else if (set == 2)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B58), 0.5f, 1);
-            else if (set == 3)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B68), 0.5f, 1);
-            else if (set == 4)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B78), 0.5f, 1);
-            else if (set == 5)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_004662C8), 0.5f, 1);
-            else if (set == 7)
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B88), 0.5f, 1);
-            else
-                animAddTransitionTo(&animation,
-                                    (AnimationHeader *)lumpFindResource((char *)player[slot].creature->resources->id,
-                                                                        (char *)D_00464B98), 0.5f, 1);
-            idling = 1;
-        }
-    }
-}
-
 // Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
 // from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived. Last in the file:
 // castNewStyle, playerEvadeHandler and playerNewQuickSpellToggle are matched by luck and change when this is compiled

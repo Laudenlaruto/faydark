@@ -545,7 +545,9 @@ struct AmmoPlayer {             // PlayerGold: 0x5DB0 bytes, the inventory view 
     AmmoSlot slots[(0x5570 - 0x140) / 0x48];
     char pad[(0x5570 - 0x140) % 0x48];
     HudCreature *creature;      // 0x5570
-    char pad5574[0x5DA0 - 0x5574];
+    char pad5574[0x5C1E - 0x5574];
+    signed char animSet;        // 0x5C1E: which group of 13 animations the player uses (the weapon style)
+    char pad5C1F[0x5DA0 - 0x5C1F];
     unsigned char f5DA0;        // 0x5DA0: frames the controls stay blanked after the player left a menu
     char pad5DA1[0x5DB0 - 0x5DA1];
 };
@@ -655,7 +657,18 @@ void displayWeight(playerStruct *p, screenStruct *s)
 
 // --- Player::playerDrawWeaponEffects (main/Player). Layout dependent in player.cpp (fragile.py: differs in 6 of 8 layouts).
 struct _modelHeader;
-struct AnimationState;
+struct animComponent {          // a playing animation (0x20 bytes)
+    char pad00[0x10];
+    float f10;                  // 0x10: 1.0 when added
+    float f14;                  // 0x14: 0.0 when added
+    char pad18[0x20 - 0x18];
+};
+struct AnimationState {
+    char pad00[4];
+    char count;                 // 0x04: slots in use
+    char pad05[3];
+    animComponent slots[1];     // 0x08; the derived states continue this array
+};
 struct Matrix34;
 struct fxWeaponState;
 struct ArmorCache {
@@ -698,15 +711,18 @@ public:
     char pad1C[0x38 - 0x1C];
     short heading;              // 0x38
     char pad3A[0x120 - 0x3A];
-    char animation[0x28];       // 0x120
+    AnimationState animation;   // 0x120
     char pad148[0x3C0 - 0x148];
     int slot;                   // 0x3C0
-    char pad3C4[0x534 - 0x3C4];
+    char pad3C4[0x453 - 0x3C4];
+    char idling;                // 0x453
+    char pad454[0x534 - 0x454];
     _modelHeader *modelHeader;  // 0x534
     char pad538[0x578 - 0x538];
     int f578;                   // 0x578
     void playerDrawWeaponEffects(float f);
     void playerDamageHandler();
+    void playerPlayRandomIdle();
 };
 extern int gamePlayersPresent;
 extern char netPredictionFastForward;
@@ -758,17 +774,17 @@ void Player::playerDrawWeaponEffects(float f)
         if (where == 0) {
             loadWeaponModel(g, d, &cache_007CB770[7][self->slot], &model, &tex);
             fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
-                        (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
         }
         if (where == 1) {
             loadWeaponModel(g, d, &cache_007CB770[8][self->slot], &model, &tex);
             fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C60), self->pos, self->heading, self->modelHeader,
-                        (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
+                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 1, 1.0f, 0);
         }
         if (where == 2) {
             loadWeaponModel(g, d, &cache_007CB770[6][self->slot], &model, &tex);
             fxRunWeapon(d, model, (fxWeaponState *)((char *)g + 0x5C20), self->pos, self->heading, self->modelHeader,
-                        (AnimationState *)self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
+                        &self->animation, f, self->f578 == 1 || self->f578 == 6, 0, 1.0f, 0);
         }
     }
 }
@@ -1050,5 +1066,144 @@ void compareStatePackets(statePacket *a, statePacket *b, int idx)
             engineSetScreenColor(r, g, bl, 128);
         }
         ((NetPartnerSync *)partners)[idx].f44D7 = 1;
+    }
+}
+
+// --- showCoords (main/debugRecall). Moved here: naming CloudGiant::setState in creature.h changed the text it compiles after.
+struct CoordCreature {          // Creature
+    char pad00[0x10];
+    Point3 pos;                 // 0x10
+};
+struct MegatileRoot;
+struct _worldHeader {
+    char pad00[0x70];
+    MegatileRoot *megatiled;    // 0x70: non-zero for a world built from megatiles
+};
+extern MovePad pad[4];
+extern _worldHeader *world;
+extern int nmPlayers;
+extern int validLocalPlayer;
+extern const char D_00463DE8[];     // "x:%d y:%d -- Mega %d, %d"
+extern const char D_00463E08[];     // "x:%d y:%d"
+extern const char D_00463E18[];     // "Build: %s,  %s\n"
+extern const char D_00463E28[];     // "Dec 30 2003"
+extern const char D_00463E38[];     // "18:58:39"
+extern const char D_00463E48[];     // "Megatile seed %08x:%d\n"
+Point3 getMegatileOriginalPosition(Point3 at);
+void fontPrintCentered(int x, int y, char *text, int color);
+
+// A float rounded to the nearest integer, halves away from zero.
+inline int roundToInt(float f)
+{
+    return (int)(f >= 0.0f ? f + 0.5f : f - 0.5f);
+}
+
+// The debug overlay: where the local player stands (and which megatile that is), and the build date.
+void showCoords(void)
+{
+    if (validLocalPlayer < 0 || validLocalPlayer >= nmPlayers)
+        return;
+    char buf[256];
+    CoordCreature *c = (CoordCreature *)player[validLocalPlayer].creature;
+    if (!c)
+        return;
+    Point3 pos = c->pos;
+    if (pad[1].buttons & 2)     // the word at pad+0x60: bit 1 = the coordinate display is off
+        return;
+    fontStart(smallFont, 7, 0x80404040, -1);
+    if (world->megatiled) {
+        Point3 mega = getMegatileOriginalPosition(pos);
+        sprintf(buf, D_00463DE8, roundToInt(pos.x), roundToInt(pos.y), roundToInt(mega.x), roundToInt(mega.y));
+    } else {
+        sprintf(buf, D_00463E08, roundToInt(pos.x), roundToInt(pos.y));
+    }
+    fontPrintCentered(0x140, 10, buf, 10000);
+    sprintf(buf, D_00463E18, D_00463E28, D_00463E38);
+    fontPrintCentered(0x140, 0x1A, buf, 10000);
+    if (world->megatiled) {
+        sprintf(buf, D_00463E48, megatileSeed, megatileRot);
+        fontPrintCentered(0x140, 0x28, buf, 10000);
+    }
+    fontEnd();
+}
+
+// --- Player::playerPlayRandomIdle (main/Player). Moved here: naming CloudGiant::setState in creature.h changed the text it
+// compiles after (the declaration's parameter name decides whether it or Player::msg_hurt matches).
+struct AnimationHeader;
+struct IdleResourceMap {
+    int id;                     // the lump's name
+    void *anim;
+};
+struct IdleCreature {           // Creature
+    char pad00[0x24];
+    IdleResourceMap *resources; // 0x24
+};
+extern unsigned int syncRandState;
+extern const float D_00480524;
+extern const float D_00480528;
+extern const char D_00464B48[];         // "dhs_idled.anm"
+extern const char D_00464B58[];         // "dha_idled.anm"
+extern const char D_00464B68[];         // "l_idled.anm"
+extern const char D_00464B78[];         // "b_idled.anm"
+extern const char D_004662C8[];         // "nw_idled.anm"
+extern const char D_00464B88[];         // "dw_idled.anm"
+extern const char D_00464B98[];         // "ohw_idled.anm"
+void *lumpFindResource(char *lump, char *name);
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+
+// Moving the stick during an idle animation ends it and gives the extra slots their blend weights back; otherwise, with all
+// four animation slots in use, now and then (226 in 65536 frames) starts an idle animation of the weapon style. As retail
+// tests it, that also happens while the player moves, as long as no idle animation is playing.
+void Player::playerPlayRandomIdle()
+{
+    MovePad *p = &pad[slot];
+
+    if (D_00480524 < sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) && idling) {
+        idling = 0;
+        for (int i = 4; i <= animation.count - 1; i++) {
+            animation.slots[i].f10 = 1.0f;
+            animation.slots[i].f14 = D_00480528;
+        }
+    } else if (animation.count == 4) {
+        if (syncRand() % 0x10000 < 0xE2 && !idling) {
+            int set = player[slot].animSet;
+            if (set == 1)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B48),
+                                    0.5f, 1);
+            else if (set == 2)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B58),
+                                    0.5f, 1);
+            else if (set == 3)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B68),
+                                    0.5f, 1);
+            else if (set == 4)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B78),
+                                    0.5f, 1);
+            else if (set == 5)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_004662C8),
+                                    0.5f, 1);
+            else if (set == 7)
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B88),
+                                    0.5f, 1);
+            else
+                animAddTransitionTo(&animation,
+                                    (AnimationHeader *)lumpFindResource(
+                                        (char *)((IdleCreature *)player[slot].creature)->resources->id, (char *)D_00464B98),
+                                    0.5f, 1);
+            idling = 1;
+        }
     }
 }

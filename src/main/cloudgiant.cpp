@@ -65,6 +65,109 @@ void CloudGiant::msg_hurt(float damage, GameObject *from, int kind)
         bossMeterCurrent = (int)hitPoints;
 }
 
+extern int bossMeterMax;
+void soundStopSound(int id);
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
+                               Point3 *dir, float scale);
+
+// The giant's states: 0 idle, 1 and 3 walk about (3 shows the boss meter while it fights), 5 a transition, 6 and 8 and 14..18
+// one-shots, 13 a transition and a one-shot with a new timer, 10 dying (drops treasure and loses its cloud, which falls as a prop).
+void CloudGiant::setState(int newState)
+{
+    soundStopSound(sound);
+    sound = -1;
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 120);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 120 + 300);
+        if (angry)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (state != 3 && state != 6 && state != 14 && state != 15) {
+            if (angry)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.1f, 0x803);
+            animGlobalSync(&animation);
+        }
+        if (phase) {
+            strcpy(bossMeterName, "CloudGiantKing");
+            bossMeterMax = (int)maxHitPoints;
+            bossMeterCurrent = (int)hitPoints;
+        }
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[12 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 17:
+        animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 18:
+        animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 8);
+        f100 = (GameObject *)(eRand() % 20);
+        f3C4 = 0;
+        f3C8 = stunStart + 240;
+        break;
+    case 14:
+        animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 16:
+        animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 15:
+        if (angry)
+            animAddOneShot(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0.1f, 0x808);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 8:
+        animAddOneShot(&animation, (AnimationHeader *)resources[14 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10 + (eRand() & 1)].anim, 0.3f, 6);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 2.4f, 0.6f, 4.0f, 0.75f, 0);
+        angry = 0;
+        f518 = 0;
+        if (!(flags & 2)) {
+            flags &= ~1;
+            if (showCloud) {
+                Point3 attach = pos;
+                Point3 dir;
+                modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4000, &animation, 0, &attach, &dir,
+                                          1.0f);
+                new (blockAlloc(sizeof(PhProp))) PhProp(attach, (char *)resources[0].id, (char *)resources[24].id,
+                                                        (char *)resources[25].id, 1, 0x4001, 0, speedScale);
+                showCloud = 0;
+            }
+        }
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+
 extern int nmPlayersAlive;
 extern int playersAlive[4];
 int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);

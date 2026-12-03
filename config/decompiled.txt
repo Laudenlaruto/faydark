@@ -707,6 +707,7 @@ msg_draw__10CloudGiant                        src/main/cloudgiant.cpp
 msg_load__10CloudGiantPc                      src/main/cloudgiant.cpp
 msg_hurt__10CloudGiantfP10GameObjecti         src/main/cloudgiant.cpp
 msg_trigger__10CloudGianti                    src/main/cloudgiant.cpp
+setState__10CloudGianti                       src/main/cloudgiant.cpp
 msg_save__5DemonPc                            src/main/demon.cpp
 msg_draw__5Demon                              src/main/demon.cpp
 msg_load__5DemonPc                            src/main/demon.cpp
@@ -1363,7 +1364,7 @@ textureInitTexture__FP8_texture src/main/cacheclear.cpp
 killExpendableFunc__FP10GameObject src/main/debugrecall.cpp
 cleanUpFunc1__FP10GameObject src/main/debugrecall.cpp
 cleanUpFunc2__FP10GameObject src/main/debugrecall.cpp
-showCoords__Fv src/main/debugrecall.cpp
+showCoords__Fv src/main/isolated.cpp
 debugClearStartMenu__Fv src/main/debugrecall.cpp
 newLevel__FPc src/main/debugrecall.cpp
 colorLevelNames__FP4Menu src/main/debugrecall.cpp
@@ -3835,7 +3836,7 @@ playerRegenerateEnergy__6Player               src/main/player.cpp
 cutRunFrame__Fb                               src/main/findcutdialog.cpp
 cutStartScene__FP9_cutscenePc                 src/main/findcutdialog.cpp
 shopRunMouseLogic__FiiP12screenStructi        src/main/isolated.cpp
-playerPlayRandomIdle__6Player                 src/main/player.cpp
+playerPlayRandomIdle__6Player                 src/main/isolated.cpp
 playerDrawWeaponEffects__6Playerf             src/main/isolated.cpp
 removeAllQuestsFromLog__Fv                    src/main/displayquestinfo.cpp
 addQuestToLog__FPcT0                          src/main/displayquestinfo.cpp

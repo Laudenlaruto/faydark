@@ -8,7 +8,7 @@
 partial main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
 partial main/item                                39   33488
 partial   main/Creature                             86   47032
-partial main/GameObject                         169  137952
+wip     main/GameObject                       169  137952
 partial main/Light                              36   10008
 partial main/GameObject_2                         55   21656
 partial main/blockAllocInit                      26    3040
@@ -40,9 +40,9 @@ partial main/hudMsgCallback                    51   25552
 partial main/runFrontEnd                          13   10664
 partial main/drawCharacterCallBack              50   26776
 partial main/Trigger                             10    2136
-partial main/playSoundForDlg             21    7824
+wip     main/playSoundForDlg           21    7824
 partial main/scriptGetGameState                   14    1736
-partial main/GutChunk                             91   76456
+wip     main/GutChunk                           91   76456
 wip   main/CloudGiant                            12   12432
 partial main/Demon                               9    6432
 wip   main/LavaMonster                          14   11952
