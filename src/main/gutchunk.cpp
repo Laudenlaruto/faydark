@@ -1448,6 +1448,70 @@ static inline void setAttribute(item::description *d, int type, int amount, int 
     }
 }
 
+extern ParticleDef snowParticle2;
+
+#ifdef NONMATCHING
+// Draft, 158/279 aligned, 0x450 vs 0x464: retail walks p, v and pos through pointer copies (s3..s5, three more saved registers,
+// frame 224 vs ours 208) and orders the two locals dir (0x30) / at (0x20) the other way; the unused normalised `dir` is kept
+// because retail computes it. Constants: 12.129 = D_004806E0, 0.05 = D_004806E4.
+// Flies on for f6C frames; when it hits something (bit 3: a StaticFire with the sprite's strength, bit 4: a burst of 128 snow
+// particles thrown back off the surface) it goes out (bit 1) or when its time or its flight is over (bit 0).
+void DummyDamager::msg_run()
+{
+    if ((short)--f6C > 0) {
+        int hit = move(f54);
+        if (!hit)
+            return;
+        if (hit == 1) {
+            if (f60 & 8) {
+                Point3 dir(f54.x, f54.y, f54.z);
+                float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+                dir.x *= inv;
+                dir.y *= inv;
+                dir.z *= inv;
+                Point3 at(pos.x, pos.y, pos.z);
+                float life = ((int)eRand() * 0.0000152587890625f * 6.0f + 2.0f) * 60.0f;
+                new (blockAlloc(sizeof(StaticFire))) StaticFire(at, life, (int)life, 0.5f);
+            }
+            if (f60 & 0x10) {
+                Point3 p, v;
+                Point3 *pp = &p;
+                Point3 *pv = &v;
+                Point3 *at = &pos;
+                for (int i = 0; i < 128; i++) {
+                    do {
+                        p.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                        p.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                        p.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                    } while (p.x * p.x + p.y * p.y + p.z * p.z > 1.0f);
+                    pp->x *= 10.0f;
+                    p.y *= 10.0f;
+                    p.z *= 10.0f;
+                    pp->x += at->x;
+                    p.y += at->y;
+                    p.z += at->z;
+                    do {
+                        v.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                        v.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                        v.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+                    pv->x = pv->x * 12.129f - f54.x * 0.05f;
+                    v.y = v.y * 12.129f - f54.y * 0.05f;
+                    v.z = (v.z * 12.129f + 10.0f) - f54.z * 0.05f;
+                    P_AddParticle(&snowParticle2, &p, &v, 0.0f);
+                }
+            }
+            if (f60 & 2)
+                delete this;
+            else if (f60 & 1)
+                delete this;
+        } else if (f60 & 1)
+            delete this;
+    } else
+        delete this;
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft, 85/117 aligned, 0x1e8 vs 0x1e4: the logic, the description's constructor (inline) and the call are right; retail's two
 // attribute loops walk two pointers (&attr[n] and &attr[n].v2, `sh t1,0(a0); sh a3,-2(a0); sh a3,-4(a0)`) with the counter, ours

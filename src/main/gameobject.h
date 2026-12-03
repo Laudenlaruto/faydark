@@ -893,10 +893,11 @@ public:
     Light light;           // 0x80
     char text[1000];       // 0xBC
     int f4A4;
+    StaticFire(Point3 at, float life, int n, float scale);
     GameObject *clone();
 };
 
-class Root : public Projectile {
+class Root: public Projectile {
 public:
     int f54;
     int f58;
@@ -944,6 +945,7 @@ public:
     int f70;
     DummyDamager(Point3 pos, Point3 vel, int a, int radius, int flags, float f, int c, Creature *owner, short s);
     GameObject *clone();
+    void msg_run();
     void msg_collision(GameObject *other);
 };
 
