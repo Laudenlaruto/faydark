@@ -98,28 +98,29 @@ int sceSifSyncIop(void)
 
 #ifdef NONMATCHING
 /* 60 of 65 aligned: retail measures the name as p - (img - 11) with img - 11 computed before the loop. */
-int sceSifRebootIop(const char *img)
-{
-    char buf[80];
-    const char *s = D_0047B8F0;
-    const char *p;
-    char *d;
-    u_int n;
+#endif
 
-    for (p = img; *p != 0; p++)
+// Matched by the permuter farm (8 changed lines from the draft).
+int sceSifRebootIop(const char * img) {
+    char buf[80];
+    const char * s = D_0047B8F0;
+    const char * p;
+    char * d;
+    u_int n;
+    const char * new_var;
+    for (p = img; (* p) != 0; p++) {
         ;
-    if ((u_int)(p - (img - 11)) > 80) {
+    }
+    new_var = img - 11;
+    if (((u_int) (p - new_var)) > 80) {
         scePrintf(D_0047B900, img);
         return 0;
     }
     sceSifInitRpc(0);
     sceSifExitRpc();
     d = buf;
-    while (*s != 0)
-        *d++ = *s++;
-    while (*img != 0)
-        *d++ = *img++;
-    *d = 0;
+    while (* s != 0) * d++ = * s++;
+    while (* img != 0) * d++ = * img++;
+    * d = 0;
     return sceSifResetIop(buf, 0);
 }
-#endif
