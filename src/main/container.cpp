@@ -615,6 +615,42 @@ PointSourceSound::~PointSourceSound()
         soundStopSound(f60);
 }
 
+int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
+int soundPlaySound(_vagHeader *vag, Point3 *at, float pitch, float volume, float pan);
+void soundMakePersistant(int id);
+void soundChangeSequenceVolume(int id, float volume);
+void soundPan2D(int id, Point3 *at, float pan);
+
+// Starts its sound when the player comes in range and stops it when they leave; while it plays, follows the volume.
+void PointSourceSound::msg_run()
+{
+    int wasActive = f64;
+    f64 = objectActiveProcessing(this, f64, f58);
+    if (wasActive == 0) {
+        if (f64) {
+            if (f60 != -1)
+                soundStopSound(f60);
+            if (f4C)
+                f60 = soundPlaySequence(f4C, pos, f5C);
+            if (f50)
+                f60 = soundPlaySound((_vagHeader *)f50, 0, 1.0f, f5C, 0.0f);
+            soundMakePersistant(f60);
+        }
+    }
+    if (wasActive != 0) {
+        if (f64 == 0) {
+            if (f60 != -1)
+                soundStopSound(f60);
+        }
+    }
+    if (f60 != -1) {
+        if (f4C)
+            soundChangeSequenceVolume(f60, f5C);
+        if (f50)
+            soundPan2D(f60, &pos, 1.3f);
+    }
+}
+
 extern char D_004853F8[];       // "testLoc"
 void objectAddString(char *name, GameObject *obj);
 

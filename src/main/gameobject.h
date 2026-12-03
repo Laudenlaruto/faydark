@@ -670,9 +670,10 @@ public:
     int f58;
     float f5C;
     int f60;                    // 0x60: the sound's id, -1 while none plays
-    unsigned char f64;
+    signed char f64;
     PointSourceSound(Point3 pos, AnimationHeader *anim, void *data, int a, int b, float c);
     ~PointSourceSound();
+    void msg_run();
     GameObject *clone();
 };
 

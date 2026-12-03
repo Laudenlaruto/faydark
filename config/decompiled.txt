@@ -869,8 +869,8 @@ objectFindTagInt__FPPcPci                     src/main/isolated.cpp
 objectCreateByName__FPcG6Point3sPPc           src/main/gameobject.cpp
 objectCheckObject__FP10GameObject             src/main/gameobject.cpp
 objectIsOffGrid__FP10GameObject               src/main/gameobject.cpp
-objectUpdateInGrid__FP10GameObject            src/main/gameobject.cpp
-objectAddToGrid__FP10GameObject               src/main/gameobject.cpp
+objectUpdateInGrid__FP10GameObject            src/main/isolated.cpp
+objectAddToGrid__FP10GameObject               src/main/isolated.cpp
 objectCancelAllAlwaysDraw__Fv                 src/main/gameobject.cpp
 objectAddToDeleteList__FP10GameObject         src/main/gameobject.cpp
 objectAddToRunList__FP10GameObject            src/main/gameobject.cpp
@@ -4113,6 +4113,7 @@ _$_12TestLocation                                src/main/container.cpp
 __tf12TestLocation                               src/main/container.cpp
 __16PointSourceSoundG6Point3P15AnimationHeaderPviif src/main/container.cpp
 _$_16PointSourceSound                            src/main/container.cpp
+msg_run__16PointSourceSound                      src/main/container.cpp
 __tf16PointSourceSound                           src/main/container.cpp
 __tf14HateProjectile                             src/main/innoruuk.cpp
 msg_draw__14HateProjectile                       src/main/innoruuk.cpp

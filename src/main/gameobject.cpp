@@ -766,46 +766,6 @@ int objectIsOffGrid(GameObject *obj)
     return 0;
 }
 
-void objectUpdateInGrid(GameObject *obj)
-{
-    ListNode *n = obj->list08.first->partner;
-    n->prev->next = n->next;
-    if (n->next)
-        n->next->prev = n->prev;
-    int x = ((int)obj->pos.x + 0x3C00) >> 8;
-    int y = ((int)obj->pos.y + 0x3C00) >> 8;
-    ListHead *head;
-    if (x >= 0 && x < 120 && y >= 0 && y < 120) {
-        if (obj->flags & 0x800)
-            head = &ghostObjectGrid[y][x];
-        else
-            head = &objectGrid[y][x];
-    } else {
-        head = &offTheGrid_00486890;
-    }
-    n->next = head->first;
-    n->prev = (ListNode *)head;
-    head->first = n;
-    if (n->next)
-        n->next->prev = n;
-}
-
-void objectAddToGrid(GameObject *obj)
-{
-    int x = ((int)obj->pos.x + 0x3C00) >> 8;
-    int y = ((int)obj->pos.y + 0x3C00) >> 8;
-    ListHead *head;
-    if (!(obj->flags & 2) && x >= 0 && x < 120 && y >= 0 && y < 120) {
-        if (obj->flags & 0x800)
-            head = &ghostObjectGrid[y][x];
-        else
-            head = &objectGrid[y][x];
-    } else {
-        head = &offTheGrid_00486890;
-    }
-    listOnewayLink(head, &obj->list08, obj);
-}
-
 void objectAlwaysDraw(GameObject *obj)
 {
     listOnewayLink(&alwaysDrawList, (ListHead *)obj, obj);
