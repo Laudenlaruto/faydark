@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-03 (12:40 run): Gnome and main/Container
+- Gnome: 3 functions matched, ctor kept as a draft (94/118). Container: Lever ctor, TestLocation ctor/dtor/type_info and
+  PointSourceSound ctor/dtor/type_info/msg_run matched.
+- Drafts under NONMATCHING: PokeReflector::msg_poke (38/43), VehicleBodySphere ctor (26/31), CdEyeball::msg_draw (58/61),
+  Lever::msg_draw (57/59), Lever::msg_getPokeName (56/84), Switch::Switch (exact only with `inline` on the WorldPart ctor, which drops the out-of-line copy).
+- Lesson: fragile functions that break when their neighbours change go to src/main/isolated.cpp (netPlayerIsLocal, objectUpdateInGrid, objectAddToGrid).
+- Build still matches.
+
 ## 2026-12-03 (09:17 run): HateProjectile::msg_draw, initAnimation, runAnimation
 - Matched HateProjectile::msg_draw (main/Innoruuk), initAnimation and runAnimation (main/playSoundForDlg). 4111 functions, 25.548% of code bytes.
 - Lesson (also in matching-notes): a "loader image differs, atanhi shifted" failure with 0 differing bytes usually means a float literal
