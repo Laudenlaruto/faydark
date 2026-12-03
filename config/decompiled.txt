@@ -4109,3 +4109,5 @@ _$_4Trap                                         src/main/container.cpp
 __tf4Trap                                        src/main/container.cpp
 __tf14HateProjectile                             src/main/innoruuk.cpp
 msg_draw__14HateProjectile                       src/main/innoruuk.cpp
+runAnimation__Fv                                 src/main/playsoundfordlg.cpp
+initAnimation__Fv                                src/main/playsoundfordlg.cpp

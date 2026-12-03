@@ -446,3 +446,4 @@ section, one bullet each, subject in bold first.
   null-tested pointer through a raw cast before computing the ListHead pointer to get retail's register order.
 - **match.py columns**: the left column is retail.
 
+- **Float literal bits ("loader image differs ... bitoff is 3880 bytes shorter", 0 differing bytes)**: not a tooling bug: a literal whose truncated bits differ from retail's pool entry (e.g. 7.29167e-05f gives ...DA, retail ...DB; 0.03333333f gives ...87, retail ...88) makes place_data drop the pool. Read the `li.s` values in build/src/main/<unit>/<fn>.s against asm/data/main/lit4.lit4.s and respell (7.29167005e-05f, 0.03333333135f). Fixed initAnimation, runAnimation, HateProjectile::msg_draw.

@@ -696,7 +696,7 @@ segments:
       - [0x0D1B30, cpp, decomp/playsoundfordlg_394]  # decompiled, see config/decompiled.txt
       - [0x0D1C80, asm, main/dialogMsgCallback]  # 1 funcs
       - [0x0D2578, cpp, decomp/playsoundfordlg_395]  # decompiled, see config/decompiled.txt
-      - [0x0D26E8, asm, main/initAnimation]  # 5 funcs
+      - [0x0D2940, asm, main/runDialog]  # 3 funcs
       - [0x0D37A0, cpp, decomp/playsoundfordlg_396]  # decompiled, see config/decompiled.txt
       - [0x0D3808, cpp, decomp/stubs8_397]  # decompiled, see config/decompiled.txt
       - [0x0D3830, cpp, decomp/playsoundfordlg_398]  # decompiled, see config/decompiled.txt
