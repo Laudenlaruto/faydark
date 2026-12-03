@@ -155,6 +155,7 @@ public:
     char pad418[0x420 - 0x418];
     GameObject *clone();
     int msg_save(char *buf);
+    int msg_load(char *buf);
     void msg_draw();
     _texture *getTexture();
 };

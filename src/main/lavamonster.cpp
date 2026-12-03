@@ -1,6 +1,7 @@
 // Unit main/LavaMonster.
 #include "monsters.h"
 #include "lavamonster.h"
+#include "player.h"
 
 void modelSetShadowScale(float scale);
 void lightSetColorScale(float r, float g, float b);
@@ -33,6 +34,54 @@ void LavaBomb::msg_draw()
     matRot(&mat, 0, f1C4);
     modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 3, pos, &mat, 0, -1, 0, 0);
 }
+
+#ifdef NONMATCHING
+// Draft, same size (0x15C vs 0x160 with the frame), registers and constants line up (0x15 in s3, &attack in s4) but the retail
+// attribute search walks two pointers (&type and &v2, strength-reduced) with the counter bumped in the delay slot; ours walks one.
+// Indexed or pointer forms of setAttribute (the copy in item.cpp) did not change it.
+// The skill objects as this file uses them: the power of a skill at a rank is the virtual at 0x60 of the vtable.
+struct SkillPower : SkillHead {
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual void vfn10();
+    virtual int getPower(int rank, int difficulty);
+};
+
+// Sets attribute `type` of `d` to the three values, in the first slot that is free or already has that type.
+static inline void setAttribute(item::description *d, int type, int v0, int v1, int v2)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        item::attribute *a = &d->attributes[i];
+        if (a->type == -1 || a->type == type) {
+            a->type = type;
+            a->v2 = v2;
+            a->value = v0;
+            a->v1 = v1;
+            break;
+        }
+    }
+}
+
+// Reads the flag that gives its attacks attribute 0x15, with a power scaled by the difficulty and some random spread.
+int LavaMonster::msg_load(char *buf)
+{
+    char *start = buf;
+    item::description *d = &attack;
+    buf += Creature::msg_load(buf);
+    buf += 4;
+    int flag = *(int *)(buf - 4);
+    for (int i = 3; i >= 0; i--)
+        d->attributes[i].type = -1;
+    if (flag) {
+        int base = ((SkillPower *)skills[13])->getPower(0, (int)worldDifficulty);
+        float range = (float)base * 0.2f;
+        setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+    }
+    return buf - start;
+}
+#endif
 
 // Writes whether its attacks carry attribute 0x15 after the creature's own state.
 int LavaMonster::msg_save(char *buf)
