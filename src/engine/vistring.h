@@ -19,6 +19,24 @@ public:
     int Clear();
     int Allocate();
     int Deallocate();
+
+    static void vsnprintf(char *dst, int n, const char *fmt, void *args);
+    static void vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt, void *args);
+    static void strlwr(char *s);
+    static void strupr(char *s);
+    static void strlwr16(unsigned short *s);
+    static void strupr16(unsigned short *s);
+    static int strcasecmp(const char *a, const char *b);
+    static int strcasecmp16(const unsigned short *a, const unsigned short *b);
+    static int strncasecmp(const char *a, const char *b, int n);
+    static int strlen16(const unsigned short *s);
+    static char char16to8(unsigned short c);
+    static unsigned short *strdup16(const unsigned short *s);
+    static char *strcpy8(char *dst, unsigned int n, const char *src);
+    static unsigned short *strcpy16(unsigned short *dst, unsigned int n, const unsigned short *src);
+    static unsigned short *strncpy16(unsigned short *dst, unsigned int n, const unsigned short *src, int count);
 };
+
+int StringIncludes(const char *s, char c);
 
 #endif

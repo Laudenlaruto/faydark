@@ -5,7 +5,15 @@ extern "C" {
 unsigned int strlen(const char *);
 char *strcpy(char *, const char *);
 char *strncpy(char *, const char *, unsigned int);
+void *__wrap_malloc(unsigned int);
+void *memcpy(void *, const void *, unsigned int);
+char *strlwr(char *);
+char *strupr(char *);
+int strcasecmp(const char *, const char *);
+int strncasecmp(const char *, const char *, int);
 }
+
+template <class T> void VI_vsnprintf(T *dst, int n, const T *fmt, void *args);
 
 VIString::VIString()
 {
@@ -112,4 +120,138 @@ int VIString::Deallocate()
         buf = 0;
     }
     return 0;
+}
+
+void VIString::vsnprintf(char *dst, int n, const char *fmt, void *args)
+{
+    VI_vsnprintf(dst, n, fmt, args);
+}
+
+void VIString::vsnprintf16(unsigned short *dst, int n, const unsigned short *fmt, void *args)
+{
+    VI_vsnprintf(dst, n, fmt, args);
+}
+
+void VIString::strlwr(char *s)
+{
+    ::strlwr(s);
+}
+
+void VIString::strupr(char *s)
+{
+    ::strupr(s);
+}
+
+void VIString::strlwr16(unsigned short *s)
+{
+    for (; *s; s++) {
+        if ((unsigned short)(*s - 'A') < 26)
+            *s += 0x20;
+    }
+}
+
+void VIString::strupr16(unsigned short *s)
+{
+    for (; *s; s++) {
+        if ((unsigned short)(*s - 'a') < 26)
+            *s -= 0x20;
+    }
+}
+
+int VIString::strcasecmp(const char *a, const char *b)
+{
+    return ::strcasecmp(a, b);
+}
+
+int VIString::strcasecmp16(const unsigned short *a, const unsigned short *b)
+{
+    int r = 0;
+    while (*a || *b) {
+        unsigned short c1 = *a++;
+        unsigned short c2 = *b++;
+        if ((unsigned short)(c1 - 'A') < 26)
+            c1 += 0x20;
+        if ((unsigned short)(c2 - 'A') < 26)
+            c2 += 0x20;
+        if (c2 < c1) {
+            r = 1;
+            break;
+        }
+        if (c1 < c2) {
+            r = -1;
+            break;
+        }
+    }
+    return r;
+}
+
+int VIString::strncasecmp(const char *a, const char *b, int n)
+{
+    return ::strncasecmp(a, b, n);
+}
+
+int VIString::strlen16(const unsigned short *s)
+{
+    int n = 0;
+    while (*s) {
+        s++;
+        n++;
+    }
+    return n;
+}
+
+#ifdef NONMATCHING
+// 34/35 identical; the length loop branch is bnezl here, bnez in retail.
+unsigned short *VIString::strdup16(const unsigned short *s)
+{
+    int n;
+    for (n = 0; s[n]; n++)
+        ;
+    unsigned int size = n * 2 + 2;
+    unsigned short *p = (unsigned short *)__wrap_malloc(size);
+    if (p)
+        memcpy(p, s, size);
+    return p;
+}
+#endif
+
+char *VIString::strcpy8(char *dst, unsigned int n, const char *src)
+{
+    char *ret = dst;
+    while (*src && (unsigned int)(dst - ret + 1) < n)
+        *dst++ = *src++;
+    *dst = 0;
+    return ret;
+}
+
+unsigned short *VIString::strcpy16(unsigned short *dst, unsigned int n, const unsigned short *src)
+{
+    unsigned short *ret = dst;
+    while (*src && (unsigned int)(dst - ret + 1) * 2 < n)
+        *dst++ = *src++;
+    *dst = 0;
+    return ret;
+}
+
+unsigned short *VIString::strncpy16(unsigned short *dst, unsigned int n, const unsigned short *src, int count)
+{
+    unsigned short *ret = dst;
+    while (*src && (unsigned int)(dst - ret + 1) * 2 < n && count > 0) {
+        *dst++ = *src++;
+        count--;
+    }
+    *dst = 0;
+    return ret;
+}
+
+int StringIncludes(const char *s, char c)
+{
+    int found = 0;
+    while (*s) {
+        if (*s++ == c) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }

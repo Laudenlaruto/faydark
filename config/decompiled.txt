@@ -4181,3 +4181,17 @@ Init__8VIStringRC8VIString                      src/engine/vistring.cpp
 Clear__8VIString                                src/engine/vistring.cpp
 Allocate__8VIString                             src/engine/vistring.cpp
 Deallocate__8VIString                           src/engine/vistring.cpp
+vsnprintf__8VIStringPciPCcPv                    src/engine/vistring.cpp
+vsnprintf16__8VIStringPUsiPCUsPv                src/engine/vistring.cpp
+strlwr__8VIStringPc                             src/engine/vistring.cpp
+strupr__8VIStringPc                             src/engine/vistring.cpp
+strlwr16__8VIStringPUs                          src/engine/vistring.cpp
+strupr16__8VIStringPUs                          src/engine/vistring.cpp
+strcasecmp__8VIStringPCcT1                      src/engine/vistring.cpp
+strcasecmp16__8VIStringPCUsT1                   src/engine/vistring.cpp
+strncasecmp__8VIStringPCcT1i                    src/engine/vistring.cpp
+strlen16__8VIStringPCUs                         src/engine/vistring.cpp
+strcpy8__8VIStringPcUiPCc                       src/engine/vistring.cpp
+strcpy16__8VIStringPUsUiPCUs                    src/engine/vistring.cpp
+strncpy16__8VIStringPUsUiPCUsi                  src/engine/vistring.cpp
+StringIncludes__FPCcc                           src/engine/vistring.cpp
