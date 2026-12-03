@@ -1904,3 +1904,76 @@ void coneOfCold(Point3 pos, int angle, Creature *owner)
         new DummyDamager(at, dir, 30, 4, 0x12, 5.0f, 0x80C040, owner, 1);
 }
 #endif
+
+extern ParticleDef BurningHandsParticle1;
+extern ParticleDef LineParticle1;
+
+// Burning hands: three fans of fire particles that wobble around `angle`, a line of sparks straight ahead, and every 8th
+// frame an invisible damager.
+// NONMATCHING draft, 148/448 aligned, size 0x5b8 vs 0x700: retail inlines the unit-sphere random into the loops with different scheduling, and builds the
+// DummyDamager's fields inline after the Projectile constructor.
+#ifdef NONMATCHING
+void burningHands(Point3 pos, int angle, Creature *owner)
+{
+    Point3 at, vel, spawn, dir;
+    for (int n = 0; n < 3; n++) {
+        int t = (frameNm << 11) + n * 0x4F14;
+        float a = (float)(angle - 0x762 + n * 0x762);
+        float dx = icos((int)(a + isin(t) * 678.0f)) * 61.32f;
+        float dy = isin((int)(a + icos(t) * 678.0f)) * 61.32f;
+        for (int i = 0; i < 5; i++) {
+            do {
+                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+            at.x *= 1.12f;
+            at.y *= 1.12f;
+            at.z *= 1.12f;
+            at.x += pos.x;
+            at.y += pos.y;
+            at.z += pos.z;
+            do {
+                vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+            vel.x *= 2.655f;
+            vel.z *= 2.655f;
+            vel.y = vel.y * 2.655f + dy;
+            vel.x += dx;
+            P_AddParticle(&BurningHandsParticle1, &at, &vel, 0.0f);
+        }
+    }
+    float dx = icos(angle) * 61.32f;
+    float dy = isin(angle) * 61.32f;
+    for (int i = 0; i < 5; i++) {
+        do {
+            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
+        at.x *= 1.12f;
+        at.y *= 1.12f;
+        at.z *= 1.12f;
+        at.x += pos.x;
+        at.y += pos.y;
+        at.z += pos.z;
+        do {
+            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+        vel.x *= 20.689f;
+        vel.z *= 20.689f;
+        vel.x += dx;
+        vel.y = vel.y * 20.689f + dy;
+        P_AddParticle(&LineParticle1, &at, &vel, 0.0f);
+    }
+    dir.x = vel.x * 4.0f;
+    dir.y = vel.y * 4.0f;
+    dir.z = vel.z * 4.0f;
+    if ((frameNm & 7) == 0)
+        new DummyDamager(at, dir, 30, 4, 10, 1.067f, 0x80C040, owner, 1);
+}
+#endif
