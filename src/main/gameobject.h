@@ -538,6 +538,7 @@ public:
     unsigned char f58;
     DoorSwing(Point3 pos, char **tags);
     GameObject *clone();
+    int msg_load(char *buf);
     int msg_getPokeName(unsigned short *buf, int who);
 };
 

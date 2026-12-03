@@ -234,6 +234,33 @@ int RollDoor::msg_load(char *buf)
     return buf - start;
 }
 
+// Loads its swing speed, its direction and its angle; one that is swinging rejoins the run list and drops the ready flag.
+int DoorSwing::msg_load(char *buf)
+{
+    char *start = buf;
+    int a = *(short *)((buf += 2) - 2);
+    f50 = a;
+    int b = *(short *)((buf += 2) - 2);
+    f58 = b;
+    float c = *(float *)((buf += 4) - 4);
+    f54 = c;
+    if (a) {
+        flags &= 0xFFEFFFFF;
+        worldSetDoorCollision(world, f4C, 0);
+        flags |= 1;
+        objectAddToRunList(this);
+    }
+    unsigned char u = f58;
+    float zero = 0.0f;
+    Point3 p;
+    p.x = zero;
+    p.y = zero;
+    p.z = zero;
+    int dir = (signed char)u;
+    worldMoveDoor(world, f4C, p, (short)(f50 * dir));
+    return buf - start;
+}
+
 extern char D_00485380[];     // "fx.lmp"
 extern char D_00470610[];     // "door_stn_open.anm"
 
