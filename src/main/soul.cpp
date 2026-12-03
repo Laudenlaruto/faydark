@@ -72,6 +72,40 @@ void Soul::msg_draw()
     }
 }
 
+extern ParticleDef soulParticle;
+
+// Only a Demon hurts it; every hit sprays up to 6 particles from random points of its model.
+// NONMATCHING: 48/166 identical, same size. Retail keeps vel.z as a store/load/multiply and only uses $f20-$f22;
+// ours folds the zero into a constant register ($f22/$f23) and shifts the register allocation.
+#ifdef NONMATCHING
+void Soul::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (typeid(*from) == typeid(Demon)) {
+        Creature::msg_hurt(damage, from, kind);
+        int count = modelGetNmShadowPoints(getModel());
+        for (int i = 0; count && i < 6; i++) {
+            Point3 p;
+            float f;
+            modelGetShadowPos(getModel(), &animation, pos, heading - 0x4000, (int)eRand() % count, &p, &f, 0,
+                              speedScale);
+            Point3 vel;
+            Point3 r;
+            do {
+                r.x = (float)(int)eRand() / 65536.0f * 2.0f - 1.0f;
+                r.y = (float)(int)eRand() / 65536.0f * 2.0f - 1.0f;
+                r.z = (float)(int)eRand() / 65536.0f * 2.0f - 1.0f;
+            } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
+            vel = r;
+            vel.z = 0.0f;
+            vel.x = vel.x * 15.0f;
+            vel.y = vel.y * 15.0f;
+            vel.z = vel.z * 15.0f;
+            P_AddParticle(&soulParticle, &p, &vel, 0.0f);
+        }
+    }
+}
+#endif
+
 // On trigger 0 it goes to state 10 with its processing flag cleared for the change.
 void Soul::msg_trigger(int id)
 {
