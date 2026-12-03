@@ -55,6 +55,7 @@ public:
     virtual void setState(int s);       // 0x90
     void msg_poke(int who);
     void msg_trigger(int id);
+    void msg_hurt(float damage, GameObject *from, int kind);
     int msg_save(char *buf);
     int msg_load(char *buf);
 };
@@ -65,13 +66,14 @@ public:
     int fC8;                    // 0xC8
     char padCC[0xD8 - 0xCC];
     int fD8;                    // 0xD8
-    unsigned short fDC;         // 0xDC
+    short fDC;                  // 0xDC
     char padDE[0xE4 - 0xDE];
     unsigned char bE4;          // 0xE4
     unsigned char bE5;          // 0xE5
     char padE6[0xF8 - 0xE6];
     void msg_run();
     int msg_save(char *buf);
+    int msg_getPokeName(unsigned short *buf, int n);
 };
 
 // Chest with a light/particle effect.
@@ -94,6 +96,8 @@ public:
     void msg_run();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_hurt(float damage, GameObject *from, int kind);
+    void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int n);
 };
 

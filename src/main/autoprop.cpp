@@ -19,6 +19,11 @@ extern char D_00470EE8[];  // "cs_wallcrumble.anm"
 extern char D_00470F78[];  // "fayactuator"
 extern char D_00470F88[];  // "fayswitc.lmp"
 extern char D_00470F98[];  // "fayacthack.anm"
+extern char D_00470D68[];  // "OpenChest"
+extern char D_00470D78[];  // "PickUpGold"
+extern char D_00485508[];  // "fx.lmp"
+extern char D_00470F00[];  // "spel_he_repulse.anm"
+extern char D_00470F18[];  // "hit_chnmail_bludg_hvy.anm"
 
 int AutoProp::msg_save(char *buf)
 {
@@ -57,6 +62,58 @@ void AutoProp::msg_trigger(int id)
         if (strcasecmp(modelName, D_00470F78) == 0)
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470F88, D_00470F98), this, 1.0f);
     }
+}
+
+// Hit: advances the state; the gothic trap crumbles its wall, anything else plays the repulse and hit sounds.
+void AutoProp::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (f120 && (f11C & 0xC)) {
+        advanceState();
+        if (strcasecmp(modelName, D_00470EC8) == 0) {
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00470ED8, D_00470EE8), this, 1.0f);
+            return;
+        }
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470F00), this, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470F18), this, 1.0f);
+    }
+}
+
+// A hit starts an unopened (not opening, not open) container that can be hit, running again to open.
+void AutoContainer::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (state != 1 && state != 4 && (contents & 1)) {
+        objectAddToRunList(this);
+        state = 1;
+        f130 = 0;
+    }
+}
+
+// A poked container starts opening if it was closed.
+void AutoContainer::msg_poke(int who)
+{
+    if (contents & 4) {
+        flags &= 0xFFEFFFFF;
+        if (state == 0) {
+            state = 3;
+            objectAddToRunList(this);
+            f130 = 0xB4;
+        }
+    }
+}
+
+// "Open chest", or the amount of gold when it holds some.
+int AutoChest::msg_getPokeName(unsigned short *buf, int n)
+{
+    if (fD8 == 0) {
+        ustrcpy(buf, textGetString(D_00470D68));
+        return 1;
+    }
+    if (fDC > 0) {
+        unsigned short text[200];
+        usprintf(text, textGetString(D_00470D78), fDC, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        ustrcpy(buf, text);
+    }
+    return 1;
 }
 
 int AutoChest::msg_save(char *buf)
