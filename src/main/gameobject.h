@@ -551,6 +551,7 @@ public:
     RollDoor(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_draw();
+    void msg_run();
     int msg_load(char *buf);
     void msg_poke(int who);
 };

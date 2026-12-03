@@ -275,6 +275,24 @@ void RollDoor::msg_poke(int who)
     }
 }
 
+extern const float D_00481594;
+
+// Runs: rolls up along its heading while speeding up, switches its collision off after 0x78 frames and stops after 0x96.
+void RollDoor::msg_run()
+{
+    if (f54 >= 0x79)
+        worldSetDoorCollision(world, f4C, 0);
+    if (f54++ >= 0x97) {
+        objectRemoveFromRunList(this);
+        flags |= 2;
+    } else {
+        pos.x -= icos(heading + 0x4000) * f50;
+        pos.y -= isin(heading + 0x4000) * f50;
+        f58 = (short)(f58 - f50 * 200.0f);
+        f50 += D_00481594;
+    }
+}
+
 extern char D_00485368[];     // "key"
 extern char D_004705D0[];     // "DoorLocked"
 void playerPlaySound(int who, int sound);
