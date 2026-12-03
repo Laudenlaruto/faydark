@@ -448,6 +448,34 @@ void MC_ChangePlayers(int pad, unsigned short *title, int nmPlayers, int launch,
     }
 }
 
+class map {
+public:
+    static int autoMapBitsSize;
+    static void writeMap(unsigned char *buf);
+};
+extern int bufferBytes;
+int objectGetSaveData(char *buf, int size);
+int floorGetSaveInfo(char *buf, int size);
+
+// Writes the level's save data into buf: the objects (sizes first), the floor info, then the automap.
+void saveLevelDataASync(char *buf, int size)
+{
+    int floorBytes;
+    char name[0x100];
+    gameGetFullLevelName(name);
+    size -= map::autoMapBitsSize;
+    size -= 0x18;
+    bufferBytes = objectGetSaveData(buf + 8, size);
+    memcpy(buf, &bufferBytes, 4);
+    buf += bufferBytes;
+    size -= bufferBytes;
+    floorBytes = floorGetSaveInfo(buf + 0x10, size + 8);
+    buf += 8;
+    memcpy(buf, &floorBytes, 4);
+    buf += floorBytes;
+    map::writeMap((unsigned char *)buf + 8);
+}
+
 extern char D_00474E70[];
 extern char D_00485B18[];
 extern char D_00485BA8[];
