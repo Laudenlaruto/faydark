@@ -857,3 +857,29 @@ void Timer::msg_run()
         objectRemoveFromRunList(this);
     }
 }
+
+extern char netNetworkMode;
+
+// A creature walking into it pushes it along, unless that creature's own push is already moving it faster.
+void Container::msg_collision(GameObject *other)
+{
+    struct CreatureView {
+        char pad00[0x471];
+        unsigned char f471;
+        char pad472[0x4AC - 0x472];
+        float f4AC;
+        float f4B0;
+    };
+    CreatureView *c = (CreatureView *)other;
+    if (netNetworkMode == 0 && (other->flags & 0x40) && !(f68 & 8) && c->f471 == 0) {
+        Point3 d(c->f4AC, c->f4B0, 0.0f);
+        float r = 1.0f / sqrtf(d.x * d.x + d.y * d.y);
+        d.x *= r;
+        d.y *= r;
+        if (f6C.x * d.x + f6C.y * d.y < 52.0f) {
+            f6C.x += c->f4AC * 0.52f;
+            f6C.y += c->f4B0 * 0.52f;
+        }
+        objectAddToRunList(this);
+    }
+}

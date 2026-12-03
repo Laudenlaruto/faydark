@@ -730,6 +730,7 @@ public:
     void msg_draw();
     void msg_poke(int who);
     void msg_hurt(float damage, GameObject *from, int kind);
+    void msg_collision(GameObject *other);
 };
 
 class Prop : public GameObject {

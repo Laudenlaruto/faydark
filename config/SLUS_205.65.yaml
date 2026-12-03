@@ -864,7 +864,7 @@ segments:
       - [0x116600, cpp, decomp/container_501]  # decompiled, see config/decompiled.txt
       - [0x116878, asm, main/Sparks]  # 5 funcs
       - [0x117860, cpp, decomp/container_502]  # decompiled, see config/decompiled.txt
-      - [0x117960, asm, main/Chest]  # 15 funcs
+      - [0x117A38, asm, main/Chest]  # 14 funcs
       - [0x11BCC0, cpp, decomp/container_503]  # decompiled, see config/decompiled.txt
       - [0x11BDB0, cpp, decomp/gameobject_504]  # decompiled, see config/decompiled.txt
       - [0x11BE40, cpp, decomp/stubs14_505]  # decompiled, see config/decompiled.txt
