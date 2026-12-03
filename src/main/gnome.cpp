@@ -86,3 +86,53 @@ void Gnome::msg_moveCollision(GameObject **others)
     }
     Creature::msg_moveCollision(others);
 }
+
+#ifdef NONMATCHING
+// 118/121 aligned, 0x1e4 vs 0x1dc: retail's state 1 reads `if (steer(..)) goto tail; if (f100 < stunStart) tail:` with the
+// setState(0) tails of states 1 and 3 each separate; `||` makes ours keep the result in s1, if/else gives two tails.
+// Each frame: state 0 starts wandering (1) when it has been idle long enough, 1 goes back to 0 once it reaches its target
+// or the timer is over, 3 and 5 and 9 leave their state when done, and 10 (dying) leaves the run list.
+void GnomeNavigator::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    creatureAdvanceAnimation(1.0f);
+    slideBack(1.0f);
+    vfn19b();
+    switch (state) {
+    case 0:
+        if (flags64 & 0xC00000) {
+            if ((int)f100 < stunStart)
+                setState(1);
+            else if (bFarFromHome())
+                setState(1);
+        }
+        break;
+    case 1:
+        if (steerAndRouteToPosition(wanderTarget))
+            setState(0);
+        else if ((int)f100 < stunStart)
+            setState(0);
+        break;
+    case 3:
+        if (!enemies.first)
+            setState(0);
+        break;
+    case 5:
+        if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 9:
+        if (stunEnd < stunStart)
+            setState(3);
+        break;
+    case 10:
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    }
+}
+#endif

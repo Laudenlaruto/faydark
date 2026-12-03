@@ -148,6 +148,11 @@ public:
     void initType();
 };
 
+class GnomeNavigator : public Creature {
+public:
+    void msg_run();
+};
+
 class LavaMonster : public Creature {
 public:
     int f3C0;                   // 0x3C0: draws its second model (the lava on its back) while set
