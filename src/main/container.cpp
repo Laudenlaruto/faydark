@@ -284,6 +284,31 @@ void Container::msg_poke(int who)
     }
 }
 
+int sprintf(char *, const char *, ...);
+extern char D_00470800[];     // "game_leverpull%d.anm"
+extern char D_00485360[];     // "disable"
+extern char D_00470590[];     // "OpenDoor"
+
+// Poked: drops the ready flag, plays one of its two pull sounds and starts swinging.
+void Lever::msg_poke(int who)
+{
+    char name[0x40];
+    flags &= 0xFFEFFFFF;
+    sprintf(name, D_00470800, (eRand() & 1) + 1);
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+    objectAddToRunList(this);
+    active = 1;
+}
+
+// Names the poke "OpenDoor" unless the door is disabled.
+int DoorSwing::msg_getPokeName(unsigned short *buf, int who)
+{
+    if (findTagInt(D_00485360, 0))
+        return 0;
+    ustrcpy(buf, textGetString(D_00470590));
+    return 1;
+}
+
 // Draws the chest's model and texture with a shadow, animated while its animation state has an animation.
 void Chest::msg_draw()
 {

@@ -853,7 +853,6 @@ segments:
       - [0x11BDB0, cpp, decomp/gameobject_494]  # decompiled, see config/decompiled.txt
       - [0x11BE40, cpp, decomp/stubs14_495]  # decompiled, see config/decompiled.txt
       - [0x11BE80, cpp, decomp/container_496]  # decompiled, see config/decompiled.txt
-      - [0x11BEF0, asm, main/DoorSwing]  # 1 funcs
       - [0x11BF50, cpp, decomp/stubs12_497]  # decompiled, see config/decompiled.txt
       - [0x11BF88, cpp, decomp/stubs4_498]  # decompiled, see config/decompiled.txt
       - [0x11BF90, cpp, decomp/savestubs_499]  # decompiled, see config/decompiled.txt
@@ -881,7 +880,7 @@ segments:
       - [0x11C870, asm, main/PokeReflector_2]  # 2 funcs
       - [0x11C9A0, cpp, decomp/savestubs_518]  # decompiled, see config/decompiled.txt
       - [0x11C9E0, cpp, decomp/container_519]  # decompiled, see config/decompiled.txt
-      - [0x11CA50, asm, main/Lever]  # 2 funcs
+      - [0x11CAD8, asm, main/Lever]  # 1 funcs
       - [0x11CBC8, cpp, decomp/stubs14_520]  # decompiled, see config/decompiled.txt
       - [0x11CC08, cpp, decomp/stubs4_521]  # decompiled, see config/decompiled.txt
       - [0x11CC10, asm, main/Timer]  # 1 funcs

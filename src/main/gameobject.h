@@ -74,6 +74,7 @@ public:
     GameObject *clone();
     void msg_run();
     int msg_load(char *buf);
+    void msg_poke(int who);
 };
 
 class WorldPart : public GameObject {
@@ -529,6 +530,7 @@ public:
     float f54;
     unsigned char f58;
     GameObject *clone();
+    int msg_getPokeName(unsigned short *buf, int who);
 };
 
 class RollDoor : public WorldPart {
