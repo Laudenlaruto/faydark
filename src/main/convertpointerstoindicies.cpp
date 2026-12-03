@@ -394,3 +394,40 @@ void asyncConfigure(void)
         gameBailFromGameLoop = 1;
     }
 }
+
+extern char D_00474E70[];
+extern char D_00485B18[];
+extern char D_00485BA8[];
+extern char D_00485BD8[];
+extern int MCA_Port;
+extern int MCA_Slot;
+extern "C" int scePadGetSlotMax(int port);
+char *getSlotName(int port, int slot, char *maxSlots);
+
+// The memory card title: the "MemcardPS2" text with the name of the current slot.
+unsigned short *memcardTitle(unsigned short *buf)
+{
+    unsigned short *fmt = textGetString(D_00474E70);
+    usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    return buf;
+}
+
+// The name of a card slot ("1", or "1A" with a multitap); -1 and -1 mean the current one, anything else unknown gives "".
+char *getSlotName(int port, int slot, char *maxSlots)
+{
+    static char name[8];
+    if (port == -1 && slot == port) {
+        port = MCA_Port;
+        slot = MCA_Slot;
+    }
+    if (port != -1 && slot != -1) {
+        int max = maxSlots ? maxSlots[port] : scePadGetSlotMax(port);
+        if (max >= 2)
+            sprintf(name, D_00485BD8, port + 1, slot + 'A');
+        else
+            sprintf(name, D_00485BA8, port + 1);
+    } else {
+        name[0] = D_00485B18[0];
+    }
+    return name;
+}
