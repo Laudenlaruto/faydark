@@ -395,6 +395,59 @@ void asyncConfigure(void)
     }
 }
 
+extern int actionCoolOff;
+extern char fullLaunchOK;
+extern char frontEndWasRunning;
+extern int ranBrowser;
+extern int flareDelta_00486CB4;
+extern int flareAlpha_00486CB0;
+extern char MC_SavingOrLoading;
+extern char MC_LastModeSuccessful;
+extern char MC_FrontEndImport;
+extern unsigned short *pcTitle;
+extern char pcNmPlayers;
+extern char pcLaunch;
+
+// Starts the load game browser for a pad; ignored while the cards are disabled or an action is cooling off.
+void MC_LoadGameBrowser(int pad, int fullLaunch)
+{
+    if (disableMC == 0 && actionCoolOff == 0) {
+        whichPad = pad;
+        pushPause();
+        frontEndWasRunning = *(unsigned char *)&frontEndRunning;    // the flag is a byte here, a word elsewhere
+        fullLaunchOK = fullLaunch;
+        ranConfig = 0;
+        ranBrowser = 0;
+        flareDelta_00486CB4 = 0;
+        flareAlpha_00486CB0 = 0;
+        MC_SavingOrLoading = 0;
+        MC_LastModeSuccessful = 0;
+        newMode(3, 0);
+    }
+}
+
+// Opens the player picker, unless the cards are disabled or busy (an async job running, or an error pending).
+void MC_ChangePlayers(int pad, unsigned short *title, int nmPlayers, int launch, int frontEndImport)
+{
+    int busy = 0;
+    if (disableMC == 0) {
+        busy = 1;
+        if (asyncMode == -1)
+            busy = errorCondition != 0;
+    }
+    if (!busy) {
+        whichPad = pad;
+        MC_FrontEndImport = frontEndImport;
+        pcTitle = title;
+        pcNmPlayers = nmPlayers;
+        pcLaunch = launch;
+        MC_LastModeSuccessful = 0;
+        stopCardQuery();
+        newMode(7, 0);
+        pushPause();
+    }
+}
+
 extern char D_00474E70[];
 extern char D_00485B18[];
 extern char D_00485BA8[];
