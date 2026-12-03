@@ -34,6 +34,37 @@ void deprerotate(PolysetHeader *ps)
     }
 }
 
+// Applies the polyset's rotation to its position: flips and swaps it as dirFlags says, or rotates it by yaw/pitch
+// (the cosine and sine, scaled by 32767) when it is not directional.
+void prerotate(PolysetHeader *ps)
+{
+    if (ps->lightFlags & 2)
+        return;
+    if (ps->lightFlags & 1) {
+        int flags = ps->dirFlags;
+        if (flags & 0x40000) {
+            int y = ps->y4;
+            int x = ps->x4;
+            ps->x4 = y;
+            ps->y4 = x;
+        }
+        if (flags & 0x10000)
+            ps->x4 = -ps->x4;
+        if (flags & 0x20000)
+            ps->y4 = -ps->y4;
+    } else {
+        int ix = ps->x4;
+        float x = ix;
+        float y = ps->y4;
+        float c = ps->yaw * 3.051850945e-05f;
+        float s = ps->pitch * 3.051850945e-05f;
+        float nx = x * c + y * s;
+        float ny = -ix * s + y * c;
+        ps->x4 = (int)floor(nx + 0.5f);
+        ps->y4 = (int)floor(ny + 0.5f);
+    }
+}
+
 // Moves the polyset by (x, y, z) quarter units: its position by 16 times that and its bounding box by 4 times.
 void translate(PolysetHeader *ps, int x, int y, int z)
 {
