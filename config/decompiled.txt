@@ -4350,3 +4350,5 @@ GetPositionAndYaw__7VehicleP6Point3T1Ps src/main/stubs13.cpp
 getEngineTorque__7Vehicle src/main/stubs13.cpp
 startGuessForce__7Vehicle src/main/stubs13.cpp
 stopGuessForce__7Vehicle src/main/stubs13.cpp
+changeOrientation__7VehicleG6Point3 src/main/stubs13.cpp
+rayHit__7VehicleP6Point3T1fT1 src/main/stubs13.cpp

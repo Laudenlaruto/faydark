@@ -1,6 +1,7 @@
 // Small member functions of monsters, props and vehicles (stand-in classes; layouts only as far as used).
 #include "creature.h"
 #include "math3d.h"
+#include "body.h"
 
 extern int frameNm;
 void soundStopSound(int id);
@@ -79,7 +80,9 @@ public:
     int passengerIds[4];        // 0x3C0
     int maxPassengers;          // 0x3D0
     int passengers;             // 0x3D4
-    char pad3D8[0x864 - 0x3D8];
+    char pad3D8[0x43C - 0x3D8];
+    Quat quat;                  // 0x43C
+    char pad44C[0x864 - 0x44C];
     int hasDriver;              // 0x864
 
     void AddNPCDriver(NPC *npc);
@@ -97,6 +100,8 @@ public:
     float getEngineTorque();
     void getNewRotAndPos(Point3 *a, Point3 *b, float t, int c, int d);
     void stopGuessForce();
+    void changeOrientation(Point3 p);
+    float rayHit(Point3 *pos, Point3 *unused, float scale, Point3 *out);
     int getClosestSeat(Point3 *p);
     void startGuessForce();
     void GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw);
@@ -121,7 +126,6 @@ struct Quad16 {
     Quad8 a, b;
 };
 
-struct Quat;
 void quatToMat(Matrix33 *m, Quat *q);
 extern const float D_0048227C;
 
@@ -136,6 +140,41 @@ void Vehicle::stopGuessForce()
     *(Point3 *)(o + 0x10) = *(Point3 *)(o + 0x26C);
     *(Quad16 *)(o + 0x43C) = *(Quad16 *)(o + 0x44C);
     quatToMat((Matrix33 *)(o + 0x45C), (Quat *)(o + 0x43C));
+}
+
+void Vehicle::changeOrientation(Point3 p)
+{
+    Quat half, out;
+    half.x = p.x * 0.5f;
+    half.y = p.y * 0.5f;
+    half.z = p.z * 0.5f;
+    half.w = 0.0f;
+    quatMul(&out, &quat, &half);
+    quat.x += out.x;
+    quat.y += out.y;
+    quat.z += out.z;
+    quat.w += out.w;
+    quatNormalize(&quat);
+    quatToMat((Matrix33 *)((char *)this + 0x45C), &quat);
+}
+
+extern _worldHeader *world;
+extern float D_00482284;
+float worldTestForbidden(_worldHeader *w, Point3 at, float radius);
+
+float Vehicle::rayHit(Point3 *pos, Point3 *unused, float scale, Point3 *out)
+{
+    float h = worldTestForbidden(world, *pos, 16.0f);
+    float r = D_00482284;
+    if (h != 1.0f) {
+        h = worldFindHeight(world, *pos, 16.0f);
+        h = pos->z - h;
+        out->z = 1.0f;
+        out->y = 0;
+        out->x = 0;
+        return h / scale;
+    }
+    return r;
 }
 
 extern float D_00482270;
