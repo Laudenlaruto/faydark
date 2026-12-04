@@ -23,6 +23,10 @@ extern const char D_00478730[];  // "bash_rankdesc1"
 extern const char D_00478740[];  // "bash_rankdesc2"
 extern const char D_004788A0[];  // "ancestralcall_rankdesc2"
 extern const char D_004783E0[];  // "multifire_rankdesc"
+extern const char D_00477B00[];  // "diseasebolt_rankdesc2"
+extern const char D_00477B18[];  // "diseasebolt_rankdesc1"
+extern const float D_0048272C;
+extern const float D_00482730;
 extern const char D_004788B8[];  // "ancestralcall_rankdesc1"
 extern const float D_00482664;
 extern const char D_00477970[];  // "groundpound_rankdesc1"
@@ -292,6 +296,16 @@ static inline int scaleRound(int a, float k)
     float fa = a;
     float v = fa + fa * k;
     return v >= 0.0f ? (int)(v + 0.5f) : (int)(v - 0.5f);
+}
+
+void SkillDiseaseBolt::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    if (a && b)
+        usprintf(buf, textGetString((char *)D_00477B00), (float)a, (float)scaleRound(a, D_0048272C), (float)b, 0, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00477B18), (float)a, (float)scaleRound(a, D_00482730), 0, 0, 0, 0, 0, 0);
 }
 
 void SkillConeOfFire::getRankDescription(unsigned short *buf, int level)

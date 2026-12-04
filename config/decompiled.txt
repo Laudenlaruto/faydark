@@ -4302,3 +4302,4 @@ msg_draw__15ShockProjectile src/main/shockprojectile.cpp
 terminate__19FireArrowProjectilei src/main/firearrowprojectile.cpp
 terminate__19MultiFireProjectilei src/main/multifireprojectile.cpp
 getRankDescription__14SkillMultiFirePUsi src/main/skilllevels.cpp
+getRankDescription__16SkillDiseaseBoltPUsi src/main/skilllevels.cpp
