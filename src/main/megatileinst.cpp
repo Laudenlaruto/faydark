@@ -36,22 +36,19 @@ void megatileBankInit(MegatileInstBank *bank, void *base)
 
 extern "C" void *memset(void *, int, unsigned int);
 
-#ifdef NONMATCHING
-// 21/23 aligned, same size: retail materializes 1 before -1 and stores the window as y0, x1, x0; ours stores x0 first (the same
-// body matches in MGGlobals::init).
-// Empties the map.
-void MGWorldmap::init()
-{
+// Matched by the permuter farm (6 changed lines from the draft).
+void MGWorldmap::init() {
+    int new_var;
     memset(cell, 0, sizeof(cell));
     memset(edge, 0, sizeof(edge));
     y1 = 0;
-    edgeDummy = -1;
-    dummy = 1;
+    new_var = 1;
+    dummy = new_var;
     y0 = 0;
     x1 = 0;
     x0 = 0;
+    edgeDummy = -1;
 }
-#endif
 
 // Widens the window to cover (x, y) (it holds at most 32 cells a side); 1 when it can't.
 int MGWorldmap::spanTo(int x, int y)
