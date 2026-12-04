@@ -4235,6 +4235,8 @@ getMegatileCenter__FG6Point2                     src/main/megatileinst.cpp
 getMegatileOriginalCenter__FG6Point2             src/main/megatileinst.cpp
 gameLineAdd__FP4Line                             src/main/line.cpp
 gameLineGet__FPc                                 src/main/line.cpp
+clampZoomMag__6Camera                            src/main/camera.cpp
+enforceMaxSpeed__6CameraP6Point3                 src/main/camera.cpp
 canCast__17SkillDiseaseTrailP8Creature           src/main/skillcancast.cpp
 canCast__18SkillDiseaseShieldP8Creature          src/main/skillcancast.cpp
 msg_save__8JumpGatePc                            src/main/jumpgate.cpp
