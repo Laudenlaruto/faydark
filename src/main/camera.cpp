@@ -29,6 +29,7 @@ public:
     float savedPos[3];                  // 0x170
 
     Camera();
+    int AdvanceDialogSwoop(int n, float *out);
     short GetYaw();
     short GetPitch();
     float GetZoomDistance();
@@ -72,6 +73,34 @@ void Camera::SetMode(int newMode)
     mode = newMode;
 }
 #endif
+
+float evalHermite(float, float, float, float, float);
+short lerpShortRot(short, short, float, float, float);
+
+// Moves the dialog swoop n steps (negative runs it backwards); returns 1 when it was already at that end, else 0 with the
+// eased progress in *out.
+int Camera::AdvanceDialogSwoop(int n, float *out)
+{
+    float *f = (float *)this;
+    float t, s;
+    if (n > 0 && f[42] == 1.0f)
+        return 1;
+    if (n < 0 && f[42] == 0.0f)
+        return 1;
+    s = 1.0f / (float)n;
+    f[42] = f[42] + (s - s * f[43] * 0.75f);
+    if (f[42] > 1.0f)
+        f[42] = 1.0f;
+    if (f[42] < 0.0f)
+        f[42] = 0.0f;
+    t = evalHermite(f[42], 0.0f, 1.0f, 0.0f, 0.0f);
+    ((short *)this)[0x6A / 2] = lerpShortRot(((short *)this)[0x7C / 2], ((short *)this)[0x7A / 2], t * t * t, -1.0f, -1.0f);
+    ((short *)this)[0x68 / 2] = lerpShortRot(((short *)this)[0x76 / 2], ((short *)this)[0x78 / 2], t, -1.0f, -1.0f);
+    BuildMatrix(f[0] + (f[3] - f[0]) * t, f[1] + (f[4] - f[1]) * t, f[2] + (f[5] - f[2]) * t, 0);
+    if (out)
+        *out = t;
+    return 0;
+}
 
 // Sets the zoom step distances, then starts in follow mode.
 Camera::Camera()
