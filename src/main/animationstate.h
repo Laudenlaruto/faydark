@@ -97,6 +97,7 @@ int animAdvanceAnimation(AnimationState *a, Point3 *pos, Point2 *vel, short *tur
 int animAdvanceAnimationTime(AnimationState *a, float time, Point3 *pos, Point2 *vel, short *turn);
 // Adds an animation to a free slot (nothing happens without one); `mode` is kept in the slot and in the state's status.
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 // The slot playing h, or 0.
 animComponent *animGetAnimComponent(AnimationState *a, AnimationHeader *h);
 // Takes the least recently used frame state (from a slot that has no frame state of its own yet).

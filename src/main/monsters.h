@@ -359,6 +359,11 @@ public:
     GameObject *clone();
 };
 
+class Natasla : public Creature {
+public:
+    void setState(int newState);
+};
+
 class Mummy : public Creature {
 public:
     int type;                   // 0x3C0: 0-5, which kind of mummy

@@ -4267,3 +4267,4 @@ gameLineGetVert__Fii                             src/main/line.cpp
 _$_8Scorpion                                     src/main/scorpion.cpp
 __tf8Scorpion                                    src/main/scorpion.cpp
 msg_collision__16beetleProjectileP10GameObject   src/main/firebeetle.cpp
+setState__7Nataslai   src/main/natasla.cpp
