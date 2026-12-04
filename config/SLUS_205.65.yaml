@@ -1315,8 +1315,8 @@ segments:
       - [0x1A1A10, cpp, decomp/multifireprojectile_765]  # decompiled, see config/decompiled.txt
       - [0x1A1B30, asm, main/static_initialization_and_destruction_0_11]  # 1 funcs
       - [0x1A1BB0, cpp, decomp/skilllevels_766]  # decompiled, see config/decompiled.txt
-      - [0x1A1BE0, asm, main/SkillMultiFire]  # 2 funcs
-      - [0x1A1D60, cpp, decomp/skilllevels_767]  # decompiled, see config/decompiled.txt
+      - [0x1A1BE0, asm, main/SkillMultiFire]  # 1 funcs
+      - [0x1A1C78, cpp, decomp/skilllevels_767]  # decompiled, see config/decompiled.txt
       - [0x1A1D98, asm, main/MultiFireProjectile_2]  # 2 funcs
       - [0x1A1E78, asm, main/ExplodeArrowProjectile]  # 4 funcs
       - [0x1A2648, cpp, decomp/skilllevels_768]  # decompiled, see config/decompiled.txt

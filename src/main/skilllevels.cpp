@@ -22,6 +22,7 @@ extern const float D_00482AA4;
 extern const char D_00478730[];  // "bash_rankdesc1"
 extern const char D_00478740[];  // "bash_rankdesc2"
 extern const char D_004788A0[];  // "ancestralcall_rankdesc2"
+extern const char D_004783E0[];  // "multifire_rankdesc"
 extern const char D_004788B8[];  // "ancestralcall_rankdesc1"
 extern const float D_00482664;
 extern const char D_00477970[];  // "groundpound_rankdesc1"
@@ -390,6 +391,14 @@ void SkillAncestralCall::getRankDescription(unsigned short *buf, int level)
     else    // d is 0 here; retail reuses (float)d for every unused argument
         usprintf(buf, textGetString((char *)D_004788B8), (float)a, (float)b, (float)c, (float)d, (float)d, (float)d,
                  (float)d, (float)d);
+}
+
+void SkillMultiFire::getRankDescription(unsigned short *buf, int level)
+{
+    int rank = getRank(level, 20);
+    int a = getRankValue(0, rank);
+    int b = getRankValue(2, rank);
+    usprintf(buf, textGetString((char *)D_004783E0), (float)b, (float)a, 0, 0, 0, 0, 0, 0);
 }
 
 #ifdef NONMATCHING
