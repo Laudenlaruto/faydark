@@ -94,6 +94,8 @@ public:
     void msg_poke(int id);
     void Kick();
     void setMassAndIBody();
+    float getEngineTorque();
+    void GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw);
     void RemoveNPCDriver(NPC *npc);
     void queryGuessPosition(Point3 *a, Point3 *b);
 };
@@ -106,6 +108,49 @@ void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
     a->x = a->x + px;
     a->y = a->y + p->y;
     a->z = a->z + p->z;
+}
+
+extern float D_00482280;
+
+float Vehicle::getEngineTorque()
+{
+    char *o = (char *)this;
+    float t, sc, a, b, v;
+    float *tb;
+    int i, j;
+    if (*(int *)(o + 0x400) != 0)
+        return 0.0f;
+    t = *(float *)(o + 0x2EC);
+    sc = *(float *)(o + 0x2E4);
+    tb = (float *)(*(char **)(o + 0x804) + 8);
+    i = (int)(t * D_00482280);
+    j = i + 1;
+    if (i >= 10)
+        i = 9;
+    if (j >= 10)
+        j = 9;
+    float *tbj = tb;
+    tbj = (float *)((unsigned)(j * 4) + (unsigned)tbj);
+    b = *tbj;
+    tb = (float *)((unsigned)(i * 4) + (unsigned)tb);
+    a = *tb;
+    v = a + (b - a) * ((t - (float)(i * 1000)) * D_00482280);
+    v *= sc;
+    if (sc == 0.0f)
+        v -= t * *(float *)(o + 0x394);
+    return v;
+}
+
+void Vehicle::GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw)
+{
+    Point3 v;
+    matTransform(&v, (Matrix33 *)((char *)this + 0x45C), a);
+    Point3 *p = (Point3 *)((char *)this + 0x10);
+    v.x += p->x;
+    v.y += p->y;
+    v.z += p->z;
+    *out = v;
+    *yaw = iatan2(-*(float *)((char *)this + 0x46C), -*(float *)((char *)this + 0x468));
 }
 
 void Vehicle::RemoveNPCDriver(NPC *npc)
