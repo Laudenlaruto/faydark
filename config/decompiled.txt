@@ -784,6 +784,12 @@ bIsCircular__8SkeletonP8SkeletonT1            src/main/stubs13.cpp
 AddNPCDriver__7VehicleP3NPC                   src/main/stubs13.cpp
 setPassableState__8HackDoorb                  src/main/stubs13.cpp
 eventDeActivate__11LavaTractor                src/main/stubs13.cpp
+eventActivate__11LavaTractor                  src/main/stubs13.cpp
+eventGasOn__11LavaTractor                     src/main/stubs13.cpp
+eventGasOff__11LavaTractor                    src/main/stubs13.cpp
+eventCollisionWall__11LavaTractorP6Point3T1   src/main/stubs13.cpp
+eventCurRPM__11LavaTractor                    src/main/stubs13.cpp
+eventSteeringChange__11LavaTractor            src/main/stubs13.cpp
 breakWeb__3Web                                src/main/stubs13.cpp
 particleOn__11AddParticleb                    src/main/autoprop.cpp
 initMiniboss__11MaleDarkElf                   src/main/maledarkelf.cpp

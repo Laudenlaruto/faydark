@@ -10,6 +10,22 @@ int JumpGate::msg_save(char *buf)
     return (unsigned char *)buf - start;
 }
 
+extern signed char jumpGateDestCount;
+extern unsigned char jumpGateEntries[];
+
+#ifdef NONMATCHING
+// Right shape, but the compiler expands the 0x1E0-byte memcpy inline (ldl/ldr loop) where retail calls memcpy.
+// Loads the saved destination list: a count, then 0x1E0 bytes of entries; returns the size consumed.
+int jumpGateLoad(char *buf)
+{
+    int *p = (int *)(buf + 4);
+    int v = p[-1];
+    jumpGateDestCount = (signed char)v;
+    memcpy(jumpGateEntries, p, 0x1E0);
+    return 0x1E4;
+}
+#endif
+
 void objectAddToRunList(GameObject *obj);
 
 #ifdef NONMATCHING

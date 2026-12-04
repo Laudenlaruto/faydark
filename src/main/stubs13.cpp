@@ -117,13 +117,92 @@ void HackDoor::setPassableState(bool b)
     flags |= 1;
 }
 
+extern "C" int sprintf(char *, const char *, ...);
+void *lumpFindResource(char *lump, char *name);
+void soundChangeSequenceVolume(int id, float v);
+void soundMakePersistant(int id);
+
 class LavaTractor {
 public:
-    char pad000[0x938];
+    char pad000[0x2E4];
+    float rpm;                  // 0x2E4
+    char pad2E8[0x3BC - 0x2E8];
+    int f3BC;                   // 0x3BC
+    char pad3C0[0x938 - 0x3C0];
     int sound1;                 // 0x938
     int sound2;                 // 0x93C
+    void eventActivate();
+    void eventGasOn();
+    void eventGasOff();
+    void eventCollisionWall(Point3 *vel, Point3 *normal);
+    void eventCurRPM();
+    void eventSteeringChange();
     void eventDeActivate();
 };
+
+// Starts the idle and move loops; the move loop begins silent and both stay alive.
+void LavaTractor::eventActivate()
+{
+    sound1 = soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", "lavatractor_idle.anm"), (GameObject *)this, 1.0f);
+    sound2 = soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", "lavatractor_move.anm"), (GameObject *)this, 1.0f);
+    soundChangeSequenceVolume(sound2, 0.0f);
+    soundMakePersistant(sound1);
+    soundMakePersistant(sound2);
+}
+
+// Plays one of the three accelerate sounds.
+void LavaTractor::eventGasOn()
+{
+    char buf[0x80];
+    unsigned int rnd = ((GameObject *)this)->eRand();
+    int index = (rnd % 3u) + 1;
+    sprintf(buf, "lavatractor_accelerate%d.anm", index);
+    int res = (int)lumpFindResource("tractor.lmp", buf);
+    soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
+}
+
+// Plays one of the three decelerate sounds.
+void LavaTractor::eventGasOff()
+{
+    char buf[0x80];
+    unsigned int rnd = ((GameObject *)this)->eRand();
+    int index = (rnd % 3u) + 1;
+    sprintf(buf, "lavatractor_decelerate%d.anm", index);
+    int res = (int)lumpFindResource("tractor.lmp", buf);
+    soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
+}
+
+// A hard enough hit (the wall normal against the velocity) plays one of the three metal collision sounds.
+void LavaTractor::eventCollisionWall(Point3 *vel, Point3 *normal)
+{
+    char buf[0x80];
+    if (normal->x * vel->x + normal->y * vel->y + normal->z * vel->z < -2.6469669342042f) {
+        unsigned int rnd = ((GameObject *)this)->eRand();
+        int index = (rnd % 3u) + 1;
+        sprintf(buf, "lavatractor_coll_metal%d.anm", index);
+        soundPlaySequence((AnimationHeader *)lumpFindResource("tractor.lmp", buf), (GameObject *)this, 1.0f);
+    }
+}
+
+// Cross-fades the idle and move loops by the engine speed.
+void LavaTractor::eventCurRPM()
+{
+    if (f3BC == -1)
+        return;
+    soundChangeSequenceVolume(sound1, 1.0f - rpm);
+    soundChangeSequenceVolume(sound2, rpm);
+}
+
+// Plays one of the three wheel-turn sounds.
+void LavaTractor::eventSteeringChange()
+{
+    char buf[0x80];
+    unsigned int rnd = ((GameObject *)this)->eRand();
+    int index = (rnd % 3u) + 1;
+    sprintf(buf, "lavatractor_wheel_turn%d.anm", index);
+    int res = (int)lumpFindResource("tractor.lmp", buf);
+    soundPlaySequence((AnimationHeader *)res, (GameObject *)this, 1.0f);
+}
 void LavaTractor::eventDeActivate()
 {
     soundStopSound(sound1);
