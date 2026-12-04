@@ -476,6 +476,8 @@ textInitNet__Fv                               src/main/keyboard.cpp
 keyboardGetNextTranslatedKey__Fv              src/main/keyboard.cpp
 textHandler__FPUci                            src/main/keyboard.cpp
 recievePacket__FiPUc                          src/main/recievepacket.cpp
+get_time                                      src/main/get_time.cpp
+_InitSys                                      src/main/supplement_crt0.cpp
 detach__11FireBomblet                         src/main/stubs2.cpp
 setHold__11FireBombleti                       src/main/stubs2.cpp
 eventCollisionGround__11LavaTractor           src/main/stubs2.cpp
