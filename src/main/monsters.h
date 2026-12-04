@@ -38,6 +38,7 @@ public:
     char pad3C0[0x410 - sizeof(Creature)];
     void msg_draw();
     GameObject *clone();
+    void loseBodyPart(int part);
 };
 
 class Vampire : public Creature {

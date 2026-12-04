@@ -109,3 +109,35 @@ int SpiderQueen::canGrab()
     }
     return grab;
 }
+
+// Marks body part `part` as lost; the first eight throw what was showing of them off as a chunk.
+void BlackWidow::loseBodyPart(int part)
+{
+    int valid = 1;
+    long long before = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    switch (part) {
+    case 0: chunkSet |= 1; break;
+    case 1: chunkSet |= 2; break;
+    case 2: chunkSet |= 4; break;
+    case 3: chunkSet |= 8; break;
+    case 4: chunkSet |= 0x10; break;
+    case 5: chunkSet |= 0x20; break;
+    case 6: chunkSet |= 0x40; break;
+    case 7: chunkSet |= 0x80; break;
+    case 8: valid = 0; chunkSet |= 0x100; break;
+    case 9: valid = 0; chunkSet |= 0x200; break;
+    case 10: valid = 0; chunkSet |= 0x400; break;
+    case 11: valid = 0; chunkSet |= 0x800; break;
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    before &= ~activeChunks;
+    if (valid) {
+        int model = 0xE;
+        if (flags64 & 0x1000000)
+            model = 0x10E;
+        GutChunk *chunk = (GutChunk *)blockAlloc(0x268);
+        if (chunk)
+            new (chunk) GutChunk(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                                 (char *)resources[1].id, (char *)resources[2].id, before, model, 2, speedScale);
+    }
+}
