@@ -203,6 +203,56 @@ int amxRemovePlayerItem(__amx *amx, int *params)
     return 0;
 }
 
+// A vehicle object seen through its vtable; none of the virtuals is defined here, so no vtable is emitted.
+class VehicleObject {
+public:
+    char pad004[0x48];
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void Notify(int player);
+};
+struct PlayerFlags {
+    int a, b, c, d;
+};
+struct PlayerSlot {
+    char pad0000[0x5570];
+    PlayerFlags *flags;         // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern PlayerSlot player[];
+extern int activePlayer;
+
+int amxPutPlayersInVehicle(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    VehicleObject *o = (VehicleObject *)objectFindObject(buf);
+    if (o != 0) {
+        if (activePlayer != -1) {
+            o->Notify(activePlayer);
+        }
+        for (int i = 0; i < nmPlayers; i++) {
+            if (i != activePlayer && !(player[i].flags->d & 8)) {
+                o->Notify(i);
+            }
+        }
+    }
+    return 0;
+}
+
 class NPC;
 class Vehicle {
 public:

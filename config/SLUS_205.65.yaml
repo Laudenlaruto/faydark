@@ -166,7 +166,6 @@ segments:
       - [0x03AA68, cpp, decomp/stubs7_055]  # decompiled, see config/decompiled.txt
       - [0x03AAA8, cpp, decomp/stubs5_056]  # decompiled, see config/decompiled.txt
       - [0x03AAC0, cpp, decomp/amxautopropsetstate_057]  # decompiled, see config/decompiled.txt
-      - [0x03ABC0, asm, main/amxPutPlayersInVehicle]  # 1 funcs
       - [0x03ACB0, cpp, decomp/stubs16_058]  # decompiled, see config/decompiled.txt
       - [0x03AD08, asm, main/amxGetPlayerVPosition]  # 1 funcs
       - [0x03AD90, cpp, decomp/amxautopropsetstate_059]  # decompiled, see config/decompiled.txt
