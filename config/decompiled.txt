@@ -4231,3 +4231,5 @@ char8to16__8VIStringc                           src/engine/vistring.cpp
 strcat16__8VIStringPUsUiPCUs                    src/engine/vistring.cpp
 strcat16__8VIStringPUsUiPCc                     src/engine/vistring.cpp
 demonNear__4Soul                                src/main/soul.cpp
+getMegatileCenter__FG6Point2                     src/main/megatileinst.cpp
+getMegatileOriginalCenter__FG6Point2             src/main/megatileinst.cpp

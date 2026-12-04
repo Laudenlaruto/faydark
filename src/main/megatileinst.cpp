@@ -395,3 +395,57 @@ unsigned char MGWorldmap::getEdgeSafe(int layer, int x, int y) const
         return edge[layer][(x + 64) % 32][(y + 64) % 32];
     return 0;
 }
+
+struct Point2 {
+    float x, y;
+    Point2() {}
+    ~Point2() {}
+};
+
+struct MegatileDef {
+    signed char a0, a1, a2, a3, a4, a5, a6, a7, a8, a9;
+};
+
+extern MegatileDef mt_tiledata[];
+
+// The centre of the megatile around `p` (in world units), `p` itself when there is none.
+Point2 getMegatileCenter(Point2 p)
+{
+    int i;
+    p.x = p.x * 0.00138888880611f;
+    p.y = p.y * 0.00138888880611f;
+    for (i = 0; mt_tiledata[i].a2 != -1;) {
+        if (mt_tiledata[i].a7 <= p.x && mt_tiledata[i].a8 <= p.y && p.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
+            p.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
+            Point2 r;
+            r.x = (mt_tiledata[i].a7 * 2 + mt_tiledata[i].a4) * 360;
+            r.y = (mt_tiledata[i].a8 * 2 + mt_tiledata[i].a3) * 360;
+            return r;
+        }
+        i++;
+        if (i >= 32)
+            break;
+    }
+    return p;
+}
+
+// The same for the megatile's original position.
+Point2 getMegatileOriginalCenter(Point2 p)
+{
+    int i;
+    p.x = p.x * 0.00138888880611f;
+    p.y = p.y * 0.00138888880611f;
+    for (i = 0; mt_tiledata[i].a2 != -1;) {
+        if (mt_tiledata[i].a7 <= p.x && mt_tiledata[i].a8 <= p.y && p.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
+            p.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
+            Point2 r;
+            r.x = (mt_tiledata[i].a0 * 2 + mt_tiledata[i].a6) * 360;
+            r.y = (mt_tiledata[i].a1 * 2 + mt_tiledata[i].a5) * 360;
+            return r;
+        }
+        i++;
+        if (i >= 32)
+            break;
+    }
+    return p;
+}
