@@ -387,6 +387,54 @@ int lgKbdEnumerate(int id, LgDevInfo *out)
     return 0x80000002;
 }
 
+struct LgOpenEntry {
+    char pad0[0x14];
+    int handle;
+    int id;
+    int state;
+    char pad20[0xF0];
+};
+struct LgOpenMgr {
+    char pad0[0x2C];
+    int sema;
+    char pad30[0x10];
+    int count;
+    char pad44[0x14];
+    int openCount;
+    char pad5C[0x88 - 0x5C];
+    LgOpenEntry entries[1];
+};
+extern LgOpenMgr GLibDataOpen asm("GLibData");
+
+int lgKbdOpen(int id, int *out)
+{
+    LgOpenEntry *e;
+    int i;
+
+    if (GLibDataOpen.count < id || id < 0 || out == 0)
+        return 0x80000004;
+    *out = -1;
+    for (i = 0; i < GLibDataOpen.count; i++) {
+        e = &GLibDataOpen.entries[i];
+        if (e->id == id) {
+            if (e->state == 4)
+                return 0x80000005;
+            if (e->state == 6)
+                return 0x80000006;
+            if (e->state == 2) {
+                WaitSema(GLibDataOpen.sema);
+                e->handle = i + 1;
+                e->state = 4;
+                GLibDataOpen.openCount++;
+                SignalSema(GLibDataOpen.sema);
+                *out = e->handle;
+                return 0;
+            }
+        }
+    }
+    return 0x80000002;
+}
+
 struct LgMouseEntry {
     char pad0[6];
     LgDevInfo info;
