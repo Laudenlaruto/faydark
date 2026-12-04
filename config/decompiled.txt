@@ -480,6 +480,9 @@ get_time                                      src/main/get_time.cpp
 lgCodecClose                                  src/lib/lgcodec/lgcodecinit.c
 lgCodecEnumerate                              src/lib/lgcodec/lgcodecinit.c
 gsm_destroy                                   src/lib/lgcodec/gsm_destroy.c
+gsm_option                                    src/lib/lgcodec/gsm_option.c
+lgCodecGSMEncode                              src/lib/lgcodec/lgcodecgsmencode.c
+lgCodecGSMDecode                              src/lib/lgcodec/lgcodecgsmencode.c
 gsm_create                                    src/lib/lgcodec/gsm_create.c
 gsm_frame_decode                              src/lib/lgcodec/lgcodecgsmencode.c
 gsm_frame_encode                              src/lib/lgcodec/lgcodecgsmencode.c
