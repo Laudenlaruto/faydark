@@ -142,3 +142,43 @@ int lgKbdSetRepeatRate(unsigned int a, unsigned int b)
 }
 
 }
+
+extern "C" {
+
+int WaitSema(int sema);
+int SignalSema(int sema);
+
+struct LgDevice {
+    char p0[0x1C];
+    int state;
+    char p1[0x68 - 0x20];
+};
+struct LgGlib {
+    char p0[0x2C];
+    int sema;
+    char p1[0x44 - 0x30];
+    int deviceCount;
+    char p2[0x5C - 0x48];
+    int openCount;
+    char p3[0x4C8 - 0x60];
+    LgDevice devices[1];
+};
+extern LgGlib GLibDataFull asm("GLibData");
+
+int lgMouseClose(int handle)
+{
+    LgGlib *g = &GLibDataFull;
+    int idx = handle - 1;
+    if (g->deviceCount < idx || idx < 0)
+        return 0x80000004;
+    char *b = (char *)g + 0x4C8;
+    LgDevice *d = (LgDevice *)(b + idx * 0x68);
+    WaitSema(g->sema);
+    g->openCount--;
+    if (d->state == 4)
+        d->state = 1;
+    SignalSema(g->sema);
+    return 0;
+}
+
+}

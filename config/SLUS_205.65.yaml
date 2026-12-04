@@ -1645,7 +1645,6 @@ segments:
       - [0x1E73C8, cpp, decomp/lgkbdopen_927]  # decompiled, see config/decompiled.txt
       - [0x1E73F8, asm, main/lgKbdClose]  # 2 funcs
       - [0x1E75C8, cpp, decomp/lgkbdopen_928]  # decompiled, see config/decompiled.txt
-      - [0x1E7770, asm, main/lgMouseClose]  # 1 funcs
       - [0x1E7810, asm, main/get_time]  # 3 funcs
       - [0x1E78D0, asm, main/GetAsciiCode]  # 3 funcs
       - [0x1E7CE8, asm, main/setup_kbd_device]  # 11 funcs
