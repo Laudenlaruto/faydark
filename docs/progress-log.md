@@ -10,7 +10,11 @@ Newest first. One entry per working session / scheduled run.
   `lgKbdReadState`, `lgKbdEnumerate`, `lgKbdOpen`, `lgMouseEnumerate`.
 - `main/Vehicle` (in `src/main/stubs13.cpp`, offset-based local class): `isPassenger`, `startForces` (volatile float pointer
   with a local zero, else it emits `sw zero`), `GetNPCPosition`, `msg_collision`, `msg_poke`, `Kick`, `setMassAndIBody`,
-  `queryGuessPosition` (load `p->x` into a temp first for the right load order), `RemoveNPCDriver` (cast to `Creature`, `setState(0)`).
+  `queryGuessPosition` (load `p->x` into a temp first for the right load order), `RemoveNPCDriver` (cast to `Creature`, `setState(0)`),
+  `GetPositionAndYaw`, `getEngineTorque`, `startGuessForce` (packed `Quad8` copy), `stopGuessForce`, `changeOrientation`
+  (needs a real `Quat quat` member at 0x43C), `rayHit`.
+- Vehicle near misses: `getClosestSeat` (54/56; retail hoists the `D_00482270` load and puts `best = -1` in the delay slot),
+  `msg_getPokeName` (38/51: retail does not tail-merge the two `ustrcpy`/`return 2` blocks), `refreshSettings` (skipped, vtable).
 - Not matched: `lgMouseOpen` (retail caches the count and derives the base from the entry pointer; every form tried lands
   at 40-52 of 71 aligned). `lgKbdRead`, `lgKbdTranslate`, `lgMouseRead`, `lgKbMInit`, `lgKbMPrepareForRebootIOP` untouched.
 - Gotchas: GLibData is reached through `extern T name asm("GLibData")` aliases with a struct per function; `volatile int *p`
