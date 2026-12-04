@@ -85,7 +85,23 @@ public:
     int haveRoom();
     int isPassenger(int id);
     void startForces();
+    void msg_collision(GameObject *o);
+    void GetNPCPosition(Point3 *p, short *yaw);
+    void getSeatPosition(int seat, Point3 *p);
 };
+
+void Vehicle::GetNPCPosition(Point3 *p, short *yaw)
+{
+    getSeatPosition(0, p);
+    *yaw = iatan2(-*(float *)((char *)this + 0x46C), -*(float *)((char *)this + 0x468));
+}
+
+void Vehicle::msg_collision(GameObject *o)
+{
+    if ((o->flags & 0x40) && *(int *)((char *)o + 0x530))
+        return;
+    listOnewayLink((ListHead *)((char *)this + 0x858), (ListHead *)o, o);
+}
 
 void Vehicle::startForces()
 {

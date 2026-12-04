@@ -4339,3 +4339,5 @@ lgMouseEnumerate src/main/lgkbdopen.cpp
 lgKbdOpen src/main/lgkbdopen.cpp
 isPassenger__7Vehiclei src/main/stubs13.cpp
 startForces__7Vehicle src/main/stubs13.cpp
+GetNPCPosition__7VehicleP6Point3Ps src/main/stubs13.cpp
+msg_collision__7VehicleP10GameObject src/main/stubs13.cpp
