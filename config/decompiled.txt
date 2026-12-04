@@ -4269,3 +4269,5 @@ __tf8Scorpion                                    src/main/scorpion.cpp
 msg_collision__16beetleProjectileP10GameObject   src/main/firebeetle.cpp
 setState__7Nataslai   src/main/natasla.cpp
 msg_run__10HateBridge   src/main/gothtrap.cpp
+msg_run__8HateGate   src/main/gothtrap.cpp
+msg_run__8HateInto   src/main/gothtrap.cpp

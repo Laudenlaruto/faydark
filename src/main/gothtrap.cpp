@@ -12,3 +12,40 @@ void HateBridge::msg_run()
     } else if (f118 == 0)
         objectCancelAllAlwaysDraw();
 }
+
+extern ParticleDef HateGateParticle;
+extern ParticleDef FireParticle;
+
+// Sparks at every eighth point of the gate's shadow model, a different eighth each frame.
+void HateGate::msg_run()
+{
+    AutoProp::msg_run();
+    Point3 p;
+    int n = modelGetNmShadowPoints(model);
+    for (int i = frameNm & 7; i < n; i += 8) {
+        Point3 zero(0.0f, 0.0f, 0.0f);
+        float f;
+        modelGetShadowPos(model, &anim, pos, heading, i, &p, &f, 0, 1.0f);
+        Point3 jitter(2.0f * ((int)eRand() * 0.0000152587890625f - 0.5f), 2.0f * ((int)eRand() * 0.0000152587890625f - 0.5f),
+                      2.0f * ((int)eRand() * 0.0000152587890625f - 0.5f));
+        p += jitter;
+        P_AddParticle(&HateGateParticle, &p, &zero, 0.0f);
+    }
+}
+
+// The same for the gate's entrance, every other point.
+void HateInto::msg_run()
+{
+    AutoProp::msg_run();
+    Point3 p;
+    int n = modelGetNmShadowPoints(model);
+    for (int i = frameNm & 1; i < n; i += 2) {
+        Point3 zero(0.0f, 0.0f, 0.0f);
+        float f;
+        modelGetShadowPos(model, &anim, pos, heading, i, &p, &f, 0, 1.0f);
+        Point3 jitter(2.0f * ((int)eRand() * 0.0000152587890625f - 0.5f), 2.0f * ((int)eRand() * 0.0000152587890625f - 0.5f),
+                      2.0f * ((int)eRand() * 0.0000152587890625f - 0.5f));
+        p += jitter;
+        P_AddParticle(&FireParticle, &p, &zero, 0.0f);
+    }
+}
