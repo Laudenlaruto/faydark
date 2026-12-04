@@ -6,7 +6,8 @@ Newest first. One entry per working session / scheduled run.
 - Matched in `src/main/amxautopropsetstate.cpp`: `amxAddHelpMessage`, `amxAddQuest`, `amxSound`, `amxShowBust`,
   `amxAddExpandingPoolUnder`, `amxShowCompass`, `amxControlVehicle`, `amxPutNPCInVehicle`, `amxParticleMorph`,
   `amxAddParticleOnObject`, `amxRemovePlayerItem`, `amxPutPlayersInVehicle`, `checkForMonsters`, `amxPlayerHasItem`,
-  `amxGivePlayerExp`, `amxGivePlayerGold`, `amxTakePlayerGold`, `amxSetNoCollide`. Also `amx_NumPubVars` / `amx_Debug` (stubs9.cpp) and earlier keyboard, vehicle, recievepacket,
+  `amxGivePlayerExp`, `amxGivePlayerGold`, `amxTakePlayerGold`, `amxSetNoCollide`, `amxSetParticle` (callee declared with an `asm("...")` mangled name).
+  Also `amx_NumPubVars` / `amx_Debug` (stubs9.cpp) and earlier keyboard, vehicle, recievepacket,
   get_time, supplement_crt0, lgcodec, dpdiv and gameobject3 functions.
 - Gotchas: pad locals to the retail frame with a `struct { char buf[0xA0]; int *addr; ... } l`; `new (blockAlloc(n)) T(...)`
   gives the allocate-and-construct null check; pass `obj->pos` straight to a by-value Point3 parameter (a local copy changes

@@ -170,6 +170,17 @@ int amxAddParticleOnObject(__amx *amx, int *params)
     return 0;
 }
 
+void P_UpdateParticleType(ParticleDef *def, int a, int b, int c, int d, int e, int f, int g, int h, float x, float y,
+                          float z, int i, int j, int k, void (*fn)(void *));
+
+// Reconfigures script particle type params[1] from the remaining parameters.
+int amxSetParticle(__amx *amx, int *params)
+{
+    P_UpdateParticleType(scriptParticles[params[1]], params[2], params[3], params[4], params[5], params[6], params[7], params[8],
+                         params[9], (float)params[10], (float)params[11], (float)params[12], params[13], params[14], params[15], 0);
+    return 0;
+}
+
 extern int nmPlayers;
 void inventoryGetItemIndex(int player, char *name, int *index, int *count);
 void removeItemFromInventory(int player, int index, int count, int flags);

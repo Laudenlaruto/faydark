@@ -1264,6 +1264,7 @@ amxGivePlayerExp__FP5__amxPi                  src/main/amxautopropsetstate.cpp
 amxGivePlayerGold__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxTakePlayerGold__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxSetNoCollide__FP5__amxPi                   src/main/amxautopropsetstate.cpp
+amxSetParticle__FP5__amxPi                    src/main/amxautopropsetstate.cpp
 amxAddExpandingPoolUnder__FP5__amxPi          src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp

@@ -216,8 +216,7 @@ segments:
       - [0x03C058, asm, main/amxSaveEndConfig]  # 1 funcs
       - [0x03C0D0, cpp, decomp/stubs7_096]  # decompiled, see config/decompiled.txt
       - [0x03C0F8, cpp, decomp/stubs3_097]  # decompiled, see config/decompiled.txt
-      - [0x03C108, asm, main/amxSetParticle]  # 1 funcs
-      - [0x03C198, cpp, decomp/amxautopropsetstate_098]  # decompiled, see config/decompiled.txt
+      - [0x03C108, cpp, decomp/amxautopropsetstate_098]  # decompiled, see config/decompiled.txt
       - [0x03C208, cpp, decomp/stubs9_099]  # decompiled, see config/decompiled.txt
       - [0x03C230, asm, main/amxDeleteObjects]  # 1 funcs
       - [0x03C2E0, cpp, decomp/stubs3_100]  # decompiled, see config/decompiled.txt
