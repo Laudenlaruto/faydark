@@ -4293,3 +4293,5 @@ cast__14SkillFireStormiP8CreatureG6Point3s src/main/skillfirestorm.cpp
 msg_draw__14FireStormFlare src/main/firestormflare.cpp
 msg_save__8CatapultPc src/main/catapult.cpp
 msg_load__8CatapultPc src/main/catapult.cpp
+cast__14SkillFireArrowiP8CreatureG6Point3s src/main/skillfirearrow.cpp
+cast__16SkillPoisonArrowiP8CreatureG6Point3s src/main/skillpoisonarrow.cpp
