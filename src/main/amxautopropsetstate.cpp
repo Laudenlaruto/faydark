@@ -25,6 +25,57 @@ int amxGetVPosition(__amx *amx, int *params)
     return (int)(obj->vposition * 128.0f);
 }
 
+struct _vagHeader;
+struct Point3;
+unsigned short *textGetString(char *name);
+void addQuestToLog(char *a, char *b);
+void hudAddHelpMessage(int a, unsigned short *b, unsigned short *c);
+_vagHeader *lumpFindResource(char *a, char *b);
+void soundPlaySound(_vagHeader *vag, Point3 *pos, float a, float b, float c);
+
+int amxAddHelpMessage(__amx *amx, int *params)
+{
+    char a[0xA0];
+    char b[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(a, addr);
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(b, addr);
+    unsigned short *t1 = textGetString(a);
+    hudAddHelpMessage(-1, t1, textGetString(b));
+    return 0;
+}
+
+int amxAddQuest(__amx *amx, int *params)
+{
+    char a[0xA0];
+    char b[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(a, addr);
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(b, addr);
+    addQuestToLog(a, b);
+    return 0;
+}
+
+int amxSound(__amx *amx, int *params)
+{
+    char a[0xA0];
+    char b[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(a, addr);
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(b, addr);
+    _vagHeader *p = lumpFindResource(a, b);
+    if (p != 0) {
+        soundPlaySound(p, 0, 1.0f, 1.0f, 0.0f);
+    }
+    return 0;
+}
+
 int amxCallScript(__amx *amx, int *params)
 {
     char buf[0xA0];

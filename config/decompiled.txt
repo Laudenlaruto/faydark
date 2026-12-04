@@ -1247,6 +1247,9 @@ msg_draw__12GlowingShaft                      src/main/gutchunk.cpp
 rlcompare__FPCvT0                             src/main/gameobject.cpp
 amxGetVPosition__FP5__amxPi                   src/main/amxautopropsetstate.cpp
 amxCallScript__FP5__amxPi                     src/main/amxautopropsetstate.cpp
+amxAddHelpMessage__FP5__amxPi                 src/main/amxautopropsetstate.cpp
+amxAddQuest__FP5__amxPi                       src/main/amxautopropsetstate.cpp
+amxSound__FP5__amxPi                          src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
 animAdd__FP14AnimationStateP15AnimationHeaderi src/main/animationstate.cpp
