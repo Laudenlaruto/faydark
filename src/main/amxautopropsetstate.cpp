@@ -324,6 +324,22 @@ int amxTakePlayerGold(__amx *amx, int *params)
     return 0;
 }
 
+// Turns collision off (non-zero) or on for a named object.
+int amxSetNoCollide(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    GameObject *o = (GameObject *)objectFindObject(buf);
+    if (params[2] != 0) {
+        o->flags |= 1;
+    } else {
+        o->flags &= ~1;
+    }
+    return 0;
+}
+
 class NPC;
 class Vehicle {
 public:
