@@ -4333,3 +4333,4 @@ lgMouseClose src/main/lgkbdopen.cpp
 lgKbdClose src/main/lgkbdopen.cpp
 lgKbMUnloadIopModule src/main/lgkbdopen.cpp
 lgKbdReInit src/main/lgkbdopen.cpp
+lgKbdReadState src/main/lgkbdopen.cpp

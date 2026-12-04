@@ -273,4 +273,60 @@ int lgKbdReInit(int index)
     return 0;
 }
 
+struct LgKbdEntData {
+    int pad[4];
+    int f10;
+    int pad2[2];
+    int st;
+    char pad3[0xC0];
+    char data[32];
+    char pad4[0x10];
+};
+struct LgKbdChunk {
+    char b[32];
+};
+struct LgKbdTabData {
+    char pad[0x2C];
+    int sem;
+    char pad1[0x10];
+    int cnt;
+    char pad2[0x44];
+    LgKbdEntData e[1];
+};
+extern LgKbdTabData GLibDataKbdData asm("GLibData");
+
+int lgKbdReadState(int index, void *out)
+{
+    int code, t;
+    LgKbdEntData *p;
+    index--;
+    if (GLibDataKbdData.cnt < index || index < 0 || out == 0)
+        return 0x80000004;
+    p = &GLibDataKbdData.e[index];
+    switch (p->st) {
+    case 4:
+        code = 1;
+        break;
+    case 1:
+    case 2:
+        code = 0x8000000f;
+        break;
+    case 6:
+        code = 0x80000006;
+        break;
+    default:
+        code = 0x80000000;
+        break;
+    }
+    if (code != 1)
+        return code;
+    t = p->f10;
+    if (t)
+        return t;
+    WaitSema(GLibDataKbdData.sem);
+    *(LgKbdChunk *)out = *(LgKbdChunk *)p->data;
+    SignalSema(GLibDataKbdData.sem);
+    return 0;
+}
+
 }
