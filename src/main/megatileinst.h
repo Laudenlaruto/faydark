@@ -10,6 +10,14 @@ struct MegatileTile {
     unsigned char width;                // 0x56
     unsigned char height;               // 0x57
     unsigned char exitCount;            // 0x58
+    char pad059[5];
+    struct Exit {
+        signed char x;                  // 0x5E
+        signed char y;                  // 0x5F
+        unsigned char pad60;
+        unsigned char side;             // 0x61: which edge the exit is on
+        unsigned char wide;             // 0x62: set when the exit is two cells wide
+    } exits[1];
 };
 
 struct MegatileInst {
@@ -19,6 +27,8 @@ struct MegatileInst {
 
     int getExitCount() const;
     int getSolidity(int x, int y) const;
+    int getExitXpos(int i) const;
+    int getExitYpos(int i) const;
     void displayExits() const;
     void displaySolidity() const;
     void displayEdging() const;

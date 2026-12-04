@@ -235,6 +235,56 @@ void MegatileInst::displayEdging() const
 {
 }
 
+// The x of exit `i` once the megatile is turned.
+int MegatileInst::getExitXpos(int i) const
+{
+#define T ((MegatileTile *)tile)
+    int adj;
+    if (T->exits[i].wide &&
+        (((T->exits[i].side == 2 || T->exits[i].side == 0) && orient == 1) ||
+         ((T->exits[i].side == 1 || T->exits[i].side == 3) && orient == 2)))
+        adj = 1;
+    else
+        adj = 0;
+    switch (orient) {
+    case 0:
+        return T->exits[i].x - adj;
+    case 1:
+        return T->height - T->exits[i].y - adj - 1;
+    case 2:
+        return T->width - T->exits[i].x - adj - 1;
+    case 3:
+        return T->exits[i].y - adj;
+    }
+#undef T
+    return 0;
+}
+
+// The y of exit `i` once the megatile is turned.
+int MegatileInst::getExitYpos(int i) const
+{
+#define T ((MegatileTile *)tile)
+    int adj;
+    if (T->exits[i].wide &&
+        (((T->exits[i].side == 2 || T->exits[i].side == 0) && orient == 2) ||
+         ((T->exits[i].side == 1 || T->exits[i].side == 3) && orient == 3)))
+        adj = 1;
+    else
+        adj = 0;
+    switch (orient) {
+    case 0:
+        return T->exits[i].y - adj;
+    case 1:
+        return T->exits[i].x - adj;
+    case 2:
+        return T->height - T->exits[i].y - adj - 1;
+    case 3:
+        return T->width - T->exits[i].x - adj - 1;
+    }
+#undef T
+    return 0;
+}
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 
