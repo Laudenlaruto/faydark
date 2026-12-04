@@ -181,6 +181,34 @@ void MGGlobals::removeInstance(MGInst *i)
     return remove(i->mega, i->x, i->y);
 }
 
+#ifdef NONMATCHING
+// 30/48 aligned, same size: retail keeps the tile pointer in a different register (v1) in the orient 0/1/3 paths than in the
+// orient 2 path (a0); ours uses a0 throughout.
+// The solidity of the (x, y) cell of the megatile, as turned by its orientation.
+int MegatileInst::getSolidity(int x, int y) const
+{
+#define T ((MegatileTile *)tile)
+    int i;
+    switch (orient) {
+    case 0:
+        i = y + x * 4;
+        break;
+    case 3:
+        i = x + (T->width - y - 1) * 4;
+        break;
+    case 2:
+        return T->solid[(T->height - y - 1) + (T->width - x - 1) * 4];
+    case 1:
+        i = (T->height - x - 1) + y * 4;
+        break;
+    default:
+        return 0;
+    }
+    return T->solid[i];
+#undef T
+}
+#endif
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 

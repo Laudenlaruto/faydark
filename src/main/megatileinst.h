@@ -3,11 +3,21 @@
 
 class MGGlobals;
 
+// The shared tile data of a megatile: a solidity grid (rows of 4) and the grid's size.
+struct MegatileTile {
+    char pad000[0xC];
+    unsigned char solid[0x4A];          // 0x0C
+    unsigned char width;                // 0x56
+    unsigned char height;               // 0x57
+};
+
 struct MegatileInst {
-    int rot;  // 0x00
-    int tile; // 0x04
+    int rot;                            // 0x00
+    int tile;                           // 0x04: a MegatileTile (a file offset until megatileInstInit relocates it)
+    unsigned char orient;               // 0x08: quarter turns
 
     int getExitCount() const;
+    int getSolidity(int x, int y) const;
 };
 
 // One placed megatile instance (28900 bytes: sizeof makes MGWorldmap::getid's divide a multiply by 0x241B1209).
