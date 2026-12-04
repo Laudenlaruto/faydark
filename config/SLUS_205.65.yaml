@@ -785,10 +785,9 @@ segments:
       - [0x0F4EE8, cpp, decomp/soul_457]  # decompiled, see config/decompiled.txt
       - [0x0F5010, cpp, decomp/stubs8_458]  # decompiled, see config/decompiled.txt
       - [0x0F5030, asm, main/GLOBAL_I_soulResourceMap]  # 1 funcs
-      - [0x0F5050, asm, main/Ulthork]  # 1 funcs
-      - [0x0F5358, cpp, decomp/ulthork_459]  # decompiled, see config/decompiled.txt
-      - [0x0F5468, asm, main/Ulthork_2]  # 2 funcs
-      - [0x0F61E8, cpp, decomp/ulthork_460]  # decompiled, see config/decompiled.txt
+      - [0x0F5050, cpp, decomp/ulthork_459]  # decompiled, see config/decompiled.txt
+      - [0x0F5468, asm, main/Ulthork]  # 1 funcs
+      - [0x0F5C90, cpp, decomp/ulthork_460]  # decompiled, see config/decompiled.txt
       - [0x0F62E8, cpp, decomp/ghoul_461]  # decompiled, see config/decompiled.txt
       - [0x0F6640, asm, main/Ghoul]  # 1 funcs
       - [0x0F6E20, cpp, decomp/ghoul_462]  # decompiled, see config/decompiled.txt
