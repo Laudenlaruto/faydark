@@ -329,4 +329,62 @@ int lgKbdReadState(int index, void *out)
     return 0;
 }
 
+struct LgDevInfo {
+    short a, b, c, d;
+    unsigned char f0 : 4;
+    unsigned short pad : 10;
+    unsigned short f14 : 1;
+    unsigned short pad2 : 1;
+};
+struct LgEnumEntry {
+    char pad0[6];
+    LgDevInfo info;
+    char pad10[8];
+    int id;
+    int state;
+    char pad20[0xF0];
+};
+struct LgEnumMgr {
+    char pad0[0x2C];
+    int sema;
+    char pad30[0x10];
+    int count;
+    char pad48[4];
+    int min;
+    char pad50[0x3C];
+    LgEnumEntry entries[1];
+};
+extern LgEnumMgr GLibDataEnum asm("GLibData");
+
+int lgKbdEnumerate(int id, LgDevInfo *out)
+{
+    LgEnumEntry *e;
+    int i;
+
+    if (id < 0 || out == 0)
+        return 0x80000004;
+    if (id < GLibDataEnum.min)
+        GLibDataEnum.min = id;
+    for (i = 0; i < GLibDataEnum.count; i++) {
+        e = &GLibDataEnum.entries[i];
+        if (e->state == 1) {
+            WaitSema(GLibDataEnum.sema);
+            e->state = 2;
+            e->id = id;
+            SignalSema(GLibDataEnum.sema);
+            *out = e->info;
+            return 0;
+        }
+        if (e->id == id) {
+            if (e->state == 4)
+                return 0x80000005;
+            if (e->state == 6)
+                return 0x80000006;
+            if (e->state == 2)
+                return 0;
+        }
+    }
+    return 0x80000002;
+}
+
 }
