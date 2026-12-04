@@ -74,7 +74,8 @@ class Vehicle {
 public:
     char pad000[0x328];
     float f328;                 // 0x328
-    char pad32C[0x3D0 - 0x32C];
+    char pad32C[0x3C0 - 0x32C];
+    int passengerIds[4];        // 0x3C0
     int maxPassengers;          // 0x3D0
     int passengers;             // 0x3D4
     char pad3D8[0x864 - 0x3D8];
@@ -82,7 +83,18 @@ public:
 
     void AddNPCDriver(NPC *npc);
     int haveRoom();
+    int isPassenger(int id);
 };
+
+int Vehicle::isPassenger(int id)
+{
+    int i;
+    for (i = 0; i < maxPassengers; i++) {
+        if (passengerIds[i] == id)
+            return 1;
+    }
+    return 0;
+}
 
 void Vehicle::AddNPCDriver(NPC *npc)
 {

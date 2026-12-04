@@ -4337,3 +4337,4 @@ lgKbdReadState src/main/lgkbdopen.cpp
 lgKbdEnumerate src/main/lgkbdopen.cpp
 lgMouseEnumerate src/main/lgkbdopen.cpp
 lgKbdOpen src/main/lgkbdopen.cpp
+isPassenger__7Vehiclei src/main/stubs13.cpp
