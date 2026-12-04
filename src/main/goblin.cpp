@@ -99,3 +99,20 @@ int Goblin::msg_load(char *buf)
         f3E4 = 0;
     return buf - start;
 }
+
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
+void matRot(Matrix34 *m, int axis, short angle);
+extern char D_004857B8[];       // "fx.lmp"
+extern char D_00471FE8[];       // "boulder.vif"
+extern char D_00471FF8[];       // "boulder.tex"
+
+// Draws the spinning boulder.
+void SnowballSpell::msg_draw()
+{
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    matRot(&mat, 0, roll);
+    _modelHeader *model = (_modelHeader *)lumpFindResource(D_004857B8, D_00471FE8);
+    _texture *tex = (_texture *)lumpFindResource(D_004857B8, D_00471FF8);
+    modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
+}

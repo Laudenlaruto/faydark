@@ -380,6 +380,14 @@ public:
     GameObject *clone();
 };
 
+class SnowballSpell : public GameObject {
+public:
+    char pad4C[0x54 - 0x4C];
+    short roll;                 // 0x54: the boulder's spin
+    char pad56[0x70 - 0x56];
+    void msg_draw();
+};
+
 class Natasla : public Creature {
 public:
     void setState(int newState);
