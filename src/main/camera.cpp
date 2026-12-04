@@ -74,6 +74,43 @@ void Camera::SetMode(int newMode)
 }
 #endif
 
+extern float worldCameraPos[];
+extern float worldCameraMatrix[];
+class GameObject;
+void objectFindObject(char *name, GameObject **out, int n);
+float icos(int a);
+float isin(int a);
+extern int frameNm;
+
+// Cutscene camera on the "InnoruukB" object: sways the angles and aims at it, then backs off along the view axis.
+void Camera::doInnorukCam()
+{
+    struct {
+        float *p;
+        char pad[0x2c];
+    } buf;
+    float v[3];
+    float t;
+    int x;
+    objectFindObject("InnoruukB", (GameObject **)&buf, 10);
+    if (buf.p != 0) {
+        t = icos((frameNm * 0x50) % 0x10000);
+        ((short *)this)[0x6A / 2] = (int)(t * 1447.0f + 8725.0f);
+        x = ((short *)this)[0x68 / 2];
+        x += 0x21;
+        ((short *)this)[0x68 / 2] = x;
+        v[0] = worldCameraPos[0] + (buf.p[4] - worldCameraPos[0]);
+        v[1] = worldCameraPos[1] + (buf.p[5] - worldCameraPos[1]);
+        v[2] = worldCameraPos[2] + ((buf.p[6] + 131.0f) - worldCameraPos[2]);
+        BuildMatrix(v[0], v[1], v[2], 0);
+        t = isin((frameNm * 0x51) % 0x10000) * 94.0f + 279.0f;
+        v[0] = v[0] - t * worldCameraMatrix[2];
+        v[1] = v[1] - t * worldCameraMatrix[5];
+        v[2] = v[2] - t * worldCameraMatrix[8];
+        BuildMatrix(v[0], v[1], v[2], 0);
+    }
+}
+
 float evalHermite(float, float, float, float, float);
 short lerpShortRot(short, short, float, float, float);
 
@@ -114,8 +151,6 @@ Camera::Camera()
     SetMode(1);
     Reset(1, 1);
 }
-
-extern float worldCameraPos[];
 
 // Remembers the mode-independent view (angles, position, zoom) so Pop can bring it back.
 void Camera::Push()
@@ -166,9 +201,6 @@ void Camera::Update()
         }
     }
 }
-
-extern float worldCameraPos[];
-extern float worldCameraMatrix[];
 
 // Writes the world camera position and matrix, the angles, two words, three floats and 0x60 bytes of state; returns the size.
 int Camera::Save(char *p)

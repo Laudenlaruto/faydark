@@ -1136,8 +1136,8 @@ segments:
       - [0x16C4D0, cpp, decomp/camera_677]  # decompiled, see config/decompiled.txt
       - [0x16C5D8, asm, main/Camera_3]  # 2 funcs
       - [0x16CDE8, cpp, decomp/camera_678]  # decompiled, see config/decompiled.txt
-      - [0x16CF70, asm, main/Camera_4]  # 9 funcs
-      - [0x16F948, cpp, decomp/camera_679]  # decompiled, see config/decompiled.txt
+      - [0x16CF70, asm, main/Camera_4]  # 8 funcs
+      - [0x16F7A0, cpp, decomp/camera_679]  # decompiled, see config/decompiled.txt
       - [0x16FA88, asm, main/Camera_5]  # 1 funcs
       - [0x16FAF8, cpp, decomp/stubs2_680]  # decompiled, see config/decompiled.txt
       - [0x16FB08, asm, main/Camera_6]  # 1 funcs
