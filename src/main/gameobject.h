@@ -1039,9 +1039,18 @@ public:
     GameObject *clone();
 };
 
+struct ShockChainLink {
+    ShockChainLink *next;       // 0x0
+    char pad04[8];
+    GameObject *target;         // 0xC
+};
+
 class ShockProjectile : public GameObject {
 public:
+    char pad4C[8];
+    ShockChainLink *chain;      // 0x54: the objects this bolt already jumped to
     GameObject *clone();
+    int alreadyChained(GameObject *obj);
 };
 
 class Savepoint : public GameObject {
