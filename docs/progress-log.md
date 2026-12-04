@@ -6,14 +6,17 @@ Newest first. One entry per working session / scheduled run.
 - Matched in `src/main/amxautopropsetstate.cpp`: `amxAddHelpMessage`, `amxAddQuest`, `amxSound`, `amxShowBust`,
   `amxAddExpandingPoolUnder`, `amxShowCompass`, `amxControlVehicle`, `amxPutNPCInVehicle`, `amxParticleMorph`,
   `amxAddParticleOnObject`, `amxRemovePlayerItem`, `amxPutPlayersInVehicle`, `checkForMonsters`, `amxPlayerHasItem`,
-  `amxGivePlayerExp`. Also `amx_NumPubVars` / `amx_Debug` (stubs9.cpp) and earlier keyboard, vehicle, recievepacket,
+  `amxGivePlayerExp`, `amxGivePlayerGold`, `amxTakePlayerGold`, `amxSetNoCollide`. Also `amx_NumPubVars` / `amx_Debug` (stubs9.cpp) and earlier keyboard, vehicle, recievepacket,
   get_time, supplement_crt0, lgcodec, dpdiv and gameobject3 functions.
 - Gotchas: pad locals to the retail frame with a `struct { char buf[0xA0]; int *addr; ... } l`; `new (blockAlloc(n)) T(...)`
   gives the allocate-and-construct null check; pass `obj->pos` straight to a by-value Point3 parameter (a local copy changes
   the frame); pointers into `float[4]` arrays reproduce the retail frame; a class whose first virtual is never defined in the
   unit emits no vtable, so standalone classes work as call targets.
-- Near misses: `amxGivePlayerGold` (7/19) and `amxTakePlayerGold` (19/23): retail keeps a pointer at `player[i] + 0xE0` and
-  loads gold at 8(ptr); a nested struct at 0xE0 did not change our output (we fold 232 into the load).
+- Gold natives: retail keeps a pointer at `player[i] + 0xE0` and loads gold at 8(ptr), and divides by a fresh `nmPlayers`
+  load each pass. It matched with `PlayerSlot` holding a `purse` struct at 0xE0, an inline `PlayerPurse(i)` returning
+  `&player[i]`, and `int *p = &PlayerPurse(i)->purse.pad0; p[2] += ...`; direct member access folds 232 into the load.
+- Near miss: `amxDeleteObjects` (41/43, not in decompiled.txt): retail tests the first array entry in v0, we use v1;
+  tried char-offset indexing (needed), `l.arr[0]`, hoisted locals and an `obj` temp.
 - Not matched: `strcpy(unsigned short*, const char*)`, `Innoruuk::msg_draw`, `NPC::msg_save`, `Mummy::msg_draw`,
   `jumpGateLoad`, `Vehicle::removePassenger`, `getSolidity`, `evaluateCreatureRampAtRank`, `swap<RouteHeap>`,
   `swap<RouteBuffer>`, `Gsm_Short_Term_Synthesis_Filter`.

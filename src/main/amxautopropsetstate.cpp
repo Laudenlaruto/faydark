@@ -340,6 +340,48 @@ int amxSetNoCollide(__amx *amx, int *params)
     return 0;
 }
 
+struct VtEntry {
+    short delta;
+    short index;
+    void (*fn)(void *, int);
+};
+struct VtObject {
+    char pad000[0x48];
+    VtEntry *vt;                // 0x48
+};
+
+// Sends message 3 to every object matching a name.
+int amxDeleteObjects(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        VtObject *arr[25];
+    } l;
+    VtObject **arrp;
+    int i;
+    VtObject *obj;
+    VtEntry *t;
+    i = 0;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    arrp = l.arr;
+    objectFindObject(l.buf, (GameObject **)arrp, 0x19);
+    // Near miss (41/43): retail tests the first entry in v0, we use v1.
+    if (*(void **)((char *)arrp) != 0) {
+        for (;;) {
+            obj = *(VtObject **)((char *)arrp + (i << 2));
+            t = obj->vt + 1;
+            t->fn((char *)obj + t->delta, 3);
+            i++;
+            if (*(void **)((char *)arrp + (i << 2)) == 0)
+                break;
+        }
+    }
+    return 0;
+}
+
 class NPC;
 class Vehicle {
 public:
