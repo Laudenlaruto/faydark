@@ -202,11 +202,8 @@ GameObject *PushPhysicsProp::clone()
 { return new (blockAlloc(sizeof(PushPhysicsProp))) PushPhysicsProp(*this); }
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }
 GameObject *DoorSecret::clone() { return new (blockAlloc(sizeof(DoorSecret))) DoorSecret(*this); }
-#ifdef NONMATCHING
-// 61/78 aligned: scheduling of the member copies after the last int fields differs from retail
 GameObject *PointSourceSound::clone()
 { return new (blockAlloc(sizeof(PointSourceSound))) PointSourceSound(*this); }
-#endif
 GameObject *FallPlatform::clone() { return new (blockAlloc(sizeof(FallPlatform))) FallPlatform(*this); }
 GameObject *HolyBolt::clone() { return new (blockAlloc(sizeof(HolyBolt))) HolyBolt(*this); }
 GameObject *Root::clone() { return new (blockAlloc(sizeof(Root))) Root(*this); }
