@@ -4309,3 +4309,4 @@ msg_load__8SkelightPc src/main/skeleton.cpp
 isEnemy__8SkeletonP10GameObject src/main/skeleton.cpp
 msg_run__13DiseaseCorpse src/main/diseasecorpse.cpp
 init__10MGWorldmap                            src/main/megatileinst.cpp
+loseBodyPart__5Ghouli src/main/ghoul.cpp

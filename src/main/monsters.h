@@ -21,6 +21,7 @@ public:
     char pad3C0[0x3D0 - sizeof(Creature)];
     void msg_draw();
     GameObject *clone();
+    void loseBodyPart(int part);
 };
 
 class BlackWidow : public Creature {
