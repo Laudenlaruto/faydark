@@ -4271,3 +4271,13 @@ setState__7Nataslai   src/main/natasla.cpp
 msg_run__10HateBridge   src/main/gothtrap.cpp
 msg_run__8HateGate   src/main/gothtrap.cpp
 msg_run__8HateInto   src/main/gothtrap.cpp
+canCast__15SkillFireFlaresP8Creature   src/main/skillcancast.cpp
+canCast__12SkillBlessedP8Creature   src/main/skillcancast.cpp
+canCast__18SkillAncestralCallP8Creature   src/main/skillcancast.cpp
+canCast__21SkillLightningWeaponsP8Creature   src/main/skillcancast.cpp
+canCast__16SkillFireWeaponsP8Creature   src/main/skillcancast.cpp
+canCast__16SkillColdWeaponsP8Creature   src/main/skillcancast.cpp
+canCast__16SkillCriticalHitP8Creature   src/main/skillcancast.cpp
+canCast__17SkillUndeadShieldP8Creature   src/main/skillcancast.cpp
+canCast__18SkillHammerOfWrathP8Creature   src/main/skillcancast.cpp
+canCast__22SkillRangerCriticalHitP8Creature   src/main/skillcancast.cpp
