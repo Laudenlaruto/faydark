@@ -4328,3 +4328,4 @@ lgKbdResetTranslationTable src/main/lgkbdopen.cpp
 lgKbMChangeThreadPriority src/main/lgkbdopen.cpp
 lgKbMResumeThread src/main/lgkbdopen.cpp
 lgKbMSuspendThread src/main/lgkbdopen.cpp
+lgKbdSetRepeatRate src/main/lgkbdopen.cpp

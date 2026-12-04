@@ -107,3 +107,38 @@ int lgKbMSuspendThread(void)
 }
 
 }
+
+extern "C" {
+
+struct LgRepeat {
+    char p0[0x60];
+    volatile int enable;
+    char p1[0x70 - 0x64];
+    volatile unsigned long long period;
+    volatile unsigned int delay;
+};
+extern LgRepeat GLibDataRepeat asm("GLibData");
+extern int GLibDataWords[] asm("GLibData");
+
+int lgKbdSetRepeatRate(unsigned int a, unsigned int b)
+{
+    if (a == 0 || b == 0) {
+        GLibDataWords[24] = 0;
+        return 0;
+    }
+    if (b < 0x14)
+        b = 0x14;
+    if (a < 0x64)
+        a = 0x64;
+    if (b > 0x7D0)
+        b = 0x7D0;
+    if (a > 0xBB8)
+        a = 0xBB8;
+    LgRepeat *g = &GLibDataRepeat;
+    g->delay = a;
+    g->enable = 1;
+    g->period = b;
+    return 0;
+}
+
+}
