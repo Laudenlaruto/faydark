@@ -1300,7 +1300,6 @@ segments:
       - [0x19E368, cpp, decomp/skillfirearrow_757]  # decompiled, see config/decompiled.txt
       - [0x19E438, cpp, decomp/skilllevels_758]  # decompiled, see config/decompiled.txt
       - [0x19E570, cpp, decomp/firearrowprojectile_759]  # decompiled, see config/decompiled.txt
-      - [0x19E5E0, asm, main/FireArrowProjectile_2]  # 1 funcs
       - [0x19E6A8, asm, main/ColdArrowProjectile]  # 6 funcs
       - [0x19FB40, cpp, decomp/skilllevels_760]  # decompiled, see config/decompiled.txt
       - [0x19FB70, asm, main/SkillColdArrow]  # 2 funcs
