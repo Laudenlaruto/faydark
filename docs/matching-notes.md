@@ -445,5 +445,15 @@ section, one bullet each, subject in bold first.
 - **Signed vs unsigned counter**: `signed char *c; c[off]--` gives `addiu -1`, an unsigned one `addiu 255`. Load the
   null-tested pointer through a raw cast before computing the ListHead pointer to get retail's register order.
 - **match.py columns**: the left column is retail.
+- **Negative or odd float literals**: the compiler truncates the decimal. For retail's printed value (rounded to 10 digits) write
+  a value just above its magnitude, still below the next float: `-2.6469669342042f` for C02967E8, `1.9999799729f` for 3FFFFF58.
+- **By-value class with a destructor goes by reference**: `~Point2() {}` (not a copy ctor) reproduces retail's Point2 argument and
+  its return copy via ldl/ldr.
+- **Narrowed byte loads (lb/lw + sb becoming lbu)**: store through an `int` temporary (`int a = *(int *)(buf - 4); ...; f = a;`,
+  or `int a = ((signed char *)buf)[-1]; ...`). Fixed JumpGate::msg_load and MaleDarkElf::msg_load; the same shape gave retail's lw.
+- **Retail `goto retry` loops, tail calls**: `return voidcall();` reproduces a tail-called void function.
+- **Mangled `A215`** means `char[216]`; sizeof(MGInst) is 0x70E4.
+- **Large constant memcpy** (0x1E0 bytes) is expanded inline by the compiler (ldl/ldr loop); retail calls memcpy, so
+  jumpGateLoad stays a draft. Static no-argument members mangle as `__3map` here, but retail has `__3mapv`.
 
 - **Float literal bits ("loader image differs ... bitoff is 3880 bytes shorter", 0 differing bytes)**: not a tooling bug: a literal whose truncated bits differ from retail's pool entry (e.g. 7.29167e-05f gives ...DA, retail ...DB; 0.03333333f gives ...87, retail ...88) makes place_data drop the pool. Read the `li.s` values in build/src/main/<unit>/<fn>.s against asm/data/main/lit4.lit4.s and respell (7.29167005e-05f, 0.03333333135f). Fixed initAnimation, runAnimation, HateProjectile::msg_draw.

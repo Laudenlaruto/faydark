@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-04 (04:20-05:40 run): upstream candidates
+- Matched: MegatileInst `getMegatileCenter` / `getMegatileOriginalCenter` (lit_convert wins); Line `gameLineAdd(Line *)`,
+  `gameLineGet`, `gameLineGetLineLen`, `gameLineGetVert`, `gameLineInitPathState`, `gameLineGetNextPoint`;
+  `JumpGate::msg_save` / `msg_load`; `SkillDiseaseTrail` / `SkillDiseaseShield::canCast`; Camera `clampZoomMag`,
+  `enforceMaxSpeed`, `Pop`, `Push`, `Save`, `Update`, `Camera()`, `AdvanceDialogSwoop`, `doInnorukCam`; the seven LavaTractor
+  events; `ShockProjectile::alreadyChained`; `StaticFire::updateSmokelets`; `MaleDarkElf::msg_save` / `msg_load`;
+  `FemaleDarkElf::msg_load`; `SkillDarkness::initRamps`. Total now 4264 functions, 26.117% of code bytes.
+- NONMATCHING drafts: `Camera::SetMode` (27/28; the callee `map::revealEntireMap()` mangles as `revealEntireMap__3map`, retail
+  has `__3mapv`), `jumpGateLoad` (the 0x1E0-byte `memcpy` is expanded inline, retail calls it), MGWorldmap `init` (21/23),
+  `getSolidity` (30/48), `displayExits` (5/12), `displaySolidity` (18/25).
+- Not attempted or too heavy: `Cthulu::msg_moveCollision`, `FemaleDarkElf::msg_draw`, `SkillFireStorm::canCast` (virtual call
+  through an unmodelled vtable), Vehicle and Catapult (no classes), `SkillGroundPound::canCast` (needs the Player array).
+- Lessons are in docs/matching-notes.md.
+
 ## 2026-12-03 (final stretch): Soul and Scorpion drafts
 - Matched: `Soul::demonNear`, `msg_trigger`, `msg_save`, `msg_load`.
 - NONMATCHING drafts: Soul `msg_hurt` (48/166), ctor (124/130), `setState` (288/418), `msg_draw` (only matches with an
