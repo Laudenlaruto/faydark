@@ -250,7 +250,7 @@ one_run() {
     [ -n "$session" ] || break
     resumes=$((resumes + 1))
     echo "== $(date) ended $(( (DEADLINE_AT - $(date +%s)) / 60 )) min before its deadline: resuming the session ($resumes)"
-    run_agent "It is $(date -u +%H:%M) UTC and this run's deadline is $DEADLINE UTC, so there is time left: continue with the next function (the next exact upstream reference, then the unit queue) instead of stopping, and write a final message only at the deadline. A denied command is not a blocker: run it in the allowed form your instructions give (such as .venv/bin/ninja). If both queues are really empty, or a blocker stops all remaining work, reply with exactly one line: DONE: <the reason>." --resume "$session"
+    run_agent "It is $(date -u +%H:%M) UTC and this run's deadline is $DEADLINE UTC, so there is time left. Spend it only on work likely to match: the next exact upstream reference in build/upstream-candidates.md, then small todo functions (tools/unit.py <unit> lists them with their sizes) and near-misses already 90% or more aligned, in this unit or any other. Don't start large functions now, and don't commit new drafts under about 80% aligned: they use quota that later runs would turn into matches. Write a final message only at the deadline. A denied command is not a blocker: run it in the allowed form your instructions give (such as .venv/bin/ninja). If nothing likely to match is left, or a blocker stops all remaining work, reply with exactly one line: DONE: <the reason>." --resume "$session"
   done
   kill "$WATCH" 2>/dev/null
   echo "== $(date) agent finished"
