@@ -84,7 +84,20 @@ public:
     void AddNPCDriver(NPC *npc);
     int haveRoom();
     int isPassenger(int id);
+    void startForces();
 };
+
+void Vehicle::startForces()
+{
+    volatile float *f = (volatile float *)this;
+    float z = 0.0f;
+    f[0x7C8 / 4] = z;
+    f[0x7DC / 4] = z;
+    f[0x7D8 / 4] = z;
+    f[0x7D4 / 4] = z;
+    f[0x7D0 / 4] = z;
+    f[0x7CC / 4] = z;
+}
 
 int Vehicle::isPassenger(int id)
 {
