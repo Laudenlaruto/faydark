@@ -287,7 +287,16 @@ public:
 
 class MaleDarkElf : public Creature {
 public:
-    char pad3C0[0x460 - sizeof(Creature)];
+    signed char f3C0;           // 0x3C0: saved with the elf
+    char pad3C1[3];
+    int f3C4;                   // 0x3C4: saved with the elf
+    int f3C8;                   // 0x3C8: saved with the elf
+    char pad3CC[0x458 - 0x3CC];
+    int f458;                   // 0x458: saved with the elf, passed to initType
+    char pad45C[4];
+    void initType(bool flag);
+    int msg_save(char *buf);
+    int msg_load(char *buf);
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();

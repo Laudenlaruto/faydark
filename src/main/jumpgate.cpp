@@ -28,22 +28,21 @@ int jumpGateLoad(char *buf)
 
 void objectAddToRunList(GameObject *obj);
 
-#ifdef NONMATCHING
-// 29/36 aligned, same size: retail loads the two bytes with lb (sign-extending) before storing them and computes the light's address
-// after the stores; ours narrows the loads to lbu.
 // Reads the two state bytes back; a gate that was open starts its idle animation again.
 int JumpGate::msg_load(char *buf)
 {
     signed char *p = (signed char *)buf;
+    int a, b;
     buf++;
-    ((signed char *)this)[0x4D] = ((signed char *)buf)[-1];
+    a = ((signed char *)buf)[-1];
     buf++;
-    ((signed char *)this)[0x4E] = ((signed char *)buf)[-1];
-    if (((signed char *)buf)[-1] != 0) {
+    ((signed char *)this)[0x4D] = a;
+    b = ((signed char *)buf)[-1];
+    ((signed char *)this)[0x4E] = b;
+    if (b != 0) {
         lightActivate(&light);
         animAdd(&anim, (AnimationHeader *)lumpFindResource((char *)f90, "jumpgate_idle.anm"), 3);
     }
     objectAddToRunList(this);
     return (signed char *)buf - p;
 }
-#endif

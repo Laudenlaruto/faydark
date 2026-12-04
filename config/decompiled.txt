@@ -786,6 +786,9 @@ setPassableState__8HackDoorb                  src/main/stubs13.cpp
 eventDeActivate__11LavaTractor                src/main/stubs13.cpp
 alreadyChained__15ShockProjectileP10GameObject src/main/shockprojectile.cpp
 updateSmokelets__10StaticFire                 src/main/staticfire.cpp
+msg_load__8JumpGatePc                         src/main/jumpgate.cpp
+msg_save__11MaleDarkElfPc                     src/main/maledarkelf.cpp
+msg_load__11MaleDarkElfPc                     src/main/maledarkelf.cpp
 eventActivate__11LavaTractor                  src/main/stubs13.cpp
 eventGasOn__11LavaTractor                     src/main/stubs13.cpp
 eventGasOff__11LavaTractor                    src/main/stubs13.cpp
