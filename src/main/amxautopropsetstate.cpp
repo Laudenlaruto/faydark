@@ -84,6 +84,28 @@ int amxShowCompass(__amx *amx, int *params)
     return 0;
 }
 
+class NPC;
+class Vehicle {
+public:
+    void AddNPCDriver(NPC *npc);
+};
+
+int amxPutNPCInVehicle(__amx *amx, int *params)
+{
+    char a[0xA0];
+    char b[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(a, addr);
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(b, addr);
+    Vehicle *v = (Vehicle *)objectFindObject(a);
+    if (v != 0) {
+        v->AddNPCDriver((NPC *)objectFindObject(b));
+    }
+    return 0;
+}
+
 // A vehicle driven by a script: the controlling slot and its throttle.
 struct ControlledVehicle {
     char pad000[0x2F0];
