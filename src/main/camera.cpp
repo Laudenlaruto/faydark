@@ -50,15 +50,11 @@ public:
     void enforceMaxSpeed(Point3 *v);
 };
 
-#ifdef NONMATCHING
-struct map {
-    static void revealEntireMap(void);
-};
+// map::revealEntireMap is declared as a free function with the retail symbol name, since ours mangles it differently.
+void mapRevealEntireMap(void) asm("revealEntireMap__3mapv");
 
 extern int gameShowEnemiesInMap;
 
-// 27/28 aligned: only the callee's name differs, ours mangles map::revealEntireMap as revealEntireMap__3map, retail as
-// revealEntireMap__3mapv.
 // Switches mode (1 follows the players, 3..5 are the map views, which uncover the whole map).
 void Camera::SetMode(int newMode)
 {
@@ -67,12 +63,11 @@ void Camera::SetMode(int newMode)
         f3C = 0;
         f98 = 0;
     } else if ((unsigned)(newMode - 3) < 3) {
-        map::revealEntireMap();
+        mapRevealEntireMap();
         gameShowEnemiesInMap = 1;
     }
     mode = newMode;
 }
-#endif
 
 extern float worldCameraPos[];
 extern float worldCameraMatrix[];
