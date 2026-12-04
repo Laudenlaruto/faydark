@@ -33,3 +33,10 @@ void commSetLocalEcho(int on)
         commSendmask &= ~(1 << playerNum);
     }
 }
+
+extern int commRVInternal;
+extern int commRVThresh;
+
+void commSetRecordVolume(int v) { commRVInternal = (v * 25) / 0x10000; }
+
+void commSetRecordThreshold(int v) { commRVThresh = (v * 0x7FFF) / 0x20000; }
