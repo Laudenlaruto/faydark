@@ -6,6 +6,7 @@ struct _worldHeader;
 extern _worldHeader *world;
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 int playerGetSkillRank(int p, int skill);
+void *blockAlloc(int size);
 float icos(int a);
 float isin(int a);
 
@@ -39,4 +40,29 @@ int SkillFireStorm::canCast(Creature *c)
             return 0;
     }
     return 1;
+}
+
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+class GameObject;
+class FireStorm {
+public:
+    FireStorm(int rank, GameObject *caster, Point3 at, Skill *skill);
+};
+
+// Drops a firestorm twelve steps ahead of the caster, on the ground there.
+int SkillFireStorm::cast(int rank, Creature *c, Point3 at, short heading)
+{
+    float reach = getRankValue(1, rank);
+    Point3 o;
+    o.x = icos(heading) * reach * 12.0f;
+    float y = isin(heading) * reach * 12.0f;
+    Point3 *op = &o;
+    op->y = y;
+    op->x += at.x;
+    op->z = 0.0f;
+    op->y += at.y;
+    op->z += worldFindHeight(world, o, reach);
+    op->z += 6.0f;
+    new (blockAlloc(0xA8)) FireStorm(rank, (GameObject *)c, o, this);
+    return 0;
 }

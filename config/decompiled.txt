@@ -4289,3 +4289,4 @@ canCast__15SkillShieldBashP8Creature   src/main/skillshieldbash.cpp
 canCast__16SkillGroundPoundP8Creature src/main/skillgroundpound.cpp
 canCast__18SkillConvertUndeadP8Creature src/main/skillconvertundead.cpp
 canCast__14SkillFireStormP8Creature src/main/skillfirestorm.cpp
+cast__14SkillFireStormiP8CreatureG6Point3s src/main/skillfirestorm.cpp

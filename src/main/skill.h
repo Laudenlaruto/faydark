@@ -9,6 +9,7 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
               float g, float h);
 
 class Creature;
+struct Point3;
 
 class Spell {
 public:
@@ -129,7 +130,7 @@ class SkillResistPoison : public Skill { public: int getLevelRequirement(int lev
 class SkillPoisonRain : public Skill { public: SkillPoisonRain();int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillSummonSkeleton : public Skill { public: SkillSummonSkeleton();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillBash : public Skill { public: SkillBash();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
-class SkillFireStorm : public Skill { public: SkillFireStorm(); int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
+class SkillFireStorm : public Skill { public: SkillFireStorm(); int canCast(Creature *c); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillConeOfFire : public Skill { public: SkillConeOfFire(); int canCast(Creature *c); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillRoot : public Skill { public: SkillRoot();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillCriticalHit : public Skill { public: SkillCriticalHit();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
