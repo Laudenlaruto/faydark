@@ -891,6 +891,8 @@ amx_GetUserData                                 src/main/stubs9.cpp
 amx_InitJIT                                     src/main/stubs9.cpp
 amx_NameLength                                  src/main/stubs9.cpp
 amx_NumPublics                                  src/main/stubs9.cpp
+amx_NumPubVars                                  src/main/stubs9.cpp
+amx_Debug                                       src/main/stubs9.cpp
 amx_SetCallback                                 src/main/stubs9.cpp
 amx_SetDebugHook                                src/main/stubs9.cpp
 amx_RaiseError                                  src/main/stubs9.cpp

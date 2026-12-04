@@ -143,6 +143,14 @@ extern "C" int amx_NumPublics(void **amx, int *count)
     return 0;
 }
 
+extern "C" int amx_NumPubVars(void **amx, int *count)
+{
+    *count = *(short *)((char *)*amx + 0x38);
+    return 0;
+}
+
+extern "C" int amx_Debug() { return 0x15; }
+
 extern "C" int amx_SetCallback(void *amx, int callback)
 {
     *(int *)((char *)amx + 4) = callback;
