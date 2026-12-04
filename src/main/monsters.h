@@ -25,6 +25,9 @@ public:
     void msg_draw();
     GameObject *clone();
     void setState(int newState);
+#ifdef NONMATCHING
+    void msg_run();
+#endif
     void loseBodyPart(int part);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     Ghoul(Point3 pos, short heading, int blue, char **tags);
