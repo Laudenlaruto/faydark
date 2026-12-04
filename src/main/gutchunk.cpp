@@ -2196,3 +2196,124 @@ void makeExplosion(Point3 pos, float scale)
     }
 }
 #endif
+
+struct ShooterPlayerSlot {
+    char pad0000[0x5570];
+    GameObject *creature;       // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern ShooterPlayerSlot player[];
+
+// Draft of the wall shooter: it runs every frame while a player is within 720 units, else on the medium list. Every `f54` frames
+// (or while one of its four arrow counters runs) it looks along each of the four directions (a 192 wide, 720 long box) for
+// something with bit 0x40 set and a clear line to it; kind 0 sprays sparks, kind 1 (when that direction's counter is a
+// multiple of 8) shoots a random arrow with its swish sound, and counts the counter down.
+// NONMATCHING draft, 265/449 aligned, size 0x6e8 vs 0x710: written from the m2c output alone; the arguments of worldHitscan and of the arrow's MissileWeapon are guesses.
+#ifdef NONMATCHING
+void Shooter::msg_run()
+{
+    char near = 0;
+    for (int i = 0; i < nmPlayers; i++) {
+        GameObject *p = player[i].creature;
+        if (p) {
+            float dx = pos.x - p->pos.x;
+            float dy = pos.y - p->pos.y;
+            float dz = pos.z - p->pos.z;
+            if (dx * dx + dy * dy + dz * dz < 518400.0f)
+                near = 1;
+        }
+    }
+    if (near != f4C) {
+        if (near)
+            objectAddToRunList(this);
+        else
+            objectAddToMediumRunList(this);
+    }
+    f4C = near;
+    if (f52 == 1) {
+        if (frameNm % (short)f54 == 0) {
+            for (int i = 0; i < 4; i++) {
+                if (f4D[i] == 0)
+                    f4D[i] = 40;
+            }
+        }
+    }
+    if (frameNm % f54 == 0 || f4D[0] + f4D[1] + f4D[2] + f4D[3] != 0) {
+        for (int dir = 0; dir < 4; dir++) {
+            Point3 ray(0.0f, 0.0f, 0.0f);
+            Point3 lo(pos.x, pos.y, pos.z - 60.0f);
+            Point3 hi(pos.x, pos.y, pos.z + 60.0f);
+            switch (dir) {
+            case 0:
+                heading = 0;
+                ray.x = 1.0f;
+                hi.x = pos.x + 720.0f;
+                lo.y = pos.y - 96.0f;
+                hi.y = pos.y + 96.0f;
+                break;
+            case 1:
+                heading = -0x4000;
+                ray.y = -1.0f;
+                lo.x = pos.x - 96.0f;
+                hi.x = pos.x + 96.0f;
+                lo.y = pos.y - 720.0f;
+                break;
+            case 2:
+                heading = -0x8000;
+                ray.x = -1.0f;
+                lo.x = pos.x - 720.0f;
+                lo.y = pos.y - 96.0f;
+                hi.y = pos.y + 96.0f;
+                break;
+            default:
+                heading = 0x4000;
+                ray.y = 1.0f;
+                lo.x = pos.x - 96.0f;
+                hi.x = pos.x + 96.0f;
+                hi.y = pos.y + 720.0f;
+                break;
+            }
+            GameObject *found[256];
+            objectFindInBox(lo, hi, found, 0x100);
+            for (int i = 0; found[i]; i++) {
+                if (!(found[i]->flags & 0x40))
+                    continue;
+                Point3 from(pos.x + icos(heading) * 36.0f, pos.y + isin(heading) * 36.0f, pos.z);
+                if (worldHitscan(world, from, ray, 48.0f, 0) != -1.0f)
+                    continue;
+                if (f52 == 0) {
+                    Point3 vel(icos(heading) * 240.0f, isin(heading) * 240.0f, 0.0f);
+                    Point3 at(pos.x + icos(heading) * 34.0f, pos.y + isin(heading) * 34.0f, pos.z);
+                    int n = (levelFlags & 0x8000) ? 60 : 25;
+                    new (blockAlloc(sizeof(Sparks))) Sparks(at, vel, 0, 0, 0, n, 12, 0, 80);
+                } else if (f52 == 1) {
+                    if (f4D[dir] != 0) {
+                        if ((f4D[dir] & 7) == 0) {
+                            int ang = heading + eRand() % 1000 - 500;
+                            float dx = icos(ang) * 4.0f;
+                            float dy = isin(ang) * 4.0f;
+                            int up = eRand() % 60 - 30;
+                            Point3 vel(dx * 100.0f, dy * 100.0f, (float)up);
+                            Point3 at(pos.x + icos(heading) * 22.0f, pos.y + isin(heading) * 22.0f, pos.z);
+                            char name[0x50];
+                            sprintf(name, D_0046CFD0, eRand() % 5 + 1);
+                            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), this, 1.0f);
+                            int a = 1;
+                            int b = 6;
+                            if (levelFlags & 0x8000) {
+                                a = 10;
+                                b = 34;
+                            }
+                            new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
+                                                                                  (_texture *)item::globalItem[0].resource1, at, vel,
+                                                                                  ang - 0x4000, 0, 0, 0, a, b, 0, 0, 10, 4, 0);
+                        }
+                        if (f4D[dir] != 0)
+                            f4D[dir]--;
+                    }
+                }
+            }
+        }
+    }
+}
+#endif

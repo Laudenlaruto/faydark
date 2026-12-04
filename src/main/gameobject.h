@@ -655,6 +655,7 @@ public:
     unsigned short f54;
     Shooter(Point3 pos, int heading, char **tagList);
     GameObject *clone();
+    void msg_run();
 };
 
 class DoorSecret : public WorldPart {
