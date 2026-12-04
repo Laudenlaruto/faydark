@@ -948,15 +948,16 @@ public:
     unsigned char f70;
     unsigned short f72;
     unsigned short f74;
-    unsigned short f76;
-    unsigned short f78;
-    unsigned short f7A;
+    short f76;
+    short f78;
+    short f7A;
     int f7C;
     Light light;           // 0x80
     char text[1000];       // 0xBC
     int f4A4;
     StaticFire(Point3 at, float life, int n, float scale);
     GameObject *clone();
+    void updateSmokelets();
 };
 
 class Root: public Projectile {
