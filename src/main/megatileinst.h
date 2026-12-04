@@ -13,8 +13,8 @@ struct MegatileInst {
 // One placed megatile instance (28900 bytes: sizeof makes MGWorldmap::getid's divide a multiply by 0x241B1209).
 struct MGInst {
     struct Entry {
-        int done;                       // 0 until the entry has been run
-        int pad4;
+        int state;                      // 0 until the entry has been run, 3 when it spawned `child`
+        MGInst *child;
     };
 
     MegatileInst *mega;                 // 0x0000
@@ -62,5 +62,7 @@ public:
 
     void init();
     void cycle();
+    void activate(MGInst *i);
     void deactivate(MGInst *i);
+    void removeInstance(MGInst *i);
 };

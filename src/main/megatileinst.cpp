@@ -110,19 +110,59 @@ void MGInst::cycle(MGGlobals *g)
 {
     int i;
     g->deactivate(this);
-    if (selected != -1 && entries[selected].done == 0 && doEntry(selected, g)) {
+    if (selected != -1 && entries[selected].state == 0 && doEntry(selected, g)) {
         destroy(g);
         if (owner)
             owner->childKilled(this, g);
         return;
     }
     for (i = 0; i < mega->getExitCount(); i++) {
-        if (entries[i].done == 0 && doEntry(i, g)) {
+        if (entries[i].state == 0 && doEntry(i, g)) {
             destroy(g);
             if (owner)
                 owner->childKilled(this, g);
             return;
         }
+    }
+}
+
+// Destroys the instances this one spawned, then the instance itself.
+void MGInst::destroy(MGGlobals *g)
+{
+    for (int i = 0; i < mega->getExitCount(); i++) {
+        if (entries[i].state == 3)
+            entries[i].child->destroy(g);
+    }
+    g->removeInstance(this);
+}
+
+// Forgets `child` and runs this instance again.
+void MGInst::childKilled(MGInst *child, MGGlobals *g)
+{
+    for (int i = 0; i < mega->getExitCount(); i++) {
+        if (entries[i].child == child) {
+            entries[i].state = 0;
+            entries[i].child = 0;
+        }
+    }
+    g->activate(this);
+}
+
+// Marks slot `i` in use.
+void MGGlobals::activate(MGInst *i)
+{
+    if (!active[i - inst]) {
+        active[i - inst] = 1;
+        pad_E34DC++;
+    }
+}
+
+// Marks slot `i` free.
+void MGGlobals::deactivate(MGInst *i)
+{
+    if (active[i - inst]) {
+        active[i - inst] = 0;
+        pad_E34DC--;
     }
 }
 

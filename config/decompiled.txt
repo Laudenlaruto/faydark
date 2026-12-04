@@ -1130,6 +1130,10 @@ spanTo__10MGWorldmapii                        src/main/megatileinst.cpp
 init__9MGGlobals                              src/main/megatileinst.cpp
 cycle__9MGGlobals                             src/main/megatileinst.cpp
 cycle__6MGInstP9MGGlobals                     src/main/megatileinst.cpp
+destroy__6MGInstP9MGGlobals                   src/main/megatileinst.cpp
+childKilled__6MGInstP6MGInstP9MGGlobals       src/main/megatileinst.cpp
+activate__9MGGlobalsP6MGInst                  src/main/megatileinst.cpp
+deactivate__9MGGlobalsP6MGInst                src/main/megatileinst.cpp
 megatileInstInit__FP12MegatileInstPv      src/main/megatileinst.cpp
 shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 displayItems__FiiP12screenStructi             src/main/shopdaemon.cpp
