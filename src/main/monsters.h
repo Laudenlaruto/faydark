@@ -103,7 +103,14 @@ public:
 
 class FemaleDarkElf : public Creature {
 public:
-    char pad3C0[0x458 - sizeof(Creature)];
+    signed char f3C0;           // 0x3C0: saved with the elf
+    char pad3C1[3];
+    int f3C4;                   // 0x3C4: saved with the elf
+    char pad3C8[0x450 - 0x3C8];
+    int f450;                   // 0x450: saved with the elf
+    char pad454[4];
+    void initType(bool flag);
+    int msg_load(char *buf);
     GameObject *clone();
 };
 
