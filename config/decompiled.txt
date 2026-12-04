@@ -4298,3 +4298,4 @@ cast__16SkillPoisonArrowiP8CreatureG6Point3s src/main/skillpoisonarrow.cpp
 msg_draw__19FireArrowProjectile src/main/firearrowprojectile.cpp
 msg_draw__9FireFlare src/main/fireflare.cpp
 msg_draw__11DiseaseBolt src/main/diseasebolt.cpp
+msg_draw__15ShockProjectile src/main/shockprojectile.cpp

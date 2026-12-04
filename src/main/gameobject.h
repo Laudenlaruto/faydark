@@ -1050,7 +1050,9 @@ class ShockProjectile : public GameObject {
 public:
     char pad4C[8];
     ShockChainLink *chain;      // 0x54: the objects this bolt already jumped to
+    int endFrame;               // 0x58: the frame it fades out by
     GameObject *clone();
+    void msg_draw();
     int alreadyChained(GameObject *obj);
 };
 
