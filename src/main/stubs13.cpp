@@ -88,7 +88,26 @@ public:
     void msg_collision(GameObject *o);
     void GetNPCPosition(Point3 *p, short *yaw);
     void getSeatPosition(int seat, Point3 *p);
+    void addPassenger(int id);
+    void removePassenger(int id);
+    void msg_poke(int id);
+    void Kick();
 };
+
+extern char levelName[];
+extern "C" int strcmp(const char *, const char *);
+
+void Vehicle::msg_poke(int id) { addPassenger(id); }
+
+void Vehicle::Kick()
+{
+    if (strcmp(levelName + 0x51, "lava2") == 0) {
+        removePassenger(0);
+        removePassenger(1);
+        removePassenger(2);
+        removePassenger(3);
+    }
+}
 
 void Vehicle::GetNPCPosition(Point3 *p, short *yaw)
 {
