@@ -158,7 +158,7 @@ todo  main/SkillShockOfFire                       6    1064
 todo  main/SkillFrostStorm                        5    1128
 todo  main/SkillHammerOfWrath                    16    8600
 todo  main/SkillConeOfFire                       13    4800
-todo  main/SkillRegeneration                      7     328
+done  main/SkillRegeneration                     7     328
 todo  main/SkillWizardBeam                       12   10288
 todo  main/SkillBlindingLight                    14    3336
 todo  main/SkillRepulseUndead                     9    1456
