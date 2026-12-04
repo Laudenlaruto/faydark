@@ -53,7 +53,9 @@ char *gameLineGetVert(int i, int n)
     return l->points + (n % l->count) * 64;
 }
 
-struct Point3;
+struct Point3 {
+    float x, y, z;
+};
 extern "C" void *memset(void *, int, unsigned int);
 
 // Where a critter has got to along a line: 0x38 bytes.
@@ -62,8 +64,8 @@ struct gameLinePathState {
     char pad04[0x10];
     char *path;                         // 0x14
     char pad18[4];
-    int f1C;                            // 0x1C
-    int f20;                            // 0x20
+    int line;                           // 0x1C: index of the line
+    int index;                          // 0x20: the point it has got to
     char pad24[0x38 - 0x24];
 };
 
@@ -73,6 +75,15 @@ void gameLineInitPathState(gameLinePathState *s, char *path, Point3 *start)
     memset(s, 0, 0x38);
     s->start = start;
     s->path = path;
-    s->f20 = -1;
-    s->f1C = -1;
+    s->index = -1;
+    s->line = -1;
+}
+
+// The point `n` ahead of where the path has got to (wrapped).
+void gameLineGetNextPoint(gameLinePathState *s, int n, Point3 *out)
+{
+    Line *l = gameLines[s->line];
+    int i = s->index + n;
+    Point3 *p = (Point3 *)(l->points + (i % l->count) * 64);
+    *out = *p;
 }
