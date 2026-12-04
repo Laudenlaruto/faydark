@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-04 (15:10-16:30 run): amxAutoPropSetState natives and small leftovers
+- Matched in `src/main/amxautopropsetstate.cpp`: `amxAddHelpMessage`, `amxAddQuest`, `amxSound`, `amxShowBust`,
+  `amxAddExpandingPoolUnder`, `amxShowCompass`, `amxControlVehicle`, `amxPutNPCInVehicle`, `amxParticleMorph`,
+  `amxAddParticleOnObject`, `amxRemovePlayerItem`, `amxPutPlayersInVehicle`, `checkForMonsters`, `amxPlayerHasItem`,
+  `amxGivePlayerExp`. Also `amx_NumPubVars` / `amx_Debug` (stubs9.cpp) and earlier keyboard, vehicle, recievepacket,
+  get_time, supplement_crt0, lgcodec, dpdiv and gameobject3 functions.
+- Gotchas: pad locals to the retail frame with a `struct { char buf[0xA0]; int *addr; ... } l`; `new (blockAlloc(n)) T(...)`
+  gives the allocate-and-construct null check; pass `obj->pos` straight to a by-value Point3 parameter (a local copy changes
+  the frame); pointers into `float[4]` arrays reproduce the retail frame; a class whose first virtual is never defined in the
+  unit emits no vtable, so standalone classes work as call targets.
+- Near misses: `amxGivePlayerGold` (7/19) and `amxTakePlayerGold` (19/23): retail keeps a pointer at `player[i] + 0xE0` and
+  loads gold at 8(ptr); a nested struct at 0xE0 did not change our output (we fold 232 into the load).
+- Not matched: `strcpy(unsigned short*, const char*)`, `Innoruuk::msg_draw`, `NPC::msg_save`, `Mummy::msg_draw`,
+  `jumpGateLoad`, `Vehicle::removePassenger`, `getSolidity`, `evaluateCreatureRampAtRank`, `swap<RouteHeap>`,
+  `swap<RouteBuffer>`, `Gsm_Short_Term_Synthesis_Filter`.
+
 ## 2026-12-04 (10:00-10:20 run): lgKbdOpen unit and small leftovers
 - Matched: `BlackWidow::loseBodyPart`, `SnowballSpell::msg_draw`, `commSetRecordVolume` / `commSetRecordThreshold`; in the new
   `src/main/lgkbdopen.cpp` (C names, `extern "C"`): `lgIsBitSet`, `lgIsKeyPressed`, `lgKbdEnumHint`, `lgMouseEnumHint`,
