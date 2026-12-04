@@ -107,7 +107,7 @@ todo  main/addpmlist                             14   11568
 todo  main/deprerotate                            6    2600
 todo  main/Camera                                41   16520
 todo  main/cvProcess                              1    1104
-todo  main/Vehicle                               65   33192
+wip   main/Vehicle                             65   33192
 todo  main/Line                                  19    6200
 todo  main/playerSelectionStart                  37   28112
 todo  main/Cthulu                                 5    5792
