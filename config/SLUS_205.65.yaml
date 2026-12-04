@@ -197,7 +197,6 @@ segments:
       - [0x03BA30, cpp, decomp/amxautopropsetstate_081]  # decompiled, see config/decompiled.txt
       - [0x03BAA8, cpp, decomp/stubs16_082]  # decompiled, see config/decompiled.txt
       - [0x03BAE0, cpp, decomp/amxautopropsetstate_083]  # decompiled, see config/decompiled.txt
-      - [0x03BB40, asm, main/amxGivePlayerGold]  # 2 funcs
       - [0x03BBE8, cpp, decomp/stubs16_084]  # decompiled, see config/decompiled.txt
       - [0x03BC28, asm, main/amxPlayGotItemSound]  # 1 funcs
       - [0x03BCA8, cpp, decomp/stubs9_085]  # decompiled, see config/decompiled.txt

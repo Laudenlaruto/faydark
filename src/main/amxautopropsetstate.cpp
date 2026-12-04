@@ -300,12 +300,14 @@ int amxGivePlayerExp(__amx *amx, int *params)
     return 0;
 }
 
+static inline PlayerSlot *PlayerPurse(int i) { return &player[i]; }
+
 // Splits gold evenly between the players.
 int amxGivePlayerGold(__amx *amx, int *params)
 {
-    int n = nmPlayers;
-    for (int i = 0; i < n; i++) {
-        player[i].purse.gold += params[1] / n;
+    for (int i = 0; i < nmPlayers; i++) {
+        int *p = &PlayerPurse(i)->purse.pad0;
+        p[2] += params[1] / nmPlayers;
     }
     return 0;
 }
@@ -313,10 +315,10 @@ int amxGivePlayerGold(__amx *amx, int *params)
 int amxTakePlayerGold(__amx *amx, int *params)
 {
     for (int i = 0; i < nmPlayers; i++) {
-        PlayerSlot *p = &player[i];
-        p->purse.gold -= params[1] / nmPlayers;
-        if (p->purse.gold < 0) {
-            p->purse.gold = 0;
+        int *p = &PlayerPurse(i)->purse.pad0;
+        p[2] -= params[1] / nmPlayers;
+        if (p[2] < 0) {
+            p[2] = 0;
         }
     }
     return 0;
