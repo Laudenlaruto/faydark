@@ -4281,3 +4281,6 @@ canCast__16SkillCriticalHitP8Creature   src/main/skillcancast.cpp
 canCast__17SkillUndeadShieldP8Creature   src/main/skillcancast.cpp
 canCast__18SkillHammerOfWrathP8Creature   src/main/skillcancast.cpp
 canCast__22SkillRangerCriticalHitP8Creature   src/main/skillcancast.cpp
+getRegenAmount__12SpellBlessed   src/main/skillblessed.cpp
+getDamageScale__18SpellAncestralCall   src/main/skillancestralcall.cpp
+getAttackSpeedScale__18SpellAncestralCall   src/main/skillancestralcall.cpp
