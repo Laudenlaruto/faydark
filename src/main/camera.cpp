@@ -10,7 +10,11 @@ public:
     int mode;                           // 0x34
     int f38;                            // 0x38
     int f3C;                            // 0x3C
-    char pad40[0x90 - 0x40];
+    char pad40[8];
+    int f48;                            // 0x48
+    char pad4C[0x14];
+    int f60;                            // 0x60
+    char pad64[0x90 - 0x64];
     float zoomMag;                      // 0x90: how far the camera is zoomed, 0..1
     char pad94[4];
     int f98;                            // 0x98
@@ -23,6 +27,10 @@ public:
     float savedPos[3];                  // 0x170
 
     int Save(char *p);
+    void Update();
+    void doDebugCam();
+    void doNormalCam();
+    void doInnorukCam();
     void Pop();
     void SetMode(int mode);
     void SetYaw(int v);
@@ -56,6 +64,44 @@ void Camera::SetMode(int newMode)
     mode = newMode;
 }
 #endif
+
+extern int gameNoDraw;
+extern int gameControlPaused;
+extern int world;
+extern int coreLoading;
+extern signed char hudNetWaiting;
+extern signed char hudDisplayNetCamToggle;
+int gameIsPaused();
+int DLG_Active();
+int playerLocalPlayerBusy();
+
+// Decides whether the camera may be moved by the player (f60), then runs the camera of the current mode.
+void Camera::Update()
+{
+    hudDisplayNetCamToggle = 0;
+    if (gameIsPaused() || !world || gameNoDraw || coreLoading || hudNetWaiting || DLG_Active() || gameControlPaused
+        || playerLocalPlayerBusy()) {
+        f60 = 0;
+    } else {
+        f60 = 1;
+    }
+    int t = mode;
+    if (t == 1 || f48 != 0) {
+        doNormalCam();
+        t = f48;
+        if (t == 1 && mode != t) {
+            f48 = 2;
+        }
+    } else {
+        if ((unsigned)(t - 3) < 3U) {
+            doDebugCam();
+            return;
+        }
+        if (t == 2) {
+            doInnorukCam();
+        }
+    }
+}
 
 extern float worldCameraPos[];
 extern float worldCameraMatrix[];
