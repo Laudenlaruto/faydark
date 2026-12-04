@@ -4331,3 +4331,4 @@ lgKbMSuspendThread src/main/lgkbdopen.cpp
 lgKbdSetRepeatRate src/main/lgkbdopen.cpp
 lgMouseClose src/main/lgkbdopen.cpp
 lgKbdClose src/main/lgkbdopen.cpp
+lgKbMUnloadIopModule src/main/lgkbdopen.cpp

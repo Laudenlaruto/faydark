@@ -1639,8 +1639,8 @@ segments:
       - [0x1E48E8, cpp, decomp/sifmrpc_925]  # decompiled, see config/decompiled.txt
       - [0x1E4AC0, asm, main/sceSifMUnBindRpc]  # 2 funcs
       - [0x1E4E48, asm, main/CallRpc]  # 44 funcs
-      - [0x1E63D0, asm, main/lgKbdOpen]  # 9 funcs
-      - [0x1E70F8, cpp, decomp/lgkbdopen_926]  # decompiled, see config/decompiled.txt
+      - [0x1E63D0, asm, main/lgKbdOpen]  # 8 funcs
+      - [0x1E7070, cpp, decomp/lgkbdopen_926]  # decompiled, see config/decompiled.txt
       - [0x1E71E0, asm, main/lgKbdReInit]  # 2 funcs
       - [0x1E73C8, cpp, decomp/lgkbdopen_927]  # decompiled, see config/decompiled.txt
       - [0x1E7490, asm, main/lgKbdReadState]  # 1 funcs

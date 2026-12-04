@@ -201,4 +201,28 @@ int lgKbdClose(int handle)
     return 0;
 }
 
+int sceSifSearchModuleByName(const char *name);
+int sceSifStopModule(int id, int argc, const char *args, int *result);
+int sceSifUnloadModule(int id);
+int printf(const char *fmt, ...);
+void lgKbMPrepareForRebootIOP(void);
+
+int lgKbMUnloadIopModule(void)
+{
+    int status;
+    int id = sceSifSearchModuleByName("Lgkbm");
+    if (id < 0)
+        return 0x80000000;
+    lgKbMPrepareForRebootIOP();
+    if (sceSifStopModule(id, 0, 0, &status) < 0) {
+        printf("Error stopping Module\n");
+        return 0x80000000;
+    }
+    if (sceSifUnloadModule(id) < 0) {
+        printf("Error Unloading the module\n");
+        return 0x80000000;
+    }
+    return 0;
+}
+
 }
