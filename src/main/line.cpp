@@ -1,6 +1,14 @@
 // Unit main/Line: the "game lines" (polylines placed in the level editor).
 
+struct Point3 {
+    float x, y, z;
+};
+
+void *blockAlloc(int size);
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+
 struct Line {
+    Line(Point3 at, short heading, char **tags);
     char *name;                         // 0x00
     int count;                         // 0x04: number of points
     int closed;                         // 0x08
@@ -13,6 +21,8 @@ extern Line *gameLines[];
 extern int gameLineCount;
 
 // Adds `line` to the table.
+#ifdef NONMATCHING
+// unverified: left by an interrupted run
 void gameLineAdd(Line *line)
 {
     int *p = &gameLineCount;
@@ -20,6 +30,19 @@ void gameLineAdd(Line *line)
     int next = n + 1;
     gameLines[n] = line;
     *p = next;
+}
+#endif
+
+// Builds a line from the level's tags and adds it to the table.
+void gameLineAdd(Point3 at, short heading, char **tags)
+{
+    Point3 copy = at;
+    Line **slot = &gameLines[gameLineCount++];
+    void *p = blockAlloc(0x18);
+    Line *l = 0;
+    if (p)
+        l = new (p) Line(copy, heading, tags);
+    *slot = l;
 }
 
 extern "C" int strcasecmp(const char *, const char *);
@@ -53,9 +76,6 @@ char *gameLineGetVert(int i, int n)
     return l->points + (n % l->count) * 64;
 }
 
-struct Point3 {
-    float x, y, z;
-};
 extern "C" void *memset(void *, int, unsigned int);
 
 // Where a critter has got to along a line: 0x38 bytes.
