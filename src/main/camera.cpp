@@ -22,6 +22,7 @@ public:
     char pad16C[4];
     float savedPos[3];                  // 0x170
 
+    int Save(char *p);
     void Pop();
     void SetMode(int mode);
     void SetYaw(int v);
@@ -55,6 +56,41 @@ void Camera::SetMode(int newMode)
     mode = newMode;
 }
 #endif
+
+extern float worldCameraPos[];
+extern float worldCameraMatrix[];
+
+// Writes the world camera position and matrix, the angles, two words, three floats and 0x60 bytes of state; returns the size.
+int Camera::Save(char *p)
+{
+    char *a = (char *)this;
+    char *out = p;
+    unsigned char *src = (unsigned char *)a + 0x100;
+    int i, j, k;
+    short h;
+    *(float *)p = worldCameraPos[0], p += 4;
+    *(float *)p = worldCameraPos[1], p += 4;
+    *(float *)p = worldCameraPos[2], p += 4;
+    for (i = 0, k = 0; i < 4; i++, k += 2) {
+        float *q = worldCameraMatrix + (k + i);
+        for (j = 3; j >= 0; j--) {
+            *(float *)p = *q++, p += 4;
+        }
+    }
+    h = *(short *)(a + 0x68);
+    *(short *)p = h; p += 2;
+    h = *(short *)(a + 0x6A);
+    *(short *)p = h; p += 2;
+    *(int *)p = *(int *)(a + 0x54), p += 4;
+    *(int *)p = *(int *)(a + 0x58), p += 4;
+    *(float *)p = *(float *)(a + 0x90), p += 4;
+    *(float *)p = *(float *)(a + 0xD4), p += 4;
+    *(float *)p = *(float *)(a + 0x8C), p += 4;
+    for (j = 0x5F; j >= 0; j--) {
+        *p++ = *src++;
+    }
+    return p - out;
+}
 
 // Goes back to the mode, angles, position and zoom that were saved.
 void Camera::Pop()
