@@ -1643,7 +1643,7 @@ segments:
       - [0x1E70F8, cpp, decomp/lgkbdopen_926]  # decompiled, see config/decompiled.txt
       - [0x1E71E0, asm, main/lgKbdReInit]  # 2 funcs
       - [0x1E73C8, cpp, decomp/lgkbdopen_927]  # decompiled, see config/decompiled.txt
-      - [0x1E73F8, asm, main/lgKbdClose]  # 2 funcs
+      - [0x1E7490, asm, main/lgKbdReadState]  # 1 funcs
       - [0x1E75C8, cpp, decomp/lgkbdopen_928]  # decompiled, see config/decompiled.txt
       - [0x1E7810, asm, main/get_time]  # 3 funcs
       - [0x1E78D0, asm, main/GetAsciiCode]  # 3 funcs

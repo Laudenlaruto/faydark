@@ -182,3 +182,23 @@ int lgMouseClose(int handle)
 }
 
 }
+
+extern "C" {
+
+int lgKbdClose(int handle)
+{
+    LgGlib *g = &GLibDataFull;
+    int idx = handle - 1;
+    if (*(int *)((char *)g + 0x40) < idx || idx < 0)
+        return 0x80000004;
+    char *b = (char *)g + 0x88;
+    int *d = (int *)(b + idx * 0x110);
+    WaitSema(g->sema);
+    (*(int *)((char *)g + 0x58))--;
+    if (d[7] == 4)
+        d[7] = 1;
+    SignalSema(g->sema);
+    return 0;
+}
+
+}
