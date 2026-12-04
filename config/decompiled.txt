@@ -4348,3 +4348,4 @@ queryGuessPosition__7VehicleP6Point3T1 src/main/stubs13.cpp
 RemoveNPCDriver__7VehicleP3NPC src/main/stubs13.cpp
 GetPositionAndYaw__7VehicleP6Point3T1Ps src/main/stubs13.cpp
 getEngineTorque__7Vehicle src/main/stubs13.cpp
+startGuessForce__7Vehicle src/main/stubs13.cpp

@@ -95,6 +95,8 @@ public:
     void Kick();
     void setMassAndIBody();
     float getEngineTorque();
+    int getClosestSeat(Point3 *p);
+    void startGuessForce();
     void GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw);
     void RemoveNPCDriver(NPC *npc);
     void queryGuessPosition(Point3 *a, Point3 *b);
@@ -108,6 +110,55 @@ void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
     a->x = a->x + px;
     a->y = a->y + p->y;
     a->z = a->z + p->z;
+}
+
+struct __attribute__((packed, aligned(4))) Quad8 {
+    long long a;
+};
+extern float D_00482270;
+
+int Vehicle::getClosestSeat(Point3 *p)
+{
+    // NONMATCHING (54/56 aligned): retail loads D_00482270 before the loop test and fills the branch delay slot with `best = -1`.
+    int i = 1;
+    float bestDist = D_00482270;
+    int best = -1;
+    for (; i < maxPassengers; i++) {
+        if (passengerIds[i] == -1) {
+            Point3 v;
+            getSeatPosition(i, &v);
+            float dx = v.x - p->x;
+            float dy = v.y - p->y;
+            float d = __builtin_sqrtf(dx * dx + dy * dy);
+            if (d < bestDist) {
+                bestDist = d;
+                best = i;
+            }
+        }
+    }
+    return best;
+}
+
+struct Quad16 {
+    Quad8 a, b;
+};
+
+void Vehicle::startGuessForce()
+{
+    char *o = (char *)this;
+    *(Point3 *)(o + 0x260) = *(Point3 *)(o + 0x4A4);
+    *(Point3 *)(o + 0x278) = *(Point3 *)(o + 0x4B0);
+    *(Point3 *)(o + 0x26C) = *(Point3 *)(o + 0x10);
+    *(Quad16 *)(o + 0x44C) = *(Quad16 *)(o + 0x43C);
+    volatile float *f = (volatile float *)(o + 0x7E0);
+    volatile float *g = (volatile float *)(o + 0x7EC);
+    float z = 0.0f;
+    f[2] = z;
+    f[0] = z;
+    f[1] = z;
+    g[2] = z;
+    g[0] = z;
+    g[1] = z;
 }
 
 extern float D_00482280;
