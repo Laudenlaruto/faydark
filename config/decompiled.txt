@@ -4323,3 +4323,5 @@ lgIsBitSet src/main/lgkbdopen.cpp
 lgIsKeyPressed src/main/lgkbdopen.cpp
 lgKbdEnumHint src/main/lgkbdopen.cpp
 lgMouseEnumHint src/main/lgkbdopen.cpp
+lgKbdSetupTranslationTable src/main/lgkbdopen.cpp
+lgKbdResetTranslationTable src/main/lgkbdopen.cpp

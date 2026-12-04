@@ -38,3 +38,34 @@ int lgMouseEnumHint(int *p)
 }
 
 }
+
+extern "C" {
+
+extern char KbdMapTable[];
+int qsort_translate_table(void *table, int lo, int hi);
+
+int lgKbdSetupTranslationTable(void *table, int count)
+{
+    if (!table || !count)
+        return 0x80000004;
+    char *g = GLibData;
+    *(void **)(g + 0x7C) = table;
+    *(int *)(g + 0x84) = count;
+    qsort_translate_table(table, 0, count - 1);
+    return 0;
+}
+
+int lgKbdResetTranslationTable(void)
+{
+    char *p = KbdMapTable;
+    int n = 0x4B;
+    if (p) {
+        char *g = GLibData;
+        *(int *)(g + 0x84) = n;
+        *(void **)(g + 0x7C) = p;
+        qsort_translate_table(p, 0, n - 1);
+    }
+    return 0;
+}
+
+}
