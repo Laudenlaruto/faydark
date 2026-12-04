@@ -4306,3 +4306,4 @@ getRankDescription__16SkillDiseaseBoltPUsi src/main/skilllevels.cpp
 cast__16SkillShockOfFireiP8CreatureG6Point3s src/main/skillshockoffire.cpp
 msg_save__8SkelightPc src/main/skeleton.cpp
 msg_load__8SkelightPc src/main/skeleton.cpp
+isEnemy__8SkeletonP10GameObject src/main/skeleton.cpp

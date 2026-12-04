@@ -109,6 +109,7 @@ public:
     char pad3C8[0x450 - 0x3C8];
     int f450;                   // 0x450: saved with the elf
     char pad454[4];
+    int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_load(char *buf);
     GameObject *clone();
@@ -179,7 +180,8 @@ class Skeleton : public Creature {
 public:
     char pad3C0[0x3C8 - 0x3C0];
     int f3C8;                   // 0x3C8: saved with the skeleton
-    char pad3CC[0x3D0 - 0x3CC];
+    signed char f3CC;           // 0x3CC: 1 or 2, a side of the fight
+    char pad3CD[0x3D0 - 0x3CD];
     int f3D0;                   // 0x3D0: saved with the skeleton
     char fxState[0x418 - 0x3D4];    // 0x3D4: fxWeaponState of the weapon effect
     item::description attack;   // 0x418: the effects of its attacks
@@ -188,6 +190,7 @@ public:
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    int isEnemy(GameObject *other);
     void initType(bool flag);
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
@@ -305,6 +308,7 @@ public:
     char pad3CC[0x458 - 0x3CC];
     int f458;                   // 0x458: saved with the elf, passed to initType
     char pad45C[4];
+    int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -329,6 +333,7 @@ public:
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    int isEnemy(GameObject *other);
     void initType(bool flag);
     Orc *findCommander();
     int joinCommander();
@@ -355,6 +360,7 @@ public:
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    int isEnemy(GameObject *other);
     void initType(bool flag);
     void setWeapons();
     void msg_collisionWorld(Point3 where);
