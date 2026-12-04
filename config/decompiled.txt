@@ -4355,3 +4355,4 @@ rayHit__7VehicleP6Point3T1fT1 src/main/stubs13.cpp
 SetMode__6Camerai                                src/main/camera.cpp
 initRamps__17SkillRegeneration                   src/main/skillregeneration.cpp
 cast__17SkillRegenerationiP8CreatureG6Point3s    src/main/skillregeneration.cpp
+msg_run__7Natasla                                src/main/natasla.cpp

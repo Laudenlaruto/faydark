@@ -390,6 +390,7 @@ public:
 
 class Natasla : public Creature {
 public:
+    void msg_run();
     void setState(int newState);
 };
 

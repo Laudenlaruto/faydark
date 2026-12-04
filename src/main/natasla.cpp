@@ -21,3 +21,11 @@ void Natasla::setState(int newState)
     }
     state = newState;
 }
+
+void Natasla::msg_run()
+{
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    objectActivationCheck(600);
+    creatureAdvanceAnimation(1.0f);
+}
