@@ -4291,3 +4291,5 @@ canCast__18SkillConvertUndeadP8Creature src/main/skillconvertundead.cpp
 canCast__14SkillFireStormP8Creature src/main/skillfirestorm.cpp
 cast__14SkillFireStormiP8CreatureG6Point3s src/main/skillfirestorm.cpp
 msg_draw__14FireStormFlare src/main/firestormflare.cpp
+msg_save__8CatapultPc src/main/catapult.cpp
+msg_load__8CatapultPc src/main/catapult.cpp
