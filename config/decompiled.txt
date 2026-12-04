@@ -4296,3 +4296,4 @@ msg_load__8CatapultPc src/main/catapult.cpp
 cast__14SkillFireArrowiP8CreatureG6Point3s src/main/skillfirearrow.cpp
 cast__16SkillPoisonArrowiP8CreatureG6Point3s src/main/skillpoisonarrow.cpp
 msg_draw__19FireArrowProjectile src/main/firearrowprojectile.cpp
+msg_draw__9FireFlare src/main/fireflare.cpp
