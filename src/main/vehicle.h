@@ -9,11 +9,19 @@ struct _drawRecord;
 struct AnimationState;
 
 void matRot(Matrix34 *m, int axis, short ang);
+void matRot(Matrix33 *m, int axis, short ang);
+int iatan2(float y, float x);
 _drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 *mat, AnimationState *st,
                        unsigned long flags, _drawRecord *rec, int b);
 void modelResetOptionalParams();
 
 class Wheel;
+
+// What sits in a seat: only its turn angle (degrees) is used here.
+struct Rider {
+    char pad000[0x118];
+    float angle;                // 0x118
+};
 
 class Vehicle {
 public:
@@ -24,13 +32,18 @@ public:
     float throttle;             // 0x2EC
     char pad2F0[0x390 - 0x2F0];
     float gearRatio;            // 0x390
-    char pad394[0x3E8 - 0x394];
+    char pad394[0x3C0 - 0x394];
+    int seatKey[4];             // 0x3C0: who sits in each seat
+    int seatCount;              // 0x3D0
+    char pad3D4[0x3E8 - 0x3D4];
     int wheelCount;             // 0x3E8
     char pad3EC[0x400 - 0x3EC];
     int hold;                   // 0x400
     char pad404[0x41C - 0x404];
     Wheel *wheels[8];           // 0x41C: wheelCount of them
-    char pad43C[0x4D4 - 0x43C];
+    char pad43C[0x45C - 0x43C];
+    Matrix33 orient;            // 0x45C
+    char pad480[0x4D4 - 0x480];
     Point3 wheelOffset[4];      // 0x4D4: per wheel, where it sits relative to the body (x > 0: right side)
     char pad504[0x66C - 0x504];
     float wheelAxis[4][3];      // 0x66C: per wheel (12 bytes each)
@@ -38,10 +51,14 @@ public:
     float wheelVelocity[4][3];  // 0x72C: per wheel (12 bytes each)
     char pad75C[0x804 - 0x75C];
     float *engineRpm;           // 0x804
-    char pad808[0x868 - 0x808];
+    char pad808[0x828 - 0x808];
+    Rider *riders[4];           // 0x828: per seat
+    char pad838[0x868 - 0x838];
     int reverse;                // 0x868
 
     void SetHold(int v);
+    void GetPlayerPosition(int key, Point3 *pos, short *heading);
+    void getSeatPosition(int seat, Point3 *pos);
     void doDifferential();
 };
 

@@ -39,6 +39,28 @@ void Vehicle::doDifferential()
     }
 }
 
+// Finds the seat `key` sits in (past the last one when it isn't seated), places it, and gives the heading the rider faces:
+// the vehicle's own forward, turned by the rider's angle.
+void Vehicle::GetPlayerPosition(int key, Point3 *pos, short *heading)
+{
+    int i = 0;
+    if (seatCount > 0) {
+        for (i = 0; i < seatCount; i++) {
+            if (seatKey[i] == key)
+                break;
+        }
+    }
+    getSeatPosition(i, pos);
+    Rider *r = riders[i];
+    if (r) {
+        Matrix33 m = orient;
+        matRot(&m, 2, (short)(int)(r->angle * 0.0055555553f * 32767.0f));
+        *heading = iatan2(-m.m[4], -m.m[3]);
+    } else {
+        *heading = iatan2(-orient.m[4], -orient.m[3]);
+    }
+}
+
 // Draws the wheel turned by its rotation, mirrored when it sits on the left side of the vehicle.
 void Wheel::msg_draw()
 {
