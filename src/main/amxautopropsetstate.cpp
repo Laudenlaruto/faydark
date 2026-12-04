@@ -84,6 +84,59 @@ int amxShowCompass(__amx *amx, int *params)
     return 0;
 }
 
+class Creature;
+class GameObject {
+public:
+    char pad000[0xC];
+    unsigned int flags;         // 0x0C: 0x20 marks a creature
+};
+int objectFindObject(char *name, GameObject **out, int mask);
+void *blockAlloc(int size);
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+
+// The effect that turns one creature into another; only its constructor is called here.
+class ParticleMorphEffect {
+public:
+    char pad000[0x5C];
+    ParticleMorphEffect(Creature *from, Creature *to);
+};
+
+int amxParticleMorph(__amx *amx, int *params)
+{
+    struct {
+        char a[0xA0];
+        int *addrA;
+        char padA[0xC];
+        GameObject *oa;
+        char padA2[0x7FC];
+        char b[0xA0];
+        int *addrB;
+        char padB[0xC];
+        GameObject *ob;
+        char padB2[0x7FC];
+    } l;
+    Creature *from = 0;
+    Creature *to = 0;
+    amx_GetAddr(amx, params[1], &l.addrA);
+    amx_GetString(l.a, l.addrA);
+    objectFindObject(l.a, &l.oa, 0x200);
+    amx_GetAddr(amx, params[2], &l.addrB);
+    amx_GetString(l.b, l.addrB);
+    objectFindObject(l.b, &l.ob, 0x200);
+    if (l.oa != 0) {
+        from = (l.oa->flags & 0x20) ? (Creature *)l.oa : 0;
+    }
+    if (l.ob != 0) {
+        to = (l.ob->flags & 0x20) ? (Creature *)l.ob : 0;
+    }
+    if (from != 0) {
+        if (to != 0) {
+            new (blockAlloc(0x5C)) ParticleMorphEffect(from, to);
+        }
+    }
+    return 0;
+}
+
 class NPC;
 class Vehicle {
 public:
