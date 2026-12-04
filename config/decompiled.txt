@@ -1135,6 +1135,7 @@ childKilled__6MGInstP6MGInstP9MGGlobals       src/main/megatileinst.cpp
 activate__9MGGlobalsP6MGInst                  src/main/megatileinst.cpp
 deactivate__9MGGlobalsP6MGInst                src/main/megatileinst.cpp
 removeInstance__9MGGlobalsP6MGInst            src/main/megatileinst.cpp
+displayEdging__C12MegatileInst                src/main/megatileinst.cpp
 megatileInstInit__FP12MegatileInstPv      src/main/megatileinst.cpp
 shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 displayItems__FiiP12screenStructi             src/main/shopdaemon.cpp

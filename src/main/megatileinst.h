@@ -9,6 +9,7 @@ struct MegatileTile {
     unsigned char solid[0x4A];          // 0x0C
     unsigned char width;                // 0x56
     unsigned char height;               // 0x57
+    unsigned char exitCount;            // 0x58
 };
 
 struct MegatileInst {
@@ -18,6 +19,9 @@ struct MegatileInst {
 
     int getExitCount() const;
     int getSolidity(int x, int y) const;
+    void displayExits() const;
+    void displaySolidity() const;
+    void displayEdging() const;
 };
 
 // One placed megatile instance (28900 bytes: sizeof makes MGWorldmap::getid's divide a multiply by 0x241B1209).

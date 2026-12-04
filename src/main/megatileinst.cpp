@@ -209,6 +209,32 @@ int MegatileInst::getSolidity(int x, int y) const
 }
 #endif
 
+#ifdef NONMATCHING
+// 5/12 aligned, same size: retail keeps a counting-up loop that reloads the count each time; ours turns the empty loop into a
+// countdown.
+// Debug display of the exits; the drawing is gone, only the walk is left.
+void MegatileInst::displayExits() const
+{
+    for (int i = 0; i < ((MegatileTile *)tile)->exitCount; i++) {
+    }
+}
+
+// 18/25 aligned, same size: retail counts rows in t0 and keeps the orientation in a3; ours has them swapped.
+// Debug display of the solidity grid; the drawing is gone, only the walk is left.
+void MegatileInst::displaySolidity() const
+{
+    for (int y = 0; y < ((orient & 1) ? ((MegatileTile *)tile)->width : ((MegatileTile *)tile)->height); y++) {
+        for (int x = 0; x < ((orient & 1) ? ((MegatileTile *)tile)->height : ((MegatileTile *)tile)->width); x++) {
+        }
+    }
+}
+#endif
+
+// Debug display of the edging; empty.
+void MegatileInst::displayEdging() const
+{
+}
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 
