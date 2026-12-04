@@ -1170,6 +1170,7 @@ public:
     ListHead f1C4;
     int f1C8;
     GameObject *clone();
+    void msg_collision(GameObject *other);
 };
 
 // Spatial grids and name hashes of the object system.
