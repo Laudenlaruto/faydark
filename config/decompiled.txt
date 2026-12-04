@@ -4325,3 +4325,6 @@ lgKbdEnumHint src/main/lgkbdopen.cpp
 lgMouseEnumHint src/main/lgkbdopen.cpp
 lgKbdSetupTranslationTable src/main/lgkbdopen.cpp
 lgKbdResetTranslationTable src/main/lgkbdopen.cpp
+lgKbMChangeThreadPriority src/main/lgkbdopen.cpp
+lgKbMResumeThread src/main/lgkbdopen.cpp
+lgKbMSuspendThread src/main/lgkbdopen.cpp

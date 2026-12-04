@@ -69,3 +69,41 @@ int lgKbdResetTranslationTable(void)
 }
 
 }
+
+extern "C" {
+
+int ChangeThreadPriority(int tid, int prio);
+int ResumeThread(int tid);
+int SuspendThread(int tid);
+
+int lgKbMChangeThreadPriority(int prio)
+{
+    int tid = *(int *)(GLibData + 0x30);
+    if (!tid)
+        return 0x80000000;
+    return ChangeThreadPriority(tid, prio);
+}
+
+int lgKbMResumeThread(void)
+{
+    volatile int *p = (volatile int *)GLibData;
+    int tid = p[12];
+    if (!tid)
+        return 0x80000000;
+    return ResumeThread(tid) == p[12] ? 0 : 0x80000000;
+}
+
+int lgKbMSuspendThread(void)
+{
+    volatile int *p = (volatile int *)GLibData;
+    int tid = p[12];
+    if (!tid)
+        return 0x80000000;
+    if (SuspendThread(tid) == p[12]) {
+        p[15] = 1;
+        return 0;
+    }
+    return 0x80000000;
+}
+
+}
