@@ -285,6 +285,32 @@ int MegatileInst::getExitYpos(int i) const
     return 0;
 }
 
+extern int mt_dx[4];
+extern int mt_dy[4];
+
+// Clears the temporary bit of every cell connected to (x, y).
+void floodclear(char (*grid)[216], int x, int y)
+{
+    if (grid[x][y] & 1) {
+        grid[x][y] &= 0xFE;
+        for (int i = 0; i < 4; i++)
+            floodclear(grid, x + mt_dx[i], y + mt_dy[i]);
+    }
+}
+
+extern MGGlobals *mgg;
+
+// Clears the temporary edge bits over the whole window (6 cells a tile, 24 spare).
+void clearEdgetemp(char (*grid)[216])
+{
+    for (int i = 0; i < (mgg->x1 - mgg->x0) * 6 + 24; i++) {
+        for (int j = 0; j < (mgg->y1 - mgg->y0) * 6 + 24; j++) {
+            if (grid[i][j] & 0x10)
+                grid[i][j] &= ~0x12;
+        }
+    }
+}
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 
