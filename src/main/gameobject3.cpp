@@ -73,6 +73,8 @@ template <class T> void swap(T &a, T &b)
     b = t;
 }
 template void swap(int &, int &);
+template void swap(short &, short &);
+template void swap(float &, float &);
 
 // A random number in [0, 1).
 float GameObject::eRandf() { return (float)eRand() * 1.52587890625e-05f; }
