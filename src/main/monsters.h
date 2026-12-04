@@ -199,8 +199,12 @@ public:
     char pad3C4[0x3C8 - 0x3C4];
     char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
-    char pad450[0x458 - 0x450];
+    int f450;                   // 0x450: saved, and the difficulty its parameters are set with
+    char pad454[0x458 - 0x454];
     void msg_draw();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
+    void initWeapon();
     GameObject *clone();
 };
 

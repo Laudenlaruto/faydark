@@ -75,6 +75,49 @@ void Skelight::msg_draw()
     }
 }
 
+// Saves its state, difficulty, sword flag, f0D0 and whether either of two flag bits is set.
+int Skelight::msg_save(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_save(buf);
+    *(int *)buf = f55;
+    buf += 4;
+    *(int *)buf = f450;
+    buf += 4;
+    *(int *)buf = f3C0;
+    buf += 4;
+    *(int *)buf = *(int *)&fD0;
+    buf += 4;
+    *buf = (flags64 & 0xC00000) != 0;
+    buf += 1;
+    return buf - start;
+}
+
+// Reads them back, arms it again and sets its parameters at the saved difficulty.
+int Skelight::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_load(buf);
+    buf += 4;
+    int t = *(int *)(buf - 4);
+    f55 = t;
+    buf += 4;
+    f450 = *(int *)(buf - 4);
+    buf += 4;
+    f3C0 = *(int *)(buf - 4);
+    buf += 4;
+    *(int *)&fD0 = *(int *)(buf - 4);
+    buf += 1;
+    if (*(buf - 1))
+        flags64 |= 0x400000;
+    initWeapon();
+    float saved = worldDifficulty;
+    worldDifficulty = (float)f450;
+    setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0);
+    worldDifficulty = saved;
+    return buf - start;
+}
+
 // Picks the nearest skeleton in front of it (within 120 units, not itself, without a leader, not circular) as its leader and
 // links the two lists (0x3C4 of the leader, 0x3C0 of itself).
 // Draft, not matching (0x240 against 0x244 bytes, gcc takes an extra float register for the hoisted 0.5f); it needs
