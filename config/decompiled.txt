@@ -4332,3 +4332,4 @@ lgKbdSetRepeatRate src/main/lgkbdopen.cpp
 lgMouseClose src/main/lgkbdopen.cpp
 lgKbdClose src/main/lgkbdopen.cpp
 lgKbMUnloadIopModule src/main/lgkbdopen.cpp
+lgKbdReInit src/main/lgkbdopen.cpp

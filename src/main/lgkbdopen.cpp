@@ -225,4 +225,52 @@ int lgKbMUnloadIopModule(void)
     return 0;
 }
 
+struct LgKbdEnt {
+    int pad[4];
+    int f10;
+    int pad2[2];
+    int st;
+    char pad3[0xF0];
+};
+struct LgKbdTab {
+    char pad[0x40];
+    int cnt;
+    char pad2[0x44];
+    LgKbdEnt e[1];
+};
+extern LgKbdTab GLibDataKbd asm("GLibData");
+void initialise_keyboard(void *ent);
+
+int lgKbdReInit(int index)
+{
+    int code, t;
+    LgKbdEnt *p;
+    index--;
+    if (GLibDataKbd.cnt < index || index < 0)
+        return 0x80000004;
+    p = &GLibDataKbd.e[index];
+    switch (p->st) {
+    case 4:
+        code = 1;
+        break;
+    case 1:
+    case 2:
+        code = 0x8000000f;
+        break;
+    case 6:
+        code = 0x80000006;
+        break;
+    default:
+        code = 0x80000000;
+        break;
+    }
+    if (code != 1)
+        return code;
+    t = p->f10;
+    if (t)
+        return t;
+    initialise_keyboard(p);
+    return 0;
+}
+
 }
