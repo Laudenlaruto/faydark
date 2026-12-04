@@ -12,6 +12,60 @@ public:
     Point3 eRandv();
 };
 
+// A skill's ramps: five (threshold, base, slope) steps giving a value from a rank.
+class Skill {
+public:
+    char pad000[0xE];
+    short rampRank[5];          // 0x0E
+    short rampBase[5];          // 0x18
+    char pad022[2];
+    float rampSlope[5];         // 0x24
+    short creatureRank[5];      // 0x38: the same, for creatures
+    short creatureBase[5];      // 0x42
+    float creatureSlope[5];     // 0x4C
+
+    int evaluateRampAtRank(int i, int v);
+    int initRamps();
+};
+
+// Gives every ramp the default: from rank 0, one plus twice the rank.
+int Skill::initRamps()
+{
+    float *f = rampSlope;
+    short *o = rampBase;
+    short *z = rampRank;
+    int i = 0;
+    int c;
+    do {
+        i++;
+        *z = 0;
+        *f = 2.0f;
+        *o = 1;
+        c = i < 5;
+        o++;
+        f++;
+        z++;
+    } while (c);
+    return c;
+}
+
+// The rounded value of ramp `i` at rank `v`: nothing below its threshold.
+int Skill::evaluateRampAtRank(int i, int v)
+{
+    float f;
+    int ret;
+    if (v == 0)
+        return 0;
+    if (v < rampRank[i])
+        return 0;
+    f = (float)rampBase[i] + rampSlope[i] * (float)(v - rampRank[i]);
+    if (f >= 0.0f)
+        ret = (int)(f + 0.5f);
+    else
+        ret = (int)(f - 0.5f);
+    return ret;
+}
+
 template <class T> void swap(T &a, T &b)
 {
     T t = a;
