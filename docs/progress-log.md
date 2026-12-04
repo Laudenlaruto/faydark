@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-04 (10:00-10:20 run): lgKbdOpen unit and small leftovers
+- Matched: `BlackWidow::loseBodyPart`, `SnowballSpell::msg_draw`, `commSetRecordVolume` / `commSetRecordThreshold`; in the new
+  `src/main/lgkbdopen.cpp` (C names, `extern "C"`): `lgIsBitSet`, `lgIsKeyPressed`, `lgKbdEnumHint`, `lgMouseEnumHint`,
+  `lgKbdSetupTranslationTable`, `lgKbdResetTranslationTable`, `lgKbMChangeThreadPriority`, `lgKbMResumeThread`,
+  `lgKbMSuspendThread`, `lgKbdSetRepeatRate`, `lgMouseClose`, `lgKbdClose`, `lgKbMUnloadIopModule`, `lgKbdReInit`,
+  `lgKbdReadState`, `lgKbdEnumerate`, `lgKbdOpen`, `lgMouseEnumerate`.
+- Not matched: `lgMouseOpen` (retail caches the count and derives the base from the entry pointer; every form tried lands
+  at 40-52 of 71 aligned). `lgKbdRead`, `lgKbdTranslate`, `lgMouseRead`, `lgKbMInit`, `lgKbMPrepareForRebootIOP` untouched.
+- Gotchas: GLibData is reached through `extern T name asm("GLibData")` aliases with a struct per function; `volatile int *p`
+  with `p[12]` gives the repeated loads upstream relies on; an entry address as `(char *)g + 0x4C8 + idx * stride` keeps
+  the late `addiu` of retail.
+
 ## 2026-12-04 (unit queue): Ghoul and Ulthork
 - Matched: `Ghoul` `makeChunk`, `loseBodyPart`, `msg_alert`, `Ghoul()`, `setState`; `Ulthork::Ulthork`, `Ulthork::setState`.
   Total now 4315 functions, 26.459% of code bytes.
