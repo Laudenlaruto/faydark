@@ -358,9 +358,10 @@ def parse_run(log: Path):
                             inp = c.get("input") or {}
                             run["last_tool"] = f'{c.get("name")}: {inp.get("command") or inp.get("file_path") or ""}'[:160]
                 elif t == "result":
-                    # a run resumed in the same session (tools/worker/agent-run.sh) has one result per part
+                    # a run resumed in the same session (tools/worker/agent-run.sh) has one result per part: duration
+                    # and turns are the part's own, the cost is the session's so far
                     run["duration"] = (run["duration"] or 0) + (e.get("duration_ms") or 0) / 1000
-                    run["cost"] = (run.get("cost") or 0) + (e.get("total_cost_usd") or 0)
+                    run["cost"] = max(run.get("cost") or 0, e.get("total_cost_usd") or 0)
                     run["turns"] = (run.get("turns") or 0) + (e.get("num_turns") or 0)
                     run["is_error"] = e.get("is_error")
                     run["report"] = e.get("result")
