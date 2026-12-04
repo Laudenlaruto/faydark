@@ -7,6 +7,46 @@ void modelResetOptionalParams(void);
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 
+extern GameObject::resourceMap ulthorkResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+
+// Picks one of its three phases at random: 2 glows (and carries its weapon from the start).
+Ulthork::Ulthork(Point3 pos, short heading, char **tags) : Creature(pos, heading, ulthorkResourceMap, 10.0f, tags)
+{
+    c28 = 0x5A;
+    turnSpeed = 1.2f;
+    radius = 35.0f;
+    flags64 |= 0x8001LL << 18;
+    f58[1] = 1.0f;
+    f58[0] = -0.3f;
+    createdFrame = frameNm;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    speedScale = (float)(int)eRand() * (1.0f / 65536.0f) * 0.3f + 0.8f;
+    phase = eRand() % 3;
+    chunkSet = 0;
+    if (phase == 2) {
+        glowType = 6;
+        f3C0 = 0x17;
+        chunkSet = 1;
+    } else {
+        f3C0 = 0x13 + (eRand() & 1) * 2;
+    }
+    setParameters(8.0f, 1.2f, 2.0f, 1.0f, 1.0f, 1);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[14].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(5, 0.2f, 1, 0.4f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.2f, 1, 0.4f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 0.2f, 1, 0.4f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x12, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+
 // Draws it (the weapon effect of its attacks first while f3C0 is set), its shadow twice as big; the second model of the
 // resource map goes on it in the form the phase picks, and the attachment of f3C0 on top.
 void Ulthork::msg_draw()
