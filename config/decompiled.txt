@@ -4335,3 +4335,4 @@ lgKbMUnloadIopModule src/main/lgkbdopen.cpp
 lgKbdReInit src/main/lgkbdopen.cpp
 lgKbdReadState src/main/lgkbdopen.cpp
 lgKbdEnumerate src/main/lgkbdopen.cpp
+lgMouseEnumerate src/main/lgkbdopen.cpp

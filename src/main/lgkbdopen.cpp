@@ -387,4 +387,62 @@ int lgKbdEnumerate(int id, LgDevInfo *out)
     return 0x80000002;
 }
 
+struct LgMouseEntry {
+    char pad0[6];
+    LgDevInfo info;
+    char pad10[8];
+    int id;
+    int state;
+    char pad20[0x48];
+};
+struct LgMouseOutInfo {
+    LgDevInfo info;
+    char lo;
+    char bit;
+};
+struct LgMouseMgr {
+    char pad0[0x2C];
+    int sema;
+    char pad30[0x14];
+    int count;
+    char pad48[4];
+    int min;
+    char pad50[0x478];
+    LgMouseEntry entries[1];
+};
+extern LgMouseMgr GLibDataMouse asm("GLibData");
+
+int lgMouseEnumerate(int id, LgMouseOutInfo *out)
+{
+    LgMouseEntry *e;
+    int i;
+
+    if (id < 0 || out == 0)
+        return 0x80000004;
+    if (id < GLibDataMouse.min)
+        GLibDataMouse.min = id;
+    for (i = 0; i < GLibDataMouse.count; i++) {
+        e = &GLibDataMouse.entries[i];
+        if (e->state == 1) {
+            WaitSema(GLibDataMouse.sema);
+            e->state = 2;
+            e->id = id;
+            SignalSema(GLibDataMouse.sema);
+            out->info = e->info;
+            out->bit = out->info.f14;
+            out->lo = out->info.f0;
+            return 0;
+        }
+        if (e->id == id) {
+            if (e->state == 4)
+                return 0x80000005;
+            if (e->state == 6)
+                return 0x80000006;
+            if (e->state == 2)
+                return 0;
+        }
+    }
+    return 0x80000002;
+}
+
 }
