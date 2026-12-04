@@ -1256,6 +1256,7 @@ amxControlVehicle__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxPutNPCInVehicle__FP5__amxPi                src/main/amxautopropsetstate.cpp
 amxParticleMorph__FP5__amxPi                  src/main/amxautopropsetstate.cpp
 amxAddParticleOnObject__FP5__amxPi            src/main/amxautopropsetstate.cpp
+amxRemovePlayerItem__FP5__amxPi               src/main/amxautopropsetstate.cpp
 amxAddExpandingPoolUnder__FP5__amxPi          src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp

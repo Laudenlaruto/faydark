@@ -170,6 +170,39 @@ int amxAddParticleOnObject(__amx *amx, int *params)
     return 0;
 }
 
+extern int nmPlayers;
+void inventoryGetItemIndex(int player, char *name, int *index, int *count);
+void removeItemFromInventory(int player, int index, int count, int flags);
+
+// Takes a named item out of one player's inventory (-1: every player's).
+int amxRemovePlayerItem(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int index;
+        int count;
+    } l;
+    l.index = -1;
+    l.count = 0;
+    amx_GetAddr(amx, params[2], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    if (params[1] == -1) {
+        for (int i = 0; i < nmPlayers; i++) {
+            inventoryGetItemIndex(i, l.buf, &l.index, &l.count);
+            if (l.index != -1) {
+                removeItemFromInventory(i, l.index, l.count, 0);
+            }
+        }
+    } else {
+        inventoryGetItemIndex(params[1], l.buf, &l.index, &l.count);
+        if (l.index != -1) {
+            removeItemFromInventory(params[1], l.index, l.count, 0);
+        }
+    }
+    return 0;
+}
+
 class NPC;
 class Vehicle {
 public:
