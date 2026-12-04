@@ -4290,3 +4290,4 @@ canCast__16SkillGroundPoundP8Creature src/main/skillgroundpound.cpp
 canCast__18SkillConvertUndeadP8Creature src/main/skillconvertundead.cpp
 canCast__14SkillFireStormP8Creature src/main/skillfirestorm.cpp
 cast__14SkillFireStormiP8CreatureG6Point3s src/main/skillfirestorm.cpp
+msg_draw__14FireStormFlare src/main/firestormflare.cpp
