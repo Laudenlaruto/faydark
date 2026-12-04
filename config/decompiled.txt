@@ -4264,3 +4264,5 @@ gameLineGetNextPoint__FP17gameLinePathStateiP6Point3 src/main/line.cpp
 gameLineInitPathState__FP17gameLinePathStatePcP6Point3 src/main/line.cpp
 gameLineGetLineLen__Fi                           src/main/line.cpp
 gameLineGetVert__Fii                             src/main/line.cpp
+_$_8Scorpion                                     src/main/scorpion.cpp
+__tf8Scorpion                                    src/main/scorpion.cpp
