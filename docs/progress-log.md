@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-04 (unit queue): Ghoul and Ulthork
+- Matched: `Ghoul` `makeChunk`, `loseBodyPart`, `msg_alert`, `Ghoul()`, `setState`; `Ulthork::Ulthork`, `Ulthork::setState`.
+  Total now 4315 functions, 26.459% of code bytes.
+- NONMATCHING draft: `Ghoul::msg_run` (298/503; retail keeps `this` in s2, ours in s0 - the same register-allocation
+  split as `Scorpion::msg_run`). `Ulthork::msg_run` is untouched (deferred, 2088 bytes).
+- Gotchas: `eRand()` returns unsigned, so convert with `(float)(int)eRand()`; a store order in a struct block may need the
+  fields in declaration order with the unrelated store (`newState = 0`) moved ahead of them.
+
 ## 2026-12-04 (04:20-05:40 run): upstream candidates
 - Matched: MegatileInst `getMegatileCenter` / `getMegatileOriginalCenter` (lit_convert wins); Line `gameLineAdd(Line *)`,
   `gameLineGet`, `gameLineGetLineLen`, `gameLineGetVert`, `gameLineInitPathState`, `gameLineGetNextPoint`;
