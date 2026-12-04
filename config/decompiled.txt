@@ -4303,3 +4303,4 @@ terminate__19FireArrowProjectilei src/main/firearrowprojectile.cpp
 terminate__19MultiFireProjectilei src/main/multifireprojectile.cpp
 getRankDescription__14SkillMultiFirePUsi src/main/skilllevels.cpp
 getRankDescription__16SkillDiseaseBoltPUsi src/main/skilllevels.cpp
+cast__16SkillShockOfFireiP8CreatureG6Point3s src/main/skillshockoffire.cpp
