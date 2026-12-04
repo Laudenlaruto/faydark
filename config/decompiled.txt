@@ -466,6 +466,7 @@ SetHold__7Vehiclei                            src/main/vehicle.cpp
 ModifyRPM__5Wheelf                            src/main/vehicle.cpp
 SetNaturalRPM__5Wheel                         src/main/vehicle.cpp
 msg_draw__5Wheel                              src/main/vehicle.cpp
+doDifferential__7Vehicle                      src/main/vehicle.cpp
 detach__11FireBomblet                         src/main/stubs2.cpp
 setHold__11FireBombleti                       src/main/stubs2.cpp
 eventCollisionGround__11LavaTractor           src/main/stubs2.cpp

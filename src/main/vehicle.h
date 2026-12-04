@@ -13,20 +13,36 @@ _drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 
                        unsigned long flags, _drawRecord *rec, int b);
 void modelResetOptionalParams();
 
+class Wheel;
+
 class Vehicle {
 public:
     char pad000[0x2A4];
     float wheelLoad[4];         // 0x2A4: per wheel, nonzero while it carries weight
-    char pad2B4[0x400 - 0x2B4];
+    char pad2B4[0x2E8 - 0x2B4];
+    float differential;         // 0x2E8
+    float throttle;             // 0x2EC
+    char pad2F0[0x390 - 0x2F0];
+    float gearRatio;            // 0x390
+    char pad394[0x3E8 - 0x394];
+    int wheelCount;             // 0x3E8
+    char pad3EC[0x400 - 0x3EC];
     int hold;                   // 0x400
-    char pad404[0x4D4 - 0x404];
+    char pad404[0x41C - 0x404];
+    Wheel *wheels[8];           // 0x41C: wheelCount of them
+    char pad43C[0x4D4 - 0x43C];
     Point3 wheelOffset[4];      // 0x4D4: per wheel, where it sits relative to the body (x > 0: right side)
     char pad504[0x66C - 0x504];
     float wheelAxis[4][3];      // 0x66C: per wheel (12 bytes each)
     char pad69C[0x72C - 0x69C];
     float wheelVelocity[4][3];  // 0x72C: per wheel (12 bytes each)
+    char pad75C[0x804 - 0x75C];
+    float *engineRpm;           // 0x804
+    char pad808[0x868 - 0x808];
+    int reverse;                // 0x868
 
     void SetHold(int v);
+    void doDifferential();
 };
 
 // A GameObject in retail; declared standalone until its vtable data can be emitted where retail has it (deriving it from
@@ -47,7 +63,7 @@ public:
     float f178;                 // 0x178
     float radius;               // 0x17C
     int index;                  // 0x180: this wheel's slot in its vehicle
-    int f184;                   // 0x184
+    int driven;                 // 0x184: the engine turns this wheel
     int f188;                   // 0x188
     Vehicle *vehicle;           // 0x18C
     Point3 axis;                // 0x190: the direction the wheel rolls along

@@ -13,6 +13,32 @@ void Wheel::Reset()
     f188 = 0;
 }
 
+// Spins every wheel up to the speed the ground gives it (scaled by the throttle's change) and, on the driven ones, adds the
+// engine's share.
+void Vehicle::doDifferential()
+{
+    float last = throttle;
+    float k;
+    if (last < 0.0f)
+        throttle = 0.0f;
+    if (last != 0.0f)
+        k = throttle / last;
+    else
+        k = 1.0f;
+    for (int i = 0; i < wheelCount; i++) {
+        wheels[i]->SetNaturalRPM();
+        wheels[i]->ModifyRPM(wheels[i]->rpm * k);
+        if (wheels[i]->driven != 0) {
+            float v = throttle / (*engineRpm / gearRatio);
+            if (reverse != 0)
+                v = -v;
+            else if (v < 0.0f)
+                v = 0.0f;
+            wheels[i]->ModifyRPM(v * (1.0f - differential));
+        }
+    }
+}
+
 // Draws the wheel turned by its rotation, mirrored when it sits on the left side of the vehicle.
 void Wheel::msg_draw()
 {
