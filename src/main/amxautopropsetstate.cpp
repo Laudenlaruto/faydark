@@ -226,7 +226,13 @@ struct PlayerFlags {
     int a, b, c, d;
 };
 struct PlayerSlot {
-    char pad0000[0x5570];
+    char pad0000[0xE0];
+    struct {
+        int pad0;
+        int pad4;
+        int gold;               // 0xE8
+    } purse;                    // 0xE0
+    char pad00EC[0x5570 - 0xEC];
     PlayerFlags *flags;         // 0x5570
     char pad5574[0x5DB0 - 0x5574];
 };
@@ -248,6 +254,69 @@ int amxPutPlayersInVehicle(__amx *amx, int *params)
             if (i != activePlayer && !(player[i].flags->d & 8)) {
                 o->Notify(i);
             }
+        }
+    }
+    return 0;
+}
+
+extern char noMonsters;
+int queryInventoryItem(char *name, int player);
+void givePlayerExperience(int player, int amount);
+
+// Clears noMonsters when a live creature is seen.
+void checkForMonsters(GameObject *obj)
+{
+    unsigned int f = obj->flags;
+    if (f & 0x40)
+        return;
+    if ((f & 0x28) == 0x20) {
+        noMonsters = 0;
+    }
+}
+
+// How many of a named item the players hold between them.
+int amxPlayerHasItem(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+    } l;
+    int i = 0;
+    int total = 0;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    for (; i < nmPlayers; i++) {
+        total += queryInventoryItem(l.buf, i);
+    }
+    return total;
+}
+
+int amxGivePlayerExp(__amx *amx, int *params)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        givePlayerExperience(i, params[1]);
+    }
+    return 0;
+}
+
+// Splits gold evenly between the players.
+int amxGivePlayerGold(__amx *amx, int *params)
+{
+    int n = nmPlayers;
+    for (int i = 0; i < n; i++) {
+        player[i].purse.gold += params[1] / n;
+    }
+    return 0;
+}
+
+int amxTakePlayerGold(__amx *amx, int *params)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        PlayerSlot *p = &player[i];
+        p->purse.gold -= params[1] / nmPlayers;
+        if (p->purse.gold < 0) {
+            p->purse.gold = 0;
         }
     }
     return 0;

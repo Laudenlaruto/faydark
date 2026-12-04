@@ -1258,6 +1258,9 @@ amxParticleMorph__FP5__amxPi                  src/main/amxautopropsetstate.cpp
 amxAddParticleOnObject__FP5__amxPi            src/main/amxautopropsetstate.cpp
 amxRemovePlayerItem__FP5__amxPi               src/main/amxautopropsetstate.cpp
 amxPutPlayersInVehicle__FP5__amxPi            src/main/amxautopropsetstate.cpp
+checkForMonsters__FP10GameObject              src/main/amxautopropsetstate.cpp
+amxPlayerHasItem__FP5__amxPi                  src/main/amxautopropsetstate.cpp
+amxGivePlayerExp__FP5__amxPi                  src/main/amxautopropsetstate.cpp
 amxAddExpandingPoolUnder__FP5__amxPi          src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
