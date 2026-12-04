@@ -95,6 +95,8 @@ public:
     void Kick();
     void setMassAndIBody();
     float getEngineTorque();
+    void getNewRotAndPos(Point3 *a, Point3 *b, float t, int c, int d);
+    void stopGuessForce();
     int getClosestSeat(Point3 *p);
     void startGuessForce();
     void GetPositionAndYaw(Point3 *a, Point3 *out, short *yaw);
@@ -115,6 +117,27 @@ void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
 struct __attribute__((packed, aligned(4))) Quad8 {
     long long a;
 };
+struct Quad16 {
+    Quad8 a, b;
+};
+
+struct Quat;
+void quatToMat(Matrix33 *m, Quat *q);
+extern const float D_0048227C;
+
+void Vehicle::stopGuessForce()
+{
+    char *o = (char *)this;
+    getNewRotAndPos((Point3 *)(o + 0x7E0), (Point3 *)(o + 0x7EC), D_0048227C, 0, 1);
+    *(Point3 *)(o + 0x284) = *(Point3 *)(o + 0x10);
+    *(Matrix33 *)(o + 0x480) = *(Matrix33 *)(o + 0x45C);
+    *(Point3 *)(o + 0x4A4) = *(Point3 *)(o + 0x260);
+    *(Point3 *)(o + 0x4B0) = *(Point3 *)(o + 0x278);
+    *(Point3 *)(o + 0x10) = *(Point3 *)(o + 0x26C);
+    *(Quad16 *)(o + 0x43C) = *(Quad16 *)(o + 0x44C);
+    quatToMat((Matrix33 *)(o + 0x45C), (Quat *)(o + 0x43C));
+}
+
 extern float D_00482270;
 
 int Vehicle::getClosestSeat(Point3 *p)
@@ -138,10 +161,6 @@ int Vehicle::getClosestSeat(Point3 *p)
     }
     return best;
 }
-
-struct Quad16 {
-    Quad8 a, b;
-};
 
 void Vehicle::startGuessForce()
 {
