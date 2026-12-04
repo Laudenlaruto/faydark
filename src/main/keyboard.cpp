@@ -1,4 +1,20 @@
 // Unit main/keyboardGetNextKey (the keyboard and the text chat built on it).
+#include "keyboard.h"
+
+void keyboardFree() { vik.Free(); }
+
+void keyboardRestart() { vik.Init(); }
+
+// Starts the outgoing message as an empty one with room for 32 characters.
+void initOutMsg()
+{
+    outMsg.type = 1;
+    outMsg.length = 32;
+    outMsg.b01 = 0;
+    outMsg.b04 = 0;
+}
+
+void textInitNet() { dataHandle = netRegisterMessageHandler(textHandler); }
 
 // Maps a key code to the code its glyph has in the font; -1 for keys that have none.
 int translate(int c)

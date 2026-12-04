@@ -469,6 +469,10 @@ msg_draw__5Wheel                              src/main/vehicle.cpp
 doDifferential__7Vehicle                      src/main/vehicle.cpp
 GetPlayerPosition__7VehicleiP6Point3Ps        src/main/vehicle.cpp
 translate__Fi                                 src/main/keyboard.cpp
+keyboardFree__Fv                              src/main/keyboard.cpp
+keyboardRestart__Fv                           src/main/keyboard.cpp
+initOutMsg__Fv                                src/main/keyboard.cpp
+textInitNet__Fv                               src/main/keyboard.cpp
 detach__11FireBomblet                         src/main/stubs2.cpp
 setHold__11FireBombleti                       src/main/stubs2.cpp
 eventCollisionGround__11LavaTractor           src/main/stubs2.cpp
