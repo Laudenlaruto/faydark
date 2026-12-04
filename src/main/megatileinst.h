@@ -49,6 +49,20 @@ struct MGInst {
     MGInst *owner;                      // 0x0020
     Entry entries[0xE18];               // 0x0024
 
+    // The exits that could still be taken, each with a weight.
+    struct Exits {
+        struct Possible {
+            char pad00[0x14];
+            float weight;               // 0x14
+            char pad18[4];
+        } e[128];
+        int count;                      // 0xE00
+        int pad_E04[2];
+        float total;                    // 0xE0C: the weights' sum
+
+        int pickRandom();
+    };
+
     void cycle(MGGlobals *g);
     int doEntry(int i, MGGlobals *g);
     void destroy(MGGlobals *g);

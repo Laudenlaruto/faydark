@@ -336,6 +336,33 @@ void dispCache()
     scePrintf("END SEED LIST\n");
 }
 
+extern unsigned int eRandState;
+
+// Picks an exit at random by weight and takes it out of the pool; 0 (and an emptied pool) when the roll runs off the end.
+int MGInst::Exits::pickRandom()
+{
+    int i;
+    float tot = total;
+    float r;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    r = (float)(int)(eRandState >> 16) * (1.0f / 65536.0f) * tot;
+    for (i = 0; i < 128; i++) {
+        r -= e[i].weight;
+        if (r < 0.0f)
+            break;
+    }
+    if (i == 128) {
+        count = 0;
+        return 0;
+    }
+    count--;
+    total = tot - e[i].weight;
+    e[i].weight = 0.0f;
+    if (total <= e[i].weight && count != 0)
+        count = 0;
+    return i;
+}
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 

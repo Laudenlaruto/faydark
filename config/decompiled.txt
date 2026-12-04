@@ -1141,6 +1141,7 @@ getExitYpos__C12MegatileInsti                 src/main/megatileinst.cpp
 floodclear__FPA215_cii                        src/main/megatileinst.cpp
 clearEdgetemp__FPA215_c                       src/main/megatileinst.cpp
 dispCache__Fv                                 src/main/megatileinst.cpp
+pickRandom__Q26MGInst5Exits                   src/main/megatileinst.cpp
 megatileInstInit__FP12MegatileInstPv      src/main/megatileinst.cpp
 shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 displayItems__FiiP12screenStructi             src/main/shopdaemon.cpp
