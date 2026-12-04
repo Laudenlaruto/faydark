@@ -4319,3 +4319,7 @@ loseBodyPart__10BlackWidowi src/main/web.cpp
 msg_draw__13SnowballSpell src/main/goblin.cpp
 commSetRecordVolume__Fi src/main/recievepacket.cpp
 commSetRecordThreshold__Fi src/main/recievepacket.cpp
+lgIsBitSet src/main/lgkbdopen.cpp
+lgIsKeyPressed src/main/lgkbdopen.cpp
+lgKbdEnumHint src/main/lgkbdopen.cpp
+lgMouseEnumHint src/main/lgkbdopen.cpp
