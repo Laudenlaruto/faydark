@@ -1099,8 +1099,7 @@ segments:
       - [0x165F78, asm, main/getQuality]  # 1 funcs
       - [0x166088, cpp, decomp/megatileinst_657]  # decompiled, see config/decompiled.txt
       - [0x166100, cpp, decomp/stubs11_658]  # decompiled, see config/decompiled.txt
-      - [0x166128, asm, main/dispCache]  # 1 funcs
-      - [0x166218, cpp, decomp/megatileinst_659]  # decompiled, see config/decompiled.txt
+      - [0x166128, cpp, decomp/megatileinst_659]  # decompiled, see config/decompiled.txt
       - [0x166340, asm, main/MGInst_Exits]  # 1 funcs
       - [0x166490, cpp, decomp/megatileinst_660]  # decompiled, see config/decompiled.txt
       - [0x166708, asm, main/MGWorldmap_2]  # 1 funcs

@@ -311,6 +311,31 @@ void clearEdgetemp(char (*grid)[216])
     }
 }
 
+struct LevelSeed {
+    char name[16];                      // 0x00
+    char tag[8];                        // 0x10
+    signed char flag;                   // 0x18
+    char pad19[3];
+    int seed;                           // 0x1C
+};
+
+extern LevelSeed levelSeeds[128];
+extern "C" int sprintf(char *, const char *, ...);
+extern "C" unsigned int strlen(const char *);
+extern "C" void scePrintf(const char *, ...);
+
+// Prints the cached level seeds.
+void dispCache()
+{
+    char buf[112];
+    scePrintf("BEGIN SEED LIST\n");
+    for (int i = 0; i < 128 && strlen(levelSeeds[i].name); i++) {
+        sprintf(buf, "%20s:%-5s %08x %d\n", levelSeeds[i].name, levelSeeds[i].tag, levelSeeds[i].seed, levelSeeds[i].flag);
+        scePrintf("%s", buf);
+    }
+    scePrintf("END SEED LIST\n");
+}
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 
