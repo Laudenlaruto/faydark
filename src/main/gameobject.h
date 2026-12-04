@@ -234,6 +234,8 @@ public:
     GameObject *f15C;
     int f160;
     GameObject *clone();
+    int msg_save(char *buf);
+    int msg_load(char *buf);
 };
 
 class LightEffect : public GameObject {
