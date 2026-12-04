@@ -154,6 +154,8 @@ msg_poke__10DoorSecreti                 src/main/container.cpp
 msg_run__8RollDoor                      src/main/container.cpp
 msg_load__9SavepointPc                  src/main/container.cpp
 msg_draw__9Container                    src/main/container.cpp
+msg_draw__5Lever                        src/main/container.cpp
+fxUpdateDust__Fiiiiiiii                src/main/gutchunk.cpp
 msg_load__5ChestPc                      src/main/container.cpp
 msg_draw__5Chest                        src/main/container.cpp
 msg_draw__6Sparks                       src/main/container.cpp
