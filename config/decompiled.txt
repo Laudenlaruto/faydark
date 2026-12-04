@@ -481,6 +481,9 @@ lgCodecClose                                  src/lib/lgcodec/lgcodecinit.c
 lgCodecEnumerate                              src/lib/lgcodec/lgcodecinit.c
 gsm_destroy                                   src/lib/lgcodec/gsm_destroy.c
 gsm_option                                    src/lib/lgcodec/gsm_option.c
+lgCodecEncode                                 src/lib/lgcodec/lgcodecinit.c
+lgCodecDecode                                 src/lib/lgcodec/lgcodecinit.c
+Gsm_Preprocess                                src/lib/lgcodec/gsm_encode.c
 lgCodecGSMEncode                              src/lib/lgcodec/lgcodecgsmencode.c
 lgCodecGSMDecode                              src/lib/lgcodec/lgcodecgsmencode.c
 gsm_create                                    src/lib/lgcodec/gsm_create.c
