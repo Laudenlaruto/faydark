@@ -18,7 +18,9 @@ struct MGInst {
     };
 
     MegatileInst *mega;                 // 0x0000
-    char pad004[0x18];
+    int x;                              // 0x0004
+    int y;                              // 0x0008
+    char pad00C[0x10];
     int selected;                       // 0x001C: entry to try first, -1 for none
     MGInst *owner;                      // 0x0020
     Entry entries[0xE18];               // 0x0024
@@ -50,13 +52,14 @@ public:
     unsigned char *getEdge(int layer, int x, int y);
     unsigned char getEdgeSafe(int layer, int x, int y) const;
     int getid(MGInst *inst);
+    void remove(MegatileInst *m, int x, int y);
 };
 
 // The megatile generator's state: the world map followed by its 32 instance slots.
 class MGGlobals : public MGWorldmap {
 public:
     MGInst inst[32];                    // 0x181C
-    char pad_E349C[32];                 // 0xE349C
+    char used[32];                      // 0xE349C: slots allocated
     char active[32];                    // 0xE34BC: slots in use
     int pad_E34DC;                      // 0xE34DC
 

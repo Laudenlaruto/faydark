@@ -90,7 +90,7 @@ void MGGlobals::init()
     y0 = 0;
     x1 = 0;
     x0 = 0;
-    memset(pad_E349C, 0, 32);
+    memset(used, 0, 32);
     memset(active, 0, 32);
     pad_E34DC = 0;
     insts = &inst[0];
@@ -164,6 +164,21 @@ void MGGlobals::deactivate(MGInst *i)
         active[i - inst] = 0;
         pad_E34DC--;
     }
+}
+
+// Frees the slot and takes the instance's megatile off the map.
+void MGGlobals::removeInstance(MGInst *i)
+{
+    int n = i - inst;
+    if (!used[n])
+        return;
+    used[n] = 0;
+    if (active[n]) {
+        active[n] = 0;
+        int *count = &pad_E34DC;
+        --*count;
+    }
+    return remove(i->mega, i->x, i->y);
 }
 
 // The index of instance `inst` in the map's instance array.
