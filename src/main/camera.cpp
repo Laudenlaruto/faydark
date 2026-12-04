@@ -14,7 +14,9 @@ public:
     int f48;                            // 0x48
     char pad4C[0x14];
     int f60;                            // 0x60
-    char pad64[0x90 - 0x64];
+    char pad64[0x7E - 0x64];
+    short zoomSteps[6];                 // 0x7E
+    char pad8A[0x90 - 0x8A];
     float zoomMag;                      // 0x90: how far the camera is zoomed, 0..1
     char pad94[4];
     int f98;                            // 0x98
@@ -26,6 +28,12 @@ public:
     char pad16C[4];
     float savedPos[3];                  // 0x170
 
+    Camera();
+    short GetYaw();
+    short GetPitch();
+    float GetZoomDistance();
+    void Reset(int a, int b);
+    void Push();
     int Save(char *p);
     void Update();
     void doDebugCam();
@@ -64,6 +72,33 @@ void Camera::SetMode(int newMode)
     mode = newMode;
 }
 #endif
+
+// Sets the zoom step distances, then starts in follow mode.
+Camera::Camera()
+{
+    zoomSteps[0] = 100;
+    zoomSteps[1] = 4000;
+    zoomSteps[2] = 6000;
+    zoomSteps[3] = 8000;
+    zoomSteps[4] = 9000;
+    zoomSteps[5] = 10000;
+    SetMode(1);
+    Reset(1, 1);
+}
+
+extern float worldCameraPos[];
+
+// Remembers the mode-independent view (angles, position, zoom) so Pop can bring it back.
+void Camera::Push()
+{
+    savedYaw = GetYaw();
+    savedPitch = GetPitch();
+    savedPos[0] = worldCameraPos[0];
+    savedPos[1] = worldCameraPos[1];
+    savedPos[2] = worldCameraPos[2];
+    savedZoom = GetZoomDistance();
+    SetMode(0);
+}
 
 extern int gameNoDraw;
 extern int gameControlPaused;

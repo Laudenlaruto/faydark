@@ -4235,6 +4235,8 @@ getMegatileCenter__FG6Point2                     src/main/megatileinst.cpp
 getMegatileOriginalCenter__FG6Point2             src/main/megatileinst.cpp
 gameLineAdd__FP4Line                             src/main/line.cpp
 gameLineGet__FPc                                 src/main/line.cpp
+__6Camera                                        src/main/camera.cpp
+Push__6Camera                                    src/main/camera.cpp
 Update__6Camera                                  src/main/camera.cpp
 Save__6CameraPc                                  src/main/camera.cpp
 Pop__6Camera                                     src/main/camera.cpp
