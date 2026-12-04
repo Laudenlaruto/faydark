@@ -4314,3 +4314,4 @@ msg_alert__5GhoulifG6Point3P10GameObject src/main/ghoul.cpp
 __5GhoulG6Point3siPPc src/main/ghoul.cpp
 setState__5Ghouli src/main/ghoul.cpp
 __7UlthorkG6Point3sPPc src/main/ulthork.cpp
+setState__7Ulthorki src/main/ulthork.cpp

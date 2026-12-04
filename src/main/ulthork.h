@@ -12,6 +12,7 @@ public:
     char phase;                 // 0x450: 2 = its glowing form (glowType 6, chunk set 1)
     char pad451[0x458 - 0x451];
     Ulthork(Point3 pos, short heading, char **tags);
+    void setState(int newState);
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);

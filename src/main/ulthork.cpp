@@ -1,6 +1,7 @@
 // Unit main/Ulthork.
 #include "ulthork.h"
 #include "fx.h"
+#include "gameobject.h"
 
 void modelSetShadowScale(float scale);
 void modelResetOptionalParams(void);
@@ -45,6 +46,96 @@ Ulthork::Ulthork(Point3 pos, short heading, char **tags) : Creature(pos, heading
     setAnimEventFlags(7, 0.2f, 1, 0.4f, 2, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(0x12, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
+}
+
+void animGlobalSync(AnimationState *a);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void objectAddToRunList(GameObject *o);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+
+// Starts the animation (and the timers) of the new state; state 14 is the wake-up that falls into state 0.
+void Ulthork::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 14:
+        flags &= ~9;
+        flags64 |= 0x8000LL << 17;
+        setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
+        if (phase == 2)
+            f3C0 = 0x17;
+        else
+            f3C0 = 0x13 + (eRand() & 1) * 2;
+        objectAddToRunList(this);
+        newState = 0;
+        glow.r = 0;
+        glow.g = 0x80;
+        glow.b = 0xFF;
+        glow.a = 0x32;
+        glow.r2 = 0;
+        glow.g2 = 0x80;
+        glow.b2 = 0xFF;
+        glow.pad = 0x96;
+        // fall through
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (state != 3 && state != 6) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0x803);
+            animGlobalSync(&animation);
+        }
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[5 + eRand() % 3].anim, 0.1f, 0.1f, 8);
+        break;
+    case 13: {
+        float t = 0.1f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, t, t, 8);
+        float base = (float)(stunStart + 0xB4);
+        f100 = (GameObject *)(int)(base + (float)(int)eRand() * (1.0f / 65536.0f) * 180.0f);
+        break;
+    }
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[10 + (eRand() & 3)].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        break;
+    case 10:
+        if (!(flags64 & (0x8000LL << 17)))
+            dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8 + (eRand() & 1)].anim, 0.3f, 6);
+        if (!(flags & 2) && f3C0) {
+            Point3 attach = pos;
+            Point3 dir;
+            modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4000, &animation, 0, &attach, &dir, 1.0f);
+            new (blockAlloc(sizeof(PhProp))) PhProp(attach, (char *)resources[0].id, (char *)resources[f3C0].id,
+                                                    (char *)resources[f3C0 + 1].id, 1, 0x4101, 0, speedScale);
+            f3C0 = 0;
+        }
+        vfnC0();
+        break;
+    }
+    state = newState;
 }
 
 // Draws it (the weapon effect of its attacks first while f3C0 is set), its shadow twice as big; the second model of the
