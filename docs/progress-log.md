@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-04 (21:50-22:20 run): GameObject leftovers
+- Matched `PointSourceSound::clone` (its draft already matched; only the `#ifdef` and the listing were missing).
+- Flag finding: `tools/match.py src/main/jumpgate.cpp jumpGateLoad --cflag=-fno-builtin` gives OK (retail calls memcpy for
+  the 0x1E0-byte copy, the default builtin expands it inline). `-fno-builtin` is not in the unit's flags; adding it to
+  main/JumpGate would match jumpGateLoad (not checked against the other functions of the file).
+- Not matched: `Container::clone` (84/92, field-type variants of 0x64/0x68 worse), `netBlankController` (register
+  allocation only; `max` pointer variants no better), `animRemove` (branch-likely forms), `matMakeYPRScale34_ReallySlow`
+  and `worldClipCubeToFrustumOnce` (only match with a dummy local).
+
 ## 2026-12-04 (15:10-16:30 run): amxAutoPropSetState natives and small leftovers
 - Matched in `src/main/amxautopropsetstate.cpp`: `amxAddHelpMessage`, `amxAddQuest`, `amxSound`, `amxShowBust`,
   `amxAddExpandingPoolUnder`, `amxShowCompass`, `amxControlVehicle`, `amxPutNPCInVehicle`, `amxParticleMorph`,
