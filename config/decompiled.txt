@@ -1251,6 +1251,8 @@ amxAddHelpMessage__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxAddQuest__FP5__amxPi                       src/main/amxautopropsetstate.cpp
 amxSound__FP5__amxPi                          src/main/amxautopropsetstate.cpp
 amxShowBust__FP5__amxPi                       src/main/amxautopropsetstate.cpp
+amxShowCompass__FP5__amxPi                    src/main/amxautopropsetstate.cpp
+amxControlVehicle__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxAddExpandingPoolUnder__FP5__amxPi          src/main/amxautopropsetstate.cpp
 animResetFramestates__FP14AnimationState      src/main/animationstate.cpp
 animSetBlend__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp

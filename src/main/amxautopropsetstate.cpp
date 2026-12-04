@@ -67,6 +67,45 @@ int amxAddExpandingPoolUnder(__amx *amx, int *params)
     return 0;
 }
 
+void hudShowCompass(Point3 target, unsigned short *text);
+
+int amxShowCompass(__amx *amx, int *params)
+{
+    char a[0xA0];
+    char b[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(a, addr);
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(b, addr);
+    FloorObject *obj = (FloorObject *)objectFindObject(a);
+    unsigned short *text = textGetString(b);
+    hudShowCompass(obj->pos, text);
+    return 0;
+}
+
+// A vehicle driven by a script: the controlling slot and its throttle.
+struct ControlledVehicle {
+    char pad000[0x2F0];
+    float throttle;             // 0x2F0
+    char pad2F4[0x410 - 0x2F4];
+    int controller;             // 0x410
+};
+
+int amxControlVehicle(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    ControlledVehicle *v = (ControlledVehicle *)objectFindObject(buf);
+    if (v != 0) {
+        v->controller = params[2];
+        v->throttle = (float)params[3];
+    }
+    return 0;
+}
+
 int amxAddHelpMessage(__amx *amx, int *params)
 {
     char a[0xA0];
