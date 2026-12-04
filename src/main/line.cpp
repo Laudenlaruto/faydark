@@ -1,8 +1,8 @@
 // Unit main/Line: the "game lines" (polylines placed in the level editor).
 
 struct Line {
-    int f00;
-    int count;                          // 0x04: number of points
+    char *name;                         // 0x00
+    int count;                         // 0x04: number of points
     int closed;                         // 0x08
     char pad0C[4];
     float length;                       // 0x10: total length
@@ -20,6 +20,24 @@ void gameLineAdd(Line *line)
     int next = n + 1;
     gameLines[n] = line;
     *p = next;
+}
+
+extern "C" int strcasecmp(const char *, const char *);
+
+// The index of the line called `name`, -1 for none.
+int gameLineGet(char *name)
+{
+    int i = 0;
+    if (gameLineCount > 0) {
+        Line **p = gameLines;
+        do {
+            Line *l = *p++;
+            if (strcasecmp(l->name, name) == 0)
+                return i;
+            i++;
+        } while (i < gameLineCount);
+    }
+    return -1;
 }
 
 // The length of line `i`.

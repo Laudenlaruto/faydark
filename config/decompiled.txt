@@ -4234,5 +4234,6 @@ demonNear__4Soul                                src/main/soul.cpp
 getMegatileCenter__FG6Point2                     src/main/megatileinst.cpp
 getMegatileOriginalCenter__FG6Point2             src/main/megatileinst.cpp
 gameLineAdd__FP4Line                             src/main/line.cpp
+gameLineGet__FPc                                 src/main/line.cpp
 gameLineGetLineLen__Fi                           src/main/line.cpp
 gameLineGetVert__Fii                             src/main/line.cpp
