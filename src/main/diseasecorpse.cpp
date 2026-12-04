@@ -1,0 +1,60 @@
+// Unit main/DiseaseCorpse.
+#include "gameobject.h"
+#include "creature.h"
+
+void *blockAlloc(int size);
+
+struct CorpseOwner {
+    char pad00[0xC];
+    GameObject *object;         // 0x0C
+};
+
+class DiseaseCloud {
+public:
+    DiseaseCloud(Point3 at, int amount, GameObject *owner);
+};
+
+class DiseaseCorpse : public GameObject {
+public:
+    CorpseOwner *f4C;
+    int f50;                    // 0x50: the cloud's amount
+    int f54;                    // 0x54: the reach it looks for victims in
+    void msg_run();
+};
+
+// Looks for objects with flags 0x28 (alive and a body) in its reach; each one gets a disease cloud, up to half of f50 of them;
+// then it removes itself.
+void DiseaseCorpse::msg_run()
+{
+    GameObject *list[64];
+    int count = 0;
+    float r = f54;
+    Point3 lo, hi;
+    Point3 *plo = &lo, *phi = &hi;
+    float x = pos.x, y = pos.y, z = pos.z;
+    float lx = x - r;
+    float ly = y - r;
+    float lz = z - r;
+    float hx = x + r;
+    float hy = y + r;
+    float hz = z + r;
+    plo->x = lx;
+    plo->y = ly;
+    plo->z = lz;
+    phi->x = hx;
+    phi->y = hy;
+    phi->z = hz;
+    objectFindInBox(lo, hi, list, 64);
+    for (int i = 0; list[i] && count < f50 / 2; i++) {
+        GameObject *e = list[i];
+        if ((e->flags & 0x28) == 0x28 && f4C) {
+            count++;
+            void *p = blockAlloc(100);
+            if (p) {
+                Point3 v = e->pos;
+                new (p) DiseaseCloud(v, f50, f4C->object);
+            }
+        }
+    }
+    delete this;
+}
