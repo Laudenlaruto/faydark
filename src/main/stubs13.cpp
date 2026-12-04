@@ -94,6 +94,7 @@ public:
     void msg_poke(int id);
     void Kick();
     void setMassAndIBody();
+    void RemoveNPCDriver(NPC *npc);
     void queryGuessPosition(Point3 *a, Point3 *b);
 };
 
@@ -105,6 +106,17 @@ void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
     a->x = a->x + px;
     a->y = a->y + p->y;
     a->z = a->z + p->z;
+}
+
+void Vehicle::RemoveNPCDriver(NPC *npc)
+{
+    Creature *c = (Creature *)npc;
+    hasDriver = 0;
+    c->flags &= ~1;
+    if (c->findTagString("showName", 0))
+        c->flags |= 0x100000;
+    c->setState(0);
+    *(int *)((char *)c + 0x46C) = 0;
 }
 
 extern const float D_00482274;

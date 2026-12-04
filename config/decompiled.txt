@@ -4345,3 +4345,4 @@ msg_poke__7Vehiclei src/main/stubs13.cpp
 Kick__7Vehicle src/main/stubs13.cpp
 setMassAndIBody__7Vehicle src/main/stubs13.cpp
 queryGuessPosition__7VehicleP6Point3T1 src/main/stubs13.cpp
+RemoveNPCDriver__7VehicleP3NPC src/main/stubs13.cpp
