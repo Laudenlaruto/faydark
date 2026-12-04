@@ -4343,3 +4343,5 @@ GetNPCPosition__7VehicleP6Point3Ps src/main/stubs13.cpp
 msg_collision__7VehicleP10GameObject src/main/stubs13.cpp
 msg_poke__7Vehiclei src/main/stubs13.cpp
 Kick__7Vehicle src/main/stubs13.cpp
+setMassAndIBody__7Vehicle src/main/stubs13.cpp
+queryGuessPosition__7VehicleP6Point3T1 src/main/stubs13.cpp

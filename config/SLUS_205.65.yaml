@@ -1167,9 +1167,9 @@ segments:
       - [0x177B88, cpp, decomp/stubs13_699]  # decompiled, see config/decompiled.txt
       - [0x177BF8, asm, main/Vehicle_5]  # 1 funcs
       - [0x177CE0, cpp, decomp/stubs13_700]  # decompiled, see config/decompiled.txt
-      - [0x177D60, asm, main/Vehicle_6]  # 1 funcs
-      - [0x177E10, cpp, decomp/stubs13_701]  # decompiled, see config/decompiled.txt
-      - [0x177E30, asm, main/Vehicle_7]  # 7 funcs
+      - [0x177E30, asm, main/Vehicle_6]  # 3 funcs
+      - [0x1780B0, cpp, decomp/stubs13_701]  # decompiled, see config/decompiled.txt
+      - [0x178120, asm, main/Vehicle_7]  # 3 funcs
       - [0x1783A8, cpp, decomp/stubs2_702]  # decompiled, see config/decompiled.txt
       - [0x1783C0, asm, main/Wheel]  # 1 funcs
       - [0x178458, cpp, decomp/stubs2_703]  # decompiled, see config/decompiled.txt

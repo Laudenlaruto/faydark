@@ -1,5 +1,6 @@
 // Small member functions of monsters, props and vehicles (stand-in classes; layouts only as far as used).
 #include "creature.h"
+#include "math3d.h"
 
 extern int frameNm;
 void soundStopSound(int id);
@@ -92,7 +93,47 @@ public:
     void removePassenger(int id);
     void msg_poke(int id);
     void Kick();
+    void setMassAndIBody();
+    void queryGuessPosition(Point3 *a, Point3 *b);
 };
+
+void Vehicle::queryGuessPosition(Point3 *a, Point3 *b)
+{
+    Point3 *p = (Point3 *)((char *)this + 0x284);
+    matTransform(a, (Matrix33 *)((char *)this + 0x480), b);
+    float px = p->x;
+    a->x = a->x + px;
+    a->y = a->y + p->y;
+    a->z = a->z + p->z;
+}
+
+extern const float D_00482274;
+extern const float D_00482278;
+
+void Vehicle::setMassAndIBody()
+{
+    char *o = (char *)this;
+    float m = *(float *)(o + 0x374);
+    float x = *(float *)(o + 0x378) * D_00482274;
+    float y = *(float *)(o + 0x37C) * D_00482274;
+    float z = *(float *)(o + 0x380) * D_00482274;
+    float a, b, c, r;
+    *(float *)(o + 0x29C) = m;
+    x = x * x;
+    y = y * y;
+    z = z * z;
+    r = 1.0f / m;
+    a = m * (x + y) * D_00482278;
+    c = m * (z + y) * D_00482278;
+    b = m * (x + z) * D_00482278;
+    *(float *)(o + 0x2A0) = r;
+    *(float *)(o + 0x4C0) = a;
+    *(float *)(o + 0x4BC) = c;
+    *(float *)(o + 0x4C4) = b;
+    *(float *)(o + 0x4CC) = 1.0f / a;
+    *(float *)(o + 0x4C8) = 1.0f / c;
+    *(float *)(o + 0x4D0) = 1.0f / b;
+}
 
 extern char levelName[];
 extern "C" int strcmp(const char *, const char *);
