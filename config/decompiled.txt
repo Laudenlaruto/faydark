@@ -4235,5 +4235,6 @@ getMegatileCenter__FG6Point2                     src/main/megatileinst.cpp
 getMegatileOriginalCenter__FG6Point2             src/main/megatileinst.cpp
 gameLineAdd__FP4Line                             src/main/line.cpp
 gameLineGet__FPc                                 src/main/line.cpp
+gameLineInitPathState__FP17gameLinePathStatePcP6Point3 src/main/line.cpp
 gameLineGetLineLen__Fi                           src/main/line.cpp
 gameLineGetVert__Fii                             src/main/line.cpp

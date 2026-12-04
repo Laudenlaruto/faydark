@@ -1156,8 +1156,7 @@ segments:
       - [0x179A10, asm, main/gameLineDelete]  # 1 funcs
       - [0x179AD0, cpp, decomp/line_686]  # decompiled, see config/decompiled.txt
       - [0x179B50, cpp, decomp/stubs2_687]  # decompiled, see config/decompiled.txt
-      - [0x179B58, asm, main/gameLineInitPathState]  # 1 funcs
-      - [0x179BB0, cpp, decomp/line_688]  # decompiled, see config/decompiled.txt
+      - [0x179B58, cpp, decomp/line_688]  # decompiled, see config/decompiled.txt
       - [0x179BF8, asm, main/Line_2]  # 3 funcs
       - [0x179CB8, asm, main/playerSelectionStart]  # 19 funcs
       - [0x180488, cpp, decomp/stubs5_689]  # decompiled, see config/decompiled.txt
