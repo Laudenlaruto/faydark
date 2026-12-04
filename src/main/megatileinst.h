@@ -3,11 +3,30 @@
 
 class MGGlobals;
 
+struct MegatileInst {
+    int rot;  // 0x00
+    int tile; // 0x04
+
+    int getExitCount() const;
+};
+
 // One placed megatile instance (28900 bytes: sizeof makes MGWorldmap::getid's divide a multiply by 0x241B1209).
 struct MGInst {
-    char pad000[0x70E4];
+    struct Entry {
+        int done;                       // 0 until the entry has been run
+        int pad4;
+    };
+
+    MegatileInst *mega;                 // 0x0000
+    char pad004[0x18];
+    int selected;                       // 0x001C: entry to try first, -1 for none
+    MGInst *owner;                      // 0x0020
+    Entry entries[0xE18];               // 0x0024
 
     void cycle(MGGlobals *g);
+    int doEntry(int i, MGGlobals *g);
+    void destroy(MGGlobals *g);
+    void childKilled(MGInst *child, MGGlobals *g);
 };
 
 // The map of placed megatiles: a 32x32 window of cell ids and of edge flags (two layers) over the area x0..x1, y0..y1;
@@ -43,4 +62,5 @@ public:
 
     void init();
     void cycle();
+    void deactivate(MGInst *i);
 };

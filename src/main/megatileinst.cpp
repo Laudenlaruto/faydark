@@ -7,11 +7,6 @@ struct MegatileInstBank {
     int unk8;
 };
 
-struct MegatileInst {
-    int rot;  // 0x00
-    int tile; // 0x04
-};
-
 void megatileInstInit(MegatileInst *inst, void *base)
 {
     inst->tile = inst->tile + (int)base;
@@ -107,6 +102,27 @@ void MGGlobals::cycle()
     for (int i = 0; i < 32; i++) {
         if (active[i])
             inst[i].cycle(this);
+    }
+}
+
+// Frees the slot, then runs the first entry that can be (the selected one first) and destroys the instance when one does.
+void MGInst::cycle(MGGlobals *g)
+{
+    int i;
+    g->deactivate(this);
+    if (selected != -1 && entries[selected].done == 0 && doEntry(selected, g)) {
+        destroy(g);
+        if (owner)
+            owner->childKilled(this, g);
+        return;
+    }
+    for (i = 0; i < mega->getExitCount(); i++) {
+        if (entries[i].done == 0 && doEntry(i, g)) {
+            destroy(g);
+            if (owner)
+                owner->childKilled(this, g);
+            return;
+        }
     }
 }
 
