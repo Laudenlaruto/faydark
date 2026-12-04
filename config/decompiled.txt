@@ -4268,3 +4268,4 @@ _$_8Scorpion                                     src/main/scorpion.cpp
 __tf8Scorpion                                    src/main/scorpion.cpp
 msg_collision__16beetleProjectileP10GameObject   src/main/firebeetle.cpp
 setState__7Nataslai   src/main/natasla.cpp
+msg_run__10HateBridge   src/main/gothtrap.cpp

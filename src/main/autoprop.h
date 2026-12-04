@@ -49,8 +49,9 @@ public:
 // A prop that steps through states; subclasses override the two state hooks.
 class AutoProp : public AutoObject {
 public:
-    char padC8[0x11C - 0xC8];
-    int f11C;                  // 0x11C: bit 0x10 = advance when poked, bit 0x40 = advance when triggered
+    char padC8[0x118 - 0xC8];
+    int f118;                   // 0x118: the trap subclasses keep their "player is near" flag here
+    int f11C;                // 0x11C: bit 0x10 = advance when poked, bit 0x40 = advance when triggered
     int f120;                   // 0x120
     char pad124[0x178 - 0x124];
     int state;                  // 0x178
@@ -59,6 +60,7 @@ public:
     ~AutoProp();
     virtual void advanceState();        // 0x88
     virtual void setState(int s);       // 0x90
+    void msg_run();
     void msg_poke(int who);
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);

@@ -450,8 +450,7 @@ extern const float D_0047FBA8;
 extern const float D_0047FBAC;
 
 void creatureGetParams();
-int objectActiveProcessing(GameObject *o, int wasActive, int range);
-void animResetFramestates(AnimationState *a);
+int objectActiveProcessing(GameObject *o, int wasActive, int range);void animResetFramestates(AnimationState *a);
 void sleepMonster(GameObject *o);
 void wakeMonster(GameObject *o);
 void objectIterateRunLists(void (*f)(GameObject *));
