@@ -137,6 +137,39 @@ int amxParticleMorph(__amx *amx, int *params)
     return 0;
 }
 
+struct ParticleDef;
+extern ParticleDef *scriptParticles[3];
+void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *angle, float f);
+
+// Starts script particle `id` (-1: the first) at an offset from a named object.
+int amxAddParticleOnObject(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    float posv[4];
+    float angv[4];
+    Point3 *pos = (Point3 *)posv;
+    Point3 *ang = (Point3 *)angv;
+    pos->x = (float)params[3];
+    pos->y = (float)params[4];
+    pos->z = (float)params[5];
+    ang->x = (float)params[6];
+    ang->y = (float)params[7];
+    ang->z = (float)params[8];
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(buf, addr);
+    Point3 *at = (Point3 *)((char *)objectFindObject(buf) + 0x10);
+    pos->x += at->x;
+    pos->y += at->y;
+    pos->z += at->z;
+    if (params[1] == -1) {
+        P_AddParticle(scriptParticles[0], pos, ang, 0.0f);
+    } else {
+        P_AddParticle(scriptParticles[params[1]], pos, ang, 0.0f);
+    }
+    return 0;
+}
+
 class NPC;
 class Vehicle {
 public:

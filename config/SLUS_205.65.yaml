@@ -151,7 +151,7 @@ segments:
       - [0x0385C0, cpp, decomp/stubs9_044]  # decompiled, see config/decompiled.txt
       - [0x038980, asm, main/amxAutoPropSetState]  # 22 funcs
       - [0x03A250, cpp, decomp/amxautopropsetstate_045]  # decompiled, see config/decompiled.txt
-      - [0x03A350, asm, main/amxAddParticleOnObject]  # 3 funcs
+      - [0x03A478, asm, main/doNewWorld]  # 2 funcs
       - [0x03A6A0, cpp, decomp/stubs_046]  # decompiled, see config/decompiled.txt
       - [0x03A6B0, cpp, decomp/stubs16_047]  # decompiled, see config/decompiled.txt
       - [0x03A6E8, asm, main/amxTrigger]  # 1 funcs
