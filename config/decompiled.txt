@@ -1126,6 +1126,9 @@ getid__10MGWorldmapP6MGInst                   src/main/megatileinst.cpp
 get__10MGWorldmapii                           src/main/megatileinst.cpp
 getEdge__10MGWorldmapiii                      src/main/megatileinst.cpp
 getEdgeSafe__C10MGWorldmapiii                 src/main/megatileinst.cpp
+spanTo__10MGWorldmapii                        src/main/megatileinst.cpp
+init__9MGGlobals                              src/main/megatileinst.cpp
+cycle__9MGGlobals                             src/main/megatileinst.cpp
 megatileInstInit__FP12MegatileInstPv      src/main/megatileinst.cpp
 shopClipGridCoordinates__FPiN30               src/main/shopdaemon.cpp
 displayItems__FiiP12screenStructi             src/main/shopdaemon.cpp

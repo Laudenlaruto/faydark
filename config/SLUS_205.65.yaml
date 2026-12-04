@@ -1097,7 +1097,7 @@ segments:
       - [0x166490, cpp, decomp/megatileinst_656]  # decompiled, see config/decompiled.txt
       - [0x166708, asm, main/MGWorldmap]  # 1 funcs
       - [0x166768, cpp, decomp/megatileinst_657]  # decompiled, see config/decompiled.txt
-      - [0x166788, asm, main/MGGlobals]  # 7 funcs
+      - [0x1669C0, asm, main/MGGlobals]  # 4 funcs
       - [0x166C90, cpp, decomp/stubs5_658]  # decompiled, see config/decompiled.txt
       - [0x166CE0, asm, main/MegatileInst_2]  # 1 funcs
       - [0x166DA0, cpp, decomp/stubs5_659]  # decompiled, see config/decompiled.txt

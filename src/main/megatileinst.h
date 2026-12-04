@@ -1,9 +1,13 @@
 // Megatile world map (unit main/MegatileInst).
 #pragma once
 
+class MGGlobals;
+
 // One placed megatile instance (28900 bytes: sizeof makes MGWorldmap::getid's divide a multiply by 0x241B1209).
 struct MGInst {
     char pad000[0x70E4];
+
+    void cycle(MGGlobals *g);
 };
 
 // The map of placed megatiles: a 32x32 window of cell ids and of edge flags (two layers) over the area x0..x1, y0..y1;
@@ -21,9 +25,22 @@ public:
     char pad1815[3];
     MGInst *insts;                      // 0x1818
 
+    void init();
     int spanTo(int x, int y);
     int *get(int x, int y);
     unsigned char *getEdge(int layer, int x, int y);
     unsigned char getEdgeSafe(int layer, int x, int y) const;
     int getid(MGInst *inst);
+};
+
+// The megatile generator's state: the world map followed by its 32 instance slots.
+class MGGlobals : public MGWorldmap {
+public:
+    MGInst inst[32];                    // 0x181C
+    char pad_E349C[32];                 // 0xE349C
+    char active[32];                    // 0xE34BC: slots in use
+    int pad_E34DC;                      // 0xE34DC
+
+    void init();
+    void cycle();
 };

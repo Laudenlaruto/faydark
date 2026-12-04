@@ -39,6 +39,77 @@ void megatileBankInit(MegatileInstBank *bank, void *base)
     }
 }
 
+extern "C" void *memset(void *, int, unsigned int);
+
+#ifdef NONMATCHING
+// 21/23 aligned, same size: retail materializes 1 before -1 and stores the window as y0, x1, x0; ours stores x0 first (the same
+// body matches in MGGlobals::init).
+// Empties the map.
+void MGWorldmap::init()
+{
+    memset(cell, 0, sizeof(cell));
+    memset(edge, 0, sizeof(edge));
+    y1 = 0;
+    edgeDummy = -1;
+    dummy = 1;
+    y0 = 0;
+    x1 = 0;
+    x0 = 0;
+}
+#endif
+
+// Widens the window to cover (x, y) (it holds at most 32 cells a side); 1 when it can't.
+int MGWorldmap::spanTo(int x, int y)
+{
+    while (x < x0) {
+        if (x1 - x0 == 32)
+            return 1;
+        x0--;
+    }
+    while (x >= x1) {
+        if (x1 - x0 == 32)
+            return 1;
+        x1++;
+    }
+    while (y < y0) {
+        if (y1 - y0 == 32)
+            return 1;
+        y0--;
+    }
+    while (y >= y1) {
+        if (y1 - y0 == 32)
+            return 1;
+        y1++;
+    }
+    return 0;
+}
+
+// Empties the map and the instance slots.
+void MGGlobals::init()
+{
+    memset(cell, 0, sizeof(cell));
+    memset(edge, 0, sizeof(edge));
+    y1 = 0;
+    dummy = 1;
+    edgeDummy = -1;
+    y0 = 0;
+    x1 = 0;
+    x0 = 0;
+    memset(pad_E349C, 0, 32);
+    memset(active, 0, 32);
+    pad_E34DC = 0;
+    insts = &inst[0];
+}
+
+// Runs every active instance.
+void MGGlobals::cycle()
+{
+    for (int i = 0; i < 32; i++) {
+        if (active[i])
+            inst[i].cycle(this);
+    }
+}
+
 // The index of instance `inst` in the map's instance array.
 int MGWorldmap::getid(MGInst *inst) { return inst - insts; }
 
