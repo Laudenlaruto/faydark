@@ -4311,3 +4311,4 @@ msg_run__13DiseaseCorpse src/main/diseasecorpse.cpp
 init__10MGWorldmap                            src/main/megatileinst.cpp
 loseBodyPart__5Ghouli src/main/ghoul.cpp
 msg_alert__5GhoulifG6Point3P10GameObject src/main/ghoul.cpp
+__5GhoulG6Point3siPPc src/main/ghoul.cpp

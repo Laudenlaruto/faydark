@@ -23,6 +23,7 @@ public:
     GameObject *clone();
     void loseBodyPart(int part);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
+    Ghoul(Point3 pos, short heading, int blue, char **tags);
 };
 
 class BlackWidow : public Creature {

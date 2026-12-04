@@ -2,6 +2,43 @@
 #include "monsters.h"
 #include "gameobject.h"
 
+extern GameObject::resourceMap ghoulResourceMap[];
+extern GameObject::resourceMap ghoulBlueResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+void animRandomizeTime(AnimationState *a);
+
+Ghoul::Ghoul(Point3 pos, short heading, int blue, char **tags)
+    : Creature(pos, heading, blue ? ghoulBlueResourceMap : ghoulResourceMap,
+               (float)(int)((eRand() & 7) + ((eRand() & 7) + (eRand() & 7)) + 0x12), tags)
+{
+    moveSpeed = 170.0f;
+    turnSpeed = 0.7f;
+    radius = 18.0f;
+    f58[4] = 0.3f;
+    f58[3] = 1.0f;
+    f58[2] = 1.0f;
+    createdFrame = frameNm;
+    fAC = 0x10;
+    flags64 |= 0x8000LL << 18;
+    active = 0;
+    state = 0;
+    setParameters(1.3f, 1.0f, 1.0f, 1.0f, 1.0f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[21].anim, 1);
+    animRandomizeTime(&animation);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.2f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.2f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.2f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.2f, 2, 0.4f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x11, 0.1f, 1, 0.4f, 2, 0.425f, 4, 0.0f, 0);
+    setAnimEventFlags(0x12, 0.1f, 1, 0.4f, 2, 0.425f, 4, 0.0f, 0);
+    setAnimEventFlags(0x13, 0.1f, 1, 0.4f, 2, 0.425f, 4, 0.0f, 0);
+    setAnimEventFlags(0x14, 0.1f, 1, 0.4f, 2, 0.425f, 4, 0.0f, 0);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    finishConstruction();
+}
+
 // The chunk of the model that the lost parts (mask) leave behind.
 static inline GutChunk *makeChunk(Ghoul *g, long long mask)
 {
