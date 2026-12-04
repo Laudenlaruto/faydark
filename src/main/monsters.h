@@ -18,9 +18,13 @@ public:
 // not laid out yet; the clone() drafts in gameobject.cpp need the sizes.
 class Ghoul : public Creature {
 public:
-    char pad3C0[0x3D0 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: next frame the alert call may be made
+    short f3C4;                 // 0x3C4: chosen strafe direction
+    int f3C8;                   // 0x3C8
+    char pad3CC[0x3D0 - 0x3CC];
     void msg_draw();
     GameObject *clone();
+    void setState(int newState);
     void loseBodyPart(int part);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     Ghoul(Point3 pos, short heading, int blue, char **tags);
