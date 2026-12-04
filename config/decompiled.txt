@@ -462,8 +462,9 @@ GetZoomDistance__6Camera                      src/main/stubs2.cpp
 GetToggle__6Camera                            src/main/stubs2.cpp
 GetMode__6Camera                              src/main/stubs2.cpp
 GetTargetNum__6Camera                         src/main/stubs2.cpp
-SetHold__7Vehiclei                            src/main/stubs2.cpp
-ModifyRPM__5Wheelf                            src/main/stubs2.cpp
+SetHold__7Vehiclei                            src/main/vehicle.cpp
+ModifyRPM__5Wheelf                            src/main/vehicle.cpp
+SetNaturalRPM__5Wheel                         src/main/vehicle.cpp
 detach__11FireBomblet                         src/main/stubs2.cpp
 setHold__11FireBombleti                       src/main/stubs2.cpp
 eventCollisionGround__11LavaTractor           src/main/stubs2.cpp
@@ -620,7 +621,7 @@ tweekRank__5Skillii                           src/main/stubs4.cpp
 getModel__8Creature                           src/main/stubs4.cpp
 getEnergyCost__5Skilli                        src/main/stubs4.cpp
 SetCutWasActive__6Camera                      src/main/stubs2.cpp
-Reset__5Wheel                                 src/main/stubs2.cpp
+Reset__5Wheel                                 src/main/vehicle.cpp
 textureGetCacheBufferSize__Fv                 src/main/stubs5.cpp
 texturePrepareToLockCacheBuffer__Fv           src/main/stubs5.cpp
 soundGetGlobalDialogFilename__Fv              src/main/stubs5.cpp

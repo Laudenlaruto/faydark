@@ -75,39 +75,6 @@ int Camera::GetToggle() { return toggle; }
 int Camera::GetMode() { return mode; }
 int Camera::GetTargetNum() { return targetNum; }
 
-class Vehicle {
-public:
-    char pad000[0x400];
-    int hold;                   // 0x400
-
-    void SetHold(int v);
-};
-
-void Vehicle::SetHold(int v) { hold = v; }
-
-class Wheel {
-public:
-    char pad000[0x168];
-    int f168;                   // 0x168
-    float rpm;                  // 0x16C
-    int f170;                   // 0x170
-    char pad174[0x188 - 0x174];
-    int f188;                   // 0x188
-
-    void ModifyRPM(float v);
-    void Reset();
-};
-
-void Wheel::ModifyRPM(float v) { rpm = v; }
-
-void Wheel::Reset()
-{
-    f170 = 0;
-    f168 = 0;
-    rpm = 0;
-    f188 = 0;
-}
-
 class FireBomblet {
 public:
     char pad000[0x9C];
