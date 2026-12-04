@@ -44,3 +44,12 @@ void Ghoul::loseBodyPart(int part)
         chunk->body.vel.z += 2.0f;
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
 }
+
+// A Ghoul calling an alert (kind 0) gets the others still idle or wandering (state 0 or 1) going to where.
+void Ghoul::msg_alert(int kind, float radius, Point3 where, GameObject *who)
+{
+    if (kind == 0 && who && typeid(*who) == typeid(Ghoul) && (unsigned short)state < 2) {
+        setState(13);
+        wanderTarget = where;
+    }
+}

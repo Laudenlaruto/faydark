@@ -22,6 +22,7 @@ public:
     void msg_draw();
     GameObject *clone();
     void loseBodyPart(int part);
+    void msg_alert(int kind, float radius, Point3 where, GameObject *who);
 };
 
 class BlackWidow : public Creature {
