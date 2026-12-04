@@ -4286,3 +4286,4 @@ getDamageScale__18SpellAncestralCall   src/main/skillancestralcall.cpp
 getAttackSpeedScale__18SpellAncestralCall   src/main/skillancestralcall.cpp
 canCast__9SkillBashP8Creature   src/main/skillbash.cpp
 canCast__15SkillShieldBashP8Creature   src/main/skillshieldbash.cpp
+canCast__16SkillGroundPoundP8Creature src/main/skillgroundpound.cpp
