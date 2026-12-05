@@ -1664,7 +1664,7 @@ segments:
       - [0x1E6A50, asm, main/lgMouseOpen]  # 4 funcs
       - [0x1E7070, cpp, decomp/lgkbdopen_950]  # decompiled, see config/decompiled.txt
       - [0x1E7810, cpp, decomp/get_time_951]  # decompiled, see config/decompiled.txt
-      - [0x1E7848, asm, main/init_ee_timer]  # 2 funcs
+      - [0x1E7898, asm, main/counter_overflow_handler]  # 1 funcs
       - [0x1E78D0, asm, main/GetAsciiCode]  # 3 funcs
       - [0x1E7CE8, asm, main/setup_kbd_device]  # 11 funcs
       - [0x1E8DD0, cpp, decomp/setup_kbd_device_952]  # decompiled, see config/decompiled.txt

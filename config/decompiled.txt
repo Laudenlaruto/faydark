@@ -483,6 +483,7 @@ keyboardGetNextTranslatedKey__Fv              src/main/keyboard.cpp
 textHandler__FPUci                            src/main/keyboard.cpp
 recievePacket__FiPUc                          src/main/recievepacket.cpp
 get_time                                      src/main/get_time.cpp
+init_ee_timer                                 src/main/get_time.cpp
 lgCodecClose                                  src/lib/lgcodec/lgcodecinit.c
 lgCodecEnumerate                              src/lib/lgcodec/lgcodecinit.c
 gsm_destroy                                   src/lib/lgcodec/gsm_destroy.c
