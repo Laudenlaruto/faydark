@@ -86,6 +86,33 @@ int Goblin::msg_load(char *buf)
     return buf - start;
 }
 
+int iatan2(float y, float x);
+
+// Unless it is busy with a state change: another goblin calling an alert (kind 0) sends a goblin still idle or wandering
+// (state 0 or 1) to where; with its shield up (f3E0), a goblin walking or running (state 3 or 5) turns to fight (state 15)
+// at an alert of kind 2 from within about 55 degrees of the way it faces.
+void Goblin::msg_alert(int kind, float radius, Point3 where, GameObject *who)
+{
+    if (processing)
+        return;
+    if (kind == 0) {
+        if (who && typeid(*who) == typeid(Goblin) && (unsigned short)state < 2) {
+            setState(2);
+            wanderTarget = where;
+        }
+    } else if (kind == 2) {
+        if (f3E0 != 0) {
+            if (who) {
+                if (state == 3 || state == 5) {
+                    int r = iatan2(who->pos.y - pos.y, who->pos.x - pos.x);
+                    if ((unsigned)(r - heading + 0x270F) < 0x4E1F)
+                        setState(15);
+                }
+            }
+        }
+    }
+}
+
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 void matRot(Matrix34 *m, int axis, short angle);
 extern char D_004857B8[];       // "fx.lmp"

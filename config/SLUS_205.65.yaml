@@ -982,8 +982,8 @@ segments:
       - [0x12C180, cpp, decomp/goblin_597]  # decompiled, see config/decompiled.txt
       - [0x12C250, asm, main/Goblin_2]  # 1 funcs
       - [0x12C808, cpp, decomp/goblindraw_598]  # decompiled, see config/decompiled.txt
-      - [0x12C998, asm, main/Goblin_3]  # 7 funcs
-      - [0x12F0D8, cpp, decomp/goblin_599]  # decompiled, see config/decompiled.txt
+      - [0x12C998, asm, main/Goblin_3]  # 6 funcs
+      - [0x12EF80, cpp, decomp/goblin_599]  # decompiled, see config/decompiled.txt
       - [0x12F350, cpp, decomp/stubs3_600]  # decompiled, see config/decompiled.txt
       - [0x12F360, asm, main/SnowballSpell]  # 1 funcs
       - [0x12F418, cpp, decomp/goblin_601]  # decompiled, see config/decompiled.txt

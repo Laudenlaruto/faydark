@@ -4219,6 +4219,7 @@ msg_load__8SkeletonPc                         src/main/skeleton.cpp
 msg_draw__8Skelight                           src/main/skeleton.cpp
 msg_save__6GoblinPc                           src/main/goblin.cpp
 msg_load__6GoblinPc                           src/main/goblin.cpp
+msg_alert__6GoblinifG6Point3P10GameObject     src/main/goblin.cpp
 convertToBat__11VampireLord                   src/main/vampirelord.cpp
 msg_hurt__11VampireLordfP10GameObjecti        src/main/vampirelord.cpp
 convertToLord__11VampireLord                  src/main/vampirelord.cpp

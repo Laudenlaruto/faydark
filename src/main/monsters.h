@@ -392,6 +392,7 @@ public:
     int msg_save(char *buf);    // first: the key function (goblin.cpp emits the vtable and __tf)
     void msg_draw();
     int msg_load(char *buf);
+    void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     int isEnemy(GameObject *other);
     void initType(bool flag);
     void setWeapons();
