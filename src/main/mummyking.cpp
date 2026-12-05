@@ -16,7 +16,20 @@ int MummyKing::bSpawnSnake()
     return 0;
 }
 
-extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws it, then the attachment.
+void MummyKing::msg_draw()
+{
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    int attachment = *(int *)((char *)this + 0x3C0);    // the resource index of the attachment, its texture follows
+    if (attachment)
+        modelDrawAttachment((_modelHeader *)resources[attachment].anim, (_texture *)resources[attachment + 1].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+}
+
+extern int bossMeterCurrent;          // the boss's health, as the boss meter shows it
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
 

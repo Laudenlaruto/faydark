@@ -383,6 +383,9 @@ public:
 };
 class Minion : public Creature {
 public:
+    char pad3C0[0x3C4 - 0x3C0];
+    int hasWeapon;              // 0x3C4: draws attachment 0xAC of its model (resource 21, its texture 22)
+    void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
 };
@@ -397,6 +400,7 @@ public:
 class MummyKing : public Creature {
 public:
     int bSpawnSnake();
+    void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
 };
 class SpiderQueen : public Creature {

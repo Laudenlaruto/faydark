@@ -5,6 +5,18 @@ extern int bossMeterCurrent;            // the boss's health, as the boss meter 
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
 
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws it, then its weapon.
+void Minion::msg_draw()
+{
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (hasWeapon)
+        modelDrawAttachment((_modelHeader *)resources[21].anim, (_texture *)resources[22].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+}
+
 void soundResetStream(int stream);
 void soundStartMusic(char *name, int flags);
 

@@ -1002,8 +1002,8 @@ segments:
       - [0x133230, cpp, decomp/stubs4_609]  # decompiled, see config/decompiled.txt
       - [0x133238, asm, main/Rondo]  # 2 funcs
       - [0x1332A0, cpp, decomp/natasla_610]  # decompiled, see config/decompiled.txt
-      - [0x133878, asm, main/Minion]  # 4 funcs
-      - [0x135338, cpp, decomp/minion_611]  # decompiled, see config/decompiled.txt
+      - [0x133878, asm, main/Minion]  # 3 funcs
+      - [0x1352D0, cpp, decomp/minion_611]  # decompiled, see config/decompiled.txt
       - [0x135420, asm, main/Minion_2]  # 1 funcs
       - [0x135478, asm, main/Arenabeast]  # 3 funcs
       - [0x136950, cpp, decomp/monsterdraw_612]  # decompiled, see config/decompiled.txt
@@ -1016,8 +1016,7 @@ segments:
       - [0x13B6C0, asm, main/MummySnake]  # 2 funcs
       - [0x13BCF0, cpp, decomp/mummy_616]  # decompiled, see config/decompiled.txt
       - [0x13BE40, cpp, decomp/minibosses_617]  # decompiled, see config/decompiled.txt
-      - [0x13BEB8, asm, main/MummyKing_2]  # 1 funcs
-      - [0x13BF28, cpp, decomp/mummyking_618]  # decompiled, see config/decompiled.txt
+      - [0x13BEB8, cpp, decomp/mummyking_618]  # decompiled, see config/decompiled.txt
       - [0x13C010, asm, main/DustDevil]  # 6 funcs
       - [0x13C330, asm, main/UndeadKnight]  # 1 funcs
       - [0x13C638, cpp, decomp/undeadknight_619]  # decompiled, see config/decompiled.txt
