@@ -73,3 +73,86 @@ void Cyclops::generateDust(Point3 at)
     } while (i < 50);
 }
 #endif
+
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+void Cyclops::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        moveSpeed = 0.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 2:
+        resetRouting();
+        moveSpeed = 0.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 7:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        moveSpeed = 0.0f;
+        f100 = (GameObject *)(stunStart + 0x3C);
+        break;
+    case 3:
+        resetRouting();
+        if (state != 3 && state != 6 && state != 13 && state != 14 && state != 15 && state != 16) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 0x803);
+            animGlobalSync(&animation);
+        }
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        break;
+    case 13:
+        if (enemies.first) {
+            GameObject *e = (GameObject *)enemies.first->object;
+            if ((short)(iatan2(e->pos.y - pos.y, e->pos.x - pos.x) - heading) > 0)
+                animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 8);
+            else
+                animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 8);
+        }
+        break;
+    case 14:
+        animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0.1f, 8);
+        break;
+    case 15:
+        animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 8);
+        break;
+    case 16:
+        animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 8);
+        f3C0 = stunStart + 0x258;
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        break;
+    case 8:
+        if (state == 9 || (state == 6 && (animation.status & 8)))
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 10:
+        c28 = 0x78;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.3f, 6);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.6f, 0.25f, 0);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}

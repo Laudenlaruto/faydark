@@ -4447,3 +4447,4 @@ msg_run__10SeaMonster                             src/main/seamonster.cpp
 setState__5Gnomei                                 src/main/gnome.cpp
 setState__14GnomeNavigatori                       src/main/gnome.cpp
 dropItem__7Cyclopsi                               src/main/cyclops.cpp
+setState__7Cyclopsi                               src/main/cyclops.cpp

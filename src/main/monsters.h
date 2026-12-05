@@ -305,12 +305,14 @@ void modelResetOptionalParams();
 
 class Cyclops : public Creature {
 public:
-    char pad3C0[0x3C8 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: when its state 16 ends
+    char pad3C4[0x3C8 - sizeof(Creature) - 4];
     void msg_draw();
     void initMiniboss();
     const char *getMinibossName();
     void dropItem(int which);
     void generateDust(Point3 at);
+    void setState(int newState);
     GameObject *clone();
     int msg_load(char *buf);
 };

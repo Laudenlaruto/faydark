@@ -5,13 +5,13 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-05 (07:30-09:30 run): Mummy, Natasla, SeaMonster, Gnome, Cyclops
 - Matched: `Mummy::msg_save`, `Mummy::msg_load`, `Mummy::dropWeapon`, `Mummy::runSpells`, `Natasla::Natasla` and
   `Natasla::msg_draw` (unit Natasla done), `SeaMonster::setState`, `SeaMonster::msg_run`, `Gnome::setState`,
-  `GnomeNavigator::setState`, `Cyclops::dropItem`. Overall 4447 functions, 27.089% of the code bytes.
+  `GnomeNavigator::setState`, `Cyclops::dropItem`, `Cyclops::setState`. Overall 4448 functions.
 - NONMATCHING drafts: `GnomeNavigator::GnomeNavigator` (81/85, only the order of the charmTimer/fAC stores),
   `Gnome::msg_run` (retail keeps each `setState(n)` tail apart, ours cross-jumps the identical ones),
   `Cyclops::generateDust` (retail holds a second copy of &vel in s6).
 - Blocked: `Froglock::setState` (empty m2c draft, jump table), `Froglock::initAttackVariant` and `Mummy::initType`
   (random-skill loops), the new classes (MummyKing, DustDevil, SpawnMummy), the handwritten asm (DIntr/EIntr).
-- Not reached: `Cyclops::setState` (17 cases), `Gnome::msg_draw`, `GnomeNavigator::msg_draw` (screen projection).
+- Not reached: `Cyclops::Cyclops`, `Gnome::msg_draw`, `GnomeNavigator::msg_draw` (screen projection).
 
 ## 2026-12-05 (01:30-02:50 run): Nightmare, Mermaid, lgKbd drafts
 - Matched: `gameLineAdd`, `getSolidity`, `Mermaid::setState`, `Mermaid::msg_run`, and the whole `main/Nightmare` unit

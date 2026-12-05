@@ -817,8 +817,8 @@ segments:
       - [0x1019A0, cpp, decomp/gnome_484]  # decompiled, see config/decompiled.txt
       - [0x101CA0, asm, main/GnomeNavigator]  # 3 funcs
       - [0x1021B0, cpp, decomp/gnome_485]  # decompiled, see config/decompiled.txt
-      - [0x102678, asm, main/Cyclops]  # 3 funcs
-      - [0x103800, cpp, decomp/cyclops_486]  # decompiled, see config/decompiled.txt
+      - [0x102678, asm, main/Cyclops]  # 2 funcs
+      - [0x1033E0, cpp, decomp/cyclops_486]  # decompiled, see config/decompiled.txt
       - [0x1038F0, asm, main/Cyclops_2]  # 2 funcs
       - [0x103BC8, cpp, decomp/monsterdraw_487]  # decompiled, see config/decompiled.txt
       - [0x103C10, cpp, decomp/cyclops_488]  # decompiled, see config/decompiled.txt
