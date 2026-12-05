@@ -4476,3 +4476,4 @@ msg_draw__8Innoruuk                           src/main/innoruuk.cpp
 msg_draw__8SuperOrc                           src/main/orc.cpp
 msg_moveCollision__6GoblinPP10GameObject  src/main/goblin.cpp
 loseBodyPart__8AntQueeni                      src/main/antqueen.cpp
+msg_run__10SpawnMummy                       src/main/mummyking.cpp

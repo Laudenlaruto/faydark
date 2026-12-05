@@ -419,6 +419,7 @@ class Mummy : public Creature {
 public:
     int type;                   // 0x3C0: 0-5, which kind of mummy
     int weapon;                 // 0x3C4: the weapon set from the type
+    Mummy(Point3, short, char **, char *);
     void setWeapon();
     void dropWeapon();
     void runSpells(Point3);
@@ -427,6 +428,24 @@ public:
     void initType(bool);
     void initMiniboss();
     const char *getMinibossName();
+};
+
+// Unit main/MummyKing: a whirl of sand that spawns a mummy once.
+class DustDevil : public GameObject {
+public:
+    float f4C;                  // 0x4C
+    int startFrame;             // 0x50: frameNm to wait for
+    int particles;              // 0x54: particle system
+    char *f58;                  // 0x58: tag handed to the spawned mummy
+    int spawned;                // 0x5C
+    ListHead children;          // 0x60: the spawned object
+    ListNode *owner;            // 0x64: node of the object whose death ends the spell
+    void msg_run();
+};
+
+class SpawnMummy : public DustDevil {
+public:
+    void msg_run();
 };
 
 #endif

@@ -1,5 +1,7 @@
 // Unit main/MummyKing.
 #include "creature.h"
+#include "monsters.h"
+#include "list.h"
 
 // Whether the king may spawn a snake: not once the int at 0x46C reaches stunStart, then while one of the
 // per-player ints at 0x470 is still 0.
@@ -12,4 +14,25 @@ int MummyKing::bSpawnSnake()
             return 1;
     }
     return 0;
+}
+
+// Once its frame has come it conjures a mummy and links it; the mummy is told to change state (10) when the
+// owner is gone or dying, and the spell ends when the mummy is gone.
+void SpawnMummy::msg_run()
+{
+    if (startFrame < frameNm && spawned == 0) {
+        Mummy *m = new (blockAlloc(0x468)) Mummy(pos, (short)eRand(), 0, f58);
+        if (m) {
+            listOnewayLink(&children, (ListHead *)m, m);
+            m->flags64 |= 0x1000000;
+        }
+        spawned = 1;
+    }
+    if (owner == 0 || (((GameObject *)owner->object)->flags & 8)) {
+        if (children.first)
+            ((Creature *)children.first->object)->setState(10);
+    }
+    if (spawned && !children.first)
+        objectAddToDeleteList(this);
+    DustDevil::msg_run();
 }
