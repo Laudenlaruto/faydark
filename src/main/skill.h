@@ -129,9 +129,9 @@ class SkillShockOfFire : public Skill { public: SkillShockOfFire();int cast(int 
 class SkillFrostStorm : public Skill { public: SkillFrostStorm(); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillBlessed : public Skill { public: SkillBlessed();void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillLightningWeapons : public Skill { public: SkillLightningWeapons();float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
-class SkillBlunt : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); };
-class SkillSlashing : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); };
-class SkillResistPoison : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); };
+class SkillBlunt : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
+class SkillSlashing : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
+class SkillResistPoison : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
 class SkillPoisonRain : public Skill { public: SkillPoisonRain();int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillSummonSkeleton : public Skill { public: SkillSummonSkeleton();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillBash : public Skill { public: SkillBash();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };

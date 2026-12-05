@@ -2017,12 +2017,12 @@ segments:
       - [0x213780, cpp, decomp/stubs4_1233]  # decompiled, see config/decompiled.txt
       - [0x213788, asm, main/Skill_3]  # 8 funcs
       - [0x213A08, cpp, decomp/gameobject3_1234]  # decompiled, see config/decompiled.txt
-      - [0x213A58, asm, main/SkillBlunt]  # 2 funcs
-      - [0x213B38, cpp, decomp/skilllevels_1235]  # decompiled, see config/decompiled.txt
-      - [0x213B48, asm, main/SkillSlashing]  # 2 funcs
-      - [0x213C28, cpp, decomp/skilllevels_1236]  # decompiled, see config/decompiled.txt
-      - [0x213C38, asm, main/SkillResistPoison]  # 2 funcs
-      - [0x213D10, cpp, decomp/skilllevels_1237]  # decompiled, see config/decompiled.txt
+      - [0x213A58, asm, main/tf10SkillBlunt]  # 1 funcs
+      - [0x213AC0, cpp, decomp/skilllevels_1235]  # decompiled, see config/decompiled.txt
+      - [0x213B48, asm, main/tf13SkillSlashing]  # 1 funcs
+      - [0x213BB0, cpp, decomp/skilllevels_1236]  # decompiled, see config/decompiled.txt
+      - [0x213C38, asm, main/tf17SkillResistPoison]  # 1 funcs
+      - [0x213CA0, cpp, decomp/skilllevels_1237]  # decompiled, see config/decompiled.txt
       - [0x213D20, asm, main/FrostStormIceShard]  # 6 funcs
       - [0x213F60, cpp, decomp/cloudgiant_1238]  # decompiled, see config/decompiled.txt
       - [0x213FC8, cpp, decomp/creature_1239]  # decompiled, see config/decompiled.txt

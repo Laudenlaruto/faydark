@@ -904,3 +904,29 @@ int Skill::evaluateRampAtRank(int index, int rank, ListHead *who)
         return getRankValue(index, rank);
     return vfn11(index, rank);
 }
+
+extern const char D_00463368[];
+extern const char D_00463378[];
+
+void SkillBlunt::getRankDescription(unsigned short *buf, int level)
+{
+    int v = 0;
+    if (level > 0)
+        v = level * 5 + 10;
+    usprintf(buf, textGetString((char *)D_00463368), (float)v, 0, 0, 0, 0, 0, 0, 0);
+}
+
+void SkillSlashing::getRankDescription(unsigned short *buf, int level)
+{
+    int v = 0;
+    if (level > 0)
+        v = level * 5 + 10;
+    usprintf(buf, textGetString((char *)D_00463378), (float)v, 0, 0, 0, 0, 0, 0, 0);
+}
+
+extern const char D_00463388[];
+
+void SkillResistPoison::getRankDescription(unsigned short *buf, int level)
+{
+    usprintf(buf, textGetString((char *)D_00463388), (float)(level * 5), 0, 0, 0, 0, 0, 0, 0);
+}
