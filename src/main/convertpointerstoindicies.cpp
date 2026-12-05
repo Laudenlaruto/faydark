@@ -377,38 +377,42 @@ char *MC_GetRandomLevelInAct(void)
     return allActs[curAct][(int)(eRandState >> 16) % actLevelCount[curAct]].name;
 }
 
-#ifdef NONMATCHING
 // Reads the RAM slot's save for the network game list: the name of its level (copied into name), its byte at 0x6C (a2) and a
 // byte of the first player (a1).
-// NONMATCHING (43/67 aligned): retail re-materializes the address of ramSlot after the loop (lui s2) and keeps only
-// ramSlot+0x70 in a register; GCC keeps the base in a register (s2) and derives +0x70 from it.
 void MC_GetNetGameInfo(int *a1, int *a2, char *name)
 {
-    char *p = ramSlot + 0x70;
+    char *base = ramSlot;
+    char *p;
+    int i;
     unsigned short *s;
     int n;
-    p = gameCam->GetSaveFootPrint() + p;
-    p += jumpGateSaveFootPrint();
-    p += 0x1008;
-    for (int k = 0; k < 4; k++) {   // MC_GetRamPlayerPtr(0), inlined
+    p = base + 0x70;
+    p = p + gameCam->GetSaveFootPrint();
+    p = p + jumpGateSaveFootPrint();
+    p = p + 0x1008;
+    i = 0;
+    for (;;) {   // MC_GetRamPlayerPtr(0), inlined
         p += 0xE;
-        if (k == 0)
-            goto found;
-        p += 0x5DB0;
+        if (i == 0)
+            break;
+        i++;
+        if (i < 4) {
+            p += 0x5DB0;
+            continue;
+        }
+        p = 0;
+        break;
     }
-    p = 0;
-found:
-    s = textGetString(ramSlot);
+    s = textGetString(base);
     n = 0;
     while (s[n] != 0) {
         name[n] = s[n];
         n++;
     }
     name[n] = s[n];
-    *a2 = ramSlot[0x6C];
+    *a2 = base[0x6C];
     *a1 = p[0x58];
 }
-#endif
 
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 extern char quickLoadStamp[0x40];

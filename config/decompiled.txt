@@ -4463,3 +4463,4 @@ getRankDescription__16SkillFireWeaponsPUsi        src/main/skilllevels.cpp
 getRankDescription__16SkillColdWeaponsPUsi        src/main/skilllevels.cpp
 getRankDescription__21SkillLightningWeaponsPUsi   src/main/skilllevels.cpp
 routeUnrollVnode__Fi                              src/main/routenodes.cpp
+MC_GetNetGameInfo__FPiT0Pc                        src/main/convertpointerstoindicies.cpp
