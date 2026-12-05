@@ -168,16 +168,15 @@ again:
     return c;
 }
 
-#ifdef NONMATCHING
-// 7/10 aligned, size 0x24 vs 0x28: retail loads the byte unsigned (lbu) and then sign-extends it (sll/sra 24) before the
-// 16-bit mask, a form no plain `char` read compiles to here (lb).
+// The byte is read unsigned (lbu) and then sign-extended by the shifts, which a plain `char` read does not compile to.
 // Widens a C string into a UTF-16 buffer, terminator included.
 void strcpy(unsigned short *dst, const char *src)
 {
     int c;
     do {
-        c = (signed char)*src++;
-        *dst++ = c & 0xFFFF;
-    } while ((c & 0xFFFF) != 0);
+        int b = *(const unsigned char *)src++;
+        int t = (b << 24) >> 24;
+        c = t & 0xFFFF;
+        *dst++ = t;
+    } while (c != 0);
 }
-#endif
