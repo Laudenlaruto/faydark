@@ -28,6 +28,45 @@ Natasla::Natasla(Point3 pos, short heading, char **tags) : Creature(pos, heading
     finishConstruction();
 }
 
+void matIdent(Matrix34 *m);
+void matRot(Matrix34 *m, int axis, short ang);
+void matTrans(Matrix34 *a, float x, float y, float z);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir, float scale);
+
+// Draws it, and the five parts that hang off it at their attachment points, each spinning at its own rate on its own axis.
+void Natasla::msg_draw()
+{
+    Point3 held;
+    Point3 dir;
+    Matrix34 m;
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &held, &dir, 1.0f);
+    matIdent(&m);
+    matTrans(&m, held.x, held.y, held.z);
+    matRot(&m, 2, *(unsigned short *)&stunStart << 7);
+    modelDraw((_modelHeader *)resources[4].anim, (_texture *)resources[5].anim, 1, held, &m, 0, -1, 0, 0);
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 1, &held, &dir, 1.0f);
+    matIdent(&m);
+    matTrans(&m, held.x, held.y, held.z);
+    matRot(&m, 1, *(unsigned short *)&stunStart << 12);
+    modelDraw((_modelHeader *)resources[6].anim, (_texture *)resources[7].anim, 1, held, &m, 0, -1, 0, 0);
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 2, &held, &dir, 1.0f);
+    matIdent(&m);
+    matTrans(&m, held.x, held.y, held.z);
+    matRot(&m, 0, *(unsigned short *)&stunStart << 8);
+    modelDraw((_modelHeader *)resources[8].anim, (_texture *)resources[9].anim, 1, held, &m, 0, -1, 0, 0);
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 3, &held, &dir, 1.0f);
+    matIdent(&m);
+    matTrans(&m, held.x, held.y, held.z);
+    matRot(&m, 2, *(unsigned short *)&stunStart << 10);
+    modelDraw((_modelHeader *)resources[10].anim, (_texture *)resources[11].anim, 1, held, &m, 0, -1, 0, 0);
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 4, &held, &dir, 1.0f);
+    matIdent(&m);
+    matTrans(&m, held.x, held.y, held.z);
+    matRot(&m, 2, -*(unsigned short *)&stunStart << 9);
+    modelDraw((_modelHeader *)resources[12].anim, (_texture *)resources[13].anim, 1, held, &m, 0, -1, 0, 0);
+}
+
 void Natasla::setState(int newState)
 {
     switch (newState) {

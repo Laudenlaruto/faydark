@@ -4441,3 +4441,4 @@ msg_load__5MummyPc                                src/main/mummy.cpp
 dropWeapon__5Mummy                                src/main/mummy.cpp
 runSpells__5MummyG6Point3                         src/main/mummy.cpp
 __7NataslaG6Point3sPPc                            src/main/natasla.cpp
+msg_draw__7Natasla                                src/main/natasla.cpp
