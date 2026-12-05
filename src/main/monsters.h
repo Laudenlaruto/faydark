@@ -363,6 +363,7 @@ public:
     resourceMap *gear;          // 0x470: the weapon and shield models
     char pad474[0x478 - 0x474];
     void msg_draw();
+    void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     int msg_save(char *buf);
     int msg_load(char *buf);
     int isEnemy(GameObject *other);

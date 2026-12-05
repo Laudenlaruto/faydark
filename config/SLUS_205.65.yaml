@@ -970,9 +970,8 @@ segments:
       - [0x129F90, cpp, decomp/orc_590]  # decompiled, see config/decompiled.txt
       - [0x12A0A8, asm, main/SuperOrc_2]  # 4 funcs
       - [0x12B550, cpp, decomp/stubs8_591]  # decompiled, see config/decompiled.txt
-      - [0x12B570, asm, main/Orc_4]  # 1 funcs
-      - [0x12B6B8, cpp, decomp/orc_592]  # decompiled, see config/decompiled.txt
-      - [0x12B7B8, asm, main/Orc_5]  # 1 funcs
+      - [0x12B570, cpp, decomp/orc_592]  # decompiled, see config/decompiled.txt
+      - [0x12B7B8, asm, main/Orc_4]  # 1 funcs
       - [0x12B810, cpp, decomp/orc_593]  # decompiled, see config/decompiled.txt
       - [0x12B930, cpp, decomp/stubs13_594]  # decompiled, see config/decompiled.txt
       - [0x12B960, cpp, decomp/minibosses_595]  # decompiled, see config/decompiled.txt
@@ -2009,7 +2008,7 @@ segments:
       - [0x20F220, asm, main/Goblin_4]  # 1 funcs
       - [0x20F290, cpp, decomp/goblin_1232]  # decompiled, see config/decompiled.txt
       - [0x20F2E0, cpp, decomp/gameobject_1233]  # decompiled, see config/decompiled.txt
-      - [0x20F398, asm, main/Orc_6]  # 1 funcs
+      - [0x20F398, asm, main/Orc_5]  # 1 funcs
       - [0x20F408, cpp, decomp/orc_1234]  # decompiled, see config/decompiled.txt
       - [0x20F458, cpp, decomp/scorpion_1235]  # decompiled, see config/decompiled.txt
       - [0x20F510, cpp, decomp/web_1236]  # decompiled, see config/decompiled.txt

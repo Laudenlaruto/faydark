@@ -4243,6 +4243,7 @@ msg_draw__15AutoContainerLP                   src/main/autoprop.cpp
 msg_run__15AutoContainerLP                    src/main/autoprop.cpp
 msg_hurt__8SkeletonfP10GameObjecti            src/main/skeleton.cpp
 msg_draw__3Orc                                src/main/orc.cpp
+msg_alert__3OrcifG6Point3P10GameObject        src/main/orc.cpp
 msg_draw__8Skeleton                           src/main/skeleton.cpp
 msg_draw__6Goblin                             src/main/goblindraw.cpp
 dirEntryIsQuickLoad__FP14sceMcTblGetDir          src/main/convertpointerstoindicies.cpp

@@ -13,6 +13,31 @@ void soundStartMusic(char *name, int flags);
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 
+int iatan2(float y, float x);
+
+// Another orc calling an alert (kind 0) sends an orc still idle or wandering (state 0 or 1) to where; with its shield up
+// (f458), an orc walking or running (state 3 or 5) turns to fight (state 16) at an alert of kind 2 from within about 55
+// degrees of the way it faces.
+void Orc::msg_alert(int kind, float radius, Point3 where, GameObject *who)
+{
+    if (kind == 0) {
+        if (who && typeid(*who) == typeid(Orc) && (unsigned short)state < 2) {
+            setState(2);
+            wanderTarget = where;
+        }
+    } else if (kind == 2) {
+        if (f458 != 0) {
+            if (who) {
+                if (state == 3 || state == 5) {
+                    int r = iatan2(who->pos.y - pos.y, who->pos.x - pos.x);
+                    if ((unsigned)(r - heading + 0x270F) < 0x4E1F)
+                        setState(16);
+                }
+            }
+        }
+    }
+}
+
 // Draws it (the weapon effect of its attacks first while f3CC is set), then its weapon (f3CC), shield (f458) and, in mode 4,
 // the helmet and its plume (f464) of the gear table on top; each model's texture is 17 entries after it.
 void Orc::msg_draw()
