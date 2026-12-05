@@ -261,10 +261,12 @@ public:
 
 class SeaMonster : public Creature {
 public:
+    int f3C0;                   // 0x3C0: set once the boss music has been started
     void msg_draw();
     void initMiniboss();
     const char *getMinibossName();
     void setState(int newState);
+    void msg_run();
 };
 
 class WoodElfSoldier : public Creature {

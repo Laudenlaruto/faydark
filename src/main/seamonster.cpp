@@ -110,6 +110,105 @@ void SeaMonster::setState(int newState)
     state = newState;
 }
 
+extern const float D_00480F14;  // 0.2f
+extern const char D_0046EAF0[];  // "mx_boss_generic%d_l.vag"
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+void objectRemoveFromRunList(GameObject *o);
+
+void SeaMonster::msg_run()
+{
+    char buf[32];
+    if (active && !f3C0 && (int)(flags64 & 1)) {
+        soundResetStream(0);
+        sprintf(buf, D_0046EAF0, (eRand() & 3) + 1);
+        soundStartMusic(buf, 0x103);
+        f3C0 = 1;
+    }
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    int adv = creatureAdvanceAnimation(1.0f);
+    slideBack(D_00480F14);
+    vfn19b();
+    switch (state) {
+    case 0:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if ((int)f100 < stunStart)
+            setState(0);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first)
+            setState(0);
+        else if (enemyInZone(radius + 20.0f, 5000))
+            setState(6);
+        else if (enemyInZone(radius + 60.0f, 5000))
+            setState(15);
+        else if (enemyInZone(radius + 60.0f, 0x7FFF))
+            turnToFaceEnemy();
+        else
+            steerAndRouteToEnemy();
+        break;
+    case 5:
+        if (enemyInZone(radius + 20.0f, 5000))
+            setState(6);
+        else if (enemyInZone(radius + 60.0f, 5000))
+            setState(15);
+        else if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 13:
+    case 14:
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (!(animation.status & 8))
+            setState(3);
+        break;
+    case 6:
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (enemies.first && (adv & 1))
+            produceMeleeDamage(36.0f, statA, statB, statC, 8, 0);
+        if (!(animation.status & 8))
+            f100 = (GameObject *)((int)f100 - 1);
+        if ((int)f100 <= 0)
+            setState(3);
+        break;
+    case 15:
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (enemies.first && (adv & 1))
+            produceMeleeDamage(60.0f, statA, statB, statC, 8, 0);
+        if (!(animation.status & 8))
+            f100 = (GameObject *)((int)f100 - 1);
+        if ((int)f100 <= 0)
+            setState(3);
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(0);
+        break;
+    case 9:
+        if (stunEnd < stunStart)
+            setState(3);
+        break;
+    case 10:
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    }
+}
+
 void SeaMonster::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
