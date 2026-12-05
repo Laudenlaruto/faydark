@@ -41,3 +41,27 @@ void HateProjectile::msg_draw()
     P_FaceSprite(pos, 0.0f, (float)(int)(a + s * (float)(int)(a * 0.25f)), 0x50, 0, 0, (int)(k * 128.0f), haloTexture5,
                  (short)(frameNm << 10), 1);
 }
+
+extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+extern char bossMeterName[];            // the text key of the boss's name
+extern "C" char *strcpy(char *dst, const char *src);
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+
+// The trigger puts him on the boss meter and starts his music.
+void Innoruuk::msg_trigger(int id)
+{
+    strcpy(bossMeterName, "Innoruuk");
+    bossMeterCurrent = (int)hitPoints;
+    soundResetStream(0);
+    soundStartMusic("mx_boss_act5_innoruuk_l.vag", 0x103);
+}
+
+// The meter follows his hit points.
+void Innoruuk::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (f3D8 == 0) {
+        Creature::msg_hurt(damage, from, kind);
+        bossMeterCurrent = (int)hitPoints;
+    }
+}

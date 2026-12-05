@@ -815,7 +815,7 @@ segments:
       - [0x0FE670, cpp, decomp/innoruuk_486]  # decompiled, see config/decompiled.txt
       - [0x0FE790, asm, main/HateSoul]  # 5 funcs
       - [0x0FF458, cpp, decomp/innoruuk_487]  # decompiled, see config/decompiled.txt
-      - [0x0FF508, asm, main/Innoruuk_2]  # 4 funcs
+      - [0x0FF5A8, asm, main/HateBeam]  # 2 funcs
       - [0x0FF6B8, cpp, decomp/innoruuk_488]  # decompiled, see config/decompiled.txt
       - [0x0FF6F8, asm, main/SpellHateEffect]  # 2 funcs
       - [0x0FF820, asm, main/Froglock]  # 2 funcs

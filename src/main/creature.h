@@ -371,9 +371,13 @@ public:
 class Innoruuk : public Creature {
 public:
     int f3C0;                   // 0x3C0: while set, its second model is drawn on it
-    char pad3C4[0x490 - 0x3C4];
+    char pad3C4[0x3D8 - 0x3C4];
+    int f3D8;                   // 0x3D8: the boss meter follows it while this is zero
+    char pad3DC[0x490 - 0x3DC];
     short glow[3];              // 0x490: ambient light offset for that model
     void msg_draw();
+    void msg_trigger(int id);
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 class Minion : public Creature {};
 class SuperOrc : public Creature {

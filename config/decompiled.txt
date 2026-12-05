@@ -4251,6 +4251,8 @@ msg_run__16PointSourceSound                      src/main/container.cpp
 __tf16PointSourceSound                           src/main/container.cpp
 __tf14HateProjectile                             src/main/innoruuk.cpp
 msg_draw__14HateProjectile                       src/main/innoruuk.cpp
+msg_trigger__8Innoruuki                          src/main/innoruuk.cpp
+msg_hurt__8InnoruukfP10GameObjecti               src/main/innoruuk.cpp
 runAnimation__Fv                                 src/main/playsoundfordlg.cpp
 initAnimation__Fv                                src/main/playsoundfordlg.cpp
 sceSifRebootIop                               src/lib/sce/iopreset.c
