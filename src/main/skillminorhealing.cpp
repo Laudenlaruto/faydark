@@ -1,5 +1,6 @@
 // SkillMinorHealing (main/SkillMinorHealing).
 #include "skill.h"
+#include "vec.h"
 
 extern const char D_00478808[];  // "minorhealing_rankdesc"
 extern const float D_00482B00;
@@ -29,4 +30,19 @@ float SkillMinorHealing::getEnergyCost(int level)
 int SkillMinorHealing::getLevelRequirement(int level)
 {
     return 20;
+}
+
+void *blockAlloc(int size);
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+
+class SpellMinorHealing {
+public:
+    SpellMinorHealing(int rank, Creature *c, Skill *skill);
+};
+
+int SkillMinorHealing::cast(int rank, Creature *c, Point3 at, short heading)
+{
+    int r = getRank(rank, 20);
+    SpellMinorHealing *s = new (blockAlloc(0x24)) SpellMinorHealing(r, c, this);
+    return (int)s;
 }

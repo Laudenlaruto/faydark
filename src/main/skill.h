@@ -104,6 +104,7 @@ public:
 class SkillMinorHealing : public Skill {
 public:
     SkillMinorHealing();
+    int cast(int rank, Creature *c, Point3 at, short heading);
     void initRamps();
     void getRankDescription(unsigned short *buf, int level);
     float getEnergyCost(int level);
