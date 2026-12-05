@@ -263,7 +263,7 @@ void item::getDamageRangeAll(description *d, int *lo, int *hi, int all)
 #endif
 
 #ifdef NONMATCHING
-// Blocked by tooling: the `%` operations need -mno-check-zero-division (see docs/decompiling.md).
+// NONMATCHING: 140/319 aligned, 0x4F8 bytes for retail's 0x518 (2026-12-05, with the game's flags: division is no longer a blocker).
 // Picks, among the named items the party can get (level, kind, rarity), the best-valued of ten
 // random rolls that doesn't exceed `maxValue`; non-potions get a bonus attribute from their value.
 int item::createNamedRandom(description *out, int maxValue, int kind, int level)
@@ -356,7 +356,7 @@ int item::createNamedRandom(description *out, int maxValue, int kind, int level)
 #endif
 
 #ifdef NONMATCHING
-// Blocked by tooling: the `%` operations need -mno-check-zero-division (see docs/decompiling.md).
+// NONMATCHING: 172/372 aligned, 0x590 bytes for retail's 0x5E4 (2026-12-05, with the game's flags: division is no longer a blocker).
 // A random drop for `level`: picks a category (0/1/2) and a base item, a prefix and a suffix among
 // those the level allows, builds the resource name from them and creates it. Always returns 0.
 int item::createRandomByDropLevel(description *out, short level, int unused)
@@ -484,7 +484,7 @@ static inline void addValueBonus(item::description *d, int value, float exponent
 }
 
 #ifdef NONMATCHING
-// Blocked by tooling: the `%` operations need -mno-check-zero-division (see docs/decompiling.md).
+// NONMATCHING: 260/1046 aligned, 0xD00 bytes for retail's 0x107C (2026-12-05, with the game's flags: division is no longer a blocker).
 // The general drop generator: of ten random rolls (15 for weapons) picks the best-valued item that
 // doesn't exceed `maxValue`. A roll takes a random base item of `kind` (0 weapon, 1 armor, 2
 // jewelry, -1 any) allowed at `level`, plus (from the second roll on) every allowed prefix and a
@@ -778,7 +778,7 @@ void *item::getPic(int size, description *d)
 
 
 #ifdef NONMATCHING
-// NONMATCHING (89/291, same size): `% 18` needs `div` without the zero-divisor check (-mno-check-zero-division);
+// NONMATCHING (244/291 aligned, 0x484 bytes for retail's 0x48C, 2026-12-05; the `% 18` is no longer a blocker):
 // the rest differs in register numbering only (variant/rarity in s1/s0 in retail, string base in s0).
 // Name of the inventory picture of an item (`size` is the picture size class); weapons and armor
 // pick a variant digit from the prefix and the rarity, circlets map to the cloth helmets.
@@ -941,7 +941,7 @@ void item::dropItem(Point3 pos, char *name)
 #endif
 
 #ifdef NONMATCHING
-// Blocked by tooling: the unsigned `%` needs -mno-check-zero-division (see docs/decompiling.md).
+// NONMATCHING: 186/612 aligned, 0x9B0 bytes for retail's 0x9B4 (2026-12-05, with the game's flags: division is no longer a blocker).
 // What a dying monster leaves: up to three piles of gold, sometimes arrows or a potion, a
 // combineable item and a random (or named) item that is thrown out at `angle`. `quality` (0-9)
 // picks the row of the odds table; two or more players raise the gold and item odds.
@@ -1375,7 +1375,7 @@ int item::getValue(description *d)
 #endif
 
 #ifdef NONMATCHING
-// NONMATCHING: retail uses `%` (div without the zero check; tools/eecc.py does not pass -mno-check-zero-division).
+// NONMATCHING: 54/294 aligned, 0x39C bytes for retail's 0x4B4 (2026-12-05, with the game's flags: division is no longer a blocker).
 // Picks a random combineable item (category 2, flagged bit 35), optionally of one `kind` (texture
 // key), up to `maxLevel` and above the difficulty's minimum level, and creates it into `d`.
 int item::createRandomCombineableItem(description *d, short maxLevel, char *kind)
@@ -1563,7 +1563,7 @@ static inline void setAttribute(item::description *d, int type, int v0, int v1, 
 }
 
 #ifdef NONMATCHING
-// Blocked by tooling: the final `%` needs -mno-check-zero-division (see docs/decompiling.md).
+// NONMATCHING: 597/1352 aligned, 0x14E4 bytes for retail's 0x1534 (2026-12-05, with the game's flags: division is no longer a blocker).
 // Builds item `name` ("sword+firedamage3-9+mesh2": the base item, then '+'-separated attribute
 // tokens) in `d`; `named` looks the base up in the named-item table, `rarity` (-1: random up to
 // the item's own rarity) goes to flag bits 11-15 unless a "mesh%d" token overrides it.
