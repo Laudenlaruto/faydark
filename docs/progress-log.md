@@ -6,7 +6,11 @@ Newest first. One entry per working session / scheduled run.
 - Matched: `Mummy::msg_save`, `Mummy::msg_load`, `Mummy::dropWeapon`, `Mummy::runSpells`, `Natasla::Natasla` and
   `Natasla::msg_draw` (unit Natasla done), `SeaMonster::setState`, `SeaMonster::msg_run`, `Gnome::setState`,
   `GnomeNavigator::setState`, `Cyclops::dropItem`, `Cyclops::setState`. Overall 4448 functions.
-- Later in the run (upstream rows and small functions, overall 4463): `SkillDarkness::cast`, `Cthulu::msg_moveCollision`,
+- Also `MC_GetNetGameInfo` (the upstream loop form `for (;;) { p += 0xE; if (i == 0) break; i++; ... }` with the base
+  held in a local fixed the lui/register mismatch) and `SkillShockOfFrost::cast` (new src/main/skillshockoffrost.cpp);
+  overall 4465. Not fixed: `GnomeNavigator::msg_run` (the `||` form gives retail's frame but an extra saved s1),
+  `jumpGateLoad` (inline memcpy), `worldClipCubeToFrustumOnce` (needs a dummy local).
+- Later in the run (upstream rows and small functions, overall 4463 before those two): `SkillDarkness::cast`, `Cthulu::msg_moveCollision`,
   `FireArrowProjectile::msg_run`, `strcpy(unsigned short *, char const *)`, `GameObject::msg_collisionWorld`,
   `Skill::evaluateCreatureRampAtRank`, both `Skill::evaluateRampAtRank` overloads (GameObject, ListHead),
   `getRankDescription` of SkillBlunt, SkillSlashing, SkillResistPoison, SkillFireWeapons, SkillColdWeapons and
