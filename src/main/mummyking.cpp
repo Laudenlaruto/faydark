@@ -16,6 +16,20 @@ int MummyKing::bSpawnSnake()
     return 0;
 }
 
+extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+extern char bossMeterName[];            // the text key of the boss's name
+extern "C" char *strcpy(char *dst, const char *src);
+
+// Unless bit 26 of its flags is set, the meter follows its hit points.
+void MummyKing::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if ((flags64 & 0x4000000) == 0) {
+        Creature::msg_hurt(damage, from, kind);
+        strcpy(bossMeterName, "MummyKing");
+        bossMeterCurrent = (int)hitPoints;
+    }
+}
+
 // Once its frame has come it conjures a mummy and links it; the mummy is told to change state (10) when the
 // owner is gone or dying, and the spell ends when the mummy is gone.
 void SpawnMummy::msg_run()

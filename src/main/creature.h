@@ -394,6 +394,7 @@ public:
 class MummyKing : public Creature {
 public:
     int bSpawnSnake();
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 class SpiderQueen : public Creature {
 public:

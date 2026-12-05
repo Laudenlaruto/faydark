@@ -3902,7 +3902,8 @@ __tf8Innoruuk                                    src/main/innoruuk.cpp
 __tf8JumpGate                                    src/main/gameobject.cpp
 __tf9FireTrail                                   src/main/gameobject.cpp
 __tf9LooseFire                                   src/main/gameobject.cpp
-__tf9MummyKing                                   src/main/creature.cpp
+__tf9MummyKing                                   src/main/mummyking.cpp
+msg_hurt__9MummyKingfP10GameObjecti              src/main/mummyking.cpp
 __tf9Savepoint                                   src/main/gameobject.cpp
 __tf9WaveMaker                                   src/main/gameobject.cpp
 __tf9WorldPart                                   src/main/gameobject.cpp
