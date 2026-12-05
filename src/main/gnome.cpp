@@ -100,6 +100,38 @@ void Gnome::setState(int newState)
     state = newState;
 }
 
+extern GameObject::resourceMap gnomenavigatorResourceMap[];
+void objectAddToRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// Needs `GnomeNavigator(Point3 pos, short heading, char **tags);` in monsters.h's GnomeNavigator (left out while
+// unmatched, see Gnome::Gnome). 81/85 aligned, same size: only the `li -1` / `li 9` registers and the order of the
+// charmTimer (sh 0x318) and fAC (sb 0xAC) stores differ (retail stores the sh first and keeps 9 in $v0).
+GnomeNavigator::GnomeNavigator(Point3 pos, short heading, char **tags) : Creature(pos, heading, gnomenavigatorResourceMap, 10.0f, tags)
+{
+    c28 = 15;
+    radius = 15.0f;
+    createdFrame = frameNm;
+    charmTimer = -1;
+    turnSpeed = 1.2f;
+    flags |= 0x1000000;
+    flags64 |= 0x400040000LL;
+    fAC = 9;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
+    chunkSet = 0;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[3].anim, 1);
+    active = 1;
+    objectAddToRunList(this);
+    finishConstruction();
+}
+#endif
+
 void GnomeNavigator::setState(int newState)
 {
     if (setStateProcessing(&newState))
