@@ -1,5 +1,6 @@
 // Unit main/Mummy.
 #include "monsters.h"
+#include "gameobject.h"
 
 #ifdef NONMATCHING
 // Matches (75/76 -> all) once Mummy (monsters.h) declares `char fxState[0x408 - 0x3C8]; item::description attack;
@@ -56,6 +57,22 @@ int Mummy::msg_load(char *buf)
     if (state == 10)
         weapon = 0;
     return buf - start;
+}
+
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+
+// Drops its weapon as a physical prop at the hand and has none afterwards.
+void Mummy::dropWeapon()
+{
+    Point3 held = pos;
+    Point3 dir;
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4000, &animation, 0, &held, &dir, 1.0f);
+    PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+    if (prop)
+        new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[weapon].id, (char *)resources[weapon + 1].id, 1, 0x4101, 0,
+                          1.0f);
+    weapon = 0;
 }
 
 // Picks the weapon of its type (types 0 and 2: 0x2C, 1 and 3: 0x30, 4: 0x2E, 5: 0x32).

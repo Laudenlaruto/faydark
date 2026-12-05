@@ -406,6 +406,7 @@ public:
     int type;                   // 0x3C0: 0-5, which kind of mummy
     int weapon;                 // 0x3C4: the weapon set from the type
     void setWeapon();
+    void dropWeapon();
     int msg_save(char *);
     int msg_load(char *);
     void initType(bool);

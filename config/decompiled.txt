@@ -4438,3 +4438,4 @@ cast__12SkillRiposteiP8CreatureG6Point3s          src/main/skillriposte.cpp
 initRamps__15SkillHolyShield                     src/main/skillholyshield.cpp
 msg_save__5MummyPc                                src/main/mummy.cpp
 msg_load__5MummyPc                                src/main/mummy.cpp
+dropWeapon__5Mummy                                src/main/mummy.cpp
