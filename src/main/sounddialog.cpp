@@ -72,6 +72,82 @@ DialogDirEntry *soundFindGlobalDialog(char *name)
     return &dir[cur];
 }
 
+char *soundGetDialogFilename();
+void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
+
+struct StreamPart {             // 0x30 bytes
+    char pad00[0x2C];
+    int flags;                  // 0x2C
+};
+
+struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
+    char used;                  // 0x00
+    char pad01[0x13];
+    int active;                 // 0x14
+    char pad18[4];
+    int f1C;
+    int mask;                   // 0x20
+    int f24;
+    char pad28[0x40 - 0x28];
+    StreamPart part[8];         // 0x40
+    int count;                  // 0x1C0
+};
+
+struct StreamRequest {          // sent to the IOP
+    int stream;
+    int pad[3];
+};
+
+extern StreamSlot stream[];
+struct StreamPlayed {           // the reply of the IOP, 0x10 bytes per stream
+    int a, b, c, played;
+};
+
+extern char gCd[];
+extern StreamPlayed sbuff_007DD840[];
+extern StreamRequest sbuffin;
+extern "C" void *memset(void *, int, unsigned int);
+extern "C" int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *receive, int rsize, void *func, void *data);
+
+// Starts the voice of the dialog at an index.
+void soundStartDialogStream(int stream, int index, int volume)
+{
+    DialogDirEntry *dir = soundGetDialogDir();
+    if (dir) {
+        int i = 0;
+        if (index >= 0) {
+            DialogDirEntry *p = dir;
+            do {
+                if (!p->name[0])
+                    return;
+                p++;
+                i++;
+            } while (!(index < i));
+        }
+        char *file = soundGetDialogFilename();
+        char *e = (char *)(index * 0x50) + (int)dir;
+        soundStartStream(stream, file, volume, *(int *)(e + 0x40), *(int *)(e + 0x90) - *(int *)(e + 0x40),
+                         *(int *)(e + 0x44), *(short *)(e + 0x48), *(int *)(e + 0x4C));
+    }
+}
+
+// Stops a stream and tells the IOP.
+void soundResetStream(int id)
+{
+    StreamRequest m;
+    stream[id].used = 0;
+    stream[id].active = 0;
+    stream[id].f1C = 0;
+    stream[id].count = 0;
+    stream[id].mask = 0;
+    stream[id].f24 = 0;
+    for (int i = 0; i < 8; i++)
+        memset(&stream[id].part[i], 0, 0x30);
+    m.stream = id;
+    sbuffin = m;
+    sceSifCallRpc(gCd, 0x60, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+
 // The entry at an index, when the table is long enough.
 DialogDirEntry *soundFindDialog(int index)
 {
@@ -156,25 +232,6 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
     }
 }
 
-struct StreamPart {             // 0x30 bytes
-    char pad00[0x2C];
-    int flags;                  // 0x2C
-};
-
-struct StreamSlot {             // 0x1C4 bytes
-    char pad00[0x14];
-    int active;                 // 0x14
-    char pad18[8];
-    int mask;                   // 0x20
-    int f24;
-    char pad28[0x40 - 0x28];
-    StreamPart part[7];         // 0x40
-    char pad190[0x1C0 - 0x40 - 7 * 0x30];
-    int count;                  // 0x1C0
-};
-
-extern StreamSlot stream[];
-extern "C" void *memset(void *, int, unsigned int);
 
 void soundClearStreamQue(int n)
 {
@@ -222,13 +279,6 @@ int soundReallyAllFlags(int n)
     return m;
 }
 
-struct StreamPlayed {           // the reply of the IOP, 0x10 bytes per stream
-    int a, b, c, played;
-};
-extern char gCd[];
-extern StreamPlayed sbuff_007DD840[];
-extern char sbuffin[];
-extern "C" int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *receive, int rsize, void *func, void *data);
 
 // How much of a stream the IOP has played so far.
 int soundGetStreamAmountPlayed(int n)
@@ -236,7 +286,7 @@ int soundGetStreamAmountPlayed(int n)
     if (!*(char *)&stream[n])
         return 0;
     StreamPlayed *first = sbuff_007DD840;
-    char *last = sbuffin;
+    char *last = (char *)&sbuffin;
     char *mid = gCd;
     sceSifCallRpc(mid, 0x50, 0, last, 0, first, 0x40, 0, 0);
     return first[n].played;

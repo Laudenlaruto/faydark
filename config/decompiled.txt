@@ -4482,6 +4482,8 @@ msg_draw__13FemaleDarkElf                      src/main/femaledarkelf.cpp
 amxRegisterNatives__FP5__amx                   src/main/amxautopropsetstate.cpp
 soundFindDialog__FPc                           src/main/sounddialog.cpp
 soundFindGlobalDialog__FPc                     src/main/sounddialog.cpp
+soundStartDialogStream__Fiii                   src/main/sounddialog.cpp
+soundResetStream__Fi                           src/main/sounddialog.cpp
 soundFindDialog__Fi                            src/main/sounddialog.cpp
 soundGetDialogSize__Fi                         src/main/sounddialog.cpp
 soundStartDialogStream__FiPci                  src/main/sounddialog.cpp
