@@ -26,6 +26,7 @@ public:
     float creatureSlope[5];     // 0x4C
 
     int evaluateRampAtRank(int i, int v);
+    int evaluateCreatureRampAtRank(int i, int v);
     int initRamps();
 };
 
@@ -60,6 +61,23 @@ int Skill::evaluateRampAtRank(int i, int v)
     if (v < rampRank[i])
         return 0;
     f = (float)rampBase[i] + rampSlope[i] * (float)(v - rampRank[i]);
+    if (f >= 0.0f)
+        ret = (int)(f + 0.5f);
+    else
+        ret = (int)(f - 0.5f);
+    return ret;
+}
+
+// The same for the creature ramps.
+int Skill::evaluateCreatureRampAtRank(int i, int v)
+{
+    float f;
+    int ret;
+    if (v == 0)
+        return 0;
+    if (v < creatureRank[i])
+        return 0;
+    f = (float)creatureBase[i] + creatureSlope[i] * (float)(v - creatureRank[i]);
     if (f >= 0.0f)
         ret = (int)(f + 0.5f);
     else

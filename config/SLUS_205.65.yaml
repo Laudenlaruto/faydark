@@ -2013,7 +2013,7 @@ segments:
       - [0x213248, cpp, decomp/stubs4_1230]  # decompiled, see config/decompiled.txt
       - [0x213268, asm, main/Skill_2]  # 2 funcs
       - [0x213548, cpp, decomp/gameobject3_1231]  # decompiled, see config/decompiled.txt
-      - [0x2135E8, asm, main/Skill_3]  # 3 funcs
+      - [0x213688, asm, main/Skill_3]  # 2 funcs
       - [0x213780, cpp, decomp/stubs4_1232]  # decompiled, see config/decompiled.txt
       - [0x213788, asm, main/Skill_4]  # 8 funcs
       - [0x213A08, cpp, decomp/gameobject3_1233]  # decompiled, see config/decompiled.txt

@@ -498,6 +498,7 @@ dpdiv                                         src/lib/gcc-20001003/dpdiv.c
 eRandf__10GameObject                          src/main/gameobject3.cpp
 eRandv__10GameObjectP6Point3                  src/main/gameobject3.cpp
 msg_collisionWorld__10GameObjectG6Point3      src/main/gameobject3.cpp
+evaluateCreatureRampAtRank__5Skillii          src/main/gameobject3.cpp
 eRandv__10GameObject                          src/main/gameobject3.cpp
 swap__H1Zi_RX01T0_v                           src/main/gameobject3.cpp
 evaluateRampAtRank__5Skillii                  src/main/gameobject3.cpp
