@@ -174,7 +174,7 @@ class SkillCharge : public Skill { public: SkillCharge();float getEnergyCost(int
 class SkillHolyShield : public Skill { public: SkillHolyShield(); void initRamps(); float getEnergyCost(int level); };
 class SkillFireArrow : public Skill { public: SkillFireArrow(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillExplodeArrow : public Skill { public: SkillExplodeArrow(); float getEnergyCost(int level); };
-class SkillColdArrow : public Skill { public: SkillColdArrow(); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillColdArrow : public Skill { public: SkillColdArrow(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillLifeTap : public Skill { public: SkillLifeTap(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); float getChance(int level); int getAmount(int level); };
 class SkillConeOfFrost : public Skill { public: SkillConeOfFrost(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 
