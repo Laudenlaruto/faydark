@@ -12,11 +12,11 @@ Mermaid::Mermaid(Point3 pos, short heading, char **tags) : Creature(pos, heading
 {
     c28 = 50;
     c29 = 50;
-    turnSpeed = 1.2f;
-    flags64 |= 0x200040000LL;
     radius = 25.0f;
+    turnSpeed = 1.2f;
     speedScale = 1.0f;
     createdFrame = frameNm;
+    flags64 |= 0x200040000LL;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;

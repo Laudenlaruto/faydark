@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-05 (01:30-02:50 run): Nightmare, Mermaid, lgKbd drafts
+- Matched: `gameLineAdd`, `getSolidity`, `Mermaid::setState`, `Mermaid::msg_run`, and the whole `main/Nightmare` unit
+  (ctor, msg_run, setState, turnToFace).
+- Lesson: a by-value `Point3` parameter goes straight into the base constructor (`Creature(pos, ...)`), and a zero
+  `Point3` argument is `move2(Point3(0.0f, 0.0f, 0.0f))`; a named local changes the frame size.
+- Lesson: `resources[n]` is indexed by 8-byte entries with `.anim` at +4, so asm offset 0x44 is `resources[8]`.
+- Lesson: in monsters.h a pointer field typed `ListNode *` moved `Creature::msg_poke` by 8 bytes; an `int f3C0` did not.
+- NONMATCHING drafts: `lgMouseOpen` (52/71), `lgKbMPrepareForRebootIOP` (50/88), `lgKbMInit` (76/98),
+  `Mermaid::Mermaid` (65/71, only $f1/$f2 swapped for 1.2f/1.0f whatever the store order).
+- Skipped: `lgKbdRead`, `lgKbdTranslate`, `lgMouseRead` (large), `DIntr`/`EIntr` (handwritten asm).
+- Still blocked: NPC / MummyKing / Vehicle upstream rows, `worldClipCubeToFrustumOnce` (dummy local), GameObject clone
+  functions (Creature copy schedule), `VIMatrix33::operator*`, `VIString::operator=`.
+
 ## 2026-12-04 (21:50-22:20 run): GameObject leftovers
 - Matched `PointSourceSound::clone` (its draft already matched; only the `#ifdef` and the listing were missing).
 - Flag finding: `tools/match.py src/main/jumpgate.cpp jumpGateLoad --cflag=-fno-builtin` gives OK (retail calls memcpy for

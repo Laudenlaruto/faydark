@@ -1,6 +1,30 @@
 // Nightmare (main/Nightmare).
 #include "monsters.h"
 
+extern GameObject::resourceMap nightmareResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+
+Nightmare::Nightmare(Point3 pos, short heading, char **tags) : Creature(pos, heading, nightmareResourceMap, 10.0f, tags)
+{
+    c28 = 25;
+    radius = 25.0f;
+    speedScale = 1.2f;
+    createdFrame = frameNm;
+    flags64 |= 0x200040000LL;
+    f3C0 = 0;
+    moveSpeed = 0.0f;
+    turnSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[3].anim, 1);
+    objectAddToSlowRunList(this);
+    finishConstruction();
+}
+
 void Nightmare::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
