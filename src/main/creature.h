@@ -347,6 +347,7 @@ public:
 class Arenabeast : public Creature {
 public:
     void msg_draw();
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 class CloudGiant : public Creature {
 public:
@@ -416,6 +417,7 @@ public:
     void setHorse(Nightmare *horse);
     GameObject *clone();
     void msg_draw();
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 class VampireLord : public Creature {
 public:

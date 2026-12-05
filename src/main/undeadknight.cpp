@@ -45,3 +45,15 @@ void UndeadKnight::msg_draw()
         modelDrawAttachment((_modelHeader *)resources[24].anim, (_texture *)resources[25].anim, 0, (_modelHeader *)resources[1].anim,
                             rec, -1, -1, 0);
 }
+
+extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
+extern char bossMeterName[];            // the text key of the boss's name
+extern "C" char *strcpy(char *dst, const char *src);
+
+// The meter follows its hit points.
+void UndeadKnight::msg_hurt(float damage, GameObject *from, int kind)
+{
+    Creature::msg_hurt(damage, from, kind);
+    strcpy(bossMeterName, "UndeadKnight");
+    bossMeterCurrent = (int)hitPoints;
+}
