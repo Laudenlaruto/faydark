@@ -407,6 +407,7 @@ public:
     int weapon;                 // 0x3C4: the weapon set from the type
     void setWeapon();
     void dropWeapon();
+    void runSpells(Point3);
     int msg_save(char *);
     int msg_load(char *);
     void initType(bool);

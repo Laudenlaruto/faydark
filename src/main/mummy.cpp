@@ -75,6 +75,18 @@ void Mummy::dropWeapon()
     weapon = 0;
 }
 
+// Runs its spells at the position of the hand.
+void Mummy::runSpells(Point3 p)
+{
+    Point3 held;
+    modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &held, 0, 1.0f);
+    for (ListSafeIterator it(&spells, 0); it.back; it.next()) {
+        Spell *s = (Spell *)it.back->object;
+        if (s)
+            s->run(held, heading);
+    }
+}
+
 // Picks the weapon of its type (types 0 and 2: 0x2C, 1 and 3: 0x30, 4: 0x2E, 5: 0x32).
 void Mummy::setWeapon()
 {
