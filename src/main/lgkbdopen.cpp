@@ -460,6 +460,60 @@ struct LgMouseMgr {
 };
 extern LgMouseMgr GLibDataMouse asm("GLibData");
 
+struct LgMouseOpenEntry {
+    char pad0[0x14];
+    int handle;
+    int id;
+    int state;
+    char pad20[0x48];
+};
+struct LgMouseOpenMgr {
+    char pad0[0x2C];
+    int sema;
+    char pad30[0x14];
+    int count;
+    char pad48[0x14];
+    int openCount;
+    char pad60[0x4C8 - 0x60];
+    LgMouseOpenEntry entries[1];
+};
+extern LgMouseOpenMgr GLibDataMouseOpen asm("GLibData");
+
+#ifdef NONMATCHING
+// 52/71 aligned, same size: retail keeps &GLibData in v1 and, once the entry is found, rebuilds the manager as
+// entries - 0x4C8 (s0); ours keeps the manager and the entries pointer in separate registers. The layout is as in
+// lgKbdOpen but without the `out == 0` test and with the entries at 0x4C8 (stride 0x68).
+int lgMouseOpen(int id, int *out)
+{
+    LgMouseOpenMgr *g = &GLibDataMouseOpen;
+    LgMouseOpenEntry *e;
+    int i;
+
+    *out = -1;
+    if (g->count < id || id < 0)
+        return 0x80000004;
+    for (i = 0; i < g->count; i++) {
+        e = &g->entries[i];
+        if (e->id == id) {
+            if (e->state == 4)
+                return 0x80000005;
+            if (e->state == 6)
+                return 0x80000006;
+            if (e->state == 2) {
+                WaitSema(GLibDataMouseOpen.sema);
+                e->handle = i + 1;
+                e->state = 4;
+                GLibDataMouseOpen.openCount++;
+                SignalSema(GLibDataMouseOpen.sema);
+                *out = e->handle;
+                return 0;
+            }
+        }
+    }
+    return 0x80000002;
+}
+#endif
+
 int lgMouseEnumerate(int id, LgMouseOutInfo *out)
 {
     LgMouseEntry *e;
