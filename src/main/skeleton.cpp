@@ -61,6 +61,23 @@ int Skeleton::msg_load(char *buf)
     return buf - start;
 }
 
+int iatan2(float y, float x);
+
+// A shield-bearing skeleton walking or running (state 3 or 5) turns to fight (state 15) when an alert of kind 2 comes from
+// within about 55 degrees of the way it faces.
+void Skeleton::msg_alert(int kind, float radius, Point3 where, GameObject *who)
+{
+    if (kind == 2 && f460 != 0) {
+        if (state == 3 || state == 5) {
+            if (who) {
+                int r = iatan2(who->pos.y - pos.y, who->pos.x - pos.x);
+                if ((unsigned)(r - heading + 0x270F) < 0x4E1F)
+                    setState(15);
+            }
+        }
+    }
+}
+
 // Whatever a creature fights is its enemy (one more than that says); besides, a skeleton that is not charmed fights the
 // other skeletons of the opposite side (f3CC 1 and 2).
 int Skeleton::isEnemy(GameObject *other)

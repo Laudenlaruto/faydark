@@ -213,6 +213,7 @@ public:
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     int isEnemy(GameObject *other);
     void initType(bool flag);
     void msg_hurt(float damage, GameObject *from, int kind);
