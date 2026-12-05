@@ -835,6 +835,7 @@ updateSmokelets__10StaticFire                 src/main/staticfire.cpp
 msg_load__8JumpGatePc                         src/main/jumpgate.cpp
 msg_load__13FemaleDarkElfPc                   src/main/femaledarkelf.cpp
 initRamps__13SkillDarkness                    src/main/skilldarkness.cpp
+cast__13SkillDarknessiP8CreatureG6Point3s     src/main/skilldarkness.cpp
 msg_save__11MaleDarkElfPc                     src/main/maledarkelf.cpp
 msg_load__11MaleDarkElfPc                     src/main/maledarkelf.cpp
 eventActivate__11LavaTractor                  src/main/stubs13.cpp
