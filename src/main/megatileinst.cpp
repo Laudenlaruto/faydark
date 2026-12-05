@@ -178,33 +178,23 @@ void MGGlobals::removeInstance(MGInst *i)
     return remove(i->mega, i->x, i->y);
 }
 
-#ifdef NONMATCHING
-// 30/48 aligned, same size: retail keeps the tile pointer in a different register (v1) in the orient 0/1/3 paths than in the
-// orient 2 path (a0); ours uses a0 throughout.
 // The solidity of the (x, y) cell of the megatile, as turned by its orientation.
 int MegatileInst::getSolidity(int x, int y) const
 {
 #define T ((MegatileTile *)tile)
-    int i;
     switch (orient) {
     case 0:
-        i = y + x * 4;
-        break;
+        return T->solid[x][y];
     case 3:
-        i = x + (T->width - y - 1) * 4;
-        break;
+        return T->solid[T->width - y - 1][x];
     case 2:
-        return T->solid[(T->height - y - 1) + (T->width - x - 1) * 4];
+        return T->solid[T->width - x - 1][T->height - y - 1];
     case 1:
-        i = (T->height - x - 1) + y * 4;
-        break;
-    default:
-        return 0;
+        return T->solid[y][T->height - x - 1];
     }
-    return T->solid[i];
+    return 0;
 #undef T
 }
-#endif
 
 #ifdef NONMATCHING
 // 5/12 aligned, same size: retail keeps a counting-up loop that reloads the count each time; ours turns the empty loop into a

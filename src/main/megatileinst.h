@@ -6,7 +6,8 @@ class MGGlobals;
 // The shared tile data of a megatile: a solidity grid (rows of 4) and the grid's size.
 struct MegatileTile {
     char pad000[0xC];
-    unsigned char solid[0x4A];          // 0x0C
+    unsigned char solid[4][4];          // 0x0C: [row][column]
+    char pad01C[0x3A];
     unsigned char width;                // 0x56
     unsigned char height;               // 0x57
     unsigned char exitCount;            // 0x58
