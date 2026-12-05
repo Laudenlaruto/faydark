@@ -70,3 +70,54 @@ DialogDirEntry *soundFindGlobalDialog(char *name)
         cur = def;
     return &dir[cur];
 }
+
+// The entry at an index, when the table is long enough.
+DialogDirEntry *soundFindDialog(int index)
+{
+    DialogDirEntry *dir = soundGetDialogDir();
+    if (!dir)
+        return 0;
+    int i = 0;
+    if (index >= 0) {
+        DialogDirEntry *p = dir;
+        do {
+            if (p->name[0] == 0)
+                return 0;
+            p++;
+            i++;
+        } while (index >= i);
+    }
+    return &dir[index];
+}
+
+// The size of the animation data of the dialog at an index (the lookup of soundFindDialog, inlined).
+int soundGetDialogSize(int index)
+{
+    DialogDirEntry *dir = soundGetDialogDir();
+    int i, result;
+    DialogDirEntry *p;
+    if (dir != 0)
+        goto have;
+    i = 0;
+    goto tail;
+have:
+    i = 0;
+    if (index < 0)
+        goto compute;
+    p = dir;
+    do {
+        if (!p->name[0]) {
+            i = 0;
+            goto tail;
+        }
+        p++;
+        i++;
+    } while (index >= i);
+compute:
+    i = (int)(dir + index);
+tail:
+    result = 0;
+    if (i)
+        result = *(int *)(i + 0x90) - *(int *)(i + 0x40);
+    return result;
+}
