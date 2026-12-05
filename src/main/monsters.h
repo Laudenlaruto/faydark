@@ -396,6 +396,7 @@ public:
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
+    void msg_moveCollision(GameObject **others);
 };
 
 class SnowballSpell : public GameObject {

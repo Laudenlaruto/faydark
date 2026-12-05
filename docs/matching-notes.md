@@ -442,8 +442,9 @@ section, one bullet each, subject in bold first.
      shared header change it): the build names the function that changed size ("X sits at ... instead of ..."; the
      function before it is the one that changed). Confirm with `tools/fragile.py <its file> <name>` and move it to
      the end of src/main/isolated.cpp.
-  NPC::msg_save, MummyKing::bSpawnSnake and Innoruuk::msg_draw were kept as notes for this; they all matched once
-  declared (2026-12-05), Innoruuk after moving `strticmp` (prop.cpp, matched by luck) to isolated.cpp.
+  NPC::msg_save, MummyKing::bSpawnSnake, Innoruuk::msg_draw, SuperOrc::msg_draw and Goblin::msg_moveCollision were
+  kept as notes for this; they all matched once declared (2026-12-05), Innoruuk after moving `strticmp` (prop.cpp,
+  matched by luck) to isolated.cpp. Old notes blaming `msg_poke__8Creaturei` growing 8 bytes predate that: retry.
 - **Compare chains**: retail's `kind == 0`, `kind == 1`, ... branches match separate `if / else if`; `||` merges into
   `sltiu` and `switch` makes a jump table.
 - **Distance squared** matches through `Point3 *a = &pos; Point3 *b = &o->pos;` and then `a->x - b->x`.

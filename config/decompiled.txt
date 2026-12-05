@@ -4473,3 +4473,5 @@ getStockPitch__FP10_vagHeader                  src/main/stubs12.cpp
 msg_save__3NPCPc                              src/main/npc.cpp
 bSpawnSnake__9MummyKing                       src/main/mummyking.cpp
 msg_draw__8Innoruuk                           src/main/innoruuk.cpp
+msg_draw__8SuperOrc                           src/main/orc.cpp
+msg_moveCollision__6GoblinPP10GameObject  src/main/goblin.cpp
