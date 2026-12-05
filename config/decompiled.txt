@@ -4306,6 +4306,7 @@ demonNear__4Soul                                src/main/soul.cpp
 getMegatileCenter__FG6Point2                     src/main/megatileinst.cpp
 getMegatileOriginalCenter__FG6Point2             src/main/megatileinst.cpp
 gameLineAdd__FP4Line                             src/main/line.cpp
+gameLineAdd__FG6Point3sPPc                       src/main/line.cpp
 gameLineGet__FPc                                 src/main/line.cpp
 __6Camera                                        src/main/camera.cpp
 AdvanceDialogSwoop__6CameraiPf                   src/main/camera.cpp

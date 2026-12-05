@@ -36,12 +36,10 @@ void gameLineAdd(Line *line)
 // Builds a line from the level's tags and adds it to the table.
 void gameLineAdd(Point3 at, short heading, char **tags)
 {
-    Point3 copy = at;
     Line **slot = &gameLines[gameLineCount++];
-    void *p = blockAlloc(0x18);
-    Line *l = 0;
-    if (p)
-        l = new (p) Line(copy, heading, tags);
+    Line *l = (Line *)blockAlloc(0x18);
+    if (l)
+        new (l) Line(at, heading, tags);
     *slot = l;
 }
 

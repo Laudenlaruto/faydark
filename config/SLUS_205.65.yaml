@@ -1175,8 +1175,8 @@ segments:
       - [0x1782B8, asm, main/Vehicle_6]  # 1 funcs
       - [0x1783A8, cpp, decomp/vehicle_712]  # decompiled, see config/decompiled.txt
       - [0x178460, asm, main/Vehicle_7]  # 1 funcs
-      - [0x178480, asm, main/Line]  # 9 funcs
-      - [0x1799E8, cpp, decomp/line_713]  # decompiled, see config/decompiled.txt
+      - [0x178480, asm, main/Line]  # 8 funcs
+      - [0x179940, cpp, decomp/line_713]  # decompiled, see config/decompiled.txt
       - [0x179A10, asm, main/gameLineDelete]  # 1 funcs
       - [0x179AD0, cpp, decomp/line_714]  # decompiled, see config/decompiled.txt
       - [0x179B50, cpp, decomp/stubs2_715]  # decompiled, see config/decompiled.txt
