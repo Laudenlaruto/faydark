@@ -930,3 +930,129 @@ void SkillResistPoison::getRankDescription(unsigned short *buf, int level)
 {
     usprintf(buf, textGetString((char *)D_00463388), (float)(level * 5), 0, 0, 0, 0, 0, 0, 0);
 }
+
+extern const char D_00478BE8[];
+extern const char D_00478C00[];
+
+void SkillFireWeapons::getRankDescription(unsigned short *buf, int level)
+{
+    int r0 = getRankValue(0, level);
+    int r1 = getRankValue(1, level);
+    int r2 = getRankValue(2, level);
+    int r3 = getRankValue(3, level);
+    float t;
+    float y;
+    if (!r2) {
+        unsigned short *s = textGetString((char *)D_00478BE8);
+        float x = (float)r0;
+        t = x + x * 0.2f;
+        if (t >= 0.0f)
+            y = (float)(int)(t + 0.5f);
+        else
+            y = (float)(int)(t - 0.5f);
+        usprintf(buf, s, x, y, (float)r1, 0, 0, 0, 0, 0);
+        return;
+    }
+    {
+        unsigned short *s = textGetString((char *)D_00478C00);
+        float x = (float)r0;
+        float w;
+        float h;
+        t = x + x * 0.2f;
+        if (t >= 0.0f)
+            y = (float)(int)(t + 0.5f);
+        else
+            y = (float)(int)(t - 0.5f);
+        w = (float)r3;
+        t = w + w * 0.2f;
+        if (t >= 0.0f)
+            h = (float)(int)(t + 0.5f);
+        else
+            h = (float)(int)(t - 0.5f);
+        usprintf(buf, s, x, y, (float)r1, (float)r2, w, h, 0, 0);
+    }
+}
+
+extern const char D_00478C98[];
+extern const char D_00478CB0[];
+
+void SkillColdWeapons::getRankDescription(unsigned short *buf, int level)
+{
+    int r0 = getRankValue(0, level);
+    int r1 = getRankValue(1, level);
+    int r2 = getRankValue(2, level);
+    int r3 = getRankValue(3, level);
+    float t;
+    float y;
+    if (!r2) {
+        unsigned short *s = textGetString((char *)D_00478C98);
+        float x = (float)r0;
+        t = x + x * 0.2f;
+        if (t >= 0.0f)
+            y = (float)(int)(t + 0.5f);
+        else
+            y = (float)(int)(t - 0.5f);
+        usprintf(buf, s, x, y, (float)r1, 0, 0, 0, 0, 0);
+        return;
+    }
+    {
+        unsigned short *s = textGetString((char *)D_00478CB0);
+        float x = (float)r0;
+        float w;
+        float h;
+        t = x + x * 0.2f;
+        if (t >= 0.0f)
+            y = (float)(int)(t + 0.5f);
+        else
+            y = (float)(int)(t - 0.5f);
+        w = (float)r3;
+        t = w + w * 0.2f;
+        if (t >= 0.0f)
+            h = (float)(int)(t + 0.5f);
+        else
+            h = (float)(int)(t - 0.5f);
+        usprintf(buf, s, x, y, (float)r1, (float)r2, w, h, 0, 0);
+    }
+}
+
+extern const char D_00478B28[];
+extern const char D_00478B48[];
+
+void SkillLightningWeapons::getRankDescription(unsigned short *buf, int level)
+{
+    int r0 = getRankValue(0, level);
+    int r1 = getRankValue(1, level);
+    int r2 = getRankValue(2, level);
+    int r3 = getRankValue(3, level);
+    float t;
+    float y;
+    if (!r2) {
+        unsigned short *s = textGetString((char *)D_00478B28);
+        float x = (float)r0;
+        t = x + x * 0.2f;
+        if (t >= 0.0f)
+            y = (float)(int)(t + 0.5f);
+        else
+            y = (float)(int)(t - 0.5f);
+        usprintf(buf, s, x, y, (float)r1, 0, 0, 0, 0, 0);
+        return;
+    }
+    {
+        unsigned short *s = textGetString((char *)D_00478B48);
+        float x = (float)r0;
+        float w;
+        float h;
+        t = x + x * 0.2f;
+        if (t >= 0.0f)
+            y = (float)(int)(t + 0.5f);
+        else
+            y = (float)(int)(t - 0.5f);
+        w = (float)r3;
+        t = w + w * 0.2f;
+        if (t >= 0.0f)
+            h = (float)(int)(t + 0.5f);
+        else
+            h = (float)(int)(t - 0.5f);
+        usprintf(buf, s, x, y, (float)r1, (float)r2, w, h, 0, 0);
+    }
+}
