@@ -6,6 +6,17 @@ Newest first. One entry per working session / scheduled run.
 - Matched: `Mummy::msg_save`, `Mummy::msg_load`, `Mummy::dropWeapon`, `Mummy::runSpells`, `Natasla::Natasla` and
   `Natasla::msg_draw` (unit Natasla done), `SeaMonster::setState`, `SeaMonster::msg_run`, `Gnome::setState`,
   `GnomeNavigator::setState`, `Cyclops::dropItem`, `Cyclops::setState`. Overall 4448 functions.
+- Later in the run (upstream rows and small functions, overall 4463): `SkillDarkness::cast`, `Cthulu::msg_moveCollision`,
+  `FireArrowProjectile::msg_run`, `strcpy(unsigned short *, char const *)`, `GameObject::msg_collisionWorld`,
+  `Skill::evaluateCreatureRampAtRank`, both `Skill::evaluateRampAtRank` overloads (GameObject, ListHead),
+  `getRankDescription` of SkillBlunt, SkillSlashing, SkillResistPoison, SkillFireWeapons, SkillColdWeapons and
+  SkillLightningWeapons, and `routeUnrollVnode` (new src/main/routenodes.cpp).
+- Lesson: a null test written as `*(int *)p` stops the compiler reusing the load of `*p`; a helper returning a small
+  `Point3` by value adds the frame bytes retail has; `Point3 *q = &vel;` at the top reproduces an early pointer register.
+- Lesson: adding a member to a monsters.h class can move `Creature::msg_poke` by 8 bytes; an unnamed parameter placed
+  after `msg_draw` (`void msg_moveCollision(GameObject **);`) worked for Cthulu.
+- Lesson: in the weapon-skill descriptions, fetch the text (`textGetString`) before converting the values to float, and
+  convert `r3` only after the first rounding, or the frame grows with saved float registers.
 - NONMATCHING drafts: `GnomeNavigator::GnomeNavigator` (81/85, only the order of the charmTimer/fAC stores),
   `Gnome::msg_run` (retail keeps each `setState(n)` tail apart, ours cross-jumps the identical ones),
   `Cyclops::generateDust` (retail holds a second copy of &vel in s6).
