@@ -420,6 +420,7 @@ public:
     GameObject *clone();
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
+    void msg_trigger(int id);
 };
 class VampireLord : public Creature {
 public:

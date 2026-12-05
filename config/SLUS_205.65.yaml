@@ -1022,8 +1022,8 @@ segments:
       - [0x13C010, asm, main/DustDevil]  # 6 funcs
       - [0x13C330, asm, main/UndeadKnight]  # 1 funcs
       - [0x13C638, cpp, decomp/undeadknight_619]  # decompiled, see config/decompiled.txt
-      - [0x13C798, asm, main/UndeadKnightClone]  # 8 funcs
-      - [0x13F990, cpp, decomp/undeadknight_620]  # decompiled, see config/decompiled.txt
+      - [0x13C798, asm, main/UndeadKnightClone]  # 7 funcs
+      - [0x13F8F8, cpp, decomp/undeadknight_620]  # decompiled, see config/decompiled.txt
       - [0x13FA58, asm, main/GLOBAL_I_udkResourceMap]  # 1 funcs
       - [0x13FA78, asm, main/VampireLord]  # 9 funcs
       - [0x143600, cpp, decomp/monsterdraw_621]  # decompiled, see config/decompiled.txt

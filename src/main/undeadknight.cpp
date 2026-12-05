@@ -50,6 +50,21 @@ extern int bossMeterCurrent;            // the boss's health, as the boss meter 
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
 
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+
+// The trigger puts the knight on the boss meter and starts the boss music, one of four tracks.
+void UndeadKnight::msg_trigger(int id)
+{
+    char name[32];
+    strcpy(bossMeterName, "UndeadKnight");
+    bossMeterCurrent = (int)hitPoints;
+    soundResetStream(0);
+    sprintf(name, "mx_boss_generic%d_l.vag", (eRand() & 3) + 1);
+    soundStartMusic(name, 0x103);
+}
+
 // The meter follows its hit points.
 void UndeadKnight::msg_hurt(float damage, GameObject *from, int kind)
 {
