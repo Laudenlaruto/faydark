@@ -605,4 +605,75 @@ int lgKbMPrepareForRebootIOP(void)
 }
 #endif
 
+struct LgSemaParam {
+    int count;
+    int max;
+    int init;
+    int waiting;
+    int attr;
+    int option;
+};
+
+int CreateSema(LgSemaParam *param);
+int connect_to_iop_server(void);
+void init_ee_timer(void);
+void CreateReaderThread(int prio);
+unsigned long long get_time(void);
+
+#ifdef NONMATCHING
+// 60/98 aligned: retail keeps the high half of &GLibData in s4 and re-forms the address with an addiu before each of the
+// three later stores (0x80, 0x34, and the timeFn test lives in s5); ours folds the offset into the symbol (lui + sw sym+off).
+int lgKbMInit(int kbdCount, int mouseCount, int prio, void *timeFn)
+{
+    char *g = GLibData;
+    LgSemaParam sp;
+
+    if (*(int *)(g + 0x34)) {
+        printf("lgKbMInit:: Error!!! Init already done. Returning without any action\n");
+        return 0x80000000;
+    }
+    printf("LgKbM library version %d.%02d.%03d (%s)(built on Sep  3 2003 at 18:00:50)\n\t* reader thread priority %d\n",
+           1, 6, 1, "1.06.001", prio);
+    if (mouseCount > 4)
+        mouseCount = 4;
+    if (kbdCount > 4)
+        kbdCount = 4;
+    *(int *)(g + 0x40) = kbdCount;
+    *(int *)(g + 0x44) = mouseCount;
+    *(long long *)(g + 0x70) = 100;
+    *(int *)(g + 0x78) = 500;
+    *(int *)(g + 0x60) = 1;
+    if (KbdMapTable) {
+        *(int *)(g + 0x84) = 0x4B;
+        *(char **)(g + 0x7C) = KbdMapTable;
+        qsort_translate_table(KbdMapTable, 0, 0x4A);
+    }
+    sp.max = 1;
+    *(int *)(g + 0x38) = 0;
+    *(int *)(g + 0x3C) = 0;
+    sp.init = 1;
+    *(int *)(g + 0x2C) = CreateSema(&sp);
+    if (*(int *)(g + 0x2C) == -1) {
+        printf("lgkbmlib::CreateSema Error creating device_sema\n");
+        for (;;) {
+            asm("nop");
+            asm("nop");
+            asm("nop");
+            asm("nop");
+            asm("nop");
+        }
+    }
+    connect_to_iop_server();
+    if (!timeFn) {
+        init_ee_timer();
+        *(void **)(GLibData + 0x80) = (void *)get_time;
+    } else {
+        *(void **)(GLibData + 0x80) = timeFn;
+    }
+    CreateReaderThread(prio);
+    *(int *)(GLibData + 0x34) = 1;
+    return 0;
+}
+#endif
+
 }
