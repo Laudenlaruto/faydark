@@ -124,13 +124,15 @@ public:
     signed char f3C0;           // 0x3C0: saved with the elf
     char pad3C1[3];
     int f3C4;                   // 0x3C4: saved with the elf
-    char pad3C8[0x450 - 0x3C8];
+    char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
+    item::description attack;   // 0x408: the effects of its attacks
     int f450;                   // 0x450: saved with the elf
     char pad454[4];
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_load(char *buf);
+    void msg_draw();
 };
 
 class FireBeetle : public Creature {

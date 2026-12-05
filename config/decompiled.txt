@@ -4478,3 +4478,4 @@ msg_moveCollision__6GoblinPP10GameObject  src/main/goblin.cpp
 loseBodyPart__8AntQueeni                      src/main/antqueen.cpp
 msg_run__10SpawnMummy                       src/main/mummyking.cpp
 msg_draw__12UndeadKnight                       src/main/undeadknight.cpp
+msg_draw__13FemaleDarkElf                      src/main/femaledarkelf.cpp
