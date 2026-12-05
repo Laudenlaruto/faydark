@@ -4430,3 +4430,5 @@ PowerOffThread__FPv_002CC128                     src/main/poweroffthread.cpp
 Bounce__FiUsPv                                   src/main/poweroffthread.cpp
 PowerOffHandler__FPv                             src/main/poweroffthread.cpp
 UnpreparePowerOff__Fv                            src/main/poweroffthread.cpp
+initRamps__12SkillLifeTap                        src/main/skilllifetap.cpp
+cast__12SkillLifeTapiP8CreatureG6Point3s         src/main/skilllifetap.cpp

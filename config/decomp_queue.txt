@@ -164,7 +164,7 @@ todo  main/SkillBlindingLight                    14    3336
 todo  main/SkillRepulseUndead                     9    1456
 todo  main/SkillDismissUndead                    13    5616
 todo  main/SkillShockOfFrost                     19    9280
-todo  main/SkillLifeTap                           7     600
+done  main/SkillLifeTap                         7     600
 todo  main/SkillPoisonRain                       12    3712
 todo  main/Boat                                   6    2352
 todo  main/routeClear                             7   23568
