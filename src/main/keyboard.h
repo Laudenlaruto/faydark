@@ -3,11 +3,31 @@
 #define KEYBOARD_H
 
 // The Snowblind keyboard driver; its fields aren't identified yet.
+struct VIConsoleKey {
+    signed char key;
+    signed char flags;
+};
+
+struct _lgKbdEvent {
+    char pad00[4];
+    unsigned short code;        // 0x04: the key
+    char pad06[2];
+    unsigned short state;       // 0x08: bit 1 is the shift key
+    unsigned short modifiers;   // 0x0A
+};
+
 class VIKeyboard {
 public:
-    char pad000[0x218];  // up to outMsg; big enough that it isn't addressed gp-relative
+    int f00;
+    int deadKey;                // 0x04: -1 when none is pending
+    VIConsoleKey *queue;        // 0x08
+    int nmQueued;               // 0x0C
+    char pad010[0x218 - 0x10];  // up to outMsg; big enough that it isn't addressed gp-relative
+    VIKeyboard();
     void Init();
     void Free();
+    unsigned char TranslateEvent(_lgKbdEvent *e);
+    void QueueKeyEvent(VIConsoleKey *k);
 };
 
 extern VIKeyboard vik;  // 0x8D86A0
