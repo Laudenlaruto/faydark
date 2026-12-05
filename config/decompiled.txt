@@ -4480,3 +4480,4 @@ msg_run__10SpawnMummy                       src/main/mummyking.cpp
 msg_draw__12UndeadKnight                       src/main/undeadknight.cpp
 msg_draw__13FemaleDarkElf                      src/main/femaledarkelf.cpp
 amxRegisterNatives__FP5__amx                   src/main/amxautopropsetstate.cpp
+soundFindDialog__FPc                           src/main/sounddialog.cpp
