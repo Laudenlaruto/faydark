@@ -697,8 +697,8 @@ public:
     int f68;
     int f6C;
     poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c);
+    GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     void msg_run();
-    GameObject *clone();
 };
 
 class UserParamProp : public GameObject {

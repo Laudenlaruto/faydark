@@ -85,6 +85,18 @@ data addresses (worked out from the relocations), on top of the disassembled
 data, which holds the same bytes. So switches, float constants and casts to
 `int` all match now, and a function that doesn't match yet simply isn't linked.
 
+Each compile replaces the file's old objects, and it fails when a function
+listed for that file in `config/decompiled.txt` is no longer compiled from it
+(deleted by a rewrite, moved, renamed, or put inside `#ifdef NONMATCHING`): move
+the entry with the function, or put the function back. The compiler-generated
+destructor `_$_X`, type-info `__tfX` and vtable of a class are emitted only in
+the file that defines the class's *key function*: its first virtual function
+declared in the class that is not inline. Declaring a new virtual (an
+override counts) above the one that used to come first moves them, or drops them
+from the build when the new one isn't compiled yet: declare new members after
+the key function (for the monsters and spells, `clone()`, defined in
+`src/main/gameobject.cpp`).
+
 ## Workflow
 
 0. Start the compiler container once per session: `tools/ee-cc-daemon start`

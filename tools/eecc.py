@@ -421,6 +421,10 @@ def main():
     # loaded from .lit4 through gp (newlib's float fdlibm). The default (-G8) is the assembler's own.
     gs = [f for f in cflags if re.fullmatch(r"-G\d+", f)]
     gflag = f" -G {gs[-1][2:]}" if gs and gs[-1] != "-G8" else ""
+    # objects of an earlier compile must not outlive their function: a listed function that a later edit moved,
+    # renamed, deleted or fenced would otherwise keep linking from its old object (checked below)
+    for old in list(outdir.glob("*.o")) + [f for f in outdir.glob("*.s") if f != s_file]:
+        old.unlink()
     index = {}
     script = []
     for name, text in chunks:
@@ -437,6 +441,25 @@ def main():
         sys.stderr.write(r.stderr)
         sys.exit(r.returncode)
     (outdir / "index.json").write_text(json.dumps(index, indent=1))
+    lost = sorted(set(listed_from(src)) - set(index))
+    if lost:
+        sys.exit(f"{src}: listed in config/decompiled.txt but not compiled from this file: {', '.join(lost)}\n"
+                 "(moved, renamed, deleted, or inside #ifdef NONMATCHING; a class's _$_X / __tfX are emitted only where "
+                 "its first non-inline virtual function is defined: see docs/decompiling.md)")
+
+
+def listed_from(src: Path) -> list[str]:
+    """The functions config/decompiled.txt says src compiles (none for a copy outside the tree)."""
+    try:
+        rel = src.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return []
+    out = []
+    for line in (ROOT / "config" / "decompiled.txt").read_text().splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and not fields[0].startswith("#") and fields[1] == rel:
+            out.append(fields[0])
+    return out
 
 
 if __name__ == "__main__":

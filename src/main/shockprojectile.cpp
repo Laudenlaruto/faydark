@@ -18,3 +18,19 @@ void ShockProjectile::msg_draw()
     P_FaceSprite(pos, 0.0f, (float)(int)(size + wobble * (float)a), 0x80, 0x80, 0x80, (int)(fade * 128.0f),
                  haloTexture5, (short)(frameNm << 10), 1);
 }
+
+// Whether obj is already one of the targets this bolt has chained to.
+int ShockProjectile::alreadyChained(GameObject *obj)
+{
+    ShockChainLink *node = chain;
+    int result = 0;
+    if (node) {
+        do {
+            result = 1;
+            if (node->target == obj)
+                return result;
+            node = node->next;
+        } while (node);
+    }
+    return 0;
+}

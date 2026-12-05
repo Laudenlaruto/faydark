@@ -3836,7 +3836,7 @@ _$_10DoorSecret                                  src/main/gameobject.cpp
 _$_12FallPlatform                                src/main/gameobject.cpp
 _$_9WaveMaker                                    src/main/gameobject.cpp
 _$_9dustCloud                                    src/main/gameobject.cpp
-__tf10CloudGiant                                 src/main/creature.cpp
+__tf10CloudGiant                                 src/main/cloudgiant.cpp
 __tf10FireEffect                                 src/main/gameobject.cpp
 __tf10FlyingText                                 src/main/gameobject.cpp
 __tf10Projectile                                 src/main/gameobject.cpp
@@ -4128,15 +4128,15 @@ _$_13FemaleDarkElf                           src/main/gameobject.cpp
 __tf13FemaleDarkElf                          src/main/gameobject.cpp
 _$_10FireBeetle                              src/main/gameobject.cpp
 __tf10FireBeetle                             src/main/gameobject.cpp
-_$_8Froglock                                 src/main/gameobject.cpp
-__tf8Froglock                                src/main/gameobject.cpp
+_$_8Froglock                                     src/main/froglock.cpp
+__tf8Froglock                                    src/main/froglock.cpp
 _$_5Gnome                                    src/main/gameobject.cpp
 __tf5Gnome                                   src/main/gameobject.cpp
 _$_11LavaMonster                             src/main/gameobject.cpp
 __tf11LavaMonster                            src/main/gameobject.cpp
-__tf8Skeleton                                src/main/gameobject.cpp
-_$_8Skelight                                 src/main/gameobject.cpp
-__tf8Skelight                                src/main/gameobject.cpp
+__tf8Skeleton                                    src/main/skeleton.cpp
+_$_8Skelight                                     src/main/skeleton.cpp
+__tf8Skelight                                    src/main/skeleton.cpp
 _$_6Spider                                   src/main/gameobject.cpp
 __tf6Spider                                  src/main/gameobject.cpp
 _$_9CdEyeball                                src/main/gameobject.cpp
@@ -4146,8 +4146,8 @@ __tf10Teleporter                             src/main/gameobject.cpp
 __tf6Wraith                                  src/main/gameobject.cpp
 _$_11MaleDarkElf                             src/main/gameobject.cpp
 __tf11MaleDarkElf                            src/main/gameobject.cpp
-__tf3Orc                                     src/main/gameobject.cpp
-__tf6Goblin                                  src/main/gameobject.cpp
+__tf3Orc                                         src/main/orc.cpp
+__tf6Goblin                                      src/main/goblin.cpp
 sceGsResetGraph                               src/lib/sce/libgraph.c
 sceInsockShutdown                             src/lib/sce/libinsck.c
 _$_10CloudGiant                                  src/main/cloudgiant.cpp
@@ -4468,3 +4468,4 @@ cast__17SkillShockOfFrostiP8CreatureG6Point3s     src/main/skillshockoffrost.cpp
 msg_draw__10FrostShard                            src/main/frostshard.cpp
 msg_draw__12ShockOfFrost                          src/main/frostshard.cpp
 getRankDescription__17SkillShockOfFrostPUsi       src/main/skillshockoffrost.cpp
+jumpGateLoad__FPc src/main/jumpgateload.cpp

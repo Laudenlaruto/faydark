@@ -60,7 +60,7 @@ def main():
         for sym in syms:
             d = demangle(sym)
             name = f"{d.cls}::{d.name}" if d.cls else (d.name or sym)
-            body = extract_function(text, name)
+            body = extract_function(text, name, d.args)  # the right one among overloads
             text = text.replace(body, "#ifdef NONMATCHING\n// unverified: left by an interrupted run\n"
                                 + body + "\n#endif", 1)
             print(f"fenced {sym} in {src}")

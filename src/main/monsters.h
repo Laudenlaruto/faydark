@@ -127,10 +127,10 @@ public:
     char pad3C8[0x450 - 0x3C8];
     int f450;                   // 0x450: saved with the elf
     char pad454[4];
+    GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_load(char *buf);
-    GameObject *clone();
 };
 
 class FireBeetle : public Creature {
@@ -337,13 +337,13 @@ public:
     char pad3CC[0x458 - 0x3CC];
     int f458;                   // 0x458: saved with the elf, passed to initType
     char pad45C[4];
+    GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initMiniboss();
     const char *getMinibossName();
-    GameObject *clone();
 };
 
 class Orc : public Creature {

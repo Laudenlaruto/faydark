@@ -22,6 +22,8 @@ from gcc2_demangle import demangle  # noqa: E402
 
 MANIFEST = ROOT / "build" / "upstream-candidates.md"
 VERDICTS = ROOT / "build" / "upstream-verify" / "verdicts.json"  # tools/upstream_verify.py
+# rows already tried without a match: `<mangled name> <why>` per line, kept by the agent
+TRIED = ROOT / "config" / "upstream-tried.txt"
 # emitted by the compiler, not written by hand: no source to adapt
 GENERATED = ("__static_initialization_and_destruction_", "_GLOBAL_", "__tf", "__ti", "__thunk_", "__vt_")
 
@@ -97,15 +99,31 @@ def verdict_text(v: dict | None) -> str:
     }.get(kind, kind or "")
 
 
-def rank(rows: list[dict], verdicts: dict) -> list[dict]:
+def tried() -> dict[str, str]:
+    """config/upstream-tried.txt: name -> why it didn't match."""
+    if not TRIED.is_file():
+        return {}
+    out = {}
+    for line in TRIED.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, _, why = line.strip().partition(" ")
+            out[name] = why.strip()
+    return out
+
+
+def rank(rows: list[dict], verdicts: dict, tried_rows: dict[str, str] | None = None) -> list[dict]:
     """Exact references first, then those that match with tricks, then near misses by alignment,
-    then unchecked ones, then the rest; queue order within each group."""
+    then unchecked ones, then the rest, then the rows already tried without a match; queue order
+    within each group."""
     order = queue_order()
+    tried_rows = tried_rows or {}
 
     def key(row):
         v = verdicts.get(row["name"]) or {}
         kind = v.get("verdict")
         tier = {"exact": 0, "exact-trick": 1, "near": 2, None: 3}.get(kind, 4)
+        if row["name"] in tried_rows:
+            tier = 5
         ratio = 0.0
         if kind == "near":
             n, _, m = v.get("detail", "0/1").partition("/")
@@ -113,6 +131,8 @@ def rank(rows: list[dict], verdicts: dict) -> list[dict]:
         return (tier, ratio if tier == 2 else 0, order.get(row["unit"], len(order)), row["addr"])
     for row in rows:
         row["verdict"] = verdict_text(verdicts.get(row["name"]))
+        if row["name"] in tried_rows:
+            row["verdict"] += f"; tried already: {tried_rows[row['name']] or 'no reason given'}"
     return sorted(rows, key=key)
 
 
@@ -127,7 +147,8 @@ def render_manifest(rows: list[dict], total: int, revision: str, limit: int) -> 
         "(tools/upstream_verify.py): **exact as is** first (a faithful translation target: keep its "
         "operations and order, give it Faydark's types, names and declarations), then exact with tricks "
         "(right logic, compiler-steering shape: write it the natural way), then near misses; unit by unit "
-        "in queue order (config/decomp_queue.txt) within each group.",
+        "in queue order (config/decomp_queue.txt) within each group. Rows already tried without a match "
+        "(config/upstream-tried.txt) come last.",
         "",
         "The upstream C is a reference only. Adapt it into Faydark's existing C++ "
         "unit, types, and declarations. Upstream match status is not local proof: "
@@ -169,7 +190,7 @@ def main() -> int:
         upstream, metadata["functions"], symbol_map, completed, 10**9
     )
     verdicts = json.loads(VERDICTS.read_text()) if VERDICTS.is_file() else {}
-    rows = rank(rows, verdicts)[: args.limit]
+    rows = rank(rows, verdicts, tried())[: args.limit]
     revision = (upstream / ".git" / "HEAD").read_text().strip()
     if revision.startswith("ref: "):
         revision = (upstream / ".git" / revision[5:]).read_text().strip()

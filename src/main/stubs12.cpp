@@ -173,17 +173,6 @@ void jumpGateClear()
     }
 }
 
-#ifdef NONMATCHING
-// GCC inlines the constant-size memcpy as a block copy; retail calls memcpy (and loads the count with lw)
-int jumpGateLoad(char *p)
-{
-    int n = *(int *)p;
-    jumpGateDestCount = n;
-    memcpy(jumpGateEntries, p + 4, 0x1E0);
-    return 0x1E4;
-}
-#endif
-
 int soundGetDialogSize(char *name)
 {
     DialogEntry *d = soundFindDialog(name);

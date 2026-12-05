@@ -1,0 +1,18 @@
+# Upstream manifest rows already tried without a match (read by tools/upstream_candidates.py, which ranks them last).
+# One per line: the mangled name, a space, why. Remove a line when something new makes the row worth another try.
+matMakeYPRScale34_ReallySlow__FP8Matrix34G6Point3sssf matches only with an unused dummy local (fake); 61/84 without
+worldClipCubeToFrustumOnce__FPA1_f matches only with an unused float v[3] for retail's 16-byte frame (fake)
+animRemove__FP14AnimationStateP15AnimationHeaderf 105/107, only bnel/bc1fl differ; permuter base score 0
+drawWorldParticleEmitter__FP13PolysetHeader 63/67; upstream matches with a no-op ps->dirFlags++/-- (fake)
+updatePS__FP14ParticleSystem descriptor base folding and `move a3,ra` unchanged by every form tried
+msg_draw__8Innoruuk waits on the shared-header issue noted in innoruuk.cpp
+msg_run__14GnomeNavigator the || form gives retail's frame but an extra saved s1
+msg_save__3NPCPc matches in match.py, but declaring it breaks the image (shared-header shift)
+bSpawnSnake__9MummyKing matches in match.py, but declaring it breaks the image (shared-header shift)
+msg_draw__5Mummy NONMATCHING draft, not closed
+removePassenger__7Vehiclei not matched (2026-12-04)
+swap__H1Z9RouteHeap_RX01T0_v not matched (2026-12-04)
+swap__H1Z11RouteBuffer_RX01T0_v not matched (2026-12-04)
+Gsm_Short_Term_Synthesis_Filter not matched (2026-12-04)
+amxDeleteObjects__FP5__amxPi 41/43: retail tests the first entry in v0, ours v1
+amxDeleteMonster__FP5__amxPi same code as amxDeleteObjects (41/43)

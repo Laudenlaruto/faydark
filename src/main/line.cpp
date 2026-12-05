@@ -21,8 +21,6 @@ extern Line *gameLines[];
 extern int gameLineCount;
 
 // Adds `line` to the table.
-#ifdef NONMATCHING
-// unverified: left by an interrupted run
 void gameLineAdd(Line *line)
 {
     int *p = &gameLineCount;
@@ -31,7 +29,6 @@ void gameLineAdd(Line *line)
     gameLines[n] = line;
     *p = next;
 }
-#endif
 
 // Builds a line from the level's tags and adds it to the table.
 void gameLineAdd(Point3 at, short heading, char **tags)
