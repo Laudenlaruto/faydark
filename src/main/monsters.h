@@ -7,6 +7,7 @@
 class Mermaid : public Creature {
 public:
     void msg_draw();
+    void setState(int toState);
 };
 
 class Nightmare : public Creature {

@@ -34,3 +34,30 @@ void Mermaid::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
 }
+
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+
+void Mermaid::setState(int newState)
+{
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 0x803);
+        break;
+    case 5:
+    case 8:
+        animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 6);
+        break;
+    }
+    state = newState;
+}
