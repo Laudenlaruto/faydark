@@ -3328,6 +3328,10 @@ __do_global_dtors                             src/lib/gcc-20001003/gcc/__main.c
 __do_global_ctors                             src/lib/gcc-20001003/gcc/__main.c
 sceScfGetGMTfromRTC                           src/lib/sce/getromname.c
 _sceFsSigSema                                 src/lib/sce/sceFsIobSemaMK.c
+sceRemove                                     src/lib/sce/sceFsIobSemaMK.c
+sceRmdir                                      src/lib/sce/sceFsIobSemaMK.c
+sceDelDrv                                     src/lib/sce/sceFsIobSemaMK.c
+sceChdir                                      src/lib/sce/sceFsIobSemaMK.c
 sceGifPkInit                                  src/lib/sce/libpkt_gif.c
 sceGifPkReset                                 src/lib/sce/libpkt_gif.c
 sceGifPkTerminate                             src/lib/sce/libpkt_gif.c
