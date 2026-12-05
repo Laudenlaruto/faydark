@@ -4531,3 +4531,4 @@ soundGetStreamAmountPlayed__Fi                 src/main/sounddialog.cpp
 soundPan2D__FiP6Point3f                        src/main/sounddialog.cpp
 clearEffectMemory__Fii                         src/main/sounddialog.cpp
 MCA_ClearInfo__Fv                              src/main/mcaprocess.cpp
+MCA_Busy__Fv                                   src/main/mcaprocess.cpp
