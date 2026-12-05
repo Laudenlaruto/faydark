@@ -3332,6 +3332,7 @@ sceRemove                                     src/lib/sce/sceFsIobSemaMK.c
 sceRmdir                                      src/lib/sce/sceFsIobSemaMK.c
 sceDelDrv                                     src/lib/sce/sceFsIobSemaMK.c
 sceChdir                                      src/lib/sce/sceFsIobSemaMK.c
+WaitInterfaceAttached                         src/lib/sce/CallRpc.c
 sceGifPkInit                                  src/lib/sce/libpkt_gif.c
 sceGifPkReset                                 src/lib/sce/libpkt_gif.c
 sceGifPkTerminate                             src/lib/sce/libpkt_gif.c
