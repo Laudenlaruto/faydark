@@ -205,7 +205,7 @@ int sceSifSearchModuleByName(const char *name);
 int sceSifStopModule(int id, int argc, const char *args, int *result);
 int sceSifUnloadModule(int id);
 int printf(const char *fmt, ...);
-void lgKbMPrepareForRebootIOP(void);
+int lgKbMPrepareForRebootIOP(void);
 
 int lgKbMUnloadIopModule(void)
 {
@@ -546,5 +546,63 @@ int lgMouseEnumerate(int id, LgMouseOutInfo *out)
     }
     return 0x80000002;
 }
+
+int SuspendThread(int tid);
+int TerminateThread(int tid);
+int DeleteThread(int tid);
+int DeleteSema(int sema);
+void *memset(void *, int, unsigned int);
+
+#ifdef NONMATCHING
+// 50/88 aligned, same size: retail keeps &GLibData in v1 for the count test and copies it to s2 for the loop, and the
+// closing sweep re-takes the address into s0; ours puts the address straight into s2 and shares the loop guards.
+int lgKbMPrepareForRebootIOP(void)
+{
+    char *g;
+    int i;
+
+    g = GLibData;
+    if (*(int *)(g + 0x40) > 0) {
+        char *h = g;
+        char *d = h + 0x88;
+        for (i = 0; i < *(int *)(h + 0x40); i++) {
+            if (*(int *)(d + 0x1C) == 4)
+                lgKbdClose(*(int *)(d + 0x14));
+            d += 0x110;
+        }
+    }
+    g = GLibData;
+    if (*(int *)(g + 0x44) > 0) {
+        char *h = g;
+        char *d = h + 0x4C8;
+        for (i = 0; i < *(int *)(h + 0x44); i++) {
+            if (*(int *)(d + 0x1C) == 4)
+                lgMouseClose(*(int *)(d + 0x14));
+            d += 0x68;
+        }
+    }
+    g = GLibData;
+    *(int *)(g + 0x38) = 1;
+    if (*(int *)(g + 0x30)) {
+        SuspendThread(*(int *)(g + 0x30));
+        SignalSema(*(int *)(g + 0x28));
+        TerminateThread(*(int *)(g + 0x30));
+        DeleteThread(*(int *)(g + 0x30));
+        *(int *)(g + 0x30) = 0;
+    }
+    if (*(int *)(g + 0x2C)) {
+        DeleteSema(*(int *)(g + 0x2C));
+        *(int *)(g + 0x2C) = 0;
+    }
+    if (*(int *)(g + 0x28)) {
+        DeleteSema(*(int *)(g + 0x28));
+        *(int *)(g + 0x28) = 0;
+    }
+    memset(g + 0x88, 0, 0x440);
+    memset(g + 0x4C8, 0, 0x1A0);
+    *(int *)(g + 0x34) = 0;
+    return 0;
+}
+#endif
 
 }
