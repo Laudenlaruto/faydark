@@ -379,7 +379,10 @@ public:
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);
 };
-class Minion : public Creature {};
+class Minion : public Creature {
+public:
+    void msg_hurt(float damage, GameObject *from, int kind);
+};
 class SuperOrc : public Creature {
 public:
     char pad3C0[0x458 - 0x3C0];

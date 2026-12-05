@@ -3884,7 +3884,7 @@ __tf5Lever                                       src/main/gameobject.cpp
 __tf5Timer                                       src/main/gameobject.cpp
 __tf5Torch                                       src/main/gameobject.cpp
 __tf6Candle                                      src/main/gameobject.cpp
-__tf6Minion                                      src/main/creature.cpp
+__tf6Minion                                      src/main/minion.cpp
 __tf7Blocker                                     src/main/gameobject.cpp
 __tf7Candle2                                     src/main/gameobject.cpp
 __tf7Counter                                     src/main/gameobject.cpp
@@ -4252,6 +4252,7 @@ __tf16PointSourceSound                           src/main/container.cpp
 __tf14HateProjectile                             src/main/innoruuk.cpp
 msg_draw__14HateProjectile                       src/main/innoruuk.cpp
 msg_trigger__8Innoruuki                          src/main/innoruuk.cpp
+msg_hurt__6MinionfP10GameObjecti                 src/main/minion.cpp
 msg_hurt__8InnoruukfP10GameObjecti               src/main/innoruuk.cpp
 runAnimation__Fv                                 src/main/playsoundfordlg.cpp
 initAnimation__Fv                                src/main/playsoundfordlg.cpp
