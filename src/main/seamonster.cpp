@@ -44,6 +44,72 @@ SeaMonster::SeaMonster(Point3 pos, short heading, char **tags) : Creature(pos, h
 }
 #endif
 
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// The sea monster's states: 0 idle, 1 and 3 wander / swim (both end with an animation sync), 5 and 9 idle transitions,
+// 6, 13, 14 and 15 one-shot animations that also set the next action frame, 8 a one-shot that waits for the current one
+// (states 6 and 9), 10 dying (drops treasure, plays its death animation, then calls vfnC0). Other states are taken as they are.
+void SeaMonster::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[5 + (eRand() & 1)].anim, 0.5f, 0.5f, 8);
+        f100 = (GameObject *)(eRand() % 0xC);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.5f, 0.5f, 8);
+        f100 = (GameObject *)(eRand() % 0x14);
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 6);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+
 void SeaMonster::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);

@@ -264,6 +264,7 @@ public:
     void msg_draw();
     void initMiniboss();
     const char *getMinibossName();
+    void setState(int newState);
 };
 
 class WoodElfSoldier : public Creature {
