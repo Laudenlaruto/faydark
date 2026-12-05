@@ -4426,3 +4426,7 @@ initRamps__17SkillRegeneration                   src/main/skillregeneration.cpp
 cast__17SkillRegenerationiP8CreatureG6Point3s    src/main/skillregeneration.cpp
 msg_run__7Natasla                                src/main/natasla.cpp
 clone__16PointSourceSound                       src/main/gameobject.cpp
+PowerOffThread__FPv_002CC128                     src/main/poweroffthread.cpp
+Bounce__FiUsPv                                   src/main/poweroffthread.cpp
+PowerOffHandler__FPv                             src/main/poweroffthread.cpp
+UnpreparePowerOff__Fv                            src/main/poweroffthread.cpp

@@ -175,7 +175,8 @@ todo  main/SkillShieldBash                       13    3600
 todo  main/SpellPlanarSteelEffect                 5    3704
 todo  main/SpellHornOmenEffect                    5    2568
 todo  main/keyboardGetNextKey                    20    4192
-todo  main/PowerOffThread                         5     456
+# main/PowerOffThread: PowerOffThread is matched (suffixed symbol PowerOffThread__FPv_002CC128, which unit.py does not see); only PreparePowerOff is NONMATCHING
+wip     main/PowerOffThread                       5     456
 todo  main/recievePacket                         18    3824
 todo  main/startNewWorld                         28   15896
 todo  main/topThread                              7    1104
