@@ -310,6 +310,7 @@ public:
     void initMiniboss();
     const char *getMinibossName();
     void dropItem(int which);
+    void generateDust(Point3 at);
     GameObject *clone();
     int msg_load(char *buf);
 };
