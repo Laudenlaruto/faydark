@@ -388,6 +388,7 @@ class SuperOrc : public Creature {
 public:
     char pad3C0[0x458 - 0x3C0];
     GameObject *clone();
+    void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
     void msg_draw();
 };
@@ -424,8 +425,11 @@ class VampireLord : public Creature {
 public:
     char pad3C0[0x3C4 - 0x3C0];
     int hasCustomModel;         // 0x3C4
-    char pad3C8[0x490 - 0x3C8];
+    char pad3C8[0x3F0 - 0x3C8];
+    int enraged;                // 0x3F0: set once it went into state 0x15
+    char pad3F4[0x490 - 0x3F4];
     _modelHeader *getModel();
+    void msg_hurt(float damage, GameObject *from, int kind);
     void convertToBat();
     void convertToLord();
     GameObject *clone();

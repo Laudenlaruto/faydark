@@ -977,7 +977,7 @@ segments:
       - [0x12B930, cpp, decomp/stubs13_594]  # decompiled, see config/decompiled.txt
       - [0x12B960, cpp, decomp/minibosses_595]  # decompiled, see config/decompiled.txt
       - [0x12B9D8, cpp, decomp/orc_596]  # decompiled, see config/decompiled.txt
-      - [0x12BA60, asm, main/SuperOrc_3]  # 3 funcs
+      - [0x12BAD0, asm, main/GLOBAL_I_orc1ResourceMap]  # 2 funcs
       - [0x12BB10, asm, main/Goblin]  # 1 funcs
       - [0x12C180, cpp, decomp/goblin_597]  # decompiled, see config/decompiled.txt
       - [0x12C250, asm, main/Goblin_2]  # 1 funcs
@@ -1027,8 +1027,7 @@ segments:
       - [0x13FA58, asm, main/GLOBAL_I_udkResourceMap]  # 1 funcs
       - [0x13FA78, asm, main/VampireLord]  # 9 funcs
       - [0x143600, cpp, decomp/monsterdraw_621]  # decompiled, see config/decompiled.txt
-      - [0x143628, asm, main/VampireLord_2]  # 1 funcs
-      - [0x1436D8, cpp, decomp/vampirelord_622]  # decompiled, see config/decompiled.txt
+      - [0x143628, cpp, decomp/vampirelord_622]  # decompiled, see config/decompiled.txt
       - [0x143800, cpp, decomp/monsterdraw_623]  # decompiled, see config/decompiled.txt
       - [0x143848, asm, main/GLOBAL_I_vampireResourceMap]  # 1 funcs
       - [0x143868, asm, main/Skeleton]  # 2 funcs

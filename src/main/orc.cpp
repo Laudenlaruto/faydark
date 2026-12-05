@@ -40,6 +40,20 @@ void Orc::msg_draw()
 // retail walks a pointer (addiu a0,v1,4 at the loop head, entered through `b` to the i < 20 test); the pointer, index and
 // `for (; i < 20; i++, p = q + 1)` forms all give gcc's rotated loop (0x54-0x58 bytes against 0x50).
 
+extern "C" int strcmp(const char *a, const char *b);
+extern char engineCurrentLevelName[];
+extern char D_00485798[];
+
+// Except on one level, the meter follows its hit points.
+void SuperOrc::msg_hurt(float damage, GameObject *from, int kind)
+{
+    Creature::msg_hurt(damage, from, kind);
+    if (strcmp(engineCurrentLevelName, D_00485798) != 0) {
+        strcpy(bossMeterName, "SuperOrc");
+        bossMeterCurrent = (int)hitPoints;
+    }
+}
+
 // The trigger puts the super orc on the boss meter and starts the boss music, one of four tracks.
 void SuperOrc::msg_trigger(int id)
 {
