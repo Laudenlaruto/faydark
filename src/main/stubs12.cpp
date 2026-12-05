@@ -89,6 +89,21 @@ int convertEnd(int v)
     return result;
 }
 
+// The header of a VAG sound file (Sony ADPCM); its numbers are big-endian.
+struct _vagHeader {
+    char magic[4];              // 0x00: "VAGp"
+    int version;                // 0x04
+    int reserved08;             // 0x08
+    int dataSize;               // 0x0C
+    int sampleRate;             // 0x10: Hz
+};
+
+// The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
+int getStockPitch(_vagHeader *vag)
+{
+    return (convertEnd(vag->sampleRate) << 12) / 48000;
+}
+
 class WaterSpout : public GameObject {
 public:
     char pad04C[0x58 - 0x4C];

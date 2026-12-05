@@ -4469,3 +4469,4 @@ msg_draw__10FrostShard                            src/main/frostshard.cpp
 msg_draw__12ShockOfFrost                          src/main/frostshard.cpp
 getRankDescription__17SkillShockOfFrostPUsi       src/main/skillshockoffrost.cpp
 jumpGateLoad__FPc src/main/jumpgateload.cpp
+getStockPitch__FP10_vagHeader                  src/main/stubs12.cpp

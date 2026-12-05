@@ -81,8 +81,9 @@ section, one bullet each, subject in bold first.
 - **GCC 2 vtable slots**: the byte offset of virtual number `i` (0-based) is `8 * (i + 1)`; a call through slot
   `s` is `lw v0,0x48(this); addiu v0,v0,s; lh a0,0(v0); lw v1,4(v0); jalr v1; addu a0,this,a0`. Skills keep their
   vptr at `this+0x60`.
-- **`div`/`divu` blocked**: retail has no zero-divisor check (`beqzl/break 7`); tools/eecc.py's `DEFAULT_CFLAGS`
-  does not pass `-mno-check-zero-division`, so functions with integer `/` or `%` do not match until it does.
+- **`div`/`divu`**: retail game code has no zero-divisor check (`beqzl/break 7`); the game is built with
+  `-mno-check-zero-division` (since 2026-10-24), so integer `/` and `%` match. Notes older than that which call a
+  function blocked by division are stale: retry it. The engine and the libraries keep the check (docs/decompiling.md).
 - **Store runs**: with N independent stores the emitted order is a fixed permutation of the source order (6 stores:
   emission = source [0,5,1,4,2,3]); when stuck, try the other orders of stores that share a register.
 - **Function-local statics / compiler-named data**: `extern int x asm("complainFrame.672");` links to the retail
