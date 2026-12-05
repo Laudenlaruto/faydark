@@ -4484,6 +4484,8 @@ soundFindDialog__FPc                           src/main/sounddialog.cpp
 soundFindGlobalDialog__FPc                     src/main/sounddialog.cpp
 soundStartDialogStream__Fiii                   src/main/sounddialog.cpp
 soundResetStream__Fi                           src/main/sounddialog.cpp
+soundPlaySequence__FP15AnimationHeaderP10GameObjectf src/main/sounddialog.cpp
+soundPlaySequence__FP15AnimationHeaderG6Point3f src/main/sounddialog.cpp
 soundFindDialog__Fi                            src/main/sounddialog.cpp
 soundGetDialogSize__Fi                         src/main/sounddialog.cpp
 soundStartDialogStream__FiPci                  src/main/sounddialog.cpp

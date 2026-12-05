@@ -1,7 +1,8 @@
 // Unit main/soundFlushCommandBuffer: the dialog sound table.
 #include "script.h"
 #include "resource.h"
-#include "item.h"
+#include "creature.h"
+#include "list.h"
 
 extern ResourceMap globalDialogDir;
 
@@ -146,6 +147,110 @@ void soundResetStream(int id)
     m.stream = id;
     sbuffin = m;
     sceSifCallRpc(gCd, 0x60, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+
+struct SequenceSlot {           // 0x4C bytes: an animation whose sounds are playing
+    char pad00[4];
+    char active;                // 0x04
+    char pad05;
+    short f06;
+    AnimationHeader *anim;      // 0x08
+    char pad0C[0x1C];
+    ListHead owner;             // 0x28
+    Point3 pos;                 // 0x2C
+    unsigned short id;          // 0x38
+    char fixed;                 // 0x3A: 1 when it follows no object
+    char paused;                // 0x3B
+    char f3C;
+    char pad3D[3];
+    float volume;               // 0x40
+    float near;                 // 0x44
+    float far;                  // 0x48
+};
+
+extern SequenceSlot sequence[];
+extern char soundGroupLimit[];
+extern unsigned short seqIdSpinner;
+
+// Starts the sounds of an animation, that follow an object. Returns the handle of the sequence.
+int soundPlaySequence(AnimationHeader *h, GameObject *obj, float volume)
+{
+    int i;
+    int free;
+    int count;
+    unsigned char type;
+    if (!h)
+        return -1;
+    type = h->f3C;
+    free = -1;
+    count = 0;
+    for (i = 0; i < 32; i++) {
+        if (!sequence[i].active) {
+            free = i;
+        } else if ((unsigned char)sequence[i].anim->f3C == type) {
+            count++;
+            if (type != 0 && count >= soundGroupLimit[type])
+                return -1;
+        }
+    }
+    if (free == -1)
+        return -1;
+    sequence[free].f06 = 0;
+    animAdd((AnimationState *)&sequence[free], h, 4);
+    if (obj) {
+        listDestroy(&sequence[free].owner);
+        listOnewayLink(&sequence[free].owner, (ListHead *)obj, obj);
+        sequence[free].pos = obj->pos;
+        sequence[free].fixed = 0;
+    } else {
+        sequence[free].fixed = 1;
+    }
+    sequence[free].paused = gameIsPaused();
+    sequence[free].id = seqIdSpinner;
+    seqIdSpinner = (seqIdSpinner + 1) & 0x7F;
+    sequence[free].f3C = 0;
+    sequence[free].volume = volume;
+    sequence[free].near = 360.0f;
+    sequence[free].far = 840.0f;
+    return free | (sequence[free].id << 8) | 0x8000;
+}
+
+// The same, for sounds that stay where a point is.
+int soundPlaySequence(AnimationHeader *h, Point3 at, float volume)
+{
+    int i;
+    int free;
+    int count;
+    unsigned char type;
+    if (!h)
+        return -1;
+    type = h->f3C;
+    free = -1;
+    count = 0;
+    for (i = 0; i < 32; i++) {
+        if (!sequence[i].active) {
+            free = i;
+        } else if ((unsigned char)sequence[i].anim->f3C == type) {
+            count++;
+            if (type != 0 && count >= soundGroupLimit[type])
+                return -1;
+        }
+    }
+    if (free == -1)
+        return -1;
+    sequence[free].f06 = 0;
+    animAdd((AnimationState *)&sequence[free], h, 4);
+    listDestroy(&sequence[free].owner);
+    sequence[free].pos = at;
+    sequence[free].fixed = 0;
+    sequence[free].paused = gameIsPaused();
+    sequence[free].id = seqIdSpinner;
+    seqIdSpinner = (seqIdSpinner + 1) & 0x7F;
+    sequence[free].f3C = 0;
+    sequence[free].volume = volume;
+    sequence[free].near = 360.0f;
+    sequence[free].far = 840.0f;
+    return free | (sequence[free].id << 8) | 0x8000;
 }
 
 // The entry at an index, when the table is long enough.
