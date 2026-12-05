@@ -16,6 +16,7 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int toState);
+    int turnToFace(int what, Point3 target);
 };
 
 // The monster classes below carry `padXXX` where their own fields (from 0x3C0, sizes from the clone() allocations) are
