@@ -13,6 +13,7 @@ public:
 
 class Nightmare : public Creature {
 public:
+    int f3C0;                   // 0x3C0: a ListNode * to the creature that is put back to state 0 when this one wanders off
     void msg_draw();
     void msg_run();
     void setState(int toState);

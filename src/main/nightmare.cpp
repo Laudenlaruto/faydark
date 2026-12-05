@@ -29,6 +29,42 @@ int Nightmare::turnToFace(int what, Point3 target)
     return diff;
 }
 
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animRemove(AnimationState *a, AnimationHeader *h, float f);
+void animGlobalSync(AnimationState *a);
+
+void Nightmare::setState(int newState)
+{
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        if (f3C0)
+            ((Creature *)((ListNode *)f3C0)->object)->setState(0);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 6);
+        break;
+    case 8:
+        newState = state;
+        break;
+    case 10:
+        vfnC0();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 6);
+        break;
+    }
+    if (newState != 1 && newState != 3)
+        animRemove(&animation, (AnimationHeader *)resources[8].anim, 0.5f);
+    state = newState;
+}
+
 void objectRemoveFromRunList(GameObject *o);
 
 void Nightmare::msg_run()
