@@ -173,6 +173,7 @@ public:
     void msg_collision(GameObject *other);
     void initType();
     void setState(int newState);
+    void msg_run();
 };
 
 class GnomeNavigator : public Creature {

@@ -75,7 +75,7 @@ partial  main/Mermaid                             4    1064
 partial main/SeaMonster                            7    2944
 todo  main/Innoruuk                              23   27672
 todo  main/Froglock                               8    6616
-todo  main/Gnome                                 11    5248
+wip   main/Gnome                               11    5248
 todo  main/Cyclops                               11    5760
 todo  main/Wraith                                10    5744
 todo  main/AntQueen                              23   14872
