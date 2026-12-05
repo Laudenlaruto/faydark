@@ -400,9 +400,15 @@ public:
 class Nightmare;
 class UndeadKnight : public Creature {
 public:
-    char pad3C0[0x460 - 0x3C0];
+    ListHead horse;             // 0x3C0: the Nightmare it rides (setHorse)
+    char pad3C4[4];
+    int hasWeapon;              // 0x3C8: draws attachment 0xB4 of its model
+    char pad3CC[0x458 - 0x3CC];
+    int hasShield;              // 0x458: draws attachment 0xC4
+    char pad45C[0x460 - 0x45C];
     void setHorse(Nightmare *horse);
     GameObject *clone();
+    void msg_draw();
 };
 class VampireLord : public Creature {
 public:
