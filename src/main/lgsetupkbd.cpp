@@ -1,0 +1,65 @@
+// Unit main/setup_kbd_device: the Logitech USB keyboard/mouse driver (C names, no mangling).
+extern "C" {
+
+struct LgDevHdr {
+    int w0;
+    short id;
+    short p6;
+    int w8;
+    int wC;
+};
+struct LgKbdSlot {
+    LgDevHdr h;
+    int f10;
+    char p14[8];
+    int f1C;
+    short f20;
+    short f22;
+    short f24;
+    short f26;
+    char p28[0xB8];
+    char bufE0[0x20];
+    int f100;
+    char buf104[8];
+    char p10C[4];
+};
+struct LgKbdTable {
+    char p0[0x40];
+    int count;
+    char p44[0x20];
+    int f64;
+    char p68[0x20];
+    LgKbdSlot ent[1];
+};
+extern LgKbdTable GLibData;
+void *memset(void *, int, unsigned int);
+
+int setup_kbd_device(LgDevHdr *dev)
+{
+    int i;
+    LgKbdSlot *e;
+    for (i = 0; i < GLibData.count; i++) {
+        if (GLibData.ent[i].h.id == dev->id)
+            return 1;
+    }
+    for (i = 0; i < GLibData.count; i++) {
+        if (GLibData.ent[i].h.id == -1)
+            break;
+    }
+    if (i < GLibData.count) {
+        e = &GLibData.ent[i];
+        e->h = *dev;
+        e->f100 = 0;
+        memset(e->buf104, 0, 8);
+        e->f26 = 0;
+        e->f24 = 0;
+        memset(e->bufE0, 0, 0x20);
+        e->f10 = 0;
+        e->f1C = 1;
+        GLibData.f64 = 1;
+        return 0;
+    }
+    return 1;
+}
+
+}
