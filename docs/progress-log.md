@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-05 (unattended run): upstream rows, boss-meter functions
+- Matched from the upstream candidates: SpawnMummy::msg_run, UndeadKnight::msg_draw / msg_hurt / msg_trigger,
+  FemaleDarkElf::msg_draw, amxRegisterNatives, amx_Init, SkillColdArrow::cast, SkillBlindingLight::cast, setup_kbd_device,
+  the sounddialog and VIKeyboard functions, kill and the sce file/rpc wrappers, Innoruuk::msg_trigger / msg_hurt,
+  Minion::msg_hurt / msg_trigger / msg_draw, Arenabeast::msg_hurt / msg_trigger, MummyKing::msg_hurt / msg_draw,
+  VampireLord::msg_hurt, SuperOrc::msg_hurt, Skeleton / Goblin / Orc::msg_alert, MCA_ClearInfo, MCA_Busy. 4532 functions.
+- The boss "volatile null load" in the upstream msg_trigger / msg_draw rows is a decompiler artefact: drop it.
+- Adding a `int attachment` field to MummyKing in creature.h changed the code of Player::msg_hurt (fragile); a raw
+  offset read in mummyking.cpp avoids it.
+- Declaring a new virtual in a class can move its `__tf` / destructor to the new file (re-point the decompiled.txt entry).
+- Not done: handleShieldHit (the Spell classes of skill.h and creature.h conflict); it could not be logged in
+  config/upstream-tried.txt because that edit was denied. sceResetttyinit stays NONMATCHING (needs -G0).
+- A scratch file src/main/skeltmp.cpp (a copy of Skeleton::msg_alert, not in the build) is left untracked: rm was denied.
+
 ## 2026-12-05 (maintenance): stale objects, shared-header notes, division notes
 - A clean build was missing 15 listed functions the scheduled builds kept linking from old objects: tools/eecc.py
   now replaces a file's objects on each compile and fails when a listed function is not compiled from its file.
