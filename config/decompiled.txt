@@ -4484,3 +4484,6 @@ soundFindDialog__FPc                           src/main/sounddialog.cpp
 soundFindGlobalDialog__FPc                     src/main/sounddialog.cpp
 soundFindDialog__Fi                            src/main/sounddialog.cpp
 soundGetDialogSize__Fi                         src/main/sounddialog.cpp
+soundStartDialogStream__FiPci                  src/main/sounddialog.cpp
+soundStartDialogStreamRandom__FiPci            src/main/sounddialog.cpp
+soundStartGlobalDialogStreamRandom__FiPci      src/main/sounddialog.cpp

@@ -121,3 +121,36 @@ tail:
         result = *(int *)(i + 0x90) - *(int *)(i + 0x40);
     return result;
 }
+
+struct dialogDir;
+char *soundGetDialogFilename();
+void startDlgRandom(dialogDir *dir, char *file, int stream, char *name, int volume);
+void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
+extern char D_00474630[];       // the file of the global dialogs
+
+// Starts the voice of a dialog line, when it has any data.
+void soundStartDialogStream(int stream, char *name, int volume)
+{
+    DialogDirEntry *d = soundFindDialog(name);
+    if (d && *(int *)((char *)d + 0x90) != *(int *)((char *)d + 0x40))
+        soundStartStream(stream, soundGetDialogFilename(), volume, *(int *)((char *)d + 0x40),
+                         *(int *)((char *)d + 0x90) - *(int *)((char *)d + 0x40), *(int *)((char *)d + 0x44),
+                         *(short *)((char *)d + 0x48), *(int *)((char *)d + 0x4C));
+}
+
+void soundStartDialogStreamRandom(int stream, char *name, int volume)
+{
+    dialogDir *dir = (dialogDir *)soundGetDialogDir();
+    if (dir)
+        startDlgRandom(dir, soundGetDialogFilename(), stream, name, volume);
+}
+
+void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
+{
+    dialogDir *dir = (dialogDir *)globalDialogDir.get();
+    if (dir) {
+        char *file = D_00474630;
+        if (file)
+            startDlgRandom(dir, file, stream, name, volume);
+    }
+}
