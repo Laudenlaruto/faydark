@@ -1339,6 +1339,7 @@ lseek                                         src/lib/newlib/sceresetttyinit.c
 isatty                                        src/lib/newlib/sceresetttyinit.c
 fstat                                         src/lib/newlib/sceresetttyinit.c
 getpid                                        src/lib/newlib/sceresetttyinit.c
+kill                                          src/lib/newlib/sceresetttyinit.c
 eh_threads_initialize                         src/runtime/default_terminate.c
 __get_eh_table_version                        src/runtime/default_terminate.c
 __get_eh_table_language                       src/runtime/default_terminate.c

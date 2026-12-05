@@ -31,3 +31,12 @@ int fstat(int fd, struct stat *st)
 }
 
 int getpid(void) { return 1; }
+
+extern void Exit(int code);
+
+int kill(int sig, int code)
+{
+    if (sig == 1)
+        Exit(code);
+    return 0;
+}

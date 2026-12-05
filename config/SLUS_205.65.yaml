@@ -1639,7 +1639,7 @@ segments:
       - [0x1D57C8, cpp, decomp/sceresetttyinit_956]  # decompiled, see config/decompiled.txt
       - [0x1D57E0, asm, main/sbrk]  # 1 funcs
       - [0x1D5890, cpp, decomp/sceresetttyinit_957]  # decompiled, see config/decompiled.txt
-      - [0x1D58B8, asm, main/kill]  # 3 funcs
+      - [0x1D58E0, asm, main/stat]  # 2 funcs
       - [0x1D5930, asm, main/sceSDC]  # 2 funcs
       - [0x1D5A58, cpp, decomp/scesdc_958]  # decompiled, see config/decompiled.txt
       - [0x1D5A70, asm, main/sceIDC]  # 2 funcs
