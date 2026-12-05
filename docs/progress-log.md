@@ -11,6 +11,13 @@ Newest first. One entry per working session / scheduled run.
 - Lesson: in monsters.h a pointer field typed `ListNode *` moved `Creature::msg_poke` by 8 bytes; an `int f3C0` did not.
 - NONMATCHING drafts: `lgMouseOpen` (52/71), `lgKbMPrepareForRebootIOP` (50/88), `lgKbMInit` (76/98),
   `Mermaid::Mermaid` (65/71, only $f1/$f2 swapped for 1.2f/1.0f whatever the store order).
+- Later in the run: matched `init_ee_timer`, `gsm_norm`, `PowerOffThread`/`Bounce`/`PowerOffHandler`/`UnpreparePowerOff`,
+  `SkillLifeTap` (unit done), `SkillMinorHealing::cast`, `SkillRepulseUndead::initRamps`, `SkillRiposte::cast`.
+  Drafts: `SeaMonster::SeaMonster` (127/133), `PreparePowerOff` (26/35, ThreadParam store schedule),
+  `SkillFrostStorm::initRamps` (18/45), `SkillRiposte::initRamps` (15/21).
+- Lesson: `f10 = (f0E = 1);` style chained stores reproduce the shared-register `sh` schedule in `initRamps`; the permuter
+  finds these quickly. The sceThreadParam struct is 0x30 bytes (extra fields matter for the frame size).
+- Lesson: `unit.py` does not see suffixed symbols (`PowerOffThread__FPv_002CC128`), so the unit stays `wip`.
 - Skipped: `lgKbdRead`, `lgKbdTranslate`, `lgMouseRead` (large), `DIntr`/`EIntr` (handwritten asm).
 - Still blocked: NPC / MummyKing / Vehicle upstream rows, `worldClipCubeToFrustumOnce` (dummy local), GameObject clone
   functions (Creature copy schedule), `VIMatrix33::operator*`, `VIString::operator=`.

@@ -4434,3 +4434,4 @@ initRamps__12SkillLifeTap                        src/main/skilllifetap.cpp
 cast__12SkillLifeTapiP8CreatureG6Point3s         src/main/skilllifetap.cpp
 cast__17SkillMinorHealingiP8CreatureG6Point3s    src/main/skillminorhealing.cpp
 initRamps__18SkillRepulseUndead                  src/main/skillrepulseundead.cpp
+cast__12SkillRiposteiP8CreatureG6Point3s          src/main/skillriposte.cpp
