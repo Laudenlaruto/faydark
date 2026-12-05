@@ -71,7 +71,7 @@ wip   main/Soul                                12    8520
 partial main/Ulthork                              6    4760
 partial main/Ghoul                                6    5048
 todo  main/Nightmare                              5    1472
-todo  main/Mermaid                                4    1064
+partial  main/Mermaid                             4    1064
 todo  main/SeaMonster                             7    2944
 todo  main/Innoruuk                              23   27672
 todo  main/Froglock                               8    6616
