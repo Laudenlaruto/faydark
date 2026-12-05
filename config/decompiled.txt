@@ -4492,3 +4492,5 @@ soundContinueStream__Fi                        src/main/sounddialog.cpp
 soundAllFlags__Fi                              src/main/sounddialog.cpp
 soundReallyAllFlags__Fi                        src/main/sounddialog.cpp
 soundGetStreamAmountPlayed__Fi                 src/main/sounddialog.cpp
+soundPan2D__FiP6Point3f                        src/main/sounddialog.cpp
+clearEffectMemory__Fii                         src/main/sounddialog.cpp

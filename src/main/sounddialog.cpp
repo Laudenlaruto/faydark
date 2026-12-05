@@ -1,6 +1,7 @@
 // Unit main/soundFlushCommandBuffer: the dialog sound table.
 #include "script.h"
 #include "resource.h"
+#include "item.h"
 
 extern ResourceMap globalDialogDir;
 
@@ -239,4 +240,44 @@ int soundGetStreamAmountPlayed(int n)
     char *mid = gCd;
     sceSifCallRpc(mid, 0x50, 0, last, 0, first, 0x40, 0, 0);
     return first[n].played;
+}
+
+void pan(Point3 at, float near, float far, float *left, float *right);
+void soundChangeVolume(int sound, float left, float right);
+
+// Sets the volume of a sound from where it is on the screen.
+void soundPan2D(int sound, Point3 *at, float scale)
+{
+    float vol[8];
+    Point3 c;
+    if (sound != -1) {
+        c = *at;
+        pan(c, scale * 360.0f, scale * 840.0f, &vol[0], &vol[1]);
+        soundChangeVolume(sound, vol[0], vol[1]);
+    }
+}
+
+struct SoundChannel {
+    char pad00[0x24];
+    int priority;               // 0x24
+};
+
+struct SoundEntry {             // 0x10 bytes
+    int a;
+    SoundChannel *channel;
+    int b;
+    int c;
+};
+
+extern int nmSounds;
+extern SoundEntry soundList[];
+
+// Gives the sounds of a range the highest priority, so that they are dropped first.
+void clearEffectMemory(int lo, int hi)
+{
+    for (int i = 0; i < nmSounds; i++) {
+        SoundChannel *c = soundList[i].channel;
+        if (c->priority <= hi && soundList[i].b >= lo)
+            c->priority = 0x5000;
+    }
 }
