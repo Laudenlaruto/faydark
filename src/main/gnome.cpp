@@ -48,6 +48,58 @@ Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos,
 }
 #endif
 
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+void Gnome::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x78);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[7 + eRand() % 3].anim, 0.1f, 0.1f, 8);
+        f100 = (GameObject *)(eRand() % 0xF);
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 6);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+
 // Picks its chunk set: one of several bits by its type.
 void Gnome::initType()
 {
