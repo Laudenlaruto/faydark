@@ -1724,7 +1724,7 @@ segments:
       - [0x1E4AC0, asm, main/sceSifMUnBindRpc]  # 2 funcs
       - [0x1E4E48, asm, main/CallRpc]  # 35 funcs
       - [0x1E6000, cpp, decomp/CallRpc_995]  # decompiled, see config/decompiled.txt
-      - [0x1E6020, asm, main/WaitInterfaceStarted]  # 8 funcs
+      - [0x1E6040, asm, main/GetInterfaceID]  # 7 funcs
       - [0x1E63D0, cpp, decomp/lgkbdopen_996]  # decompiled, see config/decompiled.txt
       - [0x1E64F0, asm, main/lgKbdRead]  # 2 funcs
       - [0x1E6918, cpp, decomp/lgkbdopen_997]  # decompiled, see config/decompiled.txt
