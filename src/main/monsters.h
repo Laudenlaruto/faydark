@@ -309,6 +309,7 @@ public:
     void msg_draw();
     void initMiniboss();
     const char *getMinibossName();
+    void dropItem(int which);
     GameObject *clone();
     int msg_load(char *buf);
 };
