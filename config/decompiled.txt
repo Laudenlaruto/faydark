@@ -411,6 +411,7 @@ getRankDescription__15SkillShieldBashPUsi     src/main/skilllevels.cpp
 msg_draw__7Mermaid                            src/main/mermaid.cpp
 setState__7Mermaidi                           src/main/mermaid.cpp
 msg_run__7Mermaid                             src/main/mermaid.cpp
+msg_run__9Nightmare                           src/main/nightmare.cpp
 msg_draw__9Nightmare                          src/main/nightmare.cpp
 msg_draw__10SeaMonster                        src/main/seamonster.cpp
 getMinibossName__10SeaMonster                 src/main/seamonster.cpp
