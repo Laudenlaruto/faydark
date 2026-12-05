@@ -8,7 +8,9 @@ Newest first. One entry per working session / scheduled run.
   `GnomeNavigator::setState`, `Cyclops::dropItem`, `Cyclops::setState`. Overall 4448 functions.
 - Also `MC_GetNetGameInfo` (the upstream loop form `for (;;) { p += 0xE; if (i == 0) break; i++; ... }` with the base
   held in a local fixed the lui/register mismatch) and `SkillShockOfFrost::cast` (new src/main/skillshockoffrost.cpp);
-  overall 4465. Not fixed: `GnomeNavigator::msg_run` (the `||` form gives retail's frame but an extra saved s1),
+  overall 4465, then `FrostShard::msg_draw` and `ShockOfFrost::msg_draw` (new src/main/frostshard.cpp), overall 4467.
+  Not fixed: `SkillShockOfFrost::initRamps` (right values, register allocation differs; upstream hides it with volatile),
+  `FemaleDarkElf::msg_draw` (needs new members, risks `msg_poke`), `GnomeNavigator::msg_run` (the `||` form gives retail's frame but an extra saved s1),
   `jumpGateLoad` (inline memcpy), `worldClipCubeToFrustumOnce` (needs a dummy local).
 - Later in the run (upstream rows and small functions, overall 4463 before those two): `SkillDarkness::cast`, `Cthulu::msg_moveCollision`,
   `FireArrowProjectile::msg_run`, `strcpy(unsigned short *, char const *)`, `GameObject::msg_collisionWorld`,
