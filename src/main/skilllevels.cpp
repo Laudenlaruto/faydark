@@ -884,3 +884,23 @@ SkillShockOfFrost::SkillShockOfFrost() : Skill(30)
     f04 = 0;
     f08 = 0;
 }
+
+struct RampObject { char pad[0xC]; unsigned int flags; };
+struct RampNode { char pad[0xC]; RampObject *object; };
+
+// The value of a ramp for a player-flagged object, otherwise the creature's.
+int Skill::evaluateRampAtRank(int index, int rank, GameObject *who)
+{
+    if (who && (((RampObject *)who)->flags & 0x40))
+        return getRankValue(index, rank);
+    return vfn11(index, rank);
+}
+
+// The same, judged by the first object of a list.
+int Skill::evaluateRampAtRank(int index, int rank, ListHead *who)
+{
+    RampNode *n = *(RampNode **)who;
+    if (n && (n->object->flags & 0x40))
+        return getRankValue(index, rank);
+    return vfn11(index, rank);
+}

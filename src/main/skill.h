@@ -9,6 +9,8 @@ void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float 
               float g, float h);
 
 class Creature;
+class GameObject;
+struct ListHead;
 struct Point3;
 
 class Spell {
@@ -78,11 +80,13 @@ public:
     virtual void getRange(float scale, int index, int rank, int flag, int *lo, int *hi);  // vtable slot 0x48
     virtual void vfn9();
     virtual int getRankValue(int index, int rank);      // vtable slot 0x58
-    virtual void vfn11();
+    virtual int vfn11(int index, int rank);             // vtable slot 0x60: the value for a creature
     virtual void vfn12();
     virtual void vfn13();
     virtual int getRank(int level, int flag);           // vtable slot 0x78
     virtual float getBaseValue(int level, int n);       // vtable slot 0x80
+    int evaluateRampAtRank(int index, int rank, GameObject *who);
+    int evaluateRampAtRank(int index, int rank, ListHead *who);
 };
 
 class SkillDiseaseWeapons : public Skill { public: SkillDiseaseWeapons(); void initRamps(); };

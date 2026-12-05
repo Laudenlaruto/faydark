@@ -4454,3 +4454,5 @@ setState__5Gnomei                                 src/main/gnome.cpp
 setState__14GnomeNavigatori                       src/main/gnome.cpp
 dropItem__7Cyclopsi                               src/main/cyclops.cpp
 setState__7Cyclopsi                               src/main/cyclops.cpp
+evaluateRampAtRank__5SkilliiP10GameObject         src/main/skilllevels.cpp
+evaluateRampAtRank__5SkilliiP8ListHead            src/main/skilllevels.cpp
