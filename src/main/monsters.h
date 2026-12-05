@@ -397,6 +397,7 @@ public:
 
 class Natasla : public Creature {
 public:
+    Natasla(Point3, short, char **);
     void msg_run();
     void setState(int newState);
 };
