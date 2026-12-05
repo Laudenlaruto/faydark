@@ -422,6 +422,7 @@ msg_draw__5Ghoul                              src/main/monsterdraw.cpp
 msg_draw__10BlackWidow                        src/main/monsterdraw.cpp
 msg_draw__7Vampire                            src/main/monsterdraw.cpp
 msg_draw__6Cthulu                             src/main/monsterdraw.cpp
+msg_moveCollision__6CthuluPP10GameObject      src/main/cthulu.cpp
 amxNetworkMode__FP5__amxPi                    src/main/stubs.cpp
 amxPlayersAlive__FP5__amxPi                   src/main/stubs.cpp
 amxPrintVal__FP5__amxPi                       src/main/stubs.cpp

@@ -260,6 +260,7 @@ public:
 class Cthulu : public Creature {
 public:
     void msg_draw();
+    void msg_moveCollision(GameObject **);
 };
 
 class SeaMonster : public Creature {
