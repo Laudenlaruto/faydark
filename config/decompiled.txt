@@ -4484,6 +4484,7 @@ soundFindDialog__FPc                           src/main/sounddialog.cpp
 soundFindGlobalDialog__FPc                     src/main/sounddialog.cpp
 soundStartDialogStream__Fiii                   src/main/sounddialog.cpp
 soundResetStream__Fi                           src/main/sounddialog.cpp
+CombineDeadkey__10VIKeyboardUc                 src/main/vikeyboard.cpp
 __10VIKeyboard                                 src/main/vikeyboard.cpp
 TranslateEvent__10VIKeyboardP11_lgKbdEvent     src/main/vikeyboard.cpp
 QueueKeyEvent__10VIKeyboardP12VIConsoleKey     src/main/vikeyboard.cpp
