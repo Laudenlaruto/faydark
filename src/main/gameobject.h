@@ -790,7 +790,8 @@ class NPC : public Creature {   // only what objectFindAnimation uses
 public:
     char lumpName[1];           // 0x3C0
     char pad3C1[0x478 - 0x3C1]; // the rest of the class is not laid out yet (clone() allocates 0x478)
-    GameObject *clone();
+    GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
+    int msg_save(char *buf);
 };
 
 class ParticleMorphEffect : public GameObject {

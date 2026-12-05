@@ -431,12 +431,19 @@ section, one bullet each, subject in bold first.
 - **Named tables**: use the names of config/symbol_addrs.txt (`goblinWeaponResourceMap`, `skeletonResMap`); `D_xxxx` names
   are undefined references in match.py.
 - **By-value Point3 parameters** are passed by invisible reference: no extra Point3 local.
-- **Header fragility**: declaring members on MummyKing, NPC or Mummy (classes whose typeid/vtable creature.cpp or
-  gameobject.cpp touches) shifts the image ("msg_poke is 8 bytes longer"); keep such bodies as comment notes. Orc::
-  leaveCommander hit the same failure when declared last in the class, and built fine once declared next to
-  `deleteCommander` and the static `m_commanderList` (a stale build may have fooled the first diagnosis): if one member
-  breaks the image, try another position and a full `configure.py --split` before giving up. A new virtual override
-  (Goblin::msg_moveCollision, SuperOrc::msg_draw) failed the image in every position tried.
+- **Header fragility** (a declaration that "breaks the image"): two causes, both fixable, so never keep a matching
+  body as a comment for this reason.
+  1. *The class's key function moved.* Its vtable, `_$_X` and `__tfX` are emitted with its first non-inline virtual
+     function declared in the class. Declare new members after the one that came first (`clone()` for most monsters
+     and spells, defined in gameobject.cpp). A class with no virtual at all (`class Innoruuk : public Creature {}`)
+     gets its `__tfX` in every file that uses `typeid` of it; its first virtual decides the one file from then on:
+     move its `__tfX` entry in config/decompiled.txt there. The build names the entry that lost its object.
+  2. *A function elsewhere was matched by luck* (CSE hashes symbols by the address of their name, so new names in a
+     shared header change it): the build names the function that changed size ("X sits at ... instead of ..."; the
+     function before it is the one that changed). Confirm with `tools/fragile.py <its file> <name>` and move it to
+     the end of src/main/isolated.cpp.
+  NPC::msg_save, MummyKing::bSpawnSnake and Innoruuk::msg_draw were kept as notes for this; they all matched once
+  declared (2026-12-05), Innoruuk after moving `strticmp` (prop.cpp, matched by luck) to isolated.cpp.
 - **Compare chains**: retail's `kind == 0`, `kind == 1`, ... branches match separate `if / else if`; `||` merges into
   `sltiu` and `switch` makes a jump table.
 - **Distance squared** matches through `Point3 *a = &pos; Point3 *b = &o->pos;` and then `a->x - b->x`.

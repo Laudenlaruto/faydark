@@ -1,11 +1,11 @@
 // Unit main/Innoruuk.
 #include "innoruuk.h"
 
-#if 0
-// Matches (tools/match.py OK) once Innoruuk is declared with its fields (f3C0 at 0x3C0, `short glow[3]` at 0x490) in
-// monsters.h, but those new names in a shared header shift Creature::msg_poke (+8 bytes, matched by luck) and equipMenu /
-// shopFrame; waits until those are isolated. Needs modelSetRelightAttachment(Point3), modelDrawAttachment and
-// modelResetOptionalParams declared.
+void modelSetRelightAttachment(Point3 pos);
+void modelDrawAttachment(_modelHeader *model, _texture *tex, int flags, _modelHeader *parent, _drawRecord *rec,
+                         unsigned long mask, int a, int b);
+void modelResetOptionalParams();
+
 // Draws it; while f3C0 is set its second model goes on it, relit with its own ambient offset.
 void Innoruuk::msg_draw()
 {
@@ -19,7 +19,6 @@ void Innoruuk::msg_draw()
         modelResetOptionalParams();
     }
 }
-#endif
 
 // Whether the shock already went through `o`.
 int HateProjectile::alreadyChained(GameObject *o)

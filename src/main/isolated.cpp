@@ -1286,3 +1286,18 @@ void objectAddToGrid(GameObject *o)
     }
     listOnewayLink((ListHead *)head, (ListHead *)&obj->gridNode, o);
 }
+
+// --- strticmp (main/Prop): its loop shape changed with every new name in creature.h
+#define tolower(c) ({ __typeof__(c) __x = (c); isupper(__x) ? (__x - 'A' + 'a') : __x; })
+
+// Case-insensitive match of `b` against the start of `a` (stops at the end of b): 0 when equal so far, 1 otherwise.
+int strticmp(const char *a, const char *b)
+{
+    while (*b) {
+        int c = *a++;
+        int d = *b++;
+        if (tolower(c) != tolower(d))
+            return 1;
+    }
+    return 0;
+}

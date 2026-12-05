@@ -367,7 +367,13 @@ public:
     int msg_load(char *buf);
     int msg_save(char *buf);
 };
-class Innoruuk : public Creature {};
+class Innoruuk : public Creature {
+public:
+    int f3C0;                   // 0x3C0: while set, its second model is drawn on it
+    char pad3C4[0x490 - 0x3C4];
+    short glow[3];              // 0x490: ambient light offset for that model
+    void msg_draw();
+};
 class Minion : public Creature {};
 class SuperOrc : public Creature {
 public:
@@ -375,7 +381,10 @@ public:
     GameObject *clone();
     void msg_trigger(int id);
 };
-class MummyKing : public Creature {};
+class MummyKing : public Creature {
+public:
+    int bSpawnSnake();
+};
 class SpiderQueen : public Creature {
 public:
     char pad3C0[0x3C4 - 0x3C0];

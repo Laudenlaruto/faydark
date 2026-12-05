@@ -50,17 +50,7 @@ void Gold::msg_run()
     }
 }
 
-// Case-insensitive match of `b` against the start of `a` (stops at the end of b): 0 when equal so far, 1 otherwise.
-int strticmp(const char *a, const char *b)
-{
-    while (*b) {
-        int c = *a++;
-        int d = *b++;
-        if (tolower(c) != tolower(d))
-            return 1;
-    }
-    return 0;
-}
+// strticmp is in isolated.cpp: its loop layout depends on the headers (tools/fragile.py: matched by luck).
 
 // Scene lumps that are never saved (always reloaded from the lump): matched case-insensitively against this list.
 int neverSaveAlwaysLoadFromLump(char *name)

@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-05 (maintenance): stale objects, shared-header notes, division notes
+- A clean build was missing 15 listed functions the scheduled builds kept linking from old objects: tools/eecc.py
+  now replaces a file's objects on each compile and fails when a listed function is not compiled from its file.
+  Restored ShockProjectile::alreadyChained (lost in a file rewrite) and gameLineAdd(Line *) (fenced by mistake);
+  repointed the _$_ / __tf entries whose key function moved (docs/decompiling.md).
+- Matched: jumpGateLoad (own file, memcpy declared with an int size so the copy stays a call), getStockPitch,
+  NPC::msg_save, MummyKing::bSpawnSnake, Innoruuk::msg_draw; strticmp moved to isolated.cpp (matched by luck).
+  4473 functions.
+- The "shared header" and "needs -mno-check-zero-division" notes were stale: see docs/matching-notes.md.
+- config/upstream-tried.txt: upstream rows already tried; the manifest ranks them last.
+
 ## 2026-12-05 (07:30-09:30 run): Mummy, Natasla, SeaMonster, Gnome, Cyclops
 - Matched: `Mummy::msg_save`, `Mummy::msg_load`, `Mummy::dropWeapon`, `Mummy::runSpells`, `Natasla::Natasla` and
   `Natasla::msg_draw` (unit Natasla done), `SeaMonster::setState`, `SeaMonster::msg_run`, `Gnome::setState`,
