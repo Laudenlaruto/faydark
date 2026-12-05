@@ -789,6 +789,8 @@ pushPause__Fv                                 src/main/stubs15.cpp
 msg_draw__7Cyclops                            src/main/monsterdraw.cpp
 msg_draw__10Arenabeast                        src/main/monsterdraw.cpp
 msg_hurt__10ArenabeastfP10GameObjecti         src/main/arenabeast.cpp
+msg_trigger__10Arenabeasti                    src/main/arenabeast.cpp
+msg_trigger__6Minioni                         src/main/minion.cpp
 msg_hurt__12UndeadKnightfP10GameObjecti       src/main/undeadknight.cpp
 msg_trigger__12UndeadKnighti                  src/main/undeadknight.cpp
 msg_draw__11SmallSpider                       src/main/monsterdraw.cpp

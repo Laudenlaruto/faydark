@@ -1002,14 +1002,13 @@ segments:
       - [0x133230, cpp, decomp/stubs4_609]  # decompiled, see config/decompiled.txt
       - [0x133238, asm, main/Rondo]  # 2 funcs
       - [0x1332A0, cpp, decomp/natasla_610]  # decompiled, see config/decompiled.txt
-      - [0x133878, asm, main/Minion]  # 5 funcs
-      - [0x1353B0, cpp, decomp/minion_611]  # decompiled, see config/decompiled.txt
+      - [0x133878, asm, main/Minion]  # 4 funcs
+      - [0x135338, cpp, decomp/minion_611]  # decompiled, see config/decompiled.txt
       - [0x135420, asm, main/Minion_2]  # 1 funcs
       - [0x135478, asm, main/Arenabeast]  # 3 funcs
       - [0x136950, cpp, decomp/monsterdraw_612]  # decompiled, see config/decompiled.txt
-      - [0x136998, asm, main/Arenabeast_2]  # 1 funcs
-      - [0x136A08, cpp, decomp/arenabeast_613]  # decompiled, see config/decompiled.txt
-      - [0x136A70, asm, main/Arenabeast_3]  # 1 funcs
+      - [0x136998, cpp, decomp/arenabeast_613]  # decompiled, see config/decompiled.txt
+      - [0x136A70, asm, main/Arenabeast_2]  # 1 funcs
       - [0x136B68, asm, main/Mummy]  # 5 funcs
       - [0x1398A0, cpp, decomp/mummy_614]  # decompiled, see config/decompiled.txt
       - [0x139A88, asm, main/MummyKing]  # 5 funcs
@@ -2111,7 +2110,7 @@ segments:
       - [0x214DE8, cpp, decomp/autoprop_1291]  # decompiled, see config/decompiled.txt
       - [0x214DF0, asm, main/AutoChest]  # 32 funcs
       - [0x215B68, cpp, decomp/minion_1292]  # decompiled, see config/decompiled.txt
-      - [0x215BB8, asm, main/Arenabeast_4]  # 10 funcs
+      - [0x215BB8, asm, main/Arenabeast_3]  # 10 funcs
       - [0x216040, cpp, decomp/mummyking_1293]  # decompiled, see config/decompiled.txt
       - [0x216090, asm, main/UndeadKnight_2]  # 1 funcs
       - [0x216108, cpp, decomp/gameobject_1294]  # decompiled, see config/decompiled.txt

@@ -348,6 +348,7 @@ class Arenabeast : public Creature {
 public:
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
+    void msg_trigger(int id);
 };
 class CloudGiant : public Creature {
 public:
@@ -383,6 +384,7 @@ public:
 class Minion : public Creature {
 public:
     void msg_hurt(float damage, GameObject *from, int kind);
+    void msg_trigger(int id);
 };
 class SuperOrc : public Creature {
 public:
