@@ -154,3 +154,89 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
             startDlgRandom(dir, file, stream, name, volume);
     }
 }
+
+struct StreamPart {             // 0x30 bytes
+    char pad00[0x2C];
+    int flags;                  // 0x2C
+};
+
+struct StreamSlot {             // 0x1C4 bytes
+    char pad00[0x14];
+    int active;                 // 0x14
+    char pad18[8];
+    int mask;                   // 0x20
+    int f24;
+    char pad28[0x40 - 0x28];
+    StreamPart part[7];         // 0x40
+    char pad190[0x1C0 - 0x40 - 7 * 0x30];
+    int count;                  // 0x1C0
+};
+
+extern StreamSlot stream[];
+extern "C" void *memset(void *, int, unsigned int);
+
+void soundClearStreamQue(int n)
+{
+    StreamSlot *s = &stream[n];
+    int i = 0;
+    if (s->count > 0) {
+        StreamPart *q = s->part;
+        do {
+            StreamPart *arg = q;
+            q++;
+            memset(arg, 0, 0x30);
+            i++;
+        } while (i < s->count);
+    }
+    s->f24 = s->count = 0;
+}
+
+// Clears the first flag 8 of the parts of a stream.
+void soundContinueStream(int n)
+{
+    StreamSlot *s = &stream[n];
+    for (int i = 0; i < s->count; i++) {
+        if (s->part[i].flags & 8) {
+            s->part[i].flags &= ~8;
+            return;
+        }
+    }
+}
+
+int soundAllFlags(int n)
+{
+    int m = 0;
+    if (stream[n].active)
+        m = stream[n].mask;
+    for (int j = 0; j < stream[n].count; j++)
+        m |= stream[n].part[j].flags;
+    return m;
+}
+
+int soundReallyAllFlags(int n)
+{
+    int m = stream[n].mask;
+    for (int j = 0; j < stream[n].count; j++)
+        m |= stream[n].part[j].flags;
+    return m;
+}
+
+struct StreamPlayed {           // the reply of the IOP, 0x10 bytes per stream
+    int a, b, c, played;
+};
+extern char gCd[];
+extern StreamPlayed sbuff_007DD840[];
+extern char sbuffin[];
+extern "C" int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *receive, int rsize, void *func, void *data);
+
+// How much of a stream the IOP has played so far.
+int soundGetStreamAmountPlayed(int n)
+{
+    if (!*(char *)&stream[n])
+        return 0;
+    StreamPlayed *first = sbuff_007DD840;
+    char *last = sbuffin;
+    char *mid = gCd;
+    sceSifCallRpc(mid, 0x50, 0, last, 0, first, 0x40, 0, 0);
+    return first[n].played;
+}

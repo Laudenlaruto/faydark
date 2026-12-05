@@ -4487,3 +4487,8 @@ soundGetDialogSize__Fi                         src/main/sounddialog.cpp
 soundStartDialogStream__FiPci                  src/main/sounddialog.cpp
 soundStartDialogStreamRandom__FiPci            src/main/sounddialog.cpp
 soundStartGlobalDialogStreamRandom__FiPci      src/main/sounddialog.cpp
+soundClearStreamQue__Fi                        src/main/sounddialog.cpp
+soundContinueStream__Fi                        src/main/sounddialog.cpp
+soundAllFlags__Fi                              src/main/sounddialog.cpp
+soundReallyAllFlags__Fi                        src/main/sounddialog.cpp
+soundGetStreamAmountPlayed__Fi                 src/main/sounddialog.cpp
