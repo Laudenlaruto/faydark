@@ -20,8 +20,10 @@ extern char gameStateData[];
 struct __amx;
 typedef __amx AMX;
 void amxRegisterNatives(__amx *amx);
+extern char nativeList[];               // the script natives: { name, function } pairs, main data
 extern "C" {
 void amx_Init(AMX *amx, void *hdr);
+int amx_Register(AMX *amx, void *list, int count);
 int amx_FindPublic(AMX *amx, char *name, int *index);
 int amx_Exec(AMX *amx, int *retval, int index, int numparams, int param);
 }

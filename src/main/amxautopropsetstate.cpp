@@ -488,3 +488,9 @@ int amxCallScript(__amx *amx, int *params)
     amx_GetString(buf, addr);
     return scriptStart(buf);
 }
+
+// Registers every native of the table with the script (-1: the table is zero-terminated).
+void amxRegisterNatives(__amx *amx)
+{
+    amx_Register(amx, nativeList, -1);
+}
