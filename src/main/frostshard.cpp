@@ -31,3 +31,30 @@ void FrostShard::msg_draw()
     modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
     lightResetOptionalParams();
 }
+
+void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
+
+class ShockOfFrost : public GameObject {
+public:
+    char pad4C[0x98 - 0x4C];
+    short tilt;                 // 0x98
+    void msg_draw();
+};
+
+// The same shard model, at full size.
+void ShockOfFrost::msg_draw()
+{
+    Matrix34 m;
+    matMakeTransYaw(&m, pos, heading - 0x7FFF);
+    matRot(&m, 0, tilt);
+    short color[4];
+    color[0] = 7;
+    color[1] = 7;
+    color[2] = 0x2A;
+    color[3] = 0x80;
+    lightSetAmbientColor(color);
+    _modelHeader *vif = (_modelHeader *)lumpFindResource(D_00486520, D_00479868);
+    _texture *tex = (_texture *)lumpFindResource(D_00486520, D_00479878);
+    modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);
+    lightResetOptionalParams();
+}

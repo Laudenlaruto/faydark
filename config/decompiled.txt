@@ -4466,3 +4466,4 @@ routeUnrollVnode__Fi                              src/main/routenodes.cpp
 MC_GetNetGameInfo__FPiT0Pc                        src/main/convertpointerstoindicies.cpp
 cast__17SkillShockOfFrostiP8CreatureG6Point3s     src/main/skillshockoffrost.cpp
 msg_draw__10FrostShard                            src/main/frostshard.cpp
+msg_draw__12ShockOfFrost                          src/main/frostshard.cpp
