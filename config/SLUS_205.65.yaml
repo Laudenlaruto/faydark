@@ -798,8 +798,8 @@ segments:
       - [0x0F75E0, cpp, decomp/ghoul_473]  # decompiled, see config/decompiled.txt
       - [0x0F76A0, asm, main/Nightmare]  # 4 funcs
       - [0x0F7C38, cpp, decomp/nightmare_474]  # decompiled, see config/decompiled.txt
-      - [0x0F7C60, asm, main/Mermaid]  # 2 funcs
-      - [0x0F7F08, cpp, decomp/mermaid_475]  # decompiled, see config/decompiled.txt
+      - [0x0F7C60, asm, main/Mermaid]  # 1 funcs
+      - [0x0F7D80, cpp, decomp/mermaid_475]  # decompiled, see config/decompiled.txt
       - [0x0F8088, asm, main/SeaMonster]  # 3 funcs
       - [0x0F8B60, cpp, decomp/seamonster_476]  # decompiled, see config/decompiled.txt
       - [0x0F8B88, cpp, decomp/stubs4_477]  # decompiled, see config/decompiled.txt

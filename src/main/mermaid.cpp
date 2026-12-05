@@ -35,6 +35,48 @@ void Mermaid::msg_draw()
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
 }
 
+void objectRemoveFromRunList(GameObject *o);
+
+void Mermaid::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    objectActivationCheck(600);
+    creatureAdvanceAnimation(1.0f);
+    slideBack(0.2f);
+    vfn19b();
+    move2(Point3(0.0f, 0.0f, 0.0f));
+    switch (state) {
+    case 0:
+        if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if ((int)f100 < stunStart)
+            setState(0);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first)
+            setState(0);
+        break;
+    case 5:
+        if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 8:
+        if (!(*(unsigned short *)((char *)&animation + 6) & 0x10))
+            setState(0);
+        break;
+    case 10:
+        if (*(unsigned short *)((char *)&animation + 6) & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    }
+}
+
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 
