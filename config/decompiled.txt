@@ -898,6 +898,7 @@ amx_GetAddr                                     src/main/stubs9.cpp
 amx_GetString                                   src/main/stubs9.cpp
 amx_Flags                                       src/main/stubs9.cpp
 amx_Callback                                    src/main/stubs9.cpp
+amx_Init                                        src/main/amxinit.cpp
 amx_GetPublic                                   src/main/stubs9.cpp
 amx_GetPubVar                                   src/main/stubs9.cpp
 amx_GetUserData                                 src/main/stubs9.cpp
