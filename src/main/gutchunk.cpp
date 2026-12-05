@@ -1052,7 +1052,7 @@ extern ParticleDef fireElementalBurstParticle;
 void fxRunCreatureFireBurst(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
                             float amount, float scale, float drift)
 {
-    // The start of FxCreatureState (still padding in creature.h: naming the fields there makes Creature::msg_poke 8 bytes longer).
+    // The start of FxCreatureState (still padding in creature.h; naming the fields there no longer moves Creature::msg_poke).
     struct BurstState {
         int point;
         float left;

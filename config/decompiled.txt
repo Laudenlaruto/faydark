@@ -130,7 +130,7 @@ plotRoute__8CreatureG6Point3ffi               src/main/creature.cpp
 checkIfSpellIsRunning__8CreatureRC9type_info  src/main/creature.cpp
 terminateSpell__8CreatureRC9type_info         src/main/creature.cpp
 objectActivationCheck__8Creaturei             src/main/creature.cpp
-msg_poke__8Creaturei                          src/main/creature.cpp
+msg_poke__8Creaturei                          src/main/creaturepoke.cpp
 msg_getPokeName__8CreaturePUsi                src/main/creature.cpp
 numInRegion__8creatureG6Point3f               src/main/creature.cpp
 pointInZone__8CreatureG6Point3ffss            src/main/creature.cpp
@@ -4223,7 +4223,7 @@ msg_run__15AutoContainerLP                    src/main/autoprop.cpp
 msg_hurt__8SkeletonfP10GameObjecti            src/main/skeleton.cpp
 msg_draw__3Orc                                src/main/orc.cpp
 msg_draw__8Skeleton                           src/main/skeleton.cpp
-msg_draw__6Goblin                             src/main/goblin.cpp
+msg_draw__6Goblin                             src/main/goblindraw.cpp
 dirEntryIsQuickLoad__FP14sceMcTblGetDir          src/main/convertpointerstoindicies.cpp
 sceIpuInit                                    src/lib/sce/ipuinit.c
 AsciiString2Sjis__FPUcPUs                     src/main/ascii2sjis.cpp
@@ -4475,3 +4475,4 @@ bSpawnSnake__9MummyKing                       src/main/mummyking.cpp
 msg_draw__8Innoruuk                           src/main/innoruuk.cpp
 msg_draw__8SuperOrc                           src/main/orc.cpp
 msg_moveCollision__6GoblinPP10GameObject  src/main/goblin.cpp
+loseBodyPart__8AntQueeni                      src/main/antqueen.cpp

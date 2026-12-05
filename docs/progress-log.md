@@ -8,8 +8,9 @@ Newest first. One entry per working session / scheduled run.
   Restored ShockProjectile::alreadyChained (lost in a file rewrite) and gameLineAdd(Line *) (fenced by mistake);
   repointed the _$_ / __tf entries whose key function moved (docs/decompiling.md).
 - Matched: jumpGateLoad (own file, memcpy declared with an int size so the copy stays a call), getStockPitch,
-  NPC::msg_save, MummyKing::bSpawnSnake, Innoruuk::msg_draw, SuperOrc::msg_draw, Goblin::msg_moveCollision;
-  strticmp moved to isolated.cpp (matched by luck). 4475 functions.
+  NPC::msg_save, MummyKing::bSpawnSnake, Innoruuk::msg_draw, SuperOrc::msg_draw, Goblin::msg_moveCollision,
+  AntQueen::loseBodyPart; strticmp moved to isolated.cpp, Creature::msg_poke and Goblin::msg_draw to files of
+  their own (creaturepoke.cpp, goblindraw.cpp): new names in creature.h changed their code. 4476 functions.
 - The "shared header" and "needs -mno-check-zero-division" notes were stale: see docs/matching-notes.md.
 - config/upstream-tried.txt: upstream rows already tried; the manifest ranks them last.
 

@@ -61,10 +61,6 @@ void Ant::loseBodyPart(int part)
 }
 #endif
 
-#ifdef NONMATCHING
-// Matches retail (checked with the declaration `void loseBodyPart(int part);` added to AntQueen in creature.h), but that one
-// line in the header changes how debugrecall.cpp's showCoords compiles (8 bytes longer: the CSE-hash fragility), so the
-// function stays out until a declaration can go somewhere else.
 // Throws what showed of the queen's chunks off as a gut chunk, hopping up.
 void AntQueen::loseBodyPart(int part)
 {
@@ -75,7 +71,6 @@ void AntQueen::loseBodyPart(int part)
     if (chunk)
         chunk->body.vel.z += 2.0f;
 }
-#endif
 
 // The trigger puts the queen on the boss meter and starts the boss music, one of four tracks.
 void AntQueen::msg_trigger(int id)

@@ -10,8 +10,8 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
                          int lod);
 
 // Draws the lava monster at its brightness (its shadow twice as big), with the second model on its back while it has one.
-// (The fields are named f3C0 / f3C8 like Gnome's in monsters.h: other names in that header move the text before
-// Creature::msg_poke and make it 8 bytes longer.)
+// (The fields are named f3C0 / f3C8 like Gnome's in monsters.h; they can get real names now that Creature::msg_poke,
+// which other names there used to make 8 bytes longer, is in creaturepoke.cpp.)
 void LavaMonster::msg_draw()
 {
     modelSetShadowScale(2.0f);

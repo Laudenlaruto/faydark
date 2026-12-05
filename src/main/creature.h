@@ -342,6 +342,7 @@ public:
     void subTurnAnimation();
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);
+    void loseBodyPart(int part);
 };
 class Arenabeast : public Creature {
 public:

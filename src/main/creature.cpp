@@ -897,41 +897,7 @@ int gameSomeoneInShop();
 int netPlayerIsLocal(int player);
 void shopStart(int player, int a, int b);
 
-void Creature::msg_poke(int who)
-{
-    if (!hasDialog)
-        return;
-    if (!player[who].object)
-        return;
-    if (findTagInt((char *)D_00483810, 0) && gameSomeoneInShop()) {
-        if (netPlayerIsLocal(who))
-            shopStart(who, 0, 1);
-        return;
-    }
-    Point3 d;
-    Point3 face;
-    Point3 *pf = &face;
-    Point3 &pp = player[who].object->pos;
-    Point3 *me = &pos;
-    float dx = pp.x - me->x;
-    float dy = pp.y - me->y;
-    float dz = pp.z - me->z;
-    d.z = dz;
-    d.x = dx;
-    d.y = dy;
-    float c = icos(heading);
-    float s = isin(heading);
-    float zero = 0;
-    pf->x = c;
-    face.y = s;
-    face.z = zero;
-    if (zero < d.x * pf->x + d.y * face.y) {
-        if (!DLG_SetMutex()) {
-            activePlayer = who;
-            scriptStart(findTagString((char *)D_00460850, 0));
-        }
-    }
-}
+// Creature::msg_poke is in creaturepoke.cpp: here its code changed with new names in creature.h.
 
 extern const char D_00460860[];  // "talkCone"
 extern const char D_00460870[];  // "UpToShop"

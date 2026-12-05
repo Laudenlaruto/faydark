@@ -440,11 +440,15 @@ section, one bullet each, subject in bold first.
      move its `__tfX` entry in config/decompiled.txt there. The build names the entry that lost its object.
   2. *A function elsewhere was matched by luck* (CSE hashes symbols by the address of their name, so new names in a
      shared header change it): the build names the function that changed size ("X sits at ... instead of ..."; the
-     function before it is the one that changed). Confirm with `tools/fragile.py <its file> <name>` and move it to
-     the end of src/main/isolated.cpp.
-  NPC::msg_save, MummyKing::bSpawnSnake, Innoruuk::msg_draw, SuperOrc::msg_draw and Goblin::msg_moveCollision were
-  kept as notes for this; they all matched once declared (2026-12-05), Innoruuk after moving `strticmp` (prop.cpp,
-  matched by luck) to isolated.cpp. Old notes blaming `msg_poke__8Creaturei` growing 8 bytes predate that: retry.
+     function before it is the one that changed). Move it out of reach of the shared headers: to the end of
+     src/main/isolated.cpp, or, when it needs declarations that file already has differently, to a small file of
+     its own with minimal stand-in declarations (src/main/creaturepoke.cpp, goblindraw.cpp, jumpgateload.cpp).
+     `tools/fragile.py` does not always flag these (it varies the file's own text, not the headers): trust the
+     build's message. Only that function moves; the declaration you were adding stays where it belongs.
+  NPC::msg_save, MummyKing::bSpawnSnake, Innoruuk::msg_draw, SuperOrc::msg_draw, Goblin::msg_moveCollision and
+  AntQueen::loseBodyPart were kept as notes for this; they all matched once declared (2026-12-05), after moving
+  `strticmp` to isolated.cpp and Creature::msg_poke and Goblin::msg_draw to their own files. Old notes blaming
+  `msg_poke__8Creaturei` growing 8 bytes predate that: retry them.
 - **Compare chains**: retail's `kind == 0`, `kind == 1`, ... branches match separate `if / else if`; `||` merges into
   `sltiu` and `switch` makes a jump table.
 - **Distance squared** matches through `Point3 *a = &pos; Point3 *b = &o->pos;` and then `a->x - b->x`.

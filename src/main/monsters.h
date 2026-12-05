@@ -386,8 +386,8 @@ public:
     char fxState[0x428 - 0x3E8];    // 0x3E8: fxWeaponState of the weapon effect
     item::description attack;   // 0x428: the effects of its attacks
     char pad470[0x478 - 0x470];
+    int msg_save(char *buf);    // first: the key function (goblin.cpp emits the vtable and __tf)
     void msg_draw();
-    int msg_save(char *buf);
     int msg_load(char *buf);
     int isEnemy(GameObject *other);
     void initType(bool flag);
