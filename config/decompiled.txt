@@ -4436,3 +4436,5 @@ cast__17SkillMinorHealingiP8CreatureG6Point3s    src/main/skillminorhealing.cpp
 initRamps__18SkillRepulseUndead                  src/main/skillrepulseundead.cpp
 cast__12SkillRiposteiP8CreatureG6Point3s          src/main/skillriposte.cpp
 initRamps__15SkillHolyShield                     src/main/skillholyshield.cpp
+msg_save__5MummyPc                                src/main/mummy.cpp
+msg_load__5MummyPc                                src/main/mummy.cpp

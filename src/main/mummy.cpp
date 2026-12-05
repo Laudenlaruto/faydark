@@ -27,6 +27,37 @@ void Mummy::msg_draw()
 }
 #endif
 
+// Saves its type, its weapon and the field at 0xD0 after the creature's part.
+int Mummy::msg_save(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_save(buf);
+    *(int *)buf = type;
+    buf += 4;
+    *(int *)buf = weapon;
+    buf += 4;
+    *(int *)buf = *(int *)&fD0;
+    buf += 4;
+    return buf - start;
+}
+
+// Reads them back and sets its type again; a mummy in state 10 comes back without a weapon.
+int Mummy::msg_load(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_load(buf);
+    buf += 4;
+    type = *(int *)(buf - 4);
+    buf += 4;
+    weapon = *(int *)(buf - 4);
+    buf += 4;
+    *(int *)&fD0 = *(int *)(buf - 4);
+    initType(1);
+    if (state == 10)
+        weapon = 0;
+    return buf - start;
+}
+
 // Picks the weapon of its type (types 0 and 2: 0x2C, 1 and 3: 0x30, 4: 0x2E, 5: 0x32).
 void Mummy::setWeapon()
 {
