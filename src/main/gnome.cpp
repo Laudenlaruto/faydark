@@ -100,6 +100,48 @@ void Gnome::setState(int newState)
     state = newState;
 }
 
+void GnomeNavigator::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x3C);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        if (flags64 & 0xC00000)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0x803);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 6);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 6);
+        vfnC0();
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        break;
+    case 6:
+    case 8:
+        newState = state;
+        break;
+    }
+    state = newState;
+}
+
 // Picks its chunk set: one of several bits by its type.
 void Gnome::initType()
 {

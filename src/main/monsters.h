@@ -178,6 +178,7 @@ public:
 class GnomeNavigator : public Creature {
 public:
     void msg_run();
+    void setState(int newState);
 };
 
 class LavaMonster : public Creature {
