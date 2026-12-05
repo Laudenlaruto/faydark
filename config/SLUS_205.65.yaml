@@ -1047,7 +1047,7 @@ segments:
       - [0x149EB0, asm, main/WoodElfSoldier_3]  # 3 funcs
       - [0x149FB0, asm, main/soundFlushCommandBuffer]  # 1 funcs
       - [0x14A120, cpp, decomp/sounddialog_634]  # decompiled, see config/decompiled.txt
-      - [0x14A1F0, asm, main/soundFindGlobalDialog]  # 39 funcs
+      - [0x14A2C8, asm, main/soundStartDialogStream]  # 38 funcs
       - [0x14EB88, cpp, decomp/stubs2_635]  # decompiled, see config/decompiled.txt
       - [0x14EB90, cpp, decomp/stubs7_636]  # decompiled, see config/decompiled.txt
       - [0x14EBB0, cpp, decomp/stubs5_637]  # decompiled, see config/decompiled.txt
