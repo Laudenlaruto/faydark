@@ -7,6 +7,7 @@ public:
     unsigned int seed;          // 0x44: eRand() state
 
     int eRand();
+    void msg_collisionWorld(Point3 where);
     float eRandf();
     void eRandv(Point3 *v);
     Point3 eRandv();
@@ -78,6 +79,11 @@ template void swap(float &, float &);
 
 // A random number in [0, 1).
 float GameObject::eRandf() { return (float)eRand() * 1.52587890625e-05f; }
+
+// Nothing happens when a plain object touches the world.
+void GameObject::msg_collisionWorld(Point3 where)
+{
+}
 
 // The same, returned by value.
 Point3 GameObject::eRandv()
