@@ -4594,5 +4594,6 @@ jumpGateSave__FPc                              src/main/jumpgateload.cpp
 jumpGateSaveFootPrint__Fv                      src/main/jumpgateload.cpp
 initJumpEffect__Fv                             src/main/stubs2.cpp
 jumpGateInit__FiPcc                            src/main/jumpgateload.cpp
+cast__18SkillAncestralCalliP8CreatureG6Point3s src/main/skillancestralcall.cpp
 MC_ReplicateFirstPlayersImportantThings__Fv    src/main/convertpointerstoindicies.cpp
 drawProgress__Fv                               src/main/convertpointerstoindicies.cpp

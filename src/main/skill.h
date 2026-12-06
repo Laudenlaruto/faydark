@@ -165,7 +165,7 @@ class SkillClericRoot : public Skill { public: SkillClericRoot();void getRankDes
 class SkillConvertEnemy : public Skill { public: SkillConvertEnemy();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillConvertUndead : public Skill { public: SkillConvertUndead();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillPoisonArrow : public Skill { public: SkillPoisonArrow(); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); };
-class SkillAncestralCall : public Skill { public: void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillAncestralCall : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillGroundPound : public Skill { public: SkillGroundPound();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillMultiFire : public Skill { public: SkillMultiFire(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillShock : public Skill { public: SkillShock(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
