@@ -729,18 +729,24 @@ void thread_terminate(thread_info * t) {
 
 #ifdef NONMATCHING
 /* 40 of 61 aligned: retail keeps three saved registers for the list and count addresses. */
-int sceInsockTerminate(int tid)
-{
-    thread_info *t;
+#endif
 
-    if (tid == 0)
+// Matched by the permuter farm (15 changed lines from the draft).
+int sceInsockTerminate(int tid) {
+    thread_info * t;
+    thread_info * new_var;
+    if (tid == 0) {
         tid = GetThreadId();
-    if (block() < 0)
+    }
+    if (block_0133BB00() < 0) {
         return -1;
-    if (tid == -1) {
-        while (thread_head)
-            thread_terminate(thread_head);
-    } else {
+    }
+    if (tid == (- 1)) {
+        while (new_var = thread_head) {
+            thread_terminate(new_var);
+        }
+    }
+    else {
         for (t = thread_head; t; t = t->next) {
             if (tid == t->tid) {
                 thread_terminate(t);
@@ -756,7 +762,6 @@ int sceInsockTerminate(int tid)
     unblock();
     return 0;
 }
-#endif
 
 int sceInsockSocket(int family, int type, int protocol)
 {
