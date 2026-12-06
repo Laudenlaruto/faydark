@@ -4612,3 +4612,4 @@ drawProgress__Fv                               src/main/convertpointerstoindicie
 cast__12SkillCycloneiP8CreatureG6Point3s    src/main/skillcasts.cpp
 cast__14SkillHarmTouchiP8CreatureG6Point3s    src/main/skillcasts.cpp
 cast__15SkillFireFlaresiP8CreatureG6Point3s    src/main/skillcasts.cpp
+cast__15SkillHolyStrikeiP8CreatureG6Point3s    src/main/skillholystrikecast.cpp
