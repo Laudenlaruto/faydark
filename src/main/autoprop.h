@@ -38,7 +38,8 @@ public:
     _modelHeader *model;        // 0x90
     char pad94[0x98 - 0x94];
     AnimationState anim;        // 0x98
-    char padC0[0xC8 - 0xC0];
+    int fC0;                    // 0xC0: bit 0 = the trap is armed (AntTrap)
+    char padC4[0xC8 - 0xC4];
     void msg_draw();
     void msg_run();
     int msg_save(char *buf);
