@@ -354,24 +354,55 @@ void Gnome::msg_run()
 #endif
 
 #ifdef NONMATCHING
-// 90/116 aligned, 0x1d8 vs 0x1c4: we hoist the constant 1 into s2 for both the camera test and the scriptStart test;
+// 97/116 aligned, 0x1d8 vs 0x1c4: we hoist the constant 1 into s2 for both the camera test and the scriptStart test;
 // retail tests the camera with xori and loads the 1 only after scriptStart.
 // Draws the gnome, then a bobbing exclamation mark over its head while its script says so.
 void Gnome::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
-    if (gameCam && gameCam->f34 == 1) {
+    if (!gameCam)
+        return;
+    if (gameCam->f34 == 1) {
         if (findTagString("exclamation", 0)) {
             if (scriptStart(findTagString("exclamation", 0)) == 1) {
                 Point3 p(pos.x, pos.y, pos.z + 72.0f);
                 if (findTagString("exclamationShort", 0))
                     p.z = pos.z + 48.0f;
                 Point3 q;
-                float w = matTransform(&q, &worldViewMatrix, &p);
+                Point3 *pq = &q;
+                float w = matTransform(pq, &worldViewMatrix, &p);
                 float inv = 1.0f / w;
-                q.x *= inv;
-                q.y *= inv;
-                q.z *= inv;
+                pq->x *= inv;
+                pq->y *= inv;
+                pq->z *= inv;
+                _texture *tex = (_texture *)lumpFindResource("icons.lmp", "exclaim.tex");
+                int y = (int)q.y;
+                int x = (int)(q.x * 0.5f);
+                textureDrawColor(tex, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+            }
+        }
+    }
+}
+
+// 97/116 aligned like Gnome::msg_draw, which it copies.
+void GnomeNavigator::msg_draw()
+{
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (!gameCam)
+        return;
+    if (gameCam->f34 == 1) {
+        if (findTagString("exclamation", 0)) {
+            if (scriptStart(findTagString("exclamation", 0)) == 1) {
+                Point3 p(pos.x, pos.y, pos.z + 72.0f);
+                if (findTagString("exclamationShort", 0))
+                    p.z = pos.z + 48.0f;
+                Point3 q;
+                Point3 *pq = &q;
+                float w = matTransform(pq, &worldViewMatrix, &p);
+                float inv = 1.0f / w;
+                pq->x *= inv;
+                pq->y *= inv;
+                pq->z *= inv;
                 _texture *tex = (_texture *)lumpFindResource("icons.lmp", "exclaim.tex");
                 int y = (int)q.y;
                 int x = (int)(q.x * 0.5f);
