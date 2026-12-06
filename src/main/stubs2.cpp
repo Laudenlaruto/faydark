@@ -178,6 +178,20 @@ void npcLookAtCamera()
     }
 }
 
+struct LightInfoTable {
+    float f[96];
+};
+extern LightInfoTable D_00476618; // default light table
+extern float lightInfo[];
+
+void initLightInfo()
+{
+    LightInfoTable tmp = D_00476618;
+    for (int i = 0; i < 10; i++)
+        for (int j = 0; j < 8; j++)
+            lightInfo[i * 8 + j] = tmp.f[i * 8 + j];
+}
+
 struct SelectTarget {
     char pad00[2];
     char flag;
