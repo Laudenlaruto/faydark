@@ -5,6 +5,7 @@
 #ifdef NONMATCHING
 // 77/82 aligned, same size: only the registers of the inlined item::description constructor's first loop differ (retail
 // counts in a2 and keeps -1 in v1, ours the other way round); rasolve says it is not an allocation order.
+// Hoisting the -1 into a `short` local inside the constructor matches this function but breaks createNamedList and others.
 // The shield hits back at `victim`: the player's glow turns to the shield's colour and the hit is resolved with a damage
 // range scaled by the spell's power.
 void SpellSecondaryUndeadShield::handleShieldHit(Player *p, Creature *victim, int scale)
