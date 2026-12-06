@@ -423,3 +423,18 @@ void initPostSelect()
     lockAlpha = 1;
 }
 int jumpGateJumping() { return jumping; }
+
+class _modelHeader;
+class _texture;
+
+// Looks up the vif and the texture of a model by its two name parts in the NPC lump; true when the vif is there.
+int getVifAndTex(char *name, char *variant, _modelHeader **vif, _texture **tex)
+{
+    char vifName[0x80];
+    char texName[0x80];
+    sprintf(vifName, "%s_%s.vif", name, variant);
+    sprintf(texName, "%s_%s.tex", name, variant);
+    *vif = (_modelHeader *)lumpFindResource(npcLumpName, vifName);
+    *tex = (_texture *)lumpFindResource(npcLumpName, texName);
+    return *vif != 0;
+}
