@@ -184,10 +184,34 @@ struct SelectTarget {
     char flag;
     char pad03[6];
     char count;
-    char pad0a[636 - 0xA];
+    char colors;
+    char pad0b[636 - 0xB];
 };
 extern char targets[];
 extern char hairStyleSetting[];
+extern char hairColorSetting[];
+
+int changeHairColor(int who, int delta)
+{
+    if (delta == 0) {
+        hairColorSetting[who] = 0;
+        return 0;
+    }
+    int hi = ((SelectTarget *)(targets + 0x10) + who)->colors - 1;
+    if (delta > 0) {
+        if (hairColorSetting[who] < hi) {
+            hairColorSetting[who] += delta;
+            return 1;
+        }
+    }
+    if (delta >= 0)
+        return 0;
+    if (hairColorSetting[who] > 0) {
+        hairColorSetting[who] += delta;
+        return 1;
+    }
+    return 0;
+}
 
 int changeHairStyle(int who, int delta)
 {
