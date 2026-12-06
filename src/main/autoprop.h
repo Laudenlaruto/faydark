@@ -49,14 +49,19 @@ public:
 // A prop that steps through states; subclasses override the two state hooks.
 class AutoProp : public AutoObject {
 public:
-    char padC8[0x118 - 0xC8];
-    int f118;                   // 0x118: the trap subclasses keep their "player is near" flag here
+    char padC8[0xD0 - 0xC8];
+    int fD0;                    // 0xD0: bit 0 set by the gate subclasses
+    char padD4[0x118 - 0xD4];
+    int f118;                  // 0x118: the trap subclasses keep their "player is near" flag here
     int f11C;                // 0x11C: bit 0x10 = advance when poked, bit 0x40 = advance when triggered
     int f120;                   // 0x120
-    char pad124[0x178 - 0x124];
-    int state;                  // 0x178
+    char pad124[0x128 - 0x124];
+    AnimationHeader *f128;      // 0x128
+    char pad12C[0x178 - 0x12C];
+    int state;                 // 0x178
     char pad17C[0x18C - 0x17C];
     int doorId;                 // 0x18C: the world door this prop blocks
+    AutoProp(char *name, Point3 pos, short heading, char **res);
     ~AutoProp();
     virtual void advanceState();        // 0x88
     virtual void setState(int s);       // 0x90

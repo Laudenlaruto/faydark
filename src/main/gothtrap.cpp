@@ -1,6 +1,23 @@
 // GothTrap (main/GothTrap).
 #include "gothtrap.h"
 
+HackDoor::HackDoor(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    flags |= 1;
+}
+
+HateGate::HateGate(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    fD0 |= 1;
+}
+
+HateInto::HateInto(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    anim.count = 0;
+    animAdd(&anim, f128, 1);
+    fD0 |= 1;
+}
+
 void HateBridge::msg_run()
 {
     int wasActive = f118;

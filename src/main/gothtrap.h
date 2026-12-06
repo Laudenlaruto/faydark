@@ -8,18 +8,26 @@
 void objectAlwaysDraw(GameObject *obj);
 void objectCancelAllAlwaysDraw();
 
+class HackDoor : public AutoProp {
+public:
+    HackDoor(char *name, Point3 pos, short heading, char **res);
+};
+
 class HateBridge : public AutoProp {
 public:
+    HateBridge(char *name, Point3 pos, short heading, char **res);
     void msg_run();
 };
 
 class HateGate : public AutoProp {
 public:
+    HateGate(char *name, Point3 pos, short heading, char **res);
     void msg_run();
 };
 
 class HateInto : public AutoProp {
 public:
+    HateInto(char *name, Point3 pos, short heading, char **res);
     void msg_run();
 };
 
