@@ -18,6 +18,16 @@ HateInto::HateInto(char *name, Point3 pos, short heading, char **res) : AutoProp
     fD0 |= 1;
 }
 
+void objectAddToRunList(GameObject *o);
+
+HateBridge::HateBridge(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    flags |= 1;
+    setPassableState(true);
+    objectAddToRunList(this);
+    c28 = -0x50;
+}
+
 void HateBridge::msg_run()
 {
     int wasActive = f118;

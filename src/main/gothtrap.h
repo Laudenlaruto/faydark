@@ -17,6 +17,7 @@ class HateBridge : public AutoProp {
 public:
     HateBridge(char *name, Point3 pos, short heading, char **res);
     void msg_run();
+    void setPassableState(bool passable);
 };
 
 class HateGate : public AutoProp {
