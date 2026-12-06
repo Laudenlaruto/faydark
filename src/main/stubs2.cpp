@@ -165,13 +165,10 @@ extern Point3 worldCameraPos;
 extern LookObj *targetObjs[];
 int iatan2(float y, float x);
 
-#ifdef NONMATCHING
-// 38/42 aligned, same size: only which register holds the high halves of targetObjs and worldCameraPos is swapped.
 void npcLookAtCamera()
 {
-    LookObj **p = targetObjs;
-    for (int i = 9; i >= 0; i--) {
-        LookObj *o = *p++;
+    for (int i = 0; i < 10; i++) {
+        LookObj *o = targetObjs[i];
         Point3 d;
         Point3 *q = &o->pos;
         d.x = q->x - worldCameraPos.x;
@@ -180,7 +177,6 @@ void npcLookAtCamera()
         o->heading = -0x4000 - iatan2(d.x, d.y);
     }
 }
-#endif
 
 struct SelectTarget {
     char pad00[2];

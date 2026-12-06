@@ -4585,3 +4585,4 @@ __tf8HateHole                                    src/main/gothtrap.cpp
 __tf8HateInto                                    src/main/gothtrap.cpp
 sceResetttyinit                                src/lib/newlib/sceresetttyinit.c
 run__17SpellMinorHealingG6Point3s              src/main/spellminorhealing.cpp
+npcLookAtCamera__Fv                            src/main/stubs2.cpp
