@@ -290,7 +290,10 @@ struct LgKbdTabData {
     int sem;
     char pad1[0x10];
     int cnt;
-    char pad2[0x44];
+    char pad2[0x38];
+    int f7C;
+    int pad80;
+    int f84;
     LgKbdEntData e[1];
 };
 extern LgKbdTabData GLibDataKbdData asm("GLibData");
@@ -328,6 +331,65 @@ int lgKbdReadState(int index, void *out)
     SignalSema(GLibDataKbdData.sem);
     return 0;
 }
+
+struct LgTransEvent {
+    char pad[0xC];
+    unsigned short type;
+    short pad2;
+};
+struct LgTransIn {
+    unsigned short flags;
+    unsigned short count;
+    LgTransEvent ev[1];
+};
+int TranslateEvent(LgTransEvent *e, int a, int b);
+
+#ifdef NONMATCHING
+// 117/120: the loop-count lhu is scheduled before the output store/pointer increment instead of after.
+int lgKbdTranslate(int index, LgTransIn *in, int *out)
+{
+    int code, i, n = 0;
+    LgKbdEntData *p;
+    index--;
+    if (GLibDataKbdData.cnt < index || index < 0 || in == 0 || out == 0)
+        return 0x80000004;
+    *out = 0;
+    p = &GLibDataKbdData.e[index];
+    switch (p->st) {
+    case 4:
+        code = 1;
+        break;
+    case 1:
+    case 2:
+        code = 0x8000000f;
+        break;
+    case 6:
+        code = 0x80000006;
+        break;
+    default:
+        code = 0x80000000;
+        break;
+    }
+    if (code != 1)
+        return code;
+    if (in->flags & 0x8000)
+        return 0x8000000E;
+    for (i = 0; i < in->count; i++) {
+        switch (in->ev[i].type) {
+        case 1:
+        case 3:
+            if (n >= 5)
+                return 0x8000000D;
+            out[1 + n++] = TranslateEvent(&in->ev[i], GLibDataKbdData.f7C, GLibDataKbdData.f84);
+            break;
+        case 2:
+            break;
+        }
+    }
+    *out = n;
+    return 0;
+}
+#endif
 
 struct LgDevInfo {
     short a, b, c, d;
