@@ -152,18 +152,21 @@ extern int flareAlpha_00486D3C;
 extern float delta;
 void initPosition(int, int);
 
-#ifdef NONMATCHING
-// 38/42 aligned, same size: only which register holds the high halves of targetObjs and worldCameraPos is swapped.
 struct LookObj {
     char pad00[0x10];
     Point3 pos;
     char pad1c[0x38 - 0x1C];
     short heading;
+    char pad3a[0x420 - 0x3A];
+    void *bodyVif;              // 0x420
+    void *bodyTex;              // 0x424
 };
 extern Point3 worldCameraPos;
 extern LookObj *targetObjs[];
 int iatan2(float y, float x);
 
+#ifdef NONMATCHING
+// 38/42 aligned, same size: only which register holds the high halves of targetObjs and worldCameraPos is swapped.
 void npcLookAtCamera()
 {
     LookObj **p = targetObjs;
@@ -182,7 +185,8 @@ void npcLookAtCamera()
 struct SelectTarget {
     char pad00[2];
     char flag;
-    char pad03[6];
+    char pad03[5];
+    char skins;
     char count;
     char colors;
     char beards;
@@ -192,6 +196,40 @@ extern char targets[];
 extern char hairStyleSetting[];
 extern char hairColorSetting[];
 extern char beardSetting[];
+extern char skinSetting[];
+extern char *npcLumpName;
+void *lumpFindResource(char *lump, char *name);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+
+#ifdef NONMATCHING
+// 78/97 aligned, 0x10 bytes short: retail duplicates the tail per branch, branch layout of the delta tests differs.
+int changeSkin(int who, int delta)
+{
+    int changed = 0;
+    char name[0x40];
+    if (delta == 0) {
+        skinSetting[who] = 0;
+    } else {
+        if (delta > 0) {
+            if (skinSetting[who] < ((SelectTarget *)(targets + 0x10) + who)->skins - 1) {
+                skinSetting[who] += delta;
+                changed = 1;
+            }
+        } else if (delta < 0) {
+            if (skinSetting[who] > 0) {
+                skinSetting[who] += delta;
+                changed = 1;
+            }
+        }
+    }
+    char *tname = *(char **)(targets + who * 636);
+    sprintf(name, "%s_bodyv1.vif", tname);
+    targetObjs[who]->bodyVif = lumpFindResource(npcLumpName, name);
+    sprintf(name, "%s_bodyv%d.tex", tname, skinSetting[who] + 1);
+    targetObjs[who]->bodyTex = lumpFindResource(npcLumpName, name);
+    return changed;
+}
+#endif
 
 #ifdef NONMATCHING
 // 45/47 aligned, same size: retail loads the -1 for the reset into v0, ours into v1.
