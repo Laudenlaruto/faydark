@@ -57,7 +57,9 @@ public:
     int f120;                   // 0x120
     char pad124[0x128 - 0x124];
     AnimationHeader *f128;      // 0x128
-    char pad12C[0x178 - 0x12C];
+    char pad12C[0x13C - 0x12C];
+    int f13C;                   // 0x13C: bit 2 set by the light/particle props
+    char pad140[0x178 - 0x140];
     int state;                 // 0x178
     char pad17C[0x18C - 0x17C];
     int doorId;                 // 0x18C: the world door this prop blocks

@@ -13,6 +13,20 @@ public:
     HackDoor(char *name, Point3 pos, short heading, char **res);
 };
 
+// A prop with a light and a particle effect (its constructor lives in another unit).
+class AutoPropLP : public AutoProp {
+public:
+    char pad190[0x1B8 - 0x190];
+    int tint[4];                // 0x1B8
+    char pad1C8[0x1D0 - 0x1C8];
+    AutoPropLP(char *name, Point3 pos, short heading, char **res);
+};
+
+class EggSack : public AutoPropLP {
+public:
+    EggSack(char *name, Point3 pos, short heading, char **res);
+};
+
 class GothTrap : public AutoProp {
 public:
     float baseHeight;           // 0x190: the door's height when it is not sunk or raised

@@ -76,6 +76,20 @@ HateHole::HateHole(char *name, Point3 pos, short heading, char **res) : AutoProp
     objectAddToRunList(this);
 }
 
+GothTrap::GothTrap(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    flags |= 1;
+    objectAddToRunList(this);
+    setPassableState(true);
+}
+
+EggSack::EggSack(char *name, Point3 pos, short heading, char **res) : AutoPropLP(name, pos, heading, res)
+{
+    for (int i = 0; i < 4; i++)
+        tint[i] = 2;
+    f13C |= 2;
+}
+
 AntTrap::AntTrap(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;
