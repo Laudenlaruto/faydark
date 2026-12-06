@@ -4424,6 +4424,9 @@ commSetRecordThreshold__Fi src/main/recievepacket.cpp
 lgIsBitSet src/main/lgkbdopen.cpp
 lgIsKeyPressed src/main/lgkbdopen.cpp
 setup_kbd_device src/main/lgsetupkbd.cpp
+IsEventModifier src/main/lgsetupkbd.cpp
+initialise_key_press_buffer src/main/lgsetupkbd.cpp
+initialise_keyboard_state src/main/lgsetupkbd.cpp
 lgKbdEnumHint src/main/lgkbdopen.cpp
 lgMouseEnumHint src/main/lgkbdopen.cpp
 lgKbdSetupTranslationTable src/main/lgkbdopen.cpp

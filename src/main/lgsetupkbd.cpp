@@ -62,4 +62,27 @@ int setup_kbd_device(LgDevHdr *dev)
     return 1;
 }
 
+extern unsigned char ModifierCodes[];
+
+int IsEventModifier(LgDevHdr *ev)
+{
+    unsigned int i;
+    for (i = 0; i < 8; i++) {
+        if ((unsigned short)ev->id == ModifierCodes[i])
+            return 1;
+    }
+    return 0;
+}
+
+void *initialise_keyboard_state(LgKbdSlot *slot)
+{
+    return memset(slot->bufE0, 0, 0x20);
+}
+
+void *initialise_key_press_buffer(LgKbdSlot *slot)
+{
+    slot->f100 = 0;
+    return memset(slot->buf104, 0, 8);
+}
+
 }
