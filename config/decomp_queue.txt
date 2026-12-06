@@ -76,8 +76,8 @@ partial main/SeaMonster                            7    2944
 todo  main/Innoruuk                              23   27672
 todo  main/Froglock                               8    6616
 wip   main/Gnome                               11    5248
-todo  main/Cyclops                               11    5760
-todo  main/Wraith                                10    5744
+wip   main/Cyclops                           11    5760
+wip   main/Wraith                           10    5744
 todo  main/AntQueen                              23   14872
 todo  main/Web                                   43   29128
 todo  main/FireBeetle                            16   10104

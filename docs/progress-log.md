@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-06 (unattended run, last stretch): main/Wraith, main/Cyclops
+- Matched: Wraith::isEnemy, Cyclops constructor. 4558 functions, 27.673% of code bytes.
+- NONMATCHING draft: Wraith constructor 113/132 aligned (0x208 vs 0x210; retail zeroes list3C8 twice, once as a member
+  initialiser right after the Creature constructor).
+- Left: Wraith::setState (932 bytes), Froglock constructor and setState, CloudGiant constructor, runDialog.
+- fakematch.py still reports the asm("GLibData") / volatile constructs already present in lgkbdopen.cpp (same convention as the rest of that file).
+
 ## 2026-12-06 (unattended run, later): main/GothTrap (gothtrap.cpp), main/lgKbdOpen
 - Matched: HackDoor, HateGate, HateInto, HateBridge, HateHole and AntTrap constructors; HateGate/HateInto/HateBridge msg_run;
   HateBridge, HateHole and GothTrap setPassableState. 4556 functions, 27.638% of code bytes.
