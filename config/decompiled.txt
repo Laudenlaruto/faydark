@@ -4374,6 +4374,7 @@ __8HackDoorPcG6Point3sPPc   src/main/gothtrap.cpp
 __8HateGatePcG6Point3sPPc   src/main/gothtrap.cpp
 __8HateIntoPcG6Point3sPPc   src/main/gothtrap.cpp
 __10HateBridgePcG6Point3sPPc   src/main/gothtrap.cpp
+__7AntTrapPcG6Point3sPPc   src/main/gothtrap.cpp
 canCast__15SkillFireFlaresP8Creature   src/main/skillcancast.cpp
 canCast__12SkillBlessedP8Creature   src/main/skillcancast.cpp
 canCast__18SkillAncestralCallP8Creature   src/main/skillcancast.cpp

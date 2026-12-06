@@ -13,6 +13,13 @@ public:
     HackDoor(char *name, Point3 pos, short heading, char **res);
 };
 
+class AntTrap : public AutoProp {
+public:
+    char pad190[0x198 - 0x190];
+    AnimationHeader *trapAnim;  // 0x198: anttrapa.anm
+    AntTrap(char *name, Point3 pos, short heading, char **res);
+};
+
 class HateBridge : public AutoProp {
 public:
     HateBridge(char *name, Point3 pos, short heading, char **res);

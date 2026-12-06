@@ -80,7 +80,9 @@ struct AnimationHeader {
     char *f08;                  // 0x08
     char *f0C;                  // 0x0C
     char *f10;                  // 0x10
-    char pad14[0x34 - 0x14];
+    float f14;                  // 0x14
+    char f18;                   // 0x18
+    char pad19[0x34 - 0x19];
     AnimSoundEntry *sounds;     // 0x34: table of AnimSoundEntry (an offset until animInitAnimation), 0 when there is none
     char *f38;                  // 0x38: table of AnimEvent (an offset until animInitAnimation)
     char f3C;

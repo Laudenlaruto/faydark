@@ -20,6 +20,20 @@ HateInto::HateInto(char *name, Point3 pos, short heading, char **res) : AutoProp
 
 void objectAddToRunList(GameObject *o);
 
+AntTrap::AntTrap(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    flags |= 1;
+    trapAnim = (AnimationHeader *)lumpFindResource(&modelName[0x21], "anttrapa.anm");
+    if (trapAnim) {
+        animInitState(&anim);
+        animAdd(&anim, trapAnim, 4);
+        animSetToEnd(&anim);
+        anim.status |= 0x80;
+        trapAnim->f14 = 1.0f;
+        trapAnim->f18 = 1;
+    }
+}
+
 HateBridge::HateBridge(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;
