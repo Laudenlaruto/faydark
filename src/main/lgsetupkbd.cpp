@@ -23,6 +23,17 @@ struct LgKbdSlot {
     char buf104[8];
     char p10C[4];
 };
+struct LgMouseSlot {
+    LgDevHdr h;
+    int f10;
+    char p14[8];
+    int f1C;
+    int f20;
+    int f24;
+    char p28[0x14];
+    short f3C;
+    char p3E[0x2A];
+};
 struct LgKbdTable {
     char p0[0x24];
     int f24;
@@ -31,10 +42,13 @@ struct LgKbdTable {
     int f38;
     char p3C[4];
     int count;
-    char p44[0x20];
+    int mcount;
+    char p48[0x1C];
     int f64;
-    char p68[0x20];
-    LgKbdSlot ent[1];
+    int f68;
+    char p6C[0x1C];
+    LgKbdSlot ent[4];
+    LgMouseSlot mouse[1];
 };
 extern LgKbdTable GLibData;
 void *memset(void *, int, unsigned int);
@@ -67,6 +81,35 @@ int setup_kbd_device(LgDevHdr *dev)
     }
     return 1;
 }
+
+// NONMATCHING 64/66: only the store order of `sw 1, f68` / `sh 0, f3C` differs
+#ifdef NONMATCHING
+int setup_mouse_device(LgDevHdr *dev)
+{
+    int i;
+    LgMouseSlot *m;
+    for (i = 0; i < GLibData.mcount; i++) {
+        if (GLibData.mouse[i].h.id == dev->id)
+            return 1;
+    }
+    for (i = 0; i < GLibData.mcount; i++) {
+        if (GLibData.mouse[i].h.id == -1)
+            break;
+    }
+    if (i < GLibData.mcount) {
+        m = &GLibData.mouse[i];
+        m->h = *dev;
+        m->f1C = 1;
+        m->f10 = 0;
+        GLibData.f68 = 1;
+        m->f3C = 0;
+        m->f24 = 0;
+        m->f20 = 0;
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern unsigned char ModifierCodes[];
 
