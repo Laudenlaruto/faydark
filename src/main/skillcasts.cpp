@@ -56,6 +56,45 @@ public:
     SpellShieldBash(int rank, Creature *caster, Skill *skill);
 };
 
+class SpellCyclone {
+public:
+    SpellCyclone(int rank, Creature *caster, Skill *skill);
+};
+
+class SpellHarmTouch {
+public:
+    SpellHarmTouch(int rank, Creature *caster, Skill *skill);
+};
+
+class SpellFireFlares {
+public:
+    SpellFireFlares(int rank, Creature *caster, Point3 at, Skill *skill);
+};
+
+int SkillCyclone::cast(int rank, Creature *c, Point3 at, short heading)
+{
+    SpellCyclone *s = (SpellCyclone *)blockAlloc(0x7C);
+    if (s != 0)
+        new (s) SpellCyclone(rank, c, this);
+    return (int)s;
+}
+
+int SkillHarmTouch::cast(int rank, Creature *c, Point3 at, short heading)
+{
+    SpellHarmTouch *s = (SpellHarmTouch *)blockAlloc(0x1C);
+    if (s != 0)
+        new (s) SpellHarmTouch(rank, c, this);
+    return (int)s;
+}
+
+int SkillFireFlares::cast(int rank, Creature *c, Point3 at, short heading)
+{
+    SpellFireFlares *s = (SpellFireFlares *)blockAlloc(0x78);
+    if (s != 0)
+        new (s) SpellFireFlares(rank, c, at, this);
+    return (int)s;
+}
+
 int SkillCriticalHit::cast(int rank, Creature *c, Point3 at, short heading)
 {
     SpellCriticalHit *s = (SpellCriticalHit *)blockAlloc(0x5C);

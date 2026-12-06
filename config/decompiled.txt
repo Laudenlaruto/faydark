@@ -4609,3 +4609,6 @@ cast__12SkillHealingiP8CreatureG6Point3s       src/main/skillcasts.cpp
 cast__15SkillShieldBashiP8CreatureG6Point3s    src/main/skillcasts.cpp
 MC_ReplicateFirstPlayersImportantThings__Fv    src/main/convertpointerstoindicies.cpp
 drawProgress__Fv                               src/main/convertpointerstoindicies.cpp
+cast__12SkillCycloneiP8CreatureG6Point3s    src/main/skillcasts.cpp
+cast__14SkillHarmTouchiP8CreatureG6Point3s    src/main/skillcasts.cpp
+cast__15SkillFireFlaresiP8CreatureG6Point3s    src/main/skillcasts.cpp
