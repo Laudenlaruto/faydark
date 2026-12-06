@@ -325,9 +325,12 @@ class Wraith : public Creature {
 public:
     signed char fade;           // 0x3C0: how faded out it is (0x62 and over: not drawn)
     char pad3C1[0x3D0 - 0x3C1];
+    static int s_wraithCount;
+    static ListNode *s_rWraithList[];
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
+    int isEnemy(GameObject *other);
     void msg_draw();
 };
 
