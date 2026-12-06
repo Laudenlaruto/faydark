@@ -820,4 +820,90 @@ int lgKbMInit(int kbdCount, int mouseCount, int prio, void *timeFn)
 }
 #endif
 
+struct LgMouseSlot {
+    char pad[4];
+    char buttons;
+    signed char dx, dy, dz;
+};
+struct LgMouseRdEnt {
+    char pad0[0x10];
+    int f10;
+    char pad14[8];
+    int st;
+    int head;
+    char pad24[4];
+    char pad28[0x14];
+    unsigned short n;
+    char pad3E[2];
+    LgMouseSlot slot[5];
+};
+struct LgMouseRdOut {
+    char pad0[4];
+    char changed;
+    char pad5[3];
+    int x, y, z;
+    short n;
+    char pad16[2];
+    LgMouseSlot slot[5];
+};
+struct LgMouseRdMgr {
+    char pad0[0x2C];
+    int sema;
+    char pad30[0x14];
+    int count;
+    char pad48[0x480];
+    LgMouseRdEnt e[1];
+};
+extern LgMouseRdMgr GLibDataMouseRd asm("GLibData");
+void initialise_mouse(LgMouseRdEnt *e);
+
+#ifdef NONMATCHING
+// 81/127 aligned, 0x1f4 vs 0x1fc: retail keeps the slot pointer/offsets in more registers (frame 0x40 vs 0x30). Draft of the ring-buffer copy, in the shape of lgKbdRead.
+int lgMouseRead(int index, LgMouseRdOut *out)
+{
+    int code, i, prev = 0, changed = 0;
+    LgMouseRdEnt *p;
+    index--;
+    if (GLibDataMouseRd.count < index || index < 0 || out == 0)
+        return 0x80000004;
+    p = &GLibDataMouseRd.e[index];
+    switch (p->st) {
+    case 4:
+        code = 1;
+        break;
+    case 1:
+    case 2:
+        code = 0x8000000f;
+        break;
+    case 6:
+        code = 0x80000006;
+        break;
+    default:
+        code = 0x80000000;
+        break;
+    }
+    if (code != 1)
+        return code;
+    if (p->f10)
+        return p->f10;
+    memset(out, 0, 0x14);
+    WaitSema(GLibDataMouseRd.sema);
+    for (i = 0; i < p->n; i++) {
+        LgMouseSlot *s = &p->slot[(p->head + i) % 5];
+        out->slot[i] = *s;
+        out->x += s->dx;
+        out->y += s->dy;
+        out->z += s->dz;
+        if (prev && prev != s->buttons)
+            changed = 1;
+        prev = s->buttons;
+    }
+    out->changed = changed;
+    out->n = p->n;
+    initialise_mouse(p);
+    SignalSema(GLibDataMouseRd.sema);
+    return 0;
+}
+#endif
+
 }
