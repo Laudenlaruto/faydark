@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-06 (unattended run): main/setup_kbd_device (lgsetupkbd.cpp)
+- Matched: IsEventModifier, initialise_key_press_buffer, initialise_keyboard_state, connect_to_iop_server, kdm_rpccall_end,
+  lgAudClose / DeInit / PrepareForReboot, Start/Stop Recording / Playback, ResumePlayback, GetRemainingPlaybackBytes,
+  GetAvailableRecordingBytes. 4547 functions, 27.598% of code bytes.
+- NONMATCHING drafts (scheduling only): initialise_keyboard 18/24, lgAudEnumHint 27/28, lgAudSetPlaybackVolume and
+  lgAudSetRecordingVolume 59/61, lgAudGetMixer 61/72, lgAudSetMixer 59/70, setup_mouse_device 64/66 (store order of f68/f3C),
+  lgAudOpen 77/89 (`li t2,32; move t3,zero` placement around the 14-byte struct copy).
+- Gave up on mark_device_unplugged (gcc hoists the base addresses; retail uses a pointer 8 bytes before the slot and a
+  sibcall to SignalSema) and lgAudRead (register assignment of a0/a1 swapped, ~85% aligned).
+- The small functions in src/lib/sce/*.c use the SDK flags (-G0, 2.9) and do not match; the .cpp (-G8) does.
+  Unsized `extern T X[]` avoids gp-relative addressing. `return func(...)` reproduces a frame plus `j func`.
+- lgAudASync matches but splitting it out fails at link (unnamed func_002EAEA8 / func_002EAF10 follow it in the asm chunk).
+  Needs names for those two functions first. config/upstream-tried.txt could not be edited (write denied).
+- Not done: lgAudWrite / WriteVag / ARead / AWrite / AWriteVag / Enumerate / Init, generate_key_*, process_*_data,
+  KbmReaderThread and friends.
+
 ## 2026-12-05 (unattended run): upstream rows, boss-meter functions
 - Matched from the upstream candidates: SpawnMummy::msg_run, UndeadKnight::msg_draw / msg_hurt / msg_trigger,
   FemaleDarkElf::msg_draw, amxRegisterNatives, amx_Init, SkillColdArrow::cast, SkillBlindingLight::cast, setup_kbd_device,
