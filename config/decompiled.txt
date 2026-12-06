@@ -4425,6 +4425,12 @@ lgIsBitSet src/main/lgkbdopen.cpp
 lgIsKeyPressed src/main/lgkbdopen.cpp
 setup_kbd_device src/main/lgsetupkbd.cpp
 IsEventModifier src/main/lgsetupkbd.cpp
+lgAudClose src/main/lgsetupkbd.cpp
+lgAudStartRecording src/main/lgsetupkbd.cpp
+lgAudStopRecording src/main/lgsetupkbd.cpp
+lgAudStartPlayback src/main/lgsetupkbd.cpp
+lgAudStopPlayback src/main/lgsetupkbd.cpp
+lgAudResumePlayback src/main/lgsetupkbd.cpp
 kdm_rpccall_end src/main/lgsetupkbd.cpp
 connect_to_iop_server src/main/lgsetupkbd.cpp
 initialise_key_press_buffer src/main/lgsetupkbd.cpp

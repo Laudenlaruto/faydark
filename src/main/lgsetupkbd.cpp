@@ -101,6 +101,142 @@ int kdm_rpccall_end(void)
         return iSignalSema(GLibData.f28);
 }
 
+extern int D_00447F7C[];
+extern int D_00447F78[];
+extern const char D_0047C2A8[]; // "lgAudEnumHint: invalid parameter (hint)\n"
+int printf(const char *, ...);
+
+// NONMATCHING 27/28: retail fills the `hint == 0` branch with bnezl (lui a1 in the delay slot), ours emits bnez
+#ifdef NONMATCHING
+int lgAudEnumHint(int *hint)
+{
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (hint == 0) {
+        printf(D_0047C2A8);
+        return 0x80000004;
+    } else {
+        *hint = *(int *)D_00447F78[0];
+        *(int *)D_00447F78[0] = 0;
+    }
+    return 0;
+}
+#endif
+
+extern int *D_00447F74[];
+extern char D_008EA780[];
+extern const char D_0047C3E0[]; // "lgAudClose: rpc call failed\n"
+int WaitSema(int);
+int SignalSema(int);
+int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
+
+int lgAudClose(int arg)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 3, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C3E0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+extern const char D_0047C650[]; // "lgAudStartRecording: rpc call failed\n"
+extern const char D_0047C678[]; // "lgAudStartPlayback: rpc call failed\n"
+extern const char D_0047C6A0[]; // "lgAudStopPlayback: rpc call failed\n"
+extern const char D_0047C6C8[];
+
+int lgAudStartRecording(int arg)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 4, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C650);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudStopRecording(int arg)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 5, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C650);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudStartPlayback(int arg)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 6, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C678);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudStopPlayback(int arg)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 7, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C6A0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudResumePlayback(int arg)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 0x11, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C6C8);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
 int sceSifInitRpc(int);
 int sceSifBindRpc(void *, int, int);
 
