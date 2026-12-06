@@ -237,6 +237,86 @@ int lgAudResumePlayback(int arg)
     return 0x80000000;
 }
 
+extern const char D_0047C5E0[]; // "lgAudGetRemainingPlaybackBytes: rpc call failed\n"
+extern const char D_0047C618[]; // "lgAudGetAvailableRecordingBytes: rpc call failed\n"
+
+int lgAudGetRemainingPlaybackBytes(int arg, int *out)
+{
+    int result;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 0x13, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x30, 0, 0) == 0) {
+        result = D_00447F74[0][0];
+        *out = D_00447F74[0][8];
+        SignalSema(D_00447F7C[0]);
+        return result;
+    }
+    printf(D_0047C5E0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudGetAvailableRecordingBytes(int arg, int *out)
+{
+    int result;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    if (sceSifCallRpc(D_008EA780, 0x12, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x30, 0, 0) == 0) {
+        result = D_00447F74[0][0];
+        *out = D_00447F74[0][8];
+        SignalSema(D_00447F7C[0]);
+        return result;
+    }
+    printf(D_0047C618);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+// NONMATCHING 59/61 (both volume setters): `move t3,zero` / `lw v0,0(s0)` are scheduled the other way round
+#ifdef NONMATCHING
+int lgAudSetPlaybackVolume(int arg, unsigned char left, unsigned char right)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    ((unsigned char *)D_00447F74[0])[0x10] = left;
+    ((unsigned char *)D_00447F74[0])[0x11] = right;
+    if (sceSifCallRpc(D_008EA780, 0xD, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C6A0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudSetRecordingVolume(int arg, unsigned char left, unsigned char right)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    ((unsigned char *)D_00447F74[0])[0x10] = left;
+    ((unsigned char *)D_00447F74[0])[0x11] = right;
+    if (sceSifCallRpc(D_008EA780, 0xE, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C6A0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+#endif
+
 int sceSifInitRpc(int);
 int sceSifBindRpc(void *, int, int);
 

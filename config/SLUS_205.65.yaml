@@ -1749,7 +1749,7 @@ segments:
       - [0x1E8FA0, cpp, decomp/lgsetupkbd_1012]  # decompiled, see config/decompiled.txt
       - [0x1E9098, asm, main/lgAudInit]  # 12 funcs
       - [0x1EA380, cpp, decomp/lgsetupkbd_1013]  # decompiled, see config/decompiled.txt
-      - [0x1EA448, asm, main/lgAudGetRemainingPlaybackBytes]  # 4 funcs
+      - [0x1EA5F8, asm, main/lgAudGetMixer]  # 2 funcs
       - [0x1EA830, cpp, decomp/lgsetupkbd_1014]  # decompiled, see config/decompiled.txt
       - [0x1EAC18, asm, main/lgAudSetPlaybackVolume]  # 3 funcs
       - [0x1EAF50, cpp, decomp/lgcodecinit_1015]  # decompiled, see config/decompiled.txt
