@@ -11,9 +11,29 @@ int JumpGate::msg_save(char *buf)
 }
 
 extern signed char jumpGateDestCount;
-extern unsigned char jumpGateEntries[];
 
 // jumpGateLoad is in jumpgateload.cpp: it needs a memcpy prototype this file's headers conflict with.
+
+struct JumpGateEntry {
+    char name[0x20];
+};
+extern JumpGateEntry jumpGateEntries[];
+void gameGetFullLevelName(char *buf);
+int strcmp(const char *a, const char *b);
+char *strcpy(char *dst, const char *src);
+
+// Remembers the current level as a destination, once.
+void jumpGateAddDestination(void)
+{
+    char buf[0x40];
+    int i;
+    gameGetFullLevelName(buf);
+    for (i = 0; i < jumpGateDestCount; i++) {
+        if (strcmp(jumpGateEntries[i].name, buf) == 0)
+            return;
+    }
+    strcpy(jumpGateEntries[jumpGateDestCount++].name, buf);
+}
 
 void objectAddToRunList(GameObject *obj);
 
