@@ -33,6 +33,11 @@ int commandQueueEmpty() { return queueStart == queueEnd; }
 char *MC_GetLoadName() { return loadName; }
 int getSummaryWidth() { return language ? 0x14E : 0x10D; }
 int getSummaryGap() { return language ? 4 : 9; }
+int getSliderWidth()
+{
+    int w = language ? 0x14E : 0x10D;
+    return w - 0x3D;
+}
 
 void coreStartLoading()
 {

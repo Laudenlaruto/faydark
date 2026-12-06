@@ -4559,3 +4559,4 @@ clearEffectMemory__Fii                         src/main/sounddialog.cpp
 MCA_ClearInfo__Fv                              src/main/mcaprocess.cpp
 MCA_Busy__Fv                                   src/main/mcaprocess.cpp
 playerSelectionSetup__Fv                       src/main/stubs2.cpp
+getSliderWidth__Fv                             src/main/stubs5.cpp
