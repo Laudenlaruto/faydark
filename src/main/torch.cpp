@@ -34,6 +34,37 @@ void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a,
 extern _texture *haloTexture4;
 float ef1Noise(int seed);
 
+extern char levelName[];
+extern char D_004857D8[];
+char *strstr(const char *s, const char *sub);
+void objectRemoveFromRunList(GameObject *o);
+
+// Matches (53/53) once `void msg_run();` is declared in Lantern and f95 is a plain `char`, but that declaration changes
+// Player::castNewStyle (header fragility, cause 2 of docs/matching-notes.md: 24 bytes differ, any position in the class).
+// Enable it together with moving castNewStyle out of reach of the headers.
+#if 0
+// Flickers the radius of its light; in the levels the string names, the light is not used for world lighting. Leaves the
+// run list once its counter passes 30.
+void Lantern::msg_run()
+{
+    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    float r = (float)((int)(n * 22.0f) + 0xA0);
+    Light *l = &light;
+    l->radius = r;
+    l->worldRadius = r;
+    float inv = 1.0f / (r * r);
+    l->intensity = inv;
+    l->worldDirZ = inv;
+    if (strstr(levelName + 0x51, D_004857D8))
+        light.worldRadius = 0;
+    if (f95 > 30) {
+        objectRemoveFromRunList(this);
+        f94 = 0;
+    }
+    f95++;
+}
+#endif
+
 // An orange halo that flickers; the first time it is drawn the lantern also goes on the run list.
 void Lantern::msg_draw()
 {
