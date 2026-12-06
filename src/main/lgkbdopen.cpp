@@ -391,6 +391,88 @@ int lgKbdTranslate(int index, LgTransIn *in, int *out)
 }
 #endif
 
+struct LgRdEnt {
+    char pad00[0x10];
+    int f10;
+    int pad14[2];
+    int st;
+    int pad20;
+    unsigned short head;
+    unsigned short tail;
+    LgTransEvent ev[10];
+    LgTransEvent last;
+    unsigned long next;
+    char padE0[0x30];
+};
+struct LgRdTab {
+    char pad00[0x2C];
+    int sem;
+    char pad30[0x10];
+    int cnt;
+    char pad44[0x1C];
+    int f60;
+    char pad64[0xC];
+    long f70;
+    int f78;
+    int pad7C;
+    unsigned long (*timeFn)();
+    LgRdEnt e[1];
+};
+extern LgRdTab GLibDataRd asm("GLibData");
+int IsEventModifier(void *ev);
+void initialise_event_list(void *list);
+
+#ifdef NONMATCHING
+// 144/146: the repeat path schedules li 3 / the f70 load differently (retail hoists li 3 above the event copy).
+int lgKbdRead(int index, LgTransIn *out)
+{
+    int code, i;
+    unsigned long now;
+    LgRdEnt *p;
+    index--;
+    if (GLibDataRd.cnt < index || index < 0 || out == 0)
+        return 0x80000004;
+    p = &GLibDataRd.e[index];
+    switch (p->st) {
+    case 4:
+        code = 1;
+        break;
+    case 1:
+    case 2:
+        code = 0x8000000f;
+        break;
+    case 6:
+        code = 0x80000006;
+        break;
+    default:
+        code = 0x80000000;
+        break;
+    }
+    if (code != 1)
+        return code;
+    if (p->f10)
+        return p->f10;
+    now = GLibDataRd.timeFn();
+    WaitSema(GLibDataRd.sem);
+    out->count = p->tail;
+    if (p->tail) {
+        for (i = 0; i < p->tail; i++)
+            out->ev[i] = p->ev[i];
+        p->last = p->ev[p->tail - 1];
+        p->next = now + GLibDataRd.f78;
+    } else if (GLibDataRd.f60 && p->last.type == 1 && now >= p->next && !IsEventModifier(&p->last)) {
+        out->ev[0] = p->last;
+        out->count = 1;
+        out->ev[0].type = 3;
+        p->next = now + GLibDataRd.f70;
+    }
+    out->flags = 0;
+    initialise_event_list(p);
+    SignalSema(GLibDataRd.sem);
+    return 0;
+}
+#endif
+
 struct LgDevInfo {
     short a, b, c, d;
     unsigned char f0 : 4;
