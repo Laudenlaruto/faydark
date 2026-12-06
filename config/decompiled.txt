@@ -4615,3 +4615,6 @@ cast__15SkillFireFlaresiP8CreatureG6Point3s    src/main/skillcasts.cpp
 cast__15SkillHolyStrikeiP8CreatureG6Point3s    src/main/skillholystrikecast.cpp
 cast__18SkillDismissUndeadiP8CreatureG6Point3s    src/main/skilldismissundeadcast.cpp
 cast__10SkillShockiP8CreatureG6Point3s    src/main/skillshockcast.cpp
+cast__16SkillDiseaseBoltiP8CreatureG6Point3s    src/main/skilldiseasecasts.cpp
+cast__17SkillDiseaseTrailiP8CreatureG6Point3s    src/main/skilldiseasecasts.cpp
+cast__11SkillChargeiP8CreatureG6Point3s    src/main/skilldiseasecasts.cpp
