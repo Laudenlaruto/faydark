@@ -220,6 +220,30 @@ void playerSelectionStart()
     playerSelRunning = 1;
 }
 
+extern Point3 startPos;
+extern Point3 endPos;
+extern int jumpGateTime;
+
+// Starts a jump: it begins at the camera and ends 90 above the camera's last target.
+void initJumpEffect()
+{
+    Point3 r;
+    Point3 *dst = &endPos;
+    Point3 *o;
+    startPos = worldCameraPos;
+    jumpGateTime = 0;
+    Point3 out = gameCam->GetLastTarget();
+    Point3 *p = &out;
+    Point3 off;
+    o = &off;
+    o->y = o->x = 0.0f;
+    o->z = 90.0f;
+    r.x = p->x + o->x;
+    r.y = p->y;
+    r.z = p->z + o->z;
+    *dst = r;
+}
+
 struct NamePadExtras {
     unsigned char c[29];
 };

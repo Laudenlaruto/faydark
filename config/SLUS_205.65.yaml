@@ -1249,7 +1249,7 @@ segments:
       - [0x1846F8, cpp, decomp/jumpgate_768]  # decompiled, see config/decompiled.txt
       - [0x1847A0, cpp, decomp/jumpgateload_769]  # decompiled, see config/decompiled.txt
       - [0x184830, cpp, decomp/stubs2_770]  # decompiled, see config/decompiled.txt
-      - [0x184838, asm, main/JumpGate_2]  # 2 funcs
+      - [0x1848F8, asm, main/JumpGate_2]  # 1 funcs
       - [0x184918, asm, main/LavaTractor]  # 2 funcs
       - [0x184C08, cpp, decomp/stubs13_771]  # decompiled, see config/decompiled.txt
       - [0x184E08, cpp, decomp/stubs2_772]  # decompiled, see config/decompiled.txt
