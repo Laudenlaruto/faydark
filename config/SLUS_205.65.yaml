@@ -1227,8 +1227,7 @@ segments:
       - [0x1804B8, cpp, decomp/stubs2_753]  # decompiled, see config/decompiled.txt
       - [0x1804C0, asm, main/getSliderWidth]  # 1 funcs
       - [0x1804D8, cpp, decomp/stubs3_754]  # decompiled, see config/decompiled.txt
-      - [0x1804E8, asm, main/playerSelectionSetup]  # 1 funcs
-      - [0x180508, cpp, decomp/stubs2_755]  # decompiled, see config/decompiled.txt
+      - [0x1804E8, cpp, decomp/stubs2_755]  # decompiled, see config/decompiled.txt
       - [0x180510, asm, main/initLightInfo]  # 6 funcs
       - [0x1808D0, cpp, decomp/stubs12_756]  # decompiled, see config/decompiled.txt
       - [0x180908, asm, main/switchToNamePad]  # 1 funcs

@@ -136,4 +136,6 @@ int shopNumItemsInGrid(int a, int b, int c) { return 0; }
 void gameLineDebugDraw() {}
 int getSummaryGapWrap() { return 0x29; }
 int playerSelectionRunning() { return playerSelRunning; }
+void init();
+void playerSelectionSetup() { init(); }
 int jumpGateJumping() { return jumping; }
