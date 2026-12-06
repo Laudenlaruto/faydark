@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-06 (unattended run, afternoon): main/GothTrap, main/Gnome, main/Torch
+- Matched: GothTrap::GothTrap, EggSack::EggSack (ascending-loop form), Candle2::Candle2, Lamp::msg_draw, Lantern::msg_draw.
+- NONMATCHING drafts: AntTrap::msg_run 52/129, Gnome::msg_draw and GnomeNavigator::msg_draw 97/116 (retail hoists no constant 1
+  and tests the camera with xori; ours keeps 1 in s2). Lessons: write `Point3 *pq = &q; pq->x *= inv;` for the
+  projection; match.py needs the ctors declared (temporarily, in monsters.h) for gnome.cpp.
+- Written and matching but kept under `#if 0` in torch.cpp: Lantern::msg_run (53/53, needs `char f95`) and Lamp::Lamp (78/78,
+  `Light *l = &light` for the first block, position copied through a second Point3). Declaring either in gameobject.h changes
+  Player::castNewStyle (header fragility, cause 2), so they wait until castNewStyle is moved out of reach of the headers
+  (needs Player/SkillHead stand-ins). Every remaining Torch todo needs a new declaration, so the unit is blocked on that.
+- Blocked: lgAudASync matches alone but its asm chunk is followed by undecompiled neighbours (func_002EAEA8, func_002EAF10) that
+  the split drops, so the link fails; sceResetttyinit needs -G0; handleShieldHit as above.
+
 ## 2026-12-06 (unattended run, closing): main/playerSelectionStart (stubs2.cpp, stubs5.cpp)
 - Matched: playerSelectionSetup, getSliderWidth, initPreSelect, initPostSelect, changeHairStyle, changeHairColor.
   4564 functions, 27.689% of code bytes.
