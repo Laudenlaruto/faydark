@@ -4565,3 +4565,4 @@ initPostSelect__Fv                             src/main/stubs2.cpp
 changeHairStyle__Fii                           src/main/stubs2.cpp
 changeHairColor__Fii                           src/main/stubs2.cpp
 _$_6Wraith                                       src/main/gameobject.cpp
+changeBeard__Fii                              src/main/stubs2.cpp
