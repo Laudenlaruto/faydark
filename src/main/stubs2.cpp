@@ -2,6 +2,8 @@
 
 struct Point3 {
     float x, y, z;
+    Point3() {}
+    Point3(float a, float b, float c) : x(a), y(b), z(c) {}
 };
 
 class Camera {
@@ -27,6 +29,7 @@ public:
     char noTargetUpdates;       // 0x16C
     char cutWasActive;          // 0x16D
 
+    void SetMode(int mode);
     void SetCutWasActive();
     void SetPitchAtLevel(int level, int p);
     Point3 GetLastTarget();
@@ -176,6 +179,45 @@ void npcLookAtCamera()
         d.z = q->z - worldCameraPos.z;
         o->heading = -0x4000 - iatan2(d.x, d.y);
     }
+}
+
+struct SoundLumpName {
+    char c[11];
+};
+extern SoundLumpName D_00476198; // "interfac.lmp"
+extern SoundLumpName D_004761A8; // "sel_fr.lmp"
+extern SoundLumpName D_004761B8; // "sel_ge.lmp"
+extern SoundLumpName D_004761C8; // "sel_en.lmp"
+extern SoundLumpName playerSelectSoundLump;
+extern char D_004761D8[]; // "playerSelection"
+extern char firstTime_00486D88;
+extern char language;
+extern Camera *gameCam;
+void hudResetFadeScreen(int a);
+int hudFadeScreen(int a);
+void *lumpLoad(char *name);
+void lightPushSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
+void engineAddTask(void (*task)(), int priority, char *name, int flags);
+void playerSelectionTask();
+
+void playerSelectionStart()
+{
+    firstTime_00486D88 = 1;
+    hudResetFadeScreen(1);
+    hudFadeScreen(0);
+    gameCam->SetMode(0);
+    Point3 dir(0.0f, 0.0f, -1.0f);
+    lightPushSceneLights(dir, 0x80, 0, 0, 0x80, 0, 0, 0, 0, 0x80);
+    lumpLoad((char *)&D_00476198);
+    if (language == 3)
+        playerSelectSoundLump = D_004761A8;
+    else if (language == 4)
+        playerSelectSoundLump = D_004761B8;
+    else
+        playerSelectSoundLump = D_004761C8;
+    lumpLoad((char *)&playerSelectSoundLump);
+    engineAddTask(playerSelectionTask, 9, D_004761D8, 1);
+    playerSelRunning = 1;
 }
 
 struct NamePadExtras {
