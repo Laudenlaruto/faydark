@@ -4636,3 +4636,5 @@ switchToNamePad__Fv    src/main/stubs2.cpp
 convertMax__Ff    src/main/kdtreeconvert.cpp
 convertMin__Ff    src/main/kdtreeconvert.cpp
 keyboardGetNextKey__Fv    src/main/keyboard.cpp
+__eq__FRC3msgT0    src/main/keyboard.cpp
+textSystemInit__Fv    src/main/keyboard.cpp

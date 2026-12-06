@@ -231,3 +231,23 @@ int keyboardGetNextKey()
         return c;
     }
 }
+
+int operator==(const msg &a, const msg &b)
+{
+    if (a.b02 != b.b02)
+        return 0;
+    if (a.type != b.type)
+        return 0;
+    if (a.b01 != b.b01)
+        return 0;
+    return memcmp(a.data, b.data, a.type + 1) == 0;
+}
+
+void VIStartKeyboardDriver();
+
+// Starts the keyboard driver and the keyboard state.
+void textSystemInit()
+{
+    VIStartKeyboardDriver();
+    vik.Init();
+}
