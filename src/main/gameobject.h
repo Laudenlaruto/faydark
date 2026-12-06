@@ -995,9 +995,10 @@ class Lantern : public GameObject {
 public:
     Light light;           // 0x4C
     Point3 f88;
-    unsigned char f94;
+    char f94;
     unsigned char f95;
     GameObject *clone();
+    void msg_draw();
 };
 
 class DummyDamager : public Projectile {

@@ -31,6 +31,21 @@ struct _texture;
 extern _texture *haloTexture5;
 void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend, int mode);
 
+extern _texture *haloTexture4;
+float ef1Noise(int seed);
+
+// An orange halo that flickers; the first time it is drawn the lantern also goes on the run list.
+void Lantern::msg_draw()
+{
+    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    P_FaceSprite(f88, 10.0f, (float)(((int)(n * 22.0f) << 5) + 0x65E4), 0xFA, 0x96, 0, 0x28, haloTexture4, 0, 2);
+    f95 = 0;
+    if (!f94) {
+        objectAddToRunList(this);
+        f94 = 1;
+    }
+}
+
 // A halo sprite; the first time it is drawn the lamp also goes on the run list.
 void Lamp::msg_draw()
 {

@@ -996,8 +996,8 @@ segments:
       - [0x131068, cpp, decomp/stubs12_609]  # decompiled, see config/decompiled.txt
       - [0x1310A8, cpp, decomp/torch_610]  # decompiled, see config/decompiled.txt
       - [0x131120, cpp, decomp/stubs12_611]  # decompiled, see config/decompiled.txt
-      - [0x131160, asm, main/Lantern]  # 2 funcs
-      - [0x131318, cpp, decomp/torch_612]  # decompiled, see config/decompiled.txt
+      - [0x131160, asm, main/Lantern]  # 1 funcs
+      - [0x131240, cpp, decomp/torch_612]  # decompiled, see config/decompiled.txt
       - [0x1313A8, asm, main/Torch_2]  # 1 funcs
       - [0x1313C8, asm, main/NPC]  # 12 funcs
       - [0x133198, cpp, decomp/stubs4_613]  # decompiled, see config/decompiled.txt
