@@ -34,7 +34,8 @@ public:
     char pad00[0xC];
     GameObject *caster;                                 // 0x0C
     char pad10[4];
-    virtual ~Spell();                                 // vtable slot 0x08
+    unsigned eRand();
+    virtual ~Spell();                                // vtable slot 0x08
     virtual void run(Point3 p, short heading);          // vtable slot 0x10: Creature::runSpells calls it
     virtual void draw();                                // vtable slot 0x18: Creature::draw calls it
 };
