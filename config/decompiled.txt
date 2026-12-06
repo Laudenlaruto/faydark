@@ -4425,6 +4425,8 @@ lgIsBitSet src/main/lgkbdopen.cpp
 lgIsKeyPressed src/main/lgkbdopen.cpp
 setup_kbd_device src/main/lgsetupkbd.cpp
 IsEventModifier src/main/lgsetupkbd.cpp
+lgAudDeInit src/main/lgsetupkbd.cpp
+lgAudPrepareForReboot src/main/lgsetupkbd.cpp
 lgAudGetRemainingPlaybackBytes src/main/lgsetupkbd.cpp
 lgAudGetAvailableRecordingBytes src/main/lgsetupkbd.cpp
 lgAudClose src/main/lgsetupkbd.cpp

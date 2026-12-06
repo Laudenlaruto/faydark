@@ -317,6 +317,117 @@ int lgAudSetRecordingVolume(int arg, unsigned char left, unsigned char right)
 }
 #endif
 
+extern const char D_0047C570[]; // "lgAudGetMixer: invalid parameter (mr)\n"
+extern const char D_0047C598[]; // "lgAudGetMixer: rpc call failed\n"
+
+extern const char D_0047C5B8[]; // "lgAudSetMixer: invalid parameter (mr)\n"
+
+struct LgAudMixer {
+    int w0;
+    int w4;
+    int w8;
+    unsigned short wC;
+    unsigned short wE;
+};
+
+// NONMATCHING 61/72 and 59/70: retail schedules `li t2,48` / `move t3,zero` after the 16-byte copy, ours before
+#ifdef NONMATCHING
+int lgAudGetMixer(int arg, LgAudMixer *mr)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (mr == 0) {
+        printf(D_0047C570);
+        return 0x80000004;
+    }
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    *(LgAudMixer *)(D_00447F74[0] + 8) = *mr;
+    if (sceSifCallRpc(D_008EA780, 0xB, 0, D_00447F74[0], 0x30, D_00447F74[0], 0x30, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        mr->wC = ((LgAudMixer *)(D_00447F74[0] + 8))->wC;
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C598);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
+int lgAudSetMixer(int arg, LgAudMixer *mr)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (mr == 0) {
+        printf(D_0047C5B8);
+        return 0x80000004;
+    }
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = arg;
+    *(LgAudMixer *)(D_00447F74[0] + 8) = *mr;
+    if (sceSifCallRpc(D_008EA780, 0xC, 0, D_00447F74[0], 0x30, D_00447F74[0], 0x30, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C598);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+#endif
+
+extern int D_00447F70[];
+extern void (*D_00447F84[])(int);
+extern char D_008EA7C0[];
+int DeleteSema(int);
+int lgAudASync(int, int *);
+
+int lgAudDeInit(void)
+{
+    int sema = D_00447F7C[0];
+    if (sema != -1) {
+        WaitSema(sema);
+        lgAudASync(0, 0);
+        if (D_00447F70[0] != 0) {
+            if (D_00447F84[0] != 0)
+                D_00447F84[0](D_00447F70[0]);
+            D_00447F70[0] = 0;
+        }
+        sceSifCallRpc(D_008EA780, 0x16, 0, D_008EA7C0, 0x20, D_008EA7C0, 0, 0, 0);
+        *(int *)(D_008EA780 + 0x24) = 0;
+        SignalSema(D_00447F7C[0]);
+        DeleteSema(D_00447F7C[0]);
+        D_00447F7C[0] = -1;
+    }
+    return 0;
+}
+
+extern const char D_0047C6F0[]; // "lgAudPrepareForReboot: error: an async call is in progress...\n"
+extern const char D_0047C730[]; // "lgAudPrepareForReboot: rpc call failed\n"
+
+int lgAudPrepareForReboot(void)
+{
+    int ret;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (lgAudASync(1, 0) != 0) {
+        printf(D_0047C6F0);
+        return 0x80000008;
+    }
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][3] = -1;
+    if (sceSifCallRpc(D_008EA780, 0x14, 0, D_00447F74[0], 0x20, D_00447F74[0], 0x20, 0, 0) == 0) {
+        ret = D_00447F74[0][0];
+        SignalSema(D_00447F7C[0]);
+        return ret;
+    }
+    printf(D_0047C730);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+
 int sceSifInitRpc(int);
 int sceSifBindRpc(void *, int, int);
 
