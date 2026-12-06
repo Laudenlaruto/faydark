@@ -4625,3 +4625,4 @@ runEffect__16SpellCriticalHitP8Creature    src/main/skillcriticalhiteffect.cpp
 runEffect__22SpellRangerCriticalHitP8Creature    src/main/skillcriticalhiteffect.cpp
 run__19SpellSummonSkeletonG6Point3s    src/main/skillspellruns.cpp
 run__18SpellHammerOfWrathG6Point3s    src/main/skillspellruns.cpp
+getYawScale__11SpellCharge    src/main/skillchargeyaw.cpp
