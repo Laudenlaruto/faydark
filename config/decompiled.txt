@@ -4378,6 +4378,7 @@ __7AntTrapPcG6Point3sPPc   src/main/gothtrap.cpp
 __8HateHolePcG6Point3sPPc   src/main/gothtrap.cpp
 setPassableState__10HateBridgeb   src/main/gothtrap.cpp
 setPassableState__8HateHoleb   src/main/gothtrap.cpp
+setPassableState__8GothTrapb   src/main/gothtrap.cpp
 canCast__15SkillFireFlaresP8Creature   src/main/skillcancast.cpp
 canCast__12SkillBlessedP8Creature   src/main/skillcancast.cpp
 canCast__18SkillAncestralCallP8Creature   src/main/skillcancast.cpp

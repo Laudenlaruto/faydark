@@ -43,6 +43,22 @@ void HateBridge::setPassableState(bool passable)
     }
 }
 
+void GothTrap::setPassableState(bool passable)
+{
+    worldSetDoorCollision(world, doorId, 1);
+    if (state == 0) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, 0.0f), 0);
+        worldSetDoorHeight(world, doorId, baseHeight);
+    }
+    if (state == 1) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, baseHeight - 350.0f);
+    } else if (state == 2) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, baseHeight + 256.0f);
+    }
+}
+
 void HateHole::setPassableState(bool passable)
 {
     if (state == 1) {

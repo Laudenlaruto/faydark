@@ -13,6 +13,13 @@ public:
     HackDoor(char *name, Point3 pos, short heading, char **res);
 };
 
+class GothTrap : public AutoProp {
+public:
+    float baseHeight;           // 0x190: the door's height when it is not sunk or raised
+    GothTrap(char *name, Point3 pos, short heading, char **res);
+    void setPassableState(bool passable);
+};
+
 class AntTrap : public AutoProp {
 public:
     char pad190[0x198 - 0x190];
