@@ -178,6 +178,32 @@ void npcLookAtCamera()
     }
 }
 
+struct NamePadExtras {
+    unsigned char c[29];
+};
+extern NamePadExtras D_00476848; // punctuation offered after the letters and digits
+extern int nameGridCount;
+extern int nameGridW;
+extern unsigned char fontGrid[];
+
+void initNamePad()
+{
+    NamePadExtras extras = D_00476848;
+    nameGridCount = 0;
+    for (int i = 0; i < 26; i++)
+        fontGrid[nameGridCount++] = 'a' + i;
+    for (int j = 0; j < 10; j++)
+        fontGrid[nameGridCount++] = '0' + j;
+    int k = 0;
+    if (extras.c[0]) {
+        do {
+            fontGrid[nameGridCount++] = extras.c[k];
+            k++;
+        } while (extras.c[k]);
+    }
+    nameGridW = 10;
+}
+
 struct LightInfoTable {
     float f[96];
 };
