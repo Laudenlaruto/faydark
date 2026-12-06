@@ -38,7 +38,8 @@ struct LgKbdTable {
     char p0[0x24];
     int f24;
     int f28;
-    char p2C[0x38 - 0x2C];
+    int f2C;
+    char p30[0x38 - 0x30];
     int f38;
     char p3C[4];
     int count;
@@ -172,6 +173,50 @@ extern const char D_0047C3E0[]; // "lgAudClose: rpc call failed\n"
 int WaitSema(int);
 int SignalSema(int);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
+
+struct LgOpenParam {
+    unsigned char mode;
+    char rest[11];
+    short tail;
+};
+extern const char D_0047C338[]; // "lgAudOpen: invalid parameter (device)\n"
+extern const char D_0047C360[]; // "lgAudOpen: invalid parameter (openparam)\n"
+extern const char D_0047C390[]; // "lgAudOpen: invalid parameter (openparam->Mode)\n"
+extern const char D_0047C3C0[]; // "lgAudOpen: rpc call failed\n"
+
+// NONMATCHING 77/89: only the placement of `li t2,32; move t3,zero` around the struct copy differs
+#ifdef NONMATCHING
+int lgAudOpen(int device, LgOpenParam *openparam, int *handle)
+{
+    int v;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (handle == 0) {
+        printf(D_0047C338);
+        return 0x80000004;
+    }
+    if (openparam == 0) {
+        printf(D_0047C360);
+        return 0x80000004;
+    }
+    if (openparam->mode == 0) {
+        printf(D_0047C390);
+        return 0x80000004;
+    }
+    WaitSema(D_00447F7C[0]);
+    D_00447F74[0][2] = device;
+    *(LgOpenParam *)(D_00447F74[0] + 8) = *openparam;
+    if (sceSifCallRpc(D_008EA780, 2, 0, D_00447F74[0], 0x30, D_00447F74[0], 0x20, 0, 0) == 0) {
+        v = D_00447F74[0][0];
+        *handle = D_00447F74[0][3];
+        SignalSema(D_00447F7C[0]);
+        return v;
+    }
+    printf(D_0047C3C0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+#endif
 
 int lgAudClose(int arg)
 {
