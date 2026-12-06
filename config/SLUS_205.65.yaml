@@ -2037,8 +2037,8 @@ segments:
       - [0x20F5C8, cpp, decomp/gameobject_1255]  # decompiled, see config/decompiled.txt
       - [0x20F680, asm, main/SpiderQueen_2]  # 1 funcs
       - [0x20F6F0, cpp, decomp/gameobject_1256]  # decompiled, see config/decompiled.txt
-      - [0x20F8B0, asm, main/Vampire]  # 5 funcs
-      - [0x20FA98, cpp, decomp/gameobject_1257]  # decompiled, see config/decompiled.txt
+      - [0x20F8B0, asm, main/Vampire]  # 4 funcs
+      - [0x20FA28, cpp, decomp/gameobject_1257]  # decompiled, see config/decompiled.txt
       - [0x20FBA0, cpp, decomp/stubs4_1258]  # decompiled, see config/decompiled.txt
       - [0x20FBA8, cpp, decomp/gameobject_1259]  # decompiled, see config/decompiled.txt
       - [0x20FC10, asm, main/tf8GutChunk]  # 1 funcs
