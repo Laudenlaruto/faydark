@@ -4588,3 +4588,4 @@ run__17SpellMinorHealingG6Point3s              src/main/spellminorhealing.cpp
 npcLookAtCamera__Fv                            src/main/stubs2.cpp
 initLightInfo__Fv                              src/main/stubs2.cpp
 initNamePad__Fv                                src/main/stubs2.cpp
+MC_ReplicateFirstPlayersImportantThings__Fv    src/main/convertpointerstoindicies.cpp

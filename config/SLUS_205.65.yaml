@@ -1095,7 +1095,7 @@ segments:
       - [0x150C10, cpp, decomp/convertpointerstoindicies_667]  # decompiled, see config/decompiled.txt
       - [0x150D48, asm, main/MC_SaveCheckPoint]  # 1 funcs
       - [0x151058, cpp, decomp/convertpointerstoindicies_668]  # decompiled, see config/decompiled.txt
-      - [0x1510B8, asm, main/MC_ReplicateFirstPlayersImportantThings]  # 2 funcs
+      - [0x1511F0, asm, main/mcHeartBeatRun]  # 1 funcs
       - [0x151370, cpp, decomp/convertpointerstoindicies_669]  # decompiled, see config/decompiled.txt
       - [0x151450, asm, main/asyncSaveGame]  # 6 funcs
       - [0x1562D8, cpp, decomp/convertpointerstoindicies_670]  # decompiled, see config/decompiled.txt
