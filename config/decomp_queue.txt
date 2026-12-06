@@ -83,7 +83,7 @@ todo  main/Web                                   43   29128
 todo  main/FireBeetle                            16   10104
 wip   main/Container                            132   47192
 todo  main/AutoProp                              64   30704
-todo  main/GothTrap                              20    3728
+wip   main/GothTrap                             20    3728
 todo  main/Orc                                   29   21880
 todo  main/Goblin                                21   14976
 todo  main/Torch                                 20    7736
@@ -185,7 +185,7 @@ todo  main/supplement_crt0                       10     656
 todo  main/setup                                  6     384
 todo  main/setup_2                                5     320
 todo  main/SetT2                                 36    4968
-wip   main/lgKbdOpen                             24    5184
+partial main/lgKbdOpen                            24    5184
 todo  main/get_time                               3     192
 todo  main/lgCodecInit                            8    1824
 done  main/min                                    2      32

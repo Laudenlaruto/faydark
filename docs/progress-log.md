@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-06 (unattended run, later): main/GothTrap (gothtrap.cpp), main/lgKbdOpen
+- Matched: HackDoor, HateGate, HateInto, HateBridge, HateHole and AntTrap constructors; HateGate/HateInto/HateBridge msg_run;
+  HateBridge, HateHole and GothTrap setPassableState. 4556 functions, 27.638% of code bytes.
+- NONMATCHING drafts: lgKbdRead 144/146, lgKbdTranslate 117/120, lgMouseRead 81/127 (frame 0x40 vs 0x30).
+- Left: AntTrap::msg_run (frame 0x470 vs 0x4A0 over many variants), GothTrap and EggSack constructors (the latter needs AutoPropLP),
+  Gnome::msg_draw (retail keeps the camera mode in s2 and reuses it as the constant 1; int casts must be `cvt.w.s`).
+
 ## 2026-12-06 (unattended run): main/setup_kbd_device (lgsetupkbd.cpp)
 - Matched: IsEventModifier, initialise_key_press_buffer, initialise_keyboard_state, connect_to_iop_server, kdm_rpccall_end,
   lgAudClose / DeInit / PrepareForReboot, Start/Stop Recording / Playback, ResumePlayback, GetRemainingPlaybackBytes,
