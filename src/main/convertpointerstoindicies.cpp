@@ -814,3 +814,28 @@ char *getSlotName(int port, int slot, char *maxSlots)
     }
     return name;
 }
+
+extern char D_00475390[]; // "memcardLoadGame"
+extern char D_004753A0[]; // "Memcard2OverwriteMsg"
+extern char D_004753B8[]; // "Memcard3SaveMsg"
+extern int browserOverwrite;
+extern float progress;
+
+// The progress bar of a card load or save, with the message naming the slot underneath.
+void drawProgress(void)
+{
+    unsigned short buf[0x200];
+    rectangleDraw(0x77, 0x105, (int)progress + 0x77, 0x10F, 6, ((int)((float)flareAlpha_00486CB0 * 0.0078125f * 128.0f) << 24) | 0x276B7F);
+    rectangleDraw(0x77, 0x103, 0x209, 0x111, 6, ((int)((float)flareAlpha_00486CB0 * 0.0078125f * 64.0f) << 24) | 0x141414);
+    if (asyncMode == 3) {
+        unsigned short *fmt = textGetString(D_00475390);
+        usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    } else if (browserOverwrite != 0) {
+        unsigned short *fmt = textGetString(D_004753A0);
+        usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    } else {
+        unsigned short *fmt = textGetString(D_004753B8);
+        usprintf(buf, fmt, 137.0f, (float)(int)getSlotName(-1, -1, 0), 137.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    }
+    hudShowMsg(0, buf, 0, flareAlpha_00486CB0, 0, 0);
+}
