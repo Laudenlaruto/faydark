@@ -20,6 +20,17 @@ HateInto::HateInto(char *name, Point3 pos, short heading, char **res) : AutoProp
 
 void objectAddToRunList(GameObject *o);
 
+struct _worldHeader;
+extern _worldHeader *world;
+int worldGetDoorHeight(_worldHeader *w, int door);
+
+HateHole::HateHole(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    flags |= 1;
+    doorHeight = worldGetDoorHeight(world, doorId);
+    objectAddToRunList(this);
+}
+
 AntTrap::AntTrap(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;

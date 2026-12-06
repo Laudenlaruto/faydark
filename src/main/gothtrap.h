@@ -20,6 +20,13 @@ public:
     AntTrap(char *name, Point3 pos, short heading, char **res);
 };
 
+class HateHole : public AutoProp {
+public:
+    char pad190[0x198 - 0x190];
+    float doorHeight;           // 0x198
+    HateHole(char *name, Point3 pos, short heading, char **res);
+};
+
 class HateBridge : public AutoProp {
 public:
     HateBridge(char *name, Point3 pos, short heading, char **res);
