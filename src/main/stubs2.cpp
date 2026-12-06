@@ -152,6 +152,33 @@ extern int flareAlpha_00486D3C;
 extern float delta;
 void initPosition(int, int);
 
+#ifdef NONMATCHING
+// 38/42 aligned, same size: only which register holds the high halves of targetObjs and worldCameraPos is swapped.
+struct LookObj {
+    char pad00[0x10];
+    Point3 pos;
+    char pad1c[0x38 - 0x1C];
+    short heading;
+};
+extern Point3 worldCameraPos;
+extern LookObj *targetObjs[];
+int iatan2(float y, float x);
+
+void npcLookAtCamera()
+{
+    LookObj **p = targetObjs;
+    for (int i = 9; i >= 0; i--) {
+        LookObj *o = *p++;
+        Point3 d;
+        Point3 *q = &o->pos;
+        d.x = q->x - worldCameraPos.x;
+        d.y = q->y - worldCameraPos.y;
+        d.z = q->z - worldCameraPos.z;
+        o->heading = -0x4000 - iatan2(d.x, d.y);
+    }
+}
+#endif
+
 void initPreSelect()
 {
     delta = 0.054f;
