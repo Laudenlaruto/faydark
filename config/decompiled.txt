@@ -4597,5 +4597,15 @@ jumpGateInit__FiPcc                            src/main/jumpgateload.cpp
 cast__18SkillAncestralCalliP8CreatureG6Point3s src/main/skillancestralcall.cpp
 cast__9SkillBashiP8CreatureG6Point3s           src/main/skillbashcast.cpp
 cast__21SkillLightningWeaponsiP8CreatureG6Point3s src/main/skilllightningweaponscast.cpp
+cast__16SkillColdWeaponsiP8CreatureG6Point3s   src/main/skillcasts.cpp
+cast__16SkillFireWeaponsiP8CreatureG6Point3s   src/main/skillcasts.cpp
+cast__16SkillConeOfFrostiP8CreatureG6Point3s   src/main/skillcasts.cpp
+cast__16SkillCriticalHitiP8CreatureG6Point3s   src/main/skillcasts.cpp
+cast__15SkillConeOfFireiP8CreatureG6Point3s    src/main/skillcasts.cpp
+cast__22SkillRangerCriticalHitiP8CreatureG6Point3s src/main/skillcasts.cpp
+cast__15SkillWizardBeamiP8CreatureG6Point3s    src/main/skillcasts.cpp
+cast__15SkillHolyShieldiP8CreatureG6Point3s    src/main/skillcasts.cpp
+cast__12SkillHealingiP8CreatureG6Point3s       src/main/skillcasts.cpp
+cast__15SkillShieldBashiP8CreatureG6Point3s    src/main/skillcasts.cpp
 MC_ReplicateFirstPlayersImportantThings__Fv    src/main/convertpointerstoindicies.cpp
 drawProgress__Fv                               src/main/convertpointerstoindicies.cpp
