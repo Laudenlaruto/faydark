@@ -4635,3 +4635,4 @@ getVifAndTex__FPcT0PP12_modelHeaderPP8_texture    src/main/stubs2.cpp
 switchToNamePad__Fv    src/main/stubs2.cpp
 convertMax__Ff    src/main/kdtreeconvert.cpp
 convertMin__Ff    src/main/kdtreeconvert.cpp
+keyboardGetNextKey__Fv    src/main/keyboard.cpp

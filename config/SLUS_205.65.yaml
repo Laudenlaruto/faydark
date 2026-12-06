@@ -1615,8 +1615,7 @@ segments:
       - [0x1C8BA0, asm, main/SkillShieldBash_2]  # 1 funcs
       - [0x1C8BC0, asm, main/SpellPlanarSteelEffect]  # 5 funcs
       - [0x1C9A38, asm, main/SpellHornOmenEffect]  # 5 funcs
-      - [0x1CA440, asm, main/keyboardGetNextKey]  # 1 funcs
-      - [0x1CA550, cpp, decomp/keyboard_976]  # decompiled, see config/decompiled.txt
+      - [0x1CA440, cpp, decomp/keyboard_976]  # decompiled, see config/decompiled.txt
       - [0x1CA660, asm, main/drawUpFrom]  # 1 funcs
       - [0x1CA8D0, cpp, decomp/keyboard_977]  # decompiled, see config/decompiled.txt
       - [0x1CAAB8, asm, main/textSend]  # 5 funcs

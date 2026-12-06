@@ -31,6 +31,7 @@ public:
     void Free();
     unsigned char TranslateEvent(_lgKbdEvent *e);
     void QueueKeyEvent(VIConsoleKey *k);
+    int Read(VIConsoleKey &k);
 };
 
 extern VIKeyboard vik;  // 0x8D86A0

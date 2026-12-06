@@ -180,3 +180,54 @@ void strcpy(unsigned short *dst, const char *src)
         *dst++ = t;
     } while (c != 0);
 }
+
+extern int lastkey;         // 0x4865C8: the key being held, 0 when none
+extern int lasttime;        // 0x4865CC: frames it has been held
+extern int framedone;       // 0x4865D0: the frame it last repeated in
+extern int drawFrameNm;
+
+// The next key typed, or -1; a key held for 31 frames repeats once per frame.
+int keyboardGetNextKey()
+{
+    VIConsoleKey k;
+    int c;
+    if (lastkey != 0)
+        lasttime++;
+    while (1) {
+        if (vik.Read(k) == 0) {
+            if (lasttime >= 31 && lastkey != 0) {
+                int t = drawFrameNm;
+                if (framedone != t) {
+                    framedone = t;
+                    return lastkey;
+                }
+            }
+            return -1;
+        }
+        c = (unsigned char)k.key;
+        switch (c) {
+        case 0x7B: c = 0x5B; break;
+        case 0x7D: c = 0x5D; break;
+        case 0x5B: c = 0x8A; break;
+        case 0x5D: c = 0x8B; break;
+        case 0x7E: c = 0x60; break;
+        case 0x60: c = 0x27; break;
+        case 0x7C: c = 0x8C; break;
+        case 0x13: c = -1; break;
+        case 0x14: c = -1; break;
+        case 0x15: c = -1; break;
+        case 0x16: c = -1; break;
+        case 0x17: c = -1; break;
+        case 0x18: c = -1; break;
+        case 0x19: c = -1; break;
+        }
+        if ((unsigned char)k.flags == 0) {
+            if (c == lastkey)
+                lastkey = 0;
+            continue;
+        }
+        lasttime = 0;
+        lastkey = c;
+        return c;
+    }
+}
