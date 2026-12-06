@@ -15,3 +15,11 @@ int jumpGateLoad(char *buf)
     memcpy(jumpGateEntries, p, 0x1E0);
     return 0x1E4;
 }
+
+// Saves the destination list: a count, then 0x1E0 bytes of entries; returns the size written.
+int jumpGateSave(char *buf)
+{
+    *(int *)buf = jumpGateDestCount;
+    memcpy(buf + 4, jumpGateEntries, 0x1E0);
+    return 0x1E4;
+}

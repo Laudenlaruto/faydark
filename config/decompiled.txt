@@ -4590,5 +4590,6 @@ initLightInfo__Fv                              src/main/stubs2.cpp
 initNamePad__Fv                                src/main/stubs2.cpp
 playerSelectionStart__Fv                       src/main/stubs2.cpp
 jumpGateAddDestination__Fv                     src/main/jumpgate.cpp
+jumpGateSave__FPc                              src/main/jumpgateload.cpp
 MC_ReplicateFirstPlayersImportantThings__Fv    src/main/convertpointerstoindicies.cpp
 drawProgress__Fv                               src/main/convertpointerstoindicies.cpp
