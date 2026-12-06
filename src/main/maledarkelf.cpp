@@ -40,3 +40,22 @@ int MaleDarkElf::msg_load(char *buf)
     initType(1);
     return buf - start;
 }
+
+int iatan2(float y, float x);
+
+// With its weapon up (f458), an elf walking or running (state 3 or 5) turns to fight (state 16) at an alert of kind 2 from
+// within about 55 degrees of the way it faces.
+void MaleDarkElf::msg_alert(int kind, float radius, Point3 where, GameObject *who)
+{
+    if (kind == 2) {
+        if (f458 != 0) {
+            if (state == 3 || state == 5) {
+                if (who) {
+                    int r = iatan2(who->pos.y - pos.y, who->pos.x - pos.x);
+                    if ((unsigned)(r - heading + 0x270F) < 0x4E1F)
+                        setState(16);
+                }
+            }
+        }
+    }
+}

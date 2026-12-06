@@ -4629,3 +4629,5 @@ getYawScale__11SpellCharge    src/main/skillchargeyaw.cpp
 bSpawnMummy__9MummyKing    src/main/mummyking.cpp
 msg_trigger__8Catapulti    src/main/catapult.cpp
 msg_save__13FemaleDarkElfPc    src/main/femaledarkelf.cpp
+msg_alert__13FemaleDarkElfifG6Point3P10GameObject    src/main/femaledarkelf.cpp
+msg_alert__11MaleDarkElfifG6Point3P10GameObject    src/main/maledarkelf.cpp
