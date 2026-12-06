@@ -29,6 +29,7 @@ public:
 
 class HateBridge : public AutoProp {
 public:
+    float baseHeight;           // 0x190: the door's height when it is not sunk or raised
     HateBridge(char *name, Point3 pos, short heading, char **res);
     void msg_run();
     void setPassableState(bool passable);

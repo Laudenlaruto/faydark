@@ -24,6 +24,25 @@ struct _worldHeader;
 extern _worldHeader *world;
 int worldGetDoorHeight(_worldHeader *w, int door);
 
+void worldSetDoorCollision(_worldHeader *w, int door, int on);
+void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading);
+void worldSetDoorHeight(_worldHeader *w, int door, float h);
+
+void HateBridge::setPassableState(bool passable)
+{
+    worldSetDoorCollision(world, doorId, 1);
+    if (state == 0) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, 0.0f), 0);
+        worldSetDoorHeight(world, doorId, baseHeight);
+    }
+    if (state == 1) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, baseHeight - 350.0f);
+    } else if (state == 2) {
+        worldSetDoorHeight(world, doorId, baseHeight + 256.0f);
+    }
+}
+
 HateHole::HateHole(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;
