@@ -16,6 +16,38 @@ int jumpGateLoad(char *buf)
     return 0x1E4;
 }
 
+class AnimationHeader;
+class GameObject;
+extern char D_00476B90[]; // "jumpGateTaskRun"
+extern char D_00476C80[]; // "jumpGateTaskDraw"
+extern char D_00476C90[]; // jump sound sequence
+extern char D_00486080[];
+extern int jumping;
+extern char jumpGateState;
+extern char jumpGateWho;
+extern char *jumpGateHurtDest;
+extern char jumpHidden;
+void engineAddTask(void (*task)(), int priority, char *name, int flags);
+int gameNetKick(int a);
+AnimationHeader *lumpFindResource(char *lump, char *name);
+void soundPlaySequence(AnimationHeader *anim, GameObject *obj, float vol);
+void jumpGateTaskRun();
+void jumpGateTaskDraw();
+
+// Starts a gate jump: remembers who jumps and where, and queues the run and draw tasks.
+void jumpGateInit(int who, char *dest, char hidden)
+{
+    jumpGateWho = who;
+    jumpGateHurtDest = dest;
+    jumpHidden = hidden;
+    jumpGateState = 0;
+    jumping = 0;
+    engineAddTask(jumpGateTaskRun, 0x14, D_00476B90, 0);
+    engineAddTask(jumpGateTaskDraw, 0x14, D_00476C80, 1);
+    gameNetKick(0);
+    soundPlaySequence(lumpFindResource(D_00486080, D_00476C90), 0, 1.0f);
+}
+
 // Saves the destination list: a count, then 0x1E0 bytes of entries; returns the size written.
 int jumpGateSave(char *buf)
 {
