@@ -4620,3 +4620,4 @@ cast__17SkillDiseaseTrailiP8CreatureG6Point3s    src/main/skilldiseasecasts.cpp
 cast__11SkillChargeiP8CreatureG6Point3s    src/main/skilldiseasecasts.cpp
 cast__18SkillDiseaseShieldiP8CreatureG6Point3s    src/main/skilldiseasecasts.cpp
 cast__17SkillExplodeArrowiP8CreatureG6Point3s    src/main/skillexplodearrowcast.cpp
+cast__12SkillBlessediP8CreatureG6Point3s    src/main/skillblessedcast.cpp
