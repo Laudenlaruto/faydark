@@ -311,6 +311,7 @@ class Cyclops : public Creature {
 public:
     int f3C0;                   // 0x3C0: when its state 16 ends
     char pad3C4[0x3C8 - sizeof(Creature) - 4];
+    Cyclops(Point3 pos, short h, char **tags, int kind);
     void msg_draw();
     void initMiniboss();
     const char *getMinibossName();

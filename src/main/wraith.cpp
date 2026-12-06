@@ -32,7 +32,7 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     fAC = 0x10;
     flags64 |= 0x400200000LL;
     animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[19].anim, 1);
+    animAdd(&animation, (AnimationHeader *)resources[9].anim, 1);
     objectAddToSlowRunList(this);
     setAnimEventFlags(3, ev, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(5, 0.4f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);

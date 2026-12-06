@@ -4177,6 +4177,7 @@ loseBodyPart__8Scorpioni                         src/main/scorpion.cpp
 setState__8Scorpioni                             src/main/scorpion.cpp
 msg_save__8FroglockPc                            src/main/froglock.cpp
 msg_load__7CyclopsPc                             src/main/cyclops.cpp
+__7CyclopsG6Point3sPPci                          src/main/cyclops.cpp
 msg_draw__6Wraith                                src/main/wraith.cpp
 isEnemy__6WraithP10GameObject                    src/main/wraith.cpp
 msg_load__8FroglockPc                            src/main/froglock.cpp

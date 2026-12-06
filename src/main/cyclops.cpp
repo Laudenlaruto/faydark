@@ -35,6 +35,51 @@ void Cyclops::dropItem(int item)
 
 extern ParticleDef hitParticleDust2_007D70C0;
 
+extern GameObject::resourceMap cyclopsResourceMap[][27];
+void objectAddToSlowRunList(GameObject *o);
+
+Cyclops::Cyclops(Point3 pos, short h, char **tags, int kind)
+    : Creature(pos, h, cyclopsResourceMap[kind], (float)(int)(eRand() % 14 + 4), tags)
+{
+    c28 = 0x37;
+    turnSpeed = 1.2f;
+    radius = 35.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x8801LL << 18;
+    moveSpeed = 0;
+    active = 0;
+    state = 0;
+    f3C0 = 0;
+    setParameters(7.2f, 1.3f, 5.4f, 1.0f, 1.0f, 1);
+    chunkSet = 0;
+    int r = eRand();
+    if (r & 1)
+        chunkSet |= 1;
+    if (r & 2)
+        chunkSet |= 2;
+    if (r & 4)
+        chunkSet |= 4;
+    if (r & 8)
+        chunkSet |= 8;
+    if (r & 0x10)
+        chunkSet |= 0x10;
+    else
+        chunkSet |= 0x20;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.5f, 1, 1.5f, 2, 2.5f, 4, 0.0f, 0);
+    setAnimEventFlags(5, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(9, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x10, 0.2f, 4, 0.8f, 8, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x12, 3.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+
 #ifdef NONMATCHING
 // Draft, frame size (0xB0) and logic agree, registers do not: retail keeps a second copy of &vel in s6 (the rejection
 // loop writes through s3, the scaling and the call use s6) and one more saved register; ours folds the two pointers and
