@@ -24,7 +24,9 @@ struct LgKbdSlot {
     char p10C[4];
 };
 struct LgKbdTable {
-    char p0[0x40];
+    char p0[0x24];
+    int f24;
+    char p28[0x40 - 0x28];
     int count;
     char p44[0x20];
     int f64;
@@ -70,6 +72,30 @@ int IsEventModifier(LgDevHdr *ev)
     for (i = 0; i < 8; i++) {
         if ((unsigned short)ev->id == ModifierCodes[i])
             return 1;
+    }
+    return 0;
+}
+
+int sceSifInitRpc(int);
+int sceSifBindRpc(void *, int, int);
+
+int connect_to_iop_server(void)
+{
+    LgKbdTable *p = &GLibData;
+    unsigned int i;
+    int end;
+    sceSifInitRpc(0);
+    memset(p, 0, 0x28);
+    while (1) {
+        if (sceSifBindRpc(&GLibData, 0x61766973, 0) < 0) {
+            while (1) {
+            }
+        }
+        if (p->f24 != 0)
+            break;
+        end = -1;
+        for (i = 0xFFFF; i != end; i -= 4) {
+        }
     }
     return 0;
 }
