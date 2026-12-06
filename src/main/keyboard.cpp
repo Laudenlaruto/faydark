@@ -251,3 +251,33 @@ void textSystemInit()
     VIStartKeyboardDriver();
     vik.Init();
 }
+
+extern "C" void *memmove(void *dst, const void *src, unsigned int n);
+extern "C" const char _ctype_[];
+void netSendMessage(int handle, unsigned char *buf, int len);
+
+// Sends the typed message unless it is only blanks, then starts a new one.
+void textSend()
+{
+    int i;
+    int any;
+    char *p = (char *)&outMsg + outMsg.b01;
+    memmove(p + 3, p + 4, outMsg.type - outMsg.b01);
+    outMsg.b01 = -1;
+    outMsg.type--;
+    any = 0;
+    for (i = 0; i < outMsg.type; ) {
+        unsigned char ch = outMsg.data[i++];
+        if (!((_ctype_ + 1)[ch] & 8))
+            any = 1;
+    }
+    if (any) {
+        netSendMessage(dataHandle, (unsigned char *)&outMsg, outMsg.type + 5);
+        waiting = 1;
+    } else {
+        outMsg.type = 1;
+        outMsg.data[0] = 32;
+        outMsg.b01 = 0;
+        outMsg.data[1] = 0;
+    }
+}
