@@ -26,7 +26,10 @@ struct LgKbdSlot {
 struct LgKbdTable {
     char p0[0x24];
     int f24;
-    char p28[0x40 - 0x28];
+    int f28;
+    char p2C[0x38 - 0x2C];
+    int f38;
+    char p3C[4];
     int count;
     char p44[0x20];
     int f64;
@@ -35,6 +38,7 @@ struct LgKbdTable {
 };
 extern LgKbdTable GLibData;
 void *memset(void *, int, unsigned int);
+int iSignalSema(int);
 
 int setup_kbd_device(LgDevHdr *dev)
 {
@@ -74,6 +78,27 @@ int IsEventModifier(LgDevHdr *ev)
             return 1;
     }
     return 0;
+}
+
+// NONMATCHING 18/24: only the scheduling of `li 1` / `lui` and their registers differ (upstream C gives the same)
+#ifdef NONMATCHING
+void initialise_keyboard(LgKbdSlot *slot)
+{
+    slot->f100 = 0;
+    memset(slot->buf104, 0, 8);
+    slot->f26 = 0;
+    slot->f24 = 0;
+    memset(slot->bufE0, 0, 0x20);
+    slot->f10 = 0;
+    slot->f1C = 1;
+    GLibData.f64 = 1;
+}
+#endif
+
+int kdm_rpccall_end(void)
+{
+    if (GLibData.f38 == 0)
+        return iSignalSema(GLibData.f28);
 }
 
 int sceSifInitRpc(int);
