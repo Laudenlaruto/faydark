@@ -1,6 +1,9 @@
 // Unit main/Gnome.
 #include "monsters.h"
 #include "debugrecall.h"
+#include "net.h"
+#include "world.h"
+#include "netlobby.h"
 
 extern GameObject::resourceMap gnomeResourceMap[];
 extern const char D_0046F310[];  // "gnomesoldier"
@@ -346,6 +349,35 @@ void Gnome::msg_run()
         if (animation.status & 0x80)
             objectRemoveFromRunList(this);
         break;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// 90/116 aligned, 0x1d8 vs 0x1c4: we hoist the constant 1 into s2 for both the camera test and the scriptStart test;
+// retail tests the camera with xori and loads the 1 only after scriptStart.
+// Draws the gnome, then a bobbing exclamation mark over its head while its script says so.
+void Gnome::msg_draw()
+{
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (gameCam && gameCam->f34 == 1) {
+        if (findTagString("exclamation", 0)) {
+            if (scriptStart(findTagString("exclamation", 0)) == 1) {
+                Point3 p(pos.x, pos.y, pos.z + 72.0f);
+                if (findTagString("exclamationShort", 0))
+                    p.z = pos.z + 48.0f;
+                Point3 q;
+                float w = matTransform(&q, &worldViewMatrix, &p);
+                float inv = 1.0f / w;
+                q.x *= inv;
+                q.y *= inv;
+                q.z *= inv;
+                _texture *tex = (_texture *)lumpFindResource("icons.lmp", "exclaim.tex");
+                int y = (int)q.y;
+                int x = (int)(q.x * 0.5f);
+                textureDrawColor(tex, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+            }
+        }
     }
 }
 #endif

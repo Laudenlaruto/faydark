@@ -176,6 +176,7 @@ public:
     void initType();
     void setState(int newState);
     void msg_run();
+    void msg_draw();
 };
 
 class GnomeNavigator : public Creature {
