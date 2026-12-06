@@ -4627,3 +4627,4 @@ run__19SpellSummonSkeletonG6Point3s    src/main/skillspellruns.cpp
 run__18SpellHammerOfWrathG6Point3s    src/main/skillspellruns.cpp
 getYawScale__11SpellCharge    src/main/skillchargeyaw.cpp
 bSpawnMummy__9MummyKing    src/main/mummyking.cpp
+msg_trigger__8Catapulti    src/main/catapult.cpp

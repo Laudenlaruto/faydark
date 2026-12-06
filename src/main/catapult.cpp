@@ -10,6 +10,7 @@ public:
     AnimationState anim;        // 0x5C
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_trigger(int id);
 };
 
 // One byte: whether the animation is playing.
@@ -31,4 +32,11 @@ int Catapult::msg_load(char *buf)
         animAdd(&anim, (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
     }
     return buf - p;
+}
+
+// Restarts the animation.
+void Catapult::msg_trigger(int id)
+{
+    animInitState(&anim);
+    animAdd(&anim, (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
 }
