@@ -26,3 +26,18 @@ Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
     f4D = 0;
     objectAddToRunList(this);
 }
+
+struct _texture;
+extern _texture *haloTexture5;
+void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend, int mode);
+
+// A halo sprite; the first time it is drawn the lamp also goes on the run list.
+void Lamp::msg_draw()
+{
+    P_FaceSprite(pos, 13.0f, 7963.0f, 0x80, 0x64, 0x5A, 0x73, haloTexture5, 0, 2);
+    f89 = 0;
+    if (!f88) {
+        objectAddToRunList(this);
+        f88 = 1;
+    }
+}

@@ -908,9 +908,10 @@ public:
 class Lamp : public GameObject {
 public:
     Light light;           // 0x4C
-    unsigned char f88;
+    char f88;
     unsigned char f89;
     GameObject *clone();
+    void msg_draw();
 };
 
 class FireBomblet : public GameObject {

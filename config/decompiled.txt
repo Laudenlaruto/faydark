@@ -4570,3 +4570,4 @@ _$_6Wraith                                       src/main/gameobject.cpp
 changeBeard__Fii                              src/main/stubs2.cpp
 sceInsockTerminate                            src/lib/sce/libinsck.c
 __7Candle2G6Point3 src/main/torch.cpp
+msg_draw__4Lamp src/main/torch.cpp
