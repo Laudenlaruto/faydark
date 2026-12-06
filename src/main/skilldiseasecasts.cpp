@@ -33,6 +33,24 @@ public:
     SpellCharge(int rank, Creature *caster, Skill *skill);
 };
 
+class SpellDiseaseShield {
+public:
+    SpellDiseaseShield(int rank, Creature *caster, Skill *skill);
+};
+
+int SkillDiseaseShield::cast(int rank, Creature *c, Point3 at, short heading)
+{
+    CasterView *v = (CasterView *)c;
+    v->r2 = -100;
+    v->g2 = -100;
+    v->b2 = -100;
+    v->pad = 0;
+    SpellDiseaseShield *s = (SpellDiseaseShield *)blockAlloc(0x1B0);
+    if (s != 0)
+        new (s) SpellDiseaseShield(rank, c, this);
+    return (int)s;
+}
+
 // Turns the caster's glow to a sickly dark and starts the bolt; the caller gets no handle back.
 int SkillDiseaseBolt::cast(int rank, Creature *c, Point3 at, short heading)
 {
