@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-06 (unattended run, closing): main/playerSelectionStart (stubs2.cpp, stubs5.cpp)
+- Matched: playerSelectionSetup, getSliderWidth, initPreSelect, initPostSelect, changeHairStyle, changeHairColor.
+  4564 functions, 27.689% of code bytes.
+- NONMATCHING drafts: npcLookAtCamera 38/42 (high halves of targetObjs / worldCameraPos in swapped registers), changeBeard 45/47
+  (the -1 of the reset lands in v1, retail v0). switchToNamePad (retail's two-pointer fill loop) not committed, 15/25.
+- Upstream row 1 (SpellSecondaryUndeadShield::handleShieldHit): hoisting the -1 in item::description's constructor into a `short`
+  local matches it, but changes createNamedList and the Cyclops constructor, so it stays NONMATCHING (note in skillundeadshield.cpp).
+- Left in the unit: allDone (needs the D_00485FE8 string and several named globals), initLightInfo (96 floats of table data),
+  changeSkin, initPosition, getHairAndSkin.
+
 ## 2026-12-06 (unattended run, last stretch): main/Wraith, main/Cyclops
 - Matched: Wraith::isEnemy, Cyclops constructor. 4558 functions, 27.673% of code bytes.
 - NONMATCHING draft: Wraith constructor 113/132 aligned (0x208 vs 0x210; retail zeroes list3C8 twice, once as a member
