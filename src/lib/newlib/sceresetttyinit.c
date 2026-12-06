@@ -1,6 +1,6 @@
 /* main/sceResetttyinit: Sony's newlib syscall stubs (console only, no files). */
 
-extern int ttyinit;
+extern int ttyinit[];
 
 /* newlib's struct stat (mips); only the fields the stub writes */
 struct stat {
@@ -10,10 +10,8 @@ struct stat {
     long long st_pad48;         /* 0x48 */
 };
 
-#ifdef NONMATCHING
-/* retail addresses ttyinit with lui/addiu (not gp-relative): this file was built without small data (-G0) */
-void sceResetttyinit(void) { ttyinit = 0; }
-#endif
+/* ttyinit is an array of unknown size, so it is not small data (lui/sw, not gp-relative) */
+void sceResetttyinit(void) { ttyinit[0] = 0; }
 
 int close(int fd) { return -1; }
 
