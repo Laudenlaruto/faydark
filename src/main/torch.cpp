@@ -15,3 +15,14 @@ int Torch::msg_load(char *buf)
         flags |= 1;
     return buf - start;
 }
+
+void objectAddToRunList(GameObject *o);
+
+Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
+{
+    c28 = -16;
+    flags |= 1;
+    f4C = 0;
+    f4D = 0;
+    objectAddToRunList(this);
+}

@@ -142,6 +142,7 @@ class Candle2 : public GameObject {
 public:
     unsigned char f4C;
     unsigned char f4D;
+    Candle2(Point3 pos);
     GameObject *clone();
 };
 
