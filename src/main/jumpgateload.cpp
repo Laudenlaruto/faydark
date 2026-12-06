@@ -23,3 +23,10 @@ int jumpGateSave(char *buf)
     memcpy(buf + 4, jumpGateEntries, 0x1E0);
     return 0x1E4;
 }
+
+// Only used for its size: saves into a scratch buffer.
+int jumpGateSaveFootPrint(void)
+{
+    char buf[0x1000];
+    return jumpGateSave(buf);
+}
