@@ -961,8 +961,7 @@ segments:
       - [0x126290, cpp, decomp/stubs4_586]  # decompiled, see config/decompiled.txt
       - [0x126298, cpp, decomp/gothtrap_587]  # decompiled, see config/decompiled.txt
       - [0x126318, cpp, decomp/stubs8_588]  # decompiled, see config/decompiled.txt
-      - [0x126338, asm, main/HateHole]  # 1 funcs
-      - [0x1263E8, cpp, decomp/gothtrap_589]  # decompiled, see config/decompiled.txt
+      - [0x126338, cpp, decomp/gothtrap_589]  # decompiled, see config/decompiled.txt
       - [0x126548, cpp, decomp/stubs13_590]  # decompiled, see config/decompiled.txt
       - [0x126578, asm, main/AntTrap_2]  # 1 funcs
       - [0x126598, asm, main/Orc]  # 1 funcs

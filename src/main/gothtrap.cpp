@@ -43,6 +43,16 @@ void HateBridge::setPassableState(bool passable)
     }
 }
 
+void HateHole::setPassableState(bool passable)
+{
+    if (state == 1) {
+        worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -350.0f), 0);
+        worldSetDoorHeight(world, doorId, doorHeight - 350.0f);
+    } else if (state == 2) {
+        worldSetDoorHeight(world, doorId, doorHeight + 256.0f);
+    }
+}
+
 HateHole::HateHole(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
 {
     flags |= 1;
