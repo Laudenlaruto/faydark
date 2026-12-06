@@ -179,6 +179,45 @@ void npcLookAtCamera()
 }
 #endif
 
+struct SelectTarget {
+    char pad00[2];
+    char flag;
+    char pad03[6];
+    char count;
+    char pad0a[636 - 0xA];
+};
+extern char targets[];
+extern char hairStyleSetting[];
+
+int changeHairStyle(int who, int delta)
+{
+    if (delta == 0) {
+        hairStyleSetting[who] = 0;
+        return 0;
+    }
+    int lo = 0;
+    int hi;
+    SelectTarget *t = (SelectTarget *)(targets + 0x10) + who;
+    hi = t->count - 1;
+    if (t->flag != 0) {
+        hi = t->count - 2;
+        lo = -1;
+    }
+    if (delta > 0) {
+        if (hairStyleSetting[who] < hi) {
+            hairStyleSetting[who] += delta;
+            return 1;
+        }
+    }
+    if (delta >= 0)
+        return 0;
+    if (lo < hairStyleSetting[who]) {
+        hairStyleSetting[who] += delta;
+        return 1;
+    }
+    return 0;
+}
+
 void initPreSelect()
 {
     delta = 0.054f;

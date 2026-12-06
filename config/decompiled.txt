@@ -4562,3 +4562,4 @@ playerSelectionSetup__Fv                       src/main/stubs2.cpp
 getSliderWidth__Fv                             src/main/stubs5.cpp
 initPreSelect__Fv                              src/main/stubs2.cpp
 initPostSelect__Fv                             src/main/stubs2.cpp
+changeHairStyle__Fii                           src/main/stubs2.cpp
