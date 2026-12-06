@@ -4584,3 +4584,4 @@ __tf8HateGate                                    src/main/gothtrap.cpp
 __tf8HateHole                                    src/main/gothtrap.cpp
 __tf8HateInto                                    src/main/gothtrap.cpp
 sceResetttyinit                                src/lib/newlib/sceresetttyinit.c
+run__17SpellMinorHealingG6Point3s              src/main/spellminorhealing.cpp
