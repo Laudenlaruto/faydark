@@ -4623,3 +4623,5 @@ cast__17SkillExplodeArrowiP8CreatureG6Point3s    src/main/skillexplodearrowcast.
 cast__12SkillBlessediP8CreatureG6Point3s    src/main/skillblessedcast.cpp
 runEffect__16SpellCriticalHitP8Creature    src/main/skillcriticalhiteffect.cpp
 runEffect__22SpellRangerCriticalHitP8Creature    src/main/skillcriticalhiteffect.cpp
+run__19SpellSummonSkeletonG6Point3s    src/main/skillspellruns.cpp
+run__18SpellHammerOfWrathG6Point3s    src/main/skillspellruns.cpp
