@@ -438,3 +438,20 @@ int getVifAndTex(char *name, char *variant, _modelHeader **vif, _texture **tex)
     *tex = (_texture *)lumpFindResource(npcLumpName, texName);
     return *vif != 0;
 }
+
+extern int nameGridPos;
+extern signed char showNoNamePrompt;
+extern float otherHermiteTime;
+void setNewGridPosition(int, int);
+
+// Refills the first 26 grid cells with the letters and starts the name pad at its first cell.
+void switchToNamePad(void)
+{
+    for (int i = 0; i < 26; i++)
+        fontGrid[i] = 'a' + i;
+    nameGridPos = -3;
+    setNewGridPosition(0, 0);
+    float one = 1.0f;
+    showNoNamePrompt = 0;
+    otherHermiteTime = one;
+}

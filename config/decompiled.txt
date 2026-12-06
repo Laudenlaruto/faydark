@@ -4632,3 +4632,4 @@ msg_save__13FemaleDarkElfPc    src/main/femaledarkelf.cpp
 msg_alert__13FemaleDarkElfifG6Point3P10GameObject    src/main/femaledarkelf.cpp
 msg_alert__11MaleDarkElfifG6Point3P10GameObject    src/main/maledarkelf.cpp
 getVifAndTex__FPcT0PP12_modelHeaderPP8_texture    src/main/stubs2.cpp
+switchToNamePad__Fv    src/main/stubs2.cpp
