@@ -138,4 +138,34 @@ int getSummaryGapWrap() { return 0x29; }
 int playerSelectionRunning() { return playerSelRunning; }
 void init();
 void playerSelectionSetup() { init(); }
+
+struct PlayerSelectInfo {
+    char pad[0x20];
+    char skin;
+    char pad21[8];
+};
+extern PlayerSelectInfo playerSelectInfo[];
+extern int curPlayer;
+extern int selectMode;
+extern int lockAlpha;
+extern int flareAlpha_00486D3C;
+extern float delta;
+void initPosition(int, int);
+
+void initPreSelect()
+{
+    delta = 0.054f;
+    flareAlpha_00486D3C = 0;
+    lockAlpha = 0;
+    selectMode = 0;
+    initPosition(0, playerSelectInfo[curPlayer].skin);
+}
+
+void initPostSelect()
+{
+    initPosition(playerSelectInfo[curPlayer].skin, 0);
+    delta = 0.054f;
+    selectMode = 7;
+    lockAlpha = 1;
+}
 int jumpGateJumping() { return jumping; }
