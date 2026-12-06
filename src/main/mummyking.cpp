@@ -16,6 +16,16 @@ int MummyKing::bSpawnSnake()
     return 0;
 }
 
+// Whether the king may spawn a mummy: while one of the per-player ints at 0x454 is still 0, else if the int at 0x464 is.
+int MummyKing::bSpawnMummy()
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (*(int *)((char *)this + 0x454 + i * 4) == 0)
+            return 1;
+    }
+    return *(int *)((char *)this + 0x464) == 0;
+}
+
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 

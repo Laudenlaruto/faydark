@@ -1020,7 +1020,7 @@ segments:
       - [0x13BCF0, cpp, decomp/mummy_622]  # decompiled, see config/decompiled.txt
       - [0x13BE40, cpp, decomp/minibosses_623]  # decompiled, see config/decompiled.txt
       - [0x13BEB8, cpp, decomp/mummyking_624]  # decompiled, see config/decompiled.txt
-      - [0x13C010, asm, main/DustDevil]  # 6 funcs
+      - [0x13C060, asm, main/DustDevil]  # 5 funcs
       - [0x13C330, asm, main/UndeadKnight]  # 1 funcs
       - [0x13C638, cpp, decomp/undeadknight_625]  # decompiled, see config/decompiled.txt
       - [0x13C798, asm, main/UndeadKnightClone]  # 7 funcs
