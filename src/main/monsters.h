@@ -131,6 +131,7 @@ public:
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
+    int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_draw();
 };

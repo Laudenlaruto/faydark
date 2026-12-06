@@ -1256,8 +1256,8 @@ segments:
       - [0x184E10, cpp, decomp/stubs13_774]  # decompiled, see config/decompiled.txt
       - [0x184F20, asm, main/FemaleDarkElf]  # 2 funcs
       - [0x185708, cpp, decomp/femaledarkelf_775]  # decompiled, see config/decompiled.txt
-      - [0x185830, asm, main/MaleDarkElf]  # 8 funcs
-      - [0x189548, cpp, decomp/femaledarkelf_776]  # decompiled, see config/decompiled.txt
+      - [0x185830, asm, main/MaleDarkElf]  # 7 funcs
+      - [0x1894D8, cpp, decomp/femaledarkelf_776]  # decompiled, see config/decompiled.txt
       - [0x1895C8, asm, main/FemaleDarkElf_2]  # 1 funcs
       - [0x189680, cpp, decomp/maledarkelf_777]  # decompiled, see config/decompiled.txt
       - [0x189788, asm, main/MaleDarkElf_2]  # 1 funcs

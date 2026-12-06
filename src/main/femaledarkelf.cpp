@@ -39,3 +39,19 @@ int FemaleDarkElf::msg_load(char *buf)
     initType(1);
     return buf - start;
 }
+
+// Saves the creature, then the elf's own words.
+int FemaleDarkElf::msg_save(char *buf)
+{
+    char *start = buf;
+    buf += Creature::msg_save(buf);
+    *(int *)buf = f3C0;
+    buf += 4;
+    *(int *)buf = f3C4;
+    buf += 4;
+    *(int *)buf = f450;
+    buf += 4;
+    *(int *)buf = *(int *)&fD0;
+    buf += 4;
+    return buf - start;
+}
