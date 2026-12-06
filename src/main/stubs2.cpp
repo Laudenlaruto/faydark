@@ -185,11 +185,37 @@ struct SelectTarget {
     char pad03[6];
     char count;
     char colors;
-    char pad0b[636 - 0xB];
+    char beards;
+    char pad0c[636 - 0xC];
 };
 extern char targets[];
 extern char hairStyleSetting[];
 extern char hairColorSetting[];
+extern char beardSetting[];
+
+#ifdef NONMATCHING
+// 45/47 aligned, same size: retail loads the -1 for the reset into v0, ours into v1.
+int changeBeard(int who, int delta)
+{
+    if (delta == 0) {
+        beardSetting[who] = -1;
+        return 0;
+    }
+    if (delta > 0) {
+        if (beardSetting[who] < ((SelectTarget *)(targets + 0x10) + who)->beards - 2) {
+            beardSetting[who] += delta;
+            return 1;
+        }
+    }
+    if (delta >= 0)
+        return 0;
+    if (beardSetting[who] >= 0) {
+        beardSetting[who] += delta;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 int changeHairColor(int who, int delta)
 {
