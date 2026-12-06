@@ -4572,3 +4572,14 @@ sceInsockTerminate                            src/lib/sce/libinsck.c
 __7Candle2G6Point3 src/main/torch.cpp
 msg_draw__4Lamp src/main/torch.cpp
 msg_draw__7Lantern src/main/torch.cpp
+_$_10HateBridge                                  src/main/gothtrap.cpp
+_$_8GothTrap                                     src/main/gothtrap.cpp
+_$_8HackDoor                                     src/main/gothtrap.cpp
+_$_8HateHole                                     src/main/gothtrap.cpp
+__tf10HateBridge                                 src/main/gothtrap.cpp
+__tf7EggSack                                     src/main/gothtrap.cpp
+__tf8GothTrap                                    src/main/gothtrap.cpp
+__tf8HackDoor                                    src/main/gothtrap.cpp
+__tf8HateGate                                    src/main/gothtrap.cpp
+__tf8HateHole                                    src/main/gothtrap.cpp
+__tf8HateInto                                    src/main/gothtrap.cpp
