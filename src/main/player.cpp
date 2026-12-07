@@ -2029,54 +2029,8 @@ void Player::runNewStyleSpells(struct pad *p)
 
 void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float arc, ListHead *out, Creature *who);
 
-// Layout dependent: it matches (221/221) in some layouts of the file but not in others: with other text before it, the last
-// statement comes out as `mult v0,v1; mflo v0` and the call register differs (tools/fragile.py: 7 of 8 layouts differ; the same
-// with `cost` in a local, with a pointer to `energy` or with a `PlayerGold *`). Moving it to isolated.cpp needs Player/Creature
-// stand-ins with the vtable layout. It matches with the PlayerGold names of playerInit in net.h.
-// Casts a skill of the player's list: when the skill can be used, the spell is made at the middle of the weapon, turned to the
-// nearest enemy in front of the player (or straight ahead), and the energy it costs is taken.
-void Player::castNewStyle(spellStruct *spell)
-{
-    if (f49E > 0 || !spell || strcmp(spell->name, "newstyle"))
-        return;
-    SkillHead *skill = skills[spell->skill];
-    if (!(skill->f04 & 1) && (flags & 0x20000))
-        return;
-    if (!skill->canUse(this))
-        return;
-    Point3 mid;
-    Point3 a;
-    Point3 b;
-    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 0, &a, 0, 1.0f);
-    modelGetCharAttachmentPos(modelHeader, pos, heading, &animation, 1, &b, 0, 1.0f);
-    mid.x = (a.x + b.x) * 0.5f;
-    mid.y = (a.y + b.y) * 0.5f;
-    mid.z = (a.z + b.z) * 0.5f;
-    ListHead list;
-    ListHead *out = &list;
-    out->first = 0;
-    objectGetSortedCreatureList(pos, heading, 340.0f, 20.0f, out, 0);
-    Creature *target = 0;
-    for (__listNode *n = list.first; n; n = n->next) {
-        if (isEnemy((GameObject *)n->object)) {
-            target = (Creature *)n->object;
-            break;
-        }
-    }
-    short ang = target ? 0x41C2 - iatan2(target->pos.x - pos.x, target->pos.y - pos.y) : heading;
-    Spell *s = skill->makeSpell(getSkillRank(spell->skill), this, &mid, ang);
-    if (s) {
-        if (flags & 0x20000) {
-            delete s;
-        } else {
-            addSpell(s);
-            if (skill->f08 == 1)
-                listOnewayLink(&list574, (ListHead *)((char *)s + 4), s);
-        }
-    }
-    f49E = skill->cooldown;
-    player[slot].energy.current -= skill->getEnergyCost(getSkillRank(spell->skill));
-}
+// Player::castNewStyle is in playercast.cpp: here its code changed with the text before it and with new names in the
+// shared headers.
 
 extern char recallOn;
 extern char interfaceOn;
@@ -2613,8 +2567,8 @@ void Player::playerBlockSparks(int kind)
 
 // Gives the model and texture of the piece of equipment `name` if the cache `c` holds it; otherwise asks for it to be loaded
 // from the cache file (one cache at a time, a few frames apart) and returns nothing until it has arrived. Last in the file:
-// castNewStyle, playerEvadeHandler and playerNewQuickSpellToggle are matched by luck and change when this is compiled
-// before them (tools/fragile.py).
+// playerEvadeHandler and playerNewQuickSpellToggle are matched by luck and change when this is compiled before them
+// (tools/fragile.py).
 void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **tex)
 {
     if (c->loaded && !strcmp(name, c->name)) {

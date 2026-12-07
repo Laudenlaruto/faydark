@@ -29,9 +29,6 @@ Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
 
 void lightAdd(Light *l);
 
-// Matches (78/78) once `Lamp(Point3 pos);` is declared in Lamp, but the declaration changes Player::castNewStyle (header
-// fragility, like Lantern::msg_run below): enable it together with moving castNewStyle out of reach of the headers.
-#if 0
 Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
 {
     Light *l = &light;
@@ -39,9 +36,9 @@ Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
     Point3 p = pos;
     *(Point3 *)&light.x = p;
     l->radius = 240.0f;
-    l->intensity = 1.736110971e-05f;
+    l->intensity = 1.736111e-05f;
     l->worldRadius = 240.0f;
-    l->worldDirZ = 1.736110971e-05f;
+    l->worldDirZ = 1.736111e-05f;
     l->worldDirW = 1.0f;
     l->colR = 200;
     l->colG = 150;
@@ -64,7 +61,6 @@ Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
     light.worldCol[3] = 0;
     objectAddToRunList(this);
 }
-#endif
 
 struct _texture;
 extern _texture *haloTexture5;
@@ -78,10 +74,6 @@ extern char D_004857D8[];
 char *strstr(const char *s, const char *sub);
 void objectRemoveFromRunList(GameObject *o);
 
-// Matches (53/53) once `void msg_run();` is declared in Lantern and f95 is a plain `char`, but that declaration changes
-// Player::castNewStyle (header fragility, cause 2 of docs/matching-notes.md: 24 bytes differ, any position in the class).
-// Enable it together with moving castNewStyle out of reach of the headers.
-#if 0
 // Flickers the radius of its light; in the levels the string names, the light is not used for world lighting. Leaves the
 // run list once its counter passes 30.
 void Lantern::msg_run()
@@ -102,7 +94,6 @@ void Lantern::msg_run()
     }
     f95++;
 }
-#endif
 
 // An orange halo that flickers; the first time it is drawn the lantern also goes on the run list.
 void Lantern::msg_draw()

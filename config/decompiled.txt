@@ -1225,7 +1225,7 @@ shopBuy__FcPQ24item11description              src/main/shopdaemon.cpp
 shopMouseOnHotSpot__FP12screenStruct          src/main/shopdaemon.cpp
 shopDrawGradient__Fiiii                       src/main/shopdaemon.cpp
 getMoveDir__FiiiP12screenStruct               src/main/isolated.cpp
-castNewStyle__6PlayerP11spellStruct           src/main/player.cpp
+castNewStyle__6PlayerP11spellStruct           src/main/playercast.cpp
 displayWeight__FP12playerStructP12screenStruct  src/main/isolated.cpp
 shopDrawItemBitmapGlow__FP8_textureii         src/main/shopdaemon.cpp
 gameMiscTaskSync__Fv                          src/main/drawcharactercallback.cpp
@@ -4639,3 +4639,5 @@ keyboardGetNextKey__Fv    src/main/keyboard.cpp
 __eq__FRC3msgT0    src/main/keyboard.cpp
 textSystemInit__Fv    src/main/keyboard.cpp
 textSend__Fv    src/main/keyboard.cpp
+__4LampG6Point3                               src/main/torch.cpp
+msg_run__7Lantern                             src/main/torch.cpp

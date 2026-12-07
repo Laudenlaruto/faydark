@@ -912,6 +912,7 @@ public:
     unsigned char f89;
     GameObject *clone();
     void msg_draw();
+    Lamp(Point3 pos);
 };
 
 class FireBomblet : public GameObject {
@@ -996,9 +997,10 @@ public:
     Light light;           // 0x4C
     Point3 f88;
     char f94;
-    unsigned char f95;
+    char f95;                   // 0x95: frames counted in msg_run
     GameObject *clone();
     void msg_draw();
+    void msg_run();
 };
 
 class DummyDamager : public Projectile {
