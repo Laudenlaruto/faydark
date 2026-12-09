@@ -23,6 +23,21 @@ void VIQuatD::Conjugate(const VIQuatD &q)
     w = q.w;
 }
 
+// Normalize 52/78 aligned: same operations and order as retail, but retail's 13 soft-float calls keep a `nop` delay slot.
+int VIQuatD::Normalize()
+{
+    double m = x * x + y * y + z * z + w * w;
+    if (m != 0.0) {
+        double s = 1.0 / sqrt(m);
+        x = x * s;
+        y = y * s;
+        z = z * s;
+        w = w * s;
+        return 1;
+    }
+    return 0;
+}
+
 // InvertUnit 25/31 and Invert 26/32 aligned: the same delay-slot `nop` difference as Conjugate.
 // The inverse of a unit quaternion: its conjugate.
 void VIQuatD::InvertUnit(const VIQuatD &q)
