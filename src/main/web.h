@@ -18,9 +18,12 @@ public:
     int textureIndex;           // 0x58: resource of its texture
     char pad5C[0x64 - 0x5C];
     AnimationState animation;   // 0x64
-    char pad8C[0xA0 - 0x8C];
+    char pad8C[0x98 - 0x8C];
+    int hit;                    // 0x98: set once it touches something that is not on its owner's side
+    char pad9C[0xA0 - 0x9C];
     float scale;               // 0xA0
     void msg_draw();
+    void msg_collision(GameObject *other);
 };
 
 // A strand of web the spiders spin (the Web array of the unit); only the members decompiled so far.

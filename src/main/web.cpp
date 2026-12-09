@@ -33,6 +33,15 @@ void PoisonProjectile::msg_draw()
     modelDraw(model, texture, 1, at2, (Matrix34 *)&mat,&animation,-1, 0, 0);
 }
 
+// Passes through its owner's own kind, and is spent on anything that is not another spit.
+void PoisonProjectile::msg_collision(GameObject *other)
+{
+    if (!f4C.first || typeid(*other) != typeid(*(GameObject *)f4C.first->object)) {
+        if (typeid(*this) != typeid(*other))
+            hit = 1;
+    }
+}
+
 // Draws the spider with the skin of its kind (resources 3 and 4, or 5 and 6, else 1 and 2).
 void Spider::msg_draw()
 {

@@ -4198,6 +4198,7 @@ canGrab__11SpiderQueen                           src/main/web.cpp
 _$_11SmallSpider                                 src/main/web.cpp
 __tf11SmallSpider                                src/main/web.cpp
 msg_draw__16PoisonProjectile                     src/main/web.cpp
+msg_collision__16PoisonProjectileP10GameObject   src/main/web.cpp
 start__3WebG6Point3T1i                           src/main/web.cpp
 _$_16PoisonProjectile                            src/main/web.cpp
 __tf16PoisonProjectile                           src/main/web.cpp

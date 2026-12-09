@@ -865,7 +865,7 @@ segments:
       - [0x10FBC0, cpp, decomp/stubs5_517]  # decompiled, see config/decompiled.txt
       - [0x10FBE0, asm, main/PoisonProjectile]  # 1 funcs
       - [0x10FD48, cpp, decomp/web_518]  # decompiled, see config/decompiled.txt
-      - [0x10FE10, asm, main/PoisonProjectile_2]  # 2 funcs
+      - [0x10FF28, asm, main/GLOBAL_I_spiderResourceMap]  # 1 funcs
       - [0x10FF48, asm, main/FireBeetle]  # 11 funcs
       - [0x112518, cpp, decomp/stubs4_519]  # decompiled, see config/decompiled.txt
       - [0x112520, asm, main/beetleProjectile]  # 1 funcs
