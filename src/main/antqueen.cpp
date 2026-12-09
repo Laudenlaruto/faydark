@@ -203,3 +203,11 @@ void AntQueen::msg_draw()
     heading += f3DC;
     modelResetOptionalParams();
 }
+
+// The list at 0x3C8 is torn down twice: here (if it has a first node), and by its own destructor.
+AntWave::~AntWave()
+{
+    if (*(void **)((char *)this + 0x3C8))
+        listDestroy((ListHead *)((char *)this + 0x3C8));
+    listDestroy((ListHead *)((char *)this + 0x3C8));
+}

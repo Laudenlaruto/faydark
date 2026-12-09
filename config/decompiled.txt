@@ -4136,7 +4136,7 @@ _$_9Generator                                src/main/gameobject.cpp
 __tf9Generator                               src/main/gameobject.cpp
 _$_3Ant                                      src/main/gameobject.cpp
 __tf3Ant                                     src/main/gameobject.cpp
-__tf7AntWave                                 src/main/gameobject.cpp
+__tf7AntWave                                 src/main/antqueen.cpp
 _$_6Badger                                   src/main/gameobject.cpp
 __tf6Badger                                  src/main/gameobject.cpp
 _$_7Critter                                  src/main/gameobject.cpp
@@ -4650,3 +4650,4 @@ ConvertTo__C7VIQuatDR8VIVect3D                 src/engine/viquatd.cpp
 handleShieldHit__26SpellSecondaryUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
 setState__8Froglocki                           src/main/froglock.cpp
 setState__6Wraithi                             src/main/wraith.cpp
+_$_7AntWave                                    src/main/antqueen.cpp
