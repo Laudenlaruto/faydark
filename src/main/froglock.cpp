@@ -54,3 +54,53 @@ int Froglock::bCrossingWater()
         return 1;
     return 0;
 }
+
+extern GameObject::resourceMap froglockResourceMap[];
+extern const char D_0046F120[];     // "froglocktrident"
+extern const char D_0046F130[];     // "froglockblowgun"
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// Draft, same size (0x370), 212/217 aligned: the only difference is the register allocation of the inline attack-list loop
+// (retail has li v1,3 / li a0,-1, ours has them swapped).
+// A froglock: the trident or the blowgun by its name (f3C0 is the attachment resource), with a tenth of them getting a random attack
+// variant (1..2 for the trident, 1..4 for the blowgun).
+Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creature(pos, heading, froglockResourceMap, 10.0f, tags), attack()
+{
+    c28 = 0x23;
+    turnSpeed = 1.2f;
+    radius = 18.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x8000LL << 18;
+    f58[3] = 0.15f;
+    fAC = 9;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f3C0 = 0x11;
+    if (!strticmp(name, D_0046F120)) {
+        f3C0 = 0x11;
+        if ((int)eRand() * 0.0000152587890625f < 0.1f)
+            fD0 = (GameObject *)((eRand() & 1) + 1);
+    } else if (!strticmp(name, D_0046F130)) {
+        f3C0 = 0x10;
+        if ((int)eRand() * 0.0000152587890625f < 0.1f)
+            fD0 = (GameObject *)((eRand() & 3) + 1);
+    }
+    initAttackVariant();
+    setParameters(1.1f, 1.0f, 1.0f, 1.0f, 1.0f, 1);
+    chunkSet = 0;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(12, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(13, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 1.0f, 16, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 1.0f, 16, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
