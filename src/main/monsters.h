@@ -204,6 +204,7 @@ public:
     _texture *getTexture();
 #ifdef NONMATCHING
     LavaMonster(Point3 pos, short heading, char **tags, char *name);
+    _modelHeader *getModel();
     void setState(int newState);
 #endif
 };
