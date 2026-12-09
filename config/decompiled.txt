@@ -4641,3 +4641,4 @@ textSystemInit__Fv    src/main/keyboard.cpp
 textSend__Fv    src/main/keyboard.cpp
 __4LampG6Point3                               src/main/torch.cpp
 msg_run__7Lantern                             src/main/torch.cpp
+cast__17SkillUndeadShieldiP8CreatureG6Point3s   src/main/skillundeadshieldcast.cpp
