@@ -1,6 +1,14 @@
 // srs/VIQuatD: double-precision quaternions (doubles are soft-float here: dpmul, dpsub, sin, cos...).
 #include "vimath.h"
 
+// The Euler angles (z, x, y order) of this rotation.
+void VIQuatD::ConvertTo(VIVect3D &v) const
+{
+    VIMatrix44D m;
+    m.Rotate(*this);
+    m.ConvertToEulerZXY(v);
+}
+
 #ifdef NONMATCHING
 // Drafts: the operations and their order are retail's (Conjugate 25/31 aligned, RotateX 23/27), but retail leaves a `nop`
 // in the delay slot of every call (dpsub, sin, cos) where this compiler fills it with the argument load (`ld a1`,

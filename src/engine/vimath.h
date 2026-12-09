@@ -171,9 +171,15 @@ public:
     double x, y, z, w;
 };
 
+class VIQuatD;
+class VIVect3D;
 class VIMatrix44D {
 public:
     VIVect4D row[4];
+    VIMatrix44D();
+    ~VIMatrix44D();
+    void Rotate(const VIQuatD &q);
+    void ConvertToEulerZXY(VIVect3D &v) const;
 };
 
 // 4-component float vector (a matrix row).
@@ -307,6 +313,7 @@ class VIQuatD {
 public:
     double x, y, z, w;
     void Conjugate(const VIQuatD &q);
+    void ConvertTo(VIVect3D &v) const;
     void RotateX(double angle);
     void RotateY(double angle);
     void RotateZ(double angle);
