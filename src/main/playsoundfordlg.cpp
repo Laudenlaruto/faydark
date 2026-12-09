@@ -374,12 +374,12 @@ float evalHermite(float t, float p0, float p1, float m0, float m1);
 int lineToY(int line);
 int soundGetStreamPlayStatus(int stream);
 
-// Kept out of the build with `#if 0`, not NONMATCHING: it needs `int Camera::AdvanceDialogSwoop(int step, float *progress)`
-// declared in the Camera class (net.h), and adding that method changes how playerNewQuickSpellToggle and hudAssignSpellBookSpell
-// compile (the build then fails with 140 differing bytes in those two). Declare it once those two are made robust (isolated.cpp),
-// then turn this into a plain NONMATCHING draft.
-#if 0
+// `int Camera::AdvanceDialogSwoop(int step, float *progress)` is not declared in the Camera class (net.h): adding that method
+// changes how playerNewQuickSpellToggle and hudAssignSpellBookSpell compile (140 differing bytes in those two). It is called
+// through a free function bound to the same symbol instead (`this` is the first argument either way).
+#ifdef NONMATCHING
 #include "pad.h"
+extern int camAdvanceDialogSwoop(Camera *cam, int step, float *progress) asm("AdvanceDialogSwoop__6CameraiPf");
 extern char levelName[];
 extern int scrollEnd;
 extern float scrollSpan;
@@ -419,7 +419,7 @@ void runDialog(void)
         float t;
         if (swooping == 1) {
         again:
-            done = gameCam->AdvanceDialogSwoop(0x2D, &t);
+            done = camAdvanceDialogSwoop(gameCam, 0x2D, &t);
             if (t > 0.75f) {
                 if (strcmp(levelName + 0x51, D_0046CE18) != 0 || dlgName[0] != 0x54)
                     worldSetFarClip(720.0f);
@@ -429,7 +429,7 @@ void runDialog(void)
         } else {
             done = 0;
             if (!shopRunning) {
-                done = gameCam->AdvanceDialogSwoop(-0x2D, &t);
+                done = camAdvanceDialogSwoop(gameCam, -0x2D, &t);
                 if (t > 0.25f)
                     worldSetFarClip(1800.0f);
             }

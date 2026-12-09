@@ -43,7 +43,7 @@ partial main/Trigger                             10    2136
 wip     main/playSoundForDlg           21    7824
 partial main/scriptGetGameState                   14    1736
 wip     main/GutChunk                           91   76456
-wip   main/CloudGiant                            12   12432
+partial main/CloudGiant                           12   12432
 partial main/Demon                               9    6432
 wip   main/LavaMonster                          14   11952
 done  main/Cat                                 10    2992
