@@ -337,7 +337,8 @@ public:
 class Wraith : public Creature {
 public:
     signed char fade;           // 0x3C0: how faded out it is (0x62 and over: not drawn)
-    char pad3C1[0x3C8 - 0x3C1];
+    char pad3C1[3];
+    int f3C4;                   // 0x3C4: a timer, set when it attacks
     ListHead list3C8;           // 0x3C8
     char pad3CC[0x3D0 - 0x3CC];
     Wraith(Point3 pos, short h, char **tags);
@@ -348,6 +349,7 @@ public:
     GameObject *clone();
     int isEnemy(GameObject *other);
     void msg_draw();
+    void setState(int newState);
 };
 
 class MaleDarkElf : public Creature {

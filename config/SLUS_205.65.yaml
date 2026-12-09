@@ -835,8 +835,8 @@ segments:
       - [0x103C10, cpp, decomp/cyclops_497]  # decompiled, see config/decompiled.txt
       - [0x103C60, cpp, decomp/minibosses_498]  # decompiled, see config/decompiled.txt
       - [0x103CD8, asm, main/GLOBAL_I_cyclopsResourceMap]  # 1 funcs
-      - [0x103CF8, asm, main/Wraith]  # 3 funcs
-      - [0x104FF8, cpp, decomp/wraith_499]  # decompiled, see config/decompiled.txt
+      - [0x103CF8, asm, main/Wraith]  # 2 funcs
+      - [0x104C50, cpp, decomp/wraith_499]  # decompiled, see config/decompiled.txt
       - [0x1051A8, asm, main/static_initialization_and_destruction_0_11]  # 1 funcs
       - [0x105258, cpp, decomp/wraith_500]  # decompiled, see config/decompiled.txt
       - [0x1052B0, cpp, decomp/minibosses_501]  # decompiled, see config/decompiled.txt

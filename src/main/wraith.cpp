@@ -76,3 +76,76 @@ void Wraith::msg_draw()
         draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     modelResetOptionalParams();
 }
+
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// The wraith's states: 0 idle, 1 wander, 3 walk, 5 and 9 transitions, 6, 13, 14 and 15 attacks and moves, 8 hurt (waits
+// for the current move), 10 dying (drops treasure and starts the death animation).
+void Wraith::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        listDestroy(&enemies);
+        enemies.first = 0;
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        moveSpeed = 140.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        moveSpeed = 140.0f;
+        if (state != 3 && state != 6 && state != 13) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+            animGlobalSync(&animation);
+        }
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        break;
+    case 13:
+        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 8);
+        f3C4 = stunStart + eRand() % 0x78 + 0x12C;
+        break;
+    case 15:
+        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 8);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 3);
+        break;
+    case 8:
+        if (state == 9) {
+            newState = state;
+        } else if ((state == 6 || state == 13) && (animation.status & 8)) {
+            newState = state;
+        } else {
+            animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0.1f, 0x10);
+        }
+        break;
+    case 10:
+        item::dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 3.0f, 0.25f, 0, 0);
+        listDestroy(&enemies);
+        enemies.first = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.3f, 6);
+        flags |= 0x4000;
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
