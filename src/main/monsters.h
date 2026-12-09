@@ -60,10 +60,12 @@ public:
     char pad3C1[0x3C4 - 0x3C1];
     int f3C4;                   // 0x3C4
     signed char kind;           // 0x3C8: 1 and 2 are the glowing kinds
-    char pad3C9[0x3D0 - 0x3C9];
+    char pad3C9[0x3CC - 0x3C9];
+    int f3CC;                   // 0x3CC
     int f3D0;                   // 0x3D0
     int f3D4;                   // 0x3D4
     char pad3D8[0x3E0 - 0x3D8];
+    Ant(Point3 pos, short h, char **tags, char *name, char type);
     GameObject *clone();
     void msg_draw();
     int msg_load(char *buf);
