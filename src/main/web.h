@@ -27,6 +27,7 @@ public:
     PoisonProjectile(resourceMap *map, int model, int texture, int anim, int unk, Point3 from, Point3 to, int h,
                      float s, Creature *owner);
     void msg_draw();
+    void msg_run();
     void msg_collision(GameObject *other);
 };
 

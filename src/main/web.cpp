@@ -58,6 +58,56 @@ PoisonProjectile::PoisonProjectile(resourceMap *map, int model, int texture, int
     expires = frameNm + 300;
 }
 
+extern const float D_004814D0;
+extern ParticleDef particlePoisonDrop;
+float gameDifficultyScale();
+void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
+                        int ignoreFlags);
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+
+// Drips poison while it flies, falling by D_004814D0 a frame; when it lands (or is stopped) it plays its sound, leaves a
+// splat on the floor, and hurts what is around it; it deletes itself once its time is out.
+void PoisonProjectile::msg_run()
+{
+    animAdvanceAnimation(&animation, &pos, 0, 0);
+    int i = 0;
+    do {
+        Point3 vel;
+        Point3 v;
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        vel = v;
+        vel.x *= 8.0f;
+        vel.y *= 8.0f;
+        vel.z *= 8.0f;
+        P_AddParticle(&particlePoisonDrop, &pos, &vel, 0.0f);
+    } while (++i < 4);
+    target.z -= D_004814D0;
+    int r = move(target);
+    if (r) {
+        soundPlaySequence((AnimationHeader *)resources[f60].anim, this, 1.0f);
+        expires = 0;
+        if (r == 1) {
+            hit = r;
+            float h = worldFindHeight(world, pos, 5.0f);
+            if (pos.z < h)
+                pos.z = h;
+            if (pos.z < fA4 - 24.0f)
+                floorAdd(pos, (short)eRand(), (float)(int)(eRand() % 6 + 12), (eRand() & 1) + 4, 0);
+        }
+        if (hit && f4C.first) {
+            objectRadialDamage((GameObject *)f4C.first->object, pos, (int)(2.0f * gameDifficultyScale()), 12.0f, 40.0f,
+                               0x10000, 5, 0);
+            addEffect(6, pos);
+        }
+    }
+    if (frameNm >= expires)
+        delete this;
+}
+
 // Passes through its owner's own kind, and is spent on anything that is not another spit.
 void PoisonProjectile::msg_collision(GameObject *other)
 {
