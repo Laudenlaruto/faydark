@@ -4648,3 +4648,4 @@ _$_17SpellUndeadShield                        src/main/spellundeadshield.cpp
 __17SpellUndeadShieldiP8CreatureP5Skill       src/main/spellundeadshield.cpp
 ConvertTo__C7VIQuatDR8VIVect3D                 src/engine/viquatd.cpp
 handleShieldHit__26SpellSecondaryUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
+setState__8Froglocki                           src/main/froglock.cpp

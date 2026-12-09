@@ -821,8 +821,8 @@ segments:
       - [0x0FF6F8, asm, main/SpellHateEffect]  # 2 funcs
       - [0x0FF820, asm, main/Froglock]  # 2 funcs
       - [0x0FFE10, cpp, decomp/froglock_490]  # decompiled, see config/decompiled.txt
-      - [0x0FFEF8, asm, main/Froglock_2]  # 2 funcs
-      - [0x1010E8, cpp, decomp/froglock_491]  # decompiled, see config/decompiled.txt
+      - [0x0FFEF8, asm, main/Froglock_2]  # 1 funcs
+      - [0x100AD8, cpp, decomp/froglock_491]  # decompiled, see config/decompiled.txt
       - [0x1011F8, asm, main/Gnome]  # 3 funcs
       - [0x1019A0, cpp, decomp/gnome_492]  # decompiled, see config/decompiled.txt
       - [0x101CA0, asm, main/GnomeNavigator]  # 3 funcs

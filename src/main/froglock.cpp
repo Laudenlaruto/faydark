@@ -182,11 +182,6 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
                                float scale);
 void *blockAlloc(int size);
 
-#ifdef NONMATCHING
-// Exact (388/388, same size 0x610 under tools/match.py), but listing it in decompiled.txt makes tools/check.py fail with
-// "loader image (PT_LOAD segments) differs" while the flat image is byte-identical (0 differing bytes; the "atanhi sits at"
-// line is a duplicate-name artifact). Not a header effect: removing only the decompiled.txt line builds again. The jump table
-// (.rodata.L66 at 0x46F1A0) and the 0x54-byte .lit4 pool (0x4810BC) are the data it adds.
 // The froglock's states, as for the other creatures: 0 idle, 1 wander, 3 walk (the animation depends on f3C0 and on whether an
 // enemy is in the zone), 5 and 9 transitions, 6, 13 and 14 attacks, 7 and 15 other moves, 8 hurt (waits for the current move),
 // 10 dying (drops treasure and its weapon). Other states are taken as they are.
@@ -279,7 +274,7 @@ void Froglock::setState(int newState)
         else if (state == 6 && (animation.status & 8))
             newState = state;
         else
-            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.3f, 0.3f, 0x10);
+            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 0x10);
         break;
     case 10:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[4 + (eRand() & 1)].anim, 0.3f, 6);
@@ -299,4 +294,3 @@ void Froglock::setState(int newState)
     }
     state = newState;
 }
-#endif
