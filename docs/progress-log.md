@@ -9,6 +9,9 @@ Newest first. One entry per working session / scheduled run.
   now declares the ctor and the two item::descriptions at 0x420 and 0x4A8.
 - That header change moved playHitSound's code (image short before atanhi): playHitSound now lives in src/main/hitsound.cpp
   with minimal stand-in declarations (Header fragility, docs/matching-notes.md); the build matches.
+- main/GutChunk: FrostStormSpell::FrostStormSpell drafted (gutchunk.cpp, NONMATCHING, 52/255 aligned, 0x2f4 vs 0x40c; retail
+  inlines the LightEffect ctor). Its declaration in gameobject.h sits inside `#ifdef NONMATCHING` so the retail build is
+  unaffected. dustCloud::msg_run was already a draft (211/263). Not started: RainOfFireSpell ctor and msg_run.
 - main/playSoundForDlg: runDialog now compiles as a NONMATCHING draft (343/377 aligned, 0x5d4 vs 0x5e4). Camera::AdvanceDialogSwoop
   is called through a free function bound to its symbol (asm label), so net.h's Camera class stays untouched and
   playerNewQuickSpellToggle / hudAssignSpellBookSpell are unaffected.
