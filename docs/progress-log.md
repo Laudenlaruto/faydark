@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-09 (unattended run): main/SkillUndeadShield
+- Matched: SkillUndeadShield::cast (skillundeadshieldcast.cpp), SpellSecondaryUndeadShield ctor and dtor
+  (spellsecondaryundeadshield.cpp), SpellUndeadShield dtor (spellundeadshield.cpp). These spell files carry their own
+  minimal Spell/Light/Skill declarations: skill.h's `Spell` is really the Skill base and clashes with creature.h's `Spell`.
+- NONMATCHING drafts: SpellUndeadShield ctor 107/108 aligned (only the colR store order differs; the permuter found the
+  worldCol order), SkillUndeadShield::initRamps 11/19 (scheduler orders the stores differently), handleShieldHit 77/82,
+  SpellSecondaryUndeadShield::run 147/289 and SpellUndeadShield::run 204/399 (both need one more Point3 temporary per
+  random-sphere draw; retail copies it with ldl and then field-wise).
+- Lessons: `Light *l = &light` and `float one = 1.0f, zero = 0.0f; one / zero` reproduce the light setup; a spell's
+  members (not the ctor parameters) are what retail reads after construction; `caster` is re-read from memory at every use.
+- Container::clone and the other 39 GameObject clones are the same implicit-copy-constructor near misses as before.
+
 ## 2026-12-06 (unattended run, afternoon): main/GothTrap, main/Gnome, main/Torch
 - Matched: GothTrap::GothTrap, EggSack::EggSack (ascending-loop form), Candle2::Candle2, Lamp::msg_draw, Lantern::msg_draw.
 - NONMATCHING drafts: AntTrap::msg_run 52/129, Gnome::msg_draw and GnomeNavigator::msg_draw 97/116 (retail hoists no constant 1

@@ -180,4 +180,27 @@ void SpellUndeadShield::run(Point3 p, short heading)
     } else
         delete this;
 }
+
+// 97/98 aligned, same size: the same two swapped registers of the inlined item::description constructor as
+// SpellSecondaryUndeadShield::handleShieldHit above.
+extern const float D_00482CDC;
+extern const float D_00482CE0;
+
+// The shield hits back like the secondary spell does, with a damage range scaled by the skill's rank value; a shield with
+// rank 0 does nothing.
+void SpellUndeadShield::handleShieldHit(Player *p, Creature *victim, int scale)
+{
+    if (*(char *)this != 0) {
+        RankSkill *skill = *(RankSkill **)((char *)this + 8);
+        p->glow.r2 = p->glow.r = 200;
+        p->glow.g2 = p->glow.g = 160;
+        p->glow.b2 = p->glow.b = 80;
+        p->glow.pad = p->glow.a = 40;
+        int base = (int)(scale * (skill->getRankValue(0, *(char *)this) * D_00482CDC));
+        item::description weapon;
+        float damage = base;
+        float roll = (int)eRand() * (1.0f / 65536.0f);
+        gameAttackResolver(victim, p, damage, damage + damage * roll * D_00482CE0, 100000, 0, 0, 0x40, &weapon, false);
+    }
+}
 #endif

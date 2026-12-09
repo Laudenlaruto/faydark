@@ -41,6 +41,7 @@ public:
     int sound;                  // 0x60
 
     void run(Point3 p, short heading);
+    void handleShieldHit(Player *p, Creature *victim, int scale);
     Point3 randomInSphere()
     {
         Point3 dir;
