@@ -152,7 +152,7 @@ todo  main/SkillHolyShield                       10    2216
 done   main/SkillDodge                            5     408
 todo  main/SkillHealing                          10    2880
 todo  main/SkillConeOfFrost                      10    3096
-todo  main/SkillUndeadShield                     18    5304
+partial main/SkillUndeadShield                   18    5304
 todo  main/SkillHolyStrike                       14    6672
 todo  main/SkillShockOfFire                       6    1064
 todo  main/SkillFrostStorm                        5    1128
