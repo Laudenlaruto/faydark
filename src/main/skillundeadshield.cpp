@@ -81,4 +81,103 @@ void SpellSecondaryUndeadShield::run(Point3 p, short heading)
     } else
         delete this;
 }
+
+// The skill as far as run reads it: the vptr sits at 0x60, getRankValue is slot 0x58.
+class RankSkill {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual int getRankValue(int index, int rank);
+};
+
+extern const float D_00482CD4;
+extern const float D_00482CD8;
+
+// 204/399 aligned, 0x5d4 vs 0x644 bytes: retail copies the parameter once (into a register-addressed local) where ours
+// copies it twice, and has the same extra Point3 temporaries in the particle loop as SpellSecondaryUndeadShield::run.
+void SpellUndeadShield::run(Point3 p, short heading)
+{
+    Point3 center = p;
+    if (frameNm < frames) {
+        Light *l = &light;
+        float s = isin(frameNm * 3000);
+        *(Point3 *)&l->x = caster->pos;
+        lightUpdatePosition(l);
+        float v = s * 12.0f + D_00482CD4;
+        int g = (int)v;
+        l->radius = v;
+        l->worldRadius = v;
+        l->worldDirZ = l->intensity = 1.0f / (v * v);
+        Creature *c = (Creature *)caster;
+        c->glow.b2 = g;
+        c->glow.b = g;
+        c->glow.r2 = g;
+        c->glow.g2 = g;
+        c->glow.pad = g;
+        c->glow.g = g;
+        c->glow.a = g;
+        c->glow.r = g;
+        Matrix34 m;
+        Point3 at = c->pos;
+        matMakeTransYaw(&m, at, c->heading);
+        P_SetParticleSystemMatrix(particles, &m);
+        P_OpenParticleSystem(particles);
+        int n = modelGetNmShadowPoints(caster->getModel());
+        if (n != 0) {
+            Point3 zero(0.0f, 0.0f, 0.0f);
+            Point3 spot;
+            Point3 vel;
+            for (int i = 0; i < 15; i++) {
+                _modelHeader *model = caster->getModel();
+                modelGetShadowPos(model, &((Creature *)caster)->animation, zero, 0, (int)eRand() % n, &spot, 0, 0, 1.0f);
+                Point3 off = randomInSphere();
+                spot.x = spot.x + off.x;
+                spot.y = spot.y + off.y;
+                spot.z = spot.z + off.z;
+                Point3 d = randomInSphere();
+                Point3 w;
+                w.x = d.x * D_00482CD8;
+                w.y = d.y * D_00482CD8;
+                w.z = d.z * D_00482CD8;
+                vel = w;
+                P_AddParticle(&undeadshieldParticle1, &spot, &vel, 0.0f);
+            }
+        }
+        P_CloseParticleSystem(particles);
+        if (power != 0) {
+            if (frameNm % 15 == 0) {
+                float r = power;
+                GameObject *found[64];
+                objectFindInBox(Point3(center.x - r, center.y - r, center.z - r),
+                                Point3(center.x + r, center.y + r, center.z + r), found, 0x40);
+                GameObject **it = found;
+                while (*it != 0) {
+                    GameObject *o = *it++;
+                    if (caster != o && (o->flags & 0x40)) {
+                        Creature *cr = (Creature *)o;
+                        Spell *a = cr->checkIfSpellIsRunning(typeid(SpellUndeadShield));
+                        Spell *b = cr->checkIfSpellIsRunning(typeid(SpellSecondaryUndeadShield));
+                        if (a == 0 && b == 0) {
+                            SpellSecondaryUndeadShield *sp = (SpellSecondaryUndeadShield *)blockAlloc(0x24);
+                            RankSkill *skill = *(RankSkill **)((char *)this + 8);
+                            if (sp != 0)
+                                new (sp) SpellSecondaryUndeadShield(skill->getRankValue(2, *(char *)this), 0.5f, cr);
+                            cr->addSpell(sp);
+                        }
+                    }
+                }
+            }
+        }
+    } else
+        delete this;
+}
 #endif
