@@ -4644,3 +4644,4 @@ msg_run__7Lantern                             src/main/torch.cpp
 cast__17SkillUndeadShieldiP8CreatureG6Point3s   src/main/skillundeadshieldcast.cpp
 __26SpellSecondaryUndeadShieldifP8Creature   src/main/spellsecondaryundeadshield.cpp
 _$_26SpellSecondaryUndeadShield                src/main/spellsecondaryundeadshield.cpp
+_$_17SpellUndeadShield                        src/main/spellundeadshield.cpp
