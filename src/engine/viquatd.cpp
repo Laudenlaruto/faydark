@@ -23,6 +23,26 @@ void VIQuatD::Conjugate(const VIQuatD &q)
     w = q.w;
 }
 
+// InvertUnit 25/31 and Invert 26/32 aligned: the same delay-slot `nop` difference as Conjugate.
+// The inverse of a unit quaternion: its conjugate.
+void VIQuatD::InvertUnit(const VIQuatD &q)
+{
+    x = -q.x;
+    y = -q.y;
+    z = -q.z;
+    w = q.w;
+}
+
+// The inverse of q: its conjugate, normalized.
+int VIQuatD::Invert(const VIQuatD &q)
+{
+    x = -q.x;
+    y = -q.y;
+    z = -q.z;
+    w = q.w;
+    return Normalize();
+}
+
 // The rotation of `angle` radians around the x axis.
 void VIQuatD::RotateX(double angle)
 {

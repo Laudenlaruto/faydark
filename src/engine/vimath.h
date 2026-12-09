@@ -314,6 +314,9 @@ public:
     double x, y, z, w;
     void Conjugate(const VIQuatD &q);
     void ConvertTo(VIVect3D &v) const;
+    void InvertUnit(const VIQuatD &q);
+    int Invert(const VIQuatD &q);
+    int Normalize();
     void RotateX(double angle);
     void RotateY(double angle);
     void RotateZ(double angle);
