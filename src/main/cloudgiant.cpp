@@ -18,9 +18,9 @@ extern char D_0046D300[];       // "cloudgiantking"
 void objectAddToSlowRunList(GameObject *o);
 
 #ifdef NONMATCHING
-// 266/345 aligned, 0x570 vs 0x57c bytes: same stores and calls in the same order, but retail keeps `name` in s3 and the
-// address of `attack` in s0 (ours: name in s0, no attack pointer) and loads the shared 1 into s2 later; every
-// instruction after the base constructor call is shifted by that, and the stack frame is 0x60 against our 0x50.
+// 295/345 identical, same size: what is left is the register swap of the two inlined item::description constructors' first
+// loops (as in SpellUndeadShield::handleShieldHit) and the boss branch's attribute loop, which retail walks with two
+// pointers (&type and &v2, 8 bytes apart) and a counter where ours indexes from one base.
 // The cloud giant; "cloudgiantking" is the boss version: stronger, with fire damage of 10 on its attacks and a far larger
 // homeRadius. Otherwise it is built like the other giants, with a random set of chunks (one in ten gets the word at 0xD0 set, as the king always does).
 CloudGiant::CloudGiant(Point3 pos, short h, char **tags, char *name) : Creature(pos, h, cloudgiantResourceMap, 10.0f, tags)
@@ -43,20 +43,21 @@ CloudGiant::CloudGiant(Point3 pos, short h, char **tags, char *name) : Creature(
     f518 = 0;
     chunkSet = 0;
     if (!strticmp(name, D_0046D300)) {
-        fD0 = (GameObject *)1;
         phase = 1;
+        fD0 = (GameObject *)1;
         angry = 0;
+        item::description *a = &attack;
         for (int i = 0; i < 4; i++) {
-            if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x18) {
-                attack.attributes[i].type = 0x18;
-                attack.attributes[i].v2 = 0;
-                attack.attributes[i].value = 10;
-                attack.attributes[i].v1 = 10;
+            if (a->attributes[i].type == -1 || a->attributes[i].type == 0x18) {
+                a->attributes[i].type = 0x18;
+                a->attributes[i].v2 = 0;
+                a->attributes[i].value = 10;
+                a->attributes[i].v1 = 10;
                 break;
             }
         }
         flags64 |= 0x20000000;
-        setParameters(60.0f, 2.0f, 4.0f, 4.2f, 10.0f, 1);
+        setParameters(60.0f, 2.0f, 4.0f, 4.2f, 10.5f, 1);
         homeRadius = 2000.0f;
     } else {
         chunkSet = 1 << (eRand() % 3);
@@ -67,7 +68,7 @@ CloudGiant::CloudGiant(Point3 pos, short h, char **tags, char *name) : Creature(
         fD0 = (GameObject *)1;
     speedScale = 2.0f;
     animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    animAdd(&animation, (AnimationHeader *)resources[16].anim, 1);
     objectAddToSlowRunList(this);
     setAnimEventFlags(0x12, 0.35f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(0x13, 0.7f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
