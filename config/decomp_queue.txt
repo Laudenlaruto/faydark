@@ -74,7 +74,7 @@ done  main/Nightmare                              5    1472
 partial  main/Mermaid                             4    1064
 partial main/SeaMonster                            7    2944
 todo  main/Innoruuk                              23   27672
-todo  main/Froglock                               8    6616
+partial  main/Froglock                              8    6616
 wip   main/Gnome                               11    5248
 wip   main/Cyclops                           11    5760
 wip   main/Wraith                           10    5744
