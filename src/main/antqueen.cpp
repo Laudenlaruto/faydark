@@ -72,6 +72,45 @@ void AntQueen::loseBodyPart(int part)
         chunk->body.vel.z += 2.0f;
 }
 
+float icos(int a);
+float isin(int a);
+
+#ifdef NONMATCHING
+// 135/137, same size: the stores of c.x and c.z into the argument copy come out the other way round.
+// Picks a spot 300 to 600 units from its enemy in a random direction, up to ten tries, that is level with the queen
+// (the height of the ground 150 units ahead of the spot, within 12); falls back to where she is.
+Point3 AntQueen::findEvadeDestination()
+{
+    Point3 p = pos;
+    Point3 c;
+    if (enemies.first) {
+        int i = 0;
+        do {
+            short a = eRand();
+            float cs = icos(a);
+            GameObject *t = (GameObject *)enemies.first->object;
+            int r1 = eRand();
+            p.x = t->pos.x + ((int)r1 * 0.0000152587890625f * 300.0f + 300.0f) * cs;
+            float sn = isin(a);
+            GameObject *t2 = (GameObject *)enemies.first->object;
+            int r2 = eRand();
+            p.y = t2->pos.y + ((int)r2 * 0.0000152587890625f * 300.0f + 300.0f) * sn;
+            p.z = pos.z;
+            float cx = p.x + icos(heading - 0x7FFF) * 150.0f;
+            float cy = p.y + isin(heading - 0x7FFF) * 150.0f;
+            Point3 *cp = &c;
+            cp->z = p.z;
+            cp->x = cx;
+            cp->y = cy;
+            float h = worldFindHeight(world, c, radius);
+            if (pos.z - 12.0f < h && h < pos.z + 12.0f)
+                return p;
+        } while (++i < 10);
+    }
+    return pos;
+}
+#endif
+
 // The trigger puts the queen on the boss meter and starts the boss music, one of four tracks.
 void AntQueen::msg_trigger(int id)
 {

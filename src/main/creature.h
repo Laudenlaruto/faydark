@@ -344,6 +344,7 @@ public:
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);
     void loseBodyPart(int part);
+    Point3 findEvadeDestination();
 };
 class Arenabeast : public Creature {
 public:
