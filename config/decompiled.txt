@@ -4199,6 +4199,7 @@ _$_11SmallSpider                                 src/main/web.cpp
 __tf11SmallSpider                                src/main/web.cpp
 msg_draw__16PoisonProjectile                     src/main/web.cpp
 msg_collision__16PoisonProjectileP10GameObject   src/main/web.cpp
+__16PoisonProjectilePQ210GameObject11resourceMapiiiiG6Point3T6ifP8Creature src/main/web.cpp
 start__3WebG6Point3T1i                           src/main/web.cpp
 _$_16PoisonProjectile                            src/main/web.cpp
 __tf16PoisonProjectile                           src/main/web.cpp

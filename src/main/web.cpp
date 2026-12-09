@@ -33,6 +33,31 @@ void PoisonProjectile::msg_draw()
     modelDraw(model, texture, 1, at2, (Matrix34 *)&mat,&animation,-1, 0, 0);
 }
 
+void objectAddToRunList(GameObject *o);
+void animRandomizeTime(AnimationState *a);
+
+// A spit from one point towards another that gives out 300 frames after it starts.
+PoisonProjectile::PoisonProjectile(resourceMap *map, int model, int texture, int anim, int unk, Point3 from, Point3 to,
+                                   int h, float s, Creature *owner)
+    : Projectile(from, owner, map)
+{
+    scale = s;
+    modelIndex = model;
+    textureIndex = texture;
+    animIndex = anim;
+    f60 = unk;
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[animIndex].anim, 1);
+    animRandomizeTime(&animation);
+    objectAddToRunList(this);
+    fA4 = from.z;
+    target = to;
+    heading = h;
+    hit = 0;
+    flags |= 1;
+    expires = frameNm + 300;
+}
+
 // Passes through its owner's own kind, and is spent on anything that is not another spit.
 void PoisonProjectile::msg_collision(GameObject *other)
 {
