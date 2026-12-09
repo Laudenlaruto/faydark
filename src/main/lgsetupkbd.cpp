@@ -551,4 +551,31 @@ void *initialise_key_press_buffer(LgKbdSlot *slot)
     return memset(slot->buf104, 0, 8);
 }
 
+extern int D_008EA938[];
+int sceSifCheckStatRpc(void *);
+
+#ifdef NONMATCHING
+// Exact (match.py OK), but not listed in decompiled.txt: the unnamed func_002EAEA8 and func_002EAF10 follow it before the next
+// symbol, so the decompiled run swallows them and the link fails (see docs/progress-log.md).
+int lgAudASync(int mode, int *out)
+{
+    int r;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (mode == 0) {
+        do {
+            r = sceSifCheckStatRpc(D_008EA780);
+        } while (r);
+        if (out)
+            *out = D_008EA938[0];
+        return r;
+    } else {
+        r = sceSifCheckStatRpc(D_008EA780);
+        if (!r && out)
+            *out = D_008EA938[0];
+    }
+    return r;
+}
+#endif
+
 }
