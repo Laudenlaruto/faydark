@@ -162,6 +162,7 @@ public:
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void setState(int newState);
     void initAttackVariant();
     int bCrossingWater();
     Froglock(Point3 pos, short heading, char **tags, char *name);

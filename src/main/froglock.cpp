@@ -2,6 +2,7 @@
 #include "monsters.h"
 #include "fx.h"
 #include "player.h"
+#include "gameobject.h"
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -171,5 +172,131 @@ void Froglock::initAttackVariant()
             break;
         }
     }
+}
+#endif
+
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+void *blockAlloc(int size);
+
+#ifdef NONMATCHING
+// Exact (388/388, same size 0x610 under tools/match.py), but listing it in decompiled.txt makes tools/check.py fail with
+// "loader image (PT_LOAD segments) differs" while the flat image is byte-identical (0 differing bytes; the "atanhi sits at"
+// line is a duplicate-name artifact). Not a header effect: removing only the decompiled.txt line builds again. The jump table
+// (.rodata.L66 at 0x46F1A0) and the 0x54-byte .lit4 pool (0x4810BC) are the data it adds.
+// The froglock's states, as for the other creatures: 0 idle, 1 wander, 3 walk (the animation depends on f3C0 and on whether an
+// enemy is in the zone), 5 and 9 transitions, 6, 13 and 14 attacks, 7 and 15 other moves, 8 hurt (waits for the current move),
+// 10 dying (drops treasure and its weapon). Other states are taken as they are.
+void Froglock::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        if (quiet)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        if (quiet && f451)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 7:
+        if (quiet && f451)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        f100 = (GameObject *)(stunStart + 0xB4);
+        break;
+    case 3:
+        resetRouting();
+        if (f3C0 == 0x10) {
+            if (quiet && f451) {
+                if (enemyInZone(400.0f, 0x1770))
+                    animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0x803);
+                else
+                    animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0x803);
+            } else {
+                if (enemyInZone(400.0f, 0x1770))
+                    animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
+                else
+                    animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0x803);
+            }
+        } else {
+            if (quiet && f451)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0x803);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0x803);
+        }
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        if (f3C0 == 0x10)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 3);
+        break;
+    case 15:
+        if (quiet && f451)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0x803);
+        animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x810);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 0.1f, 8);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        f100 = (GameObject *)(eRand() % 0xF);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0.1f, 8);
+        f100 = (GameObject *)(eRand() % 0xF);
+        break;
+    case 9:
+        if (quiet)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        break;
+    case 8:
+        if (state == 9 || state == 15)
+            newState = state;
+        else if (state == 6 && (animation.status & 8))
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.3f, 0.3f, 0x10);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[4 + (eRand() & 1)].anim, 0.3f, 6);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        if (!(flags & 2) && f3C0) {
+            Point3 held = pos;
+            Point3 dir;
+            modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4000, &animation, 0, &held, &dir, 1.0f);
+            PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (prop)
+                new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[f3C0].id, (char *)resources[f3C0 + 2].id, 1,
+                                  0x4001, 0, speedScale);
+            f3C0 = 0;
+        }
+        vfnC0();
+        break;
+    }
+    state = newState;
 }
 #endif
