@@ -938,6 +938,82 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
 #endif
 
 #ifdef NONMATCHING
+class RainOfFireSpell : public GameObject {
+public:
+    int f4C;
+    int f50;
+    float f54;
+    float f58;
+    int f5C;
+    Point3 f60;
+    ListHead f6C;
+    Light light;           // 0x70
+    char padA0[0xAC - 0xA0];
+    int fAC;
+    RainOfFireSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir, AnimationHeader *snd);
+    GameObject *clone();
+    void msg_run();
+};
+extern float D_00480A04, D_00480A08, D_00480A0C, D_00480A10;
+int soundPlaySequence(AnimationHeader *a, GameObject *o, float vol);
+// NONMATCHING draft from the asm, 75/261 aligned, 0x30c vs 0x424: the same shape as the FrostStormSpell constructor (a light of radius `scale`
+// clamped to [79, 300] that follows the caster, plus a second light effect when the caster's state bits 5-6 are 01), with an
+// orange light and a sound `snd` started on the object (fAC, -1 without one).
+RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir,
+                                 AnimationHeader *snd)
+    : GameObject(pos, 0, 0)
+{
+    float r = scale * D_00480984;
+    if (r > 300.0f)
+        r = 300.0f;
+    if (r < 79.0f)
+        r = 79.0f;
+    float falloff = 1.0f / (r * r);
+    f6C.first = 0;
+    Point3 at = pos;
+    Light *l = &light;
+    l->castsFloorLight = 0;
+    *(Point3 *)&l->x = at;
+    l->colR = -0x60;
+    l->colG = -0x60;
+    l->colB = -0x60;
+    l->worldCol[0] = -0x60;
+    l->worldCol[1] = -0x60;
+    l->worldCol[2] = -0x60;
+    l->radius = r;
+    l->worldRadius = r;
+    l->worldDirW = 0.0f;
+    l->worldDirZ = falloff;
+    l->intensity = falloff;
+    l->f10 = 0;
+    l->worldCol[3] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    f54 = scale;
+    flags |= 3;
+    if ((owner->flags & 0x60) == 0x20) {
+        f50 = (int)((float)frameNm + D_00480A04);
+        f4C = f50 + delay;
+        new (blockAlloc(sizeof(LightEffect)))
+            LightEffect(Point3(pos.x, pos.y, pos.z + 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f,
+                        f54 + f54, 0.0f, D_00480A08, 80.0f * 0.0166666675f, 0, 1);
+    } else {
+        f50 = 0;
+        f4C = frameNm + delay;
+    }
+    *(int *)((char *)this + 0x1C) = 0;
+    f58 = 1.0f;
+    f5C = count;
+    f60 = Point3(dir.x * D_00480A10, dir.y * D_00480A10, dir.z * D_00480A10);
+    fAC = -1;
+    if (snd)
+        fAC = soundPlaySequence(snd, this, 1.0f);
+    listOnewayLink(&f6C, (ListHead *)owner, owner);
+    objectAddToRunList(this);
+}
+#endif
+
+#ifdef NONMATCHING
 // Draft, 46/120 aligned, 0x1e0 vs 0x1e8:retail clamps in two full branches (fB8 set: [-255, 255], else [0, 255]) and keeps `this`
 // in a3, stores the three colours right after their clamp and uses another statement order for the light's fields; the position is
 // a 12-byte copy of a Point3 temporary (`owner->pos + Point3(0, 0, 36)`) into light.x.
