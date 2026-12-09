@@ -161,8 +161,8 @@ void LavaMonster::setState(int newState)
         break;
     case 10:
         dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 3.0f, 0.25f, 0);
-        *(int *)((char *)this + 0x41C) = (unsigned short)(eRand() & 1);
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[5 + *(int *)((char *)this + 0x41C)].anim, 0.1f, 6);
+        f41C = (unsigned short)(eRand() & 1);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[5 + f41C].anim, 0.1f, 6);
         vfnC0();
         break;
     case 14:
@@ -175,6 +175,68 @@ void LavaMonster::setState(int newState)
     state = newState;
     if (newState != 13 && newState != 0)
         flags64 &= ~0x800LL;
+}
+#endif
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap lavaMonsterResourceMap[];
+extern char D_0046D7B8[];       // "lb_block"
+extern "C" int strcasecmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+void objectUpdateInGrid(GameObject *o);
+
+// NONMATCHING draft from the asm. The "lb_block" variant starts in state 0 with its second animation; a random 0.9..1.1 speed;
+// attribute 0x15 (scaled by the difficulty) on its attacks when a roll is under 1.1 (always, as the roll is < 1).
+LavaMonster::LavaMonster(Point3 pos, short heading, char **tags, char *name)
+    : Creature(pos, heading, lavaMonsterResourceMap, 10.0f, tags)
+{
+    c28 = 0x28;
+    radius = 30.0f;
+    flags64 |= 0x4000020800LL;
+    f58[1] = -0.2f;
+    createdFrame = frameNm;
+    fAC = 0xB;
+    moveSpeed = 0;
+    turnSpeed = 1.2f;
+    damageTaken = 0;
+    active = 0;
+    state = 13;
+    f3C0 = 0;
+    f58[0] = 1.0f;
+    f418 = 0;
+    speedScale = (float)(int)eRand() * 0.0000152587890625f * 0.2f + 0.9f;
+    if (!strcasecmp(name, D_0046D7B8))
+        f418 = 1;
+    setParameters(3.0f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
+    chunkSet = eRand() % 15;
+    activeChunks = modelGetActiveChunks(getModel(), chunkSet);
+    animInitState(&animation);
+    if (f418 == 1) {
+        state = 0;
+        animAdd(&animation, (AnimationHeader *)resources[27].anim, 1);
+    } else {
+        state = 13;
+        animAdd(&animation, (AnimationHeader *)resources[25].anim, 1);
+    }
+    if ((float)(int)eRand() * 0.0000152587890625f < 1.1f) {
+        int base = ((SkillPower *)skills[13])->getPower(0, (int)worldDifficulty);
+        float range = (float)base * 0.2f;
+        setAttribute(&attack, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+    }
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x11, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x12, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x13, 0.5f, 1, 1.0f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x14, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x15, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x17, 1.0f, 1, 3.0f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x18, 1.0f, 1, 3.1f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 1.1f, 4, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.5f, 4, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    objectUpdateInGrid(this);
+    f3C8 = 1.0f;
+    f3C4 = (int)hitPoints / 2;
+    finishConstruction();
 }
 #endif
 

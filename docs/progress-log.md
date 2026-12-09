@@ -11,6 +11,8 @@ Newest first. One entry per working session / scheduled run.
   with minimal stand-in declarations (Header fragility, docs/matching-notes.md); the build matches.
 - main/LavaMonster: LavaBomb::msg_collision drafted (lavamonster.cpp, NONMATCHING, 78/116 aligned, 61 identical, size 0x1dc = retail;
   declaration in lavamonster.h inside `#ifdef NONMATCHING`). Open: this/owner register swap, lbu vs lb on fCC, retail hoists the fD4/fD8 loads.
+- main/LavaMonster: LavaMonster ctor drafted (lavamonster.cpp, NONMATCHING, 288/332 aligned, 137 identical, 0x538 vs 0x53c; declaration and the
+  named f418/f41C fields in monsters.h). Open: retail calls LavaMonster::getModel (not declared yet), s2/s3 save order, constant load order.
 - main/LavaMonster: LavaMonster::setState drafted (lavamonster.cpp, NONMATCHING, 185/248 aligned, 49 identical, 0x3d8 vs 0x3e0; declaration in
   monsters.h inside `#ifdef NONMATCHING`). Jump table over states 0..15, same shape as Mermaid/Nightmare/Badger.
 - main/GutChunk: FrostStormSpell::FrostStormSpell drafted (gutchunk.cpp, NONMATCHING, 52/255 aligned, 0x2f4 vs 0x40c; retail

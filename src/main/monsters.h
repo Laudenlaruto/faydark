@@ -195,13 +195,15 @@ public:
     float f3C8;                 // 0x3C8: how bright it is drawn
     int f3CC;
     item::description attack;   // 0x3D0: the effects of its attacks
-    char pad418[0x420 - 0x418];
+    int f418;                   // 0x418: 1 for the "lb_block" variant
+    int f41C;                   // 0x41C: which death animation was picked
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_draw();
     _texture *getTexture();
 #ifdef NONMATCHING
+    LavaMonster(Point3 pos, short heading, char **tags, char *name);
     void setState(int newState);
 #endif
 };
