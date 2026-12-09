@@ -49,6 +49,11 @@ struct SkillHead {            // the start every skill object has (the vptr sits
     virtual void vfn4();                                                        // 0x28
     virtual void vfn5();                                                        // 0x30
     virtual float getEnergyCost(int rank);                                      // 0x38
+    virtual void vfn7();                                                        // 0x40
+    virtual void vfn8();                                                        // 0x48
+    virtual void initRamps();                                                   // 0x50: builds the skill's tables per rank
+    virtual void vfn10();                                                       // 0x58
+    virtual int getPower(int rank, int difficulty);                             // 0x60
 };
 
 // A spell of the skill list (hotbar): its name and the skill it casts.

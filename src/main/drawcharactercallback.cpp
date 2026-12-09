@@ -72,14 +72,6 @@ struct LevelNames {
     char area[0x30];            // 0xA1
 };
 extern const char D_00484F10[];     // "%s_%s"
-// The rest of the player skills' virtual table (SkillHead stops at getEnergyCost, 0x38). Kept out of player.h: adding
-// to that header shifts the name hashing of hudAssignSpellBookSpell, which includes it (tools/fragile.py).
-class SkillWithRamps : public SkillHead {
-public:
-    virtual void vfn7();                // 0x40
-    virtual void vfn8();                // 0x48
-    virtual void initRamps();           // 0x50: builds the skill's tables per rank
-};
 extern int nmPlayersAlive;
 extern int playersAlive[4];
 extern int gameNoDraw;
@@ -1196,7 +1188,7 @@ void gameAutoMapInit(int level)
 void gameInitSkillRamps()
 {
     for (int i = 1; skills[i]; i++)
-        ((SkillWithRamps *)skills[i])->initRamps();
+        skills[i]->initRamps();
 }
 
 // The sound of the camera's own footsteps (-2 is the "camera" player).
