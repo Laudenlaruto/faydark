@@ -99,12 +99,9 @@ public:
     void operator delete(void *p) { blockFree(p); }
 };
 
-#ifdef NONMATCHING
-// 104/108 identical, 107/108 aligned, same size: only the place of the colR store differs (retail stores it after
-// radius, worldRadius and intensity, just before colB's neighbour f10; every placement tried moved other stores).
-SpellUndeadShield::SpellUndeadShield(int r, Creature *c, Skill *s) : Spell(r, s, c)
-{
-    Light *l = &light;
+// Matched by the permuter farm (3 changed lines from the draft).
+SpellUndeadShield::SpellUndeadShield(int r, Creature * c, Skill * s) : Spell(r, s, c) {
+    Light * l = & light;
     float one = 1.0f;
     float zero = 0.0f;
     Point3 at = c->pos;
@@ -119,7 +116,8 @@ SpellUndeadShield::SpellUndeadShield(int r, Creature *c, Skill *s) : Spell(r, s,
     l->worldCol[3] = 150;
     l->radius = zero;
     l->worldRadius = zero;
-    l->worldDirZ = l->intensity = one / zero;
+    l->worldDirZ = (l->intensity = one / zero);
+    l->colR = 250;
     l->worldDirW = D_00482CD0;
     l->worldCol[0] = 250;
     l->mode = 0;
@@ -127,10 +125,9 @@ SpellUndeadShield::SpellUndeadShield(int r, Creature *c, Skill *s) : Spell(r, s,
     frames = frameNm + skill->getRankValue(1, rank) * 60;
     power = 85;
     particles = P_CreateParticleSystem();
-    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486448, D_00479018), caster->pos, one);
+    sound = soundPlaySequence((AnimationHeader *) lumpFindResource(D_00486448, D_00479018), caster->pos, one);
     soundMakePersistant(sound);
 }
-#endif
 
 SpellUndeadShield::~SpellUndeadShield()
 {

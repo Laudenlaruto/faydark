@@ -4645,3 +4645,4 @@ cast__17SkillUndeadShieldiP8CreatureG6Point3s   src/main/skillundeadshieldcast.c
 __26SpellSecondaryUndeadShieldifP8Creature   src/main/spellsecondaryundeadshield.cpp
 _$_26SpellSecondaryUndeadShield                src/main/spellsecondaryundeadshield.cpp
 _$_17SpellUndeadShield                        src/main/spellundeadshield.cpp
+__17SpellUndeadShieldiP8CreatureP5Skill       src/main/spellundeadshield.cpp
