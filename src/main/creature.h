@@ -332,11 +332,14 @@ public:
 // Monster subclasses; only declared so typeid() can name them.
 class AntQueen : public Creature {
 public:
-    char pad3C0[0x3D4 - 0x3C0];
+    char pad3C0[0x3CC - 0x3C0];
+    int f3CC;                   // 0x3CC
+    int f3D0;                   // 0x3D0: frame at which the next evade is due
     float f3D4;                 // 0x3D4: speed of the turn lean
     float f3D8;                 // 0x3D8: the turn lean, following the turn velocity like a spring
     short f3DC;                 // 0x3DC: how far its drawing is turned
     char pad3DE[0x3E0 - 0x3DE];
+    AntQueen(Point3 pos, short h, char **tags);
     GameObject *clone();
     void msg_draw();
     void addTurnAnimation();

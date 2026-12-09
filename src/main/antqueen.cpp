@@ -72,6 +72,42 @@ void AntQueen::loseBodyPart(int part)
         chunk->body.vel.z += 2.0f;
 }
 
+extern GameObject::resourceMap antQueenResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// 162/168, same size: only the registers of the four float constants (140, 1.2, 45, 0.4) differ (retail f3, f1, f0, f2).
+AntQueen::AntQueen(Point3 pos, short h, char **tags)
+    : Creature(pos, h, antQueenResourceMap, (float)(int)(eRand() % 14 + 4), tags)
+{
+    c28 = 0x37;
+    moveSpeed = 140.0f;
+    f58[0] = 0.4f;
+    radius = 45.0f;
+    turnSpeed = 1.2f;
+    createdFrame = frameNm;
+    flags64 |= 0x8020001000LL;
+    damageTaken = 0.0f;
+    f3CC = 180;
+    fAC = 0x13;
+    active = 0;
+    state = 0;
+    f3D0 = stunStart + eRand() % 180 + 180;
+    setParameters(48.0f, 1.4f, 4.0f, 4.2f, 10.5f, 1);
+    chunkSet = 0;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[15].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x13, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
+
 float icos(int a);
 float isin(int a);
 
