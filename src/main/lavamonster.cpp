@@ -112,6 +112,72 @@ int LavaMonster::msg_load(char *buf)
 }
 #endif
 
+#ifdef NONMATCHING
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// NONMATCHING draft from the asm (jump table over states 0..15; 2, 4, 7 and 11..13 only record the state).
+void LavaMonster::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        if (state == 13) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.5f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.0f, 0.1f, 0x20);
+        } else {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        }
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if ((float)f3C4 < hitPoints && quiet)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.2f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.2f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[19 + eRand() % 3].anim, 0.2f, 0.1f, 8);
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9 || state == 15)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[7].anim, 0.2f, 0.1f, 0x10);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.0f, 3.0f, 0.25f, 0);
+        *(int *)((char *)this + 0x41C) = (unsigned short)(eRand() & 1);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[5 + *(int *)((char *)this + 0x41C)].anim, 0.1f, 6);
+        vfnC0();
+        break;
+    case 14:
+        animAddOneShot(&animation, (AnimationHeader *)resources[17 + (eRand() & 1)].anim, 0.2f, 0.1f, 0x808);
+        break;
+    case 15:
+        animAddOneShot(&animation, (AnimationHeader *)resources[24].anim, 0.2f, 0.1f, 0x808);
+        break;
+    }
+    state = newState;
+    if (newState != 13 && newState != 0)
+        flags64 &= ~0x800LL;
+}
+#endif
+
 // Writes whether its attacks carry attribute 0x15 after the creature's own state.
 int LavaMonster::msg_save(char *buf)
 {

@@ -201,6 +201,9 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     _texture *getTexture();
+#ifdef NONMATCHING
+    void setState(int newState);
+#endif
 };
 
 class Skeleton : public Creature {
