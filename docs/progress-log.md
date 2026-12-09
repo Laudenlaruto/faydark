@@ -12,7 +12,7 @@ Newest first. One entry per working session / scheduled run.
 - main/GutChunk: FrostStormSpell::FrostStormSpell drafted (gutchunk.cpp, NONMATCHING, 52/255 aligned, 0x2f4 vs 0x40c; retail
   inlines the LightEffect ctor). Its declaration in gameobject.h sits inside `#ifdef NONMATCHING` so the retail build is
   unaffected. dustCloud::msg_run was already a draft (211/263). RainOfFireSpell ctor drafted too (75/261 aligned, 0x30c vs 0x424; the class is declared inside the
-  NONMATCHING block in gutchunk.cpp). Not started: RainOfFireSpell::msg_run.
+  NONMATCHING block in gutchunk.cpp). RainOfFireSpell::msg_run drafted (185/394 aligned, 0x5ac vs 0x63c).
 - main/playSoundForDlg: runDialog now compiles as a NONMATCHING draft (343/377 aligned, 0x5d4 vs 0x5e4). Camera::AdvanceDialogSwoop
   is called through a free function bound to its symbol (asm label), so net.h's Camera class stays untouched and
   playerNewQuickSpellToggle / hudAssignSpellBookSpell are unaffected.

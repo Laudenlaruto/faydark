@@ -1011,6 +1011,91 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
     listOnewayLink(&f6C, (ListHead *)owner, owner);
     objectAddToRunList(this);
 }
+
+extern ParticleDef rainoffireCloud, rainoffireDrops;
+void lightUpdatePosition(Light *l);
+extern float D_00480A18;
+void soundStopSound(int id);
+// NONMATCHING draft from the asm, 185/394 aligned, 0x5ac vs 0x63c (the cloud particles' distance cap is a guess): the spell moves by f60 each frame and the radius f54 grows by f58 (f58 is 1
+// until the spell ends, then D_00480A18). While f58 is 1 it rains five cloud particles from the top of the spell in a circle
+// and five drops; every second it hurts every enemy of the caster in its box for `f5C` damage (attribute 0x15). When f4C
+// passes it stops its sound and shrinks; below a radius of 12 it deletes itself.
+void RainOfFireSpell::msg_run()
+{
+    if (f50 < frameNm) {
+        pos.x = pos.x + f60.x;
+        pos.y = pos.y + f60.y;
+        pos.z = pos.z + f60.z;
+        Point3 at = pos;
+        f54 = f54 * f58;
+        *(Point3 *)&light.x = at;
+        lightUpdatePosition(&light);
+        float lr = *(float *)((char *)this + 0x8C) * f58;
+        light.radius = lr;
+        light.worldRadius = lr;
+        float inv = 1.0f / (lr * lr);
+        light.worldDirZ = inv;
+        light.intensity = inv;
+        if (f58 == 1.0f) {
+            for (int i = 0; i < 5; i++) {
+                int a = eRand();
+                float d = (int)eRand() * 0.0000152587890625f * f54;
+                Point3 vel;
+                do {
+                    vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                    vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                    vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
+                vel.x *= 10.0f;
+                vel.y *= 10.0f;
+                vel.z *= 10.0f;
+                Point3 p(pos.x + icos(a) * d, pos.y + isin(a) * d, pos.z + 113.0f);
+                P_AddParticle(&rainoffireCloud, &p, &vel, 0.0f);
+            }
+            for (int i = 4; i >= 0; i--) {
+                int a = (short)eRand();
+                float d = (int)eRand() * 0.0000152587890625f;
+                Point3 p(icos(a) * (d * f54), isin(a) * (d * f54), 0.0f);
+                p.z = 89.0f - (int)eRand() * 0.0000152587890625f * 20.0f;
+                Point3 zero(0.0f, 0.0f, 0.0f);
+                p.x += pos.x;
+                p.y += pos.y;
+                p.z += pos.z;
+                P_AddParticle(&rainoffireDrops, &p, &zero, 0.0f);
+            }
+        }
+        if (frameNm % 60 == 0) {
+            Point3 lo(pos.x - f54, pos.y - f54, pos.z - f54);
+            Point3 hi(pos.x + f54, pos.y + f54, pos.z + f54);
+            GameObject *list[64];
+            objectFindInBox(lo, hi, list, 64);
+            Creature *caster = f6C.first ? (Creature *)((__listNode *)f6C.first)->object : 0;
+            for (GameObject **p = list; *p; p++) {
+                if (caster->isEnemy(*p)) {
+                    item::description d;
+                    for (int i = 0; i < 4; i++) {
+                        if (d.attributes[i].type == -1 || d.attributes[i].type == 0x15) {
+                            d.attributes[i].type = 0x15;
+                            d.attributes[i].v2 = 0;
+                            d.attributes[i].value = f5C;
+                            d.attributes[i].v1 = f5C;
+                            break;
+                        }
+                    }
+                    GameObject *c2 = f6C.first ? (GameObject *)((__listNode *)f6C.first)->object : 0;
+                    gameAttackResolver(*p, c2, (float)f5C, (float)f5C, 100000, 0, 0, 0, &d, false);
+                }
+            }
+        }
+        if (f4C < frameNm) {
+            soundStopSound(fAC);
+            fAC = -1;
+            f58 = D_00480A18;
+            if (f54 < 12.0f)
+                delete this;
+        }
+    }
+}
 #endif
 
 #ifdef NONMATCHING
