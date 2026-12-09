@@ -58,6 +58,36 @@ PoisonProjectile::PoisonProjectile(resourceMap *map, int model, int texture, int
     expires = frameNm + 300;
 }
 
+extern GameObject::resourceMap smallSpiderResourceMap[];
+extern const float D_004813A4, D_004813A8, D_004813AC;
+void objectAddToSlowRunList(GameObject *o);
+void animRandomizeTime(AnimationState *a);
+
+// NONMATCHING: 68/81 identical (aligned 73/81); only the scheduling of the float constant loads and the stores around
+// setParameters differ.
+#ifdef NONMATCHING
+SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, smallSpiderResourceMap, 1.0f, tags)
+{
+    turnSpeed = D_004813A4;
+    createdFrame = frameNm;
+    radius = 5.0f;
+    speedScale = D_004813A8;
+    moveSpeed = 50.0f;
+    heading = h;
+    fAC = 0x12;
+    flags64 |= 0x8004001000LL;
+    f58[2] = 1.0f;
+    active = 0;
+    setParameters(D_004813AC, D_004813AC, D_004813AC, D_004813AC, D_004813AC, 1);
+    state = 0;
+    animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
+    animRandomizeTime(&animation);
+    state = 0;
+    objectAddToSlowRunList(this);
+    finishConstruction();
+}
+#endif
+
 extern const float D_004814D0;
 extern ParticleDef particlePoisonDrop;
 float gameDifficultyScale();

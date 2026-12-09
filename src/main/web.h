@@ -6,6 +6,7 @@
 
 class SmallSpider : public Creature {
 public:
+    SmallSpider(Point3 pos, short h, char **tags);
     void msg_run();
     void msg_collision(GameObject *other);
     void msg_draw();
