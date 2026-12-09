@@ -204,6 +204,31 @@ void AntQueen::msg_draw()
     modelResetOptionalParams();
 }
 
+// Chases its target (the head of the list at 0x3C8), hurting it once a second when close; goes away after the frame in 0x3C4.
+void AntWave::msg_run()
+{
+    everyFrame(0);
+#define WAVE_LIST ((ListHead *)((char *)this + 0x3C8))
+    if (WAVE_LIST->first) {
+        persue2((GameObject *)WAVE_LIST->first->object, 500.0f, 1.0f, 0.0f);
+        if (stunStart % 60 == 0) {
+            GameObject *t = (GameObject *)WAVE_LIST->first->object;
+            Point3 *p = &pos;
+            Point3 *q = &t->pos;
+            float dx = q->x - p->x;
+            float dy = q->y - p->y;
+            float dz = q->z - p->z;
+            if (dx * dx + dy * dy + dz * dz < radius * radius)
+                t->msg_hurt(1.0f, this, 0x100);
+        }
+        if (*(int *)((char *)this + 0x3C4) < stunStart)
+            delete this;
+    } else {
+        delete this;
+    }
+#undef WAVE_LIST
+}
+
 // The list at 0x3C8 is torn down twice: here (if it has a first node), and by its own destructor.
 AntWave::~AntWave()
 {

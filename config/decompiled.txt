@@ -4651,3 +4651,4 @@ handleShieldHit__26SpellSecondaryUndeadShieldP6PlayerP8Creaturei src/main/skillu
 setState__8Froglocki                           src/main/froglock.cpp
 setState__6Wraithi                             src/main/wraith.cpp
 _$_7AntWave                                    src/main/antqueen.cpp
+msg_run__7AntWave                              src/main/antqueen.cpp

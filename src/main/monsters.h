@@ -69,6 +69,7 @@ public:
     char pad3C0[0x3D0 - sizeof(Creature)];
     ~AntWave();
     GameObject *clone();
+    void msg_run();
     void msg_draw();
 };
 
