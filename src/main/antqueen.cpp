@@ -72,6 +72,82 @@ void AntQueen::loseBodyPart(int part)
         chunk->body.vel.z += 2.0f;
 }
 
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+#ifdef NONMATCHING
+// Identical to retail in match.py; stays out of the build until its switch jump table (jtbl_0046FAB0) is in migrated
+// rodata, like Ant::loseBodyPart.
+// The ant's states: 0 idle, 1 wander, 3 walk, 5 and 9 transitions, 6 and 13 attacks, 8 hurt, 10 dying (may throw a body part).
+void Ant::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    if (kind == 2) {
+        if (newState != 0 && newState != 5 && newState != 6 && newState != 8 && newState != 10)
+            newState = 5;
+    }
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        moveSpeed = 140.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        moveSpeed = 140.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+        break;
+    case 6: {
+        float t = 0.1f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, t, 3);
+        if (kind == 1)
+            animAddOneShot(&animation, (AnimationHeader *)resources[4 + (eRand() & 1)].anim, t, t, 8);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, t, t, 8);
+        f100 = (GameObject *)(eRand() % 15);
+        f3C4 = 0;
+        break;
+    }
+    case 13:
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 8);
+        f3D4 = stunStart + eRand() % 0x3C + 0xB4;
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
+        break;
+    case 10:
+        if (kind == 2)
+            flags &= ~1;
+        f3D0 = 0;
+        if (eRand() % 3 == 0)
+            loseBodyPart(eRand() & 7);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.0f, 0.1f, 1.2f, 0.25f, 0);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6 + eRand() % 3].anim, 0.3f, 6);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
+
 extern GameObject::resourceMap antQueenResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 

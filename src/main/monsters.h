@@ -57,10 +57,17 @@ public:
 class Ant : public Creature {
 public:
     signed char variant;        // 0x3C0: draws its second texture when set
-    char pad3C1[0x3E0 - 0x3C1];
+    char pad3C1[0x3C4 - 0x3C1];
+    int f3C4;                   // 0x3C4
+    signed char kind;           // 0x3C8: 1 and 2 are the glowing kinds
+    char pad3C9[0x3D0 - 0x3C9];
+    int f3D0;                   // 0x3D0
+    int f3D4;                   // 0x3D4
+    char pad3D8[0x3E0 - 0x3D8];
     GameObject *clone();
     void msg_draw();
     int msg_load(char *buf);
+    void setState(int newState);
     void loseBodyPart(int part);
 };
 
