@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-09 (unattended run, later): main/CloudGiant
+- CloudGiant::CloudGiant(Point3, short, char **, char *) drafted (cloudgiant.cpp, NONMATCHING, 266/345 aligned, 0x570 vs
+  0x57c bytes): the stores, calls and constants agree; retail keeps `name` in s3 and &attack in s0. creature.h's CloudGiant
+  now declares the ctor and the two item::descriptions at 0x420 and 0x4A8.
+- That header change moved playHitSound's code (image short before atanhi): playHitSound now lives in src/main/hitsound.cpp
+  with minimal stand-in declarations (Header fragility, docs/matching-notes.md); the build matches.
+
 ## 2026-12-09 (unattended run): main/SkillUndeadShield
 - Matched: SkillUndeadShield::cast (skillundeadshieldcast.cpp), SpellSecondaryUndeadShield ctor and dtor
   (spellsecondaryundeadshield.cpp), SpellUndeadShield dtor (spellundeadshield.cpp). These spell files carry their own

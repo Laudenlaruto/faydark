@@ -12,6 +12,78 @@ void soundStartMusic(char *name, int flags);
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 
+extern GameObject::resourceMap cloudgiantResourceMap[];
+extern int strticmp(const char *a, const char *b);
+extern char D_0046D300[];       // "cloudgiantking"
+void objectAddToSlowRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// 266/345 aligned, 0x570 vs 0x57c bytes: same stores and calls in the same order, but retail keeps `name` in s3 and the
+// address of `attack` in s0 (ours: name in s0, no attack pointer) and loads the shared 1 into s2 later; every
+// instruction after the base constructor call is shifted by that, and the stack frame is 0x60 against our 0x50.
+// The cloud giant; "cloudgiantking" is the boss version: stronger, with fire damage of 10 on its attacks and a far larger
+// homeRadius. Otherwise it is built like the other giants, with a random set of chunks (one in ten gets the word at 0xD0 set, as the king always does).
+CloudGiant::CloudGiant(Point3 pos, short h, char **tags, char *name) : Creature(pos, h, cloudgiantResourceMap, 10.0f, tags)
+{
+    c28 = 0x4B;
+    c29 = 0x32;
+    turnSpeed = 1.2f;
+    radius = 35.0f;
+    createdFrame = frameNm;
+    sound = -1;
+    flags64 |= 0x8001LL << 18;
+    f58[4] = 0.3f;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    showCloud = 1;
+    fD0 = 0;
+    f518 = 0;
+    chunkSet = 0;
+    if (!strticmp(name, D_0046D300)) {
+        fD0 = (GameObject *)1;
+        phase = 1;
+        angry = 0;
+        for (int i = 0; i < 4; i++) {
+            if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x18) {
+                attack.attributes[i].type = 0x18;
+                attack.attributes[i].v2 = 0;
+                attack.attributes[i].value = 10;
+                attack.attributes[i].v1 = 10;
+                break;
+            }
+        }
+        flags64 |= 0x20000000;
+        setParameters(60.0f, 2.0f, 4.0f, 4.2f, 10.0f, 1);
+        homeRadius = 2000.0f;
+    } else {
+        chunkSet = 1 << (eRand() % 3);
+        setParameters(6.0f, 2.0f, 5.2f, 1.0f, 1.0f, 1);
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    if ((int)eRand() * 0.0000152587890625f < 0.1f)
+        fD0 = (GameObject *)1;
+    speedScale = 2.0f;
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x12, 0.35f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x13, 0.7f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 1.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x14, 1.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xC, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xD, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xA, 2.0f, 1, 2.6f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xB, 2.0f, 1, 2.6f, 2, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
+
 // Draws the giant, and its cloud as an attachment while showCloud is set (not in cut scenes).
 void CloudGiant::msg_draw()
 {

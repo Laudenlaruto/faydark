@@ -4092,7 +4092,7 @@ gameGetShortPlayerName__FPcP4FontiT0          src/main/drawcharactercallback.cpp
 drawDome__Fv                                  src/main/drawcharactercallback.cpp
 gameFootstepSound__FG6Point3iii               src/main/drawcharactercallback.cpp
 gameSetObjectVis__Fv                          src/main/drawcharactercallback.cpp
-playHitSound__FiP8Creatureiifi                src/main/drawcharactercallback.cpp
+playHitSound__FiP8Creatureiifi                src/main/hitsound.cpp
 gameCheckNoSaveZone__Fv                       src/main/drawcharactercallback.cpp
 gameBoot__Fv                                  src/main/drawcharactercallback.cpp
 HUDRunFrame__Fv                               src/main/hudmsgcallback.cpp

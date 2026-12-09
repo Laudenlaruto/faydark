@@ -341,6 +341,8 @@ extern "C" char *strcat(char *dst, const char *src);
 // Plays the sound of a hit: "hit_<material>" by what was hit (a creature's flags64 bits, or the armor the player wears in
 // slot 4), then "_slsh" / "_slash" / "_pierce" / "_bludg" by the damage kind, and "_miss", "_lt", "_med" or "_hvy" by the
 // damage against the hit points. `type` 0: `c` was hit; else the player `p`. Nothing for the damage kinds 0xC000.
+void playHitSound(int type, Creature *c, int p, int kinds, float damage, int hit);
+#if 0   // moved to hitsound.cpp: its code changed with every new name in creature.h
 void playHitSound(int type, Creature *c, int p, int kinds, float damage, int hit)
 {
     char buf[0x40];
@@ -420,6 +422,8 @@ void playHitSound(int type, Creature *c, int p, int kinds, float damage, int hit
     else
         soundPlaySequence((AnimationHeader *)lumpFindResource("fx.lmp", buf), player[p].creature, 1.0f);
 }
+
+#endif
 
 // Plays the footstep sound at `at`: in water, or by the armor worn (`flags` bits 0x400000 plate, 0x200000 chainmail,
 // 0x100000 leather, any other of 0x780000 cloth; no armor, no sound), a random one of the variants.

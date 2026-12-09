@@ -361,9 +361,14 @@ public:
     int phase;                  // 0x3D0
     int angry;                  // 0x3D4: picks the other set of animations in some states
     int showCloud;              // 0x3D8: drawn with its second model (the cloud under it) while set
-    char pad3DC[0x518 - 0x3DC];
+    char pad3DC[0x420 - 0x3DC];
+    item::description d420;     // 0x420
+    char pad468[0x4A8 - 0x468];
+    item::description attack;   // 0x4A8: the effects of its attacks
+    char pad4F0[0x518 - 0x4F0];
     int f518;                   // 0x518
     int sound;                  // 0x51C: the sequence playing (-1 when none)
+    CloudGiant(Point3 pos, short h, char **tags, char *name);
     void setState(int toState);
     void msg_draw();
     void msg_trigger(int id);
