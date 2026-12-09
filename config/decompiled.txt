@@ -4656,3 +4656,5 @@ setState__6Wraithi                             src/main/wraith.cpp
 _$_7AntWave                                    src/main/antqueen.cpp
 msg_run__7AntWave                              src/main/antqueen.cpp
 __7AntWaveP10GameObjectG6Point3si              src/main/antqueen.cpp
+_$_5Demon                                        src/main/demon.cpp
+__tf5Demon                                       src/main/demon.cpp

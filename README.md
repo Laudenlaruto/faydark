@@ -8,7 +8,7 @@ game's publisher or developer.
 
 **Status:** the executable rebuilds **byte-for-byte** from source (1,464
 disassembled objects + decompiled C++), with the original compiler identified
-and working. 4641 functions are decompiled so far across the resource, item,
+and working. 4656 functions are decompiled so far across the resource, item,
 creature, and other units; the pipeline handles the rest. The asset formats
 are mapped and most of them convert to PNG/WAV.
 
