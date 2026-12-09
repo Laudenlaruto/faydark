@@ -6,4 +6,7 @@ class LavaBomb : public MissileWeapon {
 public:
     short f1C4;                 // 0x1C4: the tumble (roll) of the bomb
     void msg_draw();
+#ifdef NONMATCHING
+    void msg_collision(GameObject *other);
+#endif
 };

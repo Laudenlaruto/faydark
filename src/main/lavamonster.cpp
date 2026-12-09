@@ -36,6 +36,35 @@ void LavaBomb::msg_draw()
 }
 
 #ifdef NONMATCHING
+// NONMATCHING draft from the asm. The first thing the bomb touches (fCC is 0 until then) is attacked with attribute 0x15
+// (fD4 / fD8), unless it is of the owner's own kind; fCC becomes 1 on a hit and 2 otherwise.
+void LavaBomb::msg_collision(GameObject *other)
+{
+    if (fCC == 0) {
+        GameObject *owner = f4C.first ? (GameObject *)((__listNode *)f4C.first)->object : 0;
+        int hit = 0;
+        if (!owner || typeid(*other) != typeid(*owner)) {
+            item::description d;
+            for (int i = 0; i < 4; i++) {
+                if (d.attributes[i].type == -1 || d.attributes[i].type == 0x15) {
+                    d.attributes[i].type = 0x15;
+                    d.attributes[i].v2 = 0;
+                    d.attributes[i].value = fD4;
+                    d.attributes[i].v1 = fD8;
+                    break;
+                }
+            }
+            hit = gameAttackResolver(other, this, 0.0f, 0.0f, fE4, fDC, fE0, 0x20, &d, false);
+        }
+        if (hit == 1)
+            fCC = hit;
+        else
+            fCC = 2;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Draft, same size (0x15C vs 0x160 with the frame), registers and constants line up (0x15 in s3, &attack in s4) but the retail
 // attribute search walks two pointers (&type and &v2, strength-reduced) with the counter bumped in the delay slot; ours walks one.
 // Indexed or pointer forms of setAttribute (the copy in item.cpp) did not change it.

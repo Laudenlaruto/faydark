@@ -9,6 +9,8 @@ Newest first. One entry per working session / scheduled run.
   now declares the ctor and the two item::descriptions at 0x420 and 0x4A8.
 - That header change moved playHitSound's code (image short before atanhi): playHitSound now lives in src/main/hitsound.cpp
   with minimal stand-in declarations (Header fragility, docs/matching-notes.md); the build matches.
+- main/LavaMonster: LavaBomb::msg_collision drafted (lavamonster.cpp, NONMATCHING, 78/116 aligned, 61 identical, size 0x1dc = retail;
+  declaration in lavamonster.h inside `#ifdef NONMATCHING`). Open: this/owner register swap, lbu vs lb on fCC, retail hoists the fD4/fD8 loads.
 - main/GutChunk: FrostStormSpell::FrostStormSpell drafted (gutchunk.cpp, NONMATCHING, 52/255 aligned, 0x2f4 vs 0x40c; retail
   inlines the LightEffect ctor). Its declaration in gameobject.h sits inside `#ifdef NONMATCHING` so the retail build is
   unaffected. dustCloud::msg_run was already a draft (211/263). RainOfFireSpell ctor drafted too (75/261 aligned, 0x30c vs 0x424; the class is declared inside the
