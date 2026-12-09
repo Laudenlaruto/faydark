@@ -204,6 +204,24 @@ void AntQueen::msg_draw()
     modelResetOptionalParams();
 }
 
+void objectAddToRunList(GameObject *o);
+
+// A wave of the owner's: lasts `duration` frames from now, a little wider than its owner.
+AntWave::AntWave(GameObject *owner, Point3 pos, short h, int duration) : Creature(pos, h, 0, 10000.0f, 0)
+{
+    moveSpeed = 100.0f;
+    turnSpeed = 0.6f;
+    radius = 5.0f;
+    *(int *)((char *)this + 0x3C0) = stunStart;
+    *(int *)((char *)this + 0x3C4) = stunStart + duration;
+    radius = owner->radius + 10.0f;
+    ListHead *l = (ListHead *)((char *)this + 0x3C8);
+    l->first = 0;
+    flags |= 1;
+    listOnewayLink(l, (ListHead *)owner, owner);
+    objectAddToRunList(this);
+}
+
 // Chases its target (the head of the list at 0x3C8), hurting it once a second when close; goes away after the frame in 0x3C4.
 void AntWave::msg_run()
 {

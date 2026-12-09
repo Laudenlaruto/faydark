@@ -67,6 +67,7 @@ public:
 class AntWave : public Creature {
 public:
     char pad3C0[0x3D0 - sizeof(Creature)];
+    AntWave(GameObject *owner, Point3 pos, short h, int duration);
     ~AntWave();
     GameObject *clone();
     void msg_run();
