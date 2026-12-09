@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-09 (unattended run, 21:40-): no new matches; one blocker
+- lgAudASync (0x2EAE08, upstream "exact as is") matches as `if (mode == 0) { do ret = sceSifCheckStatRpc(D_008EA780); while (ret);
+  copy result; return ret; } ret = poll; if (!ret && result) copy; return ret;` (`int D_008EA938[]`, `int sceSifCheckStatRpc(void *)`),
+  but listing it breaks the link: configure.py makes the cpp segment 0x1EAE08..0x1EAF50 and drops the two undecompiled asm
+  functions inside it (func_002EAEA8 0x68, func_002EAF10 0x40), which lgAudARead.o and others reference. config/symbol_addrs.txt
+  needs `func_002EAEA8`/`func_002EAF10` entries (type:func, sizes 0x68/0x40) so the segment ends at 0x1EAEA8; that file is not
+  editable by the agent, so the change was reverted. A person can add both lines and then list lgAudASync.
+- handleShieldHit (SpellSecondaryUndeadShield) stays at 77/82 (item::description loop registers); Container::clone, listOnewayLink,
+  initRamps, texAddAlwaysLoadedPage, iatan2 retried with a few edits, no gain. The farm's `clean` results are all applied already.
+
 ## 2026-12-09 (unattended run, later): main/CloudGiant
 - CloudGiant::CloudGiant(Point3, short, char **, char *) drafted (cloudgiant.cpp, NONMATCHING, 295/345 identical, 320/345
   aligned, same size): left are the item::description first-loop register swap and the boss branch's attribute loop (retail
