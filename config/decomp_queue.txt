@@ -40,15 +40,15 @@ partial main/hudMsgCallback                    51   25552
 partial main/runFrontEnd                          13   10664
 partial main/drawCharacterCallBack              50   26776
 partial main/Trigger                             10    2136
-wip     main/playSoundForDlg           21    7824
+partial main/playSoundForDlg          21    7824
 partial main/scriptGetGameState                   14    1736
 wip     main/GutChunk                           91   76456
 partial main/CloudGiant                           12   12432
 partial main/Demon                               9    6432
-wip   main/LavaMonster                          14   11952
+partial main/LavaMonster                         14   11952
 done  main/Cat                                 10    2992
 partial main/Badger                              5    3952
-wip   main/Critter                               9    6928
+partial main/Critter                              9    6928
 partial main/Generator                             7    1928
 # Snowblind engine core (src/engine/README.md): ee-gcc 2.96 at the game's flags + -mcheck-zero-division; one file per unit in src/engine/
 done  srs/VIVect3                                 7     712
@@ -67,7 +67,7 @@ wip   srs/VIString                             50    5084
 todo  srs/VIQuatD                                13    4412
 todo  srs/VIMatrix44D                            44   25408
 partial main/Scorpion                               5    3520
-wip   main/Soul                                12    8520
+partial main/Soul                               12    8520
 partial main/Ulthork                              6    4760
 partial main/Ghoul                                6    5048
 done  main/Nightmare                              5    1472

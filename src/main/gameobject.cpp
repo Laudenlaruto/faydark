@@ -537,14 +537,17 @@ void netBlankController(int i, int v)
 {
     int cur = padBlank[i].maxValue;
     padBlank[i].blank = 1;
-    padBlank[i].maxValue = v < cur ? cur : v;
+    if (v < cur)
+        v = cur;
+    padBlank[i].maxValue = v;
     padBlank[i].buttons = -1;
 }
 
 void netBlankControllerButtons(int i, int v, int buttons)
 {
+    int cur = padBlank[i].maxValue;
     padBlank[i].blank = 0;
-    padBlank[i].maxValue = v < padBlank[i].maxValue ? padBlank[i].maxValue : v;
+    padBlank[i].maxValue = v < cur ? cur : v;
     padBlank[i].buttons = buttons;
 }
 #endif

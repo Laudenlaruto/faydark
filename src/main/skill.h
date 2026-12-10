@@ -89,8 +89,7 @@ public:
     int evaluateRampAtRank(int index, int rank, ListHead *who);
 };
 
-class SkillDiseaseWeapons : public Skill { public: SkillDiseaseWeapons(); void initRamps(); };
-class SkillPoisonWeapons : public Skill { public: SkillPoisonWeapons(); void initRamps(); };
+class SkillDiseaseWeapons : public Skill { public: SkillDiseaseWeapons(); void initRamps(); };class SkillPoisonWeapons : public Skill { public: SkillPoisonWeapons(); void initRamps(); };
 class SkillHateBeam : public Skill { public: SkillHateBeam(); void initRamps(); };
 class SkillBallOfHate : public Skill { public: SkillBallOfHate(); void initRamps(); };
 class SkillDiseaseEffect : public Skill { public: SkillDiseaseEffect(); void initRamps(); };

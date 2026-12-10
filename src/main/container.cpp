@@ -4,6 +4,7 @@
 #include "timer.h"
 #include "container.h"
 #include "monsters.h"
+#include "player.h"
 #include "vec.h"
 #include "map.h"
 
@@ -652,6 +653,9 @@ class Trap : public GameObject {
 public:
     char f4C[4];
     Trap(Point3 pos, short heading, char **tags);
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
@@ -662,6 +666,35 @@ Trap::Trap(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 0)
         f4C[i] = 0;
     objectAddToSlowRunList(this);
 }
+
+#ifdef NONMATCHING
+// 76/99 aligned, 0x190 vs 0x198: the logic is retail's (Point3 constructors give its store order, a pointer for the clear
+// loop its decrementing pointer); retail computes &inside[0] (s3) before the clear loop, here it is first used after it, and
+// the flags test reloads list[i] into a1 instead of v1.
+// Hurts each player in its box once per visit (f4C remembers, per player, who was in the box last frame).
+void Trap::msg_run()
+{
+    GameObject *list[128];
+    Point3 lo(pos.x - radius, pos.y - radius, pos.z - radius);
+    Point3 hi(pos.x + radius, pos.y + radius, pos.z + radius);
+    objectFindInBox(lo, hi, list, 128);
+    char inside[4];
+    char *clear = &inside[3];
+    for (int i = 3; i >= 0; i--)
+        *clear-- = 0;
+    for (int i = 0; list[i]; i++) {
+        GameObject *o = list[i];
+        if ((o->flags & 0x48) == 0x40) {
+            int who = ((Player *)o)->slot;
+            inside[who] = 1;
+            if (f4C[who] == 0)
+                gameAttackResolver(o, this, 20.0f, 30.0f, 10000, 0, 0, 0, 0, false);
+        }
+    }
+    for (int i = 0; i < 4; i++)
+        f4C[i] = inside[i];
+}
+#endif
 
 void soundStopSound(int id);
 
