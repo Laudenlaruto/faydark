@@ -828,14 +828,7 @@ WorldPart::WorldPart(Point3 pos, resourceMap *res, char **tags) : GameObject(pos
         objectAddToDeleteList(this);
 }
 
-// Pulled by poking; a world part whose collision is lifted once thrown.
-// NONMATCHING: matches only if WorldPart::WorldPart is inline, which drops its out-of-line copy (0x21BCC0).
-#ifdef NONMATCHING
-Switch::Switch(Point3 pos, char **tags) : WorldPart(pos, 0, tags)
-{
-    flags |= 0x100000;
-}
-#endif
+// Switch::Switch is in switchctor.cpp (it has this constructor inlined).
 
 class Trap : public GameObject {
 public:
