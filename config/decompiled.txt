@@ -4659,3 +4659,4 @@ msg_run__7AntWave                              src/main/antqueen.cpp
 __7AntWaveP10GameObjectG6Point3si              src/main/antqueen.cpp
 _$_5Demon                                        src/main/demon.cpp
 __tf5Demon                                       src/main/demon.cpp
+__as__8VIStringRC8VIString   src/engine/vistringassign.cpp
