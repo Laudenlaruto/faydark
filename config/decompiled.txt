@@ -4770,3 +4770,4 @@ __8RollDoorG6Point3sPPc                        src/main/rolldoorctor.cpp
 __6SwitchG6Point3PPc                           src/main/switchctor.cpp
 __12FallPlatformG6Point3PPci                   src/main/fallplatformctor.cpp
 __12ParticlePropG6Point3i                      src/main/particlepropctor.cpp
+__15AnimatedMissilePQ210GameObject11resourceMapG6Point3T2iP8CreatureP10_vagHeaderT6 src/main/animatedmissilector.cpp

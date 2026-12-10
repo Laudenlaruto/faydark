@@ -760,28 +760,7 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 15/95 aligned: retail has the Projectile constructor (list init, flags 0x4081, radius 12, the owner link)
-// expanded inline between the GameObject constructor and the vtable stores, as for the ParticleProp constructor (an
-// inline `Projectile` constructor would also leave its out-of-line copy to the decompiled 0x153FD0 function).
-// A shot with an animated model: it flies along `dir` (f60) for 300 frames (f58 = expiry), playing `shot` at its start
-// (f5C = the voice) and keeping `hit` (f6C) for the impact.
-AnimatedMissile::AnimatedMissile(resourceMap *res, Point3 at, Point3 dir, int h, Creature *owner, _vagHeader *shot,
-                                 _vagHeader *hit)
-    : Projectile(at, owner, res)
-{
-    f60 = dir;
-    f54 = 0;
-    flags |= 1;
-    heading = h;
-    f58 = frameNm + 300;
-    if (shot)
-        f5C = soundPlaySound(shot, &pos, 1.0f, 1.0f, 0.0f);
-    else
-        f5C = 0;
-    f6C = (int)hit;
-}
-#endif
+// AnimatedMissile::AnimatedMissile is in animatedmissilector.cpp (it has Projectile's constructor inlined).
 
 void soundPan2D(int voice, Point3 *at, float pan);
 
