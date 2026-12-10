@@ -4668,3 +4668,4 @@ msg_collision__7OniBallP10GameObject   src/main/onimballcollision.cpp
 refreshSettings__7Vehicle   src/main/vehiclerefresh.cpp
 scalePatchLimit__7VehicleiP6Point3   src/main/vehiclepatchlimit.cpp
 doBrakes__7Vehicle   src/main/vehiclebrakes.cpp
+msg_run__5Wheel   src/main/wheelmsgrun.cpp
