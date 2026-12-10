@@ -475,6 +475,38 @@ void Savepoint::updatePlayersReady()
         fC7 = -1;
 }
 
+extern float D_00481590;
+
+// Draws the crystal (with a shadow); once poked (f80 counts the frames) the ambient light is raised and a pulsing halo
+// sprite is placed at its shadow point, where the crystal's light follows.
+void Savepoint::msg_draw()
+{
+    if (f80) {
+        int v = f80 * 4 - 0x20;
+        v = v >= 0x11 ? 0x10 : v;
+        short amb[4] = {v, v, v, 0};
+        lightSetAmbientOffset(amb);
+    } else {
+        static short offset[4];
+        lightSetAmbientOffset(offset);
+    }
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    _modelHeader *model = (_modelHeader *)resources[1].anim;
+    _texture *tex = (_texture *)resources[2].anim;
+    _drawRecord *rec = modelDrawShadow(model, 0, &mat, f80 ? &anim : 0, 0);
+    modelDraw(model, tex, 0, pos, &mat, f80 ? &anim : 0, f78, rec, 0);
+    if (f80) {
+        Point3 at;
+        float spin;
+        modelGetShadowPos(model, &anim, pos, heading, modelGetNmShadowPoints(model) - 1, &at, &spin, 0, 1.0f);
+        P_FaceSprite(at, 18.0f, isin(f80 << 9) * 2000.0f + D_00481590, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
+        *(Point3 *)&light.x = at;
+        lightUpdatePosition(&light);
+    }
+    lightResetOptionalParams();
+}
+
 // Poked: drops the ready flag, shoves its door 8 units along x and does its actions.
 void Switch::msg_poke(int who)
 {

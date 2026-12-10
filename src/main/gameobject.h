@@ -1083,6 +1083,7 @@ public:
     GameObject *clone();
     int msg_load(char *buf);
     void msg_poke(int who);
+    void msg_draw();
     void saveActivate();    // defined in stubs5.cpp
     void updatePlayersReady();
 };

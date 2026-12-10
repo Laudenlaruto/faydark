@@ -165,6 +165,7 @@ msg_load__8RollDoorPc                   src/main/container.cpp
 msg_poke__8RollDoori                    src/main/container.cpp
 msg_poke__9Savepointi                   src/main/container.cpp
 updatePlayersReady__9Savepoint          src/main/container.cpp
+msg_draw__9Savepoint                    src/main/container.cpp
 msg_poke__6Switchi                      src/main/container.cpp
 msg_poke__9Containeri                   src/main/container.cpp
 msg_poke__5Leveri                       src/main/container.cpp

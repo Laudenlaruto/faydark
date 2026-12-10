@@ -880,7 +880,7 @@ segments:
       - [0x113160, cpp, decomp/doorsecretrun_525]  # decompiled, see config/decompiled.txt
       - [0x1132C0, asm, main/FallPlatform]  # 11 funcs
       - [0x115570, cpp, decomp/container_526]  # decompiled, see config/decompiled.txt
-      - [0x1156F8, asm, main/Savepoint]  # 3 funcs
+      - [0x115910, asm, main/Savepoint]  # 2 funcs
       - [0x115BE8, cpp, decomp/container_527]  # decompiled, see config/decompiled.txt
       - [0x115CD8, asm, main/Lever]  # 1 funcs
       - [0x115E28, cpp, decomp/container_528]  # decompiled, see config/decompiled.txt
