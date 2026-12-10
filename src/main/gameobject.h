@@ -389,6 +389,8 @@ public:
     unsigned short f66;
     float f68;
     ListHead f6C;
+    FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b, float secs, float p2, float p3, short s1, short s2,
+                   float p4);
     GameObject *clone();
 };
 
