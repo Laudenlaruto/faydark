@@ -378,6 +378,37 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
 }
 
 #ifdef NONMATCHING
+extern "C" int sprintf(char *, const char *, ...);
+extern char engineCurrentLevelName[];
+extern const char D_004859A8[];     // "%s.lmp"
+extern const char D_00474708[];     // "dialog.bin"
+void *lumpQuery(char *name);
+void *lumpFindResource(char *lump, char *name);
+
+// 30/31 aligned, the same size: only the schedule of the `move a0,v0` against `move a1,zero` after the lumpFindResource call
+// differs; not found.
+// The dialog table of the current level: the "dialog.bin" in the level's lump, or 0 without one (the loop that follows only
+// counted the entries for a debug listing).
+DialogDirEntry *soundGetDialogDir(void)
+{
+    char lump[0x50];
+    sprintf(lump, D_004859A8, engineCurrentLevelName);
+    if (!lumpQuery(lump))
+        return 0;
+    DialogDirEntry *dir = (DialogDirEntry *)lumpFindResource(lump, (char *)D_00474708);
+    int i = 0;
+    DialogDirEntry *p = dir;
+    if (p->name[0] > 0) {
+        do {
+            p++;
+            i++;
+        } while (i < p->name[0]);
+    }
+    return dir;
+}
+#endif
+
+#ifdef NONMATCHING
 // First draft, 14/49 aligned, 0xa8 bytes against 0xcc: retail walks the parts with a pointer and works the slot address out a
 // second time for the tail; the expressions that give that are not found.
 // The first part of a stream (from the start) that has flag 8 set decides whether the preload is done.
