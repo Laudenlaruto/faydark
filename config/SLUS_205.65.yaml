@@ -536,8 +536,8 @@ segments:
       - [0x091BB8, asm, main/GLOBAL_I_engineLastAITime]  # 1 funcs
       - [0x091BD8, asm, main/floorGetSaveInfo]  # 1 funcs
       - [0x091DE0, cpp, decomp/floor_303]  # decompiled, see config/decompiled.txt
-      - [0x091EF8, asm, main/floorAdd]  # 3 funcs
-      - [0x092F00, cpp, decomp/floor_304]  # decompiled, see config/decompiled.txt
+      - [0x091EF8, asm, main/floorAdd]  # 2 funcs
+      - [0x092E18, cpp, decomp/floor_304]  # decompiled, see config/decompiled.txt
       - [0x092F38, asm, main/menuRun]  # 2 funcs
       - [0x093E20, cpp, decomp/menurun_305]  # decompiled, see config/decompiled.txt
       - [0x094150, cpp, decomp/list_306]  # decompiled, see config/decompiled.txt

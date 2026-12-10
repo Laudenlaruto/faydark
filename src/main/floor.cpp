@@ -1,4 +1,6 @@
 // Unit main/floorGetSaveInfo: the floor sprites (blood, scorch marks) drawn under everything else.
+#include "math3d.h"
+
 void *memset(void *, int, unsigned int);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void floorDraw(void);
@@ -37,6 +39,38 @@ void floorClear(void)
     for (i = 0; i < 128; i++)
         sprPacket[i].tag = val;
     fadePacket = 0;
+}
+
+void floorAdd(Point3 at, short a, float b, int c, int d);
+
+struct SavedFloor {
+    short x, y, z, w, e;
+    signed char f;
+    char pad;
+};
+
+// Rebuilds the floor from the saved list at `p` (a count, then 12 bytes each); returns the bytes read.
+int floorPutSaveInfo(char *pc)
+{
+    int *q = (int *)pc;
+    int *base = q;
+    floorClear();
+    int t = q[0];
+    q += 2;
+    if (t > 0) {
+        int n = t;
+        do {
+            SavedFloor *c = (SavedFloor *)q;
+            q += 3;
+            n--;
+            Point3 v;
+            v.x = c->x * 0.25f;
+            v.y = c->y * 0.25f;
+            v.z = c->z * 0.25f - 3.0f;
+            floorAdd(v, c->e, c->w * 0.25f, c->f, 0);
+        } while (n);
+    }
+    return (char *)q - (char *)base;
 }
 
 void floorInit(void)
