@@ -33,6 +33,19 @@ void soundIOPEnable(void)
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 
+extern int nmSounds;
+
+// What is left of a debug listing: walks the busy channels and spins nmSounds times for each.
+void soundPrintChannelInfo(void)
+{
+    for (int i = 0; i < 0x2B; i++) {
+        if (channelInfo[i].flags & 4) {
+            for (int j = 0; j < nmSounds; j++)
+                ;
+        }
+    }
+}
+
 // Silences both cores' main volumes (left and right) on the sound chip.
 void soundQuiet(void)
 {
