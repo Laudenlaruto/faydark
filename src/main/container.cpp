@@ -1456,3 +1456,40 @@ int FallPlatform::findPath(int depth)
     }
 }
 #endif
+
+extern const float D_00481608;   // radius of the soul's spiral trail
+void lightUpdatePosition(Light *l);
+
+#ifdef NONMATCHING
+// Draft, not yet compared. A soul with no target (fA4 == 0) turns 500 per frame and drifts on a circle of 240 at height 50;
+// one with a target (fA4 != 0) rises by 50 when it has less than 30 frames left. Each frame it moves by f58 and extends its
+// trail with a point that spirals round the direction of travel (the axes are the horizontal normal and straight up).
+void LostSoul::msg_run()
+{
+    if (fA4 == 0) {
+        heading += 500;
+        f58 = Point3(icos(heading) * 240.0f, isin(heading) * 240.0f, 50.0f);
+    } else if ((double)(f54 - frameNm) < 30.0) {
+        f58.z += 50.0f;
+    }
+    Projectile::move(f58);
+    float r = D_00481608;
+    Point3 side(f58.y, -f58.x, 0.0f);
+    Point3 up(0.0f, 0.0f, 1.0f);
+    float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
+    side = side * inv;
+    side = side * (icos(frameNm * 0x1AE0) * r);
+    up = up * (isin(frameNm * 0x1AE0) * r);
+    Point3 at = side + up;
+    at += pos;
+    P_ExtendTrail(fAC, at);
+    if (fA8) {
+        light.x = pos.x;
+        light.y = pos.y;
+        light.z = pos.z;
+        lightUpdatePosition(&light);
+    }
+    if (frameNm >= f54)
+        delete this;
+}
+#endif

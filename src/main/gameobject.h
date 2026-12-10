@@ -517,6 +517,9 @@ public:
     int fAC;
     LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b);
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class UnholyAura : public GameObject {
