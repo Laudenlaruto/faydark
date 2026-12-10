@@ -494,3 +494,63 @@ void amxRegisterNatives(__amx *amx)
 {
     amx_Register(amx, nativeList, -1);
 }
+
+void objectRemoveFromGrid(GameObject *obj);
+void objectUpdateInGrid(GameObject *obj);
+
+#ifdef NONMATCHING  // 29/33 aligned: retail reloads *p for the call argument (upstream uses volatile)
+// Takes every object found under a name out of the collision grid and hides it (flag 8 of byte 0x23A).
+int amxHideMonster(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        GameObject *list[0x200];
+    } l;
+    GameObject **p;
+    char *obj;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    p = l.list;
+    objectFindObject(l.buf, p, 0x200);
+loop:
+    if (*p != 0) {
+        objectRemoveFromGrid(*p);
+        obj = (char *)*p;
+        p++;
+        if (*(unsigned *)(obj + 0xC) & 0x20)
+            obj[0x23A] |= 8;
+        goto loop;
+    }
+    return 0;
+}
+
+#endif
+
+#ifdef NONMATCHING  // 33/37 aligned: same reload
+// The reverse: puts the objects found under a name back in the grid and clears the hidden flag.
+int amxShowMonster(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        GameObject *list[0x200];
+    } l;
+    GameObject **p;
+    char *obj;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    p = l.list;
+    objectFindObject(l.buf, p, 0x200);
+    while (*p != 0) {
+        objectUpdateInGrid(*p);
+        obj = (char *)*p;
+        p++;
+        if (*(unsigned *)(obj + 0xC) & 0x20)
+            obj[0x23A] &= ~8;
+    }
+    return 0;
+}
+#endif
