@@ -4763,3 +4763,4 @@ updateEnemy__8Innoruuk                       src/main/innoruuk.cpp
 buildShockChainList__14HateProjectileP6Point3  src/main/innoruuk.cpp
 _$_14HateProjectile                            src/main/innoruuk.cpp
 _$_8HateBeam                                   src/main/innoruuk.cpp
+__11FloorSwitchG6Point3PPc                     src/main/floorswitchctor.cpp
