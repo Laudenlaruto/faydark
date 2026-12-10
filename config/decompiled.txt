@@ -486,6 +486,8 @@ keyboardGetNextTranslatedKey__Fv              src/main/keyboard.cpp
 textHandler__FPUci                            src/main/keyboard.cpp
 strcpy__FPUsPCc                               src/main/keyboard.cpp
 recievePacket__FiPUc                          src/main/recievepacket.cpp
+commProcess__Fv                               src/main/recievepacket.cpp
+commSystemInit__Fv                            src/main/recievepacket.cpp
 get_time                                      src/main/get_time.cpp
 init_ee_timer                                 src/main/get_time.cpp
 lgCodecClose                                  src/lib/lgcodec/lgcodecinit.c

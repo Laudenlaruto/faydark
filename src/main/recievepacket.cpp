@@ -74,3 +74,83 @@ void recievePacket(int player, unsigned char *audio)
         s->used = 1;
     }
 }
+
+extern char netNetworkMode;
+extern int frontEndRunning;
+extern signed char enableMallocWrapper;
+extern int commRVInternal;
+extern int commRVThresh;
+extern float commRecord;
+extern float commThresh;
+extern float commPlayback;
+extern int commEcho;
+void commProcessReal();
+
+// Converts the configured voice levels to the fixed-point thresholds and runs one pass over the voice buffers.
+void commProcess()
+{
+    if (netNetworkMode == 0)
+        return;
+    if (frontEndRunning != 0)
+        return;
+    commRVThresh = (int)(commThresh * 65536.0f) * 0x7FFF / 0x20000;
+    commRVInternal = (int)(commRecord * 4.0f * 65536.0f) * 25 / 65536;
+    commPV = (int)(commPlayback * 4.0f * 65536.0f);
+    if (commEcho != 0)
+        commSendmask |= 1 << netGetLocalPlayerNmSafe(0);
+    else
+        commSendmask &= ~(1 << netGetLocalPlayerNmSafe(0));
+    enableMallocWrapper = 1;
+    commProcessReal();
+    enableMallocWrapper = 0;
+}
+
+struct Codec {
+    int id;
+    char *name;
+};
+extern int audinitted;
+extern int comm_handle;
+extern int codec;
+extern char D_00486620[];
+extern "C" int lgAudInit(int a, int b);
+extern "C" void lgCodecInit();
+extern "C" Codec *lgCodecEnumerate(int i);
+int strcmp(const char *a, const char *b);
+extern "C" void lgCodecOpen(int id, int *out);
+extern "C" void lgCodecClose(int c);
+extern "C" int lgAudClose(int h);
+extern "C" int lgAudDeInit(void);
+
+// Starts the audio system once, then opens the codec whose name matches the configured one (the last that does).
+void commSystemInit()
+{
+    enableMallocWrapper = 1;
+    if (audinitted == 0) {
+        lgAudInit(0, 0);
+        audinitted = 1;
+    }
+    lgCodecInit();
+    int last = -1;
+    Codec *p;
+    for (int i = 0; (p = lgCodecEnumerate(i)) != 0; i++) {
+        if (strcmp(p->name, D_00486620) == 0)
+            last = p->id;
+    }
+    lgCodecOpen(last, &codec);
+    enableMallocWrapper = 0;
+}
+
+// Closes the codec and the voice connection.
+#ifdef NONMATCHING
+void commSystemShutdown()
+{
+    enableMallocWrapper = 1;
+    lgCodecClose(codec);
+    if (comm_handle != -1)
+        lgAudClose(comm_handle);
+    lgAudDeInit();
+    enableMallocWrapper = 0;
+    comm_handle = -1;
+}
+#endif
