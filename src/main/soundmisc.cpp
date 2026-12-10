@@ -111,6 +111,25 @@ void soundMakePersistant(int id)
 }
 #endif
 
+extern float streamVolume[];
+void soundUpdateAdjustments(void);
+
+#ifdef NONMATCHING
+// First draft, 15/20 aligned and the same size: the max/min get the right operands but retail puts the max result in $f1
+// (the zero in $f1 too) and loads the old volume later; the expression that gives that is not found.
+// Sets the volume of a stream (kept between 0 and 1) and has the sound chip told when it changed.
+void soundSetStreamVolume(int stream, float vol)
+{
+    float *p = &streamVolume[stream];
+    float t = 0.0f >? vol;
+    float v = 1.0f <? t;
+    if (v != *p) {
+        *p = v;
+        soundUpdateAdjustments();
+    }
+}
+#endif
+
 // Silences both cores' main volumes (left and right) on the sound chip.
 void soundQuiet(void)
 {
