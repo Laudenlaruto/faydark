@@ -4670,3 +4670,4 @@ scalePatchLimit__7VehicleiP6Point3   src/main/vehiclepatchlimit.cpp
 doBrakes__7Vehicle   src/main/vehiclebrakes.cpp
 msg_run__5Wheel   src/main/wheelmsgrun.cpp
 getSeatPosition__7VehicleiP6Point3   src/main/vehicleseatpos.cpp
+removePassenger__7Vehiclei   src/main/vehicleremovepassenger.cpp
