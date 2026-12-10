@@ -157,6 +157,25 @@ void soundStopAllSounds(void)
 }
 #endif
 
+struct SoundName {              // 0x10 bytes
+    char *name;
+    int id;                     // 0x04
+    int pad08[2];
+};
+
+extern SoundName soundList[];
+extern "C" int strcasecmp(const char *, const char *);
+
+// The id registered for a sound name (compared without case), or 0 when there is none.
+int soundMapSound(char *name, int unused)
+{
+    for (int i = 0; i < nmSounds; i++) {
+        if (strcasecmp(soundList[i].name, name) == 0)
+            return soundList[i].id;
+    }
+    return 0;
+}
+
 void *memAlloc(int size, char *name);
 void memFree(void *p);
 extern char D_004859B0[];

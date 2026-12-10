@@ -4783,5 +4783,6 @@ soundPrintChannelInfo__Fv                        src/main/soundmisc.cpp
 soundStartMusic__Fii                             src/main/soundmisc.cpp
 soundStartMusic__FPci                            src/main/soundmisc.cpp
 soundGetAudioEffect__Fv                          src/main/soundmisc.cpp
+soundMapSound__FPci                              src/main/soundmisc.cpp
 soundStartGlobalDialogStream__FiPci              src/main/sounddialog.cpp
 soundPrintStream__Fi                             src/main/sounddialog.cpp
