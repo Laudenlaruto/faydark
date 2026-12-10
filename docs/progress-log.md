@@ -8,6 +8,7 @@ Newest first. One entry per working session / scheduled run.
   header does not declare them, so each file has a local VIString with inline copy ctor/Concat; operator= returns `VIString(*this)`.
 - VIString::str16to8 drafted in vistring.cpp (17/53, NONMATCHING): retail inlines char16to8 and reaches its static through lui/addiu.
 
+- OniBall::msg_collision (src/main/onimballcollision.cpp) matches: local padded classes, flag tests as nested ifs (0x20000 then 0x40). Listed.
 - DoorSecret::msg_run (src/main/doorsecretrun.cpp) matches: local class derived from a padded GameObject, f4C short + pad, f52 signed
   short, `f52 = (int)(evalHermite(...) * 400.0f)`. Listed in decompiled.txt.
 - NONMATCHING drafts only: Vehicle::msg_getPokeName 49/51, getClosestSeat 54/56, getParticleVelocity 25/75, loadPlayerInfo 59/76,
