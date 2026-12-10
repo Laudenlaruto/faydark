@@ -577,6 +577,9 @@ public:
     GameObject *clone();
     int msg_load(char *buf);
     void msg_run();
+#ifdef NONMATCHING
+    void msg_poke(int who);
+#endif
     int msg_getPokeName(unsigned short *buf, int who);
 };
 
