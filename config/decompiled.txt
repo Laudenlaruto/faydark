@@ -4455,6 +4455,7 @@ kdm_rpccall_end src/main/lgsetupkbd.cpp
 connect_to_iop_server src/main/lgsetupkbd.cpp
 initialise_key_press_buffer src/main/lgsetupkbd.cpp
 initialise_keyboard_state src/main/lgsetupkbd.cpp
+lgAudASync src/main/lgsetupkbd.cpp
 lgKbdEnumHint src/main/lgkbdopen.cpp
 lgMouseEnumHint src/main/lgkbdopen.cpp
 lgKbdSetupTranslationTable src/main/lgkbdopen.cpp

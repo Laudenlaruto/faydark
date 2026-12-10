@@ -53,7 +53,22 @@ def load(elf_path: Path):
         ))
     files = [(order, s.name) for order, s in enumerate(f.get_section_by_name(".symtab").iter_symbols())
              if s["st_info"]["type"] == "STT_FILE"]
+    syms += static_funcs(len(syms))
     return f, secs, syms, files
+
+
+def static_funcs(order: int) -> list[dict]:
+    """config/static_funcs.txt: file-static functions the ELF has no symbol for (`<name> <addr> <size>` per line).
+    Without a name the split counts one as part of the function before it, so that function could not be decompiled
+    without dropping it from the link."""
+    path = ROOT / "config" / "static_funcs.txt"
+    out = []
+    for line in (path.read_text().splitlines() if path.exists() else []):
+        fields = line.split("#", 1)[0].split()
+        if fields:
+            out.append(dict(name=fields[0], addr=int(fields[1], 16), size=int(fields[2], 16),
+                            type="STT_FUNC", bind="STB_LOCAL", sec=".text", order=order + len(out)))
+    return out
 
 
 def sanitize(name: str) -> str:

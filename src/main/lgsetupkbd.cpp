@@ -554,9 +554,7 @@ void *initialise_key_press_buffer(LgKbdSlot *slot)
 extern int D_008EA938[];
 int sceSifCheckStatRpc(void *);
 
-#ifdef NONMATCHING
-// Exact (match.py OK), but not listed in decompiled.txt: the unnamed func_002EAEA8 and func_002EAF10 follow it before the next
-// symbol, so the decompiled run swallows them and the link fails (see docs/progress-log.md).
+// Waits for (mode 0) or polls the pending audio RPC; its result goes to *out.
 int lgAudASync(int mode, int *out)
 {
     int r;
@@ -576,6 +574,5 @@ int lgAudASync(int mode, int *out)
     }
     return r;
 }
-#endif
 
 }

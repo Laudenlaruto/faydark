@@ -1,0 +1,5 @@
+# File-static functions the retail ELF has no symbol for (tools/gen_config.py): <name> <address> <size>.
+# Unnamed, the split counts one as part of the function before it, which then cannot be decompiled without dropping
+# it from the link. Named after their address, like the upstream project's; rename one when its role is known.
+func_002EAEA8 0x002EAEA8 0x68   # main/setup_kbd_device, after lgAudASync; ends by signalling a semaphore (iSignalSema)
+func_002EAF10 0x002EAF10 0x40   # the same unit; also ends with iSignalSema

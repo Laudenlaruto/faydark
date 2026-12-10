@@ -8,6 +8,8 @@
       "Edit(src/**)",
       "Edit(config/decompiled.txt)",
       "Edit(config/decomp_queue.txt)",
+      "Edit(config/upstream-tried.txt)",
+      "Edit(config/static_funcs.txt)",
       "Edit(docs/**)",
       "Edit(README.md)",
       "Edit(build/**)",
