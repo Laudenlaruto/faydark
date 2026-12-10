@@ -1406,3 +1406,53 @@ void Sparks::msg_collision(GameObject *other)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// Draft. Chains the platforms: the neighbours (box of 156 x 156 x 60) that are FallPlatforms not yet visited this frame and
+// not triggered are picked at random until one of them finds a path; a platform with f68 set ends the chain.
+int FallPlatform::findPath(int depth)
+{
+    f6A = depth;
+    f60 = frameNm;
+    if (f68) {
+        f64 = frameNm;
+        return 1;
+    }
+    GameObject *list[16];
+    Point3 lo, hi;
+    lo.x = pos.x - 156.0f;
+    lo.y = pos.y - 156.0f;
+    lo.z = pos.z - 60.0f;
+    hi.x = pos.x + 156.0f;
+    hi.y = pos.y + 156.0f;
+    hi.z = pos.z + 60.0f;
+    objectFindInBox(lo, hi, list, 16);
+    for (;;) {
+        int n = 0;
+        if (list[0]) {
+            GameObject **p = list;
+            GameObject **q = list;
+            do {
+                GameObject *o = *p;
+                if (o != this) {
+                    if (typeid(*o) == typeid(FallPlatform) && ((FallPlatform *)o)->f60 != frameNm &&
+                        ((FallPlatform *)o)->f50 == 0) {
+                        n++;
+                        *q = *p;
+                        q++;
+                    }
+                }
+                p++;
+            } while (*p);
+        }
+        int r = 0;
+        if (n) {
+            r = ((FallPlatform *)list[eRand() % n])->findPath(f6A + 1);
+            if (r == 0)
+                continue;
+            f64 = frameNm;
+        }
+        return r;
+    }
+}
+#endif

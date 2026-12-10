@@ -1034,13 +1034,14 @@ public:
     float f5C;
     int f60;
     int f64;
-    unsigned char f68;
+    signed char f68;
     unsigned char f69;
-    unsigned short f6A;
+    short f6A;
     unsigned short f6C;
     FallPlatform(Point3 pos, char **tags, int variant);
     GameObject *clone();
     void msg_trigger(int id);
+    int findPath(int depth);
 };
 
 class Candle : public GameObject {
