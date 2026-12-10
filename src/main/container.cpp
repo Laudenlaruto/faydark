@@ -1339,3 +1339,34 @@ Chest::Chest(Point3 pos, short h, char **tags, int type) : GameObject(pos, chest
     f54 = modelGetActiveChunks((_modelHeader *)resources[1].anim, mode);
     animInitState(&anim);
 }
+
+extern const float D_00481628;
+
+#ifdef NONMATCHING
+// match.py: 100/111 identical, aligned 103/111. Left: the slti/li schedule of the `% 0x10000` and the $f0/$f1
+// numbering of the maxHitPoints * D_00481628 product (retail loads the constant into $f0, the hp into $f1).
+OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(pos, 0, 0)
+{
+    Light *l = &light;
+    l->mode = 0;
+    l->castsFloorLight = 0;
+    radius = 0.0f;
+    heading = eRand();
+    flags |= 0x4000;
+    f54 = frameNm + 600;
+    if ((int)eRand() % 0x10000 < 0x7333) {
+        f74 = 0;
+        ((Creature *)owner)->timers[8] = 30;
+    } else {
+        f74 = 1;
+        ((Creature *)owner)->timers[10] = 30;
+    }
+    ((Creature *)owner)->f0FC = frameNm;
+    f58 = (int)(D_00481628 * ((Creature *)owner)->maxHitPoints);
+    objectAddToRunList(this);
+    this->pos.z += 36.0f;
+    f68.x = this->pos.x - 50.0f + (float)(int)(eRand() % 100);
+    f68.y = this->pos.y - 50.0f + (float)(int)(eRand() % 100);
+    f68.z = this->pos.z + (float)(int)(eRand() % 2000) + 36.0f;
+}
+#endif

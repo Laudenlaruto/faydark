@@ -499,6 +499,7 @@ public:
     unsigned char f74;
     Light light;           // 0x78
     int fB4;
+    OniBall(Point3 pos, int, GameObject *owner, _vagHeader *);
     GameObject *clone();
 };
 
