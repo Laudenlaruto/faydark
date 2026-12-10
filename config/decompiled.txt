@@ -489,6 +489,7 @@ recievePacket__FiPUc                          src/main/recievepacket.cpp
 commProcess__Fv                               src/main/recievepacket.cpp
 commSystemInit__Fv                            src/main/recievepacket.cpp
 clearPacketBuffer__Fv                         src/main/recievepacket.cpp
+advancePacketshift__Fv                      src/main/recievepacket.cpp
 get_time                                      src/main/get_time.cpp
 init_ee_timer                                 src/main/get_time.cpp
 lgCodecClose                                  src/lib/lgcodec/lgcodecinit.c

@@ -1667,8 +1667,8 @@ segments:
       - [0x1CC2F0, cpp, decomp/recievepacket_1010]  # decompiled, see config/decompiled.txt
       - [0x1CC4A8, asm, main/commProcessReal]  # 1 funcs
       - [0x1CCC70, cpp, decomp/recievepacket_1011]  # decompiled, see config/decompiled.txt
-      - [0x1CCF70, asm, main/commSystemShutdown]  # 3 funcs
-      - [0x1CD0B0, cpp, decomp/recievepacket_1012]  # decompiled, see config/decompiled.txt
+      - [0x1CCF70, asm, main/commSystemShutdown]  # 2 funcs
+      - [0x1CD028, cpp, decomp/recievepacket_1012]  # decompiled, see config/decompiled.txt
       - [0x1CD110, asm, main/commHandler]  # 4 funcs
       - [0x1CD1E0, asm, main/startNewWorld]  # 15 funcs
       - [0x1D0C90, cpp, decomp/startnewworld_1013]  # decompiled, see config/decompiled.txt

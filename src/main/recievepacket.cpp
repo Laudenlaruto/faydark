@@ -166,3 +166,12 @@ void clearPacketBuffer()
     }
     timeout = 0;
 }
+
+// Frees the oldest slot of every bank and moves the start of the ring along.
+void advancePacketshift()
+{
+    for (int b = 0; b < 4; b++)
+        packetbuffer[b][packetshift % 16].used = 0;
+    packetshift++;
+    packetshift %= 16;
+}
