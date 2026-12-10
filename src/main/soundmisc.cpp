@@ -176,6 +176,23 @@ int soundMapSound(char *name, int unused)
     return 0;
 }
 
+#ifdef NONMATCHING
+extern "C" int scePrintf(const char *, ...);
+void __assert(const char *file, unsigned int line, const char *expr, int value);
+extern const char D_004747B0[];     // "SOUND ERROR: %s\n"
+extern const char D_00474668[];     // "sound.cc"
+extern const char D_004859B8[];     // "0"
+
+// First draft: retail passes $ra itself as the fourth argument, __builtin_return_address(0) reloads it from the frame (the same
+// limit as in mem.cpp and particledef.cpp).
+// Prints a sound error and fails an assert (the caller's address goes with it).
+void soundError(char *msg)
+{
+    scePrintf(D_004747B0, msg);
+    __assert(D_00474668, 0x770, D_004859B8, (int)__builtin_return_address(0));
+}
+#endif
+
 void *memAlloc(int size, char *name);
 void memFree(void *p);
 extern char D_004859B0[];
