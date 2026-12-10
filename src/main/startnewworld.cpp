@@ -118,3 +118,53 @@ int runLanguageMenu()
     }
     return 0;
 }
+
+extern char D_0047ABE0[];
+extern char D_0047ABF0[];
+
+// Shows the SB logo; true once it has been up for five seconds or one of the first two pads pressed something.
+int displaySBLogoScreen()
+{
+    textureDrawColor((_texture *)lumpFindResource(D_0047ABE0, D_0047ABF0), 0, 0, 3, 0x80808080);
+    if (frameNm >= 0x12D)
+        return 1;
+    if (pad[0].pressed | pad[1].pressed) {
+        skipIntro = 1;
+        return 1;
+    }
+    return 0;
+}
+
+void mcHeartBeat();
+extern int gameBailFromGameLoop;
+extern char MC_KickProtect;
+
+int mcProcess()
+{
+    mcHeartBeat();
+    return gameBailFromGameLoop != 0;
+}
+
+int mcProcessKick()
+{
+    mcHeartBeat();
+    return MC_KickProtect == 0;
+}
+
+extern "C" int strcmp(const char *a, const char *b);
+
+// The argument that equals key, or (when wantNext) the one after it; 0 when absent.
+char *findArg(int argc, char **argv, char *key, bool wantNext)
+{
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(key, argv[i]) == 0) {
+            if (wantNext) {
+                if (i < argc - 1)
+                    return argv[i + 1];
+                return 0;
+            }
+            return argv[i];
+        }
+    }
+    return 0;
+}

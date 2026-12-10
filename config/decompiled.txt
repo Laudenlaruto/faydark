@@ -1141,6 +1141,10 @@ plotRouteTask__Fv                             src/main/startnewworld.cpp
 displayLegalScreen__Fv                        src/main/startnewworld.cpp
 displaySOELogo__Fv                           src/main/startnewworld.cpp
 runLanguageMenu__Fv                         src/main/startnewworld.cpp
+displaySBLogoScreen__Fv                     src/main/startnewworld.cpp
+mcProcess__Fv                                src/main/startnewworld.cpp
+mcProcessKick__Fv                            src/main/startnewworld.cpp
+findArg__FiPPcPcb                            src/main/startnewworld.cpp
 distanceToPlane__FP6Point3N20                 src/main/evalhermite3d.cpp
 matConvertToGL__FPfP8Matrix33P6Point3         src/main/evalhermite3d.cpp
 evalHermite__Ffffff                           src/main/evalhermite3d.cpp
