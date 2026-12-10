@@ -7,6 +7,15 @@
 
 extern _texture *haloTexture5;
 
+class HateBeam : public GameObject {
+public:
+    ListHead segments;          // 0x4C
+    char pad50[0x68 - 0x50];
+    Light light;                // 0x68
+    ~HateBeam();
+    void msg_run();
+};
+
 class HateProjectile : public GameObject {
 public:
     char pad4C[0x50 - 0x4C];

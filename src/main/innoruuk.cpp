@@ -30,6 +30,8 @@ int HateProjectile::alreadyChained(GameObject *o)
     return 0;
 }
 
+HateBeam::~HateBeam() {}
+
 // Links the nearest object (in the plane) inside its range that the shock has not been through yet; with jumps left it
 // goes on from there and again from where it was.
 void HateProjectile::buildShockChainList(Point3 *from)
