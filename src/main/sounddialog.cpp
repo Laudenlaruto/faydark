@@ -377,6 +377,13 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
     }
 }
 
+// What is left of a debug listing: spins once for each part queued on the stream.
+void soundPrintStream(int n)
+{
+    for (int i = 0; i < stream[n].count; i++)
+        ;
+}
+
 #ifdef NONMATCHING
 extern "C" int sprintf(char *, const char *, ...);
 extern char engineCurrentLevelName[];

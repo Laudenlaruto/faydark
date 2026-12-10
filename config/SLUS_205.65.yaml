@@ -1094,7 +1094,6 @@ segments:
       - [0x14F218, cpp, decomp/sounddialog_675]  # decompiled, see config/decompiled.txt
       - [0x14F388, cpp, decomp/stubs12_676]  # decompiled, see config/decompiled.txt
       - [0x14F3B0, cpp, decomp/sounddialog_677]  # decompiled, see config/decompiled.txt
-      - [0x14F448, asm, main/soundPrintStream]  # 1 funcs
       - [0x14F4A0, cpp, decomp/stubs5_678]  # decompiled, see config/decompiled.txt
       - [0x14F4B8, cpp, decomp/stubs7_679]  # decompiled, see config/decompiled.txt
       - [0x14F4D8, cpp, decomp/soundmisc_680]  # decompiled, see config/decompiled.txt
