@@ -2209,8 +2209,8 @@ segments:
       - [0x214628, cpp, decomp/stubs4_1400]  # decompiled, see config/decompiled.txt
       - [0x214638, asm, main/SpellHateEffect_2]  # 3 funcs
       - [0x214788, cpp, decomp/innoruuk_1401]  # decompiled, see config/decompiled.txt
-      - [0x2147D8, asm, main/HateSoul_2]  # 3 funcs
-      - [0x214900, cpp, decomp/innoruuk_1402]  # decompiled, see config/decompiled.txt
+      - [0x2147D8, asm, main/HateSoul_2]  # 2 funcs
+      - [0x2148B0, cpp, decomp/innoruuk_1402]  # decompiled, see config/decompiled.txt
       - [0x214950, asm, main/Spell]  # 2 funcs
       - [0x2149F8, cpp, decomp/spellrun_1403]  # decompiled, see config/decompiled.txt
       - [0x214A20, asm, main/GnomeNavigator_2]  # 2 funcs
