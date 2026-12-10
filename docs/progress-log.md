@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-10 (unattended run, later): SpellMinorHealing ctor and four VIString functions matched
+- SpellMinorHealing::SpellMinorHealing (src/main/spellminorhealingctor.cpp) matches (permuter found the temporary for the first product).
+- VIString::operator= (src/engine/vistringassign.cpp) and the three operator+ overloads (src/engine/vistringplus.cpp) match: the
+  header does not declare them, so each file has a local VIString with inline copy ctor/Concat; operator= returns `VIString(*this)`.
+- VIString::str16to8 drafted in vistring.cpp (17/53, NONMATCHING): retail inlines char16to8 and reaches its static through lui/addiu.
+
 ## 2026-12-10 (unattended run, continued): SkillDiseaseTrail::initRamps drafted, no new matches
 - SkillDiseaseTrail::initRamps (src/main/skilldiseasetrail.cpp, NONMATCHING, 10/13 aligned, same size): registers and literal
   match; only the order of the six stores differs from retail (f18, f28, f24, f10, f1A, f0E), and source reordering just moves them.
