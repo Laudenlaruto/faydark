@@ -12,6 +12,14 @@ Newest first. One entry per working session / scheduled run.
   mixing both access paths reproduces retail's reloads; an inline in-class ctor with `new` emits no null check here, unlike retail
   (processParams). The constructor's zero loop stays folded to `sw zero` whatever the declaration order of `float z`.
 - GameObject clone drafts were skipped (shared Creature member-type problem). lgAudASync is still blocked on the symbol_addrs entries.
+- Later in the same run, more NONMATCHING Vehicle drafts (each a local padded class, build still matching): getNextRoutePoint 53/54
+  (creature.cpp), getNewRotAndPos 149/277, finalizePosition 134/284, buildCollisionInfo 145/280, doSteering 211/297,
+  dualImpulse 21/321 (angular terms only approximated), doMisc 126/322, doSuspension 80/360, resolveCreatureCollisions 103/352,
+  msg_run 281/404. checkWallCollision was not drafted: gameLineCollisionPacket has no layout in src/ and the function opens with a
+  stack-probe nop sled.
+- Lessons: a missed pad before a Point3 array shifts every later field (buildCollisionInfo needed pad1C4); `char c6C` as a member
+  avoids an extra saved register where `char *c = this+0x6C` costs one; a `usprintf` buffer of 256 ushorts is what gives msg_run's
+  0x270 frame.
 
 ## 2026-12-10 (unattended run, later): SpellMinorHealing ctor, four VIString functions and DoorSecret::msg_run matched
 - SpellMinorHealing::SpellMinorHealing (src/main/spellminorhealingctor.cpp) matches (permuter found the temporary for the first product).
