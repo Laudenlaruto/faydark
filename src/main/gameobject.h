@@ -995,6 +995,9 @@ public:
     int fB4;
     int fB8;
     int fBC;
+#ifdef NONMATCHING
+    Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd);
+#endif
     GameObject *clone();
 };
 
