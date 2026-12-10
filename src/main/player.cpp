@@ -2625,3 +2625,8 @@ void cacheEquipment(char *name, ArmorCache *c, _modelHeader **model, _texture **
         }
     }
 }
+
+int Player::getSkillRank(int skill)
+{
+    return playerGetSkillRank(slot, skill);
+}
