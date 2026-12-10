@@ -282,6 +282,7 @@ class Teleporter : public Creature {
 public:
     Teleporter(Point3 pos, short heading, char **tags);
     GameObject *clone();
+    void msg_run();
 };
 
 class Cthulu : public Creature {

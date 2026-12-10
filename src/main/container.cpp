@@ -475,6 +475,45 @@ void Savepoint::updatePlayersReady()
         fC7 = -1;
 }
 
+extern ParticleDef teleportParticle1, teleportParticle2;
+
+// NONMATCHING: 111/159 aligned, 0x274 vs 0x27c; the structure is retail's (a pos pointer per loop, signed eRand) but the
+// scheduler loads pos.z first and keeps the two Point3 base registers the other way round (s3/s4).
+// Sprays two kinds of particles over the pad every frame, scattered across its width and a 65-unit-high column.
+#ifdef NONMATCHING
+void Teleporter::msg_run()
+{
+    objectActivationCheck(0x258);
+    for (int i = 0; i >= 0; i--) {
+        Point3 p;
+        Point3 v;
+        Point3 *at = &pos;
+        float r = (float)(int)eRand() * 0.0000152587890625f + -0.5f;
+        p.x = 2.0f * (icos(heading) * r * 27.0f);
+        p.y = 2.0f * (isin(heading) * r * 27.0f);
+        p.z = 2.0f * (((float)(int)eRand() * 0.0000152587890625f + -0.5f) * 65.0f) + 65.0f + at->z;
+        p.x += at->x;
+        p.y += at->y;
+        v.x = v.y = v.z = 0.0f;
+        P_AddParticle(&teleportParticle1, &p, &v, 0.0f);
+    }
+    for (int i = 0; i >= 0; i--) {
+        Point3 p;
+        Point3 v;
+        Point3 *at = &pos;
+        float r = (float)(int)eRand() * 0.0000152587890625f + -0.5f;
+        p.x = 2.0f * (icos(heading) * r * 27.0f);
+        p.y = 2.0f * (isin(heading) * r * 27.0f);
+        p.z = 2.0f * (((float)(int)eRand() * 0.0000152587890625f + -0.5f) * 65.0f) + 65.0f;
+        p.x += at->x;
+        p.y += at->y;
+        p.z += at->z;
+        v.x = v.y = v.z = 0.0f;
+        P_AddParticle(&teleportParticle2, &p, &v, 0.0f);
+    }
+}
+#endif
+
 extern float D_00481590;
 
 // Draws the crystal (with a shadow); once poked (f80 counts the frames) the ambient light is raised and a pulsing halo
