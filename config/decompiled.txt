@@ -4676,3 +4676,5 @@ getClosestSeat__7VehicleP6Point3   src/main/vehicleclosestseat.cpp
 _$_5Wheel   src/main/wheeldtor.cpp
 addImpulse__7VehicleP6Point3T1i   src/main/vehicleaddimpulse.cpp
 backup__7Vehicle   src/main/vehiclebackupstep.cpp
+cast__17SkillConvertEnemyiP8CreatureG6Point3s   src/main/skillconvertenemycast.cpp
+cast__18SkillConvertUndeadiP8CreatureG6Point3s   src/main/skillconvertenemycast.cpp
