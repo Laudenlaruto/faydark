@@ -1370,3 +1370,39 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
     f68.z = this->pos.z + (float)(int)(eRand() % 2000) + 36.0f;
 }
 #endif
+
+extern char D_004708E8[];   // sound lump of the sparks' hit
+
+#ifdef NONMATCHING
+// Draft, not yet compared: the description's attribute loops are the usual unreproduced shape (see DummyDamager::msg_collision).
+// A spell's sparks hit an enemy of the caster once: a flash of light, a sound and an attack worth 0 with attribute 0x1F
+// carrying the spell's two values.
+void Sparks::msg_collision(GameObject *other)
+{
+    GameObject *owner = 0;
+    if (f4C.first)
+        owner = (GameObject *)f4C.first->object;
+    if (f54 && owner) {
+        if (((Creature *)owner)->isEnemy(other)) {
+            void *mem = blockAlloc(sizeof(LightEffect));
+            if (mem)
+                new (mem) LightEffect(pos, 255.0f, 200.0f, 100.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 120.0f, 1.0f, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004708E8), this, 1.0f);
+            item::description desc;
+            int va = fAC;
+            int vb = fA8;
+            for (int n = 0; n < 4; n++) {
+                if (desc.attributes[n].type == -1 || desc.attributes[n].type == 0x1F) {
+                    desc.attributes[n].type = 0x1F;
+                    desc.attributes[n].value = 100;
+                    desc.attributes[n].v1 = va;
+                    desc.attributes[n].v2 = vb;
+                    break;
+                }
+            }
+            gameAttackResolver(other, owner, 0.0f, 0.0f, 10000000, 0, 0, 0xC060, &desc, false);
+            f54 = 0;
+        }
+    }
+}
+#endif

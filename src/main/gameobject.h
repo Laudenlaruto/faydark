@@ -488,6 +488,9 @@ public:
     Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d);
     GameObject *clone();
     void msg_draw();
+#ifdef NONMATCHING
+    void msg_collision(GameObject *other);
+#endif
 };
 
 class OniBall : public Projectile {
