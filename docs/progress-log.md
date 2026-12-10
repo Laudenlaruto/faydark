@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-10 (unattended run, Container unit): two matches, eight drafts
+- Matched (container.cpp, listed): Savepoint::updatePlayersReady, Savepoint::msg_draw.
+- NONMATCHING drafts (build still matching): Trap::msg_run 76/99, Teleporter::msg_run 111/159, OniBall ctor 103/111,
+  Sparks::msg_collision 112/136, FallPlatform::findPath 58/109, LostSoul::msg_run 87/203, FireTrail::msg_run 108/170.
+- Lessons: a method declared in a class header without a definition breaks the full-image check (loader image differs); wrap the
+  declaration in `#ifdef NONMATCHING` too, and always wait for the ninja OK line before committing. Cast inside the function
+  (`(signed char)f68`) rather than changing header field types. Retail often works on in-place stack Point3s (no operator*
+  temporaries); vec.h operators add copies and enlarge the frame (LostSoul). FireTrail's spark is a lerp between pos and f4C by a
+  random t, then a unit-sphere rejection loop.
+- Blockers unchanged: Skill initRamps (volatile), iatan2, VIQuatD/VIMatrix44D, GameObject clone functions, WorldPart-inlining ctors,
+  the inline item::description ctor.
+
 ## 2026-12-10 (unattended run, Vehicle unit): Vehicle::addImpulse and Vehicle::backup matched, five drafts
 - Matched (src/main/vehicleaddimpulse.cpp, vehiclebackupstep.cpp, listed): addImpulse, backup. backup needed the literal spelled
   `0.016666666f` (bits 0x3C888888) to match the loader image.
