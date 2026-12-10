@@ -1074,8 +1074,8 @@ public:
     Light light;           // 0x88
     unsigned char fC4;
     unsigned char fC5;
-    unsigned char fC6;
-    unsigned char fC7;
+    signed char fC6;
+    signed char fC7;
     unsigned char fC8;
     unsigned char fC9;
     int fCC;
@@ -1084,6 +1084,7 @@ public:
     int msg_load(char *buf);
     void msg_poke(int who);
     void saveActivate();    // defined in stubs5.cpp
+    void updatePlayersReady();
 };
 
 class Chest : public GameObject {

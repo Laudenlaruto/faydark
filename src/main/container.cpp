@@ -441,6 +441,40 @@ void Savepoint::msg_poke(int who)
     }
 }
 
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+int netPlayerIsLocal(int player);
+
+// Counts the living players within 120 units (fC8, and fC9 if one of them is local); fC6 latches once nobody is within 150.
+// fC7 is the count, or -1 when a player whose creature has flag 0x400000 is about too.
+void Savepoint::updatePlayersReady()
+{
+    int near = 0;
+    int inner = 0;
+    int flagged = 0;
+    fC8 = 0;
+    fC7 = 0;
+    fC9 = 0;
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        GameObject *c = player[playersAlive[i]].creature;
+        if (c && (c->flags & 0x400000))
+            flagged = 1;
+        int d = (int)distSq(&c->pos, &pos);
+        if (d < 0x3840) {
+            if (netPlayerIsLocal(playersAlive[i]))
+                fC9 = 1;
+            near++;
+            fC8++;
+        }
+        inner += d < 0x57E4;
+    }
+    if (fC6 == 0 && inner == 0)
+        fC6 = 1;
+    fC7 = near;
+    if ((char)near && flagged)
+        fC7 = -1;
+}
+
 // Poked: drops the ready flag, shoves its door 8 units along x and does its actions.
 void Switch::msg_poke(int who)
 {
