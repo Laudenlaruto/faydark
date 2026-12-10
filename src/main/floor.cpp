@@ -5,16 +5,41 @@ void *memset(void *, int, unsigned int);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void floorDraw(void);
 
+struct FloorEntry {
+    short r, g, b, a;       // 0x00: the light colour and 0x80
+    short x, y, z;          // 0x08: the position times four
+    short big;              // 0x0E
+    short cs, sn;           // 0x10: the facing times the size
+    short tex;              // 0x14
+    short pad16;
+};
+
 struct FloorSprite {
-    char pad[0x2E8];
+    FloorEntry e[31];
     unsigned tag;           // 0x2E8: the DMA tag
     int pad2EC;
     FloorSprite *next;      // 0x2F0
-    char pad2F4[0x300 - 0x2F4];
+    short minZ, maxZ;       // 0x2F4
+    int count;              // 0x2F8
+    int bigCount;           // 0x2FC
+};
+
+struct ExpandEntry {
+    char kind;              // 0x00
+    char pad01[3];
+    FloorEntry *target;     // 0x04
+    short heading;          // 0x08
+    int pad0C;              // 0x0C
+    float size;             // 0x10
 };
 
 extern FloorSprite sprPacket[128];
-extern char sprGrid[];
+extern FloorSprite *sprGrid[];
+extern ExpandEntry expandList[16];
+extern int g_BloodLevel;
+float icos(int a);
+float isin(int a);
+unsigned lightFloorSprite(Point3 pos);
 extern char vu1floorstart[];
 extern char vu1floorend[];
 extern int spriteCount;
@@ -41,7 +66,75 @@ void floorClear(void)
     fadePacket = 0;
 }
 
-void floorAdd(Point3 at, short a, float b, int c, int d);
+void floorAdd(Point3 at, short heading, float size, int kind, int expand);
+
+#ifdef NONMATCHING
+// 87/236 aligned, 0x324 bytes against 0x3bc: retail keeps eight pointers into the packet (s3+2, +4, +0xE ...) and spills
+// `expand` and the entry offset to the stack; the locals that give that allocation are not found.
+// Puts a sprite (a stain of `kind`: 0 blood, otherwise scorch marks) at `at` into its grid cell (30 by 30 cells of 64 units),
+// taking a spare packet for the cell when it has none; with `expand` it also joins the list of sprites that keep growing.
+void floorAdd(Point3 at, short heading, float size, int kind, int expand)
+{
+    if (g_BloodLevel == 0 && kind == 0)
+        return;
+    if (kind == 1)
+        return;
+    if (kind == 2)
+        return;
+    int gx = ((int)at.x + 0xF00) >> 8;
+    int gy = ((int)at.y + 0xF00) >> 8;
+    if ((unsigned)gx >= 30 || gy < 0 || gy >= 30)
+        return;
+    FloorSprite **cell = &sprGrid[gy * 30 + gx];
+    FloorSprite *s = *cell;
+    if (!s) {
+        s = freeList;
+        if (!s)
+            return;
+        *cell = s;
+        freeList = s->next;
+        s->next = 0;
+    }
+    int n = s->count;
+    if (n >= 31)
+        return;
+    unsigned col = lightFloorSprite(at);
+    FloorEntry *e = &s->e[n];
+    e->r = col & 0xFF;
+    e->g = (col >> 8) & 0xFF;
+    e->b = (col >> 16) & 0xFF;
+    e->a = 0x80;
+    e->x = (int)(at.x * 4.0f);
+    e->y = (int)(at.y * 4.0f);
+    e->z = (int)((at.z + 3.0f) * 4.0f);
+    e->big = (unsigned)kind < 3 ? 1 : 0;
+    e->cs = (int)(icos(heading) * size * 4.0f);
+    e->sn = (int)(isin(heading) * size * 4.0f);
+    e->tex = 0x3D3 + kind * 2;
+    s->count++;
+    s->bigCount += e->big;
+    if (at.z < (float)s->minZ)
+        s->minZ = (int)at.z;
+    if ((float)s->maxZ < at.z)
+        s->maxZ = (int)at.z;
+    spriteCount++;
+    if (expand) {
+        int i;
+        for (i = 0; i < 16; i++) {
+            if (!expandList[i].target)
+                break;
+        }
+        if (i < 16) {
+            ExpandEntry *x = &expandList[i];
+            x->pad0C = 0;
+            x->target = &s->e[n];
+            x->size = size;
+            x->heading = heading;
+            x->kind = expand;
+        }
+    }
+}
+#endif
 
 struct SavedFloor {
     short x, y, z, w, e;
