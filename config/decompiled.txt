@@ -4782,3 +4782,4 @@ soundIOPEnable__Fv                               src/main/soundmisc.cpp
 soundPrintChannelInfo__Fv                        src/main/soundmisc.cpp
 soundStartMusic__Fii                             src/main/soundmisc.cpp
 soundStartMusic__FPci                            src/main/soundmisc.cpp
+soundStartGlobalDialogStream__FiPci              src/main/sounddialog.cpp

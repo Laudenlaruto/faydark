@@ -320,6 +320,42 @@ void soundStartDialogStream(int stream, char *name, int volume)
                          *(short *)((char *)d + 0x48), *(int *)((char *)d + 0x4C));
 }
 
+// The same for a line of the global dialogs.
+void soundStartGlobalDialogStream(int stream, char *name, int volume)
+{
+    DialogDirEntry *d = soundFindGlobalDialog(name);
+    if (d && *(int *)((char *)d + 0x90) != *(int *)((char *)d + 0x40))
+        soundStartStream(stream, D_00474630, volume, *(int *)((char *)d + 0x40),
+                         *(int *)((char *)d + 0x90) - *(int *)((char *)d + 0x40), *(int *)((char *)d + 0x44),
+                         *(short *)((char *)d + 0x48), *(int *)((char *)d + 0x4C));
+}
+
+#ifdef NONMATCHING
+// 21/30 aligned, 0x80 bytes against 0x7c: retail keeps the table in a2 and the counter in a1 (ours has them the other way
+// round) and returns the table pointer without the copy; the locals that give that allocation are not found.
+// The entry `index` of the global dialog table, or 0 when the table ends before it.
+DialogDirEntry *soundFindGlobalDialog(int index)
+{
+    DialogDirEntry *dir = (DialogDirEntry *)globalDialogDir.get();
+    DialogDirEntry *res = dir;
+    int i = 0;
+    if (dir) {
+        DialogDirEntry *p = dir;
+        if (index >= 0) {
+            do {
+                char c = p->name[0];
+                p++;
+                if (c == 0)
+                    return 0;
+                i++;
+            } while (i <= index);
+        }
+        res = &dir[index];
+    }
+    return res;
+}
+#endif
+
 void soundStartDialogStreamRandom(int stream, char *name, int volume)
 {
     dialogDir *dir = (dialogDir *)soundGetDialogDir();

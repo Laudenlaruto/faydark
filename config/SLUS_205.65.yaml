@@ -1083,8 +1083,7 @@ segments:
       - [0x14EB88, cpp, decomp/stubs2_665]  # decompiled, see config/decompiled.txt
       - [0x14EB90, cpp, decomp/stubs7_666]  # decompiled, see config/decompiled.txt
       - [0x14EBB0, cpp, decomp/stubs5_667]  # decompiled, see config/decompiled.txt
-      - [0x14EBC0, asm, main/soundStartGlobalDialogStream]  # 1 funcs
-      - [0x14EC38, cpp, decomp/sounddialog_668]  # decompiled, see config/decompiled.txt
+      - [0x14EBC0, cpp, decomp/sounddialog_668]  # decompiled, see config/decompiled.txt
       - [0x14ECC8, asm, main/soundFindGlobalDialog]  # 1 funcs
       - [0x14ED48, cpp, decomp/sounddialog_669]  # decompiled, see config/decompiled.txt
       - [0x14EDE8, cpp, decomp/stubs12_670]  # decompiled, see config/decompiled.txt
