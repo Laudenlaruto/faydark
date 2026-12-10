@@ -157,6 +157,19 @@ void soundStopAllSounds(void)
 }
 #endif
 
+void *memAlloc(int size, char *name);
+void memFree(void *p);
+extern char D_004859B0[];
+
+// Reads the effect settings of both cores from the sound chip into a scratch buffer (which is then dropped).
+void soundGetAudioEffect(void)
+{
+    void *buf = memAlloc(0x14, D_004859B0);
+    sceSdRemote(1, 0x8140, 0, (int)buf);
+    sceSdRemote(1, 0x8140, 1, (int)buf);
+    memFree(buf);
+}
+
 // Silences both cores' main volumes (left and right) on the sound chip.
 void soundQuiet(void)
 {
