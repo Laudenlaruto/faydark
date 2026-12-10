@@ -140,7 +140,51 @@ struct SavedFloor {
     short x, y, z, w, e;
     signed char f;
     char pad;
-};
+} __attribute__((packed));
+
+int iatan2(float y, float x);
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+
+#ifdef NONMATCHING
+// First draft, 30/128 aligned and 0x38 bytes smaller (0x1d0 against 0x208): the same loops and the same record, but retail keeps
+// the count, the base and the size in $t1..$t3 and saves them with sq around the iatan2 call (and the loop counters in other
+// registers); the locals that give that allocation are not found.
+// Writes every sprite of the floor to `buf` (a count, then a 12-byte record each: position, size, heading, kind) while at
+// least 0x100 bytes of `size` remain; returns the bytes written.
+int floorGetSaveInfo(char *buf, int size)
+{
+    int count = 0;
+    char *base = buf;
+    char *p = buf + 8;
+    if (size >= 0x15) {
+        for (int k = 0; k < 31; k++) {
+            for (int gy = 0; gy < 30; gy++) {
+                for (int gx = 0; gx < 30; gx++) {
+                    FloorSprite *s = sprGrid[gy * 30 + gx];
+                    if (s && k < s->count) {
+                        FloorEntry *e = &s->e[k];
+                        SavedFloor r;
+                        r.x = e->x;
+                        r.y = e->y;
+                        r.z = e->z;
+                        count++;
+                        r.f = (e->tex - 0x3D3) >> 1;
+                        r.w = (int)(sqrtf((float)(e->cs * e->cs + e->sn * e->sn)) + 0.5f);
+                        r.e = iatan2((float)e->cs, (float)e->sn);
+                        *(SavedFloor *)p = r;
+                        p += 12;
+                        if (size - 0x100 < p - base)
+                            goto done;
+                    }
+                }
+            }
+        }
+    }
+done:
+    *(int *)base = count;
+    return p - base;
+}
+#endif
 
 // Rebuilds the floor from the saved list at `p` (a count, then 12 bytes each); returns the bytes read.
 int floorPutSaveInfo(char *pc)
