@@ -10,6 +10,29 @@ struct ChannelInfo {            // 0x14 bytes
 extern ChannelInfo channelInfo[];
 extern int nextChannel;
 
+struct SndBlk { char b[16]; };
+extern "C" int sceSifCallRpc(void *cd, unsigned fno, unsigned mode, void *send, int ssize, void *recv, int rsize,
+                             void *func, void *arg);
+extern char gCd[];
+extern SndBlk sbuffin;
+extern char sbuff_007DD840[];
+
+// Asks the IOP sound driver to switch off (0xB0).
+void soundIOPDisable(void)
+{
+    SndBlk s;
+    sbuffin = s;
+    sceSifCallRpc(gCd, 0xB0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+
+// Asks the IOP sound driver to switch on (0xC0).
+void soundIOPEnable(void)
+{
+    SndBlk s;
+    sbuffin = s;
+    sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+
 // Silences both cores' main volumes (left and right) on the sound chip.
 void soundQuiet(void)
 {
