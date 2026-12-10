@@ -1414,7 +1414,7 @@ int FallPlatform::findPath(int depth)
 {
     f6A = depth;
     f60 = frameNm;
-    if (f68) {
+    if ((signed char)f68) {
         f64 = frameNm;
         return 1;
     }
