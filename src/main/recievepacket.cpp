@@ -175,3 +175,30 @@ void advancePacketshift()
     packetshift++;
     packetshift %= 16;
 }
+
+// A status byte: the low bits name the players, the top bit says whether they are being sent to.
+struct CommStatus {
+    unsigned char players : 4;
+    unsigned char pad : 3;
+    unsigned char on : 1;
+};
+
+void commStatusHandler(unsigned char *data, int len)
+{
+    CommStatus *s = (CommStatus *)data;
+    if (s->on)
+        commSendmask |= s->players;
+    else
+        commSendmask &= ~s->players;
+}
+
+// Drops the voice connection if one is open.
+void commInit()
+{
+    if (comm_handle != -1) {
+        enableMallocWrapper = 1;
+        lgAudClose(comm_handle);
+        comm_handle = -1;
+        enableMallocWrapper = 0;
+    }
+}
