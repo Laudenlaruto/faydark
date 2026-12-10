@@ -153,12 +153,14 @@ class FireBeetle : public Creature {
 public:
     char pad3C0[0x428 - sizeof(Creature)];
     GameObject *clone();
+    void msg_draw();
 };
 
 class FireFly : public Creature {
 public:
     char pad3C0[0x468 - sizeof(Creature)];
     GameObject *clone();
+    void msg_draw();
 };
 
 class Froglock : public Creature {
