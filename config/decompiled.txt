@@ -4772,3 +4772,5 @@ __12FallPlatformG6Point3PPci                   src/main/fallplatformctor.cpp
 __12ParticlePropG6Point3i                      src/main/particlepropctor.cpp
 __15AnimatedMissilePQ210GameObject11resourceMapG6Point3T2iP8CreatureP10_vagHeaderT6 src/main/animatedmissilector.cpp
 __14FireTrailMakerG6Point3sP10GameObjectT3fffssf src/main/firetrailmakerctor.cpp
+floorClear__Fv                                   src/main/floor.cpp
+floorInit__Fv                                    src/main/floor.cpp
