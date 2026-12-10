@@ -4757,3 +4757,4 @@ getIcon__15SkillClericRoot   src/main/skillgeticon.cpp
 getIcon__13SkillEntangle   src/main/skillgeticon.cpp
 getIcon__22SkillRangerCriticalHit   src/main/skillgeticon.cpp
 getIcon__15SkillShieldBash   src/main/skillgeticon.cpp
+__dl__10GameObjectPv                         src/main/gameobjectnewdelete.cpp
