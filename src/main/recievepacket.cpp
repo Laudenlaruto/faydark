@@ -154,3 +154,15 @@ void commSystemShutdown()
     comm_handle = -1;
 }
 #endif
+
+extern int timeout;
+
+// Marks every packet slot of every bank as free.
+void clearPacketBuffer()
+{
+    for (int b = 0; b < 4; b++) {
+        for (int s = 15; s >= 0; s--)
+            packetbuffer[b][s].used = 0;
+    }
+    timeout = 0;
+}
