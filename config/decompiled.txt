@@ -4768,3 +4768,4 @@ __10DoorSecretG6Point3PPc                      src/main/doorsecretctor.cpp
 __9DoorSwingG6Point3PPc                        src/main/doorswingctor.cpp
 __8RollDoorG6Point3sPPc                        src/main/rolldoorctor.cpp
 __6SwitchG6Point3PPc                           src/main/switchctor.cpp
+__12FallPlatformG6Point3PPci                   src/main/fallplatformctor.cpp
