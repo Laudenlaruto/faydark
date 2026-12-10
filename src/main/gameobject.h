@@ -370,6 +370,9 @@ public:
     ListHead f60;
     FireTrail(Point3 pos, Point3 dir, int f5C, GameObject *owner, float seconds);
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class FireTrailMaker : public GameObject {

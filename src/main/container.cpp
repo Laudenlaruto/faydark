@@ -1493,3 +1493,42 @@ void LostSoul::msg_run()
         delete this;
 }
 #endif
+
+extern ParticleDef fireTrailParticle, trackfireTrailParticle;
+extern const float D_0048157C, D_00481580;
+
+// NONMATCHING: 108/170 aligned, 0x294 vs 0x2a8 (retail keeps five Point3 slots, the copies w/u get folded here). Four sparks per frame, each thrown from a random point in the unit sphere,
+// shrinking as the trail's end frame approaches; the trail removes itself once the end frame is reached.
+#ifdef NONMATCHING
+void FireTrail::msg_run()
+{
+    int left = f58 - frameNm;
+    float fade = (float)left * D_0048157C;
+    if (fade > 1.0f)
+        fade = 1.0f;
+    float speed = D_00481580;
+    for (int i = 3; i >= 0; i--) {
+        float t = (float)(int)eRand() * 0.0000152587890625f;
+        float s = 1.0f - t;
+        Point3 p(pos.x * t + f4C.x * s, pos.y * t + f4C.y * s, pos.z * t + f4C.z * s);
+        Point3 d;
+        float len;
+        do {
+            d.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            d.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            d.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            len = d.x * d.x + d.y * d.y + d.z * d.z;
+        } while (len > 1.0f);
+        Point3 w = d;
+        Point3 u(w.x * speed, w.y * speed, w.z * speed);
+        Point3 v = u;
+        v.z += 7.5f;
+        v.x *= fade;
+        v.y *= fade;
+        v.z *= fade;
+        P_AddParticle((signed char)f5C ? &trackfireTrailParticle : &fireTrailParticle, &p, &v, 0.0f);
+    }
+    if (left <= 0)
+        delete this;
+}
+#endif
