@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-10 (unattended run, continued): SkillDiseaseTrail::initRamps drafted, no new matches
+- SkillDiseaseTrail::initRamps (src/main/skilldiseasetrail.cpp, NONMATCHING, 10/13 aligned, same size): registers and literal
+  match; only the order of the six stores differs from retail (f18, f28, f24, f10, f1A, f0E), and source reordering just moves them.
+- transformSceneLightTask already matches and is listed. lgAudASync is still blocked on the two symbol_addrs.txt entries below.
+- GameObject's remaining todo clones are the not-linked near misses described in gameobject.cpp (Creature's member types);
+  MissileWeapon::clone is 235/245 aligned (one early `addiu a1,s1,292` before the ListHead call).
+
 ## 2026-12-09 (unattended run, 21:40-): no new matches; one blocker
 - lgAudASync (0x2EAE08, upstream "exact as is") matches as `if (mode == 0) { do ret = sceSifCheckStatRpc(D_008EA780); while (ret);
   copy result; return ret; } ret = poll; if (!ret && result) copy; return ret;` (`int D_008EA938[]`, `int sceSifCheckStatRpc(void *)`),
