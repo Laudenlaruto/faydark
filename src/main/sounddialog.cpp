@@ -378,6 +378,27 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
 }
 
 #ifdef NONMATCHING
+// First draft, 14/49 aligned, 0xa8 bytes against 0xcc: retail walks the parts with a pointer and works the slot address out a
+// second time for the tail; the expressions that give that are not found.
+// The first part of a stream (from the start) that has flag 8 set decides whether the preload is done.
+int soundGetStreamPreloadDone(int n)
+{
+    StreamSlot *s = &stream[n];
+    int i = 0;
+    if (!(s->part[0].flags & 8)) {
+        i = 1;
+        while (i < 8 && !(s->part[i].flags & 8))
+            i++;
+    }
+    if (i == 8)
+        return 1;
+    if (s->f24 > 0xC800)
+        return 1;
+    return s->part[i].f14 == 0;
+}
+#endif
+
+#ifdef NONMATCHING
 // First draft: retail addresses the count through its own pointer (t1) and the part through two bases (stream and stream+0xC);
 // the expressions that give that addressing are not found.
 // Queues a fade-out part (mode 2) at the end of a stream's list, when there is room.
