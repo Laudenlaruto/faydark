@@ -168,3 +168,65 @@ char *findArg(int argc, char **argv, char *key, bool wantNext)
     }
     return 0;
 }
+
+extern char netNetworkMode;
+extern int gameControlPaused;
+extern int gameControlDontResetPause;
+extern int frontEndRunning;
+extern int nmPlayers;
+extern int gamePlayersPresent;
+extern int coreLoading;
+void engineRunTasks(int a, int b);
+int gameIsPaused();
+void enumerateAlivePlayers();
+void gameCheckForDeathScreen();
+void padRunFrame();
+
+// Runs the game for n frames, keeping the pads' fresh presses out of the frames after the first and counting the pause down.
+void coreGameStep(int n, int unused)
+{
+    int saved0[4];
+    int saved1[4];
+    gameControlPaused = (netNetworkMode != 0) ? 0 : gameControlPaused;
+    for (int i = 0; i < 4; i++) {
+        saved0[i] = pad[i].pressed;
+        saved1[i] = pad[i].repeat;
+    }
+    if (n > 0) {
+        int cnt = n;
+        do {
+            engineRunTasks(1, -1);
+            if (netNetworkMode == 0) {
+                if (gameIsPaused() == 0) {
+                    if (coreLoading == 0)
+                        frameNm++;
+                }
+            }
+            for (int k = 0; k < 4; k++) {
+                pad[k].pressed = 0;
+                pad[k].repeat = 0;
+            }
+            enumerateAlivePlayers();
+            gameCheckForDeathScreen();
+            if (gamePlayersPresent != 0 && frontEndRunning == 0 && nmPlayers > 0) {
+                int c = nmPlayers;
+                do {
+                } while (--c != 0);
+            }
+            cnt--;
+            padRunFrame();
+        } while (cnt != 0);
+    }
+    if (gameControlPaused > 0 && gameControlDontResetPause == 0) {
+        int v = gameControlPaused;
+        if (!((pad[0].buttons & 0xFF0FFFFF) || (pad[1].buttons & 0xFF0FFFFF) || (pad[2].buttons & 0xFF0FFFFF)
+              || (pad[3].buttons & 0xFF0FFFFF)))
+            gameControlPaused = 0;
+        else
+            gameControlPaused = v - 1;
+    }
+    for (int j = 0; j < 4; j++) {
+        pad[j].pressed = saved0[j];
+        pad[j].repeat = saved1[j];
+    }
+}
