@@ -1,29 +1,22 @@
-// Vehicle::getClosestSeat (unit main/Vehicle), on its own: the shared Vehicle header does not declare it.
-// NONMATCHING draft, 54/56 aligned: retail loads bestDist ($f20) before the loop test and puts `li s4,-1` in its delay slot; the
-// permuter (5 min) found nothing.
-#ifdef NONMATCHING
-struct Point3 {
-    float x, y, z;
-};
+// Vehicle::getClosestSeat (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
+#include "math3d.h"
 
-extern const float D_00482270;
 extern "C" float sqrtf(float);
 
 class Vehicle {
 public:
     char pad000[0x3C0];
-    int seatKey[4];             // 0x3C0
+    int seatKey[4];             // 0x3C0: who sits in each seat, -1 for nobody
     int seatCount;              // 0x3D0
-
-    void getSeatPosition(int seat, Point3 *pos);
+    void getSeatPosition(int seat, Point3 *out);
     int getClosestSeat(Point3 *from);
 };
 
-// The nearest free seat (seat 0, the driver's, is never offered), -1 when none is free.
+// The free passenger seat (never the driver's) nearest to `from` on the ground plane, or -1 when none is free.
 int Vehicle::getClosestSeat(Point3 *from)
 {
-    float bestDist = D_00482270;
     int best = -1;
+    float bestDist = 100000.0f;
     for (int i = 1; i < seatCount; i++) {
         if (seatKey[i] == -1) {
             Point3 p;
@@ -39,4 +32,3 @@ int Vehicle::getClosestSeat(Point3 *from)
     }
     return best;
 }
-#endif
