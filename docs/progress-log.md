@@ -24,7 +24,9 @@ Newest first. One entry per working session / scheduled run.
   cannot move them: containerclone.cpp 84/92, pushphysicspropclone.cpp 121/143, projectileclones.cpp (MissileWeapon, playerProjectile,
   beetleProjectile, Teleporter, 235-306 aligned), monsterclones.cpp (Ant, Badger, Cyclops, Ghoul, Spider, Cat) and monsterclones2.cpp
   (27 more). Near misses differ only in the scheduling of the member word copies; Creature-derived sizes often come out larger than
-  retail. BlackWidow (70/383) does not use the plain copy constructor. Creature::clone itself is not drafted.
+  retail. BlackWidow (70/383) does not use the plain copy constructor: monsters.h only has a 0x50-byte pad for its fields, and retail
+  copies them one by one, so it needs the real layout. Creature::clone (creatureclone.cpp) is 303/334 at retail size. Every clone in
+  the unit is now drafted; none matches, and the remaining gaps are scheduler and register-allocation order, not source shape.
 
 ## 2026-12-10 (unattended run, later): SpellMinorHealing ctor, four VIString functions and DoorSecret::msg_run matched
 - SpellMinorHealing::SpellMinorHealing (src/main/spellminorhealingctor.cpp) matches (permuter found the temporary for the first product).
