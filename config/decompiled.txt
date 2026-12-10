@@ -4660,3 +4660,6 @@ __7AntWaveP10GameObjectG6Point3si              src/main/antqueen.cpp
 _$_5Demon                                        src/main/demon.cpp
 __tf5Demon                                       src/main/demon.cpp
 __as__8VIStringRC8VIString   src/engine/vistringassign.cpp
+__pl__8VIStringRC8VIString   src/engine/vistringplus.cpp
+__pl__8VIStringPCc   src/engine/vistringplus.cpp
+__pl__8VIStringc   src/engine/vistringplus.cpp
