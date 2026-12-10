@@ -597,6 +597,7 @@ public:
     float f54;
     FloorSwitch(Point3 pos, char **tags);
     GameObject *clone();
+    void msg_run();
 };
 
 class Ice : public GameObject {

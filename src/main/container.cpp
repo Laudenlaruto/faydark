@@ -595,6 +595,89 @@ int DoorSwing::msg_getPokeName(unsigned short *buf, int who)
     return 1;
 }
 
+extern char D_00485358[];     // "name"
+extern char D_00470640[];     // "triggerName"
+extern char D_00470650[];     // "door_floorswitch%d.anm"
+void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *lo, Point3 *hi);
+void worldSetDoorHeight(_worldHeader *w, int door, float height);
+int strcmp(const char *a, const char *b);
+
+// Runs: is pressed while an object (one named like its "triggerName" tag, when it has one) stands on it. Pressed it sinks by a
+// quarter a frame to one, released it rises back; the sound and the actions go out at each change of side.
+#ifdef NONMATCHING
+void FloorSwitch::msg_run()
+{
+    int pressed = 0;
+    GameObject *found[0x40];
+    Point3 lo;
+    Point3 hi;
+    worldFindDoorBoundingBox(world, f4C, &lo, &hi);
+    hi.z += 6.0f;
+    objectFindInBox(lo, hi, found, 0x40);
+    char *want = findTagString(D_00470640, 0);
+    GameObject **it = found;
+    if (*it != 0) {
+        do {
+            if (!((*it)->flags & 1)) {
+                if (want == 0) {
+                    pressed = 1;
+                    break;
+                }
+                if ((*it)->findTagString(D_00485358, 0) && strcmp((*it)->findTagString(D_00485358, 0), want) == 0) {
+                    pressed = 1;
+                    break;
+                }
+            }
+            it++;
+        } while (*it != 0);
+    }
+    int changed = 0;
+    switch ((signed char)f50) {
+    case 0:
+        if (pressed) {
+            changed = 1;
+            objectAddToRunList(this);
+            char name[0x40];
+            sprintf(name, D_00470650, (eRand() & 1) + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+            f50 = 1;
+        } else if (f54 > 0.0f) {
+            f54 -= 0.25f;
+            Point3 p;
+            p.x = 0.0f;
+            p.y = 0.0f;
+            p.z = -f54;
+            worldMoveDoor(world, f4C, p, 0);
+            worldSetDoorHeight(world, f4C, (float)f4E - f54);
+            if (f54 <= 0.0f)
+                objectAddToMediumRunList(this);
+        }
+        break;
+    case 1:
+        if (!pressed) {
+            f50 = 0;
+            changed = 1;
+        } else if (f54 < 1.0f) {
+            f54 += 0.25f;
+            Point3 p;
+            p.x = 0.0f;
+            p.y = 0.0f;
+            p.z = -f54;
+            worldMoveDoor(world, f4C, p, 0);
+            worldSetDoorHeight(world, f4C, (float)f4E - f54);
+            if (f54 >= 1.0f)
+                objectAddToMediumRunList(this);
+        }
+        break;
+    }
+    if (changed) {
+        int down = (signed char)f50 ^ 1;
+        int on = findTagInt((char *)D_004853A0, 0) == 0 ? down == 0 : 1;
+        objectDoMyActions(this, findTagInt((char *)D_004853A8, 0) == 0 ? on : 0);
+    }
+}
+#endif
+
 // Hurt: unless it is already breaking, a container that takes hits starts breaking (faster for a kind-0x800 hit), and one
 // that only opens when hurt just opens.
 void Container::msg_hurt(float damage, GameObject *from, int kind)
