@@ -74,11 +74,10 @@ void soundPrintChannelInfo(void)
     }
 }
 
-#ifdef NONMATCHING
-// First draft, 21/44 aligned, 0x98 bytes against 0xb0: retail addresses the sequence through four separate pointers (the
-// slot, +0x10 twice and +0x3C) and the stores are ordered by them; the structs that give that addressing are not found.
 struct SeqSlot {                // 0x4C bytes
-    char pad00[0x10];
+    char pad00[4];
+    char active;                // 0x04
+    char pad05[0x0B];
     float f10;
     int f14;
     float f18;
@@ -91,6 +90,10 @@ struct SeqSlot {                // 0x4C bytes
 };
 
 extern SeqSlot sequence[];
+
+#ifdef NONMATCHING
+// First draft, 21/44 aligned, 0x98 bytes against 0xb0: retail addresses the sequence through four separate pointers (the
+// slot, +0x10 twice and +0x3C) and the stores are ordered by them; the structs that give that addressing are not found.
 
 // Keeps a sound from being cleared: a sequence (id with 0x8000) is reset to full volume and flagged, a plain channel is flagged.
 void soundMakePersistant(int id)
@@ -126,6 +129,30 @@ void soundSetStreamVolume(int stream, float vol)
     if (v != *p) {
         *p = v;
         soundUpdateAdjustments();
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// First draft, 34/42 aligned and the same size (0xb4): only the registers of the three constants (1, koffs, the voice table
+// plus one) are assigned differently; a candidate for the permuter.
+struct VoiceInfo {
+    char core, voice;
+};
+extern VoiceInfo channelVoiceInfo[];    // the core and the voice of each channel
+extern int koffs[2];                // the key-off and key-on bits of each core
+extern int kons[2];
+
+// Stops every sequence and channel: all the sequences go inactive, every voice is keyed off and its channel freed.
+void soundStopAllSounds(void)
+{
+    for (int i = 31; i >= 0; i--)
+        sequence[i].active = 0;
+    for (int i = 0; i < 0x2B; i++) {
+        channelInfo[i].flags = 0;
+        int bit = 1 << channelVoiceInfo[i].voice;
+        koffs[channelVoiceInfo[i].core] |= bit;
+        kons[channelVoiceInfo[i].core] &= ~bit;
     }
 }
 #endif
