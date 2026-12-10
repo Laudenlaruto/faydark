@@ -140,6 +140,12 @@ struct SavedFloor {
     short x, y, z, w, e;
     signed char f;
     char pad;
+};
+
+struct SavedFloorPacked {
+    short x, y, z, w, e;
+    signed char f;
+    char pad;
 } __attribute__((packed));
 
 int iatan2(float y, float x);
@@ -163,7 +169,7 @@ int floorGetSaveInfo(char *buf, int size)
                     FloorSprite *s = sprGrid[gy * 30 + gx];
                     if (s && k < s->count) {
                         FloorEntry *e = &s->e[k];
-                        SavedFloor r;
+                        SavedFloorPacked r;
                         r.x = e->x;
                         r.y = e->y;
                         r.z = e->z;
@@ -171,7 +177,7 @@ int floorGetSaveInfo(char *buf, int size)
                         r.f = (e->tex - 0x3D3) >> 1;
                         r.w = (int)(sqrtf((float)(e->cs * e->cs + e->sn * e->sn)) + 0.5f);
                         r.e = iatan2((float)e->cs, (float)e->sn);
-                        *(SavedFloor *)p = r;
+                        *(SavedFloorPacked *)p = r;
                         p += 12;
                         if (size - 0x100 < p - base)
                             goto done;
