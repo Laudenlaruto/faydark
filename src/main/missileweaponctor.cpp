@@ -32,6 +32,7 @@ inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : 
         listOnewayLink(list, &owner->list00, owner);
 }
 
+#ifdef NONMATCHING
 // A thrown weapon / spell missile of `kind` (0..6): the five hit slots, a light (orange; blue for kinds 5 and 6, off for
 // 0 and 3), the launch sound of the kind, and for kind 0 a particle trail unless the item (desc) has one of the effects
 // 0x15/0x16/0x18; a..f are the parameters fD4..fE8, shot the voice played at the start (fF0), hit the one kept for the
@@ -122,3 +123,4 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         fF0 = 0;
     f1B8 = (int)hit;
 }
+#endif
