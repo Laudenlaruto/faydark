@@ -20,6 +20,11 @@ Newest first. One entry per working session / scheduled run.
 - Lessons: a missed pad before a Point3 array shifts every later field (buildCollisionInfo needed pad1C4); `char c6C` as a member
   avoids an extra saved register where `char *c = this+0x6C` costs one; a `usprintf` buffer of 256 ushorts is what gives msg_run's
   0x270 frame.
+- Then the main/GameObject clone functions, each `new (blockAlloc(sizeof(X))) X(*this)` in its own small file so a header change
+  cannot move them: containerclone.cpp 84/92, pushphysicspropclone.cpp 121/143, projectileclones.cpp (MissileWeapon, playerProjectile,
+  beetleProjectile, Teleporter, 235-306 aligned), monsterclones.cpp (Ant, Badger, Cyclops, Ghoul, Spider, Cat) and monsterclones2.cpp
+  (27 more). Near misses differ only in the scheduling of the member word copies; Creature-derived sizes often come out larger than
+  retail. BlackWidow (70/383) does not use the plain copy constructor. Creature::clone itself is not drafted.
 
 ## 2026-12-10 (unattended run, later): SpellMinorHealing ctor, four VIString functions and DoorSecret::msg_run matched
 - SpellMinorHealing::SpellMinorHealing (src/main/spellminorhealingctor.cpp) matches (permuter found the temporary for the first product).
