@@ -87,16 +87,13 @@ public:
     virtual ~SpellMinorHealing();
 };
 
-#ifdef NONMATCHING
-// 82/85 aligned, same size: only the float registers of the last expression differ (retail converts the rank value into
-// $f2 and loads D_00482AEC into $f3; here they are the other way round). Rewriting the product (temporary, commuted
-// factors) gives 73/85 and 81/85.
+// Matched by the permuter farm (the temporary for the first product).
 SpellMinorHealing::SpellMinorHealing(int r, Creature *c, Skill *s) : Spell(r, s, c)
 {
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486328, D_00478820), (GameObject *)caster, 1.0f);
     target = (Player *)c;
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0xFA, 200, 100);
     age = 0;
-    healPerFrame = player[target->slot].hp * D_00482AEC * (skill->getRankValue(0, rank) * D_00482AF0);
+    float base;
+    healPerFrame = (base = player[target->slot].hp * D_00482AEC) * (skill->getRankValue(0, rank) * D_00482AF0);
 }
-#endif

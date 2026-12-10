@@ -4588,6 +4588,7 @@ __tf8HateHole                                    src/main/gothtrap.cpp
 __tf8HateInto                                    src/main/gothtrap.cpp
 sceResetttyinit                                src/lib/newlib/sceresetttyinit.c
 run__17SpellMinorHealingG6Point3s              src/main/spellminorhealing.cpp
+__17SpellMinorHealingiP8CreatureP5Skill        src/main/spellminorhealingctor.cpp
 npcLookAtCamera__Fv                            src/main/stubs2.cpp
 initLightInfo__Fv                              src/main/stubs2.cpp
 initNamePad__Fv                                src/main/stubs2.cpp
