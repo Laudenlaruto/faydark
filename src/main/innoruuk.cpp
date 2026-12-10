@@ -32,6 +32,48 @@ int HateProjectile::alreadyChained(GameObject *o)
 
 void lightAdd(Light *l);
 void objectAddToRunList(GameObject *o);
+short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
+void P_ExtendTrail(int id, Point3 p);
+
+#ifdef NONMATCHING
+// match.py: aligned 108/127 (size 0x1f4 vs 0x1fc). Same as LostSoul: retail keeps 0.0f in $f20 across the base constructor
+// call for the worldDirW and radius stores; ours stores `zero` directly, so the whole store schedule differs.
+// A hate soul: an orange glow that drifts along; half of them keep the light off at first (fA0 = 1 with fA4 = 0).
+HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0)
+{
+    float zero = 0.0f;
+    Light *l = &light;
+    l->castsFloorLight = 0;
+    Point3 at = pos;
+    *(Point3 *)&l->x = at;
+    l->radius = 120.0f;
+    l->intensity = 6.944443885e-05f;
+    l->colR = 200;
+    l->colG = 30;
+    l->colB = 0;
+    l->f10 = -32;
+    l->worldRadius = 120.0f;
+    l->worldDirZ = 6.944443885e-05f;
+    l->worldCol[0] = 200;
+    l->worldCol[1] = 30;
+    l->worldCol[2] = 0;
+    l->worldCol[3] = -32;
+    l->worldDirW = radius = zero;
+    l->mode = 0;
+    lightAdd(l);
+    heading = h;
+    this->dir = dir;
+    fA0 = eRand() & 1;
+    fA4 = a;
+    flags |= 0x4003;
+    f54 = frameNm;
+    objectAddToRunList(this);
+    fA8 = P_StartTrail(8, 35, 0.3219999969f, 4, 135, 100, 171, 255);
+    P_ExtendTrail(fA8, this->pos);
+    if (fA0 == 1 && fA4 == 0)
+        lightDeactivate(l);
+}
+#endif
 
 #ifdef NONMATCHING
 // match.py: 73/93 identical, aligned 79/93. Left: the order of the Light field stores (the scheduler interleaves the

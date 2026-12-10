@@ -9,6 +9,19 @@ extern _texture *haloTexture5;
 
 class Skill;
 
+class HateSoul : public Projectile {
+public:
+    int f54;                    // 0x54: the frame it ends on
+    Point3 dir;                 // 0x58
+    Light light;                // 0x64
+    int fA0;                    // 0xA0
+    int fA4;                    // 0xA4
+    int fA8;                    // 0xA8: its trail
+#ifdef NONMATCHING
+    HateSoul(Point3 pos, Point3 dir, int h, int unused, int a);
+#endif
+};
+
 class HateBeam : public GameObject {
 public:
     ListHead segments;          // 0x4C
