@@ -4764,3 +4764,6 @@ buildShockChainList__14HateProjectileP6Point3  src/main/innoruuk.cpp
 _$_14HateProjectile                            src/main/innoruuk.cpp
 _$_8HateBeam                                   src/main/innoruuk.cpp
 __11FloorSwitchG6Point3PPc                     src/main/floorswitchctor.cpp
+__10DoorSecretG6Point3PPc                      src/main/doorsecretctor.cpp
+__9DoorSwingG6Point3PPc                        src/main/doorswingctor.cpp
+__8RollDoorG6Point3sPPc                        src/main/rolldoorctor.cpp
