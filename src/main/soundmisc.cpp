@@ -35,6 +35,34 @@ void soundIOPEnable(void)
 
 extern int nmSounds;
 
+extern float soundMusicVolume;
+extern float musicDuckAmount;
+extern const float D_0048202C;      // the quietest music volume that is still played
+extern const float D_00482030;
+void soundSetStreamVolume(int stream, float vol);
+void soundStartDialogStream(int stream, int index, int volume);
+void soundStartDialogStream(int stream, char *name, int volume);
+
+// Starts the music stream for entry `index` (when the music volume is not off), looped and at the ducked volume.
+void soundStartMusic(int index, int flags)
+{
+    if (soundMusicVolume < D_0048202C)
+        return;
+    flags |= 2;
+    soundSetStreamVolume(0, musicDuckAmount * soundMusicVolume * 0.46875f);
+    soundStartDialogStream(0, index, flags | 0x20);
+}
+
+// The same for a music file by name.
+void soundStartMusic(char *name, int flags)
+{
+    if (soundMusicVolume < D_00482030)
+        return;
+    flags |= 2;
+    soundSetStreamVolume(0, musicDuckAmount * soundMusicVolume * 0.46875f);
+    soundStartDialogStream(0, name, flags | 0x20);
+}
+
 // What is left of a debug listing: walks the busy channels and spins nmSounds times for each.
 void soundPrintChannelInfo(void)
 {

@@ -4780,3 +4780,5 @@ findChannel__Fv                                  src/main/soundmisc.cpp
 soundIOPDisable__Fv                              src/main/soundmisc.cpp
 soundIOPEnable__Fv                               src/main/soundmisc.cpp
 soundPrintChannelInfo__Fv                        src/main/soundmisc.cpp
+soundStartMusic__Fii                             src/main/soundmisc.cpp
+soundStartMusic__FPci                            src/main/soundmisc.cpp
