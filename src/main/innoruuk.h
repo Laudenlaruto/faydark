@@ -13,10 +13,13 @@ public:
     ListHead candidates;        // 0x50: the objects the shock may jump to (node object at 0xC)
     ListHead chain;             // 0x54: the objects the shock already went through (node object at 0xC)
     int endFrame;               // 0x58: the frame the shock ends on
-    char pad5C[0x182 - 0x5C];
+    char pad5C[0x144 - 0x5C];
+    Light light;                // 0x144
+    char pad180[0x182 - 0x180];
     signed char maxChain;       // 0x182: how many jumps it may make (0 for a single one)
     signed char chainCount;   // 0x183: the jumps made so far
     float range;                // 0x184: the squared distance a jump may cover
+    ListHead hits;              // 0x188
     int alreadyChained(GameObject *o);
     void buildShockChainList(Point3 *from);
     void msg_draw();
