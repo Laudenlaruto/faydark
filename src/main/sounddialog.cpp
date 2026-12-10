@@ -77,7 +77,11 @@ char *soundGetDialogFilename();
 void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
 
 struct StreamPart {             // 0x30 bytes
-    char pad00[0x2C];
+    char kind;                  // 0x00
+    char pad01[0x0F];
+    int f10, f14, f18, f1C;     // 0x10
+    int mode;                   // 0x20
+    char pad24[8];
     int flags;                  // 0x2C
 };
 
@@ -373,6 +377,26 @@ void soundStartGlobalDialogStreamRandom(int stream, char *name, int volume)
     }
 }
 
+#ifdef NONMATCHING
+// First draft: retail addresses the count through its own pointer (t1) and the part through two bases (stream and stream+0xC);
+// the expressions that give that addressing are not found.
+// Queues a fade-out part (mode 2) at the end of a stream's list, when there is room.
+void soundFadeStream(int n)
+{
+    StreamSlot *s = &stream[n];
+    int c = s->count;
+    if (c < 8) {
+        StreamPart *p = &s->part[c];
+        p->kind = 0;
+        p->mode = 2;
+        p->f10 = 0;
+        p->f18 = 0;
+        p->f1C = 0;
+        p->f14 = 0;
+        s->count++;
+    }
+}
+#endif
 
 void soundClearStreamQue(int n)
 {
