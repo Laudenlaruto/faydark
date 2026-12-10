@@ -4681,3 +4681,12 @@ cast__18SkillConvertUndeadiP8CreatureG6Point3s   src/main/skillconvertenemycast.
 getSkillRank__6Playeri   src/main/player.cpp
 run__5SpellG6Point3s   src/main/spellrun.cpp
 msg_alert__10GameObjectifG6Point3P10GameObject   src/main/gameobjectalert.cpp
+eventActivate__7Vehicle   src/main/vehicleevents.cpp
+eventDeActivate__7Vehicle   src/main/vehicleevents.cpp
+eventGasOn__7Vehicle   src/main/vehicleevents.cpp
+eventGasOff__7Vehicle   src/main/vehicleevents.cpp
+eventCurRPM__7Vehicle   src/main/vehicleevents.cpp
+eventCollisionGround__7Vehicle   src/main/vehicleevents.cpp
+eventCollisionWall__7VehicleP6Point3T1   src/main/vehicleevents.cpp
+eventSteeringChange__7Vehicle   src/main/vehicleevents.cpp
+doMyUniqueForces__7Vehicle   src/main/vehicleevents.cpp
