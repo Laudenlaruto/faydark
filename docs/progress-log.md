@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-10 (unattended run, Vehicle unit): Vehicle::addImpulse and Vehicle::backup matched, five drafts
+- Matched (src/main/vehicleaddimpulse.cpp, vehiclebackupstep.cpp, listed): addImpulse, backup. backup needed the literal spelled
+  `0.016666666f` (bits 0x3C888888) to match the loader image.
+- NONMATCHING drafts: checkVehicleCollision 122/137, processParams 79/172, msg_draw 108/153, buildCollisionBox 67/131,
+  Vehicle::Vehicle 163/175 (only the FP-register zeroing of the seat offsets differs).
+- Lessons: the first-declared local gets the lowest stack address; `float z = 0.0f` used twice in a loop body is held in an FP
+  register but a literal store becomes `sw zero`; stores through arr[k].z and loads through a separate pointer do not forward, so
+  mixing both access paths reproduces retail's reloads; an inline in-class ctor with `new` emits no null check here, unlike retail
+  (processParams). The constructor's zero loop stays folded to `sw zero` whatever the declaration order of `float z`.
+- GameObject clone drafts were skipped (shared Creature member-type problem). lgAudASync is still blocked on the symbol_addrs entries.
+
 ## 2026-12-10 (unattended run, later): SpellMinorHealing ctor, four VIString functions and DoorSecret::msg_run matched
 - SpellMinorHealing::SpellMinorHealing (src/main/spellminorhealingctor.cpp) matches (permuter found the temporary for the first product).
 - VIString::operator= (src/engine/vistringassign.cpp) and the three operator+ overloads (src/engine/vistringplus.cpp) match: the
