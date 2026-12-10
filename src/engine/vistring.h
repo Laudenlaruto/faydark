@@ -40,6 +40,7 @@ public:
     static unsigned short *strcat16(unsigned short *dst, unsigned int n, const char *src);
     static int strcmp16(const unsigned short *a, const unsigned short *b);
     static unsigned short *str8to16(unsigned short *dst, unsigned int n, const char *src);
+    static char *str16to8(char *dst, unsigned int n, const unsigned short *src);
     static void strlwr(char *s);
     static void strupr(char *s);
     static void strlwr16(unsigned short *s);

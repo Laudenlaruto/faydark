@@ -463,6 +463,33 @@ unsigned short *VIString::str8to16(unsigned short *dst, unsigned int n, const ch
 }
 #endif
 
+#ifdef NONMATCHING
+// 17/53 aligned, 0xe0 vs 0xcc: char16to8 is inlined in retail and its static ConversionTableSize.180 (shared with char16to8) is
+// addressed with lui/addiu rather than gp-relative; the static local here lands in sdata.
+char *VIString::str16to8(char *dst, unsigned int n, const unsigned short *src)
+{
+    char *ret = dst;
+    while (*src && (unsigned int)(dst - ret + 1) < n) {
+        static int ConversionTableSize = 32;
+        unsigned short c = *src++;
+        char o = '?';
+        if (c < 0x100) {
+            o = c;
+        } else {
+            for (int i = 0; i < ConversionTableSize; i++) {
+                if (c == ConversionTable1252[i]) {
+                    o = i + 0x80;
+                    break;
+                }
+            }
+        }
+        *dst++ = o;
+    }
+    *dst = 0;
+    return ret;
+}
+#endif
+
 char *VIString::strcpy8(char *dst, unsigned int n, const char *src)
 {
     char *ret = dst;
