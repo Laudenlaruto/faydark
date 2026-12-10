@@ -30,6 +30,46 @@ int HateProjectile::alreadyChained(GameObject *o)
     return 0;
 }
 
+void lightAdd(Light *l);
+void objectAddToRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// match.py: 73/93 identical, aligned 79/93. Left: the order of the Light field stores (the scheduler interleaves the
+// halfword and float stores differently) and the registers of the position temporary (a2 for us, a1 in retail).
+// A beam of hate light from `from`: a purple-red glow that follows it for three seconds, linked to the creature it is aimed at.
+HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill) : GameObject(from, 0, 0)
+{
+    Point3 p = from;
+    ListHead *list = &segments;
+    Light *l = &light;
+    list->first = 0;
+    l->castsFloorLight = 0;
+    *(Point3 *)&l->x = p;
+    l->worldCol[0] = 115;
+    l->colR = 115;
+    l->worldRadius = 156.0f;
+    l->worldDirZ = 4.109138536e-05f;
+    l->worldCol[1] = 10;
+    l->worldCol[3] = -32;
+    l->radius = 156.0f;
+    l->intensity = 4.109138536e-05f;
+    l->worldDirW = 0.0f;
+    l->colG = 10;
+    l->colB = 0;
+    l->f10 = -32;
+    l->worldCol[2] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    f_A8 = a;
+    flags |= 0x421B;
+    if (target)
+        listOnewayLink(list, (ListHead *)target, target);
+    this->skill = skill;
+    endFrame = frameNm + 180;
+    objectAddToRunList(this);
+}
+#endif
+
 HateBeam::~HateBeam() {}
 
 // Links the nearest object (in the plane) inside its range that the shock has not been through yet; with jumps left it
