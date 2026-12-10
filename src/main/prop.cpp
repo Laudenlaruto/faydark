@@ -1472,17 +1472,7 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
 }
 #endif
 
-#ifdef NONMATCHING
-// Matches (42/43 -> 43/43 with the two stores in this order) only when Prop::Prop(Point3, int) is an inline function:
-// retail's ParticleProp constructor has its body inlined (GameObject ctor, Prop vtable, init, own vtable). Retail also
-// has an out-of-line copy of that constructor (0x1547B8), which an inline function only gets when a caller is too
-// big to inline it (createByName, deferred), so this stays here until createByName is decompiled.
-ParticleProp::ParticleProp(Point3 at, int c) : Prop(at, c)
-{
-    flags |= 0x4002;
-    radius = 12.0f;
-}
-#endif
+// ParticleProp::ParticleProp is in particlepropctor.cpp (it has Prop's constructor inlined).
 
 extern ParticleDef trailParticleFire2;
 extern ParticleDef trailParticleSmoke;
