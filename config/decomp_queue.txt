@@ -140,7 +140,7 @@ todo  main/SkillFireFlares                       16    7472
 todo  main/SkillRiposte                           9    1856
 todo  main/SkillBash                             13    3640
 todo  main/SkillBlessed                          14    4344
-wip   main/SkillMinorHealing                    8    1056
+done  main/SkillMinorHealing                   8    1056
 todo  main/SkillAncestralCall                    14    4648
 todo  main/SkillSummonSkeleton                   12    2928
 todo  main/SkillLightningWeapons                 10    3224
