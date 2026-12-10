@@ -9,11 +9,16 @@ extern _texture *haloTexture5;
 
 class HateProjectile : public GameObject {
 public:
-    char pad4C[0x54 - 0x4C];
+    char pad4C[0x50 - 0x4C];
+    ListHead candidates;        // 0x50: the objects the shock may jump to (node object at 0xC)
     ListHead chain;             // 0x54: the objects the shock already went through (node object at 0xC)
     int endFrame;               // 0x58: the frame the shock ends on
-    char pad5C[0x70 - 0x5C];
+    char pad5C[0x182 - 0x5C];
+    signed char maxChain;       // 0x182: how many jumps it may make (0 for a single one)
+    signed char chainCount;   // 0x183: the jumps made so far
+    float range;                // 0x184: the squared distance a jump may cover
     int alreadyChained(GameObject *o);
+    void buildShockChainList(Point3 *from);
     void msg_draw();
 };
 

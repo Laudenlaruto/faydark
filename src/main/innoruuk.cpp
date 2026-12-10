@@ -30,6 +30,37 @@ int HateProjectile::alreadyChained(GameObject *o)
     return 0;
 }
 
+// Links the nearest object (in the plane) inside its range that the shock has not been through yet; with jumps left it
+// goes on from there and again from where it was.
+void HateProjectile::buildShockChainList(Point3 *from)
+{
+    if (maxChain && chainCount == maxChain)
+        return;
+    float bestDist = 99980000.0f;
+    GameObject *best = 0;
+    for (__listNode *n = candidates.first; n; n = n->next) {
+        GameObject *o = (GameObject *)n->object;
+        if (o && !(o->flags & 8)) {
+            Point3 *p = &o->pos;
+            float dx = p->x - from->x;
+            float dy = p->y - from->y;
+            float d = dx * dx + dy * dy;
+            if (d < range && d < bestDist && !alreadyChained(o)) {
+                bestDist = d;
+                best = o;
+            }
+        }
+    }
+    if (best) {
+        listOnewayLink(&chain, &best->list00, best);
+        if (maxChain) {
+            chainCount++;
+            buildShockChainList(&best->pos);
+            buildShockChainList(from);
+        }
+    }
+}
+
 // The chained shock's glow: fades in over the last 180 frames before its end frame, pulsing with the frame counter.
 void HateProjectile::msg_draw()
 {

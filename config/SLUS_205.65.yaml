@@ -816,7 +816,7 @@ segments:
       - [0x0FC5B8, cpp, decomp/innoruuk_487]  # decompiled, see config/decompiled.txt
       - [0x0FC8C0, asm, main/HateBeam]  # 5 funcs
       - [0x0FE670, cpp, decomp/innoruuk_488]  # decompiled, see config/decompiled.txt
-      - [0x0FE790, asm, main/HateSoul]  # 5 funcs
+      - [0x0FE8D0, asm, main/HateSoul]  # 4 funcs
       - [0x0FF458, cpp, decomp/innoruuk_489]  # decompiled, see config/decompiled.txt
       - [0x0FF5A8, asm, main/HateBeam_2]  # 2 funcs
       - [0x0FF6B8, cpp, decomp/innoruuk_490]  # decompiled, see config/decompiled.txt

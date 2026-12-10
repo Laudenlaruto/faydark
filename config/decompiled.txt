@@ -4760,3 +4760,4 @@ getIcon__15SkillShieldBash   src/main/skillgeticon.cpp
 __dl__10GameObjectPv                         src/main/gameobjectnewdelete.cpp
 energyCostRamp4__5Skillii                    src/main/skillenergycostramp4.cpp
 updateEnemy__8Innoruuk                       src/main/innoruuk.cpp
+buildShockChainList__14HateProjectileP6Point3  src/main/innoruuk.cpp
