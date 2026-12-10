@@ -4674,3 +4674,4 @@ removePassenger__7Vehiclei   src/main/vehicleremovepassenger.cpp
 _$_7Vehicle   src/main/vehicledtor.cpp
 getClosestSeat__7VehicleP6Point3   src/main/vehicleclosestseat.cpp
 _$_5Wheel   src/main/wheeldtor.cpp
+addImpulse__7VehicleP6Point3T1i   src/main/vehicleaddimpulse.cpp

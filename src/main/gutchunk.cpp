@@ -578,6 +578,7 @@ void dustCloud::msg_run()
             P_AddParticle(&hitParticleDust2_007D69C0, &at, &vel, 0.0f);
         }
         if (frameNm % 60 == 0) {
+            GameObject *list[64];
             float r = (float)(int)f60;
             Point3 lo, hi;
             lo.x = pos.x - r;
@@ -586,7 +587,6 @@ void dustCloud::msg_run()
             hi.x = pos.x + r;
             hi.y = pos.y + r;
             hi.z = pos.z + r;
-            GameObject *list[64];
             objectFindInBox(lo, hi, list, 64);
             GameObject **p = list;
             if (list[0]) {
