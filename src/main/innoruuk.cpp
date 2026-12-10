@@ -65,3 +65,68 @@ void Innoruuk::msg_hurt(float damage, GameObject *from, int kind)
         bossMeterCurrent = (int)hitPoints;
     }
 }
+
+// Creature::updateEnemy without the confusion branch and the distance checks: keeps the current enemy (or whoever hurt him
+// while the attacker is inside 0.707 of his home radius) and otherwise picks the best enemy near home.
+void Innoruuk::updateEnemy()
+{
+    if (processing)
+        return;
+    GameObject *target = 0;
+    if (enemies.first) {
+        if (isEnemy(firstEnemy()))
+            target = firstEnemy();
+    }
+    if (!target) {
+        if (hurtBy.first) {
+            if (isEnemy((GameObject *)hurtBy.first->object)) {
+                GameObject *h = (GameObject *)hurtBy.first->object;
+                float homeDist = distSq(&home, &h->pos);
+                if (homeRadius * homeRadius * 0.7069999576f < homeDist)
+                    target = h;
+            }
+        }
+    }
+    if (!target || !((stunStart ^ frameSlot) & 0x1F)) {
+        GameObject *list[128];
+        Point3 lo, hi;
+        float reach = homeRadius * 0.7069999576f;
+        Point3 *plo = &lo, *phi = &hi;
+        plo->x = home.x - reach;
+        lo.y = home.y - reach;
+        lo.z = home.z - reach;
+        phi->x = home.x + reach;
+        hi.y = home.y + reach;
+        hi.z = home.z + reach;
+        int bestScore = 0;
+        objectFindInBox(lo, hi, list, 128);
+        float bestDist = homeRadius * homeRadius;
+        for (int i = 0; list[i]; i++) {
+            int score = isEnemy(list[i]);
+            if (score) {
+                GameObject *o = list[i];
+                float dist = distSq(&pos, &o->pos);
+                if (dist < bestDist)
+                    score++;
+                if (hurtBy.first && o == (GameObject *)hurtBy.first->object)
+                    score++;
+                if (enemies.first && o == (GameObject *)enemies.first->object)
+                    score++;
+                int better = 0;
+                if (bestScore < score || (score == bestScore && dist < bestDist))
+                    better = 1;
+                if (better) {
+                    target = list[i];
+                    bestDist = dist;
+                    bestScore = score;
+                }
+            }
+        }
+    }
+    if (!target || (enemies.first && enemies.first->object != target)) {
+        listDestroy(&enemies);
+        enemies.first = 0;
+    }
+    if (target && !enemies.first)
+        listOnewayLink(&enemies, &target->list00, target);
+}

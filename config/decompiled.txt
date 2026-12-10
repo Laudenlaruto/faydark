@@ -156,7 +156,7 @@ msg_load__9SavepointPc                  src/main/container.cpp
 msg_draw__9Container                    src/main/container.cpp
 msg_draw__5Lever                        src/main/container.cpp
 fxUpdateDust__Fiiiiiiii                src/main/gutchunk.cpp
-msg_load__5ChestPc                      src/main/container.cpp
+msg_load__5ChestPc                      src/main/chest.cpp
 msg_draw__5Chest                        src/main/container.cpp
 msg_draw__6Sparks                       src/main/container.cpp
 msg_draw__8RollDoor                     src/main/container.cpp
@@ -4298,7 +4298,7 @@ msg_collision__9ContainerP10GameObject          src/main/container.cpp
 __10UnholyAuraG6Point3P10GameObjectfP10_vagHeader  src/main/container.cpp
 __9FireTrailG6Point3T1iP10GameObjectf           src/main/container.cpp
 __9ContainerG6Point3sPcN43iiiPPc                src/main/container.cpp
-__5ChestG6Point3sPPci                           src/main/container.cpp
+__5ChestG6Point3sPPci                           src/main/chest.cpp
 thread_terminate                              src/lib/sce/libinsck.c
 msg_load__9AutoChestPc                          src/main/autoprop.cpp
 Debug__10VIMatrix33                             src/engine/vimatrix33.cpp
@@ -4759,3 +4759,4 @@ getIcon__22SkillRangerCriticalHit   src/main/skillgeticon.cpp
 getIcon__15SkillShieldBash   src/main/skillgeticon.cpp
 __dl__10GameObjectPv                         src/main/gameobjectnewdelete.cpp
 energyCostRamp4__5Skillii                    src/main/skillenergycostramp4.cpp
+updateEnemy__8Innoruuk                       src/main/innoruuk.cpp

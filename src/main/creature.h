@@ -382,7 +382,8 @@ public:
 };
 class Innoruuk : public Creature {
 public:
-    int f3C0;                   // 0x3C0: while set, its second model is drawn on it
+    void updateEnemy();
+    int f3C0;                  // 0x3C0: while set, its second model is drawn on it
     char pad3C4[0x3D8 - 0x3C4];
     int f3D8;                   // 0x3D8: the boss meter follows it while this is zero
     char pad3DC[0x490 - 0x3DC];
