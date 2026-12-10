@@ -11,6 +11,7 @@ Newest first. One entry per working session / scheduled run.
 - OniBall::msg_collision (src/main/onimballcollision.cpp) matches: local padded classes, flag tests as nested ifs (0x20000 then 0x40). Listed.
 - DoorSecret::msg_run (src/main/doorsecretrun.cpp) matches: local class derived from a padded GameObject, f4C short + pad, f52 signed
   short, `f52 = (int)(evalHermite(...) * 400.0f)`. Listed in decompiled.txt.
+- unModifyRamSlotForNetSave drafted (src/main/unmodifyramslot.cpp, NONMATCHING 64/93): inlines MC_GetRamPlayerPtr(0), MC_SetRamNmPlayers and byte copies; unaligned Point3 copy via packed struct.
 - NONMATCHING drafts only: Vehicle::msg_getPokeName 49/51, getClosestSeat 54/56, getParticleVelocity 25/75, loadPlayerInfo 59/76,
   Savepoint::msg_getPokeName 82/89. Notes only for Vehicle::backupJustForces and patchSortedListWithLocalTime.
 ## 2026-12-10 (unattended run, continued): SkillDiseaseTrail::initRamps drafted, no new matches
