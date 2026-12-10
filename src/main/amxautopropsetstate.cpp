@@ -554,3 +554,71 @@ int amxShowMonster(__amx *amx, int *params)
     return 0;
 }
 #endif
+
+struct Vec3i {
+    int a, b, c;
+};
+
+#ifdef NONMATCHING  // 40/43 aligned: retail reloads the next entry after the loop test (upstream uses volatile)
+// Stops every object found under a name following a path: clears the path-follow bit and copies its position to its target.
+int amxStopFollowingPath(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        unsigned list[0x200];
+    } l;
+    unsigned *list;
+    unsigned *p;
+    char *obj;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    list = l.list;
+    objectFindObject(l.buf, (GameObject **)list, 0x200);
+    if (*list != 0) {
+        p = list;
+        do {
+            obj = (char *)*p;
+            p++;
+            if (*(unsigned *)(obj + 0xC) & 0x20) {
+                *(unsigned long long *)(obj + 0xA0) &= ~0x8000000;
+                *(Vec3i *)(obj + 0x308) = *(Vec3i *)(obj + 0x10);
+            }
+        } while (*p != 0);
+    }
+    return 0;
+}
+
+// Makes every object found under a name friendly.
+int amxFriendly(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        unsigned list[0x200];
+    } l;
+    unsigned *list;
+    unsigned *p;
+    char *obj;
+    unsigned f;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    list = l.list;
+    objectFindObject(l.buf, (GameObject **)list, 0x200);
+    if (*list != 0) {
+        p = list;
+        do {
+            obj = (char *)*p;
+            p++;
+            f = *(unsigned *)(obj + 0xC);
+            if (f & 0x20) {
+                *(unsigned long long *)(obj + 0xA0) |= 0x4000000;
+                *(unsigned *)(obj + 0xC) = f | 0x1000000;
+            }
+        } while (*p != 0);
+    }
+    return 0;
+}
+#endif
