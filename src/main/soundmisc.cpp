@@ -74,6 +74,43 @@ void soundPrintChannelInfo(void)
     }
 }
 
+#ifdef NONMATCHING
+// First draft, 21/44 aligned, 0x98 bytes against 0xb0: retail addresses the sequence through four separate pointers (the
+// slot, +0x10 twice and +0x3C) and the stores are ordered by them; the structs that give that addressing are not found.
+struct SeqSlot {                // 0x4C bytes
+    char pad00[0x10];
+    float f10;
+    int f14;
+    float f18;
+    int f1C;
+    char pad20[4];
+    unsigned short flags;       // 0x24
+    char pad26[0x16];
+    char persistent;            // 0x3C
+    char pad3D[0x0F];
+};
+
+extern SeqSlot sequence[];
+
+// Keeps a sound from being cleared: a sequence (id with 0x8000) is reset to full volume and flagged, a plain channel is flagged.
+void soundMakePersistant(int id)
+{
+    if (id == -1)
+        return;
+    if (id & 0x8000) {
+        SeqSlot *s = &sequence[id & 0xFF];
+        s->persistent = 1;
+        s->f10 = 1.0f;
+        s->f18 = 1.0f;
+        s->f14 = 0;
+        s->flags = (s->flags | 1) & 0xFFFB;
+        s->f1C = 0;
+    } else if (id >= 0) {
+        channelInfo[id].flags |= 1;
+    }
+}
+#endif
+
 // Silences both cores' main volumes (left and right) on the sound chip.
 void soundQuiet(void)
 {
