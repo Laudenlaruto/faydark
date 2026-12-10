@@ -76,3 +76,45 @@ int displaySOELogo()
     }
     return 0;
 }
+
+struct Menu;
+struct Font;
+extern Menu languageMenu;
+extern Font *defaultFont;
+extern char D_0047ADE0[];
+extern char D_0047ADF0[];
+extern char D_0047AE00[];
+extern char D_00486770[];
+extern char language;
+void menuDraw(int x, int y, Menu *menu, unsigned color, unsigned selColor, Font *font, _texture *tex, int sel);
+int menuRun(Menu *menu, struct pad *p, int *sel);
+
+// Draws the language menu and runs it; true once a language is picked with the confirm button on the first two pads.
+int runLanguageMenu()
+{
+    unsigned n;
+    textureDrawColor((_texture *)lumpFindResource(D_0047ADE0, D_0047ADF0), 0, 0, 0, 0x80808080);
+    menuDraw(0x140, 0x162, &languageMenu, 0x80464646, 0x80408080, defaultFont, (_texture *)lumpFindResource(D_00486770, D_0047AE00), 0);
+    n = menuRun(&languageMenu, 0, 0);
+    if ((pad[0].pressed | pad[1].pressed) & 0x40) {
+        switch (n) {
+        case 0:
+            language = 0;
+            break;
+        case 1:
+            language = 3;
+            break;
+        case 2:
+            language = 4;
+            break;
+        case 3:
+            language = 1;
+            break;
+        case 4:
+            language = 2;
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
