@@ -4663,3 +4663,4 @@ __as__8VIStringRC8VIString   src/engine/vistringassign.cpp
 __pl__8VIStringRC8VIString   src/engine/vistringplus.cpp
 __pl__8VIStringPCc   src/engine/vistringplus.cpp
 __pl__8VIStringc   src/engine/vistringplus.cpp
+msg_run__10DoorSecret   src/main/doorsecretrun.cpp

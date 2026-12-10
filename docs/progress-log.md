@@ -2,12 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-12-10 (unattended run, later): SpellMinorHealing ctor and four VIString functions matched
+## 2026-12-10 (unattended run, later): SpellMinorHealing ctor, four VIString functions and DoorSecret::msg_run matched
 - SpellMinorHealing::SpellMinorHealing (src/main/spellminorhealingctor.cpp) matches (permuter found the temporary for the first product).
 - VIString::operator= (src/engine/vistringassign.cpp) and the three operator+ overloads (src/engine/vistringplus.cpp) match: the
   header does not declare them, so each file has a local VIString with inline copy ctor/Concat; operator= returns `VIString(*this)`.
 - VIString::str16to8 drafted in vistring.cpp (17/53, NONMATCHING): retail inlines char16to8 and reaches its static through lui/addiu.
 
+- DoorSecret::msg_run (src/main/doorsecretrun.cpp) matches: local class derived from a padded GameObject, f4C short + pad, f52 signed
+  short, `f52 = (int)(evalHermite(...) * 400.0f)`. Listed in decompiled.txt.
+- NONMATCHING drafts only: Vehicle::msg_getPokeName 49/51, getClosestSeat 54/56, getParticleVelocity 25/75, loadPlayerInfo 59/76,
+  Savepoint::msg_getPokeName 82/89. Notes only for Vehicle::backupJustForces and patchSortedListWithLocalTime.
 ## 2026-12-10 (unattended run, continued): SkillDiseaseTrail::initRamps drafted, no new matches
 - SkillDiseaseTrail::initRamps (src/main/skilldiseasetrail.cpp, NONMATCHING, 10/13 aligned, same size): registers and literal
   match; only the order of the six stores differs from retail (f18, f28, f24, f10, f1A, f0E), and source reordering just moves them.
