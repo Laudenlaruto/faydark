@@ -13,6 +13,7 @@ Newest first. One entry per working session / scheduled run.
   short, `f52 = (int)(evalHermite(...) * 400.0f)`. Listed in decompiled.txt.
 - unModifyRamSlotForNetSave drafted (src/main/unmodifyramslot.cpp, NONMATCHING 64/93): inlines MC_GetRamPlayerPtr(0), MC_SetRamNmPlayers and byte copies; unaligned Point3 copy via packed struct.
 - Vehicle::refreshSettings (src/main/vehiclerefresh.cpp) matches (permuter found the zy/invA temporaries); the virtual call is a manual vtable entry (delta, fn). Listed.
+- Vehicle::scalePatchLimit (src/main/vehiclepatchlimit.cpp) matches: normalise with 1/sqrtf, double dot product with soft-double abs, base/rest loaded first, axis through a Point3 pointer. Listed.
 - NONMATCHING drafts only: Vehicle::msg_getPokeName 49/51, getClosestSeat 54/56, getParticleVelocity 25/75, loadPlayerInfo 59/76,
   Savepoint::msg_getPokeName 82/89. Notes only for Vehicle::backupJustForces and patchSortedListWithLocalTime.
 ## 2026-12-10 (unattended run, continued): SkillDiseaseTrail::initRamps drafted, no new matches

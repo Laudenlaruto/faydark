@@ -4666,3 +4666,4 @@ __pl__8VIStringc   src/engine/vistringplus.cpp
 msg_run__10DoorSecret   src/main/doorsecretrun.cpp
 msg_collision__7OniBallP10GameObject   src/main/onimballcollision.cpp
 refreshSettings__7Vehicle   src/main/vehiclerefresh.cpp
+scalePatchLimit__7VehicleiP6Point3   src/main/vehiclepatchlimit.cpp
