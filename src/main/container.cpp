@@ -1500,6 +1500,42 @@ void LostSoul::msg_run()
 }
 #endif
 
+#ifdef NONMATCHING
+// match.py: aligned 66/93 (size 0x17c vs 0x180). Left: retail walks the attribute slots with two induction pointers (type at
+// +0, the three stores at +2..+6 through a second one) and the flag test `!!(flags & 0x40)` / `other` register (t3 vs t2).
+// Burns whoever walks through it (every twelfth frame), except its owner and, when the owner is a player, other players.
+void FireTrail::msg_collision(GameObject *other)
+{
+    if (!other)
+        return;
+    if (f60.first) {
+        GameObject *owner = (GameObject *)f60.first->object;
+        if (owner == other)
+            return;
+        if ((owner->flags & 0x40) && (other->flags & 0x40))
+            return;
+    }
+    if (frameNm % 12 != 0)
+        return;
+    int byPlayer = 0;
+    if (f60.first)
+        byPlayer = !!(((GameObject *)f60.first->object)->flags & 0x40);
+    item::description desc;
+    int kind = byPlayer ? 1 : 3;
+    int n = 0;
+    for (item::attribute *a = desc.attributes; n < 4; n++, a++) {
+        if (a->type == -1 || a->type == 0x15) {
+            a->type = 0x15;
+            a->v2 = 0;
+            a->v1 = kind;
+            a->value = kind;
+            break;
+        }
+    }
+    gameAttackResolver(other, f60.first ? (GameObject *)f60.first->object : 0, 0.0f, 0.0f, 100000, 0, 0, 0x100C040, &desc, false);
+}
+#endif
+
 extern ParticleDef fireTrailParticle, trackfireTrailParticle;
 extern const float D_0048157C, D_00481580;
 

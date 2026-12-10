@@ -371,6 +371,7 @@ public:
     FireTrail(Point3 pos, Point3 dir, int f5C, GameObject *owner, float seconds);
     GameObject *clone();
 #ifdef NONMATCHING
+    void msg_collision(GameObject *other);
     void msg_run();
 #endif
 };
