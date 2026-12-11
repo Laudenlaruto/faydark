@@ -197,7 +197,7 @@ segments:
       - [0x03B6F8, cpp, decomp/stubs9_081]  # decompiled, see config/decompiled.txt
       - [0x03B728, cpp, decomp/stubs16_082]  # decompiled, see config/decompiled.txt
       - [0x03B760, cpp, decomp/amxautopropsetstate_083]  # decompiled, see config/decompiled.txt
-      - [0x03B788, asm, main/amxCheckIfAnyMonstersRemain]  # 5 funcs
+      - [0x03B7B8, asm, main/amxDeleteMonster]  # 4 funcs
       - [0x03BA30, cpp, decomp/amxautopropsetstate_084]  # decompiled, see config/decompiled.txt
       - [0x03BAA8, cpp, decomp/stubs16_085]  # decompiled, see config/decompiled.txt
       - [0x03BAE0, cpp, decomp/amxautopropsetstate_086]  # decompiled, see config/decompiled.txt

@@ -275,6 +275,7 @@ int queryInventoryItem(char *name, int player);
 void givePlayerExperience(int player, int amount);
 
 // Clears noMonsters when a live creature is seen.
+void objectIterateGrid(void (*f)(GameObject *));
 void checkForMonsters(GameObject *obj)
 {
     unsigned int f = obj->flags;
@@ -283,6 +284,14 @@ void checkForMonsters(GameObject *obj)
     if ((f & 0x28) == 0x20) {
         noMonsters = 0;
     }
+}
+
+// 1 when no live creature is left in the world.
+int amxCheckIfAnyMonstersRemain(__amx *amx, int *params)
+{
+    noMonsters = 1;
+    objectIterateGrid(checkForMonsters);
+    return noMonsters == 0;
 }
 
 // How many of a named item the players hold between them.
