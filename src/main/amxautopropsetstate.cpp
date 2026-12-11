@@ -460,6 +460,61 @@ int amxGetPlayerVPosition(__amx *amx, int *params)
     return (int)(best * 128.0f);
 }
 
+struct _cutscene;
+void cutStartScene(_cutscene *c, char *name);
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+extern char levelName[];
+extern const char D_00483A08[]; // "%s.lmp"
+extern const char D_00483A20[]; // "%s.cut"
+
+// Starts the cutscene named by the script, from the current level's lump.
+int amxCutscene(__amx *amx, int *params)
+{
+    struct {
+        char name[0xA0];
+        int *addr;
+        int pad[3];
+        char lump[0x50];
+        char cut[0x50];
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.name, l.addr);
+    sprintf(l.lump, D_00483A08, levelName + 0x51);
+    sprintf(l.cut, D_00483A20, l.name);
+    cutStartScene((_cutscene *)lumpFindResource(l.lump, l.cut), l.cut);
+    return 0;
+}
+
+#ifdef NONMATCHING  // 32/35 aligned: retail reloads the next entry after the loop test (upstream uses volatile)
+// Makes every object found under a name follow its path (sets the path-follow bit).
+int amxFollowPath(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        unsigned list[0x200];
+    } l;
+    unsigned *list;
+    unsigned *p;
+    char *obj;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    list = l.list;
+    objectFindObject(l.buf, (GameObject **)list, 0x200);
+    if (*list != 0) {
+        p = list;
+        do {
+            obj = (char *)*p;
+            p++;
+            if (*(unsigned *)(obj + 0xC) & 0x20)
+                *(unsigned long long *)(obj + 0xA0) |= 0x8000000;
+        } while (*p != 0);
+    }
+    return 0;
+}
+#endif
+
 void playerPlaySound(int who, int sound);
 
 // Plays the item pickup sound for the active player (or the other one when they are down).
