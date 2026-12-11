@@ -653,7 +653,6 @@ extern char scriptInPostAction;
 void gameNetKick(int keep);
 void doNewWorld(char *name);
 
-#ifdef NONMATCHING  // 49/55 aligned: the inlined zone check keeps its result in v0 where retail uses v1
 // Starts the world named by the script unless the zone-prevent timer is running (always allowed from a post action).
 int amxNewWorld(__amx *amx, int *params)
 {
@@ -663,19 +662,39 @@ int amxNewWorld(__amx *amx, int *params)
     } l;
     amx_GetAddr(amx, params[1], &l.addr);
     amx_GetString(l.name, l.addr);
-    if (scriptInPostAction || !zonePreventBody()) {
-        gameNetKick(0);
-        doNewWorld(l.name);
+    if (!scriptInPostAction) {
+        if (zonePreventBody())
+            return 0;
     }
+    gameNetKick(0);
+    doNewWorld(l.name);
     return 0;
 }
-#endif
 
 struct VSlot {              // a virtual table entry: this adjustment, then the function
     short adj;
     short pad;
     void (*fn)(void *self, int arg);
 };
+
+// Like amxNewWorld, but loads the named world with no orientation (marker byte -1).
+int amxSimpleNewWorld(__amx *amx, int *params)
+{
+    struct {
+        char name[0xA0];
+        int *addr;
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.name, l.addr);
+    if (!scriptInPostAction) {
+        if (zonePreventBody())
+            return 0;
+    }
+    gameNetKick(0);
+    levelName[0x50] = -1;
+    strcpy(levelName, l.name);
+    return 0;
+}
 
 #ifdef NONMATCHING  // 20/44 aligned: retail walks the list by byte index (s2 + s1) with p kept in a saved register; we get a pointer walk
 // Calls the trigger virtual (slot 3 of the table at 0x48) of every object found under a name.

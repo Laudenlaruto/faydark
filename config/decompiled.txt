@@ -4803,3 +4803,5 @@ amxStartDialog__FP5__amxPi                        src/main/amxautopropsetstate.c
 checkZonePrevent__Fv                              src/main/amxautopropsetstate.cpp
 doNewWorld__FPc                                   src/main/amxautopropsetstate.cpp
 amxClosestPlayerDist__FP5__amxPi                  src/main/amxautopropsetstate.cpp
+amxSimpleNewWorld__FP5__amxPi                     src/main/amxautopropsetstate.cpp
+amxNewWorld__FP5__amxPi                           src/main/amxautopropsetstate.cpp
