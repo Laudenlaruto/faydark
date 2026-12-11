@@ -88,6 +88,36 @@ void allDone(int cancelled)
     }
 }
 
+extern Point3 hvecs[];
+extern Point3 hpos[];
+extern Point3 v1, v2, p1, p2;
+extern short pitch1, pitch2;
+
+#ifdef NONMATCHING
+// 34/80 aligned, same size: the four Point3 copies and the scalings are retail's; registers (retail loads hvecs into a3, hpos
+// into t1) and the order of the final stores differ. Moving the pitch/src/dst stores first gained 6 instructions.
+// Sets up the camera path between the two slots: the position and the direction of each, scaled.
+void initPosition(int from, int to)
+{
+    v1 = hvecs[from];
+    v2 = hvecs[to];
+    p1 = hpos[from];
+    p2 = hpos[to];
+    pitch2 = 0x714;
+    src = from;
+    dst = to;
+    pitch1 = 0x714;
+    v1.x *= 15.0f;
+    v1.y *= 15.0f;
+    v1.z *= 15.0f;
+    v2.x *= 15.0f;
+    v2.y *= 15.0f;
+    v2.z *= 15.0f;
+    p1.z += 61.0f;
+    p2.z += 61.0f;
+}
+#endif
+
 #ifdef NONMATCHING
 // 20/67 aligned, 0xc0 vs retail 0x10c: retail keeps the byte offsets of playerSelectInfo (i*41 + 0x20/0x21/0x25) in separate
 // registers (s0, s1, s3, s4), builds the -1 with `xor` + `movz` and saves s0-s6; struct and flat-char forms both give the lean loop.
