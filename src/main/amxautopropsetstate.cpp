@@ -90,6 +90,7 @@ class GameObject {
 public:
     char pad000[0xC];
     unsigned int flags;         // 0x0C: 0x20 marks a creature
+    char *findTagString(char *key, int index);
 };
 int objectFindObject(char *name, GameObject **out, int mask);
 void *blockAlloc(int size);
@@ -644,6 +645,43 @@ void *lumpLoad(char *name);
 LumpEntry *lumpFind(void *lump, char *name);
 void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2);
 extern const char D_00483A00[]; // "%s.dbin"
+
+struct AnimationState;
+void animInitState(AnimationState *a);
+void animAdd(AnimationState *a, AnimationHeader *h, int mode);
+void animSetToEnd(AnimationState *a);
+void animResetFramestates(AnimationState *a);
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+extern const char D_00483A10[]; // "lump"
+extern const float D_0047FC98;  // 0.3f
+
+#ifdef NONMATCHING  // 70/72 aligned: the transition call's delay slot holds move a1,v0 in retail where we fill it with the float load
+// Starts the animation named by the script on a prop: replaces its state outright when the mode is -1, else blends to it.
+int amxStartPropAnim(__amx *amx, int *params)
+{
+    struct {
+        char name[0xA0];
+        char obj[0xA0];
+        int *addr;
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.obj, l.addr);
+    GameObject *o = (GameObject *)objectFindObject(l.obj);
+    amx_GetAddr(amx, params[2], &l.addr);
+    amx_GetString(l.name, l.addr);
+    if (params[3] == -1) {
+        AnimationState *st = (AnimationState *)((char *)o + 0x54);
+        animInitState(st);
+        animAdd(st, (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name), 6);
+        animSetToEnd(st);
+        animResetFramestates(st);
+    } else {
+        AnimationHeader *h = (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name);
+        animAddTransitionTo((AnimationState *)((char *)o + 0x54), h, D_0047FC98, params[3]);
+    }
+    return 0;
+}
+#endif
 
 // Starts the dialog named by the script, loading its packet from the current level's lump.
 int amxStartDialog(__amx *amx, int *params)
