@@ -243,8 +243,10 @@ struct PlayerVitals {
     float maxHealth;            // 0x10
 };
 struct PlayerSlot {
-    char pad0000[0xA0];
-    PlayerVitals vitals;        // 0xA0
+    char pad0000[0x24];
+    char savedLevel[0x20];      // 0x24: the level the character was saved in
+    char pad0044[0xA0 - 0x44];
+    PlayerVitals vitals;       // 0xA0
     char pad00B4[0xE0 - 0xB4];
     struct {
         int pad0;
@@ -383,7 +385,55 @@ int amxHornOmen(__amx *amx, int *params)
     return 0;
 }
 
-struct ScriptArgs {           // the running script object, as far as its argument list goes
+// How many of the objects with the given name are still alive (not both 0x20 and 0x08 set).
+// NONMATCHING: 18/37; retail frame is 0x2C0 (ours 0x2D0) and its loop uses movn with an s0+a2 indexed pointer.
+#ifdef NONMATCHING
+int amxCountLiveObjects(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        char pad[0xC];
+        GameObject *list[0x80];
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    GameObject **p = l.list;
+    objectFindObject(l.buf, p, 0x80);
+    int count = 0;
+    for (int i = 0; p[i]; i++) {
+        if (((int)p[i]->flags & 0x28) != 0x28)
+            count++;
+    }
+    return count;
+}
+#endif
+
+extern "C" char *strcpy(char *dst, const char *src);
+
+// Forgets where every player's recall spell would take them.
+int amxClearRecall(__amx *amx, int *params)
+{
+    for (int i = 0; i < nmPlayers; i++)
+        strcpy(player[i].savedLevel, "None");
+    return 0;
+}
+
+// Player 1 stays the active player while they live; otherwise the second one takes over in a two-player game.
+int amxSetBestActivePlayer(__amx *amx, int *params)
+{
+    if (!player[0].flags || (player[0].flags->d & 8)) {
+        if (nmPlayers == 2)
+            activePlayer = 1;
+        else
+            activePlayer = 0;
+    } else {
+        activePlayer = 0;
+    }
+    return activePlayer;
+}
+
+struct ScriptArgs {         // the running script object, as far as its argument list goes
     char pad000[0x2C];
     char **argv;                // 0x2C: null-terminated "name=value" strings
 };

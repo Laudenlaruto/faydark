@@ -4793,3 +4793,5 @@ amxSaveEndConfig__FP5__amxPi                     src/main/amxautopropsetstate.cp
 amxHealPlayer__FP5__amxPi                        src/main/amxautopropsetstate.cpp
 amxNewWorldParameter__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxHornOmen__FP5__amxPi                          src/main/amxautopropsetstate.cpp
+amxClearRecall__FP5__amxPi                        src/main/amxautopropsetstate.cpp
+amxSetBestActivePlayer__FP5__amxPi               src/main/amxautopropsetstate.cpp
