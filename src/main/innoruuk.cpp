@@ -395,3 +395,109 @@ void Innoruuk::updateEnemy()
     if (target && !enemies.first)
         listOnewayLink(&enemies, &target->list00, target);
 }
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap innoruukResourceMap[];
+extern char levelName[];
+extern int frameNm;
+void lightAdd(Light *l);
+void objectAddToSlowRunList(GameObject *o);
+extern "C" int strcmp(const char *, const char *);
+
+// match.py: aligned 263/332 (size 0x52c vs 0x544). Left: retail schedules the Light stores and the constant loads
+// differently (the 1/0 division is hoisted ahead of the pos copy). Fields without a name in the headers go through offsets.
+Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruukResourceMap, 10.0f, tags)
+{
+    char *b = (char *)this;
+    *(int *)(b + 0x3DC) = 0;
+    Light *l = (Light *)(b + 0x3F8);
+    l->castsFloorLight = 0;
+    Point3 p = pos;
+    *(Point3 *)&l->x = p;
+    l->colR = 0x73;
+    l->worldCol[0] = 0x73;
+    l->worldDirW = 0.6999999881f;
+    l->worldDirZ = 1.0f / 0.0f;
+    l->worldCol[1] = 0xF;
+    l->worldCol[3] = -0x20;
+    l->radius = 0.0f;
+    l->worldRadius = 0.0f;
+    l->intensity = 1.0f / 0.0f;
+    l->colG = 0xF;
+    l->colB = 0;
+    l->f10 = -0x20;
+    l->worldCol[2] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    char *c = b + 0x478;
+    short *sp = (short *)(b + 0x4B4);
+    int n = 3;
+    do {
+        n--;
+        *sp = -1;
+        sp -= 4;
+    } while (n >= 0);
+    c[0x21] = -1;
+    c[0x20] = -1;
+    int off = 0x10;
+    int m = 3;
+    do {
+        short *q = (short *)(c + 8 + off);
+        m--;
+        *(short *)(c + off) = 0;
+        off += 2;
+        *q = 0;
+    } while (m >= 0);
+    c29 = 0x32;
+    c28 = 0x32;
+    flags64 |= 0x1030040400LL;
+    turnSpeed = 1.199999928f;
+    radius = 30.0f;
+    createdFrame = frameNm;
+    *(int *)(b + 0x4C0) = -1;
+    f58[0] = 0.3999999762f;
+    f58[4] = 0.349999994f;
+    speedScale = 2.0f;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    f58[3] = 0.3999999762f;
+    f58[2] = 0.3999999762f;
+    f58[1] = 0.349999994f;
+    f3C0 = 1;
+    *(int *)(b + 0x3C4) = 0;
+    *(int *)(b + 0x3C8) = 0;
+    *(int *)(b + 0x3CC) = 0;
+    *(int *)(b + 0x3D0) = 0;
+    *(int *)(b + 0x3D4) = 0;
+    *(int *)(b + 0x3EC) = 0;
+    *(int *)(b + 0x434) = 0;
+    if (findTagInt("invulnerable", 0)) {
+        setParameters(100.0f, 100.0f, 4.0f, 4.199999809f, 3.0f, 1);
+        f3D8 = 1;
+    } else {
+        setParameters(60.0f, 2.399999857f, 4.0f, 4.199999809f, 10.5f, 1);
+        f3D8 = 0;
+    }
+    if (strcmp(levelName + 0x51, "hatecut") == 0)
+        f3C0 = 0;
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[1].anim, 1);
+    setAnimEventFlags(0xA, 0.2999999821f, 1, 0.6999999881f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xB, 1.049999952f, 1, 0.7999999523f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(9, 0.9499999881f, 1, 0.7999999523f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(3, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.09999999404f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 0.09999999404f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 0.09999999404f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x10, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.1999999881f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x11, 0.3999999762f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xC, 0.6999999881f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.2999999821f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    objectAddToSlowRunList(this);
+    finishConstruction();
+}
+#endif
