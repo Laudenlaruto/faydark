@@ -515,6 +515,49 @@ int amxFollowPath(__amx *amx, int *params)
 }
 #endif
 
+extern float D_0047FCB0;
+extern float D_0047FCB4;
+extern float gamePlayerLightAttenuate;
+
+#ifdef NONMATCHING  // 17/36 aligned: retail multiplies target right after the join (upstream makes D_0047FCB0 volatile)
+// Moves the player light attenuation one step towards the target (which depends on the player count); 1 once it gets there.
+int amxDecayPlayerLights(__amx *amx, int *params)
+{
+    float t, target, delta, cur;
+    if (nmPlayersAlive == 2)
+        t = params[2];
+    else
+        t = params[1];
+    target = t * D_0047FCB0;
+    delta = params[3] * D_0047FCB4;
+    cur = gamePlayerLightAttenuate + delta;
+    if ((delta > 0.0f && target <= cur) || (delta < 0.0f && cur <= target)) {
+        gamePlayerLightAttenuate = target;
+        return 1;
+    }
+    gamePlayerLightAttenuate = cur;
+    return 0;
+}
+#endif
+
+int soundMakeSequenceUnpausable(int seq);
+
+// Plays a sequence from a lump (both names come from the script) and makes it keep playing while paused.
+int amxSoundSequence(__amx *amx, int *params)
+{
+    struct {
+        char lump[0xA0];
+        char name[0xA0];
+        int *addr;
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.lump, l.addr);
+    amx_GetAddr(amx, params[2], &l.addr);
+    amx_GetString(l.name, l.addr);
+    soundMakeSequenceUnpausable(soundPlaySequence((AnimationHeader *)lumpFindResource(l.lump, l.name), 0, 1.0f));
+    return 0;
+}
+
 void playerPlaySound(int who, int sound);
 
 // Plays the item pickup sound for the active player (or the other one when they are down).
