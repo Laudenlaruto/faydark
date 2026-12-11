@@ -1,6 +1,9 @@
 // Unit main/Innoruuk.
 #include "innoruuk.h"
 #include "vec.h"
+#ifdef NONMATCHING
+#include "net.h"
+#endif
 
 void modelSetRelightAttachment(Point3 pos);
 void modelDrawAttachment(_modelHeader *model, _texture *tex, int flags, _modelHeader *parent, _drawRecord *rec,
@@ -499,5 +502,160 @@ Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruuk
     setAnimEventFlags(4, 0.2999999821f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     objectAddToSlowRunList(this);
     finishConstruction();
+}
+
+extern char D_0046EBB0[];   // "innoruuk.lmp"
+extern char D_0046EC80[];   // "hitreact1.anm"
+void coreStartSwitchScene(int scene);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+class Camera;
+extern Camera *gameCam;
+void soundStopSound(int id);
+
+static inline AnimationHeader *ires(Innoruuk *c, int i)
+{
+    return (AnimationHeader *)c->resources[i].anim;
+}
+
+// match.py: aligned 421/431 (size equal, 0x6bc). Left: case 8 (the attack pick) schedules its state reads and the
+// two 0.1f loads differently. The states are the jump table's: 0 and 5 stand idle, 1 walks to a new spot, 3 moves, 6 and
+// 17..21 are the attacks, 8 picks one, 10 is the death. Fields without a name go through offsets.
+void Innoruuk::setState(int newState)
+{
+    char *b = (char *)this;
+    int st = newState;
+    if (setStateProcessing(&st))
+        return;
+    switch (st) {
+    case 0:
+        *(int *)(b + 0x100) = stunStart + eRand() % 120;
+        if (f3C0)
+            animAddTransitionTo(&animation, ires(this, 14), 0.09999999404f, 3);
+        else
+            animAddTransitionTo(&animation, ires(this, 15), 0.09999999404f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        *(int *)(b + 0x100) = stunStart + eRand() % 120 + 300;
+        if (f3C0)
+            animAddTransitionTo(&animation, ires(this, 20), 0.2999999821f, 0x803);
+        else
+            animAddTransitionTo(&animation, ires(this, 19), 0.2999999821f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        if (f3C0)
+            animAddTransitionTo(&animation, ires(this, 20), 0.09999999404f, 0x803);
+        else
+            animAddTransitionTo(&animation, ires(this, 19), 0.09999999404f, 0x803);
+        break;
+    case 5:
+        if (f3C0)
+            animAddTransitionTo(&animation, ires(this, 14), 0.09999999404f, 3);
+        else
+            animAddTransitionTo(&animation, ires(this, 15), 0.09999999404f, 3);
+        break;
+    case 6: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 14), t, 3);
+        animAddOneShot(&animation, ires(this, 10), t, t, 0x808);
+        break;
+    }
+    case 21: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 14), t, 3);
+        animAddOneShot(&animation, ires(this, 11), t, t, 0x808);
+        break;
+    }
+    case 17: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 14), t, 3);
+        animAddOneShot(&animation, ires(this, 9), t, t, 0x4008);
+        break;
+    }
+    case 18: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 14), t, 3);
+        animAddOneShot(&animation, ires(this, 17), t, t, 0x808);
+        break;
+    }
+    case 14:
+        animAddTransitionTo(&animation, *(AnimationHeader **)((char *)resources + 0x34 + eRand() % 3 * 8), 0.09999999404f, 3);
+        *(int *)(b + 0x100) = stunStart + 300;
+        break;
+    case 15: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 15), t, 3);
+        animAddOneShot(&animation, ires(this, 16), t, t, 8);
+        break;
+    }
+    case 16: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 14), t, 3);
+        animAddOneShot(&animation, ires(this, 3), t, t, 8);
+        break;
+    }
+    case 19: {
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 14), t, 3);
+        animAddOneShot(&animation, ires(this, 12), t, t, 8);
+        break;
+    }
+    case 20: {
+        soundPlaySequence(ires(this, 27), this, 1.0f);
+        float t = 0.09999999404f;
+        animAddTransitionTo(&animation, ires(this, 15), t, 3);
+        animAddOneShot(&animation, ires(this, 12), t, t, 8);
+        break;
+    }
+    case 8:
+        *(int *)(b + 0x3CC) = 0;
+        *(int *)(b + 0x3D0) = 0;
+        *(int *)(b + 0x3C8) = 0;
+        if (eRand() % 100 < 31 && f3C0) {
+            if (state == 0x13) {
+                if (eRand() % 100 < 50) {
+                    animAddOneShot(&animation, ires(this, 5), 0.09999999404f, 0.09999999404f, 0x10);
+                    *(int *)(b + 0x3C4) = 1;
+                    break;
+                }
+            }
+            if (state == 0x14) {
+                st = state;
+            } else if (f3C0 && eRand() % 100 < 20) {
+                animAddOneShot(&animation, ires(this, 5), 0.09999999404f, 0.09999999404f, 0x10);
+                *(int *)(b + 0x3C4) = 1;
+                *(int *)(b + 0x3E4) = stunStart + 0xE10;
+            } else {
+                animAddOneShot(&animation, ires(this, 13), 0.09999999404f, 0.09999999404f, 0x10);
+            }
+        } else {
+            st = state;
+        }
+        break;
+    case 10: {
+        float one = 1.0f;
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EC80), this, one);
+        coreStartSwitchScene(10);
+        gameCam->Push();
+        gameCam->SetMode(2);
+        flags64 |= 0x10000000LL;
+        *(int *)(b + 0x3E8) = stunStart;
+        *(int *)(b + 0x3CC) = 0;
+        *(int *)(b + 0x3D0) = 0;
+        *(int *)(b + 0x3C8) = 0;
+        dropTreasure(pos, heading, 36.0f, one, 10.0f, one, 6.0f, one, 0);
+        animAddTransitionTo(&animation, ires(this, 4), 0.2999999821f, 7);
+        vfnC0();
+        break;
+    }
+    }
+    if (state == 0xF && st != 0xF) {
+        soundStopSound(*(int *)(b + 0x4C0));
+        *(int *)(b + 0x4C0) = -1;
+    }
+    state = st;
 }
 #endif
