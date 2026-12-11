@@ -558,6 +558,9 @@ public:
     IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n);
     GameObject *clone();
     void msg_draw();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class GroundPoundEffect : public GameObject {

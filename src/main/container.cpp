@@ -1238,6 +1238,60 @@ IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHe
 }
 #endif
 
+#ifdef NONMATCHING
+extern char D_00470920[];   // "hit_iceball%d.anm"
+extern const float D_004815C0;
+extern ParticleDef iceBallParticle1;
+void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
+                        int flags);
+
+// NONMATCHING: 148/290 aligned, size 0x3a8 vs 0x488. Retail keeps `speed` in $f24 for the whole function, emits the
+// radial-damage call sites in the opposite order (pos copied from s3 first) and has the particle loop's sampling code
+// twice (peeled first iteration); the source form of that duplication is unknown.
+// Flies on f58 a frame at a time, trailing three frost particles. When it lands or hits something it bursts: an effect,
+// a light, the hit sound, and radial damage around it (credited to its owner); it deletes itself at f54.
+void IceBall::msg_run()
+{
+    float speed = D_004815C0;
+    int r = move(f58);
+    if (r) {
+        addEffect(10, pos);
+        f54 = 0;
+        void *mem = blockAlloc(sizeof(LightEffect));
+        if (mem)
+            new (mem) LightEffect(pos, 200.0f, 200.0f, 255.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 180.0f, 120.0f, 1.0f, 1.0f);
+        char name[32];
+        sprintf(name, D_00470920, (eRand() & 3) + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+        GameObject *owner = 0;
+        if (f4C.first)
+            owner = (GameObject *)f4C.first->object;
+        if (owner && (owner->flags & 0x40))
+            objectRadialDamage(this, pos, fA8, 40.0f, 80.0f, 0x40500, 0x40, 0);
+        else
+            objectRadialDamage(this, pos, fA8, 40.0f, 80.0f, 0x40500, 0x40, 0);
+    }
+    soundPan2D(fA4, &pos, 1.0f);
+    int i = 0;
+    do {
+        Point3 v;
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        v.x *= speed;
+        v.y *= speed;
+        v.z *= speed;
+        P_AddParticle(&iceBallParticle1, &pos, &v, 0.0f);
+    } while (++i < 3);
+    *(Point3 *)&light.x = pos;
+    lightUpdatePosition(&light);
+    if (frameNm >= f54)
+        delete this;
+}
+#endif
+
 // A container made from code, with its own lump and resource names; bit 4 of `contents` makes it ready to be poked.
 Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, char *name2, char *name3, int rad, int ht,
                      int contents, char **tags) : GameObject(pos, 0, tags)
