@@ -4795,3 +4795,5 @@ amxNewWorldParameter__FP5__amxPi                 src/main/amxautopropsetstate.cp
 amxHornOmen__FP5__amxPi                          src/main/amxautopropsetstate.cpp
 amxClearRecall__FP5__amxPi                        src/main/amxautopropsetstate.cpp
 amxSetBestActivePlayer__FP5__amxPi               src/main/amxautopropsetstate.cpp
+amxPlayGotItemSound__FP5__amxPi                  src/main/amxautopropsetstate.cpp
+amxGetPlayerVPosition__FP5__amxPi                 src/main/amxautopropsetstate.cpp

@@ -433,6 +433,49 @@ int amxSetBestActivePlayer(__amx *amx, int *params)
     return activePlayer;
 }
 
+struct VPosSub {
+    char pad000[0x34C];
+    float v34C;
+    char pad350[0x90C - 0x350];
+    float v90C;
+};
+struct VPosObj {
+    char pad000[0xC];
+    unsigned flags;
+    char pad010[0x530 - 0x10];
+    VPosSub *sub;
+};
+
+// The vertical position (scaled by 128) of the first living player whose body reports one above zero.
+int amxGetPlayerVPosition(__amx *amx, int *params)
+{
+    float best = 0.0f;
+    for (int i = 0; i < nmPlayers; i++) {
+        VPosObj *p = (VPosObj *)player[i].flags;
+        if (p && !(p->flags & 8) && p->sub) {
+            if (best < p->sub->v90C)
+                best = p->sub->v34C;
+        }
+    }
+    return (int)(best * 128.0f);
+}
+
+void playerPlaySound(int who, int sound);
+
+// Plays the item pickup sound for the active player (or the other one when they are down).
+int amxPlayGotItemSound(__amx *amx, int *params)
+{
+    int who = activePlayer;
+    if (who < 0)
+        activePlayer = 0;
+    else if (who >= 2)
+        activePlayer = 1;
+    if (nmPlayers >= 2 && player[who].vitals.health <= 0)
+        who = (activePlayer ^ 1) != 0;
+    playerPlaySound(who, 9);
+    return 0;
+}
+
 struct ScriptArgs {         // the running script object, as far as its argument list goes
     char pad000[0x2C];
     char **argv;                // 0x2C: null-terminated "name=value" strings
