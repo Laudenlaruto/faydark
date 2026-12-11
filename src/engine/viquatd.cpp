@@ -44,6 +44,17 @@ void VIQuatD::Mul(const VIQuatD &a, const VIQuatD &b)
     w = b.w * a.w - b.x * a.x - b.y * a.y - b.z * a.z;
 }
 
+// The Hamilton product this * q, the same arithmetic as Mul (soft-float calls keep a `nop` delay slot in retail).
+VIQuatD VIQuatD::operator*(const VIQuatD &q) const
+{
+    VIQuatD r;
+    r.x = q.y * z - q.z * y + q.w * x + q.x * w;
+    r.y = q.z * x - q.x * z + q.w * y + q.y * w;
+    r.z = q.x * y - q.y * x + q.w * z + q.z * w;
+    r.w = q.w * w - q.x * x - q.y * y - q.z * z;
+    return r;
+}
+
 // Drafts: the operations and their order are retail's (Conjugate 25/31 aligned, RotateX 23/27), but retail leaves a `nop`
 // in the delay slot of every call (dpsub, sin, cos) where this compiler fills it with the argument load (`ld a1`,
 // `move a0`): 2-3 instructions shorter. Same with -fno-delayed-branch, -fno-builtin and the 2.9-991111 compiler.

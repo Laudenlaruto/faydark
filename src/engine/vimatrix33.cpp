@@ -184,6 +184,10 @@ VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m)
                    v.x * m.row[0].z + v.y * m.row[1].z + v.z * m.row[2].z);
 }
 
+#endif
+
+#ifdef NONMATCHING
+// Same shape as the VIVect3 one (retail loads the row pointers up front and keeps a dead 16-byte frame); 9/32 aligned.
 VIVect3 operator*(const VIVect2 &v, const VIMatrix33 &m)
 {
     return VIVect3(v.x * m.row[0].x + v.y * m.row[1].x + m.row[2].x,

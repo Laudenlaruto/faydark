@@ -345,6 +345,7 @@ public:
     double x, y, z, w;
     void Conjugate(const VIQuatD &q);
     void Mul(const VIQuatD &a, const VIQuatD &b);
+    VIQuatD operator*(const VIQuatD &q) const;
     void UnitRotate(const VIVect3D &v, VIVect3D &out) const;
     void ConvertTo(VIVect3D &v) const;
     void InvertUnit(const VIQuatD &q);
