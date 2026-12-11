@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-12-11 (unattended run, main/Container): four NONMATCHING drafts, no new matches
+## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
   ctor inlines; retail loads 300.0f before D_00481588, we load them the other way round; 5 min of permuter found nothing).
 - IceBall::msg_run 148/290 and Chest::msg_run 139/307 (container.cpp): retail's random-vector loops keep &v in a register
@@ -15,7 +15,7 @@ Newest first. One entry per working session / scheduled run.
 - FallPlatform::msg_run 254/364 (states 2-4 close, state 0's typeid loops not).
 - UnholyAura::msg_run 177/399 (retail spills the owner and &owner->pos to the stack, so every register after that differs;
   the constants and structure follow the asm) and Sparks::msg_run 137/429 (retail resamples the fire-smoke vectors twice).
-- Not started: Root::msg_run (rsqrt, static ResourceMaps, shadow points), Chest::msg_poke.
+- Chest::msg_poke 261/470 (retail keeps three separate description slots, 0x200 of stack; hoisting them made it worse) and Root::msg_run 113/318 (head near: retail keeps 20.0f/0.0f in $f22/$f23 throughout; static ResourceMap guards differ).
 
 ## 2026-12-11 (unattended run, engine soft-double units): VIMatrix44D 8 matches, VIQuatD drafts
 - Matched (src/engine/vimatrix44d.cpp, listed): VIMatrix44D ctor, dtor, Identity, Debug, Transpose x2, SwapRows, Store.

@@ -2157,3 +2157,91 @@ void Chest::msg_poke(int who)
     f4C = 0;
 }
 #endif
+
+extern const float D_00481610;
+extern const float D_00481614;
+extern const float D_00481618;
+extern const float D_0048161C;
+extern const float D_00481620;
+extern const float D_00481624;
+extern char D_00470C60[];
+extern char D_00470C70[];
+extern ParticleDef rootParticle;
+void P_ExtendTrail(int id, Point3 p);
+
+// The model of `o` (the virtual at vtable +0x80, called through the table).
+static inline _modelHeader *objectModel(GameObject *o)
+{
+    struct Entry {
+        short off;
+        short pad;
+        _modelHeader *(*fn)(void *);
+    };
+    Entry *e = (Entry *)(*(char **)((char *)o + 0x48) + 0x80);
+    return e->fn((char *)o + e->off);
+}
+
+// NONMATCHING: 113/318 aligned, 0x4b0 vs retail 0x500 (the head is near: retail loads D_00481610 into $f21 first and keeps 20.0f/0.0f in $f22/$f23 for the whole function; our static ResourceMaps are not guarded the same way). The root turns and drags itself around its target (fB0): it follows the target at 20
+// units, sprinkles leaf particles from the target's shadow points, and dies at its end frame.
+#ifdef NONMATCHING
+void Root::msg_run()
+{
+    heading += 0x1FF;
+    Point3 dir(icos(heading) * D_00481610, isin(heading) * D_00481610, D_00481614);
+    f5C = dir;
+    Point3 side;
+    side.x = f5C.y;
+    GameObject *t = fB0;
+    f5C.z = (float)fBC * D_00481618;
+    side.y = -f5C.x;
+    side.z = 0.0f;
+    float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
+    side.x *= inv;
+    side.y *= inv;
+    side.z *= inv;
+    pos.x = t->pos.x + icos(frameNm << 11) * 20.0f;
+    pos.y = t->pos.y + isin(frameNm << 11) * 20.0f;
+    pos.z = pos.z + f5C.z;
+    if ((float)(frameNm - f54) < 90.0f)
+        P_ExtendTrail(fB8, pos);
+    static ResourceMap leafVif(D_00485380, D_00470C60);
+    static ResourceMap leafTex(D_00485380, D_00470C70);
+    _modelHeader *model = objectModel(t);
+    int n = modelGetNmShadowPoints(model);
+    if (n != 0) {
+        for (int i = 0; i < n; i++) {
+            Point3 p = t->pos;
+            Point3 sp;
+            float spin;
+            modelGetShadowPos(model, (AnimationState *)((char *)t + 0x120), p, t->heading, i, &sp, &spin, 0, 1.0f);
+            if ((int)eRand() % 0x10000 < 0x17A && sp.z < (float)(frameNm - f54) * 1.5f) {
+                Point3 off;
+                off.x = 0.0f;
+                off.y = 0.0f;
+                off.z = 36.0f;
+                Point3 at;
+                at.x = t->pos.x + off.x;
+                at.y = t->pos.y;
+                at.z = t->pos.z + off.z;
+                sp.x += (sp.x - at.x) * D_0048161C;
+                sp.y += (sp.y - at.y) * D_0048161C;
+                sp.z += (sp.z - at.z) * D_0048161C;
+                Point3 r;
+                r.x = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * D_00481620;
+                r.y = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * D_00481620;
+                r.z = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * D_00481620;
+                sp.x += r.x;
+                sp.y += r.y;
+                sp.z = sp.z + r.z + D_00481624;
+                Point3 zero;
+                zero.x = 0.0f;
+                zero.y = 0.0f;
+                zero.z = 0.0f;
+                P_AddParticle(&rootParticle, &sp, &zero, 0.0f);
+            }
+        }
+    }
+    if (frameNm >= f58)
+        delete this;
+}
+#endif
