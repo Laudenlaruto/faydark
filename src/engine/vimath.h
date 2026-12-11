@@ -335,6 +335,8 @@ public:
     double x, y, z;
 };
 
+VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m);   // (x, y, z, 1) times matrix
+
 // Double-precision quaternion.
 class VIQuatD {
 public:

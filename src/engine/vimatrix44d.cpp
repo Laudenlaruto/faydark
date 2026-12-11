@@ -338,6 +338,31 @@ void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out
     out.z = out.z + row[2].z * v.z * w;
 }
 
+// Draft, 18/157 aligned (0x1f8 vs 0x274): the point (x, y, z, 1) times the matrix, as a new vector. Retail builds the result
+// straight in the return slot with three more spills; ours goes through a stack temporary (VIVect4D has a constructor) and has no
+// nop after the soft-float calls.
+VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
+{
+    double x = m.row[0].x * v.x;
+    double y = m.row[0].y * v.x;
+    double z = m.row[0].z * v.x;
+    double w = m.row[0].w * v.x;
+    x = x + m.row[1].x * v.y;
+    y = y + m.row[1].y * v.y;
+    z = z + m.row[1].z * v.y;
+    w = w + m.row[1].w * v.y;
+    x = x + m.row[2].x * v.z;
+    y = y + m.row[2].y * v.z;
+    z = z + m.row[2].z * v.z;
+    w = w + m.row[2].w * v.z;
+    VIVect4D r;
+    r.x = x + m.row[3].x;
+    r.y = y + m.row[3].y;
+    r.z = z + m.row[3].z;
+    r.w = w + m.row[3].w;
+    return r;
+}
+
 // Drafts of the element-wise matrix op scalar (Add and Mul both 81/111 aligned, 0x180 vs 0x1bc): row pointers taken up front
 // reproduce retail's saved-register bases; the only difference left is the nop retail keeps after each soft-float call.
 void VIMatrix44D::Add(const VIMatrix44D &m, double s)
