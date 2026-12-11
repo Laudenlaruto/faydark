@@ -153,8 +153,8 @@ segments:
       - [0x0382C8, cpp, decomp/stubs9_046]  # decompiled, see config/decompiled.txt
       - [0x0384F0, asm, main/amx_SetUserData]  # 1 funcs
       - [0x0385C0, cpp, decomp/stubs9_047]  # decompiled, see config/decompiled.txt
-      - [0x038980, asm, main/amxAutoPropSetState]  # 2 funcs
-      - [0x038C28, cpp, decomp/amxautopropsetstate_048]  # decompiled, see config/decompiled.txt
+      - [0x038980, asm, main/amxAutoPropSetState]  # 1 funcs
+      - [0x038A78, cpp, decomp/amxautopropsetstate_048]  # decompiled, see config/decompiled.txt
       - [0x038D08, asm, main/amxObjectInPlayerTrigger]  # 1 funcs
       - [0x038E00, cpp, decomp/amxautopropsetstate_049]  # decompiled, see config/decompiled.txt
       - [0x038F20, asm, main/amxGetPlayerVDir]  # 1 funcs
