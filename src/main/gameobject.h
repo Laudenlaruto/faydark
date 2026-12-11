@@ -548,6 +548,9 @@ public:
     int f9C;
     UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader *sound);
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class IceBall : public Projectile {

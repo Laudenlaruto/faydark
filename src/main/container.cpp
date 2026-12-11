@@ -1168,6 +1168,89 @@ void OniBall::msg_run()
 }
 #endif
 
+extern ParticleDef unholyAuraParticle;
+extern const float D_00481638, D_0048163C, D_00481640, D_00481644, D_00481648, D_0048164C, D_00481650;
+extern _texture *haloTexture6;
+void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend, int mode);
+
+// NONMATCHING: 177/399 aligned, size 0x634 vs 0x63c (retail spills the owner and &owner->pos to the stack, 0x130 frame vs our
+// 0x120, so every register after that differs; the structure and constants follow the asm). While its owner (f98, a creature) lives the aura swirls: an unholy particle ring that
+// closes in as the end frame (f4C) nears, then rings of halo sprites that spin with the frame; when the owner is gone (f54 == 1)
+// it fades out (f58 is the fade) and deletes itself.
+#ifdef NONMATCHING
+void UnholyAura::msg_run()
+{
+    if (!f98.first)
+        return;
+    GameObject *owner = (GameObject *)f98.first->object;
+    if (*(int *)((char *)owner + 0x3B0) == 0)
+        f54 = 1;
+    float k = D_00481638;
+    if (f54 == 1)
+        f58 = f58 - D_0048163C;
+    if ((float)(frameNm - f4C) < 30.0f) {
+        int base = (int)((float)(f4C - frameNm) * k);
+        for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
+            float r = (float)(f4C - frameNm) * D_00481640;
+            Point3 zero(0.0f, 0.0f, 0.0f);
+            Point3 d(r * icos(a), r * isin(a), 0.0f);
+            Point3 v(pos.x + d.x, pos.y + d.y, pos.z);
+            P_AddParticle(&unholyAuraParticle, &v, &zero, 0.0f);
+            int i = 2;
+            do {
+                i--;
+                Point3 j((float)eRand() * 0.000015258789f, (float)eRand() * 0.000015258789f, 0.0f);
+                v.x += j.x;
+                v.y += j.y;
+                v.z += j.z;
+                P_AddParticle(&unholyAuraParticle, &v, &zero, 0.0f);
+            } while (i >= 0);
+        }
+    }
+    if ((float)(frameNm - f4C) < 60.0f)
+        f58 = f58 + D_00481644;
+    Point3 *at = &owner->pos;
+    for (int fp = 0; fp >= -0x1D; fp--) {
+        float fl = (float)fp;
+        int n = frameNm - f4C;
+        if (n >= 0x41)
+            n = 0x40;
+        int base = (int)(fl * k);
+        int alpha = (int)(f58 - 64.0f + (float)n - (float)(fp * 4) + -128.0f - fl * isin(frameNm << 9));
+        if (alpha < 0)
+            alpha = 0;
+        for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
+            Point3 d(fl * icos(a), fl * isin(a), 0.0f);
+            P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, D_00481648, -(fp * 2), 0x19, -(fp * 2), alpha,
+                         haloTexture6, 0, 2);
+        }
+    }
+    int a = -0x4000;
+    do {
+        int n = frameNm - f4C;
+        if (n >= 0x61)
+            n = 0x60;
+        int alpha = (int)(f58 - 96.0f + (float)n - isin(frameNm << 9) * -30.0f);
+        if (alpha < 0)
+            alpha = 0;
+        Point3 d(icos(a) * -30.0f, isin(a) * -30.0f, 0.0f);
+        a += 0x1D1;
+        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, D_0048164C, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
+    } while (a < 0xC000);
+    a = -0x4000;
+    do {
+        int alpha = (int)(f58 - isin(frameNm << 9) * -15.0f + -64.0f);
+        if (alpha < 0)
+            alpha = 0;
+        Point3 d(icos(a) * -15.0f, isin(a) * -15.0f, 0.0f);
+        a += 0x438;
+        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, D_00481650, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
+    } while (a < 0xC000);
+    if (f58 <= 0.0f && f54 == 1 && this)
+        delete this;
+}
+#endif
+
 // Loads what msg_save wrote and looks the model and texture up in the lump.
 int Container::msg_load(char *buf)
 {
