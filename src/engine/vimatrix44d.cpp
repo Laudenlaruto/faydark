@@ -102,3 +102,25 @@ int VIMatrix44D::Debug()
 {
     return 0;
 }
+
+#ifdef NONMATCHING
+// Draft, not matching: retail inlines the zeroing fully unrolled (16 `sd`) and, like every VIMatrix44D/VIQuatD function,
+// ends in `jr ra; nop` with the last store before it instead of in the delay slot.
+// The translation goes in the last row.
+void VIMatrix44D::Translate(const VIVect3D &v)
+{
+    for (int i = 0; i < 4; i++) {
+        row[i].x = 0.0;
+        row[i].y = 0.0;
+        row[i].z = 0.0;
+        row[i].w = 0.0;
+    }
+    row[0].x = 1.0;
+    row[1].y = 1.0;
+    row[2].z = 1.0;
+    row[3].w = 1.0;
+    row[3].x = v.x;
+    row[3].y = v.y;
+    row[3].z = v.z;
+}
+#endif
