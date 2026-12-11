@@ -26,22 +26,20 @@ extern int nmPlayers;
 extern Skill *skills[];
 
 // Gives every player's hero the Planar Steel effect, and refills a cooldown that is running.
-#ifdef NONMATCHING
-int amxPlanarSteel(__amx *amx, int *params)
-{
-
-    for (int i = 0; i < nmPlayers; i++) {
-        Creature **h = (Creature **)((char *)&player[i] + 0x5570);
-        float *cd = (float *)((char *)h - 0x54C4);
-        if (*cd > 0.0f)
-            *cd = cd[1];
-        if (*h != 0) {
-            SpellPlanarSteelEffect *s = (SpellPlanarSteelEffect *)blockAlloc(0x6C);
-            if (s != 0)
-                new (s) SpellPlanarSteelEffect(1, *h, skills[0x74 / 4]);
-            (*h)->addSpell((Spell *)s);
+// Matched by the permuter farm (10 changed lines from the draft).
+int amxPlanarSteel(__amx * amx, int * params) {
+    int i;
+    for (i = 0; i < nmPlayers; i++) {
+        Creature * * h = (Creature * *) (((char *) (& player[i])) - - 0x5570);
+        float * cd = (float *) (((char *) h) - 0x54C4);
+        if ((* cd) > 0.0f) {
+            * cd = cd[1];
+        }
+        if ((* h) != 0) {
+            SpellPlanarSteelEffect * s = (SpellPlanarSteelEffect *) blockAlloc(0x6C);
+            if (s != 0) new(s) SpellPlanarSteelEffect(1, * h, skills[0x74 / 4]);
+            (* h)->addSpell((Spell *) s);
         }
     }
     return 0;
 }
-#endif
