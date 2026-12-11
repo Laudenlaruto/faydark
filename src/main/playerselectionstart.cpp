@@ -17,7 +17,11 @@ extern "C" int strcmp(const char *, const char *);
 
 struct SelectTarget {
     char *name;
-    char pad[0x27C - 4];
+    char pad[0x18];
+    long long *hair[8];     // chunk masks of the hair styles
+    long long *beard[8];
+    long long *body[4];
+    char pad2[0x27C - 0x6C];
 };
 extern SelectTarget targets[];
 
@@ -185,5 +189,46 @@ void setNewGridPosition(int pos, int snap)
         nameGridPos = pos;
         otherHermiteTime = 0;
     }
+}
+#endif
+
+extern const char D_00485F60[];     // "player"
+extern char hairStyleSetting[];
+extern char beardSetting[];
+
+#ifdef NONMATCHING
+// 141/151 aligned, 4 bytes short: retail adds the 0x60 to the target's byte offset (i*0x27C) first and indexes `targets` with
+// that sum for the last three chunks, ours addresses them off one element pointer.
+// The chunks the NPC's character model needs loaded, as a mask: -1 minus the chunks of its hair, beard and body parts.
+long long playerSelectionGetNPCActiveChunks(NPC *npc)
+{
+    int i = 0;
+    long long mask = -1;
+    char *name = npc->findTagString((char *)D_00485F58, 0);
+    while (i < 10 && strcmp(targets[i].name, name) != 0)
+        i++;
+    int hair, beard;
+    if (npc->findTagString((char *)D_00485F60, 0)) {
+        hair = playerSelectInfo[npc->findTagInt((char *)D_00485F60, 0) * 0x29 + 0x21];
+        npc->findTagInt((char *)D_00485F60, 0);
+        beard = playerSelectInfo[npc->findTagInt((char *)D_00485F60, 0) * 0x29 + 0x24];
+    } else {
+        hair = hairStyleSetting[i];
+        beard = beardSetting[i];
+    }
+    if (hair != -1 && targets[i].hair[hair])
+        mask &= ~*targets[i].hair[hair];
+    if (beard != -1 && targets[i].beard[beard])
+        mask &= ~*targets[i].beard[beard];
+    if (targets[i].body[0])
+        mask &= ~*targets[i].body[0];
+    long long **p = &targets[i].body[1];
+    if (p[1])
+        mask &= ~*p[1];
+    if (p[0])
+        mask &= ~*p[0];
+    if (p[2])
+        mask &= ~*p[2];
+    return mask;
 }
 #endif
