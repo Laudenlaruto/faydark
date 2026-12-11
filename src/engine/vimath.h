@@ -313,6 +313,7 @@ class VIQuatD {
 public:
     double x, y, z, w;
     void Conjugate(const VIQuatD &q);
+    void Mul(const VIQuatD &a, const VIQuatD &b);
     void ConvertTo(VIVect3D &v) const;
     void InvertUnit(const VIQuatD &q);
     int Invert(const VIQuatD &q);

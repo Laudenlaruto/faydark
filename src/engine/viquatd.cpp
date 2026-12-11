@@ -10,6 +10,17 @@ void VIQuatD::ConvertTo(VIVect3D &v) const
 }
 
 #ifdef NONMATCHING
+// Mul 43/144 aligned: same operations and order as retail (dpmul/dpsub/dpadd chain), but retail keeps a `nop` in every
+// libcall delay slot (0x240 bytes vs 0x1d0; -fno-delayed-branch does not change it).
+// this = a * b (Hamilton product).
+void VIQuatD::Mul(const VIQuatD &a, const VIQuatD &b)
+{
+    x = b.y * a.z - b.z * a.y + b.w * a.x + b.x * a.w;
+    y = b.z * a.x - b.x * a.z + b.w * a.y + b.y * a.w;
+    z = b.x * a.y - b.y * a.x + b.w * a.z + b.z * a.w;
+    w = b.w * a.w - b.x * a.x - b.y * a.y - b.z * a.z;
+}
+
 // Drafts: the operations and their order are retail's (Conjugate 25/31 aligned, RotateX 23/27), but retail leaves a `nop`
 // in the delay slot of every call (dpsub, sin, cos) where this compiler fills it with the argument load (`ld a1`,
 // `move a0`): 2-3 instructions shorter. Same with -fno-delayed-branch, -fno-builtin and the 2.9-991111 compiler.
