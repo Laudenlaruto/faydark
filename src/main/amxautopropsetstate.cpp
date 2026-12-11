@@ -690,6 +690,38 @@ extern ScriptArgs *currentRunningObject;
 extern "C" int strncmp(const char *a, const char *b, unsigned int n);
 extern const char D_00483A40[]; // "level="
 void gameNetKick(int keep);
+extern "C" unsigned int strlen(const char *s);
+extern "C" char *strcat(char *dst, const char *src);
+extern "C" int atoi(const char *s);
+extern const char D_004615C0[]; // "orientation="
+extern const char D_00483A48[]; // " - "
+extern const char D_004615D0[]; // "NO ORIENTATION"
+
+// Names the next world and picks its starting orientation from the script's "orientation=" argument (-1 when there is none).
+void doNewWorld(char *name)
+{
+    char text[0x70];
+    int found = 0;
+    strcpy(text, name);
+    strcpy(levelName, name);
+    if (currentRunningObject) {
+        char **p = currentRunningObject->argv;
+        while (*p) {
+            if (strncmp(*p, D_004615C0, 12) == 0) {
+                found = 1;
+                levelName[0x50] = atoi(*p + 12);
+            }
+            p++;
+        }
+    }
+    if (!found) {
+        if (strlen(text))
+            strcat(text, D_00483A48);
+        strcat(text, D_004615D0);
+        levelName[0x50] = -1;
+    }
+}
+
 void doNewWorld(char *name);
 
 // Loads the world named by the script's "level=" argument.

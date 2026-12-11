@@ -4801,3 +4801,4 @@ amxCutscene__FP5__amxPi                           src/main/amxautopropsetstate.c
 amxSoundSequence__FP5__amxPi                      src/main/amxautopropsetstate.cpp
 amxStartDialog__FP5__amxPi                        src/main/amxautopropsetstate.cpp
 checkZonePrevent__Fv                              src/main/amxautopropsetstate.cpp
+doNewWorld__FPc                                   src/main/amxautopropsetstate.cpp
