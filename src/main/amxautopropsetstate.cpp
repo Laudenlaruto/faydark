@@ -612,6 +612,60 @@ int checkZonePrevent(void)
     return 0;
 }
 
+struct VSlot {              // a virtual table entry: this adjustment, then the function
+    short adj;
+    short pad;
+    void (*fn)(void *self, int arg);
+};
+
+#ifdef NONMATCHING  // 20/44 aligned: retail walks the list by byte index (s2 + s1) with p kept in a saved register; we get a pointer walk
+// Calls the trigger virtual (slot 3 of the table at 0x48) of every object found under a name.
+int amxTrigger(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        char *list[0x64];
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    char **p = l.list;
+    objectFindObject(l.buf, (GameObject **)p, 0x64);
+    unsigned i = 0;
+    while (p[i]) {
+        char *o = p[i++];
+        VSlot *s = (VSlot *)(*(char **)(o + 0x48) + 0x18);
+        s->fn(o + s->adj, params[2]);
+    }
+    return 0;
+}
+#endif
+
+class LightEffect : public GameObject {
+public:
+    LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
+                float j, float k, float l, GameObject *owner = 0, int flag = 0);
+};
+extern const float D_0047FCA8;
+
+#ifdef NONMATCHING  // 54/63 aligned: argument loads/stores are scheduled differently (retail stores 1.0f before loading D_0047FCA8, multiplies last)
+// Spawns a light effect at a position given by the script (colours, radii and duration are script cells).
+int amxLightEffect(__amx *amx, int *params)
+{
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    Point3 pos;
+    Point3 *pp = &pos;
+    pp->x = addr[0];
+    pp->y = addr[1];
+    pp->z = addr[2];
+    new (blockAlloc(0xBC)) LightEffect(pos, params[3], params[4], params[5], params[6], params[7], params[8], params[9],
+                                       params[10], params[11], params[12], 1.0f, params[2] * D_0047FCA8);
+    return 0;
+}
+#endif
+
 void playerPlaySound(int who, int sound);
 
 // Plays the item pickup sound for the active player (or the other one when they are down).
