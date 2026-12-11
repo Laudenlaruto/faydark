@@ -195,6 +195,9 @@ public:
     void Translate(const VIVect3D &v);
     void Scale(double s);
     void Scale(const VIVect3D &s);
+    void RotateX(double a);
+    void RotateY(double a);
+    void RotateZ(double a);
     void Rotate(const VIQuatD &q);
     void ConvertToEulerZXY(VIVect3D &v) const;
 };
