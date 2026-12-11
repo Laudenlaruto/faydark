@@ -4799,3 +4799,5 @@ amxPlayGotItemSound__FP5__amxPi                  src/main/amxautopropsetstate.cp
 amxGetPlayerVPosition__FP5__amxPi                 src/main/amxautopropsetstate.cpp
 amxCutscene__FP5__amxPi                           src/main/amxautopropsetstate.cpp
 amxSoundSequence__FP5__amxPi                      src/main/amxautopropsetstate.cpp
+amxStartDialog__FP5__amxPi                        src/main/amxautopropsetstate.cpp
+checkZonePrevent__Fv                              src/main/amxautopropsetstate.cpp

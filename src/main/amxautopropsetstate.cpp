@@ -255,7 +255,12 @@ struct PlayerSlot {
     } purse;                    // 0xE0
     char pad00EC[0x5570 - 0xEC];
     PlayerFlags *flags;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
+    char pad5574[0x5DA0 - 0x5574];
+    struct {
+        unsigned short pad0;
+        unsigned short zonePrevent;  // 0x5DA2: counts down after a "zone prevented" message
+        char pad4[0x10 - 4];
+    } tail;                     // 0x5DA0
 };
 extern PlayerSlot player[];
 extern int activePlayer;
@@ -555,6 +560,55 @@ int amxSoundSequence(__amx *amx, int *params)
     amx_GetAddr(amx, params[2], &l.addr);
     amx_GetString(l.name, l.addr);
     soundMakeSequenceUnpausable(soundPlaySequence((AnimationHeader *)lumpFindResource(l.lump, l.name), 0, 1.0f));
+    return 0;
+}
+
+struct DlgPacket;
+struct LumpEntry {
+    int pad0;
+    DlgPacket *data;
+};
+void *lumpLoad(char *name);
+LumpEntry *lumpFind(void *lump, char *name);
+void DLG_StartDialog(char *name, DlgPacket *pkt, int extra1, int extra2);
+extern const char D_00483A00[]; // "%s.dbin"
+
+// Starts the dialog named by the script, loading its packet from the current level's lump.
+int amxStartDialog(__amx *amx, int *params)
+{
+    struct {
+        char name[0xA0];
+        char dbin[0x80];
+        int *addr;
+        int pad[3];
+        char lump[0x50];
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.name, l.addr);
+    sprintf(l.dbin, D_00483A00, l.name);
+    sprintf(l.lump, D_00483A08, levelName + 0x51);
+    LumpEntry *e = lumpFind(lumpLoad(l.lump), l.dbin);
+    DLG_StartDialog(l.name, e->data, params[2], params[3]);
+    return 0;
+}
+
+extern char netNetworkMode;
+extern const char D_00483A18[]; // "noZone3"
+unsigned short *textGetString(char *key);
+int netGetLocalPlayerNm(int idx);
+void hudSetInfoMessage(unsigned short *msg, int time, int who, char flag);
+
+// In a network game: 1 (with a message for the local player) while the active player's zone-prevent timer is running, else arms the timer.
+int checkZonePrevent(void)
+{
+    if (netNetworkMode && activePlayer != -1) {
+        if (player[activePlayer].tail.zonePrevent != 0) {
+            if (netPlayerIsLocal(activePlayer))
+                hudSetInfoMessage(textGetString((char *)D_00483A18), 180, netGetLocalPlayerNm(0), 0);
+            return 1;
+        }
+        player[activePlayer].tail.zonePrevent = 900;
+    }
     return 0;
 }
 
