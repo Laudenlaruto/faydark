@@ -21,7 +21,9 @@ struct SelectTarget {
     long long *hair[8];     // chunk masks of the hair styles
     long long *beard[8];
     long long *body[4];
-    char pad2[0x27C - 0x6C];
+    _texture *hairTex[8][8];    // per hair style and colour
+    _texture *beardTex[8][8];
+    _texture *bodyTex[4];
 };
 extern SelectTarget targets[];
 
@@ -195,6 +197,49 @@ void setNewGridPosition(int pos, int snap)
 extern const char D_00485F60[];     // "player"
 extern char hairStyleSetting[];
 extern char beardSetting[];
+
+extern char hairColorSetting[];
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+#ifdef NONMATCHING
+// 142/209 aligned, 0x2f8 vs retail 0x344: the target layout is right (models at 0x1C/0x3C/0x5C, textures at 0x6C/0x16C/0x26C)
+// but retail keeps i*0x9F (hair, beard) and i*0x27C (body parts) in separate registers and puts the colour in s4, not s5;
+// struct-member and flat-int indexing both give the leaner form.
+// Draws the NPC's hair, beard and body attachments in the style and colours chosen for it.
+void playerSelectionNPCDraw(NPC *npc, _modelHeader *model, _drawRecord *rec)
+{
+    int i = 0;
+    char *name = npc->findTagString((char *)D_00485F58, 0);
+    while (i < 10 && strcmp(targets[i].name, name) != 0)
+        i++;
+    int beard, color, hair;
+    if (npc->findTagString((char *)D_00485F60, 0)) {
+        hair = playerSelectInfo[npc->findTagInt((char *)D_00485F60, 0) * 0x29 + 0x21];
+        color = playerSelectInfo[npc->findTagInt((char *)D_00485F60, 0) * 0x29 + 0x22];
+        beard = playerSelectInfo[npc->findTagInt((char *)D_00485F60, 0) * 0x29 + 0x24];
+    } else {
+        hair = hairStyleSetting[i];
+        color = hairColorSetting[i];
+        beard = beardSetting[i];
+    }
+    int *w = (int *)targets;
+    int k = i * 0x9F;
+    if (w[k + 0x1A])
+        modelDrawAttachment((_modelHeader *)w[k + 0x1A], (_texture *)w[k + 0x9E], 1, model, rec, -1, -1, 0);
+    if (hair != -1 && w[k + 7 + hair])
+        modelDrawAttachment((_modelHeader *)w[k + 7 + hair], (_texture *)w[k + 0x1B + hair * 8 + color], 1, model, rec, -1, -1, 0);
+    k = i * 0x9F;
+    if (beard != -1 && w[k + 15 + beard])
+        modelDrawAttachment((_modelHeader *)w[k + 15 + beard], (_texture *)w[k + 0x5B + beard * 8 + color], 1, model, rec, -1, -1, 0);
+    if (w[k + 23])
+        modelDrawAttachment((_modelHeader *)w[k + 23], (_texture *)w[k + 0x9B], 1, model, rec, -1, -1, 0);
+    if (w[k + 25])
+        modelDrawAttachment((_modelHeader *)w[k + 25], (_texture *)w[k + 0x9D], 1, model, rec, -1, -1, 0);
+    if (w[k + 24])
+        modelDrawAttachment((_modelHeader *)w[k + 24], (_texture *)w[k + 0x9C], 1, model, rec, -1, -1, 0);
+}
+#endif
 
 #ifdef NONMATCHING
 // 141/151 aligned, 4 bytes short: retail adds the 0x60 to the target's byte offset (i*0x27C) first and indexes `targets` with
