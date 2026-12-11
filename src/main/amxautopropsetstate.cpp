@@ -691,6 +691,9 @@ public:
     virtual ~type_info();
     bool operator==(const type_info &) const;
 };
+class Prop;
+class PhProp;
+class ItemProp;
 class AutoProp {
 public:
     char pad0[0x48];
@@ -713,6 +716,46 @@ public:
     virtual void v16();
     virtual void SetState(int state);
 };
+
+extern const float D_0047FC9C;
+extern const float D_0047FCA0;
+int objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+
+class ReapObject {
+public:
+    char pad0[0x0C];
+    unsigned flags;             // 0x0C
+    char pad10[0x48 - 0x10];
+    virtual void Reap(int how);
+};
+
+#ifdef NONMATCHING  // 83/106 aligned: retail loads the list entry in the loop's delay slot and reloads flags per path; box store order and the o->flags CSE differ
+// Kills every creature or prop standing inside the huge box around the origin.
+int amxReapEnemies(__amx *amx, int *params)
+{
+    GameObject *list[0x200];
+    Point3 lo, hi;
+    lo.x = D_0047FC9C;
+    lo.z = D_0047FC9C;
+    lo.y = D_0047FC9C;
+    hi.x = D_0047FCA0;
+    hi.z = D_0047FCA0;
+    hi.y = D_0047FCA0;
+    objectFindInBox(lo, hi, list, 0x200);
+    GameObject **p = list;
+    while (*p) {
+        ReapObject *o = (ReapObject *)*p;
+        if ((o->flags & 0x28) == 0x28 || typeid(*o) == typeid(PhProp *) || typeid(*o) == typeid(Prop *) || typeid(*o) == typeid(ItemProp *)) {
+            if (!(o->flags & 0x40)) {
+                if (o)
+                    o->Reap(3);
+            }
+        }
+        p++;
+    }
+    return 0;
+}
+#endif
 
 #ifdef NONMATCHING  // 57/62 aligned: only the list-walk operand order differs (addu s1,s2,a2 in retail; ours a2,s2)
 // Sets the state of every AutoProp found under the name.
