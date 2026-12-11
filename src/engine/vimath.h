@@ -193,6 +193,7 @@ public:
     void Identity();
     int Debug();
     void Translate(const VIVect3D &v);
+    void Scale(double s);
     void Rotate(const VIQuatD &q);
     void ConvertToEulerZXY(VIVect3D &v) const;
 };
