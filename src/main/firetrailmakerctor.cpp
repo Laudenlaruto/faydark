@@ -54,3 +54,56 @@ FireTrailMaker::FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b
     if (t)
         listOnewayLink(l6C, (ListHead *)t, t);
 }
+
+float icos(int a);
+float isin(int a);
+int iatan2(float y, float x);
+extern const float D_00481588;
+
+// NONMATCHING: 214/215 aligned (212/215 identical), same size 0x35c; retail loads 300.0f (lui/mtc1 $f20) before the
+// lwc1 of D_00481588 ($f21), we load them the other way round (tried: swapping the declarations, constants as locals,
+// the global inline; permuter 5 min found nothing). Steers toward the first object of f58 (at most 0x111 per frame, else heading += f64), moves along
+// the wobbling heading, drops a FireTrail every few frames and deletes itself at its end frame.
+#ifdef NONMATCHING
+void FireTrailMaker::msg_run()
+{
+    f54++;
+    if (f58.first) {
+        GameObject *t = (GameObject *)f58.first->object;
+        short d = (short)(iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading);
+        int a = d < 0 ? -d : d;
+        if (a >= 0x111) {
+            if (d < 0)
+                heading = heading - 0x111;
+            else
+                heading = heading + 0x111;
+        } else {
+            heading = heading + d;
+        }
+    } else {
+        heading = heading + f64;
+    }
+    GameObject *owner = 0;
+    if (f5C.first)
+        owner = (GameObject *)f5C.first->object;
+    float step = D_00481588;
+    short wob = (short)(icos(f66 + f54 * f60) * (float)f62);
+    pos.x = pos.x + icos((short)heading + wob) * 300.0f * step;
+    pos.y = pos.y + isin((short)heading + wob) * 300.0f * step;
+    if (f6C.first)
+        ((FireTrail *)f6C.first->object)->f4C = pos;
+    int every = 6;
+    if (owner)
+        every = (owner->flags & 0x40) ? 3 : 6;
+    int n = f4C++;
+    if (every < n) {
+        f4C = 0;
+        listDestroy(&f6C);
+        FireTrail *t = new (blockAlloc(sizeof(FireTrail))) FireTrail(pos, pos, f58.first != 0, owner, f68);
+        if (t)
+            listOnewayLink(&f6C, (ListHead *)t, t);
+    }
+    if (frameNm >= f50)
+        delete this;
+}
+#endif

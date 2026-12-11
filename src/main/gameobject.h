@@ -386,15 +386,18 @@ public:
     int f54;
     ListHead f58;
     ListHead f5C;
-    unsigned short f60;
-    unsigned short f62;
+    short f60;
+    short f62;
     unsigned short f64;
-    unsigned short f66;
+    short f66;
     float f68;
     ListHead f6C;
     FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b, float secs, float p2, float p3, short s1, short s2,
                    float p4);
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 struct WaveEntry {
