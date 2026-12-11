@@ -3021,4 +3021,6 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-11: memory card drafts and double-math engine units
 - NONMATCHING drafts for `main/convertPointersToIndicies`: `patchSortedListWithLocalTime` (118/120), `generateSortedListAndInfoHeaders` (146/148), `MC_NetPack` (59/115), `getPackChecksum` (38/144), `MC_LoadLevelEntities` (74/162), `convertIndiciesToPointers` (92/191); `asyncSaveConfigSilent` of main/loadPlayerInfo (142/188).
 - `main/playerSelectionStart`: several drafts committed; the big tasks (`playerSelectionTask`, `doNamePad`, `drawNamePad`) deferred.
+- More `main/convertPointersToIndicies` drafts (aligned/total): `modifyRamSlotForNetSave` 113/201, `MC_SaveCheckPoint` 143/197, `convertPointersToIndicies` 63/191, `MC_NetUnPack` 41/208, `asyncSaveConfig` 142/228, `MC_Init` 158/251, `loadRamSlot` 234/311, `asyncLoadGame` 245/392, `asyncSaveGame` 289/393, `updateRamSlot` 120/438. The unit has no todo left; `runConfigure`, `runBrowser`, `asyncChangePlayers`, `MC_CheckPlayerImportOrChange` and two static-init functions stay deferred.
+- build/upstream-candidates.md: every row is an "exact with tricks" `volatile` steering candidate, so none were taken (fake-match risk).
 - VIQuatD, VIMatrix33 and VIMatrix44D stay `wip` (todo functions remain); first passes hit the delay-slot nop mismatch below.
