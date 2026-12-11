@@ -272,6 +272,40 @@ void SpiderQueen::msg_hurt(float damage, GameObject *from, int kind)
     bossMeterCurrent = (int)hitPoints;
 }
 
+// A web strung between two points; its middle (f6C, copied to f78) is halfway, and it lives 600 frames.
+// NONMATCHING: aligned 52/100 (size 0x190 vs 0x180); retail hoists the float loads and the 0.5 constant above the byte
+// stores, and the sum/halving looks like inlined struct code that the explicit field form does not reproduce.
+#ifdef NONMATCHING
+WebTrap::WebTrap(Point3 a, Point3 b) : GameObject(a, 0, 0)
+{
+    f4C = 0;
+    f54 = b;
+    f84 = 0;
+    c29 = -1;
+    c28 = -1;
+    f9C = 0;
+    f84 = 0x32;
+    f98 = 1;
+    f50 = frameNm + 600;
+    Point3 mid;
+    Point3 sum;
+    sum.z = pos.z + f54.z;
+    sum.x = pos.x + f54.x;
+    sum.y = pos.y + f54.y;
+    flags |= 1;
+    mid.z = sum.z * 0.5f;
+    mid.x = sum.x * 0.5f;
+    mid.y = sum.y * 0.5f;
+    f88.first = 0;
+    f94 = 0;
+    f6C = mid;
+    f78 = f6C;
+    objectAddToRunList(this);
+    f8C = (GameObject *)lumpFindResource("fx.lmp", "spiderweb.tex");
+    f90 = 0;
+}
+#endif
+
 // Draws the queen with a big shadow.
 void SpiderQueen::msg_draw()
 {

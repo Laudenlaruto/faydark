@@ -293,6 +293,9 @@ public:
     int f94;
     int f98;
     float f9C;
+#ifdef NONMATCHING
+    WebTrap(Point3 a, Point3 b);
+#endif
     GameObject *clone();
 };
 
