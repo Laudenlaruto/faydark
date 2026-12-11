@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-11 (unattended run, main/Container): four NONMATCHING drafts, no new matches
+- FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
+  ctor inlines; retail loads 300.0f before D_00481588, we load them the other way round; 5 min of permuter found nothing).
+- IceBall::msg_run 148/290 and Chest::msg_run 139/307 (container.cpp): retail's random-vector loops keep &v in a register
+  (x through the pointer, y/z straight off the stack) and IceBall's sampling code is duplicated (peeled first iteration); the source
+  form is unknown. Chest::f58 is now `signed char` (retail uses `lb`).
+- Not started: Root::msg_run (rsqrt, static ResourceMaps, shadow points), OniBall, FallPlatform, UnholyAura, Sparks::msg_run,
+  Chest::msg_poke.
+
 ## 2026-12-11 (unattended run, engine soft-double units): VIMatrix44D 8 matches, VIQuatD drafts
 - Matched (src/engine/vimatrix44d.cpp, listed): VIMatrix44D ctor, dtor, Identity, Debug, Transpose x2, SwapRows, Store.
 - NONMATCHING: VIMatrix44D copy ctor 51/53 and operator= 39/41, Zero 6/22, VIQuatD::Mul and the other VIQuatD drafts.
