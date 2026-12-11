@@ -1168,6 +1168,85 @@ void OniBall::msg_run()
 }
 #endif
 
+extern ParticleDef trailParticle asm("trailParticle_007D7540");
+extern ParticleDef fireSmokeParticle, fireSmoke, fireHitParticle;
+extern const float D_004815B0, D_004815B4, D_004815B8;
+int move__10ProjectileG6Point3(Projectile *, Point3);
+void lightUpdatePosition(Light *l);
+
+inline void sparkSample(GameObject *o, Point3 *v)
+{
+    do {
+        v->x = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v->y = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v->z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+    } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
+}
+
+// NONMATCHING: 137/429 aligned, size 0x5bc vs 0x6b4 (retail resamples the five fire-smoke vectors twice, the first sample and its
+// scaling being dead, like IceBall's peeled loop; the source form is unknown). Flies along f58 until the end frame (f54; 0 once it has hit something): three trail
+// particles, five fire smoke, now and then a spark trail behind it, and its light follows. At the end it bursts into 50 fire
+// particles and, with damage (fB0), an explosion and a radial hit credited to the caster, then deletes itself.
+#ifdef NONMATCHING
+void Sparks::msg_run()
+{
+    float s = D_004815B0;
+    if (frameNm < f54) {
+        if (move(f58) == 1)
+            f54 = 0;
+        soundPan2D(fA4, &pos, 1.0f);
+        Point3 v;
+        for (int i = 0; i < 3; i++) {
+            sparkSample(this, &v);
+            v.x *= s;
+            v.y *= s;
+            v.z *= s;
+            P_AddParticle(&trailParticle, &pos, &v, 0.0f);
+        }
+        for (int i = 0; i < 5; i++) {
+            sparkSample(this, &v);
+            v.x *= s;
+            v.y *= s;
+            v.z *= s;
+            P_AddParticle(&fireSmokeParticle, &pos, &v, 0.0f);
+        }
+        if (eRand() & 1) {
+            Point3 vel(f58.x * D_004815B4, f58.y * D_004815B4, f58.z * D_004815B4);
+            Point3 back(vel.x * 5.0f, vel.y * 5.0f, vel.z * 5.0f);
+            Point3 at(pos.x - back.x, pos.y - back.y, pos.z - back.z);
+            sparkSample(this, &v);
+            v.x *= 10.0f;
+            v.y *= 10.0f;
+            v.z *= 10.0f;
+            P_AddParticle(&fireSmoke, &at, &v, 0.0f);
+        }
+        light.x = pos.x;
+        light.y = pos.y;
+        light.z = pos.z;
+        lightUpdatePosition(&light);
+        return;
+    }
+    float h = D_004815B8;
+    Point3 v;
+    for (int i = 0; i < 50; i++) {
+        sparkSample(this, &v);
+        v.x *= h;
+        v.y *= h;
+        v.z *= h;
+        P_AddParticle(&fireHitParticle, &pos, &v, 0.0f);
+    }
+    if (fB0 > 0) {
+        GameObject *src = this;
+        if (f4C.first)
+            src = (GameObject *)f4C.first->object;
+        makeExplosion(pos, 2.0f);
+        objectRadialDamage(src, pos, fB0, 40.0f, (float)fB4, 0x40820, fB0, 0);
+    }
+    if (this)
+        delete this;
+}
+#endif
+
 extern ParticleDef unholyAuraParticle;
 extern const float D_00481638, D_0048163C, D_00481640, D_00481644, D_00481648, D_0048164C, D_00481650;
 extern _texture *haloTexture6;

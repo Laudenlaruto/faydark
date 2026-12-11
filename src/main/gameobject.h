@@ -501,6 +501,7 @@ public:
     GameObject *clone();
     void msg_draw();
 #ifdef NONMATCHING
+    void msg_run();
     void msg_collision(GameObject *other);
 #endif
 };

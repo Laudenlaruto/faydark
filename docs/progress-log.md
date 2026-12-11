@@ -13,7 +13,9 @@ Newest first. One entry per working session / scheduled run.
   `(int)eRand() % 0x10000` for the signed modulo, `(float)(int)(eRand() % 1000)` for a plain cvt.s.w, and two separate ifs
   (`if (homing) {..} if (!homing) turn /= 5;`) for retail's bnezl shape.
 - FallPlatform::msg_run 254/364 (states 2-4 close, state 0's typeid loops not).
-- Not started: Root::msg_run (rsqrt, static ResourceMaps, shadow points), UnholyAura, Sparks::msg_run, Chest::msg_poke.
+- UnholyAura::msg_run 177/399 (retail spills the owner and &owner->pos to the stack, so every register after that differs;
+  the constants and structure follow the asm) and Sparks::msg_run 137/429 (retail resamples the fire-smoke vectors twice).
+- Not started: Root::msg_run (rsqrt, static ResourceMaps, shadow points), Chest::msg_poke.
 
 ## 2026-12-11 (unattended run, engine soft-double units): VIMatrix44D 8 matches, VIQuatD drafts
 - Matched (src/engine/vimatrix44d.cpp, listed): VIMatrix44D ctor, dtor, Identity, Debug, Transpose x2, SwapRows, Store.
