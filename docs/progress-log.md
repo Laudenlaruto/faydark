@@ -3017,3 +3017,8 @@ Newest first. One entry per working session / scheduled run.
   `loadDirectory`, `cdDirectoryLookup` (drafts).
 - Not started: `initFile`, `initLump`, `cdProcess`, `lumpLoadAsync`, `lumpPartialLoad`,
   `lumpLoad`, `lumpLoadGlob`.
+
+## 2026-12-11: memory card drafts and double-math engine units
+- NONMATCHING drafts for `main/convertPointersToIndicies`: `patchSortedListWithLocalTime` (118/120), `generateSortedListAndInfoHeaders` (146/148), `MC_NetPack` (59/115), `getPackChecksum` (38/144), `MC_LoadLevelEntities` (74/162), `convertIndiciesToPointers` (92/191); `asyncSaveConfigSilent` of main/loadPlayerInfo (142/188).
+- `main/playerSelectionStart`: several drafts committed; the big tasks (`playerSelectionTask`, `doNamePad`, `drawNamePad`) deferred.
+- VIQuatD, VIMatrix33 and VIMatrix44D stay `wip` (todo functions remain); first passes hit the delay-slot nop mismatch below.
