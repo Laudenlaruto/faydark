@@ -1,5 +1,6 @@
 // main/playerSelectionStart: the character selection screen (the rest of the unit is in stubs2.cpp and friends).
 #include "gameobject.h"
+#include "net.h"
 
 extern int needEnforce;
 extern int nmPlayers;
@@ -37,6 +38,54 @@ int playerSelectionNPCVisible(NPC *npc)
     if (i == 10)
         return 1;
     return (unsigned)(i - playerSelectInfo[curPlayer * 0x29 + 0x20] + 1) < 3;
+}
+
+extern int playerSelRunning;
+extern int engineDisable30fps;
+extern int gameBailFromGameLoop;
+extern signed char playerSelectSuccessful;
+extern char playerSelectPrevName[];
+extern char playerSelectNextName[];
+extern const char D_004765D8[];     // "needPlayers"
+extern const char D_00485FE8[];
+extern "C" char *strcpy(char *, const char *);
+void playerSelectionTask();
+void engineRemoveTask(void (*task)(void));
+void lightPopSceneLights();
+void engineSetDisplayDisable(int v);
+int engineSyncVBlank();
+void scriptSetGameState(char *name, int value);
+extern char levelName[];
+
+// Leaves the selection screen: back to the previous level when cancelled (cancelled != 0), else on to the next one.
+void allDone(int cancelled)
+{
+    gameCam->Pop();
+    gameCam->SetMode(1);
+    playerSelRunning = 0;
+    engineDisable30fps = 0;
+    engineRemoveTask(playerSelectionTask);
+    lightPopSceneLights();
+    engineSetDisplayDisable(10);
+    engineSyncVBlank();
+    if (cancelled) {
+        needEnforce = 0;
+        if (strcmp(playerSelectPrevName, D_00485FE8) != 0) {
+            levelName[0x50] = -1;
+            strcpy(levelName, playerSelectPrevName);
+        } else {
+            gameBailFromGameLoop = 1;
+        }
+    } else {
+        scriptSetGameState((char *)D_004765D8, 0);
+        playerSelectSuccessful = 1;
+        if (strcmp(playerSelectNextName, D_00485FE8) == 0) {
+            gameBailFromGameLoop = 1;
+        } else {
+            levelName[0x50] = -1;
+            strcpy(levelName, playerSelectNextName);
+        }
+    }
 }
 
 #ifdef NONMATCHING

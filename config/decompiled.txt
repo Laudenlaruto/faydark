@@ -4821,3 +4821,4 @@ SwapRows__11VIMatrix44Dii                     src/engine/vimatrix44d.cpp
 Store__C11VIMatrix44DPd                       src/engine/vimatrix44d.cpp
 amxPlanarSteel__FP5__amxPi                    src/main/amxplanarsteel.cpp
 playerSelectionNPCVisible__FP3NPC             src/main/playerselectionstart.cpp
+allDone__Fi                                   src/main/playerselectionstart.cpp
