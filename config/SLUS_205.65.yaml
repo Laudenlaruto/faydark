@@ -2580,7 +2580,7 @@ segments:
       - [0x410BD0, cpp, decomp/vimatrix33_1538]  # decompiled, see config/decompiled.txt
       - [0x410EC0, asm, srs/VIMatrix33]  # 5 funcs
       - [0x411520, cpp, decomp/vimatrix33_1539]  # decompiled, see config/decompiled.txt
-      - [0x4118A0, asm, srs/VIMatrix33_2]  # 2 funcs
+      - [0x411900, asm, srs/VIMatrix33_2]  # 1 funcs
       - [0x411960, cpp, decomp/vimatrix33_1540]  # decompiled, see config/decompiled.txt
       - [0x4119C8, asm, srs/VICollBuffer]  # 18 funcs
       - [0x4124D8, asm, srs/buffer_read_ip_header]  # 2 funcs

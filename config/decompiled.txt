@@ -4823,3 +4823,4 @@ amxPlanarSteel__FP5__amxPi                    src/main/amxplanarsteel.cpp
 playerSelectionNPCVisible__FP3NPC             src/main/playerselectionstart.cpp
 allDone__Fi                                   src/main/playerselectionstart.cpp
 patchSortedListWithLocalTime__Fv              src/main/patchsortedlist.cpp
+Transpose__10VIMatrix33RC10VIMatrix33 src/engine/vimatrix33.cpp

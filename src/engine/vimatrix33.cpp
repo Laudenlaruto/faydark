@@ -156,6 +156,15 @@ void VIMatrix33::Transpose()
 }
 #endif
 
+void VIMatrix33::Transpose(const VIMatrix33 &m)
+{
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            row[j][i] = m.row[i][j];
+        }
+    }
+}
+
 void VIMatrix33::Store(float *p) const
 {
     for (int i = 0; i < 3; i++) {
