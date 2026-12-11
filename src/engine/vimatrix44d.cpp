@@ -323,6 +323,21 @@ void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
     o[2] = o[2] + row[2][2] * in[2];
 }
 
+// Draft, 36/150 aligned (0x1e4 vs 0x258): the same 3x3 product as SubMatrixMul, scaled by w and added to the output instead of
+// replacing it. Same retail difference as SubMatrixMul (offset registers 8/16, output reloaded before each accumulate, nop after calls).
+void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const
+{
+    out.x = out.x + row[0].x * v.x * w;
+    out.y = out.y + row[0].y * v.x * w;
+    out.z = out.z + row[0].z * v.x * w;
+    out.x = out.x + row[1].x * v.y * w;
+    out.y = out.y + row[1].y * v.y * w;
+    out.z = out.z + row[1].z * v.y * w;
+    out.x = out.x + row[2].x * v.z * w;
+    out.y = out.y + row[2].y * v.z * w;
+    out.z = out.z + row[2].z * v.z * w;
+}
+
 // Drafts of the element-wise matrix op scalar (Add and Mul both 81/111 aligned, 0x180 vs 0x1bc): row pointers taken up front
 // reproduce retail's saved-register bases; the only difference left is the nop retail keeps after each soft-float call.
 void VIMatrix44D::Add(const VIMatrix44D &m, double s)

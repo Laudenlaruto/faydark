@@ -203,6 +203,7 @@ public:
     void ConvertToEulerZXY(VIVect3D &v) const;
     void ConvertToEulerXYZ(VIVect3D &v) const;
     void SubMatrixMul(const VIVect3D &v, VIVect3D &out) const;
+    void SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const;
     void Add(const VIMatrix44D &a, const VIMatrix44D &b);
     void Add(const VIMatrix44D &m, double s);
     void Mul(const VIMatrix44D &m, double s);
