@@ -4815,3 +4815,7 @@ __11VIMatrix44D                               src/engine/vimatrix44d.cpp
 _$_11VIMatrix44D                              src/engine/vimatrix44d.cpp
 Identity__11VIMatrix44D                       src/engine/vimatrix44d.cpp
 Debug__11VIMatrix44D                          src/engine/vimatrix44d.cpp
+Transpose__11VIMatrix44D                      src/engine/vimatrix44d.cpp
+Transpose__11VIMatrix44DRC11VIMatrix44D       src/engine/vimatrix44d.cpp
+SwapRows__11VIMatrix44Dii                     src/engine/vimatrix44d.cpp
+Store__C11VIMatrix44DPd                       src/engine/vimatrix44d.cpp

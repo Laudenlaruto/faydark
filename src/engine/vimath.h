@@ -172,6 +172,8 @@ public:
 
     VIVect4D() { x = 0.0; y = 0.0; z = 0.0; w = 0.0; }
     VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
+    double &operator[](int i) { return (&x)[i]; }
+    const double &operator[](int i) const { return (&x)[i]; }
 };
 
 class VIQuatD;
@@ -183,6 +185,10 @@ public:
     VIMatrix44D(const VIMatrix44D &m);
     ~VIMatrix44D();
     VIMatrix44D &operator=(const VIMatrix44D &m);
+    void Transpose();
+    void Transpose(const VIMatrix44D &m);
+    void SwapRows(int i, int j);
+    void Store(double *p) const;
     void Zero();
     void Identity();
     int Debug();

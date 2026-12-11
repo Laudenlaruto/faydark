@@ -54,6 +54,41 @@ void VIMatrix44D::Zero()
 }
 #endif
 
+void VIMatrix44D::Transpose()
+{
+    for (int i = 0; i < 4; i++)
+        for (int j = i; j < 4; j++) {
+            double t = row[i][j];
+            row[i][j] = row[j][i];
+            row[j][i] = t;
+        }
+}
+
+void VIMatrix44D::Transpose(const VIMatrix44D &m)
+{
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++)
+            row[j][i] = m.row[i][j];
+}
+
+void VIMatrix44D::SwapRows(int i, int j)
+{
+    VIVect4D t;
+    t = row[i];
+    row[i] = row[j];
+    row[j] = t;
+}
+
+void VIMatrix44D::Store(double *p) const
+{
+    for (int i = 0; i < 4; i++) {
+        *p++ = row[i].x;
+        *p++ = row[i].y;
+        *p++ = row[i].z;
+        *p++ = row[i].w;
+    }
+}
+
 void VIMatrix44D::Identity()
 {
     Zero();
