@@ -270,6 +270,12 @@ public:
 #endif
     GameObject *clone();
     void msg_draw();
+    virtual void vfnD0();
+    virtual void vfnD8();
+    virtual void vfnE0();
+    virtual float vfnE8();      // 0xE8: the speed it walks at
+    virtual float vfnF0();      // 0xF0: the speed it runs at
+    void setState(int newState);
 };
 
 class CdEyeball : public Creature {

@@ -253,6 +253,63 @@ void SmallSpider::msg_collision(GameObject *other)
     Creature::msg_collision(other);
 }
 
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
+
+void Spider::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    if (newState != 3)
+        moveSpeed = vfnF0();
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 300 + 120);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 3);
+        break;
+    case 3:
+        moveSpeed = vfnE8();
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.3f, 3);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.09999999404f, 3);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.09999999404f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.09999999404f, 0.09999999404f, 8);
+        f100 = 0;
+        break;
+    case 9:
+        newState = 8;
+    case 8:
+        if (state == 6 && (animation.status & 8)) {
+            newState = 6;
+            break;
+        }
+        soundPlaySound((_vagHeader *)resources[19 + eRand() % 3].anim, &pos, 1.0f, 1.0f, 0.0f);
+        animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.09999999404f, 0.09999999404f, 0x10);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.4f, 0.6f, 1.4f, 0.25f, "venomsac");
+        if (!(flags & 2)) {
+            eRand();
+            soundPlaySound((_vagHeader *)resources[17].anim, &pos, 1.0f, 1.0f, 0.0f);
+        }
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 6);
+        if (flags & 2)
+            animSetToEnd(&animation);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+
 // State 0 waits 120 to 419 frames, 1 wanders to a new spot, 5, 8 and 9 stay in the state it is in, and 10 (dying) leaves a
 // splat on the floor, plays one of four death animations and calls vfnC0.
 void SmallSpider::setState(int newState)
