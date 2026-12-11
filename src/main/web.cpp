@@ -21,6 +21,46 @@ void Web::start(Point3 a, Point3 b, int delay)
     f38 = 0;
 }
 
+#ifdef NONMATCHING
+static inline void webNormalize(Point3 *p)
+{
+    float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
+    p->x *= inv;
+    p->y *= inv;
+    p->z *= inv;
+}
+
+static inline void webScale(Point3 *p, float s)
+{
+    p->x *= s;
+    p->y *= s;
+    p->z *= s;
+}
+#endif
+
+// Throws the strand from a point at a creature (aimed at a quarter of its height above its feet), going at `speed`.
+// NONMATCHING: aligned 64/93 (size 0x178 vs 0x17c); retail reads the aim point `tp` through a pointer late (after the
+// subtractions' first operands), and keeps the direction in memory between the normalise and the scale.
+#ifdef NONMATCHING
+void Web::start(Point3 a, Creature *at, float speed, int delay)
+{
+    if (target) {
+        listDestroy((ListHead *)&target);
+        target = 0;
+    }
+    listOnewayLink((ListHead *)&target, (ListHead *)at, at);
+    Point3 tp = at->pos;
+    tp.z += at->height * 0.25f;
+    Point3 dir;
+    dir.y = tp.y - a.y;
+    dir.z = tp.z - a.z;
+    dir.x = tp.x - a.x;
+    webNormalize(&dir);
+    webScale(&dir, speed);
+    start(a, dir, delay);
+}
+#endif
+
 // Draws the spit, turned a quarter and scaled.
 void PoisonProjectile::msg_draw()
 {

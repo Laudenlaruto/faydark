@@ -40,13 +40,16 @@ public:
     int life;                   // 0x08: frames it lasts (40 once started)
     int f0C;
     Point3 from;                // 0x10
-    char pad1C[4];
+    __listNode *target;         // 0x1C: a ListHead's first word, linked to the creature it was thrown at
     Point3 to;                  // 0x20
     int f2C;                    // 0x2C: set at start to f30 plus the delay
     int f30;
     int pad34;
     int f38;
     void start(Point3 from, Point3 to, int delay);
+#ifdef NONMATCHING
+    void start(Point3 from, Creature *at, float speed, int delay);
+#endif
 };
 
 #endif
