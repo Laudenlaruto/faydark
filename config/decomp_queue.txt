@@ -73,7 +73,7 @@ partial main/Ghoul                                6    5048
 done  main/Nightmare                              5    1472
 partial  main/Mermaid                             4    1064
 partial main/SeaMonster                            7    2944
-todo  main/Innoruuk                              23   27672
+partial main/Innoruuk                            23   27672
 partial  main/Froglock                              8    6616
 partial   main/Gnome                               11    5248
 partial   main/Cyclops                           11    5760
