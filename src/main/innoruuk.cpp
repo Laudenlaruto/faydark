@@ -114,6 +114,54 @@ HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill
 
 HateBeam::~HateBeam() {}
 
+#ifdef NONMATCHING
+// match.py: aligned 92/113 (size 0x1c0 vs 0x1c4). Left: the order of the Light field stores, where the 156.0f literal is
+// loaded, and the store schedule after lightAdd.
+extern char D_00485278[];   // "fx.lmp"
+extern char D_0046EF48[];   // "spel_ew_shock.anm"
+// A shock of hate: a purple-red glow that is linked to the object it came from, with four jumps to make.
+HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *skill, int a, AnimationHeader *anim)
+    : GameObject(pos, 0, 0)
+{
+    Point3 p = pos;
+    Light *l = &light;
+    candidates.first = 0;
+    chain.first = 0;
+    l->castsFloorLight = 0;
+    *(Point3 *)&l->x = p;
+    l->worldDirZ = 4.109138536e-05f;
+    l->worldRadius = 156.0f;
+    l->worldCol[0] = 115;
+    l->worldCol[1] = 15;
+    l->radius = 156.0f;
+    l->intensity = 4.109138536e-05f;
+    l->worldCol[3] = -32;
+    l->colR = 115;
+    l->colG = 15;
+    l->worldDirW = 0.0f;
+    l->colB = 0;
+    l->f10 = -32;
+    l->worldCol[2] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    hits.first = 0;
+    this->anim = anim;
+    flags |= 1;
+    heading = h;
+    endFrame = frameNm;
+    this->skill = skill;
+    radius = 24.0f;
+    f180 = a;
+    if (parent)
+        listOnewayLink(&hits, (ListHead *)parent, parent);
+    maxChain = 4;
+    f5C = 350;
+    objectAddToRunList(this);
+    f181 = 0;
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EF48), this, 1.0f);
+}
+#endif
+
 // Links the nearest object (in the plane) inside its range that the shock has not been through yet; with jumps left it
 // goes on from there and again from where it was.
 void HateProjectile::buildShockChainList(Point3 *from)
