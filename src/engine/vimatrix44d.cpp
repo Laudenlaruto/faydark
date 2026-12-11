@@ -305,6 +305,24 @@ void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
     }
 }
 
+// Draft, 27/99 aligned (0x148 vs 0x18c): the vector times the upper-left 3x3 (no translation), accumulated in the output one row at
+// a time. Retail reloads the output from memory before every accumulate and addresses the elements through offset registers
+// (8, 16); no spelling tried (fields, indexed pointers, loops) gets GCC to do the same, and it adds the usual nop after each call.
+void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
+{
+    const double *in = &v.x;
+    double *o = &out.x;
+    o[0] = row[0][0] * in[0];
+    o[1] = row[0][1] * in[0];
+    o[2] = row[0][2] * in[0];
+    o[0] = o[0] + row[1][0] * in[1];
+    o[1] = o[1] + row[1][1] * in[1];
+    o[2] = o[2] + row[1][2] * in[1];
+    o[0] = o[0] + row[2][0] * in[2];
+    o[1] = o[1] + row[2][1] * in[2];
+    o[2] = o[2] + row[2][2] * in[2];
+}
+
 // Drafts of the element-wise matrix op scalar (Add and Mul both 81/111 aligned, 0x180 vs 0x1bc): row pointers taken up front
 // reproduce retail's saved-register bases; the only difference left is the nop retail keeps after each soft-float call.
 void VIMatrix44D::Add(const VIMatrix44D &m, double s)
