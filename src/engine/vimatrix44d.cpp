@@ -363,6 +363,35 @@ VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
     return r;
 }
 
+// Draft, 32/177 aligned (0x20c vs 0x2c4), of the rotation from heading/pitch/roll (the angles are v.x, v.y, v.z): the sin/cos pairs
+// are taken x, y, z, then row by row. Rotation only, w stays 1. Retail leaves a nop after each soft-float call, addresses the
+// row elements through precomputed pointers (spilled) and reaches v.y/v.z through offset registers.
+void VIMatrix44D::RotateHPR(const VIVect3D &v)
+{
+    double sx = sin(v.x);
+    double cx = cos(v.x);
+    double sy = sin(v.y);
+    double cy = cos(v.y);
+    double sz = sin(v.z);
+    double cz = cos(v.z);
+    row[0].x = cz * cx + sz * sy * sx;
+    row[0].y = sz * cy;
+    row[0].z = -cz * sx + sz * sy * cx;
+    row[0].w = 0.0;
+    row[1].x = -sz * cx + cz * sy * sx;
+    row[1].y = cz * cy;
+    row[1].z = sz * sx + cz * sy * cx;
+    row[1].w = 0.0;
+    row[2].x = cy * sx;
+    row[2].y = -sy;
+    row[2].z = cy * cx;
+    row[2].w = 0.0;
+    row[3].x = 0.0;
+    row[3].y = 0.0;
+    row[3].z = 0.0;
+    row[3].w = 1.0;
+}
+
 // Draft, 25/172 aligned (0x224 vs 0x2b0): the row vector times the matrix; the same shape and the same retail differences as the VIVect3D version above.
 VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
 {
