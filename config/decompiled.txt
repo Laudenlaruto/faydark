@@ -4788,3 +4788,6 @@ soundStartGlobalDialogStream__FiPci              src/main/sounddialog.cpp
 soundPrintStream__Fi                             src/main/sounddialog.cpp
 __tf8HateBeam                                    src/main/innoruuk.cpp
 amxCheckIfAnyMonstersRemain__FP5__amxPi          src/main/amxautopropsetstate.cpp
+amxActivateShop__FP5__amxPi                      src/main/amxautopropsetstate.cpp
+amxSaveEndConfig__FP5__amxPi                     src/main/amxautopropsetstate.cpp
+amxHealPlayer__FP5__amxPi                        src/main/amxautopropsetstate.cpp

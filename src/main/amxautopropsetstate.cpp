@@ -1,5 +1,6 @@
 // Unit main/amxAutoPropSetState: amx natives that take an object or script name.
 #include "script.h"
+#include "mcconfig.h"
 
 extern "C" int amx_GetAddr(__amx *amx, int addr, int **out);
 extern "C" int amx_GetString(char *dst, int *src);
@@ -236,8 +237,15 @@ public:
 struct PlayerFlags {
     int a, b, c, d;
 };
+struct PlayerVitals {
+    int pad0, pad4, pad8;
+    float health;               // 0xC
+    float maxHealth;            // 0x10
+};
 struct PlayerSlot {
-    char pad0000[0xE0];
+    char pad0000[0xA0];
+    PlayerVitals vitals;        // 0xA0
+    char pad00B4[0xE0 - 0xB4];
     struct {
         int pad0;
         int pad4;
@@ -284,6 +292,68 @@ void checkForMonsters(GameObject *obj)
     if ((f & 0x28) == 0x20) {
         noMonsters = 0;
     }
+}
+
+extern char DLG_FireUpShopOnExit;
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+int DLG_Active(void);
+int netPlayerIsLocal(int player);
+void shopStart(int player, int a, int b);
+
+// Opens the shop for every local player, or once the dialog that is running closes.
+int amxActivateShop(__amx *amx, int *params)
+{
+    if (DLG_Active()) {
+        DLG_FireUpShopOnExit = 1;
+    } else {
+        for (int i = 0; i < nmPlayersAlive; i++) {
+            if (netPlayerIsLocal(playersAlive[i]))
+                shopStart(playersAlive[i], 0, 1);
+        }
+    }
+    return 0;
+}
+
+extern char floorDrawEnable;
+extern char objectDrawEnable;
+extern int gameNoDraw;
+extern unsigned char gameOver;
+extern int gamePause;
+extern int gameDifficulty;
+void MC_SaveConfig(void);
+
+// Ends the game: stops drawing, pauses, and records on the memory card which difficulty was beaten.
+int amxSaveEndConfig(__amx *amx, int *params)
+{
+    floorDrawEnable = 0;
+    objectDrawEnable = 0;
+    gameNoDraw = 1;
+    gameOver = 1;
+    gamePause = 1;
+    if (gameDifficulty == 1)
+        MC_GameConfig.f00 |= 1;
+    else if (gameDifficulty == 2)
+        MC_GameConfig.f00 |= 2;
+    MC_SaveConfig();
+    return 0;
+}
+
+extern const char D_00483A28[]; // "fx.lmp"
+extern const char D_004615A8[]; // "spel_cas_curelw.anm"
+struct AnimationHeader;
+int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
+
+// Plays the cure sound on the first player and tops up every player whose health is above zero.
+int amxHealPlayer(__amx *amx, int *params)
+{
+    soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00483A28, (char *)D_004615A8), (GameObject *)player[0].flags, 1.0f);
+    for (int i = 0; i < nmPlayers; i++) {
+        PlayerVitals *v = &player[i].vitals;
+        if (v->health > 0.0f)
+            v->health = v->maxHealth;
+    }
+    return 0;
 }
 
 // 1 when no live creature is left in the world.
