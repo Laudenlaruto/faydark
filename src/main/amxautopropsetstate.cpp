@@ -465,6 +465,38 @@ int amxGetPlayerVPosition(__amx *amx, int *params)
     return (int)(best * 128.0f);
 }
 
+struct DistObj {
+    char pad000[0x10];
+    Point3 pos;
+};
+
+extern "C" float sqrtf(float);
+
+// Distance from the named object to the nearest living player, capped at 100000.
+int amxClosestPlayerDist(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    DistObj *o = (DistObj *)objectFindObject(buf);
+    float best = 100000.0f;
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        DistObj *p = (DistObj *)player[playersAlive[i]].flags;
+        if (p) {
+            Point3 *q = &p->pos;
+            Point3 *r = &o->pos;
+            float dx = q->x - r->x;
+            float dy = q->y - r->y;
+            float dz = q->z - r->z;
+            float d = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d < best)
+                best = d;
+        }
+    }
+    return (int)best;
+}
+
 struct _cutscene;
 void cutStartScene(_cutscene *c, char *name);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
