@@ -20,6 +20,7 @@ public:
     int fA8;                    // 0xA8: its trail
 #ifdef NONMATCHING
     HateSoul(Point3 pos, Point3 dir, int h, int unused, int a);
+    void msg_run();
 #endif
 };
 

@@ -1,5 +1,6 @@
 // Unit main/Innoruuk.
 #include "innoruuk.h"
+#include "vec.h"
 
 void modelSetRelightAttachment(Point3 pos);
 void modelDrawAttachment(_modelHeader *model, _texture *tex, int flags, _modelHeader *parent, _drawRecord *rec,
@@ -34,6 +35,51 @@ void lightAdd(Light *l);
 void objectAddToRunList(GameObject *o);
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 p);
+
+#ifdef NONMATCHING
+void P_SetTrailWidth(int id, int width);
+void lightUpdatePosition(Light *l);
+// A hate soul for 600 frames: in its first 15 its trail widens; afterwards it turns 500..999 per frame (the other way when
+// fA0 is set) and drifts on a circle of 540 at height 50. Moves by dir and extends its trail with a point spiralling round
+// the direction of travel.
+// match.py: aligned 143/263 (size 0x424 vs 0x3d4). Left: retail shares one copy tail for the two eRand branches
+// (separate Point3 temps, one pointer in s0); ours copies dir in each branch.
+void HateSoul::msg_run()
+{
+    int age = frameNm - f54;
+    if (age < 15) {
+        P_SetTrailWidth(fA8, (int)((float)age * 0.06666666269f * 700.0f + 35.0f));
+        dir = Point3(icos(heading) * 540.0f, isin(heading) * 540.0f, 50.0f);
+    } else {
+        if (fA0 == 0) {
+            heading += eRand() % 500 + 500;
+            dir = Point3(icos(heading) * 540.0f, isin(heading) * 540.0f, 50.0f);
+        } else {
+            heading -= eRand() % 500 + 500;
+            dir = Point3(icos(heading) * 540.0f, isin(heading) * 540.0f, 50.0f);
+        }
+    }
+    move(dir);
+    float r = 0.7539999485f;
+    Point3 side(dir.y, -dir.x, 0.0f);
+    Point3 up(0.0f, 0.0f, 1.0f);
+    float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
+    side = side * inv;
+    side = side * (icos(frameNm * 0x1AE0) * r);
+    up = up * (isin(frameNm * 0x1AE0) * r);
+    Point3 at = side + up;
+    at += pos;
+    P_ExtendTrail(fA8, at);
+    if (fA4) {
+        light.x = pos.x;
+        light.y = pos.y;
+        light.z = pos.z;
+        lightUpdatePosition(&light);
+    }
+    if (frameNm - f54 >= 601)
+        delete this;
+}
+#endif
 
 #ifdef NONMATCHING
 // match.py: aligned 108/127 (size 0x1f4 vs 0x1fc). Same as LostSoul: retail keeps 0.0f in $f20 across the base constructor
