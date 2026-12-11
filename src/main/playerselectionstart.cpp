@@ -277,3 +277,86 @@ long long playerSelectionGetNPCActiveChunks(NPC *npc)
     return mask;
 }
 #endif
+
+extern char *npcLumpName;
+extern const char D_00476608[], D_00476798[], D_004767A8[], D_004767B8[], D_004767C8[];
+extern const char D_004767E0[], D_004767F0[], D_00476808[], D_00476818[], D_00476828[], D_00476838[];
+extern const char D_00485FF0[], D_00485FF8[];
+void *lumpFindResource(char *lump, char *name);
+void getVifAndTex(char *a, char *b, _modelHeader **model, _texture **tex);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+
+#ifdef NONMATCHING
+// Draft: retail spills `who` and who*4 to the stack and recomputes the target address from them at every step (frame 0xe0).
+// Looks up the lump resources (skins, hair and beard models with their colour textures, body parts) of one selectable character.
+void getHairAndSkin(int who)
+{
+    char buf[0x80];
+    char *t = (char *)&targets[who];
+    SelectTarget *s = &targets[who];
+    int n, c, h;
+    t[0x18] = 0;
+    while (1) {
+        sprintf(buf, D_00476608, s->name, t[0x18] + 1);
+        if (!lumpFindResource(npcLumpName, buf))
+            break;
+        t[0x18]++;
+    }
+    h = 0;
+    while (1) {
+        n = h + 1;
+        sprintf(buf, D_00476798, s->name, n);
+        s->hair[h] = (long long *)lumpFindResource(npcLumpName, buf);
+        if (!s->hair[h])
+            break;
+        c = 0;
+        while (1) {
+            sprintf(buf, D_004767A8, s->name, n, 'a' + c);
+            s->hairTex[h][c] = (_texture *)lumpFindResource(npcLumpName, buf);
+            if (!s->hairTex[h][c])
+                break;
+            c++;
+        }
+        if (!c)
+            break;
+        t[0x1A] = c;
+        h = n;
+    }
+    t[0x19] = h;
+    if (t[0x12])
+        t[0x19] = n;
+    h = 0;
+    while (1) {
+        n = h + 1;
+        sprintf(buf, D_004767B8, s->name, n);
+        s->beard[h] = (long long *)lumpFindResource(npcLumpName, buf);
+        if (!s->beard[h])
+            break;
+        c = 0;
+        while (1) {
+            sprintf(buf, D_004767C8, s->name, n, 'a' + c);
+            s->beardTex[h][c] = (_texture *)lumpFindResource(npcLumpName, buf);
+            if (!s->beardTex[h][c])
+                break;
+            c++;
+        }
+        h = n;
+        if (!c)
+            break;
+    }
+    t[0x1B] = n;
+    if (t[0x11] == 4) {
+        getVifAndTex(s->name, (char *)D_004767E0, (_modelHeader **)&s->body[0], &s->bodyTex[0]);
+        getVifAndTex(s->name, (char *)D_004767F0, (_modelHeader **)&s->body[1], &s->bodyTex[1]);
+        getVifAndTex(s->name, (char *)D_00476808, (_modelHeader **)&s->body[2], &s->bodyTex[2]);
+    } else {
+        getVifAndTex(s->name, (char *)D_00476818, (_modelHeader **)&s->body[0], &s->bodyTex[0]);
+        getVifAndTex(s->name, (char *)D_00476828, (_modelHeader **)&s->body[1], &s->bodyTex[1]);
+        getVifAndTex(s->name, (char *)D_00476838, (_modelHeader **)&s->body[2], &s->bodyTex[2]);
+    }
+    sprintf(buf, D_00485FF0, *(char **)(t + 0x14));
+    s->body[3] = (long long *)lumpFindResource(npcLumpName, buf);
+    sprintf(buf, D_00485FF8, *(char **)(t + 0x14));
+    s->bodyTex[3] = (_texture *)lumpFindResource(npcLumpName, buf);
+}
+#endif
