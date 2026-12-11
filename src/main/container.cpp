@@ -2075,3 +2075,85 @@ void FireTrail::msg_run()
         delete this;
 }
 #endif
+
+extern char D_00485448[];   // the key of the items a chest holds by name
+extern char D_00485450[];   // the key of the number of potions
+extern char D_00470990[];
+extern char D_00470C30[];
+extern char D_00470C48[];
+extern const float D_004815F8;
+extern const float D_004815FC;
+extern int catagry_1401[] asm("catagry.1401");
+extern int levelFlags;
+void hudGivePlayerGold(int player, Point3 at, int amount);
+
+// Throws item `d` out of the chest as a prop, at a random heading around the chest's.
+static inline void chestThrowItem(Chest *c, item::description *d)
+{
+    PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
+    if (p) {
+        Point3 off, at;
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = 12.0f;
+        at.x = c->pos.x + off.x;
+        at.y = c->pos.y;
+        at.z = c->pos.z + off.z;
+        new (p) PhProp(at, D_00470990, item::globalItem[item::getProxyMeshId(d)].name0,
+                       item::globalItem[item::getProxyMeshId(d)].name1, 1, 0x441, d, 1.0f);
+    }
+    if (p) {
+        int a = ((int)c->eRand() & 0x3FFF) - 0x2000;
+        Point3 v;
+        v.x = icos(c->heading + a);
+        v.y = isin(c->heading + a);
+        v.z = 0.0f;
+        *(float *)((char *)p + 0xFC) = v.x * 24.0f;
+        *(float *)((char *)p + 0x100) = v.y * 24.0f;
+        p->initStuff(0x441);
+    }
+}
+
+// NONMATCHING: 261/470 aligned, 0x6cc vs retail 0x77c (retail keeps 0x200 of stack: three separate description + Point3 slots; hoisting the descriptions made it worse). The first poke opens the chest (sound, animation, joins the run list) and throws
+// its contents out: the items it names, a number of potions, and random treasure; the next ones take its gold.
+#ifdef NONMATCHING
+void Chest::msg_poke(int who)
+{
+    if (f84 == 0) {
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470C30), this, 1.0f);
+        animAdd(&anim, (AnimationHeader *)resources[3].anim, 0x204);
+        f84 = 1;
+        objectAddToRunList(this);
+        f50 = frameNm;
+        if (f4C <= 0)
+            flags &= 0xFFEFFFFF;
+        for (int i = 0; findTagString(D_00485448, i); i++) {
+            item::description d;
+            item::create(findTagString(D_00485448, i), &d, -1, 0);
+            chestThrowItem(this, &d);
+        }
+        for (int i = 0; i < findTagInt(D_00485450, 0); i++) {
+            item::description d;
+            item::makeRandomPotion(&d);
+            chestThrowItem(this, &d);
+        }
+        for (int i = 0; findTagString(D_004853D0, i); i++) {
+            item::description d;
+            float value = findTagFloat(D_004853D0, i) * gameItemTreasureRamp();
+            value *= ((float)(int)eRand() * 0.0000152587890625f * D_004815F8 + D_004815FC) * 600.0f;
+            if (levelFlags & 0x10000)
+                value += value;
+            if (levelFlags & 0x8000)
+                value += value;
+            unsigned r = eRand();
+            if (item::createRandom(&d, (int)value, catagry_1401[r % 3], -1, 1))
+                chestThrowItem(this, &d);
+        }
+        return;
+    }
+    f54 = 1;
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470C48), this, 1.0f);
+    hudGivePlayerGold(who, pos, f4C);
+    f4C = 0;
+}
+#endif

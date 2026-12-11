@@ -1144,6 +1144,7 @@ public:
     int msg_getPokeName(unsigned short *buf, int who);
 #ifdef NONMATCHING
     void msg_run();
+    void msg_poke(int who);
 #endif
 };
 
