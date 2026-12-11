@@ -400,6 +400,10 @@ public:
     void msg_draw();
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);
+#ifdef NONMATCHING
+    void deathEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
+                     float push);
+#endif
 };
 class Minion : public Creature {
 public:

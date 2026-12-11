@@ -112,6 +112,62 @@ HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill
 }
 #endif
 
+#ifdef NONMATCHING
+// match.py: aligned 161/206 (size equal, 0x338). Left: register assignment (retail keeps model in s5, the index in s4 and
+// hoists &q, &v and &d but not &p) and the x-first schedule of the position adds.
+extern ParticleDef disintoInnoruukParticle;
+static inline void pointAddTo(Point3 *a, const Point3 *b)
+{
+    a->x += b->x;
+    a->y += b->y;
+    a->z += b->z;
+}
+// He falls apart: sprays particles from the points of his model (as many as the cube of the point's scale allows), pushed by `push` along the heading.
+void Innoruuk::deathEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
+                           float push)
+{
+    if (model) {
+        if (o)
+            o->flags |= 2;
+        float acc = 0.0f;
+        int n = modelGetNmShadowPoints(model) / 2;
+        for (int i = 0; i < n; i++) {
+            Point3 p;
+            float s;
+            modelGetShadowPos(model, anim, at, heading, i, &p, &s, 0, scale);
+            acc += s * s * s;
+            while (acc > 0.0f) {
+                acc -= 7.499999609e+12f;
+                float r = s * 9.999999747e-06f * 15.34999943f;
+                Point3 q;
+                float ra = (float)(int)eRand();
+                float rb = (float)(int)eRand();
+                float rc = (float)(int)eRand();
+                q.x = (ra * 1.52587890625e-05f - 0.5f) * r;
+                q.y = (rb * 1.52587890625e-05f - 0.5f) * r;
+                q.z = (rc * 1.52587890625e-05f - 0.5f) * r;
+                pointAddTo(&q, &p);
+                Point3 v;
+                float rd = (float)(int)eRand();
+                float re = (float)(int)eRand();
+                float rf = (float)(int)eRand();
+                v.x = rd * 1.52587890625e-05f * 4.139999866f;
+                v.y = re * 1.52587890625e-05f * 4.139999866f;
+                v.z = rf * 1.52587890625e-05f * 4.139999866f;
+                if (push != 0.0f) {
+                    Point3 d;
+                    d.x = icos(heading) * push;
+                    d.z = 0.0f;
+                    d.y = isin(heading) * push;
+                    pointAddTo(&q, &d);
+                }
+                P_AddParticle(&disintoInnoruukParticle, &q, &v, (float)(int)eRand() * 1.52587890625e-05f * 0.3999999762f);
+            }
+        }
+    }
+}
+#endif
+
 HateBeam::~HateBeam() {}
 
 #ifdef NONMATCHING
