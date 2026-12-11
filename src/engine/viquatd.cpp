@@ -10,6 +10,29 @@ void VIQuatD::ConvertTo(VIVect3D &v) const
 }
 
 #ifdef NONMATCHING
+// Draft of the unit rotation (conj(q) * (v, 0) * q); not compared: it carries the same libcall delay-slot `nop` difference
+// as Mul and Conjugate (the m2c draft has the same shape: two Mul calls on stack quaternions).
+void VIQuatD::UnitRotate(const VIVect3D &v, VIVect3D &out) const
+{
+    VIQuatD inv;
+    VIQuatD p;
+    VIQuatD t;
+    VIQuatD r;
+    inv.x = -x;
+    inv.y = -y;
+    inv.z = -z;
+    inv.w = w;
+    p.x = v.x;
+    p.y = v.y;
+    p.z = v.z;
+    p.w = 0.0;
+    t.Mul(inv, p);
+    r.Mul(t, *this);
+    out.x = r.x;
+    out.y = r.y;
+    out.z = r.z;
+}
+
 // Mul 43/144 aligned: same operations and order as retail (dpmul/dpsub/dpadd chain), but retail keeps a `nop` in every
 // libcall delay slot (0x240 bytes vs 0x1d0; -fno-delayed-branch does not change it).
 // this = a * b (Hamilton product).
