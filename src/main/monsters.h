@@ -3,6 +3,9 @@
 #define MONSTERS_H
 
 #include "creature.h"
+#ifdef NONMATCHING
+#include "web.h"
+#endif
 
 class Mermaid : public Creature {
 public:
@@ -42,7 +45,16 @@ public:
 
 class BlackWidow : public Creature {
 public:
+#ifdef NONMATCHING
+    int f3C0;
+    int pad3C4[2];
+    int f3CC;
+    Web web;                    // 0x3D0
+    int pad40C;
+    BlackWidow(Point3 pos, short h, char **tags, char *name);
+#else
     char pad3C0[0x410 - sizeof(Creature)];
+#endif
     void msg_draw();
     GameObject *clone();
     void loseBodyPart(int part);

@@ -173,6 +173,52 @@ SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, sm
 }
 #endif
 
+#ifdef NONMATCHING
+extern GameObject::resourceMap blackWidowResourceMap[];
+int strticmp(const char *a, const char *b);
+
+BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
+    : Creature(pos, h, blackWidowResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags), web(0x23, 0xB4)
+{
+    heading = h;
+    moveSpeed = 140.0f;
+    turnSpeed = 0.6999999881f;
+    createdFrame = frameNm;
+    radius = 15.0f;
+    speedScale = 0.5f;
+    fAC = 0x12;
+    flags64 |= 0x8000001000LL;
+    f58[2] = 0.8999999762f;
+    active = 0;
+    state = 0;
+    f3CC = 0;
+    f3C0 = 0;
+    setParameters(1.0f, 1.199999928f, 1.0f, 1.0f, 1.0f, 1);
+    animInitState(&animation);
+    if (strticmp(name, "blackwidowpit") == 0) {
+        animAdd(&animation, (AnimationHeader *)resources[18].anim, 4);
+        flags |= 1;
+        flags64 |= 0x01200800LL;
+        state = 0x10;
+    } else {
+        animAdd(&animation, (AnimationHeader *)resources[14].anim, 1);
+        animRandomizeTime(&animation);
+        state = 0;
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x10, 0.3999999762f, 1, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(4, 0.5f, 2, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(6, 0.1999999881f, 2, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(8, 0.2999999821f, 4, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(9, 0.2999999821f, 4, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(10, 0.2999999821f, 4, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(11, 0.2999999821f, 4, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(0x12, 2.299999952f, 1, 0, 0, 0, 0, 0, 0);
+    finishConstruction();
+}
+#endif
+
 extern const float D_004814D0;
 extern ParticleDef particlePoisonDrop;
 float gameDifficultyScale();

@@ -49,6 +49,7 @@ public:
     int f38;
     void start(Point3 from, Point3 to, int delay);
 #ifdef NONMATCHING
+    Web(int count, int speed);
     void start(Point3 from, Creature *at, float speed, int delay);
 #endif
 };
