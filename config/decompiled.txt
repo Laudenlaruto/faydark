@@ -4807,4 +4807,5 @@ amxSimpleNewWorld__FP5__amxPi                     src/main/amxautopropsetstate.c
 amxNewWorld__FP5__amxPi                           src/main/amxautopropsetstate.cpp
 amxEntityRideVehicle__FP5__amxPi                  src/main/amxautopropsetstate.cpp
 msg_hurt__11SpiderQueenfP10GameObjecti            src/main/web.cpp
+setState__11SmallSpideri                          src/main/web.cpp
 __10ArenabeastG6Point3sPPc                        src/main/arenabeast.cpp

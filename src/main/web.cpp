@@ -253,6 +253,39 @@ void SmallSpider::msg_collision(GameObject *other)
     Creature::msg_collision(other);
 }
 
+// State 0 waits 120 to 419 frames, 1 wanders to a new spot, 5, 8 and 9 stay in the state it is in, and 10 (dying) leaves a
+// splat on the floor, plays one of four death animations and calls vfnC0.
+void SmallSpider::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 300 + 120);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 3);
+        break;
+    case 5:
+    case 8:
+    case 9:
+        newState = state;
+        break;
+    case 10:
+        flags |= 9;
+        floorAdd(pos, (short)eRand(), (float)(int)(eRand() % 10 + 10), 6, 1);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3 + (eRand() & 3)].anim, 0.3f, 6);
+        if (flags & 2)
+            animSetToEnd(&animation);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+
 // Waits for its wake-up time (state 0), wanders (state 1), and leaves the run list once its death animation is over (state 10).
 void SmallSpider::msg_run()
 {

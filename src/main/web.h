@@ -11,6 +11,7 @@ public:
     void msg_collision(GameObject *other);
     void msg_draw();
     GameObject *clone();
+    void setState(int newState);
 };
 
 class PoisonProjectile : public Projectile {
