@@ -304,4 +304,46 @@ void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
         e.x = 0.0;
     }
 }
+
+// Drafts of the element-wise matrix op scalar, unrolled (Add and Mul both 27/111 aligned, 0x138 vs 0x1bc): retail is 33
+// instructions longer (it leaves a nop after the soft-float calls and reloads the operands), so the rest of the body is shifted.
+void VIMatrix44D::Add(const VIMatrix44D &m, double s)
+{
+    row[0].x = m.row[0].x + s;
+    row[0].y = m.row[0].y + s;
+    row[0].z = m.row[0].z + s;
+    row[0].w = m.row[0].w + s;
+    row[1].x = m.row[1].x + s;
+    row[1].y = m.row[1].y + s;
+    row[1].z = m.row[1].z + s;
+    row[1].w = m.row[1].w + s;
+    row[2].x = m.row[2].x + s;
+    row[2].y = m.row[2].y + s;
+    row[2].z = m.row[2].z + s;
+    row[2].w = m.row[2].w + s;
+    row[3].x = m.row[3].x + s;
+    row[3].y = m.row[3].y + s;
+    row[3].z = m.row[3].z + s;
+    row[3].w = m.row[3].w + s;
+}
+
+void VIMatrix44D::Mul(const VIMatrix44D &m, double s)
+{
+    row[0].x = m.row[0].x * s;
+    row[0].y = m.row[0].y * s;
+    row[0].z = m.row[0].z * s;
+    row[0].w = m.row[0].w * s;
+    row[1].x = m.row[1].x * s;
+    row[1].y = m.row[1].y * s;
+    row[1].z = m.row[1].z * s;
+    row[1].w = m.row[1].w * s;
+    row[2].x = m.row[2].x * s;
+    row[2].y = m.row[2].y * s;
+    row[2].z = m.row[2].z * s;
+    row[2].w = m.row[2].w * s;
+    row[3].x = m.row[3].x * s;
+    row[3].y = m.row[3].y * s;
+    row[3].z = m.row[3].z * s;
+    row[3].w = m.row[3].w * s;
+}
 #endif
