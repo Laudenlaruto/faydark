@@ -433,6 +433,7 @@ public:
     void msg_draw();
     void msg_trigger(int id);
     int canGrab();
+    void msg_hurt(float damage, GameObject *from, int kind);
 };
 class Nightmare;
 class UndeadKnight : public Creature {

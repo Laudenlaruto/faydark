@@ -238,6 +238,40 @@ void SmallSpider::msg_run()
     }
 }
 
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
+                               Point3 *dir, float scale);
+
+// While hurt, she sheds a part of herself at each health threshold (180 - 20 * i, i = 2..7): an effect at the part's
+// attachment and the matching chunk bits lost. The ints from 0x404 are per-part cooldowns (the frame it may next fire).
+void SpiderQueen::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (processing)
+        return;
+    Creature::msg_hurt(damage, from, kind);
+    for (int i = 2; i < 8; i++) {
+        if (hitPoints <= (float)(180 - i * 20) && ((int *)((char *)this + 0x404))[i] == 0) {
+            ((int *)((char *)this + 0x404))[i] = stunStart + 20;
+            Point3 pt;
+            Point3 dir;
+            _modelHeader *model = (_modelHeader *)resources[1].anim;
+            Point3 at = pos;
+            modelGetCharAttachmentPos(model, at, heading, &animation, i, &pt, &dir, speedScale);
+            addEffect(3, pt);
+            switch (i - 2) {
+            case 0: chunkSet |= 0x8021041; break;
+            case 1: chunkSet |= 0x42082; break;
+            case 2: chunkSet |= 0x184104; break;
+            case 3: chunkSet |= 0x10208208; break;
+            case 4: chunkSet |= 0x3810410; break;
+            case 5: chunkSet |= 0x1400820; break;
+            }
+        }
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    strcpy(bossMeterName, "Shelox");
+    bossMeterCurrent = (int)hitPoints;
+}
+
 // Draws the queen with a big shadow.
 void SpiderQueen::msg_draw()
 {
