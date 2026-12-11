@@ -11,6 +11,11 @@ Newest first. One entry per working session / scheduled run.
   struct {short adj; short pad; fn} cast, and Point3 stack locals reached through `Point3 *` locals schedule like retail. typeid(*o)
   works with a local `class type_info` (as in creature.h) and N dummy virtuals to reach the slot. Retail list walks keep the base in
   one register and index with a second (`addu s1,s2,a2`); every form tried (pointer, index, byte offset) puts them the other way round.
+- Late additions: amxHitPlayers drafted 103/105 (preheader `li s4,23984` vs `move s2,s3` order differs). Small units tried afterwards:
+  SkillShockOfFire::initRamps 25/46 (same store scheduling as SkillFrostStorm::initRamps), SpellHarmTouch::run 31/42 (spellharmtouch.cpp,
+  min.s operand order and constant load order), SpellHarmTouch ctor 28/40 (spellharmtouchctor.cpp; retail keeps `this` in v0 and stores
+  skill before caster). DIntr/EIntr and _DelayThreadHandler are handwritten (di/ei/mfc0) and left alone; LavaTractor's ctor needs a
+  Vehicle subclass, which would emit its vtable in the wrong place.
 
 ## 2026-12-10 (unattended run, Container unit): two matches, eight drafts
 - Matched (container.cpp, listed): Savepoint::updatePlayersReady, Savepoint::msg_draw.
