@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-11 (unattended run, amxAutoPropSetState unit): four matches, eleven drafts
+- Matched (src/main/amxautopropsetstate.cpp, listed): amxClosestPlayerDist, amxSimpleNewWorld, amxNewWorld, amxEntityRideVehicle.
+- NONMATCHING drafts (build still matching): amxMoveMonster 53/61, amxObjectInPlayerTrigger 27/62, amxGetPlayerVDir 27/64,
+  amxStartPropAnim 70/72, amxStartNPCAnim 74/90, amxAutoPropSetState 57/62, amxReapEnemies 83/106, plus the earlier amxCountLiveObjects,
+  amxFollowPath, amxDecayPlayerLights, amxTrigger, amxLightEffect. Untouched: amxHitPlayers, amxGivePlayerItem, amxGivePlayerRandomItem.
+- Lessons: `c1 0x10044` is an inlined sqrt.s, so write sqrtf. A virtual call through a vtable thunk (lh adj, lw fn, jalr) is a plain
+  struct {short adj; short pad; fn} cast, and Point3 stack locals reached through `Point3 *` locals schedule like retail. typeid(*o)
+  works with a local `class type_info` (as in creature.h) and N dummy virtuals to reach the slot. Retail list walks keep the base in
+  one register and index with a second (`addu s1,s2,a2`); every form tried (pointer, index, byte offset) puts them the other way round.
+
 ## 2026-12-10 (unattended run, Container unit): two matches, eight drafts
 - Matched (container.cpp, listed): Savepoint::updatePlayersReady, Savepoint::msg_draw.
 - NONMATCHING drafts (build still matching): Trap::msg_run 76/99, Teleporter::msg_run 111/159, OniBall ctor 103/111,
