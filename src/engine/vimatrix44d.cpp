@@ -289,4 +289,19 @@ void VIMatrix44D::ConvertToEulerZXY(VIVect3D &e) const
         e.x = 0.0;
     }
 }
+
+// Euler angles, X then Y then Z (the double version of VIMatrix44::ConvertToEulerXYZ); same retail differences as ZXY (50/82 aligned, 0x108 vs 0x148).
+void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
+{
+    double cy = sqrt(row[0].x * row[0].x + row[0].y * row[0].y);
+    if (cy > 0.0) {
+        e.z = atan2(row[1].z, row[2].z);
+        e.y = atan2(-row[0].z, cy);
+        e.x = atan2(row[0].y, row[0].x);
+    } else {
+        e.z = atan2(-row[2].y, row[1].y);
+        e.y = atan2(-row[0].z, cy);
+        e.x = 0.0;
+    }
+}
 #endif

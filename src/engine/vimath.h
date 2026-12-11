@@ -201,6 +201,7 @@ public:
     void RotateZ(double a);
     void Rotate(const VIQuatD &q);
     void ConvertToEulerZXY(VIVect3D &v) const;
+    void ConvertToEulerXYZ(VIVect3D &v) const;
 };
 
 // 4-component float vector (a matrix row).
