@@ -351,6 +351,10 @@ public:
 };
 class Arenabeast : public Creature {
 public:
+    char pad3C0[0x3C8 - 0x3C0];
+    ListHead *f3C8;             // 0x3C8
+    int f3CC;                   // 0x3CC
+    // void msg_moveCollision(GameObject **others);   // declared once it matches: an unmatched override shifts the build
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
