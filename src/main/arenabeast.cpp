@@ -102,6 +102,46 @@ void Arenabeast::setState(int newState)
 }
 #endif
 
+extern GameObject::resourceMap arenabeastResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+
+Arenabeast::Arenabeast(Point3 pos, short h, char **tags)
+    : Creature(pos, h, arenabeastResourceMap, 10.0f, tags)
+{
+    c28 = 0x55;
+    c29 = 0x50;
+    radius = 50.0f;
+    f58[4] = 0.3f;
+    f58[2] = 0.2f;
+    speedScale = 1.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x8801LL << 18;
+    turnSpeed = 0.6f;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    fE4 = 0;
+    setParameters(60.0f, 2.4f, 2.0f, 4.2f, 10.5f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[17].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(5, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 0.6f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xA, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xB, 0.4f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xC, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(9, 0.6f, 0x11, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(3, 0.6f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.6f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xD, 2.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    f3C4 = eRand() % 300 + stunStart + 300;
+    finishConstruction();
+}
+
 // The trigger puts it on the boss meter and starts its music.
 void Arenabeast::msg_trigger(int id)
 {
