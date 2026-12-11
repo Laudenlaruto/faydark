@@ -599,7 +599,7 @@ int netGetLocalPlayerNm(int idx);
 void hudSetInfoMessage(unsigned short *msg, int time, int who, char flag);
 
 // In a network game: 1 (with a message for the local player) while the active player's zone-prevent timer is running, else arms the timer.
-int checkZonePrevent(void)
+static inline int zonePreventBody(void)
 {
     if (netNetworkMode && activePlayer != -1) {
         if (player[activePlayer].tail.zonePrevent != 0) {
@@ -611,6 +611,33 @@ int checkZonePrevent(void)
     }
     return 0;
 }
+
+int checkZonePrevent(void)
+{
+    return zonePreventBody();
+}
+
+extern char scriptInPostAction;
+void gameNetKick(int keep);
+void doNewWorld(char *name);
+
+#ifdef NONMATCHING  // 49/55 aligned: the inlined zone check keeps its result in v0 where retail uses v1
+// Starts the world named by the script unless the zone-prevent timer is running (always allowed from a post action).
+int amxNewWorld(__amx *amx, int *params)
+{
+    struct {
+        char name[0xA0];
+        int *addr;
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.name, l.addr);
+    if (scriptInPostAction || !zonePreventBody()) {
+        gameNetKick(0);
+        doNewWorld(l.name);
+    }
+    return 0;
+}
+#endif
 
 struct VSlot {              // a virtual table entry: this adjustment, then the function
     short adj;
