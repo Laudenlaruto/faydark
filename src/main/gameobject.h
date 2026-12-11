@@ -1071,6 +1071,7 @@ public:
     void msg_trigger(int id);
 #ifdef NONMATCHING
     int findPath(int depth);
+    void msg_run();
 #endif
 };
 

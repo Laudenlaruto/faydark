@@ -1682,6 +1682,126 @@ int FallPlatform::findPath(int depth)
 }
 #endif
 
+extern char D_00470670[];   // "door_fallplatform%d.anm"
+extern const float D_00481570, D_00481574, D_00481578;
+void worldSetDoorFlash(_worldHeader *w, int door, int on);
+
+// NONMATCHING: 254/364 aligned, size 0x598 vs 0x5b0 (states 2-4 are close; state 0's typeid loops differ: retail keeps the list base in s5 and
+// calls the virtual through the neighbour in a different register). A door platform's state (f50): 0 waits until something stands on it (then starts the
+// chain of neighbours via findPath and tells the ones off the path to trigger), 1 shakes (the door flashes on some
+// frames) and plays a sound, 2 falls with an increasing speed, 3 waits 4 frames, 4 rises back in 60 frames on a hermite curve.
+#ifdef NONMATCHING
+void FallPlatform::msg_run()
+{
+    switch ((int)f50) {
+    case 0: {
+        GameObject *found[0x40];
+        Point3 lo, hi;
+        worldFindDoorBoundingBox(world, f4C, &lo, &hi);
+        lo.z -= 12.0f;
+        hi.z += 6.0f;
+        objectFindInBox(lo, hi, found, 0x40);
+        int on = 0;
+        for (int i = 0; found[i]; i++) {
+            if (found[i]->flags & 1)
+                continue;
+            on = 1;
+            break;
+        }
+        if (!on)
+            break;
+        if ((signed char)f69) {
+            findPath(0);
+            static GameObject *list[0x20];
+            Point3 a, b;
+            a.x = pos.x - 156.0f;
+            a.y = pos.y - 156.0f;
+            a.z = pos.z - 60.0f;
+            b.x = pos.x + 156.0f;
+            b.y = pos.y + 156.0f;
+            b.z = pos.z + 60.0f;
+            objectFindInBox(a, b, list, 0x20);
+            int best = 0;
+            for (GameObject **p = list; *p; p++) {
+                if (*p != this && typeid(**p) == typeid(FallPlatform) && ((FallPlatform *)*p)->f64 == frameNm &&
+                    best < ((FallPlatform *)*p)->f6A)
+                    best = ((FallPlatform *)*p)->f6A;
+            }
+            for (GameObject **p = list; *p; p++) {
+                if (*p != this && typeid(**p) == typeid(FallPlatform) &&
+                    (((FallPlatform *)*p)->f64 != frameNm || ((FallPlatform *)*p)->f6A < best))
+                    (*p)->msg_trigger(1);
+            }
+        }
+        objectAddToRunList(this);
+        f50 = (GameObject *)1;
+        break;
+    }
+    case 1: {
+        int n = f54;
+        f54 = n + 1;
+        if ((unsigned)(n - 3) < 3)
+            worldSetDoorFlash(world, f4C, 1);
+        if ((unsigned)(f54 - 15) < 3)
+            worldSetDoorFlash(world, f4C, 1);
+        if (((signed char)f69 ? 0x31 : 0x22) - f6C < f54) {
+            f54 = 0;
+            f50 = (GameObject *)2;
+            char name[0x40];
+            sprintf(name, D_00470670, eRand() % 3 + 1);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
+        }
+        break;
+    }
+    case 2: {
+        f58 += D_00481570;
+        f5C += f58 * D_00481574;
+        Point3 p;
+        p.x = 0.0f;
+        p.y = 0.0f;
+        p.z = -f5C;
+        worldMoveDoor(world, f4C, p, 0);
+        worldSetDoorHeight(world, f4C, (float)(int)((float)f4E - f5C));
+        if (f5C > 720.0f) {
+            f54 = 0;
+            f50 = (GameObject *)3;
+            objectAddToSlowRunList(this);
+        }
+        break;
+    }
+    case 3:
+        if (f54++ >= 4) {
+            f50 = (GameObject *)4;
+            objectAddToRunList(this);
+            f54 = -(eRand() & 0x1F);
+        }
+        break;
+    case 4: {
+        f54++;
+        if (f54 >= 0) {
+            float t = (float)(60 - f54) * D_00481578;
+            if (t < 0.0f) {
+                t = 0.0f;
+                worldSetDoorHeight(world, f4C, (float)f4E);
+                objectAddToMediumRunList(this);
+                f54 = 0;
+                f58 = t;
+                f5C = t;
+                f50 = 0;
+            }
+            float h = evalHermite(t, 0.0f, 1.0f, 0.0f, 2.0f);
+            Point3 p;
+            p.x = 0.0f;
+            p.y = 0.0f;
+            p.z = h * -360.0f;
+            worldMoveDoor(world, f4C, p, (short)(int)(p.z * 153.0f));
+        }
+        break;
+    }
+    }
+}
+#endif
+
 extern const float D_00481608;   // radius of the soul's spiral trail
 void lightUpdatePosition(Light *l);
 

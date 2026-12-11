@@ -8,8 +8,12 @@ Newest first. One entry per working session / scheduled run.
 - IceBall::msg_run 148/290 and Chest::msg_run 139/307 (container.cpp): retail's random-vector loops keep &v in a register
   (x through the pointer, y/z straight off the stack) and IceBall's sampling code is duplicated (peeled first iteration); the source
   form is unknown. Chest::f58 is now `signed char` (retail uses `lb`).
-- Not started: Root::msg_run (rsqrt, static ResourceMaps, shadow points), OniBall, FallPlatform, UnholyAura, Sparks::msg_run,
-  Chest::msg_poke.
+- OniBall::msg_run 291/319 (the near miss of the run, below the 95% bar for the permuter): retail fills the clamp's delay slot
+  with the D_00481634 load and orders the $f20/$f21 saves differently. Idioms found: `sqrtf(distSq(..))` for a 3D distance,
+  `(int)eRand() % 0x10000` for the signed modulo, `(float)(int)(eRand() % 1000)` for a plain cvt.s.w, and two separate ifs
+  (`if (homing) {..} if (!homing) turn /= 5;`) for retail's bnezl shape.
+- FallPlatform::msg_run 254/364 (states 2-4 close, state 0's typeid loops not).
+- Not started: Root::msg_run (rsqrt, static ResourceMaps, shadow points), UnholyAura, Sparks::msg_run, Chest::msg_poke.
 
 ## 2026-12-11 (unattended run, engine soft-double units): VIMatrix44D 8 matches, VIQuatD drafts
 - Matched (src/engine/vimatrix44d.cpp, listed): VIMatrix44D ctor, dtor, Identity, Debug, Transpose x2, SwapRows, Store.
