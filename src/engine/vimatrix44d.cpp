@@ -153,4 +153,32 @@ void VIMatrix44D::Scale(double s)
     row[1].y = s;
     row[2].z = s;
 }
+
+// Draft, same store-folding difference as Scale(double) (retail keeps every store): the per-axis scale is on the diagonal.
+void VIMatrix44D::Scale(const VIVect3D &s)
+{
+    row[0].x = 0.0;
+    row[0].y = 0.0;
+    row[0].z = 0.0;
+    row[0].w = 0.0;
+    row[1].x = 0.0;
+    row[1].y = 0.0;
+    row[1].z = 0.0;
+    row[1].w = 0.0;
+    row[2].x = 0.0;
+    row[2].y = 0.0;
+    row[2].z = 0.0;
+    row[2].w = 0.0;
+    row[3].x = 0.0;
+    row[3].y = 0.0;
+    row[3].z = 0.0;
+    row[3].w = 0.0;
+    row[0].x = 1.0;
+    row[1].y = 1.0;
+    row[2].z = 1.0;
+    row[3].w = 1.0;
+    row[0].x = s.x;
+    row[1].y = s.y;
+    row[2].z = s.z;
+}
 #endif
