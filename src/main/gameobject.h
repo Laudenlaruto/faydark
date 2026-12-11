@@ -516,6 +516,9 @@ public:
     int fB4;
     OniBall(Point3 pos, int, GameObject *owner, _vagHeader *);
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class LostSoul : public Projectile {

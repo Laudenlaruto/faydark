@@ -263,7 +263,9 @@ void Lever::msg_draw()
 }
 
 struct PlayerSlot {
-    char pad0000[0x5570];
+    char pad0000[0xAC];
+    float hp;                   // 0xAC
+    char pad00B0[0x5570 - 0xB0];
     GameObject *creature;       // 0x5570
     char pad5574[0x5DB0 - 0x5574];
 };
@@ -1077,6 +1079,95 @@ void Chest::msg_run()
 }
 #endif
 
+#ifdef NONMATCHING
+extern const float D_0048162C;
+extern const float D_00481630;
+extern const float D_00481634;
+extern int blockButton[];
+struct PadState {
+    int pad00[2];
+    int buttons;                     // 0x08
+    int pad0C[0x58 / 4 - 3];
+};
+extern PadState pad[];
+extern ParticleDef oniRedParticle;
+extern ParticleDef oniBlueParticle;
+int playerGetSkillRank(int who, int skill);
+
+// NONMATCHING: 291/319 aligned, size 0x4f4 vs 0x50c (retail fills the clamp's delay slot with the D_00481634 load and has a different prologue order of $f20/$f21). Homes on the nearest player with Life Tap (skill 0x3B), or wanders to a
+// random point near itself; a blocking player with life left becomes the target and the ball speeds up with distance.
+void OniBall::msg_run()
+{
+    int best = -1;
+    float bestDist = D_0048162C;
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        int s = playersAlive[i];
+        if (playerGetSkillRank(s, 0x3B) > 0) {
+            GameObject *c = player[s].creature;
+            float d = sqrtf(distSq(&c->pos, &pos));
+            if (d < bestDist) {
+                best = s;
+                bestDist = d;
+            }
+        }
+    }
+    int homing = 0;
+    if ((int)eRand() % 0x10000 < 0x1428) {
+        f68.x = pos.x - 500.0f + (float)(int)(eRand() % 1000);
+        f68.y = pos.y - 500.0f + (float)(int)(eRand() % 1000);
+        f68.z = pos.z - (float)(int)(eRand() % 500) + 500.0f;
+    }
+    if (best != -1) {
+        if (player[best].hp > 0.0f && (pad[best].buttons & blockButton[best])) {
+            GameObject *c = player[best].creature;
+            homing = 1;
+            f68.x = c->pos.x;
+            f68.y = c->pos.y;
+            f68.z = c->pos.z + 36.0f;
+        }
+    }
+    int turn = 0x666;
+    int speed = 200;
+    if (homing) {
+        float t = dist2D(&f68, &pos) * D_00481630;
+        if (t > 1.0f)
+            t = 1.0f;
+        else if (t < D_00481634)
+            t = D_00481634;
+        speed = (int)(t * (float)speed);
+    }
+    if (!homing)
+        turn /= 5;
+    short d = (short)(iatan2(f68.y - pos.y, f68.x - pos.x) - heading);
+    int a = d < 0 ? -d : d;
+    if (a >= turn) {
+        if (d <= 0)
+            heading = heading - turn;
+        else
+            heading = heading + turn;
+    } else {
+        heading = heading + d;
+    }
+    f5C.x = icos(heading) * (float)speed;
+    f5C.y = isin(heading) * (float)speed;
+    short t = (short)f5C.y;
+    if ((unsigned short)(t + 9) < 0x13)
+        f5C.z = 0.0f;
+    else
+        f5C.z = t > 0 ? 200.0f : -200.0f;
+    if (!homing)
+        f5C = Point3(icos(heading) * 60.0f, isin(heading) * 60.0f, 50.0f);
+    Point3 zero(0.0f, 0.0f, 0.0f);
+    if (f74 == 0)
+        P_AddParticle(&oniRedParticle, &pos, &zero, 0.0f);
+    else
+        P_AddParticle(&oniBlueParticle, &pos, &zero, 0.0f);
+    move(f5C);
+    if (frameNm >= f54)
+        delete this;
+}
+#endif
+
 // Loads what msg_save wrote and looks the model and texture up in the lump.
 int Container::msg_load(char *buf)
 {
@@ -1347,8 +1438,8 @@ void IceBall::msg_run()
     }
     soundPan2D(fA4, &pos, 1.0f);
     int i = 0;
+    Point3 v;
     do {
-        Point3 v;
         do {
             v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
             v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
