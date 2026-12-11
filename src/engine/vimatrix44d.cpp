@@ -1,0 +1,69 @@
+// srs/VIMatrix44D: the double-precision 4x4 matrix (soft-float: dpmul, dpadd...).
+#include "vimath.h"
+
+VIMatrix44D::VIMatrix44D()
+{
+    Zero();
+}
+
+#ifdef NONMATCHING
+// The copy constructor 51/53 and operator= 39/41 aligned: same operations as retail, but retail leaves `jr ra; nop` after
+// the last `sd` where this compiler puts that store in the delay slot (same as the VIQuatD drafts).
+VIMatrix44D::VIMatrix44D(const VIMatrix44D &m)
+{
+    row[0] = m.row[0];
+    row[1] = m.row[1];
+    row[2] = m.row[2];
+    row[3] = m.row[3];
+}
+
+VIMatrix44D &VIMatrix44D::operator=(const VIMatrix44D &m)
+{
+    row[0] = m.row[0];
+    row[1] = m.row[1];
+    row[2] = m.row[2];
+    row[3] = m.row[3];
+    return *this;
+}
+#endif
+
+VIMatrix44D::~VIMatrix44D()
+{
+}
+
+#ifdef NONMATCHING
+// 6/22 aligned: retail stores rows through row pointers (row 0 x,y,z,w; rows 1..3 w,x,y,z) and ends with `jr ra; nop`.
+void VIMatrix44D::Zero()
+{
+    row[0].x = 0.0;
+    row[0].y = 0.0;
+    row[0].z = 0.0;
+    row[0].w = 0.0;
+    row[1].x = 0.0;
+    row[1].y = 0.0;
+    row[1].z = 0.0;
+    row[1].w = 0.0;
+    row[2].x = 0.0;
+    row[2].y = 0.0;
+    row[2].z = 0.0;
+    row[2].w = 0.0;
+    row[3].x = 0.0;
+    row[3].y = 0.0;
+    row[3].z = 0.0;
+    row[3].w = 0.0;
+}
+#endif
+
+void VIMatrix44D::Identity()
+{
+    Zero();
+    row[0].x = 1.0;
+    row[1].y = 1.0;
+    row[2].z = 1.0;
+    row[3].w = 1.0;
+}
+
+int VIMatrix44D::Debug()
+{
+    return 0;
+}

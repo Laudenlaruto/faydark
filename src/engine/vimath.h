@@ -169,6 +169,9 @@ VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m);   // row vector times 
 class VIVect4D {
 public:
     double x, y, z, w;
+
+    VIVect4D() { x = 0.0; y = 0.0; z = 0.0; w = 0.0; }
+    VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
 };
 
 class VIQuatD;
@@ -177,7 +180,12 @@ class VIMatrix44D {
 public:
     VIVect4D row[4];
     VIMatrix44D();
+    VIMatrix44D(const VIMatrix44D &m);
     ~VIMatrix44D();
+    VIMatrix44D &operator=(const VIMatrix44D &m);
+    void Zero();
+    void Identity();
+    int Debug();
     void Rotate(const VIQuatD &q);
     void ConvertToEulerZXY(VIVect3D &v) const;
 };

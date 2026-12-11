@@ -4811,3 +4811,7 @@ setState__11SmallSpideri                          src/main/web.cpp
 setState__6Spideri                                src/main/web.cpp
 __10ArenabeastG6Point3sPPc                        src/main/arenabeast.cpp
 amxHitPlayers__FP5__amxPi                     src/main/amxautopropsetstate.cpp
+__11VIMatrix44D                               src/engine/vimatrix44d.cpp
+_$_11VIMatrix44D                              src/engine/vimatrix44d.cpp
+Identity__11VIMatrix44D                       src/engine/vimatrix44d.cpp
+Debug__11VIMatrix44D                          src/engine/vimatrix44d.cpp
