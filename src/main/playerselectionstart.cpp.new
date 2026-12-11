@@ -1,0 +1,42 @@
+
+struct Font;
+extern Font *mediumFont;
+extern signed char language;
+extern int nameGridCount;
+extern int nameGridW;
+extern int nameGridPos;
+extern float nameGridSrcX, nameGridSrcY, nameGridSrcW;
+extern float nameGridDstX, nameGridDstY, nameGridDstW;
+extern int otherHermiteTime;
+extern const char D_00476888[];
+extern const char D_004768A0[];
+unsigned short *textGetString(char *name);
+int fontStringSizeu(Font *font, unsigned short *s, int max);
+
+// Moves the name-pad cursor to grid cell pos (-1/-2 are the two wide buttons, -3 none); snap skips the animation.
+void setNewGridPosition(int pos, int snap)
+{
+    int old = nameGridPos;
+    if (pos != old) {
+        nameGridSrcX = nameGridDstX;
+        nameGridSrcY = nameGridDstY;
+        nameGridSrcW = nameGridDstW;
+        if (pos == -1 || pos == -2) {
+            const char *s = pos == -1 ? D_00476888 : D_004768A0;
+            nameGridDstX = (language == 0 ? 0 : 0x1D) + (pos == -1 ? 0xE9 : 0xA3);
+            nameGridDstY = nameGridCount / nameGridW * 0x14 + 0x7A;
+            nameGridDstW = fontStringSizeu(mediumFont, textGetString((char *)s), 1000000) + 10;
+        } else {
+            nameGridDstW = 20.0f;
+            nameGridDstY = pos / nameGridW * 0x14 + 0x7A;
+            nameGridDstX = pos % nameGridW * 0x14 + (language == 0 ? 0 : 0x1D) + 0x3D;
+        }
+        if (old == -3 || snap != 0) {
+            nameGridSrcX = nameGridDstX;
+            nameGridSrcY = nameGridDstY;
+            nameGridSrcW = nameGridDstW;
+        }
+        nameGridPos = pos;
+        otherHermiteTime = 0;
+    }
+}

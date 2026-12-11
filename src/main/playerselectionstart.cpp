@@ -134,3 +134,56 @@ void playerSelectionEnforce()
     }
 }
 #endif
+
+struct Font;
+extern Font *mediumFont;
+extern int nameGridCount;
+extern int nameGridW;
+extern int nameGridPos;
+extern float nameGridSrcX, nameGridSrcY, nameGridSrcW;
+extern float nameGridDstX, nameGridDstY, nameGridDstW;
+extern int otherHermiteTime;
+extern const char D_00476888[];
+extern const char D_004768A0[];
+unsigned short *textGetString(char *name);
+int fontStringSizeu(Font *font, unsigned short *s, int max);
+
+#ifdef NONMATCHING
+// 68/103 aligned, 0x18c vs retail 0x19c: retail computes the divide and the language ternary separately in each wide-button
+// branch (div issued before the shared mflo tail) and the else branch's stores are scheduled differently; two-branch,
+// ternary and int-temp forms tried.
+// Moves the name-pad cursor to grid cell pos (-1/-2 are the two wide buttons, -3 none); snap skips the animation.
+void setNewGridPosition(int pos, int snap)
+{
+    if (pos != nameGridPos) {
+        nameGridSrcX = nameGridDstX;
+        nameGridSrcY = nameGridDstY;
+        nameGridSrcW = nameGridDstW;
+        if (pos == -1 || pos == -2) {
+            const char *s;
+            int x;
+            if (pos == -1) {
+                s = D_00476888;
+                x = (language == 0 ? 0 : 0x1D) + 0xE9;
+            } else {
+                s = D_004768A0;
+                x = (language == 0 ? 0 : 0x1D) + 0xA3;
+            }
+            nameGridDstX = x;
+            nameGridDstY = nameGridCount / nameGridW * 0x14 + 0x7A;
+            nameGridDstW = fontStringSizeu(mediumFont, textGetString((char *)s), 1000000) + 10;
+        } else {
+            nameGridDstW = 20.0f;
+            nameGridDstY = pos / nameGridW * 0x14 + 0x7A;
+            nameGridDstX = pos % nameGridW * 0x14 + (language == 0 ? 0 : 0x1D) + 0x3D;
+        }
+        if (nameGridPos == -3 || snap != 0) {
+            nameGridSrcX = nameGridDstX;
+            nameGridSrcY = nameGridDstY;
+            nameGridSrcW = nameGridDstW;
+        }
+        nameGridPos = pos;
+        otherHermiteTime = 0;
+    }
+}
+#endif
