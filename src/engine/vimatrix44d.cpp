@@ -327,6 +327,31 @@ void VIMatrix44D::Add(const VIMatrix44D &m, double s)
     row[3].w = m.row[3].w + s;
 }
 
+// Draft of the matrix sum, 81/128 aligned (0x1c8 vs 0x200): row pointers taken up front reproduce retail's hoisted bases and
+// the three spills; what is left is the nop retail keeps after each dpadd call and the order of the spill slots.
+void VIMatrix44D::Add(const VIMatrix44D &a, const VIMatrix44D &b)
+{
+    const VIVect4D *a1 = &a.row[1], *a2 = &a.row[2], *a3 = &a.row[3];
+    const VIVect4D *b1 = &b.row[1], *b2 = &b.row[2], *b3 = &b.row[3];
+    VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
+    row[0].x = a.row[0].x + b.row[0].x;
+    row[0].y = a.row[0].y + b.row[0].y;
+    row[0].z = a.row[0].z + b.row[0].z;
+    row[0].w = a.row[0].w + b.row[0].w;
+    r1->x = a1->x + b1->x;
+    r1->y = a1->y + b1->y;
+    r1->z = a1->z + b1->z;
+    r1->w = a1->w + b1->w;
+    r2->x = a2->x + b2->x;
+    r2->y = a2->y + b2->y;
+    r2->z = a2->z + b2->z;
+    r2->w = a2->w + b2->w;
+    r3->x = a3->x + b3->x;
+    r3->y = a3->y + b3->y;
+    r3->z = a3->z + b3->z;
+    r3->w = a3->w + b3->w;
+}
+
 void VIMatrix44D::Mul(const VIMatrix44D &m, double s)
 {
     row[0].x = m.row[0].x * s;

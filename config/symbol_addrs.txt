@@ -7322,6 +7322,7 @@ desiredMusicDuckAmount = 0x00485968; // size:0x4
 effectsBufferSize = 0x0048599C; // size:0x4
 nmAmbientGroups = 0x004859BC; // size:0x4
 mcDisableStartupScript = 0x004859E0; // size:0x1
+netStartBytes = 0x004859F0; // size:0x8
 actCount = 0x00485AA8; // size:0x4
 MC_Debug = 0x00485AAC; // size:0x1
 localFrameCount.1158 = 0x00485AC8; // size:0x4
