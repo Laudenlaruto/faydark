@@ -685,6 +685,56 @@ int amxStartPropAnim(__amx *amx, int *params)
 
 extern const float D_0047FC94;
 
+void objectUpdateInGrid(GameObject *obj);
+struct RideThunk {
+    short adj;
+    short pad;
+    void (*fn)(void *self, Point3 *in, Point3 *out, unsigned short *angle);
+};
+struct RideObject {
+    char pad0[0x10];
+    Point3 pos;                 // 0x10
+    char pad1c[0x38 - 0x1C];
+    unsigned short facing;      // 0x38
+};
+struct RideSource {
+    char pad0[0x48];
+    char *vtable;               // 0x48
+};
+
+// Places the first object where the second's attachment point (offset by the script's x/y/z) lies, and turns it to match.
+int amxEntityRideVehicle(__amx *amx, int *params)
+{
+    struct {
+        char b[0xA0];
+        char a[0x80];
+        int *addr;
+        int pad[3];
+        Point3 in;
+        int padIn;
+        Point3 out;
+        int padOut;
+        unsigned short angle;
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.a, l.addr);
+    amx_GetAddr(amx, params[2], &l.addr);
+    amx_GetString(l.b, l.addr);
+    RideSource *src = (RideSource *)objectFindObject(l.b);
+    RideObject *dst = (RideObject *)objectFindObject(l.a);
+    Point3 *in = &l.in;
+    Point3 *out = &l.out;
+    in->x = (float)params[3];
+    in->y = (float)params[4];
+    in->z = (float)params[5];
+    RideThunk *t = (RideThunk *)(src->vtable + 0x98);
+    t->fn((char *)src + t->adj, in, out, &l.angle);
+    dst->pos = *out;
+    dst->facing = l.angle + params[6];
+    objectUpdateInGrid((GameObject *)dst);
+    return 0;
+}
+
 #ifdef NONMATCHING  // 74/90 aligned: list-walk register allocation (same unsolved shape as amxTrigger)
 // Starts the animation named by the script on every creature the object name matches.
 int amxStartNPCAnim(__amx *amx, int *params)

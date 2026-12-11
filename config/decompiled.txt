@@ -4805,3 +4805,4 @@ doNewWorld__FPc                                   src/main/amxautopropsetstate.c
 amxClosestPlayerDist__FP5__amxPi                  src/main/amxautopropsetstate.cpp
 amxSimpleNewWorld__FP5__amxPi                     src/main/amxautopropsetstate.cpp
 amxNewWorld__FP5__amxPi                           src/main/amxautopropsetstate.cpp
+amxEntityRideVehicle__FP5__amxPi                  src/main/amxautopropsetstate.cpp
