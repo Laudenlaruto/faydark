@@ -720,6 +720,47 @@ int amxTrigger(__amx *amx, int *params)
 }
 #endif
 
+struct VSlotI {
+    short adj;
+    short pad;
+    int (*fn)(void *self, void *arg);
+};
+struct TypeName {
+    char *name;
+};
+TypeName *typeTrigger(void) __asm__("__tf7Trigger");
+void objectFindObjectByClass(char *name, GameObject **out, int max);
+
+#ifdef NONMATCHING  // 27/62 aligned: retail walks the list by byte index with the base in s4 and the entry in s0 (same as amxTrigger)
+// 1 when the named object is inside the zone of any enabled trigger.
+int amxObjectInPlayerTrigger(__amx *amx, int *params)
+{
+    struct {
+        char buf[0xA0];
+        int *addr;
+        int pad[3];
+        char *list[0x32];
+    } l;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.buf, l.addr);
+    void *obj = objectFindObject(l.buf);
+    if (obj == 0)
+        return 0;
+    char **p = l.list;
+    objectFindObjectByClass(typeTrigger()->name, (GameObject **)p, 0x32);
+    unsigned i = 0;
+    while (p[i]) {
+        char *t = p[i++];
+        if (*(int *)(t + 0x68) != -1) {
+            VSlotI *s = (VSlotI *)(*(char **)(t + 0x48) + 0x88);
+            if (s->fn(t + s->adj, obj))
+                return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 class LightEffect : public GameObject {
 public:
     LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
