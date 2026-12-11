@@ -1003,6 +1003,80 @@ void Chest::msg_draw()
     modelDraw(model, tex, 1, pos, &mat, a, f54, rec, 0);
 }
 
+#ifdef NONMATCHING
+extern char D_00470BF0[];
+extern const float D_004815E8;
+extern const float D_004815EC;
+extern const float D_004815F0;
+extern const float D_004815F4;
+extern ParticleDef fuseParticle asm("fuseParticle_007D7720");
+extern ParticleDef smokeParticle asm("smokeParticle_007D7770");
+void makeExplosion(Point3 at, float size);
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
+                               Point3 *dir, float scale);
+void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
+                        int flags);
+
+// NONMATCHING: 139/307 aligned, size 0x460 vs 0x4cc retail. Retail reaches the random vector's x through a register holding &v
+// (y and z straight off the stack), keeps `&pos` in s2, and its scaling/abs code is ordered differently; the source form
+// behind that is unknown. While the chest burns (f58) it smokes at its fuse attachment point and,
+// 90 frames after f50, blows up: sound, explosion, radial damage, scorch mark and a light, then deletes itself.
+void Chest::msg_run()
+{
+    animAdvanceAnimation(&anim, &pos, 0, 0);
+    if (f58) {
+        Point3 at;
+        modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, 0, 0, &at, 0, 1.0f);
+        Point3 v;
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        if (v.z < 0.0f)
+            v.z = -v.z;
+        v.x *= 5.0f;
+        v.y *= 5.0f;
+        v.z = v.z * 5.0f * 5.0f;
+        P_AddParticle(&fuseParticle, &at, &v, 0.0f);
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        if (v.z < 0.0f)
+            v.z = -v.z;
+        v.x *= D_004815E8;
+        v.y *= D_004815E8;
+        v.z = v.z * D_004815E8 * D_004815EC;
+        P_AddParticle(&smokeParticle, &at, &v, 0.0f);
+        if ((float)(frameNm - f50) > 90.0f) {
+            Point3 p;
+            p.x = pos.x;
+            p.y = pos.y;
+            p.z = pos.z + D_004815F0;
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470BF0), this, 1.0f);
+            makeExplosion(p, 2.0f);
+            objectRadialDamage(this, pos, 4, 0.0f, 0.0f, 0x40800, 0, 0);
+            Point3 q;
+            q.x = pos.x;
+            q.y = pos.y;
+            q.z = pos.z + 1.0f;
+            floorAdd(q, eRand(), 48.0f, 9, 0);
+            void *mem = blockAlloc(sizeof(LightEffect));
+            if (mem)
+                new (mem) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, D_004815F4);
+            delete this;
+        }
+    } else if (anim.status & 0x80) {
+        f84 = 2;
+        objectDoMyActions(this, 1);
+        objectRemoveFromRunList(this);
+    }
+}
+#endif
+
 // Loads what msg_save wrote and looks the model and texture up in the lump.
 int Container::msg_load(char *buf)
 {

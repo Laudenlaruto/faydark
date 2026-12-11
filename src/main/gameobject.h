@@ -1125,7 +1125,7 @@ public:
     short f4C;
     int f50;
     int f54;
-    unsigned char f58;
+    signed char f58;
     signed char f59;
     AnimationState anim;   // 0x5C
     int f84;
@@ -1134,6 +1134,9 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     int msg_getPokeName(unsigned short *buf, int who);
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 // A pile of gold on the floor (size 0xC0).
