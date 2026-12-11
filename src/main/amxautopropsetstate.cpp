@@ -356,6 +356,58 @@ int amxHealPlayer(__amx *amx, int *params)
     return 0;
 }
 
+class Spell {
+public:
+    char pad000[0x20];
+};
+class Skill;
+class Creature {
+public:
+    void addSpell(Spell *spell);
+};
+class SpellHornOmenEffect : public Spell {
+public:
+    SpellHornOmenEffect(int a, Creature *owner, Skill *skill);
+};
+extern Skill *skills[];
+
+// Puts the horn-omen effect on every player's creature.
+int amxHornOmen(__amx *amx, int *params)
+{
+    for (int i = 0; i < nmPlayers; i++) {
+        if (player[i].flags) {
+            SpellHornOmenEffect *s = new (blockAlloc(sizeof(SpellHornOmenEffect))) SpellHornOmenEffect(1, (Creature *)player[i].flags, skills[29]);
+            ((Creature *)player[i].flags)->addSpell(s);
+        }
+    }
+    return 0;
+}
+
+struct ScriptArgs {           // the running script object, as far as its argument list goes
+    char pad000[0x2C];
+    char **argv;                // 0x2C: null-terminated "name=value" strings
+};
+extern ScriptArgs *currentRunningObject;
+extern "C" int strncmp(const char *a, const char *b, unsigned int n);
+extern const char D_00483A40[]; // "level="
+void gameNetKick(int keep);
+void doNewWorld(char *name);
+
+// Loads the world named by the script's "level=" argument.
+int amxNewWorldParameter(__amx *amx, int *params)
+{
+    char **p = currentRunningObject->argv;
+    while (*p) {
+        if (strncmp(*p, D_00483A40, 6) == 0) {
+            gameNetKick(0);
+            doNewWorld(*p + 6);
+            return 0;
+        }
+        p++;
+    }
+    return 0;
+}
+
 // 1 when no live creature is left in the world.
 int amxCheckIfAnyMonstersRemain(__amx *amx, int *params)
 {

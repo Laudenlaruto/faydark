@@ -4791,3 +4791,5 @@ amxCheckIfAnyMonstersRemain__FP5__amxPi          src/main/amxautopropsetstate.cp
 amxActivateShop__FP5__amxPi                      src/main/amxautopropsetstate.cpp
 amxSaveEndConfig__FP5__amxPi                     src/main/amxautopropsetstate.cpp
 amxHealPlayer__FP5__amxPi                        src/main/amxautopropsetstate.cpp
+amxNewWorldParameter__FP5__amxPi                 src/main/amxautopropsetstate.cpp
+amxHornOmen__FP5__amxPi                          src/main/amxautopropsetstate.cpp
