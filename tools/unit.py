@@ -62,20 +62,34 @@ def queue_units():
             yield status, unit
 
 
+# a function definition starting in column 0: `T *Cls::name(args)` then `{` on the same line or the next
+DEF = re.compile(r"[^\s;/=#{}][^;/=]*?\b([A-Za-z_][\w:~]*)\s*\([^;{}]*\)\s*(?:const\s*)?(\{.*)?$")
+
+
 def nonmatching_names() -> set:
-    """Qualified names (e.g. Creature::isEnemy) defined inside #ifdef NONMATCHING."""
+    """Qualified names (e.g. Creature::isEnemy) of drafts: defined inside #ifdef NONMATCHING, or a member function
+    defined anywhere in src/ (a near miss compiled on purpose but not listed in config/decompiled.txt, such as a
+    class's key function, see docs/decompiling.md). classify() tries `matched` first, so a listed function
+    is never counted as a draft."""
     names = set()
     for src in (ROOT / "src").rglob("*.c*"):
+        lines = src.read_text(errors="replace").splitlines()
         inside = False
-        for line in src.read_text(errors="replace").splitlines():
+        for i, line in enumerate(lines):
             st = line.strip()
-            if st == "#ifdef NONMATCHING":
+            if st.split("//")[0].strip() == "#ifdef NONMATCHING":
                 inside = True
             elif st.startswith("#endif"):
                 inside = False
             elif inside and not st.startswith(("//", "extern", "typedef", "inline")):
                 m = re.match(r"[^;/]*?([\w:~]+)\s*\([^;]*$", line)
                 if m:
+                    names.add(m.group(1))
+            m = DEF.match(line)
+            # member functions only: a free function's name can be shared by several static functions
+            if m and "::" in m.group(1) and not line.startswith(("extern", "typedef", "inline", "static inline")):
+                nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+                if m.group(2) or nxt.startswith("{"):
                     names.add(m.group(1))
     return names
 

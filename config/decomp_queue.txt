@@ -8,7 +8,7 @@
 partial main/initFile+lumpFind+ResourceMap (resource/lump loader, src/main/resource.cpp)  44  11768
 partial main/item                                39   33488
 partial   main/Creature                             86   47032
-wip     main/GameObject                   169  137952
+partial     main/GameObject                   169  137952
 partial main/Light                              36   10008
 partial main/GameObject_2                         55   21656
 partial main/blockAllocInit                      26    3040
@@ -42,7 +42,7 @@ partial main/drawCharacterCallBack              50   26776
 partial main/Trigger                             10    2136
 partial main/playSoundForDlg          21    7824
 partial main/scriptGetGameState                   14    1736
-wip     main/GutChunk                           91   76456
+partial     main/GutChunk                           91   76456
 partial main/CloudGiant                           12   12432
 partial main/Demon                               9    6432
 partial main/LavaMonster                         14   11952
@@ -63,7 +63,7 @@ wip     srs/VIMatrix33                           24    3536
 partial srs/VIMatrix44                             34    7216
 partial srs/VICollRay                             9    1856
 # srs/VIMatrix44_2 (13 functions): VU0 macro code (lqc2/vmula/sqc2), assembly in the original; not decompilable without inline asm
-wip   srs/VIString                             50    5084
+partial   srs/VIString                             50    5084
 wip   srs/VIQuatD                               13    4412
 todo  srs/VIMatrix44D                            44   25408
 partial main/Scorpion                               5    3520
@@ -75,15 +75,15 @@ partial  main/Mermaid                             4    1064
 partial main/SeaMonster                            7    2944
 todo  main/Innoruuk                              23   27672
 partial  main/Froglock                              8    6616
-wip   main/Gnome                               11    5248
-wip   main/Cyclops                           11    5760
-wip   main/Wraith                           10    5744
+partial   main/Gnome                               11    5248
+partial   main/Cyclops                           11    5760
+partial   main/Wraith                           10    5744
 partial  main/AntQueen                          23   14872
 todo  main/Web                                   43   29128
 todo  main/FireBeetle                            16   10104
-wip   main/Container                            132   47192
+partial   main/Container                            132   47192
 todo  main/AutoProp                              64   30704
-wip   main/GothTrap                             20    3728
+partial   main/GothTrap                             20    3728
 todo  main/Orc                                   29   21880
 todo  main/Goblin                                21   14976
 todo  main/Torch                                 20    7736
