@@ -15,7 +15,7 @@ Newest first. One entry per working session / scheduled run.
 - FallPlatform::msg_run 254/364 (states 2-4 close, state 0's typeid loops not).
 - UnholyAura::msg_run 177/399 (retail spills the owner and &owner->pos to the stack, so every register after that differs;
   the constants and structure follow the asm) and Sparks::msg_run 137/429 (retail resamples the fire-smoke vectors twice).
-- Chest::msg_poke 261/470 (retail keeps three separate description slots, 0x200 of stack; hoisting them made it worse) and Root::msg_run 113/318 (head near: retail keeps 20.0f/0.0f in $f22/$f23 throughout; static ResourceMap guards differ).
+- Chest::msg_poke 261/470 (retail keeps three separate description slots, 0x200 of stack; hoisting them made it worse) and Root::msg_run 119/318 (head near: retail keeps 20.0f/0.0f in $f22/$f23 throughout; static ResourceMap guards differ).
 
 ## 2026-12-11 (unattended run, engine soft-double units): VIMatrix44D 8 matches, VIQuatD drafts
 - Matched (src/engine/vimatrix44d.cpp, listed): VIMatrix44D ctor, dtor, Identity, Debug, Transpose x2, SwapRows, Store.

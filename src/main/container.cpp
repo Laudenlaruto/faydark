@@ -2181,26 +2181,31 @@ static inline _modelHeader *objectModel(GameObject *o)
     return e->fn((char *)o + e->off);
 }
 
-// NONMATCHING: 113/318 aligned, 0x4b0 vs retail 0x500 (the head is near: retail loads D_00481610 into $f21 first and keeps 20.0f/0.0f in $f22/$f23 for the whole function; our static ResourceMaps are not guarded the same way). The root turns and drags itself around its target (fB0): it follows the target at 20
+// NONMATCHING: 119/318 aligned, 0x4b0 vs retail 0x500 (the head is near: retail loads D_00481610 into $f21 first and keeps 20.0f/0.0f in $f22/$f23 for the whole function; our static ResourceMaps are not guarded the same way). The root turns and drags itself around its target (fB0): it follows the target at 20
 // units, sprinkles leaf particles from the target's shadow points, and dies at its end frame.
 #ifdef NONMATCHING
 void Root::msg_run()
 {
     heading += 0x1FF;
-    Point3 dir(icos(heading) * D_00481610, isin(heading) * D_00481610, D_00481614);
+    float zero = 0.0f;
+    float twenty = 20.0f;
+    float k = D_00481610;
+    float cx = icos(heading) * k;
+    float cy = isin(heading) * k;
+    Point3 dir(cx, cy, D_00481614);
     f5C = dir;
     Point3 side;
     side.x = f5C.y;
     GameObject *t = fB0;
     f5C.z = (float)fBC * D_00481618;
     side.y = -f5C.x;
-    side.z = 0.0f;
+    side.z = zero;
     float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
     side.x *= inv;
     side.y *= inv;
     side.z *= inv;
-    pos.x = t->pos.x + icos(frameNm << 11) * 20.0f;
-    pos.y = t->pos.y + isin(frameNm << 11) * 20.0f;
+    pos.x = t->pos.x + icos(frameNm << 11) * twenty;
+    pos.y = t->pos.y + isin(frameNm << 11) * twenty;
     pos.z = pos.z + f5C.z;
     if ((float)(frameNm - f54) < 90.0f)
         P_ExtendTrail(fB8, pos);
@@ -2233,11 +2238,11 @@ void Root::msg_run()
                 sp.x += r.x;
                 sp.y += r.y;
                 sp.z = sp.z + r.z + D_00481624;
-                Point3 zero;
-                zero.x = 0.0f;
-                zero.y = 0.0f;
-                zero.z = 0.0f;
-                P_AddParticle(&rootParticle, &sp, &zero, 0.0f);
+                Point3 zv;
+                zv.x = 0.0f;
+                zv.y = 0.0f;
+                zv.z = 0.0f;
+                P_AddParticle(&rootParticle, &sp, &zv, 0.0f);
             }
         }
     }
