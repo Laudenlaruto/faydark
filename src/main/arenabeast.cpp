@@ -12,8 +12,8 @@ void animGlobalSync(AnimationState *a);
 
 #ifdef NONMATCHING
 // Exact in match.py (290/290), NONMATCHING because listing it breaks tools/check.py's loader image (39 bytes in
-// __7CyclopsG6Point3sPPci, "bitoff is 3880 bytes shorter"): the float pool (0.3f, 0.1f, retail-truncated spellings
-// tried) and jump table are not placed where retail has them.
+// __7CyclopsG6Point3sPPci, "bitoff is 3880 bytes shorter"): retail's float pool has six unmerged gp entries (0.3, 0.3,
+// 0.1, 0.1, 0.1, 0.3 at 0x481AE4..) where our assembler merges equal values, and the jump table is not placed there.
 // Each state starts its animation: the idle and wander ones with a transition, the attacks and hurts as one-shots; the
 // states it can be hurt or attack in also remember themselves (f3C0) and when to leave (f100).
 void Arenabeast::setState(int newState)
@@ -23,13 +23,13 @@ void Arenabeast::setState(int newState)
     switch (newState) {
     case 0:
         f100 = (GameObject *)(stunStart + eRand() % 0x78);
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.2999999821f, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
         f100 = (GameObject *)(stunStart + eRand() % 0x78 + 300);
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.2999999821f, 0x803);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         break;
     case 3:
@@ -94,7 +94,7 @@ void Arenabeast::setState(int newState)
         animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, 0.09999999404f, 0.09999999404f, 0x10);
         break;
     case 10:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.2999999821f, 6);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 6);
         vfnC0();
         break;
     }
