@@ -743,9 +743,9 @@ int amxHitPlayers(__amx *amx, int *params)
     Point3 v;
     amx_GetAddr(amx, params[1], &addr);
     amx_GetString(buf, addr);
-    char *target = (char *)objectFindObject(buf);
+    DistObj *target = (DistObj *)objectFindObject(buf);
     for (int i = 0; i < nmPlayersAlive; i++) {
-        Point3 *tp = (Point3 *)(target + 0x10);
+        Point3 *tp = &target->pos;
         HitBody *b = (HitBody *)player[playersAlive[i]].flags;
         Point3 *bp = &b->pos;
         float dx = bp->x - tp->x;
