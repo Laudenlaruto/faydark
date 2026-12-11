@@ -265,6 +265,9 @@ class Spider : public Creature {
 public:
     int kind;                   // 0x3C0: 1 and 2 are the other two skins
     char pad3C4[0x3C8 - 0x3C4];
+#ifdef NONMATCHING
+    Spider(Point3 pos, short h, char **tags);
+#endif
     GameObject *clone();
     void msg_draw();
 };

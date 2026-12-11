@@ -63,6 +63,51 @@ extern const float D_004813A4, D_004813A8, D_004813AC;
 void objectAddToSlowRunList(GameObject *o);
 void animRandomizeTime(AnimationState *a);
 
+extern GameObject::resourceMap spiderResourceMap[];
+extern char levelName[];
+extern "C" char *strstr(const char *, const char *);
+
+// The skin follows the level: an "ice" level makes the white one (1, drawn with its tint turned), a "tower" level the
+// other (2).
+// NONMATCHING: 72/136 identical (aligned 105/140, size 0x230 vs 0x220); only the order of the float constant loads and
+// the event stores around setParameters differs.
+#ifdef NONMATCHING
+Spider::Spider(Point3 pos, short h, char **tags)
+    : Creature(pos, h, spiderResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags)
+{
+    radius = 48.0f;
+    moveSpeed = 80.0f;
+    turnSpeed = 0.7f;
+    createdFrame = frameNm;
+    heading = h;
+    active = 0;
+    state = 0;
+    setParameters(8.0f, 1.0f, 1.6f, 1.6f, 5.5f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
+    animRandomizeTime(&animation);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    objectAddToSlowRunList(this);
+    resources[9].anim->events[0].flags = 2;
+    resources[9].anim->events[0].time = 0.3f;
+    resources[9].anim->events[1].flags = 1;
+    resources[9].anim->events[1].time = 0.3f;
+    resources[12].anim->events[0].flags = 1;
+    resources[12].anim->events[0].time = 0.01f;
+    resources[11].anim->events[0].flags = 4;
+    resources[11].anim->events[0].time = 0.4f;
+    resources[11].anim->events[1].flags = 1;
+    resources[11].anim->events[1].time = 0.4f;
+    if (strstr(levelName + 0x51, "ice")) {
+        kind = 1;
+        f58[2] = -1.0f;
+        f58[1] = 1.0f;
+    } else if (strstr(levelName + 0x51, "tower")) {
+        kind = 2;
+    }
+}
+#endif
+
 // NONMATCHING: 68/81 identical (aligned 73/81); only the scheduling of the float constant loads and the stores around
 // setParameters differ.
 #ifdef NONMATCHING
