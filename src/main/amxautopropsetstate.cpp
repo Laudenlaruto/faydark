@@ -1038,6 +1038,40 @@ void amxRegisterNatives(__amx *amx)
 void objectRemoveFromGrid(GameObject *obj);
 void objectUpdateInGrid(GameObject *obj);
 
+#ifdef NONMATCHING  // 53/61 aligned: retail keeps the list entry in v0 and the scratch in v1; we copy it v0 -> v1
+// Moves every object found under the first name onto the position (and 0x38 field) of the object named second.
+int amxMoveMonster(__amx *amx, int *params)
+{
+    struct {
+        char a[0xA0];
+        char b[0xA0];
+        int *addr;
+        int pad[3];
+        GameObject *list[0x200];
+    } l;
+    GameObject **p;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.a, l.addr);
+    GameObject **first = l.list;
+    objectFindObject(l.a, first, 0x200);
+    amx_GetAddr(amx, params[2], &l.addr);
+    amx_GetString(l.b, l.addr);
+    char *dst = (char *)objectFindObject(l.b);
+    if (dst != 0) {
+        if (*first != 0) {
+            p = l.list;
+            do {
+                *(Point3 *)((char *)*p + 0x10) = *(Point3 *)(dst + 0x10);
+                *(unsigned short *)((char *)*p + 0x38) = *(unsigned short *)(dst + 0x38);
+                objectUpdateInGrid(*p);
+                p++;
+            } while (*p != 0);
+        }
+    }
+    return 0;
+}
+#endif
+
 #ifdef NONMATCHING  // 29/33 aligned: retail reloads *p for the call argument (upstream uses volatile)
 // Takes every object found under a name out of the collision grid and hides it (flag 8 of byte 0x23A).
 int amxHideMonster(__amx *amx, int *params)
