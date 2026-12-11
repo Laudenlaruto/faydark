@@ -717,6 +717,55 @@ public:
     virtual void SetState(int state);
 };
 
+struct HitBody {
+    char pad0[0x10];
+    Point3 pos;                 // 0x10
+    char pad1c[0x2EC - 0x1C];
+    unsigned short angle;       // 0x2EC
+    char pad2ee[0x2F4 - 0x2EE];
+    float knock;                // 0x2F4
+    char pad2f8[0x48 - 0x48];
+    char *vtable() { return *(char **)((char *)this + 0x48); }
+};
+short iatan2(float y, float x);
+struct HitThunk {
+    short adj;
+    short pad;
+    void (*fn)(void *self, float f, int a, int b);
+};
+
+#ifdef NONMATCHING  // 103/105 aligned: only the preheader order of `li s4,sizeof(PlayerSlot)` and `move s2,s3` differs
+// Knocks back (and turns) every living player within the radius of the named object.
+int amxHitPlayers(__amx *amx, int *params)
+{
+    char buf[0xA0];
+    int *addr;
+    Point3 v;
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(buf, addr);
+    char *target = (char *)objectFindObject(buf);
+    for (int i = 0; i < nmPlayersAlive; i++) {
+        Point3 *tp = (Point3 *)(target + 0x10);
+        HitBody *b = (HitBody *)player[playersAlive[i]].flags;
+        Point3 *bp = &b->pos;
+        float dx = bp->x - tp->x;
+        float dy = bp->y - tp->y;
+        float dz = bp->z - tp->z;
+        if (sqrtf(dx * dx + dy * dy + dz * dz) < (float)params[2]) {
+            v.x = dx;
+            HitThunk *t = (HitThunk *)(b->vtable() + 0x10);
+            float f = (float)params[3];
+            v.y = bp->y - tp->y;
+            v.z = bp->z - tp->z;
+            t->fn((char *)b + t->adj, f, 0, 0);
+            ((HitBody *)player[playersAlive[i]].flags)->knock = (float)params[4];
+            ((HitBody *)player[playersAlive[i]].flags)->angle = iatan2(v.y, v.x);
+        }
+    }
+    return 0;
+}
+#endif
+
 extern const float D_0047FC9C;
 extern const float D_0047FCA0;
 int objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
