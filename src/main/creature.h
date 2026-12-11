@@ -351,13 +351,17 @@ public:
 };
 class Arenabeast : public Creature {
 public:
-    char pad3C0[0x3C8 - 0x3C0];
+    int f3C0;                   // 0x3C0: the state it was last asked to go to
+    int f3C4;                   // 0x3C4
     ListHead *f3C8;             // 0x3C8
     int f3CC;                   // 0x3CC
     // void msg_moveCollision(GameObject **others);   // declared once it matches: an unmatched override shifts the build
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
+#ifdef NONMATCHING
+    void setState(int newState);
+#endif
 };
 class CloudGiant : public Creature {
 public:

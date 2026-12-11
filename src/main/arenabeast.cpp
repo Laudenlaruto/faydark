@@ -7,6 +7,100 @@ extern "C" char *strcpy(char *dst, const char *src);
 
 void soundResetStream(int stream);
 void soundStartMusic(char *name, int flags);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+#ifdef NONMATCHING
+// Exact in match.py (290/290), NONMATCHING because listing it breaks tools/check.py's loader image (39 bytes in
+// __7CyclopsG6Point3sPPci, "bitoff is 3880 bytes shorter"): the float pool (0.3f, 0.1f, retail-truncated spellings
+// tried) and jump table are not placed where retail has them.
+// Each state starts its animation: the idle and wander ones with a transition, the attacks and hurts as one-shots; the
+// states it can be hurt or attack in also remember themselves (f3C0) and when to leave (f100).
+void Arenabeast::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.2999999821f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.2999999821f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (state != 3 && state != 6 && state != 0x12 && state != 0xE && state != 0xF)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.5f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 6:
+    case 14:
+    case 15:
+    case 18:
+        if (newState == 0xF)
+            animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.5f, 0.5f, 8);
+        else if (newState == 0xE)
+            animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.5f, 0.5f, 8);
+        else if (newState == 0x12)
+            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.5f, 0.5f, 8);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[7].anim, 0.5f, 0.5f, 8);
+        f100 = (GameObject *)(eRand() % 0x14);
+        f3C0 = newState;
+        break;
+    case 13:
+    case 16:
+    case 17:
+        if (newState == 0x10)
+            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.5f, 0.5f, 8);
+        else if (newState == 0x11)
+            animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.5f, 0.5f, 8);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.5f, 0.5f, 8);
+        f100 = (GameObject *)(eRand() % 0x14);
+        f3C0 = newState;
+        break;
+    case 21:
+    case 22:
+    case 23:
+        if (newState == 0x16)
+            animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.5f, 0.5f, 0x808);
+        else if (newState == 0x17)
+            animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.5f, 0.5f, 0x808);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.5f, 0.5f, 0x808);
+        f100 = (GameObject *)(eRand() % 0x14);
+        f3C0 = newState;
+        f3C8 = 0;
+        f3CC = 0;
+        break;
+    case 8:
+        newState = state;
+        break;
+    case 5:
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.09999999404f, 3);
+        break;
+    case 20:
+        animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, 0.09999999404f, 0.09999999404f, 0x10);
+        f3C4 = eRand() % 300 + stunStart + 300;
+        break;
+    case 19:
+        animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, 0.09999999404f, 0.09999999404f, 0x10);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.2999999821f, 6);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
 
 // The trigger puts it on the boss meter and starts its music.
 void Arenabeast::msg_trigger(int id)
