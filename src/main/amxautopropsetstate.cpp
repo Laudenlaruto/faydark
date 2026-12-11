@@ -685,6 +685,61 @@ int amxStartPropAnim(__amx *amx, int *params)
 
 extern const float D_0047FC94;
 
+class type_info {
+public:
+    const char *name;
+    virtual ~type_info();
+    bool operator==(const type_info &) const;
+};
+class AutoProp {
+public:
+    char pad0[0x48];
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void SetState(int state);
+};
+
+#ifdef NONMATCHING  // 57/62 aligned: only the list-walk operand order differs (addu s1,s2,a2 in retail; ours a2,s2)
+// Sets the state of every AutoProp found under the name.
+int amxAutoPropSetState(__amx *amx, int *params)
+{
+    struct {
+        char name[0xA0];
+        int *addr;
+        int pad[3];
+        AutoProp *list[0x64];
+    } l;
+    int i = 0;
+    amx_GetAddr(amx, params[1], &l.addr);
+    amx_GetString(l.name, l.addr);
+    AutoProp **p = l.list;
+    objectFindObject(l.name, (GameObject **)p, 0x64);
+    if (*p) {
+        do {
+            if (typeid(*p[i]) == typeid(AutoProp))
+                p[i]->SetState(params[2]);
+            i++;
+        } while (p[i]);
+    }
+    return 0;
+}
+#endif
+
 void objectUpdateInGrid(GameObject *obj);
 struct RideThunk {
     short adj;
