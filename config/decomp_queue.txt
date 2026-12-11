@@ -154,7 +154,7 @@ todo  main/SkillHealing                          10    2880
 todo  main/SkillConeOfFrost                      10    3096
 partial main/SkillUndeadShield                   18    5304
 todo  main/SkillHolyStrike                       14    6672
-todo  main/SkillShockOfFire                       6    1064
+partial main/SkillShockOfFire                      6    1064
 todo  main/SkillFrostStorm                        5    1128
 todo  main/SkillHammerOfWrath                    16    8600
 todo  main/SkillConeOfFire                       13    4800
