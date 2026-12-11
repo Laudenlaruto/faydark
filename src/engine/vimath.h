@@ -16,6 +16,7 @@ double sin(double);
 double cos(double);
 double sqrt(double);
 double acos(double);
+double atan2(double, double);
 }
 
 class VIVect3 {
