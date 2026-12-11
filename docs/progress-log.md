@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-11 (unattended run, engine soft-double units): VIMatrix44D 8 matches, VIQuatD drafts
+- Matched (src/engine/vimatrix44d.cpp, listed): VIMatrix44D ctor, dtor, Identity, Debug, Transpose x2, SwapRows, Store.
+- NONMATCHING: VIMatrix44D copy ctor 51/53 and operator= 39/41, Zero 6/22, VIQuatD::Mul and the other VIQuatD drafts.
+- Lesson: the VIQuatD/VIMatrix44D drafts that are one short miss only the last `sd`: retail leaves `jr ra; nop` after it and our
+  compiler fills the delay slot. Not solved. In-class inline Zero/Identity (so Translate/Scale inline them) did not match
+  Translate (9/34): retail's Zero uses row pointers (a0+0x20/0x40/0x60) that we do not reproduce. Untouched: Scale, Rotate*, Transform, Mul.
+
 ## 2026-12-11 (unattended run, amxAutoPropSetState unit): four matches, eleven drafts
 - Matched (src/main/amxautopropsetstate.cpp, listed): amxClosestPlayerDist, amxSimpleNewWorld, amxNewWorld, amxEntityRideVehicle.
 - NONMATCHING drafts (build still matching): amxMoveMonster 53/61, amxObjectInPlayerTrigger 27/62, amxGetPlayerVDir 27/64,
