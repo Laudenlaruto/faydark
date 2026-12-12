@@ -3042,3 +3042,6 @@ Newest first. One entry per working session / scheduled run.
   puff per frame, gravity on the move delta, then on impact five loose fires and scorch marks and `delete this`. Not attempted
   yet: the FireBeetle ctor (its attack attributes call SkillHead::getPower, a vtable slot we do not declare; adding it shifts
   gameInitSkillRamps, see Demon::initAttackVariant) and FireBeetle::setState (1416 bytes).
+- main/FireBeetle (cont.): drafted FireBeetle::setState as NONMATCHING (316/354 aligned, 0x578 vs 0x588); its switch also needs
+  retail's jtbl_00470520. Lesson: loads of the form `lw a1,X(resources)` are resources[(X-4)/8].anim; `a + b % n + c` order
+  matters (retail adds the remainder to the first term, then the constant). Only the FireBeetle ctor is still untouched.
