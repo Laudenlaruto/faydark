@@ -126,7 +126,7 @@ int AutoProp::msg_load(char *buf)
 // Puts the prop in state s: the chunks of the model up to s are active, the state's animation plays to
 // its end, and the passable state follows the state's flag 1.
 // (Slots are 8 bytes from 0x128: the animation, then the flags; the 0x17C/0x180 fields are not in the header yet.)
-// NONMATCHING 58/66 aligned, same size: retail keeps s+1 in a separate register for the loop guard and
+// NONMATCHING 59/66 aligned, same size (animAdd mode is (flags&2) ? 3 : 6): retail keeps s+1 in a separate register for the loop guard and
 // hoists this+0xC (s2) into the branch delay slot after the animation check; neither reshaped from source.
 void AutoProp::setState(int s)
 {
@@ -147,7 +147,7 @@ void AutoProp::setState(int s)
         int off = state * 8 + 0x120;
         char *q = p + 0xC;
         if (*(int *)(p + off + 8)) {
-            animAdd(&anim, *(AnimationHeader **)(p + off + 8), (*(int *)(q + off) & 2) ? 6 : 3);
+            animAdd(&anim, *(AnimationHeader **)(p + off + 8), (*(int *)(q + off) & 2) ? 3 : 6);
             animSetToEnd(&anim);
         }
         setPassableState(*(int *)(q + state * 8 + 0x120) & 1);
