@@ -10,6 +10,11 @@ Newest first. One entry per working session / scheduled run.
   zero-init stores (worse). Retail's dead 16-byte frame is still unexplained.
 - Vehicle::doThrottle 187/193: initialising `held = 0` before the `cutMode` branch is worse (185/195); the bnezl/bnez shape
   difference stays for the farm. lit_convert found no fixable drafts in container, firebeetle, vehicle*.cpp.
+- VIMatrix44D `operator=(const VIMatrix44 &)` (0x170 bytes, 16 fptodp calls): loop draft 15/92, fully unrolled draft 29/92
+  (0xf0 bytes); retail keeps six row pointers in s2..s7 and fills every fptodp delay slot with `nop`. Reverted, not committed.
+- Sweep (OK count vs decompiled.txt) of poweroffthread, vehicle, firebeetle, convertpointerstoindicies, playerselectionstart:
+  nothing new. FireBeetle::loseBodyPart matches but stays out of the build until rodata is migrated. The PowerOffThread unit is
+  `wip` only because unit.py misses its suffixed symbols.
 
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
