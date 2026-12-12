@@ -357,15 +357,16 @@ void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
 {
     const double *in = &v.x;
     double *o = &out.x;
+    const VIVect4D *r1 = &row[1], *r2 = &row[2];
     o[0] = row[0][0] * in[0];
     o[1] = row[0][1] * in[0];
     o[2] = row[0][2] * in[0];
-    o[0] = o[0] + row[1][0] * in[1];
-    o[1] = o[1] + row[1][1] * in[1];
-    o[2] = o[2] + row[1][2] * in[1];
-    o[0] = o[0] + row[2][0] * in[2];
-    o[1] = o[1] + row[2][1] * in[2];
-    o[2] = o[2] + row[2][2] * in[2];
+    o[0] = o[0] + r1->x * in[1];
+    o[1] = o[1] + r1->y * in[1];
+    o[2] = o[2] + r1->z * in[1];
+    o[0] = o[0] + r2->x * in[2];
+    o[1] = o[1] + r2->y * in[2];
+    o[2] = o[2] + r2->z * in[2];
 }
 
 // Draft, 97/151 aligned (0x25c vs 0x258; hoisting &row[1]/&row[2] took it from 36): the same 3x3 product as SubMatrixMul, scaled by w and added to the output instead of
