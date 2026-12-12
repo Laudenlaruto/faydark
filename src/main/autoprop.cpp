@@ -423,6 +423,71 @@ int AutoContainer::msg_load(char *buf)
 }
 
 // Draw/run the attached effect at this object's position, then the plain behaviour.
+extern char D_004854C8[];  // "Sound"
+extern char D_004854D0[];  // "wood"
+extern char D_004854D8[];  // "metal"
+extern char D_004854E0[];  // "stone"
+extern char D_004854E8[];  // "leanto"
+extern char D_004854F0[];  // "bomb"
+extern char D_004854F8[];  // "gold"
+extern char D_00485500[];  // ".anm"
+extern char D_00470D38[];  // "deathweb"
+extern "C" char *strcpy(char *, const char *);
+extern "C" char *strcat(char *, const char *);
+float gameTreasureRamp();
+
+// The chest's material from its "Sound" tag, how much gold it holds ("gold" scales it, a bomb chest is armed),
+// and the model chunks that show it closed.
+AutoChest::AutoChest(char *name, Point3 pos, short heading, char **res) : AutoObject(name, pos, heading, res)
+{
+    flags |= 0x100018;
+    fE8 = 0;
+    bF0 = 0;
+    if (findTagString(D_004854C8, 0)) {
+        char *s = findTagString(D_004854C8, 0);
+        if (!strcasecmp(s, D_004854D0))
+            bF0 = 0;
+        else if (!strcasecmp(s, D_004854D8))
+            bF0 = 1;
+        else if (!strcasecmp(s, D_004854E0))
+            bF0 = 2;
+    }
+    fEC = 0;
+    if (!strcasecmp(name, D_004854E8))
+        fEC = 1;
+    bE4 = eRand() < 2000;
+    if (findTagInt(D_004854F0, 0))
+        bE4 = 1;
+    float scale = 1.0f;
+    if (findTagString(D_004854F8, 0))
+        scale = findTagFloat(D_004854F8, 0);
+    if (levelFlags & 0x10000)
+        scale += scale;
+    if (levelFlags & 0x8000)
+        scale *= 3.0f;
+    unsigned r = eRand();
+    fDC = (int)((int)(r % 12 + 12) * scale * gameTreasureRamp());
+    if (eRand() < 10000)
+        fDC = 0;
+    int chunks = 0;
+    if (fDC) {
+        chunks = 1;
+        if (fDC >= 40)
+            chunks = fDC < 80 ? 2 : 4;
+    }
+    if (!strcasecmp(name, D_00470D38)) {
+        bE4 = 0;
+    } else if (*(char *)&bE4) {
+        fDC = 0;
+        chunks = 8;
+    }
+    char buf[0x20];
+    strcpy(buf, modelName);
+    strcat(buf, D_00485500);
+    openAnim = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf);
+    fC8 = modelGetActiveChunks(model, chunks);
+}
+
 AutoChestLP::AutoChestLP(char *name, Point3 pos, short heading, char **res) : AutoChest(name, pos, heading, res)
 {
     effect = new AddParticle(pos, res);

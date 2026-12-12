@@ -48,6 +48,7 @@ public:
     char modelName[0x90 - 0x4C];    // 0x4C
     _modelHeader *model;        // 0x90
     char pad94[0x98 - 0x94];
+    AutoObject(char *name, Point3 pos, short heading, char **res);
     AnimationState anim;        // 0x98
     int fC0;                    // 0xC0: bit 0 = the trap is armed (AntTrap)
     char padC4[0xC8 - 0xC4];
@@ -101,7 +102,11 @@ public:
     char padDE[0xE4 - 0xDE];
     unsigned char bE4;          // 0xE4
     unsigned char bE5;          // 0xE5
-    char padE6[0xF4 - 0xE6];
+    char padE6[0xE8 - 0xE6];
+    int fE8;                    // 0xE8
+    int fEC;                    // 0xEC
+    char bF0;                   // 0xF0: 0 wood, 1 metal, 2 stone
+    char padF1[0xF4 - 0xF1];
     AnimationHeader *openAnim;  // 0xF4
     void msg_run();
     int msg_save(char *buf);
