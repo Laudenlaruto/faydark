@@ -24,8 +24,8 @@ extern char D_00470D18[];  // "multiwak"
 
 // Draws the model (and its shadow); a prop with "multiwak" tags also draws each extra model named by the tags.
 // NONMATCHING 60/182 aligned, size 0x2c8 vs 0x2d8 (frame 0x1F0 vs 0x1E0): the calls, strings and branches line up,
-// but retail keeps the two 0x80 name buffers below the by-value position copy and ours puts the copy lowest, which
-// costs a 16-byte gap and shifts every register choice (retail: s5 = animation, fp = shadow record, s7 = &pos).
+// but the stack layout is the same and ours spills a pointer to 400(sp) where retail keeps &pos in s7, the shadow
+// record in fp and the animation in s5; that costs 16 bytes of frame and shifts every register choice.
 void AutoObject::msg_draw()
 {
     Matrix34 mat;
