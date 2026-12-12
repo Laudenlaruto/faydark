@@ -410,29 +410,34 @@ VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
     return r;
 }
 
-// Draft, 32/177 aligned (0x20c vs 0x2c4), of the rotation from heading/pitch/roll (the angles are v.x, v.y, v.z): the sin/cos pairs
+// Draft, 108/177 aligned (0x2c0 vs 0x2c4; hoisting the v and row pointers before the first sin got it from 79), of the rotation from heading/pitch/roll (the angles are v.x, v.y, v.z): the sin/cos pairs
 // are taken x, y, z, then row by row. Rotation only, w stays 1. Retail leaves a nop after each soft-float call, addresses the
-// row elements through precomputed pointers (spilled) and reaches v.y/v.z through offset registers.
+// row elements through precomputed pointers (spilled) and reaches v.y/v.z and row[0].y/z through offset registers (li 8, li 16 then
+// addu) where we use addiu; interleaving the declarations py, p0y, pz, p0z made it worse (110/179, 0x2cc).
 NOMOVE
 void VIMatrix44D::RotateHPR(const VIVect3D &v)
 {
+    const double *py = &v.y, *pz = &v.z;
+    double *p0y = &row[0].y, *p0z = &row[0].z;
+    double *p1x = &row[1].x, *p1y = &row[1].y, *p1z = &row[1].z;
+    double *p2x = &row[2].x, *p2z = &row[2].z;
     double sx = sin(v.x);
     double cx = cos(v.x);
-    double sy = sin(v.y);
-    double cy = cos(v.y);
-    double sz = sin(v.z);
-    double cz = cos(v.z);
+    double sy = sin(*py);
+    double cy = cos(*py);
+    double sz = sin(*pz);
+    double cz = cos(*pz);
     row[0].x = cz * cx + sz * sy * sx;
-    row[0].y = sz * cy;
-    row[0].z = -cz * sx + sz * sy * cx;
+    *p0y = sz * cy;
+    *p0z = -cz * sx + sz * sy * cx;
     row[0].w = 0.0;
-    row[1].x = -sz * cx + cz * sy * sx;
-    row[1].y = cz * cy;
-    row[1].z = sz * sx + cz * sy * cx;
+    *p1x = -sz * cx + cz * sy * sx;
+    *p1y = cz * cy;
+    *p1z = sz * sx + cz * sy * cx;
     row[1].w = 0.0;
-    row[2].x = cy * sx;
+    *p2x = cy * sx;
     row[2].y = -sy;
-    row[2].z = cy * cx;
+    *p2z = cy * cx;
     row[2].w = 0.0;
     row[3].x = 0.0;
     row[3].y = 0.0;
