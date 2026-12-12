@@ -368,20 +368,21 @@ void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
     o[2] = o[2] + row[2][2] * in[2];
 }
 
-// Draft, 36/150 aligned (0x1e4 vs 0x258): the same 3x3 product as SubMatrixMul, scaled by w and added to the output instead of
+// Draft, 97/151 aligned (0x25c vs 0x258; hoisting &row[1]/&row[2] took it from 36): the same 3x3 product as SubMatrixMul, scaled by w and added to the output instead of
 // replacing it. Same retail difference as SubMatrixMul (offset registers 8/16, output reloaded before each accumulate, nop after calls).
 NOMOVE
 void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const
 {
+    const VIVect4D *r1 = &row[1], *r2 = &row[2];
     out.x = out.x + row[0].x * v.x * w;
     out.y = out.y + row[0].y * v.x * w;
     out.z = out.z + row[0].z * v.x * w;
-    out.x = out.x + row[1].x * v.y * w;
-    out.y = out.y + row[1].y * v.y * w;
-    out.z = out.z + row[1].z * v.y * w;
-    out.x = out.x + row[2].x * v.z * w;
-    out.y = out.y + row[2].y * v.z * w;
-    out.z = out.z + row[2].z * v.z * w;
+    out.x = out.x + r1->x * v.y * w;
+    out.y = out.y + r1->y * v.y * w;
+    out.z = out.z + r1->z * v.y * w;
+    out.x = out.x + r2->x * v.z * w;
+    out.y = out.y + r2->y * v.z * w;
+    out.z = out.z + r2->z * v.z * w;
 }
 
 // Draft, 109/162 aligned, 107 identical (0x288 vs 0x274; hoisting &m.row[1..3] took it from 18; the `return r` named-return form is
