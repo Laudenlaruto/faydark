@@ -167,6 +167,9 @@ public:
     char pad3C0[0x428 - sizeof(Creature)];
     GameObject *clone();
     void msg_draw();
+#ifdef NONMATCHING
+    void loseBodyPart(int part);
+#endif
 };
 
 class FireFly : public Creature {

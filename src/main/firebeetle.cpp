@@ -48,3 +48,54 @@ void FireFly::msg_draw()
     ((FireBeetle *)this)->FireBeetle::msg_draw();
     *pp = saved;
 }
+
+#ifdef NONMATCHING
+// The chunk of the model that the lost part (drawFlags) leaves behind.
+static inline GutChunk *makeChunk(Creature *s, long drawFlags)
+{
+    GutChunk *chunk = (GutChunk *)blockAlloc(0x268);
+    if (chunk)
+        new (chunk) GutChunk(s->pos, s->heading, (_modelHeader *)s->resources[1].anim, &s->animation,
+                             (char *)s->resources[0].id, (char *)s->resources[1].id, (char *)s->resources[2].id, drawFlags, 7, 2,
+                             1.0f);
+    return chunk;
+}
+
+// Marks body part `part` (2 to 7) as lost and throws it off as a gut chunk, hopping up.
+// Identical to retail but for the jump-table address: our switch emits its own .rodata table, retail's is jtbl_00470560 in
+// the migrated rodata, so it stays out of the build until rodata is migrated (like Ant::loseBodyPart).
+void FireBeetle::loseBodyPart(int part)
+{
+    long drawFlags = 0;
+    switch (part) {
+    case 2:
+        chunkSet |= 2;
+        drawFlags = 4;
+        break;
+    case 3:
+        chunkSet |= 4;
+        drawFlags = 6;
+        break;
+    case 4:
+        chunkSet |= 8;
+        drawFlags = 0x40;
+        break;
+    case 5:
+        chunkSet |= 0x10;
+        drawFlags = 0xC00;
+        break;
+    case 6:
+        chunkSet |= 0x20;
+        drawFlags = 0x80;
+        break;
+    case 7:
+        chunkSet |= 0x40;
+        drawFlags = 0x300;
+        break;
+    }
+    GutChunk *chunk = makeChunk(this, drawFlags);
+    if (chunk)
+        chunk->body.vel.z += 2.0f;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+}
+#endif
