@@ -98,7 +98,8 @@ extern char D_00470F18[];  // "hit_chnmail_bludg_hvy.anm"
 
 void worldReleaseDoor(_worldHeader *w, int id);
 
-AutoProp::~AutoProp()
+// Inline here so the AutoPropLP destructor folds it in; the other units call the out-of-line copy.
+inline AutoProp::~AutoProp()
 {
     worldReleaseDoor(world, doorId);
 }
@@ -788,6 +789,7 @@ struct AutoPropLP : public AutoProp {
     LPWindow lightWin[40];      // 0x308: frames in which the light is on
     AutoPropLP(char *name, Point3 pos, short heading, char **res);
     void msg_run();
+    ~AutoPropLP();
 };
 
 // Each of the (up to four) particle/light parts is switched by two tables of frame windows indexed by the
@@ -835,3 +837,7 @@ void AutoPropLP::msg_run()
 #undef S
 #undef LO
 #undef HI
+
+AutoPropLP::~AutoPropLP()
+{
+}

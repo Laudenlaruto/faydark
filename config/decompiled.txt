@@ -605,6 +605,7 @@ __15AutoContainerLPPcG6Point3sPPc             src/main/autoprop.cpp
 __11AutoChestLPPcG6Point3sPPc                 src/main/autoprop.cpp
 msg_poke__13AutoContaineri                    src/main/autoprop.cpp
 _$_8AutoProp                                  src/main/autoprop.cpp
+_$_10AutoPropLP                               src/main/autoprop.cpp
 _$_13AutoContainer                            src/main/autoprop.cpp
 _$_15AutoContainerLP                          src/main/autoprop.cpp
 _$_11AutoChestLP                              src/main/autoprop.cpp

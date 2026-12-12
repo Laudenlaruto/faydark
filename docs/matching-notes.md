@@ -511,5 +511,7 @@ section, one bullet each, subject in bold first.
   `[i * 10 + st]` (not a hand-kept k += 10 counter, which merged the two induction variables), `parts[i]` instead of a slot
   pointer, `int st = state` read inside the loop after the guards, `lo > hi` operand order, and `Point3 at, dir` declared at
   function scope so the by-value copies get the slots above them.
+- ~AutoPropLP matched by making `AutoProp::~AutoProp` `inline` in autoprop.cpp only (retail folds the door release into the
+  derived dtor there, while GothTrap's dtor still calls the out-of-line copy); defining it inline in the header shifts GothTrap.
 - Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable; FireBeetle::msg_moveCollision is still blocked by
   the rodata/lit4 image ("atanhi sits at ... instead of ...").
