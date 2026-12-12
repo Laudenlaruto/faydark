@@ -4680,6 +4680,7 @@ InvertUnit__7VIQuatDRC7VIQuatD                 src/engine/viquatd.cpp
 Invert__7VIQuatDRC7VIQuatD                     src/engine/viquatd.cpp
 Conjugate__7VIQuatDRC7VIQuatD                  src/engine/viquatd.cpp
 ConvertFrom__7VIQuatDRC8VIVect3D                src/engine/viquatd.cpp
+Slerp__7VIQuatDRC7VIQuatDT1d                    src/engine/viquatd.cpp
 handleShieldHit__26SpellSecondaryUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
 setState__8Froglocki                           src/main/froglock.cpp
 setState__6Wraithi                             src/main/wraith.cpp

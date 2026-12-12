@@ -120,6 +120,41 @@ void VIQuatD::ConvertFrom(const VIVect3D &v)
     w = ca * cb * cc + sa * sb * sc;
 }
 
+// Same shape as the float VIQuat::Slerp; the negated branch negates sin(t * omega) before scaling by 1/sin(omega).
+NOMOVE
+void VIQuatD::Slerp(const VIQuatD &a, const VIQuatD &b, double t)
+{
+    double cosom = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+    double k0;
+    double k1;
+    if (cosom > 0.0) {
+        if (1.0 - cosom > 0.0001) {
+            double omega = acos(cosom);
+            double s = 1.0 / sin(omega);
+            k0 = sin((1.0 - t) * omega) * s;
+            k1 = sin(t * omega) * s;
+        } else {
+            k0 = 1.0 - t;
+            k1 = t;
+        }
+    } else {
+        cosom = -cosom;
+        if (1.0 - cosom > 0.0001) {
+            double omega = acos(cosom);
+            double s = 1.0 / sin(omega);
+            k0 = sin((1.0 - t) * omega) * s;
+            k1 = -sin(t * omega) * s;
+        } else {
+            k0 = 1.0 - t;
+            k1 = -t;
+        }
+    }
+    x = a.x * k0 + b.x * k1;
+    y = a.y * k0 + b.y * k1;
+    z = a.z * k0 + b.z * k1;
+    w = a.w * k0 + b.w * k1;
+}
+
 #ifdef NONMATCHING
 // The Hamilton product this * q, the same arithmetic as Mul.
 NOMOVE
