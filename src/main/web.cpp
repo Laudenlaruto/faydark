@@ -544,3 +544,38 @@ void BlackWidow::loseBodyPart(int part)
                                  (char *)resources[1].id, (char *)resources[2].id, before, model, 2, speedScale);
     }
 }
+
+#ifdef NONMATCHING
+#include "vec.h"
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
+            unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width);
+void DrawWebSplay(Point3 a, int i, Point3 b, int life, int n, int five, float scale, GameObject *obj,
+                  _modelHeader *model, AnimationState *anim);
+
+// Draws the strand from a point: a line to the middle of the way, then the splay (on the creature it is stuck to).
+// NONMATCHING: aligned 84/147 (size equal, 0x24c vs the 0x24c of the draft); retail writes the middle straight into its
+// slot (sp+0x20) with the sum in sp+0x30, while `mid = sum * 0.5f` goes through a copy; the frame is 0x90 vs 0xa0.
+void Web::draw(Point3 p)
+{
+    if (life <= 0)
+        return;
+    Point3 mid;
+    Point3 sum = p + from;
+    mid = sum * 0.5f;
+    P_Line(p, mid, 255, 255, 255, (unsigned char)life, 255, 255, 255, 0, 0.0f);
+    if (f0C) {
+        if (target) {
+            if (((Creature *)target->object)->flags & 0x20) {
+                _modelHeader *m = ((Creature *)target->object)->getModel();
+                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target->object, m,
+                             &((Creature *)target->object)->animation);
+            } else {
+                _modelHeader *m = ((Creature *)target->object)->getModel();
+                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target->object, m, 0);
+            }
+            return;
+        }
+    }
+    DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, 0, 0, 0);
+}
+#endif

@@ -51,6 +51,7 @@ public:
 #ifdef NONMATCHING
     Web(int count, int speed);
     void start(Point3 from, Creature *at, float speed, int delay);
+    void draw(Point3 p);
 #endif
 };
 
