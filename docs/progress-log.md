@@ -15,6 +15,10 @@ Newest first. One entry per working session / scheduled run.
 - Sweep (OK count vs decompiled.txt) of poweroffthread, vehicle, firebeetle, convertpointerstoindicies, playerselectionstart:
   nothing new. FireBeetle::loseBodyPart matches but stays out of the build until rodata is migrated. The PowerOffThread unit is
   `wip` only because unit.py misses its suffixed symbols.
+- container.cpp sweep: `Sparks::Sparks` (108/108 identical) is the only listed-but-unlisted draft. Re-tried listing it
+  (`__6SparksG6Point3T1P8CreatureP10_vagHeaderT4iiii`, NONMATCHING guard removed): same failure as before, bitoff 3880 bytes
+  shorter, atanhi at 0x47caf0 instead of 0x47da18. Reverted. Next step would be to inspect the section sizes of the per-function
+  object (needs objdump, which this run could not use).
 
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
