@@ -484,3 +484,9 @@ section, one bullet each, subject in bold first.
 - **Random unit-vector rejection loop (Cyclops::generateDust, open)**: the AntWave form (`(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f`, do-while) matches the maths; frame size needs a pointer alias for the by-value Point3 copy and the count as `do { i++ ... } while (i < 50)`. Retail also holds a second alias of the velocity (s6) that we fold into one.
 - **Nop-padded short loops in the memory card code (open, 2026-12-11)**: retail pads short `bnel`/`bnez` loops (the 4-byte alignment loops in MC_NetPack, the search loops of convertIndiciesToPointers, the three-pass `0x5DBE` advance in getPackChecksum) with three nops before the branch, and keeps an empty counted loop alive. Our compiler emits neither for the same C; no flag was found in build.ninja or eecc.py. This blocks MC_NetPack, getPackChecksum and convertIndiciesToPointers; a guarded `do { } while` does reproduce the post-`blez` pointer setup of the loops themselves.
 - **Engine double-math units (VIQuatD, VIMatrix44D, VIMatrix33, open)**: libcalls and `jr ra` get a delay-slot nop that retail fills; the mismatch is the same in every function of the unit, so these stay NONMATCHING until the cause is found.
+
+## FireBeetle unit
+- A ctor that calls another class's ctor (FireFly -> FireBeetle) needs real inheritance; do it only under NONMATCHING and keep the build-visible class on Creature.
+- A `switch` we compile emits its own .rodata jump table and shifts the image, so loseBodyPart stays NONMATCHING even when instruction-identical.
+- Random point in a unit sphere: do { v = 2*(int)eRand()/65536 - 1 per axis } while (|v|^2 > 1); the same idiom as in antqueen.cpp and container.cpp.
+- Local `short c[4] = {...}` initialisers from constants matched and did not shift the image.

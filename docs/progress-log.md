@@ -3037,3 +3037,8 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-12: main/FireBeetle
 - Matched `beetleProjectile::beetleProjectile` (init-list `MissileWeapon(0, 0, 0, at, dir, h, owner, 0, 0, a, b, c, d, e, 4, 0)`, then the `listOnewayLink` idiom of playerProjectile). Drafts (aligned/total): `FireBeetle::loseBodyPart` (instruction-identical, its jump table keeps it out of the build), `FireBeetle::msg_moveCollision` 92/93 (only the operand order of one `addu`), `FireFly::msg_run` 78/153 (retail's frame is 16 bytes larger: separate Point3 temporaries per steer call). The unit is `wip`: `FireBeetle` ctor, `msg_draw`, `setState`, `FireFly` ctor and `beetleProjectile::msg_run` are still todo.
 - Lessons: vtable slot 0xB8 is `Creature::setState`, not a destructor; a gut chunk needs a separate `static inline makeChunk` for retail's double null check; `(float)(int)((eRand() & 7) + 4)` is the signed convert for an unsigned `&`.
+
+- main/FireBeetle (cont.): drafted beetleProjectile::msg_run as NONMATCHING (147/301 aligned): two fuse sparks and one smoke
+  puff per frame, gravity on the move delta, then on impact five loose fires and scorch marks and `delete this`. Not attempted
+  yet: the FireBeetle ctor (its attack attributes call SkillHead::getPower, a vtable slot we do not declare; adding it shifts
+  gameInitSkillRamps, see Demon::initAttackVariant) and FireBeetle::setState (1416 bytes).
