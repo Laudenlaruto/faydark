@@ -348,6 +348,7 @@ public:
     VIQuatD operator*(const VIQuatD &q) const;
     void UnitRotate(const VIVect3D &v, VIVect3D &out) const;
     void ConvertTo(VIVect3D &v) const;
+    void ConvertFrom(const VIVect3D &v);
     void InvertUnit(const VIQuatD &q);
     int Invert(const VIQuatD &q);
     int Normalize();

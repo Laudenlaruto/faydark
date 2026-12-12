@@ -102,6 +102,24 @@ void VIQuatD::RotateZ(double angle)
     w = cos(h);
 }
 
+// Half-angle sin/cos products, the same arithmetic as the float VIQuat::ConvertFrom. Hoisting &v.y/&v.z reproduces retail's
+// pointer registers and its spilled `this`.
+NOMOVE
+void VIQuatD::ConvertFrom(const VIVect3D &v)
+{
+    const double *py = &v.y, *pz = &v.z;
+    double sa = sin(v.x * 0.5);
+    double ca = cos(v.x * 0.5);
+    double sb = sin(*py * 0.5);
+    double cb = cos(*py * 0.5);
+    double sc = sin(*pz * 0.5);
+    double cc = cos(*pz * 0.5);
+    x = sa * cb * sc + ca * sb * cc;
+    y = -ca * sb * sc + sa * cb * cc;
+    z = -sa * sb * cc + ca * cb * sc;
+    w = ca * cb * cc + sa * sb * sc;
+}
+
 #ifdef NONMATCHING
 // The Hamilton product this * q, the same arithmetic as Mul.
 NOMOVE
