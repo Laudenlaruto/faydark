@@ -437,6 +437,7 @@ public:
     char pad3C8[0x428 - 0x3C8];
 #ifdef NONMATCHING
     SpiderQueen(Point3 pos, short h, char **tags);
+    void setState(int newState);
 #endif
     GameObject *clone();
     void msg_draw();

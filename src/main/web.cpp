@@ -731,7 +731,7 @@ void Web::run(Point3 p, int now)
 #ifdef NONMATCHING
 extern char D_0046FEA0[];
 
-static inline AnimationHeader *bres(BlackWidow *c, int i)
+static inline AnimationHeader *bres(Creature *c, int i)
 {
     return (AnimationHeader *)c->resources[i].anim;
 }
@@ -899,3 +899,124 @@ void Spider::msg_run()
         break;
     }
 }
+
+#ifdef NONMATCHING
+void SpiderQueen::setState(int newState)
+{
+    int st = newState;
+    if (setStateProcessing(&st))
+        return;
+    if (st != 3)
+        moveSpeed = 120.0f;
+    switch (st) {
+    case 0:
+        *(int *)((char *)this + 0x100) = stunStart + eRand() % 300 + 120;
+        animAddTransitionTo(&animation, bres(this, 11), 0.2999999821f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, bres(this, 18), 0.2999999821f, 3);
+        break;
+    case 3:
+        moveSpeed = 120.0f;
+        resetRouting();
+        animAddTransitionTo(&animation, bres(this, 18), 0.2999999821f, 3);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, bres(this, 11), 0.09999999404f, 3);
+        break;
+    case 20:
+        animAddOneShot(&animation, bres(this, 12), 0.09999999404f, 0.09999999404f, 8);
+        *(int *)((char *)this + 0x3C0) = 0;
+        break;
+    case 19:
+        animAddTransitionTo(&animation, bres(this, 11), 0.09999999404f, 3);
+        animAddOneShot(&animation, bres(this, 17), 0.09999999404f, 0.09999999404f, 8);
+        break;
+    case 16:
+        animAddOneShot(&animation, bres(this, 13), 0.09999999404f, 0.09999999404f, 8);
+        mode = 16;
+        *(int *)((char *)this + 0x3C0) = 0;
+        break;
+    case 17:
+        if (enemies.first) {
+            GameObject *o = (GameObject *)enemies.first->object;
+            if ((short)(iatan2(o->pos.y - pos.y, o->pos.x - pos.x) - heading) > 0)
+                animAddOneShot(&animation, bres(this, 14), 0.09999999404f, 0.09999999404f, 8);
+            else
+                animAddOneShot(&animation, bres(this, 15), 0.09999999404f, 0.09999999404f, 8);
+        }
+        *(int *)((char *)this + 0x3C0) = 0;
+        mode = 17;
+        break;
+    case 6:
+        animAddOneShot(&animation, bres(this, 4), 0.09999999404f, 0.09999999404f, 8);
+        mode = 6;
+        break;
+    case 15:
+        animAddOneShot(&animation, bres(this, 6), 0.009999999776f, 0.09999999404f, 8);
+        *(int *)((char *)this + 0x3C0) = 0;
+        mode = 15;
+        break;
+    case 18:
+        animAddOneShot(&animation, bres(this, 16), 0.009999999776f, 0.09999999404f, 8);
+        mode = 18;
+        break;
+    case 13:
+        ((Web *)pad3C8)->reset();
+        animAddTransitionTo(&animation, bres(this, 20), 0.09999999404f, 3);
+        animAddOneShot(&animation, bres(this, 21), 0.09999999404f, 0.09999999404f, 8);
+        *(int *)((char *)this + 0x100) = 0;
+        mode = 13;
+        break;
+    case 14:
+        animAddTransitionTo(&animation, bres(this, 20), 0.09999999404f, 3);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, bres(this, 11), 0.09999999404f, 3);
+        break;
+    case 8:
+        if (state == 9 || state == 0x14 || ((state == 6 || state == 0x12) && (animation.status & 8))) {
+            st = state;
+            break;
+        }
+        if (enemies.first) {
+            Creature *o = (Creature *)enemies.first->object;
+            if (o->flags & 0x20)
+                o->slideSpeed = 0;
+        }
+        {
+            unsigned short a = hurtDir;
+            if ((unsigned short)(a + 0x1FFF) < 0x3FFF)
+                animAddOneShot(&animation, bres(this, 7), 0.09999999404f, 0.09999999404f, 0x10);
+            else if ((unsigned short)(a - 0x2001) < 0x3FFF)
+                animAddOneShot(&animation, bres(this, 10), 0.09999999404f, 0.09999999404f, 0x10);
+            else if ((short)a < -0x2000 && (short)a >= -0x5FFF)
+                animAddOneShot(&animation, bres(this, 9), 0.09999999404f, 0.09999999404f, 0x10);
+            else
+                animAddOneShot(&animation, bres(this, 8), 0.09999999404f, 0.09999999404f, 0x10);
+        }
+        break;
+    case 10: {
+        radius = 65.0f;
+        Point3 off;
+        off.x = icos(heading) * 60.0f;
+        off.y = isin(heading) * 60.0f;
+        off.z = 0;
+        Point3 at;
+        at.x = pos.x + off.x;
+        at.y = pos.y + off.y;
+        at.z = pos.z;
+        dropTreasure(at, heading, 36.0f, 1.0f, 6.0f, 1.0f, 6.0f, 1.0f, D_0046FEA0);
+        flags &= ~1;
+        animAddTransitionTo(&animation, bres(this, 5), 0.2999999821f, 6);
+        if (flags & 2)
+            animSetToEnd(&animation);
+        vfnC0();
+        break;
+    }
+    }
+    state = st;
+}
+#endif
