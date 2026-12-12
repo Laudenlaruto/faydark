@@ -4826,3 +4826,4 @@ allDone__Fi                                   src/main/playerselectionstart.cpp
 patchSortedListWithLocalTime__Fv              src/main/patchsortedlist.cpp
 Transpose__10VIMatrix33RC10VIMatrix33 src/engine/vimatrix33.cpp
 msg_run__6Spider src/main/web.cpp
+__16beetleProjectileG6Point3T1iP8CreatureiiiiiP15AnimationHeader src/main/firebeetle.cpp

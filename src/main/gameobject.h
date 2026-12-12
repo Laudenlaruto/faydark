@@ -1229,6 +1229,7 @@ class beetleProjectile : public MissileWeapon {
 public:
     ListHead f1C4;
     int f1C8;
+    beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner, int a, int b, int c, int d, int e, AnimationHeader *hdr);
     GameObject *clone();
     void msg_collision(GameObject *other);
 };

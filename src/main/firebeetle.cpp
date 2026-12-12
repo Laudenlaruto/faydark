@@ -99,3 +99,15 @@ void FireBeetle::loseBodyPart(int part)
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
 }
 #endif
+
+// A fireball of the beetle: a missile weapon with no model or sounds, linked to its owner; f1C8 keeps its animation.
+beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner, int a, int b, int c, int d, int e,
+                                   AnimationHeader *hdr)
+    : MissileWeapon(0, 0, 0, at, dir, h, owner, 0, 0, a, b, c, d, e, 4, 0)
+{
+    ListHead *links = &f1C4;
+    links->first = 0;
+    if (owner)
+        listOnewayLink(links, (ListHead *)owner, owner);
+    f1C8 = (int)hdr;
+}
