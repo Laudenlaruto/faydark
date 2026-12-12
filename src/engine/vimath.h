@@ -205,6 +205,7 @@ public:
     void Transform(const VIVect3D &hpr, double s, const VIVect3D &t);
     void ConvertToEulerZXY(VIVect3D &v) const;
     void ConvertToEulerXYZ(VIVect3D &v) const;
+    void ConvertTo(VIQuatD &q) const;
     void RotateHPR(const VIVect3D &v);
     void SubMatrixMul(const VIVect3D &v, VIVect3D &out) const;
     void SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const;
