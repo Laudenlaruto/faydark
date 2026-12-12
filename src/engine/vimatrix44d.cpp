@@ -627,3 +627,63 @@ void VIMatrix44D::BlendAccum(const VIVect3D &v, double w, VIVect4D &out) const
     out.w = out.w + r3->w * w;
 }
 #endif
+
+NOMOVE
+void VIMatrix44D::Rotate(const VIQuatD &q)
+{
+    double s = 2.0 / (q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+    double xs = q.x * s, ys = q.y * s, zs = q.z * s;
+    double wx = q.w * xs, wy = q.w * ys, wz = q.w * zs;
+    double xx = q.x * xs, xy = q.x * ys, xz = q.x * zs;
+    double yy = q.y * ys, yz = q.y * zs, zz = q.z * zs;
+    double *r01 = &row[0].y, *r02 = &row[0].z, *r10 = &row[1].x, *r11 = &row[1].y;
+    double *r12 = &row[1].z, *r20 = &row[2].x, *r21 = &row[2].y, *r22 = &row[2].z;
+
+    row[0].x = 1.0 - (yy + zz);
+    *r01 = xy + wz;
+    *r02 = xz - wy;
+    row[0].w = 0.0;
+    *r10 = xy - wz;
+    *r11 = 1.0 - (xx + zz);
+    *r12 = yz + wx;
+    row[1].w = 0.0;
+    *r20 = xz + wy;
+    *r21 = yz - wx;
+    *r22 = 1.0 - (xx + yy);
+    row[2].w = 0.0;
+    row[3].x = 0.0;
+    row[3].y = 0.0;
+    row[3].z = 0.0;
+    row[3].w = 1.0;
+}
+
+NOMOVE
+void VIMatrix44D::UnitRotate(const VIQuatD &q)
+{
+    double w2 = q.w + q.w;
+    double wx = w2 * q.x, wy = w2 * q.y, wz = w2 * q.z;
+    double *r01 = &row[0].y, *r02 = &row[0].z, *r10 = &row[1].x, *r11 = &row[1].y;
+    double *r12 = &row[1].z, *r20 = &row[2].x, *r21 = &row[2].y, *r22 = &row[2].z;
+    double x2 = q.x + q.x;
+    double xx = x2 * q.x, xy = x2 * q.y, xz = x2 * q.z;
+    double y2 = q.y + q.y;
+    double yy = y2 * q.y, yz = y2 * q.z;
+    double zz = (q.z + q.z) * q.z;
+
+    row[0].x = 1.0 - (yy + zz);
+    *r01 = xy + wz;
+    *r02 = xz - wy;
+    row[0].w = 0.0;
+    *r10 = xy - wz;
+    *r11 = 1.0 - (xx + zz);
+    *r12 = yz + wx;
+    row[1].w = 0.0;
+    *r20 = xz + wy;
+    *r21 = yz - wx;
+    *r22 = 1.0 - (xx + yy);
+    row[2].w = 0.0;
+    row[3].x = 0.0;
+    row[3].y = 0.0;
+    row[3].z = 0.0;
+    row[3].w = 1.0;
+}

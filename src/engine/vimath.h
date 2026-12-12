@@ -201,6 +201,7 @@ public:
     void RotateY(double a);
     void RotateZ(double a);
     void Rotate(const VIQuatD &q);
+    void UnitRotate(const VIQuatD &q);
     void ConvertToEulerZXY(VIVect3D &v) const;
     void ConvertToEulerXYZ(VIVect3D &v) const;
     void RotateHPR(const VIVect3D &v);
