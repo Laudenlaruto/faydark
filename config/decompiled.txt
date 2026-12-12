@@ -598,6 +598,7 @@ setPassableState__8AutoPropb                  src/main/autoprop.cpp
 msg_trigger__8AutoPropi                       src/main/autoprop.cpp
 msg_hurt__8AutoPropfP10GameObjecti            src/main/autoprop.cpp
 msg_hurt__13AutoContainerfP10GameObjecti      src/main/autoprop.cpp
+msg_collision__13AutoContainerP10GameObject   src/main/autoprop.cpp
 msg_poke__13AutoContaineri                    src/main/autoprop.cpp
 _$_8AutoProp                                  src/main/autoprop.cpp
 _$_13AutoContainer                            src/main/autoprop.cpp

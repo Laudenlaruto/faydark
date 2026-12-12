@@ -151,6 +151,27 @@ void AutoContainer::msg_hurt(float damage, GameObject *from, int kind)
     }
 }
 
+extern float D_00481710;  // how far a collision pushes the container along the pusher's movement
+// A creature walking into a pushable container nudges it along its own movement (unless it already
+// moves faster that way than 52) and the container runs again. Offsets 0x471/0x4AC/0x4B0 are the other
+// creature's (a flag byte and its movement), not in the headers yet.
+void AutoContainer::msg_collision(GameObject *other)
+{
+    if (netNetworkMode == 0 && other && (other->flags & 0x40) && !(contents & 8) && *((unsigned char *)other + 0x471) == 0) {
+        float mx = *(float *)((char *)other + 0x4AC);
+        float my = *(float *)((char *)other + 0x4B0);
+        Point3 dir(mx, my, 0.0f);
+        float inv = 1.0f / sqrtf(mx * mx + my * my);
+        dir.x *= inv;
+        dir.y *= inv;
+        if (f128 * dir.x + f12C * dir.y < 52.0f) {
+            f128 += mx * D_00481710;
+            f12C += *(float *)((char *)other + 0x4B0) * D_00481710;
+        }
+        objectAddToRunList(this);
+    }
+}
+
 // A poked container starts opening if it was closed.
 void AutoContainer::msg_poke(int who)
 {

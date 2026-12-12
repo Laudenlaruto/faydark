@@ -106,7 +106,8 @@ class AutoContainer : public AutoObject {
 public:
     char padC8[0x124 - 0xC8];
     int contents;               // 0x124: bit 4 = poked
-    char pad128[0x130 - 0x128];
+    float f128;                 // 0x128
+    float f12C;                 // 0x12C
     int f130;                   // 0x130
     char pad134[0x13C - 0x134];
     int state;                  // 0x13C
@@ -119,6 +120,7 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_poke(int who);
     int msg_getPokeName(unsigned short *buf, int n);
+    void msg_collision(GameObject *other);
 };
 
 class AutoContainerLP : public AutoContainer {
