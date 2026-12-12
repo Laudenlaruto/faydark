@@ -1,14 +1,15 @@
 // srs/VIMatrix44D: the double-precision 4x4 matrix (soft-float: dpmul, dpadd...).
 #include "vimath.h"
 
+// Retail's soft-float calls keep a `nop` in their delay slot (see viquatd.cpp): `.set nomove` reproduces it for the next function.
+#define NOMOVE __asm__(".set nomove");
+
 VIMatrix44D::VIMatrix44D()
 {
     Zero();
 }
 
-#ifdef NONMATCHING
-// The copy constructor 51/53 and operator= 39/41 aligned: same operations as retail, but retail leaves `jr ra; nop` after
-// the last `sd` where this compiler puts that store in the delay slot (same as the VIQuatD drafts).
+NOMOVE
 VIMatrix44D::VIMatrix44D(const VIMatrix44D &m)
 {
     row[0] = m.row[0];
@@ -17,6 +18,7 @@ VIMatrix44D::VIMatrix44D(const VIMatrix44D &m)
     row[3] = m.row[3];
 }
 
+NOMOVE
 VIMatrix44D &VIMatrix44D::operator=(const VIMatrix44D &m)
 {
     row[0] = m.row[0];
@@ -25,7 +27,6 @@ VIMatrix44D &VIMatrix44D::operator=(const VIMatrix44D &m)
     row[3] = m.row[3];
     return *this;
 }
-#endif
 
 VIMatrix44D::~VIMatrix44D()
 {
@@ -33,6 +34,7 @@ VIMatrix44D::~VIMatrix44D()
 
 #ifdef NONMATCHING
 // 6/22 aligned: retail stores rows through row pointers (row 0 x,y,z,w; rows 1..3 w,x,y,z) and ends with `jr ra; nop`.
+NOMOVE
 void VIMatrix44D::Zero()
 {
     row[0].x = 0.0;
@@ -107,6 +109,7 @@ int VIMatrix44D::Debug()
 // Draft, not matching: retail inlines the zeroing fully unrolled (16 `sd`) and, like every VIMatrix44D/VIQuatD function,
 // ends in `jr ra; nop` with the last store before it instead of in the delay slot.
 // The translation goes in the last row.
+NOMOVE
 void VIMatrix44D::Translate(const VIVect3D &v)
 {
     for (int i = 0; i < 4; i++) {
@@ -127,6 +130,7 @@ void VIMatrix44D::Translate(const VIVect3D &v)
 // Draft, 2/33 aligned (0x50 vs 0x84): retail keeps all 23 stores (zeroing, the four 1.0 diagonal stores, then the three scale
 // stores over them) as if an inlined Identity() preceded the scale; GCC folds the overwritten stores of this spelling away.
 // The uniform scale is on the diagonal, w stays 1.
+NOMOVE
 void VIMatrix44D::Scale(double s)
 {
     row[0].x = 0.0;
@@ -155,6 +159,7 @@ void VIMatrix44D::Scale(double s)
 }
 
 // Draft, same store-folding difference as Scale(double) (retail keeps every store): the per-axis scale is on the diagonal.
+NOMOVE
 void VIMatrix44D::Scale(const VIVect3D &s)
 {
     row[0].x = 0.0;
@@ -184,6 +189,7 @@ void VIMatrix44D::Scale(const VIVect3D &s)
 
 // Drafts of the three axis rotations (aligned: RotateX 16/61, RotateY 15/61, RotateZ 17/59): the same zero/identity prologue as Scale, then the sin/cos terms (sin is taken before cos in
 // retail). Retail also leaves a nop in the delay slot of the dpsub call and keeps every store of the prologue.
+NOMOVE
 void VIMatrix44D::RotateX(double a)
 {
     double s = sin(a);
@@ -214,6 +220,7 @@ void VIMatrix44D::RotateX(double a)
     row[2].z = c;
 }
 
+NOMOVE
 void VIMatrix44D::RotateY(double a)
 {
     double s = sin(a);
@@ -244,6 +251,7 @@ void VIMatrix44D::RotateY(double a)
     row[2].z = c;
 }
 
+NOMOVE
 void VIMatrix44D::RotateZ(double a)
 {
     double s = sin(a);
@@ -276,6 +284,7 @@ void VIMatrix44D::RotateZ(double a)
 
 // Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles).
 // Draft, 45/85 aligned (0x108 vs 0x154): retail leaves a nop after every soft-float call and keeps the results in other registers.
+NOMOVE
 void VIMatrix44D::ConvertToEulerZXY(VIVect3D &e) const
 {
     double cx = sqrt(row[2].z * row[2].z + row[2].x * row[2].x);
@@ -291,6 +300,7 @@ void VIMatrix44D::ConvertToEulerZXY(VIVect3D &e) const
 }
 
 // Euler angles, X then Y then Z (the double version of VIMatrix44::ConvertToEulerXYZ); same retail differences as ZXY (50/82 aligned, 0x108 vs 0x148).
+NOMOVE
 void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
 {
     double cy = sqrt(row[0].x * row[0].x + row[0].y * row[0].y);
@@ -308,6 +318,7 @@ void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
 // Draft, 27/99 aligned (0x148 vs 0x18c): the vector times the upper-left 3x3 (no translation), accumulated in the output one row at
 // a time. Retail reloads the output from memory before every accumulate and addresses the elements through offset registers
 // (8, 16); no spelling tried (fields, indexed pointers, loops) gets GCC to do the same, and it adds the usual nop after each call.
+NOMOVE
 void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
 {
     const double *in = &v.x;
@@ -325,6 +336,7 @@ void VIMatrix44D::SubMatrixMul(const VIVect3D &v, VIVect3D &out) const
 
 // Draft, 36/150 aligned (0x1e4 vs 0x258): the same 3x3 product as SubMatrixMul, scaled by w and added to the output instead of
 // replacing it. Same retail difference as SubMatrixMul (offset registers 8/16, output reloaded before each accumulate, nop after calls).
+NOMOVE
 void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const
 {
     out.x = out.x + row[0].x * v.x * w;
@@ -341,6 +353,7 @@ void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out
 // Draft, 18/157 aligned (0x1f8 vs 0x274): the point (x, y, z, 1) times the matrix, as a new vector. Retail builds the result
 // straight in the return slot with three more spills; ours goes through a stack temporary (VIVect4D has a constructor) and has no
 // nop after the soft-float calls.
+NOMOVE
 VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
 {
     double x = m.row[0].x * v.x;
@@ -366,6 +379,7 @@ VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
 // Draft, 32/177 aligned (0x20c vs 0x2c4), of the rotation from heading/pitch/roll (the angles are v.x, v.y, v.z): the sin/cos pairs
 // are taken x, y, z, then row by row. Rotation only, w stays 1. Retail leaves a nop after each soft-float call, addresses the
 // row elements through precomputed pointers (spilled) and reaches v.y/v.z through offset registers.
+NOMOVE
 void VIMatrix44D::RotateHPR(const VIVect3D &v)
 {
     double sx = sin(v.x);
@@ -393,6 +407,7 @@ void VIMatrix44D::RotateHPR(const VIVect3D &v)
 }
 
 // Draft, 25/172 aligned (0x224 vs 0x2b0): the row vector times the matrix; the same shape and the same retail differences as the VIVect3D version above.
+NOMOVE
 VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
 {
     double x = m.row[0].x * v.x;
@@ -415,8 +430,10 @@ VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
     return r;
 }
 
-// Drafts of the element-wise matrix op scalar (Add and Mul both 81/111 aligned, 0x180 vs 0x1bc): row pointers taken up front
-// reproduce retail's saved-register bases; the only difference left is the nop retail keeps after each soft-float call.
+#endif
+
+// Element-wise matrix op scalar: row pointers taken up front reproduce retail's saved-register bases.
+NOMOVE
 void VIMatrix44D::Add(const VIMatrix44D &m, double s)
 {
     const VIVect4D *a1 = &m.row[1], *a2 = &m.row[2], *a3 = &m.row[3];
@@ -439,13 +456,13 @@ void VIMatrix44D::Add(const VIMatrix44D &m, double s)
     r3->w = a3->w + s;
 }
 
-// Draft of the matrix sum, 81/128 aligned (0x1c8 vs 0x200): row pointers taken up front reproduce retail's hoisted bases and
-// the three spills; what is left is the nop retail keeps after each dpadd call and the order of the spill slots.
+// The matrix sum: row pointers taken up front (destination first, for the spill-slot order) reproduce retail's hoisted bases.
+NOMOVE
 void VIMatrix44D::Add(const VIMatrix44D &a, const VIMatrix44D &b)
 {
+    VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
     const VIVect4D *a1 = &a.row[1], *a2 = &a.row[2], *a3 = &a.row[3];
     const VIVect4D *b1 = &b.row[1], *b2 = &b.row[2], *b3 = &b.row[3];
-    VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
     row[0].x = a.row[0].x + b.row[0].x;
     row[0].y = a.row[0].y + b.row[0].y;
     row[0].z = a.row[0].z + b.row[0].z;
@@ -464,6 +481,7 @@ void VIMatrix44D::Add(const VIMatrix44D &a, const VIMatrix44D &b)
     r3->w = a3->w + b3->w;
 }
 
+NOMOVE
 void VIMatrix44D::Mul(const VIMatrix44D &m, double s)
 {
     const VIVect4D *a1 = &m.row[1], *a2 = &m.row[2], *a3 = &m.row[3];
@@ -485,4 +503,3 @@ void VIMatrix44D::Mul(const VIMatrix44D &m, double s)
     r3->z = a3->z * s;
     r3->w = a3->w * s;
 }
-#endif
