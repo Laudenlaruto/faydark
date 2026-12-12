@@ -52,6 +52,7 @@ public:
     Web web;                    // 0x3D0
     int pad40C;
     BlackWidow(Point3 pos, short h, char **tags, char *name);
+    void setState(int newState);
 #else
     char pad3C0[0x410 - sizeof(Creature)];
 #endif

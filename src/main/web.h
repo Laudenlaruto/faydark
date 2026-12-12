@@ -54,6 +54,7 @@ public:
     void draw(Point3 p);
     void run(Point3 p, int now);
     void breakWeb();
+    void reset();
 #endif
 };
 

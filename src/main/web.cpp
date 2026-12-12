@@ -727,3 +727,98 @@ void Web::run(Point3 p, int now)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern char D_0046FEA0[];
+
+static inline AnimationHeader *bres(BlackWidow *c, int i)
+{
+    return (AnimationHeader *)c->resources[i].anim;
+}
+
+void BlackWidow::setState(int newState)
+{
+#define b ((char *)this)
+    int st = newState;
+    if (setStateProcessing(&st))
+        return;
+    if (st != 3)
+        moveSpeed = 140.75f;
+    switch (st) {
+    case 0:
+        *(int *)(b + 0x100) = stunStart + eRand() % 60;
+        animAddTransitionTo(&animation, bres(this, 14), 0.2999999821f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, bres(this, 17), 0.2999999821f, 3);
+        break;
+    case 3:
+        moveSpeed = 140.75f;
+        f3C0 = stunStart + eRand() % 180 + 180;
+        resetRouting();
+        animAddTransitionTo(&animation, bres(this, 17), 0.2999999821f, 3);
+        break;
+    case 5:
+        if (state == 0x10)
+            st = 0x10;
+        else
+            animAddTransitionTo(&animation, bres(this, 15), 0.09999999404f, 3);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, bres(this, 15), 0.09999999404f, 3);
+        animAddOneShot(&animation, bres(this, 6), 0.009999999776f, 0.009999999776f, 8);
+        *(int *)(b + 0x100) = eRand() % 15 + 15;
+        break;
+    case 15:
+        *(int *)(b + 0x3C4) = 1;
+        animAddTransitionTo(&animation, bres(this, 15), 0.09999999404f, 3);
+        animAddOneShot(&animation, bres(this, 4), 0.009999999776f, 0.09999999404f, 8);
+        *(int *)(b + 0x100) = eRand() % 15 + 15;
+        break;
+    case 13:
+        web.reset();
+        animAddTransitionTo(&animation, bres(this, 15), 0.09999999404f, 3);
+        animAddOneShot(&animation, bres(this, 16), 0.09999999404f, 0.09999999404f, 8);
+        *(int *)(b + 0x100) = 0;
+        break;
+    case 14:
+        animAddTransitionTo(&animation, bres(this, 7), 0.09999999404f, 3);
+        f3C0 = stunStart + 300;
+        break;
+    case 9:
+        if (state == 0x10)
+            st = 0x10;
+        else
+            animAddTransitionTo(&animation, bres(this, 14), 0.2999999821f, 3);
+        break;
+    case 8:
+        if (state == 9 || state == 0x10 || (state == 6 && !(((unsigned short *)&animation)[3] & 8)))
+            st = state;
+        else
+            animAddOneShot(&animation, bres(this, 13), 0.09999999404f, 0.09999999404f, 0x10);
+        break;
+    case 10:
+        *(int *)(b + 0x3C4) = 0;
+        loseBodyPart(eRand() & 7);
+        if (eRand() % 3 == 0)
+            loseBodyPart(8);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.599999905f, 0.5999999642f, 1.399999976f, 0.25f, D_0046FEA0);
+        animAddTransitionTo(&animation, bres(this, 8 + (eRand() & 3)), 0.2999999821f, 6);
+        if (flags & 2)
+            animSetToEnd(&animation);
+        vfnC0();
+        break;
+    case 16:
+        break;
+    }
+    state = st;
+    if (st != 0x10) {
+        flags64 &= ~0x800LL;
+        if (st != 10)
+            flags &= ~1;
+    }
+#undef b
+}
+#endif
