@@ -373,6 +373,54 @@ void VIMatrix44D::ConvertTo(VIQuatD &q) const
 }
 #endif
 
+#ifdef NONMATCHING
+// The rotation as a quaternion with the uniform scale (row 0's length) and the translation (double version of the VIMatrix44 one).
+// 284/304 aligned, same size: retail keeps row[1].y in s2 and row[2].z in s1 (swapped here), and orders a few address adds differently.
+NOMOVE
+void VIMatrix44D::ConvertTo(VIQuatD &q, double &scale, VIVect3D &t) const
+{
+    int nxt[3] = { 1, 2, 0 };
+    double inv = 1.0;
+    double *qa = &q.x;
+    double s;
+    const double *p01 = &row[0].y, *p02 = &row[0].z;
+
+    t.x = row[3].x;
+    t.y = row[3].y;
+    t.z = row[3].z;
+    scale = row[0].x * row[0].x + *p01 * *p01 + *p02 * *p02;
+    if (scale > 0.0) {
+        scale = scale * (1.0 / sqrt(scale));
+        inv = 1.0 / scale;
+    }
+    const double *p10 = &row[1].x, *p20 = &row[2].x;
+    double tr = (row[0].x + row[1].y + row[2].z) * inv;
+    if (tr > 0.0) {
+        s = sqrt(tr + 1.0);
+        q.w = s * 0.5;
+        s = 0.5 / s;
+        q.x = (row[1].z - row[2].y) * s * inv;
+        q.y = (*p20 - row[0].z) * s * inv;
+        q.z = (row[0].y - *p10) * s * inv;
+    } else {
+        int i = 0;
+        if (row[1].y > row[0].x)
+            i = 1;
+        if (row[2].z > row[i][i])
+            i = 2;
+        int j = nxt[i];
+        int k = nxt[j];
+        s = sqrt((row[i][i] - (row[j][j] + row[k][k])) * inv + 1.0);
+        qa[i] = s * 0.5;
+        if (s != 0.0)
+            s = 0.5 / s;
+        q.w = (row[j][k] - row[k][j]) * s * inv;
+        qa[j] = (row[i][j] + row[j][i]) * s * inv;
+        qa[k] = (row[i][k] + row[k][i]) * s * inv;
+    }
+}
+#endif
+
 // Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles). Hoisting &row[2].z/&row[2].x
 // reproduces retail's two saved pointer registers.
 // Draft, 45/85 aligned (0x108 vs 0x154): retail leaves a nop after every soft-float call and keeps the results in other registers.
