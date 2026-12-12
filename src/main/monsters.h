@@ -281,6 +281,7 @@ public:
 #ifdef NONMATCHING
     Spider(Point3 pos, short h, char **tags);
 #endif
+    void msg_run();
     GameObject *clone();
     void msg_draw();
     virtual void vfnD0();

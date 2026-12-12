@@ -822,3 +822,80 @@ void BlackWidow::setState(int newState)
 #undef b
 }
 #endif
+
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+
+// States: 1 wanders, 3 chases its enemy (growling), 5 waits for a chance to attack, 6 bites, 8 waits for its attack
+// animation, 10 (dying) lays down gore and leaves the run list.
+void Spider::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    int adv = creatureAdvanceAnimation(1.0f);
+    if (radius == 48.0f)
+        slideBack(0.5f);
+    else
+        slideBack(1.0f);
+    switch (state) {
+    case 0:
+        break;
+    case 1:
+        smartWander();
+        break;
+    case 3:
+        if (adv & 1) {
+            if (typeid(*this) == typeid(SmallSpider))
+                soundPlaySound((_vagHeader *)resources[14].anim, &pos, 2.0f, 1.0f, 0.0f);
+            else
+                soundPlaySound((_vagHeader *)resources[14].anim, &pos, 1.0f, 1.0f, 0.0f);
+        }
+        persue2((GameObject *)enemies.first->object, 300.0f, ((GameObject *)enemies.first->object)->radius + radius,
+                0.0f);
+        break;
+    case 5:
+        if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 6:
+        if (adv & 1)
+            soundPlaySound((_vagHeader *)resources[15 + (eRand() & 1)].anim, &pos, 1.0f, 1.0f, 0.0f);
+        if (enemies.first) {
+            if (adv & 2) {
+                if (typeid(*this) == typeid(SmallSpider))
+                    produceMeleeDamage(36.0f, statA, statB, statC, 4, 0);
+                else
+                    produceMeleeDamage(36.0f, statA, statB, statC, 0x10004, 0);
+                f100 = (GameObject *)(stunStart + eRand() % 15 + 15);
+            }
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            f100 = (GameObject *)((int)f100 - 1);
+        if ((int)f100 <= 0)
+            setState(3);
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(3);
+        break;
+    case 10:
+        if (kind != 2) {
+            if ((adv & 4) && !(flags & 2)) {
+                int n = 6;
+                if (kind == 1)
+                    n = 10;
+                if (typeid(*this) == typeid(SmallSpider))
+                    floorAdd(pos, eRand(), (float)(int)(eRand() % 10 + 30), n, 1);
+                else
+                    floorAdd(pos, eRand(), (float)(int)(eRand() % 10 + 50), n, 1);
+            }
+        }
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    }
+}

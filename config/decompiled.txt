@@ -4171,8 +4171,8 @@ __tf11LavaMonster                            src/main/gameobject.cpp
 __tf8Skeleton                                    src/main/skeleton.cpp
 _$_8Skelight                                     src/main/skeleton.cpp
 __tf8Skelight                                    src/main/skeleton.cpp
-_$_6Spider                                   src/main/gameobject.cpp
-__tf6Spider                                  src/main/gameobject.cpp
+_$_6Spider                                   src/main/web.cpp
+__tf6Spider                                  src/main/web.cpp
 _$_9CdEyeball                                src/main/gameobject.cpp
 __tf9CdEyeball                               src/main/gameobject.cpp
 _$_10Teleporter                              src/main/gameobject.cpp
@@ -4825,3 +4825,4 @@ playerSelectionNPCVisible__FP3NPC             src/main/playerselectionstart.cpp
 allDone__Fi                                   src/main/playerselectionstart.cpp
 patchSortedListWithLocalTime__Fv              src/main/patchsortedlist.cpp
 Transpose__10VIMatrix33RC10VIMatrix33 src/engine/vimatrix33.cpp
+msg_run__6Spider src/main/web.cpp
