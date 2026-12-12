@@ -4671,6 +4671,14 @@ _$_26SpellSecondaryUndeadShield                src/main/spellsecondaryundeadshie
 _$_17SpellUndeadShield                        src/main/spellundeadshield.cpp
 __17SpellUndeadShieldiP8CreatureP5Skill       src/main/spellundeadshield.cpp
 ConvertTo__C7VIQuatDR8VIVect3D                 src/engine/viquatd.cpp
+Mul__7VIQuatDRC7VIQuatDT1                      src/engine/viquatd.cpp
+Normalize__7VIQuatD                            src/engine/viquatd.cpp
+RotateX__7VIQuatDd                             src/engine/viquatd.cpp
+RotateY__7VIQuatDd                             src/engine/viquatd.cpp
+RotateZ__7VIQuatDd                             src/engine/viquatd.cpp
+InvertUnit__7VIQuatDRC7VIQuatD                 src/engine/viquatd.cpp
+Invert__7VIQuatDRC7VIQuatD                     src/engine/viquatd.cpp
+Conjugate__7VIQuatDRC7VIQuatD                  src/engine/viquatd.cpp
 handleShieldHit__26SpellSecondaryUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
 setState__8Froglocki                           src/main/froglock.cpp
 setState__6Wraithi                             src/main/wraith.cpp
