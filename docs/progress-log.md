@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-12 (unattended run, later): VIMatrix44D drafts, unit marked partial
+- No new exact matches; 7 NONMATCHING drafts added: Transform(hpr,s,t) 165/223, ConvertTo(VIQuatD&) 190/210, ConvertTo(..,double&,..)
+  284/304, ConvertTo(..,VIVect3D&,..) 169/402, Invert 97/269, InvertAffine 453/461 (same size; only pointer load order differs).
+- Lessons: declare hoisted row pointers in retail's spill-slot order and after the double temporaries; read members directly
+  instead of copying them to locals (that removed a spurious spill in InvertAffine). Permuter on InvertAffine: no zero in 15 min.
+- Remaining: operator*(VIVect4D/VIVect3D, VIMatrix44D) todo, plus the near misses above.
+
 ## 2026-12-12 (unattended run, short): no new matches
 - All 40 files in build/candidates/matched/ were already integrated; the upstream manifest has no "exact as is" rows.
 - VIMatrix33 `operator*(VIVect3, VIMatrix33)`: row-pointer locals (`&m.row[1]`, `&m.row[2]`) reproduce retail's `addiu v1,a2,12` /
