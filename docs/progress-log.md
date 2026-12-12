@@ -7,10 +7,11 @@ Newest first. One entry per working session / scheduled run.
   AutoContainerLP / AutoChestLP constructors earlier in the run). Unit now 41/64 matched; 29.27% of code bytes overall.
 - advanceState lessons: a long long `#define` over the member plus `(int)` casts stops the int/long long alias reorder; a `for`
   loop instead of `while`+`i++` changes the delay-slot scheduling.
-- AutoPropLP::msg_run drafted at 74/159 (window tables as `LPWindow win[40]` members at 0x1C8/0x308); ~AutoPropLP still waits on it.
+- AutoPropLP::msg_run matched with `LPWindow` table members indexed `[i * 10 + st]`; ~AutoPropLP then matched by making
+  AutoProp::~AutoProp `inline` in autoprop.cpp only (see matching-notes.md).
 - NONMATCHING drafts: AutoProp::setState 59/66 (animAdd mode is `(flags&2) ? 3 : 6`), msg_getPokeName 77/98, AddParticle ctor 85/90 (same size), AutoProp::msg_run
   147/161 (same size), AutoObject::msg_draw 60/182.
-- Blockers: ~AutoPropLP waits on AutoPropLP::msg_run (key function); the rodata/lit4 image failure still blocks
+- Blockers: the rodata/lit4 image failure still blocks
   FireBeetle::msg_moveCollision, loseBodyPart and Sparks::Sparks; hasLightOrParticle is four inlined copies of a
   string-lowering/lookup helper with no known source shape.
 
