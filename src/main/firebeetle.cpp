@@ -448,3 +448,73 @@ void FireBeetle::setState(int newState)
     state = newState;
 }
 #endif
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap fireBeetleResourceMap[];
+extern const float D_004814E4, D_004814E8, D_004814EC, D_004814F0, D_004814F4, D_004814F8;
+
+// The skill object whose virtual at vtable offset 0x60 gives the power of a rank at a difficulty (not declared in the
+// headers: adding it to SkillHead shifts gameInitSkillRamps, see Demon::initAttackVariant).
+struct PowerSkill {
+    char pad[0x60];
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual int getPower(int rank, int difficulty);
+};
+extern PowerSkill *skills[];
+
+// 196/249 aligned, 0x3e4 vs 0x3f0: same calls in the same order, but the register assignment and where the argument setup
+// is scheduled around the first eRand differ. A beetle of kind `a`: its resource map and size vary, 1 in 4 or so carry a bonus attribute
+// (type 0x15) scaled by the difficulty, and its attack animations raise events at fixed times.
+FireBeetle::FireBeetle(Point3 at, short h, char **tags, int a)
+    : Creature(at, h, &fireBeetleResourceMap[a], (float)(int)(eRand() % 6 + 8), tags)
+{
+    setParameters(1.0f, D_004814E4, D_004814E4, 1.0f, D_004814E4, 1);
+    fAC = 0x12;
+    moveSpeed = 180.0f;
+    turnSpeed = 20.0f;
+    radius = 12.0f;
+    createdFrame = frameNm;
+    f58[1] = -0.25f;
+    flags64 |= 0x8000001000LL;
+    f58[0] = 1.0f;
+    active = 0;
+    state = 0;
+    *(int *)((char *)this + 0x3C4) = 0;
+    speedScale = (float)(int)(eRand() % 6) * D_004814E8 + D_004814EC;
+    radius *= speedScale;
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[10].anim, 1);
+    animRandomizeTime(&animation);
+    if ((float)(int)eRand() * 0.0000152587890625f < D_004814F0) {
+        int base = skills[13]->getPower(0, (int)worldDifficulty);
+        float range = (float)base * D_004814F4;
+        int spread = base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f));
+        for (int i = 0; i < 4; i++) {
+            if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x15) {
+                attack.attributes[i].type = 0x15;
+                attack.attributes[i].v2 = 0;
+                attack.attributes[i].value = base;
+                attack.attributes[i].v1 = spread;
+                break;
+            }
+        }
+    }
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, D_004814F8, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.5f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.5f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.5f, 2, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    chunkSet |= 1;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    finishConstruction();
+}
+#endif

@@ -169,7 +169,8 @@ public:
     int hovering;               // 0x3C8: (FireFly) 1 while it circles a point beside its position, 0 while it wanders
     int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
     Point3 hoverTarget;         // 0x3D0
-    char pad3DC[0x428 - 0x3DC];
+    char pad3DC[0x3E0 - 0x3DC];
+    item::description attack;   // 0x3E0
 #else
     char pad3C0[0x428 - sizeof(Creature)];
 #endif
