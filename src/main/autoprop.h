@@ -21,6 +21,9 @@ public:
     char padA1[0xFC - 0xA1];
     int lit;                    // 0xFC: the light is switched on
     Light light;                // 0x100
+    char pad13C[0x184 - 0x13C];
+    static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
+    AddParticle(Point3 at, char **res);
     virtual void draw(Point3 at, Point3 *offset, int flag);     // 0x88
     virtual void run(Point3 at);                                // 0x90
     void particleOn(bool on);
@@ -92,12 +95,14 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     int msg_getPokeName(unsigned short *buf, int n);
+    AutoChest(char *name, Point3 pos, short heading, char **res);
 };
 
 // Chest with a light/particle effect.
 class AutoChestLP : public AutoChest {
 public:
     AddParticle *effect;        // 0xF8
+    AutoChestLP(char *name, Point3 pos, short heading, char **res);
     void msg_draw();
     void msg_run();
 };
@@ -113,6 +118,7 @@ public:
     int state;                  // 0x13C
     GameObject *f140;           // 0x140: owned objects, deleted with the container
     GameObject *f144;           // 0x144
+    AutoContainer(char *name, Point3 pos, short heading, char **res);
     ~AutoContainer();
     void msg_run();
     int msg_save(char *buf);
@@ -126,6 +132,7 @@ public:
 class AutoContainerLP : public AutoContainer {
 public:
     AddParticle *effect;        // 0x148
+    AutoContainerLP(char *name, Point3 pos, short heading, char **res);
     void msg_draw();
     void msg_run();
 };

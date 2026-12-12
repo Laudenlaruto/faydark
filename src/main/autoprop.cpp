@@ -280,6 +280,11 @@ int AutoContainer::msg_load(char *buf)
 }
 
 // Draw/run the attached effect at this object's position, then the plain behaviour.
+AutoChestLP::AutoChestLP(char *name, Point3 pos, short heading, char **res) : AutoChest(name, pos, heading, res)
+{
+    effect = new AddParticle(pos, res);
+}
+
 void AutoChestLP::msg_draw()
 {
     if (effect)
@@ -292,6 +297,11 @@ void AutoChestLP::msg_run()
     if (effect)
         effect->run(pos);
     AutoChest::msg_run();
+}
+
+AutoContainerLP::AutoContainerLP(char *name, Point3 pos, short heading, char **res) : AutoContainer(name, pos, heading, res)
+{
+    effect = new AddParticle(pos, res);
 }
 
 void AutoContainerLP::msg_draw()

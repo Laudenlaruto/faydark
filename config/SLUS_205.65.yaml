@@ -988,10 +988,9 @@ segments:
       - [0x121A20, asm, main/AddParticle]  # 10 funcs
       - [0x124AA0, cpp, decomp/autoprop_617]  # decompiled, see config/decompiled.txt
       - [0x125240, cpp, decomp/stubs2_618]  # decompiled, see config/decompiled.txt
-      - [0x125250, asm, main/AutoChestLP]  # 1 funcs
-      - [0x1252E0, cpp, decomp/autoprop_619]  # decompiled, see config/decompiled.txt
-      - [0x125430, asm, main/AutoChestLP_2]  # 3 funcs
-      - [0x1255A8, cpp, decomp/autoprop_620]  # decompiled, see config/decompiled.txt
+      - [0x125250, cpp, decomp/autoprop_619]  # decompiled, see config/decompiled.txt
+      - [0x125430, asm, main/AutoChestLP]  # 2 funcs
+      - [0x125518, cpp, decomp/autoprop_620]  # decompiled, see config/decompiled.txt
       - [0x1256E8, asm, main/hasLightOrParticleNumber]  # 1 funcs
       - [0x125708, asm, main/AntTrap]  # 1 funcs
       - [0x125910, cpp, decomp/gothtrap_621]  # decompiled, see config/decompiled.txt
