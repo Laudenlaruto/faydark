@@ -111,3 +111,32 @@ beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner
         listOnewayLink(links, (ListHead *)owner, owner);
     f1C8 = (int)hdr;
 }
+
+#ifdef NONMATCHING
+// 92/93 aligned: only the operand order of the addu forming the slot address differs (retail adds the byte offset first).
+// While it is in state 13 everything it touches that is not another beetle of its kind is hurt by 4 to 11; once it has
+// touched something that cannot take part in the fight (flag 4 clear) and still has enemies, it is deleted. Otherwise the
+// common handling.
+void FireBeetle::msg_moveCollision(GameObject **others)
+{
+    if (state == 13) {
+        int ok = 1;
+        int i = 0;
+        if (*(int *)others) {
+            do {
+                if (typeid(*others[i]) != typeid(*this)) {
+                    GameObject **slot = (GameObject **)((char *)others + i * 4);
+                    if (!((*slot)->flags & 4))
+                        ok = 0;
+                    (*slot)->msg_hurt((float)(int)((eRand() & 7) + 4), this, 0x40001);
+                }
+                i++;
+            } while (others[i]);
+        }
+        if (enemies.first && !ok)
+            setState(3);
+    } else {
+        Creature::msg_moveCollision(others);
+    }
+}
+#endif

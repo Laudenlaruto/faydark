@@ -169,6 +169,7 @@ public:
     void msg_draw();
 #ifdef NONMATCHING
     void loseBodyPart(int part);
+    void msg_moveCollision(GameObject **others);
 #endif
 };
 
