@@ -157,6 +157,63 @@ int AutoProp::msg_getPokeName(unsigned short *buf, int n)
 }
 #endif
 
+#ifdef NONMATCHING
+#include "net.h"
+int strticmp(const char *a, const char *b);
+float gameDifficultyScale();
+extern char D_00470EB8[];
+extern float D_0048170C;
+// Draft. Once awake, advances the animation and counts frames; the prop named D_00470EB8 hurts and shoves
+// (sideways to its heading) any player standing in front of it while its animation flag is set.
+// NONMATCHING 147/161 aligned, same size: only the end of the player loop differs (retail keeps nmPlayers in a1
+// and computes h+0x4000 into a0 before h-0x4000; ours swaps the two registers).
+void AutoProp::msg_run()
+{
+    f118 = objectActiveProcessing(this, f118, (unsigned char)c28 + 0x1E0) != 0;
+    if (!f118)
+        return;
+    if (anim.count)
+        fC0 = animAdvanceAnimation(&anim, &pos, 0, 0);
+    else
+        fC0 = 0;
+    f17C++;
+    if (strticmp(modelName, D_00470EB8) != 0)
+        return;
+    Point3 at = pos;
+    Point3 off(icos(heading) * 48.0f, isin(heading) * 48.0f, 24.0f);
+    Point3 *o = &off;
+    at.x += o->x;
+    at.y += o->y;
+    at.z += o->z;
+    if (fC0 & 1)
+        f124 = 1;
+    else if (fC0 & 2)
+        f124 = 0;
+    if (!f124)
+        return;
+    for (int i = 0; i < nmPlayers; i++) {
+        char *base = (char *)player;
+        GameObject **slot = (GameObject **)(base + (i * 0x5DB0 + 0x5570));
+        if (*slot && !((*slot)->flags & 8)) {
+            Point3 *pp = &(*slot)->pos;
+            float px = at.x - pp->x;
+            float py = at.y - pp->y;
+            if (sqrtf(px * px + py * py) < 18.0f) {
+                float damage = gameDifficultyScale() * D_0048170C;
+                gameAttackResolver(*slot, this, damage, damage, 10000, 0, 0, 0x41, 0, false);
+                *(float *)((char *)*slot + 0x2F4) = 100.0f;
+                int a = iatan2((*slot)->pos.y - at.y, (*slot)->pos.x - at.x);
+                int h = (unsigned short)heading;
+                if ((short)(a - h) >= 0)
+                    *(unsigned short *)((char *)*slot + 0x2EC) = h + 0x4000;
+                else
+                    *(unsigned short *)((char *)*slot + 0x2EC) = h - 0x4000;
+            }
+        }
+    }
+}
+#endif
+
 // Advances the state; the gothic trap crumbles its wall, the actuator plays its hack animation.
 void AutoProp::msg_trigger(int id)
 {
