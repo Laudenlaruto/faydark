@@ -336,6 +336,68 @@ void VIMatrix44D::RotateZ(double a)
     *p1y = c;
 }
 
+static inline double AbsD(double v)
+{
+    return v >= 0.0 ? v : 0.0 - v;
+}
+
+#ifdef NONMATCHING
+// Gauss-Jordan with row pivoting (the 4x4 double version of VIMatrix33::Invert): `a` is the copy being reduced to the identity
+// while this becomes the inverse; -1 when a column has no pivot.
+// Rough draft, 97/269 aligned, 0x374 vs 0x434: retail inlines Identity, keeps `c` in memory (0x80(sp)) with `this` in s7, and
+// swaps rows unconditionally.
+int VIMatrix44D::Invert(const VIMatrix44D &m)
+{
+    VIMatrix44D a(m);
+    Identity();
+    for (int c = 0; c < 4; c++) {
+        int pivot = c;
+        double best = a.row[c][c];
+        double bestAbs = AbsD(best);
+        for (int r = c + 1; r < 4; r++) {
+            double v = a.row[r][c];
+            double av = AbsD(v);
+            if (av > bestAbs) {
+                bestAbs = av;
+                best = v;
+                pivot = r;
+            }
+        }
+        if (best == 0.0)
+            return -1;
+        a.SwapRows(c, pivot);
+        SwapRows(c, pivot);
+        double inv = 1.0 / best;
+        VIVect4D *ac = &a.row[c];
+        VIVect4D *tc = &row[c];
+        ac->x *= inv;
+        ac->y *= inv;
+        ac->z *= inv;
+        ac->w *= inv;
+        tc->x *= inv;
+        tc->y *= inv;
+        tc->z *= inv;
+        tc->w *= inv;
+        for (int r = 0; r < 4; r++) {
+            if (r == c)
+                continue;
+            double f = 0.0 - a.row[r][c];
+            VIVect4D *ar = &a.row[r];
+            VIVect4D *tr = &row[r];
+            ar->x += ac->x * f;
+            ar->y += ac->y * f;
+            ar->z += ac->z * f;
+            ar->w += ac->w * f;
+            tr->x += tc->x * f;
+            tr->y += tc->y * f;
+            tr->z += tc->z * f;
+            tr->w += tc->w * f;
+        }
+    }
+    return 0;
+}
+#endif
+
 #ifdef NONMATCHING
 // The rotation as a quaternion (double version of VIMatrix44::ConvertTo(VIQuat &)).
 // 190/210 aligned, same size: only the saved-register choice differs (retail keeps row[1].y in s2 and row[2].z in s1).
