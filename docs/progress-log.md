@@ -23,6 +23,12 @@ Newest first. One entry per working session / scheduled run.
 - BREAKTHROUGH (later the same run): the soft-float `jal; nop` delay slots are gas filling them, not GCC. A file-level
   `__asm__(".set nomove");` before a function stops it. Matched 8 VIQuatD functions (Mul, Conjugate, Normalize, InvertUnit,
   Invert, RotateX/Y/Z); see docs/matching-notes.md. Applying it to VIMatrix44D and VIMatrix33 next.
+- Applied `.set nomove` to every VIMatrix44D function: matched the copy constructor, operator=, Add (both) and Mul (5 functions;
+  Add(a,b) needed the destination row pointers declared first for the spill-slot order). The rest (Zero, Translate, Scale,
+  RotateX/Y/Z, ConvertToEuler*, SubMatrix*, operator*, RotateHPR) stay drafts: they differ in more than the delay slots
+  (register choice, store order, retail keeps stores GCC folds). VIMatrix33 is float code, so `.set nomove` does not apply;
+  its Transpose (index through VIVect3::operator[], not a float* cast) and SwapRows (a VIVect3 temporary) matched instead.
+  operator*(VIVect3, VIMatrix33): a named local gives retail's frame but is copied out through the stack; still a draft.
 
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail

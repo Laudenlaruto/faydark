@@ -168,6 +168,8 @@ VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m)
     return VIVect3(v.x * m.row[0].x + v.y * m.row[1].x + v.z * m.row[2].x,
                    v.x * m.row[0].y + v.y * m.row[1].y + v.z * m.row[2].y,
                    v.x * m.row[0].z + v.y * m.row[1].z + v.z * m.row[2].z);
+// A named local `VIVect3 r` (with row pointers up front) reproduces the 16-byte frame but copies r out through the stack
+// (ldl/ldr/sdl/sdr) instead of constructing it in the return slot: 4/36, 0xa8 vs 0x90.
 }
 
 #endif
