@@ -8,6 +8,76 @@ void ustrcpy(unsigned short *dst, unsigned short *src);
 
 extern char D_004855D8[];  // AutoContainer poke name key
 
+#ifdef NONMATCHING
+extern "C" int sprintf(char *, const char *, ...);
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
+_drawRecord *modelDraw(_modelHeader *m, _texture *t, int a, Point3 at, Matrix34 *mat, AnimationState *st,
+                       unsigned long flags, _drawRecord *rec, int b);
+void modelResetOptionalParams();
+void lightResetOptionalParams();
+void lightSetAmbientColor(short *c);
+void modelSetShadowScale(float f);
+extern char modelClippingOn;
+extern char D_004854B8[];  // "%s.vif"
+extern char D_004854C0[];  // "%s.tex"
+extern char D_00470D18[];  // "multiwak"
+
+// Draws the model (and its shadow); a prop with "multiwak" tags also draws each extra model named by the tags.
+// NONMATCHING 60/182 aligned, size 0x2c8 vs 0x2d8 (frame 0x1F0 vs 0x1E0): the calls, strings and branches line up,
+// but retail keeps the two 0x80 name buffers below the by-value position copy and ours puts the copy lowest, which
+// costs a 16-byte gap and shifts every register choice (retail: s5 = animation, fp = shadow record, s7 = &pos).
+void AutoObject::msg_draw()
+{
+    Matrix34 mat;
+    _drawRecord *rec = 0;
+    AnimationState *st = 0;
+#define fD0 (*(int *)((char *)this + 0xD0))
+    matMakeTransYaw(&mat, pos, heading);
+    if (*(char *)((char *)this + 0x9C))
+        st = &anim;
+    if (flags & 0x100) {
+        static short flashColor[4] = {255, 255, 255, 0};      // flashColor.1053
+        lightSetAmbientColor(flashColor);
+    }
+    modelSetShadowScale(2.0f);
+    if (!(fD0 & 1))
+        rec = modelDrawShadow(model, 1, &mat, st, 0);
+    if (c29 == 0xFF || c28 == 0xFF)
+        modelClippingOn = 1;
+    if (fD0 & 2) {
+        short amb[4] = {128, 128, 128, 0};
+        lightSetAmbientColor(amb);
+        lightSetAmbientOnly();
+    }
+    modelDraw(model, *(_texture **)((char *)this + 0x94), 1, pos, &mat, st, *(unsigned long *)((char *)this + 0xC8), rec, 0);
+    if (*(char *)((char *)this + 0x6C)) {
+        int i = 0;
+        char *tag;
+        do {
+            tag = findTagString(D_00470D18, i);
+            i++;
+            if (tag) {
+                char vif[0x80];
+                char tex[0x80];
+                sprintf(vif, D_004854B8, tag);
+                sprintf(tex, D_004854C0, tag);
+                _modelHeader *m = (_modelHeader *)lumpFindResource((char *)this + 0x6D, vif);
+                _texture *t = (_texture *)lumpFindResource((char *)this + 0x6D, tex);
+                if (!(fD0 & 1))
+                    rec = modelDrawShadow(m, 1, &mat, st, 0);
+                modelDraw(m, t, 1, pos, &mat, st, -1, rec, 0);
+            }
+        } while (tag);
+    }
+    modelResetOptionalParams();
+    if ((flags & 0x100) || (fD0 & 2)) {
+        lightResetOptionalParams();
+        flags &= ~0x100;
+    }
+#undef fD0
+}
+#endif
+
 void AutoObject::msg_run() {}
 int AutoObject::msg_save(char *buf) { return 0; }
 int AutoObject::msg_load(char *buf) { return 0; }
