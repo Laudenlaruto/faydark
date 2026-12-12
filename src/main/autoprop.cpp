@@ -113,6 +113,50 @@ void AutoProp::msg_poke(int who)
         advanceState();
 }
 
+void ustrcpy(unsigned short *dst, char *src);
+extern char D_00485550[];  // "key"
+extern char D_00470F38[];  // "lockMessage"
+extern char D_00470F48[];  // "%s: Missing lock message."
+extern char D_00470F68[];  // "message%d"
+extern char D_00485558[];  // "message"
+
+#ifdef NONMATCHING
+// A prop that is poked shows its lock message when one of its "key" scripts is not satisfied (and cannot
+// be poked), otherwise its "message" (or "message<state>"); true when there is something to show.
+// NONMATCHING 77/98 aligned: retail is 10 instructions longer (0x188 vs 0x160: extra `b`/nop pairs around the
+// returns); a `ret` variable puts the result in s4, which retail does not.
+int AutoProp::msg_getPokeName(unsigned short *buf, int n)
+{
+    if (f11C & 0x10) {
+        char *key;
+        for (int i = 0; (key = findTagString(D_00485550, i)) != 0; i++) {
+            if (!scriptStart(key)) {
+                char *lock = findTagString(D_00470F38, 0);
+                if (lock) {
+                    ustrcpy(buf, textGetString(lock));
+                } else {
+                    char text[64];
+                    sprintf(text, D_00470F48, modelName);
+                    ustrcpy(buf, modelName);
+                }
+                return 0;
+            }
+        }
+        char name[16];
+        sprintf(name, D_00470F68, state);
+        if (findTagString(D_00485558, 0)) {
+            ustrcpy(buf, textGetString(findTagString(D_00485558, 0)));
+            return 1;
+        }
+        if (findTagString(name, 0)) {
+            ustrcpy(buf, textGetString(findTagString(name, 0)));
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 // Advances the state; the gothic trap crumbles its wall, the actuator plays its hack animation.
 void AutoProp::msg_trigger(int id)
 {

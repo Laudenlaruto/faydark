@@ -78,9 +78,12 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     int msg_save(char *buf);
     int msg_load(char *buf);
+#ifdef NONMATCHING
+    int msg_getPokeName(unsigned short *buf, int n);
+#endif
 };
 
-class AutoChest : public AutoObject {
+class AutoChest: public AutoObject {
 public:
     long long fC8;              // 0xC8
     char padD0[0xD8 - 0xD0];
