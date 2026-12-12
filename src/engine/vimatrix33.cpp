@@ -160,13 +160,15 @@ void VIMatrix33::Store(float *p) const
 }
 
 #ifdef NONMATCHING
-// Both ~8/36 aligned: retail loads row pointers up front, keeps a dead 16-byte frame and stores straight into the result;
+// Both ~8/36 aligned: retail loads row pointers up front (hoisting &m.row[1]/&m.row[2] reproduces the two addiu, 0x88 vs 0x90, but
+// not the load/multiply schedule), keeps a dead 16-byte frame and stores straight into the result;
 // the order of its multiplies differs from this expression order (not found with inline VIVect3 operators either).
 VIVect3 operator*(const VIVect3 &v, const VIMatrix33 &m)
 {
-    return VIVect3(v.x * m.row[0].x + v.y * m.row[1].x + v.z * m.row[2].x,
-                   v.x * m.row[0].y + v.y * m.row[1].y + v.z * m.row[2].y,
-                   v.x * m.row[0].z + v.y * m.row[1].z + v.z * m.row[2].z);
+    const VIVect3 *r1 = &m.row[1], *r2 = &m.row[2];
+    return VIVect3(v.x * m.row[0].x + v.y * r1->x + v.z * r2->x,
+                   v.x * m.row[0].y + v.y * r1->y + v.z * r2->y,
+                   v.x * m.row[0].z + v.y * r1->z + v.z * r2->z);
 // A named local `VIVect3 r` (with row pointers up front) reproduces the 16-byte frame but copies r out through the stack
 // (ldl/ldr/sdl/sdr) instead of constructing it in the return slot: 4/36, 0xa8 vs 0x90.
 }
