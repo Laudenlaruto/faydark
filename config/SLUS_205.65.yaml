@@ -2582,7 +2582,7 @@ segments:
       - [0x40EF58, cpp, decomp/HTMLtree_1540]  # decompiled, see config/decompiled.txt
       - [0x4109A8, asm, srs/VICapsule]  # 1 funcs
       - [0x410BD0, cpp, decomp/vimatrix33_1541]  # decompiled, see config/decompiled.txt
-      - [0x410EC0, asm, srs/VIMatrix33]  # 2 funcs
+      - [0x411088, asm, srs/VIMatrix33]  # 1 funcs
       - [0x411390, cpp, decomp/vimatrix33_1542]  # decompiled, see config/decompiled.txt
       - [0x411410, asm, srs/operator]  # 2 funcs
       - [0x411520, cpp, decomp/vimatrix33_1543]  # decompiled, see config/decompiled.txt

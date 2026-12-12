@@ -74,33 +74,32 @@ void VIMatrix33::Add(const VIMatrix33 &a, const VIMatrix33 &b)
     AddRow(row[2], a.row[2], b.row[2]);
 }
 
-#ifdef NONMATCHING
-// 66/113 identical, same size (0x1c4): retail hoists b+12/b+24 then d+12/d+24 up front and reads a's coefficients at constant
-// offsets from a1; ours differs only in register allocation and pointer set-up.
-// d = a * b, one row: a is the row of the left matrix, b the right one.
-static inline void MulRowMat(VIVect3 &d, const VIVect3 &a, const VIMatrix33 &b)
+// d = a.row[i] * b, one row. Retail hoists b+12/b+24 then d+12/d+24 up front and reads a's coefficients at constant offsets
+// from a1: passing a and a constant row index (not the row as a reference) keeps a's rows from being hoisted.
+static inline void MulRowMat(VIVect3 &d, const VIMatrix33 &a, int i, const VIVect3 &b0, const VIVect3 &b1, const VIVect3 &b2)
 {
-    float c = a.x;
-    d.x = b.row[0].x * c;
-    d.y = b.row[0].y * c;
-    d.z = b.row[0].z * c;
-    c = a.y;
-    d.x += b.row[1].x * c;
-    d.y += b.row[1].y * c;
-    d.z += b.row[1].z * c;
-    c = a.z;
-    d.x += b.row[2].x * c;
-    d.y += b.row[2].y * c;
-    d.z += b.row[2].z * c;
+    float c0 = a.row[i].x;
+    d.x = b0.x * c0;
+    d.y = b0.y * c0;
+    d.z = b0.z * c0;
+    float c1 = a.row[i].y;
+    d.x += b1.x * c1;
+    d.y += b1.y * c1;
+    d.z += b1.z * c1;
+    float c2 = a.row[i].z;
+    d.x += b2.x * c2;
+    d.y += b2.y * c2;
+    d.z += b2.z * c2;
 }
 
 void VIMatrix33::Mul(const VIMatrix33 &a, const VIMatrix33 &b)
 {
-    MulRowMat(row[0], a.row[0], b);
-    MulRowMat(row[1], a.row[1], b);
-    MulRowMat(row[2], a.row[2], b);
+    const VIVect3 *b1 = &b.row[1], *b2 = &b.row[2];
+    VIVect3 *d1 = &row[1], *d2 = &row[2];
+    MulRowMat(row[0], a, 0, b.row[0], *b1, *b2);
+    MulRowMat(*d1, a, 1, b.row[0], *b1, *b2);
+    MulRowMat(*d2, a, 2, b.row[0], *b1, *b2);
 }
-#endif
 
 VIMatrix33::VIMatrix33()
 {
