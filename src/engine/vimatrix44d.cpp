@@ -312,17 +312,18 @@ void VIMatrix44D::RotateZ(double a)
     *p1y = c;
 }
 
-#ifdef NONMATCHING
-// Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles).
+// Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles). Hoisting &row[2].z/&row[2].x
+// reproduces retail's two saved pointer registers.
 // Draft, 45/85 aligned (0x108 vs 0x154): retail leaves a nop after every soft-float call and keeps the results in other registers.
 NOMOVE
 void VIMatrix44D::ConvertToEulerZXY(VIVect3D &e) const
 {
-    double cx = sqrt(row[2].z * row[2].z + row[2].x * row[2].x);
+    const double *p2z = &row[2].z, *p2x = &row[2].x;
+    double cx = sqrt(*p2z * *p2z + *p2x * *p2x);
     if (cx > 0.0) {
         e.z = atan2(row[0].y, row[1].y);
         e.y = atan2(-row[2].y, cx);
-        e.x = atan2(row[2].x, row[2].z);
+        e.x = atan2(*p2x, *p2z);
     } else {
         e.z = atan2(-row[1].x, row[0].x);
         e.y = atan2(-row[2].y, cx);
@@ -330,6 +331,7 @@ void VIMatrix44D::ConvertToEulerZXY(VIVect3D &e) const
     }
 }
 
+#ifdef NONMATCHING
 // Euler angles, X then Y then Z (the double version of VIMatrix44::ConvertToEulerXYZ); same retail differences as ZXY (50/82 aligned, 0x108 vs 0x148).
 NOMOVE
 void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
