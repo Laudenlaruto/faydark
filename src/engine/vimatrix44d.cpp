@@ -32,31 +32,30 @@ VIMatrix44D::~VIMatrix44D()
 {
 }
 
-#ifdef NONMATCHING
-// Draft, 2/22 aligned but the right size (0x58): retail stores rows through row pointers (row 0 x,y,z,w; rows 1..3 w,x,y,z) with
-// the zero in v0 and the pointers in a2/v1/a1; this compiler's scheduler moves the row-0 `w` store first and picks other registers.
+// A `double z = 0.0` local puts the zero in v0 like retail. The scheduler emits the last source store of each row first, so each
+// row is written rotated: y,z,w,x for row 0 (retail x,y,z,w) and x,y,z,w for rows 1..3 (retail w,x,y,z).
 NOMOVE
 void VIMatrix44D::Zero()
 {
+    double z = 0.0;
     VIVect4D *r3 = &row[3], *r1 = &row[1], *r2 = &row[2];
-    row[0].x = 0.0;
-    row[0].y = 0.0;
-    row[0].z = 0.0;
-    row[0].w = 0.0;
-    r1->w = 0.0;
-    r1->x = 0.0;
-    r1->y = 0.0;
-    r1->z = 0.0;
-    r2->w = 0.0;
-    r2->x = 0.0;
-    r2->y = 0.0;
-    r2->z = 0.0;
-    r3->w = 0.0;
-    r3->x = 0.0;
-    r3->y = 0.0;
-    r3->z = 0.0;
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    row[0].x = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
 }
-#endif
 
 void VIMatrix44D::Transpose()
 {
