@@ -4833,6 +4833,9 @@ Store__C11VIMatrix44DPd                       src/engine/vimatrix44d.cpp
 __11VIMatrix44DRC11VIMatrix44D                src/engine/vimatrix44d.cpp
 __as__11VIMatrix44DRC11VIMatrix44D            src/engine/vimatrix44d.cpp
 Zero__11VIMatrix44D                             src/engine/vimatrix44d.cpp
+Translate__11VIMatrix44DRC8VIVect3D             src/engine/vimatrix44d.cpp
+Scale__11VIMatrix44Dd                           src/engine/vimatrix44d.cpp
+Scale__11VIMatrix44DRC8VIVect3D                 src/engine/vimatrix44d.cpp
 Add__11VIMatrix44DRC11VIMatrix44Dd            src/engine/vimatrix44d.cpp
 Add__11VIMatrix44DRC11VIMatrix44DT1           src/engine/vimatrix44d.cpp
 Mul__11VIMatrix44DRC11VIMatrix44Dd            src/engine/vimatrix44d.cpp

@@ -106,19 +106,29 @@ int VIMatrix44D::Debug()
     return 0;
 }
 
-#ifdef NONMATCHING
-// Draft, not matching: retail inlines the zeroing fully unrolled (16 `sd`) and, like every VIMatrix44D/VIQuatD function,
-// ends in `jr ra; nop` with the last store before it instead of in the delay slot.
-// The translation goes in the last row.
+// Retail inlines the zeroing fully unrolled: the body of Zero (zero local, rotated store order) is repeated here, then the
+// identity diagonal. The translation goes in the last row.
 NOMOVE
 void VIMatrix44D::Translate(const VIVect3D &v)
 {
-    for (int i = 0; i < 4; i++) {
-        row[i].x = 0.0;
-        row[i].y = 0.0;
-        row[i].z = 0.0;
-        row[i].w = 0.0;
-    }
+    double z = 0.0;
+    VIVect4D *r3 = &row[3], *r1 = &row[1], *r2 = &row[2];
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    row[0].x = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
     row[0].x = 1.0;
     row[1].y = 1.0;
     row[2].z = 1.0;
@@ -128,65 +138,72 @@ void VIMatrix44D::Translate(const VIVect3D &v)
     row[3].z = v.z;
 }
 
-// Draft, 2/33 aligned (0x50 vs 0x84): retail keeps all 23 stores (zeroing, the four 1.0 diagonal stores, then the three scale
-// stores over them) as if an inlined Identity() preceded the scale; GCC folds the overwritten stores of this spelling away.
-// The uniform scale is on the diagonal, w stays 1.
+// Retail keeps all 23 stores (zeroing, the four 1.0 diagonal stores, then the three scale stores over them). Taking &row[1].y and
+// &row[2].z as pointers up front stops GCC folding the overwritten stores. The uniform scale is on the diagonal, w stays 1.
 NOMOVE
 void VIMatrix44D::Scale(double s)
 {
-    row[0].x = 0.0;
-    row[0].y = 0.0;
-    row[0].z = 0.0;
-    row[0].w = 0.0;
-    row[1].x = 0.0;
-    row[1].y = 0.0;
-    row[1].z = 0.0;
-    row[1].w = 0.0;
-    row[2].x = 0.0;
-    row[2].y = 0.0;
-    row[2].z = 0.0;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 0.0;
+    double z = 0.0;
+    VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    row[0].x = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
+    double *p1 = &row[1].y, *p2 = &row[2].z;
     row[0].x = 1.0;
-    row[1].y = 1.0;
-    row[2].z = 1.0;
+    *p1 = 1.0;
+    *p2 = 1.0;
     row[3].w = 1.0;
     row[0].x = s;
-    row[1].y = s;
-    row[2].z = s;
+    *p1 = s;
+    *p2 = s;
 }
 
-// Draft, same store-folding difference as Scale(double) (retail keeps every store): the per-axis scale is on the diagonal.
+// The per-axis scale is on the diagonal; same prologue as Scale(double).
 NOMOVE
 void VIMatrix44D::Scale(const VIVect3D &s)
 {
-    row[0].x = 0.0;
-    row[0].y = 0.0;
-    row[0].z = 0.0;
-    row[0].w = 0.0;
-    row[1].x = 0.0;
-    row[1].y = 0.0;
-    row[1].z = 0.0;
-    row[1].w = 0.0;
-    row[2].x = 0.0;
-    row[2].y = 0.0;
-    row[2].z = 0.0;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 0.0;
+    double z = 0.0;
+    VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    row[0].x = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
+    double *p1 = &row[1].y, *p2 = &row[2].z;
     row[0].x = 1.0;
-    row[1].y = 1.0;
-    row[2].z = 1.0;
+    *p1 = 1.0;
+    *p2 = 1.0;
     row[3].w = 1.0;
     row[0].x = s.x;
-    row[1].y = s.y;
-    row[2].z = s.z;
+    *p1 = s.y;
+    *p2 = s.z;
 }
+
+#ifdef NONMATCHING
 
 // Drafts of the three axis rotations (aligned: RotateX 16/61, RotateY 15/61, RotateZ 17/59): the same zero/identity prologue as Scale, then the sin/cos terms (sin is taken before cos in
 // retail). Retail also leaves a nop in the delay slot of the dpsub call and keeps every store of the prologue.
