@@ -482,6 +482,53 @@ WebTrap::WebTrap(Point3 a, Point3 b) : GameObject(a, 0, 0)
 }
 #endif
 
+// NONMATCHING: aligned 202/253 (size equal); the Web member is a placement new here (a null test the original has not)
+// and the registers of this/h/tags are rotated (retail keeps h in s1, this in s3).
+#ifdef NONMATCHING
+extern GameObject::resourceMap spiderQueenResourceMap[];
+
+SpiderQueen::SpiderQueen(Point3 pos, short h, char **tags)
+    : Creature(pos, h, spiderQueenResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags)
+{
+    new (pad3C8) Web(0x29, 0xF0);
+    heading = h;
+    c28 = 100;
+    createdFrame = frameNm;
+    fAC = 0x13;
+    moveSpeed = 120.0f;
+    turnSpeed = 0.6999999881f;
+    radius = 70.0f;
+    homeRadius = 2000.0f;
+    fE4 = -50.0f;
+    flags64 |= 0x8020002000LL;
+    f58[2] = 1.0f;
+    active = 0;
+    state = 0;
+    speedScale = 1.0f;
+    mode = 0;
+    setParameters(68.0f, 1.399999976f, 4.0f, 4.199999809f, 10.5f, 1);
+    int *arr = (int *)((char *)this + 0x404);
+    for (int i = 7; i >= 0; i--)
+        arr[i] = 0;
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[14].anim, 1);
+    animRandomizeTime(&animation);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x10, 0.2999999821f, 1, 0.5f, 1, 0.6999999881f, 1, 0, 0);
+    setAnimEventFlags(0x11, 1.299999952f, 1, 2.5f, 1, 2.599999905f, 1, 0, 0);
+    setAnimEventFlags(0xC, 0.1999999881f, 1, 0.8999999762f, 2, 1.099999905f, 1, 0, 0);
+    setAnimEventFlags(0x15, 0.3999999762f, 1, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(0xD, 0.5f, 1, 1.5f, 2, 0, 0, 0, 0);
+    setAnimEventFlags(0xE, 0.5f, 1, 1.5f, 2, 0, 0, 0, 0);
+    setAnimEventFlags(0xF, 0.5f, 1, 1.5f, 2, 0, 0, 0, 0);
+    setAnimEventFlags(4, 0.1999999881f, 1, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(6, 0.2999999821f, 1, 1.299999952f, 2, 2.0f, 4, 0, 0);
+    setAnimEventFlags(5, 6.0f, 8, 0, 0, 0, 0, 0, 0);
+    finishConstruction();
+}
+#endif
+
 // Draws the queen with a big shadow.
 void SpiderQueen::msg_draw()
 {
