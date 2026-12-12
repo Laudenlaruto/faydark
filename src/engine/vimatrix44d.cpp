@@ -331,16 +331,16 @@ void VIMatrix44D::ConvertToEulerZXY(VIVect3D &e) const
     }
 }
 
-#ifdef NONMATCHING
-// Euler angles, X then Y then Z (the double version of VIMatrix44::ConvertToEulerXYZ); same retail differences as ZXY (50/82 aligned, 0x108 vs 0x148).
+// Euler angles, X then Y then Z (the double version of VIMatrix44::ConvertToEulerXYZ); &row[0].y is hoisted into a saved register.
 NOMOVE
 void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
 {
-    double cy = sqrt(row[0].x * row[0].x + row[0].y * row[0].y);
+    const double *p0y = &row[0].y;
+    double cy = sqrt(row[0].x * row[0].x + *p0y * *p0y);
     if (cy > 0.0) {
         e.z = atan2(row[1].z, row[2].z);
         e.y = atan2(-row[0].z, cy);
-        e.x = atan2(row[0].y, row[0].x);
+        e.x = atan2(*p0y, row[0].x);
     } else {
         e.z = atan2(-row[2].y, row[1].y);
         e.y = atan2(-row[0].z, cy);
@@ -348,6 +348,7 @@ void VIMatrix44D::ConvertToEulerXYZ(VIVect3D &e) const
     }
 }
 
+#ifdef NONMATCHING
 // Draft, 27/99 aligned (0x148 vs 0x18c): the vector times the upper-left 3x3 (no translation), accumulated in the output one row at
 // a time. Retail reloads the output from memory before every accumulate and addresses the elements through offset registers
 // (8, 16); no spelling tried (fields, indexed pointers, loops) gets GCC to do the same, and it adds the usual nop after each call.

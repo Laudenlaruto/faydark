@@ -4843,6 +4843,7 @@ Add__11VIMatrix44DRC11VIMatrix44Dd            src/engine/vimatrix44d.cpp
 Add__11VIMatrix44DRC11VIMatrix44DT1           src/engine/vimatrix44d.cpp
 Mul__11VIMatrix44DRC11VIMatrix44Dd            src/engine/vimatrix44d.cpp
 ConvertToEulerZXY__C11VIMatrix44DR8VIVect3D   src/engine/vimatrix44d.cpp
+ConvertToEulerXYZ__C11VIMatrix44DR8VIVect3D   src/engine/vimatrix44d.cpp
 amxPlanarSteel__FP5__amxPi                    src/main/amxplanarsteel.cpp
 playerSelectionNPCVisible__FP3NPC             src/main/playerselectionstart.cpp
 allDone__Fi                                   src/main/playerselectionstart.cpp
