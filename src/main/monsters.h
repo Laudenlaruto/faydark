@@ -180,6 +180,7 @@ public:
     void loseBodyPart(int part);
     void setState(int newState);
     void msg_moveCollision(GameObject **others);
+    void msg_run();
     FireBeetle(Point3 at, short h, char **tags, int a);
 #endif
 };
