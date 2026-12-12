@@ -85,6 +85,28 @@ void AutoProp::setState(int s)
 }
 #endif
 
+void worldSetDoorCollision(_worldHeader *w, int door, int on);
+void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading);
+
+// Passable: the door's collision goes off and it sinks 256 (for props that move their door); not
+// passable: the collision comes back and the door returns.
+void AutoProp::setPassableState(bool passable)
+{
+    if (passable) {
+        if (f11C & 1) {
+            worldSetDoorCollision(world, doorId, 0);
+            worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, -256.0f), 0);
+        }
+        flags |= 1;
+    } else {
+        if (f11C & 1) {
+            worldSetDoorCollision(world, doorId, 1);
+            worldMoveDoor(world, doorId, Point3(0.0f, 0.0f, 0.0f), 0);
+        }
+        flags &= ~1;
+    }
+}
+
 void AutoProp::msg_poke(int who)
 {
     if ((f11C & 0x10) && f120)

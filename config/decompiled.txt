@@ -594,6 +594,7 @@ msg_load__5TorchPc                            src/main/torch.cpp
 msg_save__8AutoPropPc                         src/main/autoprop.cpp
 msg_load__8AutoPropPc                         src/main/autoprop.cpp
 msg_poke__8AutoPropi                          src/main/autoprop.cpp
+setPassableState__8AutoPropb                  src/main/autoprop.cpp
 msg_trigger__8AutoPropi                       src/main/autoprop.cpp
 msg_hurt__8AutoPropfP10GameObjecti            src/main/autoprop.cpp
 msg_hurt__13AutoContainerfP10GameObjecti      src/main/autoprop.cpp
