@@ -384,29 +384,31 @@ void VIMatrix44D::SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out
     out.z = out.z + row[2].z * v.z * w;
 }
 
-// Draft, 18/157 aligned (0x1f8 vs 0x274): the point (x, y, z, 1) times the matrix, as a new vector. Retail builds the result
+// Draft, 109/162 aligned, 107 identical (0x288 vs 0x274; hoisting &m.row[1..3] took it from 18; the `return r` named-return form is
+// worse, 102/168): the point (x, y, z, 1) times the matrix, as a new vector. Retail builds the result
 // straight in the return slot with three more spills; ours goes through a stack temporary (VIVect4D has a constructor) and has no
 // nop after the soft-float calls.
 NOMOVE
 VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
 {
+    const VIVect4D *r1 = &m.row[1], *r2 = &m.row[2], *r3 = &m.row[3];
     double x = m.row[0].x * v.x;
     double y = m.row[0].y * v.x;
     double z = m.row[0].z * v.x;
     double w = m.row[0].w * v.x;
-    x = x + m.row[1].x * v.y;
-    y = y + m.row[1].y * v.y;
-    z = z + m.row[1].z * v.y;
-    w = w + m.row[1].w * v.y;
-    x = x + m.row[2].x * v.z;
-    y = y + m.row[2].y * v.z;
-    z = z + m.row[2].z * v.z;
-    w = w + m.row[2].w * v.z;
+    x = x + r1->x * v.y;
+    y = y + r1->y * v.y;
+    z = z + r1->z * v.y;
+    w = w + r1->w * v.y;
+    x = x + r2->x * v.z;
+    y = y + r2->y * v.z;
+    z = z + r2->z * v.z;
+    w = w + r2->w * v.z;
     VIVect4D r;
-    r.x = x + m.row[3].x;
-    r.y = y + m.row[3].y;
-    r.z = z + m.row[3].z;
-    r.w = w + m.row[3].w;
+    r.x = x + r3->x;
+    r.y = y + r3->y;
+    r.z = z + r3->z;
+    r.w = w + r3->w;
     return r;
 }
 
@@ -445,27 +447,29 @@ void VIMatrix44D::RotateHPR(const VIVect3D &v)
     row[3].w = 1.0;
 }
 
-// Draft, 25/172 aligned (0x224 vs 0x2b0): the row vector times the matrix; the same shape and the same retail differences as the VIVect3D version above.
+// Draft, 143/174 aligned (0x2b8 vs 0x2b0; hoisting &m.row[1..3] took it from 25): the row vector times the matrix, the same shape as the
+// VIVect3D version above. Retail spills v to the stack instead of keeping it in a saved register; hoisting &v.w made it worse.
 NOMOVE
 VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
 {
+    const VIVect4D *r1 = &m.row[1], *r2 = &m.row[2], *r3 = &m.row[3];
     double x = m.row[0].x * v.x;
     double y = m.row[0].y * v.x;
     double z = m.row[0].z * v.x;
     double w = m.row[0].w * v.x;
-    x = x + m.row[1].x * v.y;
-    y = y + m.row[1].y * v.y;
-    z = z + m.row[1].z * v.y;
-    w = w + m.row[1].w * v.y;
-    x = x + m.row[2].x * v.z;
-    y = y + m.row[2].y * v.z;
-    z = z + m.row[2].z * v.z;
-    w = w + m.row[2].w * v.z;
+    x = x + r1->x * v.y;
+    y = y + r1->y * v.y;
+    z = z + r1->z * v.y;
+    w = w + r1->w * v.y;
+    x = x + r2->x * v.z;
+    y = y + r2->y * v.z;
+    z = z + r2->z * v.z;
+    w = w + r2->w * v.z;
     VIVect4D r;
-    r.x = x + m.row[3].x * v.w;
-    r.y = y + m.row[3].y * v.w;
-    r.z = z + m.row[3].z * v.w;
-    r.w = w + m.row[3].w * v.w;
+    r.x = x + r3->x * v.w;
+    r.y = y + r3->y * v.w;
+    r.z = z + r3->z * v.w;
+    r.w = w + r3->w * v.w;
     return r;
 }
 
