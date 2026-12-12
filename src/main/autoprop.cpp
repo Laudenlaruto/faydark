@@ -772,7 +772,6 @@ void AddParticle::lightOff()
         lightDeactivate(&light);
 }
 
-#ifdef NONMATCHING
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
                                float f);
 
@@ -793,30 +792,27 @@ struct AutoPropLP : public AutoProp {
 
 // Each of the (up to four) particle/light parts is switched by two tables of frame windows indexed by the
 // prop's state; a part with a model attachment is run where the attachment sits.
-// NONMATCHING 74/159 aligned, size 0x274 vs 0x27c (window tables as LPWindow members): retail keeps the slot pointer (s0), this+8 (s3) and this+0xC (a3)
-// in registers and re-reads *slot for every field; ours folds the window address math and drops the register
-// pressure, so the prologue and every register after it differ. A slot-pointer variant reached 70/159 aligned.
 void AutoPropLP::msg_run()
 {
+    Point3 at, dir;
     AutoProp::msg_run();
     if (f118) {
-        char *slot = (char *)parts;
-        int k = 0;
-#define S (*(AddParticle **)slot)
-#define LO(t) (t[k + state].lo)
-#define HI(t) (t[k + state].hi)
-        for (int i = 0; i < 4; i++, slot += 4, k += 10) {
+#define S parts[i]
+#define LO(t) (t[i * 10 + st].lo)
+#define HI(t) (t[i * 10 + st].hi)
+        for (int i = 0; i < 4; i++) {
             if (!S)
                 continue;
             if (!S->f50 && !S->hasLight && !S->f58)
                 continue;
-            if (HI(particleWin) < LO(particleWin) || (LO(particleWin) < f17C && f17C < HI(particleWin))) {
-                S->f60 = 0;
+            int st = state;
+            if (LO(particleWin) > HI(particleWin) || (LO(particleWin) < f17C && f17C < HI(particleWin))) {
                 S->particle = 1;
+                S->f60 = 0;
             } else {
                 S->particle = 0;
             }
-            if (HI(lightWin) < LO(lightWin) || (LO(lightWin) < f17C && f17C < HI(lightWin))) {
+            if (LO(lightWin) > HI(lightWin) || (LO(lightWin) < f17C && f17C < HI(lightWin))) {
                 if (S->lit == 0)
                     S->lit = 1;
                 if (S->hasLight)
@@ -830,11 +826,12 @@ void AutoPropLP::msg_run()
             if (tint[i] & 1) {
                 S->run(pos);
             } else {
-                Point3 at, dir;
                 modelGetCharAttachmentPos(model, pos, heading - 0x4001, &anim, i, &at, &dir, 1.0f);
                 S->run(at);
             }
         }
     }
 }
-#endif
+#undef S
+#undef LO
+#undef HI

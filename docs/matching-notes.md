@@ -507,7 +507,9 @@ section, one bullet each, subject in bold first.
 - A `#define` for a member read through a cast keeps retail's repeated `lw`; a reference local caches the address in a register.
 - AutoObject::msg_draw stays 16 bytes too large, but not from stack-slot order (that equals retail): ours spills a pointer to
   400(sp) where retail keeps &pos in s7, the shadow record in fp and the animation in s5; not fixed.
-- AutoPropLP::msg_run (74/159 with LPWindow win[40] members at 0x1C8/0x308; 66 with byte macros): retail re-reads the slot pointer (s0) for every field and keeps this+8 / this+0xC in
-  registers for the two frame-window tables; a slot-pointer variant gave 70/159 but the register set still differs.
+- AutoPropLP::msg_run matched after many variants. What mattered: window tables as `LPWindow win[40]` members indexed
+  `[i * 10 + st]` (not a hand-kept k += 10 counter, which merged the two induction variables), `parts[i]` instead of a slot
+  pointer, `int st = state` read inside the loop after the guards, `lo > hi` operand order, and `Point3 at, dir` declared at
+  function scope so the by-value copies get the slots above them.
 - Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable; FireBeetle::msg_moveCollision is still blocked by
   the rodata/lit4 image ("atanhi sits at ... instead of ...").
