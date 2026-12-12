@@ -607,6 +607,7 @@ _$_13AutoContainer                            src/main/autoprop.cpp
 _$_15AutoContainerLP                          src/main/autoprop.cpp
 _$_11AutoChestLP                              src/main/autoprop.cpp
 msg_getPokeName__9AutoChestPUsi               src/main/autoprop.cpp
+msg_poke__9AutoChesti                         src/main/autoprop.cpp
 msg_save__13AutoContainerPc                   src/main/autoprop.cpp
 isRevealed__3mapv                             src/main/map.cpp
 msg_run__12RecallEffect                       src/main/stubs4.cpp

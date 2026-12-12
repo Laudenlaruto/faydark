@@ -229,6 +229,48 @@ void AutoContainer::msg_poke(int who)
     }
 }
 
+extern char D_00470D88[];  // "door_wdchst_open.anm"
+extern char D_00470DA0[];  // "door_mtlchst_open.anm"
+extern char D_00470DB8[];  // "door_stnchst_open.anm"
+extern char D_00470DD0[];  // "game_pu_coin.anm"
+void hudGivePlayerGold(int player, Point3 at, int amount);
+
+// A closed chest plays its opening sound and animation (by its kind: wood, metal, stone), is run again and
+// stays shut for good when it holds no gold; an open one pays out its gold. Offsets 0xE0/0xE8/0xF0 are not
+// in the header yet.
+void AutoChest::msg_poke(int who)
+{
+    char *p = (char *)this;
+    int now = frameNm;
+    *(int *)(p + 0xE8) = now;
+    if (openAnim)
+        *(int *)(p + 0xE8) = now + openAnim->length / 3;
+    if (fD8 == 0) {
+        switch (*(signed char *)(p + 0xF0)) {
+        case 0:
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470D88), this, 1.0f);
+            break;
+        case 1:
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DA0), this, 1.0f);
+            break;
+        case 2:
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DB8), this, 1.0f);
+            break;
+        }
+        animAdd(&anim, openAnim, 0x204);
+        fD8 = 1;
+        objectAddToRunList(this);
+        *(int *)(p + 0xE0) = *(int *)(p + 0xE8);
+        if (fDC <= 0)
+            flags &= 0xFFEFFFFF;
+    } else {
+        fC8 = 1;
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485508, D_00470DD0), this, 1.0f);
+        hudGivePlayerGold(who, pos, fDC);
+        fDC = 0;
+    }
+}
+
 // "Open chest", or the amount of gold when it holds some.
 int AutoChest::msg_getPokeName(unsigned short *buf, int n)
 {

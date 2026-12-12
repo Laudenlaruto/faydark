@@ -98,6 +98,7 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     int msg_getPokeName(unsigned short *buf, int n);
+    void msg_poke(int who);
     AutoChest(char *name, Point3 pos, short heading, char **res);
 };
 
