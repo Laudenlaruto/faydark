@@ -418,6 +418,50 @@ void AutoContainerLP::msg_run()
     AutoContainer::msg_run();
 }
 
+#ifdef NONMATCHING
+// NONMATCHING: 85/90 aligned, same size. The light's colour stores (0xA..0x10) are scheduled before the radius
+// stores here, retail has them after (whatever the source order, the scheduler hoists the shorts).
+void pdefInit(void *def) asm("__11ParticleDef");
+
+AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1), f50(0), hasLight(0), f58(0), f60(0)
+{
+    Light *l = &light;
+    pdefInit((char *)this + 0xAC);
+    lit = 0;
+    l->mode = 0;
+    l->castsFloorLight = 0;
+    f140 = 1;
+    flags |= 0x400F;
+    particleInit(res);
+    lightInit(res);
+    if (hasLight) {
+        float r = (float)f144;
+        Point3 p = at;
+        short cr = lightCol[0];
+        short cg = lightCol[2];
+        short cb = lightCol[4];
+        short ci = lightCol[6];
+        *(Point3 *)&l->x = p;
+        l->colR = cr;
+        l->colG = cg;
+        l->colB = cb;
+        l->f10 = ci;
+        l->worldCol[0] = cr;
+        l->worldCol[1] = cg;
+        l->worldCol[2] = cb;
+        l->worldCol[3] = ci;
+        l->radius = r;
+        l->worldRadius = r;
+        l->worldDirW = 0;
+        float inv = 1.0f / (r * r);
+        l->worldDirZ = inv;
+        l->intensity = inv;
+        l->mode = 0;
+        lightAdd(l);
+    }
+}
+#endif
+
 void AddParticle::particleOff() { particle = 0; }
 void AddParticle::debugReport() {}
 int AddParticle::bEdit() { return 0; }

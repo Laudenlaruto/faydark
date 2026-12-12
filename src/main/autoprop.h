@@ -8,9 +8,10 @@
 // A particle effect with an optional light, both switched together.
 class AddParticle : public GameObject {
 public:
-    char pad4C[0x54 - 0x4C];
+    int f4C;                    // 0x4C
+    int f50;                    // 0x50
     int hasLight;               // 0x54: nonzero when the light at 0x100 exists
-    char pad58[0x5C - 0x58];
+    int f58;                    // 0x58
     int particle;               // 0x5C
     int f60;                    // 0x60
     char pad64[0x90 - 0x64];
@@ -18,14 +19,21 @@ public:
     char pad94[0x9C - 0x94];
     int f9C;                    // 0x9C
     char fA0;                   // 0xA0
-    char padA1[0xFC - 0xA1];
+    char padA1[0xFC - 0xA1];    // the particle definition at 0xAC lives here
     int lit;                    // 0xFC: the light is switched on
     Light light;                // 0x100
-    char pad13C[0x184 - 0x13C];
+    char pad13C[0x140 - 0x13C];
+    int f140;                   // 0x140
+    int f144;                   // 0x144: light radius
+    char pad148[0x154 - 0x148];
+    short lightCol[8];          // 0x154: red, green, blue, intensity, each followed by a pad short
+    char pad164[0x184 - 0x164];
     static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
     AddParticle(Point3 at, char **res);
     virtual void draw(Point3 at, Point3 *offset, int flag);     // 0x88
     virtual void run(Point3 at);                                // 0x90
+    void particleInit(char **res);
+    void lightInit(char **res);
     void particleOn(bool on);
     void particleOff();
     void debugReport();
