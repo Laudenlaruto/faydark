@@ -170,7 +170,9 @@ VIQuatD VIQuatD::operator*(const VIQuatD &q) const
 // GNU named return value (`return r` in the signature) gives 0x244 vs 0x2a8: it stores each component as computed, retail keeps
 // them in registers and stores at the end.
 
-// Draft of the unit rotation (conj(q) * (v, 0) * q).
+// Draft of the unit rotation (conj(q) * (v, 0) * q). NONMATCHING 59/79 aligned, same size: retail zero-initialises all four
+// temporaries (the VIQuatD() constructor) and keeps the dead zero stores of p, which GCC removes here; retail's operator* has
+// no zero stores, so the constructor may not be the real source of them.
 NOMOVE
 void VIQuatD::UnitRotate(const VIVect3D &v, VIVect3D &out) const
 {
