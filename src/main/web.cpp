@@ -1020,3 +1020,69 @@ void SpiderQueen::setState(int newState)
     state = st;
 }
 #endif
+
+#ifdef NONMATCHING
+// NONMATCHING rough draft: the strand from `a` to `b`, `n` points either on a perpendicular fan or on the shadow points
+// of the creature it is stuck to, each drawn with P_Line; then `five` shorter jittered lines per point.
+void DrawWebSplay(Point3 a, int i, Point3 b, int life, int n, int five, float scale, GameObject *obj,
+                  _modelHeader *model, AnimationState *anim)
+{
+    if (!i && !life)
+        return;
+    if (!n)
+        return;
+    Point3 dir;
+    if (n > 1) {
+        Point3 d = b - a;
+        dir.x = -d.y;
+        dir.y = d.x;
+        dir.z = d.z;
+        float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+        float k = scale / (float)(n - 1);
+        dir.x = dir.x * inv * k;
+        dir.y = dir.y * inv * k;
+        dir.z = dir.z * inv * k;
+    }
+    int pts = 0;
+    unsigned seed = (unsigned)obj;
+    if (obj && model)
+        pts = modelGetNmShadowPoints(model);
+    Point3 cur, prev;
+    for (int j = 0; j < n; j++) {
+        if (obj && pts) {
+            Point3 at = ((Creature *)obj)->pos;
+            modelGetShadowPos(model, anim, at, 0, (seed >> 16) % pts, &cur, 0, 0, 1.0f);
+            seed = seed * 0x19660D + 0x3C6EF35F;
+        } else {
+            float m = (float)((j + 1) / 2);
+            float sgn = (j & 1) ? 1.0f : -1.0f;
+            Point3 off;
+            off.x = dir.x * m * sgn;
+            off.y = dir.y * m * sgn;
+            off.z = dir.z * m * sgn;
+            cur.x = b.x + off.x;
+            cur.y = b.y + off.y;
+            cur.z = b.z + off.z;
+        }
+        Point3 link = cur;
+        if (j == 0)
+            prev = cur;
+        P_Line(a, cur, 255, 255, 255, (unsigned char)i, 255, 255, 255, (unsigned char)life, 0.0f);
+        if (j && five) {
+            Point3 s = cur - a;
+            Point3 t = prev - a;
+            float k = 1.0f / (float)five;
+            s = s * k;
+            t = t * k;
+            Point3 p = cur, q = prev;
+            for (int m = five; m > 0; m--) {
+                p = p - s * 0.25f;
+                q = q - t * 0.25f;
+                int al = ((i < life ? i : life) >> 2) & 0xFF;
+                P_Line(p, q, 255, 255, 255, (unsigned char)al, 255, 255, 255, 255, 0.0f);
+            }
+        }
+        prev = link;
+    }
+}
+#endif
