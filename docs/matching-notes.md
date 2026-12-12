@@ -492,3 +492,20 @@ section, one bullet each, subject in bold first.
 - A `switch` we compile emits its own .rodata jump table and shifts the image, so loseBodyPart stays NONMATCHING even when instruction-identical.
 - Random point in a unit sphere: do { v = 2*(int)eRand()/65536 - 1 per axis } while (|v|^2 > 1); the same idiom as in antqueen.cpp and container.cpp.
 - Local `short c[4] = {...}` initialisers from constants matched and did not shift the image.
+
+## AutoProp unit (run 9)
+- Key function rule: a class's dtor and typeinfo are emitted where its first non-inline virtual is defined. Never list an
+  implicit dtor symbol (`_$_15AutoContainerLP`) a second time: ninja fails with "defined as an output multiple times".
+- A `throw()` `operator new` gives the null check after `new` (AddParticle). `asm("__11ParticleDef")` labels let a call go to a
+  mangled symbol when the class layout does not fit (ParticleDef overlaps the Light).
+- By-value Point3 params go through a pointer to a stack copy. Building the argument as `Point3 p(a, b, c)` forces both trig
+  results to be computed before the stores (this fixed the float register allocation in AutoProp::msg_run).
+- AutoChestLP::msg_poke needs the stores in order particle, f60, fA0 (ints before the char) so one constant 1 is shared.
+- Retail player loops hold a slot pointer (`base + (i * 0x5DB0 + 0x5570)`) and re-read `*slot` on each use; an `int h` local
+  (not `unsigned short`) gives the `addiu -0x4000` form; `*(char *)&bUnsignedField` gives `lb` instead of `lbu`.
+- A short colour store sequence is hoisted by the scheduler, so source order does not control it (AddParticle ctor 85/90).
+- A `#define` for a member read through a cast keeps retail's repeated `lw`; a reference local caches the address in a register.
+- Stack-slot order: by-value Point3 temporaries are placed below local char buffers whatever the declaration order
+  (AutoObject::msg_draw stays 16 bytes too large); not fixed.
+- Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable; FireBeetle::msg_moveCollision is still blocked by
+  the rodata/lit4 image ("atanhi sits at ... instead of ...").

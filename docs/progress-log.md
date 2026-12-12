@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-12 (unattended run, 19:40-21:00 UTC): main/AutoProp, unit marked wip
+- New exact matches: AutoChest::msg_poke, AutoChestLP::msg_poke, AutoChest::AutoChest (plus the AutoContainerLP / AutoChestLP
+  constructors earlier in the run). Unit now 40/64 matched; 29.27% of code bytes overall.
+- NONMATCHING drafts: AutoProp::setState 58/66, msg_getPokeName 77/98, AddParticle ctor 85/90 (same size), AutoProp::msg_run
+  147/161 (same size), AutoObject::msg_draw 60/182.
+- Blockers: ~AutoPropLP waits on advanceState (key function); the rodata/lit4 image failure still blocks
+  FireBeetle::msg_moveCollision, loseBodyPart and Sparks::Sparks; hasLightOrParticle is four inlined copies of a
+  string-lowering/lookup helper with no known source shape; AutoPropLP::msg_run not attempted (two particle/light slot loops).
+
 ## 2026-12-12 (unattended run, later): VIMatrix44D drafts, unit marked partial
 - No new exact matches; 7 NONMATCHING drafts added: Transform(hpr,s,t) 165/223, ConvertTo(VIQuatD&) 190/210, ConvertTo(..,double&,..)
   284/304, ConvertTo(..,VIVect3D&,..) 169/402, Invert 97/269, InvertAffine 453/461 (same size; only pointer load order differs).

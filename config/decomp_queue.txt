@@ -82,7 +82,7 @@ partial  main/AntQueen                          23   14872
 partial main/Web                            43   29128
 wip   main/FireBeetle                            16   10104
 partial   main/Container                            132   47192
-todo  main/AutoProp                              64   30704
+wip   main/AutoProp                              64   30704
 partial   main/GothTrap                             20    3728
 todo  main/Orc                                   29   21880
 todo  main/Goblin                                21   14976
