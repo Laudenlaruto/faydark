@@ -242,3 +242,36 @@ FireFly::FireFly(Point3 at, short h, char **tags) : FireBeetle(at, h, tags, 0)
     finishConstruction();
 }
 #endif
+
+// Wobbles while charging (state 13); in state 14 glows for about a second, and the ambient light follows its own offset.
+void FireBeetle::msg_draw()
+{
+    Point3 *pp = &pos;
+    Point3 saved = *pp;
+    if (state == 13) {
+        pp->x += icos(stunStart * 1500) * 3.0f;
+        pos.y += isin(stunStart * 1500) * 3.0f;
+        pos.z += icos(stunStart * 1500) * 5.0f;
+    }
+    if (state == 14) {
+        short c0[4] = {0xFA, 0xDD, 0x3D, 0x60};
+        short c1[4] = {0x96, 0x84, 0x25, 0x17};
+        int t = frameNm - createdFrame;
+        if (t < 16)
+            fxRunCreatureGlow(this, (_modelHeader *)resources[1].anim, &animation, *pp, heading, &fx, 0.0f, 1.0f, 0.0f, c0,
+                              c1, 0, 0.25f, -2000);
+        else if (t >= 41)
+            fxRunCreatureGlow(this, (_modelHeader *)resources[1].anim, &animation, *pp, heading, &fx, 0.0f, 1.0f, 0.0f, c0,
+                              c1, 2, 0.25f, -2000);
+        else
+            fxRunCreatureGlow(this, (_modelHeader *)resources[1].anim, &animation, *pp, heading, &fx, 0.0f, 1.0f, 0.0f, c0,
+                              c1, 1, 1.0f, -2000);
+        short amb[4];
+        for (int j = 0; j < 4; j++)
+            amb[j] = (int)ambientOffset[j];
+        lightSetAmbientOffset(amb);
+    }
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    lightResetOptionalParams();
+    *pp = saved;
+}
