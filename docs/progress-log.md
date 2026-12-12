@@ -3049,3 +3049,5 @@ Newest first. One entry per working session / scheduled run.
 ### FireBeetle::msg_run (partial)
 - Committed 851f279: prelude and hover logic only (13/665 aligned, 0x154 vs 0xa6c). The 15-case switch on `state` (jtbl_004704D0) is not transcribed.
 - Decoded so far: states use enemyInZone(range, angle) thresholds (0x7FFF, 0x4650, 0xFA0, 0xBB8, 0x1F40 with ranges 400/100/20), setState(6/13/14) transitions via vtable 0xB8, smartWander, turnToFaceEnemy, steerAndRouteToPosition(hoverTarget at 0x3D0), a LightEffect (blockAlloc 0xBC, stored at 0xF8) in state 14.
+- msg_run jump table jtbl_004704D0 (state -> label): 0→07E0, 1→0838, 3→0880, 5→0A88, 6→0C38, 8→0F88, 9→0F68, 10→0FC0, 13→0C00, 14→0CB0; states 2, 4, 7, 11, 12 go to the end (105C). Case 0 tests enemyInZone(400, 0x7FFF) then (400, 0x4650) and falls to smartWander; case 14 allocates the LightEffect.
+- Next step: transcribe each label's block in order (asm/main/FireBeetle_2.s from line 135), checking the setState argument at the shared tail (F9C/FA0).
