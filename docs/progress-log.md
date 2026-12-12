@@ -29,6 +29,10 @@ Newest first. One entry per working session / scheduled run.
   (register choice, store order, retail keeps stores GCC folds). VIMatrix33 is float code, so `.set nomove` does not apply;
   its Transpose (index through VIVect3::operator[], not a float* cast) and SwapRows (a VIVect3 temporary) matched instead.
   operator*(VIVect3, VIMatrix33): a named local gives retail's frame but is copied out through the stack; still a draft.
+- VIMatrix33::Mul(a,b) matched: a helper takes `a` plus a constant row index (not the row reference, which hoists a's rows) and
+  b's rows as references; b1/b2 then d1/d2 pointers declared first. VIQuatD::ConvertFrom (hoist `&v.y`/`&v.z`) and
+  VIQuatD::Slerp (negated branch is `-sin(t * omega) * s`) matched. VIQuatD::operator* stays a draft: the GNU named-return
+  extension (`return r` in the signature) compiles but stores per component (0x244 vs 0x2a8).
 
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail

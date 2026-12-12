@@ -167,6 +167,8 @@ VIQuatD VIQuatD::operator*(const VIQuatD &q) const
     r.w = q.w * w - q.x * x - q.y * y - q.z * z;
     return r;
 }
+// GNU named return value (`return r` in the signature) gives 0x244 vs 0x2a8: it stores each component as computed, retail keeps
+// them in registers and stores at the end.
 
 // Draft of the unit rotation (conj(q) * (v, 0) * q).
 NOMOVE
