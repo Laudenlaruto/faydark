@@ -3045,3 +3045,7 @@ Newest first. One entry per working session / scheduled run.
 - main/FireBeetle (cont.): drafted FireBeetle::setState as NONMATCHING (316/354 aligned, 0x578 vs 0x588); its switch also needs
   retail's jtbl_00470520. Lesson: loads of the form `lw a1,X(resources)` are resources[(X-4)/8].anim; `a + b % n + c` order
   matters (retail adds the remainder to the first term, then the constant). Only the FireBeetle ctor is still untouched.
+
+### FireBeetle::msg_run (partial)
+- Committed 851f279: prelude and hover logic only (13/665 aligned, 0x154 vs 0xa6c). The 15-case switch on `state` (jtbl_004704D0) is not transcribed.
+- Decoded so far: states use enemyInZone(range, angle) thresholds (0x7FFF, 0x4650, 0xFA0, 0xBB8, 0x1F40 with ranges 400/100/20), setState(6/13/14) transitions via vtable 0xB8, smartWander, turnToFaceEnemy, steerAndRouteToPosition(hoverTarget at 0x3D0), a LightEffect (blockAlloc 0xBC, stored at 0xF8) in state 14.
