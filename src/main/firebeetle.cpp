@@ -140,3 +140,50 @@ void FireBeetle::msg_moveCollision(GameObject **others)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// 78/153 aligned, 0x260 vs 0x24c: retail's frame is 16 bytes larger (separate Point3 temporaries per steer call and for the
+// hover target), the conditional move for the turn direction also differs.
+// Alternates between circling a point 100 units to the side of its heading and wandering to random destinations.
+void FireFly::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    Point3 *pp = &pos;
+    objectActivationCheck(600);
+    creatureAdvanceAnimation(1.0f);
+    slideBack(1.0f);
+    if (hoverTimer < stunStart) {
+        int next = stunStart + 30;
+        if (!hovering) {
+            short h = heading;
+            short a = h + 0x2000;
+            if (eRand() & 1)
+                a = h - 0x2000;
+            Point3 t;
+            float cx = icos(a);
+            t.y = pp->y + isin(a) * 100.0f;
+            t.x = pp->x + cx * 100.0f;
+            t.z = pp->z;
+            hoverTarget = t;
+            next = stunStart + 20;
+        }
+        hoverTimer = next;
+        hovering ^= 1;
+    }
+    int arrived;
+    if (hovering)
+        arrived = steerAndRouteToPosition(hoverTarget);
+    else
+        arrived = steerAndRouteToPosition(wanderTarget);
+    if (arrived || *(int *)&f100 < stunStart) {
+        resetRouting();
+        Point3 dest = getSmartRandomDestination(300);
+        Point3 chosen = dest;
+        wanderTarget = chosen;
+        *(int *)&f100 = stunStart + eRand() % 3 + 300;
+    }
+    homePos = *pp;
+}
+#endif

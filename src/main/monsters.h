@@ -175,9 +175,18 @@ public:
 
 class FireFly : public Creature {
 public:
-    char pad3C0[0x468 - sizeof(Creature)];
+    char pad3C0[0x3C8 - sizeof(Creature)];
+    int hovering;               // 0x3C8: 1 while it circles a point beside its position, 0 while it wanders
+    int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
+    Point3 hoverTarget;         // 0x3D0
+    char pad3DC[0x458 - 0x3DC];
+    Point3 homePos;             // 0x458: copy of pos, taken every run
+    char pad464[4];
     GameObject *clone();
     void msg_draw();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class Froglock : public Creature {
