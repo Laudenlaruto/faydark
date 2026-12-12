@@ -690,3 +690,68 @@ void AddParticle::lightOff()
     if (hasLight)
         lightDeactivate(&light);
 }
+
+#ifdef NONMATCHING
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float f);
+
+struct AutoPropLP : public AutoProp {
+    char pad190[0x1A8 - 0x190];
+    AddParticle *parts[4];      // 0x1A8
+    int tint[4];                // 0x1B8: bit 0 set = the part is run at the prop's position
+    AutoPropLP(char *name, Point3 pos, short heading, char **res);
+    void msg_run();
+};
+
+struct LPWindow {
+    int lo;
+    int hi;
+};
+
+// Each of the (up to four) particle/light parts is switched by two tables of frame windows indexed by the
+// prop's state; a part with a model attachment is run where the attachment sits.
+// NONMATCHING 66/159 aligned, size 0x240 vs 0x27c: retail keeps the slot pointer (s0), this+8 (s3) and this+0xC (a3)
+// in registers and re-reads *slot for every field; ours folds the window address math and drops the register
+// pressure, so the prologue and every register after it differ. A slot-pointer variant reached 70/159 aligned.
+void AutoPropLP::msg_run()
+{
+    AutoProp::msg_run();
+    if (f118) {
+        char *slot = (char *)this + 0x1A8;
+        int k = 0;
+#define S (*(AddParticle **)slot)
+#define LO(base) (*(int *)((char *)this + 8 + ((k + state) * 8 + (base))))
+#define HI(base) (*(int *)((char *)this + 0xC + ((k + state) * 8 + (base))))
+        for (int i = 0; i < 4; i++, slot += 4, k += 10) {
+            if (!S)
+                continue;
+            if (!S->f50 && !S->hasLight && !S->f58)
+                continue;
+            if (HI(0x1C0) < LO(0x1C0) || (LO(0x1C0) < f17C && f17C < HI(0x1C0))) {
+                S->f60 = 0;
+                S->particle = 1;
+            } else {
+                S->particle = 0;
+            }
+            if (HI(0x300) < LO(0x300) || (LO(0x300) < f17C && f17C < HI(0x300))) {
+                if (S->lit == 0)
+                    S->lit = 1;
+                if (S->hasLight)
+                    lightActivate(&S->light);
+            } else {
+                if (S->lit != 0)
+                    S->lit = 0;
+                if (S->hasLight)
+                    lightDeactivate(&S->light);
+            }
+            if (*(int *)(slot + 0x10) & 1) {
+                S->run(pos);
+            } else {
+                Point3 at, dir;
+                modelGetCharAttachmentPos(model, pos, heading - 0x4001, &anim, i, &at, &dir, 1.0f);
+                S->run(at);
+            }
+        }
+    }
+}
+#endif
