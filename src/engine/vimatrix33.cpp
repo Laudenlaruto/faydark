@@ -122,39 +122,25 @@ VIMatrix33 &VIMatrix33::operator=(const VIMatrix33 &m)
     return *this;
 }
 
-#ifdef NONMATCHING
-// 19/23 aligned: retail also reserves 16 bytes of stack (a dead VIVect3 temp) and stores b.x before b.y in its own order.
+// Swaps two rows through a VIVect3 temporary (the temporary is what reserves retail's 16 bytes of stack).
 void VIMatrix33::SwapRows(int i, int j)
 {
-    VIVect3 &a = row[i];
-    VIVect3 &b = row[j];
-    float x = a.x;
-    float y = a.y;
-    float z = a.z;
-    a.x = b.x;
-    a.y = b.y;
-    a.z = b.z;
-    b.z = z;
-    b.x = x;
-    b.y = y;
+    VIVect3 t;
+    t = row[i];
+    row[i] = row[j];
+    row[j] = t;
 }
-#endif
 
-#ifdef NONMATCHING
-// 17/32 aligned, 0x70 vs retail 0x80: retail keeps extra induction variables (4i, 2i, 12i) that gcc folds away here;
-// m[i][j], (&row[i].x)[j] and flat m[i*3+j] indexing all compile identically.
+// Indexed through VIVect3::operator[]: that spelling keeps retail's extra induction variables (a flat float cast folds them).
 void VIMatrix33::Transpose()
 {
-    float (*m)[3] = (float (*)[3])this;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++)
         for (int j = i; j < 3; j++) {
-            float t = m[i][j];
-            m[i][j] = m[j][i];
-            m[j][i] = t;
+            float t = row[i][j];
+            row[i][j] = row[j][i];
+            row[j][i] = t;
         }
-    }
 }
-#endif
 
 void VIMatrix33::Transpose(const VIMatrix33 &m)
 {

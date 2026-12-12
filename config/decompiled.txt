@@ -4838,6 +4838,8 @@ playerSelectionNPCVisible__FP3NPC             src/main/playerselectionstart.cpp
 allDone__Fi                                   src/main/playerselectionstart.cpp
 patchSortedListWithLocalTime__Fv              src/main/patchsortedlist.cpp
 Transpose__10VIMatrix33RC10VIMatrix33 src/engine/vimatrix33.cpp
+Transpose__10VIMatrix33               src/engine/vimatrix33.cpp
+SwapRows__10VIMatrix33ii              src/engine/vimatrix33.cpp
 msg_run__6Spider src/main/web.cpp
 __16beetleProjectileG6Point3T1iP8CreatureiiiiiP15AnimationHeader src/main/firebeetle.cpp
 msg_draw__10FireBeetle src/main/firebeetle.cpp

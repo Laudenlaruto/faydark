@@ -2582,10 +2582,10 @@ segments:
       - [0x40EF58, cpp, decomp/HTMLtree_1540]  # decompiled, see config/decompiled.txt
       - [0x4109A8, asm, srs/VICapsule]  # 1 funcs
       - [0x410BD0, cpp, decomp/vimatrix33_1541]  # decompiled, see config/decompiled.txt
-      - [0x410EC0, asm, srs/VIMatrix33]  # 5 funcs
-      - [0x411520, cpp, decomp/vimatrix33_1542]  # decompiled, see config/decompiled.txt
-      - [0x411900, asm, srs/VIMatrix33_2]  # 1 funcs
-      - [0x411960, cpp, decomp/vimatrix33_1543]  # decompiled, see config/decompiled.txt
+      - [0x410EC0, asm, srs/VIMatrix33]  # 2 funcs
+      - [0x411390, cpp, decomp/vimatrix33_1542]  # decompiled, see config/decompiled.txt
+      - [0x411410, asm, srs/operator]  # 2 funcs
+      - [0x411520, cpp, decomp/vimatrix33_1543]  # decompiled, see config/decompiled.txt
       - [0x4119C8, asm, srs/VICollBuffer]  # 18 funcs
       - [0x4124D8, asm, srs/buffer_read_ip_header]  # 2 funcs
       - [0x412778, asm, srs/VIClipper]  # 3 funcs
@@ -2594,7 +2594,7 @@ segments:
       - [0x415998, cpp, decomp/vimatrix44d_1545]  # decompiled, see config/decompiled.txt
       - [0x415F18, asm, srs/VIMatrix44D_2]  # 9 funcs
       - [0x4185E0, cpp, decomp/vimatrix44d_1546]  # decompiled, see config/decompiled.txt
-      - [0x418658, asm, srs/operator]  # 2 funcs
+      - [0x418658, asm, srs/operator_2]  # 2 funcs
       - [0x418B80, cpp, decomp/vimatrix44d_1547]  # decompiled, see config/decompiled.txt
       - [0x418CD8, asm, srs/VIMatrix44D_3]  # 1 funcs
       - [0x418D30, cpp, decomp/vimatrix44d_1548]  # decompiled, see config/decompiled.txt
@@ -2818,7 +2818,7 @@ segments:
       - { start: 0x584A18, type: data, name: srs/data_011FE1D8, linker_section_order: .text }  # 0 objects
       - [0x584A90, asm, srs/uninitialized_copy_aux_2]  # 3 funcs
       - { start: 0x584BB0, type: data, name: srs/data_basic_string_4, linker_section_order: .text }  # 1 objects
-      - [0x584C30, asm, srs/operator_2]  # 7 funcs
+      - [0x584C30, asm, srs/operator_3]  # 7 funcs
       - { start: 0x585AC0, type: data, name: srs/data_vtable_for_VIGUIDataModel, linker_section_order: .text }  # 1 objects
       - [0x585AD8, asm, srs/VIGUIDataModel_2]  # 2 funcs
       - { start: 0x585B50, type: data, name: srs/data_vtable_for_RealmService_GameStats, linker_section_order: .text }  # 3 objects

@@ -33,26 +33,28 @@ VIMatrix44D::~VIMatrix44D()
 }
 
 #ifdef NONMATCHING
-// 6/22 aligned: retail stores rows through row pointers (row 0 x,y,z,w; rows 1..3 w,x,y,z) and ends with `jr ra; nop`.
+// Draft, 2/22 aligned but the right size (0x58): retail stores rows through row pointers (row 0 x,y,z,w; rows 1..3 w,x,y,z) with
+// the zero in v0 and the pointers in a2/v1/a1; this compiler's scheduler moves the row-0 `w` store first and picks other registers.
 NOMOVE
 void VIMatrix44D::Zero()
 {
+    VIVect4D *r3 = &row[3], *r1 = &row[1], *r2 = &row[2];
     row[0].x = 0.0;
     row[0].y = 0.0;
     row[0].z = 0.0;
     row[0].w = 0.0;
-    row[1].x = 0.0;
-    row[1].y = 0.0;
-    row[1].z = 0.0;
-    row[1].w = 0.0;
-    row[2].x = 0.0;
-    row[2].y = 0.0;
-    row[2].z = 0.0;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 0.0;
+    r1->w = 0.0;
+    r1->x = 0.0;
+    r1->y = 0.0;
+    r1->z = 0.0;
+    r2->w = 0.0;
+    r2->x = 0.0;
+    r2->y = 0.0;
+    r2->z = 0.0;
+    r3->w = 0.0;
+    r3->x = 0.0;
+    r3->y = 0.0;
+    r3->z = 0.0;
 }
 #endif
 
