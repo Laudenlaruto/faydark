@@ -342,6 +342,42 @@ static inline double AbsD(double v)
 }
 
 #ifdef NONMATCHING
+// Inverse of an affine matrix: the 3x3 part by its adjugate and determinant (left alone when singular), then the translation
+// as minus the translation times the inverted 3x3.
+NOMOVE
+void VIMatrix44D::InvertAffine(const VIMatrix44D &m)
+{
+    const double *pd = &m.row[1].x, *pe = &m.row[1].y, *pi = &m.row[2].z, *pb = &m.row[0].y;
+    const double *pf = &m.row[1].z, *pc = &m.row[0].z, *ph = &m.row[2].y, *pg = &m.row[2].x;
+    double det = m.row[0].x * *pe * *pi + *pb * *pf * *pg + *pc * *pd * *ph - *pc * *pe * *pg - *pb * *pd * *pi - m.row[0].x * *pf * *ph;
+    if (det != 0.0) {
+        double inv = 1.0 / det;
+        double *o10 = &row[1].x, *o20 = &row[2].x, *o01 = &row[0].y, *o11 = &row[1].y;
+        double *o21 = &row[2].y, *o02 = &row[0].z, *o12 = &row[1].z, *o22 = &row[2].z;
+        double *o30 = &row[3].x;
+        const double *t0 = &m.row[3].x, *t1 = &m.row[3].y, *t2 = &m.row[3].z;
+        double *o31 = &row[3].y, *o32 = &row[3].z;
+        row[0].x = (*pe * *pi - *pf * *ph) * inv;
+        *o10 = (*pf * *pg - *pd * *pi) * inv;
+        *o20 = (*pd * *ph - *pe * *pg) * inv;
+        *o01 = (*pc * *ph - *pb * *pi) * inv;
+        *o11 = (m.row[0].x * *pi - *pc * *pg) * inv;
+        *o21 = (*pb * *pg - m.row[0].x * *ph) * inv;
+        *o02 = (*pb * *pf - *pc * *pe) * inv;
+        *o12 = (*pc * *pd - m.row[0].x * *pf) * inv;
+        *o22 = (m.row[0].x * *pe - *pb * *pd) * inv;
+        *o30 = 0.0 - (row[0].x * *t0 + *o10 * *t1 + *o20 * *t2);
+        *o31 = 0.0 - (*o01 * *t0 + *o11 * *t1 + *o21 * *t2);
+        *o32 = 0.0 - (*o02 * *t0 + *o12 * *t1 + *o22 * *t2);
+        row[0].w = 0.0;
+        row[1].w = 0.0;
+        row[2].w = 0.0;
+        row[3].w = 1.0;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // Gauss-Jordan with row pivoting (the 4x4 double version of VIMatrix33::Invert): `a` is the copy being reduced to the identity
 // while this becomes the inverse; -1 when a column has no pivot.
 // Rough draft, 97/269 aligned, 0x374 vs 0x434: retail inlines Identity, keeps `c` in memory (0x80(sp)) with `this` in s7, and
