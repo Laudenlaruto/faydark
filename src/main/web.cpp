@@ -1086,3 +1086,134 @@ void DrawWebSplay(Point3 a, int i, Point3 b, int life, int n, int five, float sc
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// Casts a ray from the trap toward its far end, stopping the web on the first creature it meets (not spiders), then
+// drags the middle/end points, ticks the timers and deletes the trap when it has run out.
+// NONMATCHING rough draft.
+void WebTrap::msg_run()
+{
+    if (!f4C) {
+        Point3 from;
+        from.x = pos.x;
+        from.y = pos.y;
+        from.z = pos.z + 24.0f;
+        Point3 dir;
+        dir.x = f54.x - pos.x;
+        dir.y = f54.y - pos.y;
+        dir.z = f54.z - pos.z;
+        GameObject *hit = this;
+        do {
+            float t = worldHitscanWithObjects(world, from, dir, 1200.0f, hit, &hit, 0, 0);
+            if (hit && (hit->flags & 0x60)) {
+                if (!(typeid(*hit) == typeid(BlackWidow)) && !(typeid(*hit) == typeid(SpiderQueen))) {
+                    Point3 off;
+                    off.x = dir.x * t;
+                    off.y = dir.y * t;
+                    off.z = dir.z * t;
+                    *(int *)&f4C = 1;
+                    Point3 at;
+                    at.x = pos.x + off.x;
+                    at.y = pos.y + off.y;
+                    at.z = pos.z + off.z;
+                    f60 = at;
+                    f98 = 4;
+                    listOnewayLink(&f88, (ListHead *)hit, hit);
+                    hit = 0;
+                }
+            }
+            Point3 step;
+            step.x = dir.x * t;
+            step.y = dir.y * t;
+            step.z = dir.z * t;
+            Point3 np;
+            np.x = from.x + step.x;
+            np.y = from.y + step.y;
+            np.z = from.z + step.z;
+            from = np;
+            dir.x = f54.x - from.x;
+            dir.y = f54.y - from.y;
+            dir.z = f54.z - from.z;
+        } while (hit);
+    }
+    if (f4C || f88.first) {
+        if (!f88.first) {
+            f50 = 0;
+        } else {
+            Creature *c = (Creature *)f88.first->object;
+            if (f9C < c->radius)
+                f9C = f9C + 0.5f;
+            if ((signed char)f84 == 0x32 && (c->flags & 0x20)) {
+                float dx = c->pos.x - f60.x;
+                float dy = c->pos.y - f60.y;
+                c->slideSpeed = (dx * dx + dy * dy) * 3.0f;
+                ((Creature *)f88.first->object)->hurtDir = -0x4000 - iatan2(dx, c->pos.y - f60.y);
+            } else if ((signed char)f84 == 0x31) {
+                if (c->flags & 0x20)
+                    c->slideSpeed = 0;
+            }
+            if (f94 < frameNm) {
+                Creature *d = (Creature *)f88.first->object;
+                if ((d->flags & 0x40) && *(int *)((char *)d + 0x578) == 1) {
+                    if (f98 < 2)
+                        f50 = 0;
+                    else
+                        f98 = f98 - 1;
+                    f94 = frameNm + 0x11;
+                }
+            }
+        }
+    }
+    if (frameNm < f50 || f50 == -1) {
+        if (f4C && f88.first) {
+            f6C = ((GameObject *)f88.first->object)->pos;
+        } else {
+            Point3 sum;
+            sum.x = pos.x + f54.x;
+            sum.y = pos.y + f54.y;
+            sum.z = pos.z + f54.z;
+            f6C.x = sum.x * 0.5f;
+            f6C.y = sum.y * 0.5f;
+            f6C.z = sum.z * 0.5f;
+        }
+        f78 = f6C;
+    } else {
+        Point3 d;
+        d.x = f6C.x - pos.x;
+        d.y = f6C.y - pos.y;
+        d.z = f6C.z - pos.z;
+        float inv = 1.0f / sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        d.x = d.x * inv * 900.0f;
+        d.y = d.y * inv * 900.0f;
+        d.z = d.z * inv * 900.0f;
+        f6C.x = f6C.x - d.x * 0.8f;
+        f6C.y = f6C.y - d.y * 0.8f;
+        f6C.z = f6C.z - d.z * 0.8f;
+        Point3 e;
+        e.x = f78.x - f54.x;
+        e.y = f78.y - f54.y;
+        e.z = f78.z - f54.z;
+        inv = 1.0f / sqrtf(e.x * e.x + e.y * e.y + e.z * e.z);
+        e.x = e.x * inv * 900.0f;
+        e.y = e.y * inv * 900.0f;
+        e.z = e.z * inv * 900.0f;
+        f78.x = f78.x - e.x * 0.8f;
+        f78.y = f78.y - e.y * 0.8f;
+        f78.z = f78.z - e.z * 0.8f;
+    }
+    if ((signed char)f84 > 0)
+        f84 = f84 - 1;
+    if (frameNm >= f50 && f50 != -1) {
+        if (f90 <= 0)
+            f90 = 0;
+        else
+            f90 = f90 - 2;
+    } else {
+        f84 = 0x32;
+        if (f90 < 0x46)
+            f90 = f90 + 2;
+    }
+    if ((signed char)f84 <= 0)
+        delete this;
+}
+#endif

@@ -295,6 +295,7 @@ public:
     float f9C;
 #ifdef NONMATCHING
     WebTrap(Point3 a, Point3 b);
+    void msg_run();
 #endif
     void msg_draw();
     GameObject *clone();
