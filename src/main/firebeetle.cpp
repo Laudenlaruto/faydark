@@ -275,3 +275,77 @@ void FireBeetle::msg_draw()
     lightResetOptionalParams();
     *pp = saved;
 }
+
+#ifdef NONMATCHING
+extern ParticleDef fuseParticle asm("fuseParticle_007D72B0");
+extern ParticleDef smokeParticle asm("smokeParticle_007D7300");
+extern const float D_0048154C;
+extern const float D_00481550;
+extern const float D_00481554;
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+
+// Sparks and smoke trail behind the fireball, which falls (gravity D_00481554 on z) and moves; once it has hit something
+// (frame past f_EC) it plays its sound, scatters five loose fires and scorch marks around it and deletes itself.
+void beetleProjectile::msg_run()
+{
+    Point3 *pp = &pos;
+    Point3 v;
+    for (int n = 0; n < 2; n++) {
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        if (v.z < 0.0f)
+            v.z = -v.z;
+        v.x *= 5.0f;
+        v.y *= 5.0f;
+        v.z = v.z * 5.0f * 5.0f;
+        P_AddParticle(&fuseParticle, pp, &v, 0.0f);
+    }
+    do {
+        v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+    if (v.z < 0.0f)
+        v.z = -v.z;
+    v.x *= D_0048154C;
+    v.y *= D_0048154C;
+    v.z = v.z * D_0048154C * D_00481550;
+    P_AddParticle(&smokeParticle, pp, &v, 0.0f);
+    f1AC.z -= D_00481554;
+    Point3 d = f1AC;
+    if (move(d))
+        *(int *)((char *)this + 0xEC) = 0;
+    if (frameNm >= *(int *)((char *)this + 0xEC)) {
+        soundPlaySequence((AnimationHeader *)f1C8, this, 1.0f);
+        for (int n = 0; n < 5; n++) {
+            Point3 pt;
+            do {
+                pt.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+                pt.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+                pt.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            } while (pt.x * pt.x + pt.y * pt.y + pt.z * pt.z > 1.0f);
+            pt.x *= 20.0f;
+            pt.y *= 20.0f;
+            pt.z *= 20.0f;
+            pt.x += pp->x;
+            pt.y += pp->y;
+            pt.z += pp->z;
+            pt.z = worldFindHeight(world, *pp, 6.0f) + 1.0f;
+            if (f1C4.first) {
+                void *mem = blockAlloc(0x54);
+                if (mem)
+                    new (mem) LooseFire(pt, (GameObject *)f1C4.first->object);
+            }
+            Point3 q;
+            q.x = pt.x;
+            q.y = pt.y;
+            q.z = pt.z + 1.0f;
+            floorAdd(q, eRand(), 24.0f, 9, 0);
+        }
+        delete this;
+    }
+}
+#endif

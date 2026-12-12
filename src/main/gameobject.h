@@ -1232,6 +1232,9 @@ public:
     beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner, int a, int b, int c, int d, int e, AnimationHeader *hdr);
     GameObject *clone();
     void msg_collision(GameObject *other);
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 // Spatial grids and name hashes of the object system.
