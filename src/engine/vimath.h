@@ -186,6 +186,7 @@ public:
     VIMatrix44D(const VIMatrix44D &m);
     ~VIMatrix44D();
     VIMatrix44D &operator=(const VIMatrix44D &m);
+    VIMatrix44D &operator=(const VIMatrix44 &m);
     void Transpose();
     void Transpose(const VIMatrix44D &m);
     void SwapRows(int i, int j);

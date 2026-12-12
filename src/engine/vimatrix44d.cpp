@@ -28,6 +28,30 @@ VIMatrix44D &VIMatrix44D::operator=(const VIMatrix44D &m)
     return *this;
 }
 
+NOMOVE
+VIMatrix44D &VIMatrix44D::operator=(const VIMatrix44 &m)
+{
+    const VIVect4 *m1 = &m.row[1], *m2 = &m.row[2], *m3 = &m.row[3];
+    VIVect4D *d1 = &row[1], *d2 = &row[2], *d3 = &row[3];
+    row[0].x = m.row[0].x;
+    row[0].y = m.row[0].y;
+    row[0].z = m.row[0].z;
+    row[0].w = m.row[0].w;
+    d1->x = m1->x;
+    d1->y = m1->y;
+    d1->z = m1->z;
+    d1->w = m1->w;
+    d2->x = m2->x;
+    d2->y = m2->y;
+    d2->z = m2->z;
+    d2->w = m2->w;
+    d3->x = m3->x;
+    d3->y = m3->y;
+    d3->z = m3->z;
+    d3->w = m3->w;
+    return *this;
+}
+
 VIMatrix44D::~VIMatrix44D()
 {
 }

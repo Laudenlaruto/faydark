@@ -4856,3 +4856,4 @@ msg_run__6Spider src/main/web.cpp
 __16beetleProjectileG6Point3T1iP8CreatureiiiiiP15AnimationHeader src/main/firebeetle.cpp
 msg_draw__10FireBeetle src/main/firebeetle.cpp
 commSystemShutdown__Fv                        src/main/recievepacket.cpp
+__as__11VIMatrix44DRC10VIMatrix44                src/engine/vimatrix44d.cpp
