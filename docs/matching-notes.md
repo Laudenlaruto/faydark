@@ -505,7 +505,9 @@ section, one bullet each, subject in bold first.
   (not `unsigned short`) gives the `addiu -0x4000` form; `*(char *)&bUnsignedField` gives `lb` instead of `lbu`.
 - A short colour store sequence is hoisted by the scheduler, so source order does not control it (AddParticle ctor 85/90).
 - A `#define` for a member read through a cast keeps retail's repeated `lw`; a reference local caches the address in a register.
-- Stack-slot order: by-value Point3 temporaries are placed below local char buffers whatever the declaration order
-  (AutoObject::msg_draw stays 16 bytes too large); not fixed.
+- AutoObject::msg_draw stays 16 bytes too large, but not from stack-slot order (that equals retail): ours spills a pointer to
+  400(sp) where retail keeps &pos in s7, the shadow record in fp and the animation in s5; not fixed.
+- AutoPropLP::msg_run (66/159): retail re-reads the slot pointer (s0) for every field and keeps this+8 / this+0xC in
+  registers for the two frame-window tables; a slot-pointer variant gave 70/159 but the register set still differs.
 - Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable; FireBeetle::msg_moveCollision is still blocked by
   the rodata/lit4 image ("atanhi sits at ... instead of ...").
