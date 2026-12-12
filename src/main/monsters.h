@@ -164,30 +164,43 @@ public:
 
 class FireBeetle : public Creature {
 public:
+#ifdef NONMATCHING
+    char pad3C0[0x3C8 - sizeof(Creature)];
+    int hovering;               // 0x3C8: (FireFly) 1 while it circles a point beside its position, 0 while it wanders
+    int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
+    Point3 hoverTarget;         // 0x3D0
+    char pad3DC[0x428 - 0x3DC];
+#else
     char pad3C0[0x428 - sizeof(Creature)];
+#endif
     GameObject *clone();
     void msg_draw();
 #ifdef NONMATCHING
     void loseBodyPart(int part);
     void msg_moveCollision(GameObject **others);
+    FireBeetle(Point3 at, short h, char **tags, int a);
 #endif
 };
 
-class FireFly : public Creature {
+#ifdef NONMATCHING
+class FireFly : public FireBeetle {
 public:
-    char pad3C0[0x3C8 - sizeof(Creature)];
-    int hovering;               // 0x3C8: 1 while it circles a point beside its position, 0 while it wanders
-    int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
-    Point3 hoverTarget;         // 0x3D0
-    char pad3DC[0x458 - 0x3DC];
+    char pad428[0x458 - 0x428];     // 0x428: the light
     Point3 homePos;             // 0x458: copy of pos, taken every run
     char pad464[4];
     GameObject *clone();
     void msg_draw();
-#ifdef NONMATCHING
     void msg_run();
-#endif
+    FireFly(Point3 at, short h, char **tags);
 };
+#else
+class FireFly : public Creature {
+public:
+    char pad3C0[0x468 - sizeof(Creature)];
+    GameObject *clone();
+    void msg_draw();
+};
+#endif
 
 class Froglock : public Creature {
 public:

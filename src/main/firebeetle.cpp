@@ -187,3 +187,58 @@ void FireFly::msg_run()
     homePos = *pp;
 }
 #endif
+
+#ifdef NONMATCHING
+extern const float D_00481540;
+extern const float D_00481544;
+void animRandomizeTime(AnimationState *a);
+void objectAddToSlowRunList(GameObject *o);
+
+// 49/123 aligned, 0x1ec vs 0x1e4: our frame is 16 bytes larger (an extra saved register and Point3 temporary), so the whole
+// prologue and the order of the light stores are off. In the NONMATCHING build FireFly derives from FireBeetle (retail calls
+// its constructor); the build-visible class stays on Creature.
+// A FireBeetle body that flies: a firefly carries a small light (at 0x428, filled in by hand rather than constructed).
+FireFly::FireFly(Point3 at, short h, char **tags) : FireBeetle(at, h, tags, 0)
+{
+    Point3 spot = at;
+    Light *l = (Light *)((char *)this + 0x428);
+    l->castsFloorLight = 0;
+    homePos = spot;
+    l->worldCol[2] = 50;
+    l->colB = 50;
+    l->worldRadius = 120.0f;
+    l->worldDirZ = D_00481540;
+    l->worldCol[0] = 200;
+    l->worldCol[1] = 150;
+    l->radius = 120.0f;
+    l->intensity = D_00481540;
+    l->worldDirW = 1.0f;
+    l->colR = 200;
+    l->colG = 150;
+    l->f10 = 0;
+    l->worldCol[3] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    setParameters(D_00481544, 1.0f, 2.0f, 1.0f, 1.0f, 1);
+    moveSpeed = 160.0f;
+    turnSpeed = 20.0f;
+    radius = 12.0f;
+    createdFrame = frameNm;
+    speedScale = 0.5f;
+    flags64 |= 0x101000;
+    state = 1;
+    fAC = 0x12;
+    *(int *)&f100 = 0x168;
+    active = 0;
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
+    animRandomizeTime(&animation);
+    objectAddToSlowRunList(this);
+    Light *after = (Light *)((char *)this + 0x428);
+    after->worldCol[0] = 0x33;
+    after->worldCol[1] = 0x27;
+    after->worldCol[2] = 0x12;
+    after->worldCol[3] = 0;
+    finishConstruction();
+}
+#endif
