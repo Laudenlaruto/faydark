@@ -436,6 +436,58 @@ void VIMatrix44D::ConvertTo(VIQuatD &q) const
 #endif
 
 #ifdef NONMATCHING
+// The rotation as a quaternion with the scale of each axis (each row's length) and the translation (double version of the VIMatrix44 one).
+// Rough draft, 169/402 aligned, 0x574 vs 0x648: retail's per-axis loop and scaled products are scheduled differently (same as the float one).
+void VIMatrix44D::ConvertTo(VIQuatD &q, VIVect3D &scale, VIVect3D &t) const
+{
+    int nxt[3] = { 1, 2, 0 };
+    VIVect3D inv;
+    double *qa = &q.x;
+    double *sc = &scale.x;
+    double *iv = &inv.x;
+    double s;
+
+    t.x = row[3].x;
+    t.y = row[3].y;
+    t.z = row[3].z;
+    inv.x = 1.0;
+    inv.y = 1.0;
+    inv.z = 1.0;
+    for (int n = 0; n < 3; n++) {
+        sc[n] = row[n].x * row[n].x + row[n].y * row[n].y + row[n].z * row[n].z;
+        if (sc[n] > 0.0) {
+            sc[n] = sc[n] * (1.0 / sqrt(sc[n]));
+            iv[n] = 1.0 / sc[n];
+        }
+    }
+    double tr = row[0].x * iv[0] + row[1].y * iv[1] + row[2].z * iv[2];
+    if (tr > 0.0) {
+        s = sqrt(tr + 1.0);
+        q.w = s * 0.5;
+        s = 0.5 / s;
+        q.x = (row[1].z * iv[1] - row[2].y * iv[2]) * s;
+        q.y = (row[2].x * iv[2] - row[0].z * iv[0]) * s;
+        q.z = (row[0].y * iv[0] - row[1].x * iv[1]) * s;
+    } else {
+        int i = 0;
+        if (row[1].y * iv[1] > row[0].x * iv[0])
+            i = 1;
+        if (row[2].z * iv[2] > row[i][i] * iv[i])
+            i = 2;
+        int j = nxt[i];
+        int k = nxt[j];
+        s = sqrt((row[i][i] * iv[i] - (row[j][j] * iv[j] + row[k][k] * iv[k])) + 1.0);
+        qa[i] = s * 0.5;
+        if (s != 0.0)
+            s = 0.5 / s;
+        q.w = (row[j][k] * iv[j] - row[k][j] * iv[k]) * s;
+        qa[j] = (row[i][j] * iv[i] + row[j][i] * iv[j]) * s;
+        qa[k] = (row[i][k] * iv[i] + row[k][i] * iv[k]) * s;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
 // The rotation as a quaternion with the uniform scale (row 0's length) and the translation (double version of the VIMatrix44 one).
 // 284/304 aligned, same size: retail keeps row[1].y in s2 and row[2].z in s1 (swapped here), and orders a few address adds differently.
 NOMOVE
