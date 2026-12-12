@@ -206,6 +206,8 @@ public:
     void RotateHPR(const VIVect3D &v);
     void SubMatrixMul(const VIVect3D &v, VIVect3D &out) const;
     void SubMatrixBlendAccum(const VIVect3D &v, double w, VIVect3D &out) const;
+    void BlendAccum(const VIVect4D &v, double w, VIVect4D &out) const;
+    void BlendAccum(const VIVect3D &v, double w, VIVect4D &out) const;
     void Add(const VIMatrix44D &a, const VIMatrix44D &b);
     void Add(const VIMatrix44D &m, double s);
     void Mul(const VIMatrix44D &m, double s);

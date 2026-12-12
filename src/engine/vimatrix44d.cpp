@@ -572,3 +572,58 @@ void VIMatrix44D::Mul(const VIMatrix44D &m, double s)
     r3->z = a3->z * s;
     r3->w = a3->w * s;
 }
+
+NOMOVE
+void VIMatrix44D::BlendAccum(const VIVect4D &v, double w, VIVect4D &out) const
+{
+    const VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
+    double a = v.x * w;
+    out.x = out.x + row[0].x * a;
+    out.y = out.y + row[0].y * a;
+    out.z = out.z + row[0].z * a;
+    out.w = out.w + row[0].w * a;
+    a = v.y * w;
+    out.x = out.x + r1->x * a;
+    out.y = out.y + r1->y * a;
+    out.z = out.z + r1->z * a;
+    out.w = out.w + r1->w * a;
+    a = v.z * w;
+    out.x = out.x + r2->x * a;
+    out.y = out.y + r2->y * a;
+    out.z = out.z + r2->z * a;
+    out.w = out.w + r2->w * a;
+    a = v.w * w;
+    out.x = out.x + r3->x * a;
+    out.y = out.y + r3->y * a;
+    out.z = out.z + r3->z * a;
+    out.w = out.w + r3->w * a;
+}
+
+#ifdef NONMATCHING
+// Draft, 181/215 aligned (same size 0x35c): the Vect4D version with the translation row added scaled by w alone. Retail's frame is
+// 144 bytes (r2/r3 spilled to 32/48(sp) around doubles at 24/40) against our 128 (pointers at 20/24); declaration order tried.
+NOMOVE
+void VIMatrix44D::BlendAccum(const VIVect3D &v, double w, VIVect4D &out) const
+{
+    const VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
+    double a = v.x * w;
+    out.x = out.x + row[0].x * a;
+    out.y = out.y + row[0].y * a;
+    out.z = out.z + row[0].z * a;
+    out.w = out.w + row[0].w * a;
+    a = v.y * w;
+    out.x = out.x + r1->x * a;
+    out.y = out.y + r1->y * a;
+    out.z = out.z + r1->z * a;
+    out.w = out.w + r1->w * a;
+    a = v.z * w;
+    out.x = out.x + r2->x * a;
+    out.y = out.y + r2->y * a;
+    out.z = out.z + r2->z * a;
+    out.w = out.w + r2->w * a;
+    out.x = out.x + r3->x * w;
+    out.y = out.y + r3->y * w;
+    out.z = out.z + r3->z * w;
+    out.w = out.w + r3->w * w;
+}
+#endif

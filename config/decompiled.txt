@@ -4857,3 +4857,4 @@ __16beetleProjectileG6Point3T1iP8CreatureiiiiiP15AnimationHeader src/main/firebe
 msg_draw__10FireBeetle src/main/firebeetle.cpp
 commSystemShutdown__Fv                        src/main/recievepacket.cpp
 __as__11VIMatrix44DRC10VIMatrix44                src/engine/vimatrix44d.cpp
+BlendAccum__C11VIMatrix44DRC8VIVect4DdR8VIVect4D    src/engine/vimatrix44d.cpp
