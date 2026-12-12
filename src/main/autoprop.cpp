@@ -51,14 +51,14 @@ void AutoObject::msg_draw()
     }
     modelDraw(model, *(_texture **)((char *)this + 0x94), 1, pos, &mat, st, *(unsigned long *)((char *)this + 0xC8), rec, 0);
     if (*(char *)((char *)this + 0x6C)) {
+        char vif[0x80];
+        char tex[0x80];
         int i = 0;
         char *tag;
         do {
             tag = findTagString(D_00470D18, i);
             i++;
             if (tag) {
-                char vif[0x80];
-                char tex[0x80];
                 sprintf(vif, D_004854B8, tag);
                 sprintf(tex, D_004854C0, tag);
                 _modelHeader *m = (_modelHeader *)lumpFindResource((char *)this + 0x6D, vif);
