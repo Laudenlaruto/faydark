@@ -19,6 +19,12 @@ Newest first. One entry per working session / scheduled run.
   (`__6SparksG6Point3T1P8CreatureP10_vagHeaderT4iiii`, NONMATCHING guard removed): same failure as before, bitoff 3880 bytes
   shorter, atanhi at 0x47caf0 instead of 0x47da18. Reverted. Next step would be to inspect the section sizes of the per-function
   object (needs objdump, which this run could not use).
+- Sweep of lavamonster, soundmisc, script, cacheclear, playsoundfordlg, drawaddtolist, creature, animationstate: nothing new.
+- Untested lead for the soft-float `jal; nop` delay slots (VIQuatD, VIMatrix44D): a per-file `-fno-delayed-branch` line in
+  config/cflags.txt (e.g. `src/engine/viquatd.cpp  -fno-delayed-branch`), then `match.py src/engine/viquatd.cpp RotateX`
+  (baseline 23/27: ours moves `move a0,s1` into the sin/cos delay slot, retail leaves `nop`). This run could not edit
+  config/cflags.txt, so it is untried. Retail also fills some delay slots (`sd v0,0(s0)` after `jal`), so it may be only a
+  partial answer.
 
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
