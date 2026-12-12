@@ -155,6 +155,87 @@ void AutoProp::setState(int s)
 }
 #endif
 
+extern "C" int sprintf(char *, const char *, ...);
+extern char D_00470FA8[];  // "hateicon"
+extern char D_00470FB8[];  // "action%d"
+extern char D_00470FC8[];  // "dt_brazier"
+extern char D_00470FD8[];  // "spel_brazier_out.anm"
+
+// Goes to the next state (or back to the first one when the prop loops): the model chunks that went away break off
+// as props, the new animation plays, and the state's "action" scripts run.
+#define fC8 (*(long long *)((char *)this + 0xC8))
+#define f180 (*(long long *)((char *)this + 0x180))
+void AutoProp::advanceState()
+{
+    char *p = (char *)this;
+    int old = state;
+    if (state == 0) {
+        f180 |= 1;
+        fC8 = modelGetActiveChunks(model, (int)f180);
+    }
+    long long gone = modelGetActiveChunks(model, (int)f180);
+    if (state < f120 - 1) {
+        state++;
+        f17C = 0;
+        f180 |= 1 << state;
+    } else if (f11C & 0x80) {
+        state = 0;
+        f17C = 0;
+    }
+    char *q = p + 0xC;
+    fC8 = modelGetActiveChunks(model, (int)f180);
+    setPassableState(*(int *)(q + state * 8 + 0x120) & 1);
+    gone &= ~fC8;
+    if (gone != fC8) {
+        int i = 0;
+        bool hate = strcasecmp(modelName, D_00470FA8) == 0;
+        gone &= 0x7FFFFFFFFFFFFFFFLL;
+        if (gone) {
+            do {
+                if (!hate || i != 0x24) {
+                    if (gone & 1) {
+                        int fl = (f11C & 8) ? 0x1020E : 0x22E;
+                        if (f11C & 0x100)
+                            fl |= 0x100;
+                        PhProp *prop = new (blockAlloc(sizeof(PhProp)))
+                            PhProp(pos, p + 0x6D, p + 0xD8, p + 0xF8, 1LL << i, fl, 0, 1.0f);
+                        if (prop && (f11C & 8))
+                            addEffect(2, *(Point3 *)((char *)prop + 0x1A0));
+                    }
+                }
+                gone >>= 1;
+                i++;
+            } while (gone);
+        }
+    }
+    if (state != old) {
+        char *r = p + 8;
+        int off = state * 8 + 0x120;
+        AnimationHeader **slot = (AnimationHeader **)(r + off);
+        if (*slot) {
+            int mode = (*(int *)(q + off) & 2) ? 3 : 6;
+            p[0x9C] = 0;
+            animAdd(&anim, *slot, mode);
+        }
+    }
+    if (state != old) {
+        char buf[0x10];
+        sprintf(buf, D_00470FB8, state);
+        if (findTagString(buf, 0)) {
+            currentRunningObject = this;
+            char *t;
+            for (int i = 0; (t = findTagString(buf, i)) != 0; i++)
+                scriptStart(t);
+            currentRunningObject = 0;
+        }
+    }
+    objectAddToRunList(this);
+    if (strcasecmp(modelName, D_00470FC8) == 0)
+        soundPlaySequence((AnimationHeader *)lumpFindResource(p + 0x6D, D_00470FD8), this, 1.0f);
+}
+#undef fC8
+#undef f180
+
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
 void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading);
 
