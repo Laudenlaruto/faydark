@@ -991,7 +991,7 @@ segments:
       - [0x124AA0, cpp, decomp/autoprop_618]  # decompiled, see config/decompiled.txt
       - [0x125240, cpp, decomp/stubs2_619]  # decompiled, see config/decompiled.txt
       - [0x125250, cpp, decomp/autoprop_620]  # decompiled, see config/decompiled.txt
-      - [0x125430, asm, main/AutoChestLP]  # 2 funcs
+      - [0x125488, asm, main/AutoPropLP]  # 1 funcs
       - [0x125518, cpp, decomp/autoprop_621]  # decompiled, see config/decompiled.txt
       - [0x1256E8, asm, main/hasLightOrParticleNumber]  # 1 funcs
       - [0x125708, asm, main/AntTrap]  # 1 funcs

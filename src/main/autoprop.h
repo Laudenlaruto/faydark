@@ -107,6 +107,7 @@ class AutoChestLP : public AutoChest {
 public:
     AddParticle *effect;        // 0xF8
     AutoChestLP(char *name, Point3 pos, short heading, char **res);
+    void msg_poke(int who);
     void msg_draw();
     void msg_run();
 };

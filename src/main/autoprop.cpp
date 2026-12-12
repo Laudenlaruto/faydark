@@ -385,6 +385,20 @@ void AutoChestLP::msg_run()
     AutoChest::msg_run();
 }
 
+void AutoChestLP::msg_poke(int who)
+{
+    if (fD8 == 0) {
+        AddParticle *e = effect;
+        if (e) {
+            e->particle = 1;
+            e->f60 = 1;
+            e->fA0 = 1;
+            e->f9C = frameNm + e->f90;
+        }
+    }
+    AutoChest::msg_poke(who);
+}
+
 AutoContainerLP::AutoContainerLP(char *name, Point3 pos, short heading, char **res) : AutoContainer(name, pos, heading, res)
 {
     effect = new AddParticle(pos, res);
