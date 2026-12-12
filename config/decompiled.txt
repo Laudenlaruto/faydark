@@ -4836,6 +4836,9 @@ Zero__11VIMatrix44D                             src/engine/vimatrix44d.cpp
 Translate__11VIMatrix44DRC8VIVect3D             src/engine/vimatrix44d.cpp
 Scale__11VIMatrix44Dd                           src/engine/vimatrix44d.cpp
 Scale__11VIMatrix44DRC8VIVect3D                 src/engine/vimatrix44d.cpp
+RotateX__11VIMatrix44Dd                         src/engine/vimatrix44d.cpp
+RotateY__11VIMatrix44Dd                         src/engine/vimatrix44d.cpp
+RotateZ__11VIMatrix44Dd                         src/engine/vimatrix44d.cpp
 Add__11VIMatrix44DRC11VIMatrix44Dd            src/engine/vimatrix44d.cpp
 Add__11VIMatrix44DRC11VIMatrix44DT1           src/engine/vimatrix44d.cpp
 Mul__11VIMatrix44DRC11VIMatrix44Dd            src/engine/vimatrix44d.cpp

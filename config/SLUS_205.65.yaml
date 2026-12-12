@@ -2592,7 +2592,7 @@ segments:
       - [0x412AA8, cpp, decomp/vimatrix44d_1544]  # decompiled, see config/decompiled.txt
       - [0x412B80, asm, srs/VIMatrix44D]  # 1 funcs
       - [0x412CF0, cpp, decomp/vimatrix44d_1545]  # decompiled, see config/decompiled.txt
-      - [0x412E90, asm, srs/VIMatrix44D_2]  # 15 funcs
+      - [0x413170, asm, srs/VIMatrix44D_2]  # 12 funcs
       - [0x415998, cpp, decomp/vimatrix44d_1546]  # decompiled, see config/decompiled.txt
       - [0x415F18, asm, srs/VIMatrix44D_3]  # 9 funcs
       - [0x4185E0, cpp, decomp/vimatrix44d_1547]  # decompiled, see config/decompiled.txt

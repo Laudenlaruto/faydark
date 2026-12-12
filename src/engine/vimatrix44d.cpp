@@ -203,103 +203,116 @@ void VIMatrix44D::Scale(const VIVect3D &s)
     *p2 = s.z;
 }
 
-#ifdef NONMATCHING
-
-// Drafts of the three axis rotations (aligned: RotateX 16/61, RotateY 15/61, RotateZ 17/59): the same zero/identity prologue as Scale, then the sin/cos terms (sin is taken before cos in
-// retail). Retail also leaves a nop in the delay slot of the dpsub call and keeps every store of the prologue.
+// The three axis rotations: the same zero/identity prologue as Scale, then the sin/cos terms (sin is taken before cos). The row
+// pointers that retail keeps in saved registers across the trig calls (&row[2].z/&row[2].y, &row[2]/&row[2].z, &row[1]/&row[1].y)
+// are hoisted above sin(); the ones it computes after cos() (row 1/3 bases, &row[1].y, &row[0].z) are declared after it.
 NOMOVE
 void VIMatrix44D::RotateX(double a)
 {
+    double *p2 = &row[2].z, *p3 = &row[2].y;
     double s = sin(a);
     double c = cos(a);
-    row[0].x = 0.0;
-    row[0].y = 0.0;
-    row[0].z = 0.0;
-    row[0].w = 0.0;
-    row[1].x = 0.0;
-    row[1].y = 0.0;
-    row[1].z = 0.0;
-    row[1].w = 0.0;
-    row[2].x = 0.0;
-    row[2].y = 0.0;
-    row[2].z = 0.0;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 0.0;
+    double z = 0.0;
+    VIVect4D *r1 = &row[1], *r2 = &row[2], *r3 = &row[3];
+    double *p1 = &row[1].y;
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    row[0].x = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
     row[0].x = 1.0;
-    row[1].y = 1.0;
-    row[2].z = 1.0;
+    *p1 = 1.0;
+    *p2 = 1.0;
     row[3].w = 1.0;
-    row[1].y = c;
+    *p1 = c;
     row[1].z = s;
-    row[2].y = -s;
-    row[2].z = c;
+    *p3 = -s;
+    *p2 = c;
 }
 
 NOMOVE
 void VIMatrix44D::RotateY(double a)
 {
+    VIVect4D *r2 = &row[2];
+    double *p2z = &row[2].z;
     double s = sin(a);
     double c = cos(a);
-    row[0].x = 0.0;
-    row[0].y = 0.0;
-    row[0].z = 0.0;
-    row[0].w = 0.0;
-    row[1].x = 0.0;
-    row[1].y = 0.0;
-    row[1].z = 0.0;
-    row[1].w = 0.0;
-    row[2].x = 0.0;
-    row[2].y = 0.0;
-    row[2].z = 0.0;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 0.0;
+    double z = 0.0;
+    VIVect4D *r1 = &row[1], *r3 = &row[3];
+    row[0].x = z;
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
+    double *p0z = &row[0].z;
     row[0].x = 1.0;
     row[1].y = 1.0;
-    row[2].z = 1.0;
+    *p2z = 1.0;
     row[3].w = 1.0;
     row[0].x = c;
-    row[0].z = -s;
-    row[2].x = s;
-    row[2].z = c;
+    *p0z = -s;
+    r2->x = s;
+    *p2z = c;
 }
 
 NOMOVE
 void VIMatrix44D::RotateZ(double a)
 {
+    VIVect4D *r1 = &row[1];
+    double *p1y = &row[1].y;
     double s = sin(a);
     double c = cos(a);
-    row[0].x = 0.0;
-    row[0].y = 0.0;
-    row[0].z = 0.0;
-    row[0].w = 0.0;
-    row[1].x = 0.0;
-    row[1].y = 0.0;
-    row[1].z = 0.0;
-    row[1].w = 0.0;
-    row[2].x = 0.0;
-    row[2].y = 0.0;
-    row[2].z = 0.0;
-    row[2].w = 0.0;
-    row[3].x = 0.0;
-    row[3].y = 0.0;
-    row[3].z = 0.0;
-    row[3].w = 0.0;
+    double z = 0.0;
+    VIVect4D *r2 = &row[2], *r3 = &row[3];
+    row[0].x = z;
+    row[0].y = z;
+    row[0].z = z;
+    row[0].w = z;
+    r1->x = z;
+    r1->y = z;
+    r1->z = z;
+    r1->w = z;
+    r2->x = z;
+    r2->y = z;
+    r2->z = z;
+    r2->w = z;
+    r3->x = z;
+    r3->y = z;
+    r3->z = z;
+    r3->w = z;
     row[0].x = 1.0;
-    row[1].y = 1.0;
+    *p1y = 1.0;
     row[2].z = 1.0;
     row[3].w = 1.0;
     row[0].x = c;
     row[0].y = s;
-    row[1].x = -s;
-    row[1].y = c;
+    r1->x = -s;
+    *p1y = c;
 }
 
+#ifdef NONMATCHING
 // Euler angles, Z then X then Y (the same arrangement as VIMatrix44::ConvertToEulerZXY, in doubles).
 // Draft, 45/85 aligned (0x108 vs 0x154): retail leaves a nop after every soft-float call and keeps the results in other registers.
 NOMOVE
