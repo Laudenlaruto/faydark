@@ -79,7 +79,7 @@ partial   main/Gnome                               11    5248
 partial   main/Cyclops                           11    5760
 partial   main/Wraith                           10    5744
 partial  main/AntQueen                          23   14872
-wip   main/Web                               43   29128
+partial main/Web                            43   29128
 todo  main/FireBeetle                            16   10104
 partial   main/Container                            132   47192
 todo  main/AutoProp                              64   30704
