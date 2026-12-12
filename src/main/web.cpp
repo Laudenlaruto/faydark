@@ -545,12 +545,13 @@ void BlackWidow::loseBodyPart(int part)
     }
 }
 
+void DrawWebSplay(Point3 a, int i, Point3 b, int life, int n, int five, float scale, GameObject *obj,
+                  _modelHeader *model, AnimationState *anim);
+
 #ifdef NONMATCHING
 #include "vec.h"
 void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
             unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width);
-void DrawWebSplay(Point3 a, int i, Point3 b, int life, int n, int five, float scale, GameObject *obj,
-                  _modelHeader *model, AnimationState *anim);
 
 // Draws the strand from a point: a line to the middle of the way, then the splay (on the creature it is stuck to).
 // NONMATCHING: aligned 84/147 (size equal, 0x24c vs the 0x24c of the draft); retail writes the middle straight into its
@@ -579,3 +580,19 @@ void Web::draw(Point3 p)
     DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, 0, 0, 0);
 }
 #endif
+
+// Draws the two strands of the trap (each a splay, on the creature it holds) and a sprite at each end.
+void WebTrap::msg_draw()
+{
+    if (f88.first && (((Creature *)f88.first->object)->flags & 0x20)) {
+        DrawWebSplay(pos, (signed char)f84, f6C, 0, f98, 10, f9C, (Creature *)f88.first->object,
+                     ((Creature *)f88.first->object)->getModel(), &((Creature *)f88.first->object)->animation);
+        DrawWebSplay(f54, (signed char)f84, f78, 0, f98, 10, f9C, (Creature *)f88.first->object,
+                     ((Creature *)f88.first->object)->getModel(), &((Creature *)f88.first->object)->animation);
+    } else {
+        DrawWebSplay(pos, (signed char)f84, f6C, 0, f98, 10, f9C, 0, 0, 0);
+        DrawWebSplay(f54, (signed char)f84, f78, 0, f98, 10, f9C, 0, 0, 0);
+    }
+    P_FaceSprite(pos, 0.0f, 9000.0f, 255, 255, 255, f90, (_texture *)f8C, (short)(int)this, 1);
+    P_FaceSprite(f54, 0.0f, 9000.0f, 255, 255, 255, f90, (_texture *)f8C, (short)((int)this + 0x4000), 1);
+}

@@ -3849,7 +3849,7 @@ _$_7Player1                                      src/main/gameobject.cpp
 _$_7Shooter                                      src/main/gameobject.cpp
 _$_7Trigger                                      src/main/trigger.cpp
 _$_7Weather                                      src/main/gameobject.cpp
-_$_7WebTrap                                      src/main/gameobject.cpp
+_$_7WebTrap                                      src/main/web.cpp
 _$_8FireBomb                                     src/main/gameobject.cpp
 _$_8GutChunk                                     src/main/gameobject.cpp
 _$_8HolyBolt                                     src/main/gameobject.cpp
@@ -3916,7 +3916,8 @@ __tf7Player1                                     src/main/gameobject.cpp
 __tf7Shooter                                     src/main/gameobject.cpp
 __tf7Trigger                                     src/main/trigger.cpp
 __tf7Weather                                     src/main/gameobject.cpp
-__tf7WebTrap                                     src/main/gameobject.cpp
+__tf7WebTrap                                     src/main/web.cpp
+msg_draw__7WebTrap                               src/main/web.cpp
 __tf8FireBomb                                    src/main/gameobject.cpp
 __tf8IceChunk                                    src/main/gameobject.cpp
 __tf8Innoruuk                                    src/main/innoruuk.cpp
