@@ -177,6 +177,7 @@ public:
     void msg_draw();
 #ifdef NONMATCHING
     void loseBodyPart(int part);
+    void setState(int newState);
     void msg_moveCollision(GameObject **others);
     FireBeetle(Point3 at, short h, char **tags, int a);
 #endif
