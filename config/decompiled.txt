@@ -597,6 +597,7 @@ msg_poke__8AutoPropi                          src/main/autoprop.cpp
 setPassableState__8AutoPropb                  src/main/autoprop.cpp
 advanceState__8AutoProp                       src/main/autoprop.cpp
 msg_run__10AutoPropLP                         src/main/autoprop.cpp
+msg_draw__10AutoPropLP                        src/main/autoprop.cpp
 msg_trigger__8AutoPropi                       src/main/autoprop.cpp
 msg_hurt__8AutoPropfP10GameObjecti            src/main/autoprop.cpp
 msg_hurt__13AutoContainerfP10GameObjecti      src/main/autoprop.cpp

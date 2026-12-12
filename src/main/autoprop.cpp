@@ -789,6 +789,7 @@ struct AutoPropLP : public AutoProp {
     LPWindow lightWin[40];      // 0x308: frames in which the light is on
     AutoPropLP(char *name, Point3 pos, short heading, char **res);
     void msg_run();
+    void msg_draw();
     ~AutoPropLP();
 };
 
@@ -840,4 +841,62 @@ void AutoPropLP::msg_run()
 
 AutoPropLP::~AutoPropLP()
 {
+}
+
+int modelGetNmShadowPoints(_modelHeader *m);
+void modelGetShadowPos(_modelHeader *m, AnimationState *a, Point3 at, short heading, int n, Point3 *pos, float *spin, Matrix33 *mat,
+                       float f);
+
+// Draws each light/particle part: at the model's shadow points when the part's tint bit 0 is set, else at its attachment.
+void AutoPropLP::msg_draw()
+{
+    Point3 at, dir;
+    float spin;
+    Point3 sp;
+    for (int i = 0; i < 4; i++) {
+        AddParticle *p = parts[i];
+        if (!p)
+            continue;
+        if (!p->f50 && !p->hasLight && !p->f58)
+            continue;
+        int st = state;
+        if (particleWin[i * 10 + st].lo > particleWin[i * 10 + st].hi ||
+            (particleWin[i * 10 + st].lo < f17C && f17C < particleWin[i * 10 + st].hi)) {
+            parts[i]->particle = 1;
+            parts[i]->f60 = 0;
+        } else {
+            parts[i]->particle = 0;
+        }
+        if (lightWin[i * 10 + st].lo > lightWin[i * 10 + st].hi ||
+            (lightWin[i * 10 + st].lo < f17C && f17C < lightWin[i * 10 + st].hi)) {
+            if (parts[i]->lit == 0)
+                parts[i]->lit = 1;
+            if (parts[i]->hasLight)
+                lightActivate(&parts[i]->light);
+        } else {
+            if (parts[i]->lit != 0)
+                parts[i]->lit = 0;
+            if (parts[i]->hasLight)
+                lightDeactivate(&parts[i]->light);
+        }
+        if (tint[i] & 1) {
+            int n = modelGetNmShadowPoints(model);
+            for (int j = 0; j < n; j++) {
+                modelGetShadowPos(model, &anim, pos, heading - 0x4000, j, &sp, &spin, 0, 1.0f);
+                if (j == 0)
+                    parts[i]->draw(sp, 0, 1);
+                else if (j == n - 1)
+                    parts[i]->draw(sp, 0, 3);
+                else
+                    parts[i]->draw(sp, 0, 2);
+            }
+        } else {
+            modelGetCharAttachmentPos(model, pos, heading - 0x4001, &anim, i, &at, &dir, 1.0f);
+            if (tint[i] & 2)
+                parts[i]->draw(at, &dir, 0);
+            else
+                parts[i]->draw(at, 0, 0);
+        }
+    }
+    AutoObject::msg_draw();
 }
