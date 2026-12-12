@@ -52,6 +52,39 @@ int AutoProp::msg_load(char *buf)
     return buf - start;
 }
 
+#ifdef NONMATCHING
+// Puts the prop in state s: the chunks of the model up to s are active, the state's animation plays to
+// its end, and the passable state follows the state's flag 1.
+// (Slots are 8 bytes from 0x128: the animation, then the flags; the 0x17C/0x180 fields are not in the header yet.)
+// NONMATCHING 58/66 aligned, same size: retail keeps s+1 in a separate register for the loop guard and
+// hoists this+0xC (s2) into the branch delay slot after the animation check; neither reshaped from source.
+void AutoProp::setState(int s)
+{
+    if (s < f120) {
+        char *p = (char *)this;
+        state = s;
+        *(int *)(p + 0x17C) = 0;
+        *(long long *)(p + 0x180) = 0;
+        if (s != 0) {
+            long long mask = 0;
+            int n = s + 1;
+            for (int i = 0; i < n; i++)
+                mask |= 1 << i;
+            *(long long *)(p + 0x180) = mask;
+        }
+        *(long long *)(p + 0xC8) = modelGetActiveChunks(model, *(int *)(p + 0x180));
+        p[0x9C] = 0;
+        int off = state * 8 + 0x120;
+        char *q = p + 0xC;
+        if (*(int *)(p + off + 8)) {
+            animAdd(&anim, *(AnimationHeader **)(p + off + 8), (*(int *)(q + off) & 2) ? 6 : 3);
+            animSetToEnd(&anim);
+        }
+        setPassableState(*(int *)(q + state * 8 + 0x120) & 1);
+    }
+}
+#endif
+
 void AutoProp::msg_poke(int who)
 {
     if ((f11C & 0x10) && f120)

@@ -68,6 +68,9 @@ public:
     ~AutoProp();
     virtual void advanceState();        // 0x88
     virtual void setState(int s);       // 0x90
+#ifdef NONMATCHING
+    virtual void setPassableState(bool passable);   // 0x98
+#endif
     void msg_run();
     void msg_poke(int who);
     void msg_trigger(int id);
