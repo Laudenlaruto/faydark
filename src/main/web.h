@@ -52,6 +52,8 @@ public:
     Web(int count, int speed);
     void start(Point3 from, Creature *at, float speed, int delay);
     void draw(Point3 p);
+    void run(Point3 p, int now);
+    void breakWeb();
 #endif
 };
 

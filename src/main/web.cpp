@@ -643,3 +643,87 @@ void WebTrap::msg_draw()
     P_FaceSprite(pos, 0.0f, 9000.0f, 255, 255, 255, f90, (_texture *)f8C, (short)(int)this, 1);
     P_FaceSprite(f54, 0.0f, 9000.0f, 255, 255, 255, f90, (_texture *)f8C, (short)((int)this + 0x4000), 1);
 }
+
+// NONMATCHING: aligned 239/276 (size 0x448 vs 0x458); retail keeps only &from in s1 and `now` in s2, ours holds the
+// address twice (s1 = s2) and rotates the saved registers, and orders the distance test's loads differently.
+#ifdef NONMATCHING
+// Moves the strand three steps a frame (from the thrower `p`): onto the ground it leaves a WebTrap, on a creature it
+// sticks and holds it (slowing it, turning it towards `p`), and gives out when its time is up.
+void Web::run(Point3 p, int now)
+{
+    if (now < f2C) {
+        if (f0C == 0) {
+            for (int i = 0; i < 3; i++) {
+                from.x += to.x * 0.01666666567f;
+                from.y += to.y * 0.01666666567f;
+                from.z += to.z * 0.01666666567f;
+                if (from.z <= worldFindHeight(world, from, 5.0f)) {
+                    WebTrap *t = new (blockAlloc(0xA0)) WebTrap(p, from);
+                    breakWeb();
+                    break;
+                }
+                if (target == 0) {
+                    breakWeb();
+                } else {
+                    Creature *c = (Creature *)target->object;
+                    if (c->flags & 0x20) {
+                        if (c->slideSpeed > 0.0f || (c->flags & 0x28) == 0x28) {
+                            breakWeb();
+                        } else {
+                            Point3 q = c->pos;
+                            q.z += ((Creature *)target->object)->height * 0.5f;
+                            float dx = q.x - from.x;
+                            float dy = q.y - from.y;
+                            if (sqrtf(dx * dx + dy * dy) < ((Creature *)target->object)->radius) {
+                                f0C = 1;
+                                f2C = pad34 + now;
+                                active = 5;
+                                pad04 = 0x3F800000;
+                            }
+                        }
+                    } else {
+                        WebTrap *t = new (blockAlloc(0xA0)) WebTrap(p, from);
+                        breakWeb();
+                        break;
+                    }
+                }
+            }
+            if (f0C == 0)
+                return;
+        }
+        if (target && (((Creature *)target->object)->flags & 0x20)) {
+            if (*(float *)&pad04 < ((Creature *)target->object)->radius)
+                *(float *)&pad04 += 0.5f;
+            ((Creature *)target->object)->slideSpeed = 160.0f;
+            ((Creature *)target->object)->hurtDir = iatan2(((Creature *)target->object)->pos.y - p.y,
+                                                          ((Creature *)target->object)->pos.x - p.x) - 0x7FFF;
+            from = ((Creature *)target->object)->pos;
+            from.z += ((Creature *)target->object)->height * 0.5f;
+            if (f38 < now && (((Creature *)target->object)->flags & 0x40) &&
+                *(int *)((char *)target->object + 0x578) == 1) {
+                if (--active == 0)
+                    breakWeb();
+                f38 = now + 30;
+            }
+        } else if (f0C) {
+            breakWeb();
+        }
+    } else {
+        if (f2C == now) {
+            breakWeb();
+            return;
+        }
+        if (f2C != 1)
+            f2C = 0;
+        f0C = 0;
+        if (life > 0)
+            life -= 3;
+        if (life < 0)
+            life = 0;
+        if (target) {
+            listDestroy((ListHead *)&target);
+            target = 0;
+        }
+    }
+}
+#endif
