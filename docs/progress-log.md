@@ -33,6 +33,9 @@ Newest first. One entry per working session / scheduled run.
   b's rows as references; b1/b2 then d1/d2 pointers declared first. VIQuatD::ConvertFrom (hoist `&v.y`/`&v.z`) and
   VIQuatD::Slerp (negated branch is `-sin(t * omega) * s`) matched. VIQuatD::operator* stays a draft: the GNU named-return
   extension (`return r` in the signature) compiles but stores per component (0x244 vs 0x2a8).
+- VIMatrix44D Zero, Translate, both Scale, RotateX/Y/Z, ConvertToEulerZXY and ConvertToEulerXYZ matched (pointer hoisting before
+  the libcalls, `double z = 0.0` local, rotated store order; see matching-notes "pointer hoisting"). Remaining drafts: SubMatrixMul,
+  SubMatrixBlendAccum, RotateHPR and the two vector-times-matrix operators.
 
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
