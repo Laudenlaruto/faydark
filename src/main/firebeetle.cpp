@@ -358,75 +358,75 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mod
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animSetToEnd(AnimationState *a);
 
-// Draft, not yet compared. The switch emits its own .rodata jump table, so it would stay out of the build even if identical
-// (retail's is jtbl_00470520). The resource index is (offset - 0x14) / 8 of the loads from the resource table at 0x24.
+// 316/354 aligned, 0x578 vs 0x588: retail shares one tail between the state-13 and other paths of case 1 and keeps the
+// animation address in a callee-saved register per case; the order of some operand loads differs. The switch emits its own .rodata jump table, so it would stay out of the build even if identical
+// (retail's is jtbl_00470520). The resource index is (offset - 4) / 8 of the loads from the resource table at 0x24.
 // The beetle's states: 0 idle, 1 wander, 3 walk, 5 and 9 transitions, 6 and 14 pauses, 8 hurt, 10 dying (may lose a body
 // part and drops treasure), 13 charge.
 void FireBeetle::setState(int newState)
 {
     if (setStateProcessing(&newState))
         return;
-    AnimationState *an = &animation;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + 0x78 + eRand() % 60);
-        animAddTransitionTo(an, (AnimationHeader *)resources[8].anim, 0.5f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 60 + 0x78);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 0.5f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(300);
         if (state == 13) {
             flags64 &= ~0x100000LL;
-            animAddTransitionTo(an, (AnimationHeader *)resources[15].anim, 1.0f, 3);
-            animAddOneShot(an, (AnimationHeader *)resources[13].anim, D_00481504, D_00481508, 8);
+            animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 1.0f, 3);
+            animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, D_00481504, D_00481508, 8);
         }
-        animAddTransitionTo(an, (AnimationHeader *)resources[15].anim, D_0048150C, 3);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, D_0048150C, 3);
         moveSpeed = 160.0f;
         break;
     case 3:
         moveSpeed = 160.0f;
         if (state == 13) {
             flags64 &= ~0x100000LL;
-            animAddTransitionTo(an, (AnimationHeader *)resources[15].anim, 1.0f, 3);
-            animAddOneShot(an, (AnimationHeader *)resources[13].anim, D_00481510, D_00481510, 8);
+            animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 1.0f, 3);
+            animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, D_00481510, D_00481510, 8);
         } else if (state != 3) {
-            animAddTransitionTo(an, (AnimationHeader *)resources[15].anim, D_00481514, 3);
+            animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, D_00481514, 3);
         }
         break;
     case 5:
-        animAddTransitionTo(an, (AnimationHeader *)resources[12].anim, D_00481518, 3);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, D_00481518, 3);
         break;
     case 13:
         flags64 |= 0x100000LL;
         *(int *)((char *)this + 0x3C0) = stunStart + 0x78;
         moveSpeed = 180.0f;
-        animAddTransitionTo(an, (AnimationHeader *)resources[6].anim, 2.0f, 3);
-        animAddOneShot(an, (AnimationHeader *)resources[14].anim, D_0048151C, D_0048151C, 8);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[8].anim, 2.0f, 3);
+        animAddOneShot(&animation,(AnimationHeader *)resources[14].anim, D_0048151C, D_0048151C, 8);
         break;
     case 6:
-        animAddTransitionTo(an, (AnimationHeader *)resources[12].anim, D_00481520, 3);
-        animAddOneShot(an, (AnimationHeader *)resources[1].anim, D_00481520, D_00481520, 8);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, D_00481520, 3);
+        animAddOneShot(&animation,(AnimationHeader *)resources[3].anim, D_00481520, D_00481520, 8);
         f100 = (GameObject *)(eRand() % 20 + 20);
         break;
     case 14:
-        animAddTransitionTo(an, (AnimationHeader *)resources[12].anim, D_00481524, 3);
-        animAddOneShot(an, (AnimationHeader *)resources[1].anim, D_00481524, D_00481524, 8);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, D_00481524, 3);
+        animAddOneShot(&animation,(AnimationHeader *)resources[3].anim, D_00481524, D_00481524, 8);
         *(int *)((char *)this + 0x3C4) = stunStart + 0x12C;
         f100 = (GameObject *)(eRand() % 20 + 20);
         break;
     case 9:
-        animAddTransitionTo(an, (AnimationHeader *)resources[8].anim, 0.5f, 3);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 0.5f, 3);
         break;
     case 8:
         if (state == 6 && (animation.status & 8)) {
             newState = 6;
         } else if (state == 13) {
-            f100 = (GameObject *)(stunStart + 0x78 + eRand() % 60);
-            animAddTransitionTo(an, (AnimationHeader *)resources[8].anim, 2.0f, 3);
-            animAddOneShot(an, (AnimationHeader *)resources[13].anim, D_00481528, D_0048152C, 8);
+            f100 = (GameObject *)(stunStart + eRand() % 60 + 0x78);
+            animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 2.0f, 3);
+            animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, D_00481528, D_0048152C, 8);
             newState = 0;
         } else if (state != 8) {
-            animAddOneShot(an, (AnimationHeader *)resources[7].anim, D_00481530, D_00481534, 0x10);
+            animAddOneShot(&animation,(AnimationHeader *)resources[9].anim, D_00481530, D_00481534, 0x10);
         }
         break;
     case 10:
@@ -439,9 +439,9 @@ void FireBeetle::setState(int newState)
             loseBodyPart(part);
         }
         dropTreasure(pos, heading, 36.0f, 2.0f, D_00481538, 0.0f, 1.0f, 0.25f, D_00470510);
-        animAddTransitionTo(an, (AnimationHeader *)resources[2 + (eRand() & 3)].anim, D_0048153C, 6);
+        animAddTransitionTo(&animation,(AnimationHeader *)resources[4 + (eRand() & 3)].anim, D_0048153C, 6);
         if (flags & 2)
-            animSetToEnd(an);
+            animSetToEnd(&animation);
         vfnC0();
         break;
     }
