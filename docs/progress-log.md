@@ -4,7 +4,7 @@ Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-12 (unattended run, 19:40-21:00 UTC): main/AutoProp, unit marked wip
 - New exact matches: AutoChest::msg_poke, AutoChestLP::msg_poke, AutoChest::AutoChest, AutoProp::advanceState (plus the
-  AutoContainerLP / AutoChestLP constructors earlier in the run). Unit now 41/64 matched; 29.27% of code bytes overall.
+  AutoContainerLP / AutoChestLP constructors earlier in the run), AutoPropLP::msg_run and ~AutoPropLP. Unit now 43/64 matched.
 - advanceState lessons: a long long `#define` over the member plus `(int)` casts stops the int/long long alias reorder; a `for`
   loop instead of `while`+`i++` changes the delay-slot scheduling.
 - AutoPropLP::msg_run matched with `LPWindow` table members indexed `[i * 10 + st]`; ~AutoPropLP then matched by making
