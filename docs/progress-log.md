@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-12 (unattended run, short): no new matches
+- All 40 files in build/candidates/matched/ were already integrated; the upstream manifest has no "exact as is" rows.
+- VIMatrix33 `operator*(VIVect3, VIMatrix33)`: row-pointer locals (`&m.row[1]`, `&m.row[2]`) reproduce retail's `addiu v1,a2,12` /
+  `addiu a3,a2,24` prologue but not the load/multiply order (still 7/36); left as the previous draft.
+- VIMatrix33::SwapRows: a `VIVect3 t = a; a = b; b = t;` temp gives ldl/ldr struct copies (worse), a member-wise temp keeps the
+  zero-init stores (worse). Retail's dead 16-byte frame is still unexplained.
+- Vehicle::doThrottle 187/193: initialising `held = 0` before the `cutMode` branch is worse (185/195); the bnezl/bnez shape
+  difference stays for the farm. lit_convert found no fixable drafts in container, firebeetle, vehicle*.cpp.
+
 ## 2026-12-11 (unattended run, main/Container): nine NONMATCHING drafts, no new matches
 - FireTrailMaker::msg_run 214/215 aligned (src/main/firetrailmakerctor.cpp: the draft must sit next to the ctor so the FireTrail
   ctor inlines; retail loads 300.0f before D_00481588, we load them the other way round; 5 min of permuter found nothing).
