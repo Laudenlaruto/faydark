@@ -657,6 +657,40 @@ void VIMatrix44D::Rotate(const VIQuatD &q)
     row[3].w = 1.0;
 }
 
+#ifdef NONMATCHING
+// 165/223 aligned, 0x37c vs 0x378: retail interleaves the row-pointer addiu/sw spills between the sin/cos calls.
+NOMOVE
+void VIMatrix44D::Transform(const VIVect3D &hpr, double s, const VIVect3D &t)
+{
+    const double *py = &hpr.y, *pz = &hpr.z;
+    double *r01 = &row[0].y, *r02 = &row[0].z, *r10 = &row[1].x, *r11 = &row[1].y;
+    double *r12 = &row[1].z, *r20 = &row[2].x, *r21 = &row[2].y, *r22 = &row[2].z;
+    double sx = sin(hpr.x);
+    double cx = cos(hpr.x);
+    double sy = sin(*py);
+    double cy = cos(*py);
+    double sz = sin(*pz);
+    double cz = cos(*pz);
+
+    row[0].x = (cz * cx + sz * sy * sx) * s;
+    *r01 = (sz * cy) * s;
+    *r02 = (-cz * sx + sz * sy * cx) * s;
+    row[0].w = 0.0;
+    *r10 = (-sz * cx + cz * sy * sx) * s;
+    *r11 = (cz * cy) * s;
+    *r12 = (sz * sx + cz * sy * cx) * s;
+    row[1].w = 0.0;
+    *r20 = (cy * sx) * s;
+    *r21 = -sy * s;
+    *r22 = (cy * cx) * s;
+    row[2].w = 0.0;
+    row[3].x = t.x;
+    row[3].y = t.y;
+    row[3].z = t.z;
+    row[3].w = 1.0;
+}
+#endif
+
 NOMOVE
 void VIMatrix44D::UnitRotate(const VIQuatD &q)
 {
