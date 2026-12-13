@@ -64,18 +64,21 @@ Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
 }
 
 #ifdef NONMATCHING
-// Identical under match.py, but guarded: building it shifts the data layout (its float literal is a second sdata entry).
+// Draft (76/83 aligned: retail loads the sdata constant after the 240.0 immediate; the literal version is 83/83 but
+// shifts the data layout, as the constant is a separate sdata entry in retail).
+extern const float D_00481980;
+
 Candle::Candle(Point3 pos, int kind) : GameObject(pos, 0, 0)
 {
     Light *l = &light;
     l->castsFloorLight = 0;
     Point3 p = pos;
     *(Point3 *)&light.x = p;
-    l->radius = 240.0f;
-    l->intensity = 1.736111e-05f;
     l->worldRadius = 240.0f;
-    l->worldDirZ = 1.736111e-05f;
+    l->worldDirZ = D_00481980;
     l->worldDirW = 1.0f;
+    l->radius = 240.0f;
+    l->intensity = D_00481980;
     l->colR = 200;
     l->colG = 150;
     l->colB = 50;
