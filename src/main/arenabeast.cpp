@@ -10,10 +10,6 @@ void soundStartMusic(char *name, int flags);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
 
-#ifdef NONMATCHING
-// Exact in match.py (290/290), NONMATCHING because listing it breaks tools/check.py's loader image (39 bytes in
-// __7CyclopsG6Point3sPPci, "bitoff is 3880 bytes shorter"): retail's float pool has six unmerged gp entries (0.3, 0.3,
-// 0.1, 0.1, 0.1, 0.3 at 0x481AE4..) where our assembler merges equal values, and the jump table is not placed there.
 // Each state starts its animation: the idle and wander ones with a transition, the attacks and hurts as one-shots; the
 // states it can be hurt or attack in also remember themselves (f3C0) and when to leave (f100).
 void Arenabeast::setState(int newState)
@@ -100,7 +96,6 @@ void Arenabeast::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 extern GameObject::resourceMap arenabeastResourceMap[];
 void objectAddToSlowRunList(GameObject *o);

@@ -148,8 +148,7 @@ int Skelight::msg_load(char *buf)
 
 // Picks the nearest skeleton in front of it (within 120 units, not itself, without a leader, not circular) as its leader and
 // links the two lists (0x3C4 of the leader, 0x3C0 of itself).
-// Draft, not matching (0x240 against 0x244 bytes, gcc takes an extra float register for the hoisted 0.5f); it needs
-// `int bIsCircular(Skeleton *, Skeleton *)` and `void findLeader()` declared on Skeleton.
+// Draft, not matching (0x240 against 0x244 bytes, gcc takes an extra float register for the hoisted 0.5f).
 #ifdef NONMATCHING
 void Skeleton::findLeader()
 {

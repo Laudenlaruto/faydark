@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-13 (maintenance, evening): every draft compiles again; Arenabeast::setState linked
+- Eight files (arenabeast, gnome, mermaid, model, seamonster, skeleton, skillconvertenemy, skillharmtouch) had drafts whose members were
+  never declared, so match.py and the permuter farm failed on the whole file. The declarations are in the headers under NONMATCHING.
+- Near misses now within the farm's reach: GnomeNavigator::GnomeNavigator 81/85, SeaMonster::SeaMonster 127/133, Mermaid::Mermaid 65/71
+  (all the same size as retail).
+- Linked Arenabeast::setState (it was parked for the bogus "bitoff 3880 bytes" message).
+
 ## 2026-12-13 (maintenance): the "3880 bytes before atanhi" blocker was a reporting bug; 85 functions linked
 - tools/check.py compared one of retail's two static `atanhi` symbols with the other and printed "atanhi sits at 0x47caf0 instead of
   0x47da18, bitoff is 3880 bytes shorter" on every failure. It now skips names with several copies and prints the words of the

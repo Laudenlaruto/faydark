@@ -9,7 +9,7 @@ extern const float D_004828B0;
 extern const float D_004828B4;
 
 #ifdef NONMATCHING
-// Drafts (add `SkillHarmTouch(); void initRamps();` to the class in skill.h once they match).
+// Drafts (declared under NONMATCHING in skill.h).
 // ctor 10/12: only the order of `li a1,300` / `li a2,7` differs; the permuter only gets there with a dummy local.
 SkillHarmTouch::SkillHarmTouch()
 {

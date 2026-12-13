@@ -359,9 +359,9 @@ public:
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
+    void setState(int newState);
 #ifdef NONMATCHING
     void msg_moveCollision(GameObject **others);
-    void setState(int newState);
 #endif
 };
 class CloudGiant : public Creature {

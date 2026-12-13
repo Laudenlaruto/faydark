@@ -9,8 +9,7 @@ extern GameObject::resourceMap seamonsterResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
 #ifdef NONMATCHING
-// Needs `SeaMonster(Point3 pos, short heading, char **tags);` and `int f3C0; // 0x3C0` in monsters.h's SeaMonster (left
-// out while unmatched). 127/133 aligned, same size: only $f1/$f2 are swapped (retail keeps 1.2 in $f1 and 1.0 in $f2,
+// 127/133 aligned, same size: only $f1/$f2 are swapped (retail keeps 1.2 in $f1 and 1.0 in $f2,
 // like Mermaid::Mermaid); putting speedScale first fixes the registers but moves the lwc1/mtc1 and the stores.
 SeaMonster::SeaMonster(Point3 pos, short heading, char **tags) : Creature(pos, heading, seamonsterResourceMap, 10.0f, tags)
 {

@@ -6,7 +6,7 @@ extern const float D_004827FC;
 extern const float D_00482800;
 
 #ifdef NONMATCHING
-// Draft, 11/22 aligned (add `void initRamps();` to the class in skill.h once it matches): the store and constant-load
+// Draft, 11/22 aligned (declared under NONMATCHING in skill.h): the store and constant-load
 // schedule differs from the original; the permuter only reached score 35.
 void SkillConvertEnemy::initRamps()
 {

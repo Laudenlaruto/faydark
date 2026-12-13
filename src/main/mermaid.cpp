@@ -5,7 +5,6 @@ extern GameObject::resourceMap mermaidResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
 #ifdef NONMATCHING
-// Needs `Mermaid(Point3 pos, short heading, char **tags);` in monsters.h's Mermaid (left out while unmatched).
 // 65/71 aligned, same size: only the float registers differ (retail keeps 1.2 in $f1 and 1.0 in $f2; ours the reverse),
 // whatever the order of the stores.
 Mermaid::Mermaid(Point3 pos, short heading, char **tags) : Creature(pos, heading, mermaidResourceMap, 10.0f, tags)
