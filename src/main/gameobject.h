@@ -942,6 +942,7 @@ public:
     GameObject *clone();
     int msg_load(char *buf);
     void msg_draw();
+    Torch(Point3 pos, char **tags, int lit);
 #ifdef NONMATCHING
     void msg_collision(GameObject *other);
 #endif

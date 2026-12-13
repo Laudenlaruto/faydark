@@ -591,6 +591,7 @@ msg_load__4GoldPc                             src/main/savestubs.cpp
 msg_save__7ShooterPc                          src/main/savestubs.cpp
 msg_save__5TorchPc                            src/main/savestubs.cpp
 msg_load__5TorchPc                            src/main/torch.cpp
+__5TorchG6Point3PPci                          src/main/torch.cpp
 msg_save__8AutoPropPc                         src/main/autoprop.cpp
 msg_load__8AutoPropPc                         src/main/autoprop.cpp
 msg_poke__8AutoPropi                          src/main/autoprop.cpp

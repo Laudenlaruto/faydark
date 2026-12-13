@@ -156,6 +156,44 @@ void Lamp::msg_draw()
 
 extern _texture *haloTexture2;
 
+// Lit torches (lit != 0) start in the 0x200 state, unlit ones in state 1.
+Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
+{
+    Light *l = &light;
+    l->castsFloorLight = 0;
+    Point3 p = pos;
+    *(Point3 *)&light.x = p;
+    l->radius = 240.0f;
+    l->intensity = 0.00001736111f;
+    l->worldRadius = 240.0f;
+    l->worldDirZ = 0.00001736111f;
+    l->worldDirW = 1.0f;
+    l->colR = 200;
+    l->colG = 150;
+    l->colB = 50;
+    l->worldCol[0] = 200;
+    l->worldCol[1] = 150;
+    l->worldCol[2] = 50;
+    l->f10 = 0;
+    l->worldCol[3] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    f8A = lit;
+    light.castsFloorLight = 1;
+    if ((char)lit)
+        flags |= 0x200;
+    else
+        flags |= 1;
+    c28 = -16;
+    light.worldCol[0] = 0x33;
+    light.worldCol[1] = 0x27;
+    light.worldCol[2] = 0x12;
+    light.worldCol[3] = 0;
+    f88 = 0;
+    f89 = 0;
+    flags |= 0x10008;
+}
+
 #ifdef NONMATCHING
 extern const float D_0048198C;
 
