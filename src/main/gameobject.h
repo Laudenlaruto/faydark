@@ -1044,6 +1044,9 @@ public:
     Point3 f88;
     char f94;
     char f95;                   // 0x95: frames counted in msg_run
+#ifdef NONMATCHING
+    Lantern(Point3 pos);
+#endif
     GameObject *clone();
     void msg_draw();
     void msg_run();

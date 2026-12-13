@@ -163,6 +163,45 @@ void Lamp::msg_draw()
 extern _texture *haloTexture2;
 
 #ifdef NONMATCHING
+extern const float D_0048198C;
+
+// Draft: guarded until checked against the layout.
+Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
+{
+    Light *l = &light;
+    l->castsFloorLight = 0;
+    Point3 p = pos;
+    *(Point3 *)&light.x = p;
+    l->worldRadius = 240.0f;
+    l->worldDirZ = D_0048198C;
+    l->worldDirW = 1.0f;
+    l->radius = 240.0f;
+    l->intensity = D_0048198C;
+    l->colR = 200;
+    l->colG = 150;
+    l->colB = 50;
+    l->worldCol[0] = 200;
+    l->worldCol[1] = 150;
+    l->worldCol[2] = 50;
+    l->f10 = 0;
+    l->worldCol[3] = 0;
+    l->mode = 0;
+    lightAdd(l);
+    light.castsFloorLight = 1;
+    flags |= 0x10001;
+    f88 = pos;
+    light.worldCol[0] = 0x33;
+    c28 = -16;
+    light.worldCol[1] = 0x27;
+    light.worldCol[2] = 0x12;
+    f94 = 0;
+    f95 = 0;
+    light.worldCol[3] = 0;
+    objectAddToRunList(this);
+}
+#endif
+
+#ifdef NONMATCHING
 // Identical under match.py, guarded: building it shifts the data layout (float literals).
 // A flickering halo (two looks depending on the state in f8A); the first time it is drawn the torch also goes on the
 // run list.
