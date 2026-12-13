@@ -823,21 +823,23 @@ void SuperOrc::msg_run()
     case 3:
         if (!enemies.first) {
             setState(0);
-        } else if (enemyInZone(50.0f, 0x2AF8)) {
+        } else if (enemyInZone(radius + 50.0f, 0x2AF8)) {
             setState(eRand() % 100 < 0x41 ? 6 : 14);
-        } else if (enemyInZone(90.0f, 0x157C)) {
+        } else if (enemyInZone(radius + 90.0f, 0x157C)) {
             setState(eRand() % 100 < 0x41 ? 16 : 6);
-        } else if (enemyInZone(70.0f, 0x55F0)) {
+        } else if (enemyInZone(radius + 70.0f, 0x55F0)) {
             setState(eRand() % 100 < 0x41 ? 14 : 6);
-        } else if (enemyInZone(220.0f, 0xBB8) && frameNm >= f3C8) {
+        } else if (enemyInZone(radius + 220.0f, 0xBB8) && frameNm >= f3C8) {
             setState(13);
         } else {
             steerAndRouteToEnemy();
         }
         break;
     case 5:
-        if (!enemies.first)
-            setState(0);
+        if (enemies.first && enemyInZone(radius + 50.0f, 0x2AF8))
+            setState(6);
+        else if (enemies.first && enemyInZone(radius + 70.0f, 0x55F0))
+            setState(14);
         else if (bExitStatePersueIdle())
             setState(3);
         break;
