@@ -4872,3 +4872,4 @@ BlendAccum__C11VIMatrix44DRC8VIVect4DdR8VIVect4D    src/engine/vimatrix44d.cpp
 Rotate__11VIMatrix44DRC7VIQuatD    src/engine/vimatrix44d.cpp
 UnitRotate__11VIMatrix44DRC7VIQuatD    src/engine/vimatrix44d.cpp
 __ml__C7VIQuatDRC7VIQuatD src/engine/viquatd.cpp
+lightInit__11AddParticlePPc src/main/autoprop.cpp

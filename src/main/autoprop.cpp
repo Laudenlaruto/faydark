@@ -975,4 +975,65 @@ int hasLightOrParticleNumber(char **tags, int n)
     TAG_INT(tags, key, 0, r);
     return r != 0;
 }
+
 #endif
+
+// Reads the light ("DynamicLight") and halo ("Halo") tags of the object, each key suffixed with the object number when it has
+// one: lsrad/lerad radii (clamped to 0..300), lrc/lrt, lsr/lsg/lsb/lsa colour and hlr..hlf halo parameters. The parameter
+// block at 0x144..0x17C is plain ints here (lightCol in the header overlays 0x154..0x163 as shorts); strcpy of a literal
+// is what gives retail's aligned word copies.
+#define FIELD(off) (*(int *)((char *)this + (off)))
+#define LIGHT_TAG(off, NAME) \
+    { \
+        strcpy(key, NAME); \
+        strcat(key, suffix); \
+        FIELD(off) = findTagInt(key, 0); \
+    }
+extern "C" char *strcat(char *, const char *);
+extern "C" char *strcpy(char *, const char *);
+void AddParticle::lightInit(char **res)
+{
+    char suffix[16];
+    if (f4C >= 0)
+        sprintf(suffix, "%d", f4C);
+    else
+        suffix[0] = 0;
+    char key[32];
+    {
+        strcpy(key, "DynamicLight");
+        strcat(key, suffix);
+        if (findTagInt(key, 0)) {
+            hasLight = 1;
+            LIGHT_TAG(0x144, "lsrad")
+            LIGHT_TAG(0x148, "lerad")
+            LIGHT_TAG(0x14C, "lrc")
+            LIGHT_TAG(0x150, "lrt")
+            LIGHT_TAG(0x154, "lsr")
+            LIGHT_TAG(0x158, "lsg")
+            LIGHT_TAG(0x15C, "lsb")
+            LIGHT_TAG(0x160, "lsa")
+            if (FIELD(0x144) > 300)
+                FIELD(0x144) = 300;
+            if (FIELD(0x144) < 0)
+                FIELD(0x144) = 0;
+            if (FIELD(0x148) > 300)
+                FIELD(0x148) = 300;
+            if (FIELD(0x148) < 0)
+                FIELD(0x148) = 0;
+        }
+    }
+    {
+        strcpy(key, "Halo");
+        strcat(key, suffix);
+        if (findTagInt(key, 0)) {
+            f58 = 1;
+            LIGHT_TAG(0x164, "hlr")
+            LIGHT_TAG(0x168, "hlg")
+            LIGHT_TAG(0x16C, "hlb")
+            LIGHT_TAG(0x170, "hla")
+            LIGHT_TAG(0x174, "hls")
+            LIGHT_TAG(0x178, "hlf")
+        }
+    }
+    FIELD(0x17C) = 100;
+}
