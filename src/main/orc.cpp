@@ -512,3 +512,23 @@ void SuperOrc::superorcSlamEffect(Creature *other, int anim)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// Puts itself in the first free entry of the commander list.
+// Draft (12/20 aligned, size 0x58 vs retail 0x50): retail enters the loop through a `b` to the i < 20 test with the
+// pointer step at the loop head; every for/while/do form gcc rotates into a top-tested loop.
+void Orc::addCommander()
+{
+    ListHead *p = m_commanderList;
+    int i = 0;
+    while (i < 20) {
+        i++;
+        ListHead *q = p;
+        if (!q->first) {
+            listOnewayLink(q, (ListHead *)this, this);
+            break;
+        }
+        p = q + 1;
+    }
+}
+#endif

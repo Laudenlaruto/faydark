@@ -465,6 +465,9 @@ public:
     void dropItem(int which);
     void leaveCommander();
     static ListHead m_commanderList[20];
+#ifdef NONMATCHING
+    void addCommander();
+#endif
     void initMiniboss();
     const char *getMinibossName();
     GameObject *clone();
