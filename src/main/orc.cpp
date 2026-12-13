@@ -849,9 +849,9 @@ void SuperOrc::msg_run()
                 attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
                 attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
                 if (eRand() % 100 < 0x32)
-                    produceMeleeDamage(50.0f, statA, statB, 0, 0x40008, 0);
+                    produceMeleeDamage(50.0f, statA, statB, statC, 0x40008, 0);
                 else
-                    produceMeleeDamage(50.0f, statA, statB, 0, 8, 0);
+                    produceMeleeDamage(50.0f, statA, statB, statC, 8, 0);
             }
             if (animation.status & 8)
                 turnToFaceEnemy();
@@ -939,11 +939,33 @@ void SuperOrc::msg_run()
             setState(15);
         break;
     case 14:
-        if (enemies.first && (ev & 7)) {
-            if (eRand() % 100 < 0x28)
-                produceMeleeDamage(70.0f, statA, statB, 0, 0x40008, 0);
-            else
-                produceMeleeDamage(70.0f, statA, statB, 0, 8, 0);
+        if (enemies.first) {
+            if (ev & 1) {
+                attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
+                attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
+                if (eRand() % 100 < 0x28)
+                    produceMeleeDamage(70.0f, statA, statB, statC, 0x40008, 0);
+                else
+                    produceMeleeDamage(70.0f, statA, statB, statC, 8, 0);
+            }
+            if (ev & 2) {
+                attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
+                attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
+                if (eRand() % 100 < 0x28)
+                    produceMeleeDamage(70.0f, statA, statB, statC, 0x40008, 0);
+                else
+                    produceMeleeDamage(70.0f, statA, statB, statC, 8, 0);
+            }
+            if (ev & 4) {
+                attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
+                attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
+                if (eRand() % 100 < 0x28)
+                    produceMeleeDamage(70.0f, statA, statB, statC, 0x40008, 0);
+                else
+                    produceMeleeDamage(70.0f, statA, statB, statC, 8, 0);
+            }
+            if (animation.status & 8)
+                turnToFaceEnemy();
         }
         if (!(animation.status & 8))
             setState(3);
@@ -951,13 +973,29 @@ void SuperOrc::msg_run()
     case 15:
         if (enemies.first && (animation.status & 8))
             turnToFaceEnemy();
+        if (!(animation.status & 8))
+            setState(3);
         break;
     case 16:
-        if (enemies.first && (ev & 3)) {
-            if (eRand() % 100 < 0x28)
-                produceMeleeDamage(90.0f, statA, statB, 0, 0x40008, 0);
-            else
-                produceMeleeDamage(90.0f, statA, statB, 0, 8, 0);
+        if (enemies.first) {
+            if (ev & 1) {
+                attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
+                attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
+                if (eRand() % 100 < 0x28)
+                    produceMeleeDamage(90.0f, statA, statB, statC, 0x40008, 0);
+                else
+                    produceMeleeDamage(90.0f, statA, statB, statC, 8, 0);
+            }
+            if (ev & 2) {
+                attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
+                attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
+                if (eRand() % 100 < 0x28)
+                    produceMeleeDamage(90.0f, statA, statB, statC, 0x40008, 0);
+                else
+                    produceMeleeDamage(90.0f, statA, statB, statC, 8, 0);
+            }
+            if (animation.status & 8)
+                turnToFaceEnemy();
         }
         if (!(animation.status & 8))
             setState(3);
