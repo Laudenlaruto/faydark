@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-13 (maintenance): the "3880 bytes before atanhi" blocker was a reporting bug; 85 functions linked
+- tools/check.py compared one of retail's two static `atanhi` symbols with the other and printed "atanhi sits at 0x47caf0 instead of
+  0x47da18, bitoff is 3880 bytes shorter" on every failure. It now skips names with several copies and prints the words of the
+  loader image that differ, with the function whose own data they are.
+- tools/match.py now compares the function's own data (literals, jump tables) as well as its code.
+- Linked after that: Sparks::Sparks (literal one bit low), SuperOrc::setState (0.3 for 0.1 in case 5), Candle::Candle,
+  Torch::msg_draw, Goblin::dropItem, FireBeetle::loseBodyPart and msg_moveCollision, Ant::loseBodyPart and Ant::setState.
+  Their declarations changed peerMsg (now in isolated.cpp) and Skeleton::msg_draw (now in skeletondraw.cpp).
+- Listed 76 functions that already matched and were never in config/decompiled.txt: the VIGUI accessors in vigui.cpp (code at
+  0x010xxxxx has been linkable for a while) and destructors / type-info functions emitted next to matched key functions.
+
 ## 2026-12-12 (unattended run, 19:40-21:00 UTC): main/AutoProp, unit marked wip
 - New exact matches: AutoChest::msg_poke, AutoChestLP::msg_poke, AutoChest::AutoChest, AutoProp::advanceState (plus the
   AutoContainerLP / AutoChestLP constructors earlier in the run), AutoPropLP::msg_run and ~AutoPropLP. Unit now 43/64 matched.

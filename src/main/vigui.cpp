@@ -1,6 +1,4 @@
-// VIGUI* one-field accessors (8-byte functions). All match with tools/match.py, but they live at
-// 0x010xxxxx, outside the .text section tools/gen_config.py can link C++ into, so they are not
-// listed in config/decompiled.txt yet.
+// VIGUI* one-field accessors (8-byte functions).
 class VIWnd;
 class VIWndGenericRenderer;
 class VIGUIDataStore;

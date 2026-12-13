@@ -24,6 +24,7 @@ import difflib
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -126,6 +127,28 @@ def diff_lines(a: list[str], b: list[str], full: bool, context: int = 3) -> list
     return out
 
 
+def wrong_data(linked: Path, placed: list) -> list[str]:
+    """The words of the function's own data (float literals, jump tables, strings) that differ from retail's at the
+    same address. The code can be identical with a wrong constant: it only holds the constant's address."""
+    secs = {s.name: s for s in ELFFile(open(linked, "rb")).iter_sections()}
+    out = []
+    for i, (sec, base) in enumerate(placed):
+        s = secs.get(f".fdata{i}")
+        if s is None or s["sh_type"] != "SHT_PROGBITS":
+            continue
+        got = s.data()
+        want = read_at(ORIG, base, len(got))
+        for o in range(0, len(got), 4):
+            a, b = want[o:o + 4], got[o:o + 4]
+            if a == b:
+                continue
+            line = f"{sec}+{o:#x} (0x{base + o:08X}): retail {a[::-1].hex()}, ours {b[::-1].hex()}"
+            if sec.startswith(".lit4") and len(a) == len(b) == 4:
+                line += f"  (retail {struct.unpack('<f', a)[0]:.9g}f, ours {struct.unpack('<f', b)[0]:.9g}f)"
+            out.append(line)
+    return out
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -181,7 +204,8 @@ def main():
         text = next((x for x in e.iter_sections() if x.name.startswith(".text") and x["sh_size"]), None)
         size = text["sh_size"] if text is not None else 0
         sections = [f"  .text 0x{oaddr:08X} : {{ {obj}(.text*) }}"]
-        for i, (sec, base) in enumerate(sorted(placements(obj, name, retail).items())):
+        placed = sorted(placements(obj, name, retail).items())
+        for i, (sec, base) in enumerate(placed):
             sections.append(f"  .fdata{i} 0x{base:08X} : {{ {obj}({sec}) }}")
         script.write_text(f"""INCLUDE {syms}
 SECTIONS {{
@@ -196,6 +220,12 @@ SECTIONS {{
             print("  ! " + l.split(": ", 1)[-1])
         got = read_at(linked, oaddr, size)
         want = read_at(ORIG, oaddr, osize)
+        wrong = wrong_data(linked, placed) if got == want else []
+        if wrong:
+            results[name] = False
+            print(f"-- {pretty}: code identical, but {len(wrong)} word(s) of its data differ from retail's:")
+            print("\n".join(f"   {l}" for l in wrong[:12]))
+            continue
         if got == want:
             ok += 1
             results[name] = True

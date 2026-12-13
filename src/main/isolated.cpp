@@ -1301,3 +1301,23 @@ int strticmp(const char *a, const char *b)
     }
     return 0;
 }
+
+// --- peerMsg (main/GameObject): its launchPeers address moved with new names in monsters.h and gameobject.h
+struct PeerPacket {
+    int peer;
+    int word1;
+    int word2;
+    char data[500];
+};
+
+void peerMsg(int a, int b, sceInetAddress *addr, int port, char *data, int len)
+{
+    PeerPacket pkt;
+    pkt.word1 = a;
+    pkt.word2 = b;
+    int outLen = 0;
+    pkt.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
+    if (len != 0 && data != 0)
+        memcpy(pkt.data, data, len);
+    sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, 512, &outLen, addr, port, 100);
+}

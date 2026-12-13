@@ -49,7 +49,6 @@ void FireFly::msg_draw()
     *pp = saved;
 }
 
-#ifdef NONMATCHING
 // The chunk of the model that the lost part (drawFlags) leaves behind.
 static inline GutChunk *makeChunk(Creature *s, long drawFlags)
 {
@@ -62,8 +61,6 @@ static inline GutChunk *makeChunk(Creature *s, long drawFlags)
 }
 
 // Marks body part `part` (2 to 7) as lost and throws it off as a gut chunk, hopping up.
-// Identical to retail but for the jump-table address: our switch emits its own .rodata table, retail's is jtbl_00470560 in
-// the migrated rodata, so it stays out of the build until rodata is migrated (like Ant::loseBodyPart).
 void FireBeetle::loseBodyPart(int part)
 {
     long drawFlags = 0;
@@ -98,7 +95,6 @@ void FireBeetle::loseBodyPart(int part)
         chunk->body.vel.z += 2.0f;
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
 }
-#endif
 
 // A fireball of the beetle: a missile weapon with no model or sounds, linked to its owner; f1C8 keeps its animation.
 beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner, int a, int b, int c, int d, int e,
@@ -112,10 +108,6 @@ beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner
     f1C8 = (int)hdr;
 }
 
-#ifdef NONMATCHING
-// MATCHES in tools/match.py with `others[i]->...` (instead of a byte-offset slot pointer), but listing it in config/decompiled.txt
-// breaks the image the same way as loseBodyPart (bitoff 3880 bytes shorter, atanhi at 0x47caf0 instead of 0x47da18): the typeid
-// data of the per-function object. Re-list it when that is fixed.
 // While it is in state 13 everything it touches that is not another beetle of its kind is hurt by 4 to 11; once it has
 // touched something that cannot take part in the fight (flag 4 clear) and still has enemies, it is deleted. Otherwise the
 // common handling.
@@ -140,7 +132,6 @@ void FireBeetle::msg_moveCollision(GameObject **others)
         Creature::msg_moveCollision(others);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 78/153 aligned, 0x260 vs 0x24c: retail's frame is 16 bytes larger (separate Point3 temporaries per steer call and for the

@@ -431,6 +431,15 @@ section, one bullet each, subject in bold first.
 - **Named tables**: use the names of config/symbol_addrs.txt (`goblinWeaponResourceMap`, `skeletonResMap`); `D_xxxx` names
   are undefined references in match.py.
 - **By-value Point3 parameters** are passed by invisible reference: no extra Point3 local.
+- **"atanhi sits at 0x47caf0, bitoff 3880 bytes shorter" meant nothing** (fixed 2026-12-13): retail has two static `atanhi`
+  symbols 3880 bytes apart and tools/check.py printed that line on every failure. Ignore it in old notes and log entries:
+  no function is "blocked by the data layout", float literals or jump tables. An identical function that fails the build has
+  one of two causes, and both are now named for you:
+  1. *A wrong constant.* tools/match.py compares the function's literals and jump tables too ("code identical, but N word(s)
+     of its data differ", with both values), and `ninja` prints `wrong data: .lit4 of <function>`. Our compiler truncates
+     decimals, so spell the literal slightly above retail's value (1/14400 is `6.944444e-05f`, 1/57600 `1.736111e-05f`), or
+     it is simply another number (SuperOrc::setState had 0.3 for 0.1 in one case).
+  2. *Its declaration changed another function*: header fragility, next entry. The victims are in the `MISMATCH` list.
 - **Header fragility** (a declaration that "breaks the image"): two causes, both fixable, so never keep a matching
   body as a comment for this reason.
   1. *The class's key function moved.* Its vtable, `_$_X` and `__tfX` are emitted with its first non-inline virtual
@@ -489,7 +498,8 @@ section, one bullet each, subject in bold first.
 
 ## FireBeetle unit
 - A ctor that calls another class's ctor (FireFly -> FireBeetle) needs real inheritance; do it only under NONMATCHING and keep the build-visible class on Creature.
-- A `switch` we compile emits its own .rodata jump table and shifts the image, so loseBodyPart stays NONMATCHING even when instruction-identical.
+- A `switch` we compile emits its own .rodata jump table; tools/place_data.py puts it at retail's address, so it never shifts the image
+  (loseBodyPart, Ant::setState and SuperOrc::setState are linked that way).
 - Random point in a unit sphere: do { v = 2*(int)eRand()/65536 - 1 per axis } while (|v|^2 > 1); the same idiom as in antqueen.cpp and container.cpp.
 - Local `short c[4] = {...}` initialisers from constants matched and did not shift the image.
 
@@ -513,5 +523,4 @@ section, one bullet each, subject in bold first.
   function scope so the by-value copies get the slots above them.
 - ~AutoPropLP matched by making `AutoProp::~AutoProp` `inline` in autoprop.cpp only (retail folds the door release into the
   derived dtor there, while GothTrap's dtor still calls the out-of-line copy); defining it inline in the header shifts GothTrap.
-- Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable; FireBeetle::msg_moveCollision is still blocked by
-  the rodata/lit4 image ("atanhi sits at ... instead of ...").
+- Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable.

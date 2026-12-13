@@ -177,10 +177,10 @@ public:
 #endif
     GameObject *clone();
     void msg_draw();
-#ifdef NONMATCHING
     void loseBodyPart(int part);
-    void setState(int newState);
     void msg_moveCollision(GameObject **others);
+#ifdef NONMATCHING
+    void setState(int newState);
     void msg_run();
     FireBeetle(Point3 at, short h, char **tags, int a);
 #endif
@@ -279,8 +279,8 @@ public:
     item::description attack;   // 0x418: the effects of its attacks
     int f460;                   // 0x460: saved with the skeleton
     int f464;                   // 0x464
+    int msg_save(char *buf);    // the key function: it keeps __tf8Skeleton in skeleton.cpp (msg_draw is in skeletondraw.cpp)
     void msg_draw();
-    int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     int isEnemy(GameObject *other);
@@ -492,9 +492,7 @@ public:
     const char *getMinibossName();
     GameObject *clone();
     void msg_moveCollision(GameObject **others);
-#ifdef NONMATCHING
     void dropItem(int which);
-#endif
 };
 
 class SnowballSpell : public Projectile {

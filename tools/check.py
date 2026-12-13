@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import bisect
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -69,9 +70,26 @@ def symbols(path: Path):
     return syms
 
 
+def data_sections(built: Path):
+    """[(start, end, owner)] of the functions' own data (the .fdataN sections of build/data_place.ld)."""
+    owner = {}
+    place = ROOT / "build" / "data_place.ld"
+    if place.exists():
+        for line in place.read_text().splitlines():
+            m = re.match(r"\s*(\.fdata\d+) .*\{ \S+?\((\S+)\) \}\s*/\* (.*?) \*/", line)
+            if m:
+                owner[m.group(1)] = f"{m.group(2)} of {m.group(3)}"
+    return [(s["sh_addr"], s["sh_addr"] + s["sh_size"], owner[s.name])
+            for s in ELFFile(open(built, "rb")).iter_sections() if s.name in owner]
+
+
 def shifted(built: Path):
     """Name the function whose size changed: the first one at its wrong address follows it."""
-    want = {name: addr for addr, name in symbols(ORIG)}
+    copies: dict[str, set] = {}
+    for addr, name in symbols(ORIG):
+        copies.setdefault(name, set()).add(addr)
+    # a static with several copies (atanhi) has no single right address
+    want = {name: next(iter(addrs)) for name, addrs in copies.items() if len(addrs) == 1}
     prev = None
     for addr, name in symbols(built):
         if name not in want:
@@ -115,6 +133,18 @@ def main():
     if llo != blo2 or lorig != lbuilt:
         print("loader image (PT_LOAD segments) differs")
         ok = False
+        if llo == blo2:
+            # The functions' own data is linked on top of the disassembled data, so a wrong constant can show up
+            # here only, with 0 differing bytes in the section image below.
+            own = data_sections(built)
+            words = [i for i in range(0, m, 4) if lorig[i:i + 4] != lbuilt[i:i + 4]]
+            for i in words[:12]:
+                addr = llo + i
+                who = ", ".join(n for lo, hi, n in own if lo <= addr < hi)
+                print(f"  {addr:#010x}: retail {int.from_bytes(lorig[i:i + 4], 'little'):08x}, built "
+                      f"{int.from_bytes(lbuilt[i:i + 4], 'little'):08x}" + (f"  (wrong data: {who})" if who else ""))
+            if len(words) > 12:
+                print(f"  ... {len(words)} differing words")
 
     if ok and a == b:
         sha = hashlib.sha1(obuf).hexdigest()

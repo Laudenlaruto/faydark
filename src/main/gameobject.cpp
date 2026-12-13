@@ -476,18 +476,6 @@ int netGetLocalPlayerNmSafe(int n)
     return -1;
 }
 
-void peerMsg(int a, int b, sceInetAddress *addr, int port, char *data, int len)
-{
-    PeerPacket pkt;
-    pkt.word1 = a;
-    pkt.word2 = b;
-    int outLen = 0;
-    pkt.peer = launchPeers[netGameLaunchInfo.peerIndex].id;
-    if (len != 0 && data != 0)
-        memcpy(pkt.data, data, len);
-    sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, 512, &outLen, addr, port, 100);
-}
-
 int getChecksum(char *buf, int len)
 {
     int sum = 535;

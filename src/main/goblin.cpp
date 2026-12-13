@@ -135,8 +135,6 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
                                float scale);
 
 // Item 1 (its weapon) or 2 (its shield) falls off the hand as a physical prop.
-// Identical under match.py, but guarded: building it shifts the data layout (3880 bytes before atanhi).
-#ifdef NONMATCHING
 void Goblin::dropItem(int item)
 {
     int which = 0;
@@ -162,7 +160,6 @@ void Goblin::dropItem(int item)
                               (char *)goblinWeaponResourceMap[which + 7].id, 1, flags, 0, 1.0f);
     }
 }
-#endif
 
 void objectAddToRunList(GameObject *o);
 

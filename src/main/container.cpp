@@ -1545,10 +1545,10 @@ IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHe
     l->colG = 100;
     l->f10 = -32;
     l->worldRadius = 120.0f;
-    l->worldDirZ = 0.0000694444388f;
+    l->worldDirZ = 6.944444e-05f;
     l->worldCol[2] = 255;
     l->radius = 120.0f;
-    l->intensity = 0.0000694444388f;
+    l->intensity = 6.944444e-05f;
     l->colB = 255;
     l->worldDirW = 0.0f;
     l->colR = 0;
@@ -1644,9 +1644,6 @@ Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, 
 
 extern char D_004708D0[];   // "spel_ew_shockfire.anm"
 
-#ifdef NONMATCHING
-// match.py: 108/108 identical, but listing it in decompiled.txt breaks the full-image check (the loader image
-// comes out 3880 bytes short before atanhi); the cause is not found yet, so it stays unlisted.
 // A burst of sparks with an orange light, thrown by a spell.
 Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d)
     : Projectile(pos, owner, 0)
@@ -1656,12 +1653,12 @@ Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHead
     Point3 at = pos;
     *(Point3 *)&l->x = at;
     l->radius = 120.0f;
-    l->intensity = 0.0000694444388f;
+    l->intensity = 6.944444e-05f;
     l->colR = 318;
     l->colG = 193;
     l->f10 = -32;
     l->worldRadius = 120.0f;
-    l->worldDirZ = 0.0000694444388f;
+    l->worldDirZ = 6.944444e-05f;
     l->worldCol[0] = 318;
     l->worldCol[1] = 193;
     l->worldCol[3] = -32;
@@ -1680,7 +1677,6 @@ Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHead
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004708D0), this, 1.0f);
     fA0 = v2;
 }
-#endif
 
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 p);
@@ -1696,13 +1692,13 @@ LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
     Point3 at = pos;
     *(Point3 *)&l->x = at;
     l->radius = 120.0f;
-    l->intensity = 0.0000694444388f;
+    l->intensity = 6.944444e-05f;
     l->colR = 172;
     l->colG = 252;
     l->colB = 500;
     l->f10 = -32;
     l->worldRadius = 120.0f;
-    l->worldDirZ = 0.0000694444388f;
+    l->worldDirZ = 6.944444e-05f;
     l->worldCol[0] = 172;
     l->worldCol[1] = 252;
     l->worldCol[2] = 500;

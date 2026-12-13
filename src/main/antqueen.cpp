@@ -20,9 +20,6 @@ static inline GutChunk *makeChunk(Creature *s, long long mask, int flags)
     return chunk;
 }
 
-#ifdef NONMATCHING
-// Identical to retail but for the jump-table address: our switch emits its own .rodata table, retail's is jtbl_0046FAF0 in the
-// migrated rodata (the whole link then shifts), so it stays out of the build until rodata is migrated.
 // Marks body part `part` (0 to 7) as lost and throws what was showing of it off as a chunk, hopping up.
 void Ant::loseBodyPart(int part)
 {
@@ -59,7 +56,6 @@ void Ant::loseBodyPart(int part)
     if (chunk)
         chunk->body.vel.z += 2.0f;
 }
-#endif
 
 // Throws what showed of the queen's chunks off as a gut chunk, hopping up.
 void AntQueen::loseBodyPart(int part)
@@ -179,9 +175,6 @@ Ant::Ant(Point3 pos, short h, char **tags, char *name, char type)
 }
 #endif
 
-#ifdef NONMATCHING
-// Identical to retail in match.py; stays out of the build until its switch jump table (jtbl_0046FAB0) is in migrated
-// rodata, like Ant::loseBodyPart.
 // The ant's states: 0 idle, 1 wander, 3 walk, 5 and 9 transitions, 6 and 13 attacks, 8 hurt, 10 dying (may throw a body part).
 void Ant::setState(int newState)
 {
@@ -249,7 +242,6 @@ void Ant::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 extern GameObject::resourceMap antQueenResourceMap[];
 void objectAddToSlowRunList(GameObject *o);

@@ -278,8 +278,6 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, i
 void animGlobalSync(AnimationState *a);
 void soundFadeStream(int stream);
 
-// Identical to retail (tools/match.py: OK) but not listed in config/decompiled.txt: listing it shifts the data layout
-// (the build comes out 3880 bytes short before atanhi), so it stays compiled and unlinked for now.
 #define RES(n) ((AnimationHeader *)resources[n].anim)
 void SuperOrc::setState(int newState)
 {
@@ -298,7 +296,7 @@ void SuperOrc::setState(int newState)
         animGlobalSync(&animation);
         break;
     case 5:
-        animAddTransitionTo(&animation, RES(7), 0.3f, 3);
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
         break;
     case 6:
         animAddTransitionTo(&animation, RES(7), 0.1f, 3);
