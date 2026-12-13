@@ -492,6 +492,9 @@ public:
     const char *getMinibossName();
     GameObject *clone();
     void msg_moveCollision(GameObject **others);
+#ifdef NONMATCHING
+    void dropItem(int which);
+#endif
 };
 
 class SnowballSpell : public Projectile {

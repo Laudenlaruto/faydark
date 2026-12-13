@@ -130,6 +130,40 @@ void SnowballSpell::msg_draw()
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
 
+void *blockAlloc(int size);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+
+// Item 1 (its weapon) or 2 (its shield) falls off the hand as a physical prop.
+// Identical under match.py, but guarded: building it shifts the data layout (3880 bytes before atanhi).
+#ifdef NONMATCHING
+void Goblin::dropItem(int item)
+{
+    int which = 0;
+    int flags = 1;
+    int hand = 0;
+    if (item == 1) {
+        which = f3DC;
+        f3DC = 0;
+        flags = 0x101;
+    } else if (item == 2) {
+        which = f3E0;
+        f3E0 = 0;
+        hand = 1;
+    }
+    flags |= which == 3 ? 0x2000 : 0x4000;
+    if (which) {
+        Point3 held = pos;
+        Point3 dir;
+        modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4001, &animation, hand, &held, &dir, 1.0f);
+        PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+        if (prop)
+            new (prop) PhProp(held, (char *)goblinWeaponResourceMap[0].id, (char *)goblinWeaponResourceMap[which].id,
+                              (char *)goblinWeaponResourceMap[which + 7].id, 1, flags, 0, 1.0f);
+    }
+}
+#endif
+
 void objectAddToRunList(GameObject *o);
 
 SnowballSpell::SnowballSpell(Point3 at, Point3 d, int l, GameObject *owner)
