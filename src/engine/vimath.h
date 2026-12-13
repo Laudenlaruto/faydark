@@ -172,6 +172,7 @@ public:
     double x, y, z, w;
 
     VIVect4D() { x = 0.0; y = 0.0; z = 0.0; w = 0.0; }
+    VIVect4D(double vx, double vy, double vz, double vw) { x = vx; y = vy; z = vz; w = vw; }
     VIVect4D &operator=(const VIVect4D &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
     double &operator[](int i) { return (&x)[i]; }
     const double &operator[](int i) const { return (&x)[i]; }

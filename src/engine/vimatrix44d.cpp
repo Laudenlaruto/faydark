@@ -665,12 +665,7 @@ VIVect4D operator*(const VIVect3D &v, const VIMatrix44D &m)
     y = y + r2->y * v.z;
     z = z + r2->z * v.z;
     w = w + r2->w * v.z;
-    VIVect4D r;
-    r.x = x + r3->x;
-    r.y = y + r3->y;
-    r.z = z + r3->z;
-    r.w = w + r3->w;
-    return r;
+    return VIVect4D(x + r3->x, y + r3->y, z + r3->z, w + r3->w);
 }
 
 // Draft, 108/177 aligned (0x2c0 vs 0x2c4; hoisting the v and row pointers before the first sin got it from 79), of the rotation from heading/pitch/roll (the angles are v.x, v.y, v.z): the sin/cos pairs
@@ -708,7 +703,9 @@ void VIMatrix44D::RotateHPR(const VIVect3D &v)
     row[3].w = 1.0;
 }
 
-// Draft, 143/174 aligned (0x2b8 vs 0x2b0; hoisting &m.row[1..3] took it from 25): the row vector times the matrix, the same shape as the
+// Draft, 138/172 aligned, same size, with `return VIVect4D(x, y, z, w)` (4-argument constructor; same for the VIVect3D one above):
+// only the frame differs, retail has a dead 32-byte local below the spills (-128 vs -96) and ours doesn't. `VIVect4D r(...); return r;`
+// copies through the stack (0x2d0). Older note: (0x2b8 vs 0x2b0; hoisting &m.row[1..3] took it from 25): the row vector times the matrix, the same shape as the
 // VIVect3D version above. Retail spills v to the stack instead of keeping it in a saved register; hoisting &v.w made it worse.
 NOMOVE
 VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
@@ -726,12 +723,7 @@ VIVect4D operator*(const VIVect4D &v, const VIMatrix44D &m)
     y = y + r2->y * v.z;
     z = z + r2->z * v.z;
     w = w + r2->w * v.z;
-    VIVect4D r;
-    r.x = x + r3->x * v.w;
-    r.y = y + r3->y * v.w;
-    r.z = z + r3->z * v.w;
-    r.w = w + r3->w * v.w;
-    return r;
+    return VIVect4D(x + r3->x * v.w, y + r3->y * v.w, z + r3->z * v.w, w + r3->w * v.w);
 }
 
 #endif
