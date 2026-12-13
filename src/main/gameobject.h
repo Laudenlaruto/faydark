@@ -956,6 +956,7 @@ public:
     GameObject *clone();
     void msg_draw();
     Lamp(Point3 pos);
+    void msg_run();
 };
 
 class FireBomblet : public GameObject {
@@ -1099,6 +1100,9 @@ public:
     int f90;
     GameObject *clone();
     Candle(Point3 pos, int kind);
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 struct ShockChainLink {

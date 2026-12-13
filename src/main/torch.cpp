@@ -234,6 +234,100 @@ Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
 }
 #endif
 
+extern ParticleDef lampParticle;
+
+// Flickers the radius of its light and throws two sparks every frame (random direction, normalized, speed 2.846).
+// Leaves the run list once its counter passes 30.
+void Lamp::msg_run()
+{
+    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    Light *l = &light;
+    float r = (float)((int)(n * 22.0f) + 0xD8);
+    l->radius = r;
+    l->worldRadius = r;
+    float inv = 1.0f / (r * r);
+    l->intensity = inv;
+    l->worldDirZ = inv;
+    Point3 v;
+    Point3 w;
+    for (int i = 0; i < 2; i++) {
+        do {
+            w.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            w.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            w.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (w.x * w.x + w.y * w.y + w.z * w.z > 1.0f);
+        v = w;
+        float k = 1.0f / sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+        v.x = v.x * k * 2.846f;
+        v.y = v.y * k * 2.846f;
+        v.z = v.z * k * 2.846f;
+        P_AddParticle(&lampParticle, &pos, &v, 0.0f);
+    }
+    if ((signed char)f89 > 30) {
+        objectRemoveFromRunList(this);
+        f88 = 0;
+    }
+    f89++;
+}
+
+#ifdef NONMATCHING
+extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
+
+// Draft (87/196 aligned, size 0x318 vs retail 0x2dc): the structure is right, but retail hoists the sphere constants
+// differently and the spark loop counter lives in a different register.
+// Throws a spark every frame; every fifth frame the light radius flickers (bigger when f90 is 1). Leaves the run list
+// once its counter passes 30.
+void Candle::msg_run()
+{
+    Point3 v;
+    Point3 w;
+    for (int n = 0; n >= 0; n--) {
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = v.z * 0.29999998f + 3.5f;
+        do {
+            w.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            w.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            w.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (w.x * w.x + w.y * w.y + w.z * w.z > 1.0f);
+        if (w.z < 0.0f)
+            w.z = -w.z;
+        w.x = pos.x;
+        w.y = pos.y;
+        if (f90 == 1)
+            w.z = w.z + pos.z + 8.0f;
+        else
+            w.z = w.z + pos.z - 4.0f;
+        P_AddParticle(&candleParticle, &w, &v, 0.0f);
+    }
+    if (++f88 == 5) {
+        f88 = 0;
+        int r;
+        if (f90 == 1)
+            r = ((eRand() - 8) & 0xF) + 0x54;
+        else
+            r = ((eRand() - 8) & 0xF) + 0x30;
+        Light *l = &light;
+        float f = (float)r;
+        l->radius = f;
+        l->worldRadius = f;
+        float inv = 1.0f / (f * f);
+        l->intensity = inv;
+        l->worldDirZ = inv;
+    }
+    if (f8D > 30) {
+        objectRemoveFromRunList(this);
+        f8C = 0;
+    }
+    f8D++;
+}
+#endif
+
 // A flickering halo (two looks depending on the state in f8A); the first time it is drawn the torch also goes on the
 // run list.
 void Torch::msg_draw()
