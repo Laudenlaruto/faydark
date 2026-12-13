@@ -160,6 +160,34 @@ void Lamp::msg_draw()
     }
 }
 
+extern _texture *haloTexture2;
+
+#ifdef NONMATCHING
+// Identical under match.py, guarded: building it shifts the data layout (float literals).
+// A flickering halo (two looks depending on the state in f8A); the first time it is drawn the torch also goes on the
+// run list.
+void Torch::msg_draw()
+{
+    Point3 p;
+    p.x = pos.x;
+    p.y = pos.y;
+    p.z = pos.z - 6.0f;
+    float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    int v = (int)(n * 22.0f);
+    if ((unsigned)(f8A - 3) < 2)
+        p.z += 12.0f;
+    f89 = 0;
+    if (!f88) {
+        objectAddToRunList(this);
+        f88 = 1;
+    }
+    if ((unsigned)(f8A - 2) < 2)
+        P_FaceSprite(pos, 26.0f, (float)((v << 6) + 0x4E20), 0x7C, 0x51, 0x3E, 0x7D, haloTexture2, 0, 0);
+    else
+        P_FaceSprite(p, 25.0f, (float)((v << 6) + 0x36AC), 0xFA, 0x96, 0, 0x28, haloTexture2, 0, 2);
+}
+#endif
+
 #ifdef NONMATCHING
 // Draft (54/79 aligned: retail hoists the attribute constants out of the loop).
 // A creature touching the burning torch (f8A not 2 or 3) is burned every 12th frame.

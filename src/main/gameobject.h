@@ -936,12 +936,13 @@ public:
 class Torch : public GameObject {
 public:
     Light light;           // 0x4C
-    unsigned char f88;
+    signed char f88;
     unsigned char f89;
     unsigned char f8A;
     GameObject *clone();
     int msg_load(char *buf);
 #ifdef NONMATCHING
+    void msg_draw();
     void msg_collision(GameObject *other);
 #endif
 };
