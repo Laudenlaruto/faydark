@@ -735,6 +735,45 @@ AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1
         lightAdd(l);
     }
 }
+
+// Same as above with the emitter number (the "<n>" suffix of the tags) given.
+AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res), f4C(n), f50(0), hasLight(0), f58(0), f60(0)
+{
+    Light *l = &light;
+    pdefInit((char *)this + 0xAC);
+    lit = 0;
+    l->mode = 0;
+    l->castsFloorLight = 0;
+    f140 = 1;
+    flags |= 0x400F;
+    particleInit(res);
+    lightInit(res);
+    if (hasLight) {
+        float r = (float)f144;
+        Point3 p = at;
+        short cr = lightCol[0];
+        short cg = lightCol[2];
+        short cb = lightCol[4];
+        short ci = lightCol[6];
+        *(Point3 *)&l->x = p;
+        l->colR = cr;
+        l->colG = cg;
+        l->colB = cb;
+        l->f10 = ci;
+        l->worldCol[0] = cr;
+        l->worldCol[1] = cg;
+        l->worldCol[2] = cb;
+        l->worldCol[3] = ci;
+        l->radius = r;
+        l->worldRadius = r;
+        l->worldDirW = 0;
+        float inv = 1.0f / (r * r);
+        l->worldDirZ = inv;
+        l->intensity = inv;
+        l->mode = 0;
+        lightAdd(l);
+    }
+}
 #endif
 
 void AddParticle::particleOff() { particle = 0; }
