@@ -532,3 +532,94 @@ void Orc::addCommander()
     }
 }
 #endif
+
+#ifdef NONMATCHING
+#include "player.h"
+
+static inline void orcAttack(Orc *o, item::description *d, int skill, int type)
+{
+    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
+    float range = (float)base * 0.2f;
+    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
+    short *q = &d->attributes[0].v2;
+    short *t = &d->attributes[0].type;
+    int n = 0;
+    do {
+        short cur = *t;
+        if (cur == -1 || cur == type) {
+            *t = type;
+            *q = 0;
+            q[-2] = base;
+            q[-1] = spread;
+            break;
+        }
+        n++;
+        q += 4;
+        t += 4;
+    } while (n < 4);
+}
+
+// Draft (250/349 aligned, size 0x560 vs retail 0x580): retail keeps `this` in s1 and the power in s0 (ours swap them), holds
+// the zero for v2 in t0, and its attribute walk starts the &v2 pointer before the &type pointer.
+// Draft: the attack list is cleared, then the attack variant in fD0 (1..4) puts one attribute (type 0x18, 0x16, 0x15, 0x17) in
+// the first free or matching slot, its power taken from a skill and spread randomly by 20%.
+void Orc::initType(bool flag)
+{
+    glowType = 0;
+    flags64 &= ~(0xELL << 32);
+    int state = f45C;
+    if (state == 0 || state == 4) {
+        setParameters(1.1f, 0.8f, 1.1f, 0.8f, 0.8f, !flag);
+        flags64 |= 0x8000LL << 18;
+    } else if (state == 1) {
+        setParameters(2.0f, 2.0f, 1.3f, 2.0f, 2.0f, !flag);
+        flags64 |= 0x8000LL << 20;
+    } else if ((unsigned)(state - 2) < 2) {
+        if (state == 3) {
+            radius = 22.0f;
+            speedScale = 1.3f;
+            setParameters(2.6f, 1.2f, 1.3f, 1.2f, 1.4f, !flag);
+        } else {
+            setParameters(1.8f, 1.2f, 1.3f, 1.2f, 1.2f, !flag);
+        }
+        flags64 |= 0x8000LL << 20;
+    } else if (state == 5) {
+        setParameters(1.3f, 1.0f, 1.3f, 1.0f, 1.0f, !flag);
+        flags64 |= 0x8000LL << 19;
+        glowType = 6;
+    }
+    item::description *d = &attack;
+    for (int i = 3; i >= 0; i--)
+        d->attributes[i].type = -1;
+    switch ((int)fD0) {
+    case 1:
+        if (f45C != 4) {
+            orcAttack(this, d, 12, 0x18);
+            glowType = 1;
+        } else {
+            glowType = 3;
+        }
+        return;
+    case 2:
+        if (f45C != 4) {
+            orcAttack(this, d, 14, 0x16);
+            glowType = 3;
+        } else {
+            glowType = 2;
+        }
+        return;
+    case 3:
+        if (f45C != 4) {
+            orcAttack(this, d, 13, 0x15);
+            glowType = 2;
+        } else {
+            glowType = 2;
+        }
+        return;
+    case 4:
+        orcAttack(this, d, 26, 0x17);
+        glowType = 4;
+        return;
+    }
+}
+#endif
