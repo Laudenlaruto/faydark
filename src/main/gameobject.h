@@ -144,6 +144,9 @@ public:
     unsigned char f4D;
     Candle2(Point3 pos);
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class TestLocation : public GameObject {

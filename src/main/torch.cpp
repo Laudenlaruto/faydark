@@ -271,6 +271,46 @@ void Lamp::msg_run()
 }
 
 #ifdef NONMATCHING
+extern ParticleDef candle2Particle;
+
+// Draft (85/159 aligned, size differs): same shape as Candle::msg_run; retail hoists the 0.3 literal (D_00481988) but keeps
+// more pointers into the stack temporaries live, so its frame and callee-saved registers differ.
+// Throws a spark every frame (a random direction doubled, and flipped upwards); leaves the run list once its counter
+// passes 30.
+void Candle2::msg_run()
+{
+    float k = 0.29999998f;
+    Point3 v;
+    Point3 w;
+    for (int n = 0; n >= 0; n--) {
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        v.z = v.z * k + 3.5f;
+        do {
+            w.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            w.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+            w.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
+        } while (w.x * w.x + w.y * w.y + w.z * w.z > 1.0f);
+        w.z *= 2.0f;
+        w.x *= 2.0f;
+        w.y *= 2.0f;
+        if (w.z < 0.0f)
+            w.z = -w.z;
+        w.y = pos.y;
+        w.x = pos.x;
+        w.z = w.z + pos.z + 5.0f;
+        P_AddParticle(&candle2Particle, &w, &v, 0.0f);
+    }
+    if ((signed char)f4D > 30) {
+        objectRemoveFromRunList(this);
+        f4C = 0;
+    }
+    f4D++;
+}
+
 extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
 
 // Draft (87/196 aligned, size 0x318 vs retail 0x2dc): the structure is right, but retail hoists the sphere constants
