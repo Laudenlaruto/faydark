@@ -518,8 +518,7 @@ void Goblin::setState(int newState)
         break;
     case 1: {
         resetRouting();
-        Point3 d = getSmartRandomDestination(300);
-        wanderTarget = d;
+        wanderTarget = getSmartRandomDestination(300);
         moveSpeed = 60.0f;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, D_00481900, 3);
         animGlobalSync(&animation);
