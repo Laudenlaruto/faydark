@@ -372,3 +372,105 @@ void SnowballSpell::msg_run()
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap goblinResourceMap[];
+extern char D_00471ED0[], D_00471EE0[], D_00471EF0[], D_00471F00[], D_00471F10[], D_00471F20[];
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+void *memset(void *p, int c, unsigned n);
+
+// Near miss (394/408 identical, same size 0x66c; left: the scheduling of the c28/flags64/turnSpeed stores after the weapon
+// map loop and the delay slot of the first eRand call; `type = 3` in the kind test makes GCC test 3 then 2 as retail does):
+// the kind is picked at random (0 to 4, not 3) and then by name; each kind gets its armour flags (fF4 is chunkSet),
+// its shield (f3E0), and an optional variant in fD0. Then its weapon, its type, its animation and its event flags.
+Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
+    : Creature(at, h, goblinResourceMap, (float)(int)(eRand() % 14 + 4), tags), f3D8(0)
+{
+    if ((int)goblinWeaponResourceMap[0].anim != resourceFrame) {
+        int i = 1;
+        if (goblinWeaponResourceMap[1].id) {
+            do {
+                goblinWeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)goblinWeaponResourceMap[0].id,
+                                                                                (char *)goblinWeaponResourceMap[i].id);
+                i++;
+            } while (goblinWeaponResourceMap[i].id);
+        }
+        goblinWeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+    }
+    c28 = 0x28;
+    flags64 |= 0x40000LL;
+    moveSpeed = 60.0f;
+    turnSpeed = 1.2f;
+    radius = 18.0f;
+    createdFrame = frameNm;
+    active = 0;
+    state = 0;
+    *(int *)((char *)this + 0x3D0) = 0;
+    *(int *)((char *)this + 0x470) = 0;
+    *(int *)((char *)this + 0x474) = 0;
+    f3CC = (unsigned short)(eRand() % 5);
+    if (f3CC == 3)
+        f3CC = 0;
+    if (!strticmp(kind, D_00471ED0))
+        f3CC = 0;
+    else if (!strticmp(kind, D_00471EE0))
+        f3CC = 1;
+    else if (!strticmp(kind, D_00471EF0))
+        f3CC = 3;
+    else if (!strticmp(kind, D_00471F00))
+        f3CC = 2;
+    else if (!strticmp(kind, D_00471F10))
+        f3CC = 4;
+    else if (!strticmp(kind, D_00471F20))
+        f3CC = 5;
+    f3E0 = 0;
+    f3DC = 0;
+    *(int *)&fD0 = 0;
+    chunkSet = 0;
+    int type = f3CC;
+    unsigned r = eRand();
+    if (type == 0) {
+        if (r & 1)
+            chunkSet |= 1 << (eRand() % 3 + 5);
+        if (r & 2)
+            chunkSet |= 2;
+    } else if (type == 1) {
+        if (r & 1)
+            f3E0 = 4;
+        chunkSet |= type << (eRand() % 3 + 5);
+        chunkSet |= 2;
+        if (r & 2)
+            chunkSet |= 4;
+        if (r & 4)
+            chunkSet |= 8;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 1) + 1;
+    } else if (type == 3 || (type == 2 && (type = 3))) {
+        f3E0 = 4;
+        chunkSet |= (1 << ((eRand() & 1) + 8)) | 0x1F;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 3) + 1;
+    } else if (type == 4) {
+        chunkSet |= 0x4000;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = eRand() % 3 + 1;
+    } else if (type == 5) {
+        chunkSet |= 0x10002;
+    }
+    setWeapons();
+    initType(0);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 2, 0.6f, 2, 1.0f, 1, 0.0f, 0);
+    setAnimEventFlags(6, 0.6f, 1, 1.1f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x10, 1.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 1, 1.0f, 2, 0.0f, 0, 0.0f, 0);
+    memset(fxState, 0, 0x40);
+    finishConstruction();
+}
+#endif

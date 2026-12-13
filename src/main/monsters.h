@@ -477,13 +477,17 @@ class Goblin : public Creature {
 public:
     char pad3C0[0x3CC - 0x3C0];
     int f3CC;                   // 0x3CC: saved with the goblin
-    char pad3D0[0x3DC - 0x3D0];
+    char pad3D0[0x3D8 - 0x3D0];
+    int f3D8;
     int f3DC;                   // 0x3DC: saved with the goblin
     int f3E0;                   // 0x3E0: saved with the goblin
     int f3E4;                   // 0x3E4: cleared when it loads in state 10
     char fxState[0x428 - 0x3E8];    // 0x3E8: fxWeaponState of the weapon effect
     item::description attack;   // 0x428: the effects of its attacks
     char pad470[0x478 - 0x470];
+#ifdef NONMATCHING
+    Goblin(Point3 at, short h, char **tags, char *kind);
+#endif
     int msg_save(char *buf);    // first: the key function (goblin.cpp emits the vtable and __tf)
     void msg_draw();
     int msg_load(char *buf);
