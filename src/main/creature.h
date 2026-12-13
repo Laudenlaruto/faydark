@@ -432,6 +432,7 @@ public:
     void msg_trigger(int id);
     void msg_draw();
     void setState(int newState);
+    void superorcSlamEffect(Creature *other, int anim);
 };
 class MummyKing : public Creature {
 public:

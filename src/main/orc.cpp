@@ -458,3 +458,57 @@ void Orc::dropItem(int item)
     chunkSet = set;
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, set);
 }
+
+extern ParticleDef superorcSlamParticle asm("slamParticle_007D7AF0");    // static in the unit; its initialiser is not decompiled yet
+extern const float D_0048188C;
+
+#ifdef NONMATCHING
+// 141/222 aligned, 0x380 vs 0x378: the same shape as Creature::creatureSlamEffect and the same gap. Retail spills the
+// loop counter (sp+0xA0), holds &this->pos in s6 and &from in s7 (ours the other way round) and keeps `off` ({0,0,44})
+// in memory for the at.x/at.z adds. The glow stores and the LightEffect arguments agree.
+// The ground slam of a super orc: sparks fly from points on its model towards points on the victim's, then it flashes.
+void SuperOrc::superorcSlamEffect(Creature *other, int anim)
+{
+    int nSrc = modelGetNmShadowPoints((_modelHeader *)resources[anim].anim);
+    int nDst = modelGetNmShadowPoints(other->getModel());
+    int i = 99;
+    do {
+        Point3 dir, from, to;
+        float f0, f1;
+        i--;
+        modelGetShadowPos((_modelHeader *)resources[anim].anim, &animation, pos, heading, (int)eRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, (int)eRand() % nDst, &to, &f1, 0, 1.0f);
+        Point3 *pto = &to, *pdir = &dir;
+        pdir->x = pto->x - from.x;
+        dir.y = to.y - from.y;
+        dir.z = to.z - from.z;
+        float inv = 1.0f / sqrtf(pdir->x * pdir->x + dir.y * dir.y + dir.z * dir.z);
+        pdir->x *= inv;
+        dir.y *= inv;
+        dir.z *= inv;
+        pdir->x *= 30.0f;
+        dir.y *= 30.0f;
+        dir.z *= 30.0f;
+        P_AddParticle(&superorcSlamParticle, pto, pdir, 0.0f);
+    } while (i >= 0);
+    glow.a = 0x64;
+    glow.r = 0x6E;
+    glow.g = 0xB7;
+    glow.b = 0xFF;
+    glow.r2 = 0x6E;
+    glow.g2 = 0xB7;
+    glow.b2 = 0xFF;
+    glow.pad = 0x64;
+    void *mem = blockAlloc(sizeof(LightEffect));
+    if (mem) {
+        Point3 off;
+        off.x = 0.0f;
+        off.y = 0.0f;
+        off.z = 44.0f;
+        Point3 at = pos;
+        at.x += off.x;
+        at.z += off.z;
+        new (mem) LightEffect(at, 110.0f, 183.0f, 255.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, D_0048188C);
+    }
+}
+#endif
