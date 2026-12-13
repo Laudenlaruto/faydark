@@ -1209,3 +1209,133 @@ void AutoChest::msg_run()
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern char D_00470DF8[], D_00485530[], D_00470E08[], D_00470E18[], D_00470E28[], D_00470E38[], D_00470E48[], D_00485538[];
+extern char D_00470E58[], D_00485540[], D_00470E68[], D_00470E78[], D_00470E88[], D_00470E98[], D_00470EA8[], D_00470EB8[], D_00485548[];
+extern char D_00485480[], D_00485488[];
+extern "C" int sprintf(char *, const char *, ...);
+extern "C" char *strcat(char *, const char *);
+extern "C" int strcasecmp(const char *, const char *);
+void animRandomizeTime(AnimationState *a);
+int worldFindClosestDoor(_worldHeader *w, Point3 pos);
+void worldSetDoorCollision(_worldHeader *w, int door, int on);
+int worldGetDoorHeight(_worldHeader *w, int door);
+void objectAddToSlowRunList(GameObject *o);
+
+// Per-state animation table at 0x128: {animation, passable flag} pairs.
+struct PropState {
+    AnimationHeader *anim;
+    int passable;
+};
+#define STATES ((PropState *)((char *)this + 0x128))
+
+// NONMATCHING: 271/332 aligned, size 0x528 vs 0x530. Retail's frame is 176 (ours 160): the by-value Point3 for the door
+// lookup sits at 0x60 with another 16-byte slot at 0x50 that we do not reproduce, and the "States" loop and the "Passable"
+// loop schedule their pointer set-up differently.
+// The tags choose behaviour flags (f11C), the animation per state ("States" count, or one "<model>.anm"), the "Passable"
+// string of 0/1 flags, and whether it is a door (blocks a world door) or a switch.
+AutoProp::AutoProp(char *name, Point3 pos, short heading, char **res) : AutoObject(name, pos, heading, res)
+{
+    doorId = -1;
+    state = 0;
+    *(long long *)((char *)this + 0x180) = 0;
+    if (findTagInt(D_00470DF8, 0))
+        f11C |= 4;
+    if (findTagInt(D_00485530, 0))
+        f11C |= 8;
+    if (findTagInt(D_00470E08, 0)) {
+        flags |= 0x100000;
+        f11C |= 0x10;
+    }
+    if (findTagInt(D_00470E18, 0))
+        f11C |= 0x20;
+    if (findTagInt(D_00470E28, 0))
+        f11C |= 0x40;
+    if (findTagInt(D_00470E38, 0))
+        f11C |= 0x80;
+    if (findTagInt(D_00470E48, 0))
+        f11C |= 0x100;
+    char *mname = modelName;
+    char buf[32];
+    char buf2[32];
+    int n = findTagInt(D_00485538, 0);
+    if (n) {
+        f120 = n;
+        if (n >= 0) {
+            int i = 0;
+            do {
+                sprintf(buf, D_00470E58, mname, i);
+                STATES[i].anim = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf);
+                i++;
+            } while (f120 >= i);
+        }
+    } else {
+        sprintf(buf2, D_00485540, mname);
+        f128 = (AnimationHeader *)lumpFindResource(modelName + 0x21, buf2);
+    }
+    char *p = findTagString(D_00470E68, 0);
+    if (p) {
+        for (int i = 0; *p && i < 10; i++, p++)
+            STATES[i].passable |= (*p == '1');
+    }
+    if (findTagInt(D_00470E78, 0)) {
+        f11C |= 1;
+        findTagInt(D_00470E88, 0);
+        Point3 at = this->pos;
+        doorId = worldFindClosestDoor(world, at);
+        worldSetDoorCollision(world, doorId, 1);
+        *(float *)((char *)this + 0x190) = (float)worldGetDoorHeight(world, doorId);
+        if (f120 == 0) {
+            f120 = 2;
+            STATES[1].anim = f128;
+            STATES[1].passable = 1;
+            f128 = 0;
+        }
+        goto settle;
+    } else if (findTagInt(D_00470E98, 0)) {
+        f11C |= 2;
+        if (f120 == 0) {
+            f120 = 2;
+            STATES[1].anim = f128;
+            f128 = 0;
+        }
+    settle:
+        if (f128) {
+            animAdd(&anim, f128, 6);
+            animSetToEnd(&anim);
+        }
+    } else if (f128) {
+        animAdd(&anim, f128, 1);
+        animRandomizeTime(&anim);
+    }
+    strcpy((char *)this + 0xD8, mname);
+    strcat((char *)this + 0xD8, D_00485480);
+    strcpy((char *)this + 0xF8, mname);
+    strcat((char *)this + 0xF8, D_00485488);
+    *(long long *)((char *)this + 0xC8) = modelGetActiveChunks(model, *(int *)((char *)this + 0x180));
+    setPassableState(STATES[0].passable & 1);
+    if (findTagInt(D_00470EA8, 0))
+        setState(findTagInt(D_00470EA8, 0));
+    objectAddToSlowRunList(this);
+    if (!strcasecmp(mname, D_00470EB8)) {
+        if (f128) {
+            char *h = (char *)f128;
+            h[0x18] = 1;
+            *(float *)(h + 0x14) = 0.25f;
+            h = (char *)f128;
+            h[0x20] = 2;
+            *(float *)(h + 0x1C) = 1.0f;
+            h = (char *)f128;
+            h[0x28] = 1;
+            *(float *)(h + 0x24) = 1.85f;
+            h = (char *)f128;
+            h[0x30] = 2;
+            *(float *)(h + 0x2C) = 2.6f;
+        }
+    } else if (!strcasecmp(mname, D_00485548)) {
+        *((signed char *)this + 0x28) = -0x58;
+    }
+    f124 = 0;
+}
+#endif
