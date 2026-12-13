@@ -129,3 +129,15 @@ void SnowballSpell::msg_draw()
     _texture *tex = (_texture *)lumpFindResource(D_004857B8, D_00471FF8);
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
+
+void objectAddToRunList(GameObject *o);
+
+SnowballSpell::SnowballSpell(Point3 at, Point3 d, int l, GameObject *owner)
+    : Projectile(at, owner, 0)
+{
+    dir = d;
+    expireFrame = frameNm + 300;
+    life = l;
+    f6C = 0;
+    objectAddToRunList(this);
+}

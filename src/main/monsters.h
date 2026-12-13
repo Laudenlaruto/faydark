@@ -3,6 +3,7 @@
 #define MONSTERS_H
 
 #include "creature.h"
+#include "gameobject.h"
 #ifdef NONMATCHING
 #include "web.h"
 #endif
@@ -493,11 +494,15 @@ public:
     void msg_moveCollision(GameObject **others);
 };
 
-class SnowballSpell : public GameObject {
+class SnowballSpell : public Projectile {
 public:
-    char pad4C[0x54 - 0x4C];
-    short roll;                 // 0x54: the boulder's spin
-    char pad56[0x70 - 0x56];
+    short roll;                // 0x54: the boulder's spin
+    char pad56[0x58 - 0x56];
+    Point3 dir;                 // 0x58
+    int expireFrame;            // 0x64
+    int life;                   // 0x68
+    int f6C;                    // 0x6C
+    SnowballSpell(Point3 pos, Point3 dir, int life, GameObject *owner);
     void msg_draw();
 };
 
