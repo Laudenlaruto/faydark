@@ -109,6 +109,7 @@ public:
     char padF1[0xF4 - 0xF1];
     AnimationHeader *openAnim;  // 0xF4
     void msg_run();
+    void spawnItems();
     int msg_save(char *buf);
     int msg_load(char *buf);
     int msg_getPokeName(unsigned short *buf, int n);
