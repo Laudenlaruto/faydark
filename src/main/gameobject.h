@@ -948,6 +948,7 @@ public:
     Torch(Point3 pos, char **tags, int lit);
 #ifdef NONMATCHING
     void msg_collision(GameObject *other);
+    void msg_run();
 #endif
 };
 

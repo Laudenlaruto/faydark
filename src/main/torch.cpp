@@ -419,3 +419,105 @@ void Torch::msg_collision(GameObject *other)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern ParticleDef torchParticle asm("torchParticle_007D7BA0");
+extern ParticleDef heatParticle asm("heatParticle_007D7C40");
+extern ParticleDef fireSparkParticle;
+
+// Draft: the structure follows the m2c output (spark count and spread depend on the state in f8A; every 8th frame it also
+// throws a heat particle; random flicker of the light and a rare fire spark).
+// Draft (122/504 aligned, size 0x790 vs retail 0x7e8, frame 208 vs 272): retail keeps more stack temporaries and the
+// sphere constants hoisted into callee-saved float registers.
+void Torch::msg_run()
+{
+    int count;
+    switch (f8A) {
+    case 2: count = 3; break;
+    case 4: count = 4; break;
+    case 5: count = 3; break;
+    default: count = 1; break;
+    }
+    Point3 v;
+    Point3 w;
+    Point3 u;
+    Point3 c1;
+    Point3 t;
+    Point3 d;
+    Point3 c2;
+    Point3 s;
+    for (int n = count; n > 0; n--) {
+        randSphere(this, &v);
+        v.x *= 2.0f;
+        v.y *= 2.0f;
+        v.z = 2.0f * v.z + 4.8f;
+        randSphere(this, &w);
+        switch (f8A) {
+        case 2:
+        case 5:
+            w.x *= 10.0f; w.y *= 10.0f; w.z += 5.0f;
+            break;
+        case 3:
+            w.x *= 5.0f; w.y *= 5.0f; w.z += 10.0f;
+            break;
+        case 4:
+            w.x *= 15.0f; w.y *= 15.0f; w.z += 10.0f;
+            break;
+        case 1:
+            w.x *= 10.0f; w.y *= 10.0f;
+            break;
+        default:
+            w.x *= 4.0f; w.y *= 4.0f; w.z *= 4.0f;
+            break;
+        }
+        if (w.z < 0.0f)
+            w.z = -w.z;
+        w.x += pos.x;
+        w.y += pos.y;
+        w.z = w.z + pos.z - 12.0f;
+        if (f8A == 3)
+            P_AddParticle(&torchParticle, &w, &v, 0.25f);
+        else
+            P_AddParticle(&torchParticle, &w, &v, 0.0f);
+        if (!(frameNm & 7) && (unsigned)(f8A - 4) >= 2) {
+            v.z += (float)(int)eRand() * (1.0f / 65536.0f) * 20.0f;
+            randSphere(this, &t);
+            c1 = t;
+            u.x = c1.x * 10.0f;
+            u.y = c1.y * 10.0f;
+            u.z = c1.z * 10.0f;
+            w = u;
+            if (w.z < 0.0f)
+                w.z = -w.z;
+            w.x += pos.x;
+            w.y += pos.y;
+            w.z += pos.z;
+            P_AddParticle(&heatParticle, &w, &v, 0.0f);
+        }
+    }
+    float nz = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+    float r = (float)((int)(nz * 22.0f) + 0xA0);
+    Light *l = &light;
+    l->radius = r;
+    l->worldRadius = r;
+    float inv = 1.0f / (r * r);
+    l->worldDirZ = inv;
+    l->intensity = inv;
+    l->x = pos.x + ef1Noise(frameNm * 2 + (int)this * 0x19660D) * 8.0f;
+    l->y = pos.y + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x19660D) * 8.0f;
+    l->z = pos.z + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x32CC1A) * 8.0f;
+    if (f8A != 0 && f8A != 4 && eRand() < 0x31A) {
+        randSphere(this, &s);
+        c2 = s;
+        d.x = c2.x * 30.36f;
+        d.y = c2.y * 30.36f;
+        d.z = c2.z * 30.36f + 12.65f;
+        P_AddParticle(&fireSparkParticle, &pos, &d, 0.0f);
+    }
+    if ((signed char)f89 > 30) {
+        objectRemoveFromRunList(this);
+        f88 = 0;
+    }
+    f89++;
+}
+#endif
