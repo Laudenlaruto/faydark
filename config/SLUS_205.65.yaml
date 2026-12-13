@@ -2675,9 +2675,8 @@ segments:
       - [0x451DC8, asm, srs/VIPointSprite]  # 10 funcs
       - [0x452410, asm, srs/VIWndPatcher]  # 12 funcs
       - [0x453520, asm, srs/message_list_contains_type_seqnum]  # 2 funcs
-      - [0x453628, asm, srs/VIQuatD]  # 1 funcs
-      - [0x4538D0, cpp, decomp/viquatd_1572]  # decompiled, see config/decompiled.txt
-      - [0x453B10, asm, srs/VIQuatD_2]  # 1 funcs
+      - [0x453628, cpp, decomp/viquatd_1572]  # decompiled, see config/decompiled.txt
+      - [0x453B10, asm, srs/VIQuatD]  # 1 funcs
       - [0x453C50, cpp, decomp/viquatd_1573]  # decompiled, see config/decompiled.txt
       - [0x454778, asm, srs/message_destroy_buffer]  # 25 funcs
       - [0x454CB0, asm, srs/VIMaterial]  # 31 funcs

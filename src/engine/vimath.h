@@ -354,6 +354,7 @@ class VIQuatD {
 public:
     double x, y, z, w;
     VIQuatD() : x(0.0), y(0.0), z(0.0), w(0.0) {}
+    VIQuatD(double qx, double qy, double qz, double qw) : x(qx), y(qy), z(qz), w(qw) {}
     void Conjugate(const VIQuatD &q);
     void Mul(const VIQuatD &a, const VIQuatD &b);
     VIQuatD operator*(const VIQuatD &q) const;

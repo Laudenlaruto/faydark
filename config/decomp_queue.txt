@@ -59,7 +59,7 @@ partial srs/VIBRect                               13    1836
 partial srs/VILList                                20    1180
 done  srs/VIFrustum                              9    1400
 partial srs/VIQuat                              13    2428
-wip     srs/VIMatrix33                       24    3536
+partial srs/VIMatrix33                    24    3536
 partial srs/VIMatrix44                             34    7216
 partial srs/VICollRay                             9    1856
 # srs/VIMatrix44_2 (13 functions): VU0 macro code (lqc2/vmula/sqc2), assembly in the original; not decompilable without inline asm

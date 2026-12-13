@@ -155,21 +155,17 @@ void VIQuatD::Slerp(const VIQuatD &a, const VIQuatD &b, double t)
     w = a.w * k0 + b.w * k1;
 }
 
-#ifdef NONMATCHING
 // The Hamilton product this * q, the same arithmetic as Mul.
 NOMOVE
 VIQuatD VIQuatD::operator*(const VIQuatD &q) const
 {
-    VIQuatD r;
-    r.x = q.y * z - q.z * y + q.w * x + q.x * w;
-    r.y = q.z * x - q.x * z + q.w * y + q.y * w;
-    r.z = q.x * y - q.y * x + q.w * z + q.z * w;
-    r.w = q.w * w - q.x * x - q.y * y - q.z * z;
-    return r;
+    return VIQuatD(q.y * z - q.z * y + q.w * x + q.x * w,
+                   q.z * x - q.x * z + q.w * y + q.y * w,
+                   q.x * y - q.y * x + q.w * z + q.z * w,
+                   q.w * w - q.x * x - q.y * y - q.z * z);
 }
-// GNU named return value (`return r` in the signature) gives 0x244 vs 0x2a8: it stores each component as computed, retail keeps
-// them in registers and stores at the end.
 
+#ifdef NONMATCHING
 // Draft of the unit rotation (conj(q) * (v, 0) * q). NONMATCHING 59/79 aligned, same size: retail zero-initialises all four
 // temporaries (the VIQuatD() constructor) and keeps the dead zero stores of p, which GCC removes here; retail's operator* has
 // no zero stores, so the constructor may not be the real source of them.
