@@ -1339,3 +1339,86 @@ AutoProp::AutoProp(char *name, Point3 pos, short heading, char **res) : AutoObje
     f124 = 0;
 }
 #endif
+
+#ifdef NONMATCHING
+extern char D_00470CD8[], D_00485478[], D_00485490[], D_00485498[], D_004854A0[], D_00470CE8[], D_00470CF8[], D_00470D08[], D_00470D28[];
+extern "C" float sqrtf(float);
+
+// NONMATCHING draft. Name copied lower-cased up to the first '-', ';' or ','; "LumpName" (or that name) + ".lmp" is the lump,
+// "<name>.vif" / "<name>.tex" the model and texture in it; radius/radius2/height tags and the model's bounding box give the
+// collision (0x1C, 0x20) and draw (0x28, 0x29) extents.
+// 166/429 identical, 313/429 aligned, size 0x668 vs 0x6c4 (name loop allocation and bounding-box scheduling differ).
+AutoObject::AutoObject(char *name, Point3 pos, short heading, char **res) : GameObject(pos, 0, res)
+{
+    char *dst = modelName;
+    *(short *)((char *)this + 0x38) = heading;
+    while (*name && *name != '-' && *name != ';' && *name != ',') {
+        char c = *name++;
+        *dst++ = isupper(c) ? c + 0x20 : c;
+    }
+    *dst = 0;
+    char *lump = modelName + 0x21;
+    if (findTagString(D_00470CD8, 0))
+        strcpy(lump, findTagString(D_00470CD8, 0));
+    else
+        strcpy(lump, modelName);
+    strcat(lump, D_00485478);
+    char file[32];
+    strcpy(file, modelName);
+    strcat(file, D_00485480);
+    model = (_modelHeader *)lumpFindResource(lump, file);
+    strcpy(file, modelName);
+    strcat(file, D_00485488);
+    *(void **)((char *)this + 0x94) = lumpFindResource(lump, file);
+#define radius ((float *)((char *)this + 0x1C))
+#define height ((float *)((char *)this + 0x20))
+    *radius = 12.0f;
+    *height = 60.0f;
+    if (findTagString(D_00485490, 0)) {
+        *radius = (float)findTagInt(D_00485490, 0);
+        if (*radius == 0.0f)
+            flags |= 1;
+    }
+    if (findTagString(D_00485498, 0)) {
+        *radius = (float)findTagInt(D_00485498, 0);
+        if (*radius == 0.0f)
+            flags |= 1;
+    }
+    if (findTagInt(D_004854A0, 0))
+        *height = (float)findTagInt(D_004854A0, 0);
+    *(unsigned char *)((char *)this + 0x28) = (unsigned char)*radius;
+    *(unsigned char *)((char *)this + 0x29) = (unsigned char)*height;
+    if (model) {
+        int x0, y0, z0, x1, y1, z1;
+        modelGetBoundingBox(model, -1, &x0, &y0, &z0, &x1, &y1, &z1);
+        Point3 a((float)x0, (float)y0, (float)z0);
+        Point3 b((float)x1, (float)y1, (float)z1);
+        unsigned char r = (unsigned char)(sqrtf((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) * 0.5f);
+        *(unsigned char *)((char *)this + 0x28) = r;
+        if ((float)r < *radius)
+            *(unsigned char *)((char *)this + 0x28) = (unsigned char)*radius;
+        Point3 c((float)x0, (float)y0, (float)z0);
+        Point3 d((float)x0, (float)y0, (float)z1);
+        unsigned char h = (unsigned char)(sqrtf((c.x - d.x) * (c.x - d.x) + (c.y - d.y) * (c.y - d.y) + (c.z - d.z) * (c.z - d.z)) * 0.5f);
+        *(unsigned char *)((char *)this + 0x29) = h;
+        if ((float)h < *radius)
+            *(unsigned char *)((char *)this + 0x29) = (unsigned char)*radius;
+    }
+    if (findTagString(D_00470CE8, 0)) {
+        int v = findTagInt(D_00470CE8, 0);
+        *(unsigned char *)((char *)this + 0x28) = v > 255 ? 255 : v;
+    }
+    if (findTagString(D_00470CF8, 0)) {
+        int v = findTagInt(D_00470CF8, 0);
+        *(unsigned char *)((char *)this + 0x29) = v > 255 ? 255 : v;
+    }
+    animInitState(&anim);
+    if (!cutMode && findTagString(D_00470D08, 0))
+        scriptStart(findTagString(D_00470D08, 0));
+    *(unsigned char *)((char *)this + 0x6C) = findTagString(D_00470D18, 0) != 0;
+    if (findTagInt(D_00470D28, 0))
+        *(int *)((char *)this + 0xD0) |= 2;
+}
+#undef radius
+#undef height
+#endif
