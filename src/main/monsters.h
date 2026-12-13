@@ -522,6 +522,8 @@ class Mummy : public Creature {
 public:
     int type;                   // 0x3C0: 0-5, which kind of mummy
     int weapon;                 // 0x3C4: the weapon set from the type
+    char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
+    item::description attack;   // 0x408: the effects of its attacks
     Mummy(Point3, short, char **, char *);
     void setWeapon();
     void dropWeapon();
@@ -531,6 +533,7 @@ public:
     void initType(bool);
     void initMiniboss();
     const char *getMinibossName();
+    void msg_draw();
 };
 
 // Unit main/MummyKing: a whirl of sand that spawns a mummy once.

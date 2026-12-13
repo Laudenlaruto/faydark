@@ -1,11 +1,8 @@
 // Unit main/Mummy.
 #include "monsters.h"
 #include "gameobject.h"
+#include "fx.h"
 
-#ifdef NONMATCHING
-// Matches (75/76 -> all) once Mummy (monsters.h) declares `char fxState[0x408 - 0x3C8]; item::description attack;
-// void msg_draw();` after `weapon`, and this file includes "fx.h"; but that declaration changes the data the build emits
-// (the image comes out 3880 bytes short before atanhi), so it is not listed.
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
 void modelSetRelightAttachment(Point3 at);
@@ -26,7 +23,6 @@ void Mummy::msg_draw()
         modelResetOptionalParams();
     }
 }
-#endif
 
 // Saves its type, its weapon and the field at 0xD0 after the creature's part.
 int Mummy::msg_save(char *buf)

@@ -85,17 +85,12 @@ int Soul::demonNear()
 
 _drawRecord *modelGetAttachmentMatrix(_modelHeader *m, AnimationState *a, int index, Matrix34 *out, float scale);
 void matRot(Matrix34 *m, int axis, short angle);
-#ifdef NONMATCHING
-// FAKEMATCH: Minion::getSoulAttachMatrix(Matrix34 *) is declared as a plain function with an asm label, because a
-// Minion member in creature.h shifts the data layout (launchPeers moves by 0x40) and breaks the link check.
-void getSoulAttachMatrix(Minion *m, Matrix34 *out) asm("getSoulAttachMatrix__6MinionP8Matrix34");
-
 // Carried by a minion it is drawn on the minion's attachment point; in state 0x11 it is drawn turned over.
 void Soul::msg_draw()
 {
     if (owner) {
         Matrix34 m1, m2;
-        getSoulAttachMatrix(owner->minion, &m1);
+        owner->minion->getSoulAttachMatrix(&m1);
         modelGetAttachmentMatrix((_modelHeader *)resources[3].anim, &animation, 0, &m2, 1.0f);
         matInvert(&m2, &m2);
         matMul(&m1, &m2, &m1);
@@ -123,7 +118,6 @@ void Soul::msg_draw()
         draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     }
 }
-#endif
 
 extern ParticleDef soulParticle;
 
@@ -270,7 +264,7 @@ void Soul::setState(int newState)
             modelGetShadowPos(getModel(), &animation, origin, -0x4000, i, &p, &f, 0, speedScale);
             if (owner) {
                 Matrix34 m1, m2;
-                getSoulAttachMatrix(owner->minion, &m1);
+                owner->minion->getSoulAttachMatrix(&m1);
                 modelGetAttachmentMatrix((_modelHeader *)resources[3].anim, &animation, 0, &m2, 1.0f);
                 matInvert(&m2, &m2);
                 matMul(&m1, &m2, &m1);

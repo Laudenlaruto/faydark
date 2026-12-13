@@ -407,6 +407,7 @@ public:
                      float push);
 #endif
 };
+struct Matrix34;
 class Minion : public Creature {
 public:
     char pad3C0[0x3C4 - 0x3C0];
@@ -414,6 +415,7 @@ public:
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
+    void getSoulAttachMatrix(Matrix34 *out);    // the matrix of the attachment point that carries its soul
 };
 class SuperOrc : public Creature {
 public:

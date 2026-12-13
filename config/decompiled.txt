@@ -131,7 +131,7 @@ checkIfSpellIsRunning__8CreatureRC9type_info  src/main/creature.cpp
 terminateSpell__8CreatureRC9type_info         src/main/creature.cpp
 objectActivationCheck__8Creaturei             src/main/creature.cpp
 msg_poke__8Creaturei                          src/main/creaturepoke.cpp
-msg_getPokeName__8CreaturePUsi                src/main/creature.cpp
+msg_getPokeName__8CreaturePUsi                src/main/creaturepokename.cpp
 numInRegion__8creatureG6Point3f               src/main/creature.cpp
 pointInZone__8CreatureG6Point3ffss            src/main/creature.cpp
 objectInZone__8CreatureP10GameObjectfs        src/main/creature.cpp
@@ -4962,3 +4962,5 @@ msg_draw__5Torch                             src/main/torch.cpp
 __6CandleG6Point3i                           src/main/torch.cpp
 __6SparksG6Point3T1P8CreatureP10_vagHeaderT4iiii src/main/container.cpp
 setState__8SuperOrci                         src/main/orc.cpp
+msg_draw__4Soul                              src/main/soul.cpp
+msg_draw__5Mummy                             src/main/mummy.cpp
