@@ -4966,3 +4966,4 @@ msg_draw__4Soul                              src/main/soul.cpp
 msg_draw__5Mummy                             src/main/mummy.cpp
 _$_5Mummy                                    src/main/mummy.cpp
 __tf5Mummy                                   src/main/mummy.cpp
+dropItem__3Orci                              src/main/orc.cpp

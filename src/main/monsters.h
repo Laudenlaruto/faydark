@@ -462,6 +462,7 @@ public:
     int joinCommander();
     void deleteCommander();
     void setWeapon();
+    void dropItem(int which);
     void leaveCommander();
     static ListHead m_commanderList[20];
     void initMiniboss();

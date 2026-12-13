@@ -347,3 +347,114 @@ void SuperOrc::setState(int newState)
     state = newState;
 }
 #undef RES
+
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+
+// The chunk of the model that the lost part (drawFlags) leaves behind.
+static inline GutChunk *makeChunk(Creature *s, long drawFlags)
+{
+    GutChunk *chunk = (GutChunk *)blockAlloc(0x268);
+    if (chunk)
+        new (chunk) GutChunk(s->pos, s->heading, (_modelHeader *)s->resources[1].anim, &s->animation, (char *)s->resources[0].id,
+                             (char *)s->resources[1].id, (char *)s->resources[2].id, drawFlags, 7, 0, 1.0f);
+    return chunk;
+}
+
+// Item 1 to 5 (the body parts, marked lost in chunkSet) fall off as a gut chunk; 6 (its weapon) and 7 (its shield) as a physical prop.
+void Orc::dropItem(int item)
+{
+    long drawFlags = 0;
+    int which = 0;
+    int flags = 0;
+    int hand = -1;
+    int old = chunkSet;
+    int set = old;
+    if (item == 1) {
+        set |= 0x10000000;
+        drawFlags = 0x20406;
+        if (old & 1)
+            drawFlags = 0x60406;
+        if (old & 2) {
+            drawFlags ^= 2;
+            drawFlags |= 0x80000;
+        }
+        if (old & 4) {
+            drawFlags ^= 6;
+            drawFlags |= 0x300000;
+        }
+        if (old & 8) {
+            drawFlags ^= 6;
+            drawFlags |= 0xC00000;
+        }
+        if (old & 0x10) {
+            drawFlags ^= 6;
+            drawFlags |= 0x3000000;
+        }
+        if (old & 0x20) {
+            drawFlags ^= 6;
+            drawFlags |= 0xC000000;
+        }
+        if (old & 0x40) {
+            drawFlags ^= 6;
+            drawFlags |= 0x30000000;
+        }
+        if (old & 0x100)
+            drawFlags |= 0x8000L << 16;
+        if (old & 0x200)
+            drawFlags |= 0x8000L << 17;
+        if (old & 0x400)
+            drawFlags |= 0x8000L << 18;
+        hand = 8;
+        if (old & 0x800)
+            drawFlags |= 0x8000L << 19;
+    } else if (item == 2) {
+        drawFlags = 0x800;
+        set |= 0x8000000;
+        hand = 6;
+    } else if (item == 3) {
+        drawFlags = 0x10;
+        set |= 0x4000000;
+        hand = 7;
+    } else if (item == 4) {
+        drawFlags = 0x1000;
+        set |= 0x2000000;
+        hand = 4;
+    } else if (item == 5) {
+        drawFlags = 0x200;
+        set |= 0x1000000;
+        hand = 5;
+    } else if (item == 6) {
+        which = f3CC;
+        hand = 0;
+        f3CC = 0;
+        if (which == 2) {
+            flags = 0x2000;
+            hand = 1;
+        } else
+            flags = 0x4000;
+        flags |= 0x100;
+    } else if (item == 7) {
+        which = f458;
+        flags = 0x4000;
+        f458 = 0;
+        hand = 3;
+    }
+    Point3 held = pos;
+    if (hand != -1) {
+        Point3 dir;
+        modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading - 0x4001, &animation, hand, &held, &dir, 1.0f);
+    }
+    if ((unsigned)(item - 1) < 5) {
+        GutChunk *chunk = makeChunk(this, drawFlags);
+        if (chunk)
+            chunk->body.vel.z += 2.0f;
+    } else if (which) {
+        flags |= 1;
+        PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+        if (prop)
+            new (prop) PhProp(held, (char *)gear[0].id, (char *)gear[which].id, (char *)gear[which + 17].id, 1, flags, 0, 1.0f);
+    }
+    chunkSet = set;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, set);
+}
