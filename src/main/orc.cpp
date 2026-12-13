@@ -792,16 +792,15 @@ void SuperOrc::msg_run()
     newDamageHandler((_modelHeader *)resources[1].anim);
     if (everyFrame((_modelHeader *)resources[1].anim))
         return;
-    if (!objectActivationCheck(600))
-        return;
+    objectActivationCheck(600);
+    Point3 none, none13, none13b;
     int ev = 0;
     if (state != 13) {
         ev = creatureAdvanceAnimation(1.0f);
         slideBack(0.4f);
-        Point3 none;
         none.x = 0.0f;
-        none.y = 0.0f;
         none.z = 0.0f;
+        none.y = 0.0f;
         move2(none);
     }
     vfn19b();
@@ -911,11 +910,10 @@ void SuperOrc::msg_run()
                 }
             }
             slideBack(0.4f);
-            Point3 none;
-            none.x = 0.0f;
-            none.y = 0.0f;
-            none.z = 0.0f;
-            move2(none);
+            none13.x = 0.0f;
+            none13.z = 0.0f;
+            none13.y = 0.0f;
+            move2(none13);
             if ((ev & 1) && d2 > 50.0f) {
                 short a = statA;
                 short b = statB;
@@ -929,11 +927,10 @@ void SuperOrc::msg_run()
         } else {
             creatureAdvanceAnimation(1.0f);
             slideBack(0.4f);
-            Point3 none;
-            none.x = 0.0f;
-            none.y = 0.0f;
-            none.z = 0.0f;
-            move2(none);
+            none13b.x = 0.0f;
+            none13b.z = 0.0f;
+            none13b.y = 0.0f;
+            move2(none13b);
         }
         if (!(animation.status & 8) && f3C4 && eRand() % 100 < 0x1E)
             setState(15);
