@@ -3116,4 +3116,5 @@ Newest first. One entry per working session / scheduled run.
 - Matched `SnowballSpell::SnowballSpell` (now a Projectile; `expireFrame = frameNm + 300` before `life` fixes the load hoist). `SuperOrc::SuperOrc` draft 146/163.
 - Identical under match.py but not buildable: `SuperOrc::setState`, `Goblin::dropItem`, `Candle::Candle`. Linking or even compiling them shifts the data layout (atanhi lands 0x...f28 early, bitoff 3880 bytes short; gp-relative offsets in Cyclops/Skeleton differ). All three use float literals that retail keeps as separate sdata entries; the cause is not tracked down. They stay guarded or unlisted.
 - Drafts: `SnowballSpell::msg_collision` 97/108 (owner/charmTimer branch order; retail caches the flags in a1), `Torch::msg_collision` 54/79 (retail hoists the attribute constants out of the loop).
+- `Torch::msg_draw` is also identical but guarded (same layout shift; it needs `f88` as signed char). `Lantern::Lantern` draft 58/86 (retail loads 240.0 via lui into f2 and the sdata constant into f1).
 - Not attempted yet: Goblin `initType`, `msg_run`, ctor; Torch msg_run and the rest.
