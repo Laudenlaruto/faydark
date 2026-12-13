@@ -317,28 +317,21 @@ void Candle2::msg_run()
 
 extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
 
-// Draft (87/196 aligned, size 0x318 vs retail 0x2dc): the structure is right, but retail hoists the sphere constants
-// differently and the spark loop counter lives in a different register.
+// Draft (118/196 aligned, size 0x318 vs retail 0x2fc, frame equal): the structure is right (randSphere helper), but retail
+// hoists the sphere constants differently and the spark loop counter lives in a different register.
 // Throws a spark every frame; every fifth frame the light radius flickers (bigger when f90 is 1). Leaves the run list
 // once its counter passes 30.
 void Candle::msg_run()
 {
+    float k = 0.29999998f;
     Point3 v;
     Point3 w;
     for (int n = 0; n >= 0; n--) {
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        randSphere(this, &v);
         v.x = 0.0f;
         v.y = 0.0f;
-        v.z = v.z * 0.29999998f + 3.5f;
-        do {
-            w.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            w.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            w.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (w.x * w.x + w.y * w.y + w.z * w.z > 1.0f);
+        v.z = v.z * k + 3.5f;
+        randSphere(this, &w);
         if (w.z < 0.0f)
             w.z = -w.z;
         w.x = pos.x;
