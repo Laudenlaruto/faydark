@@ -467,6 +467,7 @@ public:
     static ListHead m_commanderList[20];
 #ifdef NONMATCHING
     void addCommander();
+    Orc(Point3 at, short h, char **tags, char *kind, char variant);
 #endif
     void initMiniboss();
     const char *getMinibossName();
