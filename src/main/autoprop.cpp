@@ -900,3 +900,58 @@ void AutoPropLP::msg_draw()
     }
     AutoObject::msg_draw();
 }
+
+// Draft: tag lookup inlined three times (key lowered in place, as objectFindTagInt does).
+#ifdef NONMATCHING
+extern "C" int strncmp(const char *, const char *, unsigned);
+extern "C" int atoi(const char *);
+extern const char _ctype_[];
+#define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+int hasLightOrParticleNumber(char **tags, int n);
+
+// Draft, 133/188 aligned, size 0x2dc vs 0x2f0: retail inlines the tag lookup (lower-casing the literal key in place, strncmp
+// length folded to the constant) three times; a macro that takes the literal folds strlen like retail (an inline function
+// does not). Retail zeroes the index before the tags test and keeps the tags pointer in s1; moving `idx_` up made it worse.
+#define TAG_INT(tags, KEY, index, result) \
+    do { \
+        result = 0; \
+        if (tags) { \
+            for (char *p_ = (KEY); *p_; p_++) { \
+                int c_ = *p_; \
+                int d_ = c_; \
+                if (isupper(c_)) \
+                    d_ = c_ + 32; \
+                *p_ = d_; \
+            } \
+            int len_ = strlen(KEY); \
+            int idx_ = (index); \
+            for (int i_ = 0; (tags)[i_]; i_++) { \
+                if (strncmp((tags)[i_], KEY, len_) == 0) { \
+                    char *v_ = (tags)[i_] + len_; \
+                    if (*v_ == 61 && idx_-- == 0) { \
+                        result = atoi(v_ + 1); \
+                        break; \
+                    } \
+                } \
+            } \
+        } \
+    } while (0)
+
+int hasLightOrParticle(char **tags)
+{
+    int r;
+    TAG_INT(tags, "ParticleEmitter", 0, r);
+    if (r)
+        return 1;
+    TAG_INT(tags, "DynamicLight", 0, r);
+    if (r)
+        return 1;
+    TAG_INT(tags, "Halo", 0, r);
+    if (r)
+        return 1;
+    for (int i = 0; i < 4; i++)
+        if (hasLightOrParticleNumber(tags, i))
+            return 1;
+    return 0;
+}
+#endif
