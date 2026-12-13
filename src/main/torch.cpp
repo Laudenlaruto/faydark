@@ -273,8 +273,18 @@ void Lamp::msg_run()
 #ifdef NONMATCHING
 extern ParticleDef candle2Particle;
 
-// Draft (85/159 aligned, size differs): same shape as Candle::msg_run; retail hoists the 0.3 literal (D_00481988) but keeps
-// more pointers into the stack temporaries live, so its frame and callee-saved registers differ.
+// Random point in the unit sphere, by rejection.
+static inline void randSphere(GameObject *o, Point3 *p)
+{
+    do {
+        p->x = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+        p->y = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+        p->z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+
+// Draft (133/159 aligned, size 0x27c vs retail 0x270): same shape as Candle::msg_run, using the randSphere helper; retail
+// hoists the float constants and keeps a pointer into the stack temporaries live, so the prologue differs.
 // Throws a spark every frame (a random direction doubled, and flipped upwards); leaves the run list once its counter
 // passes 30.
 void Candle2::msg_run()
@@ -283,17 +293,11 @@ void Candle2::msg_run()
     Point3 v;
     Point3 w;
     for (int n = 0; n >= 0; n--) {
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        randSphere(this, &v);
+        v.x = 0.0f;
+        v.y = 0.0f;
         v.z = v.z * k + 3.5f;
-        do {
-            w.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            w.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            w.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (w.x * w.x + w.y * w.y + w.z * w.z > 1.0f);
+        randSphere(this, &w);
         w.z *= 2.0f;
         w.x *= 2.0f;
         w.y *= 2.0f;
