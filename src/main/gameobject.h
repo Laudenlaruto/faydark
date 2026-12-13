@@ -1093,6 +1093,9 @@ public:
     unsigned char f8D;
     int f90;
     GameObject *clone();
+#ifdef NONMATCHING
+    Candle(Point3 pos, int kind);
+#endif
 };
 
 struct ShockChainLink {
