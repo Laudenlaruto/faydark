@@ -167,10 +167,10 @@ Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
     Point3 p = pos;
     *(Point3 *)&light.x = p;
     l->worldRadius = 240.0f;
-    l->worldDirZ = D_0048198C;
+    l->worldDirZ = 0.00001736111f;
     l->worldDirW = 1.0f;
     l->radius = 240.0f;
-    l->intensity = D_0048198C;
+    l->intensity = 0.00001736111f;
     l->colR = 200;
     l->colG = 150;
     l->colB = 50;
