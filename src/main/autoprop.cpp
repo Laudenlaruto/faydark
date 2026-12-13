@@ -909,11 +909,13 @@ extern const char _ctype_[];
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
 int hasLightOrParticleNumber(char **tags, int n);
 
-// Draft, 133/188 aligned, size 0x2dc vs 0x2f0: retail inlines the tag lookup (lower-casing the literal key in place, strncmp
+// Draft (hasLightOrParticle 108/188 aligned, size 0x2d4 vs 0x2f0; ...Number 134/207, same size 0x33c): retail inlines the tag lookup (lower-casing the literal key in place, strncmp
 // length folded to the constant) three times; a macro that takes the literal folds strlen like retail (an inline function
-// does not). Retail zeroes the index before the tags test and keeps the tags pointer in s1; moving `idx_` up made it worse.
+// does not). Retail zeroes the index before the tags test: declaring `idx_` before `result = 0` helps ...Number (77 identical vs 52)
+// but costs hasLightOrParticle alignment (133 -> 108); retail also puts the atoi call ahead of the lookup loop.
 #define TAG_INT(tags, KEY, index, result) \
     do { \
+        int idx_ = (index); \
         result = 0; \
         if (tags) { \
             for (char *p_ = (KEY); *p_; p_++) { \
@@ -924,7 +926,6 @@ int hasLightOrParticleNumber(char **tags, int n);
                 *p_ = d_; \
             } \
             int len_ = strlen(KEY); \
-            int idx_ = (index); \
             for (int i_ = 0; (tags)[i_]; i_++) { \
                 if (strncmp((tags)[i_], KEY, len_) == 0) { \
                     char *v_ = (tags)[i_] + len_; \
@@ -953,5 +954,25 @@ int hasLightOrParticle(char **tags)
         if (hasLightOrParticleNumber(tags, i))
             return 1;
     return 0;
+}
+
+// Draft: the key is built with sprintf into a local buffer, so strlen is a real call here.
+extern "C" int sprintf(char *, const char *, ...);
+int hasLightOrParticleNumber(char **tags, int n)
+{
+    char buf[32];
+    char *key = buf;
+    int r;
+    sprintf(buf, "ParticleEmitter%d", n);
+    TAG_INT(tags, key, 0, r);
+    if (r)
+        return r;
+    sprintf(buf, "DynamicLight%d", n);
+    TAG_INT(tags, key, 0, r);
+    if (r)
+        return r;
+    sprintf(buf, "Halo%d", n);
+    TAG_INT(tags, key, 0, r);
+    return r != 0;
 }
 #endif
