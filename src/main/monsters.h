@@ -13,6 +13,9 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int toState);
+#ifdef NONMATCHING
+    Mermaid(Point3 pos, short h, char **tags);
+#endif
 };
 
 class Nightmare : public Creature {
@@ -238,6 +241,9 @@ public:
     void setState(int newState);
     void msg_run();
     void msg_draw();
+#ifdef NONMATCHING
+    Gnome(Point3 pos, short h, char **tags, char *name);
+#endif
 };
 
 class GnomeNavigator : public Creature {
@@ -245,6 +251,9 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int newState);
+#ifdef NONMATCHING
+    GnomeNavigator(Point3 pos, short h, char **tags);
+#endif
 };
 
 class LavaMonster : public Creature {
@@ -287,6 +296,10 @@ public:
     void initType(bool flag);
     void msg_hurt(float damage, GameObject *from, int kind);
     GameObject *clone();
+#ifdef NONMATCHING
+    int bIsCircular(Skeleton *a, Skeleton *b);
+    void findLeader();
+#endif
 };
 
 class Skelight : public Creature {
@@ -354,6 +367,9 @@ public:
     const char *getMinibossName();
     void setState(int newState);
     void msg_run();
+#ifdef NONMATCHING
+    SeaMonster(Point3 pos, short h, char **tags);
+#endif
 };
 
 class WoodElfSoldier : public Creature {

@@ -585,7 +585,7 @@ void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int 
     unsigned *gifTag = p->gif;
     char *q = (char *)p->cur;
     *(unsigned long long *)gifTag |= ((((q - (char *)gifTag) >> 3) - 2) >> 1);
-    int part = m->pad13[0];
+    int part = m->weaponAttach;
     if (part != -1) {
         *(unsigned *)q = 0x6001C000;
         if (bone != -1)

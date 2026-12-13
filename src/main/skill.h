@@ -162,14 +162,22 @@ class SkillUndeadShield : public Skill { public: SkillUndeadShield();void initRa
 class SkillEntangle : public Skill { public: SkillEntangle();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillFireWeapons : public Skill { public: SkillFireWeapons();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
 class SkillClericRoot : public Skill { public: SkillClericRoot();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
-class SkillConvertEnemy : public Skill { public: SkillConvertEnemy();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillConvertEnemy : public Skill { public: SkillConvertEnemy();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level);
+#ifdef NONMATCHING
+    void initRamps();
+#endif
+};
 class SkillConvertUndead : public Skill { public: SkillConvertUndead();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillPoisonArrow : public Skill { public: SkillPoisonArrow(); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); };
 class SkillAncestralCall : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillGroundPound : public Skill { public: SkillGroundPound();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillMultiFire : public Skill { public: SkillMultiFire(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillShock : public Skill { public: SkillShock();int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
-class SkillHarmTouch : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillHarmTouch : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level);
+#ifdef NONMATCHING
+    SkillHarmTouch(); void initRamps();
+#endif
+};
 class SkillCharge : public Skill { public: SkillCharge();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); };
 class SkillHolyShield : public Skill { public: SkillHolyShield();int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); float getEnergyCost(int level); };
 class SkillFireArrow : public Skill { public: SkillFireArrow(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
