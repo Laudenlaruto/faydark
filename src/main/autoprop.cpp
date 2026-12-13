@@ -1,6 +1,7 @@
 // Unit main/AutoProp.
 #include "autoprop.h"
 #include "objectlists.h"
+#include "particle.h"
 
 void objectAddToRunList(GameObject *o);
 unsigned short *textGetString(char *key);
@@ -1037,3 +1038,98 @@ void AddParticle::lightInit(char **res)
     }
     FIELD(0x17C) = 100;
 }
+
+#ifdef NONMATCHING
+#define SFIELD(off) (*(short *)((char *)this + (off)))
+#define BFIELD(off) (*(signed char *)((char *)this + (off)))
+// NONMATCHING: 207/280 aligned, size equal (0x470). Retail keeps a second Point3 copy at sp+16 (s6) for the by-value emitter
+// call and a 112-byte frame; ours uses 96 and passes &pos directly.
+void AddParticle::draw(Point3 at, Point3 *offset, int flag)
+{
+    Point3 pos = at;
+    if (f50 && particle) {
+        if (flag == 0) {
+            FIELD(0x180) = frameNm;
+        } else if (flag == 1 && BFIELD(0x75) < 0) {
+            FIELD(0x180) = (int)eRand() % (BFIELD(0x75) < 0 ? -BFIELD(0x75) : BFIELD(0x75));
+        } else {
+            FIELD(0x180)++;
+        }
+        ParticleDef *def = (ParticleDef *)((char *)this + 0xAC);
+        ParticleEmitterData *data = (ParticleEmitterData *)((char *)this + 0x64);
+        if (offset) {
+            short saved = SFIELD(0x84);
+            SFIELD(0x84) -= iatan2(offset->y, offset->z);
+            drawParticleEmitter(pos, def, data, FIELD(0x180), iatan2(offset->y, offset->x), 0, 0, 0);
+            SFIELD(0x84) = saved;
+        } else {
+            drawParticleEmitter(pos, def, data, FIELD(0x180), 0, 0, 0, 0);
+        }
+        if (flag == 0 || flag == 3) {
+            if (f60 && !fA0) {
+                particle = 0;
+                f60 = 0;
+            }
+        }
+    }
+    if (hasLight && lit) {
+        float r = light.radius;
+        int mode = FIELD(0x14C);
+        if (mode == 0) {
+            r = (float)FIELD(0x144);
+        } else if (mode == 1) {
+            if (FIELD(0x13C) < frameNm) {
+                float lo = (float)FIELD(0x144);
+                float span = (float)(FIELD(0x148) - FIELD(0x144));
+                FIELD(0x13C) = frameNm + FIELD(0x150);
+                r = lo + span * ((float)(int)eRand() * (1.0f / 65536.0f));
+            }
+        } else if (mode == 2) {
+            if (FIELD(0x13C) < frameNm) {
+                FIELD(0x13C) = frameNm + FIELD(0x150);
+                FIELD(0x140) = -FIELD(0x140);
+                if (FIELD(0x140) == 1)
+                    r = (float)FIELD(0x144);
+                else
+                    r = (float)FIELD(0x148);
+            }
+            if (FIELD(0x150))
+                r += (float)FIELD(0x140) * (float)(FIELD(0x148) - FIELD(0x144)) / (float)FIELD(0x150);
+        } else if (mode == 3) {
+            if (FIELD(0x13C) < frameNm) {
+                float lo = (float)FIELD(0x144);
+                FIELD(0x13C) = frameNm + FIELD(0x150);
+                if (r == lo)
+                    r = (float)FIELD(0x148);
+                else
+                    r = lo;
+            }
+        }
+        if (r >= 300.0f)
+            r = 299.0f;
+        if (r < 0.0f)
+            r = 0.0f;
+        *(Point3 *)&light.x = pos;
+        light.worldDirW = 0.0f;
+        light.worldCol[0] = lightCol[0];
+        light.worldCol[1] = lightCol[2];
+        light.worldCol[2] = lightCol[4];
+        light.worldCol[3] = lightCol[6];
+        light.worldDirZ = 1.0f / (r * r);
+        light.radius = r;
+        light.worldRadius = r;
+        light.intensity = 1.0f / (r * r);
+        light.colR = lightCol[0];
+        light.colG = lightCol[2];
+        light.colB = lightCol[4];
+        light.f10 = lightCol[6];
+        light.mode = 0;
+        lightAdd(&light);
+    }
+    if (f58 && lit) {
+        float n = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
+        int k = (int)(n * 22.0f);
+        P_FaceSprite(pos, (float)FIELD(0x17C), (float)(FIELD(0x174) + (k << FIELD(0x178))), FIELD(0x164), FIELD(0x168), FIELD(0x16C), FIELD(0x170), haloTexture2, 0, 2);
+    }
+}
+#endif
