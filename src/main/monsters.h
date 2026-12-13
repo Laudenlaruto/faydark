@@ -468,6 +468,8 @@ public:
 #ifdef NONMATCHING
     void addCommander();
     void setState(int newState);
+    int commanderValid();
+    void msg_run();
     Orc(Point3 at, short h, char **tags, char *kind, char variant);
 #endif
     void initMiniboss();

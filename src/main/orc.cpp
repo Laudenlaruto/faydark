@@ -1209,3 +1209,42 @@ void Orc::setState(int newState)
     state = newState;
 }
 #endif
+
+// Draft (NONMATCHING): Orc::msg_run, states 0-2 only (the idle/alert/hurt cases); the rest of the jump table is not written yet.
+#ifdef NONMATCHING
+void Orc::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    creatureAdvanceAnimation(1.0f);
+    slideBack(0.4f);
+    vfn19b();
+    switch (state) {
+    case 0:
+    case 1:
+        if (f45C < 2 && !commanderValid())
+            joinCommander();
+        if (f45C == 4) {
+            int t = f45C;
+            if (enemyInZone2(0.0f, 400.0f, heading, 0x7FFF, 0.0f, 1)) {
+                setState(2);
+                return;
+            }
+            if (f45C == t && enemyInZone2(0.0f, 500.0f, heading, 0x3E80, 0.0f, 1)) {
+                setState(2);
+                return;
+            }
+        }
+        if (enemyInZone(400.0f, 0x7FFF) || enemyInZone(500.0f, 0x3E80)) {
+            setState(2);
+            return;
+        }
+        if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    }
+}
+#endif
