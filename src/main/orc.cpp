@@ -870,8 +870,71 @@ void SuperOrc::msg_run()
             objectRemoveFromRunList(this);
         break;
     case 13:
-        creatureAdvanceAnimation(1.0f);
-        slideBack(0.4f);
+        if (enemies.first) {
+            Point3 *ep = &((Creature *)enemies.first->object)->pos;
+            float dx = pos.x - ep->x;
+            float dy = pos.y - ep->y;
+            float d2 = dx * dx + dy * dy;
+            f3C8 = frameNm + 180;
+            float dt;
+            Point2 *v = &vel;
+            if (d2 < 36.0f && *(float *)&f3C0 < 55.0f) {
+                dt = 55.0f - *(float *)&f3C0;
+                ev = animAdvanceAnimationTime(&animation, dt, &pos, v, &turnRate);
+                v->x = 0.0f;
+                v->y = 0.0f;
+                turnRate = 0;
+                *(float *)&f3C0 += dt;
+            } else {
+                dt = 1.0f;
+                if ((unsigned char)(slowPct - 1) < 60) {
+                    dt = (float)(60 - slowPct) * 0.016666666f;
+                    ev = animAdvanceAnimationTime(&animation, dt, &pos, v, &turnRate);
+                } else
+                    ev = animAdvanceAnimationTime(&animation, dt, &pos, v, &turnRate);
+                *(float *)&f3C0 += dt;
+                v->x *= speedScale;
+                v->y *= speedScale;
+                float c = icos(heading - 0x4000);
+                float s = isin(heading - 0x4000);
+                float x = v->x;
+                float y = vel.y;
+                v->x = -x * c + y * s;
+                vel.y = -x * s - y * c;
+                if ((unsigned char)(slowPct - 1) < 60) {
+                    float k = (float)(60 - slowPct) * 0.016666666f;
+                    v->y *= k;
+                    v->x *= k;
+                    turnRate = (short)(turnRate * ((float)(60 - slowPct) * 0.016666666f));
+                }
+            }
+            slideBack(0.4f);
+            Point3 none;
+            none.x = 0.0f;
+            none.y = 0.0f;
+            none.z = 0.0f;
+            move2(none);
+            if ((ev & 1) && d2 > 50.0f) {
+                short a = statA;
+                short b = statB;
+                superorcSlamEffect((Creature *)enemies.first->object, 1);
+                attack.pad18[0] = 0x6E; attack.pad18[1] = 0xB7; attack.pad18[2] = 0xFF; attack.pad18[3] = 0x64;
+                attack.pad10[0] = 0x6E; attack.pad10[1] = 0xB7; attack.pad10[2] = 0xFF; attack.pad10[3] = 0x64;
+                produceMeleeDamage(50.0f, a * 2, b * 2, statC, f3C4 ? 0x100048 : 0x80008, 0);
+            }
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        } else {
+            creatureAdvanceAnimation(1.0f);
+            slideBack(0.4f);
+            Point3 none;
+            none.x = 0.0f;
+            none.y = 0.0f;
+            none.z = 0.0f;
+            move2(none);
+        }
+        if (!(animation.status & 8) && f3C4 && eRand() % 100 < 0x1E)
+            setState(15);
         break;
     case 14:
         if (enemies.first && (ev & 7)) {
