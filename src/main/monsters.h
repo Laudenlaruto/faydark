@@ -488,6 +488,7 @@ public:
     char pad470[0x478 - 0x470];
 #ifdef NONMATCHING
     Goblin(Point3 at, short h, char **tags, char *kind);
+    void setState(int newState);
 #endif
     int msg_save(char *buf);    // first: the key function (goblin.cpp emits the vtable and __tf)
     void msg_draw();
