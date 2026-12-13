@@ -1,5 +1,6 @@
 // Unit main/Torch.
 #include "gameobject.h"
+#include "creature.h"
 
 // Reads whether it is lit (f8A) and sets the flag that goes with it: 0x200 when lit, 1 when not.
 int Torch::msg_load(char *buf)
@@ -117,3 +118,29 @@ void Lamp::msg_draw()
         f88 = 1;
     }
 }
+
+#ifdef NONMATCHING
+// Draft (54/79 aligned: retail hoists the attribute constants out of the loop).
+// A creature touching the burning torch (f8A not 2 or 3) is burned every 12th frame.
+void Torch::msg_collision(GameObject *other)
+{
+    if ((other->flags & 0x40) && (signed char)f8A != 2 && (signed char)f8A != 3) {
+        if (frameNm % 12 == 0) {
+            item::description d;
+            int n = 0;
+            item::attribute *a = d.attributes;
+            do {
+                if (a->type == -1 || (n++, a->type == 0x15)) {
+                    a->type = 0x15;
+                    a->v2 = 0;
+                    a->v1 = 1;
+                    a->value = 1;
+                    break;
+                }
+                a++;
+            } while (n < 4);
+            gameAttackResolver(other, this, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &d, false);
+        }
+    }
+}
+#endif

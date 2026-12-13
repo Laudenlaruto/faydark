@@ -941,6 +941,9 @@ public:
     unsigned char f8A;
     GameObject *clone();
     int msg_load(char *buf);
+#ifdef NONMATCHING
+    void msg_collision(GameObject *other);
+#endif
 };
 
 class Lamp : public GameObject {
