@@ -30,6 +30,7 @@ public:
     char pad164[0x184 - 0x164];
     static void *operator new(unsigned int n) throw() { return blockAlloc(n); }
     AddParticle(Point3 at, char **res);
+    AddParticle(Point3 at, char **res, int n);
     virtual void draw(Point3 at, Point3 *offset, int flag);     // 0x88
     virtual void run(Point3 at);                                // 0x90
     void particleInit(char **res);

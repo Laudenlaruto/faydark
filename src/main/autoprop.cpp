@@ -783,7 +783,8 @@ struct LPWindow {
 };
 
 struct AutoPropLP : public AutoProp {
-    char pad190[0x1A8 - 0x190];
+    char pad190[0x198 - 0x190];
+    AddParticle *made[4];       // 0x198: as built by the constructor
     AddParticle *parts[4];      // 0x1A8
     int tint[4];                // 0x1B8: bit 0 set = the part is run at the prop's position
     LPWindow particleWin[40];   // 0x1C8: frames (per part and state) in which the particle is on
@@ -1476,3 +1477,77 @@ void AddParticle::particleInit(char **res)
 #undef PB
 #undef PH
 #undef PU
+
+#ifdef NONMATCHING
+// One table of frame windows: "<Name><i>" is a string of 0/1 per state, "<Name><i>State<j>on/off" override single states.
+#define LP_WINDOWS(WIN, NAME, FLAG, STR, ON, OFF) \
+    for (int j = 9; j >= 0; j--) { \
+        WIN[i * 10 + 9 - j].lo = -1; \
+        WIN[i * 10 + 9 - j].hi = 0; \
+    } \
+    sprintf(buf, NAME "%d", i); \
+    if ((s = findTagString(buf, 0))) { \
+        FLAG = 1; \
+        for (int j = 0; *s && j < 10; j++, s++) { \
+            WIN[i * 10 + j].lo = *s == 0x31 ? 0 : -1; \
+            WIN[i * 10 + j].hi = *s == 0x31 ? -1 : 0; \
+        } \
+    } \
+    for (int j = 0; j < 10; j++) { \
+        LPWindow *w = &WIN[i * 10 + j]; \
+        sprintf(buf, STR ON, i, j); \
+        if (findTagInt(buf, 0)) { \
+            w->lo = findTagInt(buf, 0); \
+            FLAG = 1; \
+            if (w->hi == 0) \
+                w->hi = -1; \
+        } \
+        sprintf(buf, STR OFF, i, j); \
+        if (findTagInt(buf, 0)) { \
+            FLAG = 1; \
+            if (w->lo == -1) \
+                w->lo = 0; \
+            w->hi = findTagInt(buf, 0); \
+        } \
+    } \
+    if (!FLAG) \
+        for (int j = 9; j >= 0; j--) { \
+            WIN[i * 10 + 9 - j].lo = 0; \
+            WIN[i * 10 + 9 - j].hi = -1; \
+        }
+
+// NONMATCHING draft: builds up to four AddParticle parts from the tags, then the frame windows (particle and light) per part.
+// 79/457 identical, 168/457 aligned, size 0x6f4 vs 0x724 (register allocation of the window loops; retail keeps more in s-regs).
+AutoPropLP::AutoPropLP(char *name, Point3 pos, short heading, char **res) : AutoProp(name, pos, heading, res)
+{
+    char buf[32];
+    char *s;
+    made[0] = made[1] = made[2] = made[3] = 0;
+#define MAKE(n) \
+    if (hasLightOrParticleNumber(res, n)) \
+        made[n] = new AddParticle(pos, tags, n);
+    MAKE(0) MAKE(1) MAKE(2) MAKE(3)
+#undef MAKE
+    parts[0] = made[0];
+    parts[1] = made[1];
+    parts[2] = made[2];
+    parts[3] = made[3];
+    for (int i = 0; i < 4; i++) {
+        int pFlag = 0, lFlag = 0;
+        tint[i] = 0;
+        sprintf(buf, "Shadowballemitter%d", i);
+        if (findTagString(buf, 0)) {
+            fD0 |= 1;
+            tint[i] |= 1;
+        }
+        LP_WINDOWS(particleWin, "Particle", pFlag, "Particle%dState%d", "on", "off")
+        LP_WINDOWS(lightWin, "Light", lFlag, "Light%dState%d", "on", "off")
+    }
+    if (!strticmp(name, "lamp") || !strticmp(name, "antlight")) {
+        for (int i = 0; i < 4; i++)
+            if (made[i])
+                *(int *)((char *)made[i] + 0x17C) = 30;
+    }
+}
+#undef LP_WINDOWS
+#endif
