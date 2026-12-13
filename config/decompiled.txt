@@ -4875,3 +4875,5 @@ __ml__C7VIQuatDRC7VIQuatD src/engine/viquatd.cpp
 lightInit__11AddParticlePPc src/main/autoprop.cpp
 particleInit__11AddParticlePPc src/main/autoprop.cpp
 __13SnowballSpellG6Point3T1iP10GameObject src/main/goblin.cpp
+_$_13SnowballSpell                               src/main/goblin.cpp
+__tf13SnowballSpell                              src/main/goblin.cpp
