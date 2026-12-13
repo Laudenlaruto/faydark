@@ -235,3 +235,41 @@ int Orc::msg_load(char *buf)
         f464 = 0;
     return buf - start;
 }
+
+#ifdef NONMATCHING
+// Draft, same size (0x298), 146/163 aligned: the scheduler hoists the flags64 load above the c28 store in retail and
+// keeps the loads of the setParameters floats later; the source order made no difference.
+extern GameObject::resourceMap superorcResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+
+SuperOrc::SuperOrc(Point3 pos, short h, char **tags)
+    : Creature(pos, h, superorcResourceMap, 10.0f, tags)
+{
+    flags64 |= 0x8080LL << 22;
+    c28 = 0x50;
+    radius = 20.0f;
+    fAC = 9;
+    turnSpeed = 1.2f;
+    createdFrame = frameNm;
+    fD8 = 1;
+    speedScale = 1.3f;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f3C4 = 0;
+    f3C8 = 0;
+    setParameters(24.0f, 1.4f, 1.95f, 4.2f, 10.5f, 1);
+    chunkSet = 0;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 1, 0.8f, 2, 1.3f, 4, 0.0f, 0);
+    setAnimEventFlags(5, 1.05f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.3f, 1, 0.7f, 2, 0.0f, 0, 0.0f, 0);
+    f58[0] = f58[1] = f58[2] = f58[3] = f58[4] = 0.5f;
+    finishConstruction();
+}
+#endif
