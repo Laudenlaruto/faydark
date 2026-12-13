@@ -442,7 +442,8 @@ def main():
         sys.exit(r.returncode)
     (outdir / "index.json").write_text(json.dumps(index, indent=1))
     lost = sorted(set(listed_from(src)) - set(index))
-    if lost:
+    # the drafts' compile (tools/match.py) declares more members, which can move a class's key function elsewhere
+    if lost and "-DNONMATCHING" not in sys.argv:
         sys.exit(f"{src}: listed in config/decompiled.txt but not compiled from this file: {', '.join(lost)}\n"
                  "(moved, renamed, deleted, or inside #ifdef NONMATCHING; a class's _$_X / __tfX are emitted only where "
                  "its first non-inline virtual function is defined: see docs/decompiling.md)")

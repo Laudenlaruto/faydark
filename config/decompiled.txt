@@ -4964,3 +4964,5 @@ __6SparksG6Point3T1P8CreatureP10_vagHeaderT4iiii src/main/container.cpp
 setState__8SuperOrci                         src/main/orc.cpp
 msg_draw__4Soul                              src/main/soul.cpp
 msg_draw__5Mummy                             src/main/mummy.cpp
+_$_5Mummy                                    src/main/mummy.cpp
+__tf5Mummy                                   src/main/mummy.cpp
