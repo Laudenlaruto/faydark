@@ -159,18 +159,19 @@ extern _texture *haloTexture2;
 #ifdef NONMATCHING
 extern const float D_0048198C;
 
-// Draft: guarded until checked against the layout.
+// Draft (82/86 aligned, size equal): f88 copies this->pos, not the parameter. Left: retail loads 51 before -16 for the
+// worldCol[0]/c28 stores (li order only); rasolve finds no register change.
 Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
 {
     Light *l = &light;
     l->castsFloorLight = 0;
     Point3 p = pos;
     *(Point3 *)&light.x = p;
+    l->radius = 240.0f;
+    l->intensity = 0.00001736111f;
     l->worldRadius = 240.0f;
     l->worldDirZ = 0.00001736111f;
     l->worldDirW = 1.0f;
-    l->radius = 240.0f;
-    l->intensity = 0.00001736111f;
     l->colR = 200;
     l->colG = 150;
     l->colB = 50;
@@ -183,7 +184,7 @@ Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
     lightAdd(l);
     light.castsFloorLight = 1;
     flags |= 0x10001;
-    f88 = pos;
+    f88 = this->pos;
     light.worldCol[0] = 0x33;
     c28 = -16;
     light.worldCol[1] = 0x27;
