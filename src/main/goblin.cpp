@@ -380,8 +380,8 @@ int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 void *memset(void *p, int c, unsigned n);
 
-// Near miss (394/408 identical, same size 0x66c; left: the scheduling of the c28/flags64/turnSpeed stores after the weapon
-// map loop and the delay slot of the first eRand call; `type = 3` in the kind test makes GCC test 3 then 2 as retail does):
+// Near miss (399/408 identical, same size 0x66c; left: the weapon map loop walks a pointer in retail, the delay slot of the
+// first eRand call and two likely branches; `type = 3` in the kind test makes GCC test 3 then 2 as retail does):
 // the kind is picked at random (0 to 4, not 3) and then by name; each kind gets its armour flags (fF4 is chunkSet),
 // its shield (f3E0), and an optional variant in fD0. Then its weapon, its type, its animation and its event flags.
 Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
@@ -399,11 +399,11 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
         goblinWeaponResourceMap[0].anim = (AnimData *)resourceFrame;
     }
     c28 = 0x28;
-    flags64 |= 0x40000LL;
     moveSpeed = 60.0f;
     turnSpeed = 1.2f;
     radius = 18.0f;
     createdFrame = frameNm;
+    flags64 |= 0x40000LL;
     active = 0;
     state = 0;
     *(int *)((char *)this + 0x3D0) = 0;
