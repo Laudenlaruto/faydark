@@ -417,7 +417,7 @@ public:
 };
 class SuperOrc : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    int f3C0;                   // 0x3C0
     int f3C4;                   // 0x3C4
     int f3C8;                   // 0x3C8
     char pad3CC[0x410 - 0x3CC];
@@ -429,6 +429,7 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
     void msg_draw();
+    void setState(int newState);
 };
 class MummyKing : public Creature {
 public:

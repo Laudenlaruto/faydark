@@ -273,3 +273,79 @@ SuperOrc::SuperOrc(Point3 pos, short h, char **tags)
     finishConstruction();
 }
 #endif
+
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+void soundFadeStream(int stream);
+
+// Identical to retail (tools/match.py: OK) but not listed in config/decompiled.txt: listing it shifts the data layout
+// (the build comes out 3880 bytes short before atanhi), so it stays compiled and unlinked for now.
+#define RES(n) ((AnimationHeader *)resources[n].anim)
+void SuperOrc::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, RES(11), 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, RES(11), 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, RES(7), 0.3f, 3);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
+        animAddOneShot(&animation, RES(3), 0.1f, 0.1f, 0x808);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
+        animAddOneShot(&animation, RES(4), 0.1f, 0.1f, 0x808);
+        break;
+    case 13:
+        if (enemies.first) {
+            GameObject *e = (GameObject *)enemies.first->object;
+            if (dist2D(&pos, &e->pos) > 120.0f)
+                f3C4 = 1;
+            else
+                f3C4 = 0;
+        }
+        f3C0 = 0;
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
+        animAddOneShot(&animation, RES(5), 0.1f, 0.1f, 0x808);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
+        animAddOneShot(&animation, RES(10), 0.1f, 0.1f, 0x808);
+        break;
+    case 16:
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
+        animAddOneShot(&animation, RES(6), 0.1f, 0.1f, 0x808);
+        break;
+    case 0:
+    case 9:
+        animAddTransitionTo(&animation, RES(8), 0.3f, 3);
+        break;
+    case 8:
+        if (state == 15) {
+            setState(16);
+            newState = 16;
+        } else
+            newState = state;
+        break;
+    case 10:
+        animAddTransitionTo(&animation, RES(12), 0.1f, 0xC);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 3.0f, 1.0f, 3.0f, 1.0f, 0);
+        vfnC0();
+        soundFadeStream(0);
+        break;
+    }
+    state = newState;
+}
+#undef RES
