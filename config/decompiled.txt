@@ -4873,3 +4873,4 @@ Rotate__11VIMatrix44DRC7VIQuatD    src/engine/vimatrix44d.cpp
 UnitRotate__11VIMatrix44DRC7VIQuatD    src/engine/vimatrix44d.cpp
 __ml__C7VIQuatDRC7VIQuatD src/engine/viquatd.cpp
 lightInit__11AddParticlePPc src/main/autoprop.cpp
+particleInit__11AddParticlePPc src/main/autoprop.cpp

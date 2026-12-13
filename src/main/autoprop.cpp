@@ -1422,3 +1422,57 @@ AutoObject::AutoObject(char *name, Point3 pos, short heading, char **res) : Game
 #undef radius
 #undef height
 #endif
+
+#define PB(off, NAME) \
+    { \
+        strcpy(key, NAME); \
+        strcat(key, suffix); \
+        *(unsigned char *)((char *)this + (off)) = findTagInt(key, 0); \
+    }
+#define PH(off, NAME) \
+    { \
+        strcpy(key, NAME); \
+        strcat(key, suffix); \
+        *(unsigned short *)((char *)this + (off)) = findTagInt(key, 0); \
+    }
+#define PU(off) (*(unsigned char *)((char *)this + (off)))
+// Reads the "ParticleEmitter<n>" tag block (ps*/pe* colours, sizes, b* box/velocity tags) into 0x64..0x98
+// and hands them to P_UpdateParticleType for the definition at 0xAC.
+void AddParticle::particleInit(char **res)
+{
+    char suffix[16];
+    if (f4C == -1)
+        suffix[0] = 0;
+    else
+        sprintf(suffix, "%d", f4C);
+    char key[32];
+    strcpy(key, "ParticleEmitter");
+    strcat(key, suffix);
+    if (findTagInt(key, 0)) {
+        f50 = 1;
+        PB(0x64, "psr") PB(0x65, "psg") PB(0x66, "pse") PB(0x67, "psa")
+        PB(0x68, "per") PB(0x69, "peg") PB(0x6A, "peb") PB(0x6B, "pea")
+        PH(0x6C, "pss") PH(0x6E, "pes") PH(0x70, "pgr")
+        PB(0x72, "plf") PB(0x73, "prm") PB(0x74, "ptx") PB(0x75, "bcn")
+        PH(0x76, "bxo") PH(0x78, "byo") PH(0x7A, "bzo") PH(0x7C, "bvx") PH(0x7E, "bvy") PH(0x80, "bvz")
+        PH(0x82, "byw") PH(0x84, "bpt") PH(0x86, "box") PH(0x88, "boy") PH(0x8A, "boz") PH(0x8C, "bvr")
+        PH(0x8E, "bar")
+        *(int *)((char *)this + 0x90) = (strcpy(key, "bot"), strcat(key, suffix), findTagInt(key, 0));
+        *(int *)((char *)this + 0x94) = (strcpy(key, "bft"), strcat(key, suffix), findTagInt(key, 0));
+        strcpy(key, "bwa");
+        strcat(key, suffix);
+        PU(0x98) |= findTagInt(key, 0) != 0;
+        strcpy(key, "bfa");
+        strcat(key, suffix);
+        int fl = PU(0x98);
+        if (findTagInt(key, 0))
+            fl |= 2;
+        PU(0x98) = fl;
+        P_UpdateParticleType((ParticleDef *)((char *)this + 0xAC), PU(0x64), PU(0x65), PU(0x66), PU(0x67), PU(0x68), PU(0x69), PU(0x6A), PU(0x6B),
+                             (float)*(unsigned short *)((char *)this + 0x6C), (float)*(unsigned short *)((char *)this + 0x6E),
+                             (float)*(short *)((char *)this + 0x70), PU(0x72), PU(0x73), PU(0x74), 0);
+    }
+}
+#undef PB
+#undef PH
+#undef PU
