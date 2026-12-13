@@ -507,6 +507,9 @@ public:
     int f6C;                    // 0x6C
     SnowballSpell(Point3 pos, Point3 dir, int life, GameObject *owner);
     void msg_draw();
+#ifdef NONMATCHING
+    void msg_collision(GameObject *other);
+#endif
 };
 
 class Natasla : public Creature {

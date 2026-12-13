@@ -166,6 +166,46 @@ void Goblin::dropItem(int item)
 
 void objectAddToRunList(GameObject *o);
 
+#ifdef NONMATCHING
+// Hits the first creature it touches that its owner may attack, once, for its life as the damage.
+void SnowballSpell::msg_collision(GameObject *other)
+{
+    if (f6C == 0) {
+        if (f4C.first && other && (other->flags & 0x20)) {
+            GameObject *ow = (GameObject *)f4C.first->object;
+            if (ow->flags & 0x40) {
+                if (other->flags & 0x40)
+                    return;
+                if (((Creature *)other)->charmTimer)
+                    return;
+            } else if (!(other->flags & 0x40)) {
+                return;
+            }
+            if (((Creature *)ow)->charmTimer) {
+                if (other->flags & 0x40)
+                    return;
+                if (((Creature *)other)->charmTimer)
+                    return;
+            }
+        } else if (other && !(other->flags & 0x20)) {
+            f6C = 1;
+        }
+        if (other) {
+            if (other->flags & 0x40) {
+                if (eRand() < 0)
+                    return;
+            } else if (other->flags & 0x20) {
+                if (((Creature *)other)->flags64 & 0x200)
+                    return;
+            }
+        }
+        item::description desc;
+        gameAttackResolver(other, this, (float)life, (float)life, 100000, 0, 0, 0, &desc, false);
+        f6C = 1;
+    }
+}
+#endif
+
 SnowballSpell::SnowballSpell(Point3 at, Point3 d, int l, GameObject *owner)
     : Projectile(at, owner, 0)
 {
