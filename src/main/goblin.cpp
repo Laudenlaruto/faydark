@@ -305,3 +305,70 @@ void Goblin::initType(bool flag)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern ParticleDef iceballParticle1;
+extern char D_00472008[];       // "boulder%d.wav"-style format of the break sound
+int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
+
+static inline void snowSphere(GameObject *o, Point3 *p)
+{
+    do {
+        p->x = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+        p->y = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+        p->z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+
+// Draft (167/284 aligned, size 0x444 vs 0x470; retail keeps more values live across the calls, e.g. &pos in a saved
+// register): spins and throws ice particles, flies on along dir; when its time is up or it hits the floor it plays a sound,
+// bursts into 7 boulder props and deletes itself.
+void SnowballSpell::msg_run()
+{
+    Point3 p;
+    Point3 v;
+    int n = 0;
+    do {
+        snowSphere(this, &p);
+        p.x *= 6.0f;
+        p.y *= 6.0f;
+        p.z *= 6.0f;
+        p.x += pos.x;
+        p.y += pos.y;
+        p.z += pos.z;
+        snowSphere(this, &v);
+        v.x *= 5.0f;
+        v.y *= 5.0f;
+        v.z *= 5.0f;
+        n++;
+        P_AddParticle(&iceballParticle1, &p, &v, 0.0f);
+    } while (n <= 0);
+    roll -= 2000;
+    int r = move(dir);
+    if (r & 2) {
+        if (f6C)
+            expireFrame = 0;
+    }
+    if (r & 1)
+        expireFrame = 0;
+    if (frameNm >= expireFrame) {
+        float k = 0.3f;
+        float k2 = 0.6f;
+        char name[0x50];
+        sprintf(name, D_00472008, eRand() % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_004857B8, name), pos, 1.0f);
+        addEffect(10, pos);
+        for (int i = 0; i < 7; i++) {
+            PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (prop) {
+                new (prop) PhProp(pos, D_004857B8, D_00471FE8, D_00471FF8, 1 << i, 0x112, 0, 1.0f);
+                prop->fFC.x = prop->fFC.x * k + dir.x * k;
+                prop->f30 = prop->f30 * k2;
+                prop->fFC.y = prop->fFC.y * k + dir.z * k;
+                prop->initStuff(0x112);
+            }
+        }
+        delete this;
+    }
+}
+#endif

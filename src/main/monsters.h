@@ -511,6 +511,7 @@ public:
     void msg_draw();
 #ifdef NONMATCHING
     void msg_collision(GameObject *other);
+    void msg_run();
 #endif
 };
 
