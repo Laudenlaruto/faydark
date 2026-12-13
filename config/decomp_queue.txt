@@ -86,7 +86,7 @@ partial main/AutoProp                            64   30704
 partial   main/GothTrap                             20    3728
 wip   main/Orc                                   29   21880
 wip   main/Goblin                             21   14976
-wip   main/Torch                                20    7736
+partial main/Torch                              20    7736
 todo  main/NPC                                   17    7896
 done  main/Natasla                               4    1496
 todo  main/Minion                                 7    7168

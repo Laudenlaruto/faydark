@@ -3129,3 +3129,8 @@ Newest first. One entry per working session / scheduled run.
 - Drafts: `SnowballSpell::msg_collision` 97/108 (owner/charmTimer branch order; retail caches the flags in a1), `Torch::msg_collision` 54/79 (retail hoists the attribute constants out of the loop).
 - `Torch::msg_draw` is also identical but guarded (same layout shift; it needs `f88` as signed char). `Lantern::Lantern` draft 58/86 (retail loads 240.0 via lui into f2 and the sdata constant into f1).
 - Not attempted yet: Goblin `initType`, `msg_run`, ctor; Torch msg_run and the rest.
+
+## 2026-12-13: main/Torch (partial)
+- Matched `Torch::Torch(Point3, char **, int)` and `Lamp::msg_run`. Every function of the unit is now attempted; the two static-init entries stay deferred.
+- Drafts (aligned/total): `Torch::msg_run` 122/504, `Candle::msg_run` 118/196, `Candle2::msg_run` 133/159, `Torch::msg_collision` 55/79, `Lantern::Lantern` 82/86 (only the `li` order of 51 and -16 differs).
+- Lesson: an inline `randSphere(GameObject *, Point3 *)` helper (rejection loop of three `2*(eRand/65536)-1`) and a hoisted `float k = 0.29999998f` brought Candle2 from 85 to 133 aligned and made the Candle frame match; retail Torch::msg_run keeps eight 16-byte Point3 temporaries plus more (frame 272 vs our 208).
