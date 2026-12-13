@@ -426,6 +426,7 @@ public:
     item::description attack;   // 0x410
 #ifdef NONMATCHING
     SuperOrc(Point3 pos, short h, char **tags);
+    void msg_run();
 #endif
     GameObject *clone();
     void msg_hurt(float damage, GameObject *from, int kind);
