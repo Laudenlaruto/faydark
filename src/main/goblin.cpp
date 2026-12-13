@@ -212,3 +212,96 @@ SnowballSpell::SnowballSpell(Point3 at, Point3 d, int l, GameObject *owner)
     f6C = 0;
     objectAddToRunList(this);
 }
+
+#ifdef NONMATCHING
+#include "player.h"
+
+static inline void goblinAttack(Goblin *o, item::description *d, int skill, int type)
+{
+    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
+    float range = (float)base * 0.2f;
+    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
+    short *q = &d->attributes[0].v2;
+    short *t = &d->attributes[0].type;
+    int n = 0;
+    do {
+        short cur = *t;
+        if (cur == -1 || cur == type) {
+            *t = type;
+            *q = 0;
+            q[-2] = base;
+            q[-1] = spread;
+            break;
+        }
+        n++;
+        q += 4;
+        t += 4;
+    } while (n < 4);
+}
+
+// Draft (306/363 aligned, size 0x5a0 vs 0x5b8): the same shape as Orc::initType (parameters by type in f3CC, then one
+// attribute by the variant in fD0). Left: branch layout of the state tests and the s0/s1 order differ from retail.
+void Goblin::initType(bool flag)
+{
+    glowType = 0;
+    flags64 &= ~(0x26LL << 32);
+    int state = f3CC;
+    if (state == 0) {
+        setParameters(0.7f, 0.7f, 0.7f, 0.7f, 0.8f, !flag);
+        flags64 |= 0x8000LL << 18;
+    } else if (state == 1) {
+        setParameters(1.5f, 1.5f, 0.7f, 1.5f, 1.5f, !flag);
+        flags64 |= 0x8000LL << 18;
+    } else if (state == 3) {
+        radius = 25.0f;
+        speedScale = 1.4f;
+        setParameters(1.6f, 1.4f, 1.5f, 1.4f, 1.5f, !flag);
+        flags64 |= 0x8000LL << 22;
+        f58[3] = 0.2f;
+    } else if (state == 2) {
+        setParameters(2.0f, 1.6f, 0.7f, 1.4f, 1.6f, !flag);
+        flags64 |= 0x8000LL << 22;
+        f58[3] = 0.2f;
+    } else if (state == 4) {
+        setParameters(0.8f, 0.8f, 0.7f, 0.8f, 0.8f, !flag);
+        flags64 |= 0x8000LL << 18;
+        int v = (int)fD0;
+        if (v != 1) {
+            if (v > 0) {
+                if (v < 4)
+                    glowType = 2;
+            }
+        } else {
+            glowType = 3;
+        }
+    } else if (state == 5) {
+        setParameters(0.8f, 1.0f, 0.7f, 1.0f, 1.6f, !flag);
+        f58[4] = 0.2f;
+        glowType = 6;
+        flags64 |= 0x8000LL << 19;
+    }
+    item::description *d = &attack;
+    for (int i = 3; i >= 0; i--)
+        d->attributes[i].type = -1;
+    if (f3CC != 4) {
+        switch ((int)fD0) {
+        case 3:
+            goblinAttack(this, d, 13, 0x15);
+            glowType = 2;
+            break;
+        case 1:
+            goblinAttack(this, d, 12, 0x18);
+            glowType = 1;
+            break;
+        case 2:
+            goblinAttack(this, d, 14, 0x16);
+            glowType = 3;
+            break;
+        case 4:
+            goblinAttack(this, d, 26, 0x17);
+            glowType = 4;
+            break;
+        }
+    }
+}
+#endif
