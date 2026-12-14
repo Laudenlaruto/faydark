@@ -251,9 +251,7 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int newState);
-#ifdef NONMATCHING
     GnomeNavigator(Point3 pos, short h, char **tags);
-#endif
 };
 
 class LavaMonster : public Creature {

@@ -4544,6 +4544,7 @@ setState__10SeaMonsteri                           src/main/seamonster.cpp
 msg_run__10SeaMonster                             src/main/seamonster.cpp
 setState__5Gnomei                                 src/main/gnome.cpp
 setState__14GnomeNavigatori                       src/main/gnome.cpp
+__14GnomeNavigatorG6Point3sPPc                       src/main/gnome.cpp
 dropItem__7Cyclopsi                               src/main/cyclops.cpp
 setState__7Cyclopsi                               src/main/cyclops.cpp
 evaluateRampAtRank__5SkilliiP10GameObject         src/main/skilllevels.cpp
@@ -4970,3 +4971,7 @@ _$_5Mummy                                    src/main/mummy.cpp
 __tf5Mummy                                   src/main/mummy.cpp
 dropItem__3Orci                              src/main/orc.cpp
 setState__10Arenabeasti                      src/main/arenabeast.cpp
+_$_10SeaMonster                                  src/main/seamonster.cpp
+_$_7Mermaid                                      src/main/mermaid.cpp
+__tf10SeaMonster                                 src/main/seamonster.cpp
+__tf7Mermaid                                     src/main/mermaid.cpp
