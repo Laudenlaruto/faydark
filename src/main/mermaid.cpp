@@ -4,16 +4,13 @@
 extern GameObject::resourceMap mermaidResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 65/71 aligned, same size: only the float registers differ (retail keeps 1.2 in $f1 and 1.0 in $f2; ours the reverse),
-// whatever the order of the stores.
+// speedScale goes after the other stores, just before setParameters: first, GCC numbered the 1.0 register ahead of 1.2.
 Mermaid::Mermaid(Point3 pos, short heading, char **tags) : Creature(pos, heading, mermaidResourceMap, 10.0f, tags)
 {
     c28 = 50;
     c29 = 50;
     radius = 25.0f;
     turnSpeed = 1.2f;
-    speedScale = 1.0f;
     createdFrame = frameNm;
     flags64 |= 0x200040000LL;
     moveSpeed = 0.0f;
@@ -21,13 +18,13 @@ Mermaid::Mermaid(Point3 pos, short heading, char **tags) : Creature(pos, heading
     active = 0;
     state = 0;
     f100 = 0;
+    speedScale = 1.0f;
     setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[11].anim, 1);
     objectAddToSlowRunList(this);
     finishConstruction();
 }
-#endif
 
 void Mermaid::msg_draw()
 {

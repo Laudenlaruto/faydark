@@ -13,9 +13,7 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int toState);
-#ifdef NONMATCHING
-    Mermaid(Point3 pos, short h, char **tags);
-#endif
+    Mermaid(Point3 position, short heading, char **tagList);
 };
 
 class Nightmare : public Creature {

@@ -410,6 +410,7 @@ getRankDescription__16SkillGroundPoundPUsi    src/main/skilllevels.cpp
 getRankDescription__9SkillBashPUsi            src/main/skilllevels.cpp
 getRankDescription__18SkillAncestralCallPUsi  src/main/skilllevels.cpp
 getRankDescription__15SkillShieldBashPUsi     src/main/skilllevels.cpp
+__7MermaidG6Point3sPPc                        src/main/mermaid.cpp
 msg_draw__7Mermaid                            src/main/mermaid.cpp
 setState__7Mermaidi                           src/main/mermaid.cpp
 msg_run__7Mermaid                             src/main/mermaid.cpp
