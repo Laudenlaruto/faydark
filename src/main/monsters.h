@@ -13,7 +13,7 @@ public:
     void msg_draw();
     void msg_run();
     void setState(int toState);
-    Mermaid(Point3 position, short heading, char **tagList);
+    Mermaid(Point3 pos, short h, char **tags);
 };
 
 class Nightmare : public Creature {
@@ -363,9 +363,7 @@ public:
     const char *getMinibossName();
     void setState(int newState);
     void msg_run();
-#ifdef NONMATCHING
     SeaMonster(Point3 pos, short h, char **tags);
-#endif
 };
 
 class WoodElfSoldier : public Creature {

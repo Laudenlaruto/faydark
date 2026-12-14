@@ -4543,6 +4543,7 @@ __7NataslaG6Point3sPPc                            src/main/natasla.cpp
 msg_draw__7Natasla                                src/main/natasla.cpp
 setState__10SeaMonsteri                           src/main/seamonster.cpp
 msg_run__10SeaMonster                             src/main/seamonster.cpp
+__10SeaMonsterG6Point3sPPc                        src/main/seamonster.cpp
 setState__5Gnomei                                 src/main/gnome.cpp
 setState__14GnomeNavigatori                       src/main/gnome.cpp
 __14GnomeNavigatorG6Point3sPPc                       src/main/gnome.cpp

@@ -8,16 +8,13 @@ extern char minibossName[] asm("buffer.1056_007D6DD0");
 extern GameObject::resourceMap seamonsterResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 127/133 aligned, same size: only $f1/$f2 are swapped (retail keeps 1.2 in $f1 and 1.0 in $f2,
-// like Mermaid::Mermaid); putting speedScale first fixes the registers but moves the lwc1/mtc1 and the stores.
+// speedScale is stored last, before setParameters (as in Mermaid::Mermaid): the 1.0 register is then numbered after 1.2.
 SeaMonster::SeaMonster(Point3 pos, short heading, char **tags) : Creature(pos, heading, seamonsterResourceMap, 10.0f, tags)
 {
     c28 = 0x41;
     c29 = 0x32;
     turnSpeed = 1.2f;
     radius = 35.0f;
-    speedScale = 1.0f;
     createdFrame = frameNm;
     flags64 |= 0x8000040000LL;
     fE4 = 10.0f;
@@ -27,6 +24,7 @@ SeaMonster::SeaMonster(Point3 pos, short heading, char **tags) : Creature(pos, h
     state = 0;
     f100 = 0;
     f3C0 = 0;
+    speedScale = 1.0f;
     setParameters(9.0f, turnSpeed, 2.0f, speedScale, speedScale, 1);
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
@@ -41,7 +39,6 @@ SeaMonster::SeaMonster(Point3 pos, short heading, char **tags) : Creature(pos, h
         radius += 5.0f;
     }
 }
-#endif
 
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);

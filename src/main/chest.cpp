@@ -3,7 +3,6 @@
 #include "trigger.h"
 #include "timer.h"
 #include "container.h"
-#include "monsters.h"
 #include "player.h"
 #include "vec.h"
 #include "map.h"
@@ -43,6 +42,7 @@ extern char D_00485398[];   // "cellar1"
 extern char D_00485420[];   // "tutor"
 extern char D_00485438[];   // "gold"
 extern char D_00485440[];   // "bomb"
+extern char layoutPadding1234567890abcdef[];
 
 Chest::Chest(Point3 pos, short h, char **tags, int type) : GameObject(pos, chestResourceList[type], tags)
 {

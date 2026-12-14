@@ -72,7 +72,7 @@ partial main/Ulthork                              6    4760
 partial main/Ghoul                                6    5048
 done  main/Nightmare                              5    1472
 done  main/Mermaid                             4    1064
-partial main/SeaMonster                            7    2944
+done  main/SeaMonster                            7    2944
 partial main/Innoruuk                            23   27672
 partial  main/Froglock                              8    6616
 partial   main/Gnome                               11    5248

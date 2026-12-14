@@ -823,8 +823,7 @@ segments:
       - [0x0F75E0, cpp, decomp/ghoul_501]  # decompiled, see config/decompiled.txt
       - [0x0F76A0, cpp, decomp/nightmare_502]  # decompiled, see config/decompiled.txt
       - [0x0F7C60, cpp, decomp/mermaid_503]  # decompiled, see config/decompiled.txt
-      - [0x0F8088, asm, main/SeaMonster]  # 1 funcs
-      - [0x0F82A0, cpp, decomp/seamonster_504]  # decompiled, see config/decompiled.txt
+      - [0x0F8088, cpp, decomp/seamonster_504]  # decompiled, see config/decompiled.txt
       - [0x0F8B88, cpp, decomp/stubs4_505]  # decompiled, see config/decompiled.txt
       - [0x0F8B90, cpp, decomp/minibosses_506]  # decompiled, see config/decompiled.txt
       - [0x0F8BC8, cpp, decomp/seamonster_507]  # decompiled, see config/decompiled.txt
