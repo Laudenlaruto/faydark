@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-14 (unattended run, 02:00-03:20 UTC): GnomeNavigator, Mermaid, SeaMonster constructors and soundGetDialogDir matched
+- New exact matches: GnomeNavigator::GnomeNavigator, Mermaid::Mermaid, SeaMonster::SeaMonster, soundGetDialogDir (the last one found
+  by the permuter).
+- Mermaid / SeaMonster: storing the float constant `speedScale = 1.0f;` later, right before setParameters, changes GCC's pseudo
+  numbering and fixes the swapped $f1/$f2 constants.
+- Header fragility: declaring the two constructors in monsters.h broke Chest::Chest (matched by luck). Fixed by dropping the
+  unneeded `#include "monsters.h"` from chest.cpp.
+- The permuter fails with a syntax error on operator* functions and on files that include monsters.h (`static int s_wraithCount` in
+  Wraith). It works on free functions (soundGetDialogDir, textureInitTexture, inventoryStart).
+- textureInitTexture: permuter stalled at score 60, no match. The lit_convert sweep fixed nothing in 10 files. The farm's results.json is stale.
+- Left: VIMatrix33 / VIMatrix44D operator* (dead 16-byte frame, unsolved); every other unit only has near-miss drafts.
+
 ## 2026-12-13 (maintenance, evening): every draft compiles again; Arenabeast::setState linked
 - Eight files (arenabeast, gnome, mermaid, model, seamonster, skeleton, skillconvertenemy, skillharmtouch) had drafts whose members were
   never declared, so match.py and the permuter farm failed on the whole file. The declarations are in the headers under NONMATCHING.
