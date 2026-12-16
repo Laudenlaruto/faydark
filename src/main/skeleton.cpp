@@ -239,6 +239,101 @@ void Skelight::initWeapon()
 }
 #endif
 
+#ifdef NONMATCHING
+void *blockAlloc(int size);
+
+static inline void dropWeaponProp(Skeleton *s, int slot)
+{
+    Point3 at = s->pos;
+    at.z += 36.0f;
+    PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+    if (prop)
+        new (prop) PhProp(at, (char *)skeletonResMap[0].id, (char *)skeletonResMap[slot].id, (char *)skeletonResMap[slot + 1].id, 1,
+                          0x4103, 0, 1.0f);
+}
+
+// Draft, 146/246 aligned (0x3c8 vs 0x3d8): the list initialisation and the chunk loop have a different layout than retail's.
+// Item 1-5 and 8 break chunks of the model off (the masks per item in a static list, each chunk still
+// in activeChunks becomes a physical prop); 6 and 7 drop its weapon (f3D0) and shield (f460).
+void Skeleton::dropItem(int which)
+{
+    static long long partlist[17];
+    partlist[0] = 0;
+    switch (which) {
+    case 1:
+        partlist[0] = 0xFE00LL << 40;
+        partlist[1] = 0xC0;
+        partlist[2] = 0;
+        break;
+    case 2:
+        partlist[0] = 0x80000;
+        partlist[1] = 0x100000;
+        partlist[2] = 0x200000;
+        partlist[3] = 0x10000010LL << 32;
+        partlist[4] = 0;
+        break;
+    case 3:
+        partlist[0] = 0x10000;
+        partlist[1] = 0x20000;
+        partlist[2] = 0x40000;
+        partlist[3] = 0x20000020LL << 32;
+        partlist[4] = 0;
+        break;
+    case 4:
+        partlist[0] = 2;
+        partlist[1] = 0x4000;
+        partlist[2] = 0x8000;
+        partlist[3] = 0;
+        break;
+    case 5:
+        partlist[0] = 1;
+        partlist[1] = 0x1000;
+        partlist[2] = 0x2000;
+        partlist[3] = 0;
+        break;
+    case 8:
+        partlist[0] = 0xC0;
+        partlist[1] = 0x338;
+        partlist[2] = 0xC04;
+        partlist[3] = 0x10000;
+        partlist[4] = 0x20000;
+        partlist[5] = 0x80000;
+        partlist[6] = 0x100000;
+        partlist[7] = 1;
+        partlist[8] = 2;
+        partlist[9] = 0x1000;
+        partlist[10] = 0x4000;
+        partlist[11] = 0x40000;
+        partlist[12] = 0x200000;
+        partlist[13] = 0x8000;
+        partlist[14] = 0x2000;
+        partlist[15] = 0xFE00LL << 40;
+        partlist[16] = 0;
+        break;
+    }
+    long long active = activeChunks;
+    for (long long *p = partlist; *p; p++) {
+        long long m = *p;
+        if (active & m) {
+            PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (prop)
+                new (prop) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                                  (char *)resources[1].id, (char *)resources[2].id, m, 0x107, 0, 1.0f);
+            active &= ~m;
+        }
+    }
+    activeChunks = active;
+    if (f3D0 && (which == 6 || !(active & 0x40000) || ((unsigned)(f3D0 - 0x53) < 0xF && !(active & 0x200000)))) {
+        dropWeaponProp(this, f3D0);
+        f3D0 = 0;
+    }
+    if (f460 && (which == 7 || !(activeChunks & 0x200000))) {
+        dropWeaponProp(this, f460);
+        f460 = 0;
+    }
+}
+#endif
+
 void Skelight::msg_run()
 {
     if (state != 13)

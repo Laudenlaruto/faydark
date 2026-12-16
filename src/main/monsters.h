@@ -298,6 +298,7 @@ public:
 #ifdef NONMATCHING
     int bIsCircular(Skeleton *a, Skeleton *b);
     void findLeader();
+    void dropItem(int which);
 #endif
 };
 
