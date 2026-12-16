@@ -103,3 +103,108 @@ void Mummy::setWeapon()
         break;
     }
 }
+
+#ifdef NONMATCHING
+#include "player.h"
+
+static inline void mummyAttack(Mummy *o, item::description *d, int skill, int type)
+{
+    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
+    float range = (float)base * 0.2f;
+    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
+    short *q = &d->attributes[0].v2;
+    short *t = &d->attributes[0].type;
+    int n = 0;
+    do {
+        short cur = *t;
+        if (cur == -1 || cur == type) {
+            *t = type;
+            *q = 0;
+            q[-2] = base;
+            q[-1] = spread;
+            break;
+        }
+        n++;
+        q += 4;
+        t += 4;
+    } while (n < 4);
+}
+
+// Draft, 259/296 aligned (0x494 vs 0x4ac): the parameters per type, the attribute reset and the variant switch agree. Left: the
+// attribute walk (same shape as Orc::initType's) keeps &type in v1 and &v2 in a0 where retail has them the other way round, and
+// retail's two `li` before the reset loop are swapped.
+// Sets the parameters of its type (0-5), then the attack its variant (fD0) gives it.
+void Mummy::initType(bool flag)
+{
+    glowType = 0;
+    switch (type) {
+    case 0:
+        setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, !flag);
+        f58[0] = -0.2f;
+        f58[3] = 0.5f;
+        f58[2] = 0.3f;
+        break;
+    case 2:
+        setParameters(1.2f, 1.2f, 1.2f, 1.2f, 1.2f, !flag);
+        f58[0] = -0.2f;
+        f58[3] = 0.5f;
+        f58[2] = 0.3f;
+        break;
+    case 1:
+        setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, !flag);
+        f58[0] = -0.2f;
+        f58[3] = 0.5f;
+        f58[2] = 0.3f;
+        f58[4] = 0.2f;
+        glowType = 6;
+        break;
+    case 3:
+        setParameters(0.8f, 1.0f, 1.0f, 1.0f, 1.0f, !flag);
+        f58[0] = -0.2f;
+        f58[3] = 0.5f;
+        f58[2] = 0.3f;
+        f58[4] = 0.2f;
+        glowType = 6;
+        break;
+    case 4:
+        setParameters(1.5f, 1.3f, 1.4f, 1.2f, 1.3f, !flag);
+        f58[0] = -0.2f;
+        f58[3] = 0.5f;
+        f58[2] = 0.3f;
+        break;
+    case 5:
+        setParameters(1.3f, 1.0f, 1.0f, 1.2f, 1.2f, !flag);
+        f58[0] = -0.2f;
+        f58[3] = 0.5f;
+        f58[2] = 0.3f;
+        f58[4] = 0.2f;
+        glowType = 6;
+        break;
+    }
+    item::description *d = &attack;
+    for (int i = 3; i >= 0; i--)
+        d->attributes[i].type = -1;
+    switch ((int)fD0) {
+    case 1:
+        mummyAttack(this, d, 25, 0x26);
+        glowType = 7;
+        break;
+    case 2:
+        if (type == 2) {
+            mummyAttack(this, d, 14, 0x16);
+            glowType = 3;
+        } else {
+            mummyAttack(this, d, 13, 0x15);
+            glowType = 2;
+        }
+        break;
+    case 3:
+        glowType = 8;
+        break;
+    case 4:
+        fD4 = 1;
+        glowType = 8;
+        break;
+    }
+}
+#endif
