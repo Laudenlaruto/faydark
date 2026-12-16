@@ -97,6 +97,37 @@ extern int bossMeterCurrent;          // the boss's health, as the boss meter sh
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
 
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
+                        float unused, int attach);
+void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
+                    float unused, int attach);
+
+// Trigger 1 puts it on the boss meter and starts its music; trigger 0 turns its weapon to dust, or when it has none gives it
+// one in a burst of sparkles.
+void MummyKing::msg_trigger(int id)
+{
+    if (id == 1) {
+        flags64 &= ~0x4000000LL;
+        flags &= ~0x1000000;
+        strcpy(bossMeterName, "MummyKing");
+        bossMeterCurrent = (int)hitPoints;
+        soundResetStream(0);
+        soundStartMusic("mx_boss_act3_mumking_l.vag", 0x103);
+    } else if (id == 0) {
+        if (*(int *)((char *)this + 0x3C0)) {
+            fxWeaponToDust((_modelHeader *)resources[1].anim, (_modelHeader *)resources[14].anim, &animation, pos, heading,
+                           speedScale, 0.0f, 0);
+            *(int *)((char *)this + 0x3C0) = 0;
+        } else {
+            *(int *)((char *)this + 0x3C0) = 0xE;
+            fxWeaponToSparkles((_modelHeader *)resources[1].anim, (_modelHeader *)resources[14].anim, &animation, pos, heading,
+                               speedScale, 0.0f, 0);
+        }
+    }
+}
+
 // Unless bit 26 of its flags is set, the meter follows its hit points.
 void MummyKing::msg_hurt(float damage, GameObject *from, int kind)
 {

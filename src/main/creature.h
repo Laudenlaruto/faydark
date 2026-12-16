@@ -446,6 +446,7 @@ public:
     int bSpawnMummy();
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
+    void msg_trigger(int id);
 };
 class SpiderQueen : public Creature {
 public:
