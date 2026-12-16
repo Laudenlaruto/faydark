@@ -363,3 +363,171 @@ void Vampire::msg_run()
         break;
     }
 }
+
+#ifdef NONMATCHING
+#define LORD_WINGS (*(int *)((char *)this + 0x3C0))
+#define LORD_F3C8 (*(int *)((char *)this + 0x3C8))
+#define LORD_F3CC (*(int *)((char *)this + 0x3CC))
+#define LORD_F3D4 (*(int *)((char *)this + 0x3D4))
+#define LORD_F3DC (*(int *)((char *)this + 0x3DC))
+#define LORD_F3E0 (*(int *)((char *)this + 0x3E0))
+
+// Draft: the lord's states pick an animation of its model; the wings flag (0x3C0) selects the flying variants, states 14 to 17
+// are the attacks that count down the combo counter at 0x3D4, 10 dies. It goes back to a lord (convertToLord) after every state
+// but 7 and 10 while it is a bat.
+// NONMATCHING: 507/508 identical, same size 0x7f0; only the last test (newState != 10) is a plain beq here against a branch-likely
+// (beql with the state reload in its delay slot) in retail.
+void VampireLord::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x5A + 0x5A);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
+        break;
+    case 21:
+        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
+        LORD_F3C8 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
+        f100 = (GameObject *)(int)((double)stunStart + 90.0);
+        break;
+    case 7:
+        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
+        LORD_F3C8 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
+        f100 = (GameObject *)(stunStart + 0xF0);
+        break;
+    case 3:
+        if (state != 3) {
+            if (LORD_WINGS)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0x803);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
+            animGlobalSync(&animation);
+        }
+        break;
+    case 5:
+        if (LORD_WINGS)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        break;
+    case 18:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 6);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0xB4);
+        break;
+    case 19:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.5f, 4);
+        animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x20);
+        LORD_F3CC = 0;
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        f100 = (GameObject *)0x14;
+        break;
+    case 20:
+        flags64 |= 0x200LL;
+        if (LORD_WINGS) {
+            if (LORD_F3D4 >= 3)
+                soundPlaySequence((AnimationHeader *)resources[23].anim, this, 1.0f);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 3);
+        } else {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 3);
+        }
+        break;
+    case 13: {
+        float t = 0.1f;
+        LORD_F3E0 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, t, t, 0x808);
+        LORD_F3CC = 0;
+        break;
+    }
+    case 14:
+        if (LORD_F3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (LORD_F3D4 == 1)
+                LORD_F3DC = stunStart + eRand() % 3 * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (LORD_F3D4)
+            LORD_F3D4--;
+        break;
+    case 15:
+        if (LORD_F3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (LORD_F3D4 == 1)
+                LORD_F3DC = stunStart + eRand() % 3 * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (LORD_F3D4)
+            LORD_F3D4--;
+        break;
+    case 16:
+        if (LORD_F3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (LORD_F3D4 == 1)
+                LORD_F3DC = stunStart + eRand() % 3 * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (LORD_F3D4)
+            LORD_F3D4--;
+        break;
+    case 17:
+        LORD_F3E0 = 0;
+        if (LORD_F3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (LORD_F3D4 == 1)
+                LORD_F3DC = stunStart + (eRand() & 3) * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (LORD_F3D4)
+            LORD_F3D4--;
+        break;
+    case 9:
+        newState = 8;
+    case 8:
+        if (state == 6 && (animation.status & 8)) {
+            newState = state;
+            break;
+        }
+        if (LORD_WINGS && (flags64 & 0x200)) {
+            animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 0x810);
+            break;
+        }
+        newState = state;
+        break;
+    case 10:
+        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "vampirefang");
+        LORD_F3C8 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
+        f100 = (GameObject *)(stunStart + eRand() % 0xB4 + 0xB4);
+        vfnC0();
+        break;
+    case 22:
+        break;
+    }
+    if (hasCustomModel) {
+        if (newState != 7 && newState != 10)
+            convertToLord();
+    }
+    state = newState;
+}
+#endif
