@@ -410,8 +410,13 @@ public:
 struct Matrix34;
 class Minion : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    int f3C0;                   // 0x3C0
     int hasWeapon;              // 0x3C4: draws attachment 0xAC of its model (resource 21, its texture 22)
+    int f3C8;                   // 0x3C8
+    char pad3CC[0x3D4 - 0x3CC];
+    float f3D4;                 // 0x3D4
+    float f3D8;                 // 0x3D8
+    Minion(Point3 pos, short heading, char **tags);
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
