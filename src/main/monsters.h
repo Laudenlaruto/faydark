@@ -313,10 +313,12 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initWeapon();
+    void setState(int newState);
+    void dropItem(int which);
     GameObject *clone();
 };
 
-class Spider : public Creature {
+class Spider: public Creature {
 public:
     int kind;                   // 0x3C0: 1 and 2 are the other two skins
     char pad3C4[0x3C8 - 0x3C4];

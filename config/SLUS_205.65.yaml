@@ -1117,8 +1117,8 @@ segments:
       - [0x1446F8, cpp, decomp/skeletondraw_695]  # decompiled, see config/decompiled.txt
       - [0x144880, asm, main/Skeleton_2]  # 7 funcs
       - [0x1468A0, cpp, decomp/skeleton_696]  # decompiled, see config/decompiled.txt
-      - [0x1469D0, asm, main/Skelight]  # 2 funcs
-      - [0x146F10, cpp, decomp/skeleton_697]  # decompiled, see config/decompiled.txt
+      - [0x1469D0, asm, main/Skelight]  # 1 funcs
+      - [0x146CF0, cpp, decomp/skeleton_697]  # decompiled, see config/decompiled.txt
       - [0x147250, cpp, decomp/stubs13_698]  # decompiled, see config/decompiled.txt
       - [0x147288, cpp, decomp/skeleton_699]  # decompiled, see config/decompiled.txt
       - [0x1473F0, cpp, decomp/stubs5_700]  # decompiled, see config/decompiled.txt

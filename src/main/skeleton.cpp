@@ -146,6 +146,52 @@ int Skelight::msg_load(char *buf)
     return buf - start;
 }
 
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+void Skelight::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + 0x3C);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        f100 = (GameObject *)(stunStart + 0x12C);
+        break;
+    case 3:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)1;
+        break;
+    case 8:
+        newState = state;
+        break;
+    case 10:
+        flags |= 2;
+        flags64 |= 0x20000000000LL;
+        dropItem(8);
+        objectAddToDeleteList(this);
+        break;
+    case 13:
+        break;
+    }
+    state = newState;
+}
+
 // Picks the nearest skeleton in front of it (within 120 units, not itself, without a leader, not circular) as its leader and
 // links the two lists (0x3C4 of the leader, 0x3C0 of itself).
 // Draft, not matching (0x240 against 0x244 bytes, gcc takes an extra float register for the hoisted 0.5f).
