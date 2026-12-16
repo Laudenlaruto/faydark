@@ -4,6 +4,48 @@
 #include "world.h"
 #include "netlobby.h"
 
+void objectAddToSlowRunList(GameObject *o);
+extern "C" char *strcpy(char *, const char *);
+void *lumpFindResource(char *lump, char *name);
+void animRandomizeTime(AnimationState *a);
+extern char playedStinger;
+extern char D_00472040[];   // "showName"
+
+NPC::NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *idle, int v, float speed, char **tags)
+    : Creature(pos, heading, 0, 8.0f, tags)
+{
+    char *self = (char *)this;
+    turnSpeed = 0.7f;
+    strcpy(self + 0x3C0, name);
+    strcpy(self + 0x3E0, model);
+    strcpy(self + 0x400, tex);
+    *(short *)(self + 0x42A) = v;
+    flags |= 0x1000008;
+    for (int i = 4; i >= 0; i--)
+        f58[i] = 1.0f;
+    c28 = 0x24;
+    radius = 20.0f;
+    active = 0;
+    *(void **)(self + 0x420) = lumpFindResource(self + 0x3C0, self + 0x3E0);
+    *(void **)(self + 0x424) = lumpFindResource(self + 0x3C0, self + 0x400);
+    state = 0;
+    flags |= 0x100000;
+    turnSpeed = 0.5f;
+    moveSpeed = speed;
+    *(int *)(self + 0x470) = 0;
+    animInitState(&animation);
+    if (lumpFindResource(self + 0x3C0, idle)) {
+        animAdd(&animation, (AnimationHeader *)lumpFindResource(self + 0x3C0, idle), 1);
+        animRandomizeTime(&animation);
+    }
+    activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), 0);
+    objectAddToSlowRunList(this);
+    if (!findTagString(D_00472040, 0))
+        flags &= ~0x100000;
+    playedStinger = 0;
+    finishConstruction();
+}
+
 // Saves the NPC: its lump name, two more names from its record, a short at 0x42A, the chunk set and the speed.
 int NPC::msg_save(char *buf)
 {

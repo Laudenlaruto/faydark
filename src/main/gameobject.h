@@ -833,6 +833,7 @@ public:
     char lumpName[1];           // 0x3C0
     char pad3C1[3];
     char pad3C4[0x478 - 0x3C4]; // the rest of the class is not laid out yet (clone() allocates 0x478)
+    NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *idle, int v, float speed, char **tags);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int msg_load(char *buf);
     int msg_save(char *buf);
