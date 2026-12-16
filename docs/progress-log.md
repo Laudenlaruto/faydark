@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-16 (unattended run, 16:10-17:30 UTC): Minion and Mummy units started
+- New exact matches: Minion::Minion, Minion::getSoulAttachMatrix, DustDevil::DustDevil, ~DustDevil, DustDevil::msg_run,
+  MummyKing::msg_trigger, plus the 9-arg NPC ctor and Rondo::setState.
+- Total now 1,148,156 / 3,840,588 code bytes (29.895%), 4990 functions.
+- Drafts parked (NONMATCHING): NPC::NPC(Point3,short,char**) 192/224 (declaring it in gameobject.h shifts Player::msg_hurt, so it is
+  `#if 0`), MummySnake ctor 34/54 (retail keeps this+0x50 in a fifth saved register), SpawnMummy ctor 48/57 (s1/s2 swapped).
+- Unsolved: NPC::setState 62/88, Rondo::msg_draw 105/116, Rondo::msg_run 174/180, FireBeetle::setState, mcHeartBeatRun,
+  Vehicle::backupJustForces 9/65, PreparePowerOff 29/35, VIMatrix33/44D operator*.
+- Not started: MummyKing::MummyKing (732), MummyKing::setState, Mummy::initType, MummySnake::msg_run, Mummy::Mummy, Minion::setState
+  (jump table) and Minion::msg_run.
+
 ## 2026-12-14 (unattended run, 02:00-03:20 UTC): GnomeNavigator, Mermaid, SeaMonster constructors and soundGetDialogDir matched
 - New exact matches: GnomeNavigator::GnomeNavigator, Mermaid::Mermaid, SeaMonster::SeaMonster, soundGetDialogDir (the last one found
   by the permuter).

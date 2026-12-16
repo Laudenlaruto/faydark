@@ -89,9 +89,9 @@ partial main/Goblin                             21   14976
 partial main/Torch                              20    7736
 wip   main/NPC                                17    7896
 done  main/Natasla                               4    1496
-todo  main/Minion                                 7    7168
+wip   main/Minion                                 7    7168
 partial main/Arenabeast                           7    5872
-todo  main/Mummy                                 29   22472
+wip   main/Mummy                                 29   22472
 todo  main/UndeadKnight                          13   14152
 todo  main/VampireLord                           15   15856
 todo  main/Skeleton                              22   15256
