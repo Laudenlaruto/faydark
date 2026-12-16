@@ -571,6 +571,18 @@ public:
     void msg_run();
 };
 
+// A snake of the Mummy King's: it follows up to two objects until its time (6 seconds) runs out.
+class MummySnake : public GameObject {
+public:
+    ListHead targets[2];        // 0x4C: the objects it follows (the second one when there is one)
+    int f54;                    // 0x54
+    int endFrame;               // 0x58: frameNm to end at
+    int f5C;                    // 0x5C
+    AnimationHeader *anim;      // 0x60
+    MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, AnimationHeader *anim);
+    void msg_run();
+};
+
 class SpawnMummy : public DustDevil {
 public:
     char *f58;                  // 0x58: tag handed to the spawned mummy

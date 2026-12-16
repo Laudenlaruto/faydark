@@ -23,6 +23,26 @@ DustDevil::~DustDevil()
     P_DeleteParticleSystem(particles);
 }
 
+__listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
+
+#ifdef NONMATCHING
+// 34/54 aligned: retail keeps this+0x50 (the second list head) in a fifth saved register from before the GameObject constructor.
+// Follows a, and b when given, for 360 frames.
+MummySnake::MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, AnimationHeader *anim_)
+    : GameObject(pos, 0, 0)
+{
+    flags |= 9;
+    targets[0].first = 0;
+    targets[1].first = 0;
+    anim = anim_;
+    listOnewayLink(&targets[0], (ListHead *)a, a);
+    if (b)
+        listOnewayLink(&targets[1], (ListHead *)b, b);
+    endFrame = frameNm + 0x168;
+    objectAddToRunList(this);
+}
+#endif
+
 // Whether the king may spawn a snake: not once the int at 0x46C reaches stunStart, then while one of the
 // per-player ints at 0x470 is still 0.
 int MummyKing::bSpawnSnake()
