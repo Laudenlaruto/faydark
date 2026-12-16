@@ -147,7 +147,7 @@ int WoodElfSoldier::bNextToEdge()
     if (!(worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f))
         return 1;
     Point3 b(icos(0x4000) * 30.0f, isin(0x4000) * 30.0f, 0.0f);
-    base = base + b;
+    base = pos + b;
     if (!(worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f))
         return 1;
     Point3 c(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
