@@ -835,6 +835,7 @@ public:
     int f3C4;                   // 0x3C4
     char pad3C8[0x478 - 0x3C8]; // the rest of the class is not laid out yet (clone() allocates 0x478)
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
+    int msg_load(char *buf);
     int msg_save(char *buf);
 };
 

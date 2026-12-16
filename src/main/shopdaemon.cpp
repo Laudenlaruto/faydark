@@ -6,8 +6,8 @@
 #include "font.h"
 #include "netlobby.h"
 #include "inventory.h"
-#include "gameobject.h"
 #include "texture.h"
+#include "gameobject.h"
 
 extern const char D_004849F0[];         // "hud.lmp"
 extern const char D_00467820[];         // "helpbar.tex"
