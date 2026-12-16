@@ -4994,3 +4994,4 @@ __tf5Rondo                                       src/main/npc.cpp
 __tf9DustDevil                                   src/main/mummyking.cpp
 setState__6Minioni                               src/main/minion.cpp
 setState__17UndeadKnightClonei                  src/main/undeadknight.cpp
+msg_draw__11VampireLord                          src/main/vampirelord.cpp

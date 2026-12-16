@@ -43,3 +43,36 @@ void VampireLord::convertToBat()
     flags |= 1;
     flags64 |= 0x100000;
 }
+
+extern char D_004858C0[]; // "bat.lmp"
+extern char D_004858D0[]; // "bat.vif"
+extern char D_004858D8[]; // "bat.tex"
+void modelSetShadowBrightness(float f);
+void modelResetOptionalParams();
+void modelSetRelightAttachment(Point3 at);
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws the bat model while it is a bat; otherwise the lord, and the wings (resources 21 and 22) once flag 0x3C0 is set.
+void VampireLord::msg_draw()
+{
+    if (hasCustomModel) {
+        modelSetShadowBrightness(0.0f);
+        _modelHeader *m = (_modelHeader *)lumpFindResource(D_004858C0, D_004858D0);
+        _texture *t = (_texture *)lumpFindResource(D_004858C0, D_004858D8);
+        draw(m, t, 0);
+        modelResetOptionalParams();
+    } else {
+        modelSetShadowBrightness(0.0f);
+        _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+        modelResetOptionalParams();
+        if (*(int *)((char *)this + 0x3C0)) {
+            modelSetRelightAttachment(pos);
+            lightSetAmbientOffset((short *)((char *)this + 0x460));
+            modelDrawAttachment((_modelHeader *)resources[21].anim, (_texture *)resources[22].anim, 0, (_modelHeader *)resources[1].anim,
+                                rec, -1, -1, 0);
+            lightResetOptionalParams();
+            modelResetOptionalParams();
+        }
+    }
+}

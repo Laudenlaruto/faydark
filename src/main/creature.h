@@ -502,6 +502,7 @@ public:
     int enraged;                // 0x3F0: set once it went into state 0x15
     char pad3F4[0x490 - 0x3F4];
     _modelHeader *getModel();
+    void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void convertToBat();
     void convertToLord();
