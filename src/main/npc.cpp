@@ -222,7 +222,76 @@ void Rondo::setState(int newState)
     state = newState;
 }
 
-#ifdef NONMATCHING
+#if 0   // draft: build with NONMATCHING and `void msg_run();` declared in Rondo (that declaration shifts Cyclops::Cyclops)
+// 174/180 aligned, 0x2c0 vs 0x2d0: same miss as the Gnome drafts: retail keeps each `setState(n)` tail of the switch separate
+// (the f100 < stunStart test of state 7 is not shared with state 1's), ours cross-jumps them.
+// Each frame: state 0 goes wandering (1) when it is far from home or has idled long enough, 1 walks to its target and then
+// back to 0, 7 flees a linked enemy until its timer is over, 6 swings at its enemy, and 10 (dying) leaves the run list.
+void Rondo::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    objectActivationCheck(600);
+    int adv = creatureAdvanceAnimation(1.0f);
+    slideBack(0.3f);
+    vfn19b();
+    switch (state) {
+    case 0:
+        if (bFarFromHome())
+            setState(1);
+        else if (alternateEnemyInZone(0.0f, 20.0f, heading, 0x7FFF))
+            setState(6);
+        else if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if (alternateEnemyInZone(0.0f, 20.0f, heading, 0x7FFF))
+            setState(6);
+        else if (steerAndRouteToPosition(wanderTarget))
+            setState(0);
+        else if ((int)f100 < stunStart)
+            setState(0);
+        break;
+    case 7:
+        if ((int)f100 >= stunStart && f3C0)
+            flee2(*(GameObject **)(f3C0 + 0xC));
+        else
+            setState(0);
+        break;
+    case 5:
+        if (bExitStatePersueIdle())
+            setState(0);
+        break;
+    case 6:
+        if (enemies.first) {
+            if (adv & 1)
+                produceMeleeDamage(36.0f, statA, statB, statC, 1, 0);
+            turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            setState(0);
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(0);
+        break;
+    case 9:
+        if (stunEnd < stunStart)
+            setState(0);
+        break;
+    case 10:
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    default:
+        setState(0);
+        break;
+    }
+}
+#endif
+
+#if 0   // draft: build with NONMATCHING and `void msg_draw();` declared in Rondo
 // 105/116 aligned, 0x1d8 vs 0x1c8: same miss as Gnome::msg_draw: retail tests the camera with xori and loads the 1 only after
 // scriptStart; we keep the f34 value in s2 and reuse it as the constant. Permuter found nothing in 15000 iterations.
 // Needs `void msg_draw();` declared in Rondo; declaring it (with msg_run/setState) shifts Cyclops::Cyclops, so it is left out.
