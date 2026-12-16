@@ -599,6 +599,7 @@ public:
 class UndeadKnightClone : public Creature {
 public:
     UndeadKnightClone(Point3, short, char **);
+    void msg_draw();
     void setState(int newState);
 };
 

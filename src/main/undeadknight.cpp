@@ -351,4 +351,60 @@ UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature
     setAnimEventFlags(0xE, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
+
+extern unsigned int asyncRandState;
+extern _texture *haloTexture5;
+extern float D_00481D14, D_00481D18, D_00481D1C;
+void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Matrix34 *out, float scale);
+
+static inline int asyncRand()
+{
+    asyncRandState = asyncRandState * 0x19660D + 0x3C6EF35F;
+    return asyncRandState >> 16;
+}
+
+// Draft: 64 glowing sprites trail the afterimage (a sphere-random kick, pulled back once they stray past the clone's radius),
+// then the two ghost layers are drawn through the model's attachment 0 and 1 when switched on at 0x9FC and 0xA88.
+// NONMATCHING: the sprite loop is written from the asm; the constants D_00481D14.. are unnamed and the spills (sq) are not reproduced.
+void UndeadKnightClone::msg_draw()
+{
+    Point3 *trail = (Point3 *)((char *)this + 0x3C0);
+    Point3 *drift = (Point3 *)((char *)this + 0x6C0);
+    for (int i = 0; i < 64; i++) {
+        Point3 r;
+        do {
+            r.x = (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            r.y = (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            r.z = (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
+        r.x *= 1.5f;
+        r.y *= 1.5f;
+        r.z *= 1.5f;
+        if (radius * D_00481D1C * 6.25f * radius < trail[i].x * trail[i].x + trail[i].y * trail[i].y + trail[i].z * trail[i].z)
+            r += trail[i] * D_00481D14;
+        drift[i] += r;
+        drift[i] = drift[i] * D_00481D18;
+        trail[i] += drift[i];
+        Point3 at = trail[i] + pos;
+        at.z += radius;
+        at.z += *(float *)((char *)this + 0x20) * 0.75f;
+        P_FaceSprite(at, 30.0f, 500.0f, 0, 0, 0, 200, haloTexture5, 0, 0);
+    }
+    if (*(int *)((char *)this + 0x9FC)) {
+        _modelHeader *m = getModel();
+        Point3 p, d;
+        Matrix34 mat;
+        modelGetCharAttachmentPos(m, pos, heading, &animation, 0, &p, &d, speedScale);
+        modelGetCharAttachmentMatrix((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, &mat, speedScale);
+        modelDraw((_modelHeader *)resources[22].anim, (_texture *)resources[23].anim, 1, p, &mat, &animation, activeChunks, 0, 0);
+    }
+    if (*(int *)((char *)this + 0xA88)) {
+        _modelHeader *m = getModel();
+        Point3 p, d;
+        Matrix34 mat;
+        modelGetCharAttachmentPos(m, pos, heading, &animation, 1, &p, &d, speedScale);
+        modelGetCharAttachmentMatrix((_modelHeader *)resources[1].anim, pos, heading, &animation, 1, &mat, speedScale);
+        modelDraw((_modelHeader *)resources[24].anim, (_texture *)resources[25].anim, 1, p, &mat, &animation, activeChunks, 0, 0);
+    }
+}
 #endif
