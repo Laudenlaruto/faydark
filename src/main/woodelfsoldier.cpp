@@ -42,6 +42,16 @@ void WoodElfSoldier::leaveCommander()
     }
 }
 
+// Takes itself out of the commander list: destroys the entry whose commander is this soldier.
+void WoodElfSoldier::deleteCommander()
+{
+    for (int i = 0; i < 10; i++) {
+        ListHead *e = &m_commanderList[i];
+        if (e->first && e->first->object == this)
+            listDestroy(e);
+    }
+}
+
 // The nearest commander (within 600 units) that is not flagged 8 and has no soldier yet; leaves its own commander first.
 WoodElfSoldier *WoodElfSoldier::findCommander()
 {

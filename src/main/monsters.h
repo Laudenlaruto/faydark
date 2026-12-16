@@ -384,6 +384,7 @@ public:
     static ListHead m_commanderList[10];
     void initType();
     void addCommander();
+    void deleteCommander();
     WoodElfSoldier *findCommander();
     int joinCommander();
     void leaveCommander();
