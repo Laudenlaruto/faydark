@@ -442,6 +442,7 @@ public:
 };
 class MummyKing : public Creature {
 public:
+    MummyKing(Point3 pos, short heading, char **tags);
     int bSpawnSnake();
     int bSpawnMummy();
     void msg_draw();
