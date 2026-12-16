@@ -1,6 +1,7 @@
 // Unit main/WoodElfSoldier.
 #include "monsters.h"
 #include "list.h"
+#include "vec.h"
 
 // Picks the model chunks of its variant (0: 0x80, 1: 0x100 and it becomes a commander, 3: 0x4000, else 0x200).
 void WoodElfSoldier::initType()
@@ -39,6 +40,18 @@ void WoodElfSoldier::leaveCommander()
         other->first = 0;
         listDestroy(mine);
         mine->first = 0;
+    }
+}
+
+// Flies the arrow along its yaw (400 units a second, with a downward slope) and ends it when it drops below z = 0.
+void WoodElfSoldier::moveArrow()
+{
+    if (arrowActive) {
+        Point3 v(icos(arrowYaw) * 400.0f, isin(arrowYaw) * 400.0f, isin(-0x2000) * 400.0f);
+        Point3 d = v * 0.0166666657f;
+        arrowPos += d;
+        if (arrowPos.z < 0.0f)
+            arrowActive = 0;
     }
 }
 
