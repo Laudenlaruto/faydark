@@ -67,6 +67,7 @@ class Vampire : public Creature {
 public:
     Vampire(Point3, short, char **);
     void msg_draw();
+    void setState(int newState);
     GameObject *clone();
 };
 

@@ -154,3 +154,94 @@ void VampireLord::msg_trigger(int id)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// Draft: the vampire's states pick an animation of its model; 8 and 9 are the one-shot attacks (they keep the state while
+// the animation flag 8 is set), 10 dies and drops treasure, the unlisted states leave the state alone.
+// NONMATCHING: 264/299 aligned, size 0x4ac vs 0x480; retail keeps the shared 0.1f of states 6 and 16 in a saved float register
+// ($f20, frame 0xA0 vs 0x90), ours reloads it.
+void Vampire::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    AnimationHeader *h;
+    float t;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x5A + 0x5A);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 13:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.3f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        if (state != 3)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+        break;
+    case 15: {
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+        short d = findClearPath(pos, heading, eRand() & 1, 3.0f) - heading;
+        int idx;
+        if (d < -0x5FFF)
+            idx = 11;
+        else if ((unsigned)(d - 0x2000) < 0x4000)
+            idx = 10;
+        else
+            idx = 12;
+        animAddOneShot(&animation, (AnimationHeader *)resources[idx].anim, 0.01f, 0.1f, 0x808);
+        break;
+    }
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
+        break;
+    case 6:
+        t = 0.1f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, t, 3);
+        h = (AnimationHeader *)resources[5].anim;
+        goto oneshot;
+    case 16:
+        t = 0.1f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, t, 3);
+        h = (AnimationHeader *)resources[3 + (eRand() & 1)].anim;
+    oneshot:
+        animAddOneShot(&animation, h, t, t, 0x808);
+        f100 = (GameObject *)0x14;
+        break;
+    case 9:
+        newState = 8;
+    case 8:
+        if (state == 6 && (animation.status & 8))
+            newState = state;
+        if (state == 0x10 && (animation.status & 8)) {
+            newState = state;
+            break;
+        }
+        animAddOneShot(&animation, (AnimationHeader *)resources[13 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x810);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "vampirefang");
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7 + eRand() % 3].anim, 0.3f, 0x806);
+        f100 = (GameObject *)stunStart;
+        flags |= 0x4000;
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
