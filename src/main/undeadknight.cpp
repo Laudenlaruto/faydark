@@ -292,4 +292,63 @@ void UndeadKnight::setState(int newState)
     }
     state = newState;
 }
+
+extern "C" int strcmp(const char *a, const char *b);
+extern char levelName[];
+extern const char D_004858B8[]; // "battle3"
+
+// Draft: the afterimage is a Creature with a white-ish light at 0x9C0 and its own light position at 0x9F0.
+// NONMATCHING: the two empty loops (inlined array constructors) and the light/field layout past 0x9C0 are only reproduced by offset.
+UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags)
+{
+    Point3 spot = at;
+    Light *l = (Light *)((char *)this + 0x9C0);
+    l->castsFloorLight = 0;
+    *(Point3 *)((char *)this + 0x9F0) = spot;
+    l->worldCol[0] = 0xFF;
+    l->worldCol[2] = 0x80;
+    l->colR = 0xFF;
+    l->colG = 0x80;
+    l->colB = 0x80;
+    l->worldCol[1] = 0x80;
+    l->worldRadius = 120.0f;
+    l->worldDirZ = 0.00006944444f;
+    l->worldCol[3] = -0x10;
+    l->radius = 120.0f;
+    l->intensity = 0.00006944444f;
+    l->worldDirW = 0;
+    l->f10 = -0x10;
+    l->mode = 0;
+    lightAdd(l);
+    c28 = 0x14;
+    flags64 |= 0x2202002LL << 16;
+    radius = 20.0f;
+    createdFrame = frameNm;
+    *((char *)this + 0xAC) = 1;
+    *(int *)((char *)this + 0xA88) = 1;
+    f58[0] = -0.2f;
+    f58[2] = 0.6f;
+    f58[4] = 0.3f;
+    speedScale = 1.3f;
+    moveSpeed = 0;
+    turnSpeed = 1.2f;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    *(int *)((char *)this + 0x9FC) = 1;
+    *(float *)((char *)this + 0x64) = 1.0f;
+    if (!strcmp(levelName + 0x51, D_004858B8))
+        setParameters(1.4f, 1.2f, 1.0f, 1.0f, 0.01f, 1);
+    else
+        setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.2f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[10].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.2f, 1, 0.6f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.2f, 1, 0.6f, 2, 1.0f, 2, 0.0f, 0);
+    setAnimEventFlags(5, 0.3f, 4, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.3f, 1, 0.8f, 1, 1.6f, 4, 0.0f, 0);
+    setAnimEventFlags(0xE, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
 #endif
