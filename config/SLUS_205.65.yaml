@@ -1076,8 +1076,8 @@ segments:
       - [0x133280, asm, main/NPC_4]  # 1 funcs
       - [0x1332A0, cpp, decomp/natasla_673]  # decompiled, see config/decompiled.txt
       - [0x133878, cpp, decomp/minion_674]  # decompiled, see config/decompiled.txt
-      - [0x133BD0, asm, main/Minion]  # 2 funcs
-      - [0x1352D0, cpp, decomp/minion_675]  # decompiled, see config/decompiled.txt
+      - [0x133BD0, asm, main/Minion]  # 1 funcs
+      - [0x134E30, cpp, decomp/minion_675]  # decompiled, see config/decompiled.txt
       - [0x135478, cpp, decomp/arenabeast_676]  # decompiled, see config/decompiled.txt
       - [0x1357F0, asm, main/Arenabeast]  # 1 funcs
       - [0x1364C8, cpp, decomp/arenabeast_677]  # decompiled, see config/decompiled.txt

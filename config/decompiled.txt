@@ -4992,3 +4992,4 @@ msg_run__9DustDevil                            src/main/mummyking.cpp
 _$_9DustDevil                                  src/main/mummyking.cpp
 __tf5Rondo                                       src/main/npc.cpp
 __tf9DustDevil                                   src/main/mummyking.cpp
+setState__6Minioni                               src/main/minion.cpp
