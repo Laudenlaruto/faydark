@@ -93,7 +93,7 @@ wip   main/Minion                                 7    7168
 partial main/Arenabeast                           7    5872
 wip   main/Mummy                                 29   22472
 wip   main/UndeadKnight                        13   14152
-todo  main/VampireLord                           15   15856
+wip   main/VampireLord                          15   15856
 todo  main/Skeleton                              22   15256
 todo  main/WoodElfSoldier                        22   11184
 partial main/Ascii2Sjis                            2     424

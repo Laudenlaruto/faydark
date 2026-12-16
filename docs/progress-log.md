@@ -2,7 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy and UndeadKnight units continued
+## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
+- VampireLord: exact match VampireLord::msg_draw; drafts Vampire::Vampire 130/138 (same size), VampireLord::msg_trigger 84/138
+  (0x228 vs 0x224), Vampire::setState 264/299 (0x4ac vs 0x480; retail keeps a shared 0.1f in $f20). Also UndeadKnightClone::msg_draw
+  draft 117/345 (0x4e8 vs 0x564). Not started: VampireLord::VampireLord, VampireLord::setState, VampireLord::msg_run, Vampire::msg_run.
 - New exact matches: Minion::setState (4c14531) and UndeadKnightClone::setState (d10d98f).
 - Drafts parked (NONMATCHING): MummyKing::setState, Mummy::initType 259/296, Mummy::Mummy 376/397 (0x638 vs 0x640),
   MummySnake::msg_run 304/357, UndeadKnight::UndeadKnight 156/191, UndeadKnight::setState 351/412 (case 19 Point3 temporaries),
