@@ -245,3 +245,121 @@ void Vampire::setState(int newState)
     state = newState;
 }
 #endif
+
+void fxRunCreatureFire(_modelHeader *m, AnimationState *a, Point3 at, short h, FxCreatureState *fx, float f0, float f1, float f2,
+                       float f3);
+
+// Draft: the plain vampire's brain. Idle and wander states look for an enemy, 3 chases it and picks one of the attacks (6, 15 and
+// 16), 10 is the burning death that removes it from the run list.
+void Vampire::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    int adv = creatureAdvanceAnimation(1.0f);
+    slideBack(0.5f);
+    vfn19b();
+    move2(Point3(0.0f, 0.0f, 0.0f));
+    switch (state) {
+    case 0:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if (enemyInZone(500.0f, 0x4650))
+            setState(3);
+        else if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if (enemyInZone(500.0f, 0x4650))
+            setState(3);
+        else
+            smartWander();
+        break;
+    case 13:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if (enemyInZone(500.0f, 0x4650))
+            setState(3);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first) {
+            setState(0);
+        } else if (enemyInZone(radius + 20.0f, 0x1388)) {
+            setState(6);
+        } else if (enemyInZone(90.0f, 0xBB8)) {
+            if ((eRand() & 3) == 0)
+                setState(15);
+            else
+                setState(16);
+        } else if (objectIsCrowded((GameObject *)enemies.first->object, radius * 6.0f, radius * 3.0f, 0)) {
+            setState(14);
+        } else {
+            steerAndRouteToEnemy();
+        }
+        break;
+    case 5:
+        if (enemyInZone(radius + 20.0f, 0x1388))
+            setState(6);
+        else if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 15:
+        if (!(animation.status & 8))
+            setState(3);
+        break;
+    case 14:
+        if (enemies.first) {
+            if ((int)f100 < stunStart) {
+                setState(3);
+            } else if (!objectIsCrowded((GameObject *)enemies.first->object, radius * 6.0f, radius * 3.0f, 1)) {
+                setState(3);
+            }
+            turnToFaceEnemy();
+        } else {
+            setState(0);
+        }
+        break;
+    case 6:
+        if (enemies.first) {
+            if (adv & 1)
+                produceMeleeDamage(36.0f, statA, statB, statC, 8, 0);
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            setState(15);
+        break;
+    case 16:
+        if (enemies.first) {
+            if (adv & 1)
+                produceMeleeDamage(80.0f, statA, statB, statC, 8, 0);
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            f100 = (GameObject *)((int)f100 - 1);
+        if ((int)f100 <= 0)
+            setState(3);
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(3);
+        break;
+    case 10:
+        fxRunCreatureFire((_modelHeader *)resources[1].anim, &animation, pos, heading, &fx, 1.0f, speedScale, fE4,
+                          (float)(unsigned char)c28);
+        if ((int)f100 + 0x3C < stunStart) {
+            flags |= 2;
+            flags64 |= 0x20000000000LL;
+        }
+        if ((float)(int)f100 + 75.0f < (float)stunStart)
+            objectRemoveFromRunList(this);
+        break;
+    }
+}

@@ -67,11 +67,12 @@ class Vampire : public Creature {
 public:
     Vampire(Point3, short, char **);
     void msg_draw();
+    void msg_run();
     void setState(int newState);
     GameObject *clone();
 };
 
-class Ant : public Creature {
+class Ant: public Creature {
 public:
     signed char variant;        // 0x3C0: draws its second texture when set
     char pad3C1[0x3C4 - 0x3C1];
