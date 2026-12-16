@@ -4986,3 +4986,5 @@ msg_trigger__3NPCi                             src/main/npc.cpp
 __5RondoG6Point3sPPc                           src/main/npc.cpp
 getSoulAttachMatrix__6MinionP8Matrix34         src/main/minion.cpp
 __6MinionG6Point3sPPc                          src/main/minion.cpp
+__9DustDevilG6Point3                           src/main/mummyking.cpp
+_$_9DustDevil                                  src/main/mummyking.cpp

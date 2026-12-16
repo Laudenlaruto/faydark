@@ -1094,7 +1094,7 @@ segments:
       - [0x13BCF0, cpp, decomp/mummy_683]  # decompiled, see config/decompiled.txt
       - [0x13BE40, cpp, decomp/minibosses_684]  # decompiled, see config/decompiled.txt
       - [0x13BEB8, cpp, decomp/mummyking_685]  # decompiled, see config/decompiled.txt
-      - [0x13C060, asm, main/DustDevil]  # 5 funcs
+      - [0x13C150, asm, main/SpawnMummy]  # 3 funcs
       - [0x13C330, asm, main/UndeadKnight]  # 1 funcs
       - [0x13C638, cpp, decomp/undeadknight_686]  # decompiled, see config/decompiled.txt
       - [0x13C798, asm, main/UndeadKnightClone]  # 7 funcs
@@ -2298,7 +2298,7 @@ segments:
       - [0x215B68, cpp, decomp/minion_1468]  # decompiled, see config/decompiled.txt
       - [0x215BB8, cpp, decomp/monsterdraw_1469]  # decompiled, see config/decompiled.txt
       - [0x215C70, cpp, decomp/mummy_1470]  # decompiled, see config/decompiled.txt
-      - [0x215D28, asm, main/SpawnMummy]  # 6 funcs
+      - [0x215D28, asm, main/SpawnMummy_2]  # 6 funcs
       - [0x216040, cpp, decomp/mummyking_1471]  # decompiled, see config/decompiled.txt
       - [0x216090, asm, main/UndeadKnight_2]  # 1 funcs
       - [0x216108, cpp, decomp/gameobject_1472]  # decompiled, see config/decompiled.txt

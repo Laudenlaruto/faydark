@@ -3,6 +3,26 @@
 #include "monsters.h"
 #include "list.h"
 
+extern int frameNm;
+int P_CreateParticleSystem();
+void P_DeleteParticleSystem(int id);
+void objectAddToRunList(GameObject *o);
+
+// Starts its particle system and waits 60 frames.
+DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
+{
+    flags |= 9;
+    particles = P_CreateParticleSystem();
+    startFrame = frameNm + 0x3C;
+    f4C = 0;
+    objectAddToRunList(this);
+}
+
+DustDevil::~DustDevil()
+{
+    P_DeleteParticleSystem(particles);
+}
+
 // Whether the king may spawn a snake: not once the int at 0x46C reaches stunStart, then while one of the
 // per-player ints at 0x470 is still 0.
 int MummyKing::bSpawnSnake()
