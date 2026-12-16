@@ -46,6 +46,84 @@ NPC::NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *id
     finishConstruction();
 }
 
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern "C" int strcmp(const char *, const char *);
+void *objectFindAnimation(GameObject *o, char *name);
+void objectAddToRunList(GameObject *o);
+extern char D_004857E8[];   // "name"
+extern int D_004857F0[];    // "npc"
+extern char D_00472050[];   // "lumpname"
+extern char D_004857F8[];   // "%s.lmp"
+extern char D_00485800[];   // "npc.lmp"
+extern char D_00485808[];   // "wakname"
+extern char D_00485810[];   // "%s.vif"
+extern char D_00485818[];   // "rawname"
+extern char D_00485820[];   // "%s.tex"
+extern char D_00485828[];   // "idle"
+extern char D_00472060[];   // "change%d"
+
+#if 0 // needs `NPC(Point3, short, char **);` in class NPC, but declaring it shifts Player::msg_hurt codegen
+// 192/224 aligned, 0x378 vs 0x380: the logic is right; retail keeps the lump pointer in s2 (ours s3), the tag-name constants in
+// s1 and the model/texture pointers in s1 too, and has a nop before the `change%d` loop that ours lacks.
+// Placed from the level: the lump, model, texture and name come from the object's tags (a "npc.lmp" lump means none given).
+NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0f, tags)
+{
+    char *self = (char *)this;
+    flags |= 0x1000008;
+    flags |= 0x100000;
+    c28 = 0x24;
+    radius = 20.0f;
+    turnSpeed = 0.5f;
+    moveSpeed = 60.0f;
+    state = 0;
+    *(int *)(self + 0x470) = 0;
+    if (!findTagString(D_004857E8, 0))
+        *(int *)(lumpName + 0x6C) = D_004857F0[0];
+    else
+        strcpy(lumpName + 0x6C, findTagString(D_004857E8, 0));
+    if (findTagString(D_00472050, 0))
+        sprintf(lumpName, D_004857F8, findTagString(D_00472050, 0));
+    else
+        sprintf(lumpName, D_004857F8, lumpName + 0x6C);
+    if (!strcmp(lumpName, D_00485800)) {
+        objectAddToDeleteList(this);
+        return;
+    }
+    char *model = self + 0x3E0;
+    if (findTagString(D_00485808, 0))
+        sprintf(model, D_00485810, findTagString(D_00485808, 0));
+    else
+        sprintf(model, D_00485810, lumpName + 0x6C);
+    *(void **)(self + 0x420) = lumpFindResource(lumpName, model);
+    char *tex = self + 0x400;
+    if (findTagString(D_00485818, 0))
+        sprintf(tex, D_00485820, findTagString(D_00485818, 0));
+    else
+        sprintf(tex, D_00485820, lumpName + 0x6C);
+    *(void **)(self + 0x424) = lumpFindResource(lumpName, tex);
+    AnimationState *a = &animation;
+    animInitState(a);
+    AnimationHeader *idle = (AnimationHeader *)objectFindAnimation(this, D_00485828);
+    if (idle) {
+        animAdd(a, idle, 1);
+        animRandomizeTime(a);
+    }
+    chunkSet = 0;
+    for (int i = 0; i < 32; i++) {
+        char buf[16];
+        sprintf(buf, D_00472060, i);
+        if (findTagString(buf, 0))
+            chunkSet |= 1 << i;
+    }
+    activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), chunkSet);
+    objectAddToRunList(this);
+    active = 1;
+    if (!findTagString(D_00472040, 0))
+        flags &= ~0x100000;
+    finishConstruction();
+}
+#endif
+
 // Saves the NPC: its lump name, two more names from its record, a short at 0x42A, the chunk set and the speed.
 int NPC::msg_save(char *buf)
 {
