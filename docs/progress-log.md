@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy and UndeadKnight units continued
+- New exact matches: Minion::setState (4c14531) and UndeadKnightClone::setState (d10d98f).
+- Drafts parked (NONMATCHING): MummyKing::setState, Mummy::initType 259/296, Mummy::Mummy 376/397 (0x638 vs 0x640),
+  MummySnake::msg_run 304/357, UndeadKnight::UndeadKnight 156/191, UndeadKnight::setState 351/412 (case 19 Point3 temporaries),
+  UndeadKnightClone::UndeadKnightClone 148/238 (inlined array-ctor loops and the light layout past 0x9C0 are guessed by offset).
+- Header caution: Player::msg_hurt is fragile, so new Creature/UndeadKnight declarations and layout changes in creature.h are gated
+  with `#ifdef NONMATCHING`; declaring a class and its methods in monsters.h is safe.
+- Not started: UndeadKnightClone::msg_draw, UndeadKnight::msg_run, UndeadKnightClone::msg_run, Mummy::msg_run, Mummy::setState,
+  MummyKing::msg_run, and the later queue units.
+
 ## 2026-12-16 (unattended run, 16:10-17:30 UTC): Minion and Mummy units started
 - New exact matches: Minion::Minion, Minion::getSoulAttachMatrix, DustDevil::DustDevil, ~DustDevil, DustDevil::msg_run,
   MummyKing::msg_trigger, plus the 9-arg NPC ctor and Rondo::setState.
