@@ -7,6 +7,109 @@ extern int frameNm;
 int P_CreateParticleSystem();
 void P_DeleteParticleSystem(int id);
 void objectAddToRunList(GameObject *o);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// The timers the king's states set (kept out of creature.h, see above).
+struct MummyKingTimers {
+    char padCreature[0x450];
+    int f450;                   // 0x450
+    char pad454[0x468 - 0x454];
+    int f468;                   // 0x468
+    int f46C;                   // 0x46C
+    char pad470[0x480 - 0x470];
+    int f480;                   // 0x480
+    int f484;                   // 0x484
+    char f488;                  // 0x488
+};
+
+#define KING_RES(n) ((AnimationHeader *)resources[n].anim)
+
+#ifdef NONMATCHING
+// Matches retail on its own (tools/match.py: OK), but declaring it in creature.h moves playerNewQuickSpellToggle and
+// hudAssignSpellBookSpell (62 bytes), so it stays out of the build until those two live in isolated.cpp.
+// Placed above the DustDevil constructor on purpose: retail calls it out of line from state 17, so it was not yet defined inline here.
+void MummyKing::setState(int newState)
+{
+    MummyKingTimers *t = (MummyKingTimers *)this;
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, KING_RES(8), 0.1f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        animAddTransitionTo(&animation, KING_RES(13), 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (state != 3 && state != 6 && state != 0xD && state != 0xF && state != 8) {
+            animAddTransitionTo(&animation, KING_RES(13), 0.1f, 0x803);
+            animGlobalSync(&animation);
+        }
+        break;
+    case 6:
+        animAddOneShot(&animation, KING_RES(3), 0.1f, 0.1f, 0x808);
+        break;
+    case 13:
+        t->f488 = eRand() & 1;
+        animAddOneShot(&animation, KING_RES(4), 0.1f, 0.1f, 0x808);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, KING_RES(11), 0.1f, 3);
+        f100 = (GameObject *)(stunStart + 0x78);
+        flags64 |= 0x200;
+        break;
+    case 15:
+        t->f46C = stunStart + 0x12C;
+        animAddOneShot(&animation, KING_RES(10), 0.1f, 0.1f, 0x808);
+        break;
+    case 16:
+        t->f450 = stunStart + 0x258;
+        f100 = (GameObject *)stunStart;
+        flags64 |= 0x200;
+        t->f468 = 0;
+        animAddTransitionTo(&animation, KING_RES(12), 0.1f, 3);
+        break;
+    case 17:
+        t->f480 = stunStart + 0x258;
+        animAddTransitionTo(&animation, KING_RES(11), 0.1f, 3);
+        new (blockAlloc(0x58)) DustDevil(pos);
+        t->f484 = 0;
+        f100 = (GameObject *)stunStart;
+        flags64 |= 0x200;
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9 || state == 0x11)
+            newState = state;
+        else
+            animAddOneShot(&animation, KING_RES(7), 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        if (state == 0x11)
+            newState = state;
+        else
+            animAddTransitionTo(&animation, KING_RES(8), 0.1f, 3);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, KING_RES(8), 0.1f, 3);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "mummytongue");
+        animAddTransitionTo(&animation, KING_RES(5), 0.1f, 6);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
+
 
 // Starts its particle system and waits 60 frames.
 inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
