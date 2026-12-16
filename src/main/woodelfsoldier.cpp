@@ -3,6 +3,9 @@
 #include "list.h"
 #include "vec.h"
 
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
+void matRot(Matrix34 *m, int axis, short ang);
+
 // Picks the model chunks of its variant (0: 0x80, 1: 0x100 and it becomes a commander, 3: 0x4000, else 0x200).
 void WoodElfSoldier::initType()
 {
@@ -52,6 +55,18 @@ void WoodElfSoldier::moveArrow()
         arrowPos += d;
         if (arrowPos.z < 0.0f)
             arrowActive = 0;
+    }
+}
+
+// Draws the flying arrow (the first global item's model) at its position, turned along its yaw and pitched down.
+void WoodElfSoldier::drawArrow()
+{
+    if (arrowActive) {
+        Matrix34 mat;
+        matMakeTransYaw(&mat, arrowPos, arrowYaw - 0x4000);
+        matRot(&mat, 0, -0x1C18);
+        modelDraw((_modelHeader *)item::globalItem[0].resource0, (_texture *)item::globalItem[0].resource1, 3, arrowPos, &mat,
+                  0, -1, 0, 0);
     }
 }
 
