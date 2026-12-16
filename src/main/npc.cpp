@@ -90,6 +90,41 @@ void NPC::msg_trigger(int id)
     }
 }
 
+#ifdef NONMATCHING
+extern char D_00472138[];   // "walk.anm"
+void animGlobalSync(AnimationState *a);
+
+// 62/88 aligned, 0x160 vs 0x158: retail tests newState == 1, then < 2, then == 0 (ours tests 0 first) and keeps `this` in s2
+// and newState in s1; it also has two separate 0.1f pool entries (D_004819D0/D4) where ours merges them. Permuter found nothing.
+// 0 idle (firlow after his trigger uses idle1), 1 wander: pick a destination and walk there.
+void NPC::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    int s = newState;
+    switch (s) {
+    case 0: {
+        AnimationHeader *h = 0;
+        if (*(int *)((char *)this + 0x470) && !strcasecmp((char *)this + 0x42C, D_00485838))
+            h = (AnimationHeader *)lumpFindResource((char *)this + 0x3C0, D_00472128);
+        if (!h)
+            h = (AnimationHeader *)objectFindAnimation(this, D_00485828);
+        if (h)
+            animAddTransitionTo(&animation, h, 0.1f, 3);
+        break;
+    }
+    case 1:
+        wanderTarget = getSmartRandomDestination(200);
+        if (state != s) {
+            animAddTransitionTo(&animation, (AnimationHeader *)lumpFindResource((char *)this + 0x3C0, D_00472138), 0.1f, 0x803);
+            animGlobalSync(&animation);
+        }
+        break;
+    }
+    state = newState;
+}
+#endif
+
 // Rondo: the trigger wakes it up in state 2 with its second chunk set showing.
 void Rondo::msg_trigger(int id)
 {
