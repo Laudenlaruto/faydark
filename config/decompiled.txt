@@ -4984,3 +4984,4 @@ __3NPCG6Point3sPcN33ifPPc                      src/main/npc.cpp
 msg_load__3NPCPc                               src/main/npc.cpp
 msg_trigger__3NPCi                             src/main/npc.cpp
 __5RondoG6Point3sPPc                           src/main/npc.cpp
+getSoulAttachMatrix__6MinionP8Matrix34         src/main/minion.cpp

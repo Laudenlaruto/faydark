@@ -1077,7 +1077,6 @@ segments:
       - [0x1332A0, cpp, decomp/natasla_673]  # decompiled, see config/decompiled.txt
       - [0x133878, asm, main/Minion]  # 3 funcs
       - [0x1352D0, cpp, decomp/minion_674]  # decompiled, see config/decompiled.txt
-      - [0x135420, asm, main/Minion_2]  # 1 funcs
       - [0x135478, cpp, decomp/arenabeast_675]  # decompiled, see config/decompiled.txt
       - [0x1357F0, asm, main/Arenabeast]  # 1 funcs
       - [0x1364C8, cpp, decomp/arenabeast_676]  # decompiled, see config/decompiled.txt
@@ -2294,7 +2293,7 @@ segments:
       - [0x2158B8, cpp, decomp/goblin_1465]  # decompiled, see config/decompiled.txt
       - [0x215978, asm, main/Rondo_2]  # 2 funcs
       - [0x215A38, cpp, decomp/natasla_1466]  # decompiled, see config/decompiled.txt
-      - [0x215AF0, asm, main/Minion_3]  # 1 funcs
+      - [0x215AF0, asm, main/Minion_2]  # 1 funcs
       - [0x215B68, cpp, decomp/minion_1467]  # decompiled, see config/decompiled.txt
       - [0x215BB8, cpp, decomp/monsterdraw_1468]  # decompiled, see config/decompiled.txt
       - [0x215C70, cpp, decomp/mummy_1469]  # decompiled, see config/decompiled.txt

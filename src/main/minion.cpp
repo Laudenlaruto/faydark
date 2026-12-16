@@ -36,3 +36,12 @@ void Minion::msg_hurt(float damage, GameObject *from, int kind)
     strcpy(bossMeterName, "GreaterMinion");
     bossMeterCurrent = (int)hitPoints;
 }
+
+void modelGetCharAttachmentMatrix(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Matrix34 *out,
+                                  float scale);
+
+// The soul rides on attachment point 0 of its model.
+void Minion::getSoulAttachMatrix(Matrix34 *out)
+{
+    modelGetCharAttachmentMatrix((_modelHeader *)resources[1].anim, pos, heading, &animation, 0, out, speedScale);
+}
