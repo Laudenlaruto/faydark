@@ -588,7 +588,7 @@ public:
     char *f58;                  // 0x58: tag handed to the spawned mummy
     int spawned;                // 0x5C
     ListHead children;          // 0x60: the spawned object
-    ListNode *owner;            // 0x64: node of the object whose death ends the spell
+    ListHead owner;             // 0x64: list node of the object whose death ends the spell
     SpawnMummy(Point3 pos, char *tag, GameObject *who);
     void msg_run();
 };

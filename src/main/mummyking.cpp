@@ -9,7 +9,7 @@ void P_DeleteParticleSystem(int id);
 void objectAddToRunList(GameObject *o);
 
 // Starts its particle system and waits 60 frames.
-DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
+inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
 {
     flags |= 9;
     particles = P_CreateParticleSystem();
@@ -40,6 +40,20 @@ MummySnake::MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, 
         listOnewayLink(&targets[1], (ListHead *)b, b);
     endFrame = frameNm + 0x168;
     objectAddToRunList(this);
+}
+#endif
+
+#ifdef NONMATCHING
+// 48/57 aligned (DustDevil::DustDevil inlines as in retail): retail keeps `who` in s1 and `tag` in s2 (ours swapped) and takes
+// &owner before the vtable store.
+// Spawns a mummy once its DustDevil's wait is over, and ends when the mummy dies or `who` does.
+SpawnMummy::SpawnMummy(Point3 pos, char *tag, GameObject *who) : DustDevil(pos)
+{
+    children.first = 0;
+    f58 = tag;
+    owner.first = 0;
+    listOnewayLink(&owner, (ListHead *)who, who);
+    spawned = 0;
 }
 #endif
 
@@ -105,7 +119,7 @@ void SpawnMummy::msg_run()
         }
         spawned = 1;
     }
-    if (owner == 0 || (((GameObject *)owner->object)->flags & 8)) {
+    if (owner.first == 0 || (((GameObject *)owner.first->object)->flags & 8)) {
         if (children.first)
             ((Creature *)children.first->object)->setState(10);
     }
