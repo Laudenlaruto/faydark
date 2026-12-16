@@ -65,7 +65,9 @@ extern const float D_00481BF0, D_00481BF4, D_00481BF8, D_00481BFC, D_00481C00;
 // The king's state after the Creature part (members in creature.h would shift playerNewQuickSpellToggle and
 // hudAssignSpellBookSpell, so the constructor overlays them).
 struct MummyKingData {
-    char padCreature[0x408];
+    char padCreature[0x3C0];
+    int weapon;                 // 0x3C0
+    char pad3C4[0x408 - 0x3C4];
     struct Small {
         char pad[0x10];
         short s[8];             // 0x418
@@ -115,7 +117,7 @@ MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, hea
     f58[3] = D_00481BE4;
     f58[2] = D_00481BE8;
     speedScale = 1.0f;
-    *(int *)(p + 0x3C0) = 0xE;
+    d->weapon = 0xE;
     createdFrame = frameNm;
     f58[4] = D_00481BEC;
     moveSpeed = 0;
