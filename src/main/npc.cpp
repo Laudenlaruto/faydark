@@ -1,5 +1,8 @@
 // Unit main/NPC.
 #include "gameobject.h"
+#include "net.h"
+#include "world.h"
+#include "netlobby.h"
 
 // Saves the NPC: its lump name, two more names from its record, a short at 0x42A, the chunk set and the speed.
 int NPC::msg_save(char *buf)
@@ -155,6 +158,44 @@ Rondo::Rondo(Point3 pos, short heading, char **tags) : Creature(pos, heading, ro
     setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
+
+#ifdef NONMATCHING
+// 105/116 aligned, 0x1d8 vs 0x1c8: same miss as Gnome::msg_draw: retail tests the camera with xori and loads the 1 only after
+// scriptStart; we keep the f34 value in s2 and reuse it as the constant. Permuter found nothing in 15000 iterations.
+// Needs `void msg_draw();` declared in Rondo; declaring it (with msg_run/setState) shifts Cyclops::Cyclops, so it is left out.
+extern char D_00472070[];   // "exclamation"
+extern char D_00472080[];   // "exclamationShort"
+extern char D_00472098[];   // "icons.lmp"
+extern char D_004720A8[];   // "exclaim.tex"
+
+// Draws Rondo, then a bobbing exclamation mark over his head while his script says so (as in Gnome::msg_draw).
+void Rondo::msg_draw()
+{
+    draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (!gameCam)
+        return;
+    if (gameCam->f34 == 1) {
+        if (findTagString(D_00472070, 0)) {
+            if (scriptStart(findTagString(D_00472070, 0)) == 1) {
+                Point3 p(pos.x, pos.y, pos.z + 72.0f);
+                if (findTagString(D_00472080, 0))
+                    p.z = pos.z + 48.0f;
+                Point3 q;
+                Point3 *pq = &q;
+                float w = matTransform(pq, &worldViewMatrix, &p);
+                float inv = 1.0f / w;
+                pq->x *= inv;
+                pq->y *= inv;
+                pq->z *= inv;
+                _texture *tex = (_texture *)lumpFindResource(D_00472098, D_004720A8);
+                int y = (int)q.y;
+                int x = (int)(q.x * 0.5f);
+                textureDrawColor(tex, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+            }
+        }
+    }
+}
+#endif
 
 // Rondo: the trigger wakes it up in state 2 with its second chunk set showing.
 void Rondo::msg_trigger(int id)
