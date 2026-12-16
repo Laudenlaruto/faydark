@@ -64,6 +64,32 @@ int NPC::msg_load(char *buf)
     return buf - start;
 }
 
+extern "C" int strcasecmp(const char *, const char *);
+extern char cutMode;
+extern char levelName[];
+extern char D_00485858[];   // "sylea"
+extern char D_00485838[];   // "firlow"
+extern char D_00485860[];   // "hate3"
+extern char D_00472128[];   // "idle1.anm"
+
+// The cut-scene NPCs react to triggers: sylea toggles her second chunk set, firlow on hate3 plays his idle1 animation.
+void NPC::msg_trigger(int id)
+{
+    char *self = (char *)this;
+    if (cutMode && !strcasecmp(self + 0x42C, D_00485858)) {
+        if (id)
+            chunkSet = 2;
+        else
+            chunkSet = 0;
+        activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), chunkSet);
+    } else if (!strcasecmp(self + 0x42C, D_00485838) && !strcasecmp(levelName + 0x51, D_00485860)) {
+        *(int *)(self + 0x470) = 1;
+        animAddTransitionTo((AnimationState *)(self + 0x120), (AnimationHeader *)lumpFindResource(self + 0x3C0, D_00472128), 0.1f, 3);
+    } else {
+        Creature::msg_trigger(id);
+    }
+}
+
 // Rondo: the trigger wakes it up in state 2 with its second chunk set showing.
 void Rondo::msg_trigger(int id)
 {

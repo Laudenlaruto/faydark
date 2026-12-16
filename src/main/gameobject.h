@@ -837,6 +837,8 @@ public:
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int msg_load(char *buf);
     int msg_save(char *buf);
+    void setState(int s);
+    void msg_trigger(int id);
 };
 
 class Rondo : public NPC {
