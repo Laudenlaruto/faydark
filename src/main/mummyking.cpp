@@ -57,6 +57,66 @@ SpawnMummy::SpawnMummy(Point3 pos, char *tag, GameObject *who) : DustDevil(pos)
 }
 #endif
 
+extern GameObject::resourceMap mummykingResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+extern const float D_00481BDC, D_00481BE0, D_00481BE4, D_00481BE8, D_00481BEC;
+extern const float D_00481BF0, D_00481BF4, D_00481BF8, D_00481BFC, D_00481C00;
+
+#if 0 // 136/174 aligned. Needs MummyKing members declared in creature.h (struct Small {char pad[0x10]; short s[8]; char b0, b1;} small at
+      // 0x408, struct Slot {short v; char pad[6];} slots[4] at 0x42C, int cA[4] at 0x454, f464, int cB[4] at 0x470) and the ctor;
+      // declaring them shifts playerNewQuickSpellToggle and hudAssignSpellBookSpell. Retail indexes the two short stores by a byte
+      // offset register (a2+a0, a3+a0) instead of a stepping pointer.
+// Placed from the level; the per-player counters and the slots after 0x408 start cleared.
+MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, heading, mummykingResourceMap, 10.0f, tags)
+{
+    char *p = (char *)this;
+    Small *sm = &small;
+    Slot *sl = &slots[3];
+    for (int n = 3; n >= 0; n--, sl--)
+        sl->v = -1;
+    sm->b1 = -1;
+    sm->b0 = -1;
+    short *sh = (short *)sm;
+    for (int i = 8, n = 3; n >= 0; n--, i++) {
+        sh[i] = 0;
+        sh[i + 4] = 0;
+    }
+    int *w = cA;
+    for (int n = 4; n--;)
+        *w++ = 0;
+    f464 = 0;
+    w = cB;
+    for (int n = 4; n--;)
+        *w++ = 0;
+    c29 = c28 = 0x32;
+    flags64 |= 0x8200100000000LL;
+    turnSpeed = D_00481BDC;
+    radius = 25.0f;
+    f58[0] = D_00481BE0;
+    f58[3] = D_00481BE4;
+    f58[2] = D_00481BE8;
+    speedScale = 1.0f;
+    *(int *)(p + 0x3C0) = 0xE;
+    createdFrame = frameNm;
+    f58[4] = D_00481BEC;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    *(int *)(p + 0x46C) = 0;
+    setParameters(34.0f, D_00481BF0, 2.5f, D_00481BF4, 10.5f, 1);
+    *(int *)(p + 0x450) = 0;
+    setAnimEventFlags(3, D_00481BEC, 1, D_00481BF8, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, D_00481BEC, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xA, D_00481BFC, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, D_00481C00, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
+    objectAddToSlowRunList(this);
+}
+#endif
+
 void matMakeTrans(Matrix34 *m, Point3 at);
 void matRot(Matrix34 *m, int axis, short ang);
 void P_OpenParticleSystem(int id);
