@@ -95,7 +95,7 @@ wip   main/Mummy                                 29   22472
 wip   main/UndeadKnight                        13   14152
 wip   main/VampireLord                          15   15856
 wip   main/Skeleton                            22   15256
-todo  main/WoodElfSoldier                        22   11184
+wip   main/WoodElfSoldier                       22   11184
 partial main/Ascii2Sjis                            2     424
 partial main/convertPointersToIndicies            83   50056
 todo  main/MCA_Process                           10    2220

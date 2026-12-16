@@ -41,3 +41,33 @@ void WoodElfSoldier::leaveCommander()
         mine->first = 0;
     }
 }
+
+// The nearest commander (within 600 units) that is not flagged 8 and has no soldier yet; leaves its own commander first.
+WoodElfSoldier *WoodElfSoldier::findCommander()
+{
+    float best = 360000.0f;
+    WoodElfSoldier *found = 0;
+    if (*(ListNode **)((char *)this + 0x3C0))
+        leaveCommander();
+    ListHead *l = m_commanderList;
+    for (int i = 9; i >= 0; i--, l++) {
+        if (!l->first)
+            continue;
+        WoodElfSoldier *o = (WoodElfSoldier *)l->first->object;
+        if (o->flags & 8)
+            continue;
+        if (*(ListNode **)((char *)o + 0x3C0))
+            continue;
+        Point3 *a = &pos;
+        Point3 *b = &o->pos;
+        float dx = a->x - b->x;
+        float dy = a->y - b->y;
+        float dz = a->z - b->z;
+        float d = dx * dx + dy * dy + dz * dz;
+        if (d < best) {
+            found = o;
+            best = d;
+        }
+    }
+    return found;
+}

@@ -4249,6 +4249,7 @@ msg_alert__8SkeletonifG6Point3P10GameObject   src/main/skeleton.cpp
 initType__14WoodElfSoldier                    src/main/woodelfsoldier.cpp
 joinCommander__14WoodElfSoldier               src/main/woodelfsoldier.cpp
 leaveCommander__14WoodElfSoldier              src/main/woodelfsoldier.cpp
+findCommander__14WoodElfSoldier               src/main/woodelfsoldier.cpp
 msg_collisionWorld__6GoblinG6Point3           src/main/goblin.cpp
 setWeapons__6Goblin                           src/main/goblin.cpp
 msg_load__8SkeletonPc                         src/main/skeleton.cpp
