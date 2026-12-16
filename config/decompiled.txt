@@ -4253,6 +4253,7 @@ findCommander__14WoodElfSoldier               src/main/woodelfsoldier.cpp
 deleteCommander__14WoodElfSoldier             src/main/woodelfsoldier.cpp
 moveArrow__14WoodElfSoldier                   src/main/woodelfsoldier.cpp
 drawArrow__14WoodElfSoldier                   src/main/woodelfsoldier.cpp
+msg_trigger__14WoodElfSoldieri                src/main/woodelfsoldier.cpp
 msg_collisionWorld__6GoblinG6Point3           src/main/goblin.cpp
 setWeapons__6Goblin                           src/main/goblin.cpp
 msg_load__8SkeletonPc                         src/main/skeleton.cpp
@@ -4907,7 +4908,7 @@ _$_7Vampire                                  src/main/monsterdraw.cpp
 __tf7Vampire                                 src/main/monsterdraw.cpp
 _$_6Cthulu                                   src/main/monsterdraw.cpp
 __tf6Cthulu                                  src/main/monsterdraw.cpp
-__tf14WoodElfSoldier                         src/main/monsterdraw.cpp
+__tf14WoodElfSoldier                         src/main/woodelfsoldier.cpp
 _$_7Cyclops                                  src/main/monsterdraw.cpp
 __tf7Cyclops                                 src/main/monsterdraw.cpp
 _$_7Natasla                                  src/main/natasla.cpp

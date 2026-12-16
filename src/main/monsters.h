@@ -390,6 +390,7 @@ public:
     void initType();
     void addCommander();
     void deleteCommander();
+    void msg_trigger(int id);
     WoodElfSoldier *findCommander();
     int joinCommander();
     void leaveCommander();

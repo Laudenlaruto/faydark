@@ -70,6 +70,29 @@ void WoodElfSoldier::drawArrow()
     }
 }
 
+extern const char D_004745E0[];         // "dialogScript"
+extern const char D_00474580[];         // "swsh_arrow%d.anm"
+extern const char D_00485920[];         // "fx.lmp"
+
+// The shot: without a dialogScript tag it hides the quiver chunk and looses an arrow from its chest along its heading.
+void WoodElfSoldier::msg_trigger(int id)
+{
+    if (!findTagString((char *)D_004745E0, 0)) {
+        chunkSet &= ~0x400;
+        activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+        Point3 at(pos.x, pos.y, pos.z + 58.0f);
+        Point3 dir(icos(heading) * 400.0f, isin(heading) * 400.0f, 0.0f);
+        char name[0x40];
+        sprintf(name, D_00474580, (eRand() & 3) + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485920, name), this, 1.0f);
+        new (blockAlloc(sizeof(MissileWeapon)))
+            MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0, (_texture *)item::globalItem[0].resource1, at, dir,
+                          heading - 0x4000, this, 0, 0, statA, statB / 2, 0, 0, statC, 4, 0);
+    } else {
+        Creature::msg_trigger(id);
+    }
+}
+
 // Takes itself out of the commander list: destroys the entry whose commander is this soldier.
 void WoodElfSoldier::deleteCommander()
 {
