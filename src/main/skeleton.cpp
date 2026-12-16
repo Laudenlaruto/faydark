@@ -149,6 +149,56 @@ int Skelight::msg_load(char *buf)
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
 
+#ifdef NONMATCHING
+#include "player.h"
+
+static inline void skelightAttack(Skelight *o, item::description *d, int skill, int type)
+{
+    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
+    float range = (float)base * 0.2f;
+    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
+    short *q = &d->attributes[0].v2;
+    short *t = &d->attributes[0].type;
+    int n = 0;
+    do {
+        short cur = *t;
+        if (cur == -1 || cur == type) {
+            *t = type;
+            *q = 0;
+            q[-2] = base;
+            q[-1] = spread;
+            break;
+        }
+        n++;
+        q += 4;
+        t += 4;
+    } while (n < 4);
+}
+
+// Draft, 118/191 aligned (0x2ec vs 0x308): retail resets the attribute types with an unrolled-looking loop padded by three nops
+// (inlined array-ctor shape) that this source does not reproduce. The weapon attack of its variant (fD0 1-3): skill 13/14/12 with attribute 0x15/0x16/0x18.
+void Skelight::initWeapon()
+{
+    glowType = 0;
+    for (int i = 3; i >= 0; i--)
+        attack.attributes[i].type = -1;
+    switch ((int)fD0) {
+    case 1:
+        skelightAttack(this, &attack, 13, 0x15);
+        glowType = 2;
+        break;
+    case 2:
+        skelightAttack(this, &attack, 14, 0x16);
+        glowType = 3;
+        break;
+    case 3:
+        skelightAttack(this, &attack, 12, 0x18);
+        glowType = 1;
+        break;
+    }
+}
+#endif
+
 void Skelight::msg_run()
 {
     if (state != 13)
