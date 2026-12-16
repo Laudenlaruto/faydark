@@ -313,6 +313,7 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initWeapon();
+    void msg_run();
     void setState(int newState);
     void dropItem(int which);
     GameObject *clone();

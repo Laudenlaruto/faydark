@@ -149,6 +149,70 @@ int Skelight::msg_load(char *buf)
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
 
+void Skelight::msg_run()
+{
+    if (state != 13)
+        newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    objectActivationCheck(600);
+    int adv = creatureAdvanceAnimation(1.0f);
+    slideBack(0.7f);
+    vfn19b();
+    switch (state) {
+    case 13:
+        if (animation.status & 0x80)
+            setState(0);
+        addEffect(7, pos);
+        break;
+    case 0:
+        if (enemies.first)
+            setState(3);
+        else if (bFarFromHome())
+            setState(1);
+        else if ((int)f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if ((int)f100 < stunStart)
+            setState(0);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first)
+            setState(0);
+        else if (enemyInZone(radius + 50.0f, 0x1770))
+            setState(6);
+        else if (enemyInZone(radius + 30.0f, 0x7FFF))
+            turnToFaceEnemy();
+        else
+            steerAndRouteToEnemy();
+        break;
+    case 5:
+        if (enemyInZone(radius + 50.0f, 0x1770))
+            setState(6);
+        else if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 6:
+        if (enemies.first) {
+            if (adv & 1)
+                produceMeleeDamage(36.0f, statA, statB, statC, 8, &attack);
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            f100 = (GameObject *)((int)f100 - 1);
+        if ((int)f100 <= 0)
+            setState(3);
+        break;
+    case 8:
+        setState(3);
+        break;
+    }
+}
+
 void Skelight::setState(int newState)
 {
     if (setStateProcessing(&newState))

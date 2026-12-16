@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
-- Skeleton: exact match Skelight::setState (unit now wip).
+- Skeleton: exact matches Skelight::setState and Skelight::msg_run (unit now wip).
 - VampireLord update: exact match Vampire::msg_run; drafts VampireLord::setState 507/508 (same size 0x7f0, only final beq vs beql differs)
   and VampireLord::VampireLord 159/254 (0x404 vs 0x3fc). Only VampireLord::msg_run (8064 bytes) not started.
 - VampireLord: exact match VampireLord::msg_draw; drafts Vampire::Vampire 130/138 (same size), VampireLord::msg_trigger 84/138
