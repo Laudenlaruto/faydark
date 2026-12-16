@@ -19,3 +19,13 @@ int NPC::msg_save(char *buf)
     buf += 4;
     return buf - start;
 }
+
+// Rondo: the trigger wakes it up in state 2 with its second chunk set showing.
+void Rondo::msg_trigger(int id)
+{
+    if (id == 0) {
+        chunkSet = 2;
+        activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 2);
+        f3C4 = 1;
+    }
+}
