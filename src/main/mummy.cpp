@@ -208,3 +208,98 @@ void Mummy::initType(bool flag)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap mummyResourceMap[];
+extern const char D_00472C10[]; // "mummytemplesoldier"
+extern const char D_00472C28[]; // "mummytso"
+extern const char D_00472C38[]; // "mummydesertshaman"
+extern const char D_00472C50[]; // "mummydsh"
+extern const char D_00472C60[]; // "mummytempleshaman"
+extern const char D_00472C78[]; // "mummytsh"
+extern const char D_00472C88[]; // "mummyelitesoldier"
+extern const char D_00472CA0[]; // "mummyeso"
+extern const char D_00472CB0[]; // "mummyeliteshaman"
+extern const char D_00472CC8[]; // "mummyesh"
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+
+// Draft, 376/397 aligned (0x638 vs 0x640): left are the li order of the attribute reset loop (item::description ctor), the
+// 1.2f turnSpeed literal that retail has as its own pool entry (D_00481AFC) while ours shares one, and the order of the stores.
+// The type is picked from the kind name (soldier 2, desert shaman 1, temple shaman 3, elite soldier 4, elite shaman 5,
+// else 0), then the armour flags (fF4) and the variant (fD0) per type; then the weapon, the type, the animation and its events.
+Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mummyResourceMap, 10.0f, tags)
+{
+    c28 = 0x1E;
+    turnSpeed = 1.2f;
+    radius = 15.0f;
+    createdFrame = frameNm;
+    active = 0x10;
+    flags64 |= 0x400010000LL;
+    *(int *)((char *)this + 0xB0) = 0;
+    *(int *)((char *)this + 0xC0) = 0;
+    *(int *)((char *)this + 0xEC) = 0;
+    *(short *)((char *)this + 0x23C) = 0;
+    *(int *)((char *)this + 0x450) = 0;
+    *(int *)((char *)this + 0x454) = 0;
+    *(int *)((char *)this + 0x458) = 0;
+    if (!strticmp(kind, D_00472C10) || !strticmp(kind, D_00472C28))
+        type = 2;
+    else if (!strticmp(kind, D_00472C38) || !strticmp(kind, D_00472C50))
+        type = 1;
+    else if (!strticmp(kind, D_00472C60) || !strticmp(kind, D_00472C78))
+        type = 3;
+    else if (!strticmp(kind, D_00472C88) || !strticmp(kind, D_00472CA0))
+        type = 4;
+    else if (!strticmp(kind, D_00472CB0) || !strticmp(kind, D_00472CC8))
+        type = 5;
+    else
+        type = 0;
+    chunkSet = 0;
+    switch (type) {
+    case 0:
+        chunkSet = 1 << (eRand() % 3);
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 1) + 1;
+        break;
+    case 1:
+        chunkSet = 1 << ((eRand() & 3) + 4);
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 1) + 1;
+        break;
+    case 2:
+        chunkSet = 8;
+        break;
+    case 3:
+        chunkSet = 0x100;
+        break;
+    case 4:
+        chunkSet = 1 << ((eRand() & 1) + 9);
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 3) + 1;
+        break;
+    case 5:
+        chunkSet = 0x800;
+        break;
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    setWeapon();
+    initType(0);
+    animInitState(&animation);
+    setState(0);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.15f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x20, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x21, 1.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x22, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xE, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xF, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x10, 0.1f, 1, 0.5f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x11, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x12, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x13, 0.1f, 1, 0.5f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x2B, 0.2f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
