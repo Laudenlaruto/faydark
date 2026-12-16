@@ -134,6 +134,31 @@ WoodElfSoldier *WoodElfSoldier::findCommander()
 }
 
 #ifdef NONMATCHING
+// Nonzero when the byte at 0x23A is set or the floor 30 units ahead, behind or to either side is more than 100 below it.
+// Draft (94/182 aligned, size 0x2d8 vs 0x28c): retail adds the offset to a single Point3 copy of pos in place for the
+// first, third and fourth probes (the second one goes through a temporary); ours keeps a temporary for each.
+int WoodElfSoldier::bNextToEdge()
+{
+    if (processing)
+        return 1;
+    Point3 base = pos;
+    Point3 a(icos(0) * 30.0f, isin(0) * 30.0f, 0.0f);
+    Point3 q = base + a;
+    if (!(worldFindStandHeight(world, q, 10.0f) < pos.z - 100.0f))
+        return 1;
+    Point3 b(icos(0x4000) * 30.0f, isin(0x4000) * 30.0f, 0.0f);
+    q = base + b;
+    if (!(worldFindStandHeight(world, q, 10.0f) < pos.z - 100.0f))
+        return 1;
+    Point3 c(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
+    q = base + c;
+    if (!(worldFindStandHeight(world, q, 10.0f) < pos.z - 100.0f))
+        return 1;
+    Point3 d(icos(-0x4000) * 30.0f, isin(-0x4000) * 30.0f, 0.0f);
+    q = base + d;
+    return worldFindStandHeight(world, q, 10.0f) < pos.z - 100.0f;
+}
+
 // Puts itself in the first free entry of the commander list.
 // Draft: same rotated-loop problem as Orc::addCommander (see orc.cpp): retail enters the loop through a `b` to the i < 10
 // test with the pointer step at the loop head; gcc rotates every for/while/do form into a top-tested loop.

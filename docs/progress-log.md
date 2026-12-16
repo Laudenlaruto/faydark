@@ -3,8 +3,8 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
-- WoodElfSoldier: exact matches WoodElfSoldier::findCommander, deleteCommander, moveArrow, drawArrow and msg_trigger; draft
-  addCommander 12/20 (0x58 vs 0x50, same rotated-loop problem as Orc::addCommander) (unit now wip).
+- WoodElfSoldier: exact matches WoodElfSoldier::findCommander, deleteCommander, moveArrow, drawArrow and msg_trigger; drafts
+  bNextToEdge 94/182 (0x2d8 vs 0x28c) and addCommander 12/20 (0x58 vs 0x50, same rotated-loop problem as Orc::addCommander) (unit now wip).
 - Skeleton: exact matches Skelight::setState and Skelight::msg_run (unit now wip); drafts Skelight::initWeapon 118/191
   (0x2ec vs 0x308), Skelight::Skelight 154/159 (same size) and Skeleton::dropItem 146/246 (0x3c8 vs 0x3d8).
 - VampireLord update: exact match Vampire::msg_run; drafts VampireLord::setState 507/508 (same size 0x7f0, only final beq vs beql differs)

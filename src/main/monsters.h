@@ -390,6 +390,9 @@ public:
     void initType();
     void addCommander();
     void deleteCommander();
+#ifdef NONMATCHING
+    int bNextToEdge();
+#endif
     void msg_trigger(int id);
     WoodElfSoldier *findCommander();
     int joinCommander();
