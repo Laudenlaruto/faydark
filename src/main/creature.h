@@ -486,6 +486,7 @@ public:
     char pad45C[0x460 - 0x45C];
     void setHorse(Nightmare *horse);
 #ifdef NONMATCHING
+    void setState(int newState);
     UndeadKnight(Point3, short, char **);
 #endif
     GameObject *clone();

@@ -598,6 +598,7 @@ public:
 // Unit main/UndeadKnight: the knight's afterimage (its base class and fields are not known yet).
 class UndeadKnightClone : public Creature {
 public:
+    UndeadKnightClone(Point3, short, char **);
     void setState(int newState);
 };
 

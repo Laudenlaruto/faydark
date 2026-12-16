@@ -1,6 +1,7 @@
 // Unit main/UndeadKnight.
 #include "creature.h"
 #include "list.h"
+#include "vec.h"
 
 // Links the knight to its horse (the list at 0x3C0, one way) and sets bit 0 of its flags.
 void UndeadKnight::setHorse(Nightmare *horse)
@@ -183,3 +184,112 @@ void UndeadKnightClone::setState(int newState)
     }
     state = newState;
 }
+
+#ifdef NONMATCHING
+void *blockAlloc(int n);
+
+// Draft: like the clone's, with the extra states: 19 summons a clone in front of its target (or of itself), 10 drops treasure
+// and has the clone attack it, 8 and 9 keep their state while it rides or fights.
+// NONMATCHING: 351/412 aligned, size 0x64c vs 0x670; case 19 Point3 temporaries and frame size still differ.
+void UndeadKnight::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 17:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 16:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 13:
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 18:
+        flags64 |= 0x200LL;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        break;
+    case 19: {
+        Point3 at;
+        if (enemies.first) {
+            GameObject *t = (GameObject *)enemies.first->object;
+            Point3 base = t->pos;
+            at = base;
+            at += Point3(icos(heading - 0x7FFF) * 36.0f, isin(heading - 0x7FFF) * 36.0f, 0.0f);
+        } else {
+            at = pos;
+            at += Point3(icos(heading) * 120.0f, isin(heading) * 120.0f, 0.0f);
+        }
+        UndeadKnightClone *c = (UndeadKnightClone *)blockAlloc(0xA90);
+        if (c) {
+            new (c) UndeadKnightClone(at, heading, 0);
+            c->flags |= 2;
+            listOnewayLink((ListHead *)((char *)this + 0x3C4), (ListHead *)c, c);
+        }
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0.1f, 0x808);
+        break;
+    }
+    case 20:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9 || horse.first)
+            newState = state;
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        if (horse.first)
+            newState = state;
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
+        if (f3C4)
+            gameAttackResolver((GameObject *)((__listNode *)f3C4)->object, this, 5000.0f, 5000.0f, 0x2710, 0, 0x40, 0, 0, false);
+        vfnC0();
+        break;
+    default:
+        setState(3);
+        break;
+    }
+    state = newState;
+}
+#endif
