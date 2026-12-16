@@ -1090,8 +1090,8 @@ segments:
       - [0x1398A0, cpp, decomp/mummy_681]  # decompiled, see config/decompiled.txt
       - [0x139A88, asm, main/MummyKing]  # 2 funcs
       - [0x13AD30, cpp, decomp/mummyking_682]  # decompiled, see config/decompiled.txt
-      - [0x13AE90, asm, main/MummyKing_2]  # 2 funcs
-      - [0x13B588, cpp, decomp/mummyking_683]  # decompiled, see config/decompiled.txt
+      - [0x13AE90, asm, main/MummyKing_2]  # 1 funcs
+      - [0x13B2E8, cpp, decomp/mummyking_683]  # decompiled, see config/decompiled.txt
       - [0x13B6C0, asm, main/MummySnake]  # 2 funcs
       - [0x13BCF0, cpp, decomp/mummy_684]  # decompiled, see config/decompiled.txt
       - [0x13BE40, cpp, decomp/minibosses_685]  # decompiled, see config/decompiled.txt

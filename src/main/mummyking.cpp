@@ -57,6 +57,48 @@ SpawnMummy::SpawnMummy(Point3 pos, char *tag, GameObject *who) : DustDevil(pos)
 }
 #endif
 
+void matMakeTrans(Matrix34 *m, Point3 at);
+void matRot(Matrix34 *m, int axis, short ang);
+void P_OpenParticleSystem(int id);
+void P_CloseParticleSystem(int id);
+void P_SetParticleSystemMatrix(int id, Matrix34 *m);
+extern ParticleDef fxDust;
+extern const float D_00481C5C;               // how fast the dust of a devil flies
+
+// While it waits, its sand grows in strength and a whirl of dust is drawn at its place, a ring of particles per unit of height.
+void DustDevil::msg_run()
+{
+    if (frameNm < startFrame) {
+        if (f4C < 96.0f)
+            f4C += 2.0f;
+        P_OpenParticleSystem(particles);
+        Matrix34 m;
+        matMakeTrans(&m, Point3(pos.x, pos.y, pos.z));
+        matRot(&m, 2, (short)(frameNm << 12));
+        P_SetParticleSystemMatrix(particles, &m);
+        for (int i = 0; i < (int)height * 2; i++) {
+            Point3 start;
+            start.z = (int)eRand() * 0.0000152587890625f * f4C;
+            short ang = eRand();
+            float radius = (int)eRand() * 0.0000152587890625f * (start.z * 0.25f + 16.0f);
+            start.x = icos(ang) * radius;
+            start.y = isin(ang) * radius;
+            Point3 dir;
+            Point3 *d = &dir;
+            do {
+                d->x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                d->y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                d->z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (d->x * d->x + d->y * d->y + d->z * d->z > 1.0f);
+            dir.x *= D_00481C5C;
+            dir.y *= D_00481C5C;
+            dir.z *= D_00481C5C;
+            P_AddParticle(&fxDust, &start, &dir, 0.0f);
+        }
+        P_CloseParticleSystem(particles);
+    }
+}
+
 // Whether the king may spawn a snake: not once the int at 0x46C reaches stunStart, then while one of the
 // per-player ints at 0x470 is still 0.
 int MummyKing::bSpawnSnake()
