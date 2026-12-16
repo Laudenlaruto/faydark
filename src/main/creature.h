@@ -506,6 +506,7 @@ public:
 #ifdef NONMATCHING
     void msg_trigger(int id);
     void setState(int newState);
+    VampireLord(Point3 at, short h, char **tags);
 #endif
     void msg_hurt(float damage, GameObject *from, int kind);
     void convertToBat();

@@ -531,3 +531,69 @@ void VampireLord::setState(int newState)
     state = newState;
 }
 #endif
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap vampirelordResourceMap[];
+extern char D_004858C8[]; // "wings"
+
+// A vampire lord: radius 18, starts as the lord model (no bat yet); the "wings" tag turns the wings model on.
+// NONMATCHING: draft, not compared yet; the inlined array-ctor loops over 0x448..0x484 are guessed by offset.
+VampireLord::VampireLord(Point3 at, short h, char **tags) : Creature(at, h, vampirelordResourceMap, 10.0f, tags)
+{
+    *(int *)((char *)this + 0x404) = 0;
+    for (int i = 3; i >= 0; i--)
+        *(short *)((char *)this + 0x46C + i * 8) = -1;
+    char *p = (char *)this + 0x448;
+    char *q = p + 8;
+    p[0x21] = -1;
+    p[0x20] = -1;
+    for (int i = 3, off = 0x10; i >= 0; i--, off += 2) {
+        *(short *)(p + off) = 0;
+        *(short *)(q + off) = 0;
+    }
+    turnSpeed = 1.3f;
+    radius = 18.0f;
+    flags64 |= 0x20420000000LL;
+    f58[0] = -0.2f;
+    createdFrame = frameNm;
+    fAC = 0x10;
+    *(int *)((char *)this + 0x3DC) = *(int *)((char *)this + 0x3D0) = stunStart + 0x12C;
+    moveSpeed = 0;
+    active = 0;
+    state = 0;
+    f58[3] = 1.0f;
+    f58[2] = 1.0f;
+    f58[4] = 0.3f;
+    hasCustomModel = 0;
+    *(int *)((char *)this + 0x3D4) = 0;
+    *(int *)((char *)this + 0x3D8) = 0;
+    *(int *)((char *)this + 0x3E0) = 0;
+    *(int *)((char *)this + 0x3C8) = 0;
+    enraged = 0;
+    *(int *)((char *)this + 0x3F4) = 0;
+    *(int *)((char *)this + 0x3FC) = 0;
+    *(int *)((char *)this + 0x3F8) = 0;
+    *(int *)((char *)this + 0x400) = 0;
+    setParameters(24.0f, 1.4f, 1.95f, 4.2f, 10.5f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[5].anim, 1);
+    animRandomizeTime(&animation);
+    objectAddToSlowRunList(this);
+    lumpLoad(D_004858C0);
+    setAnimEventFlags(0x12, 0.3f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xD, 0.3f, 1, 0.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xE, 0.2f, 1, 0.6f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xF, 0.7f, 1, 1.2f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xC, 0.9f, 1, 1.2f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(9, 0.5f, 1, 2.0f, 2, 0.3f, 4, 0.4f, 8);
+    setAnimEventFlags(8, 1.2f, 1, 1.8f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.7f, 1, 1.0f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x14, 2.0f, 0x40, 2.1f, 0x80, 0.0f, 0, 0.0f, 0);
+    chunkSet = 0;
+    *(int *)((char *)this + 0x3C0) = 0;
+    if (!findTagInt(D_004858C8, 0))
+        chunkSet |= 2;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    finishConstruction();
+}
+#endif
