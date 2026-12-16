@@ -473,12 +473,21 @@ class Nightmare;
 class UndeadKnight : public Creature {
 public:
     ListHead horse;             // 0x3C0: the Nightmare it rides (setHorse)
-    char pad3C4[4];
+    int f3C4;
     int hasWeapon;              // 0x3C8: draws attachment 0xB4 of its model
+#ifdef NONMATCHING
+    char pad3CC[0x410 - 0x3CC];
+    item::description attack;   // 0x410
+    char pad450[0x458 - 0x410 - sizeof(item::description)];
+#else
     char pad3CC[0x458 - 0x3CC];
-    int hasShield;              // 0x458: draws attachment 0xC4
+#endif
+    int hasShield;            // 0x458: draws attachment 0xC4
     char pad45C[0x460 - 0x45C];
     void setHorse(Nightmare *horse);
+#ifdef NONMATCHING
+    UndeadKnight(Point3, short, char **);
+#endif
     GameObject *clone();
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);

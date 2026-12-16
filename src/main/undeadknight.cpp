@@ -72,3 +72,45 @@ void UndeadKnight::msg_hurt(float damage, GameObject *from, int kind)
     strcpy(bossMeterName, "UndeadKnight");
     bossMeterCurrent = (int)hitPoints;
 }
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap udkResourceMap[];
+void objectAddToSlowRunList(GameObject *o);
+
+// Draft (NONMATCHING, 156/191 aligned, 0x308 vs 0x304): retail zeroes 0x3C0 and 0x3C4 right after the vtable store, before the
+// attribute reset loop of `attack`; ours stores 0x3C0 in the body (ListHead has no constructor to run there), and the flags and
+// literal loads are scheduled differently. The `attack` member is declared under NONMATCHING only: it changes other functions.
+// The knight starts without a horse, with a weapon and a shield, and rides in animation 10.
+UndeadKnight::UndeadKnight(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags), f3C4(0)
+{
+    horse.first = 0;
+    c28 = 0x14;
+    fAC = 1;
+    turnSpeed = 1.2f;
+    radius = 20.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x2020020000LL;
+    hasShield = 1;
+    f58[0] = -0.2f;
+    speedScale = 1.3f;
+    hasWeapon = 1;
+    f58[3] = 1.0f;
+    f58[2] = 1.0f;
+    f58[4] = 0.3f;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    setParameters(24.0f, 1.4f, 1.95f, 4.2f, 10.5f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[10].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.2f, 1, 0.6f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.2f, 1, 0.6f, 2, 1.0f, 2, 0.0f, 0);
+    setAnimEventFlags(5, 0.3f, 4, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.3f, 1, 0.8f, 1, 1.6f, 4, 0.0f, 0);
+    setAnimEventFlags(0xE, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 2.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
