@@ -128,6 +128,8 @@ void NPC::setState(int newState)
 }
 #endif
 
+void animGlobalSync(AnimationState *a);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 extern GameObject::resourceMap rondoResourceMap[];
 void objectAddToRunList(GameObject *o);
 
@@ -157,6 +159,67 @@ Rondo::Rondo(Point3 pos, short heading, char **tags) : Creature(pos, heading, ro
     objectAddToRunList(this);
     setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
+}
+
+// Rondo's states: 0 idle (waits a while, then 5 when triggered), 1 wander, 5/9 triggered idle, 6/8 one-shot gestures,
+// 7 look at an enemy in the zone, 10 run vfnC0 and idle.
+void Rondo::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        *(int *)((char *)this + 0x100) = stunStart + eRand() % 120 + 120;
+        if (f3C4)
+            goto triggered;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        *(int *)((char *)this + 0x100) = stunStart + eRand() % 120 + 300;
+        if (flags64 & 0xC00000)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 7: {
+        GameObject *e = alternateEnemyInZone(0.0f, 100.0f, heading, 0x7FFF);
+        if (e) {
+            listDestroy((ListHead *)((char *)this + 0x3C0));
+            listOnewayLink((ListHead *)((char *)this + 0x3C0), (ListHead *)e, e);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0x803);
+            *(int *)((char *)this + 0x100) = stunStart + 120;
+        } else {
+            newState = state;
+        }
+        break;
+    }
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        break;
+    case 8:
+        if (state == 9) {
+            newState = state;
+        } else {
+            animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 0x10);
+        }
+        break;
+    case 5:
+    case 9:
+    triggered:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        break;
+    case 10:
+        vfnC0();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 6);
+        break;
+    default:
+        state = 0;
+        break;
+    }
+    state = newState;
 }
 
 #ifdef NONMATCHING

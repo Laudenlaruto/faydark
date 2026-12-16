@@ -4979,6 +4979,7 @@ _$_7Mermaid                                      src/main/mermaid.cpp
 __tf10SeaMonster                                 src/main/seamonster.cpp
 __tf7Mermaid                                     src/main/mermaid.cpp
 msg_trigger__5Rondoi                           src/main/npc.cpp
+setState__5Rondoi                              src/main/npc.cpp
 msg_load__3NPCPc                               src/main/npc.cpp
 msg_trigger__3NPCi                             src/main/npc.cpp
 __5RondoG6Point3sPPc                           src/main/npc.cpp
