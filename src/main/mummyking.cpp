@@ -384,3 +384,110 @@ void SpawnMummy::msg_run()
         objectAddToDeleteList(this);
     DustDevil::msg_run();
 }
+
+#ifdef NONMATCHING
+#include "net.h"
+#include "player.h"
+
+struct ParticleDef;
+extern ParticleDef SnakeParticle;
+char getClosestLivingPlayer(Point3 p, float best);
+
+// Draft. Follows its second target (a living player when it has none): turns 500 per frame towards it, matches its height and
+// leaves a trail of particles; when it comes within range it hurts it (attribute 0x17 from a skill, 10000 as the kind) on behalf of
+// the first target. It ends (a burst of effects) when either target is gone or when its time (endFrame) has run out.
+void MummySnake::msg_run()
+{
+    Point3 *at;
+    if (!targets[1].first || (((GameObject *)targets[1].first->object)->flags & 8)) {
+        at = &pos;
+        int p = getClosestLivingPlayer(*at, 1000.0f);
+        if (p != -1 && player[p].creature)
+            listOnewayLink(&targets[1], (ListHead *)player[p].creature, player[p].creature);
+    } else {
+        at = &pos;
+    }
+    if (!targets[1].first) {
+        f54 += 0x96;
+    } else {
+        GameObject *t = (GameObject *)targets[1].first->object;
+        int d = iatan2(t->pos.y - pos.y, t->pos.x - pos.x);
+        if ((short)(d - f54) <= 0)
+            f54 = f54 - 0x1F4;
+        else
+            f54 = f54 + 0x1F4;
+        t = (GameObject *)targets[1].first->object;
+        float want = t->pos.z + t->height * 0.5f;
+        if (want < pos.z)
+            pos.z = pos.z - 1.0f;
+        else if (pos.z < want)
+            pos.z = pos.z + 1.0f;
+    }
+    int done = 0;
+    float speed = 2.1666665f;
+    f5C += 0xD48;
+    Point3 step(icos(f54) * speed, isin(f54) * speed, 0.0f);
+    at->x += step.x;
+    at->y += step.y;
+    Point3 spot = *at;
+    Point3 still(0.0f, 0.0f, 0.0f);
+    spot.x += icos(f54 + 0x4000) * (isin(f5C) * 5.0f);
+    spot.y += isin(f54 + 0x4000) * (isin(f5C) * 5.0f);
+    P_AddParticle(&SnakeParticle, &spot, &still, 0.0f);
+    __listNode *tn = targets[1].first;
+    __listNode *on = targets[0].first;
+    if (tn && on) {
+        GameObject *t = (GameObject *)tn->object;
+        Point3 q = t->pos;
+        q.z += t->height * 0.5f;
+        float dx = q.x - at->x;
+        float dy = q.y - at->y;
+        float dz = q.z - at->z;
+        if (dx * dx + dy * dy + dz * dz < t->radius + 5.0f) {
+            item::description desc;
+            int base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            short *a = &desc.attributes[0].v2;
+            short *b = &desc.attributes[0].type;
+            int i = 0;
+            do {
+                short cur = *b;
+                if (cur == -1 || cur == 0x17) {
+                    *b = 0x17;
+                    *a = 0;
+                    a[-2] = base;
+                    a[-1] = base;
+                    break;
+                }
+                i++;
+                a += 4;
+                b += 4;
+            } while (i < 4);
+            gameAttackResolver((GameObject *)targets[1].first->object, (GameObject *)targets[0].first->object, 50.0f, 50.0f, 0x2710,
+                               0, 0, 0x10000, &desc, false);
+            done = 1;
+            if (anim)
+                soundPlaySequence(anim, this, 1.0f);
+        }
+        on = targets[0].first;
+    }
+    if (!on)
+        done = 1;
+    else if (((GameObject *)on->object)->flags & 8)
+        done = 1;
+    else if (endFrame < frameNm)
+        done = 1;
+    if (done) {
+        Point3 e = *at;
+        e.x += icos(f54 + 0x4000) * (isin(f5C) * 5.0f);
+        e.y += isin(f54 + 0x4000) * (isin(f5C) * 5.0f);
+        addEffect(14, e);
+        addEffect(14, e);
+        addEffect(14, e);
+        addEffect(14, e);
+        addEffect(14, e);
+        addEffect(14, e);
+        addEffect(3, e);
+        objectAddToDeleteList(this);
+    }
+}
+#endif

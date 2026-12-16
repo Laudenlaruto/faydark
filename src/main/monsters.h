@@ -575,9 +575,11 @@ public:
 class MummySnake : public GameObject {
 public:
     ListHead targets[2];        // 0x4C: the objects it follows (the second one when there is one)
-    int f54;                    // 0x54
+    short f54;                  // 0x54: heading
+    short pad56;
     int endFrame;               // 0x58: frameNm to end at
-    int f5C;                    // 0x5C
+    short f5C;                  // 0x5C: phase of the wave of its trail
+    short pad5E;
     AnimationHeader *anim;      // 0x60
     MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, AnimationHeader *anim);
     void msg_run();
