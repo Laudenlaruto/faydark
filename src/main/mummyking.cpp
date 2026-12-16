@@ -65,7 +65,7 @@ extern const float D_00481BF0, D_00481BF4, D_00481BF8, D_00481BFC, D_00481C00;
 // The king's state after the Creature part (members in creature.h would shift playerNewQuickSpellToggle and
 // hudAssignSpellBookSpell, so the constructor overlays them).
 struct MummyKingData {
-    char pad3C0[0x408 - 0x3C0];
+    char padCreature[0x408];
     struct Small {
         char pad[0x10];
         short s[8];             // 0x418
@@ -91,12 +91,13 @@ MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, hea
     MummyKingData::Slot *sl = &d->slots[3];
     for (int n = 3; n >= 0; n--, sl--)
         sl->v = -1;
-    sm->b1 = -1;
     sm->b0 = -1;
-    short *sh = (short *)sm;
-    for (int i = 8, n = 3; n >= 0; n--, i++) {
-        sh[i] = 0;
-        sh[i + 4] = 0;
+    sm->b1 = -1;
+    char *b0 = (char *)sm;
+    char *b1 = b0 + 8;
+    for (int off = 0x10, n = 3; n >= 0; n--, off += 2) {
+        *(short *)(b0 + off) = 0;
+        *(short *)(b1 + off) = 0;
     }
     int *w = d->cA;
     for (int n = 4; n--;)
@@ -105,8 +106,9 @@ MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, hea
     w = d->cB;
     for (int n = 4; n--;)
         *w++ = 0;
-    c29 = c28 = 0x32;
-    flags64 |= 0x8200100000000LL;
+    c29 = 0x32;
+    c28 = 0x32;
+    flags64 |= 0x820010000LL;
     turnSpeed = D_00481BDC;
     radius = 25.0f;
     f58[0] = D_00481BE0;
