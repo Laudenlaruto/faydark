@@ -114,3 +114,72 @@ UndeadKnight::UndeadKnight(Point3 at, short h, char **tags) : Creature(at, h, ud
     finishConstruction();
 }
 #endif
+
+#include "monsters.h"
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animGlobalSync(AnimationState *a);
+
+// Draft: the clone's states pick an animation of its model (idle 0, walk 1 and 3, stand 5, the one-shots 13 to 17 with a random
+// delay in f100); states 8 and 9 keep the current state, 10 dies, the others go back to state 3.
+void UndeadKnightClone::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 17:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 16:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20);
+        break;
+    case 13:
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 8:
+    case 9:
+        newState = state;
+        break;
+    case 10:
+        flags |= 0x400D;
+        f100 = (GameObject *)(frameNm + 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
+        vfnC0();
+        break;
+    default:
+        setState(3);
+        break;
+    }
+    state = newState;
+}

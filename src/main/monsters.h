@@ -595,4 +595,10 @@ public:
     void msg_run();
 };
 
+// Unit main/UndeadKnight: the knight's afterimage (its base class and fields are not known yet).
+class UndeadKnightClone : public Creature {
+public:
+    void setState(int newState);
+};
+
 #endif
