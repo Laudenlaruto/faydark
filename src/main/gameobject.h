@@ -832,8 +832,7 @@ class NPC : public Creature {   // only what objectFindAnimation uses
 public:
     char lumpName[1];           // 0x3C0
     char pad3C1[3];
-    int f3C4;                   // 0x3C4
-    char pad3C8[0x478 - 0x3C8]; // the rest of the class is not laid out yet (clone() allocates 0x478)
+    char pad3C4[0x478 - 0x3C4]; // the rest of the class is not laid out yet (clone() allocates 0x478)
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int msg_load(char *buf);
     int msg_save(char *buf);
@@ -841,8 +840,11 @@ public:
     void msg_trigger(int id);
 };
 
-class Rondo : public NPC {
+class Rondo : public Creature {
 public:
+    int f3C0;                   // 0x3C0
+    int f3C4;                   // 0x3C4: set once the trigger has fired
+    Rondo(Point3 pos, short heading, char **tags);
     void msg_trigger(int id);
 };
 

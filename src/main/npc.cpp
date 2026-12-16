@@ -125,6 +125,37 @@ void NPC::setState(int newState)
 }
 #endif
 
+extern GameObject::resourceMap rondoResourceMap[];
+void objectAddToRunList(GameObject *o);
+
+Rondo::Rondo(Point3 pos, short heading, char **tags) : Creature(pos, heading, rondoResourceMap, 10.0f, tags)
+{
+    int fl = flags | 0x1000000;
+    long long f6 = flags64 | 0x400040000LL;
+    turnSpeed = 1.2f;
+    radius = 20.0f;
+    createdFrame = frameNm;
+    flags = fl;
+    flags64 = f6;
+    charmTimer = -1;
+    f3C0 = 0;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f100 = 0;
+    f3C4 = 0;
+    setParameters(1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 1);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[5].anim, 1);
+    chunkSet = 1;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 1);
+    active = 1;
+    objectAddToRunList(this);
+    setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+
 // Rondo: the trigger wakes it up in state 2 with its second chunk set showing.
 void Rondo::msg_trigger(int id)
 {
