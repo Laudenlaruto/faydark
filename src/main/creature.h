@@ -503,6 +503,9 @@ public:
     char pad3F4[0x490 - 0x3F4];
     _modelHeader *getModel();
     void msg_draw();
+#ifdef NONMATCHING
+    void msg_trigger(int id);
+#endif
     void msg_hurt(float damage, GameObject *from, int kind);
     void convertToBat();
     void convertToLord();

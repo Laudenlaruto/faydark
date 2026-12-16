@@ -76,3 +76,46 @@ void VampireLord::msg_draw()
         }
     }
 }
+
+#ifdef NONMATCHING
+#include "monsters.h"
+#include "list.h"
+extern int bossMeterMax;
+extern char *batParams[];
+void soundResetStream(int stream);
+void soundStartMusic(char *name, int flags);
+
+// Trigger 1 puts it on the boss meter and starts its music; trigger 0 either turns it into state 0x16 and throws six bats
+// around it (when the processing flag 8 is set) or schedules the next two timers.
+// NONMATCHING: 84/138 aligned, size 0x228 vs 0x224; ours keeps two more float constants (0.5, 0.1) in saved registers (frame
+// 0x70 vs 0x60) and orders the two meter stores differently.
+void VampireLord::msg_trigger(int id)
+{
+    if (id == 1) {
+        strcpy(bossMeterName, "VampireLord");
+        bossMeterMax = (int)maxHitPoints;
+        bossMeterCurrent = (int)hitPoints;
+        soundResetStream(0);
+        soundStartMusic("mx_boss_act2_vamplord_l.vag", 0x103);
+    } else if (id == 0) {
+        if (processing & 8) {
+            state = 0x16;
+            *(int *)((char *)this + 0x400) = stunStart;
+            *(int *)((char *)this + 0x3C8) = 0;
+            int ang = 0;
+            for (int i = 0; i < 6; i++) {
+                unsigned short a = (unsigned short)(heading + ang - 0x3FFF + eRand() % 0x2EE0 - 0x1770);
+                ang += 0x1555;
+                Point3 at(icos(a) * 240.0f + pos.x, isin(a) * 240.0f + pos.y, height * 0.5f + pos.z);
+                Critter *c = new (blockAlloc(sizeof(Critter))) Critter("bat", at, (short)(a + 0x801F), batParams);
+                if (c)
+                    listOnewayLink((ListHead *)((char *)this + 0x404), (ListHead *)c, c);
+            }
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+        } else {
+            *(int *)((char *)this + 0x3FC) = 1;
+            *(int *)((char *)this + 0x3F8) = stunStart + 0x78;
+        }
+    }
+}
+#endif
