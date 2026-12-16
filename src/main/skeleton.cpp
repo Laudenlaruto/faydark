@@ -175,6 +175,46 @@ static inline void skelightAttack(Skelight *o, item::description *d, int skill, 
     } while (n < 4);
 }
 
+extern GameObject::resourceMap skelightResourceMap[];
+void objectAddToRunList(GameObject *o);
+
+// Draft, 154/159 aligned, same size 0x288: only the register choice of the inlined attack-description loop differs. A skeleton light; a random weapon variant (fD0 1-3) when flag is set.
+Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
+    Creature(at, h, skelightResourceMap, 10.0f, tags)
+{
+    c28 = 0x14;
+    turnSpeed = 1.2f;
+    radius = 15.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x10000LL;
+    f3C0 = 4;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f58[3] = 1.0f;
+    f58[2] = 1.0f;
+    if (flag)
+        fD0 = (GameObject *)(eRand() % 3 + 1);
+    initWeapon();
+    f450 = difficulty;
+    float saved = worldDifficulty;
+    worldDifficulty = (float)difficulty;
+    setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);
+    worldDifficulty = saved;
+    chunkSet = 0;
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[7].anim, 0xC);
+    setState(13);
+    objectAddToRunList(this);
+    charmTimer = -1;
+    setAnimEventFlags(3, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.2f, 1, 1.0f, 1, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+    active = 1;
+}
+
 // Draft, 118/191 aligned (0x2ec vs 0x308): retail resets the attribute types with an unrolled-looking loop padded by three nops
 // (inlined array-ctor shape) that this source does not reproduce. The weapon attack of its variant (fD0 1-3): skill 13/14/12 with attribute 0x15/0x16/0x18.
 void Skelight::initWeapon()
