@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-17 (unattended run, 20:50-21:00 UTC): JumpGate unit
+- Matched: ~JumpGate (the member at 0x13C is smaller than FxCreatureState here, so its destructor is called by hand). Declare
+  it last in the class: declared first it becomes the key function and moves the vtable and `__tf` into this file.
+- Drafts (NONMATCHING): jumpGateTaskDraw 222/229, jumpGateTaskRun 270/301, JumpGate::JumpGate 123/254. Not started:
+  doJumpEffect (2040 bytes), msg_run. Unit marked partial.
+- Lesson: `#include "map.h"` in jumpgate.cpp shifted jumpGateHubReset by 8 bytes; declare `namespace map { addIcon }` locally.
+
 ## 2026-12-17 (unattended run, 20:20-20:50 UTC): rest of the Camera unit
 - Camera drafts (NONMATCHING) for every remaining function: BuildMatrix 50/208, determineBestController 100/158, doUserZoom
   229/315, doDebugCam 86/340, obtainTarget 114/407, doNormalCam 118/373 (split-screen block missing), StartDialogSwoop 71/397,
