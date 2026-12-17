@@ -4,7 +4,6 @@
 #include "player.h"
 #include "pad.h"
 
-extern const float D_00480548;
 extern int weaponToggleButton[4];
 extern int blockButton[4];
 
@@ -87,7 +86,7 @@ void Player::dismount()
     animation.slots[animation.count - 1].f10 = 1.0f;
     f578 = 2;
     f440 = frameNm;
-    animation.slots[animation.count - 1].f14 = D_00480548;
+    animation.slots[animation.count - 1].f14 = (-0.08333333f);
 }
 
 // Whether the animation `name` of the player's resources is playing in one of its animation slots.
@@ -852,7 +851,6 @@ void resetPlayerAnimations(int p)
 }
 #endif
 
-extern const float D_004804E8;
 
 #ifdef NONMATCHING
 // Draft, 43/62 aligned (0xf0 vs 0xf8): the same near miss as Creature::creatureAdvanceAnimation (two calls give retail's argument
@@ -866,7 +864,7 @@ int Player::playerAdvanceAnimation(float dt)
         at = 0;
     int result;
     if ((unsigned char)(slowPct - 1) < 60) {
-        dt = dt * (float)(60 - slowPct) * D_004804E8;
+        dt = dt * (float)(60 - slowPct) * 0.016666666f;
         result = animAdvanceAnimationTime(&animation, dt, at, &vel, 0);
     } else
         result = animAdvanceAnimationTime(&animation, dt, at, &vel, 0);
@@ -880,9 +878,6 @@ int Player::playerAdvanceAnimation(float dt)
 }
 #endif
 
-extern const float D_00480490;
-extern const float D_00480494;
-extern const float D_00480498;
 
 // Changes the player's state: 0 goes to the idle animation, 1 to the ready stance (speed 80).
 void Player::setState(int state)
@@ -891,9 +886,9 @@ void Player::setState(int state)
     switch (state) {
     case 0:
         if (levelFlags & 0x10000000) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, D_00480490, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.3f, 3);
         } else {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 8].anim, D_00480494, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 8].anim, 0.3f, 3);
         }
         f578 = 0;
         break;
@@ -901,7 +896,7 @@ void Player::setState(int state)
         moveSpeed = 80.0f;
         resetRouting();
         if (f578 != state)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 9].anim, D_00480498, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 9].anim, 0.1f, 3);
         animGlobalSync(&animation);
         f578 = state;
         break;
@@ -924,8 +919,6 @@ void Player::msg_collision(GameObject *other)
     charge->hitSomething(0);
 }
 
-extern const float D_0048054C;
-extern const float D_00480550;
 
 // Dodging: the weapon-toggle button went down while the block button is held.
 void Player::playerEvadeHandler(pad *p)
@@ -939,7 +932,7 @@ void Player::playerEvadeHandler(pad *p)
         int set = player[slot].animSet;
         f476 = 0x2F;
         AnimationHeader *evade = (AnimationHeader *)resources[set * 13 + 20].anim;
-        animAddOneShot(&animation, evade, D_0048054C, D_00480550, 0x808);
+        animAddOneShot(&animation, evade, 0.1f, 0.3f, 0x808);
     }
 }
 
@@ -971,7 +964,6 @@ void equipItem(int slot, item::description *d, int a);
 #include "vec.h"
 extern int gameMultiPlayerMarkersOn;
 extern _texture *haloTexture5;
-extern const float D_00480518, D_0048051C, D_00480520;
 
 #ifdef NONMATCHING
 // Draft, 136/178 aligned, same size: retail keeps the outgoing Point3 at sp+0 and `off` at sp+0x10 (ours the other way round)
@@ -990,14 +982,14 @@ void Player::maybeDrawMultiPlayerMarkers()
         return;
     Point3 off;
     off.z = 0;
-    float degrees = D_00480518;
+    float degrees = 182.04444f;
     float pulse = isin((slot * 500 + frameNm % 0x10000) * 0x232);
     float radius = pulse + 20.0f;
     int alpha = (int)(pulse * 14.0f + 57.0f);
     PlayerGold *g = &player[slot];
     _texture *tex = haloTexture5;
     int r, gr, b;
-    if (g->hp / g->hpv.maxHp < D_0048051C && (frameNm & 2)) {
+    if (g->hp / g->hpv.maxHp < 0.3333f && (frameNm & 2)) {
         r = 0;
         gr = 0;
         b = 0;
@@ -1023,7 +1015,7 @@ void Player::maybeDrawMultiPlayerMarkers()
         off.x = radius * isin(angle);
         off.y = radius * icos(angle);
         Point3 at = pos + off;
-        P_FaceSprite(at, 6.0f, D_00480520, r, gr, b, alpha, tex, 0, 0);
+        P_FaceSprite(at, 6.0f, 1822.0f, r, gr, b, alpha, tex, 0, 0);
     }
 }
 #endif
@@ -1157,7 +1149,6 @@ struct LightColor {
 };
 extern LightColor haloColor[];          // per player: the colours of the recall effect's halo and light
 extern LightColor castLightColor[];
-extern const float D_0048049C;
 extern char levelName[];
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" char *strcpy(char *dst, const char *src);
@@ -1188,7 +1179,7 @@ void playerRecallSpell(void)
             castLightColor[i].b = 0xFA;
             castLightColor[i].a = -0x60;
             lightIntensity[i] = 0;
-            lightInc[i] = D_0048049C;
+            lightInc[i] = 0.05f;
         }
     }
     recallOn--;
@@ -1340,7 +1331,6 @@ extern struct pad pad[4];
 extern const char D_004662C8[];         // "nw_idled.anm"
 extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
 
-extern const float D_004803D0;
 
 // Player::outsideFrustum as retail inlines it into clipVelocityToFrustum.
 inline int frustumTest(Point3 *p)
@@ -1364,7 +1354,7 @@ int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
     Point3 v;
     int clipped = 0;
     *planeMask = 0;
-    v = Point3(vel->x * D_004803D0, vel->y * D_004803D0, vel->z * D_004803D0);
+    v = Point3(vel->x * 0.016666666f, vel->y * 0.016666666f, vel->z * 0.016666666f);
     if (frustumTest(&pos)) {
         for (int i = 0; i < 4; i++) {
             Point3 *n = &gameFlatCollideNormals[i];
@@ -1393,7 +1383,6 @@ int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
 }
 #endif
 
-extern const float D_0048048C;
 
 // Adds up what the worn items give player `p`: the armour total (returned, with half of attribute 2) and, written into the
 // creature, the five resistances (attributes 0-4) and into the player's maximum health and energy (attributes 5 and 6).
@@ -1416,7 +1405,7 @@ int recomputePaperDollModifiers(int p)
         if (d->entry->category == 1)
             armor += item::getArmorBonus(d);
         for (int k = 0; k < 5; k++)
-            g->creature->f58[k] += getAttribute(d, k) * D_0048048C;
+            g->creature->f58[k] += getAttribute(d, k) * 0.01f;
         if (g->equipped[slot]->entry->category != 1)
             armor += getAttribute(d, 13);
         g->hpv.maxHp += getAttribute(d, 5);
@@ -1536,9 +1525,6 @@ void Player::playerFindRandomAttackAnim(int type)
 }
 #endif
 
-extern const float D_004804A0;
-extern const float D_004804A4;
-extern const float D_004804A8;
 extern int cheatMode;
 
 #ifdef NONMATCHING
@@ -1564,7 +1550,7 @@ void playerRecomputeAbilityModifiers(void)
             g->attr[1] += getAttribute(d, 8);
             g->attr[2] += getAttribute(d, 9);
             g->attr[3] += getAttribute(d, 10);
-            g->f0E0 += getAttribute(d, 0x1E) * D_004804A0;
+            g->f0E0 += getAttribute(d, 0x1E) * 0.01f;
         }
         for (int k = 0; k < 4; k++) {
             ((Player *)g->creature)->abilityBonus[k] = g->attr[k] - 5;
@@ -1606,9 +1592,9 @@ void playerRecomputeAbilityModifiers(void)
         g->carry.maxWeight = g->attr[0] + 0x7D;
         g->carry.maxWeight += playerGetFeatRank(((Player *)g->creature)->slot, 0x40) * 15.0f;
         if (cheatMode)
-            g->carry.maxWeight += D_004804A4;
-        if (D_004804A8 < g->carry.maxWeight)
-            g->carry.maxWeight = D_004804A8;
+            g->carry.maxWeight += 5e+3f;
+        if (9999.0f < g->carry.maxWeight)
+            g->carry.maxWeight = 9999.0f;
         if (g->creature)
             g->creature->statE = recomputePaperDollModifiers(p);
         if (g->energy.max < g->energy.current)
@@ -1974,8 +1960,6 @@ void Player::playerProcessEffectTimers()
 }
 #endif
 
-extern const float D_00480210;
-extern const float D_00480214;
 // (declared here, not in creature.h: one more prototype there changed how compareStatePackets compiles)
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos,
                                Point3 *dir, float scale);
@@ -2006,11 +1990,11 @@ void Player::runNewStyleSpells(struct pad *p)
     if (comp >= 0 && animation.slots[comp].f08 < 1.0f)
         return;
     spellAlphaInc[slot] = -1;
-    lightInc[slot] = D_00480210;
+    lightInc[slot] = (-0.05f);
     if (comp >= 0) {
         float f10 = animation.slots[comp].f10;
         animation.slots[comp].f10 = f10 < 1.0f ? f10 : 1.0f;
-        animation.slots[comp].f14 = D_00480214;
+        animation.slots[comp].f14 = (-0.05833333f);
     }
     f470 = 0;
     if (f578 == 5)
@@ -2031,8 +2015,6 @@ extern int gameControlPaused;
 extern int gameFlags[];
 int jumpGateJumping(void);
 void soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
-extern const float D_00480484;
-extern const float D_00480488;
 extern char D_00465FB8[];       // "actintro"
 extern char D_00465FC8[];       // "hit_mtlplate_bludg_med.anm"
 extern char D_004845F8[];       // "fx.lmp"
@@ -2052,9 +2034,9 @@ void Player::msg_hurt(float damage, GameObject *from, int kind)
     if (from && (f578 == 8 || f578 == 11) && !(kind & 0x40)) {
         int base = g->animSet * 13;
         if (syncRand() % 0x10000 < 0xAFC8)
-            animAddOneShot(&animation, (AnimationHeader *)resources[base + 18].anim, D_00480484, D_00480484, 0x812);
+            animAddOneShot(&animation, (AnimationHeader *)resources[base + 18].anim, 0.2f, 0.2f, 0x812);
         else
-            animAddOneShot(&animation, (AnimationHeader *)resources[base + 17].anim, D_00480488, D_00480488, 0x812);
+            animAddOneShot(&animation, (AnimationHeader *)resources[base + 17].anim, 0.1f, 0.1f, 0x812);
         float c = icos(heading);
         float s = isin(heading);
         Point3 fwd(c, s, 0.0f);
@@ -2385,7 +2367,6 @@ void Player::playerDamageHandler()
 #endif
 
 #include "particle.h"
-extern const float D_004804C8, D_004804CC, D_004804D0, D_004804D4, D_004804D8, D_004804DC, D_004804E0, D_004804E4;
 extern char D_00465130[];       // "spel_cas_curelw.anm"
 
 #ifdef NONMATCHING
@@ -2411,10 +2392,10 @@ void Player::resurectEffect()
         at.x += off.x;
         at.z += off.z;
         new (mem) LightEffect(at, 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
-                              f4A4 * D_004804C8);
+                              f4A4 * 0.016666666f);
     }
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
-    static ParticleDef resurectParticle(0x46, 0x53, 0x4A, 0x23, 0x1F, 0x2B, 0x4B, 0x37, 0.0f, D_004804CC, 0.0f, 3, 1, 8, 0);
+    static ParticleDef resurectParticle(0x46, 0x53, 0x4A, 0x23, 0x1F, 0x2B, 0x4B, 0x37, 0.0f, 19.6f, 0.0f, 3, 1, 8, 0);
     int n = modelGetNmShadowPoints(modelHeader);
     float acc = 0.0f;
     for (int i = 0; i < n; i++) {
@@ -2423,8 +2404,8 @@ void Player::resurectEffect()
         modelGetShadowPos(modelHeader, &animation, pos, heading, i, &sp, &sf, 0, 1.0f);
         acc += sf * sf * sf;
         while (0.0f < acc) {
-            float scale = sf * D_004804D8 * D_004804E0;
-            acc -= D_004804DC;
+            float scale = sf * 0.00001f * 35.35f;
+            acc -= 8.09e+10f;
             Point3 q;
             q.x = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
             q.y = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
@@ -2439,9 +2420,9 @@ void Player::resurectEffect()
                 v.z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
             Point3 dir;
-            dir.x = v.x * D_004804D0;
-            dir.y = v.y * D_004804D0;
-            dir.z = v.z * D_004804D0;
+            dir.x = v.x * 40.963f;
+            dir.y = v.y * 40.963f;
+            dir.z = v.z * 40.963f;
             Point3 to;
             to.x = q.x + dir.x;
             to.y = q.y + dir.y;
@@ -2451,20 +2432,19 @@ void Player::resurectEffect()
             diff.y = to.y - q.y;
             diff.z = to.z - q.z;
             Point3 fast;
-            fast.x = diff.x * D_004804D4;
-            fast.y = diff.y * D_004804D4;
-            fast.z = diff.z * D_004804D4;
+            fast.x = diff.x * (-0.28089887f);
+            fast.y = diff.y * (-0.28089887f);
+            fast.z = diff.z * (-0.28089887f);
             Point3 vel;
             vel.x = fast.x * 0.5f;
             vel.y = fast.y * 0.5f;
             vel.z = fast.z * 0.5f;
-            P_AddParticle(&resurectParticle, &to, &vel, (float)(int)eRand() * (1.0f / 65536.0f) * D_004804E4);
+            P_AddParticle(&resurectParticle, &to, &vel, (float)(int)eRand() * (1.0f / 65536.0f) * 0.4f);
         }
     }
 }
 #endif
 
-extern const float D_004804EC, D_004804F0, D_004804F4;
 extern const char D_004660D8[];         // "hit_mtlplate_slash_miss.anm"
 extern ParticleDef trailParticleSpark asm("trailParticleSpark_007CB550");   // static in the unit; initialiser not decompiled
 extern ParticleDef blueSpark;
@@ -2534,25 +2514,25 @@ void Player::playerBlockSparks(int kind)
             d.y = hit.y - at.y;
             d.z = hit.z - at.z;
             Point3 vel;
-            vel.x = d.x * D_004804EC;
-            vel.y = d.y * D_004804EC;
-            vel.z = d.z * D_004804EC;
+            vel.x = d.x * 0.349f;
+            vel.y = d.y * 0.349f;
+            vel.z = d.z * 0.349f;
             Point3 v;
             do {
                 v.x = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
                 v.y = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
                 v.z = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= D_004804F0;
-            v.y *= D_004804F0;
-            v.z *= D_004804F0;
+            v.x *= 4.77f;
+            v.y *= 4.77f;
+            v.z *= 4.77f;
             vel.x += v.x;
             vel.y += v.y;
             vel.z += v.z;
             if (kind == 1)
-                P_AddParticle(&blueSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * D_004804F4);
+                P_AddParticle(&blueSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
             else if (kind == 2)
-                P_AddParticle(&redSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * D_004804F4);
+                P_AddParticle(&redSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
         }
     }
 }

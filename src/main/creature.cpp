@@ -323,7 +323,7 @@ int Creature::pointInZone(Point3 p, float minR, float maxR, short dir, short zon
         if (dist < maxR && minR <= dist) {
             Point3 from = *q;
             from.z += height;
-            float hit = worldHitscan(world, from, d, D_0047FBA0, 3);
+            float hit = worldHitscan(world, from, d, 1.1f, 3);
             if (hit < 0 || hit > 1)
                 return 1;
         }
@@ -350,7 +350,7 @@ int Creature::objectInZone(GameObject *o, float r, short zone)
             if (dx * dx + dy * dy - o->radius < r * r) {
                 Point3 from = *p;
                 from.z += height;
-                float hit = worldHitscan(world, from, d, D_0047FBA4, 3);
+                float hit = worldHitscan(world, from, d, 1.1f, 3);
                 if (hit < 0 || hit > 1)
                     result = 1;
             }
@@ -1006,9 +1006,9 @@ int Creature::enemyInZone2(float minR, float maxR, short dir, short zone, float 
                 from.z += height * 0.5f;
                 float hit;
                 if (los)
-                    hit = worldHitscan(world, from, d, D_0047FBA8, 0);
+                    hit = worldHitscan(world, from, d, 1.1f, 0);
                 else
-                    hit = worldHitscan(world, from, d, D_0047FBAC, 3);
+                    hit = worldHitscan(world, from, d, 1.1f, 3);
                 if (hit < 0)
                     return 1;
                 return hit > 1.0f;
@@ -1160,7 +1160,6 @@ extern const char D_004837C0[];  // "Scale"
 extern const char D_00460740[];  // "MiniBoss"
 extern const char D_004837D8[];  // "ambient"
 extern const char D_004837B8[];  // "Dead"
-extern const float D_0047FB54;
 extern unsigned char gameCreatureThinkSpinner;
 extern signed char cutMode;
 void objectRemoveFromGrid(GameObject *o);
@@ -1229,7 +1228,7 @@ Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) :
     if (findTagInt((char *)D_00460730, 0))
         homeRadius = findTagInt((char *)D_00460730, 0);
     if (findTagInt((char *)D_004837C0, 0))
-        speedScale = findTagInt((char *)D_004837C0, 0) * D_0047FB54;
+        speedScale = findTagInt((char *)D_004837C0, 0) * 0.01f;
     if (findTagInt((char *)D_00460740, 0))
         flags64 |= 1;
     if (findTagString((char *)D_004837C8, 0) || findTagString((char *)D_004837D0, 0) ||
@@ -1268,7 +1267,6 @@ Creature::~Creature()
     }
 }
 
-extern const float D_0047FC6C;
 
 #ifdef NONMATCHING
 #include "gameobject.h"     // LightEffect
@@ -1321,12 +1319,11 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
         at.x += off.x;
         at.z += off.z;
         new (mem) LightEffect(at, 255.0f, 103.0f, 115.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f,
-                              D_0047FC6C);
+                              1.2f);
     }
 }
 #endif
 
-extern const float D_0047FB58, D_0047FB5C, D_0047FB60, D_0047FB64, D_0047FB68;
 extern const char D_004837B8[];  // "Dead"
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
@@ -1353,7 +1350,7 @@ void Creature::setParameters(float hpScale, float p1, float p2, float p3, float 
 {
     if (flags64 & 1) {
         hpScale *= 15.0f;
-        p2 *= D_0047FB58;
+        p2 *= 1.3f;
         p3 *= 3.0f;
         p4 *= 7.0f;
     }
@@ -1364,10 +1361,10 @@ void Creature::setParameters(float hpScale, float p1, float p2, float p3, float 
         }
         float others = nmPlayers - 1;
         p4 *= others + 1.0f;
-        hpScale *= others * D_0047FB5C + 1.0f;
+        hpScale *= others * 0.35f + 1.0f;
     }
     if (rollHp) {
-        hitPoints = (float)((int)(eRand() % 6) + 18) * powf(hpScale * worldDifficulty, D_0047FB60);
+        hitPoints = (float)((int)(eRand() % 6) + 18) * powf(hpScale * worldDifficulty, 0.8f);
         if (gameDifficulty == 2)
             hitPoints = hitPoints * 1.5f;
         else if (gameDifficulty == 3)
@@ -1375,12 +1372,12 @@ void Creature::setParameters(float hpScale, float p1, float p2, float p3, float 
         maxHitPoints = hitPoints;
     }
     statE = (int)(p1 * 12.0f * worldDifficulty);
-    statA = (int)(p2 * powf(worldDifficulty, D_0047FB64));
-    statB = (int)(2.0f * p2 * powf(worldDifficulty, D_0047FB64));
+    statA = (int)(p2 * powf(worldDifficulty, 1.1f));
+    statB = (int)(2.0f * p2 * powf(worldDifficulty, 1.1f));
     if (statB < statA + 1)
         statB = (unsigned short)statA + 1;
     statC = (int)(worldDifficulty * 12.0f * p3);
-    statD = powf(p4 * worldDifficulty, D_0047FB68) * 8.0f;
+    statD = powf(p4 * worldDifficulty, 1.322f) * 8.0f;
     if (findTagInt((char *)D_004837B8, 0))
         hitPoints = 0.0f;
 }
@@ -1541,7 +1538,6 @@ void Creature::produceGeneralDamage(float minR, float maxR, short dir, short zon
 }
 
 extern const double D_004607E8;
-extern const float D_0047FBB0, D_0047FBB4;
 
 #ifdef NONMATCHING
 // 205/315 aligned, 0x4e8 vs 0x4cc: structure agrees (charmed box search / player scan); float registers
@@ -1592,7 +1588,7 @@ GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, sh
                 continue;
             Point3 from = *me;
             from.z += height * 0.5f;
-            float hit = worldHitscan(world, from, d, D_0047FBB0, 3);
+            float hit = worldHitscan(world, from, d, 1.1f, 3);
             if (hit >= 0 && hit <= 1.0f)
                 continue;
             if (d2 < bestDist)
@@ -1629,7 +1625,7 @@ GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, sh
             if (dist < bestDist && dist < maxR + player[i].object->radius && minR - player[i].object->radius <= dist) {
                 Point3 from = *me;
                 from.z += height * 0.5f;
-                float hit = worldHitscan(world, from, d, D_0047FBB4, 3);
+                float hit = worldHitscan(world, from, d, 1.1f, 3);
                 if (hit < 0 || hit > 1.0f) {
                     bestDist = dist;
                     best = player[i].object;
@@ -1693,7 +1689,6 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
 }
 #endif
 
-extern const float D_0047FC60;
 
 #ifdef NONMATCHING
 // 207/231 aligned, 0x394 vs 0x39c: structure matches (knockback move, dust particle loop); registers of the
@@ -1745,9 +1740,9 @@ void Creature::slideBack(float dt)
                 dir->y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
                 dir->z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             } while (dir->x * dir->x + dir->y * dir->y + dir->z * dir->z > 1.0f);
-            dir->x = dir->x * D_0047FC60;
-            dir->y = dir->y * D_0047FC60;
-            dir->z = dir->z * D_0047FC60;
+            dir->x = dir->x * 10.45f;
+            dir->y = dir->y * 10.45f;
+            dir->z = dir->z * 10.45f;
             Point3 p;
             p.x = (float)((int)(eRand() % 12) - 6) + at.x;
             p.y = (float)((int)(eRand() % 12) - 6) + at.y;
@@ -1788,8 +1783,6 @@ float Creature::pathIsClearForRadius(Point3 from, float lateral, short ang, floa
 
 extern const char D_00460830[];  // "foly_wtrsplash_sml%d.anm"
 extern const char D_00483800[];  // "fx.lmp"
-extern const float D_0047FC24, D_0047FC28, D_0047FC2C, D_0047FC30, D_0047FC34, D_0047FC38, D_0047FC3C, D_0047FC40,
-    D_0047FC44;
 
 #ifdef NONMATCHING
 // 301/418 aligned, 0x67c vs 0x698, same frame size but retail's locals end 16 bytes lower (s0 saved at sp+496,
@@ -1828,7 +1821,7 @@ int Creature::move2(Point3 delta)
         quiet = 0;
     } else if (quiet) {
         int wet = 1;
-        if (moveSpeed < D_0047FC24) {
+        if (moveSpeed < 0.01f) {
             if (!(frameNm & 0xF))
                 wet = worldPerturbWater(world, pos, 300.0f, 12.0f);
         } else
@@ -1841,16 +1834,16 @@ int Creature::move2(Point3 delta)
             quiet = 1;
             eRand();
             sprintf(name, D_00460830, 1);
-            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00483800, name), this, D_0047FC28);
-            worldPerturbWater(world, pos, D_0047FC2C, 24.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00483800, name), this, 0.6f);
+            worldPerturbWater(world, pos, 1.5e+3f, 24.0f);
         }
     }
     int result = 0;
-    delta.x *= D_0047FC30;
-    delta.y *= D_0047FC30;
-    delta.z *= D_0047FC30;
-    float eps = D_0047FC34;
-    float top = D_0047FC38;
+    delta.x *= 0.016666666f;
+    delta.y *= 0.016666666f;
+    delta.z *= 0.016666666f;
+    float eps = 0.001f;
+    float top = (-1e+5f);
     Point3 hit;
     if (delta.x * delta.x + delta.y * delta.y > eps) {
         result = objectMoveWithWorldCollision(&pos, delta, radius, 3, &hit) != 0;
@@ -1913,10 +1906,10 @@ int Creature::move2(Point3 delta)
     float ground = worldFindStandHeight(world, pos, radius);
     if (ground < top)
         ground = top;
-    float vz = f30 - D_0047FC3C;
-    pos.z += vz * D_0047FC40;
+    float vz = f30 - 8.9999991f;
+    pos.z += vz * 0.016666666f;
     f30 = vz;
-    if (pos.z - D_0047FC44 <= ground) {
+    if (pos.z - 0.01f <= ground) {
         pos.z = ground;
         if (vz < 0.0f) {
             f30 = 0.0f;
@@ -2364,7 +2357,6 @@ int Creature::isEnemy(GameObject *o)
     return (f & 0x40) ? 2 : 1;
 }
 
-extern const float D_0047FBB8, D_0047FBBC;
 
 #ifdef NONMATCHING
 // 280/303 aligned, same size: everything agrees except the float register numbering of the first block (the
@@ -2400,7 +2392,7 @@ void Creature::updateEnemy()
                     GameObject *h = (GameObject *)hurtBy.first->object;
                     float homeDist = distSq(&home, &h->pos);
                     float r2 = homeRadius * homeRadius;
-                    if (r2 * D_0047FBB8 < homeDist) {
+                    if (r2 * 0.707f < homeDist) {
                         target = h;
                         float meDist = distSq(&h->pos, &pos);
                         if (frameNm - 0x1E0 >= lastHurtFrame && r2 < homeDist) {
@@ -2414,7 +2406,7 @@ void Creature::updateEnemy()
         if (!target || !((frameNm ^ frameSlot) & 0x1F)) {
             GameObject *list[128];
             Point3 lo, hi;
-            float reach = homeRadius * D_0047FBBC;
+            float reach = homeRadius * 0.707f;
             Point3 *plo = &lo, *phi = &hi;
             plo->x = home.x - reach;
             lo.y = home.y - reach;

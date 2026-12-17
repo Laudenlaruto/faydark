@@ -550,10 +550,6 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int ma
 Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found);
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
                               GameObject **hit, int mask, int flags);
-extern const float D_0047FBA0;
-extern const float D_0047FBA4;
-extern const float D_0047FBA8;
-extern const float D_0047FBAC;
 
 void creatureGetParams();
 int objectActiveProcessing(GameObject *o, int wasActive, int range);void animResetFramestates(AnimationState *a);
