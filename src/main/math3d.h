@@ -33,6 +33,7 @@ Matrix34 *matMul(Matrix34 *out, Matrix33 *a, Matrix34 *b);
 Matrix44 *matMul(Matrix44 *out, Matrix34 *a, Matrix44 *b);
 void matTrans(Matrix34 *a, float x, float y, float z);
 void matTrans(Matrix44 *a, float x, float y, float z);
+void matIdent(Matrix33 *m);
 Matrix33 *matTranspose(Matrix33 *out, Matrix33 *m);
 void matInvert(Matrix44 *out, Matrix44 *in);
 void matInvert(Matrix34 *out, Matrix34 *in);

@@ -1,6 +1,7 @@
 // Unit main/MegatileInst.
 #include "megatileinst.h"
 #include "swap.h"
+#include "vehicle.h"
 
 struct MegatileInstBank {
     int unk0;
@@ -472,6 +473,43 @@ Point2 getMegatileOriginalCenter(Point2 p)
     }
     return p;
 }
+
+#ifdef NONMATCHING
+// 138/181 aligned (0x2d4 vs 0x2c4): retail walks the table with a pointer (s2 += 10, a2 field first) and keeps the table base in s1.
+// The position `p` had before its megatile was moved (and turned) to where it is now, `p` itself when there is none.
+Point3 getMegatileOriginalPosition(Point3 p)
+{
+    int i;
+    Point3 q;
+    q.x = p.x * 0.00138888880611f;
+    q.y = p.y * 0.00138888880611f;
+    q.z = p.z * 0.00138888880611f;
+    for (i = 0; mt_tiledata[i].a2 != -1;) {
+        if (mt_tiledata[i].a7 <= q.x && mt_tiledata[i].a8 <= q.y && q.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
+            q.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
+            Point3 c, d, e, r;
+            Matrix33 m;
+            c.x = (mt_tiledata[i].a7 * 2 + mt_tiledata[i].a4) * 360;
+            c.y = (mt_tiledata[i].a8 * 2 + mt_tiledata[i].a3) * 360;
+            c.z = 0;
+            d.x = p.x - c.x;
+            d.y = p.y - c.y;
+            d.z = p.z;
+            e = d;
+            matIdent(&m);
+            matRot(&m, 2, mt_tiledata[i].a2 << 14);
+            matUntransform(&r, &m, &e);
+            r.x += (mt_tiledata[i].a0 * 2 + mt_tiledata[i].a6) * 360;
+            r.y += (mt_tiledata[i].a1 * 2 + mt_tiledata[i].a5) * 360;
+            return r;
+        }
+        i++;
+        if (i >= 32)
+            break;
+    }
+    return p;
+}
+#endif
 
 extern "C" double pow(double, double);
 
