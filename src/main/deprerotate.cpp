@@ -90,3 +90,60 @@ void fixboundbox(PolysetHeader *ps)
     if (ps->box.min.y > ps->box.max.y)
         swap(ps->box.min.y, ps->box.max.y);
 }
+
+// A 32 by 32 bit square of water cells kept as two 32-row halves of 16 bits.
+struct WaterPolysetData {
+    int pad00;
+    int pad04;
+    int count;                  // 0x08
+    int pad0C;
+    short top[32];              // 0x10: bit 15 - x of row y is the cell (x, y)
+    short bottom[32];           // 0x50
+};
+
+// Turns the water squares of src into dst, rotated a quarter turn per step of rot (0 copies, 1 to 3 rotate), through two
+// 32 by 32 byte grids.
+void doWatertile(WaterPolysetData *src, WaterPolysetData *dst, int rot)
+{
+    char in[32][32];
+    char out[32][32];
+    dst->count = 0;
+    for (int y = 0; y < 32; y++) {
+        for (int x = 0; x < 16; x++) {
+            in[x][y] = (src->top[y] >> (15 - x)) & 1;
+            in[x + 16][y] = (src->bottom[y] >> (15 - x)) & 1;
+        }
+        dst->top[y] = 0;
+        dst->bottom[y] = 0;
+    }
+    switch (rot) {
+    case 0:
+        for (int j = 0; j < 32; j++)
+            for (int k = 0; k < 32; k++)
+                out[j][k] = in[j][k];
+        break;
+    case 1:
+        for (int j = 0; j < 32; j++)
+            for (int k = 0; k < 32; k++)
+                out[31 - k][j] = in[j][k];
+        break;
+    case 2:
+        for (int j = 0; j < 32; j++)
+            for (int k = 0; k < 32; k++)
+                out[31 - j][31 - k] = in[j][k];
+        break;
+    case 3:
+        for (int j = 0; j < 32; j++)
+            for (int k = 0; k < 32; k++)
+                out[k][31 - j] = in[j][k];
+        break;
+    }
+    for (int y = 0; y < 32; y++) {
+        for (int x = 0; x < 16; x++) {
+            if (out[x][y])
+                dst->top[y] |= 1 << (15 - x);
+            if (out[x + 16][y])
+                dst->bottom[y] |= 1 << (15 - x);
+        }
+    }
+}
