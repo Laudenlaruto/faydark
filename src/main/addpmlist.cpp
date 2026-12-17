@@ -18,7 +18,8 @@ int getVariableradius(const char *name)
 }
 
 #ifdef NONMATCHING
-// 41/60 aligned, size 0xe4 vs 0xf0: retail reloads *p for the compare and resets j in a bnel delay slot (no movn); found sits in a3.
+// 45/60 aligned, size 0xec vs 0xf0: retail increments j before the compare, reloads s[j] there and resets j in a bnel delay slot
+// (this makes a movn of it); found sits in a3.
 extern char pmlistchars[];
 extern int pmlistcharsused;
 extern "C" char *strcpy(char *d, const char *s);
@@ -31,14 +32,14 @@ char *addpmlist(char *s)
     int i = 0;
     int j = 0;
     while (i < pmlistcharsused) {
-        char c = s[j];
-        if (c == 0 && pmlistchars[i] == 0) {
+        if (s[j] == 0 && pmlistchars[i] == 0) {
             i -= strlen(s);
             found = 1;
             break;
         }
-        j++;
-        if (c != pmlistchars[i])
+        if (s[j] == pmlistchars[i])
+            j++;
+        else
             j = 0;
         i++;
     }
