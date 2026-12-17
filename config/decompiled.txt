@@ -5038,3 +5038,4 @@ MCA_GetLastDirDate__FPcPiN21                         src/main/mcalastdirdate.cpp
 __12DiseaseCloudG6Point3iP10GameObject               src/main/diseasecloudctor.cpp
 __13DiseaseCorpseG6Point3iP10GameObject              src/main/diseasecorpse.cpp
 doWatertile__FP16WaterPolysetDataT0i                src/main/deprerotate.cpp
+initRamps__17SkillDiseaseTrail                src/main/skilldiseasetrail.cpp
