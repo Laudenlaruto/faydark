@@ -308,7 +308,7 @@ struct delayedEntity {
     char **tags;                // 0x14
     char pad18[4];
 };
-char **specialparse(char **tags, int rot, int unused, Point3 pos, char *dummy);
+char **specialparse(char **tags, int rot, int n, Point3 pos, char *name);
 void monsterSpawn(char **tags, Point3 pos, short heading, bool filter);
 
 // 208/359 aligned, size 0x588 vs 0x59c: the frame (0xe0 vs 0xb0) and the register split differ; the name comparison against
@@ -351,7 +351,7 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
         o->heading = 0;
     char **list = tags;
     if (special)
-        list = specialparse(tags, mt_tiledata[tile].rot, 0, pos, 0);
+        list = specialparse(tags, mt_tiledata[tile].rot, 0, pos, (char *)o->name);
     const char *a = o->name;
     const char *b = D_00485CF8;
     int differs = 0;
@@ -386,5 +386,115 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
     } else if (!filter || (userFilterFunction && userFilterFunction((char *)o->name))) {
         objectCreateByName((char *)o->name, pos, (short)(o->heading + (mt_tiledata[tile].rot << 14)), list);
     }
+}
+#endif
+
+#ifdef NONMATCHING
+extern "C" char *strchr(const char *, int);
+extern "C" char *strcpy(char *, const char *);
+extern "C" int atoi(const char *);
+extern const char D_00475888[], D_004758A0[], D_004758B0[], D_004758C0[], D_004758D0[], D_004758E8[], D_004758F8[];
+extern const char D_00485CA0[], D_00485CA8[], D_00485CB8[], D_00485CC0[], D_00485CC8[], D_00485CD0[], D_00485CD8[], D_00485CE0[];
+extern const float D_00482094;
+extern char levelName[];
+extern char *levsuffix;
+extern int dynlevelcount;
+
+// A level made up on the fly by a megatile tag: its name and where it was placed.
+struct DynLevel {
+    char name[0x10];
+    Point3 pos;
+};
+extern DynLevel dynlevels[];
+template <class T> void swap(T &a, T &b)
+{
+    T t = a;
+    a = b;
+    b = t;
+}
+
+// Turns the special tags of a megatile object (dynamic level names, level suffixes, nearest dynamic level, the two numbers
+// of the named object) into entries of the pointer pool, passing the plain ones through; returns the closed list.
+// 214/402 aligned (0x660 vs 0x630): retail frame is 1040 bytes with the line buffers at other offsets; branch layout of the tag chain differs.
+char **specialparse(char **tags, int rot, int n, Point3 pos, char *name)
+{
+    char suffix[0x70], lineA[0x70], full[0x70], buf[0x70], lineB[0x70], num[0x70], nearName[0x70], tmp[0x70];
+    int x = -1, y = -1;
+    for (; *tags; tags++) {
+        if (strcasecmp(name, D_00485C98) == 0 && (strncmp(*tags, D_00485CA0, 2) == 0 || strncmp(*tags, D_00485CA8, 2) == 0)) {
+            if (strncmp(*tags, D_00485CA0, 2) == 0)
+                x = atoi(*tags + 2);
+            else
+                y = atoi(*tags + 2);
+            continue;
+        }
+        if (!strstr(*tags, D_00485CB0)) {
+            pmlistptrs[pmlistptrsused++] = (int *)*tags;
+            continue;
+        }
+        if (strstr(*tags, D_00475888)) {
+            int len;
+            sscanf(strchr(*tags, '(') + 1, D_004758A0, suffix, &len);
+            sprintf(full, D_00485CB8, suffix, levsuffix);
+            sprintf(lineA, D_004758B0, full);
+            levsuffix += len;
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist(lineA);
+            strcpy(dynlevels[dynlevelcount].name, full);
+            dynlevels[dynlevelcount++].pos = pos;
+        } else if (strstr(*tags, D_004758C0)) {
+            char *p = buf;
+            sprintf(buf, D_00485CC0, levelName + 0x51, levelName + 0xA1);
+            while (*p && *p != '_')
+                p++;
+            while (*p && !(_ctype_[*p + 1] & 4))
+                p++;
+            int v = atoi(p) + atoi(strchr(*tags, '(') + 1);
+            sprintf(p, D_00485CC8, v);
+            sprintf(lineB, D_004758B0, buf, D_004758B0);
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist(lineB);
+            strcpy(dynlevels[dynlevelcount].name, buf);
+            dynlevels[dynlevelcount++].pos = pos;
+        } else if (strstr(*tags, D_004758D0)) {
+            sprintf(num, D_004758E8, rot);
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist(num);
+        } else if (strstr(*tags, D_004758F8)) {
+            if (n > 0) {
+                float best = D_00482094;
+                DynLevel *nearest = 0;
+                for (int i = 0; i < dynlevelcount; i++) {
+                    float dx = dynlevels[i].pos.x - pos.x;
+                    float dy = dynlevels[i].pos.y - pos.y;
+                    float d = dx * dx + dy * dy;
+                    if (d < best) {
+                        best = d;
+                        nearest = &dynlevels[i];
+                    }
+                }
+                sprintf(nearName, D_00485CD0, nearest);
+                pmlistptrs[pmlistptrsused++] = (int *)addpmlist(nearName);
+            }
+        }
+    }
+    if (strcasecmp(name, D_00485C98) == 0) {
+        switch (rot) {
+        case 3:
+            swap(x, y);
+            x = -x;
+            break;
+        case 2:
+            x = -x;
+            y = -y;
+            break;
+        case 1:
+            swap(x, y);
+            y = -y;
+            break;
+        }
+        sprintf(tmp, D_00485CD8, x);
+        pmlistptrs[pmlistptrsused++] = (int *)addpmlist(tmp);
+        sprintf(tmp, D_00485CE0, y);
+        pmlistptrs[pmlistptrsused++] = (int *)addpmlist(tmp);
+    }
+    return (char **)addpmlistptrscap();
 }
 #endif
