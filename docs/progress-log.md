@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-17 (unattended run, 02:50-04:10 UTC): Skeleton and WoodElfSoldier units continued
+- New exact matches: Skeleton::setState (e9d25c4) and WoodElfSoldier::dropItem (01ac67b).
+- Drafts parked (NONMATCHING): Skeleton::followLeader 141/232 (0x3ac vs 0x3b8), Skeleton::initType 227/269 (0x428 vs 0x440),
+  WoodElfSoldier ctor 233/236 (same size 0x3b0), WoodElfSoldier TurnToFaceEdge 170/197, bNextToEdge, addCommander,
+  counter_overflow_handler 5/13 (hand-written asm, not fixable from C).
+- Skipped as impractical: static_initialization_and_destruction_0 (bss ParticleDef globals), DIntr/EIntr.
+- Not started: NPC ctor revival (declaring it shifts Player::msg_hurt), NPC::msg_draw, NPC::msg_run.
+
 ## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
 - WoodElfSoldier: exact matches WoodElfSoldier::findCommander, deleteCommander, moveArrow, drawArrow and msg_trigger; drafts
   bNextToEdge 107/163 (0x27c vs 0x28c) and addCommander 12/20 (0x58 vs 0x50, same rotated-loop problem as Orc::addCommander) (unit now wip).
