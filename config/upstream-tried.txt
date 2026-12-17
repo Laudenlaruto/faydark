@@ -17,4 +17,9 @@ getNextRoutePoint__8CreatureP6Point3G6Point3ffi 53/54, retail leaves a nop in th
 iatan2__Fff matches only with an unused volatile pad[2] for retail's 32-byte frame (fake); 9/13 without
 animLoadIdentityMatricies__FP6Packet 8/10: tag store order only differs; upstream needs volatile stores (fake)
 fontPrintf__FiiPce 9/45: retail keeps ap in a stack slot (upstream char *volatile ap, fake)
+initRamps__10SkillShock 26/27: the scheduler hoists one `= 1` store into the lwc1 latency slot, retail keeps source order (upstream needs volatile)
+initRamps__16SkillDiseaseBolt 20/22 same hoisting
+initRamps__18SkillConvertUndead 19/22 same hoisting
+initRamps__16SkillGroundPound 16/28 float registers rotated
 gameAutoMapInit__Fi 17/38 same size: byte-offset selects right, address folding differs
+MCA_Process__FPi 176/197 aligned, same size: retail keeps queueStart in a2 for the copy index and case 5
