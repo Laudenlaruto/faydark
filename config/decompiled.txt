@@ -5035,3 +5035,4 @@ msg_draw__19MultiFireProjectile                      src/main/multifiredraw.cpp
 msg_draw__21PoisonArrowProjectile                    src/main/poisonarrowdraw.cpp
 scriptRun__Fv                                        src/main/script.cpp
 MCA_GetLastDirDate__FPcPiN21                         src/main/mcalastdirdate.cpp
+__12DiseaseCloudG6Point3iP10GameObject               src/main/diseasecloudctor.cpp
