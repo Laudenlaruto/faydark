@@ -596,3 +596,128 @@ void megatileEntitize(char *image, int filter)
     objectProcessDeleteList();
 }
 #endif
+
+#ifdef NONMATCHING
+extern "C" char *strstr(const char *, const char *);
+extern const char D_00485D00[], D_004759E8[], D_004759F8[], D_00475A08[], D_00475A18[], D_00475A28[], D_00485D08[], D_00485D10[];
+extern const char D_00475A38[], D_00475A48[], D_00475A58[], D_00475A68[], D_00475A78[], D_00475A88[], D_00475A98[], D_00475AA8[];
+extern const char D_00475AB8[], D_00485D18[], D_00485D20[], D_00475AD8[], D_00485D28[], D_00475AE8[], D_00475AF8[], D_00485D30[];
+extern const char D_00485D38[], D_00485D40[], D_00485D48[], D_00485D50[], D_00475B08[], D_00475B18[], D_00475B28[], D_00485D58[];
+extern const char D_00485D60[], D_00475B38[], D_00475B48[], D_00485D68[], D_00485D70[], D_00475B58[], D_00475B68[], D_00475B78[];
+extern const char D_00475B88[], D_00475B98[], D_00475BA8[], D_00475BB8[], D_00475BC8[], D_00475BF0[], D_00475C00[], D_00475C10[];
+extern const char D_00485D80[], D_00475C20[], D_00485D88[], D_00485D90[], D_00485D98[], D_00485DA0[], D_00485DA8[], D_00475C30[];
+extern const char D_00475C40[], D_00485DB0[], D_00475C50[], D_00475C60[], D_00475C70[], D_00475C80[], D_00475C90[], D_00475CA0[];
+extern const char D_00485DC8[], D_00485DD0[], D_00485DD8[], D_00475CB0[], D_00475CC0[], D_00485DE0[], D_00475CD0[];
+
+#define IS(s) (!strcasecmp(name, s))
+
+// 436/477 aligned, size 0x714 vs 0x774: the name chain is read straight from the asm, in order, with its radius for each name;
+// retail branches into shared tails and inlines the D_00475B08 compare, which this does not reproduce.
+// How much room a monster of this name needs cleared around its spawn spot.
+int getClearradius(const char *name)
+{
+    if (IS(D_00485D00))
+        return 0x10;
+    if (IS(D_004759E8) || IS(D_004759F8) || IS(D_00475A08) || IS(D_00475A18) || IS(D_00475A28) || IS(D_00485D08) ||
+        IS(D_00485D10) || IS(D_00475A38) || IS(D_00475A48) || IS(D_00475A58) || IS(D_00475A68) || IS(D_00475A78))
+        return 0x12;
+    if (IS(D_00475A88))
+        return 0xB;
+    if (IS(D_00475A98) || IS(D_00475AA8) || IS(D_00475AB8))
+        return 0x14;
+    if (IS(D_00475AC8))
+        return 0xE;
+    if (IS(D_00485D18))
+        return 0x14;
+    if (IS(D_00485D20) || IS(D_00475AD8))
+        return 0x16;
+    if (IS(D_00485D28))
+        return 0x18;
+    if (IS(D_00475AE8))
+        return 0xF;
+    if (IS(D_00475AF8))
+        return 0x16;
+    if (IS(D_00485D30))
+        return 0x12;
+    if (IS(D_00485D38))
+        return 0x23;
+    if (IS(D_00485D40))
+        return 0x18;
+    if (IS(D_00485D48))
+        return 0x16;
+    if (IS(D_00485D50))
+        return 0xC;
+    if (IS(D_00475B08))
+        return 0x12;
+    if (IS(D_00475B18))
+        return 0x14;
+    if (IS(D_00475B28))
+        return 0x11;
+    if (IS(D_00485D58))
+        return 0x12;
+    if (strstr(name, D_00485D60))
+        return 0xF;
+    if (IS(D_00475B38))
+        return 0x12;
+    if (IS(D_00475B48))
+        return 0x23;
+    if (IS(D_00485D68))
+        return 0x1C;
+    if (IS(D_00485D70))
+        return 0xF;
+    if (IS(D_00475B58))
+        return 0xC;
+    if (IS(D_00475B68) || IS(D_00475B78) || IS(D_00475B88) || IS(D_00475B98) || IS(D_00475BA8) || IS(D_00475BB8) || IS(D_00475BC8))
+        return 0xF;
+    if (IS(D_00475BE0))
+        return 0x1E;
+    if (IS(D_00475BF0))
+        return 0xF;
+    if (IS(D_00475C00))
+        return 0x1E;
+    if (IS(D_00485D78))
+        return 0xE;
+    if (IS(D_00475C10) || IS(D_00485D80))
+        return 0x12;
+    if (IS(D_00475C20))
+        return 0xC;
+    if (IS(D_00485D88))
+        return 0xF;
+    if (IS(D_00485D90))
+        return 0x12;
+    if (IS(D_00485D98))
+        return 0xC;
+    if (IS(D_00485DA0))
+        return 0x23;
+    if (IS(D_00485DA8))
+        return 0xC;
+    if (IS(D_00475C30))
+        return 0x19;
+    if (IS(D_00475C40))
+        return 0xC;
+    if (IS(D_00485DB0) || IS(D_00475C50))
+        return 0x23;
+    if (IS(D_00475C60))
+        return 0xF;
+    if (IS(D_00485DB8))
+        return 0xE;
+    if (IS(D_00485DC0))
+        return 0x14;
+    if (IS(D_00475C70) || IS(D_00475C80))
+        return 0xC;
+    if (IS(D_00475C90))
+        return 0x19;
+    if (IS(D_00475CA0))
+        return 0xC;
+    if (IS(D_00485D80))
+        return 0x12;
+    if (IS(D_00485DC8) || IS(D_00485DD0) || IS(D_00485DD8))
+        return 0;
+    if (IS(D_00475CB0) || IS(D_00475CC0))
+        return 0xC;
+    if (IS(D_00485DE0))
+        return 0x14;
+    return IS(D_00475CD0) ? 0x23 : 0;
+}
+#undef IS
+#endif
