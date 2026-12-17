@@ -11,6 +11,8 @@ inline void *operator new(unsigned int size, void *place) throw() { return place
 
 struct Line {
     Line(Point3 at, short heading, char **tags);
+    Line(Line *a, Line *b, int skip);
+    void initializeMe();
     ~Line();
     struct LinePoint *pt(int i);
     void operator delete(void *p) { blockFree(p); }
@@ -193,11 +195,40 @@ struct LinePoint {
     char pad24[0x30 - 0x24];
     float seg;                         // 0x30: length of the segment starting here
     float cum;                          // 0x34: length of the line before this point
-    char pad38[8];
+    char pad38[4];
+    int index;                          // 0x3C: the position of the point in the line
 };
 inline LinePoint *Line::pt(int i) { return (LinePoint *)(points + i * 64); }
 float distanceToPlane(Point3 *p, Point3 *n, Point3 *q);
 short iatan2(float y, float x);
+
+void *memAlloc(int size, char *tag);
+extern char D_00476088[];
+
+// NONMATCHING: 59/91 aligned, 0x168 vs 0x16c: register allocation and the order of the loop arithmetic in the second loop.
+// The line made by joining `a` and `b` (the points of `b` after the first `skip`).
+Line::Line(Line *a, Line *b, int skip)
+{
+    name = a->name;
+    if (skip != 0)
+        closed = 1;
+    else
+        closed = a->closed;
+    flags = a->flags;
+    count = a->count + b->count - skip - 1;
+    points = (char *)memAlloc(count << 6, D_00476088);
+    for (int i = 0; i < a->count - 1; i++) {
+        LinePoint *p = pt(i);
+        p->index = i;
+        p->pos = a->pt(i)->pos;
+    }
+    for (int i = 0; i < b->count - skip; i++) {
+        int j = a->count + i - 1;
+        pt(j)->index = j;
+        pt(j)->pos = b->pt(i)->pos;
+    }
+    initializeMe();
+}
 
 struct gameLineCollisionPacket {
     Line *line;                         // 0x00
