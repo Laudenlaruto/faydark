@@ -826,3 +826,73 @@ void cvProcess(char **lines)
     } while (*lines != 0);
 }
 #endif
+
+#ifdef NONMATCHING
+// NONMATCHING: draft, the three free-camera modes are untested against the asm for scheduling.
+// Free camera driven by the first pad: the left stick moves, the right stick turns; mode 3 moves on the ground plane,
+// modes 4 and 5 move along the view. Pressing the two buttons together returns to following the players.
+void Camera::doDebugCam()
+{
+    float *m = worldCameraMatrix;
+    float v[3];
+    short *yaw = &((short *)this)[0x68 / 2];
+    short *pitch = &((short *)this)[0x6A / 2];
+    if ((pad[0].flags & 0x200) && (pad[0].buttons & 0x400)) {
+        f38 = 0;
+        mode = 1;
+        f3C = 0;
+        f98 = 0;
+        return;
+    }
+    if (mode == 3) {
+        float a = (float)*yaw + pad[0].ax * 400.0f;
+        float b = (float)*pitch + pad[0].ay * 400.0f;
+        *pitch = (int)(b >= 0.0f ? b + 0.5f : b - 0.5f);
+        *yaw = (int)(a >= 0.0f ? a + 0.5f : a - 0.5f);
+        if (!(pad[0].buttons & 0x400)) {
+            float f[3], r[3];
+            float sx = pad[0].stick.x;
+            float sy = -pad[0].stick.y;
+            float l;
+            f[0] = m[2];
+            f[1] = m[5];
+            f[2] = 0.0f;
+            l = 1.0f / __builtin_sqrtf(f[0] * f[0] + f[1] * f[1]);
+            f[0] *= l;
+            f[1] *= l;
+            f[2] *= l;
+            r[0] = m[0];
+            r[1] = m[3];
+            r[2] = 0.0f;
+            l = 1.0f / __builtin_sqrtf(r[0] * r[0] + r[1] * r[1]);
+            r[0] *= l;
+            r[1] *= l;
+            r[2] *= l;
+            v[0] = r[0] * sx * 10.0f + f[0] * sy * 10.0f;
+            v[1] = r[1] * sx * 10.0f + f[1] * sy * 10.0f;
+            v[2] = r[2] * sx * 10.0f + f[2] * sy * 10.0f;
+        } else {
+            v[0] = 0.0f;
+            v[1] = 0.0f;
+            v[2] = pad[0].stick.y * -10.0f;
+        }
+    } else {
+        float a, b;
+        if (mode == 4) {
+            a = (float)*pitch + -pad[0].ay * 180.0f * 0.75f;
+            b = (float)*yaw + pad[0].ax * 180.0f * 1.25f;
+        } else {
+            a = (float)*pitch + pad[0].ay * 180.0f;
+            b = (float)*yaw + pad[0].ax * 180.0f * 1.25f;
+        }
+        *pitch = (int)(a >= 0.0f ? a + 0.5f : a - 0.5f);
+        *yaw = (int)(b >= 0.0f ? b + 0.5f : b - 0.5f);
+        float sy = -pad[0].stick.y;
+        float sx = pad[0].stick.x * 12.0f;
+        v[0] = m[2] * sy * 12.0f + m[0] * 0.5f * sx;
+        v[1] = m[5] * sy * 12.0f + m[3] * 0.5f * sx;
+        v[2] = m[8] * sy * 12.0f + m[6] * 0.5f * sx;
+    }
+    BuildMatrix(worldCameraPos[0] + v[0], worldCameraPos[1] + v[1], worldCameraPos[2] + v[2], 0);
+}
+#endif
