@@ -103,7 +103,7 @@ todo  main/unk_0025C8E4                           0       4
 partial main/MegatileInst                          53   42496
 partial main/mtcInitialize                          6    1992
 partial main/kdtreeGo                               7    4088
-todo  main/addpmlist                             14   11568
+partial main/addpmlist                           14   11568
 todo  main/deprerotate                            6    2600
 todo  main/Camera                                41   16520
 todo  main/cvProcess                              1    1104
