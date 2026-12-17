@@ -70,7 +70,7 @@ void Generator::msg_run()
             pe->x = dir.x * 500.0f;
             end.y = dir.y * 500.0f;
             end.z = dir.z * 500.0f;
-            float r = worldHitscanWithObjects(world, start, end, D_00480D60, this, hit, 0, 0);
+            float r = worldHitscanWithObjects(world, start, end, 1.1f, this, hit, 0, 0);
             if (r > zero && r < 1.0f && hit[0] && (hit[0]->flags & 0x40)) {
                 setState(3);
                 return;
@@ -116,7 +116,7 @@ void Generator::msg_run()
             pe->x = pd->x * 500.0f;
             end2.y = dir2.y * 500.0f;
             end2.z = dir2.z * 500.0f;
-            float r = worldHitscanWithObjects(world, start2, end2, D_00480D64, this, hit, 0, 0);
+            float r = worldHitscanWithObjects(world, start2, end2, 1.1f, this, hit, 0, 0);
             if (r > zero && r < 1.0f && hit[0] && (hit[0]->flags & 0x40))
                 setState(3);
         }

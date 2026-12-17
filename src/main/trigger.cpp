@@ -62,10 +62,10 @@ void Trigger::msg_run()
         float y1 = zoneMax.y;
         plo->x = x0;
         lo.y = y0;
-        lo.z = D_00480694;
+        lo.z = (-1.2e+4f);
         phi->x = x1;
         hi.y = y1;
-        hi.z = D_00480698;
+        hi.z = 1.2e+4f;
         objectFindInBox(lo, hi, found, 0x80);
         for (int i = 0; found[i]; i++) {
             if (typeid(*found[i]) == typeid(TriggerParams)) {

@@ -33,8 +33,6 @@ extern const char D_0046DED0[];  // "generator"
 extern const char D_0046DEE0[];  // "triggerable"
 extern const char D_0046DEF0[];  // "radiustrigger"
 extern const char D_00485230[];  // "ant"
-extern const float D_00480D60;   // hitscan radius when the generator waits for a radius trigger
-extern const float D_00480D64;   // hitscan radius otherwise
 
 GameObject *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
 

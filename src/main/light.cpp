@@ -137,7 +137,7 @@ void lightSetColorScale(float r, float g, float b)
 
 void lightResetOptionalParams()
 {
-    float k = D_0047FCB8;
+    float k = 0.8f;
     charAmbient[0] = scene.colB[0];
     charAmbient[1] = scene.colB[1];
     charAmbient[2] = scene.colB[2];
@@ -479,7 +479,7 @@ void lightVU0StoppedProcessing()
     lightResetOptionalParams();
     float v = (float)(scene.pad34 + 0x800000);
     float *vu0a = (float *)0x1100FFC0;
-    vu0a[3] = D_0047FCBC;
+    vu0a[3] = 8388736.0f;
     vu0a[2] = v;
     vu0a[0] = v;
     vu0a[1] = v;
@@ -586,7 +586,7 @@ void lightSetupAmbientWorld(Packet *pkt, int level)
     p[8] = 0x1400000E;
     p[34] = 0x14000004;
     ((short *)p)[2] = level;
-    m[16] = D_0047FCC0;
+    m[16] = 1e+21f;
     ((short *)p)[0] = level;
     ((short *)p)[1] = level;
     ((short *)p)[3] = 0;
@@ -799,8 +799,8 @@ int lightSetupForWorld(Packet *pkt, PolysetHeader *hdr)
             f[idx + 4] = a;
             f[idx + 8] = (hdr->dirFlags & 0x20000) ? -b : b;
         } else {
-            float yaw = hdr->yaw * D_0047FCC4;
-            float pitch = hdr->pitch * D_0047FCC4;
+            float yaw = hdr->yaw * 0.00003051851f;
+            float pitch = hdr->pitch * 0.00003051851f;
             f[idx + 4] = (yaw * lp[0] + pitch * lp[1]) * 0.25f;
             f[idx + 8] = (-pitch * lp[0] + yaw * lp[1]) * 0.25f;
         }

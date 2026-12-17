@@ -43,14 +43,14 @@ void Cat::addTurnAnimation() {
     float t = turnVel * 0.001953125f;
     if (t > 1.0f) t = 1.0f;
     if (t < - 1.0f) t = - 1.0f;
-    float v = leanVel + (t - lean) * D_00480CB4;
+    float v = leanVel + (t - lean) * 0.09f;
     float p = lean + v;
-    float damp = v * D_00480CB8;
-    float out = t = p * D_00480CBC;
+    float damp = v * 0.6f;
+    float out = t = p * 0.90909094f;
     lean = p;
     v = v - damp;
     leanVel = v;
-    leanInt = (int) (out * D_00480CC0);
+    leanInt = (int) (out * 2177.0f);
     if (out > 0.0f) {
         walkWeight() = out;
         runWeight() = 0.0f;
@@ -64,7 +64,7 @@ void Cat::addTurnAnimation() {
 
 void Cat::subTurnAnimation()
 {
-    float v = D_00480CC4;
+    float v = (-0.033333332f);
     *(float *)((char *)&animation + 0x174 - 0x120) = v;
     *(float *)((char *)&animation + 0x194 - 0x120) = v;
 }
@@ -105,7 +105,7 @@ void Cat::msg_run()
         } else if (f3CC < stunStart) {
             if (!(animFlags() & 0x20)) {
                 f3CC = stunStart + eRand() % 0x12C + 0x78;
-                animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, D_00480C94, D_00480C94, 0x20);
+                animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.01f, 0.01f, 0x20);
             }
         }
         break;
@@ -122,9 +122,9 @@ void Cat::msg_run()
             if (!(animFlags() & 0x20)) {
                 f3CC = stunStart + eRand() % 0x1E0 + 0xF0;
                 if ((unsigned short)(eRand() & 1) == 0)
-                    animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, D_00480C98, D_00480CA0, 0x20);
+                    animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, 0.2f, 0.3f, 0x20);
                 else
-                    animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, D_00480C9C, D_00480CA0, 0x20);
+                    animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, 0.2f, 0.3f, 0x20);
             }
         }
         break;
@@ -163,7 +163,7 @@ void Cat::setState(int newState)
     case 13:
         f3C8 = stunStart + eRand() % 0x708 + 0x4B0;
         f3CC = stunStart + eRand() % 0x1E0 + 0xF0;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, D_00480CA4, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 3);
         break;
     case 1: {
         resetRouting();
@@ -172,7 +172,7 @@ void Cat::setState(int newState)
         moveSpeed = 20.0f;
         if (slideClamp() < 0.0f)
             setSlideClamp(0.0f);
-        setSlideRate(D_00480CA8);
+        setSlideRate(0.33333335f);
         break;
     }
     case 3: {
@@ -182,7 +182,7 @@ void Cat::setState(int newState)
         moveSpeed = 40.0f;
         if (slideClamp() < 0.0f)
             setSlideClamp(0.0f);
-        setSlideRate(D_00480CA8);
+        setSlideRate(0.33333335f);
         break;
     }
     case 6:
@@ -207,7 +207,7 @@ void Cat::switchToWalk()
     blendBlock() = kept;
     blendRun() = 1.0f;
     blendWalk() = 1.0f;
-    blendSpeed() = D_00480CAC;
+    blendSpeed() = (-0.033333332f);
     animation.count = 5;
 }
 
@@ -223,7 +223,7 @@ void Cat::switchToRun()
     blendBlock() = kept;
     blendRun() = 1.0f;
     blendWalk() = 1.0f;
-    blendSpeed() = D_00480CB0;
+    blendSpeed() = (-0.033333332f);
     animation.count = 5;
 }
 

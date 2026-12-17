@@ -178,7 +178,7 @@ int item::getArmorBonus(description *d)
 {
     int armor = d->entry->armor;
     if (getAttribute(d, 13))
-        armor += (int)(armor * (getAttribute(d, 13) * D_0047FB04));
+        armor += (int)(armor * (getAttribute(d, 13) * 0.01f));
     return armor;
 }
 
@@ -187,7 +187,7 @@ int item::getAttackBonus(description *d)
     float attack = d->entry->attack;
     if (getAttribute(d, 35)) {
         // the sum goes through its own variable: that is what puts the product first in the add
-        float sum = getAttribute(d, 35) * D_0047FB08 * attack + attack;
+        float sum = getAttribute(d, 35) * 0.01f * attack + attack;
         attack = sum;
     }
     return (int)attack;
@@ -209,9 +209,9 @@ float item::getWeight(description *d)
 {
     float weight = d->entry->weight;
     if (weight > 15.0f)
-        weight -= (weight - 15.0f) * D_0047FB44;
+        weight -= (weight - 15.0f) * 0.7692308f;
     weight *= d->quantity;
-    return getAttribute(d, 36) * D_0047FB48 * weight + weight;
+    return getAttribute(d, 36) * 0.01f * weight + weight;
 }
 
 void item::getDamageRange(description *d, int *lo, int *hi)
@@ -237,7 +237,7 @@ void item::getDamageRangeAll(description *d, int *lo, int *hi, int all)
     float low, high;
 
     if (getAttribute(d, 35)) {
-        float m = getAttribute(d, 35) * D_0047FB0C + 1.0f;
+        float m = getAttribute(d, 35) * 0.01f + 1.0f;
         max *= m;
         min *= m;
     }
@@ -727,7 +727,7 @@ void item::setupHalo(description *d, float size)
         modelSetHalo(&halos, 0);
         return;
     }
-    glow = level * D_0047FB4C + D_0047FB50;
+    glow = level * 0.025f + 0.6f;
     if (glow > 1.0f)
         glow = 1.0f;
     halos.size = size * 200.0f;

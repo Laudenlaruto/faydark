@@ -1003,7 +1003,7 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
         float dx = fabsf(op->x - pos.x);
         float dy = fabsf(op->y - pos.y);
         float sum = dx + dy;
-        float d = sum - (dy < dx ? dy : dx) * D_0047FCCC - o->radius;
+        float d = sum - (dy < dx ? dy : dx) * 0.333f - o->radius;
         if (outer <= d)
             continue;
         float dmg = (outer - d) * scale;
@@ -1059,10 +1059,10 @@ Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found)
                 spot.z = h;
                 lo.x = spot.x - fstep;
                 lo.y = spot.y - fstep;
-                lo.z = h - D_0047FCC8;
+                lo.z = h - 1e+5f;
                 hi.x = spot.x + fstep;
                 hi.y = spot.y + fstep;
-                hi.z = h + D_0047FCC8;
+                hi.z = h + 1e+5f;
                 objectFindInBox(lo, hi, objs, 128);
                 int i;
                 for (i = 0; objs[i]; i++) {
@@ -1100,7 +1100,7 @@ int objectMoveWithWorldCollision(Point3 *pos, Point3 vel, float radius, int mask
     Point3 p = *pos;
     Point3 *pp = &p;
     Point3 *pe = &p;
-    float eps = D_0047FCD0;
+    float eps = 0.001f;
     Point3 n;
     do {
         Point3 step;

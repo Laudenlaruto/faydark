@@ -56,18 +56,5 @@ void objectAddToSlowRunList(GameObject *o);
 
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
-extern const float D_00480C94;
-extern const float D_00480C98;
-extern const float D_00480C9C;
-extern const float D_00480CA0;
-extern const float D_00480CA4;
-extern const float D_00480CA8;
-extern const float D_00480CAC;
-extern const float D_00480CB0;
-extern const float D_00480CB4;
-extern const float D_00480CB8;
-extern const float D_00480CBC;
-extern const float D_00480CC0;
-extern const float D_00480CC4;
 
 #endif

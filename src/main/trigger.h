@@ -73,8 +73,6 @@ extern const char D_00484FF0[];  // "onOnly"
 extern const char D_00484FF8[];  // "not%s"
 extern const char D_00485000[];  // "timeout"
 extern const char D_0046CD90[];  // "needScriptHit"
-extern const float D_00480694;
-extern const float D_00480698;
 extern GameObject *currentRunningObject;
 extern int activePlayer;
 

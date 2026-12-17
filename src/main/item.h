@@ -360,14 +360,6 @@ inline int enchantLevel(item::description *d)
 
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
 // getValue's weights, one per damage / price attribute (consecutive .sdata floats).
-extern const float D_0047FA20, D_0047FA24, D_0047FA28, D_0047FA2C, D_0047FA30, D_0047FA34, D_0047FA38, D_0047FA3C;
-extern const float D_0047FA40, D_0047FA44, D_0047FA48, D_0047FA4C, D_0047FA50, D_0047FA54, D_0047FA58, D_0047FA5C;
-extern const float D_0047FA60, D_0047FA64, D_0047FA68, D_0047FA6C, D_0047FA70, D_0047FA74, D_0047FA78, D_0047FA7C;
-extern const float D_0047FA80, D_0047FA84, D_0047FA88, D_0047FA8C, D_0047FA90, D_0047FA94, D_0047FA98, D_0047FA9C;
-extern const float D_0047FAA0, D_0047FAA4, D_0047FAA8, D_0047FAAC, D_0047FAB0, D_0047FAB4, D_0047FAB8, D_0047FABC;
-extern const float D_0047FAC0, D_0047FAC4, D_0047FAC8, D_0047FACC, D_0047FAD0, D_0047FAD4, D_0047FAD8, D_0047FADC;
-extern const float D_0047FAE0, D_0047FAE4, D_0047FAE8, D_0047FAEC, D_0047FAF0, D_0047FAF4, D_0047FAF8, D_0047FAFC;
-extern const float D_0047FB00;
 extern const char D_00483248[];  // "spear"
 // item::create: the attribute tokens of an item name ("sword+firedamage3-9+mesh2")
 extern const char D_00454428[];  // "damageincrease%d"
@@ -414,32 +406,14 @@ extern const char D_00483260[];  // "mesh%d"
 extern const char D_00454738[];  // "diseasedamage%d-%d"
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" float powf(float, float);
-extern const float D_0047FB04;  // 0.01f (getArmorBonus)
-extern const float D_0047FB08;  // 0.01f (getAttackBonus)
-extern const float D_0047FB0C;  // 0.01f (getDamageRangeAll)
-extern const float D_0047FB10;  // createNamedRandom: powf exponent
 // createRandom: rolls (multiples of 1/65536 scaled to 0..1) choosing the weapon / armor class
-extern const float D_0047FB14, D_0047FB18;                                // weapon class 0 / 2 / 1
-extern const float D_0047FB1C, D_0047FB20, D_0047FB24, D_0047FB28, D_0047FB2C;  // armor class 0..5
-extern const float D_0047FB30, D_0047FB34;                                // powf exponents (kind 2 / others)
 // dropTreasure: probabilities, as multiples of 1/65536 for comparing with a 16-bit roll
-extern const float D_0047FA00;  // gold amount scale
-extern const float D_0047FA04;  // per extra player: more potion drops
-extern const float D_0047FA08;  // 1%: chance of a combineable drop
-extern const float D_0047FA0C, D_0047FA10;  // item quality roll: r * 0.4 + 0.8
-extern const float D_0047FA14;  // quality tripled below this roll
-extern const float D_0047FA18;  // quality doubled below this roll
-extern const float D_0047FA1C;  // chance of a named item
 extern const char D_00483218[];  // "arrows"
 float gameTreasureRamp();
 float gameItemTreasureRamp();
 extern const char D_00483250[];  // "potion"
-extern const float D_0047FB44; // 10.0f / 13.0f (getWeight)
-extern const float D_0047FB48;  // 0.01f (getWeight)
 extern const float D_0047FB38;  // makeRandomPotion: difficulty weight
 extern const float D_0047FB3C;  // makeRandomPotion: mana roll scale
 extern const float D_0047FB40;  // makeRandomPotion: health roll scale
-extern const float D_0047FB4C;  // setupHalo: per-level glow step
-extern const float D_0047FB50;  // setupHalo: glow base
 
 #endif
