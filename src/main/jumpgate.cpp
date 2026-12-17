@@ -56,6 +56,21 @@ int JumpGate::msg_load(char *buf)
     return (signed char *)buf - p;
 }
 
+extern Point3 jumpGatePos;
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
+
+// Draws the gate and its shadow; an open gate gets a halo sprite.
+void JumpGate::msg_draw()
+{
+    fD0 = 1;
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading);
+    _drawRecord *rec = modelDrawShadow((_modelHeader *)f15C, 0, &mat, f4D ? &anim : 0, 0);
+    modelDraw((_modelHeader *)f15C, (_texture *)f160, 0, pos, &mat, f4D ? &anim : 0, -1, rec, 0);
+    if (f4E)
+        P_FaceSprite(jumpGatePos, 20.0f, 19000.0f, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
+}
+
 int DLG_CheckMutex(void);
 extern char netNetworkMode;
 void jumpGateInit(int who, char *dest, char hidden);

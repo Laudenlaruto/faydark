@@ -223,8 +223,8 @@ public:
 class JumpGate : public GameObject {
 public:
     unsigned char f4C;
-    unsigned char f4D;
-    unsigned char f4E;
+    signed char f4D;
+    signed char f4E;
     unsigned char f4F;
     unsigned char f50[64];
     unsigned char f90[64];
@@ -241,6 +241,7 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_poke(int who);
+    void msg_draw();
 };
 
 class LightEffect : public GameObject {
