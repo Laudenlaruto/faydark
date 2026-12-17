@@ -1,28 +1,26 @@
 // SkillWizardBeam::initRamps (unit main/SkillWizardBeam).
 #include "skill.h"
-#include "rampview.h"
 
+#ifdef NONMATCHING
+// 15/22 aligned, same size: float registers and the position of the short stores differ from retail.
 extern const float D_00482EC0;
 extern const float D_00482EC4;
 
 void SkillWizardBeam::initRamps()
 {
-    RampView *o = (RampView *)this;
     float a = D_00482EC0;
-    float c = 2.0f;
     float b = D_00482EC4;
-    short one = 1;
-    short five = 5;
-    o->f30 = b;
-    o->f18 = 38;
-    o->f24 = c;
-    o->f1A = 6;
-    o->f1C = one;
-    o->f2C = a;
-    o->f14 = five;
-    o->f1E = 4;
-    o->f0E = one;
-    o->f10 = one;
-    o->f28 = a;
-    o->f12 = five;
+    f30 = b;
+    f18 = 38;
+    f24 = 2.0f;
+    f1A = 6;
+    f1C = 1;
+    f2C = a;
+    f14 = 5;
+    f1E = 4;
+    f0E = 1;
+    f10 = 1;
+    f28 = a;
+    f12 = 5;
 }
+#endif

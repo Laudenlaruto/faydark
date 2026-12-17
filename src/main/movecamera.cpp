@@ -1,16 +1,14 @@
 // moveCamera (unit main/playerSelectionStart): one frame of the camera move between two selection positions: the hermite blend of the
 // camera position, the interpolated scene light and the yaw and pitch of the game camera.
+#define CAMERA_METHODS
 #include "net.h"
 #include "math3d.h"
 
-struct V3 {
-    float x, y, z;
-};
 struct LightInfo {
     float f[8];
 };
 
-extern V3 p1, p2, v1, v2;
+extern Point3 p1, p2, v1, v2;
 extern int src, dst;
 extern float delta;
 extern float hermiteTime;
@@ -28,10 +26,7 @@ void getTweeks(int i, short *a, short *b, Point3 *out);
 void initPosition(int a, int b);
 void matRot(Matrix33 *m, int axis, short ang);
 short lerpShortRot(short a, short b, float t, float c, float d);
-void cameraSetYaw(Camera *c, int v) asm("SetYaw__6Camerai");
-void cameraSetPitch(Camera *c, int v) asm("SetPitch__6Camerai");
-void cameraBuildMatrix(Camera *c, float a, float b, float d, Point3 *p) asm("BuildMatrix__6CamerafffP6Point3");
-void lightSetSceneLights(V3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level) asm("lightSetSceneLights__FG6Point3iiiiiiiii");
+void lightSetSceneLights(Point3 dir, int r, int g, int b, int a, int ar, int ag, int ab, int aa, int level);
 
 static inline int roundF(float f)
 {
@@ -44,7 +39,7 @@ static inline int roundF(float f)
 // hermite curve, rotate the camera light by the blended light angles, blend the light colours, then yaw/pitch with lerpShortRot).
 int moveCamera(void)
 {
-    V3 t1, t2, a, b, d, up, l1, l2, light;
+    Point3 t1, t2, a, b, d, up, l1, l2, light;
     short s90, s92, s94, s96;
     Matrix33 m;
     float t;
@@ -87,9 +82,9 @@ int moveCamera(void)
                             roundF(f1[4] + (f2[4] - f1[4]) * t), 0, roundF(f1[5] + (f2[5] - f1[5]) * t),
                             roundF(f1[6] + (f2[6] - f1[6]) * t), roundF(f1[7] + (f2[7] - f1[7]) * t), 0, 0x80);
     }
-    cameraSetYaw(gameCam, lerpShortRot(yaws[src] + s90, yaws[dst] + s92, t, -1.0f, -1.0f));
-    cameraSetPitch(gameCam, lerpShortRot(pitch1 + s94, pitch2 + s96, t, -1.0f, -1.0f));
-    cameraBuildMatrix(gameCam, d.x, d.y, d.z, 0);
+    gameCam->SetYaw(lerpShortRot(yaws[src] + s90, yaws[dst] + s92, t, -1.0f, -1.0f));
+    gameCam->SetPitch(lerpShortRot(pitch1 + s94, pitch2 + s96, t, -1.0f, -1.0f));
+    gameCam->BuildMatrix(d.x, d.y, d.z, 0);
     t = hermiteTime + delta * hermDeltaScale * D_0048231C;
     if (!(t > 1.0f)) {
         hermiteTime = t;

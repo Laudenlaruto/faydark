@@ -50,8 +50,7 @@ public:
     void enforceMaxSpeed(Point3 *v);
 };
 
-// map::revealEntireMap is declared as a free function with the retail symbol name, since ours mangles it differently.
-void mapRevealEntireMap(void) asm("revealEntireMap__3mapv");
+#include "map.h"
 
 extern int gameShowEnemiesInMap;
 
@@ -63,7 +62,7 @@ void Camera::SetMode(int newMode)
         f3C = 0;
         f98 = 0;
     } else if ((unsigned)(newMode - 3) < 3) {
-        mapRevealEntireMap();
+        map::revealEntireMap();
         gameShowEnemiesInMap = 1;
     }
     mode = newMode;

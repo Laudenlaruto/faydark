@@ -45,7 +45,7 @@ CHECKS = [
                 r"(?:(?:\1|\4)\s*(?!\2|\3)(?:\+\+|--)|(?!\2|\3)(?:\+\+|--)\s*(?:\1|\4))\s*;", re.M),
      "increment and decrement that cancel out"),
 ]
-ASM_LABEL = re.compile(r'\basm\s*\(\s*"([^"]+)"\s*\)')
+ASM_LABEL = re.compile(r'\b(?:__)?asm(?:__)?\s*\(\s*"([^"]+)"\s*\)')
 # Hardware registers are volatile in the original: the Sony SDK libraries (src/lib/sce) reach them through
 # `*(volatile u_int *)0x1000E000`-style casts (eeregs.h's DGET_/DPUT_ macros) or a register struct's field
 # (`*(volatile u_int *)&d->chcr`). There a `volatile` inside a pointer cast is allowed; a volatile variable or
@@ -156,7 +156,7 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
         found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")
     no_comments = active_code(re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S))
     for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)
-        if not ALLOWED_LABEL.search(m.group(1)):
+        if not ALLOWED_LABEL.search(m.group(1)) and not m.group(1).startswith("."):  # .set: an assembler directive
             line = no_comments.count("\n", 0, m.start()) + 1
             found.append(f"{label}{line}: asm(\"{m.group(1)}\") label for a symbol that has a C++ spelling "
                          "(class static member, method...): declare it properly")

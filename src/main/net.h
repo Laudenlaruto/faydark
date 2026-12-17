@@ -296,6 +296,15 @@ public:
     void SetCutWasActive();
     void ChangeNetCam(int toggle);
     int GetTargetNum();         // the player the camera is following
+#ifdef CAMERA_METHODS
+    // Only for the files that call them (loadramslot, updateramslot, movecamera): seen by every file, these names shift
+    // playerGetPotionsLeft in player.cpp by 8 bytes (header fragility, docs/matching-notes.md).
+    int Save(char *);           // writes the camera's part of a saved game, returns its size
+    int Load(char *);
+    void SetYaw(int);
+    void SetPitch(int);
+    void BuildMatrix(float, float, float, Point3 *);
+#endif
 };
 
 typedef void (*NetHandler)(unsigned char *, int);

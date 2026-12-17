@@ -1,22 +1,17 @@
 // Unit main/SkillDiseaseTrail.
 #include "skill.h"
 
-// The fields are written through a volatile view: retail's store order (f18, f28, f24, f10, f1A, f0E) survives only that way.
-struct RampView {
-    char pad0[0xE];
-    volatile short f0E, f10, f12, f14, f16, f18, f1A, f1C;
-    char pad1[6];
-    volatile float f24, f28, f2C;
-};
-
+#ifdef NONMATCHING
+// 11/13 aligned, same size: registers and literal match; retail stores f0E, f18, f24, f28, f1A, f10 (f28 = D_00482754 =
+// 0.3330029846f, 2.0f loaded first); upstream only matches with volatile fields. Source order changes only move the
+// stores around; this order is the best found.
 void SkillDiseaseTrail::initRamps()
 {
-    RampView *a = (RampView *)this;
-    float x = 2.0f;
-    a->f18 = 10;
-    a->f28 = 0.33299999f;
-    a->f24 = x;
-    a->f10 = 1;
-    a->f1A = 3;
-    a->f0E = 1;
+    f0E = 1;
+    f18 = 10;
+    f24 = 2.0f;
+    f28 = 0.3330029846f;
+    f1A = 3;
+    f10 = 1;
 }
+#endif

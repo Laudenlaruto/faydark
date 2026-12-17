@@ -27,7 +27,9 @@ extern char D_00476878[];
 extern unsigned short hudFooterUni[];
 
 extern "C" unsigned int strlen(const char *);
-int soundPlaySequence(void *h, void *at, float v) asm("soundPlaySequence__FP15AnimationHeaderP10GameObjectf");
+struct AnimationHeader;
+class GameObject;
+int soundPlaySequence(AnimationHeader *h, GameObject *at, float v);
 void *lumpFindResource(char *lump, char *name);
 unsigned short *textGetString(char *name);
 void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
@@ -55,7 +57,7 @@ int doNamePad(void)
         pos = (nameGridPos != -3) ? nameGridPos : 0;
         buttons = pad[curPlayer].pad[4];
         if (buttons & 0x101000) {
-            soundPlaySequence(lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
             if (pos < 0) {
                 if (pos == -2)
                     pos = nameGridCount - nameGridW + 1;
@@ -75,7 +77,7 @@ int doNamePad(void)
                 pos -= nameGridW;
             }
         } else if (buttons & 0x408000) {
-            soundPlaySequence(lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
             if (pos != -2) {
                 if (pos % nameGridW != 0) {
                     pos--;
@@ -88,7 +90,7 @@ int doNamePad(void)
                 pos = nameGridCount - 1;
             }
         } else if (buttons & 0x802000) {
-            soundPlaySequence(lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
             if (pos != -1) {
                 if (pos % nameGridW == nameGridW - 1) {
                     snap = 1;
@@ -104,7 +106,7 @@ int doNamePad(void)
                 pos = nameGridCount - nameGridCount % nameGridW;
             }
         } else if (buttons & 0x204000) {
-            soundPlaySequence(lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485F68, D_004763F8), 0, 1.0f);
             if (pos >= 0) {
                 if (pos + nameGridW >= nameGridCount) {
                     int m = pos % nameGridW;
@@ -138,7 +140,7 @@ int doNamePad(void)
                 fontGrid[k] += 0x20;
         }
         if ((pad[c].pad[4] & 0x80) && namePos != 0) {
-            soundPlaySequence(lumpFindResource(D_00485F68, D_00476270), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485F68, D_00476270), 0, 1.0f);
             namePos--;
             playerSelectInfo[curPlayer * 0x29 + namePos] = 0;
         }
@@ -146,7 +148,7 @@ int doNamePad(void)
         if (buttons & padBackButton)
             return -1;
         if (buttons & padAcceptButton) {
-            soundPlaySequence(lumpFindResource(D_00485F68, D_00476258), 0, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485F68, D_00476258), 0, 1.0f);
             if (nameGridPos == -2) {
                 if (namePos < 0x1E) {
                     playerSelectInfo[curPlayer * 0x29 + namePos] = 0x20;

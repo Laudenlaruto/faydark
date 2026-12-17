@@ -1,8 +1,8 @@
 // updateRamSlot (unit main/convertPointersToIndicies): snapshots the running game into the RAM slot: the info header, the camera, the
 // jump gates, the level seeds, every player and the script game state, then the level entities.
+#define CAMERA_METHODS
 #include "net.h"
 
-int cameraSave(Camera *c, char *p) asm("Save__6CameraPc");
 struct ActLevel {
     char *name;
     int size;
@@ -80,7 +80,7 @@ found:
     *(char *)(ramSlot + 0x6C) = gameDifficulty;
     *(short *)(ramSlot + 0x68) = 0x5DB0;
     p = ramSlot + 0x70;
-    p += cameraSave(gameCam, p);
+    p += gameCam->Save(p);
     p += jumpGateSave(p);
     *(Seeds *)p = levelSeeds;
     p += 0x1000;

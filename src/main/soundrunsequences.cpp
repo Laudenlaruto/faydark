@@ -64,7 +64,10 @@ extern float sequenceVolume;
 
 int gameIsPaused(void);
 void soundStopSound(int id);
-void animAdvanceAnimation(SeqEnt *e, SV *v, int a, int b) __asm__("animAdvanceAnimation__FP14AnimationStateP6Point3P6Point2Ps");
+struct AnimationState;
+struct Point3;
+struct Point2;
+void animAdvanceAnimation(AnimationState *s, Point3 *pos, Point2 *a, short *b);
 
 // Steps every active sequence: finished ones are switched off (and their channels stopped), the others are advanced at their position.
 void runSequences(void)
@@ -105,7 +108,7 @@ void runSequences(void)
                 e->v2C = worldCameraPos;
             sequenceVolume = e->f40;
             sequenceInProgress = i;
-            animAdvanceAnimation(e, &e->v2C, 0, 0);
+            animAdvanceAnimation((AnimationState *)e, (Point3 *)&e->v2C, 0, 0);
         }
     }
     sequenceInProgress = -1;

@@ -1,20 +1,18 @@
 // SkillDismissUndead::initRamps (unit main/SkillDismissUndead).
 #include "skill.h"
-#include "rampview.h"
 
+#ifdef NONMATCHING
+// 14/18 aligned, same size: the scheduler hoists `= 1` short stores into the lwc1 latency slots, retail keeps source order.
 void SkillDismissUndead::initRamps()
 {
-    RampView *a = (RampView *)this;
-    float x = 7.0f;
-    float y = 0.25f;
-    short one = 1;
-    a->f2C = y;
-    a->f18 = 250;
-    a->f1A = 50;
-    a->f28 = x;
-    a->f12 = one;
-    a->f1C = 3;
-    a->f0E = one;
-    a->f24 = x;
-    a->f10 = one;
+    f2C = 0.25f;
+    f18 = 250;
+    f1A = 50;
+    f28 = 7.0f;
+    f12 = 1;
+    f1C = 3;
+    f0E = 1;
+    f24 = 7.0f;
+    f10 = 1;
 }
+#endif
