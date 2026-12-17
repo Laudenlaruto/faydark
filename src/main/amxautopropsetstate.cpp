@@ -1049,7 +1049,9 @@ struct VSlotI {
 struct TypeName {
     char *name;
 };
+#ifdef NONMATCHING  // used by drafts only
 TypeName *typeTrigger(void) __asm__("__tf7Trigger");
+#endif
 void objectFindObjectByClass(char *name, GameObject **out, int max);
 
 #ifdef NONMATCHING  // 27/62 aligned: retail walks the list by byte index with the base in s4 and the entry in s0 (same as amxTrigger)

@@ -5020,7 +5020,6 @@ PatchIsNeeded                                 src/lib/sce/initexecps2.c
 InitExecPS2                                   src/lib/sce/initexecps2.c
 dpmul                                         src/lib/gcc-20001003/dpmul.c
 accumForceAndTorque__7VehicleP6Point3T1i src/main/vehicleaccumforce.cpp
-getParticleVelocity__7VehicleP6Point3 src/main/vehicleparticlevelocity.cpp
 InitialiseIopDriver src/main/lginitialiseiopdriver.cpp
 msg_getPokeName__9SavepointPUsi src/main/savepointpokename.cpp
 amxGetPlayerVDir__FP5__amxPi src/main/amxautopropsetstate.cpp

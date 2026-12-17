@@ -72,7 +72,9 @@ void getHairAndSkin(int who);
 void initPreSelect(signed char enforce);
 void initNamePad(void);
 void initLightInfo(void);
+#ifdef NONMATCHING  // used by drafts only
 void *npcCtor(void *self, V3 pos, short yaw, char *a, char *b, char *c, int i, float f, DummyEntry *e) asm("__3NPCG6Point3sPcN33ifPPc");
+#endif
 
 static inline void normalize(V3 &v)
 {
