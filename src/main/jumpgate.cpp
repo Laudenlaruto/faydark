@@ -146,3 +146,10 @@ void jumpGateHubReset(int hub)
         strcpy(jumpGateEntries[0].name, hubNames[hub]);
     }
 }
+
+// The 0x13C member is destroyed with FxCreatureState's destructor but is smaller than that type here, so it is called by hand.
+JumpGate::~JumpGate()
+{
+    lightDeactivate(&light);
+    ((FxCreatureState *)&f13C)->~FxCreatureState();
+}

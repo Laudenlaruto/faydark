@@ -243,6 +243,7 @@ public:
     void msg_poke(int who);
     void msg_draw();
     int msg_getPokeName(unsigned short *out, int who);
+    ~JumpGate();
 };
 
 class LightEffect : public GameObject {
