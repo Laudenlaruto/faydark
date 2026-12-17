@@ -193,6 +193,63 @@ void WoodElfSoldier::TurnToFaceEdge()
     turnToFace(0, wanderTarget);
 }
 
+#endif
+
+// Item 1 knocked off: each variant sets its chunk flag and drops two props (draw flags per variant), then the active chunks
+// are worked out again.
+void WoodElfSoldier::dropItem(int item)
+{
+    if (item == 1) {
+        int propFlags = 0x4001;
+        if (variant == 0) {
+            chunkSet |= 0x800;
+            PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x34000000, propFlags, 0, 1.0f);
+            p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x40000000, propFlags, 0, 1.0f);
+        }
+        if (variant == 1) {
+            chunkSet |= 0x1000;
+            PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x1800000, propFlags, 0, 1.0f);
+            p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x2000000, propFlags, 0, 1.0f);
+        }
+        if (variant == 2) {
+            chunkSet |= 0x2000;
+            PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x34000000, propFlags, 0, 1.0f);
+            p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x180000, propFlags, 0, 1.0f);
+        }
+        if (variant == 3) {
+            chunkSet |= 0x1000;
+            PhProp *p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x1800000, propFlags, 0, 1.0f);
+            p = (PhProp *)blockAlloc(sizeof(PhProp));
+            if (p)
+                new (p) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                               (char *)resources[1].id, (char *)resources[2].id, 0x2000000, propFlags, 0, 1.0f);
+        }
+        activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    }
+}
+
+#ifdef NONMATCHING
 // Puts itself in the first free entry of the commander list.
 // Draft: same rotated-loop problem as Orc::addCommander (see orc.cpp): retail enters the loop through a `b` to the i < 10
 // test with the pointer step at the loop head; gcc rotates every for/while/do form into a top-tested loop.

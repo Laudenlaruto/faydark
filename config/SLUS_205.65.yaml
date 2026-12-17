@@ -1122,8 +1122,8 @@ segments:
       - [0x1473F0, cpp, decomp/stubs5_699]  # decompiled, see config/decompiled.txt
       - [0x147400, asm, main/WoodElfSoldier]  # 2 funcs
       - [0x1484D0, cpp, decomp/woodelfsoldier_700]  # decompiled, see config/decompiled.txt
-      - [0x148690, asm, main/WoodElfSoldier_2]  # 2 funcs
-      - [0x149408, cpp, decomp/woodelfsoldier_701]  # decompiled, see config/decompiled.txt
+      - [0x148690, asm, main/WoodElfSoldier_2]  # 1 funcs
+      - [0x149038, cpp, decomp/woodelfsoldier_701]  # decompiled, see config/decompiled.txt
       - [0x1494F0, asm, main/WoodElfSoldier_3]  # 2 funcs
       - [0x149A98, cpp, decomp/woodelfsoldier_702]  # decompiled, see config/decompiled.txt
       - [0x149B78, asm, main/static_initialization_and_destruction_0_20]  # 1 funcs

@@ -394,6 +394,7 @@ public:
     int bNextToEdge();
     void TurnToFaceEdge();
 #endif
+    void dropItem(int which);
     void msg_trigger(int id);
     WoodElfSoldier *findCommander();
     int joinCommander();
