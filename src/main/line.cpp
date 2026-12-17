@@ -12,6 +12,7 @@ inline void *operator new(unsigned int size, void *place) throw() { return place
 struct Line {
     Line(Point3 at, short heading, char **tags);
     ~Line();
+    struct LinePoint *pt(int i);
     void operator delete(void *p) { blockFree(p); }
     char *name;                        // 0x00
     int count;                         // 0x04: number of points
@@ -117,12 +118,20 @@ extern "C" void *memset(void *, int, unsigned int);
 // Where a critter has got to along a line: 0x38 bytes.
 struct gameLinePathState {
     Point3 *start;                      // 0x00
-    char pad04[0x10];
+    Point3 dir;                         // 0x04: heading of the segment it is on (x, y used)
+    char moved;                         // 0x10
+    char placed;                        // 0x11: initPosition has been run
+    char pad12[2];
     char *path;                         // 0x14
     char pad18[4];
     int line;                           // 0x1C: index of the line
     int index;                          // 0x20: the point it has got to
-    char pad24[0x38 - 0x24];
+    int laps;                           // 0x24
+    short yaw;                          // 0x28
+    char pad2A[2];
+    float progress;                     // 0x2C: how far along the whole line, 0..1
+    Point3 *cur;                        // 0x30
+    Point3 *next;                       // 0x34
 };
 
 // Starts following the line `path` from `start`.
@@ -145,6 +154,115 @@ void gameLineGetNextPoint(gameLinePathState *s, int n, Point3 *out)
 }
 
 void memFree(void *);
+
+#ifdef NONMATCHING
+// NONMATCHING: 34/57 aligned, 0xf4 vs 0xf0: same sqrt.s distance search, the float loads and subtractions are scheduled
+// in a different order.
+// Puts the path state on the point of its line nearest to where it starts.
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+static float initPosition(gameLinePathState *s)
+{
+    Line *l = gameLines[s->line];
+    Point3 *p = s->start;
+    Point3 *pt = (Point3 *)l->points;
+    float dx = p->x - pt->x;
+    float dy = p->y - pt->y;
+    float dz = p->z - pt->z;
+    float best = sqrtf(dx * dx + dy * dy + dz * dz);
+    int near = 0;
+    for (int i = 1; i < l->count; i++) {
+        pt = (Point3 *)(l->points + i * 64);
+        dx = p->x - pt->x;
+        dy = p->y - pt->y;
+        dz = p->z - pt->z;
+        float d = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (d < best) {
+            best = d;
+            near = i;
+        }
+    }
+    s->index = near;
+    s->placed = 1;
+    return best;
+}
+
+struct LinePoint {
+    Point3 pos;
+    Point3 dir;                         // 0x0C: the plane the point is crossed on
+    char pad18[0x30 - 0x18];
+    float seg;                          // 0x30: length of the segment starting here
+    float cum;                          // 0x34: length of the line before this point
+    char pad38[8];
+};
+inline LinePoint *Line::pt(int i) { return (LinePoint *)(points + i * 64); }
+float distanceToPlane(Point3 *p, Point3 *n, Point3 *q);
+short iatan2(float y, float x);
+
+// NONMATCHING: 68/171 aligned, 0x2a8 vs 0x2cc: retail uses fewer saved registers (frame 64 against 80) and the heading
+// normalisation (rsqrt.s) is not pinned down; the line search is inlined here as in retail.
+// Moves the path state along its line as far as its start point has got; false when the line does not exist.
+int gameLineUpdatePosition(gameLinePathState *s)
+{
+    s->placed = 0;
+    if (s->line == -1) {
+        int n = -1;
+        int i = 0;
+        if (gameLineCount > 0) {
+            Line **p = gameLines;
+            do {
+                Line *l = *p++;
+                if (strcasecmp(l->name, s->path) == 0) {
+                    n = i;
+                    break;
+                }
+                i++;
+            } while (i < gameLineCount);
+        }
+        s->line = n;
+        if (s->line == -1) return 0;
+        initPosition(s);
+    }
+    Line *l = gameLines[s->line];
+    int old = s->index;
+    float d = distanceToPlane(&l->pt(old)->pos, &l->pt(old)->dir, s->start);
+    int idx = old;
+    if (l->pt(old)->seg <= d) {
+        s->laps++;
+        idx = (old + 1) % l->count;
+        s->index = idx;
+    } else if (d < 0.0f) {
+        s->index = old - 1;
+        if (s->index < 0) s->index = l->count - 1;
+        idx = s->index;
+        s->laps--;
+    }
+    s->cur = &l->pt(idx)->pos;
+    if (s->laps < 0) {
+        s->progress = 0.0f;
+    } else {
+        float e = distanceToPlane(&l->pt(idx)->pos, &l->pt(idx)->dir, s->start);
+        s->progress = (float)(s->laps / l->count) + (l->pt(idx)->cum + e) / l->length;
+    }
+    s->moved = idx != old;
+    if (s->moved) {
+        Point3 v;
+        gameLineGetNextPoint(s, 1, &v);
+        Point3 *p = s->start;
+        float x = v.x - p->x;
+        float y = v.y - p->y;
+        s->dir.x = x;
+        s->dir.y = y;
+        float inv = 1.0f / sqrtf(x * x + y * y);
+        s->dir.z = (v.z - p->z) * inv;
+        s->dir.x = x * inv;
+        s->dir.y = y * inv;
+        s->moved = 1;
+        s->yaw = iatan2(s->dir.y, s->dir.x);
+        s->next = &l->pt((s->index + 1) % l->count)->pos;
+    }
+    return 1;
+}
+#endif
 
 // The line at index `i` of the table.
 Line *gameLineGetPtr(int i)
