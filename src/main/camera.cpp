@@ -74,6 +74,9 @@ public:
     void Update();
     void doDebugCam();
     int obtainTarget(Point3 *out);
+    void doUserYaw();
+    void doAutoPitch();
+    void playerCountChanged();
     void doNormalCam();
     void checkYawReset();
     int determineBestController();
@@ -1025,5 +1028,106 @@ int Camera::obtainTarget(Point3 *out)
     }
     out->z += fFC;
     return 1;
+}
+#endif
+
+#ifdef NONMATCHING
+// NONMATCHING: draft; the split-screen correction block (the one that projects the step on the view axes) is left as just
+// enforceMaxSpeed, so it is short of the real size.
+extern int gamePlayersPresent;
+float rayHit(Point3 *, Point3 *, Point3 *, Point3 *);
+
+// The usual per-frame camera: eases towards the target (or snaps on a reset), lets the user zoom, turn and pitch, builds the
+// matrix, then pulls the camera in when something is between it and the target.
+void Camera::doNormalCam()
+{
+    TgtPlayer *pl = (TgtPlayer *)player;
+    float *pos = (float *)this + 0x24 / 4;
+    float *tgt = (float *)this + 0x18 / 4;
+    float d[3];
+    int i;
+    f160 = localNmPlayersAlive >= 2;
+    ((int *)this)[0x64 / 4] = 0;
+    if (localNmPlayersAlive != 0 && pl[localPlayersAlive[0]].creature->obj != 0) {
+        TgtObject *o = pl[playersAlive[0]].creature->obj;
+        for (i = 1; i < nmPlayersAlive; i++) {
+            if (pl[playersAlive[i]].creature->obj != o)
+                break;
+        }
+        if (i == nmPlayersAlive)
+            ((int *)this)[0x64 / 4] = 1;
+    }
+    if (!gamePlayersPresent) {
+        f48 = 0;
+        return;
+    }
+    if (f16C == 0 && !obtainTarget((Point3 *)tgt))
+        return;
+    if (f16C > 0)
+        f16C--;
+    if (f60 && localNmPlayersAlive != f16E && !netNetworkMode) {
+        playerCountChanged();
+        f16E = localNmPlayersAlive;
+    }
+    if (f48 == 0) {
+        if (fC8 != 0.0f) {
+            fC8 = fC8 - fC8 * 0.05f * 0.9999999f;
+            if (fC8 < 0.02f)
+                fC8 = 0.0f;
+        }
+    }
+    if (f48 != 0 || f16D != 0) {
+        pos[0] = tgt[0];
+        pos[1] = tgt[1];
+        pos[2] = tgt[2];
+        doUserZoom();
+    } else {
+        float kz = f9C != 0.0f ? 0.29994f : 0.059988f;
+        float s = 1.0f - fC8;
+        d[0] = (tgt[0] - pos[0]) * 0.99998295f * s;
+        d[1] = (tgt[1] - pos[1]) * 0.99998295f * s;
+        d[2] = (tgt[2] - pos[2]) * kz * s;
+        if (f160 && !((int *)this)[0x64 / 4] && fC8 == 0.0f)
+            enforceMaxSpeed((Point3 *)d);
+        pos[0] += d[0];
+        f44 = f40;
+        pos[1] += d[1];
+        pos[2] += d[2];
+        f40 = determineBestController();
+        if (f60) {
+            checkYawReset();
+            doUserZoom();
+            doUserYaw();
+            doAutoPitch();
+        }
+    }
+    BuildMatrix(worldCameraPos[0], worldCameraPos[1], worldCameraPos[2], 0);
+    {
+        float dist;
+        float *m = worldCameraMatrix;
+        if (fA4 != -1.0f) {
+            Point3 dir, up, down;
+            dir.x = -m[2];
+            dir.y = -m[5];
+            dir.z = -m[8];
+            up.x = 0.0f;
+            up.y = 0.0f;
+            up.z = fA4;
+            down.x = 0.0f;
+            down.y = 0.0f;
+            down.z = -1.0f;
+            dist = rayHit((Point3 *)pos, &dir, &up, &down);
+            if (zoomDist < dist)
+                dist = zoomDist;
+        } else {
+            dist = zoomDist;
+        }
+        BuildMatrix(pos[0] - dist * m[2], pos[1] - dist * m[5], pos[2] - dist * m[8], 0);
+    }
+    if (f48 != 0)
+        doAutoPitch();
+    f48 = 0;
+    if (f16D != 0)
+        f16D--;
 }
 #endif
