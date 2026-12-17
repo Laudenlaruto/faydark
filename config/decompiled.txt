@@ -5032,3 +5032,4 @@ runSequences__Fv                                     src/main/soundrunsequences.
 lgAudEnumerate                                       src/main/lgaudenumerate.cpp
 msg_draw__22ExplodeArrowProjectile                   src/main/explodearrowdraw.cpp
 msg_draw__19MultiFireProjectile                      src/main/multifiredraw.cpp
+msg_draw__21PoisonArrowProjectile                    src/main/poisonarrowdraw.cpp
