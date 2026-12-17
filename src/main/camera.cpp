@@ -1254,3 +1254,152 @@ void Camera::StartDialogSwoop(GameObject *obj, int flip)
     f[0xA8 / 4] = 0.0f;
 }
 #endif
+
+#ifdef NONMATCHING
+// NONMATCHING: draft; the pitch the camera settles at comes from five hitscans per player (flags at 0x100 + player * 24 +
+// ring * 6 + step), then the pitch is eased towards it. Not compared closely yet.
+struct Matrix33 {
+    float m[9];
+};
+struct _worldHeader;
+short iatan2(float y, float x);
+void matIdent(Matrix33 *m);
+void matRot(Matrix33 *m, int axis, short ang);
+void matUntransform(Point3 *out, Matrix33 *m, Point3 *in);
+float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float dist, int flags);
+
+void Camera::doAutoPitch()
+{
+    int ids[4];
+    int n;
+    if (netNetworkMode && nmPlayersAlive) {
+        if (localNmPlayersAlive) {
+            n = localNmPlayersAlive;
+            for (int i = 0; i < n; i++)
+                ids[i] = localPlayersAlive[i];
+        } else {
+            if (netCamPlayer == -1)
+                return;
+            ids[0] = netCamPlayer;
+            n = 1;
+        }
+    } else {
+        n = localNmPlayersAlive;
+        if (!n)
+            return;
+        for (int i = 0; i < n; i++)
+            ids[i] = localPlayersAlive[i];
+    }
+    int span = n * 4;
+    float ring = f160 ? 12000.0f : fD8 * 6000.0f + 4000.0f;
+    char *self = (char *)this;
+    do {
+        int k = (f4C % span) / 4;
+        int j = f4C % 4;
+        TgtCreature *cr = ((TgtPlayer *)player)[ids[k]].creature;
+        if (!cr)
+            return;
+        Point3 c = cr->pos;
+        float sx, sy;
+        if (f160) {
+            sx = c.x;
+            sy = c.y;
+        } else {
+            sx = ((float *)this)[0x18 / 4];
+            sy = ((float *)this)[0x1C / 4];
+        }
+        Point3 d;
+        d.x = worldCameraPos[0] - sx;
+        d.y = worldCameraPos[1] - sy;
+        d.z = 0.0f;
+        float il = 1.0f / __builtin_sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        d.x *= il;
+        d.y *= il;
+        d.z *= il;
+        Point3 up;
+        up.x = 0.0f;
+        up.y = -1.0f;
+        up.z = d.z;
+        Point3 from;
+        from.x = c.x;
+        from.y = c.y;
+        from.z = c.z + 40.0f;
+        short yaw = (short)(iatan2(d.x, d.y) + (int)(ring * 0.5f) - (int)((float)j * (ring * 0.25f)));
+        short *step = (short *)this + 0x80 / 2;
+        for (int s = 1; s < 6; s++) {
+            Matrix33 m;
+            Point3 to;
+            matIdent(&m);
+            matRot(&m, 0, (short)(*step++ + 0x3FD3));
+            matRot(&m, 2, yaw);
+            matUntransform(&to, &m, &up);
+            float r = worldHitscan((_worldHeader *)world, from, to, ((float *)this)[0xB4 / 4], 0);
+            self[0x100 + ids[k] * 24 + j * 6 + s] = 0.0f < r;
+        }
+        f4C++;
+    } while ((f48 || f16D) && f4C < span);
+
+    int a3 = 6;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < 4; j++)
+            for (int s = 5; s > 0; s--)
+                if (self[0x100 + ids[i] * 24 + j * 6 + s] && s < a3)
+                    a3 = s;
+
+    short pitchNow;
+    if (f9C != 0.0f) {
+        f98 = 0.0f;
+        short lo = ((short *)this)[0x72 / 2];
+        short lv = levelPitch[zoomLevel];
+        if (lv < lo)
+            lo = lv;
+        pitchNow = (short)((int)(pitch + (float)(lo - pitch) * zoomMag));
+    } else {
+        int lim = a3 - (f160 ? 2 : 1);
+        if (lim < 0)
+            lim = 0;
+        short goal = 0x3FFF - zoomSteps[lim];
+        ((short *)this)[0x72 / 2] = goal;
+        short lv = levelPitch[zoomLevel];
+        float lo = lv < goal ? lv : goal;
+        short want = lo >= 0.0f ? (short)(int)(lo + 0.5f) : (short)(int)(lo - 0.5f);
+        pitchNow = ((short *)this)[0x6A / 2];
+        if (f48) {
+            f98 = 0.0f;
+            pitchNow = want;
+        } else {
+            if (f160) {
+                if (pitchNow < want)
+                    f98 = (float)((double)f98 + (double)(want - pitchNow) * 0.001 * 0.9999999403953552);
+                else if (want < pitchNow)
+                    f98 = f98 + (float)(want - pitchNow) * 0.001f * 0.99999994f;
+                float v = f98 * 0.95f * (1.0f - fD4 * fD4 * fD4);
+                f98 = v < 35.0f ? v : 35.0f;
+                if (f98 < -15.0f)
+                    f98 = -15.0f;
+            } else {
+                if (pitchNow < want) {
+                    float t = (float)want * 6.25e-5f;
+                    t = t < 1.0f ? t : 1.0f;
+                    t = 0.0f > t ? 0.0f : t;
+                    f98 = f98 + (float)(want - pitchNow) * 0.99999994f * ((fD8 * 0.008f + 0.002f) * t);
+                } else if (want < pitchNow) {
+                    f98 = f98 + (float)(want - pitchNow) * 0.001f * 0.99999994f;
+                }
+                f98 = f98 * 0.92f;
+                float hi = ((float *)this)[0xDC / 4 + a3];
+                f98 = hi < f98 ? hi : f98;
+                float lw = ((float *)this)[0xE8 / 4 + a3];
+                f98 = lw > f98 ? lw : f98;
+            }
+            if (f98 > 0.0f) {
+                float cap = (float)(0x3FFF - pitchNow) * 0.05f;
+                f98 = cap < f98 ? cap : f98;
+            }
+            pitchNow = (short)(pitchNow + (int)(f98 * 0.99999994f));
+            pitch = pitchNow;
+        }
+    }
+    ((short *)this)[0x6A / 2] = pitchNow;
+}
+#endif
