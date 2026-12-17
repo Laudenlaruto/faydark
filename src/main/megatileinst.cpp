@@ -785,3 +785,23 @@ void megatileInit(MegatileRoot *root, void *world)
     mtcInitialize();
 }
 #endif
+
+#ifdef NONMATCHING
+// 20/421 aligned (0x1c0 vs 0x694): retail inlines the window lookups (as in place) instead of calling get/getEdge.
+// Takes a megatile off the map: its cells are cleared, and so are the edges that no longer have a placed cell on either side.
+void MGWorldmap::remove(MegatileInst *m, int x, int y)
+{
+    int i, j;
+    for (i = 0; i < m->getWidth(); i++)
+        for (j = 0; j < m->getHeight(); j++)
+            if (m->getSolidity(i, j))
+                *get(x + i, y + j) = 0;
+    for (i = 0; i < m->getWidth() + 1; i++)
+        for (j = 0; j < m->getHeight() + 1; j++) {
+            if ((unsigned)*get(x + i, y + j) < 2 && (unsigned)*get(x + i - 1, y + j) < 2)
+                *getEdge(0, x + i, y + j) = 0;
+            if ((unsigned)*get(x + i, y + j) < 2 && (unsigned)*get(x + i, y + j - 1) < 2)
+                *getEdge(1, x + i, y + j) = 0;
+        }
+}
+#endif
