@@ -50,6 +50,20 @@ int VIKeyboard::CombineDeadkey(unsigned char ch)
     return r;
 }
 
+extern "C" void lgKbMPrepareForRebootIOP(void);
+extern "C" int lgKbMInit(int kbdCount, int mouseCount, int prio, void *timeFn);
+
+int VIStartKeyboardDriver()
+{
+    return (lgKbMInit(1, 0, 0xF, 0) == 0) ? 0 : -1;
+}
+
+void VIStopKeyboardDriver()
+{
+    void (*fp)(void) = lgKbMPrepareForRebootIOP;
+    fp();
+}
+
 VIKeyboard::VIKeyboard() { deadKey = -1; }
 
 // Turns a key event into a character through the US English table.
