@@ -5019,3 +5019,5 @@ checkKDTree__FPsP13PolysetHeaderi                src/main/kdtreeleaf.cpp
 __12DiseaseTrailiG6Point3T2P10GameObjectP5Skill  src/main/diseasetrailctor.cpp
 __17SpellDiseaseTrailG6Point3iP8CreatureP5Skill  src/main/spelldiseasetrailctor.cpp
 InitAlarm                                     src/lib/sce/initalarmsetup.c
+PatchIsNeeded                                 src/lib/sce/initexecps2.c
+InitExecPS2                                   src/lib/sce/initexecps2.c
