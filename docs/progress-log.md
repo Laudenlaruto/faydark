@@ -7,6 +7,7 @@ Newest first. One entry per working session / scheduled run.
 - Drafts parked (NONMATCHING): Skeleton::followLeader 141/232 (0x3ac vs 0x3b8), Skeleton::initType 227/269 (0x428 vs 0x440),
   WoodElfSoldier ctor 233/236 (same size 0x3b0), WoodElfSoldier TurnToFaceEdge 170/197, bNextToEdge, addCommander,
   counter_overflow_handler 5/13 (hand-written asm, not fixable from C).
+- Also: gameLineClear matches; gameLineDelete 45/47 draft (NONMATCHING); lgAudWrite 92/94 aligned draft (NONMATCHING).
 - Skipped as impractical: static_initialization_and_destruction_0 (bss ParticleDef globals), DIntr/EIntr.
 - NPC unit: drafts NPC::NPC(Point3, short, char **) 192/224 (0x378 vs 0x380), NPC::msg_run 146/319 (0x4fc vs 0x4bc) and
   NPC::msg_draw 255/392 (0x5fc vs 0x630); the NPC ctor and msg_run/msg_draw declarations in gameobject.h are gated with

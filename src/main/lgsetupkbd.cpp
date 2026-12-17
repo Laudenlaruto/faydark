@@ -235,6 +235,58 @@ int lgAudClose(int arg)
     return 0x80000000;
 }
 
+struct LgAudPkt {
+    int r0;
+    int p4;
+    int p8;
+    int unkC;
+    char pad10[2];
+    char unk12;
+    char pad13[0xD];
+    int unk20;
+    char pad24[0xC];
+    char data[1];
+};
+extern int D_00447F6C[];
+extern const char D_0047C478[]; // lgAudWrite: invalid parameter (data)
+extern const char D_0047C4A0[]; // lgAudWrite: invalid parameter (size)
+extern const char D_0047C4D0[]; // lgAudWrite: rpc call failed
+extern "C" void *memcpy(void *, const void *, unsigned int);
+
+#ifdef NONMATCHING
+// 92/94 aligned, 22/92 identical, size 0x178 vs 0x170 (registers and one instruction pair differ).
+// Sends `*size` bytes to the audio IOP driver.
+int lgAudWrite(int arg0, int arg1, void *data, int *size)
+{
+    int r;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (data == 0) {
+        printf(D_0047C478);
+        return 0x80000004;
+    }
+    if (size == 0 || D_00447F6C[0] < *size) {
+        printf(D_0047C4A0);
+        return 0x80000004;
+    }
+    WaitSema(D_00447F7C[0]);
+    ((LgAudPkt *)D_00447F74[0])->unkC = arg0;
+    ((LgAudPkt *)D_00447F74[0])->unk20 = *size;
+    memcpy(((LgAudPkt *)D_00447F74[0])->data, data, *size);
+    ((LgAudPkt *)D_00447F74[0])->unk12 = arg1;
+    if (sceSifCallRpc(D_008EA780, 9, 0, D_00447F74[0], ((*size + 0x3F) >> 4) << 4, D_00447F74[0], 0x30, 0, 0) == 0) {
+        r = ((LgAudPkt *)D_00447F74[0])->r0;
+        *size = ((LgAudPkt *)D_00447F74[0])->unk20;
+        SignalSema(D_00447F7C[0]);
+        return r;
+    }
+    *size = 0;
+    printf(D_0047C4D0);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+#endif
+
 extern const char D_0047C650[]; // "lgAudStartRecording: rpc call failed\n"
 extern const char D_0047C678[]; // "lgAudStartPlayback: rpc call failed\n"
 extern const char D_0047C6A0[]; // "lgAudStopPlayback: rpc call failed\n"
