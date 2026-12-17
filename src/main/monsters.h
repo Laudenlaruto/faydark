@@ -398,6 +398,7 @@ public:
 #ifdef NONMATCHING
     int bNextToEdge();
     void TurnToFaceEdge();
+    void setState(int newState);
 #endif
     void dropItem(int which);
     void msg_trigger(int id);

@@ -259,7 +259,7 @@ int strticmp(const char *a, const char *b);
 void objectAddToRunList(GameObject *o);
 void objectAddToSlowRunList(GameObject *o);
 
-// Draft, 232/236 aligned, same size (0x3b0): retail makes the first three name tests branch-likely (the next test's lui in
+// Draft, 233/236 aligned, same size (0x3b0): retail makes the first three name tests branch-likely (the next test's lui in
 // the delay slot); ours uses plain bnez with the same lui.
 // Soldier, archer, spearman or scout (0 to 3: a random one that is mostly 0 unless the name says otherwise); the scout is
 // run every frame, the others from the slow list.
