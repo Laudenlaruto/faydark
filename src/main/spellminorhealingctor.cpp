@@ -12,8 +12,6 @@ int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 extern unsigned int syncRandState;
 extern char D_00486328[];
 extern char D_00478820[];
-extern const float D_00482AEC;
-extern const float D_00482AF0;
 
 class Creature {
 public:
@@ -95,5 +93,5 @@ SpellMinorHealing::SpellMinorHealing(int r, Creature *c, Skill *s) : Spell(r, s,
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0xFA, 200, 100);
     age = 0;
     float base;
-    healPerFrame = (base = player[target->slot].hp * D_00482AEC) * (skill->getRankValue(0, rank) * D_00482AF0);
+    healPerFrame = (base = player[target->slot].hp * 0.016666666f) * (skill->getRankValue(0, rank) * 0.01f);
 }

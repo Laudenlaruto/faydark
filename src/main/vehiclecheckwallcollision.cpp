@@ -33,8 +33,6 @@ struct VCall {
     void (*fn)(void *self, V3 *a, V3 *b);
 };
 
-extern float D_004821C0;
-extern float D_004821C4;
 int gameLineRayCollision(Point3 *a, Point3 *b, WallPacket *out, int max);
 
 class Vehicle {
@@ -84,7 +82,7 @@ int Vehicle::checkWallCollision()
             d.y = floorBox[i].y - pos.y;
             d.z = floorBox[i].z - pos.z;
             if (norm.x * d.x + norm.y * d.y + norm.z * d.z < 0.0f) {
-                if (impulse((Point3 *)&hit, (Point3 *)&norm, (Point3 *)&vel, D_004821C0, 0, 1))
+                if (impulse((Point3 *)&hit, (Point3 *)&norm, (Point3 *)&vel, 0.15f, 0, 1))
                     goto bounced;
             }
         }
@@ -118,7 +116,7 @@ int Vehicle::checkWallCollision()
             nn.z = -topBox[idx[m]].z;
             norm = nn;
             hit = pts[m];
-            if (impulse((Point3 *)&hit, (Point3 *)&norm, (Point3 *)&vel, D_004821C4, 0, 1))
+            if (impulse((Point3 *)&hit, (Point3 *)&norm, (Point3 *)&vel, 0.15f, 0, 1))
                 goto bounced;
         }
     }

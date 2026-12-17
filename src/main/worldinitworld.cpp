@@ -10,7 +10,6 @@
 
 extern const char D_004636A0[];     // "water patches"
 
-extern const float D_004800C4;
 extern float farClip;
 void worldSetFrustum(float, float, float, float);
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
@@ -23,7 +22,7 @@ float worldQueryLightMap(_worldHeader *header, Point3 pos)
 void worldInit()
 {
     farClip = 1800.0f;
-    worldSetFrustum(50.0f, D_004800C4, 80.0f, 1.0f);
+    worldSetFrustum(50.0f, 1.33f, 80.0f, 1.0f);
 }
 
 // Doors nobody took stay shut: their collision is switched back on.
@@ -70,7 +69,6 @@ void worldSetViewCenter()
     worldViewCenter = worldCameraPos + Point3(worldCameraMatrix.m[2], worldCameraMatrix.m[5], worldCameraMatrix.m[8]) * 600.0f;
 }
 
-extern const float D_004800C0;      // the default water wavyness
 
 // Frees what the world holds on to: the textures of its entries, the water patches' links, the megatile data.
 void worldFreeWorld(_worldHeader *w)
@@ -116,7 +114,7 @@ void worldFreeWorld(_worldHeader *w)
 void worldSetWaterProperties(_texture *t)
 {
     waterTexture = t;
-    worldWaterWavyness = D_004800C0;
+    worldWaterWavyness = 0.0046875f;
     worldWaterBumpAmount = 41.0f;
     worldWaterBumpRadius = 10.0f;
     worldWaterBumpTimer = 4;
@@ -171,7 +169,7 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
             Point3 *pg = &g;
             pg->x = pos.y - e->doorY * 0.25f;
             g.z = pos.z - e->doorZ * 0.25f;
-            float scale = 1.0f / ((int)((e->maxX - e->minX) * D_00480060 + 0.5f) * 12.0f);
+            float scale = 1.0f / ((int)((e->maxX - e->minX) * 0.08333333f + 0.5f) * 12.0f);
             float cx = (pos.x - e->doorX * 0.25f) * 32.0f * scale + 16.0f;
             float cy = g.x * 32.0f * scale + 16.0f;
             float r = radius * 32.0f * scale;
@@ -211,8 +209,6 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 }
 #endif
 
-extern const float D_00480038;      // polyset angles: 1 / 32768
-extern const float D_0048003C;      // slack on the distance of a sample from the line of the motion
 extern int collisionFrame;
 void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max);
 extern "C" float floorf(float);
@@ -262,8 +258,8 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
             continue;
         rel.x = from.x - part->posX;
         rel.y = from.y - part->posY;
-        float c = part->cosine * D_00480038;
-        float s = part->sine * D_00480038;
+        float c = part->cosine * 0.00003051851f;
+        float s = part->sine * 0.00003051851f;
         if (part->flags & 1) {
             r.x = rel.x * c + rel.y * s;
             r.y = rel.x * s - rel.y * c;
@@ -303,7 +299,7 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
                 float dx = x - r.x;
                 float dy = y - r.y;
                 float cross = dx * rdir.y - dy * rdir.x;
-                if (radius + D_0048003C < fabsf(cross))
+                if (radius + 0.01f < fabsf(cross))
                     continue;
                 float along = dx * rdir.x + dy * rdir.y;
                 if (along < 0.0f)
@@ -351,13 +347,6 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
 }
 #endif
 
-extern const float D_00480080;      // the shortest horizontal ray that is walked
-extern const float D_00480084;      // "nothing hit yet"
-extern const float D_00480088;      // lower than any floor
-extern const float D_0048008C;      // polyset angles: 1 / 32768
-extern const float D_00480090;      // a direction component that is too small to cross a cell edge
-extern const float D_00480094;      // the same, negated
-extern const float D_00480098;      // "nothing hit" test of the nearest hit
 extern int collisionFrame;
 void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max);
 float worldFindPointHeight(_worldHeader *w, Point3 p);
@@ -382,7 +371,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
     dir.x *= 0.25f;
     dir.y *= 0.25f;
     float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
-    if (len < D_00480080) {
+    if (len < 0.01f) {
         if (dir.z < 0.0f)
             return from.z - worldFindPointHeight(w, from);
         return -1.0f;
@@ -406,8 +395,8 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
             stop.z = from.z + chunk.z;
             makeCollisionList(w, stop.x < from.x ? stop.x : from.x, stop.y < from.y ? stop.y : from.y,
                               from.x < stop.x ? stop.x : from.x, from.y < stop.y ? stop.y : from.y, list, 256);
-            float floorZ = D_00480084;
-            float lowest = dir.z < 0.0f ? D_00480088 : from.z;
+            float floorZ = 1e+11f;
+            float lowest = dir.z < 0.0f ? (-1e+7f) : from.z;
             for (int i = 0; list[i]; i++) {
                 collisionPart *part = list[i];
                 HeightMap *map = part->map;
@@ -416,8 +405,8 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                 rel.x = from.x - part->posX;
                 rel.y = from.y - part->posY;
                 float dz = from.z - part->height;
-                float c = part->cosine * D_0048008C;
-                float s = part->sine * D_0048008C;
+                float c = part->cosine * 0.00003051851f;
+                float s = part->sine * 0.00003051851f;
                 if (part->flags & 1) {
                     r.x = rel.x * c + rel.y * s;
                     r.y = rel.x * s - rel.y * c;
@@ -437,7 +426,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                 r.y *= 0.25f;
                 float t = 0.0f;
                 if (r.x < x0) {
-                    if (rdir.x <= D_00480090)
+                    if (rdir.x <= 0.01f)
                         continue;
                     float k = (x0 - r.x) / rdir.x;
                     Point2 off;
@@ -449,7 +438,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                     dz += dir.z * k;
                 }
                 if ((float)(x0 + width) < r.x) {
-                    if (D_00480094 <= rdir.x)
+                    if ((-0.01f) <= rdir.x)
                         continue;
                     float k = ((x0 + width) - r.x) / rdir.x;
                     Point2 off;
@@ -461,7 +450,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                     dz += dir.z * k;
                 }
                 if (r.y < y0) {
-                    if (rdir.y <= D_00480090)
+                    if (rdir.y <= 0.01f)
                         continue;
                     float k = (y0 - r.y) / rdir.y;
                     Point2 off;
@@ -473,7 +462,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                     dz += dir.z * k;
                 }
                 if ((float)(y0 + height) < r.y) {
-                    if (D_00480094 <= rdir.y)
+                    if ((-0.01f) <= rdir.y)
                         continue;
                     float k = ((y0 + height) - r.y) / rdir.y;
                     Point2 off;
@@ -509,7 +498,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                         break;
                 }
             }
-            if (floorZ < D_00480098) {
+            if (floorZ < 1e+10f) {
                 float hit = floorZ + walked * 0.25f;
                 if (hit < limit)
                     return hit * inv;
@@ -988,9 +977,6 @@ void worldPlotRouteProcess(int) {
 }
 
 extern "C" float tanf(float x);
-extern const float D_00480040;      // degrees to radians
-extern const float D_00480044;
-extern const float D_00480048;      // degrees to radians for the clip frustum
 extern float worldScrz;             // distance of the screen plane
 extern Point3 viewFrustum[6];       // the side planes' normals (x, y, z), unit length: left, right, top, bottom, near, far
 extern Point3 clipViewFrustum[6];
@@ -1014,8 +1000,6 @@ int worldClipCubeToClipFrustum(float (*box)[2], int mask)
 }
 
 #ifdef NONMATCHING
-extern const float D_00480074;
-extern const float D_00480078;
 extern const float D_0048007C;
 extern float worldScrz;
 
@@ -1027,11 +1011,11 @@ extern float worldScrz;
 // world's own objects (scaled by 4) from it.
 void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
 {
-    float a = D_00480074;
+    float a = 0.99999995f;
     worldCameraPos = *pos;
-    float b = D_00480078;
+    float b = 0.46666664f;
     Matrix34 m = *cam;
-    float d = D_0048007C;
+    float d = 4095.9375f;
     matTrans((Matrix34 *)&m, -pos->x, -pos->y, -pos->z);
     float screenZ = worldScrz;
     worldCameraMatrix = m;
@@ -1049,8 +1033,6 @@ void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
 }
 #endif
 
-extern const float D_00480004;      // lower than any coordinate
-extern const float D_00480008;      // higher than any coordinate
 
 // Box around the entries of a door, pulled in by 48 units on every side; both corners are zero for a negative door.
 void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 *outMax)
@@ -1095,8 +1077,8 @@ void worldFindDoorBoundingBox(_worldHeader *w, int door, Point3 *outMin, Point3 
 // frustum (extended by one degree) and of the clip frustum (clipFov).
 void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
 {
-    float k = D_00480040;
-    worldScrz = D_00480044 / tanf(fov * k * 0.5f);
+    float k = 0.017453291f;
+    worldScrz = 477.5f / tanf(fov * k * 0.5f);
     float t = tanf((fov + 1.0f) * k * 0.5f);
     float ty = t * aspectY;
     float tx = t * aspectX;
@@ -1126,7 +1108,7 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
         p->z *= inv;
         p++;
     }
-    float t2 = tanf(clipFov * D_00480048 * 0.5f);
+    float t2 = tanf(clipFov * 0.017453291f * 0.5f);
     float tx2 = t2 * aspectX;
     clipViewFrustum[2].x = 0.0f;
     clipViewFrustum[4].z = -1.0f;
@@ -1260,7 +1242,6 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
 // for its x (`pa->x = ...; at.y = ...`, as retail does through $t5) and `if (best < dist) continue;`. What is left is the
 // float constants' registers (retail: best $f9, the angle scale $f8, 0.25 $f7; ours $f8, $f6, $f7) and the schedule that
 // follows from it; a local for the angle scale is worse (72), a 2-minute permuter run reached score 955.
-extern const float D_00480000;      // door angles are 16-bit fractions of one turn
 
 // The door nearest to the point (within 80 units) that has not been taken yet, which it takes; -1 when none. A door's
 // position is turned by its angle (the other way round when its first entry is mirrored, bit 6) before measuring.
@@ -1275,8 +1256,8 @@ int worldFindClosestDoor(_worldHeader *w, Point3 pos)
         pa->x = d->x * 0.25f;
         at.y = d->y * 0.25f;
         at.z = d->z * 0.25f;
-        float c = d->cosine * D_00480000;
-        float s = d->sine * D_00480000;
+        float c = d->cosine * 0.00003051851f;
+        float s = d->sine * 0.00003051851f;
         Point3 r;
         if (w->entries[d->first].flags & 0x40) {
             r.x = at.x * c + at.y * s;
@@ -1306,8 +1287,6 @@ int worldFindClosestDoor(_worldHeader *w, Point3 pos)
 #endif
 
 extern "C" float floorf(float);
-extern const float D_0048000C;      // door angles: 32768
-extern const float D_00480010;      // 1 / 32768
 
 #ifdef NONMATCHING
 // 97/161 aligned, 0x280 vs retail's 0x284: the logic is retail's (entries' position/angle fields identified); retail
@@ -1323,14 +1302,14 @@ void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
     pos.x *= 4.0f;
     pos.y *= 4.0f;
     pos.z *= 4.0f;
-    float k = D_0048000C;
+    float k = 32767.0f;
     float s = isin(heading);
     float c = icos(heading);
     WorldDoor *d = &w->doors[door];
     float dc = d->cosine;
     float ds = d->sine;
-    float rc = (c * dc * D_00480010 - s * ds * D_00480010) * k;
-    float rs = (s * dc * D_00480010 + c * ds * D_00480010) * k;
+    float rc = (c * dc * 0.00003051851f - s * ds * 0.00003051851f) * k;
+    float rs = (s * dc * 0.00003051851f + c * ds * 0.00003051851f) * k;
     int ncos = (int)floorf(rc + 0.5f);
     int nsin = (int)floorf(rs + 0.5f);
     if (ncos > 0x7FFF)
@@ -1440,14 +1419,12 @@ void worldPlotRouteCantShoot(_worldHeader *w, Point3 from, Point3 to, float radi
     rqHead = (rqHead + 1) & 0x7F;
 }
 
-extern const float D_004800AC;      // route grid cells per world unit
-extern const float D_004800B0;      // worldAddToPaths reads its own copy of the constant
 
 // Takes one use off the route grid cells under a circle of radius t (plus a margin).
 void worldRemoveFromPaths(_worldHeader *w, Point3 p, float t)
 {
     int wd = w->pathWidth;
-    float s = D_004800AC;
+    float s = 0.041666665f;
     int x0 = (int)((p.x - (t + 5.0f)) * s + 1.0f) - w->pathX;
     int x1 = (int)((p.x + t + 5.0f) * s + 1.0f) - w->pathX;
     int y1 = (int)((p.y + t + 5.0f) * s + 1.0f) - w->pathY;
@@ -1468,7 +1445,7 @@ void worldRemoveFromPaths(_worldHeader *w, Point3 p, float t)
 void worldAddToPaths(_worldHeader *w, Point3 p, float t)
 {
     int wd = w->pathWidth;
-    float s = D_004800B0;
+    float s = 0.041666665f;
     int x0 = (int)((p.x - (t + 5.0f)) * s + 1.0f) - w->pathX;
     int x1 = (int)((p.x + t + 5.0f) * s + 1.0f) - w->pathX;
     int y1 = (int)((p.y + t + 5.0f) * s + 1.0f) - w->pathY;
@@ -1485,13 +1462,12 @@ void worldAddToPaths(_worldHeader *w, Point3 p, float t)
     }
 }
 
-extern const float D_004800C8;      // horizontal squash of the screen projection
 
 // Projects a world position to the 640 x 480 screen: out = (x, y, depth) in camera space, then pixels.
 void worldWorldToScreen(Point3 *out, Point3 *in)
 {
     matTransform(out, &worldCameraMatrix, in);
-    out->x = out->x * D_004800C8 / out->z * 320.0f + 320.0f;
+    out->x = out->x * 1.820951f / out->z * 320.0f + 320.0f;
     out->y = out->y * 2.0f / out->z * 240.0f + 240.0f;
 }
 
@@ -1729,7 +1705,6 @@ void worldReset(_worldHeader *w)
 }
 #endif
 
-extern const float D_0048001C;      // world units to collision grid cells
 extern int collisionFrame;          // bumped by each query: marks the parts already listed
 
 #ifdef NONMATCHING
@@ -1740,7 +1715,7 @@ extern int collisionFrame;          // bumped by each query: marks the parts alr
 // once, going through the grid cells the box covers.
 void makeCollisionList(_worldHeader *w, float minX, float minY, float maxX, float maxY, collisionPart **out, int max)
 {
-    float k = D_0048001C;
+    float k = 0.00625f;
     int x0 = (int)floorf(minX * k);
     int y0 = (int)floorf(minY * k);
     int x1 = (int)floorf(maxX * k);
@@ -1782,8 +1757,6 @@ done:
 }
 #endif
 
-extern const float D_00480014;      // world units to height grid cells
-extern const float D_00480018;      // polyset angles: 1 / 32768
 
 #ifdef NONMATCHING
 // 129/201 aligned, same size (0x324): the logic is retail's; retail schedules the loads of the polyset's position, angle
@@ -1792,7 +1765,7 @@ extern const float D_00480018;      // polyset angles: 1 / 32768
 // 0 when there are none.
 float worldFindPointHeight(_worldHeader *w, Point3 p)
 {
-    float k = D_00480014;
+    float k = 0.00625f;
     int gx = (int)floorf(p.x * k) - w->gridX;
     int gy = (int)floorf(p.y * k) - w->gridY;
     if (gx < 0 || gy < 0 || gx >= w->gridW || gy >= w->gridH)
@@ -1806,8 +1779,8 @@ float worldFindPointHeight(_worldHeader *w, Point3 p)
             continue;
         if (p.x < part->minX || p.y < part->minY || part->maxX < p.x || part->maxY < p.y)
             continue;
-        float c = part->cosine * D_00480018;
-        float s = part->sine * D_00480018;
+        float c = part->cosine * 0.00003051851f;
+        float s = part->sine * 0.00003051851f;
         Point3 d;
         d.x = p.x - part->posX;
         d.y = p.y - part->posY;
@@ -1838,7 +1811,6 @@ float worldFindPointHeight(_worldHeader *w, Point3 p)
 #endif
 
 extern "C" float ceilf(float);
-extern const float D_00480020;      // polyset angles: 1 / 32768
 
 #ifdef NONMATCHING
 // 187/230 aligned (the loop bounds computed once into xmin/xmax/ymin/ymax, from the interrupted run's patch), 0x390 vs
@@ -1868,8 +1840,8 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
         d.x = pos.x - part->posX;
         d.y = pos.y - part->posY;
         int flags = part->flags;
-        float c = part->cosine * D_00480020;
-        float s = part->sine * D_00480020;
+        float c = part->cosine * 0.00003051851f;
+        float s = part->sine * 0.00003051851f;
         if (flags & 1) {
             r.x = d.x * c + d.y * s;
             r.y = d.x * s - d.y * c;
@@ -1916,8 +1888,6 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
 }
 #endif
 
-extern const float D_00480024;      // polyset angles: 1 / 32768
-extern const float D_00480028;      // polyset angles: 1 / 32768
 
 #ifdef NONMATCHING
 // 149/197 aligned (loop bounds in locals, the sample in a short), 0x30c vs retail's 0x314: same skeleton and same differences as worldFindStandHeight (register numbers of
@@ -1943,8 +1913,8 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
         d.x = pos.x - part->posX;
         d.y = pos.y - part->posY;
         int flags = part->flags;
-        float c = part->cosine * D_00480028;
-        float s = part->sine * D_00480028;
+        float c = part->cosine * 0.00003051851f;
+        float s = part->sine * 0.00003051851f;
         if (flags & 1) {
             r.x = d.x * c + d.y * s;
             r.y = d.x * s - d.y * c;
@@ -2007,8 +1977,8 @@ float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
         d.x = pos.x - part->posX;
         d.y = pos.y - part->posY;
         int flags = part->flags;
-        float c = part->cosine * D_00480024;
-        float s = part->sine * D_00480024;
+        float c = part->cosine * 0.00003051851f;
+        float s = part->sine * 0.00003051851f;
         if (flags & 1) {
             r.x = d.x * c + d.y * s;
             r.y = d.x * s - d.y * c;
@@ -2053,7 +2023,6 @@ float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
 }
 #endif
 
-extern const float D_0048004C;      // weight of one point of distance (0.1)
 
 // A water polyset: the entries of its four neighbours (-1 for none) and its patch.
 struct WaterPolysetData {
@@ -2087,24 +2056,24 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
             float sum = 0.0f;
             float weight = 0.0f;
             if (x < 10 && left) {
-                float k = (10 - x) * D_0048004C;
+                float k = (10 - x) * 0.1f;
                 sum = left->tile[y].height[31] * k;
                 weight = k;
             }
             if (y < 10 && prev) {
-                float k = (10 - y) * D_0048004C;
+                float k = (10 - y) * 0.1f;
                 float v = prev->tile[31].height[x] * k;
                 weight += k;
                 sum += v;
             }
             if (x >= 22 && right) {
-                float k = (x - 21) * D_0048004C;
+                float k = (x - 21) * 0.1f;
                 float v = right->tile[y].height[0] * k;
                 weight += k;
                 sum += v;
             }
             if (y >= 22 && next) {
-                float k = (y - 21) * D_0048004C;
+                float k = (y - 21) * 0.1f;
                 float v = next->tile[0].height[x] * k;
                 weight += k;
                 sum += v;
@@ -2120,8 +2089,6 @@ void smoothPatch(_worldHeader *w, WaterPolysetData *ps)
 
 extern "C" void waterStep(short *height, short *velocity, char *bits);      // retail's static helper: one step of the water
 
-extern const float D_00480050;      // scale of the patch width in its draw packet
-extern const float D_00480054;      // strength of a raindrop bump
 extern ParticleDef rainSplashParticle asm("rainSplashParticle_006EBAF0");   // retail data without a name yet
 extern ParticleDef droplet;
 extern unsigned long long *glistp;
@@ -2218,7 +2185,7 @@ void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
     matMul(&view, &place, (Matrix44 *)worldCharViewMatrix);
     *(Matrix44 *)cur = view;
     cur += 0x40;
-    float scaled = width * D_00480050;
+    float scaled = width * 0.033333332f;
     *(unsigned *)(cur) = 0x803E;
     *(unsigned *)(cur + 4) = 0x20AE4000;
     *(unsigned long long *)(cur + 8) = ((unsigned long long)*(unsigned *)&scaled << 32) | 0x43;
@@ -2252,7 +2219,7 @@ void drawWaterPatch(_worldHeader *w, PolysetHeader *ps, int priority)
             Point3 off(span.x * r, span.y * r, span.z * r);
             at.x += off.x;
             at.y += off.y;
-            worldPerturbWater(w, at, D_00480054, 6.0f);
+            worldPerturbWater(w, at, 1.5e+3f, 6.0f);
             Point3 vel(0.0f, 0.0f, 0.0f);
             at.z = worldFindHeight(w, at, 6.0f);
             P_AddParticle(&rainSplashParticle, &at, &vel, 0.0f);

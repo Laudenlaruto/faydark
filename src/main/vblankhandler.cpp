@@ -685,7 +685,6 @@ extern int compositeB;
 extern int displayBuffer1StartAddress;
 extern int displayBuffer2StartAddress;
 extern float engineBrightnessCorrection;
-extern float D_004801D8;                // the lowest brightness factor
 extern int madePacket_769;
 
 // Moves a composite channel one step of 4 towards 0x80 (and onto it when within 4).
@@ -755,8 +754,8 @@ void doSuperSample(int field, int full, bool plain)
     *(char *)copyScreenAlpha = a < 0 ? 0 : a;
     float bright = engineBrightnessCorrection;
     compositeAlpha += 3;
-    if (bright < D_004801D8)
-        bright = D_004801D8;
+    if (bright < 0.2f)
+        bright = 0.2f;
     float fg = 2.0f * ((float)g * bright);
     float fr = 2.0f * ((float)r * bright);
     float fb = 2.0f * ((float)b * bright);

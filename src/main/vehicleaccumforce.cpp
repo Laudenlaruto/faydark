@@ -1,7 +1,6 @@
 // Vehicle::accumForceAndTorque (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
 #include "math3d.h"
 
-extern const float D_00482198;
 
 struct V3 {
     float x, y, z;
@@ -39,7 +38,7 @@ void Vehicle::accumForceAndTorque(Point3 *ofs, Point3 *force, int second)
     V3 w;
     V3 r;
 
-    r = *(V3 *)ofs * D_00482198;
+    r = *(V3 *)ofs * 0.025641025f;
     matUntransform((Point3 *)&v, &orient, force);
     Cross(w, r, v);
 

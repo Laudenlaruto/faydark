@@ -39,7 +39,6 @@ struct Light {
 };
 void lightAdd(Light *l);
 void lightDeactivate(Light *l);
-extern const float D_00482CD0;
 
 class Creature {
 public:
@@ -118,7 +117,7 @@ SpellUndeadShield::SpellUndeadShield(int r, Creature * c, Skill * s) : Spell(r, 
     l->worldRadius = zero;
     l->worldDirZ = (l->intensity = one / zero);
     l->colR = 250;
-    l->worldDirW = D_00482CD0;
+    l->worldDirW = 0.400001f;
     l->worldCol[0] = 250;
     l->mode = 0;
     lightAdd(l);

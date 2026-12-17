@@ -331,11 +331,10 @@ float distanceToPlane2(Point3 *a, Point2 *n, Point3 *p)
 #ifdef NONMATCHING
 // 9/13 aligned: the same code, but retail's frame is 32 bytes (ours 16): it has a 16-byte local that nothing reads.
 // FAKEMATCH: the upstream C declares `volatile int pad[2]` (an unused 16-byte local) to get that frame.
-extern const float D_0047FF1C;      // 32768 / pi: radians to the 16-bit angle units
 
 int iatan2(float y, float x)
 {
-    return (short)(int)(atan2f(y, x) * D_0047FF1C);
+    return (short)(int)(atan2f(y, x) * 10430.378f);
 }
 #endif
 
@@ -372,14 +371,6 @@ void matMakeTrans(Matrix34 *m, Point3 p)
 }
 
 // The odd powers reuse one variable (`p`), which is what gives retail's register numbering.
-extern const float D_0047FEFC;      // radians per angle unit (2 pi / 131072)
-extern const float D_0047FF00;      // sine series: 1/6, 1/120, 1/5040 (approximately)
-extern const float D_0047FF04;
-extern const float D_0047FF08;
-extern const float D_0047FF0C;
-extern const float D_0047FF10;
-extern const float D_0047FF14;
-extern const float D_0047FF18;
 
 // Cosine of a 16-bit angle (65536 = a full turn): the angle is folded into half a quadrant, sin(x) is taken from a
 // series, and cos(2x) = 1 - 2 sin(x)^2 gives the result; the sign follows the quadrant.
@@ -391,14 +382,14 @@ float icos(int angle)
         sign = -1.0f;
         a = (a << 17) >> 17;
     }
-    float x = (float)a * D_0047FEFC;
+    float x = (float)a * 0.0000479369f;
     float x2 = x * x;
     float p = x * x2;
-    float s = x - p * D_0047FF00;
+    float s = x - p * 0.16666542f;
     p = p * x2;
-    s = s + p * D_0047FF04;
+    s = s + p * 0.008326326f;
     p = p * x2;
-    s = s - p * D_0047FF08;
+    s = s - p * 0.00018835102f;
     return sign * (1.0f - (s + s) * s);
 }
 
@@ -411,14 +402,14 @@ float isin(int angle)
         sign = -1.0f;
         a = (a << 17) >> 17;
     }
-    float x = (float)a * D_0047FF0C;
+    float x = (float)a * 0.0000479369f;
     float x2 = x * x;
     float p = x * x2;
-    float s = x - p * D_0047FF10;
+    float s = x - p * 0.16666542f;
     p = p * x2;
-    s = s + p * D_0047FF14;
+    s = s + p * 0.008326326f;
     p = p * x2;
-    s = s - p * D_0047FF18;
+    s = s - p * 0.00018835102f;
     return sign * (1.0f - (s + s) * s);
 }
 
@@ -445,10 +436,6 @@ static inline int rotDirection(short a, short b, int *dist)
 
 #ifdef NONMATCHING
 // Draft: the cosine and sine retail inlines into matMakeTransYaw (icos's series with this file's own constant copies).
-extern const float D_0047FED4;
-extern const float D_0047FED8;
-extern const float D_0047FEDC;
-extern const float D_0047FEE0;
 
 static inline float cosineOf(int angle)
 {
@@ -458,14 +445,14 @@ static inline float cosineOf(int angle)
         sign = -1.0f;
         a = (a << 17) >> 17;
     }
-    float x = (float)a * D_0047FED4;
+    float x = (float)a * 0.0000479369f;
     float x2 = x * x;
     float x3 = x * x2;
-    float s = x - x3 * D_0047FED8;
+    float s = x - x3 * 0.16666542f;
     float x5 = x3 * x2;
-    s = s + x5 * D_0047FEDC;
+    s = s + x5 * 0.008326326f;
     float x7 = x5 * x2;
-    s = s - x7 * D_0047FEE0;
+    s = s - x7 * 0.00018835102f;
     return sign * (1.0f - (s + s) * s);
 }
 
@@ -855,7 +842,6 @@ float ef1Noise(int x)
     return noiseAt(x);
 }
 
-extern const float D_0047FEF8;      // 32768 (table entries are 16-bit)
 extern unsigned int eRandState;
 
 // Fills the noise table: four octaves; each walks a linear ramp towards a new random value every 2^j entries (the last
@@ -885,7 +871,7 @@ void initNoiseTable()
         float sum = 0.0f;
         for (int m = 0; m < 4; m++)
             sum += v[m] * w[m];
-        noiseTable[n] = (int)(sum * D_0047FEF8);
+        noiseTable[n] = (int)(sum * 4e+4f);
     }
 }
 
@@ -896,8 +882,6 @@ Point3 ef1Noisev(int x, int step)
     return Point3(noiseAt(x), noiseAt(x + step), noiseAt(x + step + step));
 }
 
-extern const float D_0047FEC4;      // below this the ray is treated as parallel
-extern const float D_0047FEC8;      // the (large) result used then
 
 // Matched by the permuter farm (17 changed lines from the draft).
 float rayHit(Point3 * p, Point3 * dir, Point3 * c, Point3 * n) {
@@ -924,8 +908,6 @@ float rayHit(Point3 * p, Point3 * dir, Point3 * c, Point3 * n) {
 }
 
 
-extern const float D_0047FECC;      // smallest positive divisor
-extern const float D_0047FED0;      // largest negative divisor
 
 #ifdef NONMATCHING
 // Draft from the asm, 40/135 aligned and 28 bytes short (0x218 vs 0x234): the logic is retail's (the Point3
@@ -942,12 +924,12 @@ int segmentLineHit(Point3 *a, Point3 *b, Point3 *dir, Point3 *to, Point3 *from, 
     float den = d.x * dir->x + d.y * dir->y + d.z * dir->z;
     float num = w.x * dir->x + w.y * dir->y + w.z * dir->z;
     if (den > 0.0f) {
-        if (den < D_0047FECC)
-            den = D_0047FECC;
+        if (den < 0.01f)
+            den = 0.01f;
     }
     if (den < 0.0f) {
-        if (den > D_0047FED0)
-            den = D_0047FED0;
+        if (den > (-0.01f))
+            den = (-0.01f);
     }
     float t = num / den;
     if (t < 0.0f || t > 1.0f)
@@ -1006,7 +988,6 @@ void matToQuaternion(Quat *q, Matrix34 *mat)
     q->w = t[3];
 }
 
-extern const float D_0047FEF4;      // pivots at or below this make the matrix singular
 
 #ifdef NONMATCHING
 // 111/184 aligned, 0x2d8 against retail's 0x2e8: loops written `!= 4` count up like retail's (`< 4` counts down), the
@@ -1065,7 +1046,7 @@ void matInvert(Matrix44 *out, Matrix44 *in)
                 a.m[c * 4 + best] = t;
             }
         }
-        if (big <= D_0047FEF4) {
+        if (big <= 0.0001f) {
             matSetIdentity(out);
             return;
         }

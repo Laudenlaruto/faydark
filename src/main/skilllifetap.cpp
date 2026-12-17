@@ -2,16 +2,14 @@
 #include "skill.h"
 #include "vec.h"
 
-extern const float D_00482F9C;
-extern const float D_00482FA0;
 
 void SkillLifeTap::initRamps()
 {
     f18 = 10;
-    f24 = D_00482F9C;
+    f24 = 0.748994f;
     f10 = (f0E = 1);
     f1A = 15;
-    f28 = D_00482FA0;
+    f28 = 4.999902f;
 }
 
 int SkillLifeTap::cast(int rank, Creature *c, Point3 at, short heading)

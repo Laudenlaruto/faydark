@@ -2,8 +2,6 @@
 #include "skill.h"
 #include "vec.h"
 
-extern const float D_00482B30;
-extern const float D_00482B34;
 
 void *blockAlloc(int size);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
@@ -21,12 +19,12 @@ public:
 
 float SpellAncestralCall::getDamageScale()
 {
-    return skill->getRankValue(0, slot) * D_00482B30;
+    return skill->getRankValue(0, slot) * 0.01f;
 }
 
 float SpellAncestralCall::getAttackSpeedScale()
 {
-    return skill->getRankValue(1, slot) * D_00482B34;
+    return skill->getRankValue(1, slot) * 0.01f;
 }
 
 int SkillAncestralCall::cast(int rank, Creature *c, Point3 at, short heading)

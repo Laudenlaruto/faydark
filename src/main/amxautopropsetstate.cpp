@@ -606,7 +606,6 @@ int amxFollowPath(__amx *amx, int *params)
 #endif
 
 extern float D_0047FCB0;
-extern float D_0047FCB4;
 extern float gamePlayerLightAttenuate;
 
 #ifdef NONMATCHING  // 17/36 aligned: retail multiplies target right after the join (upstream makes D_0047FCB0 volatile)
@@ -618,8 +617,8 @@ int amxDecayPlayerLights(__amx *amx, int *params)
         t = params[2];
     else
         t = params[1];
-    target = t * D_0047FCB0;
-    delta = params[3] * D_0047FCB4;
+    target = t * 0.01f;
+    delta = params[3] * 0.01f;
     cur = gamePlayerLightAttenuate + delta;
     if ((delta > 0.0f && target <= cur) || (delta < 0.0f && cur <= target)) {
         gamePlayerLightAttenuate = target;
@@ -665,7 +664,6 @@ void animSetToEnd(AnimationState *a);
 void animResetFramestates(AnimationState *a);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 extern const char D_00483A10[]; // "lump"
-extern const float D_0047FC98;  // 0.3f
 
 #ifdef NONMATCHING  // 70/72 aligned: the transition call's delay slot holds move a1,v0 in retail where we fill it with the float load
 // Starts the animation named by the script on a prop: replaces its state outright when the mode is -1, else blends to it.
@@ -689,13 +687,12 @@ int amxStartPropAnim(__amx *amx, int *params)
         animResetFramestates(st);
     } else {
         AnimationHeader *h = (AnimationHeader *)lumpFindResource(o->findTagString((char *)D_00483A10, 0), l.name);
-        animAddTransitionTo((AnimationState *)((char *)o + 0x54), h, D_0047FC98, params[3]);
+        animAddTransitionTo((AnimationState *)((char *)o + 0x54), h, 0.3f, params[3]);
     }
     return 0;
 }
 #endif
 
-extern const float D_0047FC94;
 
 class type_info {
 public:
@@ -776,8 +773,6 @@ int amxHitPlayers(__amx * amx, int * params) {
     return 0;
 }
 
-extern const float D_0047FC9C;
-extern const float D_0047FCA0;
 int objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 
 class ReapObject {
@@ -794,12 +789,12 @@ int amxReapEnemies(__amx *amx, int *params)
 {
     GameObject *list[0x200];
     Point3 lo, hi;
-    lo.x = D_0047FC9C;
-    lo.z = D_0047FC9C;
-    lo.y = D_0047FC9C;
-    hi.x = D_0047FCA0;
-    hi.z = D_0047FCA0;
-    hi.y = D_0047FCA0;
+    lo.x = (-6e+4f);
+    lo.z = (-6e+4f);
+    lo.y = (-6e+4f);
+    hi.x = 6e+4f;
+    hi.z = 6e+4f;
+    hi.y = 6e+4f;
     objectFindInBox(lo, hi, list, 0x200);
     GameObject **p = list;
     while (*p) {
@@ -925,7 +920,7 @@ int amxStartNPCAnim(__amx *amx, int *params)
                     animResetFramestates(st);
                 } else {
                     AnimationHeader *h = (AnimationHeader *)lumpFindResource(l.lump, l.name);
-                    animAddTransitionTo((AnimationState *)((char *)o + 0x120), h, D_0047FC94, params[4]);
+                    animAddTransitionTo((AnimationState *)((char *)o + 0x120), h, 0.3f, params[4]);
                 }
             }
         } while (*(GameObject **)((char *)p + i));
@@ -1109,7 +1104,7 @@ int amxLightEffect(__amx *amx, int *params)
     pp->y = addr[1];
     pp->z = addr[2];
     new (blockAlloc(0xBC)) LightEffect(pos, params[3], params[4], params[5], params[6], params[7], params[8], params[9],
-                                       params[10], params[11], params[12], 1.0f, params[2] * D_0047FCA8);
+                                       params[10], params[11], params[12], 1.0f, params[2] * 0.01f);
     return 0;
 }
 #endif

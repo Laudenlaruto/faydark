@@ -10,7 +10,6 @@ void animInitState(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
-extern const float D_00480CF0;  // 0.2f
 
 // Each frame: states 0 and 1 watch for enemies (0 goes on the hunt, 1 goes back to idle), 3 closes in on an enemy and
 // picks one of the attacks (6, 14, 15, 16) by where it stands, 5 waits to bite, 6 and 13..16 are the attacks (the damage
@@ -28,7 +27,7 @@ void Badger::msg_run()
         return;
     Point3 none;
     int adv = creatureAdvanceAnimation(1.0f);
-    slideBack(D_00480CF0);
+    slideBack(0.2f);
     vfn19b();
     switch (state) {
     case 0:

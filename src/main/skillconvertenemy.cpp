@@ -1,21 +1,18 @@
 // SkillConvertEnemy (main/SkillConvertEnemy).
 #include "skill.h"
 
-extern const float D_004827F8;
-extern const float D_004827FC;
-extern const float D_00482800;
 
 #ifdef NONMATCHING
 // Draft, 11/22 aligned (declared under NONMATCHING in skill.h): the store and constant-load
 // schedule differs from the original; the permuter only reached score 35.
 void SkillConvertEnemy::initRamps()
 {
-    f24 = D_004827F8;
-    f34 = D_00482800;
+    f24 = 0.2f;
+    f34 = 6.999815f;
     f1A = 15;
     f28 = 1.0f;
     f1C = 40;
-    f2C = D_004827FC;
+    f2C = 1.999987f;
     f16 = 1;
     f20 = 97;
     f0E = 1;

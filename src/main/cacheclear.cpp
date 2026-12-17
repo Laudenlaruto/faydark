@@ -79,15 +79,13 @@ void texProcessDecompress(void)
     texLastDecompressionTime = *(volatile int *)0x10000000 - start;
 }
 
-extern const float D_0047FFF8;      // texture units to pixels
-extern const float D_0047FFFC;
 void _textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, float sx, float sy);
 void _textureDrawColor(_texture *t, int x, int y, int a, unsigned int color);
 
 // The same, with x and y in fractions of the 640 x 224 screen.
 void textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, float sx, float sy)
 {
-    _textureDrawFloat(t, x * 640.0f * D_0047FFF8, y * 224.0f * D_0047FFFC, a, color, sx, sy);
+    _textureDrawFloat(t, x * 640.0f * 0.0015625f, y * 224.0f * 0.0044642855f, a, color, sx, sy);
 }
 
 void textureDrawColor(_texture *t, int x, int y, int a, unsigned int color)

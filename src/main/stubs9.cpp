@@ -283,8 +283,6 @@ void MC_SaveGameBrowser(int player);
 void MC_SaveCheckPoint(int a, int b, int c);
 
 extern unsigned int syncRandState;
-extern const float D_0047FCAC;
-extern const float D_0047FF1C;
 extern const char D_004614A0[];     // "amxSaveCheckPoint\n"-style debug text
 extern unsigned char myaddr[];
 
@@ -365,10 +363,10 @@ int ilog2(unsigned int x)
 
 #ifdef NONMATCHING
 // retail frame is 32 bytes (ours 16): something reserves 16 more bytes of locals
-short iatan2(float y, float x) { return (short)(atan2f(y, x) * D_0047FF1C); }
+short iatan2(float y, float x) { return (short)(atan2f(y, x) * 10430.378f); }
 #endif
 
-int amxGetScaledTime(__amx *amx, int *params) { return (int)((float)params[1] * 60.0f * D_0047FCAC); }
+int amxGetScaledTime(__amx *amx, int *params) { return (int)((float)params[1] * 60.0f * 0.016666666f); }
 
 unsigned int amxGetRand(__amx *amx, int *params)
 {

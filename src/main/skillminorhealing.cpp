@@ -3,17 +3,15 @@
 #include "vec.h"
 
 extern const char D_00478808[];  // "minorhealing_rankdesc"
-extern const float D_00482B00;
-extern const float D_00482B04;
 
 void SkillMinorHealing::initRamps()
 {
     f18 = 15;
-    f24 = D_00482B00;
+    f24 = 2.999935f;
     f0E = 1;
     f16 = 1;
     f20 = 0xAD;
-    f34 = D_00482B04;
+    f34 = 7.999808f;
 }
 
 void SkillMinorHealing::getRankDescription(unsigned short *buf, int level)

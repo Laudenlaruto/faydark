@@ -18,8 +18,6 @@ extern char D_00462098[];       // the launch sound of kind 2
 extern char D_004620B0[];       // ... of kind 1
 extern char D_004620C8[];       // ... of kind 5
 extern char D_004620E0[];       // ... of kind 6
-extern const float D_0047FCFC;  // the light's intensity
-extern const float D_0047FD00;  // life of the trail of a plain missile
 
 inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObject(at, res, 0)
 {
@@ -55,9 +53,9 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
     l->f10 = -0x20;
     l->worldCol[3] = -0x20;
     l->radius = 168.0f;
-    l->intensity = D_0047FCFC;
+    l->intensity = 0.000035430836f;
     l->worldRadius = 168.0f;
-    l->worldDirZ = D_0047FCFC;
+    l->worldDirZ = 0.000035430836f;
     l->worldDirW = 0;
     l->colR = 0xFF;
     l->colG = 0x9B;
@@ -96,7 +94,7 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         hasEffect = 1;
     }
     if (!hasEffect && fD0 == 0 && !(levelFlags & 0x100)) {
-        trail = P_StartTrail(1, 0x7A, D_0047FD00, 0x80,0x80, 0x80, 0x80, 0x20);
+        trail = P_StartTrail(1, 0x7A, 0.151f, 0x80,0x80, 0x80, 0x80, 0x20);
         P_ExtendTrail(trail, pos);
     }
     fD4 = a;

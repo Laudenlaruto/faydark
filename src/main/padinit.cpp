@@ -10,9 +10,6 @@ extern int startInhibit;
 extern int padFilter;
 extern int padBackButton;
 extern int padAcceptButton;
-extern const float D_0047FFA4;
-extern const float D_0047FFA8;
-extern const float D_0047FFAC;
 
 extern "C" int scePadSetActDirect(int port, int slot, unsigned char *data);
 extern "C" int scePadRead(int port, int slot, padRaw *data);
@@ -251,19 +248,19 @@ void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
     p->analogSquare = (b & 0x80) ? 1.0f : 0.0f;
     p->analogTriangle = (b & 0x10) ? 1.0f : 0.0f;
     p->analogCross = (b & 0x40) ? 1.0f : 0.0f;
-    p->analogL1 = raw->pressure0 * D_0047FFA4;
+    p->analogL1 = raw->pressure0 * 0.0039215684f;
     p->analogL2 = b & 1;
-    p->analogR1 = raw->pressure1 * D_0047FFA4;
+    p->analogR1 = raw->pressure1 * 0.0039215684f;
     p->analogR2 = (b & 2) ? 1.0f : 0.0f;
     processAnalogInput(raw->rightX, raw->rightY, &p->rightX, &p->rightY);
     processAnalogInput(raw->leftX, raw->leftY, &p->leftX, &p->leftY);
-    if (p->leftX > D_0047FFA8)
+    if (p->leftX > 0.8f)
         p->buttons |= 0x800000;
-    if (p->leftX < D_0047FFAC)
+    if (p->leftX < (-0.8f))
         p->buttons |= 0x400000;
-    if (p->leftY > D_0047FFA8)
+    if (p->leftY > 0.8f)
         p->buttons |= 0x200000;
-    if (p->leftY < D_0047FFAC)
+    if (p->leftY < (-0.8f))
         p->buttons |= 0x100000;
     b = p->buttons;
     p->pressed = p->repeat = (b ^ last) & b;

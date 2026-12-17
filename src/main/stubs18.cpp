@@ -34,13 +34,11 @@ struct Box {
     Point3 max;
 };
 
-extern const float D_0047FF20;
-extern const float D_0047FF24;
 
 void boxSetEmpty(Box *b)
 {
-    float lo = D_0047FF20;
-    float hi = D_0047FF24;
+    float lo = 1e+7f;
+    float hi = (-1e+7f);
     b->min.x = lo;
     b->min.y = lo;
     b->max.x = hi;

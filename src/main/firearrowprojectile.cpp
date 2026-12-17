@@ -19,9 +19,6 @@ public:
     void terminate(int hit);
 };
 
-extern const float D_00482940;
-extern const float D_00482944;
-extern const float D_00482948;
 void fxFlyingFire(Point3 *at, Point3 *dir, float a, float b, bool c);
 
 // A red halo; the arrow's radius sets the spin.
@@ -58,8 +55,8 @@ void FireArrowProjectile::msg_run()
             terminate(0);
             return;
         }
-        Point3 dir(q->x * D_00482944, q->y * D_00482944, q->z * D_00482944);
-        fxFlyingFire(&pos, &dir, radius, radius * radius * D_00482940 + D_00482948, true);
+        Point3 dir(q->x * 0.016666666f, q->y * 0.016666666f, q->z * 0.016666666f);
+        fxFlyingFire(&pos, &dir, radius, radius * radius * 0.021989f + 0.267f, true);
         *(Point3 *)&light.x = pos;
         lightUpdatePosition(&light);
     }

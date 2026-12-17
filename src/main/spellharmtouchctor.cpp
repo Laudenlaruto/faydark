@@ -9,7 +9,6 @@ int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 extern unsigned int syncRandState;
 extern char D_00486228[];
 extern char D_00477FF8[];
-extern const float D_004828BC;
 
 class Creature;
 class Skill;
@@ -48,7 +47,7 @@ public:
 // 28/40: same instructions, but retail keeps `this` in v0 (ours v1) and stores skill before caster.
 SpellHarmTouch::SpellHarmTouch(int r, Creature *c, Skill *s) : Spell(r, s, c)
 {
-    timer = D_004828BC;
+    timer = 0.660998f;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486228, D_00477FF8), (GameObject *)c, 1.0f);
 }
 #endif

@@ -1,7 +1,6 @@
 // Natasla (main/Natasla).
 #include "monsters.h"
 
-extern const float D_00481A14;
 extern GameObject::resourceMap nataslaResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
@@ -71,7 +70,7 @@ void Natasla::setState(int newState)
 {
     switch (newState) {
     case 0:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, D_00481A14, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 3);
         break;
     case 1:
     case 3:

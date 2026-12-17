@@ -424,9 +424,7 @@ void P_MoveLightning(int id, Point3 from, Point3 to, int alpha, int width)
 
 extern int linePos;                 // the next point of the fractal line to move
 extern unsigned int eRandState;
-extern const float D_004800DC;      // how much of the way to a new target a point's velocity covers
 
-extern const float D_004800D8;      // how much of the way to a new target a point's velocity covers when it starts
 extern "C" int rand(void);
 
 // Sets up the points of a fractal line (same recursion as moveFractalLine): each takes a random position within `amp` of
@@ -446,13 +444,13 @@ void startFractalLine(Bolt *b, float amp, int depth)
     s->pos.z = (rz + rz - 1.0f) * amp;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float vx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-    s->vel.x = ((vx + vx - 1.0f) * amp - s->pos.x) * D_004800D8;
+    s->vel.x = ((vx + vx - 1.0f) * amp - s->pos.x) * 0.1f;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float vy = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-    s->vel.y = ((vy + vy - 1.0f) * amp - s->pos.y) * D_004800D8;
+    s->vel.y = ((vy + vy - 1.0f) * amp - s->pos.y) * 0.1f;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float vz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-    s->vel.z = ((vz + vz - 1.0f) * amp - s->pos.y) * D_004800D8;
+    s->vel.z = ((vz + vz - 1.0f) * amp - s->pos.y) * 0.1f;
     s->timer = rand() & 7;
     if (depth) {
         float half = amp * 0.5f;
@@ -557,13 +555,13 @@ void moveFractalLine(Bolt *b, float amp, int depth)
     if (s->timer-- <= 0) {
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
         float rx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-        s->vel.x = ((rx + rx - 1.0f) * amp - s->pos.x) * D_004800DC;
+        s->vel.x = ((rx + rx - 1.0f) * amp - s->pos.x) * 0.1f;
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
         float ry = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-        s->vel.y = ((ry + ry - 1.0f) * amp - s->pos.y) * D_004800DC;
+        s->vel.y = ((ry + ry - 1.0f) * amp - s->pos.y) * 0.1f;
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
         float rz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
-        s->vel.z = ((rz + rz - 1.0f) * amp - s->pos.z) * D_004800DC;
+        s->vel.z = ((rz + rz - 1.0f) * amp - s->pos.z) * 0.1f;
         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
         s->timer = (eRandState >> 21) & 7;
     }
@@ -786,7 +784,6 @@ extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 extern int lifeTimes[4];            // the age at which the particles of each list die
 extern const char D_00463E80[];     // "particle.cc"
 extern const char D_00463E90[];     // "!terminateCallBackIn"
-extern const float D_004800D0;
 void __assert(const char *file, unsigned int line, const char *expr, int value);
 
 #ifdef NONMATCHING
@@ -820,7 +817,7 @@ void setParticleDef(ParticleDef *def, int a, int b, int c, int d, int e, int f, 
     float step;
     if (j == 2) {
         *(float *)&def->u0 = zs;
-        step = x * D_004800D0;
+        step = x * 0.01f;
     } else {
         step = (y - x) * life;
         int cx = (k & 0xF) << 5;

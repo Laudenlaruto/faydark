@@ -42,7 +42,7 @@ void cutClear(void)
     engineRemoveTask(cutRunFrameTask);
     engineRemoveTask(cutDrawFrame);
     worldSetFarClip(1800.0f);
-    worldSetFrustum(50.0f, D_004801C8, 80.0f, 1.0f);
+    worldSetFrustum(50.0f, 1.33f, 80.0f, 1.0f);
     lightGlobalCharLightScale(1.0f);
     for (int i = 0; i < 2; i++) {
         if (anim_00790F60[i].data) {
@@ -58,13 +58,6 @@ void cutClear(void)
     thereIsACutPlayer = 0;
 }
 
-extern const float D_00480188;          // the animation's time unit
-extern const float D_0048018C;          // seconds per sample of the dialog stream
-extern const float D_00480190;          // how far the animation may drift from the sound
-extern const float D_00480194;          // the sound's start offset
-extern const float D_00480198;          // length of a frame
-extern const float D_0048019C;          // speed-up
-extern const float D_004801A0;          // slow-down
 int soundGetStreamPlayStatus(int stream);
 int soundGetStreamAmountPlayed(int stream);
 int netSendMessage(int handle, unsigned char *buf, int len);
@@ -98,8 +91,8 @@ float advanceFrame(float time)
             if (netNmReady < (partners >= 1 ? partners : 1)) {
                 displayFrame--;
                 displayActionPos--;
-                time = displayFrame * D_00480198;
-                cutTime -= D_00480198;
+                time = displayFrame * 0.016666666f;
+                cutTime -= 0.016666666f;
                 break;
             }
             netWeSentReady = 0;
@@ -113,15 +106,15 @@ float advanceFrame(float time)
         if (c >= 0) {
             int played = soundGetStreamAmountPlayed(2);
             if (played != lastAmountPlayed) {
-                float sound = (played - 0x400) * D_0048018C;
-                float pos = anim->slots[c].f18 * D_00480188 - D_00480194;
+                float sound = (played - 0x400) * 0.000072916701f;
+                float pos = anim->slots[c].f18 * 0.016666666f - 0.07f;
                 lastAmountPlayed = played;
-                if (fabsf(sound - pos) < D_00480190)
+                if (fabsf(sound - pos) < 0.02f)
                     correction = 0.0f;
                 else if (pos < sound)
-                    correction = D_0048019C;
+                    correction = 0.1f;
                 else
-                    correction = D_004801A0;
+                    correction = (-0.1f);
             }
             if (correction != 0.0f) {
                 for (int i = 0; i < anim->count; i++)
@@ -133,13 +126,6 @@ float advanceFrame(float time)
 }
 #endif
 
-extern const float D_004801AC;          // percent -> scale
-extern const float D_004801B0;          // seconds per frame
-extern const float D_004801B4;
-extern const float D_004801B8;
-extern const float D_004801BC;
-extern const float D_004801C0;
-extern const float D_004801C4;          // seconds per frame while skipping
 extern const char D_004843B8[];         // "%s.anm"
 void cdLoadAsync(char *name, void *dest, char *result, int size, int offset);
 int cdIsBusy(void);
@@ -152,7 +138,6 @@ void matRot(Matrix34 *m, int axis, short angle);
 extern struct pad pad[4];       // the variable hides the type name
 
 extern const char D_004843C0[];         // "Player"
-extern const float D_004801CC;
 void soundClearStreamQue(int stream);
 void objectCancelAllAlwaysDraw(void);
 void unremoveMonster(GameObject *o);
@@ -213,7 +198,7 @@ void cutStop(void)
         }
     }
     worldSetFarClip(1800.0f);
-    worldSetFrustum(50.0f, D_004801CC, 80.0f, 1.0f);
+    worldSetFrustum(50.0f, 1.33f, 80.0f, 1.0f);
     lightGlobalCharLightScale(1.0f);
     if (flags & 8)
         objectIterateRunLists(unremoveMonster);
@@ -245,8 +230,6 @@ extern int subtitlesOn;
 extern int displayTextDisable;
 extern char levelName[];
 extern const char D_00463F50[];         // "actintro"
-extern const float D_004801A4;
-extern const float D_004801A8;
 void fontStart(Font *font, int a, unsigned int color, int b);
 void fontEnd(void);
 void fontScissor(int x1, int y1, int x2, int y2);
@@ -290,7 +273,7 @@ void cutDrawFrame(void)
             line = textGetString(dialogPacket + displayDialogPos * 0x448 - 0x427);
             fontPrintWrapCenteredu(0x140, 0x184, line, 0x26C, -100, 0x244, 0x12);
         } else {
-            float time = displayFrame * D_004801A4;
+            float time = displayFrame * 0.016666666f;
             int i = displayActionPos;
             if (i < nmActions && action[i].time < time) {
                 i++;
@@ -304,7 +287,7 @@ void cutDrawFrame(void)
                     break;
                 }
             }
-            float later = time + D_004801A8;
+            float later = time + 0.001f;
             int j = displayActionPos;
             while (j > 0 && later <= action[j].time)
                 j--;

@@ -1,7 +1,6 @@
 // SkillConvertUndead (main/SkillConvertUndead).
 #include "player.h"
 
-extern const float D_00482804;
 extern const char D_00477E88[];  // "convertundead_warn"
 
 unsigned short *textGetString(char *name);
@@ -20,12 +19,12 @@ int SkillConvertUndead::canCast(Creature *c)
     Point3 lo, hi;
     Point3 *plo = &lo, *phi = &hi;
     float x = c->pos.x, y = c->pos.y, z = c->pos.z;
-    float lx = x - D_00482804;
-    float ly = y - D_00482804;
-    float lz = z - D_00482804;
-    float hx = x + D_00482804;
-    float hy = y + D_00482804;
-    float hz = z + D_00482804;
+    float lx = x - 329.0f;
+    float ly = y - 329.0f;
+    float lz = z - 329.0f;
+    float hx = x + 329.0f;
+    float hy = y + 329.0f;
+    float hz = z + 329.0f;
     plo->x = lx;
     plo->y = ly;
     plo->z = lz;

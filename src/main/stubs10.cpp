@@ -67,9 +67,6 @@ extern AlwaysPage alwaysLoadedPage[];
 extern int nmAlwaysPages;
 extern int vblankHID;
 extern int nmTasks;
-extern const float D_00480554;
-extern const float D_00480558;
-extern const float D_0048055C;
 
 typedef GameObject *(*CreateByNameFn)(char *, Point3, short, char **);
 void objectSetCreateByNameFunction(CreateByNameFn fn);
@@ -363,7 +360,7 @@ void engineClear()
 
 float playerGetSlamDamageAdd(int level)
 {
-    return ((float)(level - 1) * D_00480554 + D_00480558) * D_0048055C;
+    return ((float)(level - 1) * 9.999901f + 99.99954f) * 0.01f;
 }
 
 struct Font {

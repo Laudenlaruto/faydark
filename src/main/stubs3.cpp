@@ -14,7 +14,6 @@ extern int modelOption;
 extern float globalShadowBrightness;
 extern float shadowBrightness;
 extern float worldDifficulty;
-extern const float D_0048068C;
 extern int coreSwitchScene;
 extern int coreSwitchSceneStart;
 extern int drawFrameNm;
@@ -59,7 +58,7 @@ int gridAdjust() { return language ? 0x1D : 0; }
 void cutMsgHandlerFunction(unsigned char *buf, int n) { netNmReady++; }
 float gameTreasureRamp()
 {
-    float k = D_0048068C;
+    float k = 0.4f;
     return worldDifficulty * k;
 }
 

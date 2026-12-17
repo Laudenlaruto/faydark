@@ -797,7 +797,6 @@ extern char bossMeterName[];            // the text key of the boss's name
 extern const char D_00484B30[];         // "hud.lmp"
 extern const char D_0046A600[];         // "bossmeter.tex"
 extern const char D_0046A610[];         // "bossmeter_pal.tex"
-extern const float D_00480610;
 void textureSmoothBorder(int x, int y, int w, int h, int a, unsigned int color, int b, int c, int d);
 int fontStringSizeu(Font *f, unsigned short *text, int arg);
 
@@ -848,7 +847,7 @@ void helpfulMessagesDraw(void)
     int left = 0xDA;
     if (language == 3 || language == 4) {
         left = 0xA2;
-        bar = (int)(share * D_00480610);
+        bar = (int)(share * 315.0f);
     }
     if (bossInitFlag) {
         unsigned int color = cur < lastBossHealth ? 0x808080 : 0x181850;

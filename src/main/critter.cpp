@@ -277,7 +277,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
     f43C = (int)homeRadius;
     c28 = 10;
     flags |= 8;
-    turnSpeed = D_00480D28;
+    turnSpeed = 1.2f;
     radius = 10.0f;
     createdFrame = frameNm;
     fAC = 0x12;

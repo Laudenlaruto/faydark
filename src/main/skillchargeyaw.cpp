@@ -1,7 +1,6 @@
 // SpellCharge::getYawScale (main/SkillCharge).
 #include "skill.h"
 
-extern const float D_00482720;
 
 // The running spell, as far as its skill lookups go (see skillancestralcall.cpp).
 class SpellCharge {
@@ -14,5 +13,5 @@ public:
 
 float SpellCharge::getYawScale()
 {
-    return skill->getRankValue(3, slot) * D_00482720;
+    return skill->getRankValue(3, slot) * 0.016f;
 }

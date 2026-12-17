@@ -106,7 +106,6 @@ void SeaMonster::setState(int newState)
     state = newState;
 }
 
-extern const float D_00480F14;  // 0.2f
 extern const char D_0046EAF0[];  // "mx_boss_generic%d_l.vag"
 void soundResetStream(int stream);
 void soundStartMusic(char *name, int flags);
@@ -127,7 +126,7 @@ void SeaMonster::msg_run()
     if (!objectActivationCheck(600))
         return;
     int adv = creatureAdvanceAnimation(1.0f);
-    slideBack(D_00480F14);
+    slideBack(0.2f);
     vfn19b();
     switch (state) {
     case 0:

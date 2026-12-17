@@ -460,7 +460,6 @@ void Orc::dropItem(int item)
 }
 
 extern ParticleDef superorcSlamParticle asm("slamParticle_007D7AF0");    // static in the unit; its initialiser is not decompiled yet
-extern const float D_0048188C;
 
 #ifdef NONMATCHING
 // 141/222 aligned, 0x380 vs 0x378: the same shape as Creature::creatureSlamEffect and the same gap. Retail spills the
@@ -508,7 +507,7 @@ void SuperOrc::superorcSlamEffect(Creature *other, int anim)
         Point3 at = pos;
         at.x += off.x;
         at.z += off.z;
-        new (mem) LightEffect(at, 110.0f, 183.0f, 255.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, D_0048188C);
+        new (mem) LightEffect(at, 110.0f, 183.0f, 255.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 1.2f);
     }
 }
 #endif

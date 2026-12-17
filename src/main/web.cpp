@@ -153,17 +153,17 @@ Spider::Spider(Point3 pos, short h, char **tags)
 #ifdef NONMATCHING
 SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, smallSpiderResourceMap, 1.0f, tags)
 {
-    turnSpeed = D_004813A4;
+    turnSpeed = 0.7f;
     createdFrame = frameNm;
     radius = 5.0f;
-    speedScale = D_004813A8;
+    speedScale = 0.2f;
     moveSpeed = 50.0f;
     heading = h;
     fAC = 0x12;
     flags64 |= 0x8004001000LL;
     f58[2] = 1.0f;
     active = 0;
-    setParameters(D_004813AC, D_004813AC, D_004813AC, D_004813AC, D_004813AC, 1);
+    setParameters(0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 1);
     state = 0;
     animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
     animRandomizeTime(&animation);
@@ -246,7 +246,7 @@ void PoisonProjectile::msg_run()
         vel.z *= 8.0f;
         P_AddParticle(&particlePoisonDrop, &pos, &vel, 0.0f);
     } while (++i < 4);
-    target.z -= D_004814D0;
+    target.z -= 4.949999f;
     int r = move(target);
     if (r) {
         soundPlaySequence((AnimationHeader *)resources[f60].anim, this, 1.0f);

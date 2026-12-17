@@ -12,7 +12,6 @@ extern char D_004705B8[];     // ... of a locked door
 extern char D_004705D0[];     // "DoorLocked"
 extern char D_004705E0[];     // sound of an opening stone door
 extern char D_004705F8[];     // ... of an opening door
-extern const float D_0048155C;
 void objectAddToRunList(GameObject *o);
 void worldSetDoorCollision(_worldHeader *w, int door, int on);
 int strcmp(const char *a, const char *b);
@@ -57,8 +56,8 @@ void DoorSwing::msg_poke(int who)
         dp.z = (float)d->z * 0.25f;
         float dx = dp.x;
         float dy = dp.y;
-        float cs = (float)d->cosine * D_0048155C;
-        float sn = (float)d->sine * D_0048155C;
+        float cs = (float)d->cosine * 0.00003051851f;
+        float sn = (float)d->sine * 0.00003051851f;
         float px, py;
         if (world->entries[d->first].flags & 0x40) {
             py = dx * sn - dy * cs;

@@ -3,7 +3,6 @@
 // caller's result directly, and a by-value V3 return here keeps a local copy.
 #include "math3d.h"
 
-extern const float D_004821A4;
 
 struct V3 {
     float x, y, z;
@@ -32,9 +31,9 @@ V3 *vehicleParticleVelocity(V3 *out, Vehicle *o, Point3 *at)
     float dx = at->x - o->pos.x;
     float dy = at->y - o->pos.y;
     float dz = at->z - o->pos.z;
-    d.x = dx * D_004821A4;
-    d.y = dy * D_004821A4;
-    d.z = dz * D_004821A4;
+    d.x = dx * 0.025641025f;
+    d.y = dy * 0.025641025f;
+    d.z = dz * 0.025641025f;
     matTransform((Point3 *)rp, &o->orient, (Point3 *)&o->spin);
     t = &o->lastPos;
     tx = t->x;

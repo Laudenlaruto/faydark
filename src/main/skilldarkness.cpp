@@ -27,7 +27,6 @@ void *blockAlloc(int size);
 float icos(int a);
 float isin(int a);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
-extern const float D_004827B4;      // speed of the darkness bolt
 
 class GameObject;
 struct DarknessCaster {
@@ -52,7 +51,7 @@ inline Point3 raised(const Point3 &a, const Point3 &o) { return Point3(a.x + o.x
 int SkillDarkness::cast(int rank, Creature *c, Point3 at, short heading)
 {
     Point3 dir(icos(heading), isin(heading), 0.0f);
-    scale(dir, D_004827B4);
+    scale(dir, 373.0f);
     void *mem = blockAlloc(0xB0);
     if (mem)
         new (mem) DarknessProjectile(raised(((DarknessCaster *)c)->pos, Point3(0.0f, 0.0f, 36.0f)), dir, this, rank,

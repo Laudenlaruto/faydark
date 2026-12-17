@@ -5,8 +5,6 @@ struct VEntry {                 // a vtable entry: the delta to add to `this`, t
     void (*fn)(void *);
 };
 
-extern const float D_00482288;
-extern const float D_0048228C;
 
 class Vehicle {
 public:
@@ -32,18 +30,18 @@ void Vehicle::refreshSettings()
 {
     VEntry *e = (VEntry *)(*(char **)((char *)this + 0x48) + 0xE0);
     e->fn((char *)this + e->delta);
-    float x = sizeX * D_00482288;
-    float y = sizeY * D_00482288;
-    float z = sizeZ * D_00482288;
+    float x = sizeX * 0.025641025f;
+    float y = sizeY * 0.025641025f;
+    float z = sizeZ * 0.025641025f;
     mass = baseMass;
     float x2 = x * x;
     float y2 = y * y;
     float z2 = z * z;
     float zy = z2 + y2;
     invMass = 1.0f / baseMass;
-    float b = baseMass * (x2 + y2) * D_0048228C;
-    float c = baseMass * (x2 + z2) * D_0048228C;
-    float a = baseMass * zy * D_0048228C;
+    float b = baseMass * (x2 + y2) * 0.08333333f;
+    float c = baseMass * (x2 + z2) * 0.08333333f;
+    float a = baseMass * zy * 0.08333333f;
     inertiaB = b;
     inertiaC = c;
     float invA = 1.0f / a;

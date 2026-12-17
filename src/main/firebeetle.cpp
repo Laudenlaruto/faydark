@@ -10,7 +10,6 @@ void beetleProjectile::msg_collision(GameObject *other)
 }
 
 extern _texture *haloTexture4;
-extern const float D_00481548;
 
 // Hovers the beetle model on a bobbing path, draws a glow sprite at each wing and restores the position.
 void FireFly::msg_draw()
@@ -32,7 +31,7 @@ void FireFly::msg_draw()
         pp->y += ap->y;
         pp->z += ap->z;
     }
-    P_FaceSprite(*pp, 5.0f, isin(frameNm << 14) * 1000.0f + D_00481548, 250, 150, 0, 40, haloTexture4, 0, 2);
+    P_FaceSprite(*pp, 5.0f, isin(frameNm << 14) * 1000.0f + 16067.0f, 250, 150, 0, 40, haloTexture4, 0, 2);
     {
         Point3 b;
         Point3 *bp = &b;
@@ -181,8 +180,6 @@ void FireFly::msg_run()
 #endif
 
 #ifdef NONMATCHING
-extern const float D_00481540;
-extern const float D_00481544;
 void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -271,9 +268,6 @@ void FireBeetle::msg_draw()
 #ifdef NONMATCHING
 extern ParticleDef fuseParticle asm("fuseParticle_007D72B0");
 extern ParticleDef smokeParticle asm("smokeParticle_007D7300");
-extern const float D_0048154C;
-extern const float D_00481550;
-extern const float D_00481554;
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 
 // Sparks and smoke trail behind the fireball, which falls (gravity 8.9999991f on z) and moves; once it has hit something

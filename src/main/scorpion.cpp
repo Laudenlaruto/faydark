@@ -26,11 +26,6 @@ void Scorpion::loseBodyPart(int part)
 }
 
 extern GameObject::resourceMap scorpionResourceMap[];
-extern const float D_00480D68;
-extern const float D_00480D6C;
-extern const float D_00480D70;
-extern const float D_00480D74;
-extern const float D_00480D78;
 void objectAddToSlowRunList(GameObject *o);
 
 // NONMATCHING: 176/180 identical. Retail loads the 0.5 for $f22 one instruction later and keeps the state store in the

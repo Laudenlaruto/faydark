@@ -7,9 +7,6 @@ extern char levelName[];
 extern const char D_00485240[];     // "airhub"
 extern "C" int strcasecmp(const char *a, const char *b);
 extern GameObject::resourceMap soulResourceMap[];
-extern const float D_00480DB0;
-extern const float D_00480DB4;
-extern const float D_00480DB8;
 void objectAddToRunList(GameObject *o);
 
 // NONMATCHING: 124/130 identical, same size; only the register for the -1 (a0/a1) and the setParameters delay-slot
@@ -28,7 +25,7 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     flags64 |= 0x4800000;
     f3C4 = 0;
     moveSpeed = 0;
-    turnSpeed = D_00480DB0;
+    turnSpeed = 1.2f;
     damageTaken = 0;
     active = 0;
     state = 0;
@@ -38,7 +35,7 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     f58[4] = 1.0f;
     f58[2] = 1.0f;
     f58[3] = 1.0f;
-    setParameters(D_00480DB4, D_00480DB0, 1.0f, 1.0f, 1.0f, 1);
+    setParameters(3.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     animInitState(&animation);
     if (minion) {
         flags |= 9;
@@ -52,7 +49,7 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     }
     active = 1;
     objectAddToRunList(this);
-    setAnimEventFlags(0xB, D_00480DB8, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xB, 0.7f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
 #endif
@@ -183,10 +180,10 @@ void Soul::setState(int newState)
     switch (newState) {
     case 0:
         f100 = (GameObject *)(stunStart + (unsigned)eRand() % 0x78 + 0x3C);
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, D_00480DC8, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         break;
     case 14:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, D_00480DCC, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 3);
         f100 = (GameObject *)(stunStart + (unsigned)eRand() % 0x78);
         break;
     case 15:
@@ -194,18 +191,18 @@ void Soul::setState(int newState)
             newState = state;
             break;
         }
-        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, D_00480DD0, D_00480DD0, 0x10);
+        animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 0x10);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, D_00480DD4, 0x803);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         f100 = (GameObject *)(stunStart + (unsigned)eRand() % 0x78 + 0x12C);
         break;
     case 5:
     case 13:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, D_00480DD8, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.3f, 3);
         break;
     case 8:
         if (state == 0xE)
@@ -217,18 +214,18 @@ void Soul::setState(int newState)
         newState = state;
         break;
     case 24:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, D_00480DDC, 6);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
         f100 = (GameObject *)(stunStart + 0x12C);
         flags |= 9;
         break;
     case 10:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, D_00480DE0, 6);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 6);
         f100 = (GameObject *)(stunStart + 0xB4);
         flags |= 0x4000;
         vfnC0();
         break;
     case 16:
-        animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, D_00480DE4, D_00480DE4, 8);
+        animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 8);
         break;
     case 17: {
         ListHead *link = (ListHead *)&owner;
@@ -238,19 +235,19 @@ void Soul::setState(int newState)
         break;
     }
     case 18:
-        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, D_00480DE8, D_00480DE8, 0xC);
+        animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 0xC);
         break;
     case 19:
         animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.5f, 0.5f, 8);
         break;
     case 20:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, D_00480DEC, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 3);
         break;
     case 21:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, D_00480DF0, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.3f, 3);
         break;
     case 22:
-        animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, D_00480DF4, D_00480DF4, 8);
+        animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0.1f, 8);
         break;
     case 23: {
         int count = modelGetNmShadowPoints(getModel());

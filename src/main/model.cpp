@@ -348,8 +348,6 @@ struct _texture;
 struct _drawRecord;
 extern unsigned *glistp;            // where the next display list packet goes
 extern float worldScrz;
-extern const float D_0047FFB8;
-extern const float D_0047FFBC;
 _drawRecord *drawAddToList(void *list, int a, _texture *tex, _drawRecord *rec, int b);
 void modelDrawHalo(Packet *p, _modelHeader *m, char a, HaloDef *halos, int n);
 void modelSetupAttachment(Packet *p, _modelHeader *m, _modelHeader *parent, int a);
@@ -401,7 +399,7 @@ void modelDrawNoCamera(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix3
     Packet p;
     p.cur = glistp;
     Matrix44 view;
-    matMakeCharViewMatrix(&view, 1.0f, D_0047FFB8, worldScrz, 1.0f, D_0047FFBC, 18.0f, 1800.0f);
+    matMakeCharViewMatrix(&view, 1.0f, 0.46666664f, worldScrz, 1.0f, 4095.9375f, 18.0f, 1800.0f);
     matMul(&view, mat, &view);
     modelSetupCharacter(&p, &view, &at, m, 0);
     unsigned long long word = 0x1400001E;
@@ -721,9 +719,6 @@ void modelDrawHalo(Packet *p, _modelHeader *m, char flag, HaloDef *halos, int n)
     *tag = ((((e - (char *)tag) >> 3) - 2) >> 1) | 0x10000000;
 }
 
-extern const float D_0047FFE8;
-extern const float D_0047FFEC;
-extern const float D_0047FFF0;
 
 // Draft, 25/313 aligned, 0x19C bytes short (retail inlines the part loop; store scheduling as in the other packet
 // builders; the three small VU tables are as the m2c output shows them). The model drawn with the 4x4 matrix `mat` (a scale of `scale` for the effect tables), showing the parts not in
@@ -771,9 +766,9 @@ void modelDrawMatrix(_modelHeader *m, _texture *tex, int a, Point3 at, Matrix44 
     s[2] = 0;
     s[3] = 0;
     float *f = (float *)(Q + 0xA0);
-    f[0] = D_0047FFEC;
-    f[4] = D_0047FFE8;
-    f[8] = D_0047FFF0;
+    f[0] = (-0.156f);
+    f[4] = (-1.96f);
+    f[8] = 0.36f;
     for (int i = 0; i < 3; i++) {
         short *e = (short *)(Q + 0xE0) + i * 4;
         e[0] = 0;

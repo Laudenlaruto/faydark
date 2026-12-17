@@ -2,8 +2,6 @@
 #include "skill.h"
 
 extern const char D_00478EB8[];  // "dodge_rankdesc"
-extern const float D_00482C58;
-extern const float D_00482C5C;
 
 extern const char D_00486400[];  // "dodge"
 
@@ -15,7 +13,7 @@ SkillDodge::SkillDodge() : Skill(30, 3)
 
 void SkillDodge::initRamps()
 {
-    f24 = D_00482C58;
+    f24 = 2.999984f;
     f0E = 1;
     f38 = 1;
     f18 = 5;
@@ -40,5 +38,5 @@ float SkillDodge::getDeflectionChance(int level)
     if (!level)
         return 0.0f;
     int rank = getRank(level, 1);
-    return getRankValue(0, rank) * D_00482C5C;
+    return getRankValue(0, rank) * 0.01f;
 }

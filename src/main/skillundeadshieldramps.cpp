@@ -9,7 +9,7 @@ extern const float D_00482CF0;
 // Sets the per-rank ramps: base values and the rate each rank adds.
 void SkillUndeadShield::initRamps()
 {
-    f28 = D_00482CF0;
+    f28 = 1.249995f;
     f24 = 5.0f;
     f2C = 3.0f;
     f12 = 1;

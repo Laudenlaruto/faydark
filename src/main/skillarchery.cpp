@@ -2,8 +2,6 @@
 #include "skill.h"
 
 extern const char D_00478568[];  // "archery_rankdesc"
-extern const float D_00482A2C;
-extern const float D_00482A30;
 
 extern const char D_004862B0[];  // "archery"
 
@@ -15,7 +13,7 @@ SkillArchery::SkillArchery() : Skill(30, 3)
 
 void SkillArchery::initRamps()
 {
-    f24 = D_00482A2C;
+    f24 = 4.99995f;
     f18 = 15;
     f0E = 1;
     f16 = 1;
@@ -37,5 +35,5 @@ float SkillArchery::getEnergyCost(int level)
 float SkillArchery::getDamageScale(int level)
 {
     int rank = getRank(level, 20);
-    return getRankValue(0, rank) * D_00482A30;
+    return getRankValue(0, rank) * 0.01f;
 }

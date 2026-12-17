@@ -315,7 +315,6 @@ int AutoProp::msg_getPokeName(unsigned short *buf, int n)
 int strticmp(const char *a, const char *b);
 float gameDifficultyScale();
 extern char D_00470EB8[];
-extern float D_0048170C;
 // Draft. Once awake, advances the animation and counts frames; the prop named D_00470EB8 hurts and shoves
 // (sideways to its heading) any player standing in front of it while its animation flag is set.
 // NONMATCHING 147/161 aligned, same size: only the end of the player loop differs (retail keeps nmPlayers in a1
@@ -352,7 +351,7 @@ void AutoProp::msg_run()
             float px = at.x - pp->x;
             float py = at.y - pp->y;
             if (sqrtf(px * px + py * py) < 18.0f) {
-                float damage = gameDifficultyScale() * D_0048170C;
+                float damage = gameDifficultyScale() * 0.3f;
                 gameAttackResolver(*slot, this, damage, damage, 10000, 0, 0, 0x41, 0, false);
                 *(float *)((char *)*slot + 0x2F4) = 100.0f;
                 int a = iatan2((*slot)->pos.y - at.y, (*slot)->pos.x - at.x);
@@ -405,7 +404,6 @@ void AutoContainer::msg_hurt(float damage, GameObject *from, int kind)
     }
 }
 
-extern float D_00481710;  // how far a collision pushes the container along the pusher's movement
 // A creature walking into a pushable container nudges it along its own movement (unless it already
 // moves faster that way than 52) and the container runs again. Offsets 0x471/0x4AC/0x4B0 are the other
 // creature's (a flag byte and its movement), not in the headers yet.
@@ -419,8 +417,8 @@ void AutoContainer::msg_collision(GameObject *other)
         dir.x *= inv;
         dir.y *= inv;
         if (f128 * dir.x + f12C * dir.y < 52.0f) {
-            f128 += mx * D_00481710;
-            f12C += *(float *)((char *)other + 0x4B0) * D_00481710;
+            f128 += mx * 0.52f;
+            f12C += *(float *)((char *)other + 0x4B0) * 0.52f;
         }
         objectAddToRunList(this);
     }

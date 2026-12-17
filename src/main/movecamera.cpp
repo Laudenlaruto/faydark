@@ -13,8 +13,6 @@ extern int src, dst;
 extern float delta;
 extern float hermiteTime;
 extern float hermDeltaScale;
-extern float D_00482318;
-extern float D_0048231C;
 extern unsigned short pitch1, pitch2;
 extern unsigned short yaws[];
 extern LightInfo lightInfo[];
@@ -65,12 +63,12 @@ int moveCamera(void)
     evalHermite3D(hermiteTime, (Point3 *)&a, (Point3 *)&b, (Point3 *)&v1, (Point3 *)&v2, (Point3 *)&d);
     t = evalHermite(hermiteTime, 0.0f, 1.0f, 0.5f, 0.5f);
     m = lightMats[src];
-    matRot(&m, 2, (short)(lightInfo[src].f[1] * D_00482318 * 65536.0f));
-    matRot(&m, 0, (short)(lightInfo[src].f[0] * D_00482318 * 65536.0f));
+    matRot(&m, 2, (short)(lightInfo[src].f[1] * 0.0027777777f * 65536.0f));
+    matRot(&m, 0, (short)(lightInfo[src].f[0] * 0.0027777777f * 65536.0f));
     matTransform((Point3 *)&l1, &m, (Point3 *)&up);
     m = lightMats[dst];
-    matRot(&m, 2, (short)(lightInfo[dst].f[1] * D_00482318 * 65536.0f));
-    matRot(&m, 0, (short)(lightInfo[dst].f[0] * D_00482318 * 65536.0f));
+    matRot(&m, 2, (short)(lightInfo[dst].f[1] * 0.0027777777f * 65536.0f));
+    matRot(&m, 0, (short)(lightInfo[dst].f[0] * 0.0027777777f * 65536.0f));
     matTransform((Point3 *)&l2, &m, (Point3 *)&up);
     light.x = l1.x + (l2.x - l1.x) * t;
     light.y = l1.y + (l2.y - l1.y) * t;
@@ -85,7 +83,7 @@ int moveCamera(void)
     gameCam->SetYaw(lerpShortRot(yaws[src] + s90, yaws[dst] + s92, t, -1.0f, -1.0f));
     gameCam->SetPitch(lerpShortRot(pitch1 + s94, pitch2 + s96, t, -1.0f, -1.0f));
     gameCam->BuildMatrix(d.x, d.y, d.z, 0);
-    t = hermiteTime + delta * hermDeltaScale * D_0048231C;
+    t = hermiteTime + delta * hermDeltaScale * 0.99999995f;
     if (!(t > 1.0f)) {
         hermiteTime = t;
     } else {

@@ -10,11 +10,6 @@ extern char D_00464468[];               // the sound of the accept button
 extern float t_004844E8;                // 0..1: how far the menu has faded in; it takes input once it is 1
 extern int gameBailFromGameLoop;
 extern int padAcceptButton;             // the button bit that accepts
-extern const float D_004801E4;
-extern const float D_004801E8;
-extern const float D_004801EC;
-extern const float D_004801F0;
-extern const float D_004801F4;
 extern struct pad pad[4];               // the variable hides the type name
 
 static inline void menuSound(char *name)
@@ -38,7 +33,7 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
     int state = menu[n].color;
     int selected = state & 0x7F;
     int old = selected;
-    t_004844E8 += D_004801E4;
+    t_004844E8 += 0.202999f;
     if (t_004844E8 >= 1.0f)
         t_004844E8 = 1.0f;
     if (t_004844E8 >= 1.0f) {
@@ -93,7 +88,7 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
                 menuSound(D_00464450);
                 break;
             case 2:
-                *(float *)line->value -= D_004801E8;
+                *(float *)line->value -= 0.1f;
                 menuSound(D_00464450);
                 break;
             case 3:
@@ -106,7 +101,7 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
             Menu *line = &menu[selected];
             if (line->color == 4) {
                 float *v = (float *)line->value;
-                *v -= D_004801EC;
+                *v -= 0.008333333f;
                 if (*v < 0.0f)
                     *v = 0.0f;
             }
@@ -115,7 +110,7 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
             Menu *line = &menu[selected];
             if (line->color == 4) {
                 float *v = (float *)line->value;
-                *v += D_004801F0;
+                *v += 0.008333333f;
                 if (*v > 1.0f)
                     *v = 1.0f;
             }
@@ -139,7 +134,7 @@ int menuRun(Menu *menu, struct pad *p, int *changed)
                 menuSound(D_00464450);
                 break;
             case 2:
-                *(float *)line->value += D_004801F4;
+                *(float *)line->value += 0.1f;
                 menuSound(D_00464450);
                 break;
             }

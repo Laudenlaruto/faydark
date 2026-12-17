@@ -135,10 +135,6 @@ void animSetBlend(AnimationState *a, AnimationHeader *h, float blend)
     }
 }
 
-extern const float D_0047FF44;      // fade-in times below this are instant (animAddOneShot)
-extern const float D_0047FF48;      // fade-out times below this are instant (animAddOneShot)
-extern const float D_0047FF4C;
-extern const float D_0047FF50;      // fade times below this are instant (animAddTransitionTo)
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 // Adds h in a slot of its own, fading in over `fadeIn` seconds and fading out `fadeOut` seconds before its end; it
@@ -211,7 +207,7 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int 
         s->flags = mode;
         float rate;
         s->f08 = 0;
-        if (time < D_0047FF50)
+        if (time < 0.016666666f)
             rate = 1.0f;
         else
             rate = 1.0f / (time * 60.0f);
@@ -221,8 +217,6 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int 
     }
 }
 
-extern const float D_0047FF9C;      // fade times below this are instant
-extern const float D_0047FFA0;
 
 #ifdef NONMATCHING
 // animInc 51/52 and animDec 48/50 aligned, same size: only the position of the constant load (retail loads 0.0 / 1.0
@@ -238,7 +232,7 @@ void animInc(AnimationState *a, AnimationHeader *h, float time)
         if (v < 0.0f)
             s->f08 = 0.0f;
         float rate;
-        if (time < D_0047FF9C)
+        if (time < 0.016666666f)
             rate = 1.0f;
         else
             rate = 1.0f / (time * 60.0f);
@@ -256,7 +250,7 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
         if (s->f08 > 1.0f)
             s->f08 = 1.0f;
         float rate;
-        if (time < D_0047FFA0)
+        if (time < 0.016666666f)
             rate = 1.0f;
         else
             rate = 1.0f / (time * 60.0f);
@@ -323,7 +317,6 @@ void animSetToEnd(AnimationState *a)
 }
 
 extern "C" float fmodf(float, float);
-extern const float D_0047FF98;
 extern int frameNm;
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
@@ -337,7 +330,6 @@ void animGlobalSync(AnimationState *a)
     }
 }
 
-extern const float D_0047FF54;      // fade times below this are instant (animRemove)
 
 #ifdef NONMATCHING
 // 16/58 aligned, 4 bytes short. Retail walks the slots with separate pointers (one for the slot, one for its frame
@@ -389,7 +381,7 @@ void animRemove(AnimationState *a, AnimationHeader *h, float time)
             float rate;
             if (s->f08 > 1.0f)
                 s->f08 = 1.0f;
-            if (time < D_0047FF54)
+            if (time < 0.016666666f)
                 rate = 1.0f;
             else
                 rate = 1.0f / (time * 60.0f);
@@ -644,7 +636,6 @@ extern FrameStateSlot frameStates[150];
 extern AnimResult animResults[100];
 extern "C" void *memset(void *, int, unsigned);
 extern "C" float powf(float, float);
-extern const float D_0047FF80;      // base of pitchTab: pitchTab[64 + n] = base ^ n
 extern AnimFrame *fsList;
 extern AnimFrame *fsListBack;
 
@@ -797,8 +788,6 @@ struct animSound {
 };
 
 extern "C" float powf(float, float);
-extern const float D_0047FF58;      // powf base
-extern const float D_0047FF5C;      // seconds per delay step
 int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float pan);
 
 // Plays the sound of an animation with the randomness its entry asks for.
@@ -824,12 +813,12 @@ void animPlaySound(void *vag, Point3 *at, animSound *snd, int group)
         float rate = pitchTab[pitchIndex];
         if (snd->pitchSpread > 0) {
             eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-            rate *= powf(D_0047FF58, (float)((int)(eRandState >> 16) % (snd->pitchSpread * 16) - snd->pitchSpread * 8) * 0.125f);
+            rate *= powf(1.0594631f, (float)((int)(eRandState >> 16) % (snd->pitchSpread * 16) - snd->pitchSpread * 8) * 0.125f);
         }
         float delay;
         if (snd->delaySpread != 0) {
             eRandState = eRandState * 0x19660D + 0x3C6EF35F;
-            delay = (float)((int)(eRandState >> 16) % (snd->delaySpread + 1)) * D_0047FF5C;
+            delay = (float)((int)(eRandState >> 16) % (snd->delaySpread + 1)) * 0.016666666f;
         } else {
             delay = 0.0f;
         }

@@ -4,7 +4,6 @@
 
 void objectUpdateInGrid(GameObject *o);
 void objectAddToRunList(GameObject *o);
-extern const float D_00481584;
 
 inline FireTrail::FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner, float seconds) : GameObject(pos, 0, 0)
 {
@@ -46,8 +45,8 @@ FireTrailMaker::FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b
     f66 = s2;
     f68 = p4;
     f62 = s1;
-    f64 = (int)(p2 * 65536.0f * D_00481584);
-    f60 = (int)(p3 * 65536.0f * D_00481584);
+    f64 = (int)(p2 * 65536.0f * 0.016666666f);
+    f60 = (int)(p3 * 65536.0f * 0.016666666f);
     f50 = (int)(frameNm + secs * 60.0f);
     objectAddToRunList(this);
     FireTrail *t = new (blockAlloc(sizeof(FireTrail))) FireTrail(this->pos, this->pos, l58->first != 0, b, f68);
@@ -86,7 +85,7 @@ void FireTrailMaker::msg_run()
     GameObject *owner = 0;
     if (f5C.first)
         owner = (GameObject *)f5C.first->object;
-    float step = D_00481588;
+    float step = 0.016666666f;
     short wob = (short)(icos(f66 + f54 * f60) * (float)f62);
     pos.x = pos.x + icos((short)heading + wob) * 300.0f * step;
     pos.y = pos.y + isin((short)heading + wob) * 300.0f * step;

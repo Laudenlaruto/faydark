@@ -16,14 +16,12 @@ void MC_SaveGameBrowser(int player);
 extern const char D_004853A0[];     // "onOnly"
 extern const char D_004853A8[];     // "offOnly"
 extern const char D_004853E0[];     // "time"
-extern const float D_00481598;      // the time step of a frame
-extern const float D_004816E0;      // base height of the sparks' glow
 
 // A glowing halo sprite that pulses with the frame counter (orange for sparks).
 void Sparks::msg_draw()
 {
     float f = isin(frameNm << 10) * 250.0f;
-    P_FaceSprite(pos, 5.0f, f + D_004816E0, 0xFF, 0xC8, 0x32, 0x80, haloTexture1, (short)(frameNm << 9), 3);
+    P_FaceSprite(pos, 5.0f, f + 12583.0f, 0xFF, 0xC8, 0x32, 0x80, haloTexture1, (short)(frameNm << 9), 3);
 }
 
 // The same halo in blue.
@@ -39,7 +37,7 @@ void Lever::msg_run()
 {
     int changed = 0;
     if (active) {
-        level += dir * 1.5f * D_00481598;
+        level += dir * 1.5f * 0.016666666f;
         if (level >= 1.0f) {
             level = 1.0f;
             changed = 1;
@@ -356,10 +354,6 @@ void RollDoor::msg_poke(int who)
     }
 }
 
-extern const float D_00481594;
-extern const float D_00481560;
-extern const float D_00481564;
-extern const float D_00481568;
 extern char levelName[];
 extern char D_00485388[];     // "gothic"
 char *strstr(const char *s, const char *sub);
@@ -373,17 +367,17 @@ void DoorSwing::msg_run()
 {
     float zero = 0.0f;
     f50 = (short)((short)f50 + f54);
-    f54 = f54 * D_00481560;
+    f54 = f54 * 0.98f;
     Point3 p;
     p.x = zero;
     p.y = zero;
     p.z = zero;
     if (strstr(levelName + 0x51, D_00485388)) {
         if ((short)f50 >= 0x43E9 && f54 > zero)
-            f54 = -f54 * D_00481564;
+            f54 = -f54 * 0.1f;
     } else {
         if ((short)f50 >= 0x637D && f54 > zero)
-            f54 = -f54 * D_00481568;
+            f54 = -f54 * 0.74f;
     }
     unsigned char u = f58;
     int dir = (signed char)u;
@@ -405,7 +399,7 @@ void RollDoor::msg_run()
         pos.x -= icos(heading + 0x4000) * f50;
         pos.y -= isin(heading + 0x4000) * f50;
         f58 = (short)(f58 - f50 * 200.0f);
-        f50 += D_00481594;
+        f50 += 0.01f;
     }
 }
 
@@ -516,7 +510,6 @@ void Teleporter::msg_run()
 }
 #endif
 
-extern float D_00481590;
 
 // Draws the crystal (with a shadow); once poked (f80 counts the frames) the ambient light is raised and a pulsing halo
 // sprite is placed at its shadow point, where the crystal's light follows.
@@ -541,7 +534,7 @@ void Savepoint::msg_draw()
         Point3 at;
         float spin;
         modelGetShadowPos(model, &anim, pos, heading, modelGetNmShadowPoints(model) - 1, &at, &spin, 0, 1.0f);
-        P_FaceSprite(at, 18.0f, isin(f80 << 9) * 2000.0f + D_00481590, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
+        P_FaceSprite(at, 18.0f, isin(f80 << 9) * 2000.0f + 1.8e+4f, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
         *(Point3 *)&light.x = at;
         lightUpdatePosition(&light);
     }
@@ -785,7 +778,6 @@ Teleporter::Teleporter(Point3 pos, short heading, char **tags) : Creature(pos, h
 }
 
 extern GameObject::resourceMap wallEyeResourceMap[];
-extern const float D_004816D8;      // 0.01
 extern char D_00485410[];   // "pitch"
 extern char D_00485418[];   // "scale"
 
@@ -797,7 +789,7 @@ CdEyeball::CdEyeball(Point3 pos, short heading, char **tags) : Creature(pos, hea
     speedScale = 1.0f;
     int scale = findTagInt(D_00485418, 0);
     if (scale)
-        speedScale = scale * D_004816D8;
+        speedScale = scale * 0.01f;
     flags |= 9;
     objectAddToSlowRunList(this);
 }
@@ -1007,10 +999,6 @@ void Chest::msg_draw()
 
 #ifdef NONMATCHING
 extern char D_00470BF0[];
-extern const float D_004815E8;
-extern const float D_004815EC;
-extern const float D_004815F0;
-extern const float D_004815F4;
 extern ParticleDef fuseParticle asm("fuseParticle_007D7720");
 extern ParticleDef smokeParticle asm("smokeParticle_007D7770");
 void makeExplosion(Point3 at, float size);
@@ -1049,15 +1037,15 @@ void Chest::msg_run()
         } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
         if (v.z < 0.0f)
             v.z = -v.z;
-        v.x *= D_004815E8;
-        v.y *= D_004815E8;
-        v.z = v.z * D_004815E8 * D_004815EC;
+        v.x *= 1.28f;
+        v.y *= 1.28f;
+        v.z = v.z * 1.28f * 24.72f;
         P_AddParticle(&smokeParticle, &at, &v, 0.0f);
         if ((float)(frameNm - f50) > 90.0f) {
             Point3 p;
             p.x = pos.x;
             p.y = pos.y;
-            p.z = pos.z + D_004815F0;
+            p.z = pos.z + 14.7f;
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470BF0), this, 1.0f);
             makeExplosion(p, 2.0f);
             objectRadialDamage(this, pos, 4, 0.0f, 0.0f, 0x40800, 0, 0);
@@ -1068,7 +1056,7 @@ void Chest::msg_run()
             floorAdd(q, eRand(), 48.0f, 9, 0);
             void *mem = blockAlloc(sizeof(LightEffect));
             if (mem)
-                new (mem) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, D_004815F4);
+                new (mem) LightEffect(pos, 128.0f, 100.0f, 78.0f, -32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 168.0f, 60.0f, 1.0f, 0.35f);
             delete this;
         }
     } else if (anim.status & 0x80) {
@@ -1080,8 +1068,6 @@ void Chest::msg_run()
 #endif
 
 #ifdef NONMATCHING
-extern const float D_0048162C;
-extern const float D_00481630;
 extern const float D_00481634;
 extern int blockButton[];
 struct PadState {
@@ -1099,7 +1085,7 @@ int playerGetSkillRank(int who, int skill);
 void OniBall::msg_run()
 {
     int best = -1;
-    float bestDist = D_0048162C;
+    float bestDist = 1e+8f;
     for (int i = 0; i < nmPlayersAlive; i++) {
         int s = playersAlive[i];
         if (playerGetSkillRank(s, 0x3B) > 0) {
@@ -1129,11 +1115,11 @@ void OniBall::msg_run()
     int turn = 0x666;
     int speed = 200;
     if (homing) {
-        float t = dist2D(&f68, &pos) * D_00481630;
+        float t = dist2D(&f68, &pos) * 0.0138888881f;
         if (t > 1.0f)
             t = 1.0f;
-        else if (t < D_00481634)
-            t = D_00481634;
+        else if (t < 0.6f)
+            t = 0.6f;
         speed = (int)(t * (float)speed);
     }
     if (!homing)
@@ -1190,7 +1176,7 @@ inline void sparkSample(GameObject *o, Point3 *v)
 #ifdef NONMATCHING
 void Sparks::msg_run()
 {
-    float s = D_004815B0;
+    float s = 9.6f;
     if (frameNm < f54) {
         if (move(f58) == 1)
             f54 = 0;
@@ -1211,7 +1197,7 @@ void Sparks::msg_run()
             P_AddParticle(&fireSmokeParticle, &pos, &v, 0.0f);
         }
         if (eRand() & 1) {
-            Point3 vel(f58.x * D_004815B4, f58.y * D_004815B4, f58.z * D_004815B4);
+            Point3 vel(f58.x * 0.016666666f, f58.y * 0.016666666f, f58.z * 0.016666666f);
             Point3 back(vel.x * 5.0f, vel.y * 5.0f, vel.z * 5.0f);
             Point3 at(pos.x - back.x, pos.y - back.y, pos.z - back.z);
             sparkSample(this, &v);
@@ -1226,7 +1212,7 @@ void Sparks::msg_run()
         lightUpdatePosition(&light);
         return;
     }
-    float h = D_004815B8;
+    float h = 57.6f;
     Point3 v;
     for (int i = 0; i < 50; i++) {
         sparkSample(this, &v);
@@ -1264,13 +1250,13 @@ void UnholyAura::msg_run()
     GameObject *owner = (GameObject *)f98.first->object;
     if (*(int *)((char *)owner + 0x3B0) == 0)
         f54 = 1;
-    float k = D_00481638;
+    float k = 357.474f;
     if (f54 == 1)
-        f58 = f58 - D_0048163C;
+        f58 = f58 - 4.2666665f;
     if ((float)(frameNm - f4C) < 30.0f) {
         int base = (int)((float)(f4C - frameNm) * k);
         for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
-            float r = (float)(f4C - frameNm) * D_00481640;
+            float r = (float)(f4C - frameNm) * 1.225f;
             Point3 zero(0.0f, 0.0f, 0.0f);
             Point3 d(r * icos(a), r * isin(a), 0.0f);
             Point3 v(pos.x + d.x, pos.y + d.y, pos.z);
@@ -1287,7 +1273,7 @@ void UnholyAura::msg_run()
         }
     }
     if ((float)(frameNm - f4C) < 60.0f)
-        f58 = f58 + D_00481644;
+        f58 = f58 + 2.1333333f;
     Point3 *at = &owner->pos;
     for (int fp = 0; fp >= -0x1D; fp--) {
         float fl = (float)fp;
@@ -1300,7 +1286,7 @@ void UnholyAura::msg_run()
             alpha = 0;
         for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
             Point3 d(fl * icos(a), fl * isin(a), 0.0f);
-            P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, D_00481648, -(fp * 2), 0x19, -(fp * 2), alpha,
+            P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, 3322.0f, -(fp * 2), 0x19, -(fp * 2), alpha,
                          haloTexture6, 0, 2);
         }
     }
@@ -1314,7 +1300,7 @@ void UnholyAura::msg_run()
             alpha = 0;
         Point3 d(icos(a) * -30.0f, isin(a) * -30.0f, 0.0f);
         a += 0x1D1;
-        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, D_0048164C, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
+        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
     } while (a < 0xC000);
     a = -0x4000;
     do {
@@ -1323,7 +1309,7 @@ void UnholyAura::msg_run()
             alpha = 0;
         Point3 d(icos(a) * -15.0f, isin(a) * -15.0f, 0.0f);
         a += 0x438;
-        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, D_00481650, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
+        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
     } while (a < 0xC000);
     if (f58 <= 0.0f && f54 == 1 && this)
         delete this;
@@ -1567,7 +1553,6 @@ IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHe
 
 #ifdef NONMATCHING
 extern char D_00470920[];   // "hit_iceball%d.anm"
-extern const float D_004815C0;
 extern ParticleDef iceBallParticle1;
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
                         int flags);
@@ -1579,7 +1564,7 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
 // a light, the hit sound, and radial damage around it (credited to its owner); it deletes itself at f54.
 void IceBall::msg_run()
 {
-    float speed = D_004815C0;
+    float speed = 9.6f;
     int r = move(f58);
     if (r) {
         addEffect(10, pos);
@@ -1745,7 +1730,7 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
         ((Creature *)owner)->timers[10] = 30;
     }
     ((Creature *)owner)->f0FC = frameNm;
-    f58 = (int)(D_00481628 * ((Creature *)owner)->maxHitPoints);
+    f58 = (int)(0.05f * ((Creature *)owner)->maxHitPoints);
     objectAddToRunList(this);
     this->pos.z += 36.0f;
     f68.x = this->pos.x - 50.0f + (float)(int)(eRand() % 100);
@@ -1912,8 +1897,8 @@ void FallPlatform::msg_run()
         break;
     }
     case 2: {
-        f58 += D_00481570;
-        f5C += f58 * D_00481574;
+        f58 += 8.9999991f;
+        f5C += f58 * 0.016666666f;
         Point3 p;
         p.x = 0.0f;
         p.y = 0.0f;
@@ -1937,7 +1922,7 @@ void FallPlatform::msg_run()
     case 4: {
         f54++;
         if (f54 >= 0) {
-            float t = (float)(60 - f54) * D_00481578;
+            float t = (float)(60 - f54) * 0.016666666f;
             if (t < 0.0f) {
                 t = 0.0f;
                 worldSetDoorHeight(world, f4C, (float)f4E);
@@ -1960,7 +1945,6 @@ void FallPlatform::msg_run()
 }
 #endif
 
-extern const float D_00481608;   // radius of the soul's spiral trail
 void lightUpdatePosition(Light *l);
 
 #ifdef NONMATCHING
@@ -1976,7 +1960,7 @@ void LostSoul::msg_run()
         f58.z += 50.0f;
     }
     Projectile::move(f58);
-    float r = D_00481608;
+    float r = 0.754f;
     Point3 side(f58.y, -f58.x, 0.0f);
     Point3 up(0.0f, 0.0f, 1.0f);
     float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
@@ -2042,10 +2026,10 @@ extern const float D_0048157C, D_00481580;
 void FireTrail::msg_run()
 {
     int left = f58 - frameNm;
-    float fade = (float)left * D_0048157C;
+    float fade = (float)left * 0.03f;
     if (fade > 1.0f)
         fade = 1.0f;
-    float speed = D_00481580;
+    float speed = 2.4f;
     for (int i = 3; i >= 0; i--) {
         float t = (float)(int)eRand() * 0.0000152587890625f;
         float s = 1.0f - t;
@@ -2077,8 +2061,6 @@ extern char D_00485450[];   // the key of the number of potions
 extern char D_00470990[];
 extern char D_00470C30[];
 extern char D_00470C48[];
-extern const float D_004815F8;
-extern const float D_004815FC;
 extern int catagry_1401[] asm("catagry.1401");
 extern int levelFlags;
 void hudGivePlayerGold(int player, Point3 at, int amount);
@@ -2136,7 +2118,7 @@ void Chest::msg_poke(int who)
         for (int i = 0; findTagString(D_004853D0, i); i++) {
             item::description d;
             float value = findTagFloat(D_004853D0, i) * gameItemTreasureRamp();
-            value *= ((float)(int)eRand() * 0.0000152587890625f * D_004815F8 + D_004815FC) * 600.0f;
+            value *= ((float)(int)eRand() * 0.0000152587890625f * 0.1f + 0.95f) * 600.0f;
             if (levelFlags & 0x10000)
                 value += value;
             if (levelFlags & 0x8000)
@@ -2155,11 +2137,6 @@ void Chest::msg_poke(int who)
 #endif
 
 extern const float D_00481610;
-extern const float D_00481614;
-extern const float D_00481618;
-extern const float D_0048161C;
-extern const float D_00481620;
-extern const float D_00481624;
 extern char D_00470C60[];
 extern char D_00470C70[];
 extern ParticleDef rootParticle;
@@ -2185,15 +2162,15 @@ void Root::msg_run()
     heading += 0x1FF;
     float zero = 0.0f;
     float twenty = 20.0f;
-    float k = D_00481610;
+    float k = 108.343f;
     float cx = icos(heading) * k;
     float cy = isin(heading) * k;
-    Point3 dir(cx, cy, D_00481614);
+    Point3 dir(cx, cy, 28.217f);
     f5C = dir;
     Point3 side;
     side.x = f5C.y;
     GameObject *t = fB0;
-    f5C.z = (float)fBC * D_00481618;
+    f5C.z = (float)fBC * 0.937f;
     side.y = -f5C.x;
     side.z = zero;
     float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
@@ -2224,16 +2201,16 @@ void Root::msg_run()
                 at.x = t->pos.x + off.x;
                 at.y = t->pos.y;
                 at.z = t->pos.z + off.z;
-                sp.x += (sp.x - at.x) * D_0048161C;
-                sp.y += (sp.y - at.y) * D_0048161C;
-                sp.z += (sp.z - at.z) * D_0048161C;
+                sp.x += (sp.x - at.x) * 0.239f;
+                sp.y += (sp.y - at.y) * 0.239f;
+                sp.z += (sp.z - at.z) * 0.239f;
                 Point3 r;
-                r.x = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * D_00481620;
-                r.y = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * D_00481620;
-                r.z = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * D_00481620;
+                r.x = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f;
+                r.y = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f;
+                r.z = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f;
                 sp.x += r.x;
                 sp.y += r.y;
-                sp.z = sp.z + r.z + D_00481624;
+                sp.z = sp.z + r.z + 11.269f;
                 Point3 zv;
                 zv.x = 0.0f;
                 zv.y = 0.0f;

@@ -3,10 +3,6 @@
 #include "vec.h"
 
 extern const char D_00477FD0[];
-extern const float D_004828A8;
-extern const float D_004828AC;
-extern const float D_004828B0;
-extern const float D_004828B4;
 
 #ifdef NONMATCHING
 // Drafts (declared under NONMATCHING in skill.h).
@@ -23,12 +19,12 @@ SkillHarmTouch::SkillHarmTouch()
 void SkillHarmTouch::initRamps()
 {
     f18 = 420;
-    f24 = D_004828A8;
-    f28 = D_004828AC;
+    f24 = 11.999881f;
+    f28 = 0.333f;
     f20 = 210;
-    f34 = D_004828B0;
+    f34 = 7.999801f;
     f42 = 5;
-    f4C = D_004828B4;
+    f4C = 5.000006f;
     f3A = 1;
     f44 = 4;
     f50 = 0.0f;

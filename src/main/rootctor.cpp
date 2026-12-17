@@ -4,7 +4,6 @@
 #include "particle.h"
 
 void objectAddToRunList(GameObject *o);
-extern const float D_0048160C;    // the starting (huge) squared distance
 
 #ifdef NONMATCHING
 // First draft, 87/246 aligned and 0x5C bytes smaller than retail (0x384 against 0x3E0): retail keeps &pos, &o->pos and the
@@ -17,7 +16,7 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
 {
     int idx[2];
     int i = 0;
-    float bestAhead = D_0048160C;
+    float bestAhead = 1e+7f;
     float bestBehind = bestAhead;
     Light *l = &light;
     l->castsFloorLight = 0;

@@ -214,27 +214,27 @@ MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, hea
     c29 = 0x32;
     c28 = 0x32;
     flags64 |= 0x820010000LL;
-    turnSpeed = D_00481BDC;
+    turnSpeed = 1.2f;
     radius = 25.0f;
-    f58[0] = D_00481BE0;
-    f58[3] = D_00481BE4;
-    f58[2] = D_00481BE8;
+    f58[0] = (-0.2f);
+    f58[3] = 0.7f;
+    f58[2] = 0.6f;
     speedScale = 1.0f;
     d->weapon = 0xE;
     createdFrame = frameNm;
-    f58[4] = D_00481BEC;
+    f58[4] = 0.3f;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;
     state = 0;
     f100 = 0;
     *(int *)(p + 0x46C) = 0;
-    setParameters(34.0f, D_00481BF0, 2.5f, D_00481BF4, 10.5f, 1);
+    setParameters(34.0f, 1.4f, 2.5f, 4.2f, 10.5f, 1);
     *(int *)(p + 0x450) = 0;
-    setAnimEventFlags(3, D_00481BEC, 1, D_00481BF8, 1, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(4, D_00481BEC, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0xA, D_00481BFC, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(5, D_00481C00, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(3, 0.3f, 1, 0.9f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xA, 0.8f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
     objectAddToSlowRunList(this);
@@ -247,7 +247,6 @@ void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
 void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 extern ParticleDef fxDust;
-extern const float D_00481C5C;               // how fast the dust of a devil flies
 
 // While it waits, its sand grows in strength and a whirl of dust is drawn at its place, a ring of particles per unit of height.
 void DustDevil::msg_run()
@@ -274,9 +273,9 @@ void DustDevil::msg_run()
                 d->y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
                 d->z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             } while (d->x * d->x + d->y * d->y + d->z * d->z > 1.0f);
-            dir.x *= D_00481C5C;
-            dir.y *= D_00481C5C;
-            dir.z *= D_00481C5C;
+            dir.x *= 10.45f;
+            dir.y *= 10.45f;
+            dir.z *= 10.45f;
             P_AddParticle(&fxDust, &start, &dir, 0.0f);
         }
         P_CloseParticleSystem(particles);

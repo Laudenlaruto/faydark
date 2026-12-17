@@ -8,7 +8,6 @@ extern AmbientOffset D_004862C0[];
 extern char D_004862C8[];       // "fx.lmp"
 extern char D_004785B0[];       // "boulder.vif"
 extern char D_004785C0[];       // "boulder.tex"
-extern const float D_00482A80;
 void lightSetAmbientOnly();
 
 class FireFlare : public GameObject {
@@ -25,7 +24,7 @@ void FireFlare::msg_draw()
         AmbientOffset off = D_004862C0[0];
         lightSetAmbientOffset(off.v);
         lightSetAmbientOnly();
-        matMakeTransYawScale(&m, pos, 0, D_00482A80);
+        matMakeTransYawScale(&m, pos, 0, 0.850001f);
         _modelHeader *vif = (_modelHeader *)lumpFindResource(D_004862C8, D_004785B0);
         _texture *tex = (_texture *)lumpFindResource(D_004862C8, D_004785C0);
         modelDraw(vif, tex, 3, pos, &m, 0, -1, 0, 0);

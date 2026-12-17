@@ -686,7 +686,6 @@ extern const char D_00466A60[], D_00466A70[], D_00466A80[], D_00466A90[], D_0046
                                                   // elf_fhi2, elf_fwo2, eru_fem, hem_high, elf_mwo2 (".lmp")
 extern const char D_00466B00[], D_00466B10[], D_00466B20[], D_00466B30[], D_00466B40[], D_00466B50[], D_00466B60[];
                                                   // the idle animations: dhs, dha, l, b, nw, dw, ohw ("_idleb.anm")
-extern const float D_00480598;                    // the blend time of a transition
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 
 #ifdef NONMATCHING
@@ -712,7 +711,7 @@ void inventorySetAnim(int p, AnimationState *anim, int flag)
     case 9: strcpy(lump, D_00466AA0); break;
     default: return;
     }
-    float blend = flag ? 0.0f : D_00480598;
+    float blend = flag ? 0.0f : 0.3f;
     const char *name;
     switch (player[p].animSet) {
     case 1: name = D_00466B00; break;

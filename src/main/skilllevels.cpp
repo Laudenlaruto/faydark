@@ -2,57 +2,30 @@
 // (main/SkillBlessed, main/SkillFireStorm, ...) as they are decompiled.
 #include "skill.h"
 
-extern const float D_00482CF4;
-extern const float D_00482F24;
-extern const float D_00482740;
-extern const float D_00482E44;
-extern const float D_00482F98;
-extern const float D_004827B0;
-extern const float D_00482EEC;
-extern const float D_00482758;
-extern const float D_00482928;
-extern const float D_00482EC8;
-extern const float D_00482FA4;
-extern const float D_00482E08;
 extern const char D_004793E8[];  // "hammerofwrath_rankdesc"
-extern const float D_00483118;
 extern const char D_00479C10[];  // "shieldbash_rankdesc1"
 extern const char D_00479C28[];  // "shieldbash_rankdesc2"
-extern const float D_00482AA4;
 extern const char D_00478730[];  // "bash_rankdesc1"
 extern const char D_00478740[];  // "bash_rankdesc2"
 extern const char D_004788A0[];  // "ancestralcall_rankdesc2"
 extern const char D_004783E0[];  // "multifire_rankdesc"
 extern const char D_00477B00[];  // "diseasebolt_rankdesc2"
 extern const char D_00477B18[];  // "diseasebolt_rankdesc1"
-extern const float D_0048272C;
-extern const float D_00482730;
 extern const char D_00477BC8[];  // "diseasetrail_rankdesc1"
 extern const char D_00477BE0[];  // "diseasetrail_rankdesc2"
-extern const float D_0048274C;
-extern const float D_00482750;
 extern const char D_004788B8[];  // "ancestralcall_rankdesc1"
-extern const float D_00482664;
 extern const char D_00477970[];  // "groundpound_rankdesc1"
 extern const char D_00477958[];  // "groundpound_rankdesc2"
 extern const char D_00478EF8[];  // "healing_rankdesc1"
 extern const char D_00478F10[];  // "healing_rankdesc2"
-extern const float D_00482D50;
 extern const char D_004791B0[];  // "shockoffire_rankdesc"
 extern const char D_00479198[];  // "shockoffire_rankdesc2"
-extern const float D_004825D0;
 extern const char D_00477858[];  // "shock_rankdesc1"
 extern const char D_00477848[];  // "shock_rankdesc2"
-extern const float D_00482E38;
-extern const float D_00482A94;
 extern const char D_004794C0[];  // "coneoffire_rankdesc"
 extern const char D_004786C0[];  // "riposte_rankdesc"
-extern const float D_00482CCC;
-extern const float D_00482D8C;
 extern const char D_00478F90[];  // "coneoffrost_rankdesc"
 extern const char D_00479230[];  // "froststorm_rankdesc"
-extern const float D_004828B8;
-extern const float D_004827E0;
 extern const char D_00477D60[];  // "darkness_rankdesc"
 extern const char D_00477FE0[];  // "harmtouch_rankdesc"
 extern const char D_00479A60[];  // "clericroot_rankdesc"
@@ -256,7 +229,7 @@ void SkillColdArrow::getRankDescription(unsigned short *buf, int level)
 void SkillHarmTouch::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(D_004828B8, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     int c = getRankValue(1, level);
     usprintf(buf, textGetString((char *)D_00477FE0), (float)lo, (float)hi, (float)c, 0, 0, 0, 0, 0);
 }
@@ -266,14 +239,14 @@ void SkillDarkness::getRankDescription(unsigned short *buf, int level)
     int a = getRankValue(0, level);
     int d = getRankValue(3, level);
     int lo, hi;
-    getRange(D_004827E0, 1, level, 0, &lo, &hi);
+    getRange(0.2f, 1, level, 0, &lo, &hi);
     usprintf(buf, textGetString((char *)D_00477D60), (float)lo, (float)hi, (float)a, (float)d, 0, 0, 0, 0);
 }
 
 void SkillConeOfFrost::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(D_00482CCC, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     usprintf(buf, textGetString((char *)D_00478F90), (float)lo, (float)hi, (float)c, (float)b, 0, 0, 0, 0);
@@ -282,7 +255,7 @@ void SkillConeOfFrost::getRankDescription(unsigned short *buf, int level)
 void SkillFrostStorm::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(D_00482D8C, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     usprintf(buf, textGetString((char *)D_00479230), (float)lo, (float)hi, (float)b, (float)c, 0, 0, 0, 0);
@@ -307,9 +280,9 @@ void SkillDiseaseBolt::getRankDescription(unsigned short *buf, int level)
     int a = getRankValue(0, level);
     int b = getRankValue(1, level);
     if (a && b)
-        usprintf(buf, textGetString((char *)D_00477B00), (float)a, (float)scaleRound(a, D_0048272C), (float)b, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString((char *)D_00477B00), (float)a, (float)scaleRound(a, 0.2f), (float)b, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00477B18), (float)a, (float)scaleRound(a, D_00482730), 0, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString((char *)D_00477B18), (float)a, (float)scaleRound(a, 0.2f), 0, 0, 0, 0, 0, 0);
 }
 
 void SkillDiseaseTrail::getRankDescription(unsigned short *buf, int level)
@@ -317,30 +290,30 @@ void SkillDiseaseTrail::getRankDescription(unsigned short *buf, int level)
     int a = getRankValue(0, level);
     int c = getRankValue(1, level);
     if (c == 1)
-        usprintf(buf, textGetString((char *)D_00477BC8), (float)a, (float)scaleRound(a, D_0048274C), (float)c, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString((char *)D_00477BC8), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
     else
-        usprintf(buf, textGetString((char *)D_00477BE0), (float)a, (float)scaleRound(a, D_00482750), (float)c, 0, 0, 0, 0, 0);
+        usprintf(buf, textGetString((char *)D_00477BE0), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillConeOfFire::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
     int c = getRankValue(1, level);
-    usprintf(buf, textGetString((char *)D_004794C0), (float)a, (float)scaleRound(a, D_00482E38), (float)c, 0, 0, 0, 0, 0);
+    usprintf(buf, textGetString((char *)D_004794C0), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillRiposte::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
     int c = getRankValue(1, level);
-    usprintf(buf, textGetString((char *)D_004786C0), (float)a, (float)scaleRound(a, D_00482A94), (float)c, 0, 0, 0, 0, 0);
+    usprintf(buf, textGetString((char *)D_004786C0), (float)a, (float)scaleRound(a, 0.2f), (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillShock::getRankDescription(unsigned short *buf, int level)
 {
     int n = getRankValue(1, level) + 1;
     int lo, hi;
-    getRange(D_004825D0, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     if (n >= 2)
         usprintf(buf, textGetString((char *)D_00477848), (float)lo, (float)hi, (float)n, 0, 0, 0, 0, 0);
     else
@@ -350,8 +323,8 @@ void SkillShock::getRankDescription(unsigned short *buf, int level)
 void SkillShockOfFire::getRankDescription(unsigned short *buf, int level)
 {
     int a[4];
-    getRange(D_00482D50, 0, level, 0, &a[0], &a[1]);
-    getRange(D_00482D50, 1, level, 0, &a[2], &a[3]);
+    getRange(0.2f, 0, level, 0, &a[0], &a[1]);
+    getRange(0.2f, 1, level, 0, &a[2], &a[3]);
     int n = getRankValue(2, level);
     if (n)
         usprintf(buf, textGetString((char *)D_00479198), (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)n,
@@ -375,7 +348,7 @@ void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
     int c = getRankValue(2, level);
     int d = getRankValue(3, level);
     int lo, hi;
-    getRange(D_00482664, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     if (c)
         usprintf(buf, textGetString((char *)D_00477958), (float)lo, (float)hi, (float)b, (float)c, (float)d, 0, 0, 0);
     else
@@ -385,7 +358,7 @@ void SkillGroundPound::getRankDescription(unsigned short *buf, int level)
 void SkillBash::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(D_00482AA4, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     int d = getRankValue(3, level);
@@ -398,7 +371,7 @@ void SkillBash::getRankDescription(unsigned short *buf, int level)
 void SkillShieldBash::getRankDescription(unsigned short *buf, int level)
 {
     int lo, hi;
-    getRange(D_00483118, 0, level, 0, &lo, &hi);
+    getRange(0.2f, 0, level, 0, &lo, &hi);
     int b = getRankValue(1, level);
     int c = getRankValue(2, level);
     int d = getRankValue(3, level);
@@ -446,7 +419,7 @@ void SkillHammerOfWrath::getRankDescription(unsigned short *buf, int level)
 float SkillLifeTap::getChance(int level)
 {
     int rank = getRank(level, 1);
-    return getRankValue(0, rank) * D_00482FA4;
+    return getRankValue(0, rank) * 0.01f;
 }
 
 int SkillLifeTap::getAmount(int level)
@@ -459,22 +432,22 @@ int SkillRegeneration::getRegenAmount(int level) { return getRankValue(0, level)
 
 float SkillSummonSkeleton::getEnergyCost(int level) { return (level - 1) * 5.0f + 81.0f; }
 float SkillHammerOfWrath::getEnergyCost(int level) { return (level - 1) * 4.0f + 48.0f; }
-float SkillUndeadShield::getEnergyCost(int level) { return (level - 1) * D_00482CF4 + 41.0f; }
+float SkillUndeadShield::getEnergyCost(int level) { return (level - 1) * 4.000025f + 41.0f; }
 float SkillColdWeapons::getEnergyCost(int level) { return (level - 1) * 9.0f + 137.0f; }
-float SkillDismissUndead::getEnergyCost(int level) { return (level - 1) * D_00482F24 + 107.0f; }
+float SkillDismissUndead::getEnergyCost(int level) { return (level - 1) * 5.000007f + 107.0f; }
 float SkillPoisonRain::getEnergyCost(int level) { return (level - 1) * 12.0f + 222.0f; }
-float SkillDiseaseBolt::getEnergyCost(int level) { return (level - 1) * D_00482740 + 9.0f; }
-float SkillConeOfFire::getEnergyCost(int level) { return (level - 1) * D_00482E44 + 42.0f; }
+float SkillDiseaseBolt::getEnergyCost(int level) { return (level - 1) * 2.000013f + 9.0f; }
+float SkillConeOfFire::getEnergyCost(int level) { return (level - 1) * 2.000002f + 42.0f; }
 float SkillLightningWeapons::getEnergyCost(int level) { return (level - 1) * 9.0f + 102.0f; }
-float SkillShockOfFrost::getEnergyCost(int level) { return (level - 1) * D_00482F98 + 7.0f; }
-float SkillDiseaseShield::getEnergyCost(int level) { return (level - 1) * D_004827B0 + 43.0f; }
+float SkillShockOfFrost::getEnergyCost(int level) { return (level - 1) * 3.000033f + 7.0f; }
+float SkillDiseaseShield::getEnergyCost(int level) { return (level - 1) * 4.000017f + 43.0f; }
 float SkillHolyStrike::getEnergyCost(int level) { return (level - 1) * 3.0f + 7.0f; }
 float SkillRepulseUndead::getEnergyCost(int level) { return (level - 1) * 4.0f + 59.0f; }
-float SkillBlindingLight::getEnergyCost(int level) { return (level - 1) * D_00482EEC + 45.0f; }
-float SkillDiseaseTrail::getEnergyCost(int level) { return (level - 1) * D_00482758 + 28.0f; }
+float SkillBlindingLight::getEnergyCost(int level) { return (level - 1) * 2.999998f + 45.0f; }
+float SkillDiseaseTrail::getEnergyCost(int level) { return (level - 1) * 2.999997f + 28.0f; }
 float SkillFireFlares::getEnergyCost(int level) { return (level - 1) * 6.0f + 122.0f; }
-float SkillFireStorm::getEnergyCost(int level) { return (level - 1) * D_00482928 + 120.0f; }
-float SkillWizardBeam::getEnergyCost(int level) { return (level - 1) * D_00482EC8 + 22.0f; }
+float SkillFireStorm::getEnergyCost(int level) { return (level - 1) * 6.000005f + 120.0f; }
+float SkillWizardBeam::getEnergyCost(int level) { return (level - 1) * 2.000008f + 22.0f; }
 float SkillFireWeapons::getEnergyCost(int level) { return (level - 1) * 10.0f + 195.0f; }
 
 int SkillShockOfFire::getLevelRequirement(int level) { return 15; }
@@ -662,19 +635,15 @@ SkillGroundPound::SkillGroundPound() : Skill(30)
 // 16/28 aligned, same size: the stores are retail's; the float registers come out rotated (retail loads a, b into
 // $f2, $f3 and 0.25 into $f4; ours a, b into $f3, $f4 and 0.25 into $f2) and the li's of 1 and 10 swap registers.
 // Tried: `short one = 1, ten = 10` locals as the upstream C has (14/28).
-extern const float D_004826B4;
-extern const float D_004826B8;
-extern const float D_004826BC;
-extern const float D_004826C0;
 
 // Ground pound's per-rank tables.
 void SkillGroundPound::initRamps()
 {
-    float a = D_004826B4;
-    float b = D_004826B8;
-    float c = D_004826BC;
+    float a = 9.999862f;
+    float b = 0.999981f;
+    float c = 2.999982f;
     float d = 0.25f;
-    float e = D_004826C0;
+    float e = 2.999965f;
     f18 = 0x46;
     f34 = e;
     f24 = a;
@@ -692,21 +661,15 @@ void SkillGroundPound::initRamps()
     f1C = 10;
 }
 
-extern const float D_00482734;
-extern const float D_00482738;
-extern const float D_0048273C;
 
-extern const float D_0048281C;
-extern const float D_00482820;
-extern const float D_00482824;
 
 // Convert undead's per-rank tables.
 void SkillConvertUndead::initRamps()
 {
-    float g1 = D_0048281C;
-    float g2 = D_00482820;
+    float g1 = 0.200001f;
+    float g2 = 1.000996f;
     float c = 2.0f;
-    float g3 = D_00482824;
+    float g3 = 4.999841f;
     f24 = g1;
     f34 = g3;
     f1A = 0xF;
@@ -727,9 +690,9 @@ void SkillConvertUndead::initRamps()
 void SkillDiseaseBolt::initRamps()
 {
     float d = 4.0f;
-    float a = D_00482734;
-    float b = D_00482738;
-    float c = D_0048273C;
+    float a = 0.333f;
+    float b = 2.000004f;
+    float c = 0.1f;
     f18 = 0x17;
     f50 = c;
     f24 = d;

@@ -266,7 +266,6 @@ extern int hideAbilityAdjustMouse[2];
 // shopRunMouseLogic is in isolated.cpp.
 
 extern const char D_00484928[];         // "spear"
-extern const float D_004805A0;          // what a sale pays of an item's value
 extern "C" char *strstr(const char *a, const char *b);
 void playerLogInventory(int p);
 void inventoryGridDropItem(int p, int index, char page, int a, int b, int c, int d);
@@ -304,7 +303,7 @@ void shopMsgCallback(unsigned char *p, int len)
         float value = (float)item::getValue(item);
         if (item->entry->armorKind == 8 || strstr(item->entry->name, D_00484928))
             value *= 20.0f;
-        int pay = (int)(value / (float)item->quantity * D_004805A0);
+        int pay = (int)(value / (float)item->quantity * 0.2f);
         g->gold += pay > 0 ? pay : 1;
         inventoryGridDropItem(who, index, page, a, b, c, d);
         break;
@@ -597,7 +596,6 @@ void shopFrame(void)
 }
 
 extern "C" float expf(float x);
-extern const float D_004805F4;          // the glow's falloff
 void textureDrawColorSpecialHalo(_texture *tex, int x, int y, int z, unsigned int color, int a, int b, int c, int w, int h);
 
 // Draws the halo of a picked up item over its bitmap: a 10 by 10 field of halo sprites around (x, y), the alpha of each falling
@@ -607,7 +605,7 @@ void shopDrawItemBitmapGlow(_texture *tex, int x, int y)
     for (int dy = -5; dy < 5; dy++) {
         for (int dx = -5; dx < 5; dx++) {
             int d = (int)sqrtf((float)(dy * dy + dx * dx));
-            int alpha = (int)(expf((float)(-d * d) * D_004805F4) * 13.723);
+            int alpha = (int)(expf((float)(-d * d) * 0.064f) * 13.723);
             if (alpha > 255)
                 alpha = 255;
             if (alpha < 0)
@@ -1369,8 +1367,6 @@ void shopDrawItemBitmap(int column, screenStruct *s, float y, item::description 
 extern const char D_00467918[];         // "mousecursor.tex"
 extern const char D_00467928[];         // "mousecursor2.tex"
 extern const char D_00467940[];         // "inventoryunderbar.tex"
-extern const float D_004805CC;          // how much the fade under the grid grows per line
-extern const float D_004805D0;          // the lowest line of the grid that is drawn
 extern int localRandState;
 void textureDrawFloat(_texture *t, float x, float y, int z, unsigned int color, float sx, float sy);
 void runStats(int column, int page);
@@ -1437,7 +1433,7 @@ void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
         int hoverRow = cy < 0 ? -1 : cy / 34;
         float fade = 0.0f;
         for (int y = 0x19D; y != 0x1DE; y++) {
-            fade += D_004805CC;
+            fade += 1.9692307f;
             if (fade > 128.0f)
                 fade = 128.0f;
             if (fade < 0.0f)
@@ -1453,7 +1449,7 @@ void shopInventoryGridDraw(int p, int inv, int column, screenStruct *s)
                 char *grid = (char *)(inv == 0 ? shopGrid : invGrid);
                 item::description *d = (item::description *)(grid + s->f50 * 0xBDD8 + column * 0x23988 + row * 72 + c * 0x1518);
                 float y = (float)(-(rcursor->height / 2) - visible + buySellVertSpacing * row + 0x8C) - (float)s->f28;
-                if (y < D_004805D0 && y > -50.0f) {
+                if (y < 475.0f && y > -50.0f) {
                     if (hoverRow == row && hoverCol == c)
                         shopDrawInfoBox(p, s, d, inv, 0x46, 0x80, (int)s->f44, (int)(s->f48 + 32.0f));
                     shopDrawItemBitmap(column, s, y, d, c, row, inv == 0);

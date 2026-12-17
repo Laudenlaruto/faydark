@@ -36,7 +36,6 @@ void SpellSecondaryUndeadShield::handleShieldHit(Player *p, Creature *victim, in
 }
 
 extern ParticleDef undeadshieldParticle1;
-extern const float D_00482CE4;
 struct Matrix34;
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void P_SetParticleSystemMatrix(int id, Matrix34 *m);
@@ -83,9 +82,9 @@ void SpellSecondaryUndeadShield::run(Point3 p, short heading)
                 spot.z = spot.z + off.z;
                 Point3 d = randomInSphere();
                 Point3 v;
-                v.x = d.x * D_00482CE4;
-                v.y = d.y * D_00482CE4;
-                v.z = d.z * D_00482CE4;
+                v.x = d.x * 25.00036f;
+                v.y = d.y * 25.00036f;
+                v.z = d.z * 25.00036f;
                 vel = v;
                 P_AddParticle(&undeadshieldParticle1, &spot, &vel, 0.0f);
             }
@@ -112,8 +111,6 @@ public:
     virtual int getRankValue(int index, int rank);
 };
 
-extern const float D_00482CD4;
-extern const float D_00482CD8;
 
 // 204/399 aligned, 0x5d4 vs 0x644 bytes: retail copies the parameter once (into a register-addressed local) where ours
 // copies it twice, and has the same extra Point3 temporaries in the particle loop as SpellSecondaryUndeadShield::run.
@@ -125,7 +122,7 @@ void SpellUndeadShield::run(Point3 p, short heading)
         float s = isin(frameNm * 3000);
         *(Point3 *)&l->x = caster->pos;
         lightUpdatePosition(l);
-        float v = s * 12.0f + D_00482CD4;
+        float v = s * 12.0f + 120.00024f;
         int g = (int)v;
         l->radius = v;
         l->worldRadius = v;
@@ -158,9 +155,9 @@ void SpellUndeadShield::run(Point3 p, short heading)
                 spot.z = spot.z + off.z;
                 Point3 d = randomInSphere();
                 Point3 w;
-                w.x = d.x * D_00482CD8;
-                w.y = d.y * D_00482CD8;
-                w.z = d.z * D_00482CD8;
+                w.x = d.x * 25.00036f;
+                w.y = d.y * 25.00036f;
+                w.z = d.z * 25.00036f;
                 vel = w;
                 P_AddParticle(&undeadshieldParticle1, &spot, &vel, 0.0f);
             }
@@ -196,8 +193,6 @@ void SpellUndeadShield::run(Point3 p, short heading)
 
 // 97/98 aligned, same size: the same two swapped registers of the inlined item::description constructor as
 // SpellSecondaryUndeadShield::handleShieldHit above.
-extern const float D_00482CDC;
-extern const float D_00482CE0;
 
 // The shield hits back like the secondary spell does, with a damage range scaled by the skill's rank value; a shield with
 // rank 0 does nothing.
@@ -209,11 +204,11 @@ void SpellUndeadShield::handleShieldHit(Player *p, Creature *victim, int scale)
         p->glow.g2 = p->glow.g = 160;
         p->glow.b2 = p->glow.b = 80;
         p->glow.pad = p->glow.a = 40;
-        int base = (int)(scale * (skill->getRankValue(0, *(char *)this) * D_00482CDC));
+        int base = (int)(scale * (skill->getRankValue(0, *(char *)this) * 0.01f));
         item::description weapon;
         float damage = base;
         float roll = (int)eRand() * (1.0f / 65536.0f);
-        gameAttackResolver(victim, p, damage, damage + damage * roll * D_00482CE0, 100000, 0, 0, 0x40, &weapon, false);
+        gameAttackResolver(victim, p, damage, damage + damage * roll * 0.2f, 100000, 0, 0, 0x40, &weapon, false);
     }
 }
 #endif

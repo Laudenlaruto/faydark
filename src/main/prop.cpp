@@ -317,7 +317,6 @@ extern ParticleDef waveMainParticle;
 extern ParticleDef waveMainAlternate;
 extern ParticleDef waveRandomFoam;
 extern float D_0047FE38, D_0047FE3C, D_0047FE40;    // random spread, offset and length of the wave's direction
-extern float D_0047FE44;                            // spread of the crest particles
 extern float D_0047FE48, D_0047FE4C, D_0047FE50;    // crest lift, its vertical spread, the ripple strength
 
 int gameLineGet(char *name);
@@ -325,7 +324,6 @@ GameLine *gameLineGetPtr(int index);
 extern char D_00483E28[];               // "wave"
 extern unsigned char range[];           // per wavelet: how far it travels before it meets land, in steps of 24
 extern int splashInfoBits[];            // one bit per wavelet type: set for the big splash
-extern float D_0047FDF0;
 
 #ifdef NONMATCHING
 // 117/369 aligned, 156 bytes smaller than retail (0x53c against 0x5d8): first draft of the logic, the vector helpers
@@ -411,7 +409,7 @@ WaveMaker::WaveMaker(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
             } while (t <= pt->length);
         }
     }
-    f75C = (int)((float)total * D_0047FDF0);
+    f75C = (int)((float)total * 0.1f);
     f756 = 0x4A8;
     f758 = 0;
 }
@@ -431,10 +429,10 @@ void WaveMaker::doWavelet(Point3 *at, Matrix33 *m, int phase)
     Point3 loc;
     Point3 fwd;
     loc.x = 0.0f;
-    loc.y = ((OBJ_RAND01() * D_0047FE38) + D_0047FE3C) * -15.0f;
+    loc.y = ((OBJ_RAND01() * 0.372997f) + 0.8135015f) * -15.0f;
     loc.z = 0.0f;
     fwd.x = 0.0f;
-    fwd.y = D_0047FE40;
+    fwd.y = (-1.7572854f);
     fwd.z = 0.0f;
     matTransform(&dir, m, &fwd);
     matRot(m, 0, f754);
@@ -481,11 +479,11 @@ void WaveMaker::doWavelet(Point3 *at, Matrix33 *m, int phase)
             Point3 up, w;
             up.x = vel.z;
             up.y = vel.z;
-            up.z = (float)-f756 * 15.0f * D_0047FE48;
+            up.z = (float)-f756 * 15.0f * 0.0005f;
             matTransform(&w, m, &up);
-            w.x = w.x + dir.x + (OBJ_RAND01() - 0.5f) * D_0047FE44;
-            w.y = w.y + dir.y + (OBJ_RAND01() - 0.5f) * D_0047FE44;
-            w.z = w.z + dir.z + (OBJ_RAND01() - 0.5f) * D_0047FE44 * D_0047FE4C;
+            w.x = w.x + dir.x + (OBJ_RAND01() - 0.5f) * 34.399506f;
+            w.y = w.y + dir.y + (OBJ_RAND01() - 0.5f) * 34.399506f;
+            w.z = w.z + dir.z + (OBJ_RAND01() - 0.5f) * 34.399506f * 0.333f;
             if (w.z < -2.0f)
                 w.z = -2.0f;
             seed = seed * 0x19660D + 0x3C6EF35F;
@@ -507,7 +505,7 @@ void WaveMaker::doWavelet(Point3 *at, Matrix33 *m, int phase)
         pos.x = at->x - dir.x;
         pos.y = at->y - dir.y;
         pos.z = at->z - dir.z;
-        worldPerturbWater(world, *at, D_0047FE50, 24.0f);
+        worldPerturbWater(world, *at, 435.0f, 24.0f);
     }
 }
 #endif
@@ -661,8 +659,6 @@ extern char D_00462098[];       // the launch sound of kind 2
 extern char D_004620B0[];       // ... of kind 1
 extern char D_004620C8[];       // ... of kind 5
 extern char D_004620E0[];       // ... of kind 6
-extern const float D_0047FCFC;  // the light's intensity
-extern const float D_0047FD00;  // life of the trail of a plain missile
 
 // MissileWeapon::MissileWeapon: draft in missileweaponctor.cpp (it has Projectile's constructor inlined; 303/330 there).
 
@@ -671,9 +667,6 @@ extern const float D_0047FD00;  // life of the trail of a plain missile
 void soundPan2D(int voice, Point3 *at, float pan);
 
 extern const char D_00462078[];     // "foly_wtrsplash_sml%d.anm"
-extern const float D_0047FCF0;      // 1 / 60
-extern const float D_0047FCF4;      // 0.1
-extern const float D_0047FCF8;      // 0.2
 
 #ifdef NONMATCHING
 // Draft, 160/268 aligned, 0x3C bytes short, same frame: the shape (grid update, water test, back-off loop, splash, box
@@ -685,16 +678,16 @@ extern const float D_0047FCF8;      // 0.2
 int Projectile::move(Point3 delta)
 {
     int result = 0;
-    delta.x *= D_0047FCF0;
-    delta.y *= D_0047FCF0;
-    delta.z *= D_0047FCF0;
+    delta.x *= 0.016666666f;
+    delta.y *= 0.016666666f;
+    delta.z *= 0.016666666f;
     pos.x += delta.x;
     pos.y += delta.y;
     pos.z += delta.z;
     objectUpdateInGrid(this);
     int below = pos.z < worldFindHeight(world, pos, radius);
     if (below) {
-        float step = D_0047FCF4;
+        float step = 0.1f;
         float t = step;
         Point3 back;
         result = 1;
@@ -718,7 +711,7 @@ int Projectile::move(Point3 delta)
                 seed = seed * 0x19660D + 0x3C6EF35F;
                 char name[0x50];
                 sprintf(name, D_00462078, 1);
-                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, D_0047FCF8);
+                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, name), this, 0.2f);
                 worldPerturbWater(world, pos, 700.0f, 24.0f);
             }
         }
@@ -788,14 +781,6 @@ void AnimatedMissile::msg_run()
         delete this;
 }
 
-extern const float D_0047FD38;     // 1 / 60
-extern const float D_0047FD3C;      // 0.001
-extern const float D_0047FD40;      // 27 (gravity)
-extern const float D_0047FD44;      // 1 / 60
-extern const float D_0047FD48;      // 0.98
-extern const float D_0047FD4C;      // -0.1
-extern const float D_0047FD50;      // 0.4
-extern const float D_0047FD54;      // 0.1
 
 #ifdef NONMATCHING
 // Draft, 159/195 aligned, 8 bytes short (retail keeps 0.001 in $f22 and 0 in $f21 across the whole body; ours has them
@@ -927,7 +912,6 @@ int playerMaybeGetItem(int who, item::description *d)
     return 0;
 }
 
-extern const float D_0047FD34;     // a distance larger than any in the level
 
 #ifdef NONMATCHING
 // 93/137 aligned, same size: the logic, the stack layout of the temporaries and the calls are retail's. Retail keeps
@@ -986,8 +970,6 @@ struct SparkColor {
 extern AmbientOffset D_00483B78[];      // the ambient offset of a missile
 extern SparkColor D_00462180[];         // the color of its sparkles
 extern float D_0047FD28;        // sparkle trail: step of the first point
-extern float D_0047FD2C;        // the spacing of the sparkles
-extern float D_0047FD30;
 
 #ifdef NONMATCHING
 // 304/307 aligned, same size: three instructions differ in the set-up of the sparkle loop: retail takes the address of
@@ -1056,11 +1038,11 @@ void MissileWeapon::msg_draw()
                 color.a = 0;
             int i;
             Point3 at;
-            at.x = pos.x + f1AC.x * D_0047FD28;
-            at.y = pos.y + f1AC.y * D_0047FD28;
-            at.z = pos.z + f1AC.z * D_0047FD28;
+            at.x = pos.x + f1AC.x * 0.08f;
+            at.y = pos.y + f1AC.y * 0.08f;
+            at.z = pos.z + f1AC.z * 0.08f;
             for (i = 0; i < 10; i++) {
-                float t = D_0047FD30 - i * D_0047FD2C;
+                float t = 0.08f - i * 0.01f;
                 at.x = pos.x + f1AC.x * t;
                 at.y = pos.y + f1AC.y * t;
                 at.z = pos.z + f1AC.z * t;
@@ -1361,7 +1343,6 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
 
 extern ParticleDef trailParticleFire2;
 extern ParticleDef trailParticleSmoke;
-extern const float D_0047FD58;      // upward bias of the sparks' speed
 
 // A random point inside the unit sphere, by rejection, from the object's own generator.
 #define OBJ_RAND_IN_SPHERE(v) \
@@ -1389,8 +1370,8 @@ void ParticleMorphEffect::msg_run()
         return;
     }
     int t = frameNm - f50;
-    if ((float)t < D_0047FE54) {
-        float s = (float)t * D_0047FE58;
+    if ((float)t < 99.999993f) {
+        float s = (float)t * 0.020000002f;
         if (s > 1.0f)
             s = 1.0f;
         float c = s * 220.0f;
@@ -1403,7 +1384,7 @@ void ParticleMorphEffect::msg_run()
         a->glow.g2 = (short)c;
         a->glow.a = (short)c;
         a->glow.pad = (short)c;
-        float spread = D_0047FE5C;
+        float spread = 0.268997f;
         int nFrom = modelGetNmShadowPoints(f54->getModel());
         int nTo = modelGetNmShadowPoints(f58->getModel());
         for (int i = 19; i >= 0; i--) {
@@ -1425,7 +1406,7 @@ void ParticleMorphEffect::msg_run()
             P_AddParticle(&morpheffectParticle1, &p, &vel, 0.0f);
         }
         t = frameNm - f50;
-        if ((float)t < D_0047FE60 && D_0047FE64 < (float)t) {
+        if ((float)t < 99.999993f && 49.999997f < (float)t) {
             objectUpdateInGrid(f58);
             f58->processing &= ~8;
             int n1 = modelGetNmShadowPoints(f54->getModel());
@@ -1468,8 +1449,8 @@ void ParticleMorphEffect::msg_run()
             t = frameNm - f50;
         }
     }
-    if (D_0047FE68 < (float)t) {
-        float s = 1.0f - ((float)t - D_0047FE68) * D_0047FE6C;
+    if (99.999993f < (float)t) {
+        float s = 1.0f - ((float)t - 99.999993f) * 0.020000002f;
         if (s < 0.0f)
             s = 0.0f;
         float c = s * 220.0f;
@@ -1574,7 +1555,6 @@ Gold::Gold(Point3 at, char **tags) : GameObject(at, 0, tags)
 #ifdef NONMATCHING
 extern ResourceMap goldModel;
 extern ResourceMap goldTex;
-extern const float D_0047FD98;      // 1 / 30
 
 // Draft, 100/290 aligned, 0x88 bytes short: logic as retail, but retail keeps the addresses of the per-sparkle
 // temporaries (r, off, p, up) in registers and spills them across the P_FaceSprite call (sq/lq), as in the Gold
@@ -1628,7 +1608,7 @@ void Gold::msg_draw()
         }
         if (phase < 0)
             phase = -phase;
-        P_FaceSprite(f84[i], 12.0f, (float)(int)((1.0f - (float)phase * D_0047FD98) * 2000.0f), 0xFF, 0xC8, 0x32,
+        P_FaceSprite(f84[i], 12.0f, (float)(int)((1.0f - (float)phase * 0.033333332f) * 2000.0f), 0xFF, 0xC8, 0x32,
                      alpha * 2, haloTexture1, (short)((frameNm << 12) + (i << 15)), 2);
     }
 }
@@ -1912,7 +1892,6 @@ ItemProp::ItemProp(Point3 at, item::description *d, Matrix34 *mat)
 #endif
 
 #include "body.h"
-extern const float D_0047FD9C;      // 10000.0f
 void matToQuaternion(Quat *q, Matrix34 *m);
 int lilog2(long v);
 
@@ -1945,7 +1924,7 @@ int Prop::msg_save(char *buf)
     buf += 1;
     *buf = (int)(q.z * 127.0f);
     buf += 1;
-    *(short *)buf = (int)(q.w * D_0047FD9C);
+    *(short *)buf = (int)(q.w * 1e+4f);
     buf += 2;
     *(short *)buf = (int)f110.m[9];
     buf += 2;
@@ -1956,8 +1935,6 @@ int Prop::msg_save(char *buf)
     return buf - start;
 }
 
-extern const float D_0047FDA0;      // 1 / 127
-extern const float D_0047FDA4;      // 1 / 10000
 void quatToMat(Matrix34 *m, Quat *q);
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
@@ -2038,8 +2015,6 @@ int ItemProp::msg_load(char *buf)
 }
 
 extern HaloEntry itemHalo asm("halos.1292");
-extern const float D_0047FDA8;      // 1 / 15
-extern const float D_0047FDAC;      // 6000
 
 // Draws the item model; while it was just poked, or has a proxy glow, it pulses a halo, and a legendary-looking item
 // (flag 0x10000000) shows a flashing sprite for the first 30 frames of every 256.
@@ -2056,9 +2031,9 @@ void ItemProp::msg_draw()
     if (contents.flags & 0x10000000) {
         int t = (unsigned char)frameNm;
         if (t < 30) {
-            float s = (15 - __builtin_abs(t - 15)) * D_0047FDA8;
+            float s = (15 - __builtin_abs(t - 15)) * 0.06666667f;
             s = s * s;
-            P_FaceSprite(pos, 10.0f, s * D_0047FDAC, 128, 128, 128, (int)(s * 64.0f), haloTexture1,
+            P_FaceSprite(pos, 10.0f, s * 6e+3f, 128, 128, 128, (int)(s * 64.0f), haloTexture1,
                          (short)(frameNm << 10), 3);
         }
     }
@@ -2168,8 +2143,6 @@ int PushPhysicsProp::msg_save(char *buf)
     return buf - start;
 }
 
-extern const float D_0047FDB0;      // 1.2
-extern const float D_0047FDB4;      // 1.2 (the constructor's own copy)
 
 // A pushable block of the level: `strength` (f100) sizes it (twice that high, 1.2 times that wide); the model and its
 // two animations come from the lump `lump`. The body's centre (at 0x60) is the position lifted by that height.
@@ -2185,7 +2158,7 @@ PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, ch
     f108 = (int)lumpFindResource((char *)f10C, (char *)f114);
     flags |= 0x10;
     height = f100 + f100;
-    radius = f100 * D_0047FDB4;
+    radius = f100 * 1.2f;
     f4C = 0;
     bodyInit(body, 1.0f, 1.0f, height, height, height);
     pos.z += f100;
@@ -2214,7 +2187,7 @@ int PushPhysicsProp::msg_load(char *buf)
     f104 = (int)lumpFindResource((char *)f10C, (char *)f110);
     f108 = (int)lumpFindResource((char *)f10C, (char *)f114);
     height = f100 + f100;
-    radius = f100 * D_0047FDB0;
+    radius = f100 * 1.2f;
     bodyInit((_body *)&f50, 1.0f, 1.0f, height, height, height);
     buf += 4;
     b[24] = ((float *)buf)[-1];
@@ -2246,9 +2219,6 @@ int PushPhysicsProp::msg_load(char *buf)
     return buf - start;
 }
 
-extern const float D_0047FDB8;      // 0.01
-extern const float D_0047FDBC;      // -10000
-extern const float D_0047FDC0;      // 10000
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 
 #ifdef NONMATCHING
@@ -2269,17 +2239,17 @@ void PushPhysicsProp::msg_collision(GameObject *other)
         dir.y = fy * inv;
         dir.z = 0;
         if (b[31] * dir.x + b[32] * dir.y < 1.0f) {
-            b[31] = b[31] + fx * D_0047FDB8;
-            b[32] = b[32] + fy * D_0047FDB8;
+            b[31] = b[31] + fx * 0.01f;
+            b[32] = b[32] + fy * 0.01f;
         }
         Point3 lo;
         Point3 hi;
         lo.x = pos.x - radius;
         lo.y = pos.y - radius;
-        lo.z = D_0047FDBC;
+        lo.z = (-1e+4f);
         hi.x = pos.x + radius;
         hi.y = pos.y + radius;
-        hi.z = D_0047FDC0;
+        hi.z = 1e+4f;
         GameObject *list[16];
         objectFindInBox(lo, hi, list, 16);
         for (GameObject **p = list; *p;) {
@@ -2320,9 +2290,9 @@ void PhProp::initStuff(int c)
     float z1 = maxZ * scale;
     bodyInit(b, 1.0f, 1.0f, x1 - x0, y1 - y0, z1 - z0);
     body.pos = pos;
-    body.vel.x = fFC.x * D_0047FD5C;
-    body.vel.y = fFC.y * D_0047FD5C;
-    body.vel.z = f30 * D_0047FD5C;
+    body.vel.x = fFC.x * 0.016666666f;
+    body.vel.y = fFC.y * 0.016666666f;
+    body.vel.z = f30 * 0.016666666f;
     float k = 2.0f;
     if (c & 0x10)
         k = 10.0f;
@@ -2499,8 +2469,6 @@ void ItemProp::msg_poke(int who)
     }
 }
 
-extern const float D_0047FE70;      // 65536 / 360
-extern const float D_0047FE74;      // 65536 / 360
 float distanceToPlane2(Point3 *origin, Point2 *normal, Point3 *p);
 
 #ifdef NONMATCHING
@@ -2531,12 +2499,12 @@ void objectGetSortedCreatureList(Point3 pos, short heading, float radius, float 
     fwd.x = icos(heading);
     fwd.y = isin(heading);
     if (arc != -1.0f) {
-        float half = arc * 0.5f * D_0047FE70;
+        float half = arc * 0.5f * 182.04444f;
         int turn = (int)(half >= 0.0f ? half + 0.5f : half - 0.5f);
         short a = heading + turn - 0x4000;
         left.x = icos(a);
         left.y = isin(a);
-        half = arc * 0.5f * D_0047FE74;
+        half = arc * 0.5f * 182.04444f;
         turn = (int)(half >= 0.0f ? half + 0.5f : half - 0.5f);
         a = heading - turn + 0x4000;
         right.x = icos(a);

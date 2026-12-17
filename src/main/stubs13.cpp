@@ -127,12 +127,11 @@ struct Quad16 {
 };
 
 void quatToMat(Matrix33 *m, Quat *q);
-extern const float D_0048227C;
 
 void Vehicle::stopGuessForce()
 {
     char *o = (char *)this;
-    getNewRotAndPos((Point3 *)(o + 0x7E0), (Point3 *)(o + 0x7EC), D_0048227C, 0, 1);
+    getNewRotAndPos((Point3 *)(o + 0x7E0), (Point3 *)(o + 0x7EC), 0.016666666f, 0, 1);
     *(Point3 *)(o + 0x284) = *(Point3 *)(o + 0x10);
     *(Matrix33 *)(o + 0x480) = *(Matrix33 *)(o + 0x45C);
     *(Point3 *)(o + 0x4A4) = *(Point3 *)(o + 0x260);
@@ -159,13 +158,12 @@ void Vehicle::changeOrientation(Point3 p)
 }
 
 extern _worldHeader *world;
-extern float D_00482284;
 float worldTestForbidden(_worldHeader *w, Point3 at, float radius);
 
 float Vehicle::rayHit(Point3 *pos, Point3 *unused, float scale, Point3 *out)
 {
     float h = worldTestForbidden(world, *pos, 16.0f);
-    float r = D_00482284;
+    float r = (-9999.0f);
     if (h != 1.0f) {
         h = worldFindHeight(world, *pos, 16.0f);
         h = pos->z - h;
@@ -183,7 +181,7 @@ int Vehicle::getClosestSeat(Point3 *p)
 {
     // NONMATCHING (54/56 aligned): retail loads D_00482270 before the loop test and fills the branch delay slot with `best = -1`.
     int i = 1;
-    float bestDist = D_00482270;
+    float bestDist = 1e+5f;
     int best = -1;
     for (; i < maxPassengers; i++) {
         if (passengerIds[i] == -1) {
@@ -222,7 +220,6 @@ void Vehicle::startGuessForce()
 }
 #endif
 
-extern float D_00482280;
 
 float Vehicle::getEngineTorque()
 {
@@ -235,7 +232,7 @@ float Vehicle::getEngineTorque()
     t = *(float *)(o + 0x2EC);
     sc = *(float *)(o + 0x2E4);
     tb = (float *)(*(char **)(o + 0x804) + 8);
-    i = (int)(t * D_00482280);
+    i = (int)(t * 0.001f);
     j = i + 1;
     if (i >= 10)
         i = 9;
@@ -246,7 +243,7 @@ float Vehicle::getEngineTorque()
     b = *tbj;
     tb = (float *)((unsigned)(i * 4) + (unsigned)tb);
     a = *tb;
-    v = a + (b - a) * ((t - (float)(i * 1000)) * D_00482280);
+    v = a + (b - a) * ((t - (float)(i * 1000)) * 0.001f);
     v *= sc;
     if (sc == 0.0f)
         v -= t * *(float *)(o + 0x394);
@@ -276,25 +273,23 @@ void Vehicle::RemoveNPCDriver(NPC *npc)
     *(int *)((char *)c + 0x46C) = 0;
 }
 
-extern const float D_00482274;
-extern const float D_00482278;
 
 void Vehicle::setMassAndIBody()
 {
     char *o = (char *)this;
     float m = *(float *)(o + 0x374);
-    float x = *(float *)(o + 0x378) * D_00482274;
-    float y = *(float *)(o + 0x37C) * D_00482274;
-    float z = *(float *)(o + 0x380) * D_00482274;
+    float x = *(float *)(o + 0x378) * 0.025641025f;
+    float y = *(float *)(o + 0x37C) * 0.025641025f;
+    float z = *(float *)(o + 0x380) * 0.025641025f;
     float a, b, c, r;
     *(float *)(o + 0x29C) = m;
     x = x * x;
     y = y * y;
     z = z * z;
     r = 1.0f / m;
-    a = m * (x + y) * D_00482278;
-    c = m * (z + y) * D_00482278;
-    b = m * (x + z) * D_00482278;
+    a = m * (x + y) * 0.08333333f;
+    c = m * (z + y) * 0.08333333f;
+    b = m * (x + z) * 0.08333333f;
     *(float *)(o + 0x2A0) = r;
     *(float *)(o + 0x4C0) = a;
     *(float *)(o + 0x4BC) = c;
