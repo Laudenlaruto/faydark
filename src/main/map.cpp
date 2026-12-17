@@ -9,6 +9,19 @@ void map::init(int level)
 
 int map::isRevealed() { return revealed; }
 
+struct Point2 {
+    float x, y;
+};
+extern const float D_0047FF40;      // the map's scale
+
+// Turns a world position into screen coordinates on the map.
+void map::worldToMap(Point2 *in, float *x, float *y)
+{
+    float sc = D_0047FF40;
+    *x = mapOffset[0] + in->x * 0.25f * sc;
+    *y = mapOffset[1] + in->y * 0.25f * sc;
+}
+
 extern int GLISTSIZE;
 extern unsigned long long *glistp;
 extern unsigned long long *gstart;

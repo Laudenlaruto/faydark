@@ -5076,3 +5076,4 @@ initRamps__14SkillColdArrow   src/main/skillarrows.cpp
 soundStopAllSounds__Fv   src/main/soundmisc.cpp
 lgAudEnumHint   src/main/lgsetupkbd.cpp
 coreEndLoadingScreen__Fv   src/main/startnewworld.cpp
+worldToMap__3mapP6Point2PfT2   src/main/map.cpp
