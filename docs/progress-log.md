@@ -9,6 +9,7 @@ Newest first. One entry per working session / scheduled run.
 - cvProcess: 257/275 identical, same size (aligned 264/275), NONMATCHING; a near miss for the permuter.
 - Line: gameLineGetPtr and Line::~Line match (inline member operator delete calling blockFree). Drafts: initPosition 34/57,
   gameLineUpdatePosition 68/171, gameLineRayCollision 51/177, Line::Line(Line*, Line*, int) 59/91.
+- JumpGate (wip): msg_poke, jumpGateHubReset and msg_draw matched (f4D/f4E/f4F are signed); msg_getPokeName draft 108/120 aligned, 0x1e0 vs 0x1d8.
 - LavaTractor (now partial): set() 97/155 aligned, same size (permuter candidate); ctor 9/32, retail makes a second stack copy of the Point3.
 - Camera unit stays wip (9 large functions untouched); BuildMatrix and determineBestController need struct-copy/rsqrt and soft-double code.
 
