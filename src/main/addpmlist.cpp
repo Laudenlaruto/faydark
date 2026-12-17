@@ -190,3 +190,82 @@ void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, cha
     }
 }
 #endif
+
+#ifdef NONMATCHING
+struct _worldHeader;
+struct GameObject {
+    char pad00[0xC];
+    unsigned flags;             // 0x0C
+    Point3 pos;                 // 0x10
+    char pad1C[0];
+};
+extern _worldHeader *world;
+extern unsigned int syncRandState;
+extern const float D_0048209C;
+float isin(int a);
+float icos(int a);
+float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
+float worldTestForbidden(_worldHeader *w, Point3 at, float radius);
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+static inline Point3 mk3(float x, float y, float z)
+{
+    Point3 p;
+    p.x = x;
+    p.y = y;
+    p.z = z;
+    return p;
+}
+
+// 60/325 aligned, size 0x514 vs 0x440: retail builds the offsets with Point3 vector helpers (a fixed set of 12-byte stack
+// temporaries copied with ldl/ldr) where this uses plain float expressions, and keeps the random constants in saved registers.
+// Tries up to 50 random spots around pos (spread by b along the heading, then by a in a random direction) until one is
+// allowed, close to the ground and clear of other objects; found says whether one was.
+Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, int radius, char *found)
+{
+    float fa = a;
+    float fb = b;
+    float fr = radius;
+    float h = D_0048209C;
+    Point3 spot;
+    int tries = 0;
+    do {
+        float s = isin(heading);
+        float c = icos(heading);
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float t = ((eRandState >> 16) * (1.0f / 65536.0f) * fb) * 2.0f - fb;
+        Point3 off = mk3(s * t, c * t, 0);
+        float vx, vy, vz;
+        do {
+            syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
+            vx = (syncRandState >> 16) * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
+            vy = (syncRandState >> 16) * (1.0f / 65536.0f) * 2.0f - 1.0f;
+            syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
+            vz = (syncRandState >> 16) * (1.0f / 65536.0f) * 2.0f - 1.0f;
+        } while (vx * vx + vy * vy + vz * vz > 1.0f);
+        Point3 scaled = mk3(vx * fa, vy * fa, 0);
+        spot = mk3(pos.x + off.x + scaled.x, pos.y + off.y + scaled.y, pos.z + off.z + scaled.z);
+        if (worldTestForbidden(world, spot, fr) == 0 && worldFindHeight(world, spot, fr) - pos.z < 6.0f) {
+            GameObject *list[128];
+            objectFindInBox(mk3(spot.x - fr, spot.y - fr, spot.z - h), mk3(spot.x + fr, spot.y + fr, spot.z + h), list, 0x80);
+            int i = 0;
+            if (list[0] == 0)
+                break;
+            for (; list[i]; i++) {
+                GameObject *o = list[i];
+                float dx = o->pos.x - spot.x;
+                float dy = o->pos.y - spot.y;
+                float r = fr + *(float *)((char *)o + 0x1C);
+                if (!(o->flags & 1) && dx * dx + dy * dy <= r * r)
+                    break;
+            }
+            if (list[i] == 0)
+                break;
+        }
+        tries++;
+    } while (tries < 50);
+    if (found)
+        *found = tries != 50;
+    return spot;
+}
+#endif
