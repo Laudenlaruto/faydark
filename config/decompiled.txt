@@ -5068,3 +5068,7 @@ initRamps__18SkillBlindingLight   src/main/skillblindinglightramps.cpp
 initRamps__18SkillDismissUndead   src/main/skilldismissundeadramps.cpp
 initRamps__17SkillShockOfFrost   src/main/skillshockoffrostramps.cpp
 initRamps__15SkillPoisonRain   src/main/skillpoisonrainramps.cpp
+initRamps__15SkillClericRoot   src/main/skillclericrootramps.cpp
+initRamps__13SkillEntangle   src/main/skillentangleramps.cpp
+initRamps__22SkillRangerCriticalHit   src/main/skillrangercriticalhitramps.cpp
+initRamps__15SkillShieldBash   src/main/skillshieldbashramps.cpp
