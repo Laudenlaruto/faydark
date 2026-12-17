@@ -682,6 +682,31 @@ extern const float D_00482734;
 extern const float D_00482738;
 extern const float D_0048273C;
 
+extern const float D_0048281C;
+extern const float D_00482820;
+extern const float D_00482824;
+
+// Convert undead's per-rank tables.
+void SkillConvertUndead::initRamps()
+{
+    float g1 = D_0048281C;
+    float g2 = D_00482820;
+    float c = 2.0f;
+    float g3 = D_00482824;
+    f24 = g1;
+    f34 = g3;
+    f1A = 0xF;
+    f28 = g2;
+    f1C = 0x28;
+    f2C = c;
+    f16 = 1;
+    f20 = 0x68;
+    f0E = 1;
+    f18 = 1;
+    f10 = 1;
+    f12 = 1;
+}
+
 // 20/22 aligned, same size: same quirk as SkillShock::initRamps (skillshockcast.cpp): ours hoists the last `= 1` store
 // (f3A) to the front, retail keeps source order.
 // Disease bolt's per-rank tables.
