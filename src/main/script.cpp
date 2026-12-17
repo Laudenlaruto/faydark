@@ -89,19 +89,26 @@ static inline int startInline(char *name)
     return ret;
 }
 
-#ifdef NONMATCHING
-// 11/61: retail keeps nmDeferedCalls in a2 with one bottom-of-loop test (scriptFrame reloaded in its delay
-// slot) and joins the skip/complain paths at the increment; ours duplicates the loop test on the call paths
-// and puts scriptFrame in a2, nmDeferedCalls in a3.
+// Runs the public functions queued last frame (the list flips with scriptFrame), then makes this frame's queue current.
 void scriptRun()
 {
-    for (int i = 0; i < nmDeferedCalls; i++)
-        startInline(deferedCall[scriptFrame & 1][i]);
+    int i = 0;
+    if (nmDeferedCalls > 0) {
+        int off = 0;
+        char (*base)[0x50] = deferedCall[0];
+        do {
+            char *buf = (char *)(((scriptFrame & 1) * 0x1400 + off) + (int)base);
+            off += 0x50;
+            if (buf)
+                startInline(buf);
+            i++;
+        } while (i < nmDeferedCalls);
+    }
     nmDeferedCalls = nextNmDeferedCalls;
     nextNmDeferedCalls = 0;
-    scriptFrame++;
+    int *p = &scriptFrame;
+    *p = *p + 1;
 }
-#endif
 
 void scriptClear()
 {
