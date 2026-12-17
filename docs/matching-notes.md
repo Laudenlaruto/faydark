@@ -524,3 +524,20 @@ section, one bullet each, subject in bold first.
 - ~AutoPropLP matched by making `AutoProp::~AutoProp` `inline` in autoprop.cpp only (retail folds the door release into the
   derived dtor there, while GothTrap's dtor still calls the out-of-line copy); defining it inline in the header shifts GothTrap.
 - Permuter limits: VIMatrix33 and VIQuatD zero-init shapes were not reachable.
+
+## Fake matches taken out (2026-12-17)
+
+- **Skill `initRamps` store order:** the 13:30 run "matched" 35 `Skill*::initRamps` by writing the fields through a
+  volatile struct over `this` (rampview.h) and reading the floats as `extern const float D_...`. Both are fake-match
+  constructs. The plain drafts are back in `#ifdef NONMATCHING` and the commits (e5975c98 and its neighbours) show what
+  was tried. What is open: retail loads the float literals first and stores in an order that GCC's scheduler reorders
+  from plain stores. A near miss for the permuter, not a reason for volatile.
+- `Vehicle::startGuessForce` and `Vehicle::startForces` (stubs13.cpp) matched only with volatile zero stores: unlisted,
+  with a FAKEMATCH note.
+- `tools/fakematch.py --new-since <rev>` lists the constructs gained since a commit; the agent's push is refused while
+  `--new-since origin/main` reports anything. fakematch now also flags `__asm__("...")` labels and literal-pool float
+  externs (about 430 older ones remain: `tools/lit_convert.py` converts them).
+- Still open from before: `lgkbdopen.cpp` (GLibData through several `asm("GLibData")` aliases of different types and
+  volatile locals: needs one struct for the keyboard library's state), the `memset` alias in poisonarrowdraw.cpp
+  (a plain call is expanded inline as a builtin, retail calls memset), `__tf7Trigger` in amxautopropsetstate.cpp, the
+  NPC constructor label in initselection.cpp and `Vehicle::getParticleVelocity` defined through a label.

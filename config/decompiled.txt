@@ -4516,7 +4516,6 @@ lgKbdEnumerate src/main/lgkbdopen.cpp
 lgMouseEnumerate src/main/lgkbdopen.cpp
 lgKbdOpen src/main/lgkbdopen.cpp
 isPassenger__7Vehiclei src/main/stubs13.cpp
-startForces__7Vehicle src/main/stubs13.cpp
 GetNPCPosition__7VehicleP6Point3Ps src/main/stubs13.cpp
 msg_collision__7VehicleP10GameObject src/main/stubs13.cpp
 msg_poke__7Vehiclei src/main/stubs13.cpp
@@ -4526,7 +4525,6 @@ queryGuessPosition__7VehicleP6Point3T1 src/main/stubs13.cpp
 RemoveNPCDriver__7VehicleP3NPC src/main/stubs13.cpp
 GetPositionAndYaw__7VehicleP6Point3T1Ps src/main/stubs13.cpp
 getEngineTorque__7Vehicle src/main/stubs13.cpp
-startGuessForce__7Vehicle src/main/stubs13.cpp
 stopGuessForce__7Vehicle src/main/stubs13.cpp
 changeOrientation__7VehicleG6Point3 src/main/stubs13.cpp
 rayHit__7VehicleP6Point3T1fT1 src/main/stubs13.cpp

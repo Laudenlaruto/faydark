@@ -2,6 +2,7 @@
 """Flag "fake matches": code that exists only to steer the compiler.
 
     tools/fakematch.py [files...]        # default: every src/**/*.cpp and .h
+    tools/fakematch.py --new-since REV   # only the constructs src/ has gained since commit REV (exit 1 if any)
 
 A match must come from source a programmer would plausibly have written. This
 looks for the usual tricks outside `#ifdef NONMATCHING` blocks and exits 1 if
@@ -17,7 +18,9 @@ matches"); it catches the mechanical ones:
     thread, with the evidence there). A volatile local, or volatile on anything else, is still rejected.
   - self-assignments (`x = x;`)
   - `if (c) { X } else { X }` with identical branches
-  - asm("...") symbol labels, except for retail names with no C++ spelling yet:
+  - `extern [const] float/double D_xxxxxxxx` for a literal-pool constant (.lit4/.lit8, 0x47FA00..0x48319C):
+    it was a literal in the source (docs/decompiling.md, "Float constants are literals")
+  - asm("...") / __asm__("...") symbol labels, except for retail names with no C++ spelling yet:
     compiler-local statics (`vatname.844`) and unnamed data (`trail_00780B00`)
 """
 
@@ -75,6 +78,8 @@ def volatile_declarations(code: str, names: set[str]) -> list[tuple[int, int]]:
         if declared and declared <= names:
             spans.append(m.span())
     return spans
+LIT_EXTERN = re.compile(r"\bextern\s+(?:const\s+)?(?:float|double)\s+D_([0-9A-Fa-f]{8})\b")
+LIT_POOL = (0x47FA00, 0x48319D)
 ALLOWED_LABEL = re.compile(r"(\.\d+(_[0-9A-Fa-f]{8})?|_[0-9A-Fa-f]{8})$")  # local static / unnamed data
 
 
@@ -151,6 +156,11 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
                 continue
             line = code.count("\n", 0, m.start()) + 1
             found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
+    for m in LIT_EXTERN.finditer(code):
+        if LIT_POOL[0] <= int(m.group(1), 16) < LIT_POOL[1]:
+            line = code.count("\n", 0, m.start()) + 1
+            found.append(f"{label}{line}: literal-pool constant declared as a variable (write the literal): "
+                         f"{raw.splitlines()[line - 1].strip()[:100]}")
     for pos in identical_branches(code):
         line = code.count("\n", 0, pos) + 1
         found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")
@@ -166,12 +176,47 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
 VENDORED = ["src/lib/zlib", "src/lib/libxml2", "src/lib/newlib-1.9.0", "src/lib/newlib-1.8.2", "src/lib/newlib-1.10.0", "src/lib/libio-2.95.3", "src/lib/libstdc++-2.95.3", "src/lib/gcc-20001003"]  # unmodified upstream library sources (see their README.md)
 
 
-def main():
-    files = [Path(a) for a in sys.argv[1:]] or sorted(p for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".h", ".c")
+def without_line(hit: str) -> str:
+    """`path:12: why: code` -> `path: why: code`, to compare hits across revisions."""
+    return re.sub(r"^([^:]+):\d+:", r"\1:", hit)
+
+
+def new_since(rev: str) -> None:
+    """Constructs that src/ has now and did not have at `rev` (moved lines don't count, added copies do)."""
+    import subprocess
+    from collections import Counter
+    now, before = Counter(), Counter()
+    for f in source_files([]):
+        rel = f.resolve().relative_to(ROOT)
+        hardware = any(f.resolve().is_relative_to(ROOT / d) for d in HARDWARE_DIRS)
+        now.update(without_line(h) for h in check_text(f.read_text(errors="replace"), f"{rel}:", hardware))
+        old = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=ROOT, capture_output=True, text=True, errors="replace")
+        if old.returncode == 0:
+            before.update(without_line(h) for h in check_text(old.stdout, f"{rel}:", hardware))
+    added = now - before
+    for hit in sorted(added.elements()):
+        print(hit)
+    if added:
+        print(f"{sum(added.values())} new fake-match construct(s) since {rev}: rewrite them as plain code, or put the "
+              "function back in #ifdef NONMATCHING with a `// FAKEMATCH: ...` note and take it out of "
+              "config/decompiled.txt (see docs/decompiling.md).")
+        sys.exit(1)
+    print(f"no new fake-match constructs since {rev}")
+
+
+def source_files(args):
+    files = [Path(a) for a in args] or sorted(p for p in (ROOT / "src").rglob("*") if p.suffix in (".cpp", ".h", ".c")
                                                   and "perm" not in p.relative_to(ROOT / "src").parts)  # src/perm: permuter hints
     # vendored library sources are the original authors' code, not decompiled: their `register` and the like are
     # what the original build compiled
-    files = [f for f in files if not any(f.resolve().is_relative_to(ROOT / v) for v in VENDORED)]
+    return [f for f in files if not any(f.resolve().is_relative_to(ROOT / v) for v in VENDORED)]
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--new-since":
+        new_since(sys.argv[2])
+        return
+    files = source_files(sys.argv[1:])
     found = []
     for f in files:
         rel = f.resolve().relative_to(ROOT) if f.resolve().is_relative_to(ROOT) else f

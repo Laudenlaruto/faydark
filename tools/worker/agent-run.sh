@@ -227,6 +227,9 @@ one_run() {
     NOTE="The previous run was interrupted before it could commit everything; its unverified changes are saved in $(cat "$LEFTOVERS/LATEST"). Read that patch first and reuse what's useful (re-check every function with tools/match.py); it is not applied to the tree."
     rm -f "$LEFTOVERS/LATEST"
   fi
+  if [ -s "$LEFTOVERS/FAKEMATCH" ]; then
+    NOTE="$NOTE${NOTE:+ }Commits of an earlier run were not pushed: they add fake-match constructs (listed in build/agent-leftovers/FAKEMATCH). Before anything else, fix each one (write the literal, drop the volatile view or the asm label) or put its function back in #ifdef NONMATCHING with a // FAKEMATCH: note and take it out of config/decompiled.txt; commit, and check that \`.venv/bin/python tools/fakematch.py --new-since origin/main\` prints \"no new fake-match constructs\"."
+  fi
   rm -f "$CAPPED"
   docker rm -f "$CONTAINER" > /dev/null 2>&1
   # Token use (2026-11-28): every API call re-reads the whole conversation, which grew to 300-540k tokens with the
@@ -269,9 +272,20 @@ one_run() {
     date -d "+100 years" +%s > "$UNTIL"
     return 1
   fi
-  echo "== $(date) push"
-  git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; return 1; }
-  git push -q && echo "pushed $(git log --oneline -1)"
+  # nothing is pushed while src/ has fake-match constructs that origin/main doesn't (2026-12-17: one run listed 35
+  # initRamps written through volatile views); the commits stay local and the next run is told to fix them first
+  git fetch -q
+  if fake=$(python3 tools/fakematch.py --new-since origin/main 2>&1); then
+    rm -f "$LEFTOVERS/FAKEMATCH"
+    echo "== $(date) push"
+    git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "rebase onto origin/main failed; commits stay local"; return 1; }
+    git push -q && echo "pushed $(git log --oneline -1)"
+  else
+    mkdir -p "$LEFTOVERS"
+    printf '%s\n' "$fake" > "$LEFTOVERS/FAKEMATCH"
+    echo "== $(date) not pushed: new fake-match constructs since origin/main"
+    printf '%s\n' "$fake"
+  fi
 
   # what next: another run right away, or wait
   result=$(run_result)
