@@ -400,9 +400,7 @@ public:
     FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b, float secs, float p2, float p3, short s1, short s2,
                    float p4);
     GameObject *clone();
-#ifdef NONMATCHING
     void msg_run();
-#endif
 };
 
 struct WaveEntry {

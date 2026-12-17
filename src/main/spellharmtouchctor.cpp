@@ -43,11 +43,8 @@ public:
     virtual ~SpellHarmTouch();
 };
 
-#ifdef NONMATCHING
-// 28/40: same instructions, but retail keeps `this` in v0 (ours v1) and stores skill before caster.
 SpellHarmTouch::SpellHarmTouch(int r, Creature *c, Skill *s) : Spell(r, s, c)
 {
     timer = 0.660998f;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486228, D_00477FF8), (GameObject *)c, 1.0f);
 }
-#endif

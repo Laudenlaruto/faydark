@@ -665,7 +665,6 @@ void animResetFramestates(AnimationState *a);
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 extern const char D_00483A10[]; // "lump"
 
-#ifdef NONMATCHING  // 70/72 aligned: the transition call's delay slot holds move a1,v0 in retail where we fill it with the float load
 // Starts the animation named by the script on a prop: replaces its state outright when the mode is -1, else blends to it.
 int amxStartPropAnim(__amx *amx, int *params)
 {
@@ -691,7 +690,6 @@ int amxStartPropAnim(__amx *amx, int *params)
     }
     return 0;
 }
-#endif
 
 
 class type_info {
@@ -1092,7 +1090,6 @@ public:
 };
 extern const float D_0047FCA8;
 
-#ifdef NONMATCHING  // 54/63 aligned: argument loads/stores are scheduled differently (retail stores 1.0f before loading D_0047FCA8, multiplies last)
 // Spawns a light effect at a position given by the script (colours, radii and duration are script cells).
 int amxLightEffect(__amx *amx, int *params)
 {
@@ -1107,7 +1104,6 @@ int amxLightEffect(__amx *amx, int *params)
                                        params[10], params[11], params[12], 1.0f, params[2] * 0.01f);
     return 0;
 }
-#endif
 
 void playerPlaySound(int who, int sound);
 

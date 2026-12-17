@@ -57,13 +57,8 @@ FireTrailMaker::FireTrailMaker(Point3 pos, short h, GameObject *a, GameObject *b
 float icos(int a);
 float isin(int a);
 int iatan2(float y, float x);
-extern const float D_00481588;
-
-// NONMATCHING: 214/215 aligned (212/215 identical), same size 0x35c; retail loads 300.0f (lui/mtc1 $f20) before the
-// lwc1 of D_00481588 ($f21), we load them the other way round (tried: swapping the declarations, constants as locals,
-// the global inline; permuter 5 min found nothing). Steers toward the first object of f58 (at most 0x111 per frame, else heading += f64), moves along
+// Steers toward the first object of f58 (at most 0x111 per frame, else heading += f64), moves along
 // the wobbling heading, drops a FireTrail every few frames and deletes itself at its end frame.
-#ifdef NONMATCHING
 void FireTrailMaker::msg_run()
 {
     f54++;
@@ -105,4 +100,3 @@ void FireTrailMaker::msg_run()
     if (frameNm >= f50)
         delete this;
 }
-#endif
