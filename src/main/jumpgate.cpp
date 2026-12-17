@@ -216,6 +216,157 @@ void jumpGateTaskDraw(void)
 }
 #endif
 
+#ifdef NONMATCHING
+// NONMATCHING: draft; the jump menu's state machine (0 start, 1 fade in, 2 menu, 3 fade out, 4 start the effect, 5 the effect,
+// 6 wait, 7 close). 270/301 aligned, size 0x490 vs 0x4b4 (retail is larger; branch layout in case 2 differs).
+struct JgPad {
+    char pad0[0xC];
+    int buttons;                    // 0xC
+    int edges;                      // 0x10
+    char pad14[0x58 - 0x14];
+};
+extern JgPad pad[];
+extern unsigned char jumpGateState;
+extern signed char jumpGateWho;
+extern char *jumpGateHurtDest;
+extern float jumpGateTime;
+extern int gameControlPaused, gameControlDontResetPause, gamePause;
+extern char particlesPaused, hudNoDraw;
+extern int padBackButton, padAcceptButton;
+extern char levelName[];
+extern char D_00486080[], D_00476CA8[], D_00476CC0[];
+int netPlayerIsConnected(int who);
+int debugStartMenuIsOn(void);
+void debugClearStartMenu(void);
+void netBlankController(int who, int mode);
+void initJumpEffect(void);
+void engineRemoveTask(void (*task)(void));
+
+void jumpGateTaskRun(void)
+{
+    switch ((signed char)jumpGateState) {
+    case 0: {
+        char buf[0x40];
+        int i;
+        gameGetFullLevelName(buf);
+        cursorTime = 0.0f;
+        thisLevel = -1;
+        curDest = 0;
+        lastDest = 0;
+        for (i = 0; i < jumpGateDestCount; i++) {
+            if (strcmp(jumpGateEntries[i].name, buf) == 0) {
+                thisLevel = i;
+                break;
+            }
+        }
+        gameControlPaused = 1;
+        gameControlDontResetPause = 1;
+        if (jumpGateHurtDest) {
+            jumpGateState = 4;
+            break;
+        }
+        if (!netNetworkMode) {
+            particlesPaused = 1;
+            gamePause = 1;
+        }
+        jumpGateState++;
+        break;
+    }
+    case 1:
+        if (flareAlpha_00486D90 + 8 < 0x80) {
+            flareAlpha_00486D90 += 8;
+        } else {
+            flareAlpha_00486D90 = 0x7F;
+            jumpGateState++;
+        }
+        break;
+    case 2: {
+        cursorTime += 0.0625f;
+        if (cursorTime > 1.0f)
+            cursorTime = 1.0f;
+        if (netPlayerIsLocal(jumpGateWho) && debugStartMenuIsOn()) {
+            netBlankController(jumpGateWho, 4);
+            break;
+        }
+        if ((pad[jumpGateWho].buttons & padBackButton) || !netPlayerIsConnected(jumpGateWho)) {
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CA8), 0, 1.0f);
+            jumpGateState++;
+            break;
+        }
+        int cur = curDest;
+        if (cur != thisLevel && (pad[jumpGateWho].buttons & padAcceptButton)) {
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CA8), 0, 1.0f);
+            jumping = 1;
+            jumpGateState++;
+            break;
+        }
+        if (cur != 0 && (pad[jumpGateWho].edges & 0x101000)) {
+            curDest = cur - 1;
+        } else if (cur < jumpGateDestCount - 1 && (pad[jumpGateWho].edges & 0x204000)) {
+            curDest = cur + 1;
+        } else {
+            break;
+        }
+        lastDest = cur;
+        cursorTime = 0.0f;
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CC0), 0, 1.0f);
+        break;
+    }
+    case 3:
+        if (flareAlpha_00486D90 - 16 >= 0) {
+            flareAlpha_00486D90 -= 16;
+        } else {
+            flareAlpha_00486D90 = 0;
+            gamePause = 0;
+            particlesPaused = 0;
+            if (jumping) {
+                gameControlDontResetPause = 1;
+                gameControlPaused = 1;
+                debugClearStartMenu();
+                jumpGateState++;
+            } else {
+                gameControlDontResetPause = 0;
+                gameControlPaused = 0;
+                netBlankController(jumpGateWho, 5);
+                engineRemoveTask(jumpGateTaskRun);
+                engineRemoveTask(jumpGateTaskDraw);
+            }
+        }
+        break;
+    case 4:
+        initJumpEffect();
+        jumpGateState++;
+        break;
+    case 5:
+        if (jumping >= 0xB5) {
+            if (jumpGateHurtDest)
+                strcpy(levelName, jumpGateHurtDest);
+            else
+                strcpy(levelName, jumpGateEntries[curDest].name);
+            levelName[0x50] = -1;
+            jumpGateState++;
+        } else {
+            jumpGateTime += 0.0625f;
+            if (jumpGateTime > 1.0f)
+                jumpGateTime = 1.0f;
+            jumping++;
+        }
+        break;
+    case 6:
+        jumpGateState++;
+        break;
+    case 7:
+        gameControlPaused = 10;
+        gameControlDontResetPause = 0;
+        jumping = 0;
+        hudNoDraw = 0;
+        engineRemoveTask(jumpGateTaskRun);
+        engineRemoveTask(jumpGateTaskDraw);
+        break;
+    }
+}
+#endif
+
 // The 0x13C member is destroyed with FxCreatureState's destructor but is smaller than that type here, so it is called by hand.
 JumpGate::~JumpGate()
 {
