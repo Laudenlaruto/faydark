@@ -18,7 +18,8 @@ Newest first. One entry per working session / scheduled run.
   SkillDiseaseBolt::initRamps 20/22, SkillConvertUndead::initRamps 19/22 (the scheduler hoists one `= 1` store, retail keeps
   source order). The other initRamps rows hit the same quirk.
 - More initRamps drafts (NONMATCHING, own files, SkillX::initRamps declared in skill.h): SkillBash 25/27, SkillCyclone 18/21,
-  SkillFireStorm 16/28. unit.py shows PowerOffThread, VIMatrix33 and VIMatrix44D operator* as todo although they are drafted.
+  SkillFireStorm 16/28, SkillPoisonArrow 28/31, SkillMultiFire 31/37, SkillExplodeArrow 22/41, SkillDiseaseShield 19/29.
+  unit.py shows PowerOffThread, VIMatrix33 and VIMatrix44D operator* as todo although they are drafted.
 - MCA_Process unit: MCA_Process 176/197 aligned (same size 0x314; queueStart register differs), serviceResult 130/180 (0x2d0 vs 0x2e4).
 
 ## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
