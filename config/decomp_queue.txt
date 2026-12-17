@@ -200,7 +200,7 @@ done  main/gsm_option                            1      48
 todo  main/RPE_grid_selection                     4    2920
 todo  main/Calculation_of_the_LTP_parameters      5    3960
 todo  main/Decoding_of_the_coded_Log_Area_Ratios    5    4760
-todo  main/dpmul                                  1     648
+done  main/dpmul                                  1     648
 done  main/dpdiv                                 1     320
 done  main/dpcmp                                 1      80
 done  main/litodp                                1     184

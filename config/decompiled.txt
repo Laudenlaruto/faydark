@@ -5021,3 +5021,4 @@ __17SpellDiseaseTrailG6Point3iP8CreatureP5Skill  src/main/spelldiseasetrailctor.
 InitAlarm                                     src/lib/sce/initalarmsetup.c
 PatchIsNeeded                                 src/lib/sce/initexecps2.c
 InitExecPS2                                   src/lib/sce/initexecps2.c
+dpmul                                         src/lib/gcc-20001003/dpmul.c
