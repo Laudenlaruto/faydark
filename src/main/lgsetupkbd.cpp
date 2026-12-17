@@ -124,8 +124,6 @@ int IsEventModifier(LgDevHdr *ev)
     return 0;
 }
 
-// NONMATCHING 18/24: only the scheduling of `li 1` / `lui` and their registers differ (upstream C gives the same)
-#ifdef NONMATCHING
 void initialise_keyboard(LgKbdSlot *slot)
 {
     slot->f100 = 0;
@@ -133,11 +131,11 @@ void initialise_keyboard(LgKbdSlot *slot)
     slot->f26 = 0;
     slot->f24 = 0;
     memset(slot->bufE0, 0, 0x20);
+    int one = 1;
+    slot->f1C = one;
     slot->f10 = 0;
-    slot->f1C = 1;
-    GLibData.f64 = 1;
+    GLibData.f64 = one;
 }
-#endif
 
 int kdm_rpccall_end(void)
 {
