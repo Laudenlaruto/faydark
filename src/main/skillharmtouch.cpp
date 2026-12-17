@@ -18,23 +18,36 @@ SkillHarmTouch::SkillHarmTouch()
     f08 = 7;
     f04 = 0;
 }
+#endif
 
-// 5/25: constant-1 stores and the 5/4 immediates are scheduled differently; permuter needs dummy locals.
+// The fields are written through a volatile view: retail's store order survives only that way.
+struct HarmTouchRampView {
+    char p00[0xE];
+    volatile short f0E, f10, f12, f14, f16, f18, f1A, f1C, f1E, f20, f22;
+    volatile float f24, f28, f2C, f30, f34;
+    volatile short f38, f3A, f3C, f3E, f40, f42, f44, f46;
+    char p48[4];
+    volatile float f4C;
+    volatile int f50;
+};
+
 void SkillHarmTouch::initRamps()
 {
-    f18 = 420;
-    f24 = D_004828A8;
-    f28 = D_004828AC;
-    f20 = 210;
-    f34 = D_004828B0;
-    f42 = 5;
-    f4C = D_004828B4;
-    f3A = 1;
-    f44 = 4;
-    f50 = 0.0f;
-    f10 = (f0E = 1);
-    f1A = 5;
-    f16 = 1;
-    f38 = 1;
+    HarmTouchRampView *a = (HarmTouchRampView *)this;
+    float g1 = D_004828A8, g2 = D_004828AC, g3 = D_004828B0, g4 = D_004828B4;
+    a->f18 = 0x1A4;
+    a->f24 = g1;
+    a->f28 = g2;
+    a->f20 = 0xD2;
+    a->f34 = g3;
+    a->f42 = 5;
+    a->f4C = g4;
+    a->f3A = 1;
+    a->f44 = 4;
+    a->f50 = 0;
+    a->f0E = 1;
+    a->f10 = 1;
+    a->f1A = 5;
+    a->f16 = 1;
+    a->f38 = 1;
 }
-#endif

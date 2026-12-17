@@ -176,8 +176,9 @@ class SkillGroundPound : public Skill { public: SkillGroundPound();void initRamp
 class SkillMultiFire : public Skill { public: SkillMultiFire(); void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillShock : public Skill { public: SkillShock();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillHarmTouch : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level);
+    void initRamps();
 #ifdef NONMATCHING
-    SkillHarmTouch(); void initRamps();
+    SkillHarmTouch();
 #endif
 };
 class SkillCharge : public Skill { public: SkillCharge();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); };
