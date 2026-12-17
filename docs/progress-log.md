@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-17 (unattended run, 20:20-20:50 UTC): rest of the Camera unit
+- Camera drafts (NONMATCHING) for every remaining function: BuildMatrix 50/208, determineBestController 100/158, doUserZoom
+  229/315, doDebugCam 86/340, obtainTarget 114/407, doNormalCam 118/373 (split-screen block missing), StartDialogSwoop 71/397,
+  doAutoPitch 253/501, doUserYaw 230/371. Unit marked partial (10 exact matches, 16 drafts).
+- Lessons: the soft-float fabs idiom (fptodp, dpcmp, dpsub, dptofp) is `double d = x; if (d < 0) d = 0 - d;`; Point3-by-value
+  args are passed as pointers (G6Point3); match.py dumps the whole diff on a miss, so redirect it to /tmp and grep "^--".
+- Leftover: Vehicle::startForces went back to NONMATCHING (fa496360).
+- Total: 1,168,804 / 3,840,588 code bytes (30.433%).
+
 ## 2026-12-17 (unattended run, 19:00-20:20 UTC): Camera and cvProcess units
 - No new exact matches. Camera drafts (NONMATCHING, fields named): ChangeNetCam 42/57, Reset 85/120, Load 60/100,
   SetZoomDistance/SetDistanceAtLevel/DisableZooming (min.s operand order and scheduling), checkYawReset 44/75 (local pad/player

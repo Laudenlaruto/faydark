@@ -1402,4 +1402,95 @@ void Camera::doAutoPitch()
     }
     ((short *)this)[0x6A / 2] = pitchNow;
 }
+
+// NONMATCHING: draft; turns the camera from the right stick (or eases it towards a goal yaw), f3C being the current turn speed.
+// 230/371 aligned, size 0x5a4 vs 0x5d4.
+extern int gameCombatCamera;
+extern int gameReverseCameraYaw;
+extern "C" float powf(float, float);
+int netGetLocalPlayerNm(int);
+int hudGetFadeIconPos(int, int);
+
+void Camera::doUserYaw()
+{
+    if (levelFlags & 0x2000000)
+        return;
+    if (f9C != 0.0f)
+        return;
+    int idx = f40;
+    int clampIt = 1;
+    int steady = 0;
+    int fade = 0;
+    int dir;
+    short *yaw = &((short *)this)[0x68 / 2];
+    double ad = pad[idx].ax;
+    if (ad < 0)
+        ad = 0 - ad;
+    float absAx = (float)ad;
+    if (f38) {
+        fastestRotDirection(*yaw, targetYaw, &dir);
+        if (dir < 1000) {
+            float v = f3C * 0.85f;
+            f3C = v >= 0.0f ? (int)(v + 0.5f) : (int)(v - 0.5f);
+            if (f3C < 50)
+                f38 = 0;
+        } else {
+            f3C += f38 * 70;
+        }
+    } else if (((int *)this)[0x64 / 4]) {
+        short cur = *yaw;
+        YawCreature *cr = ((YawPlayer *)player)[netGetLocalPlayerNm(0)].creature;
+        clampIt = 0;
+        fade = 1;
+        int r = fastestRotDirection(cur, 0x3FFF - (unsigned short)cr->heading, &dir);
+        float m = (float)dir * 0.00025f;
+        m = 1.0f < m ? 1.0f : m;
+        f3C = (short)(int)((float)r * 70.0f * m);
+    } else if (0.01f < absAx) {
+        if (localNmPlayersAlive >= 3) {
+            fade = 1;
+        } else if (f160 && 0.7f < fD4) {
+            f3C = (short)(int)((float)f3C * 0.95f);
+            fade = 1;
+        } else {
+            float s = powf(absAx, 0.95f) * 70.0f * 8.0f;
+            if (pad[idx].ax < 0.0f)
+                s = -s;
+            if (gameReverseCameraYaw)
+                s = -s;
+            f3C = (short)(int)((float)f3C + (s - (float)f3C) * 0.125f);
+        }
+    } else if (!gameCombatCamera || f160 || zoomLevel || zoomMag != 1.0f || gameControlPaused || localNmPlayersAlive <= 0) {
+        steady = 1;
+    } else {
+        YawCreature *cr = ((YawPlayer *)player)[localPlayersAlive[0]].creature;
+        clampIt = 0;
+        int r = fastestRotDirection(*yaw, 0x3FFF - (unsigned short)cr->heading, &dir);
+        float m = (float)dir * 6.25e-5f;
+        m = 1.0f < m ? 1.0f : m;
+        short v = (short)(int)((float)r * 124.0f * powf(m, 2.0f));
+        float mag = pad[idx].stick.x * pad[idx].stick.x + pad[idx].stick.y * pad[idx].stick.y;
+        short w = (short)(int)((float)v * mag);
+        f3C = (short)(int)((float)f3C + ((float)w - (float)f3C) * 0.1f);
+    }
+    if (clampIt) {
+        int c = f3C;
+        if (c < -0x99)
+            c = -0x99;
+        if (c > 0x99)
+            c = 0x99;
+        f3C = c;
+    }
+    if (steady && f3C) {
+        int v = f3C - (short)(int)((float)f3C * 0.25f);
+        if (v >= -19 && v <= 19)
+            v = 0;
+        f3C = v;
+    }
+    if (fade && absAx > 0.5f) {
+        fadeTimer[f40][0] = 0x78;
+        fadeIconY[f40][0] = hudGetFadeIconPos(f40, 0);
+    }
+    *yaw += (short)(int)((float)f3C * 0.99999994f);
+}
 #endif

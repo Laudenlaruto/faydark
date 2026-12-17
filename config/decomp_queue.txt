@@ -105,7 +105,7 @@ partial main/mtcInitialize                          6    1992
 partial main/kdtreeGo                               7    4088
 partial main/addpmlist                           14   11568
 partial main/deprerotate                            6    2600
-wip   main/Camera                              41   16520
+partial main/Camera                             41   16520
 partial main/cvProcess                            1    1104
 partial main/Vehicle                            65   33192
 todo  main/Line                                  19    6200
