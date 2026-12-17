@@ -14,8 +14,8 @@ extern int deathproblem;
 extern int dispatchcount;
 
 #ifdef NONMATCHING
-// 17/41 aligned (0xa4 vs 0xa0): retail keeps n in a register, lays the die path out first and ends with a pointer-increment
-// loop (blez guard, bnez back-branch); an index loop is worse (0xb0).
+// 36/40 aligned, 35/40 identical (size matches): only register names differ (retail takes &curw in $a2 and copies it to $t0 for the
+// loop; here it stays in $t0). The loop is `if (n > 0) do { k--; ... } while (k != 0)` with a separate counter k.
 // Appends a leaf (its triangle count and indices) to the tree; 1 and deathproblem when the tree is full.
 int kdtreeLeaf(short *tris, int n)
 {
@@ -24,9 +24,13 @@ int kdtreeLeaf(short *tris, int n)
         return 1;
     }
     kdtree[curw++] = n;
-    for (; n > 0; n--) {
-        kdtree[curw++] = *tris++;
-        dispatchcount++;
+    if (n > 0) {
+        int k = n;
+        do {
+            k--;
+            kdtree[curw++] = *tris++;
+            dispatchcount++;
+        } while (k != 0);
     }
     return 0;
 }
