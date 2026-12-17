@@ -291,7 +291,7 @@ extern MTTile mt_tiledata[];
 // An object placed in a megatile: its name, heading, position and the tags that follow it.
 struct MTObjDef {
     const char *name;           // 0x00
-    char pad04[2];
+    short size;                 // 0x04: bytes to the next object
     unsigned short heading;     // 0x06
     float x;                    // 0x08
     float y;                    // 0x0C
@@ -496,5 +496,103 @@ char **specialparse(char **tags, int rot, int n, Point3 pos, char *name)
         pmlistptrs[pmlistptrsused++] = (int *)addpmlist(tmp);
     }
     return (char **)addpmlistptrscap();
+}
+#endif
+
+#ifdef NONMATCHING
+extern "C" int strcmp(const char *, const char *);
+extern "C" float floorf(float);
+extern "C" void objectProcessDeleteList();
+extern const char D_00475910[], D_00475920[], D_00475930[], D_00475948[], D_00475958[], D_00475968[];
+extern const char D_00475978[], D_00475988[], D_00475998[], D_004759A8[], D_004759B8[], D_00485CE8[];
+extern const float D_00482098;
+extern int lightStart[9];
+extern float mt_ebx[], mt_eby[];
+struct InstBounds {
+    int x, y;
+};
+extern InstBounds instmap_bounds;
+struct MegaHdr {
+    char pad00[0x32];
+    short kind;                 // 0x32
+};
+extern MegaHdr *mgrg;
+
+// 185/434 aligned, size 0x6d0 vs 0x684: written from the asm; the frame, the delayed-list size and the final extra-object block are the least
+// certain parts.
+// Creates the objects of a megatile image: plain ones at once, those that sit inside a tile row through doEntityDispatch, the
+// delayed ones after the whole list has been seen, then the extra objects the route lays down.
+void megatileEntitize(char *image, int filter)
+{
+    delayedEntity delayed[16];
+    int count = 0;
+    kittencount = 0;
+    levsuffix = 0;
+    pmlistptrsused = 0;
+    pmlistcharsused = 0;
+    dynlevelcount = 0;
+    lightStart[0] = 0x20;
+    lightStart[1] = 0x20;
+    lightStart[2] = 0x20;
+    lightStart[3] = 0x44;
+    lightStart[4] = 0x44;
+    lightStart[5] = 0x44;
+    lightStart[6] = 0;
+    ((float *)lightStart)[7] = -1.0f;
+    ((float *)lightStart)[8] = 1.0f;
+    MTObjDef *o = (MTObjDef *)(image + 8);
+    unsigned short flags = *(unsigned short *)(image + 2);
+    char *base = image + *(int *)(image + 4);
+    *(unsigned short *)(image + 2) = flags | 2;
+    for (int n = *(short *)image; n > 0; n--) {
+        MTObjDef *cur = o;
+        o = (MTObjDef *)((char *)o + cur->size);
+        if (!(flags & 2)) {
+            cur->name = base + (int)cur->name;
+            for (char **t = cur->tags; *t; t++)
+                *t += (int)base;
+        }
+        if (strstr(cur->name, D_00475910) || strstr(cur->name, D_00475920))
+            continue;
+        if (!strstr(cur->name, D_00475930) && !strstr(cur->name, D_00475948) && !strstr(cur->name, D_00475958) &&
+            strcmp(cur->name, D_00475968) != 0) {
+            int fx = (int)floorf(cur->x * D_00482098);
+            int fy = (int)floorf(cur->y * D_00482098);
+            for (int i = 0; i < 32 && mt_tiledata[i].rot != -1; i++)
+                if (fx >= mt_tiledata[i].x0 && fy >= mt_tiledata[i].y0 && fx < mt_tiledata[i].x0 + mt_tiledata[i].x1 &&
+                    fy < mt_tiledata[i].y0 + mt_tiledata[i].y1)
+                    doEntityDispatch(cur, i, delayed, &count, filter);
+        } else {
+            Point3 pos = mk3(cur->x, cur->y, cur->z);
+            if (!filter || (userFilterFunction && userFilterFunction((char *)cur->name)))
+                objectCreateByName((char *)cur->name, pos, cur->heading, cur->tags);
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        char **tags = specialparse(delayed[i].tags, delayed[i].rot, 1, delayed[i].pos, (char *)delayed[i].name);
+        if (!filter || (userFilterFunction && userFilterFunction((char *)delayed[i].name)))
+            objectCreateByName((char *)delayed[i].name, delayed[i].pos, delayed[i].heading, tags);
+    }
+    if (mgrg->kind == 1) {
+        for (int i = 0; mt_ebx[i] != -2.0f; i++) {
+            char buf[0x20];
+            char *nm = addpmlist((char *)D_00485CE8);
+            int j = i;
+            while (mt_ebx[j] != -1.0f)
+                j++;
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist((char *)D_00475978);
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist((char *)D_00475988);
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist((char *)D_00475998);
+            sprintf(buf, D_004759A8, j - i);
+            pmlistptrs[pmlistptrsused++] = (int *)addpmlist(buf);
+            for (; i < j; i++) {
+                sprintf(buf, D_004759B8, (double)((mt_ebx[i] - 12.0f + (float)(instmap_bounds.x * 6)) * 30.0f * 4.0f),
+                        (double)((mt_eby[i] - 12.0f + (float)(instmap_bounds.y * 6)) * 30.0f * 4.0f));
+                pmlistptrs[pmlistptrsused++] = (int *)addpmlist(buf);
+            }
+            objectCreateByName(nm, mk3(0, 0, 0), 0, (char **)addpmlistptrscap());
+        }
+    }
+    objectProcessDeleteList();
 }
 #endif
