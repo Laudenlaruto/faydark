@@ -552,4 +552,74 @@ void Skeleton::followLeader()
         move2(move);
     }
 }
+
 #endif
+
+// Enters a state: the animation blend comes from the skeleton's kind (f3C8) in skeletonResMap, 13 entries per kind.
+void Skeleton::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+#define RES(k) ((AnimationHeader *)skeletonResMap[f3C8 * 13 + (k)].anim)
+    switch (newState) {
+    case 0:
+        animAddTransitionTo(&animation, RES(8), 0.1f, 3);
+        f100 = (GameObject *)(stunStart + 0xB4);
+        break;
+    case 1:
+        animAddTransitionTo(&animation, RES(10), 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        animAddTransitionTo(&animation, RES(13), 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, RES(5), 0.1f, 3);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, RES(5), 0.1f, 3);
+        f100 = (GameObject *)(stunStart + 0x78);
+        flags64 |= 0x200LL;
+        break;
+    case 6:
+        animAddTransitionTo(&animation, RES(5), 0.1f, 3);
+        animAddOneShot(&animation, ((AnimationHeader *)skeletonResMap[(eRand() & 1) + 1 + f3C8 * 13].anim), 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20 + 20);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, RES(5), 0.1f, 3);
+        animAddOneShot(&animation, RES(3), 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 20 + 20);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, RES(7), 0.1f, 3);
+        animAddOneShot(&animation, ((AnimationHeader *)skeletonResMap[(eRand() & 1) + 1 + f3C8 * 13].anim), 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)1;
+        break;
+    case 9:
+        animAddTransitionTo(&animation, RES(8), 0.1f, 3);
+        break;
+    case 8:
+        if (state == 9) {
+            newState = state;
+            break;
+        }
+        if (flags64 & 0x200)
+            animAddOneShot(&animation, RES(4), 0.1f, 0.1f, 0x10);
+        else
+            animAddOneShot(&animation, RES(6), 0.1f, 0.1f, 0x10);
+        break;
+    case 10:
+        flags |= 0x4002;
+        flags64 |= 0x20000000000LL;
+        dropItem(8);
+        if (!(flags64 & 0x1000000))
+            dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.6f, 0.25f, "bonechip");
+        objectAddToDeleteList(this);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
