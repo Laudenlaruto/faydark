@@ -12,15 +12,29 @@ public:
     int f3C;                            // 0x3C
     char pad40[8];
     int f48;                            // 0x48
-    char pad4C[0x14];
+    char pad4C[4];
+    int f50;                            // 0x50
+    int zoomLevel;                      // 0x54
+    int prevZoomLevel;                  // 0x58
+    char pad5C[4];
     int f60;                            // 0x60
     char pad64[0x7E - 0x64];
     short zoomSteps[6];                 // 0x7E
-    char pad8A[0x90 - 0x8A];
+    char pad8A[0x8C - 0x8A];
+    float zoomDist;                     // 0x8C
     float zoomMag;                      // 0x90: how far the camera is zoomed, 0..1
     char pad94[4];
     int f98;                            // 0x98
-    char pad9C[0x162 - 0x9C];
+    char pad9C[4];
+    float fA0;                          // 0xA0
+    char padA4[0xB0 - 0xA4];
+    float levelDist[3];                 // 0xB0
+    float levelOther[3];                // 0xBC
+    char padC8[0xD8 - 0xC8];
+    float fD8;                          // 0xD8
+    char padDC[0xFC - 0xDC];
+    float fFC;                          // 0xFC
+    char pad100[0x162 - 0x100];
     short savedYaw;                     // 0x162
     short savedPitch;                   // 0x164
     char pad166[2];
@@ -45,6 +59,8 @@ public:
     void SetYaw(int v);
     void SetPitch(int v);
     void SetZoomDistance(float d);
+    void DisableZooming();
+    void SetDistanceAtLevel(int level, float d);
     void BuildMatrix(float x, float y, float z, Point3 *out);
     int clampZoomMag();
     void enforceMaxSpeed(Point3 *v);
@@ -272,3 +288,41 @@ void Camera::enforceMaxSpeed(Point3 *v)
     else if (x < -1.0f)
         v->z = -1.0f;
 }
+
+#ifdef NONMATCHING
+// NONMATCHING: SetZoomDistance 24/26 and SetDistanceAtLevel 27/31: retail emits min.s $f2,$f0,$f2 before the lw of
+// prevZoomLevel, we emit min.s $f2,$f2,$f0 after it (operand order tried: <, >, if); DisableZooming 14/33 aligned: retail
+// does not fold min(zoomMag=1.0, 1.0), it looks like SetZoomDistance's body inlined.
+// Sets the camera distance and derives the zoom blend (fD8) and the blended value (fFC) from it.
+void Camera::SetZoomDistance(float d)
+{
+    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
+    zoomDist = d;
+    fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+    fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
+}
+
+// Puts the zoom at level 1 with no blending left.
+void Camera::DisableZooming()
+{
+    int prev = zoomLevel;
+    zoomMag = 1.0f;
+    fA0 = 1.0f;
+    zoomLevel = 1;
+    f50 = 1;
+    prevZoomLevel = prev;
+    SetZoomDistance(levelDist[prev] + (levelDist[1] - levelDist[prev]));
+}
+
+// Sets the distance of one zoom level; when it is the current one the zoom follows.
+void Camera::SetDistanceAtLevel(int level, float d)
+{
+    levelDist[level] = d;
+    if (level == zoomLevel) {
+        float m = zoomMag < 1.0f ? zoomMag : 1.0f;
+        zoomDist = d;
+        fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+        fFC = levelOther[prevZoomLevel] + (levelOther[level] - levelOther[prevZoomLevel]) * m;
+    }
+}
+#endif

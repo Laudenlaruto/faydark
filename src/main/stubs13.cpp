@@ -326,7 +326,6 @@ void Vehicle::msg_collision(GameObject *o)
     listOnewayLink((ListHead *)((char *)this + 0x858), (ListHead *)o, o);
 }
 
-#ifdef NONMATCHING
 // FAKEMATCH: matches only with the zero stores made through a volatile pointer (retail's store order).
 void Vehicle::startForces()
 {
@@ -339,7 +338,6 @@ void Vehicle::startForces()
     f[0x7D0 / 4] = z;
     f[0x7CC / 4] = z;
 }
-#endif
 
 int Vehicle::isPassenger(int id)
 {

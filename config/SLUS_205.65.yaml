@@ -1324,7 +1324,7 @@ segments:
       - [0x177B88, cpp, decomp/stubs13_838]  # decompiled, see config/decompiled.txt
       - [0x177BF8, cpp, decomp/vehicleclosestseat_839]  # decompiled, see config/decompiled.txt
       - [0x177CE0, cpp, decomp/stubs13_840]  # decompiled, see config/decompiled.txt
-      - [0x177E10, asm, main/Vehicle_10]  # 2 funcs
+      - [0x177E30, asm, main/Vehicle_10]  # 1 funcs
       - [0x177EC0, cpp, decomp/stubs13_841]  # decompiled, see config/decompiled.txt
       - [0x1782B8, cpp, decomp/vehiclerefresh_842]  # decompiled, see config/decompiled.txt
       - [0x1783A8, cpp, decomp/vehicle_843]  # decompiled, see config/decompiled.txt
