@@ -5014,3 +5014,4 @@ setState__8Skeletoni                            src/main/skeleton.cpp
 gameLineDelete__FP4Line                       src/main/line.cpp
 getQuality__FP12MegatileInstiidd                 src/main/megatileinst.cpp
 getEdgeflag__C12MegatileInstiii                  src/main/megatileinst.cpp
+checkKDTree__FPsP13PolysetHeaderi                src/main/kdtreeleaf.cpp

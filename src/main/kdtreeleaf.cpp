@@ -3,11 +3,9 @@ struct PolysetHeader;
 
 // A k-d tree bounding box: low and high bound for each axis.
 struct mgkdbbox {
-    int lo, hi;
-} ;
-
-struct mgkdbbox3 {
-    mgkdbbox axis[3];
+    struct Axis {
+        int lo, hi;
+    } axis[3];
 };
 
 extern short *kdtree;
@@ -33,3 +31,17 @@ int kdtreeLeaf(short *tris, int n)
     return 0;
 }
 #endif
+
+int checkKDTree(short *tree, PolysetHeader *ph, mgkdbbox box, int n);
+
+// Checks a whole tree: starts from a box that spans everything.
+int checkKDTree(short *tree, PolysetHeader *ph, int n)
+{
+    mgkdbbox box;
+    mgkdbbox *b = &box;
+    for (int i = 0; i < 3; i++) {
+        b->axis[i].lo = 0x77359400;
+        b->axis[i].hi = 0x88CA6C00;
+    }
+    return checkKDTree(tree, ph, box, n);
+}
