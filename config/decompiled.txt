@@ -5075,3 +5075,4 @@ initRamps__15SkillShieldBash   src/main/skillshieldbashramps.cpp
 initRamps__14SkillColdArrow   src/main/skillarrows.cpp
 soundStopAllSounds__Fv   src/main/soundmisc.cpp
 lgAudEnumHint   src/main/lgsetupkbd.cpp
+coreEndLoadingScreen__Fv   src/main/startnewworld.cpp

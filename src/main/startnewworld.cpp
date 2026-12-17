@@ -230,3 +230,19 @@ void coreGameStep(int n, int unused)
         pad[j].repeat = saved1[j];
     }
 }
+
+extern int loadThreadID;
+extern char coreLoadingScreenRunning;
+extern char loadingScreenRequestExit;
+extern "C" int ReferThreadStatus(int id, void *info);
+
+// Asks the loading-screen thread to exit and waits until it is dormant (status 0x10).
+void coreEndLoadingScreen(void)
+{
+    int status;
+    loadingScreenRequestExit = 1;
+    do {
+        status = ReferThreadStatus(loadThreadID, 0);
+    } while (status != 0x10);
+    coreLoadingScreenRunning = 0;
+}
