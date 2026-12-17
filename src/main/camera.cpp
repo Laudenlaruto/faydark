@@ -34,7 +34,8 @@ public:
     float fD8;                          // 0xD8
     char padDC[0xFC - 0xDC];
     float fFC;                          // 0xFC
-    char pad100[0x162 - 0x100];
+    char pad100[0x161 - 0x100];
+    signed char netCamPlayer;           // 0x161: the player the network camera follows
     short savedYaw;                     // 0x162
     short savedPitch;                   // 0x164
     char pad166[2];
@@ -60,6 +61,7 @@ public:
     void SetPitch(int v);
     void SetZoomDistance(float d);
     void DisableZooming();
+    void ChangeNetCam(int dir);
     void SetDistanceAtLevel(int level, float d);
     void BuildMatrix(float x, float y, float z, Point3 *out);
     int clampZoomMag();
@@ -289,7 +291,40 @@ void Camera::enforceMaxSpeed(Point3 *v)
         v->z = -1.0f;
 }
 
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+void coreStartSwitchScene(int scene);
+
 #ifdef NONMATCHING
+// NONMATCHING: 42/57 aligned, same size, registers only (retail keeps copies of n and cur for the loop, as if the search were
+// an inlined helper).
+// Switches the camera to the next (dir > 0) or previous player alive, wrapping around.
+void Camera::ChangeNetCam(int dir)
+{
+    int n = nmPlayersAlive;
+    int cur = netCamPlayer;
+    int i = 0;
+    int idx;
+    if (n > 0) {
+        for (; i < nmPlayersAlive; i++) {
+            if (cur == playersAlive[i])
+                break;
+        }
+    }
+    idx = i != n ? i : 0;
+    idx += dir;
+    if (dir > 0 && idx >= n) {
+        idx = 0;
+    } else if (dir < 0 && idx < 0) {
+        idx = n - 1;
+    }
+    netCamPlayer = playersAlive[idx];
+    if (netCamPlayer != cur) {
+        Reset(0, 0);
+        coreStartSwitchScene(10);
+    }
+}
+
 // NONMATCHING: SetZoomDistance 24/26 and SetDistanceAtLevel 27/31: retail emits min.s $f2,$f0,$f2 before the lw of
 // prevZoomLevel, we emit min.s $f2,$f2,$f0 after it (operand order tried: <, >, if); DisableZooming 14/33 aligned: retail
 // does not fold min(zoomMag=1.0, 1.0), it looks like SetZoomDistance's body inlined.
