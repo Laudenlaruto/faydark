@@ -10,7 +10,10 @@ struct Point2;
 namespace map {
 extern float mapOffset[2];      // where the map's origin sits on the screen
 extern int revealed;            // the whole map has been revealed
-extern int iconListCount;       // icons in the current level's list
+extern int mapwidth;
+extern int mapheight;
+void revealEntireMap(void);
+extern int iconListCount;      // icons in the current level's list
 
 void init(int level);
 int isRevealed();
