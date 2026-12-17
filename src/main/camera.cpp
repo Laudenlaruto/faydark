@@ -73,6 +73,7 @@ public:
     int Load(char *p);
     void Update();
     void doDebugCam();
+    int obtainTarget(Point3 *out);
     void doNormalCam();
     void checkYawReset();
     int determineBestController();
@@ -894,5 +895,135 @@ void Camera::doDebugCam()
         v[2] = m[8] * sy * 12.0f + m[6] * 0.5f * sx;
     }
     BuildMatrix(worldCameraPos[0] + v[0], worldCameraPos[1] + v[1], worldCameraPos[2] + v[2], 0);
+}
+#endif
+
+#ifdef NONMATCHING
+// NONMATCHING: draft, see the notes in the body; not compared closely yet.
+struct TgtObject {
+    char pad[0x10];
+    Point3 pos;
+};
+struct TgtCreature {
+    char pad[0x10];
+    Point3 pos;
+    char pad2[0x530 - 0x1C];
+    TgtObject *obj;
+};
+struct TgtPlayer {
+    char pad[0xAC];
+    float health;
+    char pad2[0x5570 - 0xB0];
+    TgtCreature *creature;
+    char pad3[0x5DB0 - 0x5574];
+};
+extern char netNetworkMode;
+extern char MC_SavingOrLoading;
+extern short netSlotUsed[];
+int netPlayerIsLocal(int);
+void matTransform(Point3 *out, Matrix34 *m, Point3 *in);
+void matUntransform34Vec(Point3 *out, Matrix34 *m, Point3 *in);
+
+// Works out the point the camera looks at (out) from the players: one follow target, the cutscene object, or the middle of
+// all local players; with several players it also sets the spread (fCC, fD0, fD4) the zoom uses. Returns 0 when there is
+// nobody to follow.
+int Camera::obtainTarget(Point3 *out)
+{
+    TgtPlayer *pl = (TgtPlayer *)player;
+    Point3 p[4];
+    Point3 c;
+    int i;
+    for (i = 0; i < nmPlayers; i++) {
+        if (netPlayerIsLocal(i) && pl[i].health != 0.0f && pl[i].creature)
+            break;
+    }
+    if (localNmPlayersAlive == 0) {
+        if (!netNetworkMode)
+            return 0;
+        if (nmPlayersAlive == 0 && !netSlotUsed[netCamPlayer])
+            return 0;
+        if (!pl[netCamPlayer].creature)
+            return 0;
+        hudDisplayNetCamToggle = 1;
+        out->x = pl[netCamPlayer].creature->pos.x;
+        out->y = pl[netCamPlayer].creature->pos.y;
+        out->z = pl[netCamPlayer].creature->pos.z + fFC;
+        return 1;
+    }
+    netCamPlayer = i;
+    if (((int *)this)[0x64 / 4]) {
+        TgtObject *o = pl[playersAlive[0]].creature->obj;
+        float s = zoomDist * 0.125f;
+        float dx = -worldCameraMatrix[1] * s;
+        float dy = -worldCameraMatrix[4] * s;
+        float dz = -worldCameraMatrix[7] * s;
+        out->x = o->pos.x;
+        out->y = o->pos.y;
+        out->z = o->pos.z;
+        out->z += dz;
+        out->x += dx;
+        out->y += dy;
+        return 1;
+    }
+    if (nmPlayers != 0 && (f48 == 0 || MC_SavingOrLoading)) {
+        float lo = -100000.0f;
+        float hi = 100000.0f;
+        int k, minX = 0, minY = 0, maxX = 0, maxY = 0;
+        for (k = 0; k < localNmPlayersAlive; k++) {
+            matTransform(&p[k], (Matrix34 *)worldCameraMatrix, &pl[localPlayersAlive[k]].creature->pos);
+            p[k].x /= p[k].z;
+            p[k].y /= p[k].z;
+            if (p[k].z < hi)
+                hi = p[k].z;
+            if (lo < p[k].z)
+                lo = p[k].z;
+        }
+        for (k = 1; k < localNmPlayersAlive; k++) {
+            if (p[minX].x > p[k].x)
+                minX = k;
+            if (p[minY].y > p[k].y)
+                minY = k;
+            if (p[maxX].x < p[k].x)
+                maxX = k;
+            if (p[maxY].y < p[k].y)
+                maxY = k;
+        }
+        {
+            float depth = (lo + hi) * 0.5f;
+            float dx = p[maxX].x - p[minX].x;
+            float dy = p[maxY].y - p[minY].y;
+            c.z = depth;
+            c.x = (p[minX].x + p[maxX].x) * 0.5f * depth;
+            c.y = (p[maxY].y + p[minY].y) * 0.5f * depth;
+            fCC = dx < 0 ? -dx : dx;
+            if (fCC > 1.0f)
+                fCC = 1.0f;
+            fD0 = dy < 0 ? -dy : dy;
+            if (fD0 > 1.0f)
+                fD0 = 1.0f;
+            fD4 = fCC * fCC + fD0 * fD0;
+            if (fD4 > 1.0f)
+                fD4 = 1.0f;
+        }
+        matUntransform34Vec(out, (Matrix34 *)worldCameraMatrix, &c);
+        out->x += worldCameraPos[0];
+        out->y += worldCameraPos[1];
+        out->z += worldCameraPos[2];
+    } else {
+        int k;
+        out->x = 0.0f;
+        out->z = 0.0f;
+        out->y = 0.0f;
+        for (k = 0; k < localNmPlayersAlive; k++) {
+            out->x += pl[localPlayersAlive[k]].creature->pos.x;
+            out->y += pl[localPlayersAlive[k]].creature->pos.y;
+            out->z += pl[localPlayersAlive[k]].creature->pos.z;
+        }
+        out->z /= (float)localNmPlayersAlive;
+        out->x /= (float)localNmPlayersAlive;
+        out->y /= (float)localNmPlayersAlive;
+    }
+    out->z += fFC;
+    return 1;
 }
 #endif
