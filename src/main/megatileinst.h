@@ -33,6 +33,8 @@ struct MegatileInst {
     int getHeight() const;
     int getExitXpos(int i) const;
     int getExitYpos(int i) const;
+    int getExitZpos(int i) const;
+    int getExitDir(int i) const;
     int getEdgeflag(int rot, int x, int y) const;
     float calcCurvi(int a, int b) const;
     float dist(int a, int b) const;

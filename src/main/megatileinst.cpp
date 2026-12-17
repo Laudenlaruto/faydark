@@ -805,3 +805,98 @@ void MGWorldmap::remove(MegatileInst *m, int x, int y)
         }
 }
 #endif
+
+extern int mt_reverse[4];
+extern int mtcExit;
+float mtcGetCurvi(int b, float w, const char *name);
+float mtcGetBranchi(int b, float w, const char *name);
+float mtcGetweight(int b, float w, const char *name, const char *bank);
+
+#ifdef NONMATCHING
+// 126/467 aligned (0x664 vs 0x74c). The addPossible arguments after the position (z, the neighbour's exit, the entry) are guesses.
+// Works out, for every entry of the instance that is still free, which megatiles could be attached there (weighted by the
+// route's curviness and branchiness); 1 when the instance can't be completed.
+int MGInst::init(MGGlobals *g)
+{
+    int i, free = 0, ok = 1;
+    for (i = 0; i < mega->getExitCount(); i++) {
+        int v = *g->get(x + mega->getExitXpos(i), y + mega->getExitYpos(i));
+        if (v == (int)owner) {
+            if (v == 0) {
+                entries[i].state = 0;
+            } else {
+                entries[i].state = 1;
+                free++;
+            }
+        } else {
+            entries[i].state = 0;
+            if (v != 0)
+                ok = 0;
+        }
+        entries[i].child = 0;
+    }
+    if (owner == 0 ? free != 0 : free != 1)
+        return 1;
+    if (selected != -1 && entries[selected].state == 1)
+        return 1;
+    if (!ok)
+        return 1;
+    for (i = 0; i < mega->getExitCount(); i++) {
+        if (entries[i].state != 0)
+            continue;
+        Exits *ex = &exits[i];
+        if (i == selected) {
+            ex->b = b;
+            ex->weight = weight + mega->dist(c, i);
+        } else {
+            ex->b = b + 1;
+            ex->weight = mega->dist(c, i);
+        }
+        ex->count = 0;
+        ex->total = 0;
+        float curvi = mtcGetCurvi(ex->b, ex->weight, (const char *)mega->rot);
+        float branchi = mtcGetBranchi(ex->b, ex->weight, (const char *)mega->rot);
+        int nx = x + mega->getExitXpos(i) - mt_dx[mega->getExitDir(i)];
+        int ny = y + mega->getExitYpos(i) - mt_dy[mega->getExitDir(i)];
+        int nz = a + mega->getExitZpos(i);
+        for (int bi = 0; bi < mgrg->bankCount; bi++) {
+            MegatileInstBank *bank = &mgrg->banks[bi];
+            float w = mtcGetweight(ex->b, ex->weight, (const char *)mega->rot, (const char *)bank->unk0);
+            int isExit = bank->unk0 == mtcExit;
+            if (w == 0.0f)
+                continue;
+            for (int k = 0; k < bank->unk8; k++) {
+                MegatileInst *cand = (MegatileInst *)((char *)bank->unk4 + k * 0xC);
+                if (cand->tile == mega->tile)
+                    continue;
+                for (int ce = 0; ce < cand->getExitCount(); ce++) {
+                    if (mega->getExitDir(i) != mt_reverse[cand->getExitDir(ce)])
+                        continue;
+                    int px = nx - cand->getExitXpos(ce);
+                    int py = ny - cand->getExitYpos(ce);
+                    int pz = nz - cand->getExitZpos(ce);
+                    if (!g->test(px, py, cand))
+                        continue;
+                    int n = cand->getExitCount();
+                    double f = 1.0 - 1.0 / pow(2.0, (double)((n == 1 ? 2 : n) - 2));
+                    if (n == 1 || isExit) {
+                        ex->addPossible(cand, px, py, pz, ce, i, w * (float)pow(2.0, (double)branchi * f));
+                    } else {
+                        for (int j = 0; j < n; j++) {
+                            if (j == ce)
+                                continue;
+                            double cv = (double)curvi * (double)cand->calcCurvi(ce, j);
+                            ex->addPossible(cand, px, py, pz, ce, j, w * (float)pow(2.0, cv + (double)branchi * f));
+                        }
+                    }
+                }
+            }
+        }
+        if (ex->count == 0)
+            return 1;
+        if (ex->count > 128)
+            ex->count = 128;
+    }
+    return 0;
+}
+#endif
