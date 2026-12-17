@@ -17,8 +17,8 @@ struct Line {
     char *name;                        // 0x00
     int count;                         // 0x04: number of points
     int closed;                         // 0x08
-    char pad0C[4];
-    float length;                       // 0x10: total length
+    int flags;                          // 0x0C: bit 0 is set for lines that can be collided with
+    float length;                      // 0x10: total length
     char *points;                       // 0x14: 0x40 bytes a point
 };
 
@@ -189,14 +189,61 @@ static float initPosition(gameLinePathState *s)
 struct LinePoint {
     Point3 pos;
     Point3 dir;                         // 0x0C: the plane the point is crossed on
-    char pad18[0x30 - 0x18];
-    float seg;                          // 0x30: length of the segment starting here
+    Point3 normal;                      // 0x18: faces the side the line is walked on
+    char pad24[0x30 - 0x24];
+    float seg;                         // 0x30: length of the segment starting here
     float cum;                          // 0x34: length of the line before this point
     char pad38[8];
 };
 inline LinePoint *Line::pt(int i) { return (LinePoint *)(points + i * 64); }
 float distanceToPlane(Point3 *p, Point3 *n, Point3 *q);
 short iatan2(float y, float x);
+
+struct gameLineCollisionPacket {
+    Line *line;                         // 0x00
+    LinePoint *point;                   // 0x04: the point the segment starts at
+    Point3 pos;                         // 0x08: where the ray crosses it
+    int pad14;
+};
+
+// NONMATCHING: 51/177 aligned, 0x2a0 vs 0x2cc: retail spills `out` to the stack around the distanceToPlane call and
+// copies the hit with ldl/ldr; walks every collidable line and writes up to `max` hits.
+int gameLineRayCollision(Point3 *a, Point3 *b, gameLineCollisionPacket *out, int max)
+{
+    int found = 0;
+    Point3 d;
+    d.x = a->x - b->x;
+    d.y = a->y - b->y;
+    d.z = a->z - b->z;
+    for (int li = 0; li < gameLineCount; li++) {
+        Line *l = gameLines[li];
+        if (!(l->flags & 1)) continue;
+        int n = l->closed == 0 ? l->count - 1 : l->count;
+        for (int i = 0; i < n; i++) {
+            LinePoint *p = l->pt(i);
+            float rx = p->pos.x - b->x;
+            float ry = p->pos.y - b->y;
+            float rz = p->pos.z - b->z;
+            float den = d.x * p->normal.x + d.y * p->normal.y + d.z * p->normal.z;
+            if (den > 0.0f && den < 0.01f) den = 0.01f;
+            if (den < 0.0f && -0.01f < den) den = -0.01f;
+            float t = (rx * p->normal.x + ry * p->normal.y + rz * p->normal.z) / den;
+            if (t < 0.0f || t > 1.0f) continue;
+            Point3 hit;
+            hit.x = b->x + d.x * t;
+            hit.y = b->y + d.y * t;
+            hit.z = b->z + d.z * t;
+            float e = distanceToPlane(&p->pos, &p->dir, &hit);
+            if (e < -0.25f || p->seg + 0.25f < e) continue;
+            out[found].point = p;
+            out[found].line = l;
+            out[found].pos = hit;
+            found++;
+            if (found == max) return found;
+        }
+    }
+    return found;
+}
 
 // NONMATCHING: 68/171 aligned, 0x2a8 vs 0x2cc: retail uses fewer saved registers (frame 64 against 80) and the heading
 // normalisation (rsqrt.s) is not pinned down; the line search is inlined here as in retail.
