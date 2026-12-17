@@ -161,7 +161,7 @@ class SkillDarkness : public Skill { public: SkillDarkness();void initRamps(); i
 class SkillUndeadShield : public Skill { public: SkillUndeadShield();void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillEntangle : public Skill { public: SkillEntangle();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillFireWeapons : public Skill { public: SkillFireWeapons();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
-class SkillClericRoot : public Skill { public: SkillClericRoot();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
+class SkillClericRoot : public Skill { public: SkillClericRoot();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillConvertEnemy : public Skill { public: SkillConvertEnemy();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level);
 #ifdef NONMATCHING
     void initRamps();
