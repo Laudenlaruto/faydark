@@ -5,10 +5,12 @@ struct Point3 {
 };
 
 void *blockAlloc(int size);
+void operator delete(void *p);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 struct Line {
     Line(Point3 at, short heading, char **tags);
+    ~Line();
     char *name;                         // 0x00
     int count;                         // 0x04: number of points
     int closed;                         // 0x08
@@ -28,6 +30,22 @@ void gameLineAdd(Line *line)
     int next = n + 1;
     gameLines[n] = line;
     *p = next;
+}
+
+// Deletes every line of the table.
+void gameLineClear(void)
+{
+    int i = 0;
+    if (gameLineCount > 0) {
+        Line **p = gameLines;
+        do {
+            Line *l = *p++;
+            if (l != 0)
+                delete l;
+            i++;
+        } while (i < gameLineCount);
+    }
+    gameLineCount = 0;
 }
 
 // Builds a line from the level's tags and adds it to the table.
