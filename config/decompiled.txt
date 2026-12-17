@@ -5055,3 +5055,5 @@ initRamps__18SkillAncestralCall              src/main/skillancestralcallramps.cp
 initRamps__19SkillSummonSkeleton             src/main/skillsummonskeletonramps.cpp
 initRamps__21SkillLightningWeapons           src/main/skilllightningweaponsramps.cpp
 initRamps__16SkillFireWeapons                src/main/skillfireweaponsramps.cpp
+initRamps__9SkillRoot                        src/main/skillrootramps.cpp
+initRamps__16SkillColdWeapons                src/main/skillcoldweaponsramps.cpp

@@ -1,8 +1,7 @@
 // SkillRoot::initRamps (unit main/SkillRoot).
 #include "skill.h"
+#include "rampview.h"
 
-#ifdef NONMATCHING
-// 18/21 aligned, same size: the scheduler hoists a `= 1` short store, retail keeps source order.
 extern const float D_00482C08;
 extern const float D_00482C0C;
 extern const float D_00482C10;
@@ -10,21 +9,21 @@ extern const float D_00482C14;
 
 void SkillRoot::initRamps()
 {
+    RampView *p = (RampView *)this;
     float a = D_00482C08;
     float b = D_00482C0C;
     float c = D_00482C10;
     float d = D_00482C14;
-    f24 = a;
-    f34 = d;
-    f1A = 5;
-    f28 = b;
-    f1C = 50;
-    f2C = c;
-    f16 = 1;
-    f20 = 88;
-    f0E = 1;
-    f18 = 1;
-    f10 = 1;
-    f12 = 1;
+    p->f24 = a;
+    p->f34 = d;
+    p->f1A = 5;
+    p->f28 = b;
+    p->f1C = 50;
+    p->f2C = c;
+    p->f16 = 1;
+    p->f20 = 88;
+    p->f0E = 1;
+    p->f18 = 1;
+    p->f10 = 1;
+    p->f12 = 1;
 }
-#endif
