@@ -450,3 +450,33 @@ float getQuality(MegatileInst *m, int x, int y, double a, double b)
     double f = 1.0 - 2.0 / pow(2.0, n - 2);
     return pow(2.0, a * m->calcCurvi(x, y) + b * f);
 }
+
+#ifdef NONMATCHING
+// 50/86 aligned (0x158 vs 0x150): retail copies the argument registers up front and addresses the entry from this+4/this+8;
+// a Possible* local with retail's store order is worse (33/84); permuter found nothing.
+// Adds an exit to the pool; once it holds 128 the new one replaces a random slot with probability 128/count.
+void MGInst::Exits::addPossible(MegatileInst *m, int a, int b, int c, int d, int f, float weight)
+{
+    int i;
+    if (weight <= 0.0f)
+        weight = 1.0f;
+    i = count++;
+    if (i >= 128) {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        i = (int)((float)(int)(eRandState >> 16) * (1.0f / 65536.0f) * (float)count);
+        if (i >= 128)
+            return;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        i = (int)((float)(int)(eRandState >> 16) * (1.0f / 65536.0f) * 128.0f);
+        total -= e[i].weight;
+    }
+    e[i].weight = weight;
+    e[i].a = a;
+    e[i].b = b;
+    e[i].mega = m;
+    e[i].c = c;
+    e[i].d = d;
+    e[i].f = f;
+    total += weight;
+}
+#endif

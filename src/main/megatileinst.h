@@ -54,14 +54,17 @@ struct MGInst {
     // The exits that could still be taken, each with a weight.
     struct Exits {
         struct Possible {
-            char pad00[0x14];
+            int a, b, c, d, f;          // 0x00
             float weight;               // 0x14
-            char pad18[4];
+            MegatileInst *mega;         // 0x18
         } e[128];
         int count;                      // 0xE00
         int pad_E04[2];
         float total;                    // 0xE0C: the weights' sum
 
+#ifdef NONMATCHING
+        void addPossible(MegatileInst *m, int a, int b, int c, int d, int f, float weight);
+#endif
         int pickRandom();
     };
 
