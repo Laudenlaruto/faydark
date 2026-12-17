@@ -719,7 +719,7 @@ struct MegatileRoot {
     int itemCount;                  // 0x24
     char *items;                    // 0x28: itemCount megatiles of 0xCC bytes
     char pad02C[4];
-    short hasTable;                 // 0x30
+    unsigned short hasTable;        // 0x30
     char pad032[2];
     int *table;                     // 0x34: 33 rows of 8 ints, two offsets each
     int mode;                       // 0x38
@@ -760,7 +760,7 @@ void megatileInit(MegatileRoot *root, void *world)
         megatileItemInit((Megatile *)(root->items + i * 0xCC), world);
     if (root->table)
         root->table = (int *)((char *)root->table + off);
-    if (root->hasTable && root->hasTable >= 0 && root->hasTable < 4) {
+    if (root->hasTable && root->hasTable < 4) {
         int *p = root->table;
         for (i = 0; i < 0x21; i++) {
             p[3 + i * 8] += off;
