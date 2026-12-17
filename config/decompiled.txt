@@ -4814,6 +4814,7 @@ __14FireTrailMakerG6Point3sP10GameObjectT3fffssf src/main/firetrailmakerctor.cpp
 floorClear__Fv                                   src/main/floor.cpp
 floorInit__Fv                                    src/main/floor.cpp
 floorPutSaveInfo__FPc                            src/main/floor.cpp
+soundSleep__Fv                                   src/main/soundsleep.cpp
 soundQuiet__Fv                                   src/main/soundmisc.cpp
 findChannel__Fv                                  src/main/soundmisc.cpp
 soundIOPDisable__Fv                              src/main/soundmisc.cpp
