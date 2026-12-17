@@ -437,7 +437,6 @@ extern GameObject *shootGoalIgnore;
 extern float shootGoalZ;
 extern _worldHeader *shootGoalWorld;
 extern float shootGoalRange2;
-extern const float D_0048002C, D_00480030;
 float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int mask);
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who, GameObject **hit,
                               int mask, int flags);
@@ -459,7 +458,7 @@ int shootGoal(Point2 p)
     pd->x = g->x - p.x;
     dir.y = g->y - p.y;
     dir.z = 0.0f;
-    return D_0048002C < worldHitscanWithObjects(shootGoalWorld, from, dir, 1200.0f, shootGoalIgnore, 0, 0, 0);
+    return 0.98f < worldHitscanWithObjects(shootGoalWorld, from, dir, 1200.0f, shootGoalIgnore, 0, 0, 0);
 }
 
 // The opposite test: true when the goal cannot be shot at from p.
@@ -479,7 +478,7 @@ int noShootGoal(Point2 p)
     pd->x = g->x - p.x;
     dir.y = g->y - p.y;
     dir.z = 0.0f;
-    return worldHitscan(shootGoalWorld, from, dir, 1200.0f, 0) < D_00480030;
+    return worldHitscan(shootGoalWorld, from, dir, 1200.0f, 0) < 0.98f;
 }
 
 // --- netPlayerIsConnected (main/GameObject; NetPartner as for netDisconnectPlayer above). Matched by luck in
@@ -855,9 +854,6 @@ extern const char D_0045E5D0[];  // "exrejuvpotion"
 extern const char D_0045E5F0[];  // "giantrejuvpotion"
 extern const char D_0045E618[];  // "fullrejuvpotion"
 extern const char D_0045E640[];  // "recallpotion"
-extern const float D_0047FB38;  // difficulty weight
-extern const float D_0047FB3C;  // mana roll scale
-extern const float D_0047FB40;  // health roll scale
 extern int gameDifficulty;
 extern float worldDifficulty;
 extern unsigned int syncRandState;
@@ -885,12 +881,12 @@ static char *healthPotions[9] asm("healthPotions.1171") = {
 // strength depending on the world and game difficulty.
 void item::makeRandomPotion(description *d)
 {
-    float diff = worldDifficulty * D_0047FB38;
+    float diff = worldDifficulty * 0.16f;
     int roll = syncRand();
     float f;
 
     if (roll <= 0x8C9F) {
-        f = syncRand() * 0.0000152587890625f * D_0047FB3C + diff;
+        f = syncRand() * 0.0000152587890625f * 0.2f + diff;
         if (f <= 1.0f)
             create(manaPotions[11 - gameDifficulty * 3], d, -1, 0);
         else if (f <= 2.0f)
@@ -898,7 +894,7 @@ void item::makeRandomPotion(description *d)
         else
             create(manaPotions[9 - gameDifficulty * 3], d, -1, 0);
     } else if (roll <= 0xEA5F) {
-        f = syncRand() * 0.0000152587890625f * D_0047FB40 + diff;
+        f = syncRand() * 0.0000152587890625f * 0.2f + diff;
         if (f <= 1.0f)
             create(healthPotions[11 - gameDifficulty * 3], d, -1, 0);
         else if (f <= 2.0f)

@@ -412,8 +412,5 @@ extern const char D_00483218[];  // "arrows"
 float gameTreasureRamp();
 float gameItemTreasureRamp();
 extern const char D_00483250[];  // "potion"
-extern const float D_0047FB38;  // makeRandomPotion: difficulty weight
-extern const float D_0047FB3C;  // makeRandomPotion: mana roll scale
-extern const float D_0047FB40;  // makeRandomPotion: health roll scale
 
 #endif

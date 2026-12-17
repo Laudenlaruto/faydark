@@ -87,7 +87,6 @@ Fire::Fire(Point3 pos) : GameObject(pos, 0, 0)
 
 extern const char D_004850F0[];         // "%d,%d"
 
-extern float D_00480B14;                // the recall effect's starting size
 
 // The effect of a recall: a glowing cylinder where the player stands, and the effect's own timers (the order of the four
 // stores is the permuter's: f50, f58, the float, f54).
@@ -97,7 +96,7 @@ RecallEffect::RecallEffect(Point3 at) : GameObject(at, 0, 0)
     new (blockAlloc(sizeof(GlowingCylinder))) GlowingCylinder(pos, 70, 86, 126, 250);
     f50 = 0;
     f58 = 0;
-    f5C = D_00480B14;
+    f5C = 6.5218373f;
     f54 = 1;
 }
 
@@ -230,10 +229,6 @@ void fxWeaponToSparkles(_modelHeader *holder, _modelHeader *weapon, AnimationSta
 
 extern const char D_0046CFB0[];         // "cylinder.vif"
 extern const char D_0046CFC0[];         // "cylinder.tex"
-extern float D_004807DC;                // 1 / 10: the fade-in of the cylinder's ambient light
-extern float D_004807E0;
-extern float D_004807E4;                // the size of the first and second cylinder
-extern float D_004807E8;                // the size of the third
 _drawRecord *modelDrawEffect(_modelHeader *m, _texture *t, int a, Matrix34 *mat, float f, AnimationState *st, unsigned long flags);
 void matMakeTrans(Matrix34 *m, Point3 at);
 void matRot(Matrix34 *m, int axis, short angle);
@@ -247,12 +242,12 @@ void GlowingCylinder::msg_draw()
     float fade = 1.0f;
     int n = f4C;
     if (n >= 61) {
-        fade = (70.0f - n) * D_004807DC;
+        fade = (70.0f - n) * 0.1f;
         color[0] = (int)(f50 * fade);
         color[1] = (int)(f52 * fade);
         color[2] = (int)(f54 * fade);
     } else if (n < 10) {
-        fade = n * D_004807E0;
+        fade = n * 0.1f;
         color[0] = (int)(f50 * fade);
         color[1] = (int)(f52 * fade);
         color[2] = (int)(f54 * fade);
@@ -266,7 +261,7 @@ void GlowingCylinder::msg_draw()
     Matrix34 mat;
     matMakeTrans(&mat, pos);
     matRot(&mat, 2, frameNm * 128);
-    matScale(&mat, D_004807E4, D_004807E4, fade + 1.0f);
+    matScale(&mat, 0.8f, 0.8f, fade + 1.0f);
     _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CFB0);
     _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046CFC0);
     modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
@@ -276,20 +271,12 @@ void GlowingCylinder::msg_draw()
     modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
     matMakeTrans(&mat, pos);
     matRot(&mat, 2, frameNm * 630 / 4);
-    matScale(&mat, D_004807E8, D_004807E8, fade + 1.0f);
+    matScale(&mat, 1.2f, 1.2f, fade + 1.0f);
     modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
     lightResetOptionalParams();
 }
 
 extern void lightSetAmbientColor(short *color);
-extern float D_00480938;                // 1 / 30 twice (the fade-in and the fade-out are separate constants)
-extern float D_0048093C;
-extern float D_00480940;                // 2.965: the depth of the shaft's cylinders below the fade
-extern float D_00480944;                // 1.137 and 1.083: the first cylinder's width
-extern float D_00480948;
-extern float D_0048094C;                // 371.638: how high the shaft stands
-extern float D_00480950;                // 0.2 and 0.4: how much wider the second and third cylinders are
-extern float D_00480954;
 
 // A shaft of light: its colour (f54, f56, f58) fades in over the first 30 frames of its life and out over the last 30; the
 // ambient light takes the faded colour and the model of the cylinder is drawn three times around the shaft, the first
@@ -301,12 +288,12 @@ void GlowingShaft::msg_draw()
     float width;
     int n = f4C;
     if (n > f50 - 30) {
-        fade = ((float)f50 - n) * D_00480938;
+        fade = ((float)f50 - n) * 0.033333332f;
         color[0] = (int)(f54 * fade);
         color[1] = (int)(f56 * fade);
         color[2] = (int)(f58 * fade);
     } else if (n < 30) {
-        fade = n * D_0048093C;
+        fade = n * 0.033333332f;
         color[0] = (int)(f54 * fade);
         color[1] = (int)(f56 * fade);
         color[2] = (int)(f58 * fade);
@@ -320,21 +307,21 @@ void GlowingShaft::msg_draw()
     _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CFB0);
     _texture *tex = (_texture *)lumpFindResource((char *)D_00485098, (char *)D_0046CFC0);
     Matrix34 mat;
-    width = D_00480944;
-    float depth = -(fade + D_00480940);
-    Point3 scale(width, D_00480948, depth);
-    Point3 at = pos + Point3(0, 0, depth + D_0048094C);
+    width = 1.1369999f;
+    float depth = -(fade + 2.965f);
+    Point3 scale(width, 1.083f, depth);
+    Point3 at = pos + Point3(0, 0, depth + 371.638f);
     matMakeTrans(&mat, at);
     matRot(&mat, 2, frameNm * 128);
     matScale(&mat, scale.x, scale.y, scale.z);
     modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
     matMakeTrans(&mat, at);
     matRot(&mat, 2, -frameNm * 145);
-    matScale(&mat, scale.x + D_00480950, scale.y + D_00480950, scale.z + D_00480950);
+    matScale(&mat, scale.x + 0.2f, scale.y + 0.2f, scale.z + 0.2f);
     modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
     matMakeTrans(&mat, at);
     matRot(&mat, 2, frameNm * 630 / 4);
-    matScale(&mat, scale.x + D_00480954, scale.y + D_00480954, scale.z + D_00480954);
+    matScale(&mat, scale.x + 0.4f, scale.y + 0.4f, scale.z + 0.4f);
     modelDrawEffect(model, tex, 3, &mat, 2000.0f, 0, -1);
     lightResetOptionalParams();
 }
@@ -711,7 +698,6 @@ PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags,
 }
 
 extern const char D_0046D010[];         // "equipmnt.lmp"
-extern float D_00480910;                // the chunk's size
 void matMakeTrans(Matrix34 *m, Point3 at);
 void matRot(Matrix34 *m, int axis, short angle);
 void matScale(Matrix34 *m, float x, float y, float z);
@@ -723,7 +709,7 @@ void IceChunk::msg_run()
     f4C--;
     matMakeTrans(&mat, pos);
     matRot(&mat, 2, frameNm * 128);
-    matScale(&mat, D_00480910, D_00480910, 1.0f);
+    matScale(&mat, 0.8f, 0.8f, 1.0f);
     _modelHeader *model = (_modelHeader *)lumpFindResource((char *)D_0046D010, (char *)D_0046D020);
     _texture *tex = (_texture *)lumpFindResource((char *)D_0046D010, (char *)D_0046D030);
     modelDraw(model, tex, 5, pos, &mat, 0, -1, 0, 0);
@@ -882,7 +868,6 @@ void FrostStormIceShard::msg_run()
 #ifdef NONMATCHING
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
-extern float D_00480984, D_00480988, D_0048098C, D_00480990, D_00480998;
 // NONMATCHING draft from the asm, 52/255 aligned, 0x2f4 vs 0x40c (retail inlines the LightEffect ctor and the Light stores
 // are in another order; the constants D_00480984..98 are declared, not yet named): a blue light (radius `scale` * D_00480984, clamped to [79, 300]) that
 // follows the caster; when the caster's state bits 5-6 are 01 a second, bigger light effect (inlined LightEffect ctor in
@@ -890,7 +875,7 @@ extern float D_00480984, D_00480988, D_0048098C, D_00480990, D_00480998;
 FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir)
     : GameObject(pos, 0, 0)
 {
-    float r = scale * D_00480984;
+    float r = scale * 1.715958f;
     if (r > 300.0f)
         r = 300.0f;
     if (r < 79.0f)
@@ -901,7 +886,7 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
     Light *l = &light;
     l->castsFloorLight = 0;
     *(Point3 *)&l->x = at;
-    l->worldDirW = D_00480988;
+    l->worldDirW = 0.7f;
     l->f10 = 150;
     l->radius = r;
     l->worldRadius = r;
@@ -919,11 +904,11 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
     f54 = scale;
     flags |= 1;
     if ((owner->flags & 0x60) == 0x20) {
-        f50 = (int)((float)frameNm + D_0048098C);
+        f50 = (int)((float)frameNm + 40.499997f);
         f4C = f50 + delay;
         new (blockAlloc(sizeof(LightEffect)))
             LightEffect(Point3(pos.x, pos.y, pos.z + 12.0f), 0.0f, 128.0f, 255.0f, 100.0f, 0.0f, 128.0f, 255.0f, 100.0f,
-                        f54 + f54, 0.0f, D_00480990, 80.0f * 0.0166666675f, 0, 1);
+                        f54 + f54, 0.0f, 0.65f, 80.0f * 0.0166666675f, 0, 1);
     } else {
         f50 = 0;
         f4C = frameNm + delay;
@@ -931,7 +916,7 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
     *(int *)((char *)this + 0x1C) = 0;
     f58 = 1.0f;
     f5C = count;
-    f60 = Point3(dir.x * D_00480998, dir.y * D_00480998, dir.z * D_00480998);
+    f60 = Point3(dir.x * 0.016666666f, dir.y * 0.016666666f, dir.z * 0.016666666f);
     listOnewayLink(&f6C, (ListHead *)owner, owner);
     objectAddToRunList(this);
 }
@@ -954,7 +939,6 @@ public:
     GameObject *clone();
     void msg_run();
 };
-extern float D_00480A04, D_00480A08, D_00480A10;
 int soundPlaySequence(AnimationHeader *a, GameObject *o, float vol);
 // NONMATCHING draft from the asm, 75/261 aligned, 0x30c vs 0x424: the same shape as the FrostStormSpell constructor (a light of radius `scale`
 // clamped to [79, 300] that follows the caster, plus a second light effect when the caster's state bits 5-6 are 01), with an
@@ -963,7 +947,7 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
                                  AnimationHeader *snd)
     : GameObject(pos, 0, 0)
 {
-    float r = scale * D_00480984;
+    float r = scale * 1.715958f;
     if (r > 300.0f)
         r = 300.0f;
     if (r < 79.0f)
@@ -992,11 +976,11 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
     f54 = scale;
     flags |= 3;
     if ((owner->flags & 0x60) == 0x20) {
-        f50 = (int)((float)frameNm + D_00480A04);
+        f50 = (int)((float)frameNm + 40.499997f);
         f4C = f50 + delay;
         new (blockAlloc(sizeof(LightEffect)))
             LightEffect(Point3(pos.x, pos.y, pos.z + 12.0f), 255.0f, 128.0f, 0.0f, 100.0f, 255.0f, 128.0f, 0.0f, 100.0f,
-                        f54 + f54, 0.0f, D_00480A08, 80.0f * 0.0166666675f, 0, 1);
+                        f54 + f54, 0.0f, 0.65f, 80.0f * 0.0166666675f, 0, 1);
     } else {
         f50 = 0;
         f4C = frameNm + delay;
@@ -1004,7 +988,7 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
     *(int *)((char *)this + 0x1C) = 0;
     f58 = 1.0f;
     f5C = count;
-    f60 = Point3(dir.x * D_00480A10, dir.y * D_00480A10, dir.z * D_00480A10);
+    f60 = Point3(dir.x * 0.016666666f, dir.y * 0.016666666f, dir.z * 0.016666666f);
     fAC = -1;
     if (snd)
         fAC = soundPlaySequence(snd, this, 1.0f);
@@ -1014,7 +998,6 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
 
 extern ParticleDef rainoffireCloud, rainoffireDrops;
 void lightUpdatePosition(Light *l);
-extern float D_00480A18;
 void soundStopSound(int id);
 // NONMATCHING draft from the asm, 185/394 aligned, 0x5ac vs 0x63c (the cloud particles' distance cap is a guess): the spell moves by f60 each frame and the radius f54 grows by f58 (f58 is 1
 // until the spell ends, then D_00480A18). While f58 is 1 it rains five cloud particles from the top of the spell in a circle
@@ -1090,7 +1073,7 @@ void RainOfFireSpell::msg_run()
         if (f4C < frameNm) {
             soundStopSound(fAC);
             fAC = -1;
-            f58 = D_00480A18;
+            f58 = 0.95f;
             if (f54 < 12.0f)
                 delete this;
         }
@@ -1156,14 +1139,12 @@ static inline Point3 randomUnitDirection(GameObject *o)
 }
 
 extern ParticleDef fireParticle_007D5FC0;
-extern float D_004807F0;
 
 #ifdef NONMATCHING
 // Draft, 93/178 aligned, 0x2a8 vs 0x2c8: the calls and the random direction loop are right; retail keeps the shadow-point count
 // in s7 and the matrix in fp (ours s5/s7) and spends eight more instructions in the loops (the global generator state is kept in
 // a register across the three particles in a way this order of statements does not reproduce).
 extern unsigned int eRandState;
-extern float D_00480914;                // how fast the dust of a weapon flies
 
 // One step of GameObject::eRand(), on the global state.
 static inline unsigned int eRandStep()
@@ -1176,11 +1157,6 @@ static inline unsigned int eRandStep()
 // random steps and the particle call), but retail keeps more constants in float registers across the loops (f27 = D_00480820
 // from the start) and numbers the saved registers differently.
 extern ParticleDef crispyCritterParticle;
-extern float D_00480820;
-extern float D_00480824;
-extern float D_00480828;
-extern float D_0048082C;
-extern float D_00480830;
 
 // Burns a creature to a crisp: embers at its shadow points, as many as the cubed size of the point's neighbourhood allows,
 // flung out with a random velocity and pushed sideways by `drift` along the heading when that is not 0.
@@ -1197,19 +1173,19 @@ void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *ani
             modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
             acc += f * f * f;
             while (acc > 0.0f) {
-                acc -= D_0048082C;
+                acc -= 8.09e+10f;
                 Point3 start;
                 Point3 vel;
-                float s = f * D_00480824 * D_00480828;
+                float s = f * 0.00001f * 35.35f;
                 start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
                 start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
                 start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
                 start.x += p.x;
                 start.y += p.y;
                 start.z += p.z;
-                vel.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * D_00480820;
-                vel.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * D_00480820;
-                vel.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * D_00480830;
+                vel.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f;
+                vel.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f;
+                vel.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 1.14f;
                 if (drift != 0.0f) {
                     Point3 push;
                     push.x = icos(heading) * drift;
@@ -1246,9 +1222,9 @@ void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *
                 dir.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
                 dir.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
             } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
-            dir.x *= D_00480914;
-            dir.y *= D_00480914;
-            dir.z = dir.z * D_00480914 - 4.0f;
+            dir.x *= 3.45f;
+            dir.y *= 3.45f;
+            dir.z = dir.z * 3.45f - 4.0f;
             Point3 start;
             start.x = (float)((int)(eRandStep() % 6) - 3) + p.x;
             start.y = (float)((int)(eRandStep() % 6) - 3) + p.y;
@@ -1340,7 +1316,7 @@ void Fire::msg_run()
         } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
         vel.x *= 2.0f;
         vel.y *= 2.0f;
-        vel.z = vel.z * 2.0f + D_004807F0;
+        vel.z = vel.z * 2.0f + 4.8f;
         do {
             at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
