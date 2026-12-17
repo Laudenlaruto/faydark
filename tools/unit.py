@@ -151,9 +151,18 @@ def main():
         unit = args[0]
     else:
         units = list(queue_units())
-        unit = next((u for s, u in units if s == "wip"), None) or next((u for s, u in units if s == "todo"), None)
+        smap_files = {f["file"]: f["functions"] for f in json.loads(smap.read_text())["files"]}
+        listed = {l.split()[0] for l in (ROOT / "config" / "decompiled.txt").read_text().splitlines()
+                  if l.split() and not l.startswith("#")}
+        drafts_now = nonmatching_names()
+
+        def open_work(u):
+            # a unit whose functions are all matched, drafted or deferred has nothing for a first pass: skip it
+            return status_of(unit_functions(smap_files, u), listed, drafts_now)[1]["todo"] > 0
+        unit = (next((u for s, u in units if s == "wip" and open_work(u)), None)
+                or next((u for s, u in units if s == "todo" and open_work(u)), None))
         if unit is None:
-            sys.exit("queue empty")
+            sys.exit("queue empty: no wip or todo unit has a function left to try")
     region, rest = unit.split("/", 1)
     funcs = [fn for part in rest.split("+") for fn in files.get(f"{region}/{part}", [])]
     if not funcs:
