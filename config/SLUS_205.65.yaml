@@ -261,7 +261,7 @@ segments:
       - [0x042310, cpp, decomp/isolated_133]  # decompiled, see config/decompiled.txt
       - [0x042498, asm, main/objGet]  # 5 funcs
       - [0x043498, cpp, decomp/gameobject_134]  # decompiled, see config/decompiled.txt
-      - [0x043630, cpp, decomp/isolated_135]  # decompiled, see config/decompiled.txt
+      - [0x043630, cpp, decomp/objectgrid_135]  # decompiled, see config/decompiled.txt
       - [0x0437E8, cpp, decomp/gameobject_136]  # decompiled, see config/decompiled.txt
       - [0x0438A0, cpp, decomp/isolated_137]  # decompiled, see config/decompiled.txt
       - [0x043970, cpp, decomp/gameobject_138]  # decompiled, see config/decompiled.txt
@@ -741,7 +741,7 @@ segments:
       - [0x0D3E88, cpp, decomp/script_447]  # decompiled, see config/decompiled.txt
       - [0x0D4088, asm, main/DummyDamager]  # 8 funcs
       - [0x0D8C08, cpp, decomp/gutchunk_448]  # decompiled, see config/decompiled.txt
-      - [0x0D9120, asm, main/Fire]  # 1 funcs
+      - [0x0D8F50, asm, main/GlowingCylinder]  # 2 funcs
       - [0x0D9460, cpp, decomp/gutchunk_449]  # decompiled, see config/decompiled.txt
       - [0x0D9650, asm, main/MissileTrap]  # 12 funcs
       - [0x0DECF0, cpp, decomp/gutchunk_450]  # decompiled, see config/decompiled.txt

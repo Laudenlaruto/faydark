@@ -979,8 +979,8 @@ objectFindTagInt__FPPcPci                     src/main/isolated.cpp
 objectCreateByName__FPcG6Point3sPPc           src/main/gameobject.cpp
 objectCheckObject__FP10GameObject             src/main/gameobject.cpp
 objectIsOffGrid__FP10GameObject               src/main/gameobject.cpp
-objectUpdateInGrid__FP10GameObject            src/main/isolated.cpp
-objectAddToGrid__FP10GameObject               src/main/isolated.cpp
+objectUpdateInGrid__FP10GameObject            src/main/objectgrid.cpp
+objectAddToGrid__FP10GameObject               src/main/objectgrid.cpp
 objectCancelAllAlwaysDraw__Fv                 src/main/gameobject.cpp
 objectAddToDeleteList__FP10GameObject         src/main/gameobject.cpp
 objectAddToRunList__FP10GameObject            src/main/gameobject.cpp
@@ -1271,7 +1271,6 @@ msg_draw__8GutChunk                           src/main/gutchunk.cpp
 msg_run__8IceChunk                            src/main/gutchunk.cpp
 msg_run__12GlowingShaft                       src/main/gutchunk.cpp
 __4FireG6Point3                               src/main/gutchunk.cpp
-msg_run__15GlowingCylinder                    src/main/gutchunk.cpp
 msg_draw__15GlowingCylinder                   src/main/gutchunk.cpp
 __8GutChunkG6Point3iif                        src/main/gutchunk.cpp
 __10WaterSpoutG6Point3i                       src/main/gutchunk.cpp

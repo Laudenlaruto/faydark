@@ -1135,8 +1135,6 @@ struct IdleCreature {           // Creature
     IdleResourceMap *resources; // 0x24
 };
 extern unsigned int syncRandState;
-extern const float D_00480524;
-extern const float D_00480528;
 extern const char D_00464B48[];         // "dhs_idled.anm"
 extern const char D_00464B58[];         // "dha_idled.anm"
 extern const char D_00464B68[];         // "l_idled.anm"
@@ -1155,11 +1153,11 @@ void Player::playerPlayRandomIdle()
 {
     MovePad *p = &pad[slot];
 
-    if (D_00480524 < sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) && idling) {
+    if (0.01f < sqrtf(p->leftX * p->leftX + p->leftY * p->leftY) && idling) {
         idling = 0;
         for (int i = 4; i <= animation.count - 1; i++) {
             animation.slots[i].f10 = 1.0f;
-            animation.slots[i].f14 = D_00480528;
+            animation.slots[i].f14 = -0.08333333f;
         }
     } else if (animation.count == 4) {
         if (syncRand() % 0x10000 < 0xE2 && !idling) {
@@ -1217,70 +1215,6 @@ int netPlayerIsLocal(int i)
         return 1;
     NetPartnerFlags *p = (NetPartnerFlags *)partners + i;
     return p->isLocal;
-}
-
-// --- objectUpdateInGrid (main/GameObject; the grid cell lists, and the object seen through its grid node, flags and
-// position, as in gameobject.h)
-struct GridNode {
-    GridNode *next;             // 0x00
-    GridNode *prev;             // 0x04: previous node, or the cell's head
-    GridNode *partner;          // 0x08
-};
-struct GridHead {
-    GridNode *first;
-};
-struct GridObject {
-    char pad00[8];
-    GridNode *gridNode;         // 0x08
-    int flags;                  // 0x0C
-    float x;                    // 0x10
-    float y;                    // 0x14
-};
-extern GridHead objectGrid[120][120];
-extern GridHead ghostObjectGrid[120][120];
-extern GridHead offTheGrid_00486890;
-
-void objectUpdateInGrid(GameObject *o)
-{
-    GridObject *obj = (GridObject *)o;
-    GridNode *n = obj->gridNode->partner;
-    n->prev->next = n->next;
-    if (n->next)
-        n->next->prev = n->prev;
-    int x = ((int)obj->x + 0x3C00) >> 8;
-    int y = ((int)obj->y + 0x3C00) >> 8;
-    GridHead *head;
-    if (x >= 0 && x < 120 && y >= 0 && y < 120) {
-        if (obj->flags & 0x800)
-            head = &ghostObjectGrid[y][x];
-        else
-            head = &objectGrid[y][x];
-    } else {
-        head = &offTheGrid_00486890;
-    }
-    n->next = head->first;
-    n->prev = (GridNode *)head;
-    head->first = n;
-    if (n->next)
-        n->next->prev = n;
-}
-
-// --- objectAddToGrid (main/GameObject)
-void objectAddToGrid(GameObject *o)
-{
-    GridObject *obj = (GridObject *)o;
-    int x = ((int)obj->x + 0x3C00) >> 8;
-    int y = ((int)obj->y + 0x3C00) >> 8;
-    GridHead *head;
-    if (!(obj->flags & 2) && x >= 0 && x < 120 && y >= 0 && y < 120) {
-        if (obj->flags & 0x800)
-            head = &ghostObjectGrid[y][x];
-        else
-            head = &objectGrid[y][x];
-    } else {
-        head = &offTheGrid_00486890;
-    }
-    listOnewayLink((ListHead *)head, (ListHead *)&obj->gridNode, o);
 }
 
 // --- strticmp (main/Prop): its loop shape changed with every new name in creature.h
