@@ -30,6 +30,7 @@ struct MegatileInst {
     int getSolidity(int x, int y) const;
     int getExitXpos(int i) const;
     int getExitYpos(int i) const;
+    float calcCurvi(int a, int b) const;
     void displayExits() const;
     void displaySolidity() const;
     void displayEdging() const;

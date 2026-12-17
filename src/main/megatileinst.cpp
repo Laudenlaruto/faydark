@@ -436,3 +436,17 @@ Point2 getMegatileOriginalCenter(Point2 p)
     }
     return p;
 }
+
+extern "C" double pow(double, double);
+
+float getQuality(MegatileInst *m, int x, int y, double a, double b)
+{
+    int n;
+    if (y == -1)
+        a = 0;
+    n = m->getExitCount();
+    if (n == 1)
+        n = 2;
+    double f = 1.0 - 2.0 / pow(2.0, n - 2);
+    return pow(2.0, a * m->calcCurvi(x, y) + b * f);
+}
