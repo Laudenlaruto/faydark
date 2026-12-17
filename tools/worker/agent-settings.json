@@ -119,6 +119,9 @@
       "Bash(git mv:*)",
       "Edit(//tmp/**)",
       "Read(//tmp/**)",
+      "Bash(git checkout src/*)",
+      "Bash(git checkout config/*)",
+      "Bash(git checkout docs/*)",
       "Bash(git checkout --:*)"
     ],
     "deny": [
