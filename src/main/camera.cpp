@@ -70,6 +70,7 @@ public:
     void Reset(int a, int b);
     void Push();
     int Save(char *p);
+    int Load(char *p);
     void Update();
     void doDebugCam();
     void doNormalCam();
@@ -264,6 +265,62 @@ int Camera::Save(char *p)
     }
     return p - out;
 }
+
+#ifdef NONMATCHING
+// NONMATCHING: 60/100 (aligned 64/100), same size: the zoom update (SetZoomDistance's body, inlined in retail) is scheduled
+// differently, retail loads levelDist[0] before the pitch store, and reads the angles with lh.
+// Reads back what Save wrote; returns the size.
+int Camera::Load(char *p)
+{
+    char *in = p;
+    char *a = (char *)this;
+    char *dst = a + 0x100;
+    int i, j, k;
+    Reset(1, 0);
+    p += 4;
+    worldCameraPos[0] = *(float *)(p - 4);
+    p += 4;
+    worldCameraPos[1] = *(float *)(p - 4);
+    p += 4;
+    worldCameraPos[2] = *(float *)(p - 4);
+    for (i = 0, k = 0; i < 4; i++, k += 2) {
+        float *q = worldCameraMatrix + (k + i);
+        for (j = 3; j >= 0; j--) {
+            p += 4;
+            *q++ = *(float *)(p - 4);
+        }
+    }
+    int h;
+    p += 2;
+    h = *(short *)(p - 2);
+    *(short *)(a + 0x68) = h;
+    p += 2;
+    h = *(short *)(p - 2);
+    *(short *)(a + 0x6A) = h;
+    p += 4;
+    zoomLevel = *(int *)(p - 4);
+    p += 4;
+    prevZoomLevel = *(int *)(p - 4);
+    p += 4;
+    zoomMag = *(float *)(p - 4);
+    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
+    p += 4;
+    fD4 = *(float *)(p - 4);
+    {
+        float d;
+        p += 4;
+        d = *(float *)(p - 4);
+        zoomDist = d;
+        fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+        fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
+    }
+    for (j = 0x5F; j >= 0; j--) {
+        p++;
+        *dst++ = *(signed char *)(p - 1);
+    }
+    return p - in;
+}
+#endif
 
 // Goes back to the mode, angles, position and zoom that were saved.
 void Camera::Pop()
