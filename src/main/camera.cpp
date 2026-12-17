@@ -76,6 +76,18 @@ public:
     void doNormalCam();
     void checkYawReset();
     int determineBestController();
+    void doUserZoom();
+    // Derives the camera distance (f8C), the zoom blend (fD8) and the blended value (fFC) from zoomMag.
+    void blendZoom()
+    {
+        float m = zoomMag < 1.0f ? zoomMag : 1.0f;
+        float lo = levelDist[prevZoomLevel];
+        float d = lo + (levelDist[zoomLevel] - lo) * zoomMag;
+        zoomDist = d;
+        fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+        float o = levelOther[prevZoomLevel];
+        fFC = o + (levelOther[zoomLevel] - o) * m;
+    }
     void SetMaxHeight(float h);
     void SetPitchAtLevel(int level, int p);
     void doInnorukCam();
@@ -512,7 +524,8 @@ struct YawStick {
     float pad0, x, y;
 };
 struct YawPad {
-    char pad[0xC];
+    char pad[8];
+    int buttons;
     int flags;
     YawStick stick;
     float ax, ay;                       // 0x1C: second stick
@@ -663,6 +676,88 @@ int Camera::determineBestController()
         }
     }
     return ret;
+}
+#endif
+
+extern int gameControlPaused;
+extern int automapButton[4];
+extern int fadeTimer[4][7];
+extern int fadeIconY[4][7];
+int hudGetFadeIconPos(int p, int which);
+void engineSetBlur(int v);
+float evalHermite(float t, float p0, float p1, float m0, float m1);
+
+#ifdef NONMATCHING
+// NONMATCHING: 48/314, aligned 229/315, size 0x504 vs 0x500: control flow and logic follow retail; differences are scheduling of
+// the float constants in the dialog-zoom block and the saved-register use (retail keeps 0.0f in $f20, pad index in s2 only).
+// Steps the zoom blend toward the zoom level chosen with the stick, or toward the dialog zoom.
+void Camera::doUserZoom()
+{
+    int p = f40;
+    int stick = __builtin_fabs((double)pad[p].ay) > 0.9;
+    if (f50) {
+        if (stick) {
+            fadeTimer[p][0] = 0x78;
+            fadeIconY[f40][0] = hudGetFadeIconPos(f40, 0);
+        }
+    } else if (f160) {
+        if (gameControlPaused && !f16D && !f48)
+            return;
+        zoomLevel = 1;
+        prevZoomLevel = 2;
+        float t = fD4 - 0.1f;
+        float c = t < 0.0f ? 0.0f : t;
+        float s = c * 2.0f;
+        float v = 1.0f - (s < 1.0f ? s : 1.0f);
+        if (f48 || f16D)
+            zoomMag = v;
+        else
+            zoomMag = zoomMag + (v - zoomMag) * 0.05f;
+        ((float *)this)[0x94 / 4] = zoomMag;
+        blendZoom();
+        if (stick) {
+            fadeTimer[p][0] = 0x78;
+            fadeIconY[f40][0] = hudGetFadeIconPos(f40, 0);
+        }
+    } else if (f9C != 0.0f) {
+        if (zoomMag == 0.0f)
+            engineSetBlur(100);
+        fA0 += f9C;
+        float h = evalHermite(fA0, 0.0f, 1.0f, 0.5f, 0.5f);
+        ((float *)this)[0x94 / 4] = h;
+        zoomMag = h;
+        if (clampZoomMag())
+            f9C = 0.0f;
+        blendZoom();
+    } else if (f60) {
+        if (!(pad[p].buttons & automapButton[p])) {
+            if (fC8 != 0.0f) {
+                float a = ((float *)this)[0x94 / 4];
+                zoomMag = a + (1.0f - a) * (1.0f - fC8);
+                blendZoom();
+            }
+            if (stick && f5C) {
+                int z = zoomLevel;
+                if (z < 2 && 0.9f < pad[p].ay) {
+                    fA0 = 0.0f;
+                    f9C = 0.04f;
+                    zoomLevel = z + 1;
+                    zoomMag = 0.0f;
+                    prevZoomLevel = z;
+                } else if (z != 0 && pad[p].ay < -0.9f) {
+                    zoomLevel = z - 1;
+                    f9C = 0.04f;
+                    zoomMag = 0.0f;
+                    fA0 = 0.0f;
+                    prevZoomLevel = z;
+                } else {
+                    fadeTimer[p][0] = 0x78;
+                    fadeIconY[f40][0] = hudGetFadeIconPos(f40, 0);
+                }
+            }
+        }
+    }
+    f5C = !stick;
 }
 #endif
 
