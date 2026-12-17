@@ -465,12 +465,14 @@ public:
     char pad3C1[3];
     int f3C4;                   // 0x3C4: saved with the elf
     int f3C8;                   // 0x3C8: saved with the elf
-    char pad3CC[0x458 - 0x3CC];
+    char fxState[0x410 - 0x3CC];    // 0x3CC: fxWeaponState of the weapon effect
+    item::description attack;   // 0x410: the effects of its attacks
     int f458;                   // 0x458: saved with the elf, passed to initType
     char pad45C[4];
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
+    void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);

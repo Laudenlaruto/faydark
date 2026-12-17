@@ -1,5 +1,6 @@
 // main/MaleDarkElf
 #include "monsters.h"
+#include "fx.h"
 
 void MaleDarkElf::initMiniboss() { miniboss = (eRand() & 0xF) + 1; }
 
@@ -42,6 +43,28 @@ int MaleDarkElf::msg_load(char *buf)
 }
 
 int iatan2(float y, float x);
+
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int lod);
+
+// Draws it (the weapon effect of its attacks first while f3C4 is set), then the weapons of f3C4, f3C8 and f458 on top.
+void MaleDarkElf::msg_draw()
+{
+    if (f3C4)
+        fxRunWeapon(&attack, (_modelHeader *)resources[f3C4].anim, (fxWeaponState *)fxState, pos, heading,
+                    (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f,
+                    state == 6 || state == 13 || state == 14, 0, 1.0f, 0);
+    _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
+    if (f3C4)
+        modelDrawAttachment((_modelHeader *)resources[f3C4].anim, (_texture *)resources[f3C4 + 1].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+    if (f3C8)
+        modelDrawAttachment((_modelHeader *)resources[f3C8].anim, (_texture *)resources[f3C8 + 1].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+    if (f458)
+        modelDrawAttachment((_modelHeader *)resources[f458].anim, (_texture *)resources[f458 + 1].anim, 0,
+                            (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
+}
 
 // With its weapon up (f458), an elf walking or running (state 3 or 5) turns to fight (state 16) at an alert of kind 2 from
 // within about 55 degrees of the way it faces.

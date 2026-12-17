@@ -885,6 +885,7 @@ eventSteeringChange__11LavaTractor            src/main/stubs13.cpp
 breakWeb__3Web                                src/main/stubs13.cpp
 particleOn__11AddParticleb                    src/main/autoprop.cpp
 initMiniboss__11MaleDarkElf                   src/main/maledarkelf.cpp
+msg_draw__11MaleDarkElf                       src/main/maledarkelf.cpp
 backtrace__FPPcT0                             src/main/stubs12.cpp
 msg_trigger__11MissileTrapi                   src/main/stubs12.cpp
 msg_trigger__9DoorSwingi                      src/main/stubs12.cpp
