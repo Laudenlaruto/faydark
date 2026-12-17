@@ -555,6 +555,83 @@ extern int localNmPlayersAlive;
 extern int localPlayersAlive[];
 
 #ifdef NONMATCHING
+struct Matrix34 {
+    float m[12];
+};
+extern "C" float sqrtf(float);
+extern float gameCameraShake;
+extern unsigned int eRandState;
+void matIdent(Matrix34 *m);
+void matRot(Matrix34 *m, int axis, short ang);
+int gameIsPaused();
+int DLG_Active();
+void worldSetViewMatricies(Point3 *eye, Matrix34 *m);
+
+// NONMATCHING: 0/203, aligned 50/208, size 0x33c vs 0x350: retail keeps up/forward/right as memory temporaries (loads sp40 each
+// time, struct copies through ldl/ldr) and normalizes with rsqrt.s; a plain-Point3 version lets GCC keep everything in registers.
+// Builds the view matrix (from the camera angles, or looking along dir) and adds the shake before handing it to the world.
+void Camera::BuildMatrix(float x, float y, float z, Point3 *dir)
+{
+    Matrix34 m;
+    Point3 eye;
+    eye.x = x;
+    eye.y = y;
+    eye.z = z;
+    if (dir) {
+        Point3 up;
+        up.x = 0.0f;
+        up.y = 0.0f;
+        up.z = 1.0f;
+        Point3 f = *dir;
+        Point3 r;
+        r.x = f.y * up.z - f.z * up.y;
+        r.y = f.z * up.x - f.x * up.z;
+        r.z = f.x * up.y - f.y * up.x;
+        float inv = 1.0f / sqrtf(r.x * r.x + r.y * r.y + r.z * r.z);
+        r.x *= inv;
+        r.y *= inv;
+        r.z *= inv;
+        Point3 u;
+        u.x = f.y * r.z - f.z * r.y;
+        u.y = f.z * r.x - f.x * r.z;
+        u.z = f.x * r.y - f.y * r.x;
+        inv = 1.0f / sqrtf(u.x * u.x + u.y * u.y + u.z * u.z);
+        u.x *= inv;
+        u.y *= inv;
+        u.z *= inv;
+        matIdent(&m);
+        m.m[0] = r.x;
+        m.m[3] = r.y;
+        m.m[6] = r.z;
+        m.m[1] = u.x;
+        m.m[4] = u.y;
+        m.m[7] = u.z;
+        m.m[2] = f.x;
+        m.m[5] = f.y;
+        m.m[8] = f.z;
+    } else {
+        matIdent(&m);
+        matRot(&m, 0, ((short *)this)[0x6A / 2] + 0x3FD3);
+        matRot(&m, 2, ((short *)this)[0x68 / 2]);
+    }
+    if (gameCameraShake > 0.0f && (!gameIsPaused() || DLG_Active())) {
+        float s = gameCameraShake;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float a = (float)(eRandState >> 16) * 0.000015258789f;
+        gameCameraShake = s - 0.5f;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float b = (float)(eRandState >> 16) * 0.000015258789f;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        float c = (float)(eRandState >> 16) * 0.000015258789f;
+        eye.x += 2.0f * (a - 0.5f) * s;
+        eye.y += 2.0f * (b - 0.5f) * s;
+        eye.z += (c - 0.5f) * s;
+    }
+    worldSetViewMatricies(&eye, &m);
+}
+#endif
+
+#ifdef NONMATCHING
 // NONMATCHING: 100/158 aligned, size 0x278 vs 0x250: logic is right, but retail keeps two bases, pad+0xC (flags) and pad (sticks),
 // in separate saved registers (s6/s3), and the first loop's index is the pointer into localPlayersAlive; ours uses one base.
 // Picks the local player whose pad is in use: the camera's own pad while its sticks are idle, else the most active one.
