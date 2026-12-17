@@ -27,6 +27,10 @@ extern const char D_00477B00[];  // "diseasebolt_rankdesc2"
 extern const char D_00477B18[];  // "diseasebolt_rankdesc1"
 extern const float D_0048272C;
 extern const float D_00482730;
+extern const char D_00477BC8[];  // "diseasetrail_rankdesc1"
+extern const char D_00477BE0[];  // "diseasetrail_rankdesc2"
+extern const float D_0048274C;
+extern const float D_00482750;
 extern const char D_004788B8[];  // "ancestralcall_rankdesc1"
 extern const float D_00482664;
 extern const char D_00477970[];  // "groundpound_rankdesc1"
@@ -306,6 +310,16 @@ void SkillDiseaseBolt::getRankDescription(unsigned short *buf, int level)
         usprintf(buf, textGetString((char *)D_00477B00), (float)a, (float)scaleRound(a, D_0048272C), (float)b, 0, 0, 0, 0, 0);
     else
         usprintf(buf, textGetString((char *)D_00477B18), (float)a, (float)scaleRound(a, D_00482730), 0, 0, 0, 0, 0, 0);
+}
+
+void SkillDiseaseTrail::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int c = getRankValue(1, level);
+    if (c == 1)
+        usprintf(buf, textGetString((char *)D_00477BC8), (float)a, (float)scaleRound(a, D_0048274C), (float)c, 0, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00477BE0), (float)a, (float)scaleRound(a, D_00482750), (float)c, 0, 0, 0, 0, 0);
 }
 
 void SkillConeOfFire::getRankDescription(unsigned short *buf, int level)

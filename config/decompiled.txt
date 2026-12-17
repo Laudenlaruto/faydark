@@ -4400,6 +4400,7 @@ Pop__6Camera                                     src/main/camera.cpp
 clampZoomMag__6Camera                            src/main/camera.cpp
 enforceMaxSpeed__6CameraP6Point3                 src/main/camera.cpp
 canCast__17SkillDiseaseTrailP8Creature           src/main/skillcancast.cpp
+getRankDescription__17SkillDiseaseTrailPUsi      src/main/skilllevels.cpp
 canCast__18SkillDiseaseShieldP8Creature          src/main/skillcancast.cpp
 msg_save__8JumpGatePc                            src/main/jumpgate.cpp
 gameLineGetNextPoint__FP17gameLinePathStateiP6Point3 src/main/line.cpp
