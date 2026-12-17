@@ -150,22 +150,19 @@ extern int D_00447F78[];
 extern const char D_0047C2A8[]; // "lgAudEnumHint: invalid parameter (hint)\n"
 int printf(const char *, ...);
 
-// NONMATCHING 27/28: retail fills the `hint == 0` branch with bnezl (lui a1 in the delay slot), ours emits bnez
-#ifdef NONMATCHING
+// Retail passes two extra arguments (-1 and the device) to the printf; the format has no conversions for them.
 int lgAudEnumHint(int *hint)
 {
     if (D_00447F7C[0] == -1)
         return 0x8000000A;
-    if (hint == 0) {
-        printf(D_0047C2A8);
+    if (!hint) {
+        printf(D_0047C2A8, -1, D_00447F7C[0]);
         return 0x80000004;
-    } else {
-        *hint = *(int *)D_00447F78[0];
-        *(int *)D_00447F78[0] = 0;
     }
+    *hint = *(int *)D_00447F78[0];
+    *(int *)D_00447F78[0] = 0;
     return 0;
 }
-#endif
 
 extern int *D_00447F74[];
 extern char D_008EA780[];
