@@ -483,28 +483,40 @@ struct VDirObj {            // the player's body and its sub-object share one vi
     VDirRef *ref;
 };
 
-#ifdef NONMATCHING  // 27/64 aligned: retail keeps the player pointer in v1 and the loop count in a1/a2 and schedules the three negated loads first; we allocate a0/a2/a3
 // 1 when the first living player in a fast move faces the same way as its reference, -1 when they differ markedly.
 int amxGetPlayerVDir(__amx *amx, int *params)
 {
-    for (int i = 0; i < nmPlayersAlive; i++) {
-        VDirObj *p = (VDirObj *)player[playersAlive[i]].flags;
-        if (p && !(p->flags & 8) && (p = p->sub) && 2.0f < p->v348) {
-            Point3 v;
-            v.x = -p->v468.x;
-            v.y = -p->v468.y;
-            v.z = -p->v468.z;
-            Point3 *d = &p->ref->dir;
-            float dot = v.x * d->x + v.y * d->y + v.z * d->z;
-            if (0.0f < dot)
+    int i;
+    for (i = 0; i < nmPlayersAlive; i++) {
+        VDirObj *obj = (VDirObj *)player[playersAlive[i]].flags;
+        VDirObj *par;
+        Point3 v;
+        float x, y, z;
+        float d;
+        if (obj == 0)
+            continue;
+        if (obj->flags & 8)
+            continue;
+        par = obj->sub;
+        if (par == 0)
+            continue;
+        if (2.0f < par->v348) {
+            x = par->v468.x;
+            y = par->v468.y;
+            z = par->v468.z;
+            v.x = -x;
+            v.y = -y;
+            v.z = -z;
+            Point3 *dir = &par->ref->dir;
+            d = v.x * dir->x + v.y * dir->y + v.z * dir->z;
+            if (d > 0.0f)
                 return 1;
-            if (dot < 0.707f)
+            if (d < 0.707f)
                 return -1;
         }
     }
     return 0;
 }
-#endif
 
 struct DistObj {
     char pad000[0x10];
