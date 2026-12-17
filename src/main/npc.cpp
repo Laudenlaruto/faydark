@@ -327,6 +327,112 @@ void NPC::msg_run()
         }
     }
 }
+
+int playerSelectionRunning();
+int playerSelectionNPCVisible(NPC *n);
+int playerSelectionGetNPCActiveChunks(NPC *n);
+void playerSelectionNPCDraw(NPC *n, _modelHeader *m, _drawRecord *rec);
+void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
+                         int c);
+extern "C" char *strstr(const char *, const char *);
+extern char D_00485830[];   // "%s" style format for the far-away model/texture names
+extern char D_00485840[];   // "selection" lump tag
+extern char D_00472070[];   // "exclamation"
+extern char D_00472080[];   // "exclamationShort"
+extern char D_00472098[];   // "icons.lmp"
+extern char D_004720A8[];   // "exclaim.tex"
+extern char D_004720C8[], D_004720D8[], D_004720E8[], D_004720F8[], D_00472108[], D_00472118[];
+
+// Draft, 255/392 aligned, size 0x5fc vs 0x630: skipped when it is behind the camera, loads the model/texture of the far-away version when it is far
+// (or not a placed NPC), draws an exclamation mark over its head while its script says so, then the extras of a few special lumps.
+void NPC::msg_draw()
+{
+    char *self = (char *)this;
+    Point3 d;
+    d.x = pos.x - worldCameraPos.x;
+    d.y = pos.y - worldCameraPos.y;
+    d.z = pos.z - worldCameraPos.z;
+    Point3 col;
+    col.x = worldViewMatrix.m[2];
+    col.y = worldViewMatrix.m[6];
+    col.z = worldViewMatrix.m[10];
+    _modelHeader *model = *(_modelHeader **)(self + 0x420);
+    _texture *tex = *(_texture **)(self + 0x424);
+    if (d.x * col.x + d.y * col.y + d.z * col.z > 0.0f)
+        return;
+    if (playerSelectionRunning() && !playerSelectionNPCVisible(this))
+        return;
+    float range = cutMode ? 300.0f : 240.0f;
+    char *lump = self + 0x3C0;
+    char buf[0x50];
+    float dx = pos.x - worldCameraPos.x;
+    float dy = pos.y - worldCameraPos.y;
+    float dz = pos.z - worldCameraPos.z;
+    if (range < dx * dx + dy * dy + dz * dz) {
+        if (*(short *)(self + 0x42A) < 0) {
+            sprintf(buf, D_00485830, self + 0x3E0);
+            model = (_modelHeader *)lumpFindResource(lump, buf);
+            sprintf(buf, D_00485830, self + 0x400);
+            tex = (_texture *)lumpFindResource(lump, buf);
+            activeChunks = modelGetActiveChunks(model, chunkSet);
+        }
+        if (gameCam && gameCam->f34 == 1) {
+            if (findTagString(D_00472070, 0)) {
+                if (scriptStart(findTagString(D_00472070, 0)) == 1) {
+                    Point3 p(pos.x, pos.y, pos.z + 72.0f);
+                    if (findTagString(D_00472080, 0))
+                        p.z = pos.z + 48.0f;
+                    Point3 q;
+                    float w = matTransform(&q, &worldViewMatrix, &p);
+                    float inv = 1.0f / w;
+                    q.x *= inv;
+                    q.y *= inv;
+                    q.z *= inv;
+                    _texture *icon = (_texture *)lumpFindResource(D_00472098, D_004720A8);
+                    int y = (int)q.y;
+                    int x = (int)(q.x * 0.5f);
+                    textureDrawColor(icon, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+                }
+            }
+        }
+    } else {
+        activeChunks = modelGetActiveChunks(*(_modelHeader **)(self + 0x420), chunkSet);
+    }
+    if (!cutMode && !strcasecmp(self + 0x42C, D_00485838)) {
+        sprintf(buf, D_00485830, self + 0x3E0);
+        model = (_modelHeader *)lumpFindResource(lump, buf);
+        sprintf(buf, D_00485830, self + 0x400);
+        tex = (_texture *)lumpFindResource(lump, buf);
+        activeChunks = modelGetActiveChunks(model, chunkSet);
+    }
+    if (strstr(lump, D_00485840))
+        activeChunks = playerSelectionGetNPCActiveChunks(this);
+    _drawRecord *rec = draw(model, tex, 0);
+    if (!strcmp(lump, D_004720B8)) {
+        int n = (int)(ef1Noise((int)this * 0x19660D + (frameNm << 4) + 0x7EFE41) * 500.0f);
+        Point3 at = pos;
+        Point3 held;
+        Point3 dir;
+        modelGetCharAttachmentPos(model, at, heading, &animation, 0, &held, &dir, speedScale);
+        P_FaceSprite(held, 5.0f, (float)(n + 4000), 0x54, 0x65, 0x2E, 0x5E, haloTexture2, 0, 2);
+    }
+    if (strstr(lump, D_00485840))
+        playerSelectionNPCDraw(this, model, rec);
+    if (!strcmp(lump, D_004720C8)) {
+        sprintf(buf, D_004720D8);
+        _modelHeader *m = (_modelHeader *)lumpFindResource(lump, buf);
+        sprintf(buf, D_004720E8);
+        _texture *t = (_texture *)lumpFindResource(lump, buf);
+        modelDrawAttachment(m, t, 0, model, rec, -1, -1, 0);
+    }
+    if (!strcmp(lump, D_004720F8)) {
+        sprintf(buf, D_00472108);
+        _modelHeader *m = (_modelHeader *)lumpFindResource(lump, buf);
+        sprintf(buf, D_00472118);
+        _texture *t = (_texture *)lumpFindResource(lump, buf);
+        modelDrawAttachment(m, t, 0, model, rec, -1, -1, 0);
+    }
+}
 #endif
 
 void animGlobalSync(AnimationState *a);

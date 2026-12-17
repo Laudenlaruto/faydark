@@ -842,6 +842,7 @@ public:
 #ifdef NONMATCHING
     NPC(Point3 pos, short heading, char **tags);
     void msg_run();
+    void msg_draw();
 #endif
 };
 
