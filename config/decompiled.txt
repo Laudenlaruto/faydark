@@ -619,6 +619,7 @@ __9AutoChestPcG6Point3sPPc                    src/main/autoprop.cpp
 msg_poke__11AutoChestLPi                      src/main/autoprop.cpp
 msg_save__13AutoContainerPc                   src/main/autoprop.cpp
 isRevealed__3mapv                             src/main/map.cpp
+willDraw__3mapP12_worldHeaderf                src/main/map.cpp
 msg_run__12RecallEffect                       src/main/stubs4.cpp
 msg_draw__12RecallEffect                      src/main/stubs4.cpp
 msg_draw__12DummyDamager                      src/main/stubs4.cpp

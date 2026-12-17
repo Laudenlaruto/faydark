@@ -12,6 +12,7 @@ extern int iconListCount;       // icons in the current level's list
 
 void init(int level);
 int isRevealed();
+int willDraw(_worldHeader *world, float scale);
 void earlyInit(_worldHeader *world);
 int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script);
 }
