@@ -50,3 +50,58 @@ char *addpmlist(char *s)
     return pmlistchars + at;
 }
 #endif
+
+#ifdef NONMATCHING
+extern int *pmlistptrs[];
+extern int pmlistptrsused;
+
+// 28/91 aligned, size 0x154 vs 0x18c: retail keeps separate walking pointers and unrolls the scan-back differently.
+// Closes the list just written to the pool of pointers, and reuses an identical earlier one when there is.
+int *addpmlistptrscap()
+{
+    int *pool = (int *)pmlistptrs;
+    pool[pmlistptrsused++] = 0;
+    int used = pmlistptrsused;
+    int *start = pool + used - 2;
+    while (start >= pool && *start != 0)
+        start--;
+    start++;
+    int found = 0;
+    int j = 0;
+    int i = 0;
+    if (used > 0) {
+        int *pb = pool;
+        int off = 0;
+        do {
+            int *a = start + j;
+            j++;
+            int *b = (int *)((char *)pool + off);
+            if (*a == 0 && *b == 0 && a != b) {
+                int *p = b - 1;
+                found = 1;
+                while (p >= pool && *p != 0)
+                    p--;
+                start = p + 1;
+                break;
+            }
+            if (*a != *pb)
+                j = 0;
+            i++;
+            pb++;
+            off += 4;
+        } while (i < used);
+    }
+    if (found) {
+        int *q = start;
+        if (*q != 0) {
+            do {
+                used--;
+                q++;
+                pmlistptrsused = used;
+            } while (*q != 0);
+        }
+        pmlistptrsused = used - 1;
+    }
+    return start;
+}
+#endif
