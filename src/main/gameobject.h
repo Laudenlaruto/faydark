@@ -237,6 +237,7 @@ public:
     } f13C;
     GameObject *f15C;
     int f160;
+    JumpGate(Point3 pos, short heading, char **tags);
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);
