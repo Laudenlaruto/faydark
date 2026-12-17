@@ -5054,4 +5054,3 @@ amxLightEffect__FP5__amxPi   src/main/amxautopropsetstate.cpp
 amxStartPropAnim__FP5__amxPi   src/main/amxautopropsetstate.cpp
 msg_run__14FireTrailMaker   src/main/firetrailmakerctor.cpp
 __14SpellHarmTouchiP8CreatureP5Skill   src/main/spellharmtouchctor.cpp
-startForces__7Vehicle                            src/main/stubs13.cpp
