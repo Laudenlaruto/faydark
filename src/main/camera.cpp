@@ -75,6 +75,7 @@ public:
     void doDebugCam();
     void doNormalCam();
     void checkYawReset();
+    int determineBestController();
     void SetMaxHeight(float h);
     void SetPitchAtLevel(int level, int p);
     void doInnorukCam();
@@ -467,9 +468,9 @@ void Camera::ChangeNetCam(int dir)
 // Sets the camera distance and derives the zoom blend (fD8) and the blended value (fFC) from it.
 void Camera::SetZoomDistance(float d)
 {
+    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
     zoomDist = d;
     fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
-    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
     fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
 }
 
@@ -514,7 +515,8 @@ struct YawPad {
     char pad[0xC];
     int flags;
     YawStick stick;
-    char pad2[0x58 - 0x1C];
+    float ax, ay;                       // 0x1C: second stick
+    char pad2[0x58 - 0x24];
 };
 extern YawPlayer player[];
 extern YawPad pad[];
@@ -546,6 +548,44 @@ void Camera::checkYawReset()
             }
         }
     }
+}
+#endif
+
+extern int localNmPlayersAlive;
+extern int localPlayersAlive[];
+
+#ifdef NONMATCHING
+// NONMATCHING: 100/158 aligned, size 0x278 vs 0x250: logic is right, but retail keeps two bases, pad+0xC (flags) and pad (sticks),
+// in separate saved registers (s6/s3), and the first loop's index is the pointer into localPlayersAlive; ours uses one base.
+// Picks the local player whose pad is in use: the camera's own pad while its sticks are idle, else the most active one.
+int Camera::determineBestController()
+{
+    int n = localNmPlayersAlive;
+    for (int i = 0; i < n; i++) {
+        if (localPlayersAlive[i] == f44) {
+            YawPad *p = &pad[f44];
+            if (__builtin_fabs((double)p->ax) < 0.5 && __builtin_fabs((double)p->ay) < 0.9) {
+                if (p->flags & 0x400)
+                    return f44;
+                continue;
+            }
+            return f44;
+        }
+    }
+    float best = 0.0f;
+    int ret = localPlayersAlive[0];
+    for (int i = 0; i < n; i++) {
+        int id = localPlayersAlive[i];
+        YawPad *p = &pad[id];
+        float score = (float)(__builtin_fabs((double)p->ax) + __builtin_fabs((double)p->ay));
+        if (p->flags & 0x400)
+            score += 0.5f;
+        if (best < score) {
+            ret = id;
+            best = score;
+        }
+    }
+    return ret;
 }
 #endif
 
