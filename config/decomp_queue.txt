@@ -100,7 +100,7 @@ partial main/Ascii2Sjis                            2     424
 partial main/convertPointersToIndicies            83   50056
 partial main/MCA_Process                     10    2220
 todo  main/unk_0025C8E4                           0       4
-todo  main/MegatileInst                          53   42496
+wip   main/MegatileInst                          53   42496
 todo  main/mtcInitialize                          6    1992
 todo  main/kdtreeGo                               7    4088
 todo  main/addpmlist                             14   11568
