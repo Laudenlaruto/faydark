@@ -152,9 +152,6 @@ void soundSetStreamVolume(int stream, float vol)
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft in the upstream shape, 38/42 aligned and the same size (0xb4): only the registers of two loop constants (the kons
-// address and the voice table plus one) are swapped; a candidate for the permuter.
 struct VoiceInfo {
     char core, voice;
 };
@@ -172,15 +169,14 @@ void soundStopAllSounds(void)
     for (int i = 0; i < 0x2B; i++) {
         int o = i << 1;
         int a = *(signed char *)(o + (int)t0);
+        int *p = &koffs[a];
         t1 = t0 + 1;
         int b = *(signed char *)(o + (int)t1);
         channelInfo[i].flags = 0;
-        int *p = &koffs[a];
         *p |= 1 << b;
         kons[a] &= ~(1 << b);
     }
 }
-#endif
 
 struct SoundName {              // 0x10 bytes
     char *name;
