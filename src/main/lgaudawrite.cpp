@@ -14,8 +14,8 @@ struct AudPkt {
     char data[1];
 };
 struct AudAux {
-    void *src;
-    void *size;
+    int src;
+    int size;
 };
 
 extern int D_00447F6C[];
@@ -59,8 +59,8 @@ int lgAudAWrite(int arg0, int arg1, void *data, int *size)
     p->unkC = arg0;
     p->unk20 = *size;
     p->unk12 = arg1;
-    D_008EA930[0].src = data;
-    D_008EA930[0].size = size;
+    D_008EA930[0].src = (int)data;
+    D_008EA930[0].size = (int)size;
     memcpy(D_00447F74[0]->data, data, D_00447F74[0]->unk20);
     r = sceSifCallRpc(D_008EA780, 9, 1, D_00447F74[0], ((*size + 0x3F) >> 4) << 4, D_00447F74[0], 0x30, (void *)func_002EAF10,
                       D_008EA930);
