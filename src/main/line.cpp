@@ -58,6 +58,29 @@ void gameLineAdd(Point3 at, short heading, char **tags)
     *slot = l;
 }
 
+#ifdef NONMATCHING
+// 45/47 aligned, same size: retail copies the bound into a second register (upstream reassigns it inside the loop).
+// Deletes `line` and closes the gap it leaves in the table.
+void gameLineDelete(Line *line)
+{
+    int i;
+    int cnt = gameLineCount;
+    for (i = 0; i < cnt; i++) {
+        if (gameLines[i] == line) {
+            int j;
+            int m;
+            if (line != 0)
+                delete line;
+            m = gameLineCount;
+            for (j = i + 1; j < m; j++)
+                gameLines[j - 1] = gameLines[j];
+            break;
+        }
+    }
+    gameLineCount--;
+}
+#endif
+
 extern "C" int strcasecmp(const char *, const char *);
 
 // The index of the line called `name`, -1 for none.
