@@ -1,4 +1,6 @@
 // Unit main/kdtreeGo: kdtreeLeaf, checkKDTree (whole tree).
+#include "swap.h"
+
 struct PolysetHeader;
 
 // A k-d tree bounding box: low and high bound for each axis.
@@ -44,6 +46,94 @@ extern "C" double floor(double);
 extern mgkdbbox *boxen;
 extern char *watern;
 int kdtreeGo(short *tris, int n, mgkdbbox box);
+int kdtreeLeaf(short *tris, int n);
+
+#ifdef NONMATCHING
+// 82/438 aligned (0x56c vs 0x6d8; retail inlines kdtreeLeaf; the two values written after the split bounds are a guess). Splits the
+// triangles by the widest axis of their common overlap: those left of the middle first, then the rest; a node holds the axis,
+// the two split bounds and the size of its left subtree, then the subtrees; fewer than 9 triangles, or no usable split, is a leaf.
+int kdtreeGo(short *tris, int n, mgkdbbox box)
+{
+    mgkdbbox bb;
+    int i, k;
+    for (k = 0; k < 3; k++) {
+        bb.axis[k].lo = (int)0x88CA6C00;
+        bb.axis[k].hi = 0x77359400;
+    }
+    for (i = 0; i < n; i++)
+        for (k = 0; k < 3; k++) {
+            mgkdbbox::Axis *t = &boxen[tris[i]].axis[k];
+            if (bb.axis[k].lo < t->lo)
+                bb.axis[k].lo = t->lo;
+            if (t->hi < bb.axis[k].hi)
+                bb.axis[k].hi = t->hi;
+        }
+    int axis = -1, best = 0;
+    for (k = 0; k < 3; k++) {
+        int d = bb.axis[k].lo - bb.axis[k].hi;
+        if (best < d) {
+            axis = k;
+            best = d;
+        }
+    }
+    int mid = (bb.axis[axis].lo + bb.axis[axis].hi) / 2;
+    if (best > 0x40 && axis != -1 && n >= 9) {
+        int left = 0, right = 0;
+        int leftMax = mid, rightMin = mid;
+        for (i = 0; i < n; i++) {
+            int lo = boxen[tris[i]].axis[axis].lo;
+            int hi = boxen[tris[i]].axis[axis].hi;
+            if (mid < lo) {
+                if (hi < mid) {
+                    if (leftMax >= lo) {
+                        swap(tris[left++], tris[i]);
+                    } else if (hi < rightMin) {
+                        if (lo - leftMax >= rightMin - hi) {
+                            rightMin = hi;
+                            right++;
+                        } else {
+                            swap(tris[left++], tris[i]);
+                            leftMax = lo;
+                        }
+                    } else {
+                        right++;
+                    }
+                } else {
+                    right++;
+                }
+            } else {
+                swap(tris[left++], tris[i]);
+            }
+        }
+        if (left != n && right != n) {
+            if (curw + 10 > 0x10000) {
+                deathproblem = 1;
+                return 1;
+            }
+            kdtree[curw++] = axis | 0xC000;
+            kdtree[curw++] = leftMax;
+            kdtree[curw++] = leftMax >> 16;
+            kdtree[curw++] = rightMin;
+            kdtree[curw++] = rightMin >> 16;
+            kdtree[curw++] = bb.axis[2].hi;
+            kdtree[curw++] = bb.axis[2].hi >> 16;
+            kdtree[curw++] = bb.axis[2].lo;
+            kdtree[curw++] = bb.axis[2].lo >> 16;
+            int sizeAt = curw;
+            kdtree[curw++] = -1;
+            mgkdbbox b = box;
+            b.axis[axis].lo = leftMax;
+            if (kdtreeGo(tris, left, b))
+                return 1;
+            kdtree[sizeAt] = curw - sizeAt;
+            b = box;
+            b.axis[axis].hi = rightMin;
+            return kdtreeGo(tris + left, right, b) != 0;
+        }
+    }
+    return kdtreeLeaf(tris, n);
+}
+#endif
 
 #ifdef NONMATCHING
 // 39/219 aligned (0x2a4 vs 0x36c). Builds the megatile's k-d tree: a bounding box (ceil of the low corner, floor of the high corner, in
