@@ -1,17 +1,16 @@
 // SkillSummonSkeleton::initRamps (unit main/SkillSummonSkeleton).
 #include "skill.h"
+#include "rampview.h"
 
-#ifdef NONMATCHING
-// 12/14 aligned, same size: the scheduler hoists the last `= 1` short store, retail keeps source order.
 void SkillSummonSkeleton::initRamps()
 {
+    RampView *a = (RampView *)this;
     float one = 1.0f;
     float five = 5.0f;
-    f18 = 13;
-    f28 = five;
-    f24 = one;
-    f10 = 1;
-    f1A = 5;
-    f0E = 1;
+    a->f18 = 13;
+    a->f28 = five;
+    a->f24 = one;
+    a->f10 = 1;
+    a->f1A = 5;
+    a->f0E = 1;
 }
-#endif

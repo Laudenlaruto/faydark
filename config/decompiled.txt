@@ -5051,3 +5051,7 @@ initRamps__17SkillExplodeArrow               src/main/skillexplodearrowramps.cpp
 initRamps__15SkillFireFlares                 src/main/skillfireflaresramps.cpp
 initRamps__9SkillBash                        src/main/skillbashramps.cpp
 initRamps__12SkillBlessed                    src/main/skillblessed.cpp
+initRamps__18SkillAncestralCall              src/main/skillancestralcallramps.cpp
+initRamps__19SkillSummonSkeleton             src/main/skillsummonskeletonramps.cpp
+initRamps__21SkillLightningWeapons           src/main/skilllightningweaponsramps.cpp
+initRamps__16SkillFireWeapons                src/main/skillfireweaponsramps.cpp
