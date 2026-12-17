@@ -86,7 +86,7 @@ int lgKbMChangeThreadPriority(int prio)
 
 int lgKbMResumeThread(void)
 {
-    volatile int *p = (volatile int *)GLibData;
+    int *p = (int *)GLibData;
     int tid = p[12];
     if (!tid)
         return 0x80000000;
@@ -95,7 +95,7 @@ int lgKbMResumeThread(void)
 
 int lgKbMSuspendThread(void)
 {
-    volatile int *p = (volatile int *)GLibData;
+    int *p = (int *)GLibData;
     int tid = p[12];
     if (!tid)
         return 0x80000000;
@@ -117,13 +117,11 @@ struct LgRepeat {
     volatile unsigned long long period;
     volatile unsigned int delay;
 };
-extern LgRepeat GLibDataRepeat asm("GLibData");
-extern int GLibDataWords[] asm("GLibData");
 
 int lgKbdSetRepeatRate(unsigned int a, unsigned int b)
 {
     if (a == 0 || b == 0) {
-        GLibDataWords[24] = 0;
+        ((int *)GLibData)[24] = 0;
         return 0;
     }
     if (b < 0x14)
@@ -134,7 +132,7 @@ int lgKbdSetRepeatRate(unsigned int a, unsigned int b)
         b = 0x7D0;
     if (a > 0xBB8)
         a = 0xBB8;
-    LgRepeat *g = &GLibDataRepeat;
+    LgRepeat *g = (LgRepeat *)GLibData;
     g->delay = a;
     g->enable = 1;
     g->period = b;
@@ -163,11 +161,10 @@ struct LgGlib {
     char p3[0x4C8 - 0x60];
     LgDevice devices[1];
 };
-extern LgGlib GLibDataFull asm("GLibData");
 
 int lgMouseClose(int handle)
 {
-    LgGlib *g = &GLibDataFull;
+    LgGlib *g = (LgGlib *)GLibData;
     int idx = handle - 1;
     if (g->deviceCount < idx || idx < 0)
         return 0x80000004;
@@ -187,7 +184,7 @@ extern "C" {
 
 int lgKbdClose(int handle)
 {
-    LgGlib *g = &GLibDataFull;
+    LgGlib *g = (LgGlib *)GLibData;
     int idx = handle - 1;
     if (*(int *)((char *)g + 0x40) < idx || idx < 0)
         return 0x80000004;
@@ -238,7 +235,6 @@ struct LgKbdTab {
     char pad2[0x44];
     LgKbdEnt e[1];
 };
-extern LgKbdTab GLibDataKbd asm("GLibData");
 void initialise_keyboard(void *ent);
 
 int lgKbdReInit(int index)
@@ -246,9 +242,9 @@ int lgKbdReInit(int index)
     int code, t;
     LgKbdEnt *p;
     index--;
-    if (GLibDataKbd.cnt < index || index < 0)
+    if (((LgKbdTab *)GLibData)->cnt < index || index < 0)
         return 0x80000004;
-    p = &GLibDataKbd.e[index];
+    p = &((LgKbdTab *)GLibData)->e[index];
     switch (p->st) {
     case 4:
         code = 1;
@@ -296,16 +292,15 @@ struct LgKbdTabData {
     int f84;
     LgKbdEntData e[1];
 };
-extern LgKbdTabData GLibDataKbdData asm("GLibData");
 
 int lgKbdReadState(int index, void *out)
 {
     int code, t;
     LgKbdEntData *p;
     index--;
-    if (GLibDataKbdData.cnt < index || index < 0 || out == 0)
+    if (((LgKbdTabData *)GLibData)->cnt < index || index < 0 || out == 0)
         return 0x80000004;
-    p = &GLibDataKbdData.e[index];
+    p = &((LgKbdTabData *)GLibData)->e[index];
     switch (p->st) {
     case 4:
         code = 1;
@@ -326,9 +321,9 @@ int lgKbdReadState(int index, void *out)
     t = p->f10;
     if (t)
         return t;
-    WaitSema(GLibDataKbdData.sem);
+    WaitSema(((LgKbdTabData *)GLibData)->sem);
     *(LgKbdChunk *)out = *(LgKbdChunk *)p->data;
-    SignalSema(GLibDataKbdData.sem);
+    SignalSema(((LgKbdTabData *)GLibData)->sem);
     return 0;
 }
 
@@ -351,10 +346,10 @@ int lgKbdTranslate(int index, LgTransIn *in, int *out)
     int code, i, n = 0;
     LgKbdEntData *p;
     index--;
-    if (GLibDataKbdData.cnt < index || index < 0 || in == 0 || out == 0)
+    if (((LgKbdTabData *)GLibData)->cnt < index || index < 0 || in == 0 || out == 0)
         return 0x80000004;
     *out = 0;
-    p = &GLibDataKbdData.e[index];
+    p = &((LgKbdTabData *)GLibData)->e[index];
     switch (p->st) {
     case 4:
         code = 1;
@@ -380,7 +375,7 @@ int lgKbdTranslate(int index, LgTransIn *in, int *out)
         case 3:
             if (n >= 5)
                 return 0x8000000D;
-            out[1 + n++] = TranslateEvent(&in->ev[i], GLibDataKbdData.f7C, GLibDataKbdData.f84);
+            out[1 + n++] = TranslateEvent(&in->ev[i], ((LgKbdTabData *)GLibData)->f7C, ((LgKbdTabData *)GLibData)->f84);
             break;
         case 2:
             break;
@@ -418,7 +413,6 @@ struct LgRdTab {
     unsigned long (*timeFn)();
     LgRdEnt e[1];
 };
-extern LgRdTab GLibDataRd asm("GLibData");
 int IsEventModifier(void *ev);
 void initialise_event_list(void *list);
 
@@ -430,9 +424,9 @@ int lgKbdRead(int index, LgTransIn *out)
     unsigned long now;
     LgRdEnt *p;
     index--;
-    if (GLibDataRd.cnt < index || index < 0 || out == 0)
+    if (((LgRdTab *)GLibData)->cnt < index || index < 0 || out == 0)
         return 0x80000004;
-    p = &GLibDataRd.e[index];
+    p = &((LgRdTab *)GLibData)->e[index];
     switch (p->st) {
     case 4:
         code = 1;
@@ -452,23 +446,23 @@ int lgKbdRead(int index, LgTransIn *out)
         return code;
     if (p->f10)
         return p->f10;
-    now = GLibDataRd.timeFn();
-    WaitSema(GLibDataRd.sem);
+    now = ((LgRdTab *)GLibData)->timeFn();
+    WaitSema(((LgRdTab *)GLibData)->sem);
     out->count = p->tail;
     if (p->tail) {
         for (i = 0; i < p->tail; i++)
             out->ev[i] = p->ev[i];
         p->last = p->ev[p->tail - 1];
-        p->next = now + GLibDataRd.f78;
-    } else if (GLibDataRd.f60 && p->last.type == 1 && now >= p->next && !IsEventModifier(&p->last)) {
+        p->next = now + ((LgRdTab *)GLibData)->f78;
+    } else if (((LgRdTab *)GLibData)->f60 && p->last.type == 1 && now >= p->next && !IsEventModifier(&p->last)) {
         out->ev[0] = p->last;
         out->count = 1;
         out->ev[0].type = 3;
-        p->next = now + GLibDataRd.f70;
+        p->next = now + ((LgRdTab *)GLibData)->f70;
     }
     out->flags = 0;
     initialise_event_list(p);
-    SignalSema(GLibDataRd.sem);
+    SignalSema(((LgRdTab *)GLibData)->sem);
     return 0;
 }
 #endif
@@ -498,7 +492,6 @@ struct LgEnumMgr {
     char pad50[0x3C];
     LgEnumEntry entries[1];
 };
-extern LgEnumMgr GLibDataEnum asm("GLibData");
 
 int lgKbdEnumerate(int id, LgDevInfo *out)
 {
@@ -507,15 +500,15 @@ int lgKbdEnumerate(int id, LgDevInfo *out)
 
     if (id < 0 || out == 0)
         return 0x80000004;
-    if (id < GLibDataEnum.min)
-        GLibDataEnum.min = id;
-    for (i = 0; i < GLibDataEnum.count; i++) {
-        e = &GLibDataEnum.entries[i];
+    if (id < ((LgEnumMgr *)GLibData)->min)
+        ((LgEnumMgr *)GLibData)->min = id;
+    for (i = 0; i < ((LgEnumMgr *)GLibData)->count; i++) {
+        e = &((LgEnumMgr *)GLibData)->entries[i];
         if (e->state == 1) {
-            WaitSema(GLibDataEnum.sema);
+            WaitSema(((LgEnumMgr *)GLibData)->sema);
             e->state = 2;
             e->id = id;
-            SignalSema(GLibDataEnum.sema);
+            SignalSema(((LgEnumMgr *)GLibData)->sema);
             *out = e->info;
             return 0;
         }
@@ -548,29 +541,28 @@ struct LgOpenMgr {
     char pad5C[0x88 - 0x5C];
     LgOpenEntry entries[1];
 };
-extern LgOpenMgr GLibDataOpen asm("GLibData");
 
 int lgKbdOpen(int id, int *out)
 {
     LgOpenEntry *e;
     int i;
 
-    if (GLibDataOpen.count < id || id < 0 || out == 0)
+    if (((LgOpenMgr *)GLibData)->count < id || id < 0 || out == 0)
         return 0x80000004;
     *out = -1;
-    for (i = 0; i < GLibDataOpen.count; i++) {
-        e = &GLibDataOpen.entries[i];
+    for (i = 0; i < ((LgOpenMgr *)GLibData)->count; i++) {
+        e = &((LgOpenMgr *)GLibData)->entries[i];
         if (e->id == id) {
             if (e->state == 4)
                 return 0x80000005;
             if (e->state == 6)
                 return 0x80000006;
             if (e->state == 2) {
-                WaitSema(GLibDataOpen.sema);
+                WaitSema(((LgOpenMgr *)GLibData)->sema);
                 e->handle = i + 1;
                 e->state = 4;
-                GLibDataOpen.openCount++;
-                SignalSema(GLibDataOpen.sema);
+                ((LgOpenMgr *)GLibData)->openCount++;
+                SignalSema(((LgOpenMgr *)GLibData)->sema);
                 *out = e->handle;
                 return 0;
             }
@@ -602,7 +594,6 @@ struct LgMouseMgr {
     char pad50[0x478];
     LgMouseEntry entries[1];
 };
-extern LgMouseMgr GLibDataMouse asm("GLibData");
 
 struct LgMouseOpenEntry {
     char pad0[0x14];
@@ -621,7 +612,6 @@ struct LgMouseOpenMgr {
     char pad60[0x4C8 - 0x60];
     LgMouseOpenEntry entries[1];
 };
-extern LgMouseOpenMgr GLibDataMouseOpen asm("GLibData");
 
 #ifdef NONMATCHING
 // 52/71 aligned, same size: retail keeps &GLibData in v1 and, once the entry is found, rebuilds the manager as
@@ -629,7 +619,7 @@ extern LgMouseOpenMgr GLibDataMouseOpen asm("GLibData");
 // lgKbdOpen but without the `out == 0` test and with the entries at 0x4C8 (stride 0x68).
 int lgMouseOpen(int id, int *out)
 {
-    LgMouseOpenMgr *g = &GLibDataMouseOpen;
+    LgMouseOpenMgr *g = (LgMouseOpenMgr *)GLibData;
     LgMouseOpenEntry *e;
     int i;
 
@@ -644,11 +634,11 @@ int lgMouseOpen(int id, int *out)
             if (e->state == 6)
                 return 0x80000006;
             if (e->state == 2) {
-                WaitSema(GLibDataMouseOpen.sema);
+                WaitSema(((LgMouseOpenMgr *)GLibData)->sema);
                 e->handle = i + 1;
                 e->state = 4;
-                GLibDataMouseOpen.openCount++;
-                SignalSema(GLibDataMouseOpen.sema);
+                ((LgMouseOpenMgr *)GLibData)->openCount++;
+                SignalSema(((LgMouseOpenMgr *)GLibData)->sema);
                 *out = e->handle;
                 return 0;
             }
@@ -665,15 +655,15 @@ int lgMouseEnumerate(int id, LgMouseOutInfo *out)
 
     if (id < 0 || out == 0)
         return 0x80000004;
-    if (id < GLibDataMouse.min)
-        GLibDataMouse.min = id;
-    for (i = 0; i < GLibDataMouse.count; i++) {
-        e = &GLibDataMouse.entries[i];
+    if (id < ((LgMouseMgr *)GLibData)->min)
+        ((LgMouseMgr *)GLibData)->min = id;
+    for (i = 0; i < ((LgMouseMgr *)GLibData)->count; i++) {
+        e = &((LgMouseMgr *)GLibData)->entries[i];
         if (e->state == 1) {
-            WaitSema(GLibDataMouse.sema);
+            WaitSema(((LgMouseMgr *)GLibData)->sema);
             e->state = 2;
             e->id = id;
-            SignalSema(GLibDataMouse.sema);
+            SignalSema(((LgMouseMgr *)GLibData)->sema);
             out->info = e->info;
             out->bit = out->info.f14;
             out->lo = out->info.f0;
@@ -854,7 +844,6 @@ struct LgMouseRdMgr {
     char pad48[0x480];
     LgMouseRdEnt e[1];
 };
-extern LgMouseRdMgr GLibDataMouseRd asm("GLibData");
 void initialise_mouse(LgMouseRdEnt *e);
 
 #ifdef NONMATCHING
@@ -864,9 +853,9 @@ int lgMouseRead(int index, LgMouseRdOut *out)
     int code, i, prev = 0, changed = 0;
     LgMouseRdEnt *p;
     index--;
-    if (GLibDataMouseRd.count < index || index < 0 || out == 0)
+    if (((LgMouseRdMgr *)GLibData)->count < index || index < 0 || out == 0)
         return 0x80000004;
-    p = &GLibDataMouseRd.e[index];
+    p = &((LgMouseRdMgr *)GLibData)->e[index];
     switch (p->st) {
     case 4:
         code = 1;
@@ -887,7 +876,7 @@ int lgMouseRead(int index, LgMouseRdOut *out)
     if (p->f10)
         return p->f10;
     memset(out, 0, 0x14);
-    WaitSema(GLibDataMouseRd.sema);
+    WaitSema(((LgMouseRdMgr *)GLibData)->sema);
     for (i = 0; i < p->n; i++) {
         LgMouseSlot *s = &p->slot[(p->head + i) % 5];
         out->slot[i] = *s;
@@ -901,7 +890,7 @@ int lgMouseRead(int index, LgMouseRdOut *out)
     out->changed = changed;
     out->n = p->n;
     initialise_mouse(p);
-    SignalSema(GLibDataMouseRd.sema);
+    SignalSema(((LgMouseRdMgr *)GLibData)->sema);
     return 0;
 }
 #endif
