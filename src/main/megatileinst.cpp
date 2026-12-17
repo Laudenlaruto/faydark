@@ -520,6 +520,39 @@ void MGInst::Exits::addPossible(MegatileInst *m, int a, int b, int c, int d, int
 extern "C" void longjmp(int *, int);
 
 #ifdef NONMATCHING
+// Stamps the megatile into the map: its solid cells get `inst`, and the edge flags (layer 0 across the columns, layer 1
+// across the rows) go on every cell next to a solid one.
+void MGWorldmap::place(MegatileInst *m, int x, int y, MGInst *inst)
+{
+    int i, j;
+    for (i = 0; i < m->getWidth(); i++)
+        for (j = 0; j < m->getHeight(); j++)
+            if (m->getSolidity(i, j))
+                *get(x + i, y + j) = (int)inst;
+    for (i = 0; i < m->getWidth() + 1; i++)
+        for (j = 0; j < m->getHeight(); j++) {
+            int f = 0;
+            if (i != 0 && m->getSolidity(i - 1, j))
+                f = 1;
+            if (i != m->getWidth() && m->getSolidity(i, j))
+                f = 1;
+            if (f)
+                *getEdge(0, x + i, y + j) = m->getEdgeflag(0, i, j);
+        }
+    for (i = 0; i < m->getWidth(); i++)
+        for (j = 0; j < m->getHeight() + 1; j++) {
+            int f = 0;
+            if (j != 0 && m->getSolidity(i, j - 1))
+                f = 1;
+            if (j != m->getHeight() && m->getSolidity(i, j))
+                f = 1;
+            if (f)
+                *getEdge(1, x + i, y + j) = m->getEdgeflag(1, i, j);
+        }
+}
+#endif
+
+#ifdef NONMATCHING
 // 31/87 aligned (0x164 vs 0x168): retail keeps this in t6, 28900 in s0 and CSEs a separate address per field store.
 // Takes the first free instance slot (the generator bails out through longjmp when all 32 are used), fills it in and places it.
 MGInst *MGGlobals::createNewInstance(MegatileInst *m, int x, int y, int a, int b, float weight, int c, int selected,

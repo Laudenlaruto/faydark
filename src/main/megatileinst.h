@@ -29,6 +29,8 @@ struct MegatileInst {
 
     int getExitCount() const;
     int getSolidity(int x, int y) const;
+    int getWidth() const;
+    int getHeight() const;
     int getExitXpos(int i) const;
     int getExitYpos(int i) const;
     int getEdgeflag(int rot, int x, int y) const;
