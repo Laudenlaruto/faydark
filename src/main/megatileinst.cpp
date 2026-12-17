@@ -1,5 +1,6 @@
 // Unit main/MegatileInst.
 #include "megatileinst.h"
+#include "swap.h"
 
 struct MegatileInstBank {
     int unk0;
@@ -193,6 +194,41 @@ int MegatileInst::getSolidity(int x, int y) const
         return T->solid[y][T->height - x - 1];
     }
     return 0;
+#undef T
+}
+
+// The edge flag at cell (x, y) of the megatile for the direction `rot`, both turned by the megatile's orientation.
+int MegatileInst::getEdgeflag(int rot, int x, int y) const
+{
+#define T ((MegatileTile *)tile)
+    int d = rot - orient;
+    while (d < 0)
+        d += 4;
+    switch (orient) {
+    case 0:
+        break;
+    case 1:
+        swap(x, y);
+        y = T->height - y - 1;
+        break;
+    case 2:
+        x = T->width - x - 1;
+        y = T->height - y - 1;
+        break;
+    case 3:
+        swap(x, y);
+        x = T->width - x - 1;
+        break;
+    }
+    if (d == 2) {
+        x++;
+        d = 0;
+    }
+    if (d == 3) {
+        y++;
+        d = 1;
+    }
+    return T->edge[d][x][y];
 #undef T
 }
 

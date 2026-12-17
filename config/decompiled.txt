@@ -5013,3 +5013,4 @@ dropItem__14WoodElfSoldieri                     src/main/woodelfsoldier.cpp
 setState__8Skeletoni                            src/main/skeleton.cpp
 gameLineDelete__FP4Line                       src/main/line.cpp
 getQuality__FP12MegatileInstiidd                 src/main/megatileinst.cpp
+getEdgeflag__C12MegatileInstiii                  src/main/megatileinst.cpp

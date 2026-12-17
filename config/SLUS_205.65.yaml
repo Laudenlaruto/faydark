@@ -1241,8 +1241,8 @@ segments:
       - [0x163088, cpp, decomp/megatileinst_787]  # decompiled, see config/decompiled.txt
       - [0x1631B8, asm, main/MGInst]  # 2 funcs
       - [0x163B40, cpp, decomp/megatileinst_788]  # decompiled, see config/decompiled.txt
-      - [0x163C38, asm, main/MGWorldmap]  # 4 funcs
-      - [0x1650C0, cpp, decomp/megatileinst_789]  # decompiled, see config/decompiled.txt
+      - [0x163C38, asm, main/MGWorldmap]  # 3 funcs
+      - [0x164F48, cpp, decomp/megatileinst_789]  # decompiled, see config/decompiled.txt
       - [0x1652F8, asm, main/MegatileInst]  # 2 funcs
       - [0x165810, cpp, decomp/megatileinst_790]  # decompiled, see config/decompiled.txt
       - [0x165AC8, asm, main/getMegatileOriginalPosition]  # 2 funcs

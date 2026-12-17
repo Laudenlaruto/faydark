@@ -7,7 +7,8 @@ class MGGlobals;
 struct MegatileTile {
     char pad000[0xC];
     unsigned char solid[4][4];          // 0x0C: [row][column]
-    char pad01C[0x3A];
+    char pad01C[8];
+    unsigned char edge[2][5][5];        // 0x24: [layer][x][y]
     unsigned char width;                // 0x56
     unsigned char height;               // 0x57
     unsigned char exitCount;            // 0x58
@@ -30,6 +31,7 @@ struct MegatileInst {
     int getSolidity(int x, int y) const;
     int getExitXpos(int i) const;
     int getExitYpos(int i) const;
+    int getEdgeflag(int rot, int x, int y) const;
     float calcCurvi(int a, int b) const;
     void displayExits() const;
     void displaySolidity() const;
