@@ -8,7 +8,11 @@ Newest first. One entry per working session / scheduled run.
   WoodElfSoldier ctor 233/236 (same size 0x3b0), WoodElfSoldier TurnToFaceEdge 170/197, bNextToEdge, addCommander,
   counter_overflow_handler 5/13 (hand-written asm, not fixable from C).
 - Skipped as impractical: static_initialization_and_destruction_0 (bss ParticleDef globals), DIntr/EIntr.
-- Not started: NPC ctor revival (declaring it shifts Player::msg_hurt), NPC::msg_draw, NPC::msg_run.
+- NPC unit: drafts NPC::NPC(Point3, short, char **) 192/224 (0x378 vs 0x380), NPC::msg_run 146/319 (0x4fc vs 0x4bc) and
+  NPC::msg_draw 255/392 (0x5fc vs 0x630); the NPC ctor and msg_run/msg_draw declarations in gameobject.h are gated with
+  `#ifdef NONMATCHING` because declaring the ctor shifts Player::msg_hurt. No todo functions remain in the NPC unit.
+- Queue labels of units with no todo left (NPC, Minion, Mummy, UndeadKnight, VampireLord, Skeleton, WoodElfSoldier, Vehicle,
+  playerSelectionStart) changed from wip to partial.
 
 ## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
 - WoodElfSoldier: exact matches WoodElfSoldier::findCommander, deleteCommander, moveArrow, drawArrow and msg_trigger; drafts
