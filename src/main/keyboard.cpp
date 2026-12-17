@@ -42,18 +42,25 @@ extern int frontEndRunning;
 void *memset(void *dst, int c, unsigned int n);
 
 #ifdef NONMATCHING
-// 25/30 aligned, same size: retail orders the outMsg stores 4, 1, 0, 3 with the loop count loaded between (upstream needs volatile).
+// 28/30 aligned, same size, with a volatile view of outMsg (upstream's trick) and the upstream do-while loop: only the register
+// of the -2 constant differs (retail reuses a0, the 32's register; this takes v1).
 // Clears the received messages, restarts the outgoing one and marks every received one as unsent (-2).
 void textInit()
 {
     if (frontEndRunning == 0) {
         memset(inMsg, 0, 0x3F0);
-        outMsg.data[1] = 0;
-        outMsg.b01 = 0;
-        outMsg.type = 1;
-        outMsg.data[0] = 32;
-        for (int i = 7; i >= 0; i--)
-            inMsg[i].b02 = -2;
+        volatile msg *m = &outMsg;
+        m->data[1] = 0;
+        m->b01 = 0;
+        m->type = 1;
+        m->data[0] = 32;
+        signed char *p = (signed char *)inMsg + 0x374;
+        int i = 7;
+        do {
+            i--;
+            *p = -2;
+            p -= 0x7E;
+        } while (i >= 0);
     }
 }
 #endif
