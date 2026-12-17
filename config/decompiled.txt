@@ -5079,3 +5079,4 @@ coreEndLoadingScreen__Fv   src/main/startnewworld.cpp
 worldToMap__3mapP6Point2PfT2   src/main/map.cpp
 writeMap__3mapPUc   src/main/map.cpp
 getRankDescription__5SkillPUsi   src/main/skilllevels.cpp
+canCast__12SkillCycloneP8Creature   src/main/skillcyclonecancast.cpp
