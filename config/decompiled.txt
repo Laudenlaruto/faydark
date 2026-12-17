@@ -5016,3 +5016,4 @@ gameLineDelete__FP4Line                       src/main/line.cpp
 getQuality__FP12MegatileInstiidd                 src/main/megatileinst.cpp
 getEdgeflag__C12MegatileInstiii                  src/main/megatileinst.cpp
 checkKDTree__FPsP13PolysetHeaderi                src/main/kdtreeleaf.cpp
+__12DiseaseTrailiG6Point3T2P10GameObjectP5Skill  src/main/diseasetrailctor.cpp
