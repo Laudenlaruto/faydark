@@ -98,7 +98,7 @@ partial main/Skeleton                           22   15256
 partial main/WoodElfSoldier                      22   11184
 partial main/Ascii2Sjis                            2     424
 partial main/convertPointersToIndicies            83   50056
-todo  main/MCA_Process                           10    2220
+partial main/MCA_Process                     10    2220
 todo  main/unk_0025C8E4                           0       4
 todo  main/MegatileInst                          53   42496
 todo  main/mtcInitialize                          6    1992

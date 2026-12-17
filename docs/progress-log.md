@@ -13,6 +13,11 @@ Newest first. One entry per working session / scheduled run.
   `#ifdef NONMATCHING` because declaring the ctor shifts Player::msg_hurt. No todo functions remain in the NPC unit.
 - Queue labels of units with no todo left (NPC, Minion, Mummy, UndeadKnight, VampireLord, Skeleton, WoodElfSoldier, Vehicle,
   playerSelectionStart) changed from wip to partial.
+- Upstream candidates (rows 1-4, 11-12 of build/upstream-candidates.md): all need volatile; logged in config/upstream-tried.txt.
+  Drafts (NONMATCHING): gameAutoMapInit 17/38 (same size), SkillShock::initRamps 26/27, SkillGroundPound::initRamps 16/28,
+  SkillDiseaseBolt::initRamps 20/22, SkillConvertUndead::initRamps 19/22 (the scheduler hoists one `= 1` store, retail keeps
+  source order). The other initRamps rows hit the same quirk.
+- MCA_Process unit: MCA_Process 176/197 aligned (same size 0x314; queueStart register differs), serviceResult 130/180 (0x2d0 vs 0x2e4).
 
 ## 2026-12-16 (unattended run, 21:30-22:50 UTC): Minion, Mummy, UndeadKnight and VampireLord units continued
 - WoodElfSoldier: exact matches WoodElfSoldier::findCommander, deleteCommander, moveArrow, drawArrow and msg_trigger; drafts
