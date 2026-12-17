@@ -5066,3 +5066,5 @@ initRamps__15SkillConeOfFire   src/main/skillconeoffireramps.cpp
 initRamps__15SkillWizardBeam   src/main/skillwizardbeamramps.cpp
 initRamps__18SkillBlindingLight   src/main/skillblindinglightramps.cpp
 initRamps__18SkillDismissUndead   src/main/skilldismissundeadramps.cpp
+initRamps__17SkillShockOfFrost   src/main/skillshockoffrostramps.cpp
+initRamps__15SkillPoisonRain   src/main/skillpoisonrainramps.cpp
