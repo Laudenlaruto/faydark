@@ -74,3 +74,62 @@ void FemaleDarkElf::msg_alert(int kind, float radius, Point3 where, GameObject *
         }
     }
 }
+
+#ifdef NONMATCHING
+#include "player.h"
+
+static inline void elfAttack(FemaleDarkElf *o, item::description *d, int skill, int type, float scale)
+{
+    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
+    float range = (float)base * scale;
+    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
+    short *q = &d->attributes[0].v2;
+    short *t = &d->attributes[0].type;
+    int n = 0;
+    do {
+        short cur = *t;
+        if (cur == -1 || cur == type) {
+            *t = type;
+            *q = 0;
+            q[-2] = base;
+            q[-1] = spread;
+            break;
+        }
+        n++;
+        q += 4;
+        t += 4;
+    } while (n < 4);
+}
+
+// NONMATCHING: draft of the type setup (155/214 aligned, size 0x364 vs 0x360: gcc hoists the shared 0.2 into $f21 and grows
+// the frame to 0x40, retail loads one literal per case after the skill call): its parameters by f3C0 (1 is the archer), the attack list
+// cleared, then the variant in fD0 (1..3) puts one attribute in the first free or matching slot, its power taken from a skill
+// and spread randomly by 20%.
+void FemaleDarkElf::initType(bool flag)
+{
+    glowType = 0;
+    if (f3C0 == 1) {
+        setParameters(1.0f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
+        glowType = 6;
+    } else {
+        setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
+    }
+    item::description *d = &attack;
+    for (int i = 3; i >= 0; i--)
+        d->attributes[i].type = -1;
+    switch (*(int *)&fD0) {
+    case 1:
+        elfAttack(this, d, 26, 0x17, 0.2f);
+        glowType = 4;
+        break;
+    case 2:
+        elfAttack(this, d, 14, 0x16, 0.2f);
+        glowType = 3;
+        break;
+    case 3:
+        elfAttack(this, d, 25, 0x26, 0.2f);
+        glowType = 7;
+        break;
+    }
+}
+#endif
