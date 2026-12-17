@@ -14,6 +14,23 @@ struct Point2 {
 };
 extern const float D_0047FF40;      // the map's scale
 
+extern unsigned char D_003347C0[] __asm__("_3map$maptiles"); // the map tiles, 0x360 bytes a row
+
+// Packs the map tiles for the save: every second row, every fourth tile, two 4-bit values to a byte.
+void map::writeMap(unsigned char *out)
+{
+    int i, j;
+    unsigned char *base = D_003347C0;
+    for (i = 0; i < 0xD8; i += 2) {
+        unsigned char *p = base + 5;
+        for (j = 0xD4; j >= 0; j -= 4) {
+            *out++ = (p[-4] & 0xF0) + (p[0] >> 4);
+            p += 8;
+        }
+        base += 0x360;
+    }
+}
+
 // Turns a world position into screen coordinates on the map.
 void map::worldToMap(Point2 *in, float *x, float *y)
 {

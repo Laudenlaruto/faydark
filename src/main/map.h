@@ -16,6 +16,7 @@ void init(int level);
 int isRevealed();
 int willDraw(_worldHeader *world, float scale);
 void earlyInit(_worldHeader *world);
+void writeMap(unsigned char *out);
 void worldToMap(Point2 *in, float *x, float *y);
 int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script);
 }
