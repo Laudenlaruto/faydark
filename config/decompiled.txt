@@ -5022,3 +5022,4 @@ InitAlarm                                     src/lib/sce/initalarmsetup.c
 PatchIsNeeded                                 src/lib/sce/initexecps2.c
 InitExecPS2                                   src/lib/sce/initexecps2.c
 dpmul                                         src/lib/gcc-20001003/dpmul.c
+accumForceAndTorque__7VehicleP6Point3T1i src/main/vehicleaccumforce.cpp
