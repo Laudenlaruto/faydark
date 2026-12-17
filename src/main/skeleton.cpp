@@ -503,3 +503,53 @@ void Skeleton::msg_hurt(float damage, GameObject *from, int kind)
     if (from && typeid(*from) != typeid(Skeleton))
         Creature::msg_hurt(damage, from, kind);
 }
+
+#ifdef NONMATCHING
+#include "list.h"
+#include "vec.h"
+extern "C" float sqrtf(float);
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
+            unsigned char g1, unsigned char b1, unsigned char a1, float width);
+
+// Walks to a spot 48 units behind its leader (at its side when the leader is more than 0x1FFF off to one side), then
+// turns towards a point 10 units ahead of the leader and steps towards the spot (50 units) when it is more than 2 away and
+// nearer to it than to the leader; a blue debug line marks the spot behind.
+void Skeleton::followLeader()
+{
+    Point3 move(0.0f, 0.0f, 0.0f);
+    ListNode *node = *(ListNode **)((char *)this + 0x3C0);
+    if (node) {
+        Skeleton *leader = (Skeleton *)node->object;
+        Point3 *lp = &leader->pos;
+        Point3 spot = *lp;
+        Point3 d(lp->x - pos.x, lp->y - pos.y,
+                 (lp->z + leader->height * 0.5f) - (pos.z + height * 0.5f));
+        if ((short)(0x4000 - iatan2(d.x, d.y)) >= -0x1FFF) {
+            spot.x += icos(leader->heading + 0x8000) * 48.0f;
+            spot.y += isin(leader->heading + 0x8000) * 48.0f;
+            P_Line(pos, spot, 0, 0, 255, 255, 0, 0, 255, 255, 0.0f);
+        } else {
+            spot.x += icos(leader->heading + 0x4000) * 48.0f;
+            spot.y += isin(leader->heading + 0x4000) * 48.0f;
+        }
+        float toSpot = sqrtf((pos.x - spot.x) * (pos.x - spot.x) + (pos.y - spot.y) * (pos.y - spot.y));
+        float toLeader = sqrtf((pos.x - lp->x) * (pos.x - lp->x) + (pos.y - lp->y) * (pos.y - lp->y));
+        if (2.0f < toSpot) {
+            move = Point3(spot.x - pos.x, spot.y - pos.y, spot.z - pos.z);
+            Point3 *m = &move;
+            float inv = 1.0f / sqrtf(m->x * m->x + m->y * m->y + m->z * m->z);
+            m->x *= inv;
+            m->y *= inv;
+            m->z *= inv;
+            m->x *= 50.0f;
+            m->y *= 50.0f;
+            m->z *= 50.0f;
+        }
+        turnToFace(0, Point3(pos.x + icos(leader->heading) * 10.0f, pos.y + isin(leader->heading) * 10.0f, pos.z));
+        if (toSpot < toLeader)
+            move2(move);
+    } else {
+        move2(move);
+    }
+}
+#endif
