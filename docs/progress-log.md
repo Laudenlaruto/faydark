@@ -3218,3 +3218,10 @@ Newest first. One entry per working session / scheduled run.
 - SuperOrc::msg_run final state: 456/787 aligned, size 0xbe0 vs 0xc54. Retail shares one setState call site (cross-jumped tails) and keeps the slam distance in $f21; folding the zone tests with `||` made it worse (449), so the per-branch form stays.
 - Orc::setState draft (NONMATCHING, 609/809 aligned, size 0xc50 vs 0xcac): written from the jump table (states 0..17); float constants are literals (0.3, 0.1 pool entries) and the shared tails are not reproduced. Candidate for the permuter farm after a few more edits.
 - Orc::msg_run: partial draft (NONMATCHING) covering the prelude and states 0/1 only; states 2-16 (jump table jtbl_004719E0, 5068 bytes) still to write.
+
+## 2026-12-17: main/MegatileInst, main/kdtreeLeaf (partial)
+- Matched `MegatileInst::getQuality`, `MegatileInst::getEdgeflag` and `checkKDTree(short *, PolysetHeader *, int)` (new src/main/kdtreeleaf.cpp; its `mgkdbbox` is three lo/hi pairs and goes by hidden reference, and filling it through a `mgkdbbox *` local is what freed `$a1`).
+- Drafts (aligned/total): `MGInst::Exits::addPossible` 50/86, `MGGlobals::createNewInstance` 31/87, `MGWorldmap::place` 28/282, `MGWorldmap::remove` 20/421, `MegatileInst::calcCurvi` 99/138, `MegatileInst::dist` 132/187, `MGInst::doEntry` 39/142, `MGInst::init` 126/467, `getMegatileOriginalPosition` 138/181, `megatileInit` 115/172, `mtcInitialize` 17/79, `kdtreeLeaf` 17/41.
+- Layout found: MGInst is `entries[8]` (0x24) then `exits[8]` (0x64, 0xE10 each); place/remove need retail's inlined window lookups, but `get`/`getEdge` must stay out-of-line goto-retry functions (inlining them removes the out-of-line copies).
+- Blocker: retail's `(unsigned)(x) % 4` compiles to srl/sll/subu, every spelling here folds to andi. unit.py does not see `operator*` drafts (VIMatrix33/44D stay `wip`) nor the suffixed `PowerOffThread__FPv_002CC128` (matched; `PreparePowerOff` is the open draft).
+- Not started: the bigger kdtreeGo functions (kdtreeGo 1752, megatileKDTreeGenerate 876, checkKDTree 1012).
