@@ -246,6 +246,87 @@ void NPC::setState(int newState)
     }
     state = newState;
 }
+
+extern char D_00485848[];   // NPC name whose glow is recoloured
+extern char D_00485850[];   // level it keeps its default glow in
+extern char D_004720B8[];   // lump name that spawns the king's sparkle
+extern ParticleDef kingParticle;
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+
+// Draft, 146/319 aligned, size 0x4fc vs 0x4bc: the vehicle's pos/rot update call (vtable slot 0x90 on the driven
+// vehicle, args &pos and &rot) is only approximated, and the wander branch's double compares are written by guess.
+// Each frame: recolour the glow of one named NPC, update from the vehicle it drives or wander/idle by state, and the lump
+// that owns the king particle spits sparkles from its attachment point one frame in four.
+void NPC::msg_run()
+{
+    char *self = (char *)this;
+    everyFrame(*(_modelHeader **)(self + 0x420));
+    if (!strcasecmp(self + 0x42C, D_00485848) && strcasecmp(levelName + 0x51, D_00485850)) {
+        glow.g = 0x32;
+        glow.b = 0x9A;
+        glow.a = 0x53;
+        glow.r = 0x32;
+    }
+    if (!*(int *)(self + 0x46C) && !objectActivationCheck(600))
+        return;
+    creatureAdvanceAnimation(1.0f);
+    if (*(int *)(self + 0x46C)) {
+        objectUpdateInGrid(this);
+    } else {
+        switch (state) {
+        case 0:
+            if (flags64 & 0x8000000)
+                setState(1);
+            break;
+        case 1: {
+            int saved = (int)moveSpeed;
+            double d = vel.x;
+            if (d < 0.0)
+                d = -d;
+            if (d > 0.5) {
+                moveSpeed = 0.0f;
+            } else {
+                d = vel.y;
+                if (d < 0.0)
+                    d = -d;
+                if (d > 0.5)
+                    moveSpeed = 0.0f;
+            }
+            smartWander();
+            moveSpeed = saved;
+            break;
+        }
+        }
+    }
+    if (!strcmp(self + 0x3C0, D_004720B8)) {
+        Point3 held;
+        Point3 dir;
+        modelGetCharAttachmentPos(*(_modelHeader **)(self + 0x420), pos, heading, &animation, 0, &held, &dir, speedScale);
+        if (!(eRand() & 3)) {
+            Point3 a;
+            do {
+                a.x = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                a.y = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                a.z = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (a.x * a.x + a.y * a.y + a.z * a.z > 1.0f);
+            Point3 unused;
+            unused.x = a.x * 12.0f + dir.x;
+            unused.y = a.y * 12.0f + dir.y;
+            unused.z = a.z * 12.0f + dir.z;
+            Point3 b;
+            do {
+                b.x = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                b.y = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                b.z = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            } while (b.x * b.x + b.y * b.y + b.z * b.z > 1.0f);
+            held.x += b.x;
+            held.y += b.y;
+            held.z += b.z;
+            P_AddParticle(&kingParticle, &held, &dir, 0.0f);
+        }
+    }
+}
 #endif
 
 void animGlobalSync(AnimationState *a);

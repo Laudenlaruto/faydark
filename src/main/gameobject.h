@@ -839,6 +839,9 @@ public:
     int msg_save(char *buf);
     void setState(int s);
     void msg_trigger(int id);
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class Rondo : public Creature {
