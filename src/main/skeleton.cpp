@@ -152,13 +152,13 @@ void animGlobalSync(AnimationState *a);
 #ifdef NONMATCHING
 #include "player.h"
 
-static inline void skelightAttack(Skelight *o, item::description *d, int skill, int type)
+static inline void skelightAttack(Creature *o, item::description *d, int skill, int type)
 {
     int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
     float range = (float)base * 0.2f;
     int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *q = &d->attributes[0].v2;
     short *t = &d->attributes[0].type;
+    short *q = &d->attributes[0].v2;
     int n = 0;
     do {
         short cur = *t;
@@ -234,6 +234,56 @@ void Skelight::initWeapon()
     case 3:
         skelightAttack(this, &attack, 12, 0x18);
         glowType = 1;
+        break;
+    }
+}
+
+// Draft: kind f3CC picks the chunk-set dependent flag, f3C8 (the skeleton kind) and fD0 (the weapon variant) the attack.
+void Skeleton::initType(bool flag)
+{
+    setParameters(1.3f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
+    flags64 &= ~(0x128LL << 32);
+    glowType = 0;
+    if (chunkSet & 0x21E00)
+        flags64 |= 0x8000LL << 20;
+    else if (chunkSet & 0x1DE000)
+        flags64 |= 0x8000LL << 22;
+    else
+        flags64 |= 0x8000LL << 25;
+    if (f3CC)
+        homeRadius = 200.0f;
+    else
+        homeRadius = 1000.0f;
+    item::description *d = &attack;
+    for (int i = 3; i >= 0; i--)
+        d->attributes[i].type = -1;
+    switch ((int)fD0) {
+    case 1:
+        if (f3C8 == 4) {
+            glowType = 3;
+        } else if (f3C8 == 2 || f3C8 == 3) {
+            skelightAttack(this, d, 13, 0x15);
+            glowType = 2;
+        } else {
+            skelightAttack(this, d, 12, 0x18);
+            glowType = 1;
+        }
+        break;
+    case 2:
+        if (f3C8 == 4) {
+            glowType = 2;
+        } else {
+            skelightAttack(this, d, 14, 0x16);
+            glowType = 3;
+        }
+        break;
+    case 3:
+        if (f3C8 == 3)
+            glowType = 2;
+        break;
+    case 4:
+        if (f3C8 == 4)
+            glowType = 8;
         break;
     }
 }
