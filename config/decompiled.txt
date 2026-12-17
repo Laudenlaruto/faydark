@@ -5040,3 +5040,5 @@ __13DiseaseCorpseG6Point3iP10GameObject              src/main/diseasecorpse.cpp
 doWatertile__FP16WaterPolysetDataT0i                src/main/deprerotate.cpp
 initRamps__17SkillDiseaseTrail                src/main/skilldiseasetrail.cpp
 initRamps__18SkillDiseaseShield               src/main/skilldiseaseshieldramps.cpp
+initRamps__17SkillConvertEnemy               src/main/skillconvertenemy.cpp
+initRamps__12SkillCyclone                    src/main/skillcycloneramps.cpp

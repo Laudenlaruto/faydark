@@ -1,30 +1,32 @@
 // SkillCyclone::initRamps (unit main/SkillCyclone).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 18/21 aligned, same size: the scheduler hoists the last `= 1` short store into the lwc1 latency slot, retail keeps source order.
 extern const float D_00482880;
 extern const float D_00482884;
 extern const float D_00482888;
 extern const float D_0048288C;
 
+// The fields are written through a volatile view: retail's store order survives only that way.
+struct CycloneRampView {
+    char p00[0xE];
+    volatile short f0E, f10, f12, f14, f16, f18, f1A, f1C, f1E, f20, f22;
+    volatile float f24, f28, f2C, f30, f34;
+};
+
 void SkillCyclone::initRamps()
 {
-    float a = D_00482880;
-    float b = D_00482884;
-    float c = D_00482888;
-    float d = D_0048288C;
-    f18 = 30;
-    f34 = d;
-    f24 = a;
-    f28 = b;
-    f1C = 40;
-    f2C = c;
-    f16 = 1;
-    f20 = 24;
-    f0E = 1;
-    f10 = 1;
-    f1A = 1;
-    f12 = 1;
+    CycloneRampView *a = (CycloneRampView *)this;
+    float g1 = D_00482880, g2 = D_00482884, g3 = D_00482888, g4 = D_0048288C;
+    a->f18 = 30;
+    a->f34 = g4;
+    a->f24 = g1;
+    a->f28 = g2;
+    a->f1C = 40;
+    a->f2C = g3;
+    a->f16 = 1;
+    a->f20 = 24;
+    a->f0E = 1;
+    a->f10 = 1;
+    a->f1A = 1;
+    a->f12 = 1;
 }
-#endif
