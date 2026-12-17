@@ -59,13 +59,13 @@ partial srs/VIBRect                               13    1836
 partial srs/VILList                                20    1180
 done  srs/VIFrustum                              9    1400
 partial srs/VIQuat                              13    2428
-wip     srs/VIMatrix33                24    3536
+partial  srs/VIMatrix33                24    3536
 partial srs/VIMatrix44                             34    7216
 partial srs/VICollRay                             9    1856
 # srs/VIMatrix44_2 (13 functions): VU0 macro code (lqc2/vmula/sqc2), assembly in the original; not decompilable without inline asm
 partial   srs/VIString                             50    5084
 partial srs/VIQuatD                         13    4412
-wip     srs/VIMatrix44D                      44   25408
+partial  srs/VIMatrix44D                      44   25408
 partial main/Scorpion                               5    3520
 partial main/Soul                               12    8520
 partial main/Ulthork                              6    4760
@@ -121,9 +121,9 @@ todo  main/StaticFire                            11    7072
 todo  main/SkillGroundPound                      10    5400
 todo  main/SkillCharge                           12    5720
 todo  main/SkillDiseaseBolt                      14    5968
-todo  main/SkillDiseaseTrail                     14    7416
+partial main/SkillDiseaseTrail                     14    7416
 todo  main/SkillDiseaseShield                    12    4976
-todo  main/DiseaseCorpse                          6    3368
+partial main/DiseaseCorpse                          6    3368
 todo  main/SkillDarkness                         11    3336
 todo  main/SkillConvertEnemy                      9    2464
 todo  main/SkillConvertUndead                    10    2648
@@ -155,7 +155,7 @@ todo  main/SkillConeOfFrost                      10    3096
 partial main/SkillUndeadShield                   18    5304
 todo  main/SkillHolyStrike                       14    6672
 partial main/SkillShockOfFire                      6    1064
-todo  main/SkillFrostStorm                        5    1128
+partial main/SkillFrostStorm                        5    1128
 todo  main/SkillHammerOfWrath                    16    8600
 todo  main/SkillConeOfFire                       13    4800
 done  main/SkillRegeneration                     7     328
@@ -176,7 +176,7 @@ todo  main/SpellPlanarSteelEffect                 5    3704
 todo  main/SpellHornOmenEffect                    5    2568
 todo  main/keyboardGetNextKey                    20    4192
 # main/PowerOffThread: PowerOffThread is matched (suffixed symbol PowerOffThread__FPv_002CC128, which unit.py does not see); only PreparePowerOff is NONMATCHING
-wip     main/PowerOffThread                       5     456
+partial  main/PowerOffThread                       5     456
 todo  main/recievePacket                         18    3824
 todo  main/startNewWorld                         28   15896
 todo  main/topThread                              7    1104
@@ -220,7 +220,7 @@ done  main/memalign                              1     104
 done  main/rewind                                1      56
 done  main/srget                                 1      72
 done  main/user_strerror                          1       8
-todo  main/svfscanf                               2    3472
+partial main/svfscanf                               2    3472
 done  main/fiprintf                              1      88
 done  main/submore                               2     624
 todo  main/GameObject_3                         669   57464

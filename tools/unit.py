@@ -39,7 +39,8 @@ GENERATED = ("_GLOBAL_$", "__static_initialization_and_destruction_")
 
 
 def classify(fn, done, drafts) -> str:
-    if fn["name"] in done:
+    # a duplicate static is listed as name_<ADDR> (config/symbol_addrs.txt)
+    if fn["name"] in done or f"{fn['name']}_{fn['addr']:08X}" in done:
         return "matched"
     if candidate_file(fn["name"]).exists():
         return "candidate"
@@ -82,7 +83,7 @@ def nonmatching_names() -> set:
             elif st.startswith("#endif"):
                 inside = False
             elif inside and not st.startswith(("//", "extern", "typedef", "inline")):
-                m = re.match(r"[^;/]*?([\w:~]+)\s*\([^;]*$", line)
+                m = re.match(r"[^;/]*?((?:[\w:~]+::)?operator\s*[^\s(\w][^\s(]*|operator\s*\(\)|[\w:~]+)\s*\([^;]*$", line)
                 if m:
                     names.add(m.group(1))
             m = DEF.match(line)
