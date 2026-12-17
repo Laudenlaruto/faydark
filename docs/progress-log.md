@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-17 (unattended run, 19:00-20:20 UTC): Camera and cvProcess units
+- No new exact matches. Camera drafts (NONMATCHING, fields named): ChangeNetCam 42/57, Reset 85/120, Load 60/100,
+  SetZoomDistance/SetDistanceAtLevel/DisableZooming (min.s operand order and scheduling), checkYawReset 44/75 (local pad/player
+  stand-ins: net.h's partial Camera conflicts with camera.cpp's).
+- cvProcess: 257/275 identical, same size (aligned 264/275), NONMATCHING; a near miss for the permuter.
+- Camera unit stays wip (9 large functions untouched); BuildMatrix and determineBestController need struct-copy/rsqrt and soft-double code.
+
 ## 2026-12-17 (unattended run, 02:50-04:10 UTC): Skeleton and WoodElfSoldier units continued
 - New exact matches: Skeleton::setState (e9d25c4) and WoodElfSoldier::dropItem (01ac67b).
 - Drafts parked (NONMATCHING): Skeleton::followLeader 141/232 (0x3ac vs 0x3b8), Skeleton::initType 227/269 (0x428 vs 0x440),
