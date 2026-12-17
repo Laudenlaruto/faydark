@@ -11,16 +11,14 @@ void objectAddToRunList(GameObject *o);
 
 // NONMATCHING: 124/130 identical, same size; only the register for the -1 (a0/a1) and the setParameters delay-slot
 // store differ (the permuter did not get below score 250).
-#ifdef NONMATCHING
-// Carried by a minion it is linked to it; in the "airhub" level it starts in state 0x18.
-Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, soulResourceMap, 10.0f, tags)
-{
-    ListHead *link = (ListHead *)&owner;
+// Matched by the permuter farm (2 changed lines from the draft).
+Soul::Soul(Point3 pos, short h, char * * tags, Minion * minion) : Creature(pos, h, soulResourceMap, 10.0f, tags) {
+    ListHead * link = (ListHead *) & owner;
     link->first = 0;
     c28 = 0x1E;
     radius = 15.0f;
-    charmTimer = -1;
     createdFrame = frameNm;
+    charmTimer = -1;
     flags64 |= 0x200080000LL;
     flags64 |= 0x4800000;
     f3C4 = 0;
@@ -36,23 +34,24 @@ Soul::Soul(Point3 pos, short h, char **tags, Minion *minion) : Creature(pos, h, 
     f58[2] = 1.0f;
     f58[3] = 1.0f;
     setParameters(3.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
-    animInitState(&animation);
+    animInitState(& animation);
     if (minion) {
         flags |= 9;
-        listOnewayLink(link, (ListHead *)minion, minion);
-        animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
-    } else if (strcasecmp(levelName + 0x51, D_00485240) == 0) {
-        animAdd(&animation, (AnimationHeader *)resources[6].anim, 1);
+        listOnewayLink(link, (ListHead *) minion, minion);
+        animAdd(& animation, (AnimationHeader *) resources[13] . anim, 1);
+    }
+    else if (strcasecmp(levelName + 0x51, D_00485240) == 0) {
+        animAdd(& animation, (AnimationHeader *) resources[6] . anim, 1);
         setState(0x18);
-    } else {
-        animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
+    }
+    else {
+        animAdd(& animation, (AnimationHeader *) resources[7] . anim, 1);
     }
     active = 1;
     objectAddToRunList(this);
     setAnimEventFlags(0xB, 0.7f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif
 
 // Whether a Demon that is not flagged 8 stands within 300 units.
 int Soul::demonNear()
