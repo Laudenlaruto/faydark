@@ -5046,3 +5046,5 @@ initRamps__14SkillHarmTouch                  src/main/skillharmtouch.cpp
 initRamps__14SkillFireStorm                  src/main/skillfirestormramps.cpp
 initRamps__14SkillFireArrow                  src/main/skillarrows.cpp
 initRamps__16SkillPoisonArrow                src/main/skillpoisonarrowramps.cpp
+initRamps__14SkillMultiFire                  src/main/skillmultifireramps.cpp
+initRamps__17SkillExplodeArrow               src/main/skillexplodearrowramps.cpp
