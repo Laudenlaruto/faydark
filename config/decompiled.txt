@@ -5081,3 +5081,4 @@ writeMap__3mapPUc   src/main/map.cpp
 getRankDescription__5SkillPUsi   src/main/skilllevels.cpp
 canCast__12SkillCycloneP8Creature   src/main/skillcyclonecancast.cpp
 initialise_keyboard   src/main/lgsetupkbd.cpp
+eh_context_specific   src/runtime/default_terminate.c
