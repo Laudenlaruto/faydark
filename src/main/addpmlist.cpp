@@ -269,3 +269,122 @@ Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, in
     return spot;
 }
 #endif
+
+#ifdef NONMATCHING
+extern "C" int strncmp(const char *, const char *, unsigned);
+extern "C" int sprintf(char *, const char *, ...);
+extern "C" char _ctype_[];
+extern const char D_004759C8[];
+extern const char D_004759D8[];
+extern const char D_00485C98[];
+extern const char D_00485CB0[];
+extern const char D_00485CF0[];
+extern const char D_00485CF8[];
+extern int kittencount;
+
+// One 10-byte row of the megatile table: the tile's extent in cells, its rotation and the offsets applied to its objects.
+struct MTTile {
+    signed char x0, y0, rot, x1, y1, pad5, pad6, ox, oy, oz;
+};
+extern MTTile mt_tiledata[];
+
+// An object placed in a megatile: its name, heading, position and the tags that follow it.
+struct MTObjDef {
+    const char *name;           // 0x00
+    char pad04[2];
+    unsigned short heading;     // 0x06
+    float x;                    // 0x08
+    float y;                    // 0x0C
+    float z;                    // 0x10
+    char *tags[1];              // 0x14, null terminated
+};
+
+// An entity whose creation waits until the megatile is in place (0x1C bytes).
+struct delayedEntity {
+    Point3 pos;                 // 0x00
+    const char *name;           // 0x0C
+    short heading;              // 0x10
+    short rot;                  // 0x12
+    char **tags;                // 0x14
+    char pad18[4];
+};
+char **specialparse(char **tags, int rot, int unused, Point3 pos, char *dummy);
+void monsterSpawn(char **tags, Point3 pos, short heading, bool filter);
+
+// 208/359 aligned, size 0x588 vs 0x59c: the frame (0xe0 vs 0xb0) and the register split differ; the name comparison against
+// D_00485CF8 and the pmlistptrs appends are written from the asm and not yet in retail's shape.
+// Places the object o of a megatile with rotation row tile at its spot, spawning it (or the monsters it stands for) now, or
+// queuing it in the delayed list when it needs more of the world around it first.
+void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count, bool filter)
+{
+    float fx = o->x - (float)(mt_tiledata[tile].x0 * 0x2D0);
+    float fy = o->y - (float)(mt_tiledata[tile].y0 * 0x2D0);
+    Point3 pos;
+    pos.z = o->z;
+    pos.x = fx;
+    pos.y = fy;
+    if (mt_tiledata[tile].rot == 1) {
+        pos.y = fx;
+        pos.x = (float)(mt_tiledata[tile].y1 * 0x2D0) - fy;
+    } else if (mt_tiledata[tile].rot == 2) {
+        pos.y = (float)(mt_tiledata[tile].x1 * 0x2D0) - fy;
+        pos.x = (float)(mt_tiledata[tile].y1 * 0x2D0) - fx;
+    } else if (mt_tiledata[tile].rot == 3) {
+        pos.x = fy;
+        pos.y = (float)(mt_tiledata[tile].x1 * 0x2D0) - fx;
+    }
+    pos.x += (float)(mt_tiledata[tile].ox * 0x2D0);
+    pos.y += (float)(mt_tiledata[tile].oy * 0x2D0);
+    pos.z += (float)(mt_tiledata[tile].oz * 0x3C);
+    if (strncmp(o->name, D_00485CF0, 6) == 0) {
+        monsterSpawn(o->tags, pos, (short)(o->heading + (mt_tiledata[tile].rot << 14)), filter);
+        return;
+    }
+    char **tags = o->tags;
+    int special = 0;
+    for (char **p = tags; *p; p++)
+        if (strstr(*p, D_00485CB0))
+            special = 1;
+    if (strcasecmp(o->name, D_00485C98) == 0)
+        special = 1;
+    if (strcasecmp(o->name, D_004759C8) == 0)
+        o->heading = 0;
+    char **list = tags;
+    if (special)
+        list = specialparse(tags, mt_tiledata[tile].rot, 0, pos, 0);
+    const char *a = o->name;
+    const char *b = D_00485CF8;
+    int differs = 0;
+    if (*b) {
+        for (;;) {
+            char ca = *a++;
+            char cb = *b++;
+            if ((_ctype_[ca + 1] & 1 ? ca + 0x20 : ca) != (_ctype_[cb + 1] & 1 ? cb + 0x20 : cb)) {
+                differs = 1;
+                break;
+            }
+            if (*b == 0)
+                break;
+        }
+    }
+    if (!differs) {
+        char buf[64];
+        sprintf(buf, D_004759D8, kittencount++);
+        pmlistptrs[pmlistptrsused++] = (int *)addpmlist(buf);
+        for (char **q = list; *q; q++)
+            pmlistptrs[pmlistptrsused++] = (int *)*q;
+        list = (char **)addpmlistptrscap();
+    }
+    if (list == 0) {
+        delayedEntity *d = &delayed[*count];
+        d->pos = pos;
+        d->name = o->name;
+        d->tags = tags;
+        d->heading = o->heading + (mt_tiledata[tile].rot << 14);
+        (*count)++;
+        d->rot = mt_tiledata[tile].rot;
+    } else if (!filter || (userFilterFunction && userFilterFunction((char *)o->name))) {
+        objectCreateByName((char *)o->name, pos, (short)(o->heading + (mt_tiledata[tile].rot << 14)), list);
+    }
+}
+#endif
