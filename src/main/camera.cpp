@@ -10,37 +10,56 @@ public:
     int mode;                           // 0x34
     int f38;                            // 0x38
     int f3C;                            // 0x3C
-    char pad40[8];
+    int f40;                            // 0x40
+    int f44;                            // 0x44
     int f48;                            // 0x48
-    char pad4C[4];
+    int f4C;                            // 0x4C
     int f50;                            // 0x50
     int zoomLevel;                      // 0x54
     int prevZoomLevel;                  // 0x58
-    char pad5C[4];
+    int f5C;                            // 0x5C
     int f60;                            // 0x60
-    char pad64[0x7E - 0x64];
+    char pad64[0x6C - 0x64];
+    short levelPitch[3];                // 0x6C: the pitch of each zoom level
+    char pad72[2];
+    short pitch;                        // 0x74
+    char pad76[0x7E - 0x76];
     short zoomSteps[6];                 // 0x7E
-    char pad8A[0x8C - 0x8A];
+    short targetYaw;                    // 0x8A
     float zoomDist;                     // 0x8C
     float zoomMag;                      // 0x90: how far the camera is zoomed, 0..1
     char pad94[4];
-    int f98;                            // 0x98
-    char pad9C[4];
+    float f98;                          // 0x98
+    float f9C;                          // 0x9C
     float fA0;                          // 0xA0
-    char padA4[0xB0 - 0xA4];
+    float fA4;                          // 0xA4
+    char padA8[0xB0 - 0xA8];
     float levelDist[3];                 // 0xB0
     float levelOther[3];                // 0xBC
-    char padC8[0xD8 - 0xC8];
+    float fC8;                          // 0xC8
+    float fCC;                          // 0xCC
+    float fD0;                          // 0xD0
+    float fD4;                          // 0xD4
     float fD8;                          // 0xD8
-    char padDC[0xFC - 0xDC];
+    float fDC;                          // 0xDC
+    float fE0;                          // 0xE0
+    float fE4;                          // 0xE4
+    float fE8;                          // 0xE8
+    float fEC;                          // 0xEC
+    float fF0;                          // 0xF0
+    char padF4[0xFC - 0xF4];
     float fFC;                          // 0xFC
-    char pad100[0x161 - 0x100];
+    char pad100[0x160 - 0x100];
+    signed char f160;                   // 0x160
     signed char netCamPlayer;           // 0x161: the player the network camera follows
     short savedYaw;                     // 0x162
     short savedPitch;                   // 0x164
     char pad166[2];
     float savedZoom;                    // 0x168
-    char pad16C[4];
+    char f16C;                          // 0x16C
+    char f16D;                          // 0x16D
+    unsigned char f16E;                 // 0x16E
+    char pad16F[1];
     float savedPos[3];                  // 0x170
 
     Camera();
@@ -293,7 +312,64 @@ void Camera::enforceMaxSpeed(Point3 *v)
 
 extern int nmPlayersAlive;
 extern int playersAlive[4];
+extern unsigned char nmPlayers;
 void coreStartSwitchScene(int scene);
+extern "C" void *memset(void *, int, unsigned int);
+
+#ifdef NONMATCHING
+// NONMATCHING: 85/120 (aligned 90/120), same size: retail loads fA0 into $f1 and the 1.0 into $f0 (we swap them), and
+// schedules the six float copies (98 9C C8 D0 D4 CC) in another order.
+// Puts the camera back to its defaults: a = 1 also resets the distances and pitches of the zoom levels, b = 1 the
+// network camera and zoom level.
+void Camera::Reset(int a, int b)
+{
+    if (a != 0) {
+        levelPitch[0] = 8000;
+        levelPitch[1] = 10000;
+        levelPitch[2] = 13000;
+        levelDist[0] = 170.0f;
+        levelDist[1] = 420.0f;
+        levelDist[2] = 500.0f;
+        levelOther[0] = 90.0f;
+        levelOther[2] = 60.0f;
+        fDC = 150.0f;
+        fE0 = 40.0f;
+        fE4 = 20.0f;
+        fE8 = -20.0f;
+        fF0 = -25.0f;
+        fA4 = -1.0f;
+        levelOther[1] = 60.0f;
+        fEC = -25.0f;
+        f50 = 0;
+    }
+    if (b != 0) {
+        prevZoomLevel = 0;
+        zoomLevel = 1;
+        netCamPlayer = -1;
+    }
+    targetYaw = -0x2000;
+    fA0 = 0;
+    f5C = 1;
+    f16C = 0;
+    f16D = 0;
+    pitch = levelPitch[zoomLevel];
+    f44 = -1;
+    zoomMag = 1.0f;
+    f38 = 0;
+    f4C = 0;
+    fCC = fD4 = fD0 = fC8 = f9C = f98 = fA0;
+    if (nmPlayersAlive <= 0)
+        f16E = nmPlayers;
+    else
+        f16E = nmPlayersAlive;
+    memset((char *)this + 0x100, 0, 0x60);
+    SetYaw(-0x2000);
+    SetPitch(levelPitch[zoomLevel]);
+    SetZoomDistance(levelDist[zoomLevel]);
+    BuildMatrix(0, 0, 0, 0);
+    f48 = 1;
+}
+#endif
 
 #ifdef NONMATCHING
 // NONMATCHING: 42/57 aligned, same size, registers only (retail keeps copies of n and cur for the loop, as if the search were
@@ -331,9 +407,9 @@ void Camera::ChangeNetCam(int dir)
 // Sets the camera distance and derives the zoom blend (fD8) and the blended value (fFC) from it.
 void Camera::SetZoomDistance(float d)
 {
-    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
     zoomDist = d;
     fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
     fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
 }
 
