@@ -19,6 +19,7 @@ public:
     CorpseOwner *f4C;
     int f50;                    // 0x50: the cloud's amount
     int f54;                    // 0x54: the reach it looks for victims in
+    DiseaseCorpse(Point3 at, int amount, GameObject *owner);
     void msg_run();
 };
 
@@ -57,4 +58,19 @@ void DiseaseCorpse::msg_run()
         }
     }
     delete this;
+}
+
+void objectAddToRunList(GameObject *o);
+
+// What a creature leaves when it dies of disease: it lives (flags 0x480B) with the cloud's amount and is linked to its owner.
+DiseaseCorpse::DiseaseCorpse(Point3 at, int amount, GameObject *owner) : GameObject(at, 0, 0)
+{
+    ListHead *list = (ListHead *)&f4C;
+    list->first = 0;
+    if (owner)
+        listOnewayLink(list, (ListHead *)owner, owner);
+    f50 = amount;
+    f54 = 120;
+    flags |= 0x480B;
+    objectAddToRunList(this);
 }
