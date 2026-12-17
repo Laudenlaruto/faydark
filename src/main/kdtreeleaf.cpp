@@ -34,6 +34,47 @@ int kdtreeLeaf(short *tris, int n)
 
 int checkKDTree(short *tree, PolysetHeader *ph, mgkdbbox box, int n);
 
+extern "C" double ceil(double);
+extern "C" double floor(double);
+
+#ifdef NONMATCHING
+// 52/253 aligned (0x2c8 vs 0x3f4). Walks the tree (the box is passed by value, so each child gets its own copy with one bound moved) and
+// at the leaves checks every triangle's bounds against +-2e9, setting deathproblem when one is out of range.
+int checkKDTree(short *tree, PolysetHeader *ph, mgkdbbox box, int n)
+{
+    short h = tree[0];
+    if (h & 0x8000) {
+        int axis = h & 0xFFF;
+        int lo = (unsigned short)tree[1] | (tree[2] << 16);
+        int hi = (unsigned short)tree[3] | (tree[4] << 16);
+        short *left = tree + 10;
+        mgkdbbox b = box;
+        b.axis[axis].lo = lo;
+        checkKDTree(left, ph, b, n);
+        b = box;
+        b.axis[axis].hi = hi;
+        return checkKDTree(left + left[-1], ph, b, n);
+    }
+    for (int i = 0; i < h; i++) {
+        float *v = (float *)((char *)ph + tree[1 + i] * 0x3C);
+        int lo[3], hi[3];
+        for (int k = 0; k < 3; k++) {
+            float f = v[5 + k] * 0.25f;
+            if (f > 2000000000.0f || f < -2000000000.0f)
+                deathproblem = 1;
+            lo[k] = (int)ceil(f);
+        }
+        for (int k = 0; k < 3; k++) {
+            float f = v[2 + k] * 0.25f;
+            if (f > 2000000000.0f || f < -2000000000.0f)
+                deathproblem = 1;
+            hi[k] = (int)floor(f);
+        }
+    }
+    return 0;
+}
+#endif
+
 // Checks a whole tree: starts from a box that spans everything.
 int checkKDTree(short *tree, PolysetHeader *ph, int n)
 {
