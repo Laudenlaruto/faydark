@@ -19,7 +19,7 @@ Newest first. One entry per working session / scheduled run.
   source order). The other initRamps rows hit the same quirk.
 - More initRamps drafts (NONMATCHING, own files, SkillX::initRamps declared in skill.h): SkillBash 25/27, SkillCyclone 18/21,
   SkillFireStorm 16/28, SkillPoisonArrow 28/31, SkillMultiFire 31/37, SkillExplodeArrow 22/41, SkillDiseaseShield 19/29.
-  FireFlares 20/22, SummonSkeleton 12/14, HammerOfWrath 14/18, DismissUndead 14/18, Root 18/21, ClericRoot 14/19, CriticalHit 19/22, ConeOfFrost 18/21, ConeOfFire 11/23, WizardBeam 15/22, BlindingLight 13/25, PoisonRain 14/26.
+  FireFlares 20/22, SummonSkeleton 12/14, HammerOfWrath 14/18, DismissUndead 14/18, Root 18/21, ClericRoot 14/19, CriticalHit 19/22, ConeOfFrost 18/21, ConeOfFire 11/23, WizardBeam 15/22, BlindingLight 13/25, PoisonRain 14/26, AncestralCall 14/27, LightningWeapons 12/28, FireWeapons 9/28, ColdWeapons 16/29, ShockOfFrost 15/35.
   unit.py shows PowerOffThread, VIMatrix33 and VIMatrix44D operator* as todo although they are drafted.
 - MCA_Process unit: MCA_Process 176/197 aligned (same size 0x314; queueStart register differs), serviceResult 130/180 (0x2d0 vs 0x2e4).
 
