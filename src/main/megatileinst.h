@@ -57,7 +57,7 @@ struct MGInst {
     int c;                              // 0x0018
     int selected;                     // 0x001C: entry to try first, -1 for none
     MGInst *owner;                      // 0x0020
-    Entry entries[0xE18];               // 0x0024
+    Entry entries[8];                   // 0x0024
 
     // The exits that could still be taken, each with a weight.
     struct Exits {
@@ -67,7 +67,8 @@ struct MGInst {
             MegatileInst *mega;         // 0x18
         } e[128];
         int count;                      // 0xE00
-        int pad_E04[2];
+        int b;                          // 0xE04
+        float weight;                   // 0xE08
         float total;                    // 0xE0C: the weights' sum
 
 #ifdef NONMATCHING
@@ -76,6 +77,9 @@ struct MGInst {
         int pickRandom();
     };
 
+    Exits exits[8];                     // 0x0064: the exits still to try for each entry
+
+    int init(MGGlobals *g);
     void cycle(MGGlobals *g);
     int doEntry(int i, MGGlobals *g);
     void destroy(MGGlobals *g);
@@ -105,6 +109,7 @@ public:
     int getid(MGInst *inst);
     void place(MegatileInst *m, int x, int y, MGInst *inst);
     void remove(MegatileInst *m, int x, int y);
+    int test(int x, int y, MegatileInst *m);
 };
 
 // The megatile generator's state: the world map followed by its 32 instance slots.

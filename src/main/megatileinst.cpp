@@ -640,3 +640,32 @@ float MegatileInst::dist(int a, int b) const
 #undef WIDE
 }
 #endif
+
+#ifdef NONMATCHING
+// 39/142 aligned (0x1d8 vs 0x238): retail reaches every field through separate `this + 4/8/12` bases (addiu v0,a0,4 spilled to the stack),
+// i.e. the original indexes the per-entry exits through the x/y/a fields as array bases.
+// Tries the exits of entry `i` in a random order until one of the megatiles it offers fits and comes up; 0 when one did,
+// 1 when none was left.
+int MGInst::doEntry(int i, MGGlobals *g)
+{
+    while (exits[i].count) {
+        int k = exits[i].pickRandom();
+        Exits::Possible *p = &exits[i].e[k];
+        if (g->test(p->a, p->b, p->mega)) {
+            MGInst *inst = g->createNewInstance(p->mega, p->a, p->b, p->c, exits[i].b, exits[i].weight, p->d, p->f, this);
+            if (inst->init(g)) {
+                for (int j = 0; j < inst->mega->getExitCount(); j++)
+                    if (inst->entries[j].state == 3)
+                        inst->entries[j].child->destroy(g);
+                g->removeInstance(inst);
+            } else {
+                entries[i].child = inst;
+                entries[i].state = 3;
+                g->activate(inst);
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#endif
