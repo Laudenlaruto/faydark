@@ -87,6 +87,7 @@ public:
     virtual float getBaseValue(int level, int n);       // vtable slot 0x80
     int evaluateRampAtRank(int index, int rank, GameObject *who);
     int evaluateRampAtRank(int index, int rank, ListHead *who);
+    void getRankDescription(unsigned short *buf, int level);
 };
 
 class SkillDiseaseWeapons : public Skill { public: SkillDiseaseWeapons(); void initRamps(); };

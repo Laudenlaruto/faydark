@@ -1157,3 +1157,12 @@ void SkillLightningWeapons::getRankDescription(unsigned short *buf, int level)
         usprintf(buf, s, x, y, (float)r1, (float)r2, w, h, 0, 0);
     }
 }
+
+extern char D_00483EE0[];
+void ustrcpy(unsigned short *dst, unsigned short *src);
+
+// The base skill has no rank text of its own: it copies a fixed string.
+void Skill::getRankDescription(unsigned short *buf, int level)
+{
+    ustrcpy(buf, textGetString(D_00483EE0));
+}
