@@ -7,6 +7,9 @@ Newest first. One entry per working session / scheduled run.
   SetZoomDistance/SetDistanceAtLevel/DisableZooming (min.s operand order and scheduling), checkYawReset 44/75 (local pad/player
   stand-ins: net.h's partial Camera conflicts with camera.cpp's).
 - cvProcess: 257/275 identical, same size (aligned 264/275), NONMATCHING; a near miss for the permuter.
+- Line: gameLineGetPtr and Line::~Line match (inline member operator delete calling blockFree). Drafts: initPosition 34/57,
+  gameLineUpdatePosition 68/171, gameLineRayCollision 51/177, Line::Line(Line*, Line*, int) 59/91.
+- LavaTractor (now partial): set() 97/155 aligned, same size (permuter candidate); ctor 9/32, retail makes a second stack copy of the Point3.
 - Camera unit stays wip (9 large functions untouched); BuildMatrix and determineBestController need struct-copy/rsqrt and soft-double code.
 
 ## 2026-12-17 (unattended run, 02:50-04:10 UTC): Skeleton and WoodElfSoldier units continued

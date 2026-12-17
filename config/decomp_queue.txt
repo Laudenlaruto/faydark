@@ -112,7 +112,7 @@ todo  main/Line                                  19    6200
 partial main/playerSelectionStart               37   28112
 todo  main/Cthulu                                 5    5792
 todo  main/JumpGate                              22   10224
-todo  main/LavaTractor                           10    1544
+partial main/LavaTractor                         10    1544
 todo  main/MaleDarkElf                           18   18832
 todo  main/FireBomblet                           15    8104
 todo  main/Catapult                               8    3312
