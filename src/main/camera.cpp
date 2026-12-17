@@ -4,6 +4,7 @@ struct Point3 {
     float x, y, z;
 };
 
+class GameObject;
 class Camera {
 public:
     char pad00[0x34];
@@ -76,6 +77,7 @@ public:
     int obtainTarget(Point3 *out);
     void doUserYaw();
     void doAutoPitch();
+    void StartDialogSwoop(GameObject *obj, int flip);
     void playerCountChanged();
     void doNormalCam();
     void checkYawReset();
@@ -1129,5 +1131,126 @@ void Camera::doNormalCam()
     f48 = 0;
     if (f16D != 0)
         f16D--;
+}
+#endif
+
+#ifdef NONMATCHING
+// NONMATCHING: draft; the choice of side when several players stand around the speaker only handles the generic case (first
+// free slot of the three), not the special cases that use distanceToPlane.
+struct SwoopObj {
+    char pad[0x10];
+    Point3 pos;
+    char pad2[0x38 - 0x1C];
+    short heading;
+};
+extern "C" char *findTagString__10GameObjectPci(GameObject *, char *, int);
+float distanceToPlane(Point3 *, Point3 *, Point3 *);
+
+// Starts the camera swoop towards an object in dialog: places the end point beside it (on the side with nobody standing when
+// flip is set), using the optional "dialogOffset" tag, and records where the swoop starts from.
+void Camera::StartDialogSwoop(GameObject *obj, int flip)
+{
+    SwoopObj *o = (SwoopObj *)obj;
+    TgtPlayer *pl = (TgtPlayer *)player;
+    short *sh = (short *)this;
+    float *f = (float *)this;
+    float side[3], d[3], perp[3], a[3], b[3];
+    float up[3] = {0.0f, 0.0f, 1.0f};
+    int ox, oy, oyaw, oscale;
+    int slot[3];
+    int turn = 0;
+    char *tag = findTagString__10GameObjectPci(obj, "dialogOffset", 0);
+    if (tag) {
+        sscanf(tag, "%d,%d,%d,%d", &ox, &oy, &oscale, &oyaw);
+    } else {
+        ox = 0;
+        oyaw = 0;
+        oy = 0;
+    }
+    if (flip) {
+        int i, n;
+        side[0] = icos(o->heading + 0x4000);
+        side[1] = isin(o->heading + 0x41c2);
+        side[2] = 0.0f;
+        slot[0] = slot[1] = slot[2] = 0;
+        for (i = 0; i < nmPlayersAlive; i++) {
+            Point3 *p = &pl[playersAlive[i]].creature->pos;
+            float vx = p->x - o->pos.x;
+            float vy = p->y - o->pos.y;
+            float vz = p->z - o->pos.z;
+            if (vx * vx + vy * vy + vz * vz < 80.0f) {
+                float l;
+                float dot;
+                vz = 0.0f;
+                vy = p->y - o->pos.y;
+                l = 1.0f / __builtin_sqrtf(vx * vx + vy * vy);
+                vx *= l;
+                vy *= l;
+                dot = vy * side[1] + vx * side[0];
+                if (dot < -0.2f)
+                    slot[2] = 1;
+                else if (dot > 0.2f)
+                    slot[0] = 1;
+                else
+                    slot[1] = 1;
+            }
+        }
+        n = 0;
+        if (slot[0]) {
+            n = 1;
+            while (n < 3 && slot[n])
+                n++;
+        }
+        if (n == 3)
+            n = 1;
+        turn = (1 - n) * 0x1770;
+    }
+    d[0] = icos(o->heading + turn);
+    d[1] = isin(o->heading + turn);
+    d[2] = 0.0f;
+    {
+        float l = 1.0f / __builtin_sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+        d[0] *= l;
+        d[1] *= l;
+        d[2] *= l;
+    }
+    perp[0] = -(up[2] * d[1]);
+    perp[1] = up[2] * d[0];
+    perp[2] = up[0] * d[1] - up[1] * d[0];
+    f[3] = o->pos.x + d[0] * (float)(ox + 0x50) + perp[0] * (float)oscale;
+    f[4] = o->pos.y + d[1] * (float)(ox + 0x50) + perp[1] * (float)oscale;
+    f[5] = o->pos.z + (float)(oy + 0x46) + perp[2] * (float)oscale;
+    sh[0x7A / 2] = (unsigned short)oyaw + 0xFA0;
+    sh[0x78 / 2] = -(unsigned short)((unsigned short)o->heading + turn + 0x4000);
+    f[0] = worldCameraPos[0];
+    f[1] = worldCameraPos[1];
+    f[2] = worldCameraPos[2];
+    sh[0x7C / 2] = sh[0x6A / 2];
+    sh[0x76 / 2] = sh[0x68 / 2];
+    a[0] = icos(sh[0x76 / 2]);
+    a[1] = isin(sh[0x76 / 2]);
+    a[2] = 1.0f;
+    b[0] = icos(sh[0x78 / 2]);
+    b[1] = isin(sh[0x78 / 2]);
+    b[2] = 1.0f;
+    {
+        float l = 1.0f / __builtin_sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        a[0] *= l;
+        a[1] *= l;
+        a[2] *= l;
+        l = 1.0f / __builtin_sqrtf(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+        b[0] *= l;
+        b[1] *= l;
+        b[2] *= l;
+    }
+    f[0xAC / 4] = 1.0f - (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + 1.0f) * 0.5f;
+    {
+        float dx = f[0] - f[3];
+        float dy = f[1] - f[4];
+        float dz = f[2] - f[5];
+        if (dx * dx + dy * dy + dz * dz > 354.0f)
+            f[0xAC / 4] = 0.85f;
+    }
+    f[0xA8 / 4] = 0.0f;
 }
 #endif
