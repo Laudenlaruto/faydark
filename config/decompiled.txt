@@ -5060,3 +5060,4 @@ initRamps__16SkillColdWeapons                src/main/skillcoldweaponsramps.cpp
 initRamps__16SkillConeOfFrost   src/main/skillconeoffrostramps.cpp
 initRamps__16SkillCriticalHit   src/main/skillcriticalhitramps.cpp
 initRamps__17SkillUndeadShield   src/main/skillundeadshieldramps.cpp
+initRamps__16SkillShockOfFire   src/main/skillshockoffire.cpp
