@@ -387,6 +387,7 @@ getRankDescription__17SkillRegenerationPUsi   src/main/skilllevels.cpp
 getRankDescription__12SkillLifeTapPUsi        src/main/skilllevels.cpp
 getRankDescription__19SkillSummonSkeletonPUsi src/main/skilllevels.cpp
 getRankDescription__18SkillRepulseUndeadPUsi  src/main/skilllevels.cpp
+getRankDescription__15SkillHolyShieldPUsi  src/main/skilllevels.cpp
 getRankDescription__12SkillCyclonePUsi        src/main/skilllevels.cpp
 getRankDescription__16SkillCriticalHitPUsi    src/main/skilllevels.cpp
 getRankDescription__17SkillUndeadShieldPUsi   src/main/skilllevels.cpp

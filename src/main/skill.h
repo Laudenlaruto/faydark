@@ -183,7 +183,7 @@ class SkillHarmTouch : public Skill { public: int cast(int rank, Creature *c, Po
 #endif
 };
 class SkillCharge : public Skill { public: SkillCharge();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); };
-class SkillHolyShield : public Skill { public: SkillHolyShield();int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); float getEnergyCost(int level); };
+class SkillHolyShield : public Skill { public: SkillHolyShield();int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillFireArrow : public Skill { public: SkillFireArrow(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillExplodeArrow : public Skill { public: SkillExplodeArrow();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); };
 class SkillColdArrow : public Skill { public: SkillColdArrow(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };

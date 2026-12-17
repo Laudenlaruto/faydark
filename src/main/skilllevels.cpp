@@ -128,6 +128,19 @@ void SkillSummonSkeleton::getRankDescription(unsigned short *buf, int level)
     usprintf(buf, textGetString((char *)D_00478A88), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
 }
 
+extern const char D_00478E18[];
+extern const char D_00478E30[];
+
+void SkillHolyShield::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    if (b >= 2)
+        usprintf(buf, textGetString((char *)D_00478E18), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00478E30), (float)a, (float)b, 0, 0, 0, 0, 0, 0);
+}
+
 void SkillRepulseUndead::getRankDescription(unsigned short *buf, int level)
 {
     int a = getRankValue(0, level);
