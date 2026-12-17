@@ -127,6 +127,112 @@ int MCA_Process(int *result)
 }
 #endif
 
+#ifdef NONMATCHING
+extern const char D_00485BF8[];
+extern const char D_00475648[];
+extern const char *MCA_ErrorMsg;
+extern int MCA_LastDirCount;
+extern int queueEnd;
+extern "C" int scePadGetSlotMax(int port);
+
+// Digests the result of the command that just finished: records card state, or on failure the error and drops the queue.
+void serviceResult(queueCmd *cmd, int *result)
+{
+    MCA_ErrorMsg = D_00485BF8;
+    int r;
+    switch (cmd->cmd) {
+    case 0:
+        r = MCA_Result;
+        if (r == 0)
+            return;
+        MCA_FileOpen = 0;
+        if ((unsigned)(r + 7) < 6) {
+            if (r == -5 || r == -4)
+                return;
+            *result = r;
+            queueStart = queueEnd;
+            return;
+        }
+        break;
+    case 1:
+        r = MCA_Result;
+        if (r == 0)
+            return;
+        break;
+    case 5:
+        r = MCA_Result;
+        if (r == cmd->b)
+            return;
+        MCA_FileOpen = 0;
+        MCA_ErrorMsg = D_00475648;
+        *result = r;
+        queueStart = queueEnd;
+        return;
+    case 3:
+    case 4:
+        r = MCA_Result;
+        if (cmd->cmd == 3 && r != cmd->b) {
+            MCA_FileOpen = 0;
+            MCA_ErrorMsg = D_00475648;
+            *result = r;
+            queueStart = queueEnd;
+            return;
+        }
+    case 2:
+    case 7:
+        r = MCA_Result;
+        if (r >= 0)
+            return;
+        break;
+    case 6:
+        r = MCA_Result;
+        if (r >= 0) {
+            MCA_LastDirCount = r;
+            return;
+        }
+        break;
+    case 9:
+        if (MCA_Result == 0)
+            MCA_Formatted[cmd->a][cmd->b] = 1;
+        return;
+    case 8:
+        MCA_Present[cmd->a][cmd->b] = 0;
+        if (cardType == 2) {
+            if (cmd->b > scePadGetSlotMax(cmd->a)) {
+                MCA_Result = -10;
+            } else if (MCA_Result == -1) {
+                MCA_Formatted[cmd->a][cmd->b] = 1;
+            } else if (MCA_Result == -2) {
+                MCA_Formatted[cmd->a][cmd->b] = 0;
+            }
+            if (MCA_Result >= -9)
+                MCA_Present[cmd->a][cmd->b] = 1;
+        } else {
+            MCA_Result = -10;
+        }
+        if (MCA_Present[cmd->a][cmd->b] == 0)
+            MCA_Formatted[cmd->a][cmd->b] = 0;
+        return;
+    case 12:
+        queueStart = queueEnd;
+        if (MCA_FileOpen) {
+            MCA_FileOpen = 0;
+            sceMcClose(file);
+        }
+        MCA_Result = cmd->a;
+        *result = cmd->a;
+        queueStart = queueEnd;
+        return;
+    default:
+        return;
+    }
+    if (r < -9 || r == -3) {
+        *result = r;
+        queueStart = queueEnd;
+    }
+}
+#endif
+
 // Forgets everything known about the cards.
 void MCA_ClearInfo()
 {
