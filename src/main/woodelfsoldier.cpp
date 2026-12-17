@@ -159,6 +159,40 @@ int WoodElfSoldier::bNextToEdge()
     return worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f;
 }
 
+// Draft, 170/197 aligned, same size (0x314): the control flow and stack slots match (a probe + `pos + Point3(...)` temporary);
+// retail schedules the z store of each offset and the x/y adds differently (stores z before reloading probe.x/y).
+// Picks the first of the four directions (0, 0x4000, 0x7FFF, -0x4000) whose point 30 units away has a drop of more than
+// 100 below it (the last one when none does), makes it the wander target and turns towards it.
+void WoodElfSoldier::TurnToFaceEdge()
+{
+    Point3 probe = pos;
+    Point3 a(icos(0) * 30.0f, isin(0) * 30.0f, 0.0f);
+    probe.x += a.x;
+    probe.y += a.y;
+    if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
+        wanderTarget = probe;
+    } else {
+        probe = pos + Point3(icos(0x4000) * 30.0f, isin(0x4000) * 30.0f, 0.0f);
+        if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
+            wanderTarget = probe;
+        } else {
+            Point3 c(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
+            probe.x += c.x;
+            probe.y += c.y;
+            if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
+                wanderTarget = probe;
+            } else {
+                Point3 d(icos(-0x4000) * 30.0f, isin(-0x4000) * 30.0f, 0.0f);
+                probe.x += d.x;
+                probe.y += d.y;
+                if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f)
+                    wanderTarget = probe;
+            }
+        }
+    }
+    turnToFace(0, wanderTarget);
+}
+
 // Puts itself in the first free entry of the commander list.
 // Draft: same rotated-loop problem as Orc::addCommander (see orc.cpp): retail enters the loop through a `b` to the i < 10
 // test with the pointer step at the loop head; gcc rotates every for/while/do form into a top-tested loop.

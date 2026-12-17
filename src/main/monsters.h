@@ -392,6 +392,7 @@ public:
     void deleteCommander();
 #ifdef NONMATCHING
     int bNextToEdge();
+    void TurnToFaceEdge();
 #endif
     void msg_trigger(int id);
     WoodElfSoldier *findCommander();
