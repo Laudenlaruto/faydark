@@ -516,3 +516,32 @@ void MGInst::Exits::addPossible(MegatileInst *m, int a, int b, int c, int d, int
     total += weight;
 }
 #endif
+
+#ifdef NONMATCHING
+extern "C" double sqrt(double);
+
+// 99/138 aligned (0x218 vs 0x228): the second `(side + orient) % 4` is x - (x >> 2 << 2) in retail with the index in one register;
+// every spelling tried (% 4, unsigned, s - s / 4 * 4) folds to andi. The rest is register numbering.
+// How well the megatile's exit `a` lines up with the direction towards its exit `b`: 1 - 2 |cos| of the angle between them.
+float MegatileInst::calcCurvi(int a, int b) const
+{
+    if (b == -1)
+        return 0.0f;
+#define K ((((MegatileTile *)tile)->exits[a].side + orient) & 3)
+    int dx = getExitXpos(a) - mt_dx[K];
+    int dy = getExitYpos(a) - mt_dy[K];
+    int ex = getExitXpos(b);
+    int ey = getExitYpos(b);
+    dx = ex - dx;
+    dy = ey - dy;
+    float nx = dx / sqrt(dx * dx + dy * dy);
+    float ny = dy / sqrt(dx * dx + dy * dy);
+    unsigned s = ((MegatileTile *)tile)->exits[a].side + orient;
+    int i = s - s / 4 * 4;
+    double d = nx * mt_dx[i] + ny * mt_dy[i];
+#undef K
+    if (d < 0)
+        d = 0 - d;
+    return 1.0 - (d + d);
+}
+#endif
