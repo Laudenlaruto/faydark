@@ -33,36 +33,31 @@ public:
     int msg_getPokeName(unsigned short *out, int who);
 };
 
-// NONMATCHING draft, 82/89 aligned (0x160 vs 0x164): retail keeps `this` in s1 and `out` in s0 and shares one return-0 tail; the permuter
-// (5 min) found nothing exact.
-#ifdef NONMATCHING
 int Savepoint::msg_getPokeName(unsigned short *out, int who)
 {
-    if (MC_Busy() == 0) {
-        if (gameCheckNoSaveZone()) {
-            int alive = 0;
-            while (alive < nmPlayers) {
-                PlayerObject *o = player[alive].obj;
-                if (o && o->dead != 0)
-                    break;
-                alive++;
-            }
-            if (alive == nmPlayersAlive)
-                hudSetInfoMessage((unsigned short *)textGetString(D_00470728), 180, -1, 0);
-            else
-                hudSetInfoMessage((unsigned short *)textGetString(D_00470738), 180, -1, 0);
-            return 0;
+    int i;
+    if (MC_Busy())
+        return 0;
+    if (gameCheckNoSaveZone()) {
+        for (i = 0; i < nmPlayers; i++) {
+            if (player[i].obj && player[i].obj->dead)
+                break;
         }
-        if (netNetworkMode) {
-            if (MC_CheckPointAge > 0x708 && fC7 == -1)
-                ustrcpy(out, (unsigned short *)textGetString(D_00470748));
-            else
-                ustrcpy(out, (unsigned short *)textGetString(D_00470760));
+        if (i == nmPlayersAlive)
+            hudSetInfoMessage((unsigned short *)textGetString(D_00470728), 180, -1, 0);
+        else
+            hudSetInfoMessage((unsigned short *)textGetString(D_00470738), 180, -1, 0);
+        return 0;
+    }
+    if (netNetworkMode) {
+        if (MC_CheckPointAge >= 0x709 && fC7 == -1) {
+            ustrcpy(out, (unsigned short *)textGetString(D_00470748));
         } else {
-            ustrcpy(out, (unsigned short *)textGetString(D_00470770));
+            unsigned short *t = (unsigned short *)textGetString(D_00470760);
+            ustrcpy(out, t);
         }
         return 1;
     }
-    return 0;
+    ustrcpy(out, (unsigned short *)textGetString(D_00470770));
+    return 1;
 }
-#endif
