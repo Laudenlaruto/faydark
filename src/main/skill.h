@@ -170,7 +170,7 @@ class SkillConvertEnemy : public Skill { public: SkillConvertEnemy();void getRan
 class SkillConvertUndead : public Skill { public: SkillConvertUndead();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillPoisonArrow : public Skill { public: SkillPoisonArrow(); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); };
 class SkillAncestralCall : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
-class SkillGroundPound : public Skill { public: SkillGroundPound();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillGroundPound : public Skill { public: SkillGroundPound();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillMultiFire : public Skill { public: SkillMultiFire(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillShock : public Skill { public: SkillShock();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillHarmTouch : public Skill { public: int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level);

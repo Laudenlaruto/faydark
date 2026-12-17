@@ -644,6 +644,41 @@ SkillGroundPound::SkillGroundPound() : Skill(30)
     f08 = 0;
 }
 
+#ifdef NONMATCHING
+// 16/28 aligned, same size: the stores are retail's; the float registers come out rotated (retail loads a, b into
+// $f2, $f3 and 0.25 into $f4; ours a, b into $f3, $f4 and 0.25 into $f2) and the li's of 1 and 10 swap registers.
+// Tried: `short one = 1, ten = 10` locals as the upstream C has (14/28).
+extern const float D_004826B4;
+extern const float D_004826B8;
+extern const float D_004826BC;
+extern const float D_004826C0;
+
+// Ground pound's per-rank tables.
+void SkillGroundPound::initRamps()
+{
+    float a = D_004826B4;
+    float b = D_004826B8;
+    float c = D_004826BC;
+    float d = 0.25f;
+    float e = D_004826C0;
+    f18 = 0x46;
+    f34 = e;
+    f24 = a;
+    f1A = 6;
+    f28 = b;
+    f2C = c;
+    f14 = 10;
+    f1E = 2;
+    f30 = d;
+    f16 = 1;
+    f20 = 0x1C;
+    f0E = 1;
+    f10 = 1;
+    f12 = 10;
+    f1C = 10;
+}
+#endif
+
 SkillCharge::SkillCharge() : Skill(30)
 {
     name = D_00486150;
