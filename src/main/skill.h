@@ -184,7 +184,7 @@ class SkillFireArrow : public Skill { public: SkillFireArrow(); int cast(int ran
 class SkillExplodeArrow : public Skill { public: SkillExplodeArrow();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); };
 class SkillColdArrow : public Skill { public: SkillColdArrow(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillLifeTap : public Skill { public: SkillLifeTap(); int cast(int rank, Creature *c, Point3 at, short heading); void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); float getChance(int level); int getAmount(int level); };
-class SkillConeOfFrost : public Skill { public: SkillConeOfFrost();int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillConeOfFrost : public Skill { public: SkillConeOfFrost();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 
 unsigned short *getEnemyWord(int count);  // "enemy" / "enemies" (skill.cpp)
 
