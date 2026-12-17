@@ -5027,3 +5027,4 @@ getParticleVelocity__7VehicleP6Point3 src/main/vehicleparticlevelocity.cpp
 InitialiseIopDriver src/main/lginitialiseiopdriver.cpp
 msg_getPokeName__9SavepointPUsi src/main/savepointpokename.cpp
 amxGetPlayerVDir__FP5__amxPi src/main/amxautopropsetstate.cpp
+soundUpdateAdjustments__Fv                           src/main/soundmisc.cpp
