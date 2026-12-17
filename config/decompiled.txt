@@ -5011,3 +5011,4 @@ msg_draw__11VampireLord                          src/main/vampirelord.cpp
 msg_run__7Vampire                                src/main/vampirelord.cpp
 dropItem__14WoodElfSoldieri                     src/main/woodelfsoldier.cpp
 setState__8Skeletoni                            src/main/skeleton.cpp
+gameLineDelete__FP4Line                       src/main/line.cpp
