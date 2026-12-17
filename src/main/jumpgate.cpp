@@ -147,6 +147,75 @@ void jumpGateHubReset(int hub)
     }
 }
 
+#ifdef NONMATCHING
+// NONMATCHING: 222/229 aligned, same size: retail loads 0x7D into a2 before the cursor math and sets up the loop registers in
+// another order (s6 first); the code is otherwise the same.
+extern int flareAlpha_00486D90;
+extern int thisLevel;
+extern int jumping;
+extern signed char lastDest, curDest;
+extern float cursorTime;
+extern int padBackButtonFontChar, padAcceptButtonFontChar;
+extern unsigned short hudFooterUni[];
+extern char D_00476D00[], D_00486088[], D_00476D10[], D_00476D20[];
+void textureDrawBorder(int x1, int y1, int x2, int y2, int border, unsigned int color, char *tex, int a, int b);
+void fontStart(Font *f, int a, unsigned int color, int b);
+unsigned int fontColor(unsigned int color, int a, int b);
+void fontPrintCenteredu(int x, int y, unsigned short *s, int max);
+void fontEnd(void);
+float evalHermite(float t, float p0, float p1, float m0, float m1);
+void rectangleDraw(int x1, int y1, int x2, int y2, int a, unsigned int color);
+void usprintf(unsigned short *dst, unsigned short *fmt, float a, float b, float c, float d, float e, float f, float g, float h);
+void hudShowMsg(unsigned short *a, unsigned short *b, unsigned short *c, int d, int e, int f);
+void doJumpEffect(int on);
+extern Font *smallFont;
+
+// Draws the destination list of the jump menu with its cursor and the button hints; also runs the jump effect.
+void jumpGateTaskDraw(void)
+{
+    char buf[0x80];
+    if (engineTaskActive(D_00476D00))
+        return;
+    if (flareAlpha_00486D90) {
+        textureDrawBorder(0xBA, 0x7A, 0x10C, 0xC5, 6, (flareAlpha_00486D90 << 24) | 0x808080, 0, 1, 0);
+        fontStart(smallFont, 6, (flareAlpha_00486D90 << 24) | 0x323C3C, -1);
+        int y = 0x7A;
+        for (int i = 0; i < jumpGateDestCount; i++) {
+            if (i == thisLevel)
+                fontColor((flareAlpha_00486D90 << 24) | 0x202020, -1, 0);
+            strcpy(buf, jumpGateEntries[i].name);
+            unsigned short *s = 0;
+            while (strlen(buf) >= 2) {
+                s = textGetString(buf);
+                if (s[2] != 0x3A)
+                    break;
+                buf[strlen(buf) - 1] = 0;
+            }
+            if (!s)
+                s = textGetString(jumpGateEntries[i].name);
+            fontPrintCenteredu(0x140, y, s, 1000000);
+            if (i == thisLevel)
+                fontColor((flareAlpha_00486D90 << 24) | 0x323C3C, -1, 0);
+            y += 0x15;
+        }
+        fontEnd();
+        float from = (float)(lastDest * 21 + 0x7D);
+        float to = (float)(curDest * 21 + 0x7D);
+        float top = from + (to - from) * evalHermite(cursorTime, 0.0f, 1.0f, 0.5f, 0.5f);
+        rectangleDraw(0xC2, (int)top, 0x1BE, (int)(top + 23.0f), 6, ((flareAlpha_00486D90 / 2) << 24) | 0x366876);
+        if (curDest == thisLevel)
+            usprintf(hudFooterUni, textGetString(D_00486088), (float)padBackButtonFontChar, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                     0.0f, 0.0f);
+        else
+            usprintf(hudFooterUni, textGetString(D_00476D10), (float)padAcceptButtonFontChar, (float)padBackButtonFontChar,
+                     0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        hudShowMsg(textGetString(D_00476D20), 0, hudFooterUni, flareAlpha_00486D90, 0x131, 0xB5);
+    }
+    if (jumping)
+        doJumpEffect(1);
+}
+#endif
+
 // The 0x13C member is destroyed with FxCreatureState's destructor but is smaller than that type here, so it is called by hand.
 JumpGate::~JumpGate()
 {
