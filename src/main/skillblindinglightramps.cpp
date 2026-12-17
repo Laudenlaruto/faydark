@@ -1,24 +1,27 @@
 // SkillBlindingLight::initRamps (unit main/SkillBlindingLight).
 #include "skill.h"
+#include "rampview.h"
 
-#ifdef NONMATCHING
-// 13/25 aligned, same size: float registers and the position of the short stores differ from retail.
 extern const float D_00482EE8;
 
 void SkillBlindingLight::initRamps()
 {
-    float a = D_00482EE8;
-    f18 = 50;
-    f30 = 0.25f;
-    f24 = 2.0f;
-    f1A = 35;
-    f28 = 3.0f;
-    f1C = 3;
-    f2C = a;
-    f14 = 1;
-    f1E = 2;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
+    RampView *a = (RampView *)this;
+    float two = 2.0f;
+    float three = 3.0f;
+    float g = D_00482EE8;
+    float q = 0.25f;
+    short one = 1;
+    a->f18 = 50;
+    a->f30 = q;
+    a->f24 = two;
+    a->f1A = 35;
+    a->f28 = three;
+    a->f1C = 3;
+    a->f2C = g;
+    a->f14 = one;
+    a->f1E = 2;
+    a->f0E = one;
+    a->f10 = one;
+    a->f12 = one;
 }
-#endif

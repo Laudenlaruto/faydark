@@ -5063,3 +5063,6 @@ initRamps__17SkillUndeadShield   src/main/skillundeadshieldramps.cpp
 initRamps__16SkillShockOfFire   src/main/skillshockoffire.cpp
 initRamps__18SkillHammerOfWrath   src/main/skillhammerofwrathramps.cpp
 initRamps__15SkillConeOfFire   src/main/skillconeoffireramps.cpp
+initRamps__15SkillWizardBeam   src/main/skillwizardbeamramps.cpp
+initRamps__18SkillBlindingLight   src/main/skillblindinglightramps.cpp
+initRamps__18SkillDismissUndead   src/main/skilldismissundeadramps.cpp
