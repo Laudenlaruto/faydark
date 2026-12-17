@@ -707,3 +707,81 @@ int MGInst::doEntry(int i, MGGlobals *g)
     return 1;
 }
 #endif
+
+struct Megatile;
+void megatileItemInit(Megatile *m, void *off);
+
+// The megatile data file's root: banks, tiles and the route conditions, all stored as file offsets.
+struct MegatileRoot {
+    char pad000[0x1C];
+    int bankCount;                  // 0x1C
+    MegatileInstBank *banks;        // 0x20
+    int itemCount;                  // 0x24
+    char *items;                    // 0x28: itemCount megatiles of 0xCC bytes
+    char pad02C[4];
+    short hasTable;                 // 0x30
+    char pad032[2];
+    int *table;                     // 0x34: 33 rows of 8 ints, two offsets each
+    int mode;                       // 0x38
+    char pad03C[0x18];
+    int count;                      // 0x54
+    int list[1];                    // 0x58
+    char pad05C[0x29C];
+    int mode2;                      // 0x2F8
+    int count2;                     // 0x2FC
+    int list2[1];                   // 0x300
+    char pad304[0xC];
+    struct Cond {
+        signed char type;
+        char pad01[3];
+        int name;
+        int start;
+        int exit;
+    } cond[8];                      // 0x310
+};
+
+extern MegatileRoot *mgrg;
+void mtcInitialize();
+
+#ifdef NONMATCHING
+// 115/172 aligned (0x254 vs 0x2c4): retail tests the short as (unsigned)(v - 1) < 3, walks the 33 table rows with a countdown
+// and the route conditions with a pointer plus byte offset.
+// Relocates the megatile data after it is loaded: every offset in it becomes a pointer, then picks the route.
+void megatileInit(MegatileRoot *root, void *world)
+{
+    int off = (int)world;
+    int i;
+    mgrg = root;
+    root->banks = (MegatileInstBank *)((char *)root->banks + off);
+    root->items += off;
+    for (i = 0; i < root->bankCount; i++)
+        megatileBankInit(&root->banks[i], world);
+    for (i = 0; i < root->itemCount; i++)
+        megatileItemInit((Megatile *)(root->items + i * 0xCC), world);
+    if (root->table)
+        root->table = (int *)((char *)root->table + off);
+    if (root->hasTable && root->hasTable >= 0 && root->hasTable < 4) {
+        int *p = root->table;
+        for (i = 0; i < 0x21; i++) {
+            p[3 + i * 8] += off;
+            p[0x45 + i * 8] += off;
+        }
+    }
+    if (root->mode == 2) {
+        for (i = 0; i < root->count; i++)
+            root->list[i] += off;
+    } else if (root->mode == 1) {
+        root->count += off;
+    }
+    if (root->mode2 == 1)
+        for (i = 0; i < root->count2; i++)
+            root->list2[i] += off;
+    for (i = 0; i < 8 && mgrg->cond[i].type; i++) {
+        if (mgrg->cond[i].type == 1)
+            mgrg->cond[i].name += off;
+        mgrg->cond[i].start += off;
+        mgrg->cond[i].exit += off;
+    }
+    mtcInitialize();
+}
+#endif
