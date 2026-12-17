@@ -142,7 +142,6 @@ int worldCheckForWater(_worldHeader *w, Point3 pos, float radius, float *height)
 }
 
 extern signed char cutSkipMode;
-extern const float D_00480060;      // 1 / 12: the grid's cell size in world units
 
 #ifdef NONMATCHING
 // 79/195 aligned, same frame (176), 16 bytes smaller than retail (0x30c vs 0x31c): the whole body is retail's. Retail keeps
@@ -1000,7 +999,6 @@ int worldClipCubeToClipFrustum(float (*box)[2], int mask)
 }
 
 #ifdef NONMATCHING
-extern const float D_0048007C;
 extern float worldScrz;
 
 // 145/149 aligned, same size (0x254): the calls and copies are retail's, and with the near and far plane in locals

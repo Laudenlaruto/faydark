@@ -562,10 +562,6 @@ Player::~Player()
 }
 #endif
 
-extern const float D_004803C0;
-extern const float D_004803C4;
-extern const float D_004803C8;
-extern const float D_004803CC;
 
 // The health the player regenerates in a frame: a share of the maximum health that the regeneration feat (0x10), the gear
 // bonus and the equipped items' attribute 11 raise; then the pool of health a potion left is paid out.
@@ -605,7 +601,6 @@ void Player::playerRegenerateHealth()
 }
 
 int playerGetSkillRank(int p, int id);
-extern const float D_004803A8,D_004803AC, D_004803B0, D_004803B4, D_004803B8, D_004803BC;
 
 // The energy the player regenerates in a frame: a share of the maximum energy that the energy feat (0x200), the gear bonus,
 // the equipped items' attribute 12, the Blessed spell and the regeneration skill raise; then the pool of energy left is paid out.
@@ -1342,8 +1337,6 @@ void playerProjectile::msg_draw()
 
 // From here on the global `pad` array hides the type name `pad`.
 extern struct pad pad[4];
-extern const float D_00480524;
-extern const float D_00480528;
 extern const char D_004662C8[];         // "nw_idled.anm"
 extern const char D_00464B58[], D_00464B68[], D_00464B78[], D_00464B88[], D_00464B98[];
 

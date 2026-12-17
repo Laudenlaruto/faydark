@@ -1068,7 +1068,6 @@ void Chest::msg_run()
 #endif
 
 #ifdef NONMATCHING
-extern const float D_00481634;
 extern int blockButton[];
 struct PadState {
     int pad00[2];
@@ -1156,7 +1155,6 @@ void OniBall::msg_run()
 
 extern ParticleDef trailParticle asm("trailParticle_007D7540");
 extern ParticleDef fireSmokeParticle, fireSmoke, fireHitParticle;
-extern const float D_004815B0, D_004815B4, D_004815B8;
 int move__10ProjectileG6Point3(Projectile *, Point3);
 void lightUpdatePosition(Light *l);
 
@@ -1234,7 +1232,6 @@ void Sparks::msg_run()
 #endif
 
 extern ParticleDef unholyAuraParticle;
-extern const float D_00481638, D_0048163C, D_00481640, D_00481644, D_00481648, D_0048164C, D_00481650;
 extern _texture *haloTexture6;
 void P_FaceSprite(Point3 at, float size, float spin, int r, int g, int b, int a, _texture *tex, short blend, int mode);
 
@@ -1708,7 +1705,6 @@ LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
 }
 #endif
 
-extern const float D_00481628;
 
 #ifdef NONMATCHING
 // match.py: 100/111 identical, aligned 103/111. Left: the slti/li schedule of the `% 0x10000` and the $f0/$f1
@@ -1826,7 +1822,6 @@ int FallPlatform::findPath(int depth)
 #endif
 
 extern char D_00470670[];   // "door_fallplatform%d.anm"
-extern const float D_00481570, D_00481574, D_00481578;
 void worldSetDoorFlash(_worldHeader *w, int door, int on);
 
 // NONMATCHING: 254/364 aligned, size 0x598 vs 0x5b0 (states 2-4 are close; state 0's typeid loops differ: retail keeps the list base in s5 and
@@ -2018,7 +2013,6 @@ void FireTrail::msg_collision(GameObject *other)
 #endif
 
 extern ParticleDef fireTrailParticle, trackfireTrailParticle;
-extern const float D_0048157C, D_00481580;
 
 // NONMATCHING: 108/170 aligned, 0x294 vs 0x2a8 (retail keeps five Point3 slots, the copies w/u get folded here). Four sparks per frame, each thrown from a random point in the unit sphere,
 // shrinking as the trail's end frame approaches; the trail removes itself once the end frame is reached.
@@ -2136,7 +2130,6 @@ void Chest::msg_poke(int who)
 }
 #endif
 
-extern const float D_00481610;
 extern char D_00470C60[];
 extern char D_00470C70[];
 extern ParticleDef rootParticle;

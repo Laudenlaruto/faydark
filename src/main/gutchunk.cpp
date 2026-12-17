@@ -882,7 +882,7 @@ void FrostStormIceShard::msg_run()
 #ifdef NONMATCHING
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
-extern float D_00480984, D_00480988, D_0048098C, D_00480990, D_00480994, D_00480998;
+extern float D_00480984, D_00480988, D_0048098C, D_00480990, D_00480998;
 // NONMATCHING draft from the asm, 52/255 aligned, 0x2f4 vs 0x40c (retail inlines the LightEffect ctor and the Light stores
 // are in another order; the constants D_00480984..98 are declared, not yet named): a blue light (radius `scale` * D_00480984, clamped to [79, 300]) that
 // follows the caster; when the caster's state bits 5-6 are 01 a second, bigger light effect (inlined LightEffect ctor in
@@ -954,7 +954,7 @@ public:
     GameObject *clone();
     void msg_run();
 };
-extern float D_00480A04, D_00480A08, D_00480A0C, D_00480A10;
+extern float D_00480A04, D_00480A08, D_00480A10;
 int soundPlaySequence(AnimationHeader *a, GameObject *o, float vol);
 // NONMATCHING draft from the asm, 75/261 aligned, 0x30c vs 0x424: the same shape as the FrostStormSpell constructor (a light of radius `scale`
 // clamped to [79, 300] that follows the caster, plus a second light effect when the caster's state bits 5-6 are 01), with an

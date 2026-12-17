@@ -605,7 +605,6 @@ int amxFollowPath(__amx *amx, int *params)
 }
 #endif
 
-extern float D_0047FCB0;
 extern float gamePlayerLightAttenuate;
 
 #ifdef NONMATCHING  // 17/36 aligned: retail multiplies target right after the join (upstream makes D_0047FCB0 volatile)
@@ -1088,7 +1087,6 @@ public:
     LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
                 float j, float k, float l, GameObject *owner = 0, int flag = 0);
 };
-extern const float D_0047FCA8;
 
 // Spawns a light effect at a position given by the script (colours, radii and duration are script cells).
 int amxLightEffect(__amx *amx, int *params)

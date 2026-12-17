@@ -40,7 +40,6 @@ extern Str9 D_00474C20;
 extern char D_00474C30[];
 extern char D_00474C50[];
 extern char D_00474C70[];
-extern float D_00482034, D_00482038, D_0048203C, D_00482040, D_00482044, D_00482048;
 extern int _3map$autoMapBitsSize;
 extern int slotFootPrint;
 extern int bareSlotFootPrint;

@@ -153,8 +153,6 @@ void Soul::msg_hurt(float damage, GameObject *from, int kind)
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
-extern const float D_00480DC8, D_00480DCC, D_00480DD0, D_00480DD4, D_00480DD8, D_00480DDC;
-extern const float D_00480DE0, D_00480DE4, D_00480DE8, D_00480DEC, D_00480DF0, D_00480DF4;
 
 // States: 0/14 idle, 1 wander, 8 toggles 0xE/0xF, 17 lets go of its carrier, 23 bursts into particles and is deleted.
 // In the "airhub" level it always goes to state 0x18; a carried soul only accepts 0x10-0x16, and 0x11 is final.

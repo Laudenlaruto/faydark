@@ -316,8 +316,6 @@ void matRot(Matrix33 *m, int axis, short angle);
 extern ParticleDef waveMainParticle;
 extern ParticleDef waveMainAlternate;
 extern ParticleDef waveRandomFoam;
-extern float D_0047FE38, D_0047FE3C, D_0047FE40;    // random spread, offset and length of the wave's direction
-extern float D_0047FE48, D_0047FE4C, D_0047FE50;    // crest lift, its vertical spread, the ripple strength
 
 int gameLineGet(char *name);
 GameLine *gameLineGetPtr(int index);
@@ -969,7 +967,6 @@ struct SparkColor {
 };
 extern AmbientOffset D_00483B78[];      // the ambient offset of a missile
 extern SparkColor D_00462180[];         // the color of its sparkles
-extern float D_0047FD28;        // sparkle trail: step of the first point
 
 #ifdef NONMATCHING
 // 304/307 aligned, same size: three instructions differ in the set-up of the sparkle loop: retail takes the address of
@@ -1354,7 +1351,6 @@ extern ParticleDef trailParticleSmoke;
 
 extern ParticleDef morpheffectParticle1;
 extern ParticleDef morpheffectParticle2;
-extern float D_0047FE54, D_0047FE58, D_0047FE5C, D_0047FE60, D_0047FE64, D_0047FE68, D_0047FE6C;
 void objectRemoveFromGrid(GameObject *o);
 
 #ifdef NONMATCHING
@@ -2266,7 +2262,6 @@ void PushPhysicsProp::msg_collision(GameObject *other)
 }
 #endif
 
-extern const float D_0047FD5C;      // 1 / 60
 
 // (-0.1f and -0.4f are literals: retail reads them from the constant pool next to D_0047FD5C, which place_data
 // puts at the retail addresses.)

@@ -175,7 +175,6 @@ float Vehicle::rayHit(Point3 *pos, Point3 *unused, float scale, Point3 *out)
     return r;
 }
 
-extern float D_00482270;
 
 int Vehicle::getClosestSeat(Point3 *p)
 {

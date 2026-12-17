@@ -241,7 +241,6 @@ extern "C" char *strcpy(char *dst, const char *src);
 void objectAddToRunList(GameObject *o);
 void objectAddToSlowRunList(GameObject *o);
 void animRandomizeTime(AnimationState *a);
-extern float D_00480D28;  // 1.2f, in .sdata
 extern const char D_0046DC90[];  // "lumpname"
 extern const char D_00485158[];  // "%s.lmp"
 extern const char D_00485160[];  // "wakname"

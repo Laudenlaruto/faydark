@@ -195,7 +195,6 @@ Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
 }
 
 #ifdef NONMATCHING
-extern const float D_0048198C;
 
 // Draft (82/86 aligned, size equal): f88 copies this->pos, not the parameter. Left: retail loads 51 before -16 for the
 // worldCol[0]/c28 stores (li order only); rasolve finds no register change.

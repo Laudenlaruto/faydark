@@ -99,7 +99,6 @@ PoisonProjectile::PoisonProjectile(resourceMap *map, int model, int texture, int
 }
 
 extern GameObject::resourceMap smallSpiderResourceMap[];
-extern const float D_004813A4, D_004813A8, D_004813AC;
 void objectAddToSlowRunList(GameObject *o);
 void animRandomizeTime(AnimationState *a);
 
@@ -219,7 +218,6 @@ BlackWidow::BlackWidow(Point3 pos, short h, char **tags, char *name)
 }
 #endif
 
-extern const float D_004814D0;
 extern ParticleDef particlePoisonDrop;
 float gameDifficultyScale();
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,

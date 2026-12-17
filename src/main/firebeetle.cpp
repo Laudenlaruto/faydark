@@ -337,8 +337,6 @@ void beetleProjectile::msg_run()
 #endif
 
 #ifdef NONMATCHING
-extern const float D_00481504, D_00481508, D_0048150C, D_00481510, D_00481514, D_00481518, D_0048151C, D_00481520;
-extern const float D_00481524, D_00481528, D_0048152C, D_00481530, D_00481534, D_00481538, D_0048153C;
 extern char D_00470510[];
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
@@ -437,7 +435,6 @@ void FireBeetle::setState(int newState)
 
 #ifdef NONMATCHING
 extern GameObject::resourceMap fireBeetleResourceMap[];
-extern const float D_004814E4, D_004814E8, D_004814EC, D_004814F0, D_004814F4, D_004814F8;
 
 // The skill object whose virtual at vtable offset 0x60 gives the power of a rank at a difficulty (not declared in the
 // headers: adding it to SkillHead shifts gameInitSkillRamps, see Demon::initAttackVariant).

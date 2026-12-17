@@ -836,8 +836,6 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
 // 81/107 aligned (was 69/105 with one call): the two calls to animAdvanceAnimationTime give retail's two argument
 // set-ups; retail then merges only the `jal` tail (ours does not merge) and computes `p` with a movz before the
 // branch (ours movn + move). The (short)float conversion is cvt.w.s in retail, trunc.w.s here (rewritten by eecc).
-extern float D_0047FC64;
-extern float D_0047FC68;
 int animAdvanceAnimationTime(AnimationState *a, float dt, Point3 *pos, Point2 *vel, short *turn);
 
 int Creature::creatureAdvanceAnimation(float dt)
@@ -1330,7 +1328,6 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
 
 extern const float D_0047FB58, D_0047FB5C, D_0047FB60, D_0047FB64, D_0047FB68;
 extern const char D_004837B8[];  // "Dead"
-extern const float D_0047FC70, D_0047FC74, D_0047FC78;  // boss HP scale: easy, hard, two players
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 float creatureBossHPScale()
@@ -1442,7 +1439,6 @@ void Creature::dropTreasure(Point3 pos, int angle, float p0, float p1, float p2,
 }
 #undef bossTreasure
 
-extern const float D_0047FBC0, D_0047FBC4;
 
 // Its float constants are literals, as in the original (declared as extern D_ floats they compiled differently).
 Point3 Creature::getSmartRandomDestination(int range)
@@ -1935,7 +1931,6 @@ int Creature::move2(Point3 delta)
 }
 #endif
 
-extern const float D_0047FC48, D_0047FC4C;
 
 #ifdef NONMATCHING
 // 342/389 aligned, 0x618 vs 0x624, frame 0x100 vs 0x110: same opening problem as steerToPosition (retail
@@ -2037,7 +2032,6 @@ int Creature::steerAndRouteToPosition(Point3 target)
 }
 #endif
 
-extern const float D_0047FC50;
 
 #ifdef NONMATCHING
 // 157/184 aligned (112 identical), 0x2e4 vs 0x2e8: control flow and fields agree; from here on only retail presets
@@ -2094,7 +2088,6 @@ int Creature::steerToPosition(Point3 target)
 }
 #endif
 
-extern const float D_0047FC5C;
 
 #ifdef NONMATCHING
 // 95/254 identical, 0x450 vs 0x408 (aligned 164/270): the picks, home check, steering and speed code agree; retail
@@ -2153,7 +2146,6 @@ void Creature::flee2(GameObject *from)
 }
 #endif
 
-extern const float D_0047FC54, D_0047FC58;
 
 #ifdef NONMATCHING
 // 278/300 aligned, 0x4b4 vs 0x4c0: logic agrees (distance is fabsf(sqrtf()), the last turnToFace's result is dropped

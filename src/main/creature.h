@@ -550,10 +550,6 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 to, float radius, int ma
 Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found);
 float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 to, float radius, GameObject *who,
                               GameObject **hit, int mask, int flags);
-extern const float D_0047FB90;
-extern const float D_0047FB94;
-extern const float D_0047FB98;
-extern const float D_0047FB9C;
 extern const float D_0047FBA0;
 extern const float D_0047FBA4;
 extern const float D_0047FBA8;
@@ -605,15 +601,6 @@ struct FxCreatureState;
 struct _drawRecord;
 extern _texture *haloTexture1;
 extern _texture *haloTexture2;
-extern const float D_0047FB6C;
-extern const float D_0047FB70;
-extern const float D_0047FB74;
-extern float D_0047FB78;
-extern float D_0047FB7C;
-extern float D_0047FB80;
-extern float D_0047FB84;
-extern float D_0047FB88;
-extern float D_0047FB8C;
 extern const char D_00460780[];  // "%d,%d,%d,%d,%d,%f"
 extern const char D_004837C8[];  // "light1"
 extern const char D_004837D0[];  // "light2"
