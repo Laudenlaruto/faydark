@@ -102,7 +102,7 @@ partial main/MCA_Process                     10    2220
 todo  main/unk_0025C8E4                           0       4
 partial main/MegatileInst                          53   42496
 todo  main/mtcInitialize                          6    1992
-todo  main/kdtreeGo                               7    4088
+partial main/kdtreeGo                               7    4088
 todo  main/addpmlist                             14   11568
 todo  main/deprerotate                            6    2600
 todo  main/Camera                                41   16520
