@@ -106,3 +106,87 @@ int *addpmlistptrscap()
     return start;
 }
 #endif
+
+#ifdef NONMATCHING
+struct Point3 {
+    float x, y, z;
+};
+extern "C" int sscanf(const char *, const char *, ...);
+extern "C" char *strncpy(char *, const char *, unsigned);
+extern "C" char *strstr(const char *, const char *);
+extern const char D_00485DE8[];
+extern const char D_00485DF0[];
+extern int (*userFilterFunction)(char *);
+extern unsigned int eRandState;
+extern int *pmlistptrs[];
+extern int pmlistptrsused;
+char *addpmlist(char *s);
+int *addpmlistptrscap();
+int getClearradius(const char *name);
+Point3 objectFindEmptySpotMonsterspawn(Point3 pos, int a, int b, int heading, int radius, char *out);
+void *objectCreateByName(char *name, Point3 pos, short heading, char **tags);
+
+// 173/209 aligned, size 0x354 vs 0x348: this keeps one more value in a saved register, so the first int and the heading are
+// spilled to the stack where retail holds them in fp and s7.
+// Reads the monster name (and a parenthesised ';' separated list of tags) out of name, finds a free spot near pos and creates
+// the object there. A radius of -1 asks for the monster's own radius.
+void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, char **tags, int radius)
+{
+    char buf[256];
+    char list[256];
+    char out[16];
+    int variable;
+    if (name[0] != '(') {
+        sscanf(name, D_00485DE8, buf);
+    } else {
+        char *s = name + 1;
+        sscanf(s, D_00485DF0, buf);
+        while (*s != ';' && *s != ')')
+            s++;
+        if (*s != ')') {
+            s++;
+            do {
+                char *e = s;
+                int depth = 0;
+                if (*e != ';') {
+                    do {
+                        if (*e == '(')
+                            depth++;
+                        if (*e == ')')
+                            depth--;
+                        e++;
+                    } while (depth >= 0 && *e != ';');
+                }
+                if (~depth == 0)
+                    e--;
+                int n = e - s;
+                strncpy(list, s, n);
+                list[n] = 0;
+                int *added = (int *)addpmlist(list);
+                int k = pmlistptrsused;
+                pmlistptrsused = k + 1;
+                pmlistptrs[k] = added;
+                s = e;
+            } while (*s++ != ')');
+        }
+        tags = (char **)addpmlistptrscap();
+        radius = radius;
+    }
+    variable = 0;
+    if (radius == -1) {
+        variable = 1;
+        radius = getClearradius(buf);
+    }
+    Point3 spot = objectFindEmptySpotMonsterspawn(pos, a, b, heading, radius, out);
+    if (out[0] && (!filter || (userFilterFunction && userFilterFunction(buf)))) {
+        char *real = strstr(name, buf);
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        void *o = objectCreateByName(real, spot, (short)(eRandState >> 16), tags);
+        if (o && *(float *)((char *)o + 0x1C) != (float)radius && variable) {
+            if (strcasecmp(buf, D_00475BE0) && strcasecmp(buf, D_00475AC8) && strcasecmp(buf, D_00485DB8)
+                && strcasecmp(buf, D_00485DC0))
+                strcasecmp(buf, D_00485D78);
+        }
+    }
+}
+#endif
