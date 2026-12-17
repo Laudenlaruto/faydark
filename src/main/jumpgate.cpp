@@ -55,3 +55,26 @@ int JumpGate::msg_load(char *buf)
     objectAddToRunList(this);
     return (signed char *)buf - p;
 }
+
+int DLG_CheckMutex(void);
+extern char netNetworkMode;
+void jumpGateInit(int who, char *dest, char hidden);
+
+// Opens the jump menu, unless a dialog is up (a network game opens it anyway).
+void JumpGate::msg_poke(int who)
+{
+    if (DLG_CheckMutex() == 0 || netNetworkMode != 0)
+        jumpGateInit(who, 0, 0);
+}
+
+extern char MC_SavingOrLoading;
+extern char *hubNames[];
+
+// Resets the destinations to the hub `hub`, unless a save is going on.
+void jumpGateHubReset(int hub)
+{
+    if (MC_SavingOrLoading == 0) {
+        jumpGateDestCount = 1;
+        strcpy(jumpGateEntries[0].name, hubNames[hub]);
+    }
+}

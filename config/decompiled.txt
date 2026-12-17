@@ -867,6 +867,8 @@ eventDeActivate__11LavaTractor                src/main/stubs13.cpp
 alreadyChained__15ShockProjectileP10GameObject src/main/shockprojectile.cpp
 updateSmokelets__10StaticFire                 src/main/staticfire.cpp
 msg_load__8JumpGatePc                         src/main/jumpgate.cpp
+msg_poke__8JumpGatei                          src/main/jumpgate.cpp
+jumpGateHubReset__Fi                          src/main/jumpgate.cpp
 msg_load__13FemaleDarkElfPc                   src/main/femaledarkelf.cpp
 initRamps__13SkillDarkness                    src/main/skilldarkness.cpp
 cast__13SkillDarknessiP8CreatureG6Point3s     src/main/skilldarkness.cpp

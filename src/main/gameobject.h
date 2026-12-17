@@ -240,6 +240,7 @@ public:
     GameObject *clone();
     int msg_save(char *buf);
     int msg_load(char *buf);
+    void msg_poke(int who);
 };
 
 class LightEffect : public GameObject {
