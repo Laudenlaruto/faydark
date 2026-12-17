@@ -134,8 +134,8 @@ void soundSetStreamVolume(int stream, float vol)
 #endif
 
 #ifdef NONMATCHING
-// First draft, 34/42 aligned and the same size (0xb4): only the registers of the three constants (1, koffs, the voice table
-// plus one) are assigned differently; a candidate for the permuter.
+// Draft in the upstream shape, 38/42 aligned and the same size (0xb4): only the registers of two loop constants (the kons
+// address and the voice table plus one) are swapped; a candidate for the permuter.
 struct VoiceInfo {
     char core, voice;
 };
@@ -146,13 +146,19 @@ extern int kons[2];
 // Stops every sequence and channel: all the sequences go inactive, every voice is keyed off and its channel freed.
 void soundStopAllSounds(void)
 {
-    for (int i = 31; i >= 0; i--)
-        sequence[i].active = 0;
+    signed char *t0, *t1;
+    for (int j = 31; j >= 0; j--)
+        sequence[j].active = 0;
+    t0 = (signed char *)channelVoiceInfo;
     for (int i = 0; i < 0x2B; i++) {
+        int o = i << 1;
+        int a = *(signed char *)(o + (int)t0);
+        t1 = t0 + 1;
+        int b = *(signed char *)(o + (int)t1);
         channelInfo[i].flags = 0;
-        int bit = 1 << channelVoiceInfo[i].voice;
-        koffs[channelVoiceInfo[i].core] |= bit;
-        kons[channelVoiceInfo[i].core] &= ~bit;
+        int *p = &koffs[a];
+        *p |= 1 << b;
+        kons[a] &= ~(1 << b);
     }
 }
 #endif
