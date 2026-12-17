@@ -285,6 +285,41 @@ int lgAudWrite(int arg0, int arg1, void *data, int *size)
     SignalSema(D_00447F7C[0]);
     return 0x80000000;
 }
+
+extern const char D_0047C4F0[]; // lgAudWriteVag: invalid parameter (data)
+extern const char D_0047C518[]; // lgAudWriteVag: invalid parameter (size)
+extern const char D_0047C550[]; // lgAudWriteVag: rpc call failed
+
+// Same as lgAudWrite with rpc 0x15 (aligned like lgAudWrite; not matched).
+int lgAudWriteVag(int arg0, int arg1, void *data, int *size)
+{
+    int r;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (data == 0) {
+        printf(D_0047C4F0);
+        return 0x80000004;
+    }
+    if (size == 0 || D_00447F6C[0] < *size) {
+        printf(D_0047C518);
+        return 0x80000004;
+    }
+    WaitSema(D_00447F7C[0]);
+    ((LgAudPkt *)D_00447F74[0])->unkC = arg0;
+    ((LgAudPkt *)D_00447F74[0])->unk20 = *size;
+    memcpy(((LgAudPkt *)D_00447F74[0])->data, data, *size);
+    ((LgAudPkt *)D_00447F74[0])->unk12 = arg1;
+    if (sceSifCallRpc(D_008EA780, 0x15, 0, D_00447F74[0], ((*size + 0x3F) >> 4) << 4, D_00447F74[0], 0x30, 0, 0) == 0) {
+        r = ((LgAudPkt *)D_00447F74[0])->r0;
+        *size = ((LgAudPkt *)D_00447F74[0])->unk20;
+        SignalSema(D_00447F7C[0]);
+        return r;
+    }
+    *size = 0;
+    printf(D_0047C550);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
 #endif
 
 extern const char D_0047C650[]; // "lgAudStartRecording: rpc call failed\n"
