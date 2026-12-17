@@ -48,8 +48,11 @@ struct MGInst {
     MegatileInst *mega;                 // 0x0000
     int x;                              // 0x0004
     int y;                              // 0x0008
-    char pad00C[0x10];
-    int selected;                       // 0x001C: entry to try first, -1 for none
+    int a;                              // 0x000C
+    int b;                              // 0x0010
+    float weight;                       // 0x0014
+    int c;                              // 0x0018
+    int selected;                     // 0x001C: entry to try first, -1 for none
     MGInst *owner;                      // 0x0020
     Entry entries[0xE18];               // 0x0024
 
@@ -97,6 +100,7 @@ public:
     unsigned char *getEdge(int layer, int x, int y);
     unsigned char getEdgeSafe(int layer, int x, int y) const;
     int getid(MGInst *inst);
+    void place(MegatileInst *m, int x, int y, MGInst *inst);
     void remove(MegatileInst *m, int x, int y);
 };
 
@@ -107,7 +111,9 @@ public:
     char used[32];                      // 0xE349C: slots allocated
     char active[32];                    // 0xE34BC: slots in use
     int pad_E34DC;                      // 0xE34DC
+    int jmp[1];                         // 0xE34E0: jmp_buf (the generator bails out through it when it runs out of slots)
 
+    MGInst *createNewInstance(MegatileInst *m, int x, int y, int a, int b, float weight, int c, int selected, MGInst *owner);
     void init();
     void cycle();
     void activate(MGInst *i);
