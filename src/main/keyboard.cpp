@@ -38,6 +38,26 @@ void textHandler(unsigned char *src, int n)
     msgTimeout[0] = 0;
 }
 
+extern int frontEndRunning;
+void *memset(void *dst, int c, unsigned int n);
+
+#ifdef NONMATCHING
+// 25/30 aligned, same size: retail orders the outMsg stores 4, 1, 0, 3 with the loop count loaded between (upstream needs volatile).
+// Clears the received messages, restarts the outgoing one and marks every received one as unsent (-2).
+void textInit()
+{
+    if (frontEndRunning == 0) {
+        memset(inMsg, 0, 0x3F0);
+        outMsg.data[1] = 0;
+        outMsg.b01 = 0;
+        outMsg.type = 1;
+        outMsg.data[0] = 32;
+        for (int i = 7; i >= 0; i--)
+            inMsg[i].b02 = -2;
+    }
+}
+#endif
+
 void textInitNet() { dataHandle = netRegisterMessageHandler(textHandler); }
 
 // Maps a key code to the code its glyph has in the font; -1 for keys that have none.
