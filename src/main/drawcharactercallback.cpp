@@ -1166,21 +1166,25 @@ Creature *gameFindClosestPlayer(Point3 from)
 }
 
 #ifdef NONMATCHING
-// Draft, 15/38 aligned (0x8c vs 0x98): retail selects the byte offsets of the x and y entries separately (movz/movn on
-// mode*8 + 0/0x18 and mode*8 + 4/0x1C, no shared index); `loc[i].x`/`.y` with one index shares it, and float indexes
-// (mode*2 or mode*2+6) shift after the select.
+// Draft, 17/38 aligned, same size 0x98: retail selects the byte offsets of the x and y entries separately (movz/movn on
+// mode*8 + 0/0x18 and mode*8 + 4/0x1C, no shared index), written here as byte offsets; what differs is that retail
+// folds each array's address into its load (lui/addu/lwc1) where ours keeps &loc and &scissor in registers.
 // Places the automap on the screen: its position, scale and clip rectangle depend on the map mode and on whether the
 // screen is split.
 void gameAutoMapInit(int level)
 {
     map::init(level);
     int mode = gameAutoMapMode;
-    int i = nmPlayers < 2 ? mode : mode + 3;
-    mapX = loc[i].x;
-    mapY = loc[i].y;
+    int one = nmPlayers < 2;
+    int ox = one ? mode * 8 : mode * 8 + 0x18;
+    int oy = mode * 8 + 0x1C;
+    if (one)
+        oy = mode * 8 + 4;
+    mapX = *(float *)((char *)loc + ox);
+    mapY = *(float *)((char *)loc + oy);
     mapScale = scale[mode];
-    mapScissorX = scissor[i].x;
-    mapScissorY = scissor[i].y;
+    mapScissorX = *(float *)((char *)scissor + ox);
+    mapScissorY = *(float *)((char *)scissor + oy);
 }
 #endif
 

@@ -14,3 +14,7 @@ Gsm_Short_Term_Synthesis_Filter not matched (2026-12-04)
 amxDeleteObjects__FP5__amxPi 41/43: retail tests the first entry in v0, ours v1
 amxDeleteMonster__FP5__amxPi same code as amxDeleteObjects (41/43)
 getNextRoutePoint__8CreatureP6Point3G6Point3ffi 53/54, retail leaves a nop in the first branch's delay slot; routeIndex++ / local variants give the same
+iatan2__Fff matches only with an unused volatile pad[2] for retail's 32-byte frame (fake); 9/13 without
+animLoadIdentityMatricies__FP6Packet 8/10: tag store order only differs; upstream needs volatile stores (fake)
+fontPrintf__FiiPce 9/45: retail keeps ap in a stack slot (upstream char *volatile ap, fake)
+gameAutoMapInit__Fi 17/38 same size: byte-offset selects right, address folding differs
