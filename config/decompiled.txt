@@ -5072,3 +5072,4 @@ initRamps__15SkillClericRoot   src/main/skillclericrootramps.cpp
 initRamps__13SkillEntangle   src/main/skillentangleramps.cpp
 initRamps__22SkillRangerCriticalHit   src/main/skillrangercriticalhitramps.cpp
 initRamps__15SkillShieldBash   src/main/skillshieldbashramps.cpp
+initRamps__14SkillColdArrow   src/main/skillarrows.cpp
