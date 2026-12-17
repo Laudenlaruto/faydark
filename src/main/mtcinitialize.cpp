@@ -30,31 +30,30 @@ extern int mtcStart;
 extern int mtcExit;
 
 #ifdef NONMATCHING
-// 17/79 aligned (0x13c vs 0x124): retail steps a byte offset (0x300 + 16 i) next to the index and reloads mgrg after each call;
-// the cases are laid out as type 1, type < 2, type 2, type 3.
+// 43/79 aligned (0x12c vs 0x13c): retail steps a byte offset (0x300 + 16 i) next to the index, does not hoist the _ctype_ base
+// into a saved register, and reloads mgrg after each call; the cases are laid out as type 1, type < 2, type 2, type 3.
 // Picks the first route condition that fits the current level (names compare against the level's name, numbers against its
 // number in the name) and takes its start and exit.
 void mtcInitialize()
 {
-    int i;
-    for (i = 0; mgrg->cond[i].type;) {
-        MegaCond *c = &mgrg->cond[i];
-        if (c->type == 1) {
-            if (strcmp(levelName + 0xA1, c->u.name) != 0) {
-                i++;
-                goto next;
-            }
-        } else if (c->type == 3) {
-            if (!(_ctype_[(int)levelName[0xA1] + 1] & 4) || atoi(levelName + 0xA1) % c->u.m.mod != c->u.m.rem) {
-                i++;
-                goto next;
-            }
+    int i = 0;
+    while (mgrg->cond[i].type) {
+        switch (mgrg->cond[i].type) {
+        case 1:
+            if (strcmp(levelName + 0xA1, mgrg->cond[i].u.name) == 0)
+                goto found;
+            break;
+        case 3:
+            if ((_ctype_[(int)levelName[0xA1] + 1] & 4) && atoi(levelName + 0xA1) % mgrg->cond[i].u.m.mod == mgrg->cond[i].u.m.rem)
+                goto found;
+            break;
+        default:
+        found:
+            mtcExit = mgrg->cond[i].exit;
+            mtcStart = mgrg->cond[i].start;
+            return;
         }
-        mtcExit = c->exit;
-        mtcStart = c->start;
-        return;
-    next:
-        if (i >= 8)
+        if (++i >= 8)
             break;
     }
 }
