@@ -16,10 +16,10 @@ extern char D_008EA780[];
 extern const char D_0047C2D8[];
 extern const char D_0047C310[];
 
-int printf(const char *, ...);
-int WaitSema(int);
-int SignalSema(int);
-int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
+extern "C" int printf(const char *, ...);
+extern "C" int WaitSema(int);
+extern "C" int SignalSema(int);
+extern "C" int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 
 // Asks the IOP audio driver for the list of devices (0x170 bytes), copying the answer into `out` and returning the driver's id.
 extern "C" int lgAudEnumerate(int arg0, AudBlk *out)

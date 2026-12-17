@@ -104,7 +104,7 @@ partial main/MegatileInst                          53   42496
 partial main/mtcInitialize                          6    1992
 partial main/kdtreeGo                               7    4088
 partial main/addpmlist                           14   11568
-todo  main/deprerotate                            6    2600
+partial main/deprerotate                            6    2600
 todo  main/Camera                                41   16520
 todo  main/cvProcess                              1    1104
 partial main/Vehicle                            65   33192
