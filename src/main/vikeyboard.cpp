@@ -66,6 +66,19 @@ void VIStopKeyboardDriver()
 
 VIKeyboard::VIKeyboard() { deadKey = -1; }
 
+extern "C" int printf(const char *fmt, ...);
+extern "C" int lgKbdClose(int handle);
+
+// Closes the keyboard device (field 4 holds its handle) and forgets it.
+void VIKeyboard::Free()
+{
+    printf("======= FREE KEYBOARD =======\n");
+    if (deadKey != -1) {
+        lgKbdClose(deadKey);
+        deadKey = -1;
+    }
+}
+
 // Turns a key event into a character through the US English table.
 unsigned char VIKeyboard::TranslateEvent(_lgKbdEvent *e)
 {

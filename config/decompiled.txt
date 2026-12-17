@@ -4590,6 +4590,7 @@ CombineDeadkey__10VIKeyboardUc                 src/main/vikeyboard.cpp
 VIStartKeyboardDriver__Fv                      src/main/vikeyboard.cpp
 VIStopKeyboardDriver__Fv                       src/main/vikeyboard.cpp
 __10VIKeyboard                                 src/main/vikeyboard.cpp
+Free__10VIKeyboard                             src/main/vikeyboard.cpp
 TranslateEvent__10VIKeyboardP11_lgKbdEvent     src/main/vikeyboard.cpp
 QueueKeyEvent__10VIKeyboardP12VIConsoleKey     src/main/vikeyboard.cpp
 soundPlaySequence__FP15AnimationHeaderP10GameObjectf src/main/sounddialog.cpp
