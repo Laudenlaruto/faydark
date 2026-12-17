@@ -5061,3 +5061,5 @@ initRamps__16SkillConeOfFrost   src/main/skillconeoffrostramps.cpp
 initRamps__16SkillCriticalHit   src/main/skillcriticalhitramps.cpp
 initRamps__17SkillUndeadShield   src/main/skillundeadshieldramps.cpp
 initRamps__16SkillShockOfFire   src/main/skillshockoffire.cpp
+initRamps__18SkillHammerOfWrath   src/main/skillhammerofwrathramps.cpp
+initRamps__15SkillConeOfFire   src/main/skillconeoffireramps.cpp
