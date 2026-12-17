@@ -1,5 +1,6 @@
 // Unit main/JumpGate.
 #include "gameobject.h"
+#include "net.h"
 
 // Writes the two state bytes; returns the number of bytes written.
 int JumpGate::msg_save(char *buf)
@@ -55,6 +56,58 @@ int JumpGate::msg_load(char *buf)
     objectAddToRunList(this);
     return (signed char *)buf - p;
 }
+
+int engineTaskActive(char *name);
+extern int nmPlayersAlive;
+extern int playersAlive[4];
+extern char D_00476B90[], D_00476BE8[], D_00476C00[], D_00476C10[], D_00476C28[], D_00486068[];
+
+#ifdef NONMATCHING
+// NONMATCHING: 108/120 aligned, 0x1e0 vs 0x1d8: retail builds the string address straight in a0 (shared textGetString
+// call after the single-destination case, C10 set in a branch-likely delay slot); here it goes through a `key` pseudo.
+// The poke prompt: what the gate says when it is poked, and whether it can be used now.
+int JumpGate::msg_getPokeName(unsigned short *out, int who)
+{
+    if (f4F == 0) {
+        if (engineTaskActive(D_00476B90) == 0 &&
+            (findTagString(D_00486068, 0) == 0 || scriptStart(findTagString(D_00486068, 0)) != 0)) {
+            if (f4D == 0) {
+                f4D = 1;
+                jumpGateAddDestination();
+                hudSetInfoMessage(textGetString(D_00476BE8), 180, playersAlive[who], 0);
+            }
+            char *key;
+            int i;
+            Creature *c;
+            Point3 *a, *b;
+            float dx, dy, dz;
+            if (jumpGateDestCount == 1) {
+                key = D_00476C00;
+            show:
+                ustrcpy(out, textGetString(key));
+                return 0;
+            }
+            for (i = 0; i < nmPlayersAlive; i++) {
+                if (i != who) {
+                    c = player[playersAlive[i]].creature;
+                    a = &pos;
+                    b = &c->pos;
+                    dx = a->x - b->x;
+                    dy = a->y - b->y;
+                    dz = a->z - b->z;
+                    if (dx * dx + dy * dy + dz * dz > 9216.0f) {
+                        key = D_00476C10;
+                        goto show;
+                    }
+                }
+            }
+            ustrcpy(out, textGetString(D_00476C28));
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 extern Point3 jumpGatePos;
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);

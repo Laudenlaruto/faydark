@@ -225,7 +225,7 @@ public:
     unsigned char f4C;
     signed char f4D;
     signed char f4E;
-    unsigned char f4F;
+    signed char f4F;
     unsigned char f50[64];
     unsigned char f90[64];
     unsigned char fD0;
@@ -242,6 +242,7 @@ public:
     int msg_load(char *buf);
     void msg_poke(int who);
     void msg_draw();
+    int msg_getPokeName(unsigned short *out, int who);
 };
 
 class LightEffect : public GameObject {
