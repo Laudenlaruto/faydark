@@ -5,13 +5,15 @@ struct Point3 {
 };
 
 void *blockAlloc(int size);
+void blockFree(void *p);
 void operator delete(void *p);
 inline void *operator new(unsigned int size, void *place) throw() { return place; }
 
 struct Line {
     Line(Point3 at, short heading, char **tags);
     ~Line();
-    char *name;                         // 0x00
+    void operator delete(void *p) { blockFree(p); }
+    char *name;                        // 0x00
     int count;                         // 0x04: number of points
     int closed;                         // 0x08
     char pad0C[4];
@@ -140,4 +142,17 @@ void gameLineGetNextPoint(gameLinePathState *s, int n, Point3 *out)
     int i = s->index + n;
     Point3 *p = (Point3 *)(l->points + (i % l->count) * 64);
     *out = *p;
+}
+
+void memFree(void *);
+
+// The line at index `i` of the table.
+Line *gameLineGetPtr(int i)
+{
+    return gameLines[i];
+}
+
+Line::~Line()
+{
+    memFree(points);
 }
