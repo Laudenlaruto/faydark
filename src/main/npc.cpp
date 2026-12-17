@@ -62,7 +62,7 @@ extern char D_00485820[];   // "%s.tex"
 extern char D_00485828[];   // "idle"
 extern char D_00472060[];   // "change%d"
 
-#if 0 // needs `NPC(Point3, short, char **);` in class NPC, but declaring it shifts Player::msg_hurt codegen
+#ifdef NONMATCHING // the declaration `NPC(Point3, short, char **);` in class NPC is also gated: declaring it shifts Player::msg_hurt codegen
 // 192/224 aligned, 0x378 vs 0x380: the logic is right; retail keeps the lump pointer in s2 (ours s3), the tag-name constants in
 // s1 and the model/texture pointers in s1 too, and has a nop before the `change%d` loop that ours lacks.
 // Placed from the level: the lump, model, texture and name come from the object's tags (a "npc.lmp" lump means none given).

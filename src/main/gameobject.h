@@ -840,6 +840,7 @@ public:
     void setState(int s);
     void msg_trigger(int id);
 #ifdef NONMATCHING
+    NPC(Point3 pos, short heading, char **tags);
     void msg_run();
 #endif
 };
