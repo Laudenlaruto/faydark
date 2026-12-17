@@ -378,9 +378,12 @@ public:
 
 class WoodElfSoldier : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    int f3C0;                   // 0x3C0
     int variant;                // 0x3C4: 0 and 1 (a commander) get their own chunk set, 3 the last one
-    char pad3C8[0x3CC - 0x3C8];
+    int f3C8;                   // 0x3C8
+#ifdef NONMATCHING
+    WoodElfSoldier(Point3 pos, short h, char **tags, char *name);
+#endif
     Point3 arrowPos;            // 0x3CC
     short arrowYaw;             // 0x3D8
     char pad3DA[0x3DC - 0x3DA];
