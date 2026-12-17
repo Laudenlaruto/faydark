@@ -74,6 +74,7 @@ public:
     void Update();
     void doDebugCam();
     void doNormalCam();
+    void checkYawReset();
     void doInnorukCam();
     void Pop();
     void SetMode(int mode);
@@ -491,6 +492,57 @@ void Camera::SetDistanceAtLevel(int level, float d)
         zoomDist = d;
         fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
         fFC = levelOther[prevZoomLevel] + (levelOther[level] - levelOther[prevZoomLevel]) * m;
+    }
+}
+#endif
+
+struct YawCreature {
+    char pad[0x38];
+    short heading;
+};
+struct YawPlayer {
+    char pad[0x5570];
+    YawCreature *creature;
+    char pad2[0x5DB0 - 0x5574];
+};
+struct YawStick {
+    float pad0, x, y;
+};
+struct YawPad {
+    char pad[0xC];
+    int flags;
+    YawStick stick;
+    char pad2[0x58 - 0x1C];
+};
+extern YawPlayer player[];
+extern YawPad pad[];
+extern int levelFlags;
+int fastestRotDirection(short a, short b, int *c);
+
+#ifdef NONMATCHING
+// NONMATCHING: 44/75 aligned, size 0x118 vs 0x12c: retail keeps the pad offset (index * 0x58) in a0 and the pad base in a2 as
+// separate values for the flags load and the stick address; pad/player are local stand-ins because net.h's Camera conflicts.
+void Camera::checkYawReset()
+{
+    if (!(levelFlags & 0x02000000) && f160 == 0 && *(int *)(pad64 + 0) == 0 && f38 == 0) {
+        int p = f40;
+        if (pad[p].flags & 0x200) {
+            YawStick *s = &pad[p].stick;
+            if (s->x * s->x + s->y * s->y < 0.032f) {
+                short yaw;
+                YawCreature *c = player[p].creature;
+                if (c == 0) {
+                    if (netCamPlayer >= 0 && player[netCamPlayer].creature != 0)
+                        yaw = 0x4000 - player[netCamPlayer].creature->heading;
+                    else
+                        yaw = -0x2000;
+                } else {
+                    yaw = 0x4000 - c->heading;
+                }
+                targetYaw = yaw;
+                f38 = fastestRotDirection(*(short *)(pad64 + 4), targetYaw, 0);
+            }
+        }
     }
 }
 #endif
