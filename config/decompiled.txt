@@ -5045,3 +5045,4 @@ initRamps__12SkillCyclone                    src/main/skillcycloneramps.cpp
 initRamps__14SkillHarmTouch                  src/main/skillharmtouch.cpp
 initRamps__14SkillFireStorm                  src/main/skillfirestormramps.cpp
 initRamps__14SkillFireArrow                  src/main/skillarrows.cpp
+initRamps__16SkillPoisonArrow                src/main/skillpoisonarrowramps.cpp
