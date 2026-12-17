@@ -607,3 +607,36 @@ float MegatileInst::calcCurvi(int a, int b) const
     return 1.0 - (d + d);
 }
 #endif
+
+#ifdef NONMATCHING
+extern "C" double sqrt(double);
+
+// 132/187 aligned (0x2ec vs 0x2b8): same blocker as calcCurvi, retail keeps (side + orient) % 4 as srl/sll/subu where this folds to andi.
+// The distance from the megatile's exit `a` to its exit `b`, where a wide exit counts from the middle of its two cells and
+// exit a's own step out of the megatile is taken off.
+float MegatileInst::dist(int a, int b) const
+{
+#define S(i) ((unsigned)(((MegatileTile *)tile)->exits[i].side + orient))
+#define ODD(i) (S(i) / 4 * 4 == S(i) - 1 || S(i) / 4 * 4 == S(i) - 3)
+#define EVEN(i) (S(i) == S(i) / 4 * 4 || S(i) / 4 * 4 == S(i) - 2)
+#define WIDE(i) (((MegatileTile *)tile)->exits[i].wide)
+    float xa = getExitXpos(a);
+    if (WIDE(a) && ODD(a))
+        xa += 0.5;
+    float ya = getExitYpos(a);
+    if (WIDE(a) && EVEN(a))
+        ya += 0.5;
+    float xb = getExitXpos(b);
+    if (WIDE(b) && ODD(b))
+        xb += 0.5;
+    float yb = getExitYpos(b);
+    if (WIDE(b) && EVEN(b))
+        yb += 0.5;
+    int i = S(a) & 3;
+    float dx = xa - xb - mt_dx[i];
+    float dy = ya - yb - mt_dy[i];
+    return sqrt(dx * dx + dy * dy);
+#undef S
+#undef WIDE
+}
+#endif
