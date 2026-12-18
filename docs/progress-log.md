@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillLightningWeapons
+- No new matches (30.689%, 5084 functions). Drafts (NONMATCHING, own files with local Spell/Skill classes):
+  SpellLightningWeapons::run 59/267 aligned (src/main/spelllightningweaponsrun.cpp) and the ctor 147/312
+  (spelllightningweaponsctor.cpp). Both give the caster's two weapons a lightning attribute (type 0x18) through an inlined
+  helper whose rounding/loops retail schedules differently; f20 is a float (frame + 30). main/SkillLightningWeapons is partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillSummonSkeleton
 - Matched 2 (30.689%, 5084 functions): SkillSummonSkeleton::canCast (src/main/skillsummonskeletoncancast.cpp; the nested
   `if (a && b) { if (!c) return 1; } return 0;` form) and the SpellSummonSkeleton ctor (spellsummonskeletonctor.cpp).
