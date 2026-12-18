@@ -721,6 +721,52 @@ void SkillDiseaseBolt::initRamps()
 }
 #endif
 
+extern const char D_004779E8[];
+extern const char D_00477A00[];
+extern const char D_00477A18[];
+// Charge's rank text: the first value (and its +20% rounded), then the further ranked values the skill has, picking the
+// longest of three texts.
+void SkillCharge::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(0, level);
+    int b = getRankValue(1, level);
+    int c = getRankValue(2, level);
+    int d = getRankValue(3, level);
+    float t;
+    if (d != 0 && c != 0 && b != 0) {
+        unsigned short *s = textGetString((char *)D_004779E8);
+        float fa = (float)a;
+        float r1;
+        float fb;
+        float r2;
+        t = fa + fa * 0.2f;
+        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        fb = (float)b;
+        t = fb + fb * 0.2f;
+        r2 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        usprintf(buf, s, fa, r1, fb, r2, (float)c, (float)d, 0, 0);
+    } else if (c != 0 && b != 0) {
+        unsigned short *s = textGetString((char *)D_00477A00);
+        float fa = (float)a;
+        float r1;
+        float fb;
+        float r2;
+        t = fa + fa * 0.2f;
+        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        fb = (float)b;
+        t = fb + fb * 0.2f;
+        r2 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        usprintf(buf, s, fa, r1, fb, r2, (float)c, 0, 0, 0);
+    } else {
+        unsigned short *s = textGetString((char *)D_00477A18);
+        float fa = (float)a;
+        float r1;
+        t = fa + fa * 0.2f;
+        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        usprintf(buf, s, fa, r1, 0, 0, 0, 0, 0, 0);
+    }
+}
+
 SkillCharge::SkillCharge() : Skill(30)
 {
     name = D_00486150;

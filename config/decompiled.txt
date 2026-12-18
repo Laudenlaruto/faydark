@@ -329,6 +329,7 @@ getEnergyCost__14SkillMultiFirei              src/main/skilllevels.cpp
 getEnergyCost__10SkillShocki                  src/main/skilllevels.cpp
 getEnergyCost__14SkillHarmTouchi              src/main/skilllevels.cpp
 getEnergyCost__11SkillChargei                 src/main/skilllevels.cpp
+getRankDescription__11SkillChargePUsi         src/main/skilllevels.cpp
 getEnergyCost__15SkillHolyShieldi             src/main/skilllevels.cpp
 getEnergyCost__14SkillFireArrowi              src/main/skilllevels.cpp
 getEnergyCost__17SkillExplodeArrowi           src/main/skilllevels.cpp
