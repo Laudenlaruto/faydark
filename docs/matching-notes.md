@@ -541,3 +541,18 @@ section, one bullet each, subject in bold first.
   volatile locals: needs one struct for the keyboard library's state), the `memset` alias in poisonarrowdraw.cpp
   (a plain call is expanded inline as a builtin, retail calls memset), `__tf7Trigger` in amxautopropsetstate.cpp, the
   NPC constructor label in initselection.cpp and `Vehicle::getParticleVelocity` defined through a label.
+
+## More matching notes (run of 2026-12-18)
+
+- **Header fragility:** adding any new member declaration (ctor or method) to a class in src/main/gameobject.h changed Cyclops::Cyclops and Player::msg_hurt, whatever the line count or position. Guard the declaration and its definition with `#ifdef NONMATCHING` when ninja reports that mismatch (monsters.h edits were fine).
+- **2^-16 literal:** spell it `0.0000152587890625f`, and the random float as `(float)(int)eRand() * 0.0000152587890625f`.
+- **match.py columns:** the left column is retail, the right is ours.
+- **inline helpers:** an `inline` helper is not emitted as in retail; open-code it.
+- **item::description loop:** the ctor loop over the attributes loads 3 then -1 in retail and the `li` order differs in ours (FemaleDarkElf, MaleDarkElf, Mummy constructors).
+- **Key function:** defining the first non-inline virtual function or an explicit destructor moves `_$_X` and `__tfX` to that file; update decompiled.txt.
+- **Resource index:** `resources[k]` with k = (offset - 4) / 8 (`resourceMap {int id; AnimData *anim;}`); keep one `int k` for shared address computations.
+- **Amb4 copy:** an 8-byte sdata array copied with lui/addiu and ldl/ldr is `struct Amb4 { short s[4]; }; extern Amb4 D_X[]; Amb4 amb = D_X[0];`, with `Matrix34 mat` declared before `amb`.
+- **Male elf map:** the resource map of MaleDarkElf is `mDarkElfResourceMap`; assign chunkSet (the eRand call) before the f3C4 store.
+- **gp floats:** a float whose low 16 bits are not zero loads from the gp (lit4 label); read its value in asm/data/main/lit4.lit4.s and write it as a literal (25000.0f), not an extern.
+- **Point3 by pointer:** a struct copy whose later reads go through a base register (`addiu v0,sp,16`) matched with `Point3 *pw = &w; *pw = v;` and reads through `pw`; declare the locals in reverse stack order.
+- **Signed char fields:** `lb` instead of `lbu` in retail means the field is `char`, not `unsigned char`.

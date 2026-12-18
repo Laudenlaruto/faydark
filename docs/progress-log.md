@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 00:30-01:50 UTC): Cthulu, FemaleDarkElf, MaleDarkElf, FireBomblet, StaticFire
+- Matched (in the build): Cthulu::setState, FireBomblet::~FireBomblet, StaticFire::~StaticFire (f6F is a signed char),
+  StaticFire::init (the 25000.0f literal is the gp float D_0048261C).
+- Drafts (NONMATCHING): FemaleDarkElf::setState 455/458, MaleDarkElf::MaleDarkElf 461/491, StaticFire::newWind 66/70
+  (retail multiplies the sine first). Matching alone but kept out of the build because their gameobject.h declaration
+  changes Cyclops::Cyclops or Player::msg_hurt: FireBomb::FireBomb, FireBomblet::msg_draw, StaticFire::addSmokelet.
+- Not started: StaticFire ctors (inlined Light setup), msg_draw; JumpGate::doJumpEffect, Line::initializeMe; Catapult.
+- Lessons: see docs/matching-notes.md, "More matching notes (run of 2026-12-18)".
+- Total: 1,171,684 / 3,840,588 code bytes (30.508%), 5061 functions matched.
+
 ## 2026-12-17 (unattended run, 20:50-21:00 UTC): JumpGate unit
 - Matched: ~JumpGate (the member at 0x13C is smaller than FxCreatureState here, so its destructor is called by hand). Declare
   it last in the class: declared first it becomes the key function and moves the vtable and `__tf` into this file.
