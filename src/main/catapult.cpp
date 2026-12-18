@@ -14,16 +14,16 @@ struct CatapultFields {
     char *script;               // 0x50: script started when firing
     signed char fired;          // 0x54
     signed char animating;      // 0x55
-    char pad56;
+    signed char hidden;         // 0x56: "hide" tag, no blockers around it
     signed char disabled;       // 0x57
     GameObject *shot;           // 0x58: deleted with the catapult in a cutscene
 };
 
 // The animation player is a base class (its destructor is called with 0, a member's with 2).
-class Catapult : public GameObject, public CatapultFields, public AnimationState {
+class Catapult : public GameObject, public CatapultFields, public AnimationState4 {
 public:
-    char padAnimEnd[0xE4 - 0x5C - sizeof(AnimationState)];
-    Point3 attach;              // 0xE4: where the bomblet is held
+    Catapult(Point3 pos, short heading, char **tags);
+    Point3 attach;             // 0xE4: where the bomblet is held
     float speed;                // 0xF0: launch speed
     int delay;                  // 0xF4: frames before it acts
     ListHead targets;           // 0xF8: nodes whose objects are deleted with it
@@ -249,5 +249,72 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
     if (death)
         scriptStart(death);
     objectAddToDeleteList(this);
+}
+
+extern GameObject::resourceMap catapultResourceMap[];
+extern char D_004777C8[];       // "launchvel"
+extern char D_004860E0[];       // "stagger"
+extern char D_004860E8[];       // "script"
+extern char D_004860F0[];       // "hide"
+extern char D_004860F8[];       // "cutHold"
+#include "list.h"
+
+// NONMATCHING: 226/236 aligned, same size 0x3b0; only the scheduling of a few stores after the tag lookups differs.
+// Sets up the animation, the launch speed, and a ring of blockers around the catapult unless hidden.
+Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, catapultResourceMap, tags)
+{
+    ListHead *list = &targets;
+    list->first = 0;
+    c28 = 0x48;
+    this->heading = heading;
+    radius = 0;
+    flags = 0;
+    shot = 0;
+    animating = 0;
+    fired = 0;
+    loaded = 0;
+    if (findTagString(D_004777C8, 0))
+        speed = findTagInt(D_004777C8, 0) * 0.01666666567f;
+    else
+        speed = 5.516665936f;
+    if (findTagString(D_004860E0, 0))
+        delay = findTagInt(D_004860E0, 0) * 60;
+    else
+        delay = 0;
+    script = findTagString(D_004860E8, 0);
+    if (findTagString(D_004860F0, 0))
+        hidden = findTagInt(D_004860F0, 0);
+    else
+        hidden = 0;
+    objectAddToRunList(this);
+    animInitState(animState());
+    disabled = 0;
+    if (findTagInt(D_004860F8, 0))
+        delay = 0;
+    else
+        animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
+    if (!hidden) {
+        Point3 fwd(icos(this->heading), isin(this->heading), 0.0f);
+        Point3 side(icos(this->heading + 0x4000), isin(this->heading + 0x4000), 0.0f);
+        for (int i = -3; i < 5; i++) {
+            for (int j = -1; j < 2; j++) {
+                if ((unsigned)(i + 2) >= 6 || j != 0) {
+                    Blocker *b = new (blockAlloc(sizeof(Blocker))) Blocker(this->pos, this->heading, 0);
+                    if (b) {
+                        float a = i * 22.5f;
+                        float c = j * 22.5f;
+                        b->flags |= 0x4000;
+                        b->pos.x += fwd.x * a + side.x * c;
+                        b->pos.y += fwd.y * a + side.y * c;
+                        if (i < 0)
+                            b->radius = 30.0f + 8.0f;
+                        else
+                            b->radius = 30.0f;
+                        listOnewayLink(list,(ListHead *)b, b);
+                    }
+                }
+            }
+        }
+    }
 }
 #endif
