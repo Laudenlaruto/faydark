@@ -29,6 +29,7 @@ public:
     ListHead targets;           // 0xF8: nodes whose objects are deleted with it
     ~Catapult();
     void msg_run();
+    void msg_hurt(float damage, GameObject *from, int kind);
     AnimationState *animState() { return this; }
     void msg_draw();
     int msg_save(char *buf);
@@ -98,6 +99,7 @@ void Catapult::msg_trigger(int id)
 // NONMATCHING: 57/148 aligned, size 0x21c vs 0x258: retail goes through memory for the view axis and the camera offset
 // (store, reload, normalise in place, dot product read back) and spills one more value around the shadow draw; the
 // order and scheduling of those loads and stores does not follow from the source shape tried here.
+#include "prop.h"
 #include "world.h"
 float sqrtf(float x);
 void modelResetOptionalParams(void);
@@ -190,5 +192,62 @@ void Catapult::msg_run()
     if (shot)
         modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, animState(), 0, &((FireBomblet *)shot)->pos,
                                   &attach, 1.0f);
+}
+
+extern char D_004777E8[];       // "reduceCarnage"
+extern char D_004777F8[];       // "catapult_broken.vif"
+extern char D_00477810[];       // "catapult_broken.tex"
+extern char D_00477828[];       // "deathScript"
+void objectAddToRunList(GameObject *o);
+
+struct CatapultBroken {
+    char pad00[0x12];
+    signed char pieces;         // 0x12
+};
+
+// NONMATCHING: 108/162 aligned, size 0x280 vs 0x290: retail keeps the high half of the tex string address in a saved
+// register across the piece loop (and spills `from`), mine reloads it inside the loop.
+// Destroyed: scatters its pieces as props (some burning), lets the held bomblet fly at the attacker, runs its death script.
+void Catapult::msg_hurt(float damage, GameObject *from, int kind)
+{
+    if (disabled)
+        return;
+    disabled = 1;
+    if (!active)
+        objectAddToRunList(this);
+    int reduce = 0;
+    if (findTagString(D_004777E8, 0))
+        reduce = findTagInt(D_004777E8, 0) != 0;
+    CatapultBroken *broken = (CatapultBroken *)lumpFindResource(D_00477798, D_004777F8);
+    for (int i = 0; i < broken->pieces; i++) {
+        if (!reduce || (unsigned short)(eRand() & 1)) {
+            PhProp *prop = new (blockAlloc(sizeof(PhProp)))
+                PhProp(pos, D_00477798, D_004777F8, D_00477810, 1 << i, 0x216, 0, 1.0f);
+            if (prop && !(eRand() & 7))
+                prop->setOnFire(1);
+        }
+    }
+    if (loaded && shot && !cutMode) {
+        FireBomblet *b = (FireBomblet *)shot;
+        b->setHold(0);
+        b->detach();
+        Point3 *v = &((FireBomblet *)shot)->f4C;
+        shot = 0;
+        v->x = pos.x - from->pos.x;
+        v->y = pos.y - from->pos.y;
+        v->z = pos.z - from->pos.z;
+        float r = 1.0f / sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
+        v->x *= r;
+        v->y *= r;
+        v->z *= r;
+        v->x *= 4.0f;
+        v->y *= 4.0f;
+        v->z *= 4.0f;
+        loaded = 0;
+    }
+    char *death = findTagString(D_00477828, 0);
+    if (death)
+        scriptStart(death);
+    objectAddToDeleteList(this);
 }
 #endif
