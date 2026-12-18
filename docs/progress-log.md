@@ -3340,3 +3340,7 @@ Newest first. One entry per working session / scheduled run.
 - Matched (in src/main/firestorm.cpp and skilllevels.cpp): `FireStorm::~FireStorm`, `FireStormFlare::FireStormFlare(Point3, Point3, int, Skill *, float)` (the `+0x5C` zero store is a `short`, with a `short` pad after it), `SkillFireStorm::getRankDescription` (same shape as SkillDiseaseShield's).
 - Draft: `FireStorm::FireStorm` 57/213 (size 0x304 vs 0x35c; the LightEffect argument order and the Skill vtable slot 0x70 stand-in `FireStormSkill` are guesses). `FireStorm::msg_run` and `FireStormFlare::msg_run` (2204 and 2824 bytes) are still deferred.
 - Tooling: `.venv/bin/ninja` does not notice a new `decompiled.txt` entry or a changed src file until `configure.py` has been rerun.
+
+## 2026-12-18: main/SpellDiseaseEffect (partial)
+- No exact matches. Drafts in src/main/spelldiseaseeffectctor.cpp: constructor 116/156 aligned (size 0x268 vs 0x270; the base-init stores and the `victims` list link are scheduled differently), `run` skeleton 57/418 (size 0x2b4 vs 0x694; only the spark spring loop is written, the P_FaceSprite arguments are guesses; the caster tint, the damage tick and the expiry/recast branch are not transcribed).
+- Layout: victims ListHead@0x18, dirs[16]@0x1C, vels[16]@0xDC, caster again at 0x19C, end frame 0x1A0, seconds 0x1A4, rank 0x1A8, skill 0x1AC; the Spell base gets skill 0.
