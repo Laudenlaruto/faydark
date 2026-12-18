@@ -26,6 +26,11 @@ Newest first. One entry per working session / scheduled run.
   first-hit branch and particle arithmetic still to write). The static-init functions stay deferred.
 - main/SkillDarkness is marked partial.
 
+## 2026-12-18 (unattended run, 06:40-08:00 UTC): SkillConvertEnemy
+- Drafts (NONMATCHING, src/main/spellconvertenemyctor.cpp): SpellConvertEnemy ctor 85/123 (63 identical; Spell base store
+  scheduling differs), SpellConvertEnemy::run 110/298. initRamps was already NONMATCHING.
+- main/SkillConvertEnemy is marked partial.
+
 ## 2026-12-18 (unattended run, 03:30-04:50 UTC): Line, Cthulu, JumpGate, FireBomblet, Catapult
 - Matched: FireBombletJr::msg_draw (ambient is D_004860D8), FireBombletJr::bounce (f59 is a signed char, `%` needs an
   (unsigned) cast, explicit x/y/z temporaries give retail's load/multiply/store order).
