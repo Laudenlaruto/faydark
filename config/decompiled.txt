@@ -4916,6 +4916,7 @@ __tf3Cat                                     src/main/cat.cpp
 __tf8Catapult                                src/main/catapult.cpp
 __tf13DiseaseCorpse                          src/main/diseasecorpse.cpp
 _$_9FireFlare                                src/main/fireflare.cpp
+__9FireFlareG6Point3iP8CreatureP5Skills      src/main/fireflare.cpp
 __tf9FireFlare                               src/main/fireflare.cpp
 _$_14FireStormFlare                          src/main/firestormflare.cpp
 __tf14FireStormFlare                         src/main/firestormflare.cpp
