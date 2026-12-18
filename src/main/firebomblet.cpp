@@ -168,6 +168,51 @@ void FireBombletJr::msg_draw()
     lightResetOptionalParams();
 }
 
+#ifdef NONMATCHING
+// NONMATCHING: first sketch from the m2c output, NOT compiled or compared: randomOffset() (the rejection loop for a random
+// point in the unit sphere, scaled by 5) and FireBombletJr_vt are placeholders, and the constructor is not declared in
+// gameobject.h. Spawned by a FireBomblet at a random point within 5 of it, flung roughly
+// along the parent's horizontal direction (rotated by a random heading) at a random fraction of the parent's speed.
+FireBombletJr::FireBombletJr(FireBomblet *parent) : GameObject(parent->pos + randomOffset(), bombResMap, 0)
+{
+    c28 = 6;
+    Point3 dir;
+    dir.x = parent->f4C.x;
+    dir.y = parent->f4C.y;
+    dir.z = 0.0f;
+    Point3 up;
+    up.x = 0.0f;
+    up.y = -1.0f;
+    up.z = 0.0f;
+    vt = FireBombletJr_vt;
+    radius = 6.0f;
+    flags = 0x4001;
+    float len = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    heading = parent->heading + (unsigned)syncRand() % 32000 - 0x4000;
+    Matrix33 m;
+    matIdent(&m);
+    matRot(&m, 2, heading);
+    matTransform(&f4C, &m, &up);
+    float s = len * 0.5f + syncRand() * 0.0000152587890625f * 0.5f;
+    f4C.x *= s;
+    f4C.z *= s;
+    f4C.y *= s;
+    if (f4C.x * parent->f4C.x + f4C.y * parent->f4C.y + f4C.z * parent->f4C.z < 0.0f) {
+        f4C.x = -f4C.x;
+        f4C.y = -f4C.y;
+    }
+    f58 = 0;
+    f5A = 0;
+    f4C.z = parent->f4C.z * (syncRand() * 0.0000152587890625f * 0.5f + 0.5f);
+    syncRand();
+    f60 = parent->fA4;
+    f5C = (short)f60;
+    f59 = parent->f9D;
+    f68 = 1 << (syncRand() & 3);
+    objectAddToRunList(this);
+}
+#endif
+
 extern char cutMode;
 void *blockAlloc(int size);
 
