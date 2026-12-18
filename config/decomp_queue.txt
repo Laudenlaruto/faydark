@@ -136,7 +136,7 @@ partial main/SkillPoisonArrow                      12    3896
 partial main/SkillMultiFire                        12    4384
 partial main/ExplodeArrowProjectile                12    3264
 done   main/SkillArchery                          5     400
-todo  main/SkillFireFlares                       16    7472
+wip   main/SkillFireFlares                      16    7472
 partial main/SkillRiposte                          9    1856
 partial main/SkillBash                            13    3640
 todo  main/SkillBlessed                          14    4344
