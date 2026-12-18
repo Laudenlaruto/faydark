@@ -31,6 +31,11 @@ Newest first. One entry per working session / scheduled run.
   scheduling differs), SpellConvertEnemy::run 110/298. initRamps was already NONMATCHING.
 - main/SkillConvertEnemy is marked partial.
 
+## 2026-12-18 (unattended run, 06:40-08:00 UTC): SkillConvertUndead
+- Drafts (NONMATCHING, src/main/spellconvertundeadctor.cpp): SpellConvertUndead ctor 90/129, SpellConvertUndead::run
+  skeleton 51/269 (roll branch not written). initRamps was already NONMATCHING.
+- main/SkillConvertUndead is marked partial.
+
 ## 2026-12-18 (unattended run, 03:30-04:50 UTC): Line, Cthulu, JumpGate, FireBomblet, Catapult
 - Matched: FireBombletJr::msg_draw (ambient is D_004860D8), FireBombletJr::bounce (f59 is a signed char, `%` needs an
   (unsigned) cast, explicit x/y/z temporaries give retail's load/multiply/store order).
