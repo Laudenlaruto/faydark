@@ -3361,4 +3361,4 @@ Newest first. One entry per working session / scheduled run.
 - SkillMultiFire::cast draft in src/main/skillmultifire.cpp (NONMATCHING, 53/350; stand-in class because skill.h clashes with creature.h, MissileWeapon args partly guessed). Unit fully attempted: partial.
 
 ## main/ExplodeArrowProjectile (wip)
-- SkillExplodeArrow::getRankDescription matched. Drafts in src/main/explodearrowcollision.cpp (NONMATCHING, raw offsets): msg_collision 39/139, terminate 108/143 (makeExplosion size guessed). msg_run not yet attempted.
+- SkillExplodeArrow::getRankDescription matched. Drafts in src/main/explodearrowcollision.cpp (NONMATCHING, raw offsets): msg_collision 39/139, terminate 108/143 (makeExplosion size guessed). msg_run 57/183.

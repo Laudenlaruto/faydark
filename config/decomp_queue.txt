@@ -134,7 +134,7 @@ partial main/SpellDiseaseEffect                     2    2312
 partial main/FireArrowProjectile                   10    2840
 partial main/SkillPoisonArrow                      12    3896
 partial main/SkillMultiFire                        12    4384
-wip   main/ExplodeArrowProjectile                12    3264
+partial main/ExplodeArrowProjectile                12    3264
 done   main/SkillArchery                          5     400
 todo  main/SkillFireFlares                       16    7472
 todo  main/SkillRiposte                           9    1856

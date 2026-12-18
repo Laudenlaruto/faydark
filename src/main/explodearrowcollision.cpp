@@ -25,6 +25,7 @@ public:
     char pad6C[0x70 - 0x6C];
     ExplodeArrowSkillVt *skill; // 0x70
     void msg_collision(GameObject *other);
+    void msg_run();
     void terminate(int hit);
 };
 
@@ -87,6 +88,46 @@ void ExplodeArrowProjectile::terminate(int hit)
         }
         objectAddToDeleteList(this);
         *(int *)((char *)this + 0x60) = 1;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
+extern ParticleDef trailSpark asm("trail_008D7090");
+
+// NONMATCHING draft (aligned 57/183): flies one step along its velocity, ends on
+// a hit or after 600 frames, otherwise sprays 6 sparks from a random point inside the unit sphere scaled by 3, offset
+// by a random fraction of the arrow's velocity.
+void ExplodeArrowProjectile::msg_run()
+{
+    if (*(int *)((char *)this + 0x60))
+        return;
+    int *age = (int *)((char *)this + 0x6C);
+    (*age)++;
+    Point3 *v = (Point3 *)((char *)this + 0x54);
+    int hit = move(*v) & 1;
+    if (hit) {
+        terminate(1);
+        return;
+    }
+    if (*age >= 0x259) {
+        terminate(0);
+        return;
+    }
+    for (int i = 0; i < 6; i++) {
+        Point3 d;
+        do {
+            d.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            d.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            d.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+        } while (d.x * d.x + d.y * d.y + d.z * d.z > 1.0f);
+        Point3 sv(d.x * 3.0f, d.y * 3.0f, d.z * 3.0f);
+        float k = 0.016666666f;
+        Point3 step(v->x * k, v->y * k, v->z * k);
+        float f = (float)(int)eRand() * 0.0000152587890625f;
+        Point3 at(pos.x + step.x * f, pos.y + step.y * f, pos.z + step.z * f);
+        P_AddParticle(&trailSpark, &at, &sv, 0.0f);
     }
 }
 #endif
