@@ -112,16 +112,16 @@ extern "C" {
 
 struct LgRepeat {
     char p0[0x60];
-    volatile int enable;
+    int enable;
     char p1[0x70 - 0x64];
-    volatile unsigned long long period;
-    volatile unsigned int delay;
+    unsigned long long period;
+    unsigned int delay;
 };
 
 int lgKbdSetRepeatRate(unsigned int a, unsigned int b)
 {
     if (a == 0 || b == 0) {
-        ((int *)GLibData)[24] = 0;
+        ((LgRepeat *)GLibData)->enable = 0;
         return 0;
     }
     if (b < 0x14)
@@ -134,8 +134,8 @@ int lgKbdSetRepeatRate(unsigned int a, unsigned int b)
         a = 0xBB8;
     LgRepeat *g = (LgRepeat *)GLibData;
     g->delay = a;
-    g->enable = 1;
     g->period = b;
+    g->enable = 1;
     return 0;
 }
 

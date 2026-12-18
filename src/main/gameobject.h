@@ -1027,9 +1027,6 @@ public:
 #endif
     ~FireBomblet();
     GameObject *clone();
-#ifdef NONMATCHING
-    void msg_draw();
-#endif
 };
 
 class StaticFire : public GameObject {

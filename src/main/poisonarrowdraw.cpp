@@ -4,7 +4,6 @@
 #include "vec.h"
 
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
-void *callMemset(void *, int, unsigned int) __asm__("memset");
 void lightSetAmbientOffset(short *p);
 void lightResetOptionalParams(void);
 
@@ -30,14 +29,8 @@ void PoisonArrowProjectile::msg_draw()
     off.y = isin(heading) * 8.0f;
     off.z = 0.0f;
     matMakeTransYaw(&mat, Point3(p->x + off.x, p->y + off.y, p->z), heading - 0x4000);
-    struct {
-        int a;
-        short b;
-        short c;
-    } attr;
-    callMemset(&attr, 0, 8);
-    attr.b = 0x80;
-    lightSetAmbientOffset((short *)&attr);
+    short ambient[4] = {0, 0, 0x80, 0};
+    lightSetAmbientOffset(ambient);
     modelDraw((_modelHeader *)a, (_texture *)b, 1, *p, &mat, 0, -1, 0, 0);
     lightResetOptionalParams();
 }

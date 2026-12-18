@@ -112,9 +112,6 @@ extern int ambientOnly;
 extern int disableVolumetricLighting;
 extern int interfaceMode;
 extern float globalCharLightScale;
-extern const float D_0047FCB8;
-extern const float D_0047FCBC;
-extern const float D_0047FCC0;
 extern float charScaleR;
 extern float charScaleG;
 extern float charScaleB;
@@ -162,7 +159,6 @@ void lightSetupAmbientAndDirOnly(Packet *pkt, Point3 pos, float scale);
 void lightSetupAmbientWorld(Packet *pkt, int level);
 void lightSetupAmbientOnly(Packet *pkt);
 int lightSetupForWorld(Packet *pkt, PolysetHeader *hdr);
-extern const float D_0047FCC4;
 void lightSetupNonDirectionalDirectional(Packet *pkt);
 
 #endif

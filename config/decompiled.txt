@@ -4101,7 +4101,7 @@ shopDrawTaskBar__FP12screenStruct                src/main/shopdaemon.cpp
 DLG_Clear__Fv                                 src/main/playsoundfordlg.cpp
 hudRunNoControllers__Fi                       src/main/hudmsgcallback.cpp
 hudMsgCallback__FPUci                         src/main/isolated.cpp
-hudAssignSpellBookSpell__Fiiil                src/main/hudmsgcallback.cpp
+hudAssignSpellBookSpell__Fiiil                src/main/hudassignspell.cpp
 stopCredits__Fv                               src/main/runfrontend.cpp
 frontEndCleanUp__Fi                           src/main/runfrontend.cpp
 startNetLaunch__Fv                            src/main/runfrontend.cpp
@@ -5095,3 +5095,4 @@ getRankDescription__15SkillHolyStrikePUsi src/main/skillholystrikedesc.cpp
 __18SpellHammerOfWrathiP8CreatureP5SkillP10GameObject src/main/spellhammerofwrathctor.cpp
 _$_13HammerOfWrath src/main/hammerofwrathdtor.cpp
 _$_15SpellConeOfFire src/main/spellconeoffiredtor.cpp
+msg_draw__11FireBomblet                          src/main/firebombletdraw.cpp

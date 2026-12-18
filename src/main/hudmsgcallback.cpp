@@ -589,52 +589,6 @@ void hudShowMsg(unsigned short *title, unsigned short *body, unsigned short *foo
 void givePlayerFeat(long long feat, int p, int slot);
 int playerGetSkillRank(int p, int skill);
 
-// Puts `spell` into slot `slot` of the spell book of player `p`: a skill (`kind` 1) or a feat. The spell already sitting in
-// another slot of the first eight moves to the slot being left (given again as skill or feat). The slot's skill is read as
-// `unsigned short` (retail's lhu + sll/sra test), and `old` is declared before `other`: that order gives retail's allocation
-// (rasolve had said it was allocation only).
-void hudAssignSpellBookSpell(int p, int slot, int kind, long spell)
-{
-    PlayerGold::SkillSlot *dst = &player[p].skillSlots[slot];
-    int found = -1;
-    for (int i = 0; i < 8; i++) {
-        if (kind == 1) {
-            if (player[p].skillSlots[i].skill == spell)
-                found = i;
-        } else {
-            if (player[p].skillSlots[i].feat == spell)
-                found = i;
-        }
-    }
-    if (found != -1) {
-        unsigned short old = dst->skill;
-        PlayerGold::SkillSlot *other = &player[p].skillSlots[found];
-        other->feat = -1;
-        other->skill = old;
-        if ((short)old != -1) {
-            if (strstr(dst->name, "newstyle")) {
-                strcpy(other->name, "newstyle");
-                other->kind = skills[dst->skill]->f08;
-                other->active = playerGetSkillRank(p, dst->skill);
-            } else
-                givePlayerFeat(0x20000, p, found);
-        }
-    }
-    if (kind == 1) {
-        strcpy(dst->name, "newstyle");
-        for (int i = 0; i < 8; i++) {
-            if (player[p].timers()[i].id == spell)
-                player[p].timers()[i].id = 0;
-        }
-        dst->skill = spell;
-        dst->kind = skills[(int)spell]->f08;
-        dst->active = playerGetSkillRank(p, spell);
-    } else
-        givePlayerFeat(spell, p, slot);
-    if (netPlayerIsLocal(p))
-        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484B38, (char *)D_0046A948), 0, 1.0f);
-}
-
 #include "gameobject.h"
 extern const char D_0046A590[];         // "MSG RECV:  Set player %d to busy=%d, countdown=%d\n"
 extern const char D_0046A5C8[];         // "netMessagePlayerExit"
