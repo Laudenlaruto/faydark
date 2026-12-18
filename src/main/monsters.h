@@ -363,6 +363,11 @@ public:
 
 class Cthulu : public Creature {
 public:
+    int f3C0;                   // 0x3C0
+    int f3C4;                   // 0x3C4
+    int f3C8;                   // 0x3C8
+    int f3CC;                   // 0x3CC
+    Cthulu(Point3 pos, short heading, char **tags);
     void msg_draw();
     void msg_moveCollision(GameObject **);
 };
