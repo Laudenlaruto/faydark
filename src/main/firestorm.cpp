@@ -81,7 +81,6 @@ public:
     virtual void vfn10();
     virtual void vfn11();
     virtual void vfn12();
-    virtual void vfn13();
     virtual int getValue(int index, int rank, GameObject *owner);   // vtable slot 0x70
 };
 
