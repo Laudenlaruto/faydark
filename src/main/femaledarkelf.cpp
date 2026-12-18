@@ -195,3 +195,140 @@ FemaleDarkElf::FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     finishConstruction();
 }
 #endif
+
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode);
+void animGlobalSync(AnimationState *a);
+void objectAddToRunList(GameObject *o);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+void *blockAlloc(int size);
+
+#ifdef NONMATCHING
+// NONMATCHING: 455/458 aligned, same size 0x728: in state 15 the scheduler stores the glow shorts in another order than
+// retail (retail: r, a, g2, b2, pad, newState, g, b, r2; the source order does not change ours).
+// The elf's states: 0 idle, 1 wander, 3 walk (the necromancer, f3C0 1, has its own), 5, 9, 7 and 14 transitions, 6 and 13
+// attacks (a random one of 4 or 2), 8 hurt (an animation chosen by the kind of damage, waiting for the current move), 10
+// dying (drops treasure and the weapons it holds), 15 the soul it becomes (its weapons chosen again). Other states are taken
+// as they are.
+void FemaleDarkElf::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 15:
+        flags &= ~9;
+        if (!f3C0) {
+            f3C4 = (eRand() & 2) + 0x1D;
+            f450 = eRand() % 3 * 2 + 0x21;
+        }
+        flags64 |= 0x100000000LL;
+        initType(0);
+        objectAddToRunList(this);
+        glow.r = 0;
+        glow.a = 0x32;
+        glow.g2 = 0x80;
+        glow.b2 = 0xFF;
+        glow.pad = 0x96;
+        newState = 0;
+        glow.g = 0x80;
+        glow.b = 0xFF;
+        glow.r2 = 0;
+        break;
+    case 0:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + 0xB4);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 7:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        f100 = (GameObject *)(stunStart + 0x78);
+        break;
+    case 3:
+        resetRouting();
+        if (f3C0 == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[27].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
+        break;
+    case 14:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + 0x78);
+        flags64 |= 0x200;
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[18 + (eRand() & 3)].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 60);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[13 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
+        f100 = (GameObject *)(eRand() % 60 + 120);
+        break;
+    case 8:
+        if (state == 9) {
+            newState = state;
+        } else if (hurtFlags & 0x380000) {
+            int k = (eRand() & 3) * 2 + 4;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[k].anim, 0.1f, 0x14);
+            animAddToEnd(&animation, (AnimationHeader *)resources[k + 1].anim, 0x24);
+            animAddToEnd(&animation, (AnimationHeader *)resources[26].anim, 2);
+        } else if (flags64 & 0x200) {
+            animAddOneShot(&animation, (AnimationHeader *)resources[23].anim, 0.1f, 0.1f, 0x10);
+        } else if (f3C0 == 1) {
+            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0.1f, 0x10);
+        } else {
+            animAddOneShot(&animation, (AnimationHeader *)resources[25].anim, 0.1f, 0.1f, 0x10);
+        }
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.1f, 3);
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[4 + (eRand() & 3) * 2].anim, 0.1f, 6);
+        if (!(flags64 & 0x100000000LL))
+            dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        if (!(flags & 2)) {
+            if (f3C4) {
+                Point3 held = pos;
+                Point3 dir;
+                modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, (short)(heading - 0x4000), &animation, 0, &held,
+                                          &dir, 1.0f);
+                PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+                if (prop)
+                    new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[f3C4].id, (char *)resources[f3C4 + 1].id, 1,
+                                      0x4101, 0, speedScale);
+                f3C4 = 0;
+            }
+            if (f450) {
+                Point3 held = pos;
+                Point3 dir;
+                modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, (short)(heading - 0x4000), &animation, 1, &held,
+                                          &dir, 1.0f);
+                PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+                if (prop)
+                    new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[f450].id, (char *)resources[f450 + 1].id, 1,
+                                      0x4101, 0, speedScale);
+                f450 = 0;
+            }
+        }
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
