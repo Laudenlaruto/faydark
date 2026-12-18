@@ -242,3 +242,44 @@ void SpellCyclone::runEffect(Point3 at)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// NONMATCHING skeleton of run (not yet compared; the Player member calls are stand-in free functions, the movement block
+// that steers the caster from the pad is left out, see the m2c draft): advances the caster's animation, burns the
+// lifetime, ends the spell when the caster's 0x30 state flags clear, and every other 1/60th tick damages creatures within
+// 23 units of the cyclone.
+int playerAdvanceAnimation(Creature *c, float dt);
+void playerAttackEnemy(Creature *c, Creature *target, int a, int b, float dmg);
+int netPlayerIsLocal(int player);
+extern signed char netForceLocalUpdate;
+void SpellCyclone::run(Point3 p, short heading)
+{
+    int flags = playerAdvanceAnimation(caster, 1.0f);
+    if (flags & 1) {
+        f68 -= 0.01666666567f;
+        float len = f78->f04 * 0.01666666567f;
+        f78->f14 += 0.01666666567f;
+        if (len < f78->f14)
+            f78->f14 -= len;
+    }
+    if (flags & 4)
+        f60 = 1;
+    if (!f5C || !f60) {
+        runEffect(p);
+        if (frameNm % 3 == 0) {
+            float dmg = skill->getRankValue(0, rank) * 0.01666666567f;
+            for (ListNode *n = victims.first; n; n = n->next) {
+                Creature *v = (Creature *)n->object;
+                if (v && !(v->flags & 0x01000008)) {
+                    float dx = v->pos.x - f6C.x;
+                    float dy = v->pos.y - f6C.y;
+                    if (dx * dx + dy * dy < 23.0f * 23.0f)
+                        playerAttackEnemy(caster, v, 0, 2, dmg);
+                }
+            }
+        }
+    }
+    if (netPlayerIsLocal(caster->player))
+        netForceLocalUpdate = 0x78;
+}
+#endif

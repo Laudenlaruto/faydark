@@ -127,7 +127,7 @@ partial main/DiseaseCorpse                          6    3368
 partial main/SkillDarkness                       11    3336
 partial main/SkillConvertEnemy                    9    2464
 partial main/SkillConvertUndead                  10    2648
-wip   main/SkillCyclone                         12    4776
+partial main/SkillCyclone                        12    4776
 todo  main/SkillHarmTouch                        10    2104
 todo  main/SkillFireStorm                        16    8272
 todo  main/SpellDiseaseEffect                     2    2312
