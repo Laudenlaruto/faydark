@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): Catapult
+- Drafts (NONMATCHING): Catapult::msg_run 148/155, Catapult::msg_hurt 108/162, Catapult ctor 226/236 aligned (same size),
+  msg_draw 57/148. ~Catapult matches under match.py but needs the animation state as a base class, which trips the build.
+- main/Catapult is marked partial.
+
 ## 2026-12-18 (unattended run, 06:40-08:00 UTC): SkillCharge
 - Matched: SkillCharge::getRankDescription.
 - Drafts (NONMATCHING): SpellCharge::run 162/438, SpellCharge::hitSomething 170/441 (sparks branch exact; the target
