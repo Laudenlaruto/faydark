@@ -3897,7 +3897,7 @@ __tf10StaticFire                                 src/main/gameobject.cpp
 __tf10UnholyAura                                 src/main/gameobject.cpp
 __tf10WaterSpout                                 src/main/gameobject.cpp
 __tf10WeaponRack                                 src/main/gameobject.cpp
-__tf11FireBomblet                                src/main/gameobject.cpp
+__tf11FireBomblet                                src/main/firebomblet.cpp
 __tf11LightEffect                                src/main/gameobject.cpp
 __tf11MissileTrap                                src/main/gameobject.cpp
 __tf11PushTrigger                                src/main/gameobject.cpp
@@ -5058,3 +5058,4 @@ msg_run__14FireTrailMaker   src/main/firetrailmakerctor.cpp
 __14SpellHarmTouchiP8CreatureP5Skill   src/main/spellharmtouchctor.cpp
 _$_8JumpGate                           src/main/jumpgate.cpp
 __4SoulG6Point3sPPcP6Minion                   src/main/soul.cpp
+_$_11FireBomblet                      src/main/firebomblet.cpp

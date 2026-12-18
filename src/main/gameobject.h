@@ -1002,6 +1002,7 @@ public:
     unsigned short fAA;
     int fAC;
     long long fB0;
+    ~FireBomblet();
     GameObject *clone();
 };
 
