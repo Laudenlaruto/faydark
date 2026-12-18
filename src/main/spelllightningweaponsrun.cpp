@@ -30,7 +30,7 @@ class SpellLightningWeapons : public Spell {
 public:
     int f18;                    // 0x18: the frame the spell ends on
     int f1C;                    // 0x1C: radius the players are shocked in (0: only the caster)
-    int f20;                    // 0x20: the frame the caster stops shocking on
+    float f20;                  // 0x20: the frame the caster stops shocking on
     void run(Point3 p, short heading);
     Skill *getSkill() { return *(Skill **)((char *)this + 8); }
     int getRank() { return *(char *)this; }
@@ -60,7 +60,7 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 61/265 aligned, size 0x424 vs 0x418 (retail's frame is 0x80 bigger: it keeps Point3 copies of
+// NONMATCHING: first draft, 59/267 aligned, size 0x42c vs 0x418 (retail's frame is 0x80 bigger: it keeps Point3 copies of
 // the box on the stack). While it lasts the caster is wrapped in lightning, and every second the players around get a
 // lightning attribute on their weapons.
 void SpellLightningWeapons::run(Point3 p, short heading)
