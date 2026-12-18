@@ -22,6 +22,7 @@ public:
     ListHead fA8;               // the caster
     Skill *fAC;
     DarknessProjectile(Point3 at, Point3 dir, Skill *skill, int rank, GameObject *caster);
+    void msg_run();
 };
 
 #ifdef NONMATCHING
@@ -67,5 +68,53 @@ DarknessProjectile::DarknessProjectile(Point3 at, Point3 dir, Skill *skill, int 
     l->colG = 1 - amb[1];
     l->colB = 1 - amb[2];
     objectAddToRunList(this);
+}
+#endif
+
+#ifdef NONMATCHING
+// NONMATCHING skeleton of msg_run (33/456 aligned, size 0x224 vs 0x720: the drain, the first-hit branch with its
+// attack call and the particle arithmetic are not written yet; see the m2c draft): the bolt flies until it falls to the
+// floor or touches an enemy of its caster, then sits on it and drains everything in a 24-unit box every 30 frames;
+// eight dark particles per frame, and it deletes itself when its 0x6C-frame life runs out.
+extern ParticleDef darkParticle;
+void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+void objectAddToDeleteList(GameObject *o);
+void lightUpdatePosition(Light *l);
+void lightDeactivate(Light *l);
+int isBoss(GameObject *o);
+
+void DarknessProjectile::msg_run()
+{
+    if (fA0 == 1) {
+        if (frameNm % 30 == 0 && fA8.first) {
+            GameObject *list[128];
+            objectFindInBox(Point3(pos.x - 24.0f, pos.y - 24.0f, pos.z - 24.0f),
+                            Point3(pos.x + 24.0f, pos.y + 24.0f, pos.z + 24.0f), list, 128);
+            for (GameObject **o = list; *o; o++) {
+                Creature *c = (Creature *)fA8.first->object;
+                if (c->isEnemy(*o)) {
+                    // drains the victim by a rank-scaled amount, halved for bosses
+                }
+            }
+        }
+    } else {
+        if (f9C) {
+            pos += f4C;
+            if (pos.z < worldFindHeight(world, pos, 24.0f))
+                f9C = 0;
+        }
+    }
+    f88 = pos;
+    lightUpdatePosition(&light);
+    Point3 v;
+    Point3 at;
+    for (int i = 0; i < 8; i++) {
+        P_AddParticle(&darkParticle, &at, &v, 0.0f);
+    }
+    if (--f94 == -1) {
+        objectAddToDeleteList(this);
+        lightDeactivate(&light);
+    }
 }
 #endif

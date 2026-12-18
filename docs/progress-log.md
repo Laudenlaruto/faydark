@@ -21,6 +21,11 @@ Newest first. One entry per working session / scheduled run.
   (damage tick still a stub), initRamps already known.
 - main/SkillDiseaseShield is marked partial.
 
+## 2026-12-18 (unattended run, 06:40-08:00 UTC): SkillDarkness
+- Drafts (NONMATCHING, src/main/darknessprojectile.cpp): DarknessProjectile ctor 48/136, msg_run skeleton 33/456 (drain,
+  first-hit branch and particle arithmetic still to write). The static-init functions stay deferred.
+- main/SkillDarkness is marked partial.
+
 ## 2026-12-18 (unattended run, 03:30-04:50 UTC): Line, Cthulu, JumpGate, FireBomblet, Catapult
 - Matched: FireBombletJr::msg_draw (ambient is D_004860D8), FireBombletJr::bounce (f59 is a signed char, `%` needs an
   (unsigned) cast, explicit x/y/z temporaries give retail's load/multiply/store order).
