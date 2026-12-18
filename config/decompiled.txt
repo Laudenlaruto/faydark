@@ -5071,3 +5071,4 @@ run__15SpellHolyShieldG6Point3s               src/main/spellholyshieldrun.cpp
 msg_draw__13FireBombletJr                     src/main/firebomblet.cpp
 bounce__13FireBombletJr                       src/main/firebomblet.cpp
 __12SkillCyclone                              src/main/skilllevels.cpp
+_$_9FireStorm  src/main/firestorm.cpp
