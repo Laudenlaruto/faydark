@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillAncestralCall
+- Matched SkillAncestralCall::SkillAncestralCall (30.658%, 5079 functions; skill.h gained a Skill(int, char) overload).
+- Drafts (NONMATCHING, own files with local Creature/Skill/Spell classes): ctor 144/208 aligned (0x338 vs 0x34c),
+  posInAura 40/82 (retail keeps dx in $f20 across getRankValue), runEffect 27/37 (halfword glow stores reordered).
+  run (2156 bytes) stays deferred. main/SkillAncestralCall is partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillBlessed
 - Matched SpellBlessed::~SpellBlessed (src/main/spellblesseddtor.cpp; the Spell base dtor is empty because ListHead
   destroys itself). Draft: SpellBlessed ctor 93/221 aligned, size 0x37c vs 0x358 (retail spills this+8/this+0x10 across
