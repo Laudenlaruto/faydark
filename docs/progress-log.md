@@ -3344,3 +3344,6 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-18: main/SpellDiseaseEffect (partial)
 - No exact matches. Drafts in src/main/spelldiseaseeffectctor.cpp: constructor 116/156 aligned (size 0x268 vs 0x270; the base-init stores and the `victims` list link are scheduled differently), `run` skeleton 57/418 (size 0x2b4 vs 0x694; only the spark spring loop is written, the P_FaceSprite arguments are guesses; the caster tint, the damage tick and the expiry/recast branch are not transcribed).
 - Layout: victims ListHead@0x18, dirs[16]@0x1C, vels[16]@0xDC, caster again at 0x19C, end frame 0x1A0, seconds 0x1A4, rank 0x1A8, skill 0x1AC; the Spell base gets skill 0.
+
+## main/FireArrowProjectile (wip)
+- Ctor draft in src/main/firearrowctor.cpp (NONMATCHING, 68/121 aligned, retail is 8 instructions longer); msg_collision (1056 bytes) not yet attempted.
