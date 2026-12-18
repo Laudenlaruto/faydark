@@ -3347,3 +3347,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/FireArrowProjectile (wip)
 - Ctor draft in src/main/firearrowctor.cpp (NONMATCHING, 68/121 aligned, retail is 8 instructions longer); msg_collision (1056 bytes) not yet attempted.
+
+## main/FireArrowProjectile (partial)
+- msg_collision draft in src/main/firearrowprojectile.cpp (NONMATCHING, 79/261 aligned; raw offsets for owner 0x4C, skill 0xAC, level 0x6C; descriptor attribute fill is a helper, retail unrolls it). Ctor draft 68/121. Candidates list rows are all volatile-based, skipped.
