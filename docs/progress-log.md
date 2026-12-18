@@ -3328,3 +3328,7 @@ Newest first. One entry per working session / scheduled run.
 - Layout: FireBombletJr velocity is `f4C`, with `f4C.z` at 0x54; box search is `Point3 lo, hi; GameObject *list[64]` (lo/hi must be locals, not call temporaries, to get retail's 0x1E0 frame); `f58` is read signed and `c28` unsigned in retail (casts).
 - Header fragility: a plain `class FireBomblet;` forward declaration in gameobject.h changed Player::msg_hurt; it sits inside the `#ifdef NONMATCHING` block with the constructor declaration.
 - Upstream candidates: no "exact as is" rows; rank 1-3 need `volatile` (rejected), `operator new[](unsigned, void *)` already matches in user_type_info_2.cpp (configure.py cannot split it).
+
+## 2026-12-18: main/SkillCyclone (wip)
+- Matched: `SkillCyclone::SkillCyclone()`. Drafts in src/main/spellcyclonector.cpp (standalone stub classes, like the other Spell ctors): `SpellCyclone::SpellCyclone` 62/171 (size 0x280 vs 0x2ac), `SpellCyclone::runEffect` 84/338 (size 0x460 vs 0x550; the m2c `+ 0x40400000` on the icos argument looks like a leftover argument, not transcribed as such).
+- Layout: Light light@0x1C, Point3 f4C, f58 frame, f64/f66 spin angles (+0x6F5 / +0x2E7 per frame), f6C cast position, f78 the cyclone animation. `SpellCyclone::run` (1728 bytes) not attempted yet.

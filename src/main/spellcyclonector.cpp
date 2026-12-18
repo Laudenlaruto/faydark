@@ -116,6 +116,7 @@ public:
     SpellCyclone(int rank, Creature *c, Skill *skill);
     virtual ~SpellCyclone();
     virtual void run(Point3 p, short heading);
+    void runEffect(Point3 at);
 };
 
 #ifdef NONMATCHING
@@ -162,6 +163,82 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, s, c)
         for (ListNode *n = found.first; n; n = n->next)
             listOnewayLink(&victims, (ListHead *)n->object, n->object);
         listDestroy(&found);
+    }
+}
+#endif
+
+struct ParticleDef;
+extern ParticleDef swirlParticle;
+extern ParticleDef spark;
+void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
+void evalHermite3D(float t, Point3 *p0, Point3 *p1, Point3 *m0, Point3 *m1, Point3 *out);
+void lightUpdatePosition(Light *l);
+float icos(int a);
+float isin(int a);
+
+#ifdef NONMATCHING
+// NONMATCHING draft of runEffect (transcribed from the m2c draft, not yet compared): the light pulses with the frame
+// counter and sits 17 units above the caster; a Hermite curve between two orbiting points (spun by f64 and f66)
+// is walked in 0.014 steps, a swirl particle each, and every third frame a spark rises from the base.
+void SpellCyclone::runEffect(Point3 at)
+{
+    float t = 0.0f;
+    Point3 m0;
+    Point3 m1;
+    Point3 p0;
+    Point3 p1;
+    Point3 cur;
+    Point3 prev;
+    Point3 off;
+    Point3 vel;
+    m0.z = 1.0f;
+    m0.x = 0.0f;
+    m0.y = 0.0f;
+    f4C = at;
+    f4C.z += 17.0f;
+    lightUpdatePosition(&light);
+    light.radius = icos((short)frameNm) * 90.0f + 36.0f;
+    light.worldRadius = light.radius;
+    light.intensity = 1.0f / (light.radius * light.radius);
+    light.worldDirZ = light.intensity;
+    f64 += 0x6F5;
+    p0.x = icos(f64) * 3.0f + f6C.x;
+    p0.y = isin(f64) * 3.0f + f6C.y;
+    p0.z = 0.0f + f6C.z;
+    f66 += 0x2E7;
+    p1.x = icos(f66) * 31.0f + f6C.x;
+    p1.y = isin(f66) * 31.0f + f6C.y;
+    p1.z = 90.0f + f6C.z;
+    m0.x *= 168.0f;
+    m0.y *= 168.0f;
+    m0.z *= 168.0f;
+    m1.x = icos(f66) * 168.0f;
+    m1.y = isin(f66) * 168.0f;
+    m1.z = 0.0f * 168.0f;
+    prev = p0;
+    do {
+        float r = t * 28.0f + 3.0f;
+        off.x = icos((short)f64 + 0x40400000) * r;
+        off.y = isin((short)f64 + 0x40400000) * r;
+        off.z = 0.0f;
+        evalHermite3D(t, &p0, &p1, &m0, &m1, &cur);
+        cur.x += off.x;
+        cur.y += off.y;
+        cur.z += off.z;
+        vel.x = (prev.x - cur.x) * -0.5248779655f;
+        vel.y = (prev.y - cur.y) * -0.5248779655f;
+        vel.z = (prev.z - cur.z) * -0.5248779655f;
+        P_AddParticle(&swirlParticle, &cur, &vel, 0.0f);
+        t += 0.0139999995f;
+        prev = cur;
+    } while (t <= 1.0f);
+    if (rank >= 9 && frameNm % 3 == 0) {
+        cur = f6C;
+        cur.z += 66.0f;
+        vel.x = ((float)eRand() * 0.0000152587890625f - 0.5f) * 30.0f;
+        vel.y = ((float)eRand() * 0.0000152587890625f - 0.5f) * 30.0f;
+        vel.z = (float)eRand() * 0.0000152587890625f * 39.0f;
+        P_AddParticle(&spark, &cur, &vel, 0.0f);
     }
 }
 #endif
