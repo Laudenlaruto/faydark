@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 06:40-08:00 UTC): SkillCharge
+- Matched: SkillCharge::getRankDescription.
+- Drafts (NONMATCHING): SpellCharge::run 162/438, SpellCharge::hitSomething 170/441 (sparks branch exact; the target
+  branch's skill vcalls and rand-scale constants differ), SpellCharge ctor 56/158, SkillCharge::initRamps 25/28.
+- main/SkillCharge is marked partial.
+
 ## 2026-12-18 (unattended run, 03:30-04:50 UTC): Line, Cthulu, JumpGate, FireBomblet, Catapult
 - Matched: FireBombletJr::msg_draw (ambient is D_004860D8), FireBombletJr::bounce (f59 is a signed char, `%` needs an
   (unsigned) cast, explicit x/y/z temporaries give retail's load/multiply/store order).
