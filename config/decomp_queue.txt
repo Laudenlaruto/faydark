@@ -142,7 +142,7 @@ partial main/SkillBash                            13    3640
 partial main/SkillBlessed                        14    4344
 done  main/SkillMinorHealing                   8    1056
 partial main/SkillAncestralCall                   14    4648
-todo  main/SkillSummonSkeleton                   12    2928
+partial main/SkillSummonSkeleton                  12    2928
 todo  main/SkillLightningWeapons                 10    3224
 todo  main/SkillFireWeapons                      13    5776
 todo  main/SkillColdWeapons                      12    4008

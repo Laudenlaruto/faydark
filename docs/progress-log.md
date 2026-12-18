@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillSummonSkeleton
+- Matched 2 (30.689%, 5084 functions): SkillSummonSkeleton::canCast (src/main/skillsummonskeletoncancast.cpp; the nested
+  `if (a && b) { if (!c) return 1; } return 0;` form) and the SpellSummonSkeleton ctor (spellsummonskeletonctor.cpp).
+- Draft: cast 127/493 aligned (src/main/skillsummonskeletoncast.cpp; retail inlines the Spell base ctor and the two particle
+  loops are scheduled differently). main/SkillSummonSkeleton is partial. configure.py --split works again; ninja OK.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillAncestralCall
 - Matched SkillAncestralCall::SkillAncestralCall (30.658%, 5079 functions; skill.h gained a Skill(int, char) overload).
 - Drafts (NONMATCHING, own files with local Creature/Skill/Spell classes): ctor 144/208 aligned (0x338 vs 0x34c),
