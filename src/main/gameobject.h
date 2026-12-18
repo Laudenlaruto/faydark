@@ -581,6 +581,7 @@ public:
 #endif
 };
 
+class Skill;
 class GroundPoundEffect : public GameObject {
 public:
     unsigned char f4C;
@@ -593,6 +594,9 @@ public:
     Light light;           // 0x5C
     ListHead f98;
     GameObject *clone();
+#ifdef NONMATCHING
+    GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster);
+#endif
 };
 
 class DoorSwing : public WorldPart {
