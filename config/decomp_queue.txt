@@ -108,7 +108,7 @@ partial main/deprerotate                            6    2600
 partial main/Camera                             41   16520
 partial main/cvProcess                            1    1104
 partial main/Vehicle                            65   33192
-wip   main/Line                                  19    6200
+partial main/Line                                19    6200
 partial main/playerSelectionStart               37   28112
 wip   main/Cthulu                             5    5792
 wip   main/JumpGate                          22   10224

@@ -192,10 +192,10 @@ struct LinePoint {
     Point3 pos;
     Point3 dir;                         // 0x0C: the plane the point is crossed on
     Point3 normal;                      // 0x18: faces the side the line is walked on
-    char pad24[0x30 - 0x24];
+    Point3 bisect;                      // 0x24: normal shared with the previous segment
     float seg;                         // 0x30: length of the segment starting here
     float cum;                          // 0x34: length of the line before this point
-    char pad38[4];
+    float bend;                         // 0x38: 1 - cos of the angle to the previous segment
     int index;                          // 0x3C: the position of the point in the line
 };
 inline LinePoint *Line::pt(int i) { return (LinePoint *)(points + i * 64); }
@@ -426,3 +426,89 @@ Line::~Line()
 {
     memFree(points);
 }
+
+#ifdef NONMATCHING
+// NONMATCHING: 71/271 aligned, 0x418 vs 0x464: logic is right (segment dir/length, normal = dir x up, bisector with the
+// previous normal, wrap for closed lines); retail keeps `this` in a2, reloads the point table after each step and
+// schedules the float loads differently.
+// Works out the segment vectors, lengths and normals of the points.
+void Line::initializeMe()
+{
+    Point3 up;
+    up.x = 0.0f;
+    up.y = 0.0f;
+    up.z = 1.0f;
+    length = 0.0f;
+    for (int i = 0; i < count;) {
+        int next = (i == count - 1) ? 0 : i + 1;
+        LinePoint *p = pt(i);
+        LinePoint *n = pt(next);
+        p->dir.x = n->pos.x - p->pos.x;
+        p->dir.y = n->pos.y - p->pos.y;
+        p->dir.z = n->pos.z - p->pos.z;
+        if (closed != 0 || next != 0) {
+            p = pt(i);
+            float len = sqrtf(p->dir.x * p->dir.x + p->dir.y * p->dir.y + p->dir.z * p->dir.z);
+            float inv = 1.0f / len;
+            p->dir.x *= inv;
+            p->dir.y *= inv;
+            p->dir.z *= inv;
+            p->seg = len;
+            p->cum = length;
+            length += len;
+        } else {
+            p->seg = 0;
+            p->cum = length;
+        }
+        p = pt(i);
+        Point3 cross;
+        cross.x = p->dir.y * up.z - p->dir.z * up.y;
+        cross.y = p->dir.z * up.x - p->dir.x * up.z;
+        cross.z = p->dir.x * up.y - p->dir.y * up.x;
+        p->normal = cross;
+        p = pt(i);
+        float s = 1.0f / sqrtf(p->normal.x * p->normal.x + p->normal.y * p->normal.y + p->normal.z * p->normal.z);
+        p->normal.x *= s;
+        p->normal.y *= s;
+        p->normal.z *= s;
+        if (i == 0 && closed == 0)
+            p->bisect = p->normal;
+        if (i == count - 1 && closed == 0) {
+            p = pt(i);
+            p->bisect = (p - 1)->normal;
+        } else if (i != 0) {
+            p = pt(i);
+            LinePoint *prev = p - 1;
+            float dot = p->normal.x * prev->normal.x + p->normal.y * prev->normal.y + p->normal.z * prev->normal.z;
+            p->bend = 1.0f - (dot > 0.0f ? dot : 0.0f);
+            Point3 sum;
+            sum.x = p->normal.x + prev->normal.x;
+            sum.y = p->normal.y + prev->normal.y;
+            sum.z = p->normal.z + prev->normal.z;
+            p->bisect = sum;
+            p = pt(i);
+            float r = 1.0f / sqrtf(p->bisect.x * p->bisect.x + p->bisect.y * p->bisect.y + p->bisect.z * p->bisect.z);
+            p->bisect.x *= r;
+            p->bisect.y *= r;
+            p->bisect.z *= r;
+        }
+        i++;
+    }
+    if (closed != 0) {
+        LinePoint *p = pt(0);
+        LinePoint *prev = pt(count) - 1;
+        float dot = prev->normal.x * p->normal.x + prev->normal.y * p->normal.y + prev->normal.z * p->normal.z;
+        p->bend = 1.0f - (dot > 0.0f ? dot : 0.0f);
+        Point3 sum;
+        sum.x = prev->normal.x + p->normal.x;
+        sum.y = prev->normal.y + p->normal.y;
+        sum.z = prev->normal.z + p->normal.z;
+        p->bisect = sum;
+        Point3 *b = &pt(0)->bisect;
+        float r = 1.0f / sqrtf(b->x * b->x + b->y * b->y + b->z * b->z);
+        b->x *= r;
+        b->y *= r;
+        b->z *= r;
+    }
+}
+#endif
