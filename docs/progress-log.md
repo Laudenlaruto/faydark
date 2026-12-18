@@ -8,9 +8,14 @@ Newest first. One entry per working session / scheduled run.
 - Drafts (NONMATCHING): FemaleDarkElf::setState 455/458, MaleDarkElf::MaleDarkElf 461/491, StaticFire::newWind 66/70
   (retail multiplies the sine first). Matching alone but kept out of the build because their gameobject.h declaration
   changes Cyclops::Cyclops or Player::msg_hurt: FireBomb::FireBomb, FireBomblet::msg_draw, StaticFire::addSmokelet.
-- Not started: StaticFire ctors (inlined Light setup), msg_draw; JumpGate::doJumpEffect, Line::initializeMe; Catapult.
+- Also matched: ShockProjectile::~ShockProjectile (ListHead 0x50/0x54/0x194 and a Light at 0x14C modelled),
+  SkillGroundPound::cast (the gp float 1.47797191 is written 1.4779720f to get retail's bits).
+- More drafts: ShockProjectile::buildShockChainList (matches alone, declaration disturbs Player::msg_hurt),
+  GroundPoundEffect::GroundPoundEffect 123/209, StaticFire::StaticFire(Point3, short, char **) 101/155.
+- Not started: StaticFire::StaticFire(Point3, float, int, float) (box search loop), msg_draw; JumpGate::doJumpEffect,
+  Line::initializeMe; Catapult; ShockProjectile ctor.
 - Lessons: see docs/matching-notes.md, "More matching notes (run of 2026-12-18)".
-- Total: 1,171,684 / 3,840,588 code bytes (30.508%), 5061 functions matched.
+- Total: 1,172,068 / 3,840,588 code bytes (30.518%), 5063 functions matched.
 
 ## 2026-12-17 (unattended run, 20:50-21:00 UTC): JumpGate unit
 - Matched: ~JumpGate (the member at 0x13C is smaller than FxCreatureState here, so its destructor is called by hand). Declare

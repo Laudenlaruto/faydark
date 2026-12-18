@@ -556,3 +556,6 @@ section, one bullet each, subject in bold first.
 - **gp floats:** a float whose low 16 bits are not zero loads from the gp (lit4 label); read its value in asm/data/main/lit4.lit4.s and write it as a literal (25000.0f), not an extern.
 - **Point3 by pointer:** a struct copy whose later reads go through a base register (`addiu v0,sp,16`) matched with `Point3 *pw = &w; *pw = v;` and reads through `pw`; declare the locals in reverse stack order.
 - **Signed char fields:** `lb` instead of `lbu` in retail means the field is `char`, not `unsigned char`.
+- **Member models for destructors:** a destructor that calls listDestroy and lightRemove matches once the ListHead and Light members are modelled at their offsets (`~ShockProjectile() {}`).
+- **gp float rounding:** if match.py reports a one-bit lit4 difference, change the decimal spelling (1.477971911f gave 3fbd2e2e, 1.4779720f gave 3fbd2e2f).
+- **Reserved word:** `far` is a keyword in this GCC; do not use it as a variable name.
