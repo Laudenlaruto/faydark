@@ -1173,23 +1173,27 @@ struct ShockChainLink {
 
 class ShockProjectile : public GameObject {
 public:
-    char pad4C[4];
+    Skill *skill;               // 0x4C
     ListHead list50;
     ListHead list54;            // 0x54: the objects this bolt already jumped to (ShockChainLink *)
     int endFrame;               // 0x58: the frame it fades out by
-    char pad5C[0x14C - 0x5C];
+    char pad5C[0x120 - 0x5C];
+    Point3 dir;                 // 0x120: heading unit vector, scaled by the range
+    char pad12C[0x14C - 0x12C];
     Light light;                // 0x14C
-    char pad188[2];
+    char rank;                  // 0x188
+    char depth0;                // 0x189 (cleared with the depth below)
     char maxDepth;              // 0x18A
     char depth;                 // 0x18B
     float rangeSq;              // 0x18C
-    int pad190;
+    float range;                // 0x190: how far the direction vector reaches
     ListHead list194;
     GameObject *clone();
     void msg_draw();
     int alreadyChained(GameObject *obj);
     ~ShockProjectile();
 #ifdef NONMATCHING
+    ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank);
     void buildShockChainList(Point3 *from);
 #endif
 };
