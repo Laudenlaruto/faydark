@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillBash
+- No new matches (30.646%, 5077 functions). Drafts (NONMATCHING, each in its own file because skillbash.cpp's player.h
+  clashes with skill.h): SpellBash ctor 71/104 (src/main/spellbashctor.cpp), doEffect 69/138 (size 0x210 vs 0x228,
+  spellbashdoeffect.cpp), run 137/398 (size 0x634 vs 0x638, spellbashrun.cpp; playerMove is a Player member in retail).
+- initRamps stays at 25/27 (store order). main/SkillBash is partial. The upstream initRamps candidates (SkillBlessed etc.)
+  need an `extern const float D_` for the gp-relative constant; not done.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): StaticFire
 - No new matches. Existing drafts rechecked (newWind 66/70: retail truncates the sine product first, none of the source
   orderings tried changes it; ctor from tags 101/155). The (Point3, float, int, float) ctor needs a typeid comparison loop

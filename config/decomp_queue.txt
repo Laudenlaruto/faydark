@@ -138,7 +138,7 @@ partial main/ExplodeArrowProjectile                12    3264
 done   main/SkillArchery                          5     400
 todo  main/SkillFireFlares                       16    7472
 todo  main/SkillRiposte                           9    1856
-todo  main/SkillBash                             13    3640
+partial main/SkillBash                            13    3640
 todo  main/SkillBlessed                          14    4344
 done  main/SkillMinorHealing                   8    1056
 todo  main/SkillAncestralCall                    14    4648
