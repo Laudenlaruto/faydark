@@ -129,7 +129,7 @@ partial main/SkillConvertEnemy                    9    2464
 partial main/SkillConvertUndead                  10    2648
 partial main/SkillCyclone                        12    4776
 partial main/SkillHarmTouch                       10    2104
-todo  main/SkillFireStorm                        16    8272
+partial main/SkillFireStorm                       16    8272
 todo  main/SpellDiseaseEffect                     2    2312
 todo  main/FireArrowProjectile                   10    2840
 todo  main/SkillPoisonArrow                      12    3896

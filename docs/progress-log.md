@@ -3335,3 +3335,8 @@ Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-18: main/SkillHarmTouch (partial)
 - No new exact matches. `SpellHarmTouch::attack` draft in src/main/spellharmtouchattack.cpp (stub classes, NONMATCHING) 66/234 aligned (size 0x2cc vs 0x3b0): glow on the caster, 101 particle pairs from random shadow points of the target, a LightEffect at its head and the skill's damage roll (Skill vtable slot 0x68, the LightEffect argument order is the m2c one).
+
+## 2026-12-18: main/SkillFireStorm (partial)
+- Matched (in src/main/firestorm.cpp and skilllevels.cpp): `FireStorm::~FireStorm`, `FireStormFlare::FireStormFlare(Point3, Point3, int, Skill *, float)` (the `+0x5C` zero store is a `short`, with a `short` pad after it), `SkillFireStorm::getRankDescription` (same shape as SkillDiseaseShield's).
+- Draft: `FireStorm::FireStorm` 57/213 (size 0x304 vs 0x35c; the LightEffect argument order and the Skill vtable slot 0x70 stand-in `FireStormSkill` are guesses). `FireStorm::msg_run` and `FireStormFlare::msg_run` (2204 and 2824 bytes) are still deferred.
+- Tooling: `.venv/bin/ninja` does not notice a new `decompiled.txt` entry or a changed src file until `configure.py` has been rerun.
