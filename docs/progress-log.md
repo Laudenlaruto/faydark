@@ -3358,3 +3358,4 @@ Newest first. One entry per working session / scheduled run.
 ## main/SkillMultiFire (wip)
 - msg_run draft in src/main/multifireprojectile.cpp (NONMATCHING, 73/179; retail keeps the sampled points in separate stack Point3s). MultiFireProjectile ctor matched (src/main/multifirector.cpp). Lesson: with the vptr at 0x60, getValue after 13 dummy virtuals is the 0x70 slot (14 gave 0x78); the earlier FireStorm/PoisonArrow stubs may be one virtual too many. cast, msg_run, msg_collision not yet attempted.
 - MultiFireProjectile::msg_collision draft (NONMATCHING, low alignment: retail rounds the damage with branches I simplified). cast (1408 bytes) not attempted, so the unit stays wip.
+- SkillMultiFire::cast draft in src/main/skillmultifire.cpp (NONMATCHING, 53/350; stand-in class because skill.h clashes with creature.h, MissileWeapon args partly guessed). Unit fully attempted: partial.
