@@ -1040,6 +1040,9 @@ public:
     ~StaticFire();
     void init();
     void newWind(int angle);
+#ifdef NONMATCHING
+    void addSmokelet();
+#endif
     GameObject *clone();
     void updateSmokelets();
 };

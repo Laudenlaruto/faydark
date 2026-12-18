@@ -104,3 +104,40 @@ void StaticFire::newWind(int angle)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// NONMATCHING: matches by itself (tools/match.py OK), but declaring addSmokelet in gameobject.h changes the code of
+// Player::msg_hurt (unrelated file), so the declaration and this definition stay out of the build.
+// Adds a smokelet at a random point inside the fire's sphere (folded above the ground), with a random sideways drift.
+void StaticFire::addSmokelet()
+{
+    Point3 d;
+    Point3 w;
+    Point3 v;
+    do {
+        v.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+    Point3 *pw = &w;
+    *pw = v;
+    float s = radius * f64;
+    d.x = pw->x * s;
+    d.y = pw->y * s;
+    d.z = pw->z * s;
+    if (d.z < 0.0f)
+        d.z = -d.z;
+    int n = f78 + 1;
+    if (n == f76)
+        n = 0;
+    if (n != f7A) {
+        Smokelet *p = &((Smokelet *)f4A4)[f78];
+        p->x = (short)(int)(d.x * 16.0f);
+        p->y = (short)(int)(d.y * 16.0f);
+        p->age = (short)(int)(d.z * 16.0f);
+        p->dx = (short)(int)(((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 0.016666666f * 224.0f);
+        p->dy = (short)(int)(((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 0.016666666f * 224.0f);
+        f78 = n;
+    }
+}
+#endif
