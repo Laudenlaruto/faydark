@@ -62,6 +62,36 @@ void FireBombletJr::msg_draw()
     lightResetOptionalParams();
 }
 
+extern char cutMode;
+void *blockAlloc(int size);
+
+// Each bounce halves its velocity and keeps it upwards; a lit one (f59) sheds a small fire near itself every 37th frame.
+void FireBombletJr::bounce()
+{
+    Point3 *v = &f4C;
+    f58++;
+    float x = v->x;
+    float y = v->y;
+    float z = v->z;
+    x *= 0.5f;
+    y *= 0.5f;
+    z *= 0.5f;
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    if (f4C.z < 0.0f)
+        f4C.z = -f4C.z;
+    Point3 at;
+    at.z = pos.z;
+    if (f59) {
+        if (cutMode || frameNm % 37 == 0) {
+            at.x = pos.x + ((syncRand() * 0.0000152587890625f - 0.5f) * (syncRand() * 0.0000152587890625f * 40.0f + 10.0f));
+            at.y = pos.y + ((syncRand() * 0.0000152587890625f - 0.5f) * (syncRand() * 0.0000152587890625f * 40.0f + 10.0f));
+            new (blockAlloc(sizeof(StaticFire))) StaticFire(at, 240.0f, (unsigned)syncRand() % 3 * 60 + 120, 0.5f);
+        }
+    }
+}
+
 #ifdef NONMATCHING
 // NONMATCHING: matches by itself (tools/match.py OK), but declaring msg_draw in gameobject.h changes the code of
 // Cyclops::Cyclops and Player::msg_hurt (unrelated files), so the declaration and this definition stay out of the build.

@@ -5066,3 +5066,4 @@ __4SoulG6Point3sPPcP6Minion                   src/main/soul.cpp
 _$_11FireBomblet                      src/main/firebomblet.cpp
 run__15SpellHolyShieldG6Point3s               src/main/spellholyshieldrun.cpp
 msg_draw__13FireBombletJr                     src/main/firebomblet.cpp
+bounce__13FireBombletJr                       src/main/firebomblet.cpp

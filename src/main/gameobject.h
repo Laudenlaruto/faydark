@@ -370,13 +370,14 @@ class FireBombletJr : public GameObject {
 public:
     Point3 f4C;
     unsigned char f58;
-    unsigned char f59;
+    signed char f59;
     unsigned short f5A;
     unsigned short f5C;
     float f60;
     long long f68;
     GameObject *clone();
     void msg_draw();
+    void bounce();
 };
 
 class FireTrail : public GameObject {
