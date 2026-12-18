@@ -5064,3 +5064,4 @@ __14SpellHarmTouchiP8CreatureP5Skill   src/main/spellharmtouchctor.cpp
 _$_8JumpGate                           src/main/jumpgate.cpp
 __4SoulG6Point3sPPcP6Minion                   src/main/soul.cpp
 _$_11FireBomblet                      src/main/firebomblet.cpp
+run__15SpellHolyShieldG6Point3s               src/main/spellholyshieldrun.cpp
