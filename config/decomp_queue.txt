@@ -118,7 +118,7 @@ wip   main/FireBomblet                          15    8104
 todo  main/Catapult                               8    3312
 todo  main/ShockProjectile                       13    5408
 todo  main/StaticFire                            11    7072
-todo  main/SkillGroundPound                      10    5400
+partial  main/SkillGroundPound                     10    5400
 todo  main/SkillCharge                           12    5720
 todo  main/SkillDiseaseBolt                      14    5968
 partial main/SkillDiseaseTrail                     14    7416
