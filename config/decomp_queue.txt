@@ -110,7 +110,7 @@ partial main/cvProcess                            1    1104
 partial main/Vehicle                            65   33192
 wip   main/Line                                  19    6200
 partial main/playerSelectionStart               37   28112
-todo  main/Cthulu                                 5    5792
+wip   main/Cthulu                             5    5792
 wip   main/JumpGate                          22   10224
 partial main/LavaTractor                         10    1544
 todo  main/MaleDarkElf                           18   18832

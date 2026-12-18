@@ -368,6 +368,7 @@ public:
     int f3C8;                   // 0x3C8
     int f3CC;                   // 0x3CC
     Cthulu(Point3 pos, short heading, char **tags);
+    void setState(int newState);
     void msg_draw();
     void msg_moveCollision(GameObject **);
 };

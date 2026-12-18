@@ -427,6 +427,7 @@ msg_draw__10BlackWidow                        src/main/monsterdraw.cpp
 msg_draw__7Vampire                            src/main/monsterdraw.cpp
 msg_draw__6Cthulu                             src/main/monsterdraw.cpp
 msg_moveCollision__6CthuluPP10GameObject      src/main/cthulu.cpp
+setState__6Cthului                            src/main/cthulu.cpp
 amxNetworkMode__FP5__amxPi                    src/main/stubs.cpp
 amxPlayersAlive__FP5__amxPi                   src/main/stubs.cpp
 amxPrintVal__FP5__amxPi                       src/main/stubs.cpp
@@ -4918,8 +4919,8 @@ __tf5Ghoul                                   src/main/monsterdraw.cpp
 __tf10BlackWidow                             src/main/monsterdraw.cpp
 _$_7Vampire                                  src/main/monsterdraw.cpp
 __tf7Vampire                                 src/main/monsterdraw.cpp
-_$_6Cthulu                                   src/main/monsterdraw.cpp
-__tf6Cthulu                                  src/main/monsterdraw.cpp
+_$_6Cthulu                                   src/main/cthulu.cpp
+__tf6Cthulu                                  src/main/cthulu.cpp
 __tf14WoodElfSoldier                         src/main/woodelfsoldier.cpp
 _$_7Cyclops                                  src/main/monsterdraw.cpp
 __tf7Cyclops                                 src/main/monsterdraw.cpp
