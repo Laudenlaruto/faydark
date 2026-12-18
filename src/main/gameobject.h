@@ -1158,12 +1158,19 @@ public:
     int endFrame;               // 0x58: the frame it fades out by
     char pad5C[0x14C - 0x5C];
     Light light;                // 0x14C
-    char pad188[0xC];
+    char pad188[2];
+    char maxDepth;              // 0x18A
+    char depth;                 // 0x18B
+    float rangeSq;              // 0x18C
+    int pad190;
     ListHead list194;
     GameObject *clone();
     void msg_draw();
     int alreadyChained(GameObject *obj);
     ~ShockProjectile();
+#ifdef NONMATCHING
+    void buildShockChainList(Point3 *from);
+#endif
 };
 
 class Savepoint : public GameObject {
