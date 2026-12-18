@@ -26,3 +26,11 @@ void StaticFire::updateSmokelets()
         } while (i != f78);
     }
 }
+
+void memFree(void *p);
+
+StaticFire::~StaticFire()
+{
+    if (f6F)
+        memFree((void *)f4A4);
+}

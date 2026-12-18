@@ -3893,7 +3893,8 @@ __tf10FireEffect                                 src/main/gameobject.cpp
 __tf10FlyingText                                 src/main/gameobject.cpp
 __tf10Projectile                                 src/main/gameobject.cpp
 __tf10ShopDaemon                                 src/main/gameobject.cpp
-__tf10StaticFire                                 src/main/gameobject.cpp
+__tf10StaticFire                                 src/main/staticfire.cpp
+_$_10StaticFire                                  src/main/staticfire.cpp
 __tf10UnholyAura                                 src/main/gameobject.cpp
 __tf10WaterSpout                                 src/main/gameobject.cpp
 __tf10WeaponRack                                 src/main/gameobject.cpp

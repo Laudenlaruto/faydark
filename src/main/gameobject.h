@@ -1025,7 +1025,7 @@ public:
     unsigned char f6C;
     unsigned char f6D;
     unsigned char f6E;
-    unsigned char f6F;
+    char f6F;
     unsigned char f70;
     unsigned short f72;
     unsigned short f74;
@@ -1037,6 +1037,7 @@ public:
     char text[1000];       // 0xBC
     int f4A4;
     StaticFire(Point3 at, float life, int n, float scale);
+    ~StaticFire();
     GameObject *clone();
     void updateSmokelets();
 };
