@@ -12,6 +12,9 @@ Newest first. One entry per working session / scheduled run.
   SkillGroundPound::cast (the gp float 1.47797191 is written 1.4779720f to get retail's bits).
 - More drafts: ShockProjectile::buildShockChainList (matches alone, declaration disturbs Player::msg_hurt),
   GroundPoundEffect::GroundPoundEffect 123/209, StaticFire::StaticFire(Point3, short, char **) 101/155.
+- SkillCharge: SpellCharge::~SpellCharge matched (standalone Spell/Light model as spellundeadshield.cpp);
+  SkillCharge::initRamps draft 25/28 (a final integer store is hoisted); SpellCharge::SpellCharge draft 52/158.
+  Totals: 1,172,268 / 3,840,588 code bytes (30.523%), 5064 functions.
 - Not started: StaticFire::StaticFire(Point3, float, int, float) (box search loop), msg_draw; JumpGate::doJumpEffect,
   Line::initializeMe; Catapult; ShockProjectile ctor.
 - Lessons: see docs/matching-notes.md, "More matching notes (run of 2026-12-18)".
