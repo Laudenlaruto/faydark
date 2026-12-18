@@ -2,6 +2,7 @@
 // Light member are declared here as the other standalone spell files do (see spellundeadshield.cpp).
 #include "list.h"
 #include "item.h"
+#include "vec.h"
 
 void blockFree(void *p);
 void P_DeleteTrail(int id);
@@ -68,7 +69,8 @@ public:
         rand = syncRandState >> 16;
     }
     virtual ~Spell();
-    virtual void run(int p, short heading);
+    unsigned eRand();
+    virtual void run(Point3 p, short heading);
     virtual void draw();
 };
 inline Spell::~Spell() {}
@@ -82,6 +84,19 @@ public:
     Light light;                // 0x4C
     SpellCharge(int rank, Creature *caster, Skill *skill);
     virtual ~SpellCharge();
+    virtual void run(Point3 p, short heading);
+    Point3 randomInSphere()
+    {
+        Point3 v;
+        float len;
+        do {
+            v.x = (float)eRand() * 1.52587890625e-05f * 2.0f - 1.0f;
+            v.y = (float)eRand() * 1.52587890625e-05f * 2.0f - 1.0f;
+            v.z = (float)eRand() * 1.52587890625e-05f * 2.0f - 1.0f;
+            len = v.x * v.x + v.y * v.y + v.z * v.z;
+        } while (len > 1.0f);
+        return v;
+    }
     void operator delete(void *p) { blockFree(p); }
 };
 
@@ -126,6 +141,113 @@ SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, s, c)
         q.y = caster->pos.y + e.y;
         q.z = caster->pos.z + e.z;
         P_ExtendTrail(trail[i], q);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// NONMATCHING (162/438 aligned, size 0x6d8 vs 0x644, frame 368 vs 384): retail keeps a separate stack Point3 for every
+// by-value argument and returned vector, and copies the trail point before passing it; the block order and the second half
+// (state 3, hurt, delete) already match. Draft of SpellCharge::run: while the charge is young it extends the ten trails ahead of the caster,
+// sprays heat and charge particles off the caster's model and keeps the light on them. Once it is over, a player caster
+// that is flagged 0x40 is put into state 3 (2 if the charge never ran) and the spell deletes itself.
+struct ParticleDef;
+struct _modelHeader;
+void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *angle, float f);
+extern ParticleDef chargeHeat, chargeParticle;
+struct AnimationState;
+void lightUpdatePosition(Light *l);
+int modelGetNmShadowPoints(_modelHeader *m);
+struct Matrix33;
+void modelGetShadowPos(_modelHeader *m, AnimationState *anim, Point3 at, short heading, int n, Point3 *pos, float *spin,
+                       Matrix33 *mat, float scale);
+
+struct ChargeCasterBase {
+    char pad00[0xC];
+    unsigned flags;             // 0x0C
+    Point3 pos;                 // 0x10
+    char pad1C[0x24 - 0x1C];
+    char *res;                  // 0x24
+    char pad28[0x38 - 0x28];
+    short heading;              // 0x38
+    char pad3A[0x48 - 0x3A];
+};
+struct ChargeCaster : ChargeCasterBase {
+    virtual _modelHeader *getModel();
+    virtual void msg_hurt(float damage, ChargeCaster *from, int kind);
+    char pad4C[0x124 - 0x4C];
+    char animation[1];          // 0x120
+    char pad121[0x19C - 0x121];
+    float f19C;
+    char pad1A0[0x3C0 - 0x1A0];
+    int slot;                   // 0x3C0
+    char pad3C4[0x578 - 0x3C4];
+    int state;                  // 0x578
+};
+struct PlayerSlot {
+    char pad[0x5C1E];
+    signed char animSet;
+    char pad2[0x5DB0 - 0x5C1F];
+};
+extern PlayerSlot player[];
+void playerPlaySound(int who, int sound);
+struct AnimationHeader;
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float fadeIn, float fadeOut, int mode);
+
+void SpellCharge::run(Point3 p, short heading)
+{
+    if (f48 != 0 || (float)(unsigned)(frameNm - frames) > 45.0f) {
+        ChargeCaster *c = (ChargeCaster *)caster;
+        if (c->flags & 0x40) {
+            if (f48 != 0) {
+                c->state = 3;
+                c->f19C = 1.0f;
+                playerPlaySound(c->slot, 12);
+                animAddOneShot((AnimationState *)c->animation,
+                               *(AnimationHeader **)(c->res + player[c->slot].animSet * 0x68 + 0x7C), 0.5f, 0.5f, 10);
+                c->msg_hurt(2.0f, c, 0);
+            } else {
+                c->state = 2;
+            }
+        }
+        delete this;
+    } else {
+        float cx = icos(caster->heading) * 10.0f;
+        float cy = isin(caster->heading) * 10.0f;
+        for (int i = 0; i < 10; i++) {
+            Point3 e;
+            e.x = cx;
+            e.y = cy;
+            e.z = (float)i * 5.999999523f + 12.0f;
+            Point3 q;
+            q.x = caster->pos.x + e.x;
+            q.y = caster->pos.y + e.y;
+            q.z = caster->pos.z + e.z;
+            P_ExtendTrail(trail[i], q);
+        }
+        ChargeCaster *c = (ChargeCaster *)caster;
+        _modelHeader *model = c->getModel();
+        int n = modelGetNmShadowPoints(model);
+        for (int i = 0; i < 4; i++) {
+            Point3 at;
+            modelGetShadowPos(model, (AnimationState *)c->animation, c->pos, c->heading, eRand() % n, &at, 0, 0, 1.0f);
+            Point3 r = randomInSphere();
+            Point3 v = r * 13.0f;
+            P_AddParticle(&chargeHeat, &at, &v, 0.0f);
+        }
+        for (int i = 0; i < 11; i++) {
+            Point3 at;
+            modelGetShadowPos(model, (AnimationState *)c->animation, c->pos, c->heading, eRand() % n, &at, 0, 0, 1.0f);
+            Point3 r = randomInSphere();
+            Point3 v = r * 10.0f;
+            P_AddParticle(&chargeParticle, &at, &v, 0.0f);
+        }
+        Point3 up;
+        up.x = 0.0f;
+        up.y = 0.0f;
+        up.z = 60.0f;
+        light.pos = caster->pos + up;
+        lightUpdatePosition(&light);
     }
 }
 #endif
