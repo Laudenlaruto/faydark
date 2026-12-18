@@ -85,6 +85,7 @@ void gameLineDelete(Line * line) {
 }
 
 extern "C" int strcasecmp(const char *, const char *);
+inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 
 // The index of the line called `name`, -1 for none.
 int gameLineGet(char *name)
@@ -161,7 +162,6 @@ void memFree(void *);
 // NONMATCHING: 34/57 aligned, 0xf4 vs 0xf0: same sqrt.s distance search, the float loads and subtractions are scheduled
 // in a different order.
 // Puts the path state on the point of its line nearest to where it starts.
-inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 static float initPosition(gameLinePathState *s)
 {
     Line *l = gameLines[s->line];
@@ -339,6 +339,80 @@ int gameLineUpdatePosition(gameLinePathState *s)
         s->next = &l->pt((s->index + 1) % l->count)->pos;
     }
     return 1;
+}
+#endif
+
+extern "C" int strcmp(const char *, const char *);
+
+#ifdef NONMATCHING
+// NONMATCHING: 142/243 aligned, 0x390 vs 0x3f4: loop registers (a/b swapped, count in a2) and the expanded delete/add
+// copies; retail inlines gameLineDelete/gameLineAdd (an `inline` helper is not emitted, so they are open-coded here).
+// Joins lines of the same kind whose ends lie within 96 units of each other.
+void gameLineFuse(void)
+{
+again:
+    for (int i = 0; i < gameLineCount; i++) {
+        int best = -1;
+        float bestDist = 1e8f;
+        Line *a = gameLines[i];
+        for (int j = 0; j < gameLineCount; j++) {
+            if (j == i)
+                continue;
+            Line *b = gameLines[j];
+            if (a->closed != b->closed)
+                continue;
+            if (strcmp(a->name, b->name) != 0)
+                continue;
+            Point3 *aEnd = (Point3 *)(a->points + a->count * 64 - 64);
+            Point3 *bStart = (Point3 *)b->points;
+            float dx = aEnd->x - bStart->x;
+            float dy = aEnd->y - bStart->y;
+            float dz = aEnd->z - bStart->z;
+            float d = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d < 96.0f && d < bestDist) {
+                bestDist = d;
+                best = j;
+            }
+        }
+        if (best == -1)
+            continue;
+        Line *b = gameLines[best];
+        Point3 *aStart = (Point3 *)a->points;
+        Point3 *bEnd = (Point3 *)(b->points + b->count * 64 - 64);
+        float dx = aStart->x - bEnd->x;
+        float dy = aStart->y - bEnd->y;
+        float dz = aStart->z - bEnd->z;
+        int close = sqrtf(dx * dx + dy * dy + dz * dz) < 96.0f;
+        Line *fused = (Line *)blockAlloc(0x18);
+        if (fused)
+            new (fused) Line(a, b, close);
+        // gameLineDelete(a), gameLineDelete(b) and gameLineAdd(fused), expanded in place
+        int n = gameLineCount;
+        int x;
+        for (x = 0; x < n; x++) {
+            if (gameLines[x] == a) {
+                if (a != 0)
+                    delete a;
+                for (int y = x + 1; y < gameLineCount; y++)
+                    gameLines[y - 1] = gameLines[y];
+                break;
+            }
+        }
+        gameLineCount--;
+        n = gameLineCount;
+        for (x = 0; x < n; x++) {
+            if (gameLines[x] == b) {
+                if (b != 0)
+                    delete b;
+                for (int y = x + 1; y < gameLineCount; y++)
+                    gameLines[y - 1] = gameLines[y];
+                break;
+            }
+        }
+        gameLineCount--;
+        gameLines[gameLineCount++] = fused;
+        goto again;
+    }
 }
 #endif
 
