@@ -1392,8 +1392,7 @@ segments:
       - [0x18D840, asm, main/SkillShock]  # 1 funcs
       - [0x18D8B0, cpp, decomp/skillshockcast_885]  # decompiled, see config/decompiled.txt
       - [0x18D940, cpp, decomp/skilllevels_886]  # decompiled, see config/decompiled.txt
-      - [0x18D978, asm, main/ShockProjectile_3]  # 1 funcs
-      - [0x18DA08, cpp, decomp/shockprojectile_887]  # decompiled, see config/decompiled.txt
+      - [0x18D978, cpp, decomp/shockprojectile_887]  # decompiled, see config/decompiled.txt
       - [0x18DA48, asm, main/SkillShock_2]  # 1 funcs
       - [0x18DA68, asm, main/StaticFire]  # 2 funcs
       - [0x18DF70, cpp, decomp/staticfire_888]  # decompiled, see config/decompiled.txt

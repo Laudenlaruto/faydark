@@ -1152,12 +1152,18 @@ struct ShockChainLink {
 
 class ShockProjectile : public GameObject {
 public:
-    char pad4C[8];
-    ShockChainLink *chain;      // 0x54: the objects this bolt already jumped to
+    char pad4C[4];
+    ListHead list50;
+    ListHead list54;            // 0x54: the objects this bolt already jumped to (ShockChainLink *)
     int endFrame;               // 0x58: the frame it fades out by
+    char pad5C[0x14C - 0x5C];
+    Light light;                // 0x14C
+    char pad188[0xC];
+    ListHead list194;
     GameObject *clone();
     void msg_draw();
     int alreadyChained(GameObject *obj);
+    ~ShockProjectile();
 };
 
 class Savepoint : public GameObject {

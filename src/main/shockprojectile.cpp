@@ -19,7 +19,7 @@ void ShockProjectile::msg_draw()
 // Whether obj is already one of the targets this bolt has chained to.
 int ShockProjectile::alreadyChained(GameObject *obj)
 {
-    ShockChainLink *node = chain;
+    ShockChainLink *node = (ShockChainLink *)list54.first;
     int result = 0;
     if (node) {
         do {
@@ -31,3 +31,5 @@ int ShockProjectile::alreadyChained(GameObject *obj)
     }
     return 0;
 }
+
+ShockProjectile::~ShockProjectile() {}

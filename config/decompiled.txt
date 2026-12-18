@@ -867,6 +867,7 @@ AddNPCDriver__7VehicleP3NPC                   src/main/stubs13.cpp
 setPassableState__8HackDoorb                  src/main/stubs13.cpp
 eventDeActivate__11LavaTractor                src/main/stubs13.cpp
 alreadyChained__15ShockProjectileP10GameObject src/main/shockprojectile.cpp
+_$_15ShockProjectile                          src/main/shockprojectile.cpp
 updateSmokelets__10StaticFire                 src/main/staticfire.cpp
 init__10StaticFire                            src/main/staticfire.cpp
 msg_load__8JumpGatePc                         src/main/jumpgate.cpp
