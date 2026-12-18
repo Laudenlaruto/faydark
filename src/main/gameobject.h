@@ -343,13 +343,14 @@ class FireBomb : public GameObject {
 public:
     unsigned char f4C;
     unsigned char f4D;
-    unsigned char f4E;
-    unsigned char f4F;
+    signed char f4E;
+    signed char f4F;
     int f50;
     int f54;
     GameObject *clone();
 #ifdef NONMATCHING
     FireBomb(Point3 pos, short heading, char **tags);
+    void msg_run();
 #endif
 };
 

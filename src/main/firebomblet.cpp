@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "light.h"
 #include "item.h"
+#include "vec.h"
 
 extern GameObject::resourceMap bombResMap[];
 extern const char D_00477758[]; // "frequency"
@@ -33,6 +34,54 @@ FireBomb::FireBomb(Point3 pos, short heading, char **tags) : GameObject(pos, bom
     else
         f4F = 1;
     f54 = syncRand() % f50;
+}
+#endif
+
+int gamePositionVisible(Point3 *p, float range);
+void *blockAlloc(int size);
+extern const char D_004860C8[]; // "script"
+
+#ifdef NONMATCHING
+// NONMATCHING: 174/201 aligned, size 0x32c vs 0x328: the temporaries' stack layout differs (frame 0xF0 vs 0xE0, the
+// else branch's Point3 temporaries sit 0x10 higher) and the 1.18/(1/60) literals load into swapped registers.
+// Every f50 frames, if its position is visible, throws a FireBomblet from a random angle; with "skydrop" set it comes from
+// 401 away with a velocity towards the dropper, otherwise from a random distance 332..717 and 1037 below with none.
+void FireBomb::msg_run()
+{
+    if (f54++ == f50) {
+        f54 = 0;
+        if (!findTagString((char *)D_004860C8, 0) || scriptStart(findTagString((char *)D_004860C8, 0))) {
+            if (gamePositionVisible(&pos, 960.0f)) {
+                short a = heading + (int)((unsigned)syncRand() % 8123) - 4061;
+                Point3 dir;
+                dir.x = icos(a);
+                dir.y = isin(a);
+                dir.z = 0.0f;
+                float r = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y);
+                dir.x *= r;
+                dir.y *= r;
+                Point3 at;
+                if (f4E) {
+                    Point3 vel;
+                    at = pos + Point3(dir.x * 401.0f, dir.y * 401.0f, dir.z);
+                    vel.z = -7.03396368f;
+                    at.z += 357.0f;
+                    vel.x = (pos.x - at.x) * 1.179984927f * 0.01666666567f;
+                    vel.y = (pos.y - at.y) * 1.179984927f * 0.01666666567f;
+                    void *p = blockAlloc(sizeof(FireBomblet));
+                    if (p)
+                        new (p) FireBomblet(pos, this->heading, (char *)&f4D, at, &vel, f4F);
+                } else {
+                    int d = (unsigned)syncRand() % 386 + 332;
+                    at = pos + Point3(dir.x * d, dir.y * d, dir.z);
+                    at.z += -1037.0f;
+                    void *p = blockAlloc(sizeof(FireBomblet));
+                    if (p)
+                        new (p) FireBomblet(pos, this->heading, (char *)&f4D, at, 0, f4F);
+                }
+            }
+        }
+    }
 }
 #endif
 
