@@ -86,7 +86,7 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING (52/158 aligned): ours is 0x40 bytes short; retail's stack temps, the light store order and the Point3 copies
+// NONMATCHING (56/158 aligned): ours is 0x38 bytes short; retail's stack temps, the light store order and the Point3 copies
 // around the trail loop (it keeps the direction in a stack Point3) differ.
 // A charge: a bright blue light on the caster and ten trails spread in height ahead of them.
 SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, s, c)
@@ -112,15 +112,16 @@ SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, s, c)
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A30), caster, 1.0f);
     frames = frameNm;
     f48 = 0;
-    float dx = icos(caster->heading) * 10.0f;
-    float dy = isin(caster->heading) * 10.0f;
+    Point3 d;
+    d.x = icos(caster->heading) * 10.0f;
+    d.y = isin(caster->heading) * 10.0f;
     for (int i = 0; i < 10; i++) {
         trail[i] = P_StartTrail(1, 800, 0.7999999523f, 4, 64, 64, 128, 32);
         Point3 e;
-        e.x = dx;
-        e.y = dy;
-        e.z = (float)i * 5.999999523f + 12.0f;
         Point3 q;
+        e.x = d.x;
+        e.y = d.y;
+        e.z = (float)i * 5.999999523f + 12.0f;
         q.x = caster->pos.x + e.x;
         q.y = caster->pos.y + e.y;
         q.z = caster->pos.z + e.z;
