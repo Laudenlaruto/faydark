@@ -30,8 +30,7 @@ extern "C" int counter_overflow_handler(int)
     unsigned long long *c = rollover_counter;
     volatile unsigned int *flags = (volatile unsigned int *)0x10000010;
     *c += 1;
-    unsigned int f = *flags;
-    *flags = f;
+    *flags = *flags;
     __asm__("sync; ei");
     return 0;
 }

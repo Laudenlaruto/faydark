@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 03:30-04:50 UTC): Line, Cthulu, JumpGate, FireBomblet, Catapult
+- Matched: FireBombletJr::msg_draw (ambient is D_004860D8), FireBombletJr::bounce (f59 is a signed char, `%` needs an
+  (unsigned) cast, explicit x/y/z temporaries give retail's load/multiply/store order).
+- Drafts (NONMATCHING): Line::initializeMe 71/271, JumpGate::doJumpEffect 213/510, FireBomblet::FireBomblet 131/144
+  (Point3 lp copy + `Light *l = &light` took it from 84 to 130; the light store order is the rest),
+  FireBomblet::bounce 157/188 (retail loads the 0.33 constant before the f9B branch and scales in $f3),
+  Catapult::msg_draw 57/148 (retail goes through memory for the view axis / camera offset).
+- Cthulu and JumpGate are marked partial. The 39 n8n candidates in build/candidates/matched were all already registered.
+- Not attempted (too large or VU/cop2 code): FireBomb::msg_run, FireBombletJr::msg_run, FireBombletJr::FireBombletJr,
+  Catapult::msg_run (needs the FireBomblet ctor and setHold declared).
+- Total: 5067 functions, 30.548% of code bytes.
+
 ## 2026-12-18 (unattended run, 00:30-01:50 UTC): Cthulu, FemaleDarkElf, MaleDarkElf, FireBomblet, StaticFire
 - Matched (in the build): Cthulu::setState, FireBomblet::~FireBomblet, StaticFire::~StaticFire (f6F is a signed char),
   StaticFire::init (the 25000.0f literal is the gp float D_0048261C).
