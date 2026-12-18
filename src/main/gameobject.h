@@ -367,6 +367,9 @@ public:
     void msg_run();
 };
 
+#ifdef NONMATCHING
+class FireBomblet;
+#endif
 class FireBombletJr : public GameObject {
 public:
     Point3 f4C;
@@ -380,6 +383,7 @@ public:
     void msg_draw();
     void bounce();
 #ifdef NONMATCHING
+    FireBombletJr(FireBomblet *parent);
     void msg_run();
 #endif
 };

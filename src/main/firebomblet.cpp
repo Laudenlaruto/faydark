@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "light.h"
 #include "item.h"
+#include "math3d.h"
 #include "vec.h"
 
 extern GameObject::resourceMap bombResMap[];
@@ -151,6 +152,7 @@ extern Amb4 D_004860D0[];
 void matIdent(Matrix34 *m);
 void matTrans(Matrix34 *m, float x, float y, float z);
 void matRot(Matrix34 *m, int axis, short angle);
+void matRot(Matrix33 *m, int axis, short angle);
 
 // Same as FireBomblet::msg_draw, with the tumble angle at 0x5A and the draw flags in the 64-bit field at 0x68.
 extern Amb4 D_004860D8[];
@@ -168,12 +170,25 @@ void FireBombletJr::msg_draw()
     lightResetOptionalParams();
 }
 
-#if 0
-// NONMATCHING: first sketch from the m2c output, NOT compiled or compared: randomOffset() (the rejection loop for a random
-// point in the unit sphere, scaled by 5) and FireBombletJr_vt are placeholders, and the constructor is not declared in
-// gameobject.h. Spawned by a FireBomblet at a random point within 5 of it, flung roughly
+static inline Point3 randomInSphere()
+{
+    Point3 v;
+    float len;
+    do {
+        v.x = syncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.y = syncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        v.z = syncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        len = v.x * v.x + v.y * v.y + v.z * v.z;
+    } while (len > 1.0f);
+    return v;
+}
+
+#ifdef NONMATCHING
+// NONMATCHING: 133/258 aligned, size 0x3d4 vs 0x410, same frame: the random-sphere loop and the base constructor call match;
+// from the `dir`/`up` set-up on retail orders the stores, the $s register assignment and the scale loads differently
+// (it loads the parent's velocity and the 0.5 constants earlier). Spawned by a FireBomblet at a random point within 5 of it, flung roughly
 // along the parent's horizontal direction (rotated by a random heading) at a random fraction of the parent's speed.
-FireBombletJr::FireBombletJr(FireBomblet *parent) : GameObject(parent->pos + randomOffset(), bombResMap, 0)
+FireBombletJr::FireBombletJr(FireBomblet *parent) : GameObject(parent->pos + randomInSphere() * 5.0f, bombResMap, 0)
 {
     c28 = 6;
     Point3 dir;
@@ -184,7 +199,6 @@ FireBombletJr::FireBombletJr(FireBomblet *parent) : GameObject(parent->pos + ran
     up.x = 0.0f;
     up.y = -1.0f;
     up.z = 0.0f;
-    vt = FireBombletJr_vt;
     radius = 6.0f;
     flags = 0x4001;
     float len = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
