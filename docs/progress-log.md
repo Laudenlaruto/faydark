@@ -3356,4 +3356,4 @@ Newest first. One entry per working session / scheduled run.
 - PoisonArrowProjectile::msg_run draft (95/238, NONMATCHING; Light/frame counter via raw offsets). Unit now fully attempted: partial.
 
 ## main/SkillMultiFire (wip)
-- MultiFireProjectile ctor matched (src/main/multifirector.cpp). Lesson: with the vptr at 0x60, getValue after 13 dummy virtuals is the 0x70 slot (14 gave 0x78); the earlier FireStorm/PoisonArrow stubs may be one virtual too many. cast, msg_run, msg_collision not yet attempted.
+- msg_run draft in src/main/multifireprojectile.cpp (NONMATCHING, 73/179; retail keeps the sampled points in separate stack Point3s). MultiFireProjectile ctor matched (src/main/multifirector.cpp). Lesson: with the vptr at 0x60, getValue after 13 dummy virtuals is the 0x70 slot (14 gave 0x78); the earlier FireStorm/PoisonArrow stubs may be one virtual too many. cast, msg_run, msg_collision not yet attempted.
