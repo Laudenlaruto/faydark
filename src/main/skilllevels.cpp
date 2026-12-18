@@ -1244,3 +1244,11 @@ void SkillDiseaseShield::getRankDescription(unsigned short *buf, int level)
         usprintf(buf, s, fx, r1, (float)y, (float)z, 0, 0, 0, 0);
     }
 }
+
+extern const char D_00486208[];  // "cyclone"
+
+SkillCyclone::SkillCyclone() : Skill(30, 0)
+{
+    name = D_00486208;
+    f04 = 1;
+}
