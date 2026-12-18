@@ -1021,6 +1021,7 @@ public:
     long long fB0;
 #ifdef NONMATCHING
     void bounce();
+    void setHold(int v);
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #endif
     ~FireBomblet();

@@ -5,17 +5,30 @@ extern char D_00477798[];       // "catapult.lmp"
 extern char D_004777D8[];       // "catapult.anm"
 
 #ifdef NONMATCHING
+class FireBomblet;
 struct CatapultFields {
-    char pad4C[0x58 - 0x4C];
+    signed char active;         // 0x4C: objectActiveProcessing result
+    char pad4D;
+    signed char loaded;         // 0x4E: a bomblet is held
+    char pad4F;
+    char *script;               // 0x50: script started when firing
+    signed char fired;          // 0x54
+    signed char animating;      // 0x55
+    char pad56;
+    signed char disabled;       // 0x57
     GameObject *shot;           // 0x58: deleted with the catapult in a cutscene
 };
 
 // The animation player is a base class (its destructor is called with 0, a member's with 2).
 class Catapult : public GameObject, public CatapultFields, public AnimationState {
 public:
-    char padAnimEnd[0xF8 - 0x5C - sizeof(AnimationState)];
+    char padAnimEnd[0xE4 - 0x5C - sizeof(AnimationState)];
+    Point3 attach;              // 0xE4: where the bomblet is held
+    float speed;                // 0xF0: launch speed
+    int delay;                  // 0xF4: frames before it acts
     ListHead targets;           // 0xF8: nodes whose objects are deleted with it
     ~Catapult();
+    void msg_run();
     AnimationState *animState() { return this; }
     void msg_draw();
     int msg_save(char *buf);
@@ -120,5 +133,62 @@ void Catapult::msg_draw()
     else
         modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, 0, -1, rec, 0);
     modelResetOptionalParams();
+}
+
+#include "gameobject.h"
+#include "vec.h"
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+
+// NONMATCHING: 148/155 aligned, same size; only the scheduling of the launch velocity (retail loads the 0.5 constant
+// before the speed and multiplies z first) differs.
+// Fires a held bomblet once the animation reaches the release point, and keeps it in the arm until then.
+void Catapult::msg_run()
+{
+    if (disabled)
+        return;
+    active = objectActiveProcessing(this, active, 0x640);
+    if (!active)
+        return;
+    if (delay) {
+        delay--;
+        return;
+    }
+    float t = slots[0].f18;
+    if (!fired && !loaded) {
+        if (t < 2.100179911f) {
+            fired = 1;
+            if (script && !scriptStart(script)) {
+                animating = 0;
+            } else {
+                Point3 vel;
+                vel.x = icos(heading);
+                vel.y = isin(heading);
+                vel.z = speed * 0.5f;
+                vel.x *= speed;
+                vel.y *= speed;
+                FireBomblet *b = new (blockAlloc(sizeof(FireBomblet)))
+                    FireBomblet(pos, heading - 0x8000, 0, pos + Point3(0.0f, 0.0f, 100.0f), &vel, 1);
+                shot = b;
+                if (b)
+                    b->setHold(1);
+                animating = 1;
+                loaded = 1;
+            }
+        }
+    } else if (t > 158.5796814f) {
+        if (loaded) {
+            if (shot)
+                ((FireBomblet *)shot)->setHold(0);
+            shot = 0;
+            loaded = 0;
+        }
+        fired = 0;
+    }
+    if (count)
+        animAdvanceAnimation(animState(), &pos, 0, 0);
+    if (shot)
+        modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, animState(), 0, &((FireBomblet *)shot)->pos,
+                                  &attach, 1.0f);
 }
 #endif
