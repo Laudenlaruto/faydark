@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
+- Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:
+  SkillRoot::cast 93/137 aligned (skillrootcast.cpp, 0x224 vs 0x1f4) and SpellRoot::run 60/432 (spellrootrun.cpp,
+  0x6c0 vs 0x64c). 30.69%+, main/SkillRoot is partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillColdWeapons
 - No new matches. Drafts: SpellColdWeapons ctor 119/306 aligned (spellcoldweaponsctor.cpp, 0x4c8 vs 0x490) and run
   106/389 (spellcoldweaponsrun.cpp, 0x5fc vs 0x614; frost particles from a spherical offset around the caster, then the
