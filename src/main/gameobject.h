@@ -348,6 +348,9 @@ public:
     int f50;
     int f54;
     GameObject *clone();
+#ifdef NONMATCHING
+    FireBomb(Point3 pos, short heading, char **tags);
+#endif
 };
 
 class dustCloud : public GameObject {
