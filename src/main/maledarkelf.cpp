@@ -171,3 +171,112 @@ void MaleDarkElf::initType(bool flag)
         flags64 |= 0x8000LL << 18;
 }
 #endif
+
+extern GameObject::resourceMap mDarkElfResourceMap[];
+extern const char D_00477568[]; // "maledarkelfarcher"
+extern const char D_00477580[]; // "maledarkelfspear"
+extern const char D_00477598[]; // "maledarkelfsoldier"
+extern const char D_004775B0[]; // "maledarkelfknight"
+extern const char D_004775C8[]; // "maledarkelfstar"
+extern const char D_004775D8[]; // "maledarkelfassassin"
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+
+#ifdef NONMATCHING
+// NONMATCHING: 461/491 aligned, size 0x7a8 vs 0x7b8: the item::description loop order (see FemaleDarkElf::FemaleDarkElf) and
+// the layout of the jump table cases (retail shares more of the tail). The six kinds (f3C0 0..5: archer, spear, soldier, knight, star, assassin) are named
+// or random; each picks its chunk set, f3C4/f3C8/f458 and sometimes a variant in fD0.
+MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
+    : Creature(pos, heading, mDarkElfResourceMap, 10.0f, tags)
+{
+    c28 = 0x14;
+    turnSpeed = 1.2f;
+    radius = 15.0f;
+    createdFrame = frameNm;
+    fAC = 9;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f3C0 = eRand() % 6;
+    if (!strticmp(kind, D_00477568))
+        f3C0 = 0;
+    else if (!strticmp(kind, D_00477580))
+        f3C0 = 1;
+    else if (!strticmp(kind, D_00477598))
+        f3C0 = 2;
+    else if (!strticmp(kind, D_004775B0))
+        f3C0 = 3;
+    else if (!strticmp(kind, D_004775C8))
+        f3C0 = 4;
+    else if (!strticmp(kind, D_004775D8))
+        f3C0 = 5;
+    chunkSet = 0;
+    f3C4 = 0;
+    f3C8 = 0;
+    f458 = 0;
+    fD0 = 0;
+    switch (f3C0) {
+    case 0:
+        chunkSet = (1 << (eRand() & 3)) | 0x8000000;
+        f3C4 = 0x40;
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = eRand() % 5 + 1;
+        break;
+    case 1:
+        chunkSet = 1 << (eRand() % 6 + 4);
+        f3C4 = 0x34;
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = eRand() % 3 + 1;
+        break;
+    case 2:
+        chunkSet = 1 << (eRand() % 5 + 0x10);
+        f3C4 = 0x3E;
+        f458 = eRand() % 3 * 2 + 0x2E;
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = (eRand() & 3) + 1;
+        break;
+    case 3:
+        chunkSet = 1 << (eRand() % 6 + 0xA);
+        f3C4 = 0x3A;
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = eRand() % 3 + 1;
+        break;
+    case 4:
+        f3C4 = 0x36;
+        f3C8 = 0x38;
+        chunkSet = 1 << (eRand() % 6 + 0x15);
+        break;
+    case 5:
+        f3C4 = 0x3E;
+        f3C8 = 0x3C;
+        chunkSet = 1 << (eRand() % 6 + 0x15);
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = eRand() % 3 + 1;
+        break;
+    }
+    initType(0);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    setState(0);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x13, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x14, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x15, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xD, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xE, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xF, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x1C, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x1D, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x22, 0.2f, 1, 1.1f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xB, 0.5f, 2, 0.6f, 4, 1.0f, 1, 0.0f, 0);
+    setAnimEventFlags(0xC, 0.2f, 2, 0.6f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(3, 0.1f, 1, 0.2f, 1, 0.4f, 1, 0.0f, 0);
+    setAnimEventFlags(4, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x26, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x28, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x2A, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x2C, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif

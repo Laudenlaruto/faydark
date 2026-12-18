@@ -477,9 +477,11 @@ public:
     item::description attack;   // 0x410: the effects of its attacks
     int f458;                   // 0x458: saved with the elf, passed to initType
     char pad45C[4];
+    MaleDarkElf(Point3 pos, short heading, char **tags, char *kind);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
+    void setState(int newState);
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);

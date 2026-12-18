@@ -113,7 +113,7 @@ partial main/playerSelectionStart               37   28112
 wip   main/Cthulu                             5    5792
 wip   main/JumpGate                          22   10224
 partial main/LavaTractor                         10    1544
-wip   main/MaleDarkElf                          18   18832
+partial main/MaleDarkElf                         18   18832
 todo  main/FireBomblet                           15    8104
 todo  main/Catapult                               8    3312
 todo  main/ShockProjectile                       13    5408
