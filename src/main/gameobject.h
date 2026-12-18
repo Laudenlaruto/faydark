@@ -376,6 +376,7 @@ public:
     float f60;
     long long f68;
     GameObject *clone();
+    void msg_draw();
 };
 
 class FireTrail : public GameObject {
