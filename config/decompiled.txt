@@ -5074,3 +5074,4 @@ __12SkillCyclone                              src/main/skilllevels.cpp
 _$_9FireStorm  src/main/firestorm.cpp
 __14FireStormFlareG6Point3T1iP5Skillf  src/main/firestorm.cpp
 getRankDescription__14SkillFireStormPUsi  src/main/skilllevels.cpp
+getRankDescription__16SkillPoisonArrowPUsi  src/main/skilllevels.cpp

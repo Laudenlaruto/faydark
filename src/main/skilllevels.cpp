@@ -1278,3 +1278,17 @@ void SkillFireStorm::getRankDescription(unsigned short *buf, int level)
         usprintf(buf, s, fx, r1, (float)y, (float)z, 0, 0, 0, 0);
     }
 }
+
+extern const char D_004782F8[];
+extern const char D_00478310[];
+
+void SkillPoisonArrow::getRankDescription(unsigned short *buf, int level)
+{
+    int x = getRankValue(0, level);
+    int y = getRankValue(2, level);
+    int z = getRankValue(3, level);
+    if (y == 1)
+        usprintf(buf, textGetString((char *)D_004782F8), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
+    else
+        usprintf(buf, textGetString((char *)D_00478310), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
+}
