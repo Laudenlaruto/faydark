@@ -69,3 +69,38 @@ void StaticFire::init()
             f50 = 240.0f;
     }
 }
+
+float sqrtf(float x);
+
+#ifdef NONMATCHING
+// NONMATCHING: 66/70 aligned; retail multiplies the sine by the scale first (f74 before f72), ours schedules the cosine first.
+// Turns the wind to a new heading: a unit vector scaled to 3.73, added to the drift of every fourth smokelet from a random start.
+void StaticFire::newWind(int angle)
+{
+    Point3 n;
+    float c = icos(angle);
+    float s = isin(angle);
+    int i = f7A;
+    n.z = 0.0f;
+    float inv = 1.0f / sqrtf(c * c + s * s);
+    s *= inv;
+    c *= inv;
+    n.x = c;
+    f72 = (short)(int)(c * 3.7333331f);
+    n.y = s;
+    f74 = (short)(int)(s * 3.7333331f);
+    int r = eRand() & 3;
+    if (i != f78) {
+        Smokelet *e = (Smokelet *)f4A4;
+        do {
+            Smokelet *p = &e[i];
+            if ((i & 3) == r) {
+                p->dx += f72;
+                p->dy += f74;
+            }
+            i++;
+            i = (i == f76) ? 0 : i;
+        } while (i != f78);
+    }
+}
+#endif
