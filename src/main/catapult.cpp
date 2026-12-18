@@ -17,6 +17,7 @@ public:
     ListHead targets;           // 0xF8: nodes whose objects are deleted with it
     ~Catapult();
     AnimationState *animState() { return this; }
+    void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_trigger(int id);
@@ -79,3 +80,45 @@ void Catapult::msg_trigger(int id)
     animInitState(animState());
     animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
 }
+
+#ifdef NONMATCHING
+// NONMATCHING: 57/148 aligned, size 0x21c vs 0x258: retail goes through memory for the view axis and the camera offset
+// (store, reload, normalise in place, dot product read back) and spills one more value around the shadow draw; the
+// order and scheduling of those loads and stores does not follow from the source shape tried here.
+#include "world.h"
+float sqrtf(float x);
+void modelResetOptionalParams(void);
+void modelSetShadowScale(float f);
+void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
+
+// Draws the catapult, with a shadow when the camera is looking along it (skipped when its top half-word is set).
+void Catapult::msg_draw()
+{
+    if (*(int *)((char *)this + 0x54) & 0xFFFF0000)
+        return;
+    Point3 *p = &pos;
+    Point3 d;
+    d.x = p->x - worldCameraPos.x;
+    d.y = p->y - worldCameraPos.y;
+    d.z = p->z - worldCameraPos.z;
+    Point3 f;
+    f.x = worldViewMatrix.m[2];
+    f.y = worldViewMatrix.m[6];
+    f.z = worldViewMatrix.m[10];
+    float inv = 1.0f / sqrtf(f.x * f.x + f.y * f.y + f.z * f.z);
+    f.x *= inv;
+    f.y *= inv;
+    f.z *= inv;
+    modelSetShadowScale(2.917963982f);
+    Matrix34 mat;
+    matMakeTransYaw(&mat, pos, heading + 0x4000);
+    _drawRecord *rec = 0;
+    if (d.x * f.x + d.y * f.y + d.z * f.z < -244.0f)
+        rec = modelDrawShadow((_modelHeader *)resources[1].anim, 1, &mat, animState(), 0);
+    if (*((char *)this + 0x55))
+        modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, animState(), -1, rec, 0);
+    else
+        modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, 0, -1, rec, 0);
+    modelResetOptionalParams();
+}
+#endif
