@@ -1026,7 +1026,7 @@ public:
     unsigned char f6D;
     unsigned char f6E;
     char f6F;
-    unsigned char f70;
+    char f70;
     unsigned short f72;
     unsigned short f74;
     short f76;
@@ -1038,6 +1038,8 @@ public:
     int f4A4;
     StaticFire(Point3 at, float life, int n, float scale);
     ~StaticFire();
+    void init();
+    void newWind(int angle);
     GameObject *clone();
     void updateSmokelets();
 };

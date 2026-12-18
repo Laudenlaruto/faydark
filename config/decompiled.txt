@@ -868,6 +868,7 @@ setPassableState__8HackDoorb                  src/main/stubs13.cpp
 eventDeActivate__11LavaTractor                src/main/stubs13.cpp
 alreadyChained__15ShockProjectileP10GameObject src/main/shockprojectile.cpp
 updateSmokelets__10StaticFire                 src/main/staticfire.cpp
+init__10StaticFire                            src/main/staticfire.cpp
 msg_load__8JumpGatePc                         src/main/jumpgate.cpp
 msg_poke__8JumpGatei                          src/main/jumpgate.cpp
 msg_draw__8JumpGate                           src/main/jumpgate.cpp
