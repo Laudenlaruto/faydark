@@ -1292,3 +1292,15 @@ void SkillPoisonArrow::getRankDescription(unsigned short *buf, int level)
     else
         usprintf(buf, textGetString((char *)D_00478310), (float)x, (float)y, (float)z, 0, 0, 0, 0, 0);
 }
+
+extern const char D_00478488[];
+
+void SkillExplodeArrow::getRankDescription(unsigned short *buf, int level)
+{
+    int a = getRankValue(2, level) / 12;
+    int b = getRankValue(1, level) / 12;
+    int lo;
+    int hi;
+    getRange(0.2f, 0, level, 0, &lo, &hi);
+    usprintf(buf, textGetString((char *)D_00478488), (float)lo, (float)hi, (float)a, (float)b, 0, 0, 0, 0);
+}

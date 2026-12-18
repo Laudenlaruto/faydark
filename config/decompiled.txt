@@ -5076,3 +5076,4 @@ __14FireStormFlareG6Point3T1iP5Skillf  src/main/firestorm.cpp
 getRankDescription__14SkillFireStormPUsi  src/main/skilllevels.cpp
 getRankDescription__16SkillPoisonArrowPUsi  src/main/skilllevels.cpp
 __19MultiFireProjectileG6Point3sP10GameObjectiP5Skill  src/main/multifirector.cpp
+getRankDescription__17SkillExplodeArrowPUsi  src/main/skilllevels.cpp
