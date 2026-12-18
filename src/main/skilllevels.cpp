@@ -1252,3 +1252,29 @@ SkillCyclone::SkillCyclone() : Skill(30, 0)
     name = D_00486208;
     f04 = 1;
 }
+
+extern const char D_004780E0[];
+extern const char D_004780F8[];
+
+void SkillFireStorm::getRankDescription(unsigned short *buf, int level)
+{
+    int x = getRankValue(0, level);
+    int y = getRankValue(1, level);
+    int z = getRankValue(2, level);
+    float t;
+    if (z == 1) {
+        unsigned short *s = textGetString((char *)D_004780E0);
+        float fx = (float)x;
+        float r1;
+        t = fx + fx * 0.2f;
+        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        usprintf(buf, s, fx, r1, (float)y, (float)z, 0, 0, 0, 0);
+    } else {
+        unsigned short *s = textGetString((char *)D_004780F8);
+        float fx = (float)x;
+        float r1;
+        t = fx + fx * 0.2f;
+        r1 = (float)(int)(t >= 0.0f ? t + 0.5f : t - 0.5f);
+        usprintf(buf, s, fx, r1, (float)y, (float)z, 0, 0, 0, 0);
+    }
+}
