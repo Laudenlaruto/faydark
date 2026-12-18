@@ -302,6 +302,10 @@ public:
     int Save(char *);           // writes the camera's part of a saved game, returns its size
     int Load(char *);
     void SetYaw(int);
+    float GetZoomDistance();
+    void SetZoomDistance(float);
+    int GetToggle();
+    void SetNoTargetUpdates(int);
     void SetPitch(int);
     void BuildMatrix(float, float, float, Point3 *);
 #endif

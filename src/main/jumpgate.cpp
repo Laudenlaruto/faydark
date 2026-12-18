@@ -1,4 +1,5 @@
 // Unit main/JumpGate.
+#define CAMERA_METHODS
 #include "gameobject.h"
 #include "net.h"
 
@@ -454,3 +455,127 @@ JumpGate::~JumpGate()
     lightDeactivate(&light);
     ((FxCreatureState *)&f13C)->~FxCreatureState();
 }
+
+#ifdef NONMATCHING
+// NONMATCHING: draft of doJumpEffect, 213/510 aligned, 0x74c vs 0x7f8: the eRand constants and zoom factor are kept in
+// stack slots/$f21 in retail, and the particle and shadow loops schedule differently.
+#include "player.h"
+struct ParticleDef;
+extern ParticleDef jumpParticleJump;
+extern unsigned int eRandState;
+extern char jumpHidden;
+int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, float jitter, unsigned int color);
+void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
+                        float scale, float drift, unsigned int color);
+void hudLetterBox(void);
+void engineSetBlur(int v);
+
+// The jump effect: the camera spins and pulls back, and the players' particles fly to the gate (or lightning when
+// the jump hurts).
+void doJumpEffect(int on)
+{
+    hudNoDraw = 1;
+    hudLetterBox();
+    float zoom = 0.25f;
+    if (gameCam->GetToggle() != 0) {
+        zoom = 1.2f;
+        if (gameCam->GetToggle() != 2)
+            zoom = 1.0f;
+    }
+    engineSetBlur((int)(jumpGateTime * 24.0f + 80.0f));
+    gameCam->SetYaw(gameCam->GetYaw() + (int)(jumpGateTime * 186.0f * (float)on));
+    gameCam->SetZoomDistance(gameCam->GetZoomDistance() - (float)(int)(jumpGateTime * (float)on * (zoom * 1.653974f)));
+    gameCam->SetNoTargetUpdates(5);
+    if (jumpGateHurtDest) {
+        for (int i = 0; i < nmPlayersAlive; i++) {
+            eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+            if ((eRandState >> 16) % 10 == 0) {
+                Creature *c = player[playersAlive[i]].creature;
+                if (jumpHidden == 0) {
+                    Point3 off;
+                    off.x = 0.0f;
+                    off.y = 0.0f;
+                    off.z = 50.0f;
+                    Point3 from;
+                    from.x = c->pos.x + off.x;
+                    from.y = c->pos.y;
+                    from.z = c->pos.z + off.z;
+                    P_StartLightning(from, jumpGatePos, 0x1EC, 4, 7.7f, 4.4f, 0x5E808080);
+                    fxRunCreatureShock(c->getModel(), &c->animation, c->pos, c->heading, &c->fx, 1.5f, c->speedScale, c->fE4,
+                                       0x5E808080);
+                }
+                c->glow.pad = 0x40;
+                c->glow.r2 = 10;
+                c->glow.r = 10;
+                c->glow.g2 = 10;
+                c->glow.g = 10;
+                c->glow.b2 = 0x80;
+                c->glow.b = 0x80;
+                c->glow.a = 0x40;
+            }
+        }
+    } else {
+        if (jumping == 30) {
+            for (int i = nmPlayersAlive; i > 0; i--) {
+                player[playersAlive[nmPlayersAlive - i]].creature->f0FC = frameNm;
+                player[playersAlive[nmPlayersAlive - i]].creature->timers[10] = 0x78;
+            }
+        }
+        int count = (int)(jumpGateTime * 35.0f);
+        for (int i = 0; i < nmPlayersAlive; i++) {
+            Creature *c = player[playersAlive[i]].creature;
+            for (int k = 0; k < 50; k++) {
+                Point3 off;
+                off.x = 0.0f;
+                off.y = 0.0f;
+                off.z = 50.0f;
+                Point3 from = c->pos;
+                from.x += off.x;
+                from.z += off.z;
+                Point3 to = jumpGatePos;
+                Point3 d;
+                d.x = to.x - from.x;
+                d.y = to.y - from.y;
+                d.z = to.z - from.z;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                float t = (int)(eRandState >> 16) * 0.0000152587890625f;
+                Point3 at;
+                at.x = from.x + d.x * t;
+                at.y = from.y + d.y * t;
+                at.z = from.z + d.z * t;
+                Point3 vel;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                vel.x = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                vel.y = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                vel.z = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
+                vel.x *= 5.0f;
+                vel.y *= 5.0f;
+                vel.z *= 5.0f;
+                P_AddParticle(&jumpParticleJump, &at, &vel, 0.0f);
+            }
+            _modelHeader *model = ((Player *)player[playersAlive[i]].creature)->modelHeader;
+            int n = modelGetNmShadowPoints(model);
+            for (int k = count; k > 0; k--) {
+                Point3 spot;
+                float spotF;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                Creature *p = player[playersAlive[i]].creature;
+                modelGetShadowPos(model, &p->animation, p->pos, p->heading, (int)(eRandState >> 16) % n, &spot, &spotF, 0, 1.0f);
+                Point3 vel;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                vel.x = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                vel.y = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
+                eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+                vel.z = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
+                vel.x *= 5.0f;
+                vel.y *= 5.0f;
+                vel.z *= 5.0f;
+                P_AddParticle(&jumpParticleJump, &spot, &vel, 0.0f);
+            }
+        }
+    }
+}
+#endif
