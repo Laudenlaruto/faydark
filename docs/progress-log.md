@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillFireFlares
+- Matched 3 (30.658%, 5079 functions): FireFlare::FireFlare, SpellFireFlares::~SpellFireFlares, and
+  SkillFireFlares::getRankDescription (the gp-relative 0.1999999881 is a plain 0.2f literal, rounded via a local helper).
+- Drafts (NONMATCHING, src/main/spellfireflares.cpp): run 131/146 (size 0x240 vs 0x250; where &off is hoisted, loop
+  alignment), ctor 133/256 (size 0x3f0 vs 0x408; saved-register numbering, the loop's Point3 copies). FireFlare::msg_run
+  stays deferred. main/SkillFireFlares is partial. configure.py --split was denied late in the run, so
+  skillfireflaresdesc.cpp was matched with match.py but its link check is pending.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRiposte
 - No new matches. handleCounter draft 190/279 aligned, size 0x468 = retail (src/main/skillripostecounter.cpp, own file
   because skill.h clashes with creature.h); open: victim spill, saved-register numbering, spot/vel stack offsets.
