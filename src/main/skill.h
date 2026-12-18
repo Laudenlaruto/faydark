@@ -68,6 +68,11 @@ public:
         f08 = v;
         f0C = maxRank;
     }
+    Skill(int maxRank, char owned)
+    {
+        f0C = maxRank;
+        f04 = owned;
+    }
     char pad5C[0x60 - 0x5C];
     virtual void vfn0();
     virtual void vfn1();
@@ -172,7 +177,7 @@ class SkillConvertEnemy : public Skill { public: SkillConvertEnemy();void getRan
 };
 class SkillConvertUndead : public Skill { public: SkillConvertUndead();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillPoisonArrow : public Skill { public: SkillPoisonArrow(); void initRamps(); void getRankDescription(unsigned short *buf, int level); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); };
-class SkillAncestralCall : public Skill { public: void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillAncestralCall : public Skill { public: SkillAncestralCall(); void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillGroundPound : public Skill { public: SkillGroundPound();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillMultiFire : public Skill { public: SkillMultiFire(); void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillShock : public Skill { public: SkillShock();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };

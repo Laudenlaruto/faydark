@@ -838,6 +838,14 @@ SkillFireStorm::SkillFireStorm() : Skill(30)
     f08 = 0;
 }
 
+extern const char D_00478890[];  // "ancestralcall"
+
+SkillAncestralCall::SkillAncestralCall() : Skill(30, (char)1)
+{
+    name = D_00478890;
+    f08 = 0;
+}
+
 SkillFireFlares::SkillFireFlares() : Skill(30)
 {
     name = D_00478600;
