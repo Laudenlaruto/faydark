@@ -165,6 +165,7 @@ public:
     int msg_load(char *buf);
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     void msg_draw();
+    FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind);
 };
 
 class FireBeetle : public Creature {

@@ -133,3 +133,65 @@ void FemaleDarkElf::initType(bool flag)
     }
 }
 #endif
+
+extern GameObject::resourceMap femDarkElfResourceMap[];
+extern const char D_004770D0[]; // "femaledarkelfsoldier"
+extern const char D_004770E8[]; // "femaledarkelfnecro"
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+void animAdd(AnimationState *a, AnimationHeader *h, int mode);
+
+#ifdef NONMATCHING
+// NONMATCHING: 282/287 aligned, same size 0x488: only the item::description member constructor's loop differs (retail loads
+// the counter 3 before the -1 and keeps them in v1/a0, we load -1 first; same in Mummy::Mummy). The soldier and necromancer
+// kinds are named (the others are random): f3C0 1 is the necromancer, with one of 4 chunk sets; the others pick a chunk set
+// from 14, f3C4 and f450 (saved fields) and sometimes a variant in fD0.
+FemaleDarkElf::FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
+    : Creature(pos, heading, femDarkElfResourceMap, 10.0f, tags)
+{
+    c28 = 25;
+    turnSpeed = 1.2f;
+    radius = 15.0f;
+    createdFrame = frameNm;
+    fAC = 9;
+    moveSpeed = 0.0f;
+    damageTaken = 0.0f;
+    active = 0;
+    state = 0;
+    f3C0 = eRand() & 1;
+    if (!strticmp(kind, D_004770D0))
+        f3C0 = 0;
+    else if (!strticmp(kind, D_004770E8))
+        f3C0 = 1;
+    fD0 = 0;
+    f3C4 = 0;
+    f450 = 0;
+    chunkSet = 0;
+    if (f3C0 == 1) {
+        chunkSet = 1 << (eRand() & 3);
+    } else {
+        chunkSet = 1 << (eRand() % 14 + 4);
+        f3C4 = (eRand() & 2) + 0x1D;
+        f450 = eRand() % 3 * 2 + 0x21;
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = eRand() % 3 + 1;
+    }
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    flags64 |= 0x800000000LL;
+    initType(0);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[26].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x12, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x13, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x14, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x15, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xA, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xD, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xE, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
