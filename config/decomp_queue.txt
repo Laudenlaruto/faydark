@@ -132,7 +132,7 @@ partial main/SkillHarmTouch                       10    2104
 partial main/SkillFireStorm                       16    8272
 partial main/SpellDiseaseEffect                     2    2312
 partial main/FireArrowProjectile                   10    2840
-todo  main/SkillPoisonArrow                      12    3896
+wip   main/SkillPoisonArrow                      12    3896
 todo  main/SkillMultiFire                        12    4384
 todo  main/ExplodeArrowProjectile                12    3264
 done   main/SkillArchery                          5     400
