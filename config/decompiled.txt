@@ -5082,3 +5082,4 @@ getRankDescription__17SkillExplodeArrowPUsi  src/main/skilllevels.cpp
 getRankDescription__15SkillFireFlaresPUsi src/main/skillfireflaresdesc.cpp
 _$_12SpellBlessed src/main/spellblesseddtor.cpp
 __18SkillAncestralCall src/main/skilllevels.cpp
+canCast__19SkillSummonSkeletonP8Creature src/main/skillsummonskeletoncancast.cpp
