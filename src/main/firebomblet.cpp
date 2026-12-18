@@ -168,7 +168,7 @@ void FireBombletJr::msg_draw()
     lightResetOptionalParams();
 }
 
-#ifdef NONMATCHING
+#if 0
 // NONMATCHING: first sketch from the m2c output, NOT compiled or compared: randomOffset() (the rejection loop for a random
 // point in the unit sphere, scaled by 5) and FireBombletJr_vt are placeholders, and the constructor is not declared in
 // gameobject.h. Spawned by a FireBomblet at a random point within 5 of it, flung roughly
@@ -242,6 +242,86 @@ void FireBombletJr::bounce()
         }
     }
 }
+
+void objectUpdateInGrid(GameObject *o);
+float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+void fxFlyingFire(Point3 *at, Point3 *dir, float a, float b, bool c);
+
+#ifdef NONMATCHING
+// NONMATCHING: 134/231 aligned, size 0x384 vs 0x3b0, same frame: retail keeps `this` in $s0 and `done` in $s1 (ours the other
+// way round, which shifts most of the function), schedules the box corner arithmetic in a different order, and the
+// attribute loops are the usual unreproduced shape. Flies under gravity (terminal speed -7.03), tumbling; bounces off the
+// floor (dies if nearly still, or once below f60); every 8th frame it burns (attack of kind 0x15) whatever is in its box.
+void FireBombletJr::msg_run()
+{
+    Point3 *p = &pos;
+    Point3 *v = &f4C;
+    int dead = 0;
+    int hit = 0;
+    int done = 0;
+    p->x += v->x;
+    p->y += v->y;
+    p->z += v->z;
+    f4C.z += -0.1097319648f;
+    if (f4C.z < -7.03396368f) {
+        f4C.z = -7.03396368f;
+        done = (signed char)f58 != 0;
+    }
+    objectUpdateInGrid(this);
+    f5A += f5C;
+    if (!done) {
+        float floor = worldFindHeight(world, pos, 4.0f) + radius;
+        if (pos.z <= floor) {
+            if (sqrtf(v->x * v->x + v->y * v->y + v->z * v->z) < 1.0f) {
+                dead = 1;
+            } else {
+                if (floor - pos.z > 18.0f) {
+                    f4C.x = -f4C.x;
+                    f4C.y = -f4C.y;
+                }
+                pos.z = floor;
+                hit = 1;
+                bounce();
+            }
+        }
+        if (!(frameNm & 7)) {
+            Point3 lo, hi;
+            GameObject *list[64];
+            lo.x = pos.x - radius;
+            lo.y = pos.y - radius;
+            lo.z = pos.z - radius;
+            hi.x = pos.x + radius;
+            hi.y = pos.y + radius;
+            hi.z = pos.z + radius;
+            objectFindInBox(lo, hi, list, 0x40);
+            item::description d;
+            for (int n = 0; n < 4; n++) {
+                if (d.attributes[n].type == -1 || d.attributes[n].type == 0x15) {
+                    d.attributes[n].type = 0x15;
+                    d.attributes[n].value = 0;
+                    d.attributes[n].v1 = 1;
+                    d.attributes[n].v2 = 1;
+                    break;
+                }
+            }
+            for (GameObject **o = list; *o; o++) {
+                if (*o != this)
+                    gameAttackResolver(*o, this, 0.0f, 0.0f, 100000, 0, 0, 0x100C040, &d, false);
+            }
+        }
+    }
+    if (pos.z < f60)
+        dead = 1;
+    if (!dead) {
+        fxFlyingFire(&pos, &f4C, 0.0f, (float)(unsigned char)c28, true);
+        if (hit)
+            f5C /= 2;
+    } else {
+        objectAddToDeleteList(this);
+    }
+}
+#endif
 
 extern const char D_00477728[]; // "firebomb.lmp"
 extern const char D_00477768[]; // "catapult_fireball_hit.anm"

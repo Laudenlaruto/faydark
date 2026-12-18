@@ -379,6 +379,9 @@ public:
     GameObject *clone();
     void msg_draw();
     void bounce();
+#ifdef NONMATCHING
+    void msg_run();
+#endif
 };
 
 class FireTrail : public GameObject {
