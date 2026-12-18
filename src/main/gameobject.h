@@ -1001,10 +1001,10 @@ public:
     int f94;
     unsigned char f98;
     unsigned char f99;
-    unsigned char f9A;
-    unsigned char f9B;
+    signed char f9A;
+    signed char f9B;
     unsigned char f9C;
-    unsigned char f9D;
+    signed char f9D;
     float fA0;
     float fA4;
     unsigned short fA8;
@@ -1012,6 +1012,7 @@ public:
     int fAC;
     long long fB0;
 #ifdef NONMATCHING
+    void bounce();
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #endif
     ~FireBomblet();

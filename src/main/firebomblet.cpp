@@ -149,6 +149,49 @@ void FireBombletJr::bounce()
     }
 }
 
+extern const char D_00477728[]; // "firebomb.lmp"
+extern const char D_00477768[]; // "catapult_fireball_hit.anm"
+void floorAdd(Point3 pos, short heading, float size, int a, int b);
+
+#ifdef NONMATCHING
+// NONMATCHING: 157/188 aligned, size 0x2e0 vs 0x2f0: retail loads the 0.33 constant before the f9B branch and keeps the
+// scale in $f3 (loads, then multiplies in place); we pick the constant inside the branches and use $f0.
+// The first bounce plays the hit sound; each one slows it down (a lit one less so). When it turns back up off the floor
+// it leaves a scorch mark now and then (at most three per thrower, counted in the thrower's first byte), and a lit one
+// (f9D) sheds a fire like its Jr.
+void FireBomblet::bounce()
+{
+    if (!f9A)
+        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00477728, (char *)D_00477768), this, 1.0f);
+    f9A++;
+    Point3 *v = &f4C;
+    float k = !f9B ? 0.5f : 0.3299999833f;
+    v->x *= k;
+    v->y *= k;
+    v->z *= k;
+    if (f4C.z < 0.0f) {
+        f4C.z = -f4C.z;
+        if (f9A != 1 && fAC && *(signed char *)fAC < 3 && (syncRand() & 3) == 0) {
+            Point3 p;
+            p.x = pos.x;
+            p.y = pos.y;
+            p.z = fA0 + 1.0f;
+            floorAdd(p, syncRand(), 6.0f, 9, 0);
+            (*(unsigned char *)fAC)++;
+        }
+    }
+    Point3 at;
+    at.z = fA0;
+    if (f9D) {
+        if (cutMode || frameNm % 37 == 0) {
+            at.x = pos.x + ((syncRand() * 0.0000152587890625f - 0.5f) * (syncRand() * 0.0000152587890625f * 40.0f + 10.0f));
+            at.y = pos.y + ((syncRand() * 0.0000152587890625f - 0.5f) * (syncRand() * 0.0000152587890625f * 40.0f + 10.0f));
+            new (blockAlloc(sizeof(StaticFire))) StaticFire(at, 240.0f, (unsigned)syncRand() % 10 * 60 + 240, 0.5f);
+        }
+    }
+}
+#endif
+
 #ifdef NONMATCHING
 // NONMATCHING: matches by itself (tools/match.py OK), but declaring msg_draw in gameobject.h changes the code of
 // Cyclops::Cyclops and Player::msg_hurt (unrelated files), so the declaration and this definition stay out of the build.
