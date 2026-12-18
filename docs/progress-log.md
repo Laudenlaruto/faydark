@@ -3353,3 +3353,4 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillPoisonArrow (wip)
 - msg_collision draft (55/148, raw offsets, attack-call args guessed). getRankDescription matched. PoisonArrowProjectile ctor draft in src/main/poisonarrowctor.cpp (NONMATCHING, 59/112; retail copies the Point3 through stack temporaries). msg_run and msg_collision not yet attempted.
+- PoisonArrowProjectile::msg_run draft (95/238, NONMATCHING; Light/frame counter via raw offsets). Unit now fully attempted: partial.

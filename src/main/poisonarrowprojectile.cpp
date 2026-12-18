@@ -31,6 +31,7 @@ public:
     char pad6C[0xAC - 0x6C];
     Skill *skill;               // 0xAC
     void terminate(int hit);
+    void msg_run();
     void msg_collision(GameObject *other);
 };
 
@@ -102,5 +103,55 @@ void PoisonArrowProjectile::msg_collision(GameObject *other)
     if (other->flags & 0x20)
         *(float *)((char *)other + 0x364) = (float)((PoisonArrowSkillVt *)skill)->getValue(3, rank, skill);
     terminate(2);
+}
+#endif
+
+#ifdef NONMATCHING
+extern ParticleDef poisonFleck;
+extern ParticleDef poisonSmoke;
+void lightUpdatePosition(Light *l);
+
+// NONMATCHING draft of msg_run (not yet compared; vel/done/rank are at 0x54/0x60/0x68 in the class, the frame counter is
+// at 0x6C): flies one step, ends on a hit or after 600 frames, otherwise follows with its light and puffs 46 particles,
+// each from a random point in a unit sphere (rejection sampling) around the arrow, alternating smoke and fleck.
+void PoisonArrowProjectile::msg_run()
+{
+    if (done)
+        return;
+    int *age = (int *)((char *)this + 0x6C);
+    (*age)++;
+    int hit = move(*(Point3 *)((char *)this + 0x54)) & 1;
+    if (hit) {
+        terminate(hit);
+        return;
+    }
+    if (*age >= 0x259) {
+        terminate(0);
+        return;
+    }
+    Light *lt = (Light *)((char *)this + 0x70);
+    *(Point3 *)&lt->x = pos;
+    lightUpdatePosition(lt);
+    for (int i = 0; i < 0x2E; i++) {
+        Point3 d;
+        do {
+            d.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            d.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            d.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+        } while (d.x * d.x + d.y * d.y + d.z * d.z > 1.0f);
+        Point3 vel(d.x * 30.0f, d.y * 30.0f, d.z * 30.0f);
+        Point3 e;
+        do {
+            e.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            e.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            e.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+        } while (e.x * e.x + e.y * e.y + e.z * e.z > 1.0f);
+        Point3 off(e.x * radius * 0.5079949498f, e.y * radius * 0.5079949498f, e.z * radius * 0.5079949498f);
+        Point3 at(pos.x + off.x, pos.y + off.y, pos.z + off.z);
+        if (i & 1)
+            P_AddParticle(&poisonSmoke, &at, &vel, 0.0f);
+        else
+            P_AddParticle(&poisonFleck, &at, &vel, 0.0f);
+    }
 }
 #endif
