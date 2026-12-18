@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): ShockProjectile
+- Drafts (NONMATCHING): ShockProjectile ctor 98/166 aligned (size 0x28c vs 0x2a0; retail keeps a float zero in $f22 and
+  allocates skill/rank to the lower saved registers). msg_run (0xBBC) left deferred.
+- main/ShockProjectile is marked partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): Catapult
 - Drafts (NONMATCHING): Catapult::msg_run 148/155, Catapult::msg_hurt 108/162, Catapult ctor 226/236 aligned (same size),
   msg_draw 57/148. ~Catapult matches under match.py but needs the animation state as a base class, which trips the build.
