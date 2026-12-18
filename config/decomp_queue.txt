@@ -145,7 +145,7 @@ partial main/SkillAncestralCall                   14    4648
 partial main/SkillSummonSkeleton                  12    2928
 partial main/SkillLightningWeapons                10    3224
 partial main/SkillFireWeapons                     13    5776
-todo  main/SkillColdWeapons                      12    4008
+partial main/SkillColdWeapons                     12    4008
 todo  main/SkillRoot                             11    3240
 todo  main/SkillCriticalHit                      13    3192
 todo  main/SkillHolyShield                       10    2216

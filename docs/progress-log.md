@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillColdWeapons
+- No new matches. Drafts: SpellColdWeapons ctor 119/306 aligned (spellcoldweaponsctor.cpp, 0x4c8 vs 0x490) and run
+  106/389 (spellcoldweaponsrun.cpp, 0x5fc vs 0x614; frost particles from a spherical offset around the caster, then the
+  cold attribute on nearby players' weapons). Same attribute helper as the Lightning/Fire spells, type 0x16.
+  main/SkillColdWeapons is partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillFireWeapons
 - Matched SpellFireWeapons::~SpellFireWeapons (embedded Light at 0x20, same arrangement as the SpellBlessed dtor). Ctor draft
   126/301 aligned (spellfireweaponsctor.cpp, 0x4bc vs 0x464): Blessed-style Light init plus the Lightning attribute helper
