@@ -3332,3 +3332,6 @@ Newest first. One entry per working session / scheduled run.
 ## 2026-12-18: main/SkillCyclone (partial)
 - Matched: `SkillCyclone::SkillCyclone()`. Drafts in src/main/spellcyclonector.cpp (standalone stub classes, like the other Spell ctors): `SpellCyclone::SpellCyclone` 62/171 (size 0x280 vs 0x2ac), `SpellCyclone::runEffect` 84/338 (size 0x460 vs 0x550; the m2c `+ 0x40400000` on the icos argument looks like a leftover argument, not transcribed as such).
 - Layout: Light light@0x1C, Point3 f4C, f58 frame, f64/f66 spin angles (+0x6F5 / +0x2E7 per frame), f6C cast position, f78 the cyclone animation. `SpellCyclone::run` is a skeleton, 37/426 (size 0x1c8 vs 0x6c0): the pad-driven movement block and the end-of-spell branch are still to transcribe.
+
+## 2026-12-18: main/SkillHarmTouch (partial)
+- No new exact matches. `SpellHarmTouch::attack` draft in src/main/spellharmtouchattack.cpp (stub classes, NONMATCHING) 66/234 aligned (size 0x2cc vs 0x3b0): glow on the caster, 101 particle pairs from random shadow points of the target, a LightEffect at its head and the skill's damage roll (Skill vtable slot 0x68, the LightEffect argument order is the m2c one).
