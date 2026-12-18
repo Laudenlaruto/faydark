@@ -144,7 +144,7 @@ done  main/SkillMinorHealing                   8    1056
 partial main/SkillAncestralCall                   14    4648
 partial main/SkillSummonSkeleton                  12    2928
 partial main/SkillLightningWeapons                10    3224
-todo  main/SkillFireWeapons                      13    5776
+partial main/SkillFireWeapons                     13    5776
 todo  main/SkillColdWeapons                      12    4008
 todo  main/SkillRoot                             11    3240
 todo  main/SkillCriticalHit                      13    3192

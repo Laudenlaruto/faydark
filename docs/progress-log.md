@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillFireWeapons
+- Matched SpellFireWeapons::~SpellFireWeapons (embedded Light at 0x20, same arrangement as the SpellBlessed dtor). Ctor draft
+  126/301 aligned (spellfireweaponsctor.cpp, 0x4bc vs 0x464): Blessed-style Light init plus the Lightning attribute helper
+  with type 0x15. run (3144 bytes) is deferred. 30.693%, 5085 functions. main/SkillFireWeapons is partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillLightningWeapons
 - No new matches (30.689%, 5084 functions). Drafts (NONMATCHING, own files with local Spell/Skill classes):
   SpellLightningWeapons::run 59/267 aligned (src/main/spelllightningweaponsrun.cpp) and the ctor 147/312
