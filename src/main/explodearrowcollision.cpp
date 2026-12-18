@@ -53,3 +53,40 @@ void ExplodeArrowProjectile::msg_collision(GameObject *)
     terminate(2);
 }
 #endif
+
+#ifdef NONMATCHING
+extern "C" int sprintf(char *, const char *, ...);
+void makeExplosion(Point3 at, float size);
+void gameSetCameraShake(float amount, bool quiet);
+extern char D_004784B8[];       // "impct_mtl_ice%d.anm"
+extern char D_004784D0[];       // "impct_mtl_stone%d.anm"
+extern char D_004784E8[];
+extern char D_004862A0[];       // "fx.lmp"
+
+// NONMATCHING draft (aligned 108/143; the explosion size comes from a max.s the draft could not show, guessed 2.0):
+// ends the arrow once; a hit sounds off on ice or stone, blows up with a flash and shakes the camera.
+void ExplodeArrowProjectile::terminate(int hit)
+{
+    if (!*(int *)((char *)this + 0x60)) {
+        if (hit) {
+            char name[0x40];
+            if (levelFlags & 0x40000) {
+                sprintf(name, D_004784B8, (eRand() & 3) + 1);
+                addEffect(8, pos);
+            } else {
+                sprintf(name, D_004784D0, (eRand() & 3) + 1);
+                addEffect(2, pos);
+            }
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, name), this, 1.0f);
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, D_004784E8), this, 1.0f);
+            makeExplosion(pos, 2.0f);
+            void *fx = blockAlloc(0xBC);
+            if (fx)
+                new (fx) LightEffect(pos, 0, 0, 255.0f, 10.0f, 10.0f, 0, 0, 0, 0, 0, 120.0f, 60.0f);
+            gameSetCameraShake((float)(level / 2), false);
+        }
+        objectAddToDeleteList(this);
+        *(int *)((char *)this + 0x60) = 1;
+    }
+}
+#endif
