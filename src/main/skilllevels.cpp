@@ -728,6 +728,35 @@ SkillCharge::SkillCharge() : Skill(30)
     f08 = 0;
 }
 
+#ifdef NONMATCHING
+// 25/28 aligned, same size: ours hoists the f10 store to the front of the integer stores (same scheduling quirk as
+// SkillShock::initRamps); the float stores are retail's.
+// Charge's per-rank tables.
+void SkillCharge::initRamps()
+{
+    float a = 9.99975872f;
+    float b = 2.999979973f;
+    float c = 1.330980897f;
+    float d = 0.3329949975f;
+    float e = 2.999949932f;
+    f34 = e;
+    f18 = 0x78;
+    f24 = a;
+    f1A = 0x37;
+    f28 = b;
+    f12 = 10;
+    f1C = 3;
+    f2C = c;
+    f14 = 8;
+    f30 = d;
+    f16 = 1;
+    f20 = 0x23;
+    f1E = 1;
+    f0E = 1;
+    f10 = 10;
+}
+#endif
+
 SkillDiseaseBolt::SkillDiseaseBolt() : Skill(30)
 {
     name = D_00477AF0;
