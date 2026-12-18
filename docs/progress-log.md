@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillBlessed
+- Matched SpellBlessed::~SpellBlessed (src/main/spellblesseddtor.cpp; the Spell base dtor is empty because ListHead
+  destroys itself). Draft: SpellBlessed ctor 93/221 aligned, size 0x37c vs 0x358 (retail spills this+8/this+0x10 across
+  the loop; eRand returns int, not unsigned). run (2404 bytes) stays deferred. main/SkillBlessed is partial.
+  configure.py --split was denied, so the link check of the new file is pending.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillFireFlares
 - Matched 3 (30.658%, 5079 functions): FireFlare::FireFlare, SpellFireFlares::~SpellFireFlares, and
   SkillFireFlares::getRankDescription (the gp-relative 0.1999999881 is a plain 0.2f literal, rounded via a local helper).
