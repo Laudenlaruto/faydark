@@ -390,6 +390,7 @@ getRankDescription__19SkillSummonSkeletonPUsi src/main/skilllevels.cpp
 getRankDescription__18SkillRepulseUndeadPUsi  src/main/skilllevels.cpp
 getRankDescription__15SkillHolyShieldPUsi  src/main/skilllevels.cpp
 getRankDescription__12SkillCyclonePUsi        src/main/skilllevels.cpp
+getRankDescription__18SkillDiseaseShieldPUsi  src/main/skilllevels.cpp
 getRankDescription__16SkillCriticalHitPUsi    src/main/skilllevels.cpp
 getRankDescription__17SkillUndeadShieldPUsi   src/main/skilllevels.cpp
 getRankDescription__9SkillRootPUsi            src/main/skilllevels.cpp
