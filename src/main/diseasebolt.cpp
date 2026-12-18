@@ -1,14 +1,14 @@
 // DiseaseBolt (main/DiseaseBolt).
-#include "creature.h"
+#include "gameobject.h"
+#include "list.h"
 
 extern char D_00486170[];       // "fx.lmp"
 extern char D_00477AB8[];       // "skull.vif"
 extern char D_00477AC8[];       // "skull.tex"
+extern char D_00477AA0[];       // the launch sound's name
 
-struct BoltOwner {              // what f54 points at: the creature that cast the bolt sits at 0xC
-    char pad[0xC];
-    Creature *caster;
-};
+void objectAddToRunList(GameObject *o);
+void objectGetSortedCreatureList(Point3 at, short heading, float a, float b, ListHead *out, Creature *except);
 
 struct BoltSkillPad { char pad[0x60]; };
 struct BoltSkill : BoltSkillPad {   // the Skill, seen from here: only its vtable slot 0x70 is called
@@ -25,18 +25,22 @@ struct BoltSkill : BoltSkillPad {   // the Skill, seen from here: only its vtabl
     virtual void s58();
     virtual void s60();
     virtual void s68();
-    virtual short getDamage(int index, int rank, Point2 *at);
+    virtual short getDamage(int index, int rank, ListHead *list);
 };
 
-class DiseaseBolt : public GameObject {
+class Skill;
+
+class DiseaseBolt : public Projectile {
 public:
-    Point2 f4C;
-    BoltOwner *f54;
-    int f58;
+    ListHead f54;               // the caster
+    ListHead f58;               // the creature it homes in on
     BoltSkill *f5C;
-    short f60;
-    char pad62[0x78 - 0x62];
+    short f60;                  // the skill's rank
+    Point3 f64;                 // its velocity
+    int f70;                    // expiry frame
+    int f74;
     int f78;                    // set once it has hit something
+    DiseaseBolt(short heading, int rank, Point3 at, GameObject *owner, Skill *skill);
     void msg_draw();
     void msg_collision(GameObject *other);
 };
@@ -58,6 +62,41 @@ void DiseaseBolt::msg_draw()
     lightResetOptionalParams();
 }
 
+// A skull that flies at 350 along its heading for 300 frames, homing in on the first enemy of its caster within range.
+DiseaseBolt::DiseaseBolt(short h, int rank, Point3 at, GameObject *owner, Skill *skill) : Projectile(at, owner, 0)
+{
+    ListHead *caster = &f54;
+    ListHead *target = &f58;
+    caster->first = 0;
+    target->first = 0;
+    heading = h;
+    f64.z = 0;
+    f64.x = icos(h) * 350.0f;
+    f64.y = isin(heading) * 350.0f;
+    f60 = rank;
+    if (owner)
+        listOnewayLink(caster, &owner->list00, owner);
+    f5C = (BoltSkill *)skill;
+    f70 = frameNm + 300;
+    f74 = frameNm + 10;
+    f78 = 0;
+    if (owner) {
+        ListHead list;
+        ListHead *found = &list;
+        found->first = 0;
+        objectGetSortedCreatureList(pos, heading, 279.999878f, 60.0f, found, 0);
+        for (ListNode *n = list.first; n; n = n->next) {
+            Creature *c = (Creature *)n->object;
+            if (((Creature *)owner)->isEnemy(c)) {
+                listOnewayLink(target, &c->list00, c);
+                break;
+            }
+        }
+    }
+    objectAddToRunList(this);
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AA0), this, 1.0f);
+}
+
 #ifdef NONMATCHING
 // NONMATCHING (109/135 aligned, size 0x228 vs 0x224: retail strength-reduces the attribute loop to two pointers and
 // lays the early return after the isEnemy branch).
@@ -67,8 +106,8 @@ void DiseaseBolt::msg_collision(GameObject *other)
 {
     if (f78 == 0) {
         int fl;
-        if (f54) {
-            if (f54->caster->isEnemy(other) != 0)
+        if (f54.first) {
+            if (((Creature *)f54.first->object)->isEnemy(other) != 0)
                 fl = other->flags;
             else
                 return;
@@ -95,7 +134,7 @@ void DiseaseBolt::msg_collision(GameObject *other)
         }
         float lo = dmg;
         float hi = lo + lo * ((int)eRand() * 0.0000152587890625f) * 0.2f;
-        gameAttackResolver(other, f54 ? f54->caster : 0, lo, hi, 100000, 0, 0, 0, &d, false);
+        gameAttackResolver(other, f54.first ? (GameObject *)f54.first->object : 0, lo, hi, 100000, 0, 0, 0, &d, false);
         f78 = 1;
     }
 }

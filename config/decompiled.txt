@@ -4468,6 +4468,7 @@ cast__18SkillBlindingLightiP8CreatureG6Point3s src/main/skillblindinglight.cpp
 msg_draw__19FireArrowProjectile src/main/firearrowprojectile.cpp
 msg_draw__9FireFlare src/main/fireflare.cpp
 msg_draw__11DiseaseBolt src/main/diseasebolt.cpp
+__11DiseaseBoltsiG6Point3P10GameObjectP5Skill src/main/diseasebolt.cpp
 msg_draw__15ShockProjectile src/main/shockprojectile.cpp
 terminate__19FireArrowProjectilei src/main/firearrowprojectile.cpp
 msg_run__19FireArrowProjectile src/main/firearrowprojectile.cpp

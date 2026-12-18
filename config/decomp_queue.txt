@@ -120,7 +120,7 @@ todo  main/ShockProjectile                       13    5408
 todo  main/StaticFire                            11    7072
 partial  main/SkillGroundPound                     10    5400
 partial main/SkillCharge                   12    5720
-todo  main/SkillDiseaseBolt                      14    5968
+wip  main/SkillDiseaseBolt                     14    5968
 partial main/SkillDiseaseTrail                     14    7416
 todo  main/SkillDiseaseShield                    12    4976
 partial main/DiseaseCorpse                          6    3368
