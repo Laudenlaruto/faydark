@@ -37,3 +37,30 @@ FireBomb::FireBomb(Point3 pos, short heading, char **tags) : GameObject(pos, bom
 #endif
 
 FireBomblet::~FireBomblet() { lightDeactivate(&light); }
+
+struct Amb4 {
+    short s[4];
+};
+extern Amb4 D_004860D0[];
+void matIdent(Matrix34 *m);
+void matTrans(Matrix34 *m, float x, float y, float z);
+void matRot(Matrix34 *m, int axis, short angle);
+
+#ifdef NONMATCHING
+// NONMATCHING: matches by itself (tools/match.py OK), but declaring msg_draw in gameobject.h changes the code of
+// Cyclops::Cyclops and Player::msg_hurt (unrelated files), so the declaration and this definition stay out of the build.
+// Lit by the ambient light alone, turned by its heading and its tumble.
+void FireBomblet::msg_draw()
+{
+    Matrix34 mat;
+    Amb4 amb = D_004860D0[0];
+    lightSetAmbientOffset(amb.s);
+    lightSetAmbientOnly();
+    matIdent(&mat);
+    matTrans(&mat, pos.x, pos.y, pos.z);
+    matRot(&mat, 2, heading);
+    matRot(&mat, 0, fA8);
+    modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0, pos, &mat, 0, fB0, 0, 0);
+    lightResetOptionalParams();
+}
+#endif

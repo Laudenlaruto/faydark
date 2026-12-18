@@ -1007,6 +1007,9 @@ public:
     long long fB0;
     ~FireBomblet();
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_draw();
+#endif
 };
 
 class StaticFire : public GameObject {
