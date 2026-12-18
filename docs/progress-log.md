@@ -8,6 +8,13 @@ Newest first. One entry per working session / scheduled run.
   branch's skill vcalls and rand-scale constants differ), SpellCharge ctor 56/158, SkillCharge::initRamps 25/28.
 - main/SkillCharge is marked partial.
 
+## 2026-12-18 (unattended run, 06:40-08:00 UTC): SkillDiseaseBolt
+- Matched: DiseaseBolt::DiseaseBolt (local ListHead pointers reproduce the inlined ctor's registers; 279.999878f is the exact
+  literal).
+- Drafts (NONMATCHING): DiseaseBolt::msg_collision 109/135, DiseaseBolt::msg_run 415/869 (frame layout matches; retail
+  stores the scaled sphere point before adding the position), SkillDiseaseBolt::initRamps 20/22 (known hoisted-store quirk).
+- main/SkillDiseaseBolt is marked partial.
+
 ## 2026-12-18 (unattended run, 03:30-04:50 UTC): Line, Cthulu, JumpGate, FireBomblet, Catapult
 - Matched: FireBombletJr::msg_draw (ambient is D_004860D8), FireBombletJr::bounce (f59 is a signed char, `%` needs an
   (unsigned) cast, explicit x/y/z temporaries give retail's load/multiply/store order).

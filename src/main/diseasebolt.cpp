@@ -1,6 +1,7 @@
 // DiseaseBolt (main/DiseaseBolt).
 #include "gameobject.h"
 #include "list.h"
+#include "vec.h"
 
 extern char D_00486170[];       // "fx.lmp"
 extern char D_00477AB8[];       // "skull.vif"
@@ -43,6 +44,28 @@ public:
     DiseaseBolt(short heading, int rank, Point3 at, GameObject *owner, Skill *skill);
     void msg_draw();
     void msg_collision(GameObject *other);
+    void msg_run();
+    void inSphere(Point3 *v)
+    {
+        do {
+            v->x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            v->y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            v->z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+        } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
+    }
+    void burst(ParticleDef *def, float spread, float speed, Point3 *at, Point3 *v)
+    {
+        inSphere(at);
+        at->x *= spread;
+        at->y *= spread;
+        at->z *= spread;
+        *at += pos;
+        inSphere(v);
+        v->x *= speed;
+        v->y *= speed;
+        v->z *= speed;
+        P_AddParticle(def, at, v, 0.0f);
+    }
 };
 
 // A green-lit skull, turned a quarter and a bit from the bolt's heading.
@@ -136,6 +159,58 @@ void DiseaseBolt::msg_collision(GameObject *other)
         float hi = lo + lo * ((int)eRand() * 0.0000152587890625f) * 0.2f;
         gameAttackResolver(other, f54.first ? (GameObject *)f54.first->object : 0, lo, hi, 100000, 0, 0, 0, &d, false);
         f78 = 1;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+extern char D_00477AD8[];       // the burst sound's name
+extern ParticleDef diseaseParticle1, diseaseParticle2, diseaseParticle3;
+
+// NONMATCHING (415/869 aligned, size 0xc80 vs 0xd94: retail stores the scaled sphere point back to the stack before adding
+// the position and keeps the three rand scales in memory; the frame layout already matches).
+// The bolt's per-frame run: a trail of particles, a turn towards its target, the move, and the burst when it ends.
+void DiseaseBolt::msg_run()
+{
+    Point3 v;
+    Point3 at;
+    for (int i = 0; i < 5; i++)
+        burst(&diseaseParticle1, 10.0f, 16.0f, &at, &v);
+    for (int i = 0; i < 5; i++)
+        burst(&diseaseParticle2, 15.0f, 5.0f, &at, &v);
+    for (int i = 0; i < 6; i++)
+        burst(&diseaseParticle3, 15.0f, 5.0f, &at, &v);
+    if (f58.first && f74 < frameNm) {
+        int turn = f5C->getDamage(1, f60, &f4C) * 0xB6;
+        GameObject *t = (GameObject *)f58.first->object;
+        int diff = iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading;
+        int mag = diff < 0 ? -diff : diff;
+        if (mag < turn)
+            heading = heading + diff;
+        else if (diff <= 0)
+            heading = heading - turn;
+        else
+            heading = heading + turn;
+        f64.x = icos(heading) * 350.0f;
+        f64.y = isin(heading) * 350.0f;
+        f64.z = 0;
+    }
+    int r = move(f64);
+    if (r & 2) {
+        if (f78)
+            f70 = 0;
+    }
+    if (r & 1)
+        f70 = 0;
+    if (frameNm >= f70) {
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486170, D_00477AD8), this, 1.0f);
+        addEffect(0xC, pos);
+        for (int i = 0; i < 10; i++) {
+            burst(&diseaseParticle1, 10.0f, 96.0f, &at, &v);
+            burst(&diseaseParticle2, 15.0f, 30.0f, &at, &v);
+            burst(&diseaseParticle3, 15.0f, 30.0f, &at, &v);
+        }
+        delete this;
     }
 }
 #endif
