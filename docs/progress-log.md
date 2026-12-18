@@ -3352,4 +3352,4 @@ Newest first. One entry per working session / scheduled run.
 - msg_collision draft in src/main/firearrowprojectile.cpp (NONMATCHING, 79/261 aligned; raw offsets for owner 0x4C, skill 0xAC, level 0x6C; descriptor attribute fill is a helper, retail unrolls it). Ctor draft 68/121. Candidates list rows are all volatile-based, skipped.
 
 ## main/SkillPoisonArrow (wip)
-- getRankDescription matched. PoisonArrowProjectile ctor draft in src/main/poisonarrowctor.cpp (NONMATCHING, 59/112; retail copies the Point3 through stack temporaries). msg_run and msg_collision not yet attempted.
+- msg_collision draft (55/148, raw offsets, attack-call args guessed). getRankDescription matched. PoisonArrowProjectile ctor draft in src/main/poisonarrowctor.cpp (NONMATCHING, 59/112; retail copies the Point3 through stack temporaries). msg_run and msg_collision not yet attempted.
