@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (unattended run, 20:40-22:00 UTC): StaticFire
+- No new matches. Existing drafts rechecked (newWind 66/70: retail truncates the sine product first, none of the source
+  orderings tried changes it; ctor from tags 101/155). The (Point3, float, int, float) ctor needs a typeid comparison loop
+  and is not drafted; msg_run and msg_draw are large and untouched.
+- main/StaticFire stays wip (msg_draw is still todo).
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): ShockProjectile
 - Drafts (NONMATCHING): ShockProjectile ctor 98/166 aligned (size 0x28c vs 0x2a0; retail keeps a float zero in $f22 and
   allocates skill/rank to the lower saved registers). msg_run (0xBBC) left deferred.
