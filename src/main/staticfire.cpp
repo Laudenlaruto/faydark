@@ -141,3 +141,54 @@ void StaticFire::addSmokelet()
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern char D_00486118[];  // "bigOne"
+extern char D_004778C8[];  // "smallOne"
+extern char D_004778D8[];  // "lockWind"
+extern char D_00486120[];  // "radius"
+extern char D_00486128[];  // "density"
+extern char D_00486130[];  // "fire"
+
+// NONMATCHING (101/155 aligned): same operations, but retail stores the zero offset to the stack first and schedules the
+// Light stores around the Point3 copy differently (it is 2 instructions longer).
+// A fire placed in the world: an orange light just above it, and the tags choose its size and behaviour.
+StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
+{
+    Point3 lp;
+    Point3 off;
+    off.x = 0.0f;
+    off.y = 0.0f;
+    off.z = 36.0f;
+    lp.x = pos.x + off.x;
+    lp.y = pos.y;
+    lp.z = pos.z + off.z;
+    light.castsFloorLight = 0;
+    *(Point3 *)&light.x = lp;
+    light.worldRadius = 120.0f;
+    light.worldDirZ = 6.944443885e-05f;
+    light.worldDirW = 0.0f;
+    light.worldCol[0] = 0xFF;
+    light.worldCol[1] = 0x80;
+    light.worldCol[3] = -0x10;
+    light.radius = 120.0f;
+    light.intensity = 6.944443885e-05f;
+    light.colR = 0xFF;
+    light.colG = 0x80;
+    light.colB = 0;
+    light.f10 = -0x10;
+    light.worldCol[2] = 0;
+    light.mode = 0;
+    lightAdd(&light);
+    f6F = findTagString(D_00486118, 0) ? findTagInt(D_00486118, 0) : 0;
+    f70 = findTagString(D_004778C8, 0) ? findTagInt(D_004778C8, 0) : 0;
+    init();
+    if (findTagString(D_004778D8, 0))
+        f6C = findTagInt(D_004778D8, 0);
+    if (findTagString(D_00486120, 0))
+        radius = (float)findTagInt(D_00486120, 0);
+    if (findTagString(D_00486128, 0))
+        f54 = (float)findTagInt(D_00486128, 0);
+    f6E = findTagString(D_00486130, 0) ? findTagInt(D_00486130, 0) : 1;
+}
+#endif
