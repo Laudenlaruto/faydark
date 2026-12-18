@@ -125,7 +125,7 @@ partial main/SkillDiseaseTrail                     14    7416
 partial main/SkillDiseaseShield                   12    4976
 partial main/DiseaseCorpse                          6    3368
 partial main/SkillDarkness                       11    3336
-todo  main/SkillConvertEnemy                      9    2464
+wip   main/SkillConvertEnemy                     9    2464
 todo  main/SkillConvertUndead                    10    2648
 todo  main/SkillCyclone                          12    4776
 todo  main/SkillHarmTouch                        10    2104
