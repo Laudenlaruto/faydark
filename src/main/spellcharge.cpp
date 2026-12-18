@@ -51,6 +51,7 @@ public:
 };
 
 class Skill;
+struct GameObject;
 
 class Spell {
 public:
@@ -85,6 +86,7 @@ public:
     SpellCharge(int rank, Creature *caster, Skill *skill);
     virtual ~SpellCharge();
     virtual void run(Point3 p, short heading);
+    void hitSomething(GameObject *other);
     Point3 randomInSphere()
     {
         Point3 v;
@@ -162,7 +164,7 @@ struct Matrix33;
 void modelGetShadowPos(_modelHeader *m, AnimationState *anim, Point3 at, short heading, int n, Point3 *pos, float *spin,
                        Matrix33 *mat, float scale);
 
-struct ChargeCasterBase {
+struct GameObjectBase {
     char pad00[0xC];
     unsigned flags;             // 0x0C
     Point3 pos;                 // 0x10
@@ -172,9 +174,24 @@ struct ChargeCasterBase {
     short heading;              // 0x38
     char pad3A[0x48 - 0x3A];
 };
-struct ChargeCaster : ChargeCasterBase {
+struct GameObject : GameObjectBase {
+    // GameObject's vtable in order (see creature.h), only as far as the charge uses it.
+    virtual ~GameObject();
+    virtual void msg_hurt(float damage, GameObject *from, int kind);
+    virtual void msg_trigger(int id);
+    virtual void msg_run();
+    virtual void msg_draw();
+    virtual void msg_collision(GameObject *other);
+    virtual void msg_route(int restart);
+    virtual int msg_load(char *buf);
+    virtual int msg_save(char *buf);
+    virtual void msg_collisionWorld(Point3 where);
+    virtual void msg_moveCollision(GameObject **others);
+    virtual void msg_alert(int kind, float radius, Point3 where, GameObject *who);
+    virtual int msg_getPokeName(unsigned short *buf, int who);
+    virtual void msg_poke(int who);
+    virtual GameObject *clone();
     virtual _modelHeader *getModel();
-    virtual void msg_hurt(float damage, ChargeCaster *from, int kind);
     char pad4C[0x124 - 0x4C];
     char animation[1];          // 0x120
     char pad121[0x19C - 0x121];
@@ -197,7 +214,7 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float fadeIn, float f
 void SpellCharge::run(Point3 p, short heading)
 {
     if (f48 != 0 || (float)(unsigned)(frameNm - frames) > 45.0f) {
-        ChargeCaster *c = (ChargeCaster *)caster;
+        GameObject *c = (GameObject *)caster;
         if (c->flags & 0x40) {
             if (f48 != 0) {
                 c->state = 3;
@@ -225,7 +242,7 @@ void SpellCharge::run(Point3 p, short heading)
             q.z = caster->pos.z + e.z;
             P_ExtendTrail(trail[i], q);
         }
-        ChargeCaster *c = (ChargeCaster *)caster;
+        GameObject *c = (GameObject *)caster;
         _modelHeader *model = c->getModel();
         int n = modelGetNmShadowPoints(model);
         for (int i = 0; i < 4; i++) {
@@ -248,6 +265,104 @@ void SpellCharge::run(Point3 p, short heading)
         up.z = 60.0f;
         light.pos = caster->pos + up;
         lightUpdatePosition(&light);
+    }
+}
+
+struct SkillBase {
+    char pad00[0x60];
+};
+// The skill's vtable up to getRankValue (slot 0x58); the slots before it are not named here.
+struct SkillObj : SkillBase {
+    virtual void s08();
+    virtual void s10();
+    virtual void s18();
+    virtual void s20();
+    virtual void s28();
+    virtual void s30();
+    virtual void s38();
+    virtual void s40();
+    virtual void s48();
+    virtual void s50();
+    virtual int getRankValue(int which, int level);
+};
+int soundPlaySequence(AnimationHeader *h, GameObject *c, float volume);
+void gameSetCameraShake(float amount, bool quiet);
+void addEffect(int kind, Point3 at);
+void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
+int gameAttackResolver(GameObject *victim, GameObject *attacker, float minDamage, float maxDamage, int kind, int a, int b,
+                       int flagsArg, item::description *weapon, bool c);
+extern char D_00477A48[];
+extern ParticleDef chargeHit;
+
+// NONMATCHING (170/441 aligned, size 0x6e4 vs 0x63c; sparks branch exact, target branch's skill vcalls and rand-scale constants differ): the charge's impact. The first hit plays the sound and shakes the camera; on a target it
+// hurts it (rank value 0, rolled up to a fifth of... see the rank table), everything in the radius (rank value 2, times 12) takes
+// the second rank value, and a ring of hit particles goes off; without a target eight sparks fly about. Then it is spent.
+void SpellCharge::hitSomething(GameObject *other)
+{
+    if (f48 == 0) {
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A48), caster, 1.0f);
+        gameSetCameraShake(10.0f, false);
+        if (other == 0) {
+            for (int i = 0; i < 8; i++) {
+                Point3 at;
+                at.x = (caster->pos.x - 6.0f) + (float)(int)(eRand() % 12);
+                at.y = (caster->pos.y - 6.0f) + (float)(int)(eRand() % 12);
+                at.z = ((caster->pos.z + 36.0f) - 36.0f) + (float)(int)(eRand() % 72);
+                addEffect(2, at);
+            }
+        } else {
+            SkillObj *sk = (SkillObj *)skill;
+            char r0 = rank;
+            int dmg = sk->getRankValue(0, r0);
+            int radius = sk->getRankValue(2, r0) * 12;
+            GameObject *c = (GameObject *)caster;
+            if (other->flags & 0x40) {
+                other->msg_hurt(0.0f, c, 0x40000);
+            } else {
+                float f = (float)dmg;
+                gameAttackResolver(other, c, f, f + f * ((float)eRand() * 1.52587890625e-05f) * 1.0f, 100000, 0, 0, 0x8C040, 0,
+                                   false);
+            }
+            if (radius != 0) {
+                float r = (float)radius;
+                Point3 lo;
+                lo.x = c->pos.x - r;
+                lo.y = c->pos.y - r;
+                lo.z = c->pos.z - r;
+                Point3 hi;
+                hi.x = c->pos.x + r;
+                hi.y = c->pos.y + r;
+                hi.z = c->pos.z + r;
+                GameObject *list[128];
+                objectFindInBox(lo, hi, list, 0x80);
+                int splash = sk->getRankValue(1, r0);
+                for (int i = 0; list[i] != 0; i++) {
+                    GameObject *o = list[i];
+                    if (o != c && o != other && !(o->flags & 8)) {
+                        if (o->flags & 0x40) {
+                            o->msg_hurt(0.0f, c, 0x40000);
+                        } else {
+                            float f = (float)splash;
+                            gameAttackResolver(o, c, f, f + f * ((float)eRand() * 1.52587890625e-05f) * 1.0f, 100000, 0, 0,
+                                               0x8C040, 0, false);
+                        }
+                    }
+                }
+                for (int a = 0; a <= 0xFFFF; a += 500) {
+                    Point3 at;
+                    at.x = c->pos.x + icos(a) * r;
+                    at.y = c->pos.y + isin(a) * r;
+                    at.z = c->pos.z + 5.0f;
+                    Point3 v = randomInSphere() * 10.0f;
+                    v.z = (float)eRand() * 1.52587890625e-05f * 5.0f + 10.0f;
+                    P_AddParticle(&chargeHit, &at, &v, 0.0f);
+                    at.x = c->pos.x + icos(a) * r * 0.5f;
+                    at.y = c->pos.y + isin(a) * r * 0.5f;
+                    P_AddParticle(&chargeHit, &at, &v, 0.0f);
+                }
+            }
+        }
+        f48 = 1;
     }
 }
 #endif
