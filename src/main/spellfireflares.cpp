@@ -29,11 +29,25 @@ struct Light {
 };
 void lightDeactivate(Light *l);
 
-class GameObject {
+struct GameObjectHead {
+    char pad00[0x10];
+    Point3 pos;                 // 0x10
+    char pad1C[0x48 - 0x1C];
+};
+class GameObject : public GameObjectHead {
 public:
-    char pad00[0x48];
     virtual ~GameObject();
 };
+class FireFlareRef : public GameObject {
+public:
+    char pad4C[0x5C - 0x4C];
+    short angle;                // 0x5C: the flare's angle round the caster
+};
+void objectUpdateInGrid(GameObject *o);
+void lightUpdatePosition(Light *l);
+float icos(int a);
+float isin(int a);
+extern int frameNm;
 
 class Creature;
 class Skill;
@@ -46,7 +60,7 @@ public:
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
     virtual ~Spell();
-    virtual void run(int p, short heading);
+    virtual void run(Point3 p, short heading);
     virtual void draw();
 };
 inline Spell::~Spell() {}
@@ -59,9 +73,12 @@ public:
     GameObject *f24;
     int f28;
     Light light;                // 0x2C
-    char pad68[0x74 - 0x68];
+    int f68;                    // 0x68: radius of the ring
+    short f6C;                  // 0x6C: how far each flare turns per frame
+    int f70;                    // 0x70: how far the flares have spread (grows to f68)
     int sound;                  // 0x74
     virtual ~SpellFireFlares();
+    void run(Point3 p, short heading);
     void operator delete(void *p) { blockFree(p); }
 };
 
@@ -78,3 +95,52 @@ SpellFireFlares::~SpellFireFlares()
     sound = -1;
     lightDeactivate(&light);
 }
+
+#ifdef NONMATCHING
+// NONMATCHING: 131/146 aligned, size 0x240 vs 0x250 (where &off is hoisted, loop alignment nops)
+// The flares circle the point the spell was cast at, spreading out and pulsing, until the spell runs out.
+void SpellFireFlares::run(Point3 p, short heading)
+{
+    Point3 *pp = &p;
+    if (frameNm < f28) {
+        int spread = f70;
+        if (spread < f68) {
+            f70 = spread + 2;
+            spread = f70;
+        }
+        Light *l = &light;
+        int radius = f68 + spread;
+        int count = 0;
+        Point3 off;
+        Point3 *po = &off;
+        radius += (int)((isin(frameNm * 3000) + isin(frameNm * 1500)) * 12.0f);
+        float r = (float)radius;
+        l->radius = r;
+        l->worldRadius = r;
+        l->worldDirZ = l->intensity = 1.0f / (r * r);
+        l->pos = p;
+        lightUpdatePosition(l);
+        ListNode *n = flares.first;
+        if (n) {
+            do {
+                count++;
+                FireFlareRef *o = (FireFlareRef *)n->object;
+                ListNode *next = n->next;
+                o->angle += f6C;
+                po->x = icos(o->angle) * (float)f70;
+                po->y = isin(((FireFlareRef *)n->object)->angle) * (float)f70;
+                po->z = 0.0f;
+                po->x += pp->x;
+                po->y += pp->y;
+                po->z += pp->z;
+                ((GameObject *)n->object)->pos = *po;
+                objectUpdateInGrid((GameObject *)n->object);
+                n = next;
+            } while (n);
+        }
+        if (count == 0 && this)
+            delete this;
+    } else if (this)
+        delete this;
+}
+#endif
