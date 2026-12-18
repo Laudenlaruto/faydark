@@ -4714,6 +4714,7 @@ __26SpellSecondaryUndeadShieldifP8Creature   src/main/spellsecondaryundeadshield
 _$_26SpellSecondaryUndeadShield                src/main/spellsecondaryundeadshield.cpp
 _$_17SpellUndeadShield                        src/main/spellundeadshield.cpp
 __17SpellUndeadShieldiP8CreatureP5Skill       src/main/spellundeadshield.cpp
+_$_15SpellFireFlares                          src/main/spellfireflares.cpp
 ConvertTo__C7VIQuatDR8VIVect3D                 src/engine/viquatd.cpp
 Mul__7VIQuatDRC7VIQuatDT1                      src/engine/viquatd.cpp
 Normalize__7VIQuatD                            src/engine/viquatd.cpp
