@@ -3498,3 +3498,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillPoisonRain (partial)
 - Matched: SkillPoisonRain::getRankDescription (same scaled() inline as DismissUndead, two texts keyed on the third rank value). Drafts (NONMATCHING): cast 74/81 (rank and caster swap saved registers), PoisonRain ctor 94/176 (retail passes two more floats to LightEffect than its declaration takes). Deferred: PoisonRain::msg_run (1708), initRamps, the static-init pair. Header: SkillPoisonRain gets cast under NONMATCHING and getRankDescription unconditionally.
+
+## main/Boat (partial)
+- Matched: Boat::Boat, SkulBoat::SkulBoat (local Vehicle : GameObject base with Vehicle(at, heading, tags, 1) and Reset(int); worldCheckForWater(world, pos, 32.0f, &pos.z)). Drafts (NONMATCHING): Boat::set and SkulBoat::set 60/82 (same tuning values; retail stores 0x37C before the setMassAndIBody call and 0x378 after). Not started: Boat::doMyUniqueForces (616), SkulBoat::doMyUniqueForces (660).
