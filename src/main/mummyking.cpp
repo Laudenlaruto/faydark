@@ -159,8 +159,7 @@ SpawnMummy::SpawnMummy(Point3 pos, char *tag, GameObject *who) : DustDevil(pos)
 extern GameObject::resourceMap mummykingResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
-// The king's state after the Creature part (members in creature.h would shift playerNewQuickSpellToggle and
-// hudAssignSpellBookSpell, so the constructor overlays them).
+// The king's state after the Creature part, not in creature.h yet: the constructor overlays it.
 struct MummyKingData {
     char padCreature[0x3C0];
     int weapon;                 // 0x3C0

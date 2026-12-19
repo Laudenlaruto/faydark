@@ -105,9 +105,6 @@ void StaticFire::newWind(int angle)
 }
 #endif
 
-#ifdef NONMATCHING
-// NONMATCHING: matches by itself (tools/match.py OK), but declaring addSmokelet in gameobject.h changes the code of
-// Player::msg_hurt (unrelated file), so the declaration and this definition stay out of the build.
 // Adds a smokelet at a random point inside the fire's sphere (folded above the ground), with a random sideways drift.
 void StaticFire::addSmokelet()
 {
@@ -140,7 +137,6 @@ void StaticFire::addSmokelet()
         f78 = n;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 extern char D_00486118[];  // "bigOne"

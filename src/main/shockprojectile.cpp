@@ -34,12 +34,10 @@ int ShockProjectile::alreadyChained(GameObject *obj)
 
 ShockProjectile::~ShockProjectile() {}
 
-#ifdef NONMATCHING
-// NONMATCHING: matches by itself (tools/match.py OK), but declaring buildShockChainList in gameobject.h changes the code of
-// Player::msg_hurt (unrelated file), so the declaration and this definition stay out of the build.
 #include "list.h"
 #include "vec.h"
 
+#ifdef NONMATCHING
 extern char D_00486108[];       // lump name
 extern char D_00477868[];       // sound sequence name
 float sqrtf(float x);
@@ -114,6 +112,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), this, 1.0f);
 }
+#endif
 
 // Picks the nearest unchained object of the list at 0x50 within range and links it, then goes on from there until the depth is spent.
 void ShockProjectile::buildShockChainList(Point3 *from)
@@ -146,4 +145,3 @@ void ShockProjectile::buildShockChainList(Point3 *from)
         }
     }
 }
-#endif

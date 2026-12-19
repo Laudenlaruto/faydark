@@ -348,8 +348,8 @@ public:
     int f50;
     int f54;
     GameObject *clone();
-#ifdef NONMATCHING
     FireBomb(Point3 pos, short heading, char **tags);
+#ifdef NONMATCHING
     void msg_run();
 #endif
 };
@@ -1057,8 +1057,8 @@ public:
     ~StaticFire();
     void init();
     void newWind(int angle);
-#ifdef NONMATCHING
     void addSmokelet();
+#ifdef NONMATCHING
     void msg_draw();
     StaticFire(Point3 at, short h, char **tags);
 #endif
@@ -1192,8 +1192,8 @@ public:
     ~ShockProjectile();
 #ifdef NONMATCHING
     ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank);
-    void buildShockChainList(Point3 *from);
 #endif
+    void buildShockChainList(Point3 *from);
 };
 
 class Savepoint : public GameObject {

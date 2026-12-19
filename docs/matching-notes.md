@@ -546,8 +546,14 @@ section, one bullet each, subject in bold first.
   - *A function that only matches with an unused declaration in a header*: move the function out (hudassignspell.cpp,
     firebombletdraw.cpp, objectgrid.cpp).
   - *Aliases of one global with different types* (GLibData): casts of the one `extern char GLibData[]`.
-- hudAssignSpellBookSpell is out of reach of the shared headers now (hudassignspell.cpp): notes that keep a declaration
-  out of a header because of it are out of date, unless they also name playerNewQuickSpellToggle or another function.
+- Out of reach of the shared headers now, each in a file of its own with stand-in declarations: hudAssignSpellBookSpell
+  (hudassignspell.cpp), playerNewQuickSpellToggle (playerquickspell.cpp), Player::msg_hurt (playerhurt.cpp) and
+  Cyclops::Cyclops (cyclopsctor.cpp). A note that keeps a declaration out of a header because of one of these is out of
+  date: declare it, list the function and build. MummyKing::setState, FireBomb::FireBomb, StaticFire::addSmokelet and
+  ShockProjectile::buildShockChainList had matched for days and only waited for that.
+- So when a finished function is blocked by a victim, move the victim: it usually matches at the first try (all four did),
+  and it frees every other function it was blocking. Known ones left: playerGetPotionsLeft (player.cpp, has a static
+  table), playerEvadeHandler (player.cpp).
 
 ## More matching notes (run of 2026-12-18)
 

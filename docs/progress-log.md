@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-19 (interactive): functions that kept others out of the build
+- Moved to files of their own: playerNewQuickSpellToggle, Player::msg_hurt, Cyclops::Cyclops (hudAssignSpellBookSpell the
+  day before). They changed with every new name in the shared headers.
+- Matched (they matched alone already, their declarations were what was blocked): MummyKing::setState,
+  FireBomb::FireBomb, StaticFire::addSmokelet, ShockProjectile::buildShockChainList.
+
 ## 2026-12-18 (interactive): fake matches cleared, upstream import fixed
 - fakematch.py reports nothing in the whole of src/ (452 constructs on 2026-12-17, counting about 430 literal-pool
   externs). The 35 initRamps listed through volatile views, Vehicle::startGuessForce, Vehicle::startForces,

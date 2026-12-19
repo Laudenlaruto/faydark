@@ -3983,7 +3983,7 @@ playerCanBlock__Fii                              src/main/player.cpp
 playerNewQuickSpellToggle__6PlayerP3pad          src/main/playerquickspell.cpp
 playerEvadeHandler__6PlayerP3pad                 src/main/player.cpp
 recomputePaperDollModifiers__Fi                  src/main/player.cpp
-msg_hurt__6PlayerfP10GameObjecti                 src/main/player.cpp
+msg_hurt__6PlayerfP10GameObjecti                 src/main/playerhurt.cpp
 eqFind__FPci                                     src/main/player.cpp
 playerCheckRecallHotKey__Fv                      src/main/player.cpp
 playerRaisePlayer__FiG6Point3                    src/main/player.cpp
@@ -4219,7 +4219,7 @@ loseBodyPart__8Scorpioni                         src/main/scorpion.cpp
 setState__8Scorpioni                             src/main/scorpion.cpp
 msg_save__8FroglockPc                            src/main/froglock.cpp
 msg_load__7CyclopsPc                             src/main/cyclops.cpp
-__7CyclopsG6Point3sPPci                          src/main/cyclops.cpp
+__7CyclopsG6Point3sPPci                          src/main/cyclopsctor.cpp
 msg_draw__6Wraith                                src/main/wraith.cpp
 isEnemy__6WraithP10GameObject                    src/main/wraith.cpp
 msg_load__8FroglockPc                            src/main/froglock.cpp
@@ -5100,3 +5100,6 @@ _$_11DiseaseBolt                                 src/main/diseasebolt.cpp
 __tf11DiseaseBolt                                src/main/diseasebolt.cpp
 __tf9FireStorm                                   src/main/firestorm.cpp
 setState__9MummyKingi                            src/main/mummyking.cpp
+__8FireBombG6Point3sPPc                          src/main/firebomblet.cpp
+buildShockChainList__15ShockProjectileP6Point3   src/main/shockprojectile.cpp
+addSmokelet__10StaticFire                        src/main/staticfire.cpp
