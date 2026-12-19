@@ -161,7 +161,7 @@ partial main/SkillConeOfFire                     13    4800
 done  main/SkillRegeneration                     7     328
 partial main/SkillWizardBeam                       12   10288
 partial  main/SkillBlindingLight                    14    3336
-todo  main/SkillRepulseUndead                     9    1456
+wip  main/SkillRepulseUndead                     9    1456
 todo  main/SkillDismissUndead                    13    5616
 todo  main/SkillShockOfFrost                     19    9280
 done  main/SkillLifeTap                         7     600
