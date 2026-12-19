@@ -5088,3 +5088,4 @@ _$_16SpellFireWeapons src/main/spellfireweaponsdtor.cpp
 __9SpellRootiP8CreatureP5Skill src/main/spellrootctor.cpp
 _$_9SpellRoot src/main/spellrootctor.cpp
 getCriticalChance__16SkillCriticalHitP6Playeri src/main/skillcriticalhit.cpp
+__12SpellHealingiP8CreatureP5Skill src/main/spellhealingctor.cpp
