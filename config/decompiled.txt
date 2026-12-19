@@ -5096,3 +5096,6 @@ __18SpellHammerOfWrathiP8CreatureP5SkillP10GameObject src/main/spellhammerofwrat
 _$_13HammerOfWrath src/main/hammerofwrathdtor.cpp
 _$_15SpellConeOfFire src/main/spellconeoffiredtor.cpp
 msg_draw__11FireBomblet                          src/main/firebombletdraw.cpp
+_$_11DiseaseBolt                                 src/main/diseasebolt.cpp
+__tf11DiseaseBolt                                src/main/diseasebolt.cpp
+__tf9FireStorm                                   src/main/firestorm.cpp
