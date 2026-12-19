@@ -5093,6 +5093,7 @@ _$_16SpellConeOfFrost src/main/spellconeoffrostctor.cpp
 initRamps__15SkillHolyStrike src/main/skillholystrikeramps.cpp
 getRankDescription__15SkillHolyStrikePUsi src/main/skillholystrikedesc.cpp
 getRankDescription__15SkillWizardBeamPUsi src/main/skillwizardbeamdesc.cpp
+getRankDescription__18SkillBlindingLightPUsi src/main/skillblindinglightdesc.cpp
 __18SpellBlindingLightiP8CreatureT2P5Skill src/main/spellblindinglightctor.cpp
 __18SpellHammerOfWrathiP8CreatureP5SkillP10GameObject src/main/spellhammerofwrathctor.cpp
 _$_13HammerOfWrath src/main/hammerofwrathdtor.cpp
