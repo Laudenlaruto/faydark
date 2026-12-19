@@ -9,6 +9,8 @@ Newest first. One entry per working session / scheduled run.
   initRamps (19/22) are store-order near misses for the permuter. StaticFire and SkillCriticalHit are partial.
 - SkillHolyShield: SpellHolyShield::manaAbsorbOnHit draft 70/216 aligned (spellholyshieldabsorb.cpp, same size 0x360;
   retail's frame is 0x120 vs our 0xC0, extra Point3 temporaries). main/SkillHolyShield is partial.
+- SkillHealing: matched SpellHealing::SpellHealing (spellhealingctor.cpp; the 0.01665 literal must be written 0.0166502f
+  to get retail's bits). SpellHealing::run draft 130/396 aligned (spellhealingrun.cpp). main/SkillHealing is partial.
 
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:

@@ -150,7 +150,7 @@ partial main/SkillRoot                           11    3240
 partial main/SkillCriticalHit                    13    3192
 partial main/SkillHolyShield                     10    2216
 done   main/SkillDodge                            5     408
-todo  main/SkillHealing                          10    2880
+partial main/SkillHealing                        10    2880
 todo  main/SkillConeOfFrost                      10    3096
 partial main/SkillUndeadShield                   18    5304
 todo  main/SkillHolyStrike                       14    6672
