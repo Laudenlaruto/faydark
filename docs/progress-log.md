@@ -3495,3 +3495,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillShockOfFrost (partial)
 - Matched: ShockOfFrost::~ShockOfFrost (local class, lightDeactivate), FrostShard::FrostShard (ListHead *link = &f54 idiom, store order stop/skill/target/f70). Drafts (NONMATCHING): ShockOfFrost ctor 59/123 (retail copies position through a stack temp), FrostShard::msg_collision 109/148 and ShockOfFrost::msg_collision 112/144 (retail keeps one more saved register). Deferred: FrostShard::msg_run (1676), ShockOfFrost::msg_run (3548), initRamps and the static-init pair.
+
+## main/SkillPoisonRain (partial)
+- Matched: SkillPoisonRain::getRankDescription (same scaled() inline as DismissUndead, two texts keyed on the third rank value). Drafts (NONMATCHING): cast 74/81 (rank and caster swap saved registers), PoisonRain ctor 94/176 (retail passes two more floats to LightEffect than its declaration takes). Deferred: PoisonRain::msg_run (1708), initRamps, the static-init pair. Header: SkillPoisonRain gets cast under NONMATCHING and getRankDescription unconditionally.
