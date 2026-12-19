@@ -5111,3 +5111,4 @@ addSmokelet__10StaticFire                        src/main/staticfire.cpp
 getRankDescription__18SkillDismissUndeadPUsi src/main/skilldismissundeaddesc.cpp
 msg_draw__8HolyBolt src/main/holyboltdraw.cpp
 _$_12ShockOfFrost src/main/shockoffrostdtor.cpp
+__10FrostShardG6Point3siP10GameObjectP5SkillT4 src/main/frostshardctor.cpp
