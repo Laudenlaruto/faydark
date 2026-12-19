@@ -3477,3 +3477,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/ExplodeArrowProjectile (wip)
 - SkillExplodeArrow::getRankDescription matched. Drafts in src/main/explodearrowcollision.cpp (NONMATCHING, raw offsets): msg_collision 39/139, terminate 108/143 (makeExplosion size guessed). msg_run 57/183.
+
+## main/SkillHammerOfWrath (partial)
+- HammerOfWrath dtor matched (src/main/hammerofwrathdtor.cpp). Drafts (NONMATCHING): ctor 125/150 (hammerofwrathctor.cpp), msg_draw 240/309 (hammerofwrathdraw.cpp; retail copies the spark direction through a stack temp before scaling into the velocity). msg_run (4744 bytes) deferred. Unit fully attempted: partial.
