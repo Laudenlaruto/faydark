@@ -1096,6 +1096,9 @@ public:
     GameObject *fB8;
     int fBC;
     GameObject *clone();
+#ifdef NONMATCHING
+    void msg_collision(GameObject *other);
+#endif
 };
 
 class Lantern : public GameObject {
