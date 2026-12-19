@@ -3489,3 +3489,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillRepulseUndead (partial)
 - SkillRepulseUndead::cast drafted NONMATCHING 107/185 (size 0x2e4 vs 0x2dc; Point3 start/off copies and constant register assignment differ; start = at; start += off was the best shape). Remaining functions are the deferred static-init pair. Unit fully attempted: partial.
+
+## main/SkillDismissUndead (partial)
+- Matched: SkillDismissUndead::getRankDescription (static inline scaled(int) feeding usprintf), HolyBolt::msg_draw (standalone local HolyBolt, static ResourceMaps). Drafts (NONMATCHING): HolyBolt::msg_collision 171/245, ctor 107/335 (retail builds the light in a stack temporary), msg_run 205/392 (one float register too many). Header fragility: HolyBolt in gameobject.h gets ctor/msg_run/msg_collision declarations under NONMATCHING only. initRamps and the static-init pair deferred. Unit fully attempted: partial.
