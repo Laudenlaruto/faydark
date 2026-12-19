@@ -3492,3 +3492,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillDismissUndead (partial)
 - Matched: SkillDismissUndead::getRankDescription (static inline scaled(int) feeding usprintf), HolyBolt::msg_draw (standalone local HolyBolt, static ResourceMaps). Drafts (NONMATCHING): HolyBolt::msg_collision 171/245, ctor 107/335 (retail builds the light in a stack temporary), msg_run 205/392 (one float register too many). Header fragility: HolyBolt in gameobject.h gets ctor/msg_run/msg_collision declarations under NONMATCHING only. initRamps and the static-init pair deferred. Unit fully attempted: partial.
+
+## main/SkillShockOfFrost (partial)
+- Matched: ShockOfFrost::~ShockOfFrost (local class, lightDeactivate), FrostShard::FrostShard (ListHead *link = &f54 idiom, store order stop/skill/target/f70). Drafts (NONMATCHING): ShockOfFrost ctor 59/123 (retail copies position through a stack temp), FrostShard::msg_collision 109/148 and ShockOfFrost::msg_collision 112/144 (retail keeps one more saved register). Deferred: FrostShard::msg_run (1676), ShockOfFrost::msg_run (3548), initRamps and the static-init pair.
