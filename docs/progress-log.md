@@ -11,6 +11,8 @@ Newest first. One entry per working session / scheduled run.
   retail's frame is 0x120 vs our 0xC0, extra Point3 temporaries). main/SkillHolyShield is partial.
 - SkillHealing: matched SpellHealing::SpellHealing (spellhealingctor.cpp; the 0.01665 literal must be written 0.0166502f
   to get retail's bits). SpellHealing::run draft 130/396 aligned (spellhealingrun.cpp). main/SkillHealing is partial.
+- SkillConeOfFrost: matched SpellConeOfFrost::~SpellConeOfFrost (class operator delete -> blockFree tail call). Drafts:
+  ctor 58/94 aligned (spellconeoffrostctor.cpp), run 187/402 (spellconeoffrostrun.cpp, 0x5d4 vs 0x650). main/SkillConeOfFrost is partial.
 
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:
