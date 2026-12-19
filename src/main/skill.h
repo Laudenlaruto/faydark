@@ -146,7 +146,7 @@ class SkillPoisonRain : public Skill { public: SkillPoisonRain();void initRamps(
 #ifdef NONMATCHING
 int cast(int rank, Creature *c, Point3 at, short heading);
 #endif
-int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
+void getRankDescription(unsigned short *buf, int level); int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillSummonSkeleton : public Skill { public: SkillSummonSkeleton();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillBash : public Skill { public: SkillBash();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillFireStorm : public Skill { public: SkillFireStorm(); void initRamps(); void getRankDescription(unsigned short *buf, int level);int canCast(Creature *c); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
