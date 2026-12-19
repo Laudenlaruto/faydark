@@ -537,10 +537,17 @@ section, one bullet each, subject in bold first.
 - `tools/fakematch.py --new-since <rev>` lists the constructs gained since a commit; the agent's push is refused while
   `--new-since origin/main` reports anything. fakematch now also flags `__asm__("...")` labels and literal-pool float
   externs (about 430 older ones remain: `tools/lit_convert.py` converts them).
-- Still open from before: `lgkbdopen.cpp` (GLibData through several `asm("GLibData")` aliases of different types and
-  volatile locals: needs one struct for the keyboard library's state), the `memset` alias in poisonarrowdraw.cpp
-  (a plain call is expanded inline as a builtin, retail calls memset), `__tf7Trigger` in amxautopropsetstate.cpp, the
-  NPC constructor label in initselection.cpp and `Vehicle::getParticleVelocity` defined through a label.
+- The rest were solved on 2026-12-18, so `tools/fakematch.py` (no arguments) must stay clean. What each one really was:
+  - *A volatile store order* (lgKbdSetRepeatRate): try every order of the plain stores first. Delay, period, enable
+    matches without volatile: the scheduler moves the store whose value needs a 64-bit extension to the end.
+  - *A `memset` alias to stop the inline expansion* (PoisonArrowProjectile::msg_draw): an initialised local array,
+    `short ambient[4] = {0, 0, 0x80, 0};`. GCC clears it with a call to memset, then stores the non-zero elements; all
+    the elements must be spelled out (with three, the fourth is stored separately).
+  - *A function that only matches with an unused declaration in a header*: move the function out (hudassignspell.cpp,
+    firebombletdraw.cpp, objectgrid.cpp).
+  - *Aliases of one global with different types* (GLibData): casts of the one `extern char GLibData[]`.
+- hudAssignSpellBookSpell is out of reach of the shared headers now (hudassignspell.cpp): notes that keep a declaration
+  out of a header because of it are out of date, unless they also name playerNewQuickSpellToggle or another function.
 
 ## More matching notes (run of 2026-12-18)
 

@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-18 (interactive): fake matches cleared, upstream import fixed
+- fakematch.py reports nothing in the whole of src/ (452 constructs on 2026-12-17, counting about 430 literal-pool
+  externs). The 35 initRamps listed through volatile views, Vehicle::startGuessForce, Vehicle::startForces,
+  Vehicle::getParticleVelocity and GlowingCylinder::msg_run went back to drafts; everything else was rewritten as plain
+  code and still matches. The agent's commits are not pushed while `fakematch.py --new-since origin/main` finds anything.
+- Matched: amxLightEffect, amxStartPropAnim, FireTrailMaker::msg_run, SpellHarmTouch ctor (float literals),
+  FireBomblet::msg_draw (own file).
+- tools/import_upstream.py: one draft that didn't build undid the whole batch, at every run. It now tries each source
+  alone when the batch fails, leaves a failing one out for a day, and runs the matcher in parallel.
+
 ## 2026-12-19 (unattended run, 06:20-07:40 UTC): StaticFire, SkillCriticalHit
 - Matched SkillCriticalHit::getCriticalChance (skillcriticalhit.cpp; Point3 pointers into the creatures reproduce the
   register pattern). Drafts: StaticFire::msg_draw 123/293 aligned (min.s/max.s operand order, hoisted constants and
