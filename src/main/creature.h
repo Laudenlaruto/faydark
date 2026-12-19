@@ -597,6 +597,8 @@ struct FxCreatureState;
 struct _drawRecord;
 extern _texture *haloTexture1;
 extern _texture *haloTexture2;
+extern _texture *haloTexture7;
+extern _texture *haloTexture8;
 extern const char D_00460780[];  // "%d,%d,%d,%d,%d,%f"
 extern const char D_004837C8[];  // "light1"
 extern const char D_004837D0[];  // "light2"

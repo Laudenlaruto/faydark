@@ -1043,8 +1043,8 @@ public:
     float f64;
     float f68;
     unsigned char f6C;
-    unsigned char f6D;
-    unsigned char f6E;
+    char f6D;
+    char f6E;
     char f6F;
     char f70;
     unsigned short f72;
@@ -1062,6 +1062,7 @@ public:
     void newWind(int angle);
 #ifdef NONMATCHING
     void addSmokelet();
+    void msg_draw();
     StaticFire(Point3 at, short h, char **tags);
 #endif
     GameObject *clone();
