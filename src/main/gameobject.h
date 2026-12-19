@@ -1097,6 +1097,7 @@ public:
     int fBC;
     GameObject *clone();
 #ifdef NONMATCHING
+    HolyBolt(Point3 at, int heading, int rank, Creature *owner, Skill *skill);
     void msg_collision(GameObject *other);
 #endif
 };
