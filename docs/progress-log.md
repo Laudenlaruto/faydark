@@ -3480,3 +3480,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillHammerOfWrath (partial)
 - HammerOfWrath dtor matched (src/main/hammerofwrathdtor.cpp). Drafts (NONMATCHING): ctor 125/150 (hammerofwrathctor.cpp), msg_draw 240/309 (hammerofwrathdraw.cpp; retail copies the spark direction through a stack temp before scaling into the velocity). msg_run (4744 bytes) deferred. Unit fully attempted: partial.
+
+## main/SkillWizardBeam (partial)
+- SkillWizardBeam::getRankDescription matched (src/main/skillwizardbeamdesc.cpp). Drafts (NONMATCHING): SpellWizardBeam ctor 234/268, size equal (spellwizardbeamctor.cpp; only the prologue schedule and spill-slot order differ), dtor 30/75 (spellwizardbeamdtor.cpp; retail keeps &list04 in a sixth saved register), initRamps 15/22. Lesson: hsv() colour pieces passed as inline (c>>8)&0xFF / (c>>16)&0xFF matched far better than named locals; Spell::eRand returns int. run (7688 bytes) deferred. Unit fully attempted: partial.
