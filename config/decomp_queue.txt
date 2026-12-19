@@ -156,7 +156,7 @@ partial main/SkillUndeadShield                   18    5304
 wip  main/SkillHolyStrike                       14    6672
 partial main/SkillShockOfFire                      6    1064
 partial main/SkillFrostStorm                        5    1128
-todo  main/SkillHammerOfWrath                    16    8600
+wip   main/SkillHammerOfWrath                   16    8600
 todo  main/SkillConeOfFire                       13    4800
 done  main/SkillRegeneration                     7     328
 todo  main/SkillWizardBeam                       12   10288

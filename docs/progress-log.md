@@ -17,6 +17,10 @@ Newest first. One entry per working session / scheduled run.
   retail's bits) and getRankDescription (skillholystrikedesc.cpp, same shape as FireFlares). Drafts: ctor 76/126
   (holystrikector.cpp), msg_draw 18/85 (holystrikedraw.cpp), msg_collision 74/167 (holystrikecollision.cpp). msg_run is
   still deferred, so main/SkillHolyStrike is wip.
+- SkillHammerOfWrath: matched SpellHammerOfWrath::SpellHammerOfWrath (spellhammerofwrathctor.cpp) and
+  HammerOfWrath::~HammerOfWrath (hammerofwrathdtor.cpp). Drafts: SkillHammerOfWrath::cast 157/161 (store order of the
+  glow colours; permuter best 235), HammerOfWrath ctor 125/150 (hammerofwrathctor.cpp). msg_draw untouched, msg_run
+  deferred, so main/SkillHammerOfWrath is wip.
 
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:
