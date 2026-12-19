@@ -5090,3 +5090,4 @@ _$_9SpellRoot src/main/spellrootctor.cpp
 getCriticalChance__16SkillCriticalHitP6Playeri src/main/skillcriticalhit.cpp
 __12SpellHealingiP8CreatureP5Skill src/main/spellhealingctor.cpp
 _$_16SpellConeOfFrost src/main/spellconeoffrostctor.cpp
+initRamps__15SkillHolyStrike src/main/skillholystrikeramps.cpp
