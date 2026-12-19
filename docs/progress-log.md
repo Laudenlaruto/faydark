@@ -7,6 +7,8 @@ Newest first. One entry per working session / scheduled run.
   register pattern). Drafts: StaticFire::msg_draw 123/293 aligned (min.s/max.s operand order, hoisted constants and
   the 0xd0 frame differ; f6D/f6E retyped char), SpellCriticalHit::run 93/349 (spellcriticalhitrun.cpp). Ctor (72/76) and
   initRamps (19/22) are store-order near misses for the permuter. StaticFire and SkillCriticalHit are partial.
+- SkillHolyShield: SpellHolyShield::manaAbsorbOnHit draft 70/216 aligned (spellholyshieldabsorb.cpp, same size 0x360;
+  retail's frame is 0x120 vs our 0xC0, extra Point3 temporaries). main/SkillHolyShield is partial.
 
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:

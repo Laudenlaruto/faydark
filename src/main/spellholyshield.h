@@ -14,6 +14,9 @@ public:
 
     virtual ~SpellHolyShield();
     virtual void run(Point3 p, short heading);
+#ifdef NONMATCHING
+    float manaAbsorbOnHit();
+#endif
 };
 
 #endif

@@ -148,7 +148,7 @@ partial main/SkillFireWeapons                     13    5776
 partial main/SkillColdWeapons                     12    4008
 partial main/SkillRoot                           11    3240
 partial main/SkillCriticalHit                    13    3192
-todo  main/SkillHolyShield                       10    2216
+partial main/SkillHolyShield                     10    2216
 done   main/SkillDodge                            5     408
 todo  main/SkillHealing                          10    2880
 todo  main/SkillConeOfFrost                      10    3096
