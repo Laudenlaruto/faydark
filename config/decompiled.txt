@@ -3980,7 +3980,7 @@ playerGetFeatRank__Fix                           src/main/player.cpp
 playerGetSkillRank__Fii                          src/main/player.cpp
 playerSetSkillRank__Fiii                         src/main/player.cpp
 playerCanBlock__Fii                              src/main/player.cpp
-playerNewQuickSpellToggle__6PlayerP3pad          src/main/player.cpp
+playerNewQuickSpellToggle__6PlayerP3pad          src/main/playerquickspell.cpp
 playerEvadeHandler__6PlayerP3pad                 src/main/player.cpp
 recomputePaperDollModifiers__Fi                  src/main/player.cpp
 msg_hurt__6PlayerfP10GameObjecti                 src/main/player.cpp
@@ -5099,3 +5099,4 @@ msg_draw__11FireBomblet                          src/main/firebombletdraw.cpp
 _$_11DiseaseBolt                                 src/main/diseasebolt.cpp
 __tf11DiseaseBolt                                src/main/diseasebolt.cpp
 __tf9FireStorm                                   src/main/firestorm.cpp
+setState__9MummyKingi                            src/main/mummyking.cpp

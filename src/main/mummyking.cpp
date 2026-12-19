@@ -25,9 +25,6 @@ struct MummyKingTimers {
 
 #define KING_RES(n) ((AnimationHeader *)resources[n].anim)
 
-#ifdef NONMATCHING
-// Matches retail on its own (tools/match.py: OK), but declaring it in creature.h moves playerNewQuickSpellToggle and
-// hudAssignSpellBookSpell (62 bytes), so it stays out of the build until those two live in isolated.cpp.
 // Placed above the DustDevil constructor on purpose: retail calls it out of line from state 17, so it was not yet defined inline here.
 void MummyKing::setState(int newState)
 {
@@ -108,7 +105,6 @@ void MummyKing::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 
 // Starts its particle system and waits 60 frames.

@@ -450,9 +450,7 @@ public:
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
-#ifdef NONMATCHING
-    void setState(int newState);   // matches, but the declaration shifts playerNewQuickSpellToggle/hudAssignSpellBookSpell
-#endif
+    void setState(int newState);
 };
 class SpiderQueen : public Creature {
 public:

@@ -940,24 +940,6 @@ extern int spellButton1[4];
 extern int spellButtonUp[4];
 extern int spellButtonDown[4];
 
-// Quick spell selection: unless the spell button is held, the player is in state 5 or a step is already waiting, the up and
-// down buttons ask for the previous or the next spell.
-void Player::playerNewQuickSpellToggle(pad *p)
-{
-    PlayerGold *g = &player[slot];
-    if (p->buttons & spellButton1[slot])
-        return;
-    if (((Player *)player[slot].creature)->f578 == 5)
-        return;
-    if (g->quickSpellStep)
-        return;
-    int pressed = p->pressed;
-    if (pressed & spellButtonUp[slot])
-        g->quickSpellStep = -1;
-    else if (pressed & spellButtonDown[slot])
-        g->quickSpellStep = 1;
-}
-
 
 void equipItem(int slot, item::description *d, int a);
 
