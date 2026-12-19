@@ -5110,3 +5110,4 @@ buildShockChainList__15ShockProjectileP6Point3   src/main/shockprojectile.cpp
 addSmokelet__10StaticFire                        src/main/staticfire.cpp
 getRankDescription__18SkillDismissUndeadPUsi src/main/skilldismissundeaddesc.cpp
 msg_draw__8HolyBolt src/main/holyboltdraw.cpp
+_$_12ShockOfFrost src/main/shockoffrostdtor.cpp
