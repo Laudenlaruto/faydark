@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-19 (unattended run, 06:20-07:40 UTC): StaticFire, SkillCriticalHit
+- Matched SkillCriticalHit::getCriticalChance (skillcriticalhit.cpp; Point3 pointers into the creatures reproduce the
+  register pattern). Drafts: StaticFire::msg_draw 123/293 aligned (min.s/max.s operand order, hoisted constants and
+  the 0xd0 frame differ; f6D/f6E retyped char), SpellCriticalHit::run 93/349 (spellcriticalhitrun.cpp). Ctor (72/76) and
+  initRamps (19/22) are store-order near misses for the permuter. StaticFire and SkillCriticalHit are partial.
+
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:
   SkillRoot::cast 93/137 aligned (skillrootcast.cpp, 0x224 vs 0x1f4) and SpellRoot::run 60/432 (spellrootrun.cpp,
