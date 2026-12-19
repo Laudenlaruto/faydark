@@ -3487,5 +3487,5 @@ Newest first. One entry per working session / scheduled run.
 ## main/SkillBlindingLight (partial)
 - Matched: SpellBlindingLight ctor, SkillBlindingLight::getRankDescription, BlindingLightEffect::msg_run. Drafts (NONMATCHING): SpellBlindingLight::run 106/108 (inlined item::description ctor loads -1 and 3 in the other order), BlindingLightEffect ctor matched (LightEffect call: Point3 takes the a1-a3 slots, so floats start at f12). Unit fully attempted: partial.
 
-## main/SkillRepulseUndead (wip)
-- SkillRepulseUndead::cast drafted NONMATCHING 107/185 (size 0x2e4 vs 0x2dc; Point3 start/off copies and constant register assignment differ; start = at; start += off was the best shape). Other functions not yet attempted.
+## main/SkillRepulseUndead (partial)
+- SkillRepulseUndead::cast drafted NONMATCHING 107/185 (size 0x2e4 vs 0x2dc; Point3 start/off copies and constant register assignment differ; start = at; start += off was the best shape). Remaining functions are the deferred static-init pair. Unit fully attempted: partial.
