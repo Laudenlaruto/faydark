@@ -157,7 +157,7 @@ wip  main/SkillHolyStrike                       14    6672
 partial main/SkillShockOfFire                      6    1064
 partial main/SkillFrostStorm                        5    1128
 wip   main/SkillHammerOfWrath                   16    8600
-wip   main/SkillConeOfFire                      13    4800
+partial main/SkillConeOfFire                     13    4800
 done  main/SkillRegeneration                     7     328
 todo  main/SkillWizardBeam                       12   10288
 todo  main/SkillBlindingLight                    14    3336
