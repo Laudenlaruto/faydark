@@ -153,7 +153,7 @@ done   main/SkillDodge                            5     408
 partial main/SkillHealing                        10    2880
 partial main/SkillConeOfFrost                     10    3096
 partial main/SkillUndeadShield                   18    5304
-todo  main/SkillHolyStrike                       14    6672
+wip  main/SkillHolyStrike                       14    6672
 partial main/SkillShockOfFire                      6    1064
 partial main/SkillFrostStorm                        5    1128
 todo  main/SkillHammerOfWrath                    16    8600

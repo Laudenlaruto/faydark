@@ -13,6 +13,10 @@ Newest first. One entry per working session / scheduled run.
   to get retail's bits). SpellHealing::run draft 130/396 aligned (spellhealingrun.cpp). main/SkillHealing is partial.
 - SkillConeOfFrost: matched SpellConeOfFrost::~SpellConeOfFrost (class operator delete -> blockFree tail call). Drafts:
   ctor 58/94 aligned (spellconeoffrostctor.cpp), run 187/402 (spellconeoffrostrun.cpp, 0x5d4 vs 0x650). main/SkillConeOfFrost is partial.
+- SkillHolyStrike: matched initRamps (permuter found the store order; the literals need 4.000006f / 9.999926f for
+  retail's bits) and getRankDescription (skillholystrikedesc.cpp, same shape as FireFlares). Drafts: ctor 76/126
+  (holystrikector.cpp), msg_draw 18/85 (holystrikedraw.cpp), msg_collision 74/167 (holystrikecollision.cpp). msg_run is
+  still deferred, so main/SkillHolyStrike is wip.
 
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:
