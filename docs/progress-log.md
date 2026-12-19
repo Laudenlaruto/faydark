@@ -21,6 +21,8 @@ Newest first. One entry per working session / scheduled run.
   HammerOfWrath::~HammerOfWrath (hammerofwrathdtor.cpp). Drafts: SkillHammerOfWrath::cast 157/161 (store order of the
   glow colours; permuter best 235), HammerOfWrath ctor 125/150 (hammerofwrathctor.cpp). msg_draw untouched, msg_run
   deferred, so main/SkillHammerOfWrath is wip.
+- SkillConeOfFire: matched SpellConeOfFire::~SpellConeOfFire (spellconeoffiredtor.cpp; same arrangement as the
+  ConeOfFrost destructor, plus the end sound). Ctor still todo, run deferred, so main/SkillConeOfFire is wip.
 
 ## 2026-12-18 (unattended run, 20:40-22:00 UTC): SkillRoot
 - Matched SpellRoot::SpellRoot and ::~SpellRoot (spellrootctor.cpp; store order rank, caster, skill, list04). Drafts:
