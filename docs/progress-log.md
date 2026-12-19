@@ -3483,3 +3483,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/SkillWizardBeam (partial)
 - SkillWizardBeam::getRankDescription matched (src/main/skillwizardbeamdesc.cpp). Drafts (NONMATCHING): SpellWizardBeam ctor 234/268, size equal (spellwizardbeamctor.cpp; only the prologue schedule and spill-slot order differ), dtor 30/75 (spellwizardbeamdtor.cpp; retail keeps &list04 in a sixth saved register), initRamps 15/22. Lesson: hsv() colour pieces passed as inline (c>>8)&0xFF / (c>>16)&0xFF matched far better than named locals; Spell::eRand returns int. run (7688 bytes) deferred. Unit fully attempted: partial.
+
+## main/SkillBlindingLight (partial)
+- Matched: SpellBlindingLight ctor, SkillBlindingLight::getRankDescription, BlindingLightEffect::msg_run. Drafts (NONMATCHING): SpellBlindingLight::run 106/108 (inlined item::description ctor loads -1 and 3 in the other order), BlindingLightEffect ctor 152/241 (retail passes two extra float stack args to LightEffect and a tighter blind loop). Unit fully attempted: partial.
