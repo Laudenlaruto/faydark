@@ -5087,3 +5087,4 @@ __19SpellSummonSkeletoniP8CreatureP5SkillT2 src/main/spellsummonskeletonctor.cpp
 _$_16SpellFireWeapons src/main/spellfireweaponsdtor.cpp
 __9SpellRootiP8CreatureP5Skill src/main/spellrootctor.cpp
 _$_9SpellRoot src/main/spellrootctor.cpp
+getCriticalChance__16SkillCriticalHitP6Playeri src/main/skillcriticalhit.cpp
