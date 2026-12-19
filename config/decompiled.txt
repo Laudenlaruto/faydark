@@ -5092,3 +5092,4 @@ __12SpellHealingiP8CreatureP5Skill src/main/spellhealingctor.cpp
 _$_16SpellConeOfFrost src/main/spellconeoffrostctor.cpp
 initRamps__15SkillHolyStrike src/main/skillholystrikeramps.cpp
 getRankDescription__15SkillHolyStrikePUsi src/main/skillholystrikedesc.cpp
+__18SpellHammerOfWrathiP8CreatureP5SkillP10GameObject src/main/spellhammerofwrathctor.cpp
