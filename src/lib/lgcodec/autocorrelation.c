@@ -3,6 +3,63 @@
 extern void Autocorrelation(short *s, long long *L_ACF);
 extern void Reflection_coefficients(long long *L_ACF, long long *r);
 
+extern int gsm_norm(long a);
+
+#ifdef NONMATCHING
+/* NONMATCHING 123/147 aligned (same size): retail reloads P[1] from the stack after the __divdi3 call (the sign test
+   reads memory again), ours keeps the loaded value in s4 across the call, so the registers of the whole Schur loop shift. */
+/* Schur recursion: reflection coefficients from the autocorrelation (gsm_div inlined). */
+void Reflection_coefficients(long long *L_ACF, long long *r)
+{
+    int i, m, n;
+    long long temp;
+    long long num;
+    long long div;
+    long long ACF[9];
+    long long P[9];
+    long long K[9];
+
+    if (L_ACF[0] == 0) {
+        for (i = 8; i--; *r++ = 0)
+            ;
+        return;
+    }
+    temp = gsm_norm(L_ACF[0]);
+    for (i = 0; i <= 8; i++)
+        ACF[i] = (L_ACF[i] << temp) >> 16;
+    for (i = 1; i <= 7; i++)
+        K[i] = ACF[i];
+    for (i = 0; i <= 8; i++)
+        P[i] = ACF[i];
+    for (n = 1; n <= 8; n++, r++) {
+        temp = P[1];
+        temp = temp < 0 ? -temp : temp;
+        if (P[0] < temp) {
+            for (i = n; i <= 8; i++)
+                *r++ = 0;
+            return;
+        }
+        num = temp << 15;
+        div = 0;
+        if (num)
+            div = num / P[0];
+        *r = div;
+        if (P[1] > 0)
+            *r = -*r;
+        if (n == 8)
+            return;
+        temp = (P[1] * *r) >> 15;
+        P[0] = P[0] + temp;
+        for (m = 1; m <= 8 - n; m++) {
+            temp = (K[m] * *r) >> 15;
+            P[m] = P[m + 1] + temp;
+            temp = (P[m + 1] * *r) >> 15;
+            K[m] = K[m] + temp;
+        }
+    }
+}
+#endif
+
 #define QSTEP(A, B, MAC, MIC)                                   \
     {                                                           \
         long long temp = ((long long)(A) * *LAR) >> 15;         \
