@@ -81,3 +81,44 @@ void Gsm_Short_Term_Analysis_Filter(char *st, long long *LARc, long long *s)
     Short_term_analysis_filtering(st, rp, 120, s + 40);
 }
 #endif
+
+#ifdef NONMATCHING
+/* NONMATCHING draft: same interpolation and transform as the analysis filter, then Short_term_synthesis_filtering into 16-bit output.
+   41/247 aligned (size 0x33c vs 0x3dc): same layout differences as the analysis filter (transform branches, pointer use). */
+extern void Short_term_synthesis_filtering(void *st, long long *rp, long long n, long long *in, short *out);
+
+/* Short-term synthesis filter of one 160-sample frame with interpolated LARs. */
+void Gsm_Short_Term_Synthesis_Filter(char *st, long long *LARcr, long long *in, short *out)
+{
+    long long *cur, *prev;
+    long long rp[8];
+    long long idx;
+    int i;
+
+    cur = (long long *)(st + 0x918 + (*(int *)(st + 0x998)) * 64);
+    idx = *(long long *)(st + 0x998) ^ 1;
+    prev = (long long *)(st + 0x918 + (int)idx * 64);
+    *(long long *)(st + 0x998) = idx;
+    Decoding_of_the_coded_Log_Area_Ratios(LARcr, cur);
+    for (i = 0; i < 8; i++)
+        rp[i] = (prev[i] >> 2) + (cur[i] >> 2) + (prev[i] >> 1);
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_synthesis_filtering(st, rp, 13, in, out);
+    for (i = 0; i < 8; i++)
+        rp[i] = (prev[i] >> 1) + (cur[i] >> 1);
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_synthesis_filtering(st, rp, 14, in + 13, out + 13);
+    for (i = 0; i < 8; i++)
+        rp[i] = (prev[i] >> 2) + (cur[i] >> 2) + (cur[i] >> 1);
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_synthesis_filtering(st, rp, 13, in + 27, out + 27);
+    for (i = 0; i < 8; i++)
+        rp[i] = cur[i];
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_synthesis_filtering(st, rp, 120, in + 40, out + 40);
+}
+#endif
