@@ -1,7 +1,5 @@
 /* main/topThread: Sony SDK libkernl, thread-queue helpers. */
 
-#ifdef NONMATCHING
-// 18/32 aligned, size 0x80 vs 0x7c: retail keeps the byte index and the *2 in separate registers and stores the count after the sll.
 typedef struct {
     int pad0;
     unsigned int count;     /* 0x04 */
@@ -11,6 +9,9 @@ extern TopArg topArg;
 extern int topId;
 extern int topSema;
 extern int iSignalSema();
+
+#ifdef NONMATCHING
+// 18/32 aligned, size 0x80 vs 0x7c: retail keeps the byte index and the *2 in separate registers and stores the count after the sll.
 
 int iRotateThreadReadyQueue(unsigned int id)
 {
@@ -149,3 +150,50 @@ unsigned long _DelayThreadHandler(int id, unsigned long a, unsigned long b, void
     return 0;
 }
 #endif
+
+struct TParam {
+    int status;
+    void *entry;
+    void *stack;
+    int stackSize;
+    void *gpReg;
+    int initPriority;
+    int rest[6];
+};
+extern char D_004879F0[];
+extern void topThread(void *);
+extern int GetThreadId(void);
+extern int StartThread(int id, void *arg);
+extern int ChangeThreadPriority(int id, int prio);
+extern int CreateThread(struct TParam *p);
+
+/* Creates the top-thread semaphore and thread once, starts it and drops the caller to priority 1; returns the thread id. */
+int InitThread(void)
+{
+    static char stack[0x400];
+    struct TParam tp;
+    SemaParam sp;
+
+    if (topId > 0)
+        return -1;
+    sp.initCount = 0;
+    sp.maxCount = 0xFF;
+    topSema = CreateSema(&sp);
+    if (topSema < 0)
+        return -1;
+    tp.entry = topThread;
+    tp.stack = stack;
+    tp.stackSize = 0x400;
+    tp.gpReg = D_004879F0;
+    tp.initPriority = 0;
+    topId = CreateThread(&tp);
+    if (topId < 0) {
+        DeleteSema(topSema);
+        return -1;
+    }
+    topArg.pad0 = 0;
+    topArg.count = 0;
+    StartThread(topId, &topArg);
+    ChangeThreadPriority(GetThreadId(), 1);
+    return topId;
+}

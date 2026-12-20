@@ -5135,3 +5135,4 @@ commHandler__FPUci src/main/recievepacket.cpp
 getBuffer__Fii src/main/recievepacket.cpp
 Gsm_LPC_Analysis                              src/lib/lgcodec/autocorrelation.c
 Quantization_and_coding                       src/lib/lgcodec/autocorrelation.c
+InitThread                                      src/lib/sce/topthread.c
