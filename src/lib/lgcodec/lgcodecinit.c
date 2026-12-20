@@ -60,6 +60,65 @@ int lgCodecOpen(int id, CodecInst **out)
 }
 #endif
 
+#ifdef NONMATCHING
+/* NONMATCHING 59/118 aligned (size 0x1d8 vs 0x1d0): control flow follows retail, but register allocation differs (retail
+   keeps in/out/outlen/fill in s7/s5/s6/s4, frame in s8, step in s2) and the callback call order inside the loop is off.
+   lgFrameEncode (the mirror image, with the "bytes provided" printf check) is not attempted. */
+/* Feeds `inlen` bytes of PCM into the frame buffer `buf`, calling `cb` for every completed frame of `frame` samples. */
+int lgFrameDecode(char *in, int inlen, short *out, int *outlen, char *buf, int bufsize, int *fill, int ch,
+                  int frame, int (*cb)(char *, short *, int), int cbarg)
+{
+    int n = 0;
+    int room, cnt, cap;
+    int step;
+
+    if (in == 0 || out == 0 || (*outlen & 1) == 0) {
+        *outlen = 0;
+        return 0x80000004;
+    }
+    if (inlen == 0) {
+        *outlen = 0;
+        return 0;
+    }
+    if (*outlen == 0) {
+        *outlen = 0;
+        return 0;
+    }
+    cap = *outlen;
+    room = inlen / frame;
+    if (room <= 0) {
+        *outlen = 0;
+        return 0;
+    }
+    step = ch * 2;
+    cnt = min(cap / step, room);
+    inlen = min(cnt * ch * 2, inlen);
+    memset(out, 0, *outlen);
+    *outlen = 0;
+    for (;;) {
+        int c = min(frame - *fill, inlen);
+        memcpy(buf + *fill, in, c);
+        in += c;
+        *fill += c;
+        {
+            short *o = out;
+            out += step;
+            if (*fill != frame)
+                break;
+            if (cap < step)
+                break;
+            n += ch;
+            cb(buf, o, cbarg);
+        }
+        inlen -= frame;
+        *fill = 0;
+        cap -= n * 2;
+    }
+    *outlen = n * 2;
+    return 0;
+}
+#endif
+
 int lgCodecEncode(int *c, int a1, int a2, int a3, int *a4)
 {
     int t;

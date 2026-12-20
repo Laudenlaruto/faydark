@@ -3517,3 +3517,9 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/startNewWorld (partial)
 - 2026-12-20: Matched: simpleDrawLoop, subDrawLoop, prepareMemoryCard, loadThreadMain, extraSrsLinkIncluder. Drafts (NONMATCHING): initChars 155/204, startNewWorld 212/311 (playerRecalled copy loop keeps a redundant entry guard), coreStartLoadingScreen 287/391 (retail reads $gp by hand), main 230/285 (retail frame 80 vs 64, s6/s7 allocation). Deferred: runMusic, gameLoop, launchSRS (uses $ra, 12-arg srs_main call).
+
+## main/Autocorrelation (wip)
+- 2026-12-20: Matched: Gsm_LPC_Analysis, Quantization_and_coding (64-bit GSM words; plain block in the QSTEP macro, since do{}while(0) adds a nop). Draft (NONMATCHING): Reflection_coefficients 123/147 (retail reloads P[1] after the __divdi3 call). Autocorrelation (1468 bytes) not attempted.
+
+## main/lgCodecInit (partial)
+- 2026-12-20: Drafts (NONMATCHING): lgCodecOpen 73/77 (retail puts the c->dec store in the gsm_option delay slot; Codec needs int alignment for the ldl/ldr/lw copy), lgFrameDecode 59/118 (register allocation: retail keeps in/out/outlen/fill in s7/s5/s6/s4). Not attempted: lgFrameEncode (484).

@@ -187,7 +187,7 @@ todo  main/setup_2                                5     320
 todo  main/SetT2                                 36    4968
 partial main/lgKbdOpen                            24    5184
 todo  main/get_time                               3     192
-todo  main/lgCodecInit                            8    1824
+partial  main/lgCodecInit                           8    1824
 done  main/min                                    2      32
 done  main/lgCodecGSMEncode                      4     256
 done  main/gsm_create                            1      80
