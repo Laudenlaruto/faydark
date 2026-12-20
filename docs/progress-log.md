@@ -11,7 +11,9 @@ Newest first. One entry per working session / scheduled run.
 - NONMATCHING drafts: PoisonRain::msg_run (and poisonrain.h), SkulBoat::doMyUniqueForces, SkillClericRoot::cast,
   SkillEntangle::cast (103/116), SpellRangerCriticalHit ctor (69/77), SpellShieldBash ctor and doEffect, routeAddNode,
   routeDrawLattice.
-- Left alone: SpellShieldBash::run (a copy of SpellBash::run was only 139/400 aligned, not worth committing).
+- Run drafts for SpellRoot, SpellClericRoot and SpellEntangle share one shape (about 194/403 aligned, size 0x648 vs
+  0x64c); SpellShieldBash::run is 139/400. Matched commInitNet, commHandler and getBuffer; progress 31.018%, 5128 functions.
+- Note: an early `git commit -am` swept the pre-existing config/SLUS_205.65.yaml change into a local commit (not pushed).
 
 ## 2026-12-19 (interactive): functions that kept others out of the build
 - Moved to files of their own: playerNewQuickSpellToggle, Player::msg_hurt, Cyclops::Cyclops (hudAssignSpellBookSpell the
