@@ -3523,3 +3523,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/lgCodecInit (partial)
 - 2026-12-20: Drafts (NONMATCHING): lgCodecOpen 73/77 (retail puts the c->dec store in the gsm_option delay slot; Codec needs int alignment for the ldl/ldr/lw copy), lgFrameDecode 59/118 (register allocation: retail keeps in/out/outlen/fill in s7/s5/s6/s4). Not attempted: lgFrameEncode (484).
+
+## main/Calculation_of_the_LTP_parameters (partial)
+- 2026-12-20: Draft (NONMATCHING): Cut_Calculation_of_the_LTP_parameters 98/137 aligned (same size; the lag search, power and gain-table half is identical, register choice in the two counting loops differs; gsm_norm returns long long and is truncated to int for the shift). Already matched: the three Long_term/Gsm_Long_Term functions. Deferred: Calculation_of_the_LTP_parameters (2516).
