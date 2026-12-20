@@ -89,3 +89,51 @@ int iWakeupThread(unsigned int id)
     return cur;
 }
 #endif
+
+typedef struct {
+    int count;
+    int maxCount;
+    int initCount;
+    int waitThreads;
+    int attr;
+    const char *option;
+} SemaParam;
+
+extern int CreateSema(SemaParam *p);
+extern int DeleteSema(int sema);
+extern int WaitSema(int sema);
+extern unsigned long TimerUSec2BusClock(int hi, int lo);
+extern int SetTimerAlarm(unsigned long clock, unsigned long (*func)(int, unsigned long, unsigned long, void *), void *arg);
+extern unsigned long _DelayThreadHandler(int id, unsigned long a, unsigned long b, void *arg);
+
+#ifdef NONMATCHING
+// FAKEMATCH: exact with `__asm__ volatile` on the mfc0 read (the Status register read must stay ahead of the s1 save); a
+// plain `__asm__` gives 38/50 identical, 44 aligned because the read is scheduled first.
+/* Sleeps `usec` microseconds: a one-shot semaphore signalled from a timer alarm (needs interrupts enabled, else 0x80008008). */
+int DelayThread(int usec)
+{
+    SemaParam sp;
+    int sema, ret;
+
+    {
+        unsigned int status;
+        __asm__ volatile("mfc0 %0,$12" : "=r"(status));
+        if ((status & 0x10000) == 0)
+            return 0x80008008;
+    }
+    sp.maxCount = 1;
+    sp.initCount = 0;
+    sp.option = "DelayThread";
+    sema = CreateSema(&sp);
+    if (sema < 0)
+        return 0x80008003;
+    ret = SetTimerAlarm(TimerUSec2BusClock(0, usec), _DelayThreadHandler, (void *)sema);
+    if (ret < 0) {
+        DeleteSema(sema);
+        return ret;
+    }
+    WaitSema(sema);
+    DeleteSema(sema);
+    return 0;
+}
+#endif
