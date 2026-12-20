@@ -120,4 +120,68 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
     *expon_out = exp;
     *xmaxc_out = xmaxc;
 }
+
+extern void RPE_grid_selection(long long *x, long long *xM, long long *Mc_out);
+
+/* NONMATCHING 35/189 identical, 66 aligned (size equal 0x2fc): weighting filter, grid selection, APCM quantization,
+   then the local decode written back over e. Register allocation and the frame layout (retail 0x290) still differ. */
+/* RPE encoding of one sub-frame: weights the residual, picks the grid, quantizes and reconstructs the excitation. */
+void Gsm_RPE_Encoding(long long *e, long long *xmaxc, long long *Mc, long long *xMc)
+{
+    long long x[40], xM[13], xMp[13];
+    long long mant, expon, temp, temp1, temp2, temp3;
+    long long *src, *dst, *p, *q;
+    int k;
+
+    src = e - 5;
+    dst = x;
+    for (k = 39; k != -1; k--) {
+        temp = -(src[0] << 7) - (src[1] << 8) + (src[3] << 11) + 4096 + (src[4] << 10) + (src[4] << 12) +
+               (src[5] << 13) + (src[6] << 10) + (src[6] << 12) + (src[7] << 11) - (src[9] << 8) - (src[10] << 7);
+        temp = temp >> 13;
+        *dst++ = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
+        src++;
+    }
+    RPE_grid_selection(x, xM, Mc);
+    APCM_quantization(xM, xMc, &mant, &expon, xmaxc);
+    temp1 = gsm_FAC[(int)mant];
+    temp2 = 6 - expon;
+    temp2 = temp2 >= 0x7FFF ? 0x7FFF : (temp2 < -0x8000 ? -0x8000 : temp2);
+    temp = temp2 - 1;
+    if (temp < 0x7FFF) {
+        if (temp < -0x8000)
+            temp = -0x8000;
+        temp3 = 1 << (int)temp;
+    } else {
+        temp3 = 0x80000000;
+    }
+    p = xMp;
+    q = xMc;
+    for (k = 12; k != -1; k--) {
+        temp = (*q++ << 13) - 0x7000;
+        temp = __muldi3(temp1, temp) >> 15;
+        temp += temp3;
+        temp = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
+        *p++ = temp >> (int)temp2;
+    }
+    p = xMp;
+    k = 13;
+    switch ((int)*Mc) {
+    case 3:
+        *e++ = 0;
+    case 2:
+        do {
+            *e++ = 0;
+        case 1:
+            *e++ = 0;
+        case 0:
+            *e++ = *p++;
+        } while (--k);
+    }
+    {
+        long long m = *Mc;
+        while (++m < 4)
+            *e++ = 0;
+    }
+}
 #endif
