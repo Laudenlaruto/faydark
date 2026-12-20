@@ -85,7 +85,7 @@ void Gsm_Short_Term_Analysis_Filter(char *st, long long *LARc, long long *s)
 #ifdef NONMATCHING
 /* NONMATCHING draft: same interpolation and transform as the analysis filter, then Short_term_synthesis_filtering into 16-bit output.
    41/247 aligned (size 0x33c vs 0x3dc): same layout differences as the analysis filter (transform branches, pointer use). */
-extern void Short_term_synthesis_filtering(void *st, long long *rp, long long n, long long *in, short *out);
+extern void Short_term_synthesis_filtering(char *st, long long *rp, long long n, long long *in, short *out);
 
 /* Short-term synthesis filter of one 160-sample frame with interpolated LARs. */
 void Gsm_Short_Term_Synthesis_Filter(char *st, long long *LARcr, long long *in, short *out)
@@ -172,6 +172,56 @@ void Short_term_analysis_filtering(char *st, long long *rp, long long n, long lo
         else if (v < -0x8000)
             v = -0x8000;
         ust[i] = v;
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+/* NONMATCHING 41/248 aligned (size 0x2a0 vs 0x3e0, frame 192 vs 176): lattice synthesis filter with the eight stages
+   unrolled, state at st+0x9B0, one saturated 16-bit output per input sample. Retail keeps v[0..6] in s2-fp and
+   spills the pointers and counter to the stack. */
+#define SYNTH(i)                                       \
+    {                                                  \
+        sri = sri - (__muldi3(r[i], v[i]) >> 15);      \
+        v[(i) + 1] = v[i] + (__muldi3(r[i], sri) >> 15); \
+    }
+
+/* Lattice synthesis filter over n samples. */
+void Short_term_synthesis_filtering(char *st, long long *rp, long long n, long long *in, short *out)
+{
+    long long *vst = (long long *)(st + 0x9B0);
+    long long v[9], r[8];
+    long long sri;
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        v[i] = vst[i];
+        r[i] = rp[i];
+    }
+    while (n--) {
+        sri = *in++;
+        SYNTH(7);
+        SYNTH(6);
+        SYNTH(5);
+        SYNTH(4);
+        SYNTH(3);
+        SYNTH(2);
+        SYNTH(1);
+        SYNTH(0);
+        if (sri > 0x7FFF)
+            sri = 0x7FFF;
+        else if (sri < -0x8000)
+            sri = -0x8000;
+        *out++ = sri;
+        v[0] = sri;
+    }
+    for (i = 0; i < 8; i++) {
+        long long x = v[i];
+        if (x > 0x7FFF)
+            x = 0x7FFF;
+        else if (x < -0x8000)
+            x = -0x8000;
+        vst[i] = x;
     }
 }
 #endif
