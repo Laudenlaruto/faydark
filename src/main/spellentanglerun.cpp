@@ -51,7 +51,7 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 183/403 aligned, size 0x5f4 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
+// NONMATCHING: first draft, 193/403 aligned, size 0x5f4 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
 // that the target is held for the spell's length (its glow turns green) and roots grow from its model until the spell ends.
 void SpellEntangle::run(Point3 p, short heading)
 {
@@ -112,10 +112,11 @@ void SpellEntangle::run(Point3 p, short heading)
     case 1: {
         int n = modelGetNmShadowPoints(((Creature *)caster)->getModel());
         for (int i = 0; i < 0x16; i++) {
+            _modelHeader *model = ((Creature *)caster)->getModel();
+            int k = (int)eRand() % n;
             Creature *cc = (Creature *)caster;
             Point3 at = cc->pos;
-            int k = eRand() % n;
-            modelGetShadowPos(cc->getModel(), &cc->animation, at, cc->heading, k, &at, 0, 0, 1.0f);
+            modelGetShadowPos(model, &cc->animation, at, cc->heading, k, &at, 0, 0, 1.0f);
             Point3 d = inSphere();
             Point3 vel;
             vel.x = 0.0f;
