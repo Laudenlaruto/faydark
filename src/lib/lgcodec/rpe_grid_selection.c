@@ -4,37 +4,44 @@ extern long long gsm_FAC[];
 extern long long __muldi3(long long a, long long b);
 
 #ifdef NONMATCHING
-/* NONMATCHING 23/147 aligned (size 0x244 vs 0x25c): control flow follows retail (switch fallthrough grid placement,
-   saturating clamps), but retail's frame is 16 bytes larger (exp and mant live in stack slots at 0x70/0x78, stored and
-   never reloaded, as if passed by address to an inlined helper) and the register allocation differs throughout. */
+/* NONMATCHING 45/147 identical, 66 aligned (size equal 0x25c, frame 208 equal): exp and mant are passed by address to
+   the inlined xmaxc_to_exp_mant helper (stack slots 0x70/0x78, as in retail) and the saturating clamps use the ternary
+   form. Remaining diff is register allocation: retail keeps Mc/out in s7/s8, temp3 in s0, xMc in s2, p in s3, temp2 in
+   s4, temp1 in s5. */
+/* Splits the coded block maximum into exponent and mantissa. */
+static inline void xmaxc_to_exp_mant(long long xmaxc, long long *expon, long long *mantis)
+{
+    long long m, e = 0;
+
+    if (xmaxc > 15)
+        e = (xmaxc >> 3) - 1;
+    m = xmaxc - (e << 3);
+    if (m == 0) {
+        e = -4;
+        m = 7;
+    } else {
+        while (m <= 7) {
+            m = m << 1 | 1;
+            e--;
+        }
+        m -= 8;
+    }
+    *expon = e;
+    *mantis = m;
+}
+
 /* Inverse APCM quantization of the 13 pulses (inlined), then their placement on the grid selected by Mc. */
 void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *out)
 {
     long long xMp[13];
-    long long exp, mant, temp, temp1, temp2, temp3;
+    long long exp, mant, temp, temp3, temp2, temp1;
     long long *p;
     int i;
 
-    exp = 0;
-    if (xmaxc > 15)
-        exp = (xmaxc >> 3) - 1;
-    mant = xmaxc - (exp << 3);
-    if (mant == 0) {
-        exp = -4;
-        mant = 7;
-    } else {
-        while (mant <= 7) {
-            mant = mant << 1 | 1;
-            exp--;
-        }
-        mant -= 8;
-    }
+    xmaxc_to_exp_mant(xmaxc, &exp, &mant);
     temp1 = gsm_FAC[(int)mant];
     temp2 = 6 - exp;
-    if (temp2 > 0x7FFF)
-        temp2 = 0x7FFF;
-    else if (temp2 < -0x8000)
-        temp2 = -0x8000;
+    temp2 = temp2 >= 0x7FFF ? 0x7FFF : (temp2 < -0x8000 ? -0x8000 : temp2);
     temp = temp2 - 1;
     if (temp < 0x7FFF) {
         if (temp < -0x8000)
@@ -43,15 +50,13 @@ void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *
     } else {
         temp3 = 0x80000000;
     }
-    for (i = 0; i < 13; i++) {
+    p = xMp;
+    for (i = 12; i != -1; i--) {
         temp = (*xMc++ << 13) - 0x7000;
         temp = __muldi3(temp1, temp) >> 15;
         temp += temp3;
-        if (temp > 0x7FFF)
-            temp = 0x7FFF;
-        else if (temp < -0x8000)
-            temp = -0x8000;
-        xMp[i] = temp >> (int)temp2;
+        temp = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
+        *p++ = temp >> (int)temp2;
     }
     p = xMp;
     i = 13;
@@ -69,5 +74,50 @@ void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *
     }
     while (++Mc < 4)
         *out++ = 0;
+}
+
+extern long long gsm_NRFAC[];
+
+/* NONMATCHING 53/127 identical, 85 aligned (size 0x1fc vs 0x204): same frame and structure as retail (exp/mant in stack
+   slots via the shared helper, int itest); retail keeps exp in s5 and mant in a0/a1 where ours picks other registers,
+   and spills a3/t0 to the stack in the prologue. */
+/* Quantizes the 13 pulses of a sub-block: finds the block maximum, codes it, and scales the pulses to 3 bits. */
+void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long long *expon_out, long long *xmaxc_out)
+{
+    long long exp, mant, temp, temp1, temp2, xmax, xmaxc;
+    long long *p;
+    int i, itest;
+
+    xmax = 0;
+    p = xM;
+    for (i = 12; i >= 0; i--) {
+        temp = *p++;
+        temp = temp < 0 ? -temp : temp;
+        if (xmax < temp)
+            xmax = temp;
+    }
+    exp = 0;
+    temp = xmax >> 9;
+    itest = 0;
+    for (i = 5; i >= 0; i--) {
+        itest |= (temp <= 0);
+        temp = temp >> 1;
+        if (itest == 0)
+            exp++;
+    }
+    temp = exp + 5;
+    xmaxc = (xmax >> (int)temp) + (exp << 3);
+    xmaxc = xmaxc >= 0x7FFF ? 0x7FFF : (xmaxc < -0x8000 ? -0x8000 : xmaxc);
+    xmaxc_to_exp_mant(xmaxc, &exp, &mant);
+    temp1 = 6 - exp;
+    temp2 = gsm_NRFAC[(int)mant];
+    for (i = 0; i < 13; i++) {
+        temp = xM[i] << (int)temp1;
+        temp = __muldi3(temp, temp2) >> 27;
+        xMc[i] = temp + 4;
+    }
+    *mant_out = mant;
+    *expon_out = exp;
+    *xmaxc_out = xmaxc;
 }
 #endif

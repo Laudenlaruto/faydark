@@ -8,7 +8,7 @@
     {                                                                       \
         long long temp = ((*LARc++ + (MIC)) << 10) - ((B) << 1);            \
         temp = (temp * (INVA)) >> 15;                                       \
-        temp = temp + temp;                                                 \
+        temp = temp << 1;                                                   \
         *LARpp++ = temp >= 32767 ? 32767 : (temp < -32768 ? -32768 : temp); \
     }
 
