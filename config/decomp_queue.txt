@@ -168,7 +168,7 @@ done  main/SkillLifeTap                         7     600
 partial main/SkillPoisonRain                    12    3712
 partial main/Boat                                6    2352
 partial main/routeClear                            7   23568
-todo  main/SkillClericRoot                       11    3192
+partial main/SkillClericRoot                       11    3192
 todo  main/SkillEntangle                         11    3192
 partial main/SkillRangerCriticalHit              13    3288
 partial main/SkillShieldBash                     13    3600
