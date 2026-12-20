@@ -3517,6 +3517,7 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/startNewWorld (partial)
 - 2026-12-20: Matched: simpleDrawLoop, subDrawLoop, prepareMemoryCard, loadThreadMain, extraSrsLinkIncluder. Drafts (NONMATCHING): initChars 155/204, startNewWorld 212/311 (playerRecalled copy loop keeps a redundant entry guard), coreStartLoadingScreen 287/391 (retail reads $gp by hand), main 230/285 (retail frame 80 vs 64, s6/s7 allocation). Deferred: runMusic, gameLoop, launchSRS (uses $ra, 12-arg srs_main call).
+- 2026-12-20: launchSRS draft (NONMATCHING, 199/389 aligned, size 0x604 vs 0x634, frame 608 vs 704): srs.bin load into a heap block, 12-argument srs_main call with four string tables and two int tables, peer address read-back with two sscanf calls per peer. Retail lays the tables out at 0x60..0x1C0 and spins a nop delay loop that the draft omits. Only runMusic and gameLoop (deferred) remain.
 
 ## main/Autocorrelation (wip)
 - 2026-12-20: Matched: Gsm_LPC_Analysis, Quantization_and_coding (64-bit GSM words; plain block in the QSTEP macro, since do{}while(0) adds a nop). Draft (NONMATCHING): Reflection_coefficients 123/147 (retail reloads P[1] after the __divdi3 call). Autocorrelation (1468 bytes) not attempted.

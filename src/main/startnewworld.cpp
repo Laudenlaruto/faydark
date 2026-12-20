@@ -794,6 +794,179 @@ struct Snw9 {
     char c[9];
 };
 
+#ifdef NONMATCHING
+extern "C" {
+int mallinfo(void *);
+int sscanf(const char *, const char *, ...);
+int sceSifSearchModuleByName(const char *);
+int sceSifStopModule(int, int, int, void *);
+int sceSifUnloadModule(int);
+int sceMcInit();
+}
+void *memAlloc(int size, char *tag);
+void memFree(void *p);
+void memSetMark(int group);
+void memClearMark(int group);
+void memDeleteMarked(int group);
+void memScrambleFree();
+void cdLoad(char *name, void *dst, int a, int b);
+void engineClear();
+void engineRestore();
+void soundSleep();
+void soundRestore(bool b);
+void keyboardFree();
+void keyboardRestart();
+void textureFreeCacheBuffer();
+void textureAllocateCacheBuffer();
+void MC_Reset();
+void __assert(const char *file, unsigned line, const char *expr, int x);
+unsigned short *textGetString(char *key);
+void ustrcpy(char *dst, unsigned short *src);
+int srs_main(const char *, int *, int *, char **, int *, int *, char **, int *, bool, const char *, const char *, int);
+void rejectForeignModules();
+extern char coreBeenInSRS;
+extern signed char enableMallocWrapper;
+extern char MC_ProtectRamSlot;
+extern char netInterfaceIsUp;
+extern char netGameLaunchInfo[];
+extern char adler32[];
+extern char _srsend[];
+extern char D_0047AEC8[];
+extern char D_0047AEE8[];
+extern char D_0047AF30[];
+extern char D_0047AF50[];
+extern char D_0047AF70[];
+extern char D_0047AF88[];
+extern char D_0047AFA0[];
+extern char D_0047AFB0[];
+extern char D_0047AFC0[];
+extern char D_0047AFD0[];
+extern char D_004866A0[];
+extern char D_004867B0[];
+extern char D_004867B8[];
+extern char D_004867C0[];
+extern char D_004867C8[];
+extern void (*D_008EAB1C[])();
+extern void (*D_008EAB58[])();
+
+// NONMATCHING draft: unloads the engine, loads srs.bin into a heap block above its link address and runs srs_main with
+// the launch info, then reads the peer addresses back and restores the engine. NONMATCHING 199/389 aligned (size 0x604
+// vs 0x634, frame 608 vs 704): retail lays the string tables out at 0x60..0x1C0 and spins a nop delay loop after the
+// peer count, which this draft omits.
+void launchSRS()
+{
+    char b0[0x20], b1[0x20], b2[0x20], b3[0x20];
+    char c0[0x20], c1[0x20], c2[0x20], c3[0x20];
+    char *aList[4] = {b0, b1, b2, b3};
+    char *bList[4] = {c0, c1, c2, c3};
+    int cList[4];
+    int dList[4];
+    int mode, count, extra, ret, i, size;
+    char ustr[0x40];
+    char tmp[4][4];
+    char mi[0x30];
+    char *block;
+    int mem;
+
+    coreBeenInSRS = 1;
+    lumpClear(0x32);
+    coreLaunchSRS = 0;
+    size = 0x400000;
+    for (;;) {
+        block = (char *)memAlloc(size, D_0047AEC8);
+        if ((int)adler32 < (int)block)
+            __assert(D_004866A0, 0x916, D_0047AEE8, 0);
+        size += 0x40000;
+        if ((int)_srsend < (int)block + size - 0x40000)
+            break;
+        memFree(block);
+    }
+    cdLoad(D_004867B0, adler32, 0, 0);
+    engineClear();
+    scePrintf(D_0047AF30, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    soundSleep();
+    scePrintf(D_0047AF50, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    keyboardFree();
+    textureFreeCacheBuffer();
+    scePrintf(D_0047AF70, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    enableMallocWrapper = 1;
+    memSetMark(0);
+    scePrintf(D_0047AF88);
+    for (void (**ctor)() = D_008EAB1C; ctor != D_008EAB58; ctor++)
+        (*ctor)();
+    mallinfo(mi);
+    count = 4;
+    extra = 0;
+    mode = (netGameLaunchInfo[0] & 1) ? 1 : 2;
+    ustrcpy(ustr, textGetString(netGameLaunchInfo + 0xC7));
+    scePrintf(D_0047AFA0);
+    ret = srs_main(netGameLaunchInfo + 7, &mode, &count, aList, dList, &extra, bList, cList, netInterfaceIsUp == 0,
+                   netGameLaunchInfo + 0x87, ustr, netGameLaunchInfo[0x127]);
+    scePrintf(D_004867B8);
+    engineDisplayDisable = 10000;
+    if (ret == 100) {
+        netGameLaunchInfo[4] = count;
+        for (i = 0; i < count; i++) {
+            unsigned char *a = (unsigned char *)netGameLaunchInfo + 0x107 + i * 4;
+            sscanf(aList[i], D_0047AFB0, &tmp[0][0], &tmp[1][0], &tmp[2][0], &tmp[3][0]);
+            a[0] = tmp[0][0];
+            a[1] = tmp[1][0];
+            a[2] = tmp[2][0];
+            a[3] = tmp[3][0];
+            *(int *)(netGameLaunchInfo + 0x128 + i * 4) = dList[i];
+            if (sscanf(bList[i], D_0047AFB0, &tmp[0][0], &tmp[1][0], &tmp[2][0], &tmp[3][0]) == 4)
+                *(int *)(netGameLaunchInfo + 0x138 + i * 4) = cList[i];
+            else
+                *(int *)(netGameLaunchInfo + 0x138 + i * 4) = dList[i];
+            a[0x10] = tmp[0][0];
+            a[0x11] = tmp[1][0];
+            a[0x12] = tmp[2][0];
+            a[0x13] = tmp[3][0];
+        }
+    }
+    scePrintf(D_004867C0);
+    mem = sceSifSearchModuleByName(D_0047AFC0);
+    if (mem >= 0) {
+        sceSifStopModule(mem, 0, 0, mi);
+        sceSifUnloadModule(mem);
+    }
+    scePrintf(D_004867C8);
+    scePrintf(D_0047AFD0, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    enableMallocWrapper = 0;
+    memClearMark(0);
+    memDeleteMarked(0);
+    memFree(block);
+    memScrambleFree();
+    mallinfo(mi);
+    textureAllocateCacheBuffer();
+    keyboardRestart();
+    engineRestore();
+    soundRestore(true);
+    if (ret == 100) {
+        MC_ProtectRamSlot = 1;
+        netInterfaceIsUp = 1;
+        fromSRSButEnteringGame = 1;
+    } else {
+        frontEndInit(0);
+        rejectForeignModules();
+        netInterfaceIsUp = 0;
+    }
+    fromSRS = 1;
+    sceMcInit();
+    lumpLoad(D_004867D0);
+    haloTexture2 = (_texture *)lumpFindResource(D_004867D0, D_0047AFE8);
+    haloTexture3 = (_texture *)lumpFindResource(D_004867D0, D_0047AFF8);
+    haloTexture4 = (_texture *)lumpFindResource(D_004867D0, D_0047B008);
+    haloTexture5 = (_texture *)lumpFindResource(D_004867D0, D_0047B018);
+    haloTexture6 = (_texture *)lumpFindResource(D_004867D0, D_0047B028);
+    haloTexture7 = (_texture *)lumpFindResource(D_004867D0, D_0047B038);
+    lumpLock(0x32);
+    MC_Reset();
+    for (i = 3; i >= 0; i--)
+        *(int *)((char *)pad + i * 0x58 + 0x54) = 0x78;
+}
+#endif
+
 // NONMATCHING 230/285 aligned: retail's frame is 80 bytes (s0-s7, ours 64) and it keeps the string bases in s6/s7, so the
 // register allocation of the whole body differs from the first prologue instruction on.
 #ifdef NONMATCHING
