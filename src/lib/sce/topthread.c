@@ -137,3 +137,15 @@ int DelayThread(int usec)
     return 0;
 }
 #endif
+
+#ifdef NONMATCHING
+// FAKEMATCH: exact, but the `sync; ei` tail is an inline-asm statement (the SDK's handwritten epilogue), which
+// tools/fakematch.py flags as an asm string.
+/* Timer alarm callback: signals the semaphore passed as the alarm argument (a3), re-enables interrupts and returns 0. */
+unsigned long _DelayThreadHandler(int id, unsigned long a, unsigned long b, void *arg)
+{
+    iSignalSema(arg);
+    __asm__("sync; ei");
+    return 0;
+}
+#endif
