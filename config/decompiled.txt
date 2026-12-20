@@ -5115,3 +5115,4 @@ __10FrostShardG6Point3siP10GameObjectP5SkillT4 src/main/frostshardctor.cpp
 getRankDescription__15SkillPoisonRainPUsi src/main/skillpoisonraindesc.cpp
 __4BoatG6Point3sPPc src/main/boatctor.cpp
 __8SkulBoatG6Point3sPPc src/main/skulboatctor.cpp
+routeClear__Fv src/main/routeclear.cpp
