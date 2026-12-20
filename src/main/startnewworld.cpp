@@ -1,5 +1,6 @@
 // Unit main/startNewWorld: game startup and core loop helpers.
 #include "pad.h"
+#include "texture.h"
 extern float coreInterfaceBrightness[4];
 extern char cutMode;
 void worldPlotRouteProcess(int);
@@ -315,8 +316,49 @@ void rejectForeignModules()
 
 extern int loadThreadID;
 extern char coreLoadingScreenRunning;
-extern char loadingScreenRequestExit;
+extern unsigned char loadingScreenRequestExit;
 extern "C" int ReferThreadStatus(int id, void *info);
+
+extern int engineDisplayDisable;
+extern int drawFrameNm;
+extern _texture titleloadTexCopy;
+extern _texture blackoutTexCopy;
+extern _texture foregrndTexCopy[2];
+extern _texture scrollmapTexCopy[2];
+int texNormalizedWidth(_texture *tex);
+int texNormalizedHeight(_texture *tex);
+void textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, float sx, float sy);
+void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
+                           char flipV);
+
+// Body of the loading-screen thread: draws the title, the black bars and the two scrolling layers until asked to exit.
+void loadThreadMain(void *arg)
+{
+    engineDisplayDisable = 4;
+    while (!loadingScreenRequestExit) {
+        engineFrameStart(0x80000000, true);
+        textureDrawColor(&titleloadTexCopy, 0x140 - texNormalizedWidth(&titleloadTexCopy) / 2,
+                         0xC2 - texNormalizedHeight(&titleloadTexCopy) / 2, 6, 0x80808080);
+        textureDrawColor(&blackoutTexCopy, 0, 0xE0 - texNormalizedHeight(&blackoutTexCopy) / 2, 6, 0x80808080);
+        textureDrawSuperColor(&blackoutTexCopy, 0x140, 0xE0 - texNormalizedHeight(&blackoutTexCopy) / 2, 6, 0x80808080,
+                              0x141, 0, 0x282, 0x1BF, 1, 0);
+        for (int i = 0; i < 2; i++) {
+            int x = i * foregrndTexCopy[0].width * 2 - drawFrameNm % 0x5F0 + 0x280;
+            if (x >= -foregrndTexCopy[i].width * 2 && x <= 0x280)
+                textureDrawFloat(&foregrndTexCopy[i & 1], x, 0xE0 - foregrndTexCopy[0].height / 2, 6, 0x80808080, 2.0f,
+                                 0.99f);
+        }
+        int q = drawFrameNm * 100 / 0x8C;
+        int n = q / 0x280;
+        for (int x = -(q % 0x280); x < 0x280; x += 0x280) {
+            textureDrawFloat(&scrollmapTexCopy[n & 1], x, 0xE0 - scrollmapTexCopy[n & 1].height / 2, 6, 0x80808080, 2.0f,
+                             0.99f);
+            n++;
+        }
+        engineFrameEnd(true);
+    }
+    engineSetDisplayDisable(1);
+}
 
 // Asks the loading-screen thread to exit and waits until it is dormant (status 0x10).
 void coreEndLoadingScreen(void)
