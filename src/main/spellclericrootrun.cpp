@@ -42,16 +42,16 @@ public:
     {
         Point3 v;
         do {
-            v.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
+            v.x = 2.0f * ((float)(int)eRand() * 0.000015258789f) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * 0.000015258789f) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * 0.000015258789f) - 1.0f;
         } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
         return v;
     }
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 115/458 aligned, size 0x728 vs 0x64c (retail tests phase 1 first and shares the delete tail). Magic gathers at the target's feet; once it has, there is a chance by rank
+// NONMATCHING: first draft, 180/403 aligned, size 0x5f8 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
 // that the target is held for the spell's length (its glow turns green) and roots grow from its model until the spell ends.
 void SpellClericRoot::run(Point3 p, short heading)
 {
@@ -60,17 +60,13 @@ void SpellClericRoot::run(Point3 p, short heading)
     Creature *c = (Creature *)caster;
     if (phase == 0) {
         Matrix34 m;
-        Point3 feet;
-        feet.x = 0.0f;
-        feet.y = 0.0f;
-        feet.z = c->height;
-        matMakeTransYaw(&m, feet, c->heading);
+        matMakeTransYaw(&m, c->pos, c->heading);
         P_OpenParticleSystem(particles);
         P_SetParticleSystemMatrix(particles, &m);
         for (int i = 5; i >= 0; i--) {
             Point3 at;
-            at.x = ((float)eRand() * 0.000015258789f - 0.5f) * c->radius * 1.248984933f;
-            at.y = ((float)eRand() * 0.000015258789f - 0.5f) * ((Creature *)caster)->radius * 1.248984933f;
+            at.x = ((float)(int)eRand() * 0.000015258789f + -0.5f) * ((Creature *)caster)->radius * 1.248984933f;
+            at.y = ((float)(int)eRand() * 0.000015258789f + -0.5f) * ((Creature *)caster)->radius * 1.248984933f;
             at.z = ((Creature *)caster)->height + 12.0f;
             Point3 vel;
             vel.x = 0.0f;
