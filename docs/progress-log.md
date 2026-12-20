@@ -3529,3 +3529,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/RPE_grid_selection (wip)
 - 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/rpe_grid_selection.c): Gsm_RPE_Decoding 23/147 (inverse APCM quantization inlined, grid placement by switch fall-through; retail frame is 16 bytes larger, exp/mant sit in stack slots). RPE_grid_selection, APCM_quantization, Gsm_RPE_Encoding not attempted.
+
+## main/Decoding_of_the_coded_Log_Area_Ratios (wip)
+- 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/decoding_of_the_coded_log_area_ratios.c): Decoding_of_the_coded_Log_Area_Ratios 107/197 identical (size 0x324 vs 0x314; STEP macro with folded constants, clamp via slti matches; shift/add operand order and temp registers differ). The four Short_term_* filter functions are not attempted.
