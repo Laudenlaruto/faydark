@@ -161,7 +161,7 @@ struct TParam {
     int rest[6];
 };
 extern char D_004879F0[];
-extern void topThread(void *);
+extern void topThread(TopArg *);
 extern int GetThreadId(void);
 extern int StartThread(int id, void *arg);
 extern int ChangeThreadPriority(int id, int prio);
@@ -197,3 +197,40 @@ int InitThread(void)
     ChangeThreadPriority(GetThreadId(), 1);
     return topId;
 }
+
+#ifdef NONMATCHING
+extern int WaitSema(int sema);
+extern int WakeupThread(int id);
+extern int RotateThreadReadyQueue(int id);
+extern int SuspendThread(int id);
+extern int kprintf(const char *fmt, ...);
+
+/* Top-priority service thread: pops queued requests (0 wakeup, 1 rotate, 2 suspend) and applies them to the thread id. */
+void topThread(TopArg *a)
+{
+    unsigned char *ops = (unsigned char *)a + 8;
+    unsigned char *ids = (unsigned char *)a + 9;
+
+    for (;;) {
+        int n;
+
+        WaitSema(topSema);
+        n = a->pad0 & 0x1FF;
+        a->pad0 = n + 1;
+        switch (ops[n * 2]) {
+        case 0:
+            WakeupThread(ids[n * 2]);
+            break;
+        case 1:
+            RotateThreadReadyQueue(ids[n * 2]);
+            break;
+        case 2:
+            SuspendThread(ids[n * 2]);
+            break;
+        default:
+            kprintf("## internel error in libkernl.a!\n");
+            break;
+        }
+    }
+}
+#endif
