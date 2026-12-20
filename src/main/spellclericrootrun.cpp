@@ -51,14 +51,15 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 180/403 aligned, size 0x5f8 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
+// NONMATCHING: first draft, 184/403 aligned, size 0x5f4 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
 // that the target is held for the spell's length (its glow turns green) and roots grow from its model until the spell ends.
 void SpellClericRoot::run(Point3 p, short heading)
 {
     Point3 pos = p;
     age += 0.01666666567f;
     Creature *c = (Creature *)caster;
-    if (phase == 0) {
+    switch (phase) {
+    case 0: {
         Matrix34 m;
         matMakeTransYaw(&m, c->pos, c->heading);
         P_OpenParticleSystem(particles);
@@ -106,7 +107,9 @@ void SpellClericRoot::run(Point3 p, short heading)
                 return;
             }
         }
-    } else if (phase == 1) {
+        break;
+    }
+    case 1: {
         int n = modelGetNmShadowPoints(((Creature *)caster)->getModel());
         for (int i = 0; i < 0x16; i++) {
             Creature *cc = (Creature *)caster;
@@ -120,6 +123,7 @@ void SpellClericRoot::run(Point3 p, short heading)
             vel.z = 0.0f;
             P_AddParticle(&clericroots, &at, &vel, 0.0f);
         }
+    }
     }
     if ((float)length < age - 0.5189939737f)
         delete this;
