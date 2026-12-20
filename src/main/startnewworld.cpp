@@ -468,6 +468,148 @@ void loadThreadMain(void *arg)
     engineSetDisplayDisable(1);
 }
 
+struct Point3 {
+    float x, y, z;
+};
+class Player {
+public:
+    Player(Point3 pos, short heading, int slot, int extra);
+};
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
+extern char levelName[];
+extern char engineCurrentLevelName[];
+extern signed char playerRecalled;
+extern signed char gotPlayerStartThisLevel;
+extern Point3 playerStartPos[];
+extern Point3 recallPos[];
+extern short playerStartYaw[];
+extern char recallEnter;
+extern int commEnable;
+extern int coreLevelCommentTimer;
+extern int coreHeadsetResetTimer;
+extern float D_00483160;
+extern struct _worldHeader *world;
+extern char playerRaw[] asm("player");
+extern char D_0047AAB0[];
+extern char D_0047AAC0[];
+extern char D_004866A0[];
+extern char D_004866A8[];
+extern char D_004866B0[];
+extern char D_004866B8[];
+extern "C" char *strcpy(char *a, const char *b);
+extern "C" unsigned int strlen(const char *s);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern "C" int scePrintf(const char *fmt, ...);
+void _engineCheckStack(const char *file, int line);
+void *engineTaskActive(char *name);
+void gameGetFullLevelName(char *out);
+int MC_SaveLevelEntities(char *name);
+int MC_SetActByLevelName(char *name);
+void MC_CheckPlayerImportOrChange();
+void playerSelectionEnforce();
+void soundDisable(float f);
+void gameLoadWorld(char *name);
+float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
+Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found);
+int netPlayerIsConnected(int i);
+void *blockAlloc(int n);
+int MC_GetAsyncMode();
+void removeAllQuestsFromLog();
+int MC_HasThisLevelBeenSaved();
+
+// NONMATCHING 212/311 aligned (same size): the playerRecalled copy loop keeps a redundant entry guard (retail has none and
+// jumps straight past the clear when nmPlayers <= 0), the levelName split loop addresses levelName+i+1 differently, and
+// the register assignment of the player loop's pointers differs.
+#ifdef NONMATCHING
+void startNewWorld()
+{
+    char buf[0x100];
+    int act;
+    int i;
+    _engineCheckStack(D_004866A0, 0x11D);
+    if (levelName[0x51]) {
+        void *task = engineTaskActive(D_0047AAB0);
+        if (!task) {
+            gameGetFullLevelName(buf);
+            if (MC_SaveLevelEntities(buf)) {
+                *(int *)task = 0;
+                levelName[0] = 0;
+                return;
+            }
+        }
+    }
+    _engineCheckStack(D_004866A0, 0x12E);
+    act = 0;
+    if (!frontEndRunning)
+        act = MC_SetActByLevelName(levelName);
+    MC_CheckPlayerImportOrChange();
+    playerSelectionEnforce();
+    if (levelName[0xA1])
+        sprintf(levelName + 0xF2, D_004866A8, levelName + 0x51, levelName + 0xA1);
+    else
+        strcpy(levelName + 0xF2, levelName + 0x51);
+    i = 0;
+    int len = strlen(levelName);
+    while (i < len && levelName[i] != '_') {
+        levelName[0x51 + i] = levelName[i];
+        i++;
+    }
+    levelName[i + 0x51] = 0;
+    if (levelName[i] == '_')
+        strcpy(levelName + 0xA1, &levelName[i + 1]);
+    else
+        levelName[0xA1] = 0;
+    levelName[0] = 0;
+    strcpy(engineCurrentLevelName, levelName + 0x51);
+    unsigned char c = levelName[0x50];
+    levelName[0x50] = -2;
+    levelName[0xF1] = c;
+    soundDisable(D_00483160);
+    _engineCheckStack(D_004866A0, 0x15D);
+    gameLoadWorld(levelName + 0x51);
+    _engineCheckStack(D_004866A0, 0x15F);
+    if (playerRecalled) {
+        int n = nmPlayers;
+        if (n > 0) {
+            for (i = 0; i < n; i++) {
+                playerStartPos[i].x = recallPos[i].x;
+                playerStartPos[i].y = recallPos[i].y;
+            }
+            playerRecalled = 0;
+        }
+    }
+    for (i = 0; i < nmPlayers; i++)
+        playerStartPos[i].z = worldFindHeight(world, playerStartPos[i], 12.0f);
+    scePrintf(D_0047AAC0, gamePlayersPresent);
+    if (gamePlayersPresent && nmPlayers > 0) {
+        for (i = 0; i < nmPlayers; i++) {
+            if (i != 0 && gotPlayerStartThisLevel != 3) {
+                playerStartPos[i] = objectFindEmptySpot(playerStartPos[i], 0x24, 0xE, 0);
+                playerStartYaw[i] += 0x1F40;
+                playerStartPos[i].z = worldFindHeight(world, playerStartPos[i], 12.0f);
+            }
+            scePrintf(D_004866B0, *(float *)(playerRaw + i * 0x5DB0 + 0xAC));
+            if (*(float *)(playerRaw + i * 0x5DB0 + 0xAC) > 0.0f && netPlayerIsConnected(i)) {
+                void *m = blockAlloc(0x580);
+                if (m)
+                    new (m) Player(playerStartPos[i], playerStartYaw[i], i, 0);
+            }
+            if (act && MC_GetAsyncMode() != 3 && !engineTaskActive(D_0047AAB0)) {
+                strcpy(playerRaw + i * 0x5DB0 + 0x24, D_004866B8);
+                removeAllQuestsFromLog();
+            }
+        }
+    }
+    recallEnter = 0;
+    if (!MC_HasThisLevelBeenSaved())
+        coreLevelCommentTimer = 300;
+    if (commEnable) {
+        commEnable = 0;
+        coreHeadsetResetTimer = 20;
+    }
+}
+#endif
+
 struct LoadThreadParam {
     int status;
     void (*entry)(void *);
@@ -584,3 +726,176 @@ void coreEndLoadingScreen(void)
     } while (status != 0x10);
     coreLoadingScreenRunning = 0;
 }
+
+extern float D_00483198;
+extern Font *mediumFont;
+extern Font *smallFont;
+extern _texture *haloTexture1, *haloTexture2, *haloTexture3, *haloTexture4, *haloTexture5, *haloTexture6, *haloTexture7,
+    *haloTexture8;
+extern int worldWaterBumpSpeed;
+extern char netInitState;
+extern char fromSRS;
+extern char coreLaunchSRS;
+extern char fromSRSButEnteringGame;
+extern char D_0047B048[];
+extern char D_0047B058[];
+extern char D_0047B068[];
+extern char D_0047B078[];
+extern char D_0047B088[];
+extern char D_0047B098[];
+extern char D_0047B0A8[];
+extern char D_0047B0B8[];
+extern char D_0047B0D0[];
+extern char D_0047B0E0[];
+extern char D_0047B0F0[];
+extern char D_0047B100[];
+extern char D_0047B110[];
+extern char D_0047B120[];
+extern char D_0047B138[];
+extern char D_004867D0[];
+extern char D_004867D8[];
+extern char D_0047AFE8[];
+extern char D_0047AFF8[];
+extern char D_0047B008[];
+extern char D_0047B018[];
+extern char D_0047B028[];
+extern char D_0047B038[];
+extern "C" void __main();
+extern "C" int sceSifQueryMaxFreeMemSize();
+extern "C" int sceSifQueryTotalFreeMemSize();
+void engineInit(float f);
+void cutInitNet();
+void commInitNet();
+void DLG_InitNet();
+void hudInitNet();
+void inventoryInitNet();
+void textInitNet();
+void shopInitNet();
+void MC_Init(int mode);
+void DLG_Init();
+void gameobjInit();
+void gameBoot();
+void gameInit();
+void debugCheckForPauseMenuStart();
+void engineAddTask(void (*task)(), int priority, char *name, int flags);
+void enginePrintTasks();
+void *lumpLoad(char *name);
+void lumpLock(int level);
+void engineSetScreenColor(int r, int g, int b, int a);
+void frontEndInit(int mode);
+void frontEndStartInNetMenu();
+void gameLoop();
+void netFree(bool full);
+void launchSRS();
+void initChars(int argc, char **argv);
+namespace item {
+void picInit();
+}
+struct Snw9 {
+    char c[9];
+};
+
+// NONMATCHING 230/285 aligned: retail's frame is 80 bytes (s0-s7, ours 64) and it keeps the string bases in s6/s7, so the
+// register allocation of the whole body differs from the first prologue instruction on.
+#ifdef NONMATCHING
+// Boots the engine and the game state, shows the logos, then loops: front end, game, and the occasional trip to SRS.
+int main(int argc, char **argv)
+{
+    int i;
+    char *arg;
+    engineInit(D_00483198);
+    _engineCheckStack(D_004866A0, 0xA58);
+    levelName[0] = 0;
+    levelName[0x51] = 0;
+    cutInitNet();
+    levelName[0xF2] = 0;
+    commInitNet();
+    DLG_InitNet();
+    hudInitNet();
+    inventoryInitNet();
+    textInitNet();
+    shopInitNet();
+    item::picInit();
+    MC_Init(0);
+    MC_Configure();
+    scePrintf(D_0047B048, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    DLG_Init();
+    gameobjInit();
+    gameBoot();
+    gameInit();
+    *(Snw9 *)levelName = *(Snw9 *)D_0047B058;
+    levelName[0x50] = -1;
+    engineAddTask(debugCheckForPauseMenuStart, 0x6E, D_0047B068, 0);
+    enginePrintTasks();
+    lumpLoad(D_0047B078);
+    lumpLoad(D_0047B088);
+    defaultFont = (Font *)lumpFindResource(D_0047B088, D_0047B098);
+    mediumFont = (Font *)lumpFindResource(D_0047B088, D_0047B0A8);
+    smallFont = (Font *)lumpFindResource(D_0047B088, D_0047B0B8);
+    lumpLoad(D_0047B0D0);
+    lumpLoad(D_0047B0E0);
+    lumpLock(0x64);
+    lumpLoad(D_004867D0);
+    lumpLock(0x32);
+    haloTexture1 = (_texture *)lumpFindResource(D_0047B0F0, D_0047B100);
+    haloTexture2 = (_texture *)lumpFindResource(D_004867D0, D_0047AFE8);
+    haloTexture3 = (_texture *)lumpFindResource(D_004867D0, D_0047AFF8);
+    haloTexture4 = (_texture *)lumpFindResource(D_004867D0, D_0047B008);
+    haloTexture5 = (_texture *)lumpFindResource(D_004867D0, D_0047B018);
+    haloTexture6 = (_texture *)lumpFindResource(D_004867D0, D_0047B028);
+    haloTexture7 = (_texture *)lumpFindResource(D_004867D0, D_0047B038);
+    haloTexture8 = (_texture *)lumpFindResource(D_004867D0, D_0047B110);
+    engineSetScreenColor(-0x80, -0x80, -0x80, 0);
+    engineDisplayDisable = 4;
+    simpleDrawLoop(displaySOELogo);
+    engineDisplayDisable = 4;
+    if (!skipIntro) {
+        engineSetScreenColor(-0x80, -0x80, -0x80, 0);
+        simpleDrawLoop(displaySBLogoScreen);
+    }
+    MC_Configure();
+    simpleDrawLoop(mcProcess);
+    engineDisplayDisable = 5;
+    if (pad[0].buttons == 0x400E)
+        worldWaterBumpSpeed = 1;
+    arg = 0;
+    for (i = 1; i < argc; i++) {
+        if (strcmp(D_004867D8, argv[i]) == 0) {
+            arg = argv[i + 1];
+            break;
+        }
+    }
+    if (arg)
+        netNetworkMode = 1;
+    scePrintf(D_0047B120, (unsigned)sceSifQueryMaxFreeMemSize() >> 10, (unsigned)sceSifQueryTotalFreeMemSize() >> 10);
+    _engineCheckStack(D_004866A0, 0xB86);
+    initChars(argc, argv);
+    for (;;) {
+        gameInit();
+        lumpClear(5);
+        arg = 0;
+        for (i = 1; i < argc; i++) {
+            if (strcmp(D_0047B138, argv[i]) == 0) {
+                arg = argv[i + 1];
+                break;
+            }
+        }
+        if (arg)
+            frontEndInit(0);
+        if (!netNetworkMode) {
+            frontEndInit(0);
+            if (fromSRSButEnteringGame)
+                fromSRSButEnteringGame = 0;
+            else if (fromSRS) {
+                frontEndStartInNetMenu();
+                fromSRS = 0;
+            }
+        }
+        gameLoop();
+        if (netInitState)
+            netFree(false);
+        if (coreLaunchSRS)
+            launchSRS();
+    }
+}
+#endif
