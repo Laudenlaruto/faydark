@@ -6,6 +6,7 @@
 extern int frameNm;
 extern unsigned int syncRandState;
 extern ParticleDef roots;
+extern ParticleDef miss_008D7680;
 extern ParticleDef magic_008D7630;
 void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
@@ -41,35 +42,32 @@ public:
     {
         Point3 v;
         do {
-            v.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
+            v.x = 2.0f * ((float)(int)eRand() * 0.000015258789f) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * 0.000015258789f) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * 0.000015258789f) - 1.0f;
         } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
         return v;
     }
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 60/432 aligned, size 0x6c0 vs 0x64c (control flow around the phase tests and the shared tail differ). Magic gathers at the target's feet; once it has, there is a chance by rank
+// NONMATCHING: first draft, 184/403 aligned, size 0x5f4 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
 // that the target is held for the spell's length (its glow turns green) and roots grow from its model until the spell ends.
 void SpellRoot::run(Point3 p, short heading)
 {
     Point3 pos = p;
     age += 0.01666666567f;
     Creature *c = (Creature *)caster;
-    if (phase == 0) {
+    switch (phase) {
+    case 0: {
         Matrix34 m;
-        Point3 feet;
-        feet.x = 0.0f;
-        feet.y = 0.0f;
-        feet.z = c->height;
-        matMakeTransYaw(&m, feet, c->heading);
+        matMakeTransYaw(&m, c->pos, c->heading);
         P_OpenParticleSystem(particles);
         P_SetParticleSystemMatrix(particles, &m);
         for (int i = 5; i >= 0; i--) {
             Point3 at;
-            at.x = ((float)eRand() * 0.000015258789f - 0.5f) * c->radius * 1.248984933f;
-            at.y = ((float)eRand() * 0.000015258789f - 0.5f) * ((Creature *)caster)->radius * 1.248984933f;
+            at.x = ((float)(int)eRand() * 0.000015258789f + -0.5f) * ((Creature *)caster)->radius * 1.248984933f;
+            at.y = ((float)(int)eRand() * 0.000015258789f + -0.5f) * ((Creature *)caster)->radius * 1.248984933f;
             at.z = ((Creature *)caster)->height + 12.0f;
             Point3 vel;
             vel.x = 0.0f;
@@ -93,13 +91,25 @@ void SpellRoot::run(Point3 p, short heading)
                 c->glow.b = 0;
                 c->glow.a = 0x51;
             } else {
-                for (int i = 0; i < 100; i++)
-                    inSphere();
+                Point3 at;
+                at.x = c->pos.x;
+                at.y = c->pos.y;
+                at.z = c->pos.z + c->height;
+                for (int i = 0; i < 100; i++) {
+                    Point3 d = inSphere();
+                    Point3 vel;
+                    vel.x = d.x * 21.0f;
+                    vel.y = d.y * 21.0f;
+                    vel.z = d.z * 21.0f;
+                    P_AddParticle(&miss_008D7680, &at, &vel, 0.0f);
+                }
                 delete this;
                 return;
             }
         }
-    } else if (phase == 1) {
+        break;
+    }
+    case 1: {
         int n = modelGetNmShadowPoints(((Creature *)caster)->getModel());
         for (int i = 0; i < 0x16; i++) {
             Creature *cc = (Creature *)caster;
@@ -113,6 +123,7 @@ void SpellRoot::run(Point3 p, short heading)
             vel.z = 0.0f;
             P_AddParticle(&roots, &at, &vel, 0.0f);
         }
+    }
     }
     if ((float)length < age - 0.5189939737f)
         delete this;
