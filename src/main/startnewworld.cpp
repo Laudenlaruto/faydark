@@ -487,9 +487,7 @@ extern char recallEnter;
 extern int commEnable;
 extern int coreLevelCommentTimer;
 extern int coreHeadsetResetTimer;
-extern float D_00483160;
 extern struct _worldHeader *world;
-extern char playerRaw[] asm("player");
 extern char D_0047AAB0[];
 extern char D_0047AAC0[];
 extern char D_004866A0[];
@@ -521,6 +519,8 @@ int MC_HasThisLevelBeenSaved();
 // jumps straight past the clear when nmPlayers <= 0), the levelName split loop addresses levelName+i+1 differently, and
 // the register assignment of the player loop's pointers differs.
 #ifdef NONMATCHING
+// FAKEMATCH: `player` is a LinkIncluded[] in this file, so the Player array is reached through a raw alias.
+extern char playerRaw[] asm("player");
 void startNewWorld()
 {
     char buf[0x100];
@@ -564,7 +564,7 @@ void startNewWorld()
     unsigned char c = levelName[0x50];
     levelName[0x50] = -2;
     levelName[0xF1] = c;
-    soundDisable(D_00483160);
+    soundDisable(0.05f);
     _engineCheckStack(D_004866A0, 0x15D);
     gameLoadWorld(levelName + 0x51);
     _engineCheckStack(D_004866A0, 0x15F);
@@ -727,7 +727,6 @@ void coreEndLoadingScreen(void)
     coreLoadingScreenRunning = 0;
 }
 
-extern float D_00483198;
 extern Font *mediumFont;
 extern Font *smallFont;
 extern _texture *haloTexture1, *haloTexture2, *haloTexture3, *haloTexture4, *haloTexture5, *haloTexture6, *haloTexture7,
@@ -803,7 +802,7 @@ int main(int argc, char **argv)
 {
     int i;
     char *arg;
-    engineInit(D_00483198);
+    engineInit(0.99999994f);
     _engineCheckStack(D_004866A0, 0xA58);
     levelName[0] = 0;
     levelName[0x51] = 0;
