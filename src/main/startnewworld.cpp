@@ -371,6 +371,74 @@ void extraSrsLinkIncluder()
     __srget(0);
 }
 
+#ifdef NONMATCHING
+// NONMATCHING 155/204 aligned: the logic and frame (0x90) are retail's, with findArg inlined three times. Retail
+// rebuilds the address of "--char" ($hi/$lo) in each of the first two expansions after the loop guard; ours CSEs it into one
+// register hoisted above the first guard, which shifts every register after it.
+extern "C" void exit(int status);
+extern char D_0047AE68[];
+extern char D_0047AE78[];
+extern char D_0047AEA0[];
+extern char D_00486778[];
+extern char *raceNames[] asm("raceNames.1194");
+extern int playerRace[] asm("playerRace.1193");
+extern int gameDifficulty;
+void playerInit(int slot, int race, char *name, signed char a, signed char b, signed char c, signed char d, char *e);
+
+// findArg again, inlined in retail's initChars.
+static inline char *findArgInline(int argc, char **argv, char *key, bool wantNext)
+{
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(key, argv[i]) == 0) {
+            if (wantNext) {
+                if (i < argc - 1)
+                    return argv[i + 1];
+                return 0;
+            }
+            return argv[i];
+        }
+    }
+    return 0;
+}
+
+struct CharClassTable {
+    int v[10];
+};
+struct CharNameTable {
+    char *name[4];
+};
+
+// Picks the race of the first player from "--char <race>" ("--female" for the second sprite set) and starts the players.
+void initChars(int argc, char **argv)
+{
+    if (netNetworkMode == 0)
+        nmPlayers = 2;
+    gameDifficulty = 1;
+    if (findArgInline(argc, argv, D_00486778, true) != 0) {
+        char *want = findArgInline(argc, argv, D_00486778, true);
+        int i = 0;
+        while (raceNames[i] != 0) {
+            if (strcmp(want, raceNames[i]) == 0) {
+                playerRace[0] = i * 2;
+                if (findArgInline(argc, argv, D_0047AE68, false) != 0)
+                    playerRace[0]++;
+                break;
+            }
+            i++;
+        }
+        if (raceNames[i] == 0) {
+            for (int k = 0; raceNames[k] != 0; k++) {
+            }
+            exit(-1);
+        }
+    }
+    CharClassTable classes = *(CharClassTable *)D_0047AE78;
+    CharNameTable names = *(CharNameTable *)D_0047AEA0;
+    for (int p = 0; p < nmPlayers; p++)
+        playerInit(p, playerRace[p], names.name[p], (signed char)classes.v[playerRace[p]], 1, -1, 0, 0);
+}
+#endif
+
 // Body of the loading-screen thread: draws the title, the black bars and the two scrolling layers until asked to exit.
 void loadThreadMain(void *arg)
 {
@@ -399,6 +467,112 @@ void loadThreadMain(void *arg)
     }
     engineSetDisplayDisable(1);
 }
+
+struct LoadThreadParam {
+    int status;
+    void (*entry)(void *);
+    void *stack;
+    int stackSize;
+    void *gpReg;
+    int initPriority;
+    char rest[0x18];
+};
+extern unsigned int eRandState;
+extern int loadFrames;
+extern int drawSizeOverEnable;
+extern LoadThreadParam loadThreadParam;
+extern char loadStack[];
+extern char D_0047AC00[];
+extern char D_0047AC10[];
+extern char D_0047AC20[];
+extern char D_0047AC30[];
+extern char D_0047AC40[];
+extern char D_0047AC50[];
+extern char D_0047AC60[];
+extern char D_0047AC70[];
+extern char D_0047AC80[];
+extern char D_0047AC90[];
+extern char D_0047ACA0[];
+extern char _gp[];
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern "C" int CreateThread(LoadThreadParam *param);
+extern "C" int StartThread(int thread, void *arg);
+void *lumpLoad(char *name);
+void lumpUnload(void *lump);
+void drawListClear();
+
+// Starts the loading-screen thread: loads a random loadN.lmp, copies its textures out of the lump and draws them for three
+// frames so they are resident, then starts the thread that animates them.
+// NONMATCHING 287/391 aligned: retail's `add a2,zero,gp` is a handwritten instruction (gp can't be read from C++), and the
+// loop counter / texture-copy destination registers (s5/fp/s7 in retail) are allocated differently.
+#ifdef NONMATCHING
+void coreStartLoadingScreen()
+{
+    char name[0x50];
+    void *lump;
+    if (coreLoadingScreenRunning)
+        return;
+    loadFrames = 0;
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    sprintf(name, D_0047AC00, (eRandState >> 16) % 5);
+    lump = lumpLoad(name);
+    _texture *title;
+    switch (language) {
+    case 4:
+        title = (_texture *)lumpFindResource(name, D_0047AC10);
+        break;
+    case 3:
+        title = (_texture *)lumpFindResource(name, D_0047AC20);
+        break;
+    case 2:
+        title = (_texture *)lumpFindResource(name, D_0047AC30);
+        break;
+    case 1:
+        title = (_texture *)lumpFindResource(name, D_0047AC40);
+        break;
+    default:
+        title = (_texture *)lumpFindResource(name, D_0047AC50);
+        break;
+    }
+    _texture *scrollmap = (_texture *)lumpFindResource(name, D_0047AC60);
+    _texture *scrollmapb = (_texture *)lumpFindResource(name, D_0047AC70);
+    _texture *blackout = (_texture *)lumpFindResource(name, D_0047AC80);
+    _texture *foregrnd = (_texture *)lumpFindResource(name, D_0047AC90);
+    _texture *foregrndb = (_texture *)lumpFindResource(name, D_0047ACA0);
+    drawSizeOverEnable = 0;
+    engineDisplayDisable = 4;
+    for (int n = 2; n >= 0; n--) {
+        engineFrameStart(0x80000000, true);
+        textureDrawColor(title, 0, 0, 6, 0x80606060);
+        textureDrawColor(scrollmap, 0, 0, 6, 0x80606060);
+        textureDrawColor(scrollmapb, 0, 0, 6, 0x80606060);
+        textureDrawColor(blackout, 0, 0, 6, 0x80606060);
+        textureDrawColor(foregrnd, 0, 0, 6, 0x80606060);
+        textureDrawColor(foregrndb, 0, 0, 6, 0x80606060);
+        titleloadTexCopy = *title;
+        scrollmapTexCopy[0] = *scrollmap;
+        scrollmapTexCopy[1] = *scrollmapb;
+        blackoutTexCopy = *blackout;
+        foregrndTexCopy[0] = *foregrnd;
+        foregrndTexCopy[1] = *foregrndb;
+        engineFrameEnd(false);
+    }
+    drawListClear();
+    drawSizeOverEnable = 1;
+    lumpUnload(lump);
+    if (loadThreadID == -1) {
+        loadThreadParam.entry = loadThreadMain;
+        loadThreadParam.stack = loadStack;
+        loadThreadParam.stackSize = 0x2000;
+        loadThreadParam.gpReg = _gp;
+        loadThreadParam.initPriority = 5;
+        loadThreadID = CreateThread(&loadThreadParam);
+    }
+    coreLoadingScreenRunning = 1;
+    loadingScreenRequestExit = 0;
+    StartThread(loadThreadID, 0);
+}
+#endif
 
 // Asks the loading-screen thread to exit and waits until it is dormant (status 0x10).
 void coreEndLoadingScreen(void)
