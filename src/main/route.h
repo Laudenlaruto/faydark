@@ -34,8 +34,10 @@ struct _worldHeader;
 extern _worldHeader *world;
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 
-void routeUnrollVnode(int n);
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
+            unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1, float width);
 void routeAddNode(Point3 p);
+void routeDrawLattice();
 void routeClear();
 
 #endif
