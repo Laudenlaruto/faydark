@@ -3514,3 +3514,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/Boat (partial)
 - Matched: Boat::Boat, SkulBoat::SkulBoat (local Vehicle : GameObject base with Vehicle(at, heading, tags, 1) and Reset(int); worldCheckForWater(world, pos, 32.0f, &pos.z)). Drafts (NONMATCHING): Boat::set and SkulBoat::set 60/82 (same tuning values; retail stores 0x37C before the setMassAndIBody call and 0x378 after). Not started: Boat::doMyUniqueForces (616), SkulBoat::doMyUniqueForces (660).
+
+## main/startNewWorld (partial)
+- 2026-12-20: Matched: simpleDrawLoop, subDrawLoop, prepareMemoryCard, loadThreadMain, extraSrsLinkIncluder. Drafts (NONMATCHING): initChars 155/204, startNewWorld 212/311 (playerRecalled copy loop keeps a redundant entry guard), coreStartLoadingScreen 287/391 (retail reads $gp by hand), main 230/285 (retail frame 80 vs 64, s6/s7 allocation). Deferred: runMusic, gameLoop, launchSRS (uses $ra, 12-arg srs_main call).
