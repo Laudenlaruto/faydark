@@ -25,3 +25,59 @@ void Decoding_of_the_coded_Log_Area_Ratios(long long *LARc, long long *LARpp)
     STEP(-1144, -4, 29708);
 }
 #endif
+
+#ifdef NONMATCHING
+/* NONMATCHING draft: LAR interpolation per libgsm (3/4,1/2,1/4 blends over 13/14/13 samples, then copy for the rest) followed by
+   the LAR to reflection-coefficient transform, filtered by Short_term_analysis_filtering.
+   48/239 aligned (size 0x32c vs 0x3bc): retail's transform loops keep the value in v1 with the abs/sign branches
+   laid out differently, and the interpolation loops use a separate pointer per table. */
+extern void Short_term_analysis_filtering(void *st, long long *rp, long long n, long long *s);
+
+#define LARP_TO_RP(rp)                                  \
+    {                                                   \
+        long long t = *(rp);                            \
+        long long a = t < 0 ? -t : t;                   \
+        if (a < 11059)                                  \
+            a = a << 1;                                 \
+        else if (a < 20070)                             \
+            a = a + 11059;                              \
+        else                                            \
+            a = (a >> 2) + 26112;                       \
+        *(rp) = t < 0 ? -a : a;                         \
+    }
+
+/* Short-term analysis filter of one 160-sample frame with interpolated LARs. */
+void Gsm_Short_Term_Analysis_Filter(char *st, long long *LARc, long long *s)
+{
+    long long *cur, *prev, *tmp;
+    long long rp[8];
+    long long idx;
+    int i;
+
+    cur = (long long *)(st + 0x918 + (*(int *)(st + 0x998)) * 64);
+    idx = *(long long *)(st + 0x998) ^ 1;
+    prev = (long long *)(st + 0x918 + (int)idx * 64);
+    *(long long *)(st + 0x998) = idx;
+    Decoding_of_the_coded_Log_Area_Ratios(LARc, cur);
+    for (i = 0; i < 8; i++)
+        rp[i] = (prev[i] >> 2) + (cur[i] >> 2) + (prev[i] >> 1);
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_analysis_filtering(st, rp, 13, s);
+    for (i = 0; i < 8; i++)
+        rp[i] = (prev[i] >> 1) + (cur[i] >> 1);
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_analysis_filtering(st, rp, 14, s + 13);
+    for (i = 0; i < 8; i++)
+        rp[i] = (prev[i] >> 2) + (cur[i] >> 2) + (cur[i] >> 1);
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_analysis_filtering(st, rp, 13, s + 27);
+    for (i = 0; i < 8; i++)
+        rp[i] = cur[i];
+    for (i = 0; i < 8; i++)
+        LARP_TO_RP(&rp[i]);
+    Short_term_analysis_filtering(st, rp, 120, s + 40);
+}
+#endif

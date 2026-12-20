@@ -3532,3 +3532,4 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/Decoding_of_the_coded_Log_Area_Ratios (wip)
 - 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/decoding_of_the_coded_log_area_ratios.c): Decoding_of_the_coded_Log_Area_Ratios 107/197 identical (size 0x324 vs 0x314; STEP macro with folded constants, clamp via slti matches; shift/add operand order and temp registers differ). The four Short_term_* filter functions are not attempted.
+- 2026-12-20: Second draft (NONMATCHING): Gsm_Short_Term_Analysis_Filter 48/239 aligned (size 0x32c vs 0x3bc; LAR interpolation and transform loops, register/branch layout differ). Short_term_analysis_filtering, Short_term_synthesis_filtering, Gsm_Short_Term_Synthesis_Filter not attempted.
