@@ -4,7 +4,7 @@ extern void __wrap_free(void *p);
 extern void gsm_destroy(int p);
 
 typedef struct {
-    unsigned char b[20];
+    int w[5];
 } Codec;
 extern Codec g_codecs[];
 
@@ -13,7 +13,52 @@ extern void *memcpy(void *dst, const void *src, unsigned int n);
 extern int lgCodecGSMEncode(int, int, int, int, int);
 extern int lgCodecGSMDecode(int, int, int, int, int);
 
+extern void *__wrap_malloc(unsigned int size);
+extern void *memset(void *p, int c, unsigned int n);
+extern void *gsm_create(void);
+extern int gsm_option(void *s, int opt, int *val);
+
+typedef struct {
+    Codec info;
+    void *enc;
+    void *dec;
+    unsigned char rest[0x188 - 0x1C];
+} CodecInst;
+
 int lgCodecInit(void) { return 0; }
+
+#ifdef NONMATCHING
+/* NONMATCHING 73/77 aligned (same size): retail schedules the c->dec store into the delay slot of the gsm_option call
+   (after `move a2,sp`), ours stores it before the call and the *out store lands before the struct copy. */
+/* Finds the codec table entry for `id`; GSM (0x12C) gets an encoder/decoder state pair. */
+int lgCodecOpen(int id, CodecInst **out)
+{
+    int idx = -1;
+    int i;
+    CodecInst *c;
+    int opt;
+
+    for (i = 0; i < 2; i++) {
+        if (*(int *)&g_codecs[i] == id) {
+            idx = i;
+            break;
+        }
+    }
+    if (idx == -1)
+        return 0x80000004;
+    if (id == 0x12C) {
+        c = __wrap_malloc(0x188);
+        opt = 1;
+        memset(c, 0, 0x188);
+        c->enc = gsm_create();
+        c->dec = gsm_create();
+        gsm_option(c->enc, 3, &opt);
+        c->info = g_codecs[idx];
+        *out = c;
+    }
+    return 0;
+}
+#endif
 
 int lgCodecEncode(int *c, int a1, int a2, int a3, int *a4)
 {
