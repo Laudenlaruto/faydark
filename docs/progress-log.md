@@ -3533,9 +3533,12 @@ Newest first. One entry per working session / scheduled run.
 - 2026-12-20: Gsm_RPE_Encoding draft (NONMATCHING) 35/189 identical, size equal (0x2fc), frame 656 vs retail 640+16: weighting filter with folded constants, calls to RPE_grid_selection and APCM_quantization, local decode over e. Only RPE_grid_selection (1024) is not attempted in this unit.
 - 2026-12-20: RPE_grid_selection draft (NONMATCHING, 221/256 identical, size 0x3f8 vs 0x400): libgsm four-grid energy sums of (x >> 2)^2 with grids 0 and 3 sharing terms 1..12, strongest grid copied to xM. Retail picks Mc=3 with slt/xori/movn and keeps the shared sum in s4; ours branches differently. All five functions in the unit are now attempted.
 
-## main/Decoding_of_the_coded_Log_Area_Ratios (wip)
+## main/Decoding_of_the_coded_Log_Area_Ratios (partial)
 - 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/decoding_of_the_coded_log_area_ratios.c): Decoding_of_the_coded_Log_Area_Ratios 107/197 identical (size 0x324 vs 0x314; STEP macro with folded constants, clamp via slti matches; shift/add operand order and temp registers differ). The four Short_term_* filter functions are not attempted.
 - 2026-12-20: Second draft (NONMATCHING): Gsm_Short_Term_Analysis_Filter 48/239 aligned (size 0x32c vs 0x3bc; LAR interpolation and transform loops, register/branch layout differ). Short_term_analysis_filtering, Short_term_synthesis_filtering, Gsm_Short_Term_Synthesis_Filter not attempted.
 - 2026-12-20: Third draft (NONMATCHING): Gsm_Short_Term_Synthesis_Filter 41/247 aligned (size 0x33c vs 0x3dc, same layout differences). Short_term_analysis_filtering and Short_term_synthesis_filtering (the two inner filters) not attempted.
 - 2026-12-20: Fourth draft (NONMATCHING): Short_term_analysis_filtering 72/256 aligned (size 0x294 vs 0x400; unrolled lattice stages, same frame size, retail keeps u[0] in a register and uses longer saturation sequences). Only Short_term_synthesis_filtering is not attempted.
 - 2026-12-20: Fifth draft (NONMATCHING): Short_term_synthesis_filtering 41/248 aligned (size 0x2a0 vs 0x3e0, frame 192 vs 176). All five functions of the unit are now attempted; none match yet, so the unit is partial.
+
+## main/gsm_encode (partial)
+- 2026-12-20: Gsm_Coder draft (NONMATCHING, 6/139 identical, 46 aligned, size 0x204 vs 0x234, frame equal): Gsm_Preprocess inlined, then LPC analysis, short-term filter and four long-term/RPE sub-frames with the dp update and history copy. Retail spills only Nc/bc/Mc/xmaxc and keeps xMc in fp. gsm_encode itself (2316, deferred) is untouched.

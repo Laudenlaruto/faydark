@@ -32,3 +32,64 @@ void Gsm_Preprocess(GsmPre *s, unsigned short *in, long long *out)
     s->b = acc;
     s->c = (int)phase;
 }
+
+#ifdef NONMATCHING
+/* NONMATCHING 6/139 identical, 46 aligned (size 0x204 vs 0x234, frame equal): libgsm Gsm_Coder with Gsm_Preprocess
+   inlined. Retail keeps xMc in fp and only Nc/bc/Mc/xmaxc in the frame (0x694..0x6A0), and the sample pointer in s3;
+   ours spills xMc too and allocates the saved registers in a different order. */
+extern void Gsm_LPC_Analysis(long long *s, long long *LARc);
+extern void Gsm_Short_Term_Analysis_Filter(void *st, long long *LARc, long long *s);
+extern void Gsm_Long_Term_Predictor(void *st, long long *d, long long *dp, long long *res, long long *out,
+                                    long long *Nc, long long *bc);
+extern void Gsm_RPE_Encoding(long long *e, long long *xmaxc, long long *Mc, long long *xMc);
+extern void *memset(void *p, int c, unsigned long n);
+
+/* Encodes one 160-sample frame: preprocess, LPC analysis, then four 40-sample long-term and RPE sub-frames. */
+void Gsm_Coder(GsmPre *st, unsigned short *in, long long *LARc, long long *Nc, long long *bc, long long *Mc,
+               long long *xmaxc, long long *xMc)
+{
+    long long e[50];
+    long long so[160];
+    long long *dp = (long long *)((char *)st + 0x3C0);
+    long long *d = so;
+    long long *dst = so;
+    long long *src, *dpp;
+    long long prev, acc, phase, cur, dd, r;
+    int i, k;
+
+    memset(e, 0, sizeof(e));
+    prev = st->a;
+    acc = st->b;
+    phase = st->c;
+    for (i = 0x9F; i != -1; i--) {
+        cur = ((int)(*in++ << 16) >> 19) * 4;
+        dd = cur - prev;
+        prev = cur;
+        acc += dd << 15;
+        r = __muldi3(phase, -0x7000) >> 15;
+        phase = (acc + 0x4000) >> 15;
+        *dst++ = phase + r;
+    }
+    st->a = cur;
+    st->b = acc;
+    st->c = (int)phase;
+    Gsm_LPC_Analysis(so, LARc);
+    Gsm_Short_Term_Analysis_Filter(st, LARc, so);
+    for (k = 0; k < 4; k++) {
+        Gsm_Long_Term_Predictor(st, d, dp, e + 5, dp, Nc, bc);
+        Nc += 1;
+        bc += 1;
+        Gsm_RPE_Encoding(e + 5, xmaxc, Mc, xMc);
+        Mc += 1;
+        xmaxc += 1;
+        src = e + 5;
+        dpp = dp;
+        for (i = 39; i >= 0; i--)
+            *dpp++ += *src++;
+        d += 40;
+        xMc += 13;
+    }
+    for (i = 0; i < 120; i++)
+        ((long long *)st)[i] = ((long long *)st)[i + 160];
+}
+#endif
