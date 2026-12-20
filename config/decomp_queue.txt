@@ -170,10 +170,10 @@ partial main/Boat                                6    2352
 partial main/routeClear                            7   23568
 todo  main/SkillClericRoot                       11    3192
 todo  main/SkillEntangle                         11    3192
-todo  main/SkillRangerCriticalHit                13    3288
+partial main/SkillRangerCriticalHit              13    3288
 partial main/SkillShieldBash                     13    3600
-todo  main/SpellPlanarSteelEffect                 5    3704
-todo  main/SpellHornOmenEffect                    5    2568
+partial main/SpellPlanarSteelEffect               5    3704
+partial main/SpellHornOmenEffect                  5    2568
 todo  main/keyboardGetNextKey                    20    4192
 # main/PowerOffThread: PowerOffThread is matched (suffixed symbol PowerOffThread__FPv_002CC128, which unit.py does not see); only PreparePowerOff is NONMATCHING
 partial  main/PowerOffThread                       5     456
