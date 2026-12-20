@@ -51,11 +51,13 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 194/403 aligned, size 0x5f4 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
+// NONMATCHING: first draft, 194/403 aligned (60 identical), size 0x648 vs 0x64c (register allocation and the failure burst differ). Magic gathers at the target's feet; once it has, there is a chance by rank
 // that the target is held for the spell's length (its glow turns green) and roots grow from its model until the spell ends.
 void SpellClericRoot::run(Point3 p, short heading)
 {
     Point3 pos = p;
+    Point3 shot;
+    Point3 at;
     age += 0.01666666567f;
     Creature *c = (Creature *)caster;
     switch (phase) {
@@ -73,7 +75,8 @@ void SpellClericRoot::run(Point3 p, short heading)
             vel.x = 0.0f;
             vel.y = 0.0f;
             vel.z = -76.0f;
-            P_AddParticle(&magic_008D82E0, &at, &vel, 0.0f);
+            shot = vel;
+            P_AddParticle(&magic_008D82E0, &at, &shot, 0.0f);
         }
         P_CloseParticleSystem(particles);
         if (age > 0.5189939737f) {
@@ -91,7 +94,6 @@ void SpellClericRoot::run(Point3 p, short heading)
                 c->glow.b = 0;
                 c->glow.a = 0x51;
             } else {
-                Point3 at;
                 at.x = c->pos.x;
                 at.y = c->pos.y;
                 at.z = c->pos.z + c->height;
@@ -101,7 +103,8 @@ void SpellClericRoot::run(Point3 p, short heading)
                     vel.x = d.x * 21.0f;
                     vel.y = d.y * 21.0f;
                     vel.z = d.z * 21.0f;
-                    P_AddParticle(&miss_008D8330, &at, &vel, 0.0f);
+                    shot = vel;
+                    P_AddParticle(&miss_008D8330, &at, &shot, 0.0f);
                 }
                 delete this;
                 return;
@@ -115,14 +118,15 @@ void SpellClericRoot::run(Point3 p, short heading)
             _modelHeader *model = ((Creature *)caster)->getModel();
             int k = (int)eRand() % n;
             Creature *cc = (Creature *)caster;
-            Point3 at = cc->pos;
+            at = cc->pos;
             modelGetShadowPos(model, &cc->animation, at, cc->heading, k, &at, 0, 0, 1.0f);
             Point3 d = inSphere();
             Point3 vel;
             vel.x = 0.0f;
             vel.y = 0.0f;
             vel.z = 0.0f;
-            P_AddParticle(&clericroots, &at, &vel, 0.0f);
+            shot = vel;
+            P_AddParticle(&clericroots, &at, &shot, 0.0f);
         }
     }
     }
