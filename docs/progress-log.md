@@ -3547,3 +3547,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/gsm_decode (partial)
 - 2026-12-20: Gsm_Decoder draft (NONMATCHING, src/lib/lgcodec/gsm_decode.c, 35/101 identical, 91 aligned, size 0x1a4 vs 0x19c, frame equal): four RPE-decode/long-term-synthesis sub-frames into one 200-word buffer (erp then wt, as in retail's 0x140 offset), Hist-style struct copy, short-term synthesis, de-emphasis postprocess. Using a separate pointer for the postprocess loop kept st in fp as in retail. gsm_decode itself (2324, deferred) is untouched.
+
+## main/topThread (todo)
+- 2026-12-20: iSuspendThread draft (NONMATCHING, src/lib/sce/topthread.c, 16/38 identical, 25 aligned, size 0x9c vs 0x98): inline-asm syscall -0x2F for the current thread id, then the same queue-append tail as iRotateThreadReadyQueue; the tail register allocation differs. Other thread functions (topThread, InitThread, iWakeupThread, DelayThread, _DelayThreadHandler) not attempted.
