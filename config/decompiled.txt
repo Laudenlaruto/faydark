@@ -1163,6 +1163,9 @@ produceMeleeDamage__8CreaturefiiiiPQ24item11description src/main/creature.cpp
 produceGeneralDamage__8CreatureffssiiiiPQ24item11description src/main/creature.cpp
 coreInterfaceFlare__Fi                        src/main/startnewworld.cpp
 plotRouteTask__Fv                             src/main/startnewworld.cpp
+simpleDrawLoop__FPFv_i                        src/main/startnewworld.cpp
+subDrawLoop__FPFv_i                           src/main/startnewworld.cpp
+prepareMemoryCard__Fv                         src/main/startnewworld.cpp
 displayLegalScreen__Fv                        src/main/startnewworld.cpp
 displaySOELogo__Fv                           src/main/startnewworld.cpp
 runLanguageMenu__Fv                         src/main/startnewworld.cpp

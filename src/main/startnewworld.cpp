@@ -231,6 +231,88 @@ void coreGameStep(int n, int unused)
     }
 }
 
+extern int coreClearColor;
+extern char supersampleMode;
+void engineSetDisplayDisable(int mode);
+void engineFrameStart(unsigned int clearColor, bool wait);
+void engineFrameEnd(bool wait);
+void padProcess();
+void cdProcess();
+void soundFrame();
+void soundResetStream(int stream);
+void gameClear(int mode);
+void lumpClear(int level);
+
+// Runs frames until the callback (when given) returns nonzero, then clears the game and the lumps.
+void simpleDrawLoop(int (*callback)())
+{
+    int done;
+    frameNm = 0;
+    engineSetDisplayDisable(2);
+    done = 0;
+    supersampleMode = 1;
+    do {
+        engineFrameStart(coreClearColor, false);
+        padProcess();
+        if (callback != 0)
+            done = callback();
+        cdProcess();
+        if (gameControlPaused > 0) {
+            if (!(pad[0].buttons & 0xFF0FFFFF) && !(pad[1].buttons & 0xFF0FFFFF))
+                gameControlPaused--;
+        }
+        frameNm++;
+        engineFrameEnd(false);
+        soundFrame();
+    } while (done == 0);
+    gameClear(1);
+    engineSetDisplayDisable(1);
+    soundResetStream(0);
+    soundResetStream(1);
+    soundResetStream(2);
+    lumpClear(1);
+}
+
+// simpleDrawLoop without the clean-up afterwards.
+void subDrawLoop(int (*callback)())
+{
+    int done;
+    frameNm = 0;
+    engineSetDisplayDisable(2);
+    done = 0;
+    supersampleMode = 1;
+    do {
+        engineFrameStart(coreClearColor, false);
+        padProcess();
+        if (callback != 0)
+            done = callback();
+        cdProcess();
+        if (gameControlPaused > 0) {
+            if (!(pad[0].buttons & 0xFF0FFFFF) && !(pad[1].buttons & 0xFF0FFFFF))
+                gameControlPaused--;
+        }
+        frameNm++;
+        engineFrameEnd(false);
+        soundFrame();
+    } while (done == 0);
+    engineSetDisplayDisable(1);
+}
+
+void MC_Configure();
+
+void prepareMemoryCard()
+{
+    MC_Configure();
+    simpleDrawLoop(mcProcess);
+}
+
+#ifdef NONMATCHING
+// FAKEMATCH: retail has a 0x10-byte frame; only an unused local (`char name[16];`) reproduces it.
+void rejectForeignModules()
+{
+}
+#endif
+
 extern int loadThreadID;
 extern char coreLoadingScreenRunning;
 extern char loadingScreenRequestExit;
