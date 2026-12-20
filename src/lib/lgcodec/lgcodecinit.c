@@ -63,7 +63,7 @@ int lgCodecOpen(int id, CodecInst **out)
 #ifdef NONMATCHING
 /* NONMATCHING 59/118 aligned (size 0x1d8 vs 0x1d0): control flow follows retail, but register allocation differs (retail
    keeps in/out/outlen/fill in s7/s5/s6/s4, frame in s8, step in s2) and the callback call order inside the loop is off.
-   lgFrameEncode (the mirror image, with the "bytes provided" printf check) is not attempted. */
+   lgFrameEncode (the mirror image, with the "bytes provided" printf check) follows below. */
 /* Feeds `inlen` bytes of PCM into the frame buffer `buf`, calling `cb` for every completed frame of `frame` samples. */
 int lgFrameDecode(char *in, int inlen, short *out, int *outlen, char *buf, int bufsize, int *fill, int ch,
                   int frame, int (*cb)(char *, short *, int), int cbarg)
@@ -115,6 +115,63 @@ int lgFrameDecode(char *in, int inlen, short *out, int *outlen, char *buf, int b
         cap -= n * 2;
     }
     *outlen = n * 2;
+    return 0;
+}
+#endif
+
+#ifdef NONMATCHING
+extern int printf(const char *fmt, ...);
+
+/* NONMATCHING 50/121 identical, 90 aligned (size 0x1dc vs 0x1e4): argument checks, frame count with the "bytes provided"
+   check, then the copy/callback loop that clears buf after every completed frame. Retail rotates the loop so the
+   min/memcpy block is entered from the bottom (the *fill store sits in the delay slot of the exit test) and keeps the
+   running total n in the frame (4(sp)); ours lays the loop out top-tested and allocates s2/s3 the other way round. */
+/* Splits `inlen` bytes of PCM into frames of `frame` samples, calling `cb` for every completed frame. */
+int lgFrameEncode(char *in, int inlen, char *out, int *outlen, char *buf, int bufsize, int *fill, int frame,
+                  int ch, int (*cb)(char *, char *, int), int cbarg)
+{
+    int n = 0;
+    int cap, samples, frames, need, c;
+
+    if (in == 0 || out == 0 || (inlen & 1)) {
+        *outlen = 0;
+        return 0x80000004;
+    }
+    if (inlen == 0) {
+        *outlen = 0;
+        return 0;
+    }
+    cap = *outlen;
+    if (cap == 0) {
+        *outlen = 0;
+        return 0;
+    }
+    samples = inlen / 2;
+    frames = samples / frame;
+    if (*fill != 0 && cap % ch != 0)
+        frames++;
+    need = frames * ch;
+    if (cap < need) {
+        printf("ERROR: bytes provided = %d. Need=%d\n", cap, need);
+        *outlen = 0;
+        return 0x80000004;
+    }
+    memset(out, 0, cap);
+    *outlen = 0;
+    for (;;) {
+        c = min(frame - *fill, samples);
+        memcpy(buf + *fill * 2, in, c * 2);
+        in += c * 2;
+        samples -= c;
+        *fill += c;
+        if (*fill != frame)
+            break;
+        n += cb(buf, out, cbarg);
+        out += ch;
+        *fill = 0;
+        memset(buf, 0, bufsize);
+    }
+    *outlen = n;
     return 0;
 }
 #endif
