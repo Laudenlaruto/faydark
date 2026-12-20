@@ -31,7 +31,7 @@ void Decoding_of_the_coded_Log_Area_Ratios(long long *LARc, long long *LARpp)
    the LAR to reflection-coefficient transform, filtered by Short_term_analysis_filtering.
    48/239 aligned (size 0x32c vs 0x3bc): retail's transform loops keep the value in v1 with the abs/sign branches
    laid out differently, and the interpolation loops use a separate pointer per table. */
-extern void Short_term_analysis_filtering(void *st, long long *rp, long long n, long long *s);
+extern void Short_term_analysis_filtering(char *st, long long *rp, long long n, long long *s);
 
 #define LARP_TO_RP(rp)                                  \
     {                                                   \
@@ -120,5 +120,58 @@ void Gsm_Short_Term_Synthesis_Filter(char *st, long long *LARcr, long long *in, 
     for (i = 0; i < 8; i++)
         LARP_TO_RP(&rp[i]);
     Short_term_synthesis_filtering(st, rp, 120, in + 40, out + 40);
+}
+#endif
+
+#ifdef NONMATCHING
+/* NONMATCHING 72/256 aligned (size 0x294 vs 0x400): retail unrolls the eight lattice stages with the state and
+   reflection coefficients copied into locals, keeps u[0] in a register (s4) and saturates the stored state with
+   longer branch sequences; the frame size (192) already agrees. */
+extern long long __muldi3(long long a, long long b);
+
+/* Lattice analysis filter over n samples, state at st+0x8D8. */
+void Short_term_analysis_filtering(char *st, long long *rp, long long n, long long *s)
+{
+    long long *ust = (long long *)(st + 0x8D8);
+    long long u[8], r[8];
+    long long di, sav, ui;
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        u[i] = ust[i];
+        r[i] = rp[i];
+    }
+    while (n--) {
+        di = *s;
+        sav = di;
+#define LATTICE(i)                                \
+    {                                             \
+        ui = u[i];                                \
+        u[i] = sav;                               \
+        sav = ui + (__muldi3(r[i], di) >> 15);    \
+        di = di + (__muldi3(r[i], ui) >> 15);     \
+    }
+        LATTICE(0);
+        LATTICE(1);
+        LATTICE(2);
+        LATTICE(3);
+        LATTICE(4);
+        LATTICE(5);
+        LATTICE(6);
+        LATTICE(7);
+        if (di > 0x7FFF)
+            di = 0x7FFF;
+        else if (di < -0x8000)
+            di = -0x8000;
+        *s++ = di;
+    }
+    for (i = 0; i < 8; i++) {
+        long long v = u[i];
+        if (v > 0x7FFF)
+            v = 0x7FFF;
+        else if (v < -0x8000)
+            v = -0x8000;
+        ust[i] = v;
+    }
 }
 #endif
