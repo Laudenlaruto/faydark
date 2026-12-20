@@ -121,7 +121,92 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
     *xmaxc_out = xmaxc;
 }
 
-extern void RPE_grid_selection(long long *x, long long *xM, long long *Mc_out);
+/* NONMATCHING draft: libgsm weighting-grid selection; sums the squared (x >> 2) of each of the four decimation grids
+   (grids 0 and 3 share terms 1..12), keeps the strongest and copies its 13 samples to xM. */
+#define GRID_TERM(i)                       \
+    {                                      \
+        temp = x[i] >> 2;                  \
+        L_result += __muldi3(temp, temp);  \
+    }
+
+/* Picks the RPE grid (0..3) with the most energy and extracts its samples. */
+void RPE_grid_selection(long long *x, long long *xM, long long *Mc_out)
+{
+    long long temp, EM, L_result, L_common_0_3, Mc;
+    long long *p;
+    int i;
+
+    Mc = 0;
+    L_result = 0;
+    GRID_TERM(1);
+    GRID_TERM(4);
+    GRID_TERM(7);
+    GRID_TERM(10);
+    GRID_TERM(13);
+    GRID_TERM(16);
+    GRID_TERM(19);
+    GRID_TERM(22);
+    GRID_TERM(25);
+    GRID_TERM(28);
+    GRID_TERM(31);
+    GRID_TERM(34);
+    L_common_0_3 = L_result;
+    GRID_TERM(0);
+    EM = L_result << 1;
+
+    L_result = 0;
+    GRID_TERM(1);
+    GRID_TERM(4);
+    GRID_TERM(7);
+    GRID_TERM(10);
+    GRID_TERM(13);
+    GRID_TERM(16);
+    GRID_TERM(19);
+    GRID_TERM(22);
+    GRID_TERM(25);
+    GRID_TERM(28);
+    GRID_TERM(31);
+    GRID_TERM(34);
+    GRID_TERM(37);
+    L_result <<= 1;
+    if (L_result > EM) {
+        Mc = 1;
+        EM = L_result;
+    }
+
+    L_result = 0;
+    GRID_TERM(2);
+    GRID_TERM(5);
+    GRID_TERM(8);
+    GRID_TERM(11);
+    GRID_TERM(14);
+    GRID_TERM(17);
+    GRID_TERM(20);
+    GRID_TERM(23);
+    GRID_TERM(26);
+    GRID_TERM(29);
+    GRID_TERM(32);
+    GRID_TERM(35);
+    GRID_TERM(38);
+    L_result <<= 1;
+    if (L_result > EM) {
+        Mc = 2;
+        EM = L_result;
+    }
+
+    L_result = L_common_0_3;
+    GRID_TERM(39);
+    L_result <<= 1;
+    if (L_result > EM)
+        Mc = 3;
+
+    p = x + (int)Mc;
+    for (i = 12; i >= 0; i--) {
+        *xM++ = *p;
+        p += 3;
+    }
+    *Mc_out = Mc;
+}
 
 /* NONMATCHING 35/189 identical, 66 aligned (size equal 0x2fc): weighting filter, grid selection, APCM quantization,
    then the local decode written back over e. Register allocation and the frame layout (retail 0x290) still differ. */

@@ -3527,10 +3527,11 @@ Newest first. One entry per working session / scheduled run.
 ## main/Calculation_of_the_LTP_parameters (partial)
 - 2026-12-20: Draft (NONMATCHING): Cut_Calculation_of_the_LTP_parameters 98/137 aligned (same size; the lag search, power and gain-table half is identical, register choice in the two counting loops differs; gsm_norm returns long long and is truncated to int for the shift). Already matched: the three Long_term/Gsm_Long_Term functions. Deferred: Calculation_of_the_LTP_parameters (2516).
 
-## main/RPE_grid_selection (wip)
+## main/RPE_grid_selection (partial)
 - 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/rpe_grid_selection.c): Gsm_RPE_Decoding 23/147 (inverse APCM quantization inlined, grid placement by switch fall-through; retail frame is 16 bytes larger, exp/mant sit in stack slots). RPE_grid_selection, APCM_quantization, Gsm_RPE_Encoding not attempted.
 - 2026-12-20: Gsm_RPE_Decoding improved to 45/147 identical (size and frame now equal): exp/mant go through a shared `xmaxc_to_exp_mant(xmaxc, &exp, &mant)` inline helper, which explains retail's 0x70/0x78 stack slots; ternary saturating clamps; `for (i = 12; i != -1; i--)` loop. APCM_quantization draft (NONMATCHING) 53/127 identical (size 0x1fc vs 0x204), same helper; remaining diff is register choice. RPE_grid_selection and Gsm_RPE_Encoding not attempted.
 - 2026-12-20: Gsm_RPE_Encoding draft (NONMATCHING) 35/189 identical, size equal (0x2fc), frame 656 vs retail 640+16: weighting filter with folded constants, calls to RPE_grid_selection and APCM_quantization, local decode over e. Only RPE_grid_selection (1024) is not attempted in this unit.
+- 2026-12-20: RPE_grid_selection draft (NONMATCHING, size 0x3f8 vs 0x400): libgsm four-grid energy sums of (x >> 2)^2 with grids 0 and 3 sharing terms 1..12, strongest grid copied to xM. Retail picks Mc=3 with slt/xori/movn and keeps the shared sum in s4; ours branches differently. All five functions in the unit are now attempted.
 
 ## main/Decoding_of_the_coded_Log_Area_Ratios (wip)
 - 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/decoding_of_the_coded_log_area_ratios.c): Decoding_of_the_coded_Log_Area_Ratios 107/197 identical (size 0x324 vs 0x314; STEP macro with folded constants, clamp via slti matches; shift/add operand order and temp registers differ). The four Short_term_* filter functions are not attempted.
