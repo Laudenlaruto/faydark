@@ -165,8 +165,8 @@ partial main/SkillRepulseUndead                     9    1456
 partial main/SkillDismissUndead                    13    5616
 partial main/SkillShockOfFrost                     19    9280
 done  main/SkillLifeTap                         7     600
-wip   main/SkillPoisonRain                     12    3712
-wip   main/Boat                                 6    2352
+partial main/SkillPoisonRain                    12    3712
+partial main/Boat                                6    2352
 partial main/routeClear                            7   23568
 todo  main/SkillClericRoot                       11    3192
 todo  main/SkillEntangle                         11    3192
