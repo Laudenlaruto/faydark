@@ -171,7 +171,7 @@ partial main/routeClear                            7   23568
 todo  main/SkillClericRoot                       11    3192
 todo  main/SkillEntangle                         11    3192
 todo  main/SkillRangerCriticalHit                13    3288
-todo  main/SkillShieldBash                       13    3600
+partial main/SkillShieldBash                     13    3600
 todo  main/SpellPlanarSteelEffect                 5    3704
 todo  main/SpellHornOmenEffect                    5    2568
 todo  main/keyboardGetNextKey                    20    4192

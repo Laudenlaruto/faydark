@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-20 (scheduled run): spell ctors and skill drafts
+- Matched: routeClear, SpellClericRoot and SpellEntangle ctor/dtor, SkillRangerCriticalHit::getCriticalChance and
+  getRankDescription. Progress 31.003% of code bytes, 5122 functions.
+- NONMATCHING drafts: PoisonRain::msg_run (and poisonrain.h), SkulBoat::doMyUniqueForces, SkillClericRoot::cast,
+  SkillEntangle::cast (103/116), SpellRangerCriticalHit ctor (69/77), SpellShieldBash ctor and doEffect, routeAddNode,
+  routeDrawLattice.
+- Left alone: SpellShieldBash::run (a copy of SpellBash::run was only 139/400 aligned, not worth committing).
+
 ## 2026-12-19 (interactive): functions that kept others out of the build
 - Moved to files of their own: playerNewQuickSpellToggle, Player::msg_hurt, Cyclops::Cyclops (hudAssignSpellBookSpell the
   day before). They changed with every new name in the shared headers.
