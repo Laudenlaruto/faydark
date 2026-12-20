@@ -1847,7 +1847,7 @@ segments:
       - [0x1CEE28, cpp, decomp/startnewworld_1158]  # decompiled, see config/decompiled.txt
       - [0x1CF048, asm, main/gameLoop]  # 1 funcs
       - [0x1CFB48, cpp, decomp/startnewworld_1159]  # decompiled, see config/decompiled.txt
-      - [0x1CFD78, asm, main/extraSrsLinkIncluder]  # 5 funcs
+      - [0x1CFE98, asm, main/initChars]  # 4 funcs
       - [0x1D0C90, cpp, decomp/startnewworld_1160]  # decompiled, see config/decompiled.txt
       - [0x1D0CB0, cpp, decomp/stubs5_1161]  # decompiled, see config/decompiled.txt
       - [0x1D0CC8, cpp, decomp/startnewworld_1162]  # decompiled, see config/decompiled.txt

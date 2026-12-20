@@ -331,6 +331,46 @@ void textureDrawFloat(_texture *t, float x, float y, int a, unsigned int color, 
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
                            char flipV);
 
+struct LinkIncluded {
+    char pad[0x48];
+    virtual ~LinkIncluded();
+};
+extern LinkIncluded player[];
+extern "C" {
+int sceGsSwapDBuffDc(int, int);
+int sceGsSetDefDBuffDc(int, int, int, int, int, int, int);
+int sceSifRebootIop(int);
+int sceSifSyncIop(void);
+int sceCdPowerOff(int);
+int sceCdReadClock(int);
+int sceLibnetHtonl(int);
+double log10(double);
+int sceScfGetLocalTimefromRTC(int);
+int __fixsfdi(void);
+int fileno(int);
+int __srget(int);
+}
+
+// Never called: references the SDK and libc entry points so the linker keeps them.
+void extraSrsLinkIncluder()
+{
+    LinkIncluded *p = player;
+    delete[] p;
+    sceGsSwapDBuffDc(0, 0);
+    sceGsSetDefDBuffDc(0, 0, 0, 0, 0, 0, 0);
+    sceSifRebootIop(0);
+    sceSifSyncIop();
+    sceCdPowerOff(0);
+    sceCdReadClock(0);
+    sceLibnetHtonl(0);
+    sceLibnetHtonl(0);
+    log10(0.0);
+    sceScfGetLocalTimefromRTC(0);
+    __fixsfdi();
+    fileno(0);
+    __srget(0);
+}
+
 // Body of the loading-screen thread: draws the title, the black bars and the two scrolling layers until asked to exit.
 void loadThreadMain(void *arg)
 {

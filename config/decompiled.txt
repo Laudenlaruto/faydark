@@ -1167,6 +1167,7 @@ simpleDrawLoop__FPFv_i                        src/main/startnewworld.cpp
 subDrawLoop__FPFv_i                           src/main/startnewworld.cpp
 prepareMemoryCard__Fv                         src/main/startnewworld.cpp
 loadThreadMain__FPv                           src/main/startnewworld.cpp
+extraSrsLinkIncluder__Fv                      src/main/startnewworld.cpp
 displayLegalScreen__Fv                        src/main/startnewworld.cpp
 displaySOELogo__Fv                           src/main/startnewworld.cpp
 runLanguageMenu__Fv                         src/main/startnewworld.cpp
