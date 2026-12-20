@@ -223,3 +223,248 @@ void commInitNet()
 void commHandler(unsigned char *data, int len) { recievePacket(data[0x84], data); }
 
 Packet *getBuffer(int player, int slot) { return &packetbuffer[player][(slot + packetshift) % 16]; }
+
+#ifdef NONMATCHING
+// One audio format the device offers (or is opened with).
+struct AudFormat {
+    unsigned char type;  // 1 = PCM
+    unsigned char bits;
+    unsigned short lo;
+    unsigned short hi;
+};
+struct AudDevice {
+    unsigned char nIn;
+    unsigned char pad1;
+    AudFormat in[16];
+    unsigned char nOut;
+    unsigned char pad63;
+    AudFormat out[16];
+    char pad[0x14C - 0xC4];
+};
+struct AudOpenParams {
+    unsigned char mode;
+    AudFormat in;
+    AudFormat out;
+};
+
+extern int commEnable;
+extern int lastCE;
+extern int lastlastCE;
+extern int commRVInternalLast;
+extern float commCVol;
+extern int buffrmode;
+extern int buffrfull;
+extern int buffrout;
+extern int framestart;
+extern int readcount;
+extern int writecount;
+extern int drawFrameNm;
+extern short buffr[0x280];
+int netIsModem();
+extern "C" void lgAudEnumHint(int *hint);
+extern "C" int lgAudEnumerate(int index, AudDevice *out);
+extern "C" int lgAudOpen(int index, AudOpenParams *params, int *handle);
+extern "C" void lgAudSetRecordingVolume(int handle, int a, unsigned char vol);
+extern "C" void lgAudStartRecording(int handle);
+extern "C" void lgAudStartPlayback(int handle);
+extern "C" int lgAudASync(int a, int *result);
+extern "C" int lgAudARead(int handle, int a, void *buf, int *size);
+extern "C" int lgAudAWrite(int handle, int a, void *buf, int *size);
+extern "C" void lgCodecEncode(int c, void *in, int inSize, void *out, int *outSize);
+extern "C" void lgCodecDecode(int c, void *in, int inSize, void *out, int *outSize);
+extern "C" void *memset(void *, int, unsigned);
+int netSendPacket(int handle, int mask, unsigned char *buf, int len);
+
+// Opens the voice device when needed and steps the record / mix / play state machine.
+// NONMATCHING: 437/492 aligned, 8 bytes short (0x7c0 vs 0x7c8); register numbering of the loop counters, the
+// early-return delay slots and the packetshift++ reload differ. The permuter found nothing under 2375 in 5 minutes.
+void commProcessReal()
+{
+    int r;
+    AudDevice dev;
+    AudOpenParams p;
+    unsigned char mask;
+    unsigned char sendbuf[0x90];
+    int len;
+    int mix[0x280];
+    int i;
+    int n;
+
+    if (netNetworkMode == 0)
+        return;
+    if (frontEndRunning != 0)
+        return;
+    int enable = 0;
+    if (commEnable != 0)
+        enable = netIsModem() == 0;
+    lastlastCE = lastCE;
+    commEnable = enable;
+    lastCE = enable;
+    if (comm_handle == -1) {
+        if (!commEnable)
+            return;
+        lgAudEnumHint(&r);
+        int d = 0;
+        if (r == 0 && lastCE == lastlastCE)
+            return;
+        while (lgAudEnumerate(d, &dev) != 0x80000002) {
+            int inIdx = -1;
+            for (i = 0; i < dev.nIn; i++) {
+                if (dev.in[i].type == 1 && dev.in[i].bits == 16 && dev.in[i].lo <= 8000 && dev.in[i].hi >= 8000)
+                    inIdx = i;
+            }
+            int outIdx = -1;
+            for (i = 0; i < dev.nOut; i++) {
+                if (dev.out[i].type == 1 && dev.out[i].bits == 16 && dev.out[i].lo <= 8000 && dev.out[i].hi >= 8000)
+                    outIdx = i;
+            }
+            if (outIdx != -1) {
+                if (inIdx != -1) {
+                    p.mode = 3;
+                    p.in.type = 1;
+                    p.in.bits = 16;
+                    p.in.lo = 8000;
+                    p.out = p.in;
+                    p.in.hi = 200;
+                    p.out.hi = 100;
+                    if (lgAudOpen(d, &p, &comm_handle) == 0)
+                        break;
+                    comm_handle = -1;
+                }
+            }
+            d++;
+        }
+        if (comm_handle == -1)
+            return;
+        lgAudSetRecordingVolume(comm_handle, 0, commRVInternal);
+        lgAudStartRecording(comm_handle);
+        lgAudStartPlayback(comm_handle);
+        for (int b = 0; b < 4; b++) {
+            for (int s = 15; s >= 0; s--)
+                packetbuffer[b][s].used = 0;
+        }
+        timeout = 0;
+        mask = (1 << netGetLocalPlayerNmSafe(0)) | 0x80;
+        netSendMessage(commStatusHandle, &mask, 1);
+        commNameMask = 0;
+        buffrout = 0;
+        framestart = drawFrameNm;
+        buffrmode = 0;
+        readcount = 0;
+        writecount = 0;
+        buffrfull = 0;
+    }
+    if (commRVInternal != commRVInternalLast) {
+        commRVInternalLast = commRVInternal;
+        lgAudSetRecordingVolume(comm_handle, 0, commRVInternal);
+    }
+    for (;;) {
+        switch (buffrmode) {
+        case 4:
+            if (lgAudASync(1, &r) != 0)
+                return;
+            if (r != 0)
+                goto close;
+            if ((n = buffrfull + buffrout) != 0x500) {
+                buffrfull = n;
+                buffrmode = 3;
+                return;
+            }
+            writecount += n;
+            buffrfull = 0;
+            buffrmode = 0;
+            memset(buffr, 0, 0x500);
+        case 0:
+        {
+            int rc = 0x80000000;
+            if (commEnable) {
+                buffrout = 0x500 - buffrfull;
+                rc = lgAudARead(comm_handle, 1, (char *)buffr + buffrfull, &buffrout);
+            }
+            if (rc != 0)
+                goto close;
+        }
+            buffrmode = 1;
+        case 1: {
+            if (lgAudASync(1, &r) != 0)
+                return;
+            if (r != 0)
+                goto close;
+            if ((n = buffrfull + buffrout) != 0x500) {
+                buffrfull = n;
+                buffrmode = 0;
+                return;
+            }
+            buffrfull = 0;
+            readcount += n;
+            int peak = 0;
+            for (i = 0; i < 0x280; i++) {
+                int v = buffr[i] << 1;
+                v = (v < 0) ? -v : v;
+                if (!(v < peak))
+                    peak = v;
+            }
+            commCVol = peak / 32768.0f * 0.5f;
+            if (commRVThresh < peak)
+                timeout = 5;
+            if (timeout != 0) {
+                timeout--;
+                len = 0x84;
+                lgCodecEncode(codec, buffr, 0x500, sendbuf, &len);
+                sendbuf[0x84] = netGetLocalPlayerNmSafe(0);
+                netSendPacket(commHandle, commSendmask, sendbuf, 0x85);
+            }
+            buffrmode = 2;
+        }
+        case 2: {
+            commNameMask = 0;
+            int mixed = 0;
+            for (int b = 0; b < 4; b++) {
+                Packet *q = &packetbuffer[b][packetshift % 16];
+                if (q->used) {
+                    commNameMask |= 1 << b;
+                    len = 0x500;
+                    lgCodecDecode(codec, q, 0x84, buffr, &len);
+                    if (mixed == 0)
+                        memset(mix, 0, 0xA00);
+                    for (i = 0; i < 0x280; i++)
+                        mix[i] += buffr[i];
+                    mixed++;
+                }
+            }
+            if (mixed == 0) {
+                memset(buffr, 0, 0x500);
+            } else {
+                for (i = 0; i < 0x280; i++) {
+                    int v = mix[i] * commPV / 0x8000;
+                    if (v < -0x8000)
+                        buffr[i] = -0x8000;
+                    else if (v > 0x7FFF)
+                        buffr[i] = 0x7FFF;
+                    else
+                        buffr[i] = v;
+                }
+            }
+            for (int b = 0; b < 4; b++)
+                packetbuffer[b][packetshift % 16].used = 0;
+            buffrmode = 3;
+            packetshift++;
+            packetshift %= 16;
+        }
+        case 3:
+            buffrout = 0x500 - buffrfull;
+            if (lgAudAWrite(comm_handle, 1, (char *)buffr + buffrfull, &buffrout) != 0)
+                goto close;
+            buffrmode = 4;
+            continue;
+        }
+        return;
+    }
+close:
+    lgAudClose(comm_handle);
+    comm_handle = -1;
+    mask = 1 << netGetLocalPlayerNmSafe(0);
+    netSendMessage(commStatusHandle, &mask, 1);
+    commNameMask = 0;
+}
+#endif
