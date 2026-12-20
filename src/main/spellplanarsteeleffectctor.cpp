@@ -33,6 +33,8 @@ struct Light {
     Light() {}
 };
 void lightAdd(Light *l);
+void lightDeactivate(Light *l);
+void blockFree(void *p);
 
 class Creature {
 public:
@@ -80,7 +82,13 @@ public:
     SpellPlanarSteelEffect(int rank, Creature *caster, Skill *skill);
     virtual ~SpellPlanarSteelEffect();
     virtual void run(Point3 p, short heading);
+    void operator delete(void *p) { blockFree(p); }
 };
+
+SpellPlanarSteelEffect::~SpellPlanarSteelEffect()
+{
+    lightDeactivate(&light);
+}
 
 #ifdef NONMATCHING
 // NONMATCHING: 68/120 aligned, same size 0x1e8: retail divides once (1.0f / 0.0f) and stores it to both the intensity and
