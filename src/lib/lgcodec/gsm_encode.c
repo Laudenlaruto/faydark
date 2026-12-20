@@ -7,6 +7,10 @@ typedef struct {
     int c;
 } GsmPre;
 
+typedef struct {
+    long long v[120];
+} Hist;
+
 extern long long __muldi3(long long a, long long b);
 
 /* High-pass filters 160 input samples (offset removal), writing the 64-bit results. */
@@ -34,8 +38,9 @@ void Gsm_Preprocess(GsmPre *s, unsigned short *in, long long *out)
 }
 
 #ifdef NONMATCHING
-/* NONMATCHING 6/139 identical, 46 aligned (size 0x204 vs 0x234, frame equal): libgsm Gsm_Coder with Gsm_Preprocess
-   inlined. Retail keeps xMc in fp and only Nc/bc/Mc/xmaxc in the frame (0x694..0x6A0), and the sample pointer in s3;
+/* NONMATCHING 7/139 identical, 57 aligned (size 0x21c vs 0x234, frame equal): libgsm Gsm_Coder with Gsm_Preprocess
+   inlined and the 120-word history shift as a Hist struct copy (4-way unrolled, as in retail). Retail keeps xMc in fp
+   and only Nc/bc/Mc/xmaxc in the frame (0x694..0x6A0), recomputes sp+0x28 for e+5 and holds st/dp/d/k in s4/s1/s2/s0;
    ours spills xMc too and allocates the saved registers in a different order. */
 extern void Gsm_LPC_Analysis(long long *s, long long *LARc);
 extern void Gsm_Short_Term_Analysis_Filter(void *st, long long *LARc, long long *s);
@@ -89,7 +94,6 @@ void Gsm_Coder(GsmPre *st, unsigned short *in, long long *LARc, long long *Nc, l
         d += 40;
         xMc += 13;
     }
-    for (i = 0; i < 120; i++)
-        ((long long *)st)[i] = ((long long *)st)[i + 160];
+    *(Hist *)st = *(Hist *)((long long *)st + 160);
 }
 #endif

@@ -3541,4 +3541,4 @@ Newest first. One entry per working session / scheduled run.
 - 2026-12-20: Fifth draft (NONMATCHING): Short_term_synthesis_filtering 41/248 aligned (size 0x2a0 vs 0x3e0, frame 192 vs 176). All five functions of the unit are now attempted; none match yet, so the unit is partial.
 
 ## main/gsm_encode (partial)
-- 2026-12-20: Gsm_Coder draft (NONMATCHING, 6/139 identical, 46 aligned, size 0x204 vs 0x234, frame equal): Gsm_Preprocess inlined, then LPC analysis, short-term filter and four long-term/RPE sub-frames with the dp update and history copy. Retail spills only Nc/bc/Mc/xmaxc and keeps xMc in fp. gsm_encode itself (2316, deferred) is untouched.
+- 2026-12-20: Gsm_Coder draft (NONMATCHING, 7/139 identical, 57 aligned, size 0x21c vs 0x234, frame equal; history shift is a Hist struct copy): Gsm_Preprocess inlined, then LPC analysis, short-term filter and four long-term/RPE sub-frames with the dp update and history copy. Retail spills only Nc/bc/Mc/xmaxc and keeps xMc in fp. gsm_encode itself (2316, deferred) is untouched.
