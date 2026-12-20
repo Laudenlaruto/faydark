@@ -2018,8 +2018,8 @@ segments:
       - [0x1EC2C0, asm, main/gsm_encode]  # 1 funcs
       - [0x1ECBD0, cpp, decomp/gsm_encode_1249]  # decompiled, see config/decompiled.txt
       - [0x1ECCA8, asm, main/Gsm_Coder]  # 1 funcs
-      - [0x1ECEE0, asm, main/Autocorrelation]  # 3 funcs
-      - [0x1ED940, cpp, decomp/autocorrelation_1250]  # decompiled, see config/decompiled.txt
+      - [0x1ECEE0, asm, main/Autocorrelation]  # 2 funcs
+      - [0x1ED700, cpp, decomp/autocorrelation_1250]  # decompiled, see config/decompiled.txt
       - [0x1ED9E0, cpp, decomp/gsm_norm_1251]  # decompiled, see config/decompiled.txt
       - [0x1EDAB8, cpp, decomp/gsm_option_1252]  # decompiled, see config/decompiled.txt
       - [0x1EDAE8, asm, main/RPE_grid_selection]  # 4 funcs
