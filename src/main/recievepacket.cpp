@@ -206,3 +206,20 @@ void commInit()
         enableMallocWrapper = 0;
     }
 }
+
+int netRegisterPacketHandler(void (*handler)(unsigned char *, int));
+int netRegisterMessageHandler(void (*handler)(unsigned char *, int));
+extern int commHandle;
+void commHandler(unsigned char *data, int len);
+
+// Hooks the voice packet and status handlers into the network layer.
+void commInitNet()
+{
+    commHandle = netRegisterPacketHandler(commHandler);
+    commStatusHandle = netRegisterMessageHandler(commStatusHandler);
+}
+
+// A voice packet arrived: the player number sits in the byte after the audio.
+void commHandler(unsigned char *data, int len) { recievePacket(data[0x84], data); }
+
+Packet *getBuffer(int player, int slot) { return &packetbuffer[player][(slot + packetshift) % 16]; }

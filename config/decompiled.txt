@@ -5125,3 +5125,6 @@ getRankDescription__15SkillPoisonRainPUsi src/main/skillpoisonraindesc.cpp
 __4BoatG6Point3sPPc src/main/boatctor.cpp
 __8SkulBoatG6Point3sPPc src/main/skulboatctor.cpp
 routeClear__Fv src/main/routeclear.cpp
+commInitNet__Fv src/main/recievepacket.cpp
+commHandler__FPUci src/main/recievepacket.cpp
+getBuffer__Fii src/main/recievepacket.cpp
