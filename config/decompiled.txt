@@ -5090,6 +5090,8 @@ _$_9SpellRoot src/main/spellrootctor.cpp
 __15SpellClericRootiP8CreatureP5Skill src/main/spellclericrootctor.cpp
 _$_15SpellClericRoot src/main/spellclericrootctor.cpp
 _$_22SpellPlanarSteelEffect src/main/spellplanarsteeleffectctor.cpp
+__19SpellHornOmenEffectiP8CreatureP5Skill src/main/spellhornomeneffectctor.cpp
+_$_19SpellHornOmenEffect src/main/spellhornomeneffectctor.cpp
 __13SpellEntangleiP8CreatureP5Skill src/main/spellentanglector.cpp
 _$_13SpellEntangle src/main/spellentanglector.cpp
 getCriticalChance__22SkillRangerCriticalHitP6Playeri src/main/skillrangercriticalhit.cpp
