@@ -87,12 +87,13 @@ extern int vif1HID;
 extern int gifHID;
 
 #ifdef NONMATCHING
-// The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler. Retail's body is
-// `jal reloadDMA; sync; ei; li v0,1`: the SDK's ExitHandler() is an inline `sync; ei`, which has no C++ spelling here
-// (no inline asm in this tree), so those two instructions are the only difference of this draft (8 bytes short).
+// FAKEMATCH: matches byte-for-byte with the SDK's inline ExitHandler() (`sync; ei`) written as one asm statement
+// (a separate asm per instruction schedules `li v0,1` after the reload of ra), but instruction asm has no C++ spelling.
+// The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler.
 int gsIntHandler(int cause)
 {
     reloadDMA(-2);
+    asm("sync\n\tei");
     return 1;
 }
 #endif
