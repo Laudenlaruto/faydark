@@ -4,7 +4,10 @@ Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-20 (scheduled run): spell ctors and skill drafts
 - Matched: routeClear, SpellClericRoot and SpellEntangle ctor/dtor, SkillRangerCriticalHit::getCriticalChance and
-  getRankDescription. Progress 31.003% of code bytes, 5122 functions.
+  getRankDescription, SpellPlanarSteelEffect dtor, SpellHornOmenEffect ctor/dtor. Progress 31.013% of code bytes, 5125
+  functions.
+- Later drafts: SpellRangerCriticalHit::run, SpellPlanarSteelEffect ctor, SpellClericRoot::run (115/458), and the
+  keyboard unit's drawCharacterTest, textMessageProcess, drawUpFrom, textMessageDraw.
 - NONMATCHING drafts: PoisonRain::msg_run (and poisonrain.h), SkulBoat::doMyUniqueForces, SkillClericRoot::cast,
   SkillEntangle::cast (103/116), SpellRangerCriticalHit ctor (69/77), SpellShieldBash ctor and doEffect, routeAddNode,
   routeDrawLattice.
