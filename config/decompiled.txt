@@ -5092,6 +5092,7 @@ _$_15SpellClericRoot src/main/spellclericrootctor.cpp
 __13SpellEntangleiP8CreatureP5Skill src/main/spellentanglector.cpp
 _$_13SpellEntangle src/main/spellentanglector.cpp
 getCriticalChance__22SkillRangerCriticalHitP6Playeri src/main/skillrangercriticalhit.cpp
+getRankDescription__22SkillRangerCriticalHitPUsi src/main/skilllevels.cpp
 getCriticalChance__16SkillCriticalHitP6Playeri src/main/skillcriticalhit.cpp
 __12SpellHealingiP8CreatureP5Skill src/main/spellhealingctor.cpp
 _$_16SpellConeOfFrost src/main/spellconeoffrostctor.cpp
