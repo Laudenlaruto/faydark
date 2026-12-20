@@ -3526,3 +3526,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/Calculation_of_the_LTP_parameters (partial)
 - 2026-12-20: Draft (NONMATCHING): Cut_Calculation_of_the_LTP_parameters 98/137 aligned (same size; the lag search, power and gain-table half is identical, register choice in the two counting loops differs; gsm_norm returns long long and is truncated to int for the shift). Already matched: the three Long_term/Gsm_Long_Term functions. Deferred: Calculation_of_the_LTP_parameters (2516).
+
+## main/RPE_grid_selection (wip)
+- 2026-12-20: Draft (NONMATCHING, src/lib/lgcodec/rpe_grid_selection.c): Gsm_RPE_Decoding 23/147 (inverse APCM quantization inlined, grid placement by switch fall-through; retail frame is 16 bytes larger, exp/mant sit in stack slots). RPE_grid_selection, APCM_quantization, Gsm_RPE_Encoding not attempted.
