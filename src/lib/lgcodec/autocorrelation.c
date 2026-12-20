@@ -6,6 +6,44 @@ extern void Reflection_coefficients(long long *L_ACF, long long *r);
 extern int gsm_norm(long a);
 
 #ifdef NONMATCHING
+/* NONMATCHING 0/362 identical, 16 aligned (size 0x1bc vs 0x5bc): libgsm Autocorrelation, 64-bit words: finds the peak, scales the 160 samples down so the sums fit,
+   then accumulates the nine lags and doubles them. Retail unrolls the first nine samples and copies the unscaled case
+   with a 32-byte loop; this draft keeps the plain loops. */
+/* Autocorrelation of one 160-sample frame, lags 0..8. */
+void Autocorrelation(short *s, long long *L_ACF)
+{
+    int k, i;
+    long long smax = 0, t, scal;
+    long long sf[160];
+
+    for (k = 0; k < 160; k++) {
+        t = s[k];
+        t = t < 0 ? -t : t;
+        if (t > smax)
+            smax = t;
+    }
+    scal = 0;
+    if (smax != 0)
+        scal = 4 - gsm_norm(smax << 16);
+    if (scal > 0) {
+        for (k = 0; k < 160; k++)
+            sf[k] = s[k] >> scal;
+    } else {
+        for (k = 0; k < 160; k++)
+            sf[k] = s[k];
+    }
+    for (k = 0; k <= 8; k++)
+        L_ACF[k] = 0;
+    for (i = 0; i < 160; i++) {
+        for (k = 0; k <= 8 && k <= i; k++)
+            L_ACF[k] += sf[i] * sf[i - k];
+    }
+    for (k = 8; k >= 0; k--)
+        L_ACF[k] <<= 1;
+}
+#endif
+
+#ifdef NONMATCHING
 /* NONMATCHING 123/147 aligned (same size): retail reloads P[1] from the stack after the __divdi3 call (the sign test
    reads memory again), ours keeps the loaded value in s4 across the call, so the registers of the whole Schur loop shift. */
 /* Schur recursion: reflection coefficients from the autocorrelation (gsm_div inlined). */
