@@ -3542,3 +3542,6 @@ Newest first. One entry per working session / scheduled run.
 
 ## main/gsm_encode (partial)
 - 2026-12-20: Gsm_Coder draft (NONMATCHING, 7/139 identical, 57 aligned, size 0x21c vs 0x234, frame equal; history shift is a Hist struct copy): Gsm_Preprocess inlined, then LPC analysis, short-term filter and four long-term/RPE sub-frames with the dp update and history copy. Retail spills only Nc/bc/Mc/xmaxc and keeps xMc in fp. gsm_encode itself (2316, deferred) is untouched.
+
+## main/gsm_decode (partial)
+- 2026-12-20: Gsm_Decoder draft (NONMATCHING, src/lib/lgcodec/gsm_decode.c, 35/101 identical, 91 aligned, size 0x1a4 vs 0x19c, frame equal): four RPE-decode/long-term-synthesis sub-frames into one 200-word buffer (erp then wt, as in retail's 0x140 offset), Hist-style struct copy, short-term synthesis, de-emphasis postprocess. Using a separate pointer for the postprocess loop kept st in fp as in retail. gsm_decode itself (2324, deferred) is untouched.

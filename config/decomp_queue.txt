@@ -191,7 +191,7 @@ partial  main/lgCodecInit                           8    1824
 done  main/min                                    2      32
 done  main/lgCodecGSMEncode                      4     256
 done  main/gsm_create                            1      80
-todo  main/gsm_decode                             2    2744
+partial main/gsm_decode                            2    2744
 done  main/gsm_destroy                           1      40
 partial main/gsm_encode                            3    3104
 wip   main/Autocorrelation                       4    2816
