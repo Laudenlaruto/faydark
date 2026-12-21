@@ -18,42 +18,58 @@ public:
     const char *name;       // 0x00: internal skill name
     int f04;                // 0x04
     int f08;                // 0x08
-    short f0C;              // 0x0C: 0x1E for the player skills (highest rank?)
-    short f0E;              // 0x0E
-    union {
-        unsigned seed;      // 0x10: LCG state for eRand()
+    // 0x0E..0x5C: the skill's ramps, five of them, each a column of these tables (initRamps fills them ramp by ramp).
+    // The fields name the same words one by one.
+    union {                         // (from 0x0C, so that its 4-byte alignment does not move it)
         struct {
-            short f10;
-            short f12;
+            short pad0C;
+            short rampLevel[5];     // 0x0E
+            short rampBase[5];      // 0x18
+            char pad22[2];
+            float rampRate[5];      // 0x24
+            short ramp38[5];        // 0x38
+            short ramp42[5];        // 0x42
+            float ramp4C[4];        // 0x4C (the fifth, at 0x5C, is in Skill)
+        };
+        struct {
+            short f0C;              // 0x0C: 0x1E for the player skills (highest rank?)
+            short f0E;              // 0x0E
+            union {
+                unsigned seed;      // 0x10: LCG state for eRand()
+                struct {
+                    short f10;
+                    short f12;
+                };
+            };
+            short f14;              // 0x14
+            short f16;              // 0x16
+            short f18;              // 0x18
+            short f1A;              // 0x1A
+            short f1C;              // 0x1C
+            short f1E;              // 0x1E
+            short f20;              // 0x20
+            char pad22_[2];
+            float f24;              // 0x24
+            float f28;              // 0x28
+            float f2C;              // 0x2C
+            float f30;              // 0x30
+            float f34;              // 0x34
+            short f38;              // 0x38
+            short f3A;              // 0x3A
+            short f3C;              // 0x3C
+            short f3E;              // 0x3E
+            short f40;              // 0x40
+            short f42;              // 0x42
+            short f44;              // 0x44
+            short f46;              // 0x46
+            short f48;              // 0x48
+            char pad4A[2];
+            float f4C;              // 0x4C
+            float f50;              // 0x50
+            float f54;              // 0x54
+            float f58;              // 0x58
         };
     };
-    short f14;              // 0x14
-    short f16;              // 0x16
-    short f18;              // 0x18
-    short f1A;              // 0x1A
-    short f1C;              // 0x1C
-    short f1E;              // 0x1E
-    short f20;              // 0x20
-    char pad22[2];
-    float f24;              // 0x24
-    float f28;              // 0x28
-    float f2C;              // 0x2C
-    float f30;              // 0x30
-    float f34;              // 0x34
-    short f38;              // 0x38
-    short f3A;              // 0x3A
-    short f3C;              // 0x3C
-    short f3E;              // 0x3E
-    short f40;              // 0x40
-    short f42;              // 0x42
-    short f44;              // 0x44
-    short f46;              // 0x46
-    short f48;              // 0x48
-    char pad4A[2];
-    float f4C;              // 0x4C
-    float f50;              // 0x50
-    float f54;              // 0x54
-    float f58;              // 0x58
 
     unsigned eRand();
 };
