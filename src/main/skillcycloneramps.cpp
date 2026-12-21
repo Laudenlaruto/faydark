@@ -8,23 +8,21 @@ extern const float D_00482884;
 extern const float D_00482888;
 extern const float D_0048288C;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillCyclone::initRamps()
 {
-    float a = D_00482880;
-    float b = D_00482884;
-    float c = D_00482888;
-    float d = D_0048288C;
-    f18 = 30;
-    f34 = d;
-    f24 = a;
-    f28 = b;
-    f1C = 40;
-    f2C = c;
-    f16 = 1;
-    f20 = 24;
-    f0E = 1;
-    f10 = 1;
-    f1A = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 30;
+    rampRate[0] = 2.999993f;
+    rampLevel[1] = 1;
+    rampBase[1] = 1;
+    rampRate[1] = 0.2f;
+    rampLevel[2] = 1;
+    rampBase[2] = 40;
+    rampRate[2] = 1.999967f;
+    rampLevel[4] = 1;
+    rampBase[4] = 24;
+    rampRate[4] = 2.999901f;
 }
-#endif

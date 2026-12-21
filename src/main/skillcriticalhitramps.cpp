@@ -8,23 +8,21 @@ extern const float D_00482C2C;
 extern const float D_00482C30;
 extern const float D_00482C34;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillCriticalHit::initRamps()
 {
-    float a = D_00482C28;
-    float b = D_00482C2C;
-    float c = D_00482C30;
-    float d = D_00482C34;
-    f18 = 10;
-    f34 = d;
-    f24 = a;
-    f1A = 6;
-    f28 = b;
-    f1C = 20;
-    f2C = c;
-    f16 = 1;
-    f20 = 36;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 10;
+    rampRate[0] = 2.999985f;
+    rampLevel[1] = 1;
+    rampBase[1] = 6;
+    rampRate[1] = 1.000993f;
+    rampLevel[2] = 1;
+    rampBase[2] = 20;
+    rampRate[2] = 0.999986f;
+    rampLevel[4] = 1;
+    rampBase[4] = 36;
+    rampRate[4] = 3.999994f;
 }
-#endif

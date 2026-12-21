@@ -6,21 +6,21 @@
 extern const float D_00482EC0;
 extern const float D_00482EC4;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillWizardBeam::initRamps()
 {
-    float a = D_00482EC0;
-    float b = D_00482EC4;
-    f30 = b;
-    f18 = 38;
-    f24 = 2.0f;
-    f1A = 6;
-    f1C = 1;
-    f2C = a;
-    f14 = 5;
-    f1E = 4;
-    f0E = 1;
-    f10 = 1;
-    f28 = a;
-    f12 = 5;
+    rampLevel[0] = 1;
+    rampBase[0] = 38;
+    rampRate[0] = 2.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 6;
+    rampRate[1] = 0.333f;
+    rampLevel[2] = 5;
+    rampBase[2] = 1;
+    rampRate[2] = 0.333f;
+    rampLevel[3] = 5;
+    rampBase[3] = 4;
+    rampRate[3] = 0.2f;
 }
-#endif

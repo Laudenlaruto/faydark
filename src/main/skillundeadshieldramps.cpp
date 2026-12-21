@@ -2,20 +2,16 @@
 #include "skill.h"
 
 
-#ifdef NONMATCHING
-// 11/19 aligned, same size: constants load into retail's registers (f2 = D_00482CF0, f1 = 5.0, f0 = 3.0) but the
-// scheduler interleaves the loads and the stores differently (retail stores 0x18 first and 0x10 last).
-// Sets the per-rank ramps: base values and the rate each rank adds.
+// Sets the per-rank ramps, ramp by ramp.
 void SkillUndeadShield::initRamps()
 {
-    f28 = 1.249995f;
-    f24 = 5.0f;
-    f2C = 3.0f;
-    f12 = 1;
-    f18 = 5;
-    f1A = 0xA;
-    f1C = 3;
-    f0E = 1;
-    f10 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 5;
+    rampRate[0] = 5.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 0xA;
+    rampRate[1] = 1.249995f;
+    rampLevel[2] = 1;
+    rampBase[2] = 3;
+    rampRate[2] = 3.0f;
 }
-#endif

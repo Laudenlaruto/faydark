@@ -7,22 +7,21 @@ extern const float D_004830F8;
 extern const float D_004830FC;
 extern const float D_00483100;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillEntangle::initRamps()
 {
-    float a = D_00483100;
-    float b = D_004830F8;
-    float c = D_004830FC;
-    f1A = 5;
-    f34 = a;
-    f28 = b;
-    f1C = 0x32;
-    f2C = c;
-    f16 = 1;
-    f20 = 0x1E;
-    f0E = 1;
-    f18 = 1;
-    f24 = b;
-    f10 = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 1;
+    rampRate[0] = 0.333f;
+    rampLevel[1] = 1;
+    rampBase[1] = 5;
+    rampRate[1] = 0.333f;
+    rampLevel[2] = 1;
+    rampBase[2] = 0x32;
+    rampRate[2] = 1.999971f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0x1E;
+    rampRate[4] = 3.00099f;
 }
-#endif

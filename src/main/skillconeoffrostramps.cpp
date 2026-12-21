@@ -8,23 +8,21 @@ extern const float D_00482CC0;
 extern const float D_00482CC4;
 extern const float D_00482CC8;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillConeOfFrost::initRamps()
 {
-    float a = D_00482CBC;
-    float b = D_00482CC0;
-    float c = D_00482CC4;
-    float d = D_00482CC8;
-    f18 = 225;
-    f34 = d;
-    f24 = a;
-    f28 = b;
-    f1C = 20;
-    f2C = c;
-    f16 = 1;
-    f20 = 36;
-    f0E = 1;
-    f10 = 1;
-    f1A = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 225;
+    rampRate[0] = 5.000945f;
+    rampLevel[1] = 1;
+    rampBase[1] = 1;
+    rampRate[1] = 3.999971f;
+    rampLevel[2] = 1;
+    rampBase[2] = 20;
+    rampRate[2] = 1.000954f;
+    rampLevel[4] = 1;
+    rampBase[4] = 36;
+    rampRate[4] = 3.000977f;
 }
-#endif

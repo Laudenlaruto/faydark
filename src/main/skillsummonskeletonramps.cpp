@@ -1,17 +1,13 @@
 // SkillSummonSkeleton::initRamps (unit main/SkillSummonSkeleton).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 12/14 aligned, same size: the scheduler hoists the last `= 1` short store, retail keeps source order.
+// Sets the per-rank ramps, ramp by ramp.
 void SkillSummonSkeleton::initRamps()
 {
-    float one = 1.0f;
-    float five = 5.0f;
-    f18 = 13;
-    f28 = five;
-    f24 = one;
-    f10 = 1;
-    f1A = 5;
-    f0E = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 13;
+    rampRate[0] = 1.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 5;
+    rampRate[1] = 5.0f;
 }
-#endif

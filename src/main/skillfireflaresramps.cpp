@@ -8,23 +8,21 @@ extern const float D_00482A88;
 extern const float D_00482A8C;
 extern const float D_00482A90;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillFireFlares::initRamps()
 {
-    float a = D_00482A84;
-    float b = D_00482A88;
-    float c = D_00482A8C;
-    float d = D_00482A90;
-    f18 = 86;
-    f30 = d;
-    f24 = a;
-    f10 = 7;
-    f1A = 32;
-    f28 = b;
-    f1C = 8;
-    f2C = c;
-    f1E = 1;
-    f0E = 1;
-    f12 = 1;
-    f14 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 86;
+    rampRate[0] = 3.99999f;
+    rampLevel[1] = 7;
+    rampBase[1] = 32;
+    rampRate[1] = 0.999999f;
+    rampLevel[2] = 1;
+    rampBase[2] = 8;
+    rampRate[2] = 0.999994f;
+    rampLevel[3] = 1;
+    rampBase[3] = 1;
+    rampRate[3] = 0.333f;
 }
-#endif

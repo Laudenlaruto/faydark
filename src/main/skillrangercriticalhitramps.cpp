@@ -5,20 +5,21 @@
 // 21/24 aligned, same size: the scheduler hoists the f12 = 1 store into the lwc1 slot; retail keeps it last.
 extern const float D_00483114;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillRangerCriticalHit::initRamps()
 {
-    float a = D_00483114;
-    f18 = 0xA;
-    f24 = a;
-    f10 = 5;
-    f1A = 2;
-    f28 = 0.5f;
-    f1C = 0xF;
-    f2C = 1.0f;
-    f16 = 1;
-    f20 = 0x24;
-    f34 = 0;
-    f0E = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 0xA;
+    rampRate[0] = 2.999991f;
+    rampLevel[1] = 5;
+    rampBase[1] = 2;
+    rampRate[1] = 0.5f;
+    rampLevel[2] = 1;
+    rampBase[2] = 0xF;
+    rampRate[2] = 1.0f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0x24;
+    rampRate[4] = 0;
 }
-#endif

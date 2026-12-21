@@ -8,27 +8,24 @@ extern const float D_00482ABC;
 extern const float D_00482AC0;
 extern const float D_00482AC4;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillBash::initRamps()
 {
-    float a = D_00482AB8;
-    float b = D_00482ABC;
-    float c = D_00482AC0;
-    float q = 0.25f;
-    float d = D_00482AC4;
-    f18 = 50;
-    f34 = d;
-    f24 = a;
-    f1A = 20;
-    f28 = b;
-    f1C = 4;
-    f2C = c;
-    f30 = q;
-    f16 = 1;
-    f20 = 16;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
-    f1E = 1;
-    f14 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 50;
+    rampRate[0] = 9.999928f;
+    rampLevel[1] = 1;
+    rampBase[1] = 20;
+    rampRate[1] = 1.999972f;
+    rampLevel[2] = 1;
+    rampBase[2] = 4;
+    rampRate[2] = 0.500002f;
+    rampLevel[3] = 1;
+    rampBase[3] = 1;
+    rampRate[3] = 0.25f;
+    rampLevel[4] = 1;
+    rampBase[4] = 16;
+    rampRate[4] = 2.999984f;
 }
-#endif

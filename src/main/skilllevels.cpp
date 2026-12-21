@@ -663,53 +663,9 @@ SkillGroundPound::SkillGroundPound() : Skill(30)
 // $f2, $f3 and 0.25 into $f4; ours a, b into $f3, $f4 and 0.25 into $f2) and the li's of 1 and 10 swap registers.
 // Tried: `short one = 1, ten = 10` locals as the upstream C has (14/28).
 
-// Ground pound's per-rank tables.
-void SkillGroundPound::initRamps()
-{
-    float a = 9.999862f;
-    float b = 0.999981f;
-    float c = 2.999982f;
-    float d = 0.25f;
-    float e = 2.999965f;
-    f18 = 0x46;
-    f34 = e;
-    f24 = a;
-    f1A = 6;
-    f28 = b;
-    f2C = c;
-    f14 = 10;
-    f1E = 2;
-    f30 = d;
-    f16 = 1;
-    f20 = 0x1C;
-    f0E = 1;
-    f10 = 1;
-    f12 = 10;
-    f1C = 10;
-}
 
 
 
-// Convert undead's per-rank tables.
-void SkillConvertUndead::initRamps()
-{
-    float g1 = 0.200001f;
-    float g2 = 1.000996f;
-    float c = 2.0f;
-    float g3 = 4.999841f;
-    f24 = g1;
-    f34 = g3;
-    f1A = 0xF;
-    f28 = g2;
-    f1C = 0x28;
-    f2C = c;
-    f16 = 1;
-    f20 = 0x68;
-    f0E = 1;
-    f18 = 1;
-    f10 = 1;
-    f12 = 1;
-}
 
 // 20/22 aligned, same size: same quirk as SkillShock::initRamps (skillshockcast.cpp): ours hoists the last `= 1` store
 // (f3A) to the front, retail keeps source order.
@@ -734,6 +690,43 @@ void SkillDiseaseBolt::initRamps()
     f3A = 1;
 }
 #endif
+
+// Sets the per-rank ramps, ramp by ramp.
+void SkillConvertUndead::initRamps()
+{
+    rampLevel[0] = 1;
+    rampBase[0] = 1;
+    rampRate[0] = 0.200001f;
+    rampLevel[1] = 1;
+    rampBase[1] = 0xF;
+    rampRate[1] = 1.000996f;
+    rampLevel[2] = 1;
+    rampBase[2] = 0x28;
+    rampRate[2] = 2.0f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0x68;
+    rampRate[4] = 4.999841f;
+}
+
+// Sets the per-rank ramps, ramp by ramp.
+void SkillGroundPound::initRamps()
+{
+    rampLevel[0] = 1;
+    rampBase[0] = 0x46;
+    rampRate[0] = 9.999862f;
+    rampLevel[1] = 1;
+    rampBase[1] = 6;
+    rampRate[1] = 0.999981f;
+    rampLevel[2] = 10;
+    rampBase[2] = 10;
+    rampRate[2] = 2.999982f;
+    rampLevel[3] = 10;
+    rampBase[3] = 2;
+    rampRate[3] = 0.25f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0x1C;
+    rampRate[4] = 2.999965f;
+}
 
 extern const char D_004779E8[];
 extern const char D_00477A00[];

@@ -5,20 +5,21 @@
 // 13/25 aligned, same size: float registers and the position of the short stores differ from retail.
 extern const float D_00482EE8;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillBlindingLight::initRamps()
 {
-    float a = D_00482EE8;
-    f18 = 50;
-    f30 = 0.25f;
-    f24 = 2.0f;
-    f1A = 35;
-    f28 = 3.0f;
-    f1C = 3;
-    f2C = a;
-    f14 = 1;
-    f1E = 2;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 50;
+    rampRate[0] = 2.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 35;
+    rampRate[1] = 3.0f;
+    rampLevel[2] = 1;
+    rampBase[2] = 3;
+    rampRate[2] = 0.333333f;
+    rampLevel[3] = 1;
+    rampBase[3] = 2;
+    rampRate[3] = 0.25f;
 }
-#endif

@@ -6,21 +6,21 @@
 extern const float D_004830D8;
 extern const float D_004830DC;
 
+#endif
+
+// Sets the per-rank ramps, ramp by ramp.
 void SkillClericRoot::initRamps()
 {
-    float a = D_004830D8;
-    float b = D_004830DC;
-    f1A = 5;
-    f28 = a;
-    f1C = 50;
-    f2C = b;
-    f16 = 1;
-    f20 = 55;
-    f34 = 0;
-    f0E = 1;
-    f18 = 1;
-    f24 = a;
-    f10 = 1;
-    f12 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 1;
+    rampRate[0] = 0.333f;
+    rampLevel[1] = 1;
+    rampBase[1] = 5;
+    rampRate[1] = 0.333f;
+    rampLevel[2] = 1;
+    rampBase[2] = 50;
+    rampRate[2] = 2.000003f;
+    rampLevel[4] = 1;
+    rampBase[4] = 55;
+    rampRate[4] = 0;
 }
-#endif
