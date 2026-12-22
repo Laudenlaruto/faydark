@@ -45,11 +45,17 @@ services keep running.
 ## Unattended Claude Code agent
 
 `docker build -t faydark-agent -f tools/worker/Dockerfile.agent tools/worker`, log in
-once (`claude login` inside the image, with `$HOME` = `~/faydark-agent`), then:
+once (`claude auth login` inside the image, with `$HOME` = `~/faydark-agent`), then:
 
 ```
 */10 * * * * /home/lauden/faydark/tools/worker/agent-run.sh
 ```
+
+The agent runs `--model sonnet`, the current Sonnet for the Claude Code in the image (2026-12-22: Claude Code 2.1.356,
+Claude Sonnet 5.6; the image with Claude Code 2.1.310 and Sonnet 5.5 is kept as `faydark-agent:claude-2.1.310`). Rebuild
+the image with `--no-cache` to update Claude Code. Its permissions (tools/worker/agent-settings.json) allow any command and
+file edit except a deny list (pushing and history rewriting, the network, `rm -r`, `docker`, `tools/`, `.claude/`, `.git/`,
+`iso/`); the host undoes changes outside the agent's paths and pushes nothing that touches tools/ or adds fake matches.
 
 Runs follow each other while the plan's quota allows. Each run works up to ~80
 minutes on `tools/worker/agent-prompt.md`, commits after every matched function,
