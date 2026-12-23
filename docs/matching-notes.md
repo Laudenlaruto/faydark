@@ -594,6 +594,13 @@ section, one bullet each, subject in bold first.
   defines (src/main/typeinfo1.cpp). This covers single inheritance from an external base. Retail's inlined intermediate
   bases (Prop, PhProp, Projectile, WorldPart, Spell, Skill) are still unsolved: our compiler calls their `__tf` instead.
   Leaf roots (`__tf5Spell`, `__tf5Skill`) differ only in `lui` against `$gp` addressing of their own node.
+- **`__tfX` that inline their base's** need `-finline-functions -fkeep-inline-functions` (both; neither alone): the bases
+  are declared without a key function, `typeid(Base)` is used once, and the leaf defines its key
+  (src/main/typeinfo4.cpp, typeinfo5.cpp: 32 exact with `tools/match.py <file> --cflag=-finline-functions
+  --cflag=-fkeep-inline-functions`). Unlisted until config/cflags.txt has a line for them. The `Spell`/`Skill` ones
+  (key defined in the file) are 1 instruction longer only because tools/eecc.py `drop_retail_data` removes the
+  `.comm __ti5Spell,8,8` of a retail symbol, so the assembler does not know it is small and uses lui/addiu instead of
+  `$gp`; turning the dropped `.comm` into `.extern sym, size` should fix it (not tried).
 - **Destructors need their members declared**: a `ListHead` (its destructor calls `listDestroy`) or `Light` member, and
   an inline or out-of-line base destructor as retail has it, decide the code.
 - **Listing compiler-generated functions**: `tools/match.py <file> --json` also reports `__tfX` and `_$_X`. It compiles
