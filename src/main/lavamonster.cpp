@@ -27,6 +27,13 @@ void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 void matRot(Matrix34 *m, int axis, short angle);
 
 // Draws the bomb tumbling about its x axis, turned to its heading.
+LavaBomb::LavaBomb(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,
+                   AnimationHeader *anim, int a, int b, int c, int d, int e)
+    : MissileWeapon(0, model, tex, at, dir, h, owner, 0, 0, a, b, c, d, e, 1, 0)
+{
+    f1C8 = anim;
+}
+
 void LavaBomb::msg_draw()
 {
     Matrix34 mat;

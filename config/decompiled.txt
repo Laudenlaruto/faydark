@@ -5269,3 +5269,4 @@ _$_3Orc src/main/orc.cpp
 _$_14WoodElfSoldier src/main/woodelfsoldier.cpp
 _$_10BlackWidow src/main/monsterdraw.cpp
 _$_11SpiderQueen src/main/gameobject.cpp
+__8LavaBombP12_modelHeaderP8_textureG6Point3T3iP8CreatureP15AnimationHeaderiiiii src/main/lavamonster.cpp

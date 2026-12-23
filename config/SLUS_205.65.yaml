@@ -2389,7 +2389,7 @@ segments:
       - [0x213F60, cpp, decomp/cloudgiant_1575]  # decompiled, see config/decompiled.txt
       - [0x214018, cpp, decomp/demon_1576]  # decompiled, see config/decompiled.txt
       - [0x2140D0, cpp, decomp/lavamonster_1577]  # decompiled, see config/decompiled.txt
-      - [0x214188, asm, main/LavaBomb]  # 3 funcs
+      - [0x214278, asm, main/Soul_2]  # 2 funcs
       - [0x214340, cpp, decomp/ulthork_1578]  # decompiled, see config/decompiled.txt
       - [0x2143F8, asm, main/Nightmare]  # 1 funcs
       - [0x214468, cpp, decomp/nightmare_1579]  # decompiled, see config/decompiled.txt

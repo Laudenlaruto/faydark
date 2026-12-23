@@ -5,6 +5,9 @@
 class LavaBomb : public MissileWeapon {
 public:
     short f1C4;                 // 0x1C4: the tumble (roll) of the bomb
+    AnimationHeader *f1C8;      // 0x1C8: its animation
+    LavaBomb(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner, AnimationHeader *anim,
+             int a, int b, int c, int d, int e);
     void msg_draw();
 #ifdef NONMATCHING
     void msg_collision(GameObject *other);
