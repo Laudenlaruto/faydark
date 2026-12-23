@@ -1403,8 +1403,8 @@ segments:
       - [0x18DA48, asm, main/SkillShock_2]  # 1 funcs
       - [0x18DA68, asm, main/StaticFire]  # 2 funcs
       - [0x18DF70, cpp, decomp/staticfire_894]  # decompiled, see config/decompiled.txt
-      - [0x18E088, asm, main/StaticFire_2]  # 3 funcs
-      - [0x18F118, cpp, decomp/staticfire_895]  # decompiled, see config/decompiled.txt
+      - [0x18E088, asm, main/StaticFire_2]  # 2 funcs
+      - [0x18EFF8, cpp, decomp/staticfire_895]  # decompiled, see config/decompiled.txt
       - [0x18F348, asm, main/static_initialization_and_destruction_0_24]  # 1 funcs
       - [0x18F490, cpp, decomp/staticfire_896]  # decompiled, see config/decompiled.txt
       - [0x18F5E8, asm, main/StaticFire_3]  # 1 funcs

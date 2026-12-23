@@ -72,8 +72,6 @@ void StaticFire::init()
 
 float sqrtf(float x);
 
-#ifdef NONMATCHING
-// NONMATCHING: 66/70 aligned; retail multiplies the sine by the scale first (f74 before f72), ours schedules the cosine first.
 // Turns the wind to a new heading: a unit vector scaled to 3.73, added to the drift of every fourth smokelet from a random start.
 void StaticFire::newWind(int angle)
 {
@@ -83,10 +81,10 @@ void StaticFire::newWind(int angle)
     int i = f7A;
     n.z = 0.0f;
     float inv = 1.0f / sqrtf(c * c + s * s);
-    s *= inv;
     c *= inv;
-    f74 = (short)(int)(s * 3.7333331f);
-    f72 = (short)(int)(c * 3.7333331f);
+    s *= inv;
+    f74 = (short)(int)(s * 3.7333332f);
+    f72 = (short)(int)(c * 3.7333332f);
     n.x = c;
     n.y = s;
     int r = eRand() & 3;
@@ -103,7 +101,6 @@ void StaticFire::newWind(int angle)
         } while (i != f78);
     }
 }
-#endif
 
 // Adds a smokelet at a random point inside the fire's sphere (folded above the ground), with a random sideways drift.
 void StaticFire::addSmokelet()

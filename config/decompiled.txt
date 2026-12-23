@@ -5262,3 +5262,4 @@ __tf9SkillBash                               src/main/skilllevels.cpp
 __tf9SkillRoot                               src/main/skilllevels.cpp
 cast__5SkilliP8CreatureG6Point3s             src/main/skillcastbase.cpp
 piggyBackCast__5SkilliP8CreatureG6Point3s    src/main/skillcastbase.cpp
+newWind__10StaticFirei src/main/staticfire.cpp
