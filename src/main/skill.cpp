@@ -1,5 +1,6 @@
 // Spells and skills (main/SkillDiseaseWeapons).
 #include "skill.h"
+#include "item.h"
 
 extern const char D_00483EC8[];  // "enemy"
 extern const char D_00483ED0[];  // "enemies"
@@ -114,3 +115,33 @@ SkillHateEffect::SkillHateEffect() : Skill(30, 1)
     f04 = 0;
 }
 
+
+// The synchronised generator as a fraction in [0, 1).
+static inline float syncFrand()
+{
+    return syncRand() * (1.0f / 65536.0f);
+}
+
+// Rounds half away from zero. The argument is evaluated twice.
+#define ROUND(x) ((x) >= 0.0f ? (x) + 0.5f : (x) - 0.5f)
+
+void Skill::getRampDamage(int index, int rank, float spread, int random, int *lo, int *hi)
+{
+    int value = getRankValue(index, rank);
+    if (random) {
+        *lo = (int)ROUND(value - value * syncFrand() * spread);
+    } else {
+        *lo = (int)ROUND(value - value * spread);
+    }
+    if (*lo <= 0) {
+        *lo = 1;
+    }
+    if (random) {
+        *hi = (int)ROUND(value + value * syncFrand() * spread);
+    } else {
+        *hi = (int)ROUND(value + value * spread);
+    }
+    if (*hi <= 0) {
+        *hi = 1;
+    }
+}

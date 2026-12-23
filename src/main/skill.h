@@ -102,6 +102,8 @@ public:
     virtual float getBaseValue(int level, int n);       // vtable slot 0x80
     int evaluateRampAtRank(int index, int rank, GameObject *who);
     int evaluateRampAtRank(int index, int rank, ListHead *who);
+    // Damage range of a ramp: its value plus and minus the share spread of it (a random part of that if random).
+    void getRampDamage(int index, int rank, float spread, int random, int *lo, int *hi);
     void getRankDescription(unsigned short *buf, int level);
 };
 
