@@ -5420,3 +5420,9 @@ amxDeleteMonster__FP5__amxPi src/main/amxobjects.cpp
 amxFollowPlayer__FP5__amxPi src/main/amxobjects.cpp
 amxStopFollowingPlayer__FP5__amxPi src/main/amxobjects.cpp
 amxDeleteObjects__FP5__amxPi src/main/amxobjects.cpp
+amxFollowPath__FP5__amxPi src/main/amxobjects.cpp
+amxStopFollowingPath__FP5__amxPi src/main/amxobjects.cpp
+amxFriendly__FP5__amxPi src/main/amxobjects.cpp
+amxHideMonster__FP5__amxPi src/main/amxobjects.cpp
+amxShowMonster__FP5__amxPi src/main/amxobjects.cpp
+amxMoveMonster__FP5__amxPi src/main/amxobjects.cpp
