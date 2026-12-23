@@ -247,7 +247,8 @@ extern GameObject::resourceMap antQueenResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
 #ifdef NONMATCHING
-// 162/168, same size: only the registers of the four float constants (140, 1.2, 45, 0.4) differ (retail f3, f1, f0, f2).
+// 166/168, same size: the stores of f58[0] (0.4) and turnSpeed (1.2) come out in each other's place; moving either
+// statement does not fix it, and the permuter stopped here.
 AntQueen::AntQueen(Point3 pos, short h, char **tags)
     : Creature(pos, h, antQueenResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
@@ -255,12 +256,12 @@ AntQueen::AntQueen(Point3 pos, short h, char **tags)
     moveSpeed = 140.0f;
     f58[0] = 0.4f;
     radius = 45.0f;
-    turnSpeed = 1.2f;
     createdFrame = frameNm;
     flags64 |= 0x8020001000LL;
     damageTaken = 0.0f;
     f3CC = 180;
     fAC = 0x13;
+    turnSpeed = 1.2f;
     active = 0;
     state = 0;
     f3D0 = stunStart + eRand() % 180 + 180;
