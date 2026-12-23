@@ -5,4 +5,8 @@ class VIParticleDefinition;
 
 template int VIPool<VIParticleDefinition *>::End() const;
 template VIPool<VIParticleDefinition *>::VIPool();
-template int VIPool<VIParticleDefinition *>::Begin() const;
+
+#include "vicontainers.h"
+
+template VIPool<VIParticleDefinition *>::~VIPool();
+template int VIPool<VIParticleDefinition *>::Clear();

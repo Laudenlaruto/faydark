@@ -41,7 +41,10 @@ class VICSpritePartEmitter;
 class VIParticleMotif;
 
 template VIArray<VICSpritePartEmitter>::VIArray();
-template int VIPool<VIParticleMotif *>::Begin() const;
 template int VIPool<VIParticleMotif *>::End() const;
 template int VIPool<VIParticleMotif *>::Size() const;
 template VIPool<VIParticleMotif *>::VIPool();
+
+#include "vicontainers.h"
+
+template VIPool<VIParticleMotif *>::~VIPool();

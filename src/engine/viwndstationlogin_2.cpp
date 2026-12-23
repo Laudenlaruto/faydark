@@ -11,3 +11,7 @@ template VIArray<VIWorldRegion>::VIArray();
 template VIArray<int>::VIArray();
 template VIArray<VIWorldNode>::VIArray();
 template VIArray<VIWorldLeaf>::VIArray();
+
+#include "vicontainers.h"
+
+template VIArray<int>::~VIArray();

@@ -10,6 +10,10 @@ public:
     int Size() const;
     int Begin() const;
     int End() const;
+    int Init(int n);
+    int Clear();
+    int Allocate();
+    int DestroyPool();
 
     struct Slot { T item; int next, prev; };
 
@@ -29,6 +33,49 @@ template <class T> VIPool<T>::VIPool()
     freeHead = -1;
     head = -1;
     tail = -1;
+}
+
+template <class T> VIPool<T>::~VIPool()
+{
+    if (slots) {
+        DestroyPool();
+        if (slots)
+            delete[] slots;
+    }
+}
+
+template <class T> int VIPool<T>::Init(int n)
+{
+    if (Clear() < 0)
+        return -1;
+    capacity = n;
+    return Allocate() < 0 ? -1 : 0;
+}
+
+template <class T> int VIPool<T>::Clear()
+{
+    if (slots) {
+        DestroyPool();
+        if (slots)
+            delete[] slots;
+    }
+    count = 0;
+    capacity = 0;
+    slots = 0;
+    freeHead = -1;
+    head = -1;
+    tail = -1;
+    return 0;
+}
+
+template <class T> int VIPool<T>::DestroyPool()
+{
+    int i = head != -1 ? head : 0x7FFFFFFF;
+    while (i != 0x7FFFFFFF) {
+        int next = slots[i].next;
+        i = next != -1 ? next : 0x7FFFFFFF;
+    }
+    return 0;
 }
 
 template <class T> int VIPool<T>::Size() const
@@ -88,15 +135,57 @@ template <class T> int VIList<T>::End() const
 template <class T> class VIArray {
 public:
     VIArray();
+    ~VIArray();
+    int Init(int n);
+    int Clear();
+    int Allocate();
+    int DestroyPool();
 
-    T *data;         // 0x00
-    int size;        // 0x04
+    int size;        // 0x00
+    T *data;         // 0x04
 };
 
 template <class T> VIArray<T>::VIArray()
 {
-    data = 0;
     size = 0;
+    data = 0;
+}
+
+template <class T> VIArray<T>::~VIArray()
+{
+    if (data) {
+        DestroyPool();
+        if (data)
+            delete[] data;
+    }
+}
+
+template <class T> int VIArray<T>::Init(int n)
+{
+    if (Clear() < 0)
+        return -1;
+    size = n;
+    return Allocate() < 0 ? -1 : 0;
+}
+
+template <class T> int VIArray<T>::Clear()
+{
+    if (data) {
+        DestroyPool();
+        if (data)
+            delete[] data;
+    }
+    size = 0;
+    data = 0;
+    return 0;
+}
+
+template <class T> int VIArray<T>::DestroyPool()
+{
+    int i = size ? 0 : 0x7FFFFFFF;
+    while (i != 0x7FFFFFFF)
+        i = i == size - 1 ? 0x7FFFFFFF : i + 1;
+    return 0;
 }
 
 template <class K, class V> class VIMultiMap {

@@ -3,6 +3,10 @@
 
 class VISpellEffect;
 
-template int VIPool<VISpellEffect *>::Begin() const;
 template int VIPool<VISpellEffect *>::End() const;
 template VIPool<VISpellEffect *>::VIPool();
+
+#include "vicontainers.h"
+
+template int VIPool<VISpellEffect *>::Clear();
+template VIPool<VISpellEffect *>::~VIPool();
