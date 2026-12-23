@@ -5260,3 +5260,5 @@ __tf21SkillLightningWeapons                  src/main/skilllevels.cpp
 __tf22SkillRangerCriticalHit                 src/main/skilllevels.cpp
 __tf9SkillBash                               src/main/skilllevels.cpp
 __tf9SkillRoot                               src/main/skilllevels.cpp
+cast__5SkilliP8CreatureG6Point3s             src/main/skillcastbase.cpp
+piggyBackCast__5SkilliP8CreatureG6Point3s    src/main/skillcastbase.cpp
