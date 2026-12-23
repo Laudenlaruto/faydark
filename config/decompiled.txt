@@ -5264,3 +5264,4 @@ cast__5SkilliP8CreatureG6Point3s             src/main/skillcastbase.cpp
 piggyBackCast__5SkilliP8CreatureG6Point3s    src/main/skillcastbase.cpp
 newWind__10StaticFirei src/main/staticfire.cpp
 __7LanternG6Point3 src/main/torch.cpp
+_$_6Goblin src/main/goblin.cpp
