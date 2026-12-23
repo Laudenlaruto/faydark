@@ -6103,3 +6103,4 @@ Clear__t6VIPool1ZP20VIParticleDefinition src/engine/tf9viwndeula.cpp
 _$_t6VIPool1ZP15VIParticleMotif src/engine/vicsprite_2.cpp
 Init__t7VIArray1Zii src/engine/visprite_2.cpp
 _$_t7VIArray1Zi src/engine/viwndstationlogin_2.cpp
+FirstMotif__C22VIParticleDefinitionEx src/engine/viparticleattributes.cpp

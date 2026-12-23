@@ -7,6 +7,7 @@ template <class T> class VIPool {
 public:
     VIPool();
     ~VIPool();
+    T &operator[](int i) const { return slots[i].item; }
     int Size() const;
     int Begin() const;
     int End() const;

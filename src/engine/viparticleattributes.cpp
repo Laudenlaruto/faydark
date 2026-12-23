@@ -395,14 +395,12 @@ VIParticleMotif *VIParticleDefinitionEx::FindMotif(const char *s) const
     return FindMotif(VIHashResourceID(s));
 }
 
-#ifdef NONMATCHING  // 18/22 aligned: retail loads the slot array before scaling the index and returns through v0
 VIParticleMotif *VIParticleDefinitionEx::FirstMotif() const
 {
     if (motifs.Size())
-        return motifs.slots[motifs.Begin()].item;
+        return motifs[motifs.Begin()];
     return 0;
 }
-#endif
 
 int VIParticleDefinitionEx::MotifCount() const
 {
