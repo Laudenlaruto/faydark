@@ -1060,9 +1060,9 @@ public:
     void init();
     void newWind(int angle);
     void addSmokelet();
+    StaticFire(Point3 at, short h, char **tags);
 #ifdef NONMATCHING
     void msg_draw();
-    StaticFire(Point3 at, short h, char **tags);
 #endif
     GameObject *clone();
     void updateSmokelets();

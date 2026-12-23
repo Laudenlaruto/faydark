@@ -92,27 +92,14 @@ public:
 };
 
 #include "lightset.h"
+#include "vec.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: 58/94 aligned, size 0x168 vs 0x178; retail interleaves the stack Point3 setup with the inlined Spell base
-// constructor and copies the sound position through a temporary.
 // A pale blue light just above the caster while the cone is cast, and the cast sound.
-SpellConeOfFrost::SpellConeOfFrost(int r, Creature *c, Skill *s) : Spell(r, c, s)
+SpellConeOfFrost::SpellConeOfFrost(int r, Creature *c, Skill *s) : Spell(r, c, s), light(c->pos + Point3(0.0f, 0.0f, 60.0f), 77, 76, 187, 0, 156.0f, 0.0f)
 {
-    Light *l = &light;
-    Point3 lp;
-    Point3 off;
-    off.x = 0.0f;
-    off.y = 0.0f;
-    off.z = 60.0f;
-    lp.x = c->pos.x + off.x;
-    lp.y = c->pos.y;
-    lp.z = c->pos.z + off.z;
-    lightSet(&light, lp, 0x4D, 0x4C, 0xBB, 0, 156.0f, 0.0f);
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486430, D_00478FA8), caster->pos, 1.0f);
 }
 
-#endif
 
 void soundStopSound(int id);
 

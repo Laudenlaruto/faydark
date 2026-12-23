@@ -10,7 +10,7 @@ int P_StartTrail(int a, int b, float c, int d, int e, int f, int g, int h);
 void P_ExtendTrail(int id, Point3 p);
 void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
-int soundPlaySequence(AnimationHeader *h, class Creature *c, float volume);
+int soundPlaySequence(AnimationHeader *h, class GameObject *c, float volume);
 float icos(int a);
 float isin(int a);
 extern int frameNm;
@@ -104,33 +104,23 @@ public:
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING (56/158 aligned): ours is 0x38 bytes short; retail's stack temps, the light store order and the Point3 copies
-// around the trail loop (it keeps the direction in a stack Point3) differ.
 // A charge: a bright blue light on the caster and ten trails spread in height ahead of them.
 SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, c, s),
       light(c->pos, 0x6C, 0x66, 0xD0, 0, 103.0f, 0.0f)
 {
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A30), caster, 1.0f);
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A30), (GameObject *)caster, 1.0f);
     frames = frameNm;
     f48 = 0;
+    Point3 q;
     Point3 d;
     d.x = icos(caster->heading) * 10.0f;
     d.y = isin(caster->heading) * 10.0f;
     for (int i = 0; i < 10; i++) {
-        trail[i] = P_StartTrail(1, 800, 0.7999999523f, 4, 64, 64, 128, 32);
-        Point3 e;
-        Point3 q;
-        e.x = d.x;
-        e.y = d.y;
-        e.z = (float)i * 5.999999523f + 12.0f;
-        q.x = caster->pos.x + e.x;
-        q.y = caster->pos.y + e.y;
-        q.z = caster->pos.z + e.z;
+        trail[i] = P_StartTrail(1, 800, 0.8f, 4, 64, 64, 128, 32);
+        q = caster->pos + Point3(d.x, d.y, (float)i * 5.9999996f + 12.0f);
         P_ExtendTrail(trail[i], q);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // NONMATCHING (162/438 aligned, size 0x6d8 vs 0x644, frame 368 vs 384): retail keeps a separate stack Point3 for every
@@ -220,7 +210,7 @@ void SpellCharge::run(Point3 p, short heading)
             Point3 e;
             e.x = cx;
             e.y = cy;
-            e.z = (float)i * 5.999999523f + 12.0f;
+            e.z = (float)i * 5.9999996f + 12.0f;
             Point3 q;
             q.x = caster->pos.x + e.x;
             q.y = caster->pos.y + e.y;
@@ -285,7 +275,7 @@ extern ParticleDef chargeHit;
 void SpellCharge::hitSomething(GameObject *other)
 {
     if (f48 == 0) {
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A48), caster, 1.0f);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A48), (GameObject *)caster, 1.0f);
         gameSetCameraShake(10.0f, false);
         if (other == 0) {
             for (int i = 0; i < 8; i++) {

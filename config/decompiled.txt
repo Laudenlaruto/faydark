@@ -6147,3 +6147,10 @@ __14SkillHarmTouch src/main/skillharmtouch.cpp
 __17UndeadKnightCloneG6Point3sPPc                src/main/undeadknight.cpp
 __7FireFlyG6Point3sPPc                           src/main/firebeetle.cpp
 __19ColdArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/coldarrowctor.cpp
+__8JumpGateG6Point3sPPc                          src/main/jumpgate.cpp
+__10StaticFireG6Point3sPPc                       src/main/staticfire.cpp
+__16SpellConeOfFrostiP8CreatureP5Skill           src/main/spellconeoffrostctor.cpp
+__11SpellChargeiP8CreatureP5Skill                src/main/spellcharge.cpp
+animLoadIdentityMatricies__FP6Packet             src/main/animationstate.cpp
+__14SkillHarmTouch                               src/main/skillharmtouch.cpp
+createUniqueRandom__4itemPQ24item4listiii        src/main/item.cpp

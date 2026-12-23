@@ -1048,9 +1048,6 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
 
 // item::makeRandomPotion is in isolated.cpp.
 
-#ifdef NONMATCHING
-// 75/83: the three stores of the new entry load/store in another order (retail
-// loads entry, quantity, flags and stores flags, quantity, entry).
 // Adds a random item to `l` that isn't in it yet (gives up after two tries).
 void item::createUniqueRandom(list *l, int level, int unused, int c)
 {
@@ -1070,13 +1067,12 @@ again:
         }
         if (!unique)
             goto again;
-        l->count = n + 1;
-        l->items[n].flags = d.flags;
         l->items[n].entry = d.entry;
         l->items[n].quantity = d.quantity;
+        l->count = n + 1;
+        l->items[n].flags = d.flags;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 4/135: register allocation differs from the start (retail keeps `found` in s0 and reuses

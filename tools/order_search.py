@@ -31,7 +31,7 @@ def main():
     guard = text.rfind("#ifdef NONMATCHING", 0, d.start()) > text.rfind("#endif", 0, d.start()); start = text[d.end():e].split("\n")
     tmp = Path(tempfile.mkdtemp(prefix="order", dir=ROOT / "build")); flags = shlex.split(eecc.DEFAULT_CFLAGS)
     m1, m2 = "int order_search_begin;", "int order_search_end;"
-    p = src.with_name(f"zz_{os.getpid()}{src.suffix}")
+    p = src.with_name(f"zz_{os.urandom(4).hex()}{src.suffix}")
     try:
         p.write_text(text[:d.end()] + m1 + "\n" + m2 + "\n}\n" + ("#endif\n" if guard else ""), errors="surrogateescape")
         r = subprocess.run([eecc.GCC, "-E", *flags, *(["-DNONMATCHING"] if guard else []), str(p)], capture_output=True, text=True, errors="surrogateescape")
@@ -45,6 +45,7 @@ def main():
         if r.returncode: return None, r.stderr
         s = Path(f"{b}.s").read_text(errors="surrogateescape").replace("trunc.w.s", "cvt.w.s"); return s, ""
     s, err = build(start, "start")
+    if s is None and "end of input" in err: tail += "}\n"; s, err = build(start, "start")          # inside extern "C" { }
     if s is None: sys.exit(err[-800:])
     from gcc2_demangle import demangle
     names = re.findall(r"(?m)^\s*\.ent\s+(\S+)", s); mine = [n for n in names if demangle(n).pretty.startswith(a.name)]
@@ -65,7 +66,9 @@ def main():
     if got is None: sys.exit("does not assemble")
     print(f"{short}: start {sc:.1f} of {top:.1f}", flush=True)
     if sc >= top: shutil.rmtree(tmp, ignore_errors=True); print("ALL INSTRUCTIONS already"); return 0
+    if not any(True for _ in moves(start)): shutil.rmtree(tmp, ignore_errors=True); print("no statement can move"); return 1
     pool = [(sc, start)]; seen = {tuple(start)}; n = 0; t0 = time.time()
+    last = [t0]
     def worker(w):
         nonlocal pool, n
         rng = random.Random(time.time_ns() + w); cur, cv, still = start, sc, 10**9
@@ -81,15 +84,15 @@ def main():
             if v > pool[0][0]: print(f"  {time.time() - t0:4.0f} s  {v:.1f}", flush=True); pool = [(v, c)] + pool[:23]
             if v > cv: still = 0
             if v >= cv or rng.random() < 2.718 ** ((v - cv) / 0.8): cur, cv = c, v
-        while time.time() - t0 < a.t and pool[0][0] < top:
+        while time.time() - t0 < a.t and time.time() - last[0] < a.t / 2 and pool[0][0] < top:
             c = pool[min(int(rng.expovariate(0.35)), len(pool) - 1)][1]
             for _ in range(rng.choice((1, 1, 2, 2, 3, 4))):
                 m = list(moves(c))
                 if m: c = rng.choice(m)
-            if tuple(c) in seen: continue
+            if tuple(c) in seen: time.sleep(0.002); continue
             seen.add(tuple(c)); s, _ = build(c, w)
             v = score(code(s, w)) if s else -1; n += 1
-            if v > pool[0][0]: print(f"  {time.time() - t0:4.0f} s  {v:.1f}", flush=True)
+            if v > pool[0][0]: last[0] = time.time(); print(f"  {time.time() - t0:4.0f} s  {v:.1f}", flush=True)
             if v >= pool[-1][0] or len(pool) < 24: pool = sorted(pool + [(v, c)], key=lambda q: -q[0])[:24]
     try:
         with ThreadPoolExecutor(a.j) as ex: list(ex.map(worker, range(a.j)))

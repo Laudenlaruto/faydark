@@ -136,8 +136,8 @@ void StaticFire::addSmokelet()
 }
 
 #include "lightset.h"
+#include "vec.h"
 
-#ifdef NONMATCHING
 extern char D_00486118[];  // "bigOne"
 extern char D_004778C8[];  // "smallOne"
 extern char D_004778D8[];  // "lockWind"
@@ -145,22 +145,17 @@ extern char D_00486120[];  // "radius"
 extern char D_00486128[];  // "density"
 extern char D_00486130[];  // "fire"
 
-// NONMATCHING (101/155 aligned): same operations, but retail stores the zero offset to the stack first and schedules the
-// Light stores around the Point3 copy differently (it is 2 instructions longer).
 // A fire placed in the world: an orange light just above it, and the tags choose its size and behaviour.
-StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags)
+StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags), light(pos + Point3(0.0f, 0.0f, 36.0f), 255, 128, 0, -16, 120.0f, 0.0f)
 {
-    Point3 lp;
-    Point3 off;
-    off.x = 0.0f;
-    off.y = 0.0f;
-    off.z = 36.0f;
-    lp.x = pos.x + off.x;
-    lp.y = pos.y;
-    lp.z = pos.z + off.z;
-    lightSet(&light, lp, 0xFF, 0x80, 0, -0x10, 120.0f, 0.0f);
-    f6F = findTagString(D_00486118, 0) ? findTagInt(D_00486118, 0) : 0;
-    f70 = findTagString(D_004778C8, 0) ? findTagInt(D_004778C8, 0) : 0;
+    if (findTagString(D_00486118, 0))
+        f6F = findTagInt(D_00486118, 0);
+    else
+        f6F = 0;
+    if (findTagString(D_004778C8, 0))
+        f70 = findTagInt(D_004778C8, 0);
+    else
+        f70 = 0;
     init();
     if (findTagString(D_004778D8, 0))
         f6C = findTagInt(D_004778D8, 0);
@@ -168,9 +163,11 @@ StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags
         radius = (float)findTagInt(D_00486120, 0);
     if (findTagString(D_00486128, 0))
         f54 = (float)findTagInt(D_00486128, 0);
-    f6E = findTagString(D_00486130, 0) ? findTagInt(D_00486130, 0) : 1;
+    if (findTagString(D_00486130, 0))
+        f6E = findTagInt(D_00486130, 0);
+    else
+        f6E = 1;
 }
-#endif
 
 #ifdef NONMATCHING
 extern const char D_00486138[]; // "kel"

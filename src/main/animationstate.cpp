@@ -644,21 +644,15 @@ void animInit(void)
 }
 #endif
 
-#ifdef NONMATCHING
-// 8/10 aligned, same size: retail stores the tag pointer (0x04) last, in the delay slot of the return, after both
-// quadword stores; ours moves it up to the top whatever the source order or pointer types (a struct tag type and
-// moving the stores around do not change it).
-// FAKEMATCH: the upstream match writes the stores through `volatile` pointers (nothing is reordered); not listed.
 // Starts a VIF packet that loads the identity matrices: a DMA tag (cnt) followed by an MSCAL.
 void animLoadIdentityMatricies(Packet *p)
 {
     unsigned long long *q = (unsigned long long *)p->cur;
-    q[0] = 0x10000000;
-    p->cur = (unsigned *)(q + 2);
-    q[1] = 0x1400001E;
     p->tag = (unsigned *)q;
+    q[0] = 0x10000000;
+    q[1] = 0x1400001E;
+    p->cur = (unsigned *)(q + 2);
 }
-#endif
 
 AnimationState::~AnimationState()
 {

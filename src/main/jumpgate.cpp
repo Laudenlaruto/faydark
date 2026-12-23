@@ -2,6 +2,8 @@
 #define CAMERA_METHODS
 #include "gameobject.h"
 #include "net.h"
+#include "vec.h"
+#include "lightset.h"
 
 // Writes the two state bytes; returns the number of bytes written.
 int JumpGate::msg_save(char *buf)
@@ -348,48 +350,21 @@ void jumpGateTaskRun(void)
 }
 #endif
 
-#ifdef NONMATCHING
-// NONMATCHING: draft of the constructor; the tag lookups, resource names and the player start scatter are all from the asm.
-// 123/254 aligned, size 0x3bc vs 0x3f8: retail builds the light's Point3 temporaries and orders the stores differently.
-extern char D_00476B70[], D_00486038[], D_00486040[], D_00476B80[], D_00486048[], D_00486050[], D_00486058[], D_00486060[];
-extern const float D_0048239C;
+extern int jumping;
+extern char *jumpGateHurtDest;
+extern char D_00476B70[], D_00486038[], D_00486040[], D_00486048[], D_00486050[], D_00486058[], D_00486060[];
 namespace map {
 int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, char *halfSize, char *value, char *script);
 }
 extern signed char gotPlayerStartThisLevel;
 extern Point3 playerStartPos[];
-extern short playerStartYaw[];
+extern short playerStartYaw[4];
 
-JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags)
+JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags), light(pos + Point3(0.0f, 0.0f, 84.0f), 140, 140, 300, -16, 240.0f, 0.0f)
 {
-    Point3 off(0.0f, 0.0f, 84.0f);
-    Point3 lp(pos.x + off.x, pos.y, pos.z + off.z);
     char vif[0x80];
     char tex[0x80];
-    char *name;
-    char *lump;
 
-    ((char *)this)[0xDD] = 1;
-    *(void **)((char *)this + 0x48) = 0;
-    light.castsFloorLight = 0;
-    light.x = lp.x;
-    light.y = lp.y;
-    light.z = lp.z;
-    light.colG = 0x8C;
-    light.colR = 0x8C;
-    light.colB = 0x12C;
-    light.worldCol[0] = 0x8C;
-    light.worldCol[1] = 0x8C;
-    light.worldCol[2] = 0x12C;
-    light.worldCol[3] = -16;
-    light.worldRadius = 240.0f;
-    light.worldDirZ = D_0048239C;
-    light.worldDirW = 0.0f;
-    light.radius = 240.0f;
-    light.intensity = D_0048239C;
-    light.f10 = -16;
-    light.mode = 0;
-    lightAdd(&light);
     c28 = 0x48;
     flags |= 0x100008;
     if (!findTagInt(D_00476B70, 0))
@@ -402,19 +377,17 @@ JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 
     lightDeactivate(&light);
     objectAddToRunList(this);
     if (f4F)
-        strcpy((char *)f50, D_00476B80);
+        strcpy((char *)f50, "jumphurt");
     else
-        strcpy((char *)f50, D_00476B90);
-    name = (char *)f50;
-    lump = (char *)f90;
+        strcpy((char *)f50, "jumpgate");
     if (findTagString(D_00486048, 0)) {
-        strcpy(name, findTagString(D_00486048, 0));
+        strcpy((char *)f50, findTagString(D_00486048, 0));
     }
-    sprintf(lump, D_00486050, name);
-    sprintf(vif, D_00486058, name);
-    sprintf(tex, D_00486060, name);
-    f15C = (GameObject *)lumpFindResource(lump, vif);
-    f160 = (int)lumpFindResource(lump, tex);
+    sprintf((char *)f90, D_00486050, f50);
+    sprintf(vif, D_00486058, f50);
+    sprintf(tex, D_00486060, f50);
+    f15C = (GameObject *)lumpFindResource((char *)f90, vif);
+    f160 = (int)lumpFindResource((char *)f90, tex);
     if (f4F) {
         lightActivate(&light);
         fD4 = 60.0f;
@@ -427,7 +400,6 @@ JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, 
         gotPlayerStartThisLevel = 3;
     }
 }
-#endif
 
 // The 0x13C member is destroyed with FxCreatureState's destructor but is smaller than that type here, so it is called by hand.
 JumpGate::~JumpGate()
