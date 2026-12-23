@@ -39,9 +39,6 @@ void VIBBox::Union(const VIBBox &a, const VIBBox &b)
     max[2] = b.max[2] < a.max[2] ? a.max[2] : b.max[2];
 }
 
-#ifdef NONMATCHING
-// 64/66, 4 bytes over: the tests are now retail's (`c.lt.s` + `bc1t`); retail keeps one `move v0,zero` in the first branch's
-// delay slot and ends with `bc1fl ...; li v0,1`, we return 0 through a separate tail. `!(a < b) &&` forms give `c.le.s`.
 // The overlap of a and b; 0 when they do not overlap.
 int VIBBox::Intersect(const VIBBox &a, const VIBBox &b)
 {
@@ -51,11 +48,14 @@ int VIBBox::Intersect(const VIBBox &a, const VIBBox &b)
     max[0] = b.max[0] < a.max[0] ? b.max[0] : a.max[0];
     max[1] = b.max[1] < a.max[1] ? b.max[1] : a.max[1];
     max[2] = b.max[2] < a.max[2] ? b.max[2] : a.max[2];
-    if (max[0] < min[0] || max[1] < min[1] || max[2] < min[2])
+    if (max[0] < min[0])
+        return 0;
+    if (max[1] < min[1])
+        return 0;
+    if (max[2] < min[2])
         return 0;
     return 1;
 }
-#endif
 
 int VIBBox::Contains(const VIVect3 &p) const
 {

@@ -509,8 +509,8 @@ void playerCheckRecallHotKey(void)
 extern const char D_00466248[], D_00466230[], D_00466220[], D_00466208[], D_004661F0[], D_004661E0[];
 extern const char D_004661C8[], D_004661B0[], D_00465F20[], D_004661A0[], D_00466190[], D_00466180[];
 extern const char D_00466170[], D_00466160[], D_00466150[], D_00466140[], D_00466130[], D_00465F08[];
+extern int healthPotionsLeft[4];    // in this order: the other way round playerGetPotionsLeft depends on the layout
 extern int manaPotionsLeft[4];
-extern int healthPotionsLeft[4];
 
 // How many potions of the nine kinds of mana (`mana` = 1) or health potions player `p` carries on the third inventory page.
 int playerGetPotionsLeft(int p, int mana)

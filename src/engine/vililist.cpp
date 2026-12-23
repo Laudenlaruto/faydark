@@ -3,23 +3,19 @@
 #pragma implementation "vilist.h"
 #include "vilist.h"
 
-#ifdef NONMATCHING
-// 31/37, same size: Length, Remove and AddHead inlined as in retail; starts at `head->next` (the list head is a sentinel).
 // Left: retail keeps a second copy of `next` (move v1,a2) for the inlined Remove, and a different loop tail.
 // Reverses the order of the nodes.
 void VILList::Reverse()
 {
     if (Length() < 2)
         return;
-    VILNode *n = head->next;
-    VILNode *next;
-    while ((next = n->next) != 0) {
+    for (VILNode *n = head->next; n->next;) {
+        VILNode *next = n->next;
         n->Remove();
         AddHead(n);
         n = next;
     }
 }
-#endif
 
 // Inserts n by priority (mode 0 before the first node with p->pri >= n->pri, mode 1 before the first with n->pri >= p->pri);
 // at the tail when there is no such node.

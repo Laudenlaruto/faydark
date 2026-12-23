@@ -668,3 +668,61 @@ section, one bullet each, subject in bold first.
   code shape (mcHeartBeatRun had 393 for 402.0f and a wrong condition).
 - **Retry "permuter only" ctors by hand:** try every order of the plain member stores; SkillHarmTouch's matched with
   no dummy local.
+
+## Shapes that finish near misses, and the tools that find them (2026-12-23, evening)
+
+Try the tools before spending time on a draft that is a few instructions off. Each prints the body when retail's code comes out;
+read it, then write it cleanly. Give the full signature when a name is overloaded.
+
+- `tools/rewrites.py [-t secs] <file> '<Class::func(args)>'` tries the rewrites listed below, keeps what comes closer, repeats.
+- `tools/order_search.py [-j N] [-t secs] [--shuffle] <file> '<Class::func('` moves statements about (constructors, setters).
+- `tools/chainsearch.py [-j N] [-t secs] <file> '<Class::func(args)>'` rebuilds blocks of constant stores as chained assignments.
+
+They compile through the real compiler flags and compare instructions **and** addresses (globals, tables, callees), not the
+values of float literals: `tools/match.py` has the last word ("code identical, but N word(s) of its data differ" = a literal).
+
+What retail's source turned out to look like, most frequent first:
+
+- **Chained assignments.** Several stores of one constant are `a = b = c = 0;`. The last name is stored first, and the chain
+  gives one register that lives through all of it: `f30 = fFC.x = fFC.y = 0.0f` (Prop::Prop), ten variables in startPacket,
+  `noAdvanceTime = sentStatePacketFrameNm = msgBufferSent = 0` (netInit).
+- **No needless temporaries.** `float mk = k * mass; float yy = sy * sy;` before use costs registers and order; write the
+  expression where it is used and let the compiler share it (bodyInit: 71 -> 128 of 128).
+- **Points by constructor or operator.** `Point3 p(x, y, z)`, `pos + Point3(0.0f, 0.0f, 84.0f)`, `q += p`, with `vec.h`; not
+  field by field, not through a pointer to the local (sign in retail: x stored through a pointer register, y and z through sp).
+  A point passed to a function can be built in the argument.
+- **`if (!x || y <= 0) continue;`** at the end of a loop body, where a draft has `if (x && y > 0) { ... }`: the float compare
+  comes out as c.le.s / bc1tl instead of c.lt.s / bc1fl (cutStop).
+- **Counting into the member**: `f22C = -1; for (bits = fE8; bits; bits >>= 1) f22C++;`. The compiler keeps the member in a
+  register during the loop and stores it after; drafts with a local, an `if` and a do/while don't match (PhProp::PhProp).
+- **`x[n] = new (blockAlloc(sizeof(T))) T(...)`** in one statement, not alloc, test, construct, store (Vehicle::addWheel).
+- **An int local, then a byte store**: `int who = inventory[i].f38; msg[1] = who;` loads the word (lw, sb); `msg[1] =
+  inventory[i].f38` loads the byte (lbu).
+- `if (...) a = f(); else a = 0;` stores in both branches, `?:` once at the end (StaticFire).
+- `strcpy(dst, "literal")` is expanded in line (ldl/ldr/lb): use the literal, not a D_ symbol.
+- A small array declared with its size (`extern short playerStartYaw[4]`, up to 8 bytes) is gp-relative; without it, lui.
+- A `short` local for a value that retail sign-extends once (item::setupHalo).
+- An array index into a member behind a cast pointer: `((Body *)(list[i].b + 8))->def` keeps `list + 8` as the loop's base and
+  0x10 as the displacement; every form that names the whole offset folds into the symbol (updatePS).
+
+**The order of stores.** Before register allocation the scheduler puts the stores that end a register's life ahead of the
+others. Stores of $0, and of constants that are used again later, form a late group that keeps its own order. So the order in
+retail is not the source order, but within each group it is.
+
+**A member whose class has a base** destroys that base with 0 as the second argument (AnimationState4 is an AnimationState), so
+`0` there doesn't mean that the outer class inherits from it. The class's `__tf` function tells: `__rtti_si` is one base,
+`__rtti_class` several (Catapult has one).
+
+**Two globals of one kind: declare them in address order.** playerGetPotionsLeft changed when a class in creature.h gained a
+declaration (CSE's hash follows the memory layout: `tools/fragile.py`). With `healthPotionsLeft` declared before
+`manaPotionsLeft`, as they lie in memory, it comes out right in every layout. Try this first when an edit in a header breaks
+a function that indexes two neighbouring arrays.
+
+**One test for each reason to leave**: `if (a < b) return 0; if (c < d) return 0; return 1;` gives bc1fl with `move v0,zero`
+in the slot; `if (a < b || c < d) return 0;` and `return x && y` don't (VIBRect::Intersect, VIBBox::Intersect).
+
+**Index, don't point.** `a->slots[i].flags` written out each time, not `s = &a->slots[i]; s->flags`
+(animRemoveNonpermanentAnimations: 16 -> 58 of 58).
+
+**Constants go straight into the calls**, not into locals first, even when three calls repeat them; a global that is passed
+three times (`worldScrz`) is the exception, it was copied to a local (worldSetViewMatricies).

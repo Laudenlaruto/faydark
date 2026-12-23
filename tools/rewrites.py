@@ -296,6 +296,15 @@ def branches(b):
         if w:
             k = block(b, j + w.end() - 2); yield "swap if/else", b[:m.start()] + f"{m[1]}if ({neg(m[2])}) {{\n" + b[j + w.end():k - 1] + "} else {\n" + x + "}" + b[k:]
         elif not b[j:].strip() and not m[1][4:]: yield "early return", b[:m.start()] + f"{m[1]}if ({neg(m[2])})\n{m[1]}    return;\n" + x.rstrip(" ").rstrip("\n") + b[j:]
+    for m in re.finditer(r"(?m)^( *)if \(([^\n]+)\)\n( *(?:return[^;\n]*|continue|break);\n)", b):           # one test for each reason to leave
+        q = m[2].split(" || ")
+        if len(q) > 1 and " && " not in m[2] and all(x.count("(") == x.count(")") for x in q): yield "separate ifs", b[:m.start()] + "".join(f"{m[1]}if ({x})\n{m[3]}" for x in q) + b[m.end():]
+    m = re.search(r"(?m)^    return ([^;\n]+ && [^;\n]+);$", b)
+    if m and not b[m.end():].strip():
+        q = m[1].split(" && ")
+        if all(x.count("(") == x.count(")") for x in q): yield "return by ifs", b[:m.start()] + "".join(f"    if ({neg(x)})\n        return 0;\n" for x in q) + "    return 1;"
+    m = re.search(r"(?m)^    return !\(([^;\n()]+)\);$", b)
+    if m and not b[m.end():].strip(): yield "return by if", b[:m.start()] + f"    if ({m[1]})\n        return 0;\n    return 1;"
     def negs(c):
         q = [x for x in re.split(r" && ", c)]
         return " || ".join(neg(x) for x in q) if len(q) > 1 and " || " not in c and all(x.count("(") == x.count(")") for x in q) else neg(c)
@@ -329,11 +338,12 @@ def locals_(b):
         n = re.sub(rf"(?<![\w.>]){p}->", f"{x}.", rest); n = re.sub(rf"(?<![\w.>)])\*{p}\b", x, n); n = b[:m.start()] + re.sub(rf"(?<![\w.>]){p}\b", f"&{x}", n); yield f"{p} is &{x}", n
         for l, z in points(n): yield f"{p} is &{x}, {l}", z
 STRUCT = (points, points2, loops, ternaries, temps, tests, chains, members, whiles, index, branches, news, locals_)
+FAMILIES = (STRUCT, (arith, types), (swaps,), (order,))
 def improve(f, limit, log=print):
     t0 = time.time(); best = f.start; top = f.score(best); first = top; done = []; seen = {best}
     while top < f.top and time.time() - t0 < limit:
         found = None
-        for fam in (STRUCT, (arith, types), (swaps,), (order,)):
+        for fam in FAMILIES:                                 # the best single rewrite
             c = [(l, n) for g in fam for l, n in g(best) if n not in seen]; random.shuffle(c)
             for l, n in c:
                 if time.time() - t0 > limit: break
@@ -341,6 +351,14 @@ def improve(f, limit, log=print):
                 if v > top and (found is None or v > found[0]): found = (v, l, n)
                 if v >= f.top: break
             if found: break
+        while not found and time.time() - t0 < limit:        # none helps: two or three at once
+            n, l = best, []
+            for _ in range(random.choice((2, 2, 3))):
+                fam = random.choice((STRUCT, STRUCT, STRUCT, FAMILIES[1], FAMILIES[3])); c = [x for g in random.sample(fam, min(len(fam), 3)) for x in itertools.islice(g(n), 200)]
+                if c: k, n = random.choice(c); l.append(k)
+            if n in seen: seen.add(len(seen)); continue
+            seen.add(n); v = f.score(n)
+            if v > top: found = (v, " + ".join(l), n)
         if not found: break
         top, l, best = found; done.append(l); log(f"  {time.time() - t0:4.0f} s  {top:.1f}  {l}")
     return first, top, best, done

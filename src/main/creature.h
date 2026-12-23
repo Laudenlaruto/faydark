@@ -439,8 +439,8 @@ public:
     int f3C8;                   // 0x3C8
     char pad3CC[0x410 - 0x3CC];
     item::description attack;   // 0x410
-#ifdef NONMATCHING
     SuperOrc(Point3 pos, short h, char **tags);
+#ifdef NONMATCHING
     void msg_run();
 #endif
     GameObject *clone();

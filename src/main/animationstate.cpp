@@ -331,26 +331,22 @@ void animGlobalSync(AnimationState *a)
 }
 
 
-#ifdef NONMATCHING
-// 16/58 aligned, 4 bytes short. Retail walks the slots with separate pointers (one for the slot, one for its frame
-// field, one for the destination) and re-reads count each round; ours indexes. Pointer versions are further off.
 // Also animRemove below: draft from the asm, 41/107 aligned.
 // Drops the slots that are not marked permanent (0x1000), keeping the others in order.
 void animRemoveNonpermanentAnimations(AnimationState *a)
 {
-    char kept = 0;
+    int kept = 0;
     for (int i = 0; i < a->count; i++) {
-        animComponent *s = &a->slots[i];
-        if (!(s->flags & 0x1000)) {
-            if (s->frame) {
-                s->frame->owner = 0;
-                s->frame = 0;
+        if (!(a->slots[i].flags & 0x1000)) {
+            if (a->slots[i].frame) {
+                a->slots[i].frame->owner = 0;
+                a->slots[i].frame = 0;
             }
         } else {
-            a->slots[kept] = *s;
-            if (s->frame && kept != i) {
-                s->frame = 0;
+            a->slots[kept] = a->slots[i];
+            if (a->slots[i].frame && kept != i) {
                 a->slots[kept].frame->owner = &a->slots[kept];
+                a->slots[i].frame = 0;
             }
             kept++;
         }
@@ -358,6 +354,7 @@ void animRemoveNonpermanentAnimations(AnimationState *a)
     a->count = kept;
 }
 
+#ifdef NONMATCHING
 // animRemove is in animremove.cpp.
 #endif
 

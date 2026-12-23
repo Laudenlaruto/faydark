@@ -998,38 +998,29 @@ int worldClipCubeToClipFrustum(float (*box)[2], int mask)
     return mask;
 }
 
-#ifdef NONMATCHING
 extern float worldScrz;
 
-// 145/149 aligned, same size (0x254): the calls and copies are retail's, and with the near and far plane in locals
-// (`nearZ`, `farZ`, used by all three calls) the constants get retail's registers (1.0 f21, D_0048007C f22, 18.0 f23,
 // 1800.0 f24; before that D_0048007C was f24). What is left is when the constants are loaded: retail loads 1.0 early and
 // 1800.0 only after the first call, ours the other way round (a local for 1.0 or for only one of the planes is worse).
 // Takes the camera (position and orientation) and builds the view matrices of the world, of the characters and of the
 // world's own objects (scaled by 4) from it.
 void worldSetViewMatricies(Point3 *pos, Matrix34 *cam)
 {
-    float a = 0.99999995f;
     worldCameraPos = *pos;
-    float b = 0.46666664f;
     Matrix34 m = *cam;
-    float d = 4095.9375f;
-    matTrans((Matrix34 *)&m, -pos->x, -pos->y, -pos->z);
-    float screenZ = worldScrz;
+    matTrans(&m, -pos->x, -pos->y, -pos->z);
     worldCameraMatrix = m;
-    float nearZ = 18.0f;
-    float farZ = 1800.0f;
+    float screenZ = worldScrz;
     Matrix44 v;
-    matMakeViewMatrix(&v, a, b, screenZ, 1.0f, d, nearZ, farZ);
+    matMakeViewMatrix(&v, 0.99999995f, 0.46666664f, screenZ, 1.0f, 4095.9375f, 18.0f, 1800.0f);
     matMul(&worldViewMatrix, &m, &v);
-    matMakeCharViewMatrix(&v, a, b, screenZ, 1.0f, d, nearZ, farZ);
+    matMakeCharViewMatrix(&v, 0.99999995f, 0.46666664f, screenZ, 1.0f, 4095.9375f, 18.0f, 1800.0f);
     matMul((Matrix44 *)worldCharViewMatrix, &m, &v);
-    matMakeWorldViewMatrix(&v, a, b, screenZ, 1.0f, d, nearZ, farZ);
+    matMakeWorldViewMatrix(&v, 0.99999995f, 0.46666664f, screenZ, 1.0f, 4095.9375f, 18.0f, 1800.0f);
     matScale(&m, 4.0f);
     matMul(&worldWorldViewMatrix, &m, &v);
     worldTransformFrustum(&worldCameraMatrix);
 }
-#endif
 
 
 // Box around the entries of a door, pulled in by 48 units on every side; both corners are zero for a negative door.
