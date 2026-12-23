@@ -242,21 +242,16 @@ void bodyApplyImpulse(_body * b, Point3 p, Point3 n, float e) {
     matUntransform(& b->angVel, & b->rot, pang);
 }
 
-#ifdef NONMATCHING
 // Box inertia: invInertia[i] = 12 / (mass * k * (sum of the other two squared sides)); w starts random.
 void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
 {
-    float zz2 = sz * sz;
-    float yy2 = sy * sy;
-    float xx2 = sx * sx;
-    float mk = k * mass;
     memset(b, 0, 0x98);
     Quat *q = &b->quat;
     b->quat.z = 1.0f;
     b->invMass = 1.0f / mass;
-    b->invInertia[0] = 12.0f / (mk * (yy2 + zz2));
-    b->invInertia[2] = 12.0f / (mk * (xx2 + yy2));
-    b->invInertia[1] = 12.0f / (mk * (xx2 + zz2));
+    b->invInertia[0] = 12.0f / (k * mass * (sy * sy + sz * sz));
+    b->invInertia[1] = 12.0f / (k * mass * (sx * sx + sz * sz));
+    b->invInertia[2] = 12.0f / (k * mass * (sx * sx + sy * sy));
     eRandState = eRandState * 1664525 + 1013904223;
     b->quat.w = (int)(eRandState >> 16) * (1.0f / 65536.0f);
     quatNormalize(q);
@@ -264,6 +259,7 @@ void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
     b->angMom.y = 0;
     b->angMom.z = 0;
     quatNormalize(q);
+    Matrix33 *o = &b->orient;
     float x = q->x;
     float y = q->y;
     float z = q->z;
@@ -281,7 +277,6 @@ void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
     float yy = y * ys;
     float yz = y * zs;
     float zz = z * zs;
-    Matrix33 *o = &b->orient;
     o->m[0] = 1.0f - (yy + zz);
     o->m[3] = xy + wz;
     o->m[6] = xz - wy;
@@ -293,7 +288,6 @@ void bodyInit(_body *b, float mass, float k, float sx, float sy, float sz)
     o->m[8] = 1.0f - (xx + yy);
     matUntransform(&b->angVel, &b->rot, &b->angMom);
 }
-#endif
 
 #ifdef NONMATCHING
 // 99/200 aligned, 0x304 vs 0x328 bytes: prologue, quatMul call and the angMom update match. Retail integrates

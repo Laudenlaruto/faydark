@@ -16,12 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import eecc, match                                                                              # noqa: E402
+from rewrites import our_code, retail_code                                                      # noqa: E402
 from stmt_moves import moves                                                                    # noqa: E402
-def norm(l):
-    l = re.sub(r"\s+", " ", l.strip())
-    l = re.sub(r"-?\w+\(gp\)", "(gp)", l); l = re.sub(r"^(jal|j|b\w*)( .*?)?(?:0x)?[0-9a-f]+ <.*>$", r"\1\2", l)
-    l = re.sub(r"^lui (?!at)(\w+),.*", r"lui \1", l)
-    return re.sub(r"^addiu (\w+),\1,.*", r"addiu \1,\1", l)
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("-j", type=int, default=12); ap.add_argument("-t", type=float, default=50)
     ap.add_argument("--write", action="store_true")
@@ -31,10 +27,10 @@ def main():
     guard = text.rfind("#ifdef NONMATCHING", 0, d.start()) > text.rfind("#endif", 0, d.start()); start = text[d.end():e].split("\n")
     tmp = Path(tempfile.mkdtemp(prefix="order", dir=ROOT / "build")); flags = shlex.split(eecc.DEFAULT_CFLAGS)
     m1, m2 = "int order_search_begin;", "int order_search_end;"
-    p = src.with_name(f"zz_{os.urandom(4).hex()}{src.suffix}")
+    p = tmp / src.name
     try:
         p.write_text(text[:d.end()] + m1 + "\n" + m2 + "\n}\n" + ("#endif\n" if guard else ""), errors="surrogateescape")
-        r = subprocess.run([eecc.GCC, "-E", *flags, *(["-DNONMATCHING"] if guard else []), str(p)], capture_output=True, text=True, errors="surrogateescape")
+        r = subprocess.run([eecc.GCC, "-E", *flags, "-I", str(src.parent), *(["-DNONMATCHING"] if guard else []), str(p)], capture_output=True, text=True, errors="surrogateescape")
     finally: p.unlink(missing_ok=True)
     if m1 not in r.stdout: sys.exit(r.stderr[-800:])
     head, tail = r.stdout.split(m1)[0], r.stdout.split(m2)[1]
@@ -50,14 +46,13 @@ def main():
     from gcc2_demangle import demangle
     names = re.findall(r"(?m)^\s*\.ent\s+(\S+)", s); mine = [n for n in names if demangle(n).pretty.startswith(a.name)]
     if len(mine) != 1: sys.exit(f"function not found once: {mine} in {names[-6:]}")
-    fn = mine[0]; addr, size, _ = match.elf_syms(match.ORIG)[fn]; want = [norm(l) for l in match.disasm(match.ORIG, addr, size)]
+    fn = mine[0]; addr, size, _ = match.elf_syms(match.ORIG)[fn]; want = retail_code(match.disasm(match.ORIG, addr, size))
     def code(s, k):
         x = s.index(f".ent\t{fn}"); y = s.index(f".end\t{fn}", x); q = tmp / f"f{k}"
         Path(f"{q}.s").write_text("\t.text\n\t.set noat\n\t.set at\n\t.globl\t" + fn + "\n\t" + s[x:y] + f".end\t{fn}\n" + "\n".join(re.findall(r"(?m)^\s*\.extern\b.*$", s)) + "\n", errors="surrogateescape")   # the sizes: what is gp-relative
         r = subprocess.run([eecc.AS, "-EL", "-G8", "-o", f"{q}.o", f"{q}.s"], capture_output=True, text=True)
         if r.returncode: return None
-        r = subprocess.run([f"{match.BIN}objdump", "-d", "-m", "mips:5900", "--no-show-raw-insn", f"{q}.o"], capture_output=True, text=True)
-        return [norm(l.split(":\t", 1)[1].replace("\t", " ")) for l in r.stdout.splitlines() if ":\t" in l]
+        return our_code(f"{q}.o")
     def score(got):
         if got is None: return -1
         al = sum(b.size for b in SequenceMatcher(None, want, got, autojunk=False).get_matching_blocks()); same = sum(x == y for x, y in zip(want, got))

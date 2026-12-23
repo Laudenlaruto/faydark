@@ -590,8 +590,6 @@ void MGWorldmap::place(MegatileInst *m, int x, int y, MGInst *inst)
 }
 #endif
 
-#ifdef NONMATCHING
-// 31/87 aligned (0x164 vs 0x168): retail keeps this in t6, 28900 in s0 and CSEs a separate address per field store.
 // Takes the first free instance slot (the generator bails out through longjmp when all 32 are used), fills it in and places it.
 MGInst *MGGlobals::createNewInstance(MegatileInst *m, int x, int y, int a, int b, float weight, int c, int selected,
                                      MGInst *owner)
@@ -603,6 +601,7 @@ MGInst *MGGlobals::createNewInstance(MegatileInst *m, int x, int y, int a, int b
         longjmp(jmp, 0);
     used[i] = 1;
     inst[i].x = x;
+    inst[i].mega = m;
     inst[i].weight = weight;
     inst[i].y = y;
     inst[i].a = a;
@@ -610,12 +609,10 @@ MGInst *MGGlobals::createNewInstance(MegatileInst *m, int x, int y, int a, int b
     inst[i].c = c;
     inst[i].owner = owner;
     inst[i].selected = selected;
-    inst[i].mega = m;
     MGInst *in = &inst[i];
     place(m, x, y, in);
     return in;
 }
-#endif
 
 #ifdef NONMATCHING
 extern "C" double sqrt(double);

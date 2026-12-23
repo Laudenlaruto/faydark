@@ -408,11 +408,11 @@ public:
     void msg_draw();
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);
+    void deathEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
+                     float push);
 #ifdef NONMATCHING
     Innoruuk(Point3 pos, short h, char **tags);
     void setState(int newState);
-    void deathEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
-                     float push);
 #endif
 };
 struct Matrix34;

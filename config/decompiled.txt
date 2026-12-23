@@ -6163,3 +6163,10 @@ setupHalo__4itemPQ24item11descriptionf           src/main/item.cpp
 checkVehicleCollision__7Vehicle                  src/main/vehiclecheckvehiclecollision.cpp
 initPosition__Fii                                src/main/playerselectionstart.cpp
 msg_draw__10WeaponRack                           src/main/container.cpp
+worldFindClosestDoor__FP12_worldHeaderG6Point3   src/main/worldinitworld.cpp
+deathEffect__8InnoruukP10GameObjectP12_modelHeaderP14AnimationStateG6Point3sff src/main/innoruuk.cpp
+inventoryUnpack__Fiib                            src/main/inventoryload.cpp
+msg_draw__13MissileWeapon                        src/main/prop.cpp
+__17VehicleBodySphereP7Vehicleff                 src/main/container.cpp
+bodyInit__FP5_bodyfffff                          src/main/body.cpp
+createNewInstance__9MGGlobalsP12MegatileInstiiiifiiP6MGInst src/main/megatileinst.cpp

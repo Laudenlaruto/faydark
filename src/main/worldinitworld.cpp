@@ -1235,11 +1235,6 @@ int worldClipCubeToFrustum(float (*box)[2], int mask)
     return mask;
 }
 
-#ifdef NONMATCHING
-// 82/108 aligned (77 identical), same size (0x1b0): the logic is retail's, with the local position reached through a pointer
-// for its x (`pa->x = ...; at.y = ...`, as retail does through $t5) and `if (best < dist) continue;`. What is left is the
-// float constants' registers (retail: best $f9, the angle scale $f8, 0.25 $f7; ours $f8, $f6, $f7) and the schedule that
-// follows from it; a local for the angle scale is worse (72), a 2-minute permuter run reached score 955.
 
 // The door nearest to the point (within 80 units) that has not been taken yet, which it takes; -1 when none. A door's
 // position is turned by its angle (the other way round when its first entry is mirrored, bit 6) before measuring.
@@ -1250,12 +1245,12 @@ int worldFindClosestDoor(_worldHeader *w, Point3 pos)
     for (int i = 0; i < w->numDoors; i++) {
         WorldDoor *d = &w->doors[i];
         Point3 at;
+        float c = d->cosine * 0.00003051851f;
+        float s = d->sine * 0.00003051851f;
         Point3 *pa = &at;
         pa->x = d->x * 0.25f;
         at.y = d->y * 0.25f;
         at.z = d->z * 0.25f;
-        float c = d->cosine * 0.00003051851f;
-        float s = d->sine * 0.00003051851f;
         Point3 r;
         if (w->entries[d->first].flags & 0x40) {
             r.x = at.x * c + at.y * s;
@@ -1276,13 +1271,11 @@ int worldFindClosestDoor(_worldHeader *w, Point3 pos)
     }
     if (found < 0)
         return -1;
-    WorldDoor *d = &w->doors[found];
-    if (d->flags & 1)
+    if (w->doors[found].flags & 1)
         return -1;
-    d->flags |= 1;
+    w->doors[found].flags |= 1;
     return found;
 }
-#endif
 
 extern "C" float floorf(float);
 

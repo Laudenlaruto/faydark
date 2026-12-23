@@ -19,24 +19,44 @@ from stmt_moves import moves                                                    
 VEC = "".join(l for l in (ROOT / "src/main/vec.h").read_text().splitlines(True) if l.startswith("inline"))
 def norm(l):
     l = re.sub(r"\s+", " ", l.strip()); l = re.sub(r"-?\w+\(gp\)", "(gp)", l)
-    l = re.sub(r"^(jal|j|b\w*)( .*?)?(?:0x)?[0-9a-f]+ <.*>$", r"\1\2", l); l = re.sub(r"^lui (?!at)(\w+),.*", r"lui \1", l)
-    return re.sub(r"^addiu (\w+),\1,.*", r"addiu \1,\1", l)
+    return re.sub(r"^(jal|j|b\w*)( .*?)?(?:0x)?[0-9a-f]+ <.*>$", r"\1\2", l)
+def mask(l): return re.sub(r"-?(?:0x)?[0-9a-f]+(\(\w+\))?$", r"%\1", l)
+def retail_code(lines):
+    """retail's instructions with the parts of addresses left out: a `lui` of an address, and what is added to it"""
+    L = [norm(l) for l in lines]; hi = {}; out = list(L)
+    for i, l in enumerate(L):
+        m = re.match(r"(\w+) (?:(\$?\w+),)?(?:(\w+),)?(-?\w+)?(?:\((\w+)\))?$", l); op = l.split(" ")[0]
+        if op == "lui":
+            r, v = l[4:].split(","); hi.pop(r, None)
+            if 0x10 <= int(v, 0) <= 0x200: hi[r] = i
+            continue
+        base = m and (m[5] or (m[3] if op == "addiu" else None))
+        if base in hi and op != "ori": out[i] = mask(l); out[hi[base]] = mask(L[hi[base]])
+        if op == "addu" and l.startswith("addu at,at,") and "at" in hi: continue
+        d = re.match(r"(?!s[bhwdq]|swc1|b|j|mult|div)\w[\w.]* (\w+),", l)
+        if d: hi.pop(d[1], None)
+    return out
+def our_code(obj):
+    """an unlinked object's instructions, the same way: whatever has a relocation loses its immediate"""
+    r = subprocess.run([f"{match.BIN}objdump", "-dr", "-m", "mips:5900", "--no-show-raw-insn", str(obj)], capture_output=True, text=True); out = []
+    for l in r.stdout.splitlines():
+        if re.search(r"R_MIPS_(HI16|LO16)\b", l): out[-1] = mask(out[-1])
+        elif ":\t" in l and "R_MIPS" not in l: out.append(norm(l.split(":\t", 1)[1].replace("\t", " ")))
+    return out
 class Fn:
     """one function of a file, compiled by itself and scored against retail"""
     def __init__(self, file, name):
         self.src = Path(file); self.text = text = self.src.read_text(errors="surrogateescape"); short = name.split("(")[0]
         self.tmp = Path(tempfile.mkdtemp(prefix="order", dir=ROOT / "build")); self.flags = shlex.split(eecc.DEFAULT_CFLAGS); self.n = 0; self.err = ""
-        for d in re.finditer(rf"(?m)^(?:[\w:*& ]+[ *&])?{re.escape(short)}\([^;{{]*?\)[^;{{]*\n\{{\n", text):
+        for self.k, d in enumerate(re.finditer(rf"(?m)^(?:[\w:*& ]+[ *&])?{re.escape(short)}\([^;{{]*?\)[^;{{]*\n\{{\n", text)):
             if self.setup(d, name): return
         self.close(); raise ValueError(self.err or "definition not found")
     def close(self): shutil.rmtree(self.tmp, ignore_errors=True)
     def setup(self, d, name):
         text = self.text; self.a, self.e = d.end(), text.index("\n}\n", d.end() - 1); guard = text.rfind("#ifdef NONMATCHING", 0, d.start()) > text.rfind("#endif", 0, d.start())
-        self.start = text[self.a:self.e]; p = self.src.with_name(f"zz_{os.urandom(4).hex()}{self.src.suffix}"); m = "int rewrites_body;"
-        try:
-            p.write_text(text[:d.end()] + m + "\n}\n" + ("#endif\n" if guard else ""), errors="surrogateescape")
-            r = subprocess.run([eecc.GCC, "-E", *self.flags, *(["-DNONMATCHING"] if guard else []), str(p)], capture_output=True, text=True, errors="surrogateescape").stdout
-        finally: p.unlink(missing_ok=True)
+        self.start = text[self.a:self.e]; p = self.tmp / self.src.name; m = "int rewrites_body;"
+        p.write_text(text[:d.end()] + m + "\n}\n" + ("#endif\n" if guard else ""), errors="surrogateescape")
+        r = subprocess.run([eecc.GCC, "-E", *self.flags, "-I", str(self.src.parent), *(["-DNONMATCHING"] if guard else []), str(p)], capture_output=True, text=True, errors="surrogateescape").stdout
         if m not in r: self.err = "does not preprocess"; return False
         self.head, self.tail = r.split(m)
         i = self.head.rindex("{"); k = self.head.rfind("\n\n", 0, i); k = max(k, self.head.rfind("\n}", 0, i) + 2, self.head.rfind(";\n", 0, self.head.rfind(name.split("(")[0], 0, i)) + 1)
@@ -47,7 +67,7 @@ class Fn:
         if not mine: self.err = "another overload"; return False
         self.fn = mine[-1]; o = match.elf_syms(match.ORIG).get(self.fn)
         if not o: self.err = "not in retail"; return False
-        self.want = [norm(l) for l in match.disasm(match.ORIG, o[0], o[1])]; self.top = 1.5 * len(self.want)
+        self.want = retail_code(match.disasm(match.ORIG, o[0], o[1])); self.top = 1.5 * len(self.want)
         if "operator+(const Point3" not in self.head and re.search(r"\bPoint3\b", self.head):      # vec.h, for the rewrites that need it
             h = self.head; self.head = h[:k] + "\n" + VEC + h[k:]
             if self.asm(self.start) is None or self.score(self.start) != self.rate(self.code(s)): self.head = h
@@ -63,8 +83,7 @@ class Fn:
         fn = self.fn; x = s.index(f".ent\t{fn}\n"); y = s.index(f".end\t{fn}\n", x); q = self.tmp / "f"
         Path(f"{q}.s").write_text("\t.text\n\t.set noat\n\t.set at\n\t.globl\t" + fn + "\n\t" + s[x:y] + f".end\t{fn}\n" + "\n".join(re.findall(r"(?m)^\s*\.extern\b.*$", s)) + "\n", errors="surrogateescape")
         if subprocess.run([eecc.AS, "-EL", "-G8", "-o", f"{q}.o", f"{q}.s"], capture_output=True).returncode: return None
-        r = subprocess.run([f"{match.BIN}objdump", "-d", "-m", "mips:5900", "--no-show-raw-insn", f"{q}.o"], capture_output=True, text=True)
-        return [norm(l.split(":\t", 1)[1].replace("\t", " ")) for l in r.stdout.splitlines() if ":\t" in l]
+        return our_code(f"{q}.o")
     def rate(self, got):
         if got is None: return -1
         w = self.want; return sum(b.size for b in SequenceMatcher(None, w, got, autojunk=False).get_matching_blocks()) + 0.5 * sum(x == y for x, y in zip(w, got)) - abs(len(w) - len(got))
@@ -162,6 +181,7 @@ def temps(b):
         if re.search(rf"(?<![\w.>])(?:{v} [-+*/|&]?= |{v}\+\+|{v}--|\+\+{v}|--{v}|&{v}\b)", rest): continue
         if k > 1 and "(" in re.sub(r"\([\w ]+\*?\)", "", x): continue
         e = x if re.fullmatch(OP, x) else f"({x})"
+        if x.startswith("&") and re.fullmatch(r"&[\w.\->\[\] +]+", x): rest = re.sub(rf"(?<![\w.>]){v}->", lambda _: x[1:] + ".", rest)      # d = &w->doors[i]: d->flags
         yield f"{v} in place", b[:m.start()] + re.sub(rf"(?<![\w.>]){v}\b", lambda _: e, rest)
 def arith(b):
     for m in re.finditer(r"(?m)^( *)([\w.\->\[\]]+) = \2 ([-+*|&]) ([^;\n]+);", b): yield f"{m[2]} {m[3]}=", b[:m.start()] + f"{m[1]}{m[2]} {m[3]}= {m[4]};" + b[m.end():]
@@ -200,7 +220,7 @@ def improve(f, limit, log=print):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("-t", type=float, default=40); ap.add_argument("file"); ap.add_argument("name"); a = ap.parse_args(); f = Fn(a.file, a.name)
     try:
-        first, top, best, done = improve(f, a.t); print(f"{a.name} {first:.1f} -> {top:.1f} of {f.top:.1f}, {f.n} tries{': ALL INSTRUCTIONS' if top >= f.top else ''}{' (with vec.h)' if f.vec else ''}"); print(best)
+        first, top, best, done = improve(f, a.t); print(f"{a.name} {first:.1f} -> {top:.1f} of {f.top:.1f}, {f.n} tries{': ALL INSTRUCTIONS' if top >= f.top else ''}{' (with vec.h)' if f.vec else ''} def {f.k}"); print(best)
         return top < f.top
     finally: f.close()
 if __name__ == "__main__": sys.exit(main())

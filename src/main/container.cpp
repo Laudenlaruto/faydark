@@ -930,17 +930,13 @@ TestLocation::TestLocation(Point3 pos, short heading, char **tags) : GameObject(
 
 extern Point3 shite;
 
-#ifdef NONMATCHING
-// 26/31 aligned, same size 0x7c: only the two float registers are swapped (retail keeps the first float argument in $f21
-// and the second in $f20, here the other way round); the store order does not change that.
 VehicleBodySphere::VehicleBodySphere(Vehicle *vehicle, float f, float r) : GameObject(shite, 0, 0)
 {
-    radius = r;
     flags |= 0x4002;
     f4C = vehicle;
     f50 = f;
+    radius = r;
 }
-#endif
 
 extern GameObject::resourceMap leverResourceMap[];
 

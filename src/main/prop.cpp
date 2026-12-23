@@ -966,12 +966,6 @@ struct SparkColor {
 extern AmbientOffset D_00483B78[];      // the ambient offset of a missile
 extern SparkColor D_00462180[];         // the color of its sparkles
 
-#ifdef NONMATCHING
-// 304/307 aligned, same size: three instructions differ in the set-up of the sparkle loop: retail takes the address of
-// `at` into s3 before zeroing the counter in s1 and stores the first coordinate of the preliminary `at` through s3
-// (we store it relative to sp, with s1 first). Declaration order of i and at, `for (; ...)`, ++i and permuter runs did
-// not change it (D_0047FD28/2C/30 must be non-const floats: retail reloads them in the loop; the colour and ambient
-// blocks are structs, copied with ldl/ldr).
 // A missile: its matrix (spun by fFA..fFE when set), the ambient light, then either the model of the object it
 // follows (its shadow position used as the origin) or the weapon effect; the model is drawn and, for kinds 2, 5 and 6
 // with nothing followed, ten sparkles trail behind it.
@@ -1032,10 +1026,7 @@ void MissileWeapon::msg_draw()
             if (kind == 0 || kind == 3)
                 color.a = 0;
             int i;
-            Point3 at;
-            at.x = pos.x + f1AC.x * 0.08f;
-            at.y = pos.y + f1AC.y * 0.08f;
-            at.z = pos.z + f1AC.z * 0.08f;
+            Point3 at(pos.x + f1AC.x * 0.08f, pos.y + f1AC.y * 0.08f, pos.z + f1AC.z * 0.08f);
             for (i = 0; i < 10; i++) {
                 float t = 0.08f - i * 0.01f;
                 at.x = pos.x + f1AC.x * t;
@@ -1050,7 +1041,6 @@ void MissileWeapon::msg_draw()
         }
     }
 }
-#endif
 
 #include "monsters.h"
 

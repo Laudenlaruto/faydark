@@ -117,16 +117,7 @@ HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill
     objectAddToRunList(this);
 }
 
-#ifdef NONMATCHING
-// match.py: aligned 161/206 (size equal, 0x338). Left: register assignment (retail keeps model in s5, the index in s4 and
-// hoists &q, &v and &d but not &p) and the x-first schedule of the position adds.
 extern ParticleDef disintoInnoruukParticle;
-static inline void pointAddTo(Point3 *a, const Point3 *b)
-{
-    a->x += b->x;
-    a->y += b->y;
-    a->z += b->z;
-}
 // He falls apart: sprays particles from the points of his model (as many as the cube of the point's scale allows), pushed by `push` along the heading.
 void Innoruuk::deathEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
                            float push)
@@ -143,40 +134,26 @@ void Innoruuk::deathEffect(GameObject *o, _modelHeader *model, AnimationState *a
             acc += s * s * s;
             while (acc > 0.0f) {
                 acc -= 7499999609000.0f;
-                float r = s * 9.999999747e-06f * 15.34999943f;
-                Point3 q;
-                float ra = (float)(int)eRand();
-                float rb = (float)(int)eRand();
-                float rc = (float)(int)eRand();
-                q.x = (ra * 1.52587890625e-05f - 0.5f) * r;
-                q.y = (rb * 1.52587890625e-05f - 0.5f) * r;
-                q.z = (rc * 1.52587890625e-05f - 0.5f) * r;
-                pointAddTo(&q, &p);
-                Point3 v;
-                float rd = (float)(int)eRand();
-                float re = (float)(int)eRand();
-                float rf = (float)(int)eRand();
-                v.x = rd * 1.52587890625e-05f * 4.139999866f;
-                v.y = re * 1.52587890625e-05f * 4.139999866f;
-                v.z = rf * 1.52587890625e-05f * 4.139999866f;
+                float r = s * 0.00001f * 15.34999943f;
+                Point3 q(((float)(int)eRand() * 1.52587890625e-05f - 0.5f) * r,
+                         ((float)(int)eRand() * 1.52587890625e-05f - 0.5f) * r,
+                         ((float)(int)eRand() * 1.52587890625e-05f - 0.5f) * r);
+                q += p;
+                Point3 v((float)(int)eRand() * 1.52587890625e-05f * 4.14f,
+                         (float)(int)eRand() * 1.52587890625e-05f * 4.14f,
+                         (float)(int)eRand() * 1.52587890625e-05f * 4.14f);
                 if (push != 0.0f) {
-                    Point3 d;
-                    d.x = icos(heading) * push;
-                    d.z = 0.0f;
-                    d.y = isin(heading) * push;
-                    pointAddTo(&q, &d);
+                    Point3 d(icos(heading) * push, isin(heading) * push, 0.0f);
+                    q += d;
                 }
                 P_AddParticle(&disintoInnoruukParticle, &q, &v, (float)(int)eRand() * 1.52587890625e-05f * 0.3999999762f);
             }
         }
     }
 }
-#endif
 
 HateBeam::~HateBeam() {}
 
-// match.py: aligned 92/113 (size 0x1c0 vs 0x1c4). Left: the order of the Light field stores, where the 156.0f literal is
-// loaded, and the store schedule after lightAdd.
 extern char D_00485278[];   // "fx.lmp"
 extern char D_0046EF48[];   // "spel_ew_shock.anm"
 // A shock of hate: a purple-red glow that is linked to the object it came from, with four jumps to make.
