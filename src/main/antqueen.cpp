@@ -246,22 +246,20 @@ void Ant::setState(int newState)
 extern GameObject::resourceMap antQueenResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 166/168, same size: the stores of f58[0] (0.4) and turnSpeed (1.2) come out in each other's place; moving either
-// statement does not fix it, and the permuter stopped here.
+// The turnSpeed statement has to precede f58[0]: it fixes the order of the two float literals.
 AntQueen::AntQueen(Point3 pos, short h, char **tags)
     : Creature(pos, h, antQueenResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
     c28 = 0x37;
     moveSpeed = 140.0f;
-    f58[0] = 0.4f;
+    turnSpeed = 1.2f;
     radius = 45.0f;
     createdFrame = frameNm;
     flags64 |= 0x8020001000LL;
     damageTaken = 0.0f;
     f3CC = 180;
     fAC = 0x13;
-    turnSpeed = 1.2f;
+    f58[0] = 0.4f;
     active = 0;
     state = 0;
     f3D0 = stunStart + eRand() % 180 + 180;
@@ -278,7 +276,6 @@ AntQueen::AntQueen(Point3 pos, short h, char **tags)
     setAnimEventFlags(0x13, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif
 
 float icos(int a);
 float isin(int a);

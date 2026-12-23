@@ -867,7 +867,7 @@ segments:
       - [0x105328, asm, main/GLOBAL_I_wraithResourceMap]  # 2 funcs
       - [0x105368, asm, main/Ant]  # 2 funcs
       - [0x106628, cpp, decomp/antqueen_542]  # decompiled, see config/decompiled.txt
-      - [0x106C08, asm, main/AntQueen]  # 3 funcs
+      - [0x106EA8, asm, main/AntQueen]  # 2 funcs
       - [0x1080B0, cpp, decomp/antqueen_543]  # decompiled, see config/decompiled.txt
       - [0x108738, asm, main/static_initialization_and_destruction_0_14]  # 1 funcs
       - [0x108820, cpp, decomp/antqueen_544]  # decompiled, see config/decompiled.txt
