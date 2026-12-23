@@ -184,7 +184,7 @@ partial  main/DIntr                                  2     112
 partial  main/supplement_crt0                       10     656
 partial  main/setup                                  6     384
 partial  main/setup_2                                5     320
-wip   main/SetT2                                 36    4968
+partial  main/SetT2                                 36    4968
 partial main/lgKbdOpen                            24    5184
 partial  main/get_time                               3     192
 partial  main/lgCodecInit                           8    1824
@@ -223,4 +223,4 @@ done  main/user_strerror                          1       8
 partial main/svfscanf                               2    3472
 done  main/fiprintf                              1      88
 done  main/submore                               2     624
-todo  main/GameObject_3                         669   57464
+wip   main/GameObject_3                         669   57464
