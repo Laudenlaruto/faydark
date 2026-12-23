@@ -7,28 +7,27 @@ extern const float D_00482F8C;
 extern const float D_00482F90;
 extern const float D_00482F94;
 
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillShockOfFrost::initRamps()
 {
-    float a = D_00482F8C;
-    float b = D_00482F90;
-    float c = D_00482F94;
-    f18 = 0x1E;
-    f54 = 2.0f;
-    f24 = a;
-    f28 = 0.25f;
-    f12 = 5;
-    f1C = 0x1B;
-    f2C = 4.0f;
-    f42 = 3;
-    f4C = b;
-    f44 = 1;
-    f50 = c;
-    f3C = 0xA;
-    f46 = 0xE;
-    f0E = 1;
-    f10 = 5;
-    f1A = 3;
-    f38 = 1;
-    f3A = 0xA;
+    rampLevel[0] = 1;
+    rampBase[0] = 0x1E;
+    rampRate[0] = 5.999979f;
+    rampLevel[1] = 5;
+    rampBase[1] = 3;
+    rampRate[1] = 0.25f;
+    rampLevel[2] = 5;
+    rampBase[2] = 0x1B;
+    rampRate[2] = 4.0f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 3;
+    rampRate2[0] = 3.000011f;
+    rampLevel2[1] = 0xA;
+    rampBase2[1] = 1;
+    rampRate2[1] = 0.1f;
+    rampLevel2[2] = 0xA;
+    rampBase2[2] = 0xE;
+    rampRate2[2] = 2.0f;
 }
-#endif

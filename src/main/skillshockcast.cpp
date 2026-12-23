@@ -30,28 +30,24 @@ extern const float D_00482608;
 extern const float D_0048260C;
 extern const float D_00482610;
 
-// Shock's per-rank tables.
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillShock::initRamps()
 {
-    float a = D_00482600;
-    float b = D_00482604;
-    float c = D_00482608;
-    float d = D_0048260C;
-    float e = D_00482610;
-    f18 = 0x39;
-    f50 = e;
-    f24 = a;
-    f10 = 5;
-    f28 = b;
-    f20 = 0x20;
-    f34 = c;
-    f42 = 2;
-    f4C = d;
-    f3A = 10;
-    f44 = 1;
-    f1A = 1;
-    f16 = 1;
-    f38 = 1;
-    f0E = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 0x39;
+    rampRate[0] = 6.999896f;
+    rampLevel[1] = 5;
+    rampBase[1] = 1;
+    rampRate[1] = 0.332996f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0x20;
+    rampRate[4] = 5.999881f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.000002f;
+    rampLevel2[1] = 10;
+    rampBase2[1] = 1;
+    rampRate2[1] = 0.1f;
 }
-#endif

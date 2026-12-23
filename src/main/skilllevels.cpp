@@ -667,29 +667,24 @@ SkillGroundPound::SkillGroundPound() : Skill(30)
 
 
 
-// 20/22 aligned, same size: same quirk as SkillShock::initRamps (skillshockcast.cpp): ours hoists the last `= 1` store
-// (f3A) to the front, retail keeps source order.
-// Disease bolt's per-rank tables.
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillDiseaseBolt::initRamps()
 {
-    float d = 4.0f;
-    float a = 0.333f;
-    float b = 2.000004f;
-    float c = 0.1f;
-    f18 = 0x17;
-    f50 = c;
-    f24 = d;
-    f10 = 5;
-    f28 = a;
-    f42 = 2;
-    f4C = b;
-    f44 = 1;
-    f0E = 1;
-    f1A = 1;
-    f38 = 1;
-    f3A = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 0x17;
+    rampRate[0] = 4.0f;
+    rampLevel[1] = 5;
+    rampBase[1] = 1;
+    rampRate[1] = 0.333f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.000004f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 1;
+    rampRate2[1] = 0.1f;
 }
-#endif
 
 // Sets the per-rank ramps, ramp by ramp.
 void SkillConvertUndead::initRamps()

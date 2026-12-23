@@ -17,6 +17,9 @@ Newest first. One entry per working session / scheduled run.
 - A draft sweep (tools/match.py on every file with NONMATCHING) found only the two known cases: gsIntHandler (needs asm)
   and inventoryFrameDraw (waits for inventoryDraw).
 - Near: VampireLord::setState is 507/508 (a `beq` where retail has `beql`).
+## 2026-12-23 (interactive): every Skill initRamps matched
+- Matched: the last 19 initRamps (59 of 59 now). The skills have two sets of ramps, filled one set after the other
+  (docs/matching-notes.md, "Skill ramp tables").
 
 ## 2026-12-23 (scheduled run, 17:34 UTC): GameObject_3 destructors and type_info functions
 - Progress 31.628% of code bytes, 5356 functions (from 31.364%, 5262).

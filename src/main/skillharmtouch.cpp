@@ -15,22 +15,24 @@ SkillHarmTouch::SkillHarmTouch()
     f04 = 0;
 }
 
-// 5/25: constant-1 stores and the 5/4 immediates are scheduled differently; permuter needs dummy locals.
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillHarmTouch::initRamps()
 {
-    f18 = 420;
-    f24 = 11.999881f;
-    f28 = 0.333f;
-    f20 = 210;
-    f34 = 7.999801f;
-    f42 = 5;
-    f4C = 5.000006f;
-    f3A = 1;
-    f44 = 4;
-    f50 = 0.0f;
-    f10 = (f0E = 1);
-    f1A = 5;
-    f16 = 1;
-    f38 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 420;
+    rampRate[0] = 11.999881f;
+    rampLevel[1] = 1;
+    rampBase[1] = 5;
+    rampRate[1] = 0.333f;
+    rampLevel[4] = 1;
+    rampBase[4] = 210;
+    rampRate[4] = 7.999801f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 5;
+    rampRate2[0] = 5.000006f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 4;
+    rampRate2[1] = 0.0f;
 }
-#endif

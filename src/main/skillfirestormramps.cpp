@@ -6,25 +6,27 @@
 extern const float D_00482920;
 extern const float D_00482924;
 
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillFireStorm::initRamps()
 {
-    f54 = D_00482924;
-    f18 = 78;
-    f24 = 5.0f;
-    f2C = D_00482920;
-    f4C = 2.0f;
-    f3C = 1;
-    f46 = 2;
-    f0E = 1;
-    f10 = 1;
-    f1A = 2;
-    f28 = D_00482920;
-    f12 = 1;
-    f1C = 2;
-    f38 = 1;
-    f42 = 2;
-    f3A = 1;
-    f44 = 2;
-    f50 = D_00482924;
+    rampLevel[0] = 1;
+    rampBase[0] = 78;
+    rampRate[0] = 5.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 2;
+    rampRate[1] = 0.333f;
+    rampLevel[2] = 1;
+    rampBase[2] = 2;
+    rampRate[2] = 0.333f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 2;
+    rampRate2[1] = 0.1f;
+    rampLevel2[2] = 1;
+    rampBase2[2] = 2;
+    rampRate2[2] = 0.1f;
 }
-#endif

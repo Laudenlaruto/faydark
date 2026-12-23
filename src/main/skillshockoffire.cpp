@@ -32,36 +32,34 @@ int SkillShockOfFire::cast(int rank, Creature *c, Point3 at, short heading)
 }
 
 
-#ifdef NONMATCHING
-// Store order follows retail; the constant-load and store scheduling is not reproduced (same as SkillFrostStorm::initRamps).
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillShockOfFire::initRamps()
 {
-    f58 = 1.0f;
-    f18 = 162;
-    f24 = 7.999818f;
-    f1A = 45;
-    f28 = 2.00196f;
-    f2C = 1.299978f;
-    f30 = 5.884973f;
-    f20 = 81;
-    f34 = 5.002824f;
-    f42 = 3;
-    f4C = 2.999987f;
-    f44 = 5;
-    f3C = 10;
-    f46 = 2;
-    f54 = 0.1f;
-    f3E = 1;
-    f48 = 243;
-    f0E = 1;
-    f10 = 5;
-    f12 = 5;
-    f1C = 2;
-    f14 = 1;
-    f1E = 243;
-    f16 = 1;
-    f38 = 1;
-    f3A = 5;
-    f50 = 1.0f;
+    rampLevel[0] = 1;
+    rampBase[0] = 162;
+    rampRate[0] = 7.999818f;
+    rampLevel[1] = 5;
+    rampBase[1] = 45;
+    rampRate[1] = 2.00196f;
+    rampLevel[2] = 5;
+    rampBase[2] = 2;
+    rampRate[2] = 1.299978f;
+    rampLevel[3] = 1;
+    rampBase[3] = 243;
+    rampRate[3] = 5.884973f;
+    rampLevel[4] = 1;
+    rampBase[4] = 81;
+    rampRate[4] = 5.002824f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 3;
+    rampRate2[0] = 2.999987f;
+    rampLevel2[1] = 5;
+    rampBase2[1] = 5;
+    rampRate2[1] = 1.0f;
+    rampLevel2[2] = 10;
+    rampBase2[2] = 2;
+    rampRate2[2] = 0.1f;
+    rampLevel2[3] = 1;
+    rampBase2[3] = 243;
+    rampRate2[3] = 1.0f;
 }
-#endif

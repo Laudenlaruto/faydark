@@ -9,33 +9,30 @@ extern const float D_004829F8;
 extern const float D_004829FC;
 extern const float D_00482A00;
 
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillMultiFire::initRamps()
 {
-    float a = D_004829F0;
-    float b = D_004829F4;
-    float c = D_004829F8;
-    float d = D_004829FC;
-    float e = D_00482A00;
-    f18 = 120;
-    f54 = e;
-    f24 = a;
-    f1A = 478;
-    f28 = b;
-    f2C = c;
-    f20 = 5;
-    f34 = d;
-    f4C = 2.0f;
-    f44 = 450;
-    f50 = 4.0f;
-    f3C = 1;
-    f46 = 2;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
-    f1C = 2;
-    f16 = 1;
-    f38 = 1;
-    f42 = 2;
-    f3A = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 120;
+    rampRate[0] = 10.000848f;
+    rampLevel[1] = 1;
+    rampBase[1] = 478;
+    rampRate[1] = 7.294914f;
+    rampLevel[2] = 1;
+    rampBase[2] = 2;
+    rampRate[2] = 0.201002f;
+    rampLevel[4] = 1;
+    rampBase[4] = 5;
+    rampRate[4] = 1.999977f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 450;
+    rampRate2[1] = 4.0f;
+    rampLevel2[2] = 1;
+    rampBase2[2] = 2;
+    rampRate2[2] = 0.1f;
 }
-#endif

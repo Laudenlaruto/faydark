@@ -19,8 +19,8 @@ public:
     const char *name;       // 0x00: internal skill name
     int f04;                // 0x04
     int f08;                // 0x08
-    // 0x0E..0x5C: the skill's ramps, five of them, each a column of these tables (initRamps fills them ramp by ramp).
-    // The fields name the same words one by one.
+    // 0x0E..0x5C: two sets of five ramps, each a level, a base value and what every rank adds, stored as columns. initRamps
+    // fills the first set ramp by ramp, then the second. The fields of the other struct name the same words one by one.
     union {                         // (from 0x0C, so that its 4-byte alignment does not move it)
         struct {
             short pad0C;
@@ -28,9 +28,9 @@ public:
             short rampBase[5];      // 0x18
             char pad22[2];
             float rampRate[5];      // 0x24
-            short ramp38[5];        // 0x38
-            short ramp42[5];        // 0x42
-            float ramp4C[4];        // 0x4C (the fifth, at 0x5C, is in Skill)
+            short rampLevel2[5];        // 0x38
+            short rampBase2[5];        // 0x42
+            float rampRate2[4];        // 0x4C (the fifth, at 0x5C, is in Skill)
         };
         struct {
             short f0C;              // 0x0C: 0x1E for the player skills (highest rank?)

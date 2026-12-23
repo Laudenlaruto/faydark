@@ -8,32 +8,30 @@ extern const float D_00482A1C;
 extern const float D_00482A20;
 extern const float D_00482A24;
 
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillExplodeArrow::initRamps()
 {
-    float a = D_00482A18;
-    float b = D_00482A1C;
-    float c = D_00482A20;
-    float d = D_00482A24;
-    f54 = 1.0f;
-    f18 = 125;
-    f24 = a;
-    f1A = 417;
-    f28 = b;
-    f12 = 5;
-    f1C = 50;
-    f2C = c;
-    f20 = 68;
-    f34 = d;
-    f42 = 2;
-    f4C = 2.0f;
-    f44 = 400;
-    f50 = 5.0f;
-    f3C = 1;
-    f46 = 45;
-    f0E = 1;
-    f10 = 1;
-    f16 = 1;
-    f38 = 1;
-    f3A = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 125;
+    rampRate[0] = 4.999991f;
+    rampLevel[1] = 1;
+    rampBase[1] = 417;
+    rampRate[1] = 12.846883f;
+    rampLevel[2] = 5;
+    rampBase[2] = 50;
+    rampRate[2] = 2.999819f;
+    rampLevel[4] = 1;
+    rampBase[4] = 68;
+    rampRate[4] = 2.999967f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 400;
+    rampRate2[1] = 5.0f;
+    rampLevel2[2] = 1;
+    rampBase2[2] = 45;
+    rampRate2[2] = 1.0f;
 }
-#endif

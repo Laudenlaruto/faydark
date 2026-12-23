@@ -1,48 +1,45 @@
 // Unit main/SkillFireArrow (and the cold arrow beside it).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// Draft: same instructions as retail but scheduled differently (retail loads
-// all float literals first, builds 2.0f after them).
-// Sets the per-rank ramps: base values and the rate each rank adds.
-void SkillFireArrow::initRamps()
-{
-    f18 = 0x1F;
-    f4C = 2.0f;
-    f24 = 5.000854970f;
-    f1A = 0x18B;
-    f28 = 22.43477059f;
-    f1C = 8;
-    f2C = 0.4149989785f;
-    f20 = 0x19;
-    f34 = 2.999980928f;
-    f38 = 1;
-    f42 = 2;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
-    f16 = 1;
-}
-
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillColdArrow::initRamps()
 {
-    f18 = 0x28;
-    f4C = 2.0f;
-    f24 = 5.000841619f;
-    f1A = 0x1F2;
-    f28 = 5.604514600f;
-    f1C = 6;
-    f2C = 4.999978543f;
-    f1E = 3;
-    f30 = 0.3320029975f;
-    f20 = 0xE;
-    f34 = 2.999969960f;
-    f38 = 1;
-    f42 = 2;
-    f0E = 1;
-    f10 = 1;
-    f12 = 1;
-    f14 = 1;
-    f16 = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 0x28;
+    rampRate[0] = 5.000841619f;
+    rampLevel[1] = 1;
+    rampBase[1] = 0x1F2;
+    rampRate[1] = 5.604514600f;
+    rampLevel[2] = 1;
+    rampBase[2] = 6;
+    rampRate[2] = 4.999978543f;
+    rampLevel[3] = 1;
+    rampBase[3] = 3;
+    rampRate[3] = 0.3320029975f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0xE;
+    rampRate[4] = 2.999969960f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
 }
-#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
+void SkillFireArrow::initRamps()
+{
+    rampLevel[0] = 1;
+    rampBase[0] = 0x1F;
+    rampRate[0] = 5.000854970f;
+    rampLevel[1] = 1;
+    rampBase[1] = 0x18B;
+    rampRate[1] = 22.43477059f;
+    rampLevel[2] = 1;
+    rampBase[2] = 8;
+    rampRate[2] = 0.4149989785f;
+    rampLevel[4] = 1;
+    rampBase[4] = 0x19;
+    rampRate[4] = 2.999980928f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+}

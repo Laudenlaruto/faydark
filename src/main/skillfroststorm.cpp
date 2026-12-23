@@ -2,39 +2,37 @@
 #include "skill.h"
 
 
-#ifdef NONMATCHING
-// 18/45: store and constant-load scheduling differs from the original (permuter stuck at score 535).
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillFrostStorm::initRamps()
 {
-    f18 = 20;
-    f58 = 1.0f;
-    f24 = 3.999983f;
-    f28 = 0.336983f;
-    f2C = 0.333001f;
-    f30 = 2.046986f;
-    f20 = 40;
-    f34 = 4.999758f;
-    f4C = 2.0f;
-    f44 = 2;
-    f50 = 0.1f;
-    f46 = 3;
-    f54 = 0.05f;
-    f3E = 1;
-    f48 = 31;
-    f0E = 1;
-    f10 = 1;
-    f1A = 2;
-    f12 = 1;
-    f1C = 2;
-    f14 = 1;
-    f1E = 31;
-    f16 = 1;
-    f38 = 1;
-    f42 = 2;
-    f3A = 1;
-    f3C = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 20;
+    rampRate[0] = 3.999983f;
+    rampLevel[1] = 1;
+    rampBase[1] = 2;
+    rampRate[1] = 0.336983f;
+    rampLevel[2] = 1;
+    rampBase[2] = 2;
+    rampRate[2] = 0.333001f;
+    rampLevel[3] = 1;
+    rampBase[3] = 31;
+    rampRate[3] = 2.046986f;
+    rampLevel[4] = 1;
+    rampBase[4] = 40;
+    rampRate[4] = 4.999758f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.0f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 2;
+    rampRate2[1] = 0.1f;
+    rampLevel2[2] = 1;
+    rampBase2[2] = 3;
+    rampRate2[2] = 0.05f;
+    rampLevel2[3] = 1;
+    rampBase2[3] = 31;
+    rampRate2[3] = 1.0f;
 }
-#endif
 
 #ifdef NONMATCHING
 #include "vec.h"

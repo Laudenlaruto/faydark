@@ -575,38 +575,11 @@ section, one bullet each, subject in bold first.
 
 ## Skill ramp tables (2026-12-21..23)
 
-- Spell's fields from 0x0E to 0x5C are five-entry tables, one column per ramp: `rampLevel`, `rampBase`, `rampRate`,
-  `ramp38`, `ramp42`, `ramp4C` (skill.h; the old `fXX` names stay in a union). GCC keeps array stores in source order
-  where it reorders named-field stores, which is what retail's initRamps show. Written ramp by ramp in the tables' order,
-  40 of the 59 initRamps match (16 before), with no trick; retail's literals still need their exact spelling.
-- The other 19 (SkillShock, DiseaseBolt, DiseaseShield, HarmTouch, FireStorm, FireArrow, ColdArrow, PoisonArrow,
-  MultiFire, ExplodeArrow, Riposte, LightningWeapons, FireWeapons, ColdWeapons, ShockOfFire, FrostStorm, ConeOfFire,
-  ShockOfFrost, PoisonRain) match with none of these, all tried exhaustively: every order of the tables inside a ramp
-  with ramps forwards or backwards, every table-by-table order, an inline per-ramp setter with every parameter order.
-  Even retail's constant-load order differs (SkillConeOfFire loads the second ramp's rate before the first ramp's
-  0x4C value), so their source has another shape. Don't retry store orders; look at what else could feed the values
-  (a loop over a static table, a struct copy, computed values), or GCC's scheduling dump (-dS/-dR) of the draft.
-- **A `__tfX` that passes its base's node through `$gp`, or calls `__rtti_user`**, tells the real bases: `__rtti_user` is a
-  class with none, and an 8-byte node (gp-relative) is such a class's. `Skill` had a made-up base and every skill's
-  type_info was 4 instructions off.
-- **`__tfX` with a base retail saw without a key function** (retail calls the grandparent's `__tf`, or none): write a
-  stand-in file with only class declarations, the leaf defining one virtual and the external base declaring one it never
-  defines (src/main/typeinfo1.cpp). This covers single inheritance from an external base. Retail's inlined intermediate
-  bases (Prop, PhProp, Projectile, WorldPart, Spell, Skill) are still unsolved: our compiler calls their `__tf` instead.
-  Leaf roots (`__tf5Spell`, `__tf5Skill`) differ only in `lui` against `$gp` addressing of their own node.
-- **Try a near miss in a file of its own**: GCC 2.96's code depends on how much it read before the function
-  (tools/fragile.py). A copy of the .cpp with every other non-inline function body deleted, run through tools/match.py,
-  finds these cheaply (six of ~600 drafts matched that way on 2026-12-23: animRemove 105/107, getNextRoutePoint
-  53/54, shopRun 261/264, objectActiveProcessing 104/109 among them). Then give it its own file with the headers and
-  the few externs it needs (src/main/shoprun.cpp) and remove the draft. tools/permute.py's "base score = 0" hints at it.
-- **`__tfX` that inline their base's** need `-finline-functions -fkeep-inline-functions` (both; neither alone): the bases
-  are declared without a key function, `typeid(Base)` is used once, and the leaf defines its key
-  (src/main/typeinfo4.cpp, typeinfo5.cpp: 32 exact with `tools/match.py <file> --cflag=-finline-functions
-  --cflag=-fkeep-inline-functions`). Unlisted until config/cflags.txt has a line for them. The `Spell`/`Skill` ones
-  (key defined in the file) are 1 instruction longer only because tools/eecc.py `drop_retail_data` removes the
-  `.comm __ti5Spell,8,8` of a retail symbol, so the assembler does not know it is small and uses lui/addiu instead of
-  `$gp`; turning the dropped `.comm` into `.extern sym, size` should fix it (not tried).
-- **Destructors need their members declared**: a `ListHead` (its destructor calls `listDestroy`) or `Light` member, and
-  an inline or out-of-line base destructor as retail has it, decide the code.
-- **Listing compiler-generated functions**: `tools/match.py <file> --json` also reports `__tfX` and `_$_X`. It compiles
-  with NONMATCHING defined, so add the entry and let `ninja -k 0` reject the files that emit it only in drafts.
+- Spell's fields from 0x0E to 0x5C are two sets of five ramps, stored as columns: `rampLevel`, `rampBase`, `rampRate`, then
+  `rampLevel2`, `rampBase2`, `rampRate2` (skill.h; the old `fXX` names stay in a union). GCC keeps array stores in source
+  order where it reorders named-field stores, which is what retail's initRamps show.
+- All 59 initRamps match written as: the first set ramp by ramp (level, base, rate), then the second set the same way. No
+  trick is needed; the literals need retail's exact spelling (tools/lit_convert.py).
+- Lesson: 40 matched with the six columns taken as one table, and the last 19 resisted every order of it (thousands of
+  tries). They were exactly the ones that use the last three columns, and those repeat the types of the first three. When a
+  family half matches, compare what the failures have in common before searching further.

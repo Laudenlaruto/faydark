@@ -6,24 +6,24 @@
 extern const float D_00482BE8;
 extern const float D_00482BEC;
 
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillColdWeapons::initRamps()
 {
-    float a = D_00482BEC;
-    float b = D_00482BE8;
-    f4C = a;
-    f18 = 0xE;
-    f1A = 0xF;
-    f28 = 2.0f;
-    f1C = 0xC;
-    f2C = 1.0f;
-    f14 = 6;
-    f1E = 0x19;
-    f30 = b;
-    f38 = 1;
-    f42 = 2;
-    f0E = 1;
-    f24 = 2.0f;
-    f10 = 1;
-    f12 = 6;
+    rampLevel[0] = 1;
+    rampBase[0] = 0xE;
+    rampRate[0] = 2.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 0xF;
+    rampRate[1] = 2.0f;
+    rampLevel[2] = 6;
+    rampBase[2] = 0xC;
+    rampRate[2] = 1.0f;
+    rampLevel[3] = 6;
+    rampBase[3] = 0x19;
+    rampRate[3] = 0.999989f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.000015f;
 }
-#endif

@@ -8,29 +8,27 @@ extern const float D_004827A4;
 extern const float D_004827A8;
 extern const float D_004827AC;
 
+#endif
+
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillDiseaseShield::initRamps()
 {
-    float a = D_004827A0;
-    float b = D_004827A4;
-    float c = D_004827A8;
-    float d = D_004827AC;
-    f18 = 20;
-    f54 = d;
-    f1A = 2;
-    f28 = a;
-    f2C = b;
-    f4C = 2.0f;
-    f44 = 5;
-    f50 = c;
-    f46 = 1;
-    f0E = 1;
-    f24 = 2.0f;
-    f10 = 1;
-    f12 = 1;
-    f1C = 5;
-    f38 = 1;
-    f42 = 1;
-    f3A = 1;
-    f3C = 1;
+    rampLevel[0] = 1;
+    rampBase[0] = 20;
+    rampRate[0] = 2.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 2;
+    rampRate[1] = 0.250008f;
+    rampLevel[2] = 1;
+    rampBase[2] = 5;
+    rampRate[2] = 0.249999f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 1;
+    rampRate2[0] = 2.0f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 5;
+    rampRate2[1] = 0.05f;
+    rampLevel2[2] = 1;
+    rampBase2[2] = 1;
+    rampRate2[2] = 0.1f;
 }
-#endif

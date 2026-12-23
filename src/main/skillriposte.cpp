@@ -3,24 +3,22 @@
 #include "vec.h"
 
 
-#ifdef NONMATCHING
-// 15/21: stores of the shared constant 1 are scheduled differently (f38 hoisted); permuter reached 20 only.
+// Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillRiposte::initRamps()
 {
-    f18 = 20;
-    f24 = 4.0f;
-    f1A = 10;
-    f42 = 2;
-    f4C = 2.000009f;
-    f3A = 1;
-    f44 = 15;
-    f50 = 0.0f;
-    f0E = 0;
-    f10 = (f38 = 1);
-    f28 = 0.0f;
+    rampLevel[0] = 0;
+    rampBase[0] = 20;
+    rampRate[0] = 4.0f;
+    rampLevel[1] = 1;
+    rampBase[1] = 10;
+    rampRate[1] = 0.0f;
+    rampLevel2[0] = 1;
+    rampBase2[0] = 2;
+    rampRate2[0] = 2.000009f;
+    rampLevel2[1] = 1;
+    rampBase2[1] = 15;
+    rampRate2[1] = 0.0f;
 }
-
-#endif
 
 int SkillRiposte::cast(int rank, Creature *c, Point3 at, short heading)
 {
