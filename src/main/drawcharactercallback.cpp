@@ -853,7 +853,6 @@ void playerAllocateArmorCache(int p, int race);
 void playerDeallocateArmorCaches(void);
 int MC_GetAsyncMode(void);
 
-#ifdef NONMATCHING
 // Draft, 226/263 identical, same size (aligned 237). Left: retail walks one pointer per player that starts at player + 0x50 (its
 // reads are 4(p) = texIndex and -45(p) = look3) where ours walks `g` from player + 0 (84(g), 35(g)); and the first loops swap
 // a1/a2 for the player count. The hair and beard blocks index `player[i]` (retail re-derives the address there), the rest
@@ -888,14 +887,13 @@ int loadPlayerLumps(void)
     lumpClear(5);
     playerDeallocateArmorCaches();
     playerInitArmorCache();
-    PlayerGold *g = player;
-    for (int i = 0; i < nmPlayers; g++) {
-        strcpy(name, playerLumpName[g->texIndex]);
+    for (int i = 0; i < nmPlayers; i++) {
+        strcpy(name, playerLumpName[player[i].texIndex]);
         if (nmPlayers >= 3 || coreForceSmallCharacters)
-            strcpy(name, playerLowLumpName[g->texIndex]);
-        char *lump = (char *)D_0046C660;
+            strcpy(name, playerLowLumpName[player[i].texIndex]);
         lumpLoad(name);
-        lumpRename(name, playerLumpName[g->texIndex]);
+        lumpRename(name, playerLumpName[player[i].texIndex]);
+        char *lump = (char *)D_0046C660;
         if (nmPlayers >= 2 || coreForceSmallCharacters)
             lump = (char *)D_0046C670;
         if ((signed char)player[i].look0 != -1) {
@@ -916,16 +914,15 @@ int loadPlayerLumps(void)
             if (!model || !tex)
                 player[i].look2 = -1;
         }
-        sprintf(buf, D_0046C6C8, racePrefix[g->texIndex]);
+        sprintf(buf, D_0046C6C8, racePrefix[player[i].texIndex]);
         lumpPartialLoad(lump, buf);
-        sprintf(buf, D_0046C6D8, racePrefix[g->texIndex], (signed char)g->look3 + 1);
+        sprintf(buf, D_0046C6D8, racePrefix[player[i].texIndex], (signed char)player[i].look3 + 1);
         lumpPartialLoad(lump, buf);
-        playerAllocateArmorCache(i++, g->texIndex);
+        playerAllocateArmorCache(i, player[i].texIndex);
     }
     lumpLock(5);
     return 1;
 }
-#endif
 
 extern int attackButton[4], spellButton1[4], spellButton2[4], actionButton[4], automapButton[4], blockButton[4],
     healthPotionButton[4], energyPotionButton[4], weaponToggleButton[4];

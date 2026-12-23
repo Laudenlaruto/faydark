@@ -6195,3 +6195,7 @@ cvProcess__FPPc                               src/main/camera.cpp
 __8CatapultG6Point3sPPc                       src/main/catapult.cpp
 drawDialog__Fv                                src/main/playsoundfordlg.cpp
 steerAndRouteToPosition__8CreatureG6Point3       src/main/creature.cpp
+msg_run__4Prop                                   src/main/prop.cpp
+msg_hurt__4SoulfP10GameObjecti                   src/main/soul.cpp
+fxWaterSplash__FG6Point3f                        src/main/gutchunk.cpp
+loadPlayerLumps__Fv                              src/main/drawcharactercallback.cpp

@@ -778,7 +778,8 @@ void AnimatedMissile::msg_run()
 }
 
 
-#ifdef NONMATCHING
+#include "vec.h"
+
 // Draft, 159/195 aligned, 8 bytes short (retail keeps 0.001 in $f22 and 0 in $f21 across the whole body; ours has them
 // the other way round: rasolve says `zero` must be allocated first, 165/195 that way; retail also adds the clipped
 // step with three loads before the stores). A tossed prop flies by its velocity (fFC, f30), slides along walls, bounces on the floor
@@ -786,29 +787,20 @@ void AnimatedMissile::msg_run()
 void Prop::msg_run()
 {
     if (!(f140 & 1)) {
-        float fx = fFC.x * 0.016666666f;
-        float fy = fFC.y * 0.016666666f;
         float zero = 0.0f;
         float eps = 0.001f;
-        Point3 step;
-        step.x = fx;
-        step.y = fy;
-        step.z = zero;
-        if (eps < fx * fx + fy * fy) {
+        Point3 step(fFC.x * 0.016666666f, fFC.y * 0.016666666f, 0.0f);
+        if (eps < step.x * step.x + step.y * step.y) {
             Point3 n;
             float t = worldClipMotion(world, pos, step, radius, 1, &n);
-            step.x = step.x * t;
-            step.y = step.y * t;
-            step.z = step.z * t;
-            pos.x = pos.x + step.x;
-            pos.y = pos.y + step.y;
-            pos.z = pos.z + step.z;
+            step *= t;
+            pos += step;
             objectUpdateInGrid(this);
             if (t < 1.0f) {
                 float k = eps - (n.x * fFC.x + n.y * fFC.y);
                 if (zero < k) {
-                    fFC.y = fFC.y + n.y * k * 1.5f;
                     fFC.x = fFC.x + n.x * k * 1.5f;
+                    fFC.y = fFC.y + n.y * k * 1.5f;
                 }
             }
         }
@@ -819,14 +811,14 @@ void Prop::msg_run()
             fFC.x = fFC.x * 0.98f;
             fFC.y = fFC.y * 0.98f;
             pos.z = floorZ;
-            if (f30 < (-0.1f))
+            if (f30 < -0.1f)
                 f30 = -f30 * 0.4f;
             else
                 f30 = 0.0f;
         }
         heading += f10C;
         f10C -= 10;
-        if ((short)f10C < 0)
+        if (f10C < 0)
             f10C = 0;
     }
     f10E--;
@@ -844,7 +836,6 @@ void Prop::msg_run()
             delete this;
     }
 }
-#endif
 
 extern const char D_00462190[];     // "game_butn_cantdo.anm"
 extern const char D_004621A8[];     // "inv_equip_mdwp_wd.anm"

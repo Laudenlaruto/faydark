@@ -1563,28 +1563,25 @@ static inline Point3 randomBallPoint()
     return dir;
 }
 
-#ifdef NONMATCHING
+#include "vec.h"
+
 // Draft, same size (0x31c), 174/199 aligned: only the stack slots (retail puts the Point3 temporary of the result at 0x50 and
 // `off` at 0x60, ours the other way round) and the order of the two constants held in registers differ.
 // A splash of 407 droplets at `at`: each one starts at a random point of a disc of radius 19.11 around it and flies with a random
 // velocity (flattened sideways, thrown upwards), its particle parameter shrinking the faster it goes up.
 void fxWaterSplash(Point3 at, float unused)
 {
-    int i = 0;
-    do {
+    for (int i = 0; i < 407; i++) {
         Point3 vel = randomBallPoint();
         Point3 p = randomBallPoint();
-        i++;
         p.z = 0.0f;
-        Point3 off(p.x * 19.11f, p.y * 19.11f, 0.0f);
-        p = Point3(off.x + at.x, off.y + at.y, at.z);
+        p = p * 19.11f + at;
         vel.x *= 40.4f;
         vel.y *= 40.4f;
         vel.z = (vel.z + 1.2f) * 14.4f;
         P_AddParticle(&splashParticle_0042AE10, &p, &vel, 1.0f - vel.z * 3.03f * 0.01f);
-    } while (i < 407);
+    }
 }
-#endif
 
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);

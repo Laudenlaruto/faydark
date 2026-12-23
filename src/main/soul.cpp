@@ -117,10 +117,11 @@ void Soul::msg_draw()
 
 extern ParticleDef soulParticle;
 
+#include "vec.h"
+
 // Only a Demon hurts it; every hit sprays up to 6 particles from random points of its model.
 // NONMATCHING: 48/166 identical, same size. Retail keeps vel.z as a store/load/multiply and only uses $f20-$f22;
 // ours folds the zero into a constant register ($f22/$f23) and shifts the register allocation.
-#ifdef NONMATCHING
 void Soul::msg_hurt(float damage, GameObject *from, int kind)
 {
     if (typeid(*from) == typeid(Demon)) {
@@ -140,14 +141,11 @@ void Soul::msg_hurt(float damage, GameObject *from, int kind)
             } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
             vel = r;
             vel.z = 0.0f;
-            vel.x = vel.x * 15.0f;
-            vel.y = vel.y * 15.0f;
-            vel.z = vel.z * 15.0f;
+            vel *= 15.0f;
             P_AddParticle(&soulParticle, &p, &vel, 0.0f);
         }
     }
 }
-#endif
 
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);

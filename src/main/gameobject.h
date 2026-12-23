@@ -818,7 +818,7 @@ public:
     Point2 fFC;
     int f104;
     float f108;
-    unsigned short f10C;
+    short f10C;
     short f10E;
     Matrix34 f110;
     unsigned short f140;
