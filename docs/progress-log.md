@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-23 (scheduled run, 20:30 UTC): object natives, particle attributes, engine accessors and containers
-- Progress 32.345% of code bytes, 6103 functions (from 31.822%, 5390).
+- Progress 32.347% of code bytes, 6104 functions (from 31.822%, 5390).
 - main amx natives: 15 moved or new in src/main/amxobjects.cpp (delete/follow/friendly/hide/show/move monster, trigger,
   live-object count, auto prop state, NPC animation).
 - srs/VIParticleAttributes: all 70 (src/engine/viparticle.h).
