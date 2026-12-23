@@ -5263,3 +5263,4 @@ __tf9SkillRoot                               src/main/skilllevels.cpp
 cast__5SkilliP8CreatureG6Point3s             src/main/skillcastbase.cpp
 piggyBackCast__5SkilliP8CreatureG6Point3s    src/main/skillcastbase.cpp
 __vn__FUiPv                                  src/main/placementnewarray.cpp
+_$_6Goblin src/main/goblin.cpp

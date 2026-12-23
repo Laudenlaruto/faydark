@@ -2297,8 +2297,7 @@ segments:
       - [0x20F0A0, cpp, decomp/stubs4_1509]  # decompiled, see config/decompiled.txt
       - [0x20F0A8, cpp, decomp/monsterdraw_1510]  # decompiled, see config/decompiled.txt
       - [0x20F160, cpp, decomp/gameobject_1511]  # decompiled, see config/decompiled.txt
-      - [0x20F220, asm, main/Goblin_4]  # 1 funcs
-      - [0x20F290, cpp, decomp/goblin_1512]  # decompiled, see config/decompiled.txt
+      - [0x20F220, cpp, decomp/goblin_1512]  # decompiled, see config/decompiled.txt
       - [0x20F2E0, cpp, decomp/gameobject_1513]  # decompiled, see config/decompiled.txt
       - [0x20F398, asm, main/Orc_5]  # 1 funcs
       - [0x20F408, cpp, decomp/orc_1514]  # decompiled, see config/decompiled.txt

@@ -385,8 +385,9 @@ void *memset(void *p, int c, unsigned n);
 // the kind is picked at random (0 to 4, not 3) and then by name; each kind gets its armour flags (fF4 is chunkSet),
 // its shield (f3E0), and an optional variant in fD0. Then its weapon, its type, its animation and its event flags.
 Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
-    : Creature(at, h, goblinResourceMap, (float)(int)(eRand() % 14 + 4), tags), f3D8(0)
+    : Creature(at, h, goblinResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
+    f3D8.first = 0;
     if ((int)goblinWeaponResourceMap[0].anim != resourceFrame) {
         int i = 1;
         if (goblinWeaponResourceMap[1].id) {

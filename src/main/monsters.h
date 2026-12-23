@@ -533,7 +533,7 @@ public:
     char pad3C0[0x3CC - 0x3C0];
     int f3CC;                   // 0x3CC: saved with the goblin
     char pad3D0[0x3D8 - 0x3D0];
-    int f3D8;
+    ListHead f3D8;              // 0x3D8: destroyed with the goblin
     int f3DC;                   // 0x3DC: saved with the goblin
     int f3E0;                   // 0x3E0: saved with the goblin
     int f3E4;                   // 0x3E4: cleared when it loads in state 10
