@@ -1,12 +1,16 @@
 // Script functions of main/amxAutoPropSetState that act on every object found under a name.
 #include "script.h"
 #include "creature.h"
+#include "autoprop.h"
+#include "gameobject.h"
+#include "trigger.h"
 
 extern "C" int amx_GetAddr(__amx *amx, int addr, int **out);
 extern "C" int amx_GetString(char *dst, int *src);
 void objectFindObject(char *name, GameObject **out, int max);
 GameObject *objectFindObject(char *name);
 void objectRemoveFromGrid(GameObject *obj);
+void objectFindObjectByClass(char *name, GameObject **out, int max);
 
 int amxDeleteMonster(__amx *amx, int *params)
 {
@@ -201,3 +205,92 @@ int amxMoveMonster(__amx *amx, int *params)
     }
     return 0;
 }
+
+// Sends a trigger message with the given id to every object found under a name.
+int amxTrigger(__amx *amx, int *params)
+{
+    char name[0xA0];
+    int *addr;
+    GameObject *found[0x64];
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(name, addr);
+    objectFindObject(name, found, 0x64);
+    for (int i = 0; found[i]; i++)
+        found[i]->msg_trigger(params[2]);
+    return 0;
+}
+
+// Counts the objects found under a name that aren't dead.
+int amxCountLiveObjects(__amx *amx, int *params)
+{
+    char name[0xA0];
+    int *addr;
+    GameObject *found[0x80];
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(name, addr);
+    objectFindObject(name, found, 0x80);
+    int count = 0;
+    for (int i = 0; found[i]; i++) {
+        if ((found[i]->flags & 0x28) != 0x28)
+            count++;
+    }
+    return count;
+}
+
+// Sets the state of every AutoProp found under a name.
+int amxAutoPropSetState(__amx *amx, int *params)
+{
+    char name[0xA0];
+    int *addr;
+    GameObject *found[0x64];
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(name, addr);
+    objectFindObject(name, found, 0x64);
+    for (int i = 0; found[i]; i++) {
+        if (typeid(*found[i]) == typeid(AutoProp))
+            ((AutoProp *)found[i])->setState(params[2]);
+    }
+    return 0;
+}
+
+// Deletes the dead monsters and props anywhere in the level.
+#ifdef NONMATCHING  // 98/106: retail reloads o->flags for each test; ours keeps the first load
+int amxReapEnemies(__amx *amx, int *params)
+{
+    GameObject *found[0x200];
+    Point3 lo(-6e4f, -6e4f, -6e4f);
+    Point3 hi(6e4f, 6e4f, 6e4f);
+    objectFindInBox(lo, hi, found, 0x200);
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if ((o->flags & 0x28) == 0x28 || typeid(*o) == typeid(PhProp *) || typeid(*o) == typeid(Prop *)
+            || typeid(*o) == typeid(ItemProp *)) {
+            if (!(o->flags & 0x40))
+                delete o;
+        }
+    }
+    return 0;
+}
+#endif
+
+// Asks each player trigger whether the named object is inside it.
+#ifdef NONMATCHING  // 29/62 aligned: retail keeps a byte index beside the list base; ours strength-reduces to a pointer
+int amxObjectInPlayerTrigger(__amx *amx, int *params)
+{
+    char name[0xA0];
+    int *addr;
+    GameObject *found[0x32];
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(name, addr);
+    GameObject *obj = objectFindObject(name);
+    if (!obj)
+        return 0;
+    objectFindObjectByClass((char *)typeid(Trigger).name, found, 0x32);
+    for (int i = 0; found[i]; i++) {
+        Trigger *t = (Trigger *)found[i];
+        if (t->activator != -1 && t->objectInside(obj))
+            return 1;
+    }
+    return 0;
+}
+#endif

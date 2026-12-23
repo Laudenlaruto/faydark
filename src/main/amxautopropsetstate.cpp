@@ -391,30 +391,6 @@ int amxHornOmen(__amx *amx, int *params)
     return 0;
 }
 
-// How many of the objects with the given name are still alive (not both 0x20 and 0x08 set).
-// NONMATCHING: 18/37; retail frame is 0x2C0 (ours 0x2D0) and its loop uses movn with an s0+a2 indexed pointer.
-#ifdef NONMATCHING
-int amxCountLiveObjects(__amx *amx, int *params)
-{
-    struct {
-        char buf[0xA0];
-        int *addr;
-        char pad[0xC];
-        GameObject *list[0x80];
-    } l;
-    amx_GetAddr(amx, params[1], &l.addr);
-    amx_GetString(l.buf, l.addr);
-    GameObject **p = l.list;
-    objectFindObject(l.buf, p, 0x80);
-    int count = 0;
-    for (int i = 0; p[i]; i++) {
-        if (((int)p[i]->flags & 0x28) != 0x28)
-            count++;
-    }
-    return count;
-}
-#endif
-
 extern "C" char *strcpy(char *dst, const char *src);
 
 // Forgets where every player's recall spell would take them.
@@ -667,9 +643,6 @@ public:
     virtual ~type_info();
     bool operator==(const type_info &) const;
 };
-class Prop;
-class PhProp;
-class ItemProp;
 class AutoProp {
 public:
     char pad0[0x48];
@@ -741,68 +714,6 @@ int amxHitPlayers(__amx * amx, int * params) {
 }
 
 int objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
-
-class ReapObject {
-public:
-    char pad0[0x0C];
-    unsigned flags;             // 0x0C
-    char pad10[0x48 - 0x10];
-    virtual void Reap(int how);
-};
-
-#ifdef NONMATCHING  // 83/106 aligned: retail loads the list entry in the loop's delay slot and reloads flags per path; box store order and the o->flags CSE differ
-// Kills every creature or prop standing inside the huge box around the origin.
-int amxReapEnemies(__amx *amx, int *params)
-{
-    GameObject *list[0x200];
-    Point3 lo, hi;
-    lo.x = (-6e+4f);
-    lo.z = (-6e+4f);
-    lo.y = (-6e+4f);
-    hi.x = 6e+4f;
-    hi.z = 6e+4f;
-    hi.y = 6e+4f;
-    objectFindInBox(lo, hi, list, 0x200);
-    GameObject **p = list;
-    while (*p) {
-        ReapObject *o = (ReapObject *)*p;
-        if ((o->flags & 0x28) == 0x28 || typeid(*o) == typeid(PhProp *) || typeid(*o) == typeid(Prop *) || typeid(*o) == typeid(ItemProp *)) {
-            if (!(o->flags & 0x40)) {
-                if (o)
-                    o->Reap(3);
-            }
-        }
-        p++;
-    }
-    return 0;
-}
-#endif
-
-#ifdef NONMATCHING  // 57/62 aligned: only the list-walk operand order differs (addu s1,s2,a2 in retail; ours a2,s2)
-// Sets the state of every AutoProp found under the name.
-int amxAutoPropSetState(__amx *amx, int *params)
-{
-    struct {
-        char name[0xA0];
-        int *addr;
-        int pad[3];
-        AutoProp *list[0x64];
-    } l;
-    int i = 0;
-    amx_GetAddr(amx, params[1], &l.addr);
-    amx_GetString(l.name, l.addr);
-    AutoProp **p = l.list;
-    objectFindObject(l.name, (GameObject **)p, 0x64);
-    if (*p) {
-        do {
-            if (typeid(*p[i]) == typeid(AutoProp))
-                p[i]->SetState(params[2]);
-            i++;
-        } while (p[i]);
-    }
-    return 0;
-}
-#endif
 
 void objectUpdateInGrid(GameObject *obj);
 struct RideThunk {
@@ -962,11 +873,6 @@ int amxNewWorld(__amx *amx, int *params)
     return 0;
 }
 
-struct VSlot {              // a virtual table entry: this adjustment, then the function
-    short adj;
-    short pad;
-    void (*fn)(void *self, int arg);
-};
 
 // Like amxNewWorld, but loads the named world with no orientation (marker byte -1).
 int amxSimpleNewWorld(__amx *amx, int *params)
@@ -987,72 +893,6 @@ int amxSimpleNewWorld(__amx *amx, int *params)
     return 0;
 }
 
-#ifdef NONMATCHING  // 20/44 aligned: retail walks the list by byte index (s2 + s1) with p kept in a saved register; we get a pointer walk
-// Calls the trigger virtual (slot 3 of the table at 0x48) of every object found under a name.
-int amxTrigger(__amx *amx, int *params)
-{
-    struct {
-        char buf[0xA0];
-        int *addr;
-        int pad[3];
-        char *list[0x64];
-    } l;
-    amx_GetAddr(amx, params[1], &l.addr);
-    amx_GetString(l.buf, l.addr);
-    char **p = l.list;
-    objectFindObject(l.buf, (GameObject **)p, 0x64);
-    unsigned i = 0;
-    while (p[i]) {
-        char *o = p[i++];
-        VSlot *s = (VSlot *)(*(char **)(o + 0x48) + 0x18);
-        s->fn(o + s->adj, params[2]);
-    }
-    return 0;
-}
-#endif
-
-struct VSlotI {
-    short adj;
-    short pad;
-    int (*fn)(void *self, void *arg);
-};
-struct TypeName {
-    char *name;
-};
-#ifdef NONMATCHING  // used by drafts only
-TypeName *typeTrigger(void) __asm__("__tf7Trigger");
-#endif
-void objectFindObjectByClass(char *name, GameObject **out, int max);
-
-#ifdef NONMATCHING  // 27/62 aligned: retail walks the list by byte index with the base in s4 and the entry in s0 (same as amxTrigger)
-// 1 when the named object is inside the zone of any enabled trigger.
-int amxObjectInPlayerTrigger(__amx *amx, int *params)
-{
-    struct {
-        char buf[0xA0];
-        int *addr;
-        int pad[3];
-        char *list[0x32];
-    } l;
-    amx_GetAddr(amx, params[1], &l.addr);
-    amx_GetString(l.buf, l.addr);
-    void *obj = objectFindObject(l.buf);
-    if (obj == 0)
-        return 0;
-    char **p = l.list;
-    objectFindObjectByClass(typeTrigger()->name, (GameObject **)p, 0x32);
-    unsigned i = 0;
-    while (p[i]) {
-        char *t = p[i++];
-        if (*(int *)(t + 0x68) != -1) {
-            VSlotI *s = (VSlotI *)(*(char **)(t + 0x48) + 0x88);
-            if (s->fn(t + s->adj, obj))
-                return 1;
-        }
-    }
-    return 0;
-}
-#endif
 
 class LightEffect : public GameObject {
 public:
