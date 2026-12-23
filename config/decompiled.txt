@@ -6144,3 +6144,6 @@ msg_draw__5Rondo src/main/npc.cpp
 scriptSetGameState__FPci src/main/script.cpp
 mcHeartBeatRun__Fv src/main/convertpointerstoindicies.cpp
 __14SkillHarmTouch src/main/skillharmtouch.cpp
+__17UndeadKnightCloneG6Point3sPPc                src/main/undeadknight.cpp
+__7FireFlyG6Point3sPPc                           src/main/firebeetle.cpp
+__19ColdArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/coldarrowctor.cpp

@@ -1,6 +1,7 @@
 // FireBeetle, FireFly and beetleProjectile (main/FireBeetle).
 #include "gameobject.h"
 #include "monsters.h"
+#include "lightset.h"
 
 void beetleProjectile::msg_collision(GameObject *other)
 {
@@ -173,11 +174,10 @@ void FireFly::msg_run()
         wanderTarget = chosen;
         *(int *)&f100 = stunStart + eRand() % 3 + 300;
     }
-    homePos = *pp;
+    *(Point3 *)&light.x = *pp;
 }
 #endif
 
-#ifdef NONMATCHING
 void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 
@@ -185,50 +185,29 @@ void objectAddToSlowRunList(GameObject *o);
 // prologue and the order of the light stores are off. In the NONMATCHING build FireFly derives from FireBeetle (retail calls
 // its constructor); the build-visible class stays on Creature.
 // A FireBeetle body that flies: a firefly carries a small light (at 0x428, filled in by hand rather than constructed).
-FireFly::FireFly(Point3 at, short h, char **tags) : FireBeetle(at, h, tags, 0)
+FireFly::FireFly(Point3 at, short h, char **tags) : FireBeetle(at, h, tags, 0), light(at, 200, 150, 50, 0, 120.0f, 1.0f)
 {
-    Point3 spot = at;
-    Light *l = (Light *)((char *)this + 0x428);
-    l->castsFloorLight = 0;
-    homePos = spot;
-    l->worldCol[2] = 50;
-    l->colB = 50;
-    l->worldRadius = 120.0f;
-    l->worldDirZ = 0.00006944444f;
-    l->worldCol[0] = 200;
-    l->worldCol[1] = 150;
-    l->radius = 120.0f;
-    l->intensity = 0.00006944444f;
-    l->worldDirW = 1.0f;
-    l->colR = 200;
-    l->colG = 150;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
     setParameters(2.3f, 1.0f, 2.0f, 1.0f, 1.0f, 1);
     moveSpeed = 160.0f;
     turnSpeed = 20.0f;
     radius = 12.0f;
-    createdFrame = frameNm;
-    speedScale = 0.5f;
-    flags64 |= 0x101000;
     state = 1;
+    createdFrame = frameNm;
     fAC = 0x12;
-    *(int *)&f100 = 0x168;
+    flags64 |= 0x101000;
+    f100 = (GameObject *)0x168;
+    speedScale = 0.5f;
     active = 0;
     animInitState(&animation);
     animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
     animRandomizeTime(&animation);
     objectAddToSlowRunList(this);
-    Light *after = (Light *)((char *)this + 0x428);
-    after->worldCol[0] = 0x33;
-    after->worldCol[1] = 0x27;
-    after->worldCol[2] = 0x12;
-    after->worldCol[3] = 0;
+    light.worldCol[0] = 0x33;
+    light.worldCol[3] = 0;
+    light.worldCol[1] = 0x27;
+    light.worldCol[2] = 0x12;
     finishConstruction();
 }
-#endif
 
 // Wobbles while charging (state 13); in state 14 glows for about a second, and the ambient light follows its own offset.
 void FireBeetle::msg_draw()

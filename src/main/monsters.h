@@ -171,47 +171,30 @@ public:
 
 class FireBeetle : public Creature {
 public:
-#ifdef NONMATCHING
     char pad3C0[0x3C8 - sizeof(Creature)];
     int hovering;               // 0x3C8: (FireFly) 1 while it circles a point beside its position, 0 while it wanders
     int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
     Point3 hoverTarget;         // 0x3D0
     char pad3DC[0x3E0 - 0x3DC];
     item::description attack;   // 0x3E0
-#else
-    char pad3C0[0x428 - sizeof(Creature)];
-#endif
     GameObject *clone();
     void msg_draw();
     void loseBodyPart(int part);
     void msg_moveCollision(GameObject **others);
-#ifdef NONMATCHING
     void setState(int newState);
     void msg_run();
     FireBeetle(Point3 at, short h, char **tags, int a);
-#endif
 };
 
-#ifdef NONMATCHING
 class FireFly : public FireBeetle {
 public:
     Light light;                // 0x428
-    Point3 homePos;             // 0x458: copy of pos, taken every run
     char pad464[4];
     GameObject *clone();
     void msg_draw();
     void msg_run();
     FireFly(Point3 at, short h, char **tags);
 };
-#else
-class FireFly : public FireBeetle {
-public:
-    Light light;                // 0x428
-    char pad458[0x468 - 0x458];
-    GameObject *clone();
-    void msg_draw();
-};
-#endif
 
 class Froglock : public Creature {
 public:
@@ -642,6 +625,13 @@ public:
 // Unit main/UndeadKnight: the knight's afterimage (its base class and fields are not known yet).
 class UndeadKnightClone : public Creature {
 public:
+    Point3 f3C0[64];            // 0x3C0
+    Point3 f6C0[64];            // 0x6C0
+    Light light;                // 0x9C0
+    int f9FC;                   // 0x9FC
+    char padA00[0xA40 - 0xA00];
+    item::description attack;   // 0xA40
+    int fA88;                   // 0xA88
     UndeadKnightClone(Point3, short, char **);
     void msg_draw();
     void setState(int newState);

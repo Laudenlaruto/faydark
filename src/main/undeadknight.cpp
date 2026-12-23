@@ -111,6 +111,7 @@ UndeadKnight::UndeadKnight(Point3 at, short h, char **tags) : Creature(at, h, ud
 }
 
 #include "monsters.h"
+#include "lightset.h"
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
 
@@ -288,49 +289,30 @@ void UndeadKnight::setState(int newState)
 }
 
 extern "C" int strcmp(const char *a, const char *b);
-extern char levelName[];
-extern const char D_004858B8[]; // "battle3"
+#endif
 
-// Draft: the afterimage is a Creature with a white-ish light at 0x9C0 and its own light position at 0x9F0.
-// NONMATCHING: the two empty loops (inlined array constructors) and the light/field layout past 0x9C0 are only reproduced by offset.
-UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags)
+extern const char D_004858B8[]; // "battle3"
+extern char levelName[];
+
+UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags), light(at, 255, 128, 128, -16, 120.0f, 0.0f)
 {
-    Point3 spot = at;
-    Light *l = (Light *)((char *)this + 0x9C0);
-    l->castsFloorLight = 0;
-    *(Point3 *)((char *)this + 0x9F0) = spot;
-    l->worldCol[0] = 0xFF;
-    l->worldCol[2] = 0x80;
-    l->colR = 0xFF;
-    l->colG = 0x80;
-    l->colB = 0x80;
-    l->worldCol[1] = 0x80;
-    l->worldRadius = 120.0f;
-    l->worldDirZ = 0.00006944444f;
-    l->worldCol[3] = -0x10;
-    l->radius = 120.0f;
-    l->intensity = 0.00006944444f;
-    l->worldDirW = 0;
-    l->f10 = -0x10;
-    l->mode = 0;
-    lightAdd(l);
     c28 = 0x14;
-    flags64 |= 0x2202002LL << 16;
-    radius = 20.0f;
-    createdFrame = frameNm;
-    *((char *)this + 0xAC) = 1;
-    *(int *)((char *)this + 0xA88) = 1;
-    f58[0] = -0.2f;
-    f58[2] = 0.6f;
-    f58[4] = 0.3f;
-    speedScale = 1.3f;
     moveSpeed = 0;
     turnSpeed = 1.2f;
     damageTaken = 0;
     active = 0;
     state = 0;
-    *(int *)((char *)this + 0x9FC) = 1;
-    *(float *)((char *)this + 0x64) = 1.0f;
+    f9FC = 1;
+    radius = 20.0f;
+    createdFrame = frameNm;
+    fAC = 0x10;
+    fA88 = 1;
+    flags64 |= 0x2202002LL << 16;
+    f58[0] = -0.2f;
+    f58[3] = 1.0f;
+    f58[2] = 0.6f;
+    f58[4] = 0.3f;
+    speedScale = 1.3f;
     if (!strcmp(levelName + 0x51, D_004858B8))
         setParameters(1.4f, 1.2f, 1.0f, 1.0f, 0.01f, 1);
     else
@@ -346,6 +328,7 @@ UndeadKnightClone::UndeadKnightClone(Point3 at, short h, char **tags) : Creature
     finishConstruction();
 }
 
+#ifdef NONMATCHING
 extern unsigned int asyncRandState;
 extern _texture *haloTexture5;
 extern float D_00481D14, D_00481D18, D_00481D1C;
