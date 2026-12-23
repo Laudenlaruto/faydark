@@ -104,7 +104,7 @@ HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectil
     fA8 = P_StartTrail(8, 35, 0.3219999969f, 4, 135, 100, 171, 255);
     P_ExtendTrail(fA8, this->pos);
     if (fA0 == 1 && fA4 == 0)
-        lightDeactivate(l);
+        lightDeactivate(&light);
 }
 #endif
 
