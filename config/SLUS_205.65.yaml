@@ -1048,8 +1048,8 @@ segments:
       - [0x12F590, cpp, decomp/torch_658]  # decompiled, see config/decompiled.txt
       - [0x12F700, asm, main/Torch]  # 2 funcs
       - [0x130030, cpp, decomp/torch_659]  # decompiled, see config/decompiled.txt
-      - [0x1302F8, asm, main/Candle]  # 3 funcs
-      - [0x1309E8, cpp, decomp/torch_660]  # decompiled, see config/decompiled.txt
+      - [0x1302F8, asm, main/Candle]  # 2 funcs
+      - [0x130890, cpp, decomp/torch_660]  # decompiled, see config/decompiled.txt
       - [0x130D48, asm, main/static_initialization_and_destruction_0_17]  # 1 funcs
       - [0x131008, cpp, decomp/savestubs_661]  # decompiled, see config/decompiled.txt
       - [0x131020, cpp, decomp/torch_662]  # decompiled, see config/decompiled.txt

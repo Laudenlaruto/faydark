@@ -194,10 +194,6 @@ Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
     flags |= 0x10008;
 }
 
-#ifdef NONMATCHING
-
-// Draft (82/86 aligned, size equal): f88 copies this->pos, not the parameter. Left: retail loads 51 before -16 for the
-// worldCol[0]/c28 stores (li order only); rasolve finds no register change.
 Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
 {
     Light *l = &light;
@@ -222,8 +218,8 @@ Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
     light.castsFloorLight = 1;
     flags |= 0x10001;
     f88 = this->pos;
-    light.worldCol[0] = 0x33;
     c28 = -16;
+    light.worldCol[0] = 0x33;
     light.worldCol[1] = 0x27;
     light.worldCol[2] = 0x12;
     f94 = 0;
@@ -231,7 +227,6 @@ Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
     light.worldCol[3] = 0;
     objectAddToRunList(this);
 }
-#endif
 
 extern ParticleDef lampParticle;
 
