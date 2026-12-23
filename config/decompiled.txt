@@ -6194,3 +6194,4 @@ netStartNetworkGameInit__Fv                   src/main/gameobject.cpp
 cvProcess__FPPc                               src/main/camera.cpp
 __8CatapultG6Point3sPPc                       src/main/catapult.cpp
 drawDialog__Fv                                src/main/playsoundfordlg.cpp
+steerAndRouteToPosition__8CreatureG6Point3       src/main/creature.cpp

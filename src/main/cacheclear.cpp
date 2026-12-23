@@ -426,9 +426,8 @@ void textureClear(void)
 }
 
 #ifdef NONMATCHING
-// Everything is retail's (the loops as in textureClear) except where the thread's gp comes from: retail reads the $gp
-// register itself (`add a2,zero,gp`, a hand-written instruction: inline asm in the original), ours loads the address of
-// _gp (lui/addiu) and so schedules the constants around it differently. No plain C++ spelling reads $gp.
+// FAKEMATCH: exact, with the thread's gp read by inline asm: retail's `add a2,zero,gp` is not an instruction the compiler makes, and
+// coreStartLoadingScreen (startnewworld.cpp) has the same one. tools/fakematch.py refuses `asm volatile`.
 struct ThreadParam {
     unsigned status;
     void (*entry)(void *);
@@ -442,7 +441,7 @@ extern ThreadParam texdecompress;
 extern char decompressStack[];
 extern "C" int CreateThread(ThreadParam *param);
 extern "C" int StartThread(int thread, void *arg);
-extern char _gp[];
+inline void *getGp() { void *gp; asm volatile("add %0, $0, $28" : "=r"(gp)); return gp; }
 void texDecompressThread(void *arg);
 void makeUnscrambleTable(void);
 
@@ -478,7 +477,7 @@ void textureInternalInit(void)
         texdecompress.entry = texDecompressThread;
         texdecompress.stack = decompressStack;
         texdecompress.stackSize = 0x4000;
-        texdecompress.gpReg = _gp;
+        texdecompress.gpReg = getGp();
         texdecompress.initPriority = 6;
         int id = CreateThread(&texdecompress);
         decompressThreadid = id;

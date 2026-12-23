@@ -316,7 +316,7 @@ void rejectForeignModules()
 
 extern int loadThreadID;
 extern char coreLoadingScreenRunning;
-extern unsigned char loadingScreenRequestExit;
+extern volatile unsigned char loadingScreenRequestExit;     // the loading thread waits for it
 extern "C" int ReferThreadStatus(int id, void *info);
 
 extern int engineDisplayDisable;
@@ -635,7 +635,6 @@ extern char D_0047AC70[];
 extern char D_0047AC80[];
 extern char D_0047AC90[];
 extern char D_0047ACA0[];
-extern char _gp[];
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" int CreateThread(LoadThreadParam *param);
 extern "C" int StartThread(int thread, void *arg);
@@ -645,9 +644,10 @@ void drawListClear();
 
 // Starts the loading-screen thread: loads a random loadN.lmp, copies its textures out of the lump and draws them for three
 // frames so they are resident, then starts the thread that animates them.
-// NONMATCHING 287/391 aligned: retail's `add a2,zero,gp` is a handwritten instruction (gp can't be read from C++), and the
-// loop counter / texture-copy destination registers (s5/fp/s7 in retail) are allocated differently.
 #ifdef NONMATCHING
+// FAKEMATCH: exact, with the thread's gp read by inline asm: retail's `add a2,zero,gp` is not an instruction the compiler makes, and
+// textureInternalInit (cacheclear.cpp) has the same one. tools/fakematch.py refuses `asm volatile`.
+inline void *getGp() { void *gp; asm volatile("add %0, $0, $28" : "=r"(gp)); return gp; }
 void coreStartLoadingScreen()
 {
     char name[0x50];
@@ -683,7 +683,7 @@ void coreStartLoadingScreen()
     _texture *foregrndb = (_texture *)lumpFindResource(name, D_0047ACA0);
     drawSizeOverEnable = 0;
     engineDisplayDisable = 4;
-    for (int n = 2; n >= 0; n--) {
+    for (int n = 0; n < 3; n++) {
         engineFrameStart(0x80000000, true);
         textureDrawColor(title, 0, 0, 6, 0x80606060);
         textureDrawColor(scrollmap, 0, 0, 6, 0x80606060);
@@ -699,14 +699,14 @@ void coreStartLoadingScreen()
         foregrndTexCopy[1] = *foregrndb;
         engineFrameEnd(false);
     }
-    drawListClear();
     drawSizeOverEnable = 1;
+    drawListClear();
     lumpUnload(lump);
     if (loadThreadID == -1) {
         loadThreadParam.entry = loadThreadMain;
         loadThreadParam.stack = loadStack;
         loadThreadParam.stackSize = 0x2000;
-        loadThreadParam.gpReg = _gp;
+        loadThreadParam.gpReg = getGp();
         loadThreadParam.initPriority = 5;
         loadThreadID = CreateThread(&loadThreadParam);
     }

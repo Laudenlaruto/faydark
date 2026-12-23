@@ -1232,6 +1232,7 @@ Creature::~Creature()
 
 #ifdef NONMATCHING
 #include "gameobject.h"     // LightEffect
+#include "vec.h"
 // 139/221 aligned, 0x37c vs 0x374. The spark loop agrees apart from registers once x of `to` and `dir` go
 // through pointers (as in numInRegion). Retail spills the loop counter (sp+0xA0) and holds &this->pos in s6
 // (ours the other way round), and keeps `off` ({0,0,44}) in memory for the at.x/at.z adds (ours folds it).
@@ -1887,23 +1888,18 @@ int Creature::move2(Point3 delta)
 #endif
 
 
-#ifdef NONMATCHING
-// 342/389 aligned, 0x618 vs 0x624, frame 0x100 vs 0x110: same opening problem as steerToPosition (retail
-// presets $v0 = 1 for the shared `return 1` exit before the distance maths and computes d through a hoisted
-// pointer); the rest of the control flow agrees.
+#include "vec.h"
+inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
+
 // Walk towards `target`, steering round walls and, when the straight line is blocked, following route
 // points; also notices when the creature is stuck and moves it to an empty spot. Returns 1 when already
 // there.
 int Creature::steerAndRouteToPosition(Point3 target)
 {
     Point3 dest = target;
-    Point3 d;
-    Point3 *pd = &d;
     Point3 *me = &pos;
-    pd->x = target.x - me->x;
-    d.y = target.y - me->y;
-    d.z = target.z - me->z;
-    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    Point3 d = target - *me;
+    float dist = length3(d);
     if (dist < radius)
         return 1;
     if (!((frameNm ^ frameSlot) & 7) && dist < radius + radius) {
@@ -1912,10 +1908,7 @@ int Creature::steerAndRouteToPosition(Point3 target)
         if (a >= 0x4001)
             return 1;
     }
-    Point3 from;
-    from.x = pos.x;
-    from.y = pos.y;
-    from.z = pos.z + 13.0f;
+    Point3 from(pos.x, pos.y, pos.z + 13.0f);
     float clear = worldHitscan(world, from, d, 1.1f, 3);
     if (!processing && !((frameNm ^ frameSlot) & 7)) {
         float reach = radius + 10.0f;
@@ -1927,7 +1920,7 @@ int Creature::steerAndRouteToPosition(Point3 target)
         dest.y = dest.y + pos.y;
         dest.z = dest.z + pos.z;
     } else {
-        if (stunStart > stuckCheckFrame) {
+        if (stuckCheckFrame > stunStart) {
             clear = 0.5f;
             if (!routeSideFlag)
                 clear = 1.5f;
@@ -1956,17 +1949,11 @@ int Creature::steerAndRouteToPosition(Point3 target)
         pv->x = pv->x * 0.5f;
         pv->y = pv->y * 0.5f;
     }
-    if ((unsigned char)slowPct - 1 < 0x3C)
+    if (slowPct > 0 && slowPct <= 0x3C)
         speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
-    Point3 mv;
-    float vx = icos(heading) * speed;
-    float vy = isin(heading) * speed;
-    mv.x = vx;
-    mv.y = vy;
-    mv.z = 0;
+    Point3 mv = Point3((icos(heading) * speed), (isin(heading) * speed), 0);
     move2(mv);
-    Point3 *last = &lastPos;
-    if (cutMode || distSq(&pos, last) > 5.0f) {
+    if (cutMode || distSq(&pos, (&lastPos)) > 5.0f) {
         lastPos = pos;
         lastMoveFrame = stunStart;
     } else if (stuckCheckFrame < stunStart && lastMoveFrame < stunStart - 300) {
@@ -1977,7 +1964,7 @@ int Creature::steerAndRouteToPosition(Point3 target)
             routeSideFlag = 1;
     } else if (stuckCheckFrame == stunStart && lastMoveFrame < stunStart - 300) {
         char found = 0;
-        Point3 spot = objectFindEmptySpot(pos, (int)radius, 0x48, &found);
+        Point3 spot = objectFindEmptySpot(pos, 0x48, (int)radius, &found);
         if (found) {
             pos = spot;
             objectUpdateInGrid(this);
@@ -1985,7 +1972,6 @@ int Creature::steerAndRouteToPosition(Point3 target)
     }
     return 0;
 }
-#endif
 
 
 #ifdef NONMATCHING

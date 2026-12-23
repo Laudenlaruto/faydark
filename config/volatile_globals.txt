@@ -10,3 +10,4 @@ texDecodeStarted   shared with texDecompressThread (the decompression thread set
 decodeQHead        decode request ring, consumed by texDecompressThread; with decodeQTail fixes textureClear
 decodeQTail        decode request ring, advanced by texDecompressThread; fixes textureClear (re-read for decodeQHead = decodeQTail)
 draw               shared with vblankHandler (the vblank interrupt scans draw+0x24.. and writes draw+0x38/0x3C); fixes engineGetField
+loadingScreenRequestExit shared with loadThreadMain (the loading-screen thread loops until it is set); fixes coreStartLoadingScreen (its store stays out of StartThread's delay slot)
