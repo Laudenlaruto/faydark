@@ -3,14 +3,16 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-23 (scheduled run): libkernl timers and startup, type_info functions
-- Progress 31.365% of code bytes, 5263 functions (from 31.018%, 5128).
+- Progress 31.364% of code bytes, 5262 functions (from 31.018%, 5128).
 - main/SetT2 (new src/lib/sce/timer.c): 21 matched, 15 drafts, unit partial. Several drafts are exact only with `volatile`
   struct fields (the handler shares the state), which tools/fakematch.py rejects; they are marked `// FAKEMATCH`.
   The rest read or set `$gp`, end in `sync; ei`, or miss by retail's two nops before `div.s`.
 - supplement_crt0, setup, setup_2: syscall-table setup and the kCopy copies matched; syscall stubs, DIntr/EIntr, SetT2 and
   counter_overflow_handler are noted as NONMATCHING (hand-written assembly), units partial. Removed the unbuilt
   src/main/setup_2.c (its kCopy is now in initalarmsetup.c).
-- main/GameObject_3 (wip, 167 todo): listed the destructors and type_info functions that already compile identically.
+- Next: `Goblin` (member at 0x3D8), `Orc` (0x468) and `SpiderQueen` (0x3E4) destructors pass match.py once that member is a `ListHead`; not yet verified in a full build.
+- Do not list placement `operator new[]` (0x21B4F8) as it is: the 8 bytes left after it get a 0-function asm segment with no .s file, and `configure.py` fails.
+- main/GameObject_3 (wip, 168 todo): listed the destructors and type_info functions that already compile identically.
   `Skill` no longer derives from a made-up `Spell` base; creature.h's `Spell` has a ListHead at 4.
   jumpGateHubReset moved to its own file (header fragility).
 - Next in GameObject_3: type_info functions that inline their base's (retail is longer than ours), and destructors that
