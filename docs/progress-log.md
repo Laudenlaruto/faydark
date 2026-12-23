@@ -6,7 +6,7 @@ Newest first. One entry per working session / scheduled run.
 - Progress 31.539% of code bytes, 5319 functions (from 31.364%, 5262).
 - main/GameObject_3: StaticFire::newWind, the Lantern and LavaBomb constructors, Skill::getRampDamage, about 20 monster,
   object and spell destructors, and 31 `__tf` functions (stand-in files src/main/typeinfo1.cpp and typeinfo2.cpp).
-  Unit partial.
+  Unit stays wip (113 todo).
 - Left: `__tf` functions with inlined intermediate bases (see matching-notes); destructors whose key function is not
   compiled in the normal build; Boat (declaring `~Vehicle` in boatctor.cpp breaks `__tf7Vehicle`) and
   FireArrowProjectile (needs a 0x50-byte Projectile with an inline destructor; changing gameobject.h regressed others).
