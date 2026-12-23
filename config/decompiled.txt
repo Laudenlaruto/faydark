@@ -5280,3 +5280,7 @@ _$_6Minion src/main/minion.cpp
 _$_8Skeleton src/main/skeleton.cpp
 _$_12UndeadKnight src/main/gameobject.cpp
 _$_13DiseaseCorpse src/main/diseasecorpse.cpp
+_$_7EggSack src/main/gothtrap.cpp
+_$_8HateGate src/main/gothtrap.cpp
+_$_8HateInto src/main/gothtrap.cpp
+_$_10SpawnMummy src/main/mummyking.cpp

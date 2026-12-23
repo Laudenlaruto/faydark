@@ -117,11 +117,6 @@ inline DustDevil::DustDevil(Point3 pos) : GameObject(pos, 0, 0)
     objectAddToRunList(this);
 }
 
-DustDevil::~DustDevil()
-{
-    P_DeleteParticleSystem(particles);
-}
-
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 
 #ifdef NONMATCHING

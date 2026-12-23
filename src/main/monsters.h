@@ -605,6 +605,8 @@ public:
     void msg_draw();
 };
 
+void P_DeleteParticleSystem(int id);
+
 // Unit main/MummyKing: a whirl of sand that spawns a mummy once.
 class DustDevil : public GameObject {
 public:
@@ -612,7 +614,7 @@ public:
     int startFrame;             // 0x50: frameNm to wait for
     int particles;              // 0x54: particle system
     DustDevil(Point3 pos);
-    ~DustDevil();
+    ~DustDevil() { P_DeleteParticleSystem(particles); }  // inline: ~SpawnMummy folds it in
     void msg_run();
 };
 

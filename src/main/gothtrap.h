@@ -3,6 +3,7 @@
 #define GOTHTRAP_H
 
 #include "autoprop.h"
+#include "creature.h"  // FxCreatureState
 #include "vec.h"
 
 void objectAlwaysDraw(GameObject *obj);
@@ -20,6 +21,7 @@ public:
     int tint[4];                // 0x1B8
     char pad1C8[0x1D0 - 0x1C8];
     AutoPropLP(char *name, Point3 pos, short heading, char **res);
+    ~AutoPropLP();              // out of line (autoprop.cpp)
 };
 
 class EggSack : public AutoPropLP {
@@ -60,12 +62,16 @@ public:
 
 class HateGate : public AutoProp {
 public:
+    char pad190[0x198 - 0x190];
+    FxCreatureState fx;         // 0x198
     HateGate(char *name, Point3 pos, short heading, char **res);
     void msg_run();
 };
 
 class HateInto : public AutoProp {
 public:
+    char pad190[0x198 - 0x190];
+    FxCreatureState fx;         // 0x198
     HateInto(char *name, Point3 pos, short heading, char **res);
     void msg_run();
 };
