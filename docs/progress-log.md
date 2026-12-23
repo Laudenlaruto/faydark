@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-23 (scheduled run, 22:30 UTC): near-miss drafts rewritten with small inline helpers
+- Progress 32.804% of code bytes, 6137 functions.
+- Matched (10): SpellUndeadShield::handleShieldHit, invShutDown, VILList::PriorityInsert, VIPlane::operator() on three
+  points, item::setupHalo, drawDialog, GnomeNavigator::msg_run, DoorSwing::msg_run, AntQueen::findEvadeDestination,
+  AntQueen::AntQueen.
+- Closer but still NONMATCHING: PokeReflector::msg_poke 41/43, advanceFrame 181/191, drawCharacterCallBack 96/100
+  (delay-slot and case-tail scheduling), other near-misses left: objectRadialDamage (134/135, `mul.s`/`add.s`
+  order), engineMemReport (61/62, one `subu` placement), animInc (51/52, constant load position; 250 s permuter: no 0).
+- Blocker: the 67 todo `__tf` functions of main/GameObject_3 need `-finline-functions -fkeep-inline-functions` lines for
+  typeinfo4/5 in config/cflags.txt (without them match.py matches only 6 of 124 and 3 of 34), which a run may not change.
+
 ## 2026-12-23 (scheduled run, 20:30 UTC): object natives, particle attributes, engine accessors and containers
 - Progress 32.347% of code bytes, 6104 functions (from 31.822%, 5390).
 - main amx natives: 15 moved or new in src/main/amxobjects.cpp (delete/follow/friendly/hide/show/move monster, trigger,

@@ -963,10 +963,10 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
 }
 
 #ifdef NONMATCHING
-// objectRadialDamage: 134/135 aligned, same size. Only left: retail emits the `mul.s min*0.5` before `add.s dx+dy`
+// objectRadialDamage: 134/135 aligned, same size. Only left: retail emits the `mul.s min*0.333` before `add.s dx+dy`
 // (we emit the add first); a named `sum`/`least`/`half` temporary or swapping dx/dy does not change it, permuter 120 s: no 0.
 // Hurts every object near pos: the damage falls off linearly from maxDamage at `inner` to nothing at `outer`, with the
-// distance approximated as |dx| + |dy| - 0.5 * min(|dx|, |dy|) minus the target's radius.
+// distance approximated as |dx| + |dy| - 0.333 * min(|dx|, |dy|) minus the target's radius.
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
                         int ignoreFlags)
 {

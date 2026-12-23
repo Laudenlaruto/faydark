@@ -642,3 +642,18 @@ section, one bullet each, subject in bold first.
 - A light recoloured afterwards is a chain, `light.colR = light.worldCol[0] = 0;` (MissileWeapon).
 - `tools/stmt_moves.py <file> <function>` tries independent statements in other places, for a draft whose only difference is
   the order of a few stores (it finished LightEffect and Vampire). It is slow: give it `-t 600` in the background.
+- **Inline message writers:** `lw` of a value then `sb` into a message means an inline helper with `int` parameters
+  (invShutDown).
+- **`switch` for two cases:** retail's `beql; beql; b default` with a shared tail is a `switch`, not if/else-if
+  (VILList::PriorityInsert).
+- **Cross product signs:** `-x * v.z + z * v.x` gives `neg.s` + `add.s` (VIVect3::operator^).
+- **Inline clamp helper:** `atLeast(v, lo)` makes retail compare against a register holding the constant (`li; slt`)
+  where a literal gives `slti` (drawDialog, advanceFrame).
+- **Local bool before `||`:** `int reached = f(); if (reached || cond)` gives a shared-tail layout that the direct `||`
+  does not (GnomeNavigator::msg_run).
+- **Expression in the argument:** writing `(short)a * (signed char)b` directly in the call keeps the early loads
+  (DoorSwing::msg_run).
+- **Inline setters:** a `setColor`/`setPoint` helper with value parameters evaluates the values before the stores, which
+  changes store order and tail merging (AntQueen::findEvadeDestination, drawCharacterCallBack).
+- **Literal order:** float literals are pooled in statement order; if retail stores two of them into each other's fields,
+  check the pool values and reorder the statements rather than the values (AntQueen::AntQueen).
