@@ -131,6 +131,8 @@ Do not use leaked SDK material.
 |---|---|---|
 | `libpkt_gif.c` | libpkt (GIF packets) | 12/12 |
 | `waitdma.c` | libdma | 19/19 |
+| `supplement_crt0.c` | libkernl (startup, syscall table) | 6/10 (4 are syscall stubs) |
+| `timer.c` | libkernl (timers, alarms) | 21 matched, the rest drafts |
 | `libgraph.c` | libgraph | 8/16 (2 drafts; 6 are asm) |
 | `getromname.c` | libscf | 11/21 (10 drafts) |
 | `queueinit.c` | libkernl (tty queue) | 3/7 (sceTty* not written) |

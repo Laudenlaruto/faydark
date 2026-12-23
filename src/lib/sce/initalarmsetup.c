@@ -23,3 +23,13 @@ void InitAlarm(void)
             setup_002DDD60(SysEntry_00445968[i * 2], GetEntryAddress_002DDDB8(SysEntry_00445968[i * 2]));
     }
 }
+
+int kCopy_002DDD80(unsigned int *dst, unsigned int *src, unsigned int size)
+{
+    unsigned int i;
+
+    size >>= 2;
+    for (i = 0; i < size; i++)
+        *dst++ = *src++;
+    return 0;
+}

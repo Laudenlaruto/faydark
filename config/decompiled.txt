@@ -5181,3 +5181,10 @@ TimerUSec2BusClock src/lib/sce/timer.c
 SetT2_COUNT src/lib/sce/timer.c
 SetT2_MODE src/lib/sce/timer.c
 SetT2_COMP src/lib/sce/timer.c
+supplement_crt0 src/lib/sce/supplement_crt0.c
+kCopy_002DD718 src/lib/sce/supplement_crt0.c
+kFindAddress src/lib/sce/supplement_crt0.c
+GetSystemCallEntry src/lib/sce/supplement_crt0.c
+InitSystemCallTableAddress src/lib/sce/supplement_crt0.c
+kCopy_002DD960 src/lib/sce/initexecps2.c
+kCopy_002DDD80 src/lib/sce/initalarmsetup.c
