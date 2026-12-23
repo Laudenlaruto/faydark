@@ -6170,3 +6170,7 @@ msg_draw__13MissileWeapon                        src/main/prop.cpp
 __17VehicleBodySphereP7Vehicleff                 src/main/container.cpp
 bodyInit__FP5_bodyfffff                          src/main/body.cpp
 createNewInstance__9MGGlobalsP12MegatileInstiiiifiiP6MGInst src/main/megatileinst.cpp
+__6PhPropG6Point3P8Matrix34PcN23liPQ24item11descriptionf src/main/prop.cpp
+__4PropG6Point3P12_modelHeaderP8_textureli       src/main/prop.cpp
+__3NPCG6Point3sPPc                               src/main/npc.cpp
+_$_8Catapult                                     src/main/catapult.cpp

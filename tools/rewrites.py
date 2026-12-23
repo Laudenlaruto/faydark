@@ -8,7 +8,7 @@ field -> its constructor or operator+; a loop that counts down -> up; do/while -
 once -> its expression; `x = x + y` <-> `x += y`; the operands of + and * the other way round; then single statement moves.
 Prints the result: check it with tools/match.py, and keep it only if it reads naturally.
 """
-import argparse, os, random, re, shlex, shutil, subprocess, sys, tempfile, time
+import itertools, argparse, os, random, re, shlex, shutil, subprocess, sys, tempfile, time
 from difflib import SequenceMatcher
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -201,7 +201,67 @@ def types(b):
             if t != m[2]: yield f"{t} {m[3]}", b[:m.start()] + f"{m[1]}{t} {m[3]} = " + b[m.end():]
 def order(b):
     for l in moves(b.split("\n")): yield "move", "\n".join(l)
-STRUCT = (points, points2, loops, ternaries, temps, tests)
+LV = r"[A-Za-z_][\w.\->\[\]]*"
+def chains(b):
+    """x = 0; y = 0;  ->  x = y = 0;  the stores of one constant close to each other, in any order"""
+    L = b.split("\n"); pat = re.compile(rf"^( *)({LV}) = (-?[\d.]+f?|0x[0-9A-Fa-f]+);$")
+    for i, l in enumerate(L):
+        m = pat.match(l)
+        if not m: continue
+        g = [i]
+        for j in range(i + 1, min(i + 9, len(L))):
+            if "{" in L[j] or "}" in L[j] or not L[j].startswith(m[1]): break
+            n = pat.match(L[j])
+            if n and n[3] == m[3]: g.append(j)
+        for z in range(2, min(len(g), 5) + 1):
+            v = [pat.match(L[k])[2] for k in g[:z]]; orders = list(itertools.permutations(v)) if z <= 3 else [v, v[::-1]]
+            for o in orders:
+                t = f"{m[1]}{' = '.join(o)} = {m[3]};"; keep = set(g[:z])
+                yield f"chain {z}", "\n".join(t if k == g[0] else x for k, x in enumerate(L) if k == g[0] or k not in keep)
+                if g[z - 1] != g[0] + z - 1: yield f"chain {z} late", "\n".join(t if k == g[z - 1] else x for k, x in enumerate(L) if k == g[z - 1] or k not in keep)
+def members(b):
+    """int n = 0; ... n++ ... count = n;  ->  the member itself"""
+    for m in re.finditer(rf"(?m)^( *)(?:unsigned )?(?:int|short|char|float|long) ({ID}) = ([^;\n]+);\n", b):
+        v = m[2]; rest = b[m.end():]
+        for t in {x[1] for x in re.finditer(rf"(?m)^ *({LV}) = {v};\n", rest)}:
+            if uses(v, t): continue
+            n = re.sub(rf"(?m)^ *{re.escape(t)} = {v};\n", "", rest); n = b[:m.start()] + f"{m[1]}{t} = {m[3]};\n" + re.sub(rf"(?<![\w.>]){v}\b", lambda _: t, n); yield f"{v} is {t}", n
+            for l, w in whiles(n): yield f"{v} is {t}, {l}", w
+def whiles(b):
+    for m in re.finditer(r"(?m)^( *)if \(([^\n]+)\) \{\n((?: *[\w *]+ = [^;\n]+;\n)?)( *)do \{\n", b):
+        j = block(b, b.index("{", m.start())); k = block(b, m.end() - 2); w = re.match(r" while \(([^\n]+)\);\n *\}$", b[k:j])
+        if not w: continue
+        body = b[m.end():b.rfind("\n", 0, k) + 1]; d = re.match(rf" *(.+?)({ID}) = ([^;]+);\n$", m[3]) if m[3] else None
+        if w[1] == m[2] or (d and w[1] == d[2] and d[3] == m[2]): yield "while", b[:m.start()] + (f"{m[1]}{m[3].strip()}\n" if m[3] else "") + f"{m[1]}while ({w[1]}) {{\n{body}{m[1]}}}" + b[j:]
+        yield "do without if", b[:m.start()] + m[3] + b[m.start(4):k] + b[k:k + b[k:].index(";\n") + 1] + b[j:]
+    for m in re.finditer(rf"(?m)^( *)if \((?:([\w.\->]+) > 0|0 < ([\w.\->]+))\) \{{\n( *for \((?:int )?({ID}) = 0; \5 < ([\w.\->]+);)", b):
+        j = block(b, b.index("{", m.start()))
+        if (m[2] or m[3]) == m[6]: yield "for without if", b[:m.start()] + b[m.start(4):b.rfind("\n", 0, j - 1)] + b[j:]
+def index(b):
+    """T *p = a; for (i = 0; ..; i++, p++) p->x  ->  a[i].x"""
+    for m in re.finditer(rf"(?m)^( *)(?:const )?(?:struct )?\w+ \*({ID}) = ([^;\n]+);\n", b):
+        p, x = m[2], m[3]; rest = b[m.end():]; f = re.search(rf"for \((?:int |short )?({ID}) = 0; [^;\n]+; [^)\n]*\)", rest)
+        if not f: continue
+        i = f[1]; e = x if re.fullmatch(LV, x) else f"({x})"; n = rest.replace(f"{f[0]}", re.sub(rf", (?:{p}\+\+|\+\+{p})", "", f[0]), 1)
+        n = re.sub(rf"(?m)^ *(?:{p}\+\+|\+\+{p}|{p} \+= 1);\n", "", n, count=1)
+        if n == rest: continue
+        n = re.sub(rf"(?<![\w.>]){p}->", f"{e}[{i}].", n); n = re.sub(rf"(?<![\w.>)])\*{p}\b", f"{e}[{i}]", n); n = re.sub(rf"(?<![\w.>]){p}\[0\]", f"{e}[{i}]", n)
+        yield f"{p} by index", b[:m.start()] + re.sub(rf"(?<![\w.>]){p}\b", f"&{e}[{i}]", n)
+def branches(b):
+    NEG = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
+    def neg(c):
+        q = re.fullmatch(r"([^&|<>=!]+) (==|!=|<|>|<=|>=) ([^&|<>=!]+)", c)
+        if q: return f"{q[1]} {NEG[q[2]]} {q[3]}"
+        if re.fullmatch(r"!(\w[\w.\->\[\]]*|\([^()]*\))", c): return c[1:]
+        return f"!{c}" if re.fullmatch(r"\w[\w.\->\[\]]*", c) else f"!({c})"
+    for m in re.finditer(r"(?m)^( *)if \(([^\n]+)\) \{\n", b):
+        j = block(b, m.end() - 2); x = b[m.end():j - 1]; w = re.match(r" else \{\n", b[j:])
+        if w:
+            k = block(b, j + w.end() - 2); yield "swap if/else", b[:m.start()] + f"{m[1]}if ({neg(m[2])}) {{\n" + b[j + w.end():k - 1] + "} else {\n" + x + "}" + b[k:]
+        elif not b[j:].strip() and not m[1][4:]: yield "early return", b[:m.start()] + f"{m[1]}if ({neg(m[2])})\n{m[1]}    return;\n" + x.rstrip(" ").rstrip("\n") + b[j:]
+    for m in re.finditer(r"(?m)^    if \(([^\n]+)\)\n        return;\n", b):
+        if not re.search(r"(?m)^    return\b", b[m.end():]): yield "if around", b[:m.start()] + f"    if ({neg(m[1])}) {{\n" + b[m.end():].rstrip("\n") + "\n    }"
+STRUCT = (points, points2, loops, ternaries, temps, tests, chains, members, whiles, index, branches)
 def improve(f, limit, log=print):
     t0 = time.time(); best = f.start; top = f.score(best); first = top; done = []; seen = {best}
     while top < f.top and time.time() - t0 < limit:

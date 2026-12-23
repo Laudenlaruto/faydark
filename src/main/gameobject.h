@@ -859,8 +859,8 @@ public:
     int msg_save(char *buf);
     void setState(int s);
     void msg_trigger(int id);
-#ifdef NONMATCHING
     NPC(Point3 pos, short heading, char **tags);
+#ifdef NONMATCHING
     void msg_run();
     void msg_draw();
 #endif

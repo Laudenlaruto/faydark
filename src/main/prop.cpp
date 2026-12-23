@@ -1289,22 +1289,16 @@ Prop::Prop(Point3 at, char *lump, char *modelName, char *textureName, long drawF
     init(props);
 }
 
-#ifdef NONMATCHING
-// 89/101 aligned, same size: register numbering only (retail keeps the long in s0 and the texture in s1, and the seed
-// temporary in a3 where ours picks a2), plus the order of the vtable and f30 stores and of the f4C/fE8 stores.
 // The same with the model and texture given.
 Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, int props) : GameObject(at, 0, 0)
 {
-    seed = seed * 0x19660D + 0x3C6EF35F;
-    float zero = 0.0f;
-    fFC.y = zero;
-    fFC.x = zero;
-    f30 = zero;
-    heading = seed >> 16;
+    f4C = model;
     fE8 = drawFlags;
     f50 = texture;
-    f4C = model;
+    seed = seed * 0x19660D + 0x3C6EF35F;
+    heading = seed >> 16;
     f10C = 0;
+    f30 = fFC.x = fFC.y = 0.0f;
     int minX, minY, minZ, maxX, maxY, maxZ;
     modelGetBoundingBox(model, drawFlags, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
     float cx = (minX + maxX) >> 1;
@@ -1322,7 +1316,6 @@ Prop::Prop(Point3 at, _modelHeader *model, _texture *texture, long drawFlags, in
     }
     init(props);
 }
-#endif
 
 // ParticleProp::ParticleProp is in particlepropctor.cpp (it has Prop's constructor inlined).
 
@@ -2356,10 +2349,6 @@ PhProp::PhProp(Point3 at, _modelHeader *model, _texture *texture, long drawFlags
     }
 }
 
-#ifdef NONMATCHING
-// 107/200 aligned, 0x338 vs retail 0x344. Structure is retail's (Prop called with c | 4, log2 loop reusing the -1,
-// offset rotated through a stack temporary); left: retail keeps the matrix in s0 and `at` in s3 (we swap them),
-// reads pos through a pointer register, and orders the loads of the offset differently.
 // The same, oriented by a matrix: the offset of the prop from the given point is rotated by it.
 PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture, long drawFlags, int c,
                item::description *d, float sc)
@@ -2373,28 +2362,14 @@ PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture,
         glows = 1;
         flags = (flags | 0x100000) & ~0x800;
     }
-    int log2 = -1;
-    f22C = log2;
+    f22C = -1;
     f23A = 0;
     f234 = 0;
-    if (fE8) {
-        unsigned long long bits = fE8;
-        do {
-            bits >>= 1;
-            log2++;
-        } while (bits);
-        f22C = log2;
-    }
-    Point3 off;
-    off.x = pos.x - at.x;
-    off.y = pos.y - at.y;
-    off.z = pos.z - at.z;
+    for (unsigned long long bits = fE8; bits; bits >>= 1)
+        f22C++;
+    Point3 off = pos - at;
     matTransform(&off, &f110, &off);
-    Point3 p;
-    p.x = at.x + off.x;
-    p.y = at.y + off.y;
-    p.z = at.z + off.z;
-    pos = p;
+    pos = at + off;
     initStuff(c);
     if (glows && (c & 0x19)) {
         char name[0x40];
@@ -2404,7 +2379,6 @@ PhProp::PhProp(Point3 at, Matrix34 *mat, char *lump, char *model, char *texture,
     }
     flags |= 0x2000;
 }
-#endif
 
 // "PickUp <item name> x <count>"
 int PhProp::msg_getPokeName(unsigned short *buf, int who)

@@ -62,17 +62,14 @@ extern char D_00485820[];   // "%s.tex"
 extern char D_00485828[];   // "idle"
 extern char D_00472060[];   // "change%d"
 
-#ifdef NONMATCHING // the declaration `NPC(Point3, short, char **);` in class NPC is gated too
-// 192/224 aligned, 0x378 vs 0x380: the logic is right; retail keeps the lump pointer in s2 (ours s3), the tag-name constants in
-// s1 and the model/texture pointers in s1 too, and has a nop before the `change%d` loop that ours lacks.
 // Placed from the level: the lump, model, texture and name come from the object's tags (a "npc.lmp" lump means none given).
 NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0f, tags)
 {
     char *self = (char *)this;
+    radius = 20.0f;
+    c28 = 0x24;
     flags |= 0x1000008;
     flags |= 0x100000;
-    c28 = 0x24;
-    radius = 20.0f;
     turnSpeed = 0.5f;
     moveSpeed = 60.0f;
     state = 0;
@@ -89,18 +86,16 @@ NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0
         objectAddToDeleteList(this);
         return;
     }
-    char *model = self + 0x3E0;
     if (findTagString(D_00485808, 0))
-        sprintf(model, D_00485810, findTagString(D_00485808, 0));
+        sprintf(self + 0x3E0, D_00485810, findTagString(D_00485808, 0));
     else
-        sprintf(model, D_00485810, lumpName + 0x6C);
-    *(void **)(self + 0x420) = lumpFindResource(lumpName, model);
-    char *tex = self + 0x400;
+        sprintf(self + 0x3E0, D_00485810, lumpName + 0x6C);
+    *(void **)(self + 0x420) = lumpFindResource(lumpName, self + 0x3E0);
     if (findTagString(D_00485818, 0))
-        sprintf(tex, D_00485820, findTagString(D_00485818, 0));
+        sprintf(self + 0x400, D_00485820, findTagString(D_00485818, 0));
     else
-        sprintf(tex, D_00485820, lumpName + 0x6C);
-    *(void **)(self + 0x424) = lumpFindResource(lumpName, tex);
+        sprintf(self + 0x400, D_00485820, lumpName + 0x6C);
+    *(void **)(self + 0x424) = lumpFindResource(lumpName, self + 0x400);
     AnimationState *a = &animation;
     animInitState(a);
     AnimationHeader *idle = (AnimationHeader *)objectFindAnimation(this, D_00485828);
@@ -122,7 +117,6 @@ NPC::NPC(Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, 8.0
         flags &= ~0x100000;
     finishConstruction();
 }
-#endif
 
 // Saves the NPC: its lump name, two more names from its record, a short at 0x42A, the chunk set and the speed.
 int NPC::msg_save(char *buf)

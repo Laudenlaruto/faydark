@@ -4,9 +4,9 @@
 extern char D_00477798[];       // "catapult.lmp"
 extern char D_004777D8[];       // "catapult.anm"
 
-#ifdef NONMATCHING
 class FireBomblet;
-struct CatapultFields {
+class Catapult : public GameObject {
+public:
     signed char active;         // 0x4C: objectActiveProcessing result
     char pad4D;
     signed char loaded;         // 0x4E: a bomblet is held
@@ -17,21 +17,19 @@ struct CatapultFields {
     signed char hidden;         // 0x56: "hide" tag, no blockers around it
     signed char disabled;       // 0x57
     GameObject *shot;           // 0x58: deleted with the catapult in a cutscene
-};
-
-// The animation player is a base class (its destructor is called with 0, a member's with 2).
-class Catapult : public GameObject, public CatapultFields, public AnimationState4 {
-public:
-    Catapult(Point3 pos, short heading, char **tags);
+    AnimationState4 anim;       // 0x5C
     Point3 attach;             // 0xE4: where the bomblet is held
     float speed;                // 0xF0: launch speed
     int delay;                  // 0xF4: frames before it acts
     ListHead targets;           // 0xF8: nodes whose objects are deleted with it
     ~Catapult();
+    AnimationState *animState() { return &anim; }
+#ifdef NONMATCHING
+    Catapult(Point3 pos, short heading, char **tags);
     void msg_run();
     void msg_hurt(float damage, GameObject *from, int kind);
-    AnimationState *animState() { return this; }
     void msg_draw();
+#endif
     int msg_save(char *buf);
     int msg_load(char *buf);
     void msg_trigger(int id);
@@ -39,9 +37,7 @@ public:
 
 extern signed char cutMode;
 
-// NONMATCHING (matches under match.py, instruction for instruction): the animation state has to be a base class (retail
-// calls its destructor with 0, a member's gets 2), which makes this the key function of Catapult and puts its vtable
-// into the object; tools/place_data.py then trips over a relocation against a COMMON symbol and the build stops.
+// In a cutscene the shot goes with it; the objects in its list always do.
 Catapult::~Catapult()
 {
     for (ListNode *n = targets.first; n != 0;) {
@@ -55,18 +51,6 @@ Catapult::~Catapult()
     if (shot != 0 && cutMode != 0)
         delete shot;
 }
-#else
-class Catapult : public GameObject {
-public:
-    char pad4C[0x5C - 0x4C];
-    AnimationState anim;        // 0x5C
-    AnimationState *animState() { return &anim; }
-    int msg_save(char *buf);
-    int msg_load(char *buf);
-    void msg_trigger(int id);
-};
-#endif
-
 // One byte: whether the animation is playing.
 int Catapult::msg_save(char *buf)
 {
@@ -156,7 +140,7 @@ void Catapult::msg_run()
         delay--;
         return;
     }
-    float t = slots[0].f18;
+    float t = anim.slots[0].f18;
     if (!fired && !loaded) {
         if (t < 2.100179911f) {
             fired = 1;
@@ -187,7 +171,7 @@ void Catapult::msg_run()
         }
         fired = 0;
     }
-    if (count)
+    if (anim.count)
         animAdvanceAnimation(animState(), &pos, 0, 0);
     if (shot)
         modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, animState(), 0, &((FireBomblet *)shot)->pos,

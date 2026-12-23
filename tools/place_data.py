@@ -64,6 +64,8 @@ def placements(obj_path: Path, func: str, retail: Retail):
     e = ELFFile(open(obj_path, "rb"))
     sections = list(e.iter_sections())
     symtab = e.get_section_by_name(".symtab")
+    # undefined, absolute and common symbols are in no section (0xff03, MIPS' small common, is a plain number to elftools)
+    in_section = lambda sym: isinstance(sym["st_shndx"], int) and sym["st_shndx"] < len(sections)  # noqa: E731
     text = next((s for s in sections if s.name.startswith(".text") and s["sh_size"]), None)
     if text is None:
         return {}
@@ -86,7 +88,7 @@ def placements(obj_path: Path, func: str, retail: Retail):
                 his[r["r_info_sym"]].append(r["r_offset"])
         for r in relocs:
             sym = symtab.get_symbol(r["r_info_sym"])
-            if not isinstance(sym["st_shndx"], int):
+            if not in_section(sym):
                 continue
             target_sec = sections[sym["st_shndx"]]
             name = target_sec.name
@@ -120,7 +122,7 @@ def placements(obj_path: Path, func: str, retail: Retail):
                 if r["r_info_type"] != R_MIPS_32:
                     continue
                 sym = symtab.get_symbol(r["r_info_sym"])
-                if not isinstance(sym["st_shndx"], int):
+                if not in_section(sym):
                     continue
                 target = sections[sym["st_shndx"]]
                 if target.name in placed or target.name.startswith(SKIP) or not (target["sh_flags"] & 2):
