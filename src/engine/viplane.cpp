@@ -46,10 +46,6 @@ int VIPlane::LineIntersection(const VIVect3 &a, const VIVect3 &b, float &t, VIVe
     return 0;
 }
 
-#ifdef NONMATCHING
-// 69/86, 4 bytes short: `e1 = b; e1 -= a;` (like e2) gives retail's 80-byte frame (`e1 = b - a` made a temporary and
-// 16 bytes more). Left: retail computes the cross product's y as `(-e2.x) * e1.z + e2.z * e1.x` (a neg.s) where ours
-// subtracts the products, and orders the multiplies differently.
 // The plane through a, b and c; 0 when they are in line.
 int VIPlane::operator()(const VIVect3 &a, const VIVect3 &b, const VIVect3 &c)
 {
@@ -66,7 +62,6 @@ int VIPlane::operator()(const VIVect3 &a, const VIVect3 &b, const VIVect3 &c)
     d = 0.0f;
     return 0;
 }
-#endif
 
 VIPlane &VIPlane::operator=(const VIPlaneD &p)
 {

@@ -41,7 +41,7 @@ public:
     VIVect3 &operator*=(const VIVect3 &v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
     VIVect3 &operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
     // cross product
-    VIVect3 operator^(const VIVect3 &v) const { return VIVect3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
+    VIVect3 operator^(const VIVect3 &v) const { return VIVect3(y * v.z - z * v.y, -x * v.z + z * v.x, x * v.y - y * v.x); }
 
     // (v - c) * s + c: scaled about c
     void ScaleAbout(const VIVect3 &c, float s)

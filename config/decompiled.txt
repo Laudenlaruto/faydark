@@ -6130,3 +6130,4 @@ __12UndeadKnightG6Point3sPPc                     src/main/undeadknight.cpp
 handleShieldHit__17SpellUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
 invShutDown__Fi src/main/inventoryload.cpp
 PriorityInsert__7VILListP7VILNodei src/engine/vililist.cpp
+__cl__7VIPlaneRC7VIVect3N21 src/engine/viplane.cpp
