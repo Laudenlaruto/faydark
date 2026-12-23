@@ -915,7 +915,6 @@ segments:
       - [0x1127F0, cpp, decomp/doorswingctor_572]  # decompiled, see config/decompiled.txt
       - [0x112950, asm, main/DoorSwing]  # 1 funcs
       - [0x112D08, cpp, decomp/container_573]  # decompiled, see config/decompiled.txt
-      - [0x112DE0, asm, main/DoorSwing_2]  # 1 funcs
       - [0x112F08, cpp, decomp/doorsecretctor_574]  # decompiled, see config/decompiled.txt
       - [0x113058, cpp, decomp/container_575]  # decompiled, see config/decompiled.txt
       - [0x113160, cpp, decomp/doorsecretrun_576]  # decompiled, see config/decompiled.txt
