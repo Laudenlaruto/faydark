@@ -64,11 +64,12 @@ int netSendMessage(int handle, unsigned char *buf, int len);
 int netGetNmConnectedPartners(void);
 
 #ifdef NONMATCHING
-// 176/191 aligned, 0xc bytes short: retail compares the partner count against the register holding 1 (slt, not slti), keeps
-// the correction branches without a filled delay slot, and loads the sound/animation constants in another order.
+// 181/191, same size: left are a branch-likely after the partner count test (the count clamps through atLeast, which
+// gives retail's register compare) and the register order of the sound/animation position arithmetic.
 // Runs one frame of the scene: the actors' msg_run, the route plotter, then every action due by `time`. Waits for the other
 // players on a sync action (the time steps back one frame), and keeps the dialog actor's animation in step with the sound.
 // Returns the time to go on with.
+static inline int atLeast(int v, int lo) { return v < lo ? lo : v; }
 float advanceFrame(float time)
 {
     static int lastAmountPlayed;
@@ -88,7 +89,7 @@ float advanceFrame(float time)
                 netSendMessage(cutMsgHandler, 0, 0);
             }
             int partners = netGetNmConnectedPartners();
-            if (netNmReady < (partners >= 1 ? partners : 1)) {
+            if (netNmReady < atLeast(partners, 1)) {
                 displayFrame--;
                 displayActionPos--;
                 time = displayFrame * 0.016666666f;
