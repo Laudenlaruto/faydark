@@ -23,3 +23,4 @@ initRamps__18SkillConvertUndead 19/22 same hoisting
 initRamps__16SkillGroundPound 16/28 float registers rotated
 gameAutoMapInit__Fi 17/38 same size: byte-offset selects right, address folding differs
 MCA_Process__FPi 176/197 aligned, same size: retail keeps queueStart in a2 for the copy index and case 5
+__vn__FUiPv last function of .text: configure.py --split fails on the 0-func padding segment after it (tooling)
