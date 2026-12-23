@@ -93,7 +93,8 @@ void HateSoul::msg_run()
 HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0)
 {
     Light *l = &light;
-    lightSet(l, pos, 200, 30, 0, -32, 1.2e+2f, 0.0f);
+    lightSet(l, pos, 200, 30, 0, -32, 120.0f, 0.0f);
+    radius = 0.0f;
     heading = h;
     this->dir = dir;
     fA0 = eRand() & 1;
@@ -149,7 +150,7 @@ void Innoruuk::deathEffect(GameObject *o, _modelHeader *model, AnimationState *a
             modelGetShadowPos(model, anim, at, heading, i, &p, &s, 0, scale);
             acc += s * s * s;
             while (acc > 0.0f) {
-                acc -= 7.499999609e+12f;
+                acc -= 7499999609000.0f;
                 float r = s * 9.999999747e-06f * 15.34999943f;
                 Point3 q;
                 float ra = (float)(int)eRand();

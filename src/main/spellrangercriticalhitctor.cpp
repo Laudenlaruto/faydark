@@ -87,7 +87,7 @@ public:
 
 SpellRangerCriticalHit::SpellRangerCriticalHit(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    lightSet(&light, c->pos, 0x45, 0, 0x20, 0, 7e+1f, 0);
+    lightSet(&light, c->pos, 0x45, 0, 0x20, 0, 70.0f, 0);
     chance = skill->getRankValue(2, rank);
     particles = P_CreateParticleSystem();
 }

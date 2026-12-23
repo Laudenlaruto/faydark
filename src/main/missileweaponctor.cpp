@@ -32,7 +32,6 @@ inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : 
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
 // A thrown weapon / spell missile of `kind` (0..6): the five hit slots, a light (orange; blue for kinds 5 and 6, off for
 // 0 and 3), the launch sound of the kind, and for kind 0 a particle trail unless the item (desc) has one of the effects
 // 0x15/0x16/0x18; a..f are the parameters fD4..fE8, shot the voice played at the start (fF0), hit the one kept for the
@@ -55,12 +54,9 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
     fFA = 0;
     fD0 = kind;
     if (kind == 5 || kind == 6) {
-        light.colR = 0;
-        light.colG = 0x9B;
-        light.colB = 0xFF;
-        light.worldCol[0] = 0;
-        light.worldCol[1] = 0x9B;
-        light.worldCol[2] = 0xFF;
+        light.colR = light.worldCol[0] = 0;
+        light.colG = light.worldCol[1] = 0x9B;
+        light.colB = light.worldCol[2] = 0xFF;
     }
     if (fD0 == 2)
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, D_00462098), this, 1.0f);
@@ -78,7 +74,7 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         hasEffect = 1;
     }
     if (!hasEffect && fD0 == 0 && !(levelFlags & 0x100)) {
-        trail = P_StartTrail(1, 0x7A, 0.151f, 0x80,0x80, 0x80, 0x80, 0x20);
+        trail = P_StartTrail(1, 0x7A, 0.151f, 0, 0x80, 0x80, 0x80, 0x20);
         P_ExtendTrail(trail, pos);
     }
     fD4 = a;
@@ -105,4 +101,3 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         fF0 = 0;
     f1B8 = (int)hit;
 }
-#endif

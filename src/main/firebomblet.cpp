@@ -94,7 +94,7 @@ FireBomblet::~FireBomblet() { lightDeactivate(&light); }
 FireBomblet::FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n)
     : GameObject(pos, bombResMap, 0)
 {
-    lightSet(&light, pos, 0xFF, 0x80, 0, -0x10, 1.2e+2f, 0.0f);
+    lightSet(&light, pos, 0xFF, 0x80, 0, -0x10, 120.0f, 0.0f);
     c28 = 12;
     radius = 12.0f;
     fAC = (int)owner;

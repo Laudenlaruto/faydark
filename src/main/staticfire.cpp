@@ -158,7 +158,7 @@ StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags
     lp.x = pos.x + off.x;
     lp.y = pos.y;
     lp.z = pos.z + off.z;
-    lightSet(&light, lp, 0xFF, 0x80, 0, -0x10, 1.2e+2f, 0.0f);
+    lightSet(&light, lp, 0xFF, 0x80, 0, -0x10, 120.0f, 0.0f);
     f6F = findTagString(D_00486118, 0) ? findTagInt(D_00486118, 0) : 0;
     f70 = findTagString(D_004778C8, 0) ? findTagInt(D_004778C8, 0) : 0;
     init();

@@ -19,6 +19,12 @@ Newest first. One entry per working session / scheduled run.
   they need entries in the symbol config). srs/VISceneOutdoorsFilter containers crash cc1plus (internal error).
 - **Tooling:** `configure.py --split` fails when the last function of .text (`__vn__FUiPv`) is listed (0-func padding
   segment after it); it is not listed.
+## 2026-12-23 (interactive): one helper behind every light
+- Matched: Savepoint, HateBeam, SpellCriticalHit, SpellRangerCriticalHit and MissileWeapon constructors.
+- lightSet (src/main/lightset.h) replaces 32 hand-ordered light setups (docs/matching-notes.md, "Lights: call lightSet").
+  Much closer now: ShockOfFrost 115/123 (59), PoisonArrowProjectile 99/112 (59), FireArrowProjectile 103/121 (68),
+  SpellPlanarSteelEffect 100/120 (68), FireBomblet 142/144, LightEffect 155/158, SpellConeOfFire 87/88.
+- tools/stmt_moves.py: moves independent statements of a near miss.
 
 ## 2026-12-23 (interactive): item::description's constructor, loops written upward
 - Matched: the FemaleDarkElf, Froglock, Skelight and WeaponRack constructors, SpellBlindingLight::run, SpellHateEffect::run

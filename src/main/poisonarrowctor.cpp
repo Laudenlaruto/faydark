@@ -48,7 +48,7 @@ PoisonArrowProjectile::PoisonArrowProjectile(Point3 p, short h, GameObject *cast
     : Projectile(p, caster, 0)
 {
     Light *l = &light;
-    lightSet(l, p, 60, 132, 68, 0, 1.2e+2f, 0.0f);
+    lightSet(l, p, 60, 132, 68, 0, 120.0f, 0.0f);
     skill = (PoisonArrowSkill *)sk;
     heading = h;
     radius = 5.0f;

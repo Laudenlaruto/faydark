@@ -6108,3 +6108,4 @@ __9SavepointG6Point3sPPc                         src/main/container.cpp
 __8HateBeamiG6Point3T2P8CreatureP5Skill          src/main/innoruuk.cpp
 __16SpellCriticalHitiP8CreatureP5Skill           src/main/spellcriticalhitctor.cpp
 __22SpellRangerCriticalHitiP8CreatureP5Skill     src/main/spellrangercriticalhitctor.cpp
+__13MissileWeaponiP12_modelHeaderP8_textureG6Point3T4iP8CreatureP10_vagHeaderT8iiiiiiPQ24item11description src/main/missileweaponctor.cpp

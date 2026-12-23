@@ -886,7 +886,7 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
     if (r < 79.0f)
         r = 79.0f;
     f6C.first = 0;
-    lightSet(&light, pos, 0, 0, 0, 150, 0.0f, 0.7f);
+    lightSet(&light, pos, 0, 128, 255, 150, r, 0.7f);
     f54 = scale;
     flags |= 1;
     if ((owner->flags & 0x60) == 0x20) {
@@ -1141,7 +1141,7 @@ void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *ani
             modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
             acc += f * f * f;
             while (acc > 0.0f) {
-                acc -= 8.09e+10f;
+                acc -= 80900000000.0f;
                 Point3 start;
                 Point3 vel;
                 float s = f * 0.00001f * 35.35f;
@@ -1614,7 +1614,6 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
     short cg = (int)g;
     short cb = (int)b;
     short ca = (int)a;
-    float falloff = 1.0f / (radius * radius);
     lightSet(&light, pos, cr, cg, cb, ca, radius, sortKey);
     ListHead *owners = &f88;
     owners->first = 0;

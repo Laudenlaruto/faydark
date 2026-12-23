@@ -534,7 +534,7 @@ void Savepoint::msg_draw()
         Point3 at;
         float spin;
         modelGetShadowPos(model, &anim, pos, heading, modelGetNmShadowPoints(model) - 1, &at, &spin, 0, 1.0f);
-        P_FaceSprite(at, 18.0f, isin(f80 << 9) * 2000.0f + 1.8e+4f, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
+        P_FaceSprite(at, 18.0f, isin(f80 << 9) * 2000.0f + 18000.0f, 0x64, 0x64, 0xBC, 0x40, haloTexture2, 0, 2);
         *(Point3 *)&light.x = at;
         lightUpdatePosition(&light);
     }
@@ -1084,7 +1084,7 @@ int playerGetSkillRank(int who, int skill);
 void OniBall::msg_run()
 {
     int best = -1;
-    float bestDist = 1e+8f;
+    float bestDist = 100000000.0f;
     for (int i = 0; i < nmPlayersAlive; i++) {
         int s = playersAlive[i];
         if (playerGetSkillRank(s, 0x3B) > 0) {
@@ -1612,7 +1612,7 @@ extern char D_004708D0[];   // "spel_ew_shockfire.anm"
 Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d)
     : Projectile(pos, owner, 0)
 {
-    lightSet(&light, pos, 318, 193, 0, -32, 1.2e+2f, 0.0f);
+    lightSet(&light, pos, 318, 193, 0, -32, 120.0f, 0.0f);
     f58 = dir;
     f54 = frameNm + 600;
     fB0 = c;
