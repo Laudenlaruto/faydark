@@ -1942,8 +1942,8 @@ segments:
       - [0x1DDAC0, asm, main/Copy_2]  # 9 funcs
       - [0x1DDD60, asm, main/setup_2]  # 4 funcs
       - [0x1DDDC8, cpp, decomp/initalarmsetup_1233]  # decompiled, see config/decompiled.txt
-      - [0x1DDEA0, asm, main/SetT2]  # 4 funcs
-      - [0x1DDF40, cpp, decomp/timer_1234]  # decompiled, see config/decompiled.txt
+      - [0x1DDEA0, asm, main/SetT2]  # 1 funcs
+      - [0x1DDF10, cpp, decomp/timer_1234]  # decompiled, see config/decompiled.txt
       - [0x1DE098, asm, main/EndTimer]  # 1 funcs
       - [0x1DE150, cpp, decomp/timer_1235]  # decompiled, see config/decompiled.txt
       - [0x1DE290, asm, main/SetNextComp]  # 1 funcs

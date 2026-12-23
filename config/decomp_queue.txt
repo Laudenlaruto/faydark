@@ -179,7 +179,7 @@ partial main/keyboardGetNextKey                  20    4192
 partial  main/PowerOffThread                       5     456
 partial  main/recievePacket                        18    3824
 partial main/startNewWorld                     28   15896
-todo  main/topThread                              7    1104
+partial main/topThread                              7    1104
 todo  main/DIntr                                  2     112
 todo  main/supplement_crt0                       10     656
 todo  main/setup                                  6     384

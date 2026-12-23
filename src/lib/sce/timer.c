@@ -60,6 +60,24 @@ int iStartTimerCounter(int id);
 int iStopTimerCounter(int id);
 int iSetTimerHandler(int id, u_long compare, void *handler, void *arg);
 
+/* the registers are written from kernel mode, through their uncached mirror */
+extern void SetT2(u_int reg, u_int value);
+
+void SetT2_COUNT(u_int count)
+{
+    SetT2(0xb0001000, count);
+}
+
+void SetT2_MODE(u_int mode)
+{
+    SetT2(0xb0001010, mode);
+}
+
+void SetT2_COMP(u_int comp)
+{
+    SetT2(0xb0001020, comp);
+}
+
 int InitTimer(u_int mode)
 {
     int i;
@@ -236,6 +254,75 @@ Counter *UnlinkAlarm(Counter *c)
     c->prev = 0;
     return next;
 }
+
+#ifdef NONMATCHING
+/* cbTimerHandler: draft. Retail loads each counter's $gp before calling its handler (GetGp/SetGp stand for
+   that) and ends with the SDK's ExitHandler macro (sync; ei), both assembly. */
+extern void SetGp(void *);
+extern void ExitHandler(void);
+
+int cbTimerHandler(int cause)
+{
+    Counter *c;
+    Counter *next;
+    u_int mode;
+    u_int count;
+    u_long now;
+    u_long deadline;
+    u_long ret;
+    int prescale;
+
+    if (T2_MODE & 0x400) {
+        for (c = g_Timer.queue; c != 0; c = next) {
+            count = T2_COUNT;
+            mode = T2_MODE;
+            deadline = c->compare + c->base - c->count;
+            if (mode & 0x800) {
+                g_Timer.rollover++;
+                SetT2_MODE(mode & ~0x400);
+                count = T2_COUNT;
+            }
+            now = ((g_Timer.rollover << 16) | count) << ((mode & 3) * 4);
+            if (now < deadline)
+                break;
+            next = UnlinkAlarm(c);
+            g_Timer.current = COUNTER_ID(c);
+            SetGp(c->gp);
+            ret = c->handler(COUNTER_ID(c), c->compare, c->count + now - c->base, c->arg, 0);
+            if (ret == 0) {
+                c->flags &= ~2;
+            } else if (ret == (u_long)-1) {
+                c->next = g_Timer.free;
+                g_Timer.free = c;
+                c->id = 0;
+                c->flags = 0;
+            } else {
+                if (ret < 0x3999)
+                    ret = 0x3999;
+                c->compare += ret;
+                InsertAlarm(c);
+            }
+        }
+    }
+    g_Timer.current = -1;
+    count = T2_COUNT;
+    mode = T2_MODE;
+    if (mode & 0x800) {
+        g_Timer.rollover++;
+        SetT2_MODE(mode & ~0x400);
+        count = T2_COUNT;
+    }
+    SetNextComp(((g_Timer.rollover << 16) | count) << ((mode & 3) * 4));
+    if (T2_MODE & 0x800) {
+        g_Timer.rollover++;
+        SetT2_MODE(T2_MODE & ~0x400);
+        T2_COUNT;
+    }
+    g_Timer.rollover;
+    ExitHandler();
+    return 0;
+}
+#endif
 
 #ifdef NONMATCHING
 /* iGetTimerSystemTime and GetTimerSystemTime: retail reads T2_COUNT with lwu; volatile reads here give lw and a zero extension. */

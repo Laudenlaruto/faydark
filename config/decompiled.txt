@@ -5178,3 +5178,6 @@ GetTimerCount src/lib/sce/timer.c
 SetTimerHandler src/lib/sce/timer.c
 TimerBusClock2USec src/lib/sce/timer.c
 TimerUSec2BusClock src/lib/sce/timer.c
+SetT2_COUNT src/lib/sce/timer.c
+SetT2_MODE src/lib/sce/timer.c
+SetT2_COMP src/lib/sce/timer.c
