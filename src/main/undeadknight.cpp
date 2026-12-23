@@ -282,8 +282,8 @@ void UndeadKnight::setState(int newState)
     case 10:
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
-        if (f3C4)
-            gameAttackResolver((GameObject *)((__listNode *)f3C4)->object, this, 5000.0f, 5000.0f, 0x2710, 0, 0x40, 0, 0, false);
+        if (f3C4.first)
+            gameAttackResolver((GameObject *)f3C4.first->object, this, 5000.0f, 5000.0f, 0x2710, 0, 0x40, 0, 0, false);
         vfnC0();
         break;
     default:

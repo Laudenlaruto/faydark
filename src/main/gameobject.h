@@ -868,7 +868,7 @@ public:
 
 class Rondo : public Creature {
 public:
-    int f3C0;                   // 0x3C0
+    ListHead f3C0;              // 0x3C0
     int f3C4;                   // 0x3C4: set once the trigger has fired
     Rondo(Point3 pos, short heading, char **tags);
     void setState(int s);

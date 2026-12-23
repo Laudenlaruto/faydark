@@ -450,7 +450,7 @@ Rondo::Rondo(Point3 pos, short heading, char **tags) : Creature(pos, heading, ro
     flags = fl;
     flags64 = f6;
     charmTimer = -1;
-    f3C0 = 0;
+    f3C0.first = 0;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;
@@ -561,8 +561,8 @@ void Rondo::msg_run()
             setState(0);
         break;
     case 7:
-        if ((int)f100 >= stunStart && f3C0)
-            flee2(*(GameObject **)(f3C0 + 0xC));
+        if ((int)f100 >= stunStart && f3C0.first)
+            flee2(*(GameObject **)((char *)f3C0.first + 0xC));
         else
             setState(0);
         break;

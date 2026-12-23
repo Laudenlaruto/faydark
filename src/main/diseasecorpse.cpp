@@ -4,11 +4,6 @@
 
 void *blockAlloc(int size);
 
-struct CorpseOwner {
-    char pad00[0xC];
-    GameObject *object;         // 0x0C
-};
-
 class DiseaseCloud {
 public:
     DiseaseCloud(Point3 at, int amount, GameObject *owner);
@@ -16,7 +11,7 @@ public:
 
 class DiseaseCorpse : public GameObject {
 public:
-    CorpseOwner *f4C;
+    ListHead f4C;               // 0x4C
     int f50;                    // 0x50: the cloud's amount
     int f54;                    // 0x54: the reach it looks for victims in
     DiseaseCorpse(Point3 at, int amount, GameObject *owner);
@@ -48,12 +43,12 @@ void DiseaseCorpse::msg_run()
     objectFindInBox(lo, hi, list, 64);
     for (int i = 0; list[i] && count < f50 / 2; i++) {
         GameObject *e = list[i];
-        if ((e->flags & 0x28) == 0x28 && f4C) {
+        if ((e->flags & 0x28) == 0x28 && f4C.first) {
             count++;
             void *p = blockAlloc(100);
             if (p) {
                 Point3 v = e->pos;
-                new (p) DiseaseCloud(v, f50, f4C->object);
+                new (p) DiseaseCloud(v, f50, (GameObject *)f4C.first->object);
             }
         }
     }

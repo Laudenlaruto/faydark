@@ -2391,13 +2391,12 @@ segments:
       - [0x2140D0, cpp, decomp/lavamonster_1578]  # decompiled, see config/decompiled.txt
       - [0x214278, asm, main/Soul_2]  # 2 funcs
       - [0x214340, cpp, decomp/ulthork_1579]  # decompiled, see config/decompiled.txt
-      - [0x2143F8, asm, main/Nightmare]  # 1 funcs
-      - [0x214468, cpp, decomp/nightmare_1580]  # decompiled, see config/decompiled.txt
+      - [0x2143F8, cpp, decomp/nightmare_1580]  # decompiled, see config/decompiled.txt
       - [0x2144B8, cpp, decomp/mermaid_1581]  # decompiled, see config/decompiled.txt
       - [0x214570, cpp, decomp/seamonster_1582]  # decompiled, see config/decompiled.txt
       - [0x214628, cpp, decomp/stubs4_1583]  # decompiled, see config/decompiled.txt
-      - [0x214638, asm, main/SpellHateEffect_2]  # 3 funcs
-      - [0x214788, cpp, decomp/innoruuk_1584]  # decompiled, see config/decompiled.txt
+      - [0x214638, asm, main/SpellHateEffect_2]  # 2 funcs
+      - [0x214708, cpp, decomp/innoruuk_1584]  # decompiled, see config/decompiled.txt
       - [0x2147D8, asm, main/HateSoul_2]  # 2 funcs
       - [0x2148B0, cpp, decomp/innoruuk_1585]  # decompiled, see config/decompiled.txt
       - [0x214950, asm, main/Spell]  # 2 funcs
@@ -2414,22 +2413,18 @@ segments:
       - [0x215800, asm, main/EggSack]  # 1 funcs
       - [0x215868, cpp, decomp/gothtrap_1592]  # decompiled, see config/decompiled.txt
       - [0x2158B8, cpp, decomp/goblin_1593]  # decompiled, see config/decompiled.txt
-      - [0x215978, asm, main/Rondo_2]  # 1 funcs
-      - [0x2159E8, cpp, decomp/npc_1594]  # decompiled, see config/decompiled.txt
+      - [0x215978, cpp, decomp/npc_1594]  # decompiled, see config/decompiled.txt
       - [0x215A38, cpp, decomp/natasla_1595]  # decompiled, see config/decompiled.txt
-      - [0x215AF0, asm, main/Minion_2]  # 1 funcs
-      - [0x215B68, cpp, decomp/minion_1596]  # decompiled, see config/decompiled.txt
+      - [0x215AF0, cpp, decomp/minion_1596]  # decompiled, see config/decompiled.txt
       - [0x215BB8, cpp, decomp/monsterdraw_1597]  # decompiled, see config/decompiled.txt
       - [0x215C70, cpp, decomp/mummy_1598]  # decompiled, see config/decompiled.txt
       - [0x215D28, cpp, decomp/mummyking_1599]  # decompiled, see config/decompiled.txt
-      - [0x215D78, asm, main/SpawnMummy_2]  # 5 funcs
-      - [0x216040, cpp, decomp/mummyking_1600]  # decompiled, see config/decompiled.txt
-      - [0x216090, asm, main/UndeadKnight_2]  # 1 funcs
-      - [0x216108, cpp, decomp/gameobject_1601]  # decompiled, see config/decompiled.txt
-      - [0x216158, asm, main/UndeadKnightClone_2]  # 3 funcs
-      - [0x216290, cpp, decomp/monsterdraw_1602]  # decompiled, see config/decompiled.txt
-      - [0x2162E0, asm, main/Skeleton_4]  # 1 funcs
-      - [0x216358, cpp, decomp/skeleton_1603]  # decompiled, see config/decompiled.txt
+      - [0x215D78, asm, main/SpawnMummy_2]  # 4 funcs
+      - [0x215F58, cpp, decomp/mummyking_1600]  # decompiled, see config/decompiled.txt
+      - [0x216090, cpp, decomp/gameobject_1601]  # decompiled, see config/decompiled.txt
+      - [0x216158, asm, main/UndeadKnightClone_2]  # 2 funcs
+      - [0x216220, cpp, decomp/monsterdraw_1602]  # decompiled, see config/decompiled.txt
+      - [0x2162E0, cpp, decomp/skeleton_1603]  # decompiled, see config/decompiled.txt
       - [0x216460, cpp, decomp/gameobject3_1604]  # decompiled, see config/decompiled.txt
       - [0x216490, cpp, decomp/wheeldtor_1605]  # decompiled, see config/decompiled.txt
       - [0x216508, cpp, decomp/wheelmsgrun_1606]  # decompiled, see config/decompiled.txt
@@ -2456,8 +2451,7 @@ segments:
       - [0x216EB8, asm, main/DiseaseTrail_3]  # 4 funcs
       - [0x217050, cpp, decomp/skilllevels_1624]  # decompiled, see config/decompiled.txt
       - [0x2170A0, cpp, decomp/skillgeticon_1625]  # decompiled, see config/decompiled.txt
-      - [0x2170C8, asm, main/DiseaseCorpse_2]  # 1 funcs
-      - [0x217138, cpp, decomp/diseasecorpse_1626]  # decompiled, see config/decompiled.txt
+      - [0x2170C8, cpp, decomp/diseasecorpse_1626]  # decompiled, see config/decompiled.txt
       - [0x217188, asm, main/DiseaseCloud_2]  # 2 funcs
       - [0x217248, cpp, decomp/skilllevels_1627]  # decompiled, see config/decompiled.txt
       - [0x217298, cpp, decomp/skillgeticon_1628]  # decompiled, see config/decompiled.txt

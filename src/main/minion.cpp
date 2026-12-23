@@ -24,8 +24,8 @@ Minion::Minion(Point3 pos, short heading, char **tags) : Creature(pos, heading, 
     f58[0] = 0.5f;
     f58[1] = 0.5f;
     f58[4] = 0.5f;
-    f3C0 = 0;
-    f3C8 = 0;
+    f3C0.first = 0;
+    f3C8.first = 0;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;
@@ -95,7 +95,7 @@ void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, i
 void animGlobalSync(AnimationState *a);
 
 #define MINION_RES(n) ((AnimationHeader *)resources[n].anim)
-#define MINION_OWNER() (*(Creature **)(f3C0 + 0xC))
+#define MINION_OWNER() (*(Creature **)((char *)f3C0.first + 0xC))
 
 // Most states also pass the matching state on to the creature at f3C0 + 0xC (14h/15h/13h/12h/17h: idle, walk, ...).
 void Minion::setState(int newState)
@@ -106,7 +106,7 @@ void Minion::setState(int newState)
     case 0:
         f100 = (GameObject *)(stunStart + eRand() % 0x78);
         animAddTransitionTo(&animation, MINION_RES(13), 0.3f, 3);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x14);
         break;
     case 1:
@@ -115,7 +115,7 @@ void Minion::setState(int newState)
         f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
         animAddTransitionTo(&animation, MINION_RES(20), 0.3f, 0x803);
         animGlobalSync(&animation);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x15);
         break;
     case 3:
@@ -123,12 +123,12 @@ void Minion::setState(int newState)
             animAddTransitionTo(&animation, MINION_RES(20), 0.3f, 0x803);
             animGlobalSync(&animation);
         }
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x15);
         break;
     case 5:
         animAddTransitionTo(&animation, MINION_RES(13), 0.1f, 3);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x14);
         break;
     case 14:
@@ -156,14 +156,14 @@ void Minion::setState(int newState)
         break;
     case 13:
         animAddOneShot(&animation, MINION_RES(16), 0.1f, 0.1f, 0x808);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x13);
         f3D0 = 0;
         f3CC = newState;
         break;
     case 15:
         animAddOneShot(&animation, MINION_RES(17), 0.1f, 0.1f, 0x808);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x12);
         f3D0 = 0;
         f3CC = newState;
@@ -182,7 +182,7 @@ void Minion::setState(int newState)
         break;
     case 10:
         animAddTransitionTo(&animation, MINION_RES(18), 0.3f, 6);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x17);
         vfnC0();
         break;
@@ -190,7 +190,7 @@ void Minion::setState(int newState)
         newState = 0;
         f100 = (GameObject *)(stunStart + eRand() % 0x78);
         animAddTransitionTo(&animation, MINION_RES(13), 0.3f, 3);
-        if (f3C0)
+        if (f3C0.first)
             MINION_OWNER()->setState(0x14);
         break;
     }

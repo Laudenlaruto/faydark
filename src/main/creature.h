@@ -9,6 +9,7 @@
 
 #include "item.h"
 #include "list.h"
+#include "lightstruct.h"
 
 #include "animationstate.h"
 struct _modelHeader;
@@ -331,6 +332,7 @@ public:
     ListNode *link;             // 0x4C
 };
 
+
 // Monster subclasses; only declared so typeid() can name them.
 class AntQueen : public Creature {
 public:
@@ -397,7 +399,10 @@ public:
     int f3C0;                  // 0x3C0: while set, its second model is drawn on it
     char pad3C4[0x3D8 - 0x3C4];
     int f3D8;                   // 0x3D8: the boss meter follows it while this is zero
-    char pad3DC[0x490 - 0x3DC];
+    ListHead f3DC;              // 0x3DC
+    char pad3E0[0x3F8 - 0x3E0];
+    Light light;                // 0x3F8
+    char pad3F8_[0x490 - 0x3F8 - sizeof(Light)];
     short glow[3];              // 0x490: ambient light offset for that model
     void msg_draw();
     void msg_trigger(int id);
@@ -412,9 +417,9 @@ public:
 struct Matrix34;
 class Minion : public Creature {
 public:
-    int f3C0;                   // 0x3C0
+    ListHead f3C0;              // 0x3C0
     int hasWeapon;              // 0x3C4: draws attachment 0xAC of its model (resource 21, its texture 22)
-    int f3C8;                   // 0x3C8
+    ListHead f3C8;              // 0x3C8
     int f3CC;                   // 0x3CC: the state of the last one-shot
     int f3D0;                   // 0x3D0
     int f3D4;                   // 0x3D4
@@ -453,6 +458,11 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
     void setState(int newState);
+    char pad3C0[0x454 - 0x3C0];
+    ListHead f454[4];           // 0x454
+    ListHead f464;              // 0x464
+    char pad468[0x470 - 0x468];
+    ListHead f470[4];           // 0x470
 };
 class SpiderQueen : public Creature {
 public:
@@ -475,7 +485,7 @@ class Nightmare;
 class UndeadKnight : public Creature {
 public:
     ListHead horse;             // 0x3C0: the Nightmare it rides (setHorse)
-    int f3C4;
+    ListHead f3C4;              // 0x3C4
     int hasWeapon;              // 0x3C8: draws attachment 0xB4 of its model
 #ifdef NONMATCHING
     char pad3CC[0x410 - 0x3CC];
@@ -502,7 +512,9 @@ public:
     int hasCustomModel;         // 0x3C4
     char pad3C8[0x3F0 - 0x3C8];
     int enraged;                // 0x3F0: set once it went into state 0x15
-    char pad3F4[0x490 - 0x3F4];
+    char pad3F4[0x404 - 0x3F4];
+    ListHead f404;              // 0x404
+    char pad408[0x490 - 0x408];
     _modelHeader *getModel();
     void msg_draw();
 #ifdef NONMATCHING

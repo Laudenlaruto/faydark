@@ -5271,3 +5271,12 @@ _$_10BlackWidow src/main/monsterdraw.cpp
 _$_11SpiderQueen src/main/gameobject.cpp
 __8LavaBombP12_modelHeaderP8_textureG6Point3T3iP8CreatureP15AnimationHeaderiiiii src/main/lavamonster.cpp
 getRampDamage__5SkilliifiPiT5 src/main/skill.cpp
+_$_9Nightmare src/main/nightmare.cpp
+_$_9MummyKing src/main/mummyking.cpp
+_$_8Innoruuk src/main/innoruuk.cpp
+_$_11VampireLord src/main/monsterdraw.cpp
+_$_5Rondo src/main/npc.cpp
+_$_6Minion src/main/minion.cpp
+_$_8Skeleton src/main/skeleton.cpp
+_$_12UndeadKnight src/main/gameobject.cpp
+_$_13DiseaseCorpse src/main/diseasecorpse.cpp

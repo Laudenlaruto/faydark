@@ -17,7 +17,7 @@ public:
 class Nightmare : public Creature {
 public:
     Nightmare(Point3 pos, short heading, char **tags);
-    int f3C0;                   // 0x3C0: a ListNode * to the creature that is put back to state 0 when this one wanders off
+    ListHead f3C0;              // 0x3C0: the creature that is put back to
     void msg_draw();
     void msg_run();
     void setState(int toState);
@@ -282,7 +282,8 @@ public:
 
 class Skeleton : public Creature {
 public:
-    char pad3C0[0x3C8 - 0x3C0];
+    ListHead f3C0;              // 0x3C0
+    ListHead f3C4;              // 0x3C4
     int f3C8;                   // 0x3C8: saved with the skeleton
     signed char f3CC;           // 0x3CC: 1 or 2, a side of the fight
     char pad3CD[0x3D0 - 0x3CD];
