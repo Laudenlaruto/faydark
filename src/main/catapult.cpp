@@ -24,8 +24,8 @@ public:
     ListHead targets;           // 0xF8: nodes whose objects are deleted with it
     ~Catapult();
     AnimationState *animState() { return &anim; }
-#ifdef NONMATCHING
     Catapult(Point3 pos, short heading, char **tags);
+#ifdef NONMATCHING
     void msg_run();
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_draw();
@@ -234,7 +234,11 @@ void Catapult::msg_hurt(float damage, GameObject *from, int kind)
         scriptStart(death);
     objectAddToDeleteList(this);
 }
+#endif
 
+
+#include "gameobject.h"
+void objectAddToRunList(GameObject *o);
 extern GameObject::resourceMap catapultResourceMap[];
 extern char D_004777C8[];       // "launchvel"
 extern char D_004860E0[];       // "stagger"
@@ -243,7 +247,6 @@ extern char D_004860F0[];       // "hide"
 extern char D_004860F8[];       // "cutHold"
 #include "list.h"
 
-// NONMATCHING: 226/236 aligned, same size 0x3b0; only the scheduling of a few stores after the tag lookups differs.
 // Sets up the animation, the launch speed, and a ring of blockers around the catapult unless hidden.
 Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, catapultResourceMap, tags)
 {
@@ -256,7 +259,7 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
     fired = 0;
     loaded = 0;
     if (findTagString(D_004777C8, 0))
-        speed = findTagInt(D_004777C8, 0) * 0.01666666567f;
+        speed = findTagInt(D_004777C8, 0) * 0.0166666657f;
     else
         speed = 5.516665936f;
     if (findTagString(D_004860E0, 0))
@@ -276,6 +279,8 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
     else
         animAdd(animState(), (AnimationHeader *)lumpFindResource(D_00477798, D_004777D8), 1);
     if (!hidden) {
+        float r = 30.0f;
+        float space = 22.5f;
         Point3 fwd(icos(this->heading), isin(this->heading), 0.0f);
         Point3 side(icos(this->heading + 0x4000), isin(this->heading + 0x4000), 0.0f);
         for (int i = -3; i < 5; i++) {
@@ -283,15 +288,15 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
                 if ((unsigned)(i + 2) >= 6 || j != 0) {
                     Blocker *b = new (blockAlloc(sizeof(Blocker))) Blocker(this->pos, this->heading, 0);
                     if (b) {
-                        float a = i * 22.5f;
-                        float c = j * 22.5f;
+                        float a = i * space;
+                        float c = j * space;
                         b->flags |= 0x4000;
                         b->pos.x += fwd.x * a + side.x * c;
                         b->pos.y += fwd.y * a + side.y * c;
                         if (i < 0)
-                            b->radius = 30.0f + 8.0f;
+                            b->radius = r + 8.0f;
                         else
-                            b->radius = 30.0f;
+                            b->radius = r;
                         listOnewayLink(&targets,(ListHead *)b, b);
                     }
                 }
@@ -299,4 +304,3 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
         }
     }
 }
-#endif

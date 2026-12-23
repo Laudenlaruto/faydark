@@ -324,6 +324,8 @@ extern const char D_0046CE00[];         // "Dialog Demon Draw"
 void *lumpFindResource(char *lump, char *name);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void runDialog(void);
+inline int maxInt(int a, int b) { return a > b ? a : b; }     // as in mem.h
+
 void drawDialog(void);
 
 // Starts the dialog system: loads the box texture and adds the dialog run and draw tasks.

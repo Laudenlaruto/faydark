@@ -2218,9 +2218,6 @@ int netStartNetworkGameFrame()
 
 extern const char D_004609B0[];     // "Net Launch buff"
 
-#ifdef NONMATCHING
-// 415/433 aligned, same size: only the schedule of the loads of the per-peer address copy differs (retail loads the
-// byte at 0x10A of the launch info before the word at 0x128, we load the word first); the permuter's best is 40.
 // Lessons: the PlayerGold locals run an inline InvSlot constructor (the clear loops), `char flags` (not unsigned
 // char) avoids a redundant `andi 0xff` on the `flags & 1` tests, and the buttons copy needs a local `int *cfg`.
 // Opens the sockets for the launch screen and fills in our own entry of launchPeers (and the other peers' addresses)
@@ -2280,7 +2277,6 @@ void netStartNetworkGameInit()
             launchPeers[i].state = 0;
         }
         launchPeers[i].addr0.ip[0] = netGameLaunchInfo.addrA[i][3];
-        launchPeers[i].word30 = netGameLaunchInfo.word128[i];
         launchPeers[i].addr0.ip[1] = netGameLaunchInfo.addrA[i][2];
         launchPeers[i].addr0.ip[2] = netGameLaunchInfo.addrA[i][1];
         launchPeers[i].addr0.ip[3] = netGameLaunchInfo.addrA[i][0];
@@ -2288,6 +2284,7 @@ void netStartNetworkGameInit()
         launchPeers[i].addr2.ip[1] = netGameLaunchInfo.addrB[i][2];
         launchPeers[i].addr2.ip[2] = netGameLaunchInfo.addrB[i][1];
         launchPeers[i].addr2.ip[3] = netGameLaunchInfo.addrB[i][0];
+        launchPeers[i].word30 = netGameLaunchInfo.word128[i];
         launchPeers[i].word34 = netGameLaunchInfo.word138[i];
         *(AddrBlob *)&launchPeers[i].addr1 = *(AddrBlob *)&launchPeers[i].addr0;
         launchPeers[i].word38 = launchPeers[i].word30;
@@ -2338,7 +2335,6 @@ void netStartNetworkGameInit()
     else if ((netGameLaunchInfo.flags & 1))
         self->dataSize = compressSize;
 }
-#endif
 
 extern const char D_00460A60[];     // "b_bm.tex"
 extern const char D_00460A70[];     // "b_bf.tex"

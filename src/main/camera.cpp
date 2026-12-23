@@ -778,60 +778,56 @@ extern float worldWaterBumpAmount, worldWaterBumpRadius, worldWaterWavyness, wor
 extern int worldWaterBumpTimer, worldWaterColor, worldWaterColor2, worldWaterAlpha, worldWaterAlpha2;
 void fxUpdateDust(int, int, int, int, int, int, int, int);
 
-#ifdef NONMATCHING
-// NONMATCHING: 257/275 identical, same size (aligned 264/275): only the prologue/loop-exit scheduling and which of the
-// string-address high halves (lui) gets which saved register differ; a near miss for the permuter.
 void cvProcess(char **lines)
 {
     int a, b, c, d, e;
     float fl;
     int f, g, h, i, j, k, l, m;
-    if (lines == 0 || *lines == 0) return;
-    do {
-        char *&s = *lines;
-        if (strstr(s, D_00475D70)) {
-            sscanf(s, D_00475D80, &fl);
+    int n = 0;
+    if (lines == 0) return;
+    while (lines[n]) {
+        if (strstr(lines[n], D_00475D70)) {
+            sscanf(lines[n], D_00475D80, &fl);
             gameCam->SetMaxHeight(fl);
-        } else if (strstr(s, D_00475D90)) {
-            sscanf(s, D_00475DA0, &a);
+        } else if (strstr(lines[n], D_00475D90)) {
+            sscanf(lines[n], D_00475DA0, &a);
             if (a == 2) levelFlags |= 0x20000000;
             else if (a == 1) levelFlags |= 0x04000000;
-        } else if (strstr(s, D_00475DB0)) {
-            if (sscanf(s, D_00475DC0, &f, &g, &h, &i, &j, &k, &l, &m) == 8) fxUpdateDust(f, g, h, i, j, k, l, m);
-        } else if (strstr(s, D_00485E30)) {
-            sscanf(s, D_00475DE8, &a);
+        } else if (strstr(lines[n], D_00475DB0)) {
+            if (sscanf(lines[n], D_00475DC0, &f, &g, &h, &i, &j, &k, &l, &m) == 8) fxUpdateDust(f, g, h, i, j, k, l, m);
+        } else if (strstr(lines[n], D_00485E30)) {
+            sscanf(lines[n], D_00475DE8, &a);
             if (a != 0) levelFlags |= 0x10000000;
-        } else if (strstr(s, D_00475DF8)) {
-            sscanf(s, D_00475E08, &a, &b);
+        } else if (strstr(lines[n], D_00475DF8)) {
+            sscanf(lines[n], D_00475E08, &a, &b);
             gameCam->SetPitchAtLevel(a - 1, b);
-        } else if (strstr(s, D_00475E18)) {
+        } else if (strstr(lines[n], D_00475E18)) {
             gameCam->DisableZooming();
-        } else if (strstr(s, D_00485E38)) {
-            sscanf(s, D_00475E28, &a, &b);
+        } else if (strstr(lines[n], D_00485E38)) {
+            sscanf(lines[n], D_00475E28, &a, &b);
             gameCam->SetDistanceAtLevel(a - 1, (float)b);
-        } else if (strstr(s, D_00475E38)) {
-            sscanf(s, D_00475E48, &c, &d, &e, &worldWaterAlpha2);
+        } else if (strstr(lines[n], D_00475E38)) {
+            sscanf(lines[n], D_00475E48, &c, &d, &e, &worldWaterAlpha2);
             worldWaterColor2 = c | (d << 8) | (e << 16);
-        } else if (strstr(s, D_00475E68)) {
-            sscanf(s, D_00475E78, &c, &d, &e, &worldWaterAlpha);
+        } else if (strstr(lines[n], D_00475E68)) {
+            sscanf(lines[n], D_00475E78, &c, &d, &e, &worldWaterAlpha);
             worldWaterColor = c | (d << 8) | (e << 16);
-        } else if (strstr(s, D_00475E90)) {
-            sscanf(s, D_00475EA0, &worldWaterBumpAmount);
-        } else if (strstr(s, D_00475EB8)) {
-            sscanf(s, D_00475EC8, &worldWaterBumpRadius);
-        } else if (strstr(s, D_00475EE0)) {
-            sscanf(s, D_00475EF0, &worldWaterBumpTimer);
-        } else if (strstr(s, D_00475F08)) {
-            sscanf(s, D_00475F18, &worldWaterWavyness2);
+        } else if (strstr(lines[n], D_00475E90)) {
+            sscanf(lines[n], D_00475EA0, &worldWaterBumpAmount);
+        } else if (strstr(lines[n], D_00475EB8)) {
+            sscanf(lines[n], D_00475EC8, &worldWaterBumpRadius);
+        } else if (strstr(lines[n], D_00475EE0)) {
+            sscanf(lines[n], D_00475EF0, &worldWaterBumpTimer);
+        } else if (strstr(lines[n], D_00475F08)) {
+            sscanf(lines[n], D_00475F18, &worldWaterWavyness2);
             worldWaterWavyness2 = worldWaterWavyness2 * 0.0234375f;
-        } else if (strstr(s, D_00475F30)) {
-            sscanf(s, D_00475F40, &worldWaterWavyness);
+        } else if (strstr(lines[n], D_00475F30)) {
+            sscanf(lines[n], D_00475F40, &worldWaterWavyness);
             worldWaterWavyness = worldWaterWavyness * 0.0234375f;
         }
-        lines++;
-    } while (*lines != 0);
+        n++;
+    }
 }
-#endif
 
 #ifdef NONMATCHING
 // NONMATCHING: draft, the three free-camera modes are untested against the asm for scheduling.

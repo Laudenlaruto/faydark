@@ -6190,3 +6190,7 @@ Intersect__7VIBRectRC7VIBRectT1                  src/engine/vibrect.cpp
 Reverse__7VILList                                src/engine/vililist.cpp
 worldSetViewMatricies__FP6Point3P8Matrix34       src/main/worldinitworld.cpp
 animRemoveNonpermanentAnimations__FP14AnimationState src/main/animationstate.cpp
+netStartNetworkGameInit__Fv                   src/main/gameobject.cpp
+cvProcess__FPPc                               src/main/camera.cpp
+__8CatapultG6Point3sPPc                       src/main/catapult.cpp
+drawDialog__Fv                                src/main/playsoundfordlg.cpp

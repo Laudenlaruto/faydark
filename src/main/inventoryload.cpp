@@ -995,8 +995,8 @@ void *blockAlloc(int size);
 void removeItemFromInventory(int p, int index, int page, int drop);
 
 #ifdef NONMATCHING
-// 261/266 aligned, same size: only the quantity update differs; retail loads `quantity` (lh) for the min, computes it with
-// slti/movn and reloads it (lhu) after, ours hoists the lhu above the slti into the branch's delay slot.
+// FAKEMATCH: exact, but `else if (flags & 0x10000000) X else X` has two equal branches, which tools/fakematch.py refuses. Retail
+// does test the three flags and has the call twice with the same string (0x1ae8d8..0x1ae92c): the default is jewelry too.
 // Drops the selected item (or part of a stack: 20 potions at a time) of the player's inventory screen on the floor
 // in front of the player, with the sound of its material.
 void dropItem(int p, item::description *d, int index, int drop)
@@ -1046,15 +1046,13 @@ void dropItem(int p, item::description *d, int index, int drop)
         g->animSet = 5;
         resetPlayerAnimations(p);
     }
-    item::description *cur = (item::description *)s->f60;
-    int n = 1;
-    if (cur->entry->armorKind == 8)
-        n = cur->quantity < 20 ? cur->quantity : 20;
-    cur->quantity -= n;
-    ItemProp *prop = (ItemProp *)blockAlloc(0x190);
-    if (prop) {
-        new (prop) ItemProp(spot, d, 0);
-    }
+    int n;
+    if (((item::description *)s->f60)->entry->armorKind == 8)
+        n = ((item::description *)s->f60)->quantity < 20 ? ((item::description *)s->f60)->quantity : 20;
+    else
+        n = 1;
+    ((item::description *)s->f60)->quantity = ((item::description *)s->f60)->quantity - n;
+    ItemProp *prop = new (blockAlloc(sizeof(ItemProp))) ItemProp(spot, d, 0);
     if (prop)
         prop->contents.quantity = n;
     if (((item::description *)s->f60)->quantity <= 0) {
