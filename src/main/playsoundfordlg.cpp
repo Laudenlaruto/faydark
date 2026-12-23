@@ -546,10 +546,8 @@ void runDialog(void)
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 294/362 identical (359 aligned), 0x5a4 vs 0x5a8: the permuter farm's change (the fade goes through the `int i` instead of
-// a float `fade`) fixed the register numbering of the colours; what is left is the `max(1, d)` of the name fade, which compiles
-// to `slti` here where retail compares against a register holding 1 (also tried: `d > 0 ? d : 1`, `int step = 1; if (d >= step)`).
+static inline int atLeast(int v, int lo) { return v < lo ? lo : v; }
+
 // Draws the dialog box: the text of the line, then, once all of it is shown, the answers (the chosen
 // one highlighted, the marker sliding between the lines) or the "Affirmation" prompt, or the "more" prompt, the box texture and
 // the name of the speaker, which fades out letter by letter at the end (and `(player)` on a remote machine).
@@ -631,8 +629,7 @@ void drawDialog(void)
         name[nameChars] = 0;
         if (flaredOut) {
             if (nameChars) {
-                int d = (int)(nameChars * 0.6f);
-                nameChars -= d < 1 ? 1 : d;
+                nameChars -= atLeast((int)(nameChars * 0.6f), 1);
             }
             if (nameChars < 0)
                 nameChars = 0;
@@ -648,4 +645,3 @@ void drawDialog(void)
         }
     }
 }
-#endif
