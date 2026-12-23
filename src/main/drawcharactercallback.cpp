@@ -14,8 +14,15 @@ extern GameObject **mapObjList;
 extern int gameShowEnemiesInMap;
 
 #ifdef NONMATCHING
-// Draft, 93/100 aligned (0x188 vs 0x190): same logic; retail shares the tails differently (cases 0 and 3 store their three
-// values through one common store sequence, cases 1/2 and the enemy case share the final `*c = 0`).
+// Draft, 96/100 aligned, same size (0x190): retail loads gameShowEnemiesInMap in the delay slot of the typeid branch and the
+// last instructions of the case tails come out in a slightly different order. The inline colour setter is what gives
+// retail's constants-in-registers stores and tail merging.
+static inline void setColor(int *a, int *b, int *c, int r, int g, int bl)
+{
+    *a = r;
+    *b = g;
+    *c = bl;
+}
 // The map marker of object `index`: where it is, its heading and a color (a, b, c = the three channels) by whom it is: each
 // player has its own, enemies (when shown) are red or blue. Returns 1, or -1 for an empty slot or a hidden enemy.
 int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b, int *c)
@@ -26,37 +33,25 @@ int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b
     if (typeid(*o) == typeid(Player)) {
         switch (((Player *)o)->slot) {
         case 0:
-            *a = 0xB6;
-            *b = 0x2F;
-            *c = 0x3A;
+            setColor(a, b, c, 0xB6, 0x2F, 0x3A);
             break;
         case 1:
-            *a = 0;
-            *b = 0xBF;
-            *c = 0;
+            setColor(a, b, c, 0, 0xBF, 0);
             break;
         case 2:
-            *a = 0xB4;
-            *b = 0xB2;
-            *c = 0;
+            setColor(a, b, c, 0xB4, 0xB2, 0);
             break;
         case 3:
-            *a = 0x1D;
-            *b = 0x20;
-            *c = 0xA1;
+            setColor(a, b, c, 0x1D, 0x20, 0xA1);
             break;
         }
     } else {
         if (!gameShowEnemiesInMap)
             return -1;
-        if (o->flags & 0x1000000) {
-            *a = 0;
-            *b = 0x40;
-        } else {
-            *a = 0x40;
-            *b = 0;
-        }
-        *c = 0;
+        if (o->flags & 0x1000000)
+            setColor(a, b, c, 0, 0x40, 0);
+        else
+            setColor(a, b, c, 0x40, 0, 0);
     }
     *pos = o->pos;
     *heading = o->heading;
