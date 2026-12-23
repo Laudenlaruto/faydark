@@ -21,29 +21,28 @@ void VILList::Reverse()
 }
 #endif
 
-#ifdef NONMATCHING
-// 37/44, 8 bytes over (retail's comparisons are now ours: mode 0 inserts before the first node with p->pri >= n->pri,
-// mode 1 before the first with n->pri >= p->pri; any other mode never inserts): retail tests mode 0 and 1 with beql
-// and shares one slt; our branch layout differs.
-// Inserts n by priority; at the tail when there is no such node.
+// Inserts n by priority (mode 0 before the first node with p->pri >= n->pri, mode 1 before the first with n->pri >= p->pri);
+// at the tail when there is no such node.
 void VILList::PriorityInsert(VILNode *n, int mode)
 {
     for (VILNode *p = head; p->next; p = p->next) {
-        if (mode == 0) {
+        switch (mode) {
+        case 0:
             if (!(p->pri < n->pri)) {
                 n->InsertAfter(p->prev);
                 return;
             }
-        } else if (mode == 1) {
+            break;
+        case 1:
             if (!(n->pri < p->pri)) {
                 n->InsertAfter(p->prev);
                 return;
             }
+            break;
         }
     }
     AddTail(n);
 }
-#endif
 
 // Position of the node in its list.
 int VILNode::Index() const

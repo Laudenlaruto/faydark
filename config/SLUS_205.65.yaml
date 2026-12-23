@@ -3008,8 +3008,8 @@ segments:
       - [0x3F7F58, cpp, decomp/vibbox_1979]  # decompiled, see config/decompiled.txt
       - [0x3F8B10, asm, srs/VIBBox_4]  # 1 funcs
       - [0x3F8C50, cpp, decomp/vibbox_1980]  # decompiled, see config/decompiled.txt
-      - [0x3F8D68, asm, srs/VILList]  # 2 funcs
-      - [0x3F8EB0, cpp, decomp/vililist_1981]  # decompiled, see config/decompiled.txt
+      - [0x3F8D68, asm, srs/VILList]  # 1 funcs
+      - [0x3F8E08, cpp, decomp/vililist_1981]  # decompiled, see config/decompiled.txt
       - [0x3F9170, asm, srs/VILList_2]  # 1 funcs
       - [0x3F91C0, cpp, decomp/vililist_1982]  # decompiled, see config/decompiled.txt
       - [0x3F9230, asm, srs/GenericAPI_GenericMessage]  # 3 funcs
