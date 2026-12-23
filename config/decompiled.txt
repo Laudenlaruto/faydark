@@ -6135,3 +6135,4 @@ setupHalo__4itemPQ24item11descriptionf src/main/item.cpp
 drawDialog__Fv                                src/main/playsoundfordlg.cpp
 msg_run__14GnomeNavigator                     src/main/gnome.cpp
 msg_run__9DoorSwing                           src/main/container.cpp
+findEvadeDestination__8AntQueen               src/main/antqueen.cpp

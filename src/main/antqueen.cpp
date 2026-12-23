@@ -283,8 +283,13 @@ AntQueen::AntQueen(Point3 pos, short h, char **tags)
 float icos(int a);
 float isin(int a);
 
-#ifdef NONMATCHING
-// 135/137, same size: the stores of c.x and c.z into the argument copy come out the other way round.
+static inline void setPoint(Point3 *p, float x, float y, float z)
+{
+    p->x = x;
+    p->y = y;
+    p->z = z;
+}
+
 // Picks a spot 300 to 600 units from its enemy in a random direction, up to ten tries, that is level with the queen
 // (the height of the ground 150 units ahead of the spot, within 12); falls back to where she is.
 Point3 AntQueen::findEvadeDestination()
@@ -306,10 +311,7 @@ Point3 AntQueen::findEvadeDestination()
             p.z = pos.z;
             float cx = p.x + icos(heading - 0x7FFF) * 150.0f;
             float cy = p.y + isin(heading - 0x7FFF) * 150.0f;
-            Point3 *cp = &c;
-            cp->z = p.z;
-            cp->x = cx;
-            cp->y = cy;
+            setPoint(&c, cx, cy, p.z);
             float h = worldFindHeight(world, c, radius);
             if (pos.z - 12.0f < h && h < pos.z + 12.0f)
                 return p;
@@ -317,7 +319,7 @@ Point3 AntQueen::findEvadeDestination()
     }
     return pos;
 }
-#endif
+
 
 // The trigger puts the queen on the boss meter and starts the boss music, one of four tracks.
 void AntQueen::msg_trigger(int id)
