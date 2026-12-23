@@ -586,3 +586,8 @@ section, one bullet each, subject in bold first.
   Even retail's constant-load order differs (SkillConeOfFire loads the second ramp's rate before the first ramp's
   0x4C value), so their source has another shape. Don't retry store orders; look at what else could feed the values
   (a loop over a static table, a struct copy, computed values), or GCC's scheduling dump (-dS/-dR) of the draft.
+- **A `__tfX` that passes its base's node through `$gp`, or calls `__rtti_user`**, tells the real bases: `__rtti_user` is a
+  class with none, and an 8-byte node (gp-relative) is such a class's. `Skill` had a made-up base and every skill's
+  type_info was 4 instructions off.
+- **Listing compiler-generated functions**: `tools/match.py <file> --json` also reports `__tfX` and `_$_X`. It compiles
+  with NONMATCHING defined, so add the entry and let `ninja -k 0` reject the files that emit it only in drafts.
