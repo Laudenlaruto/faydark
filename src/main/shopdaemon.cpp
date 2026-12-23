@@ -547,8 +547,7 @@ void inventoryDrawPlayerColor(int p, int side, int c);
 void textureDrawSuperColor(_texture *t, int x, int y, int a, unsigned int color, int x1, int y1, int x2, int y2, char flipU,
                            char flipV);
 
-// Draft, 217/219 aligned, same size: only the first dead-player test differs, where ours multiplies the player index by 0x5DB0
-// with `mult` + `mflo` and retail with the three-operand `mult v0,a0,v0` (the second, identical test matches).
+// (player + n)->hp, not player[n].hp: the array form comes out as `mult` + `mflo` in some layouts (tools/fragile.py).
 // The shop's task, every frame: loads the inventory resources first, then runs and draws the screens of one or two
 // players on the marble backdrop, closes the screen of a dead player, ends the intro, and draws the front frame.
 void shopFrame(void)
@@ -568,9 +567,9 @@ void shopFrame(void)
     } else if (nmPlayers >= 2 && netNetworkMode == 0) {
         shopRun(1);
         shopRun(0);
-        if (shop[0].f34 >= 0 && player[shop[0].f34].hp <= 0.0f)
+        if (shop[0].f34 >= 0 && (player + shop[0].f34)->hp <= 0.0f)
             shop[shop[0].f34].f4C = 2;
-        if (shop[1].f34 >= 0 && player[shop[1].f34].hp <= 0.0f)
+        if (shop[1].f34 >= 0 && (player + shop[1].f34)->hp <= 0.0f)
             shop[shop[1].f34].f4C = 2;
         if (lumpQuery((char *)D_00466C00)) {
             for (int i = 0; i < 2; i++)

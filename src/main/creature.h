@@ -398,22 +398,30 @@ class Innoruuk : public Creature {
 public:
     void updateEnemy();
     int f3C0;                  // 0x3C0: while set, its second model is drawn on it
-    char pad3C4[0x3D8 - 0x3C4];
+    int f3C4;                   // 0x3C4
+    int f3C8;                   // 0x3C8
+    int f3CC;                   // 0x3CC
+    int f3D0;                   // 0x3D0
+    int f3D4;                   // 0x3D4
     int f3D8;                   // 0x3D8: the boss meter follows it while this is zero
     ListHead f3DC;              // 0x3DC
-    char pad3E0[0x3F8 - 0x3E0];
+    int f3E0;                   // 0x3E0
+    int f3E4;                   // 0x3E4: until this frame
+    int f3E8;                   // 0x3E8: the frame it died in
+    int f3EC;                   // 0x3EC
+    char pad3F0[0x3F8 - 0x3F0];
     Light light;                // 0x3F8
-    char pad3F8_[0x490 - 0x3F8 - sizeof(Light)];
-    short glow[3];              // 0x490: ambient light offset for that model
+    int f434;                   // 0x434
+    char pad438[0x478 - 0x438];
+    item::description attack;   // 0x478: its pad18 is the ambient light offset of the second model
+    int f4C0;                   // 0x4C0: the sound it plays
     void msg_draw();
     void msg_trigger(int id);
     void msg_hurt(float damage, GameObject *from, int kind);
     void deathEffect(GameObject *o, _modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale,
                      float push);
-#ifdef NONMATCHING
     Innoruuk(Point3 pos, short h, char **tags);
     void setState(int newState);
-#endif
 };
 struct Matrix34;
 class Minion : public Creature {

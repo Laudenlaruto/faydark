@@ -144,9 +144,6 @@ void bodyGetVelocity(_body *b, Point3 *p, Point3 *out)
     *out += b->vel * b->invMass;
 }
 
-#ifdef NONMATCHING
-// 54/79 aligned: same operations; retail keeps b in s4 / lin in s3 (mine swaps them) and schedules the loads of
-// lin as z, x, y.
 void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *out)
 {
     Point3 r;
@@ -164,23 +161,19 @@ void bodyGetAcceleration(_body *b, Point3 *p, Point3 *lin, Point3 *ang, Point3 *
     r.z = rz;
     c.x = l.y * r.z - l.z * r.y;
     c.y = l.z * r.x - pl->x * r.z;
+    Point3 *pt = &t;
     c.z = pl->x * r.y - l.y * r.x;
     *out = c;
-    Point3 *pt = &t;
-    float tx = lin->x * b->invMass;
-    float ty = lin->y * b->invMass;
-    float tz = lin->z * b->invMass;
-    float ox = out->x + tx;
-    float oy = out->y + ty;
-    float oz = out->z + tz;
-    pt->x = tx;
-    t.y = ty;
-    t.z = tz;
+    pt->x = lin->x * b->invMass;
+    t.y = lin->y * b->invMass;
+    t.z = lin->z * b->invMass;
+    float ox = out->x + pt->x;
+    float oy = out->y + t.y;
+    float oz = out->z + t.z;
+    out->y = oy;
     out->x = ox;
     out->z = oz;
-    out->y = oy;
 }
-#endif
 
 // Matched by the permuter farm (8 changed lines from the draft).
 void bodyApplyImpulse(_body * b, Point3 p, Point3 n, float e) {

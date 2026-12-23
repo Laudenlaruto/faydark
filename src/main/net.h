@@ -288,9 +288,7 @@ public:
     short GetPitch();
     void Update();
     void Pop();
-#ifdef NONMATCHING
     void Push();
-#endif
     int GetSaveFootPrint();     // the size of the camera's part of a saved game
     void SetMode(int mode);
     void SetCutWasActive();

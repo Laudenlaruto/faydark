@@ -6199,3 +6199,6 @@ msg_run__4Prop                                   src/main/prop.cpp
 msg_hurt__4SoulfP10GameObjecti                   src/main/soul.cpp
 fxWaterSplash__FG6Point3f                        src/main/gutchunk.cpp
 loadPlayerLumps__Fv                              src/main/drawcharactercallback.cpp
+bodyGetAcceleration__FP5_bodyP6Point3N31         src/main/body.cpp
+__8InnoruukG6Point3sPPc                          src/main/innoruuk.cpp
+setState__8Innoruuki                             src/main/innoruuk.cpp

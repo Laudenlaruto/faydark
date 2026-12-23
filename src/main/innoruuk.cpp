@@ -1,9 +1,7 @@
 // Unit main/Innoruuk.
 #include "innoruuk.h"
 #include "vec.h"
-#ifdef NONMATCHING
 #include "net.h"
-#endif
 
 void modelSetRelightAttachment(Point3 pos);
 void modelDrawAttachment(_modelHeader *model, _texture *tex, int flags, _modelHeader *parent, _drawRecord *rec,
@@ -16,7 +14,7 @@ void Innoruuk::msg_draw()
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (f3C0) {
         modelSetRelightAttachment(pos);
-        lightSetAmbientOffset(glow);
+        lightSetAmbientOffset(attack.pad18);
         modelDrawAttachment((_modelHeader *)resources[0x15].anim, (_texture *)resources[0x16].anim, 0,
                             (_modelHeader *)resources[1].anim, rec, -1, -1, 0);
         lightResetOptionalParams();
@@ -309,7 +307,6 @@ void Innoruuk::updateEnemy()
         listOnewayLink(&enemies, &target->list00, target);
 }
 
-#ifdef NONMATCHING
 extern GameObject::resourceMap innoruukResourceMap[];
 extern char levelName[];
 extern int frameNm;
@@ -317,82 +314,58 @@ void lightAdd(Light *l);
 void objectAddToSlowRunList(GameObject *o);
 extern "C" int strcmp(const char *, const char *);
 
-// match.py: aligned 263/332 (size 0x52c vs 0x544). Left: retail schedules the Light stores and the constant loads
-// differently (the 1/0 division is hoisted ahead of the pos copy). Fields without a name in the headers go through offsets.
 Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruukResourceMap, 10.0f, tags),
       light(pos, 115, 15, 0, -32, 0.0f, 0.7f)
 {
-    char *b = (char *)this;
-    *(int *)(b + 0x3DC) = 0;
-    Light *l = (Light *)(b + 0x3F8);
-    char *c = b + 0x478;
-    short *sp = (short *)(b + 0x4B4);
-    int n = 3;
-    do {
-        n--;
-        *sp = -1;
-        sp -= 4;
-    } while (n >= 0);
-    c[0x21] = -1;
-    c[0x20] = -1;
-    int off = 0x10;
-    int m = 3;
-    do {
-        short *q = (short *)(c + 8 + off);
-        m--;
-        *(short *)(c + off) = 0;
-        off += 2;
-        *q = 0;
-    } while (m >= 0);
-    c29 = 0x32;
     c28 = 0x32;
-    flags64 |= 0x1030040400LL;
-    turnSpeed = 1.199999928f;
+    c29 = 0x32;
+    turnSpeed = 1.2f;
     radius = 30.0f;
     createdFrame = frameNm;
-    *(int *)(b + 0x4C0) = -1;
-    f58[0] = 0.3999999762f;
-    f58[4] = 0.349999994f;
-    speedScale = 2.0f;
+    f4C0 = -1;
+    flags64 |= 0x1030040400LL;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;
     state = 0;
     f100 = 0;
-    f58[3] = 0.3999999762f;
-    f58[2] = 0.3999999762f;
-    f58[1] = 0.349999994f;
+    f58[3] = 0.4f;
+    f58[2] = 0.4f;
+    f58[1] = 0.35f;
+    f58[0] = 0.4f;
+    f58[4] = 0.35f;
+    speedScale = 2.0f;
     f3C0 = 1;
-    *(int *)(b + 0x3C4) = 0;
-    *(int *)(b + 0x3C8) = 0;
-    *(int *)(b + 0x3CC) = 0;
-    *(int *)(b + 0x3D0) = 0;
-    *(int *)(b + 0x3D4) = 0;
-    *(int *)(b + 0x3EC) = 0;
-    *(int *)(b + 0x434) = 0;
+    f3C4 = 0;
+    f3C8 = 0;
+    f3CC = 0;
+    f3D0 = 0;
+    f3D4 = 0;
+    f3EC = 0;
+    f434 = 0;
     if (findTagInt("invulnerable", 0)) {
-        setParameters(100.0f, 100.0f, 4.0f, 4.199999809f, 3.0f, 1);
+        setParameters(100.0f, 100.0f, 4.0f, 4.2f, 3.0f, 1);
         f3D8 = 1;
     } else {
-        setParameters(60.0f, 2.399999857f, 4.0f, 4.199999809f, 10.5f, 1);
+        setParameters(60.0f, 2.4f, 4.0f, 4.2f, 10.5f, 1);
         f3D8 = 0;
     }
     if (strcmp(levelName + 0x51, "hatecut") == 0)
         f3C0 = 0;
     animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[1].anim, 1);
-    setAnimEventFlags(0xA, 0.2999999821f, 1, 0.6999999881f, 1, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0xB, 1.049999952f, 1, 0.7999999523f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(9, 0.9499999881f, 1, 0.7999999523f, 2, 0.0f, 0, 0.0f, 0);
+    animAdd(&animation, (AnimationHeader *)resources[15].anim, 1);
+    setAnimEventFlags(0xA, 0.3f, 1, 0.7f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xB, 1.05f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(9, 0.95f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(3, 0.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(6, 0.09999999404f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(7, 0.09999999404f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(8, 0.09999999404f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 0.1f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(0x10, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(5, 0.1999999881f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x11, 0.3999999762f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0xC, 0.6999999881f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(4, 0.2999999821f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x11, 0.4f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0xC, 0.7f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     objectAddToSlowRunList(this);
     finishConstruction();
 }
@@ -411,144 +384,140 @@ static inline AnimationHeader *ires(Innoruuk *c, int i)
     return (AnimationHeader *)c->resources[i].anim;
 }
 
-// match.py: aligned 421/431 (size equal, 0x6bc). Left: case 8 (the attack pick) schedules its state reads and the
-// two 0.1f loads differently. The states are the jump table's: 0 and 5 stand idle, 1 walks to a new spot, 3 moves, 6 and
-// 17..21 are the attacks, 8 picks one, 10 is the death. Fields without a name go through offsets.
+// The states: 0 and 5 stand idle, 1 walks to a new spot, 3 moves, 6 and 17..21 are the attacks, 8 is hit (and picks an
+// attack one time in three), 10 is the death.
 void Innoruuk::setState(int newState)
 {
-    char *b = (char *)this;
     int st = newState;
     if (setStateProcessing(&st))
         return;
     switch (st) {
     case 0:
-        *(int *)(b + 0x100) = stunStart + eRand() % 120;
+        *(int *)&f100 = stunStart + eRand() % 120;
         if (f3C0)
-            animAddTransitionTo(&animation, ires(this, 14), 0.09999999404f, 3);
+            animAddTransitionTo(&animation, ires(this, 14), 0.1f, 3);
         else
-            animAddTransitionTo(&animation, ires(this, 15), 0.09999999404f, 3);
+            animAddTransitionTo(&animation, ires(this, 15), 0.1f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        *(int *)(b + 0x100) = stunStart + eRand() % 120 + 300;
+        *(int *)&f100 = stunStart + eRand() % 120 + 300;
         if (f3C0)
-            animAddTransitionTo(&animation, ires(this, 20), 0.2999999821f, 0x803);
+            animAddTransitionTo(&animation, ires(this, 20), 0.3f, 0x803);
         else
-            animAddTransitionTo(&animation, ires(this, 19), 0.2999999821f, 0x803);
+            animAddTransitionTo(&animation, ires(this, 19), 0.3f, 0x803);
         animGlobalSync(&animation);
         break;
     case 3:
         if (f3C0)
-            animAddTransitionTo(&animation, ires(this, 20), 0.09999999404f, 0x803);
+            animAddTransitionTo(&animation, ires(this, 20), 0.1f, 0x803);
         else
-            animAddTransitionTo(&animation, ires(this, 19), 0.09999999404f, 0x803);
+            animAddTransitionTo(&animation, ires(this, 19), 0.1f, 0x803);
         break;
     case 5:
         if (f3C0)
-            animAddTransitionTo(&animation, ires(this, 14), 0.09999999404f, 3);
+            animAddTransitionTo(&animation, ires(this, 14), 0.1f, 3);
         else
-            animAddTransitionTo(&animation, ires(this, 15), 0.09999999404f, 3);
+            animAddTransitionTo(&animation, ires(this, 15), 0.1f, 3);
         break;
     case 6: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 14), t, 3);
         animAddOneShot(&animation, ires(this, 10), t, t, 0x808);
         break;
     }
     case 21: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 14), t, 3);
         animAddOneShot(&animation, ires(this, 11), t, t, 0x808);
         break;
     }
     case 17: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 14), t, 3);
         animAddOneShot(&animation, ires(this, 9), t, t, 0x4008);
         break;
     }
     case 18: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 14), t, 3);
         animAddOneShot(&animation, ires(this, 17), t, t, 0x808);
         break;
     }
     case 14:
-        animAddTransitionTo(&animation, *(AnimationHeader **)((char *)resources + 0x34 + eRand() % 3 * 8), 0.09999999404f, 3);
-        *(int *)(b + 0x100) = stunStart + 300;
+        animAddTransitionTo(&animation, *(AnimationHeader **)((char *)resources + 0x34 + eRand() % 3 * 8), 0.1f, 3);
+        *(int *)&f100 = stunStart + 300;
         break;
     case 15: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 15), t, 3);
         animAddOneShot(&animation, ires(this, 16), t, t, 8);
         break;
     }
     case 16: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 14), t, 3);
         animAddOneShot(&animation, ires(this, 3), t, t, 8);
         break;
     }
     case 19: {
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 14), t, 3);
         animAddOneShot(&animation, ires(this, 12), t, t, 8);
         break;
     }
     case 20: {
         soundPlaySequence(ires(this, 27), this, 1.0f);
-        float t = 0.09999999404f;
+        float t = 0.1f;
         animAddTransitionTo(&animation, ires(this, 15), t, 3);
         animAddOneShot(&animation, ires(this, 12), t, t, 8);
         break;
     }
     case 8:
-        *(int *)(b + 0x3CC) = 0;
-        *(int *)(b + 0x3D0) = 0;
-        *(int *)(b + 0x3C8) = 0;
-        if (eRand() % 100 < 31 && f3C0) {
-            if (state == 0x13) {
-                if (eRand() % 100 < 50) {
-                    animAddOneShot(&animation, ires(this, 5), 0.09999999404f, 0.09999999404f, 0x10);
-                    *(int *)(b + 0x3C4) = 1;
-                    break;
-                }
-            }
-            if (state == 0x14) {
-                st = state;
-            } else if (f3C0 && eRand() % 100 < 20) {
-                animAddOneShot(&animation, ires(this, 5), 0.09999999404f, 0.09999999404f, 0x10);
-                *(int *)(b + 0x3C4) = 1;
-                *(int *)(b + 0x3E4) = stunStart + 0xE10;
-            } else {
-                animAddOneShot(&animation, ires(this, 13), 0.09999999404f, 0.09999999404f, 0x10);
-            }
-        } else {
+        f3CC = 0;
+        f3D0 = 0;
+        f3C8 = 0;
+        if (eRand() % 100 > 30 || !f3C0) {
             st = state;
+            break;
+        }
+        if (state == 0x13) {
+            if (eRand() % 100 < 50) {
+                animAddOneShot(&animation, ires(this, 5), 0.1f, 0.1f, 0x10);
+                f3C4 = 1;
+                break;
+            }
+        }
+        if (state == 0x14) {
+            st = state;
+        } else if (f3C0 && eRand() % 100 < 20) {
+            animAddOneShot(&animation, ires(this, 5), 0.1f, 0.1f, 0x10);
+            f3C4 = 1;
+            f3E4 = stunStart + 0xE10;
+        } else {
+            animAddOneShot(&animation, ires(this, 13), 0.1f, 0.1f, 0x10);
         }
         break;
     case 10: {
-        float one = 1.0f;
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EC80), this, one);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_0046EBB0, D_0046EC80), this, 1.0f);
         coreStartSwitchScene(10);
         gameCam->Push();
         gameCam->SetMode(2);
         flags64 |= 0x10000000LL;
-        *(int *)(b + 0x3E8) = stunStart;
-        *(int *)(b + 0x3CC) = 0;
-        *(int *)(b + 0x3D0) = 0;
-        *(int *)(b + 0x3C8) = 0;
-        dropTreasure(pos, heading, 36.0f, one, 10.0f, one, 6.0f, one, 0);
-        animAddTransitionTo(&animation, ires(this, 4), 0.2999999821f, 7);
+        f3E8 = stunStart;
+        f3CC = 0;
+        f3D0 = 0;
+        f3C8 = 0;
+        dropTreasure(pos, heading, 36.0f, 1.0f, 10.0f, 1.0f, 6.0f, 1.0f, 0);
+        animAddTransitionTo(&animation, ires(this, 4), 0.3f, 7);
         vfnC0();
         break;
     }
     }
     if (state == 0xF && st != 0xF) {
-        soundStopSound(*(int *)(b + 0x4C0));
-        *(int *)(b + 0x4C0) = -1;
+        soundStopSound(f4C0);
+        f4C0 = -1;
     }
     state = st;
 }
-#endif

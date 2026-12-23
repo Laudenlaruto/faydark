@@ -17,6 +17,14 @@ import eecc, match                                                              
 from gcc2_demangle import demangle                                                              # noqa: E402
 from stmt_moves import moves                                                                    # noqa: E402
 VEC = "".join(l for l in (ROOT / "src/main/vec.h").read_text().splitlines(True) if l.startswith("inline"))
+MORE = """inline Point3 &operator-=(Point3 &a, const Point3 &b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; return a; }
+inline Point3 operator*(float s, const Point3 &a) { return Point3(s * a.x, s * a.y, s * a.z); }
+inline float dot(const Point3 &a, const Point3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline float lengthSq(const Point3 &a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
+inline int maxInt(int a, int b) { return a > b ? a : b; }
+inline int minInt(int a, int b) { return a < b ? a : b; }
+"""
+ROOTS = "inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }\n"
 GP = 0x4879F0
 class Ins(str):
     """an instruction without the parts of addresses; `at` is the address it uses (a global, a table, a callee), when known"""
@@ -99,10 +107,12 @@ class Fn:
         self.fn = mine[-1]; o = match.elf_syms(match.ORIG).get(self.fn)
         if not o: self.err = "not in retail"; return False
         self.want = retail_code(match.disasm(match.ORIG, o[0], o[1])); self.top = 1.5 * len(self.want)
-        if "operator+(const Point3" not in self.head and re.search(r"\bPoint3\b", self.head):      # vec.h, for the rewrites that need it
-            h = self.head; self.head = h[:k] + "\n" + VEC + h[k:]
-            if self.asm(self.start) is None or self.score(self.start) != self.rate(self.code(s)): self.head = h
-            else: self.vec = True
+        if re.search(r"\bPoint3\b", self.head):                    # vec.h and the helpers, for the rewrites that need them
+            h = self.head; base = self.rate(self.code(s)); have = lambda l: re.search(re.escape(re.match(r"inline [^(]*\([^)]*\)", l)[0]) if l.startswith("inline") else "$^", h)
+            for add in (VEC + MORE + ROOTS, VEC + MORE, VEC):
+                self.head = h[:k] + "\n" + "".join(l for l in add.splitlines(True) if not have(l)) + h[k:]
+                if self.asm(self.start) is not None and self.score(self.start) == base: self.vec = True; break
+            else: self.head = h
         return True
     vec = False
     def asm(self, body):
@@ -130,6 +140,62 @@ def split_args(s):
         else: cur += c
     return out + [cur.strip()]
 def uses(v, t): return len(re.findall(rf"(?<![\w.>]){re.escape(v)}\b", t))
+PRIM = rf"{ID}(?:(?:\.|->){ID}|\[[^\]\n]*\])*"
+def whole(parts):
+    """x, y and z written out -> the Point3 expression they came from (`p.x * s + at.x`, ... -> `p * s + at`)"""
+    n = [re.sub(rf"(\.|->){c}\b(?!\s*\()", r"\1@", p.strip()) for c, p in zip("xyz", parts)]; real = [q for q in n if q not in ("0", "0.0f", "0.0", "0.f")]
+    if len(real) < 2: return []
+    if len(set(real)) > 1:                                           # `off.y + at.y` beside `at.x + off.x`
+        k = [" + ".join(sorted(q.split(" + "))) if q.count("(") == q.count(")") else q for q in real]
+        if len(set(k)) > 1: return []
+    if "@" not in real[0] or re.search(r"[<>=?,]", re.sub(r"->", "", real[0])): return []
+    out = []
+    for q in dict.fromkeys(real):
+        t = re.sub(rf"({PRIM})->@", r"(*\1)", q); t = re.sub(rf"({PRIM})\.@", r"\1", t)
+        if "@" in t: continue
+        out.append(t); w = t.split(" + ")
+        if len(w) == 2 and all(x.count("(") == x.count(")") for x in w): out.append(f"{w[1]} + {w[0]}")
+    return list(dict.fromkeys(re.sub(r"^\((\*[\w.\->]+)\)$", r"\1", t) for t in out))
+def ops(b):
+    L = b.split("\n"); A = []
+    for l in L:                                                       # v.c = v.c + e is v.c += e
+        q = re.fullmatch(rf"( *)({PRIM}(?:\.|->))([xyz]) ([-+*/]?=) ([^;]+);.*", l); q = list(q.groups()) if q else None
+        if q and q[3] == "=":
+            r = re.fullmatch(rf"{re.escape(q[1] + q[2])} ([-+*/]) (.+)", q[4]); t = re.fullmatch(rf"([^+]+) ([+*]) {re.escape(q[1] + q[2])}", q[4])
+            if r and (r[1] in "+-" and not re.search(r" [+-] ", r[2]) or r[1] in "*/" and " " not in r[2]): q += [r[1] + "=", r[2]]
+            elif t: q += [t[2] + "=", t[1]]
+        A.append(q)
+    for i in range(len(L) - 2):
+        q = A[i:i + 3]
+        if not all(q) or len({(x[0], x[1]) for x in q}) != 1 or {x[2] for x in q} != set("xyz"): continue
+        ind, v = q[0][:2]; lhs = v[:-1] if v.endswith(".") else "*" + v[:-2]; pre = "".join(l + "\n" for l in L[:i]); rest = "\n".join(L[i + 3:])
+        for form in (3, 5):
+            p = {x[2]: (x[form], x[form + 1]) if len(x) > form else (x[3], x[4]) for x in q}; op = {x[0] for x in p.values()}; d = [p[c][1] for c in "xyz"]
+            if len(op) != 1: continue
+            op = op.pop()
+            if op in ("*=", "/=") and len(set(d)) == 1: yield f"{lhs} {op} {d[0]}", pre + f"{ind}{lhs} {op} {d[0]};\n" + rest
+            elif op in ("+=", "-=", "="):
+                for t in whole(d):
+                    yield f"{lhs} {op} {t}", pre + f"{ind}{lhs} {op} {t};\n" + rest
+                    w = v[:-1]; h = re.search(rf"(?m)^ *Point3 {re.escape(w)};[^\n]*\n", pre) if op == "=" and v.endswith(".") and re.fullmatch(ID, w) else None
+                    if h and not uses(w, pre[h.end():]): yield f"Point3 {w} = {t}", pre[:h.start()] + pre[h.end():] + f"{ind}Point3 {w} = {t};\n" + rest
+    for m in re.finditer(r"\bPoint3( \w+)?\(", b):                    # Point3(..) or Point3 v(..) of three like parts
+        k = m.end(); depth = 1
+        while k < len(b) and depth: depth += (b[k] == "(") - (b[k] == ")"); k += 1
+        a = split_args(b[m.end():k - 1])
+        if len(a) != 3: continue
+        for t in whole(a): yield f"{(m[1] or '').strip()} {t}", b[:m.start()] + (f"Point3{m[1]} = {t}" if m[1] else t) + b[k:]
+    for m in re.finditer(rf"({PRIM}(?:\.|->))x \* ({PRIM}(?:\.|->))x \+ \1y \* \2y \+ \1z \* \2z", b):
+        p = [x[:-1] if x.endswith(".") else "*" + x[:-2] for x in (m[1], m[2])]
+        for x in ([f"lengthSq({p[0]})"] if p[0] == p[1] else []) + [f"dot({p[0]}, {p[1]})", f"dot({p[1]}, {p[0]})"]: yield x, b[:m.start()] + x + b[m.end():]
+        if p[0] == p[1] and b[:m.start()].endswith("sqrtf(") and b[m.end():].startswith(")"): yield f"length3({p[0]})", b[:m.start() - 6] + f"length3({p[0]})" + b[m.end() + 1:]
+    for m in re.finditer(rf"({PRIM}|\w+) (<=?|>=?) ({PRIM}|\w+) \? (\1|\3) : (\1|\3)(?![\w.\[(])", b):
+        if m[4] == m[5]: continue
+        f = "minInt" if (m[2][0] == "<") == (m[4] == m[1]) else "maxInt"
+        for x in (f"{f}({m[1]}, {m[3]})", f"{f}({m[3]}, {m[1]})"): yield x, b[:m.start()] + x + b[m.end():]
+    for m in re.finditer(rf"(?m)^( *)if \(({PRIM}) (<=?|>=?) ({PRIM}|-?[\w.]+)\)\n? *\2 = \4;\n", b):
+        f = "maxInt" if m[3][0] == "<" else "minInt"
+        for x in (f"{f}({m[2]}, {m[4]})", f"{f}({m[4]}, {m[2]})"): yield x, b[:m.start()] + f"{m[1]}{m[2]} = {x};\n" + b[m.end():]
 def points(b):
     for m in re.finditer(rf"(?m)^( *)({ID})(\.|->)([xyz]) = ([^;\n]+);\n(?:\1\2\3([xyz]) = ([^;\n]+);\n)(?:\1\2\3([xyz]) = ([^;\n]+);\n)", b):
         g = {m[4]: m[5], m[6]: m[7], m[8]: m[9]}
@@ -337,7 +403,7 @@ def locals_(b):
         if re.search(rf"(?<![\w.>])(?:{p} [-+]?= |{p}\+\+|{p}--)", rest): continue
         n = re.sub(rf"(?<![\w.>]){p}->", f"{x}.", rest); n = re.sub(rf"(?<![\w.>)])\*{p}\b", x, n); n = b[:m.start()] + re.sub(rf"(?<![\w.>]){p}\b", f"&{x}", n); yield f"{p} is &{x}", n
         for l, z in points(n): yield f"{p} is &{x}, {l}", z
-STRUCT = (points, points2, loops, ternaries, temps, tests, chains, members, whiles, index, branches, news, locals_)
+STRUCT = (ops, points, points2, loops, ternaries, temps, tests, chains, members, whiles, index, branches, news, locals_)
 FAMILIES = (STRUCT, (arith, types), (swaps,), (order,))
 def improve(f, limit, log=print):
     t0 = time.time(); best = f.start; top = f.score(best); first = top; done = []; seen = {best}
