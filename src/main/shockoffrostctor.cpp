@@ -28,6 +28,8 @@ public:
     ShockOfFrost(Point3 at, short heading, int rank, GameObject *caster, Skill *skill);
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING: first draft, 59/123 aligned, size 0x1d0 vs 0x1ec: retail copies the position through an extra stack temporary and stores the light fields in a different order.
 // A frost bolt with a blue light that flies along its heading at 350 a second for two seconds.
@@ -35,24 +37,7 @@ ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill 
 {
     ListHead *link = &f54;
     link->first = 0;
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    start = at;
-    l->worldRadius = 105.0f;
-    l->worldDirZ = 9.070294618e-05f;
-    l->worldDirW = 0.8009989858f;
-    l->worldCol[1] = 0x80;
-    l->worldCol[2] = 0xFF;
-    l->worldCol[3] = 0x96;
-    l->radius = 105.0f;
-    l->intensity = 9.070294618e-05f;
-    l->colR = 0;
-    l->colG = 0x80;
-    l->colB = 0xFF;
-    l->f10 = 0x96;
-    l->worldCol[0] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, at, 0, 128, 255, 150, 105.0f, 0.800999f);
     if (caster)
         listOnewayLink(link, (ListHead *)caster, caster);
     rank = r;

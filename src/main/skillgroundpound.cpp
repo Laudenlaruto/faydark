@@ -89,6 +89,8 @@ int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
     return 0;
 }
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 #include "list.h"
 #include "gameobject.h"
@@ -100,24 +102,7 @@ extern const char D_00477988[];  // "hit_chnmail_bludg_hvy.anm"
 // The shockwave of a ground pound: a lit ring that sits on the floor in front of the caster.
 GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster) : GameObject(at, 0, 0)
 {
-    Point3 t = at;
-    light.castsFloorLight = 0;
-    *(Point3 *)&light.x = t;
-    light.worldDirZ = 8.573388186e-05f;
-    light.worldCol[0] = 0xC1;
-    light.worldCol[1] = 0x75;
-    light.worldCol[2] = 0x39;
-    light.worldCol[3] = -0x20;
-    light.intensity = 8.573388186e-05f;
-    light.colR = 0xC1;
-    light.colG = 0x75;
-    light.colB = 0x39;
-    light.f10 = -0x20;
-    light.radius = 108.0f;
-    light.worldRadius = 108.0f;
-    light.worldDirW = 0.0f;
-    light.mode = 0;
-    lightAdd(&light);
+    lightSet(&light, at, 0xC1, 0x75, 0x39, -0x20, 108.0f, 0.0f);
     f98.first = 0;
     radius = 0.0f;
     heading = h;

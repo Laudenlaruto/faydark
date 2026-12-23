@@ -30,6 +30,8 @@ inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : 
         listOnewayLink(list, &owner->list00, owner);
 }
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // A thrown weapon / spell missile of `kind` (0..6): the five hit slots, a light (orange; blue for kinds 5 and 6, off for
 // 0 and 3), the launch sound of the kind, and for kind 0 a particle trail unless the item (desc) has one of the effects
@@ -46,25 +48,7 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         hp++;
     }
     f124.first = 0;
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 here = at;
-    *(Point3 *)&l->x = here;
-    l->f10 = -0x20;
-    l->worldCol[3] = -0x20;
-    l->radius = 168.0f;
-    l->intensity = 0.000035430836f;
-    l->worldRadius = 168.0f;
-    l->worldDirZ = 0.000035430836f;
-    l->worldDirW = 0;
-    l->colR = 0xFF;
-    l->colG = 0x9B;
-    l->colB = 0;
-    l->worldCol[0] = 0xFF;
-    l->worldCol[1] = 0x9B;
-    l->worldCol[2] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, at, 0xFF, 0x9B, 0, -0x20, 168.0f, 0);
     c28 = 0x48;
     fFE = 0;
     fFC = 0;

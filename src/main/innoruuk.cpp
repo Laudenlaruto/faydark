@@ -84,32 +84,16 @@ void HateSoul::msg_run()
 }
 #endif
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // match.py: aligned 108/127 (size 0x1f4 vs 0x1fc). Same as LostSoul: retail keeps 0.0f in $f20 across the base constructor
 // call for the worldDirW and radius stores; ours stores `zero` directly, so the whole store schedule differs.
 // A hate soul: an orange glow that drifts along; half of them keep the light off at first (fA0 = 1 with fA4 = 0).
 HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0)
 {
-    float zero = 0.0f;
     Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 at = pos;
-    *(Point3 *)&l->x = at;
-    l->radius = 120.0f;
-    l->intensity = 6.944443885e-05f;
-    l->colR = 200;
-    l->colG = 30;
-    l->colB = 0;
-    l->f10 = -32;
-    l->worldRadius = 120.0f;
-    l->worldDirZ = 6.944443885e-05f;
-    l->worldCol[0] = 200;
-    l->worldCol[1] = 30;
-    l->worldCol[2] = 0;
-    l->worldCol[3] = -32;
-    l->worldDirW = radius = zero;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(l, pos, 200, 30, 0, -32, 1.2e+2f, 0.0f);
     heading = h;
     this->dir = dir;
     fA0 = eRand() & 1;
@@ -124,33 +108,13 @@ HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectil
 }
 #endif
 
-#ifdef NONMATCHING
-// match.py: 73/93 identical, aligned 79/93. Left: the order of the Light field stores (the scheduler interleaves the
-// halfword and float stores differently) and the registers of the position temporary (a2 for us, a1 in retail).
 // A beam of hate light from `from`: a purple-red glow that follows it for three seconds, linked to the creature it is aimed at.
 HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill) : GameObject(from, 0, 0)
 {
-    Point3 p = from;
     ListHead *list = &segments;
     Light *l = &light;
     list->first = 0;
-    l->castsFloorLight = 0;
-    *(Point3 *)&l->x = p;
-    l->worldCol[0] = 115;
-    l->colR = 115;
-    l->worldRadius = 156.0f;
-    l->worldDirZ = 4.109138536e-05f;
-    l->worldCol[1] = 10;
-    l->worldCol[3] = -32;
-    l->radius = 156.0f;
-    l->intensity = 4.109138536e-05f;
-    l->worldDirW = 0.0f;
-    l->colG = 10;
-    l->colB = 0;
-    l->f10 = -32;
-    l->worldCol[2] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, from, 115, 10, 0, -32, 156.0f, 0.0f);
     f_A8 = a;
     flags |= 0x421B;
     if (target)
@@ -159,7 +123,6 @@ HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill
     endFrame = frameNm + 180;
     objectAddToRunList(this);
 }
-#endif
 
 #ifdef NONMATCHING
 // match.py: aligned 161/206 (size equal, 0x338). Left: register assignment (retail keeps model in s5, the index in s4 and
@@ -228,27 +191,10 @@ extern char D_0046EF48[];   // "spel_ew_shock.anm"
 HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *skill, int a, AnimationHeader *anim)
     : GameObject(pos, 0, 0)
 {
-    Point3 p = pos;
     Light *l = &light;
     candidates.first = 0;
     chain.first = 0;
-    l->castsFloorLight = 0;
-    *(Point3 *)&l->x = p;
-    l->worldDirZ = 4.109138536e-05f;
-    l->worldRadius = 156.0f;
-    l->worldCol[0] = 115;
-    l->worldCol[1] = 15;
-    l->radius = 156.0f;
-    l->intensity = 4.109138536e-05f;
-    l->worldCol[3] = -32;
-    l->colR = 115;
-    l->colG = 15;
-    l->worldDirW = 0.0f;
-    l->colB = 0;
-    l->f10 = -32;
-    l->worldCol[2] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 115, 15, 0, -32, 156.0f, 0.0f);
     hits.first = 0;
     this->anim = anim;
     flags |= 1;
@@ -414,24 +360,7 @@ Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruuk
     char *b = (char *)this;
     *(int *)(b + 0x3DC) = 0;
     Light *l = (Light *)(b + 0x3F8);
-    l->castsFloorLight = 0;
-    Point3 p = pos;
-    *(Point3 *)&l->x = p;
-    l->colR = 0x73;
-    l->worldCol[0] = 0x73;
-    l->worldDirW = 0.6999999881f;
-    l->worldDirZ = 1.0f / 0.0f;
-    l->worldCol[1] = 0xF;
-    l->worldCol[3] = -0x20;
-    l->radius = 0.0f;
-    l->worldRadius = 0.0f;
-    l->intensity = 1.0f / 0.0f;
-    l->colG = 0xF;
-    l->colB = 0;
-    l->f10 = -0x20;
-    l->worldCol[2] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(l, pos, 115, 15, 0, -32, 0.0f, 0.7f);
     char *c = b + 0x478;
     short *sp = (short *)(b + 0x4B4);
     int n = 3;

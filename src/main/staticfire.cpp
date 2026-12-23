@@ -135,6 +135,8 @@ void StaticFire::addSmokelet()
     }
 }
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 extern char D_00486118[];  // "bigOne"
 extern char D_004778C8[];  // "smallOne"
@@ -156,23 +158,7 @@ StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags
     lp.x = pos.x + off.x;
     lp.y = pos.y;
     lp.z = pos.z + off.z;
-    light.castsFloorLight = 0;
-    *(Point3 *)&light.x = lp;
-    light.worldRadius = 120.0f;
-    light.worldDirZ = 6.944443885e-05f;
-    light.worldDirW = 0.0f;
-    light.worldCol[0] = 0xFF;
-    light.worldCol[1] = 0x80;
-    light.worldCol[3] = -0x10;
-    light.radius = 120.0f;
-    light.intensity = 6.944443885e-05f;
-    light.colR = 0xFF;
-    light.colG = 0x80;
-    light.colB = 0;
-    light.f10 = -0x10;
-    light.worldCol[2] = 0;
-    light.mode = 0;
-    lightAdd(&light);
+    lightSet(&light, lp, 0xFF, 0x80, 0, -0x10, 1.2e+2f, 0.0f);
     f6F = findTagString(D_00486118, 0) ? findTagInt(D_00486118, 0) : 0;
     f70 = findTagString(D_004778C8, 0) ? findTagInt(D_004778C8, 0) : 0;
     init();

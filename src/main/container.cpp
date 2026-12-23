@@ -1426,29 +1426,14 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
 extern GameObject::resourceMap crystalResourceMap[];
 extern char D_004853B8[];       // "crystal"
 
+#include "lightset.h"
+
 // NONMATCHING (38/105 aligned): retail divides 1.0 by 0.0 at run time (we fold it to a constant load), copies the position
 // through a second Point3 temporary, and orders the light stores differently.
-#ifdef NONMATCHING
 // A crystal that saves the game when poked: a white-blue light that stays off until it is activated.
 Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystalResourceMap, tags)
 {
-    light.castsFloorLight = 0;
-    *(Point3 *)&light.x = pos;
-    light.worldDirW = 0.0f;
-    light.worldDirZ = 1.0f / 0.0f;
-    light.radius = 0.0f;
-    light.worldRadius = 0.0f;
-    light.intensity = 1.0f / 0.0f;
-    light.worldCol[2] = 300;
-    light.worldCol[3] = -16;
-    light.colB = 300;
-    light.f10 = -16;
-    light.worldCol[1] = 140;
-    light.colR = 140;
-    light.colG = 140;
-    light.worldCol[0] = 140;
-    light.mode = 0;
-    lightAdd(&light);
+    lightSet(&light, pos, 140, 140, 300, -16, 0.0f, 0.0f);
     c28 = 0x24;
     flags |= 0x100008;
     f84 = 0;
@@ -1462,7 +1447,6 @@ Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystal
     objectAddToRunList(this);
     fC4 = 1;
 }
-#endif
 
 void matRot(Matrix34 *a, int axis, short angle);
 void matTrans(Matrix34 *a, float x, float y, float z);
@@ -1628,25 +1612,7 @@ extern char D_004708D0[];   // "spel_ew_shockfire.anm"
 Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d)
     : Projectile(pos, owner, 0)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 at = pos;
-    *(Point3 *)&l->x = at;
-    l->radius = 120.0f;
-    l->intensity = 6.944444e-05f;
-    l->colR = 318;
-    l->colG = 193;
-    l->f10 = -32;
-    l->worldRadius = 120.0f;
-    l->worldDirZ = 6.944444e-05f;
-    l->worldCol[0] = 318;
-    l->worldCol[1] = 193;
-    l->worldCol[3] = -32;
-    l->worldDirW = 0.0f;
-    l->colB = 0;
-    l->worldCol[2] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 318, 193, 0, -32, 1.2e+2f, 0.0f);
     f58 = dir;
     f54 = frameNm + 600;
     fB0 = c;

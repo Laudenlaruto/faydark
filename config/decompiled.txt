@@ -6104,3 +6104,7 @@ _$_t6VIPool1ZP15VIParticleMotif src/engine/vicsprite_2.cpp
 Init__t7VIArray1Zii src/engine/visprite_2.cpp
 _$_t7VIArray1Zi src/engine/viwndstationlogin_2.cpp
 FirstMotif__C22VIParticleDefinitionEx src/engine/viparticleattributes.cpp
+__9SavepointG6Point3sPPc                         src/main/container.cpp
+__8HateBeamiG6Point3T2P8CreatureP5Skill          src/main/innoruuk.cpp
+__16SpellCriticalHitiP8CreatureP5Skill           src/main/spellcriticalhitctor.cpp
+__22SpellRangerCriticalHitiP8CreatureP5Skill     src/main/spellrangercriticalhitctor.cpp

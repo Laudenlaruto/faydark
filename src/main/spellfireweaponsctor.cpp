@@ -36,7 +36,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     int frame;                  // 0x3C
     ~Light();
     Light() {}
@@ -125,32 +125,15 @@ public:
     }
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING: first draft. The spell lasts a number of seconds; its rank's fire bonus goes onto the weapons the caster
 // holds, and an orange light follows the caster.
 SpellFireWeapons::SpellFireWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     Light *l = &light;
-    float one = 1.0f;
-    float zero = 0.0f;
-    float inf = one / zero;
-    l->pos = c->pos;
-    l->castsFloorLight = 0;
-    l->worldDirZ = inf;
-    l->worldDirW = 0.6499989629f;
-    l->radius = zero;
-    l->worldRadius = zero;
-    l->intensity = inf;
-    l->worldCol[0] = 255;
-    l->colR = 255;
-    l->worldCol[1] = 128;
-    l->colG = 128;
-    l->colB = 0;
-    l->f10 = 0;
-    l->worldCol[2] = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(l, c->pos, 255, 128, 0, 0, 0.0f, 0.649999f);
     rank = r;
     caster = c;
     skill = s;

@@ -37,6 +37,8 @@ ShockProjectile::~ShockProjectile() {}
 #include "list.h"
 #include "vec.h"
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 extern char D_00486108[];       // lump name
 extern char D_00477868[];       // sound sequence name
@@ -68,25 +70,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     ListHead *chain = &list194;
     list50.first = 0;
     list54.first = 0;
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 where = at;
-    *(Point3 *)&l->x = where;
-    l->worldDirZ = 4.109138536e-05f;
-    l->intensity = 4.109138536e-05f;
-    l->worldRadius = 156.0f;
-    l->radius = 156.0f;
-    l->colR = 0;
-    l->colG = 0xE1;
-    l->colB = 0x140;
-    l->f10 = -0x20;
-    l->worldCol[0] = 0;
-    l->worldCol[1] = 0xE1;
-    l->worldCol[2] = 0x140;
-    l->worldCol[3] = -0x20;
-    l->worldDirW = 0.0f;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, at, 0, 0xE1, 0x140, -0x20, 156.0f, 0.0f);
     chain->first = 0;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), caster, 1.0f);
     flags |= 1;

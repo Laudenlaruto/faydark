@@ -33,7 +33,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
     Light() {}
 };
@@ -149,33 +149,15 @@ public:
     void operator delete(void *p) { blockFree(p); }
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING: 133/256 aligned, size 0x3f0 vs 0x408 (saved-register numbering, the loop's Point3 copies and FireFlare's by-value at)
 SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spell(r, s, c)
 {
     Light *l = &light;
-    float one = 1.0f;
-    float zero = 0.0f;
     flares.first = 0;
-    l->castsFloorLight = 0;
-    Point3 pt = at;
-    l->pos = pt;
-    float inf = one / zero;
-    l->worldDirZ = inf;
-    l->worldDirW = 0.539f;
-    l->radius = zero;
-    l->worldRadius = zero;
-    l->intensity = inf;
-    l->worldCol[0] = 255;
-    l->worldCol[1] = 128;
-    l->worldCol[3] = -16;
-    l->colR = 255;
-    l->colG = 128;
-    l->f10 = -16;
-    l->colB = 0;
-    l->worldCol[2] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(l, at, 255, 128, 0, -16, 0.0f, 0.538999f);
     f1C = c;
     int v = r * 2 + 0x41;
     int q = v / 12;
@@ -185,7 +167,7 @@ SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spel
     f70 = 0;
     f6C = 0x1194 / q;
     f28 = frameNm + skill->getRankValue(2, rank) * 60;
-    l->pos.z += 0.000022f;
+    (*(Point3 *)&l->x).z += 0.000022f;
     lightUpdatePosition(l);
     int n = f24->getRankValue(3, power);
     if (n > 16)
@@ -246,7 +228,7 @@ void SpellFireFlares::run(Point3 p, short heading)
         l->radius = r;
         l->worldRadius = r;
         l->worldDirZ = l->intensity = 1.0f / (r * r);
-        l->pos = p;
+        (*(Point3 *)&l->x) = p;
         lightUpdatePosition(l);
         ListNode *n = flares.first;
         if (n) {

@@ -119,29 +119,15 @@ public:
     void runEffect(Point3 at);
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING draft of the constructor (transcribed from the m2c draft): a brown light on the caster, the cyclone
 // animation played on it for getRankValue(1) seconds, and (unless the caster is flagged 0x20000) every creature in a
 // 480-unit radius is linked as a victim.
 SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, s, c)
 {
-    f4C = c->pos;
-    light.mode = 0;
-    light.worldRadius = 36.0f;
-    light.worldDirZ = 0.0007716048858f;
-    light.radius = 36.0f;
-    light.intensity = 0.0007716048858f;
-    light.worldCol[0] = 0x9E;
-    light.colR = 0x9E;
-    light.worldCol[1] = 0x6F;
-    light.colG = 0x6F;
-    light.worldCol[2] = 0x43;
-    light.colB = 0x43;
-    light.worldDirW = 0;
-    light.f10 = 0;
-    light.worldCol[3] = 0;
-    light.castsFloorLight = 0;
-    lightAdd(&light);
+    lightSet(&light, c->pos, 158, 111, 67, 0, 36.0f, 0.0f);
     c->state = 6;
     f58 = frameNm;
     f78 = (CycloneAnim *)lumpFindResource(*c->lump, D_00477F50);

@@ -30,27 +30,11 @@ Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
 
 void lightAdd(Light *l);
 
+#include "lightset.h"
+
 Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 p = pos;
-    *(Point3 *)&light.x = p;
-    l->radius = 240.0f;
-    l->intensity = 1.736111e-05f;
-    l->worldRadius = 240.0f;
-    l->worldDirZ = 1.736111e-05f;
-    l->worldDirW = 1.0f;
-    l->colR = 200;
-    l->colG = 150;
-    l->colB = 50;
-    l->worldCol[0] = 200;
-    l->worldCol[1] = 150;
-    l->worldCol[2] = 50;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 200, 150, 50, 0, 2.4e+2f, 1.0f);
     light.castsFloorLight = 1;
     flags |= 1;
     c28 = -16;
@@ -65,25 +49,7 @@ Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
 
 Candle::Candle(Point3 pos, int kind) : GameObject(pos, 0, 0)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 p = pos;
-    *(Point3 *)&light.x = p;
-    l->radius = 240.0f;
-    l->intensity = 1.736111e-05f;
-    l->worldRadius = 240.0f;
-    l->worldDirZ = 1.736111e-05f;
-    l->worldDirW = 1.0f;
-    l->colR = 200;
-    l->colG = 150;
-    l->colB = 50;
-    l->worldCol[0] = 200;
-    l->worldCol[1] = 150;
-    l->worldCol[2] = 50;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 200, 150, 50, 0, 2.4e+2f, 1.0f);
     light.castsFloorLight = 1;
     flags |= 1;
     c28 = -16;
@@ -159,25 +125,7 @@ extern _texture *haloTexture2;
 // Lit torches (lit != 0) start in the 0x200 state, unlit ones in state 1.
 Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 p = pos;
-    *(Point3 *)&light.x = p;
-    l->radius = 240.0f;
-    l->intensity = 0.00001736111f;
-    l->worldRadius = 240.0f;
-    l->worldDirZ = 0.00001736111f;
-    l->worldDirW = 1.0f;
-    l->colR = 200;
-    l->colG = 150;
-    l->colB = 50;
-    l->worldCol[0] = 200;
-    l->worldCol[1] = 150;
-    l->worldCol[2] = 50;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 200, 150, 50, 0, 2.4e+2f, 1.0f);
     f8A = lit;
     light.castsFloorLight = 1;
     if ((char)lit)
@@ -196,25 +144,7 @@ Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
 
 Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 p = pos;
-    *(Point3 *)&light.x = p;
-    l->radius = 240.0f;
-    l->intensity = 0.00001736111f;
-    l->worldRadius = 240.0f;
-    l->worldDirZ = 0.00001736111f;
-    l->worldDirW = 1.0f;
-    l->colR = 200;
-    l->colG = 150;
-    l->colB = 50;
-    l->worldCol[0] = 200;
-    l->worldCol[1] = 150;
-    l->worldCol[2] = 50;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 200, 150, 50, 0, 2.4e+2f, 1.0f);
     light.castsFloorLight = 1;
     flags |= 0x10001;
     f88 = this->pos;

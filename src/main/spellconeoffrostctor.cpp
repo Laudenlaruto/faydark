@@ -22,7 +22,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
     Light() {}
 };
@@ -91,6 +91,8 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING: 58/94 aligned, size 0x168 vs 0x178; retail interleaves the stack Point3 setup with the inlined Spell base
 // constructor and copies the sound position through a temporary.
@@ -106,23 +108,7 @@ SpellConeOfFrost::SpellConeOfFrost(int r, Creature *c, Skill *s) : Spell(r, c, s
     lp.x = c->pos.x + off.x;
     lp.y = c->pos.y;
     lp.z = c->pos.z + off.z;
-    l->castsFloorLight = 0;
-    l->pos = lp;
-    l->radius = 156.0f;
-    l->intensity = 4.109138536e-05f;
-    l->worldRadius = 156.0f;
-    l->worldDirZ = 4.109138536e-05f;
-    l->worldDirW = 0.0f;
-    l->worldCol[0] = 0x4D;
-    l->worldCol[1] = 0x4C;
-    l->colR = 0x4D;
-    l->colG = 0x4C;
-    l->colB = 0xBB;
-    l->f10 = 0;
-    l->worldCol[2] = 0xBB;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, lp, 0x4D, 0x4C, 0xBB, 0, 156.0f, 0.0f);
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486430, D_00478FA8), caster->pos, 1.0f);
 }
 

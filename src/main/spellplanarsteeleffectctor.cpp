@@ -28,7 +28,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
     Light() {}
 };
@@ -90,30 +90,14 @@ SpellPlanarSteelEffect::~SpellPlanarSteelEffect()
     lightDeactivate(&light);
 }
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING: 68/120 aligned, same size 0x1e8: retail divides once (1.0f / 0.0f) and stores it to both the intensity and
 // worldDirZ, and keeps the rank in s3. A blue light is put at the caster and the gate scroll sound played there.
 SpellPlanarSteelEffect::SpellPlanarSteelEffect(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    Light *l = &light;
-    Point3 pt = c->pos;
-    l->castsFloorLight = 0;
-    l->pos = pt;
-    l->radius = 0.0f;
-    l->worldRadius = 0.0f;
-    l->worldDirZ = 1.0f / l->worldRadius;
-    l->worldDirW = 0.6499999762f;
-    l->worldCol[1] = 0x4B;
-    l->worldCol[2] = 0xC8;
-    l->worldCol[3] = 0xFF;
-    l->intensity = 1.0f / l->radius;
-    l->colR = 0x4B;
-    l->colG = 0x4B;
-    l->colB = 0xC8;
-    l->f10 = 0xFF;
-    l->worldCol[0] = 0x4B;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, c->pos, 75, 75, 200, 255, 0.0f, 0.65f);
     rank = r;
     skill = s;
     caster = c;

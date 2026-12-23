@@ -32,9 +32,7 @@ public:
     Skill *skill;               // 0xA4
     int f_A8;                   // 0xA8
     int endFrame;               // 0xAC
-#ifdef NONMATCHING
     HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill);
-#endif
     ~HateBeam();
     void msg_run();
 };

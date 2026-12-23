@@ -22,7 +22,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
     Light() {}
 };
@@ -83,30 +83,11 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 69/77 aligned, same size 0x134: the scheduler orders the paired light stores differently. A light is put at the caster and a particle system set up for the glow of the hit.
+#include "lightset.h"
+
 SpellRangerCriticalHit::SpellRangerCriticalHit(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    Light *l = &light;
-    Point3 pt = c->pos;
-    l->castsFloorLight = 0;
-    l->pos = pt;
-    l->worldRadius = 70.0f;
-    l->worldCol[2] = 0x20;
-    l->radius = 70.0f;
-    l->colB = 0x20;
-    l->worldDirZ = 6.944443885e-05f;
-    l->intensity = 6.944443885e-05f;
-    l->worldCol[0] = 0x45;
-    l->colR = 0x45;
-    l->worldDirW = 0;
-    l->colG = 0;
-    l->f10 = 0;
-    l->worldCol[1] = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, c->pos, 0x45, 0, 0x20, 0, 7e+1f, 0);
     chance = skill->getRankValue(2, rank);
     particles = P_CreateParticleSystem();
 }
-#endif

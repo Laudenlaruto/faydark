@@ -24,6 +24,8 @@ public:
     virtual int getRankValue(int index, int rank);     // vtable slot 0x58
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 class PoisonArrowProjectile : public Projectile {
 public:
@@ -46,23 +48,7 @@ PoisonArrowProjectile::PoisonArrowProjectile(Point3 p, short h, GameObject *cast
     : Projectile(p, caster, 0)
 {
     Light *l = &light;
-    at = p;
-    l->castsFloorLight = 0;
-    l->worldRadius = 120.0f;
-    l->worldCol[2] = 0x44;
-    l->radius = 120.0f;
-    l->colG = 0x84;
-    l->colB = 0x44;
-    l->worldDirZ = 6.944443885e-05f;
-    l->worldCol[1] = 0x84;
-    l->intensity = 6.944443885e-05f;
-    l->worldCol[0] = 0x3C;
-    l->colR = 0x3C;
-    l->worldDirW = 0.0f;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(l, p, 60, 132, 68, 0, 1.2e+2f, 0.0f);
     skill = (PoisonArrowSkill *)sk;
     heading = h;
     radius = 5.0f;

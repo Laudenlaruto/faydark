@@ -868,6 +868,8 @@ void FrostStormIceShard::msg_run()
 }
 #endif
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
@@ -883,27 +885,8 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
         r = 300.0f;
     if (r < 79.0f)
         r = 79.0f;
-    float falloff = 1.0f / (r * r);
     f6C.first = 0;
-    Point3 at = pos;
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    *(Point3 *)&l->x = at;
-    l->worldDirW = 0.7f;
-    l->f10 = 150;
-    l->radius = r;
-    l->worldRadius = r;
-    l->worldDirZ = falloff;
-    l->intensity = falloff;
-    l->colR = 0;
-    l->colG = 128;
-    l->colB = 255;
-    l->worldCol[0] = 150;
-    l->worldCol[1] = 0;
-    l->worldCol[2] = 128;
-    l->worldCol[3] = 255;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, 0, 0, 0, 150, 0.0f, 0.7f);
     f54 = scale;
     flags |= 1;
     if ((owner->flags & 0x60) == 0x20) {
@@ -957,25 +940,7 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
         r = 79.0f;
     float falloff = 1.0f / (r * r);
     f6C.first = 0;
-    Point3 at = pos;
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    *(Point3 *)&l->x = at;
-    l->colR = -0x60;
-    l->colG = -0x60;
-    l->colB = -0x60;
-    l->worldCol[0] = -0x60;
-    l->worldCol[1] = -0x60;
-    l->worldCol[2] = -0x60;
-    l->radius = r;
-    l->worldRadius = r;
-    l->worldDirW = 0.0f;
-    l->worldDirZ = falloff;
-    l->intensity = falloff;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, -0x60, -0x60, -0x60, 0, r, 0.0f);
     f54 = scale;
     flags |= 3;
     if ((owner->flags & 0x60) == 0x20) {
@@ -1645,30 +1610,12 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
                          float radius2, float sortKey, float seconds, GameObject *owner, int flag)
     : GameObject(pos, 0, 0)
 {
-    Point3 here = pos;
     short cr = (int)r;
     short cg = (int)g;
     short cb = (int)b;
     short ca = (int)a;
     float falloff = 1.0f / (radius * radius);
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    *(Point3 *)&l->x = here;
-    l->worldDirW = sortKey;
-    l->worldDirZ = falloff;
-    l->worldCol[0] = cr;
-    l->worldCol[1] = cg;
-    l->worldCol[2] = cb;
-    l->worldCol[3] = ca;
-    l->radius = radius;
-    l->worldRadius = radius;
-    l->intensity = falloff;
-    l->colR = cr;
-    l->colG = cg;
-    l->colB = cb;
-    l->f10 = ca;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, pos, cr, cg, cb, ca, radius, sortKey);
     ListHead *owners = &f88;
     owners->first = 0;
     flags |= 3;

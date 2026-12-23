@@ -35,7 +35,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
     Light() {}
 };
@@ -102,30 +102,15 @@ public:
     void operator delete(void *p) { blockFree(p); }
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING (56/158 aligned): ours is 0x38 bytes short; retail's stack temps, the light store order and the Point3 copies
 // around the trail loop (it keeps the direction in a stack Point3) differ.
 // A charge: a bright blue light on the caster and ten trails spread in height ahead of them.
 SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, s, c)
 {
-    Point3 at = c->pos;
-    light.castsFloorLight = 0;
-    light.pos = at;
-    light.worldDirW = 0.0f;
-    light.mode = 0;
-    light.worldRadius = 103.0f;
-    light.radius = 103.0f;
-    light.colR = 0x6C;
-    light.colG = 0x66;
-    light.colB = 0xD0;
-    light.f10 = 0;
-    light.worldCol[0] = 0x6C;
-    light.worldCol[1] = 0x66;
-    light.worldCol[2] = 0xD0;
-    light.worldCol[3] = 0;
-    light.worldDirZ = 9.425958706e-05f;
-    light.intensity = 9.425958706e-05f;
-    lightAdd(&light);
+    lightSet(&light, c->pos, 0x6C, 0x66, 0xD0, 0, 103.0f, 0.0f);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A30), caster, 1.0f);
     frames = frameNm;
     f48 = 0;
@@ -263,7 +248,7 @@ void SpellCharge::run(Point3 p, short heading)
         up.x = 0.0f;
         up.y = 0.0f;
         up.z = 60.0f;
-        light.pos = caster->pos + up;
+        (*(Point3 *)&light.x) = caster->pos + up;
         lightUpdatePosition(&light);
     }
 }

@@ -24,6 +24,8 @@ public:
     virtual int getRankValue(int index, int rank, GameObject *caster);     // vtable slot 0x58
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 class FireArrowProjectile : public Projectile {
 public:
@@ -46,23 +48,7 @@ FireArrowProjectile::FireArrowProjectile(Point3 p, short h, GameObject *caster, 
     : Projectile(p, caster, 0)
 {
     Light *l = &light;
-    at = p;
-    l->castsFloorLight = 0;
-    l->worldRadius = 96.0f;
-    l->colB = 0x4C;
-    l->radius = 96.0f;
-    l->worldCol[2] = 0x4C;
-    l->worldDirZ = 0.000108506938f;
-    l->colG = 0x64;
-    l->intensity = 0.000108506938f;
-    l->worldCol[1] = 0x64;
-    l->colR = 0x6D;
-    l->worldDirW = 0.0f;
-    l->worldCol[0] = 0x6D;
-    l->f10 = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(l, p, 109, 100, 76, 0, 96.0f, 0.0f);
     skill = (FireArrowSkill *)sk;
     heading = h;
     level = lvl;

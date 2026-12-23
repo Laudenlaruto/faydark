@@ -22,7 +22,7 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
     Light() {}
 };
@@ -83,30 +83,11 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft. A red light is put at the caster and a particle system set up for the glow of the hit.
+#include "lightset.h"
+
 SpellCriticalHit::SpellCriticalHit(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    Light *l = &light;
-    Point3 pt = c->pos;
-    l->pos = pt;
-    l->castsFloorLight = 0;
-    l->worldRadius = 120.0f;
-    l->radius = 120.0f;
-    l->worldDirZ = 6.944443885e-05f;
-    l->intensity = 6.944443885e-05f;
-    l->worldCol[0] = 255;
-    l->colR = 255;
-    l->worldDirW = 0;
-    l->colG = 0;
-    l->colB = 0;
-    l->f10 = 0;
-    l->worldCol[1] = 0;
-    l->worldCol[2] = 0;
-    l->worldCol[3] = 0;
-    l->mode = 0;
-    lightAdd(l);
+    lightSet(&light, c->pos, 255, 0, 0, 0, 1.2e+2f, 0);
     chance = skill->getRankValue(2, rank);
     particles = P_CreateParticleSystem();
 }
-#endif
