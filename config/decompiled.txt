@@ -5426,3 +5426,4 @@ amxFriendly__FP5__amxPi src/main/amxobjects.cpp
 amxHideMonster__FP5__amxPi src/main/amxobjects.cpp
 amxShowMonster__FP5__amxPi src/main/amxobjects.cpp
 amxMoveMonster__FP5__amxPi src/main/amxobjects.cpp
+amxUnFriendly__FP5__amxPi src/main/amxobjects.cpp

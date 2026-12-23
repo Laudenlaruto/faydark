@@ -138,9 +138,8 @@ int amxUnFriendly(__amx *amx, int *params)
     objectFindObject(name, found, 0x200);
     for (int i = 0; found[i]; i++) {
         if (found[i]->flags & 0x20) {
-            Creature *c = (Creature *)found[i];
+            ((Creature *)found[i])->flags64 &= ~0x4000000;
             found[i]->flags &= ~0x1000000;
-            c->flags64 &= ~0x4000000;
         }
     }
     return 0;

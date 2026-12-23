@@ -163,7 +163,7 @@ segments:
       - [0x0390C8, asm, main/amxStartNPCAnim]  # 1 funcs
       - [0x039230, cpp, decomp/amxautopropsetstate_054]  # decompiled, see config/decompiled.txt
       - [0x039520, cpp, decomp/amxobjects_055]  # decompiled, see config/decompiled.txt
-      - [0x039880, asm, main/amxUnFriendly]  # 2 funcs
+      - [0x039928, asm, main/amxReapEnemies]  # 1 funcs
       - [0x039AD0, cpp, decomp/amxautopropsetstate_056]  # decompiled, see config/decompiled.txt
       - [0x039BC8, asm, main/amxGivePlayerItem]  # 2 funcs
       - [0x03A180, cpp, decomp/amxplanarsteel_057]  # decompiled, see config/decompiled.txt
