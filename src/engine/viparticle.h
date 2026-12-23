@@ -5,21 +5,10 @@
 #pragma interface
 
 #include "vimath.h"
+#include "vicontainers.h"
 
 struct VIColor32F {
     float r, g, b, a;
-};
-
-template <class T> class VIPool {
-public:
-    VIPool();
-    ~VIPool();
-    int Size() const;
-    int Begin() const;
-
-    char pad0[8];
-    struct Slot { T item; int next, prev; } *slots;   // 0x08: 12 bytes each
-    char padC[0x18 - 0xC];
 };
 
 class VIParticleAttributes {

@@ -348,3 +348,11 @@ void RealmService::RealmGatewayAPI::notifyClientDiscovered(char const * a0, int 
 void RealmService::RealmGatewayAPI::notifyForcedLogout(short a0)
 {
 }
+
+#include "vicontainers.h"
+
+class VIZoneLeaf;
+class VIZoneNode;
+
+template VIArray<VIZoneNode>::VIArray();
+template VIArray<VIZoneLeaf>::VIArray();

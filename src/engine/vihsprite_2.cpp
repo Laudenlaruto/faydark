@@ -20,3 +20,17 @@ float VIHSprite::GetDefaultScale() const
 {
     return fD0;
 }
+
+#include "vicontainers.h"
+
+class VIHSpriteAttachment;
+class VIHSpritePlay;
+class VIHSpritePlayNode;
+class VIHSpriteTrigger;
+
+template VIArray<VIHSpriteTrigger>::VIArray();
+template VIPool<VIHSpriteAttachment>::VIPool();
+template VIPool<VIHSpritePlay>::VIPool();
+template VIPool<VIHSpritePlayNode>::VIPool();
+template int VIPool<VIHSpritePlay>::Size() const;
+template int VIPool<VIHSpriteAttachment>::Begin() const;

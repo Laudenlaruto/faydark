@@ -34,3 +34,14 @@ int VICSprite::IsDead()
 {
     return f1168;
 }
+
+#include "vicontainers.h"
+
+class VICSpritePartEmitter;
+class VIParticleMotif;
+
+template VIArray<VICSpritePartEmitter>::VIArray();
+template int VIPool<VIParticleMotif *>::Begin() const;
+template int VIPool<VIParticleMotif *>::End() const;
+template int VIPool<VIParticleMotif *>::Size() const;
+template VIPool<VIParticleMotif *>::VIPool();

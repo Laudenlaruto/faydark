@@ -35,3 +35,9 @@ float VISprite::GetOffDist()
 {
     return f30;
 }
+
+#include "vicontainers.h"
+
+class VIEmitterEntry;
+
+template int VIMultiMap<float, VIEmitterEntry>::End() const;

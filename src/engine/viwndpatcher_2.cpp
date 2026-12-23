@@ -33,3 +33,9 @@ void VIWndPatcher::SetRestartRequired(int a0)
 {
     f484 = a0;
 }
+
+#include "vicontainers.h"
+
+class VIVect3;
+
+template VIArray<VIVect3>::VIArray();

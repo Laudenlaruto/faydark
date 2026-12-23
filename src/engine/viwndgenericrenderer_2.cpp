@@ -57,3 +57,12 @@ int VIWndGenericRenderer::GetCurrentPage()
 {
     return f34;
 }
+
+#include "vicontainers.h"
+
+class VIGUIPage;
+
+template VIList<VIGUIPage *>::VIList();
+template int VIList<VIGUIPage *>::End() const;
+template int VIList<VIGUIPage *>::Next(int) const;
+template int VIList<VIGUIPage *>::Size() const;
