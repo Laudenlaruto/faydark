@@ -6154,3 +6154,7 @@ __11SpellChargeiP8CreatureP5Skill                src/main/spellcharge.cpp
 animLoadIdentityMatricies__FP6Packet             src/main/animationstate.cpp
 __14SkillHarmTouch                               src/main/skillharmtouch.cpp
 createUniqueRandom__4itemPQ24item4listiii        src/main/item.cpp
+__5GnomeG6Point3sPPcPc                           src/main/gnome.cpp
+msg_run__15GlowingCylinder                       src/main/gutchunk.cpp
+runEffect__18SpellAncestralCallP6Player          src/main/spellancestralcalleffect.cpp
+__15SpellHateEffectiiP8CreatureP10GameObjectP5Skill src/main/spellhateeffectctor.cpp

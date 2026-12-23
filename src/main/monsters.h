@@ -228,9 +228,7 @@ public:
     void setState(int newState);
     void msg_run();
     void msg_draw();
-#ifdef NONMATCHING
     Gnome(Point3 pos, short h, char **tags, char *name);
-#endif
 };
 
 class GnomeNavigator : public Creature {

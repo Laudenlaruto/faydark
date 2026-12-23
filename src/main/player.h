@@ -35,9 +35,7 @@ public:
 class SpellAncestralCall : public Spell {
 public:
     int posInAura(Point3 *p, float *boost, float *unused);
-#ifdef NONMATCHING
     void runEffect(class Player *p);
-#endif
 };
 struct SkillHead {            // the start every skill object has (the vptr sits at 0x60, see skill.h)
     char pad00[4];

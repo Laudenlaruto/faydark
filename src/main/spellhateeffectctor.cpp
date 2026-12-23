@@ -45,7 +45,6 @@ public:
     virtual ~SpellHateEffect();
 };
 
-#ifdef NONMATCHING
 // match.py: 54/66 identical and aligned. Left: retail keeps `sec` in s1 and the caster in s2 (we swap them), which also
 // moves the `sw caster,12` / `sw zero,8` pair of the inlined Spell constructor.
 SpellHateEffect::SpellHateEffect(int sec, int pow, Creature *c, GameObject *t, Skill *skill) : Spell(pow, c, 0)
@@ -54,9 +53,8 @@ SpellHateEffect::SpellHateEffect(int sec, int pow, Creature *c, GameObject *t, S
         listOnewayLink(&target, (ListHead *)t, t);
     if (c)
         listOnewayLink(&source, (ListHead *)c, c);
-    endFrame = frameNm + sec * 60;
     seconds = sec;
+    endFrame = frameNm + sec * 60;
     power = pow;
     hateSkill = skill;
 }
-#endif

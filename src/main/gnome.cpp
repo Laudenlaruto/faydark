@@ -12,27 +12,24 @@ extern const char D_0046F330[];  // "gnomepeasant"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
 // Needs `Gnome(Point3 pos, short heading, char **tags, char *name);` in monsters.h's Gnome; declared there, an unmatched
 // constructor shifts the build (netPlayerIsLocal), so the declaration waits for the match.
-// 94/118 aligned, same size: only the order/registers of the field stores before setParameters differ (retail keeps 15
-// and 9 in the same register and builds the flags first).
 // A gnome of a random kind, or the kind the name says (soldier, worker or peasant).
 Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos, heading, gnomeResourceMap, 10.0f, tags)
 {
+    turnSpeed = 1.2f;
     c28 = 15;
     radius = 15.0f;
-    flags |= 0x1000000;
-    flags64 |= 0x400040000LL;
-    fAC = 9;
-    createdFrame = frameNm;
-    charmTimer = -1;
-    turnSpeed = 1.2f;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
+    createdFrame = frameNm;
     active = 0;
+    fAC = 9;
+    flags |= 0x1000000;
+    flags64 |= 0x400040000LL;
     state = 0;
     f3CC = 0;
+    charmTimer = -1;
     setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     f3C4 = eRand() % 3;
     if (!strticmp(name, D_0046F310))
@@ -48,7 +45,6 @@ Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos,
     objectAddToSlowRunList(this);
     finishConstruction();
 }
-#endif
 
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
