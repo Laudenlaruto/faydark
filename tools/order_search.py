@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import eecc, match                                                                              # noqa: E402
-from rewrites import our_code, retail_code                                                      # noqa: E402
+from rewrites import our_code, rate, retail_code                                                      # noqa: E402
 from stmt_moves import moves                                                                    # noqa: E402
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("-j", type=int, default=12); ap.add_argument("-t", type=float, default=50)
@@ -53,10 +53,7 @@ def main():
         r = subprocess.run([eecc.AS, "-EL", "-G8", "-o", f"{q}.o", f"{q}.s"], capture_output=True, text=True)
         if r.returncode: return None
         return our_code(f"{q}.o")
-    def score(got):
-        if got is None: return -1
-        al = sum(b.size for b in SequenceMatcher(None, want, got, autojunk=False).get_matching_blocks()); same = sum(x == y for x, y in zip(want, got))
-        return al + 0.5 * same - abs(len(want) - len(got))
+    def score(got): return rate(want, got)
     top = 1.5 * len(want); got = code(s, "start"); sc = score(got)
     if got is None: sys.exit("does not assemble")
     print(f"{short}: start {sc:.1f} of {top:.1f}", flush=True)

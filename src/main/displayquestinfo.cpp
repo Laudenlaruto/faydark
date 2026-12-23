@@ -406,7 +406,6 @@ void resetMenu(screenStruct *s);
 void animGlobalSync(AnimationState *a);
 void inventorySetAnim(int p, AnimationState *a, int flag);
 
-#ifdef NONMATCHING
 // Draft, 103/139 aligned, 0x224 vs 0x22c: the structure is retail's; the pause/draw flag stores come in another order (retail
 // stores gamePause and gameNoDraw first, whichever order they are written in), the reset loop walks a pointer up where ours
 // walks it down with a different counter register, and retail's `xor`/`movz` for the 5 is a `xori`/`movn` here.
@@ -416,12 +415,10 @@ void inventorySetAnim(int p, AnimationState *a, int flag);
 void statsInit(int mode, int p)
 {
     hudClearInfoMessage();
-    floorDrawEnable = 0;
-    objectDrawEnable = 0;
     gamePause = 1;
     gameNoDraw = 1;
     player[p].f0F1 = p;
-    player[p].f0F2 = 0;
+    objectDrawEnable = player[p].f0F2 = floorDrawEnable = 0;
     P_Push();
     if (mode == 1) {
         soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484A48, (char *)D_00468EC8), 0, 1.0f);
@@ -430,7 +427,10 @@ void statsInit(int mode, int p)
     }
     for (int i = 0; i < 2; i++) {
         statsScreen[i].f10 = mode;
-        statsScreen[i].f50 = mode != 1 ? 0 : 5;
+        if (mode != 1)
+            statsScreen[i].f50 = 0;
+        else
+            statsScreen[i].f50 = 5;
         statsScreen[i].f08 = 0x140;
         statsScreen[i].f0C = 0x1C0;
         statsScreen[i].f24 = 0;
@@ -453,7 +453,6 @@ void statsInit(int mode, int p)
     statsDrawDelay = 2;
     engineAddTask(statsFrame, 0x32, (char *)D_00484A80, 1);
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 72/103 aligned, 0x18c vs 0x19c: the scans and the slot address agree with retail (the slots are a member array so the

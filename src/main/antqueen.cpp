@@ -292,7 +292,6 @@ static inline void setPoint(Point3 *p, float x, float y, float z)
 Point3 AntQueen::findEvadeDestination()
 {
     Point3 p = pos;
-    Point3 c;
     if (enemies.first) {
         int i = 0;
         do {

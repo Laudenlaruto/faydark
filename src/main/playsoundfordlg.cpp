@@ -260,7 +260,6 @@ void fontStart(Font *font, int a, unsigned int color, int b);
 void fontEnd(void);
 int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int c);
 
-#ifdef NONMATCHING
 // Draft, 158/180 identical (169 aligned), same size: only the prologue differs (retail holds n in a2, the packet in a1 and -1 in
 // v1; ours n in a1, the packet in v1 and -1 in a2, so the first stores come out in another order; rasolve: allocating `n` last
 // gives 173/180, no plain code found for it). Starts the line `n` of the dialog: resets the scrolling and text state, puts the dialog creature
@@ -268,22 +267,12 @@ int fontPrintWrapu(int x, int y, unsigned short *text, int w, int a, int b, int 
 // them; the printed height of the text sets how far the box can scroll.
 void startPacket(int n)
 {
-    cursorTween = 1.0f;
-    realDlgPos = -1;
-    curDlgStart = &dlgArrayPtr[n];
     letterAtATime = 1;
-    textPageDone = 0;
-    textBodyChars = 0;
-    cancelStreamWait = 0;
-    showOptions = 0;
-    showMore = 0;
-    optionIndex = 0;
-    nextIndex = 0;
-    scrollY = 0;
-    scrollTarget = 0;
-    lastYAnchor = 0;
+    cursorTween = 1.0f;
+    lastYAnchor = scrollTarget = scrollY = nextIndex = optionIndex = showMore = showOptions = cancelStreamWait = textBodyChars = textPageDone = 0;
+    realDlgPos = -1;
     dlgPos = n;
-    curDlg = curDlgStart;
+    curDlgStart = curDlg = &dlgArrayPtr[n];
     waitForSound = 0;
     soundResetStream(1);
     if (dialogCreature) {
@@ -326,7 +315,6 @@ void startPacket(int n)
     int end = textHeight + optionsHeight - 0x5A;
     scrollEnd = end < 0 ? 0 : end;
 }
-#endif
 
 extern void *boxTex;
 extern const char D_0046CDD8[];         // "dlgbox.lmp"

@@ -17,32 +17,63 @@ import eecc, match                                                              
 from gcc2_demangle import demangle                                                              # noqa: E402
 from stmt_moves import moves                                                                    # noqa: E402
 VEC = "".join(l for l in (ROOT / "src/main/vec.h").read_text().splitlines(True) if l.startswith("inline"))
+GP = 0x4879F0
+class Ins(str):
+    """an instruction without the parts of addresses; `at` is the address it uses (a global, a table, a callee), when known"""
+    at = None
+def ins(l, at=None): i = Ins(l); i.at = at; return i
 def norm(l):
-    l = re.sub(r"\s+", " ", l.strip()); l = re.sub(r"-?\w+\(gp\)", "(gp)", l)
+    l = re.sub(r"\s+", " ", l.strip()); l = re.sub(r"-?\w+\(gp\)", "(gp)", l); l = re.sub(r"^addiu (\w+),gp,.*", r"addiu \1,(gp)", l)
+    l = re.sub(r"^lui (\w+),0x([1-4][0-9a-f])$", r"lui \1,%", l)                     # the upper half of an address (or a flag: the same on both sides)
     return re.sub(r"^(jal|j|b\w*)( .*?)?(?:0x)?[0-9a-f]+ <.*>$", r"\1\2", l)
 def mask(l): return re.sub(r"-?(?:0x)?[0-9a-f]+(\(\w+\))?$", r"%\1", l)
+def number(l): m = re.search(r"(-?(?:0x)?[0-9a-f]+)(?:\(\w+\))?$", l); return int(m[1], 0) if m else 0
+def low(v): v &= 0xFFFF; return v - 0x10000 if v & 0x8000 else v
 def retail_code(lines):
-    """retail's instructions with the parts of addresses left out: a `lui` of an address, and what is added to it"""
-    L = [norm(l) for l in lines]; hi = {}; out = list(L)
+    """retail's instructions with the parts of addresses left out: the `lui` of an address, and what is added to it"""
+    R = [re.sub(r"\s+", " ", l.strip()) for l in lines]; L = [norm(l) for l in lines]; hi = {}; out = [ins(l) for l in L]
     for i, l in enumerate(L):
-        m = re.match(r"(\w+) (?:(\$?\w+),)?(?:(\w+),)?(-?\w+)?(?:\((\w+)\))?$", l); op = l.split(" ")[0]
+        r = R[i]; op = r.split(" ")[0]; m = re.match(r"(\w+) (?:(\$?\w+),)?(?:(\w+),)?(-?\w+)?(?:\((\w+)\))?$", r)
+        if op == "jal": t = re.match(r"jal (?:0x)?([0-9a-f]+)", r); out[i].at = int(t[1], 16) if t else None
+        if "(gp)" in l: g = re.search(r"(-?\d+)\(gp\)$|gp,(-?\d+)$", r); out[i].at = GP + int(g[1] or g[2]) if g else None
         if op == "lui":
-            r, v = l[4:].split(","); hi.pop(r, None)
-            if 0x10 <= int(v, 0) <= 0x200: hi[r] = i
+            d, v = r[4:].split(","); hi.pop(d, None)
+            if 0x10 <= int(v, 0) <= 0x200: hi[d] = (i, int(v, 0))
             continue
         base = m and (m[5] or (m[3] if op == "addiu" else None))
-        if base in hi and op != "ori": out[i] = mask(l); out[hi[base]] = mask(L[hi[base]])
-        if op == "addu" and l.startswith("addu at,at,") and "at" in hi: continue
+        if base in hi and op != "ori":
+            k, v = hi[base]; out[i] = ins(mask(l), (v << 16) + number(r)); out[k] = ins(mask(L[k]))
+        q = re.match(r"addu (\w+),(\w+),(\w+)$", r)
+        if q and (q[2] in hi or q[3] in hi): hi[q[1]] = hi.get(q[2]) or hi[q[3]]; continue
         d = re.match(r"(?!s[bhwdq]|swc1|b|j|mult|div)\w[\w.]* (\w+),", l)
         if d: hi.pop(d[1], None)
     return out
+def addresses():
+    """name -> address in retail; None for a name that several statics share"""
+    if not addresses.table:
+        from elftools.elf.elffile import ELFFile
+        for y in ELFFile(open(match.ORIG, "rb")).get_section_by_name(".symtab").iter_symbols():
+            if y.name and y["st_shndx"] != "SHN_UNDEF": addresses.table[y.name] = None if addresses.table.get(y.name, y["st_value"]) != y["st_value"] else y["st_value"]
+    return addresses.table
+addresses.table = {}
 def our_code(obj):
     """an unlinked object's instructions, the same way: whatever has a relocation loses its immediate"""
-    r = subprocess.run([f"{match.BIN}objdump", "-dr", "-m", "mips:5900", "--no-show-raw-insn", str(obj)], capture_output=True, text=True); out = []
+    r = subprocess.run([f"{match.BIN}objdump", "-dr", "-m", "mips:5900", "--no-show-raw-insn", str(obj)], capture_output=True, text=True); out = []; raw = ""; his = {}; A = addresses()
     for l in r.stdout.splitlines():
-        if re.search(r"R_MIPS_(HI16|LO16)\b", l): out[-1] = mask(out[-1])
-        elif ":\t" in l and "R_MIPS" not in l: out.append(norm(l.split(":\t", 1)[1].replace("\t", " ")))
+        m = re.search(r"R_MIPS_(\w+)\s+(\S+)", l)
+        if m:
+            t, y = m.groups(); q = re.fullmatch(r"(?:\w*_)?([0-9A-F]{8})", y); at = int(q[1], 16) if q else A.get(y)
+            if t == "HI16": his[y] = number(raw); out[-1] = ins(mask(out[-1]))
+            elif t == "LO16": out[-1] = ins(mask(out[-1]), None if at is None else at + (his.get(y, 0) << 16) + low(number(raw)))
+            elif t == "GPREL16" and at is not None: g = re.search(r"(-?\d+)\(gp\)$|gp,(-?\d+)$", raw); out[-1].at = at + int(g[1] or g[2]) if g else None
+            elif t == "26": out[-1].at = at
+        elif ":\t" in l: raw = re.sub(r"\s+", " ", l.split(":\t", 1)[1].strip()); out.append(ins(norm(raw)))
     return out
+def rate(w, got):
+    if got is None: return -1
+    w = [ins(y, x.at) if x != y and "%" in y and mask(x) == y else x for x, y in zip(w, got)] + w[len(got):]; B = SequenceMatcher(None, w, got, autojunk=False).get_matching_blocks()
+    wrong = sum(w[b.a + k].at != got[b.b + k].at for b in B for k in range(b.size) if w[b.a + k].at is not None and got[b.b + k].at is not None)
+    return sum(b.size for b in B) + 0.5 * sum(x == y for x, y in zip(w, got)) - abs(len(w) - len(got)) - 0.5 * wrong
 class Fn:
     """one function of a file, compiled by itself and scored against retail"""
     def __init__(self, file, name):
@@ -84,9 +115,7 @@ class Fn:
         Path(f"{q}.s").write_text("\t.text\n\t.set noat\n\t.set at\n\t.globl\t" + fn + "\n\t" + s[x:y] + f".end\t{fn}\n" + "\n".join(re.findall(r"(?m)^\s*\.extern\b.*$", s)) + "\n", errors="surrogateescape")
         if subprocess.run([eecc.AS, "-EL", "-G8", "-o", f"{q}.o", f"{q}.s"], capture_output=True).returncode: return None
         return our_code(f"{q}.o")
-    def rate(self, got):
-        if got is None: return -1
-        w = self.want; return sum(b.size for b in SequenceMatcher(None, w, got, autojunk=False).get_matching_blocks()) + 0.5 * sum(x == y for x, y in zip(w, got)) - abs(len(w) - len(got))
+    def rate(self, got): return rate(self.want, got)
     def score(self, body):
         self.n += 1; s = self.asm(body)
         try: return self.rate(self.code(s)) if s else -1
@@ -201,6 +230,14 @@ def types(b):
             if t != m[2]: yield f"{t} {m[3]}", b[:m.start()] + f"{m[1]}{t} {m[3]} = " + b[m.end():]
 def order(b):
     for l in moves(b.split("\n")): yield "move", "\n".join(l)
+def swaps(b):
+    """two stores of constants change places"""
+    L = b.split("\n"); pat = re.compile(rf"^ *{LV} = -?(?:\([\w ]+\*?\))?[\w.\->\[\]]+;$")
+    for i, l in enumerate(L):
+        if not pat.match(l): continue
+        for j in range(i + 1, min(i + 40, len(L))):
+            if re.search(r"[{}(]", L[j]): break
+            if j > i + 1 and pat.match(L[j]): M = L[:]; M[i], M[j] = L[j], L[i]; yield "swap", "\n".join(M)
 LV = r"[A-Za-z_][\w.\->\[\]]*"
 def chains(b):
     """x = 0; y = 0;  ->  x = y = 0;  the stores of one constant close to each other, in any order"""
@@ -259,14 +296,44 @@ def branches(b):
         if w:
             k = block(b, j + w.end() - 2); yield "swap if/else", b[:m.start()] + f"{m[1]}if ({neg(m[2])}) {{\n" + b[j + w.end():k - 1] + "} else {\n" + x + "}" + b[k:]
         elif not b[j:].strip() and not m[1][4:]: yield "early return", b[:m.start()] + f"{m[1]}if ({neg(m[2])})\n{m[1]}    return;\n" + x.rstrip(" ").rstrip("\n") + b[j:]
+    def negs(c):
+        q = [x for x in re.split(r" && ", c)]
+        return " || ".join(neg(x) for x in q) if len(q) > 1 and " || " not in c and all(x.count("(") == x.count(")") for x in q) else neg(c)
+    for m in re.finditer(r"(?m)^( *)(?:for|while) \([^\n]*\) \{\n", b):                    # the last `if` of a loop as a filter: if (!x) continue;
+        j = block(b, m.end() - 2); e = b.rfind("\n", 0, j - 1) + 1; ind = m[1] + "    "
+        for q in re.finditer(rf"(?m)^{ind}if \(([^\n]+)\)( \{{)?\n", b[m.end():e]):
+            a, z = m.end() + q.start(), m.end() + q.end()
+            if q[2]:
+                k = block(b, z - 2)
+                if b[k:e].strip(): continue
+                x = b[z:b.rfind("\n", 0, k - 1) + 1]
+            else:
+                x = b[z:e]
+                if re.search(rf"(?m)^{ind}(?! )", x): continue
+            x = re.sub(r"(?m)^    ", "", x)
+            yield "continue", b[:a] + f"{ind}if ({negs(q[1])})\n{ind}    continue;\n" + x + b[e:]
+            c = [p for p in q[1].split(" && ")]
+            if len(c) == 2 and all(p.count("(") == p.count(")") for p in c) and " || " not in q[1]: yield "2 continues", b[:a] + "".join(f"{ind}if ({neg(p)})\n{ind}    continue;\n" for p in c) + x + b[e:]
     for m in re.finditer(r"(?m)^    if \(([^\n]+)\)\n        return;\n", b):
         if not re.search(r"(?m)^    return\b", b[m.end():]): yield "if around", b[:m.start()] + f"    if ({neg(m[1])}) {{\n" + b[m.end():].rstrip("\n") + "\n    }"
-STRUCT = (points, points2, loops, ternaries, temps, tests, chains, members, whiles, index, branches)
+def news(b):
+    """T *w = blockAlloc(sizeof(T)); if (w) new (w) T(..);  ->  new (blockAlloc(sizeof(T))) T(..)"""
+    for m in re.finditer(rf"(?m)^( *)(\w+) \*({ID}) = (?:\(\2 \*\))?((?:blockAlloc|memAlloc)\([^;\n]*\));\n\1if \(\3(?: != 0)?\)(?: \{{)?\n *new \(\3\) (\2\([^;]*\));\n(\1\}}\n)?", b):
+        e = f"new ({m[4]}) {m[5]}"; rest = b[m.end():]; n = b[:m.start()] + f"{m[1]}{m[2]} *{m[3]} = {e};\n" + rest; yield "new", n
+        if uses(m[3], rest) == 1: yield "new in place", b[:m.start()] + re.sub(rf"(?<![\w.>]){m[3]}\b", lambda _: e, rest)
+def locals_(b):
+    """T *p = &x; p->a  ->  x.a, and what the other rules make of it"""
+    for m in re.finditer(rf"(?m)^ *(?:const )?\w+ \*({ID}) = &({LV});\n", b):
+        p, x = m[1], m[2]; rest = b[m.end():]
+        if re.search(rf"(?<![\w.>])(?:{p} [-+]?= |{p}\+\+|{p}--)", rest): continue
+        n = re.sub(rf"(?<![\w.>]){p}->", f"{x}.", rest); n = re.sub(rf"(?<![\w.>)])\*{p}\b", x, n); n = b[:m.start()] + re.sub(rf"(?<![\w.>]){p}\b", f"&{x}", n); yield f"{p} is &{x}", n
+        for l, z in points(n): yield f"{p} is &{x}, {l}", z
+STRUCT = (points, points2, loops, ternaries, temps, tests, chains, members, whiles, index, branches, news, locals_)
 def improve(f, limit, log=print):
     t0 = time.time(); best = f.start; top = f.score(best); first = top; done = []; seen = {best}
     while top < f.top and time.time() - t0 < limit:
         found = None
-        for fam in (STRUCT, (arith, types), (order,)):
+        for fam in (STRUCT, (arith, types), (swaps,), (order,)):
             c = [(l, n) for g in fam for l, n in g(best) if n not in seen]; random.shuffle(c)
             for l, n in c:
                 if time.time() - t0 > limit: break

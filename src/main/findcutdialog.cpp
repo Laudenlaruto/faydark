@@ -144,7 +144,6 @@ void objectCancelAllAlwaysDraw(void);
 void unremoveMonster(GameObject *o);
 void animRemoveNonpermanentAnimations(AnimationState *a);
 
-#ifdef NONMATCHING
 // Draft. Ends a scene: puts the players where the scene's player actors stand (the others are moved to a free spot round
 // them), deletes the objects the scene made and releases the others, and gives the camera, light and monsters back.
 void cutStop(void)
@@ -174,11 +173,9 @@ void cutStop(void)
             for (int p = 1; p < nmPlayers; p++) {
                 if (actor[i].object && player[p].creature && player[p].hp > 0) {
                     player[p].creature->pos = actor[i].object->pos;
-                    Point3 spot = objectFindEmptySpot(actor[i].object->pos, 0x24, 0xE, 0);
-                    player[p].creature->pos = spot;
+                    player[p].creature->pos = objectFindEmptySpot(actor[i].object->pos, 0x24, 0xE, 0);
                     player[p].creature->heading = actor[i].object->heading + 0x1F40 * p;
-                    Point3 at = player[p].creature->pos;
-                    player[p].creature->pos.z = worldFindHeight(world, at, 12.0f);
+                    player[p].creature->pos.z = worldFindHeight(world, player[p].creature->pos, 12.0f);
                     objectUpdateInGrid(player[p].creature);
                 }
             }
@@ -194,8 +191,11 @@ void cutStop(void)
     }
     if (!frontEndRunning) {
         for (int p = 0; p < nmPlayers; p++) {
-            if (player[p].creature && player[p].hp > 0)
-                animRemoveNonpermanentAnimations(&player[p].creature->animation);
+            if (!player[p].creature)
+                continue;
+            if (player[p].hp <= 0)
+                continue;
+            animRemoveNonpermanentAnimations(&player[p].creature->animation);
         }
     }
     worldSetFarClip(1800.0f);
@@ -223,7 +223,6 @@ void cutStop(void)
         dialogActor = 0;
     }
 }
-#endif
 
 struct Font;
 extern Font *smallFont;

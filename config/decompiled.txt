@@ -6174,3 +6174,12 @@ __6PhPropG6Point3P8Matrix34PcN23liPQ24item11descriptionf src/main/prop.cpp
 __4PropG6Point3P12_modelHeaderP8_textureli       src/main/prop.cpp
 __3NPCG6Point3sPPc                               src/main/npc.cpp
 _$_8Catapult                                     src/main/catapult.cpp
+findEvadeDestination__8AntQueen                  src/main/antqueen.cpp
+__7CritterPcG6Point3sPPc                         src/main/critter.cpp
+addWheel__7VehiclePciffff                        src/main/vehicleaddwheel.cpp
+cutStop__Fv                                      src/main/findcutdialog.cpp
+invShutDown__Fi                                  src/main/inventoryload.cpp
+netInit__Fv                                      src/main/gameobject.cpp
+startPacket__Fi                                  src/main/playsoundfordlg.cpp
+statsInit__Fii                                   src/main/displayquestinfo.cpp
+updatePS__FP14ParticleSystem                     src/main/particledef.cpp

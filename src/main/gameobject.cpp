@@ -680,9 +680,6 @@ void netFree(bool downInterface)
     nmPartners = 0;
 }
 
-#ifdef NONMATCHING
-// 384/391 aligned, same size as retail with netInitState set first and the three frame counters as separate
-// statements; what is left is the first store group: retail keeps the 1 for the frame counters in v1 (stored -16812,
 // -16820, -16816 before the memset argument setup) and a second 1 in v0 for netInitState (stored after them), where
 // we use v1 for the char store and v0 for the counters; no source order found that gives retail's.
 // Resets the network state (frame counters, pad state, the four compression states) and brings the library up.
@@ -690,11 +687,9 @@ void netInit()
 {
     if (netInitState)
         return;
-    netInitState = 1;
-    trueNetFrameNm = 1;
-    localNetFrameNm = 1;
-    localNetSentFrameNm = 1;
     totallyDisconnected = 0;
+    netInitState = 1;
+    trueNetFrameNm = localNetSentFrameNm = localNetFrameNm = 1;
     netTrouble = 0;
     netKickedOut = 0;
     memset(netCameraYaw, 0, 8);
@@ -707,11 +702,9 @@ void netInit()
     compLocalCompressor = CCompress();
     compLocalDecompressor = CDecompress();
     memset(&kickState, 0, 8);
-    msgBufferSent = 0;
+    noAdvanceTime = sentStatePacketFrameNm = msgBufferSent = 0;
     derivedFrameNm = -10;
-    sentStatePacketFrameNm = 0;
     memset(localPlayerPadState, 0, 8);
-    noAdvanceTime = 0;
     int ifid = -1000;
     currentTime = 0;
     lastPingTime = 0;
@@ -727,7 +720,6 @@ void netInit()
     if (sceSifSearchModuleByName(D_00460A48) >= 0)
         isModem = 1;
 }
-#endif
 
 #include "objectlists.h"
 

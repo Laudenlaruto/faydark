@@ -1,7 +1,6 @@
 // Vehicle::addWheel (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
 // NONMATCHING draft, 89/91 aligned, same size: retail forms the wheels[] slot address as (this + 0xC) + (4 * count + 0x410)
 // where we fold it to this + (4 * count) + 0x41C; only those two instructions differ.
-#ifdef NONMATCHING
 #include "gameobject.h"
 
 class Vehicle;
@@ -32,17 +31,12 @@ public:
 void Vehicle::addWheel(char *name, int key, float radius, float x, float y, float z)
 {
     delete wheels[wheelCount];
-    Wheel **slot = &wheels[wheelCount];
     wheelOffset[wheelCount].x = x;
     wheelOffset[wheelCount].y = y;
     wheelOffset[wheelCount].z = z;
-    Wheel *w = (Wheel *)blockAlloc(sizeof(Wheel));
-    if (w)
-        new (w) Wheel(name, key, radius, this, wheelCount++);
-    *slot = w;
+    wheels[wheelCount] = new (blockAlloc(sizeof(Wheel))) Wheel(name, key, radius, this, wheelCount++);
     drivenWheels = 0;
     for (int i = 0; i < wheelCount; i++)
         if (wheels[i]->driven)
             drivenWheels += 1.0f;
 }
-#endif

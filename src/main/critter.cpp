@@ -264,7 +264,6 @@ extern const char D_0046DD50[];  // "%s_osflee.anm"
 extern const char D_0046DD60[];  // "turnSpeed"
 extern const char D_0046DD70[];  // "change%d"
 
-#ifdef NONMATCHING
 // Draft, same size (0x798), 484/486 aligned: only the scheduling of `li t0,18` (fAC) against the frameNm load / the cvt store of
 // f43C differs (retail loads frameNm first); statement order tried. D_00480D28 is retail's .sdata 1.2f.
 // A critter of the model `name` (lower-cased in place): hit points 4..17, its lump (default "<name>.lmp"), model, texture and
@@ -273,12 +272,11 @@ extern const char D_0046DD70[];  // "change%d"
 // choose its model chunks, and specificInit sets what depends on the kind.
 Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(pos, heading, 0, (float)(int)(eRand() % 14 + 4), tags)
 {
-    f43C = (int)homeRadius;
     c28 = 10;
-    flags |= 8;
     turnSpeed = 1.2f;
     radius = 10.0f;
     createdFrame = frameNm;
+    flags |= 8;
     fAC = 0x12;
     f434 = 2;
     chunkSet = 0;
@@ -286,6 +284,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
     damageTaken = 0.0f;
     active = 0;
     state = 0;
+    f43C = (int)homeRadius;
     lift = 0.0f;
     setParameters(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1);
     f3FC = 0xB4;
@@ -393,4 +392,3 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
         objectAddToSlowRunList(this);
     finishConstruction();
 }
-#endif
