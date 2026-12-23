@@ -572,3 +572,17 @@ section, one bullet each, subject in bold first.
 - **Member models for destructors:** a destructor that calls listDestroy and lightRemove matches once the ListHead and Light members are modelled at their offsets (`~ShockProjectile() {}`).
 - **gp float rounding:** if match.py reports a one-bit lit4 difference, change the decimal spelling (1.477971911f gave 3fbd2e2e, 1.4779720f gave 3fbd2e2f).
 - **Reserved word:** `far` is a keyword in this GCC; do not use it as a variable name.
+
+## Skill ramp tables (2026-12-21..23)
+
+- Spell's fields from 0x0E to 0x5C are five-entry tables, one column per ramp: `rampLevel`, `rampBase`, `rampRate`,
+  `ramp38`, `ramp42`, `ramp4C` (skill.h; the old `fXX` names stay in a union). GCC keeps array stores in source order
+  where it reorders named-field stores, which is what retail's initRamps show. Written ramp by ramp in the tables' order,
+  40 of the 59 initRamps match (16 before), with no trick; retail's literals still need their exact spelling.
+- The other 19 (SkillShock, DiseaseBolt, DiseaseShield, HarmTouch, FireStorm, FireArrow, ColdArrow, PoisonArrow,
+  MultiFire, ExplodeArrow, Riposte, LightningWeapons, FireWeapons, ColdWeapons, ShockOfFire, FrostStorm, ConeOfFire,
+  ShockOfFrost, PoisonRain) match with none of these, all tried exhaustively: every order of the tables inside a ramp
+  with ramps forwards or backwards, every table-by-table order, an inline per-ramp setter with every parameter order.
+  Even retail's constant-load order differs (SkillConeOfFire loads the second ramp's rate before the first ramp's
+  0x4C value), so their source has another shape. Don't retry store orders; look at what else could feed the values
+  (a loop over a static table, a struct copy, computed values), or GCC's scheduling dump (-dS/-dR) of the draft.
