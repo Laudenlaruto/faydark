@@ -24,6 +24,23 @@ void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
 
+// The skill as far as these methods read it: the vptr sits at 0x60, getRankValue is slot 0x58.
+class RankSkill {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual int getRankValue(int index, int rank);
+};
+
 #ifdef NONMATCHING
 // 147/289 aligned, 0x464 vs 0x484 bytes: retail copies the random direction through one more Point3 temporary in each of
 // the two sphere draws (ldl copy, then a field-wise copy through a pointer), and keeps different constants in $f20-$f24.
@@ -76,22 +93,6 @@ void SpellSecondaryUndeadShield::run(Point3 p, short heading)
         delete this;
 }
 
-// The skill as far as run reads it: the vptr sits at 0x60, getRankValue is slot 0x58.
-class RankSkill {
-public:
-    char pad00[0x60];
-    virtual void vfn0();
-    virtual void vfn1();
-    virtual void vfn2();
-    virtual void vfn3();
-    virtual void vfn4();
-    virtual void vfn5();
-    virtual void vfn6();
-    virtual void vfn7();
-    virtual void vfn8();
-    virtual void vfn9();
-    virtual int getRankValue(int index, int rank);
-};
 
 
 // 204/399 aligned, 0x5d4 vs 0x644 bytes: retail copies the parameter once (into a register-addressed local) where ours
@@ -172,9 +173,7 @@ void SpellUndeadShield::run(Point3 p, short heading)
     } else
         delete this;
 }
-
-// 97/98 aligned, same size: the same two swapped registers of the inlined item::description constructor as
-// SpellSecondaryUndeadShield::handleShieldHit above.
+#endif
 
 // The shield hits back like the secondary spell does, with a damage range scaled by the skill's rank value; a shield with
 // rank 0 does nothing.
@@ -193,4 +192,4 @@ void SpellUndeadShield::handleShieldHit(Player *p, Creature *victim, int scale)
         gameAttackResolver(victim, p, damage, damage + damage * roll * 0.2f, 100000, 0, 0, 0x40, &weapon, false);
     }
 }
-#endif
+

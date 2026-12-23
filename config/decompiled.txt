@@ -6127,3 +6127,4 @@ __7IceBallG6Point3T1P8CreatureP10_vagHeaderT4i   src/main/container.cpp
 __21PoisonArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/poisonarrowctor.cpp
 __19FireArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/firearrowctor.cpp
 __12UndeadKnightG6Point3sPPc                     src/main/undeadknight.cpp
+handleShieldHit__17SpellUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
