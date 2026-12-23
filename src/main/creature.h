@@ -31,7 +31,9 @@ public:
 struct Point3;
 class Spell {
 public:
-    char pad00[0xC];
+    char pad00[4];
+    ListHead list04;            // 0x04: ~Spell empties it
+    char pad08[4];
     GameObject *caster;                                 // 0x0C
     char pad10[4];
     unsigned eRand();

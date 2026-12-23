@@ -137,16 +137,6 @@ void JumpGate::msg_poke(int who)
 }
 
 extern char MC_SavingOrLoading;
-extern char *hubNames[];
-
-// Resets the destinations to the hub `hub`, unless a save is going on.
-void jumpGateHubReset(int hub)
-{
-    if (MC_SavingOrLoading == 0) {
-        jumpGateDestCount = 1;
-        strcpy(jumpGateEntries[0].name, hubNames[hub]);
-    }
-}
 
 #ifdef NONMATCHING
 // NONMATCHING: 222/229 aligned, same size: retail loads 0x7D into a2 before the cursor math and sets up the loop registers in
