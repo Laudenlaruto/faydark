@@ -6133,3 +6133,4 @@ PriorityInsert__7VILListP7VILNodei src/engine/vililist.cpp
 __cl__7VIPlaneRC7VIVect3N21 src/engine/viplane.cpp
 setupHalo__4itemPQ24item11descriptionf src/main/item.cpp
 drawDialog__Fv                                src/main/playsoundfordlg.cpp
+msg_run__14GnomeNavigator                     src/main/gnome.cpp
