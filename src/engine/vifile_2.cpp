@@ -1,0 +1,20 @@
+// Small accessors of srs/VIFile_2. The classes are partial: only the members these functions touch.
+
+class VIFile {
+public:
+    long long Tell();
+    int AsynchAlignment();
+
+    char pad0[0x10 - 0x0];
+    long long f10;
+};
+
+long long VIFile::Tell()
+{
+    return f10;
+}
+
+int VIFile::AsynchAlignment()
+{
+    return 2048;
+}

@@ -1,0 +1,49 @@
+// Small accessors of srs/VIXMLCallbackData. The classes are partial: only the members these functions touch.
+enum VIXMLCallbackType { VIXMLCallbackType_0 };
+
+class VIXMLCallbackData {
+public:
+    int GetXMLHandler();
+    void SetCallbackType(VIXMLCallbackType a0);
+    int GetClientData();
+    void SetValue(char const * a0);
+
+    VIXMLCallbackType f0;
+    int f4;
+    char pad8[0xC - 0x8];
+    char const *fC;
+    int f10;
+};
+
+class VIXMLHandler {
+public:
+    void SetClientData(void * a0);
+
+    char pad0[0x10 - 0x0];
+    void *f10;
+};
+
+int VIXMLCallbackData::GetXMLHandler()
+{
+    return f10;
+}
+
+void VIXMLCallbackData::SetCallbackType(VIXMLCallbackType a0)
+{
+    f0 = a0;
+}
+
+int VIXMLCallbackData::GetClientData()
+{
+    return f4;
+}
+
+void VIXMLCallbackData::SetValue(char const * a0)
+{
+    fC = a0;
+}
+
+void VIXMLHandler::SetClientData(void * a0)
+{
+    f10 = a0;
+}
