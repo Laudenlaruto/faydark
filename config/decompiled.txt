@@ -5416,3 +5416,7 @@ __10WeaponRackG6Point3iPPc                       src/main/container.cpp
 run__18SpellBlindingLightG6Point3s               src/main/spellblindinglightrun.cpp
 run__15SpellHateEffectG6Point3s                  src/main/spellhateeffect.cpp
 gameClear__Fi                                    src/main/drawcharactercallback.cpp
+amxDeleteMonster__FP5__amxPi src/main/amxobjects.cpp
+amxFollowPlayer__FP5__amxPi src/main/amxobjects.cpp
+amxStopFollowingPlayer__FP5__amxPi src/main/amxobjects.cpp
+amxDeleteObjects__FP5__amxPi src/main/amxobjects.cpp
