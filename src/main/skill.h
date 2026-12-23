@@ -13,7 +13,8 @@ class GameObject;
 struct ListHead;
 struct Point3;
 
-class Spell {
+// Player skills: the vptr sits at 0x60 (GCC 2 puts it at the first virtual declaration).
+class Skill {
 public:
     const char *name;       // 0x00: internal skill name
     int f04;                // 0x04
@@ -70,13 +71,6 @@ public:
             float f58;              // 0x58
         };
     };
-
-    unsigned eRand();
-};
-
-// Player skills: the vptr sits at 0x60 (GCC 2 puts it at the first virtual declaration).
-class Skill : public Spell {
-public:
     Skill() {}
     Skill(int maxRank) { f0C = maxRank; }
     Skill(int maxRank, int v)

@@ -11,6 +11,14 @@ unsigned short *getEnemyWord(int count)
     return textGetString((char *)D_00483ED0);
 }
 
+// The running spell (creature.h), declared here by what eRand reads.
+class Spell {
+public:
+    char pad00[0x10];
+    unsigned seed;          // 0x10: LCG state
+    unsigned eRand();
+};
+
 unsigned Spell::eRand()
 {
     seed = seed * 0x19660D + 0x3C6EF35F;
