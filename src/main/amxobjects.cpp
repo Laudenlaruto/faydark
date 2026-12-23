@@ -294,3 +294,35 @@ int amxObjectInPlayerTrigger(__amx *amx, int *params)
     return 0;
 }
 #endif
+
+// Starts an animation on every monster found under a name.
+int amxStartNPCAnim(__amx *amx, int *params)
+{
+    char name[0xA0];
+    char obj[0xA0];
+    char lump[0xA0];
+    int *addr;
+    GameObject *found[0x200];
+    amx_GetAddr(amx, params[1], &addr);
+    amx_GetString(obj, addr);
+    amx_GetAddr(amx, params[2], &addr);
+    amx_GetString(lump, addr);
+    amx_GetAddr(amx, params[3], &addr);
+    amx_GetString(name, addr);
+    objectFindObject(obj, found, 0x200);
+    for (int i = 0; found[i]; i++) {
+        if (found[i]->flags & 0x20) {
+            Creature *c = (Creature *)found[i];
+            if (params[4] == -1) {
+                animInitState(&c->animation);
+                animAdd(&c->animation, (AnimationHeader *)lumpFindResource(lump, name), 6);
+                animSetToEnd(&c->animation);
+                animResetFramestates(&c->animation);
+            } else {
+                AnimationHeader *h = (AnimationHeader *)lumpFindResource(lump, name);
+                animAddTransitionTo(&c->animation, h, 0.3f, params[4]);
+            }
+        }
+    }
+    return 0;
+}

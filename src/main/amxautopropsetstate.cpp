@@ -765,48 +765,6 @@ int amxEntityRideVehicle(__amx *amx, int *params)
     return 0;
 }
 
-#ifdef NONMATCHING  // 74/90 aligned: list-walk register allocation (same unsolved shape as amxTrigger)
-// Starts the animation named by the script on every creature the object name matches.
-int amxStartNPCAnim(__amx *amx, int *params)
-{
-    struct {
-        char name[0xA0];
-        char obj[0xA0];
-        char lump[0xA0];
-        int *addr;
-        GameObject *list[0x200] __attribute__((aligned(16)));
-    } l;
-    amx_GetAddr(amx, params[1], &l.addr);
-    amx_GetString(l.obj, l.addr);
-    amx_GetAddr(amx, params[2], &l.addr);
-    amx_GetString(l.lump, l.addr);
-    amx_GetAddr(amx, params[3], &l.addr);
-    amx_GetString(l.name, l.addr);
-    objectFindObject(l.obj, l.list, 0x200);
-    GameObject **p = l.list;
-    if (*p) {
-        int i = 0;
-        do {
-            GameObject *o = *(GameObject **)((char *)p + i);
-            i += 4;
-            if (o->flags & 0x20) {
-                if (params[4] == -1) {
-                    AnimationState *st = (AnimationState *)((char *)o + 0x120);
-                    animInitState(st);
-                    animAdd(st, (AnimationHeader *)lumpFindResource(l.lump, l.name), 6);
-                    animSetToEnd(st);
-                    animResetFramestates(st);
-                } else {
-                    AnimationHeader *h = (AnimationHeader *)lumpFindResource(l.lump, l.name);
-                    animAddTransitionTo((AnimationState *)((char *)o + 0x120), h, 0.3f, params[4]);
-                }
-            }
-        } while (*(GameObject **)((char *)p + i));
-    }
-    return 0;
-}
-#endif
-
 // Starts the dialog named by the script, loading its packet from the current level's lump.
 int amxStartDialog(__amx *amx, int *params)
 {
