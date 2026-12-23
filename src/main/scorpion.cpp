@@ -28,9 +28,6 @@ void Scorpion::loseBodyPart(int part)
 extern GameObject::resourceMap scorpionResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
-// NONMATCHING: 176/180 identical. Retail loads the 0.5 for $f22 one instruction later and keeps the state store in the
-// delay slot of setParameters; the locals below get the constants close but not into those slots.
-#ifdef NONMATCHING
 Scorpion::Scorpion(Point3 pos, short h, char **tags) : Creature(pos, h, scorpionResourceMap, 10.0f, tags)
 {
     c28 = 0x46;
@@ -47,8 +44,9 @@ Scorpion::Scorpion(Point3 pos, short h, char **tags) : Creature(pos, h, scorpion
     float ev = 0.3f;
     setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, 1);
     float half = 0.5f;
+    float weight = 0.4f;
     chunkSet = 0;
-    f58[2] = 0.4f;
+    f58[2] = weight;
     speedScale = (float)((int)(eRand() % 6) * 0.05f + 0.75);
     radius *= speedScale;
     variant = eRand() & 1;
@@ -64,7 +62,6 @@ Scorpion::Scorpion(Point3 pos, short h, char **tags) : Creature(pos, h, scorpion
     setAnimEventFlags(0xC, half, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif
 
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);

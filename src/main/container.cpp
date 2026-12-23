@@ -1706,9 +1706,6 @@ LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
 #endif
 
 
-#ifdef NONMATCHING
-// match.py: 100/111 identical, aligned 103/111. Left: the slti/li schedule of the `% 0x10000` and the $f0/$f1
-// numbering of the maxHitPoints * D_00481628 product (retail loads the constant into $f0, the hp into $f1).
 OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(pos, 0, 0)
 {
     Light *l = &light;
@@ -1718,7 +1715,8 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
     heading = eRand();
     flags |= 0x4000;
     f54 = frameNm + 600;
-    if ((int)eRand() % 0x10000 < 0x7333) {
+    int roll = (int)eRand() % 0x10000;
+    if (roll < 0x7333) {
         f74 = 0;
         ((Creature *)owner)->timers[8] = 30;
     } else {
@@ -1733,7 +1731,6 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
     f68.y = this->pos.y - 50.0f + (float)(int)(eRand() % 100);
     f68.z = this->pos.z + (float)(int)(eRand() % 2000) + 36.0f;
 }
-#endif
 
 extern char D_004708E8[];   // sound lump of the sparks' hit
 
