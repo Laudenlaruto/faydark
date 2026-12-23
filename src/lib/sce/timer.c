@@ -669,3 +669,10 @@ u_long TimerFreq2BusClock(float freq)
     return 147456000.0f / freq;
 }
 #endif
+
+#ifdef NONMATCHING
+/* NONMATCHING: hand-written kernel-mode store (mfc0/mtc0, di, sync.p, mtc0 $30); no C form. */
+void SetT2(unsigned int reg, unsigned int value)
+{
+}
+#endif
