@@ -488,8 +488,8 @@ segments:
       - [0x080588, asm, main/P_Clear]  # 2 funcs
       - [0x080AC0, cpp, decomp/isolated_290]  # decompiled, see config/decompiled.txt
       - [0x080D08, cpp, decomp/particledef_291]  # decompiled, see config/decompiled.txt
-      - [0x080DA0, asm, main/P_AddParticle]  # 2 funcs
-      - [0x0812E0, cpp, decomp/particledef_292]  # decompiled, see config/decompiled.txt
+      - [0x080DA0, asm, main/P_AddParticle]  # 1 funcs
+      - [0x081080, cpp, decomp/particledef_292]  # decompiled, see config/decompiled.txt
       - [0x081430, cpp, decomp/stubs_293]  # decompiled, see config/decompiled.txt
       - [0x081438, cpp, decomp/particledef_294]  # decompiled, see config/decompiled.txt
       - [0x081758, asm, main/drawDistortionParticles]  # 3 funcs

@@ -1006,11 +1006,12 @@ void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float life)
 }
 #endif
 
-#ifdef NONMATCHING
-// 150/152 aligned, same size (`&ps->lists[i][j]` instead of a walked pointer fixed the list addresses); left: retail forms
-// the descriptor table's base as descList + 8 (a loop invariant, then the 0x10 displacement of the definition pointer) where
-// ours folds the whole 0x18 into the symbol. Tried: a nested struct (folds the other way round), `.b + 8 + 0x10` (folded
-// again), a local `char *dtab = (char *)descList + 8` (hoisted too early: 126/152).
+// The part of a kept definition from 8 on; retail reads the pointer as a member of it (at 8 + 0x10).
+struct ParticleDescInfo {
+    char pad00[0x10];
+    ParticleDef *def;
+};
+
 // Kills the particles whose time has come in each list of the system (calling the type's terminate hook and releasing
 // the type when its last particle goes); blocks that were emptied go back to the free list. Non-zero while any
 // particle is still waiting in a list.
@@ -1034,7 +1035,7 @@ int updatePS(ParticleSystem *ps)
                 result = 1;
                 if (!(p->time + off < (short)P_FrameNum))
                     break;
-                ParticleDef *def = *(ParticleDef **)(descList[(short)p->ref >> 2].b + 0x18);
+                ParticleDef *def = ((ParticleDescInfo *)(descList[(short)p->ref >> 2].b + 8))->def;
                 if (def->terminate)
                     def->terminate(p);
                 p->ref = 0;
@@ -1070,7 +1071,6 @@ int updatePS(ParticleSystem *ps)
     }
     return result;
 }
-#endif
 
 // Matched by the permuter farm (10 changed lines from the draft).
 void frameNumWrappedPS(ParticleSystem * ps) {
