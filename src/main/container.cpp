@@ -222,16 +222,15 @@ int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
 void *objectFindObject(char *name, GameObject **out, int mode);
 
 #ifdef NONMATCHING
-// 38/43 aligned, same size 0xac: retail reloads found[0] at the top of the loop, here the first test's load is reused
-// (lw v0 kept in a2).
+// 41/43, same size 0xac: an index loop gives the reload at the top; left: retail loads it into v0, ours into v1.
 // Passes the poke on to everything its target names.
 void PokeReflector::msg_poke(int who)
 {
     GameObject *found[16];
     if (findTagString(D_004853C8, 0)) {
         objectFindObject(findTagString(D_004853C8, 0), found, 0x10);
-        for (GameObject **p = found; *p; p++)
-            (*p)->msg_poke(who);
+        for (int i = 0; found[i]; i++)
+            found[i]->msg_poke(who);
     }
 }
 #endif
