@@ -6131,3 +6131,4 @@ handleShieldHit__17SpellUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshie
 invShutDown__Fi src/main/inventoryload.cpp
 PriorityInsert__7VILListP7VILNodei src/engine/vililist.cpp
 __cl__7VIPlaneRC7VIVect3N21 src/engine/viplane.cpp
+setupHalo__4itemPQ24item11descriptionf src/main/item.cpp

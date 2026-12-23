@@ -714,9 +714,7 @@ int item::getArmorType(itemTableEntry *e)
     return e->armorKind == 3 ? 4 : 5;
 }
 
-#ifdef NONMATCHING
-// 15/55: retail copies the inlined level (movz result in a0) into v0 before the
-// `bgtz`; the rest follows from that one move. Needs the static `halos.1138`.
+// A glowing halo for enchanted items, brighter with the level; none below level 1.
 void item::setupHalo(description *d, float size)
 {
     static HaloDef halos;
@@ -736,7 +734,6 @@ void item::setupHalo(description *d, float size)
     halos.g = (int)(glow * 72.0f);
     modelSetHalo(&halos, 2);
 }
-#endif
 
 void item::pack(description *d)
 {

@@ -355,7 +355,10 @@ inline void scaleTo(Point3 *out, const Point3 *in, float s)
 // getEnchantmentValue, inlined into setupHalo.
 inline int enchantLevel(item::description *d)
 {
-    return (d->flags & (1LL << 33)) ? 7 : 0;
+    int level = 0;
+    if (d->flags & (1LL << 33))
+        level = 7;
+    return level;
 }
 
 // Float literals that cannot be built from a lui (still in the disassembled .lit4).
