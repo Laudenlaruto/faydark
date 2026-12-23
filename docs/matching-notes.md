@@ -655,5 +655,7 @@ section, one bullet each, subject in bold first.
   (DoorSwing::msg_run).
 - **Inline setters:** a `setColor`/`setPoint` helper with value parameters evaluates the values before the stores, which
   changes store order and tail merging (AntQueen::findEvadeDestination, drawCharacterCallBack).
+- **Struct view for a split offset:** retail adding part of a field offset to the table base and the rest in the load
+  means the pointer is read as a member of a sub-record at that offset (updatePS).
 - **Literal order:** float literals are pooled in statement order; if retail stores two of them into each other's fields,
   check the pool values and reorder the statements rather than the values (AntQueen::AntQueen).

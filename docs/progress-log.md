@@ -3,8 +3,8 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-23 (scheduled run, 22:30 UTC): near-miss drafts rewritten with small inline helpers
-- Progress 32.804% of code bytes, 6137 functions.
-- Matched (10): SpellUndeadShield::handleShieldHit, invShutDown, VILList::PriorityInsert, VIPlane::operator() on three
+- Progress 32.819% of code bytes, 6138 functions.
+- Matched (11): updatePS, SpellUndeadShield::handleShieldHit, invShutDown, VILList::PriorityInsert, VIPlane::operator() on three
   points, item::setupHalo, drawDialog, GnomeNavigator::msg_run, DoorSwing::msg_run, AntQueen::findEvadeDestination,
   AntQueen::AntQueen.
 - Closer but still NONMATCHING: PokeReflector::msg_poke 41/43, advanceFrame 181/191, drawCharacterCallBack 96/100
