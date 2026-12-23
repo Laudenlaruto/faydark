@@ -63,9 +63,6 @@ extern const char D_0046F130[];     // "froglockblowgun"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// Draft, same size (0x370), 212/217 aligned: the only difference is the register allocation of the inline attack-list loop
-// (retail has li v1,3 / li a0,-1, ours has them swapped).
 // A froglock: the trident or the blowgun by its name (f3C0 is the attachment resource), with a tenth of them getting a random attack
 // variant (1..2 for the trident, 1..4 for the blowgun).
 Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creature(pos, heading, froglockResourceMap, 10.0f, tags), attack()
@@ -105,7 +102,6 @@ Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creatur
     setAnimEventFlags(5, 1.0f, 16, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif
 
 #ifdef NONMATCHING
 extern float D_004810B4;    // 0.2

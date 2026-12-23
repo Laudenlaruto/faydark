@@ -1494,7 +1494,6 @@ extern char D_004853D8[];   // "arrows"
 
 // NONMATCHING: 104/109 aligned; the inlined item::description constructor's first loop keeps the -1 in $a0 and the counter
 // in $v1 in retail (ours the other way round).
-#ifdef NONMATCHING
 WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags)
 {
     heading = h;
@@ -1510,7 +1509,6 @@ WeaponRack::WeaponRack(Point3 pos, int h, char **tags) : GameObject(pos, 0, tags
         f50.quantity = 40;
     }
 }
-#endif
 
 extern char D_00470908[];   // "spel_cas_otiluk.anm"
 

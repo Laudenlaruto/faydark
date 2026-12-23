@@ -5409,3 +5409,10 @@ initRamps__15SkillFrostStorm                     src/main/skillfroststorm.cpp
 initRamps__15SkillConeOfFire                     src/main/skillconeoffireramps.cpp
 initRamps__17SkillShockOfFrost                   src/main/skillshockoffrostramps.cpp
 initRamps__15SkillPoisonRain                     src/main/skillpoisonrainramps.cpp
+__13FemaleDarkElfG6Point3sPPcPc                  src/main/femaledarkelf.cpp
+__8FroglockG6Point3sPPcPc                        src/main/froglock.cpp
+__8SkelightG6Point3sPPcci                        src/main/skeleton.cpp
+__10WeaponRackG6Point3iPPc                       src/main/container.cpp
+run__18SpellBlindingLightG6Point3s               src/main/spellblindinglightrun.cpp
+run__15SpellHateEffectG6Point3s                  src/main/spellhateeffect.cpp
+gameClear__Fi                                    src/main/drawcharactercallback.cpp

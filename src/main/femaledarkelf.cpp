@@ -141,11 +141,6 @@ int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 void animAdd(AnimationState *a, AnimationHeader *h, int mode);
 
-#ifdef NONMATCHING
-// NONMATCHING: 282/287 aligned, same size 0x488: only the item::description member constructor's loop differs (retail loads
-// the counter 3 before the -1 and keeps them in v1/a0, we load -1 first; same in Mummy::Mummy). The soldier and necromancer
-// kinds are named (the others are random): f3C0 1 is the necromancer, with one of 4 chunk sets; the others pick a chunk set
-// from 14, f3C4 and f450 (saved fields) and sometimes a variant in fD0.
 FemaleDarkElf::FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     : Creature(pos, heading, femDarkElfResourceMap, 10.0f, tags)
 {
@@ -194,7 +189,6 @@ FemaleDarkElf::FemaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     setAnimEventFlags(0xE, 0.2f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif
 
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);

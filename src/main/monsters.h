@@ -320,9 +320,7 @@ public:
     int msg_save(char *buf);
     int msg_load(char *buf);
     void initWeapon();
-#ifdef NONMATCHING
     Skelight(Point3 at, short h, char **tags, char flag, int difficulty);
-#endif
     void msg_run();
     void setState(int newState);
     void dropItem(int which);

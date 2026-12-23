@@ -2,8 +2,7 @@
 #include "spellundeadshield.h"
 #include "player.h"
 
-// The item::description constructor is written out by hand (a `short` -1 hoisted out of its first loop), because doing that
-// inside the constructor itself breaks createNamedList and others. The shield hits back at `victim`: the player's glow turns to the shield's colour and the hit is resolved with a damage
+// The shield hits back at `victim`: the player's glow turns to the shield's colour and the hit is resolved with a damage
 // range scaled by the spell's power.
 void SpellSecondaryUndeadShield::handleShieldHit(Player *p, Creature *victim, int scale)
 {
@@ -12,27 +11,10 @@ void SpellSecondaryUndeadShield::handleShieldHit(Player *p, Creature *victim, in
     p->glow.b2 = p->glow.b = 80;
     p->glow.pad = p->glow.a = 40;
     int base = (int)(scale * (power * 0.01f));
-    short buf[40];
-    unsigned char *b = (unsigned char *)buf;
-    short m = -1;
-    int i = 3;
-    short *q = &buf[0x3C / 2];
-    for (; i >= 0; i--) {
-        *q = m;
-        q -= 4;
-    }
-    b[0x20] = -1;
-    b[0x21] = -1;
-    unsigned char *c = b + 8;
-    int k = 0x10;
-    for (int j = 3; j >= 0; j--) {
-        *(short *)(b + k) = 0;
-        *(short *)(c + k) = 0;
-        k += 2;
-    }
+    item::description d;
     float damage = base;
     float roll = (int)eRand() * (1.0f / 65536.0f);
-    gameAttackResolver(victim, p, damage, damage + damage * roll * 0.2f, 100000, 0, 0, 0x40, (item::description *)buf, false);
+    gameAttackResolver(victim, p, damage, damage + damage * roll * 0.2f, 100000, 0, 0, 0x40, &d, false);
 }
 
 extern ParticleDef undeadshieldParticle1;

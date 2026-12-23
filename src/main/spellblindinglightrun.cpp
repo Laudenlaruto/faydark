@@ -53,9 +53,6 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 106/108 aligned, same size: the inlined item::description constructor loads its -1 and its loop counter 3
-// in the other order (the permuter found nothing).
 // While the light lasts, the living caster deals the skill's second rank value to the blinded creature once a second
 // (30 frames), up to 20% more; when it fades the spell deletes itself.
 void SpellBlindingLight::run(Point3 p, short heading)
@@ -75,4 +72,3 @@ void SpellBlindingLight::run(Point3 p, short heading)
         delete this;
     }
 }
-#endif

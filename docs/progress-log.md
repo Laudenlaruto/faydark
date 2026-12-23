@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-23 (interactive): item::description's constructor, loops written upward
+- Matched: the FemaleDarkElf, Froglock, Skelight and WeaponRack constructors, SpellBlindingLight::run, SpellHateEffect::run
+  and gameClear (docs/matching-notes.md, "Write counting loops upward"). SpellSecondaryUndeadShield::handleShieldHit uses
+  the real constructor instead of a hand-written copy.
+
 ## 2026-12-23 (scheduled run, 18:58 UTC): layout-sensitive drafts, GameObject_3 destructors and type_info
 - Progress 31.822% of code bytes, 5390 functions (from 31.628%, 5356).
 - main/GameObject_3: 20 destructors and 7 `__tf` functions (src/main/dtorstub3.cpp). Unit stays wip.

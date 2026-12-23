@@ -149,6 +149,8 @@ int Skelight::msg_load(char *buf)
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);
 
+extern GameObject::resourceMap skelightResourceMap[];
+void objectAddToRunList(GameObject *o);
 #ifdef NONMATCHING
 #include "player.h"
 
@@ -175,10 +177,8 @@ static inline void skelightAttack(Creature *o, item::description *d, int skill, 
     } while (n < 4);
 }
 
-extern GameObject::resourceMap skelightResourceMap[];
-void objectAddToRunList(GameObject *o);
+#endif
 
-// Draft, 154/159 aligned, same size 0x288: only the register choice of the inlined attack-description loop differs. A skeleton light; a random weapon variant (fD0 1-3) when flag is set.
 Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
     Creature(at, h, skelightResourceMap, 10.0f, tags)
 {
@@ -215,8 +215,7 @@ Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
     active = 1;
 }
 
-// Draft, 118/191 aligned (0x2ec vs 0x308): retail resets the attribute types with an unrolled-looking loop padded by three nops
-// (inlined array-ctor shape) that this source does not reproduce. The weapon attack of its variant (fD0 1-3): skill 13/14/12 with attribute 0x15/0x16/0x18.
+#ifdef NONMATCHING
 void Skelight::initWeapon()
 {
     glowType = 0;
@@ -238,7 +237,6 @@ void Skelight::initWeapon()
     }
 }
 
-// Draft: kind f3CC picks the chunk-set dependent flag, f3C8 (the skeleton kind) and fD0 (the weapon variant) the attack.
 void Skeleton::initType(bool flag)
 {
     setParameters(1.3f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);

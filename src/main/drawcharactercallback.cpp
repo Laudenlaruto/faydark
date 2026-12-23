@@ -774,10 +774,6 @@ void playerClearSpellEffect(void);
 void blockAllocInit(void);
 extern "C" void scePrintf(const char *fmt, ...);
 
-#ifdef NONMATCHING
-// Draft, 122/132 aligned (same size): the calls and their order are retail's; ours schedules the death timer stores a little
-// earlier, uses an index register for the byte loop where retail walks a pointer, and has the 240 constant in the other
-// register.
 // Tears the game down between levels (`full`: also the water patches and the lump memory): every subsystem is cleared and
 // the integrity checks of the lists, the heap and the stack are run along the way.
 void gameClear(int full)
@@ -800,7 +796,7 @@ void gameClear(int full)
     gameShowEnemiesInMap = 0;
     coreClearColor = 0x80000000;
     gameDeathTimer = 240;
-    for (int i = 3; i >= 0; i--)
+    for (int i = 0; i < 4; i++)
         gameDeathTimerSingle[i] = 240;
     gameHidePlayers = 0;
     worldSetFarClip(1800.0f);
@@ -808,7 +804,7 @@ void gameClear(int full)
     helpMessageOn = 0;
     lastNmLocalPlayersAlive = 0;
     localNmPlayersAlive = 0;
-    for (int i = 3; i >= 0; i--)
+    for (int i = 0; i < 4; i++)
         multiHelpMessageOn[i] = 0;
     floorClear();
     cdClear();
@@ -842,7 +838,6 @@ void gameClear(int full)
     _engineCheckStack(D_00484CE0, 0x248);
     blockAllocInit();
 }
-#endif
 
 // loadPlayerLumps' function-local statics: the lump of each armour texture set (the normal and the low-detail one).
 extern char *playerLumpName[10] asm("playerLumpName.1068");

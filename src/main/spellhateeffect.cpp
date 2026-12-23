@@ -37,8 +37,6 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// match.py: aligned 133/134 (size equal). Left: the two li (-1 and 3) in the inline item::description init loop are swapped.
 // Shocks the victim in dark red every frame and hurts it twice a second for half the skill's value (plus a random bit).
 void SpellHateEffect::run(Point3 p, short heading)
 {
@@ -61,4 +59,3 @@ void SpellHateEffect::run(Point3 p, short heading)
         delete this;
     }
 }
-#endif

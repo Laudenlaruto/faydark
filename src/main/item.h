@@ -87,7 +87,7 @@ namespace item {
         description()
         {
             int i, j;
-            for (i = 3; i >= 0; i--)
+            for (i = 0; i < 4; i++)
                 attributes[i].type = -1;
             prefix = -1;
             suffix = -1;

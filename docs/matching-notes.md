@@ -583,3 +583,15 @@ section, one bullet each, subject in bold first.
 - Lesson: 40 matched with the six columns taken as one table, and the last 19 resisted every order of it (thousands of
   tries). They were exactly the ones that use the last three columns, and those repeat the types of the first three. When a
   family half matches, compare what the failures have in common before searching further.
+
+## Write counting loops upward (2026-12-23)
+
+- GCC 2.96 turns `for (i = 0; i < 4; i++)` round when the body allows it, so a loop that counts down in retail
+  (`li v1,3 ... bgez`) was usually an upward loop in the source. Copying the direction from the assembly
+  (`for (i = 3; i >= 0; i--)`) gives almost the same code: the counter and the loop's constant load in the other order, or
+  two registers swap. Near misses with "the -1 and the 3 are loaded in the other order" were this.
+- item::description's constructor was written downward. Written upward it completed the FemaleDarkElf, Froglock, Skelight
+  and WeaponRack constructors, SpellBlindingLight::run and SpellHateEffect::run, and broke nothing; every other form that
+  fixed them broke item::createNamedList. gameClear matched the same way.
+- To choose between forms of an inline function, score each on the drafts it should fix and on the functions that already
+  match: the right one satisfies both.
