@@ -6128,3 +6128,4 @@ __21PoisonArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/poisonarrowctor
 __19FireArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/firearrowctor.cpp
 __12UndeadKnightG6Point3sPPc                     src/main/undeadknight.cpp
 handleShieldHit__17SpellUndeadShieldP6PlayerP8Creaturei src/main/skillundeadshield.cpp
+invShutDown__Fi src/main/inventoryload.cpp

@@ -408,10 +408,14 @@ extern int gameNoDraw;
 extern char floorDrawEnable;
 extern int gamePause;
 
-#ifdef NONMATCHING
-// 114/115 aligned, same size: the store order of the three draw flags matches with gameNoDraw, floorDrawEnable,
-// objectDrawEnable; what is left is msg[1] = inventory[i].f38, a `lbu` here and a `lw` in retail (a (char) cast or an int
-// local changes nothing / the allocation).
+// The message announcing a player's weapon class. The int parameters are what retail's full-word load of the player shows.
+static inline void invWriteWeaponMsg(unsigned char *msg, int player, int weapon)
+{
+    msg[0] = 5;
+    msg[1] = player;
+    msg[2] = weapon;
+}
+
 // Closes the inventory screens: the scene is restored (lights, particles, camera), the screen's tasks and resources are
 // released (the body of inventoryUnload, inlined), every local player's weapon is announced and the game is released.
 void invShutDown(int)
@@ -454,9 +458,7 @@ void invShutDown(int)
                 else
                     kind = weapon->entry->weaponKind;
             }
-            msg[0] = 5;
-            msg[1] = inventory[i].f38;
-            msg[2] = kind;
+            invWriteWeaponMsg(msg, inventory[i].f38, kind);
             netSendMessage(invMsgHandle, msg, 3);
         }
     }
@@ -470,7 +472,6 @@ void invShutDown(int)
     engineSetBlur(0x80);
     interfaceOn = 0;
 }
-#endif
 
 void inventoryGridDropItem(int p, int a, char b, int c, int d, int e, int f);
 void equipItem(int p, item::description *d, int c);
