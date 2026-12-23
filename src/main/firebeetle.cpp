@@ -100,10 +100,8 @@ beetleProjectile::beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner
                                    AnimationHeader *hdr)
     : MissileWeapon(0, 0, 0, at, dir, h, owner, 0, 0, a, b, c, d, e, 4, 0)
 {
-    ListHead *links = &f1C4;
-    links->first = 0;
     if (owner)
-        listOnewayLink(links, (ListHead *)owner, owner);
+        listOnewayLink(&f1C4, (ListHead *)owner, owner);
     f1C8 = (int)hdr;
 }
 

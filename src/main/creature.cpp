@@ -1136,24 +1136,14 @@ extern unsigned char gameCreatureThinkSpinner;
 extern signed char cutMode;
 void objectRemoveFromGrid(GameObject *o);
 
-// The order of the last stores matters (heading, spells, flags, then damageTaken, speedScale, fE4): it decides which
-// float register holds the zero and where the stores of the three floats land (found with a PERM_LINESWAP hint).
-Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags) : GameObject(p, res, tags)
+Creature::Creature(Point3 p, short h, resourceMap *res, float hp, char **tags)
+    : GameObject(p, res, tags), steer(0.0f, 0.0f, 0.0f), home(p)
 {
-    float zero = 0.0f;
-    Point3 *ps = &steer;
-    ps->x = zero;
-    ps->y = zero;
-    ps->z = zero;
-    enemies.first = 0;
-    hurtBy.first = 0;
-    home = p;
     heading = h;
-    spells.first = 0;
     flags |= 0x20;
-    damageTaken = zero;
+    damageTaken = 0.0f;
     speedScale = 1.0f;
-    fE4 = zero;
+    fE4 = 0.0f;
     hitPoints = hp;
     maxHitPoints = hp;
     activeChunks = -1;

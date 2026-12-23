@@ -21,7 +21,6 @@ public:
     Spell(Creature *c)
     {
         f00 = 0;
-        list04.first = 0;
         f08 = 0;
         caster = c;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;

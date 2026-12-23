@@ -46,7 +46,6 @@ public:
     int rand;                   // 0x10
     Spell(int r, Creature *c, Skill *s)
     {
-        list04.first = 0;
         rank = r;
         caster = c;
         skill = s;
@@ -87,9 +86,6 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 234/268 aligned, size equal (0x438); only the prologue schedule and the stack slots of the spilled colour
-// pieces differ (retail: this+4, r2, b2, -100000). Permuter found nothing better in 280 s.
 // A beam of three coloured trails plus a bolt per slot, the colours picked from a random hue (and the hue half a turn
 // round); the skill's rank sets how many trail pairs follow.
 SpellWizardBeam::SpellWizardBeam(int r, Creature *c, Skill *s) : Spell(r, c, s)
@@ -123,4 +119,3 @@ SpellWizardBeam::SpellWizardBeam(int r, Creature *c, Skill *s) : Spell(r, c, s)
     }
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864C0, D_00479590), caster->pos, 1.0f);
 }
-#endif

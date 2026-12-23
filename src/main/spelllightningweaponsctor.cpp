@@ -69,9 +69,8 @@ public:
     Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        skill = s;
-        list04.first = 0;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }

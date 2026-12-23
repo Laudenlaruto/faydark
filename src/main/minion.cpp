@@ -24,8 +24,6 @@ Minion::Minion(Point3 pos, short heading, char **tags) : Creature(pos, heading, 
     f58[0] = 0.5f;
     f58[1] = 0.5f;
     f58[4] = 0.5f;
-    f3C0.first = 0;
-    f3C8.first = 0;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;

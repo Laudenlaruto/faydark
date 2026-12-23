@@ -22,12 +22,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        skill = s;
         caster = c;
-        list04.first = 0;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -46,10 +45,8 @@ public:
 };
 
 // The spell keeps the skeleton it was made for.
-SpellSummonSkeleton::SpellSummonSkeleton(int r, Creature *c, Skill *s, Creature *minion) : Spell(r, s, c)
+SpellSummonSkeleton::SpellSummonSkeleton(int r, Creature *c, Skill *s, Creature *minion) : Spell(r, c, s)
 {
-    ListHead *l = &minions;
-    l->first = 0;
     if (minion)
-        listOnewayLink(l, (ListHead *)minion, minion);
+        listOnewayLink(&minions, (ListHead *)minion, minion);
 }

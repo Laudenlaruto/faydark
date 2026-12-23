@@ -47,12 +47,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -73,7 +72,7 @@ public:
     virtual ~SpellHolyShield();
 };
 
-SpellHolyShield::SpellHolyShield(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellHolyShield::SpellHolyShield(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863E8, D_00478E48), (GameObject *)caster, 1.0f);
     new (blockAlloc(0x5C)) GlowingShaft(caster->pos, 0x5A, 0x56, 0x7E, 0xFA);

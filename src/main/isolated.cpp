@@ -131,6 +131,7 @@ void netDisconnectPlayer(int i)
 struct __listNode;
 struct ListHead {
     __listNode *first;
+    ListHead() { first = 0; }
 };
 struct GameObject {
     int f00;

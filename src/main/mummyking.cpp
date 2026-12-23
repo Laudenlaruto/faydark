@@ -137,19 +137,15 @@ MummySnake::MummySnake(Point3 pos, short heading, GameObject *a, GameObject *b, 
 }
 #endif
 
-#ifdef NONMATCHING
 // 48/57 aligned (DustDevil::DustDevil inlines as in retail): retail keeps `who` in s1 and `tag` in s2 (ours swapped) and takes
 // &owner before the vtable store.
 // Spawns a mummy once its DustDevil's wait is over, and ends when the mummy dies or `who` does.
 SpawnMummy::SpawnMummy(Point3 pos, char *tag, GameObject *who) : DustDevil(pos)
 {
-    children.first = 0;
     f58 = tag;
-    owner.first = 0;
     listOnewayLink(&owner, (ListHead *)who, who);
     spawned = 0;
 }
-#endif
 
 extern GameObject::resourceMap mummykingResourceMap[];
 void objectAddToSlowRunList(GameObject *o);

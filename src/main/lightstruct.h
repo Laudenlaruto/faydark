@@ -23,8 +23,9 @@ struct Light {
     float y;                    // 0x34
     float z;                    // 0x38
     ~Light();
-    Light() {}
     Light(const Light &o);
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 
 #endif

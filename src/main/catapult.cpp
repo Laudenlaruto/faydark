@@ -263,8 +263,6 @@ extern char D_004860F8[];       // "cutHold"
 // Sets up the animation, the launch speed, and a ring of blockers around the catapult unless hidden.
 Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, catapultResourceMap, tags)
 {
-    ListHead *list = &targets;
-    list->first = 0;
     c28 = 0x48;
     this->heading = heading;
     radius = 0;
@@ -310,7 +308,7 @@ Catapult::Catapult(Point3 pos, short heading, char **tags) : GameObject(pos, cat
                             b->radius = 30.0f + 8.0f;
                         else
                             b->radius = 30.0f;
-                        listOnewayLink(list,(ListHead *)b, b);
+                        listOnewayLink(&targets,(ListHead *)b, b);
                     }
                 }
             }

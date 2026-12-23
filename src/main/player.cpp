@@ -1279,14 +1279,12 @@ playerProjectile::playerProjectile(_modelHeader *model, _texture *tex, Point3 at
                                    item::description *desc)
     : MissileWeapon(0, model, tex, at, dir, h, owner, shot, hit, a, b, c, d, e, 4, desc)
 {
-    ListHead *links = &f1C4;
-    links->first = 0;
     f1C8 = 2000;
     f1CA = f;
     if (!f)
         f1C8 = -2000;
     if (owner)
-        listOnewayLink(links, &owner->list00, owner);
+        listOnewayLink(&f1C4, &owner->list00, owner);
 }
 
 // Draws a thrown weapon of a player: spun by f1C8 around the x axis; the weapon's effects run first unless f1CA is set.

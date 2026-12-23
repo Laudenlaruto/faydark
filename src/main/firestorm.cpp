@@ -95,8 +95,6 @@ extern char D_00478098[];
 // a light riding on the storm, the owner linked, a flash when the owner is on the ground (flag 0x20 set and 0x40 clear).
 FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill) : GameObject(at, 0, 0)
 {
-    light.mode = 0;
-    light.castsFloorLight = 0;
     light.worldDirW = 0.5009969473f;
     light.worldCol[0] = 0xFF;
     light.worldCol[1] = 0x80;

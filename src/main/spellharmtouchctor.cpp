@@ -20,12 +20,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -43,7 +42,7 @@ public:
     virtual ~SpellHarmTouch();
 };
 
-SpellHarmTouch::SpellHarmTouch(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellHarmTouch::SpellHarmTouch(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     timer = 0.660998f;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486228, D_00477FF8), (GameObject *)c, 1.0f);

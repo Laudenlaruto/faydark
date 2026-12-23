@@ -84,7 +84,6 @@ void objectAddToSlowRunList(GameObject *o);
 // The knight starts without a horse, with a weapon and a shield, and rides in animation 10.
 UndeadKnight::UndeadKnight(Point3 at, short h, char **tags) : Creature(at, h, udkResourceMap, 10.0f, tags), f3C4(0)
 {
-    horse.first = 0;
     c28 = 0x14;
     fAC = 1;
     turnSpeed = 1.2f;

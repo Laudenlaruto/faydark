@@ -43,10 +43,9 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
         caster = c;
         skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
@@ -61,7 +60,7 @@ inline Spell::~Spell() {}
 class SpellHammerOfWrath : public Spell {
 public:
     ListHead victims;           // 0x18
-    SpellHammerOfWrath(int r, Creature *c, Skill *s, GameObject *target) : Spell(r, s, c)
+    SpellHammerOfWrath(int r, Creature *c, Skill *s, GameObject *target) : Spell(r, c, s)
     {
         ListHead *v = &victims;
         v->first = 0;

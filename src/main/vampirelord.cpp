@@ -84,22 +84,20 @@ extern GameObject::resourceMap vampireResourceMap[];
 void animRandomizeTime(AnimationState *a);
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
 // A plain vampire: a small (radius 18) creature with a random one of eight chunk sets.
-// NONMATCHING: 130/138 aligned, same size; only the scheduling of the frameNm load and the 1.0f/0.3f constants differs.
 Vampire::Vampire(Point3 at, short h, char **tags) : Creature(at, h, vampireResourceMap, 10.0f, tags)
 {
     turnSpeed = 0.7f;
     radius = 18.0f;
-    f58[4] = 0.3f;
+    createdFrame = frameNm;
     f58[0] = -0.2f;
     f58[3] = 1.0f;
+    f58[4] = 0.3f;
     f58[2] = 1.0f;
-    flags64 |= 0x400000000LL;
-    createdFrame = frameNm;
     moveSpeed = 0;
     active = 0;
     fAC = 0x10;
+    flags64 |= 0x400000000LL;
     state = 0;
     setParameters(0.8f, 1.0f, 0.8f, 1.0f, 1.0f, 1);
     animInitState(&animation);
@@ -115,6 +113,7 @@ Vampire::Vampire(Point3 at, short h, char **tags) : Creature(at, h, vampireResou
     finishConstruction();
 }
 
+#ifdef NONMATCHING
 extern int bossMeterMax;
 extern char *batParams[];
 void soundResetStream(int stream);

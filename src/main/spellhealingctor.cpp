@@ -61,12 +61,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -88,7 +87,7 @@ public:
 };
 
 // An orange shaft of light on the caster and a particle system; the heal per frame is a fraction of the target's hp.
-SpellHealing::SpellHealing(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellHealing::SpellHealing(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486418, D_00478F28), (GameObject *)caster, 1.0f);
     target = (Player *)c;

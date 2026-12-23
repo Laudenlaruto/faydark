@@ -17,12 +17,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -49,16 +48,12 @@ public:
 #ifdef NONMATCHING
 // match.py: 54/66 identical and aligned. Left: retail keeps `sec` in s1 and the caster in s2 (we swap them), which also
 // moves the `sw caster,12` / `sw zero,8` pair of the inlined Spell constructor.
-SpellHateEffect::SpellHateEffect(int sec, int pow, Creature *c, GameObject *t, Skill *skill) : Spell(pow, 0, c)
+SpellHateEffect::SpellHateEffect(int sec, int pow, Creature *c, GameObject *t, Skill *skill) : Spell(pow, c, 0)
 {
-    ListHead *tl = &target;
-    ListHead *sl = &source;
-    tl->first = 0;
-    sl->first = 0;
     if (t)
-        listOnewayLink(tl, (ListHead *)t, t);
+        listOnewayLink(&target, (ListHead *)t, t);
     if (c)
-        listOnewayLink(sl, (ListHead *)c, c);
+        listOnewayLink(&source, (ListHead *)c, c);
     endFrame = frameNm + sec * 60;
     seconds = sec;
     power = pow;

@@ -23,7 +23,8 @@ struct Light {
     float worldDirW;            // 0x2C
     Point3 pos;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightDeactivate(Light *l);
 
@@ -63,12 +64,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -100,7 +100,7 @@ public:
 
 #ifdef NONMATCHING
 // NONMATCHING: 93/221 aligned, size 0x37c vs 0x358 (retail keeps this+8 and this+0x10 in stack slots across the loop)
-SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     Light *l = &light;
     float one = 1.0f;

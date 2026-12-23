@@ -703,8 +703,6 @@ AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1
     Light *l = &light;
     pdefInit((char *)this + 0xAC);
     lit = 0;
-    l->mode = 0;
-    l->castsFloorLight = 0;
     f140 = 1;
     flags |= 0x400F;
     particleInit(res);
@@ -720,8 +718,6 @@ AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res),
     Light *l = &light;
     pdefInit((char *)this + 0xAC);
     lit = 0;
-    l->mode = 0;
-    l->castsFloorLight = 0;
     f140 = 1;
     flags |= 0x400F;
     particleInit(res);

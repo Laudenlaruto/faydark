@@ -40,7 +40,6 @@ public:
         rank = r;
         caster = c;
         skill = s;
-        list04.first = 0;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }

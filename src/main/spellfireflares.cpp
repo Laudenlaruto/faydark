@@ -35,7 +35,8 @@ struct Light {
     float worldDirW;            // 0x2C
     float x, y, z;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightDeactivate(Light *l);
 
@@ -116,12 +117,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -153,11 +153,10 @@ public:
 
 #ifdef NONMATCHING
 // NONMATCHING: 133/256 aligned, size 0x3f0 vs 0x408 (saved-register numbering, the loop's Point3 copies and FireFlare's by-value at)
-SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spell(r, s, c)
+SpellFireFlares::SpellFireFlares(int r, Creature *c, Point3 at, Skill *s) : Spell(r, c, s),
+      light(at, 255, 128, 0, -16, 0.0f, 0.538999f)
 {
     Light *l = &light;
-    flares.first = 0;
-    lightSet(l, at, 255, 128, 0, -16, 0.0f, 0.538999f);
     f1C = c;
     int v = r * 2 + 0x41;
     int q = v / 12;

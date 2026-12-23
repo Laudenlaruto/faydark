@@ -49,8 +49,6 @@ DarknessProjectile::DarknessProjectile(Point3 at, Point3 dir, Skill *skill, int 
     l->castsFloorLight = 0;
     l->mode = 0;
     lightAdd(l);
-    fA4.first = 0;
-    fA8.first = 0;
     flags |= 0x4001;
     f4C.x = dir.x * 0.01666666567325592f;
     f4C.y = dir.y * 0.01666666567325592f;

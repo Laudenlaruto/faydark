@@ -36,9 +36,7 @@ public:
 // A bolt that flies along its heading at 450 units a second leaving a trail; it picks out the creatures in front of it.
 HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk) : Projectile(at, caster, 0)
 {
-    f54.first = 0;
     heading = h;
-    f58.first = 0;
     if (caster)
         listOnewayLink(&f54, (ListHead *)caster, caster);
     hitFrom = frameNm + 0xF;

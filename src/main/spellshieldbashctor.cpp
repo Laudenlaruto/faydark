@@ -42,12 +42,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -71,7 +70,7 @@ void objectGetSortedCreatureList(Point3 at, short heading, float range, float co
 #ifdef NONMATCHING
 // NONMATCHING: 71/102 aligned, size 0x198 vs 0x180 (one listDestroy too many, loop layout differs). Starts the bash animation and picks the first creature within reach that is not
 // flagged 0x01000000 as the target.
-SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     ListHead found;
     c->f578 = 6;
@@ -83,7 +82,6 @@ SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, s, c)
     f1C = 0;
     f20 = 0;
     target = 0;
-    found.first = 0;
     objectGetSortedCreatureList(c->pos, c->heading, 100.0f, 90.0f, &found, 0);
     ListNode *n = found.first;
     if (n) {

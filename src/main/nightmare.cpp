@@ -11,7 +11,6 @@ Nightmare::Nightmare(Point3 pos, short heading, char **tags) : Creature(pos, hea
     speedScale = 1.2f;
     createdFrame = frameNm;
     flags64 |= 0x200040000LL;
-    f3C0.first = 0;
     moveSpeed = 0.0f;
     turnSpeed = 0.0f;
     damageTaken = 0.0f;

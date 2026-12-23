@@ -21,13 +21,11 @@ extern char D_004620E0[];       // ... of kind 6
 
 inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObject(at, res, 0)
 {
-    ListHead *list = &f4C;
-    list->first = 0;
     flags |= 0x4081;
     f50 = 0;
     radius = 12.0f;
     if (owner)
-        listOnewayLink(list, &owner->list00, owner);
+        listOnewayLink(&f4C, &owner->list00, owner);
 }
 
 #include "lightset.h"
@@ -39,15 +37,9 @@ inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : 
 MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h,
                              Creature *owner, _vagHeader *shot, _vagHeader *hit, int a, int b, int c, int d, int e,
                              int f, item::description *desc)
-    : Projectile(at, owner, 0)
+    : Projectile(at, owner, 0),
+      light(at, 0xFF, 0x9B, 0, -0x20, 168.0f, 0)
 {
-    Hit *hp = hitSet.hits;
-    for (int i = 4; i != -1; i--) {
-        hp->list.first = 0;
-        hp++;
-    }
-    f124.first = 0;
-    lightSet(&light, at, 0xFF, 0x9B, 0, -0x20, 168.0f, 0);
     c28 = 0x48;
     fFE = 0;
     fFC = 0;

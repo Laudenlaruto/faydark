@@ -1381,13 +1381,11 @@ void objectUpdateInGrid(GameObject *o);
 FireTrail::FireTrail(Point3 pos, Point3 dir, int kind, GameObject *owner, float seconds) : GameObject(pos, 0, 0)
 {
     flags |= 0x421A;
-    ListHead *list = &f60;
-    list->first = 0;
     if (owner)
-        listOnewayLink(list, (ListHead *)owner, owner);
+        listOnewayLink(&f60, (ListHead *)owner, owner);
     radius = 12.0f;
     height = 12.0f;
-    if (list->first && (((GameObject *)list->first->object)->flags & 0x40)) {
+    if (f60.first && (((GameObject *)f60.first->object)->flags & 0x40)) {
         flags |= 0x800;
         objectUpdateInGrid(this);
         radius = 28.0f;
@@ -1405,22 +1403,17 @@ UnholyAura::UnholyAura(Point3 pos, GameObject *owner, float seconds, _vagHeader 
         char pad00[0x3B0];
         int f3B0;
     };
-    ListHead *list = &f98;
-    Light *l = &light;
-    l->mode = 0;
-    l->castsFloorLight = 0;
-    list->first = 0;
     flags |= 0x4001;
     if (owner)
-        listOnewayLink(list, (ListHead *)owner, owner);
+        listOnewayLink(&f98, (ListHead *)owner, owner);
     objectAddToRunList(this);
     f4C = frameNm;
     f54 = -1;
     f58 = 0;
     seconds *= 60.0f;
     f50 = (int)(frameNm + seconds);
-    if (list->first)
-        ((Target *)list->first->object)->f3B0 = 1;
+    if (f98.first)
+        ((Target *)f98.first->object)->f3B0 = 1;
 }
 
 extern GameObject::resourceMap crystalResourceMap[];
@@ -1431,9 +1424,9 @@ extern char D_004853B8[];       // "crystal"
 // NONMATCHING (38/105 aligned): retail divides 1.0 by 0.0 at run time (we fold it to a constant load), copies the position
 // through a second Point3 temporary, and orders the light stores differently.
 // A crystal that saves the game when poked: a white-blue light that stays off until it is activated.
-Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystalResourceMap, tags)
+Savepoint::Savepoint(Point3 pos, short h, char **tags) : GameObject(pos, crystalResourceMap, tags),
+      light(pos, 140, 140, 300, -16, 0.0f, 0.0f)
 {
-    lightSet(&light, pos, 140, 140, 300, -16, 0.0f, 0.0f);
     c28 = 0x24;
     flags |= 0x100008;
     f84 = 0;
@@ -1610,9 +1603,9 @@ extern char D_004708D0[];   // "spel_ew_shockfire.anm"
 
 // A burst of sparks with an orange light, thrown by a spell.
 Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int a, int b, int c, int d)
-    : Projectile(pos, owner, 0)
+    : Projectile(pos, owner, 0),
+      light(pos, 318, 193, 0, -32, 120.0f, 0.0f)
 {
-    lightSet(&light, pos, 318, 193, 0, -32, 120.0f, 0.0f);
     f58 = dir;
     f54 = frameNm + 600;
     fB0 = c;
@@ -1672,9 +1665,6 @@ LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
 
 OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(pos, 0, 0)
 {
-    Light *l = &light;
-    l->mode = 0;
-    l->castsFloorLight = 0;
     radius = 0.0f;
     heading = eRand();
     flags |= 0x4000;

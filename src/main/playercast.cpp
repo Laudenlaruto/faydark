@@ -23,7 +23,7 @@ void listDestroy(ListHead *head);
 struct ListHead {
     __listNode *first;
 
-    ListHead() {}
+    ListHead() { first = 0; }
     ListHead(const ListHead &other);
     ~ListHead() { listDestroy(this); }
 };

@@ -3,9 +3,7 @@
 
 void objectAddToSlowRunList(GameObject *o);
 
-// `spawned` is a ListHead (msg_run calls listDestroy(&spawned)/listOnewayLink); a SpawnList whose constructor zeroes
-// `first` gives retail's s1 = this + 0x3D8 and the early store. flags64 is updated after createdFrame so its
-// temporary is allocated after the vtable address.
+// flags64 is updated after createdFrame so its temporary is allocated after the vtable address.
 Generator::Generator(Point3 pos, short h, char **tags) : Creature(pos, h, 0, 8.0f, tags)
 {
     c28 = 0x14;

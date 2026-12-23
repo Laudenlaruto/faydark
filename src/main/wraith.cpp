@@ -13,13 +13,11 @@ void objectAddToSlowRunList(GameObject *o);
 Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
     float ev = 0.3f;
-    list3C8.first = 0;
     c28 = 0x14;
     moveSpeed = 140.0f;
     turnSpeed = 1.2f;
     radius = 18.0f;
     fade = 100;
-    list3C8.first = 0;
     createdFrame = frameNm;
     damageTaken = 0;
     f58[3] = 1.0f;

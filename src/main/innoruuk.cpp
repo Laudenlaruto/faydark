@@ -90,10 +90,9 @@ void HateSoul::msg_run()
 // match.py: aligned 108/127 (size 0x1f4 vs 0x1fc). Same as LostSoul: retail keeps 0.0f in $f20 across the base constructor
 // call for the worldDirW and radius stores; ours stores `zero` directly, so the whole store schedule differs.
 // A hate soul: an orange glow that drifts along; half of them keep the light off at first (fA0 = 1 with fA4 = 0).
-HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0)
+HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0),
+      light(pos, 200, 30, 0, -32, 120.0f, 0.0f)
 {
-    Light *l = &light;
-    lightSet(l, pos, 200, 30, 0, -32, 120.0f, 0.0f);
     radius = 0.0f;
     heading = h;
     this->dir = dir;
@@ -110,16 +109,13 @@ HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectil
 #endif
 
 // A beam of hate light from `from`: a purple-red glow that follows it for three seconds, linked to the creature it is aimed at.
-HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill) : GameObject(from, 0, 0)
+HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill) : GameObject(from, 0, 0),
+      light(from, 115, 10, 0, -32, 156.0f, 0.0f)
 {
-    ListHead *list = &segments;
-    Light *l = &light;
-    list->first = 0;
-    lightSet(&light, from, 115, 10, 0, -32, 156.0f, 0.0f);
     f_A8 = a;
     flags |= 0x421B;
     if (target)
-        listOnewayLink(list, (ListHead *)target, target);
+        listOnewayLink(&segments, (ListHead *)target, target);
     this->skill = skill;
     endFrame = frameNm + 180;
     objectAddToRunList(this);
@@ -190,13 +186,9 @@ extern char D_00485278[];   // "fx.lmp"
 extern char D_0046EF48[];   // "spel_ew_shock.anm"
 // A shock of hate: a purple-red glow that is linked to the object it came from, with four jumps to make.
 HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *skill, int a, AnimationHeader *anim)
-    : GameObject(pos, 0, 0)
+    : GameObject(pos, 0, 0),
+      light(pos, 115, 15, 0, -32, 156.0f, 0.0f)
 {
-    Light *l = &light;
-    candidates.first = 0;
-    chain.first = 0;
-    lightSet(&light, pos, 115, 15, 0, -32, 156.0f, 0.0f);
-    hits.first = 0;
     this->anim = anim;
     flags |= 1;
     heading = h;
@@ -356,12 +348,12 @@ extern "C" int strcmp(const char *, const char *);
 
 // match.py: aligned 263/332 (size 0x52c vs 0x544). Left: retail schedules the Light stores and the constant loads
 // differently (the 1/0 division is hoisted ahead of the pos copy). Fields without a name in the headers go through offsets.
-Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruukResourceMap, 10.0f, tags)
+Innoruuk::Innoruuk(Point3 pos, short h, char **tags) : Creature(pos, h, innoruukResourceMap, 10.0f, tags),
+      light(pos, 115, 15, 0, -32, 0.0f, 0.7f)
 {
     char *b = (char *)this;
     *(int *)(b + 0x3DC) = 0;
     Light *l = (Light *)(b + 0x3F8);
-    lightSet(l, pos, 115, 15, 0, -32, 0.0f, 0.7f);
     char *c = b + 0x478;
     short *sp = (short *)(b + 0x4B4);
     int n = 3;

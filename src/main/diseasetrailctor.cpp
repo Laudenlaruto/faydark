@@ -35,10 +35,8 @@ public:
 DiseaseTrail::DiseaseTrail(int r, Point3 p, Point3 dir, GameObject *owner, Skill *s) : GameObject(p, 0, 0)
 {
     flags |= 0x4421F;
-    ListHead *list = &f5C;
-    list->first = 0;
     if (owner)
-        listOnewayLink(list, (ListHead *)owner, owner);
+        listOnewayLink(&f5C, (ListHead *)owner, owner);
     skill = s;
     rank = r;
     pos = p;

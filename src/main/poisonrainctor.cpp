@@ -12,7 +12,6 @@ PoisonRain::PoisonRain(int r, GameObject *owner, Point3 at, Skill *sk, Animation
     flags |= 0x421B;
     rank = r;
     skill = (PoisonRainSkill *)sk;
-    f64.first = 0;
     listOnewayLink(&f64, (ListHead *)owner, owner);
     radius = (float)(skill->getValue(1, rank, &f64) * 12);
     if ((owner->flags & 0x60) != 0x20)

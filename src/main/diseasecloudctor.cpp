@@ -18,10 +18,8 @@ public:
 // A cloud of disease at a point: it lives 240 frames and is linked to the object that released it.
 DiseaseCloud::DiseaseCloud(Point3 at, int a, GameObject *owner) : GameObject(at, 0, 0)
 {
-    ListHead *list = &f4C;
-    list->first = 0;
     if (owner)
-        listOnewayLink(list, (ListHead *)owner, owner);
+        listOnewayLink(&f4C, (ListHead *)owner, owner);
     endFrame = frameNm + 0xF0;
     amount = a;
     f58 = 0x30;

@@ -24,7 +24,8 @@ struct Light {
     float worldDirW;            // 0x2C
     float x, y, z;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightAdd(Light *l);
 
@@ -61,9 +62,8 @@ public:
     Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        skill = s;
         caster = c;
-        list04.first = 0;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -85,9 +85,9 @@ public:
 
 #include "lightset.h"
 
-SpellCriticalHit::SpellCriticalHit(int r, Creature *c, Skill *s) : Spell(r, c, s)
+SpellCriticalHit::SpellCriticalHit(int r, Creature *c, Skill *s) : Spell(r, c, s),
+      light(c->pos, 255, 0, 0, 0, 120.0f, 0)
 {
-    lightSet(&light, c->pos, 255, 0, 0, 0, 120.0f, 0);
     chance = skill->getRankValue(2, rank);
     particles = P_CreateParticleSystem();
 }

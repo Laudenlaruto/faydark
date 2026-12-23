@@ -612,17 +612,24 @@ section, one bullet each, subject in bold first.
 - **Inline destructor emitted out of line:** `#pragma interface` in the header, `#pragma implementation "x.h"` in the
   unit that owns it, and `~T() {}` in the class.
 ## Lights: call lightSet (2026-12-23)
+## Constructors: members build themselves, in declaration order (2026-12-23)
 
-- Retail fills in a light in 49 places with one inline helper: position, radius and worldRadius, falloff (always
-  1 / radius^2) in intensity and worldDirZ, the sort key in worldDirW, the colour, the same colour in worldCol. It is
-  `lightSet(Light *l, Point3 at, r, g, b, a, radius, sortKey)` in src/main/lightset.h (a header of its own: inside struct
-  Light its names shifted functions in player.cpp). Never write the stores by hand: the order retail shows depends on which
-  values are zero or equal, so every hand-made order is a coincidence.
-- Pass the position directly (`lightSet(&light, pos, ...)`): the by-value parameter is the extra Point3 copy retail has.
-- The radius and colours can be read from retail's constants. A radius that disagrees with the falloff is a mistake.
+- Retail's constructors start with the members' own constructors, inlined, in the order the members are declared (after the
+  base's, before the body). Hand-written copies of that code in the body, in whatever order a permuter liked, were behind
+  "the scheduling of the prologue", "stack slots" and "store order" notes in dozens of drafts. Known member constructors:
+  - `ListHead() { first = 0; }` (list.h). Never write `x.first = 0;` at the top of a constructor.
+  - `Light() { mode = 0; castsFloorLight = 0; }` and `Light(at, r, g, b, a, radius, sortKey)` (lightset.h, 49 uses): write
+    `: GameObject(pos, 0, 0), light(pos, 200, 150, 50, 0, 240.0f, 1.0f)`. The falloff is 1 / radius^2, computed after both
+    radii are stored (it matters when the radius is 0). The radius and colours can be read from retail's constants; a
+    radius that disagrees with the falloff is a mistake. `lightSet(l, ...)` is the same for a light that exists already.
+  - Point3 members: `steer(0.0f, 0.0f, 0.0f), home(p)` (Creature).
+- `Spell(int rank, Creature *caster, Skill *skill)`: list04 clears itself, then rank, caster, skill, rand, in that order, in
+  every spell. The nine versions we had were each tuned to one file.
+- A store that retail makes twice is real (SpellDiseaseTrail sets caster, rank and skill again; Generator clears its list
+  again): the member's or base's constructor, then the body.
+- Constructors still far off that hold a light: FireFly, FireStorm, IceBall, JumpGate, HolyBolt, SpellBlessed,
+  DarknessProjectile, UndeadKnightClone, LostSoul, AddParticle (default-built light, filled in later without the
+  castsFloorLight store).
 - A light recoloured afterwards is a chain, `light.colR = light.worldCol[0] = 0;` (MissileWeapon).
-- Still by hand, because the helper made them worse or something else is wrong there: LostSoul, UndeadKnightClone,
-  SpellUndeadShield (matched), AddParticle (its light starts without the castsFloorLight store), FireFly, FireStorm,
-  IceBall, JumpGate, HolyBolt, SpellBlessed, DarknessProjectile.
 - `tools/stmt_moves.py <file> <function>` tries independent statements in other places, for a draft whose only difference is
-  the order of a few stores. It is slow (seconds per try): give it `-t 600` in the background.
+  the order of a few stores (it finished LightEffect and Vampire). It is slow: give it `-t 600` in the background.

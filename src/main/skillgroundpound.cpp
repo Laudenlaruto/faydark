@@ -100,10 +100,9 @@ extern const char D_00477988[];  // "hit_chnmail_bludg_hvy.anm"
 // NONMATCHING (123/209 aligned): retail keeps the Light setup in s4/s7 with 108.0 in $f21 and 0.0 in $f20, adds a 0x10 stack
 // temporary and branches (bgezl) instead of our slti/movn for the steepness flag.
 // The shockwave of a ground pound: a lit ring that sits on the floor in front of the caster.
-GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster) : GameObject(at, 0, 0)
+GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster) : GameObject(at, 0, 0),
+      light(at, 0xC1, 0x75, 0x39, -0x20, 108.0f, 0.0f)
 {
-    lightSet(&light, at, 0xC1, 0x75, 0x39, -0x20, 108.0f, 0.0f);
-    f98.first = 0;
     radius = 0.0f;
     heading = h;
     f58 = skill;

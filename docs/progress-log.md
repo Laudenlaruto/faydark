@@ -19,6 +19,13 @@ Newest first. One entry per working session / scheduled run.
   they need entries in the symbol config). srs/VISceneOutdoorsFilter containers crash cc1plus (internal error).
 - **Tooling:** `configure.py --split` fails when the last function of .text (`__vn__FUiPv`) is listed (0-func padding
   segment after it); it is not listed.
+## 2026-12-23 (interactive): members build themselves
+- Matched: SpellWizardBeam (268 instructions), LightEffect, Vampire, SpellConeOfFire and SpawnMummy constructors.
+- ListHead and Light have their real constructors, called from initialiser lists in declaration order, and every file has the
+  same Spell constructor (docs/matching-notes.md, "Constructors: members build themselves"). About 80 files, shorter by a
+  hundred lines; no matched function was lost. Closer: SpellConvertUndead 118/129 (90), SpellConvertEnemy 111/123 (85),
+  SpellDiseaseEffect 142/156 (116), GroundPoundEffect 167/209 (152), SpellPlanarSteelEffect 109/120 (100).
+
 ## 2026-12-23 (interactive): one helper behind every light
 - Matched: Savepoint, HateBeam, SpellCriticalHit, SpellRangerCriticalHit and MissileWeapon constructors.
 - lightSet (src/main/lightset.h) replaces 32 hand-ordered light setups (docs/matching-notes.md, "Lights: call lightSet").

@@ -22,7 +22,8 @@ struct Light {
     float worldDirW;            // 0x2C
     float x, y, z;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightAdd(Light *l);
 
@@ -47,9 +48,8 @@ public:
     Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        skill = s;
         caster = c;
-        list04.first = 0;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -80,14 +80,10 @@ public:
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: 86/88 aligned, size equal; only the order of the light's float stores differs (retail 0x2C, 0x24, 0x20,
-// 0x28, 0x1C). Permuter best score 30 in 240 s.
 // An orange light on the caster while the cone burns, and the cast sound (kept past a level change).
-SpellConeOfFire::SpellConeOfFire(int r, Creature *c, Skill *s) : Spell(r, c, s)
+SpellConeOfFire::SpellConeOfFire(int r, Creature *c, Skill *s) : Spell(r, c, s),
+      light(c->pos, 0xFF, 0x7D, 0, 0x42, 0.0f, 0.601f)
 {
-    lightSet(&light, c->pos, 0xFF, 0x7D, 0, 0x42, 0.0f, 0.601f);
     sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_004864A0, D_00479468), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
-#endif

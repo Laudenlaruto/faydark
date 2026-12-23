@@ -18,12 +18,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -40,10 +39,8 @@ public:
     virtual void run(Point3 p, short heading);
 };
 
-SpellHammerOfWrath::SpellHammerOfWrath(int r, Creature *c, Skill *s, GameObject *target) : Spell(r, s, c)
+SpellHammerOfWrath::SpellHammerOfWrath(int r, Creature *c, Skill *s, GameObject *target) : Spell(r, c, s)
 {
-    ListHead *v = &victims;
-    v->first = 0;
     if (target)
-        listOnewayLink(v, (ListHead *)target, target);
+        listOnewayLink(&victims, (ListHead *)target, target);
 }

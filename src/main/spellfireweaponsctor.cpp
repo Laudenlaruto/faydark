@@ -39,7 +39,8 @@ struct Light {
     float x, y, z;                 // 0x30
     int frame;                  // 0x3C
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightAdd(Light *l);
 
@@ -80,7 +81,6 @@ public:
         rank = r;
         caster = c;
         skill = s;
-        list04.first = 0;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -130,10 +130,10 @@ public:
 #ifdef NONMATCHING
 // NONMATCHING: first draft. The spell lasts a number of seconds; its rank's fire bonus goes onto the weapons the caster
 // holds, and an orange light follows the caster.
-SpellFireWeapons::SpellFireWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s)
+SpellFireWeapons::SpellFireWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s),
+      light(c->pos, 255, 128, 0, 0, 0.0f, 0.649999f)
 {
     Light *l = &light;
-    lightSet(l, c->pos, 255, 128, 0, 0, 0.0f, 0.649999f);
     rank = r;
     caster = c;
     skill = s;

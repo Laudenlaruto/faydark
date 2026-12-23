@@ -194,13 +194,11 @@ CosmeticProp::CosmeticProp(Point3 at, short h, int addFlags, int ht, int r, char
 // A shot fired by `owner` (it is linked into the owner's list when there is one); 12 units wide.
 Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObject(at, res, 0)
 {
-    ListHead *list = &f4C;
-    list->first = 0;
     flags |= 0x4081;
     f50 = 0;
     radius = 12.0f;
     if (owner)
-        listOnewayLink(list, &owner->list00, owner);
+        listOnewayLink(&f4C, &owner->list00, owner);
 }
 
 PushPhysicsProp::PushPhysicsProp(Point3 at) : GameObject(at, 0, 0)

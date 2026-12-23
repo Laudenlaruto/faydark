@@ -25,12 +25,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -68,7 +67,7 @@ public:
 #ifdef NONMATCHING
 // NONMATCHING draft (not yet compared): like SpellDiseaseShield's constructor, with the target linked into the victims
 // list and no skill on the Spell base.
-SpellDiseaseEffect::SpellDiseaseEffect(int seconds, int r, Creature *c, GameObject *target, Skill *skill) : Spell(r, 0, c)
+SpellDiseaseEffect::SpellDiseaseEffect(int seconds, int r, Creature *c, GameObject *target, Skill *skill) : Spell(r, c, 0)
 {
     if (target)
         listOnewayLink(&victims, (ListHead *)target, target);

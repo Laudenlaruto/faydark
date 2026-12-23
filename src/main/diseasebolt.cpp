@@ -88,30 +88,24 @@ void DiseaseBolt::msg_draw()
 // A skull that flies at 350 along its heading for 300 frames, homing in on the first enemy of its caster within range.
 DiseaseBolt::DiseaseBolt(short h, int rank, Point3 at, GameObject *owner, Skill *skill) : Projectile(at, owner, 0)
 {
-    ListHead *caster = &f54;
-    ListHead *target = &f58;
-    caster->first = 0;
-    target->first = 0;
     heading = h;
     f64.z = 0;
     f64.x = icos(h) * 350.0f;
     f64.y = isin(heading) * 350.0f;
     f60 = rank;
     if (owner)
-        listOnewayLink(caster, &owner->list00, owner);
+        listOnewayLink(&f54, &owner->list00, owner);
     f5C = (BoltSkill *)skill;
     f70 = frameNm + 300;
     f74 = frameNm + 10;
     f78 = 0;
     if (owner) {
         ListHead list;
-        ListHead *found = &list;
-        found->first = 0;
-        objectGetSortedCreatureList(pos, heading, 279.999878f, 60.0f, found, 0);
+        objectGetSortedCreatureList(pos, heading, 279.999878f, 60.0f, &list, 0);
         for (ListNode *n = list.first; n; n = n->next) {
             Creature *c = (Creature *)n->object;
             if (((Creature *)owner)->isEnemy(c)) {
-                listOnewayLink(target, &c->list00, c);
+                listOnewayLink(&f58, &c->list00, c);
                 break;
             }
         }

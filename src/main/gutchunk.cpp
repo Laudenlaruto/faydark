@@ -661,7 +661,6 @@ FireEffect::FireEffect(Point3 pos, float seconds) : GameObject(pos, 0, 0)
 {
     flags |= 0x420C;
     f50 = 0;
-    f4C.first = 0;
     if (seconds > 0)
         f50 = (int)(seconds * 60.0f);
     f56 = eRand() % 60;
@@ -672,10 +671,8 @@ FireEffect::FireEffect(Point3 pos, float seconds) : GameObject(pos, 0, 0)
 // A flame that goes out 120 frames from now; when `owner` is given it is linked to it.
 LooseFire::LooseFire(Point3 pos, GameObject *owner) : GameObject(pos, 0, 0)
 {
-    ListHead *links = &f4C;
-    links->first = 0;
     if (owner)
-        listOnewayLink(links, (ListHead *)owner, owner);
+        listOnewayLink(&f4C, (ListHead *)owner, owner);
     f50 = frameNm + 120;
     addEffect(5, this->pos);
     objectAddToRunList(this);
@@ -747,15 +744,13 @@ DummyDamager::DummyDamager(Point3 pos, Point3 vel, int a, int size, int dmgFlags
 // A cloud of poison gas: it works `delay` frames from now, `a` is its strength (at least 10), linked to its owner if it has one.
 poisonGasSpell::poisonGasSpell(Point3 pos, int delay, int a, int b, GameObject *owner, int c) : GameObject(pos, 0, 0)
 {
-    ListHead *links = &f4C;
-    links->first = 0;
     f50 = pos;
     f5C = frameNm + delay;
     f60 = a;
     f68 = b;
     f6C = c;
     if (owner)
-        listOnewayLink(links, (ListHead *)owner, owner);
+        listOnewayLink(&f4C, (ListHead *)owner, owner);
     if (f60 < 10)
         f60 = 10;
     flags |= 3;
@@ -885,7 +880,6 @@ FrostStormSpell::FrostStormSpell(Point3 pos, int delay, float scale, int count, 
         r = 300.0f;
     if (r < 79.0f)
         r = 79.0f;
-    f6C.first = 0;
     lightSet(&light, pos, 0, 128, 255, 150, r, 0.7f);
     f54 = scale;
     flags |= 1;
@@ -939,7 +933,6 @@ RainOfFireSpell::RainOfFireSpell(Point3 pos, int delay, float scale, int count, 
     if (r < 79.0f)
         r = 79.0f;
     float falloff = 1.0f / (r * r);
-    f6C.first = 0;
     lightSet(&light, pos, -0x60, -0x60, -0x60, 0, r, 0.0f);
     f54 = scale;
     flags |= 3;
@@ -1600,26 +1593,16 @@ void fxWaterSplash(Point3 at, float unused)
 void lightAdd(Light *l);
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 
-#ifdef NONMATCHING
-// Draft, 135/158 identical (148 aligned), same size: only the order of the light's stores (retail: worldDirZ, worldDirW,
-// worldCol, radius, worldRadius, intensity, col, mode) and of the five multiplications of the steps (retail: fB0 first, the alpha
-// step last) differs. `l` and `owners` are pointers because retail takes &light and &f88 early. src/perm hints the farm.
 // A light of colour (r, g, b, a) and radius `radius` that moves to colour (r2, g2, b2, a2) and radius `radius2` over `seconds`
 // (at least one frame), optionally following `owner`.
 LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r2, float g2, float b2, float a2, float radius,
                          float radius2, float sortKey, float seconds, GameObject *owner, int flag)
-    : GameObject(pos, 0, 0)
+    : GameObject(pos, 0, 0),
+      light(pos, (int)r, (int)g, (int)b, (int)a, radius, sortKey)
 {
-    short cr = (int)r;
-    short cg = (int)g;
-    short cb = (int)b;
-    short ca = (int)a;
-    lightSet(&light, pos, cr, cg, cb, ca, radius, sortKey);
-    ListHead *owners = &f88;
-    owners->first = 0;
     flags |= 3;
     if (owner)
-        listOnewayLink(owners, (ListHead *)owner, owner);
+        listOnewayLink(&f88, (ListHead *)owner, owner);
     f8C = r;
     f90 = g;
     f94 = b;
@@ -1631,15 +1614,14 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
         frames = wanted;
     fB4 = frameNm + frames;
     float inv = 1.0f / frames;
-    fB0 = (radius2 - radius) * inv;
     f9C = (r2 - r) * inv;
     fA0 = (g2 - g) * inv;
     fA4 = (b2 - b) * inv;
     fA8 = (a2 - a) * inv;
+    fB0 = (radius2 - radius) * inv;
     objectAddToRunList(this);
     fB8 = flag;
 }
-#endif
 
 // Puts attribute `type` with `amount` into the first free slot of the description (or the one that already has that type).
 static inline void setAttribute(item::description *d, int type, int amount, int amount1)

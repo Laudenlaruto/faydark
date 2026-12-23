@@ -65,13 +65,9 @@ void objectAddToRunList(GameObject *o);
 // NONMATCHING: 98/166 aligned, size 0x28c vs 0x2a0: retail keeps a float zero in $f22 for the two zero stores (mine uses
 // $zero) and gives the skill and rank the lower saved registers, `this` the one after them.
 // Lights up in blue-green, hums, and works out how many targets the skill lets it chain through.
-ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank) : GameObject(at, 0, 0)
+ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, Skill *skill, int rank) : GameObject(at, 0, 0),
+      light(at, 0, 0xE1, 0x140, -0x20, 156.0f, 0.0f)
 {
-    ListHead *chain = &list194;
-    list50.first = 0;
-    list54.first = 0;
-    lightSet(&light, at, 0, 0xE1, 0x140, -0x20, 156.0f, 0.0f);
-    chain->first = 0;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), caster, 1.0f);
     flags |= 1;
     this->heading = heading;
@@ -80,7 +76,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     this->rank = rank;
     radius = 12.0f;
     if (caster)
-        listOnewayLink(chain,(ListHead *)caster, caster);
+        listOnewayLink(&list194,(ListHead *)caster, caster);
     depth0 = 0;
     range = 341.0f;
     float c = icos(this->heading);
@@ -92,7 +88,7 @@ ShockProjectile::ShockProjectile(Point3 at, short heading, GameObject *caster, S
     d->x = c * inv;
     d->x *= range * 0.01666666567f;
     d->y *= range * 0.01666666567f;
-    maxDepth = ((ShockSkill *)skill)->chainCount(1, rank, chain) + 1;
+    maxDepth = ((ShockSkill *)skill)->chainCount(1, rank, &list194) + 1;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486108, D_00477868), this, 1.0f);
 }

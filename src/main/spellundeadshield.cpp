@@ -33,9 +33,10 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightAdd(Light *l);
 void lightDeactivate(Light *l);
@@ -70,12 +71,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -98,33 +98,16 @@ public:
     void operator delete(void *p) { blockFree(p); }
 };
 
+#include "lightset.h"
+
 // Matched by the permuter farm (3 changed lines from the draft).
-SpellUndeadShield::SpellUndeadShield(int r, Creature * c, Skill * s) : Spell(r, s, c) {
-    Light * l = & light;
-    float one = 1.0f;
-    float zero = 0.0f;
-    Point3 at = c->pos;
-    l->castsFloorLight = 0;
-    l->pos = at;
-    l->colR = 250;
-    l->colG = 200;
-    l->colB = 100;
-    l->f10 = 150;
-    l->worldCol[2] = 100;
-    l->worldCol[1] = 200;
-    l->worldCol[3] = 150;
-    l->radius = zero;
-    l->worldRadius = zero;
-    l->worldDirZ = (l->intensity = one / zero);
-    l->colR = 250;
-    l->worldDirW = 0.400001f;
-    l->worldCol[0] = 250;
-    l->mode = 0;
-    lightAdd(l);
+SpellUndeadShield::SpellUndeadShield(int r, Creature *c, Skill *s)
+    : Spell(r, c, s), light(c->pos, 250, 200, 100, 150, 0.0f, 0.400001f)
+{
     frames = frameNm + skill->getRankValue(1, rank) * 60;
     power = 85;
     particles = P_CreateParticleSystem();
-    sound = soundPlaySequence((AnimationHeader *) lumpFindResource(D_00486448, D_00479018), caster->pos, one);
+    sound = soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486448, D_00479018), caster->pos, 1.0f);
     soundMakePersistant(sound);
 }
 

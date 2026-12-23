@@ -6109,3 +6109,8 @@ __8HateBeamiG6Point3T2P8CreatureP5Skill          src/main/innoruuk.cpp
 __16SpellCriticalHitiP8CreatureP5Skill           src/main/spellcriticalhitctor.cpp
 __22SpellRangerCriticalHitiP8CreatureP5Skill     src/main/spellrangercriticalhitctor.cpp
 __13MissileWeaponiP12_modelHeaderP8_textureG6Point3T4iP8CreatureP10_vagHeaderT8iiiiiiPQ24item11description src/main/missileweaponctor.cpp
+__11LightEffectG6Point3ffffffffffffP10GameObjecti src/main/gutchunk.cpp
+__10SpawnMummyG6Point3PcP10GameObject            src/main/mummyking.cpp
+__15SpellConeOfFireiP8CreatureP5Skill            src/main/spellconeoffirector.cpp
+__15SpellWizardBeamiP8CreatureP5Skill            src/main/spellwizardbeamctor.cpp
+__7VampireG6Point3sPPc                           src/main/vampirelord.cpp

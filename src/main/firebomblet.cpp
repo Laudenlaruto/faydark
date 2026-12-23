@@ -92,9 +92,9 @@ FireBomblet::~FireBomblet() { lightDeactivate(&light); }
 // with the other of the two argument moves.
 // Thrown from `pos` towards `target` (or with a given velocity), glowing orange; `owner` is the thrower.
 FireBomblet::FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n)
-    : GameObject(pos, bombResMap, 0)
+    : GameObject(pos, bombResMap, 0),
+      light(pos, 0xFF, 0x80, 0, -0x10, 120.0f, 0.0f)
 {
-    lightSet(&light, pos, 0xFF, 0x80, 0, -0x10, 120.0f, 0.0f);
     c28 = 12;
     radius = 12.0f;
     fAC = (int)owner;

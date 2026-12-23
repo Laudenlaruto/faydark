@@ -852,9 +852,6 @@ void objectAddString(char *s, GameObject *o);
 void objectAddToGrid(GameObject *o);
 GameObject::GameObject(Point3 at, resourceMap *res, char **t)
 {
-    list00.first = 0;
-    list04.first = 0;
-    list08.first = 0;
     radius = 24.0f;
     height = 72.0f;
     flags = 0;

@@ -45,10 +45,10 @@ public:
 // NONMATCHING draft (not yet compared): a green light rides on the arrow, which flies at the speed the skill gives it
 // along its heading.
 PoisonArrowProjectile::PoisonArrowProjectile(Point3 p, short h, GameObject *caster, int lvl, Skill *sk)
-    : Projectile(p, caster, 0)
+    : Projectile(p, caster, 0),
+      light(p, 60, 132, 68, 0, 120.0f, 0.0f)
 {
     Light *l = &light;
-    lightSet(l, p, 60, 132, 68, 0, 120.0f, 0.0f);
     skill = (PoisonArrowSkill *)sk;
     heading = h;
     radius = 5.0f;

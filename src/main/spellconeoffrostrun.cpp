@@ -33,7 +33,8 @@ struct Light {
     float worldDirW;            // 0x2C
     Point3 pos;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightUpdatePosition(Light *l);
 

@@ -44,12 +44,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -86,7 +85,7 @@ public:
 // NONMATCHING (164/191 aligned, size 0x2ec vs 0x2fc: only register numbering and the scheduling of the Spell base stores
 // differ; retail walks both sphere arrays from one pointer into `dirs`). Sixteen spark directions inside the caster's
 // radius, each with a velocity, the cast position, and the expiry frame.
-SpellDiseaseShield::SpellDiseaseShield(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellDiseaseShield::SpellDiseaseShield(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     frames = frameNm + s->getValue(2, r, c) * 0x3C;
     f1A8 = skill->getValue(1, rank, caster) * 0xC;

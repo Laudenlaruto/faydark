@@ -33,13 +33,11 @@ public:
 #ifdef NONMATCHING
 // NONMATCHING: first draft, 59/123 aligned, size 0x1d0 vs 0x1ec: retail copies the position through an extra stack temporary and stores the light fields in a different order.
 // A frost bolt with a blue light that flies along its heading at 350 a second for two seconds.
-ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill *sk) : Projectile(at, caster, 0)
+ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill *sk) : Projectile(at, caster, 0),
+      light(at, 0, 128, 255, 150, 105.0f, 0.800999f)
 {
-    ListHead *link = &f54;
-    link->first = 0;
-    lightSet(&light, at, 0, 128, 255, 150, 105.0f, 0.800999f);
     if (caster)
-        listOnewayLink(link, (ListHead *)caster, caster);
+        listOnewayLink(&f54, (ListHead *)caster, caster);
     rank = r;
     heading = h;
     vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);

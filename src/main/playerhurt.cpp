@@ -26,6 +26,7 @@ struct ListNode {
 struct __listNode;
 struct ListHead {
     ListNode *first;
+    ListHead() { first = 0; }
 };
 
 class GameObject {

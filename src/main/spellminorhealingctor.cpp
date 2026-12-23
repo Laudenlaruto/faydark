@@ -60,12 +60,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -86,7 +85,7 @@ public:
 };
 
 // Matched by the permuter farm (the temporary for the first product).
-SpellMinorHealing::SpellMinorHealing(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellMinorHealing::SpellMinorHealing(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486328, D_00478820), (GameObject *)caster, 1.0f);
     target = (Player *)c;

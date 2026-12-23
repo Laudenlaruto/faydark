@@ -37,7 +37,8 @@ struct Light {
     float worldDirW;            // 0x2C
     float x, y, z;                 // 0x30
     ~Light();
-    Light() {}
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightAdd(Light *l);
 void lightDeactivate(Light *l);
@@ -60,12 +61,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(char r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -108,9 +108,9 @@ public:
 // NONMATCHING (56/158 aligned): ours is 0x38 bytes short; retail's stack temps, the light store order and the Point3 copies
 // around the trail loop (it keeps the direction in a stack Point3) differ.
 // A charge: a bright blue light on the caster and ten trails spread in height ahead of them.
-SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellCharge::SpellCharge(int r, Creature *c, Skill *s) : Spell(r, c, s),
+      light(c->pos, 0x6C, 0x66, 0xD0, 0, 103.0f, 0.0f)
 {
-    lightSet(&light, c->pos, 0x6C, 0x66, 0xD0, 0, 103.0f, 0.0f);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486158, D_00477A30), caster, 1.0f);
     frames = frameNm;
     f48 = 0;

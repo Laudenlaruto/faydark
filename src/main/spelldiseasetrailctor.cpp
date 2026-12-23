@@ -12,7 +12,7 @@ public:
     void *spSkill;              // 0x08
     GameObject *caster;         // 0x0C
     int spRand;                 // 0x10
-    Spell(char r, void *s, GameObject *c);
+    Spell(int r, GameObject *c, void *s);
     virtual ~Spell();
     virtual void run(Point3 p, short heading);
     virtual void draw();
@@ -40,12 +40,11 @@ public:
     virtual int getRankValue(int index, int rank);
 };
 
-inline Spell::Spell(char r, void *s, GameObject *c)
+inline Spell::Spell(int r, GameObject *c, void *s)
 {
     spRank = r;
-    spList.first = 0;
-    spSkill = s;
     caster = c;
+    spSkill = s;
     syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
     spRand = syncRandState >> 16;
 }
@@ -64,10 +63,8 @@ public:
 inline DiseaseTrail::DiseaseTrail(int r, Point3 p, Point3 dir, GameObject *owner, Skill *s) : GameObject(p, 0, 0)
 {
     flags |= 0x4421F;
-    ListHead *list = &f5C;
-    list->first = 0;
     if (owner)
-        listOnewayLink(list, (ListHead *)owner, owner);
+        listOnewayLink(&f5C, (ListHead *)owner, owner);
     skill = s;
     rank = r;
     pos = p;
@@ -89,18 +86,16 @@ public:
     void run(Point3 p, short heading);
 };
 
-SpellDiseaseTrail::SpellDiseaseTrail(Point3 a, int r, Creature *c, Skill *s) : Spell(r, s, (GameObject *)c)
+SpellDiseaseTrail::SpellDiseaseTrail(Point3 a, int r, Creature *c, Skill *s) : Spell(r, (GameObject *)c, s)
 {
     caster = (GameObject *)c;
-    ListHead *l = &trail;
-    l->first = 0;
     spRank = r;
     spSkill = s;
     at = a;
     end = (int)(frameNm + 180.0f);
     DiseaseTrail *t = new (blockAlloc(sizeof(DiseaseTrail))) DiseaseTrail(spRank, at, at, caster, (Skill *)spSkill);
     if (t) {
-        listOnewayLink(l, (ListHead *)t, t);
+        listOnewayLink(&trail, (ListHead *)t, t);
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486180, D_00477BA0), caster->pos, 1.0f);
     }
 }

@@ -7,13 +7,11 @@ int soundPlaySound(_vagHeader *snd, Point3 *at, float volume, float pitch, float
 
 inline Projectile::Projectile(Point3 at, GameObject *owner, resourceMap *res) : GameObject(at, res, 0)
 {
-    ListHead *list = &f4C;
-    list->first = 0;
     flags |= 0x4081;
     f50 = 0;
     radius = 12.0f;
     if (owner)
-        listOnewayLink(list, &owner->list00, owner);
+        listOnewayLink(&f4C, &owner->list00, owner);
 }
 
 // A shot with an animated model: it flies along `dir` (f60) for 300 frames (f58 = expiry), playing `shot` at its start

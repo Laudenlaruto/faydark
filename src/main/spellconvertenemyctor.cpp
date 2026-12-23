@@ -53,12 +53,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -86,11 +85,10 @@ void objectGetSortedCreatureList(Point3 at, short heading, float range, float co
 // NONMATCHING (85/123 aligned, size 0x1ec vs 0x1e4: the Spell base stores and the victims-list init are scheduled
 // differently): picks up to getRankValue(0) living, non-boss creatures in range that are not
 // flagged 0x01000000, links them and starts a particle system for each.
-SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     ListHead found;
     int n = 0;
-    found.first = 0;
     f1C = frameNm;
     int max = skill->getRankValue(0, rank);
     f70 = 0;

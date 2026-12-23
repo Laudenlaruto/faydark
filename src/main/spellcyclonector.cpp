@@ -33,6 +33,8 @@ struct Light {
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
     float x, y, z;
+    Light() { mode = 0; castsFloorLight = 0; }
+    Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
 void lightAdd(Light *l);
 
@@ -84,12 +86,11 @@ public:
     Skill *skill;               // 0x08
     Creature *caster;           // 0x0C
     int rand;                   // 0x10
-    Spell(int r, Skill *s, Creature *c)
+    Spell(int r, Creature *c, Skill *s)
     {
         rank = r;
-        list04.first = 0;
-        skill = s;
         caster = c;
+        skill = s;
         syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
         rand = syncRandState >> 16;
     }
@@ -125,9 +126,9 @@ public:
 // NONMATCHING draft of the constructor (transcribed from the m2c draft): a brown light on the caster, the cyclone
 // animation played on it for getRankValue(1) seconds, and (unless the caster is flagged 0x20000) every creature in a
 // 480-unit radius is linked as a victim.
-SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, s, c)
+SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
+      light(c->pos, 158, 111, 67, 0, 36.0f, 0.0f)
 {
-    lightSet(&light, c->pos, 158, 111, 67, 0, 36.0f, 0.0f);
     c->state = 6;
     f58 = frameNm;
     f78 = (CycloneAnim *)lumpFindResource(*c->lump, D_00477F50);
@@ -144,7 +145,6 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, s, c)
         ListHead found;
         playerPlaySound(c->player, 10);
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486210, D_00477F60), (GameObject *)c, 1.0f);
-        found.first = 0;
         objectGetListInRadius(c->pos, c->heading, 480.0f, &found);
         for (ListNode *n = found.first; n; n = n->next)
             listOnewayLink(&victims, (ListHead *)n->object, n->object);

@@ -28,7 +28,6 @@ Gnome::Gnome(Point3 pos, short heading, char **tags, char *name) : Creature(pos,
     createdFrame = frameNm;
     charmTimer = -1;
     turnSpeed = 1.2f;
-    list3C8.first = 0;
     moveSpeed = 0.0f;
     damageTaken = 0.0f;
     active = 0;

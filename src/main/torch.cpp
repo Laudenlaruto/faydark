@@ -32,9 +32,9 @@ void lightAdd(Light *l);
 
 #include "lightset.h"
 
-Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
+Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0),
+      light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
 {
-    lightSet(&light, pos, 200, 150, 50, 0, 240.0f, 1.0f);
     light.castsFloorLight = 1;
     flags |= 1;
     c28 = -16;
@@ -47,9 +47,9 @@ Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0)
     objectAddToRunList(this);
 }
 
-Candle::Candle(Point3 pos, int kind) : GameObject(pos, 0, 0)
+Candle::Candle(Point3 pos, int kind) : GameObject(pos, 0, 0),
+      light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
 {
-    lightSet(&light, pos, 200, 150, 50, 0, 240.0f, 1.0f);
     light.castsFloorLight = 1;
     flags |= 1;
     c28 = -16;
@@ -123,9 +123,9 @@ void Lamp::msg_draw()
 extern _texture *haloTexture2;
 
 // Lit torches (lit != 0) start in the 0x200 state, unlit ones in state 1.
-Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
+Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags),
+      light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
 {
-    lightSet(&light, pos, 200, 150, 50, 0, 240.0f, 1.0f);
     f8A = lit;
     light.castsFloorLight = 1;
     if ((char)lit)
@@ -142,9 +142,9 @@ Torch::Torch(Point3 pos, char **tags, int lit) : GameObject(pos, 0, tags)
     flags |= 0x10008;
 }
 
-Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0)
+Lantern::Lantern(Point3 pos) : GameObject(pos, 0, 0),
+      light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
 {
-    lightSet(&light, pos, 200, 150, 50, 0, 240.0f, 1.0f);
     light.castsFloorLight = 1;
     flags |= 0x10001;
     f88 = this->pos;
