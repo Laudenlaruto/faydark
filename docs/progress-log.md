@@ -3,10 +3,10 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-23 (scheduled run, 17:34 UTC): GameObject_3 destructors and type_info functions
-- Progress 31.579% of code bytes, 5338 functions (from 31.364%, 5262).
+- Progress 31.628% of code bytes, 5356 functions (from 31.364%, 5262).
 - main/GameObject_3: StaticFire::newWind, the Lantern and LavaBomb constructors, Skill::getRampDamage, about 20 monster,
   object and spell destructors, and 31 `__tf` functions (stand-in files src/main/typeinfo1.cpp and typeinfo2.cpp).
-  Unit stays wip (113 todo).
+  Unit stays wip (). Also 18 compiler-generated destructors (stand-ins src/main/dtorstub*.cpp).
 - Also 19 `__tf` functions of other units, from the same generator (src/main/typeinfo3.cpp).
 - Left: `__tf` functions with inlined intermediate bases (see matching-notes); destructors whose key function is not
   compiled in the normal build; Boat (declaring `~Vehicle` in boatctor.cpp breaks `__tf7Vehicle`) and
