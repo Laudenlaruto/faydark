@@ -358,41 +358,7 @@ void animRemoveNonpermanentAnimations(AnimationState *a)
     a->count = kept;
 }
 
-// 105/107 aligned, same size: retail has branch-likely forms (`bnel`, `bc1fl`) for the slot test and the time == 0 test
-// where we emit plain `bne`/`bc1f` with the same delay-slot instruction.
-// Removes h: fades it out over `time` seconds, or at once when time is 0.
-void animRemove(AnimationState *a, AnimationHeader *h, float time)
-{
-    if (!h)
-        return;
-    int i;
-    for (i = 0; i < a->count; i++) {
-        if (a->slots[i].anim != (AnimData *)h)
-            continue;
-        if (time == 0.0f) {
-            int j;
-            animResetFramestates(a);
-            for (j = i; j < a->count - 1; j++)
-                a->slots[j] = a->slots[j + 1];
-            a->count--;
-            i--;
-        } else {
-            animComponent *s = &a->slots[i];
-            float rate;
-            if (s->f08 > 1.0f)
-                s->f08 = 1.0f;
-            if (time < 0.016666666f)
-                rate = 1.0f;
-            else
-                rate = 1.0f / (time * 60.0f);
-            s->f0C = -rate;
-            if (s->f10 > 1.0f)
-                s->f10 = 1.0f;
-            s->f14 = 0;
-            s->flags &= 0xEFFB;
-        }
-    }
-}
+// animRemove is in animremove.cpp.
 #endif
 
 // The evaluated pose of an animation: a 16-byte header with the bone count at 8, then one 0x18-byte matrix per bone

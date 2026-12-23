@@ -1088,36 +1088,8 @@ void sendAlertMessage(int kind, float radius, Point3 where, GameObject *who)
         list[i]->msg_alert(kind, radius, where, who);
 }
 
-#ifdef NONMATCHING
-// 53/54 aligned, same size (routeIndex reread after the store, as upstream): only retail's first branch has an unfilled delay slot (nop) where ours fills it with the
-// increment, and the nop before the found block moves with it.
-int Creature::getNextRoutePoint(Point3 *out, Point3 target, float closeRadius, float shootRadius, int mode)
-{
-    if (!out)
-        return 0;
-    int found = 0;
-    out->x = -1.0f;
-    out->y = -1.0f;
-    int idx = routeIndex;
-    if (idx < 16) {
-        if (route[idx].x == -1) {
-            plotRoute(target, closeRadius, shootRadius, mode);
-        } else {
-            routeIndex = idx + 1;
-            if (routeIndex == 16) {
-                plotRoute(target, closeRadius, shootRadius, mode);
-            } else if (route[routeIndex].x == -1) {
-                plotRoute(target, closeRadius, shootRadius, mode);
-            } else {
-                found = 1;
-                out->x = route[routeIndex].x;
-                out->y = route[routeIndex].y;
-            }
-        }
-    }
-    return found;
-}
-#endif
+// Creature::getNextRoutePoint is in nextroutepoint.cpp.
+
 
 void Creature::runSpells(Point3 p)
 {

@@ -5386,3 +5386,6 @@ _$_22SpellRangerCriticalHit                     src/main/dtorstub3.cpp
 __8ScorpionG6Point3sPPc src/main/scorpion.cpp
 __7OniBallG6Point3iP10GameObjectP10_vagHeader src/main/container.cpp
 objectActiveProcessing__FP10GameObjectii src/main/isolated.cpp
+getNextRoutePoint__8CreatureP6Point3G6Point3ffi src/main/nextroutepoint.cpp
+animRemove__FP14AnimationStateP15AnimationHeaderf src/main/animremove.cpp
+shopRun__Fi src/main/shoprun.cpp
