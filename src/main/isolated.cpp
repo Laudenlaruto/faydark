@@ -1251,3 +1251,62 @@ void peerMsg(int a, int b, sceInetAddress *addr, int port, char *data, int len)
         memcpy(pkt.data, data, len);
     sceInetSendTo(cd_004F3E90, lnet_buf, udpLaunchConnection, &pkt, 512, &outLen, addr, port, 100);
 }
+
+// --- objectActiveProcessing (main/GameObject_2). In gameobject.cpp it compiles 104/109; here, with less read before
+// it, it is exact. GameObject (declared above) has the flags at 0x0C and the position at 0x10.
+extern ListHead runList;
+extern char objectVisCount;
+extern Point3 objectVisPoints[];
+extern char objectVisUseCamCenter;
+extern Point3 worldViewCenter;
+
+static inline float activeDistSq(Point3 *a, Point3 *b)
+{
+    float dx = a->x - b->x;
+    float dy = a->y - b->y;
+    float dz = a->z - b->z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+static inline void addToSlowRunList(GameObject *obj)
+{
+    if (obj->list04.first)
+        listRemove(obj->list04.first);
+    slowListCycle++;
+    if (slowListCycle >= 60)
+        slowListCycle = 0;
+    listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
+}
+
+struct ActiveView {             // the same object, seen from 0x0C
+    char pad00[0x0C];
+    int flags;
+    Point3 pos;
+};
+
+int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
+{
+    int active = 0;
+    int r = (((ActiveView *)obj)->flags & 0x80000) ? 0xABE0 : radius;
+    if (objectVisUseCamCenter) {
+        if (activeDistSq(&((ActiveView *)obj)->pos, &worldViewCenter) < (float)(r * r))
+            active = 1;
+    } else {
+        for (int i = 0; i < objectVisCount; i++) {
+            if (activeDistSq(&((ActiveView *)obj)->pos, &objectVisPoints[i]) < (float)(r * r)) {
+                active = 1;
+                break;
+            }
+        }
+    }
+    if (active != wasActive) {
+        if (active) {
+            if (obj->list04.first)
+                listRemove(obj->list04.first);
+            listOnewayLink(&runList, &obj->list04, obj);
+        } else {
+            addToSlowRunList(obj);
+        }
+    }
+    return active;
+}

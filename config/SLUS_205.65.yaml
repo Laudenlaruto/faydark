@@ -257,8 +257,8 @@ segments:
       - [0x0407D8, cpp, decomp/gameobject_131]  # decompiled, see config/decompiled.txt
       - [0x040B68, asm, main/objectClear]  # 1 funcs
       - [0x040E10, cpp, decomp/isolated_132]  # decompiled, see config/decompiled.txt
-      - [0x0411F0, asm, main/GameObject]  # 5 funcs
-      - [0x042310, cpp, decomp/isolated_133]  # decompiled, see config/decompiled.txt
+      - [0x0411F0, asm, main/GameObject]  # 4 funcs
+      - [0x042158, cpp, decomp/isolated_133]  # decompiled, see config/decompiled.txt
       - [0x042498, asm, main/objGet]  # 5 funcs
       - [0x043498, cpp, decomp/gameobject_134]  # decompiled, see config/decompiled.txt
       - [0x043630, cpp, decomp/objectgrid_135]  # decompiled, see config/decompiled.txt

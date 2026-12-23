@@ -5385,3 +5385,4 @@ _$_10PoisonRain                                 src/main/dtorstub3.cpp
 _$_22SpellRangerCriticalHit                     src/main/dtorstub3.cpp
 __8ScorpionG6Point3sPPc src/main/scorpion.cpp
 __7OniBallG6Point3iP10GameObjectP10_vagHeader src/main/container.cpp
+objectActiveProcessing__FP10GameObjectii src/main/isolated.cpp

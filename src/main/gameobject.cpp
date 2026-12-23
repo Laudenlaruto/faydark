@@ -1431,49 +1431,7 @@ void GameObject::genericMove(Point3 delta, GameObject *other)
 
 // objectDoMyActions is in isolated.cpp (its tag lookup is layout-sensitive).
 
-#ifdef NONMATCHING
-// matches with tools/match.py but not in the full build (objectActiveProcessing differs in the layout of the file:
-// 104/109 aligned there; retail inlines objectAddToSlowRunList and forms the slowRunList address after the cycle update)
-// Decides whether the object is within `radius` (flag 0x80000: always 0xABE0) of the view, from the camera centre or
-// from any of the visibility points, and moves it between the run list and the slow run lists when that changed.
-// Returns the new state (1 = active).
-static inline void addToSlowRunList(GameObject *obj)
-{
-    if (obj->list04.first)
-        listRemove(obj->list04.first);
-    slowListCycle++;
-    if (slowListCycle >= 60)
-        slowListCycle = 0;
-    listOnewayLink(&slowRunList[slowListCycle], &obj->list04, obj);
-}
-
-int objectActiveProcessing(GameObject *obj, int wasActive, int radius)
-{
-    int active = 0;
-    int r = (obj->flags & 0x80000) ? 0xABE0 : radius;
-    if (objectVisUseCamCenter) {
-        if (distSq(&obj->pos, &worldViewCenter) < (float)(r * r))
-            active = 1;
-    } else {
-        for (int i = 0; i < objectVisCount; i++) {
-            if (distSq(&obj->pos, &objectVisPoints[i]) < (float)(r * r)) {
-                active = 1;
-                break;
-            }
-        }
-    }
-    if (active != wasActive) {
-        if (active) {
-            if (obj->list04.first)
-                listRemove(obj->list04.first);
-            listOnewayLink(&runList, &obj->list04, obj);
-        } else {
-            addToSlowRunList(obj);
-        }
-    }
-    return active;
-}
-#endif
+// objectActiveProcessing is in isolated.cpp (its code depends on how much the compiler read before it).
 
 #ifdef NONMATCHING
 // 178/231 aligned, same size: with the distance test as an inline taking the Point3 by value (one 16-byte temporary
