@@ -204,9 +204,8 @@ public:
     FireFly(Point3 at, short h, char **tags);
 };
 #else
-class FireFly : public Creature {
+class FireFly : public FireBeetle {
 public:
-    char pad3C0[0x428 - sizeof(Creature)];
     Light light;                // 0x428
     char pad458[0x468 - 0x458];
     GameObject *clone();

@@ -3,27 +3,29 @@
 #include "creature.h"
 #include "vec.h"
 
+inline Spell::~Spell() {}
+
 // Once its work is done (f18 stays 0) the spell removes itself.
 class SpellSummonSkeleton : public Spell {
 public:
-    int f18;                    // 0x18
+    ListHead f18;               // 0x18
     void run(Point3 p, short heading);
 };
 
 class SpellHammerOfWrath : public Spell {
 public:
-    int f18;                    // 0x18
+    ListHead f18;               // 0x18
     void run(Point3 p, short heading);
 };
 
 void SpellSummonSkeleton::run(Point3 p, short heading)
 {
-    if (f18 == 0)
+    if (f18.first == 0)
         delete this;
 }
 
 void SpellHammerOfWrath::run(Point3 p, short heading)
 {
-    if (f18 == 0)
+    if (f18.first == 0)
         delete this;
 }

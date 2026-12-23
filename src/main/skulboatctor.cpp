@@ -9,6 +9,7 @@ class Vehicle : public GameObject {
 public:
     Vehicle(Point3 at, short heading, char **tags, int n);
     void Reset(int n);
+    ~Vehicle();                 // vehicledtor.cpp
 };
 
 class SkulBoat : public Vehicle {

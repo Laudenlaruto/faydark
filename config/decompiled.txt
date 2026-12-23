@@ -5284,3 +5284,7 @@ _$_7EggSack src/main/gothtrap.cpp
 _$_8HateGate src/main/gothtrap.cpp
 _$_8HateInto src/main/gothtrap.cpp
 _$_10SpawnMummy src/main/mummyking.cpp
+_$_18SpellHammerOfWrath src/main/skillspellruns.cpp
+_$_19SpellSummonSkeleton src/main/skillspellruns.cpp
+_$_8SkulBoat src/main/skulboatctor.cpp
+_$_7FireFly src/main/gameobject.cpp

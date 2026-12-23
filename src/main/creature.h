@@ -38,6 +38,7 @@ public:
     GameObject *caster;                                 // 0x0C
     char pad10[4];
     unsigned eRand();
+    void operator delete(void *p) { blockFree(p); }
     virtual ~Spell();                                // vtable slot 0x08
     virtual void run(Point3 p, short heading);          // vtable slot 0x10: Creature::runSpells calls it
     virtual void draw();                                // vtable slot 0x18: Creature::draw calls it
