@@ -594,6 +594,11 @@ section, one bullet each, subject in bold first.
   defines (src/main/typeinfo1.cpp). This covers single inheritance from an external base. Retail's inlined intermediate
   bases (Prop, PhProp, Projectile, WorldPart, Spell, Skill) are still unsolved: our compiler calls their `__tf` instead.
   Leaf roots (`__tf5Spell`, `__tf5Skill`) differ only in `lui` against `$gp` addressing of their own node.
+- **Try a near miss in a file of its own**: GCC 2.96's code depends on how much it read before the function
+  (tools/fragile.py). A copy of the .cpp with every other non-inline function body deleted, run through tools/match.py,
+  finds these cheaply (six of ~600 drafts matched that way on 2026-12-23: animRemove 105/107, getNextRoutePoint
+  53/54, shopRun 261/264, objectActiveProcessing 104/109 among them). Then give it its own file with the headers and
+  the few externs it needs (src/main/shoprun.cpp) and remove the draft. tools/permute.py's "base score = 0" hints at it.
 - **`__tfX` that inline their base's** need `-finline-functions -fkeep-inline-functions` (both; neither alone): the bases
   are declared without a key function, `typeid(Base)` is used once, and the leaf defines its key
   (src/main/typeinfo4.cpp, typeinfo5.cpp: 32 exact with `tools/match.py <file> --cflag=-finline-functions

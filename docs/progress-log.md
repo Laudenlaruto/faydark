@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-23 (scheduled run, 18:58 UTC): layout-sensitive drafts, GameObject_3 destructors and type_info
+- Progress 31.822% of code bytes, 5390 functions (from 31.628%, 5356).
+- main/GameObject_3: 20 destructors and 7 `__tf` functions (src/main/dtorstub3.cpp). Unit stays wip.
+- **Needs a host change:** src/main/typeinfo4.cpp and typeinfo5.cpp hold 32 `__tf` functions that match exactly with
+  `-finline-functions -fkeep-inline-functions`; they need a line per file in config/cflags.txt before they can be listed.
+- **Tooling:** the other ~31 (`Spell*`/`Skill*`) are one instruction long because tools/eecc.py `drop_retail_data` drops
+  the `.comm` and so the size, which loses `$gp` addressing; emitting `.extern sym, size` there should fix it (not tried).
+- **Tooling:** tools/permute.py cannot parse a `static` data member in a class (monsters.h, `m_commanderList` and
+  others), so about 30 drafts showed `setup_failed`. Removing those lines for the length of a run works.
+- Matched from drafts: Scorpion and OniBall constructors (permuter), and objectActiveProcessing, getNextRoutePoint,
+  animRemove, shopRun (unchanged or nearly unchanged code, compiled with less read before it).
+- Also matched: Cthulu::Cthulu (permuter). WeaponRack::WeaponRack reaches 0 only with a fake construct; not listed.
+- A draft sweep (tools/match.py on every file with NONMATCHING) found only the two known cases: gsIntHandler (needs asm)
+  and inventoryFrameDraw (waits for inventoryDraw).
+- Near: VampireLord::setState is 507/508 (a `beq` where retail has `beql`).
+
 ## 2026-12-23 (scheduled run, 17:34 UTC): GameObject_3 destructors and type_info functions
 - Progress 31.628% of code bytes, 5356 functions (from 31.364%, 5262).
 - main/GameObject_3: StaticFire::newWind, the Lantern and LavaBomb constructors, Skill::getRampDamage, about 20 monster,

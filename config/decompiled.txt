@@ -5389,3 +5389,4 @@ objectActiveProcessing__FP10GameObjectii src/main/isolated.cpp
 getNextRoutePoint__8CreatureP6Point3G6Point3ffi src/main/nextroutepoint.cpp
 animRemove__FP14AnimationStateP15AnimationHeaderf src/main/animremove.cpp
 shopRun__Fi src/main/shoprun.cpp
+__6CthuluG6Point3sPPc src/main/cthulu.cpp
