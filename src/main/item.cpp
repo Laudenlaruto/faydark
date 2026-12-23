@@ -718,7 +718,7 @@ int item::getArmorType(itemTableEntry *e)
 void item::setupHalo(description *d, float size)
 {
     static HaloDef halos;
-    int level = enchantLevel(d);
+    short level = enchantLevel(d);
     float glow;
 
     if (level <= 0) {

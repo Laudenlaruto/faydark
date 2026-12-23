@@ -6158,3 +6158,8 @@ __5GnomeG6Point3sPPcPc                           src/main/gnome.cpp
 msg_run__15GlowingCylinder                       src/main/gutchunk.cpp
 runEffect__18SpellAncestralCallP6Player          src/main/spellancestralcalleffect.cpp
 __15SpellHateEffectiiP8CreatureP10GameObjectP5Skill src/main/spellhateeffectctor.cpp
+msg_draw__9CdEyeball                             src/main/container.cpp
+setupHalo__4itemPQ24item11descriptionf           src/main/item.cpp
+checkVehicleCollision__7Vehicle                  src/main/vehiclecheckvehiclecollision.cpp
+initPosition__Fii                                src/main/playerselectionstart.cpp
+msg_draw__10WeaponRack                           src/main/container.cpp

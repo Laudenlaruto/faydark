@@ -1,7 +1,6 @@
 // Vehicle::checkVehicleCollision (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
 // NONMATCHING draft, 122/137 aligned (134/137), same size (0x22c): only the float scheduling of the radius sum differs, retail loads
 // both radii after the position pointers and the first difference, we hoist the first radius load above the second pointer.
-#ifdef NONMATCHING
 #include "math3d.h"
 
 extern "C" float sqrtf(float);
@@ -37,14 +36,14 @@ int Vehicle::checkVehicleCollision()
         for (int j = 0; j < vehicleCount; j++) {
             if (j == i)
                 continue;
-            Vehicle *a = vehicleList[j];
             Vehicle *b = vehicleList[i];
+            Vehicle *a = vehicleList[j];
             Point3 *bp = &b->pos;
             Point3 *ap = &a->pos;
             float dx = bp->x - ap->x;
             float dy = bp->y - ap->y;
             float dz = bp->z - ap->z;
-            float rs = a->radius + b->radius;
+            float rs = b->radius + a->radius;
             float dist = sqrtf(dx * dx + dy * dy + dz * dz);
             if (dist < rs) {
                 for (int pass = 0; pass < 2; pass++) {
@@ -67,4 +66,3 @@ int Vehicle::checkVehicleCollision()
     }
     return 0;
 }
-#endif

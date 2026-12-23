@@ -173,8 +173,6 @@ void Container::msg_draw()
 
 void matRot(Matrix34 *m, int axis, short ang);
 
-#ifdef NONMATCHING
-// 58/61 aligned, same size 0xf4: only the store of mid.x is scheduled later than retail (after the activeChunks load).
 // Draws the eyeball and its lid, tilted by the pitch tag and centred on half its height.
 void CdEyeball::msg_draw()
 {
@@ -182,14 +180,10 @@ void CdEyeball::msg_draw()
     Point3 at = pos;
     matMakeTransYawScale((Matrix34 *)&m44, at, heading, speedScale);
     matRot((Matrix34 *)&m44, 1, f3C0);
-    Point3 mid;
-    mid.x = pos.x;
-    mid.z = pos.z + height * 0.5f;
-    mid.y = pos.y;
+    Point3 mid(pos.x, pos.y, pos.z + height * 0.5f);
     modelDraw((_modelHeader *)resources[3].anim, (_texture *)resources[4].anim, 1, mid, (Matrix34 *)&m44, 0, activeChunks, 0, 0);
     modelDraw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 1, mid, (Matrix34 *)&m44, 0, activeChunks, 0, 0);
 }
-#endif
 
 // Looks at its first enemy, never turning more than 0x1770 away from its resting heading.
 void CdEyeball::msg_run()
@@ -1439,15 +1433,13 @@ void matTrans(Matrix34 *a, float x, float y, float z);
 
 // NONMATCHING: every instruction matches except the stack layout (our frame is 0x10 smaller: retail keeps a separate
 // slot for the pos - off temporary besides the Point3 argument copies).
-#ifdef NONMATCHING
 void WeaponRack::msg_draw()
 {
     item::description *d = &f50;
     _modelHeader *model = (_modelHeader *)item::globalItem[item::getProxyMeshId(d)].resource0;
     _texture *tex = (_texture *)item::globalItem[item::getProxyMeshId(d)].resource1;
     Matrix34 mat;
-    Point3 off(0.0f, 0.0f, 14.0f);
-    matMakeTransYaw(&mat, pos - off, heading + 0xBB8);
+    matMakeTransYaw(&mat, pos - Point3(0.0f, 0.0f, 14.0f), heading + 0xBB8);
     item::setupHalo(d, 5.0f);
     if ((unsigned char)d->entry->weaponKind < 2) {
         matTrans(&mat, 0.0f, 0.0f, 28.0f);
@@ -1457,7 +1449,6 @@ void WeaponRack::msg_draw()
     }
     modelDraw(model, tex, 3, pos, &mat, 0, -1, 0, 0);
 }
-#endif
 
 extern char D_004853D0[];   // "random"
 extern char D_004853D8[];   // "arrows"
