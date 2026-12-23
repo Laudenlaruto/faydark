@@ -106,7 +106,7 @@ section, one bullet each, subject in bold first.
 - **gp-relative `int` accessed as a byte**: `pauseStack[pos] = gamePause;` with `extern int gamePause` loads `lbu`
   (narrowed) and `gamePause = 1` stays `sw`; declare the variable with its real width.
 - **`extern T a[N]` with the real size** is needed for non-gp arrays whose indexed store should fill the delay slot.
-- **Not linkable** (tooling): addresses >= 0x01000000 (VI*/srs code), linkonce template instantiations, functions whose
+- **Not linkable** (tooling): functions whose
   retail end is not 8-aligned and are followed directly by another function (e.g. commandQueueEmpty). `grep` the
   name in config/decompiled.txt first: some small functions were done in earlier runs.
 - Classes in a scratch/stub TU can be written as stand-ins with only the fields used (`char padXXX[0x..]`); an empty
@@ -595,3 +595,19 @@ section, one bullet each, subject in bold first.
   fixed them broke item::createNamedList. gameClear matched the same way.
 - To choose between forms of an inline function, score each on the drafts it should fix and on the functions that already
   match: the right one satisfies both.
+
+## Engine accessors, containers and object natives (2026-12-23)
+
+- **VI*/srs code links:** units at 0x01000000 and above build and check like the others; explicit template member
+  instantiations link too.
+- **objectFindObject (3 arguments) returns void** to its callers; declaring `int` loads the first list test into `v1`.
+- **Object-list loops:** `for (int i = 0; found[i]; i++)` using `found[i]` directly, with `char name[0xA0]; int *addr;
+  GameObject *found[N];` declared in that order, gives retail's stack layout. Deleting loops are `while (found[i])`.
+- **Store order in small setters and constructors:** the store in the `jr` delay slot need not be the last statement;
+  try rotating the statements (usually the last retail store comes first in the source).
+- **Globals outside small data** (engine and SSL code): `extern T D_x[];` avoids `$gp` addressing, but such a symbol
+  only links if something defines it. A label that only the removed asm referred to is left undefined at link.
+- **Container templates** (src/engine/vicontainers.h): define members out of the class so `Begin` calls `End`
+  instead of inlining it, and instantiate per unit with `template int VIPool<X>::Size() const;`.
+- **Inline destructor emitted out of line:** `#pragma interface` in the header, `#pragma implementation "x.h"` in the
+  unit that owns it, and `~T() {}` in the class.

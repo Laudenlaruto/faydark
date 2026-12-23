@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-23 (scheduled run, 20:30 UTC): object natives, particle attributes, engine accessors and containers
+- Progress 32.345% of code bytes, 6103 functions (from 31.822%, 5390).
+- main amx natives: 15 moved or new in src/main/amxobjects.cpp (delete/follow/friendly/hide/show/move monster, trigger,
+  live-object count, auto prop state, NPC animation).
+- srs/VIParticleAttributes: 69 of 70 (src/engine/viparticle.h).
+- About 600 small engine and SSL functions (accessors, setters, constructors, C-style getters) and container template
+  members (src/engine/vicontainers.h). The accessor files declare partial classes per unit with placeholder member names
+  (`fNN`), and some argument types are placeholders (`name_t`); merge them into shared headers as units are done properly.
+- NONMATCHING: amxReapEnemies (98/106, retail reloads `flags` per test), amxObjectInPlayerTrigger (29/62, retail keeps a
+  byte index beside the list base), VIParticleDefinitionEx::FirstMotif (18/22, load order and return register),
+  amxDecayPlayerLights (17/36).
+- Some files in src/engine/ compile an implicitly instantiated member that does not match (not listed, so not linked);
+  several container instantiations (Allocate, Add, Erase, Next of VIPool, most of DestroyPool) are still asm.
+- Left in asm: getters and setters of globals whose symbol is not defined once the function leaves the asm (about 150;
+  they need entries in the symbol config). srs/VISceneOutdoorsFilter containers crash cc1plus (internal error).
+- **Tooling:** `configure.py --split` fails when the last function of .text (`__vn__FUiPv`) is listed (0-func padding
+  segment after it); it is not listed.
+
 ## 2026-12-23 (interactive): item::description's constructor, loops written upward
 - Matched: the FemaleDarkElf, Froglock, Skelight and WeaponRack constructors, SpellBlindingLight::run, SpellHateEffect::run
   and gameClear (docs/matching-notes.md, "Write counting loops upward"). SpellSecondaryUndeadShield::handleShieldHit uses
