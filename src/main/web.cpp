@@ -44,11 +44,11 @@ static inline void webScale(Point3 *p, float s)
 #ifdef NONMATCHING
 void Web::start(Point3 a, Creature *at, float speed, int delay)
 {
-    if (target) {
-        listDestroy((ListHead *)&target);
-        target = 0;
+    if (target.first) {
+        listDestroy(&target);
+        target.first = 0;
     }
-    listOnewayLink((ListHead *)&target, (ListHead *)at, at);
+    listOnewayLink(&target, (ListHead *)at, at);
     Point3 tp = at->pos;
     tp.z += at->height * 0.25f;
     Point3 dir;

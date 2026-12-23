@@ -4,9 +4,7 @@
 
 #include "creature.h"
 #include "gameobject.h"
-#ifdef NONMATCHING
-#include "web.h"
-#endif
+#include "webstrand.h"
 
 class Mermaid : public Creature {
 public:
@@ -51,12 +49,14 @@ public:
     int f3C0;
     int pad3C4[2];
     int f3CC;
+#else
+    char pad3C0[0x3D0 - sizeof(Creature)];
+#endif
     Web web;                    // 0x3D0
     int pad40C;
+#ifdef NONMATCHING
     BlackWidow(Point3 pos, short h, char **tags, char *name);
     void setState(int newState);
-#else
-    char pad3C0[0x410 - sizeof(Creature)];
 #endif
     void msg_draw();
     GameObject *clone();
@@ -195,7 +195,7 @@ public:
 #ifdef NONMATCHING
 class FireFly : public FireBeetle {
 public:
-    char pad428[0x458 - 0x428];     // 0x428: the light
+    Light light;                // 0x428
     Point3 homePos;             // 0x458: copy of pos, taken every run
     char pad464[4];
     GameObject *clone();
@@ -206,7 +206,9 @@ public:
 #else
 class FireFly : public Creature {
 public:
-    char pad3C0[0x468 - sizeof(Creature)];
+    char pad3C0[0x428 - sizeof(Creature)];
+    Light light;                // 0x428
+    char pad458[0x468 - 0x458];
     GameObject *clone();
     void msg_draw();
 };
@@ -388,7 +390,7 @@ public:
 
 class WoodElfSoldier : public Creature {
 public:
-    int f3C0;                   // 0x3C0
+    ListHead f3C0;              // 0x3C0
     int variant;                // 0x3C4: 0 and 1 (a commander) get their own chunk set, 3 the last one
     int f3C8;                   // 0x3C8
 #ifdef NONMATCHING
@@ -500,7 +502,8 @@ public:
     int f45C;                   // 0x45C: saved with the orc
     char pad460[0x464 - 0x460];
     int f464;                   // 0x464: cleared when it loads in state 10
-    char pad468[0x470 - 0x468];
+    ListHead list468;           // 0x468: destroyed with the orc
+    char pad46C[0x470 - 0x46C];
     resourceMap *gear;          // 0x470: the weapon and shield models
     char pad474[0x478 - 0x474];
     void msg_draw();

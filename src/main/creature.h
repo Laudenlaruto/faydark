@@ -458,7 +458,9 @@ class SpiderQueen : public Creature {
 public:
     char pad3C0[0x3C4 - 0x3C0];
     int mode;                   // 0x3C4: 0x10 and 0x11 are the modes it cannot grab in
-    char pad3C8[0x428 - 0x3C8];
+    char pad3C8[0x3E4 - 0x3C8];
+    ListHead list3E4;           // 0x3E4: destroyed with the spider
+    char pad3E8[0x428 - 0x3E8];
 #ifdef NONMATCHING
     SpiderQueen(Point3 pos, short h, char **tags);
     void setState(int newState);

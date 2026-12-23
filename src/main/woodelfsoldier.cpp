@@ -273,7 +273,7 @@ WoodElfSoldier::WoodElfSoldier(Point3 pos, short h, char **tags, char *name)
     createdFrame = frameNm;
     flags64 |= 0x800040000LL;
     flags |= 0x1000000;
-    f3C0 = 0;
+    f3C0.first = 0;
     active = 0;
     state = 0;
     arrowActive = 0;

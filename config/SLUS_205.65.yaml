@@ -2283,8 +2283,7 @@ segments:
       - [0x20E818, cpp, decomp/stubs4_1497]  # decompiled, see config/decompiled.txt
       - [0x20E830, cpp, decomp/player_1498]  # decompiled, see config/decompiled.txt
       - [0x20E848, cpp, decomp/gameobject_1499]  # decompiled, see config/decompiled.txt
-      - [0x20EA70, asm, main/BlackWidow_2]  # 1 funcs
-      - [0x20EAE0, cpp, decomp/monsterdraw_1500]  # decompiled, see config/decompiled.txt
+      - [0x20EA70, cpp, decomp/monsterdraw_1500]  # decompiled, see config/decompiled.txt
       - [0x20EB30, cpp, decomp/cat_1501]  # decompiled, see config/decompiled.txt
       - [0x20EBE8, cpp, decomp/gameobject_1502]  # decompiled, see config/decompiled.txt
       - [0x20ECA0, cpp, decomp/stubs4_1503]  # decompiled, see config/decompiled.txt
@@ -2299,15 +2298,12 @@ segments:
       - [0x20F160, cpp, decomp/gameobject_1511]  # decompiled, see config/decompiled.txt
       - [0x20F220, cpp, decomp/goblin_1512]  # decompiled, see config/decompiled.txt
       - [0x20F2E0, cpp, decomp/gameobject_1513]  # decompiled, see config/decompiled.txt
-      - [0x20F398, asm, main/Orc_5]  # 1 funcs
-      - [0x20F408, cpp, decomp/orc_1514]  # decompiled, see config/decompiled.txt
+      - [0x20F398, cpp, decomp/orc_1514]  # decompiled, see config/decompiled.txt
       - [0x20F458, cpp, decomp/scorpion_1515]  # decompiled, see config/decompiled.txt
       - [0x20F510, cpp, decomp/web_1516]  # decompiled, see config/decompiled.txt
-      - [0x20F680, asm, main/SpiderQueen_2]  # 1 funcs
-      - [0x20F6F0, cpp, decomp/gameobject_1517]  # decompiled, see config/decompiled.txt
+      - [0x20F680, cpp, decomp/gameobject_1517]  # decompiled, see config/decompiled.txt
       - [0x20F8B0, cpp, decomp/monsterdraw_1518]  # decompiled, see config/decompiled.txt
-      - [0x20F968, asm, main/WoodElfSoldier_5]  # 1 funcs
-      - [0x20F9D8, cpp, decomp/woodelfsoldier_1519]  # decompiled, see config/decompiled.txt
+      - [0x20F968, cpp, decomp/woodelfsoldier_1519]  # decompiled, see config/decompiled.txt
       - [0x20FA28, cpp, decomp/gameobject_1520]  # decompiled, see config/decompiled.txt
       - [0x20FBA0, cpp, decomp/stubs4_1521]  # decompiled, see config/decompiled.txt
       - [0x20FBA8, cpp, decomp/gameobject_1522]  # decompiled, see config/decompiled.txt
