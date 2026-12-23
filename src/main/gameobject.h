@@ -1019,11 +1019,11 @@ public:
     unsigned short fAA;
     int fAC;
     long long fB0;
+    FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #ifdef NONMATCHING
     void bounce();
     void setHold(int v);
     void detach();
-    FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #endif
     ~FireBomblet();
     GameObject *clone();

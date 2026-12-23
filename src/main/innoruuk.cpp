@@ -86,9 +86,6 @@ void HateSoul::msg_run()
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// match.py: aligned 108/127 (size 0x1f4 vs 0x1fc). Same as LostSoul: retail keeps 0.0f in $f20 across the base constructor
-// call for the worldDirW and radius stores; ours stores `zero` directly, so the whole store schedule differs.
 // A hate soul: an orange glow that drifts along; half of them keep the light off at first (fA0 = 1 with fA4 = 0).
 HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectile(pos, 0, 0),
       light(pos, 200, 30, 0, -32, 120.0f, 0.0f)
@@ -101,12 +98,11 @@ HateSoul::HateSoul(Point3 pos, Point3 dir, int h, int unused, int a) : Projectil
     flags |= 0x4003;
     f54 = frameNm;
     objectAddToRunList(this);
-    fA8 = P_StartTrail(8, 35, 0.3219999969f, 4, 135, 100, 171, 255);
+    fA8 = P_StartTrail(8, 35, 0.322f, 4, 255, 135, 100, 171);
     P_ExtendTrail(fA8, this->pos);
     if (fA0 == 1 && fA4 == 0)
         lightDeactivate(&light);
 }
-#endif
 
 // A beam of hate light from `from`: a purple-red glow that follows it for three seconds, linked to the creature it is aimed at.
 HateBeam::HateBeam(int a, Point3 from, Point3 to, Creature *target, Skill *skill) : GameObject(from, 0, 0),
@@ -179,7 +175,6 @@ void Innoruuk::deathEffect(GameObject *o, _modelHeader *model, AnimationState *a
 
 HateBeam::~HateBeam() {}
 
-#ifdef NONMATCHING
 // match.py: aligned 92/113 (size 0x1c0 vs 0x1c4). Left: the order of the Light field stores, where the 156.0f literal is
 // loaded, and the store schedule after lightAdd.
 extern char D_00485278[];   // "fx.lmp"
@@ -198,13 +193,12 @@ HateProjectile::HateProjectile(Point3 pos, short h, GameObject *parent, Skill *s
     f180 = a;
     if (parent)
         listOnewayLink(&hits, (ListHead *)parent, parent);
-    maxChain = 4;
     f5C = 350;
-    objectAddToRunList(this);
+    maxChain = 4;
     f181 = 0;
+    objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485278, D_0046EF48), this, 1.0f);
 }
-#endif
 
 // Links the nearest object (in the plane) inside its range that the shock has not been through yet; with jumps left it
 // goes on from there and again from where it was.

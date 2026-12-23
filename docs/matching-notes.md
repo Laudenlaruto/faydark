@@ -623,6 +623,15 @@ section, one bullet each, subject in bold first.
     radii are stored (it matters when the radius is 0). The radius and colours can be read from retail's constants; a
     radius that disagrees with the falloff is a mistake. `lightSet(l, ...)` is the same for a light that exists already.
   - Point3 members: `steer(0.0f, 0.0f, 0.0f), home(p)` (Creature).
+- The same holds at the other end: a local `ListHead found;` empties itself, so an explicit `listDestroy(&found);` before the
+  return is one call too many (SpellConvertUndead).
+- An array member of objects with an empty constructor leaves an empty counting loop (`li v0,63 ... bne`) after the base's
+  constructor: UndeadKnightClone has `Point3 f3C0[64], f6C0[64];`.
+- `Point3 at;` right after a Light in a class is the light's own position counted twice, and shifts every later field by 12
+  (ShockOfFrost, the arrow projectiles, FireFly): a Light is 0x3C bytes, position included.
+- **The literal pool gives the source order of the float constants.** Retail's .lit4 entries of a function lie in the order the
+  source uses them (1.0f, 2.0f and the like are built with lui and are not in it): reading them put UndeadKnight's
+  assignments right, 165 to 189 of 190 at once.
 - `Spell(int rank, Creature *caster, Skill *skill)`: list04 clears itself, then rank, caster, skill, rand, in that order, in
   every spell. The nine versions we had were each tuned to one file.
 - A store that retail makes twice is real (SpellDiseaseTrail sets caster, rank and skill again; Generator clears its list

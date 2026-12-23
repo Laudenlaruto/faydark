@@ -21,45 +21,39 @@ public:
     virtual void vfn7();
     virtual void vfn8();
     virtual void vfn9();
-    virtual int getRankValue(int index, int rank, GameObject *caster);     // vtable slot 0x58
+    virtual int getRankValue(int index, int rank);     // vtable slot 0x58
 };
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
 class FireArrowProjectile : public Projectile {
 public:
     float vx;                   // 0x54
     float vy;                   // 0x58
-    int f5C;
+    float f5C;
     int f60;
     short heading;              // 0x64
     int f68;
     int level;                  // 0x6C
     Light light;                // 0x70
-    Point3 at;                  // 0xA0
     FireArrowSkill *skill;      // 0xAC
     FireArrowProjectile(Point3 at, short h, GameObject *caster, int lvl, Skill *sk);
 };
 
-// NONMATCHING draft (not yet compared): an orange light rides on the arrow, which flies at the speed the skill gives it
-// along its heading.
 FireArrowProjectile::FireArrowProjectile(Point3 p, short h, GameObject *caster, int lvl, Skill *sk)
     : Projectile(p, caster, 0),
       light(p, 109, 100, 76, 0, 96.0f, 0.0f)
 {
-    Light *l = &light;
     skill = (FireArrowSkill *)sk;
     heading = h;
     level = lvl;
-    radius = skill->getRankValue(2, lvl, 0);
-    float factor = (float)skill->getRankValue(1, level, (GameObject *)skill);
+    radius = skill->getRankValue(2, lvl);
+    float factor = (float)skill->getRankValue(1, level);
     vx = icos(heading) * factor;
     vy = isin(heading) * factor;
-    f5C = 0;
+    f5C = 0.0f;
     f68 = 0;
     f60 = 0;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486260, D_004781B0), this, 1.0f);
 }
-#endif

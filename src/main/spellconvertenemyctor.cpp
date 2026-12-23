@@ -71,7 +71,7 @@ class SpellConvertEnemy : public Spell {
 public:
     ListHead victims;           // 0x18
     int f1C;                    // frame the cast began
-    int particles[28];          // 0x20: one particle system per victim
+    int particles[20];          // 0x20: one particle system per victim
     unsigned short f70;         // spin angle
     float f74;                  // time since the last roll
     SpellConvertEnemy(int rank, Creature *c, Skill *skill);
@@ -81,10 +81,6 @@ public:
 
 void objectGetSortedCreatureList(Point3 at, short heading, float range, float cone, ListHead *out, Creature *except);
 
-#ifdef NONMATCHING
-// NONMATCHING (85/123 aligned, size 0x1ec vs 0x1e4: the Spell base stores and the victims-list init are scheduled
-// differently): picks up to getRankValue(0) living, non-boss creatures in range that are not
-// flagged 0x01000000, links them and starts a particle system for each.
 SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     ListHead found;
@@ -95,23 +91,14 @@ SpellConvertEnemy::SpellConvertEnemy(int r, Creature *c, Skill *s) : Spell(r, c,
     f74 = 0;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004861C0, D_00477E08), (GameObject *)caster, 1.0f);
     objectGetSortedCreatureList(caster->pos, caster->heading, 333.0f, 139.0f, &found, 0);
-    ListNode *node = found.first;
-    int *slot = particles;
-    if (node && max > 0) {
-        do {
-            Creature *v = (Creature *)node->object;
-            if (!(v->flags & 0x01000000) && isBoss((GameObject *)v) == 0 && v->hp <= 0.0f) {
-                n++;
-                listOnewayLink(&victims, 0, v);
-                *slot = P_CreateParticleSystem();
-                slot++;
-            }
-            node = node->next;
-        } while (node && n < max);
+    for (ListNode *node = found.first; node && n < max; node = node->next) {
+        Creature *v = (Creature *)node->object;
+        if (!(v->flags & 0x01000000) && !isBoss((GameObject *)v) && v->hp <= 0.0f) {
+            listOnewayLink(&victims, (ListHead *)v, v);
+            particles[n++] = P_CreateParticleSystem();
+        }
     }
-    listDestroy(&found);
 }
-#endif
 
 struct Matrix34 {
     float m[12];

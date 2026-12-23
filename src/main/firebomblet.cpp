@@ -86,10 +86,6 @@ FireBomblet::~FireBomblet() { lightDeactivate(&light); }
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: 131/144 aligned, same size: the 13 Light field stores come out in a different order (retail interleaves
-// 0x28/0x14/0x20/0xC/0x24/0x12/0x18/0x1C/0x2C/0xA/0xE/0x10/0x16) and the GameObject constructor call fills its delay slot
-// with the other of the two argument moves.
 // Thrown from `pos` towards `target` (or with a given velocity), glowing orange; `owner` is the thrower.
 FireBomblet::FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n)
     : GameObject(pos, bombResMap, 0),
@@ -103,27 +99,26 @@ FireBomblet::FireBomblet(Point3 target, short heading, char *owner, Point3 pos, 
         f9B = 0;
         f4C.z = 16.0f;
         fA4 = pos.z;
-        f4C.x = (target.x - this->pos.x) * 0.267002999782562f * 0.01666666567325592f;
-        f4C.y = (target.y - this->pos.y) * 0.267002999782562f * 0.01666666567325592f;
+        f4C.x = (target.x - this->pos.x) * 0.267003f * 0.016666666f;
+        f4C.y = (target.y - this->pos.y) * 0.267003f * 0.016666666f;
     } else {
         f9B = 1;
         f4C = *vel;
         fA4 = target.z - (this->pos.z - target.z) * 3.0f;
     }
+    this->heading = heading - 0x4000;
     fAA = 0x269;
     f94 = -1;
     fB0 = -1;
-    this->heading = heading - 0x4000;
     f9D = n;
     f98 = 0;
     f99 = 0;
     fA0 = 0;
     f9A = 0;
     fA8 = 0;
-    objectAddToRunList(this);
     f9C = 0;
+    objectAddToRunList(this);
 }
-#endif
 
 struct Amb4 {
     short s[4];

@@ -18,8 +18,8 @@ public:
     int fA0;                    // 0xA0
     int fA4;                    // 0xA4
     int fA8;                    // 0xA8: its trail
-#ifdef NONMATCHING
     HateSoul(Point3 pos, Point3 dir, int h, int unused, int a);
+#ifdef NONMATCHING
     void msg_run();
 #endif
 };
@@ -53,9 +53,7 @@ public:
     float range;                // 0x184: the squared distance a jump may cover
     ListHead hits;              // 0x188
     AnimationHeader *anim;      // 0x18C
-#ifdef NONMATCHING
     HateProjectile(Point3 pos, short h, GameObject *parent, Skill *skill, int a, AnimationHeader *anim);
-#endif
     int alreadyChained(GameObject *o);
     void buildShockChainList(Point3 *from);
     void msg_draw();

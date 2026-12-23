@@ -21,7 +21,7 @@ public:
     char pad1C[0x1C];
     short heading;              // 0x38
     char pad3A[0x72];
-    int type;                   // 0xAC
+    signed char type;           // 0xAC
     char padB0[0x2BC];
     float hp;                   // 0x36C
 };
@@ -77,9 +77,6 @@ public:
 
 void objectGetSortedCreatureList(Point3 at, short heading, float range, float cone, ListHead *out, Creature *except);
 
-#ifdef NONMATCHING
-// NONMATCHING (90/129 aligned, size 0x204 vs 0x1fc: same Spell base scheduling difference as SpellConvertEnemy's
-// constructor): like SpellConvertEnemy's constructor, but only living undead (type 0x10) count.
 SpellConvertUndead::SpellConvertUndead(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
     ListHead found;
@@ -90,23 +87,14 @@ SpellConvertUndead::SpellConvertUndead(int r, Creature *c, Skill *s) : Spell(r, 
     f74 = 0.0f;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004861E8, D_00477EB8), (GameObject *)caster, 1.0f);
     objectGetSortedCreatureList(caster->pos, caster->heading, 329.0f, 120.0f, &found, 0);
-    ListNode *node = found.first;
-    int *slot = particles;
-    if (node && max > 0) {
-        do {
-            Creature *v = (Creature *)node->object;
-            if (!(v->flags & 0x01000000) && isBoss((GameObject *)v) == 0 && v->type == 0x10 && v->hp <= 0.0f) {
-                n++;
-                listOnewayLink(&victims, 0, v);
-                *slot = P_CreateParticleSystem();
-                slot++;
-            }
-            node = node->next;
-        } while (node && n < max);
+    for (ListNode *node = found.first; node && n < max; node = node->next) {
+        Creature *v = (Creature *)node->object;
+        if (!(v->flags & 0x01000000) && !isBoss((GameObject *)v) && v->type == 0x10 && v->hp <= 0.0f) {
+            listOnewayLink(&victims, (ListHead *)v, v);
+            particles[n++] = P_CreateParticleSystem();
+        }
     }
-    listDestroy(&found);
 }
-#endif
 
 struct Matrix34 {
     float m[12];

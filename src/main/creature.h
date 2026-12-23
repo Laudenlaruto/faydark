@@ -488,19 +488,15 @@ public:
     ListHead horse;             // 0x3C0: the Nightmare it rides (setHorse)
     ListHead f3C4;              // 0x3C4
     int hasWeapon;              // 0x3C8: draws attachment 0xB4 of its model
-#ifdef NONMATCHING
     char pad3CC[0x410 - 0x3CC];
     item::description attack;   // 0x410
     char pad450[0x458 - 0x410 - sizeof(item::description)];
-#else
-    char pad3CC[0x458 - 0x3CC];
-#endif
     int hasShield;            // 0x458: draws attachment 0xC4
     char pad45C[0x460 - 0x45C];
     void setHorse(Nightmare *horse);
+    UndeadKnight(Point3, short, char **);
 #ifdef NONMATCHING
     void setState(int newState);
-    UndeadKnight(Point3, short, char **);
 #endif
     GameObject *clone();
     void msg_draw();

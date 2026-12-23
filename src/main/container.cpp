@@ -1491,37 +1491,18 @@ extern char D_00470908[];   // "spel_cas_otiluk.anm"
 
 // NONMATCHING (80/99 aligned): same instructions, but our register choice for the Point3 temporary and the 100/-32/255
 // light constants differs, which reorders the light stores.
-#ifdef NONMATCHING
 // A glowing ball of ice: a blue light that follows it, and the casting sound.
-IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n) : Projectile(pos, owner, 0)
+IceBall::IceBall(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHeader *v2, int n) : Projectile(pos, owner, 0),
+      light(pos, 0, 100, 255, -32, 120.0f, 0.0f)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 at = pos;
-    *(Point3 *)&l->x = at;    l->worldCol[1] = 100;
-    l->worldCol[3] = -32;
-    l->colG = 100;
-    l->f10 = -32;
-    l->worldRadius = 120.0f;
-    l->worldDirZ = 6.944444e-05f;
-    l->worldCol[2] = 255;
-    l->radius = 120.0f;
-    l->intensity = 6.944444e-05f;
-    l->colB = 255;
-    l->worldDirW = 0.0f;
-    l->colR = 0;
-    l->worldCol[0] = 0;
-    l->mode = 0;
-    lightAdd(l);
     f58 = dir;
-    fA8 = n;
     f54 = frameNm + 600;
+    fA8 = n;
     flags |= 1;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470908), this, 1.0f);
     fA0 = v2;
 }
-#endif
 
 #ifdef NONMATCHING
 extern char D_00470920[];   // "hit_iceball%d.anm"
@@ -1620,31 +1601,12 @@ Sparks::Sparks(Point3 pos, Point3 dir, Creature *owner, _vagHeader *v1, _vagHead
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a);
 void P_ExtendTrail(int id, Point3 p);
 
-#ifdef NONMATCHING
-// match.py: aligned 120/135 (size 0x21c vs 0x210). Retail keeps 0.0f in $f20 (mtc1 zero,$f20 before the base ctor call)
 // for the worldDirW and radius stores; ours stores `zero` directly, so the schedule differs.
 LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
-    : Projectile(pos, 0, 0)
+    : Projectile(pos, 0, 0),
+      light(pos, 172, 252, 500, -32, 120.0f, 0.0f)
 {
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    Point3 at = pos;
-    *(Point3 *)&l->x = at;
-    l->radius = 120.0f;
-    l->intensity = 6.944444e-05f;
-    l->colR = 172;
-    l->colG = 252;
-    l->colB = 500;
-    l->f10 = -32;
-    l->worldRadius = 120.0f;
-    l->worldDirZ = 6.944444e-05f;
-    l->worldCol[0] = 172;
-    l->worldCol[1] = 252;
-    l->worldCol[2] = 500;
-    l->worldCol[3] = -32;
-    l->worldDirW = radius = 0.0f;
-    l->mode = 0;
-    lightAdd(l);
+    radius = 0.0f;
     heading = h;
     f58 = dir;
     fA8 = b;
@@ -1658,9 +1620,8 @@ LostSoul::LostSoul(Point3 pos, Point3 dir, int h, _vagHeader *v, int a, int b)
     fAC = P_StartTrail(4, 750, 0.322f, 4, 107, 100, 234, 171);
     P_ExtendTrail(fAC, this->pos);
     if (fA4 == 1 && fA8 == 0)
-        lightDeactivate(l);
+        lightDeactivate(&light);
 }
-#endif
 
 
 OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(pos, 0, 0)

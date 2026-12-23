@@ -92,9 +92,6 @@ SpellPlanarSteelEffect::~SpellPlanarSteelEffect()
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: 68/120 aligned, same size 0x1e8: retail divides once (1.0f / 0.0f) and stores it to both the intensity and
-// worldDirZ, and keeps the rank in s3. A blue light is put at the caster and the gate scroll sound played there.
 SpellPlanarSteelEffect::SpellPlanarSteelEffect(int r, Creature *c, Skill *s) : Spell(r, c, s),
       light(c->pos, 75, 75, 200, 255, 0.0f, 0.65f)
 {
@@ -104,12 +101,9 @@ SpellPlanarSteelEffect::SpellPlanarSteelEffect(int r, Creature *c, Skill *s) : S
     ramp[2] = (short)(c->f20 * 3.0f);
     f20 = 0;
     endFrame = frameNm + 0xF0;
-    short v = 0x7FFF;
-    for (int i = 1; i >= 0; i--) {
-        ramp[i] = v;
-        v -= 0x7FFF;
-    }
+    int k = 0x7FFF;
+    for (int i = 0; i < 2; i++)
+        ramp[i] = i * k;
     AnimationHeader *h = (AnimationHeader *)lumpFindResource(D_004865B0, D_00479CA0);
     soundPlaySequence(h, c->pos, 1.0f);
 }
-#endif

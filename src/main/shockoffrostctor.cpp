@@ -15,8 +15,8 @@ class ShockOfFrost : public Projectile {
 public:
     ListHead f54;               // 0x54: the owner's link
     Light light;                // 0x58
-    Point3 start;               // 0x88
-    int rank;                   // 0x94
+    short rank;                 // 0x94
+    char pad96[2];
     short tilt;                 // 0x98
     char pad9A[0x9C - 0x9A];
     Point3 vel;                 // 0x9C
@@ -30,8 +30,6 @@ public:
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 59/123 aligned, size 0x1d0 vs 0x1ec: retail copies the position through an extra stack temporary and stores the light fields in a different order.
 // A frost bolt with a blue light that flies along its heading at 350 a second for two seconds.
 ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill *sk) : Projectile(at, caster, 0),
       light(at, 0, 128, 255, 150, 105.0f, 0.800999f)
@@ -41,11 +39,10 @@ ShockOfFrost::ShockOfFrost(Point3 at, short h, int r, GameObject *caster, Skill 
     rank = r;
     heading = h;
     vel = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
+    stop = frameNm + 120;
     skill = sk;
     fC4 = 0;
-    stop = frameNm + 120;
     fCC = 0;
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486520, D_00479898), this, 1.0f);
 }
-#endif

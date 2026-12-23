@@ -6114,3 +6114,16 @@ __10SpawnMummyG6Point3PcP10GameObject            src/main/mummyking.cpp
 __15SpellConeOfFireiP8CreatureP5Skill            src/main/spellconeoffirector.cpp
 __15SpellWizardBeamiP8CreatureP5Skill            src/main/spellwizardbeamctor.cpp
 __7VampireG6Point3sPPc                           src/main/vampirelord.cpp
+__14HateProjectileG6Point3sP10GameObjectP5SkilliP15AnimationHeader src/main/innoruuk.cpp
+__8HateSoulG6Point3T1iii                         src/main/innoruuk.cpp
+__18SpellConvertUndeadiP8CreatureP5Skill         src/main/spellconvertundeadctor.cpp
+__8LostSoulG6Point3T1iP10_vagHeaderii            src/main/container.cpp
+__12ShockOfFrostG6Point3siP10GameObjectP5Skill   src/main/shockoffrostctor.cpp
+__17SpellConvertEnemyiP8CreatureP5Skill          src/main/spellconvertenemyctor.cpp
+__18SpellDiseaseEffectiiP8CreatureP10GameObjectP5Skill src/main/spelldiseaseeffectctor.cpp
+__22SpellPlanarSteelEffectiP8CreatureP5Skill     src/main/spellplanarsteeleffectctor.cpp
+__11FireBombletG6Point3sPcT1P6Point3i            src/main/firebomblet.cpp
+__7IceBallG6Point3T1P8CreatureP10_vagHeaderT4i   src/main/container.cpp
+__21PoisonArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/poisonarrowctor.cpp
+__19FireArrowProjectileG6Point3sP10GameObjectiP5Skill src/main/firearrowctor.cpp
+__12UndeadKnightG6Point3sPPc                     src/main/undeadknight.cpp

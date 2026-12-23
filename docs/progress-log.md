@@ -19,6 +19,13 @@ Newest first. One entry per working session / scheduled run.
   they need entries in the symbol config). srs/VISceneOutdoorsFilter containers crash cc1plus (internal error).
 - **Tooling:** `configure.py --split` fails when the last function of .text (`__vn__FUiPv`) is listed (0-func padding
   segment after it); it is not listed.
+## 2026-12-23 (interactive): thirteen more constructors
+- Matched: UndeadKnight, SpellDiseaseEffect, FireBomblet, LostSoul, SpellConvertUndead, HateSoul, ShockOfFrost,
+  SpellConvertEnemy, FireArrowProjectile, SpellPlanarSteelEffect, HateProjectile, PoisonArrowProjectile and IceBall.
+- Next: UndeadKnightClone (230/238 with two Point3[64] members, a Light at 0x9C0 and an item::description at 0xA40; only the
+  order of the plain assignments is left), FireFly (107/121 with its light built in the initialiser list), ColdArrowProjectile
+  (no draft yet: the same shape as the other two arrows).
+
 ## 2026-12-23 (interactive): members build themselves
 - Matched: SpellWizardBeam (268 instructions), LightEffect, Vampire, SpellConeOfFire and SpawnMummy constructors.
 - ListHead and Light have their real constructors, called from initialiser lists in declaration order, and every file has the

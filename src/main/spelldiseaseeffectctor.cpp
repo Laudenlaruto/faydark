@@ -64,9 +64,6 @@ public:
     }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING draft (not yet compared): like SpellDiseaseShield's constructor, with the target linked into the victims
-// list and no skill on the Spell base.
 SpellDiseaseEffect::SpellDiseaseEffect(int seconds, int r, Creature *c, GameObject *target, Skill *skill) : Spell(r, c, 0)
 {
     if (target)
@@ -75,18 +72,17 @@ SpellDiseaseEffect::SpellDiseaseEffect(int seconds, int r, Creature *c, GameObje
     f1A0 = frameNm + seconds * 0x3C;
     f19C = c;
     for (int i = 0; i < 16; i++) {
+        inSphere(&dirs[i]);
         Point3 *d = &dirs[i];
-        inSphere(d);
         float scale = caster->radius;
-        d->z *= scale;
         d->x *= scale;
         d->y *= scale;
+        d->z *= scale;
         inSphere(&vels[i]);
     }
-    f1AC = skill;
     f1A8 = r;
+    f1AC = skill;
 }
-#endif
 
 #ifdef NONMATCHING
 // NONMATCHING skeleton of run (not yet compared; the sparks' spring loop is written, the tail that tints the caster, the
