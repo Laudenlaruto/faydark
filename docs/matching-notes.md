@@ -589,5 +589,12 @@ section, one bullet each, subject in bold first.
 - **A `__tfX` that passes its base's node through `$gp`, or calls `__rtti_user`**, tells the real bases: `__rtti_user` is a
   class with none, and an 8-byte node (gp-relative) is such a class's. `Skill` had a made-up base and every skill's
   type_info was 4 instructions off.
+- **`__tfX` with a base retail saw without a key function** (retail calls the grandparent's `__tf`, or none): write a
+  stand-in file with only class declarations, the leaf defining one virtual and the external base declaring one it never
+  defines (src/main/typeinfo1.cpp). This covers single inheritance from an external base. Retail's inlined intermediate
+  bases (Prop, PhProp, Projectile, WorldPart, Spell, Skill) are still unsolved: our compiler calls their `__tf` instead.
+  Leaf roots (`__tf5Spell`, `__tf5Skill`) differ only in `lui` against `$gp` addressing of their own node.
+- **Destructors need their members declared**: a `ListHead` (its destructor calls `listDestroy`) or `Light` member, and
+  an inline or out-of-line base destructor as retail has it, decide the code.
 - **Listing compiler-generated functions**: `tools/match.py <file> --json` also reports `__tfX` and `_$_X`. It compiles
   with NONMATCHING defined, so add the entry and let `ninja -k 0` reject the files that emit it only in drafts.

@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-23 (scheduled run, 17:34 UTC): GameObject_3 destructors and type_info functions
+- Progress 31.539% of code bytes, 5319 functions (from 31.364%, 5262).
+- main/GameObject_3: StaticFire::newWind, the Lantern and LavaBomb constructors, Skill::getRampDamage, about 20 monster,
+  object and spell destructors, and 31 `__tf` functions (stand-in files src/main/typeinfo1.cpp and typeinfo2.cpp).
+  Unit partial.
+- Left: `__tf` functions with inlined intermediate bases (see matching-notes); destructors whose key function is not
+  compiled in the normal build; Boat (declaring `~Vehicle` in boatctor.cpp breaks `__tf7Vehicle`) and
+  FireArrowProjectile (needs a 0x50-byte Projectile with an inline destructor; changing gameobject.h regressed others).
+  The two NONMATCHING drafts got no further attempt.
+- `struct Light` moved to the new src/main/lightstruct.h to break an include cycle.
+
 ## 2026-12-23 (scheduled run): libkernl timers and startup, type_info functions
 - Progress 31.364% of code bytes, 5262 functions (from 31.018%, 5128).
 - main/SetT2 (new src/lib/sce/timer.c): 21 matched, 15 drafts, unit partial. Several drafts are exact only with `volatile`
