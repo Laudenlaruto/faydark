@@ -1418,11 +1418,10 @@ segments:
       - [0x191D78, cpp, decomp/spellcharge_901]  # decompiled, see config/decompiled.txt
       - [0x191E40, asm, main/static_initialization_and_destruction_0_25]  # 1 funcs
       - [0x191F98, cpp, decomp/skilllevels_902]  # decompiled, see config/decompiled.txt
-      - [0x191FC8, asm, main/SkillCharge]  # 1 funcs
       - [0x192038, cpp, decomp/skilldiseasecasts_903]  # decompiled, see config/decompiled.txt
       - [0x1920D8, cpp, decomp/skilllevels_904]  # decompiled, see config/decompiled.txt
       - [0x192110, cpp, decomp/skillchargeyaw_905]  # decompiled, see config/decompiled.txt
-      - [0x192158, asm, main/SkillCharge_2]  # 1 funcs
+      - [0x192158, asm, main/SkillCharge]  # 1 funcs
       - [0x192178, cpp, decomp/diseasebolt_906]  # decompiled, see config/decompiled.txt
       - [0x192358, asm, main/DiseaseBolt]  # 2 funcs
       - [0x193318, cpp, decomp/skilllevels_907]  # decompiled, see config/decompiled.txt
