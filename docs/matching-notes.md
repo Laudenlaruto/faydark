@@ -817,3 +817,7 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   path as long as `src/main`, with the file's own name.
 - A header edit can flip a matched function whose code depends on the text before a name (Skeleton::setState: 7 layouts of 9 match).
   Score every spot for that name's declaration and take one that matches in all of them, usually right after the header it needs.
+- **`a = a + pos` and `a += pos` differ.** The first builds a temporary Point3 and copies it, as retail often does (FireStorm::msg_run
+  gained 60 instructions); likewise `x = Point3(f())` for an extra copy of a returned point.
+- **`xori` in a chain of tests** can come from `if ... else if` where the source was written as two `if`s (AntQueen::setState).
+- **A loop condition wrapped in an inline function** stops gcc copying the exit test to the loop entry (monsterSpawn).

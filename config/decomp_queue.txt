@@ -48,7 +48,7 @@ partial main/Demon                               9    6432
 partial main/LavaMonster                         14   11952
 done  main/Cat                                 10    2992
 done     main/Badger                              5    3952
-partial main/Critter                              9    6928
+done    main/Critter                              9    6928
 partial main/Generator                             7    1928
 # Snowblind engine core (src/engine/README.md): ee-gcc 2.96 at the game's flags + -mcheck-zero-division; one file per unit in src/engine/
 done  srs/VIVect3                                 7     712
@@ -68,7 +68,7 @@ partial srs/VIQuatD                         13    4412
 partial  srs/VIMatrix44D                      44   25408
 done     main/Scorpion                               5    3520
 partial main/Soul                               12    8520
-partial main/Ulthork                              6    4760
+done    main/Ulthork                              6    4760
 partial main/Ghoul                                6    5048
 done  main/Nightmare                              5    1472
 done  main/Mermaid                             4    1064

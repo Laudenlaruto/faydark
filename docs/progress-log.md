@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled run, 08:50 UTC): large deferred functions
+- Progress 37.478% of code bytes, 6330 functions (from 36.526%, 6302). Units main/Critter and main/Ulthork are done.
+- Matched: AntQueen::setState, Mummy::setState, WoodElfSoldier::setState, MaleDarkElf::setState, Ulthork::msg_run,
+  Critter::msg_run. givePlayerSkill moved to src/main/giveskill.cpp to stay matched; new headers shockoffrost.h
+  and linepath.h.
+- NONMATCHING drafts: FireStorm::msg_run 404/540 (stack frame 112 bytes short), Player::drinkPotion 476/510 (a global
+  array store form), monsterSpawn 508/522 (same size), MGWorldmap::test 506/515 (delay slots), dialogMsgCallback 424/568
+  (retail keeps a second copy of the player index).
+- Player::clone tried (328/570) and left out: it needs Player's exact member types.
+- routeMakeLattice not drafted: it reads the cop0 Count register (mfc0), which has no C++ spelling.
+- **Needs a host change** (still): the 67 `__tf` functions of main/GameObject_3 need flags in config/cflags.txt.
+
 ## 2026-12-24 (scheduled run, 07:20 UTC): exhaustive statement swaps on the drafts
 - Progress 36.526% of code bytes, 6302 functions (tools/progress.py).
 - Matched: VIMatrix44::Transform(VIQuat, VIVect3, VIVect3), by declaring `w2` before `z2`. The farm had matched it only
