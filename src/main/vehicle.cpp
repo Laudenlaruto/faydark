@@ -102,3 +102,9 @@ void Wheel::SetNaturalRPM()
         rpm = r;
     }
 }
+
+// Clears the forces and torques gathered for this step.
+void Vehicle::startForces()
+{
+    torqueAcc.x = torqueAcc.y = torqueAcc.z = forceAcc.x = forceAcc.y = forceAcc.z = 0.0f;
+}

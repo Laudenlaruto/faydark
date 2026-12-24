@@ -6266,3 +6266,4 @@ doMyUniqueForces__8SkulBoat                      src/main/skulboatforces.cpp
 doEffect__9SpellBash                             src/main/spellbashdoeffect.cpp
 doEffect__15SpellShieldBash                      src/main/spellshieldbashdoeffect.cpp
 msg_run__7Candle2                                src/main/torch.cpp
+startForces__7Vehicle src/main/vehicle.cpp

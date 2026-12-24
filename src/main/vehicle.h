@@ -49,7 +49,10 @@ public:
     float wheelAxis[4][3];      // 0x66C: per wheel (12 bytes each)
     char pad69C[0x72C - 0x69C];
     float wheelVelocity[4][3];  // 0x72C: per wheel (12 bytes each)
-    char pad75C[0x804 - 0x75C];
+    char pad75C[0x7C8 - 0x75C];
+    Point3 torqueAcc;           // 0x7C8: accumulated this step
+    Point3 forceAcc;            // 0x7D4
+    char pad7E0[0x804 - 0x7E0];
     float *engineRpm;           // 0x804
     char pad808[0x828 - 0x808];
     Rider *riders[4];           // 0x828: per seat
@@ -60,6 +63,7 @@ public:
     void GetPlayerPosition(int key, Point3 *pos, short *heading);
     void getSeatPosition(int seat, Point3 *pos);
     void doDifferential();
+    void startForces();
 };
 
 // A GameObject in retail; declared standalone until its vtable data can be emitted where retail has it (deriving it from
