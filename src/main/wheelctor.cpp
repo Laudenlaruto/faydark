@@ -1,6 +1,6 @@
 // Wheel::Wheel (unit main/Vehicle), on its own: the shared Vehicle header does not declare the wheel or these fields.
-// NONMATCHING draft, 100/109 aligned, same size: retail loads the 8 into a0 and stores it after the flags, and stores driven (0x184)
-// before index (0x180) while keeping index in s4; the scheduler here orders both the other way round.
+// NONMATCHING draft, 107/109 aligned, same size: retail loads the 8 into a0 and stores it after the flags; ours loads it
+// into a2 and stores it before them.
 #ifdef NONMATCHING
 #include "creature.h"
 #include "animationstate.h"
@@ -58,10 +58,10 @@ Wheel::Wheel(char *name, int driven, float steer, Vehicle *vehicle, int index) :
     c28 = 0x18;
     radius = 24.0f;
     modelGetBoundingBox(model, chunks, &minX, &minY, &minZ, &maxX, &maxY, &maxZ);
-    this->index = index;
-    this->driven = driven;
-    this->steer = steer;
     radius2 = (maxZ - minZ) / 2 * 0.02564102411f;
+    this->driven = driven;
+    this->index = index;
+    this->steer = steer;
     f17C = radius2 * 3.141592503f * 2.0f;
 }
 #endif

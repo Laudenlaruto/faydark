@@ -395,8 +395,8 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
     f3DC = 0;
     *(int *)&fD0 = 0;
     chunkSet = 0;
-    int type = f3CC;
     unsigned r = eRand();
+    int type = f3CC;
     if (type == 0) {
         if (r & 1)
             chunkSet |= 1 << (eRand() % 3 + 5);

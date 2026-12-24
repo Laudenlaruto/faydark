@@ -75,8 +75,8 @@ SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
     c->f578 = 6;
     AnimationHeader *h = (AnimationHeader *)lumpFindResource(*c->lumps,D_00479C40);
     animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.1f, 0.1f, 0x812);
-    h->f20 = 2;
     h->f1C = 0.5920009613f;
+    h->f20 = 2;
     f18 = 0;
     f1C = 0;
     f18 = 0;
