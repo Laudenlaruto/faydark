@@ -271,8 +271,6 @@ int sceOpen(const char *name, int flags, ...)
 }
 #endif
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceIoctl2(int fd, int cmd, const void *arg, unsigned int arglen, void *buf, unsigned int buflen)
 {
     Sema sema;
@@ -310,7 +308,7 @@ int sceIoctl2(int fd, int cmd, const void *arg, unsigned int arglen, void *buf, 
     sd->h.size = 4;
     sd->buf = buf;
     sd->h.sid = sid;
-    sceSifWriteBackDCache(sd, 0x420);
+    sceSifWriteBackDCache(_send_data, 0x420);
     if (sceSifCallRpc(_cd, 0x1A, 0, _send_data, 0x420, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sid);
         _sceFsSigSema();
@@ -326,7 +324,6 @@ int sceIoctl2(int fd, int cmd, const void *arg, unsigned int arglen, void *buf, 
     DeleteSema(sid);
     return result;
 }
-#endif
 
 int _sceCallCode(const char *name, int code)
 {
