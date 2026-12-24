@@ -31,11 +31,13 @@ public:
 };
 
 struct Point3;
+class Skill;
+
 class Spell {
 public:
-    char pad00[4];
+    signed char rank;           // 0x00: the rank of the skill that cast it
     ListHead list04;            // 0x04: ~Spell empties it
-    char pad08[4];
+    Skill *skill;               // 0x08
     GameObject *caster;                                 // 0x0C
     char pad10[4];
     unsigned eRand();
@@ -269,8 +271,9 @@ public:
     void move(Point3 delta);
     int bExitStatePersueIdle();
     void charm(int duration);
-    void confuse(int duration);
-    void stun(int duration);
+    virtual void stun(int duration);            // vtable slot 0xD0
+    virtual void confuse(int duration);         // 0xD8
+    virtual int getSkillRank(int skill);        // 0xE0
     void death();
     int enemyInZone(float radius, short zone);
     int objectInZone(GameObject *o, float radius, short zone);
@@ -495,8 +498,8 @@ public:
     int mode;                   // 0x3C4: 0x10 and 0x11 are the modes it cannot grab in
     Web web;                    // 0x3C8
     int f404[8];
-#ifdef NONMATCHING
     SpiderQueen(Point3 pos, short h, char **tags);
+#ifdef NONMATCHING
     void setState(int newState);
 #endif
     GameObject *clone();

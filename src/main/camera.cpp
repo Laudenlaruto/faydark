@@ -396,8 +396,7 @@ void coreStartSwitchScene(int scene);
 extern "C" void *memset(void *, int, unsigned int);
 
 #ifdef NONMATCHING
-// NONMATCHING: 85/120 (aligned 90/120), same size: retail loads fA0 into $f1 and the 1.0 into $f0 (we swap them), and
-// schedules the six float copies (98 9C C8 D0 D4 CC) in another order.
+// NONMATCHING: 111/120, same size. Only two registers are swapped: retail loads fA0 into $f1 and the 1.0 into $f0.
 // Puts the camera back to its defaults: a = 1 also resets the distances and pitches of the zoom levels, b = 1 the
 // network camera and zoom level.
 void Camera::Reset(int a, int b)
@@ -410,13 +409,13 @@ void Camera::Reset(int a, int b)
         levelDist[1] = 420.0f;
         levelDist[2] = 500.0f;
         levelOther[0] = 90.0f;
-        fE4 = 20.0f;
-        fDC = 150.0f;
-        fE0 = 40.0f;
         levelOther[1] = 60.0f;
         levelOther[2] = 60.0f;
-        fEC = -25.0f;
+        fDC = 150.0f;
+        fE0 = 40.0f;
+        fE4 = 20.0f;
         fE8 = -20.0f;
+        fEC = -25.0f;
         fF0 = -25.0f;
         fA4 = -1.0f;
         f50 = 0;
@@ -427,16 +426,16 @@ void Camera::Reset(int a, int b)
         netCamPlayer = -1;
     }
     targetYaw = -0x2000;
+    f44 = -1;
     fA0 = 0;
     f5C = 1;
-    f16C = 0;
-    zoomMag = 1.0f;
     pitch = levelPitch[zoomLevel];
-    f44 = -1;
+    f16C = 0;
     f16D = 0;
+    zoomMag = 1.0f;
     f38 = 0;
-    fCC = fD4 = fD0 = fC8 = f9C = f98 = fA0;
     f4C = 0;
+    f9C = fCC = fD4 = fD0 = fC8 = f98 = fA0;
     if (nmPlayersAlive <= 0)
         f16E = nmPlayers;
     else

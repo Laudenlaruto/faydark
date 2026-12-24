@@ -1,5 +1,5 @@
 // Vehicle::addPassenger (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 127/132 aligned, 4 bytes over: retail shares one `li a1,1` for the seatKey2 and f408 stores and the vfnA0
+// NONMATCHING draft, 128/132 aligned, one instruction over: retail shares one `li a1,1` for the seatKey2 and f408 stores and the vfnA0
 // argument; we load the stored 1 into a2 and the argument 1 again into a1 (getClosestSeat is inlined, as in retail).
 #ifdef NONMATCHING
 #include "player.h"
@@ -87,6 +87,6 @@ void Vehicle::addPassenger(int who)
     boardedFrame[who] = frameNm;
     Player *p = player[who].creature;
     p->f530 = (int)this;
-    p->f578 = 0x10;
+    p->f578 = (PlayerState)0x10;
 }
 #endif

@@ -23,8 +23,8 @@ public:
     int f38;
     void start(Point3 from, Point3 to, int delay);
     void breakWeb();
-#ifdef NONMATCHING
     Web(int count, int speed);
+#ifdef NONMATCHING
     void start(Point3 from, Creature *at, float speed, int delay);
     void draw(Point3 p);
     void run(Point3 p, int now);

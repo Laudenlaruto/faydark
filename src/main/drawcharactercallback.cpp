@@ -1245,12 +1245,7 @@ void helpMessageInit(void);
 void animSetSpecialSoundHandler(void (*handler)(int, Point3));
 void worldSetLightHaloTexture(_texture *t);
 
-#ifdef NONMATCHING
-// Draft, 141/181 aligned, same size: retail's per-player button copy keeps its induction pointer at the weaponToggle field
-// (offsets -0x20..0 from it, ours picks the energy potion entry), the two register-numbering swaps of the control style blocks
-// and the order of the last four option stores (retail: bloodLevel last but one). Starts the game: the camera and world drawing tasks, the button layout of the control style for the
-// menus, the players' bindings and the options from the memory card configuration, the global sound lump, and the help
-// messages, the game state and the animation sound hook are reset.
+// Starts the game's tasks, sets the buttons of the pad for the country's convention and copies the saved options into their globals.
 void gameInit(void)
 {
     engineAddTask(gameCameraTask, 0xB, (char *)D_00484EB0, 0);
@@ -1260,38 +1255,38 @@ void gameInit(void)
         infoButton = 0x80;
         dropButtonFontChar = 0x7C;
         infoButtonFontChar = 0x7D;
-        padAcceptButton = 0x40;
-        padBackButtonFontChar = 0x7B;
-        padAcceptButtonFontChar = 0x7E;
-        padBackButton = 0x20;
         equipButton = 0x40;
         equipButtonFontChar = 0x7E;
+        padAcceptButtonFontChar = 0x7E;
+        padBackButtonFontChar = 0x7B;
+        padAcceptButton = 0x40;
+        padBackButton = 0x20;
     } else if (controlStyle == 0) {
         dropButton = 0x80;
         dropButtonFontChar = 0x7C;
-        padAcceptButton = 0x20;
-        padBackButtonFontChar = 0x7E;
-        padAcceptButtonFontChar = 0x7B;
-        padBackButton = 0x140;
         equipButton = 0x20;
         equipButtonFontChar = 0x7B;
+        padAcceptButtonFontChar = 0x7B;
+        padBackButtonFontChar = 0x7E;
+        padAcceptButton = 0x20;
+        padBackButton = 0x140;
     }
     for (int i = 0; i < 4; i++) {
-        weaponToggleButton[i] = MC_GameConfig.buttons[i].weaponToggle;
         attackButton[i] = MC_GameConfig.buttons[i].attack;
         spellButton1[i] = MC_GameConfig.buttons[i].spell1;
         spellButton2[i] = MC_GameConfig.buttons[i].spell2;
-        energyPotionButton[i] = MC_GameConfig.buttons[i].energyPotion;
         actionButton[i] = MC_GameConfig.buttons[i].action;
+        automapButton[i] = MC_GameConfig.buttons[i].automap;
         blockButton[i] = MC_GameConfig.buttons[i].block;
         healthPotionButton[i] = MC_GameConfig.buttons[i].healthPotion;
-        automapButton[i] = MC_GameConfig.buttons[i].automap;
+        energyPotionButton[i] = MC_GameConfig.buttons[i].energyPotion;
+        weaponToggleButton[i] = MC_GameConfig.buttons[i].weaponToggle;
     }
     soundSfxVolume = MC_GameConfig.sfxVolume;
     soundMusicVolume = MC_GameConfig.musicVolume;
     soundUpdateMusicVolume();
     soundStereoEnable = MC_GameConfig.stereo;
-    commEcho = MC_GameConfig.commEcho;
+    g_BloodLevel = MC_GameConfig.bloodLevel;
     engineBrightnessCorrection = MC_GameConfig.brightness;
     padVibrationEnable = MC_GameConfig.vibration;
     DLG_ShowDialogText = MC_GameConfig.dialogText;
@@ -1305,14 +1300,13 @@ void gameInit(void)
     commThresh = MC_GameConfig.commThresh;
     commPlayback = MC_GameConfig.commPlayback;
     commEnable = MC_GameConfig.commEnable;
-    g_BloodLevel = MC_GameConfig.bloodLevel;
+    commEcho = MC_GameConfig.commEcho;
     lumpLoad((char *)D_0046C530);
     helpMessageInit();
     gameResetGameState();
     animSetSpecialSoundHandler(specialSoundHandler);
     worldSetLightHaloTexture(haloTexture2);
 }
-#endif
 
 extern Point3 gameFlatCollidePoints[];      // the four sides of the view frustum, as points and normals on the ground
 extern Point3 gameFlatCollideNormals[];

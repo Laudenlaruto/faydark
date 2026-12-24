@@ -835,3 +835,55 @@ whose only difference is "a likely branch instead of a plain one" often had a **
 - This matched 21 clones at once (Orc, Goblin, Skeleton, VampireLord, SpiderQueen, NPC, MissileWeapon...).
 - After a header edit, a matched function may come out different because of the text before it. `tools/settle.py FILE MANGLED`
   lists the places for a declaration or an #include where it matches in every layout.
+
+## Shapes from the spells' run functions
+
+What twenty spell functions needed, all of it visible in retail's instructions:
+
+- **Give the shared class its real members.** `Spell` has `signed char rank` at 0x00 and `Skill *skill` at 0x08. Reading them through
+  a cast or an accessor makes the load alias everything; through the member it may move past the store to `syncRandState`.
+- **A field that is an enum in retail must be an enum.** Its stores do not alias the ints around it, so they are scheduled
+  differently. The player's state (0x578) is one: with `PlayerState` the constructors of `SpellBash`, `SpellShieldBash` and
+  `SpellCyclone` match, with `int` one store is out of place. The same goes for `resources->lump` (a struct member) against `char **`.
+- **A loop bound that is copied right before the loop** (`sw s2,288(sp)` or `move s8,v0` after the entry test) is an expression in the
+  loop condition that reduces to something already computed: `i < r * perRank + 58` with `perRank` 1, `i < count + base`. A plain
+  `i < count` leaves only one register.
+- **`(int)((unsigned short)syncRand() % 100) + 1`**: the 16-bit cast adds an instruction that disappears later, but it is there when
+  the loop pass counts the loop, and it decides whether one more constant is moved out of the loop.
+- **A constant moved out of a loop in ours and not in retail** (or the other way round) is that same count. Look for a cast, a
+  temporary or an inline that folds away; do not reorder the statements.
+- **Two float constants multiplied together** (`a * 0.0166f * (n * 0.01f)`) are folded into one. When retail loads both, one of them
+  is computed in an inline (`percent(n)`) or a variable.
+- **`vel = times(randomPoint(this), 0.0f)`** explains a random point that is computed and then replaced by a zero vector.
+- **Glow colours**: `glow.r = glow.r2 = x` stores r2 first, `glow.r2 = glow.r = x` stores r first. Colour by colour in the order r, g, b, a
+  covers every function so far; four directions times 24 orders can be tried in one go.
+- **`return h ? (int)new (...) X(...) : 0`** and `if (h) return (int)new (...) X(...); return 0;` differ in the first stores of the
+  inlined constructor. Retail's `SkillHammerOfWrath::cast` is the second.
+
+## Stack space of code that is not there
+
+A block under a condition that is always false still reserves its stack slots, and the argument area of its calls, in this compiler; the
+code itself disappears. Eleven area effects (the lightning, fire and cold weapon spells, `SpellUndeadShield::run`,
+`SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain`, `DiseaseTrail` and
+`FireBombletJr`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
+right before the list of the objects they found. Four `P_Line` calls (ten arguments, two points each) under a false condition give exactly that
+in `SpellLightningWeapons::run` and `SpellColdWeapons::run`, which then match. That the block draws a square is an inference from the sizes, not something
+retail shows. The project owner accepted it for those two functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
+block anywhere else; each of the others needs its own evidence and its own agreement, and stays a draft until then.
+
+## Reading the order of assignments off retail
+
+A constructor or an init function that is the right size and differs only in the order of its stores can be solved by hand:
+
+- The compiler moves **the last use of a shared constant ahead of its other uses**; everything else keeps the order of the source. So
+  in retail a store that comes too early uses a constant whose other stores follow later, and it is the last of them in the source.
+  With that undone, the source is usually the plain ascending order of the fields (`LavaTractor::set`, `Boat::set`, `Camera::Reset`).
+- **All fields from one point on 4 bytes off** is a missing or an extra member (`HammerOfWrath`, `LavaTractor`): compare the numbers
+  before looking at the order.
+- `min.s`/`max.s` operands: `b < a ? b : a` gives `min.s x,a,b`. The constant of `min(1.0f, x)` always comes out second.
+- A chain `a = b = c = x` stores c first.
+- gameInit's stores were in the draft in a different order because the names had been matched by value; `match.py` checks the
+  symbols, `filevar`-style comparisons that mask them do not.
+- The same goes for float constants: only `match.py` compares them, so a function is matched when it prints OK, not before. The compiler
+  cuts decimals off instead of rounding: write the shortest decimal that is not below retail's value (0.0166666667 comes out one step low
+  as 0.016666666, 0.592001 is right where 0.592000961 is not).

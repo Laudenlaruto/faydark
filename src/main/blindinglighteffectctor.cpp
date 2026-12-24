@@ -28,13 +28,6 @@ public:
     SpellBlindingLight(int rank, Creature *caster, Creature *target, Skill *skill);
 };
 
-// A creature as far as the blinding light sees it: the blind call, the twenty-seventh virtual.
-class BlindableCreature : public Creature {
-public:
-    virtual void vfnD0();
-    virtual void blind(int length);                     // 0xD8
-};
-
 class BlindingLightEffect : public GameObject {
 public:
     int endFrame;               // 0x4C
@@ -55,7 +48,7 @@ BlindingLightEffect::BlindingLightEffect(Point3 at, int rank, Creature *caster, 
     objectFindInBox(lo, hi, list, 64);
     int i = 0;
     while (list[i]) {
-        BlindableCreature *c = (BlindableCreature *)list[i];
+        Creature *c = (Creature *)list[i];
         i++;
         if (caster->isEnemy(c)) {
             int chance = skill->getRankValue(0, rank);
@@ -66,7 +59,7 @@ BlindingLightEffect::BlindingLightEffect(Point3 at, int rank, Creature *caster, 
                 if (s)
                     new (s) SpellBlindingLight(rank, caster, c, skill);
                 c->addSpell(s);
-                c->blind(skill->getRankValue(2, rank) * 60);
+                c->confuse(skill->getRankValue(2, rank) * 60);
             }
         }
     }

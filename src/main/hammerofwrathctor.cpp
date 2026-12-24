@@ -35,6 +35,7 @@ public:
     ListHead f4C;               // 0x4C
     ListHead f50;               // 0x50
     item::description weapon;   // 0x58
+    int padA0;
     int rank;                   // 0xA4
     int lifetime;               // 0xA8
     char padAC[0xB4 - 0xAC];
@@ -47,9 +48,6 @@ public:
     HammerOfWrath(Point3 at, short heading, GameObject *caster, int rank, Skill *skill);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 125/150 aligned, size equal (0x264); retail zeroes the two list heads and stores the vptr before the
-// item::description init loops and keeps the heading store in the null-check delay slot; ours schedules them later.
 // A warhammer of frost that falls where it was cast; the rank picks how hard it hits and the skill how long it lasts.
 HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skill *sk) : GameObject(at, 0, 0)
 {
@@ -84,4 +82,3 @@ HammerOfWrath::HammerOfWrath(Point3 at, short h, GameObject *caster, int r, Skil
     lifetime = sk->getRankValue(1, rank) * 60;
     wrathHammerCount++;
 }
-#endif

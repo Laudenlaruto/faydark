@@ -147,23 +147,22 @@ Spider::Spider(Point3 pos, short h, char **tags)
 }
 #endif
 
-// NONMATCHING: 68/81 identical (aligned 73/81); only the scheduling of the float constant loads and the stores around
-// setParameters differ.
+// NONMATCHING: 77/81 identical. Retail loads the 50.0 of moveSpeed first and stores it after the other floats.
 #ifdef NONMATCHING
 SmallSpider::SmallSpider(Point3 pos, short h, char **tags) : Creature(pos, h, smallSpiderResourceMap, 1.0f, tags)
 {
+    moveSpeed = 50.0f;
     turnSpeed = 0.7f;
-    createdFrame = frameNm;
     radius = 5.0f;
     speedScale = 0.2f;
-    moveSpeed = 50.0f;
+    createdFrame = frameNm;
     heading = h;
     fAC = 0x12;
     flags64 |= 0x8004001000LL;
     f58[2] = 1.0f;
     active = 0;
-    setParameters(0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 1);
     state = 0;
+    setParameters(0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 1);
     animAdd(&animation, (AnimationHeader *)resources[7].anim, 1);
     animRandomizeTime(&animation);
     state = 0;
@@ -480,52 +479,47 @@ WebTrap::WebTrap(Point3 a, Point3 b) : GameObject(a, 0, 0)
 }
 #endif
 
-// NONMATCHING: aligned 202/253 (size equal); the Web member is a placement new here (a null test the original has not)
-// and the registers of this/h/tags are rotated (retail keeps h in s1, this in s3).
-#ifdef NONMATCHING
 extern GameObject::resourceMap spiderQueenResourceMap[];
 
+// The queen of the spiders: her web is a member, so its constructor runs before the body.
 SpiderQueen::SpiderQueen(Point3 pos, short h, char **tags)
-    : Creature(pos, h, spiderQueenResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags)
+    : Creature(pos, h, spiderQueenResourceMap, (float)(int)((eRand() & 7) + (eRand() & 7) + 0x20), tags), web(0x29, 0xF0)
 {
-    new (pad3C8) Web(0x29, 0xF0);
     heading = h;
     c28 = 100;
+    moveSpeed = 120.0f;
+    turnSpeed = 0.7f;
+    radius = 70.0f;
     createdFrame = frameNm;
     fAC = 0x13;
-    moveSpeed = 120.0f;
-    turnSpeed = 0.6999999881f;
-    radius = 70.0f;
     homeRadius = 2000.0f;
     fE4 = -50.0f;
     flags64 |= 0x8020002000LL;
-    f58[2] = 1.0f;
     active = 0;
     state = 0;
     speedScale = 1.0f;
+    f58[2] = 1.0f;
     mode = 0;
-    setParameters(68.0f, 1.399999976f, 4.0f, 4.199999809f, 10.5f, 1);
-    int *arr = (int *)((char *)this + 0x404);
-    for (int i = 7; i >= 0; i--)
-        arr[i] = 0;
+    setParameters(68.0f, 1.4f, 4.0f, 4.2f, 10.5f, 1);
+    for (int i = 0; i < 8; i++)
+        f404[i] = 0;
     animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[14].anim, 1);
+    animAdd(&animation, (AnimationHeader *)resources[11].anim, 1);
     animRandomizeTime(&animation);
     activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, 0);
     objectAddToSlowRunList(this);
-    setAnimEventFlags(0x10, 0.2999999821f, 1, 0.5f, 1, 0.6999999881f, 1, 0, 0);
-    setAnimEventFlags(0x11, 1.299999952f, 1, 2.5f, 1, 2.599999905f, 1, 0, 0);
-    setAnimEventFlags(0xC, 0.1999999881f, 1, 0.8999999762f, 2, 1.099999905f, 1, 0, 0);
-    setAnimEventFlags(0x15, 0.3999999762f, 1, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(0x10, 0.3f, 1, 0.5f, 1, 0.7f, 1, 0, 0);
+    setAnimEventFlags(0x11, 1.3f, 1, 2.5f, 1, 2.6f, 1, 0, 0);
+    setAnimEventFlags(0xC, 0.2f, 1, 0.9f, 2, 1.1f, 1, 0, 0);
+    setAnimEventFlags(0x15, 0.4f, 1, 0, 0, 0, 0, 0, 0);
     setAnimEventFlags(0xD, 0.5f, 1, 1.5f, 2, 0, 0, 0, 0);
     setAnimEventFlags(0xE, 0.5f, 1, 1.5f, 2, 0, 0, 0, 0);
     setAnimEventFlags(0xF, 0.5f, 1, 1.5f, 2, 0, 0, 0, 0);
-    setAnimEventFlags(4, 0.1999999881f, 1, 0, 0, 0, 0, 0, 0);
-    setAnimEventFlags(6, 0.2999999821f, 1, 1.299999952f, 2, 2.0f, 4, 0, 0);
+    setAnimEventFlags(4, 0.2f, 1, 0, 0, 0, 0, 0, 0);
+    setAnimEventFlags(6, 0.3f, 1, 1.3f, 2, 2.0f, 4, 0, 0);
     setAnimEventFlags(5, 6.0f, 8, 0, 0, 0, 0, 0, 0);
     finishConstruction();
 }
-#endif
 
 // Draws the queen with a big shadow.
 void SpiderQueen::msg_draw()
@@ -962,7 +956,7 @@ void SpiderQueen::setState(int newState)
         mode = 18;
         break;
     case 13:
-        ((Web *)pad3C8)->reset();
+        (&web)->reset();
         animAddTransitionTo(&animation, bres(this, 20), 0.09999999404f, 3);
         animAddOneShot(&animation, bres(this, 21), 0.09999999404f, 0.09999999404f, 8);
         *(int *)((char *)this + 0x100) = 0;

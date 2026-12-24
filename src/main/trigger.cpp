@@ -22,22 +22,20 @@ PushTrigger::PushTrigger(Point3 pos, int h, char **tags) : GameObject(pos, 0, ta
 }
 
 #ifdef NONMATCHING
-// 54/64 aligned: only the float registers/operand order of the min/max pairs and where the script store lands differ
-// (retail: pos.x in $f1, pos.y in $f0, min.s/max.s with pos first).
+// NONMATCHING: same size; retail stores the script after the first min.s and max.s, and has $f2 and $f3 the other way round.
 Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
 {
     float w = findTagInt((char *)D_00484FD8, 0);
     float h = -findTagInt((char *)D_00484FE0, 0);
     flags = 3;
-    script = findTagString((char *)D_00484FE8, 0);
-    float py = this->pos.y;
-    float px = this->pos.x;
-    float x2 = w + px;
-    float y2 = py + h;
-    zoneMax.x = px > x2 ? px : x2;
-    zoneMin.y = py < y2 ? py : y2;
-    zoneMin.x = px < x2 ? px : x2;
-    zoneMax.y = py > y2 ? py : y2;
+    char *s = findTagString((char *)D_00484FE8, 0);
+    float x2 = this->pos.x + w;
+    float y2 = this->pos.y + h;
+    zoneMin.y = y2 < this->pos.y ? y2 : this->pos.y;
+    zoneMax.y = y2 > this->pos.y ? y2 : this->pos.y;
+    zoneMax.x = x2 > this->pos.x ? x2 : this->pos.x;
+    zoneMin.x = x2 < this->pos.x ? x2 : this->pos.x;
+    script = s;
     objectAddToMediumRunList(this);
     activator = -1;
 }

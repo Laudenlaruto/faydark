@@ -1,5 +1,4 @@
-// SpellColdWeapons::run (unit main/SkillColdWeapons). Like spelllightningweaponsrun.cpp it includes creature.h, which owns
-// Spell, so the spell is declared here by what it defines; rank and skill (0x00, 0x08) are read through accessors.
+// SpellColdWeapons::run (unit main/SkillColdWeapons), on its own: the spell is declared here by what it defines.
 #include "creature.h"
 #include "net.h"
 #include "player.h"
@@ -30,92 +29,90 @@ class SpellColdWeapons : public Spell {
 public:
     int f18;                    // 0x18: the frame the spell ends on
     int f1C;                    // 0x1C: radius the players are chilled in (0: only the caster)
-    float f20;                  // 0x20: the frame the caster stops shedding frost on
+    int f20;                    // 0x20: the frame the caster stops shedding frost on
     void run(Point3 p, short heading);
-    Skill *getSkill() { return *(Skill **)((char *)this + 8); }
-    int getRank() { return *(char *)this; }
-    // Shakes a point of the given radius out of the air around p.
-    void frostAt(Point3 p, float radius, ParticleDef *def)
-    {
-        Point3 pos;
-        pos.x = icos(eRand()) * radius * isin((eRand() >> 1) & 0xFFFF);
-        pos.y = isin(eRand()) * radius * isin((eRand() >> 1) & 0xFFFF);
-        pos.z = icos((eRand() >> 1) & 0xFFFF) * radius;
-        pos.x += p.x;
-        pos.y += p.y;
-        pos.z += p.z;
-        Point3 vel;
-        vel.x = p.x - pos.x;
-        vel.y = p.y - pos.y;
-        vel.z = p.z - pos.z;
-        P_AddParticle(def, &pos, &vel, 0.0f);
-    }
-    // Gives a weapon a cold attribute, unless it has one already.
-    void addBonus(item::description *it, int power)
-    {
-        if (!it)
-            return;
-        for (int i = 0; i < 4; i++) {
-            if (it->attributes[i].type == 0x16) {
-                if (it->attributes[i].value != 0)
-                    return;
-                break;
-            }
-        }
-        float v = (float)power * ((float)(int)eRand() * 0.000015258789f) * 0.1999999881f;
-        for (int i = 0; i < 4; i++) {
-            if (it->attributes[i].type == -1 || it->attributes[i].type == 0x16) {
-                it->attributes[i].type = 0x16;
-                it->attributes[i].v2 = 0x1F;
-                it->attributes[i].v1 = (short)v;
-                it->attributes[i].value = power;
-                break;
-            }
-        }
-    }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 106/389 aligned, size 0x5fc vs 0x614. While it lasts the caster sheds frost, and every second the players around get a cold
-// attribute on their weapons.
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
+            unsigned char g1, unsigned char b1, unsigned char a1, float w);
+
+// Draws the square an area effect searches; switched off. Inferred from the stack frame like the one in
+// spelllightningweaponsrun.cpp, and listed in tools/fakematch_exceptions.txt.
+static const int debugAreas = 0;
+
+static inline float random01(Spell *s) { return (int)s->eRand() * 0.0000152587890625f; }
+
+// Gives a weapon a cold attribute, unless it has one already.
+static inline void addBonus(Spell *s, item::description *it, int power)
+{
+    if (!it || getAttribute(it, 22))
+        return;
+    float v = power;
+    v += v * random01(s) * 0.2f;
+    int most = (int)v;
+    int seconds = 31;
+    int kind = 22;
+    for (int i = 0; i < 4; i++) {
+        if (it->attributes[i].type == -1 || it->attributes[i].type == kind) {
+            item::attribute *a = &it->attributes[i];
+            it->attributes[i].type = kind;
+            it->attributes[i].value = power;
+            it->attributes[i].v1 = most;
+            a->v2 = seconds;
+            break;
+        }
+    }
+}
+
+// While it lasts the caster sheds frost, and twice a second the players around get a cold attribute on their weapons.
 void SpellColdWeapons::run(Point3 p, short heading)
 {
-    Point3 at = p;
-    if (frameNm < f18) {
+    if (f18 > frameNm) {
         if (frameNm < f20) {
-            for (int i = 5; i >= 0; i--)
-                frostAt(at, 39.99955368f, &coldweaponsParticle1);
-            for (int i = 1; i >= 0; i--)
-                frostAt(at, 39.99955368f, &coldweaponsParticle2);
+            Point3 pos, vel;
+            int i;
+            for (i = 0; i < 6; i++) {
+                pos.x = icos(eRand()) * 39.999554f * isin((eRand() >> 1) & 0xFFFF);
+                pos.y = isin(eRand()) * 39.999554f * isin((eRand() >> 1) & 0xFFFF);
+                pos.z = icos((eRand() >> 1) & 0xFFFF) * 39.999554f;
+                pos += p;
+                vel = p - pos;
+                P_AddParticle(&coldweaponsParticle1, &pos, &vel, 0.0f);
+            }
+            for (i = 0; i < 2; i++) {
+                pos.x = icos(eRand()) * 39.999554f * isin((eRand() >> 1) & 0xFFFF);
+                pos.y = isin(eRand()) * 39.999554f * isin((eRand() >> 1) & 0xFFFF);
+                pos.z = icos((eRand() >> 1) & 0xFFFF) * 39.999554f;
+                pos += p;
+                vel = p - pos;
+                P_AddParticle(&coldweaponsParticle2, &pos, &vel, 0.0f);
+            }
         }
-        if (f1C != 0) {
-            if (frameNm % 30 == 0) {
-                float r = (float)f1C;
-                Point3 lo;
-                Point3 hi;
-                lo.x = at.x - r;
-                lo.y = at.y - r;
-                lo.z = at.z - r;
-                hi.x = at.x + r;
-                hi.y = at.y + r;
-                hi.z = at.z + r;
-                GameObject *found[64];
-                objectFindInBox(lo, hi, found, 0x40);
-                for (GameObject **q = found; *q; q++) {
-                    GameObject *o = *q;
-                    if (o != caster && (((Creature *)o)->flags & 0x40)) {
-                        PlayerGold *pg = &player[((Player *)o)->slot];
-                        item::description *second = pg->weaponSets[2];
-                        item::description *first = pg->weaponSets[pg->weaponSet];
-                        int power = getSkill()->getRankValue(3, getRank());
-                        addBonus(first, power);
-                        addBonus(second, power);
-                    }
+        if (f1C != 0 && frameNm % 30 == 0) {
+            float r = f1C;
+            if (debugAreas) {
+                P_Line(Point3(p.x - r, p.y - r, p.z), Point3(p.x + r, p.y - r, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(p.x + r, p.y - r, p.z), Point3(p.x + r, p.y + r, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(p.x + r, p.y + r, p.z), Point3(p.x - r, p.y + r, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(p.x - r, p.y + r, p.z), Point3(p.x - r, p.y - r, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+            }
+            GameObject *found[64];
+            Point3 lo(p.x - r, p.y - r, p.z - r);
+            Point3 hi(p.x + r, p.y + r, p.z + r);
+            objectFindInBox(lo, hi, found, 64);
+            GameObject *me = caster;
+            for (int i = 0; found[i]; i++) {
+                Player *o = (Player *)found[i];
+                if (me != o && (o->flags & 0x40)) {
+                    PlayerGold *pg = &player[o->slot];
+                    item::description *second = pg->weaponSets[2];
+                    item::description *first = pg->weaponSets[pg->weaponSet];
+                    int power = skill->getRankValue(3, rank);
+                    addBonus(this, first, power);
+                    addBonus(this, second, power);
                 }
             }
         }
-    } else {
+    } else
         delete this;
-    }
 }
-#endif

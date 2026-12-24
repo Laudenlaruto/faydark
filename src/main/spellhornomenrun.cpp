@@ -1,5 +1,4 @@
-// SpellHornOmenEffect::run (unit main/SpellHornOmenEffect). Like spellclericrootrun.cpp it includes creature.h, which owns
-// Spell, so the effect is declared here by what it uses.
+// SpellHornOmenEffect::run (unit main/SpellHornOmenEffect), on its own: the effect is declared here by what it uses.
 #include "creature.h"
 #include "vec.h"
 
@@ -30,29 +29,23 @@ public:
     }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 481/513 aligned (474 identical), size 0x804 as retail. What differs is the order in which the eight glow
-// halves are stored in both branches, and the caster's register there (v0 in retail, t0 in ours).
 // Marks the caster with the omen for ten seconds: its glow comes up over the first 140 frames while sparks, thinning out
 // towards the start, gather on the points of its model; after that it glows steadily with 150 sparks a frame.
 void SpellHornOmenEffect::run(Point3 p, short heading)
 {
     if (frameNm < endFrame) {
         float age = frameNm - endFrame + 0x258;
-        Creature *c = (Creature *)caster;
         if (age < 140.0f) {
-            float t = age * 0.007142856717f;
+            float t = age * 0.007142857f;
             int r = t * 225.0f;
             int g = t * 20.0f;
             int a = t * 100.0f;
-            c->glow.a = c->glow.pad = a;
-            c->glow.r2 = r;
-            c->glow.g2 = g;
-            c->glow.r = r;
-            c->glow.g = g;
-            c->glow.b = c->glow.b2 = 0;
+            ((Creature *)caster)->glow.r2 = ((Creature *)caster)->glow.r = r;
+            ((Creature *)caster)->glow.g2 = ((Creature *)caster)->glow.g = g;
+            ((Creature *)caster)->glow.b2 = ((Creature *)caster)->glow.b = 0;
+            ((Creature *)caster)->glow.pad = ((Creature *)caster)->glow.a = a;
             Matrix34 m;
-            matMakeTransYaw(&m, c->pos, c->heading);
+            matMakeTransYaw(&m, caster->pos, caster->heading);
             P_SetParticleSystemMatrix(particles, &m);
             P_OpenParticleSystem(particles);
             int n = modelGetNmShadowPoints(((Creature *)caster)->getModel());
@@ -63,18 +56,18 @@ void SpellHornOmenEffect::run(Point3 p, short heading)
                 for (int i = 0; i < t * 150.0f; i++) {
                     modelGetShadowPos(((Creature *)caster)->getModel(), &((Creature *)caster)->animation, zero, 0,
                                       (int)eRand() % n, &at, 0, 0, 1.0f);
-                    at += inSphere() * 3.000786781f;
-                    vel = inSphere() * 30.00029182f;
+                    at += inSphere() * 3.000787f;
+                    vel = inSphere() * 30.000292f;
                     P_AddParticle(&hornomenParticle1, &at, &vel, 0.0f);
                 }
             }
         } else {
-            c->glow.a = c->glow.pad = 100;
-            c->glow.r = c->glow.r2 = 225;
-            c->glow.g = c->glow.g2 = 20;
-            c->glow.b = c->glow.b2 = 0;
+            ((Creature *)caster)->glow.r2 = ((Creature *)caster)->glow.r = 225;
+            ((Creature *)caster)->glow.g2 = ((Creature *)caster)->glow.g = 20;
+            ((Creature *)caster)->glow.b2 = ((Creature *)caster)->glow.b = 0;
+            ((Creature *)caster)->glow.pad = ((Creature *)caster)->glow.a = 100;
             Matrix34 m;
-            matMakeTransYaw(&m, c->pos, c->heading);
+            matMakeTransYaw(&m, caster->pos, caster->heading);
             P_SetParticleSystemMatrix(particles, &m);
             P_OpenParticleSystem(particles);
             int n = modelGetNmShadowPoints(((Creature *)caster)->getModel());
@@ -85,8 +78,8 @@ void SpellHornOmenEffect::run(Point3 p, short heading)
                 for (int i = 0; i < 150; i++) {
                     modelGetShadowPos(((Creature *)caster)->getModel(), &((Creature *)caster)->animation, zero, 0,
                                       (int)eRand() % n, &at, 0, 0, 1.0f);
-                    at += inSphere() * 3.000786781f;
-                    vel = inSphere() * 30.00029182f;
+                    at += inSphere() * 3.000787f;
+                    vel = inSphere() * 30.000292f;
                     P_AddParticle(&hornomenParticle1, &at, &vel, 0.0f);
                 }
             }
@@ -96,4 +89,3 @@ void SpellHornOmenEffect::run(Point3 p, short heading)
         delete this;
     }
 }
-#endif

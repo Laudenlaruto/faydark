@@ -10,7 +10,8 @@ it finds any. It can't see every trick (see docs/decompiling.md, "Fake
 matches"); it catches the mechanical ones:
 
   - identity / no-op inline helpers (`inline float same(float f) { return f; }`)
-  - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks
+  - `do { ... } while (0)` wrappers, `if (0)` / `if (1)` blocks, and the same thing under a name: a block whose
+    condition is a constant defined as 0 or false in the file (it never runs, but it reserves stack space)
   - `volatile` or `register` used to steer register allocation. `volatile` is accepted where it is what the
     original meant: a `(volatile T *)` cast to a hardware address (0x10000000..0x12FFFFFF: EE I/O, VU, GS)
     anywhere; any `(volatile T *)` cast in the Sony SDK (src/lib/sce: register structs, eeregs.h style); and
@@ -125,6 +126,15 @@ def active_code(text: str) -> str:
     return "\n".join(out)
 
 
+def dead_blocks(code: str) -> list[int]:
+    """Offsets of `if (NAME)` / `if (NAME && ...)` / `while (NAME)` where the file defines NAME as a constant 0 or false."""
+    zero = r"(?:0[uUlL]*|0x0+|0?\.0*f?|false)"
+    names = set(re.findall(rf"\bconst\s+(?:\w+\s+)*?(\w+)\s*=\s*{zero}\s*;", code))
+    names |= set(re.findall(rf"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+\(?{zero}\)?[ \t]*$", code))
+    names |= {n for body in re.findall(r"\benum\b[^{;]*\{([^}]*)\}", code) for n in re.findall(rf"\b(\w+)\s*=\s*{zero}\s*(?=,|$)", body)}
+    return [m.start() for m in re.finditer(r"\b(?:if|while)\s*\(\s*(\w+)\s*(?=\)|&&)", code) if m.group(1) in names]
+
+
 def identical_branches(code: str) -> list[int]:
     """Offsets of `if (...) {A} else {B}` where A and B are the same code."""
     found = []
@@ -191,6 +201,11 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
         if excepted("identical branches", line):
             continue
         found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")
+    for pos in dead_blocks(code):
+        line = code.count("\n", 0, pos) + 1
+        if excepted("dead block", line):
+            continue
+        found.append(f"{label}{line}: block under a constant that is always false: {raw.splitlines()[line - 1].strip()[:100]}")
     no_comments = active_code(re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S))
     for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)
         if not ALLOWED_LABEL.search(m.group(1)) and not m.group(1).startswith("."):  # .set: an assembler directive

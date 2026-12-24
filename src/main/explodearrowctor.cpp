@@ -8,13 +8,24 @@ extern char D_004784A0[];
 
 class Skill;
 
-struct SkillSlot {
-    short delta;
-    short pad;
-    int (*fn)(void *, int, int, int);
+class ExplodeArrowSkill {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual int getRankValue(int index, int rank);     // vtable slot 0x58
+    virtual void vfn11();
+    virtual int getValue(int index, int rank, GameObject *who); // 0x68
 };
 
-#ifdef NONMATCHING
 class ExplodeArrowProjectile : public Projectile {
 public:
     float vx;                   // 0x54
@@ -24,24 +35,19 @@ public:
     short heading;              // 0x64
     int level;                  // 0x68
     int f6C;
-    Skill *skill;               // 0x70
+    ExplodeArrowSkill *skill;   // 0x70
     ExplodeArrowProjectile(Point3 at, short h, GameObject *caster, int lvl, Skill *sk);
 };
 
-// 64/74 aligned (size equal): retail stores heading and the vtable first and loads the skill vtable before the owner; ours schedules them later.
 // Flies at the speed the skill gives it along its heading (a plain launch sound at the start).
 ExplodeArrowProjectile::ExplodeArrowProjectile(Point3 at, short h, GameObject *caster, int lvl, Skill *sk)
     : Projectile(at, caster, 0)
 {
+    skill = (ExplodeArrowSkill *)sk;
     heading = h;
-    int c = *(int *)(*(char **)&f4C + 0xC);
     radius = 8.0f;
-    SkillSlot *e = (SkillSlot *)(*(char **)((char *)sk + 0x60) + 0x68);
-
-
-    skill = sk;
     level = lvl;
-    float factor = (float)e->fn((char *)sk + e->delta, 1, lvl, c);
+    float factor = (float)skill->getValue(1, level, (GameObject *)f4C.first->object);
     vx = icos(heading) * factor;
     vy = isin(heading) * factor;
     f5C = 0;
@@ -50,4 +56,3 @@ ExplodeArrowProjectile::ExplodeArrowProjectile(Point3 at, short h, GameObject *c
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, D_004784A0), this, 1.0f);
 }
-#endif

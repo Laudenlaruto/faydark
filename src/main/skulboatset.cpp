@@ -27,20 +27,25 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 60/82 aligned, same size 0x148: the store order and register choice around the setMassAndIBody call differ.
+// NONMATCHING: 76/82 identical. Only $f14 and $f15 are swapped (45.0 and 0.4615, two stores each). The fields are set in ascending order
+// as in LavaTractor::set, which matches.
 // The boat's mass, drag and hull tuning.
 void SkulBoat::set()
 {
     f374 = 10000.0f;
     f380 = 250.0f;
-    f37C = 120.0f;
     f378 = 120.0f;
+    f37C = 120.0f;
     setMassAndIBody();
+    f3A0 = 50.0f;
+    f3A4 = 50.0f;
+    f3A8 = 50.0f;
     f3AC = 50.0f;
     f39C = 15.0f;
     f398 = 25.0f;
     f414 = 1;
     f358 = 150.0f;
+    f35C = 45.0f;
     f360 = 30.0f;
     f364 = 45.0f;
     f368 = 0.8999999762f;
@@ -49,22 +54,18 @@ void SkulBoat::set()
     f2FC = 1.099999905f;
     f3B0 = 40.0f;
     f3B4 = 2.0f;
-    f928 = 0.461538434f;
-    f92C = 90000.0f;
-    f930 = 5000.0f;
-    f810 = &f928;
-    f814 = &f918;
-    f3A0 = 50.0f;
-    f3A4 = 50.0f;
-    f3A8 = 50.0f;
-    f35C = 45.0f;
     f918 = 0.461538434f;
     f91C = 90000.0f;
     f920 = 5000.0f;
     f924 = 1.0f;
+    f928 = 0.461538434f;
+    f92C = 90000.0f;
+    f930 = 5000.0f;
     f934 = 1.0f;
     f808 = &f918;
     f80C = &f928;
+    f810 = &f928;
+    f814 = &f918;
     f38C = 1.0f;
     f384 = 0;
     f388 = 0;

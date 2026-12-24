@@ -42,32 +42,32 @@ public:
     }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING draft (not yet compared, raw owner access): a hit from a player-flagged (0x20) owner that may attack the
-// victim damages everything in a box around the arrow, radius from the skill's value 2, then ends the arrow.
-void ExplodeArrowProjectile::msg_collision(GameObject *)
+static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f; }
+
+// A hit on an enemy of the archer damages every enemy in a box around the arrow (its size is the skill's value 2), then ends the arrow; from level 6 and 12 on the blast carries an extra attack flag.
+void ExplodeArrowProjectile::msg_collision(GameObject *other)
 {
-    if (!f4C.first)
+    if (!f4C.first || !(((Creature *)f4C.first->object)->flags & 0x20) || !((Creature *)f4C.first->object)->isEnemy(other))
         return;
-    GameObject *owner = (GameObject *)f4C.first->object;
-    if (!(owner->flags & 0x20))
-        return;
-    if (!((ExplodeArrowOwnerVt *)owner)->canAttack(owner))
-        return;
-    float r = (float)skill->getValue(2, level, owner);
-    GameObject *found[0x80];
+    int attack = 0;
+    int range = skill->getValue(2, level, ((Creature *)f4C.first->object));
+    if (level >= 6)
+        attack = level < 12 ? 0x40000 : 0x80000;
+    float r = range;
+    Point3 lo(pos.x - r, pos.y - r, pos.z - r);
     Point3 hi(pos.x + r, pos.y + r, pos.z + r);
-    objectFindInBox(Point3(pos.x - r, pos.y - r, pos.z - r), hi, found, 0x200);
-    for (GameObject **p = found; *p; p++) {
-        GameObject *v = *p;
-        if (((ExplodeArrowOwnerVt *)owner)->canAttack(v)) {
-            float dmg = (float)skill->getValue(0, level, owner);
-            gameAttackResolver(v, owner, 100000.0f, 0.0f, (int)dmg, (int)(dmg * 0.1999999881f * ((float)(int)eRand() * 0.0000152587890625f)), 0, 0, 0, false);
+    GameObject *found[512];
+    objectFindInBox(lo, hi, found, 512);
+    for (int i = 0; found[i]; i++) {
+        GameObject *o = found[i];
+        if (((Creature *)f4C.first->object)->isEnemy(o)) {
+            float damage = skill->getValue(0, level, ((Creature *)f4C.first->object));
+            int most = (int)(damage + damage * 0.2f * random01(this));
+            gameAttackResolver(o, ((Creature *)f4C.first->object), damage, most, 100000, 0, 0, attack, 0, false);
         }
     }
     terminate(2);
 }
-#endif
 
 #ifdef NONMATCHING
 extern "C" int sprintf(char *, const char *, ...);

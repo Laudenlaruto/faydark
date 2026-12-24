@@ -40,7 +40,7 @@ int Player::consumeEnergy(float cost)
     }
     f470 = 0;
     if (f578 == 5)
-        f578 = 2;
+        f578 = (PlayerState)2;
     playerPlaySound(slot, 4);
     return 0;
 }
@@ -84,7 +84,7 @@ int Player::isEnemy(GameObject *other)
 void Player::dismount()
 {
     animation.slots[animation.count - 1].f10 = 1.0f;
-    f578 = 2;
+    f578 = (PlayerState)2;
     f440 = frameNm;
     animation.slots[animation.count - 1].f14 = (-0.08333333f);
 }
@@ -890,7 +890,7 @@ void Player::setState(int state)
         } else {
             animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 8].anim, 0.3f, 3);
         }
-        f578 = 0;
+        f578 = (PlayerState)0;
         break;
     case 1:
         moveSpeed = 80.0f;
@@ -898,7 +898,7 @@ void Player::setState(int state)
         if (f578 != state)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[base + 9].anim, 0.1f, 3);
         animGlobalSync(&animation);
-        f578 = state;
+        f578 = (PlayerState)state;
         break;
     }
 }
@@ -928,7 +928,7 @@ void Player::playerEvadeHandler(pad *p)
     if (!canEvade)
         return;
     if ((p->pressed & weaponToggleButton[slot]) && (p->buttons & blockButton[slot])) {
-        f578 = 11;
+        f578 = (PlayerState)11;
         int set = player[slot].animSet;
         f476 = 0x2F;
         AnimationHeader *evade = (AnimationHeader *)resources[set * 13 + 20].anim;
@@ -1975,7 +1975,7 @@ void Player::runNewStyleSpells(struct pad *p)
     }
     f470 = 0;
     if (f578 == 5)
-        f578 = 2;
+        f578 = (PlayerState)2;
     if (list574.first && list574.first->object)
         delete (Spell *)list574.first->object;
 }
@@ -2171,7 +2171,7 @@ void Player::playerDamageHandler()
             if (dir < -0x5FFF || dir >= 0x6000)
                 hits = 1;
         }
-        self->f578 = 3;
+        self->f578 = (PlayerState)3;
         self->f440 = frameNm;
         if (netPlayerIsLocal(self->slot))
             netForceLocalUpdate = 1;
@@ -2243,7 +2243,7 @@ void Player::playerDamageHandler()
                     animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[1].anim, 0.5f, 0x206);
             } else
                 animAddTransitionTo(&self->animation, (AnimationHeader *)self->resources[1].anim, 0.5f, 0x206);
-            self->f578 = 4;
+            self->f578 = (PlayerState)4;
             self->f440 = frameNm;
             self->flags |= 1;
             enumerateAlivePlayers();
@@ -2262,7 +2262,7 @@ void Player::playerDamageHandler()
                 if (chance < self->damageTaken)
                     chance = self->damageTaken;
                 if ((float)syncRand() < chance * 65536.0f || (self->hurtFlags & 0x4000000)) {
-                    self->f578 = 3;
+                    self->f578 = (PlayerState)3;
                     self->f440 = frameNm;
                     if (netPlayerIsLocal(self->slot))
                         netForceLocalUpdate = 1;

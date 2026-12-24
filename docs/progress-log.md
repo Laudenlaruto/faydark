@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (interactive, fourth): the spells
+- Matched (24): the `run` functions of SpellRoot, SpellClericRoot, SpellEntangle, SpellBash, SpellShieldBash, SpellCriticalHit,
+  SpellRangerCriticalHit, SpellHealing and SpellHornOmenEffect; the constructors of SpellBash, SpellShieldBash, SpellCyclone, HammerOfWrath,
+  ExplodeArrowProjectile and SpiderQueen; SkillHammerOfWrath::cast, Vehicle::backupJustForces, LavaTractor::set, gameInit,
+  msg_collision of the fire, cold and explode arrows, SpellLightningWeapons::run and SpellColdWeapons::run.
+- Shared headers: Spell has its real `rank` and `skill`, Creature its last three virtuals (stun, confuse, getSkillRank), and the player's
+  state is an enum (PlayerState).
+- SpellLightningWeapons::run and SpellColdWeapons::run match with a block that never runs, accepted by the project owner for these two
+  functions only (tools/fakematch_exceptions.txt; docs/matching-notes.md, "Stack space of code that is not there"). Nine more functions have
+  the same trace and stay drafts.
+- tools/fakematch.py now refuses blocks under a constant that is always false; it used to see only a literal `if (0)`.
+- Closer: Boat::set and SkulBoat::set (one pair of registers), Camera::Reset (one pair), Trigger::Trigger, SmallSpider's constructor,
+  Vehicle::addPassenger and PoisonArrowProjectile::msg_collision (one instruction each).
+- The Web drafts compile again.
+
 ## 2026-12-24 (scheduled run, 08:50 UTC): large deferred functions
 - Progress 37.478% of code bytes, 6330 functions (from 36.526%, 6302). Units main/Critter and main/Ulthork are done.
 - Matched: AntQueen::setState, Mummy::setState, WoodElfSoldier::setState, MaleDarkElf::setState, Ulthork::msg_run,

@@ -14,6 +14,15 @@ struct AnimationHeader {
 };
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 
+struct resourceMap {
+    char *lump;
+    char *name;
+    void *anim;
+};
+
+// What a player is doing. An enum of its own, so its stores do not alias the ints around them.
+enum PlayerState { PLAYER_IDLE = 2, PLAYER_CASTING = 6 };
+
 class Creature {
 public:
     char pad00[0x0C];
@@ -21,13 +30,13 @@ public:
     Point3 pos;                 // 0x10
     float radius;               // 0x1C
     char pad20[4];
-    char **lumps;               // 0x24: points at the lump name
+    resourceMap *resources;     // 0x24
     char pad28[0x10];
     short heading;              // 0x38
     char pad3A[0xE6];
     AnimationState *animation;  // 0x120 (address taken below)
     char pad124[0x454];
-    int f578;
+    PlayerState state;          // 0x578 (of the player)
 };
 
 class Skill {
@@ -67,15 +76,14 @@ public:
 
 void objectGetSortedCreatureList(Point3 at, short heading, float range, float cone, ListHead *out, Creature *except);
 
-#ifdef NONMATCHING
-// NONMATCHING: 71/102 aligned, size 0x198 vs 0x180 (one listDestroy too many, loop layout differs). Starts the bash animation and picks the first creature within reach that is not
+// Starts the bash animation and picks the first creature within reach that is not
 // flagged 0x01000000 as the target.
 SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    c->f578 = 6;
-    AnimationHeader *h = (AnimationHeader *)lumpFindResource(*c->lumps,D_00479C40);
+    c->state = PLAYER_CASTING;
+    AnimationHeader *h = (AnimationHeader *)lumpFindResource(c->resources->lump, D_00479C40);
     animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.1f, 0.1f, 0x812);
-    h->f1C = 0.5920009613f;
+    h->f1C = 0.593998f;
     h->f20 = 2;
     f18 = 0;
     f1C = 0;
@@ -91,4 +99,3 @@ SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
         }
     }
 }
-#endif

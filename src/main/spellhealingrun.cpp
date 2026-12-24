@@ -1,29 +1,31 @@
-// SpellHealing::run (unit main/SkillHealing). Like spellrootrun.cpp it includes creature.h, which owns Spell, so the
-// spell is declared here by what it defines; rank and skill (0x00, 0x08) are read through accessors.
+// SpellHealing::run (unit main/SkillHealing), on its own: the spell is declared here by what it defines.
 #include "creature.h"
+#include "net.h"
 #include "vec.h"
+#include "insphere.h"
+
+// A copy of a, scaled.
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+static inline float distance(const Point3 &a, const Point3 &b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+static inline float percent(int v) { return v * 0.01f; }
 
 extern int frameNm;
 extern int nmPlayersAlive;
 extern int playersAlive[];
 extern ParticleDef aura_008D7770;
-float sqrtf(float x);
 void P_OpenParticleSystem(int id);
 void P_CloseParticleSystem(int id);
 void P_SetParticleSystemMatrix(int id, Matrix34 *m);
 void matMakeTransYaw(Matrix34 *m, Point3 at, short yaw);
 Creature *netGetLocalObject(Creature *c);
-
-// One slot of the global player[] array, as far as the spell reads it.
-struct HealSlot {
-    char pad00[0xAC];
-    float hp;                   // 0xAC
-    float maxHp;                // 0xB0
-    char pad0B4[0x5570 - 0xB4];
-    Creature *creature;         // 0x5570
-    char pad5574[0x5DB0 - 0x5574];
-};
-extern HealSlot player[];
 
 class Skill {
 public:
@@ -48,92 +50,55 @@ public:
     float healPerFrame;         // 0x20
     int particles;              // 0x24
     void run(Point3 p, short heading);
-    Skill *getSkill() { return *(Skill **)((char *)this + 8); }
-    int getRank() { return *(char *)this; }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 130/396 aligned, size 0x630 vs 0x640 (the Point3 temporaries and the sphere loops are laid out differently).
 // Heals every living player within the skill's range (the target by the per-frame amount, the others by a share of their
 // own maximum), tints them green for the first second, and rains particles from a sphere around the local player.
 void SpellHealing::run(Point3 p, short heading)
 {
-    Point3 at = p;
-    float range = (float)(getSkill()->getRankValue(1, getRank()) * 12);
+    int range = skill->getRankValue(1, rank) * 12;
     int hit[4];
-    int nHit = 0;
+    int n = 0;
+    Point3 v, pos;
     for (int i = 0; i < nmPlayersAlive; i++) {
-        int n = playersAlive[i];
-        Point3 *mine = &((Creature *)caster)->pos;
-        Point3 *his = &player[n].creature->pos;
-        float dx = mine->x - his->x;
-        float dy = mine->y - his->y;
-        float dz = mine->z - his->z;
-        if (dx * dx + dy * dy + dz * dz <= range)
-            hit[nHit++] = n;
+        if (distance(caster->pos, player[playersAlive[i]].creature->pos) <= range)
+            hit[n++] = playersAlive[i];
     }
-    for (int j = 0; j < nHit; j++) {
-        HealSlot *s = &player[hit[j]];
-        if (s->hp + 1.0f <= s->maxHp) {
-            if (s->creature != target)
-                s->hp += s->maxHp * 0.0166502f * ((float)getSkill()->getRankValue(2, getRank()) * 0.01f);
-            else
-                s->hp += healPerFrame;
+    for (int j = 0; j < n; j++) {
+        if (player[hit[j]].hp + 1.0f <= player[hit[j]].hpv.maxHp) {
+            if (player[hit[j]].creature == target)
+                player[hit[j]].hp += healPerFrame;
+            else {
+                int pct = skill->getRankValue(2, rank);
+                player[hit[j]].hp += player[hit[j]].hpv.maxHp * 0.0166502f * percent(pct);
+            }
         }
-        if (age < 0.000988960f) {
+        if (age < 0.0009889603f) {
             Creature *c = player[hit[j]].creature;
-            c->glow.pad = 0x32;
-            c->glow.r2 = 0x35;
-            c->glow.r = 0x35;
-            c->glow.g2 = 0x14;
-            c->glow.g = 0x14;
-            c->glow.b2 = 0xD;
-            c->glow.b = 0xD;
-            c->glow.a = 0x32;
+            c->glow.r = c->glow.r2 = 53;
+            c->glow.g = c->glow.g2 = 20;
+            c->glow.b = c->glow.b2 = 13;
+            c->glow.pad = c->glow.a = 50;
         }
     }
-    int count = getRank() * 0x19 + 0x2D;
-    Creature *lo = netGetLocalObject((Creature *)caster);
+    int count = rank * 25;
+    int base = 45;
+    Creature *local = netGetLocalObject((Creature *)caster);
     P_OpenParticleSystem(particles);
     Matrix34 m;
-    Point3 up;
-    up.x = lo->pos.x + 0.0f;
-    up.y = lo->pos.y;
-    up.z = lo->pos.z + 19.0f;
-    matMakeTransYaw(&m, up, (short)(frameNm * 0x5F));
+    matMakeTransYaw(&m, local->pos + Point3(0.0f, 0.0f, 19.0f), frameNm * 0x5F);
     P_SetParticleSystemMatrix(particles, &m);
-    for (int i = 0; i < count; i++) {
-        Point3 a;
-        do {
-            a.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            a.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            a.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-        } while (a.x * a.x + a.y * a.y + a.z * a.z > 1.0f);
-        float inv = 1.0f / sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
-        a.x *= inv;
-        a.y *= inv;
-        a.z *= inv;
-        if (a.z < 0.0f)
-            a.z = -a.z;
-        Point3 pos;
-        pos.x = a.x * range;
-        pos.y = a.y * range;
-        pos.z = a.z * range;
-        Point3 b;
-        do {
-            b.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            b.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            b.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-        } while (b.x * b.x + b.y * b.y + b.z * b.z > 1.0f);
-        Point3 vel;
-        vel.x = 0.0f;
-        vel.y = 0.0f;
-        vel.z = 0.0f;
-        P_AddParticle(&aura_008D7770, &pos, &vel, 0.0f);
+    for (int i = 0; i < count + base; i++) {
+        v = randomPoint(this);
+        v *= 1.0f / sqrtf(dot(v, v));
+        if (v.z < 0.0f)
+            v.z = -v.z;
+        pos = times(v, range);
+        v = times(randomPoint(this), 0.0f);
+        P_AddParticle(&aura_008D7770, &pos, &v, 0.0f);
     }
     P_CloseParticleSystem(particles);
     age += 0.016666666f;
-    if (age > 1.00098896f)
+    if (age > 1.000989f)
         delete this;
 }
-#endif

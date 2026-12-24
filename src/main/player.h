@@ -7,6 +7,21 @@
 struct Point3;
 struct pad;
 
+// What a player is doing. An enum of its own in retail: its stores do not alias the ints around them.
+enum PlayerState {
+    PLAYER_STATE_0,
+    PLAYER_STATE_1,
+    PLAYER_IDLE = 2,
+    PLAYER_STATE_3,
+    PLAYER_STATE_4,
+    PLAYER_SPECIAL_ATTACK = 5,
+    PLAYER_CASTING = 6,
+    PLAYER_STATE_8 = 8,
+    PLAYER_STATE_9,
+    PLAYER_STATE_11 = 11,
+    PLAYER_STATE_16 = 16
+};
+
 // The charge spell of the player's special attack.
 class SpellCharge : public Spell {
 public:
@@ -83,7 +98,8 @@ public:
     } slots3C8[5];              // 0x3C8: ~Player destroys the list of each
     int f440;                   // 0x440: frameNm of the last dismount
     int f444;                   // 0x444: 2 while the player is in the middle of a special attack
-    char pad448[0x450 - 0x448];
+    int f448;
+    char pad44C[0x450 - 0x44C];
     unsigned char f450;         // 0x450: bit 0 = the off-hand weapon is in use
     signed char f451;           // 0x451: the attack animation that was played last (1-5)
     char f452;                  // 0x452: the idle animation is looked up by name (see resetPlayerAnimations)
@@ -118,12 +134,11 @@ public:
     char pad538[0x54C - 0x538];
     AnimationState anim54C;     // 0x54C (0x28 bytes)
     ListHead list574;           // 0x574
-    int f578;                  // 0x578: the player's state (2 = idle, 5 = a special attack in progress)
+    PlayerState f578;           // 0x578: what the player is doing
     char pad57C[4];             // (blockAlloc(0x580) in playerRaisePlayer)
 
-    virtual void vfnD0();                               // 0xD0
-    virtual void vfnD8();                               // 0xD8
-    virtual int getSkillRank(int skill);                // 0xE0: the rank of a skill of the character
+    void stun(int duration);                            // 0xD0 in the table
+    int getSkillRank(int skill);                        // 0xE0: the rank of a skill of the character
 
     Player(Point3 pos, short heading, int slot, int extra);
     void castNewStyle(spellStruct *spell);
@@ -153,6 +168,7 @@ public:
     void playerPlayRandomIdle();
     void playerProcessEffectTimers();
     int playerAdvanceAnimation(float dt);
+    void playerMove(int mode, struct pad *pd, Point3 *to);
     void doSlamEffect(Creature *other);
     void drinkPotion(int a, int b, int c, int d);
     void playerFindTarget(float r);

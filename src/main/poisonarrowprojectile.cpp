@@ -1,5 +1,8 @@
 // PoisonArrowProjectile (main/SkillPoisonArrow's projectile).
 #include "gameobject.h"
+#include "creature.h"
+#include "net.h"
+#include "player.h"
 
 // skill.h clashes with creature.h (both define Spell): a stand-in with the one virtual used.
 class Skill {
@@ -16,6 +19,9 @@ public:
     virtual void vfn8();
     virtual void vfn9();
     virtual int getRankValue(int index, int rank);
+    virtual void vfn11();
+    virtual void vfn12();
+    virtual int getDamage(int index, int rank, ListHead *owner);     // vtable slot 0x70
 };
 
 extern ParticleDef poisonPoof;
@@ -61,47 +67,37 @@ void PoisonArrowProjectile::terminate(int hit)
 }
 
 #ifdef NONMATCHING
-// NONMATCHING draft of msg_collision (not yet compared, raw offsets): the owner is the linked creature at f4C; a player
-// owner (flag 0x40) hits for the skill damage plus its attack rating, anything else only when it may attack the victim
-// (vtable slot 0xA0). A player victim (0x20) is poisoned for the skill's value 3, and the arrow ends.
-struct PoisonArrowSkillVt {
-    char pad00[0x60];
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11(); virtual void v12();
-    virtual int getValue(int index, int rank, void *at);    // vtable slot 0x70
-};
-struct PoisonArrowOwnerVt {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
-    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual int canAttack(GameObject *other, GameObject *self);     // vtable slot 0xA0
-};
-extern char playerRaw[] asm("player");
+// NONMATCHING: 147 instructions against 148. All of them match up to the last test, where retail has `beqzl v0` with terminate's
+// `move a0,s0` in its delay slot and ours a `beqz` with the `li a1,3` of the call below it.
+// Damages the enemy it hits, by the skill's value plus up to a fifth. A player's arrow adds the weapon's damage and, from level 11 and 16
+// on, an extra attack flag. A creature that is hit is tinted by the skill's value 3, and the arrow ends.
+// A random number from 0 to 1.
+static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f; }
 
 void PoisonArrowProjectile::msg_collision(GameObject *other)
 {
     if (!f4C.first)
         return;
-    GameObject *owner = (GameObject *)f4C.first->object;
-    PoisonArrowSkillVt *sk = (PoisonArrowSkillVt *)skill;
-    int base = sk->getValue(0, rank, &f4C);
-    int dmg = base + (int)((float)eRand() * 0.000015258789f);
-    if (owner->flags & 0x40) {
+    int base = skill->getDamage(0, rank, &f4C);
+    int most = base + (int)(base * 0.2f * random01(this));
+    int attack = 0x10040;
+    if (((Creature *)f4C.first->object)->flags & 0x40) {
         if (other->flags & 0x01000040)
             return;
-        if ((other->flags & 0x20) && (*(unsigned *)((char *)other + 0xA0) & 0x04000000))
+        if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x04000000))
             return;
-        char *pl = playerRaw + 0xD0 + *(int *)((char *)owner + 0x3C0) * 0x5DB0;
-        gameAttackResolver(other, owner, 100000.0f, 0.0f, (float)(*(int *)(pl + 4) + base), (float)(*(int *)(pl + 8) + base), 0, 0, 0, 0);
+        if (rank >= 16)
+            attack = 0x90040;
+        else if (rank >= 11)
+            attack = 0x50040;
+        gameAttackResolver(other, ((Creature *)f4C.first->object), player[((Player *)f4C.first->object)->slot].damageMin + base, player[((Player *)f4C.first->object)->slot].damageMax + base, 100000, 0, 0, attack, 0, false);
     } else {
-        if (!((PoisonArrowOwnerVt *)owner)->canAttack(other, owner))
+        if (!((Creature *)f4C.first->object)->isEnemy(other))
             return;
-        gameAttackResolver(other, owner, 100000.0f, 0.0f, (float)base, (float)dmg, 0, 0, 0, 0);
+        gameAttackResolver(other, ((Creature *)f4C.first->object), base, most, 100000, 0, 0, attack, 0, false);
     }
     if (other->flags & 0x20)
-        *(float *)((char *)other + 0x364) = (float)((PoisonArrowSkillVt *)skill)->getValue(3, rank, skill);
+        ((Creature *)other)->flash.flashBlue = skill->getRankValue(3, rank);
     terminate(2);
 }
 #endif

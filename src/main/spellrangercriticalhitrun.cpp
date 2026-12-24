@@ -1,12 +1,29 @@
-// SpellRangerCriticalHit::run (unit main/SkillRangerCriticalHit). Like spellrootrun.cpp it includes creature.h, which owns Spell, so
-// the spell is declared here by what it defines; rank and skill (0x00, 0x08) are read through accessors.
+// SpellRangerCriticalHit::run (unit main/SkillRangerCriticalHit), on its own: the spell is declared here by what it defines.
 #include "creature.h"
 #include "vec.h"
 #include "light.h"
+#include "insphere.h"
+
+// A copy of a, scaled.
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+static inline float distance(const Point3 &a, const Point3 &b)
+{
+    float x = a.x - b.x;
+    float y = a.y - b.y;
+    float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
 
 extern int frameNm;
 struct PlayerGold;
-extern char player[];
+// One slot of the global player[] array, as far as the spell reads it.
+struct PlayerSlot {
+    char pad00[0x5570];
+    Creature *creature;         // 0x5570
+    char pad5574[0x5DB0 - 0x5574];
+};
+extern PlayerSlot player[];
 extern int nmPlayersAlive;
 extern int playersAlive[];
 extern ParticleDef aura_008D8470;
@@ -40,78 +57,44 @@ public:
     int particles;              // 0x58
     void run(Point3 p, short heading);
     void runEffect(Creature *c);
-    Skill *getSkill() { return *(Skill **)((char *)this + 8); }
-    int getRank() { return *(char *)this; }
-    Point3 inSphere()
-    {
-        Point3 v;
-        do {
-            v.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-            v.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        return v;
-    }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft from the SpellCriticalHit::run shape, 102/350 aligned, size 0x578 vs 0x56c (the particle loops and
-// the Point3 temporaries are laid out differently; the particles here get no velocity).
 // The aura's pulse: the caster's light follows it, a ring of particles of the skill's range spins around the local player,
 // and every other living player inside that range gets the effect too.
 void SpellRangerCriticalHit::run(Point3 p, short heading)
 {
-    Point3 at = p;
     age -= 0.016666666f;
     if (age < 0.0f) {
         delete this;
         return;
     }
-    Creature *c = (Creature *)caster;
-    runEffect(c);
-    int n = 0;
-    Point3 lp;
-    lp.x = c->pos.x + 0.0f;
-    lp.y = c->pos.y;
-    lp.z = c->pos.z + 60.0f;
-    *(Point3 *)&light.x = lp;
+    runEffect((Creature *)caster);
+    *(Point3 *)&light.x = caster->pos + Point3(0.0f, 0.0f, 60.0f);
     lightUpdatePosition(&light);
-    int count = getRank() + 0x36;
-    float range = (float)(getSkill()->getRankValue(1, getRank()) * 12);
-    Creature *lo = netGetLocalObject((Creature *)caster);
+    Point3 v, pos;
+    int r = rank;
+    int range = skill->getRankValue(1, rank) * 12;
+    Creature *local = netGetLocalObject((Creature *)caster);
     P_OpenParticleSystem(particles);
     Matrix34 m;
-    Point3 up;
-    up.x = lo->pos.x + 0.0f;
-    up.y = lo->pos.y;
-    up.z = lo->pos.z + 55.0f;
-    matMakeTransYaw(&m, up, 0);
+    matMakeTransYaw(&m, local->pos + Point3(0.0f, 0.0f, 55.0f), 0);
     P_SetParticleSystemMatrix(particles, &m);
-    for (n = 0; n < count; n++) {
-        Point3 a = inSphere();
-        if (a.z < 0.0f)
-            a.z = -a.z;
-        Point3 pos;
-        pos.x = a.x * range;
-        pos.y = a.y * range;
-        pos.z = a.z * range;
-        inSphere();
-        Point3 vel;
-        vel.x = 0.0f;
-        vel.y = 0.0f;
-        vel.z = 0.0f;
-        P_AddParticle(&aura_008D8470, &pos, &vel, 0.0f);
+    int perRank = 1;
+    for (int i = 0; i < r * perRank + 54; i++) {
+        v = randomPoint(this);
+        v *= 1.0f / sqrtf(dot(v, v));
+        if (v.z < 0.0f)
+            v.z = -v.z;
+        pos = times(v, range);
+        v = times(randomPoint(this), 0.0f);
+        P_AddParticle(&aura_008D8470, &pos, &v, 0.0f);
     }
     P_CloseParticleSystem(particles);
     for (int i = 0; i < nmPlayersAlive; i++) {
-        Creature *o = *(Creature **)(player + playersAlive[i] * 0x5DB0 + 0x5570);
-        if (o == (Creature *)caster)
+        Creature *o = player[playersAlive[i]].creature;
+        if (o == caster)
             continue;
-        float dx = ((Creature *)caster)->pos.x - o->pos.x;
-        float dy = ((Creature *)caster)->pos.y - o->pos.y;
-        float dz = ((Creature *)caster)->pos.z - o->pos.z;
-        if (dx * dx + dy * dy + dz * dz < range)
+        if (distance(caster->pos, o->pos) < range)
             runEffect(o);
     }
 }
-#endif

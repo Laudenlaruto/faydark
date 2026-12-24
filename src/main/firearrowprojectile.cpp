@@ -1,20 +1,45 @@
 // FireArrowProjectile (main/FireArrowProjectile).
 #include "gameobject.h"
+#include "creature.h"
+#include "net.h"
+#include "player.h"
 #include "attribute.h"
 
 extern _texture *haloTexture4;
 extern char D_00486260[];       // "fx.lmp"
 extern char D_004781C8[];       // "spel_we_firearrow_hit.anm"
 
+// The fire arrow skill as far as the arrow reads it.
+class FireArrowSkill {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual void vfn10();
+    virtual void vfn11();
+    virtual void vfn12();
+    virtual int getDamage(int index, int rank, ListHead *owner);     // vtable slot 0x70
+};
+
 class FireArrowProjectile : public GameObject {
 public:
-    char pad4C[0x54 - 0x4C];
+    ListHead f4C;               // 0x4C: linked to the archer
+    char pad50[0x54 - 0x50];
     Point3 vel;                 // 0x54
     int done;                   // 0x60
     char pad64[0x68 - 0x64];
     int age;                    // 0x68: frames in flight
-    char pad6C[0x70 - 0x6C];
+    int level;                  // 0x6C
     Light light;                // 0x70
+    FireArrowSkill *skill;      // 0xAC
     void msg_draw();
     void msg_run();
     void terminate(int hit);
@@ -64,74 +89,43 @@ void FireArrowProjectile::msg_run()
     }
 }
 
-#ifdef NONMATCHING
-// NONMATCHING draft of msg_collision (not yet compared, transcribed from the m2c draft with raw offsets): the owner's
-// skill gives the damage; a player owner (flag 0x40) hits with a fire attribute, anything else only when it may attack
-// the victim (vtable slot 0xA0). A hit leaves a burning patch on the victim (or on the arrow when the victim is solid
-// 0x200, or a longer one when it is a player-owned 0x20) and ends the arrow.
-struct FireArrowSkillVt {
-    char pad00[0x60];
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual int getValue(int index, int rank, void *at);
-};
-struct FireArrowOwnerVt {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
-    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual int canAttack(GameObject *other, GameObject *self);     // vtable slot 0xA0
-};
+// A random number from 0 to 1.
+static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f; }
 
-static void addAttr(item::description *d, short type, short v, short v1, short v2)
-{
-    setAttribute(d, type, v, v1, v2);
-}
-
+// Damages the enemy it hits by the skill's value plus up to a fifth, as fire, and leaves a patch burning where it was. A player's arrow
+// hits with the weapon's damage and carries the skill's value as a fire attribute and, from level 6, 11 and 16 on, an extra attack flag.
 void FireArrowProjectile::msg_collision(GameObject *other)
 {
-    item::description d;
-    GameObject *owner = *(GameObject **)((char *)this + 0x4C);
-    if (!owner)
+    item::description weapon;
+    if (!f4C.first)
         return;
-    FireArrowSkillVt *sk = *(FireArrowSkillVt **)((char *)this + 0xAC);
-    int level = *(int *)((char *)this + 0x6C);
-    short base = sk->getValue(0, level, (char *)this + 0x4C);
-    int dmg = base + (int)((float)eRand() * 0.000015258789f);
-    if (owner->flags & 0x40) {
+    int base = skill->getDamage(0, level, &f4C);
+    int most = base + (int)(base * 0.2f * random01(this));
+    int attack = 0x60;
+    if (((Creature *)f4C.first->object)->flags & 0x40) {
         if (other->flags & 0x01000040)
             return;
-        if ((other->flags & 0x20) && (*(unsigned *)((char *)other + 0xA0) & 0x04000000))
+        if ((other->flags & 0x20) && (((Creature *)other)->flags64 & 0x04000000))
             return;
-        addAttr(&d, 0x1F, base, 0x64, base);
-        gameAttackResolver(other, owner, 100000.0f, 0.0f, 0, 0, 0, 0, &d, false);
+        if (level >= 16)
+            attack = 0x200060;
+        else if (level >= 11)
+            attack = 0x80060;
+        else if (level >= 6)
+            attack = 0x40060;
+        setAttribute(&weapon, 31, 100, base, base);
+        gameAttackResolver(other, ((Creature *)f4C.first->object), player[((Player *)f4C.first->object)->slot].damageMin, player[((Player *)f4C.first->object)->slot].damageMax, 100000, 0, 0, attack, &weapon, false);
     } else {
-        if (!((FireArrowOwnerVt *)owner)->canAttack(other, owner))
+        if (!((Creature *)f4C.first->object)->isEnemy(other))
             return;
-        addAttr(&d, 0x15, 0, 0, 0);
-        gameAttackResolver(other, owner, (float)base, (float)dmg, 0, 0, 0, 0, &d, false);
+        setAttribute(&weapon, 21, 0, 0, 0);
+        gameAttackResolver(other, ((Creature *)f4C.first->object), base, most, 100000, 0, 0, attack, &weapon, false);
     }
-    Point3 at = (other->flags & 0x20) ? pos : other->pos;
-    if (!(other->flags & 0x20)) {
-        if (other->flags & 0x200)
-            new (blockAlloc(sizeof(StaticFire))) StaticFire(pos, 300.0f, 0x3FC, 0.5f);
-        else
-            new (blockAlloc(sizeof(StaticFire))) StaticFire(other->pos, 300.0f, 0x3FC, 0.5f);
-    } else {
-        new (blockAlloc(sizeof(StaticFire))) StaticFire(other->pos, level * 60 + 0x78, 0x3FC, 0.5f);
-    }
+    if (other->flags & 0x20)
+        new (blockAlloc(sizeof(StaticFire))) StaticFire(other->pos, 300.0f, level * 60 + 120, 0.5f);
+    else if (other->flags & 0x200)
+        new (blockAlloc(sizeof(StaticFire))) StaticFire(pos, 300.0f, 1020, 0.5f);
+    else
+        new (blockAlloc(sizeof(StaticFire))) StaticFire(other->pos, 300.0f, 1020, 0.5f);
     terminate(2);
 }
-#endif

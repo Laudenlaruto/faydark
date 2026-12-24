@@ -47,6 +47,9 @@ struct CycloneAnim {
     char f18;                   // loop flag
 };
 
+// What a player is doing. An enum of its own, so its stores do not alias the ints around them.
+enum PlayerState { PLAYER_IDLE = 2, PLAYER_CASTING = 6 };
+
 class Creature {
 public:
     char pad00[0x0C];
@@ -60,7 +63,7 @@ public:
     char anim[0x2A0];           // 0x120: the AnimationState
     int player;                 // 0x3C0
     char pad3C4[0x1B4];
-    int state;                  // 0x578
+    PlayerState state;          // 0x578 (of the player)
 };
 
 class Skill {
@@ -120,17 +123,16 @@ public:
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING draft of the constructor (transcribed from the m2c draft): a brown light on the caster, the cyclone
+// The constructor: a brown light on the caster, the cyclone
 // animation played on it for getRankValue(1) seconds, and (unless the caster is flagged 0x20000) every creature in a
 // 480-unit radius is linked as a victim.
 SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
       light(c->pos, 158, 111, 67, 0, 36.0f, 0.0f)
 {
     light.frame = frameNm;
-    c->state = 6;
+    c->state = PLAYER_CASTING;
     f78 = (CycloneAnim *)lumpFindResource(*c->lump, D_00477F50);
-    f68 = f78->f04 * 0.0166667f * skill->getRankValue(1, rank);
+    f68 = f78->f04 * 0.016666666f * skill->getRankValue(1, rank);
     f78->f14 = 0.05f;
     f78->f18 = 1;
     animAdd((AnimationState *)c->anim, (AnimationHeader *)f78, 0x23);
@@ -148,7 +150,6 @@ SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
             listOnewayLink(&victims, (ListHead *)n->object, n->object);
     }
 }
-#endif
 
 struct ParticleDef;
 extern ParticleDef swirlParticle;
