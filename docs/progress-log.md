@@ -12,6 +12,8 @@ Newest first. One entry per working session / scheduled run.
   (retail keeps a second copy of the player index).
 - Player::clone tried (328/570) and left out: it needs Player's exact member types.
 - routeMakeLattice not drafted: it reads the cop0 Count register (mfc0), which has no C++ spelling.
+- Writing `x op= y` out as `x = x op y` in the drafts, tried on only part of the 908 sites: no matches; SpellUndeadShield::run
+  and fxCreatureToIce moved closer. The rest of the sites are untried.
 - **Needs a host change** (still): the 67 `__tf` functions of main/GameObject_3 need flags in config/cflags.txt.
 
 ## 2026-12-24 (scheduled run, 07:20 UTC): exhaustive statement swaps on the drafts
