@@ -127,7 +127,7 @@ void SpellUndeadShield::run(Point3 p, short heading)
             Point3 zero(0.0f, 0.0f, 0.0f);
             for (int i = 0; i < 15; i++) {
                 modelGetShadowPos(caster->getModel(), &((Creature *)caster)->animation, zero, 0, (int)eRand() % n, &spot, 0, 0, 1.0f);
-                spot += times(randomPoint(this), 1.0f);
+                spot = spot + (times(randomPoint(this), 1.0f));
                 vel = times(randomPoint(this), 25.00036f);
                 P_AddParticle(&undeadshieldParticle1, &spot, &vel, 0.0f);
             }
