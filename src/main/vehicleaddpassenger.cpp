@@ -86,7 +86,7 @@ void Vehicle::addPassenger(int who)
     }
     boardedFrame[who] = frameNm;
     Player *p = player[who].creature;
-    p->f578 = 0x10;
     p->f530 = (int)this;
+    p->f578 = 0x10;
 }
 #endif

@@ -700,9 +700,9 @@ void pdefInit(void *def) asm("__11ParticleDef");
 
 AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1), f50(0), hasLight(0), f58(0), f60(0)
 {
-    Light *l = &light;
-    pdefInit((char *)this + 0xAC);
     lit = 0;
+    pdefInit((char *)this + 0xAC);
+    Light *l = &light;
     f140 = 1;
     flags |= 0x400F;
     particleInit(res);

@@ -102,8 +102,8 @@ Vehicle::Vehicle(Point3 at, short ang, char **tags, int placed) : GameObject(at,
     char *b1 = (char *)&pos;
     char *b2 = (char *)&pos.y;
     for (int o = 0x780, i = 3; i >= 0; i--, o += 12) {
-        *(float *)(b0 + o) = z;
         *(float *)(b1 + o) = z;
+        *(float *)(b0 + o) = z;
         *(float *)(b2 + o) = z;
     }
     index = vehicleCount;
