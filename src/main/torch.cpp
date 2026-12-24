@@ -32,6 +32,8 @@ Candle2::Candle2(Point3 pos) : GameObject(pos, 0, 0)
 void lightAdd(Light *l);
 
 #include "lightset.h"
+#include "vec.h"
+#include "insphere.h"
 
 Lamp::Lamp(Point3 pos) : GameObject(pos, 0, 0),
       light(pos, 200, 150, 50, 0, 240.0f, 1.0f)
@@ -196,7 +198,6 @@ void Lamp::msg_run()
 }
 
 #ifdef NONMATCHING
-extern ParticleDef candle2Particle;
 
 // Random point in the unit sphere, by rejection.
 static inline void randSphere(GameObject *o, Point3 *p)
@@ -207,29 +208,30 @@ static inline void randSphere(GameObject *o, Point3 *p)
         p->z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
     } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
 }
+#endif
 
+
+extern ParticleDef candle2Particle;
 // Draft (133/159 aligned, size 0x27c vs retail 0x270): same shape as Candle::msg_run, using the randSphere helper; retail
 // hoists the float constants and keeps a pointer into the stack temporaries live, so the prologue differs.
 // Throws a spark every frame (a random direction doubled, and flipped upwards); leaves the run list once its counter
 // passes 30.
 void Candle2::msg_run()
 {
-    float k = 0.29999998f;
+    float k = 0.29999999f;
     Point3 v;
     Point3 w;
-    for (int n = 0; n >= 0; n--) {
-        randSphere(this, &v);
+    for (int n = 0; n < 1; n++) {
+        inSphere(this, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = v.z * k + 3.5f;
-        randSphere(this, &w);
-        w.z *= 2.0f;
-        w.x *= 2.0f;
-        w.y *= 2.0f;
+        inSphere(this, &w);
+        w *= 2.0f;
         if (w.z < 0.0f)
             w.z = -w.z;
-        w.y = pos.y;
         w.x = pos.x;
+        w.y = pos.y;
         w.z = w.z + pos.z + 5.0f;
         P_AddParticle(&candle2Particle, &w, &v, 0.0f);
     }
@@ -240,6 +242,7 @@ void Candle2::msg_run()
     f4D++;
 }
 
+#ifdef NONMATCHING
 extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
 
 // Draft (118/196 aligned, size 0x318 vs retail 0x2fc, frame equal): the structure is right (randSphere helper), but retail

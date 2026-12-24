@@ -541,17 +541,16 @@ public:
 
 class SnowballSpell : public Projectile {
 public:
-    short roll;                // 0x54: the boulder's spin
-    char pad56[0x58 - 0x56];
+    int roll;                   // 0x54: the boulder's spin
     Point3 dir;                 // 0x58
     int expireFrame;            // 0x64
     int life;                   // 0x68
     int f6C;                    // 0x6C
     SnowballSpell(Point3 pos, Point3 dir, int life, GameObject *owner);
     void msg_draw();
+    void msg_run();
 #ifdef NONMATCHING
     void msg_collision(GameObject *other);
-    void msg_run();
 #endif
 };
 

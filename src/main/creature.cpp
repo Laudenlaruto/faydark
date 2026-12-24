@@ -1,4 +1,5 @@
 #include "creature.h"
+#include "insphere.h"
 #include "monsters.h"
 
 // One slot of the global player[] array (see net.h). Declared first: msg_poke and msg_getPokeName compile the
@@ -1653,9 +1654,6 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
 #endif
 
 
-#ifdef NONMATCHING
-// 207/231 aligned, 0x394 vs 0x39c: structure matches (knockback move, dust particle loop); registers of the
-// particle loop differ (retail: s0 = &dir, s4 = &p, s1 = 12, s2 = counter, s5 = hi(fxDust)); rasolve: partial.
 void Creature::slideBack(float dt)
 {
     float zero = 0.0f;
@@ -1691,21 +1689,16 @@ void Creature::slideBack(float dt)
             return;
         if (hit & 3)
             return;
-        for (int n = 1; n >= 0; n--) {
+        for (int n = 0; n < 2; n++) {
             Point3 at;
             at.x = pos.x - radius * 0.5f + (float)((int)eRand() % (int)radius);
             at.y = pos.y - radius * 0.5f + (float)((int)eRand() % (int)radius);
             at.z = pos.z + (float)(int)(eRand() % 10);
             Point3 dirBuf;
-            Point3 *dir = &dirBuf;
-            do {
-                dir->x = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                dir->y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                dir->z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            } while (dir->x * dir->x + dir->y * dir->y + dir->z * dir->z > 1.0f);
-            dir->x = dir->x * 10.45f;
-            dir->y = dir->y * 10.45f;
-            dir->z = dir->z * 10.45f;
+            inSphere(this, &dirBuf);
+            dirBuf.x = dirBuf.x * 10.45f;
+            dirBuf.y = dirBuf.y * 10.45f;
+            dirBuf.z = dirBuf.z * 10.45f;
             Point3 p;
             p.x = (float)((int)(eRand() % 12) - 6) + at.x;
             p.y = (float)((int)(eRand() % 12) - 6) + at.y;
@@ -1713,11 +1706,10 @@ void Creature::slideBack(float dt)
             if (levelFlags & 0x100)
                 addEffect(0x11, p);
             else
-                P_AddParticle(&fxDust, &p, dir, 0.0f);
+                P_AddParticle(&fxDust, &p, &dirBuf, 0.0f);
         }
     }
 }
-#endif
 
 // Three sweeps of `radius` along `ang`: from the point itself and from the points a `lateral` distance to
 // either side; the result is the shortest fraction (0..1) any of them gets. The probes are pathIsClear expanded

@@ -2,6 +2,8 @@
 #include "gameobject.h"
 #include "creature.h"
 #include "math3d.h"
+#include "vec.h"
+#include "insphere.h"
 
 void matRot(Matrix33 *m, int axis, short ang);
 
@@ -26,32 +28,29 @@ public:
 #ifdef NONMATCHING
 // NONMATCHING: first draft, 62/173 aligned, size 0x2b4 vs 0x294: the angle and force constants are copied from Boat's draft, and the water kick is guessed from m2c.
 // The skull boat's engine push, plus a random splash while it moves.
+#endif
+
+
+// A copy of a, scaled.
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+// How long *p is.
+static inline float vecLength(Point3 *p) { return sqrtf(p->x * p->x + p->y * p->y + p->z * p->z); }
+
 int SkulBoat::doMyUniqueForces()
 {
-    Point3 ofs;
-    ofs.x = 0.0f;
-    ofs.y = 191.0f;
-    ofs.z = 0.0f;
-    Matrix33 m = orient;
-    matRot(&m, 2, (short)(-f320 * 0.005555555224f * 57.29578f));
     Point3 force;
-    force.x = -m.m[3] * (f2E4 * 1216.0f);
-    force.y = -m.m[4] * (f2E4 * 1216.0f);
-    force.z = -m.m[5] * (f2E4 * 1216.0f);
+    Point3 ofs(0.0f, 191.0f, 0.0f);
+    Matrix33 m = orient;
+    matRot(&m, 2, (short)(-f320 / 180.0f * 32767.0f));
+    force.x = -m.m[3] * (f2E4 * 2671.0f);
+    force.y = -m.m[4] * (f2E4 * 2671.0f);
+    force.z = -m.m[5] * (f2E4 * 2671.0f);
     accumForceAndTorque(&ofs, &force, 0);
-    if (f4A4.x * f4A4.x + f4A4.y * f4A4.y + f4A4.z * f4A4.z > 0.0f) {
-        Point3 v;
-        do {
-            v.x = eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            v.y = eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            v.z = eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        Point3 p;
-        p.x = pos.x + v.x * 80.0f;
-        p.y = pos.y + v.y * 80.0f;
-        p.z = pos.z + -30.0f;
-        worldPerturbWater(world, p, 400.0f, 48.0f);
+    if (vecLength(&f4A4) > 0.0f) {
+        Point3 d = times(randomPoint(this), 80.0f);
+        d.z = -30.0f;
+        worldPerturbWater(world, pos + d, 400.0f, 48.0f);
     }
     return 1;
 }
-#endif

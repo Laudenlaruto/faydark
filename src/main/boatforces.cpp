@@ -2,6 +2,8 @@
 #include "gameobject.h"
 #include "creature.h"
 #include "math3d.h"
+#include "vec.h"
+#include "insphere.h"
 
 void matRot(Matrix33 *m, int axis, short ang);
 
@@ -23,32 +25,26 @@ public:
 
 #ifdef NONMATCHING
 // NONMATCHING: first draft, 63/166 aligned, size 0x298 vs 0x268: retail copies the matrix and sums the random vector differently.
+#endif
+
+
+// A copy of a, scaled.
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
 int Boat::doMyUniqueForces()
 {
-    Point3 ofs;
-    ofs.x = 0.0f;
-    ofs.y = 191.0f;
-    ofs.z = 0.0f;
-    Matrix33 m = orient;
-    matRot(&m, 2, (short)(f320 * 0.005555555224f * 57.29578f));
     Point3 force;
+    Point3 ofs(0.0f, 191.0f, 0.0f);
+    Matrix33 m = orient;
+    matRot(&m, 2, (short)(f320 / 180.0f * 32767.0f));
     force.x = -m.m[3] * (f2E4 * 1216.0f);
     force.y = -m.m[4] * (f2E4 * 1216.0f);
     force.z = -m.m[5] * (f2E4 * 1216.0f);
     accumForceAndTorque(&ofs, &force, 0);
     if (f2E4 != 0.0f && !(frameNm & 3)) {
-        Point3 v;
-        do {
-            v.x = eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            v.y = eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            v.z = eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        Point3 p;
-        p.x = pos.x + v.x * 60.0f;
-        p.y = pos.y + v.y * 60.0f;
-        p.z = pos.z + 0.0f;
-        worldPerturbWater(world, p, 400.0f, 24.0f);
+        Point3 d = times(randomPoint(this), 60.0f);
+        d.z = 0.0f;
+        worldPerturbWater(world, pos + d, 400.0f, 24.0f);
     }
     return 1;
 }
-#endif

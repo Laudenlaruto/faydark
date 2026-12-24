@@ -2,6 +2,8 @@
 #include "gameobject.h"
 #include "creature.h"
 #include "list.h"
+#include "vec.h"
+#include "insphere.h"
 
 extern int frameNm;
 extern char D_00486520[];       // "fx.lmp"
@@ -23,55 +25,24 @@ public:
     void msg_run();
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 148/419 aligned, size 0x610 vs 0x68c: retail uses more saved float registers (frame 336) and loops differently. The PhProp texture and flag arguments are guesses.
 // Flies on, throwing ice sparks; when it stops it plays a shatter sound and sprays ice chunks.
 void FrostShard::msg_run()
 {
+    Point3 v, p;
     for (int i = 0; i < 30; i++) {
-        Point3 p, v;
-        do {
-            p.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            p.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            p.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (p.x * p.x + p.y * p.y + p.z * p.z > 1.0f);
-        p.x *= 9.036941528f;
-        p.y *= 9.036941528f;
-        p.z *= 9.036941528f;
-        p.x += pos.x;
-        p.y += pos.y;
-        p.z += pos.z;
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        v.x *= 31.19820595f;
-        v.y *= 31.19820595f;
-        v.z *= 31.19820595f;
+        inSphere(this, &p);
+        p *= 9.036942f;
+        p += pos;
+        inSphere(this, &v);
+        v *= 31.198206f;
         P_AddParticle(&shockoffrostParticle1, &p, &v, 0.0f);
     }
     for (int i = 0; i < 20; i++) {
-        Point3 p, v;
-        do {
-            p.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            p.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            p.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (p.x * p.x + p.y * p.y + p.z * p.z > 1.0f);
-        p.x *= 6.999896526f;
-        p.y *= 6.999896526f;
-        p.z *= 6.999896526f;
-        p.x += pos.x;
-        p.y += pos.y;
-        p.z += pos.z;
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        v.x *= 16.00000572f;
-        v.y *= 16.00000572f;
-        v.z *= 16.00000572f;
+        inSphere(this, &p);
+        p *= 6.999897f;
+        p += pos;
+        inSphere(this, &v);
+        v *= 16.000006f;
         P_AddParticle(&shockoffrostParticle2, &p, &v, 0.0f);
     }
     f5C -= 2000;
@@ -83,23 +54,19 @@ void FrostShard::msg_run()
     if (r & 1)
         stop = 0;
     if (frameNm >= stop) {
-        char name[80];
+        char name[64];
         sprintf(name, D_00479888, eRand() % 3 + 1);
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486520, name), pos, 1.0f);
         addEffect(10, pos);
-        for (int n = 0; n < (int)((float)(int)eRand() * 0.0000152587890625f * 4.0f); n++) {
-            PhProp *c = (PhProp *)blockAlloc(0x248);
+        for (int n = 0; n < (int)((int)eRand() * 0.0000152587890625f * 4.0f); n++) {
+            PhProp *c = new (blockAlloc(0x248)) PhProp(pos, D_00486520, D_00479868, D_00479878, 1 << n, 0x112, 0, 1.0f);
             if (c) {
-                new (c) PhProp(pos, D_00486520, D_00479868, D_00479878, 0, 0, 0, 1.0f);
-                if (c) {
-                    *(float *)((char *)c + 0xFC) = *(float *)((char *)c + 0xFC) * 0.2999999821f + vel.x * 0.2999999821f * 1.715999961f;
-                    *(float *)((char *)c + 0x30) *= 0.5999999642f;
-                    *(float *)((char *)c + 0x100) = *(float *)((char *)c + 0x100) * 0.2999999821f + vel.y * 0.2999999821f * 1.715999961f;
-                    c->initStuff(0x112);
-                }
+                *(float *)((char *)c + 0xFC) = *(float *)((char *)c + 0xFC) * 0.3f + vel.x * 0.3f * 1.716f;
+                *(float *)((char *)c + 0x100) = *(float *)((char *)c + 0x100) * 0.3f + vel.y * 0.3f * 1.716f;
+                *(float *)((char *)c + 0x30) *= 0.6f;
+                c->initStuff(0x112);
             }
         }
         delete this;
     }
 }
-#endif

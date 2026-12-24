@@ -3,6 +3,9 @@
 #include "monsters.h"
 #include "lightset.h"
 #include "attribute.h"
+#include "vec.h"
+#include "vec.h"
+#include "insphere.h"
 
 void beetleProjectile::msg_collision(GameObject *other)
 {
@@ -243,7 +246,6 @@ void FireBeetle::msg_draw()
     *pp = saved;
 }
 
-#ifdef NONMATCHING
 extern ParticleDef fuseParticle asm("fuseParticle_007D72B0");
 extern ParticleDef smokeParticle asm("smokeParticle_007D7300");
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
@@ -252,67 +254,43 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 // (frame past f_EC) it plays its sound, scatters five loose fires and scorch marks around it and deletes itself.
 void beetleProjectile::msg_run()
 {
-    Point3 *pp = &pos;
     Point3 v;
     for (int n = 0; n < 2; n++) {
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        inSphere(this, &v);
         if (v.z < 0.0f)
             v.z = -v.z;
-        v.x *= 5.0f;
-        v.y *= 5.0f;
-        v.z = v.z * 5.0f * 5.0f;
-        P_AddParticle(&fuseParticle, pp, &v, 0.0f);
+        v *= 5.0f;
+        v.z *= 5.0f;
+        P_AddParticle(&fuseParticle, &pos, &v, 0.0f);
     }
-    do {
-        v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+    inSphere(this, &v);
     if (v.z < 0.0f)
         v.z = -v.z;
-    v.x *= 1.28f;
-    v.y *= 1.28f;
-    v.z = v.z * 1.28f * 24.72f;
-    P_AddParticle(&smokeParticle, pp, &v, 0.0f);
+    v *= 1.28f;
+    v.z *= 24.72f;
+    P_AddParticle(&smokeParticle, &pos, &v, 0.0f);
     f1AC.z -= 8.9999991f;
-    Point3 d = f1AC;
-    if (move(d))
+    if (move(f1AC))
         *(int *)((char *)this + 0xEC) = 0;
     if (frameNm >= *(int *)((char *)this + 0xEC)) {
         soundPlaySequence((AnimationHeader *)f1C8, this, 1.0f);
         for (int n = 0; n < 5; n++) {
             Point3 pt;
-            do {
-                pt.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-                pt.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-                pt.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            } while (pt.x * pt.x + pt.y * pt.y + pt.z * pt.z > 1.0f);
-            pt.x *= 20.0f;
-            pt.y *= 20.0f;
-            pt.z *= 20.0f;
-            pt.x += pp->x;
-            pt.y += pp->y;
-            pt.z += pp->z;
-            pt.z = worldFindHeight(world, *pp, 6.0f) + 1.0f;
+            inSphere(this, &pt);
+            pt *= 20.0f;
+            pt += pos;
+            pt.z = worldFindHeight(world, pos, 6.0f) + 1.0f;
             if (f1C4.first) {
                 void *mem = blockAlloc(0x54);
                 if (mem)
                     new (mem) LooseFire(pt, (GameObject *)f1C4.first->object);
             }
-            Point3 q;
-            q.x = pt.x;
-            q.y = pt.y;
-            q.z = pt.z + 1.0f;
+            Point3 q = Point3(pt.x, pt.y, pt.z + 1.0f);
             floorAdd(q, eRand(), 24.0f, 9, 0);
         }
         delete this;
     }
 }
-#endif
 
 extern char D_00470510[];
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);

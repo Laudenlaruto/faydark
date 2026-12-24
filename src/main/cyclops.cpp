@@ -1,6 +1,8 @@
 // Unit main/Cyclops.
 #include "monsters.h"
 #include "gameobject.h"
+#include "vec.h"
+#include "insphere.h"
 
 // Reads the creature's state; a cyclops that was in state 10 comes back with its c28 byte at 0x78.
 int Cyclops::msg_load(char *buf)
@@ -38,7 +40,6 @@ extern ParticleDef hitParticleDust2_007D70C0;
 extern GameObject::resourceMap cyclopsResourceMap[][27];
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
 // Draft, frame size (0xB0) and logic agree, registers do not: retail keeps a second copy of &vel in s6 (the rejection
 // loop writes through s3, the scaling and the call use s6) and one more saved register; ours folds the two pointers and
 // hoists the particle def's address into s8.
@@ -48,34 +49,18 @@ void objectAddToSlowRunList(GameObject *o);
 void Cyclops::generateDust(Point3 at)
 {
     Point3 base = at;
-    Point3 *b = &base;
-    int i = 0;
-    do {
-        Point3 vel;
-        Point3 p;
-        Point3 *pp = &p;
-        Point3 *pv = &vel;
-        Point3 *d = &vel;
-        do {
-            d->x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            d->y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            d->z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (d->x * d->x + d->y * d->y + d->z * d->z > 1.0f);
-        i++;
-        pv->x *= 3.45f;
-        vel.y *= 3.45f;
-        vel.z *= 3.45f;
+    for (int i = 0; i < 50; i++) {
+        Point3 vel, p;
+        inSphere(this, &vel);
+        vel *= 3.45f;
         short ang = eRand();
-        p.x = (float)(eRand() % 50) * icos(ang);
-        p.y = (float)(eRand() % 50) * isin(ang);
-        p.z = (float)(eRand() % 20 - 10);
-        pp->x += b->x;
-        p.y += b->y;
-        p.z += b->z;
-        P_AddParticle(&hitParticleDust2_007D70C0, pp, pv, 0.0f);
-    } while (i < 50);
+        p.x = (float)(int)(eRand() % 50) * icos(ang);
+        p.y = (float)(int)(eRand() % 50) * isin(ang);
+        p.z = (float)((int)(eRand() % 20) - 10);
+        p += base;
+        P_AddParticle(&hitParticleDust2_007D70C0, &p, &vel, 0.0f);
+    }
 }
-#endif
 
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animGlobalSync(AnimationState *a);

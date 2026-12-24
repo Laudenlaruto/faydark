@@ -144,9 +144,7 @@ public:
     unsigned char f4D;
     Candle2(Point3 pos);
     GameObject *clone();
-#ifdef NONMATCHING
     void msg_run();
-#endif
 };
 
 class TestLocation : public GameObject {
@@ -397,9 +395,7 @@ public:
     FireTrail(Point3 pos, Point3 dir, int f5C, GameObject *owner, float seconds);
     GameObject *clone();
     void msg_collision(GameObject *other);
-#ifdef NONMATCHING
     void msg_run();
-#endif
 };
 
 class FireTrailMaker : public GameObject {
@@ -1098,10 +1094,10 @@ public:
     GameObject *fB8;
     int fBC;
     GameObject *clone();
+    void msg_collision(GameObject *other);
+    void msg_run();
 #ifdef NONMATCHING
     HolyBolt(Point3 at, int heading, int rank, Creature *owner, Skill *skill);
-    void msg_run();
-    void msg_collision(GameObject *other);
 #endif
 };
 
@@ -1123,7 +1119,7 @@ public:
     int f60;
     int f64;
     float f68;
-    unsigned short f6C;
+    short f6C;
     unsigned short f6E;
     int f70;
     DummyDamager(Point3 pos, Point3 vel, int a, int radius, int flags, float f, int c, Creature *owner, short s);
@@ -1325,9 +1321,7 @@ public:
     beetleProjectile(Point3 at, Point3 dir, int h, Creature *owner, int a, int b, int c, int d, int e, AnimationHeader *hdr);
     GameObject *clone();
     void msg_collision(GameObject *other);
-#ifdef NONMATCHING
     void msg_run();
-#endif
 };
 
 // Spatial grids and name hashes of the object system.

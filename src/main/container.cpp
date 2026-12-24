@@ -8,6 +8,7 @@
 #include "vec.h"
 #include "map.h"
 #include "attribute.h"
+#include "insphere.h"
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
@@ -460,39 +461,33 @@ extern ParticleDef teleportParticle1, teleportParticle2;
 // NONMATCHING: 111/159 aligned, 0x274 vs 0x27c; the structure is retail's (a pos pointer per loop, signed eRand) but the
 // scheduler loads pos.z first and keeps the two Point3 base registers the other way round (s3/s4).
 // Sprays two kinds of particles over the pad every frame, scattered across its width and a 65-unit-high column.
-#ifdef NONMATCHING
+// A random number from -0.5 to 0.5.
+static inline float randomCentered(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f + -0.5f; }
+
 void Teleporter::msg_run()
 {
-    objectActivationCheck(0x258);
-    for (int i = 0; i >= 0; i--) {
+    objectActivationCheck(600);
+    for (int i = 0; i < 1; i++) {
         Point3 p;
-        Point3 v;
-        Point3 *at = &pos;
-        float r = (float)(int)eRand() * 0.0000152587890625f + -0.5f;
-        p.x = 2.0f * (icos(heading) * r * 27.0f);
-        p.y = 2.0f * (isin(heading) * r * 27.0f);
-        p.z = 2.0f * (((float)(int)eRand() * 0.0000152587890625f + -0.5f) * 65.0f) + 65.0f + at->z;
-        p.x += at->x;
-        p.y += at->y;
-        v.x = v.y = v.z = 0.0f;
+        float r = randomCentered(this);
+        p.x = icos(heading) * r * 27.0f * 2.0f;
+        p.y = isin(heading) * r * 27.0f * 2.0f;
+        p.z = randomCentered(this) * 65.0f * 2.0f + 65.0f;
+        p += pos;
+        Point3 v(0.0f, 0.0f, 0.0f);
         P_AddParticle(&teleportParticle1, &p, &v, 0.0f);
     }
-    for (int i = 0; i >= 0; i--) {
+    for (int i = 0; i < 1; i++) {
         Point3 p;
-        Point3 v;
-        Point3 *at = &pos;
-        float r = (float)(int)eRand() * 0.0000152587890625f + -0.5f;
-        p.x = 2.0f * (icos(heading) * r * 27.0f);
-        p.y = 2.0f * (isin(heading) * r * 27.0f);
-        p.z = 2.0f * (((float)(int)eRand() * 0.0000152587890625f + -0.5f) * 65.0f) + 65.0f;
-        p.x += at->x;
-        p.y += at->y;
-        p.z += at->z;
-        v.x = v.y = v.z = 0.0f;
+        float r = randomCentered(this);
+        p.x = icos(heading) * r * 27.0f * 2.0f;
+        p.y = isin(heading) * r * 27.0f * 2.0f;
+        p.z = randomCentered(this) * 65.0f * 2.0f + 65.0f;
+        p += pos;
+        Point3 v(0.0f, 0.0f, 0.0f);
         P_AddParticle(&teleportParticle2, &p, &v, 0.0f);
     }
 }
-#endif
 
 
 // Draws the crystal (with a shadow); once poked (f80 counts the frames) the ambient light is raised and a pulsing halo
@@ -999,40 +994,26 @@ void Chest::msg_run()
         Point3 at;
         modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, heading, 0, 0, &at, 0, 1.0f);
         Point3 v;
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        inSphere(this, &v);
         if (v.z < 0.0f)
             v.z = -v.z;
         v.x *= 5.0f;
         v.y *= 5.0f;
         v.z = v.z * 5.0f * 5.0f;
         P_AddParticle(&fuseParticle, &at, &v, 0.0f);
-        do {
-            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        inSphere(this, &v);
         if (v.z < 0.0f)
             v.z = -v.z;
-        v.x *= 1.28f;
+        v.z *= 1.28f * 24.72f;
         v.y *= 1.28f;
-        v.z = v.z * 1.28f * 24.72f;
+        v.x *= 1.28f;
         P_AddParticle(&smokeParticle, &at, &v, 0.0f);
         if ((float)(frameNm - f50) > 90.0f) {
-            Point3 p;
-            p.x = pos.x;
-            p.y = pos.y;
-            p.z = pos.z + 14.7f;
+            Point3 p = Point3(pos.x, pos.y, pos.z + 14.7f);
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_00470BF0), this, 1.0f);
             makeExplosion(p, 2.0f);
             objectRadialDamage(this, pos, 4, 0.0f, 0.0f, 0x40800, 0, 0);
-            Point3 q;
-            q.x = pos.x;
-            q.y = pos.y;
-            q.z = pos.z + 1.0f;
+            Point3 q = Point3(pos.x, pos.y, pos.z + 1.0f);
             floorAdd(q, eRand(), 48.0f, 9, 0);
             void *mem = blockAlloc(sizeof(LightEffect));
             if (mem)
@@ -1883,39 +1864,29 @@ extern ParticleDef fireTrailParticle, trackfireTrailParticle;
 
 // NONMATCHING: 108/170 aligned, 0x294 vs 0x2a8 (retail keeps five Point3 slots, the copies w/u get folded here). Four sparks per frame, each thrown from a random point in the unit sphere,
 // shrinking as the trail's end frame approaches; the trail removes itself once the end frame is reached.
-#ifdef NONMATCHING
+
+
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
 void FireTrail::msg_run()
 {
     int left = f58 - frameNm;
     float fade = (float)left * 0.03f;
     if (fade > 1.0f)
         fade = 1.0f;
-    float speed = 2.4f;
-    for (int i = 3; i >= 0; i--) {
+    for (int i = 0; i < 4; i++) {
         float t = (float)(int)eRand() * 0.0000152587890625f;
         float s = 1.0f - t;
         Point3 p(pos.x * t + f4C.x * s, pos.y * t + f4C.y * s, pos.z * t + f4C.z * s);
-        Point3 d;
-        float len;
-        do {
-            d.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            d.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            d.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            len = d.x * d.x + d.y * d.y + d.z * d.z;
-        } while (len > 1.0f);
-        Point3 w = d;
-        Point3 u(w.x * speed, w.y * speed, w.z * speed);
-        Point3 v = u;
+        Point3 v;
+        v = times(randomPoint(this), 2.4f);
         v.z += 7.5f;
-        v.x *= fade;
-        v.y *= fade;
-        v.z *= fade;
-        P_AddParticle((signed char)f5C ? &trackfireTrailParticle : &fireTrailParticle, &p, &v, 0.0f);
+        v *= fade;
+        P_AddParticle(*(signed char *)&f5C ? &trackfireTrailParticle : &fireTrailParticle, &p, &v, 0.0f);
     }
     if (left <= 0)
         delete this;
 }
-#endif
 
 extern char D_00485448[];   // the key of the items a chest holds by name
 extern char D_00485450[];   // the key of the number of potions

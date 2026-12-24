@@ -756,3 +756,19 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   wrong: only `tools/match.py` compares it.
 - **A virtual that is declared only for drafts changes which function is called** in the build: LavaMonster's constructor calls its
   own getModel. `match.py` defines NONMATCHING, the build does not: take the declaration out of its guard with the function.
+
+## Shapes from the particle and projectile family (2026-12-24, second batch)
+
+- **Random point in a sphere** is an inline helper: `inSphere(this, &v)` or, by value, `randomPoint(this)` (insphere.h). Scaling is
+  another one: `vel = times(randomPoint(this), 13.0f)` with `times(const Point3 &, float)`; as an initialiser or as an
+  assignment are different code.
+- Write whole-vector operators (`v *= k; p += pos;`, vec.h) rather than one line per field.
+- Declaration order decides stack slots (first declared is lowest); loops sharing the same vectors had them declared once above.
+- Count loops up (`i < 1` too); the compiler reverses them itself. `if (r > 0.0f) continue; x = a;` and `if (!(r > 0.0f)) x = a;`
+  differ in the branch.
+- A named constant (`float speed = 57.6f;`) before a loop puts its load ahead of the counter.
+- The type of a counter field shows (`li 0xffff` or `addiu -1`, lhu or lw). `(int)(eRand() % 32767) - 0x4000` gives `addiu -16384`.
+- `scale * scale * k / 120.0f` keeps both constants, in that order. "Code identical" can still have wrong constants: run match.py.
+- A constructor both standalone and inlined elsewhere: standalone copy in a `...ctor.cpp`, `inline` one in the user's file.
+- A by-value parameter copied to sp+16 (not sp+0) means some call in the function passes arguments on the stack.
+  SpellUndeadShield::run has this and 96 unused bytes, probably from code compiled out.

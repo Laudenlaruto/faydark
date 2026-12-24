@@ -515,10 +515,10 @@ dustCloud::dustCloud(Point3 pos, int delay, int rate, int a, int b) : GameObject
 
 extern ParticleDef hitParticleDust2_007D69C0;
 #include "monsters.h"
+#include "insphere.h"
 
 // Until it ends, the cloud puffs out f5C / 10 dust particles a frame from random points within f60 units (the radius
 // grows towards f5C); every second it hurts everything in its box (f68 damage), except Cyclopes when f64 is 0.
-#ifdef NONMATCHING // 212/263 aligned: register numbering and the typeid loop's branch-likely shape differ
 void dustCloud::msg_run()
 {
     if (frameNm < f58) {
@@ -527,55 +527,29 @@ void dustCloud::msg_run()
         for (int i = 0; i < f5C / 10; i++) {
             Point3 vel;
             Point3 at;
-            do {
-                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            Point3 *pa = &at;
-            Point3 *pp = &pos;
-            pa->x = pa->x * f60;
-            at.y = at.y * f60;
-            at.z = at.z * f60;
-            pa->x = pa->x + pp->x;
-            at.y = at.y + pp->y;
-            at.z = at.z + pp->z;
-            Point3 *pv = &vel;
-            do {
-                pv->x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                pv->y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                pv->z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (pv->x * pv->x + pv->y * pv->y + pv->z * pv->z > 1.0f);
-            vel.x *= 5.0f;
-            vel.y *= 5.0f;
-            vel.z *= 5.0f;
+            inSphere(this, &at);
+            at *= f60;
+            at += pos;
+            inSphere(this, &vel);
+            vel *= 5.0f;
             P_AddParticle(&hitParticleDust2_007D69C0, &at, &vel, 0.0f);
         }
         if (frameNm % 60 == 0) {
             GameObject *list[64];
             float r = (float)(int)f60;
-            Point3 lo, hi;
-            lo.x = pos.x - r;
-            lo.y = pos.y - r;
-            lo.z = pos.z - r;
-            hi.x = pos.x + r;
-            hi.y = pos.y + r;
-            hi.z = pos.z + r;
+            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
+            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
             objectFindInBox(lo, hi, list, 64);
-            GameObject **p = list;
-            if (list[0]) {
-                do {
-                    GameObject *o = *p++;
-                    if (f64 || !(typeid(*o) == typeid(Cyclops)))
-                        gameAttackResolver(o, 0, (float)f68, (float)f68, 100000, 0, 0, 0x5000040, 0, false);
-                } while (*p);
+            for (int i = 0; list[i]; i++) {
+                GameObject *o = list[i];
+                if (f64 || !(typeid(*o) == typeid(Cyclops)))
+                    gameAttackResolver(o, 0, (float)f68, (float)f68, 100000, 0, 0, 0x5000040, 0, false);
             }
         }
     } else {
         delete this;
     }
 }
-#endif
 
 // A shaft of light that lives for `life` frames.
 GlowingShaft::GlowingShaft(Point3 pos, int life, int a, int b, int c) : GameObject(pos, 0, 0)
@@ -674,7 +648,7 @@ FrostStormIceChunk::FrostStormIceChunk(Point3 pos, int drawFlags)
 {
 }
 
-PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c)
+inline PhIce::PhIce(Point3 pos, char *lump, char *model, char *texture, long drawFlags, int c)
     : PhProp(pos, lump, model, texture, drawFlags, c, 0, 1.0f)
 {
     f24C = 0;
@@ -780,72 +754,39 @@ void FrostStormIceShard::msg_draw()
 
 extern ParticleDef froststormParticle3;
 
-#ifdef NONMATCHING
-// NONMATCHING draft from the asm (same shape as dustCloud::msg_run), 175/362 aligned, size 0x510 vs 0x5a8.
 // The shard falls (gravity -0.404) leaving a trail of frost particles, and shatters into a burst of them when it is within 16
 // units of the floor, or when its time is up; after that it is deleted.
 void FrostStormIceShard::msg_run()
 {
-    if (f4C == 0 && frameNm < expireFrame) {
+    if (f4C == 0 && expireFrame > frameNm) {
         vel.z += -0.403998971f;
-        pos.x += vel.x;
-        pos.y += vel.y;
-        pos.z += vel.z;
-        for (int i = 0; i < scale * 0.008333332837f * (scale * 4.072700977f); i++) {
+        pos += vel;
+        for (int i = 0; i < scale * scale * 4.0727011f / 120.0f; i++) {
             Point3 at;
             Point3 v;
-            do {
-                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            at.x *= 0.8540049791f;
-            at.y *= 0.8540049791f;
-            at.z *= 0.8540049791f;
-            at.x += pos.x;
-            at.y += pos.y;
-            at.z += pos.z;
-            do {
-                v.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 1.078003883f;
-            v.y *= 1.078003883f;
-            v.z *= 1.078003883f;
+            inSphere(this, &at);
+            at *= 0.85400498f;
+            at += pos;
+            inSphere(this, &v);
+            v *= 1.0780039f;
             P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
         }
         if (pos.z - worldFindHeight(world, pos, radius) < 16.0f)
             f4C = 1;
     } else {
-        for (int i = 0; i < scale * scale * 4.072700977f; i++) {
+        for (int i = 0; i < scale * scale * 4.0727011f; i++) {
             Point3 at;
             Point3 v;
-            do {
-                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            at.x *= 0.8540049791f;
-            at.y *= 0.8540049791f;
-            at.z *= 0.8540049791f;
-            at.x += pos.x;
-            at.y += pos.y;
-            at.z += pos.z;
-            do {
-                v.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 10.78003883f;
-            v.y *= 10.78003883f;
-            v.z *= 10.78003883f;
+            inSphere(this, &at);
+            at *= 0.85400498f;
+            at += pos;
+            inSphere(this, &v);
+            v *= 10.780039f;
             P_AddParticle(&froststormParticle3, &at, &v, 0.0f);
         }
         delete this;
     }
 }
-#endif
 
 #include "lightset.h"
 
@@ -951,9 +892,7 @@ void soundStopSound(int id);
 void RainOfFireSpell::msg_run()
 {
     if (f50 < frameNm) {
-        pos.x = pos.x + f60.x;
-        pos.y = pos.y + f60.y;
-        pos.z = pos.z + f60.z;
+        pos = f60 + pos;
         Point3 at = pos;
         f54 = f54 * f58;
         *(Point3 *)&light.x = at;
@@ -966,44 +905,36 @@ void RainOfFireSpell::msg_run()
         light.intensity = inv;
         if (f58 == 1.0f) {
             for (int i = 0; i < 5; i++) {
-                int a = eRand();
+                short a = eRand();
                 float d = (int)eRand() * 0.0000152587890625f * f54;
                 Point3 vel;
-                do {
-                    vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                    vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                    vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-                vel.x *= 10.0f;
-                vel.y *= 10.0f;
-                vel.z *= 10.0f;
-                Point3 p(pos.x + icos(a) * d, pos.y + isin(a) * d, pos.z + 113.0f);
+                inSphere(this, &vel);
+                vel = vel * 10.0f;
+                Point3 p;
+                p = Point3(pos.x + icos(a) * d, pos.y + isin(a) * d, 113.0f + pos.z);
                 P_AddParticle(&rainoffireCloud, &p, &vel, 0.0f);
             }
-            for (int i = 4; i >= 0; i--) {
+            for (int i = 0; i < 5; i++) {
                 int a = (short)eRand();
                 float d = (int)eRand() * 0.0000152587890625f;
                 Point3 p(icos(a) * (d * f54), isin(a) * (d * f54), 0.0f);
                 p.z = 89.0f - (int)eRand() * 0.0000152587890625f * 20.0f;
                 Point3 zero(0.0f, 0.0f, 0.0f);
                 p.x += pos.x;
-                p.y += pos.y;
+                p.y = pos.y + p.y;
                 p.z += pos.z;
                 P_AddParticle(&rainoffireDrops, &p, &zero, 0.0f);
             }
         }
         if (frameNm % 60 == 0) {
             Point3 lo(pos.x - f54, pos.y - f54, pos.z - f54);
-            Point3 hi(pos.x + f54, pos.y + f54, pos.z + f54);
             GameObject *list[64];
-            objectFindInBox(lo, hi, list, 64);
-            Creature *caster = f6C.first ? (Creature *)((__listNode *)f6C.first)->object : 0;
+            objectFindInBox(lo, Point3(pos.x + f54, pos.y + f54, pos.z + f54), list, 64);
             for (GameObject **p = list; *p; p++) {
-                if (caster->isEnemy(*p)) {
+                if ((f6C.first ? (Creature *)((__listNode *)f6C.first)->object : 0)->isEnemy(*p)) {
                     item::description d;
                     setAttribute(&d, 0x15, f5C, f5C, 0);
-                    GameObject *c2 = f6C.first ? (GameObject *)((__listNode *)f6C.first)->object : 0;
-                    gameAttackResolver(*p, c2, (float)f5C, (float)f5C, 100000, 0, 0, 0, &d, false);
+                    gameAttackResolver(*p, (f6C.first ? (GameObject *)((__listNode *)f6C.first)->object : 0), (float)f5C, (float)f5C, 100000, 0, 0, 0, &d, false);
                 }
             }
         }
@@ -1086,6 +1017,16 @@ static inline unsigned int eRandStep()
     return eRandState >> 16;
 }
 
+// A random point in the unit sphere, from the global state.
+static inline void inSphere(Point3 *p)
+{
+    do {
+        p->x = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->y = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->z = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+
 extern ParticleDef crispyCritterParticle;
 
 // Burns a creature to a crisp: embers at its shadow points, as many as the cubed size of the point's neighbourhood allows,
@@ -1118,7 +1059,6 @@ void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *ani
     }
 }
 
-#ifdef NONMATCHING
 // Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
 void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
                     float unused, int attach)
@@ -1135,11 +1075,7 @@ void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *
         modelGetShadowPos(weapon, &mat, i, &p, &f);
         for (int k = 0; k < 3; k++) {
             Point3 dir;
-            do {
-                dir.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                dir.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                dir.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
+            inSphere(&dir);
             dir.x *= 3.45f;
             dir.y *= 3.45f;
             dir.z = dir.z * 3.45f - 4.0f;
@@ -1151,11 +1087,9 @@ void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *
         }
     }
 }
-#endif
 
 extern ParticleDef fireElementalBurstParticle;
 
-#ifdef NONMATCHING
 // Draft, 114/222 aligned, 0x370 vs 0x378: retail tests the budget only after each spark (`if (acc > 0) do {...} while (budget > 0
 // && acc > 0)`, which came out smaller, 0x360) and orders the additions of the start point differently. Same shape as
 // crispyCritterEffect.
@@ -1180,35 +1114,27 @@ void fxRunCreatureFireBurst(_modelHeader *model, AnimationState *anim, Point3 at
     int count = modelGetNmShadowPoints(model);
     if (!count)
         return;
-    Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-    at.x += push.x;
-    at.y += push.y;
+    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+    at += push;
     while (budget > 0) {
         Point3 p;
         float f;
         burst->point = (int)eRandStep() % count;
         modelGetShadowPos(model, anim, at, heading, burst->point, &p, &f, 0, scale);
         burst->left = f * f;
-        while (burst->left > 0.0f && budget > 0) {
+        while (burst->left > 0.0f) {
             burst->left -= 28315000.0f;
             budget--;
             float s = f * 0.00001f * 35.35f;
-            Point3 start;
-            Point3 vel;
-            start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-            start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-            start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-            start.x += p.x;
-            start.y += p.y;
-            start.z += p.z;
-            vel.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f;
-            vel.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f;
-            vel.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f;
+            Point3 start(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
+            start += p;
+            Point3 vel(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 40.6f);
             P_AddParticle(&fireElementalBurstParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.4f);
+            if (budget <= 0)
+                break;
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 135/208 aligned, 0x318 vs 0x340: retail's frame has one more Point3 slot (0x20, unused) between the two direction
@@ -1216,33 +1142,32 @@ void fxRunCreatureFireBurst(_modelHeader *model, AnimationState *anim, Point3 at
 // end, where it tests `(short)(f4C - 1) <= 0`; the two random loops write straight into `vel` and `at`.
 // Draft of the flame: its glow sprite (fading over the first 20 and the last 20 frames of its 100), then two sparks per frame
 // thrown from random points around it, and it deletes itself when the count runs out.
+static inline void inSphere(GameObject *o, Point3 *p)
+{
+    do {
+        p->x = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->y = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        p->z = (float)(int)o->eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p->x * p->x + p->y * p->y + p->z * p->z > 1.0f);
+}
+#endif
+
+
 void Fire::msg_run()
 {
-    Point3 vel;
-    Point3 at;
+    Point3 vel, at;
     int alpha = 60;
     if (f4C < 20)
         alpha = 60 - (20 - f4C) * 3;
-    else if (f4C >= 81)
+    else if (f4C > 80)
         alpha = (100 - f4C) * 3;
     P_FaceSprite(pos, 5.0f, isin(frameNm << 10) * 250.0f + 8000.0f, 0xFF, 0x96, 0, alpha, haloTexture2, 0, 0);
-    for (int i = 0; i >= -1; i--) {
-        do {
-            vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-        vel.x *= 2.0f;
-        vel.y *= 2.0f;
-        vel.z = vel.z * 2.0f + 4.8f;
-        do {
-            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at.x *= 2.0f;
-        at.y *= 2.0f;
-        at.z *= 2.0f;
+    for (int i = 0; i < 1; i++) {
+        inSphere(this, &vel);
+        vel *= 2.0f;
+        vel.z += 4.8f;
+        inSphere(this, &at);
+        at *= 2.0f;
         if (at.z < 0.0f)
             at.z = -at.z;
         at.x += pos.x;
@@ -1250,19 +1175,19 @@ void Fire::msg_run()
         at.z += pos.z;
         P_AddParticle(&fireParticle_007D5FC0, &at, &vel, 0.0f);
     }
-    f4C--;
-    if (f4C <= 0)
+    if (--f4C <= 0)
         delete this;
 }
-#endif
 
-#ifdef NONMATCHING
 // Draft, same size, 143/158 aligned: only the allocation of the saved registers differs (retail: s2 = the copy of the direction,
 // s3 = the particle velocity, s4 = &pos, s5 = the particle definition, s6 = the direction being drawn; ours rotates them), the
 // stack layout (velocity at 0x10, copy at 0x20, direction at 0x30) is right.
 
 // A flying block of ice leaves a trail of puffs for its first 90 frames; once it has hit something (up to three times) it
 // throws 30 ice particles in random directions around it.
+// A scaled copy of a.
+static inline Point3 scaled(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
 void PhIce::msg_run()
 {
     Point3 drift;
@@ -1274,13 +1199,9 @@ void PhIce::msg_run()
             P_AddParticle(&flyingIcePuffParticle, &pos, &drift, 0.0f);
     }
     if (f230 && f24C < 3) {
-        for (int i = 29; i >= 0; i--) {
-            Point3 vel;
-            Point3 unit = randomUnitDirection(this);
-            float speed = (int)eRand() * 0.0000152587890625f * 20.0f;
-            vel.x = unit.x * speed;
-            vel.y = unit.y * speed;
-            vel.z = unit.z * speed * 0.25;
+        for (int i = 0; i < 30; i++) {
+            Point3 vel = scaled(randomUnitDirection(this), (int)eRand() * 0.0000152587890625f * 20.0f);
+            vel.z *= 0.25;
             if (vel.z < 0.0f)
                 vel.z = -vel.z;
             vel.x += drift.x;
@@ -1291,7 +1212,6 @@ void PhIce::msg_run()
     }
     PhProp::msg_run();
 }
-#endif
 
 extern const char D_0046CFD0[];         // "swsh_arrow%d.anm"
 extern const char D_00485098[];         // "fx.lmp"
@@ -1461,7 +1381,6 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
 
 extern ParticleDef vaporParticle;
 
-#ifdef NONMATCHING
 // Draft, 135/219 aligned, 0x34c vs 0x374, built with --cflag=-finline-functions (retail inlines PhIce's constructor here, see the
 // progress log). Retail reloads x, y, z from `vel` after the random loop and computes the sum of squares again for the rsqrt
 // (ours reuses the loop test's value), numbers the model / counter registers the other way round and keeps the vapour particle's
@@ -1471,40 +1390,32 @@ extern ParticleDef vaporParticle;
 void Ice::msg_run()
 {
     Point3 vel;
-    if (!scriptGetGameState((char *)D_0046D070))
-        return;
-    _modelHeader *model = (_modelHeader *)lumpFindResource(f4C, f58);
-    for (int i = 0; i < model->nmParts; i += 2) {
-        PhIce *chunk = new (blockAlloc(sizeof(PhIce))) PhIce(pos, f4C, f58, f5C, 1 << i, 0x614);
-        if (chunk) {
-            chunk->f234 = 0x14;
-            chunk->body.vel.x = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
-            chunk->body.vel.y = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
-            chunk->f30 = (int)eRand() * 0.0000152587890625f * 200.0f + 100.0f;
-            chunk->initStuff(0x614);
+    if (scriptGetGameState((char *)D_0046D070)) {
+        _modelHeader *model = (_modelHeader *)lumpFindResource(f4C, f58);
+        for (int i = 0; i < model->nmParts; i += 2) {
+            PhIce *chunk = new (blockAlloc(sizeof(PhIce))) PhIce(pos, f4C, f58, f5C, 1 << i, 0x614);
+            if (chunk) {
+                chunk->f234 = 0x14;
+                *(float *)((char *)chunk + 0xFC) = ((int)eRand() * 0.0000152587890625f - 0.5f) * 5.0f;
+                *(float *)((char *)chunk + 0x100) = -100.0f - (int)eRand() * 0.0000152587890625f * 200.0f;
+                chunk->f30 = (int)eRand() * 0.0000152587890625f * 200.0f + 100.0f;
+                chunk->initStuff(0x614);
+            }
+            for (int j = 0; j < 1; j++) {
+                inSphere(this, &vel);
+                vel *= 1.0f / sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
+                float speed = (int)eRand() * 0.0000152587890625f * 10.0f;
+                vel *= speed * 35.0f;
+                vel.z = 0.0f;
+                vel.x *= 0.005f;
+                if (vel.y > 0.0f)
+                    vel.y = -vel.y;
+                P_AddParticle(&vaporParticle, &chunk->pos, &vel, 0.0f);
+            }
         }
-        for (int j = 0; j >= -1; j--) {
-            do {
-                vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-            float inv = 1.0f / sqrtf(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
-            vel.z *= inv;
-            vel.x *= inv;
-            vel.y *= inv;
-            float speed = (int)eRand() * 0.0000152587890625f * 10.0f * 35.0f;
-            vel.z = 0.0f;
-            vel.y *= speed;
-            vel.x = vel.x * speed * 0.005f;
-            if (vel.y > vel.z)
-                vel.y = -vel.y;
-            P_AddParticle(&vaporParticle, &chunk->pos, &vel, vel.z);
-        }
+        delete this;
     }
-    delete this;
 }
-#endif
 
 extern ParticleDef splashParticle_0042AE10;
 extern unsigned int eRandState;
@@ -1579,7 +1490,6 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
 
 extern ParticleDef snowParticle2;
 
-#ifdef NONMATCHING
 // Draft, 158/279 aligned, 0x450 vs 0x464: retail walks p, v and pos through pointer copies (s3..s5, three more saved registers,
 // frame 224 vs ours 208) and orders the two locals dir (0x30) / at (0x20) the other way; the unused normalised `dir` is kept
 // because retail computes it. Constants: 12.129 = D_004806E0, 0.05 = D_004806E4.
@@ -1587,59 +1497,48 @@ extern ParticleDef snowParticle2;
 // particles thrown back off the surface) it goes out (bit 1) or when its time or its flight is over (bit 0).
 void DummyDamager::msg_run()
 {
-    if ((short)--f6C > 0) {
-        int hit = move(f54);
-        if (!hit)
-            return;
-        if (hit == 1) {
+    if (--f6C <= 0) {
+        delete this;
+        return;
+    }
+    int hit = move(f54);
+    if (!hit)
+        return;
+    if (hit == 1) {
             if (f60 & 8) {
+                Point3 at;
                 Point3 dir(f54.x, f54.y, f54.z);
-                float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-                dir.x *= inv;
-                dir.y *= inv;
-                dir.z *= inv;
-                Point3 at(pos.x, pos.y, pos.z);
+                float inv = 1.0f / sqrtf(dot(dir, dir));
+                dir *= inv;
+                at.x = pos.x;
+                at.y = pos.y;
+                at.z = pos.z;
                 float life = ((int)eRand() * 0.0000152587890625f * 6.0f + 2.0f) * 60.0f;
                 new (blockAlloc(sizeof(StaticFire))) StaticFire(at, life, (int)life, 0.5f);
             }
             if (f60 & 0x10) {
-                Point3 p, v;
-                Point3 *pp = &p;
-                Point3 *pv = &v;
-                Point3 *at = &pos;
                 for (int i = 0; i < 128; i++) {
-                    do {
-                        p.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                        p.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                        p.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                    } while (p.x * p.x + p.y * p.y + p.z * p.z > 1.0f);
-                    pp->x *= 10.0f;
-                    p.y *= 10.0f;
-                    p.z *= 10.0f;
-                    pp->x += at->x;
-                    p.y += at->y;
-                    p.z += at->z;
-                    do {
-                        v.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                        v.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                        v.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-                    pv->x = pv->x * 12.129f - f54.x * 0.05f;
-                    v.y = v.y * 12.129f - f54.y * 0.05f;
-                    v.z = (v.z * 12.129f + 10.0f) - f54.z * 0.05f;
+                    Point3 p, v;
+                    inSphere(this, &p);
+                    p *= 10.0f;
+                    p += pos;
+                    inSphere(this, &v);
+                    v *= 12.129f;
+                    v.z += 10.0f;
+                    v.x -= f54.x * 0.05f;
+                    v.y -= f54.y * 0.05f;
+                    v.z -= f54.z * 0.05f;
                     P_AddParticle(&snowParticle2, &p, &v, 0.0f);
                 }
             }
-            if (f60 & 2)
-                delete this;
-            else if (f60 & 1)
-                delete this;
-        } else if (f60 & 1)
+        if (f60 & 2) {
             delete this;
-    } else
+            return;
+        }
+    }
+    if (f60 & 1)
         delete this;
 }
-#endif
 
 // What the damager does to what it touches: a creature is hit only if it is an enemy of the damager's owner; the damage
 // is gameAttackResolver's, with an item description that carries the effect asked for in f60 (bit 4: attribute 0x16, bit 3:
@@ -1754,8 +1653,6 @@ void BoltGoRound::msg_run()
 
 extern ParticleDef gasParticle;
 
-#ifdef NONMATCHING
-// NONMATCHING draft, 160/296 aligned, size 0x438 vs 0x4ac; structure from the asm (same shape as dustCloud::msg_run).
 // Until f5C it puffs out f60 / 10 gas particles a frame from random points within f64 units (the radius grows towards f60);
 // every 30 frames it poisons (attribute 0x17 worth f6C) everything in its box that its owner considers an enemy.
 void poisonGasSpell::msg_run()
@@ -1764,58 +1661,34 @@ void poisonGasSpell::msg_run()
         if (f64 < (float)f60)
             f64 += 0.5f;
         for (int i = 0; i < f60 / 10; i++) {
-            Point3 at;
-            Point3 vel;
-            do {
-                at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            at.x = at.x * f64;
-            at.y = at.y * f64;
-            at.z = at.z * f64;
-            at.x = at.x + pos.x;
-            at.y = at.y + pos.y;
-            at.z = at.z + pos.z;
-            do {
-                vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-            vel.x *= 5.0f;
-            vel.y *= 5.0f;
-            vel.z *= 5.0f;
+            Point3 vel, at;
+            inSphere(this, &at);
+            at *= f64;
+            at += pos;
+            inSphere(this, &vel);
+            vel *= 5.0f;
             P_AddParticle(&gasParticle, &at, &vel, 0.0f);
         }
         if (frameNm % 30 == 0 && f4C.first) {
-            Point3 lo, hi;
-            lo.x = pos.x - f64;
-            lo.y = pos.y - f64;
-            lo.z = pos.z - f64;
-            hi.x = pos.x + f64;
-            hi.y = pos.y + f64;
-            hi.z = pos.z + f64;
             GameObject *list[64];
+            float r = (float)(int)f64;
+            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
+            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
             objectFindInBox(lo, hi, list, 64);
-            GameObject **p = list;
-            if (list[0]) {
-                do {
-                    GameObject *o = *p;
-                    Creature *owner = (Creature *)f4C.first->object;
-                    if (owner->isEnemy(o)) {
-                        item::description desc;
-                        setAttribute(&desc, 0x17, f6C, f6C, 0);
-                        gameAttackResolver(o, 0, 0.0f, 0.0f, 100000, 0, 0, 0, &desc, false);
-                    }
-                    p++;
-                } while (*p);
+            for (int i = 0; list[i]; i++) {
+                GameObject *o = list[i];
+                Creature *owner = (Creature *)f4C.first->object;
+                if (owner->isEnemy(o)) {
+                    item::description desc;
+                    setAttribute(&desc, 0x17, f6C, f6C, 0);
+                    gameAttackResolver(o, 0, 0.0f, 0.0f, 100000, 0, 0, 0x1000040, &desc, false);
+                }
             }
         }
     } else {
         delete this;
     }
 }
-#endif
 
 extern ParticleDef particleBloodDrop;
 extern ParticleDef particleEctoDrop;
@@ -2042,6 +1915,26 @@ extern ParticleDef cSmokeParticle;
 // NONMATCHING draft, 75/381 aligned, size 0x3f0 vs 0x5f4: written from the m2c output alone, so the first float and the last one
 // (unused here) are guesses; retail has the sparks loop twice (once per pass) where this has it once.
 #ifdef NONMATCHING
+static inline void set(Point3 *p, float x, float y, float z) { p->x = x; p->y = y; p->z = z; }
+static inline Point3 sphere()
+{
+    Point3 r;
+    float x, y, z;
+    do {
+        x = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        y = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+        z = (float)(int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (x * x + y * y + z * z > 1.0f);
+    r.z = z;
+    r.y = y;
+    r.x = x;
+    return r;
+}
+
+static inline Point3 times(Point3 a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+static inline int roundTo(float f) { return (int)(f >= 0.0f ? f + 0.5f : f - 0.5f); }
+
 void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state, float f0,
                        float intensity, float drift, float f3)
 {
@@ -2052,39 +1945,33 @@ void fxRunCreatureFire(_modelHeader *model, AnimationState *anim, Point3 at, sho
     int count = modelGetNmShadowPoints(model);
     if (!count)
         return;
-    for (int pass = 0; pass < 2; pass++) {
-        int budget = (int)(intensity * (pass == 0 ? 16.59358788f : 3.760937929f));
-        for (; budget > 0; budget--) {
-            Point3 p;
+    int pass = 0;
+    int n = roundTo(intensity * 16.593588f);
+again:
+        for (int i = 0; i < n; i++) {
+            Point3 p, vel, push;
             float f;
             modelGetShadowPos(model, anim, at, heading, (int)eRandStep() % count, &p, &f, 0, intensity);
-            Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-            p.x += push.x;
-            p.y += push.y;
-            p.z += push.z;
+            set(&push, icos(heading) * drift, isin(heading) * drift, 0.0f);
+            p += push;
             for (float left = f * f; left > 0.0f; left -= 114511400.0f) {
-                float s = f * 1.005969882f * 0.0001f;
-                Point3 start;
-                Point3 vel;
-                start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-                start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-                start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-                start.x += p.x;
-                start.y += p.y;
-                start.z += p.z;
-                do {
-                    vel.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                    vel.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                    vel.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
-                float k = pass == 0 ? 10.0f : 9.0f;
-                vel.x *= k;
-                vel.y *= k;
-                vel.z *= k;
-                P_AddParticle(pass == 0 ? &cFireParticle : &cSmokeParticle, &start, &vel, (int)eRandStep() * 0.0000152587890625f * 0.3f);
+                float s = f * 1.00597f * 0.0001f;
+                Point3 start(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
+                p += start;
+                if (pass == 0) {
+                    vel = times(sphere(), 10.0f);
+                    P_AddParticle(&cFireParticle, &p, &vel, (int)eRandStep() * 0.0000152587890625f * 0.3f);
+                } else {
+                    vel = times(sphere(), 9.0f);
+                    P_AddParticle(&cSmokeParticle, &p, &vel, (int)eRandStep() * 0.0000152587890625f * 0.3f);
+                }
             }
         }
-    }
+        if (pass == 0) {
+            n = roundTo(intensity * 3.760938f);
+            pass++;
+            goto again;
+        }
 }
 #endif
 
