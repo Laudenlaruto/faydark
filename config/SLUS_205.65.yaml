@@ -1957,8 +1957,8 @@ segments:
       - [0x1D9230, cpp, decomp/sceFsIobSemaMK_1329]  # decompiled, see config/decompiled.txt
       - [0x1D92F8, asm, main/sceOpen]  # 1 funcs
       - [0x1D9580, cpp, decomp/sceFsIobSemaMK_1330]  # decompiled, see config/decompiled.txt
-      - [0x1D9700, asm, main/sceLseek]  # 6 funcs
-      - [0x1DA558, cpp, decomp/sceFsIobSemaMK_1331]  # decompiled, see config/decompiled.txt
+      - [0x1D9700, asm, main/sceLseek]  # 5 funcs
+      - [0x1DA3B0, cpp, decomp/sceFsIobSemaMK_1331]  # decompiled, see config/decompiled.txt
       - [0x1DA748, asm, main/sceFormat]  # 1 funcs
       - [0x1DA9B8, cpp, decomp/sceFsIobSemaMK_1332]  # decompiled, see config/decompiled.txt
       - [0x1DAD28, asm, main/sceDread]  # 4 funcs

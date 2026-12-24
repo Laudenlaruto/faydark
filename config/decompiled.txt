@@ -6461,3 +6461,4 @@ sceMkdir src/lib/sce/sceFsIobSemaMK.c
 sceAddDrv src/lib/sce/sceFsIobSemaMK.c
 sceDclose src/lib/sce/sceFsIobSemaMK.c
 sceSync src/lib/sce/sceFsIobSemaMK.c
+_sceCallCode src/lib/sce/sceFsIobSemaMK.c
