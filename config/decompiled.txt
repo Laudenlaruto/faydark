@@ -6325,3 +6325,4 @@ bNextToEdge__14WoodElfSoldier                    src/main/woodelfsoldier.cpp
 TurnToFaceEdge__14WoodElfSoldier                 src/main/woodelfsoldier.cpp
 doThrottle__7Vehicle                             src/main/vehiclethrottle.cpp
 setState__8AntQueeni src/main/antqueen.cpp
+setState__5Mummyi src/main/mummy.cpp

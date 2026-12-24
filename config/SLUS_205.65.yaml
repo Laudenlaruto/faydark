@@ -1102,8 +1102,8 @@ segments:
       - [0x136998, cpp, decomp/arenabeast_713]  # decompiled, see config/decompiled.txt
       - [0x136A70, asm, main/Arenabeast_2]  # 1 funcs
       - [0x136B68, cpp, decomp/mummy_714]  # decompiled, see config/decompiled.txt
-      - [0x137788, asm, main/Mummy]  # 2 funcs
-      - [0x1398A0, cpp, decomp/mummy_715]  # decompiled, see config/decompiled.txt
+      - [0x137788, asm, main/Mummy]  # 1 funcs
+      - [0x139008, cpp, decomp/mummy_715]  # decompiled, see config/decompiled.txt
       - [0x139A88, cpp, decomp/mummyking_716]  # decompiled, see config/decompiled.txt
       - [0x139D68, asm, main/MummyKing]  # 1 funcs
       - [0x13AD30, cpp, decomp/mummyking_717]  # decompiled, see config/decompiled.txt

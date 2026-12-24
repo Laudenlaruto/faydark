@@ -193,6 +193,172 @@ void Mummy::initType(bool flag)
     }
 }
 
+extern const char D_00472D78[];         // "mummytongue"
+
+class SpellConeOfFire : public Spell {
+public:
+    virtual void run(Point3 p, short heading);
+    virtual ~SpellConeOfFire();
+};
+
+void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused);
+void objectAddToRunList(GameObject *o);
+void objectAddToDeleteList(GameObject *o);
+
+// The mummy's states: standing (0), wandering (1), chasing (3), fleeing (17), flinching (6, 14), the combo (13), the hit (8),
+// death (10: it crumbles to dust, or drops its treasure and falls) and the summoned one's arrival (16).
+void Mummy::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    f450 = 0;
+    terminateSpell(typeid(SpellConeOfFire));
+    switch (newState) {
+    case 16:
+        flags &= ~9;
+        switch (type) {
+        case 0:
+            weapon = 0x2C;
+            break;
+        case 2:
+            weapon = 0x2C;
+            break;
+        case 1:
+            weapon = 0x30;
+            break;
+        case 3:
+            weapon = 0x30;
+            break;
+        case 4:
+            weapon = 0x2E;
+            break;
+        case 5:
+            weapon = 0x32;
+            break;
+        }
+        initType(0);
+        objectAddToRunList(this);
+        flags64 |= 0x100000000LL;
+        glow.r = newState = 0;
+        glow.a = 0x32;
+        glow.g2 = glow.g = 0x80;
+        glow.b2 = glow.b = 0xFF;
+        glow.pad = 0x96;
+        glow.r2 = 0;
+        // fall through
+    case 0:
+        if (type == 0 || type == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        else if (type == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[25].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[40].anim, 0.1f, 3);
+        f100 = stunStart + eRand() % 120;
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        if (type == 0 || type == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0x803);
+        else if (type == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[42].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (state == 6 || state == 14)
+            break;
+        if (type == 0 || type == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 0x803);
+        else if (type == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[30].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[42].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 17:
+        resetRouting();
+        if (type == 0 || type == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0x803);
+        else if (type == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[29].anim, 0.1f, 0x803);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[41].anim, 0.1f, 0x803);
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        if (type == 0 || type == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
+        else if (type == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[40].anim, 0.1f, 3);
+        animGlobalSync(&animation);
+        f100 = stunStart + eRand() % 120 + 60;
+        break;
+    case 15: {
+        float t = 0.1f;
+        f458 = stunStart + 600;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[43].anim, t, t, 0x808);
+        break;
+    }
+    case 6:
+        if (type != 0 && type != 2)
+            animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 14].anim, 0.1f, 0.1f, 0x808);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[(eRand() & 1) + 3].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 14:
+        animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 17].anim, 0.1f, 0.1f, 0x808);
+        break;
+    case 13: {
+        float t = 0.1f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 32].anim, t, t, 0x808);
+        f100 = (int)((float)(int)eRand() * (1.0f / 65536.0f) * 120.0f) + 240;
+        break;
+    }
+    case 8:
+        if (((state == 6 || state == 14) && (animation.status & 8)) || state == 9) {
+            newState = state;
+            break;
+        }
+        if (type == 0 || type == 2)
+            animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x10);
+        else if (type == 4)
+            animAddOneShot(&animation, (AnimationHeader *)resources[24].anim, 0.1f, 0.1f, 0x10);
+        else
+            animAddOneShot(&animation, (AnimationHeader *)resources[39].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
+        break;
+    case 10:
+        if (flags64 & 0x1000000) {
+            fxCreatureToDust((_modelHeader *)resources[1].anim, &animation, pos, heading, speedScale, fE4);
+            flags |= 0x4002;
+            flags64 |= 0x20000000000LL;
+            objectAddToDeleteList(this);
+        } else {
+            if (!(flags64 & 0x100000000LL))
+                dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, (char *)D_00472D78);
+            if (type == 0 || type == 2)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 7].anim, 0.3f, 0x806);
+            else if (type == 4)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 22].anim, 0.3f, 0x806);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 37].anim, 0.3f, 0x806);
+        }
+        dropWeapon();
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+
 extern GameObject::resourceMap mummyResourceMap[];
 extern const char D_00472C10[]; // "mummytemplesoldier"
 extern const char D_00472C28[]; // "mummytso"
