@@ -782,3 +782,10 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   (FireBeetle, Gnome, Ant). Before keeping it, check that no code stores anything but 0 or 1 in that member.
 - **Named `Point3` locals passed by value** (`Point3 lo(...), hi(...); f(lo, hi);`) can give retail's frame without extra
   copies, where temporaries or operator results as arguments add stack slots (StaticFire's float constructor).
+- **Particle sprays: a random-point member returning `Point3` by value** (in-class, `do`/`while` rejection) with
+  vec.h's operators (`vel = inSphere() * 15.0f; at = pos + inSphere() * radius * 0.25f;`) reproduces retail's stack
+  temporaries. Declare `Point3 vel; Point3 at;` where retail's slots are: outside the loops if two loops reuse them.
+- **The PS2 compiler truncates float literals.** When match.py says only the data differs, write a literal slightly
+  above the exact value (`13.276893f`, `0.507995f`).
+- **A particle's function-local `static ParticleDef x(...)` links to retail's `name.NNNN`.** Retail's is 0x50 bytes;
+  particle.h's is padded to 0x98, so the file declares its own struct.
