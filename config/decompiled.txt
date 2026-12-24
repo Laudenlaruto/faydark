@@ -6457,3 +6457,7 @@ sceClose src/lib/sce/sceFsIobSemaMK.c
 sceFsReset src/lib/sce/sceFsIobSemaMK.c
 sceDopen src/lib/sce/sceFsIobSemaMK.c
 _fs_version src/lib/sce/sceFsIobSemaMK.c
+sceMkdir src/lib/sce/sceFsIobSemaMK.c
+sceAddDrv src/lib/sce/sceFsIobSemaMK.c
+sceDclose src/lib/sce/sceFsIobSemaMK.c
+sceSync src/lib/sce/sceFsIobSemaMK.c

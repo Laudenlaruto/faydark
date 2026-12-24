@@ -373,8 +373,6 @@ int _sceCallCode(const char *name, int code)
 }
 #endif
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceMkdir(const char *name, int mode)
 {
     Sema sema;
@@ -417,7 +415,6 @@ int sceMkdir(const char *name, int mode)
     DeleteSema(sid);
     return result;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Not matching: register allocation and store order around the request header. */
@@ -482,8 +479,6 @@ int sceFormat(const char *dev, const char *blockdev, const void *arg, int arglen
 }
 #endif
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceAddDrv(int drv)
 {
     Sema sema;
@@ -518,7 +513,6 @@ int sceAddDrv(int drv)
     DeleteSema(sid);
     return result;
 }
-#endif
 
 int sceDopen(const char *name)
 {
@@ -546,8 +540,6 @@ int sceDopen(const char *name)
     return fd;
 }
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceDclose(int fd)
 {
     Sema sema;
@@ -595,10 +587,7 @@ int sceDclose(int fd)
         value = result;
     return value;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceSync(const char *name, int mode)
 {
     Sema sema;
@@ -641,7 +630,6 @@ int sceSync(const char *name, int mode)
     DeleteSema(sid);
     return result;
 }
-#endif
 
 int sceRemove(const char *name) { return _sceCallCode(name, 6); }
 
