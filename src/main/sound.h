@@ -2,7 +2,7 @@
 #ifndef SOUND_H
 #define SOUND_H
 
-struct DialogDirEntry {         // 0x50 bytes, the table ends with an entry without a name
+struct dialogDir {         // 0x50 bytes, the table ends with an entry without a name
     char name[0x40];
     int start;                  // 0x40: where the voice starts in the file
     int f44;
@@ -10,6 +10,7 @@ struct DialogDirEntry {         // 0x50 bytes, the table ends with an entry with
     short lang;                 // 0x4A: 0 for the default language
     int f4C;
 };
+typedef struct dialogDir DialogDirEntry;
 
 struct StreamPart {             // 0x30 bytes
     char name[0x10];            // 0x00: the file the part streams

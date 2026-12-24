@@ -4,6 +4,8 @@
 #include "soundsequence.h"
 
 extern "C" char *strcpy(char *dest, const char *src);
+extern "C" unsigned int strlen(const char *s);
+extern "C" int strncmp(const char *a, const char *b, unsigned int n);
 
 void pan(Point3 at, float near, float far, float *left, float *right);
 void soundChangeVolume(int id, float left, float right);
@@ -11,6 +13,8 @@ void soundChangeVolume(int id, float left, float right);
 extern float soundSfxVolume;
 extern int soundStereoEnable;
 extern float masterVolume;
+extern unsigned int eRandState;
+extern char language;
 
 extern char D_00474630[];       // "mouth.vat", the file of the global dialogs
 
@@ -240,5 +244,33 @@ void soundChangeSequenceVolume(int id, float volume)
             if (right < 0.0f) right = 0.0f;
             soundChangeVolume(i, left, right);
         }
+    }
+}
+
+// Plays one of the dialogs whose names start with `prefix`, in the current language, at random.
+void startDlgRandom(dialogDir *dir, char *file, int stream, char *prefix, int flags)
+{
+    int index = -1;
+    int count = 0;
+    int len = strlen(prefix);
+    int i;
+    for (i = 0; dir[i].name[0]; i++) {
+        if (!strncmp(prefix, dir[i].name, len) && dir[i].lang == language)
+            count++;
+    }
+    if (count) {
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        count = (int)(eRandState >> 16) % count;
+        for (i = 0; dir[i].name[0]; i++) {
+            if (!strncmp(prefix, dir[i].name, len) && dir[i].lang == language) {
+                if (count-- <= 0) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        if (dir[index + 1].start != dir[index].start)
+            soundStartStream(stream, file, flags, dir[index].start, dir[index + 1].start - dir[index].start,
+                             dir[index].f44, dir[index].f48, dir[index].f4C);
     }
 }

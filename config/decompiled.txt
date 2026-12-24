@@ -6480,3 +6480,4 @@ soundContinueStreamRightNow__Fi src/main/sound.cpp
 soundStopSound__Fi src/main/sound.cpp
 soundInitHardware__Fv src/main/sound.cpp
 soundChangeSequenceVolume__Fif src/main/sound.cpp
+startDlgRandom__FP9dialogDirPciT1i src/main/sound.cpp
