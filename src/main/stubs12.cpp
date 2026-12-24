@@ -1,4 +1,5 @@
 // Small helpers: byte swap, door triggers, jump gate and dialog queries.
+#include "sound.h"
 #include "creature.h"
 
 class DoorSwing : public GameObject {
@@ -88,15 +89,6 @@ int convertEnd(int v)
     result |= top;
     return result;
 }
-
-// The header of a VAG sound file (Sony ADPCM); its numbers are big-endian.
-struct _vagHeader {
-    char magic[4];              // 0x00: "VAGp"
-    int version;                // 0x04
-    int reserved08;             // 0x08
-    int dataSize;               // 0x0C
-    int sampleRate;             // 0x10: Hz
-};
 
 // The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
 int getStockPitch(_vagHeader *vag)

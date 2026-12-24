@@ -680,7 +680,7 @@ extern "C" int strcmp(const char *, const char *);
 extern const char D_00463398[];
 extern const char D_00483F80[];
 int soundMapSound(char *name, int unused);
-void soundComputeSequenceLength(AnimationHeader *h);
+float soundComputeSequenceLength(AnimationHeader *h);
 
 #ifdef NONMATCHING
 // Draft from the asm, 56/158 aligned, 0x230 vs 0x278 bytes: same passes over the event table, retail uses one

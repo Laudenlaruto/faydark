@@ -2,6 +2,19 @@
 #ifndef SOUND_H
 #define SOUND_H
 
+// The header of a VAG sound file (Sony ADPCM); its numbers are big-endian.
+struct _vagHeader {
+    char magic[4];              // 0x00: "VAGp"
+    int version;                // 0x04
+    int reserved08;             // 0x08
+    int dataSize;               // 0x0C
+    int sampleRate;             // 0x10: Hz
+    char pad14[0x2C - 0x14];
+    int soundBytes;             // 0x2C: of ADPCM data, 28 samples to every 16 bytes
+};
+
+int convertEnd(int v);
+
 struct dialogDir {         // 0x50 bytes, the table ends with an entry without a name
     char name[0x40];
     int start;                  // 0x40: where the voice starts in the file

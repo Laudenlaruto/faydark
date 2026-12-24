@@ -2,6 +2,7 @@
 #include "resource.h"
 #include "sound.h"
 #include "soundsequence.h"
+#include "animationstate.h"
 
 extern "C" char *strcpy(char *dest, const char *src);
 extern "C" unsigned int strlen(const char *s);
@@ -274,3 +275,35 @@ void startDlgRandom(dialogDir *dir, char *file, int stream, char *prefix, int fl
                              dir[index].f44, dir[index].f48, dir[index].f4C);
     }
 }
+
+// One entry of an animation's event table; a frame of 0x7FFFFFFF ends the table.
+struct SequenceEvent {
+    int frame;                  // 0x00
+    short sound;                // 0x04: index into the animation's sounds, or -1
+    char pad06[0x1C - 6];
+};
+
+#ifdef NONMATCHING
+// 68/76 aligned, 0x138 vs 0x134 bytes: we copy the event pointer to a second register, retail uses it in place.
+// The length of the animation in seconds, counting the sounds that ring on after it.
+float soundComputeSequenceLength(AnimationHeader *h)
+{
+    float longest = 0.0f;
+    if (h->f38) {
+        for (int i = 0; ((SequenceEvent *)h->f38)[i].frame < 0x7FFFFFFF; i++) {
+            SequenceEvent *e = &((SequenceEvent *)h->f38)[i];
+            float end = e->frame * 0.01666666667f;
+            if (e->sound >= 0) {
+                _vagHeader *vag = (_vagHeader *)h->sounds[e->sound].arg;
+                if (vag) {
+                    int samples = (vag->soundBytes >> 4) * 28;
+                    end += (float)samples / (float)convertEnd(vag->sampleRate);
+                }
+            }
+            if (longest < end)
+                longest = end;
+        }
+    }
+    return longest;
+}
+#endif
