@@ -306,6 +306,7 @@ public:
     void SetNoTargetUpdates(int);
     void SetPitch(int);
     void BuildMatrix(float, float, float, Point3 *);
+    void StartDialogSwoop(GameObject *, int);
 #endif
 };
 

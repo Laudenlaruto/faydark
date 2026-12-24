@@ -1,11 +1,17 @@
 // Unit main/playSoundForDlg: dialog state accessors.
+#ifdef NONMATCHING
+#define CAMERA_METHODS
+#include "gameobject.h"
+#endif
 #include "net.h"
 
 #include "animationstate.h"
 
 struct DlgOption {              // an answer of the dialog (0x54 bytes)
     char text[0x10];            // 0x00: the key of its text
-    char script[0x44];          // 0x10: the name of the script that tells whether it is offered
+    char script[0x20];          // 0x10: the name of the script that tells whether it is offered
+    char action[0x20];          // 0x30: the script run when it is picked
+    int next;                   // 0x50: the line it leads to, -1 = the dialog ends
 };
 
 struct DlgPacket {              // a line of the dialog (0x448 bytes)
@@ -324,7 +330,9 @@ extern const char D_0046CE00[];         // "Dialog Demon Draw"
 void *lumpFindResource(char *lump, char *name);
 void engineAddTask(void (*task)(), int priority, char *name, int flags);
 void runDialog(void);
+#ifndef NONMATCHING                      // the draft at the end brings in light.h, which has it
 inline int maxInt(int a, int b) { return a > b ? a : b; }     // as in mem.h
+#endif
 
 void drawDialog(void);
 
@@ -635,3 +643,248 @@ void drawDialog(void)
         }
     }
 }
+
+#ifdef NONMATCHING
+void gameNetKick(int a);
+void coreStartSwitchScene(int a);
+void coreInterfaceFadeUp(int a);
+void resetTextBody(void);
+void startPacket(int n);
+void scriptActivatePostAction(void);
+void shopStart(int player, int a, int b);
+void setExtraParams(Creature *c, char *name);
+void ustrcpy(unsigned short *dst, unsigned short *src);
+int ustrlen(unsigned short *s);
+void *memAlloc(int size, char *name);
+GameObject *objectFindObject(char *name);
+void objectFindObject(char *name, GameObject **list, int max);
+extern "C" char *strcpy(char *dst, const char *src);
+extern AnimationHeader *dialogIdleAnimation;
+extern DlgPacket *dlgArrayPtr;
+extern char DLG_NewWorld[];
+extern char recallOn;
+extern char DLG_FireUpShopOnExit;
+extern char hudNoDraw;
+extern int flaredIn;
+extern int flaredOut;
+extern int checkBlock;
+extern const char D_00485038[];         // "stand"
+extern const char D_0046CDA0[];         // "dialog_idle"
+extern const char D_0046CDB0[];         // "name"
+
+static inline float dialogDistSquared(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+// NONMATCHING: 424/568 aligned, 0x8cc vs 0x8f4: retail keeps a second copy of the player index and so spills `line`
+// (frame 0x2D0 against ours 0x2C0), which shifts the registers of case 0; cases 1-4 differ only slightly.
+// The handler of the dialog message: 0 starts a dialog on this machine (who talks, to whom, where the camera looks),
+// 1 presses the advance button, 2 moves the answer marker, 3 ends the swoop, 4 closes the dialog.
+void dialogMsgCallback(unsigned char *buf, int n)
+{
+    static char sceneTransitionOK;
+    char name[0x80];
+    Point3 camPos;
+    GameObject *list[100];
+    char sound[0x50];
+    int line;
+    int i;
+    char *p = (char *)buf;
+    switch ((signed char)*p++) {
+    case 0: {
+        if (recallOn)
+            break;
+        gameNetKick(0);
+        char *start = p - 1;
+        int len = *p++;
+        for (i = 0; i < len; i++)
+            name[i] = *p++;
+        name[i] = 0;
+        while ((p - start) & 3)
+            p++;
+        DlgPacket *dlg = *(DlgPacket **)p;
+        p += 4;
+        int who = *p++;
+        int swoopMode = *p++;
+        int block = *p++;
+        p++;
+        gameCam->Push();
+        camPos.x = *(float *)p;
+        p += 4;
+        camPos.y = *(float *)p;
+        p += 4;
+        camPos.z = *(float *)p;
+        p += 4;
+        gameCam->SetYaw(*(short *)p);
+        p += 2;
+        gameCam->SetPitch(*(short *)p);
+        gameCam->BuildMatrix(camPos.x, camPos.y, camPos.z, 0);
+        line = 0;
+        for (i = 0; i < *(signed char *)dlg; i++) {
+            if (dlg[i].pad00[1] && scriptStart(&dlg[i].pad00[1])) {
+                line = i;
+                break;
+            }
+        }
+        GameObject *obj = 0;
+        if (who >= 0 && who < nmPlayers && player[who].creature) {
+            objectFindObject(name, list, 100);
+            float best = -1.0f;
+            for (GameObject **o = list; *o; o++) {
+                float d = sqrtf(dialogDistSquared((*o)->pos, player[who].creature->pos));
+                if (best == -1.0f || d < best) {
+                    best = d;
+                    obj = *o;
+                }
+            }
+        } else {
+            obj = objectFindObject(name);
+        }
+        if (obj->flags & 0x20) {
+            if (typeid(*obj) == typeid(NPC))
+                setExtraParams((Creature *)obj, ((NPC *)obj)->lumpName);
+            else
+                setExtraParams((Creature *)obj, *(char **)((Creature *)obj)->resources);
+        }
+        dialogIdleAnimation = (AnimationHeader *)objectFindAnimation(dialogCreature, (char *)D_0046CDA0);
+        if (!dialogIdleAnimation)
+            dialogIdleAnimation = (AnimationHeader *)objectFindAnimation(dialogCreature, (char *)D_00485038);
+        ustrcpy(dlgName, textGetString(obj->findTagString((char *)D_0046CDB0, 0)));
+        creature::sleepMonsters();
+        resetTextBody();
+        dlgArrayPtr = dlg;
+        nameChars = ustrlen(dlgName);
+        flaredIn = 0;
+        hudNoDraw = 1;
+        DLG_NewWorld[0] = D_00485040[0];
+        DLG_FireUpShopOnExit = 0;
+        DLG_SwoopMode = swoopMode;
+        letterAtATime = 1;
+        flaredOut = 0;
+        checkBlock = block;
+        sentEndMsg = 0;
+        int size = 0;
+        for (i = 0; i < *(signed char *)dlg; i++) {
+            sprintf(sound, D_00485030, dlg[i].sound);
+            int s = soundGetDialogSize(sound);
+            size = s < size ? size : s;
+        }
+        size = (size + 0x7FF) & ~0x7FF;
+        for (i = 0; i < 2; i++)
+            anim_007D0DC8[i].data = memAlloc(size, (char *)D_00485040);
+        startPacket(line);
+        sceneTransitionOK = 0;
+        if (!netPlayerIsLocal(activePlayer))
+            sceneTransitionOK = 1;
+        if (sceneTransitionOK)
+            coreStartSwitchScene(0x14);
+        if (DLG_SwoopMode) {
+            gameCam->StartDialogSwoop(dialogCreature, block);
+            swooping = 1;
+        }
+        break;
+    }
+    case 1:
+        if (!curDlg)
+            break;
+        if (letterAtATime && !textPageDone) {
+            letterAtATime = 0;
+            textPageDone = 1;
+            break;
+        }
+        if (showOptions && cursorTween == 1.0f) {
+            soundResetStream(2);
+            if (optionCount) {
+                if (strcmp(D_00485040, curDlg->options[optTbl[optionIndex]].action))
+                    scriptStart(curDlg->options[optTbl[optionIndex]].action);
+            }
+            if (optionCount && curDlg->options[optTbl[optionIndex]].next != -1) {
+                resetTextBody();
+                startPacket(curDlg->options[optTbl[optionIndex]].next);
+            } else if (!flaredOut) {
+                coreInterfaceFadeUp(0);
+                flaredOut = 1;
+            }
+        } else if (showMore) {
+            if (scrollY == scrollTarget) {
+                showMore = 0;
+                textPageDone = !letterAtATime;
+                int to = scrollY + 0x48;
+                scrollTarget = to < scrollEnd ? to : scrollEnd;
+                scrollSpan = scrollTarget - scrollY;
+            }
+        }
+        break;
+    case 2:
+        if (optionCount >= 2 && !showMore && showOptions) {
+            int next = optionIndex + *p;
+            if (next >= 0 && next < optionCount) {
+                nextIndex = next;
+                if (netNetworkMode) {
+                    cursorTween = 1.0f;
+                    optionIndex = next;
+                } else {
+                    cursorTween = 0;
+                }
+            }
+        }
+        break;
+    case 3:
+        swooping = -1;
+        break;
+    case 4:
+        if (!curDlg)
+            break;
+        while (!animLoadingComplete)
+            cdProcess();
+        for (i = 0; i < 2; i++) {
+            if (anim_007D0DC8[i].data) {
+                memFree(anim_007D0DC8[i].data);
+                anim_007D0DC8[i].data = 0;
+            }
+        }
+        hudNoDraw = 0;
+        curDlg = 0;
+        gameCam->SetMode(1);
+        dialogMutex = 0;
+        soundResetStream(2);
+        waitForSound = 0;
+        if (dialogCreature) {
+            if (dialogCreature->animation.count >= 2)
+                dialogCreature->animation.count = 1;
+            if ((void *)dialogCreature->animation.slots[0].anim != (void *)dialogIdleAnimation) {
+                dialogCreature->animation.count = 0;
+                animAdd(&dialogCreature->animation, dialogIdleAnimation, 1);
+            }
+            dialogCreature = 0;
+        }
+        creature::wakeMonsters();
+        worldSetFarClip(1800.0f);
+        if (strcmp(D_00485040, DLG_NewWorld)) {
+            strcpy(levelName, DLG_NewWorld);
+            levelName[0x50] = -1;
+        }
+        scriptActivatePostAction();
+        if (DLG_FireUpShopOnExit) {
+            if (netNetworkMode) {
+                gameNetKick(0);
+                for (i = 0; i < nmPlayers; i++) {
+                    if (netPlayerIsLocal(i)) {
+                        shopStart(i, 0, 1);
+                        break;
+                    }
+                }
+            } else {
+                shopStart(activePlayer, 0, 1);
+            }
+        }
+        if (sceneTransitionOK)
+            coreStartSwitchScene(0x14);
+        break;
+    }
+}
+#endif
