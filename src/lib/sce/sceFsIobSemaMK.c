@@ -25,6 +25,7 @@ typedef struct { FsHeader h; char name[1024]; char arg[1024]; int cmd; unsigned 
 typedef struct { int word[16]; } FsStat;
 typedef struct { FsHeader h; void *buf; unsigned char name[1024]; } GetstatData;
 typedef struct { FsHeader h; int cbit; FsStat stat; unsigned char name[1024]; } ChstatData;
+typedef struct { FsHeader h; int fd; void *buf; } DreadData;
 typedef struct { FsHeader h; int drv; } AddDrvData;
 typedef struct { FsHeader h; int mode; char name[1024]; } MkdirData;
 typedef struct { FsHeader h; char name[1024]; } PathData;
@@ -583,6 +584,50 @@ int sceDclose(int fd)
     if (result < 0)
         value = result;
     return value;
+}
+
+int sceDread(int fd, void *buf)
+{
+    Sema sema;
+    int result __attribute__((aligned(16)));
+    Iob *iob;
+    int sid;
+    int ret;
+    DreadData *sd = (DreadData *)_send_data;
+
+    iob = get_iob(fd);
+    _sceFsWaitS(0xB);
+    if (!_fs_init) {
+        _sceFsSigSema();
+        return -1;
+    }
+    if (!iob || !iob->flags) {
+        _sceFsSigSema();
+        return -9;
+    }
+    sd->fd = iob->fd;
+    sd->buf = buf;
+    sema.max_count = 1;
+    sema.init_count = 0;
+    sema.option = 0;
+    sid = CreateSema(&sema);
+    _send_data[0] = sid;
+    sd->h.result = &result;
+    sd->h.size = 4;
+    if (sceSifCallRpc(_cd, 0xB, 0, sd, 0x20, _rcv_data_rpc, 4, 0, 0) < 0) {
+        WaitSema(sid);
+        _sceFsSigSema();
+        return -11;
+    }
+    ret = *UNCACHED(_rcv_data_rpc);
+    _sceFsSigSema();
+    if (!ret) {
+        DeleteSema(sid);
+        return -11;
+    }
+    WaitSema(sid);
+    DeleteSema(sid);
+    return result;
 }
 
 int sceSync(const char *name, int mode)

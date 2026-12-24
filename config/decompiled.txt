@@ -6472,3 +6472,4 @@ sceMount src/lib/sce/sceFsIobSemaMK.c
 sceDevctl src/lib/sce/sceFsIobSemaMK.c
 sceGetstat src/lib/sce/sceFsIobSemaMK.c
 sceChstat src/lib/sce/sceFsIobSemaMK.c
+sceDread src/lib/sce/sceFsIobSemaMK.c
