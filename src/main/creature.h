@@ -344,7 +344,9 @@ public:
 // Monster subclasses; only declared so typeid() can name them.
 class AntQueen : public Creature {
 public:
-    char pad3C0[0x3CC - 0x3C0];
+    char pad3C0[0x3C4 - 0x3C0];
+    int f3C4;                   // 0x3C4: cleared as the one-shot states start
+    char pad3C8[0x3CC - 0x3C8];
     int f3CC;                   // 0x3CC
     int f3D0;                   // 0x3D0: frame at which the next evade is due
     float f3D4;                 // 0x3D4: speed of the turn lean
@@ -360,6 +362,7 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     void loseBodyPart(int part);
     Point3 findEvadeDestination();
+    void setState(int newState);
 };
 class Arenabeast : public Creature {
 public:

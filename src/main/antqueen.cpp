@@ -495,3 +495,132 @@ AntWave::~AntWave()
     if (target.first)
         listDestroy(&target);
 }
+
+void animAddHairy(AnimationState *a, AnimationHeader *h, float f0, float f1, float f2, float f3, float f4, int mode);
+int iatan2(float y, float x);
+
+// The queen's states; 8 picks a flinch by the side the hit came from, 10 is her death.
+#ifdef NONMATCHING
+// 516/517 aligned, size 0x814 as retail. In case 19 retail has a no-op
+// `xori v0,v0,0` between the two conditional moves that set k to 6 and 5;
+// that one instruction is missing here.
+void AntQueen::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    switch (newState) {
+    case 0:
+        f100 = stunStart + eRand() % 0x78;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(200);
+        moveSpeed = 140.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.3f, 3);
+        break;
+    case 3:
+        if (state != 8 && state != 6 && state != 19) {
+            resetRouting();
+            moveSpeed = 140.0f;
+            animAddHairy(&animation, (AnimationHeader *)resources[21].anim, 0.0f, 0.0f, 0.3333333433f, 1.0f, 0.0f, 0x203);
+            animAddHairy(&animation, (AnimationHeader *)resources[22].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+            animAddHairy(&animation, (AnimationHeader *)resources[23].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+        }
+        flags64 |= 0x10000000;
+        break;
+    case 5:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+        break;
+    case 13:
+        f3CC = stunStart + eRand() % 0x78 + 0xB4;
+        moveSpeed = 240.0f;
+        resetRouting();
+        wanderTarget = findEvadeDestination();
+        if (state != 14 && state != 15) {
+            animAddHairy(&animation, (AnimationHeader *)resources[7].anim, 0.0f, 0.0f, 0.3333333433f, 1.0f, 0.0f, 0x203);
+            animAddHairy(&animation, (AnimationHeader *)resources[8].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+            animAddHairy(&animation, (AnimationHeader *)resources[9].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+            animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 8);
+        }
+        break;
+    case 14:
+        moveSpeed = 240.0f;
+        resetRouting();
+        if (state != 13 && state != 15) {
+            f3CC = stunStart + eRand() % 180 + 300;
+            animAddHairy(&animation, (AnimationHeader *)resources[7].anim, 0.0f, 0.0f, 0.3333333433f, 1.0f, 0.0f, 0x203);
+            animAddHairy(&animation, (AnimationHeader *)resources[8].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+            animAddHairy(&animation, (AnimationHeader *)resources[9].anim, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0x201);
+            animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 8);
+        }
+        break;
+    case 17: {
+        float t = 0.1f;
+        f3CC = stunStart + eRand() % 180 + 180;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, t, t, 8);
+        break;
+    }
+    case 6:
+        animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+        f3C4 = 0;
+        break;
+    case 19:
+        if (enemies.first) {
+            GameObject *t = alternateEnemyInZone(0.0f, radius + 40.0f, heading - 0x7FFF, 6000);
+            int k = 4;
+            if (t) {
+                short d = iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading + 0x7FFF;
+                if (d > 0x7D0)
+                    k = 6;
+                if (d < -0x7D0)
+                    k = 5;
+            }
+            animAddOneShot(&animation, (AnimationHeader *)resources[k].anim, 0.1f, 0.1f, 8);
+        }
+        break;
+    case 18: {
+        float t = 0.1f;
+        f3D0 = stunStart + eRand() % 180 + 180;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, t, t, 8);
+        f100 = stunStart + eRand() % 60 + 120;
+        break;
+    }
+    case 15:
+    case 16:
+        animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0.1f, 8);
+        f3C4 = 0;
+        break;
+    case 9:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        break;
+    case 8:
+        if ((unsigned short)(state - 13) < 3 || state == 9)
+            newState = state;
+        else if (state == 6 && (animation.status & 8))
+            newState = state;
+        else if ((unsigned short)(hurtDir + 0x1FFF) < 0x3FFF)
+            animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 0x10);
+        else if ((unsigned short)(hurtDir - 0x2001) < 0x3FFF)
+            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0.1f, 0x10);
+        else if (hurtDir < -0x2000) {
+            if (hurtDir >= -0x5FFF)
+                animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 0.1f, 0x10);
+            else
+                animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x10);
+        } else
+            animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 10:
+        dropTreasure(pos, heading, 36.0f, 2.0f, 5.0f, 1.0f, 5.0f, 1.0f, 0);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[24].anim, 0.3999999762f, 0x16);
+        if (!animGetAnimComponent(&animation, (AnimationHeader *)resources[7].anim))
+            animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 8);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
+#endif
