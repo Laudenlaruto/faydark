@@ -167,8 +167,9 @@ public:
 
 class FireBeetle : public Creature {
 public:
-    char pad3C0[0x3C8 - sizeof(Creature)];
-    int hovering;               // 0x3C8: (FireFly) 1 while it circles a point beside its position, 0 while it wanders
+    int f3C0;
+    int f3C4;
+    bool hovering;              // 0x3C8: (FireFly) 1 while it circles a point beside its position, 0 while it wanders
     int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
     Point3 hoverTarget;         // 0x3D0
     item::description attack;   // 0x3E0
