@@ -847,10 +847,10 @@ segments:
       - [0x0FFE10, cpp, decomp/froglock_530]  # decompiled, see config/decompiled.txt
       - [0x0FFEF8, asm, main/Froglock_2]  # 1 funcs
       - [0x100AD8, cpp, decomp/froglock_531]  # decompiled, see config/decompiled.txt
-      - [0x1011F8, asm, main/Gnome]  # 3 funcs
-      - [0x1019A0, cpp, decomp/gnome_532]  # decompiled, see config/decompiled.txt
-      - [0x101DF8, asm, main/GnomeNavigator]  # 1 funcs
-      - [0x101FD0, cpp, decomp/gnome_533]  # decompiled, see config/decompiled.txt
+      - [0x1011F8, asm, main/Gnome]  # 1 funcs
+      - [0x1013D0, cpp, decomp/gnome_532]  # decompiled, see config/decompiled.txt
+      - [0x1015A8, asm, main/Gnome_2]  # 1 funcs
+      - [0x1019A0, cpp, decomp/gnome_533]  # decompiled, see config/decompiled.txt
       - [0x102678, cpp, decomp/cyclopsctor_534]  # decompiled, see config/decompiled.txt
       - [0x102A08, asm, main/Cyclops]  # 1 funcs
       - [0x1033E0, cpp, decomp/cyclops_535]  # decompiled, see config/decompiled.txt

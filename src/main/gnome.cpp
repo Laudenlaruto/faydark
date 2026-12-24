@@ -343,16 +343,16 @@ void Gnome::msg_run()
 }
 #endif
 
-#ifdef NONMATCHING
-// 97/116 aligned, 0x1d8 vs 0x1c4: we hoist the constant 1 into s2 for both the camera test and the scriptStart test;
-// retail tests the camera with xori and loads the 1 only after scriptStart.
+// Whether the game camera is following the players.
+static inline bool cameraFollows() { return gameCam->f34 == 1; }
+
 // Draws the gnome, then a bobbing exclamation mark over its head while its script says so.
 void Gnome::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (!gameCam)
         return;
-    if (gameCam->f34 == 1) {
+    if (cameraFollows()) {
         if (findTagString("exclamation", 0)) {
             if (scriptStart(findTagString("exclamation", 0)) == 1) {
                 Point3 p(pos.x, pos.y, pos.z + 72.0f);
@@ -366,21 +366,21 @@ void Gnome::msg_draw()
                 pq->y *= inv;
                 pq->z *= inv;
                 _texture *tex = (_texture *)lumpFindResource("icons.lmp", "exclaim.tex");
-                int y = (int)q.y;
-                int x = (int)(q.x * 0.5f);
-                textureDrawColor(tex, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+                int y = (int)q.y + 0xA6;
+                int x = (int)(q.x * 0.5f) + 0x125;
+                textureDrawColor(tex, x, y, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
             }
         }
     }
 }
 
-// 97/116 aligned like Gnome::msg_draw, which it copies.
+// Draws the gnome as Gnome::msg_draw does, which this copies.
 void GnomeNavigator::msg_draw()
 {
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (!gameCam)
         return;
-    if (gameCam->f34 == 1) {
+    if (cameraFollows()) {
         if (findTagString("exclamation", 0)) {
             if (scriptStart(findTagString("exclamation", 0)) == 1) {
                 Point3 p(pos.x, pos.y, pos.z + 72.0f);
@@ -394,11 +394,10 @@ void GnomeNavigator::msg_draw()
                 pq->y *= inv;
                 pq->z *= inv;
                 _texture *tex = (_texture *)lumpFindResource("icons.lmp", "exclaim.tex");
-                int y = (int)q.y;
-                int x = (int)(q.x * 0.5f);
-                textureDrawColor(tex, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+                int y = (int)q.y + 0xA6;
+                int x = (int)(q.x * 0.5f) + 0x125;
+                textureDrawColor(tex, x, y, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
             }
         }
     }
 }
-#endif
