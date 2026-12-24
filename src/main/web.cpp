@@ -610,14 +610,14 @@ void Web::draw(Point3 p)
     mid = sum * 0.5f;
     P_Line(p, mid, 255, 255, 255, (unsigned char)life, 255, 255, 255, 0, 0.0f);
     if (f0C) {
-        if (target) {
-            if (((Creature *)target->object)->flags & 0x20) {
-                _modelHeader *m = ((Creature *)target->object)->getModel();
-                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target->object, m,
-                             &((Creature *)target->object)->animation);
+        if (target.first) {
+            if (((Creature *)target.first->object)->flags & 0x20) {
+                _modelHeader *m = ((Creature *)target.first->object)->getModel();
+                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target.first->object, m,
+                             &((Creature *)target.first->object)->animation);
             } else {
-                _modelHeader *m = ((Creature *)target->object)->getModel();
-                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target->object, m, 0);
+                _modelHeader *m = ((Creature *)target.first->object)->getModel();
+                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target.first->object, m, 0);
             }
             return;
         }
@@ -660,19 +660,19 @@ void Web::run(Point3 p, int now)
                     breakWeb();
                     break;
                 }
-                if (target == 0) {
+                if (target.first == 0) {
                     breakWeb();
                 } else {
-                    Creature *c = (Creature *)target->object;
+                    Creature *c = (Creature *)target.first->object;
                     if (c->flags & 0x20) {
                         if (c->slideSpeed > 0.0f || (c->flags & 0x28) == 0x28) {
                             breakWeb();
                         } else {
                             Point3 q = c->pos;
-                            q.z += ((Creature *)target->object)->height * 0.5f;
+                            q.z += ((Creature *)target.first->object)->height * 0.5f;
                             float dx = q.x - from.x;
                             float dy = q.y - from.y;
-                            if (sqrtf(dx * dx + dy * dy) < ((Creature *)target->object)->radius) {
+                            if (sqrtf(dx * dx + dy * dy) < ((Creature *)target.first->object)->radius) {
                                 f0C = 1;
                                 f2C = pad34 + now;
                                 active = 5;
@@ -689,16 +689,16 @@ void Web::run(Point3 p, int now)
             if (f0C == 0)
                 return;
         }
-        if (target && (((Creature *)target->object)->flags & 0x20)) {
-            if (*(float *)&pad04 < ((Creature *)target->object)->radius)
+        if (target.first && (((Creature *)target.first->object)->flags & 0x20)) {
+            if (*(float *)&pad04 < ((Creature *)target.first->object)->radius)
                 *(float *)&pad04 += 0.5f;
-            ((Creature *)target->object)->slideSpeed = 160.0f;
-            ((Creature *)target->object)->hurtDir = iatan2(((Creature *)target->object)->pos.y - p.y,
-                                                          ((Creature *)target->object)->pos.x - p.x) - 0x7FFF;
-            from = ((Creature *)target->object)->pos;
-            from.z += ((Creature *)target->object)->height * 0.5f;
-            if (f38 < now && (((Creature *)target->object)->flags & 0x40) &&
-                *(int *)((char *)target->object + 0x578) == 1) {
+            ((Creature *)target.first->object)->slideSpeed = 160.0f;
+            ((Creature *)target.first->object)->hurtDir = iatan2(((Creature *)target.first->object)->pos.y - p.y,
+                                                          ((Creature *)target.first->object)->pos.x - p.x) - 0x7FFF;
+            from = ((Creature *)target.first->object)->pos;
+            from.z += ((Creature *)target.first->object)->height * 0.5f;
+            if (f38 < now && (((Creature *)target.first->object)->flags & 0x40) &&
+                *(int *)((char *)target.first->object + 0x578) == 1) {
                 if (--active == 0)
                     breakWeb();
                 f38 = now + 30;
@@ -718,9 +718,9 @@ void Web::run(Point3 p, int now)
             life -= 3;
         if (life < 0)
             life = 0;
-        if (target) {
-            listDestroy((ListHead *)&target);
-            target = 0;
+        if (target.first) {
+            listDestroy(&target);
+            target.first = 0;
         }
     }
 }
