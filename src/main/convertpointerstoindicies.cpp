@@ -200,12 +200,7 @@ done:
     return act == curAct;
 }
 
-#ifdef NONMATCHING
-// Draft, 83/96 aligned: the only real difference is the 393.0f limit, which retail builds with lui/mtc1 and ours loads from the
-// sdata pool (float or int spelling, either branch order); retail also loads asyncMode after the progress block on both paths.
 extern float progress;
-extern float D_0048204C;
-extern float D_00482050;
 extern int shopRunning;
 extern char interfaceOn;
 extern int curPlaySeconds;
@@ -219,20 +214,22 @@ extern "C" void scePrintf(const char *fmt, ...);
 extern "C" char *strstr(const char *, const char *);
 void MC_SaveCheckPoint(int a, int b, int c);
 
-extern int localFrameCount asm("localFrameCount.1158");   // function-local static of mcHeartBeatRun in retail
+// Whether the game camera is following the players.
+static inline bool cameraFollows() { return gameCam->f34 == 1; }
 
 // Once a frame: advances the save progress timer and the play clock, and counts the auto check point countdown down.
 void mcHeartBeatRun(void)
 {
-    if (progress < 393) {
+    static int localFrameCount;
+    if (progress < 402.0f) {
         if (asyncMode == 3)
-            progress = progress + D_0048204C;
+            progress = progress + 1.333333254f;
         else
-            progress = progress + D_00482050;
+            progress = progress + 0.8333332539f;
     } else {
-        progress = 393;
+        progress = 402.0f;
     }
-    if (gamePause == 0 || (shopRunning == 0 && interfaceOn == 0)) {
+    if (gamePause == 0 || shopRunning != 0 || interfaceOn != 0) {
         if (++localFrameCount >= 0x3D) {
             localFrameCount = 0;
             curPlaySeconds++;
@@ -245,7 +242,7 @@ void mcHeartBeatRun(void)
         return;
     if (gameRecallInhibit != 0 && strcmp(engineCurrentLevelName, D_00485A78) != 0)
         return;
-    if (gameNoDraw != 0 || gameCam->f34 != 1)
+    if (gameNoDraw != 0 || !cameraFollows())
         return;
     if (strstr(engineCurrentLevelName, D_00485AD0) != 0 || gamePause != 0)
         return;
@@ -256,8 +253,6 @@ void mcHeartBeatRun(void)
         MC_SaveCheckPoint(0, 1, 0);
     }
 }
-#endif
-
 extern int gameNetReplicateQuestItems;
 
 // Copies the first player's saved important things (a 2 byte and a 12 byte header, the name, the 12 bytes at 0x44 and the 0x1004
