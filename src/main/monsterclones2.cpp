@@ -1,6 +1,6 @@
 // More Creature-derived clone functions (unit main/GameObject), on their own so the build names them if a header declaration moves them.
 // NONMATCHING drafts, same one-liner as monsterclones.cpp. Aligned counts (tools/match.py): Generator 321/352 and Critter 333/401 are
-// at retail size; AntQueen 311/370, AntWave 303/348, FemaleDarkElf 306/394, Gnome 308/346, Orc 310/422 are close.
+// at retail size; AntQueen 311/370, AntWave 303/348, FemaleDarkElf 306/394, Orc 310/422 are close.
 // BlackWidow (70/383) is far off: its retail body is not the plain copy constructor.
 #ifdef NONMATCHING
 #include "gameobject.h"
@@ -14,7 +14,6 @@ GameObject *BlackWidow::clone() { return new (blockAlloc(sizeof(BlackWidow))) Bl
 GameObject *Critter::clone() { return new (blockAlloc(sizeof(Critter))) Critter(*this); }
 GameObject *FemaleDarkElf::clone() { return new (blockAlloc(sizeof(FemaleDarkElf))) FemaleDarkElf(*this); }
 GameObject *Froglock::clone() { return new (blockAlloc(sizeof(Froglock))) Froglock(*this); }
-GameObject *Gnome::clone() { return new (blockAlloc(sizeof(Gnome))) Gnome(*this); }
 GameObject *Goblin::clone() { return new (blockAlloc(sizeof(Goblin))) Goblin(*this); }
 GameObject *LavaMonster::clone() { return new (blockAlloc(sizeof(LavaMonster))) LavaMonster(*this); }
 GameObject *MaleDarkElf::clone() { return new (blockAlloc(sizeof(MaleDarkElf))) MaleDarkElf(*this); }

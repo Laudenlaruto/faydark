@@ -6283,3 +6283,4 @@ clone__8Scorpion src/main/gameobject.cpp
 clone__14WoodElfSoldier src/main/gameobject.cpp
 clone__10FireBeetle src/main/gameobject.cpp
 clone__7FireFly src/main/gameobject.cpp
+clone__5Gnome src/main/gameobject.cpp
