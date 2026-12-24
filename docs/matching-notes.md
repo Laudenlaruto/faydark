@@ -726,3 +726,33 @@ in the slot; `if (a < b || c < d) return 0;` and `return x && y` don't (VIBRect:
 
 **Constants go straight into the calls**, not into locals first, even when three calls repeat them; a global that is passed
 three times (`worldScrz`) is the exception, it was copied to a local (worldSetViewMatricies).
+
+## More shapes, from the monster, skill and spell families (2026-12-24)
+
+`tools/rewrites.py` and the searches now also compare where branches go, and score functions with jump tables. A near miss
+whose only difference is "a likely branch instead of a plain one" often had a **wrong condition**: retail jumps somewhere else
+(Skeleton::dropItem's test is `(a && (which == 6 || !b)) || (c && d)`). `misdirected()` lists such branches.
+
+- **The attribute loop is a helper**: `setAttribute(d, type, value, v1, v2)` of `attribute.h`, where a draft has the search over
+  four attributes written out (monsters' initType / initWeapon / initAttackVariant, projectiles' msg_collision). Its spread is
+  `base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f))` with `float range = (float)base * 0.2f;`, all in the call.
+- **One `int base;`** shared by the cases of a switch, not one for each.
+- **Text order of cases = order of the blocks in retail**; read the jump table for the numbers, including cases that do nothing.
+- **A value that is returned as int stays an int**: `int speed = s->getRankValue(1, rank);`, converted at each use, not a `float`
+  local (SkillFrostStorm::cast, SkillPoisonRain::cast).
+- **Reuse the parameter**: `rank = getRank(rank, 20);`, not a new local.
+- **A list is declared right before its use**, and its destructor empties it: no `listDestroy(&found)` written out. Some casts have
+  an unused `ListHead` declared before the used one: it has a constructor, so it is not a frame trick.
+- **Spell constructors set `rank`, `caster` and `skill` again** after `Spell(r, c, s)` has: retail has the stores twice.
+- **`new (blockAlloc(sizeof(T))) T(...)`** is the placement form with the double null test; `::new (blockAlloc(0xBC)) LightEffect(...)`
+  when the class has an operator new of its own.
+- **Random floats through an inline member** (`float randFloat() { return (float)(int)eRand() * 0.0000152587890625f; }`): the other
+  operands are then evaluated before the call (SpellBlessed's constructor).
+- `x += 8; if (x >= 0x80) ...` on the global itself, without a local copy (jumpGateTaskRun).
+- `GameObject *owner = 0; if (f4C.first) owner = ...;`, `bool byPlayer = false; if (a && b) byPlayer = true;` in the collision
+  handlers, where `?:` gives other registers.
+- A block of padding in a boss class can be an `item::description attack` with a constructor (VampireLord, MummyKing, LavaMonster).
+- Odd literals are real where the data says so: 0.649999f, 0.600001f, 22.499685f. The instructions can be exact and the literal
+  wrong: only `tools/match.py` compares it.
+- **A virtual that is declared only for drafts changes which function is called** in the build: LavaMonster's constructor calls its
+  own getModel. `match.py` defines NONMATCHING, the build does not: take the declaration out of its guard with the function.

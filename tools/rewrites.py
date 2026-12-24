@@ -27,10 +27,15 @@ inline int minInt(int a, int b) { return a < b ? a : b; }
 ROOTS = "inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }\n"
 GP = 0x4879F0
 class Ins(str):
-    """an instruction without the parts of addresses; `at` is the address it uses (a global, a table, a callee), when known"""
-    at = None
-def ins(l, at=None): i = Ins(l); i.at = at; return i
+    """an instruction without the parts of addresses; `at` is the address it uses (a global, a table, a callee), when known;
+    `to` is the instruction of the function a branch goes to"""
+    at = to = None
+def ins(l, at=None): i = Ins(l); i.at = at; i.to = getattr(l, "to", None); return i
 def norm(l):
+    m = re.search(r"^(?:b\w*|j) .*?(?:0x)?([0-9a-f]+) <([^>+]+)(?:\+0x([0-9a-f]+))?>$", re.sub(r"\s+", " ", l.strip())); i = Ins(plain(l))
+    if m: i.to = int(m[3], 16) // 4 if m[3] else int(m[1], 16) // 4 if int(m[1], 16) < 0x20000 else 0
+    return i
+def plain(l):
     l = re.sub(r"\s+", " ", l.strip()); l = re.sub(r"-?\w+\(gp\)", "(gp)", l); l = re.sub(r"^addiu (\w+),gp,.*", r"addiu \1,(gp)", l)
     l = re.sub(r"^lui (\w+),0x([1-4][0-9a-f])$", r"lui \1,%", l)                     # the upper half of an address (or a flag: the same on both sides)
     return re.sub(r"^(jal|j|b\w*)( .*?)?(?:0x)?[0-9a-f]+ <.*>$", r"\1\2", l)
@@ -77,11 +82,15 @@ def our_code(obj):
             elif t == "26": out[-1].at = at
         elif ":\t" in l: raw = re.sub(r"\s+", " ", l.split(":\t", 1)[1].strip()); out.append(ins(norm(raw)))
     return out
+def misdirected(w, got):
+    """branches (index in retail's code, in ours) that are the same instruction but go to different places"""
+    B = SequenceMatcher(None, w, got, autojunk=False).get_matching_blocks(); M = {b.a + k: b.b + k for b in B for k in range(b.size)}
+    return [(i, j) for i, j in M.items() if w[i].to is not None and got[j].to is not None and w[i].to in M and M[w[i].to] != got[j].to]
 def rate(w, got):
     if got is None: return -1
     w = [ins(y, x.at) if x != y and "%" in y and mask(x) == y else x for x, y in zip(w, got)] + w[len(got):]; B = SequenceMatcher(None, w, got, autojunk=False).get_matching_blocks()
     wrong = sum(w[b.a + k].at != got[b.b + k].at for b in B for k in range(b.size) if w[b.a + k].at is not None and got[b.b + k].at is not None)
-    return sum(b.size for b in B) + 0.5 * sum(x == y for x, y in zip(w, got)) - abs(len(w) - len(got)) - 0.5 * wrong
+    return sum(b.size for b in B) + 0.5 * sum(x == y for x, y in zip(w, got)) - abs(len(w) - len(got)) - 0.5 * wrong - 0.5 * len(misdirected(w, got))
 class Fn:
     """one function of a file, compiled by itself and scored against retail"""
     def __init__(self, file, name):
@@ -121,6 +130,7 @@ class Fn:
         if r.returncode: self.err = r.stderr; return None
         return Path(f"{b}.s").read_text(errors="surrogateescape").replace("trunc.w.s", "cvt.w.s")
     def code(self, s):
+        s = re.sub(r"(?m)^\s*\.section\s+\.text\.\S+.*$", "\t.text", s)         # after a jump table the code goes on in the function's own section
         fn = self.fn; x = s.index(f".ent\t{fn}\n"); y = s.index(f".end\t{fn}\n", x); q = self.tmp / "f"
         Path(f"{q}.s").write_text("\t.text\n\t.set noat\n\t.set at\n\t.globl\t" + fn + "\n\t" + s[x:y] + f".end\t{fn}\n" + "\n".join(re.findall(r"(?m)^\s*\.extern\b.*$", s)) + "\n", errors="surrogateescape")
         if subprocess.run([eecc.AS, "-EL", "-G8", "-o", f"{q}.o", f"{q}.s"], capture_output=True).returncode: return None

@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (interactive): families of near misses
+- About 110 functions matched since the evening of the 23rd, by looking for one cause behind many drafts: the attribute helper
+  (monsters, projectiles), jump tables that the search tools could not score, branches that went to the wrong place, `int` values
+  kept as `float`, and constructors of the weapon and shield spells. See "More shapes, from the monster, skill and spell families".
+- New: Mummy, MaleDarkElf, CloudGiant, LavaMonster, MummyKing and VampireLord constructors; setState of Soul, UndeadKnight, Vampire,
+  FireBeetle, FemaleDarkElf and LavaMonster; the root, entangle, frost storm, poison rain and repulse undead casts; Skeleton::dropItem.
+- Close: SpellBlessed's constructor (two registers swapped), Orc::setState 807/809, SpellCyclone's constructor (two stores),
+  VampireLord::setState (one `beql`). Goblin::setState is exact only with retail's inline `move v0,ra`, so it stays a draft.
+
 ## 2026-12-24 (scheduled run, 00:00 UTC): camera-follow helper, search loops, statement order
 - Progress 32.874% of code bytes, 6144 functions (from 32.819%, 6138).
 - Matched: Gnome::msg_draw, GnomeNavigator::msg_draw, Rondo::msg_draw, scriptSetGameState, mcHeartBeatRun,
