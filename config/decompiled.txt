@@ -1082,6 +1082,7 @@ clone__7Weather                               src/main/gameobject.cpp
 clone__9WorldPart                             src/main/gameobject.cpp
 clone__8IceChunk                              src/main/gameobject.cpp
 clone__11MissileTrap                          src/main/gameobject.cpp
+clone__9Container                               src/main/gameobject.cpp
 clone__7Candle2                               src/main/gameobject.cpp
 clone__10WeaponRack                           src/main/gameobject.cpp
 clone__4Gold                                  src/main/gameobject.cpp

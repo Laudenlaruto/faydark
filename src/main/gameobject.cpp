@@ -53,8 +53,6 @@ GameObject *UserParamProp::clone() { return new (blockAlloc(sizeof(UserParamProp
 // "not linked" stay outside #ifdef NONMATCHING because each is its class's key function (its first non-inline
 // virtual), and compiling it is what makes GCC emit the class's destructor `_$_X` and type-info `__tfX` in this
 // file. Those match and are listed. List a clone once it matches; tools/fence_unlisted.py leaves these alone.
-// 81/92 aligned (f64 and f68 as pointers): the base fields at 0x34/0x44 are copied in another order by retail and the
-// run 0x58..0x68 differs in two loads
 GameObject *Container::clone()
 { return new (blockAlloc(sizeof(Container))) Container(*this); }
 GameObject *Prop::clone() { return new (blockAlloc(sizeof(Prop))) Prop(*this); }

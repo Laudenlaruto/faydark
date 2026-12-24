@@ -783,8 +783,8 @@ public:
     char *f54;
     char *f58;
     char *f5C;
-    void *f60;
-    void *f64;
+    _modelHeader *f60;          // 0x60: its model
+    _texture *f64;              // 0x64: and the model's texture
     int f68;                    // 0x68: contents flags (bit 4 = poked)
     Point2 f6C;
     int f74;

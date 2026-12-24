@@ -169,8 +169,8 @@ void Container::msg_draw()
 {
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading + 0x4000);
-    _drawRecord *rec = modelDrawShadow((_modelHeader *)f60, 1, &mat, 0, 1);
-    modelDraw((_modelHeader *)f60, (_texture *)f64, 1, pos, &mat, 0, -1, rec, 0);
+    _drawRecord *rec = modelDrawShadow(f60, 1, &mat, 0, 1);
+    modelDraw(f60, f64, 1, pos, &mat, 0, -1, rec, 0);
 }
 
 void matRot(Matrix34 *m, int axis, short ang);
@@ -1286,8 +1286,8 @@ int Container::msg_load(char *buf)
     radius = *(short *)((buf += 2) - 2);
     height = *(short *)((buf += 2) - 2);
     f68 = *(int *)((buf += 4) - 4);
-    f60 = lumpFindResource(f4C, f50);
-    f64 = lumpFindResource(f4C, f54);
+    f60 = (_modelHeader *)lumpFindResource(f4C, f50);
+    f64 = (_texture *)lumpFindResource(f4C, f54);
     if (f68 & 4)
         flags |= 0x100000;
     return buf - start;
@@ -1529,8 +1529,8 @@ Container::Container(Point3 pos, short h, char *lump, char *name0, char *name1, 
     f4C = lump;
     f50 = name0;
     f74 = 0;
-    f60 = lumpFindResource(lump, name0);
-    f64 = lumpFindResource(f4C, f54);
+    f60 = (_modelHeader *)lumpFindResource(lump, name0);
+    f64 = (_texture *)lumpFindResource(f4C, f54);
     radius = rad;
     height = ht;
     if (f68 & 4)
