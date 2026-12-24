@@ -1,5 +1,6 @@
 // ExplodeArrowProjectile::msg_collision (main/ExplodeArrowProjectile), on its own like explodearrowctor.cpp.
 #include "gameobject.h"
+#include "vec.h"
 #include "creature.h"
 
 #ifdef NONMATCHING
@@ -20,13 +21,26 @@ struct ExplodeArrowOwnerVt {
 
 class ExplodeArrowProjectile : public Projectile {
 public:
-    char pad54[0x68 - 0x54];
+    float vx, vy, f5C;          // 0x54: velocity
+    int done;                   // 0x60
+    int f64;
     int level;                  // 0x68
-    char pad6C[0x70 - 0x6C];
+    int age;                    // 0x6C: frames in flight
     ExplodeArrowSkillVt *skill; // 0x70
     void msg_collision(GameObject *other);
     void msg_run();
     void terminate(int hit);
+    // A random point in the unit ball.
+    Point3 inSphere()
+    {
+        Point3 v;
+        do {
+            v.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            v.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            v.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        return v;
+    }
 };
 
 // NONMATCHING draft (not yet compared, raw owner access): a hit from a player-flagged (0x20) owner that may attack the
@@ -101,33 +115,27 @@ extern ParticleDef trailSpark asm("trail_008D7090");
 // by a random fraction of the arrow's velocity.
 void ExplodeArrowProjectile::msg_run()
 {
-    if (*(int *)((char *)this + 0x60))
+    if (done)
         return;
-    int *age = (int *)((char *)this + 0x6C);
-    (*age)++;
-    Point3 *v = (Point3 *)((char *)this + 0x54);
+    age++;
+    Point3 *v = (Point3 *)&vx;
     int hit = move(*v) & 1;
     if (hit) {
         terminate(1);
         return;
     }
-    if (*age >= 0x259) {
+    if (age >= 0x259) {
         terminate(0);
         return;
     }
     for (int i = 0; i < 6; i++) {
-        Point3 d;
-        do {
-            d.x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            d.y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-            d.z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (d.x * d.x + d.y * d.y + d.z * d.z > 1.0f);
-        Point3 sv(d.x * 3.0f, d.y * 3.0f, d.z * 3.0f);
-        float k = 0.016666666f;
-        Point3 step(v->x * k, v->y * k, v->z * k);
-        float f = (float)(int)eRand() * 0.0000152587890625f;
-        Point3 at(pos.x + step.x * f, pos.y + step.y * f, pos.z + step.z * f);
-        P_AddParticle(&trailSpark, &at, &sv, 0.0f);
+        Point3 vel;
+        Point3 at;
+        Point3 step;
+        vel = inSphere() * 3.0f;
+        step = *v * 0.016666666f;
+        at = pos + step * ((float)(int)eRand() * 0.0000152587890625f);
+        P_AddParticle(&trailSpark, &at, &vel, 0.0f);
     }
 }
 #endif
