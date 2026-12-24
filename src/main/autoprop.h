@@ -4,6 +4,7 @@
 
 #include "light.h"
 #include "creature.h"
+#include "particle.h"
 
 // A particle effect with an optional light, both switched together.
 class AddParticle : public GameObject {
@@ -19,7 +20,8 @@ public:
     char pad94[0x9C - 0x94];
     int f9C;                    // 0x9C
     char fA0;                   // 0xA0
-    char padA1[0xFC - 0xA1];    // the particle definition at 0xAC lives here
+    char padA1[0xAC - 0xA1];
+    ParticleDef def;            // 0xAC
     int lit;                    // 0xFC: the light is switched on
     Light light;                // 0x100
     char pad13C[0x140 - 0x13C];

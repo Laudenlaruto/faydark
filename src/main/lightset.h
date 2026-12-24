@@ -28,10 +28,9 @@ inline Light::Light(Point3 at, short r, short g, short b, short a, float radius,
     lightAdd(this);
 }
 
-// The same for a light that exists already.
-inline void lightSet(Light *l, Point3 at, short r, short g, short b, short a, float radius, float sortKey)
+// The same for a light that exists already, leaving castsFloorLight as it is.
+inline void lightSetValues(Light *l, Point3 at, short r, short g, short b, short a, float radius, float sortKey)
 {
-    l->castsFloorLight = 0;
     *(Point3 *)&l->x = at;
     l->radius = radius;
     l->worldRadius = radius;
@@ -49,6 +48,13 @@ inline void lightSet(Light *l, Point3 at, short r, short g, short b, short a, fl
     l->worldCol[3] = a;
     l->mode = 0;
     lightAdd(l);
+}
+
+// lightSetValues for a light that casts no floor light.
+inline void lightSet(Light *l, Point3 at, short r, short g, short b, short a, float radius, float sortKey)
+{
+    l->castsFloorLight = 0;
+    lightSetValues(l, at, r, g, b, a, radius, sortKey);
 }
 
 #endif

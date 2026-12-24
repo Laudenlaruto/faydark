@@ -131,7 +131,7 @@ partial main/SkillCyclone                        12    4776
 partial main/SkillHarmTouch                       10    2104
 partial main/SkillFireStorm                       16    8272
 partial main/SpellDiseaseEffect                     2    2312
-partial main/FireArrowProjectile                   10    2840
+done    main/FireArrowProjectile                   10    2840
 partial main/SkillPoisonArrow                      12    3896
 partial main/SkillMultiFire                        12    4384
 partial main/ExplodeArrowProjectile                12    3264
@@ -143,7 +143,7 @@ partial main/SkillBlessed                        14    4344
 done  main/SkillMinorHealing                   8    1056
 partial main/SkillAncestralCall                   14    4648
 partial main/SkillSummonSkeleton                  12    2928
-partial main/SkillLightningWeapons                10    3224
+done    main/SkillLightningWeapons                10    3224
 partial main/SkillFireWeapons                     13    5776
 partial main/SkillColdWeapons                     12    4008
 partial main/SkillRoot                           11    3240

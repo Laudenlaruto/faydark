@@ -693,40 +693,32 @@ void AutoContainerLP::msg_run()
 
 #include "lightset.h"
 
-#ifdef NONMATCHING
-// NONMATCHING: 85/90 aligned, same size. The light's colour stores (0xA..0x10) are scheduled before the radius
-// stores here, retail has them after (whatever the source order, the scheduler hoists the shorts).
-void pdefInit(void *def) asm("__11ParticleDef");
-
-AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1), f50(0), hasLight(0), f58(0), f60(0)
+// Builds the emitter from its level tags; the light, when the tags give one, is set up here.
+AddParticle::AddParticle(Point3 at, char **res) : GameObject(at, 0, res), f4C(-1), f50(0), hasLight(0), f58(0), f60(0), lit(0)
 {
-    lit = 0;
-    pdefInit((char *)this + 0xAC);
     Light *l = &light;
     f140 = 1;
     flags |= 0x400F;
     particleInit(res);
     lightInit(res);
     if (hasLight) {
-        lightSet(l, at, lightCol[0], lightCol[2], lightCol[4], lightCol[6], f144, 0.0f);
+        lightSetValues(l, at, lightCol[0], lightCol[2], lightCol[4], lightCol[6], f144, 0.0f);
     }
 }
 
 // Same as above with the emitter number (the "<n>" suffix of the tags) given.
-AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res), f4C(n), f50(0), hasLight(0), f58(0), f60(0)
+AddParticle::AddParticle(Point3 at, char **res, int n) : GameObject(at, 0, res), f4C(n), f50(0), hasLight(0), f58(0), f60(0), lit(0)
 {
     Light *l = &light;
-    pdefInit((char *)this + 0xAC);
-    lit = 0;
     f140 = 1;
     flags |= 0x400F;
     particleInit(res);
     lightInit(res);
     if (hasLight) {
-        lightSet(l, at, lightCol[0], lightCol[2], lightCol[4], lightCol[6], f144, 0.0f);
+        lightSetValues(l, at, lightCol[0], lightCol[2], lightCol[4], lightCol[6], f144, 0.0f);
     }
 }
-#endif
+
 
 void AddParticle::particleOff() { particle = 0; }
 void AddParticle::debugReport() {}
@@ -1047,7 +1039,7 @@ void AddParticle::draw(Point3 at, Point3 *offset, int flag)
         } else {
             FIELD(0x180)++;
         }
-        ParticleDef *def = (ParticleDef *)((char *)this + 0xAC);
+        ParticleDef *def = &this->def;
         ParticleEmitterData *data = (ParticleEmitterData *)((char *)this + 0x64);
         if (offset) {
             short saved = SFIELD(0x84);
@@ -1460,7 +1452,7 @@ void AddParticle::particleInit(char **res)
         if (findTagInt(key, 0))
             fl |= 2;
         PU(0x98) = fl;
-        P_UpdateParticleType((ParticleDef *)((char *)this + 0xAC), PU(0x64), PU(0x65), PU(0x66), PU(0x67), PU(0x68), PU(0x69), PU(0x6A), PU(0x6B),
+        P_UpdateParticleType(&this->def, PU(0x64), PU(0x65), PU(0x66), PU(0x67), PU(0x68), PU(0x69), PU(0x6A), PU(0x6B),
                              (float)*(unsigned short *)((char *)this + 0x6C), (float)*(unsigned short *)((char *)this + 0x6E),
                              (float)*(short *)((char *)this + 0x70), PU(0x72), PU(0x73), PU(0x74), 0);
     }

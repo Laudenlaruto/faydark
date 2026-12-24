@@ -992,9 +992,9 @@ segments:
       - [0x121040, cpp, decomp/autoprop_646]  # decompiled, see config/decompiled.txt
       - [0x121118, asm, main/AutoContainer]  # 1 funcs
       - [0x121870, cpp, decomp/autoprop_647]  # decompiled, see config/decompiled.txt
-      - [0x121A20, asm, main/AddParticle]  # 3 funcs
-      - [0x122D20, cpp, decomp/autoprop_648]  # decompiled, see config/decompiled.txt
-      - [0x123768, asm, main/AddParticle_2]  # 2 funcs
+      - [0x121A20, asm, main/AutoContainer_2]  # 1 funcs
+      - [0x122A40, cpp, decomp/autoprop_648]  # decompiled, see config/decompiled.txt
+      - [0x123768, asm, main/AddParticle]  # 2 funcs
       - [0x124300, cpp, decomp/autoprop_649]  # decompiled, see config/decompiled.txt
       - [0x124950, asm, main/static_initialization_and_destruction_0_19]  # 1 funcs
       - [0x124AA0, cpp, decomp/autoprop_650]  # decompiled, see config/decompiled.txt

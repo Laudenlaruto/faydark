@@ -20,7 +20,6 @@ struct ParticleDef {
     float size;                 // 0x2C
     float colorStart[4];        // 0x30
     float colorStep[4];         // 0x40: per unit of life
-    char pad50[0x98 - 0x50];    // fields not decompiled yet
     ParticleDef();
     ParticleDef(int a, int b, int c, int d, int e, int f, int g, int h, float x, float y, float z, int i, int j, int k,
                 void (*fn)(void *));
@@ -193,7 +192,11 @@ struct ParticleLine {
 extern ParticleLine lineBuffer[128];
 extern int nmLines;
 
-extern ParticleDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
+// an emitter's definition inside its 0x98-byte slot
+struct EmitterDef : public ParticleDef {
+    char pad50[0x98 - 0x50];
+};
+extern EmitterDef emitterDefs[] asm("D_006E9428");     // retail data without a name yet; one per emitter type
 bool drawParticleEmitter(Point3 at, ParticleDef *def, ParticleEmitterData *data, int frame, short zero, bool flipX,
                          bool flipY, bool flipZ);
 
