@@ -137,6 +137,76 @@ int _sceFsWaitS(int code)
 /* void: ee-gcc 2.9 turns a final void call into a bare `j` (it keeps the frame when the value is returned) */
 void _sceFsSigSema(void) { SignalSema(_fs_semid[0]); }
 
+#ifdef NONMATCHING
+/* Not matching: one instruction long, in the order of the first pass of the queue search. */
+typedef struct { FsHeader h; int fd; int offset; int whence; int index; } LseekData;
+extern int _sceFs_q[32];
+
+int sceLseek(int fd, int offset, int whence)
+{
+    Sema sema;
+    int result __attribute__((aligned(16)));
+    Iob *iob;
+    int flags;
+    int sid;
+    int ret;
+    int i;
+    LseekData *sd = (LseekData *)_send_data;
+
+    iob = get_iob(fd);
+    _sceFsWaitS(4);
+    if (!_fs_init) {
+        _sceFsSigSema();
+        return -1;
+    }
+    if (!iob || !iob->flags) {
+        _sceFsSigSema();
+        return -9;
+    }
+    flags = iob->flags;
+    sd->fd = iob->fd;
+    sd->offset = offset;
+    sd->whence = whence;
+    sd->index = iob - _iob;
+    sema.max_count = 1;
+    sema.init_count = 0;
+    sema.option = 0;
+    sid = CreateSema(&sema);
+    sd->h.result = &result;
+    sd->h.size = 4;
+    _send_data[0] = sid;
+    if (flags & 0x8000) {
+        WaitSema(_fs_fsq_semid);
+        for (i = 0; i < 32; i++) {
+            if (_sceFs_q[i] == -1) {
+                _sceFs_q[i] = sd->h.sid;
+                sd->h.sid = -sd->h.sid;
+                break;
+            }
+        }
+        SignalSema(_fs_fsq_semid);
+    }
+    if (sceSifCallRpc(_cd, 4, 0, _send_data, 0x1C, _rcv_data_rpc, 4, 0, 0) < 0) {
+        DeleteSema(sid);
+        _sceFsSigSema();
+        return -11;
+    }
+    ret = *UNCACHED(_rcv_data_rpc);
+    _sceFsSigSema();
+    if (!ret) {
+        DeleteSema(sid);
+        return -11;
+    }
+    if (flags & 0x8000) {
+        DeleteSema(sid);
+        return 0;
+    }
+    WaitSema(sid);
+    DeleteSema(sid);
+    return result;
+}
+#endif
+
 int sceClose(int fd)
 {
     Sema sema;
