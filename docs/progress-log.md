@@ -8,7 +8,8 @@ Newest first. One entry per working session / scheduled run.
 - main/FireArrowProjectile and main/SkillLightningWeapons had nothing left and are now `done` in the queue; only main/GameObject_3 stays
   `wip` (67 type functions need a change to config/cflags.txt on the host, two swap templates do not match).
 - Tried without a match, left as they were: serviceResult (175/179), Skeleton::initType (264/269, the register solver found nothing),
-  monsterSpawn (508/522), inventoryLoad (94/109), drawCharacterCallBack (96/100).
+  monsterSpawn (508/522), inventoryLoad (94/109), drawCharacterCallBack (96/100). The drawWorldDynamicLight draft
+  went from 202/219 to 218/219.
 
 ## 2026-12-24 (interactive, seventh): SpellDiseaseShield::run
 - Matched (1): SpellDiseaseShield::run (748 instructions), in a file of its own. It needs the block that never runs, and a do-while(0) in the

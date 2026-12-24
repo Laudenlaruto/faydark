@@ -627,11 +627,8 @@ int getDynamicLightNumber(PolysetHeader *ps)
 extern unsigned int eRandState;
 
 #ifdef NONMATCHING
-// 202/219 aligned (declaring the four colour locals c3..c0 instead of c0..c3 helps; 197 the other way), same size (0x374):
-// only the schedule of the light's field stores differs (retail loads the four colours
-// into $v0/$a1-$a3 and stores worldCol first, then radius/worldRadius/worldDirW, then colR..colB, intensity, worldDirZ,
-// f10; ours interleaves them differently); a 2-minute permuter run reached score 455. Reading the colours straight from
-// `d` is worse (110/219, lhu instead of lh).
+// 218/219 aligned, size equal: one float store of the light (at +0x24 or +0x1C, by the order of the first two statements) comes
+// before the worldCol stores here and after them in retail. Moving single stores around did not fix it.
 // Draws a dynamic light polyset: the light of its slot takes the radius its type asks for (steady, random, ramping or
 // flipping between a minimum and a maximum every `period` frames), and a halo sprite is drawn when asked.
 void drawWorldDynamicLight(PolysetHeader *ps)
@@ -692,27 +689,27 @@ void drawWorldDynamicLight(PolysetHeader *ps)
         float r = radius;
         float inv = 1.0f / (r * r);
         Point3 pos = at;
-        short c3 = d->color[3], c2 = d->color[2], c1 = d->color[1], c0 = d->color[0];
+        short c0 = d->color[0], c1 = d->color[1], c2 = d->color[2], c3 = d->color[3];
         *(Point3 *)&l->x = pos;
-        l->worldCol[0] = c0;
-        l->worldCol[1] = c1;
-        l->worldCol[2] = c2;
-        l->worldCol[3] = c3;
         l->radius = r;
         l->worldRadius = r;
         l->worldDirW = 0.0f;
         l->colR = c0;
         l->colG = c1;
         l->colB = c2;
-        l->worldDirZ = inv;
         l->intensity = inv;
+        l->worldDirZ = inv;
         l->f10 = c3;
+        l->worldCol[0] = c0;
+        l->worldCol[1] = c1;
+        l->worldCol[2] = c2;
+        l->worldCol[3] = c3;
         l->mode = 0;
         lightAdd(l);
     }
     if (d->halo && lightHaloTexture) {
-        float n = ef1Noise((int)l * 0x19660D + frameNm * 16 + 0x7EFE41);
-        P_FaceSprite(at, d->haloSize, d->haloSpin + ((int)(n * 22.0f) << d->haloSpinShift), d->haloR, d->haloG, d->haloB,
+        int n = (int)(ef1Noise((int)l * 0x19660D + frameNm * 16 + 0x7EFE41) * 22.0f);
+        P_FaceSprite(at, d->haloSize, d->haloSpin + (n << d->haloSpinShift), d->haloR, d->haloG, d->haloB,
                      d->haloA, lightHaloTexture, 0, 2);
     }
 }
