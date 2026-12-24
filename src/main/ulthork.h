@@ -14,6 +14,18 @@ public:
     Ulthork(Point3 pos, short heading, char **tags);
     void setState(int newState);
     void msg_draw();
+    void msg_run();
+    void setCastGlow()          // the colours of the glow of its spells
+    {
+        attack.pad10[0] = 0;
+        attack.pad10[1] = 0x80;
+        attack.pad10[2] = 0xFF;
+        attack.pad10[3] = 0x32;
+        attack.pad18[0] = 0;
+        attack.pad18[1] = 0x80;
+        attack.pad18[2] = 0xFF;
+        attack.pad18[3] = 0x96;
+    }
     int msg_save(char *buf);
     int msg_load(char *buf);
 };

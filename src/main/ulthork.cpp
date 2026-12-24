@@ -2,6 +2,10 @@
 #include "ulthork.h"
 #include "fx.h"
 #include "gameobject.h"
+#include "skill.h"
+#include "shockoffrost.h"
+#include "item.h"
+#include "vec.h"
 
 void modelSetShadowScale(float scale);
 void modelResetOptionalParams(void);
@@ -136,6 +140,138 @@ void Ulthork::setState(int newState)
         break;
     }
     state = newState;
+}
+
+extern Skill *skills[];
+extern const char D_00485258[];    // "fx.lmp"
+extern const char D_0046E490[];    // "spel_he_heal.anm"
+
+// States: 0 and 1 wait and wander, 3 closes in, 5 and 6 are the melee wait and swing, 13 casts (a frost shock, a frost
+// storm, or healing a fallen ally).
+void Ulthork::msg_run()
+{
+    newDamageHandler((_modelHeader *)resources[1].anim);
+    if (everyFrame((_modelHeader *)resources[1].anim))
+        return;
+    if (!objectActivationCheck(600))
+        return;
+    int events = creatureAdvanceAnimation(1.0f);
+    slideBack(0.3f);
+    vfn19b();
+    switch (state) {
+    case 0:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if (f100 < stunStart)
+            setState(1);
+        break;
+    case 1:
+        if (enemyInZone(400.0f, 0x7FFF))
+            setState(3);
+        else if (f100 < stunStart)
+            setState(0);
+        else
+            smartWander();
+        break;
+    case 3:
+        if (!enemies.first)
+            setState(0);
+        else if (enemyInZone(radius + 20.0f, 5000))
+            setState(6);
+        else if (enemyInZone(radius + 20.0f, 0x7FFF))
+            turnToFaceEnemy();
+        else if (phase == 2 && enemyInZone2(0.0f, 400.0f, heading, 5000, 0.0f, 1))
+            setState(13);
+        else
+            steerAndRouteToEnemy();
+        break;
+    case 5:
+        if (enemyInZone(radius + 20.0f, 5000))
+            setState(6);
+        else if (phase == 2 && enemyInZone(400.0f, 5000))
+            setState(13);
+        else if (bExitStatePersueIdle())
+            setState(3);
+        break;
+    case 6:
+        if (enemies.first) {
+            if (events & 1) {
+                if (!(eRand() & 7))
+                    produceMeleeDamage(36.0f, statA, statB, statC, 0x80008, 0);
+                else if (!(eRand() & 3))
+                    produceMeleeDamage(36.0f, statA, statB, statC, 0x40008, 0);
+                else
+                    produceMeleeDamage(36.0f, statA, statB, statC, 8, 0);
+            }
+            if (events & 2) {
+                if (eRand() % 5 == 0)
+                    setState(3);
+            }
+            if (animation.status & 8)
+                turnToFaceEnemy();
+        }
+        if (!(animation.status & 8))
+            setState(3);
+        break;
+    case 13:
+        if (enemies.first) {
+            Point3 aim = pos + Point3(icos(heading), isin(heading), 0.0f) * 300.0f;
+            findEnemyLeadPosition(400.0f, &aim);
+            if (events & 1) {
+                int spell = eRand() & 1;
+                GameObject *fallen = ISeeDeadPeople(300.0f);
+                if (fallen)
+                    spell = 2;
+                switch (spell) {
+                case 0: {
+                    setCastGlow();
+                    short yaw = creatureFindLeadYaw(firstEnemy(), 350.0f);
+                    new (blockAlloc(sizeof(ShockOfFrost))) ShockOfFrost(pos + Point3(0.0f, 0.0f, height * 0.5f), yaw,
+                                                                        (int)worldDifficulty, this, skills[23]);
+                    break;
+                }
+                case 1: {
+                    setCastGlow();
+                    int count = skills[58]->getCasterValue(0, (int)worldDifficulty, this);
+                    int range = skills[58]->getCasterValue(1, (int)worldDifficulty, this) * 12;
+                    int time = skills[58]->getCasterValue(2, (int)worldDifficulty, this) * 60;
+                    float speed = skills[58]->getCasterValue(3, (int)worldDifficulty, this);
+                    Point3 way;
+                    way.x = icos(heading) * speed;
+                    way.y = isin(heading) * speed;
+                    way.z = 0.0f;
+                    new (blockAlloc(sizeof(FrostStormSpell))) FrostStormSpell(aim, time, range, count, this, way);
+                    break;
+                }
+                case 2:
+                    if (fallen) {
+                        setCastGlow();
+                        ((Creature *)fallen)->setState(14);
+                        soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485258, (char *)D_0046E490), fallen, 1.0f);
+                    }
+                    break;
+                }
+            }
+            turnToFaceEnemy();
+        }
+        if (f100 < stunStart)
+            setState(3);
+        else if (enemyInZone(radius + 20.0f, 5000))
+            setState(6);
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(0);
+        break;
+    case 9:
+        if (stunEnd < stunStart)
+            setState(3);
+        break;
+    case 10:
+        if (animation.status & 0x80)
+            objectRemoveFromRunList(this);
+        break;
+    }
 }
 
 // Draws it (the weapon effect of its attacks first while f3C0 is set), its shadow twice as big; the second model of the

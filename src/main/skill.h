@@ -96,7 +96,7 @@ public:
     virtual void vfn9();
     virtual int getRankValue(int index, int rank);      // vtable slot 0x58
     virtual int vfn11(int index, int rank);             // vtable slot 0x60: the value for a creature
-    virtual void vfn12();
+    virtual int getCasterValue(int index, int rank, GameObject *caster);   // vtable slot 0x68
     virtual void vfn13();
     virtual int getRank(int level, int flag);           // vtable slot 0x78
     virtual float getBaseValue(int level, int n);       // vtable slot 0x80

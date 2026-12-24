@@ -496,9 +496,7 @@ public:
     Point3 f60;
     ListHead f6C;
     Light light;           // 0x70
-#ifdef NONMATCHING
     FrostStormSpell(Point3 pos, int delay, float scale, int count, GameObject *owner, Point3 dir);
-#endif
     GameObject *clone();
 };
 
