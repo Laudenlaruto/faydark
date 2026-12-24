@@ -1290,8 +1290,8 @@ void gameInit(void)
     soundSfxVolume = MC_GameConfig.sfxVolume;
     soundMusicVolume = MC_GameConfig.musicVolume;
     soundUpdateMusicVolume();
-    commEcho = MC_GameConfig.commEcho;
     soundStereoEnable = MC_GameConfig.stereo;
+    commEcho = MC_GameConfig.commEcho;
     engineBrightnessCorrection = MC_GameConfig.brightness;
     padVibrationEnable = MC_GameConfig.vibration;
     DLG_ShowDialogText = MC_GameConfig.dialogText;

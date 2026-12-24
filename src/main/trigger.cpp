@@ -32,11 +32,11 @@ Trigger::Trigger(Point3 pos, char **tags) : GameObject(pos, 0, tags)
     script = findTagString((char *)D_00484FE8, 0);
     float py = this->pos.y;
     float px = this->pos.x;
-    float x2 = px + w;
+    float x2 = w + px;
     float y2 = py + h;
-    zoneMin.x = px < x2 ? px : x2;
-    zoneMin.y = py < y2 ? py : y2;
     zoneMax.x = px > x2 ? px : x2;
+    zoneMin.y = py < y2 ? py : y2;
+    zoneMin.x = px < x2 ? px : x2;
     zoneMax.y = py > y2 ? py : y2;
     objectAddToMediumRunList(this);
     activator = -1;

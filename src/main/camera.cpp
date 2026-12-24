@@ -413,12 +413,12 @@ void Camera::Reset(int a, int b)
         fE4 = 20.0f;
         fDC = 150.0f;
         fE0 = 40.0f;
-        levelOther[2] = 60.0f;
         levelOther[1] = 60.0f;
-        fF0 = -25.0f;
-        fE8 = -20.0f;
-        fA4 = -1.0f;
+        levelOther[2] = 60.0f;
         fEC = -25.0f;
+        fE8 = -20.0f;
+        fF0 = -25.0f;
+        fA4 = -1.0f;
         f50 = 0;
     }
     if (b != 0) {
@@ -435,8 +435,8 @@ void Camera::Reset(int a, int b)
     f44 = -1;
     f16D = 0;
     f38 = 0;
-    f4C = 0;
     fCC = fD4 = fD0 = fC8 = f9C = f98 = fA0;
+    f4C = 0;
     if (nmPlayersAlive <= 0)
         f16E = nmPlayers;
     else

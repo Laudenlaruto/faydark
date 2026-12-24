@@ -487,9 +487,9 @@ void updateTaskBar(int p, screenStruct *s)
     s->f1C = 0;
     s->f24 = 0;
     s->f50 = next;
-    s->f30 = 0;
-    s->f20 = 0;
     s->f28 = 0;
+    s->f20 = 0;
+    s->f30 = 0;
     if (netPlayerIsLocal(p))
         soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484930, (char *)D_00466C60), 0, 1.0f);
     statsScreen[p].f24 = 0;
