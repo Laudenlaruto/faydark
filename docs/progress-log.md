@@ -3,15 +3,15 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-24 (scheduled run, 03:10 UTC): clone functions, Creature's member types
-- Progress 36.1% of code bytes, 6284 functions (tools/progress.py).
+- Progress 36.2% of code bytes, 6285 functions (tools/progress.py).
 - Matched: Vehicle::startForces; the clone() of Creature, Cat, Generator, SmallSpider, Vampire, Teleporter, Badger,
-  Cyclops, Spider, CdEyeball, Wraith, AntWave, Scorpion, WoodElfSoldier, FireBeetle, FireFly and Gnome (main/GameObject).
+  Cyclops, Spider, CdEyeball, Wraith, AntWave, Scorpion, WoodElfSoldier, FireBeetle, FireFly, Gnome and Ant (main/GameObject).
 - Causes: Creature::active/wasActive/routeSideFlag are `bool` and f100 `int` (copy schedule); the 56 bytes at 0x338
   are two members (FxCreatureState 0x20, CreatureFlash 0x18); monster classes had padding arrays that the implicit
   copy constructor copies byte by byte.
 - Still NONMATCHING: the other monster clones now differ mainly in their own members (tools/match.py on
-  src/main/gameobject.cpp; compare the loads from the source past 0x3C0). Ant (f3CC float, 0x3D4 copied early),
-  Ghoul (0x3C8 copied early) are a few instructions off. FireBeetle and Gnome were the same case, solved by one
+  src/main/gameobject.cpp; compare the loads from the source past 0x3C0).
+  Ghoul (0x3C8 copied early) is a few instructions off. FireBeetle, Gnome and Ant were the same case, solved by one
   member being `bool` (it changes when the copy loads are scheduled); try that first. Seven stale queue labels fixed.
 - main/GameObject_3 stays `wip`: its __tf functions need flags in config/cflags.txt (see the earlier entry).
 

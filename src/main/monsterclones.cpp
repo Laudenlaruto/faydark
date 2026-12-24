@@ -6,6 +6,5 @@
 #include "creature.h"
 #include "monsters.h"
 
-GameObject *Ant::clone() { return new (blockAlloc(sizeof(Ant))) Ant(*this); }
 GameObject *Ghoul::clone() { return new (blockAlloc(sizeof(Ghoul))) Ghoul(*this); }
 #endif
