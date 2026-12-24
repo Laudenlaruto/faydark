@@ -6448,3 +6448,9 @@ kCopy_002DFB88 src/lib/sce/SetTLBHandler.c
 InitTLBFunctions src/lib/sce/SetTLBHandler.c
 SetTLBEntry src/lib/sce/SetTLBHandler.c
 InitTLB src/lib/sce/SetTLBHandler.c
+_sceFsIobSemaMK src/lib/sce/sceFsIobSemaMK.c
+new_iob src/lib/sce/sceFsIobSemaMK.c
+get_iob src/lib/sce/sceFsIobSemaMK.c
+_sceFsSemInit src/lib/sce/sceFsIobSemaMK.c
+_sceFsWaitS src/lib/sce/sceFsIobSemaMK.c
+sceClose src/lib/sce/sceFsIobSemaMK.c
