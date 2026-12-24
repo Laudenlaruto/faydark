@@ -401,3 +401,84 @@ void soundInit(float volume)
     soundUpdateAdjustments();
 }
 #endif
+
+#ifdef NONMATCHING
+// soundFrame: 110/123 aligned, same size (0x1ec). The channel loop holds its counter and pointer in other
+// registers, and the two constants of the music volume load in the other order.
+// A sound waiting for its frame (a free slot has frame 0).
+struct DelaySound {
+    _vagHeader *vag;            // 0x00
+    Point3 pos;                 // 0x04
+    float f10;                  // 0x10
+    float f14;                  // 0x14
+    int frame;                  // 0x18
+    int sequence;               // 0x1C
+    char positioned;            // 0x20
+    char pad21[3];
+};
+
+struct VoiceFlags {
+    int core[2];
+};
+
+extern DelaySound delaySoundList[];
+extern int soundFrameNm;
+extern int sequenceInProgress;
+extern int disableSoundPlaying;
+void soundPlaySound(_vagHeader *vag, Point3 *pos, float a, float b, float c);
+void pauseProcess(void);
+void runScreaming(void);
+void runSequences(void);
+void runAmbient(void);
+void soundFlushCommandBuffer(void);
+void runMusicDucking(void);
+void soundUpdateAdjustments(void);
+
+// The sound system's work for one frame.
+void soundFrame(void)
+{
+    runMusicDucking();
+    for (int i = 0; i < 32; i++) {
+        DelaySound *d = &delaySoundList[i];
+        if (d->frame && soundFrameNm >= d->frame) {
+            sequenceInProgress = d->sequence;
+            soundPlaySound(d->vag, d->positioned ? &d->pos : 0, d->f10, d->f14, 0.0f);
+            d->frame = 0;
+        }
+    }
+    sequenceInProgress = -1;
+    pauseProcess();
+    if (!(soundFrameNm & 3))
+        runScreaming();
+    runSequences();
+    runAmbient();
+    soundFlushCommandBuffer();
+    soundFrameNm++;
+    if ((soundFrameNm & 7) == 1) {
+        VoiceFlags ended;
+        VoiceFlags read;
+        read.core[0] = sceSdRemote(1, 0x8040, 0x1700, 0);
+        read.core[1] = sceSdRemote(1, 0x8040, 0x1701, 0);
+        ended = read;
+        for (int i = 0; i < 43; i++) {
+            int core = channelVoiceInfo[i].core;
+            int voice = channelVoiceInfo[i].voice;
+            if ((ended.core[core] >> voice) & 1) {
+                int f = channelInfo[i].flags;
+                if (!(f & 0x10))
+                    channelInfo[i].flags = f & ~4;
+            }
+        }
+    }
+    if (!(soundGetStreamPlayStatus(0) & 0x20)) {
+        float v = soundMusicVolume + soundMusicVolume;
+        float scale = 0.78125f;
+        float m = 1.0f;
+        soundSetStreamVolume(0, (m <? v) * scale);
+    }
+    if (disableSoundPlaying > 0)
+        disableSoundPlaying--;
+    if (!(soundFrameNm & 0xF))
+        soundUpdateAdjustments();
+}
+#endif
