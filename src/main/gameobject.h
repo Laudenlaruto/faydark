@@ -170,6 +170,7 @@ public:
     unsigned char f59;
     WaterSpout(Point3 pos, int h);
     GameObject *clone();
+    void msg_run();
 };
 
 class GlowingShaft : public GameObject {
