@@ -6290,3 +6290,4 @@ __6PhPropG6Point3sP12_modelHeaderP14AnimationStatePcN25liPQ24item11descriptionf 
 __10StaticFireG6Point3fif src/main/staticfire.cpp
 msg_run__10WaterSpout                         src/main/waterspoutrun.cpp
 msg_draw__19ColdArrowProjectile src/main/coldarrowdraw.cpp
+msg_run__19ColdArrowProjectile src/main/coldarrowrun.cpp
