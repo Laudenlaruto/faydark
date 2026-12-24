@@ -7,8 +7,5 @@
 #include "monsters.h"
 
 GameObject *Ant::clone() { return new (blockAlloc(sizeof(Ant))) Ant(*this); }
-GameObject *Badger::clone() { return new (blockAlloc(sizeof(Badger))) Badger(*this); }
-GameObject *Cyclops::clone() { return new (blockAlloc(sizeof(Cyclops))) Cyclops(*this); }
 GameObject *Ghoul::clone() { return new (blockAlloc(sizeof(Ghoul))) Ghoul(*this); }
-GameObject *Spider::clone() { return new (blockAlloc(sizeof(Spider))) Spider(*this); }
 #endif

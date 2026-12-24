@@ -31,7 +31,6 @@ public:
     int f3C0;                   // 0x3C0: next frame the alert call may be made
     short f3C4;                 // 0x3C4: chosen strafe direction
     int f3C8;                   // 0x3C8
-    char pad3CC[0x3D0 - 0x3CC];
     void msg_draw();
     GameObject *clone();
     void setState(int newState);
@@ -75,14 +74,11 @@ public:
 class Ant: public Creature {
 public:
     signed char variant;        // 0x3C0: draws its second texture when set
-    char pad3C1[0x3C4 - 0x3C1];
     int f3C4;                   // 0x3C4
     signed char kind;           // 0x3C8: 1 and 2 are the glowing kinds
-    char pad3C9[0x3CC - 0x3C9];
     int f3CC;                   // 0x3CC
     int f3D0;                   // 0x3D0
     int f3D4;                   // 0x3D4
-    char pad3D8[0x3E0 - 0x3D8];
     Ant(Point3 pos, short h, char **tags, char *name, char type);
     GameObject *clone();
     void msg_draw();
@@ -105,7 +101,6 @@ class Badger : public Creature {
 public:
     int f3C0;                   // 0x3C0: cleared by the one-shot states
     char variant;               // 0x3C4: 1 is the small kind
-    char pad3C5[0x3C8 - 0x3C5];
     Badger(Point3 pos, short heading, char **tags, int variant);
     GameObject *clone();
     void msg_draw();
@@ -309,7 +304,6 @@ public:
 class Spider: public Creature {
 public:
     int kind;                   // 0x3C0: 1 and 2 are the other two skins
-    char pad3C4[0x3C8 - 0x3C4];
 #ifdef NONMATCHING
     Spider(Point3 pos, short h, char **tags);
 #endif
@@ -328,7 +322,6 @@ class CdEyeball : public Creature {
 public:
     short f3C0;                 // 0x3C0: from the "pitch" tag
     unsigned short f3C2;        // 0x3C2: the heading it rests at
-    char pad3C4[4];
     CdEyeball(Point3 pos, short heading, char **tags);
     GameObject *clone();
     void msg_run();
@@ -416,7 +409,6 @@ void modelResetOptionalParams();
 class Cyclops : public Creature {
 public:
     int f3C0;                   // 0x3C0: when its state 16 ends
-    char pad3C4[0x3C8 - sizeof(Creature) - 4];
     Cyclops(Point3 pos, short h, char **tags, int kind);
     void msg_draw();
     void initMiniboss();
@@ -431,10 +423,8 @@ public:
 class Wraith : public Creature {
 public:
     signed char fade;           // 0x3C0: how faded out it is (0x62 and over: not drawn)
-    char pad3C1[3];
     int f3C4;                   // 0x3C4: a timer, set when it attacks
     ListHead list3C8;           // 0x3C8
-    char pad3CC[0x3D0 - 0x3CC];
     Wraith(Point3 pos, short h, char **tags);
     static int s_wraithCount;
     static ListNode *s_rWraithList[];

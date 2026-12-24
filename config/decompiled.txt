@@ -6273,3 +6273,8 @@ clone__9Generator src/main/gameobject.cpp
 clone__11SmallSpider src/main/gameobject.cpp
 clone__7Vampire src/main/gameobject.cpp
 clone__10Teleporter src/main/gameobject.cpp
+clone__6Badger src/main/gameobject.cpp
+clone__7Cyclops src/main/gameobject.cpp
+clone__6Spider src/main/gameobject.cpp
+clone__9CdEyeball src/main/gameobject.cpp
+clone__6Wraith src/main/gameobject.cpp
