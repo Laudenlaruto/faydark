@@ -6159,7 +6159,6 @@ msg_run__15GlowingCylinder                       src/main/gutchunk.cpp
 runEffect__18SpellAncestralCallP6Player          src/main/spellancestralcalleffect.cpp
 __15SpellHateEffectiiP8CreatureP10GameObjectP5Skill src/main/spellhateeffectctor.cpp
 msg_draw__9CdEyeball                             src/main/container.cpp
-setupHalo__4itemPQ24item11descriptionf           src/main/item.cpp
 checkVehicleCollision__7Vehicle                  src/main/vehiclecheckvehiclecollision.cpp
 initPosition__Fii                                src/main/playerselectionstart.cpp
 msg_draw__10WeaponRack                           src/main/container.cpp
@@ -6174,16 +6173,12 @@ __6PhPropG6Point3P8Matrix34PcN23liPQ24item11descriptionf src/main/prop.cpp
 __4PropG6Point3P12_modelHeaderP8_textureli       src/main/prop.cpp
 __3NPCG6Point3sPPc                               src/main/npc.cpp
 _$_8Catapult                                     src/main/catapult.cpp
-findEvadeDestination__8AntQueen                  src/main/antqueen.cpp
 __7CritterPcG6Point3sPPc                         src/main/critter.cpp
 addWheel__7VehiclePciffff                        src/main/vehicleaddwheel.cpp
 cutStop__Fv                                      src/main/findcutdialog.cpp
-invShutDown__Fi                                  src/main/inventoryload.cpp
 netInit__Fv                                      src/main/gameobject.cpp
 startPacket__Fi                                  src/main/playsoundfordlg.cpp
 statsInit__Fii                                   src/main/displayquestinfo.cpp
-updatePS__FP14ParticleSystem                     src/main/particledef.cpp
-__8AntQueenG6Point3sPPc                          src/main/antqueen.cpp
 __8SuperOrcG6Point3sPPc                          src/main/orc.cpp
 Intersect__6VIBBoxRC6VIBBoxT1                    src/engine/vibbox.cpp
 Intersect__7VIBRectRC7VIBRectT1                  src/engine/vibrect.cpp
@@ -6193,7 +6188,6 @@ animRemoveNonpermanentAnimations__FP14AnimationState src/main/animationstate.cpp
 netStartNetworkGameInit__Fv                   src/main/gameobject.cpp
 cvProcess__FPPc                               src/main/camera.cpp
 __8CatapultG6Point3sPPc                       src/main/catapult.cpp
-drawDialog__Fv                                src/main/playsoundfordlg.cpp
 steerAndRouteToPosition__8CreatureG6Point3       src/main/creature.cpp
 msg_run__4Prop                                   src/main/prop.cpp
 msg_hurt__4SoulfP10GameObjecti                   src/main/soul.cpp
