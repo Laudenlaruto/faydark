@@ -5,8 +5,12 @@
 
 extern "C" char *strcpy(char *dest, const char *src);
 
+void pan(Point3 at, float near, float far, float *left, float *right);
+void soundChangeVolume(int id, float left, float right);
+
 extern float soundSfxVolume;
 extern int soundStereoEnable;
+extern float masterVolume;
 
 extern char D_00474630[];       // "mouth.vat", the file of the global dialogs
 
@@ -193,3 +197,51 @@ void soundContinueStreamRightNow(int id)
         s->pending = 0;
     }
 }
+
+// Sets the SPU2 up: master and effect volumes to start with, every voice's switches off.
+void soundInitHardware(void)
+{
+    sceSdRemote(1, 0x8000, 0);
+    sceSdRemote(1, 0x8010, 0x980, 0x3FFF);
+    sceSdRemote(1, 0x8010, 0xA80, 0x3FFF);
+    sceSdRemote(1, 0x8010, 0x981, (int)(masterVolume * 16383.0f));
+    sceSdRemote(1, 0x8010, 0xA81, (int)(masterVolume * 16383.0f));
+    for (int i = 0; i < 2; i++) {
+        sceSdRemote(1, 0x8010, i | 0xB80, 0);
+        sceSdRemote(1, 0x8010, i | 0xC80, 0);
+        sceSdRemote(1, 0x8010, i | 0xF80, 0);
+        sceSdRemote(1, 0x8010, i | 0x1080, 0);
+        if (i == 1) {
+            sceSdRemote(1, 0x8010, 0xD81, 0x7FFF);
+            sceSdRemote(1, 0x8010, 0xE81, 0x7FFF);
+        }
+        sceSdRemote(1, 0x8030, i | 0x1300, 0);
+        sceSdRemote(1, 0x8030, i | 0x1400, 0);
+    }
+    sceSdRemote(1, 0x8010, 0x800, 0xC00);
+    sceSdRemote(1, 0x8010, 0x801, 0xC0C);
+}
+
+#ifdef NONMATCHING
+// 72/92: the addresses of the sequence's fields and the clamps differ.
+// Sets the volume of a playing sequence, and of the channels it plays on by where it is.
+void soundChangeSequenceVolume(int id, float volume)
+{
+    if (id == -1 || !(id & 0x8000))
+        return;
+    int n = id & 0xFF;
+    sequence[n].volume = volume;
+    for (int i = 0; i < 0x2B; i++) {
+        if ((channelInfo[i].flags & 4) && channelInfo[i].seq == n) {
+            float v = volume * channelInfo[i].volume;
+            float left, right;
+            pan(sequence[n].pos, sequence[n].near, sequence[n].far, &left, &right);
+            left *= v;
+            right *= v;
+            if (left < 0.0f) left = 0.0f;
+            if (right < 0.0f) right = 0.0f;
+            soundChangeVolume(i, left, right);
+        }
+    }
+}
+#endif
