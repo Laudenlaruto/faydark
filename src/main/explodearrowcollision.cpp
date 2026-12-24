@@ -78,8 +78,8 @@ extern char D_004784D0[];       // "impct_mtl_stone%d.anm"
 extern char D_004784E8[];
 extern char D_004862A0[];       // "fx.lmp"
 
-// NONMATCHING draft (aligned 108/143; the explosion size comes from a max.s the draft could not show, guessed 2.0):
-// ends the arrow once; a hit sounds off on ice or stone, blows up with a flash and shakes the camera.
+// NONMATCHING draft (138/143): the level constant's load and the max.s operand order differ. Ends the arrow once; a hit
+// sounds off on ice or stone, blows up with a flash and shakes the camera.
 void ExplodeArrowProjectile::terminate(int hit)
 {
     if (!*(int *)((char *)this + 0x60)) {
@@ -94,10 +94,10 @@ void ExplodeArrowProjectile::terminate(int hit)
             }
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, name), this, 1.0f);
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_004862A0, D_004784E8), this, 1.0f);
-            makeExplosion(pos, 2.0f);
+            makeExplosion(pos, (float)level * 0.1f >? 1.0f);
             void *fx = blockAlloc(0xBC);
             if (fx)
-                new (fx) LightEffect(pos, 0, 0, 255.0f, 10.0f, 10.0f, 0, 0, 0, 0, 0, 120.0f, 60.0f);
+                new (fx) LightEffect(pos, 255.0f, 10.0f, 10.0f, 0, 0, 0, 0, 0, 120.0f, 60.0f, 0.5f, 0.25f);
             gameSetCameraShake((float)(level / 2), false);
         }
         objectAddToDeleteList(this);

@@ -9,7 +9,7 @@ Newest first. One entry per working session / scheduled run.
   and the msg_run of PoisonArrowProjectile, MultiFireProjectile and ExplodeArrowProjectile. main/Prop and
   main/StaticFire are now `partial`.
 - Drafts left in NONMATCHING: AntQueen::setState (516/517), DiseaseCloud::msg_run (550/556; the loop condition and the
-  body's load of `*p` share a register), SpellHornOmenEffect::run (481/513), SpellHarmTouch::run (33/42; `min.s`
+  body's load of `*p` share a register), SpellHornOmenEffect::run (481/513), ExplodeArrowProjectile::terminate (138/143), SpellHarmTouch::run (33/42; `min.s`
   operand order).
 - Still NONMATCHING, looked at without a match: Candle::msg_run (162/196; retail saves one more register, s4, with no visible use),
   StaticFire::msg_draw (123/293; retail keeps eight float constants in saved FPRs and its frame is 0x20 bigger),
