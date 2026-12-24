@@ -789,3 +789,9 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   above the exact value (`13.276893f`, `0.507995f`).
 - **A particle's function-local `static ParticleDef x(...)` links to retail's `name.NNNN`.** Retail's is 0x50 bytes;
   particle.h's is padded to 0x98, so the file declares its own struct.
+- **A member's type changes the scheduler's order** (GCC's alias sets follow pointee types, and `bool` differs from
+  `int`). On a near miss with loads or stores swapped, try the real types: Container's `_modelHeader *`/`_texture *`
+  instead of `void *`, SnowballSpell's `bool f6C`.
+- **`eRand()` returns unsigned**: where retail has `bgez` on it, write `(int)eRand() < 0`, or the branch is optimised away.
+- **Arguments retail never sets are leftovers being passed on**: if a call lacks `move a3,zero; move t0,zero` while the
+  registers still hold two earlier values, the source passed those values (Sparks::msg_collision's attack call).

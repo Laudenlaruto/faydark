@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled run, 05:53 UTC): member types on near misses
+- Progress 36.437% of code bytes, 6297 functions (from 36.401%, 6294).
+- Matched: Container::clone and Sparks::msg_collision (main/GameObject), SnowballSpell::msg_collision (main/Goblin).
+  The duplicate draft src/main/containerclone.cpp is gone.
+- Tried without a match: lgAudSetPlaybackVolume (60/61, one `move`/`lw` order), Camera::SetZoomDistance (25/26, `min.s`
+  scheduling), Wheel::Wheel (100/109), MegatileInst::displayExits (empty-loop reload), AddParticle's two constructors
+  (no member type in autoprop.h helps).
+- Possible hint, not applied: Vehicle::addPassenger gets closer with Vehicle's f408 as `float`.
+- Queue: the only todo entries left are the `__tf` functions of main/GameObject_3, which need flags in config/cflags.txt.
+  The remaining work is NONMATCHING drafts.
+
 ## 2026-12-24 (scheduled run, 04:34 UTC): particle functions, two constructors, Catapult
 - Progress 36.401% of code bytes, 6294 functions (from 36.2%, 6285).
 - Matched: Catapult::msg_run (from a permuter farm result), PhProp's bone constructor (main/Prop),
