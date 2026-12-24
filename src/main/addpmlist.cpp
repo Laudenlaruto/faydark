@@ -720,3 +720,196 @@ int getClearradius(const char *name)
 }
 #undef IS
 #endif
+
+#ifdef NONMATCHING
+extern "C" int strncmp(const char *a, const char *b, unsigned n);
+extern "C" char *strstr(const char *a, const char *b);
+extern "C" int atoi(const char *s);
+extern "C" double atof(const char *s);
+extern "C" int sscanf(const char *s, const char *f, ...);
+extern "C" void *memset(void *p, int c, unsigned n);
+extern const char D_00485DF8[];     // "type="
+extern const char D_00485E00[];     // "line="
+extern const char D_00485E08[];     // "chance="
+extern const char D_00485E10[];     // "radius="
+extern const char D_00475CE0[];     // "countmin="
+extern const char D_00475CF0[];     // "countmax="
+extern const char D_00475D00[];     // "multitype="
+extern const char D_00475D10[];     // "clearradius="
+extern const char D_00485CC8[];     // "%d"
+
+extern unsigned int eRandState;
+void spawn(Point3 pos, int a, int b, short heading, char *name, bool filter, char **tags, int radius);
+
+static inline int isTypeSeparator(char c)
+{
+    return c == ',' || c == '-';
+}
+
+// A random number in [0, 1).
+static inline float randomFraction()
+{
+    eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+    return (int)(eRandState >> 16) * (1.0f / 65536.0f);
+}
+
+// 508/522 aligned, size 0x840 both: retail loads the delimiter byte with lbu and keeps the eRand multiplier inside the last
+// loop (ours hoists it).
+// Spawns the monsters a spawn point's tags describe: with probability "chance", between "countmin" and "countmax" of the types
+// listed by "type=" (a count of types, then each with an optional ';' list in parentheses and, after '-', the letters 'o'
+// (spawn once) and 'a' (always spawn)).
+void monsterSpawn(char **tags, Point3 pos, short heading, bool filter)
+{
+    int radius = 2000;
+    int clearRadius = -1;
+    int multiType = 0;
+    int line = 0;
+    int countMin = 0;
+    int countMax = 0;
+    char *list = 0;
+    float chance = 0.0f;
+    for (char **t = tags; *t; t++) {
+        if (strncmp(*t, D_00485DF8, 5) == 0)
+            list = *t + 5;
+        else if (strncmp(*t, D_00485E00, 5) == 0)
+            line = atoi(*t + 5);
+        else if (strncmp(*t, D_00485E08, 7) == 0)
+            chance = atof(*t + 7);
+        else if (strncmp(*t, D_00485E10, 7) == 0)
+            radius = atoi(*t + 7);
+        else if (strncmp(*t, D_00475CE0, 9) == 0)
+            countMin = atoi(*t + 9);
+        else if (strncmp(*t, D_00475CF0, 9) == 0)
+            countMax = atoi(*t + 9);
+        else if (strncmp(*t, D_00475D00, 10) == 0)
+            multiType = 1;
+        else if (strncmp(*t, D_00475D10, 12) == 0)
+            clearRadius = atoi(*t + 12);
+    }
+    if (chance <= randomFraction())
+        return;
+
+    int count = (int)(countMin + randomFraction() * (countMax - countMin + 1));
+    int num;
+    sscanf(list, D_00485CC8, &num);
+    char avail[16];
+    char once[16];
+    char always[16];
+    int start[16];
+    memset(avail, 1, 16);
+    memset(once, 0, 16);
+    memset(always, 0, 16);
+    char *name = 0;
+
+    int n = 0;
+    int i = 0;
+    while (list[i] != ',')
+        i++;
+    i++;
+    for (; list[i]; n++) {
+        start[n] = i;
+        if (list[i] == '(') {
+            while (list[++i] != ';' && list[i] != '-' && list[i] != ')')
+                ;
+            if (list[i] == '-') {
+                i++;
+                while (list[i] != ';' && list[i] != ')') {
+                    switch (list[i]) {
+                    case 'A':
+                    case 'a':
+                        always[n] = 1;
+                        break;
+                    case 'o':
+                    case 'O':
+                        once[n] = 1;
+                        break;
+                    }
+                    i++;
+                }
+                i++;
+            }
+            int depth = 1;
+            do {
+                switch (list[i]) {
+                case '(':
+                    depth++;
+                    break;
+                case ')':
+                    depth--;
+                    break;
+                }
+                i++;
+            } while (depth);
+        } else {
+            while (!isTypeSeparator(list[i]) && list[i])
+                i++;
+            if (list[i] == '-') {
+                i++;
+                while (list[i] != ',' && list[i]) {
+                    switch (list[i]) {
+                    case 'A':
+                    case 'a':
+                        always[n] = 1;
+                        break;
+                    case 'o':
+                    case 'O':
+                        once[n] = 1;
+                        break;
+                    }
+                    i++;
+                }
+            }
+            if (!list[i])
+                i--;
+        }
+        if (!list[i])
+            i--;
+        i++;
+    }
+
+    int total = num;
+    for (int k = 0; k < total; k++) {
+        if (always[k]) {
+            char *found = 0;
+            for (char **t = tags; *t; t++) {
+                found = strstr(*t, list + start[k]);
+                if (found)
+                    break;
+            }
+            spawn(pos, radius, line, heading, found, filter, tags, clearRadius);
+            if (once[k]) {
+                avail[k] = 0;
+                num--;
+            }
+        }
+    }
+
+    if (!multiType) {
+        int r = (int)(num * randomFraction());
+        for (int j = 0; j <= r; j++)
+            if (!avail[r])
+                r++;
+        name = list + start[r];
+    }
+    for (int m = 0; m < count; m++) {
+        if (multiType) {
+            int r = (int)(num * randomFraction());
+            for (int j = 0; j <= r; j++)
+                if (!avail[r])
+                    r++;
+            name = list + start[r];
+            if (once[r]) {
+                avail[r] = 0;
+                num--;
+            }
+        }
+        char *found = 0;
+        for (char **t = tags; *t; t++) {
+            found = strstr(*t, name);
+            if (found)
+                break;
+        }
+        spawn(pos, radius, line, heading, found, filter, tags, clearRadius);
+    }
+}
+#endif
