@@ -150,12 +150,10 @@ public:
 class FemaleDarkElf : public Creature {
 public:
     signed char f3C0;           // 0x3C0: saved with the elf
-    char pad3C1[3];
     int f3C4;                   // 0x3C4: saved with the elf
     char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
     int f450;                   // 0x450: saved with the elf
-    char pad454[4];
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);
     void initType(bool flag);
@@ -173,7 +171,6 @@ public:
     int hovering;               // 0x3C8: (FireFly) 1 while it circles a point beside its position, 0 while it wanders
     int hoverTimer;             // 0x3CC: stunStart value at which it switches between the two
     Point3 hoverTarget;         // 0x3D0
-    char pad3DC[0x3E0 - 0x3DC];
     item::description attack;   // 0x3E0
     GameObject *clone();
     void msg_draw();
@@ -187,7 +184,6 @@ public:
 class FireFly : public FireBeetle {
 public:
     Light light;                // 0x428
-    char pad464[4];
     GameObject *clone();
     void msg_draw();
     void msg_run();
@@ -202,7 +198,6 @@ public:
     char f450;
     char f451;
     char f452;
-    char pad453[0x458 - 0x453];
     void msg_draw();
     GameObject *clone();
     int msg_save(char *buf);
@@ -262,7 +257,6 @@ public:
     ListHead f3C4;              // 0x3C4
     int f3C8;                   // 0x3C8: saved with the skeleton
     signed char f3CC;           // 0x3CC: 1 or 2, a side of the fight
-    char pad3CD[0x3D0 - 0x3CD];
     int f3D0;                   // 0x3D0: saved with the skeleton
     char fxState[0x418 - 0x3D4];    // 0x3D4: fxWeaponState of the weapon effect
     item::description attack;   // 0x418: the effects of its attacks
@@ -371,7 +365,6 @@ public:
 #endif
     Point3 arrowPos;            // 0x3CC
     short arrowYaw;             // 0x3D8
-    char pad3DA[0x3DC - 0x3DA];
     int arrowActive;            // 0x3DC
     static ListHead m_commanderList[10];
     void moveArrow();
@@ -441,13 +434,11 @@ public:
 class MaleDarkElf : public Creature {
 public:
     signed char f3C0;           // 0x3C0: saved with the elf
-    char pad3C1[3];
     int f3C4;                   // 0x3C4: saved with the elf
     int f3C8;                   // 0x3C8: saved with the elf
     char fxState[0x410 - 0x3CC];    // 0x3CC: fxWeaponState of the weapon effect
     item::description attack;   // 0x410: the effects of its attacks
     int f458;                   // 0x458: saved with the elf, passed to initType
-    char pad45C[4];
     MaleDarkElf(Point3 pos, short heading, char **tags, char *kind);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int isEnemy(GameObject *other);

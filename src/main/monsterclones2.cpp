@@ -27,6 +27,5 @@ GameObject *SpiderQueen::clone() { return new (blockAlloc(sizeof(SpiderQueen))) 
 GameObject *SuperOrc::clone() { return new (blockAlloc(sizeof(SuperOrc))) SuperOrc(*this); }
 GameObject *UndeadKnight::clone() { return new (blockAlloc(sizeof(UndeadKnight))) UndeadKnight(*this); }
 GameObject *VampireLord::clone() { return new (blockAlloc(sizeof(VampireLord))) VampireLord(*this); }
-GameObject *WoodElfSoldier::clone() { return new (blockAlloc(sizeof(WoodElfSoldier))) WoodElfSoldier(*this); }
 GameObject *NPC::clone() { return new (blockAlloc(sizeof(NPC))) NPC(*this); }
 #endif

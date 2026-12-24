@@ -128,8 +128,8 @@ segments:
       - [0x01FE00, cpp, decomp/gameobject_032]  # decompiled, see config/decompiled.txt
       - [0x020358, asm, main/UndeadKnight]  # 1 funcs
       - [0x020990, cpp, decomp/gameobject_033]  # decompiled, see config/decompiled.txt
-      - [0x020ED8, asm, main/VampireLord]  # 2 funcs
-      - [0x021B08, cpp, decomp/gameobject_034]  # decompiled, see config/decompiled.txt
+      - [0x020ED8, asm, main/VampireLord]  # 1 funcs
+      - [0x021578, cpp, decomp/gameobject_034]  # decompiled, see config/decompiled.txt
       - [0x022068, asm, main/NPC]  # 1 funcs
       - [0x0226A0, cpp, decomp/gameobject_035]  # decompiled, see config/decompiled.txt
       - [0x025D90, asm, main/MissileWeapon]  # 1 funcs
