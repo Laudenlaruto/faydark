@@ -789,6 +789,8 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   above the exact value (`13.276893f`, `0.507995f`).
 - **A particle's function-local `static ParticleDef x(...)` links to retail's `name.NNNN`.** Retail's is 0x50 bytes;
   particle.h's is padded to 0x98, so the file declares its own struct.
+- **Declarator order in one declaration** changes register and scheduling choices: `float x2 = .., y2 = .., w2 = .., z2 = ..;`
+  matched where `z2, w2` did not. On a same-size near miss, try swapping declarators and nearby independent stores.
 - **A member's type changes the scheduler's order** (GCC's alias sets follow pointee types, and `bool` differs from
   `int`). On a near miss with loads or stores swapped, try the real types: Container's `_modelHeader *`/`_texture *`
   instead of `void *`, SnowballSpell's `bool f6C`.

@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled run, 07:20 UTC): exhaustive statement swaps on the drafts
+- Progress 36.526% of code bytes, 6302 functions (tools/progress.py).
+- Matched: VIMatrix44::Transform(VIQuat, VIVect3, VIVect3), by declaring `w2` before `z2`. The farm had matched it only
+  together with a `(&q)->x` spelling, which is not needed.
+- The Web drafts no longer compiled (`Web::target` is a ListHead), which stopped match.py and the farm for
+  src/main/web.cpp; fixed.
+- Tried every swap of nearby statements and declarators on the same-size drafts (one script, many compiles in parallel).
+  No further matches, but about twenty drafts moved closer: Wheel::Wheel 100 -> 107/109, Camera::Reset 90 -> 106/120,
+  gameInit 145 -> 161/181, drawInit 116 -> 128/146. Their comments may still quote the old scores.
+- No match: the three projectile clone() drafts with other types for MissileWeapon's members.
+- **Needs a host change** (still): the `__tf` functions of main/GameObject_3 need flags in config/cflags.txt. A swap search
+  like this one would also be worth adding to tools/ (the farm's random search had missed the swap above).
+
 ## 2026-12-24 (scheduled run, 05:53 UTC): member types on near misses
 - Progress 36.437% of code bytes, 6297 functions (from 36.401%, 6294).
 - Matched: Container::clone and Sparks::msg_collision (main/GameObject), SnowballSpell::msg_collision (main/Goblin).
