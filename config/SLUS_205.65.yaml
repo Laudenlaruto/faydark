@@ -1081,7 +1081,7 @@ segments:
       - [0x1325B0, cpp, decomp/npc_690]  # decompiled, see config/decompiled.txt
       - [0x1326B8, asm, main/NPC_3]  # 1 funcs
       - [0x132818, cpp, decomp/npc_691]  # decompiled, see config/decompiled.txt
-      - [0x1329A0, asm, main/Rondo]  # 2 funcs
+      - [0x132B78, asm, main/Rondo]  # 1 funcs
       - [0x132E48, cpp, decomp/npc_692]  # decompiled, see config/decompiled.txt
       - [0x133110, asm, main/static_initialization_and_destruction_0_19]  # 1 funcs
       - [0x133198, cpp, decomp/stubs4_693]  # decompiled, see config/decompiled.txt

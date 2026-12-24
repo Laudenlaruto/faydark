@@ -528,7 +528,7 @@ void Rondo::setState(int newState)
     state = newState;
 }
 
-#if 0   // draft: build with NONMATCHING and `void msg_run();` declared in Rondo (that declaration shifts Cyclops::Cyclops)
+#ifdef NONMATCHING
 // 174/180 aligned, 0x2c0 vs 0x2d0: same miss as the Gnome drafts: retail keeps each `setState(n)` tail of the switch separate
 // (the f100 < stunStart test of state 7 is not shared with state 1's), ours cross-jumps them.
 // Each frame: state 0 goes wandering (1) when it is far from home or has idled long enough, 1 walks to its target and then
@@ -597,14 +597,8 @@ void Rondo::msg_run()
 }
 #endif
 
-#if 0   // draft: build with NONMATCHING and `void msg_draw();` declared in Rondo
-// 105/116 aligned, 0x1d8 vs 0x1c8: same miss as Gnome::msg_draw: retail tests the camera with xori and loads the 1 only after
-// scriptStart; we keep the f34 value in s2 and reuse it as the constant. Permuter found nothing in 15000 iterations.
-// Needs `void msg_draw();` declared in Rondo; declaring it (with msg_run/setState) shifts Cyclops::Cyclops, so it is left out.
-extern char D_00472070[];   // "exclamation"
-extern char D_00472080[];   // "exclamationShort"
-extern char D_00472098[];   // "icons.lmp"
-extern char D_004720A8[];   // "exclaim.tex"
+// Whether the game camera is following the players.
+static inline bool cameraFollows() { return gameCam->f34 == 1; }
 
 // Draws Rondo, then a bobbing exclamation mark over his head while his script says so (as in Gnome::msg_draw).
 void Rondo::msg_draw()
@@ -612,11 +606,11 @@ void Rondo::msg_draw()
     draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (!gameCam)
         return;
-    if (gameCam->f34 == 1) {
-        if (findTagString(D_00472070, 0)) {
-            if (scriptStart(findTagString(D_00472070, 0)) == 1) {
+    if (cameraFollows()) {
+        if (findTagString("exclamation", 0)) {
+            if (scriptStart(findTagString("exclamation", 0)) == 1) {
                 Point3 p(pos.x, pos.y, pos.z + 72.0f);
-                if (findTagString(D_00472080, 0))
+                if (findTagString("exclamationShort", 0))
                     p.z = pos.z + 48.0f;
                 Point3 q;
                 Point3 *pq = &q;
@@ -625,15 +619,14 @@ void Rondo::msg_draw()
                 pq->x *= inv;
                 pq->y *= inv;
                 pq->z *= inv;
-                _texture *tex = (_texture *)lumpFindResource(D_00472098, D_004720A8);
-                int y = (int)q.y;
-                int x = (int)(q.x * 0.5f);
-                textureDrawColor(tex, x + 0x125, y + 0xA6, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
+                _texture *tex = (_texture *)lumpFindResource("icons.lmp", "exclaim.tex");
+                int y = (int)q.y + 0xA6;
+                int x = (int)(q.x * 0.5f) + 0x125;
+                textureDrawColor(tex, x, y, 5, ((int)(isin(frameNm << 10) * 16.0f + 112.0f) << 24) | 0x808080);
             }
         }
     }
 }
-#endif
 
 // Rondo: the trigger wakes it up in state 2 with its second chunk set showing.
 void Rondo::msg_trigger(int id)

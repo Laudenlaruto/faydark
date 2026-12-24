@@ -873,6 +873,8 @@ public:
     Rondo(Point3 pos, short heading, char **tags);
     void setState(int s);
     void msg_trigger(int id);
+    void msg_draw();
+    void msg_run();
 };
 
 class ParticleMorphEffect : public GameObject {
