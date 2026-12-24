@@ -15,6 +15,13 @@ Newest first. One entry per working session / scheduled run.
 - Writing `x op= y` out as `x = x op y` in the drafts, tried on only part of the 908 sites: no matches; SpellUndeadShield::run
   and fxCreatureToIce moved closer. The rest of the sites are untried.
 - **Needs a host change** (still): the 67 `__tf` functions of main/GameObject_3 need flags in config/cflags.txt.
+## 2026-12-24 (interactive, third): the clone functions
+- Matched (23): the last 21 clone() functions of main/GameObject, by giving the classes their real members, and Goblin::setState
+  and soundError (tools/fakematch_exceptions.txt). No clone() is left.
+- Orc, Goblin, Skeleton, Skelight, Froglock, both dark elves, SuperOrc, UndeadKnight, VampireLord, SpiderQueen, NPC, Critter,
+  LavaMonster, AntQueen, BlackWidow, Ghoul, MissileWeapon, PushPhysicsProp and Web now have full layouts.
+- The draft files monsterclones.cpp, monsterclones2.cpp, projectileclones.cpp and pushphysicspropclone.cpp are gone (duplicates).
+- New: tools/settle.py. shopRun needed it after the header edits (gameobject.h is now its first include).
 
 ## 2026-12-24 (scheduled run, 07:20 UTC): exhaustive statement swaps on the drafts
 - Progress 36.526% of code bytes, 6302 functions (tools/progress.py).

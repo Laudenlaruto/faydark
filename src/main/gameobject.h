@@ -267,15 +267,15 @@ public:
         int w[38];
     } f50;
     Point3 fE8;
-    GameObject *fF4;
-    GameObject *fF8;
-    GameObject *fFC;
+    int fF4;
+    int fF8;
+    int fFC;                    // 0xFC: counts down after a push
     float f100;
-    int f104;
-    int f108;
-    GameObject *f10C;
-    GameObject *f110;
-    GameObject *f114;
+    _modelHeader *f104;
+    _texture *f108;
+    char *f10C;                 // 0x10C: the lump's name, then the model's and the texture's
+    char *f110;
+    char *f114;
     GameObject *clone();
     PushPhysicsProp(Point3);
     PushPhysicsProp(Point3 at, short h, char *lump, char *model, char *tex, float strength);
@@ -843,9 +843,16 @@ struct PropBlock {
 
 class NPC : public Creature {   // only what objectFindAnimation uses
 public:
-    char lumpName[1];           // 0x3C0
-    char pad3C1[3];
-    char pad3C4[0x478 - 0x3C4]; // the rest of the class is not laid out yet (clone() allocates 0x478)
+    char lumpName[0x20];        // 0x3C0
+    char modelName[0x20];       // 0x3E0
+    char textureName[0x20];     // 0x400
+    _modelHeader *model;        // 0x420
+    _texture *texture;          // 0x424
+    short f428;
+    short f42A;
+    char f42C[0x40];
+    int f46C;
+    bool f470;                  // 0x470
     NPC(Point3 pos, short heading, char *name, char *model, char *tex, char *idle, int v, float speed, char **tags);
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
     int msg_load(char *buf);
@@ -1276,21 +1283,20 @@ public:
     short fFA;                  // spin angle's flag (0 = none)
     short fFC;                  // spin angle
     signed char fFE;            // spin axis
-    struct Block32 {            // copied as a block (contents unknown)
-        int w[8];
+    struct Matrix {             // 3 x 3
+        float m[3][3];
     } f100;
-    int f120;
     ListHead f124;
-    int f128;
+    item::description *f128;    // 0x128: what its hits do
     struct Block64 {
         int w[16];
     } f12C;
     int trail;                  // 0x16C: particle trail id, 0 = none
     Light light;                // 0x170
     Point3 f1AC;
-    int f1B8;
-    int f1BC;
-    int f1C0;
+    _vagHeader *f1B8;           // 0x1B8: the sound of a hit
+    _modelHeader *f1BC;
+    _texture *f1C0;
     GameObject *clone();
     MissileWeapon();        // not defined; the subclasses' implicit constructors need one
     MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner,

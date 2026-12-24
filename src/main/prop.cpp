@@ -991,17 +991,17 @@ void MissileWeapon::msg_draw()
         }
     }
     if (!f124.first) {
-        item::description *d = (item::description *)f128;
+        item::description *d = f128;
         if (d && *(int *)d) {
             if (fF8) {
                 fF8 = 0;
-                fxRunWeapon(d, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0, 1.0f, &mat);
+                fxRunWeapon(d, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0, 1.0f, &mat);
             } else {
-                fxRunWeapon(d, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0, 1.0f, &mat);
+                fxRunWeapon(d, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0, 1.0f, &mat);
             }
         }
     }
-    modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 1, pos, &mat, 0, -1, 0, 0);
+    modelDraw(f1BC, f1C0, 1, pos, &mat, 0, -1, 0, 0);
     lightResetOptionalParams();
     modelResetOptionalParams();
     if (!f124.first) {
@@ -1141,7 +1141,7 @@ void MissileWeapon::msg_collision(GameObject *other)
         if (other->flags & 0x40)
             player->playerBlockSparks(0);
         if (f1BC && f1C0)
-            new (blockAlloc(sizeof(PhProp))) PhProp(pos, (_modelHeader *)f1BC, (_texture *)f1C0, 0x2A, 1, 0, 1.0f);
+            new (blockAlloc(sizeof(PhProp))) PhProp(pos, f1BC, f1C0, 0x2A, 1, 0, 1.0f);
         objectAddToDeleteList(this);
         return;
     }
@@ -1154,7 +1154,7 @@ void MissileWeapon::msg_collision(GameObject *other)
     if (owner)
         attacker = owner;
     int result = gameAttackResolver(other, attacker, (float)fD4, (float)fD8, fE4, fDC, fE0, fE8,
-                                    (item::description *)f128, false);
+                                    f128, false);
     if (result == 1 && !(other->flags & 0x40))
         fCC = 3;
     else
@@ -2103,8 +2103,8 @@ void PushPhysicsProp::msg_draw()
     mat.m[9] = b[24];
     mat.m[10] = b[25];
     mat.m[11] = b[26];
-    _drawRecord *rec = modelDrawShadow((_modelHeader *)f104, 1, &mat, 0, 0);
-    modelDraw((_modelHeader *)f104, (_texture *)f108, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
+    _drawRecord *rec = modelDrawShadow(f104, 1, &mat, 0, 0);
+    modelDraw(f104, f108, 1, *(Point3 *)&b[24], &mat, 0, -1, rec, 0);
 }
 
 // Saves the push strength (f100), three string-pool ids (f10C..f114, strings despite their type) and the 13 floats of
@@ -2115,11 +2115,11 @@ int PushPhysicsProp::msg_save(char *buf)
     float *b = (float *)this;
     *(float *)buf = f100;
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((char *)f10C);
+    *(int *)buf = objectSaveAddToStringPool(f10C);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((char *)f110);
+    *(int *)buf = objectSaveAddToStringPool(f110);
     buf += 4;
-    *(int *)buf = objectSaveAddToStringPool((char *)f114);
+    *(int *)buf = objectSaveAddToStringPool(f114);
     buf += 4;
     *(float *)buf = b[24];
     buf += 4;
@@ -2158,11 +2158,11 @@ PushPhysicsProp::PushPhysicsProp(Point3 at, short h, char *lump, char *model, ch
 {
     _body *body = (_body *)&f50;
     f100 = strength;
-    f10C = (GameObject *)lump;
-    f110 = (GameObject *)model;
-    f114 = (GameObject *)tex;
-    f104 = (int)lumpFindResource((char *)f10C, (char *)f110);
-    f108 = (int)lumpFindResource((char *)f10C, (char *)f114);
+    f10C = lump;
+    f110 = model;
+    f114 = tex;
+    f104 = (_modelHeader *)lumpFindResource(f10C, f110);
+    f108 = (_texture *)lumpFindResource(f10C, f114);
     flags |= 0x10;
     height = f100 + f100;
     radius = f100 * 1.2f;
@@ -2186,13 +2186,13 @@ int PushPhysicsProp::msg_load(char *buf)
     buf += 4;
     f100 = ((float *)buf)[-1];
     buf += 4;
-    f10C = (GameObject *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    f10C = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f110 = (GameObject *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    f110 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
     buf += 4;
-    f114 = (GameObject *)objectSaveGetFromStringPool(((int *)buf)[-1]);
-    f104 = (int)lumpFindResource((char *)f10C, (char *)f110);
-    f108 = (int)lumpFindResource((char *)f10C, (char *)f114);
+    f114 = (char *)objectSaveGetFromStringPool(((int *)buf)[-1]);
+    f104 = (_modelHeader *)lumpFindResource(f10C, f110);
+    f108 = (_texture *)lumpFindResource(f10C, f114);
     height = f100 + f100;
     radius = f100 * 1.2f;
     bodyInit((_body *)&f50, 1.0f, 1.0f, height, height, height);
@@ -2262,13 +2262,13 @@ void PushPhysicsProp::msg_collision(GameObject *other)
         for (GameObject **p = list; *p;) {
             GameObject *o = *p++;
             if (typeid(*o) == typeid(PushPhysicsProp))
-                ((PushPhysicsProp *)o)->fFC = (GameObject *)0xBE;
+                ((PushPhysicsProp *)o)->fFC = 0xBE;
         }
     }
     if (typeid(*other) == typeid(PushPhysicsProp)) {
-        int theirs = (int)((PushPhysicsProp *)other)->fFC;
-        int mine = (int)fFC;
-        fFC = (GameObject *)(theirs < mine ? mine : theirs);
+        int theirs = ((PushPhysicsProp *)other)->fFC;
+        int mine = fFC;
+        fFC = theirs < mine ? mine : theirs;
     }
 }
 #endif

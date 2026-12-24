@@ -1295,14 +1295,14 @@ void playerProjectile::msg_draw()
     if (!f1CA) {
         if (fF8) {
             fF8 = 0;
-            fxRunWeapon((item::description *)f128, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0,
+            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 0.0f, 0, 0,
                         1.0f, &mat);
         } else {
-            fxRunWeapon((item::description *)f128, (_modelHeader *)f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0,
+            fxRunWeapon(f128, f1BC, (fxWeaponState *)&f12C, pos, heading, 0, 0, 1.0f, 1, 0,
                         1.0f, &mat);
         }
     }
-    modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 3, pos, &mat, 0, -1, 0, 0);
+    modelDraw(f1BC, f1C0, 3, pos, &mat, 0, -1, 0, 0);
 }
 
 // From here on the global `pad` array hides the type name `pad`.

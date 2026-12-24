@@ -12,7 +12,7 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
 void Froglock::msg_draw()
 {
     if (f3C0)
-        fxRunWeapon(&attack, (_modelHeader *)resources[f3C0].anim, (fxWeaponState *)fxState, pos, heading,
+        fxRunWeapon(&attack, (_modelHeader *)resources[f3C0].anim, &fxState, pos, heading,
                     (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (f3C0)

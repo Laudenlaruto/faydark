@@ -821,3 +821,17 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   gained 60 instructions); likewise `x = Point3(f())` for an extra copy of a returned point.
 - **`xori` in a chain of tests** can come from `if ... else if` where the source was written as two `if`s (AntQueen::setState).
 - **A loop condition wrapped in an inline function** stops gcc copying the exit test to the loop entry (monsterSpawn).
+
+## Reading a class's layout off its clone() (2026-12-24, fourth batch)
+
+- **clone() is the class declaration in disguise**: the implicit copy constructor loads and stores every member, and only the
+  members. lbu/sb is a char, lhu a short, lwc1 a float, `ldl/ldr` + `lw` (12 bytes) a Point3, 36 bytes a Matrix33, 64 bytes
+  an fxWeaponState, an `ld/sd` loop over 0x48 bytes an item::description, a call a ListHead. An offset that is never copied is
+  padding, not a member (LavaMonster 0x3CC, BlackWidow 0x40C). A `char pad[...]` member copies with a byte loop.
+- **Then the order of the lw/sw tells int, bool and pointer types apart**: a load never passes a store of its own type. Where
+  retail loads one field before it stores its neighbour, the two have different types. Confirm with the code: the flag is the
+  one that only ever holds 0 or 1 (Goblin, Orc and Skeleton: "has a helmet"), the pointer the one that is passed as one.
+- Casts at the uses (`(_modelHeader *)f104`, `(Matrix33 *)&f100`) are the types: declare the member that way first.
+- This matched 21 clones at once (Orc, Goblin, Skeleton, VampireLord, SpiderQueen, NPC, MissileWeapon...).
+- After a header edit, a matched function may come out different because of the text before it. `tools/settle.py FILE MANGLED`
+  lists the places for a declaration or an #include where it matches in every layout.

@@ -461,34 +461,16 @@ void LavaTractor::eventDeActivate()
     soundStopSound(sound2);
 }
 
-struct WebTarget {
-    char pad000[0xC];
-    struct Owner {
-        char pad000[0xC];
-        int flags;              // 0xC
-        char pad010[0x2F4 - 0x10];
-        int f2F4;               // 0x2F4
-    } *owner;                   // 0xC
-};
+#include "webstrand.h"
 
-class Web {
-public:
-    char pad000[0xC];
-    int f0C;                    // 0xC
-    char pad010[0x1C - 0x10];
-    WebTarget *target;          // 0x1C
-    char pad020[0x2C - 0x20];
-    int active;                 // 0x2C
-
-    void breakWeb();
-};
+// The strand lets go: the creature it held moves freely again, and the strand is over.
 void Web::breakWeb()
 {
-    if (f0C && target) {
-        WebTarget::Owner *o = target->owner;
+    if (f0C && target.first) {
+        GameObject *o = (GameObject *)target.first->object;
         if (o->flags & 0x20)
-            o->f2F4 = 0;
+            *(int *)((char *)o + 0x2F4) = 0;
     }
-    active = 0;
+    f2C = 0;
 }
 

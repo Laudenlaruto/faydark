@@ -31,7 +31,7 @@ class Ghoul : public Creature {
 public:
     int f3C0;                   // 0x3C0: next frame the alert call may be made
     short f3C4;                 // 0x3C4: chosen strafe direction
-    int f3C8;                   // 0x3C8
+    bool f3C8;                  // 0x3C8: it is strafing
     void msg_draw();
     GameObject *clone();
     void setState(int newState);
@@ -45,15 +45,11 @@ public:
 
 class BlackWidow : public Creature {
 public:
-#ifdef NONMATCHING
-    int f3C0;
-    int pad3C4[2];
-    int f3CC;
-#else
-    char pad3C0[0x3D0 - sizeof(Creature)];
-#endif
+    int f3C0;                   // 0x3C0: the frame its next web is due
+    bool f3C4;
+    int f3C8;
+    float f3CC;                 // 0x3CC
     Web web;                    // 0x3D0
-    int pad40C;
 #ifdef NONMATCHING
     BlackWidow(Point3 pos, short h, char **tags, char *name);
     void setState(int newState);
@@ -127,7 +123,7 @@ public:
     AnimationHeader *anim41C;   // 0x41C
     AnimationHeader *anim420;   // 0x420: the idle animation (state 12)
     AnimationHeader *anim424;   // 0x424
-    int f3CC;                   // 0x428: set while it may attack what touches it (named like Gnome's field: see LavaMonster)
+    AnimationHeader *anim428;   // 0x428: the animation of state 7; without one it attacks nothing
     AnimationHeader *anim42C;   // 0x42C
     AnimationHeader *anim430;   // 0x430
     int f434;                   // 0x434
@@ -146,7 +142,7 @@ class FemaleDarkElf : public Creature {
 public:
     signed char f3C0;           // 0x3C0: saved with the elf
     int f3C4;                   // 0x3C4: saved with the elf
-    char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3C8: the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
     int f450;                   // 0x450: saved with the elf
     GameObject *clone();        // first: the key function (gameobject.cpp emits the vtable, _$_ and __tf)
@@ -189,7 +185,7 @@ public:
 class Froglock : public Creature {
 public:
     int f3C0;                   // 0x3C0: saved with the creature, cleared when its state is 10
-    char fxState[0x408 - 0x3C4];    // 0x3C4: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3C4: the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
     char f450;
     char f451;
@@ -230,12 +226,11 @@ public:
 
 class LavaMonster : public Creature {
 public:
-    int f3C0;                   // 0x3C0: draws its second model (the lava on its back) while set
+    bool f3C0;                  // 0x3C0: draws its second model (the lava on its back) while set
     int f3C4;
     float f3C8;                 // 0x3C8: how bright it is drawn
-    int f3CC;
     item::description attack;   // 0x3D0: the effects of its attacks
-    int f418;                   // 0x418: 1 for the "lb_block" variant
+    bool f418;                  // 0x418: 1 for the "lb_block" variant
     int f41C;                   // 0x41C: which death animation was picked
     GameObject *clone();
     int msg_save(char *buf);
@@ -254,10 +249,10 @@ public:
     int f3C8;                   // 0x3C8: saved with the skeleton
     signed char f3CC;           // 0x3CC: 1 or 2, a side of the fight
     int f3D0;                   // 0x3D0: saved with the skeleton
-    char fxState[0x418 - 0x3D4];    // 0x3D4: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3D4: the weapon effect
     item::description attack;   // 0x418: the effects of its attacks
     int f460;                   // 0x460: saved with the skeleton
-    int f464;                   // 0x464
+    bool f464;                  // 0x464
     int msg_save(char *buf);    // the key function: it keeps __tf8Skeleton in skeleton.cpp (msg_draw is in skeletondraw.cpp)
     void msg_draw();
     int msg_load(char *buf);
@@ -278,11 +273,10 @@ public:
 class Skelight : public Creature {
 public:
     int f3C0;                   // 0x3C0: set while it carries its sword
-    char pad3C4[0x3C8 - 0x3C4];
-    char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
+    int f3C4;
+    fxWeaponState fxState;      // 0x3C8: the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
     int f450;                   // 0x450: saved, and the difficulty its parameters are set with
-    char pad454[0x458 - 0x454];
     void msg_draw();
     int msg_save(char *buf);
     int msg_load(char *buf);
@@ -429,7 +423,7 @@ public:
     signed char f3C0;           // 0x3C0: saved with the elf
     int f3C4;                   // 0x3C4: saved with the elf
     int f3C8;                   // 0x3C8: saved with the elf
-    char fxState[0x410 - 0x3CC];    // 0x3CC: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3CC: the weapon effect
     item::description attack;   // 0x410: the effects of its attacks
     int f458;                   // 0x458: saved with the elf, passed to initType
     MaleDarkElf(Point3 pos, short heading, char **tags, char *kind);
@@ -447,18 +441,17 @@ public:
 
 class Orc : public Creature {
 public:
-    char pad3C0[0x3CC - 0x3C0];
+    Point3 f3C0;
     int f3CC;                   // 0x3CC: saved with the orc
-    char fxState[0x410 - 0x3D0];    // 0x3D0: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3D0: the weapon effect
     item::description attack;   // 0x410: the effects of its attacks
     int f458;                   // 0x458: saved with the orc, passed to initType
     int f45C;                   // 0x45C: saved with the orc
-    char pad460[0x464 - 0x460];
-    int f464;                   // 0x464: cleared when it loads in state 10
+    int f460;
+    bool f464;                  // 0x464: cleared when it loads in state 10
     ListHead list468;           // 0x468: destroyed with the orc
-    char pad46C[0x470 - 0x46C];
+    char f46C;
     resourceMap *gear;          // 0x470: the weapon and shield models
-    char pad474[0x478 - 0x474];
     void msg_draw();
     void msg_alert(int kind, float radius, Point3 where, GameObject *who);
     int msg_save(char *buf);
@@ -486,20 +479,20 @@ public:
 
 class Goblin : public Creature {
 public:
-    char pad3C0[0x3CC - 0x3C0];
+    Point3 f3C0;
     int f3CC;                   // 0x3CC: saved with the goblin
-    char pad3D0[0x3D8 - 0x3D0];
+    int f3D0;
+    char f3D4;
     ListHead f3D8;              // 0x3D8: destroyed with the goblin
     int f3DC;                   // 0x3DC: saved with the goblin
     int f3E0;                   // 0x3E0: saved with the goblin
-    int f3E4;                   // 0x3E4: cleared when it loads in state 10
-    char fxState[0x428 - 0x3E8];    // 0x3E8: fxWeaponState of the weapon effect
+    bool f3E4;                  // 0x3E4: has a helmet; cleared when it loads in state 10
+    fxWeaponState fxState;      // 0x3E8: the weapon effect
     item::description attack;   // 0x428: the effects of its attacks
-    char pad470[0x478 - 0x470];
+    int f470;                   // 0x470: enough others were near when it died
+    float f474;
     Goblin(Point3 at, short h, char **tags, char *kind);
-#ifdef NONMATCHING
     void setState(int newState);
-#endif
     int msg_save(char *buf);    // first: the key function (goblin.cpp emits the vtable and __tf)
     void msg_draw();
     int msg_load(char *buf);
@@ -540,7 +533,7 @@ class Mummy : public Creature {
 public:
     int type;                   // 0x3C0: 0-5, which kind of mummy
     int weapon;                 // 0x3C4: the weapon set from the type
-    char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3C8: the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
     int f450;
     int f454;

@@ -1,5 +1,7 @@
 // shopRun (main/ShopDaemon). In shopdaemon.cpp it compiles 261/264: its code depends on how much the compiler read
-// before it, so it has its own file.
+// before it, so it has its own file, with
+// gameobject.h first (it then matches in every layout tried).
+#include "gameobject.h"
 #include "resource.h"
 #include "net.h"
 #include "item.h"
@@ -8,7 +10,6 @@
 #include "netlobby.h"
 #include "inventory.h"
 #include "texture.h"
-#include "gameobject.h"
 
 void displayItems(int a, int p, screenStruct *s, int d);
 void displayWeight(playerStruct *p, screenStruct *s);

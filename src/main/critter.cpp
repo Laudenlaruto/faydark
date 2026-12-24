@@ -24,7 +24,7 @@ void Critter::msg_draw()
 }
 
 // Touching a critter: one that is dying (state 12) ignores it, one that is frightened (13) calms down into state 14, and an idle
-// one (state 0 or 1) with f3CC (at 0x428) set remembers what touched it as an enemy and goes to state 7.
+// one (state 0 or 1) with anim428 (at 0x428) set remembers what touched it as an enemy and goes to state 7.
 void Critter::msg_collision(GameObject *other)
 {
     if (state == 12)
@@ -34,7 +34,7 @@ void Critter::msg_collision(GameObject *other)
         return;
     }
     if ((unsigned short)state < 2) {
-        if (!f3CC)
+        if (!anim428)
             return;
         if (other)
             listOnewayLink(&enemies, (ListHead *)other, other);
@@ -79,12 +79,12 @@ void Critter::setState(int newState)
             animAddTransitionTo(&animation, anim420, 0.1f, 0x803);
         break;
     case 7:
-        if (!f3CC)
+        if (!anim428)
             newState = state;
         else {
             f100 = stunStart + eRand() % 0x78 + 0x3C;
             resetRouting();
-            animAddTransitionTo(&animation, (AnimationHeader *)f3CC, 0.01f, 0x803);
+            animAddTransitionTo(&animation, anim428, 0.01f, 0x803);
         }
         break;
     case 15:
@@ -296,7 +296,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
     texture = 0;
     anim430 = 0;
     anim42C = 0;
-    f3CC = 0;
+    anim428 = 0;
     anim424 = 0;
     anim420 = 0;
     anim41C = 0;
@@ -346,7 +346,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
         sprintf(file, D_00485180, findTagString((char *)D_0046DD00, 0));
     else
         sprintf(file, D_0046DD10, base);
-    f3CC = (int)lumpFindResource(lump, file);
+    anim428 = (AnimationHeader *)lumpFindResource(lump, file);
     if (findTagString((char *)D_0046DD20, 0))
         sprintf(file, D_00485180, findTagString((char *)D_0046DD20, 0));
     else
@@ -360,7 +360,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
         sprintf(file, D_0046DD50, base);
     anim430 = (AnimationHeader *)lumpFindResource(lump, file);
     if (!anim430)
-        anim430 = (AnimationHeader *)f3CC;
+        anim430 = anim428;
     char *turn = findTagString((char *)D_0046DD60, 0);
     if (turn)
         sscanf(turn, D_00485188, &f3F8);

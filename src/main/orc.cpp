@@ -48,7 +48,7 @@ void Orc::msg_alert(int kind, float radius, Point3 where, GameObject *who)
 void Orc::msg_draw()
 {
     if (f3CC)
-        fxRunWeapon(&attack, (_modelHeader *)gear[f3CC].anim, (fxWeaponState *)fxState, pos, heading,
+        fxRunWeapon(&attack, (_modelHeader *)gear[f3CC].anim, &fxState, pos, heading,
                     (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, speedScale, 0);
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (f3CC)

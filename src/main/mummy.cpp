@@ -12,7 +12,7 @@ void modelSetRelightAttachment(Point3 at);
 void Mummy::msg_draw()
 {
     if (weapon)
-        fxRunWeapon(&attack, (_modelHeader *)resources[weapon].anim, (fxWeaponState *)fxState, pos, heading,
+        fxRunWeapon(&attack, (_modelHeader *)resources[weapon].anim, &fxState, pos, heading,
                     (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (weapon) {

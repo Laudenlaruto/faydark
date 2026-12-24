@@ -42,7 +42,7 @@ void LavaBomb::msg_draw()
     Matrix34 mat;
     matMakeTransYaw(&mat, pos, heading);
     matRot(&mat, 0, f1C4);
-    modelDraw((_modelHeader *)f1BC, (_texture *)f1C0, 3, pos, &mat, 0, -1, 0, 0);
+    modelDraw(f1BC, f1C0, 3, pos, &mat, 0, -1, 0, 0);
 }
 
 // Burns what it hits unless that is of its owner's kind, and remembers in fCC that it has gone off.

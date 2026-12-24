@@ -12,6 +12,7 @@
 #include "lightstruct.h"
 
 #include "animationstate.h"
+#include "fx.h"
 struct _modelHeader;
 struct _texture;
 struct _drawRecord;
@@ -341,18 +342,19 @@ public:
 };
 
 
+#include "webstrand.h"
+
 // Monster subclasses; only declared so typeid() can name them.
 class AntQueen : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    char f3C0;
     int f3C4;                   // 0x3C4: cleared as the one-shot states start
-    char pad3C8[0x3CC - 0x3C8];
+    char f3C8;
     int f3CC;                   // 0x3CC
     int f3D0;                   // 0x3D0: frame at which the next evade is due
     float f3D4;                 // 0x3D4: speed of the turn lean
     float f3D8;                 // 0x3D8: the turn lean, following the turn velocity like a spring
     short f3DC;                 // 0x3DC: how far its drawing is turned
-    char pad3DE[0x3E0 - 0x3DE];
     AntQueen(Point3 pos, short h, char **tags);
     GameObject *clone();
     void msg_draw();
@@ -452,10 +454,10 @@ public:
 };
 class SuperOrc : public Creature {
 public:
-    int f3C0;                   // 0x3C0
-    int f3C4;                   // 0x3C4
+    float f3C0;                  // 0x3C0
+    bool f3C4;                  // 0x3C4
     int f3C8;                   // 0x3C8
-    char pad3CC[0x410 - 0x3CC];
+    fxWeaponState fxState;      // 0x3CC: the weapon effect
     item::description attack;   // 0x410
     SuperOrc(Point3 pos, short h, char **tags);
 #ifdef NONMATCHING
@@ -489,11 +491,10 @@ public:
 };
 class SpiderQueen : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    bool f3C0;
     int mode;                   // 0x3C4: 0x10 and 0x11 are the modes it cannot grab in
-    char pad3C8[0x3E4 - 0x3C8];
-    ListHead list3E4;           // 0x3E4: destroyed with the spider
-    char pad3E8[0x428 - 0x3E8];
+    Web web;                    // 0x3C8
+    int f404[8];
 #ifdef NONMATCHING
     SpiderQueen(Point3 pos, short h, char **tags);
     void setState(int newState);
@@ -510,11 +511,9 @@ public:
     ListHead horse;             // 0x3C0: the Nightmare it rides (setHorse)
     ListHead f3C4;              // 0x3C4
     int hasWeapon;              // 0x3C8: draws attachment 0xB4 of its model
-    char pad3CC[0x410 - 0x3CC];
+    fxWeaponState fxState;      // 0x3CC: the weapon effect
     item::description attack;   // 0x410
-    char pad450[0x458 - 0x410 - sizeof(item::description)];
     int hasShield;            // 0x458: draws attachment 0xC4
-    char pad45C[0x460 - 0x45C];
     void setHorse(Nightmare *horse);
     UndeadKnight(Point3, short, char **);
     void setState(int newState);
@@ -525,25 +524,23 @@ public:
 };
 class VampireLord : public Creature {
 public:
-    int f3C0;                   // 0x3C0
-    int hasCustomModel;         // 0x3C4
-    int f3C8;                   // 0x3C8
-    int f3CC;                   // 0x3CC
+    bool f3C0;                  // 0x3C0
+    bool hasCustomModel;        // 0x3C4
+    bool f3C8;                  // 0x3C8
+    bool f3CC;                  // 0x3CC
     int f3D0;                   // 0x3D0
     int f3D4;                   // 0x3D4
     int f3D8;                   // 0x3D8
     int f3DC;                   // 0x3DC
-    int f3E0;                   // 0x3E0
-    int f3E4;                   // 0x3E4
-    int f3E8;                   // 0x3E8
-    int f3EC;                   // 0x3EC
-    int enraged;                // 0x3F0: set once it went into state 0x15
-    int f3F4;                   // 0x3F4
+    float f3E0;                  // 0x3E0
+    Point3 f3E4;                // 0x3E4
+    bool enraged;               // 0x3F0: set once it went into state 0x15
+    bool f3F4;                  // 0x3F4
     int f3F8;                   // 0x3F8
-    int f3FC;                   // 0x3FC
+    bool f3FC;                  // 0x3FC
     int f400;                   // 0x400
     ListHead f404;              // 0x404
-    char pad408[0x448 - 0x408];
+    fxWeaponState fxState;      // 0x408: the weapon effect
     item::description attack;   // 0x448
     _modelHeader *getModel();
     void msg_draw();

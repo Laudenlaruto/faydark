@@ -86,14 +86,10 @@ GameObject *PhIce::clone() { return new (blockAlloc(sizeof(PhIce))) PhIce(*this)
 GameObject *GutChunk::clone() { return new (blockAlloc(sizeof(GutChunk))) GutChunk(*this); }
 GameObject *PhProp::clone() { return new (blockAlloc(sizeof(PhProp))) PhProp(*this); }
 GameObject *WebTrap::clone() { return new (blockAlloc(sizeof(WebTrap))) WebTrap(*this); }
-// Not linked (see the note above Container::clone).
-// 235/245 aligned, same size: retail computes the source of the f124 ListHead copy late (delay slot) and loads
-// f1C0 before f1B8/f1BC at the end; int/pointer variants of f120, f1B8..f1C0 do not change it
 GameObject *MissileWeapon::clone()
 { return new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(*this); }
 GameObject *playerProjectile::clone()
 { return new (blockAlloc(sizeof(playerProjectile))) playerProjectile(*this); }
-// 242/252 aligned: the MissileWeapon part is the same as above (inlined copy), then the ListHead at 0x1C4
 GameObject *beetleProjectile::clone()
 { return new (blockAlloc(sizeof(beetleProjectile))) beetleProjectile(*this); }
 GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) LightEffect(*this); }
@@ -109,9 +105,8 @@ GameObject *Generator::clone()
 GameObject *Creature::clone()
 { return new (blockAlloc(sizeof(Creature))) Creature(*this); }
 GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
-// Not linked (see the note above Container::clone).
-// The monster clones: Creature's part (see Creature::clone above) plus the
-// monster's own fields from 0x3C0, still padding in monsters.h (the allocation sizes are retail's).
+// The monster clones: Creature's part (see Creature::clone above) plus the monster's own fields from 0x3C0. Each one's copy
+// constructor is what fixed the types of those fields in monsters.h and creature.h.
 GameObject *Ant::clone()
 { return new (blockAlloc(sizeof(Ant))) Ant(*this); }
 GameObject *AntQueen::clone()
@@ -176,9 +171,6 @@ GameObject *NPC::clone()
 { return new (blockAlloc(sizeof(NPC))) NPC(*this); }
 GameObject *Teleporter::clone()
 { return new (blockAlloc(sizeof(Teleporter))) Teleporter(*this); }
-// Not linked (see the note above Container::clone).
-// 121/143 aligned, same size: retail copies pointers fF4..fFC interleaved with f10C..f114 and the ints f104/f108
-// last (loads hoisted); the layout of 0xF4..0x118 that gives that schedule is not found
 GameObject *PushPhysicsProp::clone()
 { return new (blockAlloc(sizeof(PushPhysicsProp))) PushPhysicsProp(*this); }
 GameObject *Gold::clone() { return new (blockAlloc(sizeof(Gold))) Gold(*this); }

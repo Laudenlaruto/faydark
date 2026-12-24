@@ -7,7 +7,7 @@
 class Ulthork : public Creature {
 public:
     int f3C0;                   // 0x3C0: saved with the creature, cleared when its state is 10
-    char fxState[0x408 - 0x3C4];    // 0x3C4: fxWeaponState of the weapon effect
+    fxWeaponState fxState;      // 0x3C4: the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
     char phase;                 // 0x450: 2 = its glowing form (glowType 6, chunk set 1)
     char pad451[0x458 - 0x451];

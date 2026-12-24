@@ -79,9 +79,9 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
     fCC = 0;
     fF8 = 1;
     heading = h;
-    f1BC = (int)model;
-    f1C0 = (int)tex;
-    f128 = (int)desc;
+    f1BC = model;
+    f1C0 = tex;
+    f128 = desc;
     flags |= 0x4001;
     fEC = frameNm + 300;
     fF4 = 0;
@@ -91,5 +91,5 @@ MissileWeapon::MissileWeapon(int kind, _modelHeader *model, _texture *tex, Point
         fF0 = soundPlaySound(shot, &pos, 1.0f, 1.0f, 0.0f);
     else
         fF0 = 0;
-    f1B8 = (int)hit;
+    f1B8 = hit;
 }

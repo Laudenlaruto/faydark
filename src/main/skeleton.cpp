@@ -95,7 +95,7 @@ int Skeleton::isEnemy(GameObject *other)
 void Skelight::msg_draw()
 {
     if (f3C0)
-        fxRunWeapon(&attack, (_modelHeader *)lumpFindResource("equipmnt.lmp", "long_sword1.vif"), (fxWeaponState *)fxState, pos,
+        fxRunWeapon(&attack, (_modelHeader *)lumpFindResource("equipmnt.lmp", "long_sword1.vif"), &fxState, pos,
                     heading, (_modelHeader *)resources[1].anim, (AnimationState *)&animation, 0.5f, state == 6, 0, 1.0f, 0);
     _drawRecord *rec = draw((_modelHeader *)resources[1].anim, (_texture *)resources[2].anim, 0);
     if (f3C0) {

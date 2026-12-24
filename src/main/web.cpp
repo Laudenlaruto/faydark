@@ -613,16 +613,16 @@ void Web::draw(Point3 p)
         if (target.first) {
             if (((Creature *)target.first->object)->flags & 0x20) {
                 _modelHeader *m = ((Creature *)target.first->object)->getModel();
-                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target.first->object, m,
+                DrawWebSplay(mid, 0, from, life, active, 5, f04, (Creature *)target.first->object, m,
                              &((Creature *)target.first->object)->animation);
             } else {
                 _modelHeader *m = ((Creature *)target.first->object)->getModel();
-                DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, (Creature *)target.first->object, m, 0);
+                DrawWebSplay(mid, 0, from, life, active, 5, f04, (Creature *)target.first->object, m, 0);
             }
             return;
         }
     }
-    DrawWebSplay(mid, 0, from, life, active, 5, *(float *)&pad04, 0, 0, 0);
+    DrawWebSplay(mid, 0, from, life, active, 5, f04, 0, 0, 0);
 }
 #endif
 
@@ -676,7 +676,7 @@ void Web::run(Point3 p, int now)
                                 f0C = 1;
                                 f2C = pad34 + now;
                                 active = 5;
-                                pad04 = 0x3F800000;
+                                f04 = 1.0f;
                             }
                         }
                     } else {
@@ -690,8 +690,8 @@ void Web::run(Point3 p, int now)
                 return;
         }
         if (target.first && (((Creature *)target.first->object)->flags & 0x20)) {
-            if (*(float *)&pad04 < ((Creature *)target.first->object)->radius)
-                *(float *)&pad04 += 0.5f;
+            if (f04 < ((Creature *)target.first->object)->radius)
+                f04 += 0.5f;
             ((Creature *)target.first->object)->slideSpeed = 160.0f;
             ((Creature *)target.first->object)->hurtDir = iatan2(((Creature *)target.first->object)->pos.y - p.y,
                                                           ((Creature *)target.first->object)->pos.x - p.x) - 0x7FFF;

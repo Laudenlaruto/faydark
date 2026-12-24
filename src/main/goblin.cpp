@@ -102,7 +102,7 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
     setAnimEventFlags(0x10, 1.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(8, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(8, 1.0f, 1, 1.0f, 2, 0.0f, 0, 0.0f, 0);
-    memset(fxState, 0, 0x40);
+    memset(&fxState, 0, 0x40);
     finishConstruction();
 }
 
@@ -229,14 +229,13 @@ void *blockAlloc(int size);
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
                                float scale);
 
-#ifdef NONMATCHING
 void animGlobalSync(AnimationState *a);
 void objectAddToRunList(GameObject *o);
 extern char D_004857C8[], D_004857D0[];
 
 // The goblin's states: 0 and 9 idle, 1 wander, 2 and 14 walk, 3 and 4 run, 5 and 13 transitions, 6 attack, 8 hurt,
 // 10 dying (drops its weapons, treasure and perhaps arrows), 15 stunned, 16 spawning.
-// Draft (NONMATCHING): hand written from the jump table; the shared tails and the delay slot loads are not reproduced.
+// `ra` is a debug macro's copy of the return address (tools/fakematch_exceptions.txt).
 void Goblin::setState(int newState)
 {
     int ra;
@@ -400,7 +399,6 @@ void Goblin::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 // Item 1 (its weapon) or 2 (its shield) falls off the hand as a physical prop.
 void Goblin::dropItem(int item)

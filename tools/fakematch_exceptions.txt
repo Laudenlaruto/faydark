@@ -2,9 +2,11 @@
 # Format: <file> | <volatile or identical branches> | <the exact source line> | <function>: <evidence>
 # One entry allows one occurrence of that line in that file; anything else is still rejected.
 # An entry needs evidence in retail's instructions that no plain source gives (not just "it matches with it"), and the
-# project owner's agreement (these four: 2026-12-24). It lives in tools/ so that the unattended agent cannot add to it.
+# project owner's agreement (the first four: 2026-12-24; Goblin::setState and soundError: later the same day). It lives in tools/ so that the unattended agent cannot add to it.
 
 src/main/inventoryload.cpp | identical branches | } else if (flags & 0x10000000) { | dropItem: retail tests the flag (lui v0,0x1000 at 0x1ae8f8) and has the same sprintf call on both sides of it; without the test the function is 16 bytes short
 src/main/startnewworld.cpp | volatile | asm volatile("add %0, $0, $28" : "=r"(gp)); | coreStartLoadingScreen: retail reads gp with `add a2,zero,gp` (0x2ce138); the compiler copies a register with `move`, never with the trapping `add`
 src/main/cacheclear.cpp | volatile | asm volatile("add %0, $0, $28" : "=r"(gp)); | textureInternalInit: the same `add a2,zero,gp` (0x16d6a4), again for StartThread's gp
 src/main/gameobject.cpp | volatile | asm volatile("move %0, $31" : "=r"(ret)); | objectCheck: retail copies $ra itself (0x144064); __builtin_return_address(0) reloads the saved copy. soundStopSound does the same copy after a call (0x24d17c), where $ra no longer holds the return address: a debug macro in assembly
+src/main/goblin.cpp | volatile | asm volatile("move %0, $31" : "=r"(ra)); | Goblin::setState: retail copies $ra into $v0 at the start (0x22de4c) and never uses it; the same debug macro as objectCheck, with no plain source that keeps an unused copy
+src/main/soundmisc.cpp | volatile | asm volatile("move %0, $31" : "=r"(ret)); | soundError: retail passes $ra itself to __assert (`move a3,ra` at 0x24f9b8) after the call to scePrintf; __builtin_return_address(0) reloads the saved copy

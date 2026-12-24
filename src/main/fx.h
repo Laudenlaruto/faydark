@@ -7,6 +7,7 @@
 struct fxWeaponState {
     char pad00[0x24];
     Point3 prevTip;             // 0x24: where the attachment point of the weapon was the frame before
+    int f30[4];
 };
 
 struct _modelHeader;
