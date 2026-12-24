@@ -110,20 +110,20 @@ segments:
       - [0x013348, cpp, decomp/creature_023]  # decompiled, see config/decompiled.txt
       - [0x013CC0, asm, main/creature_9]  # 1 funcs
       - [0x013CE0, cpp, decomp/gameobject_024]  # decompiled, see config/decompiled.txt
-      - [0x013DD8, asm, main/Creature_10]  # 1 funcs
-      - [0x014310, cpp, decomp/gameobject_025]  # decompiled, see config/decompiled.txt
       - [0x0154D8, asm, main/Container]  # 1 funcs
-      - [0x015648, cpp, decomp/gameobject_026]  # decompiled, see config/decompiled.txt
-      - [0x016388, asm, main/Player]  # 33 funcs
-      - [0x0226A0, cpp, decomp/gameobject_027]  # decompiled, see config/decompiled.txt
-      - [0x0234D8, asm, main/Cat]  # 1 funcs
-      - [0x023A58, cpp, decomp/gameobject_028]  # decompiled, see config/decompiled.txt
+      - [0x015648, cpp, decomp/gameobject_025]  # decompiled, see config/decompiled.txt
+      - [0x016388, asm, main/Player]  # 12 funcs
+      - [0x01AC50, cpp, decomp/gameobject_026]  # decompiled, see config/decompiled.txt
+      - [0x01B1D0, asm, main/Ghoul]  # 11 funcs
+      - [0x01F298, cpp, decomp/gameobject_027]  # decompiled, see config/decompiled.txt
+      - [0x01F7E0, asm, main/SuperOrc]  # 3 funcs
+      - [0x020990, cpp, decomp/gameobject_028]  # decompiled, see config/decompiled.txt
+      - [0x020ED8, asm, main/VampireLord]  # 4 funcs
+      - [0x0226A0, cpp, decomp/gameobject_029]  # decompiled, see config/decompiled.txt
       - [0x025D90, asm, main/MissileWeapon]  # 1 funcs
-      - [0x026168, cpp, decomp/gameobject_029]  # decompiled, see config/decompiled.txt
+      - [0x026168, cpp, decomp/gameobject_030]  # decompiled, see config/decompiled.txt
       - [0x0262D0, asm, main/playerProjectile]  # 2 funcs
-      - [0x026AC0, cpp, decomp/gameobject_030]  # decompiled, see config/decompiled.txt
-      - [0x0293A0, asm, main/Teleporter]  # 1 funcs
-      - [0x0298E8, cpp, decomp/gameobject_031]  # decompiled, see config/decompiled.txt
+      - [0x026AC0, cpp, decomp/gameobject_031]  # decompiled, see config/decompiled.txt
       - [0x029CB0, asm, main/PushPhysicsProp]  # 1 funcs
       - [0x029F00, cpp, decomp/isolated_032]  # decompiled, see config/decompiled.txt
       - [0x029FE8, asm, main/netSendPacket]  # 1 funcs
@@ -828,7 +828,7 @@ segments:
       - [0x0F5468, asm, main/Ulthork]  # 1 funcs
       - [0x0F5C90, cpp, decomp/ulthork_519]  # decompiled, see config/decompiled.txt
       - [0x0F62E8, cpp, decomp/ghoul_520]  # decompiled, see config/decompiled.txt
-      - [0x0F6640, asm, main/Ghoul]  # 1 funcs
+      - [0x0F6640, asm, main/Ghoul_2]  # 1 funcs
       - [0x0F6E20, cpp, decomp/ghoul_521]  # decompiled, see config/decompiled.txt
       - [0x0F75B8, cpp, decomp/monsterdraw_522]  # decompiled, see config/decompiled.txt
       - [0x0F75E0, cpp, decomp/ghoul_523]  # decompiled, see config/decompiled.txt
@@ -1032,9 +1032,9 @@ segments:
       - [0x126FB8, cpp, decomp/orc_666]  # decompiled, see config/decompiled.txt
       - [0x1277D8, asm, main/Orc_2]  # 2 funcs
       - [0x129858, cpp, decomp/orc_667]  # decompiled, see config/decompiled.txt
-      - [0x12A0A8, asm, main/SuperOrc]  # 1 funcs
+      - [0x12A0A8, asm, main/SuperOrc_2]  # 1 funcs
       - [0x12AD00, cpp, decomp/orc_668]  # decompiled, see config/decompiled.txt
-      - [0x12B0C8, asm, main/SuperOrc_2]  # 2 funcs
+      - [0x12B0C8, asm, main/SuperOrc_3]  # 2 funcs
       - [0x12B550, cpp, decomp/stubs8_669]  # decompiled, see config/decompiled.txt
       - [0x12B570, cpp, decomp/orc_670]  # decompiled, see config/decompiled.txt
       - [0x12B930, cpp, decomp/stubs13_671]  # decompiled, see config/decompiled.txt
@@ -1108,7 +1108,7 @@ segments:
       - [0x13F8F8, cpp, decomp/undeadknight_715]  # decompiled, see config/decompiled.txt
       - [0x13FA58, asm, main/GLOBAL_I_udkResourceMap]  # 1 funcs
       - [0x13FA78, cpp, decomp/vampirelord_716]  # decompiled, see config/decompiled.txt
-      - [0x140BE8, asm, main/VampireLord]  # 4 funcs
+      - [0x140BE8, asm, main/VampireLord_2]  # 4 funcs
       - [0x143600, cpp, decomp/monsterdraw_717]  # decompiled, see config/decompiled.txt
       - [0x143628, cpp, decomp/vampirelord_718]  # decompiled, see config/decompiled.txt
       - [0x143800, cpp, decomp/monsterdraw_719]  # decompiled, see config/decompiled.txt

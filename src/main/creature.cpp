@@ -687,24 +687,24 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     }
     if ((*(long long *)((char *)this + 0x90) & -0x100000000LL) || (*(long long *)&glow.b2 & 0xFFFFFFFFLL))
         lightSetAmbientOffset(&glow.r2);
-    if (fx.flashRed > 0.0f) {
-        float f = fx.flashRed;
+    if (flash.flashRed > 0.0f) {
+        float f = flash.flashRed;
         if (f > 1.0f)
             f = 1.0f;
         int v = (int)(f * 100.0f);
         short fl[4] = {-v, -v, v, v >> 1};
         lightSetAmbientOffset(fl);
     }
-    if (fx.flashBlue > 0.0f) {
-        float f = fx.flashBlue;
+    if (flash.flashBlue > 0.0f) {
+        float f = flash.flashBlue;
         if (f > 1.0f)
             f = 1.0f;
         int v = (int)(f * 100.0f);
         short fl[4] = {-v, v >> 1, -v, v >> 1};
         lightSetAmbientOffset(fl);
     }
-    if (fx.flashGlow > 0.0f) {
-        float f = fx.flashGlow;
+    if (flash.flashGlow > 0.0f) {
+        float f = flash.flashGlow;
         if (f > 1.0f)
             f = 1.0f;
         int n = (int)(f * 3.0f);

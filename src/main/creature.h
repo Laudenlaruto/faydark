@@ -137,14 +137,20 @@ public:
 
 // Unit main/GutChunk; only its size and destructor are known.
 struct FxCreatureState {
-    char pad00[0x24];
-    float flashRed;            // 0x24 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
-    char pad28[4];
-    float flashBlue;            // 0x2C (0x364)
-    float flashGlow;            // 0x30 (0x368): number of halo sprites drawn (x3)
-    char pad34[0x38 - 0x34];
+    char pad00[0x20];
     FxCreatureState() {}
     ~FxCreatureState();
+};
+
+// The flashes draw() lays over a creature. A member of its own: the clones copy it apart from FxCreatureState
+// (the two block copies take different scratch registers).
+struct CreatureFlash {
+    char pad00[4];
+    float flashRed;            // 0x04 (Creature 0x35C): draw() fades the ambient light towards red/blue with these
+    char pad08[4];
+    float flashBlue;            // 0x0C (0x364)
+    float flashGlow;            // 0x10 (0x368): number of halo sprites drawn (x3)
+    char pad14[0x18 - 0x14];
 };
 
 class Creature : public GameObject {
@@ -235,6 +241,7 @@ public:
     int lastHurtFrame;          // 0x32C
     Point2 vel2;                // 0x330: velocity (x, y), copied as one 8-byte block
     FxCreatureState fx;         // 0x338: destroyed by ~Creature
+    CreatureFlash flash;        // 0x358
     short f370, f372, f374, f376;
     ListHead spells;            // 0x378: ~Creature deletes these objects
     int hasDialog;              // 0x37C

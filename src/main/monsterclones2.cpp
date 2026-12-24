@@ -17,7 +17,6 @@ GameObject *FemaleDarkElf::clone() { return new (blockAlloc(sizeof(FemaleDarkElf
 GameObject *FireBeetle::clone() { return new (blockAlloc(sizeof(FireBeetle))) FireBeetle(*this); }
 GameObject *FireFly::clone() { return new (blockAlloc(sizeof(FireFly))) FireFly(*this); }
 GameObject *Froglock::clone() { return new (blockAlloc(sizeof(Froglock))) Froglock(*this); }
-GameObject *Generator::clone() { return new (blockAlloc(sizeof(Generator))) Generator(*this); }
 GameObject *Gnome::clone() { return new (blockAlloc(sizeof(Gnome))) Gnome(*this); }
 GameObject *Goblin::clone() { return new (blockAlloc(sizeof(Goblin))) Goblin(*this); }
 GameObject *LavaMonster::clone() { return new (blockAlloc(sizeof(LavaMonster))) LavaMonster(*this); }
@@ -27,11 +26,9 @@ GameObject *Scorpion::clone() { return new (blockAlloc(sizeof(Scorpion))) Scorpi
 GameObject *Skeleton::clone() { return new (blockAlloc(sizeof(Skeleton))) Skeleton(*this); }
 GameObject *Skelight::clone() { return new (blockAlloc(sizeof(Skelight))) Skelight(*this); }
 GameObject *SpiderQueen::clone() { return new (blockAlloc(sizeof(SpiderQueen))) SpiderQueen(*this); }
-GameObject *SmallSpider::clone() { return new (blockAlloc(sizeof(SmallSpider))) SmallSpider(*this); }
 GameObject *SuperOrc::clone() { return new (blockAlloc(sizeof(SuperOrc))) SuperOrc(*this); }
 GameObject *CdEyeball::clone() { return new (blockAlloc(sizeof(CdEyeball))) CdEyeball(*this); }
 GameObject *UndeadKnight::clone() { return new (blockAlloc(sizeof(UndeadKnight))) UndeadKnight(*this); }
-GameObject *Vampire::clone() { return new (blockAlloc(sizeof(Vampire))) Vampire(*this); }
 GameObject *VampireLord::clone() { return new (blockAlloc(sizeof(VampireLord))) VampireLord(*this); }
 GameObject *WoodElfSoldier::clone() { return new (blockAlloc(sizeof(WoodElfSoldier))) WoodElfSoldier(*this); }
 GameObject *Wraith::clone() { return new (blockAlloc(sizeof(Wraith))) Wraith(*this); }

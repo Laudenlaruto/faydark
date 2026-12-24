@@ -101,18 +101,12 @@ GameObject *LightEffect::clone() { return new (blockAlloc(sizeof(LightEffect))) 
 GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMissile))) AnimatedMissile(*this); }
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
-// Not linked (see the note above Container::clone).
-// 339/351 aligned, same size: the Creature part's copy schedule is retail's (bool active/wasActive/routeSideFlag,
-// int f100). Only the registers of the last 24 bytes of the fx ldl/sdl copy differ (a2,a3,t0 in retail, t0,t1,v0
-// here): the block move's reload scratch registers, not pseudos (rasolve finds no order).
-// All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0.
+// Creature's copy is retail's (bool active/wasActive/routeSideFlag, int f100, fx and flash as two members).
+// The monster clones (Ant...NPC) are this plus their own fields from 0x3C0.
 GameObject *Cat::clone()
 { return new (blockAlloc(sizeof(Cat))) Cat(*this); }
 GameObject *Generator::clone()
 { return new (blockAlloc(sizeof(Generator))) Generator(*this); }
-// Not linked (see the note above Container::clone).
-// 322/334 aligned, same size: only the fx copy's scratch registers differ (see Cat::clone above).
-// The monster clones (Ghoul...) are this plus their own fields from 0x3C0.
 GameObject *Creature::clone()
 { return new (blockAlloc(sizeof(Creature))) Creature(*this); }
 GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }

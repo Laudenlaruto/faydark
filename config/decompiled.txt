@@ -6267,3 +6267,9 @@ doEffect__9SpellBash                             src/main/spellbashdoeffect.cpp
 doEffect__15SpellShieldBash                      src/main/spellshieldbashdoeffect.cpp
 msg_run__7Candle2                                src/main/torch.cpp
 startForces__7Vehicle src/main/vehicle.cpp
+clone__8Creature src/main/gameobject.cpp
+clone__3Cat src/main/gameobject.cpp
+clone__9Generator src/main/gameobject.cpp
+clone__11SmallSpider src/main/gameobject.cpp
+clone__7Vampire src/main/gameobject.cpp
+clone__10Teleporter src/main/gameobject.cpp
