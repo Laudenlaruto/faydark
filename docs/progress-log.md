@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled run, 03:10 UTC): clone functions, Creature's member types
+- Progress 36.0% of code bytes, 6281 functions (tools/progress.py before the last clone batch).
+- Matched: Vehicle::startForces; the clone() of Creature, Cat, Generator, SmallSpider, Vampire, Teleporter, Badger,
+  Cyclops, Spider, CdEyeball, Wraith, AntWave, Scorpion and WoodElfSoldier (main/GameObject).
+- Causes: Creature::active/wasActive/routeSideFlag are `bool` and f100 `int` (copy schedule); the 56 bytes at 0x338
+  are two members (FxCreatureState 0x20, CreatureFlash 0x18); monster classes had padding arrays that the implicit
+  copy constructor copies byte by byte.
+- Still NONMATCHING: the other monster clones now differ mainly in their own members (tools/match.py on
+  src/main/gameobject.cpp; compare the loads from the source past 0x3C0). Ant (f3CC float, 0x3D4 copied early),
+  Ghoul (0x3C8 copied early), Gnome (0x3C4 before the list) are a few instructions off.
+- main/GameObject_3 stays `wip`: its __tf functions need flags in config/cflags.txt (see the earlier entry).
+
 ## 2026-12-24 (interactive): families of near misses
 - About 110 functions matched since the evening of the 23rd, by looking for one cause behind many drafts: the attribute helper
   (monsters, projectiles), jump tables that the search tools could not score, branches that went to the wrong place, `int` values

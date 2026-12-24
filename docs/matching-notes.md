@@ -772,3 +772,9 @@ whose only difference is "a likely branch instead of a plain one" often had a **
 - A constructor both standalone and inlined elsewhere: standalone copy in a `...ctor.cpp`, `inline` one in the user's file.
 - A by-value parameter copied to sp+16 (not sp+0) means some call in the function passes arguments on the stack.
   SpellUndeadShield::run has this and 96 unused bytes, probably from code compiled out.
+- **Implicit copy constructors show the class layout.** Each member is copied in turn, so a `char pad[N]` standing for
+  alignment is copied byte by byte (remove it), two block copies with different scratch registers are two members, and
+  the order of word copies depends on the members' types (`bool`, 4 bytes, differs from `int`).
+- **A header shadowed for an experiment is not used if another header includes the real one** (quote includes search the
+  including file's directory first): copy the whole include chain, and check with an `#error`. Parallel match.py runs of one
+  file name need separate FAYDARK_MATCH_OUT directories.
