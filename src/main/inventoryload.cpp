@@ -17,13 +17,13 @@ void displayWeight(playerStruct *p, screenStruct *s);
 void doHelpfulMessage(int p, int owner, screenStruct *s, int a, int b, item::description *item);
 
 #ifdef NONMATCHING
-// Draft, 33/59 aligned (0xd8 vs 0xec): `return doHelpfulMessage(...)` is what gives retail's tail call (`j`); retail also
-// keeps the address of the screen's owner field (inventory + p * 0x74 + 0x34) in a register and loads it through that.
+// Draft, 48/59 aligned, same size 0xec: taking the owner field's address before the screen's own keeps it in a register as
+// retail does; retail computes the screen's address first and adds 0x34 to it, ours folds it into the table's address.
 // Draws the gold and weight of an open inventory screen, then its help message.
 void inventoryDraw(int p)
 {
+    int *owner = &inventory[p].f34;
     InventoryState *s = &inventory[p];
-    int *owner = &s->f34;
     PlayerGold *g = &player[*owner];
     if (s->f4C != 2) {
         displayGold((playerStruct *)g, (screenStruct *)s);
