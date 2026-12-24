@@ -190,6 +190,8 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
             line = code.count("\n", 0, m.start()) + 1
             if why.startswith("`volatile`") and excepted("volatile", line):
                 continue
+            if why.startswith("`while (0)`") and excepted("while (0)", line):
+                continue
             found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
     for m in LIT_EXTERN.finditer(code):
         if LIT_POOL[0] <= int(m.group(1), 16) < LIT_POOL[1]:

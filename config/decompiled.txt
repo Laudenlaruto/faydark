@@ -6379,3 +6379,4 @@ msg_collision__19FireArrowProjectileP10GameObject  src/main/firearrowprojectile.
 msg_collision__19ColdArrowProjectileP10GameObject  src/main/coldarrowcollision.cpp
 run__16SpellFireWeaponsG6Point3s  src/main/spellfireweaponsrun.cpp
 run__17SpellUndeadShieldG6Point3s  src/main/skillundeadshield.cpp
+run__18SpellDiseaseShieldG6Point3s  src/main/spelldiseaseshieldrun.cpp

@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (interactive, seventh): SpellDiseaseShield::run
+- Matched (1): SpellDiseaseShield::run (748 instructions), in a file of its own. It needs the block that never runs, and a do-while(0) in the
+  first particle loop; the project owner accepted both for this function (tools/fakematch_exceptions.txt). Six more functions have the
+  trace of the block and stay drafts.
+- tools/fakematch.py: exceptions of the kind `while (0)`, one line each like the others.
+
 ## 2026-12-24 (interactive, sixth): SpellUndeadShield::run
 - Matched (1): SpellUndeadShield::run (399 instructions), with the block that never runs, accepted by the project owner for this function too
   (tools/fakematch_exceptions.txt). Seven more functions have the same trace and stay drafts.

@@ -867,8 +867,8 @@ code itself disappears. Eleven area effects (the lightning, fire and cold weapon
 `SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain`, `DiseaseTrail` and
 `FireBombletJr`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
 right before the list of the objects they found. Four `P_Line` calls (ten arguments, two points each) under a false condition give exactly that
-in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run` and `SpellUndeadShield::run`, which then match. That the block draws a square is an inference from the sizes, not something
-retail shows. The project owner accepted it for those four functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
+in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run` and `SpellDiseaseShield::run`, which then match. That the block draws a square is an inference from the sizes, not something
+retail shows. The project owner accepted it for those five functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
 block anywhere else; each of the others needs its own evidence and its own agreement, and stays a draft until then.
 
 ## Reading the order of assignments off retail
@@ -887,3 +887,14 @@ A constructor or an init function that is the right size and differs only in the
 - The same goes for float constants: only `match.py` compares them, so a function is matched when it prints OK, not before. The compiler
   cuts decimals off instead of rounding: write the shortest decimal that is not below retail's value (0.0166666667 comes out one step low
   as 0.016666666, 0.592001 is right where 0.592000961 is not).
+
+## The end of a loop that is not there
+
+The first pass of common subexpression elimination stops at the end of a loop: what it knows about registers and memory is forgotten there,
+even when the loop leaves no branch, as `do { } while (0)` does. The trace is a value that is reloaded right after it was stored, and the
+address of a local taken a second time, in straight code. `SpellDiseaseShield::run` has it. The cause is a macro in the original, which plain
+source cannot show, so it needs an exception (tools/fakematch_exceptions.txt, kind `while (0)`) and the project owner's agreement each time.
+Look first for a real loop that ends there, such as a random point drawn until it is inside the sphere.
+
+Two constants that retail multiplies separately (`r * density * (r * 3.14159f)`) are merged by the compiler unless one half is computed in an
+inline of its own (`area(r)`).
