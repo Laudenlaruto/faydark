@@ -18,6 +18,8 @@ typedef struct {
 /* Request packets: each starts with the reply semaphore, result buffer and its size. */
 typedef struct { int sid; void *result; int size; } FsHeader;
 typedef struct { FsHeader h; int fd; int index; } CloseData;
+typedef struct { FsHeader h; char from[1024]; char to[1024]; } NamePairData;
+typedef struct { FsHeader h; int size; void *buf; char name[1024]; } ReadlinkData;
 typedef struct { FsHeader h; int drv; } AddDrvData;
 typedef struct { FsHeader h; int mode; char name[1024]; } MkdirData;
 typedef struct { FsHeader h; char name[1024]; } PathData;
@@ -606,6 +608,152 @@ int sceSync(const char *name, int mode)
     sd->h.size = 4;
     sd->h.sid = sid;
     if (sceSifCallRpc(_cd, 0x13, 0, _send_data, 0x414, _rcv_data_rpc, 4, 0, 0) < 0) {
+        DeleteSema(sid);
+        _sceFsSigSema();
+        return -11;
+    }
+    ret = *UNCACHED(_rcv_data_rpc);
+    _sceFsSigSema();
+    if (!ret) {
+        DeleteSema(sid);
+        return -11;
+    }
+    WaitSema(sid);
+    DeleteSema(sid);
+    return result;
+}
+
+int sceRename(const char *oldname, const char *newname)
+{
+    Sema sema;
+    int result __attribute__((aligned(16)));
+    int sid;
+    int ret;
+    int i;
+    NamePairData *sd = (NamePairData *)_send_data;
+
+    _sceFsWaitS(0x11);
+    if (!_fs_init)
+        sceFsInit();
+    for (i = 0; i < 1024; i++)
+        if ((sd->from[i] = oldname[i]) == '\0')
+            break;
+    if (i == 1024) {
+        sd->from[1023] = '\0';
+        i = 1023;
+    }
+    for (i = 0; i < 1024; i++)
+        if ((sd->to[i] = newname[i]) == '\0')
+            break;
+    if (i == 1024) {
+        sd->to[1023] = '\0';
+        i = 1023;
+    }
+    sema.max_count = 1;
+    sema.init_count = 0;
+    sema.option = 0;
+    sid = CreateSema(&sema);
+    sd->h.result = &result;
+    sd->h.sid = sid;
+    sd->h.size = 4;
+    sceSifWriteBackDCache(_send_data, 0x80C);
+    if (sceSifCallRpc(_cd, 0x11, 0, _send_data, 0x80C, _rcv_data_rpc, 4, 0, 0) < 0) {
+        DeleteSema(sid);
+        _sceFsSigSema();
+        return -11;
+    }
+    ret = *UNCACHED(_rcv_data_rpc);
+    _sceFsSigSema();
+    if (!ret) {
+        DeleteSema(sid);
+        return -11;
+    }
+    WaitSema(sid);
+    DeleteSema(sid);
+    return result;
+}
+
+int sceSymlink(const char *existing, const char *link)
+{
+    Sema sema;
+    int result __attribute__((aligned(16)));
+    int sid;
+    int ret;
+    int i;
+    NamePairData *sd = (NamePairData *)_send_data;
+
+    _sceFsWaitS(0x11);
+    if (!_fs_init)
+        sceFsInit();
+    for (i = 0; i < 1024; i++)
+        if ((sd->from[i] = existing[i]) == '\0')
+            break;
+    if (i == 1024) {
+        sd->from[1023] = '\0';
+        i = 1023;
+    }
+    for (i = 0; i < 1024; i++)
+        if ((sd->to[i] = link[i]) == '\0')
+            break;
+    if (i == 1024) {
+        sd->to[1023] = '\0';
+        i = 1023;
+    }
+    sema.max_count = 1;
+    sema.init_count = 0;
+    sema.option = 0;
+    sid = CreateSema(&sema);
+    sd->h.result = &result;
+    sd->h.size = 4;
+    sd->h.sid = sid;
+    if (sceSifCallRpc(_cd, 0x18, 0, _send_data, 0x80C, _rcv_data_rpc, 4, 0, 0) < 0) {
+        DeleteSema(sid);
+        _sceFsSigSema();
+        return -11;
+    }
+    ret = *UNCACHED(_rcv_data_rpc);
+    _sceFsSigSema();
+    if (!ret) {
+        DeleteSema(sid);
+        return -11;
+    }
+    WaitSema(sid);
+    DeleteSema(sid);
+    return result;
+}
+
+int sceReadlink(const char *path, char *buf, unsigned int size)
+{
+    Sema sema;
+    int result __attribute__((aligned(16)));
+    int sid;
+    int ret;
+    int i;
+    ReadlinkData *sd = (ReadlinkData *)_send_data;
+
+    _sceFsWaitS(0x11);
+    if (!_fs_init)
+        sceFsInit();
+    for (i = 0; i < 1024; i++)
+        if ((sd->name[i] = path[i]) == '\0')
+            break;
+    if (i == 1024) {
+        sd->name[1023] = '\0';
+        i = 1023;
+    }
+    if (size >= 0x400)
+        size = 0x3FF;
+    sd->buf = buf;
+    sd->size = size;
+    sceSifWriteBackDCache(buf, size);
+    sema.max_count = 1;
+    sema.init_count = 0;
+    sema.option = 0;
+    sid = CreateSema(&sema);
+    sd->h.result = &result;
+    sd->h.size = 4;
+    sd->h.sid = sid;
+    if (sceSifCallRpc(_cd, 0x19, 0, _send_data, 0x80C, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sid);
         _sceFsSigSema();
         return -11;
