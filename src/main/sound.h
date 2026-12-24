@@ -1,0 +1,104 @@
+// Shared types of the sound unit (main/soundFlushCommandBuffer): the streams and channels the IOP driver plays.
+#ifndef SOUND_H
+#define SOUND_H
+
+struct DialogDirEntry {         // 0x50 bytes, the table ends with an entry without a name
+    char name[0x40];
+    int start;                  // 0x40: where the voice starts in the file
+    int f44;
+    short f48;
+    short lang;                 // 0x4A: 0 for the default language
+    int f4C;
+};
+
+struct StreamPart {             // 0x30 bytes
+    char kind;                  // 0x00
+    char pad01[0x0F];
+    int f10, f14, f18, f1C;     // 0x10
+    int mode;                   // 0x20
+    char pad24[8];
+    int flags;                  // 0x2C
+};
+
+struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
+    char used;                  // 0x00
+    char pad01[0x13];
+    int active;                 // 0x14
+    char pad18[4];
+    int f1C;
+    int mask;                   // 0x20
+    int pending;                // 0x24: the address of a part waiting to be continued
+    char pad28[0x34 - 0x28];
+    int size;                   // 0x34
+    unsigned short volume;      // 0x38
+    char pad3A[0x40 - 0x3A];
+    StreamPart part[8];         // 0x40
+    int count;                  // 0x1C0
+};
+
+struct StreamRequest {          // sent to the IOP
+    int stream;
+    int addr;
+    int size;
+    short volume;
+    short cont;
+};
+
+struct StreamPlayed {           // the reply of the IOP, 0x10 bytes per stream
+    int a, b, c, played;
+};
+
+extern StreamSlot stream[];
+extern char gCd[];
+extern StreamPlayed sbuff_007DD840[];
+extern StreamRequest sbuffin;
+
+extern "C" int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *receive, int rsize, void *func, void *data);
+
+struct ChannelSound {           // what a channel plays
+    char pad00[0x20];
+    int pitch;                  // 0x20: the SPU pitch at speed 1
+};
+
+struct ChannelInfo {            // 0x14 bytes
+    ChannelSound *sound;        // 0x00
+    unsigned short flags;       // 0x04: bits 1 and 4 mean the channel is in use
+    char pad06[0x0E];
+};
+
+struct VoiceInfo {
+    char core, voice;
+};
+
+struct BatchCommand {           // queued for the IOP, sent once per frame
+    unsigned short type;
+    unsigned short id;
+    int value;
+};
+
+extern ChannelInfo channelInfo[];
+extern VoiceInfo channelVoiceInfo[];    // the core and the voice of each channel
+extern BatchCommand batchBuffer[];
+extern int nmBatchCommands;
+
+// Queues a command (dropped when the buffer is full).
+inline void soundBatchCommand(int type, int id, int value)
+{
+    if (nmBatchCommands < 0x200) {
+        batchBuffer[nmBatchCommands].id = id;
+        batchBuffer[nmBatchCommands].type = type;
+        batchBuffer[nmBatchCommands].value = value;
+        nmBatchCommands++;
+    }
+}
+
+extern float soundMusicVolume;
+extern float musicDuckAmount;
+extern float desiredMusicDuckAmount;
+
+DialogDirEntry *soundFindGlobalDialog(char *name);
+void soundSetStreamVolume(int stream, float vol);
+int soundGetStreamPlayStatus(int stream);
+void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
+
+#endif

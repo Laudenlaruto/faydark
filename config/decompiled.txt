@@ -6474,3 +6474,6 @@ sceGetstat src/lib/sce/sceFsIobSemaMK.c
 sceChstat src/lib/sce/sceFsIobSemaMK.c
 sceDread src/lib/sce/sceFsIobSemaMK.c
 Reset__6Cameraii                              src/main/camera.cpp
+soundStartGlobalMusic__FPci src/main/sound.cpp
+runMusicDucking__Fv src/main/sound.cpp
+soundContinueStreamRightNow__Fi src/main/sound.cpp

@@ -1,26 +1,14 @@
 // Unit main/soundFlushCommandBuffer: the small sound helpers.
 extern "C" int sceSdRemote(int rpc, int cmd, int arg1, int arg2);
 
-struct ChannelInfo {            // 0x14 bytes
-    int pad0;
-    unsigned short flags;       // 0x04: bits 1 and 4 mean the channel is in use
-    char pad06[0x0E];
-};
-
-extern ChannelInfo channelInfo[];
 extern int nextChannel;
 
-struct SndBlk { char b[16]; };
-extern "C" int sceSifCallRpc(void *cd, unsigned fno, unsigned mode, void *send, int ssize, void *recv, int rsize,
-                             void *func, void *arg);
-extern char gCd[];
-extern SndBlk sbuffin;
-extern char sbuff_007DD840[];
+#include "sound.h"
 
 // Asks the IOP sound driver to switch off (0xB0).
 void soundIOPDisable(void)
 {
-    SndBlk s;
+    StreamRequest s;
     sbuffin = s;
     sceSifCallRpc(gCd, 0xB0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
@@ -28,16 +16,13 @@ void soundIOPDisable(void)
 // Asks the IOP sound driver to switch on (0xC0).
 void soundIOPEnable(void)
 {
-    SndBlk s;
+    StreamRequest s;
     sbuffin = s;
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 
 extern int nmSounds;
 
-extern float soundMusicVolume;
-extern float musicDuckAmount;
-void soundSetStreamVolume(int stream, float vol);
 void soundStartDialogStream(int stream, int index, int volume);
 void soundStartDialogStream(int stream, char *name, int volume);
 
@@ -117,7 +102,6 @@ void soundUpdateAdjustments(void);
 
 struct AdjBlk { int a, b, c, d; };
 extern int soundStereoEnable;
-int soundGetStreamPlayStatus(int stream);
 
 // Sends the IOP driver the stereo flag and the three stream volumes (in 1/256ths, the last a full 256 once stream 2 is not playing).
 void soundUpdateAdjustments(void)
@@ -150,10 +134,6 @@ void soundSetStreamVolume(int stream, float vol)
 }
 #endif
 
-struct VoiceInfo {
-    char core, voice;
-};
-extern VoiceInfo channelVoiceInfo[];    // the core and the voice of each channel
 extern int koffs[2];                // the key-off and key-on bits of each core
 extern int kons[2];
 

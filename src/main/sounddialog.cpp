@@ -3,14 +3,9 @@
 #include "resource.h"
 #include "creature.h"
 #include "list.h"
+#include "sound.h"
 
 extern ResourceMap globalDialogDir;
-
-struct DialogDirEntry {         // 0x50 bytes, the table ends with an entry without a name
-    char name[0x4A];
-    short lang;                 // 0x4A: 0 for the default language
-    char pad4C[4];
-};
 
 extern char language;
 DialogDirEntry *soundGetDialogDir();
@@ -76,43 +71,7 @@ DialogDirEntry *soundFindGlobalDialog(char *name)
 char *soundGetDialogFilename();
 void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
 
-struct StreamPart {             // 0x30 bytes
-    char kind;                  // 0x00
-    char pad01[0x0F];
-    int f10, f14, f18, f1C;     // 0x10
-    int mode;                   // 0x20
-    char pad24[8];
-    int flags;                  // 0x2C
-};
-
-struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
-    char used;                  // 0x00
-    char pad01[0x13];
-    int active;                 // 0x14
-    char pad18[4];
-    int f1C;
-    int mask;                   // 0x20
-    int f24;
-    char pad28[0x40 - 0x28];
-    StreamPart part[8];         // 0x40
-    int count;                  // 0x1C0
-};
-
-struct StreamRequest {          // sent to the IOP
-    int stream;
-    int pad[3];
-};
-
-extern StreamSlot stream[];
-struct StreamPlayed {           // the reply of the IOP, 0x10 bytes per stream
-    int a, b, c, played;
-};
-
-extern char gCd[];
-extern StreamPlayed sbuff_007DD840[];
-extern StreamRequest sbuffin;
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" int sceSifCallRpc(void *cd, int fno, int mode, void *send, int ssize, void *receive, int rsize, void *func, void *data);
 
 // Starts the voice of the dialog at an index.
 void soundStartDialogStream(int stream, int index, int volume)
@@ -145,7 +104,7 @@ void soundResetStream(int id)
     stream[id].f1C = 0;
     stream[id].count = 0;
     stream[id].mask = 0;
-    stream[id].f24 = 0;
+    stream[id].pending = 0;
     for (int i = 0; i < 8; i++)
         memset(&stream[id].part[i], 0, 0x30);
     m.stream = id;
@@ -430,7 +389,7 @@ int soundGetStreamPreloadDone(int n)
     }
     if (i == 8)
         return 1;
-    if (s->f24 > 0xC800)
+    if (s->pending > 0xC800)
         return 1;
     return s->part[i].f14 == 0;
 }
@@ -470,7 +429,7 @@ void soundClearStreamQue(int n)
             i++;
         } while (i < s->count);
     }
-    s->f24 = s->count = 0;
+    s->pending = s->count = 0;
 }
 
 // Clears the first flag 8 of the parts of a stream.
