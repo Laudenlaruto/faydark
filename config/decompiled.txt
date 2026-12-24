@@ -2992,7 +2992,6 @@ __static_initialization_and_destruction_0_01357ED8 src/lib/libio-2.95.3/streambu
 _GLOBAL_$I$_un_link__9streambuf               src/lib/libio-2.95.3/streambuf.cc
 _GLOBAL_$D$_un_link__9streambuf               src/lib/libio-2.95.3/streambuf.cc
 __sbprintf_003069A8                           src/lib/newlib-1.8.2/libc/stdio/vfprintf.c
-__sbprintf_003069A8                           src/lib/newlib-1.9.0/libc/stdio/vfprintf.c
 __sccl_00309078                               src/lib/newlib-1.9.0/libc/stdio/vfscanf.c
 __7filebuf                                    src/lib/libio-2.95.3/filebuf.cc
 __7filebufi                                   src/lib/libio-2.95.3/filebuf.cc
@@ -4629,7 +4628,6 @@ soundPan2D__FiP6Point3f                        src/main/sounddialog.cpp
 clearEffectMemory__Fii                         src/main/sounddialog.cpp
 soundGetDialogDir__Fv                          src/main/sounddialog.cpp
 MCA_ClearInfo__Fv                              src/main/mcaprocess.cpp
-MCA_Busy__Fv                                   src/main/mcaprocess.cpp
 playerSelectionSetup__Fv                       src/main/stubs2.cpp
 getSliderWidth__Fv                             src/main/stubs5.cpp
 initPreSelect__Fv                              src/main/stubs2.cpp
@@ -6152,7 +6150,6 @@ __10StaticFireG6Point3sPPc                       src/main/staticfire.cpp
 __16SpellConeOfFrostiP8CreatureP5Skill           src/main/spellconeoffrostctor.cpp
 __11SpellChargeiP8CreatureP5Skill                src/main/spellcharge.cpp
 animLoadIdentityMatricies__FP6Packet             src/main/animationstate.cpp
-__14SkillHarmTouch                               src/main/skillharmtouch.cpp
 createUniqueRandom__4itemPQ24item4listiii        src/main/item.cpp
 __5GnomeG6Point3sPPcPc                           src/main/gnome.cpp
 msg_run__15GlowingCylinder                       src/main/gutchunk.cpp
