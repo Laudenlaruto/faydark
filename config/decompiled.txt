@@ -6377,3 +6377,4 @@ gameInit__Fv  src/main/drawcharactercallback.cpp
 msg_collision__22ExplodeArrowProjectileP10GameObject  src/main/explodearrowcollision.cpp
 msg_collision__19FireArrowProjectileP10GameObject  src/main/firearrowprojectile.cpp
 msg_collision__19ColdArrowProjectileP10GameObject  src/main/coldarrowcollision.cpp
+run__16SpellFireWeaponsG6Point3s  src/main/spellfireweaponsrun.cpp
