@@ -778,3 +778,5 @@ whose only difference is "a likely branch instead of a plain one" often had a **
 - **A header shadowed for an experiment is not used if another header includes the real one** (quote includes search the
   including file's directory first): copy the whole include chain, and check with an `#error`. Parallel match.py runs of one
   file name need separate FAYDARK_MATCH_OUT directories.
+- A clone() that differs only in the order of the last few member loads: try one of the class's `int` members as `bool`
+  (FireBeetle, Gnome, Ant). Before keeping it, check that no code stores anything but 0 or 1 in that member.
