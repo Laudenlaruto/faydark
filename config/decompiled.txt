@@ -6291,3 +6291,4 @@ __10StaticFireG6Point3fif src/main/staticfire.cpp
 msg_run__10WaterSpout                         src/main/waterspoutrun.cpp
 msg_draw__19ColdArrowProjectile src/main/coldarrowdraw.cpp
 msg_run__19ColdArrowProjectile src/main/coldarrowrun.cpp
+msg_run__21PoisonArrowProjectile src/main/poisonarrowrun.cpp
