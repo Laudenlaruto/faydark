@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "list.h"
 #include "vec.h"
+#include "attribute.h"
 
 extern char D_00486170[];       // "fx.lmp"
 extern char D_00477AB8[];       // "skull.vif"
@@ -140,15 +141,7 @@ void DiseaseBolt::msg_collision(GameObject *other)
             return;
         short dmg = f5C->getDamage(0, f60, &f4C);
         item::description d;
-        for (int n = 0; n < 4; n++) {
-            if (d.attributes[n].type == -1 || d.attributes[n].type == 0x26) {
-                d.attributes[n].type = 0x26;
-                d.attributes[n].value = dmg;
-                d.attributes[n].v1 = dmg;
-                d.attributes[n].v2 = 0;
-                break;
-            }
-        }
+        setAttribute(&d, 0x26, dmg, dmg, 0);
         float lo = dmg;
         float hi = lo + lo * ((int)eRand() * 0.0000152587890625f) * 0.2f;
         gameAttackResolver(other, f54.first ? (GameObject *)f54.first->object : 0, lo, hi, 100000, 0, 0, 0, &d, false);

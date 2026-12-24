@@ -1,5 +1,6 @@
 // FireArrowProjectile (main/FireArrowProjectile).
 #include "gameobject.h"
+#include "attribute.h"
 
 extern _texture *haloTexture4;
 extern char D_00486260[];       // "fx.lmp"
@@ -96,15 +97,7 @@ struct FireArrowOwnerVt {
 
 static void addAttr(item::description *d, short type, short v, short v1, short v2)
 {
-    for (int i = 0; i < 4; i++) {
-        if (d->attributes[i].type == -1 || d->attributes[i].type == type) {
-            d->attributes[i].type = type;
-            d->attributes[i].value = v;
-            d->attributes[i].v1 = v1;
-            d->attributes[i].v2 = v2;
-            return;
-        }
-    }
+    setAttribute(d, type, v, v1, v2);
 }
 
 void FireArrowProjectile::msg_collision(GameObject *other)

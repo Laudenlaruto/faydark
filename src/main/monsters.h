@@ -253,11 +253,9 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     _texture *getTexture();
-#ifdef NONMATCHING
+    void setState(int newState);
     LavaMonster(Point3 pos, short heading, char **tags, char *name);
     _modelHeader *getModel();
-    void setState(int newState);
-#endif
 };
 
 class Skeleton : public Creature {
@@ -498,8 +496,8 @@ public:
     void dropItem(int which);
     void leaveCommander();
     static ListHead m_commanderList[20];
-#ifdef NONMATCHING
     void addCommander();
+#ifdef NONMATCHING
     void setState(int newState);
     int commanderValid();
     void msg_run();
@@ -571,6 +569,9 @@ public:
     int weapon;                 // 0x3C4: the weapon set from the type
     char fxState[0x408 - 0x3C8];    // 0x3C8: fxWeaponState of the weapon effect
     item::description attack;   // 0x408: the effects of its attacks
+    int f450;
+    int f454;
+    int f458;
     Mummy(Point3, short, char **, char *);
     void setWeapon();
     void dropWeapon();
@@ -578,6 +579,7 @@ public:
     int msg_save(char *);
     int msg_load(char *);
     void initType(bool);
+    void setState(int);
     void initMiniboss();
     const char *getMinibossName();
     void msg_draw();

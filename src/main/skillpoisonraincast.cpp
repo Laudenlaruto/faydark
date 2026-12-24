@@ -36,24 +36,19 @@ public:
     virtual int getCasterValue(int index, int rank, Creature *c);   // vtable slot 0x68
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 74/81 aligned, same size 0x144: only the saved-register assignment of rank and caster is swapped.
+// *p += *q on the ground plane only.
+inline void add2(Point3 *p, const Point3 *q) { p->x += q->x; p->y += q->y; }
+
 // Drops a poison rain twelve steps ahead of the caster, on the ground there.
 int SkillPoisonRain::cast(int rank, Creature *c, Point3 at, short heading)
 {
-    GameObject *caster = (GameObject *)c;
-    float reach = ((PoisonRainValue *)this)->getCasterValue(1, rank, (Creature *)caster);
+    int reach = ((PoisonRainValue *)this)->getCasterValue(1, rank, c);
     Point3 o;
     o.x = icos(heading) * reach * 12.0f;
-    float y = isin(heading) * reach * 12.0f;
-    Point3 *op = &o;
-    op->y = y;
-    op->x += at.x;
-    op->z = 0.0f;
-    op->y += at.y;
-    op->z += worldFindHeight(world, o, reach);
-    op->z += 12.0f;
-    new (blockAlloc(0x6C)) PoisonRain(rank, caster, o, this, 0);
+    o.y = isin(heading) * reach * 12.0f;
+    add2(&o, &at);
+    o.z = 0.0f;
+    o.z += worldFindHeight(world, o, reach) + 12.0f;
+    new (blockAlloc(0x6C)) PoisonRain(rank, (GameObject *)c, o, this, 0);
     return 0;
 }
-#endif

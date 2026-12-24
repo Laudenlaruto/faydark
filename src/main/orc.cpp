@@ -2,6 +2,8 @@
 #include "monsters.h"
 #include "list.h"
 #include "fx.h"
+#include "attribute.h"
+#include "vec.h"
 
 extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
 extern char bossMeterName[];            // the text key of the boss's name
@@ -510,55 +512,20 @@ void SuperOrc::superorcSlamEffect(Creature *other, int anim)
 }
 #endif
 
-#ifdef NONMATCHING
 // Puts itself in the first free entry of the commander list.
-// Draft (12/20 aligned, size 0x58 vs retail 0x50): retail enters the loop through a `b` to the i < 20 test with the
-// pointer step at the loop head; every for/while/do form gcc rotates into a top-tested loop.
 void Orc::addCommander()
 {
-    ListHead *p = m_commanderList;
-    int i = 0;
-    while (i < 20) {
-        i++;
-        ListHead *q = p;
-        if (!q->first) {
-            listOnewayLink(q, (ListHead *)this, this);
+    for (int i = 0; i < 20; i++) {
+        if (!m_commanderList[i].first) {
+            listOnewayLink(&m_commanderList[i], (ListHead *)this, this);
             break;
         }
-        p = q + 1;
     }
 }
-#endif
 
-#ifdef NONMATCHING
 #include "player.h"
 
-static inline void orcAttack(Orc *o, item::description *d, int skill, int type)
-{
-    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
-    float range = (float)base * 0.2f;
-    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *q = &d->attributes[0].v2;
-    short *t = &d->attributes[0].type;
-    int n = 0;
-    do {
-        short cur = *t;
-        if (cur == -1 || cur == type) {
-            *t = type;
-            *q = 0;
-            q[-2] = base;
-            q[-1] = spread;
-            break;
-        }
-        n++;
-        q += 4;
-        t += 4;
-    } while (n < 4);
-}
-
-// Draft (250/349 aligned, size 0x560 vs retail 0x580): retail keeps `this` in s1 and the power in s0 (ours swap them), holds
-// the zero for v2 in t0, and its attribute walk starts the &v2 pointer before the &type pointer.
-// Draft: the attack list is cleared, then the attack variant in fD0 (1..4) puts one attribute (type 0x18, 0x16, 0x15, 0x17) in
+// Sets the parameters of its type; the attack list is cleared, then the attack variant in fD0 (1..4) puts one attribute (type 0x18, 0x16, 0x15, 0x17) in
 // the first free or matching slot, its power taken from a skill and spread randomly by 20%.
 void Orc::initType(bool flag)
 {
@@ -586,40 +553,48 @@ void Orc::initType(bool flag)
         glowType = 6;
     }
     item::description *d = &attack;
-    for (int i = 3; i >= 0; i--)
-        d->attributes[i].type = -1;
+    clearAttributes(d);
+    int base;
     switch ((int)fD0) {
     case 1:
-        if (f45C != 4) {
-            orcAttack(this, d, 12, 0x18);
+        if (f45C == 4) {
+            glowType = 3;
+        } else {
+            base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 1;
-        } else {
-            glowType = 3;
         }
-        return;
+        break;
     case 2:
-        if (f45C != 4) {
-            orcAttack(this, d, 14, 0x16);
+        if (f45C == 4) {
+            glowType = 2;
+        } else {
+            base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 3;
-        } else {
-            glowType = 2;
         }
-        return;
+        break;
     case 3:
-        if (f45C != 4) {
-            orcAttack(this, d, 13, 0x15);
+        if (f45C == 4) {
             glowType = 2;
         } else {
+            base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 2;
         }
-        return;
-    case 4:
-        orcAttack(this, d, 26, 0x17);
-        glowType = 4;
-        return;
+        break;
+    case 4: {
+            base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x17, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            glowType = 4;
+            break;
+        }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 extern GameObject::resourceMap orc1ResourceMap[], orc2ResourceMap[], orc1WeaponResourceMap[], orc2WeaponResourceMap[];
@@ -998,6 +973,8 @@ void SuperOrc::msg_run()
 }
 #endif
 
+inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
+
 // Draft (NONMATCHING): Orc::setState, hand written from the jump table (0 and 9 idle, 1..4 walk and run, 5 and 13 transitions,
 // 6 attack, 8 hurt, 10 dying, 16 stunned, 17 spawning).
 #ifdef NONMATCHING
@@ -1018,20 +995,15 @@ void Orc::setState(int newState)
         initType(0);
         objectAddToRunList(this);
         flags64 |= 0x100000000LL;
+        glow.r = newState = 0;
         glow.a = 0x32;
-        glow.g2 = 0x80;
-        glow.b2 = 0xFF;
+        glow.g2 = glow.g = 0x80;
+        glow.b2 = glow.b = 0xFF;
         glow.pad = 0x96;
-        newState = 0;
-        glow.r = 0;
-        glow.g = 0x80;
-        glow.b = 0xFF;
         glow.r2 = 0;
         // fall through
     case 0:
         f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
-        // fall through
-    case 9:
         if (f45C == 4)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
         else
@@ -1066,21 +1038,11 @@ void Orc::setState(int newState)
             Orc *c = findCommander();
             if (c) {
                 wanderTarget = c->pos;
-                Point3 *cp = &c->pos;
-                Point3 *ep = &((Creature *)enemies.first->object)->pos;
-                float dx = ep->x - cp->x;
-                float dy = ep->y - cp->y;
-                float dz = ep->z - cp->z;
-                float inv = 1.0f / __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
-                dx *= inv;
-                dy *= inv;
-                dz *= inv;
-                wanderTarget.x -= dx * 150.0f;
-                wanderTarget.y -= dy * 150.0f;
-                wanderTarget.z -= dz * 150.0f;
+                Point3 d = ((Creature *)enemies.first->object)->pos - c->pos;
+                d *= 1.0f / length3(d);
+                wanderTarget -= d * 150.0f;
             } else {
-                wanderTarget.x = 0.0f;
-                wanderTarget.y = 0.0f;
+                wanderTarget.x = wanderTarget.y = 0.0f;
             }
         }
         if (f45C == 5) {
@@ -1119,6 +1081,10 @@ void Orc::setState(int newState)
             f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x28);
         animGlobalSync(&animation);
         break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.1f, 3);
+        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
+        break;
     case 5:
         if (f45C == 4)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.1f, 3);
@@ -1128,10 +1094,6 @@ void Orc::setState(int newState)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
         else
             animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 30].anim, 0.1f, 3);
-        break;
-    case 13:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
         break;
     case 16:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
@@ -1159,6 +1121,12 @@ void Orc::setState(int newState)
         }
         f100 = (GameObject *)(eRand() % 10 + 10);
         break;
+    case 9:
+        if (f45C == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.3f, 3);
+        break;
     case 8:
         if (state == 9 || (state == 6 && (animation.status & 8))) {
             newState = state;
@@ -1171,18 +1139,16 @@ void Orc::setState(int newState)
         else
             leaveCommander();
         c28 = 0x46;
-        dropItem(6);
         int drop = 0;
+        dropItem(6);
         dropItem(7);
         if ((g_BloodLevel >= 2 || netNetworkMode) && hurtFlags == 8 && eRand() % 100 < 25) {
             unsigned short r = eRand() % 5;
             drop = r + 1;
-            if ((chunkSet & 0x400000) && (unsigned short)(r - 3) < 2)
-                drop = 0;
-            else if ((chunkSet & 0x800000) && (unsigned short)(r - 1) < 2)
-                drop = 0;
-            else
+            if (!((chunkSet & 0x400000) && (unsigned)(r - 3) < 2) && (!(chunkSet & 0x800000) || (unsigned)(r - 1) >= 2))
                 dropItem(drop);
+            else
+                drop = 0;
         }
         int a;
         if ((unsigned)(f45C - 2) < 2) a = 3;
@@ -1198,7 +1164,8 @@ void Orc::setState(int newState)
             if (f45C == 4 && eRand() < 0x1F40)
                 item::dropItem(pos, D_00485788);
         }
-        flags &= ~2;
+        if (!(flags & 2))
+            flags &= ~1;
         vfnC0();
         break;
     }

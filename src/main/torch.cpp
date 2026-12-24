@@ -1,6 +1,7 @@
 // Unit main/Torch.
 #include "gameobject.h"
 #include "creature.h"
+#include "attribute.h"
 
 // Reads whether it is lit (f8A) and sets the flag that goes with it: 0x200 when lit, 1 when not.
 int Torch::msg_load(char *buf)
@@ -312,37 +313,17 @@ void Torch::msg_draw()
         P_FaceSprite(p, 25.0f, (float)((v << 6) + 0x36AC), 0xFA, 0x96, 0, 0x28, haloTexture2, 0, 2);
 }
 
-// Sets the attribute of that type (or takes the first free slot) of a description.
-static inline void setAttribute(item::description *d, int type, int v2, int value, int v1)
-{
-    int n = 0;
-    do {
-        item::attribute *a = &d->attributes[n];
-        if (a->type == -1 || (n++, a->type == type)) {
-            a->type = type;
-            a->v2 = v2;
-            a->value = value;
-            a->v1 = v1;
-            break;
-        }
-    } while (n < 4);
-}
-
-#ifdef NONMATCHING
-// Draft (55/79 aligned, 52 identical, size equal): retail walks two pointers (&type and &v2, 8 apart) and the call-site
-// constants take a3/a2/t0-t3 in a different order; rasolve finds no exact allocation (best 63/79), so the loop shape differs.
 // A creature touching the burning torch (f8A not 2 or 3) is burned every 12th frame.
 void Torch::msg_collision(GameObject *other)
 {
     if ((other->flags & 0x40) && (signed char)f8A != 2 && (signed char)f8A != 3) {
         if (frameNm % 12 == 0) {
             item::description d;
-            setAttribute(&d, 0x15, 0, 1, 1);
+            setAttribute(&d, 0x15, 1, 1, 0);
             gameAttackResolver(other, this, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &d, false);
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 extern ParticleDef torchParticle asm("torchParticle_007D7BA0");

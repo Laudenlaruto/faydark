@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "monsters.h"
 #include "lightset.h"
+#include "attribute.h"
 
 void beetleProjectile::msg_collision(GameObject *other)
 {
@@ -313,15 +314,11 @@ void beetleProjectile::msg_run()
 }
 #endif
 
-#ifdef NONMATCHING
 extern char D_00470510[];
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
 void animSetToEnd(AnimationState *a);
 
-// 325/354 aligned (float literals converted), 0x570 vs 0x588: retail shares one tail between the state-13 and other paths of case 1 and keeps the
-// animation address in a callee-saved register per case; the order of some operand loads differs. The switch emits its own .rodata jump table, so it would stay out of the build even if identical
-// (retail's is jtbl_00470520). The resource index is (offset - 4) / 8 of the loads from the resource table at 0x24.
 // The beetle's states: 0 idle, 1 wander, 3 walk, 5 and 9 transitions, 6 and 14 pauses, 8 hurt, 10 dying (may lose a body
 // part and drops treasure), 13 charge.
 void FireBeetle::setState(int newState)
@@ -340,8 +337,9 @@ void FireBeetle::setState(int newState)
             flags64 &= ~0x100000LL;
             animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 1.0f, 3);
             animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, 0.01f, 0.1f, 8);
+        } else {
+            animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 0.1f, 3);
         }
-        animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 0.1f, 3);
         moveSpeed = 160.0f;
         break;
     case 3:
@@ -349,7 +347,7 @@ void FireBeetle::setState(int newState)
         if (state == 13) {
             flags64 &= ~0x100000LL;
             animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 1.0f, 3);
-            animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, 0.01f, 0.01f, 8);
+            animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, 0.01f, 0.1f, 8);
         } else if (state != 3) {
             animAddTransitionTo(&animation,(AnimationHeader *)resources[15].anim, 0.1f, 3);
         }
@@ -358,11 +356,11 @@ void FireBeetle::setState(int newState)
         animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, 0.1f, 3);
         break;
     case 13:
+        moveSpeed = 180.0f;
         flags64 |= 0x100000LL;
         *(int *)((char *)this + 0x3C0) = stunStart + 0x78;
-        moveSpeed = 180.0f;
         animAddTransitionTo(&animation,(AnimationHeader *)resources[8].anim, 2.0f, 3);
-        animAddOneShot(&animation,(AnimationHeader *)resources[14].anim, 0.01f, 0.01f, 8);
+        animAddOneShot(&animation,(AnimationHeader *)resources[14].anim, 0.01f, 0.1f, 8);
         break;
     case 6:
         animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, 0.1f, 3);
@@ -372,15 +370,15 @@ void FireBeetle::setState(int newState)
     case 14:
         animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, 0.1f, 3);
         animAddOneShot(&animation,(AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
-        *(int *)((char *)this + 0x3C4) = stunStart + 0x12C;
         f100 = (GameObject *)(eRand() % 20 + 20);
+        *(int *)((char *)this + 0x3C4) = stunStart + 0x12C;
         break;
     case 9:
         animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 0.5f, 3);
         break;
     case 8:
-        if (state == 6 && (animation.status & 8)) {
-            newState = 6;
+        if (state == 9 || (state == 6 && (animation.status & 8))) {
+            newState = state;
         } else if (state == 13) {
             f100 = (GameObject *)(stunStart + eRand() % 60 + 0x78);
             animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 2.0f, 3);
@@ -408,7 +406,6 @@ void FireBeetle::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 #ifdef NONMATCHING
 extern GameObject::resourceMap fireBeetleResourceMap[];
@@ -458,15 +455,7 @@ FireBeetle::FireBeetle(Point3 at, short h, char **tags, int a)
         int base = skills[13]->getPower(0, (int)worldDifficulty);
         float range = (float)base * 0.2f;
         int spread = base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f));
-        for (int i = 0; i < 4; i++) {
-            if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x15) {
-                attack.attributes[i].type = 0x15;
-                attack.attributes[i].v2 = 0;
-                attack.attributes[i].value = base;
-                attack.attributes[i].v1 = spread;
-                break;
-            }
-        }
+        setAttribute(&attack, 0x15, base, spread, 0);
     }
     objectAddToSlowRunList(this);
     setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);

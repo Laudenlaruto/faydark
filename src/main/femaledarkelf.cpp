@@ -1,6 +1,7 @@
 // main/FemaleDarkElf
 #include "monsters.h"
 #include "fx.h"
+#include "attribute.h"
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -75,36 +76,9 @@ void FemaleDarkElf::msg_alert(int kind, float radius, Point3 where, GameObject *
     }
 }
 
-#ifdef NONMATCHING
 #include "player.h"
 
-static inline void elfAttack(FemaleDarkElf *o, item::description *d, int skill, int type, float scale)
-{
-    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
-    float range = (float)base * scale;
-    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *q = &d->attributes[0].v2;
-    short *t = &d->attributes[0].type;
-    int n = 0;
-    do {
-        short cur = *t;
-        if (cur == -1 || cur == type) {
-            *t = type;
-            *q = 0;
-            q[-2] = base;
-            q[-1] = spread;
-            break;
-        }
-        n++;
-        q += 4;
-        t += 4;
-    } while (n < 4);
-}
-
-// NONMATCHING: draft of the type setup (155/214 aligned, size 0x364 vs 0x360: gcc hoists the shared 0.2 into $f21 and grows
-// the frame to 0x40, retail loads one literal per case after the skill call): its parameters by f3C0 (1 is the archer), the attack list
-// cleared, then the variant in fD0 (1..3) puts one attribute in the first free or matching slot, its power taken from a skill
-// and spread randomly by 20%.
+// Sets the parameters of its type, then the attribute its variant gives to its attacks.
 void FemaleDarkElf::initType(bool flag)
 {
     glowType = 0;
@@ -115,24 +89,34 @@ void FemaleDarkElf::initType(bool flag)
         setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
     }
     item::description *d = &attack;
-    for (int i = 3; i >= 0; i--)
-        d->attributes[i].type = -1;
+    clearAttributes(d);
     switch (*(int *)&fD0) {
     case 1:
-        elfAttack(this, d, 26, 0x17, 0.2f);
+        {
+            int base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x17, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 4;
         break;
     case 2:
-        elfAttack(this, d, 14, 0x16, 0.2f);
+        {
+            int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 3;
         break;
     case 3:
-        elfAttack(this, d, 25, 0x26, 0.2f);
+        {
+            int base = ((SkillHead *)skills[25])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x26, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 7;
         break;
     }
 }
-#endif
 
 extern GameObject::resourceMap femDarkElfResourceMap[];
 extern const char D_004770D0[]; // "femaledarkelfsoldier"
@@ -199,9 +183,6 @@ void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, Animat
                                float scale);
 void *blockAlloc(int size);
 
-#ifdef NONMATCHING
-// NONMATCHING: 455/458 aligned, same size 0x728: in state 15 the scheduler stores the glow shorts in another order than
-// retail (retail: r, a, g2, b2, pad, newState, g, b, r2; the source order does not change ours).
 // The elf's states: 0 idle, 1 wander, 3 walk (the necromancer, f3C0 1, has its own), 5, 9, 7 and 14 transitions, 6 and 13
 // attacks (a random one of 4 or 2), 8 hurt (an animation chosen by the kind of damage, waiting for the current move), 10
 // dying (drops treasure and the weapons it holds), 15 the soul it becomes (its weapons chosen again). Other states are taken
@@ -221,14 +202,11 @@ void FemaleDarkElf::setState(int newState)
         flags64 |= 0x100000000LL;
         initType(0);
         objectAddToRunList(this);
-        glow.r = 0;
+        newState = glow.r = 0;
         glow.a = 0x32;
-        glow.g2 = 0x80;
-        glow.b2 = 0xFF;
+        glow.g2 = glow.g = 0x80;
+        glow.b2 = glow.b = 0xFF;
         glow.pad = 0x96;
-        newState = 0;
-        glow.g = 0x80;
-        glow.b = 0xFF;
         glow.r2 = 0;
         break;
     case 0:
@@ -325,4 +303,3 @@ void FemaleDarkElf::setState(int newState)
     }
     state = newState;
 }
-#endif

@@ -467,10 +467,14 @@ public:
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_trigger(int id);
     void setState(int newState);
-    char pad3C0[0x454 - 0x3C0];
+    int weapon;                 // 0x3C0: the resource of its attachment, 0 when it has none
+    char pad3C4[0x408 - 0x3C4];
+    item::description attack;   // 0x408
+    int f450;                   // 0x450
     ListHead f454[4];           // 0x454
     ListHead f464;              // 0x464
-    char pad468[0x470 - 0x468];
+    int f468;                   // 0x468
+    int f46C;                   // 0x46C
     ListHead f470[4];           // 0x470
 };
 class SpiderQueen : public Creature {
@@ -503,9 +507,7 @@ public:
     char pad45C[0x460 - 0x45C];
     void setHorse(Nightmare *horse);
     UndeadKnight(Point3, short, char **);
-#ifdef NONMATCHING
     void setState(int newState);
-#endif
     GameObject *clone();
     void msg_draw();
     void msg_hurt(float damage, GameObject *from, int kind);
@@ -513,19 +515,32 @@ public:
 };
 class VampireLord : public Creature {
 public:
-    char pad3C0[0x3C4 - 0x3C0];
+    int f3C0;                   // 0x3C0
     int hasCustomModel;         // 0x3C4
-    char pad3C8[0x3F0 - 0x3C8];
+    int f3C8;                   // 0x3C8
+    int f3CC;                   // 0x3CC
+    int f3D0;                   // 0x3D0
+    int f3D4;                   // 0x3D4
+    int f3D8;                   // 0x3D8
+    int f3DC;                   // 0x3DC
+    int f3E0;                   // 0x3E0
+    int f3E4;                   // 0x3E4
+    int f3E8;                   // 0x3E8
+    int f3EC;                   // 0x3EC
     int enraged;                // 0x3F0: set once it went into state 0x15
-    char pad3F4[0x404 - 0x3F4];
+    int f3F4;                   // 0x3F4
+    int f3F8;                   // 0x3F8
+    int f3FC;                   // 0x3FC
+    int f400;                   // 0x400
     ListHead f404;              // 0x404
-    char pad408[0x490 - 0x408];
+    char pad408[0x448 - 0x408];
+    item::description attack;   // 0x448
     _modelHeader *getModel();
     void msg_draw();
+    VampireLord(Point3 at, short h, char **tags);
 #ifdef NONMATCHING
     void msg_trigger(int id);
     void setState(int newState);
-    VampireLord(Point3 at, short h, char **tags);
 #endif
     void msg_hurt(float damage, GameObject *from, int kind);
     void convertToBat();

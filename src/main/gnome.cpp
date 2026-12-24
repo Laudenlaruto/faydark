@@ -252,10 +252,6 @@ void GnomeNavigator::msg_run()
     }
 }
 
-#ifdef NONMATCHING
-// Same size class but not aligned: retail keeps each `setState(n)` as its own `lw vptr; b tail; li a1,n` and shares only
-// the final virtual call, while ours cross-jumps the identical setState(3) tails whole. Source order/forms tried: else-if
-// chain, `||`, early break.
 // Each frame: type 0 gnomes in state 0 and 1 go hunting (3) when an enemy is in the zone, 3 closes in and attacks (6), 6
 // swings and counts down, 13 (linked to another gnome) faces it until its stun is over.
 void Gnome::msg_run()
@@ -270,19 +266,17 @@ void Gnome::msg_run()
     vfn19b();
     switch (state) {
     case 0:
-        if (f3C4 == 0 && enemyInZone(300.0f, 0x7FFF)) {
+        if (!f3C4 && enemyInZone(300.0f, 0x7FFF))
             setState(3);
-            break;
-        }
-        if (f3C4 == 0 && enemyInZone(400.0f, 0x3E80)) {
+        else if (!f3C4 && enemyInZone(400.0f, 0x3E80))
             setState(3);
-            break;
-        }
-        if ((int)f100 < stunStart)
+        else if ((int)f100 < stunStart)
             setState(1);
         break;
     case 1:
-        if (f3C4 == 0 && (enemyInZone(300.0f, 0x7FFF) || enemyInZone(400.0f, 0x3E80)))
+        if (!f3C4 && enemyInZone(300.0f, 0x7FFF))
+            setState(0);
+        else if (!f3C4 && enemyInZone(400.0f, 0x3E80))
             setState(0);
         else
             smartWander();
@@ -324,10 +318,13 @@ void Gnome::msg_run()
             setState(3);
         break;
     case 13:
-        if (list3C8.first)
+        if (list3C8.first) {
             turnToFace(0, ((GameObject *)list3C8.first->object)->pos);
-        if (f3CC < stunStart) {
-            f3CC = stunStart + 0x2D0;
+            if (f3CC < stunStart) {
+                f3CC = stunStart + 0x2D0;
+                setState(0);
+            }
+        } else {
             setState(0);
         }
         break;
@@ -337,7 +334,6 @@ void Gnome::msg_run()
         break;
     }
 }
-#endif
 
 // Whether the game camera is following the players.
 static inline bool cameraFollows() { return gameCam->f34 == 1; }

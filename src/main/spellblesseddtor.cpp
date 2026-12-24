@@ -21,7 +21,8 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    Point3 pos;                 // 0x30
+    float x, y, z;              // 0x30
+    int frame;
     ~Light();
     Light() { mode = 0; castsFloorLight = 0; }
     Light(Point3, short, short, short, short, float, float);    // lightset.h
@@ -95,56 +96,37 @@ public:
     Light light;                // 0xC0
     SpellBlessed(int rank, Creature *caster, Skill *skill);
     virtual ~SpellBlessed();
+    float randFloat() { return (float)(int)eRand() * 0.0000152587890625f; }
+    void inSphere(Point3 *v)
+    {
+        do {
+            v->x = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            v->y = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+            v->z = 2.0f * ((float)(int)eRand() * 0.0000152587890625f) - 1.0f;
+        } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
+    }
     void operator delete(void *p) { blockFree(p); }
 };
 
+#include "lightset.h"
+
 #ifdef NONMATCHING
 // NONMATCHING: 93/221 aligned, size 0x37c vs 0x358 (retail keeps this+8 and this+0x10 in stack slots across the loop)
-SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s)
+SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s), light(c->pos, 75, 75, 200, 255, 0.0f, 0.65f)
 {
-    Light *l = &light;
-    float one = 1.0f;
-    float zero = 0.0f;
-    Point3 pt = c->pos;
-    casterPos = pt;
-    l->castsFloorLight = 0;
-    float inf = one / zero;
-    l->worldDirZ = inf;
-    l->worldDirW = 0.65f;
-    l->worldCol[1] = 75;
-    l->worldCol[2] = 200;
-    l->worldCol[3] = 255;
-    l->radius = zero;
-    l->worldRadius = zero;
-    l->intensity = inf;
-    l->colR = 75;
-    l->colG = 75;
-    l->colB = 200;
-    l->f10 = 255;
-    l->worldCol[0] = 75;
-    l->mode = 0;
-    lightAdd(l);
     rank = r;
     caster = c;
     skill = s;
     expires = frameNm + skill->getRankValue(1, rank) * 60;
-    int ang = 0;
-    for (int i = 0; i < 6; i++) {
-        orbs[i].angle = (float)ang;
-        orbs[i].dist = 2.0f * ((float)eRand() * 0.0000152587890625f * caster->radius);
-        float h = caster->height * 0.5f;
-        orbs[i].height = h + (float)eRand() * 0.0000152587890625f * (caster->height * 0.5f);
-        Point3 *v = &dirs[i];
-        do {
-            v->x = 2.0f * ((float)eRand() * 0.0000152587890625f) - 1.0f;
-            v->y = 2.0f * ((float)eRand() * 0.0000152587890625f) - 1.0f;
-            v->z = 2.0f * ((float)eRand() * 0.0000152587890625f) - 1.0f;
-        } while (v->x * v->x + v->y * v->y + v->z * v->z > 1.0f);
-        if (!(i & 1))
-            v->x -= 160.0f;
+    for (int i = 0, ang = 0; i < 6; i++, ang += 0x2AAA) {
+        orbs[i].angle = ang;
+        orbs[i].dist = randFloat() * caster->radius * 2.0f;
+        orbs[i].height = caster->height * 0.5f + randFloat() * (caster->height * 0.5f);
+        inSphere(&dirs[i]);
+        if (i & 1)
+            dirs[i].x += 160.0f;
         else
-            v->x += 160.0f;
-        ang += 0x2AAA;
+            dirs[i].x -= 160.0f;
     }
     casterPos = caster->pos;
 }

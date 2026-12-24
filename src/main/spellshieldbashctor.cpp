@@ -72,29 +72,22 @@ void objectGetSortedCreatureList(Point3 at, short heading, float range, float co
 // flagged 0x01000000 as the target.
 SpellShieldBash::SpellShieldBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    ListHead found;
     c->f578 = 6;
     AnimationHeader *h = (AnimationHeader *)lumpFindResource(*c->lumps,D_00479C40);
-    animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.09999999404f, 0.09999999404f, 0x812);
+    animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.1f, 0.1f, 0x812);
     h->f20 = 2;
     h->f1C = 0.5920009613f;
     f18 = 0;
     f1C = 0;
+    f18 = 0;
     f20 = 0;
     target = 0;
+    ListHead found;
     objectGetSortedCreatureList(c->pos, c->heading, 100.0f, 90.0f, &found, 0);
-    ListNode *n = found.first;
-    if (n) {
-        Creature *o = (Creature *)n->object;
-        if (!(o->flags & 0x01000000)) {
-            target = o;
-        } else {
-            for (n = n->next; n; n = n->next) {
-                if (!(((Creature *)n->object)->flags & 0x01000000)) {
-                    target = (Creature *)found.first->object;
-                    break;
-                }
-            }
+    for (ListNode *n = found.first; n; n = n->next) {
+        if (!(((Creature *)n->object)->flags & 0x01000000)) {
+            target = (Creature *)found.first->object;
+            break;
         }
     }
 }

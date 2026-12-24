@@ -3,6 +3,7 @@
 #include "gameobject.h"    // Container
 #include "animationstate.h"
 #include "fx.h"
+#include "attribute.h"
 
 extern GameObject::resourceMap goblinWeaponResourceMap[];    // the weapon and shield models of the goblins
 
@@ -213,34 +214,9 @@ SnowballSpell::SnowballSpell(Point3 at, Point3 d, int l, GameObject *owner)
     objectAddToRunList(this);
 }
 
-#ifdef NONMATCHING
 #include "player.h"
 
-static inline void goblinAttack(Goblin *o, item::description *d, int skill, int type)
-{
-    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
-    float range = (float)base * 0.2f;
-    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *q = &d->attributes[0].v2;
-    short *t = &d->attributes[0].type;
-    int n = 0;
-    do {
-        short cur = *t;
-        if (cur == -1 || cur == type) {
-            *t = type;
-            *q = 0;
-            q[-2] = base;
-            q[-1] = spread;
-            break;
-        }
-        n++;
-        q += 4;
-        t += 4;
-    } while (n < 4);
-}
-
-// Draft (306/363 aligned, size 0x5a0 vs 0x5b8): the same shape as Orc::initType (parameters by type in f3CC, then one
-// attribute by the variant in fD0). Left: branch layout of the state tests and the s0/s1 order differ from retail.
+// Sets the parameters of its type (f3CC), then the attribute its variant (fD0) gives to its attacks.
 void Goblin::initType(bool flag)
 {
     glowType = 0;
@@ -281,30 +257,44 @@ void Goblin::initType(bool flag)
         flags64 |= 0x8000LL << 19;
     }
     item::description *d = &attack;
-    for (int i = 3; i >= 0; i--)
-        d->attributes[i].type = -1;
+    clearAttributes(d);
     if (f3CC != 4) {
         switch ((int)fD0) {
-        case 3:
-            goblinAttack(this, d, 13, 0x15);
-            glowType = 2;
-            break;
         case 1:
-            goblinAttack(this, d, 12, 0x18);
+            {
+                int base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 1;
             break;
         case 2:
-            goblinAttack(this, d, 14, 0x16);
+            {
+                int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 3;
             break;
+        case 3:
+            {
+                int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
+            glowType = 2;
+            break;
         case 4:
-            goblinAttack(this, d, 26, 0x17);
+            {
+                int base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x17, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 4;
             break;
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 extern ParticleDef iceballParticle1;
@@ -476,9 +466,6 @@ Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
 #endif
 
 #ifdef NONMATCHING
-extern const float D_00481900, D_00481904, D_00481908, D_0048190C, D_00481910, D_00481914, D_00481918, D_0048191C;
-extern const float D_00481920, D_00481924, D_00481928, D_0048192C, D_00481930, D_00481934, D_00481938, D_0048193C;
-extern const float D_00481940, D_00481944, D_00481948, D_0048194C, D_00481950, D_00481954, D_00481958, D_0048195C;
 void objectAddToRunList(GameObject *o);
 extern char D_004857C8[], D_004857D0[];
 
@@ -487,6 +474,8 @@ extern char D_004857C8[], D_004857D0[];
 // Draft (NONMATCHING): hand written from the jump table; the shared tails and the delay slot loads are not reproduced.
 void Goblin::setState(int newState)
 {
+    int ra;
+    asm volatile("move %0, $31" : "=r"(ra));
     if (setStateProcessing(&newState))
         return;
     flags64 &= ~0x200LL;
@@ -497,101 +486,92 @@ void Goblin::setState(int newState)
         initType(0);
         objectAddToRunList(this);
         flags64 |= 0x100000000LL;
+        glow.r = newState = 0;
         glow.a = 0x32;
-        glow.g2 = 0x80;
-        glow.b2 = 0xFF;
+        glow.g2 = glow.g = 0x80;
+        glow.b2 = glow.b = 0xFF;
         glow.pad = 0x96;
-        newState = 0;
-        glow.r = 0;
-        glow.g = 0x80;
-        glow.b = 0xFF;
         glow.r2 = 0;
         // fall through
     case 0:
         f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
-        // fall through
-    case 9:
         if (f3CC == 4)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, D_0048193C, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, D_00481940, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
         break;
     case 1: {
         resetRouting();
         wanderTarget = getSmartRandomDestination(300);
         moveSpeed = 60.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, D_00481900, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
         animGlobalSync(&animation);
         break;
     }
     case 2:
         resetRouting();
         moveSpeed = 150.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, D_00481904, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 14:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        moveSpeed = 150.0f;
+        f100 = (GameObject *)(stunStart + 0x3C);
         animGlobalSync(&animation);
         break;
     case 3:
         resetRouting();
         moveSpeed = 60.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, D_00481904, 3);
-        animGlobalSync(&animation);
-        break;
-    case 14:
-        resetRouting();
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, D_00481908, 3);
-        moveSpeed = 150.0f;
-        f100 = (GameObject *)(stunStart + 0x3C);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
         animGlobalSync(&animation);
         break;
     case 4:
         moveSpeed = 150.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, D_0048190C, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
         if (state == 3)
             f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x28);
         animGlobalSync(&animation);
         break;
     case 13:
         if (f3CC == 5)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, D_00481910, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
         else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, D_00481914, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
         f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
         break;
     case 5:
         if (f3CC == 5)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, D_00481918, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
         else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, D_0048191C, 3);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
         break;
     case 15:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, D_00481920, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
         f100 = (GameObject *)(stunStart + 0x78);
         flags64 |= 0x200LL;
         break;
     case 6:
         if (f3CC == 4) {
-            float t = D_00481924;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, t, 3);
-            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, t, t, 8);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 8);
         } else if (f3CC == 5) {
-            float t = D_00481928;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, t, 3);
-            animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, t, t, 8);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0.1f, 8);
         } else {
             if (f3E0)
                 *((char *)this + 0x3D4) = 1;
             if ((eRand() & 3) == 0)
                 *((char *)this + 0x3D4) = 0;
             if (*((char *)this + 0x3D4))
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, D_0048192C, 3);
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
             else
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, D_00481930, 3);
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
             if (f3CC == 0) {
-                float t = D_00481934;
-                animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, t, t, 8);
+                animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
             } else if ((unsigned)(f3CC - 1) < 3) {
-                float t = D_00481938;
-                animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, t, t, 8);
+                animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 8);
             }
         }
         if (f3E0)
@@ -599,29 +579,32 @@ void Goblin::setState(int newState)
         else
             f100 = (GameObject *)(eRand() % 0x14);
         break;
+    case 9:
+        if (f3CC == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        break;
     case 8:
         if (state == 9 || (state == 6 && (*(unsigned short *)((char *)this + 0x126) & 8))) {
             newState = state;
         } else if (hurtFlags & 0x3C0000) {
             short d = hurtDir - heading;
             if (d < -0x688F || d >= 0x6890) {
-                float t = D_00481944;
-                animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, t, t, 0x810);
+                animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 0x810);
             }
         } else if (flags64 & 0x200) {
-            float t = D_00481948;
-            animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, t, t, 0x10);
+            animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0.1f, 0x10);
         } else {
-            float t = D_0048194C;
-            animAddOneShot(&animation, (AnimationHeader *)resources[9 + eRand() % 3].anim, t, t, 0x10);
+            animAddOneShot(&animation, (AnimationHeader *)resources[9 + eRand() % 3].anim, 0.1f, 0.1f, 0x10);
         }
         break;
     case 10: {
         if (!findTagInt(D_004857C8, 0)) {
+            GameObject *found[0x80];
             Point3 p = pos;
             Point3 lo(p.x - 96.0f, p.y - 96.0f, p.z - 96.0f);
             Point3 hi(p.x + 96.0f, p.y + 96.0f, p.z + 96.0f);
-            GameObject *found[0x80];
             int n = 0;
             objectFindInBox(lo, hi, found, 0x80);
             for (int i = 0; found[i]; i++)
@@ -631,18 +614,18 @@ void Goblin::setState(int newState)
                 *(int *)((char *)this + 0x470) = 1;
         }
         if (!(flags & 2)) {
-            flags &= ~2;
+            flags &= ~1;
             dropItem(1);
             dropItem(2);
         }
         if (findTagInt(D_004857C8, 0))
             flags |= 1;
         if (hurtFlags & 0x3C0000)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, D_00481950, 6);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
         else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, D_00481954, 6);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
         if (!(flags64 & 0x100000000LL)) {
-            dropTreasure(pos, heading, 36.0f, 2.0f, D_00481958, D_0048195C, 2.0f, 0.25f, 0);
+            dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
             if (f3CC == 4 && eRand() < 0x1770)
                 item::dropItem(pos, D_004857D0);
         }

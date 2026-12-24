@@ -2,6 +2,7 @@
 #include "monsters.h"
 #include "gameobject.h"
 #include "fx.h"
+#include "attribute.h"
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -104,35 +105,8 @@ void Mummy::setWeapon()
     }
 }
 
-#ifdef NONMATCHING
 #include "player.h"
 
-static inline void mummyAttack(Mummy *o, item::description *d, int skill, int type)
-{
-    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
-    float range = (float)base * 0.2f;
-    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *q = &d->attributes[0].v2;
-    short *t = &d->attributes[0].type;
-    int n = 0;
-    do {
-        short cur = *t;
-        if (cur == -1 || cur == type) {
-            *t = type;
-            *q = 0;
-            q[-2] = base;
-            q[-1] = spread;
-            break;
-        }
-        n++;
-        q += 4;
-        t += 4;
-    } while (n < 4);
-}
-
-// Draft, 259/296 aligned (0x494 vs 0x4ac): the parameters per type, the attribute reset and the variant switch agree. Left: the
-// attribute walk (same shape as Orc::initType's) keeps &type in v1 and &v2 in a0 where retail has them the other way round, and
-// retail's two `li` before the reset loop are swapped.
 // Sets the parameters of its type (0-5), then the attack its variant (fD0) gives it.
 void Mummy::initType(bool flag)
 {
@@ -182,19 +156,30 @@ void Mummy::initType(bool flag)
         break;
     }
     item::description *d = &attack;
-    for (int i = 3; i >= 0; i--)
-        d->attributes[i].type = -1;
+    clearAttributes(d);
     switch ((int)fD0) {
     case 1:
-        mummyAttack(this, d, 25, 0x26);
+        {
+            int base = ((SkillHead *)skills[25])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(d, 0x26, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 7;
         break;
     case 2:
         if (type == 2) {
-            mummyAttack(this, d, 14, 0x16);
+            {
+                int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 3;
         } else {
-            mummyAttack(this, d, 13, 0x15);
+            {
+                int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 2;
         }
         break;
@@ -207,9 +192,7 @@ void Mummy::initType(bool flag)
         break;
     }
 }
-#endif
 
-#ifdef NONMATCHING
 extern GameObject::resourceMap mummyResourceMap[];
 extern const char D_00472C10[]; // "mummytemplesoldier"
 extern const char D_00472C28[]; // "mummytso"
@@ -224,8 +207,6 @@ extern const char D_00472CC8[]; // "mummyesh"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-// Draft, 376/397 aligned (0x638 vs 0x640): left are the li order of the attribute reset loop (item::description ctor), the
-// 1.2f turnSpeed literal that retail has as its own pool entry (D_00481AFC) while ours shares one, and the order of the stores.
 // The type is picked from the kind name (soldier 2, desert shaman 1, temple shaman 3, elite soldier 4, elite shaman 5,
 // else 0), then the armour flags (fF4) and the variant (fD0) per type; then the weapon, the type, the animation and its events.
 Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mummyResourceMap, 10.0f, tags)
@@ -234,15 +215,15 @@ Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mumm
     turnSpeed = 1.2f;
     radius = 15.0f;
     createdFrame = frameNm;
-    active = 0x10;
+    fAC = 0x10;
     flags64 |= 0x400010000LL;
-    *(int *)((char *)this + 0xB0) = 0;
-    *(int *)((char *)this + 0xC0) = 0;
-    *(int *)((char *)this + 0xEC) = 0;
-    *(short *)((char *)this + 0x23C) = 0;
-    *(int *)((char *)this + 0x450) = 0;
-    *(int *)((char *)this + 0x454) = 0;
-    *(int *)((char *)this + 0x458) = 0;
+    moveSpeed = 0;
+    damageTaken = 0;
+    active = 0;
+    state = 0;
+    f450 = 0;
+    f454 = 0;
+    f458 = 0;
     if (!strticmp(kind, D_00472C10) || !strticmp(kind, D_00472C28))
         type = 2;
     else if (!strticmp(kind, D_00472C38) || !strticmp(kind, D_00472C50))
@@ -259,15 +240,15 @@ Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mumm
     switch (type) {
     case 0:
         chunkSet = 1 << (eRand() % 3);
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = (eRand() & 1) + 1;
-        break;
-    case 1:
-        chunkSet = 1 << ((eRand() & 3) + 4);
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
             *(int *)&fD0 = (eRand() & 1) + 1;
         break;
     case 2:
+        chunkSet = 1 << ((eRand() & 3) + 4);
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
+            *(int *)&fD0 = (eRand() & 1) + 1;
+        break;
+    case 1:
         chunkSet = 8;
         break;
     case 3:
@@ -275,7 +256,7 @@ Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mumm
         break;
     case 4:
         chunkSet = 1 << ((eRand() & 1) + 9);
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+        if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
             *(int *)&fD0 = (eRand() & 3) + 1;
         break;
     case 5:
@@ -302,4 +283,3 @@ Mummy::Mummy(Point3 at, short h, char **tags, char *kind) : Creature(at, h, mumm
     setAnimEventFlags(0x2B, 0.2f, 1, 0.8f, 2, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif

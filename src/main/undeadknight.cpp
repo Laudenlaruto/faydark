@@ -180,12 +180,10 @@ void UndeadKnightClone::setState(int newState)
     state = newState;
 }
 
-#ifdef NONMATCHING
 void *blockAlloc(int n);
 
-// Draft: like the clone's, with the extra states: 19 summons a clone in front of its target (or of itself), 10 drops treasure
+// Like the clone's, with the extra states: 19 summons a clone in front of its target (or of itself), 10 drops treasure
 // and has the clone attack it, 8 and 9 keep their state while it rides or fights.
-// NONMATCHING: 351/412 aligned, size 0x64c vs 0x670; case 19 Point3 temporaries and frame size still differ.
 void UndeadKnight::setState(int newState)
 {
     if (setStateProcessing(&newState))
@@ -239,18 +237,20 @@ void UndeadKnight::setState(int newState)
         break;
     case 19: {
         Point3 at;
+        short h;
         if (enemies.first) {
             GameObject *t = (GameObject *)enemies.first->object;
             Point3 base = t->pos;
             at = base;
             at += Point3(icos(heading - 0x7FFF) * 36.0f, isin(heading - 0x7FFF) * 36.0f, 0.0f);
+            h = heading;
         } else {
-            at = pos;
-            at += Point3(icos(heading) * 120.0f, isin(heading) * 120.0f, 0.0f);
+            at = Point3(icos(heading) * 120.0f, isin(heading) * 120.0f, 0.0f);
+            at += pos;
+            h = heading;
         }
-        UndeadKnightClone *c = (UndeadKnightClone *)blockAlloc(0xA90);
+        UndeadKnightClone *c = new (blockAlloc(0xA90)) UndeadKnightClone(at, h, 0);
         if (c) {
-            new (c) UndeadKnightClone(at, heading, 0);
             c->flags |= 2;
             listOnewayLink((ListHead *)((char *)this + 0x3C4), (ListHead *)c, c);
         }
@@ -278,7 +278,7 @@ void UndeadKnight::setState(int newState)
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
         if (f3C4.first)
-            gameAttackResolver((GameObject *)f3C4.first->object, this, 5000.0f, 5000.0f, 0x2710, 0, 0x40, 0, 0, false);
+            gameAttackResolver((GameObject *)f3C4.first->object, this, 5000.0f, 5000.0f, 0x2710, 0, 0, 0x40, 0, false);
         vfnC0();
         break;
     default:
@@ -288,6 +288,7 @@ void UndeadKnight::setState(int newState)
     state = newState;
 }
 
+#ifdef NONMATCHING
 extern "C" int strcmp(const char *a, const char *b);
 #endif
 

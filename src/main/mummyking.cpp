@@ -169,52 +169,29 @@ struct MummyKingData {
     int cB[4];                  // 0x470
 };
 
-#ifdef NONMATCHING
-// 136/174 aligned. Retail indexes the two short stores by a byte offset register (a2+a0, a3+a0) instead of a stepping pointer.
 // Placed from the level; the per-player counters and the slots after 0x408 start cleared.
 MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, heading, mummykingResourceMap, 10.0f, tags)
 {
-    char *p = (char *)this;
-    MummyKingData *d = (MummyKingData *)this;
-    MummyKingData::Small *sm = &d->small;
-    MummyKingData::Slot *sl = &d->slots[3];
-    for (int n = 3; n >= 0; n--, sl--)
-        sl->v = -1;
-    sm->b0 = -1;
-    sm->b1 = -1;
-    char *b0 = (char *)sm;
-    char *b1 = b0 + 8;
-    for (int off = 0x10, n = 3; n >= 0; n--, off += 2) {
-        *(short *)(b0 + off) = 0;
-        *(short *)(b1 + off) = 0;
-    }
-    int *w = d->cA;
-    for (int n = 4; n--;)
-        *w++ = 0;
-    d->f464 = 0;
-    w = d->cB;
-    for (int n = 4; n--;)
-        *w++ = 0;
-    c29 = 0x32;
     c28 = 0x32;
-    flags64 |= 0x820010000LL;
     turnSpeed = 1.2f;
+    c29 = 0x32;
     radius = 25.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x820010000LL;
     f58[0] = (-0.2f);
     f58[3] = 0.7f;
     f58[2] = 0.6f;
     speedScale = 1.0f;
-    d->weapon = 0xE;
-    createdFrame = frameNm;
+    weapon = 0xE;
     f58[4] = 0.3f;
     moveSpeed = 0;
     damageTaken = 0;
     active = 0;
     state = 0;
     f100 = 0;
-    *(int *)(p + 0x46C) = 0;
+    f46C = 0;
+    f450 = 0;
     setParameters(34.0f, 1.4f, 2.5f, 4.2f, 10.5f, 1);
-    *(int *)(p + 0x450) = 0;
     setAnimEventFlags(3, 0.3f, 1, 0.9f, 1, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(4, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     setAnimEventFlags(0xA, 0.8f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
@@ -223,7 +200,6 @@ MummyKing::MummyKing(Point3 pos, short heading, char **tags) : Creature(pos, hea
     animAdd(&animation, (AnimationHeader *)resources[8].anim, 1);
     objectAddToSlowRunList(this);
 }
-#endif
 
 void matMakeTrans(Matrix34 *m, Point3 at);
 void matRot(Matrix34 *m, int axis, short ang);

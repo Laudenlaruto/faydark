@@ -312,22 +312,16 @@ WoodElfSoldier::WoodElfSoldier(Point3 pos, short h, char **tags, char *name)
     setAnimEventFlags(0x26, 0.5f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
+#endif
+
 
 // Puts itself in the first free entry of the commander list.
-// Draft: same rotated-loop problem as Orc::addCommander (see orc.cpp): retail enters the loop through a `b` to the i < 10
-// test with the pointer step at the loop head; gcc rotates every for/while/do form into a top-tested loop.
 void WoodElfSoldier::addCommander()
 {
-    ListHead *p = m_commanderList;
-    int i = 0;
-    while (i < 10) {
-        i++;
-        ListHead *q = p;
-        if (!q->first) {
-            listOnewayLink(q, (ListHead *)this, this);
+    for (int i = 0; i < 10; i++) {
+        if (!m_commanderList[i].first) {
+            listOnewayLink(&m_commanderList[i], (ListHead *)this, this);
             break;
         }
-        p = q + 1;
     }
 }
-#endif

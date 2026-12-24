@@ -1,6 +1,7 @@
 // main/MaleDarkElf
 #include "monsters.h"
 #include "fx.h"
+#include "attribute.h"
 
 void MaleDarkElf::initMiniboss() { miniboss = (eRand() & 0xF) + 1; }
 
@@ -83,55 +84,44 @@ void MaleDarkElf::msg_alert(int kind, float radius, Point3 where, GameObject *wh
     }
 }
 
-#ifdef NONMATCHING
 #include "player.h"
 
-static inline void elfAttack(MaleDarkElf *o, item::description *d, int skill, int type)
-{
-    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
-    float range = (float)base * 0.2f;
-    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *q = &d->attributes[0].v2;
-    short *t = &d->attributes[0].type;
-    int n = 0;
-    do {
-        short cur = *t;
-        if (cur == -1 || cur == type) {
-            *t = type;
-            *q = 0;
-            q[-2] = base;
-            q[-1] = spread;
-            break;
-        }
-        n++;
-        q += 4;
-        t += 4;
-    } while (n < 4);
-}
-
-// NONMATCHING: draft of the type setup (273/331 aligned, size 0x518 vs 0x538; the shared 0.2 is hoisted, retail has one
-// literal per case): the kind in f3C0 and the variant in fD0 (1..5) pick one
-// attack attribute (power from a skill, spread randomly by 20%) and a glow; chunkSet picks the armour flag in flags64.
+// Sets the parameters of its type, then the attribute its variant gives to its attacks.
 void MaleDarkElf::initType(bool flag)
 {
     setParameters(1.4f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
     glowType = 0;
-    if (f3C0 == 5)
-        *(float *)((char *)this + 0x60) = 0.2f;
+    switch (f3C0) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        break;
+    case 5:
+        f58[2] = 0.2f;
+        break;
+    }
     item::description *d = &attack;
-    for (int i = 3; i >= 0; i--)
-        d->attributes[i].type = -1;
+    clearAttributes(d);
     switch ((int)fD0) {
     case 1:
         if (f3C0 == 0) {
             glowType = 3;
         } else {
-            elfAttack(this, d, 26, 0x17);
+            {
+                int base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x17, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 4;
         }
         break;
     case 2:
-        glowType = f3C0 ? 8 : 2;
+        if (f3C0 == 0)
+            glowType = 2;
+        else
+            glowType = 8;
         break;
     case 3:
         if (f3C0 == 0) {
@@ -145,13 +135,25 @@ void MaleDarkElf::initType(bool flag)
         if (f3C0 == 0) {
             glowType = 4;
         } else if (f3C0 == 1) {
-            elfAttack(this, d, 14, 0x16);
+            {
+                int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 3;
         } else if (f3C0 == 2) {
-            elfAttack(this, d, 12, 0x18);
+            {
+                int base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 1;
         } else if (f3C0 == 3) {
-            elfAttack(this, d, 13, 0x15);
+            {
+                int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 2;
         }
         break;
@@ -170,7 +172,6 @@ void MaleDarkElf::initType(bool flag)
     else
         flags64 |= 0x8000LL << 18;
 }
-#endif
 
 extern GameObject::resourceMap mDarkElfResourceMap[];
 extern const char D_00477568[]; // "maledarkelfarcher"
@@ -182,10 +183,7 @@ extern const char D_004775D8[]; // "maledarkelfassassin"
 int strticmp(const char *a, const char *b);
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// NONMATCHING: 461/491 aligned, size 0x7a8 vs 0x7b8: the item::description loop order (see FemaleDarkElf::FemaleDarkElf) and
-// the layout of the jump table cases (retail shares more of the tail). The six kinds (f3C0 0..5: archer, spear, soldier, knight, star, assassin) are named
-// or random; each picks its chunk set, f3C4/f3C8/f458 and sometimes a variant in fD0.
+// Placed from the level: picks its type from the kind name, then its look, weapon, parameters and animation.
 MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     : Creature(pos, heading, mDarkElfResourceMap, 10.0f, tags)
 {
@@ -227,7 +225,7 @@ MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
         chunkSet = 1 << (eRand() % 6 + 4);
         f3C4 = 0x34;
         if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
-            *(int *)&fD0 = eRand() % 3 + 1;
+            *(int *)&fD0 = (eRand() & 3) + 1;
         break;
     case 2:
         chunkSet = 1 << (eRand() % 5 + 0x10);
@@ -240,17 +238,17 @@ MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
         chunkSet = 1 << (eRand() % 6 + 0xA);
         f3C4 = 0x3A;
         if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
-            *(int *)&fD0 = eRand() % 3 + 1;
+            *(int *)&fD0 = (eRand() & 3) + 1;
         break;
     case 4:
+        chunkSet = 1 << (eRand() % 6 + 0x15);
         f3C4 = 0x36;
         f3C8 = 0x38;
-        chunkSet = 1 << (eRand() % 6 + 0x15);
         break;
     case 5:
+        chunkSet = 1 << (eRand() % 6 + 0x15);
         f3C4 = 0x3E;
         f3C8 = 0x3C;
-        chunkSet = 1 << (eRand() % 6 + 0x15);
         if ((float)(int)eRand() * 0.0000152587890625f < 0.1f)
             *(int *)&fD0 = eRand() % 3 + 1;
         break;
@@ -279,4 +277,3 @@ MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     setAnimEventFlags(0x2C, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
-#endif

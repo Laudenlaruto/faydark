@@ -1,6 +1,6 @@
 // SpellDiseaseShield's constructor (unit main/SkillDiseaseShield), on its own for the same reasons as spellholyshieldctor.cpp.
 #include "list.h"
-#include "item.h"
+#include "vec.h"
 
 void *lumpFindResource(char *lump, char *name);
 struct AnimationHeader;
@@ -81,27 +81,22 @@ public:
     }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING (164/191 aligned, size 0x2ec vs 0x2fc: only register numbering and the scheduling of the Spell base stores
-// differ; retail walks both sphere arrays from one pointer into `dirs`). Sixteen spark directions inside the caster's
-// radius, each with a velocity, the cast position, and the expiry frame.
+// Starts the shield: how long it lasts, and where its particles begin around the caster.
 SpellDiseaseShield::SpellDiseaseShield(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
+    rank = r;
+    caster = c;
+    skill = s;
     frames = frameNm + s->getValue(2, r, c) * 0x3C;
     f1A8 = skill->getValue(1, rank, caster) * 0xC;
     for (int i = 0; i < 16; i++) {
-        Point3 *d = &dirs[i];
-        inSphere(d);
-        float scale = caster->radius;
-        d->z *= scale;
-        d->x *= scale;
-        d->y *= scale;
+        inSphere(&dirs[i]);
+        dirs[i] *= caster->radius;
         inSphere(&vels[i]);
     }
     at = caster->pos;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486198, D_00477C60), caster->pos, 1.0f);
 }
-#endif
 
 #ifdef NONMATCHING
 // NONMATCHING draft of SpellDiseaseShield::run (98/748 aligned, size 0x810 vs 0xbbc: the every-30th-frame damage tick is

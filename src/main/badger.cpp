@@ -14,10 +14,6 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 // Each frame: states 0 and 1 watch for enemies (0 goes on the hunt, 1 goes back to idle), 3 closes in on an enemy and
 // picks one of the attacks (6, 14, 15, 16) by where it stands, 5 waits to bite, 6 and 13..16 are the attacks (the damage
 // is produced once, when the animation says so), 8 and 9 wait for their animation or timer, 10 (dying) leaves a splash.
-// NONMATCHING: 456/497 aligned, 0x7b4 vs 0x7c4. Retail's frame is 16 bytes larger: its Point3 locals sit at 0x10 and 0x20
-// (the one passed to move2 and the copy of pos for floorAdd) where ours are at 0 and 0x10; it is not known what
-// occupies retail's lowest 16 bytes. The rest of the diff follows from that.
-#ifdef NONMATCHING
 void Badger::msg_run()
 {
     newDamageHandler((_modelHeader *)resources[1].anim);
@@ -25,7 +21,6 @@ void Badger::msg_run()
         return;
     if (!objectActivationCheck(600))
         return;
-    Point3 none;
     int adv = creatureAdvanceAnimation(1.0f);
     slideBack(0.2f);
     vfn19b();
@@ -98,16 +93,11 @@ void Badger::msg_run()
     case 14:
     case 15:
     case 16: {
-        none.x = 0.0f;
-        none.z = 0.0f;
-        none.y = 0.0f;
-        move2(none);
+        move2(Point3(0.0f, 0.0f, 0.0f));
         if (adv & 1) {
             int kind = 8;
-            if (variant != 1) {
-                if (state == 6 || state == 16 || state == 13)
-                    kind = eRand() % 3 ? 0x40008 : 0x80008;
-            }
+            if (variant != 1 && (state == 6 || state == 16 || state == 13))
+                kind |= eRand() % 3 == 0 ? 0x80000 : 0x40000;
             produceGeneralDamage(0.0f, radius + 25.0f, heading, 3000, statA, statB, statC, kind, 0);
             f3C0 = 1;
         }
@@ -146,7 +136,6 @@ void Badger::msg_run()
         break;
     }
 }
-#endif
 
 // A badger of the given variant (1: the small kind, which is faster and turns quicker; the other is bigger, and its speed
 // depends on the level "faydark1"). It starts in state 0 with the animation 16 and has the animation event flags of its steps.

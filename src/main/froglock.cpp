@@ -3,6 +3,7 @@
 #include "fx.h"
 #include "player.h"
 #include "gameobject.h"
+#include "attribute.h"
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -103,53 +104,26 @@ Froglock::Froglock(Point3 pos, short heading, char **tags, char *name) : Creatur
     finishConstruction();
 }
 
-#ifdef NONMATCHING
-extern float D_004810B4;    // 0.2
-extern float D_004810B8;    // 0.2
-// Draft, same size (0x27c), 91/156 aligned. Retail keeps the attribute type (0x17/0x16) in s3 and walks the list with two
-// pointers (a0 = &type, v1 = &v2); ours indexes and keeps the type in a3, so the registers and the frame (0x30 vs 0x40) differ.
 // Sets the glow type of its attack variant in fD0 (1..4); the trident (f3C0 0x11) variants 1 and 2 also get an attribute
 // (0x17 / 0x16) scaled by the difficulty with some random spread.
 void Froglock::initAttackVariant()
 {
-    for (int i = 3; i >= 0; i--)
-        attack.attributes[i].type = -1;
+    clearAttributes(&attack);
     glowType = 0;
     if (f3C0 == 0x11) {
+    int base;
         switch ((int)fD0) {
         case 1: {
-            float k = D_004810B4;
-            int base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
-            float fb = (float)base;
-            float range = fb * k;
-            int spread = (int)(fb + range * ((float)(int)eRand() * 0.0000152587890625f));
-            for (int i = 0; i < 4; i++) {
-                if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x17) {
-                    attack.attributes[i].type = 0x17;
-                    attack.attributes[i].v2 = 0;
-                    attack.attributes[i].value = base;
-                    attack.attributes[i].v1 = spread;
-                    break;
-                }
-            }
+            base = ((SkillHead *)skills[26])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(&attack, 0x17, base, (int)((float)base + range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 4;
             break;
         }
         case 2: {
-            float k = D_004810B8;
-            int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
-            float fb = (float)base;
-            float range = fb * k;
-            int spread = (int)(fb + range * ((float)(int)eRand() * 0.0000152587890625f));
-            for (int i = 0; i < 4; i++) {
-                if (attack.attributes[i].type == -1 || attack.attributes[i].type == 0x16) {
-                    attack.attributes[i].type = 0x16;
-                    attack.attributes[i].v2 = 0;
-                    attack.attributes[i].value = base;
-                    attack.attributes[i].v1 = spread;
-                    break;
-                }
-            }
+            base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(&attack, 0x16, base, (int)((float)base + range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
             glowType = 3;
             break;
         }
@@ -169,7 +143,6 @@ void Froglock::initAttackVariant()
         }
     }
 }
-#endif
 
 void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
 void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);

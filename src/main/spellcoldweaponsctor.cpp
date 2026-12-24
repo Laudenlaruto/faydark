@@ -22,6 +22,7 @@ struct PlayerGold {
 };
 extern PlayerGold player[];
 
+inline void *operator new(unsigned int size, void *place) throw() { return place; }
 class LightEffect {
 public:
     LightEffect(Point3 pos, float a, float b, float c, float d, float e, float f, float g, float h, float i,
@@ -80,11 +81,30 @@ public:
 };
 inline Spell::~Spell() {}
 
+inline void setAttribute(item::description *d, int type, int value, int v1, int v2)
+{
+    for (int i = 0; i < 4; i++) {
+        if (d->attributes[i].type == -1 || d->attributes[i].type == type) {
+            item::attribute *e = &d->attributes[i];
+            d->attributes[i].type = type;
+            e->value = value;
+            d->attributes[i].v1 = v1;
+            d->attributes[i].v2 = v2;
+            break;
+        }
+    }
+}
+inline int roundInt(float f)
+{
+    if (f >= 0.0f)
+        return (int)(f + 0.5f);
+    return (int)(f - 0.5f);
+}
 class SpellColdWeapons : public Spell {
 public:
     int f18;                    // 0x18: the frame the spell ends on
     int f1C;                    // 0x1C: radius the players are affected in
-    float f20;                  // 0x20
+    int f20;                    // 0x20
     SpellColdWeapons(int rank, Creature *caster, Skill *skill);
     virtual ~SpellColdWeapons();
     virtual void run(Point3 p, short heading);
@@ -115,22 +135,25 @@ public:
     }
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft. The spell lasts a number of seconds; its rank's cold bonus goes onto the weapons the caster
-// holds, and the caster glows blue.
+// Puts cold damage on both weapon sets in use for as long as the spell lasts, with a blue flash and glow.
 SpellColdWeapons::SpellColdWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    f18 = frameNm + skill->getRankValue(1, rank) * 0x3C;
+    rank = r;
+    caster = c;
+    skill = s;
+    f18 = frameNm + skill->getRankValue(1, rank) * 60;
     f1C = skill->getRankValue(2, rank) * 12;
-    f20 = 22.49968338f;
+    f20 = (int)((float)frameNm + 22.499685f);
     PlayerGold *pg = &player[caster->slot];
     item::description *second = pg->weaponSets[2];
     item::description *first = pg->weaponSets[pg->weaponSet];
     int power = skill->getRankValue(0, rank);
-    int length = skill->getRankValue(1, rank) * 0x3C;
-    addBonus(first, power, length);
-    addBonus(second, power, length);
-    new LightEffect(caster->pos, 45.0f, 50.0f, 255.0f, 200.0f, 108.0f, 125.0f, 244.0f, 200.0f, 100.0f, 0.0f, 0.6209999919f,
+    int length = skill->getRankValue(1, rank) * 60;
+    if (first && !getAttribute(first, 0x16))
+        setAttribute(first, 0x16, power, roundInt((float)power + (float)power * 0.2f), length);
+    if (second && !getAttribute(second, 0x16))
+        setAttribute(second, 0x16, power, roundInt((float)power + (float)power * 0.2f), length);
+    ::new (blockAlloc(0xBC)) LightEffect(caster->pos, 45.0f, 50.0f, 255.0f, 200.0f, 108.0f, 125.0f, 244.0f, 200.0f, 100.0f, 0.0f, 0.6209999919f,
                     0.4999929965f, 0, 0);
     caster->glowR2 = 0x2D;
     caster->glowG2 = 0x32;
@@ -138,4 +161,3 @@ SpellColdWeapons::SpellColdWeapons(int r, Creature *c, Skill *s) : Spell(r, c, s
     caster->glowPad = 0;
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863A0, D_00478C70), caster->pos, 1.0f);
 }
-#endif

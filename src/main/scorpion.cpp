@@ -1,6 +1,7 @@
 // Unit main/Scorpion.
 #include "monsters.h"
 #include "gameobject.h"
+#include "attribute.h"
 
 // The chunk of the model that the lost parts (mask) leave behind.
 static inline GutChunk *makeChunk(Scorpion *s, long long mask)
@@ -135,9 +136,7 @@ extern int gameDifficulty;
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void objectRemoveFromRunList(GameObject *o);
 
-// NONMATCHING: 97/361 identical, size 0x5cc vs 0x5b0. Retail's stack frame is 16 bytes larger and the branch shapes in
-// the state cases (inverted beqzl/bnezl) differ from ours; not tuned further.
-#ifdef NONMATCHING
+// Each frame: looks for an enemy, closes in and picks an attack, by its state.
 void Scorpion::msg_run()
 {
     newDamageHandler((_modelHeader *)resources[1].anim);
@@ -192,15 +191,7 @@ void Scorpion::msg_run()
                         statA /= 8;
                         statB /= 8;
                     }
-                    for (int i = 0; i < 4; i++) {
-                        if (d.attributes[i].type == -1 || d.attributes[i].type == 0x17) {
-                            d.attributes[i].type = 0x17;
-                            d.attributes[i].v2 = 0;
-                            d.attributes[i].value = statA;
-                            d.attributes[i].v1 = statB;
-                            break;
-                        }
-                    }
+                    setAttribute(&d, 0x17, statA, statB, 0);
                     produceMeleeDamage(36.0f, statA, statB, statC, 0x10004, &d);
                 } else {
                     produceMeleeDamage(36.0f, statA, statB, statC, 8, 0);
@@ -221,13 +212,19 @@ void Scorpion::msg_run()
                 setState(3);
         }
         break;
-    case 8:
-        if (!(animation.status & 0x10))
+    case 14:
+    case 15:
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (!(animation.status & 8))
             setState(3);
         break;
     case 9:
         if (stunEnd < stunStart)
             setState(0);
+        break;
+    case 8:
+        if (!(animation.status & 0x10))
+            setState(3);
         break;
     case 10:
         if (animation.status & 0x80)
@@ -243,17 +240,5 @@ void Scorpion::msg_run()
             floorAdd(p, ang, (float)(int)(eRand() % 10 + 25), 6, 1);
         }
         break;
-    case 14:
-    case 15: {
-        Point3 none;
-        none.x = 0.0f;
-        none.z = 0.0f;
-        none.y = 0.0f;
-        move2(none);
-        if (!(animation.status & 8))
-            setState(3);
-        break;
-    }
     }
 }
-#endif

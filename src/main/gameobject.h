@@ -396,8 +396,8 @@ public:
     ListHead f60;
     FireTrail(Point3 pos, Point3 dir, int f5C, GameObject *owner, float seconds);
     GameObject *clone();
-#ifdef NONMATCHING
     void msg_collision(GameObject *other);
+#ifdef NONMATCHING
     void msg_run();
 #endif
 };
@@ -987,8 +987,8 @@ public:
     int msg_load(char *buf);
     void msg_draw();
     Torch(Point3 pos, char **tags, int lit);
-#ifdef NONMATCHING
     void msg_collision(GameObject *other);
+#ifdef NONMATCHING
     void msg_run();
 #endif
 };

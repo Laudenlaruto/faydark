@@ -1,6 +1,7 @@
 // Unit main/Skeleton.
 #include "monsters.h"
 #include "fx.h"
+#include "attribute.h"
 
 extern GameObject::resourceMap skeletonResMap[];    // the weapon, shield and helmet models of the skeletons
 
@@ -151,33 +152,7 @@ void animGlobalSync(AnimationState *a);
 
 extern GameObject::resourceMap skelightResourceMap[];
 void objectAddToRunList(GameObject *o);
-#ifdef NONMATCHING
 #include "player.h"
-
-static inline void skelightAttack(Creature *o, item::description *d, int skill, int type)
-{
-    int base = ((SkillHead *)skills[skill])->getPower(0, (int)worldDifficulty);
-    float range = (float)base * 0.2f;
-    int spread = base + (int)(range * ((float)(int)o->eRand() * 0.0000152587890625f));
-    short *t = &d->attributes[0].type;
-    short *q = &d->attributes[0].v2;
-    int n = 0;
-    do {
-        short cur = *t;
-        if (cur == -1 || cur == type) {
-            *t = type;
-            *q = 0;
-            q[-2] = base;
-            q[-1] = spread;
-            break;
-        }
-        n++;
-        q += 4;
-        t += 4;
-    } while (n < 4);
-}
-
-#endif
 
 Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
     Creature(at, h, skelightResourceMap, 10.0f, tags)
@@ -215,28 +190,40 @@ Skelight::Skelight(Point3 at, short h, char **tags, char flag, int difficulty) :
     active = 1;
 }
 
-#ifdef NONMATCHING
+// Gives its attacks the glow and the attribute of its variant (fD0), scaled by the difficulty with some random spread.
 void Skelight::initWeapon()
 {
     glowType = 0;
-    for (int i = 3; i >= 0; i--)
-        attack.attributes[i].type = -1;
+    clearAttributes(&attack);
     switch ((int)fD0) {
     case 1:
-        skelightAttack(this, &attack, 13, 0x15);
+        {
+            int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(&attack, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 2;
         break;
     case 2:
-        skelightAttack(this, &attack, 14, 0x16);
+        {
+            int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(&attack, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 3;
         break;
     case 3:
-        skelightAttack(this, &attack, 12, 0x18);
+        {
+            int base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+            float range = (float)base * 0.2f;
+            setAttribute(&attack, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+        }
         glowType = 1;
         break;
     }
 }
 
+#ifdef NONMATCHING
 void Skeleton::initType(bool flag)
 {
     setParameters(1.3f, 1.2f, 1.0f, 1.0f, 1.0f, !flag);
@@ -253,17 +240,24 @@ void Skeleton::initType(bool flag)
     else
         homeRadius = 1000.0f;
     item::description *d = &attack;
-    for (int i = 3; i >= 0; i--)
-        d->attributes[i].type = -1;
+    clearAttributes(d);
     switch ((int)fD0) {
     case 1:
         if (f3C8 == 4) {
             glowType = 3;
         } else if (f3C8 == 2 || f3C8 == 3) {
-            skelightAttack(this, d, 13, 0x15);
+            {
+                int base = ((SkillHead *)skills[13])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x15, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 2;
         } else {
-            skelightAttack(this, d, 12, 0x18);
+            {
+                int base = ((SkillHead *)skills[12])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x18, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 1;
         }
         break;
@@ -271,7 +265,11 @@ void Skeleton::initType(bool flag)
         if (f3C8 == 4) {
             glowType = 2;
         } else {
-            skelightAttack(this, d, 14, 0x16);
+            {
+                int base = ((SkillHead *)skills[14])->getPower(0, (int)worldDifficulty);
+                float range = (float)base * 0.2f;
+                setAttribute(d, 0x16, base, base + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
+            }
             glowType = 3;
         }
         break;
@@ -299,8 +297,9 @@ static inline void dropWeaponProp(Skeleton *s, int slot)
         new (prop) PhProp(at, (char *)skeletonResMap[0].id, (char *)skeletonResMap[slot].id, (char *)skeletonResMap[slot + 1].id, 1,
                           0x4103, 0, 1.0f);
 }
+#endif
 
-// Draft, 146/246 aligned (0x3c8 vs 0x3d8): the list initialisation and the chunk loop have a different layout than retail's.
+
 // Item 1-5 and 8 break chunks of the model off (the masks per item in a static list, each chunk still
 // in activeChunks becomes a physical prop); 6 and 7 drop its weapon (f3D0) and shield (f460).
 void Skeleton::dropItem(int which)
@@ -360,27 +359,29 @@ void Skeleton::dropItem(int which)
         break;
     }
     long long active = activeChunks;
-    for (long long *p = partlist; *p; p++) {
-        long long m = *p;
-        if (active & m) {
-            PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
-            if (prop)
-                new (prop) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
-                                  (char *)resources[1].id, (char *)resources[2].id, m, 0x107, 0, 1.0f);
+    for (int i = 0; partlist[i]; i++) {
+        long long m = partlist[i];
+        long long part = active & m;
+        if (part) {
+            new (blockAlloc(sizeof(PhProp))) PhProp(pos, heading, (_modelHeader *)resources[1].anim, &animation, (char *)resources[0].id,
+                                  (char *)resources[1].id, (char *)resources[2].id, part, 0x107, 0, 1.0f);
             active &= ~m;
         }
     }
     activeChunks = active;
-    if (f3D0 && (which == 6 || !(active & 0x40000) || ((unsigned)(f3D0 - 0x53) < 0xF && !(active & 0x200000)))) {
-        dropWeaponProp(this, f3D0);
+    if ((f3D0 && (which == 6 || !(active & 0x40000))) || (f3D0 >= 0x53 && f3D0 < 0x62 && !(active & 0x200000))) {
+        Point3 at(pos.x, pos.y, pos.z + 36.0f);
+        new (blockAlloc(sizeof(PhProp))) PhProp(at, (char *)skeletonResMap[0].id, (char *)skeletonResMap[f3D0].id, (char *)skeletonResMap[f3D0 + 1].id, 1,
+                                               0x4103, 0, 1.0f);
         f3D0 = 0;
     }
     if (f460 && (which == 7 || !(activeChunks & 0x200000))) {
-        dropWeaponProp(this, f460);
+        Point3 at(pos.x, pos.y, pos.z + 36.0f);
+        new (blockAlloc(sizeof(PhProp))) PhProp(at, (char *)skeletonResMap[0].id, (char *)skeletonResMap[f460].id, (char *)skeletonResMap[f460 + 1].id, 1,
+                                               0x4103, 0, 1.0f);
         f460 = 0;
     }
 }
-#endif
 
 void Skelight::msg_run()
 {

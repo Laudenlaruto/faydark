@@ -153,9 +153,6 @@ void animGlobalSync(AnimationState *a);
 
 // States: 0/14 idle, 1 wander, 8 toggles 0xE/0xF, 17 lets go of its carrier, 23 bursts into particles and is deleted.
 // In the "airhub" level it always goes to state 0x18; a carried soul only accepts 0x10-0x16, and 0x11 is final.
-// NONMATCHING: 288/418 identical (size 0x684 vs 0x688). The particle burst of state 23 differs: retail keeps the zero
-// of the origin point in $f23 ($f22 holds 15.0), ours stores zeros directly and swaps the two registers.
-#ifdef NONMATCHING
 void Soul::setState(int newState)
 {
     if (strcasecmp(levelName + 0x51, D_00485240) == 0)
@@ -249,11 +246,7 @@ void Soul::setState(int newState)
         for (int i = 0; i < count; i++) {
             Point3 p;
             float f;
-            Point3 origin;
-            origin.x = 0.0f;
-            origin.y = 0.0f;
-            origin.z = 0.0f;
-            modelGetShadowPos(getModel(), &animation, origin, -0x4000, i, &p, &f, 0, speedScale);
+            modelGetShadowPos(getModel(), &animation, Point3(0.0f, 0.0f, 0.0f), -0x4000, i, &p, &f, 0, speedScale);
             if (owner) {
                 Matrix34 m1, m2;
                 owner->minion->getSoulAttachMatrix(&m1);
@@ -272,9 +265,7 @@ void Soul::setState(int newState)
                 } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
                 vel = r;
                 vel.z = 0.0f;
-                vel.x *= 15.0f;
-                vel.y *= 15.0f;
-                vel.z *= 15.0f;
+                vel *= 15.0f;
                 P_AddParticle(&soulParticle, &p, &vel, 0.0f);
             }
         }
@@ -285,7 +276,6 @@ void Soul::setState(int newState)
     }
     state = newState;
 }
-#endif
 
 // On trigger 0 it goes to state 10 with its processing flag cleared for the change.
 void Soul::msg_trigger(int id)

@@ -36,18 +36,16 @@ public:
     Spell *cast(int rank, Creature *c, Point3 at, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 103/116 aligned, size 0x1d0 vs 0x1cc: retail keeps &found in s8 across the loop and the two list cleanups. Roots up to the rank's number of enemies in front of the caster, skipping bosses and
-// creatures already flagged 0x01000000.
+// Roots the enemies in front of the caster.
 Spell *SkillClericRoot::cast(int rank, Creature *c, Point3 at, short heading)
 {
     int count = 0;
     int r = getRankStat(rank, 0x14);
     int most = getRankValue(0, r);
-    ListHead found;
-    found.first = 0;
     ListHead unused;
     unused.first = 0;
+    ListHead found;
+    found.first = 0;
     objectGetSortedCreatureList(at, heading, 248.0f, 120.0f, &found, 0);
     for (ListNode *n = found.first; n && count < most; n = n->next) {
         Creature *o = (Creature *)n->object;
@@ -58,4 +56,3 @@ Spell *SkillClericRoot::cast(int rank, Creature *c, Point3 at, short heading)
     }
     return 0;
 }
-#endif

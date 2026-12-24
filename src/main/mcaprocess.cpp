@@ -139,66 +139,63 @@ extern "C" int scePadGetSlotMax(int port);
 void serviceResult(queueCmd *cmd, int *result)
 {
     MCA_ErrorMsg = D_00485BF8;
-    int r;
     switch (cmd->cmd) {
     case 0:
-        r = MCA_Result;
-        if (r == 0)
+        if (MCA_Result == 0)
             return;
         MCA_FileOpen = 0;
-        if ((unsigned)(r + 7) < 6) {
-            if (r == -5 || r == -4)
-                return;
-            *result = r;
-            queueStart = queueEnd;
+        switch (MCA_Result) {
+        case -5:
+        case -4:
             return;
+        case -7:
+        case -6:
+        case -3:
+        case -2:
+        default:
+            goto error;
         }
-        break;
     case 1:
-        r = MCA_Result;
-        if (r == 0)
+        if (MCA_Result == 0)
             return;
-        break;
+        if (MCA_Result < -9 || MCA_Result == -3)
+            goto error;
+        return;
     case 5:
-        r = MCA_Result;
-        if (r == cmd->b)
+        if (MCA_Result == cmd->b)
             return;
         MCA_FileOpen = 0;
         MCA_ErrorMsg = D_00475648;
-        *result = r;
-        queueStart = queueEnd;
-        return;
+        goto error;
     case 3:
     case 4:
-        r = MCA_Result;
-        if (cmd->cmd == 3 && r != cmd->b) {
+        if (cmd->cmd == 3 && MCA_Result != cmd->b) {
             MCA_FileOpen = 0;
             MCA_ErrorMsg = D_00475648;
-            *result = r;
-            queueStart = queueEnd;
-            return;
+            goto error;
         }
-    case 2:
-    case 7:
-        r = MCA_Result;
-        if (r >= 0)
+        if (MCA_Result >= 0)
             return;
-        break;
-    case 6:
-        r = MCA_Result;
-        if (r >= 0) {
-            MCA_LastDirCount = r;
-            return;
-        }
         break;
     case 9:
         if (MCA_Result == 0)
             MCA_Formatted[cmd->a][cmd->b] = 1;
         return;
+    case 6:
+        if (MCA_Result >= 0) {
+            MCA_LastDirCount = MCA_Result;
+            return;
+        }
+        break;
+    case 2:
+    case 7:
+        if (MCA_Result >= 0)
+            return;
+        break;
     case 8:
         MCA_Present[cmd->a][cmd->b] = 0;
         if (cardType == 2) {
-            if (cmd->b > scePadGetSlotMax(cmd->a)) {
+            if (cmd->b >= scePadGetSlotMax(cmd->a)) {
                 MCA_Result = -10;
             } else if (MCA_Result == -1) {
                 MCA_Formatted[cmd->a][cmd->b] = 1;
@@ -220,16 +217,15 @@ void serviceResult(queueCmd *cmd, int *result)
             sceMcClose(file);
         }
         MCA_Result = cmd->a;
-        *result = cmd->a;
+    error:
+        *result = MCA_Result;
         queueStart = queueEnd;
         return;
     default:
         return;
     }
-    if (r < -9 || r == -3) {
-        *result = r;
-        queueStart = queueEnd;
-    }
+    if (MCA_Result < -9 || MCA_Result == -3)
+        goto error;
 }
 #endif
 

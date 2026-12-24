@@ -144,21 +144,13 @@ public:
 
 // Skills whose only decompiled members so far are the constant level requirement / energy cost.
 class SkillShockOfFire : public Skill { public: SkillShockOfFire();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
-class SkillFrostStorm : public Skill { public: SkillFrostStorm(); void initRamps();
-#ifdef NONMATCHING
-    int cast(int rank, Creature *c, Point3 at, short heading);
-#endif
-    void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
+class SkillFrostStorm : public Skill { public: SkillFrostStorm(); void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); };
 class SkillBlessed : public Skill { public: SkillBlessed();void initRamps(); void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillLightningWeapons : public Skill { public: SkillLightningWeapons();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading);float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
 class SkillBlunt : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
 class SkillSlashing : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
 class SkillResistPoison : public Skill { public: int getLevelRequirement(int level); int getSkillPointCost(int level); void getRankDescription(unsigned short *buf, int level); };
-class SkillPoisonRain : public Skill { public: SkillPoisonRain();void initRamps();
-#ifdef NONMATCHING
-int cast(int rank, Creature *c, Point3 at, short heading);
-#endif
-void getRankDescription(unsigned short *buf, int level); int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
+class SkillPoisonRain : public Skill { public: SkillPoisonRain();void initRamps(); int cast(int rank, Creature *c, Point3 at, short heading); void getRankDescription(unsigned short *buf, int level); int canCast(Creature *c); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillSummonSkeleton : public Skill { public: SkillSummonSkeleton();void initRamps();void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };
 class SkillBash : public Skill { public: SkillBash();void initRamps();int cast(int rank, Creature *c, Point3 at, short heading);void getRankDescription(unsigned short *buf, int level); float getEnergyCost(int level); int getLevelRequirement(int level); };
 class SkillFireStorm : public Skill { public: SkillFireStorm(); void initRamps(); void getRankDescription(unsigned short *buf, int level);int canCast(Creature *c); int cast(int rank, Creature *c, Point3 at, short heading); float getEnergyCost(int level); int getLevelRequirement(int level); int getSkillPointCost(int level); };

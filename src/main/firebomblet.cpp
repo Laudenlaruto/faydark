@@ -4,6 +4,7 @@
 #include "item.h"
 #include "math3d.h"
 #include "vec.h"
+#include "attribute.h"
 
 extern GameObject::resourceMap bombResMap[];
 extern const char D_00477758[]; // "frequency"
@@ -285,15 +286,7 @@ void FireBombletJr::msg_run()
             hi.z = pos.z + radius;
             objectFindInBox(lo, hi, list, 0x40);
             item::description d;
-            for (int n = 0; n < 4; n++) {
-                if (d.attributes[n].type == -1 || d.attributes[n].type == 0x15) {
-                    d.attributes[n].type = 0x15;
-                    d.attributes[n].value = 0;
-                    d.attributes[n].v1 = 1;
-                    d.attributes[n].v2 = 1;
-                    break;
-                }
-            }
+            setAttribute(&d, 0x15, 0, 1, 1);
             for (GameObject **o = list; *o; o++) {
                 if (*o != this)
                     gameAttackResolver(*o, this, 0.0f, 0.0f, 100000, 0, 0, 0x100C040, &d, false);

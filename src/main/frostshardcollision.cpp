@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "creature.h"
 #include "list.h"
+#include "attribute.h"
 
 class FrostShardSkill {
 public:
@@ -33,8 +34,6 @@ public:
     void msg_collision(GameObject *other);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 109/148 aligned, same size 0x25c: retail keeps the owner in s4 and the rolled value in s3 (frame 144 vs 128), one more saved register than this.
 // The first enemy of its caster it touches (other than its own target) takes a hit worth the skill's value for the rank
 // plus up to 20% more.
 void FrostShard::msg_collision(GameObject *other)
@@ -60,21 +59,11 @@ void FrostShard::msg_collision(GameObject *other)
                 return;
             }
         }
-        short v = skill->getEffectValue(2, rank, &f4C);
+        int v = skill->getEffectValue(2, rank, &f4C);
         item::description d;
-        float f = (float)v * 0.1999999881f;
-        short hi = v + (int)((float)(int)eRand() * 0.0000152587890625f * f);
-        for (int n = 0; n < 4; n++) {
-            if (d.attributes[n].type == -1 || d.attributes[n].type == 0x16) {
-                d.attributes[n].type = 0x16;
-                d.attributes[n].value = 0;
-                d.attributes[n].v1 = v;
-                d.attributes[n].v2 = hi;
-                break;
-            }
-        }
+        float range = (float)v * 0.2f;
+        setAttribute(&d, 0x16, v, v + (int)(range * ((float)(int)eRand() * 0.0000152587890625f)), 0);
         gameAttackResolver(other, owner, 0.0f, 0.0f, 100000, 0, 0, 0, &d, false);
         hit = 1;
     }
 }
-#endif

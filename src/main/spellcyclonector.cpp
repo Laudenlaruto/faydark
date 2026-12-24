@@ -32,7 +32,8 @@ struct Light {
     float worldRadius;          // 0x24
     float worldDirZ;            // 0x28
     float worldDirW;            // 0x2C
-    float x, y, z;
+    float x, y, z;              // 0x30
+    int frame;                  // 0x3C: when it was lit
     Light() { mode = 0; castsFloorLight = 0; }
     Light(Point3, short, short, short, short, float, float);    // lightset.h
 };
@@ -40,10 +41,10 @@ void lightAdd(Light *l);
 
 struct CycloneAnim {
     char pad00[4];
-    float f04;                  // length
+    int f04;                    // length
     char pad08[0x0C];
     float f14;                  // speed
-    int f18;                    // loop flag
+    char f18;                   // loop flag
 };
 
 class Creature {
@@ -56,8 +57,7 @@ public:
     char pad28[0x10];
     short heading;              // 0x38
     char pad3A[0xE6];
-    AnimationState *anim;       // 0x120 (embedded in the real class)
-    char pad124[0x29C];
+    char anim[0x2A0];           // 0x120: the AnimationState
     int player;                 // 0x3C0
     char pad3C4[0x1B4];
     int state;                  // 0x578
@@ -105,8 +105,6 @@ class SpellCyclone : public Spell {
 public:
     ListHead victims;           // 0x18
     Light light;                // 0x1C
-    Point3 f4C;                 // where it was cast
-    int f58;                    // frame the cast began
     int f5C;
     int f60;
     short f64;
@@ -129,26 +127,25 @@ public:
 SpellCyclone::SpellCyclone(int r, Creature *c, Skill *s) : Spell(r, c, s),
       light(c->pos, 158, 111, 67, 0, 36.0f, 0.0f)
 {
+    light.frame = frameNm;
     c->state = 6;
-    f58 = frameNm;
     f78 = (CycloneAnim *)lumpFindResource(*c->lump, D_00477F50);
-    f68 = f78->f04 * 0.01666666567f * skill->getRankValue(1, rank);
+    f68 = f78->f04 * 0.0166667f * skill->getRankValue(1, rank);
+    f78->f14 = 0.05f;
     f78->f18 = 1;
-    f78->f14 = 0.04999999702f;
-    animAdd(c->anim, (AnimationHeader *)f78, 0x23);
+    animAdd((AnimationState *)c->anim, (AnimationHeader *)f78, 0x23);
     f5C = 0;
     f60 = 0;
     f64 = eRand();
     f66 = eRand();
     f6C = c->pos;
     if (!(caster->flags & 0x20000)) {
-        ListHead found;
         playerPlaySound(c->player, 10);
         soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486210, D_00477F60), (GameObject *)c, 1.0f);
+        ListHead found;
         objectGetListInRadius(c->pos, c->heading, 480.0f, &found);
         for (ListNode *n = found.first; n; n = n->next)
             listOnewayLink(&victims, (ListHead *)n->object, n->object);
-        listDestroy(&found);
     }
 }
 #endif
@@ -180,8 +177,8 @@ void SpellCyclone::runEffect(Point3 at)
     m0.z = 1.0f;
     m0.x = 0.0f;
     m0.y = 0.0f;
-    f4C = at;
-    f4C.z += 17.0f;
+    *(Point3 *)&light.x = at;
+    light.z += 17.0f;
     lightUpdatePosition(&light);
     light.radius = icos((short)frameNm) * 90.0f + 36.0f;
     light.worldRadius = light.radius;
@@ -242,9 +239,9 @@ void SpellCyclone::run(Point3 p, short heading)
 {
     int flags = playerAdvanceAnimation(caster, 1.0f);
     if (flags & 1) {
-        f68 -= 0.01666666567f;
-        float len = f78->f04 * 0.01666666567f;
-        f78->f14 += 0.01666666567f;
+        f68 -= 0.0166667f;
+        float len = f78->f04 * 0.0166667f;
+        f78->f14 += 0.0166667f;
         if (len < f78->f14)
             f78->f14 -= len;
     }
@@ -253,7 +250,7 @@ void SpellCyclone::run(Point3 p, short heading)
     if (!f5C || !f60) {
         runEffect(p);
         if (frameNm % 3 == 0) {
-            float dmg = skill->getRankValue(0, rank) * 0.01666666567f;
+            float dmg = skill->getRankValue(0, rank) * 0.0166667f;
             for (ListNode *n = victims.first; n; n = n->next) {
                 Creature *v = (Creature *)n->object;
                 if (v && !(v->flags & 0x01000008)) {

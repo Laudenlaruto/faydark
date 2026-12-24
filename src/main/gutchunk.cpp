@@ -1,6 +1,7 @@
 // Unit main/GutChunk.
 #include "creature.h"
 #include "gameobject.h"
+#include "attribute.h"
 
 #include "particle.h"
 #include "model.h"
@@ -154,10 +155,6 @@ FlyingText::FlyingText(Point3 pos, char *str, int a, int b, int c, int d, unsign
 extern ParticleDef shimmerElementalParticle;
 int gameCloseToCamera(Point3 *p);
 
-#ifdef NONMATCHING
-// Draft, 50/106 aligned, 0x1a8 vs 0x190 bytes: the logic is right (calls, constants and the loop are the same) but retail numbers
-// the saved registers differently (model s3, anim s6, heading s2) and keeps the icos product in $f20 across the isin call,
-// while ours spills more; `vel` as 0.0f or 0 and `drift != 0` made no difference.
 // The shimmer of an elemental creature: a particle at every sixth point of the shadow of its model (counting down), pushed
 // sideways by `drift` along its heading when that is not 0. Only when the creature is close to the camera.
 void fxRunCreatureShimmer(_modelHeader *model, AnimationState *anim, Point3 at, short heading, FxCreatureState *state,
@@ -173,24 +170,15 @@ void fxRunCreatureShimmer(_modelHeader *model, AnimationState *anim, Point3 at, 
     for (; i >= 0; i -= 6) {
         Point3 p;
         float f;
-        Point3 vel;
-        Point3 push;
         modelGetShadowPos(model, anim, at, heading, i, &p, &f, 0, scale);
-        vel.x = 0.0f;
-        vel.y = 0.0f;
-        vel.z = 0.0f;
+        Point3 vel = Point3(0.0f, 0.0f, 0.0f);
         if (drift != 0.0f) {
-            push.x = icos(heading) * drift;
-            push.y = isin(heading) * drift;
-            push.z = 0;
-            p.x += push.x;
-            p.y += push.y;
-            p.z += push.z;
+            Point3 push = Point3(icos(heading) * drift, isin(heading) * drift, 0);
+            p += push;
         }
         P_AddParticle(&shimmerElementalParticle, &p, &vel, 0.0f);
     }
 }
-#endif
 
 // Turns a creature into dust: a dust effect at each of the points of its model's shadow.
 void fxCreatureToDust(_modelHeader *model, AnimationState *anim, Point3 at, short heading, float scale, float unused)
@@ -1013,15 +1001,7 @@ void RainOfFireSpell::msg_run()
             for (GameObject **p = list; *p; p++) {
                 if (caster->isEnemy(*p)) {
                     item::description d;
-                    for (int i = 0; i < 4; i++) {
-                        if (d.attributes[i].type == -1 || d.attributes[i].type == 0x15) {
-                            d.attributes[i].type = 0x15;
-                            d.attributes[i].v2 = 0;
-                            d.attributes[i].value = f5C;
-                            d.attributes[i].v1 = f5C;
-                            break;
-                        }
-                    }
+                    setAttribute(&d, 0x15, f5C, f5C, 0);
                     GameObject *c2 = f6C.first ? (GameObject *)((__listNode *)f6C.first)->object : 0;
                     gameAttackResolver(*p, c2, (float)f5C, (float)f5C, 100000, 0, 0, 0, &d, false);
                 }
@@ -1097,10 +1077,6 @@ static inline Point3 randomUnitDirection(GameObject *o)
 
 extern ParticleDef fireParticle_007D5FC0;
 
-#ifdef NONMATCHING
-// Draft, 93/178 aligned, 0x2a8 vs 0x2c8: the calls and the random direction loop are right; retail keeps the shadow-point count
-// in s7 and the matrix in fp (ours s5/s7) and spends eight more instructions in the loops (the global generator state is kept in
-// a register across the three particles in a way this order of statements does not reproduce).
 extern unsigned int eRandState;
 
 // One step of GameObject::eRand(), on the global state.
@@ -1110,9 +1086,6 @@ static inline unsigned int eRandStep()
     return eRandState >> 16;
 }
 
-// crispyCritterEffect below is a draft too: 71/210 aligned, 0x304 vs 0x348; the logic is the m2c reading of retail (the six
-// random steps and the particle call), but retail keeps more constants in float registers across the loops (f27 = D_00480820
-// from the start) and numbers the saved registers differently.
 extern ParticleDef crispyCritterParticle;
 
 // Burns a creature to a crisp: embers at its shadow points, as many as the cubed size of the point's neighbourhood allows,
@@ -1131,26 +1104,13 @@ void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *ani
             acc += f * f * f;
             while (acc > 0.0f) {
                 acc -= 80900000000.0f;
-                Point3 start;
-                Point3 vel;
                 float s = f * 0.00001f * 35.35f;
-                start.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-                start.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-                start.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s;
-                start.x += p.x;
-                start.y += p.y;
-                start.z += p.z;
-                vel.x = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f;
-                vel.y = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f;
-                vel.z = ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 1.14f;
+                Point3 start = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * s);
+                start += p;
+                Point3 vel = Point3(((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 3.14f, ((int)eRandStep() * 0.0000152587890625f - 0.5f) * 1.14f);
                 if (drift != 0.0f) {
-                    Point3 push;
-                    push.x = icos(heading) * drift;
-                    push.y = isin(heading) * drift;
-                    push.z = 0;
-                    start.x += push.x;
-                    start.y += push.y;
-                    start.z += push.z;
+                    Point3 push(icos(heading) * drift, isin(heading) * drift, 0);
+                    start += push;
                 }
                 P_AddParticle(&crispyCritterParticle, &start, &vel, 0.0f);
             }
@@ -1158,6 +1118,7 @@ void crispyCritterEffect(GameObject *o, _modelHeader *model, AnimationState *ani
     }
 }
 
+#ifdef NONMATCHING
 // Turns a weapon into dust: three dust particles at each point of its shadow, thrown out in random directions.
 void fxWeaponToDust(_modelHeader *holder, _modelHeader *weapon, AnimationState *anim, Point3 at, short heading, float scale,
                     float unused, int attach)
@@ -1616,20 +1577,6 @@ LightEffect::LightEffect(Point3 pos, float r, float g, float b, float a, float r
     fB8 = flag;
 }
 
-// Puts attribute `type` with `amount` into the first free slot of the description (or the one that already has that type).
-static inline void setAttribute(item::description *d, int type, int amount, int amount1)
-{
-    for (int n = 0; n < 4; n++) {
-        if (d->attributes[n].type == -1 || d->attributes[n].type == type) {
-            d->attributes[n].type = type;
-            d->attributes[n].value = amount;
-            d->attributes[n].v1 = amount1;
-            d->attributes[n].v2 = 0;
-            break;
-        }
-    }
-}
-
 extern ParticleDef snowParticle2;
 
 #ifdef NONMATCHING
@@ -1694,10 +1641,6 @@ void DummyDamager::msg_run()
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 85/117 aligned, 0x1e8 vs 0x1e4: the logic, the description's constructor (inline) and the call are right; retail's two
-// attribute loops walk two pointers (&attr[n] and &attr[n].v2, `sh t1,0(a0); sh a3,-2(a0); sh a3,-4(a0)`) with the counter, ours
-// index off a base register; with a walking `attribute *` or the loops written out in the function it gets worse (81/116, 80/116).
 // What the damager does to what it touches: a creature is hit only if it is an enemy of the damager's owner; the damage
 // is gameAttackResolver's, with an item description that carries the effect asked for in f60 (bit 4: attribute 0x16, bit 3:
 // 0x15, worth `f68` and used up once).
@@ -1711,10 +1654,10 @@ void DummyDamager::msg_collision(GameObject *other)
     }
     item::description desc;
     if (f60 & 0x10) {
-        setAttribute(&desc, 0x16, (int)f68, (int)f68);
+        setAttribute(&desc, 0x16, (int)f68, (int)f68, 0);
         f68 = 0;
     } else if (f60 & 8) {
-        setAttribute(&desc, 0x15, (int)f68, (int)f68);
+        setAttribute(&desc, 0x15, (int)f68, (int)f68, 0);
         f68 = 0;
     }
     GameObject *owner = 0;
@@ -1722,7 +1665,6 @@ void DummyDamager::msg_collision(GameObject *other)
         owner = (GameObject *)f4C.first->object;
     gameAttackResolver(other, owner, f68, f68, 1000000, 0, 0, f64, &desc, false);
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 97/166 aligned, 0x2b4 vs 0x280: same structure as DummyDamager::msg_collision (four inline attribute loops, retail's
@@ -1742,13 +1684,13 @@ void LooseFire::msg_collision(GameObject *other)
     item::description desc;
     if (victimFlags & 0x40) {
         if (gameDifficulty == 2)
-            setAttribute(&desc, 0x15, 2, 2);
+            setAttribute(&desc, 0x15, 2, 2, 0);
         else if (gameDifficulty == 3)
-            setAttribute(&desc, 0x15, 3, 3);
+            setAttribute(&desc, 0x15, 3, 3, 0);
         else
-            setAttribute(&desc, 0x15, 1, 1);
+            setAttribute(&desc, 0x15, 1, 1, 0);
     } else if (victimFlags & 0x20) {
-        setAttribute(&desc, 0x15, 8, 8);
+        setAttribute(&desc, 0x15, 8, 8, 0);
     }
     gameAttackResolver(other, 0, 0.0f, 0.0f, 10000000, 0, 0, 0x100C040, &desc, false);
 }
@@ -1797,7 +1739,7 @@ void BoltGoRound::msg_run()
                 end = hit->pos;
                 item::description desc;
                 gameDifficultyScale();
-                setAttribute(&desc, 0x18, 1, 1);
+                setAttribute(&desc, 0x18, 1, 1, 0);
                 gameAttackResolver(hit, 0, 0.0f, 0.0f, 100000, 0, 0, 0, &desc, false);
             }
         }
@@ -1862,7 +1804,7 @@ void poisonGasSpell::msg_run()
                     Creature *owner = (Creature *)f4C.first->object;
                     if (owner->isEnemy(o)) {
                         item::description desc;
-                        setAttribute(&desc, 0x17, f6C, f6C);
+                        setAttribute(&desc, 0x17, f6C, f6C, 0);
                         gameAttackResolver(o, 0, 0.0f, 0.0f, 100000, 0, 0, 0, &desc, false);
                     }
                     p++;

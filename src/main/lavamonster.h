@@ -9,8 +9,8 @@ public:
     LavaBomb(_modelHeader *model, _texture *tex, Point3 at, Point3 dir, int h, Creature *owner, AnimationHeader *anim,
              int a, int b, int c, int d, int e);
     void msg_draw();
-#ifdef NONMATCHING
     void msg_collision(GameObject *other);
+#ifdef NONMATCHING
     void msg_run();
 #endif
 };

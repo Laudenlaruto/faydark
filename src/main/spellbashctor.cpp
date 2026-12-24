@@ -20,8 +20,9 @@ public:
     unsigned int flags;         // 0x0C
     Point3 pos;                 // 0x10
     float radius;               // 0x1C
-    char *lump;                 // 0x20
-    char pad24[0x14];
+    char pad20[4];
+    char **lumps;               // 0x24: points at the lump name
+    char pad28[0x10];
     short heading;              // 0x38
     char pad3A[0xE6];
     AnimationState *animation;  // 0x120 (address taken below)
@@ -71,31 +72,23 @@ void objectGetSortedCreatureList(Point3 at, short heading, float range, float co
 // flagged 0x01000000 as the target.
 SpellBash::SpellBash(int r, Creature *c, Skill *s) : Spell(r, c, s)
 {
-    ListHead found;
     c->f578 = 6;
-    AnimationHeader *h = (AnimationHeader *)lumpFindResource(c->lump, D_00478750);
-    animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.09999999404f, 0.09999999404f, 0x812);
+    AnimationHeader *h = (AnimationHeader *)lumpFindResource(*c->lumps, D_00478750);
+    animAddOneShot((AnimationState *)((char *)c + 0x120), h, 0.1f, 0.1f, 0x812);
     h->f20 = 2;
     h->f1C = 0.5920009613f;
     f18 = 0;
     f1C = 0;
+    f18 = 0;
     f20 = 0;
     target = 0;
+    ListHead found;
     objectGetSortedCreatureList(c->pos, c->heading, 100.0f, 90.0f, &found, 0);
-    ListNode *n = found.first;
-    if (n) {
-        Creature *o = (Creature *)n->object;
-        if (!(o->flags & 0x01000000)) {
-            target = o;
-        } else {
-            for (n = n->next; n; n = n->next) {
-                if (!(((Creature *)n->object)->flags & 0x01000000)) {
-                    target = (Creature *)found.first->object;
-                    break;
-                }
-            }
+    for (ListNode *n = found.first; n; n = n->next) {
+        if (!(((Creature *)n->object)->flags & 0x01000000)) {
+            target = (Creature *)found.first->object;
+            break;
         }
     }
-    listDestroy(&found);
 }
 #endif

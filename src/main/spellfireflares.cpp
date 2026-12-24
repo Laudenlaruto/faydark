@@ -150,6 +150,7 @@ public:
 };
 
 #include "lightset.h"
+#include "vec.h"
 
 #ifdef NONMATCHING
 // NONMATCHING: 133/256 aligned, size 0x3f0 vs 0x408 (saved-register numbering, the loop's Point3 copies and FireFlare's by-value at)
@@ -205,8 +206,6 @@ SpellFireFlares::~SpellFireFlares()
     lightDeactivate(&light);
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 131/146 aligned, size 0x240 vs 0x250 (where &off is hoisted, loop alignment nops)
 // The flares circle the point the spell was cast at, spreading out and pulsing, until the spell runs out.
 void SpellFireFlares::run(Point3 p, short heading)
 {
@@ -220,8 +219,6 @@ void SpellFireFlares::run(Point3 p, short heading)
         Light *l = &light;
         int radius = f68 + spread;
         int count = 0;
-        Point3 off;
-        Point3 *po = &off;
         radius += (int)((isin(frameNm * 3000) + isin(frameNm * 1500)) * 12.0f);
         float r = (float)radius;
         l->radius = r;
@@ -236,13 +233,12 @@ void SpellFireFlares::run(Point3 p, short heading)
                 FireFlareRef *o = (FireFlareRef *)n->object;
                 ListNode *next = n->next;
                 o->angle += f6C;
-                po->x = icos(o->angle) * (float)f70;
-                po->y = isin(((FireFlareRef *)n->object)->angle) * (float)f70;
-                po->z = 0.0f;
-                po->x += pp->x;
-                po->y += pp->y;
-                po->z += pp->z;
-                ((GameObject *)n->object)->pos = *po;
+                Point3 off;
+                off.x = icos(o->angle) * (float)f70;
+                off.y = isin(((FireFlareRef *)n->object)->angle) * (float)f70;
+                off.z = 0.0f;
+                off += *pp;
+                ((GameObject *)n->object)->pos = off;
                 objectUpdateInGrid((GameObject *)n->object);
                 n = next;
             } while (n);
@@ -252,4 +248,3 @@ void SpellFireFlares::run(Point3 p, short heading)
     } else if (this)
         delete this;
 }
-#endif

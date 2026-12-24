@@ -7,6 +7,7 @@
 #include "player.h"
 #include "vec.h"
 #include "map.h"
+#include "attribute.h"
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
@@ -266,22 +267,18 @@ float isin(int a);
 extern char D_004707E0[];     // "PullLever"
 extern char D_004707F0[];     // "PushLever"
 
-#ifdef NONMATCHING
-// 56/84 aligned, 8 bytes smaller than retail (0x148 against 0x150): retail multiplies the slot index in the prologue
-// (3-operand mult, the 0x5570 offset folded into the %hi/%lo pair), and orders the loads of the subtraction differently.
 // Names the poke "PullLever" or "PushLever" by which side of the handle the player stands on.
 int Lever::msg_getPokeName(unsigned short *buf, int who)
 {
     Point3 p = player[who].creature->pos;
     Point3 fwd(icos(heading - 0x4000), isin(heading - 0x4000), 0.0f);
     Point3 d = p - pos;
-    if ((d.x * fwd.x + d.y * fwd.y + d.z * fwd.z) * dir > 0.0f)
+    if (dot(d, fwd) * dir > 0.0f)
         ustrcpy(buf, textGetString(D_004707E0));
     else
         ustrcpy(buf, textGetString(D_004707F0));
     return 1;
 }
-#endif
 
 int worldGetDoorHeight(_worldHeader *w, int door);
 
@@ -1647,15 +1644,7 @@ void Sparks::msg_collision(GameObject *other)
             item::description desc;
             int va = fAC;
             int vb = fA8;
-            for (int n = 0; n < 4; n++) {
-                if (desc.attributes[n].type == -1 || desc.attributes[n].type == 0x1F) {
-                    desc.attributes[n].type = 0x1F;
-                    desc.attributes[n].value = 100;
-                    desc.attributes[n].v1 = va;
-                    desc.attributes[n].v2 = vb;
-                    break;
-                }
-            }
+            setAttribute(&desc, 0x1F, 100, va, vb);
             gameAttackResolver(other, owner, 0.0f, 0.0f, 10000000, 0, 0, 0xC060, &desc, false);
             f54 = 0;
         }
@@ -1868,9 +1857,6 @@ void LostSoul::msg_run()
 }
 #endif
 
-#ifdef NONMATCHING
-// match.py: aligned 66/93 (size 0x17c vs 0x180). Left: retail walks the attribute slots with two induction pointers (type at
-// +0, the three stores at +2..+6 through a second one) and the flag test `!!(flags & 0x40)` / `other` register (t3 vs t2).
 // Burns whoever walks through it (every twelfth frame), except its owner and, when the owner is a player, other players.
 void FireTrail::msg_collision(GameObject *other)
 {
@@ -1885,24 +1871,13 @@ void FireTrail::msg_collision(GameObject *other)
     }
     if (frameNm % 12 != 0)
         return;
-    int byPlayer = 0;
-    if (f60.first)
-        byPlayer = !!(((GameObject *)f60.first->object)->flags & 0x40);
+    bool byPlayer = false;
+    if (f60.first && (((GameObject *)f60.first->object)->flags & 0x40))
+        byPlayer = true;
     item::description desc;
-    int kind = byPlayer ? 1 : 3;
-    int n = 0;
-    for (item::attribute *a = desc.attributes; n < 4; n++, a++) {
-        if (a->type == -1 || a->type == 0x15) {
-            a->type = 0x15;
-            a->v2 = 0;
-            a->v1 = kind;
-            a->value = kind;
-            break;
-        }
-    }
+    setAttribute(&desc, 0x15, byPlayer ? 1 : 3, byPlayer ? 1 : 3, 0);
     gameAttackResolver(other, f60.first ? (GameObject *)f60.first->object : 0, 0.0f, 0.0f, 100000, 0, 0, 0x100C040, &desc, false);
 }
-#endif
 
 extern ParticleDef fireTrailParticle, trackfireTrailParticle;
 

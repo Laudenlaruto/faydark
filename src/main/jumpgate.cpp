@@ -130,9 +130,6 @@ void JumpGate::msg_poke(int who)
 
 extern char MC_SavingOrLoading;
 
-#ifdef NONMATCHING
-// NONMATCHING: 222/229 aligned, same size: retail loads 0x7D into a2 before the cursor math and sets up the loop registers in
-// another order (s6 first); the code is otherwise the same.
 extern int flareAlpha_00486D90;
 extern int thisLevel;
 extern int jumping;
@@ -153,6 +150,11 @@ void hudShowMsg(unsigned short *a, unsigned short *b, unsigned short *c, int d, 
 void doJumpEffect(int on);
 extern Font *smallFont;
 
+void jumpGateTaskDraw(void);
+
+#ifdef NONMATCHING
+// NONMATCHING: 222/229 aligned, same size: retail loads 0x7D into a2 before the cursor math and sets up the loop registers in
+// another order (s6 first); the code is otherwise the same.
 // Draws the destination list of the jump menu with its cursor and the button hints; also runs the jump effect.
 void jumpGateTaskDraw(void)
 {
@@ -199,8 +201,6 @@ void jumpGateTaskDraw(void)
 }
 #endif
 
-#ifdef NONMATCHING
-// NONMATCHING: draft; the jump menu's state machine (0 start, 1 fade in, 2 menu, 3 fade out, 4 start the effect, 5 the effect,
 // 6 wait, 7 close). 270/301 aligned, size 0x490 vs 0x4b4 (retail is larger; branch layout in case 2 differs).
 struct JgPad {
     char pad0[0xC];
@@ -225,6 +225,7 @@ void netBlankController(int who, int mode);
 void initJumpEffect(void);
 void engineRemoveTask(void (*task)(void));
 
+// Runs the jump menu by its state: finds the current level in the list, opens, moves the cursor, asks for the jump, closes.
 void jumpGateTaskRun(void)
 {
     switch ((signed char)jumpGateState) {
@@ -249,22 +250,21 @@ void jumpGateTaskRun(void)
             break;
         }
         if (!netNetworkMode) {
-            particlesPaused = 1;
             gamePause = 1;
+            particlesPaused = 1;
         }
         jumpGateState++;
         break;
     }
     case 1:
-        if (flareAlpha_00486D90 + 8 < 0x80) {
-            flareAlpha_00486D90 += 8;
-        } else {
+        flareAlpha_00486D90 += 8;
+        if (flareAlpha_00486D90 >= 0x80) {
             flareAlpha_00486D90 = 0x7F;
             jumpGateState++;
         }
         break;
     case 2: {
-        cursorTime += 0.0625f;
+        cursorTime += 0.1f;
         if (cursorTime > 1.0f)
             cursorTime = 1.0f;
         if (netPlayerIsLocal(jumpGateWho) && debugStartMenuIsOn()) {
@@ -276,35 +276,34 @@ void jumpGateTaskRun(void)
             jumpGateState++;
             break;
         }
-        int cur = curDest;
-        if (cur != thisLevel && (pad[jumpGateWho].buttons & padAcceptButton)) {
+        if (curDest != thisLevel && (pad[jumpGateWho].buttons & padAcceptButton)) {
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CA8), 0, 1.0f);
             jumping = 1;
             jumpGateState++;
             break;
         }
-        if (cur != 0 && (pad[jumpGateWho].edges & 0x101000)) {
-            curDest = cur - 1;
-        } else if (cur < jumpGateDestCount - 1 && (pad[jumpGateWho].edges & 0x204000)) {
-            curDest = cur + 1;
-        } else {
-            break;
+        if (curDest != 0 && (pad[jumpGateWho].edges & 0x101000)) {
+            lastDest = curDest;
+            curDest--;
+            cursorTime = 0.0f;
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CC0), 0, 1.0f);
+        } else if (curDest < jumpGateDestCount - 1 && (pad[jumpGateWho].edges & 0x204000)) {
+            lastDest = curDest;
+            curDest++;
+            cursorTime = 0.0f;
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CC0), 0, 1.0f);
         }
-        lastDest = cur;
-        cursorTime = 0.0f;
-        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486080, D_00476CC0), 0, 1.0f);
         break;
     }
     case 3:
-        if (flareAlpha_00486D90 - 16 >= 0) {
-            flareAlpha_00486D90 -= 16;
-        } else {
+        flareAlpha_00486D90 -= 16;
+        if (flareAlpha_00486D90 < 0) {
             flareAlpha_00486D90 = 0;
             gamePause = 0;
             particlesPaused = 0;
             if (jumping) {
-                gameControlDontResetPause = 1;
                 gameControlPaused = 1;
+                gameControlDontResetPause = 1;
                 debugClearStartMenu();
                 jumpGateState++;
             } else {
@@ -329,7 +328,7 @@ void jumpGateTaskRun(void)
             levelName[0x50] = -1;
             jumpGateState++;
         } else {
-            jumpGateTime += 0.0625f;
+            jumpGateTime += 0.05f;
             if (jumpGateTime > 1.0f)
                 jumpGateTime = 1.0f;
             jumping++;
@@ -348,7 +347,6 @@ void jumpGateTaskRun(void)
         break;
     }
 }
-#endif
 
 extern int jumping;
 extern char *jumpGateHurtDest;

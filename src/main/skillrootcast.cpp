@@ -42,21 +42,18 @@ public:
     Spell *cast(int rank, Creature *c, Point3 at, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 93/137 aligned, size 0x224 vs 0x1f4. Plays the sound and roots up to the rank's number of enemies in front of
-// the caster, skipping bosses and creatures already flagged 0x01000000.
+// Roots the enemies in front of the caster.
 Spell *SkillRoot::cast(int rank, Creature *c, Point3 at, short heading)
 {
     int count = 0;
-    Point3 here = at;
-    int r = getRankStat(0x14, rank);
+    int r = getRankStat(rank, 0x14);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004863C0, D_00478D20), c, 1.0f);
     int most = getRankValue(0, r);
-    ListHead found;
-    found.first = 0;
     ListHead unused;
     unused.first = 0;
-    objectGetSortedCreatureList(here, heading, 248.0f, 120.0f, &found, 0);
+    ListHead found;
+    found.first = 0;
+    objectGetSortedCreatureList(at, heading, 248.0f, 120.0f, &found, 0);
     for (ListNode *n = found.first; n && count < most; n = n->next) {
         Creature *o = (Creature *)n->object;
         if ((!c || c->isEnemy(o)) && !(o->flags & 0x01000000) && !isBoss(o) && o->stateTimer <= 0) {
@@ -64,8 +61,5 @@ Spell *SkillRoot::cast(int rank, Creature *c, Point3 at, short heading)
             count++;
         }
     }
-    listDestroy(&found);
-    listDestroy(&unused);
     return 0;
 }
-#endif
