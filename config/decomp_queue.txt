@@ -12,7 +12,7 @@ partial     main/GameObject                   169  137952
 partial main/Light                              36   10008
 partial main/GameObject_2                         55   21656
 partial main/blockAllocInit                      26    3040
-partial main/Prop                              95   70408
+wip      main/Prop                              95   70408
 partial main/evalHermite3D                      71   18752
 partial main/quaternionToMatrix                    12    5944
 partial main/SkillDiseaseWeapons                   16    2504
@@ -47,7 +47,7 @@ partial main/CloudGiant                           12   12432
 partial main/Demon                               9    6432
 partial main/LavaMonster                         14   11952
 done  main/Cat                                 10    2992
-partial main/Badger                              5    3952
+done     main/Badger                              5    3952
 partial main/Critter                              9    6928
 partial main/Generator                             7    1928
 # Snowblind engine core (src/engine/README.md): ee-gcc 2.96 at the game's flags + -mcheck-zero-division; one file per unit in src/engine/
@@ -66,7 +66,7 @@ partial srs/VICollRay                             9    1856
 partial   srs/VIString                             50    5084
 partial srs/VIQuatD                         13    4412
 partial  srs/VIMatrix44D                      44   25408
-partial main/Scorpion                               5    3520
+done     main/Scorpion                               5    3520
 partial main/Soul                               12    8520
 partial main/Ulthork                              6    4760
 partial main/Ghoul                                6    5048
@@ -75,7 +75,7 @@ done  main/Mermaid                             4    1064
 done  main/SeaMonster                            7    2944
 partial main/Innoruuk                            23   27672
 partial  main/Froglock                              8    6616
-partial   main/Gnome                               11    5248
+done       main/Gnome                               11    5248
 partial   main/Cyclops                           11    5760
 partial   main/Wraith                           10    5744
 partial  main/AntQueen                          23   14872
@@ -106,7 +106,7 @@ partial main/kdtreeGo                               7    4088
 partial main/addpmlist                           14   11568
 partial main/deprerotate                            6    2600
 partial main/Camera                             41   16520
-partial main/cvProcess                            1    1104
+done     main/cvProcess                            1    1104
 partial main/Vehicle                            65   33192
 partial main/Line                                19    6200
 partial main/playerSelectionStart               37   28112
@@ -117,7 +117,7 @@ partial main/MaleDarkElf                         18   18832
 partial main/FireBomblet                         15    8104
 partial main/Catapult                               8    3312
 partial main/ShockProjectile                       13    5408
-partial main/StaticFire                           11    7072
+wip      main/StaticFire                           11    7072
 partial  main/SkillGroundPound                     10    5400
 partial main/SkillCharge                   12    5720
 partial main/SkillDiseaseBolt                    14    5968
@@ -155,7 +155,7 @@ partial main/SkillConeOfFrost                     10    3096
 partial main/SkillUndeadShield                   18    5304
 partial main/SkillHolyStrike                      14    6672
 done    main/SkillShockOfFire                      6    1064
-partial main/SkillFrostStorm                        5    1128
+done     main/SkillFrostStorm                        5    1128
 partial main/SkillHammerOfWrath                   16    8600
 partial main/SkillConeOfFire                     13    4800
 done  main/SkillRegeneration                     7     328
