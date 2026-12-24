@@ -6435,3 +6435,10 @@ sceDeci2ExReqSend src/lib/sce/sceDeci2Open.c
 sceDeci2ExLock src/lib/sce/sceDeci2Open.c
 sceDeci2ExUnLock src/lib/sce/sceDeci2Open.c
 kputs src/lib/sce/sceDeci2Open.c
+TerminateLibrary src/lib/sce/Copy.c
+kCopy_002DDAD0 src/lib/sce/Copy.c
+SetArg src/lib/sce/Copy.c
+ExecPS2 src/lib/sce/Copy.c
+LoadExecPS2 src/lib/sce/Copy.c
+Exit src/lib/sce/Copy.c
+ExecOSD src/lib/sce/Copy.c
