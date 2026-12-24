@@ -1,7 +1,4 @@
 // Wheel::FinalizePosition (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 80/116 aligned, same size: retail spills the three Point3 temporaries (up, scaled, p) to the stack and
-// reloads them, where we keep scaled and p in registers (the same stored-but-kept-in-registers pattern as backup/addImpulse).
-#ifdef NONMATCHING
 #include "gameobject.h"
 #include "math3d.h"
 #include "vec.h"
@@ -50,9 +47,8 @@ void Wheel::FinalizePosition()
     pos = p;
     objectUpdateInGrid(this);
     if (steer != 0.0f)
-        matRot(&orient, 2, (short)(int)(vehicle->f320 * 32767.0f * (steer * 0.0055555553f)));
-    angle = angle + spin * 0.01666666567f * 5.999999523f;
+        matRot(&orient, 2, (short)(int)(vehicle->f320 * (steer / 180.0f) * 32767.0f));
+    angle = angle + spin * 0.0166666667f * 5.9999996f;
     if (angle >= 360.0f)
         angle = angle - 360.0f;
 }
-#endif
