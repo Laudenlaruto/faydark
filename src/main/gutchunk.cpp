@@ -1341,7 +1341,7 @@ void fxCreatureToIce(_modelHeader *model, AnimationState *anim, Point3 at, short
             look = r < 3 ? 3 : 4;
         if (drift != 0.0f) {
             Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-            p += push;
+            p = p + push;
         }
         new (blockAlloc(sizeof(LooseIceChunk))) LooseIceChunk(p, look);
     }
