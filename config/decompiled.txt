@@ -6329,3 +6329,4 @@ setState__5Mummyi src/main/mummy.cpp
 setState__14WoodElfSoldieri src/main/woodelfsoldier.cpp
 setState__11MaleDarkElfi src/main/maledarkelf.cpp
 msg_run__7Ulthork src/main/ulthork.cpp
+msg_run__7Critter src/main/critter.cpp

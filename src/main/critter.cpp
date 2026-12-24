@@ -1,5 +1,6 @@
 // Unit main/Critter.
 #include "monsters.h"
+#include "net.h"
 
 __listNode *listOnewayLink(ListHead *a, ListHead *b, void *obj);
 void modelSetFade(char fade);
@@ -367,7 +368,7 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
         f3F8 = 1.0f;
     animInitState(&animation);
     gameLineInitPathState(&path, findTagString((char *)D_00485190, 0), &this->pos);
-    if (path.f14) {
+    if (path.path) {
         flags |= 5;
         animAdd(&animation, anim420, 0x801);
         animRandomizeTime(&animation);
@@ -391,4 +392,184 @@ Critter::Critter(char *name, Point3 pos, short heading, char **tags) : Creature(
     else
         objectAddToSlowRunList(this);
     finishConstruction();
+}
+
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void objectAddToDeleteList(GameObject *o);
+short lerpShortRot(short a, short b, float t, float f1, float f2);
+
+static inline float distSquared(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
+static inline double absDouble(double x)
+{
+    return x < 0 ? -x : x;
+}
+
+// One frame of a critter. State 12 moves it along its path (and climbs with the path's slope), 0 and 1 idle and wander, 7
+// flees, 13 and 15 play the attack animation until a player comes within f43C, 14 and 16 are the dying ones.
+void Critter::msg_run()
+{
+    int moved = 0;
+    if (state == 12) {
+        active = 1;
+        moved = gameLineUpdatePosition(&path);
+        if (moved) {
+            if (path.placed)
+                heading = path.yaw;
+            else
+                heading = lerpShortRot(heading, path.yaw, f3F8 * 0.25f, 100.0f, -1.0f);
+        }
+    } else {
+        if (everyFrame(model))
+            return;
+        if (!objectActivationCheck(600))
+            return;
+    }
+    creatureAdvanceAnimation(1.0f);
+    switch (state) {
+    case 12:
+        if (moved) {
+            Point2 step;
+            step.x = vel.x * 60.0f;
+            step.y = vel.y * 60.0f;
+            pos.x += step.x * (1.0f / 60.0f);
+            pos.y += step.y * (1.0f / 60.0f);
+            pos.z = pos.z + (double)path.dir.z * absDouble(sqrtf(step.y * step.y + step.x * step.x)) * (1.0 / 60.0);
+            objectUpdateInGrid(this);
+            f3C = pos.z;
+        }
+        break;
+    case 0: {
+        move2(Point3(0.0f, 0.0f, 0.0f));
+        if (anim418 && f408 < stunStart) {
+            AnimationHeader *a = anim418;
+            if (anim41C && (unsigned short)(eRand() % 2) == 0)
+                a = anim41C;
+            animAddOneShot(&animation, a, 0.1f, 0.1f, 0x808);
+            f408 = stunStart + f404 + eRand() % 0x3C;
+        } else if (!(animation.status & 8) && anim420) {
+            if (f100 < stunStart || bFarFromHome())
+                setState(1);
+        }
+        break;
+    }
+    case 1: {
+        bool arrived = f434 & 2 ? steerToPosition(wanderTarget) : steerAndRouteToPosition(wanderTarget);
+        if (arrived || f100 < stunStart) {
+            if (anim414)
+                setState(0);
+            else {
+                resetRouting();
+                wanderTarget = Point3(getSmartRandomDestination(200));
+                f100 = stunStart + eRand() % 0x78 + 0xB4;
+            }
+        }
+        if (f434 & 4) {
+            bool above = worldFindHeight(world, home, radius) + 11.0f < pos.z;
+            if (above)
+                wanderTarget = home;
+        }
+        break;
+    }
+    case 7:
+        if (enemies.first) {
+            flee2(firstEnemy());
+            if (f100 < stunStart) {
+                listDestroy(&enemies);
+                enemies.first = 0;
+                if (anim414)
+                    setState(0);
+                else
+                    setState(1);
+            }
+        } else if (anim414)
+            setState(0);
+        else
+            setState(1);
+        break;
+    case 10:
+        objectRemoveFromRunList(this);
+        vfnC0();
+        break;
+    case 13:
+        if (((frameNm ^ frameSlot) & 0xF) == 0) {
+            for (int i = 0; i < nmPlayers; i++) {
+                Creature *c = player[i].creature;
+                if (c) {
+                    if (distSquared(pos, c->pos) < f43C * f43C) {
+                        setState(14);
+                        break;
+                    }
+                }
+            }
+        }
+        if (anim418 && f408 < stunStart) {
+            AnimationHeader *a = anim418;
+            if (anim41C && (unsigned short)(eRand() % 2) == 0)
+                a = anim41C;
+            animAddOneShot(&animation, a, 0.1f, 0.1f, 8);
+            f408 = stunStart + f404 + eRand() % 0x3C;
+        } else if (!active) {
+            if (f100 < stunStart)
+                setState(14);
+        }
+        break;
+    case 14:
+        if (!active)
+            objectAddToDeleteList(this);
+        else {
+            if (f434 & 1)
+                lift += 120.0f * (1.0f / 60.0f);
+            f3C = pos.z + lift;
+            pos.x += vel.x;
+            pos.y += vel.y;
+            objectUpdateInGrid(this);
+        }
+        break;
+    case 15:
+        if (!active && (flags & 2))
+            flags &= ~2;
+        else if (!(flags & 2)) {
+            if (((frameNm ^ frameSlot) & 0xF) == 0) {
+                for (int i = 0; i < nmPlayers; i++) {
+                    Creature *c = player[i].creature;
+                    if (c) {
+                        if (distSquared(pos, c->pos) < f43C * f43C) {
+                            setState(16);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (anim418 && f408 < stunStart) {
+            AnimationHeader *a = anim418;
+            if (anim41C && (unsigned short)(eRand() % 2) == 0)
+                a = anim41C;
+            animAddOneShot(&animation, a, 0.1f, 0.1f, 8);
+            f408 = stunStart + f404 + eRand() % 0x3C;
+        }
+        break;
+    case 16:
+        if (!active) {
+            flags |= 2;
+            pos = home;
+            objectUpdateInGrid(this);
+            setState(15);
+        } else {
+            if (f434 & 1)
+                lift += 120.0f * (1.0f / 60.0f);
+            f3C = pos.z + lift;
+            pos.x += vel.x;
+            pos.y += vel.y;
+            objectUpdateInGrid(this);
+        }
+        break;
+    }
 }

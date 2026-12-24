@@ -5,6 +5,7 @@
 #include "creature.h"
 #include "gameobject.h"
 #include "webstrand.h"
+#include "linepath.h"
 
 class Mermaid : public Creature {
 public:
@@ -111,13 +112,6 @@ public:
     void setState(int newState);
 };
 
-struct gameLinePathState {      // 0x38 bytes: where the path a critter follows has got to
-    char pad00[0x14];
-    int f14;                    // 0x14: non-zero when the critter has a path
-    char pad18[0x38 - 0x18];
-};
-void gameLineInitPathState(gameLinePathState *s, char *path, Point3 *start);
-
 class Critter : public Creature {
 public:
     gameLinePathState path;     // 0x3C0
@@ -144,6 +138,7 @@ public:
     void msg_collision(GameObject *other);
     void msg_draw();
     void setState(int newState);
+    void msg_run();
     void specificInit(char *name, char *lump);
 };
 
