@@ -529,13 +529,11 @@ public:
     Point3 dir;                 // 0x58
     int expireFrame;            // 0x64
     int life;                   // 0x68
-    int f6C;                    // 0x6C
+    bool f6C;                   // 0x6C: has hit something
     SnowballSpell(Point3 pos, Point3 dir, int life, GameObject *owner);
     void msg_draw();
     void msg_run();
-#ifdef NONMATCHING
     void msg_collision(GameObject *other);
-#endif
 };
 
 class Natasla : public Creature {
