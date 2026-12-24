@@ -4,18 +4,13 @@
 
 extern const char D_00477FD0[];
 
-#ifdef NONMATCHING
-// Drafts (declared under NONMATCHING in skill.h).
-// ctor 10/12: only the order of `li a1,300` / `li a2,7` differs; the permuter only gets there with a dummy local.
 SkillHarmTouch::SkillHarmTouch()
 {
-    f0C = 300;
+    f04 = 0;
     name = D_00477FD0;
     f08 = 7;
-    f04 = 0;
+    f0C = 300;
 }
-
-#endif
 
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillHarmTouch::initRamps()

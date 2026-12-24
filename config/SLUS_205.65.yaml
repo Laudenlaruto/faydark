@@ -1500,8 +1500,8 @@ segments:
       - [0x19A820, cpp, decomp/skillcasts_970]  # decompiled, see config/decompiled.txt
       - [0x19A8A8, cpp, decomp/skilllevels_971]  # decompiled, see config/decompiled.txt
       - [0x19A9E0, asm, main/SpellCyclone_2]  # 1 funcs
-      - [0x19AA00, asm, main/SpellHarmTouch]  # 3 funcs
-      - [0x19AED8, cpp, decomp/skillharmtouch_972]  # decompiled, see config/decompiled.txt
+      - [0x19AA00, asm, main/SpellHarmTouch]  # 2 funcs
+      - [0x19AEA8, cpp, decomp/skillharmtouch_972]  # decompiled, see config/decompiled.txt
       - [0x19AF40, cpp, decomp/skilllevels_973]  # decompiled, see config/decompiled.txt
       - [0x19AF78, cpp, decomp/skillcasts_974]  # decompiled, see config/decompiled.txt
       - [0x19B000, cpp, decomp/skilllevels_975]  # decompiled, see config/decompiled.txt
