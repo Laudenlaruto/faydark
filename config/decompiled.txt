@@ -6463,3 +6463,5 @@ sceDclose src/lib/sce/sceFsIobSemaMK.c
 sceSync src/lib/sce/sceFsIobSemaMK.c
 _sceCallCode src/lib/sce/sceFsIobSemaMK.c
 sceIoctl2 src/lib/sce/sceFsIobSemaMK.c
+sceOpen src/lib/sce/sceFsIobSemaMK.c
+sceFormat src/lib/sce/sceFsIobSemaMK.c

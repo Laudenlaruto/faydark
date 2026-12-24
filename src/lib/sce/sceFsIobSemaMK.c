@@ -197,8 +197,6 @@ int sceFsReset(void)
     return 0;
 }
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceOpen(const char *name, int flags, ...)
 {
     Sema sema;
@@ -263,13 +261,13 @@ int sceOpen(const char *name, int flags, ...)
         SignalSema(_fs_iob_semid);
         return result;
     }
+    ret = index;
     WaitSema(_fs_iob_semid);
-    iob->flags |= flags;
     iob->fd = result;
+    iob->flags |= flags;
     SignalSema(_fs_iob_semid);
-    return index;
+    return ret;
 }
-#endif
 
 int sceIoctl2(int fd, int cmd, const void *arg, unsigned int arglen, void *buf, unsigned int buflen)
 {
@@ -410,8 +408,6 @@ int sceMkdir(const char *name, int mode)
     return result;
 }
 
-#ifdef NONMATCHING
-/* Not matching: register allocation and store order around the request header. */
 int sceFormat(const char *dev, const char *blockdev, const void *arg, int arglen)
 {
     Sema sema;
@@ -433,13 +429,14 @@ int sceFormat(const char *dev, const char *blockdev, const void *arg, int arglen
     }
     if (!blockdev)
         sd->blockdev[0] = '\0';
-    else
+    else {
         for (i = 0; i < 1024; i++)
-        if ((sd->blockdev[i] = blockdev[i]) == '\0')
-            break;
-    if (i == 1024) {
-        sd->blockdev[1023] = '\0';
-        i = 1023;
+            if ((sd->blockdev[i] = blockdev[i]) == '\0')
+                break;
+        if (i == 1024) {
+            sd->blockdev[1023] = '\0';
+            i = 1023;
+        }
     }
     if (arglen > 0x400) {
         _sceFsSigSema();
@@ -454,8 +451,8 @@ int sceFormat(const char *dev, const char *blockdev, const void *arg, int arglen
     sid = CreateSema(&sema);
     sd->h.size = 4;
     sd->h.result = &result;
-    _send_data[0] = sid;
-    sceSifWriteBackDCache(sd, 0xC10);
+    sd->h.sid = sid;
+    sceSifWriteBackDCache(_send_data, 0xC10);
     if (sceSifCallRpc(_cd, 0xE, 0, _send_data, 0xC10, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sid);
         _sceFsSigSema();
@@ -471,7 +468,6 @@ int sceFormat(const char *dev, const char *blockdev, const void *arg, int arglen
     DeleteSema(sid);
     return result;
 }
-#endif
 
 int sceAddDrv(int drv)
 {
