@@ -6287,3 +6287,4 @@ clone__5Gnome src/main/gameobject.cpp
 clone__3Ant src/main/gameobject.cpp
 msg_run__8Catapult src/main/catapult.cpp
 __6PhPropG6Point3sP12_modelHeaderP14AnimationStatePcN25liPQ24item11descriptionf src/main/prop.cpp
+__10StaticFireG6Point3fif src/main/staticfire.cpp

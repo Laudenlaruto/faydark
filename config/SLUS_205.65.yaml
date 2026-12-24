@@ -1424,13 +1424,12 @@ segments:
       - [0x18D940, cpp, decomp/skilllevels_929]  # decompiled, see config/decompiled.txt
       - [0x18D978, cpp, decomp/shockprojectile_930]  # decompiled, see config/decompiled.txt
       - [0x18DA48, asm, main/SkillShock]  # 1 funcs
-      - [0x18DA68, asm, main/StaticFire]  # 1 funcs
-      - [0x18DD00, cpp, decomp/staticfire_931]  # decompiled, see config/decompiled.txt
-      - [0x18E088, asm, main/StaticFire_2]  # 2 funcs
+      - [0x18DA68, cpp, decomp/staticfire_931]  # decompiled, see config/decompiled.txt
+      - [0x18E088, asm, main/StaticFire]  # 2 funcs
       - [0x18EFF8, cpp, decomp/staticfire_932]  # decompiled, see config/decompiled.txt
       - [0x18F348, asm, main/static_initialization_and_destruction_0_28]  # 1 funcs
       - [0x18F490, cpp, decomp/staticfire_933]  # decompiled, see config/decompiled.txt
-      - [0x18F5E8, asm, main/StaticFire_3]  # 1 funcs
+      - [0x18F5E8, asm, main/StaticFire_2]  # 1 funcs
       - [0x18F608, cpp, decomp/skilllevels_934]  # decompiled, see config/decompiled.txt
       - [0x18F798, asm, main/GroundPoundEffect]  # 3 funcs
       - [0x190888, cpp, decomp/skilllevels_935]  # decompiled, see config/decompiled.txt

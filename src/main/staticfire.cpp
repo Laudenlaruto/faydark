@@ -169,6 +169,35 @@ StaticFire::StaticFire(Point3 at, short h, char **tags) : GameObject(at, 0, tags
         f6E = 1;
 }
 
+#include "creature.h"
+
+// The same with its life and size given; with four or more objects close by it burns half as long.
+StaticFire::StaticFire(Point3 at, float life, int n, float scale)
+    : GameObject(at, 0, 0), light(at + Point3(0.0f, 0.0f, 36.0f), 255, 128, 0, 0, 120.0f, 1.0f)
+{
+    f6F = 0;
+    f70 = 0;
+    init();
+    f7C = n;
+    f50 = life;
+    f68 *= scale;
+    f6E = 1;
+    GameObject *found[0x80];
+    Point3 lo(pos.x - 30.0f, pos.y - 30.0f, pos.z - 30.0f);
+    Point3 hi(pos.x + 30.0f, pos.y + 30.0f, pos.z + 30.0f);
+    objectFindInBox(lo, hi, found, 0x80);
+    int count = 0;
+    for (int i = 0; found[i]; i++) {
+        if (found[i] != this) {
+            if (typeid(*found[i]) == typeid(StaticFire))
+                lightDeactivate(&((StaticFire *)found[i])->light);
+            count++;
+        }
+    }
+    if (count >= 4)
+        f7C /= 2;
+}
+
 #ifdef NONMATCHING
 extern const char D_00486138[]; // "kel"
 extern "C" char *strstr(const char *, const char *);
