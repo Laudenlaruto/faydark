@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled, 14:20-15:40 UTC): AddParticle constructors, NPC::setState
+- Matched (3): both AddParticle constructors (main/AutoProp; the particle template at +0xAC is a member with a constructor) and NPC::setState
+  (main/NPC; it was short of an empty `case 2`).
+- main/FireArrowProjectile and main/SkillLightningWeapons had nothing left and are now `done` in the queue; only main/GameObject_3 stays
+  `wip` (67 type functions need a change to config/cflags.txt on the host, two swap templates do not match).
+- Tried without a match, left as they were: serviceResult (175/179), Skeleton::initType (264/269, the register solver found nothing),
+  monsterSpawn (508/522), inventoryLoad (94/109), drawCharacterCallBack (96/100).
+
 ## 2026-12-24 (interactive, seventh): SpellDiseaseShield::run
 - Matched (1): SpellDiseaseShield::run (748 instructions), in a file of its own. It needs the block that never runs, and a do-while(0) in the
   first particle loop; the project owner accepted both for this function (tools/fakematch_exceptions.txt). Six more functions have the

@@ -898,3 +898,7 @@ Look first for a real loop that ends there, such as a random point drawn until i
 
 Two constants that retail multiplies separately (`r * density * (r * 3.14159f)`) are merged by the compiler unless one half is computed in an
 inline of its own (`area(r)`).
+
+- **A constructor call before the inline member stores** means the data is a real member whose class has that constructor, not loose fields or
+  a helper that fills them.
+- **A switch that tests `== 1`, then `< 2`, then `== 0`** has one more case than its bodies suggest: an empty `case 2: break;` gives that order.
