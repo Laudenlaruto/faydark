@@ -6477,3 +6477,4 @@ Reset__6Cameraii                              src/main/camera.cpp
 soundStartGlobalMusic__FPci src/main/sound.cpp
 runMusicDucking__Fv src/main/sound.cpp
 soundContinueStreamRightNow__Fi src/main/sound.cpp
+soundStopSound__Fi src/main/sound.cpp

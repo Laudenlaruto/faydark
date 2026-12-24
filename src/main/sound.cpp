@@ -1,7 +1,114 @@
 // Unit main/soundFlushCommandBuffer: streams, channels and the command queue of the IOP sound driver.
+#include "resource.h"
 #include "sound.h"
+#include "soundsequence.h"
+
+extern "C" char *strcpy(char *dest, const char *src);
+
+extern float soundSfxVolume;
+extern int soundStereoEnable;
 
 extern char D_00474630[];       // "mouth.vat", the file of the global dialogs
+
+// Stops a channel, or every channel of a sequence when the handle names one.
+void soundStopSound(int id)
+{
+    if (id == -1)
+        return;
+    if (id & 0x8000) {
+        int n = id & 0xFF;
+        int spin = (id >> 8) & 0x7F;
+        if (sequence[n].id == spin)
+            sequence[n].active = 0;
+        for (int i = 0; i < 0x2B; i++) {
+            if ((channelInfo[i].flags & 4) && channelInfo[i].seq == n && channelInfo[i].spin == spin)
+                soundStopSound(i);
+        }
+    } else {
+        int core = channelVoiceInfo[id].core;
+        int voice = channelVoiceInfo[id].voice;
+        channelInfo[id].flags = 0;
+        koffs[core] |= 1 << voice;
+        kons[core] &= ~(1 << voice);
+    }
+}
+
+#ifdef NONMATCHING
+// 40/73: retail is 8 bytes longer around the clamps and the second command.
+// Sets the two sides of a playing channel.
+void soundChangeVolume(int id, float left, float right)
+{
+    if (id == -1)
+        return;
+    left *= soundSfxVolume;
+    right *= soundSfxVolume;
+    if (!soundStereoEnable)
+        left = right = (left + right) * 0.5f;
+    int l = (int)(left * 16383.0f);
+    int r = (int)(right * 16383.0f);
+    l = l <? 0x3FFF;
+    r = r <? 0x3FFF;
+    l = l >? 0;
+    r = r >? 0;
+    soundBatchCommand(1, channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1), l);
+    soundBatchCommand(1, channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x100, r);
+}
+#endif
+
+#ifdef NONMATCHING
+// 74/96: retail forms the addresses of the part fields in another order.
+// Adds a part to the queue of a stream: a piece of a file, or the whole file when no size is given.
+void soundStartStream(int id, char *file, int flags, int start, int size, int mode, int a, int b)
+{
+    int lsn, fsize;
+    int n = stream[id].count;
+    if (n < 8 && cdDirectoryLookup(file, &lsn, &fsize, 0)) {
+        fsize = (fsize + 15) & ~15;
+        strcpy(stream[id].part[n].name, file);
+        int bytes = fsize;
+        if (size >= 0)
+            bytes = size;
+        stream[id].part[n].flags = flags;
+        stream[id].part[n].f10 = start;
+        stream[id].part[n].f18 = start;
+        stream[id].part[n].mode = mode;
+        stream[id].part[n].f28 = b;
+        stream[id].part[n].f24 = a;
+        stream[id].part[n].f1C = bytes;
+        stream[id].part[n].f14 = bytes;
+        stream[id].count++;
+        soundPrintStream(id);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// 73/92: retail counts the queue entry between the stores of its id and its type.
+// Turns the keyed voices into commands and sends the frame's command queue to the IOP driver.
+void soundFlushCommandBuffer(void)
+{
+    kons[0] &= ~koffs[0];
+    kons[1] &= ~koffs[1];
+    for (int i = 0; i < 2; i++) {
+        if (kons[i] != 0) {
+            soundBatchCommand(2, i | 0x1500, kons[i]);
+            kons[i] = 0;
+        }
+    }
+    for (int j = 0; j < 2; j++) {
+        if (koffs[j] != 0) {
+            soundBatchCommand(2, j | 0x1600, koffs[j]);
+            koffs[j] = 0;
+        }
+    }
+    if (nmBatchCommands != 0) {
+        FlushCache(0);
+        sceSdTransToIOP(batchBuffer, batchIopBuffer, nmBatchCommands * sizeof(BatchCommand), 1);
+        sceSdRemote(1, 0x80B0, batchIopBuffer, 0, nmBatchCommands);
+        nmBatchCommands = 0;
+    }
+}
+#endif
 
 // Plays a music track of the global dialog table on stream 0, looped and at the ducked volume.
 void soundStartGlobalMusic(char *name, int flags)

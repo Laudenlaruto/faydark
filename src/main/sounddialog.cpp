@@ -4,6 +4,7 @@
 #include "creature.h"
 #include "list.h"
 #include "sound.h"
+#include "soundsequence.h"
 
 extern ResourceMap globalDialogDir;
 
@@ -112,26 +113,6 @@ void soundResetStream(int id)
     sceSifCallRpc(gCd, 0x60, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 
-struct SequenceSlot {           // 0x4C bytes: an animation whose sounds are playing
-    char pad00[4];
-    char active;                // 0x04
-    char pad05;
-    short f06;
-    AnimationHeader *anim;      // 0x08
-    char pad0C[0x1C];
-    ListHead owner;             // 0x28
-    Point3 pos;                 // 0x2C
-    unsigned short id;          // 0x38
-    char fixed;                 // 0x3A: 1 when it follows no object
-    char paused;                // 0x3B
-    char f3C;
-    char pad3D[3];
-    float volume;               // 0x40
-    float near;                 // 0x44
-    float far;                  // 0x48
-};
-
-extern SequenceSlot sequence[];
 extern char soundGroupLimit[];
 extern unsigned short seqIdSpinner;
 
@@ -405,7 +386,7 @@ void soundFadeStream(int n)
     int c = s->count;
     if (c < 8) {
         StreamPart *p = &s->part[c];
-        p->kind = 0;
+        p->name[0] = 0;
         p->mode = 2;
         p->f10 = 0;
         p->f18 = 0;

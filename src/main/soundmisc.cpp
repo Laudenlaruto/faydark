@@ -1,5 +1,4 @@
 // Unit main/soundFlushCommandBuffer: the small sound helpers.
-extern "C" int sceSdRemote(int rpc, int cmd, int arg1, int arg2);
 
 extern int nextChannel;
 

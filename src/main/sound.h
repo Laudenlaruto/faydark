@@ -12,11 +12,10 @@ struct DialogDirEntry {         // 0x50 bytes, the table ends with an entry with
 };
 
 struct StreamPart {             // 0x30 bytes
-    char kind;                  // 0x00
-    char pad01[0x0F];
+    char name[0x10];            // 0x00: the file the part streams
     int f10, f14, f18, f1C;     // 0x10
     int mode;                   // 0x20
-    char pad24[8];
+    int f24, f28;
     int flags;                  // 0x2C
 };
 
@@ -63,11 +62,13 @@ struct ChannelSound {           // what a channel plays
 struct ChannelInfo {            // 0x14 bytes
     ChannelSound *sound;        // 0x00
     unsigned short flags;       // 0x04: bits 1 and 4 mean the channel is in use
-    char pad06[0x0E];
+    short seq;                  // 0x06: the sequence it plays for
+    short spin;                 // 0x08: and the generation of that sequence's handle
+    char pad0A[0x0A];
 };
 
 struct VoiceInfo {
-    char core, voice;
+    signed char core, voice;
 };
 
 struct BatchCommand {           // queued for the IOP, sent once per frame
@@ -92,6 +93,14 @@ inline void soundBatchCommand(int type, int id, int value)
     }
 }
 
+extern int kons[2];             // voices to key on, a bit each, per core
+extern int koffs[2];            // voices to key off
+extern int batchIopBuffer;      // IOP memory that receives the command queue
+
+extern "C" int FlushCache(int mode);
+extern "C" void sceSdTransToIOP(void *src, int dest, int size, int mode);
+extern "C" int sceSdRemote(int ret, int command, ...);
+
 extern float soundMusicVolume;
 extern float musicDuckAmount;
 extern float desiredMusicDuckAmount;
@@ -99,6 +108,8 @@ extern float desiredMusicDuckAmount;
 DialogDirEntry *soundFindGlobalDialog(char *name);
 void soundSetStreamVolume(int stream, float vol);
 int soundGetStreamPlayStatus(int stream);
+void soundPrintStream(int stream);
+void soundStopSound(int id);
 void soundStartStream(int stream, char *file, int volume, int start, int size, int a, int b, int c);
 
 #endif
