@@ -22,8 +22,8 @@ void doHelpfulMessage(int p, int owner, screenStruct *s, int a, int b, item::des
 // Draws the gold and weight of an open inventory screen, then its help message.
 void inventoryDraw(int p)
 {
-    int *owner = &inventory[p].f34;
     InventoryState *s = &inventory[p];
+    int *owner = &inventory[p].f34;
     PlayerGold *g = &player[*owner];
     if (s->f4C != 2) {
         displayGold((playerStruct *)g, (screenStruct *)s);

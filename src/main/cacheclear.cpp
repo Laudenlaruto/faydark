@@ -234,9 +234,9 @@ void textureInitTexture(_worldHeader *w, _texture *t, unsigned char *map, char *
 {
     if (t->drawFrame)
         return;
-    int addr = t->tableAt;
-    t->f0A = -0x5805;
     t->drawFrame = -1;
+    t->f0A = -0x5805;
+    int addr = t->tableAt;
     addr = (int)PAGE_ADDRESS(page, map, addr);
     int flags = (unsigned short)t->flags;
     t->tableAt = addr;

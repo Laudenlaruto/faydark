@@ -92,10 +92,10 @@ int SkillHammerOfWrath::cast(int rank, Creature *c, Point3 at, short heading)
     who->glow2[0] = -100;
     who->glow[0] = -100;
     who->glow2[1] = -100;
-    who->glow[1] = -100;
+    who->glow2[2] = -100;
     who->glow2[3] = 0;
     who->glow[3] = 0;
-    who->glow2[2] = -100;
+    who->glow[1] = -100;
     new (blockAlloc(0x5C)) GlowingShaft(at, 0x5A, 0x56, 0x7E, 0xFA);
     new (blockAlloc(0xBC)) LightEffect(at + Point3(0.0f, 0.0f, 36.0f), 0.0f, 155.0f, 255.0f, -96.0f, 0.0f, 0.0f, 0.0f,
                                        0.0f, 180.0f, 144.0f, 0.0f, 1.0f, 0, 0);

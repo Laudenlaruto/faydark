@@ -369,9 +369,9 @@ void VIMatrix44D::InvertAffine(const VIMatrix44D &m)
         *o30 = 0.0 - (row[0].x * *t0 + *o10 * *t1 + *o20 * *t2);
         *o31 = 0.0 - (*o01 * *t0 + *o11 * *t1 + *o21 * *t2);
         *o32 = 0.0 - (*o02 * *t0 + *o12 * *t1 + *o22 * *t2);
-        row[0].w = 0.0;
-        row[1].w = 0.0;
         row[2].w = 0.0;
+        row[1].w = 0.0;
+        row[0].w = 0.0;
         row[3].w = 1.0;
     }
 }

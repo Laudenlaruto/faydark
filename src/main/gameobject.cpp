@@ -1770,10 +1770,10 @@ int objectPutSaveData(char *buf, int filter)
     int hasData = flags & 1;
     int resolved = flags & 2;
     h->flags = flags | 2;
-    lightStart.i = 1.0f;
+    lightStart.g = 0;
     poolOffset = h->pool + buf;
     int count = h->count;
-    lightStart.g = 0;
+    lightStart.i = 1.0f;
     if (count > 0) {
         int left = count;
         do {
@@ -2371,8 +2371,8 @@ void showNetPlayerStatus()
             unsigned short ubuf[128];
             LaunchPeer *peer = &launchPeers[i];
             int x = i * 148 + baseX;
-            int cx = x + 0x36;
             fontStart(smallFont, 6, 0x80425D5F, -1);
+            int cx = x + 0x36;
             if (i == 0) {
                 fontPrintCenteredu(cx, 0x46, textGetString((char *)D_00460B30), 1000000);
             } else {

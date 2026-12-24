@@ -1260,18 +1260,18 @@ void gameInit(void)
         infoButton = 0x80;
         dropButtonFontChar = 0x7C;
         infoButtonFontChar = 0x7D;
-        padAcceptButtonFontChar = 0x7E;
-        padBackButtonFontChar = 0x7B;
         padAcceptButton = 0x40;
+        padBackButtonFontChar = 0x7B;
+        padAcceptButtonFontChar = 0x7E;
         padBackButton = 0x20;
         equipButton = 0x40;
         equipButtonFontChar = 0x7E;
     } else if (controlStyle == 0) {
         dropButton = 0x80;
         dropButtonFontChar = 0x7C;
-        padAcceptButtonFontChar = 0x7B;
-        padBackButtonFontChar = 0x7E;
         padAcceptButton = 0x20;
+        padBackButtonFontChar = 0x7E;
+        padAcceptButtonFontChar = 0x7B;
         padBackButton = 0x140;
         equipButton = 0x20;
         equipButtonFontChar = 0x7B;
@@ -1281,11 +1281,11 @@ void gameInit(void)
         attackButton[i] = MC_GameConfig.buttons[i].attack;
         spellButton1[i] = MC_GameConfig.buttons[i].spell1;
         spellButton2[i] = MC_GameConfig.buttons[i].spell2;
+        energyPotionButton[i] = MC_GameConfig.buttons[i].energyPotion;
         actionButton[i] = MC_GameConfig.buttons[i].action;
-        automapButton[i] = MC_GameConfig.buttons[i].automap;
         blockButton[i] = MC_GameConfig.buttons[i].block;
         healthPotionButton[i] = MC_GameConfig.buttons[i].healthPotion;
-        energyPotionButton[i] = MC_GameConfig.buttons[i].energyPotion;
+        automapButton[i] = MC_GameConfig.buttons[i].automap;
     }
     soundSfxVolume = MC_GameConfig.sfxVolume;
     soundMusicVolume = MC_GameConfig.musicVolume;

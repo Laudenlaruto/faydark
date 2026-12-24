@@ -889,8 +889,8 @@ void item::dropGold(Point3 pos, int amount)
         scaleTo(&b, &a, 3.0f);
         b.z = 0.0f;
         at.x = b.x + pos.x;
-        at.y = b.y + pos.y;
         at.z = pos.z;
+        at.y = b.y + pos.y;
         h = worldFindHeight(world, at, 12.0f);
         if (fabsf(h - pos.z) < 6.0f) {
             pos.x += b.x;

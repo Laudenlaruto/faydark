@@ -91,9 +91,9 @@ float advanceFrame(float time)
             int partners = netGetNmConnectedPartners();
             if (netNmReady < atLeast(partners, 1)) {
                 displayFrame--;
-                displayActionPos--;
-                time = displayFrame * 0.016666666f;
                 cutTime -= 0.016666666f;
+                time = displayFrame * 0.016666666f;
+                displayActionPos--;
                 break;
             }
             netWeSentReady = 0;

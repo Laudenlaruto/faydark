@@ -177,14 +177,14 @@ void WoodElfSoldier::TurnToFaceEdge()
             wanderTarget = probe;
         } else {
             Point3 c(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
-            probe.x += c.x;
             probe.y += c.y;
+            probe.x += c.x;
             if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
                 wanderTarget = probe;
             } else {
                 Point3 d(icos(-0x4000) * 30.0f, isin(-0x4000) * 30.0f, 0.0f);
-                probe.x += d.x;
                 probe.y += d.y;
+                probe.x += d.x;
                 if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f)
                     wanderTarget = probe;
             }
