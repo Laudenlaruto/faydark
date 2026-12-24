@@ -1607,8 +1607,6 @@ OniBall::OniBall(Point3 pos, int, GameObject *owner, _vagHeader *) : Projectile(
 
 extern char D_004708E8[];   // sound lump of the sparks' hit
 
-#ifdef NONMATCHING
-// Draft, not yet compared: the description's attribute loops are the usual unreproduced shape (see DummyDamager::msg_collision).
 // A spell's sparks hit an enemy of the caster once: a flash of light, a sound and an attack worth 0 with attribute 0x1F
 // carrying the spell's two values.
 void Sparks::msg_collision(GameObject *other)
@@ -1626,12 +1624,11 @@ void Sparks::msg_collision(GameObject *other)
             int va = fAC;
             int vb = fA8;
             setAttribute(&desc, 0x1F, 100, va, vb);
-            gameAttackResolver(other, owner, 0.0f, 0.0f, 10000000, 0, 0, 0xC060, &desc, false);
+            gameAttackResolver(other, owner, 0.0f, 0.0f, 10000000, va, vb, 0xC060, &desc, false);
             f54 = 0;
         }
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft. Chains the platforms: the neighbours (box of 156 x 156 x 60) that are FallPlatforms not yet visited this frame and

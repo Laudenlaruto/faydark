@@ -520,8 +520,8 @@ public:
     void msg_draw();
 #ifdef NONMATCHING
     void msg_run();
-    void msg_collision(GameObject *other);
 #endif
+    void msg_collision(GameObject *other);
 };
 
 class OniBall : public Projectile {

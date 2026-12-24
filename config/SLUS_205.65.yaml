@@ -949,8 +949,8 @@ segments:
       - [0x115910, cpp, decomp/savepointpokename_598]  # decompiled, see config/decompiled.txt
       - [0x115A78, cpp, decomp/rolldoorctor_599]  # decompiled, see config/decompiled.txt
       - [0x115BE8, cpp, decomp/container_600]  # decompiled, see config/decompiled.txt
-      - [0x116970, asm, main/Sparks]  # 2 funcs
-      - [0x117248, cpp, decomp/container_601]  # decompiled, see config/decompiled.txt
+      - [0x116970, asm, main/Sparks]  # 1 funcs
+      - [0x117028, cpp, decomp/container_601]  # decompiled, see config/decompiled.txt
       - [0x1173D8, asm, main/IceBall]  # 1 funcs
       - [0x117860, cpp, decomp/container_602]  # decompiled, see config/decompiled.txt
       - [0x117A38, asm, main/Container]  # 1 funcs

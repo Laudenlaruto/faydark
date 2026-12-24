@@ -6296,3 +6296,4 @@ msg_run__21PoisonArrowProjectile src/main/poisonarrowrun.cpp
 msg_run__19MultiFireProjectile src/main/multifireprojectile.cpp
 msg_run__22ExplodeArrowProjectile src/main/explodearrowcollision.cpp
 msg_collision__13SnowballSpellP10GameObject   src/main/goblin.cpp
+msg_collision__6SparksP10GameObject           src/main/container.cpp
