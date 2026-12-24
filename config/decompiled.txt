@@ -6470,3 +6470,5 @@ sceSymlink src/lib/sce/sceFsIobSemaMK.c
 sceReadlink src/lib/sce/sceFsIobSemaMK.c
 sceMount src/lib/sce/sceFsIobSemaMK.c
 sceDevctl src/lib/sce/sceFsIobSemaMK.c
+sceGetstat src/lib/sce/sceFsIobSemaMK.c
+sceChstat src/lib/sce/sceFsIobSemaMK.c
