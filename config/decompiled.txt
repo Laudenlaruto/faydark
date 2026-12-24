@@ -6454,3 +6454,6 @@ get_iob src/lib/sce/sceFsIobSemaMK.c
 _sceFsSemInit src/lib/sce/sceFsIobSemaMK.c
 _sceFsWaitS src/lib/sce/sceFsIobSemaMK.c
 sceClose src/lib/sce/sceFsIobSemaMK.c
+sceFsReset src/lib/sce/sceFsIobSemaMK.c
+sceDopen src/lib/sce/sceFsIobSemaMK.c
+_fs_version src/lib/sce/sceFsIobSemaMK.c
