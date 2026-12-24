@@ -264,10 +264,11 @@ function render(d) {
   const partialUnits = d.queue.filter((u) => u.status === "partial").length;
   const day = d.history.filter((h) => h.t > now - 86400);
   const before = d.history.filter((h) => h.t <= now - 86400);
-  const dayGain = day.length ? day[day.length - 1].functions - (before.length ? before[before.length - 1].functions : 0) : 0;
+  const dayGain = day.length ? day[day.length - 1].listed - (before.length ? before[before.length - 1].listed : 0) : 0;
   $("tiles").innerHTML = [
     tile("Functions matched", `${nf.format(p.functions)} <small>/ ${nf.format(p.total_functions)}</small>`,
-      `${fmtPct(p.functions / p.total_functions)} · +${dayGain} in the last 24 h`, p.functions / p.total_functions),
+      `${fmtPct(p.functions / p.total_functions)} · +${dayGain} in the last 24 h · plus ${nf.format(p.other_functions)} of ` +
+      `${nf.format(p.total_other_functions)} small ones outside the main code`, p.functions / p.total_functions),
     tile("Code bytes from C++", `${fmtPct(p.bytes / p.total_bytes, 3)}`,
       `${nf.format(p.bytes)} of ${nf.format(p.total_bytes)} bytes`, p.bytes / p.total_bytes),
     tile("Current unit", wip ? esc(wip.unit.replace(/^main\//, "")) : "–",

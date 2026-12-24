@@ -82,6 +82,36 @@ def retail_funcs():
     return cached("retail", mtime(ORIG), load)
 
 
+def code_index():
+    """(where, inside, outside): where maps a name of config/decompiled.txt to its (address, size); inside and outside are the
+    {address: size} of the functions in the main code (CODE_RANGES) and of those stored elsewhere (template code between the data
+    of .srs). Statics that share a name are listed as name_ADDRESS."""
+    def load():
+        by_name, inside, outside = {}, {}, {}
+        e = ELFFile(open(ORIG, "rb"))
+        for s in e.get_section_by_name(".symtab").iter_symbols():
+            if s.name and s["st_info"]["type"] == "STT_FUNC" and s["st_size"]:
+                a, z = s["st_value"], s["st_size"]
+                by_name.setdefault(s.name, []).append((a, z))
+                (inside if any(lo <= a < hi for lo, hi in CODE_RANGES) else outside)[a] = z
+        where = {}
+        for n, v in by_name.items():
+            where[n] = v[0]
+            for a, z in v:
+                where[f"{n}_{a:08X}"] = (a, z)
+        return where, inside, outside
+    return cached("code-index", mtime(ORIG), load)
+
+
+def tally(names) -> dict:
+    """The matched functions and bytes of a list of names, in the main code and elsewhere. `listed` is all of them."""
+    where, inside, outside = code_index()
+    addrs = {where[n][0] for n in names if n in where}
+    a, b = [x for x in addrs if x in inside], [x for x in addrs if x in outside]
+    return {"functions": len(a), "bytes": sum(inside[x] for x in a),
+            "other_functions": len(b), "other_bytes": sum(outside[x] for x in b), "listed": len(set(names))}
+
+
 def parse_decompiled(text: str) -> list[str]:
     return [l.split()[0] for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
 
@@ -91,13 +121,12 @@ def parse_decompiled(text: str) -> list[str]:
 def progress_history(head: str):
     """One point per commit that changed config/decompiled.txt."""
     def load():
-        sizes = retail_funcs()
         pts = []
         for line in git("log", "--reverse", "--format=%H%x09%ct%x09%s", "--", "config/decompiled.txt").splitlines():
             h, t, subject = line.split("\t", 2)
             names = cached(("decomp-at", h), h, lambda: parse_decompiled(git("show", f"{h}:config/decompiled.txt")))
             pts.append({"t": int(t), "commit": h[:7], "subject": subject,
-                        "functions": len(names), "bytes": sum(sizes.get(n, 0) for n in names)})
+                        **tally(names)})
         return pts
     return cached("history", head, load)
 
@@ -412,7 +441,6 @@ def agent_state(runs):
 
 def status():
     head = git("rev-parse", "HEAD").strip()
-    sizes = retail_funcs()
     done = set(parse_decompiled((ROOT / "config" / "decompiled.txt").read_text()))
     logs = sorted(LOGDIR.glob("*.log"), reverse=True) if LOGDIR.is_dir() else []
     runs = [parse_run(l) for l in logs if LOG_NAME.match(l.name[:-4])][:60]
@@ -423,15 +451,15 @@ def status():
         end = r["end"] or time.time()
         before = [p for p in hist if p["t"] < r["start"]]
         during = [p for p in hist if r["start"] <= p["t"] <= end + 120]
-        r["functions_delta"] = (during[-1]["functions"] - (before[-1]["functions"] if before else 0)) if during else 0
+        r["functions_delta"] = (during[-1]["listed"] - (before[-1]["listed"] if before else 0)) if during else 0
     commits = [dict(zip(("commit", "t", "subject", "author"), l.split("\t", 3)))
                for l in git("log", "-20", "--format=%h%x09%ct%x09%s%x09%an").splitlines()]
     return {
         "now": time.time(), "head": head[:7],
         "agent": agent_state(runs),
         "quota": quota,
-        "progress": {"functions": len(done), "total_functions": len(sizes),
-                     "bytes": sum(sizes.get(n, 0) for n in done), "total_bytes": GAME_CODE},
+        "progress": {**tally(done), "total_functions": len(code_index()[1]), "total_bytes": sum(code_index()[1].values()),
+                     "total_other_functions": len(code_index()[2]), "total_other_bytes": sum(code_index()[2].values())},
         "history": hist,
         "queue": queue(done),
         "runs": runs,

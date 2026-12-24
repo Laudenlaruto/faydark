@@ -6,6 +6,9 @@ Newest first. One entry per working session / scheduled run.
 - Matched (1): SpellFireWeapons::run (784 instructions), which completes the three weapon spells. It needs the same block that never runs as
   the lightning and cold ones; the project owner accepted it for this function too (tools/fakematch_exceptions.txt). Eight more functions
   have the same trace and stay drafts.
+- tools/progress.py counted matched code stored outside the main code (template functions between the data of .srs, 79,292 bytes) against a
+  total that leaves it out, so every percentage logged before this was too high: 39.072% was 37.008%. It is now shown apart. The dashboard's
+  function total had the same mix (6378 of 10508; now 5480 of 10644 in the main code, and 898 of 3726 elsewhere).
 
 ## 2026-12-24 (interactive, fourth): the spells
 - Matched (24): the `run` functions of SpellRoot, SpellClericRoot, SpellEntangle, SpellBash, SpellShieldBash, SpellCriticalHit,
