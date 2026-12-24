@@ -377,6 +377,7 @@ public:
     WoodElfSoldier *findCommander();
     int joinCommander();
     void leaveCommander();
+    int commanderValid();
     void msg_draw();
     void drawArrow();
     void setState(int newState);

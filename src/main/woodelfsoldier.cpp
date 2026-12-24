@@ -2,6 +2,7 @@
 #include "monsters.h"
 #include "list.h"
 #include "vec.h"
+#include "player.h"
 
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 void matRot(Matrix34 *m, int axis, short ang);
@@ -298,6 +299,174 @@ void WoodElfSoldier::dropItem(int item)
 }
 
 
+
+// The soldier's states: standing (0), wandering (1), walking (2), chasing (3), fleeing (7), the attacks (5, 6, 14, 15),
+// the flinches (8, 13), idle (9) and death (10).
+void WoodElfSoldier::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    if (newState == 13)
+        flags64 |= 0x200;
+    else
+        flags64 &= ~0x200;
+    switch (newState) {
+    case 0:
+        f100 = stunStart + eRand() % 120 + 120;
+        if (variant == 1 && bNextToEdge())
+            f100 = stunStart + eRand() % 60;
+        if (variant == 0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.3f, 3);
+        else if (variant == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.3f, 3);
+        else if (variant == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[30].anim, 0.3f, 3);
+        else if (variant == 3)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = Point3(getSmartRandomDestination(300));
+        moveSpeed = 100.0f;
+        if (variant == 0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.3f, 3);
+        if (variant == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.3f, 3);
+        if (variant == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.3f, 3);
+        if (variant == 3) {
+            moveSpeed = 150.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[33].anim, 0.3f, 3);
+        }
+        animGlobalSync(&animation);
+        f100 = stunStart + eRand() % 120 + 300;
+        break;
+    case 2:
+        resetRouting();
+        moveSpeed = 100.0f;
+        if (variant == 0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.3f, 3);
+        if (variant == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.3f, 3);
+        if (variant == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[20].anim, 0.3f, 3);
+        if (variant == 3)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[37].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 7:
+        resetRouting();
+        moveSpeed = 150.0f;
+        if (variant == 0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.3f, 3);
+        if (variant == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[23].anim, 0.3f, 3);
+        if (variant == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.3f, 3);
+        if (variant == 3)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[33].anim, 0.3f, 3);
+        f100 = stunStart + 120;
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (variant == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.3f, 3);
+            moveSpeed = 150.0f;
+        }
+        if (variant == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.3f, 3);
+            moveSpeed = 100.0f;
+        }
+        if (variant == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.3f, 3);
+            moveSpeed = 150.0f;
+        }
+        if (variant == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[33].anim, 0.3f, 3);
+            moveSpeed = 150.0f;
+        }
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        if (variant == 0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+        if (variant == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[30].anim, 0.1f, 3);
+        if (variant == 3)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[32].anim, 0.1f, 3);
+        if (variant == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.1f, 3);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[29].anim, 0.3f, 3);
+        f100 = stunStart + 60;
+        break;
+    case 6:
+        if (variant == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 0.1f, 8);
+        }
+        if (variant == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[30].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[27].anim, 0.1f, 0.1f, 8);
+        }
+        if (variant == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[32].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[35].anim, 0.1f, 0.1f, 8);
+        }
+        f100 = eRand() % 10;
+        break;
+    case 15:
+        if (variant == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[24].anim, 0.1f, 0.1f, 8);
+        }
+        if (variant == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[32].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[24].anim, 0.1f, 0.1f, 8);
+        }
+        f100 = eRand() % 10 + 10;
+        break;
+    case 14:
+        if (variant == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[25].anim, 0.1f, 0.1f, 8);
+        }
+        f100 = eRand() % 60 + 60;
+        break;
+    case 9:
+        if (variant == 0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.3f, 3);
+        else if (variant == 1)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[21].anim, 0.3f, 3);
+        else if (variant == 2)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[30].anim, 0.3f, 3);
+        else if (variant == 3)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.3f, 3);
+        break;
+    case 8:
+        if (state == 9)
+            newState = 9;
+        else if (state == 6 && (animation.status & 8))
+            newState = 6;
+        else if (variant == 2)
+            animAddOneShot(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 0.1f, 0x10);
+        else
+            newState = state;
+        break;
+    case 10:
+        if (commanderValid())
+            leaveCommander();
+        if (!(flags & 2))
+            dropItem(1);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.3f, 6);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.6f, 0.25f, 0);
+        vfnC0();
+        break;
+    }
+    state = newState;
+}
 
 // Puts itself in the first free entry of the commander list.
 void WoodElfSoldier::addCommander()
