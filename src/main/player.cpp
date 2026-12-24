@@ -646,8 +646,8 @@ void Player::playerRegenerateEnergy()
     }
 }
 
-extern int fadeTimer[4][7];           // per player: the countdowns and heights of the fading HUD icons
-extern int fadeIconY[4][7];
+extern int fadeTimer[][7];           // per player: the countdowns and heights of the fading HUD icons
+extern int fadeIconY[][7];
 extern int abilityTable[5][4];          // per class: the starting attributes
 void playerRecomputeWeight(int p);
 void setupDefaultEquipment(int p);
@@ -2483,3 +2483,151 @@ int Player::getSkillRank(int skill)
 {
     return playerGetSkillRank(slot, skill);
 }
+
+#ifdef NONMATCHING
+extern char interfaceOn;
+extern void *invGrid;
+char scriptGetGameState(char *name);
+void scriptSetGameState(char *name, int value);
+unsigned short *textGetString(char *id);
+void multiHudAddHelpMessage(int p, unsigned short *title, unsigned short *text, int second);
+int netPlayerIsLocal(int p);
+void msgInventoryGridDropItem(int p, int f22, char category, int x, int y, int d, int page);
+void removeItemFromInventory(int player, int index, int page, int drop);
+int hudGetFadeIconPos(int p, int which);
+extern const char D_004660F8[], D_00466108[], D_00466118[];
+
+// NONMATCHING: 476/510 aligned, size 0x818 vs 0x828; the two potion step clamps load in another order and retail forms
+// the inventory grid cell address twice.
+// Drinks a health (kind 0 and 2-4) or mana (kind 1 and 5-7) potion from the third inventory page. Kinds 0 and 1 pick the
+// potion that fits what is missing, else the best one carried.
+void Player::drinkPotion(int kind, int b, int c, int d)
+{
+    if (flags & 0x20000)
+        return;
+    PlayerGold *g = &player[slot];
+    if (g->hp <= 0.0f)
+        return;
+    float step = g->hpv.maxHp * (1.0f / 480.0f);
+    g->healthPoolStep = 0.49999999f < step ? 0.49999999f : step;
+    step = g->energy.max * (1.0f / 480.0f);
+    g->energyPoolStep = 0.49999999f < step ? 0.49999999f : step;
+    float energyTotal = g->energy.current + g->energy.pool;
+    float hpTotal = g->hp + g->hpv.healthPool;
+    if (kind >= 2 && !scriptGetGameState((char *)D_004660F8)) {
+        scriptSetGameState((char *)D_004660F8, 1);
+        unsigned short *title = textGetString((char *)D_00466108);
+        unsigned short *text = textGetString((char *)D_00466118);
+        multiHudAddHelpMessage(slot, title, text, 0);
+    }
+    if (kind == 0) {
+        if (g->hpv.maxHp <= hpTotal)
+            return;
+        int found[9];
+        for (int n = 0; n < 9; n++)
+            found[n] = -1;
+        static char *potionType[9] = {
+            (char *)D_00465F08, (char *)D_00466130, (char *)D_00466140, (char *)D_00466150, (char *)D_00466160,
+            (char *)D_00466170, (char *)D_00466180, (char *)D_00466190, (char *)D_004661A0};
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < g->pages[2].used; j++) {
+                if (!strcmp(g->invEntries(2)[j].entry->name, potionType[i]))
+                    found[i] = j;
+            }
+        }
+        int k;
+        if (kind == 0) {
+            k = (int)(g->hpv.maxHp - hpTotal + 1.0f) / 60;
+            if (k > 8)
+                k = 8;
+            if (found[k] < 0) {
+                k = -1;
+                for (int n = 8; n >= 0; n--) {
+                    if (found[n] >= 0) {
+                        k = n;
+                        break;
+                    }
+                }
+            }
+        } else {
+            k = 4 - kind;
+        }
+        if (k != -1) {
+            g->hpv.healthPool += (float)(k + 1) * 60.0f;
+            if (g->hpv.maxHp < g->hp + g->hpv.healthPool)
+                g->hpv.healthPool = g->hpv.maxHp - g->hp;
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
+            if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
+                msgInventoryGridDropItem(slot, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].pad22, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].entry->category, b, c, d, 2);
+            } else {
+                int j = found[k];
+                if (--g->invEntries(2)[j].quantity == 0)
+                    removeItemFromInventory(slot, j, 2, 0);
+            }
+            int left = playerGetPotionsLeft(slot, 0);
+            if (left >= 1 && left <= 5) {
+                (&fadeTimer[0][4])[slot * 7] = 240;
+                (&fadeIconY[0][4])[slot * 7] = hudGetFadeIconPos(slot, 4);
+            }
+            playerRecomputeWeight(slot);
+        } else {
+            (&fadeTimer[0][1])[slot * 7] = 120;
+            (&fadeIconY[0][1])[slot * 7] = hudGetFadeIconPos(slot, 1);
+        }
+    } else {
+        if (g->energy.max <= energyTotal)
+            return;
+        int found[9];
+        for (int n = 0; n < 9; n++)
+            found[n] = -1;
+        static char *potionType[9] = {
+            (char *)D_00465F20, (char *)D_004661B0, (char *)D_004661C8, (char *)D_004661E0, (char *)D_004661F0,
+            (char *)D_00466208, (char *)D_00466220, (char *)D_00466230, (char *)D_00466248};
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < g->pages[2].used; j++) {
+                if (!strcmp(g->invEntries(2)[j].entry->name, potionType[i]))
+                    found[i] = j;
+            }
+        }
+        int k;
+        if (kind == 1) {
+            k = (int)(g->energy.max - energyTotal + 1.0f) / 60;
+            if (k > 8)
+                k = 8;
+            if (found[k] < 0) {
+                k = -1;
+                for (int n = 8; n >= 0; n--) {
+                    if (found[n] >= 0) {
+                        k = n;
+                        break;
+                    }
+                }
+            }
+        } else {
+            k = 7 - kind;
+        }
+        if (k != -1) {
+            g->energy.pool += (float)(k + 1) * 60.0f;
+            if (g->energy.max < g->energy.current + g->energy.pool)
+                g->energy.pool = g->energy.max - g->energy.current;
+            soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
+            if (interfaceOn && netPlayerIsLocal(slot) && invGrid) {
+                msgInventoryGridDropItem(slot, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].pad22, ((item::description (*)[75])((char *)invGrid + slot * 0x23988 + 2 * 0xBDD8))[b][c].entry->category, b, c, d, 2);
+            } else {
+                int j = found[k];
+                if (--g->invEntries(2)[j].quantity == 0)
+                    removeItemFromInventory(slot, j, 2, 0);
+            }
+            int left = playerGetPotionsLeft(slot, 1);
+            if (left >= 1 && left <= 5) {
+                (&fadeTimer[0][5])[slot * 7] = 240;
+                (&fadeIconY[0][5])[slot * 7] = hudGetFadeIconPos(slot, 5);
+            }
+            playerRecomputeWeight(slot);
+        } else {
+            (&fadeTimer[0][2])[slot * 7] = 120;
+            (&fadeIconY[0][2])[slot * 7] = hudGetFadeIconPos(slot, 2);
+        }
+    }
+}
+#endif
