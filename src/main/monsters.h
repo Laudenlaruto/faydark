@@ -76,9 +76,10 @@ public:
     signed char variant;        // 0x3C0: draws its second texture when set
     int f3C4;                   // 0x3C4
     signed char kind;           // 0x3C8: 1 and 2 are the glowing kinds
-    int f3CC;                   // 0x3CC
+    float f3CC;                 // 0x3CC
     int f3D0;                   // 0x3D0
     int f3D4;                   // 0x3D4
+    int f3D8;                   // 0x3D8
     Ant(Point3 pos, short h, char **tags, char *name, char type);
     GameObject *clone();
     void msg_draw();
@@ -394,7 +395,6 @@ public:
 
 class Scorpion : public Creature {
 public:
-    char pad4D[0x3C0 - sizeof(Creature)];
     signed char variant;        // 0x3C0
     Scorpion(Point3 pos, short h, char **tags);
     void setState(int newState);

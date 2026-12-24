@@ -21,7 +21,6 @@ GameObject *Goblin::clone() { return new (blockAlloc(sizeof(Goblin))) Goblin(*th
 GameObject *LavaMonster::clone() { return new (blockAlloc(sizeof(LavaMonster))) LavaMonster(*this); }
 GameObject *MaleDarkElf::clone() { return new (blockAlloc(sizeof(MaleDarkElf))) MaleDarkElf(*this); }
 GameObject *Orc::clone() { return new (blockAlloc(sizeof(Orc))) Orc(*this); }
-GameObject *Scorpion::clone() { return new (blockAlloc(sizeof(Scorpion))) Scorpion(*this); }
 GameObject *Skeleton::clone() { return new (blockAlloc(sizeof(Skeleton))) Skeleton(*this); }
 GameObject *Skelight::clone() { return new (blockAlloc(sizeof(Skelight))) Skelight(*this); }
 GameObject *SpiderQueen::clone() { return new (blockAlloc(sizeof(SpiderQueen))) SpiderQueen(*this); }

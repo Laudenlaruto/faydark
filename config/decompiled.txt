@@ -6279,3 +6279,4 @@ clone__6Spider src/main/gameobject.cpp
 clone__9CdEyeball src/main/gameobject.cpp
 clone__6Wraith src/main/gameobject.cpp
 clone__7AntWave src/main/gameobject.cpp
+clone__8Scorpion src/main/gameobject.cpp
