@@ -56,3 +56,18 @@ int map::willDraw(_worldHeader *world, float scale)
         return 0;
     return 1;
 }
+
+namespace map {
+// Two bytes a tile, 216 tiles a row: the second byte's high nibble is how much of the tile has been seen.
+struct Tile { unsigned char kind, seen; };
+void revealEntireMap(void)
+{
+    for (int i = 0; i < mapheight; i++) {
+        for (int j = 0; j < mapwidth; j++) {
+            Tile *t = &((Tile *)maptiles)[i * 216 + j];
+            t->seen |= 0xF0;
+        }
+    }
+    revealed = 1;
+}
+}
