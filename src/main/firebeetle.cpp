@@ -199,7 +199,7 @@ FireFly::FireFly(Point3 at, short h, char **tags) : FireBeetle(at, h, tags, 0), 
     createdFrame = frameNm;
     fAC = 0x12;
     flags64 |= 0x101000;
-    f100 = (GameObject *)0x168;
+    f100 = 0x168;
     speedScale = 0.5f;
     active = 0;
     animInitState(&animation);
@@ -305,7 +305,7 @@ void FireBeetle::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 60 + 0x78);
+        f100 = stunStart + eRand() % 60 + 0x78;
         animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 0.5f, 3);
         break;
     case 1:
@@ -343,12 +343,12 @@ void FireBeetle::setState(int newState)
     case 6:
         animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, 0.1f, 3);
         animAddOneShot(&animation,(AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(eRand() % 20 + 20);
+        f100 = eRand() % 20 + 20;
         break;
     case 14:
         animAddTransitionTo(&animation,(AnimationHeader *)resources[12].anim, 0.1f, 3);
         animAddOneShot(&animation,(AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(eRand() % 20 + 20);
+        f100 = eRand() % 20 + 20;
         *(int *)((char *)this + 0x3C4) = stunStart + 0x12C;
         break;
     case 9:
@@ -358,7 +358,7 @@ void FireBeetle::setState(int newState)
         if (state == 9 || (state == 6 && (animation.status & 8))) {
             newState = state;
         } else if (state == 13) {
-            f100 = (GameObject *)(stunStart + eRand() % 60 + 0x78);
+            f100 = stunStart + eRand() % 60 + 0x78;
             animAddTransitionTo(&animation,(AnimationHeader *)resources[10].anim, 2.0f, 3);
             animAddOneShot(&animation,(AnimationHeader *)resources[13].anim, 0.01f, 0.1f, 8);
             newState = 0;

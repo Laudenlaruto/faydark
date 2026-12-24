@@ -187,12 +187,12 @@ public:
     float speedScale;           // 0xE0
     float fE4;                  // 0xE4
     short statE;                // 0xE8
-    int active;                 // 0xEC: within activation range
-    int wasActive;              // 0xF0
+    bool active;                // 0xEC: within activation range
+    bool wasActive;             // 0xF0
     int chunkSet;               // 0xF4
     int createdFrame;           // 0xF8: frameNm when the creature was constructed (Generator)
     int f0FC;                 // 0xFC: frame of the last glow trigger (draw compares it with frameNm)
-    GameObject *f100;           // 0x100
+    int f100;                   // 0x100
 
     Point3 routeTarget;         // 0x104: x and y are -1 when unset
     Point3 wanderTarget;        // 0x110
@@ -215,7 +215,7 @@ public:
     int routeCount;             // 0x2CC
     Point3 lastPos;             // 0x2D0: where the creature last made progress (steerAndRouteToPosition)
     int lastMoveFrame;          // 0x2DC: frame of that progress
-    int routeSideFlag;          // 0x2E0: set when the straight path was blocked at the last stuck check
+    bool routeSideFlag;         // 0x2E0: set when the straight path was blocked at the last stuck check
     int stuckCheckFrame;        // 0x2E4: next frame at which being stuck is re-evaluated
     int hurtFlags;              // 0x2E8: kinds of damage received
     short hurtDir;              // 0x2EC: direction the last hit came from

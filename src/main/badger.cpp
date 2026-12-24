@@ -30,7 +30,7 @@ void Badger::msg_run()
             setState(3);
         else if (enemyInZone(500.0f, 0x3E80))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -196,7 +196,7 @@ void Badger::setState(int newState)
     switch (newState) {
     case 0:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0xB4);
+        f100 = stunStart + 0xB4;
         break;
     case 1:
         resetRouting();
@@ -207,7 +207,7 @@ void Badger::setState(int newState)
     case 7:
         resetRouting();
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0x803);
-        f100 = (GameObject *)(stunStart + 0x3C);
+        f100 = stunStart + 0x3C;
         animGlobalSync(&animation);
         break;
     case 3:

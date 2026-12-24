@@ -139,13 +139,13 @@ void Demon::setState(int newState)
     flags64 &= ~0x200LL;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         break;
@@ -171,7 +171,7 @@ void Demon::setState(int newState)
     case 15:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(stunStart + (int)((float)(int)eRand() * 0.0000152587890625f * 180.0f) + 0xF0);
+        f100 = stunStart + (int)((float)(int)eRand() * 0.0000152587890625f * 180.0f) + 0xF0;
         break;
     case 13:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
@@ -179,7 +179,7 @@ void Demon::setState(int newState)
         break;
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x3C);
+        f100 = stunStart + eRand() % 0x3C + 0x3C;
         flags64 |= 0x200;
         break;
     case 8:
@@ -192,7 +192,7 @@ void Demon::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 3);
         break;
     case 10:
-        f100 = (GameObject *)stunStart;
+        f100 = stunStart;
         flags |= 0x4000;
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 6);

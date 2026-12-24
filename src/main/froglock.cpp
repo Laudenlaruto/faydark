@@ -160,7 +160,7 @@ void Froglock::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         if (quiet)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
         else
@@ -181,7 +181,7 @@ void Froglock::setState(int newState)
         else
             animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 0x803);
         animGlobalSync(&animation);
-        f100 = (GameObject *)(stunStart + 0xB4);
+        f100 = stunStart + 0xB4;
         break;
     case 3:
         resetRouting();
@@ -224,12 +224,12 @@ void Froglock::setState(int newState)
     case 13:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(eRand() % 0xF);
+        f100 = eRand() % 0xF;
         break;
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(eRand() % 0xF);
+        f100 = eRand() % 0xF;
         break;
     case 9:
         if (quiet)

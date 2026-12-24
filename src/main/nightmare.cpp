@@ -60,13 +60,13 @@ void Nightmare::setState(int newState)
 {
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 300);
+        f100 = stunStart + eRand() % 0x78 + 300;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         if (f3C0.first)
@@ -101,11 +101,11 @@ void Nightmare::msg_run()
     move2(Point3(0.0f, 0.0f, 0.0f));
     switch (state) {
     case 0:
-        if ((int)f100 < stunStart)
+        if (f100 < stunStart)
             setState(1);
         break;
     case 1:
-        if ((int)f100 < stunStart)
+        if (f100 < stunStart)
             setState(0);
         else
             smartWander();

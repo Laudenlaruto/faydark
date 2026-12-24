@@ -186,7 +186,7 @@ void Ant::setState(int newState)
     }
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.3f, 3);
         break;
     case 1:
@@ -212,7 +212,7 @@ void Ant::setState(int newState)
             animAddOneShot(&animation, (AnimationHeader *)resources[4 + (eRand() & 1)].anim, t, t, 8);
         else
             animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, t, t, 8);
-        f100 = (GameObject *)(eRand() % 15);
+        f100 = eRand() % 15;
         f3C4 = 0;
         break;
     }

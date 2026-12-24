@@ -56,13 +56,13 @@ void Gnome::setState(int newState)
     switch (newState) {
     case 0:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x78);
+        f100 = stunStart + eRand() % 0x78 + 0x78;
         animGlobalSync(&animation);
         break;
     case 3:
@@ -76,7 +76,7 @@ void Gnome::setState(int newState)
     case 6:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[7 + eRand() % 3].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(eRand() % 0xF);
+        f100 = eRand() % 0xF;
         break;
     case 8:
         if ((state == 6 && (animation.status & 8)) || state == 9)
@@ -132,7 +132,7 @@ void GnomeNavigator::setState(int newState)
     switch (newState) {
     case 0:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x3C);
+        f100 = stunStart + eRand() % 0x78 + 0x3C;
         break;
     case 1:
         resetRouting();
@@ -141,7 +141,7 @@ void GnomeNavigator::setState(int newState)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0x803);
         else
             animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0x803);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         animGlobalSync(&animation);
         break;
     case 3:
@@ -221,7 +221,7 @@ void GnomeNavigator::msg_run()
     switch (state) {
     case 0:
         if (flags64 & 0xC00000) {
-            if ((int)f100 < stunStart)
+            if (f100 < stunStart)
                 setState(1);
             else if (bFarFromHome())
                 setState(1);
@@ -229,7 +229,7 @@ void GnomeNavigator::msg_run()
         break;
     case 1: {
         int reached = steerAndRouteToPosition(wanderTarget);
-        if (reached || (int)f100 < stunStart)
+        if (reached || f100 < stunStart)
             setState(0);
         break;
     }
@@ -270,7 +270,7 @@ void Gnome::msg_run()
             setState(3);
         else if (!f3C4 && enemyInZone(400.0f, 0x3E80))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -305,8 +305,8 @@ void Gnome::msg_run()
                 turnToFaceEnemy();
         }
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 8:

@@ -64,12 +64,12 @@ void Critter::setState(int newState)
         animAddTransitionTo(&animation, anim420, 0.01f, 0x803);
         break;
     case 0:
-        f100 = (GameObject *)(stunStart + f400 + eRand() % 0x78);
+        f100 = stunStart + f400 + eRand() % 0x78;
         f408 = stunStart + f404 + eRand() % 0x3C;
         animAddTransitionTo(&animation, anim414, 0.3f, 3);
         break;
     case 1:
-        f100 = (GameObject *)(stunStart + f3FC + eRand() % 0x78);
+        f100 = stunStart + f3FC + eRand() % 0x78;
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
         if ((flags64 & 0xC00000) && anim424)
@@ -81,7 +81,7 @@ void Critter::setState(int newState)
         if (!f3CC)
             newState = state;
         else {
-            f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x3C);
+            f100 = stunStart + eRand() % 0x78 + 0x3C;
             resetRouting();
             animAddTransitionTo(&animation, (AnimationHeader *)f3CC, 0.01f, 0x803);
         }
@@ -90,13 +90,13 @@ void Critter::setState(int newState)
         if (f434 & 1)
             lift = 0.0f;
     case 13:
-        f100 = (GameObject *)(stunStart + 0x12C);
+        f100 = stunStart + 0x12C;
         f408 = stunStart + f404 + eRand() % 0x3C;
         animAddTransitionTo(&animation, anim42C, 0.3f, 3);
         break;
     case 14:
     case 16:
-        f100 = (GameObject *)stunStart;
+        f100 = stunStart;
         flags |= 1;
         animAddTransitionTo(&animation, anim430, 0.01f, 0x803);
         break;

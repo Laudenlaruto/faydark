@@ -34,13 +34,13 @@ void MummyKing::setState(int newState)
     flags64 &= ~0x200LL;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, KING_RES(8), 0.1f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         animAddTransitionTo(&animation, KING_RES(13), 0.1f, 0x803);
         animGlobalSync(&animation);
         break;
@@ -60,7 +60,7 @@ void MummyKing::setState(int newState)
         break;
     case 14:
         animAddTransitionTo(&animation, KING_RES(11), 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0x78);
+        f100 = stunStart + 0x78;
         flags64 |= 0x200;
         break;
     case 15:
@@ -69,7 +69,7 @@ void MummyKing::setState(int newState)
         break;
     case 16:
         t->f450 = stunStart + 0x258;
-        f100 = (GameObject *)stunStart;
+        f100 = stunStart;
         flags64 |= 0x200;
         t->f468 = 0;
         animAddTransitionTo(&animation, KING_RES(12), 0.1f, 3);
@@ -79,7 +79,7 @@ void MummyKing::setState(int newState)
         animAddTransitionTo(&animation, KING_RES(11), 0.1f, 3);
         new (blockAlloc(0x58)) DustDevil(pos);
         t->f484 = 0;
-        f100 = (GameObject *)stunStart;
+        f100 = stunStart;
         flags64 |= 0x200;
         break;
     case 8:

@@ -111,7 +111,7 @@ void LavaMonster::setState(int newState)
         } else {
             animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         }
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         break;
     case 1:
         resetRouting();

@@ -144,13 +144,13 @@ void CloudGiant::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 120);
+        f100 = stunStart + eRand() % 120;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 120 + 300);
+        f100 = stunStart + eRand() % 120 + 300;
         if (angry)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 0x803);
         else
@@ -187,7 +187,7 @@ void CloudGiant::setState(int newState)
     case 13:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 8);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         f3C4 = 0;
         f3C8 = stunStart + 240;
         break;

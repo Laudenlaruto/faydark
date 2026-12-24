@@ -102,34 +102,22 @@ GameObject *AnimatedMissile::clone() { return new (blockAlloc(sizeof(AnimatedMis
 GameObject *Savepoint::clone() { return new (blockAlloc(sizeof(Savepoint))) Savepoint(*this); }
 GameObject *Chest::clone() { return new (blockAlloc(sizeof(Chest))) Chest(*this); }
 // Not linked (see the note above Container::clone).
-// 320/351 aligned, same size: only the Creature part differs, as in Creature::clone (0xDC..0x100 and 0x2E0..0x2EC
-// copy schedule, plus the registers of the 0x358 ldl/sdl run).
-// The copy schedule follows the alias sets of the members (loads from the source may move above stores to the new
-// object only when the types differ). Experiments with Creature's members: routeSideFlag (0x2E0) as a pointer or an
-// enum fixes the 0x2E0..0x2EC copy, and chunkSet/createdFrame/f0FC (0xF4/F8/FC) all as `GameObject *` (a single pointer
-// type, the same as f100's: giving f100 another pointee type breaks it; distinct enums or one shared enum do not work)
-// fix 0xDC..0x100 exactly: with both, 339/351 and only the
-// registers of the 0x358 ldl/sdl run (a2,a3,t0 in retail, t0,t1,v0 here) are left (rasolve on Creature::clone in that
-// configuration: "none", the registers are the block move's reload scratch registers, not pseudos). But these members are used as plain
-// integers (`frameNm - f0FC`, `createdFrame = frameNm`), so the header keeps ints: the real types of those members are
-// still unknown (some 4-byte type that is not int/unsigned int and shares an alias set with pointers).
-// All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0, so fixing Creature fixes them
-// (Generator's own part, from 0x3C0, already matches).
+// 339/351 aligned, same size: the Creature part's copy schedule is retail's (bool active/wasActive/routeSideFlag,
+// int f100). Only the registers of the last 24 bytes of the fx ldl/sdl copy differ (a2,a3,t0 in retail, t0,t1,v0
+// here): the block move's reload scratch registers, not pseudos (rasolve finds no order).
+// All the monster clones (Ant...NPC) are this plus their own fields from 0x3C0.
 GameObject *Cat::clone()
 { return new (blockAlloc(sizeof(Cat))) Cat(*this); }
 GameObject *Generator::clone()
 { return new (blockAlloc(sizeof(Generator))) Generator(*this); }
 // Not linked (see the note above Container::clone).
-// 303/334 aligned, same size (fD0 and f100 as pointers, each +4): only the schedule of two groups of word copies
-// differs (0xEC..0x100: retail copies chunkSet/createdFrame first; and hurtFlags/hurtDir at 0x2E8: retail copies
-// hurtDir early and hurtFlags in the delay slot of the next ListHead call), see the pointer lesson in
-// docs/decompiling.md.
+// 322/334 aligned, same size: only the fx copy's scratch registers differ (see Cat::clone above).
 // The monster clones (Ghoul...) are this plus their own fields from 0x3C0.
 GameObject *Creature::clone()
 { return new (blockAlloc(sizeof(Creature))) Creature(*this); }
 GameObject *CosmeticPropAnim::clone() { return new (blockAlloc(sizeof(CosmeticPropAnim))) CosmeticPropAnim(*this); }
 // Not linked (see the note above Container::clone).
-// The monster clones: Creature's part (the same schedule problem as Creature::clone above, see there) plus the
+// The monster clones: Creature's part (see Creature::clone above) plus the
 // monster's own fields from 0x3C0, still padding in monsters.h (the allocation sizes are retail's).
 GameObject *Ant::clone()
 { return new (blockAlloc(sizeof(Ant))) Ant(*this); }

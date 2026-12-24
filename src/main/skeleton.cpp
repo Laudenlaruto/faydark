@@ -404,11 +404,11 @@ void Skelight::msg_run()
             setState(3);
         else if (bFarFromHome())
             setState(1);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
-        if ((int)f100 < stunStart)
+        if (f100 < stunStart)
             setState(0);
         else
             smartWander();
@@ -437,8 +437,8 @@ void Skelight::msg_run()
                 turnToFaceEnemy();
         }
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 8:
@@ -454,14 +454,14 @@ void Skelight::setState(int newState)
     switch (newState) {
     case 0:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0x3C);
+        f100 = stunStart + 0x3C;
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(300);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0x803);
         animGlobalSync(&animation);
-        f100 = (GameObject *)(stunStart + 0x12C);
+        f100 = stunStart + 0x12C;
         break;
     case 3:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 0x803);
@@ -473,7 +473,7 @@ void Skelight::setState(int newState)
     case 6:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)1;
+        f100 = 1;
         break;
     case 8:
         newState = state;
@@ -614,7 +614,7 @@ void Skeleton::setState(int newState)
     switch (newState) {
     case 0:
         animAddTransitionTo(&animation, RES(8), 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0xB4);
+        f100 = stunStart + 0xB4;
         break;
     case 1:
         animAddTransitionTo(&animation, RES(10), 0.1f, 0x803);
@@ -629,23 +629,23 @@ void Skeleton::setState(int newState)
         break;
     case 15:
         animAddTransitionTo(&animation, RES(5), 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0x78);
+        f100 = stunStart + 0x78;
         flags64 |= 0x200LL;
         break;
     case 6:
         animAddTransitionTo(&animation, RES(5), 0.1f, 3);
         animAddOneShot(&animation, ((AnimationHeader *)skeletonResMap[(eRand() & 1) + 1 + f3C8 * 13].anim), 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20 + 20);
+        f100 = eRand() % 20 + 20;
         break;
     case 13:
         animAddTransitionTo(&animation, RES(5), 0.1f, 3);
         animAddOneShot(&animation, RES(3), 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20 + 20);
+        f100 = eRand() % 20 + 20;
         break;
     case 14:
         animAddTransitionTo(&animation, RES(7), 0.1f, 3);
         animAddOneShot(&animation, ((AnimationHeader *)skeletonResMap[(eRand() & 1) + 1 + f3C8 * 13].anim), 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)1;
+        f100 = 1;
         break;
     case 9:
         animAddTransitionTo(&animation, RES(8), 0.1f, 3);

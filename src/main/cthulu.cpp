@@ -52,7 +52,7 @@ void Cthulu::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 120);
+        f100 = stunStart + eRand() % 120;
         if (f3C4)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 3);
         else
@@ -61,7 +61,7 @@ void Cthulu::setState(int newState)
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 120 + 300);
+        f100 = stunStart + eRand() % 120 + 300;
         if (f3C4)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0x803);
         else

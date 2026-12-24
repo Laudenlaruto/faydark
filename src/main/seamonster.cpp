@@ -52,13 +52,13 @@ void SeaMonster::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         break;
@@ -81,12 +81,12 @@ void SeaMonster::setState(int newState)
     case 6:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[5 + (eRand() & 1)].anim, 0.5f, 0.5f, 8);
-        f100 = (GameObject *)(eRand() % 0xC);
+        f100 = eRand() % 0xC;
         break;
     case 15:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.5f, 0.5f, 8);
-        f100 = (GameObject *)(eRand() % 0x14);
+        f100 = eRand() % 0x14;
         break;
     case 8:
         if ((state == 6 && (animation.status & 8)) || state == 9)
@@ -132,14 +132,14 @@ void SeaMonster::msg_run()
     case 0:
         if (enemyInZone(400.0f, 0x7FFF))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
         move2(Point3(0.0f, 0.0f, 0.0f));
         if (enemyInZone(400.0f, 0x7FFF))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(0);
         else
             smartWander();
@@ -175,8 +175,8 @@ void SeaMonster::msg_run()
         if (enemies.first && (adv & 1))
             produceMeleeDamage(36.0f, statA, statB, statC, 8, 0);
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 15:
@@ -184,8 +184,8 @@ void SeaMonster::msg_run()
         if (enemies.first && (adv & 1))
             produceMeleeDamage(60.0f, statA, statB, statC, 8, 0);
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 8:

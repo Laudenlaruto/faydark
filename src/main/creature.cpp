@@ -387,7 +387,7 @@ int isBoss(GameObject *o)
 
 int Creature::objectActivationCheck(int range)
 {
-    int old = active;
+    bool old = active;
     char *script;
     wasActive = old;
     if (flags64 & 0x10000000)

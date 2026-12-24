@@ -73,7 +73,7 @@ void Scorpion::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        f100 = stunStart + eRand() % 0x3C + 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 3);
         break;
     case 1:
@@ -97,7 +97,7 @@ void Scorpion::setState(int newState)
             newState = 0xD;
             animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, t, t, 8);
         }
-        f100 = (GameObject *)(eRand() % 0x14);
+        f100 = eRand() % 0x14;
         break;
     }
     case 14: {
@@ -151,7 +151,7 @@ void Scorpion::msg_run()
     case 0:
         if (enemyInZone(400.0f, 0x7FFF) || enemyInZone(500.0f, 0x3E80))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -201,8 +201,8 @@ void Scorpion::msg_run()
                 turnToFaceEnemy();
         }
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0) {
+            f100 = f100 - 1;
+        if (f100 <= 0) {
             unsigned r = eRand();
             if (r & 1)
                 setState(14);

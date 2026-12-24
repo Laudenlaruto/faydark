@@ -475,7 +475,7 @@ void Goblin::setState(int newState)
         glow.r2 = 0;
         // fall through
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        f100 = stunStart + eRand() % 0x3C + 0x78;
         if (f3CC == 4)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         else
@@ -499,7 +499,7 @@ void Goblin::setState(int newState)
         resetRouting();
         animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
         moveSpeed = 150.0f;
-        f100 = (GameObject *)(stunStart + 0x3C);
+        f100 = stunStart + 0x3C;
         animGlobalSync(&animation);
         break;
     case 3:
@@ -512,7 +512,7 @@ void Goblin::setState(int newState)
         moveSpeed = 150.0f;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
         if (state == 3)
-            f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x28);
+            f100 = stunStart + eRand() % 0x78 + 0x28;
         animGlobalSync(&animation);
         break;
     case 13:
@@ -520,7 +520,7 @@ void Goblin::setState(int newState)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
         else
             animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
+        f100 = stunStart + eRand() % 0xF0 + 0xF0;
         break;
     case 5:
         if (f3CC == 5)
@@ -530,7 +530,7 @@ void Goblin::setState(int newState)
         break;
     case 15:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0x78);
+        f100 = stunStart + 0x78;
         flags64 |= 0x200LL;
         break;
     case 6:
@@ -556,9 +556,9 @@ void Goblin::setState(int newState)
             }
         }
         if (f3E0)
-            f100 = (GameObject *)(eRand() % 0x3C + 0x14);
+            f100 = eRand() % 0x3C + 0x14;
         else
-            f100 = (GameObject *)(eRand() % 0x14);
+            f100 = eRand() % 0x14;
         break;
     case 9:
         if (f3CC == 4)

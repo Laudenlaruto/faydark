@@ -167,7 +167,7 @@ void Vampire::setState(int newState)
     float t;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x5A + 0x5A);
+        f100 = stunStart + eRand() % 0x5A + 0x5A;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 3);
         break;
     case 1:
@@ -204,17 +204,17 @@ void Vampire::setState(int newState)
     }
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
+        f100 = stunStart + eRand() % 0xF0 + 0xF0;
         break;
     case 6:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)0x14;
+        f100 = 0x14;
         break;
     case 16:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)0x14;
+        f100 = 0x14;
         break;
     case 9:
         newState = 8;
@@ -230,7 +230,7 @@ void Vampire::setState(int newState)
     case 10:
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "vampirefang");
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7 + eRand() % 3].anim, 0.3f, 0x806);
-        f100 = (GameObject *)stunStart;
+        f100 = stunStart;
         flags |= 0x4000;
         vfnC0();
         break;
@@ -260,7 +260,7 @@ void Vampire::msg_run()
             setState(3);
         else if (enemyInZone(500.0f, 0x4650))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -307,7 +307,7 @@ void Vampire::msg_run()
         break;
     case 14:
         if (enemies.first) {
-            if ((int)f100 < stunStart) {
+            if (f100 < stunStart) {
                 setState(3);
             } else if (!objectIsCrowded((GameObject *)enemies.first->object, radius * 6.0f, radius * 3.0f, 1)) {
                 setState(3);
@@ -335,8 +335,8 @@ void Vampire::msg_run()
                 turnToFaceEnemy();
         }
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 8:
@@ -346,11 +346,11 @@ void Vampire::msg_run()
     case 10:
         fxRunCreatureFire((_modelHeader *)resources[1].anim, &animation, pos, heading, &fx, 1.0f, speedScale, fE4,
                           (float)(unsigned char)c28);
-        if ((int)f100 + 0x3C < stunStart) {
+        if (f100 + 0x3C < stunStart) {
             flags |= 2;
             flags64 |= 0x20000000000LL;
         }
-        if ((float)(int)f100 + 75.0f < (float)stunStart)
+        if ((float)f100 + 75.0f < (float)stunStart)
             objectRemoveFromRunList(this);
         break;
     }
@@ -370,7 +370,7 @@ void VampireLord::setState(int newState)
     flags64 &= ~0x200LL;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x5A + 0x5A);
+        f100 = stunStart + eRand() % 0x5A + 0x5A;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
         break;
     case 1:
@@ -382,13 +382,13 @@ void VampireLord::setState(int newState)
         soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
         f3C8 = 0;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = (GameObject *)(int)((double)stunStart + 90.0);
+        f100 = (int)((double)stunStart + 90.0);
         break;
     case 7:
         soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
         f3C8 = 0;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = (GameObject *)(stunStart + 0xF0);
+        f100 = stunStart + 0xF0;
         break;
     case 3:
         if (state != 3) {
@@ -407,17 +407,17 @@ void VampireLord::setState(int newState)
         break;
     case 18:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 6);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0xB4);
+        f100 = stunStart + eRand() % 0x78 + 0xB4;
         break;
     case 19:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.5f, 4);
         animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x20);
         f3CC = 0;
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         break;
     case 6:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
-        f100 = (GameObject *)0x14;
+        f100 = 0x14;
         break;
     case 20:
         flags64 |= 0x200LL;
@@ -504,7 +504,7 @@ void VampireLord::setState(int newState)
         dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "vampirefang");
         f3C8 = 0;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = (GameObject *)(stunStart + eRand() % 0xB4 + 0xB4);
+        f100 = stunStart + eRand() % 0xB4 + 0xB4;
         vfnC0();
         break;
     case 22:

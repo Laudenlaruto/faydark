@@ -123,7 +123,7 @@ void UndeadKnightClone::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         break;
     case 1:
@@ -143,22 +143,22 @@ void UndeadKnightClone::setState(int newState)
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 15:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 17:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 16:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 13:
         animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 0x808);
@@ -169,7 +169,7 @@ void UndeadKnightClone::setState(int newState)
         break;
     case 10:
         flags |= 0x400D;
-        f100 = (GameObject *)(frameNm + 3);
+        f100 = frameNm + 3;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 6);
         vfnC0();
         break;
@@ -191,7 +191,7 @@ void UndeadKnight::setState(int newState)
     flags64 &= ~0x200LL;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
         break;
     case 1:
@@ -211,22 +211,22 @@ void UndeadKnight::setState(int newState)
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 15:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 17:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 16:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 20);
+        f100 = eRand() % 20;
         break;
     case 13:
         animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.1f, 0.1f, 0x808);

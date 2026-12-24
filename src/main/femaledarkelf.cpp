@@ -211,7 +211,7 @@ void FemaleDarkElf::setState(int newState)
         break;
     case 0:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0xB4);
+        f100 = stunStart + 0xB4;
         break;
     case 1:
         resetRouting();
@@ -223,7 +223,7 @@ void FemaleDarkElf::setState(int newState)
         resetRouting();
         animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 0x803);
         animGlobalSync(&animation);
-        f100 = (GameObject *)(stunStart + 0x78);
+        f100 = stunStart + 0x78;
         break;
     case 3:
         resetRouting();
@@ -238,18 +238,18 @@ void FemaleDarkElf::setState(int newState)
         break;
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0x78);
+        f100 = stunStart + 0x78;
         flags64 |= 0x200;
         break;
     case 6:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[18 + (eRand() & 3)].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 60);
+        f100 = eRand() % 60;
         break;
     case 13:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[13 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
-        f100 = (GameObject *)(eRand() % 60 + 120);
+        f100 = eRand() % 60 + 120;
         break;
     case 8:
         if (state == 9) {

@@ -80,13 +80,13 @@ void Ulthork::setState(int newState)
         glow.pad = 0x96;
         // fall through
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
         break;
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         break;
@@ -108,7 +108,7 @@ void Ulthork::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, t, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[18].anim, t, t, 8);
         float base = (float)(stunStart + 0xB4);
-        f100 = (GameObject *)(int)(base + (float)(int)eRand() * (1.0f / 65536.0f) * 180.0f);
+        f100 = (int)(base + (float)(int)eRand() * (1.0f / 65536.0f) * 180.0f);
         break;
     }
     case 8:

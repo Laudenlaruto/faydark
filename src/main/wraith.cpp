@@ -89,7 +89,7 @@ void Wraith::setState(int newState)
     case 0:
         listDestroy(&enemies);
         enemies.first = 0;
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 3);
         break;
     case 1:
@@ -122,7 +122,7 @@ void Wraith::setState(int newState)
         break;
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        f100 = stunStart + eRand() % 0x3C + 0x78;
         break;
     case 9:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 3);

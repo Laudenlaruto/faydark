@@ -101,7 +101,7 @@ void Ghoul::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x5A + 0x5A);
+        f100 = stunStart + eRand() % 0x5A + 0x5A;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.3f, 3);
         break;
     case 1:
@@ -149,7 +149,7 @@ void Ghoul::setState(int newState)
     }
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[24].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
+        f100 = stunStart + eRand() % 0xF0 + 0xF0;
         break;
     case 5:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
@@ -164,7 +164,7 @@ void Ghoul::setState(int newState)
         float t = 0.1f;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, t, 3);
         animAddOneShot(&animation, (AnimationHeader *)resources[5].anim, t, t, 8);
-        f100 = (GameObject *)0x14;
+        f100 = 0x14;
         break;
     }
     case 9:
@@ -227,7 +227,7 @@ void Ghoul::msg_run()
     case 0:
         if (enemyInZone(400.0f, 0x7FFF) || enemyInZone(500.0f, 0x4650))
             setState(3);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -285,7 +285,7 @@ void Ghoul::msg_run()
         if (!enemies.first) {
             setState(0);
         } else {
-            if ((int)f100 < stunStart)
+            if (f100 < stunStart)
                 setState(3);
             else if (!objectIsCrowded((GameObject *)enemies.first->object, radius * 6.0f, radius * 3.0f, 1))
                 setState(3);
@@ -310,8 +310,8 @@ void Ghoul::msg_run()
                 turnToFaceEnemy();
         }
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 9:

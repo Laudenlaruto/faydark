@@ -1003,7 +1003,7 @@ void Orc::setState(int newState)
         glow.r2 = 0;
         // fall through
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        f100 = stunStart + eRand() % 0x3C + 0x78;
         if (f45C == 4)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
         else
@@ -1052,7 +1052,7 @@ void Orc::setState(int newState)
             moveSpeed = 170.0f;
             animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.1f, 3);
         }
-        f100 = (GameObject *)(stunStart + 0x3C);
+        f100 = stunStart + 0x3C;
         animGlobalSync(&animation);
         break;
     case 3:
@@ -1078,12 +1078,12 @@ void Orc::setState(int newState)
             animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
         }
         if (state == 3)
-            f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x28);
+            f100 = stunStart + eRand() % 0x78 + 0x28;
         animGlobalSync(&animation);
         break;
     case 13:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + eRand() % 0xF0 + 0xF0);
+        f100 = stunStart + eRand() % 0xF0 + 0xF0;
         break;
     case 5:
         if (f45C == 4)
@@ -1097,7 +1097,7 @@ void Orc::setState(int newState)
         break;
     case 16:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
-        f100 = (GameObject *)(stunStart + 0x78);
+        f100 = stunStart + 0x78;
         flags64 |= 0x200;
         break;
     case 6:
@@ -1119,7 +1119,7 @@ void Orc::setState(int newState)
             else
                 animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 19].anim, 0.1f, 0.1f, 8);
         }
-        f100 = (GameObject *)(eRand() % 10 + 10);
+        f100 = eRand() % 10 + 10;
         break;
     case 9:
         if (f45C == 4)
@@ -1206,7 +1206,7 @@ void Orc::msg_run()
             setState(2);
             return;
         }
-        if ((int)f100 < stunStart)
+        if (f100 < stunStart)
             setState(1);
         break;
     }

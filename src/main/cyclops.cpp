@@ -71,7 +71,7 @@ void Cyclops::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x3C + 0x78);
+        f100 = stunStart + eRand() % 0x3C + 0x78;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
         break;
     case 1:
@@ -92,7 +92,7 @@ void Cyclops::setState(int newState)
         animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
         moveSpeed = 0.0f;
-        f100 = (GameObject *)(stunStart + 0x3C);
+        f100 = stunStart + 0x3C;
         break;
     case 3:
         resetRouting();

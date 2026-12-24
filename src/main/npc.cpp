@@ -542,7 +542,7 @@ void Rondo::msg_run()
             setState(1);
         else if (alternateEnemyInZone(0.0f, 20.0f, heading, 0x7FFF))
             setState(6);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -550,11 +550,11 @@ void Rondo::msg_run()
             setState(6);
         else if (steerAndRouteToPosition(wanderTarget))
             setState(0);
-        else if ((int)f100 < stunStart)
+        else if (f100 < stunStart)
             setState(0);
         break;
     case 7:
-        if ((int)f100 >= stunStart && f3C0.first)
+        if (f100 >= stunStart && f3C0.first)
             flee2(*(GameObject **)((char *)f3C0.first + 0xC));
         else
             setState(0);

@@ -171,12 +171,12 @@ void Soul::setState(int newState)
     }
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + (unsigned)eRand() % 0x78 + 0x3C);
+        f100 = stunStart + (unsigned)eRand() % 0x78 + 0x3C;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         break;
     case 14:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 3);
-        f100 = (GameObject *)(stunStart + (unsigned)eRand() % 0x78);
+        f100 = stunStart + (unsigned)eRand() % 0x78;
         break;
     case 15:
         if (state != 0xE) {
@@ -190,7 +190,7 @@ void Soul::setState(int newState)
         wanderTarget = getSmartRandomDestination(200);
         animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.3f, 0x803);
         animGlobalSync(&animation);
-        f100 = (GameObject *)(stunStart + (unsigned)eRand() % 0x78 + 0x12C);
+        f100 = stunStart + (unsigned)eRand() % 0x78 + 0x12C;
         break;
     case 5:
     case 13:
@@ -207,12 +207,12 @@ void Soul::setState(int newState)
         break;
     case 24:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = (GameObject *)(stunStart + 0x12C);
+        f100 = stunStart + 0x12C;
         flags |= 9;
         break;
     case 10:
         animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 6);
-        f100 = (GameObject *)(stunStart + 0xB4);
+        f100 = stunStart + 0xB4;
         flags |= 0x4000;
         vfnC0();
         break;
@@ -223,7 +223,7 @@ void Soul::setState(int newState)
         ListHead *link = (ListHead *)&owner;
         listDestroy(link);
         link->first = 0;
-        f100 = (GameObject *)(stunStart + 0xF0);
+        f100 = stunStart + 0xF0;
         break;
     }
     case 18:

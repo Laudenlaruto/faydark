@@ -308,7 +308,7 @@ void Spider::setState(int newState)
         moveSpeed = vfnF0();
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 300 + 120);
+        f100 = stunStart + eRand() % 300 + 120;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         break;
     case 1:
@@ -362,7 +362,7 @@ void SmallSpider::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 300 + 120);
+        f100 = stunStart + eRand() % 300 + 120;
         animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
         break;
     case 1:
@@ -399,7 +399,7 @@ void SmallSpider::msg_run()
     slideBack(1.0f);
     switch (state) {
     case 0:
-        if ((int)f100 < stunStart)
+        if (f100 < stunStart)
             setState(1);
         break;
     case 1:
@@ -866,14 +866,14 @@ void Spider::msg_run()
                     produceMeleeDamage(36.0f, statA, statB, statC, 4, 0);
                 else
                     produceMeleeDamage(36.0f, statA, statB, statC, 0x10004, 0);
-                f100 = (GameObject *)(stunStart + eRand() % 15 + 15);
+                f100 = stunStart + eRand() % 15 + 15;
             }
             if (animation.status & 8)
                 turnToFaceEnemy();
         }
         if (!(animation.status & 8))
-            f100 = (GameObject *)((int)f100 - 1);
-        if ((int)f100 <= 0)
+            f100 = f100 - 1;
+        if (f100 <= 0)
             setState(3);
         break;
     case 8:

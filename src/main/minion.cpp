@@ -102,7 +102,7 @@ void Minion::setState(int newState)
         return;
     switch (newState) {
     case 0:
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, MINION_RES(13), 0.3f, 3);
         if (f3C0.first)
             MINION_OWNER()->setState(0x14);
@@ -110,7 +110,7 @@ void Minion::setState(int newState)
     case 1:
         resetRouting();
         wanderTarget = getSmartRandomDestination(200);
-        f100 = (GameObject *)(stunStart + eRand() % 0x78 + 0x12C);
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
         animAddTransitionTo(&animation, MINION_RES(20), 0.3f, 0x803);
         animGlobalSync(&animation);
         if (f3C0.first)
@@ -186,7 +186,7 @@ void Minion::setState(int newState)
         break;
     default:
         newState = 0;
-        f100 = (GameObject *)(stunStart + eRand() % 0x78);
+        f100 = stunStart + eRand() % 0x78;
         animAddTransitionTo(&animation, MINION_RES(13), 0.3f, 3);
         if (f3C0.first)
             MINION_OWNER()->setState(0x14);
