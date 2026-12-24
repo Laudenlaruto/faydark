@@ -458,13 +458,11 @@ AntWave::AntWave(GameObject *owner, Point3 pos, short h, int duration) : Creatur
     moveSpeed = 100.0f;
     turnSpeed = 0.6f;
     radius = 5.0f;
-    *(int *)((char *)this + 0x3C0) = stunStart;
-    *(int *)((char *)this + 0x3C4) = stunStart + duration;
+    f3C0 = stunStart;
+    f3C4 = stunStart + duration;
     radius = owner->radius + 10.0f;
-    ListHead *l = (ListHead *)((char *)this + 0x3C8);
-    l->first = 0;
     flags |= 1;
-    listOnewayLink(l, (ListHead *)owner, owner);
+    listOnewayLink(&target, (ListHead *)owner, owner);
     objectAddToRunList(this);
 }
 
@@ -472,11 +470,10 @@ AntWave::AntWave(GameObject *owner, Point3 pos, short h, int duration) : Creatur
 void AntWave::msg_run()
 {
     everyFrame(0);
-#define WAVE_LIST ((ListHead *)((char *)this + 0x3C8))
-    if (WAVE_LIST->first) {
-        persue2((GameObject *)WAVE_LIST->first->object, 500.0f, 1.0f, 0.0f);
+    if (target.first) {
+        persue2((GameObject *)target.first->object, 500.0f, 1.0f, 0.0f);
         if (stunStart % 60 == 0) {
-            GameObject *t = (GameObject *)WAVE_LIST->first->object;
+            GameObject *t = (GameObject *)target.first->object;
             Point3 *p = &pos;
             Point3 *q = &t->pos;
             float dx = q->x - p->x;
@@ -485,18 +482,16 @@ void AntWave::msg_run()
             if (dx * dx + dy * dy + dz * dz < radius * radius)
                 t->msg_hurt(1.0f, this, 0x100);
         }
-        if (*(int *)((char *)this + 0x3C4) < stunStart)
+        if (f3C4 < stunStart)
             delete this;
     } else {
         delete this;
     }
-#undef WAVE_LIST
 }
 
-// The list at 0x3C8 is torn down twice: here (if it has a first node), and by its own destructor.
+// The list is torn down twice: here (if it has a first node), and by its own destructor.
 AntWave::~AntWave()
 {
-    if (*(void **)((char *)this + 0x3C8))
-        listDestroy((ListHead *)((char *)this + 0x3C8));
-    listDestroy((ListHead *)((char *)this + 0x3C8));
+    if (target.first)
+        listDestroy(&target);
 }

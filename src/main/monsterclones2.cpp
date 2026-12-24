@@ -10,7 +10,6 @@
 #include "web.h"
 
 GameObject *AntQueen::clone() { return new (blockAlloc(sizeof(AntQueen))) AntQueen(*this); }
-GameObject *AntWave::clone() { return new (blockAlloc(sizeof(AntWave))) AntWave(*this); }
 GameObject *BlackWidow::clone() { return new (blockAlloc(sizeof(BlackWidow))) BlackWidow(*this); }
 GameObject *Critter::clone() { return new (blockAlloc(sizeof(Critter))) Critter(*this); }
 GameObject *FemaleDarkElf::clone() { return new (blockAlloc(sizeof(FemaleDarkElf))) FemaleDarkElf(*this); }

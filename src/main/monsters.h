@@ -89,7 +89,9 @@ public:
 
 class AntWave : public Creature {
 public:
-    char pad3C0[0x3D0 - sizeof(Creature)];
+    int f3C0;                   // 0x3C0: the frame it was made
+    int f3C4;                   // 0x3C4: the frame it goes away after
+    ListHead target;            // 0x3C8: the owner it chases
     AntWave(GameObject *owner, Point3 pos, short h, int duration);
     ~AntWave();
     GameObject *clone();
