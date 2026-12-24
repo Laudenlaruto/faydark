@@ -780,3 +780,5 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   file name need separate FAYDARK_MATCH_OUT directories.
 - A clone() that differs only in the order of the last few member loads: try one of the class's `int` members as `bool`
   (FireBeetle, Gnome, Ant). Before keeping it, check that no code stores anything but 0 or 1 in that member.
+- **Named `Point3` locals passed by value** (`Point3 lo(...), hi(...); f(lo, hi);`) can give retail's frame without extra
+  copies, where temporaries or operator results as arguments add stack slots (StaticFire's float constructor).

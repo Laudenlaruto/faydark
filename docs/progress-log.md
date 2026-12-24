@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled run, 04:34 UTC): permuter lead, two constructors; the unit queue is exhausted
+- Progress 36.235% of code bytes, 6288 functions (from 36.2%, 6285).
+- Matched: Catapult::msg_run (from a permuter farm result), PhProp's bone constructor (main/Prop) and
+  StaticFire::StaticFire(Point3, float, int, float). main/Prop and main/StaticFire are now `partial`.
+- Still NONMATCHING, looked at without a match: StaticFire::msg_draw (123/293; retail keeps eight float constants in
+  saved FPRs and its frame is 0x20 bigger), Player1::Player1 (158/164; one `lbu` for `lb`),
+  MissileWeapon::findClosestShadowBall (98/137, frame 0xD0 against 0xB0), VIString::strdup16 (34/35, `bnezl` for `bnez`).
+- A sweep of match.py over src/ found no draft that matches now without a construct tools/fakematch.py refuses, apart
+  from `operator new[](unsigned, void *)` (held back by the padding after it, src/runtime/user_type_info_2.cpp).
+- **Needs a host change:** `tools/unit.py` reports the queue empty. The only functions left in a `wip` unit are the
+  `__tf` functions of main/GameObject_3 (flags in config/cflags.txt, see below). Scheduled runs need new units in
+  config/decomp_queue.txt: several thousand functions of build/symbol_map.json are in no queued unit (main/DPRINT and
+  much of the srs/ code).
+
 ## 2026-12-24 (scheduled run, 03:10 UTC): clone functions, Creature's member types
 - Progress 36.2% of code bytes, 6285 functions (tools/progress.py).
 - Matched: Vehicle::startForces; the clone() of Creature, Cat, Generator, SmallSpider, Vampire, Teleporter, Badger,
