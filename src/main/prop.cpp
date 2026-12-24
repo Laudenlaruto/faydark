@@ -1758,6 +1758,45 @@ extern const char D_00483B88[];     // " "
 extern const char D_00483B90[];     // " x %d"
 int playerMaybeGetItem(int player, item::description *d);
 
+extern const char D_00462260[];         // "game_swish_chest%d.anm"
+int modelGetPrimaryBone(_modelHeader *m, int bits);
+void animGetBoneMatrix(AnimationState *anim, int bone, Matrix34 *out);
+
+// The same, oriented by the primary bone of an animated model turned by the heading.
+PhProp::PhProp(Point3 at, short h, _modelHeader *model, AnimationState *anim, char *lump, char *name, char *texture,
+               long drawFlags, int c, item::description *d, float sc)
+    : Prop(at, lump, name, texture, drawFlags, c | 4)
+{
+    scale = sc;
+    flags |= 0x4000;
+    if (d) {
+        contents = *d;
+        glows = 1;
+        flags = (flags | 0x100000) & ~0x800;
+    }
+    f22C = -1;
+    f23A = 0;
+    f234 = 0;
+    for (unsigned long long bits = fE8; bits; bits >>= 1)
+        f22C++;
+    Matrix34 bone;
+    animGetBoneMatrix(anim, modelGetPrimaryBone(model, f22C), &bone);
+    Matrix34 turn;
+    matMakeTransYawScale(&turn, Point3(0.0f, 0.0f, 0.0f), h + 0x4000, scale);
+    matMul(&bone, &bone, &turn);
+    Point3 off = pos - at;
+    matTransform(&off, &bone, &off);
+    pos = at + off;
+    initStuff(c);
+    if (glows && (c & 0x19)) {
+        char sound[0x40];
+        seed = seed * 0x19660D + 0x3C6EF35F;
+        sprintf(sound, D_00462260, (seed >> 16) % 3 + 1);
+        soundPlaySequence((AnimationHeader *)lumpFindResource(D_00483B70, sound), this, 1.0f);
+    }
+    flags |= 0x2000;
+}
+
 // "PickUp <item name> x <count>"
 int ItemProp::msg_getPokeName(unsigned short *buf, int who)
 {
@@ -2293,7 +2332,6 @@ void PhProp::initStuff(int c)
     }
 }
 
-extern const char D_00462260[];
 // (the format takes one number: retail passes no fourth argument, the 3 in $a3 is only the divisor's register)
 // A physical prop with its model and texture from a lump by name; it carries an item when `d` is given (and then glows).
 // A glowing prop plays one of three drop sounds when `c` has 1, 8 or 0x10.
