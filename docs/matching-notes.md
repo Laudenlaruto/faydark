@@ -659,3 +659,12 @@ section, one bullet each, subject in bold first.
   means the pointer is read as a member of a sub-record at that offset (updatePS).
 - **Literal order:** float literals are pooled in statement order; if retail stores two of them into each other's fields,
   check the pool values and reorder the statements rather than the values (AntQueen::AntQueen).
+- **Camera-follow test:** `gameCam->f34 == 1` showing up as `xori v0,v0,1; bnez` comes from a file-local
+  `static inline bool cameraFollows()` returning the comparison; adding it as a Camera method in net.h changes
+  playerEvadeHandler, so keep it in the .cpp (mcHeartBeatRun, the Gnome and Rondo msg_draw).
+- **Search then append:** a string-table search that ends in `return` inside the loop, with the store repeated after
+  it, lets GCC cross-jump the two tails; a `goto found` does not match (scriptSetGameState).
+- **Old drafts can be wrong:** check a draft's constants and branch conditions against retail before tuning its
+  code shape (mcHeartBeatRun had 393 for 402.0f and a wrong condition).
+- **Retry "permuter only" ctors by hand:** try every order of the plain member stores; SkillHarmTouch's matched with
+  no dummy local.

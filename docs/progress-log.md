@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled run, 00:00 UTC): camera-follow helper, search loops, statement order
+- Progress 32.874% of code bytes, 6144 functions (from 32.819%, 6138).
+- Matched: Gnome::msg_draw, GnomeNavigator::msg_draw, Rondo::msg_draw, scriptSetGameState, mcHeartBeatRun,
+  SkillHarmTouch::SkillHarmTouch.
+- Closer but still NONMATCHING: inventoryDraw 48/59, debugCheckForPauseMenuStart 179/228, JumpGate::msg_getPokeName
+  107/118 (same size), Rondo::msg_run 174/180 (new draft).
+- Tried without a match: msgShopBuy, Vehicle::addPassenger, Vehicle::checkVehicleCollision, Creature::objectIsCrowded,
+  PokeReflector::msg_poke, lgKbdRead, lumpPartialLoad (order of the last six stores; all 720 orders tried).
+
 ## 2026-12-23 (scheduled run, 22:30 UTC): near-miss drafts rewritten with small inline helpers
 - Progress 32.819% of code bytes, 6138 functions.
 - Matched (11): updatePS, SpellUndeadShield::handleShieldHit, invShutDown, VILList::PriorityInsert, VIPlane::operator() on three
