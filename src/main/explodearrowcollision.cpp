@@ -3,7 +3,6 @@
 #include "vec.h"
 #include "creature.h"
 
-#ifdef NONMATCHING
 struct ExplodeArrowSkillVt {
     char pad00[0x60];
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -43,6 +42,7 @@ public:
     }
 };
 
+#ifdef NONMATCHING
 // NONMATCHING draft (not yet compared, raw owner access): a hit from a player-flagged (0x20) owner that may attack the
 // victim damages everything in a box around the arrow, radius from the skill's value 2, then ends the arrow.
 void ExplodeArrowProjectile::msg_collision(GameObject *)
@@ -105,12 +105,10 @@ void ExplodeArrowProjectile::terminate(int hit)
     }
 }
 #endif
-
-#ifdef NONMATCHING
 void P_AddParticle(ParticleDef *def, Point3 *pos, Point3 *vel, float life);
-extern ParticleDef trailSpark asm("trail_008D7090");
+extern ParticleDef trail_008D7090;
 
-// NONMATCHING draft (aligned 57/183): flies one step along its velocity, ends on
+// Flies one step along its velocity, ends on
 // a hit or after 600 frames, otherwise sprays 6 sparks from a random point inside the unit sphere scaled by 3, offset
 // by a random fraction of the arrow's velocity.
 void ExplodeArrowProjectile::msg_run()
@@ -131,11 +129,8 @@ void ExplodeArrowProjectile::msg_run()
     for (int i = 0; i < 6; i++) {
         Point3 vel;
         Point3 at;
-        Point3 step;
         vel = inSphere() * 3.0f;
-        step = *v * 0.016666666f;
-        at = pos + step * ((float)(int)eRand() * 0.0000152587890625f);
-        P_AddParticle(&trailSpark, &at, &vel, 0.0f);
+        at = pos + *(Point3 *)&vx * 0.016666666f * ((float)(int)eRand() * 0.0000152587890625f);
+        P_AddParticle(&trail_008D7090, &at, &vel, 0.0f);
     }
 }
-#endif

@@ -6293,3 +6293,4 @@ msg_draw__19ColdArrowProjectile src/main/coldarrowdraw.cpp
 msg_run__19ColdArrowProjectile src/main/coldarrowrun.cpp
 msg_run__21PoisonArrowProjectile src/main/poisonarrowrun.cpp
 msg_run__19MultiFireProjectile src/main/multifireprojectile.cpp
+msg_run__22ExplodeArrowProjectile src/main/explodearrowcollision.cpp
