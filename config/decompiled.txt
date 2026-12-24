@@ -6200,7 +6200,7 @@ __10CloudGiantG6Point3sPPcPc                     src/main/cloudgiant.cpp
 msg_getPokeName__5LeverPUsi                      src/main/container.cpp
 msg_collision__9FireTrailP10GameObject           src/main/container.cpp
 initAttackVariant__5Demon                        src/main/demon.cpp
-givePlayerSkill__Fii                             src/main/displayquestinfo.cpp
+givePlayerSkill__Fii                             src/main/giveskill.cpp
 initType__13FemaleDarkElfb                       src/main/femaledarkelf.cpp
 setState__13FemaleDarkElfi                       src/main/femaledarkelf.cpp
 setState__10FireBeetlei                          src/main/firebeetle.cpp
@@ -6324,3 +6324,4 @@ maybeDrawMultiPlayerMarkers__6Player             src/main/player.cpp
 bNextToEdge__14WoodElfSoldier                    src/main/woodelfsoldier.cpp
 TurnToFaceEdge__14WoodElfSoldier                 src/main/woodelfsoldier.cpp
 doThrottle__7Vehicle                             src/main/vehiclethrottle.cpp
+setState__8AntQueeni src/main/antqueen.cpp

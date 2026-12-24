@@ -666,7 +666,7 @@ segments:
       - [0x0BCB38, asm, main/runStats]  # 1 funcs
       - [0x0BDCD8, cpp, decomp/displayquestinfo_405]  # decompiled, see config/decompiled.txt
       - [0x0BDF08, asm, main/givePlayerExperience]  # 1 funcs
-      - [0x0BE0B0, cpp, decomp/displayquestinfo_406]  # decompiled, see config/decompiled.txt
+      - [0x0BE0B0, cpp, decomp/giveskill_406]  # decompiled, see config/decompiled.txt
       - [0x0BE250, asm, main/givePlayerFeat]  # 1 funcs
       - [0x0BE638, cpp, decomp/displayquestinfo_407]  # decompiled, see config/decompiled.txt
       - [0x0BE7A8, asm, main/describeLevel]  # 1 funcs
@@ -887,8 +887,8 @@ segments:
       - [0x105328, asm, main/GLOBAL_I_wraithResourceMap]  # 2 funcs
       - [0x105368, asm, main/Ant]  # 2 funcs
       - [0x106628, cpp, decomp/antqueen_559]  # decompiled, see config/decompiled.txt
-      - [0x106EA8, asm, main/AntQueen_2]  # 2 funcs
-      - [0x1080B0, cpp, decomp/antqueen_560]  # decompiled, see config/decompiled.txt
+      - [0x106EA8, asm, main/AntQueen_2]  # 1 funcs
+      - [0x107898, cpp, decomp/antqueen_560]  # decompiled, see config/decompiled.txt
       - [0x108738, asm, main/static_initialization_and_destruction_0_16]  # 1 funcs
       - [0x108820, cpp, decomp/antqueen_561]  # decompiled, see config/decompiled.txt
       - [0x108870, cpp, decomp/stubs14_562]  # decompiled, see config/decompiled.txt

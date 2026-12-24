@@ -449,35 +449,6 @@ void statsInit(int mode, int p)
     engineAddTask(statsFrame, 0x32, (char *)D_00484A80, 1);
 }
 
-// Puts the skill on the player's list of "newstyle" special attacks, in the first free slot, unless a skill of the kind that
-// starts at rank 1 or a slot of that skill is already there; the skill's rank is raised to at least 1.
-void givePlayerSkill(int skill, int p)
-{
-    PlayerGold *g = &player[p];
-    if (skills[skill]->f08 == 3)
-        return;
-    int free = -1;
-    for (int i = 0; i < 15; i++) {
-        if (!(g->skillSlots[i].skill == -1))
-            continue;
-        free = i;
-        break;
-    }
-    for (int i = 0; i < 15; i++) {
-        if (g->skillSlots[i].skill == skill)
-            free = -1;
-    }
-    if (free == -1)
-        return;
-    PlayerGold::SkillSlot *s = &player[p].skillSlots[free];
-    memset(s, 0, sizeof(PlayerGold::SkillSlot));
-    strcpy(s->name, "newstyle");
-    s->skill = skill;
-    s->kind = skills[skill]->f08;
-    s->active = 1;
-    playerSetSkillRank(p, skill, maxInt(1, playerGetSkillRank(p, skill)));
-}
-
 // Shows a quest (its name, then its text below) in the stats screen of player `p`.
 void displayQuestInfo(questStruct *quest, int p)
 {

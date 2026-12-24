@@ -500,10 +500,6 @@ void animAddHairy(AnimationState *a, AnimationHeader *h, float f0, float f1, flo
 int iatan2(float y, float x);
 
 // The queen's states; 8 picks a flinch by the side the hit came from, 10 is her death.
-#ifdef NONMATCHING
-// 516/517 aligned, size 0x814 as retail. In case 19 retail has a no-op
-// `xori v0,v0,0` between the two conditional moves that set k to 6 and 5;
-// that one instruction is missing here.
 void AntQueen::setState(int newState)
 {
     if (setStateProcessing(&newState))
@@ -572,10 +568,10 @@ void AntQueen::setState(int newState)
             int k = 4;
             if (t) {
                 short d = iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading + 0x7FFF;
-                if (d > 0x7D0)
-                    k = 6;
                 if (d < -0x7D0)
                     k = 5;
+                else if (d > 0x7D0)
+                    k = 6;
             }
             animAddOneShot(&animation, (AnimationHeader *)resources[k].anim, 0.1f, 0.1f, 8);
         }
@@ -594,7 +590,7 @@ void AntQueen::setState(int newState)
         f3C4 = 0;
         break;
     case 9:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.3f, 3);
         break;
     case 8:
         if ((unsigned short)(state - 13) < 3 || state == 9)
@@ -623,4 +619,3 @@ void AntQueen::setState(int newState)
     }
     state = newState;
 }
-#endif
