@@ -54,6 +54,9 @@ public:
     FireStormFlare(Point3 at, Point3 vel, int owner, Skill *skill, float scale);
 };
 
+#ifdef NONMATCHING
+inline
+#endif
 FireStormFlare::FireStormFlare(Point3 at, Point3 vel, int owner, Skill *s, float scale) : GameObject(at, 0, 0)
 {
     skill = s;
@@ -97,8 +100,8 @@ void objectAddToRunList(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 
 #ifdef NONMATCHING
-// NONMATCHING: msg_run 289/540 aligned, size 0x82c vs 0x89c. Retail inlines the FireStormFlare constructor here (above,
-// matched out of line), reaches the light through a base pointer and keeps a larger stack frame.
+// NONMATCHING: msg_run 404/540 aligned, size 0x894 vs 0x89c. Retail inlines the FireStormFlare constructor (hence the
+// `inline` above, only for this draft; it matches out of line). Stack frame is 112 bytes short of retail.
 // Both of the light's radii, and the inverse square the renderer uses.
 static inline void lightSetRadius(Light &l, float r)
 {
@@ -126,8 +129,9 @@ void FireStorm::msg_run()
             float r = fA0;
             if (r < (float)f9C) {
                 if (frameNm - (f94 - f90->getValue(2, f8C, &f4C) * 60) > 30)
-                    fA0 = fA0 + 1.0f;
-                r = fA0;
+                    r = fA0 = fA0 + 1.0f;
+                else
+                    r = fA0;
             }
             if (left > 60) {
                 r *= 2.0f;
@@ -145,7 +149,7 @@ void FireStorm::msg_run()
                 a.x *= (float)f9C;
                 a.y *= (float)f9C;
                 a.z = 240.02234f;
-                a += pos;
+                a = a + pos;
                 Point3 b;
                 randomInBall(this, b);
                 b *= (float)f9C;
@@ -155,28 +159,23 @@ void FireStorm::msg_run()
                 float s = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
                 dir *= s;
                 dir *= 15.000689f;
-                float scale = (float)f8C * ((f4C.first && (((GameObject *)f4C.first->object)->flags & 0x40)) ? 0.05f : 0.02f)
+                float scale = ((f4C.first && (((GameObject *)f4C.first->object)->flags & 0x40)) ? (float)f8C * 0.05f : (float)f8C * 0.02f)
                     * 0.5f + 0.3f;
                 new (blockAlloc(sizeof(FireStormFlare))) FireStormFlare(a, dir, f8C, (Skill *)f90, scale);
             }
             if (frameNm % 30 == 0) {
                 float r2 = (float)f9C;
-                Point3 lo, hi;
                 GameObject *list[64];
-                lo.x = pos.x - r2;
-                lo.y = pos.y - r2;
-                lo.z = pos.z - r2;
-                hi.x = pos.x + r2;
-                hi.y = pos.y + r2;
-                hi.z = pos.z + r2;
-                objectFindInBox(lo, hi, list, 0x40);
+                objectFindInBox(Point3(pos.x - r2, pos.y - r2, pos.z - r2), Point3(pos.x + r2, pos.y + r2, pos.z + r2), list, 0x40);
                 GameObject *owner = (GameObject *)f4C.first->object;
                 int hit = 0;
-                for (GameObject **o = list; *o; o++) {
+                for (int k = 0; list[k]; k++) {
+                    GameObject **o = &list[k];
                     if (((Creature *)owner)->isEnemy(*o)) {
                         int damage = f90->getValue(0, f8C, &f4C) / 2;
                         item::description d;
-                        int top = damage + (int)((float)damage * ((float)(int)eRand() * (1.0f / 65536.0f)) * 0.2f);
+                        float base = damage;
+                        int top = damage + (int)(base * ((float)(int)eRand() * (1.0f / 65536.0f)) * 0.2f);
                         setAttribute(&d, 0x15, 0, damage, top);
                         gameAttackResolver(*o, owner, 0.0f, 0.0f, 100000, 0, 0, 0x40, &d, false);
                         hit = 1;
