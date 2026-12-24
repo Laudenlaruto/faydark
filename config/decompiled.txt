@@ -6442,3 +6442,9 @@ ExecPS2 src/lib/sce/Copy.c
 LoadExecPS2 src/lib/sce/Copy.c
 Exit src/lib/sce/Copy.c
 ExecOSD src/lib/sce/Copy.c
+SetTLBHandler src/lib/sce/SetTLBHandler.c
+SetDebugHandler src/lib/sce/SetTLBHandler.c
+kCopy_002DFB88 src/lib/sce/SetTLBHandler.c
+InitTLBFunctions src/lib/sce/SetTLBHandler.c
+SetTLBEntry src/lib/sce/SetTLBHandler.c
+InitTLB src/lib/sce/SetTLBHandler.c
