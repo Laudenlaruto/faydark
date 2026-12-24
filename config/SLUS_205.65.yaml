@@ -1683,8 +1683,7 @@ segments:
       - [0x1AFF00, cpp, decomp/spellconeoffrostctor_1140]  # decompiled, see config/decompiled.txt
       - [0x1AFF88, asm, main/SpellConeOfFrost_2]  # 1 funcs
       - [0x1AFFA8, cpp, decomp/spellundeadshield_1141]  # decompiled, see config/decompiled.txt
-      - [0x1B0208, asm, main/SpellUndeadShield]  # 1 funcs
-      - [0x1B0850, cpp, decomp/skillundeadshield_1142]  # decompiled, see config/decompiled.txt
+      - [0x1B0208, cpp, decomp/skillundeadshield_1142]  # decompiled, see config/decompiled.txt
       - [0x1B0FC8, asm, main/static_initialization_and_destruction_0_46]  # 1 funcs
       - [0x1B10B8, cpp, decomp/spellsecondaryundeadshield_1143]  # decompiled, see config/decompiled.txt
       - [0x1B11D0, cpp, decomp/skilllevels_1144]  # decompiled, see config/decompiled.txt
@@ -1692,7 +1691,7 @@ segments:
       - [0x1B1250, cpp, decomp/skillundeadshieldcast_1146]  # decompiled, see config/decompiled.txt
       - [0x1B12D8, cpp, decomp/skilllevels_1147]  # decompiled, see config/decompiled.txt
       - [0x1B1408, cpp, decomp/skillcancast_1148]  # decompiled, see config/decompiled.txt
-      - [0x1B1440, asm, main/SpellUndeadShield_2]  # 1 funcs
+      - [0x1B1440, asm, main/SpellUndeadShield]  # 1 funcs
       - [0x1B1460, asm, main/HolyStrike]  # 4 funcs
       - [0x1B2928, cpp, decomp/skillholystrikedesc_1149]  # decompiled, see config/decompiled.txt
       - [0x1B2B90, asm, main/static_initialization_and_destruction_0_47]  # 1 funcs

@@ -91,34 +91,46 @@ void SpellSecondaryUndeadShield::run(Point3 p, short heading)
         delete this;
 }
 
-#ifdef NONMATCHING
-// 204/399 aligned, 0x5d4 vs 0x644 bytes: retail copies the parameter once (into a register-addressed local) where ours
-// copies it twice, and has the same extra Point3 temporaries in the particle loop as SpellSecondaryUndeadShield::run.
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
+            unsigned char g1, unsigned char b1, unsigned char a1, float w);
+
+// Draws the square an area effect searches; switched off. Inferred from the stack frame like the one in
+// spelllightningweaponsrun.cpp, and listed in tools/fakematch_exceptions.txt.
+static const int debugAreas = 0;
+
+// The radius of a light, for the characters and for the world, and the falloff that goes with it.
+static inline void setRadius(Light *l, float r)
+{
+    l->radius = r;
+    l->worldRadius = r;
+    float falloff = 1.0f / (r * r);
+    l->intensity = falloff;
+    l->worldDirZ = falloff;
+}
+
+// The shield's light and the caster's glow pulse, and fifteen particles drift off the caster's model each frame. Four times a second the
+// players around who have no shield yet get the secondary one.
 void SpellUndeadShield::run(Point3 p, short heading)
 {
     if (frameNm < frames) {
         float s = isin(frameNm * 3000);
         *(Point3 *)&light.x = caster->pos;
         lightUpdatePosition(&light);
-        float reachNow = s * 12.0f + 120.00024f;
-        light.radius = reachNow;
-        light.worldRadius = reachNow;
-        light.worldDirZ = light.intensity = 1.0f / (reachNow * reachNow);
-        Creature *c = (Creature *)caster;
+        setRadius(&light, s * 12.0f + 120.00024f);
         int r = (int)(s * 50.0f + 200.0f);
         int g = (int)(s * 50.0f + 160.0f);
         int b = (int)(s * 50.0f + 80.0f);
         int a = (int)(s * 20.0f + 40.0f);
-        c->glow.r = r;
-        c->glow.g = g;
-        c->glow.b = b;
-        c->glow.a = a;
-        c->glow.r2 = r;
-        c->glow.g2 = g;
-        c->glow.b2 = b;
-        c->glow.pad = a;
+        ((Creature *)caster)->glow.r = r;
+        ((Creature *)caster)->glow.g = g;
+        ((Creature *)caster)->glow.b = b;
+        ((Creature *)caster)->glow.a = a;
+        ((Creature *)caster)->glow.r2 = r;
+        ((Creature *)caster)->glow.g2 = g;
+        ((Creature *)caster)->glow.b2 = b;
+        ((Creature *)caster)->glow.pad = a;
         Matrix34 m;
-        matMakeTransYaw(&m, c->pos, c->heading);
+        matMakeTransYaw(&m, caster->pos, caster->heading);
         P_SetParticleSystemMatrix(particles, &m);
         P_OpenParticleSystem(particles);
         int n = modelGetNmShadowPoints(caster->getModel());
@@ -127,32 +139,38 @@ void SpellUndeadShield::run(Point3 p, short heading)
             Point3 zero(0.0f, 0.0f, 0.0f);
             for (int i = 0; i < 15; i++) {
                 modelGetShadowPos(caster->getModel(), &((Creature *)caster)->animation, zero, 0, (int)eRand() % n, &spot, 0, 0, 1.0f);
-                spot = spot + (times(randomPoint(this), 1.0f));
+                spot += times(randomPoint(this), 1.0f);
                 vel = times(randomPoint(this), 25.00036f);
                 P_AddParticle(&undeadshieldParticle1, &spot, &vel, 0.0f);
             }
         }
         P_CloseParticleSystem(particles);
         if (power && frameNm % 15 == 0) {
-            GameObject *found[64];
             float reach = power;
-            objectFindInBox(Point3(p.x - reach, p.y - reach, p.z - reach), Point3(p.x + reach, p.y + reach, p.z + reach), found, 64);
+            if (debugAreas) {
+                P_Line(Point3(p.x - reach, p.y - reach, p.z), Point3(p.x + reach, p.y - reach, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(p.x + reach, p.y - reach, p.z), Point3(p.x + reach, p.y + reach, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(p.x + reach, p.y + reach, p.z), Point3(p.x - reach, p.y + reach, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(p.x - reach, p.y + reach, p.z), Point3(p.x - reach, p.y - reach, p.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+            }
+            GameObject *found[64];
+            Point3 lo(p.x - reach, p.y - reach, p.z - reach);
+            Point3 hi(p.x + reach, p.y + reach, p.z + reach);
+            objectFindInBox(lo, hi, found, 64);
             GameObject *me = caster;
             for (int i = 0; found[i]; i++) {
-                GameObject *o = found[i];
-                if (me != o && (o->flags & 0x40)) {
-                    Creature *cr = (Creature *)o;
-                    Spell *a = cr->checkIfSpellIsRunning(typeid(SpellUndeadShield));
-                    Spell *b = cr->checkIfSpellIsRunning(typeid(SpellSecondaryUndeadShield));
+                Creature *c = (Creature *)found[i];
+                if (me != c && (c->flags & 0x40)) {
+                    Spell *a = c->checkIfSpellIsRunning(typeid(SpellUndeadShield));
+                    Spell *b = c->checkIfSpellIsRunning(typeid(SpellSecondaryUndeadShield));
                     if (!a && !b)
-                        cr->addSpell(new (blockAlloc(sizeof(SpellSecondaryUndeadShield))) SpellSecondaryUndeadShield((*(RankSkill **)((char *)this + 8))->getRankValue(2, *(char *)this), 0.5f, cr));
+                        c->addSpell(new (blockAlloc(sizeof(SpellSecondaryUndeadShield))) SpellSecondaryUndeadShield(((RankSkill *)skill)->getRankValue(2, rank), 0.5f, c));
                 }
             }
         }
     } else
         delete this;
 }
-#endif
 
 // The shield hits back like the secondary spell does, with a damage range scaled by the skill's rank value; a shield with
 // rank 0 does nothing.

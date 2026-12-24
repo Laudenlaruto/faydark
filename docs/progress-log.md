@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (interactive, sixth): SpellUndeadShield::run
+- Matched (1): SpellUndeadShield::run (399 instructions), with the block that never runs, accepted by the project owner for this function too
+  (tools/fakematch_exceptions.txt). Seven more functions have the same trace and stay drafts.
+
 ## 2026-12-24 (interactive, fifth): SpellFireWeapons::run
 - Matched (1): SpellFireWeapons::run (784 instructions), which completes the three weapon spells. It needs the same block that never runs as
   the lightning and cold ones; the project owner accepted it for this function too (tools/fakematch_exceptions.txt). Eight more functions
