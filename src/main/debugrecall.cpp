@@ -129,8 +129,11 @@ struct PlayerPad {
 };
 
 #ifdef NONMATCHING
-// Draft, 175/228 aligned, 0x37c vs retail's 0x390: the guard matches to 0x124 except `gameCam->f34 ^ 1` (retail tests
-// `xori 1; bnezl`, ours `li 1; bnel`); the rest differs in the shape of the loop (retail keeps `mainMenu`, `pad` and
+// Whether the game camera is following the players.
+static inline bool cameraFollows() { return gameCam->f34 == 1; }
+
+// Draft, 179/228 aligned, 0x37c vs retail's 0x390: the guard matches to 0x124 (camera test through an inline bool);
+// the rest differs in the shape of the loop (retail keeps `mainMenu`, `pad` and
 // `levelName` bases in s-registers the other way round, and branches on `startMenuState` after the call to MC_Busy with
 // `sltiu a2` computed once in the delay slot, for the three stores of the toggled value).
 // Opens the pause menu of a player who presses start (and closes it again when it is the main menu), unless the game is
@@ -141,7 +144,7 @@ void debugCheckForPauseMenuStart(void)
         if (coreLoading || recallOn)
             return;
         if ((!gameIsPaused() && !cutMode && !jumpGateJumping() && !hudNetWaiting &&
-             (netNetworkMode || (!(gameCam->f34 ^ 1) && !DLG_Active())) &&
+             (netNetworkMode || (cameraFollows() && !DLG_Active())) &&
              !(player[netGetLocalPlayerNm(0)].creature && (player[netGetLocalPlayerNm(0)].creature->flags & 0x400000))) ||
             startMenuState_004841C8) {
         for (int i = 0; i < nmPlayers; i++) {
