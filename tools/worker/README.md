@@ -79,7 +79,8 @@ The plan's quota is shared with interactive use, so:
 Set these on the crontab line to tune them. `build/.agent.limited-until` and
 `.agent.limited-reason` say when and why the runner waits. Unverified work of an
 interrupted run is saved in `build/agent-leftovers/` and the next run is told
-to look at it. `touch build/.agent.pause` stops new runs; `rm` it to resume. Logs:
+to look at it. `touch build/.agent.pause` stops new runs; `rm` it to resume. To pause for a
+while only, write the end into it: `date -d '+30 min' +%s > build/.agent.pause`. Logs:
 `build/agent-logs/`.
 
 ## Progress dashboard

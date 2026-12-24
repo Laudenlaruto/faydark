@@ -249,7 +249,7 @@ function render(d) {
     const r = d.runs.find((x) => x.name === a.current);
     detail = r ? `run ${r.name} · ${fmtDur(now - r.start)} · ${r.tools} tool calls · last activity ${fmtDur(now - a.last_activity)} ago` : "";
   } else if (a.state === "limited") detail = `${a.limited_reason ? a.limited_reason + " · " : ""}next run after ${fmtTime(a.limited_until)} (${fmtIn(a.limited_until, now)})`;
-  else if (a.state === "paused") detail = "rm build/.agent.pause on nyx to resume";
+  else if (a.state === "paused") detail = a.paused_until ? `until ${fmtTime(a.paused_until)} (${fmtIn(a.paused_until, now)}), or rm build/.agent.pause on nyx` : "rm build/.agent.pause on nyx to resume";
   else detail = "cron starts the next run within 10 minutes";
   $("state-detail").textContent = detail;
   $("updated").textContent = `updated ${fmtClock(now)} · ${d.head}`;

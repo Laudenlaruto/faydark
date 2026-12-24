@@ -406,6 +406,17 @@ def parse_run(log: Path):
     return cached(("run", log.name), (mtime(log), mtime(jsonl)), load)
 
 
+def pause_state(now):
+    """(paused, its end or None): an empty pause file lasts until it is removed, one that holds epoch seconds until then."""
+    try:
+        text = PAUSE.read_text().strip()
+    except OSError:
+        return False, None
+    if not (text.isascii() and text.isdigit()):
+        return True, None
+    return now < int(text), int(text)
+
+
 def agent_state(runs):
     now = time.time()
     pid = None
@@ -420,9 +431,10 @@ def agent_state(runs):
         until = int(UNTIL.read_text().strip())
     except (OSError, ValueError):
         pass
+    paused, paused_until = pause_state(now)
     if running:
         state = "running"
-    elif PAUSE.exists():
+    elif paused:
         state = "paused"
     elif until and until > now:
         state = "limited"
@@ -434,7 +446,7 @@ def agent_state(runs):
     except OSError:
         reason = None
     return {"state": state, "pid": pid if running else None, "limited_until": until, "limited_reason": reason,
-            "paused": PAUSE.exists(), "current": current["name"] if current else None,
+            "paused": paused, "paused_until": paused_until if paused else None, "current": current["name"] if current else None,
             "last_activity": max((mtime(Path(str(LOGDIR / current["name"]) + ".log.jsonl")),
                                   mtime(LOGDIR / (current["name"] + ".log")))) if current else None}
 

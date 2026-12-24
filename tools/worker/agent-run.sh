@@ -6,7 +6,8 @@
 # When a run hits the usage limit ("hit your session limit · resets 3:20am (UTC)")
 # the reset time is written to build/.agent.limited-until and no run starts
 # before it. `touch build/.agent.pause` stops new runs (rm it to resume),
-# e.g. to keep the quota for interactive use.
+# e.g. to keep the quota for interactive use. A pause that ends by itself holds its
+# end in epoch seconds: date -d '+30 min' +%s > build/.agent.pause
 # 5-hour cap (tools/worker/session_watch.py): a run is stopped when the 5-hour
 # window reaches 80% (SESSION_CAP), so it never locks you out of Claude; its
 # work is saved and the next run waits for the window's reset.
@@ -33,6 +34,7 @@ LOGDIR="$ROOT/build/agent-logs"
 LOCK="$ROOT/build/.agent.lock"
 UNTIL="$ROOT/build/.agent.limited-until"   # epoch seconds
 REASON="$ROOT/build/.agent.limited-reason"
+PAUSE="$ROOT/build/.agent.pause"            # empty: until removed; epoch seconds: until then
 CAPPED="$ROOT/build/.agent.capped"          # written by session_watch.py
 LEFTOVERS="$ROOT/build/agent-leftovers"     # patches of unverified work from interrupted runs
 # what the agent (and the post-run import, which updates the README count) may change; a change left anywhere
@@ -50,13 +52,23 @@ weekly_gate() {
   return 1
 }
 
+# 0 while runs are paused. A pause with an end is removed once it is over; anything but a number in the file counts as no end.
+paused() {
+  [ -e "$PAUSE" ] || return 1
+  p_end=$(cat "$PAUSE" 2>/dev/null)
+  case "$p_end" in ''|*[!0-9]*) return 0 ;; esac
+  [ "$(date +%s)" -lt "$p_end" ] && return 0
+  rm -f "$PAUSE"
+  return 1
+}
+
 has_work() {
   grep -Eq '^(todo|wip) ' config/decomp_queue.txt ||
     grep -q '^| 1 |' build/upstream-candidates.md 2>/dev/null
 }
 
 # Quiet checks first: cron calls this often, only real runs get a log.
-[ -e build/.agent.pause ] && exit 0
+paused && exit 0
 if [ -e "$LOCK" ] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then exit 0; fi
 # a permuter-farm round may be applying a match: it stops by itself when the agent
 # could start, so the next tick will find it done
@@ -314,7 +326,7 @@ one_run() {
     echo "short run with no commit; next attempt after $(date -d "@$(cat "$UNTIL")")"
     return 1
   fi
-  [ -e build/.agent.pause ] && { echo "paused; stopping"; return 1; }
+  paused && { echo "paused; stopping"; return 1; }
   has_work || { echo "unit queue and upstream candidate list are empty; stopping"; return 1; }
   echo "== $(date) next run follows"
   return 0
