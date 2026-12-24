@@ -3,6 +3,7 @@
 #include "sound.h"
 #include "soundsequence.h"
 #include "animationstate.h"
+#include "math3d.h"
 
 extern "C" char *strcpy(char *dest, const char *src);
 extern "C" unsigned int strlen(const char *s);
@@ -307,3 +308,38 @@ float soundComputeSequenceLength(AnimationHeader *h)
     return longest;
 }
 #endif
+
+extern Point3 worldCameraPos;
+extern Matrix34 worldCameraMatrix;
+
+inline Point3 subtract(const Point3 &a, const Point3 &b) { return Point3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline float dot(const Point3 &a, const Point3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline float length(const Point3 &v) { return __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
+
+// Splits a sound at `at` into left and right volumes: full up to 360 units from the camera, fading out from
+// `near` to `far`, panned by how far it lies along the camera's x axis.
+void pan(Point3 at, float near, float far, float *left, float *right)
+{
+    Point3 d;
+    Point3 side;
+    d = subtract(at, worldCameraPos);
+    float dist = length(d);
+    float volume;
+    if (dist > 360.0f) {
+        volume = 1.0f - (dist - near) * (1.0f / (far - near));
+        if (volume < 0.0f)
+            volume = 0.0f;
+    } else {
+        volume = 1.0f;
+    }
+    side.x = worldCameraMatrix.m[0];
+    side.y = worldCameraMatrix.m[3];
+    side.z = worldCameraMatrix.m[6];
+    float p = dot(d, side) * (1.0f / far);
+    if (p < -1.0f)
+        p = -1.0f;
+    if (p > 1.0f)
+        p = 1.0f;
+    *left = volume * (1.0f - p);
+    *right = volume * (p + 1.0f);
+}
