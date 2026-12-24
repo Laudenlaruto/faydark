@@ -370,7 +370,7 @@ void VIMatrix44::ConvertTo(VIQuat &q, VIVect3 &scale, VIVect3 &t) const
 #endif
 
 #ifdef NONMATCHING
-// Transform(VIQuat, float, VIVect3) 49/60 and Transform(VIQuat, VIVect3, VIVect3) 52/75, same sizes: the
+// Transform(VIQuat, float, VIVect3) 49/60, same size: the
 // quaternion products as UnitRotate's, and the same store-order difference.
 // Rotation by a unit quaternion, uniform scale s, then translation t.
 void VIMatrix44::Transform(const VIQuat &q, float s, const VIVect3 &t)
@@ -385,11 +385,12 @@ void VIMatrix44::Transform(const VIQuat &q, float s, const VIVect3 &t)
     row[2][0] = (xz + wy) * s;          row[2][1] = (yz - wx) * s;          row[2][2] = (1.0f - (xx + yy)) * s; row[2][3] = 0.0f;
     row[3][0] = t[0];                    row[3][1] = t[1];                    row[3][2] = t[2];                    row[3][3] = 1.0f;
 }
+#endif
 
 // Rotation by a unit quaternion, scale s per axis, then translation t.
 void VIMatrix44::Transform(const VIQuat &q, const VIVect3 &s, const VIVect3 &t)
 {
-    float x2 = 2.0f * q.x, y2 = 2.0f * q.y, z2 = 2.0f * q.z, w2 = 2.0f * q.w;
+    float x2 = 2.0f * q.x, y2 = 2.0f * q.y, w2 = 2.0f * q.w, z2 = 2.0f * q.z;
     float xx = x2 * q.x, yy = y2 * q.y, zz = z2 * q.z;
     float xy = x2 * q.y, xz = x2 * q.z, yz = y2 * q.z;
     float wx = w2 * q.x, wy = w2 * q.y, wz = w2 * q.z;
@@ -399,7 +400,6 @@ void VIMatrix44::Transform(const VIQuat &q, const VIVect3 &s, const VIVect3 &t)
     row[2][0] = (xz + wy) * s[2];          row[2][1] = (yz - wx) * s[2];          row[2][2] = (1.0f - (xx + yy)) * s[2]; row[2][3] = 0.0f;
     row[3][0] = t[0];                      row[3][1] = t[1];                      row[3][2] = t[2];                      row[3][3] = 1.0f;
 }
-#endif
 
 #ifdef NONMATCHING
 // 44/48, same size: the products and the stores are retail's, not quite their order. Storing m[2][0] after
