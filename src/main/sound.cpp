@@ -222,20 +222,18 @@ void soundInitHardware(void)
     sceSdRemote(1, 0x8010, 0x801, 0xC0C);
 }
 
-#ifdef NONMATCHING
-// 72/92: the addresses of the sequence's fields and the clamps differ.
 // Sets the volume of a playing sequence, and of the channels it plays on by where it is.
 void soundChangeSequenceVolume(int id, float volume)
 {
     if (id == -1 || !(id & 0x8000))
         return;
-    int n = id & 0xFF;
-    sequence[n].volume = volume;
+    id &= 0xFF;
+    sequence[id].volume = volume;
     for (int i = 0; i < 0x2B; i++) {
-        if ((channelInfo[i].flags & 4) && channelInfo[i].seq == n) {
+        if ((channelInfo[i].flags & 4) && channelInfo[i].seq == id) {
             float v = volume * channelInfo[i].volume;
             float left, right;
-            pan(sequence[n].pos, sequence[n].near, sequence[n].far, &left, &right);
+            pan(sequence[id].pos, sequence[id].near, sequence[id].far, &left, &right);
             left *= v;
             right *= v;
             if (left < 0.0f) left = 0.0f;
@@ -244,4 +242,3 @@ void soundChangeSequenceVolume(int id, float volume)
         }
     }
 }
-#endif
