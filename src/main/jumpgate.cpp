@@ -14,6 +14,7 @@ int JumpGate::msg_save(char *buf)
     return (unsigned char *)buf - start;
 }
 
+extern short playerStartYaw[4];
 extern signed char jumpGateDestCount;
 
 // jumpGateLoad is in jumpgateload.cpp: it needs a memcpy prototype this file's headers conflict with.
@@ -356,7 +357,6 @@ int addIcon(Point3 *pos, int ladderUp, char *icon, int heading, char *offset, ch
 }
 extern signed char gotPlayerStartThisLevel;
 extern Point3 playerStartPos[];
-extern short playerStartYaw[4];
 
 JumpGate::JumpGate(Point3 pos, short heading, char **tags) : GameObject(pos, 0, tags), light(pos + Point3(0.0f, 0.0f, 84.0f), 140, 140, 300, -16, 240.0f, 0.0f)
 {
