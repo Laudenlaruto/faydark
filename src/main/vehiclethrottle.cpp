@@ -1,5 +1,4 @@
 // Vehicle::doThrottle (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-#ifdef NONMATCHING
 struct PadSlot {
     char pad00[8];
     unsigned int buttons;       // 0x8: bit 6 = accelerate, bit 7 = brake
@@ -60,7 +59,7 @@ void Vehicle::doThrottle()
 {
     float step = 6.666666031f;
     if (parked) {
-        throttle += (stopSpeed / f340 - speed / f340) * 0.5f * 0.01666666567f;
+        throttle += (stopSpeed / f340 - speed / f340) * 0.5f * 0.016666667f;
         if (throttle < 0.0f)
             throttle = 0.0f;
         if (throttle > 1.0f)
@@ -68,18 +67,16 @@ void Vehicle::doThrottle()
         return;
     }
     int held;
-    int d = driver;
     if (cutMode) {
         held = f410;
     } else {
-        held = 0;
-        if (d != -1 && handbrake == 0 && gameControlPaused == 0
-            && (player[d].creature == 0 || (player[d].creature->flags & 0x400000) == 0)) {
-            if (stopped)
-                held = pad[d].buttons & 0x80;
-            else
-                held = pad[d].buttons & 0x40;
-        }
+        int d = driver;
+        if (d == -1 || handbrake != 0 || gameControlPaused != 0 || (player[d].creature != 0 && (player[d].creature->flags & 0x400000) != 0))
+            held = 0;
+        else if (stopped)
+            held = pad[d].buttons & 0x80;
+        else
+            held = pad[d].buttons & 0x40;
     }
     if (cooldown)
         cooldown--;
@@ -118,4 +115,3 @@ void Vehicle::doThrottle()
         }
     }
 }
-#endif

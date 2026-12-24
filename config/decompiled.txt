@@ -6323,3 +6323,4 @@ msg_run__5Rondo                                  src/main/npc.cpp
 maybeDrawMultiPlayerMarkers__6Player             src/main/player.cpp
 bNextToEdge__14WoodElfSoldier                    src/main/woodelfsoldier.cpp
 TurnToFaceEdge__14WoodElfSoldier                 src/main/woodelfsoldier.cpp
+doThrottle__7Vehicle                             src/main/vehiclethrottle.cpp
