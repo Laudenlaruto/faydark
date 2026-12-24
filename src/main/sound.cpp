@@ -343,3 +343,61 @@ void pan(Point3 at, float near, float far, float *left, float *right)
     *left = volume * (1.0f - p);
     *right = volume * (p + 1.0f);
 }
+
+extern "C" void sceSdRemoteInit(void);
+extern "C" void sceSifInitRpc(int mode);
+extern "C" int sceSifBindRpc(void *client, int number, int mode);
+void __assert(const char *file, unsigned int line, const char *expr, int value);
+void soundInitHardware(void);
+void soundRestore(bool all);
+void soundUpdateAdjustments(void);
+extern int IOPbuffer;
+extern const char D_00485978[];     // "a\n"
+extern const char D_00485980[];     // "b\n"
+extern const char D_00485988[];     // "c\n"
+extern const char D_00485990[];     // "d\n"
+extern const char D_00485998[];     // "e\n"
+extern const char D_00474668[];     // "sound.cc"
+extern const char D_004746E8[];     // "!batchIopBuffer"
+extern const char D_004746F8[];     // "!IOPbuffer"
+
+#ifdef NONMATCHING
+// 84/100 aligned, 0x1a4 vs 0x1ac bytes: the asserts' last argument is the $ra register (`move a3,ra`), and
+// __builtin_return_address(0) reloads the saved copy instead (as in memAlloc and objectCheckObject).
+// Starts the sound hardware and the IOP driver, at the given master volume (0 to 1).
+void soundInit(float volume)
+{
+    scePrintf(D_00485978);
+    if (volume > 1.0f)
+        masterVolume = 1.0f;
+    else
+        masterVolume = volume;
+    if (masterVolume < 0.0f)
+        masterVolume = 0.0f;
+    sceSdRemoteInit();
+    soundInitHardware();
+    scePrintf(D_00485980);
+    for (int i = 0; i < 43; i++) {
+        channelInfo[i].sound = 0;
+        channelInfo[i].flags = 0;
+    }
+    if (batchIopBuffer)
+        __assert(D_00474668, 0x517, D_004746E8, (int)__builtin_return_address(0));
+    batchIopBuffer = (int)sceSifAllocIopHeap(0x1000);
+    scePrintf(D_00485988);
+    if (IOPbuffer)
+        __assert(D_00474668, 0x51D, D_004746F8, (int)__builtin_return_address(0));
+    IOPbuffer = (int)sceSifAllocIopHeap(0x1000);
+    scePrintf(D_00485990);
+    sceSifInitRpc(0);
+    scePrintf(D_00485998);
+    do {
+        sceSifBindRpc(gCd, 0x163A5, 0);
+        int wait = 10000;
+        while (wait--)
+            ;
+    } while (*(int *)(gCd + 0x24) == 0);
+    soundRestore(false);
+    soundUpdateAdjustments();
+}
+#endif

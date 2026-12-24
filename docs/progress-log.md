@@ -8,8 +8,8 @@ Newest first. One entry per working session / scheduled run.
   stubs12.cpp were replaced by these headers.
 - Matched (8): soundStartGlobalMusic, runMusicDucking, soundContinueStreamRightNow, soundStopSound, soundInitHardware,
   soundChangeSequenceVolume, startDlgRandom, pan.
-- NONMATCHING (6, aligned counts in the file): soundChangeVolume, soundStartStream, soundFlushCommandBuffer, soundChangePitch,
-  soundGetStreamPlayStatus, soundComputeSequenceLength.
+- NONMATCHING (7, aligned counts in the file): soundChangeVolume, soundStartStream, soundFlushCommandBuffer, soundChangePitch,
+  soundGetStreamPlayStatus, soundComputeSequenceLength, soundInit.
 - The upstream versions of pauseProcess and soundFlushCommandBuffer depend on a volatile increment and were not used.
 - Tooling: tools/permute.py fails with a pycparser syntax error on a unit whose class declares a static data member
   (`static ListHead m_commanderList[10];`, seen with PokeReflector::msg_poke, 41/43, register difference only).
