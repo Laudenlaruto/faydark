@@ -509,9 +509,6 @@ void Rondo::setState(int newState)
     state = newState;
 }
 
-#ifdef NONMATCHING
-// 174/180 aligned, 0x2c0 vs 0x2d0: same miss as the Gnome drafts: retail keeps each `setState(n)` tail of the switch separate
-// (the f100 < stunStart test of state 7 is not shared with state 1's), ours cross-jumps them.
 // Each frame: state 0 goes wandering (1) when it is far from home or has idled long enough, 1 walks to its target and then
 // back to 0, 7 flees a linked enemy until its timer is over, 6 swings at its enemy, and 10 (dying) leaves the run list.
 void Rondo::msg_run()
@@ -537,8 +534,11 @@ void Rondo::msg_run()
             setState(6);
         else if (steerAndRouteToPosition(wanderTarget))
             setState(0);
-        else if (f100 < stunStart)
+        else {
+            if (f100 >= stunStart)
+                break;
             setState(0);
+        }
         break;
     case 7:
         if (f100 >= stunStart && f3C0.first)
@@ -576,7 +576,6 @@ void Rondo::msg_run()
         break;
     }
 }
-#endif
 
 // Whether the game camera is following the players.
 static inline bool cameraFollows() { return gameCam->f34 == 1; }

@@ -1223,9 +1223,9 @@ Creature::~Creature()
 }
 
 
+#include "vec.h"
 #ifdef NONMATCHING
 #include "gameobject.h"     // LightEffect
-#include "vec.h"
 #include "insphere.h"
 // 139/221 aligned, 0x37c vs 0x374. The spark loop agrees apart from registers once x of `to` and `dir` go
 // through pointers (as in numInRegion). Retail spills the loop counter (sp+0xA0) and holds &this->pos in s6
@@ -1587,9 +1587,8 @@ GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, sh
 }
 #endif
 
-#ifdef NONMATCHING
-// 178/188 identical, same size: retail keeps start.y in $f2 and start.z in $f1 (ours the other way round) in the
-// hitscan setup; rasolve: partial (183/188), permuter 2 min: no exact result.
+// Teleports `obj` up to `dist` away: from its heading it turns in steps (either way, at random) through 32 directions and takes
+// the farthest one that is clear and level; it then faces `lookAt`, when there is one.
 void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
 {
     int step = 0x800;
@@ -1600,20 +1599,14 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
     short bestAng = obj->heading;
     short ang = bestAng;
     float bestHit = 0.0f;
-    float zero = bestHit;
     Point3 dest;
-    Point3 delta;
-    Point3 *pdelta = &delta;
-    Point3 *pdest = &dest;
     for (int tries = 0; tries < 32; tries++) {
         dest.x = start.x + icos(ang) * dist;
         dest.y = start.y + isin(ang) * dist;
-        delta.y = dest.y - start.y;
         dest.z = start.z;
-        pdelta->x = pdest->x - start.x;
-        delta.z = zero;
+        Point3 delta = dest - start;
         float hit = worldHitscan(world, start, delta, 1200.0f, 0);
-        if (hit < zero || hit > 1.0f)
+        if (hit < 0.0f || hit > 1.0f)
             hit = 1.0f;
         if (hit > bestHit) {
             dest.x = start.x + icos(ang) * dist * hit;
@@ -1637,7 +1630,6 @@ void RandomTeleportSpell(GameObject *obj, Point3 *lookAt, float dist)
     if (lookAt)
         obj->heading = iatan2(lookAt->y - obj->pos.y, lookAt->x - obj->pos.x);
 }
-#endif
 
 
 void Creature::slideBack(float dt)
@@ -1948,20 +1940,12 @@ int Creature::steerAndRouteToPosition(Point3 target)
 }
 
 
-#ifdef NONMATCHING
-// 157/184 aligned (112 identical), 0x2e4 vs 0x2e8: control flow and fields agree; from here on only retail presets
-// $v0 = 1 before the distance maths (shared exit for the three `return 1`s) and takes `d` through a hoisted
-// pointer. The permuter farm's isin-first idea became vx/vy locals (flee2 has the same ending); `vel` through a
-// Point2 pointer and `dist > reach ? reach : dist` fixed the min.s operand order.
+// Moves towards `target`, steering round walls and objects; slower in sharp turns and when slowed. Returns 1 once it is
+// there, or close enough with the target behind it.
 int Creature::steerToPosition(Point3 target)
 {
     Point3 dest = target;
-    Point3 d;
-    Point3 *pd = &d;
-    Point3 *me = &pos;
-    pd->x = target.x - me->x;
-    d.y = target.y - me->y;
-    d.z = target.z - me->z;
+    Point3 d = target - pos;
     float dist = sqrtf(dot(d, d));
     if (dist < radius)
         return 1;
@@ -1990,15 +1974,12 @@ int Creature::steerToPosition(Point3 target)
         pv->x = pv->x * 0.5f;
         pv->y = pv->y * 0.5f;
     }
-    if ((unsigned char)slowPct - 1 < 0x3C)
+    if ((unsigned)((unsigned char)slowPct - 1) < 0x3C)
         speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
-    float vx = icos(heading) * speed;
-    float vy = isin(heading) * speed;
-    Point3 mv(vx, vy, 0);
+    Point3 mv(icos(heading) * speed, isin(heading) * speed, 0.0f);
     move2(mv);
     return 0;
 }
-#endif
 
 
 #ifdef NONMATCHING

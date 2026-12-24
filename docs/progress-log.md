@@ -18,6 +18,8 @@ Newest first. One entry per working session / scheduled run.
 - Matched (15): Orc::setState, VampireLord::setState, HUDDrawFrame, the Goblin and WoodElfSoldier constructors, P_CircleTrail,
   P_SplineTrail, P_StartTrail, DiseaseCloud::msg_run, FireBomb::msg_run, HammerOfWrath::msg_draw, displayResistances,
   inventoryExit, padInit, msgShopBuy. About 60 other drafts are closer.
+- Then (6): RandomTeleportSpell, Creature::steerToPosition, Rondo::msg_run, Player::maybeDrawMultiPlayerMarkers,
+  WoodElfSoldier::bNextToEdge (it returns bool) and TurnToFaceEdge.
 - dropItem, textureInternalInit, coreStartLoadingScreen and objectCheck are matched with tools/fakematch_exceptions.txt.
 - Exact but refused by the fake-match rule, for the owner to decide: Goblin::setState and soundError (a direct copy of $ra).
 - tools/rewrites.py turned `x = x * a + b` into `x *= a + b`; fixed (no matched function was affected).

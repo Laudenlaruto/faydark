@@ -947,11 +947,14 @@ void equipItem(int slot, item::description *d, int a);
 extern int gameMultiPlayerMarkersOn;
 extern _texture *haloTexture5;
 
-#ifdef NONMATCHING
 // Draft, 136/178 aligned, same size: retail keeps the outgoing Point3 at sp+0 and `off` at sp+0x10 (ours the other way round)
 // and numbers the colour/alpha/texture registers differently. `pos + off` (vec.h) is what puts `off` in memory.
 // In a multi-player game, a ring of 45 sprites around the player's feet in the player's marker colour (white-flashing when the
 // health is low), pulsing in size and opacity.
+static inline void vecAdd(Point3 *r, const Point3 *a, const Point3 *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
+
+// In a game of several players, draws a pulsing ring of sprites in the player's colour around their feet (it blinks black
+// when their health is under a third).
 void Player::maybeDrawMultiPlayerMarkers()
 {
     if (f530 || nmPlayers == 1 || !gameMultiPlayerMarkersOn)
@@ -962,7 +965,7 @@ void Player::maybeDrawMultiPlayerMarkers()
         return;
     if (player[slot].hp <= 0)
         return;
-    Point3 off;
+    Point3 at, off;
     off.z = 0;
     float degrees = 182.04444f;
     float pulse = isin((slot * 500 + frameNm % 0x10000) * 0x232);
@@ -971,18 +974,18 @@ void Player::maybeDrawMultiPlayerMarkers()
     _texture *tex = haloTexture5;
     int r, gr, b;
     if (player[slot].hp / player[slot].hpv.maxHp < 0.3333f && (frameNm & 2)) {
-        r = gr = b = 0;
+        r = b = gr = 0;
     } else if (slot == 0) {
-        b = 0x3A;
         r = 0xB6;
+        b = 0x3A;
         gr = 0x2F;
     } else if (slot == 1) {
         r = 0x18;
         b = 0x1E;
         gr = 0xD9;
     } else if (slot == 2) {
-        b = 0x21;
         r = 0xD8;
+        b = 0x21;
         gr = 0xDB;
     } else {
         r = 0x47;
@@ -993,11 +996,10 @@ void Player::maybeDrawMultiPlayerMarkers()
         short angle = (short)(int)(i * degrees);
         off.x = radius * isin(angle);
         off.y = radius * icos(angle);
-        Point3 at = pos + off;
+        vecAdd(&at, &pos, &off);
         P_FaceSprite(at, 6.0f, 1822.0f, r, gr, b, alpha, tex, 0, 0);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 140/185 aligned (0x2c4 vs 0x2e4): retail keeps the pad in t2 and re-reads the state and `player` base (t3) in the

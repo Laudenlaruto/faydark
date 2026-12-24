@@ -370,10 +370,8 @@ public:
     void initType();
     void addCommander();
     void deleteCommander();
-#ifdef NONMATCHING
-    int bNextToEdge();
+    bool bNextToEdge();
     void TurnToFaceEdge();
-#endif
     void dropItem(int which);
     void msg_trigger(int id);
     WoodElfSoldier *findCommander();

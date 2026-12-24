@@ -6317,3 +6317,9 @@ P_SplineTrail__FiP6Point3iffi                    src/main/particledef.cpp
 msgShopBuy__FcPQ24item11description              src/main/shopdaemon.cpp
 setState__11VampireLordi                         src/main/vampirelord.cpp
 __14WoodElfSoldierG6Point3sPPcPc                 src/main/woodelfsoldier.cpp
+RandomTeleportSpell__FP10GameObjectP6Point3f     src/main/creature.cpp
+steerToPosition__8CreatureG6Point3               src/main/creature.cpp
+msg_run__5Rondo                                  src/main/npc.cpp
+maybeDrawMultiPlayerMarkers__6Player             src/main/player.cpp
+bNextToEdge__14WoodElfSoldier                    src/main/woodelfsoldier.cpp
+TurnToFaceEdge__14WoodElfSoldier                 src/main/woodelfsoldier.cpp

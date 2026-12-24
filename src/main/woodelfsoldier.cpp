@@ -194,67 +194,54 @@ WoodElfSoldier *WoodElfSoldier::findCommander()
     return found;
 }
 
-#ifdef NONMATCHING
-// Nonzero when the byte at 0x23A is set or the floor 30 units ahead, behind or to either side is more than 100 below it.
-// Draft (107/163 aligned, size 0x27c vs 0x28c): retail adds the offset to a single Point3 copy of pos in place (the second
-// probe through a temporary) and adds only x and y; the sequence of copies around the calls still differs.
-int WoodElfSoldier::bNextToEdge()
+// Whether the floor 30 units ahead, behind or to either side is more than 100 below the soldier (never while the byte at
+// 0x23A is set).
+bool WoodElfSoldier::bNextToEdge()
 {
+    float len = 30.0f;
     if (processing)
-        return 1;
-    Point3 base = pos;
-    Point3 a(icos(0) * 30.0f, isin(0) * 30.0f, 0.0f);
-    base += a;
-    if (!(worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f))
-        return 1;
-    Point3 b(icos(0x4000) * 30.0f, isin(0x4000) * 30.0f, 0.0f);
-    base = pos + b;
-    if (!(worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f))
-        return 1;
-    Point3 c(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
-    base += c;
-    if (!(worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f))
-        return 1;
-    Point3 d(icos(-0x4000) * 30.0f, isin(-0x4000) * 30.0f, 0.0f);
-    base += d;
-    return worldFindStandHeight(world, base, 10.0f) < pos.z - 100.0f;
+        return false;
+    Point3 at = pos;
+    at += Point3(icos(0) * len, isin(0) * len, 0.0f);
+    if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f)
+        return true;
+    at = pos + Point3(icos(0x4000) * len, isin(0x4000) * len, 0.0f);
+    if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f)
+        return true;
+    at += Point3(icos(0x7FFF) * len, isin(0x7FFF) * len, 0.0f);
+    if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f)
+        return true;
+    at += Point3(icos(-0x4000) * len, isin(-0x4000) * len, 0.0f);
+    if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f)
+        return true;
+    return false;
 }
 
-// Draft, 170/197 aligned, same size (0x314): the control flow and stack slots match (a probe + `pos + Point3(...)` temporary);
-// retail schedules the z store of each offset and the x/y adds differently (stores z before reloading probe.x/y).
 // Picks the first of the four directions (0, 0x4000, 0x7FFF, -0x4000) whose point 30 units away has a drop of more than
-// 100 below it (the last one when none does), makes it the wander target and turns towards it.
+// 100 below it, makes it the wander target and turns towards it.
 void WoodElfSoldier::TurnToFaceEdge()
 {
-    Point3 probe = pos;
-    Point3 a(icos(0) * 30.0f, isin(0) * 30.0f, 0.0f);
-    probe.x += a.x;
-    probe.y += a.y;
-    if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
-        wanderTarget = probe;
+    Point3 at = pos;
+    at += Point3(icos(0) * 30.0f, isin(0) * 30.0f, 0.0f);
+    if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f) {
+        wanderTarget = at;
     } else {
-        probe = pos + Point3(icos(0x4000) * 30.0f, isin(0x4000) * 30.0f, 0.0f);
-        if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
-            wanderTarget = probe;
+        at = pos + Point3(icos(0x4000) * 30.0f, isin(0x4000) * 30.0f, 0.0f);
+        if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f) {
+            wanderTarget = at;
         } else {
-            Point3 c(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
-            probe.y += c.y;
-            probe.x += c.x;
-            if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f) {
-                wanderTarget = probe;
+            at += Point3(icos(0x7FFF) * 30.0f, isin(0x7FFF) * 30.0f, 0.0f);
+            if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f) {
+                wanderTarget = at;
             } else {
-                Point3 d(icos(-0x4000) * 30.0f, isin(-0x4000) * 30.0f, 0.0f);
-                probe.y += d.y;
-                probe.x += d.x;
-                if (worldFindStandHeight(world, probe, 10.0f) < pos.z - 100.0f)
-                    wanderTarget = probe;
+                at += Point3(icos(-0x4000) * 30.0f, isin(-0x4000) * 30.0f, 0.0f);
+                if (worldFindStandHeight(world, at, 10.0f) < pos.z - 100.0f)
+                    wanderTarget = at;
             }
         }
     }
     turnToFace(0, wanderTarget);
 }
-
-#endif
 
 // Item 1 knocked off: each variant sets its chunk flag and drops two props (draw flags per variant), then the active chunks
 // are worked out again.
