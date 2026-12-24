@@ -6468,3 +6468,5 @@ sceFormat src/lib/sce/sceFsIobSemaMK.c
 sceRename src/lib/sce/sceFsIobSemaMK.c
 sceSymlink src/lib/sce/sceFsIobSemaMK.c
 sceReadlink src/lib/sce/sceFsIobSemaMK.c
+sceMount src/lib/sce/sceFsIobSemaMK.c
+sceDevctl src/lib/sce/sceFsIobSemaMK.c
