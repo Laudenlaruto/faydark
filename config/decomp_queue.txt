@@ -117,7 +117,7 @@ partial main/MaleDarkElf                         18   18832
 partial main/FireBomblet                         15    8104
 partial main/Catapult                               8    3312
 partial main/ShockProjectile                       13    5408
-wip      main/StaticFire                           11    7072
+partial      main/StaticFire                           11    7072
 partial  main/SkillGroundPound                     10    5400
 partial main/SkillCharge                   12    5720
 partial main/SkillDiseaseBolt                    14    5968
