@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled, 22:20-23:40 UTC): the sound system (main/soundFlushCommandBuffer)
+- New unit, `wip` in the queue (13 functions still todo): src/main/sound.cpp, with sound.h (stream, channel, dialog directory, batch command and
+  VAG header types) and soundsequence.h (the sequence slots). The local copies in sounddialog.cpp, soundmisc.cpp and
+  stubs12.cpp were replaced by these headers.
+- Matched (8): soundStartGlobalMusic, runMusicDucking, soundContinueStreamRightNow, soundStopSound, soundInitHardware,
+  soundChangeSequenceVolume, startDlgRandom, pan.
+- NONMATCHING (6, aligned counts in the file): soundChangeVolume, soundStartStream, soundFlushCommandBuffer, soundChangePitch,
+  soundGetStreamPlayStatus, soundComputeSequenceLength.
+- The upstream versions of pauseProcess and soundFlushCommandBuffer depend on a volatile increment and were not used.
+- Tooling: tools/permute.py fails with a pycparser syntax error on a unit whose class declares a static data member
+  (`static ListHead m_commanderList[10];`, seen with PokeReflector::msg_poke, 41/43, register difference only).
+- Totals after the run: 6482 functions matched; 37.653% of the main code.
+- Lesson: `pan` matched only with the vector steps as inline functions taking `const Point3 &` (retail keeps the address
+  of the local in a register) and both locals declared before the first is assigned.
+
 ## 2026-12-24 (scheduled, 19:10-20:30 UTC): SDK libraries (libfs, libnet, deci2, kernel wrappers)
 - Matched (90): src/lib/sce/CallRpc.c (34 libnet RPC wrappers), sceFsIobSemaMK.c (25 libfs functions), sceDeci2Open.c (12),
   Copy.c (7), SetTLBHandler.c (6), kputchar.c (4), plus Wheel::FinalizePosition and map::revealEntireMap.
