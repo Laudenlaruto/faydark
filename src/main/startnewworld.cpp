@@ -644,10 +644,14 @@ void drawListClear();
 
 // Starts the loading-screen thread: loads a random loadN.lmp, copies its textures out of the lump and draws them for three
 // frames so they are resident, then starts the thread that animates them.
-#ifdef NONMATCHING
-// FAKEMATCH: exact, with the thread's gp read by inline asm: retail's `add a2,zero,gp` is not an instruction the compiler makes, and
-// textureInternalInit (cacheclear.cpp) has the same one. tools/fakematch.py refuses `asm volatile`.
-inline void *getGp() { void *gp; asm volatile("add %0, $0, $28" : "=r"(gp)); return gp; }
+// The thread's gp, read in assembly as retail does (tools/fakematch_exceptions.txt).
+inline void *getGp()
+{
+    void *gp;
+    asm volatile("add %0, $0, $28" : "=r"(gp));
+    return gp;
+}
+
 void coreStartLoadingScreen()
 {
     char name[0x50];
@@ -714,7 +718,6 @@ void coreStartLoadingScreen()
     loadingScreenRequestExit = 0;
     StartThread(loadThreadID, 0);
 }
-#endif
 
 // Asks the loading-screen thread to exit and waits until it is dormant (status 0x10).
 void coreEndLoadingScreen(void)

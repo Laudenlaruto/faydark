@@ -22,6 +22,9 @@ matches"); it catches the mechanical ones:
     it was a literal in the source (docs/decompiling.md, "Float constants are literals")
   - asm("...") / __asm__("...") symbol labels, except for retail names with no C++ spelling yet:
     compiler-local statics (`vatname.844`) and unnamed data (`trail_00780B00`)
+
+The few constructs that retail's own instructions show were in the original are listed, with that evidence, in
+tools/fakematch_exceptions.txt.
 """
 
 from __future__ import annotations
@@ -58,6 +61,16 @@ VOLATILE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)")
 # a volatile cast to a fixed hardware address: EE I/O (0x1000xxxx), VU memory (0x11xxxxxx), GS privileged (0x12xxxxxx)
 HARDWARE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)\s*\(?\s*0x1[0-2][0-9A-Fa-f]{6}\b")
 VOLATILE_GLOBALS = ROOT / "config" / "volatile_globals.txt"
+EXCEPTIONS = ROOT / "tools" / "fakematch_exceptions.txt"
+
+
+def exceptions(path: str) -> list[tuple[str, str]]:
+    """(kind, source line) of the constructs in file `path` that retail shows were in the original."""
+    if not EXCEPTIONS.exists():
+        return []
+    rows = [[x.strip() for x in line.split(" | ", 3)] for line in EXCEPTIONS.read_text().splitlines()
+            if line.strip() and not line.startswith("#")]
+    return [(r[1], r[2]) for r in rows if r[0] == path]
 
 
 def volatile_globals() -> set[str]:
@@ -146,6 +159,16 @@ def identical_branches(code: str) -> list[int]:
 def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
     raw = text
     code = active_code(strip_comments(text))
+    allowed = exceptions(label.rstrip(":"))
+
+    def excepted(kind: str, line: int) -> bool:
+        """Whether this construct is listed in tools/fakematch_exceptions.txt (each entry is good for one)."""
+        entry = (kind, raw.splitlines()[line - 1].strip())
+        if entry not in allowed:
+            return False
+        allowed.remove(entry)
+        return True
+
     found = []
     casts = [m.span() for m in VOLATILE_CAST.finditer(code)] if hardware else []
     casts += [m.span() for m in HARDWARE_CAST.finditer(code)]
@@ -155,6 +178,8 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
             if why.startswith("`volatile`") and any(a <= m.start() < b for a, b in casts):
                 continue
             line = code.count("\n", 0, m.start()) + 1
+            if why.startswith("`volatile`") and excepted("volatile", line):
+                continue
             found.append(f"{label}{line}: {why}: {raw.splitlines()[line - 1].strip()[:100]}")
     for m in LIT_EXTERN.finditer(code):
         if LIT_POOL[0] <= int(m.group(1), 16) < LIT_POOL[1]:
@@ -163,6 +188,8 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
                          f"{raw.splitlines()[line - 1].strip()[:100]}")
     for pos in identical_branches(code):
         line = code.count("\n", 0, pos) + 1
+        if excepted("identical branches", line):
+            continue
         found.append(f"{label}{line}: if/else with identical branches: {raw.splitlines()[line - 1].strip()[:100]}")
     no_comments = active_code(re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S))
     for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)

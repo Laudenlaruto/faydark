@@ -994,9 +994,8 @@ extern const char D_00466440[], D_00466458[], D_00466488[], D_004664A0[], D_0046
 void *blockAlloc(int size);
 void removeItemFromInventory(int p, int index, int page, int drop);
 
-#ifdef NONMATCHING
-// FAKEMATCH: exact, but `else if (flags & 0x10000000) X else X` has two equal branches, which tools/fakematch.py refuses. Retail
-// does test the three flags and has the call twice with the same string (0x1ae8d8..0x1ae92c): the default is jewelry too.
+// Jewelry is both the last flag tested and the default: retail has the same call on both sides of the test
+// (tools/fakematch_exceptions.txt).
 // Drops the selected item (or part of a stack: 20 potions at a time) of the player's inventory screen on the floor
 // in front of the player, with the sound of its material.
 void dropItem(int p, item::description *d, int index, int drop)
@@ -1065,7 +1064,6 @@ void dropItem(int p, item::description *d, int index, int drop)
     playerRecomputeWeight(p);
     playerRecomputeAbilityModifiers();
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 80/265 aligned, 0x38c vs 0x448: the flow agrees with retail, whose frame is far bigger (144 bytes: all of s0-s8 are

@@ -425,9 +425,6 @@ void textureClear(void)
     textureUncompBufferLocked = 0;
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: exact, with the thread's gp read by inline asm: retail's `add a2,zero,gp` is not an instruction the compiler makes, and
-// coreStartLoadingScreen (startnewworld.cpp) has the same one. tools/fakematch.py refuses `asm volatile`.
 struct ThreadParam {
     unsigned status;
     void (*entry)(void *);
@@ -441,7 +438,14 @@ extern ThreadParam texdecompress;
 extern char decompressStack[];
 extern "C" int CreateThread(ThreadParam *param);
 extern "C" int StartThread(int thread, void *arg);
-inline void *getGp() { void *gp; asm volatile("add %0, $0, $28" : "=r"(gp)); return gp; }
+// The thread's gp, read in assembly as retail does (tools/fakematch_exceptions.txt).
+inline void *getGp()
+{
+    void *gp;
+    asm volatile("add %0, $0, $28" : "=r"(gp));
+    return gp;
+}
+
 void texDecompressThread(void *arg);
 void makeUnscrambleTable(void);
 
@@ -484,7 +488,6 @@ void textureInternalInit(void)
         StartThread(id, 0);
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // 58/144 aligned, 0x230 vs 0x240: the logic is retail's (refs is a signed short: lh). Retail walks the ring with two

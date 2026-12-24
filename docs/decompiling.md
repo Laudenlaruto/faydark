@@ -212,6 +212,11 @@ Natural variations are fine and often needed: declaration and statement order,
 which variable holds what, `for` vs `while`, index vs pointer loops, `if`/`else`
 order, splitting a computation into named steps, the `MIN()`-style ternary.
 
+A handful of such constructs really were in the original: retail's instructions show them, and no plain source gives
+those instructions (a flag tested with the same call on both sides, `add a2,zero,gp`, a direct copy of `$ra`). They are
+listed one by one, with the evidence, in `tools/fakematch_exceptions.txt`. "It matches with it" is not evidence. Adding
+an entry is the project owner's decision; until then the function stays in `#ifdef NONMATCHING`.
+
 `tools/fakematch.py [files]` flags the mechanical cases. A function that only
 matches with a trick stays in `#ifdef NONMATCHING` with a
 `// FAKEMATCH: <the trick>` note, so it can be revisited.

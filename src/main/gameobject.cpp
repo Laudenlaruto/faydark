@@ -1875,17 +1875,16 @@ void objectCheckObject(GameObject *obj)
         __assert(D_00461E50, 0x677, D_00461E78, ra);
 }
 
-#ifdef NONMATCHING
-// 10/15 aligned: retail copies the $ra register straight into `ra` (move v0,ra); __builtin_return_address(0) loads
-// the saved copy from the stack instead, and that load is scheduled differently. Reading $ra directly needs inline
-// asm, which is not allowed here.
+// Checks every object of the grid and of the run lists. `ra`, for the asserts, is read in assembly as retail does
+// (tools/fakematch_exceptions.txt).
 void objectCheck()
 {
-    ra = (int)__builtin_return_address(0);
+    int ret;
+    asm volatile("move %0, $31" : "=r"(ret));
+    ra = ret;
     objectIterateGrid(objectCheckObject);
     objectIterateRunLists(objectCheckObject);
 }
-#endif
 
 void objectAddToDeleteList(GameObject *obj)
 {
