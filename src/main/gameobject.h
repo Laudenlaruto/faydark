@@ -1020,7 +1020,9 @@ public:
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
 #ifdef NONMATCHING
     void bounce();
+#endif
     void setHold(int v);
+#ifdef NONMATCHING
     void detach();
 #endif
     ~FireBomblet();

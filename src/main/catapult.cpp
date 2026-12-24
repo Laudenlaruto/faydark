@@ -25,8 +25,8 @@ public:
     ~Catapult();
     AnimationState *animState() { return &anim; }
     Catapult(Point3 pos, short heading, char **tags);
-#ifdef NONMATCHING
     void msg_run();
+#ifdef NONMATCHING
     void msg_hurt(float damage, GameObject *from, int kind);
     void msg_draw();
 #endif
@@ -121,13 +121,13 @@ void Catapult::msg_draw()
     modelResetOptionalParams();
 }
 
+#endif
+
 #include "gameobject.h"
 #include "vec.h"
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
                                float scale);
 
-// NONMATCHING: 148/155 aligned, same size; only the scheduling of the launch velocity (retail loads the 0.5 constant
-// before the speed and multiplies z first) differs.
 // Fires a held bomblet once the animation reaches the release point, and keeps it in the arm until then.
 void Catapult::msg_run()
 {
@@ -150,9 +150,10 @@ void Catapult::msg_run()
                 Point3 vel;
                 vel.x = icos(heading);
                 vel.y = isin(heading);
-                vel.z = speed * 0.5f;
-                vel.x *= speed;
+                vel.z = 0.5f;
+                vel.z = speed * vel.z;
                 vel.y *= speed;
+                vel.x *= speed;
                 FireBomblet *b = new (blockAlloc(sizeof(FireBomblet)))
                     FireBomblet(pos, heading - 0x8000, 0, pos + Point3(0.0f, 0.0f, 100.0f), &vel, 1);
                 shot = b;
@@ -178,6 +179,7 @@ void Catapult::msg_run()
                                   &attach, 1.0f);
 }
 
+#ifdef NONMATCHING
 extern char D_004777E8[];       // "reduceCarnage"
 extern char D_004777F8[];       // "catapult_broken.vif"
 extern char D_00477810[];       // "catapult_broken.tex"

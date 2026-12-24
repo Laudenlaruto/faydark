@@ -1415,7 +1415,7 @@ segments:
       - [0x18B828, cpp, decomp/stubs2_923]  # decompiled, see config/decompiled.txt
       - [0x18B838, asm, main/FireBomb_2]  # 1 funcs
       - [0x18B858, cpp, decomp/catapult_924]  # decompiled, see config/decompiled.txt
-      - [0x18BD08, asm, main/Catapult]  # 3 funcs
+      - [0x18BF78, asm, main/Catapult]  # 2 funcs
       - [0x18C460, cpp, decomp/catapult_925]  # decompiled, see config/decompiled.txt
       - [0x18C548, cpp, decomp/skilllevels_926]  # decompiled, see config/decompiled.txt
       - [0x18C670, asm, main/ShockProjectile]  # 2 funcs
