@@ -3,6 +3,7 @@
 // relative-position pointer in s4 (we swap them) and loads the pool scale after the two subtractions, so the float scheduling differs.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 class Vehicle {
 public:
@@ -24,8 +25,8 @@ int Vehicle::impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int 
 {
     Point3 n;
     Point3 a;
-    Point3 rel;
     Point3 out;
+    Point3 rel;
     Point3 c;
     Point3 b;
     float k = -(bounce + 1.0f);
@@ -52,18 +53,18 @@ int Vehicle::impulse(Point3 *at, Point3 *vel, Point3 *normal, float bounce, int 
     n = c;
     matUntransform(&a, &orient, &n);
     a.x *= invInertia.x;
-    a.y *= invInertia.y;
+    a.y = invInertia.y * a.y;
     a.z *= invInertia.z;
     matTransform(&n, &orient, &a);
     b.x = n.y * r->z - n.z * r->y;
-    b.y = n.z * r->x - n.x * r->z;
+    b.y = r->x * n.z - n.x * r->z;
     b.z = n.x * r->y - n.y * r->x;
     a = b;
-    float m = mass + (a.x * vel->x + a.y * vel->y + a.z * vel->z);
+    float m = mass + (dot(a, *vel));
     float s = d / m;
-    out.x = vel->x * s;
-    out.y = vel->y * s;
+    out.y = s * vel->y;
     out.z = vel->z * s;
+    out.x = vel->x * s;
     if (!keepBackup)
         backup();
     addImpulse(&out, r, 1);

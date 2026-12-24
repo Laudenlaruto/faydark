@@ -34,7 +34,7 @@ public:
 float SpellHolyShield::manaAbsorbOnHit()
 {
     Creature *c = (Creature *)caster;
-    int n = modelGetNmShadowPoints(c->getModel());
+    short n = modelGetNmShadowPoints(c->getModel());
     _modelHeader *model = ((Creature *)caster)->getModel();
     P_OpenParticleSystem(particles);
     for (int i = 0; i < 0xF1; i++) {
@@ -47,21 +47,16 @@ float SpellHolyShield::manaAbsorbOnHit()
             v.x = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
             v.y = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
             v.z = 2.0f * ((float)eRand() * 0.000015258789f) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        } while (dot(v, v) > 1.0f);
         Point3 vel;
-        vel.x = v.x * 37.0f;
-        vel.y = v.y * 37.0f;
-        vel.z = v.z * 37.0f;
+        vel = v * 37.0f;
         P_AddParticle(&hshit, &at, &vel, 0.0f);
     }
     P_CloseParticleSystem(particles);
     if (f1C <= 0.0f) {
         void *mem = blockAlloc(sizeof(LightEffect));
         if (mem) {
-            Point3 lp;
-            lp.x = ((Creature *)caster)->pos.x + 0.0f;
-            lp.y = ((Creature *)caster)->pos.y;
-            lp.z = ((Creature *)caster)->pos.z + 60.0f;
+            Point3 lp(((Creature *)caster)->pos.x + 0.0f, ((Creature *)caster)->pos.y, ((Creature *)caster)->pos.z + 60.0f);
             new (mem) LightEffect(lp, 64.0f, 64.0f, 125.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 120.0f, 60.0f, 0.5f, 0.2630019784f);
         }
         f1C = 0.2630019784f;

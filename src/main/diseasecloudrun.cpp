@@ -47,9 +47,6 @@ static inline void add3(Point3 &v, const Point3 &o)
 
 // Each frame the cloud grows and gives off three kinds of puffs; every 30 frames it infects those in
 // reach other than its owner (players spare players).
-// Near miss: 550/556, same size. The loop condition and the body's first load of
-// *p share one register here (a0); retail tests in v0 and reloads.
-#ifdef NONMATCHING
 void DiseaseCloud::msg_run()
 {
     if (frameNm < endFrame) {
@@ -99,9 +96,9 @@ void DiseaseCloud::msg_run()
             phi->x = hx;
             phi->y = hy;
             phi->z = hz;
-            GameObject **p = list;
-            objectFindInBox(lo, hi, p, 64);
-            for (GameObject *e; (e = *p) != 0; p++) {
+            objectFindInBox(lo, hi, list, 64);
+            for (int i = 0; list[i]; i++) {
+                GameObject *e = list[i];
                 if (f4C.first) {
                     GameObject *owner = (GameObject *)f4C.first->object;
                     if (owner != e && !((owner->flags & 0x40) && (e->flags & 0x40))) {
@@ -116,4 +113,3 @@ void DiseaseCloud::msg_run()
         delete this;
     }
 }
-#endif

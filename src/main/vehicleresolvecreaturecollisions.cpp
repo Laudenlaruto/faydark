@@ -3,6 +3,7 @@
 // control flow follows retail, the register allocation has not been worked on.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 extern "C" float sqrtf(float);
 extern "C" float atan2f(float, float);
@@ -83,13 +84,10 @@ public:
 void Vehicle::resolveCreatureCollisions()
 {
     GameObject *found[64];
-    Point3 lo;
-    Point3 hi;
     Point3 d;
     Point3 dir;
     Point3 vel;
     Point3 vdir;
-    Point3 move;
     for (int i = 0; i < sphereCount; i++) {
         Sphere *s = spheres[i];
         if (s) {
@@ -105,12 +103,8 @@ void Vehicle::resolveCreatureCollisions()
         Sphere *s = spheres[i];
         if (!s)
             continue;
-        lo.x = s->pos.x - s->radius;
-        lo.y = s->pos.y - s->radius;
-        lo.z = s->pos.z - s->radius;
-        hi.x = s->pos.x + s->radius;
-        hi.y = s->pos.y + s->radius;
-        hi.z = s->pos.z + s->radius;
+        Point3 lo(s->pos.x - s->radius, s->pos.y - s->radius, s->pos.z - s->radius);
+        Point3 hi(s->pos.x + s->radius, s->pos.y + s->radius, s->pos.z + s->radius);
         objectFindInBox(lo, hi, found, 64);
         for (GameObject **g = found; *g; g++) {
             Victim *v = (Victim *)*g;
@@ -124,8 +118,8 @@ void Vehicle::resolveCreatureCollisions()
                     break;
             if (k != sphereCount)
                 continue;
-            d.x = v->pos.x - s->pos.x;
             d.y = v->pos.y - s->pos.y;
+            d.x = v->pos.x - s->pos.x;
             float dist = sqrtf(d.x * d.x + d.y * d.y);
             if (!(dist + D_00482220 < s->radius + v->radius))
                 continue;
@@ -140,9 +134,7 @@ void Vehicle::resolveCreatureCollisions()
             if (!(D_00482220 < __builtin_fabsf(dist)))
                 continue;
             float k2 = (v->radius + s->radius - dist) / dist;
-            move.x = d.x * k2;
-            move.y = d.y * k2;
-            move.z = 0.0f;
+            Point3 move = d * k2;
             objectMoveWithWorldCollision(&v->pos, move, s->radius, 1, 0);
             objectUpdateInGrid(*g);
         }
@@ -150,20 +142,14 @@ void Vehicle::resolveCreatureCollisions()
     objectIgnoreFlags = saved;
     for (Node *n = hitList; n; n = n->next) {
         Victim *v = n->obj;
-        d.x = v->pos.x - pos.x;
-        d.y = v->pos.y - pos.y;
-        d.z = 0.0f;
+        d = Point3(v->pos.x - pos.x, v->pos.y - pos.y, 0.0f);
         float inv = 1.0f / sqrtf(d.x * d.x + d.y * d.y);
-        d.x *= inv;
-        d.y *= inv;
-        d.z *= inv;
+        d *= inv;
         vel = getParticleVelocity(&v->pos);
         vel.z = 0.0f;
         float speed = sqrtf(vel.x * vel.x + vel.y * vel.y);
         float is = 1.0f / speed;
-        vel.x *= is;
-        vel.y *= is;
-        vel.z *= is;
+        vel *= is;
         float dot = d.x * vel.x + d.y * vel.y + d.z * vel.z;
         if (!(0.0f < dot))
             continue;
@@ -178,8 +164,7 @@ void Vehicle::resolveCreatureCollisions()
             continue;
         if (frameNm & 7)
             continue;
-        HurtThunk *t = &v->vt->hurt;
-        t->fn((char *)v + t->adj, (float)(int)((speed - 4.0f) * 256.0f) / (float)v->hp);
+        v->vt->hurt.fn((char *)v + v->vt->hurt.adj, (float)(int)((speed - 4.0f) * 256.0f) / (float)v->hp);
     }
     listDestroy((ListHead *)&hitList);
 }

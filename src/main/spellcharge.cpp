@@ -204,17 +204,12 @@ void SpellCharge::run(Point3 p, short heading)
         }
         delete this;
     } else {
-        float cx = icos(caster->heading) * 10.0f;
-        float cy = isin(caster->heading) * 10.0f;
         for (int i = 0; i < 10; i++) {
-            Point3 e;
-            e.x = cx;
-            e.y = cy;
-            e.z = (float)i * 5.9999996f + 12.0f;
+            Point3 e((icos(caster->heading) * 10.0f), (isin(caster->heading) * 10.0f), (float)i * 5.9999996f + 12.0f);
             Point3 q;
-            q.x = caster->pos.x + e.x;
-            q.y = caster->pos.y + e.y;
             q.z = caster->pos.z + e.z;
+            q.x = e.x + caster->pos.x;
+            q.y = e.y + caster->pos.y;
             P_ExtendTrail(trail[i], q);
         }
         GameObject *c = (GameObject *)caster;
@@ -224,7 +219,8 @@ void SpellCharge::run(Point3 p, short heading)
             Point3 at;
             modelGetShadowPos(model, (AnimationState *)c->animation, c->pos, c->heading, eRand() % n, &at, 0, 0, 1.0f);
             Point3 r = randomInSphere();
-            Point3 v = r * 13.0f;
+            Point3 v;
+            v = r * 13.0f;
             P_AddParticle(&chargeHeat, &at, &v, 0.0f);
         }
         for (int i = 0; i < 11; i++) {
@@ -234,10 +230,7 @@ void SpellCharge::run(Point3 p, short heading)
             Point3 v = r * 10.0f;
             P_AddParticle(&chargeParticle, &at, &v, 0.0f);
         }
-        Point3 up;
-        up.x = 0.0f;
-        up.y = 0.0f;
-        up.z = 60.0f;
+        Point3 up(0.0f, 0.0f, 60.0f);
         (*(Point3 *)&light.x) = caster->pos + up;
         lightUpdatePosition(&light);
     }
@@ -287,14 +280,12 @@ void SpellCharge::hitSomething(GameObject *other)
             }
         } else {
             SkillObj *sk = (SkillObj *)skill;
-            char r0 = rank;
-            int dmg = sk->getRankValue(0, r0);
-            int radius = sk->getRankValue(2, r0) * 12;
+            int radius = sk->getRankValue(2, rank) * 12;
             GameObject *c = (GameObject *)caster;
             if (other->flags & 0x40) {
                 other->msg_hurt(0.0f, c, 0x40000);
             } else {
-                float f = (float)dmg;
+                float f = (float)sk->getRankValue(0, rank);
                 gameAttackResolver(other, c, f, f + f * ((float)eRand() * 1.52587890625e-05f) * 1.0f, 100000, 0, 0, 0x8C040, 0,
                                    false);
             }
@@ -304,21 +295,16 @@ void SpellCharge::hitSomething(GameObject *other)
                 lo.x = c->pos.x - r;
                 lo.y = c->pos.y - r;
                 lo.z = c->pos.z - r;
-                Point3 hi;
-                hi.x = c->pos.x + r;
-                hi.y = c->pos.y + r;
-                hi.z = c->pos.z + r;
                 GameObject *list[128];
-                objectFindInBox(lo, hi, list, 0x80);
-                int splash = sk->getRankValue(1, r0);
+                objectFindInBox(lo, Point3(c->pos.x + r, c->pos.y + r, c->pos.z + r), list, 0x80);
+                int splash = sk->getRankValue(1, rank);
                 for (int i = 0; list[i] != 0; i++) {
                     GameObject *o = list[i];
                     if (o != c && o != other && !(o->flags & 8)) {
                         if (o->flags & 0x40) {
                             o->msg_hurt(0.0f, c, 0x40000);
                         } else {
-                            float f = (float)splash;
-                            gameAttackResolver(o, c, f, f + f * ((float)eRand() * 1.52587890625e-05f) * 1.0f, 100000, 0, 0,
+                            gameAttackResolver(o, c, (float)splash, (float)splash + (float)splash * ((float)eRand() * 1.52587890625e-05f) * 1.0f, 100000, 0, 0,
                                                0x8C040, 0, false);
                         }
                     }

@@ -5,6 +5,9 @@
 #include "attribute.h"
 #include "vec.h"
 
+inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
+
+
 extern int bossMeterCurrent;            // the boss's health, as the boss meter shows it
 extern char bossMeterName[];            // the text key of the boss's name
 extern "C" char *strcpy(char *dst, const char *src);
@@ -108,6 +111,352 @@ void SuperOrc::msg_draw()
     lightResetOptionalParams();
     modelResetOptionalParams();
 }
+
+void animGlobalSync(AnimationState *a);
+extern int g_BloodLevel;
+extern char netNetworkMode;
+extern char D_00485788[];   // "arrows"
+void objectAddToRunList(GameObject *o);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+// The orc's states: 0 idle, 1 wander, 2 walk, 3 run, 14 goes to its commander, 17 spawns.
+void Orc::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 17:
+        flags &= ~9;
+        setWeapon();
+        initType(0);
+        objectAddToRunList(this);
+        flags64 |= 0x100000000LL;
+        glow.r = newState = 0;
+        glow.a = 0x32;
+        glow.g2 = glow.g = 0x80;
+        glow.b2 = glow.b = 0xFF;
+        glow.pad = 0x96;
+        glow.r2 = 0;
+        // fall through
+    case 0:
+        f100 = stunStart + eRand() % 0x3C + 0x78;
+        if (f45C == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.3f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        if (f45C == 2 || f45C == 3 || f45C == 5) {
+            moveSpeed = 90.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 41].anim, 0.3f, 3);
+        } else {
+            moveSpeed = 80.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 43].anim, 0.3f, 3);
+        }
+        animGlobalSync(&animation);
+        break;
+    case 2:
+        resetRouting();
+        if (f45C == 2 || f45C == 3 || f45C == 5) {
+            moveSpeed = 90.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 41].anim, 0.3f, 3);
+        } else {
+            moveSpeed = 170.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
+        }
+        animGlobalSync(&animation);
+        break;
+    case 14:
+        resetRouting();
+        if (enemies.first) {
+            Orc *c = findCommander();
+            if (c) {
+                wanderTarget = c->pos;
+                Point3 d = ((Creature *)enemies.first->object)->pos - c->pos;
+                d *= 1.0f / length3(d);
+                wanderTarget -= d * 150.0f;
+            } else {
+                wanderTarget.x = wanderTarget.y = 0.0f;
+            }
+        }
+        if (f45C == 5) {
+            moveSpeed = 130.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 15].anim, 0.3f, 3);
+        } else {
+            moveSpeed = 170.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
+        }
+        f100 = stunStart + 0x3C;
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        if (f45C == 2 || f45C == 3 || f45C == 5) {
+            moveSpeed = 90.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 41].anim, 0.3f, 3);
+        } else if (f45C == 0) {
+            moveSpeed = 170.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
+        } else {
+            moveSpeed = 80.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 43].anim, 0.3f, 3);
+        }
+        animGlobalSync(&animation);
+        break;
+    case 4:
+        if (f45C == 2 || f45C == 3 || f45C == 5) {
+            moveSpeed = 130.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 15].anim, 0.3f, 3);
+        } else {
+            moveSpeed = 170.0f;
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
+        }
+        if (state == 3)
+            f100 = stunStart + eRand() % 0x78 + 0x28;
+        animGlobalSync(&animation);
+        break;
+    case 13:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.1f, 3);
+        f100 = stunStart + eRand() % 0xF0 + 0xF0;
+        break;
+    case 5:
+        if (f45C == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.1f, 3);
+        else if (f45C == 5)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[40].anim, 0.1f, 3);
+        else if (f458)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 30].anim, 0.1f, 3);
+        break;
+    case 16:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
+        f100 = stunStart + 0x78;
+        flags64 |= 0x200;
+        break;
+    case 6:
+        if (f45C == 4) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 0.1f, 8);
+        } else if (f45C == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[40].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[23].anim, 0.1f, 0.1f, 8);
+        } else {
+            if (f458)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 30].anim, 0.1f, 3);
+            if (f3CC == 1 || f3CC == 3 || f3CC == 5)
+                animAddOneShot(&animation, (AnimationHeader *)resources[(eRand() & 1) + 19].anim, 0.1f, 0.1f, 8);
+            else if ((f45C == 1 && eRand() % 3 == 0) || ((unsigned)(f45C - 2) < 2 && (unsigned short)(eRand() & 1) == 0))
+                animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 24].anim, 0.1f, 0.1f, 8);
+            else
+                animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 19].anim, 0.1f, 0.1f, 8);
+        }
+        f100 = eRand() % 10 + 10;
+        break;
+    case 9:
+        if (f45C == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.3f, 3);
+        break;
+    case 8:
+        if (state == 9 || (state == 6 && (animation.status & 8))) {
+            newState = state;
+        } else
+            animAddOneShot(&animation, (AnimationHeader *)resources[(eRand() & 3) + 11].anim, 0.1f, 0.1f, 0x10);
+        break;
+    case 10: {
+        if ((unsigned)(f45C - 2) < 2)
+            deleteCommander();
+        else
+            leaveCommander();
+        c28 = 0x46;
+        int drop = 0;
+        dropItem(6);
+        dropItem(7);
+        if ((g_BloodLevel >= 2 || netNetworkMode) && hurtFlags == 8 && eRand() % 100 < 25) {
+            unsigned short r = eRand() % 5;
+            drop = r + 1;
+            if (!((chunkSet & 0x400000) && (unsigned)(r - 3) < 2) && (!(chunkSet & 0x800000) || (unsigned)(r - 1) >= 2))
+                dropItem(drop);
+            else
+                drop = 0;
+        }
+        int a;
+        if ((unsigned)(f45C - 2) < 2) a = 3;
+        else if (drop == 1) a = 6;
+        else if (drop == 2) a = 4;
+        else if (drop == 3) a = 5;
+        else if (drop == 4) a = 7;
+        else if (drop == 5) a = 8;
+        else a = eRand() % 5 + 4;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[a].anim, 0.3f, 6);
+        if (!(flags64 & 0x100000000LL)) {
+            dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.6f, 2.4f, 0.25f, 0);
+            if (f45C == 4 && eRand() < 0x1F40)
+                item::dropItem(pos, D_00485788);
+        }
+        if (!(flags & 2))
+            flags &= ~1;
+        vfnC0();
+        break;
+    }
+    }
+    state = newState;
+}
+
+#ifdef NONMATCHING
+extern GameObject::resourceMap orc1ResourceMap[], orc2ResourceMap[], orc1WeaponResourceMap[], orc2WeaponResourceMap[];
+extern char D_004718E8[], D_004718F8[], D_00471908[], D_00471918[], D_00471928[], D_00471938[];
+extern char D_00471948[], D_00471958[], D_00471968[], D_00471978[], D_00471988[], D_00471998[];
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+
+// Draft (NONMATCHING): the orc's kind (f45C) is random or named, and each kind gets its armour flags (fF4 is chunkSet),
+// an optional variant in fD0 and a stance in f458; then its weapon, its type, its animation and its event flags.
+Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
+    : Creature(at, h, variant == 0 ? orc1ResourceMap : orc2ResourceMap, (float)(int)(eRand() % 14 + 4), tags)
+{
+    *(int *)((char *)this + 0x468) = 0;
+    if (variant == 0) {
+        if ((int)orc1WeaponResourceMap[0].anim != resourceFrame) {
+            for (int i = 1; orc1WeaponResourceMap[i].id; i++)
+                orc1WeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)orc1WeaponResourceMap[0].id, (char *)orc1WeaponResourceMap[i].id);
+            orc1WeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+        }
+        gear = orc1WeaponResourceMap;
+    }
+    if (variant == 1) {
+        if ((int)orc2WeaponResourceMap[0].anim != resourceFrame) {
+            for (int i = 1; orc2WeaponResourceMap[i].id; i++)
+                orc2WeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)orc2WeaponResourceMap[0].id, (char *)orc2WeaponResourceMap[i].id);
+            orc2WeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+        }
+        gear = orc2WeaponResourceMap;
+    }
+    c28 = 0x28;
+    moveSpeed = 80.0f;
+    turnSpeed = 1.2f;
+    radius = 18.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x40400LL;
+    active = 0;
+    state = 0;
+    *(int *)((char *)this + 0x460) = 0;
+    f45C = (unsigned short)(eRand() % 6);
+    if (f45C == 3)
+        f45C = 0;
+    if (!strticmp(kind, D_004718E8))
+        f45C = 0;
+    else if (!strticmp(kind, D_004718F8))
+        f45C = 1;
+    else if (!strticmp(kind, D_00471908))
+        f45C = 3;
+    else if (!strticmp(kind, D_00471918))
+        f45C = 2;
+    else if (!strticmp(kind, D_00471928))
+        f45C = 4;
+    else if (!strticmp(kind, D_00471938))
+        f45C = 5;
+    else if (!strticmp(kind, D_00471948))
+        f45C = 0;
+    else if (!strticmp(kind, D_00471958))
+        f45C = 1;
+    else if (!strticmp(kind, D_00471968))
+        f45C = 3;
+    else if (!strticmp(kind, D_00471978))
+        f45C = 2;
+    else if (!strticmp(kind, D_00471988))
+        f45C = 4;
+    else if (!strticmp(kind, D_00471998))
+        f45C = 5;
+    chunkSet = 0;
+    f3CC = 0;
+    unsigned r = eRand();
+    int type = f45C;
+    if (type == 0 || type == 4) {
+        if (r & 1) {
+            if (r & 2)
+                chunkSet |= 1;
+            else
+                chunkSet |= 2;
+        } else if (r & 2) {
+            chunkSet |= 0x100;
+        } else if (r & 4) {
+            chunkSet |= 0x200;
+        } else {
+            chunkSet |= 0x400;
+        }
+        if (type == 4) {
+            if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+                *(int *)&fD0 = eRand() % 3 + 1;
+            f464 = 1;
+        } else if (r & 0x32) {
+            if ((unsigned short)(eRand() & 1) == 0)
+                f458 = 8;
+        }
+    } else if (type == 1) {
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 1) + 1;
+        chunkSet |= 0x400000;
+        if (r & 1)
+            chunkSet |= 0x800000;
+        if (r & 2)
+            chunkSet |= 0x200000;
+        chunkSet |= 0x2000;
+        if (r & 4)
+            chunkSet |= 0x10;
+        else if (r & 8)
+            chunkSet |= 8;
+        else
+            chunkSet |= 4;
+        chunkSet |= 0x2000;
+        chunkSet |= 1 << ((eRand() & 3) + 0xF);
+        if (r & 0x16C)
+            f458 = (eRand() & 1) + 9;
+    } else if (type == 2 || type == 3) {
+        chunkSet |= 1 << ((eRand() & 1) + 5);
+        if ((chunkSet & 0x20) && (r & 1))
+            chunkSet |= 0x1000;
+        chunkSet |= 0xE04000;
+        chunkSet |= 1 << ((eRand() & 1) + 0x13);
+        int n = eRand() & 1;
+        if (f45C == 3)
+            f458 = n + 0xB;
+        else
+            f458 = n + 0xB;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 3) + 1;
+    } else if (type == 5) {
+        chunkSet |= 0x20000000;
+    }
+    setWeapon();
+    initType(0);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(0x13, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x14, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x15, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x16, 1.0f, 1, 2.0f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x17, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x18, 0.3f, 2, 0.6f, 1, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x19, 0.2f, 2, 0.5f, 2, 1.0f, 1, 0.0f, 0);
+    setAnimEventFlags(0x1A, 0.2f, 2, 0.5f, 2, 1.0f, 1, 0.0f, 0);
+    setAnimEventFlags(3, 3.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(5, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(6, 0.4f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(7, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+#endif
 
 // The nearest commander (within 600 units) that is not flagged 8; leaves its own commander first.
 Orc *Orc::findCommander()
@@ -468,14 +817,13 @@ extern ParticleDef superorcSlamParticle asm("slamParticle_007D7AF0");    // stat
 // The ground slam of a super orc: sparks fly from points on its model towards points on the victim's, then it flashes.
 void SuperOrc::superorcSlamEffect(Creature *other, int anim)
 {
-    int nSrc = modelGetNmShadowPoints((_modelHeader *)resources[anim].anim);
     int nDst = modelGetNmShadowPoints(other->getModel());
     int i = 99;
     do {
         Point3 dir, from, to;
         float f0, f1;
         i--;
-        modelGetShadowPos((_modelHeader *)resources[anim].anim, &animation, pos, heading, (int)eRand() % nSrc, &from, &f0, 0, 1.0f);
+        modelGetShadowPos((_modelHeader *)resources[anim].anim, &animation, pos, heading, (int)eRand() % (modelGetNmShadowPoints((_modelHeader *)resources[anim].anim)), &from, &f0, 0, 1.0f);
         modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading, (int)eRand() % nDst, &to, &f1, 0, 1.0f);
         Point3 *pto = &to, *pdir = &dir;
         pdir->x = pto->x - from.x;
@@ -490,20 +838,13 @@ void SuperOrc::superorcSlamEffect(Creature *other, int anim)
         dir.z *= 30.0f;
         P_AddParticle(&superorcSlamParticle, pto, pdir, 0.0f);
     } while (i >= 0);
-    glow.a = 0x64;
-    glow.r = 0x6E;
-    glow.g = 0xB7;
-    glow.b = 0xFF;
-    glow.r2 = 0x6E;
-    glow.g2 = 0xB7;
-    glow.b2 = 0xFF;
-    glow.pad = 0x64;
+    glow.r = glow.r2 = 0x6E;
+    glow.g = glow.g2 = 0xB7;
+    glow.b = glow.b2 = 0xFF;
+    glow.a = glow.pad = 0x64;
     void *mem = blockAlloc(sizeof(LightEffect));
     if (mem) {
-        Point3 off;
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 44.0f;
+        Point3 off(0.0f, 0.0f, 44.0f);
         Point3 at = pos;
         at.x += off.x;
         at.z += off.z;
@@ -596,165 +937,6 @@ void Orc::initType(bool flag)
     }
 }
 
-#ifdef NONMATCHING
-extern GameObject::resourceMap orc1ResourceMap[], orc2ResourceMap[], orc1WeaponResourceMap[], orc2WeaponResourceMap[];
-extern char D_004718E8[], D_004718F8[], D_00471908[], D_00471918[], D_00471928[], D_00471938[];
-extern char D_00471948[], D_00471958[], D_00471968[], D_00471978[], D_00471988[], D_00471998[];
-int strticmp(const char *a, const char *b);
-void objectAddToSlowRunList(GameObject *o);
-
-// Draft (NONMATCHING): the orc's kind (f45C) is random or named, and each kind gets its armour flags (fF4 is chunkSet),
-// an optional variant in fD0 and a stance in f458; then its weapon, its type, its animation and its event flags.
-Orc::Orc(Point3 at, short h, char **tags, char *kind, char variant)
-    : Creature(at, h, variant == 0 ? orc1ResourceMap : orc2ResourceMap, (float)(int)(eRand() % 14 + 4), tags)
-{
-    *(int *)((char *)this + 0x468) = 0;
-    if (variant == 0) {
-        GameObject::resourceMap *map = orc1WeaponResourceMap;
-        if ((int)map[0].anim != resourceFrame) {
-            int i = 1;
-            if (map[1].id) {
-                do {
-                    map[i].anim = (AnimData *)lumpFindResource((char *)map[0].id, (char *)map[i].id);
-                    i++;
-                } while (map[i].id);
-            }
-            map[0].anim = (AnimData *)resourceFrame;
-        }
-        gear = map;
-    }
-    if (variant == 1) {
-        GameObject::resourceMap *map = orc2WeaponResourceMap;
-        if ((int)map[0].anim != resourceFrame) {
-            int i = 1;
-            if (map[1].id) {
-                do {
-                    map[i].anim = (AnimData *)lumpFindResource((char *)map[0].id, (char *)map[i].id);
-                    i++;
-                } while (map[i].id);
-            }
-            map[0].anim = (AnimData *)resourceFrame;
-        }
-        gear = map;
-    }
-    c28 = 0x28;
-    flags64 |= 0x40400LL;
-    moveSpeed = 80.0f;
-    turnSpeed = 1.2f;
-    radius = 18.0f;
-    createdFrame = frameNm;
-    active = 0;
-    state = 0;
-    *(int *)((char *)this + 0x460) = 0;
-    f45C = (unsigned short)(eRand() % 6);
-    if (f45C == 3)
-        f45C = 0;
-    if (!strticmp(kind, D_004718E8))
-        f45C = 0;
-    else if (!strticmp(kind, D_004718F8))
-        f45C = 1;
-    else if (!strticmp(kind, D_00471908))
-        f45C = 3;
-    else if (!strticmp(kind, D_00471918))
-        f45C = 2;
-    else if (!strticmp(kind, D_00471928))
-        f45C = 4;
-    else if (!strticmp(kind, D_00471938))
-        f45C = 5;
-    else if (!strticmp(kind, D_00471948))
-        f45C = 0;
-    else if (!strticmp(kind, D_00471958))
-        f45C = 1;
-    else if (!strticmp(kind, D_00471968))
-        f45C = 3;
-    else if (!strticmp(kind, D_00471978))
-        f45C = 2;
-    else if (!strticmp(kind, D_00471988))
-        f45C = 4;
-    else if (!strticmp(kind, D_00471998))
-        f45C = 5;
-    chunkSet = 0;
-    f3CC = 0;
-    int type = f45C;
-    unsigned r = eRand();
-    if (type == 0 || type == 4) {
-        if (r & 1) {
-            if (r & 2)
-                chunkSet |= 1;
-            else
-                chunkSet |= 2;
-        } else if (!(r & 2)) {
-            if (r & 4)
-                chunkSet |= 0x200;
-            else
-                chunkSet |= 0x400;
-        } else {
-            chunkSet |= 0x100;
-        }
-        if (type != 4) {
-            if (r & 0x32) {
-                if (!(eRand() & 1))
-                    f458 = 8;
-            }
-        } else {
-            if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-                *(int *)&fD0 = eRand() % 3 + 1;
-            f464 = 1;
-        }
-    } else if (type == 1) {
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = (eRand() & 1) + 1;
-        chunkSet |= 0x400000;
-        if (r & 1)
-            chunkSet |= 0x800000;
-        if (r & 2)
-            chunkSet |= 0x200000;
-        chunkSet |= 0x2000;
-        if (r & 4)
-            chunkSet |= 0x10;
-        else if (r & 8)
-            chunkSet |= 8;
-        else
-            chunkSet |= 4;
-        chunkSet |= 0x2000;
-        chunkSet |= 1 << ((eRand() & 3) + 0xF);
-        if (r & 0x16C)
-            f458 = (eRand() & 1) + 9;
-    } else if (type == 2 || type == 3) {
-        chunkSet |= 1 << ((eRand() & 1) + 5);
-        if ((chunkSet & 0x20) && (r & 1))
-            chunkSet |= 0x1000;
-        chunkSet |= 0xE04000;
-        chunkSet |= 1 << ((eRand() & 1) + 0x13);
-        f458 = (eRand() & 1) + 0xB;
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = (eRand() & 3) + 1;
-    } else if (type == 5) {
-        chunkSet |= 0x20000000;
-    }
-    setWeapon();
-    initType(0);
-    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
-    animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[eRand() % 3 * 2].anim, 1);
-    objectAddToSlowRunList(this);
-    setAnimEventFlags(0x13, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x14, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x15, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x16, 1.0f, 1, 2.0f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x17, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x18, 0.3f, 2, 0.6f, 1, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x19, 0.2f, 2, 0.5f, 2, 1.0f, 1, 0.0f, 0);
-    setAnimEventFlags(0x1A, 0.2f, 2, 0.5f, 2, 1.0f, 1, 0.0f, 0);
-    setAnimEventFlags(3, 3.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(4, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(5, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(6, 0.4f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(7, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(8, 1.0f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    finishConstruction();
-}
-#endif
 
 // Draft (NONMATCHING): SuperOrc::msg_run. State 13 (slam) advances its animation through creatureAdvanceAnimation instead of the
 // inline copy, and the melee states share one pattern.
@@ -770,9 +952,7 @@ void SuperOrc::msg_run()
     if (state != 13) {
         ev = creatureAdvanceAnimation(1.0f);
         slideBack(0.4f);
-        none.x = 0.0f;
-        none.z = 0.0f;
-        none.y = 0.0f;
+        none = Point3(0.0f, 0.0f, 0.0f);
         move2(none);
     }
     vfn19b();
@@ -843,48 +1023,50 @@ void SuperOrc::msg_run()
             objectRemoveFromRunList(this);
         break;
     case 13:
-        if (enemies.first) {
+        if (!enemies.first) {
+            creatureAdvanceAnimation(1.0f);
+            slideBack(0.4f);
+            none13b = Point3(0.0f, 0.0f, 0.0f);
+            move2(none13b);
+        } else {
             Point3 *ep = &((Creature *)enemies.first->object)->pos;
             float dx = pos.x - ep->x;
             float dy = pos.y - ep->y;
             float d2 = dx * dx + dy * dy;
             f3C8 = frameNm + 180;
             float dt;
-            Point2 *v = &vel;
             if (d2 < 36.0f && *(float *)&f3C0 < 55.0f) {
                 dt = 55.0f - *(float *)&f3C0;
-                ev = animAdvanceAnimationTime(&animation, dt, &pos, v, &turnRate);
-                v->x = 0.0f;
-                v->y = 0.0f;
+                ev = animAdvanceAnimationTime(&animation, dt, &pos, &vel, &turnRate);
+                vel.x = 0.0f;
+                vel.y = 0.0f;
                 turnRate = 0;
                 *(float *)&f3C0 += dt;
             } else {
                 dt = 1.0f;
                 if ((unsigned char)(slowPct - 1) < 60) {
                     dt = (float)(60 - slowPct) * 0.016666666f;
-                    ev = animAdvanceAnimationTime(&animation, dt, &pos, v, &turnRate);
+                    ev = animAdvanceAnimationTime(&animation, dt, &pos, &vel, &turnRate);
                 } else
-                    ev = animAdvanceAnimationTime(&animation, dt, &pos, v, &turnRate);
+                    ev = animAdvanceAnimationTime(&animation, dt, &pos, &vel, &turnRate);
                 *(float *)&f3C0 += dt;
-                v->x *= speedScale;
-                v->y *= speedScale;
+                vel.x *= speedScale;
+                vel.y *= speedScale;
                 float c = icos(heading - 0x4000);
                 float s = isin(heading - 0x4000);
-                float x = v->x;
+                float x = vel.x;
                 float y = vel.y;
-                v->x = -x * c + y * s;
+                vel.x = -x * c + y * s;
                 vel.y = -x * s - y * c;
                 if ((unsigned char)(slowPct - 1) < 60) {
                     float k = (float)(60 - slowPct) * 0.016666666f;
-                    v->y *= k;
-                    v->x *= k;
+                    vel.y *= k;
+                    vel.x *= k;
                     turnRate = (short)(turnRate * ((float)(60 - slowPct) * 0.016666666f));
                 }
             }
             slideBack(0.4f);
-            none13.x = 0.0f;
-            none13.z = 0.0f;
-            none13.y = 0.0f;
+            none13 = Point3(0.0f, 0.0f, 0.0f);
             move2(none13);
             if ((ev & 1) && d2 > 50.0f) {
                 short a = statA;
@@ -896,13 +1078,6 @@ void SuperOrc::msg_run()
             }
             if (animation.status & 8)
                 turnToFaceEnemy();
-        } else {
-            creatureAdvanceAnimation(1.0f);
-            slideBack(0.4f);
-            none13b.x = 0.0f;
-            none13b.z = 0.0f;
-            none13b.y = 0.0f;
-            move2(none13b);
         }
         if (!(animation.status & 8) && f3C4 && eRand() % 100 < 0x1E)
             setState(15);
@@ -973,206 +1148,9 @@ void SuperOrc::msg_run()
 }
 #endif
 
-inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
 
 // Draft (NONMATCHING): Orc::setState, hand written from the jump table (0 and 9 idle, 1..4 walk and run, 5 and 13 transitions,
 // 6 attack, 8 hurt, 10 dying, 16 stunned, 17 spawning).
-#ifdef NONMATCHING
-extern int g_BloodLevel;
-extern char netNetworkMode;
-extern char D_00485788[];   // "arrows"
-void objectAddToRunList(GameObject *o);
-void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
-void Orc::setState(int newState)
-{
-    if (setStateProcessing(&newState))
-        return;
-    flags64 &= ~0x200LL;
-    switch (newState) {
-    case 17:
-        flags &= ~9;
-        setWeapon();
-        initType(0);
-        objectAddToRunList(this);
-        flags64 |= 0x100000000LL;
-        glow.r = newState = 0;
-        glow.a = 0x32;
-        glow.g2 = glow.g = 0x80;
-        glow.b2 = glow.b = 0xFF;
-        glow.pad = 0x96;
-        glow.r2 = 0;
-        // fall through
-    case 0:
-        f100 = stunStart + eRand() % 0x3C + 0x78;
-        if (f45C == 4)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.3f, 3);
-        break;
-    case 1:
-        resetRouting();
-        wanderTarget = getSmartRandomDestination(300);
-        if (f45C == 2 || f45C == 3 || f45C == 5) {
-            moveSpeed = 90.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 41].anim, 0.3f, 3);
-        } else {
-            moveSpeed = 80.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 43].anim, 0.3f, 3);
-        }
-        animGlobalSync(&animation);
-        break;
-    case 2:
-        resetRouting();
-        if (f45C == 2 || f45C == 3 || f45C == 5) {
-            moveSpeed = 90.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 41].anim, 0.3f, 3);
-        } else {
-            moveSpeed = 170.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
-        }
-        animGlobalSync(&animation);
-        break;
-    case 14:
-        resetRouting();
-        if (enemies.first) {
-            Orc *c = findCommander();
-            if (c) {
-                wanderTarget = c->pos;
-                Point3 d = ((Creature *)enemies.first->object)->pos - c->pos;
-                d *= 1.0f / length3(d);
-                wanderTarget -= d * 150.0f;
-            } else {
-                wanderTarget.x = wanderTarget.y = 0.0f;
-            }
-        }
-        if (f45C == 5) {
-            moveSpeed = 130.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 15].anim, 0.1f, 3);
-        } else {
-            moveSpeed = 170.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.1f, 3);
-        }
-        f100 = stunStart + 0x3C;
-        animGlobalSync(&animation);
-        break;
-    case 3:
-        resetRouting();
-        if (f45C == 2 || f45C == 3 || f45C == 5) {
-            moveSpeed = 90.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 41].anim, 0.3f, 3);
-        } else if (f45C == 0) {
-            moveSpeed = 170.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
-        } else {
-            moveSpeed = 80.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 43].anim, 0.3f, 3);
-        }
-        animGlobalSync(&animation);
-        break;
-    case 4:
-        if (f45C == 2 || f45C == 3 || f45C == 5) {
-            moveSpeed = 130.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 15].anim, 0.3f, 3);
-        } else {
-            moveSpeed = 170.0f;
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[(eRand() & 1) + 17].anim, 0.3f, 3);
-        }
-        if (state == 3)
-            f100 = stunStart + eRand() % 0x78 + 0x28;
-        animGlobalSync(&animation);
-        break;
-    case 13:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.1f, 3);
-        f100 = stunStart + eRand() % 0xF0 + 0xF0;
-        break;
-    case 5:
-        if (f45C == 4)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.1f, 3);
-        else if (f45C == 5)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[40].anim, 0.1f, 3);
-        else if (f458)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 30].anim, 0.1f, 3);
-        break;
-    case 16:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
-        f100 = stunStart + 0x78;
-        flags64 |= 0x200;
-        break;
-    case 6:
-        if (f45C == 4) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[38].anim, 0.1f, 3);
-            animAddOneShot(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 0.1f, 8);
-        } else if (f45C == 5) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[40].anim, 0.1f, 3);
-            animAddOneShot(&animation, (AnimationHeader *)resources[23].anim, 0.1f, 0.1f, 8);
-        } else {
-            if (f458)
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[28].anim, 0.1f, 3);
-            else
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 30].anim, 0.1f, 3);
-            if (f3CC == 1 || f3CC == 3 || f3CC == 5)
-                animAddOneShot(&animation, (AnimationHeader *)resources[(eRand() & 1) + 19].anim, 0.1f, 0.1f, 8);
-            else if ((f45C == 1 && eRand() % 3 == 0) || ((unsigned)(f45C - 2) < 2 && (unsigned short)(eRand() & 1) == 0))
-                animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 24].anim, 0.1f, 0.1f, 8);
-            else
-                animAddOneShot(&animation, (AnimationHeader *)resources[eRand() % 3 + 19].anim, 0.1f, 0.1f, 8);
-        }
-        f100 = eRand() % 10 + 10;
-        break;
-    case 9:
-        if (f45C == 4)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[39].anim, 0.3f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[eRand() % 3 * 2 + 31].anim, 0.3f, 3);
-        break;
-    case 8:
-        if (state == 9 || (state == 6 && (animation.status & 8))) {
-            newState = state;
-        } else
-            animAddOneShot(&animation, (AnimationHeader *)resources[(eRand() & 3) + 11].anim, 0.1f, 0.1f, 0x10);
-        break;
-    case 10: {
-        if ((unsigned)(f45C - 2) < 2)
-            deleteCommander();
-        else
-            leaveCommander();
-        c28 = 0x46;
-        int drop = 0;
-        dropItem(6);
-        dropItem(7);
-        if ((g_BloodLevel >= 2 || netNetworkMode) && hurtFlags == 8 && eRand() % 100 < 25) {
-            unsigned short r = eRand() % 5;
-            drop = r + 1;
-            if (!((chunkSet & 0x400000) && (unsigned)(r - 3) < 2) && (!(chunkSet & 0x800000) || (unsigned)(r - 1) >= 2))
-                dropItem(drop);
-            else
-                drop = 0;
-        }
-        int a;
-        if ((unsigned)(f45C - 2) < 2) a = 3;
-        else if (drop == 1) a = 6;
-        else if (drop == 2) a = 4;
-        else if (drop == 3) a = 5;
-        else if (drop == 4) a = 7;
-        else if (drop == 5) a = 8;
-        else a = eRand() % 5 + 4;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[a].anim, 0.3f, 6);
-        if (!(flags64 & 0x100000000LL)) {
-            dropTreasure(pos, heading, 36.0f, 2.0f, 2.8f, 0.6f, 2.4f, 0.25f, 0);
-            if (f45C == 4 && eRand() < 0x1F40)
-                item::dropItem(pos, D_00485788);
-        }
-        if (!(flags & 2))
-            flags &= ~1;
-        vfnC0();
-        break;
-    }
-    }
-    state = newState;
-}
-#endif
 
 // Draft (NONMATCHING): Orc::msg_run, states 0-2 only (the idle/alert/hurt cases); the rest of the jump table is not written yet.
 #ifdef NONMATCHING

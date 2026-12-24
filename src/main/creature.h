@@ -548,9 +548,9 @@ public:
     _modelHeader *getModel();
     void msg_draw();
     VampireLord(Point3 at, short h, char **tags);
+    void setState(int newState);
 #ifdef NONMATCHING
     void msg_trigger(int id);
-    void setState(int newState);
 #endif
     void msg_hurt(float damage, GameObject *from, int kind);
     void convertToBat();

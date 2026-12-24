@@ -1,5 +1,6 @@
 // SkillGroundPound (main/SkillGroundPound).
 #include "player.h"
+#include "vec.h"
 
 extern const char D_00477918[];  // "groundpound_warn"
 
@@ -111,7 +112,7 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     if (caster)
         listOnewayLink(&f98, (ListHead *)caster, caster);
     f54 = 108.0f;
-    f4C = 0;
+    f4C = f50 = 0;
     objectAddToRunList(this);
     pos.x = at.x + icos(heading) * 30.0f;
     pos.y = at.y + isin(heading) * 30.0f;
@@ -119,10 +120,8 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     double d = ground - pos.z;
     if (d < 0)
         d = 0 - d;
-    char steep = 0;
     if (d >= 18.0)
-        steep = 1;
-    f50 = steep;
+        f50 = 1;
     pos.z = ground;
     float depth;
     char water = worldCheckForWater(world, pos, 8.0f, &depth);
@@ -137,10 +136,7 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     off.x = 0.0f;
     off.y = 0.0f;
     off.z = 36.0f;
-    Point3 lp;
-    lp.x = pos.x + off.x;
-    lp.y = pos.y;
-    lp.z = pos.z + off.z;
+    Point3 lp(pos.x + off.x, pos.y, pos.z + off.z);
     *(Point3 *)&light.x = lp;
     lightUpdatePosition(&light);
 }

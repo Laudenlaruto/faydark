@@ -1,5 +1,6 @@
 // Lighting (main/Light).
 #include "light.h"
+#include "vec.h"
 
 // Transforms the scene's two directional lights into camera space (the second one's direction is flattened by half and
 // normalised) and keeps a copy for the characters' light.
@@ -440,9 +441,8 @@ void lightCharacterShadow(Point3 pos, LightResult *out)
         if (!l)
             break;
         Point3 d;
-        Point3 *pd = &d;
-        pd->x = l->x - pos.x;
         d.y = l->y - pos.y;
+        d.x = l->x - pos.x;
         float dz = l->z - pos.z;
         float flat = sqrtf(d.x * d.x + d.y * d.y);
         d.z = dz;
@@ -465,8 +465,8 @@ void lightCharacterShadow(Point3 pos, LightResult *out)
     for (; i < 3; i++)
         out->light[i][2] = 0;
     out->dirX = (int)(scene.dir0.x * 127.0f);
-    out->flags = 0x18;
     out->dirY = (int)(scene.dir0.y * 127.0f);
+    out->flags = 0x18;
 }
 #endif
 
@@ -535,14 +535,10 @@ unsigned lightFloorSprite(Point3 pos)
         if (!l->castsFloorLight)
             continue;
         Point3 *lp = (Point3 *)&l->x;
-        Point3 d;
-        Point3 *pd = &d;
         float dx = lp->x - pos.x;
         float dy = lp->y - pos.y;
         float dz = lp->z - pos.z;
-        pd->x = dx;
-        d.y = dy;
-        d.z = dz;
+        Point3 d(dx, dy, dz);
         float distSq = d.x * d.x + d.y * d.y + d.z * d.z;
         float att = (l->radius * l->radius - distSq) * l->intensity;
         if (!l->castsFloorLight)
@@ -550,9 +546,9 @@ unsigned lightFloorSprite(Point3 pos)
         att = att * (d.z * (1.0f / sqrtf(distSq)));
         att = att > 0.0f ? att : 0.0f;
         att = att < 1.0f ? att : 1.0f;
-        b += l->colB * att;
         r += l->colR * att;
         g += l->colG * att;
+        b += l->colB * att;
     }
     float lm = scene.dir0.z;
     if (world)
@@ -672,12 +668,8 @@ void lightSetupForCharacter(Packet *pkt, Point3 pos)
         do {
             l = pick[n];
             Point3 *lp = (Point3 *)&l->x;
-            Point3 d;
-            Point3 *pd = &d;
-            pd->x = lp->x - pos.x;
-            d.y = lp->y - pos.y;
-            d.z = lp->z - pos.z;
-            float lenSq = d.x * d.x + d.y * d.y + d.z * d.z;
+            Point3 d(lp->x - pos.x, lp->y - pos.y, lp->z - pos.z);
+            float lenSq = dot(d, d);
             float inv = 1.0f / sqrtf(lenSq);
             float att = (l->radius * l->radius - lenSq) * l->intensity;
             att = att > 0.0f ? att : 0.0f;
@@ -744,9 +736,7 @@ int lightSetupForWorld(Packet *pkt, PolysetHeader *hdr)
     int b2 = 0x1000001F;
     int b3 = 0x1000001F;
     found[31] = 0;
-    c.x = (hdr->box.min.x + hdr->box.max.x) * 0.5f;
-    c.y = (hdr->box.min.y + hdr->box.max.y) * 0.5f;
-    c.z = (hdr->box.min.z + hdr->box.max.z) * 0.5f;
+    c = (hdr->box.min + hdr->box.max) * 0.5f;
     for (int i = 0; found[i]; i++) {
         Light *l = found[i];
         Point3 *lp = (Point3 *)&l->x;
@@ -756,10 +746,11 @@ int lightSetupForWorld(Packet *pkt, PolysetHeader *hdr)
         int key = (int)(dx * dx + dy * dy + dz * dz) << 7 | i;
         int hi = b0 < key ? key : b0;
         b0 = b0 < key ? b0 : key;
-        int hi2 = b1 < hi ? hi : b1;
-        b1 = b1 < hi ? b1 : hi;
-        int hi3 = b2 < hi2 ? hi2 : b2;
-        b2 = b2 < hi2 ? b2 : hi2;
+        b1 = hi;
+        if (b1 < hi)
+            b1 = b1;
+        int hi3 = b2 < (b1 < hi ? hi : b1) ? (b1 < hi ? hi : b1) : b2;
+        b2 = b2 < (b1 < hi ? hi : b1) ? b2 : (b1 < hi ? hi : b1);
         b3 = b3 < hi3 ? b3 : hi3;
     }
     pick[0] = found[b0 & 0x1F];

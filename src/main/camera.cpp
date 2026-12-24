@@ -958,9 +958,7 @@ int Camera::obtainTarget(Point3 *out)
         float dx = -worldCameraMatrix[1] * s;
         float dy = -worldCameraMatrix[4] * s;
         float dz = -worldCameraMatrix[7] * s;
-        out->x = o->pos.x;
-        out->y = o->pos.y;
-        out->z = o->pos.z;
+        *out = o->pos;
         out->z += dz;
         out->x += dx;
         out->y += dy;
@@ -991,15 +989,20 @@ int Camera::obtainTarget(Point3 *out)
         }
         {
             float depth = (lo + hi) * 0.5f;
-            float dx = p[maxX].x - p[minX].x;
             float dy = p[maxY].y - p[minY].y;
             c.z = depth;
             c.x = (p[minX].x + p[maxX].x) * 0.5f * depth;
             c.y = (p[maxY].y + p[minY].y) * 0.5f * depth;
-            fCC = dx < 0 ? -dx : dx;
+            if ((p[maxX].x - p[minX].x) < 0)
+                fCC = -(p[maxX].x - p[minX].x);
+            else
+                fCC = (p[maxX].x - p[minX].x);
             if (fCC > 1.0f)
                 fCC = 1.0f;
-            fD0 = dy < 0 ? -dy : dy;
+            if (dy < 0)
+                fD0 = -dy;
+            else
+                fD0 = dy;
             if (fD0 > 1.0f)
                 fD0 = 1.0f;
             fD4 = fCC * fCC + fD0 * fD0;
@@ -1012,9 +1015,7 @@ int Camera::obtainTarget(Point3 *out)
         out->z += worldCameraPos[2];
     } else {
         int k;
-        out->x = 0.0f;
-        out->z = 0.0f;
-        out->y = 0.0f;
+        out->x = out->y = out->z = 0.0f;
         for (k = 0; k < localNmPlayersAlive; k++) {
             out->x += pl[localPlayersAlive[k]].creature->pos.x;
             out->y += pl[localPlayersAlive[k]].creature->pos.y;

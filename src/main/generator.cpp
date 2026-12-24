@@ -1,5 +1,6 @@
 // Generator (main/Generator).
 #include "generator.h"
+#include "vec.h"
 
 void objectAddToSlowRunList(GameObject *o);
 
@@ -38,15 +39,9 @@ Generator::Generator(Point3 pos, short h, char **tags) : Creature(pos, h, 0, 8.0
 // (end2 at sp+0x2C0, at at sp+0x2E0), and numbers the callee-saved registers differently (rasolve: partial).
 void Generator::msg_run()
 {
-    Point3 dir;
-    Point3 start;
     GameObject *hit[8];
-    Point3 end;
     Point3 c;
-    Point3 off;
     GameObject *found[128];
-    Point3 lo;
-    Point3 hi;
     Point3 at;
     if (everyFrame(0))
         return;
@@ -57,17 +52,9 @@ void Generator::msg_run()
         if (spawnFlags & 2) {
             float zero = 0.0f;
             float cs = icos(heading);
-            dir.x = cs;
-            dir.y = isin(heading);
-            dir.z = zero;
-            Point3 *ps = &start;
-            ps->x = pos.x;
-            start.y = pos.y;
-            start.z = pos.z + 10.0f;
-            Point3 *pe = &end;
-            pe->x = dir.x * 500.0f;
-            end.y = dir.y * 500.0f;
-            end.z = dir.z * 500.0f;
+            Point3 dir(cs, isin(heading), zero);
+            Point3 start(pos.x, pos.y, pos.z + 10.0f);
+            Point3 end(dir.x * 500.0f, dir.y * 500.0f, dir.z * 500.0f);
             float r = worldHitscanWithObjects(world, start, end, 1.1f, this, hit, 0, 0);
             if (r > zero && r < 1.0f && hit[0] && (hit[0]->flags & 0x40)) {
                 setState(3);
@@ -75,45 +62,21 @@ void Generator::msg_run()
             }
             if ((frameNm ^ frameSlot) & 7)
                 return;
-            Point3 *pc = &c;
             c = pos;
-            Point3 *po = &off;
-            po->x = icos(heading) * 200.0f;
-            off.z = 0.0f;
-            off.y = isin(heading) * 200.0f;
-            pc->x += po->x;
-            c.y += off.y;
-            c.z += off.z;
-            Point3 *plo = &lo;
-            Point3 *phi = &hi;
-            plo->x = c.x - 200.0f;
-            lo.y = c.y - 200.0f;
-            lo.z = c.z - 200.0f;
-            phi->x = c.x + 200.0f;
-            hi.y = c.y + 200.0f;
-            hi.z = c.z + 200.0f;
+            Point3 off(icos(heading) * 200.0f, isin(heading) * 200.0f, 0.0f);
+            c += off;
+            Point3 lo(c.x - 200.0f, c.y - 200.0f, c.z - 200.0f);
+            Point3 hi(c.x + 200.0f, c.y + 200.0f, c.z + 200.0f);
             objectFindInBox(lo, hi, found, 0x80);
             for (GameObject **f = found; *f; f++) {
                 if ((*f)->flags & 0x40 && !((*f)->flags & 8))
                     setState(3);
             }
         } else if (!(spawnFlags & 1)) {
-            Point3 dir2;
-            Point3 start2;
-            Point3 end2;
             float zero = 0.0f;
-            Point3 *pd = &dir2;
-            pd->x = icos(heading);
-            dir2.y = isin(heading);
-            dir2.z = zero;
-            Point3 *ps = &start2;
-            ps->x = pos.x;
-            start2.y = pos.y;
-            start2.z = pos.z + 10.0f;
-            Point3 *pe = &end2;
-            pe->x = pd->x * 500.0f;
-            end2.y = dir2.y * 500.0f;
-            end2.z = dir2.z * 500.0f;
+            Point3 dir2(icos(heading), isin(heading), zero);
+            Point3 start2(pos.x, pos.y, pos.z + 10.0f);
+            Point3 end2 = dir2 * 500.0f;
             float r = worldHitscanWithObjects(world, start2, end2, 1.1f, this, hit, 0, 0);
             if (r > zero && r < 1.0f && hit[0] && (hit[0]->flags & 0x40))
                 setState(3);

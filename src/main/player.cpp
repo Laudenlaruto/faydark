@@ -968,29 +968,26 @@ void Player::maybeDrawMultiPlayerMarkers()
     float pulse = isin((slot * 500 + frameNm % 0x10000) * 0x232);
     float radius = pulse + 20.0f;
     int alpha = (int)(pulse * 14.0f + 57.0f);
-    PlayerGold *g = &player[slot];
     _texture *tex = haloTexture5;
     int r, gr, b;
-    if (g->hp / g->hpv.maxHp < 0.3333f && (frameNm & 2)) {
-        r = 0;
-        gr = 0;
-        b = 0;
+    if (player[slot].hp / player[slot].hpv.maxHp < 0.3333f && (frameNm & 2)) {
+        r = gr = b = 0;
     } else if (slot == 0) {
+        b = 0x3A;
         r = 0xB6;
         gr = 0x2F;
-        b = 0x3A;
     } else if (slot == 1) {
         r = 0x18;
-        gr = 0xD9;
         b = 0x1E;
+        gr = 0xD9;
     } else if (slot == 2) {
+        b = 0x21;
         r = 0xD8;
         gr = 0xDB;
-        b = 0x21;
     } else {
         r = 0x47;
-        gr = 0x3D;
         b = 0xD1;
+        gr = 0x3D;
     }
     for (int i = 0; i < 360; i += 8) {
         short angle = (short)(int)(i * degrees);
@@ -1337,15 +1334,13 @@ int Player::clipVelocityToFrustum(Point3 *vel, int *planeMask)
     v = Point3(vel->x * 0.016666666f, vel->y * 0.016666666f, vel->z * 0.016666666f);
     if (frustumTest(&pos)) {
         for (int i = 0; i < 4; i++) {
-            Point3 *n = &gameFlatCollideNormals[i];
-            if (distanceToPlane(&gameFlatCollidePoints[i], n, &pos) < 0.0f) {
+            if (distanceToPlane(&gameFlatCollidePoints[i], &gameFlatCollideNormals[i], &pos) < 0.0f) {
+                float d = v.x * gameFlatCollideNormals[i].x + v.y * gameFlatCollideNormals[i].y + v.z * gameFlatCollideNormals[i].z;
                 *planeMask |= 1 << i;
-                float d = v.x * n->x + v.y * n->y + v.z * n->z;
                 if (d < 0.0f) {
                     if (!clipped) {
                         clipped = 1;
-                        Point3 part = Point3(n->x * d, n->y * d, n->z * d);
-                        v = Point3(v.x - part.x, v.y - part.y, v.z - part.z);
+                        v = v - Point3(gameFlatCollideNormals[i].x * d, gameFlatCollideNormals[i].y * d, gameFlatCollideNormals[i].z * d);
                     } else {
                         v.x = 0.0f;
                         v.y = 0.0f;
@@ -2046,10 +2041,7 @@ void Player::playerFindTarget(float r)
     float best = 1e13f;      // the worst score a target can have
     int bestIdx = -1;
     int idx = 0;
-    Point3 fwd;
-    fwd.x = icos(heading);
-    fwd.y = isin(heading);
-    fwd.z = 0.0f;
+    Point3 fwd(icos(heading), isin(heading), 0.0f);
     Point3 lo, hi;
     lo.x = pos.x - r;
     lo.y = pos.y - r;
@@ -2080,14 +2072,13 @@ void Player::playerFindTarget(float r)
         float inv = 1.0f / len;
         pn->x = pd->x * inv;
         n.y = d.y * inv;
-        n.z = 0.0f;
+        n.z = poff->x = 0.0f;
         float dot = pn->x * fwd.x + n.y * fwd.y;
         if (dot < 0.5f)
             continue;
         float dist = len - o->radius;
         if (r <= dist)
             continue;
-        poff->x = 0.0f;
         off.y = 0.0f;
         off.z = 36.0f;
         pfrom->x = me->x + poff->x;
@@ -2287,6 +2278,7 @@ void Player::playerDamageHandler()
 #endif
 
 #include "particle.h"
+#include "insphere.h"
 extern char D_00465130[];       // "spel_cas_curelw.anm"
 
 #ifdef NONMATCHING
@@ -2298,20 +2290,19 @@ extern char D_00465130[];       // "spel_cas_curelw.anm"
 // shadow-point scale).
 void Player::resurectEffect()
 {
-    f4A4 = netNetworkMode ? 0x5A : 0x3C;
+    if (netNetworkMode)
+        f4A4 = 0x5A;
+    else
+        f4A4 = 0x3C;
     if (recallOn)
         f4A4 = 1;
     flags |= 2;
     void *mem = blockAlloc(0xBC);
     if (mem) {
-        Point3 off;
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 36.0f;
-        Point3 at = pos;
-        at.x += off.x;
-        at.z += off.z;
-        new (mem) LightEffect(at, 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
+        Point3 off(0.0f, 0.0f, 36.0f);
+        pos.x += off.x;
+        pos.z += off.z;
+        new (mem) LightEffect(pos, 128.0f, 128.0f, 256.0f, -50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 240.0f, 120.0f, 0.0f,
                               f4A4 * 0.016666666f);
     }
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_004845F8, D_00465130), player[slot].creature, 1.0f);
@@ -2327,38 +2318,15 @@ void Player::resurectEffect()
             float scale = sf * 0.00001f * 35.35f;
             acc -= 8.09e+10f;
             Point3 q;
-            q.x = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
-            q.y = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
-            q.z = ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale;
-            q.x += sp.x;
-            q.y += sp.y;
-            q.z += sp.z;
+            q = Point3(((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale, ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale, ((float)(int)eRand() * (1.0f / 65536.0f) - 0.5f) * scale);
+            q += sp;
             Point3 v;
-            do {
-                v.x = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                v.y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-                v.z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            Point3 dir;
-            dir.x = v.x * 40.963f;
-            dir.y = v.y * 40.963f;
-            dir.z = v.z * 40.963f;
-            Point3 to;
-            to.x = q.x + dir.x;
-            to.y = q.y + dir.y;
-            to.z = q.z + dir.z;
-            Point3 diff;
-            diff.x = to.x - q.x;
-            diff.y = to.y - q.y;
-            diff.z = to.z - q.z;
-            Point3 fast;
-            fast.x = diff.x * (-0.28089887f);
-            fast.y = diff.y * (-0.28089887f);
-            fast.z = diff.z * (-0.28089887f);
-            Point3 vel;
-            vel.x = fast.x * 0.5f;
-            vel.y = fast.y * 0.5f;
-            vel.z = fast.z * 0.5f;
+            inSphere(this, &v);
+            Point3 dir(v.x * 40.963f, v.y * 40.963f, v.z * 40.963f);
+            Point3 to = dir + q;
+            Point3 diff(to.x - q.x, to.y - q.y, to.z - q.z);
+            Point3 fast = diff * (-0.28089887f);
+            Point3 vel(fast.x * 0.5f, fast.y * 0.5f, fast.z * 0.5f);
             P_AddParticle(&resurectParticle, &to, &vel, (float)(int)eRand() * (1.0f / 65536.0f) * 0.4f);
         }
     }
@@ -2404,12 +2372,8 @@ void Player::playerBlockSparks(int kind)
                 v.y = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
                 v.z = (float)(int)eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 5.0f;
-            v.y *= 5.0f;
-            v.z *= 5.0f;
-            vel.x += v.x;
-            vel.y += v.y;
-            vel.z += v.z;
+            v *= 5.0f;
+            vel += v;
             P_AddParticle(&trailParticleSpark, &mid, &vel, 0.0f);
         }
         return;
@@ -2422,9 +2386,7 @@ void Player::playerBlockSparks(int kind)
         float w;
         modelGetShadowPos(modelHeader, &player[slot].creature->animation, pos, heading, i, &hit, &w, 0, 1.0f);
         Point3 off;
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 36.0f;
+        off = Point3(0.0f, 0.0f, 36.0f);
         Point3 at = pos;
         at.x += off.x;
         at.z += off.z;
@@ -2443,12 +2405,8 @@ void Player::playerBlockSparks(int kind)
                 v.y = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
                 v.z = (float)syncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 4.77f;
-            v.y *= 4.77f;
-            v.z *= 4.77f;
-            vel.x += v.x;
-            vel.y += v.y;
-            vel.z += v.z;
+            v *= 4.77f;
+            vel += v;
             if (kind == 1)
                 P_AddParticle(&blueSpark, &hit, &vel, (float)syncRand() * (1.0f / 65536.0f) * 0.1f);
             else if (kind == 2)

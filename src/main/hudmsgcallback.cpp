@@ -5,6 +5,7 @@
 #include "mcconfig.h"
 #include "hud.h"
 #include "texture.h"
+#include "vec.h"
 
 int netSendMessage(int handle, unsigned char *buf, int len);
 int netPlayerIsLocal(int p);
@@ -257,6 +258,101 @@ extern const char D_0046AA80[];         // "netCamToggle"
 int DLG_Active(void);
 int playerGetMarkerColor(int p, int alpha);
 
+void drawGold(void);
+void runHUD(int p);
+void helpfulMessagesDraw(void);
+void drawBust(void);
+void drawCompass(void);
+void doNetCamToggle(void);
+extern int coreLoading;
+void hudRunNoControllers(int p);
+extern const char D_0046A790[];         // "noconnect.tex"
+extern const char D_0046A7A0[];         // "netMessageLostConnection"
+// Shows `key`'s text as the information message for 300 frames, over any screen.
+inline void showNetMessage(const char *key)
+{
+    ustrcpy(infoMessage, textGetString((char *)key));
+    infoMessageTimer = 300;
+    infoMessageAlways = 1;
+}
+
+extern const char D_0046A7C0[];         // "netMessageKickedOut"
+extern const char D_0046A7D8[];         // "netMessageHostGone"
+void gameNetKick(int p);
+extern int gameBailFromGameLoop;
+extern const char D_00484B78[];         // "kelsel2"
+extern char playerSelectCount;
+extern const char D_0046A750[];         // "controllerOutMsg"
+extern int frontEndRunning;
+extern const char D_0046A700[];         // "frontend.lmp"
+extern const char D_0046A710[];         // "gamefontsmall.fnt"
+extern char hudNoController;
+
+// Tells the player(s) a controller was pulled out: the first n pads (only pad 0 on the network, and the character-select
+// count on "kelsel2") are checked and the last silent one is named in a message box.
+void hudRunNoControllers(int n)
+{
+    if (powerOffMode)
+        return;
+    if (!strcmp(&levelName[0x51], D_00484B78))
+        n = playerSelectCount;
+    // netlobby.h declares the four pads as one PadInfo
+    int out = -1;
+    if (netNetworkMode) {
+        if (((struct pad *)&pad)[0].timeout == 0)
+            out = 0;
+    } else {
+        for (int i = 0; i < n; i++) {
+            if (((struct pad *)&pad)[i].timeout == 0)
+                out = i;
+        }
+    }
+    if (out >= 0) {
+        unsigned short text[0x190];
+        usprintf(text, textGetString((char *)D_0046A750), (float)(int)((struct pad *)&pad)[out].name, 0, 0, 0, 0, 0, 0, 0);
+        Font *font = frontEndRunning ? (Font *)lumpFindResource((char *)D_0046A700, (char *)D_0046A710) : mediumFont;
+        fontStart(font, 7, 0x801E6464, -1);
+        int lines = fontPrintWrapCenteredu(0x140, 0xC8, text, 0x190, -0x64, 0x244, 0x15);
+        fontEnd();
+        textureDrawBorder(0x70, 0xC0, 0x1A0, lines + 0x15, 7, 0x80808080, frontEndRunning ? (char *)D_0046A700 : 0, 0, 0);
+        hudNoController = 1;
+    } else
+        hudNoController = 0;
+}
+
+
+// The HUD of the frame: gold, every player's HUD, the help windows, the bust and compass, the camera hint of dead
+// players and the "no controller" message; and, in a network game with trouble, the lost-connection icon and the messages that
+// end the game when the connection is gone for good.
+void HUDDrawFrame(void)
+{
+    drawGold();
+    for (int i = 0; i < nmPlayers; i++)
+        runHUD(i);
+    helpfulMessagesDraw();
+    drawBust();
+    drawCompass();
+    doNetCamToggle();
+    if (!coreLoading && !cutMode)
+        hudRunNoControllers(nmPlayers);
+    if (netNetworkMode && netTrouble) {
+        if (drawFrameNm & 0x20) {
+            _texture *tex = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A790);
+            textureDrawColor(tex, 0x140 - tex->width / 2, 0xE0 - tex->height / 2, 7, 0x80808080);
+        }
+        if (netTrouble > 0x4B0)
+            showNetMessage(D_0046A7A0);
+        if (netKickedOut)
+            showNetMessage(D_0046A7C0);
+        if (!netPlayerIsConnected(0))
+            showNetMessage(D_0046A7D8);
+        if (netTrouble > 0x708 || (netTrouble > 0x258 && (netKickedOut || !netPlayerIsConnected(0)))) {
+            gameNetKick(0);
+            gameBailFromGameLoop = 1;
+        }
+    }
+}
+
 // While every local player is dead, the camera follows another player: draws that player's name and, when there is a choice,
 // a hint for the accept button that picks the next one.
 void doNetCamToggle(void)
@@ -304,50 +400,6 @@ void drawBust(void);
 void drawCompass(void);
 void hudRunNoControllers(int p);
 
-// Shows `key`'s text as the information message for 300 frames, over any screen.
-inline void showNetMessage(const char *key)
-{
-    ustrcpy(infoMessage, textGetString((char *)key));
-    infoMessageTimer = 300;
-    infoMessageAlways = 1;
-}
-
-#ifdef NONMATCHING
-// Draft, 127/128 aligned, same size: the one difference is the second branch of the `!coreLoading && !cutMode` test, a
-// branch-likely in ours (retail's plain `bnez` carries the copy of the `netNetworkMode` load in its delay slot); `!(a || b)`
-// compiles the same.
-// The HUD of the frame: gold, every player's HUD, the help windows, the bust and compass, the camera hint of dead
-// players and the "no controller" message; and, in a network game with trouble, the lost-connection icon and the messages that
-// end the game when the connection is gone for good.
-void HUDDrawFrame(void)
-{
-    drawGold();
-    for (int i = 0; i < nmPlayers; i++)
-        runHUD(i);
-    helpfulMessagesDraw();
-    drawBust();
-    drawCompass();
-    doNetCamToggle();
-    if (!coreLoading && !cutMode)
-        hudRunNoControllers(nmPlayers);
-    if (netNetworkMode && netTrouble) {
-        if (drawFrameNm & 0x20) {
-            _texture *tex = (_texture *)lumpFindResource((char *)D_00484B30, (char *)D_0046A790);
-            textureDrawColor(tex, 0x140 - tex->width / 2, 0xE0 - tex->height / 2, 7, 0x80808080);
-        }
-        if (netTrouble > 0x4B0)
-            showNetMessage(D_0046A7A0);
-        if (netKickedOut)
-            showNetMessage(D_0046A7C0);
-        if (!netPlayerIsConnected(0))
-            showNetMessage(D_0046A7D8);
-        if (netTrouble > 0x708 || (netTrouble > 0x258 && (netKickedOut || !netPlayerIsConnected(0)))) {
-            gameNetKick(0);
-            gameBailFromGameLoop = 1;
-        }
-    }
-}
-#endif
 
 extern "C" float powf(float, float);
 
@@ -507,37 +559,6 @@ extern const char D_0046A700[];         // "frontend.lmp"
 extern const char D_0046A710[];         // "gamefontsmall.fnt"
 extern "C" int strcmp(const char *a, const char *b);
 
-// Tells the player(s) a controller was pulled out: the first n pads (only pad 0 on the network, and the character-select
-// count on "kelsel2") are checked and the last silent one is named in a message box.
-void hudRunNoControllers(int n)
-{
-    if (powerOffMode)
-        return;
-    if (!strcmp(&levelName[0x51], D_00484B78))
-        n = playerSelectCount;
-    // netlobby.h declares the four pads as one PadInfo
-    int out = -1;
-    if (netNetworkMode) {
-        if (((struct pad *)&pad)[0].timeout == 0)
-            out = 0;
-    } else {
-        for (int i = 0; i < n; i++) {
-            if (((struct pad *)&pad)[i].timeout == 0)
-                out = i;
-        }
-    }
-    if (out >= 0) {
-        unsigned short text[0x190];
-        usprintf(text, textGetString((char *)D_0046A750), (float)(int)((struct pad *)&pad)[out].name, 0, 0, 0, 0, 0, 0, 0);
-        Font *font = frontEndRunning ? (Font *)lumpFindResource((char *)D_0046A700, (char *)D_0046A710) : mediumFont;
-        fontStart(font, 7, 0x801E6464, -1);
-        int lines = fontPrintWrapCenteredu(0x140, 0xC8, text, 0x190, -0x64, 0x244, 0x15);
-        fontEnd();
-        textureDrawBorder(0x70, 0xC0, 0x1A0, lines + 0x15, 7, 0x80808080, frontEndRunning ? (char *)D_0046A700 : 0, 0, 0);
-        hudNoController = 1;
-    } else
-        hudNoController = 0;
-}
 
 extern Font *smallFont;
 
@@ -707,19 +728,14 @@ void drawCompass(void)
 {
     Matrix44 view;
     Matrix34 m;
-    Point3 ofs;
     Point3 at;
-    ofs.x = -0.114f;
-    ofs.y = 0.157f;
-    ofs.z = -5.75479f;
+    Point3 ofs(-0.114f, 0.157f, -5.75479f);
     if (!localNmPlayersAlive || validLocalPlayer == -1 || !player[validLocalPlayer].creature || DLG_Active() || !drawCompassOn)
         return;
     view = worldViewMatrix;
     matTrans(&view, 0.0f, 0.0f, 0.0f);
     matUntransform(&at, &view, &ofs);
-    at.x += worldCameraPos.x;
-    at.y += worldCameraPos.y;
-    at.z += worldCameraPos.z;
+    at += worldCameraPos;
     matIdent(&m);
     matTrans(&m, at.x, at.y, at.z);
     Creature *c = player[validLocalPlayer].creature;

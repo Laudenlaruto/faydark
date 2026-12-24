@@ -19,13 +19,8 @@ PoisonRain::PoisonRain(int r, GameObject *owner, Point3 at, Skill *sk, Animation
     else
         start = 40;
     stop = start + skill->getValue(2, rank, &f64) * 0x3C;
-    void *mem = blockAlloc(0xBC);
-    if (mem) {
-        Point3 p;
-        p.x = at.x + 0.0f;
-        p.y = at.y;
-        p.z = at.z + 12.0f;
-        new (mem) LightEffect(p, 0, 1, 0, 255.0f, 0, 100.0f, 0, 255.0f, 0, 100.0f, radius, radius * 2.0f);
+    if (blockAlloc(0xBC)) {
+        new (blockAlloc(0xBC)) LightEffect(Point3(at.x + 0.0f, at.y, at.z + 12.0f), 0, 1, 0, 255.0f, 0, 100.0f, 0, 255.0f, 0, 100.0f, radius, radius * 2.0f);
     }
     f58 = skill->getValue(0, rank, &f64);
     sound = -1;

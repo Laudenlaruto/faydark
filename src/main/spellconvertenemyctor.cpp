@@ -128,16 +128,13 @@ inline void *operator new(unsigned int size, void *place) throw() { return place
 void SpellConvertEnemy::run(Point3 p, short heading)
 {
     int roll;
-    int pct = 0;
-    int dur = skill->getRankValue(1, rank) * 0x3C;
-    f70 += 0x172D;
+    unsigned int pct = 0;
+    unsigned int dur = skill->getRankValue(1, rank) * 0x3C;
     f74 += 0.1218982488f;
-    Point3 dir;
-    dir.x = icos(f70) * 0.5f;
-    dir.y = isin(f70) * 0.5f;
-    dir.z = 0.0f;
-    dir.z *= 0.5f;
+    f70 += 0x172D;
+    Point3 dir(icos(f70) * 0.5f, isin(f70) * 0.5f, 0.0f);
     roll = f74 > 4.0f;
+    dir.z *= 0.5f;
     if (roll)
         pct = skill->getRankValue(2, rank);
     ListNode *n = victims.first;
@@ -147,40 +144,34 @@ void SpellConvertEnemy::run(Point3 p, short heading)
         if (!v)
             continue;
         if (roll) {
-            if (v->type != 0x10) {
+            if (!(v->type != 0x10)) {
+                if (blockAlloc(0x98))
+                    new (blockAlloc(0x98)) FlyingText(v->pos, 0, 0, 0, 0, 0, textGetString(D_004861C8));
+            } else {
                 int chance = pct;
                 int boss = 0;
                 if (v->radius > 20.0f) {
-                    boss = 1;
                     chance = (int)((float)pct * 0.5f);
+                    boss = 1;
                 }
                 syncRandState = syncRandState * 0x19660D + 0x3C6EF35F;
                 if ((syncRandState >> 16) % 100 + 1 < chance) {
-                    v->status |= 0x400000;
                     v->hp = dur * 0.01666666567f;
+                    v->status |= 0x400000;
                     v->charm(dur);
                 } else if (boss) {
-                    void *mem = blockAlloc(0x98);
-                    if (mem)
-                        new (mem) FlyingText(v->pos, 0, 0, 0, 0, 0, textGetString(D_004861D0));
+                    if (blockAlloc(0x98))
+                        new (blockAlloc(0x98)) FlyingText(v->pos, 0, 0, 0, 0, 0, textGetString(D_004861D0));
                 }
-            } else {
-                void *mem = blockAlloc(0x98);
-                if (mem)
-                    new (mem) FlyingText(v->pos, 0, 0, 0, 0, 0, textGetString(D_004861C8));
             }
         } else {
             Matrix34 mat;
             matMakeTransYaw(&mat, v->pos, v->heading);
             P_SetParticleSystemMatrix(*slot, &mat);
             Point3 at;
-            at.x = dir.x * v->radius;
-            at.y = dir.y * v->radius;
-            at.z = dir.z * v->radius;
+            at = dir * v->radius;
             Point3 vel;
-            vel.x = dir.x * 6.849999428f;
-            vel.y = dir.y * 6.849999428f;
-            vel.z = dir.z * 6.849999428f;
+            vel = dir * 6.849999428f;
             P_OpenParticleSystem(*slot);
             P_AddParticle(&convertP_008D6B90, &at, &vel, 0.0f);
             P_CloseParticleSystem(*slot);

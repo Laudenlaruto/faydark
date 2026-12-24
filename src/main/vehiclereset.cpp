@@ -93,45 +93,42 @@ public:
 // Puts the vehicle back at its start: still, facing its start heading, wheels reset, tuned from its spec.
 void Vehicle::Reset(int kind)
 {
-    VehicleSpec *s = &allVehicleSpecs[kind];
     refreshSettings();
-    spec = s;
-    float zero = 0.0f;
+    spec = &allVehicleSpecs[kind];
+    spin.z = 0.0f;
     pos = start;
-    velocity.x = zero;
-    velocity.y = zero;
-    velocity.z = zero;
+    velocity.x = spin.z;
+    velocity.y = spin.z;
+    velocity.z = spin.z;
     resetFrame = frameNm;
-    spin.x = zero;
-    spin.y = zero;
-    spin.z = zero;
+    spin.x = spin.z;
+    spin.y = spin.z;
     f868 = 0;
     f404 = 0;
-    f350 = zero;
-    f2F0 = zero;
+    f350 = spin.z;
+    f2F0 = spin.z;
     f410 = 0;
     Matrix34 m;
-    Point3 at = pos;
-    matMakeTransYaw(&m, at, heading + 0x4000);
+    matMakeTransYaw(&m, pos, heading + 0x4000);
     matToQuaternion(&quat, &m);
     quatToMat(&orient, &quat);
     for (int i = 0; i < wheelCount; i++) {
-        suspension[i] = zero;
-        suspension[i + 8] = zero;
+        suspension[i] = spin.z;
+        suspension[i + 8] = spin.z;
     }
-    f2EC = 0.0f;
-    f2E4 = f2EC;
-    f2E8 = f2EC;
+    f2F4 = spec->f30 * 0.07999999821f;
     f320 = f2EC;
+    f328 = f2EC;
+    f3B8 = f2EC;
+    f2E4 = f2EC;
     f40C = 0;
     f408 = 0;
     f2F8 = 1.0f / drivenWheels;
-    f3B8 = f2EC;
-    f328 = f2EC;
+    f2EC = 0.0f;
+    f2E8 = f2EC;
     f6D = 0;
     f6E = 0;
     f6C = 0;
-    f2F4 = spec->f30 * 0.07999999821f;
     int first = -1;
     for (int i = 0; i < wheelCount; i++) {
         wheels[i]->Reset();

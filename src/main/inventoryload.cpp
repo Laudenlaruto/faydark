@@ -355,9 +355,6 @@ extern const char D_00466348[];         // "game_lvl_complet.anm"
 void resetMenu(screenStruct *s);
 void inventoryUnpack(int p, int screen, bool noShop);
 
-#ifdef NONMATCHING
-// 69/89 aligned, same size: everything agrees but the saved registers: retail puts the screen pointer in s0 and the
-// parameters in s1..s3 (ours the pointer in s3, screen in s0); tried the order of the statements and no `s` at all.
 // Leaves the inventory of column `screen` for player `p`: the menu is reset and the screen laid out again; when `last` is
 // set the player is told (and the others, over the network) that the screen was left, and the stats screen is flagged.
 void inventoryExit(int screen, int p, int last)
@@ -371,7 +368,7 @@ void inventoryExit(int screen, int p, int last)
     s->f24 = v * buySellVertSpacing;
     inventoryUnpack(p, screen, false);
     if (last) {
-        int who = s->f34;
+        int who = inventory[screen].f34;
         if (netPlayerIsLocal(who))
             soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466348), 0, 1.0f);
         msg[0] = 9;
@@ -388,7 +385,6 @@ void inventoryExit(int screen, int p, int last)
             statsScreen[screen].f10 = 1;
     }
 }
-#endif
 
 void lightPopSceneLights();
 void P_Pop(void);
@@ -1601,6 +1597,7 @@ static inline void eRandBall(Point3 *v)
 }
 
 #ifdef NONMATCHING
+#include "vec.h"
 // Draft, 156/260 aligned, 0x3e8 vs 0x410: the shape is retail's (three inlined ball samplers with the generator state kept in a
 // register, the third one's result thrown away); retail keeps the constants of the generator in s1/s2 and its structure of the
 // samples differs in the order of the stores to the two points.
@@ -1619,9 +1616,7 @@ void drawInventoryTorch(int t)
         vel.y *= 2.0f;
         vel.z = vel.z * 2.0f + 4.8f;
         eRandBall(&pos);
-        pos.x *= 2.0f;
-        pos.y *= 2.0f;
-        pos.z *= 2.0f;
+        pos *= 2.0f;
         if (pos.z < 0.0f)
             pos.z = -pos.z;
         pos.x += base[0];
@@ -1735,34 +1730,33 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
     pos.y = -36.0f;
     pos.z = 403.0f;
     if ((unsigned)p < 5) {
-        PlayerGold *g = &player[p];
-        if (g->creature) {
+        if (player[p].creature) {
             Matrix34 m;
             Point3 at;
             animAdvanceAnimation(anim, &pos, 0, 0);
-            g->f5BF0 += (int)(netLocalPad[inventory[screen].f34].rightX * 608.0f);
-            unsigned long long chunks = g->creature->activeChunks;
+            player[p].f5BF0 += (int)(netLocalPad[inventory[screen].f34].rightX * 608.0f);
+            unsigned long long chunks = player[p].creature->activeChunks;
             if (side == 1) {
                 at.x = 47.0f;
                 at.y = 30.0f;
                 at.z = -44.0f;
-                matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)g->f5BF0 - 0x4000, -0x57, -0x37, 1.19f);
+                matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)player[p].f5BF0 - 0x4000, -0x57, -0x37, 1.19f);
             } else if (side == 2) {
                 at.x = -43.446f;
                 at.y = 30.0f;
                 at.z = -44.0f;
-                matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)g->f5BF0 - 0x2C78, -0x57, -0x37, 1.19f);
+                matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)player[p].f5BF0 - 0x2C78, -0x57, -0x37, 1.19f);
             } else if (side == 0) {
-                if (p != 0) {
-                    at.x = 19.0f;
-                    at.y = 0;
-                    at.z = 3.0f;
-                    matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)g->f5BF0 - 0x399E, -0x57, -0x37, 0.47f);
-                } else {
+                if (p == 0) {
                     at.x = -17.0f;
                     at.y = 0;
                     at.z = 3.0f;
                     matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)player[0].f5BF0 - 0x2BF6, -0x57, -0x37, 0.47f);
+                } else {
+                    at.x = 19.0f;
+                    at.y = 0;
+                    at.z = 3.0f;
+                    matMakeYPRScale34_ReallySlow(&m, at, (unsigned short)player[p].f5BF0 - 0x399E, -0x57, -0x37, 0.47f);
                 }
             }
             Player *pl = (Player *)player[p].creature;
@@ -1776,11 +1770,7 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                 if ((cls == 0 || cls == 2) && animState_007CC5C8[0].count == 1 && roll < 0xE1)
                     animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)pl + 0x24), (char *)D_00466370), 0, 0.3f, 0.3f);
             } else if (style == 5) {
-                if (player[p].charClass != 0) {
-                    if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
-                        animState_007CC5C8[0].count == 1 && roll < 0xC3)
-                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)pl + 0x24), (char *)D_004663A0), 0, 0.3f, 0.3f);
-                } else {
+                if (player[p].charClass == 0) {
                     if (charAnimTest != 0)
                         charAnimTest++;
                     if (charAnimTest == 0x117) {
@@ -1788,8 +1778,7 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                             player[p].equipped[i] = 0;
                     }
                     if (charAnimTest == 0 && worldWaterBumpSpeed != 0) {
-                        int held = netLocalPad[inventory[screen].f34].buttons;
-                        if ((held & 0x400) && (held & 0x200)) {
+                        if (((netLocalPad[inventory[screen].f34].buttons) & 0x400) && ((netLocalPad[inventory[screen].f34].buttons) & 0x200)) {
                             charAnimTest = 1;
                             animAddOneShot(anim, (AnimationHeader *)lumpFindResource((char *)D_00484828, (char *)D_00466380), 0, 0.3f, 0.3f);
                         }
@@ -1800,6 +1789,10 @@ void inventoryDrawPlayer(int p, int side, AnimationState *anim, int screen)
                     if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
                         animState_007CC5C8[0].count == 1 && roll < 0xC3)
                         animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)player[p].creature + 0x24), (char *)D_004663A0), 0, 0.3f, 0.3f);
+                } else {
+                    if (player[p].equipped[4] == 0 && charAnimTest == 0 && player[p].equipped[3] == 0 &&
+                        animState_007CC5C8[0].count == 1 && roll < 0xC3)
+                        animAddOneShot(anim, (AnimationHeader *)lumpFindResource(**(char ***)((char *)pl + 0x24), (char *)D_004663A0), 0, 0.3f, 0.3f);
                 }
             }
             _modelHeader *stand = (_modelHeader *)lumpFindResource((char *)D_004662F0, (char *)D_004663B0);

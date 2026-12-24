@@ -4,6 +4,7 @@
 #ifdef NONMATCHING
 #include "gameobject.h"
 #include "math3d.h"
+#include "vec.h"
 
 extern "C" float sqrtf(float);
 void *blockAlloc(int size);
@@ -41,9 +42,6 @@ public:
 // the spheres that cover the body.
 void Vehicle::buildCollisionInfo()
 {
-    Point3 dir;
-    Point3 up;
-    Point3 cr;
     Point3 *c = &centre;
     c->x = 0.0f;
     c->y = f384;
@@ -66,12 +64,11 @@ void Vehicle::buildCollisionInfo()
     corner[3].x = -boxA * 0.5f;
     corner[3].y = -boxB;
     corner[3].z = 0.0f;
-    up.x = 0.0f;
-    up.y = 0.0f;
-    up.z = 1.0f;
+    Point3 up(0.0f, 0.0f, 1.0f);
     radiusSq = 0.0f;
     for (int k = 0; k < 4; k++) {
         int n = k == 3 ? 0 : k + 1;
+        Point3 dir;
         dir.x = corner[n].x - corner[k].x;
         dir.y = corner[n].y - corner[k].y;
         dir.z = corner[n].z - corner[k].z;
@@ -79,15 +76,11 @@ void Vehicle::buildCollisionInfo()
         dir.x *= inv;
         dir.y *= inv;
         dir.z *= inv;
-        cr.x = dir.y * up.z - dir.z * up.y;
-        cr.y = dir.z * up.x - dir.x * up.z;
-        cr.z = dir.x * up.y - dir.y * up.x;
+        Point3 cr(dir.y * up.z - dir.z * up.y, dir.z * up.x - dir.x * up.z, dir.x * up.y - dir.y * up.x);
         edgeDir[k] = cr;
         Point3 *e = &edgeDir[k];
         float inv2 = 1.0f / sqrtf(e->x * e->x + e->y * e->y + e->z * e->z);
-        e->z *= inv2;
-        e->x *= inv2;
-        e->y *= inv2;
+        *e *= inv2;
         float d = corner[k].x * corner[k].x + corner[k].y * corner[k].y + corner[k].z * corner[k].z;
         if (d > radiusSq)
             radiusSq = d;

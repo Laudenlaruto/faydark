@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "light.h"
 #include "particle.h"
+#include "vec.h"
 
 void objectAddToRunList(GameObject *o);
 
@@ -18,23 +19,16 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
     int i = 0;
     float bestAhead = 1e+7f;
     float bestBehind = bestAhead;
-    Light *l = &light;
-    l->castsFloorLight = 0;
-    l->mode = 0;
+    light.castsFloorLight = 0;
+    light.mode = 0;
     idx[0] = -1;
     idx[1] = -1;
     secs *= 60.0f;
     flags |= 0x4001;
     f58 = (int)(frameNm + secs);
     objectAddToRunList(this);
-    Point3 lo;
-    lo.x = pos.x - 360.0f;
-    lo.y = pos.y - 360.0f;
-    lo.z = pos.z - 360.0f;
-    Point3 hi;
-    hi.x = pos.x + 360.0f;
-    hi.y = pos.y + 360.0f;
-    hi.z = pos.z + 360.0f;
+    Point3 lo = Point3(pos.x - 360.0f, pos.y - 360.0f, pos.z - 360.0f);
+    Point3 hi(pos.x + 360.0f, pos.y + 360.0f, pos.z + 360.0f);
     GameObject *found[32];
     objectFindInBox(lo, hi, found, 0x20);
     if (found[0]) {
@@ -46,12 +40,11 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
                 float dz = o->pos.z - pos.z;
                 float d2 = dx * dx + dy * dy + dz * dz;
                 if (d2 < bestAhead || d2 < bestBehind) {
-                    if (!(o->flags & 8) && !(o->flags & 0x40) && !((float)*(int *)((char *)o + 0x39C) > 0.0f)) {
+                    if (!(o->flags & 8)) {
+                    if (!(o->flags & 0x40) && !((float)*(int *)((char *)o + 0x39C) > 0.0f)) {
                         // not rooted yet
                         Point3 facing;
-                        facing.x = icos(owner->heading);
-                        facing.y = isin(owner->heading);
-                        facing.z = 0.0f;
+                        facing = Point3(icos(owner->heading), isin(owner->heading), 0.0f);
                         Point3 rel;
                         rel.x = o->pos.x - owner->pos.x;
                         rel.y = o->pos.y - owner->pos.y;
@@ -63,6 +56,7 @@ Root::Root(Point3 at, int unused, Creature *owner, float secs, _vagHeader *snd) 
                             bestBehind = d2;
                             idx[1] = i;
                         }
+                    }
                     }
                 }
             }

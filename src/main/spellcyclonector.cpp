@@ -166,12 +166,12 @@ float isin(int a);
 void SpellCyclone::runEffect(Point3 at)
 {
     float t = 0.0f;
-    Point3 m0;
     Point3 m1;
-    Point3 p0;
+    Point3 m0;
     Point3 p1;
-    Point3 cur;
+    Point3 p0;
     Point3 prev;
+    Point3 cur;
     Point3 off;
     Point3 vel;
     m0.z = 1.0f;
@@ -185,19 +185,13 @@ void SpellCyclone::runEffect(Point3 at)
     light.intensity = 1.0f / (light.radius * light.radius);
     light.worldDirZ = light.intensity;
     f64 += 0x6F5;
-    p0.x = icos(f64) * 3.0f + f6C.x;
-    p0.y = isin(f64) * 3.0f + f6C.y;
-    p0.z = 0.0f + f6C.z;
+    p0 = Point3(icos(f64) * 3.0f + f6C.x, isin(f64) * 3.0f + f6C.y, 0.0f + f6C.z);
     f66 += 0x2E7;
     p1.x = icos(f66) * 31.0f + f6C.x;
     p1.y = isin(f66) * 31.0f + f6C.y;
     p1.z = 90.0f + f6C.z;
-    m0.x *= 168.0f;
-    m0.y *= 168.0f;
-    m0.z *= 168.0f;
-    m1.x = icos(f66) * 168.0f;
-    m1.y = isin(f66) * 168.0f;
-    m1.z = 0.0f * 168.0f;
+    m0 = m0 * 168.0f;
+    m1 = Point3(icos(f66) * 168.0f, isin(f66) * 168.0f, 0.0f * 168.0f);
     prev = p0;
     do {
         float r = t * 28.0f + 3.0f;
@@ -205,12 +199,8 @@ void SpellCyclone::runEffect(Point3 at)
         off.y = isin((short)f64 + 0x40400000) * r;
         off.z = 0.0f;
         evalHermite3D(t, &p0, &p1, &m0, &m1, &cur);
-        cur.x += off.x;
-        cur.y += off.y;
-        cur.z += off.z;
-        vel.x = (prev.x - cur.x) * -0.5248779655f;
-        vel.y = (prev.y - cur.y) * -0.5248779655f;
-        vel.z = (prev.z - cur.z) * -0.5248779655f;
+        cur = cur + off;
+        vel = (prev - cur) * -0.5248779655f;
         P_AddParticle(&swirlParticle, &cur, &vel, 0.0f);
         t += 0.0139999995f;
         prev = cur;

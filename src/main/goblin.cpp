@@ -14,6 +14,98 @@ void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *pa
 
 // Goblin::msg_draw is in goblindraw.cpp: here its code changed with new names in creature.h.
 
+extern GameObject::resourceMap goblinResourceMap[];
+extern char D_00471ED0[], D_00471EE0[], D_00471EF0[], D_00471F00[], D_00471F10[], D_00471F20[];
+int strticmp(const char *a, const char *b);
+void objectAddToSlowRunList(GameObject *o);
+void *memset(void *p, int c, unsigned n);
+
+// The kind is picked at random (0 to 4, not 3) and then by name; each kind gets its armour flags (fF4 is chunkSet),
+// its shield (f3E0), and an optional variant in fD0. Then its weapon, its type, its animation and its event flags.
+Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
+    : Creature(at, h, goblinResourceMap, (float)(int)(eRand() % 14 + 4), tags), f3D8(0)
+{
+    if ((int)goblinWeaponResourceMap[0].anim != resourceFrame) {
+        for (int i = 1; goblinWeaponResourceMap[i].id; i++)
+            goblinWeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)goblinWeaponResourceMap[0].id, (char *)goblinWeaponResourceMap[i].id);
+        goblinWeaponResourceMap[0].anim = (AnimData *)resourceFrame;
+    }
+    c28 = 0x28;
+    moveSpeed = 60.0f;
+    turnSpeed = 1.2f;
+    radius = 18.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x40000LL;
+    active = 0;
+    state = 0;
+    *(int *)((char *)this + 0x3D0) = 0;
+    *(int *)((char *)this + 0x470) = 0;
+    *(int *)((char *)this + 0x474) = 0;
+    f3CC = (unsigned short)(eRand() % 5);
+    if (f3CC == 3)
+        f3CC = 0;
+    if (!strticmp(kind, D_00471ED0))
+        f3CC = 0;
+    else if (!strticmp(kind, D_00471EE0))
+        f3CC = 1;
+    else if (!strticmp(kind, D_00471EF0))
+        f3CC = 3;
+    else if (!strticmp(kind, D_00471F00))
+        f3CC = 2;
+    else if (!strticmp(kind, D_00471F10))
+        f3CC = 4;
+    else if (!strticmp(kind, D_00471F20))
+        f3CC = 5;
+    f3E0 = 0;
+    f3DC = 0;
+    *(int *)&fD0 = 0;
+    chunkSet = 0;
+    unsigned r = eRand();
+    int type = f3CC;
+    if (type == 0) {
+        if (r & 1)
+            chunkSet |= 1 << (eRand() % 3 + 5);
+        if (r & 2)
+            chunkSet |= 2;
+    } else if (type == 1) {
+        if (r & 1)
+            f3E0 = 4;
+        chunkSet |= type << (eRand() % 3 + 5);
+        chunkSet |= 2;
+        if (r & 2)
+            chunkSet |= 4;
+        if (r & 4)
+            chunkSet |= 8;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 1) + 1;
+    } else if (type == 3 || (type == 2 && (type = 3))) {
+        f3E0 = 4;
+        chunkSet |= (1 << ((eRand() & 1) + 8)) | 0x1F;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = (eRand() & 3) + 1;
+    } else if (type == 4) {
+        chunkSet |= 0x4000;
+        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
+            *(int *)&fD0 = eRand() % 3 + 1;
+    } else if (type == 5) {
+        chunkSet |= 0x10002;
+    }
+    setWeapons();
+    initType(0);
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
+    objectAddToSlowRunList(this);
+    setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(4, 0.3f, 2, 0.6f, 2, 1.0f, 1, 0.0f, 0);
+    setAnimEventFlags(6, 0.6f, 1, 1.1f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x10, 1.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(8, 1.0f, 1, 1.0f, 2, 0.0f, 0, 0.0f, 0);
+    memset(fxState, 0, 0x40);
+    finishConstruction();
+}
+
 // Picks its weapon (f3DC) from its kind (f3CC): a random one of 5 to 7 for most kinds, 3 for kind 4, 2 for kind 5.
 void Goblin::setWeapons()
 {
@@ -136,6 +228,179 @@ void SnowballSpell::msg_draw()
 void *blockAlloc(int size);
 void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
                                float scale);
+
+#ifdef NONMATCHING
+void animGlobalSync(AnimationState *a);
+void objectAddToRunList(GameObject *o);
+extern char D_004857C8[], D_004857D0[];
+
+// The goblin's states: 0 and 9 idle, 1 wander, 2 and 14 walk, 3 and 4 run, 5 and 13 transitions, 6 attack, 8 hurt,
+// 10 dying (drops its weapons, treasure and perhaps arrows), 15 stunned, 16 spawning.
+// Draft (NONMATCHING): hand written from the jump table; the shared tails and the delay slot loads are not reproduced.
+void Goblin::setState(int newState)
+{
+    int ra;
+    asm volatile("move %0, $31" : "=r"(ra));
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 16:
+        flags &= ~9;
+        setWeapons();
+        initType(0);
+        objectAddToRunList(this);
+        flags64 |= 0x100000000LL;
+        glow.r = newState = 0;
+        glow.a = 0x32;
+        glow.g2 = glow.g = 0x80;
+        glow.b2 = glow.b = 0xFF;
+        glow.pad = 0x96;
+        glow.r2 = 0;
+        // fall through
+    case 0:
+        f100 = stunStart + eRand() % 0x3C + 0x78;
+        if (f3CC == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        break;
+    case 1: {
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        moveSpeed = 60.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    }
+    case 2:
+        resetRouting();
+        moveSpeed = 150.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 14:
+        resetRouting();
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        moveSpeed = 150.0f;
+        f100 = stunStart + 0x3C;
+        animGlobalSync(&animation);
+        break;
+    case 3:
+        resetRouting();
+        moveSpeed = 60.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
+        animGlobalSync(&animation);
+        break;
+    case 4:
+        moveSpeed = 150.0f;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
+        if (state == 3)
+            f100 = stunStart + eRand() % 0x78 + 0x28;
+        animGlobalSync(&animation);
+        break;
+    case 13:
+        if (f3CC == 5)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+        f100 = stunStart + eRand() % 0xF0 + 0xF0;
+        break;
+    case 5:
+        if (f3CC == 5)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+        break;
+    case 15:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+        f100 = stunStart + 0x78;
+        flags64 |= 0x200LL;
+        break;
+    case 6:
+        if (f3CC == 4) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 8);
+        } else if (f3CC == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0.1f, 8);
+        } else {
+            if (f3E0)
+                *((char *)this + 0x3D4) = 1;
+            if ((eRand() & 3) == 0)
+                *((char *)this + 0x3D4) = 0;
+            if (*((char *)this + 0x3D4))
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
+            if (f3CC == 0) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
+            } else if ((unsigned)(f3CC - 1) < 3) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 8);
+            }
+        }
+        if (f3E0)
+            f100 = eRand() % 0x3C + 0x14;
+        else
+            f100 = eRand() % 0x14;
+        break;
+    case 9:
+        if (f3CC == 4)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
+        break;
+    case 8:
+        if (state == 9 || (state == 6 && (*(unsigned short *)((char *)this + 0x126) & 8))) {
+            newState = state;
+        } else if (hurtFlags & 0x3C0000) {
+            short d = hurtDir - heading;
+            if (d < -0x688F || d >= 0x6890) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 0x810);
+            }
+        } else if (flags64 & 0x200) {
+            animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0.1f, 0x10);
+        } else {
+            animAddOneShot(&animation, (AnimationHeader *)resources[9 + eRand() % 3].anim, 0.1f, 0.1f, 0x10);
+        }
+        break;
+    case 10: {
+        if (!findTagInt(D_004857C8, 0)) {
+            GameObject *found[0x80];
+            Point3 p = pos;
+            Point3 lo(p.x - 96.0f, p.y - 96.0f, p.z - 96.0f);
+            Point3 hi(p.x + 96.0f, p.y + 96.0f, p.z + 96.0f);
+            int n = 0;
+            objectFindInBox(lo, hi, found, 0x80);
+            for (int i = 0; found[i]; i++)
+                if ((found[i]->flags & 0x68) == 0x28)
+                    n++;
+            if (n >= 3)
+                *(int *)((char *)this + 0x470) = 1;
+        }
+        if (!(flags & 2)) {
+            flags &= ~1;
+            dropItem(1);
+            dropItem(2);
+        }
+        if (findTagInt(D_004857C8, 0))
+            flags |= 1;
+        if (hurtFlags & 0x3C0000)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
+        if (!(flags64 & 0x100000000LL)) {
+            dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+            if (f3CC == 4 && eRand() < 0x1770)
+                item::dropItem(pos, D_004857D0);
+        }
+        vfnC0();
+        break;
+    }
+    }
+    state = newState;
+}
+#endif
 
 // Item 1 (its weapon) or 2 (its shield) falls off the hand as a physical prop.
 void Goblin::dropItem(int item)
@@ -340,276 +605,4 @@ void SnowballSpell::msg_run()
     }
 }
 
-#ifdef NONMATCHING
-extern GameObject::resourceMap goblinResourceMap[];
-extern char D_00471ED0[], D_00471EE0[], D_00471EF0[], D_00471F00[], D_00471F10[], D_00471F20[];
-int strticmp(const char *a, const char *b);
-void objectAddToSlowRunList(GameObject *o);
-void *memset(void *p, int c, unsigned n);
 
-// Near miss (399/408 identical, same size 0x66c; left: the weapon map loop walks a pointer in retail, the delay slot of the
-// first eRand call and two likely branches; `type = 3` in the kind test makes GCC test 3 then 2 as retail does):
-// the kind is picked at random (0 to 4, not 3) and then by name; each kind gets its armour flags (fF4 is chunkSet),
-// its shield (f3E0), and an optional variant in fD0. Then its weapon, its type, its animation and its event flags.
-Goblin::Goblin(Point3 at, short h, char **tags, char *kind)
-    : Creature(at, h, goblinResourceMap, (float)(int)(eRand() % 14 + 4), tags), f3D8(0)
-{
-    if ((int)goblinWeaponResourceMap[0].anim != resourceFrame) {
-        int i = 1;
-        if (goblinWeaponResourceMap[1].id) {
-            do {
-                goblinWeaponResourceMap[i].anim = (AnimData *)lumpFindResource((char *)goblinWeaponResourceMap[0].id,
-                                                                                (char *)goblinWeaponResourceMap[i].id);
-                i++;
-            } while (goblinWeaponResourceMap[i].id);
-        }
-        goblinWeaponResourceMap[0].anim = (AnimData *)resourceFrame;
-    }
-    c28 = 0x28;
-    moveSpeed = 60.0f;
-    turnSpeed = 1.2f;
-    radius = 18.0f;
-    createdFrame = frameNm;
-    flags64 |= 0x40000LL;
-    active = 0;
-    state = 0;
-    *(int *)((char *)this + 0x3D0) = 0;
-    *(int *)((char *)this + 0x470) = 0;
-    *(int *)((char *)this + 0x474) = 0;
-    f3CC = (unsigned short)(eRand() % 5);
-    if (f3CC == 3)
-        f3CC = 0;
-    if (!strticmp(kind, D_00471ED0))
-        f3CC = 0;
-    else if (!strticmp(kind, D_00471EE0))
-        f3CC = 1;
-    else if (!strticmp(kind, D_00471EF0))
-        f3CC = 3;
-    else if (!strticmp(kind, D_00471F00))
-        f3CC = 2;
-    else if (!strticmp(kind, D_00471F10))
-        f3CC = 4;
-    else if (!strticmp(kind, D_00471F20))
-        f3CC = 5;
-    f3E0 = 0;
-    f3DC = 0;
-    *(int *)&fD0 = 0;
-    chunkSet = 0;
-    unsigned r = eRand();
-    int type = f3CC;
-    if (type == 0) {
-        if (r & 1)
-            chunkSet |= 1 << (eRand() % 3 + 5);
-        if (r & 2)
-            chunkSet |= 2;
-    } else if (type == 1) {
-        if (r & 1)
-            f3E0 = 4;
-        chunkSet |= type << (eRand() % 3 + 5);
-        chunkSet |= 2;
-        if (r & 2)
-            chunkSet |= 4;
-        if (r & 4)
-            chunkSet |= 8;
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = (eRand() & 1) + 1;
-    } else if (type == 3 || (type == 2 && (type = 3))) {
-        f3E0 = 4;
-        chunkSet |= (1 << ((eRand() & 1) + 8)) | 0x1F;
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = (eRand() & 3) + 1;
-    } else if (type == 4) {
-        chunkSet |= 0x4000;
-        if ((float)(int)eRand() * (1.0f / 65536.0f) < 0.1f)
-            *(int *)&fD0 = eRand() % 3 + 1;
-    } else if (type == 5) {
-        chunkSet |= 0x10002;
-    }
-    setWeapons();
-    initType(0);
-    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
-    animInitState(&animation);
-    animAdd(&animation, (AnimationHeader *)resources[13].anim, 1);
-    objectAddToSlowRunList(this);
-    setAnimEventFlags(3, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(4, 0.3f, 2, 0.6f, 2, 1.0f, 1, 0.0f, 0);
-    setAnimEventFlags(6, 0.6f, 1, 1.1f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x10, 1.5f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(8, 1.0f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(8, 1.0f, 1, 1.0f, 2, 0.0f, 0, 0.0f, 0);
-    memset(fxState, 0, 0x40);
-    finishConstruction();
-}
-#endif
-
-#ifdef NONMATCHING
-void objectAddToRunList(GameObject *o);
-extern char D_004857C8[], D_004857D0[];
-
-// The goblin's states: 0 and 9 idle, 1 wander, 2 and 14 walk, 3 and 4 run, 5 and 13 transitions, 6 attack, 8 hurt,
-// 10 dying (drops its weapons, treasure and perhaps arrows), 15 stunned, 16 spawning.
-// Draft (NONMATCHING): hand written from the jump table; the shared tails and the delay slot loads are not reproduced.
-void Goblin::setState(int newState)
-{
-    int ra;
-    asm volatile("move %0, $31" : "=r"(ra));
-    if (setStateProcessing(&newState))
-        return;
-    flags64 &= ~0x200LL;
-    switch (newState) {
-    case 16:
-        flags &= ~9;
-        setWeapons();
-        initType(0);
-        objectAddToRunList(this);
-        flags64 |= 0x100000000LL;
-        glow.r = newState = 0;
-        glow.a = 0x32;
-        glow.g2 = glow.g = 0x80;
-        glow.b2 = glow.b = 0xFF;
-        glow.pad = 0x96;
-        glow.r2 = 0;
-        // fall through
-    case 0:
-        f100 = stunStart + eRand() % 0x3C + 0x78;
-        if (f3CC == 4)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
-        break;
-    case 1: {
-        resetRouting();
-        wanderTarget = getSmartRandomDestination(300);
-        moveSpeed = 60.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
-        animGlobalSync(&animation);
-        break;
-    }
-    case 2:
-        resetRouting();
-        moveSpeed = 150.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
-        animGlobalSync(&animation);
-        break;
-    case 14:
-        resetRouting();
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
-        moveSpeed = 150.0f;
-        f100 = stunStart + 0x3C;
-        animGlobalSync(&animation);
-        break;
-    case 3:
-        resetRouting();
-        moveSpeed = 60.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[17].anim, 0.3f, 3);
-        animGlobalSync(&animation);
-        break;
-    case 4:
-        moveSpeed = 150.0f;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[14].anim, 0.3f, 3);
-        if (state == 3)
-            f100 = stunStart + eRand() % 0x78 + 0x28;
-        animGlobalSync(&animation);
-        break;
-    case 13:
-        if (f3CC == 5)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
-        f100 = stunStart + eRand() % 0xF0 + 0xF0;
-        break;
-    case 5:
-        if (f3CC == 5)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
-        break;
-    case 15:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
-        f100 = stunStart + 0x78;
-        flags64 |= 0x200LL;
-        break;
-    case 6:
-        if (f3CC == 4) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
-            animAddOneShot(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 0.1f, 8);
-        } else if (f3CC == 5) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[15].anim, 0.1f, 3);
-            animAddOneShot(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0.1f, 8);
-        } else {
-            if (f3E0)
-                *((char *)this + 0x3D4) = 1;
-            if ((eRand() & 3) == 0)
-                *((char *)this + 0x3D4) = 0;
-            if (*((char *)this + 0x3D4))
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
-            else
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 3);
-            if (f3CC == 0) {
-                animAddOneShot(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 0.1f, 8);
-            } else if ((unsigned)(f3CC - 1) < 3) {
-                animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 8);
-            }
-        }
-        if (f3E0)
-            f100 = eRand() % 0x3C + 0x14;
-        else
-            f100 = eRand() % 0x14;
-        break;
-    case 9:
-        if (f3CC == 4)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.3f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[13].anim, 0.3f, 3);
-        break;
-    case 8:
-        if (state == 9 || (state == 6 && (*(unsigned short *)((char *)this + 0x126) & 8))) {
-            newState = state;
-        } else if (hurtFlags & 0x3C0000) {
-            short d = hurtDir - heading;
-            if (d < -0x688F || d >= 0x6890) {
-                animAddOneShot(&animation, (AnimationHeader *)resources[20].anim, 0.1f, 0.1f, 0x810);
-            }
-        } else if (flags64 & 0x200) {
-            animAddOneShot(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0.1f, 0x10);
-        } else {
-            animAddOneShot(&animation, (AnimationHeader *)resources[9 + eRand() % 3].anim, 0.1f, 0.1f, 0x10);
-        }
-        break;
-    case 10: {
-        if (!findTagInt(D_004857C8, 0)) {
-            GameObject *found[0x80];
-            Point3 p = pos;
-            Point3 lo(p.x - 96.0f, p.y - 96.0f, p.z - 96.0f);
-            Point3 hi(p.x + 96.0f, p.y + 96.0f, p.z + 96.0f);
-            int n = 0;
-            objectFindInBox(lo, hi, found, 0x80);
-            for (int i = 0; found[i]; i++)
-                if ((found[i]->flags & 0x68) == 0x28)
-                    n++;
-            if (n >= 3)
-                *(int *)((char *)this + 0x470) = 1;
-        }
-        if (!(flags & 2)) {
-            flags &= ~1;
-            dropItem(1);
-            dropItem(2);
-        }
-        if (findTagInt(D_004857C8, 0))
-            flags |= 1;
-        if (hurtFlags & 0x3C0000)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[8].anim, 0.3f, 6);
-        if (!(flags64 & 0x100000000LL)) {
-            dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
-            if (f3CC == 4 && eRand() < 0x1770)
-                item::dropItem(pos, D_004857D0);
-        }
-        vfnC0();
-        break;
-    }
-    }
-    state = newState;
-}
-#endif

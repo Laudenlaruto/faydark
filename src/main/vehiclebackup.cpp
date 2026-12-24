@@ -41,16 +41,15 @@ static inline void sub(Point3 *a, Point3 *b)
 void Vehicle::backupJustForces()
 {
     if (!backedUp) {
-        Point3 f, d;
+        Point3 d, f;
         scale(&f, &forceAcc, step);
         scale(&d, &f, 0.016666666f);
         backedUp = 1;
         sub(&pos, &d);
-        forceAcc.z = 0;
         float tx = torqueAcc.x * inertia.x * 0.016666666f;
         float ty = torqueAcc.y * inertia.y * 0.016666666f;
         float tz = torqueAcc.z * inertia.z * 0.016666666f;
-        torqueAcc.z = 0;
+        forceAcc.z = torqueAcc.z = 0;
         torqueAcc.y = 0;
         torqueAcc.x = 0;
         spin.x -= tx;

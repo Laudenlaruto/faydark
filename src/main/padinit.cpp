@@ -97,32 +97,26 @@ void padClear()
     } while (i < 4);
 }
 
-#ifdef NONMATCHING
-// 38/73 aligned, same size: the loop counters and pointers get other s registers (rasolve: no allocation order alone
-// reproduces retail, best 54/73) and retail's first loop is rotated (`bnez` with the next a2 in the delay slot).
+// Opens both ports and the four multitap slots of each, and clears the four pads' state.
 void padInit()
 {
     scePadInit(0);
     sceMtapInit();
-    unsigned char *buf = pad_dma_buf;
-    for (int port = 0; port < 2; port++) {
-        scePadPortOpen(port, 0, buf);
-        buf += 0x500;
-        sceMtapPortOpen(port);
+    int i;
+    for (i = 0; i < 2; i++) {
+        scePadPortOpen(i, 0, pad_dma_buf + i * 0x500);
+        sceMtapPortOpen(i);
     }
-    for (int port = 0; port < 2; port++) {
+    for (i = 0; i < 2; i++) {
         for (int slot = 1; slot < 5; slot++)
-            scePadPortOpen(port, slot, pad_dma_buf + port * 0x500 + slot * 0x100);
+            scePadPortOpen(i, slot, pad_dma_buf + i * 0x500 + slot * 0x100);
     }
-    struct pad *p = pad;
-    padStateData *s = stateData;
-    for (int i = 3; i >= 0; i--) {
-        memset(p++, 0, sizeof(struct pad));
-        memset(s++, 0, sizeof(padStateData));
+    for (i = 0; i < 4; i++) {
+        memset(&pad[i], 0, sizeof(struct pad));
+        memset(&stateData[i], 0, sizeof(padStateData));
     }
     padInitPadIndexMap();
 }
-#endif
 
 extern "C" int scePadGetSlotMax(int port);
 extern "C" int sprintf(char *buf, const char *fmt, ...);

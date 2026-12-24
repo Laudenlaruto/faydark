@@ -289,9 +289,13 @@ def temps(b):
         if x.startswith("&") and re.fullmatch(r"&[\w.\->\[\] +]+", x): rest = re.sub(rf"(?<![\w.>]){v}->", lambda _: x[1:] + ".", rest)      # d = &w->doors[i]: d->flags
         yield f"{v} in place", b[:m.start()] + re.sub(rf"(?<![\w.>]){v}\b", lambda _: e, rest)
 def arith(b):
-    for m in re.finditer(r"(?m)^( *)([\w.\->\[\]]+) = \2 ([-+*|&]) ([^;\n]+);", b): yield f"{m[2]} {m[3]}=", b[:m.start()] + f"{m[1]}{m[2]} {m[3]}= {m[4]};" + b[m.end():]
+    for m in re.finditer(r"(?m)^( *)([\w.\->\[\]]+) = \2 ([-+*|&]) ([^;\n]+);", b):
+        # `x = x * a + b` is not `x *= a + b`: only a lone operand, or a sum added to x, can move to the right of `op=`
+        if re.search(r" (?:[&|^?<>]|<<|>>|[=!<>]=|&&|\|\|) " if m[3] == "+" else r" [-+*/%&|^?<>=!]", re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", "()", m[4])): continue
+        yield f"{m[2]} {m[3]}=", b[:m.start()] + f"{m[1]}{m[2]} {m[3]}= {m[4]};" + b[m.end():]
     for m in re.finditer(r"(?m)^( *)([\w.\->\[\]]+) ([-+*|&])= ([^;\n]+);", b):
-        yield f"{m[2]} = .. {m[3]}", b[:m.start()] + f"{m[1]}{m[2]} = {m[2]} {m[3]} {m[4]};" + b[m.end():]
+        e = m[4] if re.fullmatch(OP, m[4]) or m[3] == "+" and not re.search(r" (?:[&|^?<>]|<<|>>|[=!<>]=|&&|\|\|) ", m[4]) else f"({m[4]})"
+        yield f"{m[2]} = .. {m[3]}", b[:m.start()] + f"{m[1]}{m[2]} = {m[2]} {m[3]} {e};" + b[m.end():]
         if m[3] in "+*" and re.fullmatch(OP, m[4]): yield f"{m[2]} = y {m[3]} x", b[:m.start()] + f"{m[1]}{m[2]} = {m[4]} {m[3]} {m[2]};" + b[m.end():]
     for m in re.finditer(rf"(?<![\w.>)*/%-] )(?<![\w.>)])({OP}) ([+*]) ({OP})(?![\w(.\[]| [*/%]|->)", b): yield f"{m[3]} {m[2]} {m[1]}"[:50], b[:m.start()] + f"{m[3]} {m[2]} {m[1]}" + b[m.end():]
 def tests(b):

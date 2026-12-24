@@ -1,9 +1,10 @@
 // Unit main/Skeleton.
 #include "monsters.h"
+extern GameObject::resourceMap skeletonResMap[];    // the weapon, shield and helmet models of the skeletons (up here: Skeleton::setState's
+                                                    // code depends on how much text comes before this name)
 #include "fx.h"
 #include "attribute.h"
 
-extern GameObject::resourceMap skeletonResMap[];    // the weapon, shield and helmet models of the skeletons
 
 void modelDrawAttachment(_modelHeader *m, _texture *tex, int a, _modelHeader *parent, _drawRecord *rec, unsigned long hide, int b,
                          int lod);
@@ -497,7 +498,7 @@ void Skelight::setState(int newState)
 void Skeleton::findLeader()
 {
     GameObject *found[32];
-    Point3 lo, hi;
+    Point3 hi, lo;
     Skeleton *leader = 0;
     float best = 120.0f;
     int i = 0;
@@ -509,14 +510,13 @@ void Skeleton::findLeader()
     hi.z = pos.z + 200.0f;
     objectFindInBox(lo, hi, found, 32);
     for (; found[i]; i++) {
-        GameObject *o = found[i];
-        if (!(typeid(*o) == typeid(Skeleton)))
+        if (!(typeid(*found[i]) == typeid(Skeleton)))
             continue;
-        if (o == this)
+        if (found[i] == this)
             continue;
-        if (*(int *)((char *)o + 0x3C4))
+        if (*(int *)((char *)found[i] + 0x3C4))
             continue;
-        if (bIsCircular((Skeleton *)o, this))
+        if (bIsCircular((Skeleton *)found[i], this))
             continue;
         Point3 d;
         d.x = found[i]->pos.x - pos.x;
@@ -531,9 +531,8 @@ void Skeleton::findLeader()
         }
         Point3 *p = &pos;
         Point3 *q = &found[i]->pos;
-        float dy = p->y - q->y;
         float dx = p->x - q->x;
-        float dist = dx * dx + dy * dy;
+        float dist = dx * dx + (p->y - q->y) * (p->y - q->y);
         if (dist < best) {
             leader = (Skeleton *)found[i];
             best = dist;

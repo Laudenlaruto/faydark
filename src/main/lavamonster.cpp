@@ -3,6 +3,8 @@
 #include "lavamonster.h"
 #include "player.h"
 #include "attribute.h"
+#include "vec.h"
+#include "insphere.h"
 
 void modelSetShadowScale(float scale);
 void lightSetColorScale(float r, float g, float b);
@@ -173,21 +175,10 @@ void LavaBomb::msg_run()
     int i;
     for (i = 0; i < 7; i++) {
         Point3 r;
-        do {
-            r.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            r.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            r.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
-        Point3 at;
-        at.x = r.x * radius + pos.x;
-        at.y = r.y * radius + pos.y;
-        at.z = r.z * radius + pos.z;
+        inSphere(this, &r);
+        Point3 at = pos + r * radius;
         Point3 v;
-        do {
-            v.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            v.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            v.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        inSphere(this, &v);
         v.x *= 10.0f;
         v.y *= 10.0f;
         v.z = v.z * 10.0f * 10.0f;
@@ -195,28 +186,20 @@ void LavaBomb::msg_run()
     }
     for (i = 0; i < 1; i++) {
         Point3 r;
-        do {
-            r.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            r.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            r.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
+        inSphere(this, &r);
         Point3 at;
         at.x = r.x * radius + pos.x;
         at.y = r.y * radius + pos.y;
         at.z = r.z * radius + pos.z;
         Point3 v;
-        do {
-            v.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            v.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            v.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
+        inSphere(this, &v);
         v.x *= 10.0f;
         v.y *= 10.0f;
         v.z = v.z * 10.0f * 10.0f;
         P_AddParticle(&lavamonsterParticle2, &at, &v, 0.0f);
     }
     Point3 step = f1AC;
-    int hit = move(step);
+    short hit = move(step);
     if (hit) {
         fEC = 0;
         AnimationHeader *snd = *(AnimationHeader **)((char *)this + 0x1C8);
@@ -224,24 +207,12 @@ void LavaBomb::msg_run()
             soundPlaySequence(snd, this, 1.0f);
         for (i = 0; i < 250; i++) {
             Point3 r;
-            do {
-                r.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                r.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                r.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
+            inSphere(this, &r);
             Point3 at;
-            at.x = r.x * radius + pos.x;
-            at.y = r.y * radius + pos.y;
-            at.z = r.z * radius + pos.z;
+            at = r * radius + pos;
             Point3 v;
-            do {
-                v.x = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.y = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.z = (float)(int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-            v.x *= 30.0f;
-            v.y *= 30.0f;
-            v.z *= 30.0f;
+            inSphere(this, &v);
+            v *= 30.0f;
             P_AddParticle(&lavamonsterParticle1, &at, &v, 0.0f);
         }
         if (hit == 2) {

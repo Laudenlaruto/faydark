@@ -399,18 +399,9 @@ int fxGetWeaponMotion(_modelHeader *weapon, fxWeaponState *state, Point3 at, sho
     modelGetAttachmentMatrix(holder, anim, weapon->weaponAttach + attach, &mat, 1.0f);
     matMakeTransYaw(&turn, at, heading + 0x4000);
     matMul(&mat, &mat, &turn);
-    Point3 now;
-    Point3 before;
-    Point3 d;
-    now.x = mat.m[9];
-    now.y = mat.m[10];
-    now.z = mat.m[11];
-    before.x = state->prevTip.x;
-    before.y = state->prevTip.y;
-    before.z = state->prevTip.z;
-    d.x = now.x - before.x;
-    d.y = now.y - before.y;
-    d.z = now.z - before.z;
+    Point3 now(mat.m[9], mat.m[10], mat.m[11]);
+    Point3 before(state->prevTip.x, state->prevTip.y, state->prevTip.z);
+    Point3 d = now - before;
     int up = (int)d.z;
     if (up < 0)
         up = -up;
@@ -1229,29 +1220,21 @@ void MissileTrap::msg_run()
         if (f4C == 0) {
             float dx = icos(heading) * 240.0f;
             float dy = isin(heading) * 240.0f;
-            Point3 vel;
-            vel.x = dx;
-            vel.y = dy;
-            vel.z = 0;
+            Point3 vel(dx, dy, 0);
             // new (blockAlloc(sizeof(Sparks))) Sparks(pos, vel, 0, 0, 0, 25, 12, 0, 80): declaring the constructor
             // `Sparks(Point3, Point3, Creature *, _vagHeader *, _vagHeader *, int, int, int, int)` in gameobject.h breaks
             // playerPlayRandomIdle (the last function of player.cpp), so it is left out until that one is isolated.
         } else if (f4C == 1) {
-            int ang = heading + eRand() % 1000 - 500;
+            short ang = heading + eRand() % 1000 - 500;
             float dx = icos(ang) * 4.0f;
-            float dy = isin(ang) * 4.0f;
-            int up = eRand() % 60 - 30;
             dx *= 100.0f;
+            float dy = isin(ang) * 4.0f;
             dy *= 100.0f;
-            Point3 vel;
-            vel.x = dx;
-            vel.y = dy;
-            vel.z = (float)up;
             char name[0x50];
             sprintf(name, D_0046CFD0, eRand() % 5 + 1);
             soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, name), this, 1.0f);
             new (blockAlloc(sizeof(MissileWeapon))) MissileWeapon(0, (_modelHeader *)item::globalItem[0].resource0,
-                                                                  (_texture *)item::globalItem[0].resource1, pos, vel,
+                                                                  (_texture *)item::globalItem[0].resource1, pos, Point3(dx, dy, (float)(eRand() % 60 - 30)),
                                                                   ang - 0x4000, 0, 0, 0, 2, 8, 0, 0, 100, 4, 0);
         }
     }
@@ -1272,31 +1255,17 @@ void FireEffect::msg_draw()
     sprintf(name, D_0046D080, f56);
     ResourceMap map((char *)D_00485098, name);
     _texture *tex = (_texture *)map.get();
-    int alpha = 128;
+    short alpha = 128;
     if (f50 != 0 && f50 < 32)
         alpha -= (32 - f50) * 4;
     int halo = 48;
     Point3 *p = &pos;
-    Point3 up;
-    up.x = 0;
-    up.y = 0;
-    up.z = 8.0f;
-    Point3 at;
-    at.x = p->x + up.x;
-    at.y = p->y;
-    at.z = p->z + up.z;
-    P_FaceSprite(at, 5.0f, f54 + isin(frameNm << 10) * 250.0f, 0x8B, 0x64, 0x6A, alpha, tex, 0x2000, 3);
-    Point3 up2;
-    up2.x = 0;
-    up2.y = 0;
-    up2.z = 8.0f;
-    Point3 at2;
-    at2.x = p->x + up2.x;
-    at2.y = p->y;
-    at2.z = p->z + up2.z;
+    Point3 up(0, 0, 8.0f);
+    P_FaceSprite(Point3(p->x + up.x, p->y, p->z + up.z), 5.0f, f54 + isin(frameNm << 10) * 250.0f, 0x8B, 0x64, 0x6A, alpha, tex, 0x2000, 3);
+    Point3 up2(0, 0, 8.0f);
     if (alpha < halo)
         halo = alpha;
-    P_FaceSprite(at2, 10.0f, (f54 + 5000) + isin(frameNm << 10) * 250.0f, 0xFF, 0x96, 0, halo, haloTexture2, 0, 2);
+    P_FaceSprite(Point3(p->x + up2.x, p->y, p->z + up2.z), 10.0f, (f54 + 5000) + isin(frameNm << 10) * 250.0f, 0xFF, 0x96, 0, halo, haloTexture2, 0, 2);
 }
 #endif
 
@@ -1607,30 +1576,20 @@ void BoltGoRound::msg_run()
 {
     if (frameNm >= endFrame) {
         f54 -= 15.0f;
-        if (f54 < 0.0f)
-            f54 = 0.0f;
+        f54 = maxInt(f54, 0.0f);
     } else if (f54 < 500.0f) {
         f54 += 15.0f;
     }
     for (int i = frameNm & 1; i < nmBolts; i += 2) {
         Point3 from = pos;
-        Point3 d;
-        d.x = targets[i].x - from.x;
-        d.y = targets[i].y - from.y;
-        d.z = targets[i].z - from.z;
+        Point3 d = targets[i] - from;
         float dist = d.x * d.x + d.y * d.y + d.z * d.z;
         float inv = 1.0f / __builtin_sqrtf(dist);
         float reach = f54;
         if (dist * inv < reach)
             reach = dist * inv;
-        Point3 step;
-        step.x = d.x * inv * reach;
-        step.y = d.y * inv * reach;
-        step.z = d.z * inv * reach;
-        Point3 end;
-        end.x = from.x + step.x;
-        end.y = from.y + step.y;
-        end.z = from.z + step.z;
+        Point3 step(d.x * inv * reach, d.y * inv * reach, d.z * inv * reach);
+        Point3 end(from.x + step.x, from.y + step.y, from.z + step.z);
         if (frameNm < endFrame) {
             GameObject *hit = 0;
             float t = worldHitscanWithObjects(world, from, step, 1.1f, this, &hit, 3, 1);
@@ -1703,14 +1662,10 @@ void floorAdd(Point3 pos, short heading, float size, int a, int b);
 void GutChunk::msg_run()
 {
     PhProp::msg_run();
-    Point3 here = pos;
     if (body.vel.z > 1.0f) {
         if (eRand() % 3 == 0 && g_BloodLevel) {
-            Point3 at = here;
-            Point3 still;
-            still.x = 0.0f;
-            still.y = 0.0f;
-            still.z = 0.0f;
+            Point3 at = pos;
+            Point3 still(0.0f, 0.0f, 0.0f);
             if (f248 & 4)
                 P_AddParticle(&particleSlimeDrop, &at, &still, 0.0f);
             else if (f248 & 2)
@@ -1719,8 +1674,8 @@ void GutChunk::msg_run()
                 P_AddParticle(&particleBloodDrop, &at, &still, 0.0f);
         }
     }
-    float floorZ = worldFindHeight(world, here, 8.0f);
-    Point3 where = here;
+    float floorZ = worldFindHeight(world, pos, 8.0f);
+    Point3 where = pos;
     where.z = floorZ;
     if ((f248 & 9) == 1 && floorZ < pos.z) {
         if (-10000.0f < floorZ && ((f24C > -1.0f && body.vel.z < -1.0f) || (f24C > -2.0f && body.vel.z < -2.0f))) {
@@ -1733,7 +1688,7 @@ void GutChunk::msg_run()
         if (f24C < -1.0f)
             soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00485098, (char *)D_0046CF38), this, 0.5f);
         if (!(f248 & 1) && f25C != 0) {
-            int n = f25C - 1;
+            short n = f25C - 1;
             if (!(f248 & 8) && floorZ < pos.z && -10000.0f < floorZ) {
                 int kind = (f248 & 4) ? 4 : (f248 & 2) ? 7 : 1;
                 short h = eRand();
@@ -1777,20 +1732,13 @@ static inline unsigned int eRand()
 void coneOfCold(Point3 pos, int angle, Creature *owner)
 {
     Point3 at, vel, spawn, dir;
-    float dx = icos(angle) * 61.32f;
     float dy = isin(angle) * 61.32f;
     for (int i = 0; i < 16; i++) {
         do {
-            at.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+            at = Point3((int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f);
         } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at.x *= 1.12f;
-        at.y *= 1.12f;
-        at.z *= 1.12f;
-        at.x += pos.x;
-        at.y += pos.y;
-        at.z += pos.z;
+        at *= 1.12f;
+        at += pos;
         do {
             vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
@@ -1799,7 +1747,7 @@ void coneOfCold(Point3 pos, int angle, Creature *owner)
         vel.x *= 12.129f;
         vel.z *= 12.129f;
         vel.y = vel.y * 12.129f + dy;
-        vel.x += dx;
+        vel.x += (icos(angle) * 61.32f);
         P_AddParticle(&coneOfColdParticle1, &at, &vel, 0.0f);
     }
     for (int i = 0; i < 32; i++) {
@@ -1808,12 +1756,8 @@ void coneOfCold(Point3 pos, int angle, Creature *owner)
             at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
         } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at.x *= 10.0f;
-        at.y *= 10.0f;
-        at.z *= 10.0f;
-        at.x += pos.x;
-        at.y += pos.y;
-        at.z += pos.z;
+        at *= 10.0f;
+        at += pos;
         do {
             vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
@@ -1821,7 +1765,7 @@ void coneOfCold(Point3 pos, int angle, Creature *owner)
         } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
         vel.x *= 12.129f;
         vel.z *= 12.129f;
-        vel.x += dx * 0.5f;
+        vel.x += (icos(angle) * 61.32f) * 0.5f;
         vel.y = vel.y * 12.129f + dy * 0.5f;
         P_AddParticle(&snowParticle1_007D5F70, &at, &vel, 0.0f);
     }
@@ -1855,16 +1799,10 @@ void burningHands(Point3 pos, int angle, Creature *owner)
                 at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
                 at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            at.x *= 1.12f;
-            at.y *= 1.12f;
-            at.z *= 1.12f;
-            at.x += pos.x;
-            at.y += pos.y;
-            at.z += pos.z;
+            at *= 1.12f;
+            at += pos;
             do {
-                vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-                vel.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
+                vel = Point3((int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f);
             } while (vel.x * vel.x + vel.y * vel.y + vel.z * vel.z > 1.0f);
             vel.x *= 2.655f;
             vel.z *= 2.655f;
@@ -1881,12 +1819,8 @@ void burningHands(Point3 pos, int angle, Creature *owner)
             at.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             at.z = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
         } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at.x *= 1.12f;
-        at.y *= 1.12f;
-        at.z *= 1.12f;
-        at.x += pos.x;
-        at.y += pos.y;
-        at.z += pos.z;
+        at *= 1.12f;
+        at += pos;
         do {
             vel.x = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
             vel.y = (int)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
@@ -2000,71 +1934,54 @@ void fxRunCreatureShock(_modelHeader *model, AnimationState *anim, Point3 at, sh
     if (!count)
         return;
     for (int i = 0; i < 3; i++) {
-        Bolt *b = &bolts[i];
-        Point3 from, to;
+        Point3 to, from;
         float f;
-        if (b->id == 0 || eRandStep() < 20000) {
-            b->id = 0;
-            b->p = (int)eRandStep() % count;
-            b->q = (int)eRandStep() % count;
-            modelGetShadowPos(model, anim, at, heading, b->p, &from, &f, 0, scale);
-            modelGetShadowPos(model, anim, at, heading, b->q, &to, &f, 0, scale);
+        if (bolts[i].id == 0 || eRandStep() < 20000) {
+            bolts[i].id = 0;
+            bolts[i].p = (int)eRandStep() % count;
+            bolts[i].q = (int)eRandStep() % count;
+            modelGetShadowPos(model, anim, at, heading, bolts[i].p, &from, &f, 0, scale);
+            modelGetShadowPos(model, anim, at, heading, bolts[i].q, &to, &f, 0, scale);
             if (drift != 0.0f) {
                 Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-                from.x += push.x;
-                from.y += push.y;
-                from.z += push.z;
-                to.x += push.x;
-                to.y += push.y;
-                to.z += push.z;
+                from += push;
+                to += push;
             }
-            b->id = P_StartLightning(from, to, 0xCF, 4, 7.779999733f, 4.46999979f, color);
+            bolts[i].id = P_StartLightning(from, to, 0xCF, 4, 7.779999733f, 4.46999979f, color);
         } else {
-            if (b->p > count)
-                b->p = 0;
-            if (b->q > count)
-                b->q = 0;
-            modelGetShadowPos(model, anim, at, heading, b->p, &from, &f, 0, scale);
-            modelGetShadowPos(model, anim, at, heading, b->q, &to, &f, 0, scale);
+            if (bolts[i].p > count)
+                bolts[i].p = 0;
+            if (bolts[i].q > count)
+                bolts[i].q = 0;
+            modelGetShadowPos(model, anim, at, heading, bolts[i].p, &from, &f, 0, scale);
+            modelGetShadowPos(model, anim, at, heading, bolts[i].q, &to, &f, 0, scale);
             if (drift != 0.0f) {
                 Point3 push(icos(heading) * drift, isin(heading) * drift, 0.0f);
-                from.x += push.x;
-                from.y += push.y;
-                from.z += push.z;
-                to.x += push.x;
-                to.y += push.y;
-                to.z += push.z;
+                from += push;
+                to += push;
             }
-            P_MoveLightning(b->id, from, to, 0xCF, 4);
+            P_MoveLightning(bolts[i].id, from, to, 0xCF, 4);
             Point3 v;
             do {
-                v.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                v = Point3((int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f);
             } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
             v.x *= 21.59999847f;
             v.y *= 21.59999847f;
             v.z = v.z * 21.59999847f + 1.632999897f;
             P_AddParticle(&ballSparkParticle_007D6330, &from, &v, 0.0f);
             if (eRandStep() % 10 == 0) {
-                v.x *= 0.25f;
-                v.y *= 0.25f;
-                v.z *= 0.25f;
+                v *= 0.25f;
                 P_AddParticle(&ballSmokeParticle_007D6380, &from, &v, 0.0f);
             }
             do {
-                v.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                v.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                v = Point3((int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f);
             } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
             v.x *= 21.59999847f;
             v.y *= 21.59999847f;
             v.z = v.z * 21.59999847f + 1.632999897f;
             P_AddParticle(&ballSparkParticle_007D6330, &to, &v, 0.0f);
             if (eRandStep() % 10 == 0) {
-                v.x *= 0.25f;
-                v.y *= 0.25f;
-                v.z *= 0.25f;
+                v *= 0.25f;
                 P_AddParticle(&ballSmokeParticle_007D6380, &to, &v, 0.0f);
             }
         }
@@ -2094,18 +2011,14 @@ void makeExplosion(Point3 pos, float scale)
             at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
             at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
             at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-        } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-        at.x *= scale * 9.799999237f;
-        at.y *= scale * 9.799999237f;
-        at.z *= scale * 9.799999237f;
+        } while (dot(at, at) > 1.0f);
+        at *= scale * 9.799999237f;
         dir = at;
         float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
         vel.x = dir.x * inv * (scale * 2.059999943f);
         vel.y = dir.y * inv * (scale * 2.059999943f);
         vel.z = dir.z * inv * (scale * 2.059999943f);
-        at.x += pos.x;
-        at.y += pos.y;
-        at.z += pos.z;
+        at += pos;
         P_AddParticle(&ballParticle_007D6010, &at, &vel, (int)eRandStep() * 0.0000152587890625f * 0.1899999976f);
     }
     for (int i = 0; i < n; i++) {
@@ -2121,18 +2034,12 @@ void makeExplosion(Point3 pos, float scale)
     }
     for (int frame = 0; frame < 40; frame++) {
         for (int i = 0; i < n; i++) {
-            sparks[i].pos.x += sparks[i].vel.x;
-            sparks[i].pos.y += sparks[i].vel.y;
-            sparks[i].pos.z += sparks[i].vel.z;
+            sparks[i].pos += sparks[i].vel;
             sparks[i].vel.z = (float)((double)sparks[i].vel.z - 0.02);
             do {
-                at.x = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.y = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
-                at.z = (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f;
+                at = Point3((int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f, (int)eRandStep() * 0.0000152587890625f * 2.0f - 1.0f);
             } while (at.x * at.x + at.y * at.y + at.z * at.z > 1.0f);
-            at.x *= scale * 1.539999962f;
-            at.y *= scale * 1.539999962f;
-            at.z *= scale * 1.539999962f;
+            at *= scale * 1.539999962f;
             P_AddParticle(&trailParticle_007D6060, &sparks[i].pos, &at, (float)frame * 0.02499999851f);
         }
     }

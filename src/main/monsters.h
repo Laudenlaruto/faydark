@@ -361,9 +361,7 @@ public:
     ListHead f3C0;              // 0x3C0
     int variant;                // 0x3C4: 0 and 1 (a commander) get their own chunk set, 3 the last one
     int f3C8;                   // 0x3C8
-#ifdef NONMATCHING
     WoodElfSoldier(Point3 pos, short h, char **tags, char *name);
-#endif
     Point3 arrowPos;            // 0x3CC
     short arrowYaw;             // 0x3D8
     int arrowActive;            // 0x3DC
@@ -375,7 +373,6 @@ public:
 #ifdef NONMATCHING
     int bNextToEdge();
     void TurnToFaceEdge();
-    void setState(int newState);
 #endif
     void dropItem(int which);
     void msg_trigger(int id);
@@ -384,6 +381,7 @@ public:
     void leaveCommander();
     void msg_draw();
     void drawArrow();
+    void setState(int newState);
     GameObject *clone();
 };
 
@@ -481,8 +479,8 @@ public:
     void leaveCommander();
     static ListHead m_commanderList[20];
     void addCommander();
-#ifdef NONMATCHING
     void setState(int newState);
+#ifdef NONMATCHING
     int commanderValid();
     void msg_run();
     Orc(Point3 at, short h, char **tags, char *kind, char variant);
@@ -504,8 +502,8 @@ public:
     char fxState[0x428 - 0x3E8];    // 0x3E8: fxWeaponState of the weapon effect
     item::description attack;   // 0x428: the effects of its attacks
     char pad470[0x478 - 0x470];
-#ifdef NONMATCHING
     Goblin(Point3 at, short h, char **tags, char *kind);
+#ifdef NONMATCHING
     void setState(int newState);
 #endif
     int msg_save(char *buf);    // first: the key function (goblin.cpp emits the vtable and __tf)

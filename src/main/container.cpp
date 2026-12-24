@@ -9,6 +9,8 @@
 #include "map.h"
 #include "attribute.h"
 #include "insphere.h"
+inline float lengthSq(const Point3 &a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
+inline Point3 operator*(float s, const Point3 &a) { return Point3(s * a.x, s * a.y, s * a.z); }
 
 void objectAddToRunList(GameObject *obj);
 extern GameObject::resourceMap *chestResourceList[];
@@ -609,18 +611,14 @@ void FloorSwitch::msg_run()
     switch ((signed char)f50) {
     case 0:
         if (pressed) {
-            changed = 1;
             objectAddToRunList(this);
             char name[0x40];
             sprintf(name, D_00470650, (eRand() & 1) + 1);
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, name), this, 1.0f);
-            f50 = 1;
+            changed = f50 = 1;
         } else if (f54 > 0.0f) {
             f54 -= 0.25f;
-            Point3 p;
-            p.x = 0.0f;
-            p.y = 0.0f;
-            p.z = -f54;
+            Point3 p(0.0f, 0.0f, -f54);
             worldMoveDoor(world, f4C, p, 0);
             worldSetDoorHeight(world, f4C, (float)f4E - f54);
             if (f54 <= 0.0f)
@@ -633,10 +631,7 @@ void FloorSwitch::msg_run()
             changed = 1;
         } else if (f54 < 1.0f) {
             f54 += 0.25f;
-            Point3 p;
-            p.x = 0.0f;
-            p.y = 0.0f;
-            p.z = -f54;
+            Point3 p(0.0f, 0.0f, -f54);
             worldMoveDoor(world, f4C, p, 0);
             worldSetDoorHeight(world, f4C, (float)f4E - f54);
             if (f54 >= 1.0f)
@@ -1135,7 +1130,6 @@ inline void sparkSample(GameObject *o, Point3 *v)
 #ifdef NONMATCHING
 void Sparks::msg_run()
 {
-    float s = 9.6f;
     if (frameNm < f54) {
         if (move(f58) == 1)
             f54 = 0;
@@ -1143,26 +1137,22 @@ void Sparks::msg_run()
         Point3 v;
         for (int i = 0; i < 3; i++) {
             sparkSample(this, &v);
-            v.x *= s;
-            v.y *= s;
-            v.z *= s;
+            v *= 9.6f;
             P_AddParticle(&trailParticle, &pos, &v, 0.0f);
         }
         for (int i = 0; i < 5; i++) {
             sparkSample(this, &v);
-            v.x *= s;
-            v.y *= s;
-            v.z *= s;
+            v = v * 9.6f;
             P_AddParticle(&fireSmokeParticle, &pos, &v, 0.0f);
         }
         if (eRand() & 1) {
-            Point3 vel(f58.x * 0.016666666f, f58.y * 0.016666666f, f58.z * 0.016666666f);
-            Point3 back(vel.x * 5.0f, vel.y * 5.0f, vel.z * 5.0f);
+            Point3 back;
+            back.x = (f58 * 0.016666666f).x * 5.0f;
+            back.y = (f58 * 0.016666666f).y * 5.0f;
+            back.z = (f58 * 0.016666666f).z * 5.0f;
             Point3 at(pos.x - back.x, pos.y - back.y, pos.z - back.z);
             sparkSample(this, &v);
-            v.x *= 10.0f;
-            v.y *= 10.0f;
-            v.z *= 10.0f;
+            v *= 10.0f;
             P_AddParticle(&fireSmoke, &at, &v, 0.0f);
         }
         light.x = pos.x;
@@ -1175,9 +1165,7 @@ void Sparks::msg_run()
     Point3 v;
     for (int i = 0; i < 50; i++) {
         sparkSample(this, &v);
-        v.x *= h;
-        v.y *= h;
-        v.z *= h;
+        v *= h;
         P_AddParticle(&fireHitParticle, &pos, &v, 0.0f);
     }
     if (fB0 > 0) {
@@ -1217,34 +1205,33 @@ void UnholyAura::msg_run()
             float r = (float)(f4C - frameNm) * 1.225f;
             Point3 zero(0.0f, 0.0f, 0.0f);
             Point3 d(r * icos(a), r * isin(a), 0.0f);
-            Point3 v(pos.x + d.x, pos.y + d.y, pos.z);
+            Point3 v;
+            v.x = pos.x + d.x;
+            v.y = pos.y + d.y;
+            v.z = pos.z;
             P_AddParticle(&unholyAuraParticle, &v, &zero, 0.0f);
             int i = 2;
             do {
                 i--;
                 Point3 j((float)eRand() * 0.000015258789f, (float)eRand() * 0.000015258789f, 0.0f);
-                v.x += j.x;
-                v.y += j.y;
-                v.z += j.z;
+                v = j + v;
                 P_AddParticle(&unholyAuraParticle, &v, &zero, 0.0f);
             } while (i >= 0);
         }
     }
     if ((float)(frameNm - f4C) < 60.0f)
         f58 = f58 + 2.1333333f;
-    Point3 *at = &owner->pos;
     for (int fp = 0; fp >= -0x1D; fp--) {
-        float fl = (float)fp;
         int n = frameNm - f4C;
         if (n >= 0x41)
             n = 0x40;
-        int base = (int)(fl * k);
-        int alpha = (int)(f58 - 64.0f + (float)n - (float)(fp * 4) + -128.0f - fl * isin(frameNm << 9));
+        int base = (int)((float)fp * k);
+        unsigned int alpha = (int)(f58 - 64.0f + (float)n - (float)(fp * 4) + -128.0f - (float)fp * isin(frameNm << 9));
         if (alpha < 0)
             alpha = 0;
         for (int a = base - 0x4000; a < base + 0xC000; a += 0x2000) {
-            Point3 d(fl * icos(a), fl * isin(a), 0.0f);
-            P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, 3322.0f, -(fp * 2), 0x19, -(fp * 2), alpha,
+            Point3 d((float)fp * icos(a), (float)fp * isin(a), 0.0f);
+            P_FaceSprite(Point3(owner->pos.x + d.x, owner->pos.y + d.y, owner->pos.z), 6.0f, 3322.0f, -(fp * 2), 0x19, -(fp * 2), alpha,
                          haloTexture6, 0, 2);
         }
     }
@@ -1258,7 +1245,7 @@ void UnholyAura::msg_run()
             alpha = 0;
         Point3 d(icos(a) * -30.0f, isin(a) * -30.0f, 0.0f);
         a += 0x1D1;
-        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
+        P_FaceSprite(Point3(owner->pos.x + d.x, owner->pos.y + d.y, owner->pos.z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
     } while (a < 0xC000);
     a = -0x4000;
     do {
@@ -1267,7 +1254,7 @@ void UnholyAura::msg_run()
             alpha = 0;
         Point3 d(icos(a) * -15.0f, isin(a) * -15.0f, 0.0f);
         a += 0x438;
-        P_FaceSprite(Point3(at->x + d.x, at->y + d.y, at->z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
+        P_FaceSprite(Point3(owner->pos.x + d.x, owner->pos.y + d.y, owner->pos.z), 6.0f, 3322.0f, 0x40, 0x19, 0x40, alpha, haloTexture6, 0, 2);
     } while (a < 0xC000);
     if (f58 <= 0.0f && f54 == 1 && this)
         delete this;
@@ -1475,7 +1462,6 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
 // a light, the hit sound, and radial damage around it (credited to its owner); it deletes itself at f54.
 void IceBall::msg_run()
 {
-    float speed = 9.6f;
     int r = move(f58);
     if (r) {
         addEffect(10, pos);
@@ -1495,17 +1481,13 @@ void IceBall::msg_run()
             objectRadialDamage(this, pos, fA8, 40.0f, 80.0f, 0x40500, 0x40, 0);
     }
     soundPan2D(fA4, &pos, 1.0f);
-    int i = 0;
+    short i = 0;
     Point3 v;
     do {
         do {
-            v.x = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.y = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-            v.z = 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f;
-        } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-        v.x *= speed;
-        v.y *= speed;
-        v.z *= speed;
+            v = Point3(2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f, 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f, 2.0f * ((float)(int)eRand() * (1.0f / 65536.0f)) - 1.0f);
+        } while (lengthSq(v) > 1.0f);
+        v = 9.6f * v;
         P_AddParticle(&iceBallParticle1, &pos, &v, 0.0f);
     } while (++i < 3);
     *(Point3 *)&light.x = pos;
@@ -1642,16 +1624,16 @@ int FallPlatform::findPath(int depth)
         return 1;
     }
     GameObject *list[16];
-    Point3 lo, hi;
+    Point3 hi, lo;
+    hi.y = pos.y + 156.0f;
     lo.x = pos.x - 156.0f;
     lo.y = pos.y - 156.0f;
     lo.z = pos.z - 60.0f;
     hi.x = pos.x + 156.0f;
-    hi.y = pos.y + 156.0f;
     hi.z = pos.z + 60.0f;
     objectFindInBox(lo, hi, list, 16);
     for (;;) {
-        int n = 0;
+        short n = 0;
         if (list[0]) {
             GameObject **p = list;
             GameObject **q = list;
@@ -1718,7 +1700,7 @@ void FallPlatform::msg_run()
             b.y = pos.y + 156.0f;
             b.z = pos.z + 60.0f;
             objectFindInBox(a, b, list, 0x20);
-            int best = 0;
+            short best = 0;
             for (GameObject **p = list; *p; p++) {
                 if (*p != this && typeid(**p) == typeid(FallPlatform) && ((FallPlatform *)*p)->f64 == frameNm &&
                     best < ((FallPlatform *)*p)->f6A)
@@ -1753,10 +1735,7 @@ void FallPlatform::msg_run()
     case 2: {
         f58 += 8.9999991f;
         f5C += f58 * 0.016666666f;
-        Point3 p;
-        p.x = 0.0f;
-        p.y = 0.0f;
-        p.z = -f5C;
+        Point3 p(0.0f, 0.0f, -f5C);
         worldMoveDoor(world, f4C, p, 0);
         worldSetDoorHeight(world, f4C, (float)(int)((float)f4E - f5C));
         if (f5C > 720.0f) {
@@ -1786,11 +1765,7 @@ void FallPlatform::msg_run()
                 f5C = t;
                 f50 = 0;
             }
-            float h = evalHermite(t, 0.0f, 1.0f, 0.0f, 2.0f);
-            Point3 p;
-            p.x = 0.0f;
-            p.y = 0.0f;
-            p.z = h * -360.0f;
+            Point3 p(0.0f, 0.0f, evalHermite(t, 0.0f, 1.0f, 0.0f, 2.0f) * -360.0f);
             worldMoveDoor(world, f4C, p, (short)(int)(p.z * 153.0f));
         }
         break;
@@ -2001,10 +1976,8 @@ void Root::msg_run()
     f5C.z = (float)fBC * 0.937f;
     side.y = -f5C.x;
     side.z = zero;
-    float inv = 1.0f / sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
-    side.x *= inv;
-    side.y *= inv;
-    side.z *= inv;
+    float inv = 1.0f / sqrtf(lengthSq(side));
+    side *= inv;
     pos.x = t->pos.x + icos(frameNm << 11) * twenty;
     pos.y = t->pos.y + isin(frameNm << 11) * twenty;
     pos.z = pos.z + f5C.z;
@@ -2021,28 +1994,16 @@ void Root::msg_run()
             float spin;
             modelGetShadowPos(model, (AnimationState *)((char *)t + 0x120), p, t->heading, i, &sp, &spin, 0, 1.0f);
             if ((int)eRand() % 0x10000 < 0x17A && sp.z < (float)(frameNm - f54) * 1.5f) {
-                Point3 off;
-                off.x = 0.0f;
-                off.y = 0.0f;
-                off.z = 36.0f;
-                Point3 at;
-                at.x = t->pos.x + off.x;
-                at.y = t->pos.y;
-                at.z = t->pos.z + off.z;
+                Point3 off(0.0f, 0.0f, 36.0f);
+                Point3 at(t->pos.x + off.x, t->pos.y, t->pos.z + off.z);
                 sp.x += (sp.x - at.x) * 0.239f;
                 sp.y += (sp.y - at.y) * 0.239f;
                 sp.z += (sp.z - at.z) * 0.239f;
-                Point3 r;
-                r.x = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f;
-                r.y = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f;
-                r.z = ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f;
+                Point3 r(((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f, ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f, ((float)(int)eRand() * 0.0000152587890625f - 0.5f) * 8.166f);
                 sp.x += r.x;
                 sp.y += r.y;
                 sp.z = sp.z + r.z + 11.269f;
-                Point3 zv;
-                zv.x = 0.0f;
-                zv.y = 0.0f;
-                zv.z = 0.0f;
+                Point3 zv(0.0f, 0.0f, 0.0f);
                 P_AddParticle(&rootParticle, &sp, &zv, 0.0f);
             }
         }

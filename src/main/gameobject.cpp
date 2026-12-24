@@ -7,6 +7,7 @@
 #include "monsters.h"
 #include "web.h"
 #include "timer.h"
+#include "vec.h"
 
 extern const char D_004608A0[];     // "Out of sync (seed=%08x:%d)\n"
 extern const char D_00461E40[];     // "runObjects"
@@ -994,7 +995,7 @@ Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found)
     Point3 spot = near;
     Point3 off, v, dir, test, at, moved;
     GameObject *objs[128];
-    Point3 lo, hi;
+    Point3 hi, lo;
     int tries = 0;
     float fradius = (float)radius;
     float fstep = (float)step;
@@ -1021,9 +1022,7 @@ Point3 objectFindEmptySpot(Point3 near, int radius, int step, char *found)
             at.z = off.z + near.z;
             float h = worldFindHeight(world, at, fstep);
             if (h - near.z < 6.0f) {
-                moved.x = near.x + off.x;
-                moved.y = near.y + off.y;
-                moved.z = near.z + off.z;
+                moved = near + Point3(off.x, off.y, off.z);
                 spot = moved;
                 spot.z = h;
                 lo.x = spot.x - fstep;
@@ -1325,9 +1324,7 @@ void GameObject::genericMove(Point3 delta, GameObject *other)
 {
     int result = 0;
     float floor = -100000.0f;
-    delta.x *= 0.016666666f;
-    delta.y *= 0.016666666f;
-    delta.z *= 0.016666666f;
+    delta *= 0.016666666f;
     if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z > 0.001f) {
         int mode = 1;
         if (flags & 0x20)
@@ -1362,17 +1359,13 @@ void GameObject::genericMove(Point3 delta, GameObject *other)
                     if (oTop < pos.z)
                         continue;
                     if (oTop - pos.z < 5.0f && !(o->flags & 0x200) && !(flags & 0x400)) {
-                        if (floor < oTop)
-                            floor = oTop;
+                        floor = maxInt(oTop, floor);
                         continue;
                     }
                 }
                 if (!(o->flags & 0x200) && !(flags & 0x400) && fabsf(dist) > 0.001f) {
                     float k = (radius + o->radius - dist) / dist;
-                    Point3 push;
-                    push.x = diff.x * k;
-                    push.y = diff.y * k;
-                    push.z = 0;
+                    Point3 push(diff.x * k, diff.y * k, 0);
                     objectMoveWithWorldCollision(&pos, push, radius, 1, 0);
                     relinkInGrid(this);
                     result |= 2;

@@ -2,6 +2,7 @@
 #include "gameobject.h"
 #include "texture.h"
 #include "net.h"
+#include "vec.h"
 
 extern char D_00485368[];     // "key"
 extern char D_00485370[];     // the door's kind tag
@@ -49,34 +50,23 @@ void DoorSwing::msg_poke(int who)
             soundPlaySequence((AnimationHeader *)lumpFindResource(D_00485380, D_004705F8), this, 1.0f);
         }
         worldSetDoorCollision(world, f4C, 0);
-        WorldDoor *d = &world->doors[f4C];
-        Point3 dp;
-        dp.x = (float)d->x * 0.25f;
-        dp.y = (float)d->y * 0.25f;
-        dp.z = (float)d->z * 0.25f;
-        float dx = dp.x;
+        Point3 dp((float)world->doors[f4C].x * 0.25f, (float)world->doors[f4C].y * 0.25f, (float)world->doors[f4C].z * 0.25f);
         float dy = dp.y;
-        float cs = (float)d->cosine * 0.00003051851f;
-        float sn = (float)d->sine * 0.00003051851f;
+        float cs = (float)world->doors[f4C].cosine * 0.00003051851f;
+        float sn = (float)world->doors[f4C].sine * 0.00003051851f;
         float px, py;
-        if (world->entries[d->first].flags & 0x40) {
-            py = dx * sn - dy * cs;
-            px = dx * cs + dy * sn;
+        if (!(world->entries[world->doors[f4C].first].flags & 0x40)) {
+            py = dp.x * sn + dy * cs;
+            px = dp.x * cs - dy * sn;
         } else {
-            py = dx * sn + dy * cs;
-            px = dx * cs - dy * sn;
+            px = dp.x * cs + dy * sn;
+            py = dp.x * sn - dy * cs;
         }
-        Point3 hinge;
-        hinge.x = px;
-        hinge.y = py;
-        hinge.z = 0.0f;
+        Point3 hinge(px, py, 0.0f);
         if (who == -10)
             who = 0;
         Point3 *at = &player[who].creature->pos;
-        Point3 rel;
-        rel.x = at->x - hinge.x;
-        rel.y = at->y - hinge.y;
-        rel.z = at->z;
+        Point3 rel(at->x - hinge.x, at->y - hinge.y, at->z);
         if (rel.x * cs + rel.y * sn < hinge.z)
             f58 = 1;
         else

@@ -1,6 +1,7 @@
 // Unit main/ParticleDef: particle systems, particles, trails and lightning.
 #include "world.h"
 #include "particle.h"
+#include "vec.h"
 #include "body.h"           // Quat, makeQuaternion
 
 // The task that draws all particles from the camera's point of view.
@@ -222,33 +223,30 @@ void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned
     }
 }
 
-#ifdef NONMATCHING
 // Takes a free trail slot and starts a trail in it: returns its handle (the sequence number above the slot number), or 0
 // when all 64 are in use.
 short P_StartTrail(int f406, int width, float seconds, int flags, int r, int g, int b, int a)
 {
-    int i = 0;
-    while (i < 64 && trails[i].id)
-        i++;
+    int i;
+    for (i = 0; i < 64; i++)
+        if (!trails[i].id)
+            break;
     if (i == 64)
         return 0;
-    Trail *t = &trails[i];
-    t->r = r;
-    t->g = g;
-    t->b = b;
-    t->a = a;
-    t->lifetime = (int)(seconds * 60.0f);
-    t->id = (trailSequenceNm << 8) | i;
-    t->width = width >> 2;
-    t->f406 = f406;
-    t->flags = flags;
-    t->head = 0;
-    t->tail = 0;
-    t->age = 0;
-    trailSequenceNm++;
-    return t->id;
+    trails[i].r = r;
+    trails[i].g = g;
+    trails[i].b = b;
+    trails[i].a = a;
+    trails[i].lifetime = (int)(seconds * 60.0f);
+    trails[i].id = (trailSequenceNm++ << 8) | i;
+    trails[i].width = width >> 2;
+    trails[i].f406 = f406;
+    trails[i].flags = flags;
+    trails[i].head = 0;
+    trails[i].tail = 0;
+    trails[i].age = 0;
+    return trails[i].id;
 }
-#endif
 
 #ifdef NONMATCHING
 // 20/97 aligned, ours 0x13c vs retail's 0x184 (the age/time/lifetime difference is a plain int compare of the shorts, as
@@ -522,7 +520,6 @@ int P_StartLightning(Point3 from, Point3 to, int width, int depth, float amp, fl
 // frame) and the two halves are drawn the same way `depth` levels down.
 void drawFractalLine(Bolt *b, Point3 from, Point3 to, float amp, int depth)
 {
-    Point3 mid;
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float rx = (int)(eRandState >> 16) * (1.0f / 65536.0f);
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -530,9 +527,7 @@ void drawFractalLine(Bolt *b, Point3 from, Point3 to, float amp, int depth)
     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
     float rz = (int)(eRandState >> 16) * (1.0f / 65536.0f);
     BoltSegment *s = &b->seg[linePos++];
-    mid.x = (from.x + to.x) * 0.5f + s->pos.x + (rx + rx - 1.0f) * amp * b->jitter;
-    mid.y = (from.y + to.y) * 0.5f + s->pos.y + (ry + ry - 1.0f) * amp * b->jitter;
-    mid.z = (from.z + to.z) * 0.5f + s->pos.z + (rz + rz - 1.0f) * amp * b->jitter;
+    Point3 mid((from.x + to.x) * 0.5f + s->pos.x + (rx + rx - 1.0f) * amp * b->jitter, (from.y + to.y) * 0.5f + s->pos.y + (ry + ry - 1.0f) * amp * b->jitter, (from.z + to.z) * 0.5f + s->pos.z + (rz + rz - 1.0f) * amp * b->jitter);
     if (depth)
         drawFractalLine(b, from, mid, amp * 0.5f, depth - 1);
     Trail *t = (drawFrameNm & 1) ? b->trailA : b->trailB;
@@ -726,40 +721,66 @@ void P_RevolveTrail(int id, Point3 center, Point3 axis, Point3 a, Point3 b, int 
 
 #endif
 
-#ifdef NONMATCHING
+static inline int minInt(int a, int b) { return a < b ? a : b; }
+
+// The squared distance between a and b.
+static inline float distanceSq(const Point3 &a, const Point3 &b)
+{
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+    float dz = a.z - b.z;
+    return dx * dx + dy * dy + dz * dz;
+}
+
 // 84/268 aligned, 0x440 vs retail's 0x418. Retail builds each cross product in a temporary Point3 (sp+0x60, sp+0x80) and copies
 // it by value into the basis vector, normalises it in place through a pointer (x) and the frame (y, z), and passes the unit
 // vector to the second cross product as a by-value copy; ours folds the temporaries. Fills a trail with a circle of `radius` around `center`, in the plane
 // perpendicular to `axis`, in `steps` steps (at most 120): the two in-plane directions come from crossing the axis with the
 // x axis (the z axis when the axis is the x axis), the point of each step is center + u cos + v sin.
+// The cross product of a and b.
+static inline void cross(Point3 *out, const Point3 &a, const Point3 &b)
+{
+    Point3 r;
+    r.x = a.y * b.z - a.z * b.y;
+    r.y = a.z * b.x - a.x * b.z;
+    r.z = a.x * b.y - a.y * b.x;
+    *out = r;
+}
+
+// Scales a to length 1.
+static inline Point3 normalize(Point3 &a)
+{
+    a *= 1.0f / __builtin_sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
+    return a;
+}
+
+
+// Fills a trail with a circle of `radius` around `center`, perpendicular to `axis`, in `steps` steps (at most 120).
 void P_CircleTrail(int id, Point3 center, Point3 axis, float radius, int steps)
 {
     if (id) {
         unsigned char slot = id;
-        Trail *t = &trails[slot];
-        if (t->id == id) {
+        Trail *t;
+        if (trails[slot].id == id) {
+            t = &trails[slot];
+            Point3 u, v;
             t->head = 0;
             Point3 ref(1.0f, 0.0f, 0.0f);
-            if (steps > 120)
-                steps = 120;
+            steps = minInt(steps, 120);
             t->tail = 0;
             t->age = 0;
-            float dx = axis.x - ref.x;
-            if (dx * dx + axis.y * axis.y + axis.z * axis.z < 0.001f)
+            if (distanceSq(axis, ref) < 0.001f)
                 ref = Point3(0.0f, 0.0f, 1.0f);
-            int step = 0xFFFF / steps;
-            Point3 u(axis.y * ref.z - axis.z * ref.y, axis.z * ref.x - axis.x * ref.z, axis.x * ref.y - axis.y * ref.x);
-            float inv = 1.0f / __builtin_sqrtf(u.x * u.x + u.y * u.y + u.z * u.z);
-            u = u * inv;
-            Point3 v(u.y * axis.z - u.z * axis.y, u.z * axis.x - u.x * axis.z, u.x * axis.y - u.y * axis.x);
-            inv = 1.0f / __builtin_sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-            v = v * inv;
-            u = u * radius;
-            v = v * radius;
             short angle = 0;
+            int step = 0xFFFF / steps;
+            cross(&u, axis, ref);
+            normalize(u);
+            cross(&v, u, axis);
+            normalize(v);
+            u *= radius;
+            v *= radius;
             for (int n = 0; n < steps; n++) {
-                Point3 a = center + u * icos(angle);
-                Point3 p = a + v * isin(angle);
+                Point3 p = center + u * icos(angle) + v * isin(angle);
                 P_ExtendTrail(t->id, p);
                 angle += step;
                 t->age++;
@@ -767,7 +788,6 @@ void P_CircleTrail(int id, Point3 center, Point3 axis, float radius, int steps)
         }
     }
 }
-#endif
 
 // Frees a trail.
 void P_DeleteTrail(int id)
@@ -1199,23 +1219,18 @@ void drawPS(Packet &pk, ParticleSystem *ps)
 // The spline drafts sit at the end of the file: text added before the other drafts changes how they compile (the symbol
 // hashing note in docs/decompiling.md), and setParticleDef/P_Clear/updatePS are close to matching.
 
-#ifdef NONMATCHING
 // A point times a factor; takes the point by value, as the spline code of retail does (it copies each operand).
 static inline Point3 scaled(Point3 v, float s) { return Point3(v.x * s, v.y * s, v.z * s); }
 
-// Draft. Fills a trail with a Catmull-Rom spline through `n` points, `total` steps in all (stepsPer per segment); the
+// Fills a trail with a Catmull-Rom spline through `n` points, `total` steps in all (stepsPer per segment); the
 // first segment starts at `startFrac` of its length and the last stops at `endFrac`. The tangent at an end point is zero.
-// 327/363 aligned, 8 bytes short of retail's 0x5b4, same frame (720). The by-value `scaled` helper gives retail's operand
-// copies (the by-reference operator* of vec.h gave a 0x60 smaller frame), and the tangents written as one expression of
-// unnamed temporaries give retail's stack slots (the end tangent adds p[i+2]-p[i+1] first). Left: retail has
-// startFrac/endFrac in f23/f24 where we swap them, and `segs` in t3 / `stepsPer` in t2 with &m1 in t1 (ours: t2, t1, t3).
-// Declaring m0/m1 at function scope was worse. The permuter cannot parse the Point3(...) constructor calls.
 void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, int total)
 {
     if (id) {
         unsigned char slot = id;
-        Trail *t = &trails[slot];
-        if (t->id == id) {
+        Trail *t;
+        if (trails[slot].id == id) {
+            t = &trails[slot];
             int segs = n - 1;
             t->head = 0;
             int stepsPer = total / segs;
@@ -1256,17 +1271,21 @@ void P_SplineTrail(int id, Point3 *pts, int n, float startFrac, float endFrac, i
     }
 }
 
+#ifdef NONMATCHING
 // Draft. The point (`pos`) and the tangent (`tangent`, either may be null) of a Catmull-Rom spline through `n` points at
 // `t` in [0, 1] along the whole spline: the same Hermite basis as P_SplineTrail, and its derivative for the tangent.
 // 416/429 aligned, same size. Left: the clamped `t` lives in f10 in retail (max.s f10,zero,t / min.s f10,one,f10, constants
 // first) and in f12 here, which renames f12 to f10 in 13 places; `if` clamps and either ternary form gave the same or worse.
+static inline float minF(float a, float b) { return a < b ? a : b; }
+static inline float maxF(float a, float b) { return a > b ? a : b; }
+
 void P_GetSplineTrailPos(Point3 *pts, int n, float t, Point3 *pos, Point3 *tangent)
 {
-    float c = t < 0.0f ? 0.0f : t;
-    c = c > 1.0f ? 1.0f : c;
-    float x = c * (float)(n - 1);
-    int i = (int)x;
-    float s = x - (float)i;
+    float s = maxF(t, 0.0f);
+    s = minF(s, 1.0f);
+    s *= n - 1;
+    int i = (int)s;
+    s -= i;
     Point3 m0;
     if (i > 0)
         m0 = ((pts[i] - pts[i - 1]) + (pts[i + 1] - pts[i])) * 0.5f;

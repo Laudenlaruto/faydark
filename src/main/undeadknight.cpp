@@ -2,6 +2,7 @@
 #include "creature.h"
 #include "list.h"
 #include "vec.h"
+inline float lengthSq(const Point3 &a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
 
 // Links the knight to its horse (the list at 0x3C0, one way) and sets bit 0 of its flags.
 void UndeadKnight::setHorse(Nightmare *horse)
@@ -351,19 +352,16 @@ void UndeadKnightClone::msg_draw()
     for (int i = 0; i < 64; i++) {
         Point3 r;
         do {
-            r.x = (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            r.y = (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-            r.z = (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-        } while (r.x * r.x + r.y * r.y + r.z * r.z > 1.0f);
-        r.x *= 1.5f;
-        r.y *= 1.5f;
-        r.z *= 1.5f;
+            r = Point3((float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f, (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f, (float)asyncRand() * (1.0f / 65536.0f) * 2.0f - 1.0f);
+        } while (lengthSq(r) > 1.0f);
+        r *= 1.5f;
         if (radius * D_00481D1C * 6.25f * radius < trail[i].x * trail[i].x + trail[i].y * trail[i].y + trail[i].z * trail[i].z)
             r += trail[i] * D_00481D14;
-        drift[i] += r;
-        drift[i] = drift[i] * D_00481D18;
+        drift[i] = r + drift[i];
+        drift[i] *= D_00481D18;
         trail[i] += drift[i];
-        Point3 at = trail[i] + pos;
+        Point3 at;
+        at = trail[i] + pos;
         at.z += radius;
         at.z += *(float *)((char *)this + 0x20) * 0.75f;
         P_FaceSprite(at, 30.0f, 500.0f, 0, 0, 0, 200, haloTexture5, 0, 0);

@@ -61,13 +61,12 @@ void setDirLight(short az, short el, short r, short g, short b, float flicker, b
     col[2] = b;
     col[3] = 0;
     float f = 1.0f - flicker * ef1Noise(frameNm * 16 + 0x7EFE41);
-    col[0] = (int)(col[0] * f);
     col[2] = (int)(col[2] * f);
     col[1] = (int)(col[1] * f);
     float zero = 0;
-    Point3 d;
-    Point3 b3;
+    col[0] = (int)(col[0] * f);
     Point3 a;
+    Point3 b3;
     Point3 e;
     Point3 *pa = &a;
     float ax = icos(az);
@@ -85,9 +84,7 @@ void setDirLight(short az, short el, short r, short g, short b, float flicker, b
     pe->x = zero;
     e.y = zero;
     e.z = s;
-    d.x = pb->x + pe->x;
-    d.y = b3.y;
-    d.z = b3.z + e.z;
+    Point3 d(pe->x + pb->x, b3.y, b3.z + e.z);
     if (secondary)
         lightSetSecondaryDirectional(d, col);
     else
@@ -472,7 +469,7 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     hits[2] = 0;
     hits[3] = 0;
     hits[4] = 0;
-    Point3 dir, from;
+    Point3 from, dir;
     dir.x = icos(c->heading) * reach;
     dir.y = isin(c->heading) * reach;
     dir.z = c->radius;
@@ -494,8 +491,8 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
     if (right < 0.0f)
         right = 1.0f;
     if (front < 1.0f || left < 1.0f || right < 1.0f) {
-        int s = c->steerSide;
-        if (s == 0) {
+        c->steerSide = c->steerSide;
+        if (c->steerSide == 0) {
             from = c->pos;
             float nearest = front < left ? front : left;
             nearest = nearest < right ? nearest : right;
@@ -514,28 +511,26 @@ Point3 wallAndObjectSteering(Creature *c, float reach, float side, GameObject *i
                 sideR = 1.0f;
             if (ignore && ((hits[0] == ignore && front == nearest) || (hits[1] == ignore && left == nearest) ||
                            (hits[2] == ignore && right == nearest))) {
-                s = c->steerSide;
+                c->steerSide = c->steerSide;
             } else if (hits[3] == ignore && sideL < nearest) {
-                s = 2;
-                c->steerSide = s;
+                c->steerSide = 2;
             } else if (hits[4] == ignore && sideR < nearest) {
-                s = 1;
-                c->steerSide = s;
+                c->steerSide = 1;
             } else if ((front < 1.0f || right < 1.0f || left < 1.0f) && sideR < 1.0f) {
-                s = 2;
-                c->steerSide = s;
+                c->steerSide = 2;
             } else if ((front < 1.0f || right < 1.0f || left < 1.0f) && sideL < 1.0f) {
-                s = 1;
-                c->steerSide = s;
+                c->steerSide = 1;
             } else {
-                s = right < 1.0f ? 2 : 1;
-                c->steerSide = s;
+                if (right < 1.0f)
+                    c->steerSide = 2;
+                else
+                    c->steerSide = 1;
             }
         }
-        if (s == 1) {
+        if (c->steerSide == 1) {
             steer.x = icos(c->heading - 0x2EE0) * c->radius * 2.0f;
             steer.y = isin(c->heading - 0x2EE0) * c->radius * 2.0f;
-        } else if (s == 2) {
+        } else if (c->steerSide == 2) {
             steer.x = icos(c->heading + 0x2EE0) * c->radius * 2.0f;
             steer.y = isin(c->heading + 0x2EE0) * c->radius * 2.0f;
         }
@@ -665,11 +660,8 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
         at.y += isin(heading) * fE4;
     }
     matMakeTransYawScale(&mat, at, heading + 0x4000, speedScale);
-    Point3 drawAt;
     float halfHeight = height * 0.5f;
-    drawAt.x = at.x;
-    drawAt.y = at.y;
-    drawAt.z = at.z + halfHeight;
+    Point3 drawAt(at.x, at.y, at.z + halfHeight);
     if (flags & 0x100)
         lightSetAmbientColor(flashColor);
     if (flags & 0x2000000)
@@ -708,7 +700,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
         if (f > 1.0f)
             f = 1.0f;
         int n = (int)(f * 3.0f);
-        for (int i = n; i > 0; i--) {
+        for (int i = 0; i < n; i++) {
             Point3 p = pos;
             p.z += height;
             P_FaceSprite(p, 10.0f, isin(frameNm << 10) * 250.0f + 1.2e+4f, 0, 0xC8, 0, 0x46,
@@ -719,7 +711,7 @@ _drawRecord *Creature::draw(_modelHeader *model, _texture *texture, _modelHeader
     short c1[4] = {0};
     float scale = 1.0f;
     int offset = 0;
-    for (int k = 13; k >= 0; k--) {
+    for (int k = 0; k < 14; k++) {
         if (timers[7]) {
             c0[0] = 0; c0[1] = 0x80; c0[2] = 0; c0[3] = 0x40;
             c1[0] = 0x35; c1[1] = 0x9A; c1[2] = 0x35; c1[3] = 0x16;
@@ -1234,6 +1226,7 @@ Creature::~Creature()
 #ifdef NONMATCHING
 #include "gameobject.h"     // LightEffect
 #include "vec.h"
+#include "insphere.h"
 // 139/221 aligned, 0x37c vs 0x374. The spark loop agrees apart from registers once x of `to` and `dir` go
 // through pointers (as in numInRegion). Retail spills the loop counter (sp+0xA0) and holds &this->pos in s6
 // (ours the other way round), and keeps `off` ({0,0,44}) in memory for the at.x/at.z adds (ours folds it).
@@ -1243,7 +1236,6 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
 {
     if (!other)
         return;
-    int nSrc = modelGetNmShadowPoints((_modelHeader *)resources[anim].anim);
     int nDst = modelGetNmShadowPoints(other->getModel());
     int i = 99;
     do {
@@ -1251,7 +1243,7 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
         float f0, f1;
         i--;
         modelGetShadowPos((_modelHeader *)resources[anim].anim, &animation, pos, heading,
-                          (int)eRand() % nSrc, &from, &f0, 0, 1.0f);
+                          (int)eRand() % (modelGetNmShadowPoints((_modelHeader *)resources[anim].anim)), &from, &f0, 0, 1.0f);
         modelGetShadowPos(other->getModel(), &other->animation, other->pos, other->heading,
                           (int)eRand() % nDst, &to, &f1, 0, 1.0f);
         Point3 *pto = &to, *pdir = &dir;
@@ -1267,18 +1259,13 @@ void Creature::creatureSlamEffect(Creature *other, int anim)
         dir.z *= 30.0f;
         P_AddParticle(&slamParticle, pto, pdir, 0.0f);
     } while (i >= 0);
-    glow.a = 0x40;
     glow.r = 0x8E;
-    glow.g = 0x3A;
-    glow.b = 0x52;
-    glow.g2 = 0x3A;
-    glow.b2 = 0x52;
+    glow.g = glow.g2 = 0x3A;
+    glow.b = glow.b2 = 0x52;
+    glow.a = 0x40;
     void *mem = blockAlloc(sizeof(LightEffect));
     if (mem) {
-        Point3 off;
-        off.x = 0.0f;
-        off.y = 0.0f;
-        off.z = 44.0f;
+        Point3 off(0.0f, 0.0f, 44.0f);
         Point3 at = pos;
         at.x += off.x;
         at.z += off.z;
@@ -1514,7 +1501,7 @@ GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, sh
         float bestDist = maxR * maxR;
         int bestScore = 0;
         float half = maxR * D_004607E8;
-        Point3 lo, hi;
+        Point3 hi, lo;
         Point3 *plo = &lo, *phi = &hi;
         float hx = pos.x + half;
         float hy = pos.y + half;
@@ -1581,13 +1568,12 @@ GameObject *Creature::alternateEnemyInZone(float minR, float maxR, short dir, sh
         int a = (short)(ang - dir);
         a = a < 0 ? -a : a;
         if (a < zone) {
-            Point3 *me = &pos;
             Point3 *op = &player[i].object->pos;
-            float dx = me->x - op->x;
-            float dy = me->y - op->y;
+            float dx = pos.x - op->x;
+            float dy = pos.y - op->y;
             float dist = sqrtf(dx * dx + dy * dy);
             if (dist < bestDist && dist < maxR + player[i].object->radius && minR - player[i].object->radius <= dist) {
-                Point3 from = *me;
+                Point3 from = *(&pos);
                 from.z += height * 0.5f;
                 float hit = worldHitscan(world, from, d, 1.1f, 3);
                 if (hit < 0 || hit > 1.0f) {
@@ -1804,7 +1790,7 @@ int Creature::move2(Point3 delta)
         result = objectMoveWithWorldCollision(&pos, delta, radius, 3, &hit) != 0;
         objectUpdateInGrid(this);
     }
-    Point3 lo, hi;
+    Point3 hi, lo;
     GameObject *near[16];
     lo.x = pos.x - radius;
     lo.y = pos.y - radius;
@@ -1845,11 +1831,8 @@ int Creature::move2(Point3 delta)
             }
         }
         if (!pushed && !(o->flags & 0x200) && !(flags & 0x401) && fabsf(dist) > eps) {
-            Point3 push;
             float scale = (radius + o->radius - dist) / dist;
-            push.x = dx * scale;
-            push.y = dy * scale;
-            push.z = 0.0f;
+            Point3 push(dx * scale, dy * scale, 0.0f);
             objectMoveWithWorldCollision(&pos, push, radius, 3, 0);
             objectUpdateInGrid(this);
         }
@@ -1859,8 +1842,7 @@ int Creature::move2(Point3 delta)
     }
     touched[n] = 0;
     float ground = worldFindStandHeight(world, pos, radius);
-    if (ground < top)
-        ground = top;
+    ground = maxInt(ground, top);
     float vz = f30 - 8.9999991f;
     pos.z += vz * 0.016666666f;
     f30 = vz;
@@ -1980,7 +1962,7 @@ int Creature::steerToPosition(Point3 target)
     pd->x = target.x - me->x;
     d.y = target.y - me->y;
     d.z = target.z - me->z;
-    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    float dist = sqrtf(dot(d, d));
     if (dist < radius)
         return 1;
     if (!((frameNm ^ frameSlot) & 7) && dist < radius + radius) {
@@ -2010,12 +1992,9 @@ int Creature::steerToPosition(Point3 target)
     }
     if ((unsigned char)slowPct - 1 < 0x3C)
         speed = speed * ((float)(0x3C - slowPct) * 0.016666666f);
-    Point3 mv;
     float vx = icos(heading) * speed;
     float vy = isin(heading) * speed;
-    mv.x = vx;
-    mv.y = vy;
-    mv.z = 0;
+    Point3 mv(vx, vy, 0);
     move2(mv);
     return 0;
 }
@@ -2092,10 +2071,7 @@ void Creature::persue2(GameObject *target, float unused, float reach, float shoo
     if (!target)
         return;
     short turn = 0;
-    Point3 d;
-    d.x = target->pos.x - pos.x;
-    d.y = target->pos.y - pos.y;
-    d.z = (target->pos.z + 13.0f) - (pos.z + 13.0f);
+    Point3 d(target->pos.x - pos.x, target->pos.y - pos.y, (target->pos.z + 13.0f) - (pos.z + 13.0f));
     float dist = fabsf(sqrtf(d.x * d.x + d.y * d.y + d.z * d.z));
     if (!((frameNm ^ frameSlot) & 7)) {
         float ahead = radius + 10.0f;
@@ -2146,10 +2122,7 @@ void Creature::persue2(GameObject *target, float unused, float reach, float shoo
     if (reach + 5.0f < dist) {
         float vx = icos(heading) * speed;
         float vy = isin(heading) * speed;
-        Point3 mv;
-        mv.x = vx;
-        mv.y = vy;
-        mv.z = 0;
+        Point3 mv(vx, vy, 0);
         move2(mv);
     }
 }

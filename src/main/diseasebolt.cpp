@@ -159,8 +159,8 @@ extern ParticleDef diseaseParticle1, diseaseParticle2, diseaseParticle3;
 // The bolt's per-frame run: a trail of particles, a turn towards its target, the move, and the burst when it ends.
 void DiseaseBolt::msg_run()
 {
-    Point3 v;
     Point3 at;
+    Point3 v;
     for (int i = 0; i < 5; i++)
         burst(&diseaseParticle1, 10.0f, 16.0f, &at, &v);
     for (int i = 0; i < 5; i++)
@@ -170,7 +170,7 @@ void DiseaseBolt::msg_run()
     if (f58.first && f74 < frameNm) {
         int turn = f5C->getDamage(1, f60, &f4C) * 0xB6;
         GameObject *t = (GameObject *)f58.first->object;
-        int diff = iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading;
+        unsigned int diff = iatan2(t->pos.y - pos.y, t->pos.x - pos.x) - heading;
         int mag = diff < 0 ? -diff : diff;
         if (mag < turn)
             heading = heading + diff;

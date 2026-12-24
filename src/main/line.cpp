@@ -254,11 +254,10 @@ int gameLineRayCollision(Point3 *a, Point3 *b, gameLineCollisionPacket *out, int
             LinePoint *p = l->pt(i);
             float rx = p->pos.x - b->x;
             float ry = p->pos.y - b->y;
-            float rz = p->pos.z - b->z;
             float den = d.x * p->normal.x + d.y * p->normal.y + d.z * p->normal.z;
             if (den > 0.0f && den < 0.01f) den = 0.01f;
             if (den < 0.0f && -0.01f < den) den = -0.01f;
-            float t = (rx * p->normal.x + ry * p->normal.y + rz * p->normal.z) / den;
+            float t = (rx * p->normal.x + ry * p->normal.y + (p->pos.z - b->z) * p->normal.z) / den;
             if (t < 0.0f || t > 1.0f) continue;
             Point3 hit;
             hit.x = b->x + d.x * t;

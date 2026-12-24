@@ -259,15 +259,14 @@ static inline void candleRadius(Light *l, float f)
 // once its counter passes 30.
 void Candle::msg_run()
 {
-    float k = 0.29999999f;
+    float k = 0.29999998f;
     Point3 v;
     Point3 w;
     for (int n = 0; n < 1; n++) {
-        inSphere(this, &v);
-        v.x = 0.0f;
-        v.y = 0.0f;
+        randSphere(this, &v);
+        v.y = v.x = 0.0f;
         v.z = v.z * k + 3.5f;
-        inSphere(this, &w);
+        randSphere(this, &w);
         if (w.z < 0.0f)
             w.z = -w.z;
         w.x = pos.x;
@@ -280,12 +279,20 @@ void Candle::msg_run()
     }
     if (++f88 == 5) {
         f88 = 0;
+        int r;
         if (f90 == 1)
-            candleRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 0x54));
+            r = ((eRand() - 8) & 0xF) + 0x54;
         else
-            candleRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 0x30));
+            r = ((eRand() - 8) & 0xF) + 0x30;
+        Light *l = &light;
+        float f = (float)r;
+        l->radius = f;
+        l->worldRadius = f;
+        float inv = 1.0f / (f * f);
+        l->intensity = inv;
+        l->worldDirZ = inv;
     }
-    if ((signed char)f8D > 30) {
+    if (f8D > 30) {
         objectRemoveFromRunList(this);
         f8C = 0;
     }
@@ -346,8 +353,8 @@ void Torch::msg_run()
     case 5: count = 3; break;
     default: count = 1; break;
     }
-    Point3 v;
     Point3 w;
+    Point3 v;
     Point3 u;
     Point3 c1;
     Point3 t;
@@ -355,11 +362,11 @@ void Torch::msg_run()
     Point3 c2;
     Point3 s;
     for (int n = count; n > 0; n--) {
-        inSphere(this, &v);
+        randSphere(this, &v);
         v.x *= 2.0f;
         v.y *= 2.0f;
         v.z = 2.0f * v.z + 4.8f;
-        inSphere(this, &w);
+        randSphere(this, &w);
         switch (f8A) {
         case 2:
         case 5:
@@ -391,35 +398,28 @@ void Torch::msg_run()
             v.z += (float)(int)eRand() * (1.0f / 65536.0f) * 20.0f;
             randSphere(this, &t);
             c1 = t;
-            u.x = c1.x * 10.0f;
-            u.y = c1.y * 10.0f;
-            u.z = c1.z * 10.0f;
+            u = c1 * 10.0f;
             w = u;
             if (w.z < 0.0f)
                 w.z = -w.z;
-            w.x += pos.x;
-            w.y += pos.y;
-            w.z += pos.z;
+            w += pos;
             P_AddParticle(&heatParticle, &w, &v, 0.0f);
         }
     }
     float nz = ef1Noise((int)this * 0x19660D + frameNm * 16 + 0x7EFE41);
     float r = (float)((int)(nz * 22.0f) + 0xA0);
-    Light *l = &light;
-    l->radius = r;
-    l->worldRadius = r;
+    light.radius = r;
+    light.worldRadius = r;
     float inv = 1.0f / (r * r);
-    l->worldDirZ = inv;
-    l->intensity = inv;
-    l->x = pos.x + ef1Noise(frameNm * 2 + (int)this * 0x19660D) * 8.0f;
-    l->y = pos.y + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x19660D) * 8.0f;
-    l->z = pos.z + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x32CC1A) * 8.0f;
+    light.worldDirZ = inv;
+    light.intensity = inv;
+    light.x = pos.x + ef1Noise(frameNm * 2 + (int)this * 0x19660D) * 8.0f;
+    light.y = pos.y + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x19660D) * 8.0f;
+    light.z = pos.z + ef1Noise((int)this * 0x19660D + frameNm * 2 + 0x32CC1A) * 8.0f;
     if (f8A != 0 && f8A != 4 && eRand() < 0x31A) {
         randSphere(this, &s);
         c2 = s;
-        d.x = c2.x * 30.36f;
-        d.y = c2.y * 30.36f;
-        d.z = c2.z * 30.36f + 12.65f;
+        d = Point3(c2.x * 30.36f, c2.y * 30.36f, c2.z * 30.36f + 12.65f);
         P_AddParticle(&fireSparkParticle, &pos, &d, 0.0f);
     }
     if ((signed char)f89 > 30) {

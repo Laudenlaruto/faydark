@@ -144,24 +144,23 @@ void FireFly::msg_run()
     newDamageHandler((_modelHeader *)resources[1].anim);
     if (everyFrame((_modelHeader *)resources[1].anim))
         return;
-    Point3 *pp = &pos;
     objectActivationCheck(600);
     creatureAdvanceAnimation(1.0f);
     slideBack(1.0f);
-    if (hoverTimer < stunStart) {
-        int next = stunStart + 30;
+    if (stunStart > hoverTimer) {
+        short next = stunStart + 30;
         if (!hovering) {
             short h = heading;
             short a = h + 0x2000;
             if (eRand() & 1)
                 a = h - 0x2000;
-            Point3 t;
             float cx = icos(a);
-            t.y = pp->y + isin(a) * 100.0f;
-            t.x = pp->x + cx * 100.0f;
-            t.z = pp->z;
-            hoverTarget = t;
+            Point3 t;
+            t.x = pos.x + cx * 100.0f;
+            t.y = pos.y + isin(a) * 100.0f;
+            t.z = pos.z;
             next = stunStart + 20;
+            hoverTarget = t;
         }
         hoverTimer = next;
         hovering ^= 1;
@@ -173,12 +172,12 @@ void FireFly::msg_run()
         arrived = steerAndRouteToPosition(wanderTarget);
     if (arrived || *(int *)&f100 < stunStart) {
         resetRouting();
-        Point3 dest = getSmartRandomDestination(300);
-        Point3 chosen = dest;
-        wanderTarget = chosen;
+        Point3 dest;
+        dest = getSmartRandomDestination(300);
+        wanderTarget = dest;
         *(int *)&f100 = stunStart + eRand() % 3 + 300;
     }
-    *(Point3 *)&light.x = *pp;
+    *(Point3 *)&light.x = pos;
 }
 #endif
 

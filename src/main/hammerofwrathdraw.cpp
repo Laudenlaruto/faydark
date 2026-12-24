@@ -33,12 +33,28 @@ public:
     void msg_draw();
 };
 
-#ifdef NONMATCHING
 // NONMATCHING: 240/309 aligned, size 0x4c8 vs 0x4d4. Retail builds the spark direction in a Point3 on the stack (0x100) and
 // copies it (0xF0) before scaling into the velocity (0xE0); ours scales in place. The three angle conversions and the
 // fade's float registers ($f0/$f2) are also scheduled differently.
 // Draws the hammer (its weapon's proxy mesh, with a halo) and, as it runs out of time, throws sparks off the points of its
 // shadow: more and faster the closer the end.
+// A random point in the unit sphere, from the drawing thread's own generator.
+static inline Point3 asyncPoint()
+{
+    Point3 p;
+    do {
+        p.x = asyncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        p.y = asyncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+        p.z = asyncRand() * 0.0000152587890625f * 2.0f - 1.0f;
+    } while (p.x * p.x + p.y * p.y + p.z * p.z > 1.0f);
+    return p;
+}
+
+
+// A copy of a, scaled.
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+// Draws the hammer (its weapon's proxy mesh, with a halo) and, as it runs out of time, throws sparks off its points.
 void HammerOfWrath::msg_draw()
 {
     int count;
@@ -47,9 +63,9 @@ void HammerOfWrath::msg_draw()
     _texture *tex = (_texture *)item::globalItem[item::getProxyMeshId(&weapon)].resource1;
     Matrix34 mat = D_00479398;
     Matrix34 turn;
-    matMakeYPRScale34_ReallySlow(&turn, pos, (int)angle0, (int)angle1, (int)angle2, 1.0f);
-    float speed = 0.0f;
+    matMakeYPRScale34_ReallySlow(&turn, pos, angle0, angle1, angle2, 1.0f);
     matMul(&mat, &mat, &turn);
+    float speed = 0.0f;
     HaloDef halo = D_004793C8;
     modelSetHalo(&halo, 2);
     modelDraw(model, tex, 3, pos, &mat, 0, 0, 0, 0);
@@ -59,9 +75,8 @@ void HammerOfWrath::msg_draw()
         t = 1.0f;
     if (t < 1.0f) {
         float left = 1.0f - t;
-        t = left * 100.0f;
+        count = (int)(left * 100.0f) + 2;
         speed = left * 50.0f;
-        count = (int)t + 2;
         if (lifetime == 1) {
             speed = 100.0f;
             count = 3000;
@@ -70,22 +85,11 @@ void HammerOfWrath::msg_draw()
     for (int i = 0; i < count; i++) {
         Point3 at;
         float size;
-        Point3 off;
-        Point3 dir;
-        Point3 vel;
         modelGetShadowPos(model, &mat, asyncRand() % points, &at, &size);
         float spread = size * 1.0e-5f * 35.35f;
-        off.x = ((float)asyncRand() * 0.000015258789f - 0.5f) * spread;
-        off.y = ((float)asyncRand() * 0.000015258789f - 0.5f) * spread;
-        off.z = ((float)asyncRand() * 0.000015258789f - 0.5f) * spread;
+        Point3 off((asyncRand() * 0.0000152587890625f - 0.5f) * spread, (asyncRand() * 0.0000152587890625f - 0.5f) * spread, (asyncRand() * 0.0000152587890625f - 0.5f) * spread);
         at += off;
-        do {
-            dir.x = (float)asyncRand() * 0.000015258789f * 2.0f - 1.0f;
-            dir.y = (float)asyncRand() * 0.000015258789f * 2.0f - 1.0f;
-            dir.z = (float)asyncRand() * 0.000015258789f * 2.0f - 1.0f;
-        } while (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z > 1.0f);
-        vel = dir * speed;
+        Point3 vel = times(asyncPoint(), speed);
         P_AddParticle(&hammerofwrathParticle1, &at, &vel, 0.0f);
     }
 }
-#endif

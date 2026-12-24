@@ -35,26 +35,23 @@ public:
 // a trail.
 HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Projectile(at, owner, 0)
 {
-    Light *l = &light;
-    l->mode = 0;
-    l->radius = 120.0f;
-    l->worldCol[0] = 0xFC;
-    l->worldCol[1] = 0x1F4;
-    l->worldCol[2] = -0x20;
-    l->intensity = 120.0f;
-    l->colR = 0xFC;
-    l->colG = 0x1F4;
-    l->f10 = -0x20;
-    l->worldRadius = 6.944443885e-05f;
-    l->worldCol[0] = 0xAC;
-    l->colB = 0xAC;
-    l->worldDirW = 0.0f;
-    lightAdd(l);
+    light.mode = 0;
+    light.colB = 0xAC;
+    light.worldCol[0] = 0xFC;
+    light.worldDirW = 0.0f;
+    light.worldCol[2] = -0x20;
+    light.intensity = 120.0f;
+    light.colR = 0xFC;
+    light.colG = 0x1F4;
+    light.f10 = -0x20;
+    light.worldRadius = 6.944443885e-05f;
+    light.worldCol[0] = 0xAC;
+    light.radius = 120.0f;
+    light.worldCol[1] = 0x1F4;
+    lightAdd(&light);
     heading = h;
     pos.z = 18.0f;
-    f58.x = icos(heading) * 350.0f;
-    f58.y = isin(heading) * 350.0f;
-    f58.z = 0.0f;
+    f58 = Point3(icos(heading) * 350.0f, isin(heading) * 350.0f, 0.0f);
     fB8 = (GameObject *)sk;
     fBC = rank;
     flags |= 0x4001;
@@ -64,7 +61,7 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
     objectFindInBox(Point3(pos.x - 360.0f, pos.y - 360.0f, pos.z - 360.0f),
                     Point3(pos.x + 360.0f, pos.y + 360.0f, pos.z + 360.0f), list, 32);
     int front = -1;
-    int back = -1;
+    short back = -1;
     float fd = 10000000.0f;
     float bd = 10000000.0f;
     for (int i = 0; list[i]; i++) {
@@ -72,10 +69,8 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
         if (o != this && o != owner && (o->flags & 0x20) && (fd > 350.0f || bd > 350.0f) && ((Creature *)o)->fAC == 0x10 &&
             !(o->flags & 8)) {
             float c = icos(owner->heading);
-            float s = isin(owner->heading);
             float dx = o->pos.x - owner->pos.x;
-            float dy = o->pos.y - owner->pos.y;
-            if (c * dx + s * dy > 0.0f) {
+            if (c * dx + isin(owner->heading) * (o->pos.y - owner->pos.y) > 0.0f) {
                 fd = 350.0f;
                 front = i;
             } else {
@@ -87,17 +82,14 @@ HolyBolt::HolyBolt(Point3 at, int h, int rank, Creature *owner, Skill *sk) : Pro
     if (front != -1)
         f64 = (int)list[front];
     else if (back != front)
-        f64 = (int)list[back];
-    else
         f64 = 0;
+    else
+        f64 = (int)list[back];
     if (f64 == 0) {
-        f68.x = pos.x + icos(owner->heading) * 12.0f * 4000.0f;
-        f68.y = pos.y + isin(owner->heading) * 12.0f * 4000.0f;
-        f68.z = pos.z + 36.0f;
+        f68 = pos + Point3(icos(owner->heading) * 12.0f * 4000.0f, isin(owner->heading) * 12.0f * 4000.0f, 36.0f);
     }
     fB4 = P_StartTrail(4, 0x2EE, 0.3219999969f, 4, 0x6B, 0x64, 0xEA, 0xAB);
-    Point3 d(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f);
-    P_ExtendTrail(fB4, pos + d);
+    P_ExtendTrail(fB4, pos + Point3(icos(heading) * 10.0f, isin(heading) * 10.0f, 0.0f));
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486500, D_00479788), this, 1.0f);
 }
 #endif

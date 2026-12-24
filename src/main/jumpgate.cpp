@@ -442,26 +442,19 @@ void doJumpEffect(int on)
             if ((eRandState >> 16) % 10 == 0) {
                 Creature *c = player[playersAlive[i]].creature;
                 if (jumpHidden == 0) {
-                    Point3 off;
-                    off.x = 0.0f;
-                    off.y = 0.0f;
-                    off.z = 50.0f;
-                    Point3 from;
-                    from.x = c->pos.x + off.x;
-                    from.y = c->pos.y;
-                    from.z = c->pos.z + off.z;
+                    Point3 off(0.0f, 0.0f, 50.0f);
+                    Point3 from(c->pos.x + off.x, c->pos.y, c->pos.z + off.z);
                     P_StartLightning(from, jumpGatePos, 0x1EC, 4, 7.7f, 4.4f, 0x5E808080);
                     fxRunCreatureShock(c->getModel(), &c->animation, c->pos, c->heading, &c->fx, 1.5f, c->speedScale, c->fE4,
                                        0x5E808080);
                 }
-                c->glow.pad = 0x40;
+                c->glow.pad = c->glow.a = 0x40;
                 c->glow.r2 = 10;
                 c->glow.r = 10;
                 c->glow.g2 = 10;
                 c->glow.g = 10;
                 c->glow.b2 = 0x80;
                 c->glow.b = 0x80;
-                c->glow.a = 0x40;
             }
         }
     } else {
@@ -475,24 +468,15 @@ void doJumpEffect(int on)
         for (int i = 0; i < nmPlayersAlive; i++) {
             Creature *c = player[playersAlive[i]].creature;
             for (int k = 0; k < 50; k++) {
-                Point3 off;
-                off.x = 0.0f;
-                off.y = 0.0f;
-                off.z = 50.0f;
+                Point3 off(0.0f, 0.0f, 50.0f);
                 Point3 from = c->pos;
                 from.x += off.x;
                 from.z += off.z;
                 Point3 to = jumpGatePos;
-                Point3 d;
-                d.x = to.x - from.x;
-                d.y = to.y - from.y;
-                d.z = to.z - from.z;
+                Point3 d(to.x - from.x, to.y - from.y, to.z - from.z);
                 eRandState = eRandState * 0x19660D + 0x3C6EF35F;
                 float t = (int)(eRandState >> 16) * 0.0000152587890625f;
-                Point3 at;
-                at.x = from.x + d.x * t;
-                at.y = from.y + d.y * t;
-                at.z = from.z + d.z * t;
+                Point3 at(from.x + d.x * t, from.y + d.y * t, from.z + d.z * t);
                 Point3 vel;
                 eRandState = eRandState * 0x19660D + 0x3C6EF35F;
                 vel.x = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
@@ -500,14 +484,12 @@ void doJumpEffect(int on)
                 vel.y = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
                 eRandState = eRandState * 0x19660D + 0x3C6EF35F;
                 vel.z = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                vel.x *= 5.0f;
-                vel.y *= 5.0f;
-                vel.z *= 5.0f;
+                vel *= 5.0f;
                 P_AddParticle(&jumpParticleJump, &at, &vel, 0.0f);
             }
             _modelHeader *model = ((Player *)player[playersAlive[i]].creature)->modelHeader;
             int n = modelGetNmShadowPoints(model);
-            for (int k = count; k > 0; k--) {
+            for (int k = 0; k < count; k++) {
                 Point3 spot;
                 float spotF;
                 eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -520,9 +502,7 @@ void doJumpEffect(int on)
                 vel.y = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
                 eRandState = eRandState * 0x19660D + 0x3C6EF35F;
                 vel.z = (int)(eRandState >> 16) * 0.0000152587890625f - 0.5f;
-                vel.x *= 5.0f;
-                vel.y *= 5.0f;
-                vel.z *= 5.0f;
+                vel *= 5.0f;
                 P_AddParticle(&jumpParticleJump, &spot, &vel, 0.0f);
             }
         }

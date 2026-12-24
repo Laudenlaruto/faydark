@@ -3,6 +3,7 @@
 // &spin, &fwd, &top and &up in s2..s5 and `b` in s6 (seven saved registers), we only save five and rematerialise the addresses.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 extern "C" float acosf(float);
 class GameObject;
@@ -91,28 +92,28 @@ void Vehicle::getNewRotAndPos(Point3 *force, Point3 *torque, float dt, int a, in
     spin.z += torque->z * invInertia.z * dt;
     up.x = z;
     up.y = z;
-    up.z = 1.0f;
+    fwd.z = -orient.m[5];
+    row.z = orient.m[2];
     fwd.x = -orient.m[3];
     fwd.y = -orient.m[4];
-    fwd.z = -orient.m[5];
     row.x = orient.m[0];
     row.y = orient.m[1];
-    row.z = orient.m[2];
+    up.z = 1.0f;
     right = cross(&fwd, &up);
     top = cross(&right, &fwd);
-    float ang = acosf(top.x * row.x + top.y * row.y + top.z * row.z) * D_0048219C - 90.0f;
+    float ang = acosf(dot(top, row)) * D_0048219C - 90.0f;
     if (ang <= -pitchLimit && spin.y < z)
         spin.y = z;
     if (pitchLimit <= ang && spin.y > 0.0f)
         spin.y = 0.0f;
     matUntransform(&top, &orient, &up);
-    ang = acosf(fwd.x * top.x + fwd.y * top.y + fwd.z * top.z) * D_004821A0 - 90.0f;
+    ang = acosf(dot(fwd, top)) * D_004821A0 - 90.0f;
     if (ang <= -rollLimit && spin.x < 0.0f)
         spin.x = 0.0f;
     if (rollLimit <= ang && spin.x > 0.0f)
         spin.x = 0.0f;
-    Point3 d;
     Point3 e;
+    Point3 d;
     scale(&d, &vel, 39.0f);
     scale(&e, &d, dt);
     add(&pos, &e);

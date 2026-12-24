@@ -4,6 +4,7 @@
 // in-class constructor is inlined without one), so the allocation and the register assignment differ.
 #ifdef NONMATCHING
 #include "creature.h"
+#include "vec.h"
 
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strstr(const char *, const char *);
@@ -52,17 +53,16 @@ void Vehicle::processParams(char **params)
         float x, y, z;
         if (strstr(*params, "seatoffset")) {
             sscanf(*params, "seatoffset%d=%f,%f,%f", &n, &x, &y, &z);
-            Point3 *s = &seatOffset[n];
-            s->x = x;
-            s->y = y;
-            s->z = z;
+            seatOffset[n].x = x;
+            seatOffset[n].y = y;
+            seatOffset[n].z = z;
         } else if (strstr(*params, "turret")) {
             char buf[0x40];
             sscanf(*params, "turret%d=\"%[a-zA-Z0-9_-.]\",%f,%f,%f", &n, buf, &x, &y, &z);
             turrets[n] = new Turret;
             turrets[n]->offset[0] = x;
-            turrets[n]->offset[2] = z;
             turrets[n]->offset[1] = y;
+            turrets[n]->offset[2] = z;
             turrets[n]->model = (_modelHeader *)lumpFindResource(lump, buf);
             strcpy(strstr(buf, ".vif"), ".tex");
             turrets[n]->texture = (_modelHeader *)lumpFindResource(lump, buf);
@@ -70,8 +70,7 @@ void Vehicle::processParams(char **params)
         } else if (strstr(*params, "disable")) {
             hold = 1;
         } else if (strstr(*params, "stack")) {
-            Stack *s = &stacks[stackCount];
-            sscanf(*params, "stack%d=%f,%f,%f,%f,%f,%f", &n, &s->v[0], &s->v[1], &s->v[2], &s->v[3], &s->v[4], &s->v[5]);
+            sscanf(*params, "stack%d=%f,%f,%f,%f,%f,%f", &n, &stacks[stackCount].v[0], &stacks[stackCount].v[1], &stacks[stackCount].v[2], &stacks[stackCount].v[3], &stacks[stackCount].v[4], &stacks[stackCount].v[5]);
             stackCount++;
         }
     }

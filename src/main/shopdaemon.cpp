@@ -97,10 +97,6 @@ int netSendMessage(int handle, unsigned char *buf, int len);
 
 #define MSG_WRITE(T, v) (*(T *)p = (v), p += sizeof(T))
 
-#ifdef NONMATCHING
-// Draft, 57/60 aligned, 0xec vs 0xf0: retail has an `xori v0,v0,0` on the compareToItem result before the `movn` (what writes
-// `x ^ 0` for a bool? `!= false`, `bool same` locals and plain `if` compile to the bare movn; `== true` gives `xori 1` + movz
-// at the right size, 0xf0) and loads `move s0,s2` before the `blez`. The message layout (0, who, short 0, the item) and the stack buffer agree.
 // Tells the other players that a player buys the shop's item that matches `item`.
 void msgShopBuy(char who, item::description *item)
 {
@@ -109,10 +105,9 @@ void msgShopBuy(char who, item::description *item)
     item::description *found = 0;
     item::list *list = shopList;
     for (int l = 0; l < 3; l++, list++) {
-        item::description *d = (item::description *)list->items;
-        for (int i = 0; i < list->count; i++, d++) {
-            if (d->compareToItem(item))
-                found = d;
+        for (int i = 0; i < list->count; i++) {
+            if (((item::description *)list->items)[i].compareToItem(item))
+                found = &((item::description *)list->items)[i];
         }
     }
     if (found) {
@@ -123,7 +118,6 @@ void msgShopBuy(char who, item::description *item)
         netSendMessage(shopMsgHandle, msg, p - msg);
     }
 }
-#endif
 
 // Runs the item grid of a player's shop screen, and draws it when the player is a local one.
 void displayItems(int a, int p, screenStruct *s, int d)

@@ -2,6 +2,7 @@
 // by what is used (same arrangement as spellconeoffrostctor.cpp).
 #include "list.h"
 #include "item.h"
+#include "vec.h"
 
 struct ParticleDef;
 void P_AddParticle(ParticleDef *def, Point3 *at, Point3 *vel, float f);
@@ -101,36 +102,29 @@ void SpellConeOfFrost::run(Point3 p, short heading)
     Point3 vel;
     for (int i = 0; i < 15; i++) {
         int ang = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
-        short a = ang;
+        int a = ang;
         float speed = (float)eRand() * 0.000015258789f * 74.0f * scale;
         vel.x = icos(a) * speed;
         vel.y = isin(a) * speed;
         vel.z = ((float)eRand() * 0.000015258789f - 0.5f) * 6.0f * scale;
         float t = (float)eRand() * 0.000015258789f;
         Point3 v2;
-        v2.x = vel.x * t;
-        v2.y = vel.y * t;
-        v2.z = vel.z * t;
+        v2 = vel * t;
         Point3 d;
-        d.x = v2.x * 0.01666666567f;
-        d.y = v2.y * 0.01666666567f;
-        d.z = v2.z * 0.01666666567f;
+        d = v2 * 0.01666666567f;
         Point3 np;
-        np.x = at.x + d.x;
-        np.y = at.y + d.y;
-        np.z = at.z + d.z;
+        np = d + at;
         P_AddParticle(&primary, &np, &v2, 0.0f);
     }
     for (int i = 0; i < 6; i++) {
         int ang = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
-        short a = ang;
+        unsigned int a = ang;
         float speed = (((float)eRand() * 0.000015258789f * 0.1999999881f + 0.8999999762f) * 60.0f) * scale;
         vel.x = icos(a) * speed;
         vel.y = isin(a) * speed;
         vel.z = ((float)eRand() * 0.000015258789f - 0.5f) * 4.0f * scale;
         P_AddParticle(&puff, &at, &vel, 0.0f);
     }
-    int frame = frameNm;
     if (eRand() % 5 == 0) {
         for (int i = 0; i < 24; i++) {
             int ang = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
@@ -142,7 +136,7 @@ void SpellConeOfFrost::run(Point3 p, short heading)
             P_AddParticle(&ice, &at, &vel, 0.0f);
         }
     }
-    if ((frame & 7) == 0) {
+    if ((frameNm & 7) == 0) {
         short a = heading + (int)(((float)eRand() * 0.000015258789f - 0.5f) * spread);
         vel.x = 2.0f * (icos(a) * 74.0f) * scale;
         vel.y = 2.0f * (isin(a) * 74.0f) * scale;
@@ -152,13 +146,11 @@ void SpellConeOfFrost::run(Point3 p, short heading)
         if (mem)
             new (mem) DummyDamager(at, vel, 0x2D, 10, 0x12, dmg, 0x80C040, caster, 1);
     }
-    Light *l = &light;
-    float r = (float)((int)(isin(frame * 1000) * 6.0f) + 108);
-    l->radius = r;
-    l->worldRadius = r;
-    float inv = 1.0f / (r * r);
-    l->worldDirZ = inv;
-    l->intensity = inv;
-    lightUpdatePosition(l);
+    float r = (float)((int)(isin(frameNm * 1000) * 6.0f) + 108);
+    light.radius = r;
+    light.worldRadius = r;
+    light.intensity = 1.0f / (r * r);
+    light.worldDirZ = light.intensity;
+    lightUpdatePosition(&light);
 }
 #endif

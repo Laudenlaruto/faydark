@@ -3,6 +3,7 @@
 #define CAMERA_METHODS
 #include "net.h"
 #include "math3d.h"
+#include "vec.h"
 
 struct LightInfo {
     float f[8];
@@ -43,9 +44,7 @@ int moveCamera(void)
     float t;
     int ret = 1;
 
-    up.x = 0.0f;
-    up.y = -1.0f;
-    up.z = 0.0f;
+    up = Point3(0.0f, -1.0f, 0.0f);
     if (delta == 0.0f)
         ret = 0;
     if (delta > 0.0f && dst == src)
@@ -54,12 +53,8 @@ int moveCamera(void)
         hermiteTime = 0.0f;
     getTweeks(src, &s90, &s94, (Point3 *)&t1);
     getTweeks(dst, &s92, &s96, (Point3 *)&t2);
-    a.x = p1.x + t1.x;
-    a.y = p1.y + t1.y;
-    a.z = p1.z + t1.z;
-    b.x = p2.x + t2.x;
-    b.y = p2.y + t2.y;
-    b.z = p2.z + t2.z;
+    a = p1 + t1;
+    b = p2 + t2;
     evalHermite3D(hermiteTime, (Point3 *)&a, (Point3 *)&b, (Point3 *)&v1, (Point3 *)&v2, (Point3 *)&d);
     t = evalHermite(hermiteTime, 0.0f, 1.0f, 0.5f, 0.5f);
     m = lightMats[src];
@@ -70,9 +65,7 @@ int moveCamera(void)
     matRot(&m, 2, (short)(lightInfo[dst].f[1] * 0.0027777777f * 65536.0f));
     matRot(&m, 0, (short)(lightInfo[dst].f[0] * 0.0027777777f * 65536.0f));
     matTransform((Point3 *)&l2, &m, (Point3 *)&up);
-    light.x = l1.x + (l2.x - l1.x) * t;
-    light.y = l1.y + (l2.y - l1.y) * t;
-    light.z = l1.z + (l2.z - l1.z) * t;
+    light = l1 + (l2 - l1) * t;
     {
         float *f1 = lightInfo[src].f;
         float *f2 = lightInfo[dst].f;
@@ -84,17 +77,15 @@ int moveCamera(void)
     gameCam->SetPitch(lerpShortRot(pitch1 + s94, pitch2 + s96, t, -1.0f, -1.0f));
     gameCam->BuildMatrix(d.x, d.y, d.z, 0);
     t = hermiteTime + delta * hermDeltaScale * 0.99999995f;
-    if (!(t > 1.0f)) {
-        hermiteTime = t;
-    } else {
-        hermiteTime = 0.0f;
-        delta = 0.0f;
+    if ((t > 1.0f)) {
+        hermiteTime = delta = 0.0f;
         initPosition(dst, src);
         t = hermiteTime;
+    } else {
+        hermiteTime = t;
     }
     if (t < 0.0f) {
-        hermiteTime = 0.0f;
-        delta = 0.0f;
+        hermiteTime = delta = 0.0f;
     }
     return ret;
 }

@@ -3,6 +3,7 @@
 // loop, and loads the three gp-relative literals after the first distanceToPlane call rather than hoisting them.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 extern "C" float fabsf(float);
 
@@ -29,20 +30,14 @@ extern int vehicleCount;
 // summed radii sideways), with its sideways offset in *side; 0 when the way is clear.
 Vehicle *Vehicle::getBlockingVehicle(float *side)
 {
-    Point3 back;
-    back.x = -orient.m[6];
-    back.y = -orient.m[7];
-    back.z = -orient.m[8];
-    Point3 fwd;
-    fwd.x = orient.m[0];
-    fwd.y = orient.m[1];
-    fwd.z = orient.m[2];
+    Point3 back(-orient.m[6], -orient.m[7], -orient.m[8]);
+    Point3 fwd(orient.m[0], orient.m[1], orient.m[2]);
     float one = 1.0f;
     for (int i = 0; i < vehicleCount; i++) {
         if (i == index)
             continue;
 
-        if (speed < vehicleList[i]->bodyPos.x * back.x + vehicleList[i]->bodyPos.y * back.y + vehicleList[i]->bodyPos.z * back.z)
+        if (speed < dot(vehicleList[i]->bodyPos, back))
             continue;
         float gap = distanceToPlane(&pos, &back, &vehicleList[i]->pos) - vehicleList[i]->radius;
         if (gap > 0.0f) {

@@ -1,6 +1,7 @@
 // SkillRiposte::handleCounter (unit main/SkillRiposte), on its own: skill.h clashes with creature.h, so the skill is
 // declared here by what the function reads (its vtable slot 0x68).
 #include "creature.h"
+#include "vec.h"
 
 extern unsigned int syncRandState;
 extern unsigned int eRandState;
@@ -43,18 +44,15 @@ void SkillRiposte::handleCounter(Creature *a, Creature *b, int rank)
             a->glow.pad = a->glow.a = 0x55;
             int n = modelGetNmShadowPoints(a->getModel());
             if (n) {
-                Point3 *ap = &a->pos;
                 AnimationState *an = &a->animation;
-                Point3 *bp = &b->pos;
                 for (int i = 0; i < 0xC8; i++) {
                     Point3 spot;
                     Point3 vel;
                     Point3 d;
                     Point3 at;
-                    Point3 diff;
                     eRandState = eRandState * 0x19660D + 0x3C6EF35F;
                     int idx = (int)(eRandState >> 16) % n;
-                    at = *ap;
+                    at = *(&a->pos);
                     modelGetShadowPos(a->getModel(), an, at, a->heading, idx, &spot, 0, 0, 1.0f);
                     do {
                         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
@@ -64,9 +62,7 @@ void SkillRiposte::handleCounter(Creature *a, Creature *b, int rank)
                         eRandState = eRandState * 0x19660D + 0x3C6EF35F;
                         d.z = (float)(int)(eRandState >> 16) * 0.0000152587890625f * 2.0f - 1.0f;
                     } while (d.x * d.x + d.y * d.y + d.z * d.z > 1.0f);
-                    diff.x = b->pos.x - ap->x;
-                    diff.y = bp->y - ap->y;
-                    diff.z = bp->z - ap->z;
+                    Point3 diff = b->pos - *(&a->pos);
                     vel = diff;
                     d.x *= 50.68398666f;
                     d.y *= 50.68398666f;
@@ -88,7 +84,7 @@ void SkillRiposte::handleCounter(Creature *a, Creature *b, int rank)
                 bb[0x21] = -1;
                 unsigned char *c = bb + 8;
                 int k = 0x10;
-                for (int l = 3; l >= 0; l--) {
+                for (int l = 0; l < 4; l++) {
                     *(short *)(bb + k) = 0;
                     *(short *)(c + k) = 0;
                     k += 2;

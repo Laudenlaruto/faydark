@@ -7,6 +7,7 @@
 #include "particle.h"
 #include "trigger.h"        // map::earlyInit
 #include "objectlists.h"    // worldClipMotion
+inline int minInt(int a, int b) { return a < b ? a : b; }
 
 extern const char D_004636A0[];     // "water patches"
 
@@ -153,7 +154,7 @@ extern signed char cutSkipMode;
 int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
 {
     PolysetHeader *found[16];
-    int result = 0;
+    short result = 0;
     if (cutSkipMode == 0) {
         Point3 min(pos.x - radius, pos.y - radius, pos.z - 1.0f);
         Point3 max(pos.x + radius, pos.y + radius, pos.z + 60.0f);
@@ -165,19 +166,16 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
             if (!patch)
                 continue;
             Point3 g;
-            Point3 *pg = &g;
-            pg->x = pos.y - e->doorY * 0.25f;
-            g.z = pos.z - e->doorZ * 0.25f;
+            g.x = pos.y - e->doorY * 0.25f;
             float scale = 1.0f / ((int)((e->maxX - e->minX) * 0.08333333f + 0.5f) * 12.0f);
-            float cx = (pos.x - e->doorX * 0.25f) * 32.0f * scale + 16.0f;
-            float cy = g.x * 32.0f * scale + 16.0f;
+            g.z = pos.z - e->doorZ * 0.25f;
+            g.y = (pos.x - e->doorX * 0.25f) * 32.0f * scale + 16.0f;
+            g.x = g.x * 32.0f * scale + 16.0f;
             float r = radius * 32.0f * scale;
-            g.y = cx;
-            g.x = cy;
-            int x0 = (int)(cx - radius - 1.0f);
-            int x1 = (int)(cx + radius + 1.0f);
-            int y0 = (int)(cy - radius - 1.0f);
-            int y1 = (int)(cy + radius + 1.0f);
+            int x0 = (int)(g.y - radius - 1.0f);
+            int x1 = (int)(g.y + radius + 1.0f);
+            int y0 = (int)(g.x - radius - 1.0f);
+            int y1 = (int)(g.x + radius + 1.0f);
             if (x0 < 0)
                 x0 = 0;
             if (x1 > 31)
@@ -186,18 +184,16 @@ int worldPerturbWater(_worldHeader *w, Point3 pos, float amount, float radius)
                 y0 = 0;
             if (y1 > 31)
                 y1 = 31;
-            float rr = r * r;
-            float falloff = amount / rr;
+            float falloff = amount / (r * r);
             for (int i = x0; i <= x1; i++) {
                 for (int j = y0; j <= y1; j++) {
-                    float dx = i - cx;
-                    float dy = j - cy;
+                    float dx = i - g.y;
+                    float dy = j - g.x;
                     float d = dx * dx + dy * dy;
-                    if (rr < d)
+                    if ((r * r) < d)
                         continue;
                     int v = (int)(amount - d * falloff) + patch->velocity[i][j];
-                    if (v > 0x7FFF)
-                        v = 0x7FFF;
+                    v = minInt(0x7FFF, v);
                     patch->velocity[i][j] = v;
                 }
             }
@@ -230,7 +226,6 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
     Point2 rdir;
     Point2 rel;
     Point3 p;
-    Point3 stop;
     Point3 mv;
     collisionFrame++;
     float toX = from.x + delta.x;
@@ -239,7 +234,6 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
                       (toX < from.x ? from.x : toX) + radius, (toY < from.y ? from.y : toY) + radius, list, 256);
     delta.x *= 0.25f;
     radius *= 0.25f;
-    float r2 = radius * radius;
     delta.y *= 0.25f;
     float len = sqrtf(delta.x * delta.x + delta.y * delta.y);
     float inv = 1.0f / len;
@@ -305,7 +299,7 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
                     continue;
                 if ((float)h < from.z + along * dir.z + 12.0f)
                     continue;
-                float chord = r2 - cross * cross;
+                float chord = (radius * radius) - cross * cross;
                 float back = 0.0f;
                 if (chord > 0.0f)
                     back = sqrtf(chord);
@@ -332,9 +326,7 @@ float worldClipMotion(_worldHeader *w, Point3 from, Point3 delta, float radius, 
         mv.y = dir.y * best;
         mv.z = dir.z * best;
         normal->z = 0.0f;
-        stop.x = from.x + mv.x;
-        stop.y = from.y + mv.y;
-        stop.z = from.z + mv.z;
+        Point3 stop = from + mv;
         p = stop;
         float nx = p.x - hit.x;
         float ny = p.y - hit.y;
@@ -377,21 +369,14 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
     }
     float limit = maxDist * len;
     int steps = 0;
-    int m = mask << 16;
     float inv = 1.0f / len;
     float walked = 0.0f;
     collisionFrame++;
-    dir.x *= inv;
-    dir.y *= inv;
-    dir.z *= inv;
+    dir *= inv;
     if (limit > 0.0f) {
         while (steps++ < 1001) {
-            chunk.x = dir.x * 240.0f;
-            chunk.y = dir.y * 240.0f;
-            chunk.z = dir.z * 240.0f;
-            stop.x = from.x + chunk.x;
-            stop.y = from.y + chunk.y;
-            stop.z = from.z + chunk.z;
+            chunk = dir * 240.0f;
+            stop = from + chunk;
             makeCollisionList(w, stop.x < from.x ? stop.x : from.x, stop.y < from.y ? stop.y : from.y,
                               from.x < stop.x ? stop.x : from.x, from.y < stop.y ? stop.y : from.y, list, 256);
             float floorZ = 1e+11f;
@@ -399,7 +384,7 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
             for (int i = 0; list[i]; i++) {
                 collisionPart *part = list[i];
                 HeightMap *map = part->map;
-                if (!(m && (part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
+                if (!((mask << 16) && (part->flags & 4)) && (float)(map->maxH + part->height) < lowest)
                     continue;
                 rel.x = from.x - part->posX;
                 rel.y = from.y - part->posY;
@@ -474,12 +459,11 @@ float worldHitscan(_worldHeader *w, Point3 from, Point3 dir, float maxDist, int 
                 }
                 int outside = 0;
                 int n = 1;
-                int ix = (int)r.x - x0;
+                unsigned int ix = (int)r.x - x0;
                 int iy = (int)r.y - y0;
                 for (;;) {
                     if (ix >= 0 && iy >= 0 && ix < width && iy < height) {
-                        int h = (short)map->samples[iy * width + ix] << 16;
-                        if (dz < (float)((h >> 20) + (h & m))) {
+                        if (dz < (float)((((short)map->samples[iy * width + ix] << 16) >> 20) + (((short)map->samples[iy * width + ix] << 16) & (mask << 16)))) {
                             if (t < floorZ)
                                 floorZ = t;
                             break;
@@ -534,14 +518,15 @@ float worldHitscanWithObjects(_worldHeader *w, Point3 from, Point3 dir, float ma
     float inv = 1.0f / len;
     Point3 u(dir.x * inv, dir.y * inv, dir.z * inv);
     float step = inv * 240.0f;
-    dir.x *= step;
-    dir.y *= step;
-    dir.z *= step;
+    dir *= step;
     Point3 cur = from;
-    maxDist = wh < 0.0f ? maxDist : wh;
+    if (wh < 0.0f)
+        maxDist = maxDist;
+    else
+        maxDist = wh;
     GameObject *found = 0;
     GameObject *list[256];
-    int n = (int)(maxDist * len * (1.0f / 240.0f)) + 1;
+    short n = (int)(maxDist * len * (1.0f / 240.0f)) + 1;
     for (; n > 0; n--) {
         Point3 next(cur.x + dir.x, cur.y + dir.y, cur.z + dir.z);
         Point3 lo(next.x < cur.x ? next.x : cur.x, next.y < cur.y ? next.y : cur.y, -10000.0f);
@@ -1078,7 +1063,7 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
     viewFrustum[2].y = 1.0f;
     viewFrustum[3].z = ty;
     viewFrustum[3].x = 0.0f;
-    viewFrustum[3].y = -1.0f;
+    viewFrustum[4].z = viewFrustum[3].y = -1.0f;
     viewFrustum[0].x = 1.0f;
     viewFrustum[0].y = 0.0f;
     viewFrustum[0].z = tx;
@@ -1092,9 +1077,7 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
     Point3 *p = viewFrustum;
     for (int n = 5; n >= 0; n--) {
         float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
-        p->x *= inv;
-        p->y *= inv;
-        p->z *= inv;
+        *p *= inv;
         p++;
     }
     float t2 = tanf(clipFov * 0.017453291f * 0.5f);
@@ -1120,9 +1103,7 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
     p = clipViewFrustum;
     for (int n = 5; n >= 0; n--) {
         float inv = 1.0f / sqrtf(p->x * p->x + p->y * p->y + p->z * p->z);
-        p->x *= inv;
-        p->y *= inv;
-        p->z *= inv;
+        *p *= inv;
         p++;
     }
 }
@@ -1141,10 +1122,7 @@ void worldSetFrustum(float fov, float aspectX, float clipFov, float aspectY)
 void worldTransformFrustum(Matrix34 *cam)
 {
     Point3 o;
-    Point3 d;
-    d.x = -cam->m[9];
-    d.y = -cam->m[10];
-    d.z = -cam->m[11];
+    Point3 d = Point3(-cam->m[9], -cam->m[10], -cam->m[11]);
     o.x = d.x * cam->m[0] + d.y * cam->m[1] + d.z * cam->m[2];
     o.y = d.x * cam->m[3] + d.y * cam->m[4] + d.z * cam->m[5];
     o.z = d.x * cam->m[6] + d.y * cam->m[7] + d.z * cam->m[8];
@@ -1164,10 +1142,9 @@ void worldTransformFrustum(Matrix34 *cam)
         }
     }
     for (int i = 0; i < 6; i++) {
-        Point3 *v = &vf[i];
-        worldFrustum[i].a = v->x * cam->m[0] + v->y * cam->m[1] + v->z * cam->m[2];
-        worldFrustum[i].b = v->x * cam->m[3] + v->y * cam->m[4] + v->z * cam->m[5];
-        worldFrustum[i].c = v->x * cam->m[6] + v->y * cam->m[7] + v->z * cam->m[8];
+        worldFrustum[i].a = vf[i].x * cam->m[0] + vf[i].y * cam->m[1] + vf[i].z * cam->m[2];
+        worldFrustum[i].b = vf[i].x * cam->m[3] + vf[i].y * cam->m[4] + vf[i].z * cam->m[5];
+        worldFrustum[i].c = vf[i].x * cam->m[6] + vf[i].y * cam->m[7] + vf[i].z * cam->m[8];
         worldFrustum[i].d = -(worldFrustum[i].a * o.x + worldFrustum[i].b * o.y + worldFrustum[i].c * o.z);
     }
     vf[0] = saved0;
@@ -1180,12 +1157,11 @@ void worldTransformFrustum(Matrix34 *cam)
         frustumNormalSign[i][2] = worldFrustum[i].c > 0.0f;
     }
     for (int i = 0; i < 6; i++) {
-        Point3 *v = &clipViewFrustum[i];
-        float a = v->x * cam->m[0] + v->y * cam->m[1] + v->z * cam->m[2];
+        float a = clipViewFrustum[i].x * cam->m[0] + clipViewFrustum[i].y * cam->m[1] + clipViewFrustum[i].z * cam->m[2];
         worldClipFrustum[i].a = a;
-        float b = v->x * cam->m[3] + v->y * cam->m[4] + v->z * cam->m[5];
+        float b = clipViewFrustum[i].x * cam->m[3] + clipViewFrustum[i].y * cam->m[4] + clipViewFrustum[i].z * cam->m[5];
         worldClipFrustum[i].b = b;
-        float c = v->x * cam->m[6] + v->y * cam->m[7] + v->z * cam->m[8];
+        float c = clipViewFrustum[i].x * cam->m[6] + clipViewFrustum[i].y * cam->m[7] + clipViewFrustum[i].z * cam->m[8];
         worldClipFrustum[i].c = c;
         worldClipFrustum[i].d = -(a * o.x + b * o.y + c * o.z);
     }
@@ -1280,16 +1256,12 @@ void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
 {
     if (door < 0)
         return;
-    Point3 *at = &pos;
-    pos.x *= 4.0f;
-    pos.y *= 4.0f;
-    pos.z *= 4.0f;
+    pos *= 4.0f;
     float k = 32767.0f;
     float s = isin(heading);
     float c = icos(heading);
-    WorldDoor *d = &w->doors[door];
-    float dc = d->cosine;
-    float ds = d->sine;
+    float dc = w->doors[door].cosine;
+    float ds = w->doors[door].sine;
     float rc = (c * dc * 0.00003051851f - s * ds * 0.00003051851f) * k;
     float rs = (s * dc * 0.00003051851f + c * ds * 0.00003051851f) * k;
     int ncos = (int)floorf(rc + 0.5f);
@@ -1303,16 +1275,15 @@ void worldMoveDoor(_worldHeader *w, int door, Point3 pos, short heading)
     if (nsin < -0x8000)
         nsin = -0x8000;
     for (int i = 0; i < w->doors[door].count; i++) {
-        WorldDoor *dd = &w->doors[door];
-        WorldEntry *e = &w->entries[dd->first + i];
-        float x = dd->x + at->x;
-        float y = dd->y + at->y;
-        float z = dd->z + at->z;
+        float z = w->doors[door].z + pos.z;
+        WorldEntry *e = &w->entries[w->doors[door].first + i];
+        float x = w->doors[door].x + pos.x;
+        float y = w->doors[door].y + pos.y;
         if (e->flags & 0x40) {
             e->doorX = (int)(x * c - y * s);
             e->doorY = (int)(x * s + y * c);
         } else {
-            e->doorY = (int)(-x * s + y * c);
+            e->doorY = (int)(-s * x + y * c);
             e->doorX = (int)(x * c + y * s);
         }
         e->doorSin = nsin;
@@ -1466,27 +1437,17 @@ int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask
     int retry = 0;
     float stepLen = 24.0f < radius + radius ? 24.0f : radius + radius;
     Point3 cur = from;
-    Point3 dir;
-    Point3 *pd = &dir;
-    pd->x = to.x - from.x;
-    dir.y = to.y - from.y;
-    dir.z = 0.0f;
+    Point3 dir(to.x - from.x, to.y - from.y, 0.0f);
     float len = sqrtf(dir.x * dir.x + dir.y * dir.y);
     float inv = 1.0f / len;
-    pd->x = pd->x * inv;
-    dir.y = dir.y * inv;
-    dir.z = dir.z * inv;
+    dir *= inv;
     Point3 unit = dir;
     if (12.0f < len) {
         do {
             cur.z = worldFindStandHeight(w, cur, radius);
             float s = retry ? 3.0f : stepLen;
             s = len < s ? len : s;
-            Point3 move;
-            Point3 *pm = &move;
-            pm->x = dir.x * s;
-            move.y = dir.y * s;
-            move.z = dir.z * s;
+            Point3 move = dir * s;
             float t = worldClipMotion(w, cur, move, radius, mask, 0);
             if (t < 1.0f) {
                 if (retry)
@@ -1499,9 +1460,7 @@ int worldCanPass(_worldHeader *w, Point3 from, Point3 to, float radius, int mask
                         retry = 0;
                 }
                 len -= stepLen;
-                cur.x += move.x;
-                cur.y += move.y;
-                cur.z += move.z;
+                cur += move;
             }
         } while (12.0f < len);
     }
@@ -1804,8 +1763,8 @@ extern "C" float ceilf(float);
 float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
 {
     collisionPart *list[64];
-    Point3 d;
     Point3 r;
+    Point3 d;
     collisionFrame++;
     makeCollisionList(w, pos.x - radius, pos.y - radius, pos.x + radius, pos.y + radius, list, 64);
     radius *= 0.25f;
@@ -1821,10 +1780,9 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
             continue;
         d.x = pos.x - part->posX;
         d.y = pos.y - part->posY;
-        int flags = part->flags;
         float c = part->cosine * 0.00003051851f;
         float s = part->sine * 0.00003051851f;
-        if (flags & 1) {
+        if (part->flags & 1) {
             r.x = d.x * c + d.y * s;
             r.y = d.x * s - d.y * c;
         } else {
@@ -1835,19 +1793,17 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
         r.y *= 0.25f;
         int hx = (int)floorf(r.x);
         int hy = (int)floorf(r.y);
-        int x0 = map->x0;
-        int y0 = map->y0;
         int xmin = hx - cells;
         int xmax = hx + cells + 1;
         int ymin = hy - cells;
         int ymax = hy + cells + 1;
         int width = map->width;
         for (int y = ymin; y <= ymax; y++) {
-            int row = y - y0;
+            int row = y - map->y0;
             if (row < 0 || row >= map->height)
                 continue;
             for (int x = xmin; x <= xmax; x++) {
-                int col = x - x0;
+                int col = x - map->x0;
                 if (col < 0 || col >= width)
                     continue;
                 int h = (map->samples[row * width + col] >> 4) + part->height;
@@ -1879,8 +1835,8 @@ float worldFindStandHeight(_worldHeader *w, Point3 pos, float radius)
 float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
 {
     collisionPart *list[64];
-    Point3 d;
     Point3 r;
+    Point3 d;
     collisionFrame++;
     makeCollisionList(w, pos.x - radius, pos.y - radius, pos.x + radius, pos.y + radius, list, 64);
     radius *= 0.25f;
@@ -1906,9 +1862,8 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
         }
         r.x *= 0.25f;
         r.y *= 0.25f;
-        int hx = (int)floorf(r.x);
+        short hx = (int)floorf(r.x);
         int hy = (int)floorf(r.y);
-        int x0 = map->x0;
         int y0 = map->y0;
         int width = map->width;
         int xmin = hx - cells;
@@ -1920,7 +1875,7 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
             if (row < 0 || row >= map->height)
                 continue;
             for (int x = xmin; x <= xmax; x++) {
-                int col = x - x0;
+                int col = x - map->x0;
                 if (col < 0 || col >= width)
                     continue;
                 short sample = map->samples[row * width + col];
@@ -1943,8 +1898,8 @@ float worldTestForbidden(_worldHeader *w, Point3 pos, float radius)
 float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
 {
     collisionPart *list[64];
-    Point3 d;
     Point3 r;
+    Point3 d;
     collisionFrame++;
     makeCollisionList(w, pos.x - radius, pos.y - radius, pos.x + radius, pos.y + radius, list, 64);
     radius *= 0.25f;
@@ -1972,7 +1927,6 @@ float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
         r.y *= 0.25f;
         int hx = (int)floorf(r.x);
         int hy = (int)floorf(r.y);
-        int x0 = map->x0;
         int y0 = map->y0;
         int width = map->width;
         int xmin = hx - cells;
@@ -1980,11 +1934,11 @@ float worldFindHeight(_worldHeader *w, Point3 pos, float radius)
         int ymin = hy - cells;
         int ymax = hy + cells + 1;
         for (int y = ymin; y <= ymax; y++) {
-            int row = y - y0;
+            short row = y - y0;
             if (row < 0 || row >= map->height)
                 continue;
             for (int x = xmin; x <= xmax; x++) {
-                int col = x - x0;
+                int col = x - map->x0;
                 if (col < 0 || col >= width)
                     continue;
                 int h = (map->samples[row * width + col] >> 4) + part->height;
@@ -2429,10 +2383,7 @@ void worldDrawWorld(_worldHeader *w)
         return;
     if (!gameIsPaused()) {
         for (int i = 0; i < 64 && worldAnimation[i].active; i++) {
-            Point3 v;
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
+            Point3 v(0.0f, 0.0f, 0.0f);
             animAdvanceAnimationTime((AnimationState *)&worldAnimation[i], 1.0f, &v, 0, 0);
         }
     }
@@ -2447,60 +2398,55 @@ void worldDrawWorld(_worldHeader *w)
     stack[0].box[2][1] = 780.0f;
     int sp = 1;
     while (sp-- > 0) {
-        PrecacheNode *e = &stack[sp];
-        short *n = e->node;
+        short *n = stack[sp].node;
         short h = n[0];
         if (h & 0x8000) {
-            int mask = e->mask;
+            int mask = stack[sp].mask;
             int axis = (unsigned short)h & 0xFFF;
             int planeLo = ((unsigned short)n[3] | n[4] << 16);
             if (mask == 0x803F) {
                 stack[sp + 1].mask = 0x803F;
                 stack[sp + 1].node = n + 9 + n[9];
-                e->node = n + 10;
+                stack[sp].node = n + 10;
                 sp += 2;
             } else {
-                float planeHi = ((unsigned short)n[1] | n[2] << 16) * 4;
-                e->box[2][0] = ((unsigned short)n[5] | n[6] << 16) * 4;
-                e->box[2][1] = ((unsigned short)n[7] | n[8] << 16) * 4;
-                float oldHi = e->box[axis][1];
-                e->box[axis][1] = planeHi;
-                int lowMask = worldClipCubeToFrustum(e->box, mask);
-                e->box[axis][1] = oldHi;
-                float oldLo = e->box[axis][0];
-                e->box[axis][0] = planeLo * 4;
-                int highMask = worldClipCubeToFrustum(e->box, mask);
+                stack[sp].box[axis][1] = ((unsigned short)n[1] | n[2] << 16) * 4;
+                stack[sp].box[2][0] = ((unsigned short)n[5] | n[6] << 16) * 4;
+                stack[sp].box[2][1] = ((unsigned short)n[7] | n[8] << 16) * 4;
+                float oldHi = stack[sp].box[axis][1];
+                int lowMask = worldClipCubeToFrustum(stack[sp].box, mask);
+                stack[sp].box[axis][1] = oldHi;
+                float oldLo = stack[sp].box[axis][0];
+                stack[sp].box[axis][0] = planeLo * 4;
+                int highMask = worldClipCubeToFrustum(stack[sp].box, mask);
                 if (lowMask) {
                     if (highMask) {
-                        stack[sp + 1] = *e;
-                        e->box[axis][0] = oldLo;
-                        e->mask = lowMask;
-                        e->node = n + 10;
-                        e->box[axis][1] = planeHi;
+                        stack[sp + 1] = stack[sp];
+                        stack[sp].box[axis][0] = oldLo;
+                        stack[sp].mask = lowMask;
+                        stack[sp].node = n + 10;
                         stack[sp + 1].mask = highMask;
                         stack[sp + 1].node = n + 9 + n[9];
                         sp += 2;
                     } else {
-                        e->box[axis][0] = oldLo;
-                        e->mask = lowMask;
+                        stack[sp].box[axis][0] = oldLo;
+                        stack[sp].mask = lowMask;
                         sp += 1;
-                        e->node = n + 10;
-                        e->box[axis][1] = planeHi;
+                        stack[sp].node = n + 10;
                     }
                 } else if (highMask) {
                     sp += 1;
-                    e->mask = highMask;
-                    e->node = n + 9 + n[9];
+                    stack[sp].mask = highMask;
+                    stack[sp].node = n + 9 + n[9];
                 }
             }
         } else {
-            int mask = e->mask;
             for (int i = 0; i < h; i++) {
                 WorldEntry *entry = &w->entries[(unsigned short)n[1 + i]];
                 int clip = 0;
-                if (mask != 0x803F) {
+                if ((stack[sp].mask) != 0x803F) {
                     float box[3][2] = {{entry->minX, entry->maxX}, {entry->minY, entry->maxY}, {entry->minZ, entry->maxZ}};
-                    int inside = worldClipCubeToFrustum(box, mask);
+                    int inside = worldClipCubeToFrustum(box, (stack[sp].mask));
                     if (!inside)
                         continue;
                     clip = worldClipCubeToClipFrustum(box, inside) != 0x803F;

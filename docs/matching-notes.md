@@ -797,3 +797,23 @@ whose only difference is "a likely branch instead of a plain one" often had a **
 - **`eRand()` returns unsigned**: where retail has `bgez` on it, write `(int)eRand() < 0`, or the branch is optimised away.
 - **Arguments retail never sets are leftovers being passed on**: if a call lacks `move a3,zero; move t0,zero` while the
   registers still hold two earlier values, the source passed those values (Sparks::msg_collision's attack call).
+
+## File order, element or pointer, and two-instruction ifs (2026-12-24, third batch)
+
+- **Define functions in retail's order (their addresses).** A function that calls one defined above it in the file gets other
+  delay slots: `bnezl`/`beql` where retail has `bnez`/`beq`. When that is all that differs, move the caller above its callee,
+  with what it needs declared. This finished Orc::setState, VampireLord::setState, Goblin's and WoodElfSoldier's constructors
+  and HUDDrawFrame.
+- **An array element, or a pointer to it: retail chooses use by use.** `Trail *t = &trails[slot]` and `trails[slot].id` are
+  different code. Test the id on the element, then set the pointer inside the `if`; read one field through the array
+  (`inventory[screen].f34`) while the rest goes through the pointer. Took P_SplineTrail from 327/363 to a match.
+- **`xori v,x,0` before a `movn`/`movz`** is an `if (c) x = e;` whose `e` takes two or more instructions at first and one in the
+  end: `found = &list->items[i]` (msgShopBuy), a sign-extended global (hudRunNoControllers). A plain copy gives the bare movn.
+- Hand-written `if (a[1]) { do { ... } while (a[i]); }` was `for (int i = 1; a[i].id; i++)` on the array itself.
+- A vector helper that writes its result through a pointer from a local (`Point3 r; ...; *out = r;`) copies once; returning
+  the local copies twice, and returning `Point3(...)` stores in another order (cross in particledef.cpp).
+- `x = f(); y = field;` or the other way round shows in the delay slot of the call.
+- The compiler's output can depend on the length of the source path (docs of tools/fragile.py): test copies of a file under a
+  path as long as `src/main`, with the file's own name.
+- A header edit can flip a matched function whose code depends on the text before a name (Skeleton::setState: 7 layouts of 9 match).
+  Score every spot for that name's declaration and take one that matches in all of them, usually right after the header it needs.

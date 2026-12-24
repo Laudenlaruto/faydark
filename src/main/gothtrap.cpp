@@ -155,13 +155,11 @@ void AntTrap::msg_run()
     AutoProp::msg_run();
     if (fC0 & 1) {
         GameObject *list[128];
-        Point3 lo, hi;
+        Point3 hi, lo;
         lo.x = pos.x - radius;
         lo.y = pos.y - radius;
         lo.z = pos.z - radius;
-        hi.x = pos.x + radius;
-        hi.y = pos.y + radius;
-        hi.z = pos.z + radius;
+        hi = Point3(pos.x + radius, pos.y + radius, pos.z + radius);
         objectFindInBox(lo, hi, list, 128);
         for (int i = 0; list[i]; i++) {
             if (!(list[i]->flags & 8)) {
@@ -172,7 +170,7 @@ void AntTrap::msg_run()
     }
     if (frameNm % 30 == 0 && (anim.status & 0x80)) {
         GameObject *list[128];
-        Point3 lo, hi;
+        Point3 hi, lo;
         lo.x = pos.x - radius;
         lo.y = pos.y - radius;
         lo.z = pos.z - radius;
@@ -181,8 +179,11 @@ void AntTrap::msg_run()
         hi.z = pos.z + radius;
         objectFindInBox(lo, hi, list, 128);
         for (int i = 0; list[i]; i++) {
-            if ((list[i]->flags & 0x20) && !(list[i]->flags & 8))
-                animAddTransitionTo(&anim, trapAnim, 0.1f, 6);
+            if (!((list[i]->flags & 0x20)))
+                continue;
+            if ((list[i]->flags & 8))
+                continue;
+            animAddTransitionTo(&anim, trapAnim, 0.1f, 6);
         }
     }
 }

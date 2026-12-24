@@ -6,6 +6,67 @@
 void matMakeTransYaw(Matrix34 *m, Point3 pos, short yaw);
 void matRot(Matrix34 *m, int axis, short ang);
 
+extern GameObject::resourceMap wesResourceMap[];
+extern const char D_00474540[];         // "woodelfsoldier"
+extern const char D_00474550[];         // "woodelfarcher"
+extern const char D_00474560[];         // "woodelfspear"
+extern const char D_00474570[];         // "woodelfscout"
+int strticmp(const char *a, const char *b);
+void objectAddToRunList(GameObject *o);
+void objectAddToSlowRunList(GameObject *o);
+
+// Soldier, archer, spearman or scout (0 to 3: a random one that is mostly 0 unless the name says otherwise); the scout is
+// run every frame, the others from the slow list.
+WoodElfSoldier::WoodElfSoldier(Point3 pos, short h, char **tags, char *name)
+    : Creature(pos, h, wesResourceMap, (float)(int)(eRand() % 14 + 4), tags)
+{
+    c28 = 0x28;
+    moveSpeed = 100.0f;
+    turnSpeed = 1.2f;
+    radius = 20.0f;
+    createdFrame = frameNm;
+    flags64 |= 0x800040000LL;
+    flags |= 0x1000000;
+    active = 0;
+    state = 0;
+    arrowActive = 0;
+    setParameters(2.0f, 2.0f, 0.3f, 0.3f, 1.0f, 1);
+    charmTimer = -1;
+    f3C8 = 0;
+    variant = (unsigned short)(eRand() % 3);
+    if (variant != 0) {
+        if (eRand() % 3 != 0)
+            variant = 0;
+    }
+    if (!strticmp(name, D_00474540))
+        variant = 0;
+    else if (!strticmp(name, D_00474550))
+        variant = 1;
+    else if (!strticmp(name, D_00474560))
+        variant = 2;
+    else if (!strticmp(name, D_00474570))
+        variant = 3;
+    initType();
+    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
+    animInitState(&animation);
+    setState(0);
+    f100 = 0;
+    if (variant == 3) {
+        active = 1;
+        objectAddToRunList(this);
+    } else {
+        objectAddToSlowRunList(this);
+    }
+    setAnimEventFlags(0x11, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x18, 0.48f, 1, 1.1f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x19, 3.15f, 1, 3.9f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x22, 0.3f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x1B, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x23, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    setAnimEventFlags(0x26, 0.5f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
+    finishConstruction();
+}
+
 // Picks the model chunks of its variant (0: 0x80, 1: 0x100 and it becomes a commander, 3: 0x4000, else 0x200).
 void WoodElfSoldier::initType()
 {
@@ -249,70 +310,6 @@ void WoodElfSoldier::dropItem(int item)
     }
 }
 
-#ifdef NONMATCHING
-extern GameObject::resourceMap wesResourceMap[];
-extern const char D_00474540[];         // "woodelfsoldier"
-extern const char D_00474550[];         // "woodelfarcher"
-extern const char D_00474560[];         // "woodelfspear"
-extern const char D_00474570[];         // "woodelfscout"
-int strticmp(const char *a, const char *b);
-void objectAddToRunList(GameObject *o);
-void objectAddToSlowRunList(GameObject *o);
-
-// Draft, 233/236 aligned, same size (0x3b0): retail makes the first three name tests branch-likely (the next test's lui in
-// the delay slot); ours uses plain bnez with the same lui.
-// Soldier, archer, spearman or scout (0 to 3: a random one that is mostly 0 unless the name says otherwise); the scout is
-// run every frame, the others from the slow list.
-WoodElfSoldier::WoodElfSoldier(Point3 pos, short h, char **tags, char *name)
-    : Creature(pos, h, wesResourceMap, (float)(int)(eRand() % 14 + 4), tags)
-{
-    c28 = 0x28;
-    moveSpeed = 100.0f;
-    turnSpeed = 1.2f;
-    radius = 20.0f;
-    createdFrame = frameNm;
-    flags64 |= 0x800040000LL;
-    flags |= 0x1000000;
-    active = 0;
-    state = 0;
-    arrowActive = 0;
-    setParameters(2.0f, 2.0f, 0.3f, 0.3f, 1.0f, 1);
-    charmTimer = -1;
-    f3C8 = 0;
-    variant = (unsigned short)(eRand() % 3);
-    if (variant != 0) {
-        if (eRand() % 3 != 0)
-            variant = 0;
-    }
-    if (!strticmp(name, D_00474540))
-        variant = 0;
-    else if (!strticmp(name, D_00474550))
-        variant = 1;
-    else if (!strticmp(name, D_00474560))
-        variant = 2;
-    else if (!strticmp(name, D_00474570))
-        variant = 3;
-    initType();
-    activeChunks = modelGetActiveChunks((_modelHeader *)resources[1].anim, chunkSet);
-    animInitState(&animation);
-    setState(0);
-    f100 = 0;
-    if (variant == 3) {
-        active = 1;
-        objectAddToRunList(this);
-    } else {
-        objectAddToSlowRunList(this);
-    }
-    setAnimEventFlags(0x11, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x18, 0.48f, 1, 1.1f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x19, 3.15f, 1, 3.9f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x22, 0.3f, 1, 1.5f, 2, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x1B, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x23, 0.3f, 1, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    setAnimEventFlags(0x26, 0.5f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
-    finishConstruction();
-}
-#endif
 
 
 // Puts itself in the first free entry of the commander list.

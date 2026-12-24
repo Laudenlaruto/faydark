@@ -2,6 +2,7 @@
 #include "prop.h"
 #include "gameobject.h"     // Gold
 #include "net.h"
+#include "vec.h"
 
 // Picture `name` (e.g. "pic_sword3.tex"): group "pic_sword", entry id 3.
 item::pic *item::picFind(char *name)
@@ -983,7 +984,7 @@ void item::dropTreasure(Point3 pos, int angle, float height, float scale, float 
     }
     goldScale *= gameTreasureRamp();
     goldChance *= 65536.0f;
-    for (i = count; i > 0; i--) {
+    for (i = 0; i < count; i++) {
         if (syncRand() < goldChance)
             dropGold(pos, (int)((syncRand() % 40 + 40) * goldScale * 0.035f));
     }

@@ -320,15 +320,15 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
     float fx = o->x - (float)(mt_tiledata[tile].x0 * 0x2D0);
     float fy = o->y - (float)(mt_tiledata[tile].y0 * 0x2D0);
     Point3 pos;
-    pos.z = o->z;
     pos.x = fx;
     pos.y = fy;
+    pos.z = o->z;
     if (mt_tiledata[tile].rot == 1) {
         pos.y = fx;
         pos.x = (float)(mt_tiledata[tile].y1 * 0x2D0) - fy;
     } else if (mt_tiledata[tile].rot == 2) {
-        pos.y = (float)(mt_tiledata[tile].x1 * 0x2D0) - fy;
         pos.x = (float)(mt_tiledata[tile].y1 * 0x2D0) - fx;
+        pos.y = (float)(mt_tiledata[tile].x1 * 0x2D0) - fy;
     } else if (mt_tiledata[tile].rot == 3) {
         pos.x = fy;
         pos.y = (float)(mt_tiledata[tile].x1 * 0x2D0) - fx;
@@ -354,12 +354,11 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
         list = specialparse(tags, mt_tiledata[tile].rot, 0, pos, (char *)o->name);
     const char *a = o->name;
     const char *b = D_00485CF8;
-    int differs = 0;
+    unsigned int differs = 0;
     if (*b) {
         for (;;) {
-            char ca = *a++;
             char cb = *b++;
-            if ((_ctype_[ca + 1] & 1 ? ca + 0x20 : ca) != (_ctype_[cb + 1] & 1 ? cb + 0x20 : cb)) {
+            if ((_ctype_[(*a++) + 1] & 1 ? (*a++) + 0x20 : (*a++)) != (_ctype_[cb + 1] & 1 ? cb + 0x20 : cb)) {
                 differs = 1;
                 break;
             }
@@ -378,9 +377,9 @@ void doEntityDispatch(MTObjDef *o, int tile, delayedEntity *delayed, int *count,
     if (list == 0) {
         delayedEntity *d = &delayed[*count];
         d->pos = pos;
+        d->heading = o->heading + (mt_tiledata[tile].rot << 14);
         d->name = o->name;
         d->tags = tags;
-        d->heading = o->heading + (mt_tiledata[tile].rot << 14);
         (*count)++;
         d->rot = mt_tiledata[tile].rot;
     } else if (!filter || (userFilterFunction && userFilterFunction((char *)o->name))) {

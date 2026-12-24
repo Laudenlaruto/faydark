@@ -96,16 +96,15 @@ extern char D_00478098[];
 FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill) : GameObject(at, 0, 0)
 {
     light.worldDirW = 0.5009969473f;
-    light.worldCol[0] = 0xFF;
-    light.worldCol[1] = 0x80;
     light.worldCol[2] = 0;
+    light.worldCol[1] = 0x80;
+    light.worldCol[0] = 0xFF;
     light.worldCol[3] = -0x10;
     light.colR = 0xFF;
     light.colG = 0x80;
     light.colB = 0;
     light.f10 = -0x10;
-    light.radius = 0.0f;
-    light.worldRadius = 0.0f;
+    light.radius = light.worldRadius = 0.0f;
     light.intensity = 1.0f / 0.0f;
     light.worldDirZ = 1.0f / 0.0f;
     light.x = at.x;
@@ -121,22 +120,17 @@ FireStorm::FireStorm(int rank, GameObject *owner, Point3 at, Skill *skill) : Gam
     f9C = f90->getValue(1, f8C, owner) * 0xC;
     int n;
     int base;
-    if ((owner->flags & 0x60) != 0x20) {
-        f98 = 0.0f;
-        n = f90->getValue(2, f8C, owner);
-        base = frameNm;
-    } else {
+    if (!((owner->flags & 0x60) != 0x20)) {
         f98 = 40.49999619f;
-        void *mem = blockAlloc(0xBC);
-        if (mem) {
-            Point3 p;
-            p.x = at.x;
-            p.y = at.y;
-            p.z = at.z + 12.0f;
-            new (mem) LightEffect(p, 0, 1, 255.0f, 128.0f, 0, 100.0f, 255.0f, 128.0f, 0, 100.0f, (float)f9C, (float)(f9C * 2), 0, 0);
+        if (blockAlloc(0xBC)) {
+            new (blockAlloc(0xBC)) LightEffect(Point3(at.x, at.y, at.z + 12.0f), 0, 1, 255.0f, 128.0f, 0, 100.0f, 255.0f, 128.0f, 0, 100.0f, (float)f9C, (float)(f9C * 2), 0, 0);
         }
         n = f90->getValue(2, f8C, owner);
         base = (int)f98;
+    } else {
+        f98 = 0.0f;
+        n = f90->getValue(2, f8C, owner);
+        base = frameNm;
     }
     f94 = base + n * 0x3C;
     fA0 = 0;

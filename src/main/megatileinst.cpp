@@ -2,6 +2,7 @@
 #include "megatileinst.h"
 #include "swap.h"
 #include "vehicle.h"
+#include "vec.h"
 
 struct MegatileInstBank {
     int unk0;
@@ -480,10 +481,7 @@ Point2 getMegatileOriginalCenter(Point2 p)
 Point3 getMegatileOriginalPosition(Point3 p)
 {
     int i;
-    Point3 q;
-    q.x = p.x * 0.00138888880611f;
-    q.y = p.y * 0.00138888880611f;
-    q.z = p.z * 0.00138888880611f;
+    Point3 q(p.x * 0.00138888880611f, p.y * 0.00138888880611f, p.z * 0.00138888880611f);
     for (i = 0; mt_tiledata[i].a2 != -1;) {
         if (mt_tiledata[i].a7 <= q.x && mt_tiledata[i].a8 <= q.y && q.x <= mt_tiledata[i].a7 + mt_tiledata[i].a4 &&
             q.y <= mt_tiledata[i].a8 + mt_tiledata[i].a3) {
@@ -492,9 +490,7 @@ Point3 getMegatileOriginalPosition(Point3 p)
             c.x = (mt_tiledata[i].a7 * 2 + mt_tiledata[i].a4) * 360;
             c.y = (mt_tiledata[i].a8 * 2 + mt_tiledata[i].a3) * 360;
             c.z = 0;
-            d.x = p.x - c.x;
-            d.y = p.y - c.y;
-            d.z = p.z;
+            d = Point3(p.x - c.x, p.y - c.y, p.z);
             e = d;
             matIdent(&m);
             matRot(&m, 2, mt_tiledata[i].a2 << 14);

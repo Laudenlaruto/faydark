@@ -3,6 +3,7 @@
 // too many) and the loops keep different pointers in saved registers than retail (this+12*i walkers, hoisted constants).
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 class GameObject;
 void objectUpdateInGrid(GameObject *o);
@@ -62,12 +63,11 @@ int Vehicle::finalizePosition()
 {
     Point3 dd;
     Point3 hit;
-    Point3 c;
     Point3 v;
+    Point3 c;
     Point3 p;
     Point3 t;
     Point3 s;
-    Point3 d;
     Point3 *wp = wheelPos;
     char *b = (char *)this;
     for (int i = 0; i < wheelCount; i++, b += 12) {
@@ -105,20 +105,18 @@ int Vehicle::finalizePosition()
     for (int i = 0; i < wheelCount; i++) {
         float k = 1.0f - load[i];
         Point3 s;
+        s.z = down.z * k;
         s.x = down.x * k;
         s.y = down.y * k;
-        s.z = down.z * k;
         float len = *wheelRay[i] * 39.0f;
         t.x = s.x * len;
         t.y = s.y * len;
         t.z = s.z * len;
-        p.x = wp[i].x + t.x;
         p.y = wp[i].y + t.y;
         p.z = wp[i].z + t.z;
+        p.x = wp[i].x + t.x;
         contact[i] = p;
-        d.x = contact[i].x - pos.x;
-        d.y = contact[i].y - pos.y;
-        d.z = contact[i].z - pos.z;
+        Point3 d = contact[i] - pos;
         dd = d;
         matUntransform(&local[i], &orient, &dd);
         Point3 w = getParticleVelocity(&contact[i]);
@@ -126,8 +124,7 @@ int Vehicle::finalizePosition()
         wheels[i]->FinalizePosition();
     }
     resolveCreatureCollisions();
-    Point3 *vp = &vel;
-    float sq = vp->x * vp->x + vp->y * vp->y + vp->z * vp->z;
+    float sq = vel.x * vel.x + vel.y * vel.y + vel.z * vel.z;
     float z = 0.0f;
     speedSq = sq;
     if (sq < z)

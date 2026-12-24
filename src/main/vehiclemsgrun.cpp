@@ -3,6 +3,7 @@
 // the double-precision tail (fptodp/dpcmp on the camera pitch) and the register allocation have not been worked on.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 class GameObject;
 struct gameLinePathState;
@@ -113,7 +114,6 @@ public:
 void Vehicle::msg_run()
 {
     unsigned short buf[256];
-    Point3 t;
     if (objectIsOffGrid((GameObject *)this))
         return;
     if (f328 != 0.0f) {
@@ -122,13 +122,9 @@ void Vehicle::msg_run()
             f328 = 0.0f;
     }
     if (gameLineUpdatePosition((gameLinePathState *)path)) {
-        t.x = 0.0f;
-        t.y = -f380 * 0.5f;
-        t.z = 0.0f;
+        Point3 t(0.0f, -0.5f * f380, 0.0f);
         matTransform(&shift, &orient, &t);
-        shift.x += pos.x;
-        shift.y += pos.y;
-        shift.z += pos.z;
+        shift += pos;
     }
     if (localNmPlayersAlive >= 2 && !ai && driver != -1 && f3D4 != localNmPlayersAlive) {
         waiting = 1;
@@ -138,9 +134,9 @@ void Vehicle::msg_run()
         waiting = 0;
     }
     if (!waiting && helpPending && !hold && !hudInfoMessageShowing()) {
-        helpPending = 0;
         unsigned short *fmt = textGetString(D_00475F68);
         int a = gameButtonToIcon(0x40);
+        helpPending = 0;
         int b = gameButtonToIcon(0x80);
         usprintf(buf, fmt, (float)a, (float)b, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         hudSetInfoMessage(buf, 300, driver, 0);
@@ -156,15 +152,13 @@ void Vehicle::msg_run()
     doDriveline();
     doMisc();
     vfnC0();
-    if (hold || (!f860 && f2E4 == 0.0f && speedSq < 0.25f)) {
-        vel.x = 0.0f;
-        vel.z = 0.0f;
-        vel.y = 0.0f;
-    } else {
+    if (!(hold || (!f860 && f2E4 == 0.0f && speedSq < 0.25f))) {
         getNewRotAndPos(&force, &torque, D_00482164, 0, 0);
+    } else {
+        vel.x = vel.y = vel.z = 0.0f;
     }
     f860 = 0;
-    int bounces = 0;
+    short bounces = 0;
     int tries = 0;
     for (;;) {
         if (checkWallCollision()) {
@@ -199,11 +193,10 @@ void Vehicle::msg_run()
             continue;
         }
         if (!hold) {
-            Rider *c = player[who].creature;
-            if (!c || !(c->flags & 8)) {
+            if (!(player[who].creature) || !((player[who].creature)->flags & 8)) {
                 if (netPlayerIsConnected(who)) {
                     if ((pad[who].flags & 0x10) && ((int *)this)[0x3EC / 4 + who] != frameNm && !gameControlPaused) {
-                        if (!c || !(c->flags & 0x400000)) {
+                        if (!(player[who].creature) || !((player[who].creature)->flags & 0x400000)) {
                             player[who].leaveTimer = 20;
                             removePassenger(who);
                         }
@@ -216,8 +209,8 @@ void Vehicle::msg_run()
         r = rider[i];
         if (r && !gameControlPaused && (!player[who].creature || !(player[who].creature->flags & 0x400000))) {
             r->yaw += -pad[who].stickX * 3.0f;
-            float p = r->pitch - pad[who].stickY;
             float lim = 15.0f;
+            float p = r->pitch - pad[who].stickY;
             r->pitch = p < lim ? p : lim;
             if (r->pitch < -15.0f)
                 r->pitch = -15.0f;

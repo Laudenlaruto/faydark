@@ -5,6 +5,8 @@
 #include "math3d.h"
 #include "vec.h"
 #include "attribute.h"
+inline float length3(const Point3 &a) { return sqrtf(a.x * a.x + a.y * a.y + a.z * a.z); }
+inline float lengthSq(const Point3 &a) { return a.x * a.x + a.y * a.y + a.z * a.z; }
 
 extern GameObject::resourceMap bombResMap[];
 extern const char D_00477758[]; // "frequency"
@@ -39,9 +41,6 @@ int gamePositionVisible(Point3 *p, float range);
 void *blockAlloc(int size);
 extern const char D_004860C8[]; // "script"
 
-#ifdef NONMATCHING
-// NONMATCHING: 174/201 aligned, size 0x32c vs 0x328: the temporaries' stack layout differs (frame 0xF0 vs 0xE0, the
-// else branch's Point3 temporaries sit 0x10 higher) and the 1.18/(1/60) literals load into swapped registers.
 // Every f50 frames, if its position is visible, throws a FireBomblet from a random angle; with "skydrop" set it comes from
 // 401 away with a velocity towards the dropper, otherwise from a random distance 332..717 and 1037 below with none.
 void FireBomb::msg_run()
@@ -55,17 +54,15 @@ void FireBomb::msg_run()
                 dir.x = icos(a);
                 dir.y = isin(a);
                 dir.z = 0.0f;
-                float r = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y);
-                dir.x *= r;
-                dir.y *= r;
+                dir *= 1.0f / sqrtf(dot(dir, dir));
                 Point3 at;
                 if (f4E) {
                     Point3 vel;
                     at = pos + Point3(dir.x * 401.0f, dir.y * 401.0f, dir.z);
-                    vel.z = -7.03396368f;
+                    vel.z = -7.0339639f;
                     at.z += 357.0f;
-                    vel.x = (pos.x - at.x) * 1.179984927f * 0.01666666567f;
-                    vel.y = (pos.y - at.y) * 1.179984927f * 0.01666666567f;
+                    vel.x = (pos.x - at.x) * 1.17998497f * 0.016666667f;
+                    vel.y = (pos.y - at.y) * 1.17998497f * 0.016666667f;
                     void *p = blockAlloc(sizeof(FireBomblet));
                     if (p)
                         new (p) FireBomblet(pos, this->heading, (char *)&f4D, at, &vel, f4F);
@@ -81,7 +78,6 @@ void FireBomb::msg_run()
         }
     }
 }
-#endif
 
 FireBomblet::~FireBomblet() { lightDeactivate(&light); }
 
@@ -167,27 +163,19 @@ static inline Point3 randomInSphere()
 FireBombletJr::FireBombletJr(FireBomblet *parent) : GameObject(parent->pos + randomInSphere() * 5.0f, bombResMap, 0)
 {
     c28 = 6;
-    Point3 dir;
-    dir.x = parent->f4C.x;
-    dir.y = parent->f4C.y;
-    dir.z = 0.0f;
-    Point3 up;
-    up.x = 0.0f;
-    up.y = -1.0f;
-    up.z = 0.0f;
+    Point3 dir(parent->f4C.x, parent->f4C.y, 0.0f);
+    Point3 up(0.0f, -1.0f, 0.0f);
     radius = 6.0f;
     flags = 0x4001;
-    float len = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    float len = length3(dir);
     heading = parent->heading + (unsigned)syncRand() % 32000 - 0x4000;
     Matrix33 m;
     matIdent(&m);
     matRot(&m, 2, heading);
     matTransform(&f4C, &m, &up);
     float s = len * 0.5f + syncRand() * 0.0000152587890625f * 0.5f;
-    f4C.x *= s;
-    f4C.z *= s;
-    f4C.y *= s;
-    if (f4C.x * parent->f4C.x + f4C.y * parent->f4C.y + f4C.z * parent->f4C.z < 0.0f) {
+    f4C *= s;
+    if (dot(f4C, parent->f4C) < 0.0f) {
         f4C.x = -f4C.x;
         f4C.y = -f4C.y;
     }
@@ -245,14 +233,10 @@ void fxFlyingFire(Point3 *at, Point3 *dir, float a, float b, bool c);
 // floor (dies if nearly still, or once below f60); every 8th frame it burns (attack of kind 0x15) whatever is in its box.
 void FireBombletJr::msg_run()
 {
-    Point3 *p = &pos;
-    Point3 *v = &f4C;
     int dead = 0;
     int hit = 0;
     int done = 0;
-    p->x += v->x;
-    p->y += v->y;
-    p->z += v->z;
+    pos += f4C;
     f4C.z += -0.1097319648f;
     if (f4C.z < -7.03396368f) {
         f4C.z = -7.03396368f;
@@ -263,7 +247,7 @@ void FireBombletJr::msg_run()
     if (!done) {
         float floor = worldFindHeight(world, pos, 4.0f) + radius;
         if (pos.z <= floor) {
-            if (sqrtf(v->x * v->x + v->y * v->y + v->z * v->z) < 1.0f) {
+            if (sqrtf(lengthSq(f4C)) < 1.0f) {
                 dead = 1;
             } else {
                 if (floor - pos.z > 18.0f) {
@@ -295,12 +279,12 @@ void FireBombletJr::msg_run()
     }
     if (pos.z < f60)
         dead = 1;
-    if (!dead) {
+    if (dead) {
+        objectAddToDeleteList(this);
+    } else {
         fxFlyingFire(&pos, &f4C, 0.0f, (float)(unsigned char)c28, true);
         if (hit)
             f5C /= 2;
-    } else {
-        objectAddToDeleteList(this);
     }
 }
 #endif
@@ -320,18 +304,15 @@ void FireBomblet::bounce()
     if (!f9A)
         soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00477728, (char *)D_00477768), this, 1.0f);
     f9A++;
-    Point3 *v = &f4C;
     float k = !f9B ? 0.5f : 0.3299999833f;
+    Point3 *v = &f4C;
+    v->z *= k;
     v->x *= k;
     v->y *= k;
-    v->z *= k;
     if (f4C.z < 0.0f) {
         f4C.z = -f4C.z;
         if (f9A != 1 && fAC && *(signed char *)fAC < 3 && (syncRand() & 3) == 0) {
-            Point3 p;
-            p.x = pos.x;
-            p.y = pos.y;
-            p.z = fA0 + 1.0f;
+            Point3 p(pos.x, pos.y, fA0 + 1.0f);
             floorAdd(p, syncRand(), 6.0f, 9, 0);
             (*(unsigned char *)fAC)++;
         }

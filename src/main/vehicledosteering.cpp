@@ -4,6 +4,7 @@
 #ifdef NONMATCHING
 #include "player.h"
 #include "math3d.h"
+#include "vec.h"
 
 extern "C" float atan2f(float, float);
 extern "C" float acosf(float);
@@ -150,22 +151,15 @@ skip:
     if (cutMode)
         stick = f2F0;
     Point3 v = vel;
-    Point3 dir;
-    dir.x = orient[0];
-    dir.y = orient[1];
-    dir.z = 0.0f;
+    Point3 dir(orient[0], orient[1], 0.0f);
     float inv = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y);
-    dir.x *= inv;
-    dir.y *= inv;
-    dir.z *= inv;
+    dir *= inv;
     float len2 = v.x * v.x + v.y * v.y + v.z * v.z;
     float k = 1.0f / len2;
-    v.x *= k;
-    v.y *= k;
-    v.z *= k;
+    v *= k;
     float ang = 0.0f;
     if (2.0f < len2)
-        ang = 90.0f - acosf(v.x * dir.x + v.y * dir.y + v.z * dir.z) * D_00482200;
+        ang = 90.0f - acosf(dot(v, dir)) * D_00482200;
     ang *= 0.5f;
     float want;
     if (driver != -1 && (stick < 0.0f ? -stick : stick) > 0.125f)

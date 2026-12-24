@@ -311,10 +311,6 @@ extern const char D_00468FA0[], D_00468FB0[], D_00468FC0[], D_00468FD0[], D_0046
                                         // the heading and the five resistance names of the stats screen
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
-#ifdef NONMATCHING
-// Draft, 90/150 aligned, same size: the loop is retail's instruction for instruction; only the set-up differs (retail loads the
-// font and starts the multiply for player[] first, copies the two tables with other temporaries and forms the player's
-// address after them). Moving the player's address, or naming the player's number, made it worse.
 // Draws the resistances box of the stats screen of player `p`: the heading, then the five resistances of the player's
 // creature as percentages.
 void displayResistances(int p)
@@ -323,7 +319,7 @@ void displayResistances(int p)
                       (char *)D_00468FD0, (char *)D_00468FE8, (char *)D_00469000};
     int pos[6][2] = {{0x111, 0x9C}, {0x27, 7}, {0x27, 0x38}, {0x27, 0x6B}, {0x27, 0x9E}, {0x27, 0xCC}};
     InventoryState *s = &statsScreen[p];
-    PlayerGold *g = &player[s->f34];
+    PlayerGold *g = &player[statsScreen[p].f34];
     fontStart(smallFont, 6, 0x80323C3C, -1);
     fontColor(0x80323C3C, -1, 0);
     for (int i = 0; i < 6; i++) {
@@ -339,7 +335,6 @@ void displayResistances(int p)
     }
     fontEnd();
 }
-#endif
 
 #ifdef NONMATCHING
 // Draft, 121/144 aligned, 0x220 vs 0x240: retail has a separate `language == 3` case that zeroes the two offsets (already zero:

@@ -14,6 +14,13 @@ Newest first. One entry per working session / scheduled run.
 - No match: the three projectile clone() drafts with other types for MissileWeapon's members.
 - **Needs a host change** (still): the `__tf` functions of main/GameObject_3 need flags in config/cflags.txt. A swap search
   like this one would also be worth adding to tools/ (the farm's random search had missed the swap above).
+## 2026-12-24 (interactive, second): file order, elements or pointers
+- Matched (15): Orc::setState, VampireLord::setState, HUDDrawFrame, the Goblin and WoodElfSoldier constructors, P_CircleTrail,
+  P_SplineTrail, P_StartTrail, DiseaseCloud::msg_run, FireBomb::msg_run, HammerOfWrath::msg_draw, displayResistances,
+  inventoryExit, padInit, msgShopBuy. About 60 other drafts are closer.
+- dropItem, textureInternalInit, coreStartLoadingScreen and objectCheck are matched with tools/fakematch_exceptions.txt.
+- Exact but refused by the fake-match rule, for the owner to decide: Goblin::setState and soundError (a direct copy of $ra).
+- tools/rewrites.py turned `x = x * a + b` into `x *= a + b`; fixed (no matched function was affected).
 
 ## 2026-12-24 (scheduled run, 05:53 UTC): member types on near misses
 - Progress 36.437% of code bytes, 6297 functions (from 36.401%, 6294).

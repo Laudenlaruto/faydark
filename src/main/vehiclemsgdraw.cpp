@@ -4,6 +4,7 @@
 // assignment and the float scheduling of the two copies differ.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 struct _modelHeader;
 struct _texture;
@@ -67,7 +68,6 @@ void Vehicle::msg_draw()
     modelResetOptionalParams();
     Rider **r = riders;
     Point3 *so = seatOffset;
-    Point3 *p = &pos;
     for (int i = 3; i >= 0; i--, r++, so++) {
         if (*r) {
             m.m[0] = orient.m[0];
@@ -82,9 +82,7 @@ void Vehicle::msg_draw()
             matRot(&m, 2, (short)(int)((*r)->yaw * 0.0055555553f * 32767.0f));
             matRot(&m, 0, (short)(int)((*r)->pitch * 0.0055555553f * 32767.0f));
             matTransform(&t, &orient, so);
-            t.x = p->x + t.x;
-            t.y = p->y + t.y;
-            t.z = p->z + t.z;
+            t += pos;
             m.m[9] = t.x;
             m.m[10] = t.y;
             m.m[11] = t.z;

@@ -3,6 +3,7 @@
 // allocation and the particle block's scheduling have not been worked on.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 class GameObject {
 public:
@@ -91,8 +92,7 @@ void Vehicle::doMisc()
         if (seatLoad[i]) {
             getSeatPosition(i, &seat);
             matUntransform(&local2, &orient, &seat);
-            force.x = 0.0f;
-            force.y = 0.0f;
+            force.x = force.y = 0.0f;
             force.z = (float)-seatLoad[i] * D_004821CC;
             accumForceAndTorque(&local2, &force, 0);
             seatLoad[i] = 0;
@@ -114,32 +114,22 @@ void Vehicle::doMisc()
     for (int i = 0; i < smokeCount; i++) {
         if (!on || frameNm % smokeCount != i)
             continue;
-        Point3 at;
         Point3 vel;
+        Point3 at;
         Point3 rnd;
         matTransform(&at, &orient, &smoke[i].a);
-        at.x += pos.x;
-        at.y += pos.y;
-        at.z += pos.z;
+        at += pos;
         matTransform(&vel, &orient, &smoke[i].b);
-        vel.x *= rate;
-        vel.y *= rate;
-        vel.z *= rate;
+        vel *= rate;
         do {
             rnd.x = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             rnd.y = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
             rnd.z = (float)((GameObject *)this)->eRand() * (1.0f / 65536.0f) * 2.0f - 1.0f;
-        } while (1.0f < rnd.x * rnd.x + rnd.y * rnd.y + rnd.z * rnd.z);
-        rnd.x *= 4.0f;
-        rnd.y *= 4.0f;
-        rnd.z *= 4.0f;
-        vel.x += rnd.x;
-        vel.y += rnd.y;
-        vel.z += rnd.z;
+        } while (1.0f < dot(rnd, rnd));
+        rnd *= 4.0f;
+        vel += rnd;
         Point3 pv = getParticleVelocity(&at);
-        vel.x += pv.x;
-        vel.y += pv.y;
-        vel.z += pv.z;
+        vel += pv;
         P_AddParticle(&lavaSteamParticle, &at, &vel, 0.0f);
     }
 }

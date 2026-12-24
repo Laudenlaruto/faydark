@@ -107,24 +107,17 @@ void SpellHarmTouch::attack(GameObject *target, int *minDamage, int *maxDamage)
     caster->glow.g = (int)(t * 128.0f);
     caster->glow.g2 = (int)(t * 128.0f);
     if (target->flags & 0x20) {
-        for (int i = 0x65; i >= 0; i--) {
-            int n = eRand() % modelGetNmShadowPoints(target->getModel());
-            Point3 at;
+        for (int i = 0; i < 102; i++) {
+            unsigned int n = eRand() % modelGetNmShadowPoints(target->getModel());
             Point3 dir;
+            Point3 at;
             modelGetShadowPos(target->getModel(), 0, target->pos, target->heading, n, &at, 0, 0, 1.0f);
-            dir.x = at.x - caster->pos.x;
-            dir.y = at.y - caster->pos.y;
-            dir.z = 0.0f;
+            dir = at - caster->pos;
             P_AddParticle(&harm1, &at, &dir, 0.0f);
             P_AddParticle(&harm2, &at, &dir, 0.0f);
         }
-        void *mem = blockAlloc(0xBC);
-        if (mem) {
-            Point3 p;
-            p.x = target->pos.x;
-            p.y = target->pos.y;
-            p.z = target->pos.z + 73.0f;
-            new (mem) LightEffect(p, 0, 0, 83.0f, 218.0f, 73.0f, 0, 0, 0, 0, 0, 216.0f, 60.0f);
+        if (blockAlloc(0xBC)) {
+            new (blockAlloc(0xBC)) LightEffect((target->pos + Point3(0.0f, 0.0f, 73.0f)), 0, 0, 83.0f, 218.0f, 73.0f, 0, 0, 0, 0, 0, 216.0f, 60.0f);
         }
         *minDamage = skill->getDamage(0, rank, caster);
         *maxDamage = *minDamage + (int)((float)eRand() * 0.0000152587890625f);

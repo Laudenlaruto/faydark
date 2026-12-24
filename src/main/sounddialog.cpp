@@ -356,7 +356,7 @@ DialogDirEntry *soundFindGlobalDialog(int index)
         }
         res = &dir[index];
     }
-    return res;
+    return &dir[index];
 }
 #endif
 

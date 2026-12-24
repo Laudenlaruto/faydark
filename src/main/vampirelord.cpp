@@ -21,6 +21,167 @@ void VampireLord::msg_hurt(float damage, GameObject *from, int kind)
     }
 }
 
+void animGlobalSync(AnimationState *a);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+
+
+// The lord's states pick an animation of its model; the wings flag (0x3C0) selects the flying variants, states 14 to 17
+// are the attacks that count down the combo counter at 0x3D4, 10 dies. It goes back to a lord (convertToLord) after every state
+// but 7 and 10 while it is a bat.
+void VampireLord::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200LL;
+    switch (newState) {
+    case 0:
+        f100 = stunStart + eRand() % 0x5A + 0x5A;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = getSmartRandomDestination(300);
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
+        break;
+    case 21:
+        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
+        f3C8 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.4f, 6);
+        f100 = (int)((double)stunStart + 90.0);
+        break;
+    case 7:
+        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
+        f3C8 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
+        f100 = stunStart + 0xF0;
+        break;
+    case 3:
+        if (state != 3) {
+            if (f3C0)
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0x803);
+            else
+                animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
+            animGlobalSync(&animation);
+        }
+        break;
+    case 5:
+        if (f3C0)
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
+        else
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        break;
+    case 18:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 6);
+        f100 = stunStart + eRand() % 0x78 + 0xB4;
+        break;
+    case 19:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.5f, 4);
+        animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x20);
+        f3CC = 0;
+        f100 = stunStart + eRand() % 0x78 + 0x12C;
+        break;
+    case 6:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
+        f100 = 0x14;
+        break;
+    case 20:
+        flags64 |= 0x200LL;
+        if (f3C0) {
+            if (f3D4 >= 3)
+                soundPlaySequence((AnimationHeader *)resources[23].anim, this, 1.0f);
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 3);
+        } else {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 3);
+        }
+        break;
+    case 13: {
+        float t = 0.1f;
+        f3E0 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, t, 3);
+        animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, t, t, 0x808);
+        f3CC = 0;
+        break;
+    }
+    case 14:
+        if (f3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (f3D4 == 1)
+                f3DC = stunStart + eRand() % 3 * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (f3D4)
+            f3D4--;
+        break;
+    case 15:
+        if (f3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (f3D4 == 1)
+                f3DC = stunStart + eRand() % 3 * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (f3D4)
+            f3D4--;
+        break;
+    case 16:
+        if (f3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (f3D4 == 1)
+                f3DC = stunStart + eRand() % 3 * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (f3D4)
+            f3D4--;
+        break;
+    case 17:
+        f3E0 = 0;
+        if (f3D4 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
+            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.2f, 0.2f, 0x808);
+        } else {
+            if (f3D4 == 1)
+                f3DC = stunStart + (eRand() & 3) * 60 + 0xF0;
+            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.2f, 0.2f, 0x808);
+        }
+        if (f3D4)
+            f3D4--;
+        break;
+    case 9:
+        newState = 8;
+    case 8:
+        if (state == 6 && (animation.status & 8)) {
+            newState = state;
+            break;
+        }
+        if (f3C0 && (flags64 & 0x200)) {
+            animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 0x810);
+            break;
+        }
+        newState = state;
+        break;
+    case 10:
+        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "vampirefang");
+        f3C8 = 0;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
+        f100 = stunStart + eRand() % 0xB4 + 0xB4;
+        vfnC0();
+        break;
+    case 22:
+        break;
+    }
+    if (hasCustomModel) {
+        if (newState != 7 && newState != 10)
+            convertToLord();
+    }
+    state = newState;
+}
+
 // Turns back into a lord: an explosion with its sound, its own model is used again with the animation of resource 3, and the flags 0x1 and 0x100000 are
 // cleared.
 void VampireLord::convertToLord()
@@ -356,167 +517,6 @@ void Vampire::msg_run()
     }
 }
 
-#ifdef NONMATCHING
-
-// Draft: the lord's states pick an animation of its model; the wings flag (0x3C0) selects the flying variants, states 14 to 17
-// are the attacks that count down the combo counter at 0x3D4, 10 dies. It goes back to a lord (convertToLord) after every state
-// but 7 and 10 while it is a bat.
-// NONMATCHING: 507/508 identical, same size 0x7f0; only the last test (newState != 10) is a plain beq here against a branch-likely
-// (beql with the state reload in its delay slot) in retail.
-void VampireLord::setState(int newState)
-{
-    if (setStateProcessing(&newState))
-        return;
-    flags64 &= ~0x200LL;
-    switch (newState) {
-    case 0:
-        f100 = stunStart + eRand() % 0x5A + 0x5A;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
-        break;
-    case 1:
-        resetRouting();
-        wanderTarget = getSmartRandomDestination(300);
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
-        break;
-    case 21:
-        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
-        f3C8 = 0;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = (int)((double)stunStart + 90.0);
-        break;
-    case 7:
-        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
-        f3C8 = 0;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = stunStart + 0xF0;
-        break;
-    case 3:
-        if (state != 3) {
-            if (f3C0)
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 0x803);
-            else
-                animAddTransitionTo(&animation, (AnimationHeader *)resources[19].anim, 0.1f, 0x803);
-            animGlobalSync(&animation);
-        }
-        break;
-    case 5:
-        if (f3C0)
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 3);
-        else
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
-        break;
-    case 18:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[4].anim, 0.1f, 6);
-        f100 = stunStart + eRand() % 0x78 + 0xB4;
-        break;
-    case 19:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.5f, 4);
-        animAddOneShot(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 0.1f, 0x20);
-        f3CC = 0;
-        f100 = stunStart + eRand() % 0x78 + 0x12C;
-        break;
-    case 6:
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.1f, 3);
-        f100 = 0x14;
-        break;
-    case 20:
-        flags64 |= 0x200LL;
-        if (f3C0) {
-            if (f3D4 >= 3)
-                soundPlaySequence((AnimationHeader *)resources[23].anim, this, 1.0f);
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[11].anim, 0.3f, 3);
-        } else {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[3].anim, 0.3f, 3);
-        }
-        break;
-    case 13: {
-        float t = 0.1f;
-        f3E0 = 0;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, t, 3);
-        animAddOneShot(&animation, (AnimationHeader *)resources[8].anim, t, t, 0x808);
-        f3CC = 0;
-        break;
-    }
-    case 14:
-        if (f3D4 == 0) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
-            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.2f, 0.2f, 0x808);
-        } else {
-            if (f3D4 == 1)
-                f3DC = stunStart + eRand() % 3 * 60 + 0xF0;
-            animAddOneShot(&animation, (AnimationHeader *)resources[13].anim, 0.2f, 0.2f, 0x808);
-        }
-        if (f3D4)
-            f3D4--;
-        break;
-    case 15:
-        if (f3D4 == 0) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
-            animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.2f, 0.2f, 0x808);
-        } else {
-            if (f3D4 == 1)
-                f3DC = stunStart + eRand() % 3 * 60 + 0xF0;
-            animAddOneShot(&animation, (AnimationHeader *)resources[14].anim, 0.2f, 0.2f, 0x808);
-        }
-        if (f3D4)
-            f3D4--;
-        break;
-    case 16:
-        if (f3D4 == 0) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
-            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.2f, 0.2f, 0x808);
-        } else {
-            if (f3D4 == 1)
-                f3DC = stunStart + eRand() % 3 * 60 + 0xF0;
-            animAddOneShot(&animation, (AnimationHeader *)resources[15].anim, 0.2f, 0.2f, 0x808);
-        }
-        if (f3D4)
-            f3D4--;
-        break;
-    case 17:
-        f3E0 = 0;
-        if (f3D4 == 0) {
-            animAddTransitionTo(&animation, (AnimationHeader *)resources[7].anim, 0.1f, 0x803);
-            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.2f, 0.2f, 0x808);
-        } else {
-            if (f3D4 == 1)
-                f3DC = stunStart + (eRand() & 3) * 60 + 0xF0;
-            animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.2f, 0.2f, 0x808);
-        }
-        if (f3D4)
-            f3D4--;
-        break;
-    case 9:
-        newState = 8;
-    case 8:
-        if (state == 6 && (animation.status & 8)) {
-            newState = state;
-            break;
-        }
-        if (f3C0 && (flags64 & 0x200)) {
-            animAddOneShot(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0.1f, 0x810);
-            break;
-        }
-        newState = state;
-        break;
-    case 10:
-        soundPlaySequence((AnimationHeader *)resources[24].anim, this, 1.0f);
-        dropTreasure(pos, heading, 36.0f, 2.0f, 1.6f, 0.6f, 1.4f, 0.25f, "vampirefang");
-        f3C8 = 0;
-        animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 6);
-        f100 = stunStart + eRand() % 0xB4 + 0xB4;
-        vfnC0();
-        break;
-    case 22:
-        break;
-    }
-    if (hasCustomModel) {
-        if (newState != 7 && newState != 10)
-            convertToLord();
-    }
-    state = newState;
-}
-#endif
 
 extern GameObject::resourceMap vampirelordResourceMap[];
 extern char D_004858C8[]; // "wings"

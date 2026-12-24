@@ -99,20 +99,22 @@ void floorAdd(Point3 at, short heading, float size, int kind, int expand)
     if (n >= 31)
         return;
     unsigned col = lightFloorSprite(at);
-    FloorEntry *e = &s->e[n];
-    e->r = col & 0xFF;
-    e->g = (col >> 8) & 0xFF;
-    e->b = (col >> 16) & 0xFF;
-    e->a = 0x80;
-    e->x = (int)(at.x * 4.0f);
-    e->y = (int)(at.y * 4.0f);
-    e->z = (int)((at.z + 3.0f) * 4.0f);
-    e->big = (unsigned)kind < 3 ? 1 : 0;
-    e->cs = (int)(icos(heading) * size * 4.0f);
-    e->sn = (int)(isin(heading) * size * 4.0f);
-    e->tex = 0x3D3 + kind * 2;
+    s->e[n].r = col & 0xFF;
+    s->e[n].b = (col >> 16) & 0xFF;
+    s->e[n].g = (col >> 8) & 0xFF;
+    s->e[n].a = 0x80;
+    s->e[n].x = (int)(at.x * 4.0f);
+    s->e[n].y = (int)(at.y * 4.0f);
+    s->e[n].z = (int)((at.z + 3.0f) * 4.0f);
+    if ((unsigned)kind < 3)
+        s->e[n].big = 1;
+    else
+        s->e[n].big = 0;
+    s->e[n].tex = 0x3D3 + kind * 2;
+    s->e[n].cs = (int)(icos(heading) * size * 4.0f);
+    s->e[n].sn = (int)(isin(heading) * size * 4.0f);
     s->count++;
-    s->bigCount += e->big;
+    s->bigCount += s->e[n].big;
     if (at.z < (float)s->minZ)
         s->minZ = (int)at.z;
     if ((float)s->maxZ < at.z)
@@ -125,12 +127,11 @@ void floorAdd(Point3 at, short heading, float size, int kind, int expand)
                 break;
         }
         if (i < 16) {
-            ExpandEntry *x = &expandList[i];
-            x->pad0C = 0;
-            x->target = &s->e[n];
-            x->size = size;
-            x->heading = heading;
-            x->kind = expand;
+            expandList[i].pad0C = 0;
+            expandList[i].size = size;
+            expandList[i].heading = heading;
+            expandList[i].kind = expand;
+            expandList[i].target = &s->e[n];
         }
     }
 }
@@ -159,26 +160,25 @@ inline float sqrtf(float x) { return __builtin_sqrtf(x); }
 // least 0x100 bytes of `size` remain; returns the bytes written.
 int floorGetSaveInfo(char *buf, int size)
 {
-    int count = 0;
-    char *base = buf;
     char *p = buf + 8;
+    short count = 0;
+    char *base = buf;
     if (size >= 0x15) {
         for (int k = 0; k < 31; k++) {
             for (int gy = 0; gy < 30; gy++) {
                 for (int gx = 0; gx < 30; gx++) {
                     FloorSprite *s = sprGrid[gy * 30 + gx];
                     if (s && k < s->count) {
-                        FloorEntry *e = &s->e[k];
                         SavedFloorPacked r;
-                        r.x = e->x;
-                        r.y = e->y;
-                        r.z = e->z;
+                        r.x = s->e[k].x;
+                        r.y = s->e[k].y;
+                        r.z = s->e[k].z;
                         count++;
-                        r.f = (e->tex - 0x3D3) >> 1;
-                        r.w = (int)(sqrtf((float)(e->cs * e->cs + e->sn * e->sn)) + 0.5f);
-                        r.e = iatan2((float)e->cs, (float)e->sn);
-                        *(SavedFloorPacked *)p = r;
+                        r.f = (s->e[k].tex - 0x3D3) >> 1;
+                        r.w = (int)(sqrtf((float)(s->e[k].cs * s->e[k].cs + s->e[k].sn * s->e[k].sn)) + 0.5f);
+                        r.e = iatan2((float)s->e[k].cs, (float)s->e[k].sn);
                         p += 12;
+                        *(SavedFloorPacked *)p = r;
                         if (size - 0x100 < p - base)
                             goto done;
                     }

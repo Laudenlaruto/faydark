@@ -3,6 +3,7 @@
 // then the corrected spring forces applied; the saved copies and loop shapes follow retail, scheduling and registers do not.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 struct Quat {
     float v[4];
@@ -56,16 +57,11 @@ void Vehicle::doSuspension()
     Point3 t;
     Point3 w;
     Point3 r;
-    Point3 up;
     savedVel = vel;
     savedSpin = spin;
     savedPos = pos;
     savedQuat = quat;
-    force.x = 0.0f;
-    force.y = 0.0f;
-    force.z = 0.0f;
-    torque.x = 0.0f;
-    torque.y = 0.0f;
+    force.x = force.y = force.z = torque.x = torque.y = 0.0f;
     torque.z = 0.0f;
     for (int i = 0; i < wheelCount; i++) {
         float x = load[i];
@@ -82,22 +78,21 @@ void Vehicle::doSuspension()
                 k = k * ray[3];
             spring[i] = spring[i] + d * 60.0f * -k;
         }
-        t.x = down.x * spring[i];
-        t.y = down.y * spring[i];
-        t.z = down.z * spring[i];
+        t = down * spring[i];
         accumForceAndTorque(&local[i], &t, 1);
     }
     getNewRotAndPos(&force, &torque, D_004821D0, 0, 1);
-    trialPos = pos;
     trialOrient = orient;
+    trialPos = pos;
     quatToMat(&orient, &quat);
     vel = savedVel;
     spin = savedSpin;
     pos = savedPos;
     quat = savedQuat;
+    Point3 up;
+    up.z = -trialOrient.m[8];
     up.x = -trialOrient.m[6];
     up.y = -trialOrient.m[7];
-    up.z = -trialOrient.m[8];
     float next[4];
     for (int i = 0; i < wheelCount; i++) {
         if (spring[i] == 0.0f) {
@@ -105,13 +100,9 @@ void Vehicle::doSuspension()
             continue;
         }
         matTransform(&w, &trialOrient, &local[i]);
-        w.x += trialPos.x;
-        w.y += trialPos.y;
-        w.z += trialPos.z;
-        r.x = w.x - contact[i].x;
-        r.y = w.y - contact[i].y;
-        r.z = w.z - contact[i].z;
-        next[i] = load[i] + (up.x * r.x + up.y * r.y + up.z * r.z) / (*wheelRay[i] * 39.0f);
+        w += trialPos;
+        r = w - contact[i];
+        next[i] = load[i] + (up.x * r.x + up.y * r.y + r.z * up.z) / (*wheelRay[i] * 39.0f);
     }
     for (int i = 0; i < wheelCount; i++) {
         if (load[i] == 0.0f && next[i] == 0.0f)
@@ -126,9 +117,7 @@ void Vehicle::doSuspension()
             s = s + d * 60.0f * -k;
         }
         float m = (s + spring[i]) * 0.5f;
-        t.x = down.x * m;
-        t.y = down.y * m;
-        t.z = down.z * m;
+        t = down * m;
         accumForceAndTorque(&local[i], &t, 0);
     }
 }

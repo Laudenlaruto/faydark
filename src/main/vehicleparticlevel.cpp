@@ -2,6 +2,7 @@
 // NONMATCHING draft, 25/75 aligned, same size +4: retail keeps the cross-product temporaries in a different order/registers.
 #ifdef NONMATCHING
 #include "math3d.h"
+#include "vec.h"
 
 extern const float D_004821A4;
 
@@ -28,14 +29,12 @@ Point3 Vehicle::getParticleVelocity(Point3 *at)
     Point3 w;
     matTransform(&w, &orient, &spin);
     Point3 c;
-    c.x = w.y * r.z - w.z * r.y;
-    c.y = w.z * r.x - w.x * r.z;
+    c.x = r.z * w.y - w.z * r.y;
     c.z = w.x * r.y - w.y * r.x;
+    c.y = w.z * r.x - w.x * r.z;
     Point3 out;
     out = c;
-    out.x = out.x + velocity.x;
-    out.y = out.y + velocity.y;
-    out.z = out.z + velocity.z;
+    out += velocity;
     return out;
 }
 #endif

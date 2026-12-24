@@ -216,20 +216,17 @@ void StaticFire::msg_draw()
         off.x = 0.0f;
         off.y = 0.0f;
         off.z = 12.0f;
-        at.x = pos.x + off.x;
-        at.y = pos.y;
-        at.z = pos.z + 12.0f;
+        at = Point3(pos.x + off.x, pos.y, pos.z + 12.0f);
         P_FaceSprite(at, 26.0f, (f60 * 59.0f + 12000.0f) * f64, 185, 104, 81, 110, haloTexture2, 0, 6);
     }
     if (i != f78) {
         Smokelet *e = (Smokelet *)f4A4;
         do {
-            Smokelet *s = &e[i];
-            p.x = pos.x + (float)(short)s->x * 0.0625f;
-            p.y = pos.y + (float)(short)s->y * 0.0625f;
-            p.z = pos.z + (float)(short)s->age * 0.0625f;
+            p.x = pos.x + (float)(short)e[i].x * 0.0625f;
+            p.y = pos.y + (float)(short)e[i].y * 0.0625f;
+            p.z = pos.z + (float)(short)e[i].age * 0.0625f;
             if (gamePositionVisible(&p, 941.0f)) {
-                float v = (float)(short)s->age * f5C;
+                float v = (float)(short)e[i].age * f5C;
                 if (v > 1.0f)
                     v = 1.0f;
                 float t = v;
@@ -242,12 +239,11 @@ void StaticFire::msg_draw()
                 if (f7C && f6E) {
                     float c0 = t * -46.0f;
                     float c1 = t * -43.0f;
-                    float c2 = t * -42.0f;
-                    float k = (float)(short)s->age * 0.0625f / (f60 * f64);
+                    float k = (float)(short)e[i].age * 0.0625f / (f60 * f64);
                     k = 1.0f - (1.0f < k ? 1.0f : k);
-                    r = c0 + (188.0f - (c0 + 56.0f)) * k + 56.0f;
                     g = c1 + (83.0f - (c1 + 56.0f)) * k + 56.0f;
-                    b = c2 + (69.0f - (c2 + 56.0f)) * k + 56.0f;
+                    r = c0 + (188.0f - (c0 + 56.0f)) * k + 56.0f;
+                    b = (t * -42.0f) + (69.0f - ((t * -42.0f) + 56.0f)) * k + 56.0f;
                 } else {
                     r = (t * -46.0f + 56.0f) * 0.5f;
                     g = (t * -43.0f + 56.0f) * 0.5f;

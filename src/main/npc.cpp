@@ -3,6 +3,7 @@
 #include "net.h"
 #include "world.h"
 #include "netlobby.h"
+#include "vec.h"
 
 void objectAddToSlowRunList(GameObject *o);
 extern "C" char *strcpy(char *, const char *);
@@ -257,10 +258,9 @@ void NPC::msg_run()
     char *self = (char *)this;
     everyFrame(*(_modelHeader **)(self + 0x420));
     if (!strcasecmp(self + 0x42C, D_00485848) && strcasecmp(levelName + 0x51, D_00485850)) {
-        glow.g = 0x32;
+        glow.g = glow.r = 0x32;
         glow.b = 0x9A;
         glow.a = 0x53;
-        glow.r = 0x32;
     }
     if (!*(int *)(self + 0x46C) && !objectActivationCheck(600))
         return;
@@ -303,20 +303,16 @@ void NPC::msg_run()
                 a.x = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
                 a.y = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
                 a.z = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (a.x * a.x + a.y * a.y + a.z * a.z > 1.0f);
+            } while (dot(a, a) > 1.0f);
             Point3 unused;
-            unused.x = a.x * 12.0f + dir.x;
-            unused.y = a.y * 12.0f + dir.y;
-            unused.z = a.z * 12.0f + dir.z;
+            unused = a * 12.0f + dir;
             Point3 b;
             do {
                 b.x = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
                 b.y = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
                 b.z = (float)eRand() * 0.0000152587890625f * 2.0f - 1.0f;
-            } while (b.x * b.x + b.y * b.y + b.z * b.z > 1.0f);
-            held.x += b.x;
-            held.y += b.y;
-            held.z += b.z;
+            } while (dot(b, b) > 1.0f);
+            held = held + b;
             P_AddParticle(&kingParticle, &held, &dir, 0.0f);
         }
     }
@@ -342,17 +338,11 @@ extern char D_004720C8[], D_004720D8[], D_004720E8[], D_004720F8[], D_00472108[]
 void NPC::msg_draw()
 {
     char *self = (char *)this;
-    Point3 d;
-    d.x = pos.x - worldCameraPos.x;
-    d.y = pos.y - worldCameraPos.y;
-    d.z = pos.z - worldCameraPos.z;
-    Point3 col;
-    col.x = worldViewMatrix.m[2];
-    col.y = worldViewMatrix.m[6];
-    col.z = worldViewMatrix.m[10];
+    Point3 d = pos - worldCameraPos;
+    Point3 col(worldViewMatrix.m[2], worldViewMatrix.m[6], worldViewMatrix.m[10]);
     _modelHeader *model = *(_modelHeader **)(self + 0x420);
     _texture *tex = *(_texture **)(self + 0x424);
-    if (d.x * col.x + d.y * col.y + d.z * col.z > 0.0f)
+    if (dot(d, col) > 0.0f)
         return;
     if (playerSelectionRunning() && !playerSelectionNPCVisible(this))
         return;
@@ -360,9 +350,8 @@ void NPC::msg_draw()
     char *lump = self + 0x3C0;
     char buf[0x50];
     float dx = pos.x - worldCameraPos.x;
-    float dy = pos.y - worldCameraPos.y;
     float dz = pos.z - worldCameraPos.z;
-    if (range < dx * dx + dy * dy + dz * dz) {
+    if (range < dx * dx + (pos.y - worldCameraPos.y) * (pos.y - worldCameraPos.y) + dz * dz) {
         if (*(short *)(self + 0x42A) < 0) {
             sprintf(buf, D_00485830, self + 0x3E0);
             model = (_modelHeader *)lumpFindResource(lump, buf);
@@ -379,9 +368,7 @@ void NPC::msg_draw()
                     Point3 q;
                     float w = matTransform(&q, &worldViewMatrix, &p);
                     float inv = 1.0f / w;
-                    q.x *= inv;
-                    q.y *= inv;
-                    q.z *= inv;
+                    q *= inv;
                     _texture *icon = (_texture *)lumpFindResource(D_00472098, D_004720A8);
                     int y = (int)q.y;
                     int x = (int)(q.x * 0.5f);

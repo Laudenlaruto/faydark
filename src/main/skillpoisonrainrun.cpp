@@ -1,5 +1,6 @@
 // PoisonRain::msg_run (unit main/SkillPoisonRain), on its own.
 #include "poisonrain.h"
+#include "vec.h"
 
 extern int frameNm;
 extern ParticleDef poisonrainParticle1;
@@ -23,7 +24,10 @@ void PoisonRain::msg_run()
             short a = eRand();
             float r = (int)eRand() * 0.0000152587890625f;
             Point3 p(icos(a) * (r * radius), isin(a) * (r * radius), 200.0f);
-            Point3 vel(0.0f, 0.0f, -80.0f);
+            Point3 vel;
+            vel.x = 0.0f;
+            vel.y = 0.0f;
+            vel.z = -80.0f;
             p.x += here.x;
             p.y += here.y;
             p.z = p.z + (float)(eRand() % 200) + -100.0f + here.z;
@@ -38,9 +42,7 @@ void PoisonRain::msg_run()
             Point3 vel(0.0f, 0.0f, 0.0f);
             vel.x = (float)(eRand() & 1) + -1.0f;
             vel.y = (float)(eRand() & 1) + -1.0f;
-            p.x += here.x;
-            p.y += here.y;
-            p.z += here.z;
+            p += here;
             p.z = worldFindPointHeight(world, p) + 5.0f;
             P_AddParticle(&poisonrainParticle2, &p, &vel, 0.0f);
         }
@@ -70,8 +72,8 @@ void PoisonRain::msg_run()
                         break;
                     }
                     k++;
-                    ty += 4;
                     v2 += 4;
+                    ty += 4;
                 } while (k < 4);
                 gameAttackResolver(*t, owner, 0.0f, 0.0f, 0x186A0, 0, 0, 0x40, &d, false);
             }

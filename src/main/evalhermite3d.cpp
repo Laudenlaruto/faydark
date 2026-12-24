@@ -3,6 +3,7 @@
 #include "creature.h"       // Point2
 #include "light.h"          // Box
 #include "body.h"           // Quat
+#include "vec.h"
 
 extern "C" float atan2f(float y, float x);
 
@@ -922,7 +923,7 @@ int segmentLineHit(Point3 *a, Point3 *b, Point3 *dir, Point3 *to, Point3 *from, 
         return 0;
     Point3 w(a->x - from->x, a->y - from->y, a->z - from->z);
     float den = d.x * dir->x + d.y * dir->y + d.z * dir->z;
-    float num = w.x * dir->x + w.y * dir->y + w.z * dir->z;
+    float num = dot(w, *dir);
     if (den > 0.0f) {
         if (den < 0.01f)
             den = 0.01f;
@@ -932,17 +933,17 @@ int segmentLineHit(Point3 *a, Point3 *b, Point3 *dir, Point3 *to, Point3 *from, 
             den = (-0.01f);
     }
     float t = num / den;
-    if (t < 0.0f || t > 1.0f)
+    if (t < 0.0f)
+        return 0;
+    if (t > 1.0f)
         return 0;
     hit->x = from->x + d.x * t;
     hit->y = from->y + d.y * t;
     hit->z = from->z + d.z * t;
     Point3 e(a->x - b->x, a->y - b->y, a->z - b->z);
-    float len = sqrtf(e.x * e.x + e.y * e.y + e.z * e.z);
+    float len = sqrtf(dot(e, e));
     float inv = 1.0f / len;
-    e.x *= inv;
-    e.y *= inv;
-    e.z *= inv;
+    e *= inv;
     float along = e.x * (hit->x - b->x) + e.y * (hit->y - b->y) + e.z * (hit->z - b->z);
     if (along < -0.25f)
         return 0;

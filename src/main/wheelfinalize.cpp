@@ -4,6 +4,7 @@
 #ifdef NONMATCHING
 #include "gameobject.h"
 #include "math3d.h"
+#include "vec.h"
 
 void matRot(Matrix33 *m, int axis, short ang);
 
@@ -41,20 +42,11 @@ public:
 void Wheel::FinalizePosition()
 {
     orient = vehicle->orient;
-    Point3 up;
-    up.x = orient.m[6];
-    up.y = orient.m[7];
-    up.z = orient.m[8];
+    Point3 up(orient.m[6], orient.m[7], orient.m[8]);
     int i = index;
     float d = -*vehicle->rest[i] * 39.0f * (1.0f - vehicle->suspension[i]) + f178 * 39.0f;
-    Point3 scaled;
-    scaled.x = up.x * d;
-    scaled.y = up.y * d;
-    scaled.z = up.z * d;
-    Point3 p;
-    p.x = vehicle->anchor[i].x + scaled.x;
-    p.y = vehicle->anchor[i].y + scaled.y;
-    p.z = vehicle->anchor[i].z + scaled.z;
+    Point3 scaled(up.x * d, up.y * d, up.z * d);
+    Point3 p = vehicle->anchor[i] + scaled;
     pos = p;
     objectUpdateInGrid(this);
     if (steer != 0.0f)
