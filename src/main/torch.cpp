@@ -245,21 +245,29 @@ void Candle2::msg_run()
 #ifdef NONMATCHING
 extern ParticleDef candleParticle asm("candleParticle_007D7CE0");
 
-// Draft (118/196 aligned, size 0x318 vs retail 0x2fc, frame equal): the structure is right (randSphere helper), but retail
-// hoists the sphere constants differently and the spark loop counter lives in a different register.
+static inline void candleRadius(Light *l, float f)
+{
+    l->radius = f;
+    l->worldRadius = f;
+    float inv = 1.0f / (f * f);
+    l->intensity = inv;
+    l->worldDirZ = inv;
+}
+
+// Draft (162/196 aligned, size 0x30c vs retail 0x318): retail also saves s4 without any visible use of it.
 // Throws a spark every frame; every fifth frame the light radius flickers (bigger when f90 is 1). Leaves the run list
 // once its counter passes 30.
 void Candle::msg_run()
 {
-    float k = 0.29999998f;
+    float k = 0.29999999f;
     Point3 v;
     Point3 w;
-    for (int n = 0; n >= 0; n--) {
-        randSphere(this, &v);
+    for (int n = 0; n < 1; n++) {
+        inSphere(this, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = v.z * k + 3.5f;
-        randSphere(this, &w);
+        inSphere(this, &w);
         if (w.z < 0.0f)
             w.z = -w.z;
         w.x = pos.x;
@@ -272,20 +280,12 @@ void Candle::msg_run()
     }
     if (++f88 == 5) {
         f88 = 0;
-        int r;
         if (f90 == 1)
-            r = ((eRand() - 8) & 0xF) + 0x54;
+            candleRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 0x54));
         else
-            r = ((eRand() - 8) & 0xF) + 0x30;
-        Light *l = &light;
-        float f = (float)r;
-        l->radius = f;
-        l->worldRadius = f;
-        float inv = 1.0f / (f * f);
-        l->intensity = inv;
-        l->worldDirZ = inv;
+            candleRadius(&light, (float)(int)(((eRand() - 8) & 0xF) + 0x30));
     }
-    if (f8D > 30) {
+    if ((signed char)f8D > 30) {
         objectRemoveFromRunList(this);
         f8C = 0;
     }
@@ -355,11 +355,11 @@ void Torch::msg_run()
     Point3 c2;
     Point3 s;
     for (int n = count; n > 0; n--) {
-        randSphere(this, &v);
+        inSphere(this, &v);
         v.x *= 2.0f;
         v.y *= 2.0f;
         v.z = 2.0f * v.z + 4.8f;
-        randSphere(this, &w);
+        inSphere(this, &w);
         switch (f8A) {
         case 2:
         case 5:
