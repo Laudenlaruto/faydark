@@ -208,12 +208,10 @@ void NPC::msg_trigger(int id)
     }
 }
 
-#ifdef NONMATCHING
 extern char D_00472138[];   // "walk.anm"
 void animGlobalSync(AnimationState *a);
 
-// 62/88 aligned, 0x160 vs 0x158: retail tests newState == 1, then < 2, then == 0 (ours tests 0 first) and keeps `this` in s2
-// and newState in s1; it also has two separate 0.1f pool entries (D_004819D0/D4) where ours merges them. Permuter found nothing.
+// The empty case 2 is what gives retail's order of tests.
 // 0 idle (firlow after his trigger uses idle1), 1 wander: pick a destination and walk there.
 void NPC::setState(int newState)
 {
@@ -238,10 +236,13 @@ void NPC::setState(int newState)
             animGlobalSync(&animation);
         }
         break;
+    case 2:
+        break;
     }
     state = newState;
 }
 
+#ifdef NONMATCHING
 extern char D_00485848[];   // NPC name whose glow is recoloured
 extern char D_00485850[];   // level it keeps its default glow in
 extern char D_004720B8[];   // lump name that spawns the king's sparkle

@@ -6382,3 +6382,4 @@ run__17SpellUndeadShieldG6Point3s  src/main/skillundeadshield.cpp
 run__18SpellDiseaseShieldG6Point3s  src/main/spelldiseaseshieldrun.cpp
 __11AddParticleG6Point3PPc src/main/autoprop.cpp
 __11AddParticleG6Point3PPci src/main/autoprop.cpp
+setState__3NPCi src/main/npc.cpp
