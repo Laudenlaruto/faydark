@@ -1251,20 +1251,19 @@ segments:
       - [0x16B3D8, cpp, decomp/deprerotate_825]  # decompiled, see config/decompiled.txt
       - [0x16B518, asm, main/rotate]  # 1 funcs
       - [0x16B910, cpp, decomp/deprerotate_826]  # decompiled, see config/decompiled.txt
-      - [0x16BE00, asm, main/Camera]  # 1 funcs
-      - [0x16BFE0, cpp, decomp/camera_827]  # decompiled, see config/decompiled.txt
-      - [0x16C100, asm, main/Camera_2]  # 2 funcs
+      - [0x16BE00, cpp, decomp/camera_827]  # decompiled, see config/decompiled.txt
+      - [0x16C100, asm, main/Camera]  # 2 funcs
       - [0x16C4D0, cpp, decomp/camera_828]  # decompiled, see config/decompiled.txt
-      - [0x16C5D8, asm, main/Camera_3]  # 2 funcs
+      - [0x16C5D8, asm, main/Camera_2]  # 2 funcs
       - [0x16CDE8, cpp, decomp/camera_829]  # decompiled, see config/decompiled.txt
-      - [0x16CF70, asm, main/Camera_4]  # 8 funcs
+      - [0x16CF70, asm, main/Camera_3]  # 8 funcs
       - [0x16F7A0, cpp, decomp/camera_830]  # decompiled, see config/decompiled.txt
       - [0x16FAF8, cpp, decomp/stubs2_831]  # decompiled, see config/decompiled.txt
-      - [0x16FB08, asm, main/Camera_5]  # 1 funcs
+      - [0x16FB08, asm, main/Camera_4]  # 1 funcs
       - [0x16FB78, cpp, decomp/stubs2_832]  # decompiled, see config/decompiled.txt
-      - [0x16FBA0, asm, main/Camera_6]  # 1 funcs
+      - [0x16FBA0, asm, main/Camera_5]  # 1 funcs
       - [0x16FC28, cpp, decomp/stubs2_833]  # decompiled, see config/decompiled.txt
-      - [0x16FCB0, asm, main/Camera_7]  # 1 funcs
+      - [0x16FCB0, asm, main/Camera_6]  # 1 funcs
       - [0x16FDA0, cpp, decomp/camera_834]  # decompiled, see config/decompiled.txt
       - [0x16FDE0, cpp, decomp/stubs2_835]  # decompiled, see config/decompiled.txt
       - [0x16FDF0, cpp, decomp/camera_836]  # decompiled, see config/decompiled.txt

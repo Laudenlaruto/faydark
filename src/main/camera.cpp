@@ -395,12 +395,9 @@ extern unsigned char nmPlayers;
 void coreStartSwitchScene(int scene);
 extern "C" void *memset(void *, int, unsigned int);
 
-#ifdef NONMATCHING
-// NONMATCHING: 111/120, same size. Only two registers are swapped: retail loads fA0 into $f1 and the 1.0 into $f0.
-// Puts the camera back to its defaults: a = 1 also resets the distances and pitches of the zoom levels, b = 1 the
-// network camera and zoom level.
-void Camera::Reset(int a, int b)
-{
+// Matched by the permuter farm (4 changed lines from the draft).
+void Camera::Reset(int a, int b) {
+    float new_var;
     if (a != 0) {
         levelPitch[0] = 8000;
         levelPitch[1] = 10000;
@@ -420,6 +417,7 @@ void Camera::Reset(int a, int b)
         fA4 = -1.0f;
         f50 = 0;
     }
+    new_var = 1.0f;
     if (b != 0) {
         prevZoomLevel = 0;
         zoomLevel = 1;
@@ -432,22 +430,19 @@ void Camera::Reset(int a, int b)
     pitch = levelPitch[zoomLevel];
     f16C = 0;
     f16D = 0;
-    zoomMag = 1.0f;
+    zoomMag = new_var;
     f38 = 0;
     f4C = 0;
     f9C = fCC = fD4 = fD0 = fC8 = f98 = fA0;
-    if (nmPlayersAlive <= 0)
-        f16E = nmPlayers;
-    else
-        f16E = nmPlayersAlive;
-    memset((char *)this + 0x100, 0, 0x60);
-    SetYaw(-0x2000);
+    if (nmPlayersAlive <= 0) f16E = nmPlayers;
+    else f16E = nmPlayersAlive;
+    memset((char *) this + 0x100, 0, 0x60);
+    SetYaw(- 0x2000);
     SetPitch(levelPitch[zoomLevel]);
     SetZoomDistance(levelDist[zoomLevel]);
     BuildMatrix(0, 0, 0, 0);
     f48 = 1;
 }
-#endif
 
 #ifdef NONMATCHING
 // NONMATCHING: 42/57 aligned, same size, registers only (retail keeps copies of n and cur for the loop, as if the search were
