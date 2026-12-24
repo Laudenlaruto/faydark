@@ -277,3 +277,207 @@ MaleDarkElf::MaleDarkElf(Point3 pos, short heading, char **tags, char *kind)
     setAnimEventFlags(0x2C, 1.0f, 0x10, 0.0f, 0, 0.0f, 0, 0.0f, 0);
     finishConstruction();
 }
+
+void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float t, int mode);
+void animAddOneShot(AnimationState *a, AnimationHeader *h, float f0, float f1, int mode);
+void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode);
+void animGlobalSync(AnimationState *a);
+void objectAddToRunList(GameObject *o);
+void modelGetCharAttachmentPos(_modelHeader *m, Point3 at, short heading, AnimationState *anim, int n, Point3 *pos, Point3 *dir,
+                               float scale);
+void *blockAlloc(int size);
+
+// The elf's states: standing (0), wandering (1), fleeing (3), the attacks (5, 6, 13 to 16), walking (7), the flinch (8),
+// idle (9) and death (10: its treasure and what it holds drop). Each weapon (f3C0) has its own animations.
+void MaleDarkElf::setState(int newState)
+{
+    if (setStateProcessing(&newState))
+        return;
+    flags64 &= ~0x200;
+    switch (newState) {
+    case 0:
+        if (f3C0 == 4 || f3C0 == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 3);
+        } else if (f3C0 == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+        } else if (f3C0 == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[24].anim, 0.1f, 3);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.1f, 3);
+        } else if (f3C0 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[36].anim, 0.1f, 3);
+        }
+        f100 = stunStart + eRand() % 60 + 120;
+        break;
+    case 1:
+        resetRouting();
+        wanderTarget = Point3(getSmartRandomDestination(200));
+        if (f3C0 == 2 || f3C0 == 3 || f3C0 == 4) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[27].anim, 0.1f, 0x803);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[33].anim, 0.1f, 0x803);
+        } else if (f3C0 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[37].anim, 0.1f, 0x803);
+        }
+        animGlobalSync(&animation);
+        break;
+    case 7:
+        resetRouting();
+        f100 = stunStart + 120;
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.1f, 0x803);
+        break;
+    case 3:
+        flags64 &= ~0x8000000;
+        homeRadius = 1000.0f;
+        resetRouting();
+        if (f3C0 == 2 || f3C0 == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[26].anim, 0.1f, 0x803);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[32].anim, 0.1f, 0x803);
+        } else if (f3C0 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[37].anim, 0.1f, 0x803);
+        } else if (f3C0 == 4 || f3C0 == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[10].anim, 0.1f, 0x803);
+        }
+        animGlobalSync(&animation);
+        break;
+    case 5:
+        if (f3C0 == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
+        } else if (f3C0 == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.1f, 3);
+        } else if (f3C0 == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        } else if (f3C0 == 4) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
+        }
+        break;
+    case 16:
+        if (f3C0 == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
+        } else if (f3C0 == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.1f, 3);
+        } else if (f3C0 == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+        } else if (f3C0 == 4) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
+        }
+        flags64 |= 0x200;
+        f100 = stunStart + 120;
+        break;
+    case 6:
+        if (f3C0 == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[22].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[19 + eRand() % 3].anim, 0.1f, 0.1f, 0x808);
+        } else if (f3C0 == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[16].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[13 + (unsigned short)(eRand() % 3)].anim, 0.1f, 0.1f, 0x808);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[28 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
+        } else if (f3C0 == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[6].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
+        } else if (f3C0 == 4) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[5].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[3 + (eRand() & 1)].anim, 0.1f, 0.1f, 0x808);
+        }
+        f100 = eRand() % 20;
+        break;
+    case 13:
+    case 14:
+    case 15:
+        if (newState == 15) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[36].anim, 0.1f, 3);
+            animAddOneShot(&animation, (AnimationHeader *)resources[34].anim, 0.1f, 0.1f, 0x808);
+        } else {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 3);
+            if (newState == 13)
+                animAddOneShot(&animation, (AnimationHeader *)resources[12].anim, 0.1f, 0.1f, 0x808);
+            else
+                animAddOneShot(&animation, (AnimationHeader *)resources[11].anim, 0.1f, 0.1f, 0x808);
+        }
+        f100 = eRand() % 15;
+        break;
+    case 8:
+        if ((state == 6 && (animation.status & 8)) || state == 9) {
+            newState = state;
+        } else if (flags64 & 0x200) {
+            if (f3C0 == 3) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[17].anim, 0.1f, 0.1f, 0x10);
+            } else if (f3C0 == 2) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[23].anim, 0.1f, 0.1f, 0x10);
+            } else {
+                animAddOneShot(&animation, (AnimationHeader *)resources[25].anim, 0.1f, 0.1f, 0x10);
+            }
+        } else {
+            if (f3C0 == 1) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[30].anim, 0.1f, 0.1f, 0x10);
+            } else if (f3C0 == 0) {
+                animAddOneShot(&animation, (AnimationHeader *)resources[35].anim, 0.1f, 0.1f, 0x10);
+            } else {
+                animAddOneShot(&animation, (AnimationHeader *)resources[25].anim, 0.1f, 0.1f, 0x10);
+            }
+        }
+        break;
+    case 9:
+        if (f3C0 == 4 || f3C0 == 5) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[9].anim, 0.1f, 3);
+        } else if (f3C0 == 3) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[18].anim, 0.1f, 3);
+        } else if (f3C0 == 2) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[24].anim, 0.1f, 3);
+        } else if (f3C0 == 1) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[31].anim, 0.1f, 3);
+        } else if (f3C0 == 0) {
+            animAddTransitionTo(&animation, (AnimationHeader *)resources[36].anim, 0.1f, 3);
+        }
+        break;
+    case 10:
+        animAddTransitionTo(&animation, (AnimationHeader *)resources[38 + (eRand() & 3) * 2].anim, 0.1f, 6);
+        dropTreasure(pos, heading, 36.0f, 2.0f, 1.8f, 0.6f, 2.0f, 0.25f, 0);
+        if (!(flags & 2)) {
+            if (f3C4) {
+                Point3 held = pos;
+                Point3 dir;
+                modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, (short)(heading - 0x4000), &animation, 0, &held,
+                                          &dir, 1.0f);
+                int drawFlags = (f3C4 == 0x34 || f3C4 == 0x40) ? 0x2001 : 0x4001;
+                PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+                if (prop)
+                    new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[f3C4].id, (char *)resources[f3C4 + 1].id, 1,
+                                      drawFlags, 0, speedScale);
+                f3C4 = 0;
+            }
+            if (f3C8) {
+                Point3 held = pos;
+                Point3 dir;
+                modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, (short)(heading - 0x4000), &animation, 1, &held,
+                                          &dir, 1.0f);
+                PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+                if (prop)
+                    new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[f3C8].id, (char *)resources[f3C8 + 1].id, 1,
+                                      0x4001, 0, speedScale);
+                f3C8 = 0;
+            }
+            if (f458) {
+                Point3 held = pos;
+                Point3 dir;
+                modelGetCharAttachmentPos((_modelHeader *)resources[1].anim, pos, (short)(heading - 0x4000), &animation, 2, &held,
+                                          &dir, 1.0f);
+                PhProp *prop = (PhProp *)blockAlloc(sizeof(PhProp));
+                if (prop)
+                    new (prop) PhProp(held, (char *)resources[0].id, (char *)resources[f458].id, (char *)resources[f458 + 1].id, 1,
+                                      0x4001, 0, speedScale);
+                f458 = 0;
+            }
+        }
+        vfnC0();
+        break;
+    }
+    state = newState;
+}

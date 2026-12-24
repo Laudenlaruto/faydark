@@ -6327,3 +6327,4 @@ doThrottle__7Vehicle                             src/main/vehiclethrottle.cpp
 setState__8AntQueeni src/main/antqueen.cpp
 setState__5Mummyi src/main/mummy.cpp
 setState__14WoodElfSoldieri src/main/woodelfsoldier.cpp
+setState__11MaleDarkElfi src/main/maledarkelf.cpp
