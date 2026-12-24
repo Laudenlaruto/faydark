@@ -6141,3 +6141,4 @@ updatePS__FP14ParticleSystem                  src/main/particledef.cpp
 msg_draw__5Gnome src/main/gnome.cpp
 msg_draw__14GnomeNavigator src/main/gnome.cpp
 msg_draw__5Rondo src/main/npc.cpp
+scriptSetGameState__FPci src/main/script.cpp

@@ -45,9 +45,8 @@ char scriptGetGameState(char *name)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 55/62: the clamp bounds are named locals (`int lo = -128, hi = 127`), which keeps them in registers like retail's
-// slt + movz (literals folded into slti + movn: 39/62). Left: the order of the argument moves around strcmp/strcpy.
+// Stores a byte under a name in the game state (a list of name, NUL, value), adding the name when it is new. The value
+// is clamped to a signed byte.
 void scriptSetGameState(char *name, int value)
 {
     char buf[256];
@@ -59,16 +58,15 @@ void scriptSetGameState(char *name, int value)
     for (char *c = buf; *c; c++)
         *c = tolower(*c);
     char *p = gameStateData;
-    while (*p) {
-        if (strcmp(p, buf) == 0)
-            goto found;
-        p = p + strlen(p) + 2;
+    for (; *p; p += strlen(p) + 2) {
+        if (!strcmp(p, buf)) {
+            p[strlen(p) + 1] = value;
+            return;
+        }
     }
     strcpy(p, buf);
-found:
     p[strlen(p) + 1] = value;
 }
-#endif
 
 // scriptStart's body, inlined into scriptRun and scriptActivatePostAction
 static inline int startInline(char *name)
