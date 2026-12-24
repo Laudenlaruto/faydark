@@ -902,3 +902,13 @@ inline of its own (`area(r)`).
 - **A constructor call before the inline member stores** means the data is a real member whose class has that constructor, not loose fields or
   a helper that fills them.
 - **A switch that tests `== 1`, then `< 2`, then `== 0`** has one more case than its bodies suggest: an empty `case 2: break;` gives that order.
+
+## SDK library code (ee-gcc2.9, C)
+- **A `do { } while (0)` macro is not free** in ee-gcc2.9: a `return` or a copy loop inside one compiles differently from the same
+  statements written out. Write the statements out.
+- **RPC request headers** (libfs): the order of the three stores (result buffer, size, semaphore id) and whether the id goes through
+  `sd->h.sid` or `_send_data[0]` differ from function to function; try the orders.
+- **The buffer given to the call** may be `sd` or `_send_data` again; retail shows which by the register it passes.
+- **A final call to a void function** becomes a bare `j`; if retail has `jal` and a frame, the function returns that call's value.
+- **The declared return type of a callee** changes the register used after the call (`v0` or `v1`), even if the value is not used.
+- **No stdarg.h** for src/lib/sce: define va_list, va_start and va_arg in the file (see sceFsIobSemaMK.c).

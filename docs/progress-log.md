@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-24 (scheduled, 19:10-20:30 UTC): SDK libraries (libfs, libnet, deci2, kernel wrappers)
+- Matched (87): src/lib/sce/CallRpc.c (34 libnet RPC wrappers), sceFsIobSemaMK.c (22 libfs functions), sceDeci2Open.c (12),
+  Copy.c (7), SetTLBHandler.c (6), kputchar.c (4), plus Wheel::FinalizePosition and map::revealEntireMap.
+- NONMATCHING: CallRpc, MemcpyD/MemcpyS, sceInetGetInterfaceList/NameServers, WaitGetAddressAutoUpIf/NoAutoUpIf and
+  sceLibnetWaitGetInterfaceID (CallRpc.c), and kputchar (kputchar.c).
+- Not attempted: kernel functions that need sync/ei/mfc0/mtc0 (InitTLB32MB, DisableIntc and its neighbours, VSync,
+  _sceFs_Poff_Intr). Still todo in libfs: sceFsInit, _sceFs_Rcv_Intr, scePowerOffHandler, sceLseek, sceLseek64, sceRead,
+  sceWrite, sceIoctl, sceDread, sceGetstat, sceChstat. sceRename's shape is the template for the two-name calls.
+- Lesson: SDK RPC wrappers were wrong in size or registers while their repeated parts were `do { } while (0)` macros,
+  and matched once the parts were written out. Write them out.
+
 ## 2026-12-24 (scheduled, 14:20-15:40 UTC): AddParticle constructors, NPC::setState
 - Matched (3): both AddParticle constructors (main/AutoProp; the particle template at +0xAC is a member with a constructor) and NPC::setState
   (main/NPC; it was short of an empty `case 2`).
