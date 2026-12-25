@@ -695,3 +695,46 @@ void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedba
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 #endif
+
+extern "C" void *memcpy(void *dest, const void *src, unsigned int n);
+void soundError(char *msg);
+extern const char D_00474718[];     // "Couldn't allocate aligned VAG body copy."
+extern const char D_004859B8[];     // "0"
+extern const char D_00474748[];     // "Failed to transfer to IOP."
+extern const char D_00474768[];     // "Failed to transfer to SPU2"
+extern const char D_00474788[];     // "Complete transfer to SPU2 failed"
+
+#ifdef NONMATCHING
+// Not byte-exact: the assert's last argument is the $ra register, as in soundInit.
+// Copies a sound's ADPCM data to SPU2 memory through the IOP buffer, 4 KB at a time.
+void transferVAG(_vagHeader *vag, int addr)
+{
+    StreamRequest m;
+    sbuffin = m;
+    sceSifCallRpc(gCd, 0xB0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+    char *buf = (char *)memAlloc(vag->soundBytes, (char *)D_004859B0);
+    if (!buf) {
+        soundError((char *)D_00474718);
+        __assert(D_00474668, 0x70F, D_004859B8, (int)__builtin_return_address(0));
+    }
+    memcpy(buf, vag->data, vag->soundBytes);
+    char *p = buf;
+    FlushCache(0);
+    for (int left = (vag->soundBytes + 0x3F) & ~0x3F; left > 0;) {
+        int n = left <? 0x1000;
+        if (sceSdTransToIOP(p, IOPbuffer, n, 1) == -1)
+            soundError((char *)D_00474748);
+        p += n;
+        left -= n;
+        if (sceSdRemote(1, 0x80D0, 0, 0, IOPbuffer, addr, n) == -1)
+            soundError((char *)D_00474768);
+        addr += n;
+        if (sceSdRemote(1, 0x80F0, 0, 1) == -1)
+            soundError((char *)D_00474788);
+    }
+    memFree(buf);
+    StreamRequest m2;
+    sbuffin = m2;
+    sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+#endif

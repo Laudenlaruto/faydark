@@ -130,7 +130,7 @@ extern int koffs[2];            // voices to key off
 extern int batchIopBuffer;      // IOP memory that receives the command queue
 
 extern "C" int FlushCache(int mode);
-extern "C" void sceSdTransToIOP(void *src, int dest, int size, int mode);
+extern "C" int sceSdTransToIOP(void *src, int dest, int size, int mode);
 extern "C" int sceSdRemote(int ret, int command, ...);
 
 extern float soundMusicVolume;
