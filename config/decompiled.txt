@@ -6711,3 +6711,11 @@ buffer_read_int64__FP8buffer_tPl                src/engine/buffer_readm.cpp
 buffer_read_uns64__FP8buffer_tPUl               src/engine/buffer_readm.cpp
 buffer_read_float__FP8buffer_tPf                src/engine/buffer_readm.cpp
 buffer_read_double__FP8buffer_tPd               src/engine/buffer_readm.cpp
+buffer_skip__FP8buffer_ti                       src/engine/buffer_readm.cpp
+buffer_set_position__FP8buffer_ti               src/engine/buffer_readm.cpp
+buffer_get_position_ptr__FP8buffer_t            src/engine/buffer_readm.cpp
+buffer_append_packed_int64__FP8buffer_tl        src/engine/buffer_readm.cpp
+buffer_append_packed_uns16__FP8buffer_tUs       src/engine/buffer_readm.cpp
+buffer_read_packed_uns16__FP8buffer_tPUs        src/engine/buffer_readm.cpp
+buffer_append_packed_uns32__FP8buffer_tUi       src/engine/buffer_readm.cpp
+buffer_read_packed_uns32__FP8buffer_tPUi        src/engine/buffer_readm.cpp

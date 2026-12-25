@@ -35,6 +35,7 @@ template <class T> inline void bufferRead(buffer_t *b, T *out)
     }
 }
 
+#ifdef NONMATCHING
 template <class T> inline void bufferAppend(buffer_t *b, T value)
 {
     if (b->readOnly)
@@ -52,6 +53,7 @@ template <class T> inline void bufferAppend(buffer_t *b, T value)
         b->error = 1;
     }
 }
+#endif
 
 void buffer_read_int8(buffer_t *b, signed char *out)
 {
@@ -63,10 +65,12 @@ void buffer_readm_int8(buffer_t *b, signed char *out, int n)
     buffer_readm(b, out, 1, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_int8(buffer_t *b, signed char value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_int8(buffer_t *b, const signed char *in, int n)
 {
@@ -83,10 +87,12 @@ void buffer_readm_uns8(buffer_t *b, unsigned char *out, int n)
     buffer_readm(b, out, 1, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_uns8(buffer_t *b, unsigned char value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_uns8(buffer_t *b, const unsigned char *in, int n)
 {
@@ -103,10 +109,12 @@ void buffer_readm_int16(buffer_t *b, short *out, int n)
     buffer_readm(b, out, 2, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_int16(buffer_t *b, short value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_int16(buffer_t *b, const short *in, int n)
 {
@@ -123,10 +131,12 @@ void buffer_readm_uns16(buffer_t *b, unsigned short *out, int n)
     buffer_readm(b, out, 2, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_uns16(buffer_t *b, unsigned short value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_uns16(buffer_t *b, const unsigned short *in, int n)
 {
@@ -143,10 +153,12 @@ void buffer_readm_int32(buffer_t *b, int *out, int n)
     buffer_readm(b, out, 4, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_int32(buffer_t *b, int value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_int32(buffer_t *b, const int *in, int n)
 {
@@ -163,10 +175,12 @@ void buffer_readm_uns32(buffer_t *b, unsigned int *out, int n)
     buffer_readm(b, out, 4, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_uns32(buffer_t *b, unsigned int value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_uns32(buffer_t *b, const unsigned int *in, int n)
 {
@@ -183,10 +197,12 @@ void buffer_readm_int64(buffer_t *b, long *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_int64(buffer_t *b, long value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_int64(buffer_t *b, const long *in, int n)
 {
@@ -203,10 +219,12 @@ void buffer_readm_uns64(buffer_t *b, unsigned long *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_uns64(buffer_t *b, unsigned long value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_uns64(buffer_t *b, const unsigned long *in, int n)
 {
@@ -223,10 +241,12 @@ void buffer_readm_float(buffer_t *b, float *out, int n)
     buffer_readm(b, out, 4, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_float(buffer_t *b, float value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_float(buffer_t *b, const float *in, int n)
 {
@@ -243,12 +263,110 @@ void buffer_readm_double(buffer_t *b, double *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
+#ifdef NONMATCHING
 void buffer_append_double(buffer_t *b, double value)
 {
     bufferAppend(b, value);
 }
+#endif
 
 void buffer_appendm_double(buffer_t *b, const double *in, int n)
 {
     buffer_appendm(b, in, 8, n);
+}
+
+void buffer_append_packed_uns64(buffer_t *b, unsigned long value);
+void buffer_read_packed_uns64(buffer_t *b, unsigned long *out);
+
+int buffer_bytes_remaining(buffer_t *b)
+{
+    if (!b->error)
+        return b->size - b->pos;
+    return -1;
+}
+
+void buffer_skip(buffer_t *b, int n)
+{
+    if (b->pos + n <= b->size && !b->error)
+        b->pos += n;
+    else
+        b->error = 1;
+}
+
+void buffer_set_position(buffer_t *b, int pos)
+{
+    if (pos >= 0 && pos < b->size)
+        b->pos = pos;
+    else
+        b->error = 1;
+}
+
+char *buffer_get_position_ptr(buffer_t *b)
+{
+    return b->data + b->pos;
+}
+
+void buffer_append_packed_uns16(buffer_t *b, unsigned short value)
+{
+    buffer_append_packed_uns64(b, value);
+}
+
+void buffer_append_packed_uns32(buffer_t *b, unsigned int value)
+{
+    buffer_append_packed_uns64(b, value);
+}
+
+void buffer_append_packed_int32(buffer_t *b, int value)
+{
+    int sign = 0;
+    if (value < 0) {
+        value = ~value;
+        sign = 1;
+    }
+    value = (value << 1) | sign;
+    buffer_append_packed_uns64(b, value);
+}
+
+void buffer_append_packed_int64(buffer_t *b, long value)
+{
+    int sign = 0;
+    if (value < 0) {
+        value = ~value;
+        sign = 1;
+    }
+    buffer_append_packed_uns64(b, (value << 1) | sign);
+}
+
+void buffer_read_packed_uns16(buffer_t *b, unsigned short *out)
+{
+    unsigned long v;
+    buffer_read_packed_uns64(b, &v);
+    *out = v;
+}
+
+void buffer_read_packed_uns32(buffer_t *b, unsigned int *out)
+{
+    unsigned long v;
+    buffer_read_packed_uns64(b, &v);
+    *out = v;
+}
+
+void buffer_read_packed_int32(buffer_t *b, int *out)
+{
+    unsigned long v;
+    buffer_read_packed_uns64(b, &v);
+    int value = v >> 1;
+    if (v & 1)
+        value = ~value;
+    *out = value;
+}
+
+void buffer_read_packed_int64(buffer_t *b, long *out)
+{
+    unsigned long v;
+    buffer_read_packed_uns64(b, &v);
+    long value = v >> 1;
+    if (v & 1)
+        value = ~value;
+    *out = value;
 }
