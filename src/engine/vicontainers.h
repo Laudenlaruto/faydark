@@ -197,7 +197,14 @@ template <class T> int VIPool<T>::Begin() const
     return head;
 }
 
-template <class T> int VIPool<T>::End() const
+// Retail inlined End() into Next() in some units.
+#ifdef VIPOOL_INLINE_END
+#define VIPOOL_END_INLINE inline
+#else
+#define VIPOOL_END_INLINE
+#endif
+
+template <class T> VIPOOL_END_INLINE int VIPool<T>::End() const
 {
     return 0x7FFFFFFF;
 }

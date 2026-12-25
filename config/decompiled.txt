@@ -6767,3 +6767,17 @@ Clear__t7VIArray1Z6VIZone src/engine/container_instances.cpp
 Clear__t7VIArray1Z7VIPlane src/engine/container_instances.cpp
 Clear__t7VIArray1Z7VIVect3 src/engine/container_instances.cpp
 Init__t7VIArray1Z10VIZoneRoomi src/engine/container_instances.cpp
+Next__Ct6VIPool1Z13VIHSpritePlayi src/engine/vipool_next.cpp
+Next__Ct6VIPool1Z13VILoaderTransi src/engine/vipool_next.cpp
+Next__Ct6VIPool1Z19VIRasterMaterialLRUi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP12VICollBufferi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP12VIPrimBufferi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP13VIColorBufferi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP13VIHSpriteAnimi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP13VIMaterialPali src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP15VIParticleMotifi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP16VIStaticLightingi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP7VIRFonti src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP8VIRefMapi src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP8VISpritei src/engine/vipool_next.cpp
+Next__Ct6VIPool1ZP9VISurfacei src/engine/vipool_next.cpp
