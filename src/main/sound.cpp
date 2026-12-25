@@ -1134,3 +1134,84 @@ void pauseProcess(void)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+extern int streamBufferSize[];      // the IOP memory each stream wants
+extern int streamAllocation[];
+extern "C" int sceSifQueryMaxFreeMemSize(void);
+extern const char D_00474640[];     // "maxSize=%dk\n"
+extern const char D_00474650[];     // "tot=%d maxSize=%d\n"
+extern const char D_00485970[];     // "buffer"
+extern const char D_00474678[];     // "!streamAllocation[nmAllocations]"
+extern const char D_004746A0[];     // "nmStreamsAllocated<=NMSTREAMS"
+extern const char D_004746C0[];     // "made %d allocations\n"
+extern const char D_004746D8[];     // "%d: %d %d\n"
+
+// Gives the streams their rings in IOP memory, in as few allocations as fit, and tells the IOP driver about them.
+// NONMATCHING: the asserts' last argument is the $ra register, which __builtin_return_address(0) does not give.
+void soundRestore(bool all)
+{
+    int done = 0;
+    int allocations = 0;
+    if (all) {
+        streamBufferSize[0] = 0x32000;
+        soundInitHardware();
+    }
+    while (done < 3) {
+        int maxSize = sceSifQueryMaxFreeMemSize();
+        scePrintf(D_00474640, maxSize >> 10);
+        if (maxSize < 0x4000)
+            break;
+        int total = streamBufferSize[done] + 0x1000;
+        int count = 1;
+        for (int i = done + 1; i < 3; i++) {
+            int next = total + streamBufferSize[i] + 0x1000;
+            if (maxSize < next)
+                break;
+            total = next;
+            count++;
+        }
+        int bytes = total <? maxSize;
+        scePrintf(D_00474650, total, maxSize);
+        int buffer = (int)sceSifAllocIopHeap(bytes);
+        if (!buffer)
+            __assert(D_00474668, 0x4CE, D_00485970, (int)__builtin_return_address(0));
+        if (streamAllocation[allocations])
+            __assert(D_00474668, 0x4CF, D_00474678, (int)__builtin_return_address(0));
+        streamAllocation[allocations] = buffer;
+        allocations++;
+        if (count == 1) {
+            stream[done].iopBuffer = buffer + 0x800;
+            stream[done].iopSize = bytes - 0x1000;
+            done++;
+        } else {
+            for (int i = 0; i < count; i++) {
+                int size = streamBufferSize[done];
+                stream[done].iopBuffer = buffer + 0x800;
+                stream[done].iopSize = size;
+                buffer += size + 0x1000;
+                done++;
+            }
+        }
+        if (done >= 4)
+            __assert(D_00474668, 0x4E0, D_004746A0, (int)__builtin_return_address(0));
+    }
+    for (int i = done; i < 3; i++) {
+        stream[i].iopBuffer = 0;
+        stream[i].iopSize = 0;
+    }
+    scePrintf(D_004746C0, allocations);
+    for (int i = 0; i < 3; i++) {
+        scePrintf(D_004746D8, i, stream[i].iopBuffer, stream[i].iopSize);
+        stream[i].f10 = 0;
+        StreamRequest m;
+        m.stream = i;
+        m.addr = stream[i].iopBuffer;
+        m.size = stream[i].iopSize;
+        sbuffin = m;
+        stream[i].used = 0;
+        sceSifCallRpc(gCd, 0x30, 0, &sbuffin, 0xC, sbuff_007DD840, 0x40, 0, 0);
+    }
+    sceSifCallRpc(gCd, 0x20, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
+}
+#endif
