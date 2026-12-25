@@ -1,15 +1,18 @@
 /* main/Decoding_of_the_coded_Log_Area_Ratios: LG codec library (GSM 06.10 short-term filter, 64-bit words). */
 
 #ifdef NONMATCHING
-/* NONMATCHING 107/197 identical (size 0x324 vs 0x314): structure and clamp shape follow retail, but the operand order
-   of the multiply-by-constant shifts and the temp registers (a0/v0/v1) differ, and the first two steps in retail
-   fold the MIC constant differently. */
-#define STEP(B, MIC, INVA)                                                  \
-    {                                                                       \
-        long long temp = ((*LARc++ + (MIC)) << 10) - ((B) << 1);            \
-        temp = (temp * (INVA)) >> 15;                                       \
-        temp = temp << 1;                                                   \
-        *LARpp++ = temp >= 32767 ? 32767 : (temp < -32768 ? -32768 : temp); \
+/* NONMATCHING 147/197 aligned, same size: only the temporary registers of the multiply-by-constant shifts differ
+   (retail keeps the operand in v1 and builds in a0/v0). */
+/* libgsm's saturation to 16 bits. */
+#define GSM_SAT(v) ((v) >= 32767 ? 32767 : (v) <= -32768 ? -32768 : (v))
+/* One coefficient: GSM 06.10's inverse quantisation, (LARc + MIC) * INVA with offset B, doubled. */
+#define STEP(B, MIC, INVA)                        \
+    {                                             \
+        long long temp1;                          \
+        temp1 = (*LARc++ + (MIC)) << 10;          \
+        temp1 -= (B) << 1;                        \
+        temp1 = (temp1 * (INVA)) >> 15;           \
+        *LARpp++ = GSM_SAT(temp1 << 1);           \
     }
 
 /* Decodes the eight coded log area ratios into interpolation-ready LARpp values. */
