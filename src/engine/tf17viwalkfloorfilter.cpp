@@ -22,3 +22,8 @@ template int VIPool<VICollBuffer *>::Clear();
 template int VIArray<VIVect3>::Init(int);
 template int VIArray<VIClipEntry>::Init(int);
 template int VIArray<VIPlane>::Init(int);
+
+
+template int VIArray<VIVect3>::DestroyPool();
+template int VIArray<VIClipEntry>::DestroyPool();
+template int VIArray<VIPlane>::DestroyPool();

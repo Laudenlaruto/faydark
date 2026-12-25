@@ -88,3 +88,6 @@ template VIArray<VIZoneStaticTableElem>::~VIArray();
 template VIArray<VIRadialFloraModel>::~VIArray();
 template VIArray<VIRadialFloraDist>::~VIArray();
 template VIArray<VIRadialFloraSet>::~VIArray();
+
+
+template int VIArray<VIZoneStaticTableElem>::DestroyPool();

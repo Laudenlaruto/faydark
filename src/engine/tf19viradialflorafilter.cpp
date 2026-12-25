@@ -9,3 +9,8 @@ template VIArray<VIRadialFloraInst>::VIArray();
 
 template VIArray<VIRadialFloraInst>::~VIArray();
 template int VIArray<VIRadialFloraInst>::Init(int);
+
+
+template int VIArray<VIRadialFloraModel>::DestroyPool();
+template int VIArray<VIRadialFloraDist>::DestroyPool();
+template int VIArray<VIRadialFloraSet>::DestroyPool();

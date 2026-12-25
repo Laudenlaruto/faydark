@@ -15,3 +15,6 @@ template VIArray<VIResourceElem>::~VIArray();
 template int VIPool<VILoaderTrans>::Clear();
 template VIPool<VILoaderTrans>::~VIPool();
 template int VIPool<VILoaderTrans>::Init(int);
+
+
+template int VIArray<VIResourceElem>::DestroyPool();

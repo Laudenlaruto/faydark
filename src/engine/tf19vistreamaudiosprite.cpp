@@ -8,3 +8,6 @@ template VIArray<char>::VIArray();
 
 template VIArray<char>::~VIArray();
 template int VIArray<char>::Init(int);
+
+
+template int VIArray<char>::DestroyPool();

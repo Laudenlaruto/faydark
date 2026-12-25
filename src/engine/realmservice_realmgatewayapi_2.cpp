@@ -363,3 +363,7 @@ template VIArray<VIZoneNode>::~VIArray();
 template VIArray<VIZoneLeaf>::~VIArray();
 template int VIArray<VIZoneNode>::Init(int);
 template int VIArray<VIZoneLeaf>::Init(int);
+
+
+template int VIArray<VIZoneNode>::DestroyPool();
+template int VIArray<VIZoneLeaf>::DestroyPool();

@@ -199,6 +199,9 @@ public:
     int Clear();
     int Allocate();
     int DestroyPool();
+    int Begin() const { return size ? 0 : End(); }
+    int End() const { return 0x7FFFFFFF; }
+    int Next(int i) const { return i == size - 1 ? End() : i + 1; }
 
     int size;        // 0x00
     T *data;         // 0x04
@@ -251,9 +254,8 @@ template <class T> int VIArray<T>::Allocate()
 
 template <class T> int VIArray<T>::DestroyPool()
 {
-    int i = size ? 0 : 0x7FFFFFFF;
-    while (i != 0x7FFFFFFF)
-        i = i == size - 1 ? 0x7FFFFFFF : i + 1;
+    for (int i = Begin(); i != End(); i = Next(i))
+        ;
     return 0;
 }
 
