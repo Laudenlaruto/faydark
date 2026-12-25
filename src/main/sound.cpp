@@ -834,3 +834,96 @@ void runAmbient(void)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// 295/315, 8 bytes short: retail ends the inlined line readers with its own copy of the
+// terminating store in each delay slot, we share it.
+extern "C" int sscanf(const char *s, const char *format, ...);
+extern "C" char *strchr(const char *s, int c);
+extern "C" char *strstr(const char *s, const char *find);
+extern const char _ctype_[];
+extern const char D_004859C0[];     // " %d-%d "
+extern const char D_004859C8[];     // " %d "
+extern const char D_004859D0[];     // ".vag"
+extern const char D_004859D8[];     // " %s "
+
+inline int soundToLower(int c)
+{
+    if ((_ctype_ + 1)[c] & 1)
+        c += 0x20;
+    return c;
+}
+
+// Copies the line at the start of src and returns where it ends.
+inline char *soundReadLine(char *src, char *line)
+{
+    while (*src && (*src == '\n' || *src == '\r'))
+        src++;
+    while (*src && *src != '\n' && *src != '\r')
+        *line++ = *src++;
+    *line = 0;
+    return src;
+}
+
+// Reads the ambient groups of a level: a line with the wait ("5-10" or "7"), two lines saying
+// where the volume comes from, then the names of the sounds.
+void soundSetAmbientData(char *data)
+{
+    char line[0xA0];
+    int minTime, maxTime, value;
+    nmAmbientGroups = 0;
+    if (!data)
+        return;
+    memset(ambientGroup, 0, 16 * sizeof(AmbientGroup));
+    int pending = 0;
+    for (int i = 0; data[i]; i++)
+        data[i] = soundToLower(data[i]);
+    while (*data) {
+        if (!pending)
+            data = soundReadLine(data, line);
+        pending = 0;
+        if (line[0] == ';')
+            continue;
+        if (strchr(line, '-')) {
+            if (sscanf(line, D_004859C0, &minTime, &maxTime) != 2)
+                continue;
+        } else {
+            if (sscanf(line, D_004859C8, &minTime) != 1)
+                continue;
+            maxTime = minTime;
+        }
+        ambientGroup[nmAmbientGroups].minTime = minTime;
+        ambientGroup[nmAmbientGroups].maxTime = maxTime;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        ambientGroup[nmAmbientGroups].timer = (int)((ambientGroup[nmAmbientGroups].minTime
+            + (int)(eRandState >> 16) * (1.0f / 65536.0f)
+              * (ambientGroup[nmAmbientGroups].maxTime - ambientGroup[nmAmbientGroups].minTime)) * 60.0f);
+        int sounds = 0;
+        int anims = 0;
+        int named = 0;
+        for (;;) {
+            data = soundReadLine(data, line);
+            if (line[0] == ';')
+                continue;
+            if (!named && sscanf(line, D_004859C8, &value) == 1) {
+                if (!anims) {
+                    anims = 1;
+                    ambientGroup[nmAmbientGroups].anim = value;
+                } else {
+                    ambientGroup[nmAmbientGroups].animPart = value;
+                }
+            } else if (strstr(line, D_004859D0)) {
+                named = 1;
+                sscanf(line, D_004859D8, ambientGroup[nmAmbientGroups].sounds[sounds].name);
+                ambientGroup[nmAmbientGroups].sounds[sounds].played = 0;
+                sounds++;
+            } else {
+                pending = 1;
+                ambientGroup[nmAmbientGroups].nmSounds = sounds;
+                nmAmbientGroups++;
+                break;
+            }
+        }
+    }
+}
+#endif
