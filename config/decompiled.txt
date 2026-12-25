@@ -6547,3 +6547,4 @@ engineMemReport__Fv                            src/main/vblankhandler.cpp
 msg_run__10PoisonRain  src/main/skillpoisonrainrun.cpp
 swap__H1Z9RouteHeap_RX01T0_v                    src/main/gameobject3.cpp
 swap__H1Z11RouteBuffer_RX01T0_v                 src/main/gameobject3.cpp
+soundGetStreamPreloadDone__Fi                   src/main/sounddialog.cpp

@@ -345,9 +345,6 @@ DialogDirEntry *soundGetDialogDir(void)
     return dir;
 }
 
-#ifdef NONMATCHING
-// 45/49 aligned, 0xc8 bytes against 0xcc: retail loads the 8 of the loop bound in a register of its own and sets the
-// early returns' 1 in a delay slot.
 // The first part of a stream (from the start) that has flag 8 set decides whether the preload is done.
 int soundGetStreamPreloadDone(int n)
 {
@@ -355,11 +352,12 @@ int soundGetStreamPreloadDone(int n)
     for (i = 0; i < 8; i++)
         if (stream[n].part[i].flags & 8)
             break;
-    if (i != 8 && stream[n].pending <= 0xC800 && stream[n].part[i].f14)
+    if (i == 8)
+        return 1;
+    if (stream[n].pending <= 0xC800 && stream[n].part[i].f14)
         return 0;
     return 1;
 }
-#endif
 
 #ifdef NONMATCHING
 // 21/36 aligned, 0x8c bytes against 0x90: retail computes the count's address first and reloads it through that for the

@@ -1116,8 +1116,8 @@ segments:
       - [0x14A390, cpp, decomp/sound_729]  # decompiled, see config/decompiled.txt
       - [0x14A5D0, asm, main/soundFadeStream]  # 3 funcs
       - [0x14ACA0, cpp, decomp/sound_730]  # decompiled, see config/decompiled.txt
-      - [0x14ADB8, asm, main/soundGetStreamPlayStatus]  # 2 funcs
-      - [0x14AF80, cpp, decomp/sounddialog_731]  # decompiled, see config/decompiled.txt
+      - [0x14ADB8, asm, main/soundGetStreamPlayStatus]  # 1 funcs
+      - [0x14AEB0, cpp, decomp/sounddialog_731]  # decompiled, see config/decompiled.txt
       - [0x14B090, asm, main/runScreaming]  # 2 funcs
       - [0x14B710, cpp, decomp/sound_732]  # decompiled, see config/decompiled.txt
       - [0x14B7F8, asm, main/soundFrame]  # 1 funcs
