@@ -29,13 +29,6 @@ struct HairTarget {
     char pad013[0x27C - 0x13];
 };
 
-struct DialogEntry {
-    char pad000[0x40];
-    int start;                  // 0x40
-    char pad044[0x90 - 0x44];
-    int end;                    // 0x90
-};
-
 struct SoundQueue {
     int nmQueued;
     char pad004[0x1C4 - 4];
@@ -57,7 +50,6 @@ void objectRemoveFromRunList(GameObject *o);
 void engineRemoveTask(void (*fn)());
 void jumpGateTaskRun();
 void jumpGateTaskDraw();
-DialogEntry *soundFindDialog(char *name);
 
 char **backtrace(char **p, char **limit)
 {
@@ -166,9 +158,9 @@ void jumpGateClear()
 
 int soundGetDialogSize(char *name)
 {
-    DialogEntry *d = soundFindDialog(name);
+    DialogDirEntry *d = soundFindDialog(name);
     if (d)
-        return d->end - d->start;
+        return d[1].start - d->start;
     return (int)d;
 }
 

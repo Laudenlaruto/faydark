@@ -738,3 +738,99 @@ void transferVAG(_vagHeader *vag, int addr)
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 #endif
+
+#ifdef NONMATCHING
+// 254/259, same size: retail takes the address of streamVolume before it loads the 0.0f, and
+// uses a branch-likely around the soundUpdateAdjustments call.
+struct AmbientSound {           // 0x29 bytes: one of the sounds of an ambient group
+    char name[0x28];
+    char played;                // 0x28
+};
+
+struct AmbientGroup {           // 0x2A8 bytes: sounds of which one plays now and then
+    int minTime;                // 0x00: the wait between two of them, in seconds
+    int maxTime;
+    int nmSounds;               // 0x08
+    int timer;                  // 0x0C: frames left before the next one
+    int anim;                   // 0x10: where the volume comes from
+    int animPart;               // 0x14
+    AmbientSound sounds[16];    // 0x18
+};
+
+extern AmbientGroup ambientGroup[];
+extern int nmAmbientGroups;
+extern float streamVolume[];
+extern const char D_004859A0[];     // "%s.vat"
+float animGetVolumeScale(int anim, int part);
+
+inline float soundMin(float a, float b)
+{
+    return a <? b;
+}
+
+inline float soundMax(float a, float b)
+{
+    return a >? b;
+}
+
+// Every flag of the stream and of its parts.
+inline int soundStreamFlags(int id)
+{
+    int flags = 0;
+    if (stream[id].active)
+        flags = stream[id].mask;
+    for (int i = 0; i < stream[id].count; i++)
+        flags |= stream[id].part[i].flags;
+    return flags;
+}
+
+// Starts a sound of an ambient group on stream 2 when its wait is over.
+void runAmbient(void)
+{
+    static char vatname[0x40];
+    if (soundGetStreamPlayStatus(2) & 0x20)
+        return;
+    if (soundStreamFlags(2) & 0x20)
+        return;
+    if (soundStreamFlags(0) & 0x20)
+        return;
+    if (stream[2].count > 0)
+        return;
+    for (int i = 0; i < nmAmbientGroups; i++) {
+        if (ambientGroup[i].timer-- > 0)
+            continue;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        ambientGroup[i].timer = (int)((ambientGroup[i].minTime + (int)(eRandState >> 16) * (1.0f / 65536.0f) * (ambientGroup[i].maxTime - ambientGroup[i].minTime)) * 60.0f);
+        int left = 0;
+        for (int j = 0; j < ambientGroup[i].nmSounds; j++)
+            if (!ambientGroup[i].sounds[j].played)
+                left++;
+        if (!left)
+            continue;
+        eRandState = eRandState * 0x19660D + 0x3C6EF35F;
+        int r = (int)(eRandState >> 16) % left;
+        int k;
+        for (k = 0; k < ambientGroup[i].nmSounds - 1; k++)
+            if (!ambientGroup[i].sounds[k].played && --r < 0)
+                break;
+        float vol = animGetVolumeScale(ambientGroup[i].anim, ambientGroup[i].animPart)
+                    * soundMin(1.0f, soundMusicVolume + soundMusicVolume);
+        vol = soundMin(1.0f, soundMax(0.0f, vol));
+        if (vol != streamVolume[2]) {
+            streamVolume[2] = vol;
+            soundUpdateAdjustments();
+        }
+        DialogDirEntry *d = soundFindDialog(ambientGroup[i].sounds[k].name);
+        if (d) {
+            if (d[1].start != d->start) {
+                sprintf(vatname, D_004859A0, engineCurrentLevelName);
+                soundStartStream(2, vatname, 0x80, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
+            }
+        }
+        if (left < 2)
+            for (int j = 0; j < ambientGroup[i].nmSounds; j++)
+                ambientGroup[i].sounds[j].played = 0;
+        ambientGroup[i].sounds[k].played = 1;
+    }
+}
+#endif

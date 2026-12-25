@@ -138,6 +138,7 @@ extern float musicDuckAmount;
 extern float desiredMusicDuckAmount;
 
 DialogDirEntry *soundFindGlobalDialog(char *name);
+DialogDirEntry *soundFindDialog(char *name);
 int getStockPitch(_vagHeader *vag);
 void transferVAG(_vagHeader *vag, int addr);
 void soundSetStreamVolume(int stream, float vol);
