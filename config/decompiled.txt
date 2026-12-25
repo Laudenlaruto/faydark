@@ -6553,3 +6553,4 @@ amxDecayPlayerLights__FP5__amxPi                src/main/amxautopropsetstate.cpp
 soundFlushCommandBuffer__Fv src/main/sound.cpp
 pauseProcess__Fv src/main/sound.cpp
 soundChangePitch__Fif src/main/sound.cpp
+__11LavaTractorG6Point3sPPc                     src/main/lavatractorctor.cpp

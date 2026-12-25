@@ -7,17 +7,19 @@ public:
     void Reset(int kind);
 };
 
-class LavaTractor : public Vehicle {
+// The base of the lava vehicles; its constructor is inlined, so the position is copied once more.
+class LavaVehicle : public Vehicle {
+public:
+    LavaVehicle(Point3 at, short ang, char **tags) : Vehicle(at, ang, tags, 0) {}
+};
+
+class LavaTractor : public LavaVehicle {
 public:
     LavaTractor(Point3 at, short ang, char **tags);
     virtual void eventActivate();
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 9/32 aligned, 0x64 vs 0x80: retail copies the Point3 to a second stack temp (sp+0x10) before the Vehicle
-// constructor call; plain, cast and constructor-style arguments all pass the first copy straight through.
-LavaTractor::LavaTractor(Point3 at, short ang, char **tags) : Vehicle(at, ang, tags, 0)
+LavaTractor::LavaTractor(Point3 at, short ang, char **tags) : LavaVehicle(at, ang, tags)
 {
     Reset(0);
 }
-#endif
