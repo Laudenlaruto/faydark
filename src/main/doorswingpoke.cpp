@@ -59,8 +59,8 @@ void DoorSwing::msg_poke(int who)
             py = dp.x * sn + dy * cs;
             px = dp.x * cs - dy * sn;
         } else {
-            px = dp.x * cs + dy * sn;
             py = dp.x * sn - dy * cs;
+            px = dp.x * cs + dy * sn;
         }
         Point3 hinge(px, py, 0.0f);
         if (who == -10)

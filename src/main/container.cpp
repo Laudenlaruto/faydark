@@ -992,9 +992,9 @@ void Chest::msg_run()
         inSphere(this, &v);
         if (v.z < 0.0f)
             v.z = -v.z;
+        v.z = v.z * 5.0f * 5.0f;
         v.x *= 5.0f;
         v.y *= 5.0f;
-        v.z = v.z * 5.0f * 5.0f;
         P_AddParticle(&fuseParticle, &at, &v, 0.0f);
         inSphere(this, &v);
         if (v.z < 0.0f)
@@ -1035,7 +1035,7 @@ extern ParticleDef oniRedParticle;
 extern ParticleDef oniBlueParticle;
 int playerGetSkillRank(int who, int skill);
 
-// NONMATCHING: 291/319 aligned, size 0x4f4 vs 0x50c (retail fills the clamp's delay slot with the D_00481634 load and has a different prologue order of $f20/$f21). Homes on the nearest player with Life Tap (skill 0x3B), or wanders to a
+// NONMATCHING: 296/319 aligned, size 0x4fc vs 0x50c (retail fills the clamp's delay slot with the D_00481634 load and has a different prologue order of $f20/$f21). Homes on the nearest player with Life Tap (skill 0x3B), or wanders to a
 // random point near itself; a blocking player with life left becomes the target and the ball speeds up with distance.
 void OniBall::msg_run()
 {
