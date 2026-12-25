@@ -507,8 +507,6 @@ inline _vagHeader *soundFindVag(const char *name)
     return 0;
 }
 
-#ifdef NONMATCHING
-// 125/132, same size: retail keeps the sound count and the new entry's address in each other's registers.
 // Registers a sound under a name and sends its data to SPU2 memory; a name already registered shares the data.
 void soundAddSound(char *name, _vagHeader *vag, bool noUpload)
 {
@@ -545,14 +543,13 @@ void soundAddSound(char *name, _vagHeader *vag, bool noUpload)
             vag->loops = 0;
             vag->spuAddr = 0x5000;
         }
-        soundList[nmSounds].vag = vag;
         soundList[nmSounds].end = addr + vag->soundBytes;
         soundList[nmSounds].name = name;
+        soundList[nmSounds].vag = vag;
         soundList[nmSounds].lockLevel = 0;
         nmSounds++;
     }
 }
-#endif
 
 void soundFadeStream(int stream);
 void soundSetAudioEffect(int a, int b, int c, int d, int e);
