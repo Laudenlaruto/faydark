@@ -85,6 +85,15 @@ int Skill::evaluateCreatureRampAtRank(int i, int v)
     return ret;
 }
 
+// Two-word entries of the route search (Creature::RoutePoint is what RouteBuffer points at); only swap copies them here.
+struct RouteHeap {
+    int node;
+    int cost;
+};
+struct RouteBuffer {
+    int x, y;
+};
+
 template <class T> void swap(T &a, T &b)
 {
     T t = a;
@@ -94,6 +103,8 @@ template <class T> void swap(T &a, T &b)
 template void swap(int &, int &);
 template void swap(short &, short &);
 template void swap(float &, float &);
+template void swap(RouteHeap &, RouteHeap &);
+template void swap(RouteBuffer &, RouteBuffer &);
 
 // A random number in [0, 1).
 float GameObject::eRandf() { return (float)eRand() * 1.52587890625e-05f; }

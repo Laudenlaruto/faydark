@@ -8,8 +8,6 @@ updatePS__FP14ParticleSystem descriptor base folding and `move a3,ra` unchanged 
 msg_run__14GnomeNavigator the || form gives retail's frame but an extra saved s1
 msg_draw__5Mummy NONMATCHING draft, not closed
 removePassenger__7Vehiclei not matched (2026-12-04)
-swap__H1Z9RouteHeap_RX01T0_v not matched (2026-12-04)
-swap__H1Z11RouteBuffer_RX01T0_v not matched (2026-12-04)
 Gsm_Short_Term_Synthesis_Filter not matched (2026-12-04)
 amxDeleteObjects__FP5__amxPi 41/43: retail tests the first entry in v0, ours v1
 amxDeleteMonster__FP5__amxPi same code as amxDeleteObjects (41/43)
