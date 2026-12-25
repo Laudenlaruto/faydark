@@ -122,10 +122,6 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
     *xmaxc_out = xmaxc;
 }
 
-#ifdef NONMATCHING
-/* NONMATCHING 221/256 identical, 236 aligned (size 0x3f8 vs 0x400): retail keeps Mc in s3, the shared sum in s4 and
-   xM in s5, and ends with slt/xori/movn; ours swaps those registers. libgsm weighting-grid selection; sums the squared (x >> 2) of each of the four decimation grids
-   (grids 0 and 3 share terms 1..12), keeps the strongest and copies its 13 samples to xM. */
 #define GRID_TERM(i)                       \
     {                                      \
         temp = x[i] >> 2;                  \
@@ -136,7 +132,6 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
 void RPE_grid_selection(long long *x, long long *xM, long long *Mc_out)
 {
     long long Mc, L_common_0_3, temp, EM, L_result;
-    long long *p;
     int i;
 
     Mc = 0;
@@ -200,16 +195,17 @@ void RPE_grid_selection(long long *x, long long *xM, long long *Mc_out)
     L_result = L_common_0_3;
     GRID_TERM(39);
     L_result <<= 1;
-    Mc = L_result > EM ? 3 : Mc;
-
-    p = x + (int)Mc;
-    for (i = 12; i >= 0; i--) {
-        *xM++ = *p;
-        p += 3;
+    if (L_result > EM) {
+        Mc = 3;
+        EM = L_result;
     }
+
+    for (i = 0; i <= 12; i++)
+        xM[i] = x[Mc + 3 * i];
     *Mc_out = Mc;
 }
 
+#ifdef NONMATCHING
 /* NONMATCHING 35/189 identical, 66 aligned (size equal 0x2fc): weighting filter, grid selection, APCM quantization,
    then the local decode written back over e. Register allocation and the frame layout (retail 0x290) still differ. */
 /* RPE encoding of one sub-frame: weights the residual, picks the grid, quantizes and reconstructs the excitation. */
