@@ -1,15 +1,6 @@
 // SkillCyclone::initRamps (unit main/SkillCyclone).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 18/21 aligned, same size: the scheduler hoists the last `= 1` short store into the lwc1 latency slot, retail keeps source order.
-extern const float D_00482880;
-extern const float D_00482884;
-extern const float D_00482888;
-extern const float D_0048288C;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillCyclone::initRamps()
 {

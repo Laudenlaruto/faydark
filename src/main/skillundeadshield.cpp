@@ -43,13 +43,6 @@ public:
     virtual int getRankValue(int index, int rank);
 };
 
-#ifdef NONMATCHING
-// 147/289 aligned, 0x464 vs 0x484 bytes: retail copies the random direction through one more Point3 temporary in each of
-// the two sphere draws (ldl copy, then a field-wise copy through a pointer), and keeps different constants in $f20-$f24.
-// The shield's glow pulses with the frame and fifteen particles drift off the caster's shadow
-// points each frame; when the spell has run out it deletes itself.
-#endif
-
 
 // A copy of a, scaled.
 static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }

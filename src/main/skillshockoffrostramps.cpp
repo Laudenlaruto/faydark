@@ -1,14 +1,6 @@
 // SkillShockOfFrost::initRamps (unit main/SkillShockOfFrost).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 15/35 aligned, same size: float registers and the position of the short stores differ from retail.
-extern const float D_00482F8C;
-extern const float D_00482F90;
-extern const float D_00482F94;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillShockOfFrost::initRamps()
 {

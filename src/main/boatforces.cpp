@@ -23,10 +23,6 @@ public:
     int doMyUniqueForces();
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 63/166 aligned, size 0x298 vs 0x268: retail copies the matrix and sums the random vector differently.
-#endif
-
 
 // A copy of a, scaled.
 static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }

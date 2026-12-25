@@ -1,15 +1,6 @@
 // SkillDiseaseShield::initRamps (unit main/SkillDiseaseShield).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 19/29 aligned, same size: float registers and the position of some short stores differ from retail.
-extern const float D_004827A0;
-extern const float D_004827A4;
-extern const float D_004827A8;
-extern const float D_004827AC;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillDiseaseShield::initRamps()
 {

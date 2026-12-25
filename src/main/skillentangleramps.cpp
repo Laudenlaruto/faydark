@@ -1,14 +1,6 @@
 // SkillEntangle::initRamps (unit main/SkillEntangle).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 13/20 aligned, same size: float registers and the position of the short stores differ from retail.
-extern const float D_004830F8;
-extern const float D_004830FC;
-extern const float D_00483100;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillEntangle::initRamps()
 {

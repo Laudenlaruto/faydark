@@ -1,16 +1,6 @@
 // SkillShieldBash::initRamps (unit main/SkillShieldBash).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 23/26 aligned, same size: the scheduler hoists a short store into the lwc1 latency slot; retail keeps source order.
-extern const float D_00483130;
-extern const float D_00483134;
-extern const float D_00483138;
-extern const float D_0048313C;
-extern const float D_00483140;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillShieldBash::initRamps()
 {

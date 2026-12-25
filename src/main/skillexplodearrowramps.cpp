@@ -1,15 +1,6 @@
 // SkillExplodeArrow::initRamps (unit main/ExplodeArrowProjectile).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 22/41 aligned, same size: float registers and the position of some short stores differ from retail.
-extern const float D_00482A18;
-extern const float D_00482A1C;
-extern const float D_00482A20;
-extern const float D_00482A24;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillExplodeArrow::initRamps()
 {

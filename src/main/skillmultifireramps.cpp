@@ -1,16 +1,6 @@
 // SkillMultiFire::initRamps (unit main/SkillMultiFire).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 31/37 aligned, same size: the scheduler moves some short stores relative to the lwc1 latency slots.
-extern const float D_004829F0;
-extern const float D_004829F4;
-extern const float D_004829F8;
-extern const float D_004829FC;
-extern const float D_00482A00;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillMultiFire::initRamps()
 {

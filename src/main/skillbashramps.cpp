@@ -1,15 +1,6 @@
 // SkillBash::initRamps (unit main/SkillBash), on its own: skillbash.cpp includes player.h, which conflicts with skill.h.
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 25/27 aligned, same size: the scheduler hoists one `= 1` short store into the lwc1 latency slot, retail keeps source order.
-extern const float D_00482AB8;
-extern const float D_00482ABC;
-extern const float D_00482AC0;
-extern const float D_00482AC4;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillBash::initRamps()
 {

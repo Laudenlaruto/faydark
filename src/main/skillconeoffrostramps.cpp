@@ -1,15 +1,6 @@
 // SkillConeOfFrost::initRamps (unit main/SkillConeOfFrost).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 18/21 aligned, same size: the scheduler hoists the last `= 1` short store, retail keeps source order.
-extern const float D_00482CBC;
-extern const float D_00482CC0;
-extern const float D_00482CC4;
-extern const float D_00482CC8;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillConeOfFrost::initRamps()
 {

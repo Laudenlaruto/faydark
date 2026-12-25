@@ -1,16 +1,6 @@
 // SkillAncestralCall::initRamps (unit main/SkillAncestralCall).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 14/27 aligned, same size: float registers and the position of the short stores differ from retail.
-extern const float D_00482B1C;
-extern const float D_00482B20;
-extern const float D_00482B24;
-extern const float D_00482B28;
-extern const float D_00482B2C;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillAncestralCall::initRamps()
 {

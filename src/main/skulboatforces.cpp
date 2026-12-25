@@ -25,11 +25,6 @@ public:
     int doMyUniqueForces();
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: first draft, 62/173 aligned, size 0x2b4 vs 0x294: the angle and force constants are copied from Boat's draft, and the water kick is guessed from m2c.
-// The skull boat's engine push, plus a random splash while it moves.
-#endif
-
 
 // A copy of a, scaled.
 static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }

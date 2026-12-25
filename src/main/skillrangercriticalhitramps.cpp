@@ -1,12 +1,6 @@
 // SkillRangerCriticalHit::initRamps (unit main/SkillRangerCriticalHit).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 21/24 aligned, same size: the scheduler hoists the f12 = 1 store into the lwc1 slot; retail keeps it last.
-extern const float D_00483114;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillRangerCriticalHit::initRamps()
 {

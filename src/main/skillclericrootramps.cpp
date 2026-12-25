@@ -1,13 +1,6 @@
 // SkillClericRoot::initRamps (unit main/SkillClericRoot).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 14/19 aligned, same size: the scheduler moves some short stores into the lwc1 latency slots, retail keeps source order.
-extern const float D_004830D8;
-extern const float D_004830DC;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillClericRoot::initRamps()
 {

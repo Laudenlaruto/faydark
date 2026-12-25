@@ -1,15 +1,6 @@
 // SkillRoot::initRamps (unit main/SkillRoot).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 18/21 aligned, same size: the scheduler hoists a `= 1` short store, retail keeps source order.
-extern const float D_00482C08;
-extern const float D_00482C0C;
-extern const float D_00482C10;
-extern const float D_00482C14;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillRoot::initRamps()
 {

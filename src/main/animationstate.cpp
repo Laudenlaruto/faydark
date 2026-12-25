@@ -354,10 +354,6 @@ void animRemoveNonpermanentAnimations(AnimationState *a)
     a->count = kept;
 }
 
-#ifdef NONMATCHING
-// animRemove is in animremove.cpp.
-#endif
-
 // The evaluated pose of an animation: a 16-byte header with the bone count at 8, then one 0x18-byte matrix per bone
 // (three columns of three 1/4096 rotation entries and a 1/64 translation entry, 8 bytes each).
 struct AnimBoneColumn {

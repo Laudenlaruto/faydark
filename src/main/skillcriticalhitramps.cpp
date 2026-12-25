@@ -1,15 +1,6 @@
 // SkillCriticalHit::initRamps (unit main/SkillCriticalHit).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 19/22 aligned, same size: scheduler placement of the short stores differs from retail's source order (see skillbashramps.cpp).
-extern const float D_00482C28;
-extern const float D_00482C2C;
-extern const float D_00482C30;
-extern const float D_00482C34;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillCriticalHit::initRamps()
 {

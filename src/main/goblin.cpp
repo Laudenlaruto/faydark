@@ -557,10 +557,6 @@ void Goblin::initType(bool flag)
     }
 }
 
-#ifdef NONMATCHING
-
-#endif
-
 
 int soundPlaySequence(AnimationHeader *h, Point3 at, float volume);
 extern ParticleDef iceballParticle1;

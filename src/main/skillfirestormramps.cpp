@@ -1,13 +1,6 @@
 // SkillFireStorm::initRamps (unit main/SkillFireStorm).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 16/28 aligned, same size: float registers and the order of the constant loads differ from retail.
-extern const float D_00482920;
-extern const float D_00482924;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillFireStorm::initRamps()
 {

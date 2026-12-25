@@ -1,17 +1,6 @@
 // SkillPoisonArrow::initRamps (unit main/SkillPoisonArrow).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 28/31 aligned, same size: the scheduler hoists a `= 1` short store, retail keeps source order.
-extern const float D_004829B4;
-extern const float D_004829B8;
-extern const float D_004829BC;
-extern const float D_004829C0;
-extern const float D_004829C4;
-extern const float D_004829C8;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillPoisonArrow::initRamps()
 {

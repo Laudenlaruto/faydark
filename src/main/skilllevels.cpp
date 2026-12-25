@@ -658,17 +658,6 @@ SkillGroundPound::SkillGroundPound() : Skill(30)
     f08 = 0;
 }
 
-#ifdef NONMATCHING
-// 16/28 aligned, same size: the stores are retail's; the float registers come out rotated (retail loads a, b into
-// $f2, $f3 and 0.25 into $f4; ours a, b into $f3, $f4 and 0.25 into $f2) and the li's of 1 and 10 swap registers.
-// Tried: `short one = 1, ten = 10` locals as the upstream C has (14/28).
-
-
-
-
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillDiseaseBolt::initRamps()
 {

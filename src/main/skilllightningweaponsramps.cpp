@@ -1,13 +1,6 @@
 // SkillLightningWeapons::initRamps (unit main/SkillLightningWeapons).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 12/28 aligned, same size: float registers and the position of the short stores differ from retail.
-extern const float D_00482B70;
-extern const float D_00482B74;
-
-#endif
-
 // Sets the per-rank ramps: the first set ramp by ramp, then the second.
 void SkillLightningWeapons::initRamps()
 {

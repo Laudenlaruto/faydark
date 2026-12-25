@@ -1,15 +1,6 @@
 // SkillFireFlares::initRamps (unit main/SkillFireFlares).
 #include "skill.h"
 
-#ifdef NONMATCHING
-// 20/22 aligned, same size: the scheduler hoists a `= 1` short store, retail keeps source order.
-extern const float D_00482A84;
-extern const float D_00482A88;
-extern const float D_00482A8C;
-extern const float D_00482A90;
-
-#endif
-
 // Sets the per-rank ramps, ramp by ramp.
 void SkillFireFlares::initRamps()
 {
