@@ -356,43 +356,36 @@ DialogDirEntry *soundGetDialogDir(void)
 }
 
 #ifdef NONMATCHING
-// First draft, 14/49 aligned, 0xa8 bytes against 0xcc: retail walks the parts with a pointer and works the slot address out a
-// second time for the tail; the expressions that give that are not found.
+// 45/49 aligned, 0xc8 bytes against 0xcc: retail loads the 8 of the loop bound in a register of its own and sets the
+// early returns' 1 in a delay slot.
 // The first part of a stream (from the start) that has flag 8 set decides whether the preload is done.
 int soundGetStreamPreloadDone(int n)
 {
-    StreamSlot *s = &stream[n];
-    int i = 0;
-    if (!(s->part[0].flags & 8)) {
-        i = 1;
-        while (i < 8 && !(s->part[i].flags & 8))
-            i++;
-    }
-    if (i == 8)
-        return 1;
-    if (s->pending > 0xC800)
-        return 1;
-    return s->part[i].f14 == 0;
+    int i;
+    for (i = 0; i < 8; i++)
+        if (stream[n].part[i].flags & 8)
+            break;
+    if (i != 8 && stream[n].pending <= 0xC800 && stream[n].part[i].f14)
+        return 0;
+    return 1;
 }
 #endif
 
 #ifdef NONMATCHING
-// First draft: retail addresses the count through its own pointer (t1) and the part through two bases (stream and stream+0xC);
-// the expressions that give that addressing are not found.
+// 21/36 aligned, 0x8c bytes against 0x90: retail computes the count's address first and reloads it through that for the
+// increment.
 // Queues a fade-out part (mode 2) at the end of a stream's list, when there is room.
 void soundFadeStream(int n)
 {
-    StreamSlot *s = &stream[n];
-    int c = s->count;
+    int c = stream[n].count;
     if (c < 8) {
-        StreamPart *p = &s->part[c];
-        p->name[0] = 0;
-        p->mode = 2;
-        p->f10 = 0;
-        p->f18 = 0;
-        p->f1C = 0;
-        p->f14 = 0;
-        s->count++;
+        stream[n].part[c].name[0] = 0;
+        stream[n].part[c].mode = 2;
+        stream[n].part[c].f10 = 0;
+        stream[n].part[c].f18 = 0;
+        stream[n].part[c].f1C = 0;
+        stream[n].part[c].f14 = 0;
+        stream[n].count++;
     }
 }
 #endif
