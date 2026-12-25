@@ -571,7 +571,7 @@ unsigned lightFloorSprite(Point3 pos)
 #endif
 
 #ifdef NONMATCHING
-// 38/52 aligned: same stores and constants, but the scheduler orders the stores and the 1.0f/-1.0f/D_0047FCC0 loads
+// 41/52 aligned, same size: same stores and constants, but the scheduler orders the stores and the 1.0f/-1.0f/D_0047FCC0 loads
 // differently (retail copies 1.0f with mov.s for the loop); permuter best 710.
 void lightSetupAmbientWorld(Packet *pkt, int level)
 {
@@ -594,22 +594,18 @@ void lightSetupAmbientWorld(Packet *pkt, int level)
     p[9] = 0x6C06C000;
     short *s = (short *)(p + 2);
     float *f = (float *)(p + 11);
-    int i = 2;
-    do {
-        i--;
-        s[0] = 0;
-        s[1] = 0;
-        s[2] = 0;
-        s[3] = 0;
-        s += 4;
-        f[0] = 1.0f;
-        f[4] = 0;
-        f[8] = 0;
-        f[12] = 0;
-        f[16] = 0;
-        f[20] = 0;
-        f++;
-    } while (i >= 0);
+    for (int i = 0; i < 3; i++) {
+        s[i * 4 + 0] = 0;
+        s[i * 4 + 1] = 0;
+        s[i * 4 + 2] = 0;
+        s[i * 4 + 3] = 0;
+        f[i + 0] = 1.0f;
+        f[i + 4] = 0;
+        f[i + 8] = 0;
+        f[i + 12] = 0;
+        f[i + 16] = 0;
+        f[i + 20] = 0;
+    }
 }
 #endif
 
