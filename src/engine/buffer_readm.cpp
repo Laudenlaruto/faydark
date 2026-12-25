@@ -42,9 +42,9 @@ template <class T> inline void bufferAppend(buffer_t *b, T value)
         return;
     if (b->pos + (int)sizeof(T) <= b->size && !b->error) {
         if (b->swap) {
-            const char *from = (const char *)&value + sizeof(T) - 1;
+            const char *from = (const char *)&value;
             for (int i = 0; i < (int)sizeof(T); i++)
-                b->data[b->pos + i] = *from--;
+                b->data[b->pos + i] = from[sizeof(T) - i - 1];
         } else {
             memcpy(b->data + b->pos, &value, sizeof(T));
         }
