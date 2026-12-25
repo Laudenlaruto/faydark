@@ -280,9 +280,9 @@ void buffer_read_packed_uns64(buffer_t *b, unsigned long *out);
 
 int buffer_bytes_remaining(buffer_t *b)
 {
-    if (!b->error)
-        return b->size - b->pos;
-    return -1;
+    if (b->error)
+        return -1;
+    return b->size - b->pos;
 }
 
 void buffer_skip(buffer_t *b, int n)

@@ -6831,3 +6831,4 @@ Init__t6VIList1ZP12VIPrimBuffer src/engine/vilist.cpp
 Init__t6VIList1ZP9VISurface src/engine/vilist.cpp
 buffer_read_packed_int32__FP8buffer_tPi         src/engine/buffer_readm.cpp
 buffer_read_packed_int64__FP8buffer_tPl         src/engine/buffer_readm.cpp
+buffer_bytes_remaining__FP8buffer_t             src/engine/buffer_readm.cpp
