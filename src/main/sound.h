@@ -98,7 +98,8 @@ struct ChannelInfo {            // 0x14 bytes
     unsigned short flags;       // 0x04: bits 1 and 4 mean the channel is in use
     short seq;                  // 0x06: the sequence it plays for
     short spin;                 // 0x08: and the generation of that sequence's handle
-    char pad0A[6];
+    char pad0A[2];
+    int pitch;                  // 0x0C: restored when the game resumes
     float volume;               // 0x10
 };
 

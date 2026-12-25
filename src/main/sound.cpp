@@ -1102,3 +1102,35 @@ void runScreaming(void)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+
+int gameIsPaused(void);
+
+// Stills the voices while the game is paused and gives them their pitch back after.
+// NONMATCHING: 4 bytes long; retail hoists the command type out of the loop.
+void pauseProcess(void)
+{
+    if (gameIsPaused() && !paused) {
+        for (int i = 0; i < 0x2B; i++) {
+            int f = channelInfo[i].flags;
+            if ((f & 5) && !(f & 8)) {
+                soundBatchCommand(1, channelVoiceInfo[i].core | (channelVoiceInfo[i].voice << 1) | 0x200, 0);
+                channelInfo[i].flags = f | 2;
+            }
+        }
+        paused = 1;
+    }
+    if (!gameIsPaused() && paused) {
+        for (int i = 0; i < 0x2B; i++) {
+            int f = channelInfo[i].flags;
+            if (f & 2) {
+                soundBatchCommand(1, channelVoiceInfo[i].core | (channelVoiceInfo[i].voice << 1) | 0x200,
+                                  channelInfo[i].pitch);
+                channelInfo[i].flags = f & ~2;
+            }
+        }
+        paused = 0;
+    }
+}
+#endif
