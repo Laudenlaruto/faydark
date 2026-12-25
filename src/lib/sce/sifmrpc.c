@@ -225,13 +225,15 @@ int sceSifMBindRpcParam(sceSifMClientData *cd, u_int sid, u_int mode, int buffer
 }
 
 #ifdef NONMATCHING
-/* 60 of 72 aligned: retail loads the packet's id and cd->command before the first store and returns -1 for a
- * missing packet through the common exit; this draft has not been worked on. */
+/* 61 of 71 aligned, same size: retail loads p->rpc_id, cd->command and 1 before the first store to cd;
+ * ours stores cd->pid's neighbours first and picks another register for the 1. Reordering the
+ * assignments does not help. */
 int sceSifMUnBindRpc(sceSifMClientData *cd, u_int mode)
 {
     struct SemaParam sp;
     sif_rpc_pkt *p;
     int tid;
+    int ret;
 
     if (mode != 0) {
         scePrintf(D_0047BDE8);
@@ -239,31 +241,33 @@ int sceSifMUnBindRpc(sceSifMClientData *cd, u_int mode)
     }
     WaitSema(cd->sema);
     p = _sceRpcGetPacket(&_rpc);
-    if (!p)
-        return -1;
-    cd->paddr = p;
-    cd->pid = p->rpc_id;
-    p->sid = cd->command;
-    p->pkt_addr = p;
-    p->cl = cd;
-    p->arg[0] = (int)cd->serve;
-    sp.maxCount = 1;
-    sp.initCount = 0;
-    sp.option = 0;
-    tid = CreateSema(&sp);
-    cd->tid = tid;
-    if (tid < 0) {
-        _sceRpcFreePacket(p);
-        return -3;
-    }
-    if (!sceSifSendCmd(0x8000001D, p, sizeof(*p), 0, 0, 0)) {
-        _sceRpcFreePacket(p);
+    ret = -1;
+    if (p) {
+        cd->pid = p->rpc_id;
+        cd->paddr = p;
+        p->sid = cd->command;
+        p->pkt_addr = p;
+        p->cl = cd;
+        p->arg[0] = (int)cd->serve;
+        sp.maxCount = 1;
+        sp.initCount = 0;
+        sp.option = 0;
+        tid = CreateSema(&sp);
+        cd->tid = tid;
+        if (tid < 0) {
+            _sceRpcFreePacket(p);
+            return -3;
+        }
+        if (!sceSifSendCmd(0x8000001D, p, sizeof(*p), 0, 0, 0)) {
+            _sceRpcFreePacket(p);
+            DeleteSema(tid);
+            return -2;
+        }
+        WaitSema(tid);
         DeleteSema(tid);
-        return -2;
+        DeleteSema(cd->sema);
+        ret = cd->unbind;
     }
-    WaitSema(tid);
-    DeleteSema(tid);
-    DeleteSema(cd->sema);
-    return cd->unbind;
+    return ret;
 }
 #endif
