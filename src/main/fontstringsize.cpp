@@ -23,49 +23,39 @@ void fontPrintf(int x, int y, char *fmt, ...)
 }
 #endif
 
-#ifdef NONMATCHING
-// 33/65 aligned, 0x110 vs 0x10c: the logic is retail's (g <= 0 uses glyph 0; kerning run of the glyph); retail walks the
-// kerning run with a second pointer (v1 = &k[1].cur) and keeps `width` in t1 where ours uses another register.
-// Tried: do/while vs while loop, `amount << (ss ? 4 : 3)`, glyph pointer vs index; permuter 2 minutes without gain.
 // The width in pixels of the first `n` characters of text (stops at the end of the string), with the kerning of each
 // pair of glyphs; widths are in 1/16 pixel inside (kerning in 1/8 unless supersampling).
 int _fontStringSize(Font *f, char *text, int n)
 {
-    int width = 0;
     int prev = -1;
+    int width = 0;
     if (!n)
         return 0;
-    if (!*text)
-        return 0;
-    do {
+    while (*text) {
         int g = f->glyphOf[(unsigned char)*text];
         if (g <= 0) {
             width += f->glyphs[0].advance << 4;
         } else {
             if (f->glyphs[g].kern >= 0) {
-                FontKern *k = &f->kerns[f->glyphs[g].kern];
-                if (k->cur == g) {
-                    do {
-                        if (k->prev == prev) {
-                            if (supersampleMode)
-                                width += k->amount << 4;
-                            else
-                                width += k->amount << 3;
-                            break;
-                        }
-                        k++;
-                    } while (k->cur == g);
+                for (int k = f->glyphs[g].kern; f->kerns[k].cur == g; k++) {
+                    if (f->kerns[k].prev == prev) {
+                        if (supersampleMode)
+                            width += f->kerns[k].amount << 4;
+                        else
+                            width += f->kerns[k].amount << 3;
+                        break;
+                    }
                 }
             }
             width += f->glyphs[g].advance << 4;
         }
         prev = g;
-        n--;
         text++;
-    } while (n != 0 && *text);
+        if (!--n)
+            break;
+    }
     return width >> 4;
 }
-#endif
 
 #ifdef NONMATCHING
 // 17/50 aligned, 0xc8 vs retail's 0xb8: retail keeps the tag word read-modify-write (ld/or/sd of q[0] after the
@@ -100,75 +90,60 @@ void fontColor(unsigned color, int alpha, int keep)
 }
 #endif
 
-#ifdef NONMATCHING
-// 34/93 aligned, 0x188 vs retail's 0x180: the logic is retail's (same kerning walk as _fontStringSize), but retail keeps
-// the constants 10 and 0x7FF out of the loop-invariant set (it rebuilds them in the delay slot / at the compare) and
-// keeps `f` itself in a register where ours hoists f + 4; that moves every register after it.
+// The glyph number of a 16-bit character: 0x7FF for a newline, the table below 256 ('-' when unknown), else a search.
+static inline unsigned short glyphIndex(Font *f, unsigned short c)
+{
+    if (c == '\n')
+        return 0x7FF;
+    if (c < 256) {
+        if (f->glyphOf[c] < 0)
+            return f->glyphOf['-'];
+        return f->glyphOf[c];
+    }
+    for (int i = 0; i < f->nmGlyphs; i++) {
+        if (f->glyphs[i].code == c)
+            return i;
+    }
+    return 0;
+}
+
 // The width in pixels of the first `n` characters of 16-bit text, as _fontStringSize; the characters below 256 use the
 // font's table (an unknown one takes the glyph of '-'), the others are searched in the glyph list, and a newline adds
 // nothing.
 int _fontStringSizeu(Font *f, unsigned short *text, int n)
 {
-    int width = 0;
     int prev = -1;
+    int width = 0;
     if (!n)
         return 0;
-    if (!*text)
-        return 0;
-    do {
+    while (*text) {
         unsigned short c = *text;
-        unsigned short g;
-        if (c == '\n') {
-            g = 0x7FF;
-        } else if (c < 256) {
-            g = f->glyphOf[c];
-            if ((short)g < 0)
-                g = f->glyphOf['-'];
-        } else {
-            g = 0;
-            int count = f->nmGlyphs;
-            if (count > 0) {
-                FontGlyph *p = f->glyphs;
-                int i = 0;
-                do {
-                    if (p->code == c) {
-                        g = i;
-                        break;
-                    }
-                    p++;
-                    i++;
-                } while (i < count);
-            }
-        }
+        int g = glyphIndex(f, c);
         if (g != 0x7FF) {
-            if (g == 0) {
+            if (g <= 0) {
                 width += f->glyphs[0].advance << 4;
             } else {
                 if (f->glyphs[g].kern >= 0) {
-                    FontKern *k = &f->kerns[f->glyphs[g].kern];
-                    if (k->cur == g) {
-                        do {
-                            if (k->prev == prev) {
-                                if (supersampleMode)
-                                    width += k->amount << 4;
-                                else
-                                    width += k->amount << 3;
-                                break;
-                            }
-                            k++;
-                        } while (k->cur == g);
+                    for (int k = f->glyphs[g].kern; f->kerns[k].cur == g; k++) {
+                        if (f->kerns[k].prev == prev) {
+                            if (supersampleMode)
+                                width += f->kerns[k].amount << 4;
+                            else
+                                width += f->kerns[k].amount << 3;
+                            break;
+                        }
                     }
                 }
                 width += f->glyphs[g].advance << 4;
             }
             prev = g;
         }
-        n--;
         text++;
-    } while (n != 0 && *text);
+        if (!--n)
+            break;
+    }
     return width >> 4;
 }
-#endif
 
 int fontStringSize(Font *f, char *text, int arg)
 {

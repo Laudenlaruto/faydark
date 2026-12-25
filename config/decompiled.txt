@@ -6496,3 +6496,5 @@ msg_moveCollision__10ArenabeastPP10GameObject src/main/arenabeast.cpp
 textInit__Fv src/main/keyboard.cpp
 padBigRumble__Fiff src/main/padinit.cpp
 padRunFrame__Fv src/main/padinit.cpp
+_fontStringSize__FP4FontPci                      src/main/fontstringsize.cpp
+_fontStringSizeu__FP4FontPUsi                    src/main/fontstringsize.cpp
