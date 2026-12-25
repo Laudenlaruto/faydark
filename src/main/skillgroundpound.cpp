@@ -98,8 +98,8 @@ int SkillGroundPound::cast(int rank, Creature *c, Point3 at, short heading)
 void objectAddToRunList(GameObject *o);
 extern const char D_00477988[];  // "hit_chnmail_bludg_hvy.anm"
 
-// NONMATCHING (123/209 aligned): retail keeps the Light setup in s4/s7 with 108.0 in $f21 and 0.0 in $f20, adds a 0x10 stack
-// temporary and branches (bgezl) instead of our slti/movn for the steepness flag.
+// NONMATCHING (175/209 aligned, same size): retail keeps a zero in $s5 for the steepness flag and branches on it with
+// bgezl, and loads `pos` through the &pos register for `lp`; the flag as an `int` local does not get there.
 // The shockwave of a ground pound: a lit ring that sits on the floor in front of the caster.
 GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Creature *caster) : GameObject(at, 0, 0),
       light(at, 0xC1, 0x75, 0x39, -0x20, 108.0f, 0.0f)
@@ -112,7 +112,7 @@ GroundPoundEffect::GroundPoundEffect(Point3 at, short h, Skill *skill, int n, Cr
     if (caster)
         listOnewayLink(&f98, (ListHead *)caster, caster);
     f54 = 108.0f;
-    f4C = f50 = 0;
+    f50 = f4C = 0;
     objectAddToRunList(this);
     pos.x = at.x + icos(heading) * 30.0f;
     pos.y = at.y + isin(heading) * 30.0f;

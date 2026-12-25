@@ -591,7 +591,7 @@ public:
     unsigned char f4D;
     unsigned char f4E;
     unsigned char f4F;
-    unsigned char f50;
+    signed char f50;
     float f54;
     void *f58;
     Light light;           // 0x5C
