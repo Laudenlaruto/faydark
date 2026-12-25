@@ -20,7 +20,6 @@ void soundIOPEnable(void)
     sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
 }
 
-extern int nmSounds;
 
 void soundStartDialogStream(int stream, int index, int volume);
 void soundStartDialogStream(int stream, char *name, int volume);
@@ -155,13 +154,6 @@ void soundStopAllSounds(void)
     }
 }
 
-struct SoundName {              // 0x10 bytes
-    char *name;
-    int id;                     // 0x04
-    int pad08[2];
-};
-
-extern SoundName soundList[];
 extern "C" int strcasecmp(const char *, const char *);
 
 // The id registered for a sound name (compared without case), or 0 when there is none.
@@ -169,7 +161,7 @@ int soundMapSound(char *name, int unused)
 {
     for (int i = 0; i < nmSounds; i++) {
         if (strcasecmp(soundList[i].name, name) == 0)
-            return soundList[i].id;
+            return (int)soundList[i].vag;
     }
     return 0;
 }

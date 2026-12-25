@@ -41,13 +41,6 @@ struct SoundQueue {
     char pad004[0x1C4 - 4];
 };
 
-struct SoundEntry {
-    int f00;
-    int f04;
-    int f08;
-    int f0C;
-};
-
 extern "C" void *memcpy(void *dst, const void *src, unsigned int n);
 
 extern int jumping;
@@ -58,9 +51,6 @@ extern DlgCreature *dialogCreature;
 extern signed char hairStyleSetting[];
 extern HairTarget targets[];
 extern SoundQueue D_007DD450[];
-extern SoundEntry D_007D9278[];
-extern int effectsBufferSize;
-extern int nmSounds;
 
 void objectAddToRunList(GameObject *o);
 void objectRemoveFromRunList(GameObject *o);
@@ -88,12 +78,6 @@ int convertEnd(int v)
     result |= mid;
     result |= top;
     return result;
-}
-
-// The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
-int getStockPitch(_vagHeader *vag)
-{
-    return (convertEnd(vag->sampleRate) << 12) / 48000;
 }
 
 class WaterSpout : public GameObject {
@@ -190,10 +174,3 @@ int soundGetDialogSize(char *name)
 
 int soundGetNmQueued(int i) { return D_007DD450[i].nmQueued; }
 
-int soundGetFreeRam()
-{
-    int r = 0x200000 - effectsBufferSize;
-    if (nmSounds)
-        r -= D_007D9278[nmSounds].f00;
-    return r;
-}

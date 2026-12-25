@@ -9,9 +9,26 @@ struct _vagHeader {
     int reserved08;             // 0x08
     int dataSize;               // 0x0C
     int sampleRate;             // 0x10: Hz
-    char pad14[0x2C - 0x14];
+    char pad14[0x20 - 0x14];
+    int pitch;                  // 0x20: the SPU pitch at its own rate, filled in when the sound is added
+    int spuAddr;                // 0x24: where its data lies in SPU2 memory
+    unsigned short loops;       // 0x28
+    char pad2A[2];
     int soundBytes;             // 0x2C: of ADPCM data, 28 samples to every 16 bytes
+    unsigned char data[1];      // 0x30: the ADPCM blocks; bit 2 of a block's second byte marks the loop start
 };
+
+struct SoundEntry {             // 0x10 bytes: a sound that was added
+    char *name;
+    _vagHeader *vag;            // 0x04
+    int end;                    // 0x08: the first free SPU2 address after it
+    signed char lockLevel;      // 0x0C
+    char pad0D[3];
+};
+
+extern SoundEntry soundList[];
+extern int nmSounds;
+extern int effectsBufferSize;
 
 int convertEnd(int v);
 
@@ -121,6 +138,8 @@ extern float musicDuckAmount;
 extern float desiredMusicDuckAmount;
 
 DialogDirEntry *soundFindGlobalDialog(char *name);
+int getStockPitch(_vagHeader *vag);
+void transferVAG(_vagHeader *vag, int addr);
 void soundSetStreamVolume(int stream, float vol);
 int soundGetStreamPlayStatus(int stream);
 void soundPrintStream(int stream);

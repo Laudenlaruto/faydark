@@ -482,3 +482,86 @@ void soundFrame(void)
         soundUpdateAdjustments();
 }
 #endif
+
+// The SPU pitch that plays the sound at its own rate: 0x1000 is 48 kHz.
+int getStockPitch(_vagHeader *vag)
+{
+    return (convertEnd(vag->sampleRate) << 12) / 48000;
+}
+
+// The SPU2 memory left above the last sound added.
+int soundGetFreeRam()
+{
+    int r = 0x200000 - effectsBufferSize;
+    if (nmSounds)
+        r -= soundList[nmSounds - 1].end;
+    return r;
+}
+
+// Raises the lock level of every sound added so far.
+void soundLock(int level)
+{
+    for (int i = 0; i < nmSounds; i++) {
+        SoundEntry *s = &soundList[i];
+        if (s->lockLevel < level)
+            s->lockLevel = level;
+    }
+}
+
+extern "C" int strcasecmp(const char *a, const char *b);
+
+inline _vagHeader *soundFindVag(const char *name)
+{
+    for (int i = 0; i < nmSounds; i++) {
+        if (strcasecmp(soundList[i].name, name) == 0)
+            return soundList[i].vag;
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 125/132, same size: retail keeps the sound count and the new entry's address in each other's registers.
+// Registers a sound under a name and sends its data to SPU2 memory; a name already registered shares the data.
+void soundAddSound(char *name, _vagHeader *vag, bool noUpload)
+{
+    vag->soundBytes = convertEnd(vag->dataSize);
+    vag->pitch = getStockPitch(vag);
+    _vagHeader *other = soundFindVag(name);
+    if (other) {
+        vag->spuAddr = other->spuAddr;
+        vag->loops = other->loops;
+    } else if (!noUpload) {
+        int addr;
+        if (nmSounds)
+            addr = soundList[nmSounds - 1].end;
+        else
+            addr = 0x8010;
+        addr = (addr + 0x3F) & ~0x3F;
+        if (addr + vag->soundBytes + 0x400 < 0x200000 - effectsBufferSize) {
+            vag->spuAddr = addr;
+            int size = vag->soundBytes;
+            unsigned char *data = vag->data;
+            int loop = -1;
+            for (int i = 0; i < size; i += 0x10) {
+                if (data[i + 1] & 4) {
+                    loop = i;
+                    break;
+                }
+            }
+            if (loop >= 0 && loop < size - 0x10)
+                vag->loops = 1;
+            else
+                vag->loops = 0;
+            transferVAG(vag, addr);
+        } else {
+            vag->loops = 0;
+            vag->spuAddr = 0x5000;
+        }
+        soundList[nmSounds].vag = vag;
+        soundList[nmSounds].end = addr + vag->soundBytes;
+        soundList[nmSounds].name = name;
+        soundList[nmSounds].lockLevel = 0;
+        nmSounds++;
+    }
+}
+#endif

@@ -471,27 +471,12 @@ void soundPan2D(int sound, Point3 *at, float scale)
     }
 }
 
-struct SoundChannel {
-    char pad00[0x24];
-    int priority;               // 0x24
-};
-
-struct SoundEntry {             // 0x10 bytes
-    int a;
-    SoundChannel *channel;
-    int b;
-    int c;
-};
-
-extern int nmSounds;
-extern SoundEntry soundList[];
-
 // Gives the sounds of a range the highest priority, so that they are dropped first.
 void clearEffectMemory(int lo, int hi)
 {
     for (int i = 0; i < nmSounds; i++) {
-        SoundChannel *c = soundList[i].channel;
-        if (c->priority <= hi && soundList[i].b >= lo)
-            c->priority = 0x5000;
+        _vagHeader *c = soundList[i].vag;
+        if (c->spuAddr <= hi && soundList[i].end >= lo)
+            c->spuAddr = 0x5000;
     }
 }

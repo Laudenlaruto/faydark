@@ -3,12 +3,6 @@ extern "C" void *memset(void *p, int c, unsigned int n);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern "C" int sceMcSync(int mode, int *cmd, int *result);
 
-struct SoundSlot {
-    char pad000[0xC];
-    signed char lockLevel;      // 0xC
-    char pad00D[3];
-};
-
 struct SeqEntry {
     char pad000[0x3B];
     char unpausable;            // 0x3B
@@ -17,8 +11,6 @@ struct SeqEntry {
     float atten1;               // 0x48
 };
 
-extern int nmSounds;
-extern SoundSlot soundList[];
 extern SeqEntry sequence[];
 extern float musicDuckAmount;
 extern float soundMusicVolume;
@@ -55,15 +47,6 @@ void soundUpdateMusicVolume()
 {
     if (soundGetStreamPlayStatus(0) & 0x20)
         soundSetStreamVolume(0, musicDuckAmount * soundMusicVolume * 0.46875f);
-}
-
-void soundLock(int level)
-{
-    for (int i = 0; i < nmSounds; i++) {
-        SoundSlot *s = &soundList[i];
-        if (s->lockLevel < level)
-            s->lockLevel = level;
-    }
 }
 
 char *soundGetDialogFilename()

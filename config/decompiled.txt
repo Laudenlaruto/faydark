@@ -804,7 +804,7 @@ netStart__Fv                                  src/main/gameobject.cpp
 netPlayerIsConnected__Fi                      src/main/isolated.cpp
 netClearContact__Fv                           src/main/gameobject.cpp
 soundUpdateMusicVolume__Fv                    src/main/stubs15.cpp
-soundLock__Fi                                 src/main/stubs15.cpp
+soundLock__Fi                                 src/main/sound.cpp
 soundGetDialogFilename__Fv                    src/main/stubs15.cpp
 soundMakeSequenceUnpausable__Fi               src/main/stubs15.cpp
 MC_Kick__Fv                                   src/main/stubs15.cpp
@@ -906,7 +906,7 @@ getHairStyle__Fi                              src/main/stubs12.cpp
 jumpGateClear__Fv                             src/main/stubs12.cpp
 soundGetDialogSize__FPc                       src/main/stubs12.cpp
 soundGetNmQueued__Fi                          src/main/stubs12.cpp
-soundGetFreeRam__Fv                           src/main/stubs12.cpp
+soundGetFreeRam__Fv                           src/main/sound.cpp
 getWidth__C12MegatileInst                     src/main/stubs5.cpp
 getHeight__C12MegatileInst                    src/main/stubs5.cpp
 MC_ByteCopy__FPvT0i                           src/main/stubs11.cpp
@@ -4592,7 +4592,7 @@ msg_draw__10FrostShard                            src/main/frostshard.cpp
 msg_draw__12ShockOfFrost                          src/main/frostshard.cpp
 getRankDescription__17SkillShockOfFrostPUsi       src/main/skillshockoffrost.cpp
 jumpGateLoad__FPc src/main/jumpgateload.cpp
-getStockPitch__FP10_vagHeader                  src/main/stubs12.cpp
+getStockPitch__FP10_vagHeader                  src/main/sound.cpp
 msg_save__3NPCPc                              src/main/npc.cpp
 bSpawnSnake__9MummyKing                       src/main/mummyking.cpp
 msg_draw__8Innoruuk                           src/main/innoruuk.cpp
