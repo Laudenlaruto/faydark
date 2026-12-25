@@ -945,3 +945,14 @@ inline of its own (`area(r)`).
 - **Inline accessors in a loop** (`for (i = Begin(); i != End(); i = Next(i))`) give retail's reloaded end constant in
   VIArray<T>::DestroyPool, where a hand-expanded loop does not.
 - **One inline template helper for a family of sized accessors** matched all ten buffer_read_<type> functions.
+- **Placement new declared `throw()`** (`inline void *operator new(unsigned int, void *p) throw()`) gives retail's null
+  check before each element constructor.
+- **Container storage is raw chars:** VIArray allocates `new char[n * sizeof(T)]`, constructs with one placement new per
+  element and frees with `delete[] (char *)data`; `delete[] data` adds a second destructor loop.
+- **DestroyPool advances the index before destroying** (`int j = i; i = Next(i); data[j].~T();`).
+- **Per-unit inlining differences** of the same template are reproduced with a macro defined before the include
+  (VIPOOL_CALL_DESTROYPOOL, VIPOOL_INLINE_END, VIPOOL_INLINE_ITERATORS, VILIST_INLINE_END).
+- **Sign extension after `andi`** (`andi; dsll32; dsra32` for a tested bit of an unsigned long) means the bit went
+  through an int: `unsigned long bit = v & 1; int flag = bit;`. `int flag = v & 1;` folds the extension away.
+- **A `-finline-functions` signature:** retail has small non-`inline` file-local or earlier functions expanded in their
+  caller (initSif in main/vblankHandler).

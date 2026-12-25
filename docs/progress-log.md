@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (scheduled, 19:00-20:20 UTC): engine container instances, zigzag readers
+- 111 functions matched; 6,834 in total (38.530% of the main code; engine functions are counted apart).
+- engine: 108 VIPool/VIArray/VIList instances (Allocate, Next, DestroyPool, Add, Clear, Erase, Init, Insert, one End), in
+  vipool_*.cpp, viarray_allocate.cpp, vilist.cpp and vilist_erase.cpp. Also buffer_read_packed_int32/int64 and
+  buffer_bytes_remaining.
+- main/vblankHandler: initSif draft is exact (669/669) with `--cflag=-finline-functions`; the flag takes the file from
+  12/26 to 13/26 and breaks no listed function. It needs a change to config/cflags.txt, which a run cannot make.
+- VIPool LinkFreeChain/Add/Erase (about 19 instances each) stay NONMATCHING: with `union { int prev; };` around
+  Slot::prev LinkFreeChain and Add are exact and Erase is 41/57. That is a fake match, so a person should decide, or
+  find the real member type. -fno-strict-aliasing alone does not match them.
+- buffer_append_<type> still NONMATCHING: draft improved to 38/50 aligned (0xc0 vs retail 0xc8).
+- Containers left: value-type VIPool Allocate/DestroyPool/Init and VIList Add/Clear/Erase/Init (element sizes and
+  destructors unknown), VIArray copy Init. Some instances are identical code but cannot be listed because the retail
+  symbol has trailing alias data (e.g. Clear<VIResourceElem>, DestroyPool<VIEEBucket>).
+- Queue: only main/GameObject_3 is still wip (35 todo, blocked).
+
 ## 2026-12-25 (interactive, fourth): DiseaseTrail::msg_run
 - Matched (1): DiseaseTrail::msg_run (653 instructions), written from scratch in diseasetrailrun.cpp. It needs the block that never runs, here
   with two squares, accepted by the project owner for this function too (tools/fakematch_exceptions.txt). Two more functions have the trace
