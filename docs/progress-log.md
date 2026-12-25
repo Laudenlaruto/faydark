@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (scheduled, 16:10-17:30 UTC): engine containers and the network buffer
+- 170 functions matched; 6,720 in total (38.305% of the main code; engine functions are counted apart).
+- main: soundFlushCommandBuffer, pauseProcess, soundChangePitch (one inline per IOP command type in sound.h) and
+  LavaTractor::LavaTractor (an inline LavaVehicle base).
+- engine: VIPool/VIList/VIArray template instantiations (new src/engine/vicontainers.h; element types of unknown
+  layout are dummies in vielements.h), and most of srs/buffer_readm (buffer_read_<type>, readm/appendm, packed
+  wrappers, position accessors).
+- Still NONMATCHING: the 10 buffer_append_<type> (swap loop: retail computes `sizeof - i` inside the loop and keeps
+  the error block two instructions longer); buffer_read_packed_int32/int64 (order of the two extractions).
+  SoundPlaySound (301/343), HolyStrike (119/126), Wraith (118/132), SpellBlessed (208/212, one register pair),
+  GroundPoundEffect (175/209) drafts improved.
+- Next in containers: VIPool Add/Erase/LinkFreeChain/Allocate (about 19 instances each). Retail reloads `slots` after
+  storing an int; -fno-strict-aliasing gets them much closer but breaks dozens of other engine functions, so the
+  cause is probably in the source (member types or accessors).
+- Tooling: tools/unit.py raises KeyError on units with suffixed static names. The disk filled up (build/match, about
+  51 GB); only cache entries written by this run were deleted, and about 0.8 GB is free. Someone should clear it.
+
 ## 2026-12-25 (scheduled, 13:30-14:50 UTC): old drafts retried
 - 5 functions matched: amxDecayPlayerLights, swap<RouteHeap>, swap<RouteBuffer> (main/GameObject_3; plain two-int structs, although
   upstream-tried.txt had them as not matched), soundGetStreamPreloadDone and soundFadeStream

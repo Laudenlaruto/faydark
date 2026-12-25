@@ -930,3 +930,8 @@ inline of its own (`area(r)`).
   compare each extern declaration with the callee's real definition.
 - **Divide by a round float.** `x / 100.0f` compiles to a multiply like `x * 0.01f`, but is scheduled differently
   (amxDecayPlayerLights matched only with the division).
+- **Explicit template instantiation per unit** (`template int VIPool<X *>::Clear();`) matches many container functions
+  at once. match.py reports a `jal` difference in a caller until the called member is instantiated too.
+- **Inline accessors in a loop** (`for (i = Begin(); i != End(); i = Next(i))`) give retail's reloaded end constant in
+  VIArray<T>::DestroyPool, where a hand-expanded loop does not.
+- **One inline template helper for a family of sized accessors** matched all ten buffer_read_<type> functions.
