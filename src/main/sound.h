@@ -118,13 +118,39 @@ extern VoiceInfo channelVoiceInfo[];    // the core and the voice of each channe
 extern BatchCommand batchBuffer[];
 extern int nmBatchCommands;
 
-// Queues a command (dropped when the buffer is full).
-inline void soundBatchCommand(int type, int id, int value)
+// The three kinds of command queued for the IOP; each is dropped when the buffer is full.
+// A voice or core parameter (sceSdSetParam).
+inline void soundSetParam(int id, int value)
 {
-    if (nmBatchCommands < 0x200) {
-        batchBuffer[nmBatchCommands].id = id;
-        batchBuffer[nmBatchCommands].type = type;
-        batchBuffer[nmBatchCommands].value = value;
+    int n = nmBatchCommands;
+    if (n < 0x200) {
+        batchBuffer[n].type = 1;
+        batchBuffer[n].id = id;
+        batchBuffer[n].value = value;
+        nmBatchCommands++;
+    }
+}
+
+// Queues a voice switch such as key on or off (sceSdSetSwitch).
+inline void soundSetSwitch(int id, int value)
+{
+    int n = nmBatchCommands;
+    if (n < 0x200) {
+        batchBuffer[n].type = 2;
+        batchBuffer[n].id = id;
+        batchBuffer[n].value = value;
+        nmBatchCommands++;
+    }
+}
+
+// Queues an SPU address (sceSdSetAddr).
+inline void soundSetAddr(int id, int value)
+{
+    int n = nmBatchCommands;
+    if (n < 0x200) {
+        batchBuffer[n].type = 3;
+        batchBuffer[n].id = id;
+        batchBuffer[n].value = value;
         nmBatchCommands++;
     }
 }

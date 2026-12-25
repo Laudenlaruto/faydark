@@ -61,8 +61,8 @@ void soundChangeVolume(int id, float left, float right)
     r = r <? 0x3FFF;
     l = l >? 0;
     r = r >? 0;
-    soundBatchCommand(1, channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1), l);
-    soundBatchCommand(1, channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x100, r);
+    soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1), l);
+    soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x100, r);
 }
 #endif
 
@@ -93,8 +93,6 @@ void soundStartStream(int id, char *file, int flags, int start, int size, int mo
 }
 #endif
 
-#ifdef NONMATCHING
-// 73/92: retail counts the queue entry between the stores of its id and its type.
 // Turns the keyed voices into commands and sends the frame's command queue to the IOP driver.
 void soundFlushCommandBuffer(void)
 {
@@ -102,13 +100,13 @@ void soundFlushCommandBuffer(void)
     kons[1] &= ~koffs[1];
     for (int i = 0; i < 2; i++) {
         if (kons[i] != 0) {
-            soundBatchCommand(2, i | 0x1500, kons[i]);
+            soundSetSwitch(i | 0x1500, kons[i]);
             kons[i] = 0;
         }
     }
     for (int j = 0; j < 2; j++) {
         if (koffs[j] != 0) {
-            soundBatchCommand(2, j | 0x1600, koffs[j]);
+            soundSetSwitch(j | 0x1600, koffs[j]);
             koffs[j] = 0;
         }
     }
@@ -119,7 +117,6 @@ void soundFlushCommandBuffer(void)
         nmBatchCommands = 0;
     }
 }
-#endif
 
 // Plays a music track of the global dialog table on stream 0, looped and at the ducked volume.
 void soundStartGlobalMusic(char *name, int flags)
@@ -134,16 +131,13 @@ void soundStartGlobalMusic(char *name, int flags)
         soundStartStream(0, D_00474630, f, d->start, d[1].start - d->start, d->f44, d->f48, d->f4C);
 }
 
-#ifdef NONMATCHING
-// 36/41: retail stores the batch command as id, type, count, value.
 // Retunes a playing channel.
 void soundChangePitch(int id, float speed)
 {
     if (id == -1)
         return;
-    soundBatchCommand(1, channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x200, (int)(channelInfo[id].sound->pitch * speed));
+    soundSetParam(channelVoiceInfo[id].core | (channelVoiceInfo[id].voice << 1) | 0x200, (int)(channelInfo[id].sound->pitch * speed));
 }
-#endif
 
 // Turns the music down while a dialog plays on stream 2, and back up after it, a step per frame.
 void runMusicDucking(void)
@@ -1100,19 +1094,16 @@ void runScreaming(void)
 }
 #endif
 
-#ifdef NONMATCHING
-
 int gameIsPaused(void);
 
 // Stills the voices while the game is paused and gives them their pitch back after.
-// NONMATCHING: 4 bytes long; retail hoists the command type out of the loop.
 void pauseProcess(void)
 {
     if (gameIsPaused() && !paused) {
         for (int i = 0; i < 0x2B; i++) {
             int f = channelInfo[i].flags;
             if ((f & 5) && !(f & 8)) {
-                soundBatchCommand(1, channelVoiceInfo[i].core | (channelVoiceInfo[i].voice << 1) | 0x200, 0);
+                soundSetParam(channelVoiceInfo[i].core | (channelVoiceInfo[i].voice << 1) | 0x200, 0);
                 channelInfo[i].flags = f | 2;
             }
         }
@@ -1122,15 +1113,14 @@ void pauseProcess(void)
         for (int i = 0; i < 0x2B; i++) {
             int f = channelInfo[i].flags;
             if (f & 2) {
-                soundBatchCommand(1, channelVoiceInfo[i].core | (channelVoiceInfo[i].voice << 1) | 0x200,
-                                  channelInfo[i].pitch);
+                soundSetParam(channelVoiceInfo[i].core | (channelVoiceInfo[i].voice << 1) | 0x200,
+                              channelInfo[i].pitch);
                 channelInfo[i].flags = f & ~2;
             }
         }
         paused = 0;
     }
 }
-#endif
 
 #ifdef NONMATCHING
 extern int streamBufferSize[];      // the IOP memory each stream wants
@@ -1286,11 +1276,11 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
         return -1;
     soundChangeVolume(channel, left, right);
     int id = core | (voice << 1);
-    soundBatchCommand(1, id | 0x200, pitch);
-    soundBatchCommand(3, id | 0x2040, vag->spuAddr);
-    soundBatchCommand(1, id | 0x300, 0xFF);
-    soundBatchCommand(1, id | 0x400, 0x1FC0);
-    soundBatchCommand(3, id | 0x2140, 0x5000);
+    soundSetParam(id | 0x200, pitch);
+    soundSetAddr(id | 0x2040, vag->spuAddr);
+    soundSetParam(id | 0x300, 0xFF);
+    soundSetParam(id | 0x400, 0x1FC0);
+    soundSetAddr(id | 0x2140, 0x5000);
     kons[core] |= 1 << voice;
     koffs[core] &= ~(1 << voice);
     return channel;
