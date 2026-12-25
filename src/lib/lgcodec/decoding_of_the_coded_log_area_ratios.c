@@ -56,7 +56,7 @@ typedef struct {
         }                                   \
     }
 
-extern void Short_term_analysis_filtering(GsmState *st, long long *rp, long long n, long long *s);
+extern void Short_term_analysis_filtering(GsmState *st, long long *rp, int n, long long *s);
 
 /* Short-term analysis filter of one 160-sample frame with interpolated LARs. */
 void Gsm_Short_Term_Analysis_Filter(GsmState *st, long long *LARc, long long *s)
@@ -113,7 +113,7 @@ void Gsm_Short_Term_Analysis_Filter(GsmState *st, long long *LARc, long long *s)
     Short_term_analysis_filtering(st, rp, 120, s + 40);
 }
 
-extern void Short_term_synthesis_filtering(GsmState *st, long long *rp, long long n, long long *in, short *out);
+extern void Short_term_synthesis_filtering(GsmState *st, long long *rp, int n, long long *in, short *out);
 
 /* Short-term synthesis filter of one 160-sample frame with interpolated LARs. */
 void Gsm_Short_Term_Synthesis_Filter(GsmState *st, long long *LARcr, long long *in, short *out)
@@ -171,104 +171,116 @@ void Gsm_Short_Term_Synthesis_Filter(GsmState *st, long long *LARcr, long long *
 }
 
 #ifdef NONMATCHING
-/* NONMATCHING 72/256 aligned (size 0x294 vs 0x400): retail unrolls the eight lattice stages with the state and
-   reflection coefficients copied into locals, keeps u[0] in a register (s4) and saturates the stored state with
-   longer branch sequences; the frame size (192) already agrees. */
+/* NONMATCHING: Short_term_analysis_filtering 165/256 aligned (size equal 0x400): retail keeps rp[6] in fp and walks a
+   second sample pointer, ours keeps u[1] in a register. Short_term_synthesis_filtering 174/250 aligned (size 0x3e8
+   vs 0x3e0): the sample loop matches; in the final state saturation the two temporaries are swapped (a1/v1) and the
+   last two stores take one extra move. The eight lattice stages are eight scalar locals each, as in retail. */
 extern long long __muldi3(long long a, long long b);
 
+static inline long long gsm_saturate(long long x)
+{
+    x = x >= 0x7FFF ? 0x7FFF : (x < -0x8000 ? -0x8000 : x);
+    return x;
+}
+
+#define STAGE(u, r)                          \
+    ui = u;                                  \
+    u = sav;                                 \
+    sav = ui + (__muldi3(r, di) >> 15);      \
+    di += __muldi3(r, ui) >> 15
+
 /* Lattice analysis filter over n samples, state at st+0x8D8. */
-void Short_term_analysis_filtering(GsmState *st, long long *rp, long long n, long long *s)
+void Short_term_analysis_filtering(GsmState *st, long long *rp, int n, long long *s)
 {
     long long *ust = st->u;
-    long long u[8], r[8];
+    long long u0 = ust[0];
+    long long u1 = ust[1];
+    long long u2 = ust[2];
+    long long u3 = ust[3];
+    long long u4 = ust[4];
+    long long u5 = ust[5];
+    long long u6 = ust[6];
+    long long u7 = ust[7];
+    long long r0 = rp[0];
+    long long r1 = rp[1];
+    long long r2 = rp[2];
+    long long r3 = rp[3];
+    long long r4 = rp[4];
+    long long r5 = rp[5];
+    long long r6 = rp[6];
+    long long r7 = rp[7];
     long long di, sav, ui;
-    int i;
 
-    for (i = 0; i < 8; i++) {
-        u[i] = ust[i];
-        r[i] = rp[i];
-    }
     while (n--) {
-        di = *s;
-        sav = di;
-#define LATTICE(i)                                \
-    {                                             \
-        ui = u[i];                                \
-        u[i] = sav;                               \
-        sav = ui + (__muldi3(r[i], di) >> 15);    \
-        di = di + (__muldi3(r[i], ui) >> 15);     \
+        di = sav = *s;
+        STAGE(u0, r0);
+        STAGE(u1, r1);
+        STAGE(u2, r2);
+        STAGE(u3, r3);
+        STAGE(u4, r4);
+        STAGE(u5, r5);
+        STAGE(u6, r6);
+        STAGE(u7, r7);
+        *s++ = gsm_saturate(di);
     }
-        LATTICE(0);
-        LATTICE(1);
-        LATTICE(2);
-        LATTICE(3);
-        LATTICE(4);
-        LATTICE(5);
-        LATTICE(6);
-        LATTICE(7);
-        if (di > 0x7FFF)
-            di = 0x7FFF;
-        else if (di < -0x8000)
-            di = -0x8000;
-        *s++ = di;
-    }
-    for (i = 0; i < 8; i++) {
-        long long v = u[i];
-        if (v > 0x7FFF)
-            v = 0x7FFF;
-        else if (v < -0x8000)
-            v = -0x8000;
-        ust[i] = v;
-    }
+    ust[0] = gsm_saturate(u0);
+    ust[1] = gsm_saturate(u1);
+    ust[2] = gsm_saturate(u2);
+    ust[3] = gsm_saturate(u3);
+    ust[4] = gsm_saturate(u4);
+    ust[5] = gsm_saturate(u5);
+    ust[6] = gsm_saturate(u6);
+    ust[7] = gsm_saturate(u7);
 }
-#endif
 
-#ifdef NONMATCHING
-/* NONMATCHING 41/248 aligned (size 0x2a0 vs 0x3e0, frame 192 vs 176): lattice synthesis filter with the eight stages
-   unrolled, state at st+0x9B0, one saturated 16-bit output per input sample. Retail keeps v[0..6] in s2-fp and
-   spills the pointers and counter to the stack. */
-#define SYNTH(i)                                       \
-    {                                                  \
-        sri = sri - (__muldi3(r[i], v[i]) >> 15);      \
-        v[(i) + 1] = v[i] + (__muldi3(r[i], sri) >> 15); \
-    }
-
-/* Lattice synthesis filter over n samples. */
-void Short_term_synthesis_filtering(GsmState *st, long long *rp, long long n, long long *in, short *out)
+/* Lattice synthesis filter over n samples, state at st+0x9B0; one saturated 16-bit output per input sample. */
+void Short_term_synthesis_filtering(GsmState *st, long long *rp, int n, long long *in, short *out)
 {
     long long *vst = (long long *)((char *)st + 0x9B0);
-    long long v[9], r[8];
+    long long v0 = vst[0];
+    long long v1 = vst[1];
+    long long v2 = vst[2];
+    long long v3 = vst[3];
+    long long v4 = vst[4];
+    long long v5 = vst[5];
+    long long v6 = vst[6];
+    long long v7 = vst[7];
+    long long r0 = rp[0];
+    long long r1 = rp[1];
+    long long r2 = rp[2];
+    long long r3 = rp[3];
+    long long r4 = rp[4];
+    long long r5 = rp[5];
+    long long r6 = rp[6];
+    long long r7 = rp[7];
     long long sri;
-    int i;
 
-    for (i = 0; i < 8; i++) {
-        v[i] = vst[i];
-        r[i] = rp[i];
-    }
     while (n--) {
         sri = *in++;
-        SYNTH(7);
-        SYNTH(6);
-        SYNTH(5);
-        SYNTH(4);
-        SYNTH(3);
-        SYNTH(2);
-        SYNTH(1);
-        SYNTH(0);
-        if (sri > 0x7FFF)
-            sri = 0x7FFF;
-        else if (sri < -0x8000)
-            sri = -0x8000;
-        *out++ = sri;
-        v[0] = sri;
+        sri -= __muldi3(r7, v7) >> 15;
+        sri -= __muldi3(r6, v6) >> 15;
+        v7 = v6 + (__muldi3(r6, sri) >> 15);
+        sri -= __muldi3(r5, v5) >> 15;
+        v6 = v5 + (__muldi3(r5, sri) >> 15);
+        sri -= __muldi3(r4, v4) >> 15;
+        v5 = v4 + (__muldi3(r4, sri) >> 15);
+        sri -= __muldi3(r3, v3) >> 15;
+        v4 = v3 + (__muldi3(r3, sri) >> 15);
+        sri -= __muldi3(r2, v2) >> 15;
+        v3 = v2 + (__muldi3(r2, sri) >> 15);
+        sri -= __muldi3(r1, v1) >> 15;
+        v2 = v1 + (__muldi3(r1, sri) >> 15);
+        sri = gsm_saturate(sri - (__muldi3(r0, v0) >> 15));
+        v1 = v0 + (__muldi3(r0, sri) >> 15);
+        *out++ = v0 = sri;
     }
-    for (i = 0; i < 8; i++) {
-        long long x = v[i];
-        if (x > 0x7FFF)
-            x = 0x7FFF;
-        else if (x < -0x8000)
-            x = -0x8000;
-        vst[i] = x;
-    }
+    vst[0] = gsm_saturate(v0);
+    vst[1] = gsm_saturate(v1);
+    vst[2] = gsm_saturate(v2);
+    vst[3] = gsm_saturate(v3);
+    vst[4] = gsm_saturate(v4);
+    vst[5] = gsm_saturate(v5);
+    vst[6] = gsm_saturate(v6);
+    vst[7] = gsm_saturate(v7);
 }
 #endif
