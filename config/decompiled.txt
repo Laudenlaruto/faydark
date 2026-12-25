@@ -6721,3 +6721,4 @@ buffer_append_packed_uns32__FP8buffer_tUi       src/engine/buffer_readm.cpp
 buffer_read_packed_uns32__FP8buffer_tPUi        src/engine/buffer_readm.cpp
 buffer_append_packed_int32__FP8buffer_ti        src/engine/buffer_readm.cpp
 msg_run__9FireStorm  src/main/firestormrun.cpp
+msg_run__9FireFlare  src/main/fireflarerun.cpp

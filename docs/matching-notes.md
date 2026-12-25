@@ -867,8 +867,8 @@ code itself disappears. Eleven area effects (the lightning, fire and cold weapon
 `SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain`, `DiseaseTrail` and
 `FireBombletJr`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
 right before the list of the objects they found. Four `P_Line` calls (ten arguments, two points each) under a false condition give exactly that
-in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run`, `PoisonRain::msg_run` and `FireStorm::msg_run`, which then match. That the block draws a square is an inference from the sizes, not something
-retail shows. The project owner accepted it for those seven functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
+in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run`, `PoisonRain::msg_run`, `FireStorm::msg_run` and `FireFlare::msg_run`, which then match. That the block draws a square is an inference from the sizes, not something
+retail shows. The project owner accepted it for those eight functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
 block anywhere else; each of the others needs its own evidence and its own agreement, and stays a draft until then.
 
 ## Reading the order of assignments off retail
@@ -902,6 +902,12 @@ inline of its own (`area(r)`).
 - **A constructor call before the inline member stores** means the data is a real member whose class has that constructor, not loose fields or
   a helper that fills them.
 - **A switch that tests `== 1`, then `< 2`, then `== 0`** has one more case than its bodies suggest: an empty `case 2: break;` gives that order.
+
+- **A search loop whose bottom test is merged with the one at the top** (`beqzl` back to the first test) only comes out when nothing is hoisted
+  in front of the loop, and the loop pass hoists a constant only if the loop is short enough: in `FireFlare::msg_run` 122 instructions in the
+  pass's second run was just under the limit. Passing the higher damage straight to `setAttribute` instead of naming it first made the loop
+  long enough, the `-1` of the weapon's constructor stayed inside, and all 894 instructions fell into place. `-dL` prints the lengths
+  ("Loop from ... real insns") and each decision ("moved to", "not desirable").
 
 ## SDK library code (ee-gcc2.9, C)
 - **A `do { } while (0)` macro is not free** in ee-gcc2.9: a `return` or a copy loop inside one compiles differently from the same

@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (interactive, third): FireFlare::msg_run
+- Matched (1): FireFlare::msg_run (894 instructions), written from scratch in fireflarerun.cpp. It needs the block that never runs, accepted by
+  the project owner for this function too (tools/fakematch_exceptions.txt). Three more functions have the trace and stay drafts.
+
 ## 2026-12-25 (scheduled, 16:10-17:30 UTC): engine containers and the network buffer
 - 170 functions matched; 6,720 in total (38.305% of the main code; engine functions are counted apart).
 - main: soundFlushCommandBuffer, pauseProcess, soundChangePitch (one inline per IOP command type in sound.h) and
