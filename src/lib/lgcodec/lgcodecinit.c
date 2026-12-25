@@ -28,10 +28,11 @@ typedef struct {
 int lgCodecInit(void) { return 0; }
 
 #ifdef NONMATCHING
-/* NONMATCHING 73/77 aligned (same size): retail schedules the c->dec store into the delay slot of the gsm_option call
-   (after `move a2,sp`), ours stores it before the call and the *out store lands before the struct copy. */
+/* NONMATCHING 75/77 (same size): retail keeps the c->dec store in the delay slot of the gsm_option call, ours stores
+   it before the call. `int *out` gets the *out store after the struct copy.
+   // FAKEMATCH: do { c->dec = ...; gsm_option(...); c->info = ...; } while (0) (permuter output, not used) */
 /* Finds the codec table entry for `id`; GSM (0x12C) gets an encoder/decoder state pair. */
-int lgCodecOpen(int id, CodecInst **out)
+int lgCodecOpen(int id, int *out)
 {
     int idx = -1;
     int i;
@@ -54,7 +55,7 @@ int lgCodecOpen(int id, CodecInst **out)
         c->dec = gsm_create();
         gsm_option(c->enc, 3, &opt);
         c->info = g_codecs[idx];
-        *out = c;
+        *out = (int)c;
     }
     return 0;
 }
