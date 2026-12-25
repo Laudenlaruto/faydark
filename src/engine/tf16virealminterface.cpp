@@ -72,3 +72,19 @@ template int VIPool<VIPrimBuffer *>::Clear();
 template int VIPool<VISurface *>::Clear();
 template int VIPool<VIMaterialPal *>::Clear();
 template int VIPool<VIRFont *>::Clear();
+
+
+template VIList<VIPrimBuffer *>::~VIList();
+template VIList<VISurface *>::~VIList();
+#include "vielements.h"
+
+
+template VIList<VIMaterial>::~VIList();
+template VIPool<VIRasterMaterialLRU>::~VIPool();
+template int VIPool<VIRasterMaterialLRU>::Init(int);
+template int VIPool<VIRasterMaterialLRU>::Clear();
+template VIPool<VIEEBucket>::~VIPool();
+template VIArray<VIZoneStaticTableElem>::~VIArray();
+template VIArray<VIRadialFloraModel>::~VIArray();
+template VIArray<VIRadialFloraDist>::~VIArray();
+template VIArray<VIRadialFloraSet>::~VIArray();

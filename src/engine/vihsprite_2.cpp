@@ -34,3 +34,9 @@ template VIPool<VIHSpritePlay>::VIPool();
 template VIPool<VIHSpritePlayNode>::VIPool();
 template int VIPool<VIHSpritePlay>::Size() const;
 template int VIPool<VIHSpriteAttachment>::Begin() const;
+#include "vielements.h"
+
+
+template int VIPool<VIHSpriteAttachment>::Clear();
+template int VIPool<VIHSpritePlay>::Clear();
+template int VIPool<VIHSpritePlayNode>::Clear();
