@@ -11,3 +11,5 @@ decodeQHead        decode request ring, consumed by texDecompressThread; with de
 decodeQTail        decode request ring, advanced by texDecompressThread; fixes textureClear (re-read for decodeQHead = decodeQTail)
 draw               shared with vblankHandler (the vblank interrupt scans draw+0x24.. and writes draw+0x38/0x3C); fixes engineGetField
 loadingScreenRequestExit shared with loadThreadMain (the loading-screen thread loops until it is set); fixes coreStartLoadingScreen (its store stays out of StartThread's delay slot)
+vblankCount       incremented by vblankHandler (the vertical blank interrupt); engineSyncVBlank re-reads it while waiting
+vblankField       written by vblankHandler each blank; with vblankCount fixes engineSyncVBlank (lbu + sign extension)

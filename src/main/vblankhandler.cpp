@@ -1,6 +1,6 @@
 // Unit main/vblankHandler: the engine's frame loop support (vertical blank, display lists, task list, IOP reboot).
 //
-// Drafts only (NONMATCHING), with the reason: vblankHandler (`ei` and `sync` in the interrupt handler), engineRestore and
+// The NONMATCHING drafts, with the reason: vblankHandler (`ei` and `sync` in the interrupt handler), engineRestore and
 // engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), engineInit
 // (`mfc0`, the same `sync`), the packet builders makeSamplePacket, initSupersample,
 // frameStartPacket, doSuperSample, and engineFrameEnd (large hardware setup over the `draw` block; see the
@@ -18,26 +18,21 @@ void initSif(void);
 void padInit(void);
 void cdInit(void);
 
-extern int vblankCount;                 // counts the vertical blanks (written by the vblank handler)
+extern volatile int vblankCount;        // counts the vertical blanks (written by the vblank handler)
 extern int vblankSemaphore2;            // signalled by the vblank handler
-extern unsigned char vblankField;       // the field the last blank ended
+extern volatile unsigned char vblankField; // the field the last blank ended
 extern int trippleBufferMode;
 extern char nextFrameDrop;
 extern int lastFrameVBlankCount_00486A38;
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches (18/18) only with `volatile` on vblankCount and vblankField (retail reads the count twice and loads the
-// field with lbu + sign extension). Both are written by the vblank handler, so they are volatile for real; they need an entry
-// in config/volatile_globals.txt (a file this run may not edit) before the declaration can say so.
 // Waits for the next vertical blank. Returns the field it belongs to.
 int engineSyncVBlank(void)
 {
     int count = vblankCount;
     while (vblankCount == count)
         WaitSema(vblankSemaphore2);
-    return vblankField;
+    return (signed char)vblankField;
 }
-#endif
 
 // A task of the engine's frame loop (0x10 bytes); the list is kept sorted by priority.
 struct EngineTask {
@@ -186,8 +181,7 @@ void frameStartPacket(unsigned int a, bool b, int field);
 void drawStart(void);
 
 #ifdef NONMATCHING
-// Draft, 37/63 aligned, 0xf8 vs 0xfc: tested with `volatile` on vblankField (needs config/volatile_globals.txt, see
-// engineSyncVBlank) it is the right size and 50/63: the field test becomes a branch instead of a movz; what remains is that
+// Draft, 50/63 aligned, right size: the field test is a branch like retail's; what remains is that
 // retail writes draw[2] through one copy of the draw pointer (s1) and draw[1] through another (a3).
 // Starts a frame: the VU0 is told to stop, the frame's packet is built, and the display list of this frame (one of two
 // buffers) is made current; the field to draw is the vblank's unless the full frame mode is on.
@@ -326,7 +320,7 @@ void doSuperSample(int field, int full, bool b);
 #ifdef NONMATCHING
 // Draft. Ends a frame: waits for the GS, counts the frame, switches the video mode between half and full frame when the frame
 // time stays short or long, publishes this frame's entry for the vblank handler and hands the finished frame to doSuperSample
-// (with the power off, waits on the vblank forever). Retail reads vblankCount and vblankField as volatile (see engineSyncVBlank).
+// (with the power off, waits on the vblank forever).
 void engineFrameEnd(bool b)
 {
     static int switchToHalfCounter;

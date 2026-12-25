@@ -510,7 +510,6 @@ segments:
       - [0x08E4A0, asm, main/vblankHandler]  # 13 funcs
       - [0x0910A0, cpp, decomp/stubs7_307]  # decompiled, see config/decompiled.txt
       - [0x0910E0, cpp, decomp/vblankhandler_308]  # decompiled, see config/decompiled.txt
-      - [0x091180, asm, main/engineSyncVBlank]  # 1 funcs
       - [0x0911C8, cpp, decomp/stubs10_309]  # decompiled, see config/decompiled.txt
       - [0x0911F8, cpp, decomp/stubs2_310]  # decompiled, see config/decompiled.txt
       - [0x091200, asm, main/engineFrameStart]  # 1 funcs
