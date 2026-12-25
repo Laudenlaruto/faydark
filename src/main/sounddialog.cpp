@@ -374,7 +374,6 @@ void soundFadeStream(int n)
     }
 }
 
-
 void soundClearStreamQue(int n)
 {
     StreamSlot *s = &stream[n];
