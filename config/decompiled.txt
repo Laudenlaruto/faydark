@@ -6485,3 +6485,6 @@ pan__FG6Point3ffPfT3 src/main/sound.cpp
 soundClear__Fi src/main/sound.cpp
 Gsm_Short_Term_Synthesis_Filter src/lib/lgcodec/decoding_of_the_coded_log_area_ratios.c
 Gsm_Short_Term_Analysis_Filter src/lib/lgcodec/decoding_of_the_coded_log_area_ratios.c
+Init__10VIKeyboard src/main/vikeyboard.cpp
+DequeueKeyEvent__10VIKeyboardP12VIConsoleKey src/main/vikeyboard.cpp
+_$_10VIKeyboard src/main/vikeyboard.cpp

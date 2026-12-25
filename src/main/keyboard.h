@@ -2,10 +2,10 @@
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
 
-// The Snowblind keyboard driver; its fields aren't identified yet.
+// The Snowblind keyboard driver.
 struct VIConsoleKey {
     signed char key;
-    signed char flags;
+    unsigned char flags;
 };
 
 struct _lgKbdEvent {
@@ -16,21 +16,30 @@ struct _lgKbdEvent {
     unsigned short modifiers;   // 0x0A
 };
 
+// What the keyboard table remembers of a key.
+struct VIKeyState {
+    char ch;
+    char flag;
+};
+
 class VIKeyboard {
 public:
-    int f00;
-    int deadKey;                // 0x04: -1 when none is pending
+    int f00;                    // 0x00: 1 while the device is open
+    int deadKey;                // 0x04: the device handle, -1 when closed
     VIConsoleKey *queue;        // 0x08
     int nmQueued;               // 0x0C
-    char pad010[0x210 - 0x10];
+    VIKeyState keys[0x100];     // 0x10
     int deadAccent;             // 0x210: the accent typed, waiting for a letter
-    char pad214[4];             // up to outMsg; big enough that it isn't addressed gp-relative
+    int lastAccented;           // 0x214: the letter the last accent was typed with
     int CombineDeadkey(unsigned char ch);
     VIKeyboard();
-    void Init();
+    ~VIKeyboard();
+    int Init();
     void Free();
     unsigned char TranslateEvent(_lgKbdEvent *e);
     void QueueKeyEvent(VIConsoleKey *k);
+    void PrepareQueueKeyEvent(VIConsoleKey *k);
+    int DequeueKeyEvent(VIConsoleKey *k);
     int Read(VIConsoleKey &k);
 };
 
