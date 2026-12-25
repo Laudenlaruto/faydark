@@ -275,26 +275,16 @@ void soundStartGlobalDialogStream(int stream, char *name, int volume)
 }
 
 #ifdef NONMATCHING
-// 21/30 aligned, 0x80 bytes against 0x7c: retail keeps the table in a2 and the counter in a1 (ours has them the other way
-// round) and returns the table pointer without the copy; the locals that give that allocation are not found.
+// 28/29 aligned, same size: for a missing table retail branches past the address calculation (returning the null
+// table), ours computes it in the delay slot. Returning inside the `if` gives the branch but a different loop.
 // The entry `index` of the global dialog table, or 0 when the table ends before it.
 DialogDirEntry *soundFindGlobalDialog(int index)
 {
     DialogDirEntry *dir = (DialogDirEntry *)globalDialogDir.get();
-    DialogDirEntry *res = dir;
-    int i = 0;
     if (dir) {
-        DialogDirEntry *p = dir;
-        if (index >= 0) {
-            do {
-                char c = p->name[0];
-                p++;
-                if (c == 0)
-                    return 0;
-                i++;
-            } while (i <= index);
-        }
-        res = &dir[index];
+        for (int i = 0; i <= index; i++)
+            if (dir[i].name[0] == 0)
+                return 0;
     }
     return &dir[index];
 }
