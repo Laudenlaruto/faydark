@@ -356,8 +356,10 @@ void buffer_read_packed_int32(buffer_t *b, int *out)
 {
     unsigned long v;
     buffer_read_packed_uns64(b, &v);
+    unsigned long bit = v & 1;
+    int negative = bit;
     int value = v >> 1;
-    if (v & 1)
+    if (negative)
         value = ~value;
     *out = value;
 }
@@ -366,8 +368,10 @@ void buffer_read_packed_int64(buffer_t *b, long *out)
 {
     unsigned long v;
     buffer_read_packed_uns64(b, &v);
+    unsigned long bit = v & 1;
+    int negative = bit;
     long value = v >> 1;
-    if (v & 1)
+    if (negative)
         value = ~value;
     *out = value;
 }
