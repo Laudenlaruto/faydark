@@ -510,7 +510,7 @@ int _decodeOrSkip(sceMpeg *mp, int cnt, int n)
 }
 
 #ifdef NONMATCHING
-/* 89 of 93 aligned: same as _decodeOrSkipFrame, the second reference test goes through a temporary (movn). */
+/* 90 of 93 aligned: retail builds the second reference test with movn from the constant 1 and tests dec again. */
 int _decodeOrSkipField(sceMpeg *mp, int cnt, int n)
 {
     mpeg_sys *d = SYS(mp);
@@ -536,7 +536,8 @@ int _decodeOrSkipField(sceMpeg *mp, int cnt, int n)
     ps = d->picStruct != 1 ? 1 : 2;
     if (d->picCode != ps)
         return -1;
-    r = _updateRefImage(d, 1) != 0 && dec && _decPicture(d) != 0;
+    r = _updateRefImage(d, 1) ? dec : 0;
+    r = r && _decPicture(d);
     if (d->abort)
         return 0;
     _outputFrame(d, d->frameNo, d->refCount);
