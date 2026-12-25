@@ -240,6 +240,8 @@ public:
     ~VIList();
     int Add(const T &item);
     int Erase(int it);
+    int Init();
+    int Insert(const T &item, int before);
     int Clear();
     int Begin() const;
     int Size() const;
@@ -289,6 +291,32 @@ template <class T> int VIList<T>::Add(const T &item)
         head = n;
     count++;
     return (int)tail;
+}
+
+template <class T> int VIList<T>::Init()
+{
+    if (Clear() < 0)
+        return -1;
+    return 0;
+}
+
+template <class T> int VIList<T>::Insert(const T &item, int before)
+{
+    if (before == End())
+        return Add(item);
+    Node *n = new (operator new(sizeof(Node))) Node(item);
+    if (!n)
+        return -1;
+    Node *at = (Node *)before;
+    n->prev = at->prev;
+    n->next = at;
+    if (at != head)
+        at->prev->next = n;
+    else
+        head = n;
+    at->prev = n;
+    count++;
+    return 0;
 }
 
 // Retail inlined End() into Erase().

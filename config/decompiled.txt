@@ -6824,3 +6824,8 @@ Erase__t6VIList1ZP9VIGUIPagei src/engine/vilist_erase.cpp
 Erase__t6VIList1ZP9VISurfacei src/engine/vilist_erase.cpp
 Erase__t6VIList1ZPci src/engine/vilist_erase.cpp
 Erase__t6VIList1ZPFG17VIXMLCallbackData_vi src/engine/vilist.cpp
+Insert__t6VIList1ZP11VIGUIObjectRCP11VIGUIObjecti src/engine/vilist_erase.cpp
+Insert__t6VIList1ZP9VIGUIPageRCP9VIGUIPagei src/engine/vilist_erase.cpp
+Insert__t6VIList1ZPFG17VIXMLCallbackData_vRCPFG17VIXMLCallbackData_vi src/engine/vilist_erase.cpp
+Init__t6VIList1ZP12VIPrimBuffer src/engine/vilist.cpp
+Init__t6VIList1ZP9VISurface src/engine/vilist.cpp

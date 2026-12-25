@@ -24,3 +24,5 @@ template int VIList<VIXMLCallback>::Clear();
 template int VIList<char *>::Add(char * const &);
 template int VIList<char *>::Clear();
 template int VIList<VIXMLCallback>::Erase(int);
+template int VIList<VIPrimBuffer *>::Init();
+template int VIList<VISurface *>::Init();

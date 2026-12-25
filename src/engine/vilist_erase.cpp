@@ -1,4 +1,4 @@
-// VIList<T>::Erase instances; retail inlined End() into them.
+// VIList<T>::Erase and Insert instances; retail inlined End() into them.
 #define VILIST_INLINE_END
 #include "vicontainers.h"
 
@@ -16,3 +16,6 @@ template int VIList<VIPrimBuffer *>::Erase(int);
 template int VIList<VIGUIPage *>::Erase(int);
 template int VIList<VISurface *>::Erase(int);
 template int VIList<char *>::Erase(int);
+template int VIList<VIGUIObject *>::Insert(VIGUIObject * const &, int);
+template int VIList<VIGUIPage *>::Insert(VIGUIPage * const &, int);
+template int VIList<VIXMLCallback>::Insert(VIXMLCallback const &, int);
