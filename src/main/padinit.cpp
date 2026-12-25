@@ -164,11 +164,7 @@ void padProcess()
     }
 }
 
-#ifdef NONMATCHING
-// Draft, 126/151 aligned. Counts the rumble down every frame and sends the motor strengths to a
-// pad when they changed. Retail walks padIndexMap, rumphole and the loop counter through running pointers (s1..s3,
-// +1 / +0x18 per pad) and reaches actSendData[1] as a separate gp variable (D_00486931); the declarations here
-// do not reproduce that yet.
+// Counts the rumble down every frame and sends the motor strengths to a pad when they changed.
 void padRunFrame()
 {
     padFilter = padFilter - 1;
@@ -178,8 +174,8 @@ void padRunFrame()
         if (netNetworkMode && !netPlayerIsLocal(i))
             continue;
         if (rumphole[padIndexMap[i]].small) {
-            rumphole[padIndexMap[i]].small--;
             actSendData[0] = 1;
+            rumphole[padIndexMap[i]].small--;
         } else {
             actSendData[0] = 0;
         }
@@ -200,10 +196,10 @@ void padRunFrame()
         rumphole[padIndexMap[i]].f14 = actSendData[1];
         int slot, port;
         if (i < tapCount[0]) {
-            slot = i;
+            slot = padIndexMap[i];
             port = 0;
         } else {
-            slot = i - tapCount[0];
+            slot = padIndexMap[i] - tapCount[0];
             port = 1;
         }
         if (netNetworkMode) {
@@ -214,7 +210,7 @@ void padRunFrame()
             scePadSetActDirect(port, slot, actSendData);
     }
 }
-#endif
+
 
 #ifdef NONMATCHING
 // 108/197 aligned, same size. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local

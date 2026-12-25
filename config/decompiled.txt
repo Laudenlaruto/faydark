@@ -6495,3 +6495,4 @@ sceLibnetWaitGetInterfaceID src/lib/sce/CallRpc.c
 msg_moveCollision__10ArenabeastPP10GameObject src/main/arenabeast.cpp
 textInit__Fv src/main/keyboard.cpp
 padBigRumble__Fiff src/main/padinit.cpp
+padRunFrame__Fv src/main/padinit.cpp

@@ -378,8 +378,8 @@ segments:
       - [0x066F98, asm, main/textRemoveText]  # 2 funcs
       - [0x0671F8, cpp, decomp/text_221]  # decompiled, see config/decompiled.txt
       - [0x067538, cpp, decomp/padinit_222]  # decompiled, see config/decompiled.txt
-      - [0x067708, asm, main/padGetUnprocessedData]  # 3 funcs
-      - [0x067E68, cpp, decomp/padinit_223]  # decompiled, see config/decompiled.txt
+      - [0x067708, asm, main/padGetUnprocessedData]  # 2 funcs
+      - [0x067C08, cpp, decomp/padinit_223]  # decompiled, see config/decompiled.txt
       - [0x068410, asm, main/modelDrawHalo]  # 1 funcs
       - [0x0688C8, cpp, decomp/model_224]  # decompiled, see config/decompiled.txt
       - [0x068A38, asm, main/modelGetCharAttachmentPos]  # 3 funcs
