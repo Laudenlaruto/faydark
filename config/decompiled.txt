@@ -6500,3 +6500,5 @@ _fontStringSize__FP4FontPci                      src/main/fontstringsize.cpp
 _fontStringSizeu__FP4FontPUsi                    src/main/fontstringsize.cpp
 msg_getPokeName__7VehiclePUsi                    src/main/vehiclepokename.cpp
 soundAddSound__FPcP10_vagHeaderb                 src/main/sound.cpp
+gsm_decode                                      src/lib/lgcodec/gsm_decode.c
+Gsm_Decoder                                     src/lib/lgcodec/gsm_decode.c
