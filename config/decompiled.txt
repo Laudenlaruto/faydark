@@ -6482,3 +6482,4 @@ soundInitHardware__Fv src/main/sound.cpp
 soundChangeSequenceVolume__Fif src/main/sound.cpp
 startDlgRandom__FP9dialogDirPciT1i src/main/sound.cpp
 pan__FG6Point3ffPfT3 src/main/sound.cpp
+soundClear__Fi src/main/sound.cpp

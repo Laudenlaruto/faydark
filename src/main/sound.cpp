@@ -5,6 +5,7 @@
 #include "animationstate.h"
 #include "math3d.h"
 
+extern "C" void *memset(void *p, int c, unsigned int n);
 extern "C" char *strcpy(char *dest, const char *src);
 extern "C" unsigned int strlen(const char *s);
 extern "C" int strncmp(const char *a, const char *b, unsigned int n);
@@ -405,23 +406,10 @@ void soundInit(float volume)
 #ifdef NONMATCHING
 // soundFrame: 110/123 aligned, same size (0x1ec). The channel loop holds its counter and pointer in other
 // registers, and the two constants of the music volume load in the other order.
-// A sound waiting for its frame (a free slot has frame 0).
-struct DelaySound {
-    _vagHeader *vag;            // 0x00
-    Point3 pos;                 // 0x04
-    float f10;                  // 0x10
-    float f14;                  // 0x14
-    int frame;                  // 0x18
-    int sequence;               // 0x1C
-    char positioned;            // 0x20
-    char pad21[3];
-};
-
 struct VoiceFlags {
     int core[2];
 };
 
-extern DelaySound delaySoundList[];
 extern int soundFrameNm;
 extern int sequenceInProgress;
 extern int disableSoundPlaying;
@@ -565,3 +553,49 @@ void soundAddSound(char *name, _vagHeader *vag, bool noUpload)
     }
 }
 #endif
+
+void soundFadeStream(int stream);
+void soundSetAudioEffect(int a, int b, int c, int d, int e);
+void soundFlushCommandBuffer(void);
+extern char paused;
+
+// Silences everything: the waiting sounds, the voices, the sequences and the streams, and forgets the sounds added
+// above the lock level.
+void soundClear(int level)
+{
+    memset(delaySoundList, 0, sizeof(DelaySound) * 32);
+    paused = 0;
+    for (int i = 0; i < 0x2B; i++) {
+        int core = channelVoiceInfo[i].core;
+        channelInfo[i].sound = 0;
+        channelInfo[i].flags = 0;
+        koffs[core] |= 1 << channelVoiceInfo[i].voice;
+        kons[core] &= ~(1 << channelVoiceInfo[i].voice);
+    }
+    int n;
+    for (n = 0; n < nmSounds; n++) {
+        if (soundList[n].lockLevel <= level)
+            break;
+    }
+    nmSounds = n;
+    for (int j = 0; j < 32; j++) {
+        if (sequence[j].active)
+            soundStopSound(j | (sequence[j].id << 8) | 0x8000);
+        listDestroy(&sequence[j].owner);
+    }
+    StreamRequest m;
+    m.addr = 0;
+    m.stream = 0;
+    sbuffin = m;
+    sceSifCallRpc(gCd, 0x70, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+    m.stream = 1;
+    sbuffin = m;
+    sceSifCallRpc(gCd, 0x70, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+    m.stream = 2;
+    sbuffin = m;
+    sceSifCallRpc(gCd, 0x70, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+    for (int k = 0; k < 3; k++)
+        soundFadeStream(k);
+    soundSetAudioEffect(0, 0, 0, 0, 0);
+    soundFlushCommandBuffer();
+}

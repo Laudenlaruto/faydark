@@ -28,6 +28,18 @@ struct SequenceSlot {           // 0x4C bytes: an animation whose sounds are pla
 
 extern SequenceSlot sequence[];
 
-extern SequenceSlot sequence[];
+// A sound waiting for its frame (a free slot has frame 0).
+struct DelaySound {             // 0x24 bytes
+    struct _vagHeader *vag;            // 0x00
+    Point3 pos;                 // 0x04
+    float f10;                  // 0x10
+    float f14;                  // 0x14
+    int frame;                  // 0x18
+    int sequence;               // 0x1C
+    char positioned;            // 0x20
+    char pad21[3];
+};
+
+extern DelaySound delaySoundList[];   // 32 of them
 
 #endif
