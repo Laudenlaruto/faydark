@@ -105,3 +105,8 @@ template int VIPool<VISurface *>::DestroyPool();
 template int VIPool<VIRasterMaterialLRU>::DestroyPool();
 template int VIPool<VIRFont *>::DestroyPool();
 template int VIPool<VIEEBucket>::Begin() const;
+
+template int VIPool<VIPrimBuffer *>::Allocate();
+template int VIPool<VIColorBuffer *>::Allocate();
+template int VIPool<VIRFont *>::Allocate();
+template int VIPool<VISurface *>::Allocate();

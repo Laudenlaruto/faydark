@@ -17,3 +17,12 @@ template int VIPool<VISpellEffect *>::Next(int) const;
 
 template int VIPool<VISpellEffect *>::Begin() const;
 template int VIPool<VISpellEffect *>::DestroyPool();
+
+template int VIPool<VISpellEffect *>::Allocate();
+
+#ifdef NONMATCHING
+// Drafts, see the FAKEMATCH note on VIPool<T>::Slot.
+template int VIPool<VISpellEffect *>::LinkFreeChain(int);
+template int VIPool<VISpellEffect *>::Add(VISpellEffect *const &);
+template int VIPool<VISpellEffect *>::Erase(int);
+#endif

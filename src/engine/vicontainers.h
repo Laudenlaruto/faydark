@@ -3,6 +3,9 @@
 #ifndef VICONTAINERS_H
 #define VICONTAINERS_H
 
+// Placement new; throw() keeps the compiler's null check, which retail has.
+inline void *operator new(unsigned int, void *p) throw() { return p; }
+
 template <class T> class VIPool {
 public:
     VIPool();
@@ -14,10 +17,19 @@ public:
     int Init(int n);
     int Clear();
     int Allocate();
+    int LinkFreeChain(int first);
+    int Add(const T &value);
+    int Erase(int i);
     int DestroyPool();
     int Next(int it) const;
 
+#ifdef NONMATCHING
+    // FAKEMATCH: a one-member union gives prev stores alias set 0, so `slots` is reloaded after them
+    // as in retail. With it LinkFreeChain and Add are exact and Erase is 41/57; the real type is unknown.
+    struct Slot { T item; int next; union { int prev; }; };
+#else
     struct Slot { T item; int next, prev; };
+#endif
 
     int count;       // 0x00
     int capacity;    // 0x04
@@ -69,6 +81,102 @@ template <class T> int VIPool<T>::Clear()
     tail = -1;
     return 0;
 }
+
+template <class T> int VIPool<T>::Allocate()
+{
+    if (capacity) {
+        if (!slots) {
+            slots = new Slot[capacity];
+            if (!slots)
+                return -1;
+        } else {
+            Slot *grown = new Slot[capacity];
+            if (!grown)
+                return -1;
+            for (int i = 0; i < count; i++)
+                new (&grown[i]) Slot(slots[i]);
+#ifdef VIPOOL_CALL_DESTROYPOOL
+            if (DestroyPool() < 0)
+                return -1;
+#else
+            // DestroyPool(), as retail inlined it here.
+            for (int j = Begin(); j != End(); j = Next(j))
+                ;
+#endif
+            if (slots)
+                delete[] slots;
+            slots = grown;
+        }
+        if (LinkFreeChain(count) < 0)
+            return -1;
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// LinkFreeChain, Add and Erase need the Slot alias trick above.
+template <class T> int VIPool<T>::LinkFreeChain(int first)
+{
+    freeHead = first;
+    if (first >= capacity) {
+        freeHead = -1;
+    } else {
+        int i;
+        for (i = first; i < capacity - 1; i++) {
+            slots[i].next = i + 1;
+            slots[i].prev = -2;
+        }
+        slots[i].next = -1;
+        slots[i].prev = -2;
+    }
+    return 0;
+}
+
+template <class T> int VIPool<T>::Add(const T &value)
+{
+    if (freeHead == -1) {
+        if (!capacity)
+            capacity = 1;
+        else
+            capacity *= 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    new (&slots[freeHead].item) T(value);
+    slots[freeHead].prev = tail;
+    if (tail != -1)
+        slots[tail].next = freeHead;
+    else
+        tail = head = freeHead;
+    tail = freeHead;
+    freeHead = slots[tail].next;
+    slots[tail].next = -1;
+    count++;
+    return tail;
+}
+
+template <class T> int VIPool<T>::Erase(int i)
+{
+    int next = slots[i].next;
+    if (next != -1)
+        slots[next].prev = slots[i].prev;
+    else
+        tail = slots[i].prev;
+    int prev = slots[i].prev;
+    if (prev != -1)
+        slots[prev].next = slots[i].next;
+    else
+        head = slots[i].next;
+    slots[i].prev = -2;
+    slots[i].next = freeHead;
+    freeHead = i;
+    count--;
+    if (next != -1)
+        return next;
+    return End();
+}
+
+#endif
 
 template <class T> int VIPool<T>::DestroyPool()
 {

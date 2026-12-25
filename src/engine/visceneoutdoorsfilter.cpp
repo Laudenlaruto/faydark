@@ -48,3 +48,7 @@ template int VIPool<VIHSpriteAnim *>::Begin() const;
 template int VIPool<VIHSpriteAnim *>::DestroyPool();
 template int VIPool<VIRefMap *>::DestroyPool();
 template int VIPool<VIStaticLighting *>::DestroyPool();
+
+template int VIPool<VIHSpriteAnim *>::Allocate();
+template int VIPool<VIStaticLighting *>::Allocate();
+template int VIPool<VIRefMap *>::Allocate();

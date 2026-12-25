@@ -6723,3 +6723,16 @@ buffer_append_packed_int32__FP8buffer_ti        src/engine/buffer_readm.cpp
 msg_run__9FireStorm  src/main/firestormrun.cpp
 msg_run__9FireFlare  src/main/fireflarerun.cpp
 msg_run__12DiseaseTrail  src/main/diseasetrailrun.cpp
+Allocate__t6VIPool1ZP12VICollBuffer src/engine/vipool_allocate.cpp
+Allocate__t6VIPool1ZP12VIPrimBuffer src/engine/tf16virealminterface.cpp
+Allocate__t6VIPool1ZP13VIColorBuffer src/engine/tf16virealminterface.cpp
+Allocate__t6VIPool1ZP13VIHSpriteAnim src/engine/visceneoutdoorsfilter.cpp
+Allocate__t6VIPool1ZP13VIMaterialPal src/engine/vipool_allocate.cpp
+Allocate__t6VIPool1ZP13VISpellEffect src/engine/replace.cpp
+Allocate__t6VIPool1ZP15VIParticleMotif src/engine/vipool_allocate.cpp
+Allocate__t6VIPool1ZP16VIStaticLighting src/engine/visceneoutdoorsfilter.cpp
+Allocate__t6VIPool1ZP20VIParticleDefinition src/engine/vipool_allocate.cpp
+Allocate__t6VIPool1ZP7VIRFont src/engine/tf16virealminterface.cpp
+Allocate__t6VIPool1ZP8VIRefMap src/engine/visceneoutdoorsfilter.cpp
+Allocate__t6VIPool1ZP8VISprite src/engine/vipool_allocate.cpp
+Allocate__t6VIPool1ZP9VISurface src/engine/tf16virealminterface.cpp
