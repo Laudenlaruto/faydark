@@ -12,7 +12,7 @@ struct _vagHeader {
     char pad14[0x20 - 0x14];
     int pitch;                  // 0x20: the SPU pitch at its own rate, filled in when the sound is added
     int spuAddr;                // 0x24: where its data lies in SPU2 memory
-    unsigned short loops;       // 0x28
+    short loops;                // 0x28
     char pad2A[2];
     int soundBytes;             // 0x2C: of ADPCM data, 28 samples to every 16 bytes
     unsigned char data[1];      // 0x30: the ADPCM blocks; bit 2 of a block's second byte marks the loop start

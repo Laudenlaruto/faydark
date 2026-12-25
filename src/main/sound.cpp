@@ -1208,8 +1208,8 @@ extern float sequenceVolume;
 int findChannel(void);
 
 // Starts a sound on a free voice, or queues it when it has a delay (in seconds). Returns the channel, or -1.
-// NONMATCHING: 28 bytes short, 279 of 343 aligned; retail tests `loops` a last time with a reload and orders
-// the clamp of the pitch and the command stores differently.
+// NONMATCHING: 4 bytes short, 301 of 343 aligned; retail's last `loops` test branches around the `return -1`,
+// and the channel loop, the clamp of the pitch and the last command stores are scheduled differently.
 int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay)
 {
     if (disableSoundPlaying)
@@ -1234,7 +1234,7 @@ int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float
         }
         return -1;
     }
-    if ((short)vag->loops && sequenceInProgress != -1) {
+    if (vag->loops && sequenceInProgress != -1) {
         for (int i = 0; i < 0x2B; i++) {
             if (channelInfo[i].seq == sequenceInProgress && channelInfo[i].sound == (ChannelSound *)vag)
                 return -1;
