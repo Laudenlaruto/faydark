@@ -2,6 +2,7 @@
 // placeholders of retail's size.
 #define VIPOOL_INLINE_END
 #include "vicontainers.h"
+class VIParticleDefinition;
 
 class VICollBuffer;
 class VIColorBuffer;
@@ -32,3 +33,4 @@ template int VIPool<VIRFont *>::Next(int) const;
 template int VIPool<VIRefMap *>::Next(int) const;
 template int VIPool<VISprite *>::Next(int) const;
 template int VIPool<VISurface *>::Next(int) const;
+template int VIPool<VIParticleDefinition *>::DestroyPool();

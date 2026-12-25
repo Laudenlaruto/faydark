@@ -178,19 +178,20 @@ template <class T> int VIPool<T>::Erase(int i)
 
 #endif
 
-template <class T> int VIPool<T>::DestroyPool()
-{
-    for (int i = Begin(); i != End(); i = Next(i))
-        ;
-    return 0;
-}
-
 template <class T> int VIPool<T>::Size() const
 {
     return count;
 }
 
-template <class T> int VIPool<T>::Begin() const
+// Retail inlined the iterators into DestroyPool() in some units.
+#ifdef VIPOOL_INLINE_ITERATORS
+#define VIPOOL_ITERATOR_INLINE inline
+#define VIPOOL_INLINE_END
+#else
+#define VIPOOL_ITERATOR_INLINE
+#endif
+
+template <class T> VIPOOL_ITERATOR_INLINE int VIPool<T>::Begin() const
 {
     if (head == -1)
         return End();
@@ -209,12 +210,22 @@ template <class T> VIPOOL_END_INLINE int VIPool<T>::End() const
     return 0x7FFFFFFF;
 }
 
-template <class T> int VIPool<T>::Next(int it) const
+template <class T> VIPOOL_ITERATOR_INLINE int VIPool<T>::Next(int it) const
 {
     int next = slots[it].next;
     if (next != -1)
         return next;
     return End();
+}
+
+template <class T> int VIPool<T>::DestroyPool()
+{
+    for (int i = Begin(); i != End();) {
+        int j = i;
+        i = Next(i);
+        slots[j].item.~T();
+    }
+    return 0;
 }
 
 template <class T> class VIList {
