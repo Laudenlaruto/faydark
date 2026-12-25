@@ -111,7 +111,8 @@ public:
 #include "lightset.h"
 
 #ifdef NONMATCHING
-// NONMATCHING: 93/221 aligned, size 0x37c vs 0x358 (retail keeps this+8 and this+0x10 in stack slots across the loop)
+// NONMATCHING: same size, 208/212. Only $s7 and $s8 are exchanged (the `ang` counter and the strength-reduced
+// `dirs` pointer); moving the increment or declaring `ang` outside the loop does not change that.
 SpellBlessed::SpellBlessed(int r, Creature *c, Skill *s) : Spell(r, c, s), light(c->pos, 75, 75, 200, 255, 0.0f, 0.65f)
 {
     rank = r;
