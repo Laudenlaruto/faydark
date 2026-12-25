@@ -3,14 +3,19 @@
 #include "list.h"
 #include "vec.h"
 
+void P_DeleteTrail(int trail);
 void blockFree(void *p);
-void P_DeleteTrail(int id);
+
+class Creature;
+class Skill;
 
 class Spell {
 public:
     char rank;                  // 0x00
     ListHead list04;
-    int pad08[3];
+    Skill *skill;               // 0x08
+    Creature *caster;           // 0x0C
+    int rand;                   // 0x10
     virtual ~Spell();
     virtual void run(Point3 p, short heading);
     virtual void draw();
@@ -19,6 +24,10 @@ inline Spell::~Spell() {}
 
 class SpellWizardBeam : public Spell {
 public:
+    char f18;                   // 0x18
+    char f19;                   // 0x19
+    char f1A;                   // 0x1A
+    char pad1B;
     int trailA;                 // 0x1C
     int trailB;                 // 0x20
     int trailC;                 // 0x24
@@ -26,31 +35,30 @@ public:
     int nm;                     // 0xB8
     int trailD[6];              // 0xBC
     int trailE[6];              // 0xD4
-    char padEC[0x350 - 0xEC];
-    struct { int trail; int pad; } bolt[5];     // 0x350
-    int pad378;
+    char padEC[0x32C - 0xEC];
+    float ramp[6];              // 0x32C
+    float f344;
+    float f348;
+    float f34C;
+    struct { int trail; int v; } bolt[5];       // 0x350
+    int color;                  // 0x378
     int trailF;                 // 0x37C
     void operator delete(void *p) { blockFree(p); }
     virtual ~SpellWizardBeam();
     virtual void run(Point3 p, short heading);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 30/75 aligned, size 0x118 vs 0x12c; retail keeps &list04 in a sixth saved register, hoisted before the pair loop.
-// Releases every trail the beam started: the three fixed ones, the five bolts, the last one and the nm pairs.
+// Deletes the beam's trails: the three of the beam, the bolts', the glow and a pair per extra beam.
 SpellWizardBeam::~SpellWizardBeam()
 {
     P_DeleteTrail(trailA);
     P_DeleteTrail(trailB);
     P_DeleteTrail(trailC);
-    int *b = &bolt[0].trail;
-    for (int i = 4; i >= 0; i--, b += 2)
-        P_DeleteTrail(*b);
+    for (int i = 0; i < 5; i++)
+        P_DeleteTrail(bolt[i].trail);
     P_DeleteTrail(trailF);
-    int *d = trailD, *e = trailE;
-    for (int i = 0; i < nm; i++) {
-        P_DeleteTrail(*d++);
-        P_DeleteTrail(*e++);
+    for (int j = 0; j < nm; j++) {
+        P_DeleteTrail(trailD[j]);
+        P_DeleteTrail(trailE[j]);
     }
 }
-#endif
