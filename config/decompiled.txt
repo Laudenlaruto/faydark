@@ -6719,3 +6719,4 @@ buffer_append_packed_uns16__FP8buffer_tUs       src/engine/buffer_readm.cpp
 buffer_read_packed_uns16__FP8buffer_tPUs        src/engine/buffer_readm.cpp
 buffer_append_packed_uns32__FP8buffer_tUi       src/engine/buffer_readm.cpp
 buffer_read_packed_uns32__FP8buffer_tPUi        src/engine/buffer_readm.cpp
+buffer_append_packed_int32__FP8buffer_ti        src/engine/buffer_readm.cpp

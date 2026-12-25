@@ -323,7 +323,8 @@ void buffer_append_packed_int32(buffer_t *b, int value)
         value = ~value;
         sign = 1;
     }
-    value = (value << 1) | sign;
+    value <<= 1;
+    value |= sign;
     buffer_append_packed_uns64(b, value);
 }
 
