@@ -225,7 +225,6 @@ segments:
       - [0x03C2E0, cpp, decomp/stubs3_120]  # decompiled, see config/decompiled.txt
       - [0x03C2F0, cpp, decomp/stubs5_121]  # decompiled, see config/decompiled.txt
       - [0x03C308, cpp, decomp/amxautopropsetstate_122]  # decompiled, see config/decompiled.txt
-      - [0x03C348, asm, main/amxDecayPlayerLights]  # 1 funcs
       - [0x03C3D8, cpp, decomp/stubs7_123]  # decompiled, see config/decompiled.txt
       - [0x03C3F8, cpp, decomp/amxautopropsetstate_124]  # decompiled, see config/decompiled.txt
       - [0x03C478, cpp, decomp/stubs16_125]  # decompiled, see config/decompiled.txt

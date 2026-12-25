@@ -553,17 +553,12 @@ int amxCutscene(__amx *amx, int *params)
 
 extern float gamePlayerLightAttenuate;
 
-#ifdef NONMATCHING  // 17/36 aligned: retail multiplies target right after the join (upstream makes D_0047FCB0 volatile)
 // Moves the player light attenuation one step towards the target (which depends on the player count); 1 once it gets there.
 int amxDecayPlayerLights(__amx *amx, int *params)
 {
-    float t, target, delta, cur;
-    if (nmPlayersAlive == 2)
-        t = params[2];
-    else
-        t = params[1];
-    target = t * 0.01f;
-    delta = params[3] * 0.01f;
+    float target, delta, cur;
+    target = (float)(nmPlayersAlive == 2 ? params[2] : params[1]) / 100.0f;
+    delta = (float)params[3] / 100.0f;
     cur = gamePlayerLightAttenuate + delta;
     if ((delta > 0.0f && target <= cur) || (delta < 0.0f && cur <= target)) {
         gamePlayerLightAttenuate = target;
@@ -572,7 +567,7 @@ int amxDecayPlayerLights(__amx *amx, int *params)
     gamePlayerLightAttenuate = cur;
     return 0;
 }
-#endif
+
 
 int soundMakeSequenceUnpausable(int seq);
 

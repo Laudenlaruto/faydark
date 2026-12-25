@@ -6549,3 +6549,4 @@ swap__H1Z9RouteHeap_RX01T0_v                    src/main/gameobject3.cpp
 swap__H1Z11RouteBuffer_RX01T0_v                 src/main/gameobject3.cpp
 soundGetStreamPreloadDone__Fi                   src/main/sounddialog.cpp
 soundFadeStream__Fi                             src/main/sounddialog.cpp
+amxDecayPlayerLights__FP5__amxPi                src/main/amxautopropsetstate.cpp
