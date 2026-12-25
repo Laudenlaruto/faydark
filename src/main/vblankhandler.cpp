@@ -4,7 +4,7 @@
 // engineLoadEnvTex (`sync` between the register write and the DMA), initVIF (`ctc2` to a VU0 control register), engineInit
 // (`mfc0`, the same `sync`), the packet builders makeSamplePacket, initSupersample,
 // frameStartPacket, doSuperSample, and engineFrameEnd (large hardware setup over the `draw` block; see the
-// engineFrameStart draft). initSif stays deferred (2676 bytes).
+// engineFrameStart draft), and initSif (needs -finline-functions for the file).
 #include "resource.h"
 #include "texture.h"
 
@@ -118,6 +118,95 @@ char *engineGetIOPModuleName(char *name)
     scePrintf(D_00463FE8, buffer);
     return buffer;
 }
+
+extern char D_00464030[];         // "sio2man.irx"
+extern char D_00464040[];         // "mtapman.irx"
+extern char D_00464050[];         // "mcman.irx"
+extern char D_00464060[];         // "mcserv.irx"
+extern char D_00464070[];         // "padman.irx"
+extern char D_00464080[];         // "cdvdstm.irx"
+extern char D_00464090[];         // "libsd.irx"
+extern char D_004640A0[];         // "sdrdrv.irx"
+extern char D_004640B0[];         // "hello.irx"
+extern char D_004640C0[];         // "usbd.irx"
+extern char D_00464100[];         // "lgkbm.irx"
+extern char D_00464110[];         // "lgaud.irx"
+extern char D_00464120[];         // "dev9.irx"
+extern char D_00464130[];         // "netcnf.irx"
+extern char D_004641A0[];         // "inet.irx"
+extern char D_004641B0[];         // "inetctl.irx"
+extern char D_004641D8[];         // "msifrpc.irx"
+extern char D_004641E8[];         // "libnet.irx"
+extern char D_004641F8[];         // "eznetctl.irx"
+extern char D_00464208[];         // "eznetcnf.irx"
+extern const char D_00464000[];         // "cdrom0:\\BG\\0MOD\\DNAS280.IMG;1"
+extern const char D_00464020[];         // "maxstream=%d"
+extern const char D_004640D0[];         // "hub=1\0dev=11\0ed=32\0gtd=64\0itd=64\0ioreq=128"
+extern const char D_00464140[];         // "icon=cdrom0:\\CONF\\NETICON\\JAPANESE\\SYS_NET.ICO\0iconsys=...\\ICON.SYS"
+extern const char D_004641C0[];         // "-no_auto\0-no_decode"
+extern const char D_00464218[];         // "Can't load iop modules!\n"
+extern "C" void sceSifInitRpc(int mode);
+extern "C" int sceSifRebootIop(const char *image);
+extern "C" int sceSifSyncIop(void);
+extern "C" void sceSifLoadFileReset(void);
+extern "C" int sceSifLoadModule(const char *path, int args, const char *argp);
+extern "C" void sceSifInitIopHeap(void);
+extern "C" void sceFsReset(void);
+extern "C" void exit(int code);
+extern "C" int sceCdInit(int mode);
+extern "C" int sceCdMmode(int media);
+void PreparePowerOff(void);
+void textSystemInit(void);
+void commSystemInit(void);
+
+#ifdef NONMATCHING
+// Exact (669/669) with -finline-functions: retail inlines engineGetIOPModuleName here, and this file's flags don't.
+// Reboots the IOP with the disc's image and loads the modules the game needs; gives up when one can't be loaded.
+void initSif(void)
+{
+    char maxStreams[0x20];
+
+    sceSifInitRpc(0);
+    sceCdInit(0);
+    while (!sceSifRebootIop(D_00464000))
+        ;
+    while (!sceSifSyncIop())
+        ;
+    sceSifInitRpc(0);
+    sceSifLoadFileReset();
+    sceFsReset();
+    sceCdInit(0);
+    sceCdMmode(2);
+    sprintf(maxStreams, D_00464020, 0x500);
+    if (sceSifLoadModule(engineGetIOPModuleName(D_00464030), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464040), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464050), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464060), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464070), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464080), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464090), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004640A0), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004640B0), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004640C0), 0x2B, D_004640D0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464100), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464110), strlen(maxStreams) + 1, maxStreams) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464120), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464130), 0x5E, D_00464140) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004641A0), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004641B0), 0x14, D_004641C0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004641D8), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004641E8), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_004641F8), 0, 0) < 0 ||
+        sceSifLoadModule(engineGetIOPModuleName(D_00464208), 0, 0) < 0) {
+        scePrintf(D_00464218);
+        exit(0);
+    }
+    PreparePowerOff();
+    textSystemInit();
+    commSystemInit();
+    sceSifInitIopHeap();
+}
+#endif
 
 extern unsigned char D_1FC0000[];       // the stack area (0x1FC0000), filled with 0xA5 at start
 
