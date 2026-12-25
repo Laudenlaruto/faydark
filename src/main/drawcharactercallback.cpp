@@ -948,7 +948,7 @@ int gameMaybeSaveConfig(int force, int noSave)
         changed++;
     if (MC_GameConfig.bloodLevel != g_BloodLevel)
         changed++;
-    if (MC_GameConfig.brightness != engineBrightnessCorrection)
+    if (engineBrightnessCorrection != MC_GameConfig.brightness)
         changed++;
     if (MC_GameConfig.vibration != padVibrationEnable)
         changed++;

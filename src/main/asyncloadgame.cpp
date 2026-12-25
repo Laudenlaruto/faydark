@@ -124,7 +124,7 @@ void asyncLoadGame(void)
     if (syncState != 9)
         drawProgress();
     {
-        int a = flareAlpha_00486CB0 + flareDelta_00486CB4;
+        int a = flareDelta_00486CB4 + flareAlpha_00486CB0;
         if (a > 0x80)
             a = 0x80;
         if (a < 0)

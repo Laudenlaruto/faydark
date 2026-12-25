@@ -655,7 +655,7 @@ int Camera::determineBestController()
 {
     int n = localNmPlayersAlive;
     for (int i = 0; i < n; i++) {
-        if (localPlayersAlive[i] == f44) {
+        if (f44 == localPlayersAlive[i]) {
             YawPad *p = &pad[f44];
             if (__builtin_fabs((double)p->ax) < 0.5 && __builtin_fabs((double)p->ay) < 0.9) {
                 if (p->flags & 0x400)
