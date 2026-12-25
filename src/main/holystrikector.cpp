@@ -31,16 +31,16 @@ public:
 };
 
 #ifdef NONMATCHING
-// NONMATCHING: first draft, 76/126 aligned, size 0x1E0 vs 0x1F8; retail keeps &f58 and &pos in saved registers from the start
-// (frame 0xA0 vs our 0x90) and orders the early member stores differently.
+// NONMATCHING: 119/126, same size: only the saved registers differ (retail keeps rank in s3, the skill in s4 and
+// &f58 in s5; ours skill, &f58, rank).
 // A bolt that flies along its heading at 450 units a second leaving a trail; it picks out the creatures in front of it.
 HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk) : Projectile(at, caster, 0)
 {
     heading = h;
     if (caster)
         listOnewayLink(&f54, (ListHead *)caster, caster);
-    hitFrom = frameNm + 0xF;
     stop = frameNm + 0xB4;
+    hitFrom = frameNm + 0xF;
     rank = r;
     skill = sk;
     dirX = icos(heading) * 450.0f;
@@ -49,10 +49,8 @@ HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk)
     f78 = 0;
     trail = P_StartTrail(1, 0xFA, 0.2f, 0, 0xFA, 0xC8, 0x64, 0x80);
     P_ExtendTrail(trail, pos);
-    Creature *c = 0;
-    if (caster && (caster->flags & 0x20))
-        c = (Creature *)caster;
-    objectGetSortedCreatureList(pos, heading, 360.0f, 75.0f, &f58, c);
+    objectGetSortedCreatureList(pos, heading, 360.0f, 75.0f, &f58,
+                                (caster && (caster->flags & 0x20)) ? (Creature *)caster : 0);
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486460, D_004790D0), this, 1.0f);
 }
