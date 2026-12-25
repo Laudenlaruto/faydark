@@ -3,14 +3,16 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-25 (scheduled, 13:30-14:50 UTC): old drafts retried
-- 4 functions matched: swap<RouteHeap>, swap<RouteBuffer> (main/GameObject_3; plain two-int structs, although
+- 5 functions matched: amxDecayPlayerLights, swap<RouteHeap>, swap<RouteBuffer> (main/GameObject_3; plain two-int structs, although
   upstream-tried.txt had them as not matched), soundGetStreamPreloadDone and soundFadeStream
-  (main/soundFlushCommandBuffer). Total: 6549 functions, 1,467,328 code bytes (38.206%).
+  (main/soundFlushCommandBuffer). See tools/progress.py for totals.
 - soundGetStreamPreloadDone needed its own early `return 1` for `i == 8` instead of one compound condition.
   soundFadeStream's draft wrote StreamPart::mode (0x20) where retail writes StreamPart::flags (0x2C).
 - A sweep flipping `void`/`int` on declared callees in the draft files ran to the end (1609 variants): nothing new to
   list.
-- Tried without a match: Trigger::Trigger (statement order; about 100 of the 240 orders), VIPlane::Project.
+- amxDecayPlayerLights: `x / 100.0f` compiles to the same multiply as `x * 0.01f` but is scheduled differently.
+- Tried without a match: Trigger::Trigger and PreparePowerOff (all statement orders), VIPlane::Project, the other
+  drafts with `* 0.01f` rewritten as a division, and about 300 adjacent-statement swaps in close drafts.
   engineRestore is only missing its `sync`.
 - pauseProcess: upstream's match casts nmBatchCommands to volatile, though no interrupt or thread shares it; not used.
 - Listing DelayThread/_DelayThreadHandler or sceMtapGetModVersion breaks the build (the first two are guarded drafts,
