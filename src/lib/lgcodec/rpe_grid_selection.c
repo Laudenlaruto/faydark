@@ -1,13 +1,9 @@
 /* main/RPE_grid_selection: LG codec library (GSM 06.10 RPE coding, 64-bit words). */
 
 extern long long gsm_FAC[];
+extern long long gsm_NRFAC[];
 extern long long __muldi3(long long a, long long b);
 
-#ifdef NONMATCHING
-/* NONMATCHING 45/147 identical, 66 aligned (size equal 0x25c, frame 208 equal): exp and mant are passed by address to
-   the inlined xmaxc_to_exp_mant helper (stack slots 0x70/0x78, as in retail) and the saturating clamps use the ternary
-   form. Remaining diff is register allocation: retail keeps Mc/out in s7/s8, temp3 in s0, xMc in s2, p in s3, temp2 in
-   s4, temp1 in s5. */
 /* Splits the coded block maximum into exponent and mantissa. */
 static inline void xmaxc_to_exp_mant(long long xmaxc, long long *expon, long long *mantis)
 {
@@ -30,6 +26,11 @@ static inline void xmaxc_to_exp_mant(long long xmaxc, long long *expon, long lon
     *mantis = m;
 }
 
+#ifdef NONMATCHING
+/* NONMATCHING 45/147 identical, 66 aligned (size equal 0x25c, frame 208 equal): exp and mant are passed by address to
+   the inlined xmaxc_to_exp_mant helper (stack slots 0x70/0x78, as in retail) and the saturating clamps use the ternary
+   form. Remaining diff is register allocation: retail keeps Mc/out in s7/s8, temp3 in s0, xMc in s2, p in s3, temp2 in
+   s4, temp1 in s5. */
 /* Inverse APCM quantization of the 13 pulses (inlined), then their placement on the grid selected by Mc. */
 void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *out)
 {
@@ -76,16 +77,15 @@ void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *
         *out++ = 0;
 }
 
-extern long long gsm_NRFAC[];
 
-/* NONMATCHING 53/127 identical, 85 aligned (size 0x1fc vs 0x204): same frame and structure as retail (exp/mant in stack
-   slots via the shared helper, int itest); retail keeps exp in s5 and mant in a0/a1 where ours picks other registers,
-   and spills a3/t0 to the stack in the prologue. */
+#endif
+
 /* Quantizes the 13 pulses of a sub-block: finds the block maximum, codes it, and scales the pulses to 3 bits. */
 void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long long *expon_out, long long *xmaxc_out)
 {
     long long exp, mant, temp, temp1, temp2, xmax, xmaxc;
     long long *p;
+    long long exponent;
     int i, itest;
 
     xmax = 0;
@@ -99,7 +99,7 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
     exp = 0;
     temp = xmax >> 9;
     itest = 0;
-    for (i = 5; i >= 0; i--) {
+    for (i = 0; i <= 5; i++) {
         itest |= (temp <= 0);
         temp = temp >> 1;
         if (itest == 0)
@@ -109,7 +109,8 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
     xmaxc = (xmax >> (int)temp) + (exp << 3);
     xmaxc = xmaxc >= 0x7FFF ? 0x7FFF : (xmaxc < -0x8000 ? -0x8000 : xmaxc);
     xmaxc_to_exp_mant(xmaxc, &exp, &mant);
-    temp1 = 6 - exp;
+    exponent = exp;
+    temp1 = 6 - exponent;
     temp2 = gsm_NRFAC[(int)mant];
     for (i = 0; i < 13; i++) {
         temp = xM[i] << (int)temp1;
@@ -117,10 +118,11 @@ void APCM_quantization(long long *xM, long long *xMc, long long *mant_out, long 
         xMc[i] = temp + 4;
     }
     *mant_out = mant;
-    *expon_out = exp;
+    *expon_out = exponent;
     *xmaxc_out = xmaxc;
 }
 
+#ifdef NONMATCHING
 /* NONMATCHING 221/256 identical, 236 aligned (size 0x3f8 vs 0x400): retail keeps Mc in s3, the shared sum in s4 and
    xM in s5, and ends with slt/xori/movn; ours swaps those registers. libgsm weighting-grid selection; sums the squared (x >> 2) of each of the four decimation grids
    (grids 0 and 3 share terms 1..12), keeps the strongest and copies its 13 samples to xM. */
