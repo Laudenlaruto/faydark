@@ -165,7 +165,7 @@ void padProcess()
 }
 
 #ifdef NONMATCHING
-// Draft, 75/151 aligned, size 0x25c vs 0x234. Counts the rumble down every frame and sends the motor strengths to a
+// Draft, 126/151 aligned. Counts the rumble down every frame and sends the motor strengths to a
 // pad when they changed. Retail walks padIndexMap, rumphole and the loop counter through running pointers (s1..s3,
 // +1 / +0x18 per pad) and reaches actSendData[1] as a separate gp variable (D_00486931); the declarations here
 // do not reproduce that yet.
@@ -177,31 +177,27 @@ void padRunFrame()
     for (int i = 0; i < 4; i++) {
         if (netNetworkMode && !netPlayerIsLocal(i))
             continue;
-        Rumble *r = &rumphole[padIndexMap[i]];
-        if (r->small) {
-            r->small--;
+        if (rumphole[padIndexMap[i]].small) {
+            rumphole[padIndexMap[i]].small--;
             actSendData[0] = 1;
         } else {
             actSendData[0] = 0;
         }
-        r = &rumphole[padIndexMap[i]];
-        if (r->bigPower > 0.0f) {
-            r->bigPower -= r->bigDecay;
-            if (r->bigPower < 0.0f)
-                r->bigPower = 0.0f;
+        if (rumphole[padIndexMap[i]].bigPower > 0.0f) {
+            rumphole[padIndexMap[i]].bigPower -= rumphole[padIndexMap[i]].bigDecay;
+            if (rumphole[padIndexMap[i]].bigPower < 0.0f)
+                rumphole[padIndexMap[i]].bigPower = 0.0f;
         }
-        r = &rumphole[padIndexMap[i]];
-        if (r->big) {
-            r->big--;
-            actSendData[1] = (int)(r->bigPower * 255.0f);
+        if (rumphole[padIndexMap[i]].big) {
+            rumphole[padIndexMap[i]].big--;
+            actSendData[1] = (int)(rumphole[padIndexMap[i]].bigPower * 255.0f);
         } else {
             actSendData[1] = 0;
         }
-        r = &rumphole[padIndexMap[i]];
-        if (actSendData[0] == r->f10 && actSendData[1] == r->f14)
+        if (actSendData[0] == rumphole[padIndexMap[i]].f10 && actSendData[1] == rumphole[padIndexMap[i]].f14)
             continue;
-        r->f10 = actSendData[0];
-        r->f14 = actSendData[1];
+        rumphole[padIndexMap[i]].f10 = actSendData[0];
+        rumphole[padIndexMap[i]].f14 = actSendData[1];
         int slot, port;
         if (i < tapCount[0]) {
             slot = i;
@@ -381,28 +377,24 @@ float padGetAnalogButton(struct pad *p, int button)
     return 0.0f;
 }
 
-#ifdef NONMATCHING
-// 29/39 aligned: retail keeps the row base (rumphole + 4 for the frames counter, rumphole + index for the floats)
-// in two registers where we share one.
+// Starts a big-motor rumble on a pad unless a longer one is running.
 void padBigRumble(int pad, float strength, float power)
 {
     if (padVibrationEnable != 0) {
         int temp = (int)(strength * 60.0f);
         int index = padIndexMap[pad];
-        int *ptr = &rumphole[index].big;
-        if (*ptr < temp) {
+        if (rumphole[index].big < temp) {
             if (power > 1.0f)
                 power = 1.0f;
             if (power < 0.0f)
                 power = 0.0f;
             rumphole[index].bigPower = power;
-            *ptr = temp;
+            rumphole[index].big = temp;
             rumphole[index].bigDecay = power / (float)temp;
         }
     }
 }
 
-#endif
 
 // Stick dead zone 0.32: written with literals, as the original (retail's .lit4 holds 0.32f and the folded
 // 1 / (1 - 0.32f)); declared as extern floats (D_0047FFB0/B4) GCC hoisted their loads.
