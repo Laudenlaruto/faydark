@@ -1,5 +1,5 @@
 // type_info functions that inline their bases' (stand-in declarations only). Retail's bytes need
-// -finline-functions -fkeep-inline-functions, which config/cflags.txt does not give this file yet.
+// -finline-functions -fkeep-inline-functions (config/cflags.txt).
 class type_info {
 public:
     const char *name;
