@@ -925,3 +925,6 @@ inline of its own (`area(r)`).
   loop when one `temp` variable is also used elsewhere in the function.
 - **The type of an out-pointer** (`int *` rather than `void **`) decides whether its store may move above earlier `int`
   stores (type-based aliasing).
+- **A callee's declared return type** changes register choice in the caller even when the result is unused (a reload
+  lands in `v1` instead of `v0`, or two instructions swap). When a draft is off by a register or one instruction pair,
+  compare each extern declaration with the callee's real definition.

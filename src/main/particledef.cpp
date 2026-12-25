@@ -689,6 +689,8 @@ void quatTransform(Point3 *out, Quat *q, Point3 *v);
 #ifdef NONMATCHING
 // 130/133 aligned, same size: the cap of `steps` is a named local (`int maxSteps = 60`), which keeps the constant in a
 // register and compares with `slt` like retail (a literal gave `slti 61`). Left: `t->age++` uses v1 in retail, v0 here.
+// Declaring quatTransform as returning int here gives an exact match, but its retail body returns no value and the
+// definition is void: register steering, so not listed.
 
 // Fills a swoosh trail with a sweep: two points `a` and `b` (relative to `center`) are turned about `axis` a little further
 // at each of `steps` steps (at least 60), a pair of swoosh points being added at each.

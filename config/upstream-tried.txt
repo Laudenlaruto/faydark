@@ -26,3 +26,4 @@ MCA_Process__FPi 176/197 aligned, same size: retail keeps queueStart in a2 for t
 __vn__FUiPv last function of .text: configure.py --split fails on the 0-func padding segment after it (tooling)
 sceSifMUnBindRpc 61/71 same size; load/store scheduling before CreateSema differs
 __sprint matches already (vfprintf.c 1.8.2 and vfiprintf.c) but cannot be listed: tools/eecc.py maps the suffixed static name only when no other symbol lies between it and the file's range (tooling)
+__tf5Spell (with __tf5Skill, __tf10GameObject and the other Spell*/Skill* type_info functions) retail addresses the type_info object through $gp; tools/eecc.py drop_retail_data drops its .comm, so the assembler never learns its size (tooling)

@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (scheduled, 08:30-09:50 UTC): type_info functions and wrong callee declarations
+- 39 functions matched: engineSyncVBlank, texCacheData (both once their shared globals were in
+  config/volatile_globals.txt), 32 type_info functions of typeinfo4/typeinfo5 (two config/cflags.txt lines, so the
+  earlier "needs a host change" note is obsolete), PokeReflector::msg_poke, generateSortedListAndInfoHeaders,
+  inventoryStart and engineMemReport (a callee was declared with the wrong return type).
+- main/GameObject_3: what is left is blocked. The base and Spell*/Skill* type_info functions need the size of the
+  type_info object, which tools/eecc.py `drop_retail_data` loses with the `.comm` (retail addresses it through $gp;
+  emitting `.extern sym, size` there should fix it); `__vn__FUiPv` trips configure.py --split.
+- A parallel sweep flipped `void`/`int` on declared callees in the draft files (stopped at the time limit, so the
+  last files are unswept; /tmp scripts, not kept). The exact matches it pointed to are
+  listed above. P_RevolveTrail also matches with a return type that contradicts its callee (noted in the source, not
+  listed); other hits only raised aligned counts and were not applied.
+- lgAudAWrite (95/99): `extern "C" int printf` makes reorg fill the size-check delay slots differently from the same
+  call under another name or C++ linkage.
+- Tooling: `__sprint` matches but cannot be listed (suffixed static name); tools/unit.py raises KeyError on units with
+  such names and `--next` raises ValueError.
+
 ## 2026-12-25 (scheduled, 06:40-08:00 UTC): the LG codec (libgsm, src/lib/lgcodec/)
 - 6 functions matched: gsm_decode, Gsm_Decoder, Autocorrelation, Reflection_coefficients, APCM_quantization,
   RPE_grid_selection. main/gsm_decode and main/Autocorrelation are `done`. Gsm_Preprocess also matches but is now
