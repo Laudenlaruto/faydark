@@ -25,14 +25,17 @@ struct Rider {
 
 class Vehicle {
 public:
-    char pad000[0x2A4];
+    char pad000[0x190];
+    int lastMsgFrame;           // 0x190
+    char pad194[0x2A4 - 0x194];
     float wheelLoad[4];         // 0x2A4: per wheel, nonzero while it carries weight
     char pad2B4[0x2E8 - 0x2B4];
     float differential;         // 0x2E8
     float throttle;             // 0x2EC
     char pad2F0[0x390 - 0x2F0];
     float gearRatio;            // 0x390
-    char pad394[0x3C0 - 0x394];
+    char pad394[0x3BC - 0x394];
+    int driver;                 // 0x3BC: who sits at the wheel, -1 for nobody
     int seatKey[4];             // 0x3C0: who sits in each seat
     int seatCount;              // 0x3D0
     char pad3D4[0x3E8 - 0x3D4];
@@ -56,10 +59,14 @@ public:
     float *engineRpm;           // 0x804
     char pad808[0x828 - 0x808];
     Rider *riders[4];           // 0x828: per seat
-    char pad838[0x868 - 0x838];
+    char pad838[0x864 - 0x838];
+    int locked;                 // 0x864
     int reverse;                // 0x868
 
     void SetHold(int v);
+    int haveRoom();
+    int isPassenger(int key);
+    int msg_getPokeName(unsigned short *out, int key);
     void GetPlayerPosition(int key, Point3 *pos, short *heading);
     void getSeatPosition(int seat, Point3 *pos);
     void doDifferential();

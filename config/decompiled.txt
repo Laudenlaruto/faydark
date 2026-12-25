@@ -6498,3 +6498,4 @@ padBigRumble__Fiff src/main/padinit.cpp
 padRunFrame__Fv src/main/padinit.cpp
 _fontStringSize__FP4FontPci                      src/main/fontstringsize.cpp
 _fontStringSizeu__FP4FontPUsi                    src/main/fontstringsize.cpp
+msg_getPokeName__7VehiclePUsi                    src/main/vehiclepokename.cpp
