@@ -18,6 +18,10 @@ Newest first. One entry per working session / scheduled run.
   cause is probably in the source (member types or accessors).
 - Tooling: tools/unit.py raises KeyError on units with suffixed static names. The disk filled up (build/match, about
   51 GB); only cache entries written by this run were deleted, and about 0.8 GB is free. Someone should clear it.
+## 2026-12-25 (interactive, second): FireStorm::msg_run
+- Matched (1): FireStorm::msg_run (540 instructions), in firestormrun.cpp because retail has the flare's constructor inline there and out of
+  line as well. It needs the block that never runs, accepted by the project owner for this function too (tools/fakematch_exceptions.txt).
+  Four more functions have the trace and stay drafts.
 
 ## 2026-12-25 (scheduled, 13:30-14:50 UTC): old drafts retried
 - 5 functions matched: amxDecayPlayerLights, swap<RouteHeap>, swap<RouteBuffer> (main/GameObject_3; plain two-int structs, although

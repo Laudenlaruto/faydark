@@ -867,8 +867,8 @@ code itself disappears. Eleven area effects (the lightning, fire and cold weapon
 `SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain`, `DiseaseTrail` and
 `FireBombletJr`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
 right before the list of the objects they found. Four `P_Line` calls (ten arguments, two points each) under a false condition give exactly that
-in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run` and `PoisonRain::msg_run`, which then match. That the block draws a square is an inference from the sizes, not something
-retail shows. The project owner accepted it for those six functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
+in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run`, `PoisonRain::msg_run` and `FireStorm::msg_run`, which then match. That the block draws a square is an inference from the sizes, not something
+retail shows. The project owner accepted it for those seven functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
 block anywhere else; each of the others needs its own evidence and its own agreement, and stays a draft until then.
 
 ## Reading the order of assignments off retail

@@ -54,9 +54,7 @@ public:
     FireStormFlare(Point3 at, Point3 vel, int owner, Skill *skill, float scale);
 };
 
-#ifdef NONMATCHING
-inline
-#endif
+// (msg_run, which has it inline, is in firestormrun.cpp)
 FireStormFlare::FireStormFlare(Point3 at, Point3 vel, int owner, Skill *s, float scale) : GameObject(at, 0, 0)
 {
     skill = s;
@@ -98,98 +96,6 @@ void *lumpFindResource(char *lump, char *name);
 int soundPlaySequence(AnimationHeader *h, GameObject *at, float volume);
 void objectAddToRunList(GameObject *o);
 float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
-
-#ifdef NONMATCHING
-// NONMATCHING: msg_run 404/540 aligned, size 0x894 vs 0x89c. Retail inlines the FireStormFlare constructor (hence the
-// `inline` above, only for this draft; it matches out of line). Stack frame is 112 bytes short of retail.
-// Both of the light's radii, and the inverse square the renderer uses.
-static inline void lightSetRadius(Light &l, float r)
-{
-    l.worldRadius = l.radius = r;
-    l.intensity = l.worldDirZ = 1.0f / (r * r);
-}
-
-// A random point of the unit ball.
-static inline void randomInBall(GameObject *o, Point3 &v)
-{
-    do {
-        v.x = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v.y = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-        v.z = 2.0f * ((float)(int)o->eRand() * (1.0f / 65536.0f)) - 1.0f;
-    } while (v.x * v.x + v.y * v.y + v.z * v.z > 1.0f);
-}
-
-// Grows the light (and fades it out in the last second), drops a flare every 15 frames and hurts enemies in the
-// radius twice a second.
-void FireStorm::msg_run()
-{
-    if (f98 < frameNm) {
-        if (frameNm < f94 && f4C.first) {
-            int left = f94 - frameNm;
-            float r = fA0;
-            if (r < (float)f9C) {
-                if (frameNm - (f94 - f90->getValue(2, f8C, &f4C) * 60) > 30)
-                    r = fA0 = fA0 + 1.0f;
-                else
-                    r = fA0;
-            }
-            if (left > 60) {
-                r *= 2.0f;
-                float wobble = isin(frameNm * 3000) + isin(frameNm * 1500);
-                wobble *= fA0 / (float)f9C * 12.0f;
-                r += (float)(int)wobble;
-                lightSetRadius(light, r);
-            } else {
-                float v = (r + r) * ((float)left * (1.0f / 60.0f));
-                lightSetRadius(light, v);
-            }
-            if (frameNm % 15 == 0) {
-                Point3 a;
-                randomInBall(this, a);
-                a.x *= (float)f9C;
-                a.y *= (float)f9C;
-                a.z = 240.02234f;
-                a = a + pos;
-                Point3 b;
-                randomInBall(this, b);
-                b *= (float)f9C;
-                b += pos;
-                b.z = worldFindHeight(world, b, 12.0f);
-                Point3 dir = Point3(b - a);
-                float s = 1.0f / sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-                dir *= s;
-                dir *= 15.000689f;
-                float scale = ((f4C.first && (((GameObject *)f4C.first->object)->flags & 0x40)) ? (float)f8C * 0.05f : (float)f8C * 0.02f)
-                    * 0.5f + 0.3f;
-                new (blockAlloc(sizeof(FireStormFlare))) FireStormFlare(a, dir, f8C, (Skill *)f90, scale);
-            }
-            if (frameNm % 30 == 0) {
-                float r2 = (float)f9C;
-                GameObject *list[64];
-                objectFindInBox(Point3(pos.x - r2, pos.y - r2, pos.z - r2), Point3(pos.x + r2, pos.y + r2, pos.z + r2), list, 0x40);
-                GameObject *owner = (GameObject *)f4C.first->object;
-                int hit = 0;
-                for (int k = 0; list[k]; k++) {
-                    GameObject **o = &list[k];
-                    if (((Creature *)owner)->isEnemy(*o)) {
-                        int damage = f90->getValue(0, f8C, &f4C) / 2;
-                        item::description d;
-                        float base = damage;
-                        int top = damage + (int)(base * ((float)(int)eRand() * (1.0f / 65536.0f)) * 0.2f);
-                        setAttribute(&d, 0x15, 0, damage, top);
-                        gameAttackResolver(*o, owner, 0.0f, 0.0f, 100000, 0, 0, 0x40, &d, false);
-                        hit = 1;
-                    }
-                }
-                if (hit)
-                    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486248, (char *)D_004780B0), this, 1.0f);
-            }
-        } else {
-            delete this;
-        }
-    }
-}
-#endif
 
 #ifdef NONMATCHING
 void *blockAlloc(int size);
