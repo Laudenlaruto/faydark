@@ -3840,58 +3840,58 @@ segments:
       - [0x596DB8, cpp, decomp/vilist_erase_2423]  # decompiled, see config/decompiled.txt
       - [0x596E78, asm, srs/Size_2]  # 1 funcs
       - [0x596E80, cpp, decomp/vilist_2424]  # decompiled, see config/decompiled.txt
-      - [0x596F20, asm, srs/End]  # 1 funcs
-      - [0x596F30, cpp, decomp/vilist_2425]  # decompiled, see config/decompiled.txt
       - [0x596FC0, asm, srs/Erase_2]  # 7 funcs
-      - [0x5975E8, cpp, decomp/vipool_allocate_2426]  # decompiled, see config/decompiled.txt
-      - [0x5976E8, cpp, decomp/vipool_destroy_2427]  # decompiled, see config/decompiled.txt
-      - [0x597750, cpp, decomp/tf16virealminterface_2428]  # decompiled, see config/decompiled.txt
-      - [0x597C78, cpp, decomp/vilist_2429]  # decompiled, see config/decompiled.txt
-      - [0x597CA8, cpp, decomp/tf16virealminterface_2430]  # decompiled, see config/decompiled.txt
-      - [0x597D08, cpp, decomp/vilist_2431]  # decompiled, see config/decompiled.txt
+      - [0x5975E8, cpp, decomp/vipool_allocate_2425]  # decompiled, see config/decompiled.txt
+      - [0x5976E8, cpp, decomp/vipool_destroy_2426]  # decompiled, see config/decompiled.txt
+      - [0x597750, cpp, decomp/tf16virealminterface_2427]  # decompiled, see config/decompiled.txt
+      - [0x597C78, cpp, decomp/vilist_2428]  # decompiled, see config/decompiled.txt
+      - [0x597CA8, cpp, decomp/tf16virealminterface_2429]  # decompiled, see config/decompiled.txt
+      - [0x597D08, cpp, decomp/vilist_2430]  # decompiled, see config/decompiled.txt
       - [0x597D38, asm, srs/Init_6]  # 1 funcs
-      - [0x597D68, cpp, decomp/tf16virealminterface_2432]  # decompiled, see config/decompiled.txt
-      - [0x597E08, cpp, decomp/vipool_next_2433]  # decompiled, see config/decompiled.txt
-      - [0x597E38, cpp, decomp/tf16virealminterface_2434]  # decompiled, see config/decompiled.txt
-      - [0x597EE0, cpp, decomp/vipool_next_2435]  # decompiled, see config/decompiled.txt
-      - [0x597F10, cpp, decomp/tf16virealminterface_2436]  # decompiled, see config/decompiled.txt
-      - [0x597F78, cpp, decomp/container_instances_2437]  # decompiled, see config/decompiled.txt
-      - [0x597FA0, cpp, decomp/tf16virealminterface_2438]  # decompiled, see config/decompiled.txt
-      - [0x597FC8, cpp, decomp/container_instances_2439]  # decompiled, see config/decompiled.txt
-      - [0x598030, cpp, decomp/tf16virealminterface_2440]  # decompiled, see config/decompiled.txt
-      - [0x598070, cpp, decomp/vipool_next_2441]  # decompiled, see config/decompiled.txt
-      - [0x5980A0, cpp, decomp/tf16virealminterface_2442]  # decompiled, see config/decompiled.txt
-      - [0x598108, cpp, decomp/container_instances_2443]  # decompiled, see config/decompiled.txt
-      - [0x598130, cpp, decomp/tf16virealminterface_2444]  # decompiled, see config/decompiled.txt
-      - [0x598158, cpp, decomp/container_instances_2445]  # decompiled, see config/decompiled.txt
+      - [0x597D68, cpp, decomp/tf16virealminterface_2431]  # decompiled, see config/decompiled.txt
+      - [0x597E08, cpp, decomp/vipool_next_2432]  # decompiled, see config/decompiled.txt
+      - [0x597E38, cpp, decomp/tf16virealminterface_2433]  # decompiled, see config/decompiled.txt
+      - [0x597EE0, cpp, decomp/vipool_next_2434]  # decompiled, see config/decompiled.txt
+      - [0x597F10, cpp, decomp/tf16virealminterface_2435]  # decompiled, see config/decompiled.txt
+      - [0x597F78, cpp, decomp/container_instances_2436]  # decompiled, see config/decompiled.txt
+      - [0x597FA0, cpp, decomp/tf16virealminterface_2437]  # decompiled, see config/decompiled.txt
+      - [0x597FC8, cpp, decomp/container_instances_2438]  # decompiled, see config/decompiled.txt
+      - [0x598030, cpp, decomp/tf16virealminterface_2439]  # decompiled, see config/decompiled.txt
+      - [0x598070, cpp, decomp/vipool_next_2440]  # decompiled, see config/decompiled.txt
+      - [0x5980A0, cpp, decomp/tf16virealminterface_2441]  # decompiled, see config/decompiled.txt
+      - [0x598108, cpp, decomp/container_instances_2442]  # decompiled, see config/decompiled.txt
+      - [0x598130, cpp, decomp/tf16virealminterface_2443]  # decompiled, see config/decompiled.txt
+      - [0x598158, cpp, decomp/container_instances_2444]  # decompiled, see config/decompiled.txt
       - [0x5981C0, asm, srs/Clear_3]  # 1 funcs
-      - [0x598280, cpp, decomp/tf16virealminterface_2446]  # decompiled, see config/decompiled.txt
-      - [0x5982C0, cpp, decomp/vipool_next_2447]  # decompiled, see config/decompiled.txt
-      - [0x5982F0, cpp, decomp/tf16virealminterface_2448]  # decompiled, see config/decompiled.txt
-      - [0x598398, cpp, decomp/vipool_next_2449]  # decompiled, see config/decompiled.txt
-      - [0x5983C8, cpp, decomp/tf16virealminterface_2450]  # decompiled, see config/decompiled.txt
-      - [0x598430, cpp, decomp/vilist_2451]  # decompiled, see config/decompiled.txt
+      - [0x598280, cpp, decomp/tf16virealminterface_2445]  # decompiled, see config/decompiled.txt
+      - [0x5982C0, cpp, decomp/vipool_next_2446]  # decompiled, see config/decompiled.txt
+      - [0x5982F0, cpp, decomp/tf16virealminterface_2447]  # decompiled, see config/decompiled.txt
+      - [0x598398, cpp, decomp/vipool_next_2448]  # decompiled, see config/decompiled.txt
+      - [0x5983C8, cpp, decomp/tf16virealminterface_2449]  # decompiled, see config/decompiled.txt
+      - [0x598430, cpp, decomp/vilist_2450]  # decompiled, see config/decompiled.txt
       - [0x598550, asm, srs/Add_5]  # 1 funcs
-      - [0x5985E0, cpp, decomp/tf16virealminterface_2452]  # decompiled, see config/decompiled.txt
-      - [0x598648, cpp, decomp/vilist_erase_2453]  # decompiled, see config/decompiled.txt
-      - [0x598758, cpp, decomp/tf16virealminterface_2454]  # decompiled, see config/decompiled.txt
+      - [0x5985E0, cpp, decomp/tf16virealminterface_2451]  # decompiled, see config/decompiled.txt
+      - [0x598648, cpp, decomp/vilist_erase_2452]  # decompiled, see config/decompiled.txt
+      - [0x598758, cpp, decomp/tf16virealminterface_2453]  # decompiled, see config/decompiled.txt
       - [0x598768, asm, srs/LinkFreeChain_5]  # 7 funcs
-      - [0x598E48, cpp, decomp/tf16virealminterface_2455]  # decompiled, see config/decompiled.txt
+      - [0x598E48, cpp, decomp/tf16virealminterface_2454]  # decompiled, see config/decompiled.txt
       - [0x599308, asm, srs/Allocate_4]  # 1 funcs
-      - [0x599450, cpp, decomp/tf16virealminterface_2456]  # decompiled, see config/decompiled.txt
-      - [0x5996E0, cpp, decomp/vipool_next_2457]  # decompiled, see config/decompiled.txt
+      - [0x599450, cpp, decomp/tf16virealminterface_2455]  # decompiled, see config/decompiled.txt
+      - [0x5996E0, cpp, decomp/vipool_next_2456]  # decompiled, see config/decompiled.txt
       - [0x599710, asm, srs/LinkFreeChain_6]  # 5 funcs
-      - [0x599A30, cpp, decomp/tf16virealminterface_2458]  # decompiled, see config/decompiled.txt
+      - [0x599A30, cpp, decomp/tf16virealminterface_2457]  # decompiled, see config/decompiled.txt
       - [0x599AC8, asm, srs/VIMap_2]  # 8 funcs
-      - [0x599E18, cpp, decomp/tf16virealminterface_2459]  # decompiled, see config/decompiled.txt
+      - [0x599E18, cpp, decomp/tf16virealminterface_2458]  # decompiled, see config/decompiled.txt
       - [0x599E58, asm, srs/Next_3]  # 4 funcs
-      - [0x599F30, cpp, decomp/tf16virealminterface_2460]  # decompiled, see config/decompiled.txt
+      - [0x599F30, cpp, decomp/tf16virealminterface_2459]  # decompiled, see config/decompiled.txt
       - [0x599F38, asm, srs/Next_4]  # 1 funcs
-      - [0x59A018, cpp, decomp/tf16virealminterface_2461]  # decompiled, see config/decompiled.txt
+      - [0x59A018, cpp, decomp/tf16virealminterface_2460]  # decompiled, see config/decompiled.txt
       - [0x59A028, asm, srs/VIArray]  # 1 funcs
-      - [0x59A0A0, cpp, decomp/tf16virealminterface_2462]  # decompiled, see config/decompiled.txt
-      - [0x59A2C0, cpp, decomp/container_instances_2463]  # decompiled, see config/decompiled.txt
-      - [0x59A388, asm, srs/Clear_4]  # 5 funcs
+      - [0x59A0A0, cpp, decomp/tf16virealminterface_2461]  # decompiled, see config/decompiled.txt
+      - [0x59A2C0, cpp, decomp/container_instances_2462]  # decompiled, see config/decompiled.txt
+      - [0x59A388, asm, srs/Clear_4]  # 1 funcs
+      - [0x59A3F0, cpp, decomp/tf12viskinsprite_2463]  # decompiled, see config/decompiled.txt
+      - [0x59A458, asm, srs/Add_6]  # 3 funcs
       - [0x59A690, cpp, decomp/tf16virealminterface_2464]  # decompiled, see config/decompiled.txt
       - [0x59A6E0, cpp, decomp/viarray_allocate_2465]  # decompiled, see config/decompiled.txt
       - [0x59A780, asm, srs/DestroyPool_4]  # 1 funcs
@@ -3965,7 +3965,7 @@ segments:
       - [0x5A95A8, cpp, decomp/viscenefilter_2_2495]  # decompiled, see config/decompiled.txt
       - { start: 0x5A95C0, type: data, name: srs/data_vtable_for_VIXm, linker_section_order: .text }  # 1 objects
       - [0x5A9600, cpp, decomp/typeinfo3_2496]  # decompiled, see config/decompiled.txt
-      - [0x5A9650, asm, srs/Add_6]  # 8 funcs
+      - [0x5A9650, asm, srs/Add_7]  # 8 funcs
       - [0x5AA090, cpp, decomp/vipool_allocate_2497]  # decompiled, see config/decompiled.txt
       - [0x5AA190, asm, srs/AddNode]  # 6 funcs
       - { start: 0x5AA9D8, type: data, name: srs/data_vtable_for_VISceneOutdoorsFilter, linker_section_order: .text }  # 1 objects
@@ -3993,7 +3993,7 @@ segments:
       - [0x5AB8A8, cpp, decomp/visceneoutdoorsfilter_2512]  # decompiled, see config/decompiled.txt
       - [0x5AB8B8, asm, srs/Size_3]  # 1 funcs
       - [0x5AB8C0, cpp, decomp/visceneoutdoorsfilter_2513]  # decompiled, see config/decompiled.txt
-      - [0x5AB8D0, asm, srs/Add_7]  # 15 funcs
+      - [0x5AB8D0, asm, srs/Add_8]  # 15 funcs
       - [0x5AC170, cpp, decomp/visceneoutdoorsfilter_2514]  # decompiled, see config/decompiled.txt
       - [0x5AC500, asm, srs/VIMap_4]  # 1 funcs
       - [0x5AC520, cpp, decomp/container_instances_2515]  # decompiled, see config/decompiled.txt
