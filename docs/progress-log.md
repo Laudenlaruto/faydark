@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (interactive, fourth): DiseaseTrail::msg_run
+- Matched (1): DiseaseTrail::msg_run (653 instructions), written from scratch in diseasetrailrun.cpp. It needs the block that never runs, here
+  with two squares, accepted by the project owner for this function too (tools/fakematch_exceptions.txt). Two more functions have the trace
+  and stay drafts.
+
 ## 2026-12-25 (interactive, third): FireFlare::msg_run
 - Matched (1): FireFlare::msg_run (894 instructions), written from scratch in fireflarerun.cpp. It needs the block that never runs, accepted by
   the project owner for this function too (tools/fakematch_exceptions.txt). Three more functions have the trace and stay drafts.

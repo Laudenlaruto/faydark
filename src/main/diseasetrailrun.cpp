@@ -1,0 +1,132 @@
+// DiseaseTrail::msg_run (unit main/SkillDiseaseTrail), on its own: the trail and its skill are declared here as far as it reads them.
+#include "gameobject.h"
+#include "creature.h"
+#include "vec.h"
+#include "attribute.h"
+#include "insphere.h"
+
+extern int frameNm;
+extern ParticleDef diseaseTrailParticle1;
+extern ParticleDef diseaseTrailParticle2;
+extern ParticleDef diseaseTrailParticle3;
+extern char D_00486180[];             // the lump of the hit's sound
+extern char D_00477B80[];             // the sound of a hit
+
+class Skill {
+public:
+    char pad00[0x60];
+    virtual void vfn0();
+    virtual void vfn1();
+    virtual void vfn2();
+    virtual void vfn3();
+    virtual void vfn4();
+    virtual void vfn5();
+    virtual void vfn6();
+    virtual void vfn7();
+    virtual void vfn8();
+    virtual void vfn9();
+    virtual int getRankValue(int index, int rank);
+};
+
+class DiseaseTrail : public GameObject {
+public:
+    Point3 f4C;
+    int f58;
+    ListHead f5C;
+    int rank;                   // 0x60
+    Skill *skill;               // 0x64
+    DiseaseTrail(int rank, Point3 pos, Point3 dir, GameObject *owner, Skill *skill);
+    void msg_run();
+};
+
+void P_Line(Point3 from, Point3 to, unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0, unsigned char r1,
+            unsigned char g1, unsigned char b1, unsigned char a1, float w);
+
+// Draws the square an area effect searches; switched off. Inferred from the stack frame like the one in
+// spelllightningweaponsrun.cpp, and listed in tools/fakematch_exceptions.txt.
+static const int debugAreas = 0;
+
+static inline float random01(GameObject *o) { return (int)o->eRand() * 0.0000152587890625f; }
+
+// A copy of a, scaled.
+static inline Point3 times(const Point3 &a, float s) { return Point3(a.x * s, a.y * s, a.z * s); }
+
+// Gives off spores between its two ends. Four times a second it hurts what it reaches, except what its owner has nothing against, and it is
+// gone once it has hurt something.
+void DiseaseTrail::msg_run()
+{
+    if (frameNm < f58) {
+        for (int i = 0; i < 1; i++) {
+            float t = random01(this);
+            Point3 at(pos.x * t + f4C.x * (1.0f - t), pos.y * t + f4C.y * (1.0f - t), pos.z * t + f4C.z * (1.0f - t));
+            Point3 off;
+            inSphere(this, &off);
+            at += times(off, 10.0f);
+            Point3 vel;
+            inSphere(this, &vel);
+            vel *= 6.0f;
+            P_AddParticle(&diseaseTrailParticle1, &at, &vel, 0.0f);
+        }
+        for (int i = 0; i < 1; i++) {
+            float t = random01(this);
+            Point3 at(pos.x * t + f4C.x * (1.0f - t), pos.y * t + f4C.y * (1.0f - t), pos.z * t + f4C.z * (1.0f - t));
+            Point3 off;
+            inSphere(this, &off);
+            at += times(off, 10.0f);
+            Point3 vel;
+            inSphere(this, &vel);
+            vel *= 6.0f;
+            P_AddParticle(&diseaseTrailParticle2, &at, &vel, 0.0f);
+        }
+        for (int i = 0; i < 2; i++) {
+            float t = random01(this);
+            Point3 at(pos.x * t + f4C.x * (1.0f - t), pos.y * t + f4C.y * (1.0f - t), pos.z * t + f4C.z * (1.0f - t));
+            Point3 off;
+            inSphere(this, &off);
+            at += times(off, 10.0f);
+            Point3 vel;
+            inSphere(this, &vel);
+            vel *= 12.0f;
+            P_AddParticle(&diseaseTrailParticle3, &at, &vel, 0.0f);
+        }
+        if (frameNm % 15 == 0) {
+            float r = 19.0f;
+            if (debugAreas) {
+                P_Line(Point3(pos.x - r, pos.y - r, pos.z), Point3(pos.x + r, pos.y - r, pos.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x + r, pos.y - r, pos.z), Point3(pos.x + r, pos.y + r, pos.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x + r, pos.y + r, pos.z), Point3(pos.x - r, pos.y + r, pos.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x - r, pos.y + r, pos.z), Point3(pos.x - r, pos.y - r, pos.z), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x - r, pos.y - r, pos.z + r), Point3(pos.x + r, pos.y - r, pos.z + r), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x + r, pos.y - r, pos.z + r), Point3(pos.x + r, pos.y + r, pos.z + r), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x + r, pos.y + r, pos.z + r), Point3(pos.x - r, pos.y + r, pos.z + r), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+                P_Line(Point3(pos.x - r, pos.y + r, pos.z + r), Point3(pos.x - r, pos.y - r, pos.z + r), 255, 255, 255, 255, 255, 255, 255, 255, 0.0f);
+            }
+            GameObject *found[64];
+            Point3 lo(pos.x - r, pos.y - r, pos.z - r);
+            Point3 hi(pos.x + r, pos.y + r, pos.z + r);
+            objectFindInBox(lo, hi, found, 64);
+            int any = 0;
+            for (int i = 0; found[i]; i++) {
+                GameObject *o = found[i];
+                if ((o->flags & 0x28) == 0x20) {
+                    GameObject *owner = 0;
+                    if (f5C.first) {
+                        owner = (GameObject *)f5C.first->object;
+                        if (!((Creature *)owner)->isEnemy(o))
+                            continue;
+                    }
+                    int value = skill->getRankValue(0, rank);
+                    item::description weapon;
+                    setAttribute(&weapon, 38, value, value, 0);
+                    gameAttackResolver(o, owner, (float)value, (float)value + (float)value * random01(this) * 0.2f, 100000, 0, 0, 0x40, &weapon, false);
+                    any = 1;
+                }
+            }
+            if (any) {
+                soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486180, D_00477B80), this, 1.0f);
+                delete this;
+            }
+        }
+    } else
+        delete this;
+}

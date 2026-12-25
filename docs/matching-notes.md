@@ -867,8 +867,8 @@ code itself disappears. Eleven area effects (the lightning, fire and cold weapon
 `SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain`, `DiseaseTrail` and
 `FireBombletJr`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
 right before the list of the objects they found. Four `P_Line` calls (ten arguments, two points each) under a false condition give exactly that
-in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run`, `PoisonRain::msg_run`, `FireStorm::msg_run` and `FireFlare::msg_run`, which then match. That the block draws a square is an inference from the sizes, not something
-retail shows. The project owner accepted it for those eight functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
+in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run`, `PoisonRain::msg_run`, `FireStorm::msg_run`, `FireFlare::msg_run` and `DiseaseTrail::msg_run` (two squares, 256 bytes), which then match. That the block draws a square is an inference from the sizes, not something
+retail shows. The project owner accepted it for those nine functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
 block anywhere else; each of the others needs its own evidence and its own agreement, and stays a draft until then.
 
 ## Reading the order of assignments off retail
@@ -908,6 +908,10 @@ inline of its own (`area(r)`).
   pass's second run was just under the limit. Passing the higher damage straight to `setAttribute` instead of naming it first made the loop
   long enough, the `-1` of the weapon's constructor stayed inside, and all 894 instructions fell into place. `-dL` prints the lengths
   ("Loop from ... real insns") and each decision ("moved to", "not desirable").
+
+- **Check where the branches go before anything else.** `DiseaseTrail::msg_run` looked like two swapped neighbours and a `beqz` for a `beqzl`;
+  in truth one branch went to the wrong place: without an owner, retail skips `isEnemy` and attacks. The comparison said so ("goes elsewhere",
+  `!=` on a branch in match.py), and some 90 rewrites were tried without reading it.
 
 ## SDK library code (ee-gcc2.9, C)
 - **A `do { } while (0)` macro is not free** in ee-gcc2.9: a `return` or a copy loop inside one compiles differently from the same
