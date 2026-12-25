@@ -51,17 +51,19 @@ struct StreamPart {             // 0x30 bytes
 };
 
 struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
-    char used;                  // 0x00
-    char pad01[0x13];
+    char used;                  // 0x00: the first letter of the name of the file it plays
+    char pad01[0xF];
+    int f10;                    // 0x10
     int active;                 // 0x14
-    char pad18[4];
+    int f18;
     int f1C;
     int mask;                   // 0x20
     int pending;                // 0x24: the address of a part waiting to be continued
-    char pad28[0x34 - 0x28];
+    int f28;                    // 0x28
+    char pad2C[0x34 - 0x2C];
     int size;                   // 0x34
-    unsigned short volume;      // 0x38
-    char pad3A[0x40 - 0x3A];
+    int volume;                 // 0x38
+    int f3C;
     StreamPart part[8];         // 0x40
     int count;                  // 0x1C0
 };

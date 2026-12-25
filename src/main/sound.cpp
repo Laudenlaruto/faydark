@@ -927,3 +927,75 @@ void soundSetAmbientData(char *data)
     }
 }
 #endif
+
+#ifdef NONMATCHING
+// 288/304, same size: the order the fields of the new part are stored in differs, and with it
+// which of s1 and s2 holds the reply's first word.
+// Starts the next part of every stream that is done with the one before.
+bool runStreamQueing(void)
+{
+    sceSifCallRpc(gCd, 0x50, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
+    StreamPlayed played[3];
+    for (int i = 0; i < 3; i++) {
+        played[i].a = sbuff_007DD840[i].a;
+        played[i].b = sbuff_007DD840[i].b;
+        played[i].c = sbuff_007DD840[i].c;
+        played[i].played = sbuff_007DD840[i].played;
+    }
+    bool started = false;
+    for (int i = 0; i < 3; i++) {
+        if (!stream[i].count)
+            continue;
+        if ((stream[i].part[0].flags & 4) && stream[i].active)
+            continue;
+        if (stream[i].part[0].flags & 8)
+            continue;
+        if (stream[i].part[0].flags & 2) {
+            if (played[i].c) {
+                StreamRequest m;
+                m.stream = i;
+                m.addr = 0;
+                sbuffin = m;
+                sceSifCallRpc(gCd, 0x70, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+                continue;
+            }
+            StreamRequest m;
+            m.stream = i;
+            sbuffin = m;
+            sceSifCallRpc(gCd, 0x60, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+        }
+        StreamPart next = stream[i].part[0];
+        for (int j = 0; j < stream[i].count - 1; j++)
+            stream[i].part[j] = stream[i].part[j + 1];
+        stream[i].count--;
+        strcpy((char *)&stream[i], next.name);
+        StreamRequest m;
+        m.stream = i;
+        m.addr = 0x3FFF;
+        sbuffin = m;
+        stream[i].active = next.f14;
+        stream[i].f28 = played[i].a;
+        stream[i].f10 = next.f10;
+        stream[i].f18 = next.f18;
+        stream[i].f1C = next.f1C;
+        stream[i].mask = next.flags;
+        stream[i].size = next.mode;
+        stream[i].f3C = next.f28;
+        stream[i].volume = next.f24;
+        sceSifCallRpc(gCd, 0x70, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+        if (stream[i].pending) {
+            StreamRequest r;
+            r.stream = i;
+            r.addr = stream[i].pending;
+            r.size = stream[i].size;
+            r.volume = stream[i].volume;
+            r.cont = 1;
+            sbuffin = r;
+            sceSifCallRpc(gCd, 0x40, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+            stream[i].pending = 0;
+        }
+        started = true;
+    }
+    return started;
+}
+#endif
