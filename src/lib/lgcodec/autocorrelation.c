@@ -108,16 +108,13 @@ void Autocorrelation(long long *s, long long *L_ACF)
 #undef NEXTI
 }
 
-#ifdef NONMATCHING
-/* NONMATCHING 123/147 aligned (same size): retail reloads P[1] from the stack after the __divdi3 call (the sign test
-   reads memory again), ours keeps the loaded value in s4 across the call, so the registers of the whole Schur loop shift. */
+extern long long __divdi3(long long a, long long b); /* called by name: P[] is re-read after it */
+
 /* Schur recursion: reflection coefficients from the autocorrelation (gsm_div inlined). */
 void Reflection_coefficients(long long *L_ACF, long long *r)
 {
     int i, m, n;
     long long temp;
-    long long num;
-    long long div;
     long long ACF[9];
     long long P[9];
     long long K[9];
@@ -142,11 +139,8 @@ void Reflection_coefficients(long long *L_ACF, long long *r)
                 *r++ = 0;
             return;
         }
-        num = temp << 15;
-        div = 0;
-        if (num)
-            div = num / P[0];
-        *r = div;
+        temp <<= 15;
+        *r = temp ? __divdi3(temp, P[0]) : 0;
         if (P[1] > 0)
             *r = -*r;
         if (n == 8)
@@ -154,14 +148,11 @@ void Reflection_coefficients(long long *L_ACF, long long *r)
         temp = (P[1] * *r) >> 15;
         P[0] = P[0] + temp;
         for (m = 1; m <= 8 - n; m++) {
-            temp = (K[m] * *r) >> 15;
-            P[m] = P[m + 1] + temp;
-            temp = (P[m + 1] * *r) >> 15;
-            K[m] = K[m] + temp;
+            P[m] = P[m + 1] + ((K[m] * *r) >> 15);
+            K[m] += (P[m + 1] * *r) >> 15;
         }
     }
 }
-#endif
 
 #define QSTEP(A, B, MAC, MIC)                                   \
     {                                                           \
