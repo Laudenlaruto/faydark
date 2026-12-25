@@ -599,3 +599,99 @@ void soundClear(int level)
     soundSetAudioEffect(0, 0, 0, 0, 0);
     soundFlushCommandBuffer();
 }
+
+struct EffectAttr {             // 0x14 bytes: the SPU2 effect settings handed to the IOP
+    int core;
+    int mode;                   // 0x04
+    short depthL, depthR;       // 0x08
+    int delay;                  // 0x0C
+    int feedback;               // 0x10
+};
+
+extern int effectModeSize[];    // the SPU2 work area each effect mode needs
+extern const char D_004859B0[];     // the memAlloc tag
+void *memAlloc(int size, char *tag);
+void memFree(void *p);
+
+#ifdef NONMATCHING
+// 210/265 aligned, 0x40c vs 0x424 bytes: the case trees of the two result switches differ, and with them the
+// registers of the arguments.
+// Sets up the reverb of the second core, dropping the sounds its work area overlaps.
+void soundSetAudioEffect(int mode, int depthL, int depthR, int delay, int feedback)
+{
+    StreamRequest m;
+    sbuffin = m;
+    sceSifCallRpc(gCd, 0xB0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+    effectsBufferSize = effectModeSize[mode];
+    int lo = 0x1FFFFF - effectsBufferSize;
+    for (int i = 0; i < nmSounds; i++) {
+        _vagHeader *vag = soundList[i].vag;
+        if (vag->spuAddr <= 0x1FFFFF && soundList[i].end >= lo)
+            vag->spuAddr = 0x5000;
+    }
+    EffectAttr *attr = (EffectAttr *)memAlloc(sizeof(EffectAttr), (char *)D_004859B0);
+    mode = mode >? 0;
+    mode = mode <? 9;
+    depthR = depthR >? -0x8000;
+    depthL = depthL >? -0x8000;
+    depthR = depthR <? 0x7FFF;
+    depthL = depthL <? 0x7FFF;
+    delay = delay >? 0;
+    feedback = feedback >? 0;
+    delay = delay <? 0x7F;
+    feedback = feedback <? 0x7F;
+    attr->depthR = depthR;
+    attr->depthL = depthL;
+    attr->delay = delay;
+    attr->feedback = feedback;
+    attr->mode = mode;
+    sceSdRemote(1, 0x8050, 0x1D01, 0x1FFFFF);
+    for (int n = 0; n < 2; n++) {
+        int done = 0;
+        int r = sceSdRemote(1, 0x8190, 1, n, attr->mode);
+        switch (r) {
+        case -210:
+        case -202:
+        case -201:
+            done = 1;
+            break;
+        case 0:
+            break;
+        default:
+            if (r > -201)
+                done = 1;
+            break;
+        }
+        r = sceSdRemote(1, 0x80F0, n, 1);
+        switch (r) {
+        case -202:
+        case 0:
+            done = 1;
+            break;
+        default:
+            if (r > 1)
+                done = 1;
+            break;
+        }
+        if (!done)
+            break;
+    }
+    sceSdRemote(1, 0x81A0, 1, attr);
+    sceSdRemote(1, 0x81B0, 1, attr);
+    sceSdRemote(1, 0x8030, 0x1800, 0xFFFFFF);
+    sceSdRemote(1, 0x8030, 0x1A00, 0xFFFFFF);
+    sceSdRemote(1, 0x8030, 0x1900, 0);
+    sceSdRemote(1, 0x8030, 0x1B00, 0);
+    sceSdRemote(1, 0x8030, 0x1801, 0xFFFFFF);
+    sceSdRemote(1, 0x8030, 0x1A01, 0xFFFFFF);
+    sceSdRemote(1, 0x8030, 0x1901, 0x7FFFF);
+    sceSdRemote(1, 0x8030, 0x1B01, 0x7FFFF);
+    sceSdRemote(1, 0x8010, 0x800, 0xC00);
+    sceSdRemote(1, 0x8010, 0x801, 0xF0F);
+    sceSdRemote(1, 0x8070, 3, 1);
+    memFree(attr);
+    StreamRequest m2;
+    sbuffin = m2;
+    sceSifCallRpc(gCd, 0xC0, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+}
+#endif
