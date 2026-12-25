@@ -330,7 +330,7 @@ template <class T> VIArray<T>::~VIArray()
     if (data) {
         DestroyPool();
         if (data)
-            delete[] data;
+            delete[] (char *)data;
     }
 }
 
@@ -348,7 +348,7 @@ template <class T> int VIArray<T>::Clear()
         if (DestroyPool() < 0)
             return -1;
         if (data)
-            delete[] data;
+            delete[] (char *)data;
     }
     size = 0;
     data = 0;
@@ -370,8 +370,12 @@ template <class T> int VIArray<T>::Allocate()
 
 template <class T> int VIArray<T>::DestroyPool()
 {
-    for (int i = Begin(); i != End(); i = Next(i))
-        ;
+    // The index advances before the element is destroyed, as in retail.
+    for (int i = Begin(); i != End();) {
+        int j = i;
+        i = Next(i);
+        data[j].~T();
+    }
     return 0;
 }
 

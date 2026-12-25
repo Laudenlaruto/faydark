@@ -6,7 +6,17 @@
 #include "vimath.h"
 
 struct VIActor { int unknown; };
-struct VICSpritePartEmitter { int unknown; };
+// The member destroyed by VIArray<VICSpritePartEmitter>::DestroyPool (viparticleemitter.cpp has its own partial
+// declaration).
+class VIParticleEmitter {
+public:
+    ~VIParticleEmitter();
+    int unknown[260];
+};
+struct VICSpritePartEmitter {
+    int unknown[4];
+    VIParticleEmitter emitter;
+};
 struct VIClipEntry { int unknown[4]; };
 struct VIEEBucket { int unknown; };
 struct VIHSpriteAttachment { int unknown; };
@@ -20,7 +30,10 @@ struct VIHSpriteTrigger {
 struct VILoaderTrans { int unknown; };
 struct VIMaterial { int unknown; };
 struct VIRadialFloraDist { int unknown[7]; };
-struct VIRadialFloraInst { int unknown; };
+struct VIRadialFloraInst {
+    VIMatrix44 matrix;
+    int unknown[8];
+};
 struct VIRadialFloraModel {
     int unknown[3];
     float x, y, z, w;
@@ -41,6 +54,7 @@ struct VIWorldRegion {
 struct VIZone {
     int unknown[148];
     VIZone();
+    ~VIZone();
 };
 struct VIZoneLeaf { int unknown[2]; };
 struct VIZoneNode {

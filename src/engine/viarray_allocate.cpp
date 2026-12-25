@@ -26,3 +26,8 @@ template int VIArray<VIRadialFloraDist>::Allocate();
 template int VIArray<VIZoneStaticTableElem>::Allocate();
 template int VIArray<VIClipEntry>::Allocate();
 template int VIArray<VIZoneRoom>::Allocate();
+template int VIArray<char>::Clear();
+template int VIArray<int>::Clear();
+template int VIArray<VIRadialFloraInst>::DestroyPool();
+template int VIArray<VIZone>::DestroyPool();
+template int VIArray<VICSpritePartEmitter>::DestroyPool();

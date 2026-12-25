@@ -6799,3 +6799,8 @@ Allocate__t7VIArray1Z17VIRadialFloraDist src/engine/viarray_allocate.cpp
 Allocate__t7VIArray1Z21VIZoneStaticTableElem src/engine/viarray_allocate.cpp
 Allocate__t7VIArray1Z11VIClipEntry src/engine/viarray_allocate.cpp
 Allocate__t7VIArray1Z10VIZoneRoom src/engine/viarray_allocate.cpp
+Clear__t7VIArray1Zc src/engine/viarray_allocate.cpp
+Clear__t7VIArray1Zi src/engine/viarray_allocate.cpp
+DestroyPool__t7VIArray1Z17VIRadialFloraInst src/engine/viarray_allocate.cpp
+DestroyPool__t7VIArray1Z6VIZone src/engine/viarray_allocate.cpp
+DestroyPool__t7VIArray1Z20VICSpritePartEmitter src/engine/viarray_allocate.cpp
