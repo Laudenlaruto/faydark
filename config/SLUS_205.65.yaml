@@ -1063,7 +1063,6 @@ segments:
       - [0x1364C8, cpp, decomp/arenabeast_693]  # decompiled, see config/decompiled.txt
       - [0x136950, cpp, decomp/monsterdraw_694]  # decompiled, see config/decompiled.txt
       - [0x136998, cpp, decomp/arenabeast_695]  # decompiled, see config/decompiled.txt
-      - [0x136A70, asm, main/Arenabeast_2]  # 1 funcs
       - [0x136B68, cpp, decomp/mummy_696]  # decompiled, see config/decompiled.txt
       - [0x137788, asm, main/Mummy]  # 1 funcs
       - [0x139008, cpp, decomp/mummy_697]  # decompiled, see config/decompiled.txt

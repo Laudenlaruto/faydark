@@ -6492,3 +6492,4 @@ _$_15SpellWizardBeam src/main/spellwizardbeamdtor.cpp
 WaitGetAddressAutoUpIf src/lib/sce/CallRpc.c
 WaitGetAddressNoAutoUpIf src/lib/sce/CallRpc.c
 sceLibnetWaitGetInterfaceID src/lib/sce/CallRpc.c
+msg_moveCollision__10ArenabeastPP10GameObject src/main/arenabeast.cpp
