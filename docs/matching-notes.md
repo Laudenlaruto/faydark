@@ -912,3 +912,9 @@ inline of its own (`area(r)`).
 - **A final call to a void function** becomes a bare `j`; if retail has `jal` and a frame, the function returns that call's value.
 - **The declared return type of a callee** changes the register used after the call (`v0` or `v1`), even if the value is not used.
 - **No stdarg.h** for src/lib/sce: define va_list, va_start and va_arg in the file (see sceFsIobSemaMK.c).
+- **Hand strength-reduced loops** in a draft (walking pointers, counting down) usually match once rewritten as plain indexed
+  loops that index the global or member directly, with no cached pointer.
+- **`if (r < 0) return r; return 0;`** gives the `movn` form of an error pass-through.
+- **A small `static inline` lookup with early returns** can reproduce retail's separate result path per branch; taking an
+  `unsigned short` result into an `int` changes `bnezl` to `bgtzl` on a `<= 0` test.
+- **Order of consecutive struct stores** is worth permuting exhaustively when only registers differ (soundAddSound).

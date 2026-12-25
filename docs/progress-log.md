@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (scheduled, 03:40-05:00 UTC): near-miss drafts
+- 17 functions matched: the two GSM short-term filters; VIKeyboard Init, DequeueKeyEvent and destructor;
+  ~SpellWizardBeam; three libnet waits (CallRpc.c); Arenabeast::msg_moveCollision; textInit; padBigRumble;
+  padRunFrame; _fontStringSize and _fontStringSizeu; Vehicle::msg_getPokeName; soundAddSound.
+- Removed stale NONMATCHING blocks (functions already matched) from 33 files.
+- Drafts improved and still NONMATCHING: Decoding_of_the_coded_Log_Area_Ratios, PrepareQueueKeyEvent, sceSifMUnBindRpc,
+  _decodeOrSkipField, soundFindGlobalDialog, lightSetupAmbientWorld, AutoProp/AntTrap::msg_run, padProcessData,
+  subfontPrintu, OniBall::msg_run (296/319), DoorSwing::msg_poke, Camera::determineBestController and a few others
+  (counts in the source comments where noted; some comments give older counts).
+- An automated pass that moves assignments within a run, or swaps commutative operands, and keeps what raises the
+  aligned count found the OniBall and Camera gains. match.py only compiles sources under src/, so it ran on temporary
+  copies there (removed afterwards).
+- Totals after the run: 6500 functions matched; 37.814% of the main code.
+
 ## 2026-12-25 (scheduled, 00:10-01:30 UTC): the sound system, second pass (main/soundFlushCommandBuffer)
 - The unit is now `partial` in the queue: 58 of 85 matched, 24 NONMATCHING, 3 deferred, none todo.
 - Matched: soundClear; getStockPitch, soundGetFreeRam and soundLock moved into the unit.
