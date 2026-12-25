@@ -1,47 +1,112 @@
 /* main/Autocorrelation: LG codec library (GSM 06.10 LPC analysis, 64-bit words). */
 
-extern void Autocorrelation(short *s, long long *L_ACF);
+extern void Autocorrelation(long long *s, long long *L_ACF);
+
+typedef struct {
+    long long v[160];
+} Frame;
 extern void Reflection_coefficients(long long *L_ACF, long long *r);
 
 extern int gsm_norm(long a);
 
-#ifdef NONMATCHING
-/* NONMATCHING 0/362 identical, 16 aligned (size 0x1bc vs 0x5bc): libgsm Autocorrelation, 64-bit words: finds the peak, scales the 160 samples down so the sums fit,
-   then accumulates the nine lags and doubles them. Retail unrolls the first nine samples and copies the unscaled case
-   with a 32-byte loop; this draft keeps the plain loops. */
-/* Autocorrelation of one 160-sample frame, lags 0..8. */
-void Autocorrelation(short *s, long long *L_ACF)
+/* Autocorrelation of one 160-sample frame, lags 0..8; the samples are scaled down first so the sums fit. */
+void Autocorrelation(long long *s, long long *L_ACF)
 {
     int k, i;
-    long long smax = 0, t, scal;
+    long long temp, smax, scalauto;
     long long sf[160];
+    long long *p;
+    long long *sp = sf;
 
-    for (k = 0; k < 160; k++) {
-        t = s[k];
-        t = t < 0 ? -t : t;
-        if (t > smax)
-            smax = t;
+    smax = 0;
+    p = s;
+    for (k = 160; k--; p++) {
+        temp = *p < 0 ? -*p : *p;
+        if (temp > smax)
+            smax = temp;
     }
-    scal = 0;
-    if (smax != 0)
-        scal = 4 - gsm_norm(smax << 16);
-    if (scal > 0) {
-        for (k = 0; k < 160; k++)
-            sf[k] = s[k] >> scal;
+    if (smax == 0)
+        scalauto = 0;
+    else
+        scalauto = (long long)4 - gsm_norm(smax << 16);
+    p = s;
+    if (scalauto > 0) {
+        for (k = 160; k--;)
+            *sp++ = *p++ >> scalauto;
     } else {
-        for (k = 0; k < 160; k++)
-            sf[k] = s[k];
+        *(Frame *)sp = *(Frame *)s;
     }
-    for (k = 0; k <= 8; k++)
-        L_ACF[k] = 0;
-    for (i = 0; i < 160; i++) {
-        for (k = 0; k <= 8 && k <= i; k++)
-            L_ACF[k] += sf[i] * sf[i - k];
+
+    {
+        long long sl;
+        sp = sf;
+        sl = *sp;
+#define STEP(k) L_ACF[k] += sl * sp[-(k)]
+#define NEXTI sl = *++sp
+
+        for (k = 9; k--; L_ACF[k] = 0)
+            ;
+        STEP(0);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        STEP(2);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        STEP(2);
+        STEP(3);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        STEP(2);
+        STEP(3);
+        STEP(4);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        STEP(2);
+        STEP(3);
+        STEP(4);
+        STEP(5);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        STEP(2);
+        STEP(3);
+        STEP(4);
+        STEP(5);
+        STEP(6);
+        NEXTI;
+        STEP(0);
+        STEP(1);
+        STEP(2);
+        STEP(3);
+        STEP(4);
+        STEP(5);
+        STEP(6);
+        STEP(7);
+        for (i = 8; i <= 159; ++i) {
+            NEXTI;
+            STEP(0);
+            STEP(1);
+            STEP(2);
+            STEP(3);
+            STEP(4);
+            STEP(5);
+            STEP(6);
+            STEP(7);
+            STEP(8);
+        }
+        for (k = 9; k--; L_ACF[k] <<= 1)
+            ;
     }
-    for (k = 8; k >= 0; k--)
-        L_ACF[k] <<= 1;
+#undef STEP
+#undef NEXTI
 }
-#endif
 
 #ifdef NONMATCHING
 /* NONMATCHING 123/147 aligned (same size): retail reloads P[1] from the stack after the __divdi3 call (the sign test
@@ -121,7 +186,7 @@ void Quantization_and_coding(long long *LAR)
 }
 
 /* Short-term analysis of one frame: autocorrelation, reflection coefficients, log area ratios (inlined), quantization. */
-void Gsm_LPC_Analysis(short *s, long long *LARc)
+void Gsm_LPC_Analysis(long long *s, long long *LARc)
 {
     long long L_ACF[9];
     long long *p;
