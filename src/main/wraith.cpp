@@ -8,8 +8,8 @@ extern GameObject::resourceMap wraithResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
 #ifdef NONMATCHING
-// 111/132 aligned, 0x208 vs 0x210: retail zeroes list3C8 right after the Creature constructor (a member initialiser) as
-// well as in the body, and schedules the constant loads after the stores; ListHead() is empty here so only one store is emitted.
+// 118/132 aligned, 0x20c vs 0x210: retail stores zero to list3C8 twice (the member initialiser after the Creature
+// constructor, and again after `fade`); the body's assignment gets the constant loads closer but one store is merged.
 Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
     float ev = 0.3f;
@@ -18,6 +18,7 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     turnSpeed = 1.2f;
     radius = 18.0f;
     fade = 100;
+    list3C8.first = 0;
     createdFrame = frameNm;
     damageTaken = 0;
     f58[3] = 1.0f;
