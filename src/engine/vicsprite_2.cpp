@@ -54,3 +54,6 @@ template VIPool<VIParticleMotif *>::~VIPool();
 
 template int VIArray<VICSpritePartEmitter>::Init(int);
 template VIArray<VICSpritePartEmitter>::~VIArray();
+
+
+template int VIPool<VIParticleMotif *>::Begin() const;

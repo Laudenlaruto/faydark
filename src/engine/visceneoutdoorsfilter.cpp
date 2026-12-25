@@ -39,3 +39,12 @@ template int VIList<VIActor>::Size() const;
 template int VIPool<VIHSpriteAnim *>::Size() const;
 template int VIPool<VIStaticLighting *>::Size() const;
 template int VIList<VIActor>::End() const;
+
+
+template int VIPool<VISprite *>::Begin() const;
+template int VIPool<VIStaticLighting *>::Begin() const;
+template int VIPool<VIRefMap *>::Begin() const;
+template int VIPool<VIHSpriteAnim *>::Begin() const;
+template int VIPool<VIHSpriteAnim *>::DestroyPool();
+template int VIPool<VIRefMap *>::DestroyPool();
+template int VIPool<VIStaticLighting *>::DestroyPool();

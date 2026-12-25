@@ -13,3 +13,6 @@ template int VIPool<VIParticleDefinition *>::Clear();
 
 
 template int VIPool<VIParticleDefinition *>::Next(int) const;
+
+
+template int VIPool<VIParticleDefinition *>::Begin() const;

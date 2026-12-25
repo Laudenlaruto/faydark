@@ -72,11 +72,8 @@ template <class T> int VIPool<T>::Clear()
 
 template <class T> int VIPool<T>::DestroyPool()
 {
-    int i = head != -1 ? head : 0x7FFFFFFF;
-    while (i != 0x7FFFFFFF) {
-        int next = slots[i].next;
-        i = next != -1 ? next : 0x7FFFFFFF;
-    }
+    for (int i = Begin(); i != End(); i = Next(i))
+        ;
     return 0;
 }
 
@@ -87,9 +84,9 @@ template <class T> int VIPool<T>::Size() const
 
 template <class T> int VIPool<T>::Begin() const
 {
-    if (head != -1)
-        return head;
-    return End();
+    if (head == -1)
+        return End();
+    return head;
 }
 
 template <class T> int VIPool<T>::End() const

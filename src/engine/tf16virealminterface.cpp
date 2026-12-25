@@ -91,3 +91,17 @@ template VIArray<VIRadialFloraSet>::~VIArray();
 
 
 template int VIArray<VIZoneStaticTableElem>::DestroyPool();
+
+
+template int VIPool<VIColorBuffer *>::Begin() const;
+template int VIPool<VIPrimBuffer *>::Begin() const;
+template int VIPool<VISurface *>::Begin() const;
+template int VIPool<VIMaterialPal *>::Begin() const;
+template int VIPool<VIRFont *>::Begin() const;
+template int VIPool<VIRasterMaterialLRU>::Begin() const;
+template int VIPool<VIPrimBuffer *>::DestroyPool();
+template int VIPool<VIColorBuffer *>::DestroyPool();
+template int VIPool<VISurface *>::DestroyPool();
+template int VIPool<VIRasterMaterialLRU>::DestroyPool();
+template int VIPool<VIRFont *>::DestroyPool();
+template int VIPool<VIEEBucket>::Begin() const;
