@@ -6489,3 +6489,5 @@ Init__10VIKeyboard src/main/vikeyboard.cpp
 DequeueKeyEvent__10VIKeyboardP12VIConsoleKey src/main/vikeyboard.cpp
 _$_10VIKeyboard src/main/vikeyboard.cpp
 _$_15SpellWizardBeam src/main/spellwizardbeamdtor.cpp
+WaitGetAddressAutoUpIf src/lib/sce/CallRpc.c
+WaitGetAddressNoAutoUpIf src/lib/sce/CallRpc.c

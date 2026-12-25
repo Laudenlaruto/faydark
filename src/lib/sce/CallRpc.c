@@ -592,8 +592,6 @@ int GetMyAddress(NetClient *client, int *buf, int id, void *address)
     return sceInetInterfaceControl(client, buf, id, 9, address, 16);
 }
 
-#ifdef NONMATCHING
-/* Not matching: retail tests the result against -1, ours against 1. */
 int WaitGetAddressAutoUpIf(NetClient *client, int *buf, int *id, int count, void *address)
 {
     int result;
@@ -604,14 +602,11 @@ int WaitGetAddressAutoUpIf(NetClient *client, int *buf, int *id, int count, void
             return result;
     }
     result = GetMyAddress(client, buf, *id, address);
-    if (result >= 0)
-        return 0;
-    return result;
+    if (result < 0)
+        return result;
+    return 0;
 }
-#endif
 
-#ifdef NONMATCHING
-/* Not matching: retail tests the result against -1, ours against 1. */
 int WaitGetAddressNoAutoUpIf(NetClient *client, int *buf, int *id, int count, void *address)
 {
     int result;
@@ -620,11 +615,10 @@ int WaitGetAddressNoAutoUpIf(NetClient *client, int *buf, int *id, int count, vo
     if (result < 0)
         return result;
     result = GetMyAddress(client, buf, *id, address);
-    if (result >= 0)
-        return 0;
-    return result;
+    if (result < 0)
+        return result;
+    return 0;
 }
-#endif
 
 #ifdef NONMATCHING
 /* Not matching: retail keeps a branch where ours uses a conditional move. */

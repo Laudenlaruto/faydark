@@ -2057,7 +2057,7 @@ segments:
       - [0x1E5930, cpp, decomp/CallRpc_1383]  # decompiled, see config/decompiled.txt
       - [0x1E5A70, asm, main/sceInetGetNameServers]  # 1 funcs
       - [0x1E5AF8, cpp, decomp/CallRpc_1384]  # decompiled, see config/decompiled.txt
-      - [0x1E6148, asm, main/WaitGetAddressAutoUpIf]  # 3 funcs
+      - [0x1E6250, asm, main/sceLibnetWaitGetInterfaceID]  # 1 funcs
       - [0x1E62E0, cpp, decomp/CallRpc_1385]  # decompiled, see config/decompiled.txt
       - [0x1E6390, asm, main/unk_002E6390]  # 0 funcs
       - [0x1E63D0, cpp, decomp/lgkbdopen_1386]  # decompiled, see config/decompiled.txt
