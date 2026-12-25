@@ -27,57 +27,66 @@ static inline void xmaxc_to_exp_mant(long long xmaxc, long long *expon, long lon
 }
 
 #ifdef NONMATCHING
-/* NONMATCHING 45/147 identical, 66 aligned (size equal 0x25c, frame 208 equal): exp and mant are passed by address to
-   the inlined xmaxc_to_exp_mant helper (stack slots 0x70/0x78, as in retail) and the saturating clamps use the ternary
-   form. Remaining diff is register allocation: retail keeps Mc/out in s7/s8, temp3 in s0, xMc in s2, p in s3, temp2 in
-   s4, temp1 in s5. */
-/* Inverse APCM quantization of the 13 pulses (inlined), then their placement on the grid selected by Mc. */
-void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *out)
+/* NONMATCHING: Gsm_RPE_Decoding 144/147 and Gsm_RPE_Encoding 186/189 (sizes equal). The only difference in
+   both is the sum `temp + temp3` in the inverse quantization loop: retail holds it in a0 before the clamp, ours in
+   a1. Helper, statement-order and clamp forms tried, plus a permuter run. */
+static inline long long gsm_saturate(long long x)
 {
-    long long xMp[13];
-    long long exp, mant, temp, temp3, temp2, temp1;
-    long long *p;
+    return x >= 0x7FFF ? 0x7FFF : (x < -0x8000 ? -0x8000 : x);
+}
+
+static inline long long gsm_asl(long long n)
+{
+    return n >= 0x7FFF ? (int)0x80000000 : 1 << (int)(n < -0x8000 ? -0x8000 : n);
+}
+
+static inline void APCM_inverse_quantization(long long *xMc, long long mant, long long expon, long long *xMp)
+{
+    long long temp, temp1, temp2, temp3;
     int i;
 
-    xmaxc_to_exp_mant(xmaxc, &exp, &mant);
     temp1 = gsm_FAC[(int)mant];
-    temp2 = 6 - exp;
-    temp2 = temp2 >= 0x7FFF ? 0x7FFF : (temp2 < -0x8000 ? -0x8000 : temp2);
-    temp = temp2 - 1;
-    if (temp < 0x7FFF) {
-        if (temp < -0x8000)
-            temp = -0x8000;
-        temp3 = 1 << (int)temp;
-    } else {
-        temp3 = 0x80000000;
-    }
-    p = xMp;
-    for (i = 12; i != -1; i--) {
-        temp = (*xMc++ << 13) - 0x7000;
+    temp2 = gsm_saturate(6 - expon);
+    temp3 = gsm_asl(temp2 - 1);
+    for (i = 13; i--;) {
+        temp = *xMc++ << 13;
+        temp -= 0x7000;
         temp = __muldi3(temp1, temp) >> 15;
-        temp += temp3;
-        temp = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
-        *p++ = temp >> (int)temp2;
+        temp = gsm_saturate(temp + temp3);
+        *xMp++ = temp >> (int)temp2;
     }
-    p = xMp;
-    i = 13;
-    switch ((int)Mc) {
+}
+
+static inline void RPE_grid_positioning(long long Mc, long long *xMp, long long *ep)
+{
+    int i = 13;
+
+    switch (Mc) {
     case 3:
-        *out++ = 0;
+        *ep++ = 0;
     case 2:
         do {
-            *out++ = 0;
+            *ep++ = 0;
         case 1:
-            *out++ = 0;
+            *ep++ = 0;
         case 0:
-            *out++ = *p++;
+            *ep++ = *xMp++;
         } while (--i);
     }
     while (++Mc < 4)
-        *out++ = 0;
+        *ep++ = 0;
 }
 
+/* Inverse APCM quantization of the 13 pulses, then their placement on the grid selected by Mc. */
+void Gsm_RPE_Decoding(long long xmaxc, long long Mc, long long *xMc, long long *out)
+{
+    long long xMp[13];
+    long long expon, mant;
 
+    xmaxc_to_exp_mant(xmaxc, &expon, &mant);
+    APCM_inverse_quantization(xMc, mant, expon, xMp);
+    RPE_grid_positioning(Mc, xMp, out);
+}
 #endif
 
 /* Quantizes the 13 pulses of a sub-block: finds the block maximum, codes it, and scales the pulses to 3 bits. */
@@ -206,65 +215,30 @@ void RPE_grid_selection(long long *x, long long *xM, long long *Mc_out)
 }
 
 #ifdef NONMATCHING
-/* NONMATCHING 35/189 identical, 66 aligned (size equal 0x2fc): weighting filter, grid selection, APCM quantization,
-   then the local decode written back over e. Register allocation and the frame layout (retail 0x290) still differ. */
+static inline void Weighting_filter(long long *e, long long *x)
+{
+    long long temp;
+    int k;
+
+    e -= 5;
+    for (k = 40; k--; e++) {
+        temp = -(e[0] << 7) - (e[1] << 8) + (e[3] << 11) + 4096 + (e[4] << 12) + (e[4] << 10) + (e[5] << 13) +
+               (e[6] << 12) + (e[6] << 10) + (e[7] << 11) - (e[9] << 8) - (e[10] << 7);
+        temp >>= 13;
+        *x++ = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
+    }
+}
+
 /* RPE encoding of one sub-frame: weights the residual, picks the grid, quantizes and reconstructs the excitation. */
 void Gsm_RPE_Encoding(long long *e, long long *xmaxc, long long *Mc, long long *xMc)
 {
     long long x[40], xM[13], xMp[13];
-    long long mant, expon, temp, temp1, temp2, temp3;
-    long long *src, *dst, *p, *q;
-    int k;
+    long long mant, expon;
 
-    src = e - 5;
-    dst = x;
-    for (k = 39; k != -1; k--) {
-        temp = -(src[0] << 7) - (src[1] << 8) + (src[3] << 11) + 4096 + (src[4] << 10) + (src[4] << 12) +
-               (src[5] << 13) + (src[6] << 10) + (src[6] << 12) + (src[7] << 11) - (src[9] << 8) - (src[10] << 7);
-        temp = temp >> 13;
-        *dst++ = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
-        src++;
-    }
+    Weighting_filter(e, x);
     RPE_grid_selection(x, xM, Mc);
     APCM_quantization(xM, xMc, &mant, &expon, xmaxc);
-    temp1 = gsm_FAC[(int)mant];
-    temp2 = 6 - expon;
-    temp2 = temp2 >= 0x7FFF ? 0x7FFF : (temp2 < -0x8000 ? -0x8000 : temp2);
-    temp = temp2 - 1;
-    if (temp < 0x7FFF) {
-        if (temp < -0x8000)
-            temp = -0x8000;
-        temp3 = 1 << (int)temp;
-    } else {
-        temp3 = 0x80000000;
-    }
-    p = xMp;
-    q = xMc;
-    for (k = 12; k != -1; k--) {
-        temp = (*q++ << 13) - 0x7000;
-        temp = __muldi3(temp1, temp) >> 15;
-        temp += temp3;
-        temp = temp >= 0x7FFF ? 0x7FFF : (temp < -0x8000 ? -0x8000 : temp);
-        *p++ = temp >> (int)temp2;
-    }
-    p = xMp;
-    k = 13;
-    switch ((int)*Mc) {
-    case 3:
-        *e++ = 0;
-    case 2:
-        do {
-            *e++ = 0;
-        case 1:
-            *e++ = 0;
-        case 0:
-            *e++ = *p++;
-        } while (--k);
-    }
-    {
-        long long m = *Mc;
-        while (++m < 4)
-            *e++ = 0;
-    }
+    APCM_inverse_quantization(xMc, mant, expon, xMp);
+    RPE_grid_positioning(*Mc, xMp, e);
 }
 #endif
