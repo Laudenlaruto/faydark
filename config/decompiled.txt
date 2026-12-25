@@ -6544,3 +6544,4 @@ msg_poke__13PokeReflectori                       src/main/container.cpp
 generateSortedListAndInfoHeaders__Fv           src/main/generatesortedlist.cpp
 inventoryStart__Fii                            src/main/inventoryload.cpp
 engineMemReport__Fv                            src/main/vblankhandler.cpp
+msg_run__10PoisonRain  src/main/skillpoisonrainrun.cpp

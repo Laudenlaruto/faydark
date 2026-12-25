@@ -18,6 +18,10 @@ Newest first. One entry per working session / scheduled run.
   call under another name or C++ linkage.
 - Tooling: `__sprint` matches but cannot be listed (suffixed static name); tools/unit.py raises KeyError on units with
   such names and `--next` raises ValueError.
+## 2026-12-25 (interactive): PoisonRain::msg_run
+- Matched (1): PoisonRain::msg_run (424 instructions), with the block that never runs, accepted by the project owner for this function too
+  (tools/fakematch_exceptions.txt). Five more functions have the trace and stay drafts.
+- `eRand()` is unsigned: `(float)(eRand() % 200)` brings a sign check of eight instructions, `(int)` in between takes it away.
 
 ## 2026-12-25 (scheduled, 06:40-08:00 UTC): the LG codec (libgsm, src/lib/lgcodec/)
 - 6 functions matched: gsm_decode, Gsm_Decoder, Autocorrelation, Reflection_coefficients, APCM_quantization,
