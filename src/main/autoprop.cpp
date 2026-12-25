@@ -317,7 +317,7 @@ float gameDifficultyScale();
 extern char D_00470EB8[];
 // Draft. Once awake, advances the animation and counts frames; the prop named D_00470EB8 hurts and shoves
 // (sideways to its heading) any player standing in front of it while its animation flag is set.
-// NONMATCHING 147/161 aligned, same size: only the end of the player loop differs (retail keeps nmPlayers in a1
+// NONMATCHING 148/161 aligned, same size: only the end of the player loop differs (retail keeps nmPlayers in a1
 // and computes h+0x4000 into a0 before h-0x4000; ours swaps the two registers).
 void AutoProp::msg_run()
 {
@@ -356,10 +356,10 @@ void AutoProp::msg_run()
                 *(float *)((char *)*slot + 0x2F4) = 100.0f;
                 int a = iatan2((*slot)->pos.y - at.y, (*slot)->pos.x - at.x);
                 int h = (unsigned short)heading;
-                if ((short)(a - h) >= 0)
-                    *(unsigned short *)((char *)*slot + 0x2EC) = h + 0x4000;
-                else
+                if ((short)(a - h) < 0)
                     *(unsigned short *)((char *)*slot + 0x2EC) = h - 0x4000;
+                else
+                    *(unsigned short *)((char *)*slot + 0x2EC) = h + 0x4000;
             }
         }
     }
