@@ -6817,3 +6817,10 @@ Add__t6VIList1ZPFG17VIXMLCallbackData_vRCPFG17VIXMLCallbackData_v src/engine/vil
 Add__t6VIList1ZPcRCPc src/engine/vilist.cpp
 Clear__t6VIList1ZPFG17VIXMLCallbackData_v src/engine/vilist.cpp
 Clear__t6VIList1ZPc src/engine/vilist.cpp
+Erase__t6VIList1ZP10VIFlatFilei src/engine/vilist_erase.cpp
+Erase__t6VIList1ZP11VIGUIObjecti src/engine/vilist_erase.cpp
+Erase__t6VIList1ZP12VIPrimBufferi src/engine/vilist_erase.cpp
+Erase__t6VIList1ZP9VIGUIPagei src/engine/vilist_erase.cpp
+Erase__t6VIList1ZP9VISurfacei src/engine/vilist_erase.cpp
+Erase__t6VIList1ZPci src/engine/vilist_erase.cpp
+Erase__t6VIList1ZPFG17VIXMLCallbackData_vi src/engine/vilist.cpp

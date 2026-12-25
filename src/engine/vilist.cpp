@@ -23,3 +23,4 @@ template int VIList<VIXMLCallback>::Add(VIXMLCallback const &);
 template int VIList<VIXMLCallback>::Clear();
 template int VIList<char *>::Add(char * const &);
 template int VIList<char *>::Clear();
+template int VIList<VIXMLCallback>::Erase(int);

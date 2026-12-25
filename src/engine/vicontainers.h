@@ -239,6 +239,7 @@ public:
     VIList();
     ~VIList();
     int Add(const T &item);
+    int Erase(int it);
     int Clear();
     int Begin() const;
     int Size() const;
@@ -249,6 +250,17 @@ public:
     Node *head;      // 0x04
     Node *tail;      // 0x08
 };
+
+#ifdef VILIST_INLINE_END
+#define VILIST_END_INLINE inline
+#else
+#define VILIST_END_INLINE
+#endif
+
+template <class T> VILIST_END_INLINE int VIList<T>::End() const
+{
+    return 0x7FFFFFFF;
+}
 
 template <class T> VIList<T>::VIList()
 {
@@ -277,6 +289,24 @@ template <class T> int VIList<T>::Add(const T &item)
         head = n;
     count++;
     return (int)tail;
+}
+
+// Retail inlined End() into Erase().
+template <class T> int VIList<T>::Erase(int it)
+{
+    Node *n = (Node *)it;
+    Node *next = n->next;
+    if (next)
+        next->prev = n->prev;
+    else
+        tail = n->prev;
+    if (n->prev)
+        n->prev->next = n->next;
+    else
+        head = n->next;
+    delete n;
+    count--;
+    return next ? (int)next : End();
 }
 
 template <class T> int VIList<T>::Clear()
@@ -310,10 +340,6 @@ template <class T> int VIList<T>::Next(int it) const
     return next ? (int)next : 0x7FFFFFFF;
 }
 
-template <class T> int VIList<T>::End() const
-{
-    return 0x7FFFFFFF;
-}
 
 template <class T> class VIArray {
 public:
