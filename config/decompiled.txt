@@ -6540,3 +6540,4 @@ __tf15AutoContainerLP src/main/typeinfo5.cpp
 __tf8GutChunk src/main/typeinfo5.cpp
 __tf11AutoChestLP src/main/typeinfo5.cpp
 __tf16playerProjectile src/main/typeinfo5.cpp
+msg_poke__13PokeReflectori                       src/main/container.cpp

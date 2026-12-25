@@ -217,10 +217,8 @@ int PokeReflector::msg_getPokeName(unsigned short *buf, int who)
     }
 }
 
-void *objectFindObject(char *name, GameObject **out, int mode);
+void objectFindObject(char *name, GameObject **out, int mode);
 
-#ifdef NONMATCHING
-// 41/43, same size 0xac: an index loop gives the reload at the top; left: retail loads it into v0, ours into v1.
 // Passes the poke on to everything its target names.
 void PokeReflector::msg_poke(int who)
 {
@@ -231,7 +229,6 @@ void PokeReflector::msg_poke(int who)
             found[i]->msg_poke(who);
     }
 }
-#endif
 
 // Draws the door's model turned half way round, then rolled by f58 about the x axis.
 void RollDoor::msg_draw()
