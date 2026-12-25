@@ -44,13 +44,8 @@ struct DecodeRequest {
 // and texDecodeStarted are volatile in the original (retail re-reads them; config/volatile_globals.txt).
 extern volatile int decodeQHead;
 extern volatile int decodeQTail;
-extern DecodeRequest decodeQ[64];   // a ring: the decompression thread takes from the tail
+extern volatile DecodeRequest decodeQ[64];   // a ring: the decompression thread takes from the tail
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches (21/21) with the two slot words stored through `*(volatile int *)((char *)decodeQ + head * 8 [+ 4])`:
-// the queue is shared with the decompression thread, so its stores are volatile for real, but decodeQ is not in
-// config/volatile_globals.txt (a file this run may not edit), so a plain declaration gives 13/21 (the head is stored before
-// the argument and the second field's address is formed from the base). The upstream C has the same volatile stores.
 // Asks the decompression thread to unpack the texture (dropped when the queue is full).
 void texCacheData(_texture *t, int arg)
 {
@@ -61,7 +56,6 @@ void texCacheData(_texture *t, int arg)
         decodeQHead = next;
     }
 }
-#endif
 
 extern _texture *volatile texDecodeStarted;
 extern int drawFrameNm;

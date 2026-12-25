@@ -6507,3 +6507,4 @@ APCM_quantization                               src/lib/lgcodec/rpe_grid_selecti
 RPE_grid_selection                              src/lib/lgcodec/rpe_grid_selection.c
 Reflection_coefficients                         src/lib/lgcodec/autocorrelation.c
 engineSyncVBlank__Fv src/main/vblankhandler.cpp
+texCacheData__FP8_texturei src/main/cacheclear.cpp
