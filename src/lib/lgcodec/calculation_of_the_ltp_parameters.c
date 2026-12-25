@@ -12,7 +12,7 @@ typedef struct {
 extern long long gsm_QLB[];
 extern long long __muldi3(long long a, long long b);
 extern void Calculation_of_the_LTP_parameters(int a, int b, long long *c, long long *d);
-extern void Cut_Calculation_of_the_LTP_parameters(int a, int b, long long *c, long long *d);
+extern void Cut_Calculation_of_the_LTP_parameters(long long *a, long long *b, long long *c, long long *d);
 
 /* Subtracts the long-term prediction (gain picked by `mode`) from the input, keeping the prediction. */
 void Long_term_analysis_filtering(long long mode, long long offset, long long *base, long long *in, long long *out,
@@ -53,19 +53,17 @@ void Long_term_analysis_filtering(long long mode, long long offset, long long *b
 }
 
 #ifdef NONMATCHING
-/* NONMATCHING 98/137 aligned (same size 0x224): the second half (lag search, power, gain table) is identical; in the
-   first loop retail keeps dmax in a0, the pointer in a1 and a separate 64-bit index in a2 beside the int counter s1,
-   and the power loop swaps s0/s1 (pointer vs counter). */
+/* NONMATCHING 116/137 aligned (same size 0x224): only register assignment in the first half (retail keeps temp in v1,
+   dmax in a0, the loop pointer in a1; ours a0, a2, v1).
+   FAKEMATCH: if (dmax) scal = 0; else scal = 0; (permuter output, not used) */
 extern long long gsm_norm(long long a);
 extern long long gsm_DLB[];
 
 /* Long-term parameters (lag and gain index) of one subframe; correlates only the loudest sample against the history. */
-void Cut_Calculation_of_the_LTP_parameters(int dArg, int dpArg, long long *bc, long long *Nc)
+void Cut_Calculation_of_the_LTP_parameters(long long *d, long long *dp, long long *bc, long long *Nc)
 {
-    long long *d = (long long *)dArg;
-    long long *dp = (long long *)dpArg;
-    long long dmax, temp, k, scal, wt, lambda, nc, L_max, L_power, R, S, b;
-    int i, sh;
+    long long dmax, temp, k, scal, wt, nc, L_max, L_power, R, S, b;
+    int i, sh, lambda;
     long long *p;
 
     dmax = 0;
@@ -94,10 +92,11 @@ void Cut_Calculation_of_the_LTP_parameters(int dArg, int dpArg, long long *bc, l
             nc = lambda;
         }
     }
-    *Nc = nc;
-    L_max = (L_max << 1) >> (int)(6 - scal);
-    L_power = 0;
     p = dp - (int)nc;
+    *Nc = nc;
+    L_max <<= 1;
+    L_max >>= (int)(6 - scal);
+    L_power = 0;
     for (i = 39; i >= 0; i--) {
         temp = *p++ >> 3;
         L_power += __muldi3(temp, temp);
@@ -125,7 +124,7 @@ void Cut_Calculation_of_the_LTP_parameters(int dArg, int dpArg, long long *bc, l
 void Gsm_Long_Term_Predictor(void *st, int a1, int a2, int a3, int a4, long long *a5, long long *a6)
 {
     if (*(long long *)((char *)st + 0x9A0) != 0)
-        Cut_Calculation_of_the_LTP_parameters(a1, a2, a6, a5);
+        Cut_Calculation_of_the_LTP_parameters((long long *)a1, (long long *)a2, a6, a5);
     else
         Calculation_of_the_LTP_parameters(a1, a2, a6, a5);
     Long_term_analysis_filtering(*a6, *a5, (long long *)a2, (long long *)a1, (long long *)a4, (long long *)a3);
