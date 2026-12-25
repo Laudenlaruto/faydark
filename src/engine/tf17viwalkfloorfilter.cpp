@@ -15,3 +15,10 @@ class VIVect3;
 
 template VIPool<VICollBuffer *>::~VIPool();
 template int VIPool<VICollBuffer *>::Clear();
+#include "vimath.h"
+#include "vielements.h"
+
+
+template int VIArray<VIVect3>::Init(int);
+template int VIArray<VIClipEntry>::Init(int);
+template int VIArray<VIPlane>::Init(int);

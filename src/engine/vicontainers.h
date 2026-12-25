@@ -15,6 +15,7 @@ public:
     int Clear();
     int Allocate();
     int DestroyPool();
+    int Next(int it) const;
 
     struct Slot { T item; int next, prev; };
 
@@ -96,11 +97,27 @@ template <class T> int VIPool<T>::End() const
     return 0x7FFFFFFF;
 }
 
+template <class T> int VIPool<T>::Next(int it) const
+{
+    int next = slots[it].next;
+    if (next != -1)
+        return next;
+    return End();
+}
+
 template <class T> class VIList {
 public:
-    struct Node { T item; Node *next; };
+    struct Node {
+        Node(const T &i) : item(i) {}
+        T item;
+        Node *next, *prev;
+    };
 
     VIList();
+    ~VIList();
+    int Add(const T &item);
+    int Clear();
+    int Begin() const;
     int Size() const;
     int Next(int it) const;
     int End() const;
@@ -115,6 +132,47 @@ template <class T> VIList<T>::VIList()
     count = 0;
     head = 0;
     tail = 0;
+}
+
+template <class T> VIList<T>::~VIList()
+{
+    Clear();
+}
+
+template <class T> int VIList<T>::Add(const T &item)
+{
+    Node *n = new Node(item);
+    if (!n)
+        return -1;
+    n->next = 0;
+    n->prev = tail;
+    if (tail)
+        tail->next = n;
+    if (!head)
+        head = n;
+    tail = n;
+    count++;
+    return (int)tail;
+}
+
+template <class T> int VIList<T>::Clear()
+{
+    while (head) {
+        Node *next = head->next;
+        delete head;
+        head = next;
+    }
+    tail = 0;
+    count = 0;
+    head = 0;
+    return 0;
+}
+
+template <class T> int VIList<T>::Begin() const
+{
+    if (head)
+        return (int)head;
+    return End();
 }
 
 template <class T> int VIList<T>::Size() const
@@ -178,6 +236,16 @@ template <class T> int VIArray<T>::Clear()
     }
     size = 0;
     data = 0;
+    return 0;
+}
+
+template <class T> int VIArray<T>::Allocate()
+{
+    if (size) {
+        data = new T[size];
+        if (!data)
+            return -1;
+    }
     return 0;
 }
 

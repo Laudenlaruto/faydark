@@ -39,3 +39,7 @@ void VIWndPatcher::SetRestartRequired(int a0)
 class VIVect3;
 
 template VIArray<VIVect3>::VIArray();
+#include "vimath.h"
+
+
+template VIArray<VIVect3>::~VIArray();

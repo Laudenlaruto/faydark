@@ -1,0 +1,41 @@
+// Container template instantiations of this unit.
+#include "vicontainers.h"
+#include "vimath.h"
+#include "vielements.h"
+
+class VIHSpriteAnim;
+class VIRefMap;
+class VISprite;
+class VIStaticLighting;
+
+template VIList<VIActor>::VIList();
+template VIList<VIActor>::~VIList();
+template VIPool<VISprite *>::VIPool();
+template VIPool<VISprite *>::~VIPool();
+template VIPool<VIHSpriteAnim *>::VIPool();
+template VIPool<VIHSpriteAnim *>::~VIPool();
+template VIPool<VIRefMap *>::VIPool();
+template VIPool<VIRefMap *>::~VIPool();
+template VIPool<VIStaticLighting *>::VIPool();
+template VIPool<VIStaticLighting *>::~VIPool();
+template VIArray<VIClipEntry>::VIArray();
+template VIArray<VIClipEntry>::~VIArray();
+template VIArray<VIPlane>::VIArray();
+template VIArray<VIPlane>::~VIArray();
+template int VIPool<VISprite *>::Init(int);
+template int VIPool<VIHSpriteAnim *>::Init(int);
+template int VIPool<VIRefMap *>::Init(int);
+template int VIPool<VIStaticLighting *>::Init(int);
+template int VIPool<VISprite *>::End() const;
+template int VIPool<VISprite *>::Clear();
+template int VIPool<VIStaticLighting *>::End() const;
+template int VIPool<VIStaticLighting *>::Clear();
+template int VIPool<VIRefMap *>::End() const;
+template int VIPool<VIRefMap *>::Clear();
+template int VIPool<VIHSpriteAnim *>::End() const;
+template int VIPool<VIHSpriteAnim *>::Clear();
+template int VIPool<VISprite *>::Size() const;
+template int VIList<VIActor>::Size() const;
+template int VIPool<VIHSpriteAnim *>::Size() const;
+template int VIPool<VIStaticLighting *>::Size() const;
+template int VIList<VIActor>::End() const;

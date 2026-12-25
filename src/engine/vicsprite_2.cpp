@@ -48,3 +48,9 @@ template VIPool<VIParticleMotif *>::VIPool();
 #include "vicontainers.h"
 
 template VIPool<VIParticleMotif *>::~VIPool();
+#include "viparticle.h"
+#include "vielements.h"
+
+
+template int VIArray<VICSpritePartEmitter>::Init(int);
+template VIArray<VICSpritePartEmitter>::~VIArray();

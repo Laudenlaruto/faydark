@@ -7,3 +7,6 @@ template int VIList<VIGUIObject *>::End() const;
 template int VIList<VIGUIObject *>::Size() const;
 template int VIList<VIGUIObject *>::Next(int) const;
 template VIList<VIGUIObject *>::VIList();
+
+
+template VIList<VIGUIObject *>::~VIList();

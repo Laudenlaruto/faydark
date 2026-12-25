@@ -66,3 +66,6 @@ template VIList<VIGUIPage *>::VIList();
 template int VIList<VIGUIPage *>::End() const;
 template int VIList<VIGUIPage *>::Next(int) const;
 template int VIList<VIGUIPage *>::Size() const;
+
+
+template VIList<VIGUIPage *>::~VIList();

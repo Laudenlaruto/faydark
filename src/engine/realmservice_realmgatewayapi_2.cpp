@@ -356,3 +356,10 @@ class VIZoneNode;
 
 template VIArray<VIZoneNode>::VIArray();
 template VIArray<VIZoneLeaf>::VIArray();
+#include "vielements.h"
+
+
+template VIArray<VIZoneNode>::~VIArray();
+template VIArray<VIZoneLeaf>::~VIArray();
+template int VIArray<VIZoneNode>::Init(int);
+template int VIArray<VIZoneLeaf>::Init(int);

@@ -10,3 +10,6 @@ template VIPool<VIParticleDefinition *>::VIPool();
 
 template VIPool<VIParticleDefinition *>::~VIPool();
 template int VIPool<VIParticleDefinition *>::Clear();
+
+
+template int VIPool<VIParticleDefinition *>::Next(int) const;
