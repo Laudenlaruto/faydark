@@ -146,8 +146,8 @@ void HateGate::msg_run()
 }
 
 #ifdef NONMATCHING
-// 52/129 aligned, 0x1c0 vs 0x204: retail keeps both a pointer into list[] and the index (s0/s1, a 4th saved s3 in the
-// second loop) and tests the flags with two separate andi; ours strength-reduces both loops to one pointer.
+// 85/129 aligned, 0x1e4 vs 0x204: retail keeps both a pointer into list[] and the index (s0/s1, a 4th saved s3 in the
+// second loop); ours builds the box and the first loop slightly differently.
 // While armed the trap hurts everything in its box; every thirtieth frame it plays its animation if something
 // alive is in the way.
 void AntTrap::msg_run()
@@ -159,12 +159,15 @@ void AntTrap::msg_run()
         lo.x = pos.x - radius;
         lo.y = pos.y - radius;
         lo.z = pos.z - radius;
-        hi = Point3(pos.x + radius, pos.y + radius, pos.z + radius);
+        hi.x = pos.x + radius;
+        hi.y = pos.y + radius;
+        hi.z = pos.z + radius;
         objectFindInBox(lo, hi, list, 128);
         for (int i = 0; list[i]; i++) {
-            if (!(list[i]->flags & 8)) {
+            GameObject *o = list[i];
+            if (!(o->flags & 8)) {
                 float damage = 2.0f * gameDifficultyScale();
-                gameAttackResolver(list[i], this, damage, damage, 10000, 0, 0, 8, 0, false);
+                gameAttackResolver(o, this, damage, damage, 10000, 0, 0, 8, 0, false);
             }
         }
     }
@@ -179,11 +182,10 @@ void AntTrap::msg_run()
         hi.z = pos.z + radius;
         objectFindInBox(lo, hi, list, 128);
         for (int i = 0; list[i]; i++) {
-            if (!((list[i]->flags & 0x20)))
-                continue;
-            if ((list[i]->flags & 8))
-                continue;
-            animAddTransitionTo(&anim, trapAnim, 0.1f, 6);
+            if (list[i]->flags & 0x20) {
+                if (!(list[i]->flags & 8))
+                    animAddTransitionTo(&anim, trapAnim, 0.1f, 6);
+            }
         }
     }
 }

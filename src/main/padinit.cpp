@@ -213,10 +213,14 @@ void padRunFrame()
 
 
 #ifdef NONMATCHING
-// 108/197 aligned, same size. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local
+// 124/199 aligned. Retail builds each 0.0/1.0 with `lui/mtc1 1.0; bnez; mtc1 zero` in $f0 (a float local
 // that is set to 0 when the bit is clear) and keeps the state pointer in s4 (we use s3).
 // Turns one raw read into the pad's button bits, pressures and sticks, and works out which buttons went down (and
 // auto-repeat after 20 frames, every 4th frame).
+static inline float bitValue(int b, int m)
+{
+    return (b & m) ? 1.0f : 0.0f;
+}
 void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
 {
     int last = state->buttons;
@@ -226,18 +230,18 @@ void padProcessData(struct pad *p, padUnprocessedData *raw, padStateData *state)
         startInhibit--;
     }
     int b = p->buttons;
-    p->analogRight = (b & 0x2000) ? 1.0f : 0.0f;
-    p->analogLeft = (b & 0x8000) ? 1.0f : 0.0f;
-    p->analogUp = (b & 0x1000) ? 1.0f : 0.0f;
-    p->analogDown = (b & 0x4000) ? 1.0f : 0.0f;
-    p->analogCircle = (b & 0x20) ? 1.0f : 0.0f;
-    p->analogSquare = (b & 0x80) ? 1.0f : 0.0f;
-    p->analogTriangle = (b & 0x10) ? 1.0f : 0.0f;
-    p->analogCross = (b & 0x40) ? 1.0f : 0.0f;
+    p->analogRight = bitValue(b, 0x2000);
+    p->analogLeft = bitValue(b, 0x8000);
+    p->analogUp = bitValue(b, 0x1000);
+    p->analogDown = bitValue(b, 0x4000);
+    p->analogCircle = bitValue(b, 0x20);
+    p->analogSquare = bitValue(b, 0x80);
+    p->analogTriangle = bitValue(b, 0x10);
+    p->analogCross = bitValue(b, 0x40);
     p->analogL1 = raw->pressure0 * 0.0039215684f;
-    p->analogL2 = b & 1;
+    p->analogL2 = bitValue(b, 1);
     p->analogR1 = raw->pressure1 * 0.0039215684f;
-    p->analogR2 = (b & 2) ? 1.0f : 0.0f;
+    p->analogR2 = bitValue(b, 2);
     processAnalogInput(raw->rightX, raw->rightY, &p->rightX, &p->rightY);
     processAnalogInput(raw->leftX, raw->leftY, &p->leftX, &p->leftY);
     if (p->leftX > 0.8f)
