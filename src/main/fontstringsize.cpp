@@ -356,7 +356,7 @@ extern unsigned char D_0048698B;        // character alpha used when fontCharAlp
 int engineGetField();
 void drawTexture(Packet &pk, int a, int b, int c, int d, int e, int f, int g, int h);
 
-// Draft, 118/341 aligned, 0x1C bytes long (same packet-store ordering caveat as fontColor; the arguments of the drawTexture overload
+// Draft, 138/337 aligned (same packet-store ordering caveat as fontColor; the arguments of the drawTexture overload
 // that m2c lost are passed as zeros). Draws up to `n` characters of 16-bit text at (x, y) with the current font: each
 // glyph (looked up from the 8-bit table, or searched in the glyph list above 255) adds its quad to the packet, moves
 // the pen by its advance and by the kerning of the previous glyph; the glyphs 0x5B..0x68 are drawn dimmed. Rows are
@@ -394,21 +394,7 @@ void subfontPrintu(int x, int y, unsigned short *text, int n)
         while (*text) {
             Font *f = curFont;
             unsigned short c = *text;
-            unsigned short g = 0x7FF;
-            if (c != '\n') {
-                if (c >= 0x100) {
-                    g = 0;
-                    for (int i = 0; i < f->nmGlyphs; i++) {
-                        if (f->glyphs[i].code == c) {
-                            g = i;
-                            break;
-                        }
-                    }
-                } else {
-                    short idx = f->glyphOf[c];
-                    g = idx >= 0 ? idx : f->glyphOf['-'];
-                }
-            }
+            int g = glyphIndex(f, c);
             if (g != 0x7FF) {
                 if (g > 0) {
                     FontGlyph *gl = &f->glyphs[g];
