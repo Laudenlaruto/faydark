@@ -620,22 +620,19 @@ int WaitGetAddressNoAutoUpIf(NetClient *client, int *buf, int *id, int count, vo
     return 0;
 }
 
-#ifdef NONMATCHING
-/* Not matching: retail keeps a branch where ours uses a conditional move. */
 int sceLibnetWaitGetInterfaceID(NetClient *client, int *buf, int *id, int count)
 {
     int result;
 
     if (id == 0)
         return -0x21C;
-    if (GetInterfaceID(client, buf, id) >= 0)
-        return 0;
-    result = WaitInterfaceAttached(client, buf, id, count);
-    if (result >= 0)
-        result = 0;
-    return result;
+    if (GetInterfaceID(client, buf, id) < 0) {
+        result = WaitInterfaceAttached(client, buf, id, count);
+        if (result < 0)
+            return result;
+    }
+    return 0;
 }
-#endif
 
 int sceLibnetWaitGetAddress(NetClient *client, int *buf, int *id, int count, void *address, int flags)
 {
