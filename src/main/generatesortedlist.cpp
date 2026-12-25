@@ -16,12 +16,10 @@ extern char D_00485AE8[];
 
 extern "C" char *strstr(const char *a, const char *b);
 int moreRecent(int a, int b);
-int MCA_Cmd(int a, int b, int c, int d);
+void MCA_Cmd(int a, int b, int c, int d);
 void loadPlayerInfo(int n, int *words, playerStruct *players);
 
-#ifdef NONMATCHING
-// NONMATCHING: 146/148 identical; only the register of the final loop's slt differs (retail v0, ours v1 because the next
-// iteration's order[i] load already holds v1). Left for the permuter.
+// Loads the information header of each saved game in the order of the sorted directory.
 void generateSortedListAndInfoHeaders(void)
 {
     int order[64];
@@ -49,4 +47,3 @@ void generateSortedListAndInfoHeaders(void)
     }
     sortedDirCount = count;
 }
-#endif

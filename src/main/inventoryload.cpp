@@ -271,7 +271,7 @@ void displayAcceptBack(void)
 
 extern int invMsgHandle;
 extern AnimationState8 animState_007CC5C8[];    // the inventory screen's character animation of each player
-int netSendMessage(int handle, unsigned char *buf, int len);
+void netSendMessage(int handle, unsigned char *buf, int len);
 void resetPlayerAnimations(int p);
 void inventorySetAnim(int p, AnimationState *anim, int flag);
 
@@ -611,9 +611,6 @@ void P_Push(void);
 extern const char D_004663D0[];         // "inventoryRun"
 extern const char D_004663E0[];         // "inventoryDraw"
 
-#ifdef NONMATCHING
-// 136/146 aligned, same size: only the temporaries of the tail (the address of player[p], the constant 9) swap v0/v1
-// (rasolve: partial, 140/146 with `g` allocated after the constant).
 // Opens the inventory screens for player `p` (both when the game is not networked): the scene is dimmed and lit for the
 // character, the screen's tasks are added and, when `announce` is set, the others are told that the screen was opened.
 void inventoryStart(int p, int announce)
@@ -672,7 +669,6 @@ void inventoryStart(int p, int announce)
         player[p].f0F2 = 0;
     }
 }
-#endif
 
 extern const char D_00466A60[], D_00466A70[], D_00466A80[], D_00466A90[], D_00466AA0[], D_00466AB0[], D_00466AC0[],
     D_00466AD0[], D_00466AE0[], D_00466AF0[];     // the players' lump files: sonya2, ragnar2, elf_mdk, eru_male, elf_fdk2,

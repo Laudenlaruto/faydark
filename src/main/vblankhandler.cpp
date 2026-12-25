@@ -142,15 +142,12 @@ extern const char D_004643C0[];         // "**** iop biggest free block=%dk\n"
 extern char _start[];                   // the program's first byte
 extern char D_8EC91C[];                 // the end of its data
 extern char loadVU0Program[];           // the end of the text
-void lumpMemoryReport(void);
+int lumpMemoryReport(void);
 void memListNonLumpAllocations(void);
 int memTotalAllocations(void);
 int soundGetFreeRam(void);
 extern "C" unsigned int sceSifQueryMaxFreeMemSize(void);
 
-#ifdef NONMATCHING
-// 61/62 aligned, same size: retail does the text size's `subu` after the program size's `addu` (ours before it); a 2-minute
-// permuter run and the program/text order found nothing.
 // Prints how the 32 MB are used (program, lumps, other allocations, sound and IOP memory); returns the main memory left.
 int engineMemReport(void)
 {
@@ -167,7 +164,6 @@ int engineMemReport(void)
     scePrintf(D_004643C0, sceSifQueryMaxFreeMemSize() >> 10);
     return left;
 }
-#endif
 
 extern volatile int draw[];             // the draw state: [0] a frame is being drawn, [1] full frame mode, [2] field, [3] started,
                                         // [4] and [5] the previous frame's mode and field (0 when none was drawn)
