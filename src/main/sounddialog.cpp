@@ -359,16 +359,13 @@ int soundGetStreamPreloadDone(int n)
     return 1;
 }
 
-#ifdef NONMATCHING
-// 21/36 aligned, 0x8c bytes against 0x90: retail computes the count's address first and reloads it through that for the
-// increment.
-// Queues a fade-out part (mode 2) at the end of a stream's list, when there is room.
+// Queues a fade-out part (flags 2) at the end of a stream's list, when there is room.
 void soundFadeStream(int n)
 {
     int c = stream[n].count;
     if (c < 8) {
         stream[n].part[c].name[0] = 0;
-        stream[n].part[c].mode = 2;
+        stream[n].part[c].flags = 2;
         stream[n].part[c].f10 = 0;
         stream[n].part[c].f18 = 0;
         stream[n].part[c].f1C = 0;
@@ -376,7 +373,7 @@ void soundFadeStream(int n)
         stream[n].count++;
     }
 }
-#endif
+
 
 void soundClearStreamQue(int n)
 {
