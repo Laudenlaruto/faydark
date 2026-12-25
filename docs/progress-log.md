@@ -8,6 +8,8 @@ Newest first. One entry per working session / scheduled run.
 - NONMATCHING (aligned counts): soundAddSound 125/132, soundSetAudioEffect 210/265, transferVAG 129/143,
   runAmbient 256/259, soundSetAmbientData 295/315, runStreamQueing 288/304, runScreaming 213/312, pauseProcess 62/105,
   soundPlaySound 279/343, soundRestore 114/246 (its asserts pass $ra, which C++ cannot express).
+- Older drafts in sounddialog.cpp redone with direct indexing: soundGetStreamPreloadDone 14/49 -> 45/49,
+  soundFadeStream 8/36 -> 21/36.
 - Lessons: indexing `array[i].field` directly, not through a pointer, often gave retail's induction variables; the
   order of a new record's field stores strongly affects register allocation.
 - Totals after the run: 6483 functions matched; 37.671% of the main code.
