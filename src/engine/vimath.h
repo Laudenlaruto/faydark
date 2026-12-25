@@ -383,6 +383,7 @@ public:
     VIVect3 n;      // 0x00
     float d;        // 0x0C
 
+    VIPlane() { d = 0.0f; }
     VIVect3 Project(const VIVect3 &p) const;
     int RayIntersection(const VIVect3 &org, const VIVect3 &dir, float &t, VIVect3 &out) const;
     int LineIntersection(const VIVect3 &a, const VIVect3 &b, float &t, VIVect3 &out) const;

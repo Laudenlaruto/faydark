@@ -358,9 +358,12 @@ template <class T> int VIArray<T>::Clear()
 template <class T> int VIArray<T>::Allocate()
 {
     if (size) {
-        data = new T[size];
+        // Raw storage, then one placement new per element, as retail has even for char and int.
+        data = (T *)new char[size * sizeof(T)];
         if (!data)
             return -1;
+        for (int i = 0; i < size; i++)
+            new (&data[i]) T;
     }
     return 0;
 }
