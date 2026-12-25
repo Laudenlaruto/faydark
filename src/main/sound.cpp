@@ -999,3 +999,106 @@ bool runStreamQueing(void)
     return started;
 }
 #endif
+
+#ifdef NONMATCHING
+int cdIsBusy(void);
+int cdCheckForFileInCurrentLayer(char *name);
+void cdLoadAsyncIOP(char *name, int addr, char *done, int size, int offset);
+
+// Keeps the IOP rings of the streams filled, one disc read at a time.
+// NONMATCHING: 4 bytes long, 210 of 312 aligned; retail's frame is 16 bytes
+// smaller (no spill of the loop index) and it keeps two induction variables.
+void runScreaming(void)
+{
+    static char loadDone = 1;
+    static char loadInProgress;
+    static int loadVoice;
+    static int loadAmount;
+    static int loadSampleRate;
+    static int loadStereo;
+    static int preloadAmount;
+
+    if (cdIsBusy() || !loadDone)
+        return;
+    if (loadInProgress) {
+        loadInProgress = 0;
+        int v = loadVoice;
+        int first = stream[v].f18 == stream[v].f10;
+        stream[v].f10 += loadAmount;
+        stream[v].active -= loadAmount;
+        if (preloadAmount > 0
+            && (stream[v].used || (stream[v].count && stream[v].part[0].name[0]))) {
+            stream[v].pending += preloadAmount;
+            preloadAmount = 0;
+        }
+        if (stream[v].used) {
+            StreamRequest m;
+            m.stream = v;
+            m.addr = loadAmount;
+            m.size = loadSampleRate;
+            m.volume = loadStereo;
+            m.cont = first;
+            if (loadAmount > 0) {
+                sbuffin = m;
+                sceSifCallRpc(gCd, 0x40, 0, &sbuffin, 0x10, sbuff_007DD840, 0x40, 0, 0);
+            }
+        }
+        v = loadVoice;
+        if (!stream[v].active && (stream[v].mask & 1)) {
+            int loop = (stream[v].f3C * 2) & ~0x7FF;
+            stream[v].f10 = stream[v].f18 + loop;
+            stream[v].active = stream[v].f1C - loop;
+        }
+    }
+    sceSifCallRpc(gCd, 0x50, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
+    StreamPlayed played[3];
+    for (int i = 0; i < 3; i++) {
+        played[i].a = sbuff_007DD840[i].a;
+        played[i].b = sbuff_007DD840[i].b;
+        played[i].c = sbuff_007DD840[i].c;
+        played[i].played = sbuff_007DD840[i].played;
+    }
+    if (runStreamQueing())
+        return;
+    for (int i = 0; i < 3; i++) {
+        if (!stream[i].iopBuffer)
+            continue;
+        StreamSlot *s = &stream[i];
+        int size = s->iopSize;
+        int write = (played[i].a + s->pending) % size;
+        int room = size - (write - played[i].b + size) % size - 0x800;
+        if (room < size / 2)
+            continue;
+        room = (room <? size - write) & ~0x7FF;
+        if (room <= 0)
+            continue;
+        if (s->used && s->active > 0 && cdCheckForFileInCurrentLayer((char *)s)) {
+            room = room <? s->active;
+            cdLoadAsyncIOP((char *)s, s->iopBuffer + write, &loadDone, (room + 0x7FF) & ~0x7FF,
+                           s->f10);
+            loadInProgress = 1;
+            loadVoice = i;
+            loadAmount = room;
+            loadSampleRate = s->size;
+            loadStereo = s->volume;
+            preloadAmount = 0;
+            return;
+        }
+        if (!(s->mask & 1) && s->count > 0 && s->part[0].name[0]
+            && s->part[0].f14 > 0 && cdCheckForFileInCurrentLayer(s->part[0].name)) {
+            room = room <? s->part[0].f14;
+            cdLoadAsyncIOP(s->part[0].name, s->iopBuffer + write, &loadDone, (room + 0x7FF) & ~0x7FF,
+                           s->part[0].f10);
+            s->part[0].f10 += room;
+            s->part[0].f14 -= room;
+            loadInProgress = 1;
+            loadVoice = i;
+            loadSampleRate = s->size;
+            loadStereo = s->volume;
+            preloadAmount = room;
+            loadAmount = 0;
+            return;
+        }
+    }
+}
+#endif

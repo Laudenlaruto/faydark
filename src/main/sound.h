@@ -60,7 +60,8 @@ struct StreamSlot {             // 0x1C4 bytes: one of the streams the IOP plays
     int mask;                   // 0x20
     int pending;                // 0x24: the address of a part waiting to be continued
     int f28;                    // 0x28
-    char pad2C[0x34 - 0x2C];
+    int iopBuffer;              // 0x2C: the ring in IOP memory it plays from
+    int iopSize;                // 0x30
     int size;                   // 0x34
     int volume;                 // 0x38
     int f3C;
