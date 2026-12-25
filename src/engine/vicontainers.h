@@ -267,17 +267,17 @@ template <class T> int VIList<T>::Clear()
         delete head;
         head = next;
     }
-    tail = 0;
     count = 0;
     head = 0;
+    tail = 0;
     return 0;
 }
 
 template <class T> int VIList<T>::Begin() const
 {
-    if (head)
-        return (int)head;
-    return End();
+    if (!head)
+        return End();
+    return (int)head;
 }
 
 template <class T> int VIList<T>::Size() const
@@ -338,7 +338,8 @@ template <class T> int VIArray<T>::Init(int n)
 template <class T> int VIArray<T>::Clear()
 {
     if (data) {
-        DestroyPool();
+        if (DestroyPool() < 0)
+            return -1;
         if (data)
             delete[] data;
     }
