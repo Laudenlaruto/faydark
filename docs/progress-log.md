@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (scheduled, 00:10-01:30 UTC): the sound system, second pass (main/soundFlushCommandBuffer)
+- The unit is now `partial` in the queue: 58 of 85 matched, 24 NONMATCHING, 3 deferred, none todo.
+- Matched: soundClear; getStockPitch, soundGetFreeRam and soundLock moved into the unit.
+- NONMATCHING (aligned counts): soundAddSound 125/132, soundSetAudioEffect 210/265, transferVAG 129/143,
+  runAmbient 256/259, soundSetAmbientData 295/315, runStreamQueing 288/304, runScreaming 213/312, pauseProcess 62/105,
+  soundPlaySound 279/343, soundRestore 114/246 (its asserts pass $ra, which C++ cannot express).
+- Lessons: indexing `array[i].field` directly, not through a pointer, often gave retail's induction variables; the
+  order of a new record's field stores strongly affects register allocation.
+- Totals after the run: 6483 functions matched; 37.671% of the main code.
+
 ## 2026-12-24 (scheduled, 22:20-23:40 UTC): the sound system (main/soundFlushCommandBuffer)
 - New unit, `wip` in the queue (13 functions still todo): src/main/sound.cpp, with sound.h (stream, channel, dialog directory, batch command and
   VAG header types) and soundsequence.h (the sequence slots). The local copies in sounddialog.cpp, soundmisc.cpp and
