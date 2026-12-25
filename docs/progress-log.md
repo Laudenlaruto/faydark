@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-25 (scheduled, 08:30-09:50 UTC): type_info functions and wrong callee declarations
-- 39 functions matched: engineSyncVBlank, texCacheData (both once their shared globals were in
+- 38 functions matched: engineSyncVBlank, texCacheData (both once their shared globals were in
   config/volatile_globals.txt), 32 type_info functions of typeinfo4/typeinfo5 (two config/cflags.txt lines, so the
   earlier "needs a host change" note is obsolete), PokeReflector::msg_poke, generateSortedListAndInfoHeaders,
   inventoryStart and engineMemReport (a callee was declared with the wrong return type).
