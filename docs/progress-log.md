@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-25 (scheduled, 19:00-20:20 UTC): engine container instances, zigzag readers
-- 111 functions matched; 6,834 in total (38.530% of the main code; engine functions are counted apart).
+- 120 functions matched; 6,843 in total (38.576% of the main code; engine functions are counted apart).
 - engine: 108 VIPool/VIArray/VIList instances (Allocate, Next, DestroyPool, Add, Clear, Erase, Init, Insert, one End), in
   vipool_*.cpp, viarray_allocate.cpp, vilist.cpp and vilist_erase.cpp. Also buffer_read_packed_int32/int64 and
   buffer_bytes_remaining.
@@ -12,7 +12,8 @@ Newest first. One entry per working session / scheduled run.
 - VIPool LinkFreeChain/Add/Erase (about 19 instances each) stay NONMATCHING: with `union { int prev; };` around
   Slot::prev LinkFreeChain and Add are exact and Erase is 41/57. That is a fake match, so a person should decide, or
   find the real member type. -fno-strict-aliasing alone does not match them.
-- buffer_append_<type> still NONMATCHING: draft improved to 38/50 aligned (0xc0 vs retail 0xc8).
+- Nine of the ten buffer_append_<type> match (the helper takes `const T &` and indexes `(&from[(int)sizeof(T) - i])[-1]`).
+  buffer_append_double stays NONMATCHING (48/50 aligned: one store sits in a delay slot).
 - Containers left: value-type VIPool Allocate/DestroyPool/Init and VIList Add/Clear/Erase/Init (element sizes and
   destructors unknown), VIArray copy Init. Some instances are identical code but cannot be listed because the retail
   symbol has trailing alias data (e.g. Clear<VIResourceElem>, DestroyPool<VIEEBucket>).

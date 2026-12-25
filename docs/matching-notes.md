@@ -956,3 +956,5 @@ inline of its own (`area(r)`).
   through an int: `unsigned long bit = v & 1; int flag = bit;`. `int flag = v & 1;` folds the extension away.
 - **A `-finline-functions` signature:** retail has small non-`inline` file-local or earlier functions expanded in their
   caller (initSif in main/vblankHandler).
+- **Byte-swap append helper:** pass the value as `const T &` and read it as `(&from[(int)sizeof(T) - i])[-1]`; a by-value
+  parameter or `from[sizeof(T) - i - 1]` comes out two instructions short.

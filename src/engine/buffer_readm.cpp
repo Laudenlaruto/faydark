@@ -35,8 +35,7 @@ template <class T> inline void bufferRead(buffer_t *b, T *out)
     }
 }
 
-#ifdef NONMATCHING
-template <class T> inline void bufferAppend(buffer_t *b, T value)
+template <class T> inline void bufferAppend(buffer_t *b, const T &value)
 {
     if (b->readOnly)
         return;
@@ -44,7 +43,7 @@ template <class T> inline void bufferAppend(buffer_t *b, T value)
         if (b->swap) {
             const char *from = (const char *)&value;
             for (int i = 0; i < (int)sizeof(T); i++)
-                b->data[b->pos + i] = from[sizeof(T) - i - 1];
+                b->data[b->pos + i] = (&from[(int)sizeof(T) - i])[-1];
         } else {
             memcpy(b->data + b->pos, &value, sizeof(T));
         }
@@ -53,7 +52,6 @@ template <class T> inline void bufferAppend(buffer_t *b, T value)
         b->error = 1;
     }
 }
-#endif
 
 void buffer_read_int8(buffer_t *b, signed char *out)
 {
@@ -65,12 +63,10 @@ void buffer_readm_int8(buffer_t *b, signed char *out, int n)
     buffer_readm(b, out, 1, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_int8(buffer_t *b, signed char value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_int8(buffer_t *b, const signed char *in, int n)
 {
@@ -87,12 +83,10 @@ void buffer_readm_uns8(buffer_t *b, unsigned char *out, int n)
     buffer_readm(b, out, 1, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_uns8(buffer_t *b, unsigned char value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_uns8(buffer_t *b, const unsigned char *in, int n)
 {
@@ -109,12 +103,10 @@ void buffer_readm_int16(buffer_t *b, short *out, int n)
     buffer_readm(b, out, 2, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_int16(buffer_t *b, short value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_int16(buffer_t *b, const short *in, int n)
 {
@@ -131,12 +123,10 @@ void buffer_readm_uns16(buffer_t *b, unsigned short *out, int n)
     buffer_readm(b, out, 2, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_uns16(buffer_t *b, unsigned short value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_uns16(buffer_t *b, const unsigned short *in, int n)
 {
@@ -153,12 +143,10 @@ void buffer_readm_int32(buffer_t *b, int *out, int n)
     buffer_readm(b, out, 4, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_int32(buffer_t *b, int value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_int32(buffer_t *b, const int *in, int n)
 {
@@ -175,12 +163,10 @@ void buffer_readm_uns32(buffer_t *b, unsigned int *out, int n)
     buffer_readm(b, out, 4, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_uns32(buffer_t *b, unsigned int value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_uns32(buffer_t *b, const unsigned int *in, int n)
 {
@@ -197,12 +183,10 @@ void buffer_readm_int64(buffer_t *b, long *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_int64(buffer_t *b, long value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_int64(buffer_t *b, const long *in, int n)
 {
@@ -219,12 +203,10 @@ void buffer_readm_uns64(buffer_t *b, unsigned long *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_uns64(buffer_t *b, unsigned long value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_uns64(buffer_t *b, const unsigned long *in, int n)
 {
@@ -241,12 +223,10 @@ void buffer_readm_float(buffer_t *b, float *out, int n)
     buffer_readm(b, out, 4, n);
 }
 
-#ifdef NONMATCHING
 void buffer_append_float(buffer_t *b, float value)
 {
     bufferAppend(b, value);
 }
-#endif
 
 void buffer_appendm_float(buffer_t *b, const float *in, int n)
 {
@@ -263,6 +243,8 @@ void buffer_readm_double(buffer_t *b, double *out, int n)
     buffer_readm(b, out, 8, n);
 }
 
+// NONMATCHING: 33/50 identical (48/50 aligned), same size: retail stores the value before the readOnly branch, ours in its
+// delay slot.
 #ifdef NONMATCHING
 void buffer_append_double(buffer_t *b, double value)
 {
