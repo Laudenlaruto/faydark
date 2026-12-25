@@ -16,6 +16,11 @@ You need your own copy of the game. Nothing from the disc is in this repo.
 
 ## Setup
 
+**Clone into a folder whose full path is 20 characters long**, for example `/home/me/ps2/faydark`. The original compiler's output can
+depend on the length of that path: in a longer one, 17 library files came out different and the last build step ended with
+just `Killed`. Other lengths may work but are not tested; see "A second checkout must have a path of the same length" in
+[docs/decompiling.md](docs/decompiling.md).
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 tools/build_binutils.sh                           # PS2 (R5900) binutils, ~5 min
