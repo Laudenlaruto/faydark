@@ -413,7 +413,7 @@ struct VoiceFlags {
 extern int soundFrameNm;
 extern int sequenceInProgress;
 extern int disableSoundPlaying;
-void soundPlaySound(_vagHeader *vag, Point3 *pos, float a, float b, float c);
+int soundPlaySound(_vagHeader *vag, Point3 *pos, float a, float b, float c);
 void pauseProcess(void);
 void runScreaming(void);
 void runSequences(void);
@@ -1213,5 +1213,89 @@ void soundRestore(bool all)
         sceSifCallRpc(gCd, 0x30, 0, &sbuffin, 0xC, sbuff_007DD840, 0x40, 0, 0);
     }
     sceSifCallRpc(gCd, 0x20, 0, &sbuffin, 0, sbuff_007DD840, 0x40, 0, 0);
+}
+#endif
+
+#ifdef NONMATCHING
+extern float sequenceVolume;
+int findChannel(void);
+
+// Starts a sound on a free voice, or queues it when it has a delay (in seconds). Returns the channel, or -1.
+// NONMATCHING: 28 bytes short, 279 of 343 aligned; retail tests `loops` a last time with a reload and orders
+// the clamp of the pitch and the command stores differently.
+int soundPlaySound(_vagHeader *vag, Point3 *pos, float rate, float volume, float delay)
+{
+    if (disableSoundPlaying)
+        return -1;
+    if (delay > 0.0f) {
+        for (int i = 0; i < 32; i++) {
+            DelaySound *d = &delaySoundList[i];
+            if (!d->frame) {
+                d->vag = vag;
+                if (pos) {
+                    d->pos = *pos;
+                    d->positioned = 1;
+                } else {
+                    d->positioned = 0;
+                }
+                d->f10 = rate;
+                d->f14 = volume * sequenceVolume;
+                d->frame = soundFrameNm + (int)(delay * 60.0f);
+                d->sequence = sequenceInProgress;
+                return -1;
+            }
+        }
+        return -1;
+    }
+    if ((short)vag->loops && sequenceInProgress != -1) {
+        for (int i = 0; i < 0x2B; i++) {
+            if (channelInfo[i].seq == sequenceInProgress && channelInfo[i].sound == (ChannelSound *)vag)
+                return -1;
+        }
+    }
+    if (vag->loops && sequenceInProgress == -1)
+        return -1;
+    int channel = findChannel();
+    if (channel == -1)
+        return -1;
+    int pitch = (int)(vag->pitch * rate);
+    channelInfo[channel].flags = 4;
+    channelInfo[channel].sound = (ChannelSound *)vag;
+    int core = channelVoiceInfo[channel].core;
+    int voice = channelVoiceInfo[channel].voice;
+    pitch = (pitch >? 0) <? 0x3FFF;
+    if (vag->loops)
+        channelInfo[channel].flags = 0x14;
+    channelInfo[channel].pitch = pitch;
+    channelInfo[channel].seq = sequenceInProgress;
+    if (sequenceInProgress != -1)
+        channelInfo[channel].spin = sequence[sequenceInProgress].id;
+    channelInfo[channel].volume = volume;
+    volume *= sequenceVolume;
+    if (sequenceInProgress != -1 && sequence[sequenceInProgress].paused)
+        channelInfo[channel].flags |= 8;
+    float left, right;
+    if (pos) {
+        if (sequenceInProgress != -1)
+            pan(*pos, sequence[sequenceInProgress].near, sequence[sequenceInProgress].far, &left, &right);
+        else
+            pan(*pos, 360.0f, 840.0f, &left, &right);
+    } else {
+        left = right = 1.0f;
+    }
+    left *= volume;
+    right *= volume;
+    if (left <= 0.0f && right <= 0.0f && !vag->loops)
+        return -1;
+    soundChangeVolume(channel, left, right);
+    int id = core | (voice << 1);
+    soundBatchCommand(1, id | 0x200, pitch);
+    soundBatchCommand(3, id | 0x2040, vag->spuAddr);
+    soundBatchCommand(1, id | 0x300, 0xFF);
+    soundBatchCommand(1, id | 0x400, 0x1FC0);
+    soundBatchCommand(3, id | 0x2140, 0x5000);
+    kons[core] |= 1 << voice;
+    koffs[core] &= ~(1 << voice);
+    return channel;
 }
 #endif
