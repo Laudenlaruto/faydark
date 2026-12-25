@@ -918,3 +918,10 @@ inline of its own (`area(r)`).
 - **A small `static inline` lookup with early returns** can reproduce retail's separate result path per branch; taking an
   `unsigned short` result into an `int` changes `bnezl` to `bgtzl` on a `<= 0` test.
 - **Order of consecutive struct stores** is worth permuting exhaustively when only registers differ (soundAddSound).
+- **GNU89 `__inline__` without `static`** emits the function at the end of the file and still inlines it into its callers.
+- **A libgcc helper declared and called by name** (`__divdi3`, `__muldi3`) is an ordinary call, so memory is read again
+  after it; the `/` and `*` operators let GCC keep the loaded value across the call (Reflection_coefficients).
+- **Folding a temporary into its expression** (`P[m] = P[m + 1] + ((K[m] * *r) >> 15)`) can move every register of a
+  loop when one `temp` variable is also used elsewhere in the function.
+- **The type of an out-pointer** (`int *` rather than `void **`) decides whether its store may move above earlier `int`
+  stores (type-based aliasing).

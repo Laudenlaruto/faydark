@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-25 (scheduled, 06:40-08:00 UTC): the LG codec (libgsm, src/lib/lgcodec/)
+- 6 functions matched: gsm_decode, Gsm_Decoder, Autocorrelation, Reflection_coefficients, APCM_quantization,
+  RPE_grid_selection. main/gsm_decode and main/Autocorrelation are `done`. Gsm_Preprocess also matches but is now
+  `__inline__` (used by the gsm_encode draft).
+- NONMATCHING (aligned counts): Gsm_RPE_Decoding 144/147 and Gsm_RPE_Encoding 186/189 (one sum in a0 vs a1),
+  Cut_Calculation_of_the_LTP_parameters 116/137 (registers only), Decoding_of_the_coded_Log_Area_Ratios 147/197
+  (temporaries of the constant multiplies), Short_term_analysis_filtering 165/256, Short_term_synthesis_filtering
+  174/250, lgCodecOpen 75/77, gsm_encode 285/577, Gsm_Coder 100/139; lgFrameDecode and lgFrameEncode are still drafts.
+- Tooling: tools/permute.py keeps a helper's body only when it is declared `static inline`, not `static __inline__`
+  (the latter gives a base score near 11000).
+
 ## 2026-12-25 (scheduled, 03:40-05:00 UTC): near-miss drafts
 - 17 functions matched: the two GSM short-term filters; VIKeyboard Init, DequeueKeyEvent and destructor;
   ~SpellWizardBeam; three libnet waits (CallRpc.c); Arenabeast::msg_moveCollision; textInit; padBigRumble;
