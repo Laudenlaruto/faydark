@@ -21,12 +21,15 @@ The full `ninja` check stays the authority; this is for iterating quickly.
 from __future__ import annotations
 
 import difflib
+import atexit
 import json
 import os
 import re
 import struct
+import signal
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
@@ -182,7 +185,13 @@ def main():
     orig = elf_syms(ORIG)
     retail = Retail(ORIG)
     # per-file paths: several matchers (agent, candidate service) may run at once
-    syms = syms_ld(path=OUT / f"{src.stem}.syms.ld")
+    # 8 MB each, so removed at the end, also when a timeout stops the run (12,514 of them had filled the disk, 2026-12-25)
+    fd, name = tempfile.mkstemp(prefix=f"{src.stem}.", suffix=".syms.ld", dir=OUT)
+    os.close(fd)
+    syms = Path(name)
+    atexit.register(syms.unlink, missing_ok=True)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    syms_ld(path=syms)
     linked = OUT / (src.stem + ".elf")
     script = OUT / f"{src.stem}.ld"
 
