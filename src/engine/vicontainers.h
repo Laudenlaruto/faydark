@@ -264,16 +264,17 @@ template <class T> VIList<T>::~VIList()
 
 template <class T> int VIList<T>::Add(const T &item)
 {
-    Node *n = new Node(item);
+    // Raw storage and a placement new, as in VIArray.
+    Node *n = new (operator new(sizeof(Node))) Node(item);
     if (!n)
         return -1;
     n->next = 0;
     n->prev = tail;
     if (tail)
         tail->next = n;
+    tail = n;
     if (!head)
         head = n;
-    tail = n;
     count++;
     return (int)tail;
 }

@@ -6808,3 +6808,12 @@ DestroyPool__t6VIPool1ZP13VIMaterialPal src/engine/vipool_destroy.cpp
 DestroyPool__t6VIPool1ZP15VIParticleMotif src/engine/vipool_destroy.cpp
 DestroyPool__t6VIPool1ZP8VISprite src/engine/vipool_destroy.cpp
 DestroyPool__t6VIPool1ZP20VIParticleDefinition src/engine/vipool_next.cpp
+Add__t6VIList1ZP10VIFlatFileRCP10VIFlatFile src/engine/vilist.cpp
+Add__t6VIList1ZP11VIGUIObjectRCP11VIGUIObject src/engine/vilist.cpp
+Add__t6VIList1ZP12VIPrimBufferRCP12VIPrimBuffer src/engine/vilist.cpp
+Add__t6VIList1ZP9VIGUIPageRCP9VIGUIPage src/engine/vilist.cpp
+Add__t6VIList1ZP9VISurfaceRCP9VISurface src/engine/vilist.cpp
+Add__t6VIList1ZPFG17VIXMLCallbackData_vRCPFG17VIXMLCallbackData_v src/engine/vilist.cpp
+Add__t6VIList1ZPcRCPc src/engine/vilist.cpp
+Clear__t6VIList1ZPFG17VIXMLCallbackData_v src/engine/vilist.cpp
+Clear__t6VIList1ZPc src/engine/vilist.cpp
