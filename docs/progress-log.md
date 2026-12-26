@@ -2,16 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
-## 2026-12-26 (scheduled, 01:10-02:30 UTC): engine messages, containers, bandwidth, VIRaster, sound device
-- 297 functions matched; 7,141 in total (38.759% of the main code; engine functions are counted apart).
+## 2026-12-26 (scheduled, 01:10-02:30 UTC): engine messages, containers, bandwidth, VIRaster, accessors
+- 325 functions matched; 7,169 in total (38.786% of the main code; engine functions are counted apart).
 - engine: message destructors, VIMap/VIMultiMap/VISet members (new vimap.h), VIVector and VIList instances,
   VIZoneRoom/VICSpritePartEmitter arrays, 11 bandwidth_t helpers, 48 VIRaster members (new viraster.h),
-  VISoundDevice, VIHSprite, VIScene and VIMaterial accessors (VIArray/VIVector gained an inline operator[]).
+  VISoundDevice, VIHSprite, VIScene, VIMaterial, VIUIWindow, VIPrimBuffer and VIEffectVolume members (VIArray/VIVector gained an inline operator[]).
 - NONMATCHING: VIMap insert/rotate/LinkFreeChain family (needs the same union alias as VIPool);
   VIRaster::GetMaterialPalEntry (registers), EnableAllLights (one move scheduled differently), SetZBias (order of
   register restores); VISoundDevice::NewPlayback/DeletePlayback (retail calls VILList::AddTail and VILNode::Remove
   out of line, vilist.h inlines them), BeginAdpcmTransfer (store order); VIMaterial::GetLayerColor and
-  SetLayerModulate.
+  SetLayerModulate; VIUIWindow::T(unsigned short) (retail does not tail call).
 - Not listed: several symbol_addrs.txt sizes are wrong (they cover the next function or cut it short), e.g.
   DestroyPool of VIMap/VIMultiMap, Allocate__t8VIVector1Z18VISceneDisplayElem, Clear__t7VIArray1Z14VIResourceElem.
   VIArray<VIRadialFloraInst>::Allocate needs a VU0 matrix clear.

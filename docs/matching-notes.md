@@ -962,3 +962,5 @@ inline of its own (`area(r)`).
   `#pragma implementation "x.h"` in one .cpp emits the in-class inline there (viraster.h).
 - **Constant stores in the wrong order:** for a run of independent stores the compiler often emits the last source
   statement first, then the others in order; write the retail first store last.
+- **Static member addressed with `lui` although it is small:** declare it as an unsized array
+  (`static int sBgmVersion[];`); the symbol name is unchanged and gp is not used.
