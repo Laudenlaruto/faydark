@@ -94,6 +94,18 @@ public:
     basic_string(const basic_string& str) : dat(str.rep()->grab()) {}
     basic_string(const charT* s) : dat(nilRep.grab()) { assign(s); }
 
+#ifdef BASICSTRING_ASSIGN
+    // Only for units that assign strings: declaring it changes the code of the inlined destructors elsewhere.
+    basic_string& operator=(const basic_string& str)
+    {
+        if (&str != this) {
+            rep()->release();
+            dat = str.rep()->grab();
+        }
+        return *this;
+    }
+
+#endif
     basic_string& replace(size_t pos1, size_t n1, const charT* s, size_t n2);
     basic_string& assign(const charT* s, size_t n) { return replace(0, npos, s, n); }
     basic_string& assign(const charT* s) { return assign(s, traits::length(s)); }

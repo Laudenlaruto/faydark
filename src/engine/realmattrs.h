@@ -6,6 +6,7 @@
 
 // The engine declares operator new as not throwing, so new-expressions check for null.
 void* operator new(__SIZE_TYPE__) throw();
+inline void* operator new(__SIZE_TYPE__, void* p) throw() { return p; }
 
 // SGI containers, declared only: engine units cannot include the library headers.
 template <class T> class allocator {};
@@ -24,6 +25,16 @@ class vector : public _Vector_base<T, Alloc> {
 public:
     explicit vector(const Alloc& a = Alloc()) : _Vector_base<T, Alloc>(a) {}
     vector& operator=(const vector& other);
+    void push_back(const T& x)
+    {
+        if (this->finish != this->endOfStorage) {
+            new (this->finish) T(x);
+            ++this->finish;
+        } else {
+            _M_insert_aux(this->finish, x);
+        }
+    }
+    void _M_insert_aux(T* position, const T& x);
 };
 
 namespace RealmService {
@@ -41,9 +52,44 @@ public:
     unsigned int size;          // 0x04
 };
 
-class GameAttrsNode;
-class GameStatsNode;
-class MatchGameNode;
+class GameAttrsNode {
+public:
+    GameAttrsNode();
+    GameAttrsNode(bool flag, const unsigned short* name, const unsigned short* value);
+    GameAttrsNode(const GameAttrsNode& other);
+    virtual ~GameAttrsNode();
+    GameAttrsNode& operator=(const GameAttrsNode& other);
+    bool flag;                  // 0x00
+    WString name;               // 0x04
+    WString value;              // 0x08
+};
+
+class GameStatsNode {
+public:
+    GameStatsNode();
+    GameStatsNode(const unsigned short* name, int value);
+    GameStatsNode(const GameStatsNode& other);
+    virtual ~GameStatsNode();
+    GameStatsNode& operator=(const GameStatsNode& other);
+    WString name;               // 0x00
+    int value;                  // 0x04
+};
+
+class MatchGameNode {
+public:
+    MatchGameNode();
+    MatchGameNode(unsigned int key, eRequiredLevel level);
+    MatchGameNode(const MatchGameNode& other);
+    virtual ~MatchGameNode();
+    MatchGameNode& operator=(const MatchGameNode& other);
+    unsigned short type;        // 0x00
+    unsigned int key;           // 0x04
+    WString text;               // 0x08
+    unsigned int number;        // 0x0C
+    unsigned int low;           // 0x10
+    unsigned int high;          // 0x14
+    eRequiredLevel level;       // 0x18
+};
 
 class MatchGameAttrsImp {
 public:
@@ -133,6 +179,12 @@ public:
 }
 
 namespace Base {
+void put(ByteStream& stream, const RealmService::MatchGameNode& value);
+void put(ByteStream& stream, const RealmService::GameAttrsNode& value);
+void put(ByteStream& stream, const RealmService::GameStatsNode& value);
+void get(ByteStream::ReadIterator& it, RealmService::MatchGameNode& value);
+void get(ByteStream::ReadIterator& it, RealmService::GameAttrsNode& value);
+void get(ByteStream::ReadIterator& it, RealmService::GameStatsNode& value);
 void put(ByteStream& stream, const RealmService::MatchGameAttrsImp& value);
 void put(ByteStream& stream, const RealmService::GameAttrsImp& value);
 void put(ByteStream& stream, const RealmService::GameStatsImp& value);
