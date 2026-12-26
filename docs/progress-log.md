@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 08:10-09:30 UTC): engine accessors, wrappers, constructors and small methods
-- 232 functions matched; 7,960 in total (40.310% of the main code; engine functions are counted apart).
+- 233 functions matched; 7,961 in total (40.312% of the main code; engine functions are counted apart).
 - engine: accessors, call wrappers, allocators, queue helpers, constructors without a vtable, and small methods across
   many units (one new file per unit).
 - **Build flag (needs a change on the host side):** none of the files in asm/srs has a `%gp_rel` access, so the
