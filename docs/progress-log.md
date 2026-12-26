@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 16:30-17:50 UTC): RealmService classes, engine constructors and destructors
-- 98 functions added to config/decompiled.txt; 8,273 in total (41.230% of the main code; engine functions are counted
+- 101 functions added to config/decompiled.txt; 8,276 in total (41.230% of the main code; engine functions are counted
   apart).
 - RealmService: attribute handles (realmservice_handles.cpp, realmattrs.h), Blob and its serializers
   (realmservice_blob.cpp, realmblob.h), attribute nodes (realmservice_nodes.cpp).
@@ -12,7 +12,7 @@ Newest first. One entry per working session / scheduled run.
 - NONMATCHING, mostly one scheduling, saved register or branch-likely difference (reasons in the files): the node copy
   and assign functions (bnez/bnezl); VIZone, TcpManager, VIUDPSocket (viowned_dtors); VIFlatFileDirectory, VIWnd,
   VIGUISelectionGrid (vilistowner_dtors); VIParticleSystem, VIFile, VIParticleDefinition (viengine_ctors);
-  VISpellEffectDriver (viengine_ctors2); Encryptor, VIGUIPage (vibig_dtors). VIGUIPage::SetSelector
+  VISpellEffectDriver (viengine_ctors2); VISoundSprite (viengine_ctors4); Encryptor, VIGUIPage (vibig_dtors). VIGUIPage::SetSelector
   (viguipage_selector.cpp) matches only with -G0.
 - Not solved, nothing committed: the `Res*::unpack` family, ReqUpdateGameData (pack and constructor), and the RealmService
   request destructors (about 28), which differ by bnez/bnezl even when compiled alone.

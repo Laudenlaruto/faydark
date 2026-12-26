@@ -8273,3 +8273,6 @@ __10VIZoneRoom src/engine/viengine_ctors2.cpp
 __12VIPrimBuffer src/engine/viengine_ctors2.cpp
 __14BlockAllocatorUiUi src/engine/viengine_ctors3.cpp
 __9VISurface src/engine/viengine_ctors3.cpp
+__13VIGroupSprite src/engine/viengine_ctors4.cpp
+__8VILoader src/engine/viengine_ctors4.cpp
+__14VICameraEffect src/engine/viengine_ctors4.cpp
