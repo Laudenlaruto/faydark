@@ -980,3 +980,10 @@ inline of its own (`area(r)`).
 - **`delete[]` then clear:** read the branch target to tell `if (p) delete[] p; p = 0;` from the braced form.
 - **Vector Distance:** needs a named temporary (`d = *this - v`) to get retail's stack frame.
 - **`t6VIPool1Z...` is `VIPool<T>`:** the 6 is the name length and the 1 the parameter count.
+
+## More matching notes (engine accessors and wrappers)
+- **Engine and `-G0`:** asm/srs has no `%gp_rel` access. A draft that differs only by `%gp_rel` versus `lui` is right;
+  check it with `--cflag=-G0` and leave it unlisted while the engine is built with `-G8`.
+- **Static member functions:** if the arguments sit one register lower than the mangled signature suggests (`a3` where
+  `t0` is expected), there is no `this`; declare the function `static`.
+

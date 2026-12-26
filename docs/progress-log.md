@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled, 08:10-09:30 UTC): engine accessors, wrappers, constructors and small methods
+- 205 functions matched; 7,933 in total (40.253% of the main code; engine functions are counted apart).
+- engine: accessors, call wrappers, allocators, queue helpers, constructors without a vtable, and small methods across
+  many units (one new file per unit).
+- **Build flag (needs a change on the host side):** none of the 1,613 files in asm/srs has a `%gp_rel` access, so the
+  engine looks built with `-G0`; config/cflags.txt gives it `-G8`. Drafts that read a scalar global or static member,
+  or a float literal one `lui` cannot load, therefore do not match. With `tools/match.py <file> --cflag=-G0` these
+  unlisted drafts matched in full: vilanguage.cpp 2/2, vifile_2.cpp 5/5, viguiobject_accessors.cpp 8/8,
+  viraster_16.cpp 1/1. Those files hold the drafts that are in the tree; the effect of `-G0` on already matched
+  engine functions is not measured.
+- main/GameObject_3: the 35 remaining functions (34 type_info, one `__vn`) are still blocked; unit stays `wip`.
+- Not listed (tried, no match): VIZone whole-zone query forwarders (retail passes the node through one shared call),
+  VINameSprite::Clear, VISpellEffect ctor, VIScene::StreamInCompleteActor, VICSprite::IsActionComplete,
+  VIHSprite::FindTrigger, VIMaterial::SetLayerMagFilter, VIMaterial::SetLayerUVSet, VIUITextScroll::Init,
+  VIWalkCamera orbit setters, VICSpriteCust::GetTintColor, VIPickSegment::GetHitNormal, VIScene::SetTimeOfDay.
+- Next: engine functions of 0x48-0x64 bytes (names matching VI*, excluding type_info and static initializers).
+
 ## 2026-12-26 (scheduled, 04:50-06:10 UTC): engine setters, accessors, vector math, small families
 - 284 functions matched; 7,728 in total (40.005% of the main code; engine functions are counted apart).
 - engine: string, color and dialog setters; 2-D vector and VIVect4 math; socket, connection, buffer, loader, wad file,
