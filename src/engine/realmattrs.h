@@ -31,6 +31,16 @@ namespace RealmService {
 enum eRequiredLevel { eRequiredLevel_0 };
 enum eGameOutcome { eGameOutcome_0 };
 
+class Blob {
+public:
+    Blob(const unsigned char* source, unsigned int length);
+    Blob(const Blob& other);
+    ~Blob();
+    Blob& operator=(const Blob& other);
+    unsigned char* data;        // 0x00
+    unsigned int size;          // 0x04
+};
+
 class GameAttrsNode;
 class GameStatsNode;
 class MatchGameNode;

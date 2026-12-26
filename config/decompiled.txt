@@ -8184,3 +8184,7 @@ _$_Q212RealmService9GameAttrs src/engine/realmservice_handles.cpp
 __Q212RealmService9GameStats src/engine/realmservice_handles.cpp
 __Q212RealmService9GameStatsRCQ212RealmService9GameStats src/engine/realmservice_handles.cpp
 _$_Q212RealmService9GameStats src/engine/realmservice_handles.cpp
+__Q212RealmService4BlobPCUcUi src/engine/realmservice_blob.cpp
+__Q212RealmService4BlobRCQ212RealmService4Blob src/engine/realmservice_blob.cpp
+_$_Q212RealmService4Blob src/engine/realmservice_blob.cpp
+__as__Q212RealmService4BlobRCQ212RealmService4Blob src/engine/realmservice_blob.cpp
