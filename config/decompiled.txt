@@ -7956,3 +7956,7 @@ FilterActor__18VIWalkCameraFilterR7VIScenei src/engine/viwalkcamerafilter.cpp
 Deallocate__6VIWave src/engine/viwave_2.cpp
 AddPage__20VIWndGenericRendererP9VIGUIPage src/engine/viwndgenericrenderer_8.cpp
 Begin__10VIZoneRoom src/engine/vizoneroom_5.cpp
+SetIntensity__12VIAtmospheref src/engine/viatmosphere_2.cpp
+Purge__17VIParticleEmitter src/engine/viparticlesystem.cpp
+SetFarPlane__7VISceneR8VICamera src/engine/viscene_8.cpp
+ParticleCount__C19VISpellEffectDriver src/engine/vispelleffectdriver_2.cpp
