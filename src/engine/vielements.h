@@ -73,4 +73,14 @@ struct VIEESurfCacheInfo { int unknown[21]; };
 struct VIEmitterEntry { int unknown[23]; };
 class VIWnd;
 
+// VIVector elements; sizes, and the members VIVector<T>::DestroyPool destroys.
+struct VIHSpriteNode {
+    int unknown0[12];
+    VIMatrix44 m30;
+    int unknown70[12];
+    VIMatrix44 mA0;
+    int unknownE0[8];
+};
+struct VISceneDisplayElem { int unknown[3]; };
+
 #endif

@@ -445,4 +445,123 @@ template <class T> int VIArray<T>::DestroyPool()
     return 0;
 }
 
+template <class T> class VIVector {
+public:
+    VIVector();
+    ~VIVector();
+    int Init(int n);
+    int Clear();
+    int Allocate();
+    int Add(const T &value);
+    int Add(); // default-constructed element
+    int DestroyPool();
+    int Begin() const { return size ? 0 : End(); }
+    int End() const { return 0x7FFFFFFF; }
+    int Next(int i) const { return i == size - 1 ? End() : i + 1; }
+
+    int size;        // 0x00
+    int capacity;    // 0x04
+    T *data;         // 0x08
+};
+
+template <class T> VIVector<T>::VIVector()
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+}
+
+template <class T> VIVector<T>::~VIVector()
+{
+    if (data) {
+        DestroyPool();
+        if (data)
+            delete[] (char *)data;
+    }
+}
+
+template <class T> int VIVector<T>::Init(int n)
+{
+    if (Clear() < 0)
+        return -1;
+    capacity = n;
+    return Allocate() < 0 ? -1 : 0;
+}
+
+template <class T> int VIVector<T>::Clear()
+{
+    if (data) {
+        if (DestroyPool() < 0)
+            return -1;
+        if (data)
+            delete[] (char *)data;
+    }
+    size = 0;
+    capacity = 0;
+    data = 0;
+    return 0;
+}
+
+template <class T> int VIVector<T>::Allocate()
+{
+    if (capacity) {
+        if (!data) {
+            data = (T *)new char[capacity * sizeof(T)];
+            if (!data)
+                return -1;
+        } else {
+            T *grown = (T *)new char[capacity * sizeof(T)];
+            if (!grown)
+                return -1;
+            for (int i = 0; i < size; i++)
+                new (&grown[i]) T(data[i]);
+            if (DestroyPool() < 0)
+                return -1;
+            if (data)
+                delete[] (char *)data;
+            data = grown;
+        }
+    }
+    return 0;
+}
+
+template <class T> int VIVector<T>::Add(const T &value)
+{
+    if (size == capacity) {
+        if (!size)
+            capacity = 1;
+        else
+            capacity = size * 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    new (&data[size]) T(value);
+    return size++;
+}
+
+template <class T> int VIVector<T>::Add()
+{
+    if (size == capacity) {
+        if (!size)
+            capacity = 1;
+        else
+            capacity = size * 2;
+        if (Allocate() < 0)
+            return -1;
+    }
+    new (&data[size]) T;
+    return size++;
+}
+
+template <class T> int VIVector<T>::DestroyPool()
+{
+    // The index advances before the element is destroyed, as in VIArray.
+    for (int i = Begin(); i != End();) {
+        int j = i;
+        i = Next(i);
+        data[j].~T();
+    }
+    return 0;
+}
+
 #endif
