@@ -30,18 +30,15 @@ public:
     HolyStrike(short heading, int rank, Point3 at, GameObject *caster, Skill *skill);
 };
 
-#ifdef NONMATCHING
-// NONMATCHING: 119/126, same size: only the saved registers differ (retail keeps rank in s3, the skill in s4 and
-// &f58 in s5; ours skill, &f58, rank).
 // A bolt that flies along its heading at 450 units a second leaving a trail; it picks out the creatures in front of it.
 HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk) : Projectile(at, caster, 0)
 {
     heading = h;
     if (caster)
         listOnewayLink(&f54, (ListHead *)caster, caster);
+    rank = r;
     stop = frameNm + 0xB4;
     hitFrom = frameNm + 0xF;
-    rank = r;
     skill = sk;
     dirX = icos(heading) * 450.0f;
     dirY = isin(heading) * 450.0f;
@@ -54,4 +51,3 @@ HolyStrike::HolyStrike(short h, int r, Point3 at, GameObject *caster, Skill *sk)
     objectAddToRunList(this);
     soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486460, D_004790D0), this, 1.0f);
 }
-#endif

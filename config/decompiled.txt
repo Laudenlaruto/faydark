@@ -8291,3 +8291,4 @@ lgAudWriteVag                                    src/lib/lgaud/lgaud.c
 lgAudAWrite                                      src/lib/lgaud/lgaudawrite.c
 lgAudAWriteVag                                   src/lib/lgaud/lgaudawrite.c
 process_mouse_data src/lib/lgkbm/lgkbm.c
+__10HolyStrikesiG6Point3P10GameObjectP5Skill     src/main/holystrikector.cpp
