@@ -1,4 +1,5 @@
 // srs/VIPad: analog stick scaling with a dead zone.
+// Unlisted: matches with -G0 only (the float literals).
 
 class VIPad {
 public:
