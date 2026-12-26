@@ -987,3 +987,12 @@ inline of its own (`area(r)`).
 - **Static member functions:** if the arguments sit one register lower than the mangled signature suggests (`a3` where
   `t0` is expected), there is no `this`; declare the function `static`.
 
+
+## More matching notes (engine release and create functions)
+- **Release by reference count:** `if (--r->refCount <= 0) { ...; if (pool.Erase(i) < 0) return -1; } return 0;`
+  gives retail's two separate return paths; an early `return 0` does not. A local `VIPool<T> &pool = member;` puts the
+  pool address in a saved register at entry.
+- **Null check around a constructor:** retail's `beqz` after `__builtin_new` is
+  `new (operator new(sizeof(T))) T` with the inline `throw()` placement form, not plain `new T`.
+- **Constructor store order:** if two zero stores around a member constructor call are swapped, assign them in the
+  constructor body in the other order.

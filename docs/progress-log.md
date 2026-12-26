@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled, 09:34-10:54 UTC): engine release/create families, sprites, collision, loader
+- 70 functions matched; 8,031 in total (40.549% of the main code; engine functions are counted apart).
+- engine: resource release and create functions (font, animation, spell effect, primitive buffer, surface, sound,
+  static lighting, loader, collision), sprite Release methods, VISceneQuery::EndQuery, VIEESurfCache::Clear,
+  particle motif creation, game options and wad file loading, and assorted small methods.
+- Upstream: the exact rows have all been tried; nothing new to integrate.
+- Unlisted drafts from this run (they compile, they do not match): vieesurfcache_free.cpp (RemoveFromFreeMap, 6 of 31 instructions), vilodsprite_level.cpp (SetLevelSprite, 29 of 31,
+  one `addu` operand order), viscene_12.cpp (GetNextColorBuffer), and vimath_vecmat.cpp
+  (operator*(VIVect3, VIMatrix33), NONMATCHING: retail keeps row pointers and a 16-byte frame).
+  vipad_5.cpp (ScaleStick) matches only with `--cflag=-G0` (see the 08:10 entry's build flag note).
+- Not listed (tried, no match): VIPool<VIEEBucket>::Next, VITCPSocket2::CheckPendingConnection and Close, the VIMap
+  FreeNode family, FindTrigger, VIGUIPage::SetSelector, VIMaterial::SetLayerMagFilter, VIZoneRoom::Vertex,
+  VIClipStack::Pop, VIWalkControl::Init (store order of the two trailing flags).
+- main/GameObject_3 is unchanged (`wip`, blocked).
+- Next: VILoader::Clear and Load, VISpellEffectDriver::Destroy, AdjustAlpha, and other engine functions of
+  0x88-0x100 bytes.
+
 ## 2026-12-26 (scheduled, 08:10-09:30 UTC): engine accessors, wrappers, constructors and small methods
 - 233 functions matched; 7,961 in total (40.312% of the main code; engine functions are counted apart).
 - engine: accessors, call wrappers, allocators, queue helpers, constructors without a vtable, and small methods across
