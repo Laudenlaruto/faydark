@@ -1,5 +1,7 @@
 // Small members of srs/VIGUIObject. The class is partial: only the members these functions touch.
 
+extern "C" char *strncpy(char *, const char *, unsigned int);
+
 class VIGUIObject {
 public:
     void SetSize(short a0, short a1);
@@ -7,6 +9,7 @@ public:
     void SetImageOffset(short a0, short a1);
     void SetAlpha(float a0);
     void SetPosition(short a0, short a1);
+    void SetName(const char *a0);
 
     char pad0[0x30 - 0x0];
     short f30;
@@ -55,4 +58,10 @@ void VIGUIObject::SetPosition(short a0, short a1)
     f30 = a0;
     f36 = a0;
     f32 = a1;
+}
+
+void VIGUIObject::SetName(const char *a0)
+{
+    if (a0)
+        strncpy((char *)this, a0, 0x1F);
 }

@@ -5,6 +5,7 @@
 class VIWalkCamera {
 public:
     int SetOrbitPitchAngle(float a0);
+    int ClearCameraForces();
 
     char pad0[0x1B0 - 0x0];
     float f1B0;
@@ -22,5 +23,12 @@ int VIWalkCamera::SetOrbitPitchAngle(float a0)
 {
     f208 = a0;
     f1B0 = a0;
+    return 0;
+}
+
+int VIWalkCamera::ClearCameraForces()
+{
+    f1C4.Set(0.0f, 0.0f, 0.0f);
+    f1D8 = 0.0f;
     return 0;
 }

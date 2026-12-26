@@ -7602,3 +7602,11 @@ vset_get_size__FP6vset_t src/engine/vset.cpp
 vset_contains__FP6vset_tPCv src/engine/vset.cpp
 vset_add__FP6vset_tPCv src/engine/vset.cpp
 vset_remove_all__FP6vset_t src/engine/vset.cpp
+ClearCameraForces__11VIFlyCamera src/engine/viflycamera.cpp
+SetTextColor__6VIFontRC10VIColor32F src/engine/vifont.cpp
+SetDefaults__13VIGameOptions src/engine/vigameoptions.cpp
+Hide__11VIGUIDialog src/engine/viguidialog.cpp
+SetName__11VIGUIObjectPCc src/engine/viguiobject_accessors.cpp
+SetEditLabel__9VIGUITextPCc src/engine/viguitext_accessors.cpp
+ClearCameraForces__12VIWalkCamera src/engine/viwalkcamera_accessors.cpp
+SetName__9VIGUIPagePCc src/engine/viguipage.cpp
