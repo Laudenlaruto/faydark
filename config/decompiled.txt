@@ -8271,3 +8271,5 @@ __14VIQueryTriList src/engine/viengine_ctors2.cpp
 __17VIGUIToggleButtonPCcP20VIWndGenericRendererP14VIGUIDataStore src/engine/viengine_ctors2.cpp
 __10VIZoneRoom src/engine/viengine_ctors2.cpp
 __12VIPrimBuffer src/engine/viengine_ctors2.cpp
+__14BlockAllocatorUiUi src/engine/viengine_ctors3.cpp
+__9VISurface src/engine/viengine_ctors3.cpp
