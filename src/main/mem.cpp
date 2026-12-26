@@ -319,14 +319,12 @@ void memScrambleFree()
     } while (n != first);
 }
 
-#ifdef NONMATCHING
-// 3/58 by the matcher, but the only differences are `move s0,a0; addiu s0,s0,-28` (retail adjusts a copy,
-// ours folds it into one addiu) and prev in a3 instead of a2; everything else is instruction-identical.
+// Gives a block back to the heap, joined with the next and the previous one when they are free.
 void memFree(void *p)
 {
+    memCheckHeapReal(D_00483B18, 0x247);
     MemNode *n = (MemNode *)p;
     n = (MemNode *)((char *)n - 0x1C);
-    memCheckHeapReal(D_00483B18, 0x247);
     int size = n->size;
     MemNode *next = n->next;
     MEM_FreeHeap += size + 0x1C;
@@ -341,14 +339,13 @@ void memFree(void *p)
     }
     MemNode *prev = n->prev;
     if (!prev->used && prev < n) {
-        prev->next = n->next;
-        prev->size = prev->size + n->size + 0x1C;
         n->used = 2;
+        prev->size = prev->size + n->size + 0x1C;
+        prev->next = n->next;
         n->next->prev = n->prev;
         movingNode = n->prev;
     }
 }
-#endif
 
 void memDeleteMarked(int group)
 {

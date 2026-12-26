@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (interactive, fifth): a search over statement order
+- Matched (3): drawWorldDynamicLight (219 instructions), memFree (58), Wraith's constructor (132). Found by a random
+  search over natural rewrites (order of statements and blocks, sides of comparisons), then read and cleaned by hand. soundStartStream is
+  exact too, but flips soundStartGlobalMusic later in the same file.
+
 ## 2026-12-26 (scheduled run, 19:50–21:10): Logitech libraries as C, HolyStrike's constructor
 - Units: main/setup_kbd_device and main/SkillHolyStrike. Total now 8292 functions, 41.444% of the main code (8276, 41.238% at the start).
 - The Logitech USB audio (src/lib/lgaud) and keyboard/mouse (src/lib/lgkbm) code is C: moved out of src/main and compiled as C, many of

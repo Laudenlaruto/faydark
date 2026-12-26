@@ -7,9 +7,7 @@ void modelResetOptionalParams();
 extern GameObject::resourceMap wraithResourceMap[];
 void objectAddToSlowRunList(GameObject *o);
 
-#ifdef NONMATCHING
-// 118/132 aligned, 0x20c vs 0x210: retail stores zero to list3C8 twice (the member initialiser after the Creature
-// constructor, and again after `fade`); the body's assignment gets the constant loads closer but one store is merged.
+// list3C8 is cleared twice, by its own initialiser and again after `fade`.
 Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResourceMap, (float)(int)(eRand() % 14 + 4), tags)
 {
     float ev = 0.3f;
@@ -17,9 +15,9 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     moveSpeed = 140.0f;
     turnSpeed = 1.2f;
     radius = 18.0f;
+    createdFrame = frameNm;
     fade = 100;
     list3C8.first = 0;
-    createdFrame = frameNm;
     damageTaken = 0;
     f58[3] = 1.0f;
     f58[2] = 1.0f;
@@ -39,7 +37,6 @@ Wraith::Wraith(Point3 pos, short h, char **tags) : Creature(pos, h, wraithResour
     s_wraithCount++;
     finishConstruction();
 }
-#endif
 
 // A wraith that is being fought by something else, and is much farther from it than this one, lets go of its target.
 int Wraith::isEnemy(GameObject *other)

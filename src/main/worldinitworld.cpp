@@ -626,9 +626,6 @@ int getDynamicLightNumber(PolysetHeader *ps)
 
 extern unsigned int eRandState;
 
-#ifdef NONMATCHING
-// 218/219 aligned, size equal: one float store of the light (at +0x24 or +0x1C, by the order of the first two statements) comes
-// before the worldCol stores here and after them in retail. Moving single stores around did not fix it.
 // Draws a dynamic light polyset: the light of its slot takes the radius its type asks for (steady, random, ramping or
 // flipping between a minimum and a maximum every `period` frames), and a halo sprite is drawn when asked.
 void drawWorldDynamicLight(PolysetHeader *ps)
@@ -684,15 +681,15 @@ void drawWorldDynamicLight(PolysetHeader *ps)
     if (d->type != 4) {
         if (radius > 299)
             radius = 299;
+        Point3 pos = at;
         if (radius < 0)
             radius = 0;
         float r = radius;
-        float inv = 1.0f / (r * r);
-        Point3 pos = at;
         short c0 = d->color[0], c1 = d->color[1], c2 = d->color[2], c3 = d->color[3];
         *(Point3 *)&l->x = pos;
         l->radius = r;
         l->worldRadius = r;
+        float inv = 1.0f / (r * r);
         l->worldDirW = 0.0f;
         l->colR = c0;
         l->colG = c1;
@@ -713,7 +710,6 @@ void drawWorldDynamicLight(PolysetHeader *ps)
                      d->haloA, lightHaloTexture, 0, 2);
     }
 }
-#endif
 
 extern short texmapstart;          // first cell of the level's grid of texture pages
 extern short texmapend;
