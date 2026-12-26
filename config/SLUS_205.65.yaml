@@ -2809,7 +2809,7 @@ segments:
       - [0x38CAC8, cpp, decomp/viflorasprite_2005]  # decompiled, see config/decompiled.txt
       - [0x38CB28, asm, srs/VIFloraSprite_2]  # 1 funcs
       - [0x38CBB0, cpp, decomp/viflorasprite_2006]  # decompiled, see config/decompiled.txt
-      - [0x38CBC0, asm, srs/VIFloraSprite_3]  # 2 funcs
+      - [0x38CC18, asm, srs/VIFloraSprite_3]  # 1 funcs
       - [0x38CCA0, asm, srs/VISplashFxProcess]  # 6 funcs
       - [0x38D858, asm, srs/VIFlyCamera]  # 10 funcs
       - [0x38E6B0, cpp, decomp/viflycamera_2007]  # decompiled, see config/decompiled.txt
@@ -3964,7 +3964,7 @@ segments:
       - [0x4ED8B8, cpp, decomp/visimplesprite_2660]  # decompiled, see config/decompiled.txt
       - [0x4ED8F8, asm, srs/VISimpleSprite_2]  # 3 funcs
       - [0x4EDA78, cpp, decomp/visimplesprite_2661]  # decompiled, see config/decompiled.txt
-      - [0x4EDA88, asm, srs/VISimpleSprite_3]  # 2 funcs
+      - [0x4EDAE0, asm, srs/VISimpleSprite_3]  # 1 funcs
       - [0x4EDB68, cpp, decomp/xpointer_2662]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
       - [0x4F3958, asm, srs/VIEnvRay]  # 3 funcs
