@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 04:50-06:10 UTC): engine setters, accessors, vector math, small families
-- 284 functions matched; 7,728 in total (40.006% of the main code; engine functions are counted apart).
+- 284 functions matched; 7,728 in total (40.005% of the main code; engine functions are counted apart).
 - engine: string, color and dialog setters; 2-D vector and VIVect4 math; socket, connection, buffer, loader, wad file,
   edit box and camera effect methods; red-black tree peek/free; DRDP address compare; Clock::stop; VIHSprite
   attachments; world/zone tree set-up; legal screen key handling.
