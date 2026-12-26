@@ -8092,3 +8092,15 @@ ParseZoneRoomStaticLightings__10VIESFParse src/engine/viesfparse_zone.cpp
 __12VIPointLight src/engine/vipointlight_ctor.cpp
 __11VIGUIDialog src/engine/viguidialog_ctor.cpp
 __19VIFlatFileDirectory src/engine/viflatfiledirectory_ctor.cpp
+_$_16VIParticleSprite src/engine/visprite_member_dtor.cpp
+_$_20VIEffectVolumeSprite src/engine/visprite_member_dtor.cpp
+_$_9VICSprite src/engine/vicsprite_dtor.cpp
+_$_16VIParticleSystem src/engine/viparticlesystem_dtor.cpp
+_$_19VISpellEffectSystem src/engine/viparticlesystem_dtor.cpp
+_$_4VIUI src/engine/viui_dtor.cpp
+_$_7VIWorld src/engine/viui_dtor.cpp
+_$_12VIWndMessage src/engine/viwndmessage_dtor.cpp
+_$_16VIWndReadMessage src/engine/viwndmessage_dtor.cpp
+_$_17VIWndStationLogin src/engine/viwndmessage_dtor.cpp
+VIEEDMASend__FiPv src/engine/vieeloadirx.cpp
+UL__C9VIWndEdit src/engine/viguitext_color.cpp

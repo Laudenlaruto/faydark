@@ -1,19 +1,22 @@
-// VIGUIText roll-over colour.
-struct VIColor32F {
-    float r, g, b, a;
+// Small accessors returning points.
+
+struct VIPoint {
+    VIPoint(const VIPoint &other) : x(other.x), y(other.y)
+    {
+    }
+    int x;
+    int y;
 };
 
-class VIGUIText {
+class VIWndEdit {
 public:
-    char pad0[0xA8];
-    VIColor32F rollColor;   // 0xA8
-    VIColor32F GetRollColor();
+    VIPoint UL() const;
+
+    char pad0[0x38];
+    VIPoint mUL;
 };
 
-#ifdef NONMATCHING
-// retail has jr; nop after the last sdr, ours fills the delay slot.
-VIColor32F VIGUIText::GetRollColor()
+VIPoint VIWndEdit::UL() const
 {
-    return rollColor;
+    return mUL;
 }
-#endif
