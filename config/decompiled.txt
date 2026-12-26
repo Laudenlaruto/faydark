@@ -7704,3 +7704,10 @@ Free__8VIWidget src/engine/viwidget.cpp
 SetText__9VIWndEditPCUs src/engine/viwndedit.cpp
 SetText__9VIWndEditPCc src/engine/viwndedit.cpp
 Free__9VIWndEula src/engine/viwndeula.cpp
+Reset__9VICollide src/engine/vicollide.cpp
+SetWorld__9VICollideRC10VIMatrix44 src/engine/vicollide.cpp
+AbortOpen__9VIObjFile src/engine/viobjfile.cpp
+Close__9VIConsole src/engine/viconsole_close.cpp
+Magnitude__C7VIVect4 src/engine/vivect4.cpp
+Distance__C7VIVect4RC7VIVect4 src/engine/vivect4.cpp
+DistanceSquared__C7VIVect4RC7VIVect4 src/engine/vivect4.cpp

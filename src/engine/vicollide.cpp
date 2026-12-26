@@ -18,6 +18,8 @@ struct VICollBufferPool {
 };
 #include "vimath.h"
 
+extern "C" void sceVu0CopyMatrix(void *, const void *);
+
 
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
@@ -29,6 +31,8 @@ public:
     VICollBuffer *CollBuffer(int a0);
     int ShareCollBuffer(int a0);
     int Init();
+    int Reset();
+    int SetWorld(const VIMatrix44 &a0);
     int SetPreTranslations(int a0, VIVect3 *a1);
 
     char pad0[0x10 - 0x0];
@@ -72,5 +76,21 @@ int VICollide::Init()
 int VICollide::SetPreTranslations(int a0, VIVect3 *a1)
 {
     memcpy(&f90, a1, a0 * sizeof(VIVect3));
+    return 0;
+}
+
+int VICollide::Reset()
+{
+    if (Clear() < 0)
+        return -1;
+    ((VIMatrix44 *)&f10)->Identity();
+    ((VIMatrix44 *)&f50)->Identity();
+    return 0;
+}
+
+int VICollide::SetWorld(const VIMatrix44 &a0)
+{
+    sceVu0CopyMatrix((VIMatrix44 *)&f10, &a0);
+    ((VIMatrix44 *)&f50)->InvertAffine(*(VIMatrix44 *)&f10);
     return 0;
 }

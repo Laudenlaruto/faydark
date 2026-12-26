@@ -229,9 +229,14 @@ public:
     float x, y, z, w;
 
     VIVect4() { x = 0.0f; y = 0.0f; z = 0.0f; w = 0.0f; }
+    VIVect4(float ax, float ay, float az, float aw) { x = ax; y = ay; z = az; w = aw; }
+    VIVect4 operator-(const VIVect4 &v) const { return VIVect4(x - v.x, y - v.y, z - v.z, w - v.w); }
     VIVect4 &operator=(const VIVect4 &v) { x = v.x; y = v.y; z = v.z; w = v.w; return *this; }
     VIVect4 &operator=(const VIVect4D &v);
     int Normalize();
+    float Magnitude() const;
+    float Distance(const VIVect4 &v) const;
+    float DistanceSquared(const VIVect4 &v) const;
 
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }
@@ -247,6 +252,7 @@ public:
 
     ~VIMatrix44();
     void Identity();
+    void InvertAffine(const VIMatrix44 &m);
     void Zero();
     void Transpose();
     void Transpose(const VIMatrix44 &m);
