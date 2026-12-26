@@ -7727,3 +7727,4 @@ Init__11VIWorldTreeii src/engine/viworld_trees.cpp
 Init__10VIZoneTreeii src/engine/viworld_trees.cpp
 Clear__7VIWorld src/engine/viworld_trees.cpp
 OnKeyDown__10VIWndLegali src/engine/viwndlegal_key.cpp
+AdjustX__11VIGUIObject src/engine/viguiobject_adjust.cpp

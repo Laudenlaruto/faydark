@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 04:50-06:10 UTC): engine setters, accessors, vector math, small families
-- 283 functions matched; 7,727 in total (40.003% of the main code; engine functions are counted apart).
+- 284 functions matched; 7,728 in total (40.006% of the main code; engine functions are counted apart).
 - engine: string, color and dialog setters; 2-D vector and VIVect4 math; socket, connection, buffer, loader, wad file,
   edit box and camera effect methods; red-black tree peek/free; DRDP address compare; Clock::stop; VIHSprite
   attachments; world/zone tree set-up; legal screen key handling.
@@ -14,7 +14,7 @@ Newest first. One entry per working session / scheduled run.
   VIZone *Leaf queries (registers), VITCPSocket2/VIUDPSocket::Close, VILightning::SetColor, VIGUIText color getters,
   VIFont::SetTextColor, VIBattleMusic::Init, VIWalkCamera orbit setters, VIUIWindow::CountLines,
   VISpellEffectSystem::NewPlayback/DeletePlayback (retail calls VILList::AddTail out of line).
-- Next: the VIPool DestroyPool instances and VIGUIObject::AdjustX/Y in the 0x58-0x70 byte range are untried.
+- Next: the VIPool DestroyPool instances in the 0x58-0x70 byte range are untried.
 
 ## 2026-12-26 (scheduled, 03:00-04:20 UTC): engine RealmService
 - 275 functions matched; 7,444 in total (39.705% of the main code; engine functions are counted apart).
