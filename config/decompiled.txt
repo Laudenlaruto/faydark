@@ -7141,3 +7141,12 @@ GetLayerBlendMode__10VIMateriali src/engine/vimaterial.cpp
 SetLayerUVTransform__10VIMaterialiRC10VIMatrix33 src/engine/vimaterial.cpp
 SetLayerBlendMode__10VIMateriali16VIAlphaBlendMode src/engine/vimaterial.cpp
 SetLayerUVRate__10VIMaterialiRC7VIVect2 src/engine/vimaterial.cpp
+T__10VIUIWindowPCc src/engine/viuiwindow.cpp
+T__10VIUIWindowPCUs src/engine/viuiwindow.cpp
+ResetTickPulse__10VIUIWindow src/engine/viuiwindow.cpp
+IsOpen__C10VIUIWindow src/engine/viuiwindow.cpp
+Open__10VIUIWindowb src/engine/viuiwindow.cpp
+IsClosed__C10VIUIWindow src/engine/viuiwindow.cpp
+Close__10VIUIWindowb src/engine/viuiwindow.cpp
+IsOpening__C10VIUIWindow src/engine/viuiwindow.cpp
+IsClosing__C10VIUIWindow src/engine/viuiwindow.cpp

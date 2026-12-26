@@ -1,12 +1,47 @@
 // Small accessors of srs/VIUIWindow. The classes are partial: only the members these functions touch.
 
+class VITimer {
+public:
+    static long GetTime();
+};
+
+class VIStringTable {
+public:
+    unsigned short *GetString(int id, int language);
+
+    char pad0[0x30];
+    int language;               // 0x30
+};
+
+class VIString {
+public:
+    static int str8to16(unsigned short *out, unsigned int size, const char *in);
+};
+
+extern unsigned short sConvert16[];
+
 class VIUIWindow {
 public:
     ~VIUIWindow();
     void Free();
+    unsigned short *T(const char *text);
+    const unsigned short *T(const unsigned short *text);
+    unsigned short *T(unsigned short id);
+    void ResetTickPulse();
+    int IsOpening() const;
+    int IsOpen() const;
+    void Open(bool now);
+    int IsClosing() const;
+    int IsClosed() const;
+    void Close(bool now);
 
-    char pad0[0x24 - 0x0];
+    VIStringTable *strings;     // 0x00
+    char pad4[0x24 - 0x4];
     int f24;
+    float openAmount;           // 0x28: 0 closed, 1 open
+    float openDirection;        // 0x2C: 1 opening, -1 closing
+    char pad30[0x160 - 0x30];
+    long tickStart;             // 0x160
 };
 
 void VIUIWindow::Free()
@@ -16,4 +51,68 @@ void VIUIWindow::Free()
 
 VIUIWindow::~VIUIWindow()
 {
+}
+
+unsigned short *VIUIWindow::T(const char *text)
+{
+    VIString::str8to16(sConvert16, 0x800, text);
+    return sConvert16;
+}
+
+const unsigned short *VIUIWindow::T(const unsigned short *text)
+{
+    return text;
+}
+
+#ifdef NONMATCHING
+// Retail does not make the GetString call a tail call.
+unsigned short *VIUIWindow::T(unsigned short id)
+{
+    return strings->GetString(id, strings->language);
+}
+#endif
+
+void VIUIWindow::ResetTickPulse()
+{
+    tickStart = VITimer::GetTime();
+}
+
+int VIUIWindow::IsOpening() const
+{
+    int result = 0;
+    if (openAmount < 1.0f)
+        result = openDirection == 1.0f;
+    return result;
+}
+
+int VIUIWindow::IsOpen() const
+{
+    return openAmount == 1.0f;
+}
+
+void VIUIWindow::Open(bool now)
+{
+    if (now)
+        openAmount = 1.0f;
+    openDirection = 1.0f;
+}
+
+int VIUIWindow::IsClosing() const
+{
+    int result = 0;
+    if (openAmount > 0.0f)
+        result = openDirection == -1.0f;
+    return result;
+}
+
+int VIUIWindow::IsClosed() const
+{
+    return openAmount == 0.0f;
+}
+
+void VIUIWindow::Close(bool now)
+{
+    if (now)
+        openAmount = 0.0f;
+    openDirection = -1.0f;
 }
