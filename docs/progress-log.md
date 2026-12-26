@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 08:10-09:30 UTC): engine accessors, wrappers, constructors and small methods
-- 205 functions matched; 7,933 in total (40.253% of the main code; engine functions are counted apart).
+- 232 functions matched; 7,960 in total (40.310% of the main code; engine functions are counted apart).
 - engine: accessors, call wrappers, allocators, queue helpers, constructors without a vtable, and small methods across
   many units (one new file per unit).
 - **Build flag (needs a change on the host side):** none of the files in asm/srs has a `%gp_rel` access, so the
@@ -16,7 +16,8 @@ Newest first. One entry per working session / scheduled run.
 - Not listed (tried, no match): VIZone whole-zone query forwarders (retail passes the node through one shared call),
   VINameSprite::Clear, VISpellEffect ctor, VIScene::StreamInCompleteActor, VICSprite::IsActionComplete,
   VIHSprite::FindTrigger, VIMaterial::SetLayerMagFilter, VIUITextScroll::Init,
-  VIWalkCamera orbit setters, VICSpriteCust::GetTintColor, VIPickSegment::GetHitNormal, VIScene::SetTimeOfDay.
+  VIWalkCamera orbit setters, VICSpriteCust::GetTintColor, VIPickSegment::GetHitNormal, VIScene::SetTimeOfDay, VIWndDnas::Init, VIWorld::CalcTerrainProfile,
+  VIHSprite::Last, VIObjFile::Flush, VIRaster::SetZBias.
 - Next: engine functions of 0x48-0x64 bytes (names matching VI*, excluding type_info and static initializers).
 
 ## 2026-12-26 (scheduled, 04:50-06:10 UTC): engine setters, accessors, vector math, small families
