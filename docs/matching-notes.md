@@ -996,3 +996,14 @@ inline of its own (`area(r)`).
   `new (operator new(sizeof(T))) T` with the inline `throw()` placement form, not plain `new T`.
 - **Constructor store order:** if two zero stores around a member constructor call are swapped, assign them in the
   constructor body in the other order.
+
+## Engine classes (2026-12-26)
+
+- **Place the vtable pointer with a layout base class.** GCC 2 puts it after the members of the class that introduces
+  the first virtual, so members before it go in a plain base class and members after it in the derived class.
+- **Inline member methods and accessors fix base registers.** `mGrid.Init(w, h)` forms the member's address in a saved
+  register, and `Room(i)` or `Anim(i)` accessors change `addu` operand order.
+- **Engine globals behave like `-G0`.** Declaring them as unsized arrays (`extern int g[];`, then `g[0]`) avoids
+  gp-relative accesses; float and small string literals still go gp-relative under `-G8`.
+- **A different result register can mean a returned value.** `li v1,1` in retail against `li v0,1` in ours: the
+  function returns the callee's result.

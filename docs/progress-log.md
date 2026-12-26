@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled, 14:50-16:10 UTC): engine constructors, destructors, parsers, loaders and UI
+- 140 functions added to config/decompiled.txt; 8,174 in total (40.899% of the main code; engine functions are counted
+  apart).
+- engine: constructors and destructors, ESF parse functions, query forwarders, list clears, file seeking, loaders,
+  collision entry points, window and dialog methods, prompt, blit and emitter functions.
+- Upstream: no candidates left to integrate.
+- Drafts that compile but do not match are under `#ifdef NONMATCHING`, each with its reason, in: viclipstack_entry.cpp, viclipstack_gettop.cpp, vicsprite_face.cpp, vieeloadirx.cpp, vifile_cdready.cpp, vigetexpansionflags_small.cpp, viguidialog_dtor.cpp, viguipage_input.cpp, viguipage_internalinit.cpp, vimaterial_filltype.cpp, vinamesprite_ctor.cpp, vipicksegment_hit.cpp, vipointlight_color.cpp, viradialflora_swatch.cpp, virealminterface_disconnect.cpp, virfont_ctor.cpp, virfont_findchar.cpp, viscene_nextactor.cpp, viscene_rastersprite.cpp, viscene_releaseactor.cpp, viscene_uisprite.cpp, visceneoutdoorsfilter_actor.cpp, visetmcsessionid.cpp, vispelleffect_ctor.cpp, vispelleffect_process.cpp, vispelleventdriver_destroy.cpp, visplashfx_reset.cpp, vistation_eula.cpp, vistreamaudiosprite_init.cpp, vistringtable_get.cpp, visurface_lockmip.cpp, vitimer_close.cpp, viusocket_free.cpp, viwalkcamera_behind.cpp, viwalkcamera_defpitch.cpp, viwnd_drawself.cpp, viwnd_scroll.cpp, viwnd_setui.cpp, viwndcombo_draw.cpp, viwnddnas_status.cpp, viwndedit_sound.cpp, viwndlegal_draw.cpp, viwndmcerr_session.cpp, viwndpatcher_message.cpp, viwndrenderer_endedit.cpp, viwndstation_init.cpp, vixm_ctor.cpp, vizone_leaf.cpp, vizone_leafquery.cpp.
+- main/GameObject_3 is unchanged (`wip`, blocked).
+- Next: the wrapped register-allocation drafts are farm material (viscene_rastersprite.cpp is one `addu` operand order
+  off); then more engine functions of 0x30-0xA0 bytes.
+
 ## 2026-12-26 (scheduled, 09:34-10:54 UTC): engine release/create families, sprites, collision, loader
 - 72 functions matched; 8,033 in total (40.557% of the main code; engine functions are counted apart).
 - engine: resource release and create functions (font, animation, spell effect, primitive buffer, surface, sound,
