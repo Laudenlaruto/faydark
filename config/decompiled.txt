@@ -7723,3 +7723,6 @@ Detach__9VIHSpriteiR7VIScene src/engine/vihsprite_attach.cpp
 GetNextAttach__C9VIHSpritei src/engine/vihsprite_attach.cpp
 GetPrevAttach__C9VIHSpritei src/engine/vihsprite_attach.cpp
 GetLastAttach__C9VIHSprite src/engine/vihsprite_attach.cpp
+Init__11VIWorldTreeii src/engine/viworld_trees.cpp
+Init__10VIZoneTreeii src/engine/viworld_trees.cpp
+Clear__7VIWorld src/engine/viworld_trees.cpp
