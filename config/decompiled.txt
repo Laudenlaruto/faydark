@@ -7150,3 +7150,14 @@ IsClosed__C10VIUIWindow src/engine/viuiwindow.cpp
 Close__10VIUIWindowb src/engine/viuiwindow.cpp
 IsOpening__C10VIUIWindow src/engine/viuiwindow.cpp
 IsClosing__C10VIUIWindow src/engine/viuiwindow.cpp
+Lock__12VIPrimBuffer src/engine/viprimbuffer.cpp
+UV0__12VIPrimBufferR7VIVect2 src/engine/viprimbuffer.cpp
+UV1__12VIPrimBufferR7VIVect2 src/engine/viprimbuffer.cpp
+Normal__12VIPrimBufferR7VIVect3 src/engine/viprimbuffer.cpp
+Color__12VIPrimBufferR9VIColor32 src/engine/viprimbuffer.cpp
+VertexGroup__12VIPrimBuffers src/engine/viprimbuffer.cpp
+UV0__12VIPrimBufferR10VIVect2S16 src/engine/viprimbuffer.cpp
+UV1__12VIPrimBufferR10VIVect2S16 src/engine/viprimbuffer.cpp
+Normal__12VIPrimBufferR9VIVect3S8 src/engine/viprimbuffer.cpp
+Bones__12VIPrimBufferR9VIVect4U8 src/engine/viprimbuffer.cpp
+Weights__12VIPrimBufferR9VIVect4S8 src/engine/viprimbuffer.cpp
