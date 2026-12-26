@@ -3076,7 +3076,7 @@ segments:
       - [0x3C5AB0, cpp, decomp/viuiwindow_2164]  # decompiled, see config/decompiled.txt
       - [0x3C5AF0, asm, srs/VIUIWindow_4]  # 3 funcs
       - [0x3C5DB0, cpp, decomp/viuiwindow_2165]  # decompiled, see config/decompiled.txt
-      - [0x3C5DD0, asm, srs/VIUIWindow_5]  # 3 funcs
+      - [0x3C5E00, asm, srs/VIUIWindow_5]  # 2 funcs
       - [0x3C5FB8, cpp, decomp/viuiwindow_2166]  # decompiled, see config/decompiled.txt
       - [0x3C60D8, asm, srs/VIUIWindow_6]  # 1 funcs
       - [0x3C61B0, cpp, decomp/viuiwindow_2_2167]  # decompiled, see config/decompiled.txt
@@ -3622,7 +3622,6 @@ segments:
       - [0x44A600, cpp, decomp/vipointlight_2_2494]  # decompiled, see config/decompiled.txt
       - [0x44A640, asm, srs/VIWndOptions]  # 17 funcs
       - [0x44CC08, cpp, decomp/viwndoptions_2495]  # decompiled, see config/decompiled.txt
-      - [0x44CC10, asm, srs/VIWndOptions_2]  # 1 funcs
       - [0x44CC60, asm, srs/Base_MD5]  # 27 funcs
       - [0x4506A0, asm, srs/VIFile_4]  # 11 funcs
       - [0x4516A0, cpp, decomp/vifile_2_2496]  # decompiled, see config/decompiled.txt

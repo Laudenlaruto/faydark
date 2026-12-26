@@ -8205,3 +8205,5 @@ _$_Q212RealmService13MatchGameNode src/engine/realmservice_nodes.cpp
 _$_Q212RealmService13GameStatsNode src/engine/realmservice_nodes.cpp
 put__4BaseRQ24Base10ByteStreamRCQ212RealmService4Blob src/engine/realmservice_blob.cpp
 get__4BaseRQ34Base10ByteStream12ReadIteratorRQ212RealmService4Blob src/engine/realmservice_blob.cpp
+CountLines__10VIUIWindowPCUsi src/engine/viuiwindow.cpp
+Back__12VIWndOptions src/engine/viwndoptions.cpp
