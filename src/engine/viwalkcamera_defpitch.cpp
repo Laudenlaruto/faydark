@@ -12,9 +12,12 @@ public:
     float defPitch;     // 0x268
 };
 
+#ifdef NONMATCHING
+// store order of the three pitch fields differs.
 int VIWalkCamera::SetDefOrbitPitchAngle(float a)
 {
     defPitch = a;
     SetOrbitPitchAngle(a);
     return 0;
 }
+#endif

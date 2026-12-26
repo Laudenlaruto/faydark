@@ -12,7 +12,10 @@ public:
     int FilterActor(VIScene &scene, int actor);
 };
 
+#ifdef NONMATCHING
+// 4/5: retail ends in sltiu, ours in xori.
 int VISceneOutdoorsFilter::FilterActor(VIScene &scene, int actor)
 {
     return ((VISceneFilterActor *)actor)->Indoor() == 0;
 }
+#endif

@@ -8043,3 +8043,13 @@ clientLeaveGame__16VIRealmInterface src/engine/virealminterface_leave.cpp
 __13VIActorFilter src/engine/viactorfilter_ctor.cpp
 __13VISceneFilter src/engine/viactorfilter_ctor.cpp
 __18VIGUISelectionGrid src/engine/viguiselectiongrid_ctor.cpp
+__14VIGUIDataModel9ModelType src/engine/viguidatamodel_type.cpp
+Magnitude__C7VIVect2 src/engine/vivect2_magnitude.cpp
+SetColor__12VIPointLightR10VIColor32F src/engine/vipointlight_color.cpp
+SetWeaponTrail__9VICSpriteiR10VIColor32F src/engine/vicsprite_trail.cpp
+GetActorTransform__7VISceneiR10VIMatrix44 src/engine/viscene_actortransform.cpp
+SetActorScale__7VISceneif src/engine/viscene_actorscale.cpp
+__10VIFlatFile14VIFlatFileType src/engine/viflatfile_ctor.cpp
+GetActorSpriteType__C7VIScenei src/engine/viscene_spritetype.cpp
+__6VIWave src/engine/viwave_ctor.cpp
+EnableCr__9VIWndEditi src/engine/viwndedit_enablecr.cpp
