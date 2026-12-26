@@ -532,8 +532,8 @@ section, one bullet each, subject in bold first.
   constructs. The plain drafts are back in `#ifdef NONMATCHING` and the commits (e5975c98 and its neighbours) show what
   was tried. What is open: retail loads the float literals first and stores in an order that GCC's scheduler reorders
   from plain stores. A near miss for the permuter, not a reason for volatile.
-- `Vehicle::startGuessForce` and `Vehicle::startForces` (stubs13.cpp) matched only with volatile zero stores: unlisted,
-  with a FAKEMATCH note.
+- `Vehicle::startGuessForce` (stubs13.cpp) had matched only with volatile zero stores. The plain code is a chain, `f->z = f->y = f->x = 0.0f`,
+  for each of the two points: before calling a store order impossible, try the chains in all six orders.
 - `tools/fakematch.py --new-since <rev>` lists the constructs gained since a commit; the agent's push is refused while
   `--new-since origin/main` reports anything. fakematch now also flags `__asm__("...")` labels and literal-pool float
   externs (about 430 older ones remain: `tools/lit_convert.py` converts them).

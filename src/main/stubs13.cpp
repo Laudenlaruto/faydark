@@ -198,8 +198,7 @@ int Vehicle::getClosestSeat(Point3 *p)
     return best;
 }
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches only with the six zero stores made through volatile pointers (retail's store order).
+// Starts a guess of the vehicle's motion from where it is, with no force and no turning force yet.
 void Vehicle::startGuessForce()
 {
     char *o = (char *)this;
@@ -207,17 +206,11 @@ void Vehicle::startGuessForce()
     *(Point3 *)(o + 0x278) = *(Point3 *)(o + 0x4B0);
     *(Point3 *)(o + 0x26C) = *(Point3 *)(o + 0x10);
     *(Quad16 *)(o + 0x44C) = *(Quad16 *)(o + 0x43C);
-    volatile float *f = (volatile float *)(o + 0x7E0);
-    volatile float *g = (volatile float *)(o + 0x7EC);
-    float z = 0.0f;
-    f[2] = z;
-    f[0] = z;
-    f[1] = z;
-    g[2] = z;
-    g[0] = z;
-    g[1] = z;
+    Point3 *f = (Point3 *)(o + 0x7E0);
+    Point3 *g = (Point3 *)(o + 0x7EC);
+    f->z = f->y = f->x = 0.0f;
+    g->z = g->y = g->x = 0.0f;
 }
-#endif
 
 
 float Vehicle::getEngineTorque()

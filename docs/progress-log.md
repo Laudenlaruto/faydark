@@ -18,6 +18,10 @@ Newest first. One entry per working session / scheduled run.
 - main/GameObject_3 is unchanged (`wip`, blocked).
 - Next: VILoader::Clear and Load, VISpellEffectDriver::Destroy, AdjustAlpha, and other engine functions of
   0x88-0x100 bytes.
+## 2026-12-25 (interactive, fifth): audit, Vehicle::startGuessForce
+- Audit of everything listed: each of the 6,723 functions comes from its own source in the built game, none of the main code's stopped
+  matching, and a fresh clone at a path of the same length builds byte-identical. match.py's symbol files had filled the disk (fixed).
+- Matched (1): Vehicle::startGuessForce, without the volatile stores it was held back for (chained assignments).
 
 ## 2026-12-26 (scheduled, 08:10-09:30 UTC): engine accessors, wrappers, constructors and small methods
 - 233 functions matched; 7,961 in total (40.312% of the main code; engine functions are counted apart).

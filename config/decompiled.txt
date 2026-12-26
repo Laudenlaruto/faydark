@@ -8033,3 +8033,4 @@ CreateMotif__22VIParticleDefinitionEx         src/engine/viparticledefinitionex_
 Clear__13VIEESurfCache                        src/engine/vieesurfcache_clear.cpp
 AdjustAlpha__11VIGUIObject                    src/engine/viguiobject_alpha.cpp
 Allocate__6VIWaveR13VISoundDevice             src/engine/viwave_allocate.cpp
+startGuessForce__7Vehicle src/main/stubs13.cpp
