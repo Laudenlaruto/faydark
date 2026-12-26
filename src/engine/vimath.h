@@ -405,6 +405,8 @@ class VISphere {
 public:
     VIVect3 c;      // 0x00
     float r;        // 0x0C
+
+    int Init(const class VIBBox &box);
 };
 
 // An axis-aligned box: min corner, max corner.
