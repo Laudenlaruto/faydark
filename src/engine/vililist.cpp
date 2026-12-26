@@ -110,25 +110,16 @@ int VILList::Index(VILNode *n) const
 }
 
 // The i-th node; 0 when there is none.
-#ifdef NONMATCHING
-// 11/20, 20 bytes over: retail checks i < 0 after loading head and leaves the loop through one return 0.
 VILNode *VILList::Node(int i) const
 {
     VILNode *p = head;
-    if (i < 0)
-        return 0;
-    int k = 0;
-    while (p->next) {
+    for (int k = 0; k <= i && p->next; k++) {
         if (k == i)
             return p;
         p = p->next;
-        k++;
-        if (i < k)
-            return 0;
     }
     return 0;
 }
-#endif
 
 VILNode *VILList::Find(const char *name) const
 {
