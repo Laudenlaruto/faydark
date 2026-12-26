@@ -2837,7 +2837,7 @@ segments:
       - [0x39EF38, cpp, decomp/clock_2014]  # decompiled, see config/decompiled.txt
       - [0x39EF48, asm, srs/Clock]  # 1 funcs
       - [0x39EF60, cpp, decomp/clock_2015]  # decompiled, see config/decompiled.txt
-      - [0x39EFE8, asm, srs/Clock_2]  # 2 funcs
+      - [0x39F050, asm, srs/Clock_2]  # 1 funcs
       - [0x39F0D0, cpp, decomp/clock_2016]  # decompiled, see config/decompiled.txt
       - [0x39F0E0, asm, srs/uassertf]  # 3 funcs
       - [0x39F228, asm, srs/VIGetGameCode]  # 2 funcs

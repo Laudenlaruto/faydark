@@ -7711,3 +7711,4 @@ Close__9VIConsole src/engine/viconsole_close.cpp
 Magnitude__C7VIVect4 src/engine/vivect4.cpp
 Distance__C7VIVect4RC7VIVect4 src/engine/vivect4.cpp
 DistanceSquared__C7VIVect4RC7VIVect4 src/engine/vivect4.cpp
+stop__5Clock src/engine/clock.cpp
