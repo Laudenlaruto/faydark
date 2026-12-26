@@ -7974,3 +7974,5 @@ IsBlendComplete__9VIHSpriteiR7VIScene         src/engine/vihsprite_7.cpp
 GetSmoothLocation__C13VIWalkPhysics           src/engine/viwalkphysics_smooth.cpp
 PopXMLCallbackFunction__12VIXMLHandler        src/engine/vixmlhandler_3.cpp
 MaterialPalHasDepthSort__8VIRasteri           src/engine/viraster_20.cpp
+Clear__14VIEmitterQuery                       src/engine/viemitterquery_2.cpp
+Init__12VISceneQueryi                         src/engine/viscenequery_5.cpp
