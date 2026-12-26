@@ -4,6 +4,7 @@ class VIObjFile {
 public:
     int NumObjects();
     int FileType();
+    int FileType(unsigned int a0);
 
     char pad0[0xCC - 0x0];
     int fCC;
@@ -18,4 +19,10 @@ int VIObjFile::NumObjects()
 int VIObjFile::FileType()
 {
     return fD0;
+}
+
+int VIObjFile::FileType(unsigned int a0)
+{
+    fD0 = a0;
+    return 0;
 }

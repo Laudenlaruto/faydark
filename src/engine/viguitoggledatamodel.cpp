@@ -4,6 +4,8 @@ class VIGUIToggleDataModel {
 public:
     void InitializeToggle();
     int GetToggleState();
+    void SetToggleState(bool a0);
+    void Toggle();
 
     char pad0[0x28 - 0x0];
     int f28;
@@ -17,4 +19,14 @@ void VIGUIToggleDataModel::InitializeToggle()
 int VIGUIToggleDataModel::GetToggleState()
 {
     return f28;
+}
+
+void VIGUIToggleDataModel::SetToggleState(bool a0)
+{
+    f28 = a0;
+}
+
+void VIGUIToggleDataModel::Toggle()
+{
+    f28 ^= 1;
 }

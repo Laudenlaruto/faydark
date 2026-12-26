@@ -5,6 +5,7 @@ public:
     int GetString();
     void SetMaxLength(int a0);
     int GetMaxLength();
+    void InitializeString();
 
     char pad0[0x28 - 0x0];
     int f28;
@@ -24,4 +25,10 @@ void VIGUIStringDataModel::SetMaxLength(int a0)
 int VIGUIStringDataModel::GetMaxLength()
 {
     return f2C;
+}
+
+void VIGUIStringDataModel::InitializeString()
+{
+    f2C = -1;
+    f28 = 0;
 }

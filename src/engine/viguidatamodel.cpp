@@ -5,6 +5,7 @@ class VIGUIDataModel {
 public:
     void *GetName();
     void SetModelType(ModelType a0);
+    ModelType GetModelType();
 
     char pad0[0x20 - 0x0];
     ModelType f20;
@@ -18,4 +19,9 @@ void *VIGUIDataModel::GetName()
 void VIGUIDataModel::SetModelType(ModelType a0)
 {
     f20 = a0;
+}
+
+ModelType VIGUIDataModel::GetModelType()
+{
+    return f20;
 }
