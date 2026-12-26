@@ -8212,3 +8212,8 @@ __11VIWndSplash src/engine/viwndmessage_ctor.cpp
 __9VIWndDnas src/engine/viwndmessage_ctor.cpp
 __12VIWndPatcher src/engine/viwndmessage_ctor.cpp
 __10VIWndMcErr src/engine/viwndmessage_ctor.cpp
+_$_12VIWndConnect src/engine/viwndsplash_dtor.cpp
+_$_12VIWndOptions src/engine/viwndsplash_dtor.cpp
+_$_12VIWndPatcher src/engine/viwndsplash_dtor.cpp
+_$_9VIWndEula src/engine/viwndsplash_dtor.cpp
+_$_10VIWndMcErr src/engine/viwndsplash_dtor.cpp

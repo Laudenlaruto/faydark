@@ -1,4 +1,6 @@
-// VIWndSplash and VIWndDnas destructors.
+// Destructors of windows that embed UI windows.
+
+extern "C" void scePrintf(const char *fmt, ...);
 
 class __attribute__((aligned(8))) VIUIWindow {
 public:
@@ -16,27 +18,85 @@ class VIWnd : public VIWndLayout {
 public:
     virtual void Dummy();
     virtual ~VIWnd();
-};
-
-class VIWndConnect {
-public:
-    ~VIWndConnect();
-
-    char pad[0x7C8];
-};
-
-class VIWndOptions {
-public:
-    ~VIWndOptions();
-
-    char pad[0x940];
+    void RemoveChild(VIWnd *child);
 };
 
 class VIWndMessage {
 public:
     ~VIWndMessage();
 
-    char pad[0x10];
+    char pad[0x470];
+} __attribute__((aligned(8)));
+
+class VIWndReadMessage {
+public:
+    ~VIWndReadMessage();
+
+    char pad[8];
+} __attribute__((aligned(8)));
+
+class VIBattleMusic {
+public:
+    ~VIBattleMusic();
+
+    char pad[0x20];
+};
+
+class VIWndConnect : public VIWnd {
+public:
+    virtual void Dummy();
+    virtual ~VIWndConnect();
+
+    VIWndMessage mMessage;                      // 0x28
+    VIUIWindow mWindow;                         // 0x498
+    VIUIWindow mWindow2;                        // 0x608
+    VIWnd *mChild;                              // 0x778
+    char pad77C[0x7C8 - 0x77C];
+};
+
+class VIWndOptions : public VIWnd {
+public:
+    virtual void Dummy();
+    virtual ~VIWndOptions();
+
+    VIUIWindow mWindow;                         // 0x28
+    VIUIWindow mWindow2;                        // 0x198
+    VIUIWindow mWindow3;                        // 0x308
+    char pad478[0x4AC - 0x478];
+    VIWnd *mChild;                              // 0x4AC
+    VIBattleMusic mMusic;                       // 0x4B0
+    VIWndMessage mMessage;                      // 0x4D0
+};
+
+class VIWndPatcher : public VIWnd {
+public:
+    virtual void Dummy();
+    virtual ~VIWndPatcher();
+
+    VIUIWindow mWindow;                         // 0x28
+    VIUIWindow mWindow2;                        // 0x198
+    VIUIWindow mWindow3;                        // 0x308
+    char pad478[0x498 - 0x478];
+    VIWndMessage mMessage;                      // 0x498
+    VIWndReadMessage mReadMessage;              // 0x908
+};
+
+class VIWndEula : public VIWnd {
+public:
+    virtual void Dummy();
+    virtual ~VIWndEula();
+    void Free();
+
+    VIUIWindow mWindow;                         // 0x28
+    VIWndMessage mMessage;                      // 0x198
+};
+
+class VIWndMcErr : public VIWnd {
+public:
+    virtual void Dummy();
+    virtual ~VIWndMcErr();
+
+    VIUIWindow mWindow;                         // 0x28
 };
 
 class VIWndSplash : public VIWnd {
@@ -70,4 +130,34 @@ VIWndSplash::~VIWndSplash()
 
 VIWndDnas::~VIWndDnas()
 {
+}
+
+VIWndConnect::~VIWndConnect()
+{
+    if (mChild) {
+        RemoveChild(mChild);
+        mChild = 0;
+    }
+}
+
+VIWndOptions::~VIWndOptions()
+{
+    if (mChild) {
+        RemoveChild(mChild);
+        mChild = 0;
+    }
+}
+
+VIWndPatcher::~VIWndPatcher()
+{
+}
+
+VIWndEula::~VIWndEula()
+{
+    Free();
+}
+
+VIWndMcErr::~VIWndMcErr()
+{
+    scePrintf("VIWndMcErr::~VIWndMcErr\n");
 }
