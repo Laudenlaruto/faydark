@@ -10,6 +10,7 @@ public:
     void start();
     Clock();
     void reset();
+    long getElapsedSinceLastStart();
 
     long f0;
     int f8;
@@ -31,4 +32,12 @@ void Clock::start()
 {
     if (!f0)
         f0 = VITimer::GetTime();
+}
+
+long Clock::getElapsedSinceLastStart()
+{
+    if (f0 == 0)
+        return 0;
+    long t = VITimer::GetTime() - f0;
+    return t > 2000000000 ? 2000000000 : t;
 }

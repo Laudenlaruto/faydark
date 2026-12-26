@@ -1,7 +1,17 @@
 // Small accessors of srs/VIWndEdit. The classes are partial: only the members these functions touch.
 
+class VIString {
+public:
+    static int str8to16(unsigned short *out, unsigned int size, const char *in);
+    static unsigned short *strcpy16(unsigned short *out, unsigned int size, const unsigned short *in);
+    static int strlen16(const unsigned short *s);
+};
+
 class VIWndEdit {
 public:
+    void SetText(const unsigned short *a0);
+    void SetText(const char *a0);
+    void SetCaretOffset(int a0);
     void SetDisplayRows(int a0);
     int IsCrEnabled();
     void EnableSp(int a0);
@@ -16,7 +26,10 @@ public:
     int f188;
     char pad18C[0x194 - 0x18C];
     int f194;
-    char pad198[0x1B8 - 0x198];
+    char pad198[0x1A8 - 0x198];
+    unsigned short *text;
+    int textSize;
+    char pad1B0[0x1B8 - 0x1B0];
     int f1B8;
     int f1BC;
 };
@@ -50,4 +63,16 @@ void VIWndEdit::ClearParams()
 {
     f24 = 0;
     f28 = 0;
+}
+
+void VIWndEdit::SetText(const unsigned short *a0)
+{
+    VIString::strcpy16(text, textSize * 2, a0);
+    SetCaretOffset(VIString::strlen16(text));
+}
+
+void VIWndEdit::SetText(const char *a0)
+{
+    VIString::str8to16(text, textSize * 2, a0);
+    SetCaretOffset(VIString::strlen16(text));
 }

@@ -10,6 +10,7 @@ public:
 class VIWidget {
 public:
     ~VIWidget();
+    void Free();
     void Reset();
     int Type() const;
     const char *Label() const;
@@ -125,4 +126,11 @@ void VIWidget::SetListSelection(int a0)
     if (a0 >= f78 - 1)
         a0 = f78 - 1;
     f68 = a0;
+}
+
+void VIWidget::Free()
+{
+    if (f54)
+        delete[] (char *)f54;
+    f54 = 0;
 }

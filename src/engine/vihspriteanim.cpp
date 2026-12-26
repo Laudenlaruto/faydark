@@ -15,6 +15,7 @@ class VIHSpriteAnim {
 public:
     ~VIHSpriteAnim();
     void Clear();
+    int Allocate();
     int GetNumFramesPerNode() const;
     float GetPlayRate() const;
     float GetPlaySpeed() const;
@@ -35,6 +36,8 @@ public:
     VIHSpriteAnimNode *f24;
     char pad28[0x2C - 0x28];
     VIHSpriteAnimKey *f2C;
+    int dataSize;
+    char *data;
 };
 
 int VIHSpriteAnim::GetNumFramesPerNode() const
@@ -95,5 +98,15 @@ int VIHSpriteAnim::SetKeyframe(int a0, int a1, float a2)
 {
     f2C[a0].time = a2;
     f2C[a0].frame = a1;
+    return 0;
+}
+
+int VIHSpriteAnim::Allocate()
+{
+    if (dataSize) {
+        data = new char[dataSize];
+        if (!data)
+            return -1;
+    }
     return 0;
 }

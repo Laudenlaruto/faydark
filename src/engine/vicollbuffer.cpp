@@ -10,6 +10,7 @@ class VICollBuffer {
 public:
     ~VICollBuffer();
     void Clear();
+    int Allocate();
     int VertexGroup(signed char a0);
     int FloraType(signed char a0);
     int EndPrimGroup();
@@ -26,6 +27,9 @@ public:
     char pad48[0x50 - 0x48];
     signed char f50;
     signed char f51;
+    char pad52[0x54 - 0x52];
+    int dataSize;
+    char *data;
 };
 
 int VICollBuffer::VertexGroup(signed char a0)
@@ -73,5 +77,15 @@ int VICollBuffer::BeginPrimGroup()
 {
     f44[f2C].f0 = 0;
     f44[f2C].f4 = 0;
+    return 0;
+}
+
+int VICollBuffer::Allocate()
+{
+    if (dataSize) {
+        data = new char[dataSize];
+        if (!data)
+            return -1;
+    }
     return 0;
 }

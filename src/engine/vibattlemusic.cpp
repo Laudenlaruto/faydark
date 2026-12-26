@@ -4,9 +4,13 @@ class VIBattleMusic {
 public:
     ~VIBattleMusic();
     void Free();
+    void Unload();
     VIBattleMusic();
 
     int f0;
+    int f4;
+    int f8;
+    int fC;
 };
 
 VIBattleMusic::VIBattleMusic()
@@ -17,4 +21,14 @@ VIBattleMusic::VIBattleMusic()
 VIBattleMusic::~VIBattleMusic()
 {
     Free();
+}
+
+void VIBattleMusic::Free()
+{
+    if (f0) {
+        Unload();
+        f0 = 0;
+        fC = 0;
+        f4 = -1;
+    }
 }
