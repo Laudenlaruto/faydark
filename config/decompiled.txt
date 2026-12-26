@@ -8026,3 +8026,4 @@ Clear__17VIZoneRadialFlora                    src/engine/vizoneradialflora_clear
 CreateStaticLighting__7VIScenei               src/engine/viscene_createlighting.cpp
 CreateSpellEffect__19VISpellEffectSystemi     src/engine/vispelleffectsystem_create.cpp
 CreateSurface__8VIRasteri                     src/engine/viraster_createsurface.cpp
+SetActorLighting__7VISceneii                  src/engine/viscene_actorlighting.cpp
