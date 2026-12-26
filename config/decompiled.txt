@@ -8266,3 +8266,8 @@ __12VICollBuffer src/engine/viengine_ctors.cpp
 _$_7VISetup src/engine/vibig_dtors.cpp
 _$_16VIRealmInterface src/engine/vibig_dtors.cpp
 _$_7VIScene src/engine/vibig_dtors.cpp
+__19VISpellEffectSystem src/engine/viengine_ctors2.cpp
+__14VIQueryTriList src/engine/viengine_ctors2.cpp
+__17VIGUIToggleButtonPCcP20VIWndGenericRendererP14VIGUIDataStore src/engine/viengine_ctors2.cpp
+__10VIZoneRoom src/engine/viengine_ctors2.cpp
+__12VIPrimBuffer src/engine/viengine_ctors2.cpp
