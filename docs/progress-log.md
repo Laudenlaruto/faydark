@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled, 16:30-17:50 UTC): RealmService classes, engine constructors and destructors
+- 98 functions added to config/decompiled.txt; 8,273 in total (41.230% of the main code; engine functions are counted
+  apart).
+- RealmService: attribute handles (realmservice_handles.cpp, realmattrs.h), Blob and its serializers
+  (realmservice_blob.cpp, realmblob.h), attribute nodes (realmservice_nodes.cpp).
+- engine: window, button, sprite, list-owner and array-owner constructors and destructors (viowner_dtors, viclear_dtors,
+  viowned_dtors, vilistowner_dtors, viengine_ctors*, vibig_dtors), VIUIWindow::CountLines, VIWndOptions::Back.
+- NONMATCHING, mostly one scheduling, saved register or branch-likely difference (reasons in the files): the node copy
+  and assign functions (bnez/bnezl); VIZone, TcpManager, VIUDPSocket (viowned_dtors); VIFlatFileDirectory, VIWnd,
+  VIGUISelectionGrid (vilistowner_dtors); VIParticleSystem, VIFile, VIParticleDefinition (viengine_ctors);
+  VISpellEffectDriver (viengine_ctors2); Encryptor, VIGUIPage (vibig_dtors). VIGUIPage::SetSelector
+  (viguipage_selector.cpp) matches only with -G0.
+- Not solved, nothing committed: the `Res*::unpack` family, ReqUpdateGameData (pack and constructor), and the RealmService
+  request destructors (about 28), which differ by bnez/bnezl even when compiled alone.
+- main/GameObject_3 is unchanged (`wip`, blocked).
+- Next: more engine constructors and destructors; small stand-in classes are usually enough.
+
 ## 2026-12-26 (scheduled, 14:50-16:10 UTC): engine constructors, destructors, parsers, loaders and UI
 - 141 functions added to config/decompiled.txt; 8,175 in total (40.902% of the main code; engine functions are counted
   apart).

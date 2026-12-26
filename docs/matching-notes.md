@@ -1007,3 +1007,14 @@ inline of its own (`area(r)`).
   gp-relative accesses; float and small string literals still go gp-relative under `-G8`.
 - **A different result register can mean a returned value.** `li v1,1` in retail against `li v0,1` in ours: the
   function returns the callee's result.
+
+## Engine constructors, destructors and shared headers (2026-12-26)
+
+- **Stand-in classes are enough for constructors and destructors.** Declare the member and base types with the right
+  sizes; a declared-only member destructor or constructor reproduces the call, an inline one reproduces the inlined body.
+- **The virtual destructor's slot shows at `delete`.** When retail loads the call through vtable offset 8
+  (`addiu v0,v0,8`), the destructor is the class's first virtual; declare it first.
+- **Pairs of vectors zeroed in a constructor** can be a small box struct whose own constructor calls `Set(0, 0, 0)` on
+  both members (VIZoneRoom, VIPrimBuffer).
+- **Adding declarations to a shared header** can change the code of other units that include it. Rebuild after every
+  header edit; if a unit breaks, move the declaration into the one file that needs it.
