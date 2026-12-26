@@ -73,6 +73,7 @@ struct VIMaterial {
     VIMaterial();
 
     int SetZWrite(int on);
+    int SetLayerMagFilter(int layer, int filter);
     int SetLayerTextureLODBias(int layer, float bias);
     int SetZTest(int on);
     int SetDither(int on);

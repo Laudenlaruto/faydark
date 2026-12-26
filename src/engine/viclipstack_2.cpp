@@ -21,8 +21,9 @@ public:
 
 int VIClipStack::Pop()
 {
-    depth--;
-    numPoints -= entries[depth].points;
-    numPlanes -= entries[depth].planes;
+    int n = depth - 1;
+    numPoints -= entries[n].points;
+    numPlanes -= entries[n].planes;
+    depth = n;
     return 0;
 }

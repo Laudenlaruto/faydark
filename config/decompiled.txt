@@ -7976,3 +7976,5 @@ PopXMLCallbackFunction__12VIXMLHandler        src/engine/vixmlhandler_3.cpp
 MaterialPalHasDepthSort__8VIRasteri           src/engine/viraster_20.cpp
 Clear__14VIEmitterQuery                       src/engine/viemitterquery_2.cpp
 Init__12VISceneQueryi                         src/engine/viscenequery_5.cpp
+Last__9VIHSpritei                             src/engine/vihsprite_8.cpp
+NormalizeMagn__7VIVect2                       src/engine/vivect2_4.cpp

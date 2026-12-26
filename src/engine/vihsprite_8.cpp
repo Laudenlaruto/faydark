@@ -16,8 +16,9 @@ public:
 
 int VIHSprite::FindTrigger(int id, int &index)
 {
-    for (int i = 0; i < triggers.size; i++) {
-        if (triggers[i].first == id) {
+    VIArray<VIHSpriteTrigger> &t = triggers;
+    for (int i = 0; i < t.size; i++) {
+        if (t[i].first == id) {
             index = i;
             return 1;
         }
@@ -30,9 +31,10 @@ int VIHSprite::Last(int i)
     int p = 0x7FFFFFFF;
     int n = nodes[i].firstChild;
     if (n != -1) {
-        p = n;
-        while ((n = nodes[p].nextSibling) != -1)
+        do {
             p = n;
+            n = nodes[p].nextSibling;
+        } while (n != -1);
     }
     return p;
 }
