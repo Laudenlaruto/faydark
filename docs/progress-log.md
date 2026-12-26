@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 16:30-17:50 UTC): RealmService classes, engine constructors and destructors
-- 101 functions added to config/decompiled.txt; 8,276 in total (41.230% of the main code; engine functions are counted
+- 101 functions added to config/decompiled.txt; 8,276 in total (41.238% of the main code; engine functions are counted
   apart).
 - RealmService: attribute handles (realmservice_handles.cpp, realmattrs.h), Blob and its serializers
   (realmservice_blob.cpp, realmblob.h), attribute nodes (realmservice_nodes.cpp).
