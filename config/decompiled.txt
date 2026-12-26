@@ -8165,3 +8165,7 @@ Remove__12VIDictionaryR10VIResource src/engine/vidictionary_remove.cpp
 GetLocalAddress__11VIUDPSocketP13VIInetAddress src/engine/viudpsocket_local.cpp
 Download__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoPP10_sceDmaTag src/engine/vieesurfcache_download.cpp
 Init__12VIWndConnect src/engine/viwndconnect_init.cpp
+OnKeyDown__5VIWndi src/engine/viwnd_forward.cpp
+OnKeyUp__5VIWndi src/engine/viwnd_forward.cpp
+OnMessage__5VIWndP5VIWndiii src/engine/viwnd_forward.cpp
+ReleaseSwatch__19VIRadialFloraSystemi src/engine/viradialflora_swatch.cpp

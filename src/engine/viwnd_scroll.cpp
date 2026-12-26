@@ -1,6 +1,6 @@
-// Scrolling up with a click sound.
+// Scrolling down in the licence and message windows.
 
-enum VIUISoundId { SOUND_9 = 9, SOUND_11 = 11 };
+enum VIUISoundId { VIUI_SOUND_9 = 9, VIUI_SOUND_11 = 11 };
 
 class VIUI {
 public:
@@ -9,47 +9,50 @@ public:
 
 class VIWnd {
 public:
-    static VIUI *mUI;
-};
-
-class VIWndReadMessage : public VIWnd {
-public:
-    void Prev();
-
-    char pad[0x419C];
-    int mPage;
+    static VIUI *mUI[];
 };
 
 class VIWndEula : public VIWnd {
 public:
-    void Up();
+    void Down();
 
-    char pad[0x610];
+    char pad0[0x610];
+    int mLine;
+    char pad618[0x2618 - 0x618];
+    int mLineCount;
+};
+
+class VIWndReadMessage : public VIWnd {
+public:
+    void Next();
+
+    char pad0[0x4198];
+    int mLineCount;
     int mLine;
 };
 
 #ifdef NONMATCHING
-// matches only with -G0 (retail engine uses no gp-relative access)
-void VIWndReadMessage::Prev()
+// not yet matching: the sound id load and the ra restore are swapped
+void VIWndEula::Down()
 {
-    if (mPage > 0) {
-        mPage--;
-        mUI->SoundPlay(SOUND_11);
+    if (mLine < mLineCount - 0x11) {
+        mLine++;
+        mUI[0]->SoundPlay(VIUI_SOUND_11);
     } else {
-        mUI->SoundPlay(SOUND_9);
+        mUI[0]->SoundPlay(VIUI_SOUND_9);
     }
 }
 #endif
 
 #ifdef NONMATCHING
-// matches only with -G0 (retail engine uses no gp-relative access)
-void VIWndEula::Up()
+// not yet matching: the sound id load and the ra restore are swapped
+void VIWndReadMessage::Next()
 {
-    if (mLine > 0) {
-        mLine--;
-        mUI->SoundPlay(SOUND_11);
+    if (mLine < mLineCount - 7) {
+        mLine++;
+        mUI[0]->SoundPlay(VIUI_SOUND_11);
     } else {
-        mUI->SoundPlay(SOUND_9);
+        mUI[0]->SoundPlay(VIUI_SOUND_9);
     }
 }
 #endif
