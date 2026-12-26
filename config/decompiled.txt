@@ -8018,3 +8018,7 @@ ReleaseResources__16VIStaticLightingR8VIRasterR12VIDictionary src/engine/vistati
 ReleaseAllSpellEffects__19VISpellEffectSystemR12VIDictionary src/engine/vispelleffectsystem_releaseall.cpp
 CompleteAll__8VILoaderR7VIScene               src/engine/viloader_completeall.cpp
 ReleaseAllComplete__8VILoaderR7VIScene        src/engine/viloader_completeall.cpp
+CreateAnimation__7VIScenei                    src/engine/viscene_createanim.cpp
+CreatePrimBuffer__8VIRasteri                  src/engine/viraster_createprim.cpp
+Clear__9VICollide                             src/engine/vicollide_clear.cpp
+EndQuery__12VISceneQuery                      src/engine/viscenequery_end.cpp
