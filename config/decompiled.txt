@@ -7978,3 +7978,6 @@ Clear__14VIEmitterQuery                       src/engine/viemitterquery_2.cpp
 Init__12VISceneQueryi                         src/engine/viscenequery_5.cpp
 Last__9VIHSpritei                             src/engine/vihsprite_8.cpp
 NormalizeMagn__7VIVect2                       src/engine/vivect2_4.cpp
+ReleaseCollBuffer__9VICollidei                src/engine/vicollide_rel.cpp
+RenderShadows__7VIScene                       src/engine/viscene_11.cpp
+AddOption__13VIGUIComboBoxPc                  src/engine/viguicombobox_add.cpp
