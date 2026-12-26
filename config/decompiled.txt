@@ -8008,3 +8008,5 @@ SetSoundClassVolume__13VISoundDevice12VISOUNDCLASSf src/engine/visounddevice_cla
 Release__13VIGroupSpriteR7VISceneR12VIDictionaryP8VIRasterP13VISoundDeviceR9VICollide src/engine/vigroupsprite_release.cpp
 Stop__13VIBattleMusicb                        src/engine/vibattlemusic_stop.cpp
 Init__14VIEffectVolumeRC6VIBBox               src/engine/vieffectvolume_init.cpp
+ReleaseFont__8VIRasteriR12VIDictionary        src/engine/viraster_font.cpp
+ReleaseAnimation__7VIScenei                   src/engine/viscene_releaseanim.cpp
