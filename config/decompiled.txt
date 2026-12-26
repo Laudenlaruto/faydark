@@ -8247,3 +8247,10 @@ _$_11VILightning src/engine/viclear_dtors.cpp
 _$_12VIAtmosphere src/engine/viclear_dtors.cpp
 _$_9VIStation src/engine/viclear_dtors.cpp
 _$_8VILoader src/engine/viclear_dtors.cpp
+_$_9VIHSprite src/engine/viowned_dtors.cpp
+_$_18VISpellActiveEvent src/engine/viowned_dtors.cpp
+_$_13TcpConnection src/engine/viowned_dtors.cpp
+_$_10StringConv src/engine/viowned_dtors.cpp
+_$_14BlockAllocator src/engine/viowned_dtors.cpp
+_$_15VINetworkStatus src/engine/viowned_dtors.cpp
+_$_20VIGUIStringDataModel src/engine/viowned_dtors.cpp
