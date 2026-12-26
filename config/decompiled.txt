@@ -8027,3 +8027,6 @@ CreateStaticLighting__7VIScenei               src/engine/viscene_createlighting.
 CreateSpellEffect__19VISpellEffectSystemi     src/engine/vispelleffectsystem_create.cpp
 CreateSurface__8VIRasteri                     src/engine/viraster_createsurface.cpp
 SetActorLighting__7VISceneii                  src/engine/viscene_actorlighting.cpp
+Load__9VIWadFilePCcPvi                        src/engine/viwadfile_load.cpp
+Load__13VIGameOptions                         src/engine/vigameoptions_load.cpp
+CreateMotif__22VIParticleDefinitionEx         src/engine/viparticledefinitionex_createmotif.cpp
