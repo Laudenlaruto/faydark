@@ -6991,3 +6991,6 @@ Add__t6VIList1Z7VIActor src/engine/vilist_instances.cpp
 Erase__t6VIList1Z7VIActori src/engine/vilist_instances.cpp
 __t6VIList1ZPFG17VIXMLCallbackData_v src/engine/tf16virealminterface.cpp
 Size__Ct6VIList1ZPFG17VIXMLCallbackData_v src/engine/tf16virealminterface.cpp
+Allocate__t7VIArray1Z20VICSpritePartEmitter src/engine/viarray_allocate.cpp
+_$_t7VIArray1Z10VIZoneRoom src/engine/viarray_allocate.cpp
+DestroyPool__t7VIArray1Z10VIZoneRoom src/engine/viarray_allocate.cpp

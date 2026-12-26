@@ -14,13 +14,18 @@ struct VIActor {
 // declaration).
 class VIParticleEmitter {
 public:
+    VIParticleEmitter();
     ~VIParticleEmitter();
-    int unknown[260];
+    int unknown[248];
 };
 struct VICSpritePartEmitter {
-    int unknown[4];
-    VIParticleEmitter emitter;
-};
+    int first;                                          // 0x000
+    int unknown4[3];
+    VIParticleEmitter emitter;                          // 0x010
+    int a, b, c, d, e, f, g;                            // 0x3F0
+    long h;                                             // 0x410
+    VICSpritePartEmitter() { first = -1; b = 0; c = -1; f = 0; g = 0; a = 0; d = 0; e = 0; h = 0; }
+} __attribute__((aligned(16)));
 struct VIClipEntry { int unknown[4]; };
 struct VIEEBucket { int unknown; };
 struct VIHSpriteAttachment { int unknown; };
