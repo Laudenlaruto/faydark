@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (interactive, sixth): soundStartStream
+- Matched (1): soundStartStream (96 instructions), in a file of its own because in sound.cpp it flips soundStartGlobalMusic.
+
 ## 2026-12-26 (interactive, fifth): a search over statement order
 - Matched (3): drawWorldDynamicLight (219 instructions), memFree (58), Wraith's constructor (132). Found by a random
   search over natural rewrites (order of statements and blocks, sides of comparisons), then read and cleaned by hand. soundStartStream is

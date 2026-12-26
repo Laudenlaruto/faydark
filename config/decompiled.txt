@@ -8295,3 +8295,4 @@ __10HolyStrikesiG6Point3P10GameObjectP5Skill     src/main/holystrikector.cpp
 drawWorldDynamicLight__FP13PolysetHeader src/main/worldinitworld.cpp
 memFree__FPv src/main/mem.cpp
 __6WraithG6Point3sPPc src/main/wraith.cpp
+soundStartStream__FiPciiiiii src/main/soundstartstream.cpp
