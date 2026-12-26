@@ -8254,3 +8254,6 @@ _$_10StringConv src/engine/viowned_dtors.cpp
 _$_14BlockAllocator src/engine/viowned_dtors.cpp
 _$_15VINetworkStatus src/engine/viowned_dtors.cpp
 _$_20VIGUIStringDataModel src/engine/viowned_dtors.cpp
+_$_8VIRaster src/engine/vilistowner_dtors.cpp
+_$_11VIGUIObject src/engine/vilistowner_dtors.cpp
+_$_13VIGUIComboBox src/engine/vilistowner_dtors.cpp
