@@ -2,6 +2,8 @@
 
 class VICollBuffer {
 public:
+    ~VICollBuffer();
+    void Clear();
     int VertexGroup(signed char a0);
     int FloraType(signed char a0);
 
@@ -20,4 +22,9 @@ int VICollBuffer::FloraType(signed char a0)
 {
     f51 = a0;
     return 0;
+}
+
+VICollBuffer::~VICollBuffer()
+{
+    Clear();
 }

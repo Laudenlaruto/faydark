@@ -2,6 +2,8 @@
 
 class VIBattleMusic {
 public:
+    ~VIBattleMusic();
+    void Free();
     VIBattleMusic();
 
     int f0;
@@ -10,4 +12,9 @@ public:
 VIBattleMusic::VIBattleMusic()
 {
     f0 = 0;
+}
+
+VIBattleMusic::~VIBattleMusic()
+{
+    Free();
 }

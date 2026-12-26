@@ -2,6 +2,8 @@
 
 class VIHSpriteAnim {
 public:
+    ~VIHSpriteAnim();
+    void Clear();
     int GetNumFramesPerNode() const;
     float GetPlayRate() const;
     float GetPlaySpeed() const;
@@ -33,4 +35,9 @@ float VIHSpriteAnim::GetPlaySpeed() const
 int VIHSpriteAnim::GetPlayMode() const
 {
     return f20;
+}
+
+VIHSpriteAnim::~VIHSpriteAnim()
+{
+    Clear();
 }

@@ -2,6 +2,8 @@
 
 class VIRFont {
 public:
+    ~VIRFont();
+    void Clear();
     int IsPalettized();
     int PixelStore();
     int PalettePixelStore();
@@ -26,4 +28,9 @@ int VIRFont::PixelStore()
 int VIRFont::PalettePixelStore()
 {
     return f20;
+}
+
+VIRFont::~VIRFont()
+{
+    Clear();
 }

@@ -10,6 +10,16 @@ public:
     virtual ~GenericMessage() {}
 };
 
+class GenericRequest : public GenericMessage {
+public:
+    ~GenericRequest();
+};
+
+class GenericResponse : public GenericMessage {
+public:
+    ~GenericResponse();
+};
+
 }
 
 namespace RealmService {

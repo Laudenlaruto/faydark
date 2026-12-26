@@ -2,6 +2,7 @@
 
 class VIEffectVolume {
 public:
+    ~VIEffectVolume();
     int Type() const;
     float Density() const;
     int Flags() const;
@@ -27,4 +28,8 @@ float VIEffectVolume::Density() const
 int VIEffectVolume::Flags() const
 {
     return f3C;
+}
+
+VIEffectVolume::~VIEffectVolume()
+{
 }

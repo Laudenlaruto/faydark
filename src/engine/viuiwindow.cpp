@@ -2,6 +2,7 @@
 
 class VIUIWindow {
 public:
+    ~VIUIWindow();
     void Free();
 
     char pad0[0x24 - 0x0];
@@ -11,4 +12,8 @@ public:
 void VIUIWindow::Free()
 {
     f24 = 0;
+}
+
+VIUIWindow::~VIUIWindow()
+{
 }

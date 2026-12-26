@@ -2,6 +2,8 @@
 
 class VIFile {
 public:
+    ~VIFile();
+    void Close();
     long long Tell();
     int AsynchAlignment();
 
@@ -17,4 +19,9 @@ long long VIFile::Tell()
 int VIFile::AsynchAlignment()
 {
     return 2048;
+}
+
+VIFile::~VIFile()
+{
+    Close();
 }
