@@ -3838,208 +3838,209 @@ segments:
       - [0x4B7C80, cpp, decomp/realmservice_constructors_2609]  # decompiled, see config/decompiled.txt
       - [0x4B8280, asm, srs/RealmService_ResGetUserStats]  # 1 funcs
       - [0x4B82F0, cpp, decomp/realmservice_constructors_2610]  # decompiled, see config/decompiled.txt
-      - [0x4B8830, asm, srs/VIEESurfCache]  # 13 funcs
-      - [0x4BA460, cpp, decomp/vieesurfcache_3_2611]  # decompiled, see config/decompiled.txt
-      - [0x4BA498, cpp, decomp/vieesurfcache_2612]  # decompiled, see config/decompiled.txt
-      - [0x4BA4A8, cpp, decomp/vieesurfcache_2_2613]  # decompiled, see config/decompiled.txt
+      - [0x4B8830, cpp, decomp/vieesurfcache_clear_2611]  # decompiled, see config/decompiled.txt
+      - [0x4B8930, asm, srs/VIEESurfCache]  # 12 funcs
+      - [0x4BA460, cpp, decomp/vieesurfcache_3_2612]  # decompiled, see config/decompiled.txt
+      - [0x4BA498, cpp, decomp/vieesurfcache_2613]  # decompiled, see config/decompiled.txt
+      - [0x4BA4A8, cpp, decomp/vieesurfcache_2_2614]  # decompiled, see config/decompiled.txt
       - [0x4BA4D8, asm, srs/VIEESurfCache_2]  # 2 funcs
-      - [0x4BA5C0, cpp, decomp/vieesurfcache_2614]  # decompiled, see config/decompiled.txt
-      - [0x4BA5C8, cpp, decomp/vset_2615]  # decompiled, see config/decompiled.txt
+      - [0x4BA5C0, cpp, decomp/vieesurfcache_2615]  # decompiled, see config/decompiled.txt
+      - [0x4BA5C8, cpp, decomp/vset_2616]  # decompiled, see config/decompiled.txt
       - [0x4BA6A8, asm, srs/vset_remove]  # 1 funcs
-      - [0x4BA700, cpp, decomp/vset_2616]  # decompiled, see config/decompiled.txt
+      - [0x4BA700, cpp, decomp/vset_2617]  # decompiled, see config/decompiled.txt
       - [0x4BA740, asm, srs/vset_remove_first]  # 1 funcs
       - [0x4BA7A0, asm, srs/run_length_encode]  # 2 funcs
       - [0x4BAA18, asm, srs/VITimer]  # 6 funcs
-      - [0x4BAE40, cpp, decomp/vitimeofday_2_2617]  # decompiled, see config/decompiled.txt
+      - [0x4BAE40, cpp, decomp/vitimeofday_2_2618]  # decompiled, see config/decompiled.txt
       - [0x4BAE90, asm, srs/VITimeOfDay]  # 2 funcs
       - [0x4BB040, asm, srs/VIRFont]  # 12 funcs
-      - [0x4BC628, cpp, decomp/virfont_2618]  # decompiled, see config/decompiled.txt
+      - [0x4BC628, cpp, decomp/virfont_2619]  # decompiled, see config/decompiled.txt
       - [0x4BC680, asm, srs/VIRFont_2]  # 2 funcs
-      - [0x4BC848, cpp, decomp/virfont_2619]  # decompiled, see config/decompiled.txt
-      - [0x4BC888, cpp, decomp/virfont_2_2620]  # decompiled, see config/decompiled.txt
+      - [0x4BC848, cpp, decomp/virfont_2620]  # decompiled, see config/decompiled.txt
+      - [0x4BC888, cpp, decomp/virfont_2_2621]  # decompiled, see config/decompiled.txt
       - [0x4BC8C8, asm, srs/VIRFont_3]  # 2 funcs
-      - [0x4BC938, cpp, decomp/virfont_2621]  # decompiled, see config/decompiled.txt
-      - [0x4BC950, cpp, decomp/virfont_release_2622]  # decompiled, see config/decompiled.txt
+      - [0x4BC938, cpp, decomp/virfont_2622]  # decompiled, see config/decompiled.txt
+      - [0x4BC950, cpp, decomp/virfont_release_2623]  # decompiled, see config/decompiled.txt
       - [0x4BC9C0, asm, srs/VIRFont_4]  # 1 funcs
-      - [0x4BCA48, cpp, decomp/virfont_3_2623]  # decompiled, see config/decompiled.txt
-      - [0x4BCA90, cpp, decomp/virfont_4_2624]  # decompiled, see config/decompiled.txt
+      - [0x4BCA48, cpp, decomp/virfont_3_2624]  # decompiled, see config/decompiled.txt
+      - [0x4BCA90, cpp, decomp/virfont_4_2625]  # decompiled, see config/decompiled.txt
       - [0x4BCAD8, asm, srs/vtree_validate_bh]  # 7 funcs
-      - [0x4BD638, cpp, decomp/vtree_validate_bh_2625]  # decompiled, see config/decompiled.txt
+      - [0x4BD638, cpp, decomp/vtree_validate_bh_2626]  # decompiled, see config/decompiled.txt
       - [0x4BD640, asm, srs/vtree_validate_node]  # 10 funcs
-      - [0x4BDBB8, cpp, decomp/vtree_peek_2626]  # decompiled, see config/decompiled.txt
+      - [0x4BDBB8, cpp, decomp/vtree_peek_2627]  # decompiled, see config/decompiled.txt
       - [0x4BDCC8, asm, srs/vtree_remove_end]  # 6 funcs
-      - [0x4BE0C0, cpp, decomp/vtree_validate_bh_2627]  # decompiled, see config/decompiled.txt
+      - [0x4BE0C0, cpp, decomp/vtree_validate_bh_2628]  # decompiled, see config/decompiled.txt
       - [0x4BE120, asm, srs/vtree_vnode_free]  # 1 funcs
-      - [0x4BE178, cpp, decomp/vtree_peek_2628]  # decompiled, see config/decompiled.txt
+      - [0x4BE178, cpp, decomp/vtree_peek_2629]  # decompiled, see config/decompiled.txt
       - [0x4BE1D0, asm, srs/route_cache_touch]  # 8 funcs
-      - [0x4BE7B0, cpp, decomp/drdp_addr_cmp_2629]  # decompiled, see config/decompiled.txt
+      - [0x4BE7B0, cpp, decomp/drdp_addr_cmp_2630]  # decompiled, see config/decompiled.txt
       - [0x4BE818, asm, srs/VIWave]  # 3 funcs
-      - [0x4BE970, cpp, decomp/viwave_3_2630]  # decompiled, see config/decompiled.txt
-      - [0x4BE9A0, cpp, decomp/viwave_2631]  # decompiled, see config/decompiled.txt
+      - [0x4BE970, cpp, decomp/viwave_3_2631]  # decompiled, see config/decompiled.txt
+      - [0x4BE9A0, cpp, decomp/viwave_2632]  # decompiled, see config/decompiled.txt
       - [0x4BEA40, asm, srs/VIWave_2]  # 1 funcs
-      - [0x4BEAD8, cpp, decomp/viwave_2_2632]  # decompiled, see config/decompiled.txt
+      - [0x4BEAD8, cpp, decomp/viwave_2_2633]  # decompiled, see config/decompiled.txt
       - [0x4BEB30, asm, srs/VISceneFilter]  # 1 funcs
-      - [0x4BEB50, cpp, decomp/viscenefilter_2633]  # decompiled, see config/decompiled.txt
-      - [0x4BEBA0, cpp, decomp/xinclude_2634]  # decompiled, see config/decompiled.txt
+      - [0x4BEB50, cpp, decomp/viscenefilter_2634]  # decompiled, see config/decompiled.txt
+      - [0x4BEBA0, cpp, decomp/xinclude_2635]  # decompiled, see config/decompiled.txt
       - [0x4BFDC8, asm, srs/route_create]  # 7 funcs
-      - [0x4C0678, cpp, decomp/route_create_2635]  # decompiled, see config/decompiled.txt
+      - [0x4C0678, cpp, decomp/route_create_2636]  # decompiled, see config/decompiled.txt
       - [0x4C0680, asm, srs/route_destroy_check]  # 10 funcs
-      - [0x4C0BA0, cpp, decomp/route_create_2636]  # decompiled, see config/decompiled.txt
+      - [0x4C0BA0, cpp, decomp/route_create_2637]  # decompiled, see config/decompiled.txt
       - [0x4C0BB0, asm, srs/route_set_bps_limit]  # 4 funcs
-      - [0x4C0C70, cpp, decomp/route_create_2637]  # decompiled, see config/decompiled.txt
+      - [0x4C0C70, cpp, decomp/route_create_2638]  # decompiled, see config/decompiled.txt
       - [0x4C0C78, asm, srs/reset_connection_cmp]  # 3 funcs
-      - [0x4C0DF8, cpp, decomp/route_create_2638]  # decompiled, see config/decompiled.txt
+      - [0x4C0DF8, cpp, decomp/route_create_2639]  # decompiled, see config/decompiled.txt
       - [0x4C0E38, asm, srs/route_get_first_connection]  # 3 funcs
       - [0x4C0EC0, asm, srs/VIXm]  # 4 funcs
-      - [0x4C1068, cpp, decomp/vixm_2639]  # decompiled, see config/decompiled.txt
+      - [0x4C1068, cpp, decomp/vixm_2640]  # decompiled, see config/decompiled.txt
       - [0x4C10D0, asm, srs/VIScene]  # 66 funcs
-      - [0x4CB238, cpp, decomp/viscene_2640]  # decompiled, see config/decompiled.txt
-      - [0x4CB250, cpp, decomp/viscene_8_2641]  # decompiled, see config/decompiled.txt
-      - [0x4CB2A8, cpp, decomp/viscene_7_2642]  # decompiled, see config/decompiled.txt
-      - [0x4CB2F8, cpp, decomp/viscene_2643]  # decompiled, see config/decompiled.txt
-      - [0x4CB300, cpp, decomp/viscene_11_2644]  # decompiled, see config/decompiled.txt
+      - [0x4CB238, cpp, decomp/viscene_2641]  # decompiled, see config/decompiled.txt
+      - [0x4CB250, cpp, decomp/viscene_8_2642]  # decompiled, see config/decompiled.txt
+      - [0x4CB2A8, cpp, decomp/viscene_7_2643]  # decompiled, see config/decompiled.txt
+      - [0x4CB2F8, cpp, decomp/viscene_2644]  # decompiled, see config/decompiled.txt
+      - [0x4CB300, cpp, decomp/viscene_11_2645]  # decompiled, see config/decompiled.txt
       - [0x4CB370, asm, srs/VIScene_2]  # 1 funcs
-      - [0x4CB3C8, cpp, decomp/viscene_3_2645]  # decompiled, see config/decompiled.txt
-      - [0x4CB3E8, cpp, decomp/viscene_2646]  # decompiled, see config/decompiled.txt
-      - [0x4CB408, cpp, decomp/viscene_6_2647]  # decompiled, see config/decompiled.txt
+      - [0x4CB3C8, cpp, decomp/viscene_3_2646]  # decompiled, see config/decompiled.txt
+      - [0x4CB3E8, cpp, decomp/viscene_2647]  # decompiled, see config/decompiled.txt
+      - [0x4CB408, cpp, decomp/viscene_6_2648]  # decompiled, see config/decompiled.txt
       - [0x4CB438, asm, srs/VIScene_3]  # 2 funcs
-      - [0x4CB538, cpp, decomp/viscene_2648]  # decompiled, see config/decompiled.txt
-      - [0x4CB5B8, cpp, decomp/viscene_createanim_2649]  # decompiled, see config/decompiled.txt
-      - [0x4CB640, cpp, decomp/viscene_2650]  # decompiled, see config/decompiled.txt
-      - [0x4CB660, cpp, decomp/viscene_6_2651]  # decompiled, see config/decompiled.txt
-      - [0x4CB690, cpp, decomp/viscene_releaseanim_2652]  # decompiled, see config/decompiled.txt
+      - [0x4CB538, cpp, decomp/viscene_2649]  # decompiled, see config/decompiled.txt
+      - [0x4CB5B8, cpp, decomp/viscene_createanim_2650]  # decompiled, see config/decompiled.txt
+      - [0x4CB640, cpp, decomp/viscene_2651]  # decompiled, see config/decompiled.txt
+      - [0x4CB660, cpp, decomp/viscene_6_2652]  # decompiled, see config/decompiled.txt
+      - [0x4CB690, cpp, decomp/viscene_releaseanim_2653]  # decompiled, see config/decompiled.txt
       - [0x4CB740, asm, srs/VIScene_4]  # 1 funcs
-      - [0x4CB7E8, cpp, decomp/viscene_2653]  # decompiled, see config/decompiled.txt
-      - [0x4CB808, cpp, decomp/viscene_6_2654]  # decompiled, see config/decompiled.txt
-      - [0x4CB838, cpp, decomp/viscene_createlighting_2655]  # decompiled, see config/decompiled.txt
-      - [0x4CB8D8, cpp, decomp/viscene_2656]  # decompiled, see config/decompiled.txt
-      - [0x4CB8F8, cpp, decomp/viscene_6_2657]  # decompiled, see config/decompiled.txt
-      - [0x4CB928, cpp, decomp/viscene_2658]  # decompiled, see config/decompiled.txt
-      - [0x4CB938, cpp, decomp/viscene_5_2659]  # decompiled, see config/decompiled.txt
-      - [0x4CB980, cpp, decomp/viscene_2660]  # decompiled, see config/decompiled.txt
+      - [0x4CB7E8, cpp, decomp/viscene_2654]  # decompiled, see config/decompiled.txt
+      - [0x4CB808, cpp, decomp/viscene_6_2655]  # decompiled, see config/decompiled.txt
+      - [0x4CB838, cpp, decomp/viscene_createlighting_2656]  # decompiled, see config/decompiled.txt
+      - [0x4CB8D8, cpp, decomp/viscene_2657]  # decompiled, see config/decompiled.txt
+      - [0x4CB8F8, cpp, decomp/viscene_6_2658]  # decompiled, see config/decompiled.txt
+      - [0x4CB928, cpp, decomp/viscene_2659]  # decompiled, see config/decompiled.txt
+      - [0x4CB938, cpp, decomp/viscene_5_2660]  # decompiled, see config/decompiled.txt
+      - [0x4CB980, cpp, decomp/viscene_2661]  # decompiled, see config/decompiled.txt
       - [0x4CB998, asm, srs/VIScene_5]  # 2 funcs
-      - [0x4CBA78, cpp, decomp/viscene_3_2661]  # decompiled, see config/decompiled.txt
-      - [0x4CBAA0, cpp, decomp/viscene_2662]  # decompiled, see config/decompiled.txt
-      - [0x4CBAC0, cpp, decomp/viscene_9_2663]  # decompiled, see config/decompiled.txt
-      - [0x4CBB28, cpp, decomp/viscene_2664]  # decompiled, see config/decompiled.txt
+      - [0x4CBA78, cpp, decomp/viscene_3_2662]  # decompiled, see config/decompiled.txt
+      - [0x4CBAA0, cpp, decomp/viscene_2663]  # decompiled, see config/decompiled.txt
+      - [0x4CBAC0, cpp, decomp/viscene_9_2664]  # decompiled, see config/decompiled.txt
+      - [0x4CBB28, cpp, decomp/viscene_2665]  # decompiled, see config/decompiled.txt
       - [0x4CBBC8, asm, srs/VIScene_6]  # 2 funcs
-      - [0x4CBCB8, cpp, decomp/viscene_2_2665]  # decompiled, see config/decompiled.txt
-      - [0x4CBCF8, cpp, decomp/viscene_actorlighting_2666]  # decompiled, see config/decompiled.txt
-      - [0x4CBD80, cpp, decomp/viscene_2667]  # decompiled, see config/decompiled.txt
-      - [0x4CBD98, cpp, decomp/viscene_actor_2668]  # decompiled, see config/decompiled.txt
+      - [0x4CBCB8, cpp, decomp/viscene_2_2666]  # decompiled, see config/decompiled.txt
+      - [0x4CBCF8, cpp, decomp/viscene_actorlighting_2667]  # decompiled, see config/decompiled.txt
+      - [0x4CBD80, cpp, decomp/viscene_2668]  # decompiled, see config/decompiled.txt
+      - [0x4CBD98, cpp, decomp/viscene_actor_2669]  # decompiled, see config/decompiled.txt
       - [0x4CBDF8, asm, srs/VIScene_7]  # 1 funcs
-      - [0x4CBE70, cpp, decomp/viscene_2669]  # decompiled, see config/decompiled.txt
-      - [0x4CBE90, cpp, decomp/viscene_10_2670]  # decompiled, see config/decompiled.txt
+      - [0x4CBE70, cpp, decomp/viscene_2670]  # decompiled, see config/decompiled.txt
+      - [0x4CBE90, cpp, decomp/viscene_10_2671]  # decompiled, see config/decompiled.txt
       - [0x4CBEF8, asm, srs/VIScene_8]  # 1 funcs
-      - [0x4CBF28, cpp, decomp/viscene_4_2671]  # decompiled, see config/decompiled.txt
-      - [0x4CBF70, cpp, decomp/viscene_2672]  # decompiled, see config/decompiled.txt
-      - [0x4CBF78, cpp, decomp/viscene_4_2673]  # decompiled, see config/decompiled.txt
-      - [0x4CBFC0, cpp, decomp/viscene_2674]  # decompiled, see config/decompiled.txt
+      - [0x4CBF28, cpp, decomp/viscene_4_2672]  # decompiled, see config/decompiled.txt
+      - [0x4CBF70, cpp, decomp/viscene_2673]  # decompiled, see config/decompiled.txt
+      - [0x4CBF78, cpp, decomp/viscene_4_2674]  # decompiled, see config/decompiled.txt
+      - [0x4CBFC0, cpp, decomp/viscene_2675]  # decompiled, see config/decompiled.txt
       - [0x4CBFC8, asm, srs/VIScene_9]  # 1 funcs
-      - [0x4CBFF8, cpp, decomp/viscene_2675]  # decompiled, see config/decompiled.txt
+      - [0x4CBFF8, cpp, decomp/viscene_2676]  # decompiled, see config/decompiled.txt
       - [0x4CC008, asm, srs/VIScene_10]  # 1 funcs
-      - [0x4CC030, cpp, decomp/viscene_2676]  # decompiled, see config/decompiled.txt
+      - [0x4CC030, cpp, decomp/viscene_2677]  # decompiled, see config/decompiled.txt
       - [0x4CC188, asm, srs/VIScene_11]  # 14 funcs
       - [0x4CC880, asm, srs/xlinkIsLink]  # 5 funcs
       - [0x4CCA48, asm, srs/route_table_update_range]  # 9 funcs
       - [0x4CCF38, asm, srs/VIEffectVolume]  # 17 funcs
-      - [0x4D0950, cpp, decomp/vieffectvolume_2677]  # decompiled, see config/decompiled.txt
-      - [0x4D0990, cpp, decomp/vieffectvolume_init_2678]  # decompiled, see config/decompiled.txt
-      - [0x4D0A48, cpp, decomp/vieffectvolume_2679]  # decompiled, see config/decompiled.txt
-      - [0x4D0A80, cpp, decomp/vieffectvolume_type_2680]  # decompiled, see config/decompiled.txt
-      - [0x4D0AE0, cpp, decomp/vieffectvolume_2681]  # decompiled, see config/decompiled.txt
+      - [0x4D0950, cpp, decomp/vieffectvolume_2678]  # decompiled, see config/decompiled.txt
+      - [0x4D0990, cpp, decomp/vieffectvolume_init_2679]  # decompiled, see config/decompiled.txt
+      - [0x4D0A48, cpp, decomp/vieffectvolume_2680]  # decompiled, see config/decompiled.txt
+      - [0x4D0A80, cpp, decomp/vieffectvolume_type_2681]  # decompiled, see config/decompiled.txt
+      - [0x4D0AE0, cpp, decomp/vieffectvolume_2682]  # decompiled, see config/decompiled.txt
       - [0x4D0BD8, asm, srs/GLOBAL_I_sFallEffect]  # 1 funcs
-      - [0x4D0BF8, cpp, decomp/viscenequery_2682]  # decompiled, see config/decompiled.txt
-      - [0x4D0C08, cpp, decomp/viscenequery_5_2683]  # decompiled, see config/decompiled.txt
-      - [0x4D0C68, cpp, decomp/viscenequery_4_2684]  # decompiled, see config/decompiled.txt
-      - [0x4D0CB8, cpp, decomp/viscenequery_2685]  # decompiled, see config/decompiled.txt
-      - [0x4D0CC0, cpp, decomp/viscenequery_end_2686]  # decompiled, see config/decompiled.txt
-      - [0x4D0D48, cpp, decomp/xmlIO_2687]  # decompiled, see config/decompiled.txt
-      - [0x4D2890, cpp, decomp/SAX_2688]  # decompiled, see config/decompiled.txt
+      - [0x4D0BF8, cpp, decomp/viscenequery_2683]  # decompiled, see config/decompiled.txt
+      - [0x4D0C08, cpp, decomp/viscenequery_5_2684]  # decompiled, see config/decompiled.txt
+      - [0x4D0C68, cpp, decomp/viscenequery_4_2685]  # decompiled, see config/decompiled.txt
+      - [0x4D0CB8, cpp, decomp/viscenequery_2686]  # decompiled, see config/decompiled.txt
+      - [0x4D0CC0, cpp, decomp/viscenequery_end_2687]  # decompiled, see config/decompiled.txt
+      - [0x4D0D48, cpp, decomp/xmlIO_2688]  # decompiled, see config/decompiled.txt
+      - [0x4D2890, cpp, decomp/SAX_2689]  # decompiled, see config/decompiled.txt
       - [0x4D47A0, asm, srs/VIEffectVolumeSprite]  # 5 funcs
-      - [0x4D4FA8, cpp, decomp/vieffectvolumesprite_2689]  # decompiled, see config/decompiled.txt
+      - [0x4D4FA8, cpp, decomp/vieffectvolumesprite_2690]  # decompiled, see config/decompiled.txt
       - [0x4D4FC0, asm, srs/VIEffectVolumeSprite_2]  # 2 funcs
       - [0x4D5118, asm, srs/VISceneSoundTrack]  # 1 funcs
-      - [0x4D51A8, cpp, decomp/viscenesoundtrack_2690]  # decompiled, see config/decompiled.txt
-      - [0x4D51C0, cpp, decomp/viscenesoundtrack_2_2691]  # decompiled, see config/decompiled.txt
-      - [0x4D51F0, cpp, decomp/viscenesoundtrack_3_2692]  # decompiled, see config/decompiled.txt
+      - [0x4D51A8, cpp, decomp/viscenesoundtrack_2691]  # decompiled, see config/decompiled.txt
+      - [0x4D51C0, cpp, decomp/viscenesoundtrack_2_2692]  # decompiled, see config/decompiled.txt
+      - [0x4D51F0, cpp, decomp/viscenesoundtrack_3_2693]  # decompiled, see config/decompiled.txt
       - [0x4D5230, asm, srs/VISceneSoundTrack_2]  # 1 funcs
-      - [0x4D5370, cpp, decomp/xmlmemory_2693]  # decompiled, see config/decompiled.txt
-      - [0x4D5B70, cpp, decomp/viemitterquery_2694]  # decompiled, see config/decompiled.txt
-      - [0x4D5BB8, cpp, decomp/viemitterquery_2_2695]  # decompiled, see config/decompiled.txt
+      - [0x4D5370, cpp, decomp/xmlmemory_2694]  # decompiled, see config/decompiled.txt
+      - [0x4D5B70, cpp, decomp/viemitterquery_2695]  # decompiled, see config/decompiled.txt
+      - [0x4D5BB8, cpp, decomp/viemitterquery_2_2696]  # decompiled, see config/decompiled.txt
       - [0x4D5BF8, asm, srs/VISetup]  # 10 funcs
-      - [0x4D7388, cpp, decomp/visetup_3_2696]  # decompiled, see config/decompiled.txt
+      - [0x4D7388, cpp, decomp/visetup_3_2697]  # decompiled, see config/decompiled.txt
       - [0x4D73D0, asm, srs/VISetup_2]  # 3 funcs
-      - [0x4D74F8, cpp, decomp/visetup_2_2697]  # decompiled, see config/decompiled.txt
+      - [0x4D74F8, cpp, decomp/visetup_2_2698]  # decompiled, see config/decompiled.txt
       - [0x4D7520, asm, srs/VISetup_3]  # 1 funcs
-      - [0x4D75C8, cpp, decomp/visetup_2698]  # decompiled, see config/decompiled.txt
-      - [0x4D75D8, cpp, decomp/xpath_2699]  # decompiled, see config/decompiled.txt
+      - [0x4D75C8, cpp, decomp/visetup_2699]  # decompiled, see config/decompiled.txt
+      - [0x4D75D8, cpp, decomp/xpath_2700]  # decompiled, see config/decompiled.txt
       - [0x4ED3B8, asm, srs/setup_main]  # 1 funcs
       - [0x4ED580, asm, srs/static_initialization_and_destruction_0_62]  # 3 funcs
       - [0x4ED628, asm, srs/VISimpleSprite]  # 4 funcs
-      - [0x4ED8B8, cpp, decomp/visimplesprite_2700]  # decompiled, see config/decompiled.txt
-      - [0x4ED8F8, cpp, decomp/visimplesprite_pick_2701]  # decompiled, see config/decompiled.txt
+      - [0x4ED8B8, cpp, decomp/visimplesprite_2701]  # decompiled, see config/decompiled.txt
+      - [0x4ED8F8, cpp, decomp/visimplesprite_pick_2702]  # decompiled, see config/decompiled.txt
       - [0x4ED978, asm, srs/VISimpleSprite_2]  # 2 funcs
-      - [0x4EDA78, cpp, decomp/visimplesprite_2702]  # decompiled, see config/decompiled.txt
+      - [0x4EDA78, cpp, decomp/visimplesprite_2703]  # decompiled, see config/decompiled.txt
       - [0x4EDAE0, asm, srs/VISimpleSprite_3]  # 1 funcs
-      - [0x4EDB68, cpp, decomp/xpointer_2703]  # decompiled, see config/decompiled.txt
+      - [0x4EDB68, cpp, decomp/xpointer_2704]  # decompiled, see config/decompiled.txt
       - [0x4F32A8, asm, srs/srs_main]  # 4 funcs
       - [0x4F3958, asm, srs/VIEnvRay]  # 3 funcs
-      - [0x4F3B00, cpp, decomp/vienvray_2704]  # decompiled, see config/decompiled.txt
-      - [0x4F3B18, cpp, decomp/vitransenvray_2705]  # decompiled, see config/decompiled.txt
+      - [0x4F3B00, cpp, decomp/vienvray_2705]  # decompiled, see config/decompiled.txt
+      - [0x4F3B18, cpp, decomp/vitransenvray_2706]  # decompiled, see config/decompiled.txt
       - [0x4F3B28, asm, srs/VISkinSprite]  # 3 funcs
-      - [0x4F3D00, cpp, decomp/viskinsprite_3_2706]  # decompiled, see config/decompiled.txt
-      - [0x4F3D30, cpp, decomp/viskinsprite_2_2707]  # decompiled, see config/decompiled.txt
-      - [0x4F3D78, cpp, decomp/viskinsprite_2708]  # decompiled, see config/decompiled.txt
-      - [0x4F3DB0, cpp, decomp/viskinsprite_release_2709]  # decompiled, see config/decompiled.txt
-      - [0x4F3E38, cpp, decomp/viskinsprite_2710]  # decompiled, see config/decompiled.txt
-      - [0x4F3E40, cpp, decomp/viskinsprite_pal_2711]  # decompiled, see config/decompiled.txt
-      - [0x4F3EB8, cpp, decomp/zutil_2712]  # decompiled, see config/decompiled.txt
+      - [0x4F3D00, cpp, decomp/viskinsprite_3_2707]  # decompiled, see config/decompiled.txt
+      - [0x4F3D30, cpp, decomp/viskinsprite_2_2708]  # decompiled, see config/decompiled.txt
+      - [0x4F3D78, cpp, decomp/viskinsprite_2709]  # decompiled, see config/decompiled.txt
+      - [0x4F3DB0, cpp, decomp/viskinsprite_release_2710]  # decompiled, see config/decompiled.txt
+      - [0x4F3E38, cpp, decomp/viskinsprite_2711]  # decompiled, see config/decompiled.txt
+      - [0x4F3E40, cpp, decomp/viskinsprite_pal_2712]  # decompiled, see config/decompiled.txt
+      - [0x4F3EB8, cpp, decomp/zutil_2713]  # decompiled, see config/decompiled.txt
       - [0x4F3F28, asm, srs/Base_CStatisticTimer]  # 3 funcs
       - [0x4F4080, asm, srs/VIESFParse]  # 90 funcs
-      - [0x5012C0, cpp, decomp/viesfparse_2713]  # decompiled, see config/decompiled.txt
+      - [0x5012C0, cpp, decomp/viesfparse_2714]  # decompiled, see config/decompiled.txt
       - [0x501310, asm, srs/VIESFParse_2]  # 4 funcs
-      - [0x501500, cpp, decomp/viesfparse_3_2714]  # decompiled, see config/decompiled.txt
+      - [0x501500, cpp, decomp/viesfparse_3_2715]  # decompiled, see config/decompiled.txt
       - [0x501558, asm, srs/VIESFParse_3]  # 6 funcs
-      - [0x5018A0, cpp, decomp/viesfparse_4_2715]  # decompiled, see config/decompiled.txt
+      - [0x5018A0, cpp, decomp/viesfparse_4_2716]  # decompiled, see config/decompiled.txt
       - [0x5018F8, asm, srs/VIESFParse_4]  # 6 funcs
-      - [0x501C18, cpp, decomp/viesfparse_2_2716]  # decompiled, see config/decompiled.txt
+      - [0x501C18, cpp, decomp/viesfparse_2_2717]  # decompiled, see config/decompiled.txt
       - [0x501C70, asm, srs/VIESFParse_5]  # 5 funcs
       - [0x501FC8, asm, srs/VISound]  # 1 funcs
-      - [0x502000, cpp, decomp/visound_2717]  # decompiled, see config/decompiled.txt
+      - [0x502000, cpp, decomp/visound_2718]  # decompiled, see config/decompiled.txt
       - [0x502030, asm, srs/strFileOpen]  # 3 funcs
       - [0x502478, asm, srs/VIGetExpansionFlags]  # 2 funcs
       - [0x502498, asm, srs/VISoundSprite]  # 4 funcs
-      - [0x502AE8, cpp, decomp/visoundsprite_2718]  # decompiled, see config/decompiled.txt
+      - [0x502AE8, cpp, decomp/visoundsprite_2719]  # decompiled, see config/decompiled.txt
       - [0x502B00, asm, srs/VISoundSprite_2]  # 2 funcs
-      - [0x502CB8, cpp, decomp/visoundsprite_2719]  # decompiled, see config/decompiled.txt
+      - [0x502CB8, cpp, decomp/visoundsprite_2720]  # decompiled, see config/decompiled.txt
       - [0x502CD8, asm, srs/StringConv]  # 12 funcs
       - [0x5032E8, asm, srs/VIFader]  # 1 funcs
-      - [0x503460, cpp, decomp/vifader_2720]  # decompiled, see config/decompiled.txt
+      - [0x503460, cpp, decomp/vifader_2721]  # decompiled, see config/decompiled.txt
       - [0x5034C8, asm, srs/VIFader_2]  # 1 funcs
-      - [0x503558, cpp, decomp/vifader_3_2721]  # decompiled, see config/decompiled.txt
-      - [0x5035A8, cpp, decomp/vifader_2_2722]  # decompiled, see config/decompiled.txt
-      - [0x5035E8, cpp, decomp/vifader_2723]  # decompiled, see config/decompiled.txt
+      - [0x503558, cpp, decomp/vifader_3_2722]  # decompiled, see config/decompiled.txt
+      - [0x5035A8, cpp, decomp/vifader_2_2723]  # decompiled, see config/decompiled.txt
+      - [0x5035E8, cpp, decomp/vifader_2724]  # decompiled, see config/decompiled.txt
       - [0x5035F8, asm, srs/VISpellEventDriver]  # 28 funcs
-      - [0x508E78, cpp, decomp/vispelleventdriver_2_2724]  # decompiled, see config/decompiled.txt
+      - [0x508E78, cpp, decomp/vispelleventdriver_2_2725]  # decompiled, see config/decompiled.txt
       - [0x508F68, asm, srs/VISpellEventDriver_2]  # 9 funcs
-      - [0x509458, cpp, decomp/vispelleventdriver_2725]  # decompiled, see config/decompiled.txt
+      - [0x509458, cpp, decomp/vispelleventdriver_2726]  # decompiled, see config/decompiled.txt
       - [0x509478, asm, srs/VISpellEffectDriver]  # 1 funcs
-      - [0x509540, cpp, decomp/vispelleventdriver_2726]  # decompiled, see config/decompiled.txt
-      - [0x509560, cpp, decomp/vispelleffectdriver_2727]  # decompiled, see config/decompiled.txt
-      - [0x5095A0, cpp, decomp/vispelleventdriver_2728]  # decompiled, see config/decompiled.txt
+      - [0x509540, cpp, decomp/vispelleventdriver_2727]  # decompiled, see config/decompiled.txt
+      - [0x509560, cpp, decomp/vispelleffectdriver_2728]  # decompiled, see config/decompiled.txt
+      - [0x5095A0, cpp, decomp/vispelleventdriver_2729]  # decompiled, see config/decompiled.txt
       - [0x5095C0, asm, srs/VISpellEffectDriver_2]  # 4 funcs
-      - [0x509888, cpp, decomp/vispelleffectdriver_2_2729]  # decompiled, see config/decompiled.txt
+      - [0x509888, cpp, decomp/vispelleffectdriver_2_2730]  # decompiled, see config/decompiled.txt
       - [0x5098E0, asm, srs/rijndael_setup]  # 5 funcs
       - [0x50CBE8, asm, srs/SetEcryptionKey]  # 3 funcs
       - [0x50CC48, asm, srs/encryptBuffer]  # 2 funcs
       - [0x50CD58, asm, srs/Encryptor]  # 12 funcs
-      - [0x50E1A0, cpp, decomp/encryptor_2730]  # decompiled, see config/decompiled.txt
+      - [0x50E1A0, cpp, decomp/encryptor_2731]  # decompiled, see config/decompiled.txt
       - [0x50E1B8, asm, srs/mp_copy]  # 98 funcs
       - [0x514C88, asm, srs/VIDnasInit]  # 1 funcs
-      - [0x514D18, cpp, decomp/vidnasinit_2731]  # decompiled, see config/decompiled.txt
-      - [0x514D48, cpp, decomp/vidnasdummyresolve_2732]  # decompiled, see config/decompiled.txt
-      - [0x514D68, cpp, decomp/vidnasinit_2733]  # decompiled, see config/decompiled.txt
+      - [0x514D18, cpp, decomp/vidnasinit_2732]  # decompiled, see config/decompiled.txt
+      - [0x514D48, cpp, decomp/vidnasdummyresolve_2733]  # decompiled, see config/decompiled.txt
+      - [0x514D68, cpp, decomp/vidnasinit_2734]  # decompiled, see config/decompiled.txt
       - { start: 0x514D7C, type: data, name: srs/data_ID_TAG, linker_section_order: .text }  # 361 objects
       - { start: 0x574B10, type: data, name: srs/data_011EE2D0, linker_section_order: .text }  # 0 objects
       - { start: 0x574B18, type: textbin, name: srs/blob_011EE2D8, linker_section_order: .text }  # 0 encrypted funcs
@@ -4049,87 +4050,87 @@ segments:
       - [0x579190, asm, srs/M_insert_aux]  # 1 funcs
       - { start: 0x579374, type: data, name: srs/data_malloc_alloc_template, linker_section_order: .text }  # 7 objects
       - [0x5793F8, asm, srs/tfQ24Base10ByteStream]  # 1 funcs
-      - [0x579438, cpp, decomp/base_bytestream_2_2734]  # decompiled, see config/decompiled.txt
+      - [0x579438, cpp, decomp/base_bytestream_2_2735]  # decompiled, see config/decompiled.txt
       - [0x579448, asm, srs/Base_ByteStream_2]  # 1 funcs
-      - [0x579458, cpp, decomp/base_bytestream_2_2735]  # decompiled, see config/decompiled.txt
+      - [0x579458, cpp, decomp/base_bytestream_2_2736]  # decompiled, see config/decompiled.txt
       - [0x579460, asm, srs/Base_ByteStream_3]  # 3 funcs
-      - [0x579598, cpp, decomp/stlinst_2736]  # decompiled, see config/decompiled.txt
+      - [0x579598, cpp, decomp/stlinst_2737]  # decompiled, see config/decompiled.txt
       - { start: 0x5796C4, type: data, name: srs/data_basic_string, linker_section_order: .text }  # 1 objects
-      - [0x5796C8, cpp, decomp/cstrmain_ndebug_2737]  # decompiled, see config/decompiled.txt
+      - [0x5796C8, cpp, decomp/cstrmain_ndebug_2738]  # decompiled, see config/decompiled.txt
       - [0x579970, asm, srs/M_insert_aux_2]  # 1 funcs
-      - [0x579B58, cpp, decomp/stlinst_2738]  # decompiled, see config/decompiled.txt
+      - [0x579B58, cpp, decomp/stlinst_2739]  # decompiled, see config/decompiled.txt
       - [0x579D18, asm, srs/Erase]  # 1 funcs
-      - [0x579E00, cpp, decomp/replace_2739]  # decompiled, see config/decompiled.txt
+      - [0x579E00, cpp, decomp/replace_2740]  # decompiled, see config/decompiled.txt
       - [0x579EA8, asm, srs/Add]  # 1 funcs
-      - [0x579FB0, cpp, decomp/replace_2740]  # decompiled, see config/decompiled.txt
+      - [0x579FB0, cpp, decomp/replace_2741]  # decompiled, see config/decompiled.txt
       - [0x57A218, asm, srs/LinkFreeChain]  # 1 funcs
       - { start: 0x57A2B8, type: data, name: srs/data_vtable_for_VIFlatFileDirectory, linker_section_order: .text }  # 2 objects
       - [0x57A2E8, asm, srs/tf10VIFlatFile]  # 2 funcs
-      - [0x57A3A0, cpp, decomp/tf10viflatfile_2741]  # decompiled, see config/decompiled.txt
-      - [0x57A408, cpp, decomp/container_instances_2742]  # decompiled, see config/decompiled.txt
-      - [0x57A430, cpp, decomp/tf10viflatfile_2743]  # decompiled, see config/decompiled.txt
-      - [0x57A440, cpp, decomp/vilist_erase_2744]  # decompiled, see config/decompiled.txt
-      - [0x57A4C8, cpp, decomp/vilist_2745]  # decompiled, see config/decompiled.txt
-      - [0x57A558, cpp, decomp/tf10viflatfile_2746]  # decompiled, see config/decompiled.txt
-      - [0x57A570, cpp, decomp/container_instances_2747]  # decompiled, see config/decompiled.txt
+      - [0x57A3A0, cpp, decomp/tf10viflatfile_2742]  # decompiled, see config/decompiled.txt
+      - [0x57A408, cpp, decomp/container_instances_2743]  # decompiled, see config/decompiled.txt
+      - [0x57A430, cpp, decomp/tf10viflatfile_2744]  # decompiled, see config/decompiled.txt
+      - [0x57A440, cpp, decomp/vilist_erase_2745]  # decompiled, see config/decompiled.txt
+      - [0x57A4C8, cpp, decomp/vilist_2746]  # decompiled, see config/decompiled.txt
+      - [0x57A558, cpp, decomp/tf10viflatfile_2747]  # decompiled, see config/decompiled.txt
+      - [0x57A570, cpp, decomp/container_instances_2748]  # decompiled, see config/decompiled.txt
       - { start: 0x57A5D8, type: data, name: srs/data_vtable_for_VIFloraSprite, linker_section_order: .text }  # 1 objects
-      - [0x57A638, cpp, decomp/typeinfo3_2748]  # decompiled, see config/decompiled.txt
+      - [0x57A638, cpp, decomp/typeinfo3_2749]  # decompiled, see config/decompiled.txt
       - [0x57A688, asm, srs/Insert]  # 8 funcs
       - { start: 0x57B444, type: data, name: srs/data_vtable_for_VISprite, linker_section_order: .text }  # 1 objects
       - [0x57B5B0, asm, srs/tf8VISprite]  # 1 funcs
-      - [0x57B600, cpp, decomp/visprite_2_2749]  # decompiled, see config/decompiled.txt
+      - [0x57B600, cpp, decomp/visprite_2_2750]  # decompiled, see config/decompiled.txt
       - [0x57B620, asm, srs/Size]  # 1 funcs
-      - [0x57B638, cpp, decomp/vimap_instances_2750]  # decompiled, see config/decompiled.txt
+      - [0x57B638, cpp, decomp/vimap_instances_2751]  # decompiled, see config/decompiled.txt
       - [0x57B760, asm, srs/FreeNode]  # 2 funcs
-      - [0x57B898, cpp, decomp/visprite_2_2751]  # decompiled, see config/decompiled.txt
+      - [0x57B898, cpp, decomp/visprite_2_2752]  # decompiled, see config/decompiled.txt
       - [0x57B8A0, asm, srs/tf10VIResource]  # 1 funcs
-      - [0x57B8E0, cpp, decomp/visprite_2_2752]  # decompiled, see config/decompiled.txt
-      - [0x57B940, cpp, decomp/viarray_allocate_2753]  # decompiled, see config/decompiled.txt
-      - [0x57BA20, cpp, decomp/visprite_2_2754]  # decompiled, see config/decompiled.txt
+      - [0x57B8E0, cpp, decomp/visprite_2_2753]  # decompiled, see config/decompiled.txt
+      - [0x57B940, cpp, decomp/viarray_allocate_2754]  # decompiled, see config/decompiled.txt
+      - [0x57BA20, cpp, decomp/visprite_2_2755]  # decompiled, see config/decompiled.txt
       - { start: 0x57BA70, type: data, name: srs/data_vtable_for_VIStreamAudioSprite, linker_section_order: .text }  # 1 objects
-      - [0x57BAD0, cpp, decomp/typeinfo3_2755]  # decompiled, see config/decompiled.txt
+      - [0x57BAD0, cpp, decomp/typeinfo3_2756]  # decompiled, see config/decompiled.txt
       - [0x57BB20, asm, srs/VI_vsnprintf]  # 2 funcs
-      - [0x57C9F8, cpp, decomp/tf19vistreamaudiosprite_2756]  # decompiled, see config/decompiled.txt
-      - [0x57CAE0, cpp, decomp/viarray_allocate_2757]  # decompiled, see config/decompiled.txt
-      - [0x57CB48, cpp, decomp/tf19vistreamaudiosprite_2758]  # decompiled, see config/decompiled.txt
-      - [0x57CB98, cpp, decomp/viarray_allocate_2759]  # decompiled, see config/decompiled.txt
+      - [0x57C9F8, cpp, decomp/tf19vistreamaudiosprite_2757]  # decompiled, see config/decompiled.txt
+      - [0x57CAE0, cpp, decomp/viarray_allocate_2758]  # decompiled, see config/decompiled.txt
+      - [0x57CB48, cpp, decomp/tf19vistreamaudiosprite_2759]  # decompiled, see config/decompiled.txt
+      - [0x57CB98, cpp, decomp/viarray_allocate_2760]  # decompiled, see config/decompiled.txt
       - { start: 0x57CC10, type: data, name: srs/data_vtable_for_VIGroupSprite, linker_section_order: .text }  # 1 objects
-      - [0x57CC70, cpp, decomp/typeinfo3_2760]  # decompiled, see config/decompiled.txt
-      - [0x57CCC0, cpp, decomp/vigroupsprite_2_2761]  # decompiled, see config/decompiled.txt
+      - [0x57CC70, cpp, decomp/typeinfo3_2761]  # decompiled, see config/decompiled.txt
+      - [0x57CCC0, cpp, decomp/vigroupsprite_2_2762]  # decompiled, see config/decompiled.txt
       - [0x57CCD8, asm, srs/operator_3]  # 3 funcs
       - { start: 0x57D4F8, type: data, name: srs/data_basic_string_2, linker_section_order: .text }  # 1 objects
       - [0x57D508, asm, srs/clone]  # 1 funcs
       - { start: 0x57D624, type: data, name: srs/data_011F6DE4, linker_section_order: .text }  # 0 objects
       - [0x57D6F8, asm, srs/insert_unique]  # 3 funcs
-      - [0x57DB48, cpp, decomp/cstrmain_ndebug_2762]  # decompiled, see config/decompiled.txt
+      - [0x57DB48, cpp, decomp/cstrmain_ndebug_2763]  # decompiled, see config/decompiled.txt
       - [0x57DBE8, asm, srs/insert_unique_2]  # 16 funcs
-      - [0x581430, cpp, decomp/cstrmain_2763]  # decompiled, see config/decompiled.txt
+      - [0x581430, cpp, decomp/cstrmain_2764]  # decompiled, see config/decompiled.txt
       - [0x5814F0, asm, srs/uninitialized_copy_aux]  # 4 funcs
       - { start: 0x581600, type: data, name: srs/data_vtable_for_VIGUIButton, linker_section_order: .text }  # 1 objects
-      - [0x581660, cpp, decomp/typeinfo3_2764]  # decompiled, see config/decompiled.txt
+      - [0x581660, cpp, decomp/typeinfo3_2765]  # decompiled, see config/decompiled.txt
       - [0x5816B0, asm, srs/M_erase]  # 19 funcs
       - { start: 0x583830, type: data, name: srs/data_vtable_for_VIGUIComboBox, linker_section_order: .text }  # 1 objects
-      - [0x583890, cpp, decomp/typeinfo3_2765]  # decompiled, see config/decompiled.txt
-      - [0x5838E0, cpp, decomp/viguicombobox_2_2766]  # decompiled, see config/decompiled.txt
-      - [0x583940, cpp, decomp/vilist_instances_2767]  # decompiled, see config/decompiled.txt
-      - [0x583968, cpp, decomp/viguicombobox_2_2768]  # decompiled, see config/decompiled.txt
-      - [0x583978, cpp, decomp/vilist_erase_2769]  # decompiled, see config/decompiled.txt
-      - [0x583A00, cpp, decomp/viguicombobox_2_2770]  # decompiled, see config/decompiled.txt
-      - [0x583A30, cpp, decomp/vilist_2771]  # decompiled, see config/decompiled.txt
+      - [0x583890, cpp, decomp/typeinfo3_2766]  # decompiled, see config/decompiled.txt
+      - [0x5838E0, cpp, decomp/viguicombobox_2_2767]  # decompiled, see config/decompiled.txt
+      - [0x583940, cpp, decomp/vilist_instances_2768]  # decompiled, see config/decompiled.txt
+      - [0x583968, cpp, decomp/viguicombobox_2_2769]  # decompiled, see config/decompiled.txt
+      - [0x583978, cpp, decomp/vilist_erase_2770]  # decompiled, see config/decompiled.txt
+      - [0x583A00, cpp, decomp/viguicombobox_2_2771]  # decompiled, see config/decompiled.txt
+      - [0x583A30, cpp, decomp/vilist_2772]  # decompiled, see config/decompiled.txt
       - { start: 0x583B28, type: data, name: srs/data_basic_string_3, linker_section_order: .text }  # 1 objects
       - [0x583B38, asm, srs/clone_2]  # 2 funcs
       - { start: 0x58403C, type: data, name: srs/data_011FD7FC, linker_section_order: .text }  # 0 objects
       - [0x584110, asm, srs/M_insert_aux_3]  # 1 funcs
       - { start: 0x58437C, type: data, name: srs/data_vtable_for_RealmService_GameStatsImp, linker_section_order: .text }  # 6 objects
       - [0x584630, asm, srs/RealmService_MatchGameNode]  # 3 funcs
-      - [0x584720, cpp, decomp/realmservice_matchgameattrsimp_2_2772]  # decompiled, see config/decompiled.txt
-      - [0x584728, cpp, decomp/realmservice_attrs_2773]  # decompiled, see config/decompiled.txt
+      - [0x584720, cpp, decomp/realmservice_matchgameattrsimp_2_2773]  # decompiled, see config/decompiled.txt
+      - [0x584728, cpp, decomp/realmservice_attrs_2774]  # decompiled, see config/decompiled.txt
       - [0x584748, asm, srs/RealmService_GameAttrsNode]  # 3 funcs
-      - [0x584880, cpp, decomp/realmservice_matchgameattrsimp_2_2774]  # decompiled, see config/decompiled.txt
-      - [0x584888, cpp, decomp/realmservice_attrs_2775]  # decompiled, see config/decompiled.txt
+      - [0x584880, cpp, decomp/realmservice_matchgameattrsimp_2_2775]  # decompiled, see config/decompiled.txt
+      - [0x584888, cpp, decomp/realmservice_attrs_2776]  # decompiled, see config/decompiled.txt
       - [0x5848A8, asm, srs/RealmService_GameStatsNode]  # 3 funcs
-      - [0x584990, cpp, decomp/realmservice_matchgameattrsimp_2_2776]  # decompiled, see config/decompiled.txt
-      - [0x584998, cpp, decomp/realmservice_attrs_2777]  # decompiled, see config/decompiled.txt
+      - [0x584990, cpp, decomp/realmservice_matchgameattrsimp_2_2777]  # decompiled, see config/decompiled.txt
+      - [0x584998, cpp, decomp/realmservice_attrs_2778]  # decompiled, see config/decompiled.txt
       - [0x5849B8, asm, srs/uninitialized_copy_aux_2]  # 1 funcs
       - { start: 0x584A18, type: data, name: srs/data_011FE1D8, linker_section_order: .text }  # 0 objects
       - [0x584A90, asm, srs/uninitialized_copy_aux_3]  # 3 funcs
@@ -4143,28 +4144,28 @@ segments:
       - [0x585C88, asm, srs/tf11VIGUIDialog]  # 1 funcs
       - { start: 0x585CD8, type: data, name: srs/data_vtable_for_VIGUIObject, linker_section_order: .text }  # 1 objects
       - [0x585D38, asm, srs/tf11VIGUIObject]  # 1 funcs
-      - [0x585D78, cpp, decomp/vigui_2778]  # decompiled, see config/decompiled.txt
-      - [0x585D90, cpp, decomp/cstrmain_2779]  # decompiled, see config/decompiled.txt
+      - [0x585D78, cpp, decomp/vigui_2779]  # decompiled, see config/decompiled.txt
+      - [0x585D90, cpp, decomp/cstrmain_2780]  # decompiled, see config/decompiled.txt
       - [0x585F78, asm, srs/alloc]  # 8 funcs
-      - [0x586CB0, cpp, decomp/cstrmain_2780]  # decompiled, see config/decompiled.txt
-      - [0x586DE0, cpp, decomp/vilist_instances_2781]  # decompiled, see config/decompiled.txt
-      - [0x586E38, cpp, decomp/vilist_2782]  # decompiled, see config/decompiled.txt
+      - [0x586CB0, cpp, decomp/cstrmain_2781]  # decompiled, see config/decompiled.txt
+      - [0x586DE0, cpp, decomp/vilist_instances_2782]  # decompiled, see config/decompiled.txt
+      - [0x586E38, cpp, decomp/vilist_2783]  # decompiled, see config/decompiled.txt
       - { start: 0x586EA0, type: data, name: srs/data_vtable_for_VIGUIPage, linker_section_order: .text }  # 2 objects
       - [0x586EE8, asm, srs/tf18VIGUISelectionGrid]  # 2 funcs
-      - [0x586F68, cpp, decomp/tf18viguiselectiongrid_2783]  # decompiled, see config/decompiled.txt
-      - [0x586FC0, cpp, decomp/container_instances_2784]  # decompiled, see config/decompiled.txt
-      - [0x586FE8, cpp, decomp/tf18viguiselectiongrid_2785]  # decompiled, see config/decompiled.txt
-      - [0x586FF8, cpp, decomp/vilist_erase_2786]  # decompiled, see config/decompiled.txt
-      - [0x587080, cpp, decomp/tf18viguiselectiongrid_2787]  # decompiled, see config/decompiled.txt
-      - [0x5870A0, cpp, decomp/vilist_erase_2788]  # decompiled, see config/decompiled.txt
-      - [0x587160, cpp, decomp/tf18viguiselectiongrid_2789]  # decompiled, see config/decompiled.txt
-      - [0x587170, cpp, decomp/container_instances_2790]  # decompiled, see config/decompiled.txt
-      - [0x5871D8, cpp, decomp/vilist_2791]  # decompiled, see config/decompiled.txt
+      - [0x586F68, cpp, decomp/tf18viguiselectiongrid_2784]  # decompiled, see config/decompiled.txt
+      - [0x586FC0, cpp, decomp/container_instances_2785]  # decompiled, see config/decompiled.txt
+      - [0x586FE8, cpp, decomp/tf18viguiselectiongrid_2786]  # decompiled, see config/decompiled.txt
+      - [0x586FF8, cpp, decomp/vilist_erase_2787]  # decompiled, see config/decompiled.txt
+      - [0x587080, cpp, decomp/tf18viguiselectiongrid_2788]  # decompiled, see config/decompiled.txt
+      - [0x5870A0, cpp, decomp/vilist_erase_2789]  # decompiled, see config/decompiled.txt
+      - [0x587160, cpp, decomp/tf18viguiselectiongrid_2790]  # decompiled, see config/decompiled.txt
+      - [0x587170, cpp, decomp/container_instances_2791]  # decompiled, see config/decompiled.txt
+      - [0x5871D8, cpp, decomp/vilist_2792]  # decompiled, see config/decompiled.txt
       - { start: 0x587268, type: data, name: srs/data_vtable_for_VIGUIStringDataModel, linker_section_order: .text }  # 1 objects
       - [0x587280, asm, srs/tf20VIGUIStringDataModel]  # 1 funcs
       - { start: 0x5872D0, type: data, name: srs/data_vtable_for_VIGUIText, linker_section_order: .text }  # 1 objects
       - [0x587330, asm, srs/VIGUIText_3]  # 2 funcs
-      - [0x5873F8, cpp, decomp/vigui_2792]  # decompiled, see config/decompiled.txt
+      - [0x5873F8, cpp, decomp/vigui_2793]  # decompiled, see config/decompiled.txt
       - { start: 0x587408, type: data, name: srs/data_vtable_for_VIGUIToggleButton, linker_section_order: .text }  # 1 objects
       - [0x587470, asm, srs/VIGUIToggleButton_2]  # 2 funcs
       - { start: 0x587528, type: data, name: srs/data_vtable_for_VIGUIToggleDataModel, linker_section_order: .text }  # 1 objects
@@ -4185,95 +4186,95 @@ segments:
       - [0x588D50, asm, srs/Init_5]  # 1 funcs
       - { start: 0x588EFC, type: data, name: srs/data_012026BC, linker_section_order: .text }  # 0 objects
       - [0x588F50, asm, srs/Add_2]  # 2 funcs
-      - [0x589228, cpp, decomp/vivector_instances_2793]  # decompiled, see config/decompiled.txt
+      - [0x589228, cpp, decomp/vivector_instances_2794]  # decompiled, see config/decompiled.txt
       - [0x5892D8, asm, srs/DestroyPool]  # 5 funcs
       - { start: 0x589760, type: data, name: srs/data_01202F20, linker_section_order: .text }  # 0 objects
       - [0x5897B8, asm, srs/Allocate]  # 2 funcs
       - { start: 0x589AC8, type: data, name: srs/data_vtable_for_VIHSprite, linker_section_order: .text }  # 1 objects
-      - [0x589B88, cpp, decomp/typeinfo3_2794]  # decompiled, see config/decompiled.txt
-      - [0x589BD8, cpp, decomp/vihsprite_2_2795]  # decompiled, see config/decompiled.txt
-      - [0x589BE8, cpp, decomp/vimap_instances_2796]  # decompiled, see config/decompiled.txt
-      - [0x589C70, cpp, decomp/vivector_instances_2797]  # decompiled, see config/decompiled.txt
-      - [0x589C90, cpp, decomp/vihsprite_2_2798]  # decompiled, see config/decompiled.txt
-      - [0x589D00, cpp, decomp/vivector_instances_2799]  # decompiled, see config/decompiled.txt
-      - [0x589DD0, cpp, decomp/container_instances_2800]  # decompiled, see config/decompiled.txt
-      - [0x589E38, cpp, decomp/vihsprite_2_2801]  # decompiled, see config/decompiled.txt
-      - [0x589F78, cpp, decomp/container_instances_2802]  # decompiled, see config/decompiled.txt
+      - [0x589B88, cpp, decomp/typeinfo3_2795]  # decompiled, see config/decompiled.txt
+      - [0x589BD8, cpp, decomp/vihsprite_2_2796]  # decompiled, see config/decompiled.txt
+      - [0x589BE8, cpp, decomp/vimap_instances_2797]  # decompiled, see config/decompiled.txt
+      - [0x589C70, cpp, decomp/vivector_instances_2798]  # decompiled, see config/decompiled.txt
+      - [0x589C90, cpp, decomp/vihsprite_2_2799]  # decompiled, see config/decompiled.txt
+      - [0x589D00, cpp, decomp/vivector_instances_2800]  # decompiled, see config/decompiled.txt
+      - [0x589DD0, cpp, decomp/container_instances_2801]  # decompiled, see config/decompiled.txt
+      - [0x589E38, cpp, decomp/vihsprite_2_2802]  # decompiled, see config/decompiled.txt
+      - [0x589F78, cpp, decomp/container_instances_2803]  # decompiled, see config/decompiled.txt
       - [0x589FA8, asm, srs/Next]  # 1 funcs
       - { start: 0x589FCC, type: data, name: srs/data_0120378C, linker_section_order: .text }  # 0 objects
-      - [0x589FE8, cpp, decomp/end_2803]  # decompiled, see config/decompiled.txt
+      - [0x589FE8, cpp, decomp/end_2804]  # decompiled, see config/decompiled.txt
       - [0x589FF8, asm, srs/Next_2]  # 1 funcs
       - { start: 0x58A02C, type: data, name: srs/data_012037EC, linker_section_order: .text }  # 0 objects
-      - [0x58A048, cpp, decomp/container_instances_2804]  # decompiled, see config/decompiled.txt
-      - [0x58A078, cpp, decomp/begin_2805]  # decompiled, see config/decompiled.txt
-      - [0x58A088, cpp, decomp/vipool_next_2806]  # decompiled, see config/decompiled.txt
-      - [0x58A0C0, cpp, decomp/vivector_instances_2807]  # decompiled, see config/decompiled.txt
-      - [0x58A158, cpp, decomp/begin_2808]  # decompiled, see config/decompiled.txt
+      - [0x58A048, cpp, decomp/container_instances_2805]  # decompiled, see config/decompiled.txt
+      - [0x58A078, cpp, decomp/begin_2806]  # decompiled, see config/decompiled.txt
+      - [0x58A088, cpp, decomp/vipool_next_2807]  # decompiled, see config/decompiled.txt
+      - [0x58A0C0, cpp, decomp/vivector_instances_2808]  # decompiled, see config/decompiled.txt
+      - [0x58A158, cpp, decomp/begin_2809]  # decompiled, see config/decompiled.txt
       - [0x58A1A8, asm, srs/DestroyPool_2]  # 1 funcs
       - { start: 0x58A218, type: data, name: srs/data_012039D8, linker_section_order: .text }  # 0 objects
-      - [0x58A230, cpp, decomp/end_2_2809]  # decompiled, see config/decompiled.txt
-      - [0x58A240, cpp, decomp/viarray_allocate_2810]  # decompiled, see config/decompiled.txt
+      - [0x58A230, cpp, decomp/end_2_2810]  # decompiled, see config/decompiled.txt
+      - [0x58A240, cpp, decomp/viarray_allocate_2811]  # decompiled, see config/decompiled.txt
       - [0x58A2B8, asm, srs/Begin]  # 6 funcs
-      - [0x58A698, cpp, decomp/vivector_instances_2811]  # decompiled, see config/decompiled.txt
-      - [0x58A788, cpp, decomp/end_2_2812]  # decompiled, see config/decompiled.txt
+      - [0x58A698, cpp, decomp/vivector_instances_2812]  # decompiled, see config/decompiled.txt
+      - [0x58A788, cpp, decomp/end_2_2813]  # decompiled, see config/decompiled.txt
       - [0x58A970, asm, srs/Prev]  # 1 funcs
       - { start: 0x58A9C0, type: data, name: srs/data_vtable_for_WeatherFilter, linker_section_order: .text }  # 1 objects
       - [0x58A9D8, asm, srs/tf13WeatherFilter]  # 10 funcs
       - { start: 0x58B980, type: data, name: srs/data_vtable_for_GenericAPI_GenericAPICore, linker_section_order: .text }  # 1 objects
       - [0x58B9B8, asm, srs/GenericAPI_GenericAPICore_2]  # 2 funcs
-      - [0x58BA08, cpp, decomp/genericapi_genericapicore_2_2813]  # decompiled, see config/decompiled.txt
+      - [0x58BA08, cpp, decomp/genericapi_genericapicore_2_2814]  # decompiled, see config/decompiled.txt
       - [0x58BA10, asm, srs/GenericResponse_0]  # 3 funcs
       - { start: 0x58BBA0, type: data, name: srs/data_vtable_for_GenericAPI_GenericConnection, linker_section_order: .text }  # 1 objects
       - [0x58BBC8, asm, srs/tfQ210GenericAPI17GenericConnection]  # 1 funcs
-      - [0x58BC18, cpp, decomp/genericapi_genericconnection_2_2814]  # decompiled, see config/decompiled.txt
+      - [0x58BC18, cpp, decomp/genericapi_genericconnection_2_2815]  # decompiled, see config/decompiled.txt
       - [0x58BC20, asm, srs/tf20TcpConnectionHandler]  # 1 funcs
       - { start: 0x58BC60, type: data, name: srs/data_vtable_for_GenericAPI_GenericResponse, linker_section_order: .text }  # 3 objects
       - [0x58BCB8, asm, srs/tfQ210GenericAPI14GenericMessage]  # 1 funcs
-      - [0x58BCF8, cpp, decomp/genericapi_messages_2815]  # decompiled, see config/decompiled.txt
+      - [0x58BCF8, cpp, decomp/genericapi_messages_2816]  # decompiled, see config/decompiled.txt
       - [0x58BD30, asm, srs/tfQ210GenericAPI14GenericRequest]  # 1 funcs
-      - [0x58BDA8, cpp, decomp/genericapi_messages_2816]  # decompiled, see config/decompiled.txt
+      - [0x58BDA8, cpp, decomp/genericapi_messages_2817]  # decompiled, see config/decompiled.txt
       - [0x58BDE0, asm, srs/tfQ210GenericAPI15GenericResponse]  # 1 funcs
       - { start: 0x58BE30, type: data, name: srs/data_012055F0, linker_section_order: .text }  # 0 objects
-      - [0x58BE58, cpp, decomp/genericapi_messages_2817]  # decompiled, see config/decompiled.txt
+      - [0x58BE58, cpp, decomp/genericapi_messages_2818]  # decompiled, see config/decompiled.txt
       - [0x58BE90, asm, srs/Add_3]  # 11 funcs
-      - [0x58D008, cpp, decomp/genericapi_genericresponse_2818]  # decompiled, see config/decompiled.txt
-      - [0x58D0F8, cpp, decomp/vimap_instances_2819]  # decompiled, see config/decompiled.txt
-      - [0x58D170, cpp, decomp/vipool_next_2820]  # decompiled, see config/decompiled.txt
-      - [0x58D1A0, cpp, decomp/vimap_instances_2821]  # decompiled, see config/decompiled.txt
-      - [0x58D228, cpp, decomp/genericapi_genericresponse_2822]  # decompiled, see config/decompiled.txt
+      - [0x58D008, cpp, decomp/genericapi_genericresponse_2819]  # decompiled, see config/decompiled.txt
+      - [0x58D0F8, cpp, decomp/vimap_instances_2820]  # decompiled, see config/decompiled.txt
+      - [0x58D170, cpp, decomp/vipool_next_2821]  # decompiled, see config/decompiled.txt
+      - [0x58D1A0, cpp, decomp/vimap_instances_2822]  # decompiled, see config/decompiled.txt
+      - [0x58D228, cpp, decomp/genericapi_genericresponse_2823]  # decompiled, see config/decompiled.txt
       - [0x58D238, asm, srs/DestroyPool_3]  # 1 funcs
-      - [0x58D2B0, cpp, decomp/vimap_instances_2823]  # decompiled, see config/decompiled.txt
+      - [0x58D2B0, cpp, decomp/vimap_instances_2824]  # decompiled, see config/decompiled.txt
       - [0x58D390, asm, srs/FreeNode_2]  # 1 funcs
-      - [0x58D3D8, cpp, decomp/vimap_instances_2824]  # decompiled, see config/decompiled.txt
+      - [0x58D3D8, cpp, decomp/vimap_instances_2825]  # decompiled, see config/decompiled.txt
       - [0x58D420, asm, srs/LinkFreeChain_2]  # 2 funcs
-      - [0x58D570, cpp, decomp/genericapi_genericresponse_2825]  # decompiled, see config/decompiled.txt
-      - [0x58D608, cpp, decomp/vimap_instances_2826]  # decompiled, see config/decompiled.txt
-      - [0x58D6A0, cpp, decomp/genericapi_genericresponse_2827]  # decompiled, see config/decompiled.txt
-      - [0x58D700, cpp, decomp/container_instances_2828]  # decompiled, see config/decompiled.txt
-      - [0x58D730, cpp, decomp/genericapi_genericresponse_2829]  # decompiled, see config/decompiled.txt
+      - [0x58D570, cpp, decomp/genericapi_genericresponse_2826]  # decompiled, see config/decompiled.txt
+      - [0x58D608, cpp, decomp/vimap_instances_2827]  # decompiled, see config/decompiled.txt
+      - [0x58D6A0, cpp, decomp/genericapi_genericresponse_2828]  # decompiled, see config/decompiled.txt
+      - [0x58D700, cpp, decomp/container_instances_2829]  # decompiled, see config/decompiled.txt
+      - [0x58D730, cpp, decomp/genericapi_genericresponse_2830]  # decompiled, see config/decompiled.txt
       - { start: 0x58D780, type: data, name: srs/data_vtable_for_VILODSprite, linker_section_order: .text }  # 1 objects
-      - [0x58D7E0, cpp, decomp/typeinfo3_2830]  # decompiled, see config/decompiled.txt
-      - [0x58D830, cpp, decomp/vilodsprite_2_2831]  # decompiled, see config/decompiled.txt
+      - [0x58D7E0, cpp, decomp/typeinfo3_2831]  # decompiled, see config/decompiled.txt
+      - [0x58D830, cpp, decomp/vilodsprite_2_2832]  # decompiled, see config/decompiled.txt
       - { start: 0x58D848, type: data, name: srs/data_vtable_for_VIWalkCameraFilter, linker_section_order: .text }  # 1 objects
       - [0x58D860, asm, srs/tf18VIWalkCameraFilter]  # 1 funcs
-      - [0x58D8B0, cpp, decomp/viwalkcamerafilter_2832]  # decompiled, see config/decompiled.txt
+      - [0x58D8B0, cpp, decomp/viwalkcamerafilter_2833]  # decompiled, see config/decompiled.txt
       - { start: 0x58D908, type: data, name: srs/data_vtable_for_VIWalkFloorFilter, linker_section_order: .text }  # 1 objects
       - [0x58D920, asm, srs/tf17VIWalkFloorFilter]  # 1 funcs
-      - [0x58D970, cpp, decomp/tf17viwalkfloorfilter_2833]  # decompiled, see config/decompiled.txt
-      - [0x58D9D0, cpp, decomp/container_instances_2834]  # decompiled, see config/decompiled.txt
-      - [0x58DA38, cpp, decomp/viarray_allocate_2835]  # decompiled, see config/decompiled.txt
-      - [0x58DAC0, cpp, decomp/tf17viwalkfloorfilter_2836]  # decompiled, see config/decompiled.txt
-      - [0x58DB70, cpp, decomp/vipool_next_2837]  # decompiled, see config/decompiled.txt
-      - [0x58DBA0, cpp, decomp/tf17viwalkfloorfilter_2838]  # decompiled, see config/decompiled.txt
+      - [0x58D970, cpp, decomp/tf17viwalkfloorfilter_2834]  # decompiled, see config/decompiled.txt
+      - [0x58D9D0, cpp, decomp/container_instances_2835]  # decompiled, see config/decompiled.txt
+      - [0x58DA38, cpp, decomp/viarray_allocate_2836]  # decompiled, see config/decompiled.txt
+      - [0x58DAC0, cpp, decomp/tf17viwalkfloorfilter_2837]  # decompiled, see config/decompiled.txt
+      - [0x58DB70, cpp, decomp/vipool_next_2838]  # decompiled, see config/decompiled.txt
+      - [0x58DBA0, cpp, decomp/tf17viwalkfloorfilter_2839]  # decompiled, see config/decompiled.txt
       - [0x58DBA8, asm, srs/Add_4]  # 2 funcs
-      - [0x58DD98, cpp, decomp/vipool_allocate_2839]  # decompiled, see config/decompiled.txt
-      - [0x58DE98, cpp, decomp/tf17viwalkfloorfilter_2840]  # decompiled, see config/decompiled.txt
+      - [0x58DD98, cpp, decomp/vipool_allocate_2840]  # decompiled, see config/decompiled.txt
+      - [0x58DE98, cpp, decomp/tf17viwalkfloorfilter_2841]  # decompiled, see config/decompiled.txt
       - [0x58DF78, asm, srs/LinkFreeChain_3]  # 1 funcs
-      - [0x58E018, cpp, decomp/tf17viwalkfloorfilter_2841]  # decompiled, see config/decompiled.txt
-      - [0x58E130, cpp, decomp/viarray_allocate_2842]  # decompiled, see config/decompiled.txt
-      - [0x58E1B0, cpp, decomp/container_instances_2843]  # decompiled, see config/decompiled.txt
-      - [0x58E280, cpp, decomp/viarray_allocate_2844]  # decompiled, see config/decompiled.txt
-      - [0x58E2F8, cpp, decomp/tf17viwalkfloorfilter_2845]  # decompiled, see config/decompiled.txt
+      - [0x58E018, cpp, decomp/tf17viwalkfloorfilter_2842]  # decompiled, see config/decompiled.txt
+      - [0x58E130, cpp, decomp/viarray_allocate_2843]  # decompiled, see config/decompiled.txt
+      - [0x58E1B0, cpp, decomp/container_instances_2844]  # decompiled, see config/decompiled.txt
+      - [0x58E280, cpp, decomp/viarray_allocate_2845]  # decompiled, see config/decompiled.txt
+      - [0x58E2F8, cpp, decomp/tf17viwalkfloorfilter_2846]  # decompiled, see config/decompiled.txt
       - { start: 0x58E398, type: data, name: srs/data_vtable_for_VIWindowManager, linker_section_order: .text }  # 1 objects
       - [0x58E3D8, asm, srs/tf15VIWindowManager]  # 1 funcs
       - { start: 0x58E428, type: data, name: srs/data_vtable_for_VIWndMcErr, linker_section_order: .text }  # 1 objects
@@ -4281,411 +4282,411 @@ segments:
       - { start: 0x58E4B8, type: data, name: srs/data_vtable_for_VIWndCombo, linker_section_order: .text }  # 1 objects
       - [0x58E4F8, asm, srs/tf10VIWndCombo]  # 1 funcs
       - { start: 0x58E548, type: data, name: srs/data_vtable_for_VINameSprite, linker_section_order: .text }  # 1 objects
-      - [0x58E5A8, cpp, decomp/typeinfo3_2846]  # decompiled, see config/decompiled.txt
+      - [0x58E5A8, cpp, decomp/typeinfo3_2847]  # decompiled, see config/decompiled.txt
       - { start: 0x58E5F8, type: data, name: srs/data_vtable_for_VIWndConnect, linker_section_order: .text }  # 1 objects
       - [0x58E638, asm, srs/tf12VIWndConnect]  # 1 funcs
-      - [0x58E688, cpp, decomp/viwndconnect_2847]  # decompiled, see config/decompiled.txt
-      - [0x58E698, cpp, decomp/viwndconnect_2_2848]  # decompiled, see config/decompiled.txt
+      - [0x58E688, cpp, decomp/viwndconnect_2848]  # decompiled, see config/decompiled.txt
+      - [0x58E698, cpp, decomp/viwndconnect_2_2849]  # decompiled, see config/decompiled.txt
       - { start: 0x58E6B0, type: data, name: srs/data_vtable_for_VIWndDnas, linker_section_order: .text }  # 1 objects
       - [0x58E6F0, asm, srs/VIWndDnas_2]  # 2 funcs
-      - [0x58E770, cpp, decomp/viwnddnas_3_2849]  # decompiled, see config/decompiled.txt
+      - [0x58E770, cpp, decomp/viwnddnas_3_2850]  # decompiled, see config/decompiled.txt
       - { start: 0x58E7C0, type: data, name: srs/data_vtable_for_VIParticleSprite, linker_section_order: .text }  # 1 objects
-      - [0x58E820, cpp, decomp/typeinfo3_2850]  # decompiled, see config/decompiled.txt
-      - [0x58E870, cpp, decomp/viparticlesprite_2_2851]  # decompiled, see config/decompiled.txt
+      - [0x58E820, cpp, decomp/typeinfo3_2851]  # decompiled, see config/decompiled.txt
+      - [0x58E870, cpp, decomp/viparticlesprite_2_2852]  # decompiled, see config/decompiled.txt
       - { start: 0x58E880, type: data, name: srs/data_vtable_for_VIWndEdit, linker_section_order: .text }  # 1 objects
       - [0x58E8C0, asm, srs/tf9VIWndEdit]  # 1 funcs
-      - [0x58E910, cpp, decomp/viwndedit_2_2852]  # decompiled, see config/decompiled.txt
-      - [0x58E918, cpp, decomp/viwndedit_2853]  # decompiled, see config/decompiled.txt
-      - [0x58E930, cpp, decomp/viwndedit_2_2854]  # decompiled, see config/decompiled.txt
-      - [0x58E950, cpp, decomp/viwndedit_2855]  # decompiled, see config/decompiled.txt
+      - [0x58E910, cpp, decomp/viwndedit_2_2853]  # decompiled, see config/decompiled.txt
+      - [0x58E918, cpp, decomp/viwndedit_2854]  # decompiled, see config/decompiled.txt
+      - [0x58E930, cpp, decomp/viwndedit_2_2855]  # decompiled, see config/decompiled.txt
+      - [0x58E950, cpp, decomp/viwndedit_2856]  # decompiled, see config/decompiled.txt
       - [0x58E960, asm, srs/VIWndEdit_5]  # 1 funcs
-      - [0x58E980, cpp, decomp/viwndedit_4_2856]  # decompiled, see config/decompiled.txt
+      - [0x58E980, cpp, decomp/viwndedit_4_2857]  # decompiled, see config/decompiled.txt
       - { start: 0x58E9D8, type: data, name: srs/data_vtable_for_VICSprite, linker_section_order: .text }  # 1 objects
-      - [0x58EA38, cpp, decomp/typeinfo3_2857]  # decompiled, see config/decompiled.txt
-      - [0x58EA88, cpp, decomp/vicsprite_2_2858]  # decompiled, see config/decompiled.txt
-      - [0x58EAA0, cpp, decomp/vicsprite_4_2859]  # decompiled, see config/decompiled.txt
-      - [0x58EAF0, cpp, decomp/vicsprite_2_2860]  # decompiled, see config/decompiled.txt
-      - [0x58EB68, cpp, decomp/viarray_allocate_2861]  # decompiled, see config/decompiled.txt
-      - [0x58EC40, cpp, decomp/vicsprite_2_2862]  # decompiled, see config/decompiled.txt
-      - [0x58ECB8, cpp, decomp/container_instances_2863]  # decompiled, see config/decompiled.txt
-      - [0x58ED20, cpp, decomp/viarray_allocate_2864]  # decompiled, see config/decompiled.txt
+      - [0x58EA38, cpp, decomp/typeinfo3_2858]  # decompiled, see config/decompiled.txt
+      - [0x58EA88, cpp, decomp/vicsprite_2_2859]  # decompiled, see config/decompiled.txt
+      - [0x58EAA0, cpp, decomp/vicsprite_4_2860]  # decompiled, see config/decompiled.txt
+      - [0x58EAF0, cpp, decomp/vicsprite_2_2861]  # decompiled, see config/decompiled.txt
+      - [0x58EB68, cpp, decomp/viarray_allocate_2862]  # decompiled, see config/decompiled.txt
+      - [0x58EC40, cpp, decomp/vicsprite_2_2863]  # decompiled, see config/decompiled.txt
+      - [0x58ECB8, cpp, decomp/container_instances_2864]  # decompiled, see config/decompiled.txt
+      - [0x58ED20, cpp, decomp/viarray_allocate_2865]  # decompiled, see config/decompiled.txt
       - [0x58EDC8, asm, srs/Add_5]  # 2 funcs
-      - [0x58EFA0, cpp, decomp/vipool_allocate_2865]  # decompiled, see config/decompiled.txt
-      - [0x58F0A0, cpp, decomp/vipool_destroy_2866]  # decompiled, see config/decompiled.txt
-      - [0x58F108, cpp, decomp/vicsprite_2_2867]  # decompiled, see config/decompiled.txt
-      - [0x58F148, cpp, decomp/vipool_next_2868]  # decompiled, see config/decompiled.txt
-      - [0x58F178, cpp, decomp/vicsprite_2_2869]  # decompiled, see config/decompiled.txt
+      - [0x58EFA0, cpp, decomp/vipool_allocate_2866]  # decompiled, see config/decompiled.txt
+      - [0x58F0A0, cpp, decomp/vipool_destroy_2867]  # decompiled, see config/decompiled.txt
+      - [0x58F108, cpp, decomp/vicsprite_2_2868]  # decompiled, see config/decompiled.txt
+      - [0x58F148, cpp, decomp/vipool_next_2869]  # decompiled, see config/decompiled.txt
+      - [0x58F178, cpp, decomp/vicsprite_2_2870]  # decompiled, see config/decompiled.txt
       - [0x58F180, asm, srs/LinkFreeChain_4]  # 1 funcs
-      - [0x58F220, cpp, decomp/vicsprite_2_2870]  # decompiled, see config/decompiled.txt
+      - [0x58F220, cpp, decomp/vicsprite_2_2871]  # decompiled, see config/decompiled.txt
       - { start: 0x58F2B8, type: data, name: srs/data_vtable_for_VIWndEula, linker_section_order: .text }  # 1 objects
       - [0x58F2F8, asm, srs/tf9VIWndEula]  # 3 funcs
-      - [0x58F538, cpp, decomp/vipool_allocate_2871]  # decompiled, see config/decompiled.txt
-      - [0x58F638, cpp, decomp/tf9viwndeula_2872]  # decompiled, see config/decompiled.txt
-      - [0x58F648, cpp, decomp/vipool_next_2873]  # decompiled, see config/decompiled.txt
+      - [0x58F538, cpp, decomp/vipool_allocate_2872]  # decompiled, see config/decompiled.txt
+      - [0x58F638, cpp, decomp/tf9viwndeula_2873]  # decompiled, see config/decompiled.txt
+      - [0x58F648, cpp, decomp/vipool_next_2874]  # decompiled, see config/decompiled.txt
       - [0x58F6A8, asm, srs/LinkFreeChain_5]  # 1 funcs
-      - [0x58F748, cpp, decomp/tf9viwndeula_2874]  # decompiled, see config/decompiled.txt
+      - [0x58F748, cpp, decomp/tf9viwndeula_2875]  # decompiled, see config/decompiled.txt
       - [0x58F8C0, asm, srs/resize]  # 1 funcs
-      - [0x58F918, cpp, decomp/cstrmain_ndebug_2875]  # decompiled, see config/decompiled.txt
+      - [0x58F918, cpp, decomp/cstrmain_ndebug_2876]  # decompiled, see config/decompiled.txt
       - [0x58F970, asm, srs/replace]  # 1 funcs
       - { start: 0x58FCE8, type: data, name: srs/data_vtable_for_VIWndGenericRenderer, linker_section_order: .text }  # 1 objects
       - [0x58FD28, asm, srs/tf20VIWndGenericRenderer]  # 1 funcs
-      - [0x58FD78, cpp, decomp/viwndgenericrenderer_2_2876]  # decompiled, see config/decompiled.txt
-      - [0x58FE18, cpp, decomp/container_instances_2877]  # decompiled, see config/decompiled.txt
-      - [0x58FE40, cpp, decomp/viwndgenericrenderer_2_2878]  # decompiled, see config/decompiled.txt
-      - [0x58FE68, cpp, decomp/vilist_erase_2879]  # decompiled, see config/decompiled.txt
-      - [0x58FEF0, cpp, decomp/viwndgenericrenderer_2_2880]  # decompiled, see config/decompiled.txt
-      - [0x58FEF8, cpp, decomp/vilist_erase_2881]  # decompiled, see config/decompiled.txt
-      - [0x58FFB8, cpp, decomp/container_instances_2882]  # decompiled, see config/decompiled.txt
-      - [0x590020, cpp, decomp/vilist_2883]  # decompiled, see config/decompiled.txt
+      - [0x58FD78, cpp, decomp/viwndgenericrenderer_2_2877]  # decompiled, see config/decompiled.txt
+      - [0x58FE18, cpp, decomp/container_instances_2878]  # decompiled, see config/decompiled.txt
+      - [0x58FE40, cpp, decomp/viwndgenericrenderer_2_2879]  # decompiled, see config/decompiled.txt
+      - [0x58FE68, cpp, decomp/vilist_erase_2880]  # decompiled, see config/decompiled.txt
+      - [0x58FEF0, cpp, decomp/viwndgenericrenderer_2_2881]  # decompiled, see config/decompiled.txt
+      - [0x58FEF8, cpp, decomp/vilist_erase_2882]  # decompiled, see config/decompiled.txt
+      - [0x58FFB8, cpp, decomp/container_instances_2883]  # decompiled, see config/decompiled.txt
+      - [0x590020, cpp, decomp/vilist_2884]  # decompiled, see config/decompiled.txt
       - [0x5900B0, asm, srs/Insert_2]  # 6 funcs
-      - [0x590C60, cpp, decomp/vimap_instances_2884]  # decompiled, see config/decompiled.txt
+      - [0x590C60, cpp, decomp/vimap_instances_2885]  # decompiled, see config/decompiled.txt
       - [0x590D58, asm, srs/Size_2]  # 1 funcs
-      - [0x590D70, cpp, decomp/vimap_instances_2885]  # decompiled, see config/decompiled.txt
+      - [0x590D70, cpp, decomp/vimap_instances_2886]  # decompiled, see config/decompiled.txt
       - [0x590F50, asm, srs/FreeNode_3]  # 2 funcs
-      - [0x591128, cpp, decomp/vimap_instances_2886]  # decompiled, see config/decompiled.txt
+      - [0x591128, cpp, decomp/vimap_instances_2887]  # decompiled, see config/decompiled.txt
       - [0x5911C8, asm, srs/LinkFreeChain_6]  # 1 funcs
       - { start: 0x591278, type: data, name: srs/data_vtable_for_VIWndLegal, linker_section_order: .text }  # 1 objects
       - [0x5912B8, asm, srs/tf10VIWndLegal]  # 1 funcs
       - { start: 0x591308, type: data, name: srs/data_vtable_for_VIWndMessage, linker_section_order: .text }  # 1 objects
       - [0x591348, asm, srs/tf12VIWndMessage]  # 1 funcs
-      - [0x591398, cpp, decomp/viwndmessage_2_2887]  # decompiled, see config/decompiled.txt
+      - [0x591398, cpp, decomp/viwndmessage_2_2888]  # decompiled, see config/decompiled.txt
       - { start: 0x5913A0, type: data, name: srs/data_vtable_for_VIWnd, linker_section_order: .text }  # 1 objects
       - [0x5913E0, asm, srs/tf5VIWnd]  # 1 funcs
-      - [0x591420, cpp, decomp/viwnd_2_2888]  # decompiled, see config/decompiled.txt
-      - [0x591430, cpp, decomp/viwnd_2889]  # decompiled, see config/decompiled.txt
+      - [0x591420, cpp, decomp/viwnd_2_2889]  # decompiled, see config/decompiled.txt
+      - [0x591430, cpp, decomp/viwnd_2890]  # decompiled, see config/decompiled.txt
       - [0x591438, asm, srs/VIWnd_3]  # 1 funcs
-      - [0x591448, cpp, decomp/vimap_instances_2890]  # decompiled, see config/decompiled.txt
+      - [0x591448, cpp, decomp/vimap_instances_2891]  # decompiled, see config/decompiled.txt
       - [0x591578, asm, srs/Insert_3]  # 7 funcs
-      - [0x592258, cpp, decomp/vimap_instances_2891]  # decompiled, see config/decompiled.txt
+      - [0x592258, cpp, decomp/vimap_instances_2892]  # decompiled, see config/decompiled.txt
       - [0x592370, asm, srs/FreeNode_4]  # 2 funcs
-      - [0x592468, cpp, decomp/vimap_instances_2892]  # decompiled, see config/decompiled.txt
+      - [0x592468, cpp, decomp/vimap_instances_2893]  # decompiled, see config/decompiled.txt
       - { start: 0x5924C0, type: data, name: srs/data_vtable_for_VIPointLight, linker_section_order: .text }  # 1 objects
-      - [0x592520, cpp, decomp/typeinfo3_2893]  # decompiled, see config/decompiled.txt
+      - [0x592520, cpp, decomp/typeinfo3_2894]  # decompiled, see config/decompiled.txt
       - [0x592570, asm, srs/VIPointLight_3]  # 2 funcs
       - { start: 0x5925C8, type: data, name: srs/data_vtable_for_VIWndOptions, linker_section_order: .text }  # 1 objects
       - [0x592608, asm, srs/tf12VIWndOptions]  # 8 funcs
       - { start: 0x592FB8, type: data, name: srs/data_vtable_for_VIPointSprite, linker_section_order: .text }  # 1 objects
-      - [0x593018, cpp, decomp/typeinfo3_2894]  # decompiled, see config/decompiled.txt
-      - [0x593068, cpp, decomp/vipointsprite_2_2895]  # decompiled, see config/decompiled.txt
+      - [0x593018, cpp, decomp/typeinfo3_2895]  # decompiled, see config/decompiled.txt
+      - [0x593068, cpp, decomp/vipointsprite_2_2896]  # decompiled, see config/decompiled.txt
       - { start: 0x593070, type: data, name: srs/data_vtable_for_VIWndPatcher, linker_section_order: .text }  # 1 objects
       - [0x5930B0, asm, srs/tf12VIWndPatcher]  # 1 funcs
-      - [0x593100, cpp, decomp/viwndpatcher_2_2896]  # decompiled, see config/decompiled.txt
+      - [0x593100, cpp, decomp/viwndpatcher_2_2897]  # decompiled, see config/decompiled.txt
       - { start: 0x5931A8, type: data, name: srs/data_vtable_for_VIWndReadMessage, linker_section_order: .text }  # 1 objects
       - [0x5931E8, asm, srs/tf16VIWndReadMessage]  # 1 funcs
       - { start: 0x593238, type: data, name: srs/data_vtable_for_RealmService_NotifyClientDiscove, linker_section_order: .text }  # 22 objects
       - [0x593448, asm, srs/RealmService_NotifyAddBanAvatar]  # 44 funcs
       - { start: 0x595710, type: data, name: srs/data_vtable_for_RealmService_NotifyForcedLogout, linker_section_order: .text }  # 2 objects
       - [0x595740, asm, srs/RealmService_NotifyFriendStatus]  # 3 funcs
-      - [0x595900, cpp, decomp/realmservice_messages_2897]  # decompiled, see config/decompiled.txt
+      - [0x595900, cpp, decomp/realmservice_messages_2898]  # decompiled, see config/decompiled.txt
       - { start: 0x595938, type: data, name: srs/data_vtable_for_VIRadialFloraFilter, linker_section_order: .text }  # 1 objects
       - [0x595950, asm, srs/tf19VIRadialFloraFilter]  # 1 funcs
-      - [0x5959A0, cpp, decomp/tf19viradialflorafilter_2898]  # decompiled, see config/decompiled.txt
-      - [0x595A88, cpp, decomp/viarray_allocate_2899]  # decompiled, see config/decompiled.txt
+      - [0x5959A0, cpp, decomp/tf19viradialflorafilter_2899]  # decompiled, see config/decompiled.txt
+      - [0x595A88, cpp, decomp/viarray_allocate_2900]  # decompiled, see config/decompiled.txt
       - [0x595B28, asm, srs/Allocate_2]  # 1 funcs
-      - [0x595BF0, cpp, decomp/container_instances_2900]  # decompiled, see config/decompiled.txt
-      - [0x595D90, cpp, decomp/tf19viradialflorafilter_2901]  # decompiled, see config/decompiled.txt
+      - [0x595BF0, cpp, decomp/container_instances_2901]  # decompiled, see config/decompiled.txt
+      - [0x595D90, cpp, decomp/tf19viradialflorafilter_2902]  # decompiled, see config/decompiled.txt
       - { start: 0x595E80, type: data, name: srs/data_vtable_for_VIWndSplash, linker_section_order: .text }  # 1 objects
       - [0x595EC0, asm, srs/tf11VIWndSplash]  # 1 funcs
-      - [0x595F10, cpp, decomp/viwndsplash_2_2902]  # decompiled, see config/decompiled.txt
-      - [0x595F18, cpp, decomp/viwndsplash_2903]  # decompiled, see config/decompiled.txt
-      - [0x595F38, cpp, decomp/viwndsplash_2_2904]  # decompiled, see config/decompiled.txt
+      - [0x595F10, cpp, decomp/viwndsplash_2_2903]  # decompiled, see config/decompiled.txt
+      - [0x595F18, cpp, decomp/viwndsplash_2904]  # decompiled, see config/decompiled.txt
+      - [0x595F38, cpp, decomp/viwndsplash_2_2905]  # decompiled, see config/decompiled.txt
       - [0x595F48, asm, srs/VIWndSplash_3]  # 1 funcs
       - { start: 0x596030, type: data, name: srs/data_vtable_for_VIWndStationLogin, linker_section_order: .text }  # 1 objects
       - [0x596070, asm, srs/tf17VIWndStationLogin]  # 1 funcs
-      - [0x5960C0, cpp, decomp/viwndstationlogin_2905]  # decompiled, see config/decompiled.txt
-      - [0x596150, cpp, decomp/viwndstationlogin_2_2906]  # decompiled, see config/decompiled.txt
-      - [0x5963A8, cpp, decomp/container_instances_2907]  # decompiled, see config/decompiled.txt
-      - [0x596478, cpp, decomp/viarray_allocate_2908]  # decompiled, see config/decompiled.txt
-      - [0x596648, cpp, decomp/viwndstationlogin_2_2909]  # decompiled, see config/decompiled.txt
-      - [0x596868, cpp, decomp/container_instances_2910]  # decompiled, see config/decompiled.txt
-      - [0x596938, cpp, decomp/viarray_allocate_2911]  # decompiled, see config/decompiled.txt
-      - [0x5969C0, cpp, decomp/viwndstationlogin_2_2912]  # decompiled, see config/decompiled.txt
-      - [0x596A60, cpp, decomp/viarray_allocate_2913]  # decompiled, see config/decompiled.txt
+      - [0x5960C0, cpp, decomp/viwndstationlogin_2906]  # decompiled, see config/decompiled.txt
+      - [0x596150, cpp, decomp/viwndstationlogin_2_2907]  # decompiled, see config/decompiled.txt
+      - [0x5963A8, cpp, decomp/container_instances_2908]  # decompiled, see config/decompiled.txt
+      - [0x596478, cpp, decomp/viarray_allocate_2909]  # decompiled, see config/decompiled.txt
+      - [0x596648, cpp, decomp/viwndstationlogin_2_2910]  # decompiled, see config/decompiled.txt
+      - [0x596868, cpp, decomp/container_instances_2911]  # decompiled, see config/decompiled.txt
+      - [0x596938, cpp, decomp/viarray_allocate_2912]  # decompiled, see config/decompiled.txt
+      - [0x5969C0, cpp, decomp/viwndstationlogin_2_2913]  # decompiled, see config/decompiled.txt
+      - [0x596A60, cpp, decomp/viarray_allocate_2914]  # decompiled, see config/decompiled.txt
       - { start: 0x596AD8, type: data, name: srs/data_vtable_for_VIRealmInterface, linker_section_order: .text }  # 1 objects
       - [0x596D30, asm, srs/tf16VIRealmInterface]  # 1 funcs
-      - [0x596D80, cpp, decomp/tf16virealminterface_2914]  # decompiled, see config/decompiled.txt
-      - [0x596D90, cpp, decomp/vilist_instances_2915]  # decompiled, see config/decompiled.txt
-      - [0x596DB8, cpp, decomp/vilist_erase_2916]  # decompiled, see config/decompiled.txt
-      - [0x596E78, cpp, decomp/tf16virealminterface_2917]  # decompiled, see config/decompiled.txt
-      - [0x596E80, cpp, decomp/vilist_2918]  # decompiled, see config/decompiled.txt
+      - [0x596D80, cpp, decomp/tf16virealminterface_2915]  # decompiled, see config/decompiled.txt
+      - [0x596D90, cpp, decomp/vilist_instances_2916]  # decompiled, see config/decompiled.txt
+      - [0x596DB8, cpp, decomp/vilist_erase_2917]  # decompiled, see config/decompiled.txt
+      - [0x596E78, cpp, decomp/tf16virealminterface_2918]  # decompiled, see config/decompiled.txt
+      - [0x596E80, cpp, decomp/vilist_2919]  # decompiled, see config/decompiled.txt
       - [0x596FC0, asm, srs/Erase_2]  # 3 funcs
-      - [0x597230, cpp, decomp/vilist_instances_2919]  # decompiled, see config/decompiled.txt
+      - [0x597230, cpp, decomp/vilist_instances_2920]  # decompiled, see config/decompiled.txt
       - [0x597320, asm, srs/MoveToLast]  # 3 funcs
-      - [0x5975E8, cpp, decomp/vipool_allocate_2920]  # decompiled, see config/decompiled.txt
-      - [0x5976E8, cpp, decomp/vipool_destroy_2921]  # decompiled, see config/decompiled.txt
-      - [0x597750, cpp, decomp/tf16virealminterface_2922]  # decompiled, see config/decompiled.txt
-      - [0x597C78, cpp, decomp/vilist_2923]  # decompiled, see config/decompiled.txt
-      - [0x597CA8, cpp, decomp/tf16virealminterface_2924]  # decompiled, see config/decompiled.txt
-      - [0x597D08, cpp, decomp/vilist_2925]  # decompiled, see config/decompiled.txt
-      - [0x597D38, cpp, decomp/vilist_instances_2926]  # decompiled, see config/decompiled.txt
-      - [0x597D68, cpp, decomp/tf16virealminterface_2927]  # decompiled, see config/decompiled.txt
-      - [0x597E08, cpp, decomp/vipool_next_2928]  # decompiled, see config/decompiled.txt
-      - [0x597E38, cpp, decomp/tf16virealminterface_2929]  # decompiled, see config/decompiled.txt
-      - [0x597EE0, cpp, decomp/vipool_next_2930]  # decompiled, see config/decompiled.txt
-      - [0x597F10, cpp, decomp/tf16virealminterface_2931]  # decompiled, see config/decompiled.txt
-      - [0x597F78, cpp, decomp/container_instances_2932]  # decompiled, see config/decompiled.txt
-      - [0x597FA0, cpp, decomp/tf16virealminterface_2933]  # decompiled, see config/decompiled.txt
-      - [0x597FC8, cpp, decomp/container_instances_2934]  # decompiled, see config/decompiled.txt
-      - [0x598030, cpp, decomp/tf16virealminterface_2935]  # decompiled, see config/decompiled.txt
-      - [0x598070, cpp, decomp/vipool_next_2936]  # decompiled, see config/decompiled.txt
-      - [0x5980A0, cpp, decomp/tf16virealminterface_2937]  # decompiled, see config/decompiled.txt
-      - [0x598108, cpp, decomp/container_instances_2938]  # decompiled, see config/decompiled.txt
-      - [0x598130, cpp, decomp/tf16virealminterface_2939]  # decompiled, see config/decompiled.txt
-      - [0x598158, cpp, decomp/container_instances_2940]  # decompiled, see config/decompiled.txt
-      - [0x5981C0, cpp, decomp/vilist_instances_2941]  # decompiled, see config/decompiled.txt
-      - [0x598280, cpp, decomp/tf16virealminterface_2942]  # decompiled, see config/decompiled.txt
-      - [0x5982C0, cpp, decomp/vipool_next_2943]  # decompiled, see config/decompiled.txt
-      - [0x5982F0, cpp, decomp/tf16virealminterface_2944]  # decompiled, see config/decompiled.txt
-      - [0x598398, cpp, decomp/vipool_next_2945]  # decompiled, see config/decompiled.txt
-      - [0x5983C8, cpp, decomp/tf16virealminterface_2946]  # decompiled, see config/decompiled.txt
-      - [0x598430, cpp, decomp/vilist_2947]  # decompiled, see config/decompiled.txt
-      - [0x598550, cpp, decomp/vilist_instances_2948]  # decompiled, see config/decompiled.txt
-      - [0x5985E0, cpp, decomp/tf16virealminterface_2949]  # decompiled, see config/decompiled.txt
-      - [0x598648, cpp, decomp/vilist_erase_2950]  # decompiled, see config/decompiled.txt
-      - [0x598758, cpp, decomp/tf16virealminterface_2951]  # decompiled, see config/decompiled.txt
+      - [0x5975E8, cpp, decomp/vipool_allocate_2921]  # decompiled, see config/decompiled.txt
+      - [0x5976E8, cpp, decomp/vipool_destroy_2922]  # decompiled, see config/decompiled.txt
+      - [0x597750, cpp, decomp/tf16virealminterface_2923]  # decompiled, see config/decompiled.txt
+      - [0x597C78, cpp, decomp/vilist_2924]  # decompiled, see config/decompiled.txt
+      - [0x597CA8, cpp, decomp/tf16virealminterface_2925]  # decompiled, see config/decompiled.txt
+      - [0x597D08, cpp, decomp/vilist_2926]  # decompiled, see config/decompiled.txt
+      - [0x597D38, cpp, decomp/vilist_instances_2927]  # decompiled, see config/decompiled.txt
+      - [0x597D68, cpp, decomp/tf16virealminterface_2928]  # decompiled, see config/decompiled.txt
+      - [0x597E08, cpp, decomp/vipool_next_2929]  # decompiled, see config/decompiled.txt
+      - [0x597E38, cpp, decomp/tf16virealminterface_2930]  # decompiled, see config/decompiled.txt
+      - [0x597EE0, cpp, decomp/vipool_next_2931]  # decompiled, see config/decompiled.txt
+      - [0x597F10, cpp, decomp/tf16virealminterface_2932]  # decompiled, see config/decompiled.txt
+      - [0x597F78, cpp, decomp/container_instances_2933]  # decompiled, see config/decompiled.txt
+      - [0x597FA0, cpp, decomp/tf16virealminterface_2934]  # decompiled, see config/decompiled.txt
+      - [0x597FC8, cpp, decomp/container_instances_2935]  # decompiled, see config/decompiled.txt
+      - [0x598030, cpp, decomp/tf16virealminterface_2936]  # decompiled, see config/decompiled.txt
+      - [0x598070, cpp, decomp/vipool_next_2937]  # decompiled, see config/decompiled.txt
+      - [0x5980A0, cpp, decomp/tf16virealminterface_2938]  # decompiled, see config/decompiled.txt
+      - [0x598108, cpp, decomp/container_instances_2939]  # decompiled, see config/decompiled.txt
+      - [0x598130, cpp, decomp/tf16virealminterface_2940]  # decompiled, see config/decompiled.txt
+      - [0x598158, cpp, decomp/container_instances_2941]  # decompiled, see config/decompiled.txt
+      - [0x5981C0, cpp, decomp/vilist_instances_2942]  # decompiled, see config/decompiled.txt
+      - [0x598280, cpp, decomp/tf16virealminterface_2943]  # decompiled, see config/decompiled.txt
+      - [0x5982C0, cpp, decomp/vipool_next_2944]  # decompiled, see config/decompiled.txt
+      - [0x5982F0, cpp, decomp/tf16virealminterface_2945]  # decompiled, see config/decompiled.txt
+      - [0x598398, cpp, decomp/vipool_next_2946]  # decompiled, see config/decompiled.txt
+      - [0x5983C8, cpp, decomp/tf16virealminterface_2947]  # decompiled, see config/decompiled.txt
+      - [0x598430, cpp, decomp/vilist_2948]  # decompiled, see config/decompiled.txt
+      - [0x598550, cpp, decomp/vilist_instances_2949]  # decompiled, see config/decompiled.txt
+      - [0x5985E0, cpp, decomp/tf16virealminterface_2950]  # decompiled, see config/decompiled.txt
+      - [0x598648, cpp, decomp/vilist_erase_2951]  # decompiled, see config/decompiled.txt
+      - [0x598758, cpp, decomp/tf16virealminterface_2952]  # decompiled, see config/decompiled.txt
       - [0x598768, asm, srs/LinkFreeChain_7]  # 7 funcs
-      - [0x598E48, cpp, decomp/tf16virealminterface_2952]  # decompiled, see config/decompiled.txt
+      - [0x598E48, cpp, decomp/tf16virealminterface_2953]  # decompiled, see config/decompiled.txt
       - [0x599308, asm, srs/Allocate_3]  # 1 funcs
-      - [0x599450, cpp, decomp/tf16virealminterface_2953]  # decompiled, see config/decompiled.txt
-      - [0x5996E0, cpp, decomp/vipool_next_2954]  # decompiled, see config/decompiled.txt
+      - [0x599450, cpp, decomp/tf16virealminterface_2954]  # decompiled, see config/decompiled.txt
+      - [0x5996E0, cpp, decomp/vipool_next_2955]  # decompiled, see config/decompiled.txt
       - [0x599710, asm, srs/LinkFreeChain_8]  # 5 funcs
-      - [0x599A30, cpp, decomp/tf16virealminterface_2955]  # decompiled, see config/decompiled.txt
-      - [0x599AC8, cpp, decomp/vimap_instances_2956]  # decompiled, see config/decompiled.txt
+      - [0x599A30, cpp, decomp/tf16virealminterface_2956]  # decompiled, see config/decompiled.txt
+      - [0x599AC8, cpp, decomp/vimap_instances_2957]  # decompiled, see config/decompiled.txt
       - [0x599BF8, asm, srs/DestroyPool_4]  # 1 funcs
-      - [0x599C50, cpp, decomp/vimap_instances_2957]  # decompiled, see config/decompiled.txt
+      - [0x599C50, cpp, decomp/vimap_instances_2958]  # decompiled, see config/decompiled.txt
       - [0x599CA8, asm, srs/DestroyPool_5]  # 1 funcs
-      - [0x599D00, cpp, decomp/vimap_instances_2958]  # decompiled, see config/decompiled.txt
-      - [0x599E18, cpp, decomp/tf16virealminterface_2959]  # decompiled, see config/decompiled.txt
+      - [0x599D00, cpp, decomp/vimap_instances_2959]  # decompiled, see config/decompiled.txt
+      - [0x599E18, cpp, decomp/tf16virealminterface_2960]  # decompiled, see config/decompiled.txt
       - [0x599E58, asm, srs/Next_3]  # 1 funcs
-      - [0x599E88, cpp, decomp/vimap_instances_2960]  # decompiled, see config/decompiled.txt
-      - [0x599F30, cpp, decomp/tf16virealminterface_2961]  # decompiled, see config/decompiled.txt
-      - [0x599F38, cpp, decomp/vimap_instances_2962]  # decompiled, see config/decompiled.txt
-      - [0x59A018, cpp, decomp/tf16virealminterface_2963]  # decompiled, see config/decompiled.txt
-      - [0x59A028, cpp, decomp/viarray_allocate_2964]  # decompiled, see config/decompiled.txt
-      - [0x59A0A0, cpp, decomp/tf16virealminterface_2965]  # decompiled, see config/decompiled.txt
-      - [0x59A2C0, cpp, decomp/container_instances_2966]  # decompiled, see config/decompiled.txt
+      - [0x599E88, cpp, decomp/vimap_instances_2961]  # decompiled, see config/decompiled.txt
+      - [0x599F30, cpp, decomp/tf16virealminterface_2962]  # decompiled, see config/decompiled.txt
+      - [0x599F38, cpp, decomp/vimap_instances_2963]  # decompiled, see config/decompiled.txt
+      - [0x59A018, cpp, decomp/tf16virealminterface_2964]  # decompiled, see config/decompiled.txt
+      - [0x59A028, cpp, decomp/viarray_allocate_2965]  # decompiled, see config/decompiled.txt
+      - [0x59A0A0, cpp, decomp/tf16virealminterface_2966]  # decompiled, see config/decompiled.txt
+      - [0x59A2C0, cpp, decomp/container_instances_2967]  # decompiled, see config/decompiled.txt
       - [0x59A388, asm, srs/Clear]  # 1 funcs
-      - [0x59A3F0, cpp, decomp/tf12viskinsprite_2967]  # decompiled, see config/decompiled.txt
-      - [0x59A458, cpp, decomp/vivector_instances_2968]  # decompiled, see config/decompiled.txt
+      - [0x59A3F0, cpp, decomp/tf12viskinsprite_2968]  # decompiled, see config/decompiled.txt
+      - [0x59A458, cpp, decomp/vivector_instances_2969]  # decompiled, see config/decompiled.txt
       - [0x59A500, asm, srs/Allocate_4]  # 1 funcs
-      - [0x59A5F0, cpp, decomp/viarray_allocate_2969]  # decompiled, see config/decompiled.txt
-      - [0x59A690, cpp, decomp/tf16virealminterface_2970]  # decompiled, see config/decompiled.txt
-      - [0x59A6E0, cpp, decomp/viarray_allocate_2971]  # decompiled, see config/decompiled.txt
-      - [0x59A780, cpp, decomp/vivector_instances_2972]  # decompiled, see config/decompiled.txt
+      - [0x59A5F0, cpp, decomp/viarray_allocate_2970]  # decompiled, see config/decompiled.txt
+      - [0x59A690, cpp, decomp/tf16virealminterface_2971]  # decompiled, see config/decompiled.txt
+      - [0x59A6E0, cpp, decomp/viarray_allocate_2972]  # decompiled, see config/decompiled.txt
+      - [0x59A780, cpp, decomp/vivector_instances_2973]  # decompiled, see config/decompiled.txt
       - { start: 0x59A7D0, type: data, name: srs/data_vtable_for_RealmService_RealmGatewayAPICore, linker_section_order: .text }  # 1 objects
       - [0x59A808, asm, srs/tfQ212RealmService19RealmGatewayAPICore]  # 4 funcs
       - { start: 0x59AFA0, type: data, name: srs/data_vtable_for_RealmService_RealmGatewayAPI, linker_section_order: .text }  # 1 objects
       - [0x59B1E0, asm, srs/tfQ212RealmService15RealmGatewayAPI]  # 1 funcs
-      - [0x59B220, cpp, decomp/realmservice_realmgatewayapi_2_2973]  # decompiled, see config/decompiled.txt
+      - [0x59B220, cpp, decomp/realmservice_realmgatewayapi_2_2974]  # decompiled, see config/decompiled.txt
       - [0x59B438, asm, srs/uninitialized_copy_aux_4]  # 3 funcs
-      - [0x59B558, cpp, decomp/realmservice_realmgatewayapi_2_2974]  # decompiled, see config/decompiled.txt
-      - [0x59B728, cpp, decomp/container_instances_2975]  # decompiled, see config/decompiled.txt
-      - [0x59B7F8, cpp, decomp/viarray_allocate_2976]  # decompiled, see config/decompiled.txt
-      - [0x59B880, cpp, decomp/realmservice_realmgatewayapi_2_2977]  # decompiled, see config/decompiled.txt
-      - [0x59B920, cpp, decomp/viarray_allocate_2978]  # decompiled, see config/decompiled.txt
+      - [0x59B558, cpp, decomp/realmservice_realmgatewayapi_2_2975]  # decompiled, see config/decompiled.txt
+      - [0x59B728, cpp, decomp/container_instances_2976]  # decompiled, see config/decompiled.txt
+      - [0x59B7F8, cpp, decomp/viarray_allocate_2977]  # decompiled, see config/decompiled.txt
+      - [0x59B880, cpp, decomp/realmservice_realmgatewayapi_2_2978]  # decompiled, see config/decompiled.txt
+      - [0x59B920, cpp, decomp/viarray_allocate_2979]  # decompiled, see config/decompiled.txt
       - [0x59B998, asm, srs/operator_5]  # 3 funcs
       - { start: 0x59C1D8, type: data, name: srs/data_vtable_for_RealmService_ReqUpdateGameData, linker_section_order: .text }  # 48 objects
-      - [0x59C7F0, cpp, decomp/realmservice_messages_2979]  # decompiled, see config/decompiled.txt
+      - [0x59C7F0, cpp, decomp/realmservice_messages_2980]  # decompiled, see config/decompiled.txt
       - [0x59C9E0, asm, srs/RealmService_ReqAddBan]  # 1 funcs
-      - [0x59CB70, cpp, decomp/realmservice_messages_2980]  # decompiled, see config/decompiled.txt
+      - [0x59CB70, cpp, decomp/realmservice_messages_2981]  # decompiled, see config/decompiled.txt
       - [0x59CBC0, asm, srs/RealmService_ReqAddFriend]  # 1 funcs
-      - [0x59CCF0, cpp, decomp/realmservice_messages_2981]  # decompiled, see config/decompiled.txt
+      - [0x59CCF0, cpp, decomp/realmservice_messages_2982]  # decompiled, see config/decompiled.txt
       - [0x59CD40, asm, srs/RealmService_ReqAddIgnore]  # 1 funcs
-      - [0x59CE70, cpp, decomp/realmservice_messages_2982]  # decompiled, see config/decompiled.txt
+      - [0x59CE70, cpp, decomp/realmservice_messages_2983]  # decompiled, see config/decompiled.txt
       - [0x59CEC0, asm, srs/RealmService_ReqAddInvite]  # 1 funcs
-      - [0x59D050, cpp, decomp/realmservice_messages_2983]  # decompiled, see config/decompiled.txt
+      - [0x59D050, cpp, decomp/realmservice_messages_2984]  # decompiled, see config/decompiled.txt
       - [0x59D0A0, asm, srs/RealmService_ReqAddRoomModerator_2]  # 1 funcs
-      - [0x59D230, cpp, decomp/realmservice_messages_2984]  # decompiled, see config/decompiled.txt
+      - [0x59D230, cpp, decomp/realmservice_messages_2985]  # decompiled, see config/decompiled.txt
       - [0x59D3A0, asm, srs/RealmService_ReqConsumeKey]  # 1 funcs
-      - [0x59D530, cpp, decomp/realmservice_messages_2985]  # decompiled, see config/decompiled.txt
+      - [0x59D530, cpp, decomp/realmservice_messages_2986]  # decompiled, see config/decompiled.txt
       - [0x59D580, asm, srs/RealmService_ReqCreateAccount]  # 1 funcs
-      - [0x59D770, cpp, decomp/realmservice_messages_2986]  # decompiled, see config/decompiled.txt
+      - [0x59D770, cpp, decomp/realmservice_messages_2987]  # decompiled, see config/decompiled.txt
       - [0x59D8E0, asm, srs/RealmService_ReqCreatePrivateGame_2]  # 1 funcs
-      - [0x59DA70, cpp, decomp/realmservice_messages_2987]  # decompiled, see config/decompiled.txt
+      - [0x59DA70, cpp, decomp/realmservice_messages_2988]  # decompiled, see config/decompiled.txt
       - [0x59DAC0, asm, srs/RealmService_ReqCreatePrivateRoom]  # 3 funcs
-      - [0x59DDE0, cpp, decomp/realmservice_messages_2988]  # decompiled, see config/decompiled.txt
+      - [0x59DDE0, cpp, decomp/realmservice_messages_2989]  # decompiled, see config/decompiled.txt
       - [0x59DF50, asm, srs/RealmService_ReqDoClientDiscovery]  # 1 funcs
-      - [0x59E080, cpp, decomp/realmservice_messages_2989]  # decompiled, see config/decompiled.txt
+      - [0x59E080, cpp, decomp/realmservice_messages_2990]  # decompiled, see config/decompiled.txt
       - [0x59E0D0, asm, srs/RealmService_ReqEnterRoom]  # 1 funcs
-      - [0x59E200, cpp, decomp/realmservice_messages_2990]  # decompiled, see config/decompiled.txt
+      - [0x59E200, cpp, decomp/realmservice_messages_2991]  # decompiled, see config/decompiled.txt
       - [0x59E250, asm, srs/RealmService_ReqGetGame]  # 1 funcs
-      - [0x59E380, cpp, decomp/realmservice_messages_2991]  # decompiled, see config/decompiled.txt
+      - [0x59E380, cpp, decomp/realmservice_messages_2992]  # decompiled, see config/decompiled.txt
       - [0x59E600, asm, srs/RealmService_ReqGetRoom]  # 1 funcs
-      - [0x59E730, cpp, decomp/realmservice_messages_2992]  # decompiled, see config/decompiled.txt
+      - [0x59E730, cpp, decomp/realmservice_messages_2993]  # decompiled, see config/decompiled.txt
       - [0x59E9C0, asm, srs/RealmService_ReqKickAvatar]  # 1 funcs
-      - [0x59EB50, cpp, decomp/realmservice_messages_2993]  # decompiled, see config/decompiled.txt
+      - [0x59EB50, cpp, decomp/realmservice_messages_2994]  # decompiled, see config/decompiled.txt
       - [0x59EBA0, asm, srs/RealmService_ReqLeaveRoom]  # 1 funcs
-      - [0x59ECD0, cpp, decomp/realmservice_messages_2994]  # decompiled, see config/decompiled.txt
+      - [0x59ECD0, cpp, decomp/realmservice_messages_2995]  # decompiled, see config/decompiled.txt
       - [0x59ED20, asm, srs/RealmService_ReqLogin]  # 1 funcs
-      - [0x59EE50, cpp, decomp/realmservice_messages_2995]  # decompiled, see config/decompiled.txt
+      - [0x59EE50, cpp, decomp/realmservice_messages_2996]  # decompiled, see config/decompiled.txt
       - [0x59EF70, asm, srs/RealmService_ReqMatchGame_3]  # 2 funcs
-      - [0x59F098, cpp, decomp/realmservice_messages_2996]  # decompiled, see config/decompiled.txt
+      - [0x59F098, cpp, decomp/realmservice_messages_2997]  # decompiled, see config/decompiled.txt
       - [0x59F0E8, asm, srs/RealmService_ReqModifyRoomBanner]  # 5 funcs
-      - [0x59F618, cpp, decomp/realmservice_messages_2997]  # decompiled, see config/decompiled.txt
+      - [0x59F618, cpp, decomp/realmservice_messages_2998]  # decompiled, see config/decompiled.txt
       - [0x59F668, asm, srs/RealmService_ReqRemoveBan]  # 1 funcs
-      - [0x59F7F8, cpp, decomp/realmservice_messages_2998]  # decompiled, see config/decompiled.txt
+      - [0x59F7F8, cpp, decomp/realmservice_messages_2999]  # decompiled, see config/decompiled.txt
       - [0x59F848, asm, srs/RealmService_ReqRemoveFriend]  # 1 funcs
-      - [0x59F978, cpp, decomp/realmservice_messages_2999]  # decompiled, see config/decompiled.txt
+      - [0x59F978, cpp, decomp/realmservice_messages_3000]  # decompiled, see config/decompiled.txt
       - [0x59F9C8, asm, srs/RealmService_ReqRemoveIgnore]  # 1 funcs
-      - [0x59FAF8, cpp, decomp/realmservice_messages_3000]  # decompiled, see config/decompiled.txt
+      - [0x59FAF8, cpp, decomp/realmservice_messages_3001]  # decompiled, see config/decompiled.txt
       - [0x59FB48, asm, srs/RealmService_ReqRemoveInvite]  # 1 funcs
-      - [0x59FCD8, cpp, decomp/realmservice_messages_3001]  # decompiled, see config/decompiled.txt
+      - [0x59FCD8, cpp, decomp/realmservice_messages_3002]  # decompiled, see config/decompiled.txt
       - [0x59FD28, asm, srs/RealmService_ReqRemoveRoomModerator]  # 1 funcs
-      - [0x59FEB8, cpp, decomp/realmservice_messages_3002]  # decompiled, see config/decompiled.txt
+      - [0x59FEB8, cpp, decomp/realmservice_messages_3003]  # decompiled, see config/decompiled.txt
       - [0x59FF90, asm, srs/RealmService_ReqSendInstantMessage]  # 1 funcs
-      - [0x5A0120, cpp, decomp/realmservice_messages_3003]  # decompiled, see config/decompiled.txt
+      - [0x5A0120, cpp, decomp/realmservice_messages_3004]  # decompiled, see config/decompiled.txt
       - [0x5A0170, asm, srs/RealmService_ReqSendRoomMessage]  # 4 funcs
-      - [0x5A05B8, cpp, decomp/realmservice_messages_3004]  # decompiled, see config/decompiled.txt
+      - [0x5A05B8, cpp, decomp/realmservice_messages_3005]  # decompiled, see config/decompiled.txt
       - [0x5A0728, asm, srs/RealmService_ReqChangePassword]  # 1 funcs
-      - [0x5A08B8, cpp, decomp/realmservice_messages_3005]  # decompiled, see config/decompiled.txt
+      - [0x5A08B8, cpp, decomp/realmservice_messages_3006]  # decompiled, see config/decompiled.txt
       - [0x5A0908, asm, srs/RealmService_ReqChangeEmail]  # 1 funcs
-      - [0x5A0A98, cpp, decomp/realmservice_messages_3006]  # decompiled, see config/decompiled.txt
+      - [0x5A0A98, cpp, decomp/realmservice_messages_3007]  # decompiled, see config/decompiled.txt
       - [0x5A0AE8, asm, srs/RealmService_ReqGetRules]  # 21 funcs
       - { start: 0x5A27B0, type: data, name: srs/data_vtable_for_RealmService_ResUpdateGameData, linker_section_order: .text }  # 46 objects
       - [0x5A2D78, asm, srs/RealmService_ResGetEncryptionKey]  # 2 funcs
-      - [0x5A2E90, cpp, decomp/realmservice_resgetrealmstats_3007]  # decompiled, see config/decompiled.txt
-      - [0x5A2E98, cpp, decomp/realmservice_messages_3008]  # decompiled, see config/decompiled.txt
-      - [0x5A2FB0, cpp, decomp/realmservice_resgetrealmstats_3009]  # decompiled, see config/decompiled.txt
-      - [0x5A2FC0, cpp, decomp/realmservice_messages_3010]  # decompiled, see config/decompiled.txt
-      - [0x5A3498, cpp, decomp/realmservice_resgetrealmstats_3011]  # decompiled, see config/decompiled.txt
-      - [0x5A34A0, cpp, decomp/realmservice_messages_3012]  # decompiled, see config/decompiled.txt
-      - [0x5A35C0, cpp, decomp/realmservice_resgetrealmstats_3013]  # decompiled, see config/decompiled.txt
+      - [0x5A2E90, cpp, decomp/realmservice_resgetrealmstats_3008]  # decompiled, see config/decompiled.txt
+      - [0x5A2E98, cpp, decomp/realmservice_messages_3009]  # decompiled, see config/decompiled.txt
+      - [0x5A2FB0, cpp, decomp/realmservice_resgetrealmstats_3010]  # decompiled, see config/decompiled.txt
+      - [0x5A2FC0, cpp, decomp/realmservice_messages_3011]  # decompiled, see config/decompiled.txt
+      - [0x5A3498, cpp, decomp/realmservice_resgetrealmstats_3012]  # decompiled, see config/decompiled.txt
+      - [0x5A34A0, cpp, decomp/realmservice_messages_3013]  # decompiled, see config/decompiled.txt
+      - [0x5A35C0, cpp, decomp/realmservice_resgetrealmstats_3014]  # decompiled, see config/decompiled.txt
       - [0x5A35C8, asm, srs/RealmService_ResCreateAvatar_2]  # 2 funcs
-      - [0x5A3908, cpp, decomp/realmservice_resgetrealmstats_3014]  # decompiled, see config/decompiled.txt
-      - [0x5A3928, cpp, decomp/realmservice_messages_3015]  # decompiled, see config/decompiled.txt
-      - [0x5A3A40, cpp, decomp/realmservice_resgetrealmstats_3016]  # decompiled, see config/decompiled.txt
+      - [0x5A3908, cpp, decomp/realmservice_resgetrealmstats_3015]  # decompiled, see config/decompiled.txt
+      - [0x5A3928, cpp, decomp/realmservice_messages_3016]  # decompiled, see config/decompiled.txt
+      - [0x5A3A40, cpp, decomp/realmservice_resgetrealmstats_3017]  # decompiled, see config/decompiled.txt
       - [0x5A3A50, asm, srs/RealmService_ResCreatePrivateRoom]  # 2 funcs
-      - [0x5A3E50, cpp, decomp/realmservice_resgetrealmstats_3017]  # decompiled, see config/decompiled.txt
-      - [0x5A3E80, cpp, decomp/realmservice_messages_3018]  # decompiled, see config/decompiled.txt
-      - [0x5A3F98, cpp, decomp/realmservice_resgetrealmstats_3019]  # decompiled, see config/decompiled.txt
-      - [0x5A3FA8, cpp, decomp/realmservice_messages_3020]  # decompiled, see config/decompiled.txt
-      - [0x5A4148, cpp, decomp/realmservice_resgetrealmstats_3021]  # decompiled, see config/decompiled.txt
+      - [0x5A3E50, cpp, decomp/realmservice_resgetrealmstats_3018]  # decompiled, see config/decompiled.txt
+      - [0x5A3E80, cpp, decomp/realmservice_messages_3019]  # decompiled, see config/decompiled.txt
+      - [0x5A3F98, cpp, decomp/realmservice_resgetrealmstats_3020]  # decompiled, see config/decompiled.txt
+      - [0x5A3FA8, cpp, decomp/realmservice_messages_3021]  # decompiled, see config/decompiled.txt
+      - [0x5A4148, cpp, decomp/realmservice_resgetrealmstats_3022]  # decompiled, see config/decompiled.txt
       - [0x5A4158, asm, srs/RealmService_ResEnterRoom]  # 2 funcs
-      - [0x5A4558, cpp, decomp/realmservice_resgetrealmstats_3022]  # decompiled, see config/decompiled.txt
-      - [0x5A4588, cpp, decomp/realmservice_messages_3023]  # decompiled, see config/decompiled.txt
+      - [0x5A4558, cpp, decomp/realmservice_resgetrealmstats_3023]  # decompiled, see config/decompiled.txt
+      - [0x5A4588, cpp, decomp/realmservice_messages_3024]  # decompiled, see config/decompiled.txt
       - [0x5A45D8, asm, srs/RealmService_ResGetGame]  # 1 funcs
-      - [0x5A4708, cpp, decomp/realmservice_resgetrealmstats_3024]  # decompiled, see config/decompiled.txt
+      - [0x5A4708, cpp, decomp/realmservice_resgetrealmstats_3025]  # decompiled, see config/decompiled.txt
       - [0x5A4720, asm, srs/RealmService_ResGetPublicRooms_2]  # 3 funcs
-      - [0x5A4B90, cpp, decomp/realmservice_resgetrealmstats_3025]  # decompiled, see config/decompiled.txt
-      - [0x5A4BC0, cpp, decomp/realmservice_messages_3026]  # decompiled, see config/decompiled.txt
-      - [0x5A4C48, cpp, decomp/realmservice_resgetrealmstats_3027]  # decompiled, see config/decompiled.txt
-      - [0x5A4C88, cpp, decomp/realmservice_messages_3028]  # decompiled, see config/decompiled.txt
-      - [0x5A4D10, cpp, decomp/realmservice_resgetrealmstats_3029]  # decompiled, see config/decompiled.txt
+      - [0x5A4B90, cpp, decomp/realmservice_resgetrealmstats_3026]  # decompiled, see config/decompiled.txt
+      - [0x5A4BC0, cpp, decomp/realmservice_messages_3027]  # decompiled, see config/decompiled.txt
+      - [0x5A4C48, cpp, decomp/realmservice_resgetrealmstats_3028]  # decompiled, see config/decompiled.txt
+      - [0x5A4C88, cpp, decomp/realmservice_messages_3029]  # decompiled, see config/decompiled.txt
+      - [0x5A4D10, cpp, decomp/realmservice_resgetrealmstats_3030]  # decompiled, see config/decompiled.txt
       - [0x5A4D18, asm, srs/RealmService_ResGetRoom]  # 2 funcs
-      - [0x5A5118, cpp, decomp/realmservice_resgetrealmstats_3030]  # decompiled, see config/decompiled.txt
-      - [0x5A5148, cpp, decomp/realmservice_messages_3031]  # decompiled, see config/decompiled.txt
-      - [0x5A5268, cpp, decomp/realmservice_resgetrealmstats_3032]  # decompiled, see config/decompiled.txt
+      - [0x5A5118, cpp, decomp/realmservice_resgetrealmstats_3031]  # decompiled, see config/decompiled.txt
+      - [0x5A5148, cpp, decomp/realmservice_messages_3032]  # decompiled, see config/decompiled.txt
+      - [0x5A5268, cpp, decomp/realmservice_resgetrealmstats_3033]  # decompiled, see config/decompiled.txt
       - [0x5A5290, asm, srs/RealmService_ResGetUserStats_2]  # 2 funcs
-      - [0x5A53E0, cpp, decomp/realmservice_resgetrealmstats_3033]  # decompiled, see config/decompiled.txt
-      - [0x5A53F0, cpp, decomp/realmservice_messages_3034]  # decompiled, see config/decompiled.txt
-      - [0x5A5620, cpp, decomp/realmservice_resgetrealmstats_3035]  # decompiled, see config/decompiled.txt
-      - [0x5A5628, cpp, decomp/realmservice_messages_3036]  # decompiled, see config/decompiled.txt
+      - [0x5A53E0, cpp, decomp/realmservice_resgetrealmstats_3034]  # decompiled, see config/decompiled.txt
+      - [0x5A53F0, cpp, decomp/realmservice_messages_3035]  # decompiled, see config/decompiled.txt
+      - [0x5A5620, cpp, decomp/realmservice_resgetrealmstats_3036]  # decompiled, see config/decompiled.txt
+      - [0x5A5628, cpp, decomp/realmservice_messages_3037]  # decompiled, see config/decompiled.txt
       - [0x5A56B0, asm, srs/RealmService_ResMatchGame]  # 2 funcs
-      - [0x5A5C10, cpp, decomp/realmservice_resgetrealmstats_3037]  # decompiled, see config/decompiled.txt
-      - [0x5A5C50, cpp, decomp/realmservice_messages_3038]  # decompiled, see config/decompiled.txt
-      - [0x5A6228, cpp, decomp/realmservice_resgetrealmstats_3039]  # decompiled, see config/decompiled.txt
-      - [0x5A6230, cpp, decomp/realmservice_messages_3040]  # decompiled, see config/decompiled.txt
-      - [0x5A6460, cpp, decomp/realmservice_resgetrealmstats_3041]  # decompiled, see config/decompiled.txt
-      - [0x5A6468, cpp, decomp/realmservice_messages_3042]  # decompiled, see config/decompiled.txt
+      - [0x5A5C10, cpp, decomp/realmservice_resgetrealmstats_3038]  # decompiled, see config/decompiled.txt
+      - [0x5A5C50, cpp, decomp/realmservice_messages_3039]  # decompiled, see config/decompiled.txt
+      - [0x5A6228, cpp, decomp/realmservice_resgetrealmstats_3040]  # decompiled, see config/decompiled.txt
+      - [0x5A6230, cpp, decomp/realmservice_messages_3041]  # decompiled, see config/decompiled.txt
+      - [0x5A6460, cpp, decomp/realmservice_resgetrealmstats_3042]  # decompiled, see config/decompiled.txt
+      - [0x5A6468, cpp, decomp/realmservice_messages_3043]  # decompiled, see config/decompiled.txt
       - [0x5A64F0, asm, srs/AutoArray]  # 5 funcs
       - { start: 0x5A6830, type: data, name: srs/data_vtable_for_Base_AutoArray_2, linker_section_order: .text }  # 1 objects
-      - [0x5A6858, cpp, decomp/realmservice_messages_3043]  # decompiled, see config/decompiled.txt
+      - [0x5A6858, cpp, decomp/realmservice_messages_3044]  # decompiled, see config/decompiled.txt
       - [0x5A68A8, asm, srs/tfQ24Baset9AutoArray1ZQ212RealmService9UserStats]  # 23 funcs
-      - [0x5A8F20, cpp, decomp/vimap_instances_3044]  # decompiled, see config/decompiled.txt
-      - [0x5A8F98, cpp, decomp/tfq212realmservice13realmresponse_3045]  # decompiled, see config/decompiled.txt
-      - [0x5A9000, cpp, decomp/vimap_instances_3046]  # decompiled, see config/decompiled.txt
+      - [0x5A8F20, cpp, decomp/vimap_instances_3045]  # decompiled, see config/decompiled.txt
+      - [0x5A8F98, cpp, decomp/tfq212realmservice13realmresponse_3046]  # decompiled, see config/decompiled.txt
+      - [0x5A9000, cpp, decomp/vimap_instances_3047]  # decompiled, see config/decompiled.txt
       - [0x5A9078, asm, srs/Key]  # 9 funcs
       - { start: 0x5A9470, type: data, name: srs/data_vtable_for_VIWave, linker_section_order: .text }  # 1 objects
-      - [0x5A94B0, cpp, decomp/typeinfo3_3047]  # decompiled, see config/decompiled.txt
+      - [0x5A94B0, cpp, decomp/typeinfo3_3048]  # decompiled, see config/decompiled.txt
       - [0x5A9500, asm, srs/tf7VISound]  # 1 funcs
       - { start: 0x5A9550, type: data, name: srs/data_vtable_for_VISceneFilter, linker_section_order: .text }  # 1 objects
       - [0x5A9568, asm, srs/tf13VISceneFilter]  # 1 funcs
-      - [0x5A95A8, cpp, decomp/viscenefilter_2_3048]  # decompiled, see config/decompiled.txt
+      - [0x5A95A8, cpp, decomp/viscenefilter_2_3049]  # decompiled, see config/decompiled.txt
       - { start: 0x5A95C0, type: data, name: srs/data_vtable_for_VIXm, linker_section_order: .text }  # 1 objects
-      - [0x5A9600, cpp, decomp/typeinfo3_3049]  # decompiled, see config/decompiled.txt
+      - [0x5A9600, cpp, decomp/typeinfo3_3050]  # decompiled, see config/decompiled.txt
       - [0x5A9650, asm, srs/Add_6]  # 8 funcs
-      - [0x5AA090, cpp, decomp/vipool_allocate_3050]  # decompiled, see config/decompiled.txt
+      - [0x5AA090, cpp, decomp/vipool_allocate_3051]  # decompiled, see config/decompiled.txt
       - [0x5AA190, asm, srs/AddNode]  # 6 funcs
       - { start: 0x5AA9D8, type: data, name: srs/data_vtable_for_VISceneOutdoorsFilter, linker_section_order: .text }  # 1 objects
-      - [0x5AAAD8, cpp, decomp/vipool_destroy_3051]  # decompiled, see config/decompiled.txt
+      - [0x5AAAD8, cpp, decomp/vipool_destroy_3052]  # decompiled, see config/decompiled.txt
       - [0x5AAB40, asm, srs/VISceneOutdoorsFilter]  # 2 funcs
-      - [0x5AABA8, cpp, decomp/visceneoutdoorsfilter_3052]  # decompiled, see config/decompiled.txt
-      - [0x5AAC10, cpp, decomp/vilist_instances_3053]  # decompiled, see config/decompiled.txt
-      - [0x5AAC78, cpp, decomp/visceneoutdoorsfilter_3054]  # decompiled, see config/decompiled.txt
-      - [0x5AAED8, cpp, decomp/vivector_instances_3055]  # decompiled, see config/decompiled.txt
-      - [0x5AAF60, cpp, decomp/visceneoutdoorsfilter_3056]  # decompiled, see config/decompiled.txt
-      - [0x5AB070, cpp, decomp/vilist_instances_3057]  # decompiled, see config/decompiled.txt
-      - [0x5AB0D0, cpp, decomp/visceneoutdoorsfilter_3058]  # decompiled, see config/decompiled.txt
-      - [0x5AB250, cpp, decomp/vilist_instances_3059]  # decompiled, see config/decompiled.txt
-      - [0x5AB340, cpp, decomp/visceneoutdoorsfilter_3060]  # decompiled, see config/decompiled.txt
-      - [0x5AB380, cpp, decomp/vipool_next_3061]  # decompiled, see config/decompiled.txt
-      - [0x5AB3B0, cpp, decomp/visceneoutdoorsfilter_3062]  # decompiled, see config/decompiled.txt
-      - [0x5AB458, cpp, decomp/vipool_next_3063]  # decompiled, see config/decompiled.txt
-      - [0x5AB488, cpp, decomp/visceneoutdoorsfilter_3064]  # decompiled, see config/decompiled.txt
-      - [0x5AB530, cpp, decomp/vimap_instances_3065]  # decompiled, see config/decompiled.txt
-      - [0x5AB5A8, cpp, decomp/vipool_next_3066]  # decompiled, see config/decompiled.txt
-      - [0x5AB5D8, cpp, decomp/visceneoutdoorsfilter_3067]  # decompiled, see config/decompiled.txt
-      - [0x5AB680, cpp, decomp/vipool_next_3068]  # decompiled, see config/decompiled.txt
-      - [0x5AB6B0, cpp, decomp/visceneoutdoorsfilter_3069]  # decompiled, see config/decompiled.txt
-      - [0x5AB718, cpp, decomp/vivector_instances_3070]  # decompiled, see config/decompiled.txt
+      - [0x5AABA8, cpp, decomp/visceneoutdoorsfilter_3053]  # decompiled, see config/decompiled.txt
+      - [0x5AAC10, cpp, decomp/vilist_instances_3054]  # decompiled, see config/decompiled.txt
+      - [0x5AAC78, cpp, decomp/visceneoutdoorsfilter_3055]  # decompiled, see config/decompiled.txt
+      - [0x5AAED8, cpp, decomp/vivector_instances_3056]  # decompiled, see config/decompiled.txt
+      - [0x5AAF60, cpp, decomp/visceneoutdoorsfilter_3057]  # decompiled, see config/decompiled.txt
+      - [0x5AB070, cpp, decomp/vilist_instances_3058]  # decompiled, see config/decompiled.txt
+      - [0x5AB0D0, cpp, decomp/visceneoutdoorsfilter_3059]  # decompiled, see config/decompiled.txt
+      - [0x5AB250, cpp, decomp/vilist_instances_3060]  # decompiled, see config/decompiled.txt
+      - [0x5AB340, cpp, decomp/visceneoutdoorsfilter_3061]  # decompiled, see config/decompiled.txt
+      - [0x5AB380, cpp, decomp/vipool_next_3062]  # decompiled, see config/decompiled.txt
+      - [0x5AB3B0, cpp, decomp/visceneoutdoorsfilter_3063]  # decompiled, see config/decompiled.txt
+      - [0x5AB458, cpp, decomp/vipool_next_3064]  # decompiled, see config/decompiled.txt
+      - [0x5AB488, cpp, decomp/visceneoutdoorsfilter_3065]  # decompiled, see config/decompiled.txt
+      - [0x5AB530, cpp, decomp/vimap_instances_3066]  # decompiled, see config/decompiled.txt
+      - [0x5AB5A8, cpp, decomp/vipool_next_3067]  # decompiled, see config/decompiled.txt
+      - [0x5AB5D8, cpp, decomp/visceneoutdoorsfilter_3068]  # decompiled, see config/decompiled.txt
+      - [0x5AB680, cpp, decomp/vipool_next_3069]  # decompiled, see config/decompiled.txt
+      - [0x5AB6B0, cpp, decomp/visceneoutdoorsfilter_3070]  # decompiled, see config/decompiled.txt
+      - [0x5AB718, cpp, decomp/vivector_instances_3071]  # decompiled, see config/decompiled.txt
       - [0x5AB780, asm, srs/Init_6]  # 1 funcs
-      - [0x5AB810, cpp, decomp/vimap_instances_3071]  # decompiled, see config/decompiled.txt
-      - [0x5AB8A8, cpp, decomp/visceneoutdoorsfilter_3072]  # decompiled, see config/decompiled.txt
-      - [0x5AB8B8, cpp, decomp/vilist_instances_3073]  # decompiled, see config/decompiled.txt
-      - [0x5AB8C0, cpp, decomp/visceneoutdoorsfilter_3074]  # decompiled, see config/decompiled.txt
-      - [0x5AB8D0, cpp, decomp/vilist_instances_3075]  # decompiled, see config/decompiled.txt
+      - [0x5AB810, cpp, decomp/vimap_instances_3072]  # decompiled, see config/decompiled.txt
+      - [0x5AB8A8, cpp, decomp/visceneoutdoorsfilter_3073]  # decompiled, see config/decompiled.txt
+      - [0x5AB8B8, cpp, decomp/vilist_instances_3074]  # decompiled, see config/decompiled.txt
+      - [0x5AB8C0, cpp, decomp/visceneoutdoorsfilter_3075]  # decompiled, see config/decompiled.txt
+      - [0x5AB8D0, cpp, decomp/vilist_instances_3076]  # decompiled, see config/decompiled.txt
       - [0x5ABA20, asm, srs/Size_3]  # 1 funcs
-      - [0x5ABA38, cpp, decomp/vimap_instances_3076]  # decompiled, see config/decompiled.txt
-      - [0x5ABA40, cpp, decomp/vilist_instances_3077]  # decompiled, see config/decompiled.txt
+      - [0x5ABA38, cpp, decomp/vimap_instances_3077]  # decompiled, see config/decompiled.txt
+      - [0x5ABA40, cpp, decomp/vilist_instances_3078]  # decompiled, see config/decompiled.txt
       - [0x5ABB50, asm, srs/Last]  # 1 funcs
-      - [0x5ABB98, cpp, decomp/vimap_instances_3078]  # decompiled, see config/decompiled.txt
+      - [0x5ABB98, cpp, decomp/vimap_instances_3079]  # decompiled, see config/decompiled.txt
       - [0x5ABC78, asm, srs/FreeNode_5]  # 3 funcs
-      - [0x5ABE10, cpp, decomp/vimap_instances_3079]  # decompiled, see config/decompiled.txt
+      - [0x5ABE10, cpp, decomp/vimap_instances_3080]  # decompiled, see config/decompiled.txt
       - [0x5ABE58, asm, srs/Add_7]  # 3 funcs
-      - [0x5AC170, cpp, decomp/visceneoutdoorsfilter_3080]  # decompiled, see config/decompiled.txt
-      - [0x5AC500, cpp, decomp/vimap_instances_3081]  # decompiled, see config/decompiled.txt
-      - [0x5AC520, cpp, decomp/container_instances_3082]  # decompiled, see config/decompiled.txt
-      - [0x5AC548, cpp, decomp/visceneoutdoorsfilter_3083]  # decompiled, see config/decompiled.txt
-      - [0x5AC558, cpp, decomp/vilist_instances_3084]  # decompiled, see config/decompiled.txt
-      - [0x5AC570, cpp, decomp/vivector_instances_3085]  # decompiled, see config/decompiled.txt
-      - [0x5AC600, cpp, decomp/visceneoutdoorsfilter_3086]  # decompiled, see config/decompiled.txt
-      - [0x5AC708, cpp, decomp/vimap_instances_3087]  # decompiled, see config/decompiled.txt
-      - [0x5AC760, cpp, decomp/vilist_instances_3088]  # decompiled, see config/decompiled.txt
+      - [0x5AC170, cpp, decomp/visceneoutdoorsfilter_3081]  # decompiled, see config/decompiled.txt
+      - [0x5AC500, cpp, decomp/vimap_instances_3082]  # decompiled, see config/decompiled.txt
+      - [0x5AC520, cpp, decomp/container_instances_3083]  # decompiled, see config/decompiled.txt
+      - [0x5AC548, cpp, decomp/visceneoutdoorsfilter_3084]  # decompiled, see config/decompiled.txt
+      - [0x5AC558, cpp, decomp/vilist_instances_3085]  # decompiled, see config/decompiled.txt
+      - [0x5AC570, cpp, decomp/vivector_instances_3086]  # decompiled, see config/decompiled.txt
+      - [0x5AC600, cpp, decomp/visceneoutdoorsfilter_3087]  # decompiled, see config/decompiled.txt
+      - [0x5AC708, cpp, decomp/vimap_instances_3088]  # decompiled, see config/decompiled.txt
+      - [0x5AC760, cpp, decomp/vilist_instances_3089]  # decompiled, see config/decompiled.txt
       - [0x5AC770, asm, srs/LinkFreeChain_9]  # 3 funcs
-      - [0x5AC950, cpp, decomp/vivector_instances_3089]  # decompiled, see config/decompiled.txt
-      - [0x5ACA30, cpp, decomp/vimap_instances_3090]  # decompiled, see config/decompiled.txt
-      - [0x5ACB58, cpp, decomp/vivector_instances_3091]  # decompiled, see config/decompiled.txt
+      - [0x5AC950, cpp, decomp/vivector_instances_3090]  # decompiled, see config/decompiled.txt
+      - [0x5ACA30, cpp, decomp/vimap_instances_3091]  # decompiled, see config/decompiled.txt
+      - [0x5ACB58, cpp, decomp/vivector_instances_3092]  # decompiled, see config/decompiled.txt
       - { start: 0x5ACBA8, type: data, name: srs/data_vtable_for_VISceneQuery, linker_section_order: .text }  # 1 objects
       - [0x5ACBC0, asm, srs/tf12VISceneQuery]  # 1 funcs
-      - [0x5ACC00, cpp, decomp/viscenequery_2_3092]  # decompiled, see config/decompiled.txt
-      - [0x5ACC08, cpp, decomp/viscenequery_3_3093]  # decompiled, see config/decompiled.txt
-      - [0x5ACC20, cpp, decomp/vivector_instances_3094]  # decompiled, see config/decompiled.txt
-      - [0x5ACC80, cpp, decomp/vimap_instances_3095]  # decompiled, see config/decompiled.txt
-      - [0x5ACCE0, cpp, decomp/vivector_instances_3096]  # decompiled, see config/decompiled.txt
-      - [0x5ACD48, cpp, decomp/vimap_instances_3097]  # decompiled, see config/decompiled.txt
+      - [0x5ACC00, cpp, decomp/viscenequery_2_3093]  # decompiled, see config/decompiled.txt
+      - [0x5ACC08, cpp, decomp/viscenequery_3_3094]  # decompiled, see config/decompiled.txt
+      - [0x5ACC20, cpp, decomp/vivector_instances_3095]  # decompiled, see config/decompiled.txt
+      - [0x5ACC80, cpp, decomp/vimap_instances_3096]  # decompiled, see config/decompiled.txt
+      - [0x5ACCE0, cpp, decomp/vivector_instances_3097]  # decompiled, see config/decompiled.txt
+      - [0x5ACD48, cpp, decomp/vimap_instances_3098]  # decompiled, see config/decompiled.txt
       - { start: 0x5ACDC0, type: data, name: srs/data_vtable_for_VIEffectVolumeSprite, linker_section_order: .text }  # 1 objects
-      - [0x5ACE20, cpp, decomp/typeinfo3_3098]  # decompiled, see config/decompiled.txt
-      - [0x5ACE70, cpp, decomp/vieffectvolumesprite_2_3099]  # decompiled, see config/decompiled.txt
-      - [0x5ACE78, cpp, decomp/vimap_instances_3100]  # decompiled, see config/decompiled.txt
+      - [0x5ACE20, cpp, decomp/typeinfo3_3099]  # decompiled, see config/decompiled.txt
+      - [0x5ACE70, cpp, decomp/vieffectvolumesprite_2_3100]  # decompiled, see config/decompiled.txt
+      - [0x5ACE78, cpp, decomp/vimap_instances_3101]  # decompiled, see config/decompiled.txt
       - { start: 0x5ACF50, type: data, name: srs/data_vtable_for_VISimpleSprite, linker_section_order: .text }  # 1 objects
-      - [0x5ACFB0, cpp, decomp/typeinfo3_3101]  # decompiled, see config/decompiled.txt
+      - [0x5ACFB0, cpp, decomp/typeinfo3_3102]  # decompiled, see config/decompiled.txt
       - { start: 0x5AD000, type: data, name: srs/data_vtable_for_VITransEnvRay, linker_section_order: .text }  # 2 objects
       - [0x5AD030, asm, srs/tf8VIEnvRay]  # 1 funcs
-      - [0x5AD070, cpp, decomp/vienvray_2_3102]  # decompiled, see config/decompiled.txt
+      - [0x5AD070, cpp, decomp/vienvray_2_3103]  # decompiled, see config/decompiled.txt
       - [0x5AD078, asm, srs/tf13VITransEnvRay]  # 1 funcs
       - { start: 0x5AD0F0, type: data, name: srs/data_vtable_for_VISkinSprite, linker_section_order: .text }  # 1 objects
-      - [0x5AD150, cpp, decomp/typeinfo3_3103]  # decompiled, see config/decompiled.txt
+      - [0x5AD150, cpp, decomp/typeinfo3_3104]  # decompiled, see config/decompiled.txt
       - [0x5AD1A0, asm, srs/Insert_4]  # 5 funcs
-      - [0x5AD8A0, cpp, decomp/vimap_instances_3104]  # decompiled, see config/decompiled.txt
-      - [0x5AD900, cpp, decomp/vivector_instances_3105]  # decompiled, see config/decompiled.txt
-      - [0x5AD9C0, cpp, decomp/tf12viskinsprite_3106]  # decompiled, see config/decompiled.txt
+      - [0x5AD8A0, cpp, decomp/vimap_instances_3105]  # decompiled, see config/decompiled.txt
+      - [0x5AD900, cpp, decomp/vivector_instances_3106]  # decompiled, see config/decompiled.txt
+      - [0x5AD9C0, cpp, decomp/tf12viskinsprite_3107]  # decompiled, see config/decompiled.txt
       - [0x5ADC00, asm, srs/LinkFreeChain_10]  # 1 funcs
-      - [0x5ADCB0, cpp, decomp/viarray_allocate_3107]  # decompiled, see config/decompiled.txt
-      - [0x5ADD38, cpp, decomp/vimap_instances_3108]  # decompiled, see config/decompiled.txt
-      - [0x5ADDB0, cpp, decomp/viarray_allocate_3109]  # decompiled, see config/decompiled.txt
+      - [0x5ADCB0, cpp, decomp/viarray_allocate_3108]  # decompiled, see config/decompiled.txt
+      - [0x5ADD38, cpp, decomp/vimap_instances_3109]  # decompiled, see config/decompiled.txt
+      - [0x5ADDB0, cpp, decomp/viarray_allocate_3110]  # decompiled, see config/decompiled.txt
       - { start: 0x5ADFA0, type: data, name: srs/data_vtable_for_VISound, linker_section_order: .text }  # 2 objects
-      - [0x5AE040, cpp, decomp/typeinfo3_3110]  # decompiled, see config/decompiled.txt
-      - [0x5AE090, cpp, decomp/visoundsprite_2_3111]  # decompiled, see config/decompiled.txt
+      - [0x5AE040, cpp, decomp/typeinfo3_3111]  # decompiled, see config/decompiled.txt
+      - [0x5AE090, cpp, decomp/visoundsprite_2_3112]  # decompiled, see config/decompiled.txt
       - { start: 0x5AE098, type: data, name: srs/data_vtable_for_Encryptor, linker_section_order: .text }  # 1 objects
       - [0x5AE0B0, asm, srs/tf9Encryptor]  # 1 funcs
       - { start: 0x5AE0F0, type: data, name: srs/data_type_info_node_for_VIFlatFileDirectory, linker_section_order: .text }  # 224 objects
@@ -4820,7 +4821,7 @@ segments:
       - { start: 0x65F05C, type: data, name: srs/data_012D881C, linker_section_order: .text }  # 0 objects
       - [0x65F0A0, asm, srs/op_finish]  # 2 funcs
       - { start: 0x65F29C, type: data, name: srs/data_012D8A5C, linker_section_order: .text }  # 0 objects
-      - [0x65F2D0, cpp, decomp/op_label_3112]  # decompiled, see config/decompiled.txt
+      - [0x65F2D0, cpp, decomp/op_label_3113]  # decompiled, see config/decompiled.txt
       - [0x65F2D8, asm, srs/op_asn1_encode]  # 1 funcs
       - { start: 0x65F5AC, type: data, name: srs/data_012D8D6C, linker_section_order: .text }  # 0 objects
       - [0x65F5E8, asm, srs/op_call]  # 4 funcs
@@ -4851,7 +4852,7 @@ segments:
       - { start: 0x6634A4, type: data, name: srs/data_012DCC64, linker_section_order: .text }  # 0 objects
       - [0x6634C8, asm, srs/pk_dh_sslc_cleanup]  # 6 funcs
       - { start: 0x663D8C, type: data, name: srs/data_012DD54C, linker_section_order: .text }  # 0 objects
-      - [0x663D98, cpp, decomp/pk_unimplemented_3113]  # decompiled, see config/decompiled.txt
+      - [0x663D98, cpp, decomp/pk_unimplemented_3114]  # decompiled, see config/decompiled.txt
       - [0x663DA0, asm, srs/PK_CTX_new]  # 1 funcs
       - { start: 0x663DE8, type: data, name: srs/data_012DD5A8, linker_section_order: .text }  # 0 objects
       - [0x663E08, asm, srs/PK_CTX_free]  # 13 funcs
@@ -4925,7 +4926,7 @@ segments:
       - [0x673078, asm, srs/ssl3_init_finished_mac]  # 2 funcs
       - { start: 0x673124, type: data, name: srs/data_012EC8E4, linker_section_order: .text }  # 0 objects
       - [0x673130, asm, srs/sslv3_base_method]  # 1 funcs
-      - [0x673140, cpp, decomp/sslv3_base_method_3114]  # decompiled, see config/decompiled.txt
+      - [0x673140, cpp, decomp/sslv3_base_method_3115]  # decompiled, see config/decompiled.txt
       - [0x673148, asm, srs/ssl3_get_cipher]  # 5 funcs
       - { start: 0x67344C, type: data, name: srs/data_012ECC0C, linker_section_order: .text }  # 0 objects
       - [0x6734B8, asm, srs/ssl3_ctrl]  # 1 funcs
@@ -4982,16 +4983,16 @@ segments:
       - { start: 0x6800CC, type: data, name: srs/data_012F988C, linker_section_order: .text }  # 0 objects
       - [0x680138, asm, srs/ssl_create_cipher_list]  # 7 funcs
       - { start: 0x681304, type: data, name: srs/data_012FAAC4, linker_section_order: .text }  # 0 objects
-      - [0x681B88, cpp, decomp/ssl_load_error_strings_3115]  # decompiled, see config/decompiled.txt
+      - [0x681B88, cpp, decomp/ssl_load_error_strings_3116]  # decompiled, see config/decompiled.txt
       - [0x681B98, asm, srs/SSL_SESSION_get_ex_new_index]  # 8 funcs
       - { start: 0x6822F8, type: data, name: srs/data_012FBAB8, linker_section_order: .text }  # 0 objects
       - [0x682388, asm, srs/SSL_SESSION_free]  # 9 funcs
       - { start: 0x6826F8, type: data, name: srs/data_012FBEB8, linker_section_order: .text }  # 0 objects
       - [0x6827B0, asm, srs/SSL_CTX_flush_sessions]  # 2 funcs
       - { start: 0x682928, type: data, name: srs/data_012FC0E8, linker_section_order: .text }  # 0 objects
-      - [0x682A20, cpp, decomp/ssl_session_get_peer_certificate_3116]  # decompiled, see config/decompiled.txt
+      - [0x682A20, cpp, decomp/ssl_session_get_peer_certificate_3117]  # decompiled, see config/decompiled.txt
       - [0x682A30, asm, srs/SSL_SESSION_get_master_key]  # 1 funcs
-      - [0x682A38, cpp, decomp/ssl_session_get_peer_certificate_3117]  # decompiled, see config/decompiled.txt
+      - [0x682A38, cpp, decomp/ssl_session_get_peer_certificate_3118]  # decompiled, see config/decompiled.txt
       - [0x682A40, asm, srs/SSL_SESSION_get_session_id]  # 1 funcs
       - { start: 0x682A48, type: data, name: srs/data_012FC208, linker_section_order: .text }  # 0 objects
       - [0x682A80, asm, srs/get_sslc_global]  # 1 funcs
@@ -5072,7 +5073,7 @@ segments:
       - { start: 0x68EFB0, type: data, name: srs/data_AIT_GenericCrypt, linker_section_order: .text }  # 1 objects
       - [0x68EFD0, asm, srs/AI_CBC_INTER_LEAVED]  # 1 funcs
       - { start: 0x68EFE4, type: data, name: srs/data_AIT_CBC_INTER_LEAVED, linker_section_order: .text }  # 1 objects
-      - [0x68F008, cpp, decomp/b_algorithminfotypemakeerror_3118]  # decompiled, see config/decompiled.txt
+      - [0x68F008, cpp, decomp/b_algorithminfotypemakeerror_3119]  # decompiled, see config/decompiled.txt
       - [0x68F010, asm, srs/AITNullAddInfo]  # 2 funcs
       - { start: 0x68F04C, type: data, name: srs/data_AIT_OFB, linker_section_order: .text }  # 1 objects
       - [0x68F070, asm, srs/AI_CFB_PIPELINED]  # 1 funcs
@@ -5131,9 +5132,9 @@ segments:
       - { start: 0x69EC78, type: data, name: srs/data_KIT_DES8, linker_section_order: .text }  # 1 objects
       - [0x69EC80, asm, srs/KI_Item]  # 2 funcs
       - { start: 0x69ECE8, type: data, name: srs/data_KITItem, linker_section_order: .text }  # 1 objects
-      - [0x69ECF0, cpp, decomp/b_keyinfotypemakeerror_3119]  # decompiled, see config/decompiled.txt
+      - [0x69ECF0, cpp, decomp/b_keyinfotypemakeerror_3120]  # decompiled, see config/decompiled.txt
       - [0x69ECF8, asm, srs/KI_PKCS_RSAPrivate]  # 5 funcs
-      - [0x69F1F0, cpp, decomp/b_keyinfotypemakeerror_3120]  # decompiled, see config/decompiled.txt
+      - [0x69F1F0, cpp, decomp/b_keyinfotypemakeerror_3121]  # decompiled, see config/decompiled.txt
       - { start: 0x69F1F8, type: data, name: srs/data_KIT_PKCS_RSAPrivate, linker_section_order: .text }  # 2 objects
       - [0x69F208, asm, srs/KI_RSAPublicBER]  # 3 funcs
       - { start: 0x69F410, type: data, name: srs/data_KIT_RSAPublicBER, linker_section_order: .text }  # 1 objects
@@ -5152,45 +5153,45 @@ segments:
       - [0x6A0AD8, asm, srs/CheckSurrender]  # 1 funcs
       - { start: 0x6A0B08, type: data, name: srs/data_sce_dnas2_symbol11001, linker_section_order: .text }  # 1 objects
       - { start: 0x6A13A8, type: textbin, name: srs/blob_sce_dnas2_symbol11002, linker_section_order: .text }  # 90 encrypted funcs
-      - [0x6C0D78, cpp, decomp/netglue_3121]  # decompiled, see config/decompiled.txt
+      - [0x6C0D78, cpp, decomp/netglue_3122]  # decompiled, see config/decompiled.txt
       - { start: 0x6C12E0, type: data, name: srs/data_ps2_libinfo, linker_section_order: .text }  # 5 objects
-      - [0x6C1330, cpp, decomp/inet_addr_3122]  # decompiled, see config/decompiled.txt
+      - [0x6C1330, cpp, decomp/inet_addr_3123]  # decompiled, see config/decompiled.txt
       - [0x6C1510, asm, srs/sceInsockInetAton]  # 1 funcs
-      - [0x6C1718, cpp, decomp/inet_addr_3123]  # decompiled, see config/decompiled.txt
+      - [0x6C1718, cpp, decomp/inet_addr_3124]  # decompiled, see config/decompiled.txt
       - [0x6C1820, asm, srs/sceInsockInetNetwork]  # 1 funcs
-      - [0x6C19E0, cpp, decomp/inet_ntoa_3124]  # decompiled, see config/decompiled.txt
+      - [0x6C19E0, cpp, decomp/inet_ntoa_3125]  # decompiled, see config/decompiled.txt
       - { start: 0x6C1A40, type: data, name: srs/data_0133B200, linker_section_order: .text }  # 0 objects
-      - [0x6C1A70, cpp, decomp/inet_ntop_3125]  # decompiled, see config/decompiled.txt
+      - [0x6C1A70, cpp, decomp/inet_ntop_3126]  # decompiled, see config/decompiled.txt
       - { start: 0x6C1F00, type: data, name: srs/data_fmt_6, linker_section_order: .text }  # 1 objects
-      - [0x6C1F18, cpp, decomp/libinsck_3126]  # decompiled, see config/decompiled.txt
+      - [0x6C1F18, cpp, decomp/libinsck_3127]  # decompiled, see config/decompiled.txt
       - [0x6C1FA8, asm, srs/mem_alloc]  # 3 funcs
-      - [0x6C2320, cpp, decomp/libinsck_3127]  # decompiled, see config/decompiled.txt
+      - [0x6C2320, cpp, decomp/libinsck_3128]  # decompiled, see config/decompiled.txt
       - [0x6C23C8, asm, srs/thread_enter]  # 1 funcs
-      - [0x6C2588, cpp, decomp/libinsck_3128]  # decompiled, see config/decompiled.txt
+      - [0x6C2588, cpp, decomp/libinsck_3129]  # decompiled, see config/decompiled.txt
       - [0x6C2860, asm, srs/unused_socket_id]  # 2 funcs
-      - [0x6C2A78, cpp, decomp/libinsck_3129]  # decompiled, see config/decompiled.txt
+      - [0x6C2A78, cpp, decomp/libinsck_3130]  # decompiled, see config/decompiled.txt
       - [0x6C32A8, asm, srs/add_listen]  # 1 funcs
-      - [0x6C3490, cpp, decomp/libinsck_3130]  # decompiled, see config/decompiled.txt
+      - [0x6C3490, cpp, decomp/libinsck_3131]  # decompiled, see config/decompiled.txt
       - [0x6C3618, asm, srs/sceInsockAccept]  # 2 funcs
-      - [0x6C39D0, cpp, decomp/libinsck_3131]  # decompiled, see config/decompiled.txt
+      - [0x6C39D0, cpp, decomp/libinsck_3132]  # decompiled, see config/decompiled.txt
       - [0x6C44E8, asm, srs/sceInsockGetsockopt]  # 3 funcs
-      - [0x6C4C08, cpp, decomp/libinsck_3132]  # decompiled, see config/decompiled.txt
+      - [0x6C4C08, cpp, decomp/libinsck_3133]  # decompiled, see config/decompiled.txt
       - [0x6C4C48, asm, srs/sceInsockGethostbyname]  # 2 funcs
-      - [0x6C4FC8, cpp, decomp/libinsck_3133]  # decompiled, see config/decompiled.txt
+      - [0x6C4FC8, cpp, decomp/libinsck_3134]  # decompiled, see config/decompiled.txt
       - { start: 0x6C5060, type: data, name: srs/data_ps2_libinfo_2, linker_section_order: .text }  # 12 objects
-      - [0x6C51E8, cpp, decomp/bcopy_3134]  # decompiled, see config/decompiled.txt
-      - [0x6C5208, cpp, decomp/bsearch_3135]  # decompiled, see config/decompiled.txt
+      - [0x6C51E8, cpp, decomp/bcopy_3135]  # decompiled, see config/decompiled.txt
+      - [0x6C5208, cpp, decomp/bsearch_3136]  # decompiled, see config/decompiled.txt
       - { start: 0x6C52D8, type: data, name: srs/data_initial_env, linker_section_order: .text }  # 2 objects
-      - [0x6C52E0, cpp, decomp/envlock_3136]  # decompiled, see config/decompiled.txt
-      - [0x6C52F0, cpp, decomp/fgets_3137]  # decompiled, see config/decompiled.txt
-      - [0x6C5428, cpp, decomp/getenv_3138]  # decompiled, see config/decompiled.txt
-      - [0x6C5478, cpp, decomp/getenv_r_3139]  # decompiled, see config/decompiled.txt
+      - [0x6C52E0, cpp, decomp/envlock_3137]  # decompiled, see config/decompiled.txt
+      - [0x6C52F0, cpp, decomp/fgets_3138]  # decompiled, see config/decompiled.txt
+      - [0x6C5428, cpp, decomp/getenv_3139]  # decompiled, see config/decompiled.txt
+      - [0x6C5478, cpp, decomp/getenv_r_3140]  # decompiled, see config/decompiled.txt
       - { start: 0x6C55DC, type: data, name: srs/data_p_environ, linker_section_order: .text }  # 1 objects
-      - [0x6C55E0, cpp, decomp/strcspn_3140]  # decompiled, see config/decompiled.txt
+      - [0x6C55E0, cpp, decomp/strcspn_3141]  # decompiled, see config/decompiled.txt
       - [0x6C5660, asm, srs/strncat]  # 1 funcs
-      - [0x6C5810, cpp, decomp/libpkt_gif_3141]  # decompiled, see config/decompiled.txt
+      - [0x6C5810, cpp, decomp/libpkt_gif_3142]  # decompiled, see config/decompiled.txt
       - { start: 0x6C5820, type: data, name: srs/data_ps2_libinfo_3, linker_section_order: .text }  # 1 objects
-      - [0x6C5830, cpp, decomp/libpkt_gif_3142]  # decompiled, see config/decompiled.txt
+      - [0x6C5830, cpp, decomp/libpkt_gif_3143]  # decompiled, see config/decompiled.txt
       - [0x6C5B60, asm, srs/sceGifPkRefLoadImage]  # 1 funcs
       - { start: 0x6C5D20, type: data, name: srs/data_0133F4E0, linker_section_order: .text }  # 0 objects
       - [0x6C5D30, asm, srs/motionComp0]  # 65 funcs
@@ -5200,21 +5201,21 @@ segments:
       - [0x6CBAB0, asm, srs/sysbitInit]  # 7 funcs
       - [0x6CBCC0, asm, srs/type2id]  # 8 funcs
       - { start: 0x6CCAE0, type: data, name: srs/data_strmap, linker_section_order: .text }  # 1 objects
-      - [0x6CCBC0, cpp, decomp/libmpeg_3143]  # decompiled, see config/decompiled.txt
+      - [0x6CCBC0, cpp, decomp/libmpeg_3144]  # decompiled, see config/decompiled.txt
       - [0x6CCFA8, asm, srs/sceMpegGetPictureAbort]  # 1 funcs
-      - [0x6CCFB8, cpp, decomp/libmpeg_3144]  # decompiled, see config/decompiled.txt
+      - [0x6CCFB8, cpp, decomp/libmpeg_3145]  # decompiled, see config/decompiled.txt
       - [0x6CD0C8, asm, srs/sceMpegAddCallback]  # 2 funcs
-      - [0x6CD178, cpp, decomp/libmpeg_3145]  # decompiled, see config/decompiled.txt
+      - [0x6CD178, cpp, decomp/libmpeg_3146]  # decompiled, see config/decompiled.txt
       - [0x6CD628, asm, srs/decodeOrSkipField]  # 1 funcs
-      - [0x6CD7A0, cpp, decomp/libmpeg_3146]  # decompiled, see config/decompiled.txt
+      - [0x6CD7A0, cpp, decomp/libmpeg_3147]  # decompiled, see config/decompiled.txt
       - { start: 0x6CD808, type: data, name: srs/data_ps2_libinfo_4, linker_section_order: .text }  # 1 objects
       - [0x6CD928, asm, srs/initSeqAgain]  # 19 funcs
       - { start: 0x6CE42C, type: data, name: srs/data_01347BEC, linker_section_order: .text }  # 0 objects
       - [0x6CE578, asm, srs/defStopDMA]  # 2 funcs
       - [0x6CE5C4, asm, srs/unk_01347D84]  # 0 funcs
       - { start: 0x6CE600, type: data, name: srs/data_defIQM, linker_section_order: .text }  # 2 objects
-      - [0x6CE680, cpp, decomp/libipu_3147]  # decompiled, see config/decompiled.txt
-      - [0x6CEA10, cpp, decomp/ipuinit_3148]  # decompiled, see config/decompiled.txt
+      - [0x6CE680, cpp, decomp/libipu_3148]  # decompiled, see config/decompiled.txt
+      - [0x6CEA10, cpp, decomp/ipuinit_3149]  # decompiled, see config/decompiled.txt
       - { start: 0x6CECC0, type: data, name: srs/data_ps2_libinfo_5, linker_section_order: .text }  # 3 objects
       - [0x6CED40, asm, srs/sceVu0ApplyMatrix]  # 23 funcs
       - { start: 0x6CF734, type: data, name: srs/data_01348EF4, linker_section_order: .text }  # 0 objects
@@ -5230,54 +5231,54 @@ segments:
       - { start: 0x6D0404, type: data, name: srs/data_01349BC4, linker_section_order: .text }  # 0 objects
       - [0x6D0408, asm, srs/sceVpu0Reset]  # 1 funcs
       - { start: 0x6D0490, type: data, name: srs/data_ps2_libinfo_6, linker_section_order: .text }  # 2 objects
-      - [0x6D04D0, cpp, decomp/filedoalloc_3149]  # decompiled, see config/decompiled.txt
-      - [0x6D05B8, cpp, decomp/floatconv_3150]  # decompiled, see config/decompiled.txt
+      - [0x6D04D0, cpp, decomp/filedoalloc_3150]  # decompiled, see config/decompiled.txt
+      - [0x6D05B8, cpp, decomp/floatconv_3151]  # decompiled, see config/decompiled.txt
       - [0x6D14E8, asm, srs/IO_strtod]  # 1 funcs
-      - [0x6D2458, cpp, decomp/floatconv_3151]  # decompiled, see config/decompiled.txt
+      - [0x6D2458, cpp, decomp/floatconv_3152]  # decompiled, see config/decompiled.txt
       - { start: 0x6D3938, type: data, name: srs/data_p05_0, linker_section_order: .text }  # 5 objects
-      - [0x6D3B98, cpp, decomp/genops_3152]  # decompiled, see config/decompiled.txt
-      - [0x6D4D88, cpp, decomp/fileops_3153]  # decompiled, see config/decompiled.txt
+      - [0x6D3B98, cpp, decomp/genops_3153]  # decompiled, see config/decompiled.txt
+      - [0x6D4D88, cpp, decomp/fileops_3154]  # decompiled, see config/decompiled.txt
       - { start: 0x6D5C20, type: data, name: srs/data_IO_file_jumps, linker_section_order: .text }  # 1 objects
-      - [0x6D5CB0, cpp, decomp/iovfscanf_3154]  # decompiled, see config/decompiled.txt
+      - [0x6D5CB0, cpp, decomp/iovfscanf_3155]  # decompiled, see config/decompiled.txt
       - { start: 0x6D6B30, type: data, name: srs/data_basefix_0, linker_section_order: .text }  # 1 objects
-      - [0x6D6FA0, cpp, decomp/iopadn_3155]  # decompiled, see config/decompiled.txt
+      - [0x6D6FA0, cpp, decomp/iopadn_3156]  # decompiled, see config/decompiled.txt
       - { start: 0x6D70A8, type: data, name: srs/data_blanks, linker_section_order: .text }  # 2 objects
-      - [0x6D70C8, cpp, decomp/iogetline_3156]  # decompiled, see config/decompiled.txt
-      - [0x6D7290, cpp, decomp/ioseekoff_3157]  # decompiled, see config/decompiled.txt
-      - [0x6D7330, cpp, decomp/ioseekpos_3158]  # decompiled, see config/decompiled.txt
-      - [0x6D7390, cpp, decomp/outfloat_3159]  # decompiled, see config/decompiled.txt
+      - [0x6D70C8, cpp, decomp/iogetline_3157]  # decompiled, see config/decompiled.txt
+      - [0x6D7290, cpp, decomp/ioseekoff_3158]  # decompiled, see config/decompiled.txt
+      - [0x6D7330, cpp, decomp/ioseekpos_3159]  # decompiled, see config/decompiled.txt
+      - [0x6D7390, cpp, decomp/outfloat_3160]  # decompiled, see config/decompiled.txt
       - { start: 0x6D7950, type: data, name: srs/data_01351110, linker_section_order: .text }  # 0 objects
-      - [0x6D79E0, cpp, decomp/ioungetc_3160]  # decompiled, see config/decompiled.txt
-      - [0x6D7A20, cpp, decomp/iogetc_3161]  # decompiled, see config/decompiled.txt
-      - [0x6D7A70, cpp, decomp/ioputc_3162]  # decompiled, see config/decompiled.txt
-      - [0x6D7AD0, cpp, decomp/filebuf_3163]  # decompiled, see config/decompiled.txt
+      - [0x6D79E0, cpp, decomp/ioungetc_3161]  # decompiled, see config/decompiled.txt
+      - [0x6D7A20, cpp, decomp/iogetc_3162]  # decompiled, see config/decompiled.txt
+      - [0x6D7A70, cpp, decomp/ioputc_3163]  # decompiled, see config/decompiled.txt
+      - [0x6D7AD0, cpp, decomp/filebuf_3164]  # decompiled, see config/decompiled.txt
       - { start: 0x6D801C, type: data, name: srs/data_filebuf_openprot, linker_section_order: .text }  # 1 objects
-      - [0x6D8278, cpp, decomp/ioassign_3164]  # decompiled, see config/decompiled.txt
-      - [0x6D8340, cpp, decomp/iostream_3165]  # decompiled, see config/decompiled.txt
+      - [0x6D8278, cpp, decomp/ioassign_3165]  # decompiled, see config/decompiled.txt
+      - [0x6D8340, cpp, decomp/iostream_3166]  # decompiled, see config/decompiled.txt
       - { start: 0x6DA718, type: data, name: srs/data_01353ED8, linker_section_order: .text }  # 0 objects
       - [0x6DA808, asm, srs/unk_01353FC8]  # 0 funcs
-      - [0x6DA880, cpp, decomp/iostream_3166]  # decompiled, see config/decompiled.txt
+      - [0x6DA880, cpp, decomp/iostream_3167]  # decompiled, see config/decompiled.txt
       - { start: 0x6DB960, type: data, name: srs/data_01355120, linker_section_order: .text }  # 0 objects
       - [0x6DC3C0, asm, srs/unk_01355B80]  # 0 funcs
-      - [0x6DC410, cpp, decomp/isgetline_3167]  # decompiled, see config/decompiled.txt
+      - [0x6DC410, cpp, decomp/isgetline_3168]  # decompiled, see config/decompiled.txt
       - [0x6DC7E0, asm, srs/istream]  # 1 funcs
       - { start: 0x6DC8F4, type: data, name: srs/data_013560B4, linker_section_order: .text }  # 0 objects
-      - [0x6DC9A0, cpp, decomp/isscan_3168]  # decompiled, see config/decompiled.txt
+      - [0x6DC9A0, cpp, decomp/isscan_3169]  # decompiled, see config/decompiled.txt
       - { start: 0x6DCB38, type: data, name: srs/data_013562F8, linker_section_order: .text }  # 0 objects
-      - [0x6DCB88, cpp, decomp/sbscan_3169]  # decompiled, see config/decompiled.txt
+      - [0x6DCB88, cpp, decomp/sbscan_3170]  # decompiled, see config/decompiled.txt
       - { start: 0x6DCC28, type: data, name: srs/data_013563E8, linker_section_order: .text }  # 0 objects
-      - [0x6DCC70, cpp, decomp/stdiostream_3170]  # decompiled, see config/decompiled.txt
+      - [0x6DCC70, cpp, decomp/stdiostream_3171]  # decompiled, see config/decompiled.txt
       - { start: 0x6DD058, type: data, name: srs/data_vtable_for_ostdiostream_in_ios, linker_section_order: .text }  # 3 objects
-      - [0x6DD160, cpp, decomp/stdiostream_3171]  # decompiled, see config/decompiled.txt
+      - [0x6DD160, cpp, decomp/stdiostream_3172]  # decompiled, see config/decompiled.txt
       - [0x6DD898, asm, srs/ostdiostream]  # 1 funcs
       - { start: 0x6DD8B4, type: data, name: srs/data_type_info_node_for_ostdiostream, linker_section_order: .text }  # 3 objects
-      - [0x6DDA80, cpp, decomp/stdstrbufs_3172]  # decompiled, see config/decompiled.txt
+      - [0x6DDA80, cpp, decomp/stdstrbufs_3173]  # decompiled, see config/decompiled.txt
       - { start: 0x6DDCC8, type: data, name: srs/data_IO_stdin, linker_section_order: .text }  # 7 objects
-      - [0x6DDF48, cpp, decomp/stdstreams_3173]  # decompiled, see config/decompiled.txt
+      - [0x6DDF48, cpp, decomp/stdstreams_3174]  # decompiled, see config/decompiled.txt
       - { start: 0x6DDFC8, type: data, name: srs/data_use_stdiobuf, linker_section_order: .text }  # 5 objects
-      - [0x6DE0D8, cpp, decomp/streambuf_3174]  # decompiled, see config/decompiled.txt
+      - [0x6DE0D8, cpp, decomp/streambuf_3175]  # decompiled, see config/decompiled.txt
       - { start: 0x6DE788, type: data, name: srs/data_io_defs, linker_section_order: .text }  # 4 objects
-      - [0x6DE920, cpp, decomp/streambuf_3175]  # decompiled, see config/decompiled.txt
+      - [0x6DE920, cpp, decomp/streambuf_3176]  # decompiled, see config/decompiled.txt
       - { start: 0x6DF3F0, type: data, name: srs/data_01358BB0, linker_section_order: .text }  # 0 objects
       - [0x6DF8A8, asm, srs/unk_01359068]  # 0 funcs
 

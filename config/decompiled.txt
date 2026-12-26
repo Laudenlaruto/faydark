@@ -8030,3 +8030,4 @@ SetActorLighting__7VISceneii                  src/engine/viscene_actorlighting.c
 Load__9VIWadFilePCcPvi                        src/engine/viwadfile_load.cpp
 Load__13VIGameOptions                         src/engine/vigameoptions_load.cpp
 CreateMotif__22VIParticleDefinitionEx         src/engine/viparticledefinitionex_createmotif.cpp
+Clear__13VIEESurfCache                        src/engine/vieesurfcache_clear.cpp
