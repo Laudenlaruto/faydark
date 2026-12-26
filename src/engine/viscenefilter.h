@@ -6,6 +6,8 @@ class VIScene;
 
 class VISceneFilter {
 public:
+    int Init();
+    int Init(int a);
     int FilterActor(VIScene &scene, int actor);
     int GetActor();
     int GetSprite();

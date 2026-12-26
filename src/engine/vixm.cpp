@@ -1,14 +1,22 @@
 // Small accessors of srs/VIXm. The classes are partial: only the members these functions touch.
 
+struct VIXmModule {
+    char unknown0[8];
+    short channels;
+};
+
 class VIXm {
 public:
+    int ChannelCount() const;
     float Volume() const;
     void SetVolume(float a0);
     float Pan() const;
     void SetPan(float a0);
     void SetRepeat(int a0);
 
-    char pad0[0x34 - 0x0];
+    char pad0[0x24];
+    VIXmModule *module;
+    char pad28[0x34 - 0x28];
     int f34;
     float f38;
     float f3C;
@@ -37,4 +45,9 @@ void VIXm::SetPan(float a0)
 void VIXm::SetRepeat(int a0)
 {
     f34 = a0;
+}
+
+int VIXm::ChannelCount() const
+{
+    return module ? module->channels : 0;
 }

@@ -2,6 +2,8 @@
 
 class VIWave {
 public:
+    int LockBuffer(unsigned char **out);
+    int UnlockBuffer();
     int Format() const;
     int ChannelCount() const;
     int SampleSize() const;
@@ -24,6 +26,7 @@ public:
     int f28;
     float f2C;
     float f30;
+    unsigned char *buffer;
 };
 
 int VIWave::Format() const
@@ -79,4 +82,20 @@ int VIWave::SampleRate() const
 void VIWave::SetSampleRate(int a0)
 {
     f20 = a0;
+}
+
+int VIWave::LockBuffer(unsigned char **out)
+{
+    if (!buffer)
+        return -1;
+    *out = buffer;
+    return 0;
+}
+
+int VIWave::UnlockBuffer()
+{
+    if (!buffer)
+        return -1;
+    f28 = 0;
+    return 0;
 }

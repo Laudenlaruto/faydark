@@ -108,3 +108,10 @@ int VIMaterial::SetLayerUVRate(int layer, const VIVect2 &rate)
     dirty = 1;
     return 0;
 }
+
+int VIMaterial::SetLayerTextureLODBias(int layer, float bias)
+{
+    dirty = 1;
+    layers[layer].lodBias = bias;
+    return 0;
+}

@@ -11,6 +11,7 @@ public:
 
 class VIGameOptions {
 public:
+    VIGameOptions();
     const char *Username() const;
     const char *Password() const;
     const char *HomeShardName() const;
@@ -80,4 +81,16 @@ void VIGameOptions::SetPassword(const char *a0)
 void VIGameOptions::SetHomeShardName(const unsigned short *a0)
 {
     VIString::strcpy16((unsigned short *)&f98, 0x40, a0);
+}
+
+extern char sGameOptions[];
+
+char *VIGetGameOptions()
+{
+    return sGameOptions;
+}
+
+VIGameOptions::VIGameOptions()
+{
+    SetDefaults();
 }

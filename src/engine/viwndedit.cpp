@@ -1,5 +1,7 @@
 // Small accessors of srs/VIWndEdit. The classes are partial: only the members these functions touch.
 
+#include "vimath.h"
+
 class VIString {
 public:
     static int str8to16(unsigned short *out, unsigned int size, const char *in);
@@ -9,6 +11,7 @@ public:
 
 class VIWndEdit {
 public:
+    void SetLeftTop(const VIVect2I &v);
     void SetText(const unsigned short *a0);
     void SetText(const char *a0);
     void SetCaretOffset(int a0);
@@ -22,7 +25,9 @@ public:
     char pad0[0x24 - 0x0];
     int f24;
     int f28;
-    char pad2C[0x188 - 0x2C];
+    char pad2C[0x38 - 0x2C];
+    VIVect2I leftTop;
+    char pad40[0x188 - 0x40];
     int f188;
     char pad18C[0x194 - 0x18C];
     int f194;
@@ -75,4 +80,9 @@ void VIWndEdit::SetText(const char *a0)
 {
     VIString::str8to16(text, textSize * 2, a0);
     SetCaretOffset(VIString::strlen16(text));
+}
+
+void VIWndEdit::SetLeftTop(const VIVect2I &v)
+{
+    leftTop = v;
 }

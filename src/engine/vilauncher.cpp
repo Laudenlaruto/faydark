@@ -6,6 +6,7 @@ int setup_main();
 
 class VILauncher {
 public:
+    VILauncher();
     int Setup();
     ~VILauncher();
     void Client();
@@ -38,4 +39,8 @@ void VILauncher::PreparePowerOff()
 int VILauncher::Setup()
 {
     return setup_main();
+}
+
+VILauncher::VILauncher()
+{
 }
