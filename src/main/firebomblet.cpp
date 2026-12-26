@@ -1,4 +1,5 @@
 // Unit main/FireBomblet.
+#define FIREBOMBLET_CPP      // gameobject.h declares three functions only here: for every file, they change Rondo::msg_run (tools/fragile.py)
 #include "gameobject.h"
 #include "light.h"
 #include "item.h"
@@ -155,41 +156,36 @@ static inline Point3 randomInSphere()
     return v;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 133/258 aligned, size 0x3d4 vs 0x410, same frame: the random-sphere loop and the base constructor call match;
-// from the `dir`/`up` set-up on retail orders the stores, the $s register assignment and the scale loads differently
-// (it loads the parent's velocity and the 0.5 constants earlier). Spawned by a FireBomblet at a random point within 5 of it, flung roughly
-// along the parent's horizontal direction (rotated by a random heading) at a random fraction of the parent's speed.
+// Spawned by a FireBomblet at a random point within 5 of it, flung in a random direction at half the parent's level speed and a bit more, away
+// from the way the parent was going, and rising with a random half to all of the parent's speed.
 FireBombletJr::FireBombletJr(FireBomblet *parent) : GameObject(parent->pos + randomInSphere() * 5.0f, bombResMap, 0)
 {
-    c28 = 6;
     Point3 dir(parent->f4C.x, parent->f4C.y, 0.0f);
+    c28 = 6;
     Point3 up(0.0f, -1.0f, 0.0f);
     radius = 6.0f;
     flags = 0x4001;
     float len = length3(dir);
-    heading = parent->heading + (unsigned)syncRand() % 32000 - 0x4000;
+    heading = parent->heading + (int)((unsigned)syncRand() % 32000) - 0x4000;
     Matrix33 m;
     matIdent(&m);
     matRot(&m, 2, heading);
     matTransform(&f4C, &m, &up);
     float s = len * 0.5f + syncRand() * 0.0000152587890625f * 0.5f;
     f4C *= s;
-    if (dot(f4C, parent->f4C) < 0.0f) {
+    if (dot(f4C, parent->f4C) < 0.707f) {
         f4C.x = -f4C.x;
         f4C.y = -f4C.y;
     }
+    f4C.z = parent->f4C.z * (syncRand() * 0.0000152587890625f * 0.5f + 0.5f);
     f58 = 0;
     f5A = 0;
-    f4C.z = parent->f4C.z * (syncRand() * 0.0000152587890625f * 0.5f + 0.5f);
-    syncRand();
+    f5C = (int)((syncRand() * 0.0000152587890625f + 0.5f) * 2615.0f);
     f60 = parent->fA4;
-    f5C = (short)f60;
     f59 = parent->f9D;
     f68 = 1 << (syncRand() & 3);
     objectAddToRunList(this);
 }
-#endif
 
 extern char cutMode;
 void *blockAlloc(int size);
@@ -226,20 +222,17 @@ float worldFindHeight(_worldHeader *w, Point3 at, float maxDelta);
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max);
 void fxFlyingFire(Point3 *at, Point3 *dir, float a, float b, bool c);
 
-#ifdef NONMATCHING
-// NONMATCHING: 134/231 aligned, size 0x384 vs 0x3b0, same frame: retail keeps `this` in $s0 and `done` in $s1 (ours the other
-// way round, which shifts most of the function), schedules the box corner arithmetic in a different order, and the
-// attribute loops are the usual unreproduced shape. Flies under gravity (terminal speed -7.03), tumbling; bounces off the
-// floor (dies if nearly still, or once below f60); every 8th frame it burns (attack of kind 0x15) whatever is in its box.
+// Flies under gravity (no faster than 7.03 down), tumbling. Bounces off the floor, but dies there when nearly still, and also below f60;
+// once it has bounced and falls at full speed it stops looking for the floor. Every 8th frame it burns whatever is in its box.
 void FireBombletJr::msg_run()
 {
     int dead = 0;
     int hit = 0;
     int done = 0;
     pos += f4C;
-    f4C.z += -0.1097319648f;
-    if (f4C.z < -7.03396368f) {
-        f4C.z = -7.03396368f;
+    f4C.z += -0.10973197f;
+    if (f4C.z < -7.033964f) {
+        f4C.z = -7.033964f;
         done = (signed char)f58 != 0;
     }
     objectUpdateInGrid(this);
@@ -260,20 +253,16 @@ void FireBombletJr::msg_run()
             }
         }
         if (!(frameNm & 7)) {
-            Point3 lo, hi;
+            Point3 lo(pos.x - radius, pos.y - radius, pos.z - radius);
+            Point3 hi(pos.x + radius, pos.y + radius, pos.z + radius);
             GameObject *list[64];
-            lo.x = pos.x - radius;
-            lo.y = pos.y - radius;
-            lo.z = pos.z - radius;
-            hi.x = pos.x + radius;
-            hi.y = pos.y + radius;
-            hi.z = pos.z + radius;
             objectFindInBox(lo, hi, list, 0x40);
             item::description d;
-            setAttribute(&d, 0x15, 0, 1, 1);
-            for (GameObject **o = list; *o; o++) {
-                if (*o != this)
-                    gameAttackResolver(*o, this, 0.0f, 0.0f, 100000, 0, 0, 0x100C040, &d, false);
+            setAttribute(&d, 21, 1, 1, 0);
+            for (int i = 0; list[i]; i++) {
+                GameObject *o = list[i];
+                if (o != this)
+                    gameAttackResolver(o, this, 1.0f, 1.0f, 100000, 0, 0, 0x100C040, &d, false);
             }
         }
     }
@@ -282,42 +271,36 @@ void FireBombletJr::msg_run()
     if (dead) {
         objectAddToDeleteList(this);
     } else {
-        fxFlyingFire(&pos, &f4C, 0.0f, (float)(unsigned char)c28, true);
+        fxFlyingFire(&pos, &f4C, (unsigned char)c28, 0.25f, false);
         if (hit)
-            f5C /= 2;
+            f5C = (short)f5C / 2;
     }
 }
-#endif
 
 extern const char D_00477728[]; // "firebomb.lmp"
 extern const char D_00477768[]; // "catapult_fireball_hit.anm"
 void floorAdd(Point3 pos, short heading, float size, int a, int b);
 
-#ifdef NONMATCHING
-// NONMATCHING: 157/188 aligned, size 0x2e0 vs 0x2f0: retail loads the 0.33 constant before the f9B branch and keeps the
-// scale in $f3 (loads, then multiplies in place); we pick the constant inside the branches and use $f0.
-// The first bounce plays the hit sound; each one slows it down (a lit one less so). When it turns back up off the floor
-// it leaves a scorch mark now and then (at most three per thrower, counted in the thrower's first byte), and a lit one
-// (f9D) sheds a fire like its Jr.
+// The first bounce plays the hit sound; each one slows it down (a lit one more so). When it turns back up off the floor it leaves a scorch
+// mark now and then (at most three per thrower, counted in the thrower's first byte), and a lit one (f9D) sheds a fire like its Jr.
 void FireBomblet::bounce()
 {
+    Point3 at;
     if (!f9A)
         soundPlaySequence((AnimationHeader *)lumpFindResource((char *)D_00477728, (char *)D_00477768), this, 1.0f);
     f9A++;
-    float k = !f9B ? 0.5f : 0.3299999833f;
-    Point3 *v = &f4C;
-    v->z *= k;
-    v->x *= k;
-    v->y *= k;
+    if (f9B)
+        f4C *= 0.33f;
+    else
+        f4C *= 0.5f;
     if (f4C.z < 0.0f) {
         f4C.z = -f4C.z;
         if (f9A != 1 && fAC && *(signed char *)fAC < 3 && (syncRand() & 3) == 0) {
             Point3 p(pos.x, pos.y, fA0 + 1.0f);
-            floorAdd(p, syncRand(), 6.0f, 9, 0);
+            floorAdd(p, syncRand(), 24.0f, 9, 0);
             (*(unsigned char *)fAC)++;
         }
     }
-    Point3 at;
     at.z = fA0;
     if (f9D) {
         if (cutMode || frameNm % 37 == 0) {
@@ -327,4 +310,3 @@ void FireBomblet::bounce()
         }
     }
 }
-#endif

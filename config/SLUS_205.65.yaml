@@ -1375,8 +1375,7 @@ segments:
       - [0x1898B0, cpp, decomp/firebomblet_921]  # decompiled, see config/decompiled.txt
       - [0x189FA0, asm, main/FireBomblet]  # 1 funcs
       - [0x18A8E0, cpp, decomp/firebombletdraw_922]  # decompiled, see config/decompiled.txt
-      - [0x18A9B8, asm, main/FireBombletJr]  # 3 funcs
-      - [0x18B468, cpp, decomp/firebomblet_923]  # decompiled, see config/decompiled.txt
+      - [0x18A9B8, cpp, decomp/firebomblet_923]  # decompiled, see config/decompiled.txt
       - [0x18B718, asm, main/static_initialization_and_destruction_0_29]  # 1 funcs
       - [0x18B7A0, cpp, decomp/firebomblet_924]  # decompiled, see config/decompiled.txt
       - [0x18B828, cpp, decomp/stubs2_925]  # decompiled, see config/decompiled.txt

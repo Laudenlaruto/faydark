@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (interactive): the rest of FireBomblet
+- Matched (3), all in plain code: FireBombletJr::msg_run (231 instructions), FireBombletJr's constructor (258), FireBomblet::bounce (188). The
+  drafts had values wrong (the attack's damage, fxFlyingFire's arguments, the scorch mark's size, two constants, the spin's random part).
+- FireBombletJr::msg_run had been counted among the functions with a block that never runs, wrongly: 16 bytes of outgoing arguments alone are
+  no trace. No exception is needed.
+
 ## 2026-12-26 (scheduled, 16:30-17:50 UTC): RealmService classes, engine constructors and destructors
 - 101 functions added to config/decompiled.txt; 8,276 in total (41.238% of the main code; engine functions are counted
   apart).

@@ -364,7 +364,7 @@ public:
     void msg_run();
 };
 
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
 class FireBomblet;
 #endif
 class FireBombletJr : public GameObject {
@@ -379,7 +379,7 @@ public:
     GameObject *clone();
     void msg_draw();
     void bounce();
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
     FireBombletJr(FireBomblet *parent);
     void msg_run();
 #endif
@@ -1022,7 +1022,7 @@ public:
     int fAC;
     long long fB0;
     FireBomblet(Point3 target, short heading, char *owner, Point3 pos, Point3 *vel, int n);
-#ifdef NONMATCHING
+#if defined(NONMATCHING) || defined(FIREBOMBLET_CPP)
     void bounce();
 #endif
     void setHold(int v);

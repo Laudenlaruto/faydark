@@ -863,13 +863,14 @@ What twenty spell functions needed, all of it visible in retail's instructions:
 ## Stack space of code that is not there
 
 A block under a condition that is always false still reserves its stack slots, and the argument area of its calls, in this compiler; the
-code itself disappears. Eleven area effects (the lightning, fire and cold weapon spells, `SpellUndeadShield::run`,
-`SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain`, `DiseaseTrail` and
-`FireBombletJr`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
+code itself disappears. Ten area effects (the lightning, fire and cold weapon spells, `SpellUndeadShield::run`,
+`SpellDiseaseShield::run`, `SpellWizardBeam::run`, and the `msg_run` of `FireStorm`, `FireFlare`, `PoisonRain` and
+`DiseaseTrail`) have 16 bytes of outgoing arguments although no call in them passes any on the stack, and most have 128 unused bytes
 right before the list of the objects they found. Four `P_Line` calls (ten arguments, two points each) under a false condition give exactly that
 in `SpellLightningWeapons::run`, `SpellColdWeapons::run`, `SpellFireWeapons::run`, `SpellUndeadShield::run`, `SpellDiseaseShield::run`, `PoisonRain::msg_run`, `FireStorm::msg_run`, `FireFlare::msg_run` and `DiseaseTrail::msg_run` (two squares, 256 bytes), which then match. That the block draws a square is an inference from the sizes, not something
 retail shows. The project owner accepted it for those nine functions, one by one (tools/fakematch_exceptions.txt). `tools/fakematch.py` refuses such a
-block anywhere else; each of the others needs its own evidence and its own agreement, and stays a draft until then.
+block anywhere else. The 16 bytes alone prove nothing: `FireBombletJr::msg_run` has them too and matches in plain code; the unused bytes before the
+list are the evidence. Each of the others needs its own evidence and its own agreement, and stays a draft until then.
 
 ## Reading the order of assignments off retail
 

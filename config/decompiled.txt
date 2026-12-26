@@ -8276,3 +8276,6 @@ __9VISurface src/engine/viengine_ctors3.cpp
 __13VIGroupSprite src/engine/viengine_ctors4.cpp
 __8VILoader src/engine/viengine_ctors4.cpp
 __14VICameraEffect src/engine/viengine_ctors4.cpp
+msg_run__13FireBombletJr src/main/firebomblet.cpp
+__13FireBombletJrP11FireBomblet src/main/firebomblet.cpp
+bounce__11FireBomblet src/main/firebomblet.cpp
