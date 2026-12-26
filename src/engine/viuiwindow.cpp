@@ -20,8 +20,14 @@ public:
 
 extern unsigned short sConvert16[];
 
+#include "viparticle.h"
+
+enum VIUICOLOR {};
+
 class VIUIWindow {
 public:
+    int TextBox(const unsigned short *a0, int a1, int a2, int a3, int a4, VIUICOLOR a5, unsigned int a6);
+    int TextBox(const unsigned short *a0, int a1, int a2, int a3, int a4, const VIColor32F &a5, unsigned int a6);
     ~VIUIWindow();
     void Free();
     unsigned short *T(const char *text);
@@ -40,7 +46,8 @@ public:
     int f24;
     float openAmount;           // 0x28: 0 closed, 1 open
     float openDirection;        // 0x2C: 1 opening, -1 closing
-    char pad30[0x160 - 0x30];
+    char pad30[0x130 - 0x30];
+    VIColor32F colors[3];
     long tickStart;             // 0x160
 };
 
@@ -115,4 +122,9 @@ void VIUIWindow::Close(bool now)
     if (now)
         openAmount = 0.0f;
     openDirection = -1.0f;
+}
+
+int VIUIWindow::TextBox(const unsigned short *a0, int a1, int a2, int a3, int a4, VIUICOLOR a5, unsigned int a6)
+{
+    return TextBox(a0, a1, a2, a3, a4, colors[a5], a6);
 }

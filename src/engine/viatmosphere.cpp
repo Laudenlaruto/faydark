@@ -8,6 +8,8 @@ public:
 
 class VIAtmosphere {
 public:
+    int SetPlaneOfSky(int a0);
+    float LavastormIntensity() const;
     float EffectMix() const;
     void SetEffectMix(float a0);
     float Intensity() const;
@@ -18,8 +20,18 @@ public:
     float f10;
     char pad14[0x48 - 0x14];
     float f48;
-    char pad4C[0x80 - 0x4C];
+    float f4C;
+    char pad50[0x80 - 0x50];
     float f80;
+    char pad84[0x4E0 - 0x84];
+    int f4E0;
+    int f4E4[1];
+    int f4E8;
+    char pad4EC[0x618 - 0x4EC];
+    int f618;
+    char pad61C[0x1180 - 0x61C];
+    int f1180;
+    int f1184;
 };
 
 int WeatherFilter::FilterActor(VIScene & a0, int a1)
@@ -50,4 +62,20 @@ float VIAtmosphere::ParticleScale() const
 void VIAtmosphere::SetParticleScale(float a0)
 {
     f10 = a0;
+}
+
+int VIAtmosphere::SetPlaneOfSky(int a0)
+{
+    if (f4E8 == -1)
+        return 0;
+    f618 = a0;
+    f4E0 = f4E4[a0];
+    return 0;
+}
+
+float VIAtmosphere::LavastormIntensity() const
+{
+    if (f1180 == -1 || f1184 == -1)
+        return 0.0f;
+    return f4C;
 }

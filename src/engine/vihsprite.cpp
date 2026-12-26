@@ -3,6 +3,8 @@ class VIScene;
 
 class VIHSprite {
 public:
+    int Root();
+    int End();
     int Size();
     int IsCenterTransformBlending(VIScene & a0);
 
@@ -20,4 +22,11 @@ int VIHSprite::Size()
 int VIHSprite::IsCenterTransformBlending(VIScene & a0)
 {
     return f12C != 0;
+}
+
+int VIHSprite::Root()
+{
+    if (f40)
+        return 0;
+    return End();
 }
