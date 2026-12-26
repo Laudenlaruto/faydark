@@ -36,13 +36,14 @@ float VISprite::GetOffDist()
     return f30;
 }
 
-#include "vicontainers.h"
+#include "vielements.h"
+#include "vimap.h"
 
-class VIEmitterEntry;
 
 template int VIMultiMap<float, VIEmitterEntry>::End() const;
 
-#include "vicontainers.h"
+#include "vielements.h"
+#include "vimap.h"
 
 template int VIArray<int>::Init(int);
 

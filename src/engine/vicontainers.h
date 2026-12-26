@@ -445,14 +445,4 @@ template <class T> int VIArray<T>::DestroyPool()
     return 0;
 }
 
-template <class K, class V> class VIMultiMap {
-public:
-    int End() const;
-};
-
-template <class K, class V> int VIMultiMap<K, V>::End() const
-{
-    return 0;
-}
-
 #endif

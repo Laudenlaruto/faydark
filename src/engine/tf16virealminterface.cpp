@@ -1,5 +1,5 @@
 // Container instantiations of srs/tf16VIRealmInterface.
-#include "vicontainers.h"
+#include "vimap.h"
 
 class VIColorBuffer;
 class VIEEBucket;
@@ -55,7 +55,7 @@ template VIArray<VIRadialFloraModel>::VIArray();
 template VIArray<VIRadialFloraDist>::VIArray();
 template VIArray<VIRadialFloraSet>::VIArray();
 
-#include "vicontainers.h"
+#include "vimap.h"
 
 class VIResourceElem;
 

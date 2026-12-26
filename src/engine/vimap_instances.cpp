@@ -1,0 +1,52 @@
+#include "vielements.h"
+#include "vimap.h"
+
+typedef VIDictionary::VIDictEntry VIDictEntry;
+
+template VIMap<int, int>::VIMap();
+template VIMap<int, int>::~VIMap();
+template int VIMap<int, int>::Init(int);
+template int VIMap<int, int>::Clear();
+template int VIMap<int, int>::Find(int const &) const;
+template int VIMap<int, int>::Begin() const;
+template int VIMap<int, int>::End() const;
+template int VIMap<int, int>::DestroyPool();
+template VIMap<unsigned int, int>::VIMap();
+template VIMap<unsigned int, int>::~VIMap();
+template int VIMap<unsigned int, int>::Clear();
+template int VIMap<unsigned int, int>::Find(unsigned int const &) const;
+template int VIMap<unsigned int, int>::Begin() const;
+template int VIMap<unsigned int, int>::End() const;
+template VIMap<unsigned int, VIDictEntry>::VIMap();
+template VIMap<unsigned int, VIDictEntry>::~VIMap();
+template int VIMap<unsigned int, VIDictEntry>::Init(int);
+template int VIMap<unsigned int, VIDictEntry>::Clear();
+template int VIMap<unsigned int, VIDictEntry>::Find(unsigned int const &) const;
+template int VIMap<unsigned int, VIDictEntry>::Begin() const;
+template int VIMap<unsigned int, VIDictEntry>::End() const;
+template int VIMap<unsigned int, VIDictEntry>::DestroyPool();
+template VIMap<int, VIEESurfCacheInfo>::VIMap();
+template VIMap<int, VIEESurfCacheInfo>::~VIMap();
+template int VIMap<int, VIEESurfCacheInfo>::Clear();
+template int VIMap<int, VIEESurfCacheInfo>::Begin() const;
+template int VIMap<int, VIEESurfCacheInfo>::End() const;
+template int VIMap<int, VIEESurfCacheInfo>::DestroyPool();
+template VIMultiMap<unsigned int, int>::VIMultiMap();
+template VIMultiMap<unsigned int, int>::~VIMultiMap();
+template int VIMultiMap<unsigned int, int>::Clear();
+template int VIMultiMap<unsigned int, int>::Begin() const;
+template int VIMultiMap<float, int>::Init(int);
+template int VIMultiMap<float, int>::Clear();
+template int VIMultiMap<float, int>::Begin() const;
+template int VIMultiMap<float, int>::End() const;
+template VIMultiMap<float, VIEmitterEntry>::VIMultiMap();
+template VIMultiMap<float, VIEmitterEntry>::~VIMultiMap();
+template int VIMultiMap<float, VIEmitterEntry>::Init(int);
+template int VIMultiMap<float, VIEmitterEntry>::Clear();
+template int VIMultiMap<float, VIEmitterEntry>::Begin() const;
+template VISet<VIWnd *>::VISet();
+template VISet<VIWnd *>::~VISet();
+template int VISet<VIWnd *>::Find(VIWnd * const &) const;
+template int VISet<VIWnd *>::Begin() const;
+template int VISet<VIWnd *>::End() const;
+template int VISet<VIWnd *>::DestroyPool();

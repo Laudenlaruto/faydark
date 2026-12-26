@@ -63,4 +63,14 @@ struct VIZoneNode {
 };
 struct VIZoneStaticTableElem { int unknown[8]; };
 
+
+// Tree map values; only the sizes are known.
+class VIDictionary {
+public:
+    struct VIDictEntry { int unknown[2]; };
+};
+struct VIEESurfCacheInfo { int unknown[21]; };
+struct VIEmitterEntry { int unknown[23]; };
+class VIWnd;
+
 #endif
