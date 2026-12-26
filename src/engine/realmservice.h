@@ -706,4 +706,196 @@ public:
     ~NotifyForcedLogout();
 };
 
+class NotifyAddBanAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyAddBanAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyAddBanAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyAddInviteAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyAddInviteAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyAddInviteAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyEnterRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyEnterRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyEnterRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyInstantMessage : public GenericAPI::GenericMessage {
+public:
+    NotifyInstantMessage(Base::ByteStream::ReadIterator& it);
+    ~NotifyInstantMessage();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyKickAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyKickAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyKickAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyLeaveRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyLeaveRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyLeaveRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyModeratorAddedAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyModeratorAddedAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyModeratorAddedAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyModeratorRemovedAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyModeratorRemovedAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyModeratorRemovedAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyRemoveBanAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyRemoveBanAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyRemoveBanAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyRemoveInviteAvatar : public GenericAPI::GenericMessage {
+public:
+    NotifyRemoveInviteAvatar(Base::ByteStream::ReadIterator& it);
+    ~NotifyRemoveInviteAvatar();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyRoomBanner : public GenericAPI::GenericMessage {
+public:
+    NotifyRoomBanner(Base::ByteStream::ReadIterator& it);
+    ~NotifyRoomBanner();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+};
+
+class NotifyAddBanRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyAddBanRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyAddBanRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyAddInviteRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyAddInviteRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyAddInviteRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyKickRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyKickRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyKickRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyModeratorAddedRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyModeratorAddedRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyModeratorAddedRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyModeratorRemovedRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyModeratorRemovedRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyModeratorRemovedRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyRemoveBanRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyRemoveBanRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyRemoveBanRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyRemoveInviteRoom : public GenericAPI::GenericMessage {
+public:
+    NotifyRemoveInviteRoom(Base::ByteStream::ReadIterator& it);
+    ~NotifyRemoveInviteRoom();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyRoomMessage : public GenericAPI::GenericMessage {
+public:
+    NotifyRoomMessage(Base::ByteStream::ReadIterator& it);
+    ~NotifyRoomMessage();
+    WString str8;               // 0x08
+    WString strC;               // 0x0C
+    WString str10;              // 0x10
+};
+
+class NotifyGameDiscovered : public GenericAPI::GenericMessage {
+public:
+    NotifyGameDiscovered(Base::ByteStream::ReadIterator& it);
+    ~NotifyGameDiscovered();
+    String str8;                // 0x08
+    int fC;                     // 0x0C
+};
+
+class NotifyClientReqConnect : public GenericAPI::GenericMessage {
+public:
+    NotifyClientReqConnect(Base::ByteStream::ReadIterator& it);
+    ~NotifyClientReqConnect();
+    String str8;                // 0x08
+    int fC;                     // 0x0C
+};
+
+class NotifyClientDiscovered : public GenericAPI::GenericMessage {
+public:
+    NotifyClientDiscovered(Base::ByteStream::ReadIterator& it);
+    ~NotifyClientDiscovered();
+    String str8;                // 0x08
+    int fC;                     // 0x0C
+};
+
+class NotifyFriendStatus : public GenericAPI::GenericMessage {
+public:
+    NotifyFriendStatus(Base::ByteStream::ReadIterator& it);
+    ~NotifyFriendStatus();
+    WString str8;               // 0x08
+    char fC;                    // 0x0C
+};
+
 }

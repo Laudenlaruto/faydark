@@ -1,8 +1,154 @@
-// The constructors of the RealmService requests and responses. They are apart from the destructors because
+// The constructors of the RealmService requests, responses and notifications. They are apart from the destructors because
 // GCC 2.96's output depends on the text before a function.
 #include "realmservice.h"
 
 namespace RealmService {
+
+NotifyAddBanAvatar::NotifyAddBanAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x2A)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyAddBanRoom::NotifyAddBanRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x2B)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyAddInviteAvatar::NotifyAddInviteAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x2C)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyAddInviteRoom::NotifyAddInviteRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x2D)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyEnterRoom::NotifyEnterRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x2E)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyInstantMessage::NotifyInstantMessage(Base::ByteStream::ReadIterator& it) : GenericMessage(0x30)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyKickAvatar::NotifyKickAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x31)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyKickRoom::NotifyKickRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x32)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyLeaveRoom::NotifyLeaveRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x33)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyModeratorAddedAvatar::NotifyModeratorAddedAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x34)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyModeratorAddedRoom::NotifyModeratorAddedRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x35)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyModeratorRemovedAvatar::NotifyModeratorRemovedAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x36)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyModeratorRemovedRoom::NotifyModeratorRemovedRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x37)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyRemoveBanAvatar::NotifyRemoveBanAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x38)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyRemoveBanRoom::NotifyRemoveBanRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x39)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyRemoveInviteAvatar::NotifyRemoveInviteAvatar(Base::ByteStream::ReadIterator& it) : GenericMessage(0x3A)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyRemoveInviteRoom::NotifyRemoveInviteRoom(Base::ByteStream::ReadIterator& it) : GenericMessage(0x3B)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyRoomBanner::NotifyRoomBanner(Base::ByteStream::ReadIterator& it) : GenericMessage(0x3C)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+}
+
+NotifyRoomMessage::NotifyRoomMessage(Base::ByteStream::ReadIterator& it) : GenericMessage(0x3D)
+{
+    Base::get(it, str8);
+    Base::get(it, strC);
+    Base::get(it, str10);
+}
+
+NotifyGameDiscovered::NotifyGameDiscovered(Base::ByteStream::ReadIterator& it) : GenericMessage(0x3E)
+{
+    Base::get(it, str8);
+    Base::get(it, fC);
+}
+
+NotifyClientReqConnect::NotifyClientReqConnect(Base::ByteStream::ReadIterator& it) : GenericMessage(0x3F)
+{
+    Base::get(it, str8);
+    Base::get(it, fC);
+}
+
+NotifyClientDiscovered::NotifyClientDiscovered(Base::ByteStream::ReadIterator& it) : GenericMessage(0x40)
+{
+    Base::get(it, str8);
+    Base::get(it, fC);
+}
+
+NotifyFriendStatus::NotifyFriendStatus(Base::ByteStream::ReadIterator& it) : GenericMessage(0x2F)
+{
+    Base::get(it, str8);
+    Base::get(it, fC);
+}
 
 ReqAddBan::ReqAddBan(unsigned int a18, const WString& a1C, const unsigned short* a20, const unsigned short* a24)
     : GenericRequest(0), f18(a18), str1C(a1C), str20(a20), str24(a24)

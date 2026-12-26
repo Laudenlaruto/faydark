@@ -696,6 +696,8 @@ ReqGetEncryptionKey::~ReqGetEncryptionKey() {}
 
 ReqGetServerAddress::~ReqGetServerAddress() {}
 
+ReqCreateAvatar::~ReqCreateAvatar() {}
+
 ResCreatePrivateGame::~ResCreatePrivateGame() {}
 
 ResGetRules::~ResGetRules() {}
@@ -712,11 +714,11 @@ ReqAddRoomModerator::~ReqAddRoomModerator() {}
 
 ReqCancelGame::~ReqCancelGame() {}
 
+ResGetServerAddress::~ResGetServerAddress() {}
+
 ReqConsumeKey::~ReqConsumeKey() {}
 
 ReqCreateAccount::~ReqCreateAccount() {}
-
-ReqCreateAvatar::~ReqCreateAvatar() {}
 
 ReqCreatePrivateGame::~ReqCreatePrivateGame() {}
 
@@ -775,8 +777,6 @@ ReqChangePassword::~ReqChangePassword() {}
 ReqChangeEmail::~ReqChangeEmail() {}
 
 ReqGetRules::~ReqGetRules() {}
-
-ResGetServerAddress::~ResGetServerAddress() {}
 
 ResTouchSession::~ResTouchSession() {}
 
