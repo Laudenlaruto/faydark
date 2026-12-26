@@ -566,3 +566,135 @@ int lgAudRead(int arg0, int arg1, void *data, int *size)
     return 0x80000000;
 }
 #endif
+
+typedef struct AudSema {
+    int count;
+    int maxCount;
+    int initCount;
+    int waitThreads;
+    int attr;
+    int option;
+} AudSema;
+typedef struct AudRpcClient {
+    char pad0[0x24];
+    void *serve;
+    int pad28[2];
+} AudRpcClient;
+typedef void *(*AudMalloc)(int);
+typedef void (*AudFree)(int);
+
+void sceSifInitRpc(int);
+int sceSifBindRpc(void *, int, int);
+void InvalidDCache(void *, void *);
+int CreateSema(AudSema *);
+void *__wrap_malloc(int);
+void __wrap_free(int);
+extern int D_008EA938[];
+extern char D_008EA940[];
+#define RPCBUF ((int *)D_008EA7C0)
+extern int D_00447F68[];
+extern int D_00447F6C[];
+extern AudMalloc D_00447F80[];
+extern int D_00447F88[];
+extern const char D_0047C0C8[], D_0047C0F8[], D_0047C140[], D_0047C160[], D_0047C180[], D_0047C198[];
+extern const char D_0047C1C0[], D_0047C208[], D_0047C220[], D_0047C250[], D_0047C278[];
+
+// Binds to the audio IOP driver, checks its version and allocates the transfer buffer and the semaphore.
+// NONMATCHING (size 0x4a4 vs 0x4b4): the empty delay loop is unrolled by 4 here and is not in retail, and the
+// saved registers holding the string and buffer addresses come out in a different order.
+#ifdef NONMATCHING
+int lgAudInit(AudMalloc mallocf, AudFree freef)
+{
+    AudSema sema;
+    int i, v, size;
+
+    sceSifInitRpc(0);
+    D_00447F78[0] = (int)D_008EA940 | 0x20000000;
+    *(int *)D_00447F78[0] = 0;
+    D_008EA938[0] = 0;
+    for (;;) {
+        if (sceSifBindRpc(D_008EA780, 0x50494C42, 0) < 0) {
+            printf(D_0047C140);
+            printf(D_0047C160);
+            while (1)
+                ;
+        }
+        if (((AudRpcClient *)D_008EA780)->serve)
+            break;
+        i = 0x10000;
+        while (i--)
+            ;
+    }
+    RPCBUF[2] = 0;
+    if (sceSifCallRpc(D_008EA780, 0x10, 0, RPCBUF, 0x20, RPCBUF, 0x30, 0, 0) != 0) {
+        printf(D_0047C180);
+        printf(D_0047C160);
+        while (1)
+            ;
+    }
+    v = RPCBUF[2];
+    if (v != 0x1090400) {
+        if ((v & 0xFFFF0000) != 0x1090000) {
+            printf(D_0047C198);
+            v = RPCBUF[2];
+            printf(D_0047C0C8, 1, 9, 4);
+            printf(D_0047C0F8, v >> 24, (v >> 16) & 0xFF, (v >> 8) & 0xFF);
+            printf(D_0047C160);
+            while (1)
+                ;
+        }
+        printf(D_0047C1C0);
+        v = RPCBUF[2];
+        printf(D_0047C0C8, 1, 9, 4);
+        printf(D_0047C0F8, v >> 24, (v >> 16) & 0xFF, (v >> 8) & 0xFF);
+        printf(D_0047C208);
+    }
+    if (!mallocf)
+        mallocf = __wrap_malloc;
+    if (!freef)
+        freef = __wrap_free;
+    D_00447F80[0] = mallocf;
+    D_00447F84[0] = freef;
+    if (D_00447F70[0] && D_00447F68[0] != RPCBUF[8]) {
+        freef(D_00447F70[0]);
+        D_00447F70[0] = 0;
+    }
+    if (!D_00447F70[0]) {
+        if ((unsigned int)RPCBUF[8] <= 0x170) {
+            D_00447F74[0] = RPCBUF;
+            D_00447F68[0] = 0x170;
+            D_00447F6C[0] = 0x140;
+        } else {
+            size = ((RPCBUF[8] + 0x3F) & ~0x3F) + 0x40;
+            D_00447F70[0] = (int)mallocf(size);
+            if (!D_00447F70[0]) {
+                printf(D_0047C220, size);
+                printf(D_0047C160);
+                while (1)
+                    ;
+            }
+            D_00447F74[0] = (int *)(((int)D_00447F70[0] + 0x3F) & ~0x3F);
+            D_00447F68[0] = RPCBUF[8];
+            D_00447F6C[0] = RPCBUF[8] - 0x30;
+        }
+    }
+    if (D_00447F7C[0] == -1) {
+        memset(&sema, 0, sizeof(sema));
+        sema.maxCount = 1;
+        sema.initCount = 1;
+        sema.option = 0;
+        D_00447F7C[0] = CreateSema(&sema);
+        if (D_00447F7C[0] == -1) {
+            printf(D_0047C250);
+            printf(D_0047C160);
+            while (1)
+                ;
+        }
+    }
+    InvalidDCache(D_008EA940, D_008EA940 + 0x3F);
+    RPCBUF[8] = (int)D_008EA940;
+    sceSifCallRpc(D_008EA780, 0x17, 0, D_008EA7C0, 0x30, D_008EA7C0, 0, 0, 0);
+    printf(D_0047C278, D_00447F88[0], D_00447F6C[0]);
+    return 0;
+}
+#endif
