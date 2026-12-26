@@ -979,3 +979,4 @@ inline of its own (`area(r)`).
 - **strdup setter:** `if (f) free(f); if (a) f = strdup(a); else f = 0;`; a ternary does not match.
 - **`delete[]` then clear:** read the branch target to tell `if (p) delete[] p; p = 0;` from the braced form.
 - **Vector Distance:** needs a named temporary (`d = *this - v`) to get retail's stack frame.
+- **`t6VIPool1Z...` is `VIPool<T>`:** the 6 is the name length and the 1 the parameter count.
