@@ -8013,3 +8013,8 @@ ReleaseAnimation__7VIScenei                   src/engine/viscene_releaseanim.cpp
 ReleaseSpellEffect__19VISpellEffectSystemiR12VIDictionary src/engine/vispelleffect_release.cpp
 ReleasePrimBuffer__8VIRasteriR12VIDictionary  src/engine/viraster_releaseprim.cpp
 ReleaseSound__13VISoundDeviceiR12VIDictionary src/engine/visounddevice_release.cpp
+ReleaseResources__7VIRFontR8VIRasterR12VIDictionary src/engine/virfont_release.cpp
+ReleaseResources__16VIStaticLightingR8VIRasterR12VIDictionary src/engine/vistaticlighting_release.cpp
+ReleaseAllSpellEffects__19VISpellEffectSystemR12VIDictionary src/engine/vispelleffectsystem_releaseall.cpp
+CompleteAll__8VILoaderR7VIScene               src/engine/viloader_completeall.cpp
+ReleaseAllComplete__8VILoaderR7VIScene        src/engine/viloader_completeall.cpp
