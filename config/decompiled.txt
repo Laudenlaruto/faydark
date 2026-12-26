@@ -4502,8 +4502,8 @@ commSetRecordVolume__Fi src/main/recievepacket.cpp
 commSetRecordThreshold__Fi src/main/recievepacket.cpp
 lgIsBitSet src/main/lgkbdopen.cpp
 lgIsKeyPressed src/main/lgkbdopen.cpp
-setup_kbd_device src/main/lgsetupkbd.cpp
-IsEventModifier src/main/lgsetupkbd.cpp
+setup_kbd_device src/lib/lgkbm/lgkbm.c
+IsEventModifier src/lib/lgkbm/lgkbm.c
 lgAudDeInit src/lib/lgaud/lgaud.c
 lgAudPrepareForReboot src/lib/lgaud/lgaud.c
 lgAudGetRemainingPlaybackBytes src/lib/lgaud/lgaud.c
@@ -4514,10 +4514,10 @@ lgAudStopRecording src/lib/lgaud/lgaud.c
 lgAudStartPlayback src/lib/lgaud/lgaud.c
 lgAudStopPlayback src/lib/lgaud/lgaud.c
 lgAudResumePlayback src/lib/lgaud/lgaud.c
-kdm_rpccall_end src/main/lgsetupkbd.cpp
-connect_to_iop_server src/main/lgsetupkbd.cpp
-initialise_key_press_buffer src/main/lgsetupkbd.cpp
-initialise_keyboard_state src/main/lgsetupkbd.cpp
+kdm_rpccall_end src/lib/lgkbm/lgkbm.c
+connect_to_iop_server src/lib/lgkbm/lgkbm.c
+initialise_key_press_buffer src/lib/lgkbm/lgkbm.c
+initialise_keyboard_state src/lib/lgkbm/lgkbm.c
 lgAudASync src/lib/lgaud/lgaud.c
 lgKbdEnumHint src/main/lgkbdopen.cpp
 lgMouseEnumHint src/main/lgkbdopen.cpp
@@ -5065,7 +5065,7 @@ worldToMap__3mapP6Point2PfT2   src/main/map.cpp
 writeMap__3mapPUc   src/main/map.cpp
 getRankDescription__5SkillPUsi   src/main/skilllevels.cpp
 canCast__12SkillCycloneP8Creature   src/main/skillcyclonecancast.cpp
-initialise_keyboard   src/main/lgsetupkbd.cpp
+initialise_keyboard   src/lib/lgkbm/lgkbm.c
 eh_context_specific   src/runtime/default_terminate.c
 amxLightEffect__FP5__amxPi   src/main/amxautopropsetstate.cpp
 amxStartPropAnim__FP5__amxPi   src/main/amxautopropsetstate.cpp

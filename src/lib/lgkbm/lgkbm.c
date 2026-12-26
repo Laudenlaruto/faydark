@@ -1,14 +1,13 @@
-// Unit main/setup_kbd_device: the Logitech USB keyboard/mouse driver (C names, no mangling).
-extern "C" {
+// The Logitech USB keyboard/mouse library (unit main/setup_kbd_device), a C library linked into the game.
 
-struct LgDevHdr {
+typedef struct LgDevHdr {
     int w0;
     short id;
     short p6;
     int w8;
     int wC;
-};
-struct LgKbdSlot {
+} LgDevHdr;
+typedef struct LgKbdSlot {
     LgDevHdr h;
     int f10;
     char p14[8];
@@ -22,8 +21,8 @@ struct LgKbdSlot {
     int f100;
     char buf104[8];
     char p10C[4];
-};
-struct LgMouseSlot {
+} LgKbdSlot;
+typedef struct LgMouseSlot {
     LgDevHdr h;
     int f10;
     char p14[8];
@@ -33,8 +32,8 @@ struct LgMouseSlot {
     char p28[0x14];
     short f3C;
     char p3E[0x2A];
-};
-struct LgKbdTable {
+} LgMouseSlot;
+typedef struct LgKbdTable {
     char p0[0x24];
     int f24;
     int f28;
@@ -50,7 +49,7 @@ struct LgKbdTable {
     char p6C[0x1C];
     LgKbdSlot ent[4];
     LgMouseSlot mouse[1];
-};
+} LgKbdTable;
 extern LgKbdTable GLibData;
 void *memset(void *, int, unsigned int);
 int iSignalSema(int);
@@ -131,10 +130,9 @@ void initialise_keyboard(LgKbdSlot *slot)
     slot->f26 = 0;
     slot->f24 = 0;
     memset(slot->bufE0, 0, 0x20);
-    int one = 1;
-    slot->f1C = one;
+    slot->f1C = 1;
     slot->f10 = 0;
-    GLibData.f64 = one;
+    GLibData.f64 = 1;
 }
 
 int kdm_rpccall_end(void)
@@ -176,6 +174,4 @@ void *initialise_key_press_buffer(LgKbdSlot *slot)
 {
     slot->f100 = 0;
     return memset(slot->buf104, 0, 8);
-}
-
 }

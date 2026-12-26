@@ -2067,16 +2067,16 @@ segments:
       - [0x1E7810, cpp, decomp/get_time_1401]  # decompiled, see config/decompiled.txt
       - [0x1E7898, asm, main/counter_overflow_handler]  # 1 funcs
       - [0x1E78D0, asm, main/GetAsciiCode]  # 3 funcs
-      - [0x1E7CE8, cpp, decomp/lgsetupkbd_1402]  # decompiled, see config/decompiled.txt
+      - [0x1E7CE8, cpp, decomp/lgkbm_1402]  # decompiled, see config/decompiled.txt
       - [0x1E7E38, asm, main/setup_mouse_device]  # 7 funcs
       - [0x1E8898, cpp, decomp/lginitialiseiopdriver_1403]  # decompiled, see config/decompiled.txt
       - [0x1E89A8, asm, main/KbmReaderThread]  # 1 funcs
-      - [0x1E8D88, cpp, decomp/lgsetupkbd_1404]  # decompiled, see config/decompiled.txt
+      - [0x1E8D88, cpp, decomp/lgkbm_1404]  # decompiled, see config/decompiled.txt
       - [0x1E8DD0, cpp, decomp/setup_kbd_device_1405]  # decompiled, see config/decompiled.txt
-      - [0x1E8DE0, cpp, decomp/lgsetupkbd_1406]  # decompiled, see config/decompiled.txt
+      - [0x1E8DE0, cpp, decomp/lgkbm_1406]  # decompiled, see config/decompiled.txt
       - [0x1E8E88, cpp, decomp/setup_kbd_device_1407]  # decompiled, see config/decompiled.txt
       - [0x1E8E98, asm, main/CreateReaderThread]  # 1 funcs
-      - [0x1E8FA0, cpp, decomp/lgsetupkbd_1408]  # decompiled, see config/decompiled.txt
+      - [0x1E8FA0, cpp, decomp/lgkbm_1408]  # decompiled, see config/decompiled.txt
       - [0x1E9098, asm, main/lgAudInit]  # 3 funcs
       - [0x1E9828, cpp, decomp/lgaud_1409]  # decompiled, see config/decompiled.txt
       - [0x1E9BF8, asm, main/lgAudARead]  # 1 funcs

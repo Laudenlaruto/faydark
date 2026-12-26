@@ -109,3 +109,47 @@ int lgAudAWriteVag(int arg0, int arg1, void *data, int *size)
     }
     return r;
 }
+
+extern const char D_0047C758[]; // "lgAudARead: invalid parameter (dest)\n"
+extern const char D_0047C780[]; // "lgAudARead: invalid parameter (*size too big)\n"
+extern const char D_0047C7B0[]; // "lgAudARead: error: another async call is in progress...\n"
+extern const char D_0047C7F0[]; // "lgAudARead: rpc call failed\n"
+extern void func_002EAEA8(void);
+
+// NONMATCHING 84/93, same size: the D_008EA930 stores and the last loads are in another order (t4 for the block in retail).
+#ifdef NONMATCHING
+int lgAudARead(int arg0, int arg1, void *data, int *size)
+{
+    int r;
+    LgAudPkt *p;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (data == 0) {
+        printf(D_0047C758);
+        return 0x80000004;
+    }
+    if (size == 0 || D_00447F6C[0] < *size) {
+        printf(D_0047C780);
+        return 0x80000004;
+    }
+    if (sceSifCheckStatRpc(D_008EA780) != 0) {
+        printf(D_0047C7B0);
+        return 0x80000008;
+    }
+    WaitSema(D_00447F7C[0]);
+    p = (LgAudPkt *)D_00447F74[0];
+    p->unkC = arg0;
+    p->unk20 = *size;
+    p->unk12 = arg1;
+    D_008EA930[0].src = (int)data;
+    D_008EA930[0].size = (int)size;
+    r = sceSifCallRpc(D_008EA780, 8, 1, (LgAudPkt *)D_00447F74[0], 0x30, (LgAudPkt *)D_00447F74[0], ((*size + 0x3F) >> 4) << 4,
+                      (void *)func_002EAEA8, D_008EA930);
+    if (r != 0) {
+        *size = 0;
+        printf(D_0047C7F0);
+        return 0x80000000;
+    }
+    return r;
+}
+#endif

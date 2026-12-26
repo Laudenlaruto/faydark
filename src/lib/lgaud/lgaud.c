@@ -529,3 +529,40 @@ int lgAudASync(int mode, int *out)
     }
     return r;
 }
+
+extern const char D_0047C400[]; // "lgAudRead: invalid parameter (dest)\n"
+extern const char D_0047C428[]; // "lgAudRead: invalid parameter (size too big)\n"
+extern const char D_0047C458[]; // "lgAudRead: rpc call failed\n"
+
+// NONMATCHING 89/92: retail loads *size into t2 before the packet pointer into a3.
+#ifdef NONMATCHING
+int lgAudRead(int arg0, int arg1, void *data, int *size)
+{
+    int r;
+    if (D_00447F7C[0] == -1)
+        return 0x8000000A;
+    if (data == 0) {
+        printf(D_0047C400);
+        return 0x80000004;
+    }
+    if (size == 0 || D_00447F6C[0] < *size) {
+        printf(D_0047C428);
+        return 0x80000004;
+    }
+    WaitSema(D_00447F7C[0]);
+    ((LgAudPkt *)D_00447F74[0])->unkC = arg0;
+    ((LgAudPkt *)D_00447F74[0])->unk20 = *size;
+    ((LgAudPkt *)D_00447F74[0])->unk12 = arg1;
+    if (sceSifCallRpc(D_008EA780, 8, 0, D_00447F74[0], 0x30, D_00447F74[0], ((*size + 0x3F) >> 4) << 4, 0, 0) == 0) {
+        r = ((LgAudPkt *)D_00447F74[0])->r0;
+        memcpy(data, ((LgAudPkt *)D_00447F74[0])->data, ((LgAudPkt *)D_00447F74[0])->unk20);
+        *size = ((LgAudPkt *)D_00447F74[0])->unk20;
+        SignalSema(D_00447F7C[0]);
+        return r;
+    }
+    *size = 0;
+    printf(D_0047C458);
+    SignalSema(D_00447F7C[0]);
+    return 0x80000000;
+}
+#endif
