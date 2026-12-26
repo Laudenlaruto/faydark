@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 09:34-10:54 UTC): engine release/create families, sprites, collision, loader
-- 71 functions matched; 8,032 in total (40.553% of the main code; engine functions are counted apart).
+- 72 functions matched; 8,033 in total (40.557% of the main code; engine functions are counted apart).
 - engine: resource release and create functions (font, animation, spell effect, primitive buffer, surface, sound,
   static lighting, loader, collision), sprite Release methods, VISceneQuery::EndQuery, VIEESurfCache::Clear,
   particle motif creation, game options and wad file loading, and assorted small methods.
