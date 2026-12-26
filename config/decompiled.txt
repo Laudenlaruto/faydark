@@ -8257,3 +8257,9 @@ _$_20VIGUIStringDataModel src/engine/viowned_dtors.cpp
 _$_8VIRaster src/engine/vilistowner_dtors.cpp
 _$_11VIGUIObject src/engine/vilistowner_dtors.cpp
 _$_13VIGUIComboBox src/engine/vilistowner_dtors.cpp
+__5VIWnd src/engine/viengine_ctors.cpp
+__14VIGUIDataModelPCc9ModelType src/engine/viengine_ctors.cpp
+__11VIGUIButtonPCcP20VIWndGenericRendererP14VIGUIDataStore src/engine/viengine_ctors.cpp
+__12VIWndConnect src/engine/viengine_ctors.cpp
+__8VIEnvRay src/engine/viengine_ctors.cpp
+__12VICollBuffer src/engine/viengine_ctors.cpp
