@@ -972,3 +972,10 @@ inline of its own (`area(r)`).
   adding declarations or definitions can break earlier matches. Re-check the whole file after either.
 - **Key function**: `#pragma implementation "header.h"` in one unit emits a header class's vtable, type_info and
   destructor there.
+
+## More matching notes (run 38, engine setters and small methods)
+- **Tail call implies a value:** retail ends in `j X` only if the forwarder returns the callee's result; a `jal`
+  forwarder is `void`. The callee's declared return type also affects register choice (`int Close();`, not `void`).
+- **strdup setter:** `if (f) free(f); if (a) f = strdup(a); else f = 0;`; a ternary does not match.
+- **`delete[]` then clear:** read the branch target to tell `if (p) delete[] p; p = 0;` from the braced form.
+- **Vector Distance:** needs a named temporary (`d = *this - v`) to get retail's stack frame.
