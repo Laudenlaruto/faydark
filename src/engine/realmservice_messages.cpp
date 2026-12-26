@@ -5,6 +5,7 @@ namespace RealmService {
 void ReqGetEncryptionKey::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, 9);
 }
@@ -12,12 +13,14 @@ void ReqGetEncryptionKey::pack(Base::ByteStream& stream)
 void ReqGetServerAddress::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, 9);
 }
 
 void ReqAddBan::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -26,6 +29,7 @@ void ReqAddBan::pack(Base::ByteStream& stream)
 void ReqAddInvite::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -34,6 +38,7 @@ void ReqAddInvite::pack(Base::ByteStream& stream)
 void ReqAddRoomModerator::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str24);
     Base::put(stream, str20);
@@ -42,6 +47,7 @@ void ReqAddRoomModerator::pack(Base::ByteStream& stream)
 void ReqConsumeKey::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -50,6 +56,7 @@ void ReqConsumeKey::pack(Base::ByteStream& stream)
 void ReqCreateAccount::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -59,6 +66,7 @@ void ReqCreateAccount::pack(Base::ByteStream& stream)
 void ReqCreatePrivateGame::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -67,6 +75,7 @@ void ReqCreatePrivateGame::pack(Base::ByteStream& stream)
 void ReqDoClientDiscovery::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, f20);
     Base::put(stream, str24);
@@ -75,6 +84,7 @@ void ReqDoClientDiscovery::pack(Base::ByteStream& stream)
 void ReqKickAvatar::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -83,6 +93,7 @@ void ReqKickAvatar::pack(Base::ByteStream& stream)
 void ReqModifyRoomBanner::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -91,6 +102,7 @@ void ReqModifyRoomBanner::pack(Base::ByteStream& stream)
 void ReqRemoveBan::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -99,6 +111,7 @@ void ReqRemoveBan::pack(Base::ByteStream& stream)
 void ReqRemoveInvite::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -107,6 +120,7 @@ void ReqRemoveInvite::pack(Base::ByteStream& stream)
 void ReqRemoveRoomModerator::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -115,6 +129,7 @@ void ReqRemoveRoomModerator::pack(Base::ByteStream& stream)
 void ReqSendInstantMessage::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -123,6 +138,7 @@ void ReqSendInstantMessage::pack(Base::ByteStream& stream)
 void ReqSendRoomMessage::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -131,6 +147,7 @@ void ReqSendRoomMessage::pack(Base::ByteStream& stream)
 void ReqChangePassword::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -139,6 +156,7 @@ void ReqChangePassword::pack(Base::ByteStream& stream)
 void ReqChangeEmail::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
     Base::put(stream, str24);
@@ -147,6 +165,7 @@ void ReqChangeEmail::pack(Base::ByteStream& stream)
 void ReqAddFriend::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -154,6 +173,7 @@ void ReqAddFriend::pack(Base::ByteStream& stream)
 void ReqAddIgnore::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -161,18 +181,21 @@ void ReqAddIgnore::pack(Base::ByteStream& stream)
 void ReqCancelGame::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqCreateAvatar::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqCreatePrivateRoom::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -180,12 +203,14 @@ void ReqCreatePrivateRoom::pack(Base::ByteStream& stream)
 void ReqDestroyAvatar::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqEnterRoom::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -193,6 +218,7 @@ void ReqEnterRoom::pack(Base::ByteStream& stream)
 void ReqGetGame::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -200,22 +226,26 @@ void ReqGetGame::pack(Base::ByteStream& stream)
 void ReqGetPublicRooms::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqGetRealmStats::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
 }
 
 void ReqGetRealmTime::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
 }
 
 void ReqGetRoom::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -223,18 +253,21 @@ void ReqGetRoom::pack(Base::ByteStream& stream)
 void ReqGetUserInfo::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqGetUserStats::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqLeaveRoom::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -242,6 +275,7 @@ void ReqLeaveRoom::pack(Base::ByteStream& stream)
 void ReqLogin::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -249,12 +283,14 @@ void ReqLogin::pack(Base::ByteStream& stream)
 void ReqLogout::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
 void ReqRemoveFriend::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -262,6 +298,7 @@ void ReqRemoveFriend::pack(Base::ByteStream& stream)
 void ReqRemoveIgnore::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -269,11 +306,13 @@ void ReqRemoveIgnore::pack(Base::ByteStream& stream)
 void ReqRoundTrip::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
 }
 
 void ReqTouchSession::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
 }
 
@@ -282,6 +321,7 @@ void ReqTouchSession::pack(Base::ByteStream& stream)
 void ReqGetRules::pack(Base::ByteStream& stream)
 {
     packHeader(stream);
+    Base::put(stream, f18);
     Base::put(stream, str1C);
     Base::put(stream, str20);
 }
@@ -656,6 +696,10 @@ ReqGetEncryptionKey::~ReqGetEncryptionKey() {}
 
 ReqGetServerAddress::~ReqGetServerAddress() {}
 
+ResCreatePrivateGame::~ResCreatePrivateGame() {}
+
+ResGetRules::~ResGetRules() {}
+
 ReqAddBan::~ReqAddBan() {}
 
 ReqAddFriend::~ReqAddFriend() {}
@@ -752,8 +796,6 @@ ResConsumeKey::~ResConsumeKey() {}
 
 ResCreateAccount::~ResCreateAccount() {}
 
-ResCreatePrivateGame::~ResCreatePrivateGame() {}
-
 ResCreatePublicGame::~ResCreatePublicGame() {}
 
 ResDestroyAvatar::~ResDestroyAvatar() {}
@@ -801,8 +843,6 @@ ResStartGame::~ResStartGame() {}
 ResChangePassword::~ResChangePassword() {}
 
 ResChangeEmail::~ResChangeEmail() {}
-
-ResGetRules::~ResGetRules() {}
 
 ResUpdateGameData::~ResUpdateGameData() {}
 

@@ -10,11 +10,14 @@ namespace GenericAPI {
 class GenericMessage {
 public:
     short type;                 // 0x00
+    GenericMessage() {}
+    GenericMessage(short type);
     virtual ~GenericMessage() {}
 };
 
 class GenericRequest : public GenericMessage {
 public:
+    GenericRequest(short type);
     virtual ~GenericRequest() {}
     virtual void pack(Base::ByteStream& stream) = 0;
 
@@ -22,16 +25,15 @@ public:
     {
         Base::put(stream, type);
         Base::put(stream, f8);
-        Base::put(stream, f18);
     }
 
     int f8;                     // 0x08
     char padC[0x18 - 0xC];      // 0x0C
-    int f18;                    // 0x18
 };
 
 class GenericResponse : public GenericMessage {
 public:
+    GenericResponse(short type, unsigned int code, void* context);
     virtual ~GenericResponse() {}
     virtual void unpack(Base::ByteStream::ReadIterator& it) = 0;
 

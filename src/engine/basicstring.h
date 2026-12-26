@@ -6,9 +6,25 @@
 typedef __SIZE_TYPE__ size_t;
 
 extern "C" void __wrap_free(void* p);
+extern "C" size_t strlen(const char* s);
 
 template <class charT>
-struct string_char_traits {};
+struct string_char_traits {
+    static bool ne(const charT& c1, const charT& c2) { return (c1 != c2); }
+    static charT eos() { return 0; }
+    static size_t length(const charT* s)
+    {
+        size_t l = 0;
+        while (ne(*s++, eos()))
+            ++l;
+        return l;
+    }
+};
+
+template <>
+struct string_char_traits<char> {
+    static size_t length(const char* s) { return strlen(s); }
+};
 
 template <int inst>
 class __malloc_alloc_template {
@@ -49,6 +65,15 @@ class basic_string {
         size_t ref;
         bool selfish;
 
+        charT* data() { return reinterpret_cast<charT*>(this + 1); }
+        charT* clone();
+        charT* grab()
+        {
+            if (selfish)
+                return clone();
+            ++ref;
+            return data();
+        }
         void release()
         {
             if (--ref == 0)
@@ -63,12 +88,23 @@ class basic_string {
     Rep* rep() const { return reinterpret_cast<Rep*>(dat) - 1; }
 
 public:
+    static const size_t npos = static_cast<size_t>(-1);
+
+    basic_string() : dat(nilRep.grab()) {}
+    basic_string(const basic_string& str) : dat(str.rep()->grab()) {}
+    basic_string(const charT* s) : dat(nilRep.grab()) { assign(s); }
+
+    basic_string& replace(size_t pos1, size_t n1, const charT* s, size_t n2);
+    basic_string& assign(const charT* s, size_t n) { return replace(0, npos, s, n); }
+    basic_string& assign(const charT* s) { return assign(s, traits::length(s)); }
+
     ~basic_string() { rep()->release(); }
 
     size_t size() const { return rep()->len; }
     const charT* data() const { return dat; }
 
 private:
+    static Rep nilRep;
     charT* dat;
 };
 
