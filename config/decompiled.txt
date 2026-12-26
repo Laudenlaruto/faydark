@@ -8146,3 +8146,11 @@ _$_9VIWndDnas src/engine/viwndsplash_dtor.cpp
 __12VITCPSocket2PCci src/engine/vitcpsocket2_ctor.cpp
 _$_12VITCPSocket2 src/engine/vitcpsocket2_ctor.cpp
 Clear__7VIRFont src/engine/virfont_clear.cpp
+_$_11VIGUIDialog src/engine/viguidialog_dtor.cpp
+PromptText__12VIWndMessagePCUsi src/engine/viwndmessage_prompt.cpp
+BuildPageFromBuffer__16VIGUIPageBuilderPCci src/engine/viguipagebuilder_buffer.cpp
+Blit__4VIUIiG8VIVect2I16VIAlphaBlendModefUi src/engine/viui_blit.cpp
+notifyGameDiscovered__16VIRealmInterfacePCci src/engine/virealminterface_discovered.cpp
+Init__9VIGUIPageP20VIWndGenericRendererii src/engine/viguipage_init.cpp
+AddPlayWithSync__9VIHSpriteiiR7VIScene src/engine/vihsprite_playsync.cpp
+QueryEmittersRoom__6VIZoneiR23VISceneEmitterQueryVars src/engine/vizone_emitters.cpp
