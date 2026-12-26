@@ -28,8 +28,18 @@ struct VICSpritePartEmitter {
 } __attribute__((aligned(16)));
 struct VIClipEntry { int unknown[4]; };
 struct VIEEBucket { int unknown; };
-struct VIHSpriteAttachment { int unknown; };
-struct VIHSpritePlay { int unknown; };
+struct VIHSpriteAttachment {
+    int sprite;
+    int node;
+};
+struct VIHSpritePlay {
+    int anim;                                           // 0x00
+    int state;                                          // 0x04
+    int unknown8[7];
+    float rate;                                         // 0x24
+    float speed;                                        // 0x28
+    int unknown2C[13];
+};
 struct VIHSpritePlayNode { int unknown; };
 struct VIHSpriteTrigger {
     int first, second;
@@ -94,9 +104,13 @@ class VIWnd;
 
 // VIVector elements; sizes, and the members VIVector<T>::DestroyPool destroys.
 struct VIHSpriteNode {
-    int unknown0[12];
+    int parent;                                         // 0x00
+    int firstChild;                                     // 0x04: -1 when the node is a leaf
+    int nextSibling;                                    // 0x08
+    int unknownC[9];
     VIMatrix44 m30;
-    int unknown70[12];
+    VIVect3 fixScale;                                   // 0x70
+    int unknown7C[9];
     VIMatrix44 mA0;
     int unknownE0[8];
 };

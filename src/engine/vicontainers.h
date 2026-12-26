@@ -399,6 +399,8 @@ public:
     int End() const { return 0x7FFFFFFF; }
     int Next(int i) const { return i == size - 1 ? End() : i + 1; }
 
+    T &operator[](int i) const { return data[i]; }
+
     int size;        // 0x00
     T *data;         // 0x04
 };
@@ -476,6 +478,8 @@ public:
     int Begin() const { return size ? 0 : End(); }
     int End() const { return 0x7FFFFFFF; }
     int Next(int i) const { return i == size - 1 ? End() : i + 1; }
+
+    T &operator[](int i) const { return data[i]; }
 
     int size;        // 0x00
     int capacity;    // 0x04
