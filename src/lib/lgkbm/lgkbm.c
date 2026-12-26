@@ -478,3 +478,37 @@ void CreateReaderThread(int priority)
     ChangeThreadPriority(current, old);
 }
 #endif
+
+// NONMATCHING 75/95: retail ends both branches with a sibling call to SignalSema (`j`), ours with jal
+#ifdef NONMATCHING
+void mark_device_unplugged(int id)
+{
+    int i;
+    for (i = 0; i < GLibData.count; i++) {
+        if (GLibData.ent[i].h.id == id) {
+            if (GLibData.ent[i].f1C == 6)
+                return;
+            WaitSema(GLibData.f2C);
+            GLibData.ent[i].f10 = 0x80000006;
+            GLibData.ent[i].h.id = -1;
+            GLibData.ent[i].f1C = 6;
+            GLibData.f64 = 1;
+            SignalSema(GLibData.f2C);
+            return;
+        }
+    }
+    for (i = 0; i < GLibData.mcount; i++) {
+        if (GLibData.mouse[i].h.id == id) {
+            if (GLibData.mouse[i].f1C == 6)
+                return;
+            WaitSema(GLibData.f2C);
+            GLibData.mouse[i].f10 = 0x80000006;
+            GLibData.mouse[i].h.id = -1;
+            GLibData.mouse[i].f1C = 6;
+            GLibData.f68 = 1;
+            SignalSema(GLibData.f2C);
+            return;
+        }
+    }
+}
+#endif
