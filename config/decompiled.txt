@@ -8154,3 +8154,14 @@ notifyGameDiscovered__16VIRealmInterfacePCci src/engine/virealminterface_discove
 Init__9VIGUIPageP20VIWndGenericRendererii src/engine/viguipage_init.cpp
 AddPlayWithSync__9VIHSpriteiiR7VIScene src/engine/vihsprite_playsync.cpp
 QueryEmittersRoom__6VIZoneiR23VISceneEmitterQueryVars src/engine/vizone_emitters.cpp
+_$_10VIWndCombo src/engine/viwnd_misc_dtors.cpp
+_$_10VIWndLegal src/engine/viwnd_misc_dtors.cpp
+_$_11VILODSprite src/engine/viwnd_misc_dtors.cpp
+_$_12VIPointLight src/engine/viwnd_misc_dtors.cpp
+_$_12VISkinSprite src/engine/viwnd_misc_dtors.cpp
+SetCameraMode__12VIWalkCamera16VIWalkCameraMode src/engine/viwalkcamera_mode.cpp
+MemoryOpen__6VIFilePCvlil src/engine/vifile_memopen.cpp
+Remove__12VIDictionaryR10VIResource src/engine/vidictionary_remove.cpp
+GetLocalAddress__11VIUDPSocketP13VIInetAddress src/engine/viudpsocket_local.cpp
+Download__13VIEESurfCacheR9VISurfaceR17VIEESurfCacheInfoPP10_sceDmaTag src/engine/vieesurfcache_download.cpp
+Init__12VIWndConnect src/engine/viwndconnect_init.cpp
