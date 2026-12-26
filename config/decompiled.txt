@@ -8169,3 +8169,8 @@ OnKeyDown__5VIWndi src/engine/viwnd_forward.cpp
 OnKeyUp__5VIWndi src/engine/viwnd_forward.cpp
 OnMessage__5VIWndP5VIWndiii src/engine/viwnd_forward.cpp
 ReleaseSwatch__19VIRadialFloraSystemi src/engine/viradialflora_swatch.cpp
+_$_12VIDictionary src/engine/vidictionary_dtor.cpp
+Init__9VIClipperi src/engine/viclipper_init.cpp
+Seek__6VIFilelQ26VIFile10SeekOrigin src/engine/vifile_seek.cpp
+SetupTimeOfDay__7VISceneR8VICameraR21VITerrainProfileBlendUi src/engine/viscene_timeofday.cpp
+ReloadWords__4VIUI src/engine/viui_reloadwords.cpp
