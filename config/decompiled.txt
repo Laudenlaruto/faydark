@@ -8114,3 +8114,10 @@ OnDrawSelf__10VIWndMcErr src/engine/viwndmcerr_draw.cpp
 Compare__18VISceneDisplayElemPCvT1 src/engine/viscene_compare.cpp
 Init__12VIWndPatcher src/engine/viwndpatcher_init.cpp
 NotifyActorWasDestroyed__19VISpellEffectSystemi src/engine/vispelleffect_notify.cpp
+GetID__10VILanguagePCc src/engine/vilanguage_getid.cpp
+Store2D__8VIRaster src/engine/viraster_store2d.cpp
+__13VIPickSegment src/engine/vipicksegment_ctor.cpp
+Clear__13VIHSpriteAnim src/engine/vihspriteanim_clear.cpp
+__12VIXMLHandler src/engine/vixmlhandler_ctor.cpp
+__cl__8VICameraR8VIRasterR7VIVect3T2f src/engine/vicamera_call.cpp
+OrbitIn__12VIWalkCameraf src/engine/viwalkcamera_orbitin.cpp
