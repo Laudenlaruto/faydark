@@ -8,7 +8,7 @@ public:
     int Init(const VIBBox &newBox);
     void SetType(VIEffectVolumeType newType, float newDensity);
 
-    char pad0[0x8];
+    long flags;                     // 0x00
     VIBBox box;                     // 0x08
     int unknown20;                  // 0x20
     int type;                       // 0x24
@@ -28,12 +28,13 @@ int VIEffectVolume::Init(const VIBBox &newBox)
     box.max = newBox.max;
     unknown20 = 1;
     SetType(VIEFFECTVOLUME_NONE, -1.0f);
+    unknown28 = 1.0f;
     dirty = 1;
     density = 1.0f;
     unknown30 = 20.0f;
-    unknown28 = 1.0f;
     unknown34 = 0;
     unknown38 = 0;
     unknown3C = 0;
+    flags = 0;
     return 0;
 }
