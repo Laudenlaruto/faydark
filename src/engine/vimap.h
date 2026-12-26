@@ -292,23 +292,19 @@ template <class K, class V> int VIMap<K, V>::End() const
     return 0;
 }
 
-#ifdef NONMATCHING
 template <class K, class V> int VIMap<K, V>::Next(int i) const
 {
     if (nodes[i].right) {
-        i = nodes[i].right;
-        while (nodes[i].left)
-            i = nodes[i].left;
-        return i;
-    }
-    int p = nodes[i].parent;
-    while (p && nodes[p].right == i) {
+        for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
+            ;
+    } else {
+        int p;
+        while ((p = nodes[i].parent) != 0 && nodes[p].right == i)
+            i = p;
         i = p;
-        p = nodes[i].parent;
     }
-    return p;
+    return i;
 }
-#endif
 
 template <class K, class V> int VIMap<K, V>::DestroyPool()
 {
@@ -414,6 +410,20 @@ template <class K, class V> int VIMultiMap<K, V>::End() const
     return 0;
 }
 
+template <class K, class V> int VIMultiMap<K, V>::Next(int i) const
+{
+    if (nodes[i].right) {
+        for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
+            ;
+    } else {
+        int p;
+        while ((p = nodes[i].parent) != 0 && nodes[p].right == i)
+            i = p;
+        i = p;
+    }
+    return i;
+}
+
 template <class K, class V> int VIMultiMap<K, V>::DestroyPool()
 {
     for (int i = Begin(); i != End(); i = Next(i))
@@ -515,11 +525,27 @@ template <class K> int VISet<K>::End() const
     return 0;
 }
 
+template <class K> int VISet<K>::Next(int i) const
+{
+    if (nodes[i].right) {
+        for (i = nodes[i].right; nodes[i].left; i = nodes[i].left)
+            ;
+    } else {
+        int p;
+        while ((p = nodes[i].parent) != 0 && nodes[p].right == i)
+            i = p;
+        i = p;
+    }
+    return i;
+}
+
 template <class K> int VISet<K>::DestroyPool()
 {
     for (int i = Begin(); i != End(); i = Next(i))
         ;
     return 0;
 }
+
+
 
 #endif

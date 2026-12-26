@@ -6941,3 +6941,11 @@ Init__t10VIMultiMap2ZfZ14VIEmitterEntryi src/engine/vimap_instances.cpp
 Clear__t10VIMultiMap2ZfZ14VIEmitterEntry src/engine/vimap_instances.cpp
 Init__t5VIMap2ZiZii src/engine/vimap_instances.cpp
 Clear__t5VIMap2ZiZi src/engine/vimap_instances.cpp
+Next__Ct10VIMultiMap2ZfZ14VIEmitterEntryi src/engine/vimap_instances.cpp
+Next__Ct5VIMap2ZUiZii src/engine/vimap_instances.cpp
+Next__Ct5VIMap2ZUiZQ212VIDictionary11VIDictEntryi src/engine/vimap_instances.cpp
+Next__Ct5VISet1ZP5VIWndi src/engine/vimap_instances.cpp
+Next__Ct5VIMap2ZiZ17VIEESurfCacheInfoi src/engine/vimap_instances.cpp
+Next__Ct10VIMultiMap2ZUiZii src/engine/vimap_instances.cpp
+Next__Ct10VIMultiMap2ZfZii src/engine/vimap_instances.cpp
+Next__Ct5VIMap2ZiZii src/engine/vimap_instances.cpp
