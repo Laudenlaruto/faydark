@@ -7999,3 +7999,9 @@ Collide__9VICollideR12VICollSphereR12VICollBuffer src/engine/vicollide_buffer.cp
 Init__12VIWalkCameraR8VICameraR7VIScene       src/engine/viwalkcamera_init.cpp
 strstr16__8VIStringPCUsT1                     src/engine/vistring_strstr16.cpp
 StopBgm__13VISoundDevicei                     src/engine/visounddevice_bgm.cpp
+GetTerrainProfile__C7VIWorldii                src/engine/viworld_profile.cpp
+SetType__14VIEffectVolume18VIEffectVolumeTypef src/engine/vieffectvolume_type.cpp
+ConsolePrint__9VIStationPCc                   src/engine/vistation_print.cpp
+SetTexture__20VIParticleDefinitioniR8VIRasterR12VIDictionary src/engine/viparticledefinition_tex.cpp
+GetFirstActor__C7VIScene                      src/engine/viscene_actor.cpp
+SetSoundClassVolume__13VISoundDevice12VISOUNDCLASSf src/engine/visounddevice_class.cpp
