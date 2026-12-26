@@ -7712,3 +7712,8 @@ Magnitude__C7VIVect4 src/engine/vivect4.cpp
 Distance__C7VIVect4RC7VIVect4 src/engine/vivect4.cpp
 DistanceSquared__C7VIVect4RC7VIVect4 src/engine/vivect4.cpp
 stop__5Clock src/engine/clock.cpp
+vtree_peek_first__FP7vtree_t src/engine/vtree_peek.cpp
+vtree_peek_last__FP7vtree_t src/engine/vtree_peek.cpp
+vtree_peek_end__FP7vtree_ti src/engine/vtree_peek.cpp
+vtree_free__FP7vtree_t src/engine/vtree_peek.cpp
+drdp_addr_t_cmp__FPC11drdp_addr_tT0 src/engine/drdp_addr_cmp.cpp
