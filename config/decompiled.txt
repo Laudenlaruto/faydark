@@ -7610,3 +7610,16 @@ SetName__11VIGUIObjectPCc src/engine/viguiobject_accessors.cpp
 SetEditLabel__9VIGUITextPCc src/engine/viguitext_accessors.cpp
 ClearCameraForces__12VIWalkCamera src/engine/viwalkcamera_accessors.cpp
 SetName__9VIGUIPagePCc src/engine/viguipage.cpp
+Init__9VICollide src/engine/vicollide.cpp
+SetPreTranslations__9VICollideiP7VIVect3 src/engine/vicollide.cpp
+SetUsername__13VIGameOptionsPCc src/engine/vigameoptions.cpp
+SetPassword__13VIGameOptionsPCc src/engine/vigameoptions.cpp
+SetHomeShardName__13VIGameOptionsPCUs src/engine/vigameoptions.cpp
+PreparePowerOff__10VILauncher src/engine/vilauncher.cpp
+SetName__12VINameSpritePCc src/engine/vinamesprite.cpp
+SetColor__12VINameSpriteRC10VIColor32F src/engine/vinamesprite.cpp
+StopEula__9VIStation src/engine/vistation.cpp
+SetLabel__8VIWidgetPCUs src/engine/viwidget.cpp
+SetListSelection__8VIWidgeti src/engine/viwidget.cpp
+Init__15VIWindowManagerP5VIPadP10VIKeyboard src/engine/viwindowmanager.cpp
+Init__16VIStaticLightingi src/engine/vistaticlighting.cpp

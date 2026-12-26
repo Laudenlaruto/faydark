@@ -2,12 +2,22 @@
 
 extern "C" void *memset(void *, int, unsigned int);
 
+extern "C" char *strncpy(char *, const char *, unsigned int);
+
+class VIString {
+public:
+    static void strcpy16(unsigned short *, unsigned int, const unsigned short *);
+};
+
 class VIGameOptions {
 public:
     const char *Username() const;
     const char *Password() const;
     const char *HomeShardName() const;
     void SetDefaults();
+    void SetUsername(const char *a0);
+    void SetPassword(const char *a0);
+    void SetHomeShardName(const unsigned short *a0);
 
     int f0;
     char f4;
@@ -53,4 +63,21 @@ void VIGameOptions::SetDefaults()
     fC = 1.0f;
     f97 = 1;
     f3FC = 0x1234567;
+}
+
+void VIGameOptions::SetUsername(const char *a0)
+{
+    strncpy(&f10, a0, 0x3F);
+    ((char *)this)[0x4F] = 0;
+}
+
+void VIGameOptions::SetPassword(const char *a0)
+{
+    strncpy(&f50, a0, 0x3F);
+    ((char *)this)[0x8F] = 0;
+}
+
+void VIGameOptions::SetHomeShardName(const unsigned short *a0)
+{
+    VIString::strcpy16((unsigned short *)&f98, 0x40, a0);
 }

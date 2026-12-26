@@ -2,6 +2,11 @@
 
 #include "vimath.h"
 
+class VIString {
+public:
+    static void strcpy16(unsigned short *, unsigned int, const unsigned short *);
+};
+
 class VIWidget {
 public:
     ~VIWidget();
@@ -18,6 +23,8 @@ public:
     int Error() const;
     void SetError(int a0);
     VIWidget();
+    void SetLabel(const unsigned short *a0);
+    void SetListSelection(int a0);
 
     int f0;
     char f4;
@@ -104,4 +111,18 @@ VIWidget::VIWidget() : f0(0)
     f5C = 0;
     f58 = 0;
     f54 = 0;
+}
+
+void VIWidget::SetLabel(const unsigned short *a0)
+{
+    VIString::strcpy16((unsigned short *)&f4, 0x40, a0);
+}
+
+void VIWidget::SetListSelection(int a0)
+{
+    if (a0 < 0)
+        a0 = 0;
+    if (a0 >= f78 - 1)
+        a0 = f78 - 1;
+    f68 = a0;
 }

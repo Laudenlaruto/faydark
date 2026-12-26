@@ -7,7 +7,9 @@ public:
     int SetOrbitPitchAngle(float a0);
     int ClearCameraForces();
 
-    char pad0[0x1B0 - 0x0];
+    char pad0[0x144 - 0x0];
+    float f144;
+    char pad148[0x1B0 - 0x148];
     float f1B0;
     char pad1B4[0x1C4 - 0x1B4];
     VIVect3 f1C4;
