@@ -25,3 +25,8 @@ void VIFont::SetTextColor(const VIColor32F &a0)
 {
     *(VIColor32F *)this = a0;
 }
+
+int uint16_compare(const void *a0, const void *a1)
+{
+    return *(const unsigned short *)a0 - *(const unsigned short *)a1;
+}

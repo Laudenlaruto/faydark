@@ -65,6 +65,7 @@ public:
     int SetProjection(const VIMatrix44 &m);
     int SetPreTranslations(int count, VIVect3 *translations, const VIVect3 &origin);
     int GetViewport(int &left, int &top, int &right, int &bottom) const;
+    int NumTextureSwaps();
     int End2D();
     int Restore2D();
 

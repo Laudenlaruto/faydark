@@ -6,6 +6,10 @@ public:
     void Close();
     long long Tell();
     int AsynchAlignment();
+    static void EnableIopStreaming(int enable);
+    static int IsIopStreamingEnabled();
+
+    static int sIopStream;
 
     char pad0[0x10 - 0x0];
     long long f10;
@@ -24,4 +28,14 @@ int VIFile::AsynchAlignment()
 VIFile::~VIFile()
 {
     Close();
+}
+
+void VIFile::EnableIopStreaming(int enable)
+{
+    sIopStream = enable;
+}
+
+int VIFile::IsIopStreamingEnabled()
+{
+    return sIopStream;
 }

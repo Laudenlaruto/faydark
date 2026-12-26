@@ -15,6 +15,9 @@ public:
     char f50[0x48];
     char f98[0xF0 - 0x98];
     int fF0;
+    int fF4;
+    int fF8;
+    int fFC;
 };
 
 int route_get_desired_flush_time(route_t * a0)
@@ -36,4 +39,11 @@ void route_send_reset_endpoint(route_t *a0, unsigned long a1)
 {
     vset_add((vset_t *)a0->f98, &a1);
     drdp_resort(a0);
+}
+
+void route_set_simulated(route_t *route, int a1, int a2, int a3)
+{
+    route->fF4 = a1;
+    route->fF8 = a2;
+    route->fFC = a3;
 }

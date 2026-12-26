@@ -7728,3 +7728,12 @@ Init__10VIZoneTreeii src/engine/viworld_trees.cpp
 Clear__7VIWorld src/engine/viworld_trees.cpp
 OnKeyDown__10VIWndLegali src/engine/viwndlegal_key.cpp
 AdjustX__11VIGUIObject src/engine/viguiobject_adjust.cpp
+Init__12VISceneQuery src/engine/viscenequery.cpp
+McErrWnd__Fv src/engine/viwndmcerr.cpp
+VIGetGameCode__Fv src/engine/vigetgamecode.cpp
+VIMemCardProductId__Fv src/engine/vimemcardstatus.cpp
+AddRef__10TcpManager src/engine/tcpmanager.cpp
+uint16_compare__FPCvT0 src/engine/vifont.cpp
+FilterActor__13VISceneFilterR7VIScenei src/engine/viscenefilter.cpp
+__5VIPad src/engine/vipad.cpp
+route_set_simulated__FP7route_tiii src/engine/route_create.cpp

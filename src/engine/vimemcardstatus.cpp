@@ -4,3 +4,10 @@ int VIMemCardIsPrepared()
 {
     return 1;
 }
+
+extern char sProductId[];
+
+const char *VIMemCardProductId()
+{
+    return sProductId;
+}

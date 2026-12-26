@@ -13,6 +13,9 @@ public:
     void SetAlpha(float a0);
     void SetPosition(short a0, short a1);
     void SetName(const char *a0);
+    void CleanUp();
+
+    static int m_alphaFillMaterial;
 
     char pad0[0x30 - 0x0];
     short f30;
@@ -74,4 +77,9 @@ void VIGUIObject::SetName(const char *a0)
 void VIGUIObject::SetBGColor(VIColor32F a0)
 {
     bgColor = a0;
+}
+
+void VIGUIObject::CleanUp()
+{
+    m_alphaFillMaterial = -1;
 }
