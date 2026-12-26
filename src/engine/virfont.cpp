@@ -2,6 +2,7 @@
 
 class VIRFont {
 public:
+    int EndChar();
     ~VIRFont();
     void Clear();
     int IsPalettized();
@@ -11,7 +12,8 @@ public:
     char pad0[0x1C - 0x0];
     int f1C;
     int f20;
-    char pad24[0x34 - 0x24];
+    int f24;
+    char pad28[0x34 - 0x28];
     int f34;
 };
 
@@ -33,4 +35,10 @@ int VIRFont::PalettePixelStore()
 VIRFont::~VIRFont()
 {
     Clear();
+}
+
+int VIRFont::EndChar()
+{
+    f24++;
+    return 0;
 }

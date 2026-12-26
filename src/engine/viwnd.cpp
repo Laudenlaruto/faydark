@@ -2,6 +2,7 @@
 
 class VIWnd {
 public:
+    void *GetAppPtr();
     void SetAppPtr(void * a0);
     int GetVisible();
 
@@ -18,4 +19,9 @@ void VIWnd::SetAppPtr(void * a0)
 int VIWnd::GetVisible()
 {
     return f1C;
+}
+
+void *VIWnd::GetAppPtr()
+{
+    return f18;
 }

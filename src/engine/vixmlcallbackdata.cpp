@@ -3,6 +3,8 @@ enum VIXMLCallbackType { VIXMLCallbackType_0 };
 
 class VIXMLCallbackData {
 public:
+    VIXMLCallbackType GetCallbackType();
+    char const *GetValue();
     int GetXMLHandler();
     void SetCallbackType(VIXMLCallbackType a0);
     int GetClientData();
@@ -17,6 +19,7 @@ public:
 
 class VIXMLHandler {
 public:
+    void *GetClientData();
     void SetClientData(void * a0);
 
     char pad0[0x10 - 0x0];
@@ -46,4 +49,19 @@ void VIXMLCallbackData::SetValue(char const * a0)
 void VIXMLHandler::SetClientData(void * a0)
 {
     f10 = a0;
+}
+
+VIXMLCallbackType VIXMLCallbackData::GetCallbackType()
+{
+    return f0;
+}
+
+char const *VIXMLCallbackData::GetValue()
+{
+    return fC;
+}
+
+void *VIXMLHandler::GetClientData()
+{
+    return f10;
 }

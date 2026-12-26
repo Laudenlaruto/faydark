@@ -7,6 +7,9 @@ class VISceneFilter;
 
 class VISoundSprite {
 public:
+    enum ATTENUATIONMODE {};
+    void SetAttenuationMode(ATTENUATIONMODE a0);
+    void EnablePan(bool a0);
     int GetInstType(VIScene & a0) const;
     int Collide(VICollSphere & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
     int Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
@@ -41,4 +44,14 @@ int VISoundSprite::AttenuationMode() const
 int VISoundSprite::IsPanEnabled() const
 {
     return f50;
+}
+
+void VISoundSprite::SetAttenuationMode(ATTENUATIONMODE a0)
+{
+    f4C = a0;
+}
+
+void VISoundSprite::EnablePan(bool a0)
+{
+    f50 = a0;
 }

@@ -2,6 +2,7 @@
 
 class VIWndReadMessage {
 public:
+    char *Message() const;
     void Clear();
 
     char pad0[0x19C - 0x0];
@@ -11,4 +12,9 @@ public:
 void VIWndReadMessage::Clear()
 {
     f19C = 0;
+}
+
+char *VIWndReadMessage::Message() const
+{
+    return (char *)this + 0x19C;
 }

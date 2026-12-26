@@ -4,6 +4,8 @@
 
 class VICameraEffect {
 public:
+    enum SPEED {};
+    void Shake(SPEED a0, float a1);
     ~VICameraEffect();
     const char *ManualXyz() const;
     const char *ManualHpr() const;
@@ -14,8 +16,8 @@ public:
 
     int f0;
     int f4;
-    int f8;
-    int fC;
+    float f8;
+    float fC;
     int f10;
     VIVect3 f14;
     VIVect3 f20;
@@ -58,4 +60,12 @@ void VICameraEffect::SetManualXyz(const VIVect3 &a0)
 void VICameraEffect::SetManualHpr(const VIVect3 &a0)
 {
     f20 = a0;
+}
+
+void VICameraEffect::Shake(SPEED a0, float a1)
+{
+    f0 = a0;
+    f8 = a1;
+    fC = a1;
+    f10 = 0;
 }

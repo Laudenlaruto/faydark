@@ -4,6 +4,11 @@
 
 class VIWalkControl {
 public:
+    int IsUnderWater();
+    int IsAtLiquidSurface();
+    int IsInLava();
+    int IsInSlime();
+    int IsInMud();
     ~VIWalkControl();
     int ClearForces();
     int IsUnderLiquid();
@@ -11,7 +16,7 @@ public:
     char pad0[0xE0 - 0x0];
     VIVect3 fE0;
     VIVect3 fEC;
-    int fF8;
+    long fF8;
 };
 
 class VIWalkFloorFilter {
@@ -31,10 +36,35 @@ int VIWalkControl::ClearForces()
 
 int VIWalkControl::IsUnderLiquid()
 {
-    if (fF8 & 0x854) {
-        if (!(fF8 & 0x10A8)) {
+    if ((int)fF8 & 0x854) {
+        if (!((int)fF8 & 0x10A8)) {
             return 1;
         }
     }
     return 0;
+}
+
+int VIWalkControl::IsUnderWater()
+{
+    return (fF8 & 0xC) == 4;
+}
+
+int VIWalkControl::IsAtLiquidSurface()
+{
+    return ((int)fF8 & 0x10A8) != 0;
+}
+
+int VIWalkControl::IsInLava()
+{
+    return (fF8 & 0x30) != 0;
+}
+
+int VIWalkControl::IsInSlime()
+{
+    return (fF8 & 0xC0) != 0;
+}
+
+int VIWalkControl::IsInMud()
+{
+    return (fF8 & 0x1800) != 0;
 }
