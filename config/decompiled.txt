@@ -8280,3 +8280,7 @@ msg_run__13FireBombletJr src/main/firebomblet.cpp
 __13FireBombletJrP11FireBomblet src/main/firebomblet.cpp
 bounce__11FireBomblet src/main/firebomblet.cpp
 serviceResult__FP8queueCmdPi src/main/mcaprocess.cpp
+gsIntHandler__Fi src/main/drawaddtolist.cpp
+engineLoadEnvTex__FP8_texture src/main/vblankhandler.cpp
+engineRestore__Fv src/main/vblankhandler.cpp
+soundInit__Ff src/main/sound.cpp

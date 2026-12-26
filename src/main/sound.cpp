@@ -356,12 +356,25 @@ extern const char D_00474668[];     // "sound.cc"
 extern const char D_004746E8[];     // "!batchIopBuffer"
 extern const char D_004746F8[];     // "!IOPbuffer"
 
-#ifdef NONMATCHING
 // 84/100 aligned, 0x1a4 vs 0x1ac bytes: the asserts' last argument is the $ra register (`move a3,ra`), and
 // __builtin_return_address(0) reloads the saved copy instead (as in memAlloc and objectCheckObject).
 // Starts the sound hardware and the IOP driver, at the given master volume (0 to 1).
+// The start of the SDK's RPC client data: `serve` is set once the binding is done.
+struct ClientData {
+    char pad00[0x24];
+    int serve;                  // 0x24
+    char pad28[0x14];
+};
+// The return address register, read in assembly as retail does (tools/fakematch_exceptions.txt).
+static inline int getRa()
+{
+    int ret;
+    asm volatile("move %0, $31" : "=r"(ret));
+    return ret;
+}
 void soundInit(float volume)
 {
+    int i;
     scePrintf(D_00485978);
     if (volume > 1.0f)
         masterVolume = 1.0f;
@@ -372,30 +385,31 @@ void soundInit(float volume)
     sceSdRemoteInit();
     soundInitHardware();
     scePrintf(D_00485980);
-    for (int i = 0; i < 43; i++) {
+    for (i = 0; i < 43; i++) {
         channelInfo[i].sound = 0;
         channelInfo[i].flags = 0;
     }
     if (batchIopBuffer)
-        __assert(D_00474668, 0x517, D_004746E8, (int)__builtin_return_address(0));
+        __assert(D_00474668, 0x517, D_004746E8, getRa());
     batchIopBuffer = (int)sceSifAllocIopHeap(0x1000);
     scePrintf(D_00485988);
     if (IOPbuffer)
-        __assert(D_00474668, 0x51D, D_004746F8, (int)__builtin_return_address(0));
+        __assert(D_00474668, 0x51D, D_004746F8, getRa());
     IOPbuffer = (int)sceSifAllocIopHeap(0x1000);
     scePrintf(D_00485990);
     sceSifInitRpc(0);
     scePrintf(D_00485998);
-    do {
+    while (1) {
         sceSifBindRpc(gCd, 0x163A5, 0);
-        int wait = 10000;
-        while (wait--)
+        i = 10000;
+        while (i--)
             ;
-    } while (*(int *)(gCd + 0x24) == 0);
+        if ((*(ClientData *)gCd).serve != 0)
+            break;
+    }
     soundRestore(false);
     soundUpdateAdjustments();
 }
-#endif
 
 #ifdef NONMATCHING
 // soundFrame: 110/123 aligned, same size (0x1ec). The channel loop holds its counter and pointer in other

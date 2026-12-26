@@ -86,17 +86,14 @@ extern int vif0HID;
 extern int vif1HID;
 extern int gifHID;
 
-#ifdef NONMATCHING
-// FAKEMATCH: matches byte-for-byte with the SDK's inline ExitHandler() (`sync; ei`) written as one asm statement
-// (a separate asm per instruction schedules `li v0,1` after the reload of ra), but instruction asm has no C++ spelling.
-// The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler.
+// The GS interrupt handler: lets reloadDMA(-2) continue the transfer, then leaves the handler as the SDK's ExitHandler() does
+// (tools/fakematch_exceptions.txt).
 int gsIntHandler(int cause)
 {
     reloadDMA(-2);
-    asm("sync\n\tei");
+    asm volatile("sync\n\tei");
     return 1;
 }
-#endif
 
 #ifdef NONMATCHING
 // 116/146 aligned, same size: what is left is register numbering and where the constants are loaded (retail loads the

@@ -861,18 +861,18 @@ void doSuperSample(int field, int full, bool plain)
 }
 #endif
 
-#ifdef NONMATCHING
-// Draft, 0x30 bytes short of retail: retail has a `sync` (the store barrier of the EE) between the register write and the
-// DMA, which has no C++ spelling without inline asm.
+void initSupersample(void);
 extern "C" struct sceDmaChan *sceDmaGetChan(int ch);
 extern "C" int sceDmaSendN(void *chan, void *addr, unsigned short qwc);
 
-// Uploads a texture of the engine's lump into the GS memory at the environment map's address.
+// Uploads a texture of the engine's lump into the GS memory at the environment map's address. The `sync` waits for the write to memory
+// before the DMA reads it (tools/fakematch_exceptions.txt).
 void engineLoadEnvTex(_texture *tex)
 {
     void *chan = sceDmaGetChan(2);
     char *data = (char *)tex->tableAt;
     *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineEnvTexAddress >> 8;
+    asm volatile("sync");
     sceDmaSendN(chan, data, tex->size6);
     sceGsSyncPath(0, 0);
 }
@@ -888,7 +888,7 @@ int vblankHandler(int cause);
 void drawRestoreInterrupts(void);
 void initVIF(void);
 
-// Draft (retail has a `sync` before the DMA, like engineLoadEnvTex): puts the vblank interrupt, the DMA and the GS shadow texture
+// (With a `sync` before the DMA, like engineLoadEnvTex.) Puts the vblank interrupt, the DMA and the GS shadow texture
 // back after a module reload.
 void engineRestore(void)
 {
@@ -902,11 +902,13 @@ void engineRestore(void)
     _texture *tex = (_texture *)lumpFindResource(D_00464238, D_00464248);
     char *data = (char *)tex->tableAt;
     *(short *)(((unsigned)data | 0x20000000) + 0x14) = engineShadowTexAddress >> 8;
+    asm volatile("sync");
     sceDmaSendN((void *)dmaGif_00486A3C, data, tex->size6);
     initSupersample();
     initVIF();
     padInit();
 }
+#ifdef NONMATCHING
 
 extern "C" int iSignalSema(int sema);
 extern signed char specialMpegMode;

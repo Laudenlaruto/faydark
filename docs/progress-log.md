@@ -2,6 +2,10 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (interactive, third): four functions with an instruction C++ cannot express
+- Matched (4): gsIntHandler (`sync; ei`), engineLoadEnvTex and engineRestore (`sync`), soundInit ($ra for its asserts). Accepted by the project owner,
+  one entry each in tools/fakematch_exceptions.txt; everything else in them is plain C++.
+
 ## 2026-12-26 (interactive, second): serviceResult
 - Matched (1): serviceResult (177 instructions). Two of its cases test `if (MCA_Result < 0) break; return;`, not `if (MCA_Result >= 0) return; break;`.
 
