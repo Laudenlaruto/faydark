@@ -8011,3 +8011,5 @@ Init__14VIEffectVolumeRC6VIBBox               src/engine/vieffectvolume_init.cpp
 ReleaseFont__8VIRasteriR12VIDictionary        src/engine/viraster_font.cpp
 ReleaseAnimation__7VIScenei                   src/engine/viscene_releaseanim.cpp
 ReleaseSpellEffect__19VISpellEffectSystemiR12VIDictionary src/engine/vispelleffect_release.cpp
+ReleasePrimBuffer__8VIRasteriR12VIDictionary  src/engine/viraster_releaseprim.cpp
+ReleaseSound__13VISoundDeviceiR12VIDictionary src/engine/visounddevice_release.cpp
