@@ -1,11 +1,17 @@
 // Small accessors of srs/message_destroy_buffer. The classes are partial: only the members these functions touch.
 
+class buffer_t;
+class connection_t;
+class message_t;
+void message_destroy_buffer(message_t *, buffer_t *);
+int connection_get_endpoint(connection_t *);
+
 class message_t {
 public:
 
     char pad0[0x14 - 0x0];
     int f14;
-    int f18;
+    connection_t *f18;
     char pad1C[0x20 - 0x1C];
     long long f20;
     long long f28;
@@ -81,7 +87,7 @@ int message_get_endpoint(message_t * a0)
     return a0->f14;
 }
 
-int message_get_connection(message_t * a0)
+connection_t *message_get_connection(message_t * a0)
 {
     return a0->f18;
 }
@@ -94,4 +100,26 @@ long long message_get_src(message_t const * a0)
 long long message_get_dst(message_t const * a0)
 {
     return a0->f28;
+}
+
+void message_set_time(message_t *a0, unsigned int a1)
+{
+    a0->f40 = a1;
+}
+
+void message_destroy(message_t *a0)
+{
+    message_destroy_buffer(a0, 0);
+}
+
+void message_set_connection(message_t *a0, connection_t *a1)
+{
+    a0->f18 = a1;
+    if (a1)
+        a0->f14 = connection_get_endpoint(a1);
+}
+
+int message_get_vlink_offset(int a0)
+{
+    return a0 * 8 + 4;
 }
