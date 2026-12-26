@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 01:10-02:30 UTC): engine messages, containers, bandwidth, VIRaster, sound device
-- About 260 functions matched; 7,092 in total (38.723% of the main code; engine functions are counted apart).
+- 248 functions matched; 7,092 in total (38.723% of the main code; engine functions are counted apart).
 - engine: message destructors, VIMap/VIMultiMap/VISet members (new vimap.h), VIVector and VIList instances,
   VIZoneRoom/VICSpritePartEmitter arrays, 11 bandwidth_t helpers, 48 VIRaster members (new viraster.h),
   VISoundDevice and VIHSprite accessors (VIArray/VIVector gained an inline operator[]).
