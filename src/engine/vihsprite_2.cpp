@@ -14,6 +14,7 @@ public:
     int End();
     int First(int i);
     int Next(int i);
+    int Prev(int i);
     int Parent(int i);
     int IsLeaf(int i);
     int SetNodeFixScale(int i, const VIVect3 &scale);
@@ -167,3 +168,19 @@ template int VIPool<VIHSpriteAttachment>::Begin() const;
 template int VIPool<VIHSpriteAttachment>::Clear();
 template int VIPool<VIHSpritePlay>::Clear();
 template int VIPool<VIHSpritePlayNode>::Clear();
+
+int VIHSprite::Prev(int i)
+{
+    int p = 0x7FFFFFFF;
+    if (!i)
+        return p;
+    else {
+        int n = nodes[i].firstChild;
+        if (n != i) {
+            p = n;
+            while ((n = nodes[p].nextSibling) != i)
+                p = n;
+        }
+        return n < 0 ? -1 : p;
+    }
+}

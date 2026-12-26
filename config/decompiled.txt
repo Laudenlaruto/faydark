@@ -7962,3 +7962,6 @@ SetFarPlane__7VISceneR8VICamera src/engine/viscene_8.cpp
 ParticleCount__C19VISpellEffectDriver src/engine/vispelleffectdriver_2.cpp
 ParseZoneRoomActors__10VIESFParse src/engine/viesfparse_4.cpp
 Node__C7VILListi                              src/engine/vililist.cpp
+Prev__9VIHSpritei                             src/engine/vihsprite_2.cpp
+Create__16VISpellEventListiP7VIScene          src/engine/vispelleventlist.cpp
+GetWorldGridOffset__C7VISceneiiR7VIVect3      src/engine/viscene_9.cpp
