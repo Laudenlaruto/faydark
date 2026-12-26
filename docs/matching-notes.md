@@ -1029,3 +1029,12 @@ inline of its own (`area(r)`).
   both members (VIZoneRoom, VIPrimBuffer).
 - **Adding declarations to a shared header** can change the code of other units that include it. Rebuild after every
   header edit; if a unit breaks, move the declaration into the one file that needs it.
+
+## Libraries and statement order (2026-12-26)
+
+- **C library drafts that were compiled as C++** (Logitech lgAud, lgkbm) often match once the file is C under src/lib: check the
+  language before steering the source.
+- **`extern int *p[]` and `extern int p[]` alias differently in C**, which changes how loads and stores are scheduled.
+- **Saved registers swapped between parameters** can come from the order of independent member stores: HolyStrike's constructor went
+  from 119/126 to exact by trying the orders of four assignments.
+

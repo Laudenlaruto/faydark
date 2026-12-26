@@ -2,6 +2,19 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled run, 19:50–21:10): Logitech libraries as C, HolyStrike's constructor
+- Units: main/setup_kbd_device and main/SkillHolyStrike. Total now 8292 functions, 41.444% of the main code (8276, 41.238% at the start).
+- The Logitech USB audio (src/lib/lgaud) and keyboard/mouse (src/lib/lgkbm) code is C: moved out of src/main and compiled as C, many of
+  the old drafts matched. Also matched process_mouse_data.
+- HolyStrike::HolyStrike matched from a "saved registers only" draft (119/126) by reordering four plain stores.
+- NONMATCHING (reasons in the source): lgAudInit (new draft; our delay loop is unrolled), lgAudOpen, lgAudRead, lgAudARead,
+  Get/SetMixer, SetPlayback/RecordingVolume, setup_mouse_device, the keyboard report functions, CreateReaderThread (store order of the
+  thread parameters), mark_device_unplugged (retail sibling-calls SignalSema). Not started: KbmReaderThread.
+- A partial automatic pass swapping statements inside drafts (cut off for time, mostly src/main) found no other exact match;
+  Vehicle::msg_draw improved slightly (0.89 to 0.90 aligned).
+- tools/tu_check.py still reports supplement_crt0.cpp (C in the original) and vigui.cpp (division check) among its conflicts; neither file
+  was touched.
+
 ## 2026-12-26 (interactive, fourth): objectFindInBox, objectPutSaveData
 - Matched (2): objectFindInBox (137 instructions) and objectPutSaveData (158), plain code. Both had been given up as "register numbering": the order of
   the four clamps (rows from, columns from, columns to, rows to) settled the first, and one comparison written `o->pos.z > hi.z`; an inline
