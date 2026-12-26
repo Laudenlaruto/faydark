@@ -1,9 +1,3 @@
-// Destructors of GenericAPI's request and response bases.
+// Home of the out-of-line copies of GenericAPI's inline message members.
+#pragma implementation "genericapi.h"
 #include "genericapi.h"
-
-namespace GenericAPI {
-
-GenericRequest::~GenericRequest() {}
-GenericResponse::~GenericResponse() {}
-
-}
