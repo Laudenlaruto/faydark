@@ -8034,3 +8034,12 @@ Clear__13VIEESurfCache                        src/engine/vieesurfcache_clear.cpp
 AdjustAlpha__11VIGUIObject                    src/engine/viguiobject_alpha.cpp
 Allocate__6VIWaveR13VISoundDevice             src/engine/viwave_allocate.cpp
 startGuessForce__7Vehicle src/main/stubs13.cpp
+NextPlayback__19VISpellEffectSystemPQ219VISpellEffectSystem16VISpellEffectPbi src/engine/vispelleffectsystem_next.cpp
+GetHairTexture__13VICSpriteCusti src/engine/vicspritecust_tables.cpp
+GetHelm__13VICSpriteCust17VICSpriteArmorSet src/engine/vicspritecust_tables.cpp
+SetDirection__17VIParticleEmitterRC10VIMatrix33 src/engine/viparticleemitter_set.cpp
+SetSpace__17VIParticleEmitterRC10VIMatrix44 src/engine/viparticleemitter_set.cpp
+clientLeaveGame__16VIRealmInterface src/engine/virealminterface_leave.cpp
+__13VIActorFilter src/engine/viactorfilter_ctor.cpp
+__13VISceneFilter src/engine/viactorfilter_ctor.cpp
+__18VIGUISelectionGrid src/engine/viguiselectiongrid_ctor.cpp
