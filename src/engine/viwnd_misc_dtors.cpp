@@ -52,6 +52,42 @@ public:
     virtual ~VISkinSprite();
 };
 
+class VIFloraSprite : public VISprite {
+public:
+    virtual void Dummy();
+    virtual ~VIFloraSprite();
+};
+
+class VIGroupSprite : public VISprite {
+public:
+    virtual void Dummy();
+    virtual ~VIGroupSprite();
+};
+
+class VIPointSprite : public VISprite {
+public:
+    virtual void Dummy();
+    virtual ~VIPointSprite();
+};
+
+class VISoundSprite : public VISprite {
+public:
+    virtual void Dummy();
+    virtual ~VISoundSprite();
+};
+
+class VISimpleSprite : public VISprite {
+public:
+    virtual void Dummy();
+    virtual ~VISimpleSprite();
+};
+
+class VIStreamAudioSprite : public VISprite {
+public:
+    virtual void Dummy();
+    virtual ~VIStreamAudioSprite();
+};
+
 VIWndCombo::~VIWndCombo()
 {
 }
@@ -69,5 +105,29 @@ VIPointLight::~VIPointLight()
 }
 
 VISkinSprite::~VISkinSprite()
+{
+}
+
+VIFloraSprite::~VIFloraSprite()
+{
+}
+
+VIGroupSprite::~VIGroupSprite()
+{
+}
+
+VIPointSprite::~VIPointSprite()
+{
+}
+
+VISoundSprite::~VISoundSprite()
+{
+}
+
+VISimpleSprite::~VISimpleSprite()
+{
+}
+
+VIStreamAudioSprite::~VIStreamAudioSprite()
 {
 }

@@ -8217,3 +8217,11 @@ _$_12VIWndOptions src/engine/viwndsplash_dtor.cpp
 _$_12VIWndPatcher src/engine/viwndsplash_dtor.cpp
 _$_9VIWndEula src/engine/viwndsplash_dtor.cpp
 _$_10VIWndMcErr src/engine/viwndsplash_dtor.cpp
+_$_13VIFloraSprite src/engine/viwnd_misc_dtors.cpp
+_$_13VIGroupSprite src/engine/viwnd_misc_dtors.cpp
+_$_13VIPointSprite src/engine/viwnd_misc_dtors.cpp
+_$_13VISoundSprite src/engine/viwnd_misc_dtors.cpp
+_$_14VISimpleSprite src/engine/viwnd_misc_dtors.cpp
+_$_19VIStreamAudioSprite src/engine/viwnd_misc_dtors.cpp
+_$_11VIGUIButton src/engine/viguibutton_dtor.cpp
+_$_17VIGUIToggleButton src/engine/viguibutton_dtor.cpp
