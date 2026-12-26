@@ -3,6 +3,7 @@
 #pragma once
 
 #include "bytestream.h"
+#include "realmblob.h"
 
 // The engine declares operator new as not throwing, so new-expressions check for null.
 void* operator new(__SIZE_TYPE__) throw();
@@ -41,16 +42,6 @@ namespace RealmService {
 
 enum eRequiredLevel { eRequiredLevel_0 };
 enum eGameOutcome { eGameOutcome_0 };
-
-class Blob {
-public:
-    Blob(const unsigned char* source, unsigned int length);
-    Blob(const Blob& other);
-    ~Blob();
-    Blob& operator=(const Blob& other);
-    unsigned char* data;        // 0x00
-    unsigned int size;          // 0x04
-};
 
 class GameAttrsNode {
 public:

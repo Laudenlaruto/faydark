@@ -1,6 +1,11 @@
 extern "C" void* memcpy(void*, const void*, unsigned int);
 #include "realmattrs.h"
 
+namespace Base {
+void put(ByteStream& stream, const RealmService::Blob& value);
+void get(ByteStream::ReadIterator& it, RealmService::Blob& value);
+}
+
 namespace RealmService {
 
 Blob::Blob(const unsigned char* source, unsigned int length) : data(0), size(length) {
@@ -36,6 +41,34 @@ Blob& Blob::operator=(const Blob& other) {
         }
     }
     return *this;
+}
+
+}
+
+namespace Base {
+
+void put(ByteStream& stream, const RealmService::Blob& value)
+{
+    put(stream, (int)value.size);
+    if (value.size) {
+        stream.put(value.data, value.size);
+    }
+}
+
+void get(ByteStream::ReadIterator& it, RealmService::Blob& value)
+{
+    if (value.data) {
+        delete[] value.data;
+        value.data = 0;
+        value.size = 0;
+    }
+    get(it, value.size);
+    if (value.size) {
+        value.data = new unsigned char[value.size];
+        unsigned long n = value.size;
+        it.stream->get(value.data, it, n);
+        it.pos += n;
+    }
 }
 
 }
