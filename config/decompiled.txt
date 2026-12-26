@@ -7973,3 +7973,4 @@ GetNodeBindPose__9VIHSpriteiR6VIQuatRfR7VIVect3 src/engine/vihsprite_7.cpp
 IsBlendComplete__9VIHSpriteiR7VIScene         src/engine/vihsprite_7.cpp
 GetSmoothLocation__C13VIWalkPhysics           src/engine/viwalkphysics_smooth.cpp
 PopXMLCallbackFunction__12VIXMLHandler        src/engine/vixmlhandler_3.cpp
+MaterialPalHasDepthSort__8VIRasteri           src/engine/viraster_20.cpp
