@@ -66,4 +66,25 @@ void GameStatsImp::setNodeList(const vector<GameStatsNode>& list)
     nodes = list;
 }
 
+MatchGameAttrsImp& MatchGameAttrsImp::operator=(const MatchGameAttrsImp& other)
+{
+    if (this != &other)
+        nodes = other.nodes;
+    return *this;
+}
+
+GameAttrsImp& GameAttrsImp::operator=(const GameAttrsImp& other)
+{
+    if (this != &other)
+        nodes = other.nodes;
+    return *this;
+}
+
+GameStatsImp& GameStatsImp::operator=(const GameStatsImp& other)
+{
+    if (this != &other)
+        nodes = other.nodes;
+    return *this;
+}
+
 }

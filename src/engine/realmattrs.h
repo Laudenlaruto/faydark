@@ -23,6 +23,7 @@ class MatchGameNode;
 
 class MatchGameAttrsImp {
 public:
+    MatchGameAttrsImp& operator=(const MatchGameAttrsImp& other);
     void addMatchAttr(unsigned int key, const unsigned short* value, eRequiredLevel level);
     void addMatchAttr(unsigned int key, unsigned int value, eRequiredLevel level);
     void addMatchAttr(unsigned int key, unsigned int low, unsigned int high, eRequiredLevel level);
@@ -32,6 +33,7 @@ public:
 
 class GameAttrsImp {
 public:
+    GameAttrsImp& operator=(const GameAttrsImp& other);
     void addNode(bool flag, const unsigned short* name, const unsigned short* value);
     void setNodeList(const vector<GameAttrsNode>& list);
     vector<GameAttrsNode> nodes;
@@ -39,6 +41,7 @@ public:
 
 class GameStatsImp {
 public:
+    GameStatsImp& operator=(const GameStatsImp& other);
     void addNode(const unsigned short* name, int value);
     void setNodeList(const vector<GameStatsNode>& list);
     vector<GameStatsNode> nodes;

@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-26 (scheduled, 03:00-04:20 UTC): engine RealmService
-- 272 functions matched; 7,441 in total (39.702% of the main code; engine functions are counted apart).
+- 275 functions matched; 7,444 in total (39.705% of the main code; engine functions are counted apart).
 - engine RealmService: message destructors, pack() serializers and type_info; request, response and notification
   constructors (new realmservice_constructors.cpp); 30 of the RealmGatewayAPI request methods (new
   realmservice_requests.cpp, class now in realmgatewayapi.h); attribute/player forwarders (new realmattrs.h). basic_string is reproduced in basicstring.h.
