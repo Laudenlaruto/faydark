@@ -8236,3 +8236,14 @@ _$_17VIParticleEmitter src/engine/viowner_dtors.cpp
 _$_22VIParticleDefinitionEx src/engine/viowner_dtors.cpp
 _$_19VISpellEffectDriver src/engine/viowner_dtors.cpp
 _$_14VIMotifBlender src/engine/viowner_dtors.cpp
+_$_15VIWindowManager src/engine/viclear_dtors.cpp
+_$_9VIWndEdit src/engine/viclear_dtors.cpp
+_$_12VINameSprite src/engine/viclear_dtors.cpp
+_$_4VIXm src/engine/viclear_dtors.cpp
+_$_6VIWave src/engine/viclear_dtors.cpp
+_$_9VIGUIText src/engine/viclear_dtors.cpp
+_$_9VIObjFile src/engine/viclear_dtors.cpp
+_$_11VILightning src/engine/viclear_dtors.cpp
+_$_12VIAtmosphere src/engine/viclear_dtors.cpp
+_$_9VIStation src/engine/viclear_dtors.cpp
+_$_8VILoader src/engine/viclear_dtors.cpp
