@@ -8207,3 +8207,8 @@ put__4BaseRQ24Base10ByteStreamRCQ212RealmService4Blob src/engine/realmservice_bl
 get__4BaseRQ34Base10ByteStream12ReadIteratorRQ212RealmService4Blob src/engine/realmservice_blob.cpp
 CountLines__10VIUIWindowPCUsi src/engine/viuiwindow.cpp
 Back__12VIWndOptions src/engine/viwndoptions.cpp
+__12VIWndOptions src/engine/viwndmessage_ctor.cpp
+__11VIWndSplash src/engine/viwndmessage_ctor.cpp
+__9VIWndDnas src/engine/viwndmessage_ctor.cpp
+__12VIWndPatcher src/engine/viwndmessage_ctor.cpp
+__10VIWndMcErr src/engine/viwndmessage_ctor.cpp
