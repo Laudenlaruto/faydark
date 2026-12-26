@@ -7981,3 +7981,5 @@ NormalizeMagn__7VIVect2                       src/engine/vivect2_4.cpp
 ReleaseCollBuffer__9VICollidei                src/engine/vicollide_rel.cpp
 RenderShadows__7VIScene                       src/engine/viscene_11.cpp
 AddOption__13VIGUIComboBoxPc                  src/engine/viguicombobox_add.cpp
+GetIntegerAttribute__17VIXMLCallbackDataPCci  src/engine/vixmlcallbackdata_2.cpp
+Stop__19VISpellEffectSystemi                  src/engine/vispelleffectsystem_stop.cpp

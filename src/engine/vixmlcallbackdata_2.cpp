@@ -15,7 +15,11 @@ public:
 
 int VIXMLCallbackData::GetIntegerAttribute(const char *name, int value)
 {
-    char *s = node && name ? xmlGetProp(node, name) : 0;
+    char *s;
+    if (!node || !name)
+        s = 0;
+    else
+        s = xmlGetProp(node, name);
     if (s) {
         value = atoi(s);
         __wrap_free(s);

@@ -21,7 +21,7 @@ public:
 
 int VILODSprite::SetLevelSprite(int level, int sprite, VIScene &scene)
 {
-    int &current = levels[level].sprite;
+    int &current = (level + levels)->sprite;
     if (current != -1) {
         scene.ReleaseSprite(current);
         current = -1;

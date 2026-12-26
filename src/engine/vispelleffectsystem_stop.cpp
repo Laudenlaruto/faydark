@@ -15,6 +15,7 @@ public:
     };
 
     void Stop(int id);
+    static int MaxActive() { return 24; }
     VISpellEffectPbi *Playback(int id);
     void DeletePlayback(VISpellEffectPbi *pb);
 
@@ -28,7 +29,7 @@ void VISpellEffectSystem::Stop(int id)
     if (pb) {
         if (pb->driver)
             delete pb->driver;
-        active[pb->slot % 24] = 0;
+        active[pb->slot % MaxActive()] = 0;
         DeletePlayback(pb);
     }
 }
