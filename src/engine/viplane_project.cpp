@@ -3,6 +3,6 @@
 
 VIVect3 VIPlane::Project(const VIVect3 &p) const
 {
-    float t = -(n.x * p.x + n.y * p.y + n.z * p.z + d);
-    return VIVect3(n.x * t + p.x, n.y * t + p.y, n.z * t + p.z);
+    float x = n.x, y = n.y; float t = -(p.x * x + p.y * y + p.z * n.z + d);
+    return n * t + p;
 }

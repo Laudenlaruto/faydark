@@ -40,6 +40,7 @@ public:
     VIVect3 &operator-=(const VIVect3 &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
     VIVect3 &operator*=(const VIVect3 &v) { x *= v.x; y *= v.y; z *= v.z; return *this; }
     VIVect3 &operator*=(float s) { x *= s; y *= s; z *= s; return *this; }
+    float Dot(const VIVect3 &v) const { return x * v.x + y * v.y + z * v.z; }
     // cross product
     VIVect3 operator^(const VIVect3 &v) const { return VIVect3(y * v.z - z * v.y, -x * v.z + z * v.x, x * v.y - y * v.x); }
 
