@@ -73,6 +73,8 @@ public:
     VIVect2(float ax, float ay) { x = ax; y = ay; }
     VIVect2 &operator=(const VIVect2 &v) { x = v.x; y = v.y; return *this; }
     void Set(float ax, float ay) { x = ax; y = ay; }
+    int Normalize();
+    float Distance(const VIVect2 &v) const;
 
     float &operator[](int i) { return (&x)[i]; }
     const float &operator[](int i) const { return (&x)[i]; }

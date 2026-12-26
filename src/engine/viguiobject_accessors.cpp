@@ -2,8 +2,11 @@
 
 extern "C" char *strncpy(char *, const char *, unsigned int);
 
+#include "viparticle.h"
+
 class VIGUIObject {
 public:
+    void SetBGColor(VIColor32F a0);
     void SetSize(short a0, short a1);
     void SetButtonPosition(short a0, short a1);
     void SetImageOffset(short a0, short a1);
@@ -27,6 +30,8 @@ public:
     float f70;
     char pad74[0x78 - 0x74];
     float f78;
+    char pad7C[0x84 - 0x7C];
+    VIColor32F bgColor;
 };
 
 void VIGUIObject::SetSize(short a0, short a1)
@@ -64,4 +69,9 @@ void VIGUIObject::SetName(const char *a0)
 {
     if (a0)
         strncpy((char *)this, a0, 0x1F);
+}
+
+void VIGUIObject::SetBGColor(VIColor32F a0)
+{
+    bgColor = a0;
 }

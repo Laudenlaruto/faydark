@@ -4,10 +4,20 @@ class VIWnd;
 class VIUIWindow {
 public:
     void Close(bool a0);
+    int IsOpening() const;
+    int IsOpen() const;
+};
+
+class VIString {
+public:
+    static int str16to8(char *out, unsigned int size, const unsigned short *in);
 };
 
 class VIGUIDialog {
 public:
+    int IsOpen();
+    void Show(const unsigned short *a0, const char *a1);
+    void Show(const char *a0, const char *a1);
     void UnLock();
     void OnKeyUp(int a0);
     void OnMessage(VIWnd * a0, int a1, int a2, int a3);
@@ -41,4 +51,17 @@ void VIGUIDialog::Lock()
 void VIGUIDialog::Hide()
 {
     ((VIUIWindow *)&f80)->Close(false);
+}
+
+int VIGUIDialog::IsOpen()
+{
+    VIUIWindow *window = (VIUIWindow *)&f80;
+    return window->IsOpening() || window->IsOpen();
+}
+
+void VIGUIDialog::Show(const unsigned short *a0, const char *a1)
+{
+    char buf[0x400];
+    VIString::str16to8(buf, 0x400, a0);
+    Show(buf, a1);
 }

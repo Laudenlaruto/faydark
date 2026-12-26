@@ -23,3 +23,15 @@ VIStringTable::VIStringTable()
     f8 = 0;
     fC = 0;
 }
+
+void VIStringTable::Unload()
+{
+    if (f8)
+        delete[] (char *)f8;
+    if (fC)
+        delete[] (char *)fC;
+    f0 = 0;
+    f4 = 0;
+    f8 = 0;
+    fC = 0;
+}

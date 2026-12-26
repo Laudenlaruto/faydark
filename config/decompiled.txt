@@ -7668,3 +7668,16 @@ GetClientData__12VIXMLHandler src/engine/vixmlcallbackdata.cpp
 usocket_read_ready__FP9usocket_t src/engine/usocket.cpp
 usocket_mode_listen__FP9usocket_t src/engine/usocket.cpp
 usocket_get_fd__FP9usocket_t src/engine/usocket.cpp
+SetNextPage__11VIGUIButtonPCc src/engine/viguibutton.cpp
+SetAction__11VIGUIButtonPCc src/engine/viguibutton.cpp
+SetAction__13VIGUIComboBoxPCc src/engine/viguicombobox.cpp
+IsOpen__11VIGUIDialog src/engine/viguidialog.cpp
+Show__11VIGUIDialogPCUsPCc src/engine/viguidialog.cpp
+SetBGColor__11VIGUIObjectG10VIColor32F src/engine/viguiobject_accessors.cpp
+SetTextColor__9VIGUITextG10VIColor32F src/engine/viguitext_accessors.cpp
+SetRollColor__9VIGUITextG10VIColor32F src/engine/viguitext_accessors.cpp
+OnKeyDown__17VIGUIToggleButtoni src/engine/viguitogglebutton.cpp
+Unload__13VIStringTable src/engine/vistringtable.cpp
+Close__4VIUI src/engine/viui.cpp
+Normalize__7VIVect2 src/engine/vivect2.cpp
+Distance__C7VIVect2RC7VIVect2 src/engine/vivect2.cpp
