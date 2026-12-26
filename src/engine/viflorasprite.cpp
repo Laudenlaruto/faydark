@@ -5,12 +5,24 @@ class VICollide;
 class VIScene;
 class VISceneFilter;
 
+class VICamera;
+class VIScene;
+class VIPickSegment;
+class VISceneFilter;
+class VIRaster {
+public:
+    int DrawPrimBuffer(int a0, int a1, unsigned int a2);
+    int PickPrimBuffer(VIPickSegment &a0, int a1, int a2);
+};
+
 class VIFloraSprite {
 public:
     int Collide(VICollSphere & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
     int Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
     int GetPrimBuffer() const;
     int GetMaterialPal() const;
+    int Raster(VICamera &a0, VIScene &a1, VIRaster &a2, unsigned int a3);
+    int Pick(VIPickSegment &a0, VISceneFilter &a1, VIScene &a2, VIRaster &a3);
 
     char pad0[0x40 - 0x0];
     int f40;
@@ -35,4 +47,14 @@ int VIFloraSprite::GetPrimBuffer() const
 int VIFloraSprite::GetMaterialPal() const
 {
     return f44;
+}
+
+int VIFloraSprite::Raster(VICamera &a0, VIScene &a1, VIRaster &a2, unsigned int a3)
+{
+    return a2.DrawPrimBuffer(f40, f44, a3);
+}
+
+int VIFloraSprite::Pick(VIPickSegment &a0, VISceneFilter &a1, VIScene &a2, VIRaster &a3)
+{
+    return a3.PickPrimBuffer(a0, f40, f44);
 }

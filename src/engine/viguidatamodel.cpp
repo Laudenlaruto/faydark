@@ -1,13 +1,16 @@
 // Small accessors of srs/VIGUIDataModel. The classes are partial: only the members these functions touch.
 enum ModelType { ModelType_0 };
 
+extern "C" char *strncpy(char *, const char *, unsigned int);
+
 class VIGUIDataModel {
 public:
     void *GetName();
     void SetModelType(ModelType a0);
     ModelType GetModelType();
+    void SetName(const char *a0);
 
-    char pad0[0x20 - 0x0];
+    char name[0x20];
     ModelType f20;
 };
 
@@ -24,4 +27,9 @@ void VIGUIDataModel::SetModelType(ModelType a0)
 ModelType VIGUIDataModel::GetModelType()
 {
     return f20;
+}
+
+void VIGUIDataModel::SetName(const char *a0)
+{
+    strncpy(name, a0, 0x1F);
 }

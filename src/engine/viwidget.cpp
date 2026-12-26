@@ -1,5 +1,7 @@
 // Small accessors of srs/VIWidget. The classes are partial: only the members these functions touch.
 
+#include "vimath.h"
+
 class VIWidget {
 public:
     ~VIWidget();
@@ -15,10 +17,13 @@ public:
     int ListSelection() const;
     int Error() const;
     void SetError(int a0);
+    VIWidget();
 
     int f0;
     char f4;
-    char pad5[0x54 - 0x5];
+    char pad5[0x44 - 0x5];
+    VIVect2I f44;
+    char pad4C[0x54 - 0x4C];
     int f54;
     int f58;
     int f5C;
@@ -92,4 +97,11 @@ int VIWidget::Error() const
 void VIWidget::SetError(int a0)
 {
     f5C = a0;
+}
+
+VIWidget::VIWidget() : f0(0)
+{
+    f5C = 0;
+    f58 = 0;
+    f54 = 0;
 }

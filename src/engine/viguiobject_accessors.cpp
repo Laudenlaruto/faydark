@@ -6,8 +6,14 @@ public:
     void SetButtonPosition(short a0, short a1);
     void SetImageOffset(short a0, short a1);
     void SetAlpha(float a0);
+    void SetPosition(short a0, short a1);
 
-    char pad0[0x3A - 0x0];
+    char pad0[0x30 - 0x0];
+    short f30;
+    short f32;
+    char pad34[0x36 - 0x34];
+    short f36;
+    char pad38[0x3A - 0x38];
     short f3A;
     short f3C;
     char pad3E[0x68 - 0x3E];
@@ -42,4 +48,11 @@ void VIGUIObject::SetAlpha(float a0)
 {
     f70 = a0;
     f78 = a0;
+}
+
+void VIGUIObject::SetPosition(short a0, short a1)
+{
+    f30 = a0;
+    f36 = a0;
+    f32 = a1;
 }

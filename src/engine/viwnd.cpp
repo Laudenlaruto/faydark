@@ -3,12 +3,19 @@
 class VIWnd {
 public:
     void SetAppPtr(void * a0);
+    int GetVisible();
 
     char pad0[0x18 - 0x0];
     void *f18;
+    int f1C;
 };
 
 void VIWnd::SetAppPtr(void * a0)
 {
     f18 = a0;
+}
+
+int VIWnd::GetVisible()
+{
+    return f1C;
 }

@@ -1,6 +1,11 @@
 // Small accessors of srs/VIHSpriteAnim. The classes are partial: only the members these functions touch.
 
 enum VIPlaybackType { VIPlaybackType_0 };
+struct VIHSpriteAnimKey {
+    float time;
+    int frame;
+};
+
 struct VIHSpriteAnimNode {
     int refID;
     int f4;
@@ -18,6 +23,8 @@ public:
     int SetPlaySpeed(float a0);
     int SetPlaybackType(VIPlaybackType a0);
     int GetNodeRefID(int a0);
+    int SetNodeRefID(int a0, int a1);
+    int SetKeyframe(int a0, int a1, float a2);
 
     char pad0[0x10 - 0x0];
     int f10;
@@ -26,6 +33,8 @@ public:
     float f1C;
     int f20;
     VIHSpriteAnimNode *f24;
+    char pad28[0x2C - 0x28];
+    VIHSpriteAnimKey *f2C;
 };
 
 int VIHSpriteAnim::GetNumFramesPerNode() const
@@ -74,4 +83,17 @@ int VIHSpriteAnim::SetPlaybackType(VIPlaybackType a0)
 int VIHSpriteAnim::GetNodeRefID(int a0)
 {
     return f24[a0].refID;
+}
+
+int VIHSpriteAnim::SetNodeRefID(int a0, int a1)
+{
+    f24[a0].refID = a1;
+    return 0;
+}
+
+int VIHSpriteAnim::SetKeyframe(int a0, int a1, float a2)
+{
+    f2C[a0].time = a2;
+    f2C[a0].frame = a1;
+    return 0;
 }

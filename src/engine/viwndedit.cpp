@@ -7,8 +7,12 @@ public:
     void EnableSp(int a0);
     int IsSpEnabled();
     int CaretOffset();
+    void ClearParams();
 
-    char pad0[0x188 - 0x0];
+    char pad0[0x24 - 0x0];
+    int f24;
+    int f28;
+    char pad2C[0x188 - 0x2C];
     int f188;
     char pad18C[0x194 - 0x18C];
     int f194;
@@ -40,4 +44,10 @@ int VIWndEdit::IsSpEnabled()
 int VIWndEdit::CaretOffset()
 {
     return f194;
+}
+
+void VIWndEdit::ClearParams()
+{
+    f24 = 0;
+    f28 = 0;
 }
