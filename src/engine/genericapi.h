@@ -28,7 +28,8 @@ public:
     }
 
     int f8;                     // 0x08
-    char padC[0x18 - 0xC];      // 0x0C
+    int fC;                     // 0x0C
+    long f10;                   // 0x10
 };
 
 class GenericResponse : public GenericMessage {

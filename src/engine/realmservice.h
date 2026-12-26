@@ -10,7 +10,8 @@ public:
     RealmResponse(short type, void* context) : GenericAPI::GenericResponse(type, 1, context) {}
 
     int fC;                     // 0x0C
-    char pad10[0x10];           // 0x10
+    long f10;                   // 0x10
+    long f18;                   // 0x18
 };
 class ReqAddBan : public GenericAPI::GenericRequest {
 public:
@@ -896,6 +897,98 @@ public:
     ~NotifyFriendStatus();
     WString str8;               // 0x08
     char fC;                    // 0x0C
+};
+
+// The layout of this response is not known.
+class ResCreateAvatar : public RealmResponse {
+public:
+    ResCreateAvatar(void* context);
+    ~ResCreateAvatar();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x50 - 0x20];         // 0x20
+};
+
+// The layout of this response is not known.
+class ResGetPublicRooms : public RealmResponse {
+public:
+    ResGetPublicRooms(void* context);
+    ~ResGetPublicRooms();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x70 - 0x20];         // 0x20
+};
+
+// The layout of this response is not known.
+class ResGetRoom : public RealmResponse {
+public:
+    ResGetRoom(void* context);
+    ~ResGetRoom();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x58 - 0x20];         // 0x20
+};
+
+// The layout of this response is not known.
+class ResCreatePrivateRoom : public RealmResponse {
+public:
+    ResCreatePrivateRoom(void* context);
+    ~ResCreatePrivateRoom();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x58 - 0x20];         // 0x20
+};
+
+// The layout of this response is not known.
+class ResEnterRoom : public RealmResponse {
+public:
+    ResEnterRoom(void* context);
+    ~ResEnterRoom();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x58 - 0x20];         // 0x20
+};
+
+// The layout of this response is not known.
+class ResMatchGame : public RealmResponse {
+public:
+    ResMatchGame(void* context);
+    ~ResMatchGame();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x80 - 0x20];         // 0x20
+};
+
+// The layout of this response is not known.
+class ResGetUserStats : public RealmResponse {
+public:
+    ResGetUserStats(void* context);
+    ~ResGetUserStats();
+    void unpack(Base::ByteStream::ReadIterator& it);
+    char pad20[0x68 - 0x20];         // 0x20
+};
+
+class MatchGameAttrs;
+
+// The layout of this request is not known.
+class ReqCreatePublicGame : public GenericAPI::GenericRequest {
+public:
+    ReqCreatePublicGame(unsigned int session, const WString& a1, short a2, unsigned int a3, unsigned int a4, unsigned int a5, const unsigned short* a6, const MatchGameAttrs& a7, const unsigned short* a8);
+    ~ReqCreatePublicGame();
+    void pack(Base::ByteStream& stream);
+    char pad18[0x40 - 0x18];         // 0x18
+};
+
+// The layout of this request is not known.
+class ReqMatchGame : public GenericAPI::GenericRequest {
+public:
+    ReqMatchGame(unsigned int session, const WString& a1, short a2, unsigned int a3, unsigned int a4, unsigned int a9, const MatchGameAttrs& a5, bool a6, unsigned int a7, unsigned int a8);
+    ~ReqMatchGame();
+    void pack(Base::ByteStream& stream);
+    char pad18[0x48 - 0x18];         // 0x18
+};
+
+// The layout of this request is not known.
+class ReqUpdateGameData : public GenericAPI::GenericRequest {
+public:
+    ReqUpdateGameData(unsigned int session, const WString& a1, const unsigned char* a2, unsigned int a3);
+    ~ReqUpdateGameData();
+    void pack(Base::ByteStream& stream);
+    char pad18[0x28 - 0x18];         // 0x18
 };
 
 }
