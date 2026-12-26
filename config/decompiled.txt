@@ -8263,3 +8263,6 @@ __11VIGUIButtonPCcP20VIWndGenericRendererP14VIGUIDataStore src/engine/viengine_c
 __12VIWndConnect src/engine/viengine_ctors.cpp
 __8VIEnvRay src/engine/viengine_ctors.cpp
 __12VICollBuffer src/engine/viengine_ctors.cpp
+_$_7VISetup src/engine/vibig_dtors.cpp
+_$_16VIRealmInterface src/engine/vibig_dtors.cpp
+_$_7VIScene src/engine/vibig_dtors.cpp
