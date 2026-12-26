@@ -8032,3 +8032,4 @@ Load__13VIGameOptions                         src/engine/vigameoptions_load.cpp
 CreateMotif__22VIParticleDefinitionEx         src/engine/viparticledefinitionex_createmotif.cpp
 Clear__13VIEESurfCache                        src/engine/vieesurfcache_clear.cpp
 AdjustAlpha__11VIGUIObject                    src/engine/viguiobject_alpha.cpp
+Allocate__6VIWaveR13VISoundDevice             src/engine/viwave_allocate.cpp
