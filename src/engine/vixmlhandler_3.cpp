@@ -23,11 +23,10 @@ public:
 void VIXMLHandler::PopXMLCallbackFunction()
 {
     if (callbacks.Size()) {
-        callbacks.Erase(callbacks.Begin());
-        int it = callbacks.Begin();
-        if (it != callbacks.End())
-            current = callbacks[it];
-        else
+        int it = callbacks.Erase(callbacks.Begin());
+        if (it == callbacks.End())
             current = 0;
+        else
+            current = callbacks[it];
     }
 }

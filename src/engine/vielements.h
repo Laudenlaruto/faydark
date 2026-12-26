@@ -151,6 +151,7 @@ class VIXMLCallbackData;
 class VIScene {
 public:
     struct VISceneOccup { int unknown[6]; };
+    long GetTime();
 };
 
 #endif

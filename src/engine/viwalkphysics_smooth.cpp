@@ -13,7 +13,8 @@ public:
 
 VIVect3 VIWalkPhysics::GetSmoothLocation() const
 {
-    VIVect3 p = position;
+    VIVect3 p;
+    p = position;
     p[1] += stepOffset;
-    return p;
+    return VIVect3(p.x, p.y, p.z);
 }

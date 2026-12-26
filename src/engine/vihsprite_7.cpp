@@ -3,11 +3,6 @@
 #include "vicontainers.h"
 #include "vielements.h"
 
-class VIScene {
-public:
-    long GetTime();
-};
-
 struct VIHSpritePlaybackSlot {
     char unknown0[0x10];
     long blendStart;                // 0x10
@@ -43,5 +38,6 @@ int VIHSprite::GetNodeBindPose(int i, VIQuat &rotation, float &scale, VIVect3 &p
 int VIHSprite::IsBlendComplete(int i, VIScene &scene)
 {
     long now = scene.GetTime();
-    return playbacks[i].blendTime < now - playbacks[i].blendStart;
+    VIHSpritePlaybackSlot &p = playbacks[i];
+    return p.blendTime < now - p.blendStart;
 }
