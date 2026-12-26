@@ -8104,3 +8104,13 @@ _$_16VIWndReadMessage src/engine/viwndmessage_dtor.cpp
 _$_17VIWndStationLogin src/engine/viwndmessage_dtor.cpp
 VIEEDMASend__FiPv src/engine/vieeloadirx.cpp
 UL__C9VIWndEdit src/engine/viguitext_color.cpp
+ParseWorld__10VIESFParsei src/engine/viesfparse_world.cpp
+GetNextActor__C7VIScenei src/engine/viscene_nextactor.cpp
+Collide__6VIZoneR8VIEnvRayR7VIVect3T2 src/engine/vizone_collide.cpp
+Collide__7VIWorldR8VIEnvRay src/engine/vizone_collide.cpp
+SetLavastormIntensity__12VIAtmospheref src/engine/viatmosphere_lavastorm.cpp
+SetText__11VIGUIDialogPCcb src/engine/viguidialog_settext.cpp
+OnDrawSelf__10VIWndMcErr src/engine/viwndmcerr_draw.cpp
+Compare__18VISceneDisplayElemPCvT1 src/engine/viscene_compare.cpp
+Init__12VIWndPatcher src/engine/viwndpatcher_init.cpp
+NotifyActorWasDestroyed__19VISpellEffectSystemi src/engine/vispelleffect_notify.cpp
