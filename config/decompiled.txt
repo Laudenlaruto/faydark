@@ -8225,3 +8225,14 @@ _$_14VISimpleSprite src/engine/viwnd_misc_dtors.cpp
 _$_19VIStreamAudioSprite src/engine/viwnd_misc_dtors.cpp
 _$_11VIGUIButton src/engine/viguibutton_dtor.cpp
 _$_17VIGUIToggleButton src/engine/viguibutton_dtor.cpp
+_$_10VIZoneRoom src/engine/viowner_dtors.cpp
+_$_10VIZoneTree src/engine/viowner_dtors.cpp
+_$_11VIWorldTree src/engine/viowner_dtors.cpp
+_$_13VISpellEffect src/engine/viowner_dtors.cpp
+_$_9VITrailFx src/engine/viowner_dtors.cpp
+_$_9VICollide src/engine/viowner_dtors.cpp
+_$_14VIQueryTriList src/engine/viowner_dtors.cpp
+_$_17VIParticleEmitter src/engine/viowner_dtors.cpp
+_$_22VIParticleDefinitionEx src/engine/viowner_dtors.cpp
+_$_19VISpellEffectDriver src/engine/viowner_dtors.cpp
+_$_14VIMotifBlender src/engine/viowner_dtors.cpp
