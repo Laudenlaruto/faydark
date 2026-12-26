@@ -9,6 +9,9 @@ class VISceneFilter;
 
 class VICSprite {
 public:
+    int SetIsPlayer(int isPlayer);
+    char unknown0[0x190];
+    int flags;
     int GetInstType(VIScene & a0) const;
     int Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a2, VICollide & a3);
     int QueryIntersection(VIBBox const & a0, VIQueryTriList & a1, VIMatrix44 const & a2, VIScene & a3);
@@ -26,5 +29,14 @@ int VICSprite::Collide(VICollRay & a0, VISceneFilter & a1, VIScene & a2, VIColli
 
 int VICSprite::QueryIntersection(VIBBox const & a0, VIQueryTriList & a1, VIMatrix44 const & a2, VIScene & a3)
 {
+    return 0;
+}
+
+int VICSprite::SetIsPlayer(int isPlayer)
+{
+    if (isPlayer)
+        flags |= 4;
+    else
+        flags &= ~4;
     return 0;
 }

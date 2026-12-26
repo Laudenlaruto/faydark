@@ -10,6 +10,7 @@ struct VICSpriteItem {
 
 class VICSprite {
 public:
+    int ItemHasProjectile(VICSpriteAttachSlot slot);
     int GetItemAttackType(VICSpriteAttachSlot slot);
     int GetItemProjectile(VICSpriteAttachSlot slot);
     char unknown0[0x1110];
@@ -24,4 +25,9 @@ int VICSprite::GetItemAttackType(VICSpriteAttachSlot slot)
 int VICSprite::GetItemProjectile(VICSpriteAttachSlot slot)
 {
     return items[slot].projectile;
+}
+
+int VICSprite::ItemHasProjectile(VICSpriteAttachSlot slot)
+{
+    return items[slot].projectile != -1;
 }

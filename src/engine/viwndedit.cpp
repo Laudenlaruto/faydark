@@ -11,6 +11,7 @@ public:
 
 class VIWndEdit {
 public:
+    void ClearText();
     void SetLeftTop(const VIVect2I &v);
     void SetText(const unsigned short *a0);
     void SetText(const char *a0);
@@ -85,4 +86,10 @@ void VIWndEdit::SetText(const char *a0)
 void VIWndEdit::SetLeftTop(const VIVect2I &v)
 {
     leftTop = v;
+}
+
+void VIWndEdit::ClearText()
+{
+    *text = 0;
+    SetCaretOffset(0);
 }

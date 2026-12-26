@@ -1,7 +1,11 @@
 // Small accessors of srs/VIWndGenericRenderer_2. The classes are partial: only the members these functions touch.
 
+extern "C" char *strncpy(char *, const char *, unsigned int);
+
 class VIWndGenericRenderer {
 public:
+    void SetPassword(const char *password);
+    void SetStationName(const char *name);
     int GetWndEdit();
     int GetDialog();
     char *GetStationName();
@@ -69,3 +73,15 @@ template int VIList<VIGUIPage *>::Size() const;
 
 
 template VIList<VIGUIPage *>::~VIList();
+
+void VIWndGenericRenderer::SetPassword(const char *password)
+{
+    if (password)
+        strncpy(&f484, password, 0x3F);
+}
+
+void VIWndGenericRenderer::SetStationName(const char *name)
+{
+    if (name)
+        strncpy(&f444, name, 0x3F);
+}

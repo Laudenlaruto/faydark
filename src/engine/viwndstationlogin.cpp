@@ -4,6 +4,8 @@ extern "C" char *strcpy(char *, const char *);
 
 class VIWndStationLogin {
 public:
+    void GetLogin(char *out);
+    void GetPassword(char *out);
     void SetLogin(const char *login);
     void SetPassword(const char *password);
     char unknown0[0x24];
@@ -29,4 +31,14 @@ void VIWndStationLogin::SetLogin(const char *text)
 void VIWndStationLogin::SetPassword(const char *text)
 {
     strcpy(password, text);
+}
+
+void VIWndStationLogin::GetLogin(char *out)
+{
+    strcpy(out, login);
+}
+
+void VIWndStationLogin::GetPassword(char *out)
+{
+    strcpy(out, password);
 }

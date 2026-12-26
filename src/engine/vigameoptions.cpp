@@ -9,8 +9,11 @@ public:
     static void strcpy16(unsigned short *, unsigned int, const unsigned short *);
 };
 
+int VIMemCardWriteFile(const char *name, const void *data, int size);
+
 class VIGameOptions {
 public:
+    int Save();
     VIGameOptions();
     const char *Username() const;
     const char *Password() const;
@@ -93,4 +96,9 @@ char *VIGetGameOptions()
 VIGameOptions::VIGameOptions()
 {
     SetDefaults();
+}
+
+int VIGameOptions::Save()
+{
+    return VIMemCardWriteFile("game.opt", this, 0x400);
 }
