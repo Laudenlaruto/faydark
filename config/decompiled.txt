@@ -7960,3 +7960,4 @@ SetIntensity__12VIAtmospheref src/engine/viatmosphere_2.cpp
 Purge__17VIParticleEmitter src/engine/viparticlesystem.cpp
 SetFarPlane__7VISceneR8VICamera src/engine/viscene_8.cpp
 ParticleCount__C19VISpellEffectDriver src/engine/vispelleffectdriver_2.cpp
+ParseZoneRoomActors__10VIESFParse src/engine/viesfparse_4.cpp
