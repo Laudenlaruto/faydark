@@ -7130,3 +7130,14 @@ IsActorAudible__7VIScenei src/engine/viscene.cpp
 SetActorID__7VISceneii src/engine/viscene.cpp
 GetActorID__7VIScenei src/engine/viscene.cpp
 SetActorBBoxDrawStyle__7VIScene20VISceneBBoxDrawStyle src/engine/viscene.cpp
+SetZWrite__10VIMateriali src/engine/vimaterial.cpp
+SetZTest__10VIMateriali src/engine/vimaterial.cpp
+SetDither__10VIMateriali src/engine/vimaterial.cpp
+SetTessellate__10VIMateriali src/engine/vimaterial.cpp
+SetEmissiveColor__10VIMaterialRC9VIColor32 src/engine/vimaterial.cpp
+GetLayerTexture__10VIMateriali src/engine/vimaterial.cpp
+SetLayerColor__10VIMaterialiRC9VIColor32 src/engine/vimaterial.cpp
+GetLayerBlendMode__10VIMateriali src/engine/vimaterial.cpp
+SetLayerUVTransform__10VIMaterialiRC10VIMatrix33 src/engine/vimaterial.cpp
+SetLayerBlendMode__10VIMateriali16VIAlphaBlendMode src/engine/vimaterial.cpp
+SetLayerUVRate__10VIMaterialiRC7VIVect2 src/engine/vimaterial.cpp

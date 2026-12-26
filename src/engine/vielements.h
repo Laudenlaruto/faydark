@@ -48,15 +48,43 @@ struct VIHSpriteTrigger {
 };
 struct VILoaderTrans { int unknown; };
 // 0x90 bytes; only the matrix VIList<VIMaterial>'s element destructor destroys is placed.
+struct VIColor32 {
+    unsigned char r, g, b, a;
+};
+enum VIAlphaBlendMode {};
 struct VIMaterialLayer {
-    int unknown0[4];
+    int texture;                                        // 0x00
+    int flags;                                          // 0x04: 1 modulate, 6 wrap mode
+    VIColor32 color;                                    // 0x08
+    int blendMode;                                      // 0x0C
     VIMatrix33 matrix;                                  // 0x10
-    int unknown[32 - sizeof(VIMatrix33) / sizeof(int)];
+    int unknown34;
+    VIVect2 uvRate;                                     // 0x38
+    int unknown40[20];
 };
 struct VIMaterial {
-    int unknown0[12];
+    int unknown0[3];
+    int flags;                                          // 0x0C: 1 ztest, 2 zwrite, 4 uv animated, 0x10, 0x20
+    VIColor32 emissive;                                 // 0x10
+    int unknown14[3];
+    int dirty;                                          // 0x20
+    int unknown24[3];
     VIMaterialLayer layers[3];                          // 0x30
     VIMaterial();
+
+    int SetZWrite(int on);
+    int SetZTest(int on);
+    int SetDither(int on);
+    int SetTessellate(int on);
+    int SetEmissiveColor(const VIColor32 &c);
+    int GetLayerTexture(int layer);
+    int SetLayerColor(int layer, const VIColor32 &c);
+    VIColor32 GetLayerColor(int layer) const;
+    int SetLayerModulate(int layer, int on);
+    int SetLayerBlendMode(int layer, VIAlphaBlendMode mode);
+    int GetLayerBlendMode(int layer);
+    int SetLayerUVTransform(int layer, const VIMatrix33 &m);
+    int SetLayerUVRate(int layer, const VIVect2 &rate);
 } __attribute__((aligned(16)));
 struct VIRadialFloraDist { int unknown[7]; };
 struct VIRadialFloraInst {
