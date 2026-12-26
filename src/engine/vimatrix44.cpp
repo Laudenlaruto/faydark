@@ -369,23 +369,29 @@ void VIMatrix44::ConvertTo(VIQuat &q, VIVect3 &scale, VIVect3 &t) const
 }
 #endif
 
-#ifdef NONMATCHING
-// Transform(VIQuat, float, VIVect3) 49/60, same size: the
-// quaternion products as UnitRotate's, and the same store-order difference.
 // Rotation by a unit quaternion, uniform scale s, then translation t.
 void VIMatrix44::Transform(const VIQuat &q, float s, const VIVect3 &t)
 {
-    float x2 = 2.0f * q.x, y2 = 2.0f * q.y, z2 = 2.0f * q.z, w2 = 2.0f * q.w;
-    float xx = x2 * q.x, yy = y2 * q.y, zz = z2 * q.z;
-    float xy = x2 * q.y, xz = x2 * q.z, yz = y2 * q.z;
-    float wx = w2 * q.x, wy = w2 * q.y, wz = w2 * q.z;
+    float x2 = 2.0f * q.x;
+    float y2 = 2.0f * q.y;
+    float z2 = 2.0f * q.z;
+    float w2 = 2.0f * q.w;
+    float xx = x2 * q.x;
+    float yy = y2 * q.y;
+    float zz = z2 * q.z;
+    float xy = x2 * q.y;
+    float xz = x2 * q.z;
+    float yz = y2 * q.z;
+    float wx = w2 * q.x;
+    float wy = w2 * q.y;
+    float wz = w2 * q.z;
 
     row[0][0] = (1.0f - (yy + zz)) * s; row[0][1] = (xy + wz) * s;          row[0][2] = (xz - wy) * s;          row[0][3] = 0.0f;
     row[1][0] = (xy - wz) * s;          row[1][1] = (1.0f - (xx + zz)) * s; row[1][2] = (yz + wx) * s;          row[1][3] = 0.0f;
-    row[2][0] = (xz + wy) * s;          row[2][1] = (yz - wx) * s;          row[2][2] = (1.0f - (xx + yy)) * s; row[2][3] = 0.0f;
+    float m21 = yz - wx;
+    row[2][0] = (xz + wy) * s;          row[2][1] = m21 * s;                   row[2][2] = (1.0f - (xx + yy)) * s; row[2][3] = 0.0f;
     row[3][0] = t[0];                    row[3][1] = t[1];                    row[3][2] = t[2];                    row[3][3] = 1.0f;
 }
-#endif
 
 // Rotation by a unit quaternion, scale s per axis, then translation t.
 void VIMatrix44::Transform(const VIQuat &q, const VIVect3 &s, const VIVect3 &t)
