@@ -921,6 +921,9 @@ inline of its own (`area(r)`).
 - **`Point3` operators as members** (`a - b`, `a + b`, `a * s` inside the class) address array elements differently from the free ones of vec.h:
   the arms of `SpellWizardBeam::run` need them, `OniBall::msg_run` needs the free ones.
 
+- **"Only register numbering is left" is not a verdict.** `objectFindInBox` had 70 of 137 instructions the same: independent statements (four
+  clamps) in another order renumber everything after them. With few statements, try all orders before giving up.
+
 ## SDK library code (ee-gcc2.9, C)
 - **A `do { } while (0)` macro is not free** in ee-gcc2.9: a `return` or a copy loop inside one compiles differently from the same
   statements written out. Write the statements out.

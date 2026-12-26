@@ -8284,3 +8284,5 @@ gsIntHandler__Fi src/main/drawaddtolist.cpp
 engineLoadEnvTex__FP8_texture src/main/vblankhandler.cpp
 engineRestore__Fv src/main/vblankhandler.cpp
 soundInit__Ff src/main/sound.cpp
+objectFindInBox__FG6Point3T0PP10GameObjecti src/main/gameobject.cpp
+objectPutSaveData__FPci src/main/gameobject.cpp

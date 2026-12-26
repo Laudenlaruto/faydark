@@ -853,10 +853,6 @@ GameObject::GameObject(Point3 at, resourceMap *res, char **t)
 }
 #endif
 
-#ifdef NONMATCHING
-// objectFindInBox: 72/137 aligned, same size. The loops, clamps and float tests are retail's (the comparisons need the
-// `if (a < b) continue` form); what is left is the register numbering of the row/column/count variables (retail
-// numbers them one higher from t3 on).
 // Collects (up to max - 1 of) the grid objects whose bounding box touches the box lo..hi into `out`, zero-terminated.
 // The cells searched are widened by 96 units on every side.
 void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max)
@@ -868,12 +864,12 @@ void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max)
     int col1 = ((int)hi.x + 0x3C60) >> 8;
     if (row0 < 0)
         row0 = 0;
-    if (row1 >= 120)
-        row1 = 119;
     if (col0 < 0)
         col0 = 0;
     if (col1 >= 120)
         col1 = 119;
+    if (row1 >= 120)
+        row1 = 119;
     for (int row = row0; row <= row1; row++) {
         for (int col = col0; col <= col1; col++) {
             for (ListNode *node = objectGrid[row][col].first; node; node = node->next) {
@@ -884,7 +880,7 @@ void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max)
                     continue;
                 if (o->pos.y + o->radius < lo.y || hi.y < o->pos.y - o->radius)
                     continue;
-                if (hi.z < o->pos.z || o->pos.z + o->height < lo.z)
+                if (o->pos.z > hi.z || o->pos.z + o->height < lo.z)
                     continue;
                 if (n >= max - 1)
                     goto done;
@@ -895,8 +891,6 @@ void objectFindInBox(Point3 lo, Point3 hi, GameObject **out, int max)
 done:
     out[n] = 0;
 }
-
-#endif
 
 // Links into `list` the objects whose centre is closer to pos than radius + their radius.
 void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *list)
@@ -1556,7 +1550,7 @@ void drawObjectsTask()
 }
 #endif
 
-#ifdef NONMATCHING
+// Deletes the objects that are queued for it.
 static inline void deleteQueued()
 {
     for (ListSafeIterator it(&deleteList, objectIgnoreFlags); it.back; it.next()) {
@@ -1566,6 +1560,7 @@ static inline void deleteQueued()
     }
 }
 
+#ifdef NONMATCHING
 void runObjectsTask()
 {
     deleteQueued();
@@ -1719,13 +1714,6 @@ int objectGetSaveData(char *buf, int size)
 }
 #endif
 
-#ifdef NONMATCHING
-// 150/158 aligned, same size. What made the difference: objectCreateByName's body inlined (its by-value Point3 gives
-// retail's second 16-byte temporary), the `left` copy of the count (its own pseudo, lower priority than buf/next), the
-// loop condition reading rec->tags[i] while the body uses tags[i] (two separate induction variables, as retail), and
-// lightStart written in field order. Left: the order of the `sh flags` / `swc1` stores in the prologue, the operand
-// order of `pool + buf`, and the tag conversion: retail copies the element address to a2 before `bltz` and falls
-// through to the add (ours branches over `move v0,zero`); the if/else forms I tried lose the copy.
 // Rebuilds the objects of a save: creates each one by name (if the filter lets it through), gives it its tags and
 // lets it load its data; then deletes what is queued. Returns the number of bytes used.
 // (The real objectCreateByName is out of line too; here an inline copy stands in for it.)
@@ -1738,6 +1726,14 @@ static inline GameObject *createNamed(char *name, Point3 pos, short heading, cha
             obj->name = name;
     }
     return obj;
+}
+
+// A name of the save: an offset into its pool, negative for none.
+static inline char *nameOf(int n)
+{
+    if (n < 0)
+        return 0;
+    return poolOffset + n;
 }
 
 int objectPutSaveData(char *buf, int filter)
@@ -1756,7 +1752,7 @@ int objectPutSaveData(char *buf, int filter)
     int resolved = flags & 2;
     h->flags = flags | 2;
     lightStart.g = 0;
-    poolOffset = h->pool + buf;
+    poolOffset = (char *)(h->pool + (int)buf);
     int count = h->count;
     lightStart.i = 1.0f;
     if (count > 0) {
@@ -1777,7 +1773,7 @@ int objectPutSaveData(char *buf, int filter)
             pos.z = rec->z;
             for (; rec->tags[i]; i++) {
                 if (!resolved)
-                    tags[i] = tags[i] < 0 ? 0 : (int)(poolOffset + tags[i]);
+                    tags[i] = (int)nameOf(tags[i]);
             }
             GameObject *obj = createNamed(name, pos, rec->heading, (char **)tags);
             if (hasData && obj)
@@ -1787,7 +1783,6 @@ int objectPutSaveData(char *buf, int filter)
     deleteQueued();
     return next - buf;
 }
-#endif
 
 // Collects (up to max - 1 of) the objects of the run lists whose class is called `name`, zero-terminated.
 void objectFindObjectByClass(char *name, GameObject **out, int max)
