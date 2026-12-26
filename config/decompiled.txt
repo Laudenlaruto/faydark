@@ -7997,3 +7997,5 @@ Init__12VICollSphereR7VIVect3T1f              src/engine/vicollsphere_init.cpp
 Init__8VISphereRC6VIBBox                      src/engine/visphere_init.cpp
 Collide__9VICollideR12VICollSphereR12VICollBuffer src/engine/vicollide_buffer.cpp
 Init__12VIWalkCameraR8VICameraR7VIScene       src/engine/viwalkcamera_init.cpp
+strstr16__8VIStringPCUsT1                     src/engine/vistring_strstr16.cpp
+StopBgm__13VISoundDevicei                     src/engine/visounddevice_bgm.cpp
