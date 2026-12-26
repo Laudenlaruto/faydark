@@ -8022,3 +8022,7 @@ CreateAnimation__7VIScenei                    src/engine/viscene_createanim.cpp
 CreatePrimBuffer__8VIRasteri                  src/engine/viraster_createprim.cpp
 Clear__9VICollide                             src/engine/vicollide_clear.cpp
 EndQuery__12VISceneQuery                      src/engine/viscenequery_end.cpp
+Clear__17VIZoneRadialFlora                    src/engine/vizoneradialflora_clear.cpp
+CreateStaticLighting__7VIScenei               src/engine/viscene_createlighting.cpp
+CreateSpellEffect__19VISpellEffectSystemi     src/engine/vispelleffectsystem_create.cpp
+CreateSurface__8VIRasteri                     src/engine/viraster_createsurface.cpp
