@@ -134,6 +134,7 @@ public:
         return 0;
     }
     int EnableAllLights(int enable);
+    int MaterialPalHasDepthSort(int i);
     int SetStaticLighting(const VIColor32F &color);
     VIColor32F *GetStaticLighting() const;
     void SetZBias(int bias);
