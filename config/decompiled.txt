@@ -8005,3 +8005,5 @@ ConsolePrint__9VIStationPCc                   src/engine/vistation_print.cpp
 SetTexture__20VIParticleDefinitioniR8VIRasterR12VIDictionary src/engine/viparticledefinition_tex.cpp
 GetFirstActor__C7VIScene                      src/engine/viscene_actor.cpp
 SetSoundClassVolume__13VISoundDevice12VISOUNDCLASSf src/engine/visounddevice_class.cpp
+Release__13VIGroupSpriteR7VISceneR12VIDictionaryP8VIRasterP13VISoundDeviceR9VICollide src/engine/vigroupsprite_release.cpp
+Stop__13VIBattleMusicb                        src/engine/vibattlemusic_stop.cpp
