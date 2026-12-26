@@ -3437,13 +3437,13 @@ segments:
       - [0x4A5778, asm, srs/VIZoneRoom]  # 5 funcs
       - [0x4A5CB8, cpp, decomp/vizoneroom_2268]  # decompiled, see config/decompiled.txt
       - [0x4A5CC8, asm, srs/VIZoneRoom_2]  # 5 funcs
-      - [0x4A5E30, asm, srs/RealmService_RealmGatewayAPI]  # 9 funcs
-      - [0x4A71B8, cpp, decomp/realmservice_requests_2269]  # decompiled, see config/decompiled.txt
-      - [0x4A7E88, asm, srs/RealmService_RealmGatewayAPI_2]  # 1 funcs
-      - [0x4A8020, cpp, decomp/realmservice_requests_2270]  # decompiled, see config/decompiled.txt
-      - [0x4A92A8, asm, srs/RealmService_RealmGatewayAPI_3]  # 1 funcs
-      - [0x4A9430, cpp, decomp/realmservice_requests_2271]  # decompiled, see config/decompiled.txt
-      - [0x4A95C8, asm, srs/RealmService_RealmGatewayAPI_4]  # 6 funcs
+      - [0x4A5E30, asm, srs/RealmService_RealmGatewayAPI]  # 8 funcs
+      - [0x4A7020, cpp, decomp/realmservice_requests_2269]  # decompiled, see config/decompiled.txt
+      - [0x4A92A8, asm, srs/RealmService_RealmGatewayAPI_2]  # 1 funcs
+      - [0x4A9430, cpp, decomp/realmservice_requests_2270]  # decompiled, see config/decompiled.txt
+      - [0x4A95C8, asm, srs/RealmService_RealmGatewayAPI_3]  # 2 funcs
+      - [0x4A9E30, cpp, decomp/realmservice_requests_2271]  # decompiled, see config/decompiled.txt
+      - [0x4A9FD0, asm, srs/RealmService_RealmGatewayAPI_4]  # 3 funcs
       - [0x4AA870, cpp, decomp/realmservice_requests_2272]  # decompiled, see config/decompiled.txt
       - [0x4AAA10, asm, srs/RealmService_RealmGatewayAPI_5]  # 3 funcs
       - [0x4AAB30, cpp, decomp/realmservice_requests_2273]  # decompiled, see config/decompiled.txt

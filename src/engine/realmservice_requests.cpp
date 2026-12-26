@@ -8,6 +8,28 @@ void* operator new(__SIZE_TYPE__) throw();
 
 namespace RealmService {
 
+int RealmGatewayAPI::consumeKey(const char* a1, const unsigned short* a2, const unsigned short* a3, void* a4)
+{
+    String s1(a1);
+    WString s2(a2);
+    WString s3(a3);
+    core->encryptString(s1);
+    core->encryptString(s2);
+    core->encryptString(s3);
+    ReqConsumeKey* req = new ReqConsumeKey(f4, s1, s2, s3);
+    ResConsumeKey* res = new ResConsumeKey(a4);
+    return core->submitRequest(req, res);
+}
+
+int RealmGatewayAPI::getRoom(const unsigned short* a1, const unsigned short* a2, void* a3)
+{
+    WString s1(a1);
+    core->encryptString(s1);
+    ReqGetRoom* req = new ReqGetRoom(f4, s1, a2);
+    ResGetRoom* res = new ResGetRoom(a3);
+    return core->submitRequest(req, res);
+}
+
 int RealmGatewayAPI::createAccount(const unsigned short* a1, const unsigned short* a2, const unsigned short* a3, const unsigned short* a4, void* a5)
 {
     WString s1(a1);
@@ -20,19 +42,6 @@ int RealmGatewayAPI::createAccount(const unsigned short* a1, const unsigned shor
     core->encryptString(s4);
     ReqCreateAccount* req = new ReqCreateAccount(f4, s1, s2, s3, s4);
     ResCreateAccount* res = new ResCreateAccount(a5);
-    return core->submitRequest(req, res);
-}
-
-int RealmGatewayAPI::consumeKey(const char* a1, const unsigned short* a2, const unsigned short* a3, void* a4)
-{
-    String s1(a1);
-    WString s2(a2);
-    WString s3(a3);
-    core->encryptString(s1);
-    core->encryptString(s2);
-    core->encryptString(s3);
-    ReqConsumeKey* req = new ReqConsumeKey(f4, s1, s2, s3);
-    ResConsumeKey* res = new ResConsumeKey(a4);
     return core->submitRequest(req, res);
 }
 
@@ -89,15 +98,6 @@ int RealmGatewayAPI::getPublicRooms(const unsigned short* a1, void* a2)
     core->encryptString(s1);
     ReqGetPublicRooms* req = new ReqGetPublicRooms(f4, s1);
     ResGetPublicRooms* res = new ResGetPublicRooms(a2);
-    return core->submitRequest(req, res);
-}
-
-int RealmGatewayAPI::getRoom(const unsigned short* a1, const unsigned short* a2, void* a3)
-{
-    WString s1(a1);
-    core->encryptString(s1);
-    ReqGetRoom* req = new ReqGetRoom(f4, s1, a2);
-    ResGetRoom* res = new ResGetRoom(a3);
     return core->submitRequest(req, res);
 }
 
