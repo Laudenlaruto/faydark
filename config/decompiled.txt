@@ -7933,3 +7933,16 @@ GetFaceTexture__13VICSpriteCustii13VICSpriteRaceR12VIDictionary src/engine/vicsp
 SetPlaySpeed__9VIHSpriteif src/engine/vihsprite_5.cpp
 GetLocalTime__11VITimeOfDayPUsi src/engine/vitimeofday_2.cpp
 SetStatus__9VIWndDnasG14sceDNAS2Status src/engine/viwnddnas_3.cpp
+Clear__9VIClipper src/engine/viclipper.cpp
+SetPacking__12VICollBufferi src/engine/vicollbuffer_2.cpp
+GetNumTriangles__C12VIPrimBuffer src/engine/viprimbuffer_6.cpp
+CalcFarPlane__7VISceneRC7VIVect3 src/engine/viscene_7.cpp
+Clear__12VISceneQuery src/engine/viscenequery_4.cpp
+Destroy__13VISpellEffect src/engine/vispelleffect_2.cpp
+SetTitle__10VIUIWindowPCUs src/engine/viuiwindow_4.cpp
+Clear__11VIWorldTree src/engine/viworldtree_2.cpp
+Clear__10VIZoneTree src/engine/vizonetree_2.cpp
+FindCreateEmitter__18VISpellEventDriveri src/engine/vispelleventdriver_2.cpp
+FindCreateSound__18VISpellEventDriveri src/engine/vispelleventdriver_2.cpp
+FindCreateSprite__18VISpellEventDriveri src/engine/vispelleventdriver_2.cpp
+IsCenterTransformBlendComplete__9VIHSpriteR7VIScene src/engine/vihsprite_4.cpp
