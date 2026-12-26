@@ -958,3 +958,7 @@ inline of its own (`area(r)`).
   caller (initSif in main/vblankHandler).
 - **Byte-swap append helper:** pass the value as `const T &` and read it as `(&from[(int)sizeof(T) - i])[-1]`; a by-value
   parameter or `from[sizeof(T) - i - 1]` comes out two instructions short.
+- **Out-of-line copy and inlined callers of a header function:** `#pragma interface` in the header and
+  `#pragma implementation "x.h"` in one .cpp emits the in-class inline there (viraster.h).
+- **Constant stores in the wrong order:** for a run of independent stores the compiler often emits the last source
+  statement first, then the others in order; write the retail first store last.

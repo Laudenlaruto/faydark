@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled, 01:10-02:30 UTC): engine messages, containers, bandwidth, VIRaster, sound device
+- About 260 functions matched; 7,092 in total (38.723% of the main code; engine functions are counted apart).
+- engine: message destructors, VIMap/VIMultiMap/VISet members (new vimap.h), VIVector and VIList instances,
+  VIZoneRoom/VICSpritePartEmitter arrays, 11 bandwidth_t helpers, 48 VIRaster members (new viraster.h),
+  VISoundDevice and VIHSprite accessors (VIArray/VIVector gained an inline operator[]).
+- NONMATCHING: VIMap insert/rotate/LinkFreeChain family (needs the same union alias as VIPool);
+  VIRaster::GetMaterialPalEntry (registers), EnableAllLights (one move scheduled differently), SetZBias (order of
+  register restores); VISoundDevice::NewPlayback/DeletePlayback (retail calls VILList::AddTail and VILNode::Remove
+  out of line, vilist.h inlines them), BeginAdpcmTransfer (store order).
+- Not listed: several symbol_addrs.txt sizes are wrong (they cover the next function or cut it short), e.g.
+  DestroyPool of VIMap/VIMultiMap, Allocate__t8VIVector1Z18VISceneDisplayElem, Clear__t7VIArray1Z14VIResourceElem.
+  VIArray<VIRadialFloraInst>::Allocate needs a VU0 matrix clear.
+- Follow-up: viraster_2.cpp and viraster_3.cpp still declare their own partial VIRaster; move them to viraster.h.
+- tu_check still reports 12 flag/language conflicts, in files this run did not add.
+
 ## 2026-12-25 (scheduled, 19:00-20:20 UTC): engine container instances, zigzag readers
 - 120 functions matched; 6,843 in total (38.576% of the main code; engine functions are counted apart).
 - engine: 108 VIPool/VIArray/VIList instances (Allocate, Next, DestroyPool, Add, Clear, Erase, Init, Insert, one End), in
