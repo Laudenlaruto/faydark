@@ -60,21 +60,26 @@ int VIMaterial::SetLayerColor(int layer, const VIColor32 &c)
     return 0;
 }
 
+#ifdef NONMATCHING
+// Not exact yet.
 VIColor32 VIMaterial::GetLayerColor(int layer) const
 {
     return layers[layer].color;
 }
+#endif
 
+#ifdef NONMATCHING
+// Register use differs (retail keeps two copies of the layer pointer).
 int VIMaterial::SetLayerModulate(int layer, int on)
 {
-    VIMaterialLayer &l = layers[layer];
     if (on)
-        l.flags |= 1;
+        layers[layer].flags |= 1;
     else
-        l.flags &= ~1;
+        layers[layer].flags &= ~1;
     dirty = 1;
     return 0;
 }
+#endif
 
 int VIMaterial::SetLayerBlendMode(int layer, VIAlphaBlendMode mode)
 {
