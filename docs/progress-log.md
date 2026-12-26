@@ -10,7 +10,7 @@ Newest first. One entry per working session / scheduled run.
 - NONMATCHING (reasons in the source): lgAudInit (new draft; our delay loop is unrolled), lgAudOpen, lgAudRead, lgAudARead,
   Get/SetMixer, SetPlayback/RecordingVolume, setup_mouse_device, the keyboard report functions, CreateReaderThread (store order of the
   thread parameters), mark_device_unplugged (retail sibling-calls SignalSema). Not started: KbmReaderThread.
-- A partial automatic pass swapping statements inside drafts (cut off for time, mostly src/main) found no other exact match;
+- An automatic pass swapping statements inside drafts (src/engine and src/lib/sce completed; src/main cut off for time) found no other exact match;
   Vehicle::msg_draw improved slightly (0.89 to 0.90 aligned).
 - tools/tu_check.py still reports supplement_crt0.cpp (C in the original) and vigui.cpp (division check) among its conflicts; neither file
   was touched.
