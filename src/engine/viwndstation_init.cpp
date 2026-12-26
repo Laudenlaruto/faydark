@@ -45,6 +45,8 @@ public:
     int mState;
 };
 
+#ifdef NONMATCHING
+// not yet matching: code is 8 bytes shorter than retail
 int VIWndStationLogin::Init()
 {
     VIWndEdit *edit = new VIWndEdit;
@@ -55,3 +57,4 @@ int VIWndStationLogin::Init()
     mState = 2;
     return 0;
 }
+#endif

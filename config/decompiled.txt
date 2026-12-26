@@ -8135,3 +8135,14 @@ VITrailFxBegin__Flif src/engine/vitrailfx_begin.cpp
 GetInetAddress__11VIUDPSocketP13VIInetAddressPCci src/engine/viudpsocket_address.cpp
 InitDMADoubleBuffer__8VIRaster src/engine/viraster_dmabuffer.cpp
 Load__6VIZoneUiiR8VILoaderi src/engine/vizone_leaf.cpp
+ParseSurfaceArray__10VIESFParse src/engine/viesfparse_zone_lists.cpp
+ParseZoneActors__10VIESFParse src/engine/viesfparse_zone_lists.cpp
+ParseZoneResources__10VIESFParse src/engine/viesfparse_zone_lists.cpp
+ParseZoneStaticLightings__10VIESFParse src/engine/viesfparse_zone_lists.cpp
+_$_13VISoundDevice src/engine/visounddevice_dtor.cpp
+_$_10VIFlatFile src/engine/viflatfile_dtor.cpp
+_$_11VIWndSplash src/engine/viwndsplash_dtor.cpp
+_$_9VIWndDnas src/engine/viwndsplash_dtor.cpp
+__12VITCPSocket2PCci src/engine/vitcpsocket2_ctor.cpp
+_$_12VITCPSocket2 src/engine/vitcpsocket2_ctor.cpp
+Clear__7VIRFont src/engine/virfont_clear.cpp
