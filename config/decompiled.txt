@@ -8079,3 +8079,16 @@ __9VIWndEula src/engine/viwndmessage_ctor.cpp
 __16VIParticleSprite src/engine/viparticlesprite_ctor.cpp
 __4VIUI src/engine/viui_ctor.cpp
 SetOrbitDistance__12VIWalkCameraf src/engine/viwalkcamera_orbit.cpp
+_$_14VIUITextScroll src/engine/viuitextscroll_dtor.cpp
+_$_20VIParticleDefinition src/engine/viparticledefinition_dtor.cpp
+_$_19VIFlatFileStructure src/engine/viflatfilestructure_dtor.cpp
+_$_7VIActor src/engine/viactor_dtor.cpp
+_$_9VIWadFile src/engine/viwadfile_dtor.cpp
+GetName__10VILanguage12VILanguageID src/engine/vilanguage_names.cpp
+GetIsoCode__10VILanguage12VILanguageID src/engine/vilanguage_names.cpp
+Initialize__19VIFlatFileDirectoryP19VIFlatFileDirectoryPCc src/engine/viflatfiledirectory_init.cpp
+ParseZoneBase__10VIESFParseUl src/engine/viesfparse_zone.cpp
+ParseZoneRoomStaticLightings__10VIESFParse src/engine/viesfparse_zone.cpp
+__12VIPointLight src/engine/vipointlight_ctor.cpp
+__11VIGUIDialog src/engine/viguidialog_ctor.cpp
+__19VIFlatFileDirectory src/engine/viflatfiledirectory_ctor.cpp
