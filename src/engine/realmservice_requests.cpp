@@ -1,4 +1,9 @@
 // The RealmGatewayAPI methods that send a request.
+// Not matching yet (absent from config/decompiled.txt): login, changePassword,
+// changeEmail, consumeKey and createAccount differ in a few instructions; logout,
+// touchSession, createAvatar, destroyAvatar, getPublicRooms and cancelGame leave
+// one delay slot filled where retail has a nop.
+
 // The new expressions here test the result for null before constructing, so the
 // engine declares operator new as not throwing.
 void* operator new(__SIZE_TYPE__) throw();

@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (scheduled, 03:00-04:20 UTC): engine RealmService
+- 257 functions matched; 7,426 in total (39.694% of the main code; engine functions are counted apart).
+- engine RealmService: message destructors, pack() serializers and type_info; request, response and notification
+  constructors (new realmservice_constructors.cpp); 30 of the RealmGatewayAPI request methods (new
+  realmservice_requests.cpp, class now in realmgatewayapi.h). basic_string is reproduced in basicstring.h.
+- NONMATCHING: the response unpack() functions, ReqGetRules::pack and the NotifyForcedLogout constructor (retail
+  stores read values back, as a byte-order helper would). 11 request methods (listed at the top of
+  realmservice_requests.cpp; drafts compile but are not registered).
+- Not declared: ctor/dtor/pack of the CreatePublicGame, MatchGame, RecordGameOutcome, StartGame and UpdateGameData
+  requests beyond what the gateway methods need; layouts of responses that hold vectors.
+- Follow-up: realmservice_resgetrealmstats.cpp still declares its own partial response classes that
+  realmservice.h now has. Some symbol_addrs.txt sizes are wrong (NotifyForcedLogout type_info; Notify destructors
+  appear as labels inside it), and that file is generated, so a run cannot fix them.
+- Unit queue: GameObject_3 is wip with 35 todo left and soundFlushCommandBuffer partial; neither was worked on.
+
 ## 2026-12-26 (scheduled, 01:10-02:30 UTC): engine messages, containers, bandwidth, VIRaster, accessors
 - 325 functions matched; 7,169 in total (38.786% of the main code; engine functions are counted apart).
 - engine: message destructors, VIMap/VIMultiMap/VISet members (new vimap.h), VIVector and VIList instances,
