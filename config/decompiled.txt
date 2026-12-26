@@ -7161,3 +7161,11 @@ UV1__12VIPrimBufferR10VIVect2S16 src/engine/viprimbuffer.cpp
 Normal__12VIPrimBufferR9VIVect3S8 src/engine/viprimbuffer.cpp
 Bones__12VIPrimBufferR9VIVect4U8 src/engine/viprimbuffer.cpp
 Weights__12VIPrimBufferR9VIVect4S8 src/engine/viprimbuffer.cpp
+Free__14VIEffectVolume src/engine/vieffectvolume.cpp
+SetDensity__14VIEffectVolumef src/engine/vieffectvolume.cpp
+SetFlags__14VIEffectVolumeUi src/engine/vieffectvolume.cpp
+Surface__C14VIEffectVolumei src/engine/vieffectvolume.cpp
+DetachAllResources__14VIEffectVolume src/engine/vieffectvolume.cpp
+GlobalFree__14VIEffectVolume src/engine/vieffectvolume.cpp
+OnResize__14VIEffectVolumeRC6VIBBox src/engine/vieffectvolume.cpp
+FreeParticles__14VIEffectVolume src/engine/vieffectvolume.cpp
