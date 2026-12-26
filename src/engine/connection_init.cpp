@@ -1,5 +1,24 @@
 // Small accessors of srs/connection_init. The classes are partial: only the members these functions touch.
 
+class route_t;
+class endpoint_t;
+class drdp_t;
+class buffer_t;
+class connection_t;
+void connection_destroy_buffer(connection_t *, buffer_t *);
+void connection_terminate(connection_t *, int, void *, int);
+void connection_close_internal(connection_t *, int);
+void connection_send(connection_t *, const void *, int, int);
+void route_set_simulated(route_t *, int, int, int);
+void route_set_bps_limit(route_t *, int);
+int route_get_bps_limit(route_t *);
+int route_get_bps_sent(route_t *);
+int route_get_bps_recv(route_t *);
+drdp_t *endpoint_get_drdp(endpoint_t *);
+int drdp_is_leader_endpoint(drdp_t *, unsigned long);
+void drdp_format_endpoint(char *, unsigned long);
+void *drdp_get_log(drdp_t *);
+
 class connection_t {
 public:
 
@@ -10,15 +29,30 @@ public:
     int f40;
     char pad44[0x48 - 0x44];
     long long f48;
-    long long f50;
-    char pad58[0x98 - 0x58];
+    unsigned long f50;
+    char f58[0x98 - 0x58];
     int f98;
     int f9C;
-    char padA0[0xAC - 0xA0];
+    char padA0[0xA4 - 0xA0];
+    int fA4;
+    char padA8[0xAC - 0xA8];
     int fAC;
     char padB0[0xB4 - 0xB0];
     int fB4;
-    char padB8[0x117C - 0xB8];
+    char padB8[0x1120 - 0xB8];
+    unsigned short f1120;
+    char pad1122[0x1124 - 0x1122];
+    unsigned short f1124;
+    unsigned short f1126;
+    unsigned short f1128[15];
+    char pad1146[0x1148 - 0x1146];
+    unsigned short f1148;
+    char pad114A[0x1158 - 0x114A];
+    unsigned long f1158;
+    char pad1160[0x1170 - 0x1160];
+    int f1170;
+    int f1174;
+    int f1178;
     int f117C;
 };
 
@@ -75,4 +109,160 @@ int connection_get_endpoint(connection_t * a0)
 int connection_get_time_last_instance_arrival(connection_t const * a0)
 {
     return a0->fAC;
+}
+
+int connection_get_vnode_offset(int a0)
+{
+    return a0 * 16 + 4;
+}
+
+void connection_destroy(connection_t *a0)
+{
+    connection_destroy_buffer(a0, 0);
+}
+
+int connection_is_closed(connection_t *a0)
+{
+    return (a0->f1120 >> 11) & 1;
+}
+
+void connection_set_route(connection_t *a0, route_t *a1)
+{
+    a0->f38 = (int)a1;
+}
+
+void connection_set_app_ptr(connection_t *a0, void *a1)
+{
+    a0->f3C = (int)a1;
+}
+
+int connection_has_instance_ack(connection_t *a0)
+{
+    return a0->f1120 & 0x40;
+}
+
+int connection_has_instance_remote(connection_t *a0)
+{
+    return a0->f1120 & 0x20;
+}
+
+void connection_terminate_reason(connection_t *a0, int a1, unsigned char a2)
+{
+    connection_terminate(a0, a1, &a2, 1);
+}
+
+int connection_is_terminated(connection_t *a0)
+{
+    return (a0->f1120 >> 8) & 1;
+}
+
+void connection_close(connection_t *a0)
+{
+    connection_close_internal(a0, 0);
+}
+
+void connection_close_now(connection_t *a0)
+{
+    connection_close_internal(a0, 1);
+}
+
+void connection_set_simulated(connection_t *a0, int a1, int a2, int a3)
+{
+    route_set_simulated(((route_t *)a0->f38), a1, a2, a3);
+}
+
+void connection_set_bps_limit(connection_t *a0, int a1)
+{
+    route_set_bps_limit(((route_t *)a0->f38), a1);
+}
+
+int connection_get_bps_limit(connection_t *a0)
+{
+    return route_get_bps_limit(((route_t *)a0->f38));
+}
+
+int connection_get_bps_sent(connection_t *a0)
+{
+    return route_get_bps_sent(((route_t *)a0->f38));
+}
+
+int connection_get_bps_recv(connection_t *a0)
+{
+    return route_get_bps_recv(((route_t *)a0->f38));
+}
+
+int connection_send_instance_push(const connection_t *a0)
+{
+    return a0->f1120 & 0x80;
+}
+
+void connection_get_arrival_history(connection_t *a0, unsigned long *a1)
+{
+    *a1 = a0->f1158;
+}
+
+void connection_get_arrival_number(connection_t *a0, unsigned short *a1)
+{
+    *a1 = a0->f1148;
+}
+
+void connection_get_timeout(connection_t *a0, int *a1)
+{
+    *a1 = a0->f1124;
+}
+
+void connection_get_ping_time(connection_t *a0, int *a1)
+{
+    *a1 = a0->f1126;
+    for (int i = 0; i < 15; i++) {
+        int v = a0->f1128[i];
+        *a1 = *a1 < v ? *a1 : v;
+    }
+}
+
+void connection_set_debug(connection_t *a0, int a1)
+{
+    if (a1) {
+        a0->f1120 |= 0x400;
+    } else {
+        a0->f1120 &= ~0x400;
+    }
+}
+
+int connection_get_debug(connection_t *a0)
+{
+    return (a0->f1120 >> 10) & 1;
+}
+
+int connection_get_leader(connection_t *a0)
+{
+    return drdp_is_leader_endpoint(endpoint_get_drdp(((endpoint_t *)a0->f34)), a0->f50);
+}
+
+void connection_set_failure(connection_t *a0, int a1, int a2, int a3)
+{
+    a0->f1170 = a1;
+    a0->f1174 = a2;
+    a0->f1178 = a3;
+}
+
+void connection_set_remote_id(connection_t *a0, unsigned long a1)
+{
+    a0->f50 = a1;
+    drdp_format_endpoint(a0->f58, a1);
+}
+
+void *connection_get_log(connection_t *a0)
+{
+    return drdp_get_log(endpoint_get_drdp(((endpoint_t *)a0->f34)));
+}
+
+int connection_get_debug_time(connection_t *a0)
+{
+    return a0->fA4 - a0->fB4 > 0 ? a0->fA4 : a0->fB4;
+}
+
+void connection_send_uns8(connection_t *a0, unsigned char a1)
+{
+    connection_send(a0, &a1, 1, 0xF9);
 }
