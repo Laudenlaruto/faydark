@@ -9,6 +9,7 @@ public:
 struct VILODLevel {
     int sprite;
     float distance;
+    int &Sprite() { return sprite; }
 };
 
 class VILODSprite {

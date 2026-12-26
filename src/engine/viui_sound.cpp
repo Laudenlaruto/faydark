@@ -34,5 +34,7 @@ int VIUI::SoundPlay(VIUISoundId id)
     char name[64];
     VIString::str16to8(name, 0x40, strings.GetString(id, 0));
     VIUISound *sound = GetUISound(id);
-    return sound ? SoundPlay(name, sound->volume) : -1;
+    if (!sound)
+        return -1;
+    return SoundPlay(name, sound->volume);
 }

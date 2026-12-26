@@ -7983,3 +7983,4 @@ RenderShadows__7VIScene                       src/engine/viscene_11.cpp
 AddOption__13VIGUIComboBoxPc                  src/engine/viguicombobox_add.cpp
 GetIntegerAttribute__17VIXMLCallbackDataPCci  src/engine/vixmlcallbackdata_2.cpp
 Stop__19VISpellEffectSystemi                  src/engine/vispelleffectsystem_stop.cpp
+SoundPlay__4VIUI11VIUISoundId                 src/engine/viui_sound.cpp
