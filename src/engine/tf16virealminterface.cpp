@@ -2,6 +2,7 @@
 #include "vimap.h"
 
 class VIColorBuffer;
+class VIXMLCallbackData;
 class VIEEBucket;
 class VIMaterial;
 class VIMaterialPal;
@@ -12,13 +13,12 @@ class VIRadialFloraModel;
 class VIRadialFloraSet;
 class VIRasterMaterialLRU;
 class VISurface;
-class VIXMLCallbackData;
 class VIZoneRoom;
 class VIZoneStaticTableElem;
 
-template VIList<void (**)(VIXMLCallbackData)>::VIList();
-template int VIList<void (**)(VIXMLCallbackData)>::Size() const;
-template int VIList<void (**)(VIXMLCallbackData)>::End() const;
+template VIList<void (*)(VIXMLCallbackData)>::VIList();
+template int VIList<void (*)(VIXMLCallbackData)>::Size() const;
+template int VIList<void (*)(VIXMLCallbackData)>::End() const;
 template VIPool<VIPrimBuffer *>::VIPool();
 template VIList<VIPrimBuffer *>::VIList();
 template VIPool<VIColorBuffer *>::VIPool();

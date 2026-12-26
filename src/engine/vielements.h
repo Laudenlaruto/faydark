@@ -5,7 +5,11 @@
 
 #include "vimath.h"
 
-struct VIActor { int unknown; };
+struct VIActor {
+    int unknown[40];
+    VIActor();
+    ~VIActor();
+} __attribute__((aligned(16)));
 // The member destroyed by VIArray<VICSpritePartEmitter>::DestroyPool (viparticleemitter.cpp has its own partial
 // declaration).
 class VIParticleEmitter {
@@ -28,7 +32,17 @@ struct VIHSpriteTrigger {
     VIHSpriteTrigger() { first = 0; second = 0; third = 0; }
 };
 struct VILoaderTrans { int unknown; };
-struct VIMaterial { int unknown; };
+// 0x90 bytes; only the matrix VIList<VIMaterial>'s element destructor destroys is placed.
+struct VIMaterialLayer {
+    int unknown0[4];
+    VIMatrix33 matrix;                                  // 0x10
+    int unknown[32 - sizeof(VIMatrix33) / sizeof(int)];
+};
+struct VIMaterial {
+    int unknown0[12];
+    VIMaterialLayer layers[3];                          // 0x30
+    VIMaterial();
+} __attribute__((aligned(16)));
 struct VIRadialFloraDist { int unknown[7]; };
 struct VIRadialFloraInst {
     VIMatrix44 matrix;
@@ -82,5 +96,13 @@ struct VIHSpriteNode {
     int unknownE0[8];
 };
 struct VISceneDisplayElem { int unknown[3]; };
+
+class VIXMLCallbackData;
+
+// VIList element; only the size is known.
+class VIScene {
+public:
+    struct VISceneOccup { int unknown[6]; };
+};
 
 #endif

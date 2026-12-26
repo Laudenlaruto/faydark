@@ -231,6 +231,7 @@ template <class T> int VIPool<T>::DestroyPool()
 template <class T> class VIList {
 public:
     struct Node {
+        Node() {}
         Node(const T &i) : item(i) {}
         T item;
         Node *next, *prev;
@@ -239,6 +240,7 @@ public:
     VIList();
     ~VIList();
     int Add(const T &item);
+    int Add(); // default-constructed item
     int Erase(int it);
     int Init();
     int Insert(const T &item, int before);
@@ -280,6 +282,22 @@ template <class T> int VIList<T>::Add(const T &item)
 {
     // Raw storage and a placement new, as in VIArray.
     Node *n = new (operator new(sizeof(Node))) Node(item);
+    if (!n)
+        return -1;
+    n->next = 0;
+    n->prev = tail;
+    if (tail)
+        tail->next = n;
+    tail = n;
+    if (!head)
+        head = n;
+    count++;
+    return (int)tail;
+}
+
+template <class T> int VIList<T>::Add()
+{
+    Node *n = new (operator new(sizeof(Node))) Node;
     if (!n)
         return -1;
     n->next = 0;
