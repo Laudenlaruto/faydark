@@ -127,7 +127,6 @@ int MCA_Process(int *result)
 }
 #endif
 
-#ifdef NONMATCHING
 extern const char D_00485BF8[];
 extern const char D_00475648[];
 extern const char *MCA_ErrorMsg;
@@ -174,9 +173,9 @@ void serviceResult(queueCmd *cmd, int *result)
             MCA_ErrorMsg = D_00475648;
             goto error;
         }
-        if (MCA_Result >= 0)
-            return;
-        break;
+        if (MCA_Result < 0)
+            break;
+        return;
     case 9:
         if (MCA_Result == 0)
             MCA_Formatted[cmd->a][cmd->b] = 1;
@@ -189,9 +188,9 @@ void serviceResult(queueCmd *cmd, int *result)
         break;
     case 2:
     case 7:
-        if (MCA_Result >= 0)
-            return;
-        break;
+        if (MCA_Result < 0)
+            break;
+        return;
     case 8:
         MCA_Present[cmd->a][cmd->b] = 0;
         if (cardType == 2) {
@@ -227,7 +226,6 @@ void serviceResult(queueCmd *cmd, int *result)
     if (MCA_Result < -9 || MCA_Result == -3)
         goto error;
 }
-#endif
 
 // Forgets everything known about the cards.
 void MCA_ClearInfo()

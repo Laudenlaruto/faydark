@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-26 (interactive, second): serviceResult
+- Matched (1): serviceResult (177 instructions). Two of its cases test `if (MCA_Result < 0) break; return;`, not `if (MCA_Result >= 0) return; break;`.
+
 ## 2026-12-26 (interactive): the rest of FireBomblet
 - Matched (3), all in plain code: FireBombletJr::msg_run (231 instructions), FireBombletJr's constructor (258), FireBomblet::bounce (188). The
   drafts had values wrong (the attack's damage, fxFlyingFire's arguments, the scorch mark's size, two constants, the spin's random part).

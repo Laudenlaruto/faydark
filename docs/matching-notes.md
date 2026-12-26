@@ -914,6 +914,13 @@ inline of its own (`area(r)`).
   in truth one branch went to the wrong place: without an owner, retail skips `isEnemy` and attacks. The comparison said so ("goes elsewhere",
   `!=` on a branch in match.py), and some 90 rewrites were tried without reading it.
 
+- **Which way round an early return is written** shows in the branch: `if (r < 0) break; return;` gives `bgez` to the exit and a jump to the
+  check, `if (r >= 0) return; break;` gives `bltz` to the check (`serviceResult`).
+- **One counter for the whole function**, as in Sony's C samples (`int i;` on top, used by the loops and by `i = 10000; while (i--);`), gives
+  another register than a counter of the inner block.
+- **`Point3` operators as members** (`a - b`, `a + b`, `a * s` inside the class) address array elements differently from the free ones of vec.h:
+  the arms of `SpellWizardBeam::run` need them, `OniBall::msg_run` needs the free ones.
+
 ## SDK library code (ee-gcc2.9, C)
 - **A `do { } while (0)` macro is not free** in ee-gcc2.9: a `return` or a copy loop inside one compiles differently from the same
   statements written out. Write the statements out.

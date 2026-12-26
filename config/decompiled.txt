@@ -8279,3 +8279,4 @@ __14VICameraEffect src/engine/viengine_ctors4.cpp
 msg_run__13FireBombletJr src/main/firebomblet.cpp
 __13FireBombletJrP11FireBomblet src/main/firebomblet.cpp
 bounce__11FireBomblet src/main/firebomblet.cpp
+serviceResult__FP8queueCmdPi src/main/mcaprocess.cpp
