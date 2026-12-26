@@ -3,15 +3,21 @@
 struct sceInetPollFd;
 extern "C" int sceInetPoll(void *, int, sceInetPollFd *, int, int);
 
+extern "C" void __wrap_free(void *);
+extern "C" char *__wrap_strdup(const char *);
+extern "C" int sceInetRecv(void *, int, int, void *, int, int *, int);
+
 class VITCPSocket2 {
 public:
+    void SetServer(const char *a0);
+    int Recv(char *a0, int a1, int *a2, int a3);
     int Poll(sceInetPollFd *a0, int a1, int a2);
     void SetPort(int a0);
     int IsConnected();
     int CanWrite();
     int CanRead();
 
-    char pad0[0x4 - 0x0];
+    char *f0;
     int f4;
     int f8;
     int fC;
@@ -42,4 +48,21 @@ int VITCPSocket2::CanRead()
 int VITCPSocket2::Poll(sceInetPollFd *a0, int a1, int a2)
 {
     return sceInetPoll(&f10, fC, a0, a1, a2);
+}
+
+void VITCPSocket2::SetServer(const char *a0)
+{
+    if (f0) {
+        __wrap_free(f0);
+        f0 = 0;
+    }
+    if (a0)
+        f0 = __wrap_strdup(a0);
+}
+
+int VITCPSocket2::Recv(char *a0, int a1, int *a2, int a3)
+{
+    if (f4C == -1)
+        return -1;
+    return sceInetRecv(&f10, fC, f4C, a0, a1, a2, a3);
 }

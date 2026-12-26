@@ -3,8 +3,11 @@ enum ModelType { ModelType_0 };
 
 extern "C" char *strncpy(char *, const char *, unsigned int);
 
+extern "C" void *memset(void *, int, unsigned int);
+
 class VIGUIDataModel {
 public:
+    void Initialize();
     void *GetName();
     void SetModelType(ModelType a0);
     ModelType GetModelType();
@@ -32,4 +35,10 @@ ModelType VIGUIDataModel::GetModelType()
 void VIGUIDataModel::SetName(const char *a0)
 {
     strncpy(name, a0, 0x1F);
+}
+
+void VIGUIDataModel::Initialize()
+{
+    memset(this, 0, 0x20);
+    SetModelType(ModelType_0);
 }

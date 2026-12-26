@@ -65,6 +65,8 @@ int bandwidth_get_bps_recv(bandwidth_t *);
 int bandwidth_get_process_interval_max(bandwidth_t *);
 void route_cache_address_to_route(route_cache_t *, const drdp_addr_t *, drdp_addr_t *, unsigned int);
 void route_cache_route_to_address(route_cache_t *, const drdp_addr_t *, drdp_addr_t *, unsigned int);
+drdp_t *route_get_drdp(route_t *);
+void route_destroy(route_t *);
 
 void drdp_addr_to_ipaddress(const drdp_addr_t *a0, ipaddress_t *a1)
 {
@@ -251,4 +253,12 @@ void *drdp_get_log(drdp_t *a0)
 int drdp_get_flush_interval(drdp_t *a0)
 {
     return bandwidth_get_process_interval_max((bandwidth_t *)a0->bandwidth);
+}
+
+void drdp_route_destroy(route_t *a0)
+{
+    drdp_t *drdp = route_get_drdp(a0);
+    vtree_remove((vtree_t *)(drdp->pad1C0 - 0x1C0 + 0x5C), a0);
+    vtree_remove((vtree_t *)(drdp->pad1C0 - 0x1C0 + 0x38), a0);
+    route_destroy(a0);
 }

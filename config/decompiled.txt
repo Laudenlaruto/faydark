@@ -7681,3 +7681,10 @@ Unload__13VIStringTable src/engine/vistringtable.cpp
 Close__4VIUI src/engine/viui.cpp
 Normalize__7VIVect2 src/engine/vivect2.cpp
 Distance__C7VIVect2RC7VIVect2 src/engine/vivect2.cpp
+connection_set_app_info__FP12connection_tPc src/engine/connection_init.cpp
+connection_is_sw_sw__FP12connection_t src/engine/connection_init.cpp
+drdp_route_destroy__FP7route_t src/engine/drdp_accessors.cpp
+Initialize__14VIGUIDataModel src/engine/viguidatamodel.cpp
+SetServer__12VITCPSocket2PCc src/engine/vitcpsocket2.cpp
+Recv__12VITCPSocket2PciPii src/engine/vitcpsocket2.cpp
+Clear__9VITrailFx src/engine/vitrailfx_clear.cpp

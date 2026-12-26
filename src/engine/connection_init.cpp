@@ -19,6 +19,10 @@ int drdp_is_leader_endpoint(drdp_t *, unsigned long);
 void drdp_format_endpoint(char *, unsigned long);
 void *drdp_get_log(drdp_t *);
 
+extern "C" void __wrap_free(void *);
+extern "C" char *__wrap_strdup(const char *);
+int drdp_is_software_endpoint(unsigned long);
+
 class connection_t {
 public:
 
@@ -265,4 +269,19 @@ int connection_get_debug_time(connection_t *a0)
 void connection_send_uns8(connection_t *a0, unsigned char a1)
 {
     connection_send(a0, &a1, 1, 0xF9);
+}
+
+void connection_set_app_info(connection_t *a0, char *a1)
+{
+    if (a0->f40) {
+        __wrap_free((void *)a0->f40);
+        a0->f40 = 0;
+    }
+    if (a1)
+        a0->f40 = (int)__wrap_strdup(a1);
+}
+
+int connection_is_sw_sw(connection_t *a0)
+{
+    return drdp_is_software_endpoint(a0->f48) && drdp_is_software_endpoint(a0->f50);
 }
