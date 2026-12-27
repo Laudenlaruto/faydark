@@ -8543,3 +8543,4 @@ RenderByVolume__6VIZoneR15VISceneRendVarsi src/engine/vibsp_queries.cpp
 RenderByFrustum__7VIWorldR15VISceneRendVars src/engine/viworld_terrain.cpp
 Vertex__10VIZoneRoomR7VIVect3 src/engine/vizone_rooms.cpp
 ShareParticleDefinition__16VIParticleSystemi src/engine/viparticlesystem_share.cpp
+IsActionComplete__9VICSpritei src/engine/vicsprite_action.cpp
