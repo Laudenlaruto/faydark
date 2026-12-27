@@ -11,7 +11,12 @@ void* operator new(__SIZE_TYPE__) throw();
 
 #ifndef SGI_VECTOR_H
 // SGI containers, declared only: engine units cannot include the library headers.
-template <class T> class allocator {};
+template <class T> class allocator {
+public:
+    allocator() {}
+    allocator(const allocator&) {}
+    ~allocator() {}
+};
 template <class T, class Alloc> class _Vector_base;
 template <class T, class Alloc>
 class _Vector_base {

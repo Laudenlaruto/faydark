@@ -87,7 +87,12 @@ public:
     }
 };
 
-template <class T> class allocator {};
+template <class T> class allocator {
+public:
+    allocator() {}
+    allocator(const allocator&) {}
+    ~allocator() {}
+};
 
 template <class T, class Alloc>
 class _Vector_base {

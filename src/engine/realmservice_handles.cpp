@@ -2,26 +2,17 @@
 
 namespace RealmService {
 
-#ifdef NONMATCHING
-// 7/9 aligned: retail keeps a 16-byte frame, likely from the STL vector's allocator temporary.
 MatchGameAttrsImp::MatchGameAttrsImp()
 {
 }
-#endif
 
-#ifdef NONMATCHING
-// 7/9 aligned: retail keeps a 16-byte frame, likely from the STL vector's allocator temporary.
 GameAttrsImp::GameAttrsImp()
 {
 }
-#endif
 
-#ifdef NONMATCHING
-// 7/9 aligned: retail keeps a 16-byte frame, likely from the STL vector's allocator temporary.
 GameStatsImp::GameStatsImp()
 {
 }
-#endif
 
 MatchGameAttrs::MatchGameAttrs() : imp(new MatchGameAttrsImp)
 {
