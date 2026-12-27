@@ -23,6 +23,10 @@ extern "C" void __wrap_free(void *);
 extern "C" char *__wrap_strdup(const char *);
 int drdp_is_software_endpoint(unsigned long);
 
+extern "C" int memcmp(const void *, const void *, unsigned int);
+extern "C" void _uassert(const char *, const char *, int);
+int endpoint_has_connection(const endpoint_t *, const connection_t *);
+
 class connection_t {
 public:
 
@@ -284,4 +288,26 @@ void connection_set_app_info(connection_t *a0, char *a1)
 int connection_is_sw_sw(connection_t *a0)
 {
     return drdp_is_software_endpoint(a0->f48) && drdp_is_software_endpoint(a0->f50);
+}
+
+int connection_get_key_offset(int index)
+{
+    int offset = -1;
+    if (!(0 <= index && index < 2))
+        _uassert("0 <= index && index < CONNECTION_KEY_COUNT", "../drdp/connection.cpp", 0x14A);
+    switch (index) {
+    case 0:
+        offset = 0x50;
+        break;
+    case 1:
+        offset = 0xB4;
+        break;
+    }
+    return offset;
+}
+
+bool connection_is_valid(const connection_t *connection)
+{
+    return memcmp(connection, "CONNECTION", 4) == 0
+        && endpoint_has_connection((endpoint_t *)connection->f34, connection);
 }

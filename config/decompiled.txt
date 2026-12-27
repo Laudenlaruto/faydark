@@ -8454,3 +8454,11 @@ buffer_read_packed_int16__FP8buffer_tPs src/engine/buffer_readm.cpp
 buffer_copy__FP8buffer_tT0i src/engine/buffer_readm.cpp
 buffer_readm__FP8buffer_tPvii src/engine/buffer_readm.cpp
 buffer_appendm__FP8buffer_tPCvii src/engine/buffer_readm.cpp
+route_get_vnode_offset__Fi src/engine/route_create.cpp
+route_get_key_offset__Fi src/engine/route_create.cpp
+route_is_valid__FP7route_t src/engine/route_create.cpp
+route_get_bps_limit__FP7route_t src/engine/route_create.cpp
+route_get_bps_recv__FP7route_t src/engine/route_create.cpp
+route_get_bps_sent__FP7route_t src/engine/route_create.cpp
+route_record_arrival__FP7route_ti src/engine/route_create.cpp
+route_unlink_connection__FP12connection_t src/engine/route_create.cpp
