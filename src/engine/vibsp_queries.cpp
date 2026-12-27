@@ -18,6 +18,9 @@ struct VIBspTree {
     VIBspNode &Node(int i) const { return nodes[i]; }
 };
 
+class VIRaster;
+class VICamera;
+
 struct VISceneProxQueryVars {
     int pass;
     char pad4[4];
@@ -85,9 +88,12 @@ struct VISceneRendVars {
     int pass;
     char pad4[8];
     VIRendCamera *camera; // 0xC
-    char pad10[8];
+    VIRaster *raster; // 0x10
+    char pad14[4];
     int count;       // 0x18
     VIVect3 *points; // 0x1C
+    char pad20[0x10];
+    int f30;
 };
 
 struct VISceneVisQueryVars {
@@ -132,6 +138,8 @@ public:
     int QueryVisible(int node, VISceneVisQueryVars &vars);
     int QueryVisibleLeaf(int leaf, VISceneVisQueryVars &vars);
     int RenderByVolume(VISceneRendVars &vars, int zone);
+    int SetPretranslations(VIRaster &raster, VICamera &camera);
+    int FindLeaf(const VIVect3 &p) const;
     int RenderByVolume(int node, VISceneRendVars &vars);
     int RenderLeaf(int leaf, VISceneRendVars &vars);
     int RenderByVolume(VISceneRendVars &vars);
@@ -826,3 +834,38 @@ int VIWorld::QueryVisible(int node, VISceneVisQueryVars &vars)
     }
     return 0;
 }
+
+int VIZone::RenderByVolume(VISceneRendVars &vars, int zone)
+{
+    vars.f30 = zone;
+    if (SetPretranslations(*vars.raster, *(VICamera *)vars.camera) < 0)
+        return -1;
+    if (tree.root) {
+        if (RenderByVolume(0, vars) < 0)
+            return -1;
+    } else {
+        if (RenderByVolume(0x40000000, vars) < 0)
+            return -1;
+    }
+    return 0;
+}
+
+#ifdef NONMATCHING
+// 40/48: retail forms the tree pointer (addiu a0,a0,0x44) before reading
+// root and orders the two returns differently.
+int VIZone::FindLeaf(const VIVect3 &p) const
+{
+    if (!tree.root)
+        return 0;
+    int node = 0;
+    do {
+        float d = tree.Node(node).Dist(p);
+        node &= 0x0FFFFFFF;
+        if (d >= 0.0f)
+            node = tree.Node(node).front;
+        else
+            node = tree.Node(node).back;
+    } while (!(node & 0x40000000));
+    return node & 0x0FFFFFFF;
+}
+#endif
