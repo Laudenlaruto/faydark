@@ -8471,3 +8471,4 @@ connection_is_valid__FPC12connection_t src/engine/connection_init.cpp
 connection_send__FP12connection_tPCvii src/engine/connection_init.cpp
 route_resort__FP12connection_t src/engine/route_create.cpp
 drdp_leader_set_connection__FP6drdp_tUlP12connection_t src/engine/drdp_assign_endpoint_block_master.cpp
+endpoint_is_valid__FPC10endpoint_t src/engine/endpoint_create.cpp
