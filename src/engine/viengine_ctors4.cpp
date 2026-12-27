@@ -83,19 +83,16 @@ public:
     float f54;
 };
 
-// NONMATCHING: the member stores are scheduled in another order.
-#ifdef NONMATCHING
 VISoundSprite::VISoundSprite()
 {
-    f54 = 1.0f;
+    f44 = -1;
     type = 9;
     f40 = -1;
+    f4C = 0;
     f48 = 0x10000000;
     f50 = 1;
-    f44 = -1;
-    f4C = 0;
+    f54 = 1.0f;
 }
-#endif
 
 struct VIVect3 {
     VIVect3() { x = 0; y = 0; z = 0; }

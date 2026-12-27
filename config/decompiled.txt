@@ -8558,3 +8558,4 @@ SetDistanceAtLevel__6Cameraif src/main/camera.cpp
 animInc__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
 animDec__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
 objectRadialDamage__FP10GameObjectG6Point3iffiii src/main/gameobject.cpp
+__13VISoundSprite src/engine/viengine_ctors4.cpp
