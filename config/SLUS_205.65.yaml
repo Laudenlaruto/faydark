@@ -3146,8 +3146,7 @@ segments:
       - [0x3D3DD8, cpp, decomp/drdp_accessors_2217]  # decompiled, see config/decompiled.txt
       - [0x3D3E68, asm, srs/drdp_get_route_endpoint]  # 1 funcs
       - [0x3D3F50, cpp, decomp/drdp_accessors_2218]  # decompiled, see config/decompiled.txt
-      - [0x3D3FE0, asm, srs/drdp_leader_set_connection]  # 1 funcs
-      - [0x3D4060, cpp, decomp/drdp_assign_endpoint_block_master_2219]  # decompiled, see config/decompiled.txt
+      - [0x3D3FE0, cpp, decomp/drdp_assign_endpoint_block_master_2219]  # decompiled, see config/decompiled.txt
       - [0x3D40C0, asm, srs/drdp_close_connections_to_endpoint]  # 8 funcs
       - [0x3D45C8, cpp, decomp/drdp_assign_endpoint_block_master_2220]  # decompiled, see config/decompiled.txt
       - [0x3D4880, asm, srs/drdp_get_leader_connections]  # 1 funcs
