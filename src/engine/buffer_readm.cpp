@@ -23,9 +23,8 @@ template <class T> inline void bufferRead(buffer_t *b, T *out)
 {
     if (b->pos + (int)sizeof(T) <= b->size && !b->error) {
         if (b->swap) {
-            char *to = (char *)out + sizeof(T) - 1;
             for (int i = 0; i < (int)sizeof(T); i++)
-                *to-- = b->data[b->pos + i];
+                (&((char *)out)[(int)sizeof(T) - i])[-1] = b->data[b->pos + i];
         } else {
             memcpy(out, b->data + b->pos, sizeof(T));
         }
