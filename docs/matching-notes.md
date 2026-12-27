@@ -1054,3 +1054,5 @@ inline of its own (`area(r)`).
 - **A midpoint in a ray walk** is written per component (`mid.x = (end.x - start.x) * t + start.x`), not with VIVect3 operators.
 - **Dot-product register order** may need two statements: `float time = a - b; time *= k;`.
 - **`result = F(..) != 0;` and `if (F(..)) result = 1;`** differ (`sltu` against `movn`).
+- **Constructors the permuter farm can't set up** (`setup_failed`) are still worth an exhaustive search over the order of their member
+  stores: VISoundSprite's constructor matched that way.

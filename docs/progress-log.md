@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (worker run, third): permuting statement order by hand
+- Matched (1): VISoundSprite's constructor, by trying every order of its member stores (9374940b).
+- No newly matching drafts in a sweep of src/main and src/engine (only the two known VIPool FAKEMATCHes).
+- Tried without a match, drafts unchanged: the RealmService message destructors (retail `bnez`, ours `bnezl` at the first
+  string's dealloc; header variants and flags don't move it), VIObjFile Read/Write (the two operands of one `addu` are
+  reversed), P_GetSplineTrailPos, Orc's constructor, playerRecomputeDamage, SpellBlessed's constructor ($s7/$s8 swap),
+  ExplodeArrowProjectile::terminate (needs the max.s operand order).
+- Automated searches over statement order and over operand order (`+ * == <`) in the other same-size near misses found
+  no further match.
+
 ## 2026-12-27 (interactive, third): SpellWizardBeam::run and the min.s helper
 - Matched (8): SpellWizardBeam::run (1908 instructions), SpellHarmTouch::run, Camera::SetZoomDistance, DisableZooming and SetDistanceAtLevel,
   animInc, animDec, objectRadialDamage. All use a small minimum in inline assembly (docs/matching-notes.md); the beam also has two switched-off
