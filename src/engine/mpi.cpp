@@ -112,6 +112,7 @@ extern "C" {
 mp_err mp_init_size(mp_int* mp, mp_size prec);
 mp_err mp_copy(mp_int* from, mp_int* to);
 void mp_clear(mp_int* mp);
+mp_err mp_neg(mp_int* a, mp_int* b);
 void mp_zero(mp_int* mp);
 mp_err mp_add(mp_int* a, mp_int* b, mp_int* c);
 mp_err mp_sub(mp_int* a, mp_int* b, mp_int* c);
@@ -207,7 +208,10 @@ mp_err mp_copy(mp_int* from, mp_int* to)
     {
         mp_digit* tmp;
 
-        if (ALLOC(to) < USED(from)) {
+        if (ALLOC(to) >= USED(from)) {
+            s_mp_setz(DIGITS(to) + USED(from), ALLOC(to) - USED(from));
+            s_mp_copy(DIGITS(from), DIGITS(to), USED(from));
+        } else {
             if ((tmp = (mp_digit*)s_mp_alloc(USED(from), sizeof(mp_digit))) == 0)
                 return MP_MEM;
 
@@ -220,9 +224,6 @@ mp_err mp_copy(mp_int* from, mp_int* to)
 
             DIGITS(to) = tmp;
             ALLOC(to) = USED(from);
-        } else {
-            s_mp_setz(DIGITS(to) + USED(from), ALLOC(to) - USED(from));
-            s_mp_copy(DIGITS(from), DIGITS(to), USED(from));
         }
 
         USED(to) = USED(from);
@@ -256,8 +257,6 @@ void mp_clear(mp_int* mp)
 
 void mp_clear_array(mp_int mp[], int count)
 {
-    ARGCHKV(mp != 0 && count > 0);
-
     while (--count >= 0)
         mp_clear(&mp[count]);
 }
@@ -316,18 +315,16 @@ mp_err mp_add_d(mp_int* a, mp_digit d, mp_int* b)
         return res;
 
     if (SIGN(b) == MP_ZPOS) {
-        if ((res = s_mp_add_d(b, d)) != MP_OKAY)
-            return res;
+        res = s_mp_add_d(b, d);
     } else if (s_mp_cmp_d(b, d) >= 0) {
-        if ((res = s_mp_sub_d(b, d)) != MP_OKAY)
-            return res;
+        res = s_mp_sub_d(b, d);
     } else {
         SIGN(b) = MP_ZPOS;
 
         DIGIT(b, 0) = d - DIGIT(b, 0);
     }
 
-    return MP_OKAY;
+    return res;
 }
 
 mp_err mp_sub_d(mp_int* a, mp_digit d, mp_int* b)
@@ -346,9 +343,9 @@ mp_err mp_sub_d(mp_int* a, mp_digit d, mp_int* b)
         if ((res = s_mp_sub_d(b, d)) != MP_OKAY)
             return res;
     } else {
-        SIGN(b) = MP_NEG;
-
+        mp_neg(b, b);
         DIGIT(b, 0) = d - DIGIT(b, 0);
+        SIGN(b) = MP_NEG;
     }
 
     if (s_mp_cmp_d(b, 0) == 0)
@@ -363,13 +360,13 @@ mp_err mp_mul_d(mp_int* a, mp_digit d, mp_int* b)
 
     ARGCHK(a != 0 && b != 0, MP_BADARG);
 
-    if ((res = mp_copy(a, b)) != MP_OKAY)
-        return res;
-
     if (d == 0) {
         mp_zero(b);
         return MP_OKAY;
     }
+
+    if ((res = mp_copy(a, b)) != MP_OKAY)
+        return res;
 
     return s_mp_mul_d(b, d);
 }
@@ -1114,7 +1111,9 @@ int mp_iseven(mp_int* a)
 {
     ARGCHK(a != 0, 0);
 
-    return !(mp_digit)(DIGIT(a, 0) & 1);
+    mp_digit odd = DIGIT(a, 0) & 1;
+
+    return !odd;
 }
 
 mp_err mp_read_signed_bin(mp_int* mp, unsigned char* str, int len)
@@ -1175,6 +1174,9 @@ int mp_unsigned_bin_size(mp_int* mp)
     int count;
 
     ARGCHK(mp != 0, 0);
+
+    if (USED(mp) == 1 && DIGIT(mp, 0) == 0)
+        return 1;
 
     count = (USED(mp) - 1) * sizeof(mp_digit);
 
@@ -1415,8 +1417,6 @@ mp_err s_mp_pad(mp_int* mp, mp_size min)
 
         if (min > ALLOC(mp) && (res = s_mp_grow(mp, min)) != MP_OKAY)
             return res;
-        else
-            s_mp_setz(DIGITS(mp) + USED(mp), min - USED(mp));
 
         USED(mp) = min;
     }
@@ -2000,7 +2000,7 @@ char s_mp_todigit(int val, int r, int low)
 {
     char ch;
 
-    if (val >= r)
+    if (val < 0 || val >= r)
         return 0;
 
     ch = s_dmap_1[val];

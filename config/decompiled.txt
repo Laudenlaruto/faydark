@@ -8400,3 +8400,12 @@ s_mp_cmp__FP6mp_intT0 src/engine/mpi.cpp
 s_mp_cmp_d__FP6mp_intUs src/engine/mpi.cpp
 s_mp_ispow2__FP6mp_int src/engine/mpi.cpp
 s_mp_ispow2d__FUs src/engine/mpi.cpp
+mp_copy src/engine/mpi.cpp
+mp_sub_d src/engine/mpi.cpp
+mp_read_unsigned_bin src/engine/mpi.cpp
+s_mp_pad__FP6mp_intUi src/engine/mpi.cpp
+mp_clear_array src/engine/mpi.cpp
+mp_add_d src/engine/mpi.cpp
+mp_mul_d src/engine/mpi.cpp
+mp_unsigned_bin_size src/engine/mpi.cpp
+s_mp_todigit__Fiii src/engine/mpi.cpp
