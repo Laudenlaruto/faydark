@@ -111,7 +111,7 @@ int mode;
 #ifndef NO_DSA
 	if (pkey->type == EVP_PKEY_DSA)
 		{
-		int ret=pkey->save_parameters=mode;
+		int ret=pkey->save_parameters;
 
 		if (mode >= 0)
 			pkey->save_parameters=mode;
@@ -183,9 +183,9 @@ EVP_PKEY *a,*b;
 		if (	BN_cmp(a->pkey.dsa->p,b->pkey.dsa->p) ||
 			BN_cmp(a->pkey.dsa->q,b->pkey.dsa->q) ||
 			BN_cmp(a->pkey.dsa->g,b->pkey.dsa->g))
-			return(0);
-		else
 			return(1);
+		else
+			return(0);
 		}
 #endif
 	return(-1);

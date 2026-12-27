@@ -3,6 +3,9 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (11): BN_CTX_new, BN_bin2bn, BN_mask_bits, BN_mod_exp2_mont, BN_mod_inverse, BN_new, BN_usub, BUF_MEM_free, EVP_PKEY_cmp_parameters, EVP_PKEY_save_parameters, bn_fix_top. RSA's big number part has no error reports (BNerr is empty) and bn_fix_top is a function; BUF_MEM_free accepts NULL; EVP_PKEY_save_parameters returns the old value.
+
+## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (8): BN_set_word, EVP_DecryptFinal, EVP_DecryptUpdate, EVP_EncryptUpdate, X509_NAME_ENTRY_new, X509_NAME_hash, X509_NAME_new, X509_new. The cipher buffers are 32 bytes (EVP_MAX_IV_LENGTH), sizes are compared as int, and X509, X509_NAME clear their extra field.
 
 ## 2026-12-27 (interactive, eighth): SSLeay 0.9.1b

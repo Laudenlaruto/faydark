@@ -8669,6 +8669,7 @@ BIO_s_file src/lib/ssleay-0.9.1b/crypto/bio/bss_file.c
 BN_add src/lib/ssleay-0.9.1b/crypto/bn/bn_add.c
 BN_sub src/lib/ssleay-0.9.1b/crypto/bn/bn_add.c
 BN_uadd src/lib/ssleay-0.9.1b/crypto/bn/bn_add.c
+BN_usub src/lib/ssleay-0.9.1b/crypto/bn/bn_add.c
 bn_add_words src/lib/ssleay-0.9.1b/crypto/bn/bn_asm.c
 bn_mul_add_words src/lib/ssleay-0.9.1b/crypto/bn/bn_asm.c
 bn_mul_words src/lib/ssleay-0.9.1b/crypto/bn/bn_asm.c
@@ -8676,8 +8677,12 @@ bn_sqr_words src/lib/ssleay-0.9.1b/crypto/bn/bn_asm.c
 bn_sub_words src/lib/ssleay-0.9.1b/crypto/bn/bn_asm.c
 BN_mod src/lib/ssleay-0.9.1b/crypto/bn/bn_div.c
 BN_mod_mul src/lib/ssleay-0.9.1b/crypto/bn/bn_exp.c
+BN_mod_exp2_mont src/lib/ssleay-0.9.1b/crypto/bn/bn_exp2.c
+BN_mod_inverse src/lib/ssleay-0.9.1b/crypto/bn/bn_gcd.c
 BN_CTX_free src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_CTX_init src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
+BN_CTX_new src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
+BN_bin2bn src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_bn2bin src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_clear_free src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_cmp src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
@@ -8685,10 +8690,13 @@ BN_dup src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_free src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_init src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_is_bit_set src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
+BN_mask_bits src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
+BN_new src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_set_bit src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_set_word src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_ucmp src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_value_one src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
+bn_fix_top src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_MONT_CTX_free src/lib/ssleay-0.9.1b/crypto/bn/bn_mont.c
 BN_MONT_CTX_init src/lib/ssleay-0.9.1b/crypto/bn/bn_mont.c
 BN_MONT_CTX_new src/lib/ssleay-0.9.1b/crypto/bn/bn_mont.c
@@ -8696,6 +8704,7 @@ bn_mul_normal src/lib/ssleay-0.9.1b/crypto/bn/bn_mul.c
 BN_div_word src/lib/ssleay-0.9.1b/crypto/bn/bn_word.c
 BN_mod_word src/lib/ssleay-0.9.1b/crypto/bn/bn_word.c
 BN_mul_word src/lib/ssleay-0.9.1b/crypto/bn/bn_word.c
+BUF_MEM_free src/lib/ssleay-0.9.1b/crypto/buffer/buffer.c
 BUF_MEM_new src/lib/ssleay-0.9.1b/crypto/buffer/buffer.c
 BUF_strdup src/lib/ssleay-0.9.1b/crypto/buffer/buffer.c
 des_decrypt3 src/lib/ssleay-0.9.1b/crypto/des/des_enc.c
@@ -8738,9 +8747,11 @@ EVP_md2 src/lib/ssleay-0.9.1b/crypto/evp/m_md2.c
 EVP_md5 src/lib/ssleay-0.9.1b/crypto/evp/m_md5.c
 EVP_sha1 src/lib/ssleay-0.9.1b/crypto/evp/m_sha1.c
 EVP_PKEY_assign src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
+EVP_PKEY_cmp_parameters src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
 EVP_PKEY_free src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
 EVP_PKEY_missing_parameters src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
 EVP_PKEY_new src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
+EVP_PKEY_save_parameters src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
 EVP_PKEY_size src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
 EVP_PKEY_type src/lib/ssleay-0.9.1b/crypto/evp/p_lib.c
 CRYPTO_dup_ex_data src/lib/ssleay-0.9.1b/crypto/ex_data.c

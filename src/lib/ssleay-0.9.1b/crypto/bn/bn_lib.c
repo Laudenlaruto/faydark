@@ -294,6 +294,19 @@ BIGNUM *a;
 	memset(a,0,sizeof(BIGNUM));
 	}
 
+void bn_fix_top(a)
+BIGNUM *a;
+	{
+	BN_ULONG *ftl;
+
+	if (a->top > 0)
+		{
+		for (ftl= &(a->d[a->top-1]); a->top > 0; a->top--)
+			if (*(ftl--)) break;
+		}
+	}
+
+#line 297
 BIGNUM *BN_new()
 	{
 	BIGNUM *ret;

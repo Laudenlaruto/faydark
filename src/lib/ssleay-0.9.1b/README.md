@@ -12,6 +12,9 @@ taken from the original source here; they are not decompiled code. `config/decom
   - `crypto/crypto.h`: `Malloc`, `Free`... are RSA's `R_malloc`, `R_free`...
   - RSA's structures have an extra `int` in places (`references_`, `extra_`: X509, X509_NAME, X509_NAME_ENTRY, BN_CTX, BN_MONT_CTX, SSL).
   - RSA's numbers for errors and functions (`*_F_*`, `*_R_*`; `ERR_R_*_LIB` is the library + 2048), `NUM_NID`, and `MIN_NODES` in stack.c.
+  - The big number part has no error reports (`BNerr` is empty) and `bn_fix_top` is a function, not a macro. `EVP_MAX_IV_LENGTH` is 32.
+  - Single functions changed as RSA's instructions show: BUF_MEM_free, EVP_PKEY_save_parameters, EVP_PKEY_cmp_parameters, X509_new,
+    X509_NAME_new, X509_NAME_ENTRY_new, X509_NAME_hash, BN_set_word.
   - `crypto/rc4/rc4_skey.c`: `RC4_options` returns "rc4(i f)".
   - `#line` directives: RSA's files had other headers and a few lines more or less, and the line number is part of the code.
 - **`sys/`:** stand-ins for the C library headers, as for libxml2.

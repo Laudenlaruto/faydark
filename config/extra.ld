@@ -5,6 +5,7 @@ PROVIDE("_4item$picGroup" = _fbss);
 PROVIDE(block = block_011B1E08);
 /* SSLeay (src/lib/ssleay-0.9.1b): file-static names the retail symbol table does not have; the addresses are those the matching functions use */
 PROVIDE(ASN1_TYPE_component_free = 0x012BB818);
+PROVIDE(BN_MONT_CTX_set = 0x012C3D38);
 PROVIDE(CRYPTO_add_lock = 0x012E00A0);
 PROVIDE(EVP_PKEY_free_it = 0x012D9E98);
 PROVIDE(SSLv3_data = 0x012EDE00);

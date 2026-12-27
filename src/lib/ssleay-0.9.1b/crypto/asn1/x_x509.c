@@ -97,6 +97,7 @@ unsigned char **pp;
 	}
 
 #line 57
+#line 56
 X509 *d2i_X509(a,pp,length)
 X509 **a;
 unsigned char **pp;
