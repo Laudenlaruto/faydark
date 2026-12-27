@@ -8915,3 +8915,8 @@ s_mp_sqr__FP6mp_int src/lib/libtomcrypt-0.75/mpi.c
 s_mp_sub__FP6mp_intT0 src/lib/libtomcrypt-0.75/mpi.c
 s_mp_sub_d__FP6mp_intUs src/lib/libtomcrypt-0.75/mpi.c
 s_mp_todigit__Fiii src/lib/libtomcrypt-0.75/mpi.c
+rijndael_setup src/lib/libtomcrypt-old/aes.c
+rijndael_ecb_encrypt src/lib/libtomcrypt-old/aes.c
+rijndael_ecb_decrypt src/lib/libtomcrypt-old/aes.c
+rijndael_test src/lib/libtomcrypt-old/aes.c
+rijndael_keysize src/lib/libtomcrypt-old/aes.c

@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): rijndael, from a LibTomCrypt before 0.75
+- Matched (5): rijndael_setup, rijndael_ecb_encrypt (1368 instructions), rijndael_ecb_decrypt (1379), rijndael_test, rijndael_keysize.
+- 0.75's aes.c put back to the older version the game has (src/lib/libtomcrypt-old/README.md): error texts, no argument checks, 32-bit
+  variables with 64-bit constants, bytes loaded one by one.
+
 ## 2026-12-27 (interactive): LibTomCrypt's mpi.c
 - Matched (14): mp_cmp_int, mp_exptmod, mp_exptmod_d, mp_gcd, mp_invmod, mp_iseven, mp_lcm, mp_set_int, mp_xgcd, s_mp_div__FP6mp_intT0, s_mp_mul__FP6mp_intT0, s_mp_reduce__FP6mp_intN20, s_mp_sqr__FP6mp_int, s_mp_sub__FP6mp_intT0.
 - The big number functions now come from the original source, mpi.c of LibTomCrypt 0.75 (Michael J. Fromberger, free for all purposes), compiled as C++ with
