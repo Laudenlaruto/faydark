@@ -3,9 +3,9 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-27 (worker run, second): VIZone and VIWorld queries
-- Matched (69 new lines in config/decompiled.txt, 42.668% main code): the VIZone / VIWorld engine queries (forwarders,
+- Matched (70 new lines in config/decompiled.txt): the VIZone / VIWorld engine queries (forwarders,
   BSP point, volume, ray and environment-ray walks, leaf and room tests, render-by-volume and by-frustum),
-  VIZoneRoom::Vertex and VIParticleSystem::ShareParticleDefinition.
+  VIZoneRoom::Vertex, VIParticleSystem::ShareParticleDefinition and VICSprite::IsActionComplete.
 - Kept under NONMATCHING: VIZone::FindLeaf (retail forms the tree pointer before reading the root and orders the returns
   differently), VIWorld::CalcTerrainProfile, CalcTerrainCell and CalcTerrainCellBVolume (registers and load order, far
   from matching).
