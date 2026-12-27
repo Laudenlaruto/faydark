@@ -21,6 +21,8 @@ src/main/typeinfo5.cpp  -finline-functions -fkeep-inline-functions
 src/engine/*    -mcheck-zero-division
 # Retail addresses cerr and the malloc handler absolutely in the expanded allocator code.
 src/engine/sgivector_assign.cpp  -G0
+# MPI: retail defers the small functions to the end (inlining) and addresses its globals absolutely.
+src/engine/mpi.cpp  -finline-functions -G0
 
 # C libraries (Sony SDK, newlib, zlib, libxml2, crypto, network): zero checks on.
 src/lib/*       -mcheck-zero-division
