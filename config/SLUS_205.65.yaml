@@ -2852,16 +2852,15 @@ segments:
       - [0x398AF0, cpp, decomp/vistaticlighting_2041]  # decompiled, see config/decompiled.txt
       - [0x398B38, cpp, decomp/vistaticlighting_release_2042]  # decompiled, see config/decompiled.txt
       - [0x398BC8, asm, srs/VIStaticLighting]  # 1 funcs
-      - [0x398C48, asm, srs/buffer_readm]  # 6 funcs
-      - [0x399370, cpp, decomp/buffer_readm_2043]  # decompiled, see config/decompiled.txt
+      - [0x398C48, cpp, decomp/buffer_readm_2043]  # decompiled, see config/decompiled.txt
+      - [0x398F28, asm, srs/buffer_append_packed_uns64]  # 4 funcs
+      - [0x399370, cpp, decomp/buffer_readm_2044]  # decompiled, see config/decompiled.txt
       - [0x399390, asm, srs/little_endian]  # 3 funcs
-      - [0x399458, cpp, decomp/buffer_readm_2044]  # decompiled, see config/decompiled.txt
-      - [0x3994C0, asm, srs/buffer_swap]  # 2 funcs
-      - [0x3995B0, cpp, decomp/buffer_readm_2045]  # decompiled, see config/decompiled.txt
+      - [0x399458, cpp, decomp/buffer_readm_2045]  # decompiled, see config/decompiled.txt
+      - [0x3994C0, asm, srs/buffer_swap]  # 1 funcs
+      - [0x399500, cpp, decomp/buffer_readm_2046]  # decompiled, see config/decompiled.txt
       - [0x39A538, asm, srs/buffer_append_double]  # 1 funcs
-      - [0x39A600, cpp, decomp/buffer_readm_2046]  # decompiled, see config/decompiled.txt
-      - [0x39A620, asm, srs/buffer_append_packed_int16]  # 2 funcs
-      - [0x39A6D0, cpp, decomp/buffer_readm_2047]  # decompiled, see config/decompiled.txt
+      - [0x39A600, cpp, decomp/buffer_readm_2047]  # decompiled, see config/decompiled.txt
       - [0x39B440, cpp, decomp/trees_2048]  # decompiled, see config/decompiled.txt
       - [0x39D8D8, cpp, decomp/vifrustum_2049]  # decompiled, see config/decompiled.txt
       - [0x39DE58, asm, srs/VIStation]  # 1 funcs

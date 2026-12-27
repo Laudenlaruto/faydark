@@ -8449,3 +8449,8 @@ buffer_read_offset_int32__FP8buffer_tPii src/engine/buffer_readm.cpp
 buffer_read_offset_uns32__FP8buffer_tPUiUi src/engine/buffer_readm.cpp
 buffer_read_offset_int64__FP8buffer_tPll src/engine/buffer_readm.cpp
 buffer_read_offset_uns64__FP8buffer_tPUlUl src/engine/buffer_readm.cpp
+buffer_append_packed_int16__FP8buffer_ts src/engine/buffer_readm.cpp
+buffer_read_packed_int16__FP8buffer_tPs src/engine/buffer_readm.cpp
+buffer_copy__FP8buffer_tT0i src/engine/buffer_readm.cpp
+buffer_readm__FP8buffer_tPvii src/engine/buffer_readm.cpp
+buffer_appendm__FP8buffer_tPCvii src/engine/buffer_readm.cpp

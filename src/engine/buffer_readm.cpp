@@ -462,3 +462,123 @@ void buffer_append_offset_uns64(buffer_t *b, unsigned long value, unsigned long 
     unsigned long delta = value - base;
     bufferAppend(b, delta);
 }
+
+void buffer_append_packed_int16(buffer_t *b, short value)
+{
+    int sign = 0;
+    if (value < 0) {
+        value = ~value;
+        sign = 1;
+    }
+    value <<= 1;
+    value |= sign;
+    buffer_append_packed_uns64(b, value);
+}
+
+void buffer_read_packed_int16(buffer_t *b, short *out)
+{
+    unsigned long v;
+    buffer_read_packed_uns64(b, &v);
+    unsigned long bit = v & 1;
+    int negative = bit;
+    short value = v >> 1;
+    if (negative)
+        value = ~value;
+    *out = value;
+}
+
+void buffer_copy(buffer_t *from, buffer_t *to, int n)
+{
+    if (from->pos + n <= from->size) {
+        if (to->pos + n <= to->size) {
+            memcpy(to->data + to->pos, from->data + from->pos, n);
+            from->pos += n;
+            to->pos += n;
+        } else {
+            from->pos += n;
+            to->error = 1;
+        }
+    } else {
+        from->error = 1;
+        to->error = 1;
+    }
+}
+
+static inline void bufferReadBytes(buffer_t *b, char *out, int size)
+{
+    if (b->pos + size <= b->size && !b->error) {
+        if (b->swap) {
+            for (int i = 0; i < size; i++)
+                (&out[size - i])[-1] = b->data[b->pos + i];
+        } else {
+            memcpy(out, b->data + b->pos, size);
+        }
+        b->pos += size;
+    } else {
+        b->error = 1;
+    }
+}
+
+static inline void bufferAppendBytes(buffer_t *b, const char *in, int size)
+{
+    if (b->readOnly)
+        return;
+    if (b->pos + size <= b->size && !b->error) {
+        if (b->swap) {
+            for (int i = 0; i < size; i++)
+                b->data[b->pos + i] = (&in[size - i])[-1];
+        } else {
+            memcpy(b->data + b->pos, in, size);
+        }
+        b->pos += size;
+    } else {
+        b->error = 1;
+    }
+}
+
+void buffer_readm(buffer_t *b, void *out, int size, int n)
+{
+    if (b->pos + size * n <= b->size && !b->error) {
+        if (b->swap) {
+            for (int i = 0; i < n; i++)
+                bufferReadBytes(b, (char *)out + size * i, size);
+        } else {
+            memcpy(out, b->data + b->pos, size * n);
+            b->pos += size * n;
+        }
+    }
+}
+
+void buffer_appendm(buffer_t *b, const void *in, int size, int n)
+{
+    if (b->pos + size * n <= b->size && !b->error) {
+        if (b->swap) {
+            for (int i = 0; i < n; i++)
+                bufferAppendBytes(b, (const char *)in + size * i, size);
+        } else {
+            memcpy(b->data + b->pos, in, size * n);
+            b->pos += size * n;
+        }
+    }
+}
+
+void buffer_append_string(buffer_t *b, const char *s)
+{
+    for (int i = 0; s[i] && !b->error; i++)
+        bufferAppend(b, s[i]);
+    bufferAppend(b, '\0');
+}
+
+void buffer_read_string(buffer_t *b, char *out, int size)
+{
+    int i = 0;
+    for (;;) {
+        char c;
+        bufferRead(b, &c);
+        if (!c || b->error)
+            break;
+        if (i < size - 1)
+            out[i++] = c;
+    }
+    out[i] = '\0';
+}
