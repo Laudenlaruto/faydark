@@ -76,6 +76,20 @@ struct VIZoneRoomArray {
     VIZoneRoom &operator[](int i) const { return data[i]; }
 };
 
+struct VIRendCamera {
+    char pad0[0x1C];
+    VIVect3 position; // 0x1C
+};
+
+struct VISceneRendVars {
+    int pass;
+    char pad4[8];
+    VIRendCamera *camera; // 0xC
+    char pad10[8];
+    int count;       // 0x18
+    VIVect3 *points; // 0x1C
+};
+
 struct VISceneIntersectVars {
     int pass;
     char pad4[0x28];
@@ -105,6 +119,10 @@ struct VIIntArray {
 
 class VIZone {
 public:
+    int RenderByVolume(VISceneRendVars &vars, int zone);
+    int RenderByVolume(int node, VISceneRendVars &vars);
+    int RenderLeaf(int leaf, VISceneRendVars &vars);
+    int RenderByVolume(VISceneRendVars &vars);
     int InsertActor(int node, VISceneInsertVars &vars);
     int InsertActor(VISceneInsertVars &vars);
     int QueryIntersection(VISceneIntersectVars &vars);
@@ -136,6 +154,7 @@ public:
 
 class VIWorld {
 public:
+    int RenderByVolume(int node, VISceneRendVars &vars);
     int InsertActor(int node, VISceneInsertVars &vars);
     int StreamLeaf(int leaf, VISceneStreamRadialVars &vars);
     int Stream(int node, VISceneStreamRadialVars &vars);
@@ -380,6 +399,51 @@ int VIZone::Stream(int node, VISceneStreamRadialVars &vars)
     return 0;
 }
 
+int VIZone::RenderByVolume(int node, VISceneRendVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+            return RenderLeaf(node & 0x0FFFFFFF, vars);
+        node &= 0x0FFFFFFF;
+    }
+    int front = 0;
+    int back = 0;
+    for (int i = 0; i < vars.count; i++) {
+        if (tree.Node(node).Dist(vars.points[i]) > 0.0f) {
+            front = 1;
+            if (back)
+                break;
+        } else {
+            back = 1;
+            if (front)
+                break;
+        }
+    }
+    int behind = 0;
+    if (tree.Node(node).Dist(vars.camera->position) < 0.0f)
+        behind = 1;
+    if (behind) {
+        if (front) {
+            if (RenderByVolume(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (RenderByVolume(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    } else {
+        if (back) {
+            if (RenderByVolume(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+        if (front) {
+            if (RenderByVolume(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
 int VIWorld::QueryProximal(int node, VISceneProxQueryVars &vars)
 {
     if (node & 0xF0000000) {
@@ -604,6 +668,50 @@ int VIWorld::InsertActor(int node, VISceneInsertVars &vars)
         }
         if (back) {
             if (InsertActor(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+int VIWorld::RenderByVolume(int node, VISceneRendVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000) {
+            node &= 0x0FFFFFFF;
+            int zone = leafZone[node];
+            return zones[zone].RenderByVolume(vars, zone);
+        }
+        node &= 0x0FFFFFFF;
+    }
+    int front = 0;
+    int back = 0;
+    int behind = 0;
+    for (int i = 0; i < vars.count; i++) {
+        if (tree.Node(node).Dist(vars.points[i]) > 0.0f) {
+            front = 1;
+        } else {
+            back = 1;
+        }
+    }
+    if (tree.Node(node).Dist(vars.camera->position) < 0.0f)
+        behind = 1;
+    if (behind) {
+        if (front) {
+            if (RenderByVolume(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (RenderByVolume(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    } else {
+        if (back) {
+            if (RenderByVolume(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+        if (front) {
+            if (RenderByVolume(tree.Node(node).front, vars) < 0)
                 return -1;
         }
     }
