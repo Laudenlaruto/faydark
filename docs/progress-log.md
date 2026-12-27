@@ -3,7 +3,7 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-27 (worker run): MPI, DRDP and the network buffer
-- Matched (175 new lines in config/decompiled.txt): SGI vector/uninitialized_copy instantiations, UTF-8, the MPI
+- Matched (177 new lines in config/decompiled.txt): SGI vector/uninitialized_copy instantiations, UTF-8, the MPI
   bignum library (src/engine/mpi.cpp, `-finline-functions -G0`), DRDP address/endpoint/route/connection helpers
   (shared class in src/engine/drdp.h), the network buffer's reads, appends, copy and packed values.
 - Unmatched, linked from asm: mpi.cpp mp_cmp_int, mp_set_int, mp_iseven, s_mp_mul_2 and s_mp_mul_2d (beqzl/beqz),
