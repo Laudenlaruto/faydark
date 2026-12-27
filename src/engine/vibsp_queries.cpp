@@ -90,6 +90,15 @@ struct VISceneRendVars {
     VIVect3 *points; // 0x1C
 };
 
+struct VISceneVisQueryVars {
+    int pass;
+    char pad4[4];
+    VISphere sphere; // 0x8
+    char pad18[0xC];
+    int count;       // 0x24
+    VIVect3 *points; // 0x28
+};
+
 struct VISceneIntersectVars {
     int pass;
     char pad4[0x28];
@@ -119,6 +128,9 @@ struct VIIntArray {
 
 class VIZone {
 public:
+    int QueryVisible(VISceneVisQueryVars &vars);
+    int QueryVisible(int node, VISceneVisQueryVars &vars);
+    int QueryVisibleLeaf(int leaf, VISceneVisQueryVars &vars);
     int RenderByVolume(VISceneRendVars &vars, int zone);
     int RenderByVolume(int node, VISceneRendVars &vars);
     int RenderLeaf(int leaf, VISceneRendVars &vars);
@@ -154,6 +166,7 @@ public:
 
 class VIWorld {
 public:
+    int QueryVisible(int node, VISceneVisQueryVars &vars);
     int RenderByVolume(int node, VISceneRendVars &vars);
     int InsertActor(int node, VISceneInsertVars &vars);
     int StreamLeaf(int leaf, VISceneStreamRadialVars &vars);
@@ -444,6 +457,53 @@ int VIZone::RenderByVolume(int node, VISceneRendVars &vars)
     return 0;
 }
 
+int VIZone::QueryVisible(int node, VISceneVisQueryVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+            return QueryVisibleLeaf(node & 0x0FFFFFFF, vars);
+        node &= 0x0FFFFFFF;
+    }
+    float d = tree.Node(node).Dist(vars.sphere.c);
+    if (d > vars.sphere.r) {
+        if (QueryVisible(tree.Node(node).front, vars) < 0)
+            return -1;
+    } else if (d < -vars.sphere.r) {
+        if (QueryVisible(tree.Node(node).back, vars) < 0)
+            return -1;
+    } else {
+        int front = 0;
+        int back = 0;
+        for (int i = 0; i < vars.count; i++) {
+            d = tree.Node(node).Dist(vars.points[i]);
+            if (d > 0.0f)
+                front = 1;
+            else
+                back = 1;
+        }
+        if (d < 0.0f) {
+            if (front) {
+                if (QueryVisible(tree.Node(node).front, vars) < 0)
+                    return -1;
+            }
+            if (back) {
+                if (QueryVisible(tree.Node(node).back, vars) < 0)
+                    return -1;
+            }
+        } else {
+            if (back) {
+                if (QueryVisible(tree.Node(node).back, vars) < 0)
+                    return -1;
+            }
+            if (front) {
+                if (QueryVisible(tree.Node(node).front, vars) < 0)
+                    return -1;
+            }
+        }
+    }
+    return 0;
+}
+
 int VIWorld::QueryProximal(int node, VISceneProxQueryVars &vars)
 {
     if (node & 0xF0000000) {
@@ -713,6 +773,55 @@ int VIWorld::RenderByVolume(int node, VISceneRendVars &vars)
         if (front) {
             if (RenderByVolume(tree.Node(node).front, vars) < 0)
                 return -1;
+        }
+    }
+    return 0;
+}
+
+int VIWorld::QueryVisible(int node, VISceneVisQueryVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000) {
+            node &= 0x0FFFFFFF;
+            return zones[leafZone[node]].QueryVisible(vars);
+        }
+        node &= 0x0FFFFFFF;
+    }
+    float d = tree.Node(node).Dist(vars.sphere.c);
+    if (d > vars.sphere.r) {
+        if (QueryVisible(tree.Node(node).front, vars) < 0)
+            return -1;
+    } else if (d < -vars.sphere.r) {
+        if (QueryVisible(tree.Node(node).back, vars) < 0)
+            return -1;
+    } else {
+        int front = 0;
+        int back = 0;
+        for (int i = 0; i < vars.count; i++) {
+            d = tree.Node(node).Dist(vars.points[i]);
+            if (d > 0.0f)
+                front = 1;
+            else
+                back = 1;
+        }
+        if (d < 0.0f) {
+            if (front) {
+                if (QueryVisible(tree.Node(node).front, vars) < 0)
+                    return -1;
+            }
+            if (back) {
+                if (QueryVisible(tree.Node(node).back, vars) < 0)
+                    return -1;
+            }
+        } else {
+            if (back) {
+                if (QueryVisible(tree.Node(node).back, vars) < 0)
+                    return -1;
+            }
+            if (front) {
+                if (QueryVisible(tree.Node(node).front, vars) < 0)
+                    return -1;
+            }
         }
     }
     return 0;

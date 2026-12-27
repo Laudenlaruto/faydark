@@ -8534,3 +8534,5 @@ InsertActor__6VIZoneiR17VISceneInsertVars src/engine/vibsp_queries.cpp
 InsertActor__7VIWorldiR17VISceneInsertVars src/engine/vibsp_queries.cpp
 RenderByVolume__6VIZoneiR15VISceneRendVars src/engine/vibsp_queries.cpp
 RenderByVolume__7VIWorldiR15VISceneRendVars src/engine/vibsp_queries.cpp
+QueryVisible__6VIZoneiR19VISceneVisQueryVars src/engine/vibsp_queries.cpp
+QueryVisible__7VIWorldiR19VISceneVisQueryVars src/engine/vibsp_queries.cpp
