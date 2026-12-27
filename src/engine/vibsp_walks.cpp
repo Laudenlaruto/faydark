@@ -47,7 +47,30 @@ struct VIIntArray {
     int &operator[](int i) const { return data[i]; }
 };
 
-class VIEnvRay;
+struct VIEnvRay {
+    VIVect3 start;     // 0x0
+    VIVect3 end;       // 0xC
+    VIVect3 direction; // 0x18
+    float length;      // 0x24
+    float invLength;   // 0x28
+    int mask;          // 0x2C
+    int lastZone;      // 0x30
+    int retest;        // 0x34
+    float hitTime;     // 0x38
+
+    virtual int Hit(int zone, VIVect3 &point, float time);
+};
+
+struct VIZoneLeaf {
+    int f0;
+    int flags;
+};
+
+struct VIZoneLeaves {
+    int count;
+    VIZoneLeaf *data;
+    VIZoneLeaf &operator[](int i) const { return data[i]; }
+};
 
 class VIZone {
 public:
@@ -66,7 +89,8 @@ public:
 
     char pad0[0x44];
     VIBspTree tree; // 0x44
-    char pad4C[0x204];
+    VIZoneLeaves leaves; // 0x4C
+    char pad54[0x1FC];
 };
 
 class VIWorld {
@@ -382,6 +406,22 @@ int VIWorld::Collide(int node, VIEnvRay &ray, VIVect3 &start, VIVect3 &end)
                 result = Collide(tree.Node(node).front, ray, mid, end) != 0;
             }
         }
+    }
+    return result;
+}
+
+int VIZone::CollideLeaf(int leaf, VIEnvRay &ray, VIVect3 &start)
+{
+    int result = 0;
+    int zone = leaves[leaf].flags & ray.mask;
+    if (ray.retest || ray.lastZone != zone) {
+        float time = start.Dot(ray.direction) - ray.start.Dot(ray.direction);
+        time *= ray.invLength;
+        result = ray.Hit(zone, start, time);
+        if (result)
+            ray.hitTime = time;
+        ray.lastZone = zone;
+        ray.retest = 0;
     }
     return result;
 }

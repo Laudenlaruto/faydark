@@ -8538,3 +8538,4 @@ QueryVisible__6VIZoneiR19VISceneVisQueryVars src/engine/vibsp_queries.cpp
 QueryVisible__7VIWorldiR19VISceneVisQueryVars src/engine/vibsp_queries.cpp
 Collide__6VIZoneiR8VIEnvRayR7VIVect3T3 src/engine/vibsp_walks.cpp
 Collide__7VIWorldiR8VIEnvRayR7VIVect3T3 src/engine/vibsp_walks.cpp
+CollideLeaf__6VIZoneiR8VIEnvRayR7VIVect3 src/engine/vibsp_walks.cpp
