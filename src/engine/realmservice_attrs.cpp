@@ -88,3 +88,60 @@ GameStatsImp& GameStatsImp::operator=(const GameStatsImp& other)
 }
 
 }
+
+namespace Base {
+
+// Inlined into the Player serializer.
+static inline void putFields(ByteStream& stream, const RealmService::PlayerImp& value)
+{
+    put(stream, value.name);
+    put(stream, (int)value.id);
+    put(stream, value.flag);
+    put(stream, (short)value.outcome);
+}
+
+void put(ByteStream& stream, const RealmService::PlayerImp& value)
+{
+    putFields(stream, value);
+}
+
+void put(ByteStream& stream, const RealmService::Player& value)
+{
+    putFields(stream, *value.imp);
+}
+
+#ifdef NONMATCHING
+// 39/57 aligned: retail holds &value.id in a saved register across the string read, and stores the
+// loaded outcome back to its stack short (sh v1,0(sp)) before the switch.
+void get(ByteStream::ReadIterator& it, RealmService::PlayerImp& value)
+{
+    get(it, value.name);
+    get(it, value.id);
+    get(it, value.flag);
+    short outcome;
+    get(it, outcome);
+    switch (outcome) {
+    case 1:
+        value.outcome = (RealmService::eGameOutcome)outcome;
+        break;
+    case 2:
+        value.outcome = (RealmService::eGameOutcome)outcome;
+        break;
+    case 3:
+        value.outcome = (RealmService::eGameOutcome)outcome;
+        break;
+    case 4:
+        value.outcome = (RealmService::eGameOutcome)outcome;
+        break;
+    }
+}
+#endif
+
+void get(ByteStream::ReadIterator& it, RealmService::Player& value)
+{
+    delete value.imp;
+    value.imp = new RealmService::PlayerImp;
+    get(it, *value.imp);
+}
+
+}

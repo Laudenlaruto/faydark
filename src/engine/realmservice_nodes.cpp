@@ -4,18 +4,6 @@
 namespace Base {
 
 // Kept in this unit: declaring these in bytestream.h changes the code of other units' string destructors.
-// A bool is four bytes in memory and one byte on the wire.
-inline void put(ByteStream& stream, const bool& v)
-{
-    stream.put(&v, sizeof(char));
-}
-
-inline void get(ByteStream::ReadIterator& it, bool& v)
-{
-    it.stream->get(&v, it, sizeof(char));
-    it.pos += sizeof(char);
-}
-
 inline void put(ByteStream& stream, unsigned short v)
 {
     stream.put(&v, sizeof(v));

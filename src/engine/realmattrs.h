@@ -175,6 +175,18 @@ public:
 }
 
 namespace Base {
+// A bool is four bytes in memory and one byte on the wire.
+inline void put(ByteStream& stream, const bool& v)
+{
+    stream.put(&v, sizeof(char));
+}
+
+inline void get(ByteStream::ReadIterator& it, bool& v)
+{
+    it.stream->get(&v, it, sizeof(char));
+    it.pos += sizeof(char);
+}
+
 void put(ByteStream& stream, const RealmService::MatchGameNode& value);
 void put(ByteStream& stream, const RealmService::GameAttrsNode& value);
 void put(ByteStream& stream, const RealmService::GameStatsNode& value);
@@ -187,4 +199,8 @@ void put(ByteStream& stream, const RealmService::GameStatsImp& value);
 void put(ByteStream& stream, const RealmService::MatchGameAttrs& value);
 void put(ByteStream& stream, const RealmService::GameAttrs& value);
 void put(ByteStream& stream, const RealmService::GameStats& value);
+void put(ByteStream& stream, const RealmService::PlayerImp& value);
+void put(ByteStream& stream, const RealmService::Player& value);
+void get(ByteStream::ReadIterator& it, RealmService::PlayerImp& value);
+void get(ByteStream::ReadIterator& it, RealmService::Player& value);
 }

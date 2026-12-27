@@ -129,6 +129,8 @@ Player::~Player()
     delete imp;
 }
 
+#ifdef NONMATCHING
+// 73/75 aligned: retail tests the string release and other.imp with bnez/beqz, ours with bnezl/beqzl.
 Player& Player::operator=(const Player& other)
 {
     if (this != &other) {
@@ -138,10 +140,6 @@ Player& Player::operator=(const Player& other)
     }
     return *this;
 }
-
-void Player::setPlayerInfo(const unsigned short* name, unsigned int id, bool flag, eGameOutcome outcome)
-{
-    imp->setPlayerInfo(name, id, flag, outcome);
-}
+#endif
 
 }
