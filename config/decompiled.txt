@@ -8415,3 +8415,4 @@ s_mp_div_d__FP6mp_intUsPUs src/engine/mpi.cpp
 mp_sqrt src/engine/mpi.cpp
 mp_expt src/engine/mpi.cpp
 mp_to_unsigned_bin src/engine/mpi.cpp
+s_mp_lshd__FP6mp_intUi src/engine/mpi.cpp

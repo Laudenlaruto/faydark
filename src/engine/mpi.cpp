@@ -1487,8 +1487,8 @@ mp_err s_mp_lshd(mp_int* mp, mp_size p)
     for (ix = pos - p; ix >= 0; ix--)
         dp[ix + p] = dp[ix];
 
-    for (ix = p; ix > 0; ix--)
-        *dp++ = 0;
+    for (ix = 0; ix < (int)p; ix++)
+        dp[ix] = 0;
 
     return MP_OKAY;
 }
@@ -1538,7 +1538,7 @@ mp_err s_mp_mul_2(mp_int* mp)
     }
 
     if (kin) {
-        if (ix >= ALLOC(mp)) {
+        if (ix >= (int)ALLOC(mp)) {
             if ((res = s_mp_grow(mp, ALLOC(mp) + 1)) != MP_OKAY)
                 return res;
             dp = DIGITS(mp);
