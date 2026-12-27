@@ -122,6 +122,8 @@ mp_err mp_sqr(mp_int* a, mp_int* b);
 mp_err mp_div(mp_int* a, mp_int* b, mp_int* q, mp_int* r);
 mp_err mp_mod(mp_int* a, mp_int* m, mp_int* c);
 int mp_cmp_z(mp_int* a);
+int mp_cmp_d(mp_int* a, mp_digit d);
+int mp_iseven(mp_int* a);
 int mp_cmp(mp_int* a, mp_int* b);
 int mp_read_unsigned_bin(mp_int* mp, unsigned char* str, int len);
 int mp_unsigned_bin_size(mp_int* mp);
@@ -174,9 +176,9 @@ mp_err mp_init_size(mp_int* mp, mp_size prec)
     if ((DIGITS(mp) = (mp_digit*)s_mp_alloc(prec, sizeof(mp_digit))) == 0)
         return MP_MEM;
 
-    ALLOC(mp) = prec;
-    USED(mp) = 1;
     SIGN(mp) = MP_ZPOS;
+    USED(mp) = 1;
+    ALLOC(mp) = prec;
 
     return MP_OKAY;
 }
@@ -826,7 +828,7 @@ mp_err mp_expt(mp_int* a, mp_int* b, mp_int* c)
     if ((res = mp_init_copy(&x, a)) != MP_OKAY)
         goto X;
 
-    for (dig = 0; dig < (USED(b) - 1); dig++) {
+    for (dig = 0; dig < (int)(USED(b) - 1); dig++) {
         d = DIGIT(b, dig);
 
         for (bit = 0; bit < DIGIT_BIT; bit++) {
@@ -855,6 +857,9 @@ mp_err mp_expt(mp_int* a, mp_int* b, mp_int* c)
         if ((res = s_mp_sqr(&x)) != MP_OKAY)
             goto CLEANUP;
     }
+
+    if (mp_iseven(b))
+        SIGN(&s) = SIGN(a);
 
     res = mp_copy(&s, c);
 
@@ -939,16 +944,13 @@ mp_err mp_sqrt(mp_int* a, mp_int* b)
     if (SIGN(a) == MP_NEG)
         return MP_RANGE;
 
-    if (mp_cmp_z(a) == MP_EQ)
-        return MP_OKAY;
+    if (mp_cmp_d(a, 0) == MP_EQ || mp_cmp_d(a, 1) == MP_EQ)
+        return mp_copy(a, b);
 
-    if ((res = mp_init(&t)) != MP_OKAY)
+    if ((res = mp_init_size(&t, USED(a))) != MP_OKAY)
         return res;
     if ((res = mp_init_copy(&x, a)) != MP_OKAY)
         goto X;
-
-    s_mp_rshd(&x, (USED(&x) / 2) + 1);
-    mp_add_d(&x, 1, &x);
 
     for (;;) {
         mp_copy(&x, &t);
