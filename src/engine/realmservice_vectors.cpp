@@ -14,4 +14,11 @@ template void vector<MatchGameNode>::_M_insert_aux(MatchGameNode*, const MatchGa
 template void vector<GameAttrs>::_M_insert_aux(GameAttrs*, const GameAttrs&);
 template void vector<GameStats>::_M_insert_aux(GameStats*, const GameStats&);
 template void vector<GameStatsNode>::_M_insert_aux(GameStatsNode*, const GameStatsNode&);
+// operator=: one bnez after a length test is bnezl in ours (Player, GameStats, GameAttrs differ only there).
+template vector<Player>& vector<Player>::operator=(const vector<Player>&);
+template vector<GameStats>& vector<GameStats>::operator=(const vector<GameStats>&);
+template vector<GameAttrs>& vector<GameAttrs>::operator=(const vector<GameAttrs>&);
+template vector<MatchGameNode>& vector<MatchGameNode>::operator=(const vector<MatchGameNode>&);
+template vector<GameAttrsNode>& vector<GameAttrsNode>::operator=(const vector<GameAttrsNode>&);
+template vector<GameStatsNode>& vector<GameStatsNode>::operator=(const vector<GameStatsNode>&);
 #endif
