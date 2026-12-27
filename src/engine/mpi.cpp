@@ -114,6 +114,7 @@ mp_err mp_copy(mp_int* from, mp_int* to);
 void mp_clear(mp_int* mp);
 mp_err mp_neg(mp_int* a, mp_int* b);
 void mp_zero(mp_int* mp);
+void mp_exch(mp_int* mp1, mp_int* mp2);
 mp_err mp_add(mp_int* a, mp_int* b, mp_int* c);
 mp_err mp_sub(mp_int* a, mp_int* b, mp_int* c);
 mp_err mp_mul(mp_int* a, mp_int* b, mp_int* c);
@@ -1484,8 +1485,8 @@ mp_err s_mp_lshd(mp_int* mp, mp_size p)
     for (ix = pos - p; ix >= 0; ix--)
         dp[ix + p] = dp[ix];
 
-    for (ix = 0; ix < p; ix++)
-        dp[ix] = 0;
+    for (ix = p; ix > 0; ix--)
+        *dp++ = 0;
 
     return MP_OKAY;
 }
@@ -1501,6 +1502,7 @@ void s_mp_rshd(mp_int* mp, mp_size p)
     if (p >= USED(mp)) {
         s_mp_setz(DIGITS(mp), ALLOC(mp));
         USED(mp) = 1;
+        SIGN(mp) = MP_ZPOS;
         return;
     }
 
@@ -1522,11 +1524,11 @@ void s_mp_div_2(mp_int* mp)
 
 mp_err s_mp_mul_2(mp_int* mp)
 {
-    int ix;
+    int ix, used = USED(mp);
     mp_digit kin = 0, kout, *dp = DIGITS(mp);
     mp_err res;
 
-    for (ix = 0; ix < USED(mp); ix++) {
+    for (ix = 0; ix < used; ix++) {
         kout = (dp[ix] >> (DIGIT_BIT - 1)) & 1;
         dp[ix] = (dp[ix] << 1) | kin;
 
@@ -1569,8 +1571,7 @@ mp_err s_mp_mul_2d(mp_int* mp, mp_digit d)
 {
     mp_err res;
     mp_digit save, next, mask, *dp;
-    mp_size used;
-    int ix;
+    int ix, used;
 
     if ((res = s_mp_lshd(mp, d / DIGIT_BIT)) != MP_OKAY)
         return res;
@@ -1582,17 +1583,24 @@ mp_err s_mp_mul_2d(mp_int* mp, mp_digit d)
     mask = (1 << d) - 1;
 
     if (dp[used - 1] >> (DIGIT_BIT - d) & mask) {
-        if ((res = s_mp_pad(mp, used + 1)) != MP_OKAY)
+        if ((res = s_mp_grow(mp, used + 1)) != MP_OKAY)
             return res;
         dp = DIGITS(mp);
     }
 
     save = 0;
-    for (ix = 0; ix < USED(mp); ix++) {
+    for (ix = 0; ix < used; ix++) {
         next = (dp[ix] >> (DIGIT_BIT - d)) & mask;
         dp[ix] = (dp[ix] << d) | save;
         save = next;
     }
+
+    if (save) {
+        dp[used] = save;
+        USED(mp) += 1;
+    }
+
+    s_mp_clamp(mp);
 
     return MP_OKAY;
 }
@@ -1715,6 +1723,8 @@ mp_err s_mp_mul_d(mp_int* a, mp_digit d)
         USED(a) = max + 1;
     }
 
+    s_mp_clamp(a);
+
     return MP_OKAY;
 }
 
@@ -1752,7 +1762,7 @@ mp_err s_mp_div_d(mp_int* mp, mp_digit d, mp_digit* r)
         *r = w;
 
     s_mp_clamp(&quot);
-    s_mp_exch(&quot, mp);
+    mp_exch(&quot, mp);
     mp_clear(&quot);
 
     return MP_OKAY;
@@ -1842,8 +1852,8 @@ mp_err s_mp_mul(mp_int* a, mp_int* b)
         if (*pb == 0)
             continue;
 
-        pt = pbt + ix;
         pa = DIGITS(a);
+        pt = pbt + ix;
         for (jx = 0; jx < ua; ++jx, ++pa) {
             w = *pb * *pa + k + *pt;
             *pt++ = ACCUM(w);
