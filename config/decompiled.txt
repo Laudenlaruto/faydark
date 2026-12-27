@@ -8466,3 +8466,4 @@ rte_get_vnode_offset__Fi src/engine/route_table_update_range.cpp
 route_table_destroy__FP13route_table_t src/engine/route_table_update_range.cpp
 route_table_update__FP13route_table_tUlUl src/engine/route_table_update_range.cpp
 route_table_update_block__FP13route_table_tUlUl src/engine/route_table_update_range.cpp
+connection_get_key_offset__Fi src/engine/connection_init.cpp

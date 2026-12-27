@@ -2935,7 +2935,7 @@ segments:
       - [0x3A4B60, cpp, decomp/vitcpsocket2_2087]  # decompiled, see config/decompiled.txt
       - [0x3A4B98, asm, srs/connection_init]  # 36 funcs
       - [0x3A9CF0, cpp, decomp/connection_init_2088]  # decompiled, see config/decompiled.txt
-      - [0x3A9D00, asm, srs/connection_get_key_offset]  # 8 funcs
+      - [0x3A9D78, asm, srs/message_seqnum_destroy]  # 7 funcs
       - [0x3AA1D8, cpp, decomp/connection_init_2089]  # decompiled, see config/decompiled.txt
       - [0x3AA1F8, asm, srs/connection_send_best_effort]  # 1 funcs
       - [0x3AA2A0, cpp, decomp/connection_init_2090]  # decompiled, see config/decompiled.txt
