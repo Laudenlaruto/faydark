@@ -13,10 +13,7 @@ void playerCheckRecallHotKey();
 extern GameObject **mapObjList;
 extern int gameShowEnemiesInMap;
 
-#ifdef NONMATCHING
-// Draft, 96/100 aligned, same size (0x190): retail loads gameShowEnemiesInMap in the delay slot of the typeid branch and the
-// last instructions of the case tails come out in a slightly different order. The inline colour setter is what gives
-// retail's constants-in-registers stores and tail merging.
+// The inline colour setter is what gives retail's constants-in-registers stores and tail merging.
 static inline void setColor(int *a, int *b, int *c, int r, int g, int bl)
 {
     *a = r;
@@ -24,7 +21,7 @@ static inline void setColor(int *a, int *b, int *c, int r, int g, int bl)
     *c = bl;
 }
 // The map marker of object `index`: where it is, its heading and a color (a, b, c = the three channels) by whom it is: each
-// player has its own, enemies (when shown) are red or blue. Returns 1, or -1 for an empty slot or a hidden enemy.
+// player has its own, enemies (when shown) are red or blue. Returns 1, -1 for an empty slot, or 0 for a hidden enemy.
 int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b, int *c)
 {
     GameObject *o = mapObjList[index];
@@ -47,7 +44,7 @@ int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b
         }
     } else {
         if (!gameShowEnemiesInMap)
-            return -1;
+            return 0;
         if (o->flags & 0x1000000)
             setColor(a, b, c, 0, 0x40, 0);
         else
@@ -57,7 +54,6 @@ int drawCharacterCallBack(int index, Point3 *pos, short *heading, int *a, int *b
     *heading = o->heading;
     return 1;
 }
-#endif
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
 // levelName as its parts: the level's file name, then the world's and the area's name for display.
