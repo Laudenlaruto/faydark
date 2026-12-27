@@ -1037,4 +1037,6 @@ inline of its own (`area(r)`).
 - **`extern int *p[]` and `extern int p[]` alias differently in C**, which changes how loads and stores are scheduled.
 - **Saved registers swapped between parameters** can come from the order of independent member stores: HolyStrike's constructor went
   from 119/126 to exact by trying the orders of four assignments.
-
+- **`-finline-functions` units** (MPI): inline candidates are emitted at the end of the object; a whole file can match only with it.
+- **`x && call()` returned from a function** may keep an extra saved register; `bool valid = x; if (valid) valid = call(); return valid;` matched retail (connection_is_valid).
+- **Byte-swapping read loops**: `(&out[n - i])[-1] = data[i]` matched every read, where a decrementing `char *to` broke the ones that add a base afterwards.

@@ -2,6 +2,16 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (worker run): MPI, DRDP and the network buffer
+- Matched (175 new lines in config/decompiled.txt): SGI vector/uninitialized_copy instantiations, UTF-8, the MPI
+  bignum library (src/engine/mpi.cpp, `-finline-functions -G0`), DRDP address/endpoint/route/connection helpers
+  (shared class in src/engine/drdp.h), the network buffer's reads, appends, copy and packed values.
+- Unmatched, linked from asm: mpi.cpp mp_cmp_int, mp_set_int, mp_iseven, s_mp_mul_2 and s_mp_mul_2d (beqzl/beqz),
+  s_mp_sub and s_mp_mul (registers), s_mp_outlen (delay slot); buffer_append_string, buffer_read_string,
+  buffer_append_double (registers and branch shape); drdp_has_endpoint, drdp_is_endpoint, drdp_is_software_endpoint,
+  endpoint_has_connection, endpoint_find_connection. route_get_first/next_connection: ours tail-calls, retail doesn't
+  (removed). The SGI vector bnez/bnezl drafts stay parked.
+
 ## 2026-12-26 (interactive, sixth): soundStartStream
 - Matched (1): soundStartStream (96 instructions), in a file of its own because in sound.cpp it flips soundStartGlobalMusic.
 
