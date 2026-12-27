@@ -93,6 +93,7 @@ template <class T, class Alloc>
 class _Vector_base {
 public:
     _Vector_base(const Alloc&) : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~_Vector_base() { _M_deallocate(_M_start, _M_end_of_storage - _M_start); }
 
     T* _M_start;                // 0x00
     T* _M_finish;               // 0x04
@@ -118,6 +119,7 @@ public:
     size_type capacity() const { return size_type(this->_M_end_of_storage - begin()); }
 
     explicit vector(const Alloc& a = Alloc()) : _Vector_base<T, Alloc>(a) {}
+    ~vector() { destroy(begin(), end()); }
     vector& operator=(const vector& other);
     void push_back(const T& x)
     {
