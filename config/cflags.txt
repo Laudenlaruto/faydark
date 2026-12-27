@@ -101,3 +101,5 @@ src/lib/ssleay-0.9.1b/crypto/evp/*  --source-path=./evp/../evp/
 src/lib/ssleay-0.9.1b/crypto/asn1/*  --source-path=./crypto/asn1/../../crypto/asn1/
 src/lib/ssleay-0.9.1b/crypto/x509/*  --source-path=./crypto/x509/../../crypto/x509/
 src/lib/ssleay-0.9.1b/ssl/*  --source-path=./ssl/../ssl/
+# LibTomCrypt 0.75's mpi.c, compiled as C++ (src/lib/libtomcrypt-0.75/README.md)
+src/lib/libtomcrypt-0.75/*  -x c++ -finline-functions -G0 -w -DMPI -DRIJNDAEL -DSHA1 -DSHA256 -DCTR -DYARROW -DMRSA -DXCALLOC=__wrap_calloc -DXFREE=__wrap_free -Isrc/lib/libtomcrypt-0.75/sys -Isrc/lib/libtomcrypt-0.75

@@ -2,6 +2,12 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): LibTomCrypt's mpi.c
+- Matched (14): mp_cmp_int, mp_exptmod, mp_exptmod_d, mp_gcd, mp_invmod, mp_iseven, mp_lcm, mp_set_int, mp_xgcd, s_mp_div__FP6mp_intT0, s_mp_mul__FP6mp_intT0, s_mp_reduce__FP6mp_intN20, s_mp_sqr__FP6mp_int, s_mp_sub__FP6mp_intT0.
+- The big number functions now come from the original source, mpi.c of LibTomCrypt 0.75 (Michael J. Fromberger, free for all purposes), compiled as C++ with
+  `MP_MACRO` and `MP_LOGTAB` off: 94 functions. src/engine/mpi.cpp keeps the one that differs.
+- The version of `rijndael_*` is older than 0.75, the oldest one still published: 0.75 is the closest.
+
 ## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (11): BN_CTX_new, BN_bin2bn, BN_mask_bits, BN_mod_exp2_mont, BN_mod_inverse, BN_new, BN_usub, BUF_MEM_free, EVP_PKEY_cmp_parameters, EVP_PKEY_save_parameters, bn_fix_top. RSA's big number part has no error reports (BNerr is empty) and bn_fix_top is a function; BUF_MEM_free accepts NULL; EVP_PKEY_save_parameters returns the old value.
 
