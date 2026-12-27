@@ -19,6 +19,8 @@ src/main/typeinfo5.cpp  -finline-functions -fkeep-inline-functions
 # Snowblind engine, the .srs module (VI* classes): all its divisions keep GCC's
 # zero check (`break 7`); no exception data, like the game.
 src/engine/*    -mcheck-zero-division
+# Retail addresses cerr and the malloc handler absolutely in the expanded allocator code.
+src/engine/sgivector_assign.cpp  -G0
 
 # C libraries (Sony SDK, newlib, zlib, libxml2, crypto, network): zero checks on.
 src/lib/*       -mcheck-zero-division

@@ -26,6 +26,7 @@ struct string_char_traits<char> {
     static size_t length(const char* s) { return strlen(s); }
 };
 
+#ifndef SGI_VECTOR_H
 template <int inst>
 class __malloc_alloc_template {
 public:
@@ -56,6 +57,7 @@ public:
         }
     }
 };
+#endif
 
 template <class charT, class traits, class Alloc>
 class basic_string {

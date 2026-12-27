@@ -51,7 +51,7 @@ inline void destroy(T* pointer)
 template <class ForwardIterator>
 inline void __destroy_aux(ForwardIterator first, ForwardIterator last, __false_type)
 {
-    for (; first < last; ++first)
+    for (; first != last; ++first)
         destroy(&*first);
 }
 
@@ -70,6 +70,8 @@ inline void destroy(T* first, T* last)
 {
     __destroy(first, last, __value_type(first));
 }
+
+inline void destroy(char*, char*) {}
 
 template <class T>
 inline T* __copy_t(const T* first, const T* last, T* result, __true_type)
@@ -107,8 +109,7 @@ inline T* __copy_backward_t(const T* first, const T* last, T* result, __true_typ
 template <class T>
 inline T* __copy_backward_t(const T* first, const T* last, T* result, __false_type)
 {
-    int n = last - first;
-    while (n-- > 0)
+    for (int n = last - first; n > 0; --n)
         *--result = *--last;
     return result;
 }
@@ -147,4 +148,11 @@ template <class InputIterator, class ForwardIterator>
 inline ForwardIterator uninitialized_copy(InputIterator first, InputIterator last, ForwardIterator result)
 {
     return __uninitialized_copy(first, last, result, __value_type(result));
+}
+
+// SGI's overload for char ranges.
+inline char* uninitialized_copy(const char* first, const char* last, char* result)
+{
+    memmove(result, first, last - first);
+    return result + (last - first);
 }

@@ -9,6 +9,7 @@
 // The engine declares operator new as not throwing, so new-expressions check for null.
 void* operator new(__SIZE_TYPE__) throw();
 
+#ifndef SGI_VECTOR_H
 // SGI containers, declared only: engine units cannot include the library headers.
 template <class T> class allocator {};
 template <class T, class Alloc> class _Vector_base;
@@ -37,6 +38,7 @@ public:
     }
     void _M_insert_aux(T* position, const T& x);
 };
+#endif
 
 namespace RealmService {
 

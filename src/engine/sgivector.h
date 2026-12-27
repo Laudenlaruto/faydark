@@ -3,6 +3,10 @@
 // include path, so the parts they instantiate are repeated here.
 #pragma once
 
+// basicstring.h and realmattrs.h declare only the parts they need; a unit that instantiates vector code
+// includes this header first, and they then use these definitions.
+#define SGI_VECTOR_H
+
 #include "sgiuninit.h"
 
 typedef __SIZE_TYPE__ size_t;
@@ -13,7 +17,8 @@ extern "C" void __wrap_free(void* p);
 template <int inst>
 class __malloc_alloc_template {
 public:
-    static void* _S_oom_malloc(size_t n);
+    static void (*__malloc_alloc_oom_handler)();
+    static inline void* _S_oom_malloc(size_t n);
     static void* allocate(size_t n)
     {
         void* result = __wrap_malloc(n);
@@ -36,6 +41,7 @@ public:
 
     static size_t _S_round_up(size_t bytes) { return (bytes + 7) & ~7; }
     static size_t _S_freelist_index(size_t bytes) { return (bytes + 7) / 8 - 1; }
+    static char* _S_chunk_alloc(size_t size, int& nobjs);
     static void* _S_refill(size_t n);
 
     static void* allocate(size_t n)
