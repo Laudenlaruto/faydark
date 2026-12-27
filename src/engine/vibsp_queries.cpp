@@ -7,6 +7,8 @@ struct VIBspNode {
     VIPlane plane;
     int front; // 0x10
     int back;  // 0x14
+
+    float Dist(const VIVect3 &p) const { return p.Dot(plane.n) + plane.d; }
 };
 
 struct VIBspTree {
@@ -34,6 +36,20 @@ struct VISceneBBoxQueryVars {
     VIVect3 corners[8]; // 0x24
 };
 
+struct VISceneIntersectVars {
+    int pass;
+    char pad4[0x28];
+    VIVect3 corners[8]; // 0x2C
+    VISphere sphere;    // 0x8C
+};
+
+struct VISceneStreamRadialVars {
+    int pass;
+    char pad4[0x30];
+    float radius;   // 0x34
+    VIVect3 center; // 0x38
+};
+
 struct VISceneBBoxStreamVars {
     int pass;
     char pad4[0x50];
@@ -49,6 +65,12 @@ struct VIIntArray {
 
 class VIZone {
 public:
+    int QueryIntersection(VISceneIntersectVars &vars);
+    int Stream(VISceneStreamRadialVars &vars);
+    int QueryIntersection(int node, VISceneIntersectVars &vars);
+    int QueryIntersectionLeaf(int leaf, VISceneIntersectVars &vars);
+    int Stream(int node, VISceneStreamRadialVars &vars);
+    int StreamLeaf(int leaf, VISceneStreamRadialVars &vars);
     int QueryProximal(VISceneProxQueryVars &vars);
     int QueryEmitters(VISceneEmitterQueryVars &vars);
     int QueryVolume(VISceneBBoxQueryVars &vars);
@@ -69,6 +91,9 @@ public:
 
 class VIWorld {
 public:
+    int StreamLeaf(int leaf, VISceneStreamRadialVars &vars);
+    int Stream(int node, VISceneStreamRadialVars &vars);
+    int QueryIntersection(int node, VISceneIntersectVars &vars);
     int StreamLeaf(int leaf, VISceneBBoxStreamVars &vars);
     int QueryProximal(int node, VISceneProxQueryVars &vars);
     int QueryEmitters(int node, VISceneEmitterQueryVars &vars);
@@ -190,6 +215,80 @@ int VIZone::Stream(int node, VISceneBBoxStreamVars &vars)
     return 0;
 }
 
+int VIZone::QueryIntersection(int node, VISceneIntersectVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+            return QueryIntersectionLeaf(node & 0x0FFFFFFF, vars);
+        node &= 0x0FFFFFFF;
+    }
+    float d = vars.sphere.c.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    if (d > vars.sphere.r) {
+        if (QueryIntersection(tree.Node(node).front, vars) < 0)
+            return -1;
+    } else if (d < -vars.sphere.r) {
+        if (QueryIntersection(tree.Node(node).back, vars) < 0)
+            return -1;
+    } else {
+        int front = 0;
+        int back = 0;
+        for (int i = 0; i < 8; i++) {
+            if (tree.Node(node).Dist(vars.corners[i]) > 0.0f)
+                front = 1;
+            else
+                back = 1;
+        }
+        if (front) {
+            if (QueryIntersection(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (QueryIntersection(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+int VIZone::Stream(int node, VISceneStreamRadialVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+            return StreamLeaf(node & 0x0FFFFFFF, vars);
+        node &= 0x0FFFFFFF;
+    }
+    float d = vars.center.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    int front = 1;
+    int back = 1;
+    int frontFirst = 0;
+    if (d < -vars.radius)
+        front = 0;
+    if (d > vars.radius)
+        back = 0;
+    if (d > 0.0f)
+        frontFirst = 1;
+    if (frontFirst) {
+        if (front) {
+            if (Stream(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (Stream(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    } else {
+        if (back) {
+            if (Stream(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+        if (front) {
+            if (Stream(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
 int VIWorld::QueryProximal(int node, VISceneProxQueryVars &vars)
 {
     if (node & 0xF0000000) {
@@ -299,6 +398,83 @@ int VIWorld::Stream(int node, VISceneBBoxStreamVars &vars)
     if (back) {
         if (Stream(tree.Node(node).back, vars) < 0)
             return -1;
+    }
+    return 0;
+}
+
+int VIWorld::QueryIntersection(int node, VISceneIntersectVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000) {
+            node &= 0x0FFFFFFF;
+            if (zones[leafZone[node]].QueryIntersection(vars) < 0)
+                return -1;
+            return 0;
+        }
+        node &= 0x0FFFFFFF;
+    }
+    float d = vars.sphere.c.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    if (d > vars.sphere.r) {
+        if (QueryIntersection(tree.Node(node).front, vars) < 0)
+            return -1;
+    } else if (d < -vars.sphere.r) {
+        if (QueryIntersection(tree.Node(node).back, vars) < 0)
+            return -1;
+    } else {
+        int front = 0;
+        int back = 0;
+        for (int i = 0; i < 8; i++) {
+            if (tree.Node(node).Dist(vars.corners[i]) > 0.0f)
+                front = 1;
+            else
+                back = 1;
+        }
+        if (front) {
+            if (QueryIntersection(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (QueryIntersection(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    }
+    return 0;
+}
+
+int VIWorld::Stream(int node, VISceneStreamRadialVars &vars)
+{
+    if (node & 0xF0000000) {
+        if (node & 0x40000000) return StreamLeaf(node & 0x0FFFFFFF, vars);
+        node &= 0x0FFFFFFF;
+    }
+    float d = vars.center.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    int front = 1;
+    int back = 1;
+    int frontFirst = 0;
+    if (d < -vars.radius)
+        front = 0;
+    if (d > vars.radius)
+        back = 0;
+    if (d > 0.0f)
+        frontFirst = 1;
+    if (frontFirst) {
+        if (front) {
+            if (Stream(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
+        if (back) {
+            if (Stream(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+    } else {
+        if (back) {
+            if (Stream(tree.Node(node).back, vars) < 0)
+                return -1;
+        }
+        if (front) {
+            if (Stream(tree.Node(node).front, vars) < 0)
+                return -1;
+        }
     }
     return 0;
 }
