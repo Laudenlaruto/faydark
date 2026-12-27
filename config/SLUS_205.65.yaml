@@ -1233,8 +1233,8 @@ segments:
       - [0x163088, cpp, decomp/megatileinst_823]  # decompiled, see config/decompiled.txt
       - [0x1631B8, asm, main/MGInst]  # 2 funcs
       - [0x163B40, cpp, decomp/megatileinst_824]  # decompiled, see config/decompiled.txt
-      - [0x163C38, asm, main/MGWorldmap]  # 3 funcs
-      - [0x164F48, cpp, decomp/megatileinst_825]  # decompiled, see config/decompiled.txt
+      - [0x163C38, asm, main/MGWorldmap]  # 2 funcs
+      - [0x164738, cpp, decomp/megatileinst_825]  # decompiled, see config/decompiled.txt
       - [0x1652F8, asm, main/MegatileInst]  # 2 funcs
       - [0x165810, cpp, decomp/megatileinst_826]  # decompiled, see config/decompiled.txt
       - [0x165AC8, asm, main/getMegatileOriginalPosition]  # 2 funcs
@@ -1526,8 +1526,7 @@ segments:
       - [0x19FF88, cpp, decomp/poisonarrowctor_1031]  # decompiled, see config/decompiled.txt
       - [0x1A0148, cpp, decomp/poisonarrowrun_1032]  # decompiled, see config/decompiled.txt
       - [0x1A0500, cpp, decomp/poisonarrowdraw_1033]  # decompiled, see config/decompiled.txt
-      - [0x1A0638, asm, main/PoisonArrowProjectile]  # 1 funcs
-      - [0x1A0888, cpp, decomp/poisonarrowprojectile_1034]  # decompiled, see config/decompiled.txt
+      - [0x1A0638, cpp, decomp/poisonarrowprojectile_1034]  # decompiled, see config/decompiled.txt
       - [0x1A0A30, asm, main/static_initialization_and_destruction_0_40]  # 1 funcs
       - [0x1A0B80, cpp, decomp/skilllevels_1035]  # decompiled, see config/decompiled.txt
       - [0x1A0BB0, cpp, decomp/skillpoisonarrowramps_1036]  # decompiled, see config/decompiled.txt
@@ -1873,8 +1872,8 @@ segments:
       - [0x1CABA0, asm, main/drawCharacterTest]  # 4 funcs
       - [0x1CB228, cpp, decomp/keyboard_1299]  # decompiled, see config/decompiled.txt
       - [0x1CB460, asm, main/GLOBAL_I_lastkey]  # 2 funcs
-      - [0x1CB4A0, asm, main/VIKeyboard]  # 2 funcs
-      - [0x1CBBE0, cpp, decomp/vikeyboard_1300]  # decompiled, see config/decompiled.txt
+      - [0x1CB4A0, asm, main/VIKeyboard]  # 1 funcs
+      - [0x1CB9E8, cpp, decomp/vikeyboard_1300]  # decompiled, see config/decompiled.txt
       - [0x1CC128, cpp, decomp/poweroffthread_1301]  # decompiled, see config/decompiled.txt
       - [0x1CC230, asm, main/PreparePowerOff]  # 1 funcs
       - [0x1CC2C0, cpp, decomp/poweroffthread_1302]  # decompiled, see config/decompiled.txt

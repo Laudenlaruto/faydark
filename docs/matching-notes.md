@@ -804,6 +804,8 @@ whose only difference is "a likely branch instead of a plain one" often had a **
   delay slots: `bnezl`/`beql` where retail has `bnez`/`beq`. When that is all that differs, move the caller above its callee,
   with what it needs declared. This finished Orc::setState, VampireLord::setState, Goblin's and WoodElfSoldier's constructors
   and HUDDrawFrame.
+- **Compile a draft without the functions above it before rewriting it.** If the result changes, the file order is part of the problem, and
+  any search over the draft's code works on the wrong baseline. MGWorldmap::test was exact all along, at 506/515 in its old place.
 - **An array element, or a pointer to it: retail chooses use by use.** `Trail *t = &trails[slot]` and `trails[slot].id` are
   different code. Test the id on the element, then set the pointer inside the `if`; read one field through the array
   (`inventory[screen].f34`) while the rest goes through the pointer. Took P_SplineTrail from 327/363 to a match.

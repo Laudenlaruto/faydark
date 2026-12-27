@@ -8,6 +8,65 @@ extern unsigned char USEnglishKbdMapTable[];    // 0x4A entries of 10 bytes: the
         r = b;        \
         break;
 
+extern int sFrDeadkey[];                // 0x442148
+extern int sUsDeadkeyCount;             // 0x4865E0
+
+// Queues a key event, combining a typed accent with the letter that follows it. (Defined before the functions it calls, as in the
+// original: below QueueKeyEvent one branch comes out as a `bnezl`.)
+void VIKeyboard::PrepareQueueKeyEvent(VIConsoleKey *k)
+{
+    int i;
+    int *accents = sFrDeadkey;
+    int count = sUsDeadkeyCount;
+    if (k->flags) {
+        if (deadAccent) {
+            VIConsoleKey e;
+            lastAccented = (unsigned char)k->key;
+            int r = CombineDeadkey(k->key);
+            if (r == 0) {
+                e.key = deadAccent;
+                e.flags = 1;
+                QueueKeyEvent(&e);
+                e.flags = 0;
+                QueueKeyEvent(&e);
+                e.flags = 1;
+                e.key = k->key;
+                QueueKeyEvent(&e);
+                e.flags = 0;
+                QueueKeyEvent(&e);
+            } else {
+                e.key = r;
+                e.flags = 1;
+                QueueKeyEvent(&e);
+                e.flags = 0;
+                QueueKeyEvent(&e);
+            }
+            deadAccent = 0;
+        } else {
+            for (i = 0; i < count; i++) {
+                if ((unsigned char)k->key == accents[i]) {
+                    deadAccent = (unsigned char)k->key;
+                    break;
+                }
+            }
+            if (!deadAccent)
+                QueueKeyEvent(k);
+        }
+    } else {
+        int found = 0;
+        for (i = 0; i < count; i++) {
+            if ((unsigned char)k->key == accents[i]) {
+                found = (unsigned char)k->key;
+                break;
+            }
+        }
+        if (!found && lastAccented != (unsigned char)k->key)
+            QueueKeyEvent(k);
+        if (lastAccented == (unsigned char)k->key)
+            lastAccented = 0;
+    }
+}
+
 // The accented letter made of the pending accent and a letter, or 0.
 int VIKeyboard::CombineDeadkey(unsigned char ch)
 {
@@ -115,8 +174,6 @@ VIKeyboard::~VIKeyboard() {}
 
 extern int gKeyboardAttached;           // 0x4865F0
 extern VIConsoleKey sQueue[0x80];       // 0x8D8D48
-extern int sFrDeadkey[];                // 0x442148
-extern int sUsDeadkeyCount;             // 0x4865E0
 
 int VIKeyboard::Init()
 {
@@ -142,61 +199,3 @@ int VIKeyboard::DequeueKeyEvent(VIConsoleKey *k)
     }
     return 0;
 }
-
-#ifdef NONMATCHING
-// 119/122 aligned, same size: retail enters the accent loop with `blez count` (ours compares the zero it
-// still holds in the deadAccent register) and uses `bnez` where ours has `bnezl` after it.
-// Queues a key event, combining a typed accent with the letter that follows it.
-void VIKeyboard::PrepareQueueKeyEvent(VIConsoleKey *k)
-{
-    int *accents = sFrDeadkey;
-    int count = sUsDeadkeyCount;
-    if (k->flags) {
-        if (deadAccent) {
-            VIConsoleKey e;
-            lastAccented = (unsigned char)k->key;
-            int r = CombineDeadkey(k->key);
-            if (r == 0) {
-                e.key = deadAccent;
-                e.flags = 1;
-                QueueKeyEvent(&e);
-                e.flags = 0;
-                QueueKeyEvent(&e);
-                e.flags = 1;
-                e.key = k->key;
-                QueueKeyEvent(&e);
-                e.flags = 0;
-                QueueKeyEvent(&e);
-            } else {
-                e.key = r;
-                e.flags = 1;
-                QueueKeyEvent(&e);
-                e.flags = 0;
-                QueueKeyEvent(&e);
-            }
-            deadAccent = 0;
-        } else {
-            for (int i = 0; i < count; i++) {
-                if ((unsigned char)k->key == accents[i]) {
-                    deadAccent = (unsigned char)k->key;
-                    break;
-                }
-            }
-            if (!deadAccent)
-                QueueKeyEvent(k);
-        }
-    } else {
-        int found = 0;
-        for (int i = 0; i < count; i++) {
-            if ((unsigned char)k->key == accents[i]) {
-                found = (unsigned char)k->key;
-                break;
-            }
-        }
-        if (!found && lastAccented != (unsigned char)k->key)
-            QueueKeyEvent(k);
-        if (lastAccented == (unsigned char)k->key)
-            lastAccented = 0;
-    }
-}
-#endif

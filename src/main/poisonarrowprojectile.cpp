@@ -41,34 +41,7 @@ public:
     void msg_collision(GameObject *other);
 };
 
-// Ends the arrow once: a ring of poison particles, a gas cloud scaled by the skill's rank and a sound.
-void PoisonArrowProjectile::terminate(int hit)
-{
-    if (done)
-        return;
-    Point3 v;
-    *(int *)&v.z = 0;
-    for (int i = 0; i <= 0xFFFF; i += 0x135) {
-        v.x = icos(i) * 9.0f;
-        v.y = isin(i) * 9.0f;
-        P_AddParticle(&poisonPoof, &pos, &v, 0.0f);
-    }
-    if (f4C.first) {
-        void *n = blockAlloc(0x70);
-        if (n) {
-            int a = skill->getRankValue(2, rank) * 12;
-            int b = skill->getRankValue(3, rank) * 60;
-            new (n) poisonGasSpell(pos, b, a, 0, (GameObject *)f4C.first->object, 5);
-        }
-    }
-    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486280, D_00478340), this, 1.0f);
-    objectAddToDeleteList(this);
-    done = 1;
-}
-
-#ifdef NONMATCHING
-// NONMATCHING: 147 instructions against 148. All of them match up to the last test, where retail has `beqzl v0` with terminate's
-// `move a0,s0` in its delay slot and ours a `beqz` with the `li a1,3` of the call below it.
+// (Defined before terminate, which it calls, as in the original: below it the last branch comes out as a plain `beqz`.)
 // Damages the enemy it hits, by the skill's value plus up to a fifth. A player's arrow adds the weapon's damage and, from level 11 and 16
 // on, an extra attack flag. A creature that is hit is tinted by the skill's value 3, and the arrow ends.
 // A random number from 0 to 1.
@@ -100,4 +73,28 @@ void PoisonArrowProjectile::msg_collision(GameObject *other)
         ((Creature *)other)->flash.flashBlue = skill->getRankValue(3, rank);
     terminate(2);
 }
-#endif
+
+// Ends the arrow once: a ring of poison particles, a gas cloud scaled by the skill's rank and a sound.
+void PoisonArrowProjectile::terminate(int hit)
+{
+    if (done)
+        return;
+    Point3 v;
+    *(int *)&v.z = 0;
+    for (int i = 0; i <= 0xFFFF; i += 0x135) {
+        v.x = icos(i) * 9.0f;
+        v.y = isin(i) * 9.0f;
+        P_AddParticle(&poisonPoof, &pos, &v, 0.0f);
+    }
+    if (f4C.first) {
+        void *n = blockAlloc(0x70);
+        if (n) {
+            int a = skill->getRankValue(2, rank) * 12;
+            int b = skill->getRankValue(3, rank) * 60;
+            new (n) poisonGasSpell(pos, b, a, 0, (GameObject *)f4C.first->object, 5);
+        }
+    }
+    soundPlaySequence((AnimationHeader *)lumpFindResource(D_00486280, D_00478340), this, 1.0f);
+    objectAddToDeleteList(this);
+    done = 1;
+}

@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): drafts in the wrong place of their file
+- Matched (3): VIKeyboard::PrepareQueueKeyEvent (122 instructions), MGWorldmap::test (515), PoisonArrowProjectile::msg_collision (148).
+  Each was defined below a function it calls; the original has them above. Test and msg_collision needed no other change.
+- Found by compiling all 707 drafts of src/main and src/engine without the functions above them.
+
 ## 2026-12-27 (worker run, second): VIZone and VIWorld queries
 - Matched (70 new lines in config/decompiled.txt): the VIZone / VIWorld engine queries (forwarders,
   BSP point, volume, ray and environment-ray walks, leaf and room tests, render-by-volume and by-frustum),

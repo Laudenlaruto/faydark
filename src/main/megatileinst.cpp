@@ -10,6 +10,55 @@ struct MegatileInstBank {
     int unk8;
 };
 
+// (test is defined before the lookups it calls, as in the original: below them its delay slots come out filled.)
+// get and getEdge as test has them inlined: only the retry goes through the real function.
+static inline int *cellAt(MGWorldmap *g, int x, int y)
+{
+    if (x >= g->x0 && x < g->x1 && y >= g->y0 && y < g->y1)
+        return &g->cell[(x + 64) % 32][(y + 64) % 32];
+    if (g->spanTo(x, y))
+        return &g->dummy;
+    return g->get(x, y);
+}
+
+static inline unsigned char *edgeAt(MGWorldmap *g, int layer, int x, int y)
+{
+    if (x >= g->x0 && x < g->x1 && y >= g->y0 && y < g->y1)
+        return &g->edge[layer][(x + 64) % 32][(y + 64) % 32];
+    if (g->spanTo(x, y))
+        return &g->edgeDummy;
+    return g->getEdge(layer, x, y);
+}
+
+// 1 when the megatile fits at (x, y): no solid cell is taken and every edge flag agrees with the one already there.
+int MGWorldmap::test(int x, int y, MegatileInst *m)
+{
+    int i, j, l;
+    for (i = 0; i < m->getWidth(); i++)
+        for (j = 0; j < m->getHeight(); j++)
+            if (m->getSolidity(i, j) && *cellAt(this, x + i, y + j))
+                return 0;
+    for (i = 0; i < m->getWidth(); i++)
+        for (j = 0; j < m->getHeight(); j++)
+            for (l = 0; l < 2; l++)
+                if (m->getEdgeflag(l, i, j) && *edgeAt(this, l, x + i, y + j) &&
+                    m->getEdgeflag(l, i, j) != *edgeAt(this, l, x + i, y + j))
+                    return 0;
+    l = 1;
+    j = m->getHeight();
+    for (i = 0; i < m->getWidth(); i++)
+        if (m->getEdgeflag(l, i, j) && *edgeAt(this, l, x + i, y + j) &&
+            m->getEdgeflag(l, i, j) != *edgeAt(this, l, x + i, y + j))
+            return 0;
+    l = 0;
+    i = m->getWidth();
+    for (j = 0; j < m->getHeight(); j++)
+        if (m->getEdgeflag(l, i, j) && *edgeAt(this, l, x + i, y + j) &&
+            m->getEdgeflag(l, i, j) != *edgeAt(this, l, x + i, y + j))
+            return 0;
+    return 1;
+}
+
 void megatileInstInit(MegatileInst *inst, void *base)
 {
     inst->tile = inst->tile + (int)base;
@@ -552,58 +601,6 @@ void MGInst::Exits::addPossible(MegatileInst *m, int a, int b, int c, int d, int
 #endif
 
 extern "C" void longjmp(int *, int);
-
-#ifdef NONMATCHING
-// 506/515 aligned (0x7f4 vs 0x80c): retail leaves the delay slot empty before the second edge lookup of each pair (and pads
-// the label after it); ours fills it.
-// get and getEdge as test has them inlined: only the retry goes through the real function.
-static inline int *cellAt(MGWorldmap *g, int x, int y)
-{
-    if (x >= g->x0 && x < g->x1 && y >= g->y0 && y < g->y1)
-        return &g->cell[(x + 64) % 32][(y + 64) % 32];
-    if (g->spanTo(x, y))
-        return &g->dummy;
-    return g->get(x, y);
-}
-
-static inline unsigned char *edgeAt(MGWorldmap *g, int layer, int x, int y)
-{
-    if (x >= g->x0 && x < g->x1 && y >= g->y0 && y < g->y1)
-        return &g->edge[layer][(x + 64) % 32][(y + 64) % 32];
-    if (g->spanTo(x, y))
-        return &g->edgeDummy;
-    return g->getEdge(layer, x, y);
-}
-
-// 1 when the megatile fits at (x, y): no solid cell is taken and every edge flag agrees with the one already there.
-int MGWorldmap::test(int x, int y, MegatileInst *m)
-{
-    int i, j, l;
-    for (i = 0; i < m->getWidth(); i++)
-        for (j = 0; j < m->getHeight(); j++)
-            if (m->getSolidity(i, j) && *cellAt(this, x + i, y + j))
-                return 0;
-    for (i = 0; i < m->getWidth(); i++)
-        for (j = 0; j < m->getHeight(); j++)
-            for (l = 0; l < 2; l++)
-                if (m->getEdgeflag(l, i, j) && *edgeAt(this, l, x + i, y + j) &&
-                    m->getEdgeflag(l, i, j) != *edgeAt(this, l, x + i, y + j))
-                    return 0;
-    l = 1;
-    j = m->getHeight();
-    for (i = 0; i < m->getWidth(); i++)
-        if (m->getEdgeflag(l, i, j) && *edgeAt(this, l, x + i, y + j) &&
-            m->getEdgeflag(l, i, j) != *edgeAt(this, l, x + i, y + j))
-            return 0;
-    l = 0;
-    i = m->getWidth();
-    for (j = 0; j < m->getHeight(); j++)
-        if (m->getEdgeflag(l, i, j) && *edgeAt(this, l, x + i, y + j) &&
-            m->getEdgeflag(l, i, j) != *edgeAt(this, l, x + i, y + j))
-            return 0;
-    return 1;
-}
-#endif
 
 #ifdef NONMATCHING
 // Stamps the megatile into the map: its solid cells get `inst`, and the edge flags (layer 0 across the columns, layer 1
