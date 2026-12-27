@@ -218,16 +218,22 @@ void animAddTransitionTo(AnimationState *a, AnimationHeader *h, float time, int 
 }
 
 
-#ifdef NONMATCHING
-// animInc 51/52 and animDec 48/50 aligned, same size: only the position of the constant load (retail loads 0.0 / 1.0
-// into $f2 before the two lwc1 of f08/f10, ours after them) differs.
-// Draft from the asm: starts fading the slot playing h in over `time` seconds (60 frames each): f0C is the blend change
+// The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
+// which a minimum written in C++ would not survive.
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
+// Starts fading the slot playing h in over `time` seconds (60 frames each): f0C is the blend change
 // per frame (a whole unit per frame when the time is below the threshold), f10 the target.
 void animInc(AnimationState *a, AnimationHeader *h, float time)
 {
     animComponent *s = findComponent(a, h);
     if (s) {
-        float v = s->f10 < s->f08 ? s->f10 : s->f08;
+        float v = minF(s->f08, s->f10);
         s->f08 = v;
         if (v < 0.0f)
             s->f08 = 0.0f;
@@ -246,7 +252,7 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
 {
     animComponent *s = findComponent(a, h);
     if (s) {
-        s->f08 = s->f08 < s->f10 ? s->f08 : s->f10;
+        s->f08 = minF(s->f08, s->f10);
         if (s->f08 > 1.0f)
             s->f08 = 1.0f;
         float rate;
@@ -258,7 +264,6 @@ void animDec(AnimationState *a, AnimationHeader *h, float time)
         s->f0C = -rate;
     }
 }
-#endif
 
 // Adds h behind the last slot, positioned so that it starts where that one ends.
 void animAddToEnd(AnimationState *a, AnimationHeader *h, int mode)

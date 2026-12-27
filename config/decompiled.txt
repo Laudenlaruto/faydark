@@ -8550,3 +8550,11 @@ msg_collision__21PoisonArrowProjectileP10GameObject src/main/poisonarrowprojecti
 inventoryDraw__Fi src/main/inventoryload.cpp
 inventoryFrameDraw__Fv src/main/inventoryload.cpp
 Intersect__6VIRectRC6VIRectT1 src/engine/virect.cpp
+run__15SpellWizardBeamG6Point3s src/main/spellwizardbeamrun.cpp
+run__14SpellHarmTouchG6Point3s src/main/spellharmtouchrun.cpp
+SetZoomDistance__6Cameraf src/main/camera.cpp
+DisableZooming__6Camera src/main/camera.cpp
+SetDistanceAtLevel__6Cameraif src/main/camera.cpp
+animInc__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
+animDec__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
+objectRadialDamage__FP10GameObjectG6Point3iffiii src/main/gameobject.cpp

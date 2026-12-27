@@ -476,14 +476,21 @@ void Camera::ChangeNetCam(int dir)
         coreStartSwitchScene(10);
     }
 }
+#endif
 
-// NONMATCHING: SetZoomDistance 24/26 and SetDistanceAtLevel 27/31: retail emits min.s $f2,$f0,$f2 before the lw of
-// prevZoomLevel, we emit min.s $f2,$f2,$f0 after it (operand order tried: <, >, if); DisableZooming 14/33 aligned: retail
-// does not fold min(zoomMag=1.0, 1.0), it looks like SetZoomDistance's body inlined.
+// The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
+// which a minimum written in C++ would not survive.
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
 // Sets the camera distance and derives the zoom blend (fD8) and the blended value (fFC) from it.
 void Camera::SetZoomDistance(float d)
 {
-    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
+    float m = minF(1.0f, zoomMag);
     zoomDist = d;
     fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
     fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
@@ -492,13 +499,16 @@ void Camera::SetZoomDistance(float d)
 // Puts the zoom at level 1 with no blending left.
 void Camera::DisableZooming()
 {
-    int prev = zoomLevel;
+    f50 = 1;
+    prevZoomLevel = zoomLevel;
+    zoomLevel = 1;
     zoomMag = 1.0f;
     fA0 = 1.0f;
-    zoomLevel = 1;
-    f50 = 1;
-    prevZoomLevel = prev;
-    SetZoomDistance(levelDist[prev] + (levelDist[1] - levelDist[prev]));
+    float d = levelDist[prevZoomLevel] + (levelDist[zoomLevel] - levelDist[prevZoomLevel]);
+    float m = minF(1.0f, zoomMag);
+    zoomDist = d;
+    fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+    fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
 }
 
 // Sets the distance of one zoom level; when it is the current one the zoom follows.
@@ -506,13 +516,12 @@ void Camera::SetDistanceAtLevel(int level, float d)
 {
     levelDist[level] = d;
     if (level == zoomLevel) {
-        float m = zoomMag < 1.0f ? zoomMag : 1.0f;
+        float m = minF(1.0f, zoomMag);
         zoomDist = d;
         fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
         fFC = levelOther[prevZoomLevel] + (levelOther[level] - levelOther[prevZoomLevel]) * m;
     }
 }
-#endif
 
 struct YawCreature {
     char pad[0x38];

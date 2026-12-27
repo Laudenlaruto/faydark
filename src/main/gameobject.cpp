@@ -921,9 +921,15 @@ void objectGetListInRadius(Point3 pos, short unused, float radius, ListHead *lis
     }
 }
 
-#ifdef NONMATCHING
-// objectRadialDamage: 134/135 aligned, same size. Only left: retail emits the `mul.s min*0.333` before `add.s dx+dy`
-// (we emit the add first); a named `sum`/`least`/`half` temporary or swapping dx/dy does not change it, permuter 120 s: no 0.
+// The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
+// which a minimum written in C++ would not survive.
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
 // Hurts every object near pos: the damage falls off linearly from maxDamage at `inner` to nothing at `outer`, with the
 // distance approximated as |dx| + |dy| - 0.333 * min(|dx|, |dy|) minus the target's radius.
 void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inner, float outer, int kind, int minDamage,
@@ -959,17 +965,18 @@ void objectRadialDamage(GameObject *source, Point3 pos, int maxDamage, float inn
         float dx = fabsf(op->x - pos.x);
         float dy = fabsf(op->y - pos.y);
         float sum = dx + dy;
-        float d = sum - (dy < dx ? dy : dx) * 0.333f - o->radius;
+        float d = sum - minF(dx, dy) * 0.333f - o->radius;
         if (outer <= d)
             continue;
         float dmg = (outer - d) * scale;
         if (dmg < (float)minDamage)
             dmg = (float)minDamage;
-        dmg = maxF < dmg ? maxF : dmg;
+        dmg = minF(dmg, maxF);
         o->msg_hurt((float)(int)dmg, source, kind);
     }
 }
 
+#ifdef NONMATCHING
 // objectFindEmptySpot: 91/269 aligned, 0x54 bytes bigger than retail's. Retail keeps radius, step, 1.0, 1/65536, the box
 // half-height and a zero (f25, for the `== 0` test) in float registers, spills the result pointer and `found` to the
 // stack (0x2C0/0x2C4) and has a frame of 0x350; the locals' slots (off 0x20, v 0x30, dir 0x40, test 0x50, at 0x60,

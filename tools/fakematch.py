@@ -24,6 +24,8 @@ matches"); it catches the mechanical ones:
   - asm("...") / __asm__("...") symbol labels, except for retail names with no C++ spelling yet:
     compiler-local statics (`vatname.844`) and unnamed data (`trail_00780B00`)
 
+  - `min.s` / `max.s` written as inline assembly: only in the functions the owner accepted one by one
+
 The few constructs that retail's own instructions show were in the original are listed, with that evidence, in
 tools/fakematch_exceptions.txt.
 """
@@ -57,6 +59,7 @@ ASM_LABEL = re.compile(r'\b(?:__)?asm(?:__)?\s*\(\s*"([^"]+)"\s*\)')
 # `*(volatile u_int *)0x1000E000`-style casts (eeregs.h's DGET_/DPUT_ macros) or a register struct's field
 # (`*(volatile u_int *)&d->chcr`). There a `volatile` inside a pointer cast is allowed; a volatile variable or
 # global is still rejected.
+ASM_MINMAX = re.compile(r'\b(?:__)?asm(?:__)?\s*(?:volatile\s*)?\(\s*"\s*(?:min|max)\.s\b')
 HARDWARE_DIRS = ["src/lib/sce"]
 VOLATILE_CAST = re.compile(r"\(\s*volatile\s+[\w\s]+\*\s*\)")
 # a volatile cast to a fixed hardware address: EE I/O (0x1000xxxx), VU memory (0x11xxxxxx), GS privileged (0x12xxxxxx)
@@ -209,6 +212,11 @@ def check_text(text: str, label: str = "", hardware: bool = False) -> list[str]:
             continue
         found.append(f"{label}{line}: block under a constant that is always false: {raw.splitlines()[line - 1].strip()[:100]}")
     no_comments = active_code(re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S))
+    for m in ASM_MINMAX.finditer(no_comments):
+        line = no_comments.count("\n", 0, m.start()) + 1
+        if not excepted("asm min/max", line):
+            found.append(f"{label}{line}: min.s/max.s as inline assembly (needs the owner's agreement for each function): "
+                         f"{raw.splitlines()[line - 1].strip()[:100]}")
     for m in ASM_LABEL.finditer(no_comments):  # (the label is a string, so it's searched before strings are blanked)
         if not ALLOWED_LABEL.search(m.group(1)) and not m.group(1).startswith("."):  # .set: an assembler directive
             line = no_comments.count("\n", 0, m.start()) + 1

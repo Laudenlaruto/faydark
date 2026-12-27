@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive, third): SpellWizardBeam::run and the min.s helper
+- Matched (8): SpellWizardBeam::run (1908 instructions), SpellHarmTouch::run, Camera::SetZoomDistance, DisableZooming and SetDistanceAtLevel,
+  animInc, animDec, objectRadialDamage. All use a small minimum in inline assembly (docs/matching-notes.md); the beam also has two switched-off
+  squares. Accepted by the owner for these functions, each by name.
+- The beam's second glow pulse is `isin(..) + 1.8f`, without the `+ 1.0f) * 0.25f` of the first; its operators on Point3 are members.
+- tools/fakematch.py now refuses `min.s`/`max.s` in inline assembly unless it is listed.
+
 ## 2026-12-27 (interactive, second): the extended search
 - Matched (3): inventoryDraw (the owner field read through the table each time, not through a pointer), inventoryFrameDraw (was exact, waited
   for inventoryDraw) and VIRect::Intersect (all four selects as `a > b ? .. : ..`, two early returns).

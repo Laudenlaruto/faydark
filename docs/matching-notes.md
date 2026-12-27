@@ -884,6 +884,10 @@ A constructor or an init function that is the right size and differs only in the
 - **All fields from one point on 4 bytes off** is a missing or an extra member (`HammerOfWrath`, `LavaTractor`): compare the numbers
   before looking at the order.
 - `min.s`/`max.s` operands: `b < a ? b : a` gives `min.s x,a,b`. The constant of `min(1.0f, x)` always comes out second.
+- **Some of retail's `min.s` come from inline assembly, others from `?:`.** Signs of the assembly: a minimum of two known constants that is still
+  there (Camera::DisableZooming), the constant as the first operand, loads that stay behind it, never in a delay slot. Of retail's 355
+  `min.s`/`max.s`, 21 sit in a delay slot: those are `?:`. The helper needs the owner's agreement for each function
+  (tools/fakematch_exceptions.txt): leave such a draft in `#ifdef NONMATCHING` with a note.
 - A chain `a = b = c = x` stores c first.
 - gameInit's stores were in the draft in a different order because the names had been matched by value; `match.py` checks the
   symbols, `filevar`-style comparisons that mask them do not.
