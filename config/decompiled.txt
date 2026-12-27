@@ -8631,7 +8631,9 @@ X509_EXTENSION_new src/lib/ssleay-0.9.1b/crypto/asn1/x_exten.c
 d2i_X509_EXTENSION src/lib/ssleay-0.9.1b/crypto/asn1/x_exten.c
 i2d_X509_EXTENSION src/lib/ssleay-0.9.1b/crypto/asn1/x_exten.c
 X509_NAME_ENTRY_free src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
+X509_NAME_ENTRY_new src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
 X509_NAME_free src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
+X509_NAME_new src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
 d2i_X509_NAME src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
 d2i_X509_NAME_ENTRY src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
 i2d_X509_NAME src/lib/ssleay-0.9.1b/crypto/asn1/x_name.c
@@ -8650,6 +8652,7 @@ d2i_X509_VAL src/lib/ssleay-0.9.1b/crypto/asn1/x_val.c
 i2d_X509_VAL src/lib/ssleay-0.9.1b/crypto/asn1/x_val.c
 X509_asn1_meth src/lib/ssleay-0.9.1b/crypto/asn1/x_x509.c
 X509_free src/lib/ssleay-0.9.1b/crypto/asn1/x_x509.c
+X509_new src/lib/ssleay-0.9.1b/crypto/asn1/x_x509.c
 i2d_X509 src/lib/ssleay-0.9.1b/crypto/asn1/x_x509.c
 BIO_f_buffer src/lib/ssleay-0.9.1b/crypto/bio/bf_buff.c
 BIO_ctrl src/lib/ssleay-0.9.1b/crypto/bio/bio_lib.c
@@ -8683,6 +8686,7 @@ BN_free src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_init src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_is_bit_set src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_set_bit src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
+BN_set_word src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_ucmp src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_value_one src/lib/ssleay-0.9.1b/crypto/bn/bn_lib.c
 BN_MONT_CTX_free src/lib/ssleay-0.9.1b/crypto/bn/bn_mont.c
@@ -8723,6 +8727,9 @@ EVP_EncodeBlock src/lib/ssleay-0.9.1b/crypto/evp/encode.c
 EVP_EncodeFinal src/lib/ssleay-0.9.1b/crypto/evp/encode.c
 EVP_EncodeInit src/lib/ssleay-0.9.1b/crypto/evp/encode.c
 EVP_EncodeUpdate src/lib/ssleay-0.9.1b/crypto/evp/encode.c
+EVP_DecryptFinal src/lib/ssleay-0.9.1b/crypto/evp/evp_enc.c
+EVP_DecryptUpdate src/lib/ssleay-0.9.1b/crypto/evp/evp_enc.c
+EVP_EncryptUpdate src/lib/ssleay-0.9.1b/crypto/evp/evp_enc.c
 EVP_get_pw_prompt src/lib/ssleay-0.9.1b/crypto/evp/evp_key.c
 EVP_read_pw_string src/lib/ssleay-0.9.1b/crypto/evp/evp_key.c
 EVP_set_pw_prompt src/lib/ssleay-0.9.1b/crypto/evp/evp_key.c
@@ -8786,6 +8793,7 @@ X509_LOOKUP_file src/lib/ssleay-0.9.1b/crypto/x509/by_file.c
 X509_load_cert_file src/lib/ssleay-0.9.1b/crypto/x509/by_file.c
 X509_load_crl_file src/lib/ssleay-0.9.1b/crypto/x509/by_file.c
 X509_NAME_cmp src/lib/ssleay-0.9.1b/crypto/x509/x509_cmp.c
+X509_NAME_hash src/lib/ssleay-0.9.1b/crypto/x509/x509_cmp.c
 X509_find_by_subject src/lib/ssleay-0.9.1b/crypto/x509/x509_cmp.c
 X509_get_issuer_name src/lib/ssleay-0.9.1b/crypto/x509/x509_cmp.c
 X509_get_pubkey src/lib/ssleay-0.9.1b/crypto/x509/x509_cmp.c

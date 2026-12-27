@@ -239,7 +239,9 @@ X509_NAME *X509_NAME_new()
 	X509_NAME *ret=NULL;
 	ASN1_CTX c;
 
+#line 219
 	M_ASN1_New_Malloc(ret,X509_NAME);
+	ret->references_=0;
 	if ((ret->entries=sk_new(NULL)) == NULL)
 		{ c.line=__LINE__; goto err2; }
 	M_ASN1_New(ret->bytes,BUF_MEM_new);
@@ -253,6 +255,7 @@ X509_NAME_ENTRY *X509_NAME_ENTRY_new()
 	X509_NAME_ENTRY *ret=NULL;
 	ASN1_CTX c;
 
+#line 238
 	M_ASN1_New_Malloc(ret,X509_NAME_ENTRY);
 /*	M_ASN1_New(ret->object,ASN1_OBJECT_new);*/
 	ret->references=0;

@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (8): BN_set_word, EVP_DecryptFinal, EVP_DecryptUpdate, EVP_EncryptUpdate, X509_NAME_ENTRY_new, X509_NAME_hash, X509_NAME_new, X509_new. The cipher buffers are 32 bytes (EVP_MAX_IV_LENGTH), sizes are compared as int, and X509, X509_NAME clear their extra field.
+
 ## 2026-12-27 (interactive, eighth): SSLeay 0.9.1b
 - Matched (315): the functions of RSA's SSL-C that are still those of the public SSLeay 0.9.1b, compiled with Sony's ee-gcc 2.9-991111
   (src/lib/ssleay-0.9.1b/README.md: source, licence, flags, what RSA changed).

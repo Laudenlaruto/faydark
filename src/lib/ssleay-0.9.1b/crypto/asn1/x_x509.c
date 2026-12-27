@@ -120,10 +120,13 @@ X509 *X509_new()
 	X509 *ret=NULL;
 	ASN1_CTX c;
 
+#line 82
 	M_ASN1_New_Malloc(ret,X509);
+	ret->references_=0;
 	ret->references=1;
 	ret->valid=0;
 	ret->name=NULL;
+#line 84
 	M_ASN1_New(ret->cert_info,X509_CINF_new);
 	M_ASN1_New(ret->sig_alg,X509_ALGOR_new);
 	M_ASN1_New(ret->signature,ASN1_BIT_STRING_new);

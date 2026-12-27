@@ -5103,16 +5103,12 @@ segments:
       - [0x640CB0, cpp, decomp/x_name_3456]  # decompiled, see config/decompiled.txt
       - [0x640FC0, asm, srs/func_012BA780]  # 1 funcs
       - [0x641180, cpp, decomp/x_name_3457]  # decompiled, see config/decompiled.txt
-      - [0x641438, asm, srs/X509_NAME_new]  # 1 funcs
-      - [0x6414D0, cpp, decomp/x_name_3458]  # decompiled, see config/decompiled.txt
-      - [0x641510, asm, srs/X509_NAME_ENTRY_new]  # 1 funcs
-      - [0x641588, cpp, decomp/x_name_3459]  # decompiled, see config/decompiled.txt
-      - [0x6415D0, cpp, decomp/a_octet_3460]  # decompiled, see config/decompiled.txt
-      - [0x641638, cpp, decomp/a_set_3461]  # decompiled, see config/decompiled.txt
+      - [0x6415D0, cpp, decomp/a_octet_3458]  # decompiled, see config/decompiled.txt
+      - [0x641638, cpp, decomp/a_set_3459]  # decompiled, see config/decompiled.txt
       - [0x641760, asm, srs/d2i_ASN1_SET]  # 1 funcs
-      - [0x6419D8, cpp, decomp/a_type_3462]  # decompiled, see config/decompiled.txt
+      - [0x6419D8, cpp, decomp/a_type_3460]  # decompiled, see config/decompiled.txt
       - [0x641C28, asm, srs/d2i_ASN1_TYPE]  # 1 funcs
-      - [0x641F50, cpp, decomp/a_type_3463]  # decompiled, see config/decompiled.txt
+      - [0x641F50, cpp, decomp/a_type_3461]  # decompiled, see config/decompiled.txt
       - [0x642058, asm, srs/func_012BB818]  # 1 funcs
       - { start: 0x642100, type: data, name: srs/data_unk_012BB8C0, linker_section_order: .text }  # 1 objects
       - [0x642178, asm, srs/ASN1_verify]  # 2 funcs
@@ -5122,68 +5118,70 @@ segments:
       - [0x642658, asm, srs/BER_ITEM_get_long]  # 14 funcs
       - { start: 0x642EC4, type: data, name: srs/data_012BC684, linker_section_order: .text }  # 0 objects
       - [0x642F68, asm, srs/BER_parse]  # 2 funcs
-      - [0x6433A8, cpp, decomp/bf_buff_3464]  # decompiled, see config/decompiled.txt
+      - [0x6433A8, cpp, decomp/bf_buff_3462]  # decompiled, see config/decompiled.txt
       - [0x6433B8, asm, srs/func_012BCB78]  # 1 funcs
       - { start: 0x643E38, type: data, name: srs/data_unk_012BD5F8, linker_section_order: .text }  # 1 objects
       - [0x643E68, asm, srs/BIO_set_flags]  # 20 funcs
-      - [0x643F90, cpp, decomp/bio_lib_3465]  # decompiled, see config/decompiled.txt
+      - [0x643F90, cpp, decomp/bio_lib_3463]  # decompiled, see config/decompiled.txt
       - [0x644010, asm, srs/BIO_set]  # 2 funcs
       - { start: 0x6441B8, type: data, name: srs/data_012BD978, linker_section_order: .text }  # 0 objects
-      - [0x6441D0, cpp, decomp/bio_lib_3466]  # decompiled, see config/decompiled.txt
+      - [0x6441D0, cpp, decomp/bio_lib_3464]  # decompiled, see config/decompiled.txt
       - [0x6442F0, asm, srs/BIO_write]  # 1 funcs
-      - [0x644468, cpp, decomp/bio_lib_3467]  # decompiled, see config/decompiled.txt
+      - [0x644468, cpp, decomp/bio_lib_3465]  # decompiled, see config/decompiled.txt
       - [0x6447D8, asm, srs/BIO_copy_next_retry]  # 1 funcs
-      - [0x644818, cpp, decomp/bn_add_3468]  # decompiled, see config/decompiled.txt
+      - [0x644818, cpp, decomp/bn_add_3466]  # decompiled, see config/decompiled.txt
       - [0x644A60, asm, srs/BN_usub]  # 1 funcs
-      - [0x644C18, cpp, decomp/bn_add_3469]  # decompiled, see config/decompiled.txt
+      - [0x644C18, cpp, decomp/bn_add_3467]  # decompiled, see config/decompiled.txt
       - [0x644D50, asm, srs/BN_div]  # 1 funcs
-      - [0x6453D8, cpp, decomp/bn_div_3470]  # decompiled, see config/decompiled.txt
+      - [0x6453D8, cpp, decomp/bn_div_3468]  # decompiled, see config/decompiled.txt
       - [0x645410, asm, srs/BN_mod_inverse]  # 2 funcs
-      - [0x645748, cpp, decomp/bn_lib_3471]  # decompiled, see config/decompiled.txt
+      - [0x645748, cpp, decomp/bn_lib_3469]  # decompiled, see config/decompiled.txt
       - { start: 0x645754, type: data, name: srs/data_unk_012BEF14, linker_section_order: .text }  # 1 objects
       - [0x6457A8, asm, srs/BN_num_bits_word]  # 1 funcs
       - { start: 0x645888, type: data, name: srs/data_012BF048, linker_section_order: .text }  # 0 objects
       - [0x645898, asm, srs/BN_num_bits]  # 1 funcs
-      - [0x6458E0, cpp, decomp/bn_lib_3472]  # decompiled, see config/decompiled.txt
+      - [0x6458E0, cpp, decomp/bn_lib_3470]  # decompiled, see config/decompiled.txt
       - [0x6459C8, asm, srs/bn_zexpand]  # 2 funcs
-      - [0x645AB0, cpp, decomp/bn_lib_3473]  # decompiled, see config/decompiled.txt
+      - [0x645AB0, cpp, decomp/bn_lib_3471]  # decompiled, see config/decompiled.txt
       - [0x645AC0, asm, srs/BN_new]  # 2 funcs
-      - [0x645B50, cpp, decomp/bn_lib_3474]  # decompiled, see config/decompiled.txt
+      - [0x645B50, cpp, decomp/bn_lib_3472]  # decompiled, see config/decompiled.txt
       - [0x645BF8, asm, srs/bn_expand2]  # 1 funcs
       - { start: 0x645CC0, type: data, name: srs/data_012BF480, linker_section_order: .text }  # 0 objects
-      - [0x645CE0, cpp, decomp/bn_lib_3475]  # decompiled, see config/decompiled.txt
-      - [0x645D20, asm, srs/BN_copy]  # 4 funcs
-      - [0x646020, cpp, decomp/bn_lib_3476]  # decompiled, see config/decompiled.txt
+      - [0x645CE0, cpp, decomp/bn_lib_3473]  # decompiled, see config/decompiled.txt
+      - [0x645D20, asm, srs/BN_copy]  # 2 funcs
+      - [0x645E58, cpp, decomp/bn_lib_3474]  # decompiled, see config/decompiled.txt
+      - [0x645EE0, asm, srs/BN_bin2bn]  # 1 funcs
+      - [0x646020, cpp, decomp/bn_lib_3475]  # decompiled, see config/decompiled.txt
       - [0x646368, asm, srs/BN_mask_bits]  # 9 funcs
-      - [0x646C50, cpp, decomp/bn_mont_3477]  # decompiled, see config/decompiled.txt
+      - [0x646C50, cpp, decomp/bn_mont_3476]  # decompiled, see config/decompiled.txt
       - [0x646D38, asm, srs/BN_mul]  # 1 funcs
-      - [0x646E60, cpp, decomp/bn_mul_3478]  # decompiled, see config/decompiled.txt
+      - [0x646E60, cpp, decomp/bn_mul_3477]  # decompiled, see config/decompiled.txt
       - [0x646F90, asm, srs/BN_rshift]  # 3 funcs
-      - [0x6473D0, cpp, decomp/bn_word_3479]  # decompiled, see config/decompiled.txt
+      - [0x6473D0, cpp, decomp/bn_word_3478]  # decompiled, see config/decompiled.txt
       - [0x647558, asm, srs/BN_add_word]  # 2 funcs
-      - [0x647820, cpp, decomp/bn_word_3480]  # decompiled, see config/decompiled.txt
-      - [0x6478B8, cpp, decomp/bn_asm_3481]  # decompiled, see config/decompiled.txt
+      - [0x647820, cpp, decomp/bn_word_3479]  # decompiled, see config/decompiled.txt
+      - [0x6478B8, cpp, decomp/bn_asm_3480]  # decompiled, see config/decompiled.txt
       - [0x648368, asm, srs/BN_bnme_get_info]  # 9 funcs
       - { start: 0x648E58, type: data, name: srs/data_012C2618, linker_section_order: .text }  # 0 objects
       - [0x648EE8, asm, srs/BN_mod_exp2_mont]  # 8 funcs
       - { start: 0x64A488, type: data, name: srs/data_012C3C48, linker_section_order: .text }  # 0 objects
-      - [0x64A4B8, cpp, decomp/bn_exp_3482]  # decompiled, see config/decompiled.txt
+      - [0x64A4B8, cpp, decomp/bn_exp_3481]  # decompiled, see config/decompiled.txt
       - [0x64A578, asm, srs/BN_MONT_CTX_set_word]  # 4 funcs
       - { start: 0x64A8EC, type: data, name: srs/data_012C40AC, linker_section_order: .text }  # 0 objects
       - [0x64A900, asm, srs/bn_div_words]  # 3 funcs
-      - [0x64AB98, cpp, decomp/bss_file_3483]  # decompiled, see config/decompiled.txt
+      - [0x64AB98, cpp, decomp/bss_file_3482]  # decompiled, see config/decompiled.txt
       - [0x64AC10, asm, srs/func_012C43D0]  # 1 funcs
       - { start: 0x64B5B0, type: data, name: srs/data_unk_012C4D70, linker_section_order: .text }  # 1 objects
       - [0x64BB08, asm, srs/BIO_s_socket]  # 2 funcs
       - { start: 0x64BB80, type: data, name: srs/data_012C5340, linker_section_order: .text }  # 0 objects
-      - [0x64BF08, cpp, decomp/buffer_3484]  # decompiled, see config/decompiled.txt
+      - [0x64BF08, cpp, decomp/buffer_3483]  # decompiled, see config/decompiled.txt
       - [0x64BF60, asm, srs/BUF_MEM_free]  # 4 funcs
-      - [0x64C198, cpp, decomp/buffer_3485]  # decompiled, see config/decompiled.txt
+      - [0x64C198, cpp, decomp/buffer_3484]  # decompiled, see config/decompiled.txt
       - [0x64C228, asm, srs/X509_LOOKUP_hash_dir]  # 1 funcs
       - { start: 0x64C234, type: data, name: srs/data_012C59F4, linker_section_order: .text }  # 0 objects
-      - [0x64C970, cpp, decomp/by_file_3486]  # decompiled, see config/decompiled.txt
+      - [0x64C970, cpp, decomp/by_file_3485]  # decompiled, see config/decompiled.txt
       - [0x64C980, asm, srs/func_012C6140]  # 1 funcs
-      - [0x64CA40, cpp, decomp/by_file_3487]  # decompiled, see config/decompiled.txt
+      - [0x64CA40, cpp, decomp/by_file_3486]  # decompiled, see config/decompiled.txt
       - { start: 0x64CDF0, type: data, name: srs/data_unk_012C65B0, linker_section_order: .text }  # 1 objects
       - [0x64CE30, asm, srs/func_012C65F0]  # 63 funcs
       - { start: 0x64EA80, type: data, name: srs/data_012C8240, linker_section_order: .text }  # 0 objects
@@ -5192,12 +5190,12 @@ segments:
       - [0x64F030, asm, srs/get_common_global]  # 1 funcs
       - { start: 0x64F03C, type: data, name: srs/data_012C87FC, linker_section_order: .text }  # 0 objects
       - [0x6503C8, asm, srs/crypto_sslc_digest_init]  # 64 funcs
-      - [0x6516D0, cpp, decomp/d2i_dsap_3488]  # decompiled, see config/decompiled.txt
-      - [0x651948, cpp, decomp/d2i_pr_3489]  # decompiled, see config/decompiled.txt
-      - [0x651A90, cpp, decomp/d2i_pu_3490]  # decompiled, see config/decompiled.txt
+      - [0x6516D0, cpp, decomp/d2i_dsap_3487]  # decompiled, see config/decompiled.txt
+      - [0x651948, cpp, decomp/d2i_pr_3488]  # decompiled, see config/decompiled.txt
+      - [0x651A90, cpp, decomp/d2i_pu_3489]  # decompiled, see config/decompiled.txt
       - [0x651BD8, asm, srs/d2i_DSAPrivateKey]  # 6 funcs
-      - [0x6537E8, cpp, decomp/des_enc_3491]  # decompiled, see config/decompiled.txt
-      - [0x654310, cpp, decomp/ede_enc_3492]  # decompiled, see config/decompiled.txt
+      - [0x6537E8, cpp, decomp/des_enc_3490]  # decompiled, see config/decompiled.txt
+      - [0x654310, cpp, decomp/ede_enc_3491]  # decompiled, see config/decompiled.txt
       - { start: 0x654AE8, type: data, name: srs/data_unk_012CE2A8, linker_section_order: .text }  # 1 objects
       - [0x654B70, asm, srs/DH_new_meth]  # 3 funcs
       - { start: 0x654CC4, type: data, name: srs/data_012CE484, linker_section_order: .text }  # 0 objects
@@ -5206,38 +5204,40 @@ segments:
       - [0x654D78, asm, srs/DH_size]  # 19 funcs
       - { start: 0x65572C, type: data, name: srs/data_012CEEEC, linker_section_order: .text }  # 0 objects
       - [0x655780, asm, srs/DSA_enable_default_method]  # 9 funcs
-      - [0x655998, cpp, decomp/e_cbc_3d_3493]  # decompiled, see config/decompiled.txt
+      - [0x655998, cpp, decomp/e_cbc_3d_3492]  # decompiled, see config/decompiled.txt
       - [0x6559B8, asm, srs/func_012CF178]  # 1 funcs
       - { start: 0x655AF8, type: data, name: srs/data_unk_012CF2B8, linker_section_order: .text }  # 1 objects
-      - [0x655B80, cpp, decomp/e_cbc_d_3494]  # decompiled, see config/decompiled.txt
+      - [0x655B80, cpp, decomp/e_cbc_d_3493]  # decompiled, see config/decompiled.txt
       - [0x655B90, asm, srs/func_012CF350]  # 1 funcs
       - { start: 0x655BD0, type: data, name: srs/data_unk_012CF390, linker_section_order: .text }  # 1 objects
-      - [0x655C20, cpp, decomp/e_cbc_r2_3495]  # decompiled, see config/decompiled.txt
+      - [0x655C20, cpp, decomp/e_cbc_r2_3494]  # decompiled, see config/decompiled.txt
       - [0x655C50, asm, srs/func_012CF410]  # 1 funcs
       - { start: 0x655D18, type: data, name: srs/data_unk_012CF4D8, linker_section_order: .text }  # 1 objects
-      - [0x655DC8, cpp, decomp/e_null_3496]  # decompiled, see config/decompiled.txt
+      - [0x655DC8, cpp, decomp/e_null_3495]  # decompiled, see config/decompiled.txt
       - [0x655DD8, asm, srs/func_012CF598]  # 1 funcs
       - { start: 0x655E08, type: data, name: srs/data_unk_012CF5C8, linker_section_order: .text }  # 1 objects
-      - [0x655EC8, cpp, decomp/e_rc4_3497]  # decompiled, see config/decompiled.txt
+      - [0x655EC8, cpp, decomp/e_rc4_3496]  # decompiled, see config/decompiled.txt
       - { start: 0x655EE8, type: data, name: srs/data_unk_012CF6A8, linker_section_order: .text }  # 1 objects
       - [0x655F48, asm, srs/EVP_ENCODE_CTX_new]  # 2 funcs
-      - [0x655FB0, cpp, decomp/encode_3498]  # decompiled, see config/decompiled.txt
+      - [0x655FB0, cpp, decomp/encode_3497]  # decompiled, see config/decompiled.txt
       - { start: 0x656748, type: data, name: srs/data_unk_012CFF08, linker_section_order: .text }  # 1 objects
-      - [0x656810, cpp, decomp/err_3499]  # decompiled, see config/decompiled.txt
+      - [0x656810, cpp, decomp/err_3498]  # decompiled, see config/decompiled.txt
       - [0x656898, asm, srs/ERR_free_strings]  # 1 funcs
       - { start: 0x65690C, type: data, name: srs/data_012D00CC, linker_section_order: .text }  # 0 objects
       - [0x656928, asm, srs/ERR_put_error]  # 1 funcs
-      - [0x656AE0, cpp, decomp/err_3500]  # decompiled, see config/decompiled.txt
+      - [0x656AE0, cpp, decomp/err_3499]  # decompiled, see config/decompiled.txt
       - [0x656B68, asm, srs/err_get_error_values]  # 1 funcs
       - { start: 0x656C98, type: data, name: srs/data_012D0458, linker_section_order: .text }  # 0 objects
       - [0x656CA8, asm, srs/ERR_remove_state]  # 1 funcs
       - { start: 0x656D70, type: data, name: srs/data_012D0530, linker_section_order: .text }  # 0 objects
       - [0x656DB8, asm, srs/ERR_get_state]  # 1 funcs
       - { start: 0x656F8C, type: data, name: srs/data_012D074C, linker_section_order: .text }  # 0 objects
-      - [0x657138, cpp, decomp/err_3501]  # decompiled, see config/decompiled.txt
+      - [0x657138, cpp, decomp/err_3500]  # decompiled, see config/decompiled.txt
       - [0x657190, asm, srs/ERR_add_error_data]  # 2 funcs
       - { start: 0x6572C4, type: data, name: srs/data_012D0A84, linker_section_order: .text }  # 0 objects
-      - [0x6572F0, asm, srs/EVP_CIPHER_CTX_set_cipher]  # 12 funcs
+      - [0x6572F0, asm, srs/EVP_CIPHER_CTX_set_cipher]  # 6 funcs
+      - [0x6576A0, cpp, decomp/evp_enc_3501]  # decompiled, see config/decompiled.txt
+      - [0x657A60, asm, srs/EVP_CIPHER_CTX_free]  # 3 funcs
       - [0x657B20, cpp, decomp/evp_key_3502]  # decompiled, see config/decompiled.txt
       - { start: 0x657B90, type: data, name: srs/data_unk_012D1350, linker_section_order: .text }  # 1 objects
       - [0x657BE0, asm, srs/EVP_BytesToKey]  # 37 funcs
@@ -5543,64 +5543,64 @@ segments:
       - { start: 0x685D44, type: data, name: srs/data_012FF504, linker_section_order: .text }  # 0 objects
       - [0x685EE8, asm, srs/time_mi_loffset]  # 3 funcs
       - [0x686208, cpp, decomp/x509_cmp_3573]  # decompiled, see config/decompiled.txt
-      - [0x6863A0, asm, srs/X509_NAME_hash]  # 1 funcs
-      - [0x686460, cpp, decomp/x509_cmp_3574]  # decompiled, see config/decompiled.txt
       - [0x686528, asm, srs/X509_get_version]  # 4 funcs
-      - [0x686590, cpp, decomp/x509_lu_3575]  # decompiled, see config/decompiled.txt
+      - [0x686590, cpp, decomp/x509_lu_3574]  # decompiled, see config/decompiled.txt
       - [0x686728, asm, srs/func_012FFEE8]  # 2 funcs
       - { start: 0x686858, type: data, name: srs/data_01300018, linker_section_order: .text }  # 0 objects
-      - [0x686898, cpp, decomp/x509_lu_3576]  # decompiled, see config/decompiled.txt
+      - [0x686898, cpp, decomp/x509_lu_3575]  # decompiled, see config/decompiled.txt
       - [0x686A20, asm, srs/X509_OBJECT_up_ref_count]  # 2 funcs
-      - [0x686A60, cpp, decomp/x509_lu_3577]  # decompiled, see config/decompiled.txt
+      - [0x686A60, cpp, decomp/x509_lu_3576]  # decompiled, see config/decompiled.txt
       - [0x686B48, asm, srs/X509_OBJECT_retrieve_by_subject]  # 2 funcs
       - { start: 0x686CA8, type: data, name: srs/data_01300468, linker_section_order: .text }  # 0 objects
       - [0x686CD8, asm, srs/X509_STORE_add_crl]  # 1 funcs
       - { start: 0x686DEC, type: data, name: srs/data_013005AC, linker_section_order: .text }  # 0 objects
-      - [0x686E20, cpp, decomp/x509_vfy_3578]  # decompiled, see config/decompiled.txt
+      - [0x686E20, cpp, decomp/x509_vfy_3577]  # decompiled, see config/decompiled.txt
       - [0x686E70, asm, srs/X509_STORE_CTX_cleanup_ex_data]  # 1 funcs
-      - [0x686EB8, cpp, decomp/x509_vfy_3579]  # decompiled, see config/decompiled.txt
+      - [0x686EB8, cpp, decomp/x509_vfy_3578]  # decompiled, see config/decompiled.txt
       - [0x686EF8, asm, srs/X509_STORE_CTX_new]  # 3 funcs
-      - [0x687000, cpp, decomp/x509_lu_3580]  # decompiled, see config/decompiled.txt
+      - [0x687000, cpp, decomp/x509_lu_3579]  # decompiled, see config/decompiled.txt
       - { start: 0x687064, type: data, name: srs/data_unk_01300824, linker_section_order: .text }  # 1 objects
       - [0x687070, asm, srs/X509_STORE_CTX_set_depth]  # 1 funcs
-      - [0x687078, cpp, decomp/x509_vfy_3581]  # decompiled, see config/decompiled.txt
+      - [0x687078, cpp, decomp/x509_vfy_3580]  # decompiled, see config/decompiled.txt
       - [0x687098, asm, srs/X509_check_private_key]  # 1 funcs
-      - [0x687228, cpp, decomp/x_all_3582]  # decompiled, see config/decompiled.txt
+      - [0x687228, cpp, decomp/x_all_3581]  # decompiled, see config/decompiled.txt
       - [0x687358, asm, srs/X509_gmtime_adj]  # 2 funcs
-      - [0x687460, cpp, decomp/x509_d2_3583]  # decompiled, see config/decompiled.txt
+      - [0x687460, cpp, decomp/x509_d2_3582]  # decompiled, see config/decompiled.txt
       - [0x6874F0, asm, srs/X509_STORE_load_locations]  # 1 funcs
-      - [0x687648, cpp, decomp/x509_def_3584]  # decompiled, see config/decompiled.txt
+      - [0x687648, cpp, decomp/x509_def_3583]  # decompiled, see config/decompiled.txt
       - { start: 0x6876A8, type: data, name: srs/data_unk_01300E68, linker_section_order: .text }  # 1 objects
       - [0x687720, asm, srs/X509_get_pubkey_parameters]  # 1 funcs
-      - [0x687848, cpp, decomp/x509_obj_3585]  # decompiled, see config/decompiled.txt
+      - [0x687848, cpp, decomp/x509_obj_3584]  # decompiled, see config/decompiled.txt
       - { start: 0x687C10, type: data, name: srs/data_unk_013013D0, linker_section_order: .text }  # 1 objects
       - [0x687C38, asm, srs/func_013013F8]  # 1 funcs
-      - [0x687C40, cpp, decomp/x509_vfy_3586]  # decompiled, see config/decompiled.txt
+      - [0x687C40, cpp, decomp/x509_vfy_3585]  # decompiled, see config/decompiled.txt
       - [0x688108, asm, srs/func_013018C8]  # 1 funcs
       - { start: 0x688368, type: data, name: srs/data_unk_01301B28, linker_section_order: .text }  # 1 objects
-      - [0x6883C8, cpp, decomp/x509name_3587]  # decompiled, see config/decompiled.txt
+      - [0x6883C8, cpp, decomp/x509name_3586]  # decompiled, see config/decompiled.txt
       - [0x688428, asm, srs/X509_NAME_get_text_by_OBJ]  # 3 funcs
-      - [0x688508, cpp, decomp/x509name_3588]  # decompiled, see config/decompiled.txt
+      - [0x688508, cpp, decomp/x509name_3587]  # decompiled, see config/decompiled.txt
       - [0x688630, asm, srs/X509_NAME_delete_entry]  # 2 funcs
-      - [0x6888D0, cpp, decomp/x509name_3589]  # decompiled, see config/decompiled.txt
+      - [0x6888D0, cpp, decomp/x509name_3588]  # decompiled, see config/decompiled.txt
       - [0x688BB0, asm, srs/X509_NAME_dup_stack]  # 1 funcs
-      - [0x688C60, cpp, decomp/x_algor_3590]  # decompiled, see config/decompiled.txt
-      - [0x688FD8, cpp, decomp/x_cinf_3591]  # decompiled, see config/decompiled.txt
+      - [0x688C60, cpp, decomp/x_algor_3589]  # decompiled, see config/decompiled.txt
+      - [0x688FD8, cpp, decomp/x_cinf_3590]  # decompiled, see config/decompiled.txt
       - [0x689280, asm, srs/d2i_X509_CINF]  # 1 funcs
-      - [0x689818, cpp, decomp/x_cinf_3592]  # decompiled, see config/decompiled.txt
-      - [0x689970, cpp, decomp/x_crl_3593]  # decompiled, see config/decompiled.txt
+      - [0x689818, cpp, decomp/x_cinf_3591]  # decompiled, see config/decompiled.txt
+      - [0x689970, cpp, decomp/x_crl_3592]  # decompiled, see config/decompiled.txt
       - [0x689F20, asm, srs/d2i_X509_CRL_INFO]  # 1 funcs
-      - [0x68A3E0, cpp, decomp/x_crl_3594]  # decompiled, see config/decompiled.txt
+      - [0x68A3E0, cpp, decomp/x_crl_3593]  # decompiled, see config/decompiled.txt
       - [0x68A9E8, asm, srs/func_013041A8]  # 1 funcs
       - { start: 0x68AA28, type: data, name: srs/data_unk_013041E8, linker_section_order: .text }  # 1 objects
-      - [0x68AA50, cpp, decomp/x_exten_3595]  # decompiled, see config/decompiled.txt
-      - [0x68AE90, cpp, decomp/x_pubkey_3596]  # decompiled, see config/decompiled.txt
+      - [0x68AA50, cpp, decomp/x_exten_3594]  # decompiled, see config/decompiled.txt
+      - [0x68AE90, cpp, decomp/x_pubkey_3595]  # decompiled, see config/decompiled.txt
       - [0x68B208, asm, srs/X509_PUBKEY_set]  # 2 funcs
       - { start: 0x68B560, type: data, name: srs/data_01304D20, linker_section_order: .text }  # 0 objects
-      - [0x68B590, cpp, decomp/x_sig_3597]  # decompiled, see config/decompiled.txt
-      - [0x68B8D8, cpp, decomp/x_val_3598]  # decompiled, see config/decompiled.txt
-      - [0x68BC20, cpp, decomp/x_x509_3599]  # decompiled, see config/decompiled.txt
-      - [0x68BD10, asm, srs/d2i_X509]  # 3 funcs
+      - [0x68B590, cpp, decomp/x_sig_3596]  # decompiled, see config/decompiled.txt
+      - [0x68B8D8, cpp, decomp/x_val_3597]  # decompiled, see config/decompiled.txt
+      - [0x68BC20, cpp, decomp/x_x509_3598]  # decompiled, see config/decompiled.txt
+      - [0x68BD10, asm, srs/d2i_X509]  # 1 funcs
+      - [0x68BF30, cpp, decomp/x_x509_3599]  # decompiled, see config/decompiled.txt
+      - [0x68BFC8, asm, srs/X509_reference_inc]  # 1 funcs
       - [0x68BFE8, cpp, decomp/x_x509_3600]  # decompiled, see config/decompiled.txt
       - { start: 0x68C070, type: data, name: srs/data_unk_01305830, linker_section_order: .text }  # 1 objects
       - [0x68C0B0, asm, srs/AHFeedbackCipherConstructor]  # 10 funcs

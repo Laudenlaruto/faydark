@@ -199,7 +199,7 @@ X509_NAME *x;
 	int i;
 
 	i=i2d_X509_NAME(x,NULL);
-	if (i > sizeof(str))
+	if (i > (int)sizeof(str))
 		p=Malloc(i);
 	else
 		p=str;
