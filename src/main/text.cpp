@@ -54,26 +54,23 @@ void textAddText(void *buf)
 }
 #endif
 
-#ifdef NONMATCHING
-// 63/74 aligned: retail uses two copies of the table address (s1 for the store, s2 for the first probe) and
-// re-materialises it for the probe loop; ours keeps the %hi part in an extra callee-saved register (s3).
-// Unregister a block of records ("key\0" padded to an even size, UTF-16 text, zero-terminated; ends with an empty key).
+// Takes every key of a text block out of the table.
 void textRemoveText(void *buf)
 {
     char *rec = (char *)buf;
     while (*rec) {
         int len = strlen(rec);
-        int idx = hashKey(rec, len);
+        short idx = hashKey(rec, len);
         while (rec != table[idx])
             idx = (idx + 1) & 0x1FFF;
+        rec = (char *)(((int)rec + len + 2) & ~1);
         table[idx] = 0;
-        short *t = (short *)(((int)rec + len + 2) & ~1);
+        short *t = (short *)rec;
         while (*t)
             t++;
         rec = (char *)(t + 1);
     }
 }
-#endif
 
 // Like textGetString, but a missing key gives 0. The probe keeps the slot address in a variable (`slot`).
 unsigned short *textGetStringNoNotFound(char *name)

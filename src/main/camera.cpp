@@ -288,16 +288,20 @@ int Camera::Save(char *p)
     return p - out;
 }
 
-#ifdef NONMATCHING
-// NONMATCHING: 60/100 (aligned 64/100), same size: the zoom update (SetZoomDistance's body, inlined in retail) is scheduled
-// differently, retail loads levelDist[0] before the pitch store, and reads the angles with lh.
+// The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
+// which a minimum written in C++ would not survive.
+static inline float minF(float a, float b)
+{
+    float r;
+    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
+    return r;
+}
+
 // Reads back what Save wrote; returns the size.
 int Camera::Load(char *p)
 {
     char *in = p;
-    char *a = (char *)this;
-    char *dst = a + 0x100;
-    int i, j, k;
+    char *dst = (char *)this + 0x100;
     Reset(1, 0);
     p += 4;
     worldCameraPos[0] = *(float *)(p - 4);
@@ -305,9 +309,10 @@ int Camera::Load(char *p)
     worldCameraPos[1] = *(float *)(p - 4);
     p += 4;
     worldCameraPos[2] = *(float *)(p - 4);
+    int i, k;
     for (i = 0, k = 0; i < 4; i++, k += 2) {
         float *q = worldCameraMatrix + (k + i);
-        for (j = 3; j >= 0; j--) {
+        for (int j = 3; j >= 0; j--) {
             p += 4;
             *q++ = *(float *)(p - 4);
         }
@@ -315,34 +320,31 @@ int Camera::Load(char *p)
     int h;
     p += 2;
     h = *(short *)(p - 2);
-    *(short *)(a + 0x68) = h;
+    *(short *)((char *)this + 0x68) = h;
     p += 2;
     h = *(short *)(p - 2);
-    *(short *)(a + 0x6A) = h;
+    *(short *)((char *)this + 0x6A) = h;
     p += 4;
     zoomLevel = *(int *)(p - 4);
     p += 4;
     prevZoomLevel = *(int *)(p - 4);
     p += 4;
     zoomMag = *(float *)(p - 4);
-    float m = zoomMag < 1.0f ? zoomMag : 1.0f;
     p += 4;
     fD4 = *(float *)(p - 4);
-    {
-        float d;
-        p += 4;
-        d = *(float *)(p - 4);
-        zoomDist = d;
-        fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
-        fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
-    }
-    for (j = 0x5F; j >= 0; j--) {
+    p += 4;
+    float d = *(float *)(p - 4);
+    float m = minF(1.0f, zoomMag);
+    zoomDist = d;
+    fD8 = 1.0f - (d - levelDist[0]) / (levelDist[2] - levelDist[0]);
+    fFC = levelOther[prevZoomLevel] + (levelOther[zoomLevel] - levelOther[prevZoomLevel]) * m;
+    for (int n = 0; n < 96; n++) {
         p++;
-        *dst++ = *(signed char *)(p - 1);
+        int c = *(signed char *)(p - 1);
+        *dst++ = c;
     }
     return p - in;
 }
-#endif
 
 // Goes back to the mode, angles, position and zoom that were saved.
 void Camera::Pop()
@@ -477,15 +479,6 @@ void Camera::ChangeNetCam(int dir)
     }
 }
 #endif
-
-// The smaller of two, by the EE's own instruction: retail runs it even where both values are known to be 1.0 (Camera::DisableZooming),
-// which a minimum written in C++ would not survive.
-static inline float minF(float a, float b)
-{
-    float r;
-    asm("min.s %0, %1, %2" : "=f"(r) : "f"(a), "f"(b));
-    return r;
-}
 
 // Sets the camera distance and derives the zoom blend (fD8) and the blended value (fFC) from it.
 void Camera::SetZoomDistance(float d)

@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive, seventh): VIWndGenericRenderer::EndEdit
+- Matched (1): VIWndGenericRenderer::EndEdit (25 instructions). f1C is cleared before RemoveChild and belongs to VIWnd, the base class.
+
+## 2026-12-27 (interactive, sixth): Camera::Load
+- Matched (1): Camera::Load (100 instructions), with the min.s helper of the other camera functions (accepted by the owner). The two inner loops have
+  counters of their own, and the last one reads signed bytes through an int.
+
+## 2026-12-27 (interactive, fifth): two more small ones
+- Matched (2): VIClipStack::GetTop (`mDepth - 1` in a variable of its own) and VIStringTable::GetString (the row counted down first; the texts are 16-bit, the default is "(null)").
+
+## 2026-12-27 (interactive, fourth): close drafts finished by hand
+- Matched (4): Vehicle's constructor (175 instructions; the seat offsets as an array, `x = y = z = 0.0f`), textRemoveText (rec itself becomes the
+  aligned address), getSegmentBlocks (one variable for the cell and its page),
+  VIClipStack::GetEntry (VIVect3 is 12 bytes, not 6).
+
 ## 2026-12-27 (worker run, third): permuting statement order by hand
 - Matched (1): VISoundSprite's constructor, by trying every order of its member stores (9374940b).
 - No newly matching drafts in a sweep of src/main and src/engine (only the two known VIPool FAKEMATCHes).

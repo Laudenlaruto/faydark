@@ -1,5 +1,3 @@
-#ifdef NONMATCHING
-// not yet matching
 // VIWndGenericRenderer::EndEdit.
 
 extern "C" int printf(const char *, ...);
@@ -7,14 +5,15 @@ extern "C" int printf(const char *, ...);
 class VIWnd {
 public:
     void RemoveChild(VIWnd *child);
+
+    char pad0[0x1C];
+    int f1C;                    // 0x1C
 };
 
 class VIWndEdit : public VIWnd {
 public:
-    char pad0[0x1C];
-    int f1C;
     char pad20[0x1A8 - 0x20];
-    unsigned short *mText;
+    unsigned short *mText;      // 0x1A8
 };
 
 class VIWndGenericRenderer {
@@ -26,6 +25,7 @@ public:
     VIWndEdit mEdit;
 };
 
+// Ends the editing and returns the text.
 const unsigned short *VIWndGenericRenderer::EndEdit()
 {
     if (!mEditParent) {
@@ -34,9 +34,9 @@ const unsigned short *VIWndGenericRenderer::EndEdit()
         printf("EndEdit() : not in edit mode!\n");
         return empty;
     }
-    mEditParent->RemoveChild(&mEdit);
-    mEdit.f1C = 0;
+    VIWndEdit *edit = &mEdit;
+    edit->f1C = 0;
+    mEditParent->RemoveChild(edit);
     mEditParent = 0;
-    return mEdit.mText;
+    return edit->mText;
 }
-#endif

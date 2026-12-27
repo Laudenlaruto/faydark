@@ -863,21 +863,20 @@ int worldInitWorld(_worldHeader *w)
 }
 #endif
 
-#ifdef NONMATCHING
-// 24/45 aligned, 0xb0 vs 0xb4: retail copies the world pointer into a3 up front (a0 becomes a temporary) and shares one
-// `return 0` for the grid test; the single-result form is worse (16/45); permuter 2 minutes without gain.
 // How many 128 KB blocks the texture page of the grid cell (x, y) takes; 0 outside the grid or the level's pages.
+// (n is the cell first, then its page.)
 int getSegmentBlocks(_worldHeader *w, int x, int y)
 {
-    int cell = y * 100 + x;
-    if (cell < texmapstart || cell > texmapend)
+    int n = y * 100 + x;
+    if (n < texmapstart)
         return 0;
-    int page = texmap[cell - texmapstart];
-    if (page < w->firstPage || page > w->lastPage)
+    if (n > texmapend)
         return 0;
-    return (w->pages[page - w->firstPage].size + 0x1FFFF) / 0x20000;
+    n = texmap[n - texmapstart];
+    if (n < w->firstPage || n > w->lastPage)
+        return 0;
+    return (w->pages[n - w->firstPage].size + 0x1FFFF) / 0x20000;
 }
-#endif
 
 extern const char D_00484180[];     // "%s.lmp"
 extern const char D_00463650[];     // "segment cache"

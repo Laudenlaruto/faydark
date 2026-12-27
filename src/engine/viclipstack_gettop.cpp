@@ -30,15 +30,13 @@ public:
     VIPlane *mPlanes;
 };
 
-#ifdef NONMATCHING
-// not yet matching: load order differs
 int VIClipStack::GetTop(int &vertCount, VIVect3 **verts, int &planeCount, VIPlane **planes)
 {
-    const VIClipStackEntry &top = mEntries[mDepth - 1];
-    vertCount = top.mVertCount;
-    planeCount = top.mPlaneCount;
-    *verts = mVerts + top.mFirstVert;
-    *planes = mPlanes + top.mFirstPlane;
+    int i = mDepth - 1;
+    VIClipStackEntry *top = &mEntries[i];
+    vertCount = top->mVertCount;
+    *verts = mVerts + top->mFirstVert;
+    planeCount = top->mPlaneCount;
+    *planes = mPlanes + top->mFirstPlane;
     return 0;
 }
-#endif

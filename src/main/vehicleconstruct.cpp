@@ -1,7 +1,4 @@
 // Vehicle::Vehicle (unit main/Vehicle), on its own: the shared Vehicle header does not declare these fields.
-// NONMATCHING draft, 163/175 aligned, size 0x2b4 vs 0x2bc: only the zeroing of the seat offsets differs, retail keeps 0.0 in an FP
-// register (mtc1 zero,$f0, swc1) where we fold it to `sw zero`; the stores, the pointer bases and the call order match.
-#ifdef NONMATCHING
 #include "creature.h"
 
 extern "C" char *strcpy(char *, const char *);
@@ -69,11 +66,10 @@ public:
 
 Vehicle::Vehicle(Point3 at, short ang, char **tags, int placed) : GameObject(at, 0, tags)
 {
-    float z = 0.0f;
     char name[0x20];
     char vif[0x80];
-    char tex[0x80];
     c7D = 8;
+    char tex[0x80];
     f858 = 0;
     strcpy(name, findTagString("lump", 0));
     sprintf(lump, "%s.lmp", name);
@@ -89,29 +85,18 @@ Vehicle::Vehicle(Point3 at, short ang, char **tags, int placed) : GameObject(at,
     seatCount = 4;
     addPassenger(-1);
     memset(seats, 0, 0x10);
-    hold = 0;
-    f864 = 0;
+    stackCount = wheelCount = f334 = f864 = hold = 0;
     f3BC = -1;
-    f334 = 0;
-    wheelCount = 0;
-    stackCount = 0;
     memset(f838, 0, 0x20);
     memset(wheels, 0, 0x20);
     memset(riders, 0, 0x10);
-    char *b0 = (char *)&flags;
-    char *b1 = (char *)&pos;
-    char *b2 = (char *)&pos.y;
-    for (int o = 0x780, i = 3; i >= 0; i--, o += 12) {
-        *(float *)(b1 + o) = z;
-        *(float *)(b0 + o) = z;
-        *(float *)(b2 + o) = z;
-    }
+    for (int i = 0; i < 4; i++)
+        seatOffset[i].x = seatOffset[i].y = seatOffset[i].z = 0.0f;
     index = vehicleCount;
     vehicleList[vehicleCount++] = this;
     processParams(this->tags);
     startPos = pos;
-    heading = ang;
     angle = ang;
+    heading = ang;
     gameLineInitPathState((gameLinePathState *)path, "path", &pos);
 }
-#endif

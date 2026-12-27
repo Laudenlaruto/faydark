@@ -8559,3 +8559,11 @@ animInc__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
 animDec__FP14AnimationStateP15AnimationHeaderf src/main/animationstate.cpp
 objectRadialDamage__FP10GameObjectG6Point3iffiii src/main/gameobject.cpp
 __13VISoundSprite src/engine/viengine_ctors4.cpp
+textRemoveText__FPv src/main/text.cpp
+getSegmentBlocks__FP12_worldHeaderii src/main/worldinitworld.cpp
+GetEntry__11VIClipStackiRiPP7VIVect3T2PP7VIPlane src/engine/viclipstack_entry.cpp
+__7VehicleG6Point3sPPci src/main/vehicleconstruct.cpp
+GetTop__11VIClipStackRiPP7VIVect3T1PP7VIPlane src/engine/viclipstack_gettop.cpp
+GetString__13VIStringTableii src/engine/vistringtable_get.cpp
+Load__6CameraPc src/main/camera.cpp
+EndEdit__20VIWndGenericRenderer src/engine/viwndrenderer_endedit.cpp
