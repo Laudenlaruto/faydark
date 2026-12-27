@@ -328,7 +328,8 @@ void ReqGetRules::pack(Base::ByteStream& stream)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -339,7 +340,8 @@ void ResGetServerAddress::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResTouchSession::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -348,7 +350,8 @@ void ResTouchSession::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddBan::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -357,7 +360,8 @@ void ResAddBan::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddFriend::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -366,7 +370,8 @@ void ResAddFriend::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddIgnore::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -375,7 +380,8 @@ void ResAddIgnore::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddInvite::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -384,7 +390,8 @@ void ResAddInvite::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResAddRoomModerator::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -393,7 +400,8 @@ void ResAddRoomModerator::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResCancelGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -402,7 +410,8 @@ void ResCancelGame::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResConsumeKey::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -412,7 +421,8 @@ void ResConsumeKey::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResCreateAccount::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -422,7 +432,8 @@ void ResCreateAccount::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResCreatePrivateGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -433,7 +444,8 @@ void ResCreatePrivateGame::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResCreatePublicGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -444,7 +456,8 @@ void ResCreatePublicGame::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResDestroyAvatar::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -453,7 +466,8 @@ void ResDestroyAvatar::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResDoClientDiscovery::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -464,7 +478,8 @@ void ResDoClientDiscovery::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -476,7 +491,8 @@ void ResGetGame::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetRealmStats::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -493,7 +509,8 @@ void ResGetRealmStats::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetRealmTime::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -503,7 +520,8 @@ void ResGetRealmTime::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetUserInfo::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -517,7 +535,8 @@ void ResGetUserInfo::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResKickAvatar::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -526,7 +545,8 @@ void ResKickAvatar::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResLeaveRoom::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -535,7 +555,8 @@ void ResLeaveRoom::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResLogin::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -545,7 +566,8 @@ void ResLogin::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResLogout::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -554,7 +576,8 @@ void ResLogout::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResModifyRoomBanner::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -563,7 +586,8 @@ void ResModifyRoomBanner::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRecordGameOutcome::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -572,7 +596,8 @@ void ResRecordGameOutcome::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveBan::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -581,7 +606,8 @@ void ResRemoveBan::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveFriend::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -590,7 +616,8 @@ void ResRemoveFriend::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveIgnore::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -599,7 +626,8 @@ void ResRemoveIgnore::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveInvite::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -608,7 +636,8 @@ void ResRemoveInvite::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRemoveRoomModerator::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -617,7 +646,8 @@ void ResRemoveRoomModerator::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResRoundTrip::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -626,7 +656,8 @@ void ResRoundTrip::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResSendInstantMessage::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -635,7 +666,8 @@ void ResSendInstantMessage::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResSendRoomMessage::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -644,7 +676,8 @@ void ResSendRoomMessage::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResStartGame::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -654,7 +687,8 @@ void ResStartGame::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResChangePassword::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -663,7 +697,8 @@ void ResChangePassword::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResChangeEmail::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -672,7 +707,8 @@ void ResChangeEmail::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResGetRules::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
@@ -682,7 +718,8 @@ void ResGetRules::unpack(Base::ByteStream::ReadIterator& it)
 #endif
 
 #ifdef NONMATCHING
-// The retail code reloads and stores back the values it reads; no natural spelling found.
+// FAKEMATCH: matches only if get() ends with `v = fromWire(v)`, an identity inline for the type read (see
+// docs/progress-log.md). Plain get() leaves the store-back out.
 void ResUpdateGameData::unpack(Base::ByteStream::ReadIterator& it)
 {
     unpackHeader(it);
