@@ -8296,3 +8296,4 @@ drawWorldDynamicLight__FP13PolysetHeader src/main/worldinitworld.cpp
 memFree__FPv src/main/mem.cpp
 __6WraithG6Point3sPPc src/main/wraith.cpp
 soundStartStream__FiPciiiiii src/main/soundstartstream.cpp
+Process__19VISpellEffectDriver                src/engine/vispelleffect_process.cpp

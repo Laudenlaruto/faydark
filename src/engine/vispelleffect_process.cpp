@@ -22,20 +22,17 @@ public:
     VILNode *mEvents;
 };
 
-#ifdef NONMATCHING
-// loop-condition register choice differs
-bool VISpellEffectDriver::Process()
-{
-    VISpellEventDriver *event;
-    VILNode *next;
-
-    for (event = (VISpellEventDriver *)mEvents, next = event->mNext; next;
-         event = (VISpellEventDriver *)next, next = event->mNext) {
+// Matched by the permuter farm (4 changed lines from the draft).
+bool VISpellEffectDriver::Process() {
+    VILNode * new_var;
+    VISpellEventDriver * event;
+    VILNode * next;
+    for (event = (VISpellEventDriver *) mEvents, next = event->mNext; event->mNext; event = (VISpellEventDriver *) next, new_var) {
+        new_var = (next = event->mNext);
         if (!event->Process()) {
             event->Remove();
-            delete event;
+            delete(event);
         }
     }
     return mEvents->mNext != 0;
 }
-#endif
