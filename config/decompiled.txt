@@ -8541,3 +8541,4 @@ Collide__7VIWorldiR8VIEnvRayR7VIVect3T3 src/engine/vibsp_walks.cpp
 CollideLeaf__6VIZoneiR8VIEnvRayR7VIVect3 src/engine/vibsp_walks.cpp
 RenderByVolume__6VIZoneR15VISceneRendVarsi src/engine/vibsp_queries.cpp
 RenderByFrustum__7VIWorldR15VISceneRendVars src/engine/viworld_terrain.cpp
+Vertex__10VIZoneRoomR7VIVect3 src/engine/vizone_rooms.cpp

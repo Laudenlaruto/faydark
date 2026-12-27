@@ -45,13 +45,28 @@ struct VIZoneActorNode {
     VIZoneActorNode *next; // 0x10
 };
 
+struct VIZoneRoomPoly {
+    char pad00[0x14];
+    int numVerts; // 0x14
+    char pad18[8];
+};
+
 struct VIZoneRoom {
     int flags;     // 0x0
     VIBBox bounds; // 0x4
     int sprite;    // 0x1C
     int pass;      // 0x20
     int testPass;  // 0x24
-    char pad28[0x40];
+    char pad28[0x24];
+    int poly;                  // 0x4C
+    int pad50;
+    int numVerts;              // 0x54
+    int pad58;
+    VIZoneRoomPoly *polys;     // 0x5C
+    VIVect3 *verts;            // 0x60
+    int pad64;
+
+    int Vertex(VIVect3 &v);
     VIZoneActorNode *actors; // 0x68
     char pad6C[0xC];
 };
@@ -234,5 +249,13 @@ int VIZone::QueryIntersectionRoom(int room, VISceneIntersectVars &vars)
             return -1;
         node = node->next;
     }
+    return 0;
+}
+
+int VIZoneRoom::Vertex(VIVect3 &v)
+{
+    verts[numVerts] = v;
+    numVerts++;
+    polys[poly].numVerts++;
     return 0;
 }
