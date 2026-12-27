@@ -538,7 +538,10 @@ typedef struct ssl_st
 
 	/* client cert? */
 	/* This is used to hold the server certificate used */
+	int unknown80;		/* RSA's */
 	struct cert_st /* CERT */ *cert;
+
+	int unknown88[10];	/* RSA's */
 
 	/* This can also be in the session once a session is established */
 	SSL_SESSION *session;
@@ -548,6 +551,7 @@ typedef struct ssl_st
 				 * 1 fail if verify fails */
 	int (*verify_callback)(); /* fail if callback returns 0 */
 	void (*info_callback)(); /* optional informational callback */
+	int unknownC0[5];	/* RSA's */
 
 	int error;		/* error bytes to be written */
 	int error_code;		/* actual code */
@@ -1248,7 +1252,7 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_F_SSL3_WRITE_PENDING			 159
 #define SSL_F_SSL_BAD_METHOD				 161
 #define SSL_F_SSL_BYTES_TO_CIPHER_LIST			 162
-#define SSL_F_SSL_CERT_NEW				 162
+#define SSL_F_SSL_CERT_NEW				 163
 #define SSL_F_SSL_CHECK_PRIVATE_KEY			 163
 #define SSL_F_SSL_CREATE_CIPHER_LIST			 164
 #define SSL_F_SSL_CTX_CHECK_PRIVATE_KEY			 165
@@ -1284,7 +1288,7 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_F_SSL_USE_CERTIFICATE			 195
 #define SSL_F_SSL_USE_CERTIFICATE_ASN1			 196
 #define SSL_F_SSL_USE_CERTIFICATE_FILE			 197
-#define SSL_F_SSL_USE_PRIVATEKEY			 198
+#define SSL_F_SSL_USE_PRIVATEKEY			 202
 #define SSL_F_SSL_USE_PRIVATEKEY_ASN1			 199
 #define SSL_F_SSL_USE_PRIVATEKEY_FILE			 200
 #define SSL_F_SSL_USE_RSAPRIVATEKEY			 201

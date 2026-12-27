@@ -514,6 +514,7 @@ STACK *chain;
 	return(1);
 	}
 
+#line 55 "./crypto/x509/../../crypto/x509/x509_st.c"
 int X509_STORE_add_cert(ctx,x)
 X509_STORE *ctx;
 X509 *x;
@@ -550,6 +551,7 @@ X509 *x;
 
 	return(ret);	
 	}
+#line 508 "./crypto/x509/../../crypto/x509/x509_vfy.c"
 
 int X509_STORE_add_crl(ctx,x)
 X509_STORE *ctx;

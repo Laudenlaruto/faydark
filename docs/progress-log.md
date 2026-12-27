@@ -2,6 +2,9 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (10): EVP_PKEY_copy_parameters, SSL_get_SSL_CTX, SSL_get_ciphers, SSL_get_verify_mode, SSL_get_verify_result, SSL_set_verify_result, X509_STORE_add_cert, X509_get_pubkey_parameters, ssl2_return_error, ssl_get_ciphers_by_id. RSA's SSL structure has a field before cert, 40 bytes between cert and session and 20 before error; X509_STORE_add_cert is in x509_st.c.
+
 ## 2026-12-27 (interactive): rijndael, from a LibTomCrypt before 0.75
 - Matched (5): rijndael_setup, rijndael_ecb_encrypt (1368 instructions), rijndael_ecb_decrypt (1379), rijndael_test, rijndael_keysize.
 - 0.75's aes.c put back to the older version the game has (src/lib/libtomcrypt-old/README.md): error texts, no argument checks, 32-bit

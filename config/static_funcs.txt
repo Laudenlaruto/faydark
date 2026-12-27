@@ -64,6 +64,7 @@ unk_012FE048 0x012FE048 0x88   # after tls1_alert_code
 func_012FE0D0 0x012FE0D0 0x1A0   # after tls1_alert_code
 unk_012FE300 0x012FE300 0xE8   # after tls1_clear
 func_012FFEE8 0x012FFEE8 0x88   # after X509_LOOKUP_by_subject
+unk_01300468 0x01300468 0x30   # after X509_STORE_add_cert
 unk_01300824 0x01300824 0xC   # after X509_STORE_CTX_cleanup
 unk_01300E68 0x01300E68 0x78   # after X509_get_default_cert_file_env
 unk_013013D0 0x013013D0 0x28   # after X509_NAME_oneline

@@ -17855,6 +17855,7 @@ X509_OBJECT_free_contents = 0x01300200; // type:func size:0x20
 X509_STORE_get_by_subject = 0x01300220; // type:func size:0xE8
 X509_OBJECT_retrieve_by_subject = 0x01300308; // type:func size:0x3C
 X509_STORE_add_cert = 0x01300348; // type:func size:0x120
+unk_01300468 = 0x01300468; // size:0x30
 X509_STORE_add_crl = 0x01300498; // type:func size:0x114
 X509_STORE_CTX_get_ex_new_index = 0x013005E0; // type:func size:0x50
 X509_STORE_CTX_cleanup_ex_data = 0x01300630; // type:func size:0x48
