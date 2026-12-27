@@ -61,6 +61,10 @@
 #include "rand.h"
 #include "ssl_locl.h"
 
+struct r_time_st *R_time_new();	/* Faydark: RSA's */
+int R_time_size();
+static int session_expired(); /* Faydark: a draft of what retail does with R_time_offset and R_time_cmp */
+
 #ifndef NOPROTO
 static void SSL_SESSION_list_remove(SSL_CTX *ctx, SSL_SESSION *s);
 static void SSL_SESSION_list_add(SSL_CTX *ctx,SSL_SESSION *s);
@@ -120,7 +124,7 @@ SSL_SESSION *SSL_SESSION_new()
 
 	ss->references=1;
 	ss->timeout=60*5+4; /* 5 minute timeout by default */
-	ss->time=time(NULL);
+	ss->time=R_time_new();
 	ss->prev=NULL;
 	ss->next=NULL;
 	CRYPTO_new_ex_data(ssl_session_meth,(char *)ss,&ss->ex_data);
@@ -258,7 +262,7 @@ int len;
 	 * later - am I speaking rubbish?. */
 	CRYPTO_add(&ret->references,1,CRYPTO_LOCK_SSL_SESSION);
 
-	if ((long)(ret->time+ret->timeout) < (long)time(NULL)) /* timeout */
+	if (session_expired(ret)) /* timeout */
 		{
 		s->ctx->sess_timeout++;
 		/* remove it from the cache */
@@ -363,6 +367,7 @@ SSL_SESSION *ss;
 	{
 	int i;
 
+#line 370
 	i=CRYPTO_add(&ss->references,-1,CRYPTO_LOCK_SSL_SESSION);
 #ifdef REF_PRINT
 	REF_PRINT("SSL_SESSION",ss);
@@ -381,8 +386,9 @@ SSL_SESSION *ss;
 	memset(ss->key_arg,0,SSL_MAX_KEY_ARG_LENGTH);
 	memset(ss->master_key,0,SSL_MAX_MASTER_KEY_LENGTH);
 	memset(ss->session_id,0,SSL_MAX_SSL_SESSION_ID_LENGTH);
+	if (ss->time != NULL) R_time_free(ss->time);
 	if (ss->cert != NULL) ssl_cert_free(ss->cert);
-	if (ss->peer != NULL) X509_free(ss->peer);
+	if (ss->peer != NULL) SSLCERT_free(ss->peer);
 	if (ss->ciphers != NULL) sk_free(ss->ciphers);
 	memset(ss,0,sizeof(*ss));
 	Free(ss);
@@ -448,20 +454,67 @@ SSL_SESSION *s;
 	return(s->timeout);
 	}
 
-long SSL_SESSION_get_time(s)
+/* Faydark: the time is RSA's R_TIME; it is copied out and in */
+char *SSL_SESSION_get_time(s,t)
 SSL_SESSION *s;
+char *t;
 	{
-	if (s == NULL) return(0);
-	return(s->time);
+	struct r_time_st *tm;
+
+	if ((s == NULL) || (t == NULL)) return(NULL);
+	tm=s->time;
+	memcpy(t,tm,R_time_size());
+	return(t);
 	}
 
-long SSL_SESSION_set_time(s,t)
+char *SSL_SESSION_set_time(s,t)
 SSL_SESSION *s;
-long t;
+char *t;
 	{
-	if (s == NULL) return(0);
-	s->time=t;
+	struct r_time_st *tm;
+
+	if ((s == NULL) || (t == NULL)) return(NULL);
+	tm=s->time;
+	memcpy(tm,t,R_time_size());
 	return(t);
+	}
+
+/* Faydark: RSA's */
+void SSL_SESSION_reference_inc(s)
+SSL_SESSION *s;
+	{
+#line 399
+	CRYPTO_add(&s->references,1,CRYPTO_LOCK_SSL_SESSION);
+	}
+
+struct sslcert_st *SSL_SESSION_get_peer_certificate(s)
+SSL_SESSION *s;
+	{
+	return(s->peer);
+	}
+
+int SSL_SESSION_get_master_key_length(s)
+SSL_SESSION *s;
+	{
+	return(s->master_key_length);
+	}
+
+unsigned char *SSL_SESSION_get_master_key(s)
+SSL_SESSION *s;
+	{
+	return(s->master_key);
+	}
+
+int SSL_SESSION_get_session_id_length(s)
+SSL_SESSION *s;
+	{
+	return(s->session_id_length);
+	}
+
+unsigned char *SSL_SESSION_get_session_id(s)
+SSL_SESSION *s;
+	{
+	return(s->session_id);
 	}
 
 typedef struct timeout_param_st
@@ -475,7 +528,7 @@ static void timeout(s,p)
 SSL_SESSION *s;
 TIMEOUT_PARAM *p;
 	{
-	if ((p->time == 0) || (p->time > (s->time+s->timeout))) /* timeout */
+	if ((p->time == 0) || session_expired(s)) /* timeout */
 		{
 		/* The reason we don't call SSL_CTX_remove_session() is to
 		 * save on locking overhead */
@@ -580,3 +633,19 @@ SSL_SESSION *s;
 		}
 	}
 
+
+static int session_expired(s)
+SSL_SESSION *s;
+	{
+	struct r_time_st *end,*now;
+	int ret;
+
+	end=R_time_new();
+	now=R_time_new();
+	R_time_offset(end,s->time,s->timeout);
+	R_time(now);
+	ret=(R_time_cmp(end,now) < 0);
+	R_time_free(end);
+	R_time_free(now);
+	return(ret);
+	}

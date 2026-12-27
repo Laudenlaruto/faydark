@@ -3,6 +3,10 @@
 Newest first. One entry per working session / scheduled run.
 
 ## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
+- Matched (20): EVP_DigestFinal, EVP_DigestInit, EVP_DigestUpdate, EVP_MD_CTX_copy, EVP_MD_CTX_digest, EVP_MD_CTX_free, EVP_MD_CTX_init, EVP_MD_CTX_set_digest, EVP_MD_CTX_size, SSL_SESSION_free, SSL_SESSION_get_ex_data, SSL_SESSION_get_master_key, SSL_SESSION_get_session_id, SSL_SESSION_get_time, SSL_SESSION_get_timeout, SSL_SESSION_new, SSL_SESSION_reference_inc, SSL_SESSION_set_ex_data, SSL_SESSION_set_time, SSL_SESSION_set_timeout. RSA's digest context (EVP_MD_CTX: a pointer to allocated data and its size; crypto/evp/md_ctx.c is written from retail's code, SSLeay has none of it)
+  and its session (the time is an R_TIME, the peer's certificate an SSLCERT).
+
+## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (10): EVP_PKEY_copy_parameters, SSL_get_SSL_CTX, SSL_get_ciphers, SSL_get_verify_mode, SSL_get_verify_result, SSL_set_verify_result, X509_STORE_add_cert, X509_get_pubkey_parameters, ssl2_return_error, ssl_get_ciphers_by_id. RSA's SSL structure has a field before cert, 40 bytes between cert and session and 20 before error; X509_STORE_add_cert is in x509_st.c.
 
 ## 2026-12-27 (interactive): rijndael, from a LibTomCrypt before 0.75

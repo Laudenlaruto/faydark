@@ -16,6 +16,8 @@ taken from the original source here; they are not decompiled code. `config/decom
   - The big number part has no error reports (`BNerr` is empty) and `bn_fix_top` is a function, not a macro. `EVP_MAX_IV_LENGTH` is 32.
   - Single functions changed as RSA's instructions show: BUF_MEM_free, EVP_PKEY_save_parameters, EVP_PKEY_cmp_parameters, X509_new,
     X509_NAME_new, X509_NAME_ENTRY_new, X509_NAME_hash, BN_set_word.
+  - **Written from retail's code, not SSLeay's:** `crypto/evp/md_ctx.c` (RSA's functions on EVP_MD_CTX), the three functions of `crypto/evp/digest.c`,
+    and in `ssl/ssl_sess.c` the SSL_SESSION_get_/set_time and the functions behind them, marked there.
   - `crypto/rc4/rc4_skey.c`: `RC4_options` returns "rc4(i f)".
   - `#line` directives: RSA's files had other headers and a few lines more or less, and the line number is part of the code.
 - **`sys/`:** stand-ins for the C library headers, as for libxml2.

@@ -223,23 +223,18 @@ typedef struct ssl_session_st
 	unsigned char session_id[SSL_MAX_SSL_SESSION_ID_LENGTH];
 
 	int not_resumable;
+	int unknown6C[9];	/* RSA's */
 
 	/* The cert is the certificate used to establish this connection */
 	struct cert_st /* CERT */ *cert;
 
 	/* This is the cert for the other end.  On servers, it will be
 	 * the same as cert->x509 */
-	X509 *peer;
+	struct sslcert_st /* SSLCERT, RSA's */ *peer;
 
 	int references;
 	long timeout;
-	long time;
-
-#ifdef HEADER_COMP_H
-	COMP_CTX *compress_meth;
-#else
-	char *compress_meth;
-#endif
+	struct r_time_st /* R_TIME, RSA's */ *time;
 
 	SSL_CIPHER *cipher;
 	unsigned long cipher_id;	/* when ASN.1 loaded, this
@@ -825,8 +820,6 @@ char * 	SSL_state_string(SSL *s);
 char * 	SSL_rstate_string(SSL *s);
 char * 	SSL_state_string_long(SSL *s);
 char * 	SSL_rstate_string_long(SSL *s);
-long	SSL_SESSION_get_time(SSL_SESSION *s);
-long	SSL_SESSION_set_time(SSL_SESSION *s, long t);
 long	SSL_SESSION_get_timeout(SSL_SESSION *s);
 long	SSL_SESSION_set_timeout(SSL_SESSION *s, long t);
 void	SSL_copy_session_id(SSL *to,SSL *from);
@@ -1036,8 +1029,6 @@ char * 	SSL_state_string();
 char * 	SSL_rstate_string();
 char * 	SSL_state_string_long();
 char * 	SSL_rstate_string_long();
-long	SSL_SESSION_get_time();
-long	SSL_SESSION_set_time();
 long	SSL_SESSION_get_timeout();
 long	SSL_SESSION_set_timeout();
 void	SSL_copy_session_id();
@@ -1276,7 +1267,7 @@ int SSL_get_ex_data_X509_STORE_CTX_idx();
 #define SSL_F_SSL_NEW					 183
 #define SSL_F_SSL_RSA_PRIVATE_DECRYPT			 184
 #define SSL_F_SSL_RSA_PUBLIC_ENCRYPT			 185
-#define SSL_F_SSL_SESSION_NEW				 186
+#define SSL_F_SSL_SESSION_NEW				 189
 #define SSL_F_SSL_SESSION_PRINT_FP			 187
 #define SSL_F_SSL_SET_CERT				 188
 #define SSL_F_SSL_SET_FD				 189

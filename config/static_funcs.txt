@@ -59,6 +59,7 @@ func_012F1A38 0x012F1A38 0x68   # after ssl2_do_write
 unk_012F5C00 0x012F5C00 0x20   # after ssl3_do_write
 unk_012F64F0 0x012F64F0 0x11C0   # after des_key_sched
 func_012F9890 0x012F9890 0x68   # after ssl_cipher_get_evp
+unk_012FC208 0x012FC208 0x38   # after SSL_SESSION_get_session_id
 func_012FCCF8 0x012FCCF8 0x30   # after sk_free
 unk_012FE048 0x012FE048 0x88   # after tls1_alert_code
 func_012FE0D0 0x012FE0D0 0x1A0   # after tls1_alert_code

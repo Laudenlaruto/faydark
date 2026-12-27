@@ -17775,6 +17775,7 @@ SSL_SESSION_get_master_key_length = 0x012FC1E8; // type:func size:0x8
 SSL_SESSION_get_master_key = 0x012FC1F0; // type:func size:0x8
 SSL_SESSION_get_session_id_length = 0x012FC1F8; // type:func size:0x8
 SSL_SESSION_get_session_id = 0x012FC200; // type:func size:0x8
+unk_012FC208 = 0x012FC208; // size:0x38
 get_sslc_global = 0x012FC240; // type:func size:0xC
 SSL_EVP_PKEY_bits = 0x012FC2B8; // type:func size:0x50
 SSL_EVP_PKEY_size = 0x012FC308; // type:func size:0x58

@@ -259,6 +259,8 @@ typedef struct env_md_st
 	int required_pkey_type[5]; /*EVP_PKEY_xxx */
 	int block_size;
 	int ctx_size; /* how big does the ctx need to be */
+	void (*ctx_init)();	/* RSA's: called with a new context */
+	char *ctx_arg;
 	} EVP_MD;
 
 #define EVP_PKEY_NULL_method	NULL,NULL,{0,0,0,0}
@@ -288,24 +290,9 @@ typedef struct env_md_st
 typedef struct env_md_ctx_st
 	{
 	EVP_MD *digest;
-	union	{
-		unsigned char base[4];
-#ifndef NO_MD2
-		MD2_CTX md2;
-#endif
-#ifndef NO_MD5
-		MD5_CTX md5;
-#endif
-#ifndef NO_RMD160
-		RIPEMD160_CTX ripemd160;
-#endif
-#if !defined(NO_SHA) || !defined(NO_SHA1)
-		SHA_CTX sha;
-#endif
-#ifndef NO_MDC2
-		MDC2_CTX mdc2;
-#endif
-		} md;
+	int unknown4;
+	int size;		/* RSA's: of data */
+	char *data;		/* the context of the digest, allocated */
 	} EVP_MD_CTX;
 
 typedef struct evp_cipher_st
@@ -414,7 +401,6 @@ typedef struct evp_Encode_Ctx_st
 #define EVP_MD_size(e)			((e)->md_size)
 #define EVP_MD_block_size(e)		((e)->block_size)
 
-#define EVP_MD_CTX_size(e)		EVP_MD_size((e)->digest)
 #define EVP_MD_CTX_block_size(e)	EVP_MD_block_size((e)->digest)
 #define EVP_MD_CTX_type(e)		((e)->digest)
 
@@ -460,7 +446,7 @@ typedef struct evp_Encode_Ctx_st
 
 #ifndef NOPROTO
 
-void	EVP_DigestInit(EVP_MD_CTX *ctx, EVP_MD *type);
+int	EVP_DigestInit(EVP_MD_CTX *ctx, EVP_MD *type);
 void	EVP_DigestUpdate(EVP_MD_CTX *ctx,unsigned char *d,unsigned int cnt);
 void	EVP_DigestFinal(EVP_MD_CTX *ctx,unsigned char *md,unsigned int *s);
 
@@ -626,7 +612,7 @@ int EVP_CIPHER_get_asn1_iv(EVP_CIPHER_CTX *c,ASN1_TYPE *type);
 
 #else
 
-void	EVP_DigestInit();
+int	EVP_DigestInit();
 void	EVP_DigestUpdate();
 void	EVP_DigestFinal();
 
@@ -772,6 +758,11 @@ int EVP_CIPHER_get_asn1_iv();
 /* Error codes for the EVP functions. */
 
 /* Function codes. */
+#define EVP_F_EVP_DIGESTINIT				 113
+#define EVP_F_EVP_MD_CTX_INIT				 116
+#define EVP_F_EVP_MD_CTX_NEW				 117
+#define EVP_F_EVP_MD_CTX_SET_DIGEST			 118
+#define EVP_R_NO_DIGEST_SET				 117
 #define EVP_F_D2I_PKEY					 100
 #define EVP_F_EVP_DECRYPTFINAL				 111
 #define EVP_F_EVP_OPENINIT				 102
