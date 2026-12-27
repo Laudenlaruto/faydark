@@ -8469,3 +8469,4 @@ route_table_update_block__FP13route_table_tUlUl src/engine/route_table_update_ra
 connection_get_key_offset__Fi src/engine/connection_init.cpp
 connection_is_valid__FPC12connection_t src/engine/connection_init.cpp
 connection_send__FP12connection_tPCvii src/engine/connection_init.cpp
+route_resort__FP12connection_t src/engine/route_create.cpp
