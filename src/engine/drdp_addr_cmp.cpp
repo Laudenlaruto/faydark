@@ -2,10 +2,7 @@
 
 extern "C" int memcmp(const void *, const void *, unsigned int);
 
-struct drdp_addr_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
+#include "drdp.h"
 
 int drdp_addr_t_cmp(const drdp_addr_t *a, const drdp_addr_t *b)
 {

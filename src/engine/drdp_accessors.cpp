@@ -1,5 +1,7 @@
 // Small members of srs/drdp. The structure is partial: only the members these functions touch.
 
+#include "drdp.h"
+
 class endpoint_t;
 class connection_t;
 class message_t;
@@ -11,42 +13,6 @@ struct route_table_t;
 struct route_cache_t;
 struct drdp_addr_t;
 struct bandwidth_t;
-
-struct ipaddress_t {
-    unsigned char ip[4];
-    unsigned short port;
-};
-struct ipaddr4_t {
-    unsigned char ip[4];
-};
-
-class drdp_t {
-public:
-    char pad0[0x14];
-    char endpoints[0x80 - 0x14];
-    char arrivals[0x98 - 0x80];
-    char leaders[0xBC - 0x98];
-    char connections[0xE0 - 0xBC];
-    char routes[0x118 - 0xE0];
-    char routeCache[0x178 - 0x118];
-    char bandwidth[0x1A8 - 0x178];
-    unsigned int f1A8;
-    int f1AC;
-    int f1B0;
-    int f1B4;
-    int f1B8;
-    unsigned int f1BC;
-    char pad1C0[0x1C8 - 0x1C0];
-    int f1C8;
-    unsigned short f1CC;
-    char pad1CE[0x1F0 - 0x1CE];
-    endpoint_t *f1F0;
-    void *f1F4;
-    char pad1F8[0x204 - 0x1F8];
-    connection_t *f204;
-    char pad208[0x210 - 0x208];
-    void *f210;
-};
 
 unsigned long endpoint_get_id(const endpoint_t *);
 endpoint_t *connection_get_endpoint(connection_t *);

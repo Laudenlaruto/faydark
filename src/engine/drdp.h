@@ -1,0 +1,53 @@
+// DRDP, the game's reliable datagram protocol. The layouts are partial: only the members the
+// decompiled functions touch.
+#ifndef ENGINE_DRDP_H
+#define ENGINE_DRDP_H
+
+class endpoint_t;
+class connection_t;
+
+struct drdp_addr_t {
+    unsigned char ip[4];
+    unsigned short port;
+};
+struct ipaddress_t {
+    unsigned char ip[4];
+    unsigned short port;
+};
+struct ipaddr4_t {
+    unsigned char ip[4];
+};
+
+class drdp_t {
+public:
+    char magic[4];
+    char pad4[0x14 - 4];
+    char endpoints[0x38 - 0x14];
+    char routeTimes[0x80 - 0x38]; // vtree of routes by desired flush time
+    char arrivals[0x98 - 0x80];
+    char leaders[0xBC - 0x98];
+    char connections[0xE0 - 0xBC];
+    char routes[0x118 - 0xE0];
+    char routeCache[0x178 - 0x118];
+    char bandwidth[0x1A8 - 0x178];
+    unsigned int f1A8;
+    int f1AC;
+    int f1B0;
+    int f1B4;
+    int f1B8;
+    unsigned int f1BC;
+    char pad1C0[0x1C8 - 0x1C0];
+    int f1C8;
+    unsigned short f1CC;
+    char pad1CE[0x1F0 - 0x1CE];
+    endpoint_t *f1F0;
+    void *f1F4;
+    char pad1F8[0x1FC - 0x1F8];
+    void (*leaderRemoveCallback)(class drdp_t *, connection_t *); // 0x1FC
+    char pad200[0x204 - 0x200];
+    connection_t *f204;
+    char pad208[0x210 - 0x208];
+    void *f210;
+};
+
+#endif
