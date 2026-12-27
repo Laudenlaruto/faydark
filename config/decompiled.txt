@@ -8516,3 +8516,5 @@ Collide__6VIZoneiR15VISceneCollVars src/engine/vibsp_walks.cpp
 Collide__6VIZoneiR18VISceneCollRayVars src/engine/vibsp_walks.cpp
 Collide__7VIWorldiR15VISceneCollVars src/engine/vibsp_walks.cpp
 Collide__7VIWorldiR18VISceneCollRayVars src/engine/vibsp_walks.cpp
+Pick__6VIZoneiR15VIScenePickVars src/engine/vibsp_walks.cpp
+Pick__7VIWorldiR15VIScenePickVars src/engine/vibsp_walks.cpp

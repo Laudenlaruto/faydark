@@ -23,6 +23,13 @@ struct VISceneCollRayVars {
     VIVect3 end;   // 0x20
 };
 
+struct VIScenePickVars {
+    int pass;
+    char pad4[0x10];
+    VIVect3 start; // 0x14
+    VIVect3 end;   // 0x20
+};
+
 struct VISceneCollVars {
     int pass;
     char pad4[0x10];
@@ -40,7 +47,10 @@ struct VIIntArray {
 
 class VIZone {
 public:
+    int Pick(VIScenePickVars &vars);
     int Collide(VISceneCollVars &vars);
+    int Pick(int node, VIScenePickVars &vars);
+    int PickLeaf(int leaf, VIScenePickVars &vars);
     int Collide(VISceneCollRayVars &vars);
     int Collide(int node, VISceneCollRayVars &vars);
     int CollideLeaf(int leaf, VISceneCollRayVars &vars);
@@ -56,6 +66,7 @@ class VIWorld {
 public:
     int Collide(int node, VISceneCollVars &vars);
     int Collide(int node, VISceneCollRayVars &vars);
+    int Pick(int node, VIScenePickVars &vars);
 
     char pad0[0x34];
     VIBspTree tree; // 0x34
@@ -212,3 +223,79 @@ int VIWorld::Collide(int node, VISceneCollRayVars &vars)
     }
     return result;
 }
+
+int VIZone::Pick(int node, VIScenePickVars &vars)
+{
+    int result = 0;
+    if (node & 0xF0000000) {
+        if (node & 0x40000000)
+            return PickLeaf(node & 0x0FFFFFFF, vars);
+        node &= 0x0FFFFFFF;
+    }
+    float d0 = vars.start.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    float d1 = vars.end.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    if (d0 > 0.0f && d1 > 0.0f) {
+        if (Pick(tree.Node(node).front, vars))
+            result = 1;
+    } else if (d0 < 0.0f && d1 < 0.0f) {
+        if (Pick(tree.Node(node).back, vars))
+            result = 1;
+    } else if (d0 > 0.0f) {
+        result = Pick(tree.Node(node).front, vars) != 0;
+        d0 = vars.start.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        d1 = vars.end.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        if (d0 < 0.0f || d1 < 0.0f) {
+            if (Pick(tree.Node(node).back, vars))
+                result = 1;
+        }
+    } else {
+        result = Pick(tree.Node(node).back, vars) != 0;
+        d0 = vars.start.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        d1 = vars.end.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        if (d0 > 0.0f || d1 > 0.0f) {
+            if (Pick(tree.Node(node).front, vars))
+                result = 1;
+        }
+    }
+    return result;
+}
+
+
+int VIWorld::Pick(int node, VIScenePickVars &vars)
+{
+    int result = 0;
+    if (node & 0xF0000000) {
+        if (node & 0x40000000) {
+            node &= 0x0FFFFFFF;
+            return zones[leafZone[node]].Pick(vars);
+        }
+        node &= 0x0FFFFFFF;
+    }
+    float d0 = vars.start.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    float d1 = vars.end.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+    if (d0 > 0.0f && d1 > 0.0f) {
+        if (Pick(tree.Node(node).front, vars))
+            result = 1;
+    } else if (d0 < 0.0f && d1 < 0.0f) {
+        if (Pick(tree.Node(node).back, vars))
+            result = 1;
+    } else if (d0 > 0.0f) {
+        result = Pick(tree.Node(node).front, vars) != 0;
+        d0 = vars.start.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        d1 = vars.end.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        if (d0 < 0.0f || d1 < 0.0f) {
+            if (Pick(tree.Node(node).back, vars))
+                result = 1;
+        }
+    } else {
+        result = Pick(tree.Node(node).back, vars) != 0;
+        d0 = vars.start.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        d1 = vars.end.Dot(tree.Node(node).plane.n) + tree.Node(node).plane.d;
+        if (d0 > 0.0f || d1 > 0.0f) {
+            if (Pick(tree.Node(node).front, vars))
+                result = 1;
+        }
+    }
+    return result;
+}
+
