@@ -16,6 +16,8 @@ void bandwidth_recv(bandwidth_t *, unsigned int, int);
 void vtree_remove(vtree_t *, void *);
 route_t *connection_get_route(connection_t *);
 void connection_set_route(connection_t *, route_t *);
+void vtree_insert(vtree_t *, void *);
+void connection_recalc_desired_flush_time(connection_t *);
 extern "C" int memcmp(const void *, const void *, unsigned int);
 extern "C" void _uassert(const char *, const char *, int);
 
@@ -118,4 +120,14 @@ void route_unlink_connection(connection_t *connection)
         vtree_remove((vtree_t *)route->f50, connection);
         connection_set_route(connection, 0);
     }
+}
+
+void route_resort(connection_t *connection)
+{
+    route_t *route = connection_get_route(connection);
+    vtree_t *connections = (vtree_t *)route->f50;
+    vtree_remove(connections, connection);
+    connection_recalc_desired_flush_time(connection);
+    vtree_insert(connections, connection);
+    drdp_resort(route);
 }

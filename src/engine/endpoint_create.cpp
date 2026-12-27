@@ -17,6 +17,11 @@ void drdp_connection_remove(connection_t *);
 endpoint_t *connection_get_endpoint(connection_t *);
 void endpoint_destroy_buffer(endpoint_t *, buffer_t *);
 int drdp_endpoint_create(drdp_t *, endpoint_t **);
+int drdp_has_endpoint(const drdp_t *, const endpoint_t *);
+int drdp_is_software_endpoint(unsigned long);
+unsigned long connection_get_dst(const connection_t *);
+void *vtree_lookup(const vtree_t *, const void *);
+extern "C" int memcmp(const void *, const void *, unsigned int);
 
 class endpoint_t {
 public:
@@ -28,7 +33,7 @@ public:
     long long f20;
     int f28;
     int f2C;
-    char pad30[0x54 - 0x30];
+    char pad30[0x54 - 0x30]; // 0x30: the tree of connections
     char f54;
 };
 
@@ -103,4 +108,32 @@ void endpoint_set_app_ptr(endpoint_t *a0, void *a1)
 int endpoint_open(endpoint_t **a0, drdp_t *a1)
 {
     return drdp_endpoint_create(a1, a0);
+}
+
+static inline bool endpointCheck(const endpoint_t *endpoint)
+{
+    bool valid = memcmp(endpoint, "ENDPOINT", 4) == 0;
+    if (valid)
+        valid = drdp_has_endpoint((const drdp_t *)endpoint->f14, endpoint);
+    return valid;
+}
+
+bool endpoint_is_valid(const endpoint_t *endpoint)
+{
+    return endpointCheck(endpoint);
+}
+
+bool endpoint_has_connection(const endpoint_t *endpoint, const connection_t *connection)
+{
+    unsigned long dst = connection_get_dst(connection);
+    return endpointCheck(endpoint)
+        && vtree_lookup((const vtree_t *)endpoint->pad30, &dst) == connection;
+}
+
+void *endpoint_find_connection(endpoint_t *endpoint, unsigned long id)
+{
+    void *connection = vtree_lookup((const vtree_t *)endpoint->pad30, &id);
+    if (connection && drdp_is_software_endpoint(endpoint->f20) && drdp_is_software_endpoint(id))
+        connection = 0;
+    return connection;
 }

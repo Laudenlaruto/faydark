@@ -191,3 +191,15 @@ int drdp_is_endpoint(unsigned long id)
 {
     return drdp_is_address_endpoint(id) || drdp_is_software_endpoint(id);
 }
+
+void drdp_leader_set_connection(drdp_t *drdp, unsigned long id, connection_t *connection)
+{
+    leader_t *leader = (leader_t *)vtree_lookup((const vtree_t *)drdp->leaders, &id);
+    if (leader) {
+        if (!connection)
+            drdp->leaderRemoveCallback(drdp, leader->connection);
+        else
+            drdp->leaderSetCallback(drdp, connection);
+        leader->connection = connection;
+    }
+}

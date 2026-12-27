@@ -42,7 +42,7 @@ public:
     char pad1CE[0x1F0 - 0x1CE];
     endpoint_t *f1F0;
     void *f1F4;
-    char pad1F8[0x1FC - 0x1F8];
+    void (*leaderSetCallback)(class drdp_t *, connection_t *); // 0x1F8
     void (*leaderRemoveCallback)(class drdp_t *, connection_t *); // 0x1FC
     char pad200[0x204 - 0x200];
     connection_t *f204;

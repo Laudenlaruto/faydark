@@ -27,6 +27,9 @@ extern "C" int memcmp(const void *, const void *, unsigned int);
 extern "C" void _uassert(const char *, const char *, int);
 int endpoint_has_connection(const endpoint_t *, const connection_t *);
 
+void drdp_validate_send(int, int);
+void connection_send_internal(connection_t *, const unsigned char *, int, int);
+
 class connection_t {
 public:
 
@@ -49,10 +52,10 @@ public:
     int fB4;
     char padB8[0x1120 - 0xB8];
     unsigned short f1120;
-    char pad1122[0x1124 - 0x1122];
-    unsigned short f1124;
-    unsigned short f1126;
-    unsigned short f1128[15];
+    unsigned char rttIndex; // 0x1122
+    char pad1123;
+    unsigned short rttMax;        // 0x1124
+    unsigned short rttSamples[16]; // 0x1126
     char pad1146[0x1148 - 0x1146];
     unsigned short f1148;
     char pad114A[0x1158 - 0x114A];
@@ -216,14 +219,14 @@ void connection_get_arrival_number(connection_t *a0, unsigned short *a1)
 
 void connection_get_timeout(connection_t *a0, int *a1)
 {
-    *a1 = a0->f1124;
+    *a1 = a0->rttMax;
 }
 
 void connection_get_ping_time(connection_t *a0, int *a1)
 {
-    *a1 = a0->f1126;
+    *a1 = a0->rttSamples[0];
     for (int i = 0; i < 15; i++) {
-        int v = a0->f1128[i];
+        int v = a0->rttSamples[1 + i];
         *a1 = *a1 < v ? *a1 : v;
     }
 }
@@ -308,6 +311,24 @@ int connection_get_key_offset(int index)
 
 bool connection_is_valid(const connection_t *connection)
 {
-    return memcmp(connection, "CONNECTION", 4) == 0
-        && endpoint_has_connection((endpoint_t *)connection->f34, connection);
+    bool valid = memcmp(connection, "CONNECTION", 4) == 0;
+    if (valid)
+        valid = endpoint_has_connection((endpoint_t *)connection->f34, connection);
+    return valid;
+}
+
+void connection_add_rtt_sample(connection_t *connection, unsigned short sample)
+{
+    connection->rttSamples[connection->rttIndex] = sample;
+    connection->rttMax = connection->rttSamples[0];
+    for (int i = 1; i < 16; i++)
+        connection->rttMax = connection->rttSamples[i] < connection->rttMax ? connection->rttMax : connection->rttSamples[i];
+    unsigned char next = connection->rttIndex + 1;
+    connection->rttIndex = next % 16;
+}
+
+void connection_send(connection_t *connection, const void *data, int size, int flags)
+{
+    drdp_validate_send(size, flags);
+    connection_send_internal(connection, (const unsigned char *)data, size, flags);
 }
