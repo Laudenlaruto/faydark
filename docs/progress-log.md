@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session / scheduled run.
 
+## 2026-12-27 (worker, 17:40-19:00 UTC): RealmService messages and Base serialization
+- Matched: main/drawCharacterCallBack (1); RealmService Player and PlayerImp functions (6) and serializers (3); Base::AutoArray pack for five
+  element types, AutoVariableBase's constructor and destructor; ReqStartGame and ReqRecordGameOutcome constructor and pack; the
+  MatchGameAttrsImp, GameAttrsImp and GameStatsImp constructors; Base::AutoByteStream's constructor, addVariable, getItemCount and pack.
+- NONMATCHING: the Res*::unpack functions (about 37 comment blocks in realmservice_messages.cpp), AutoByteStream::unpack and
+  AutoArray<unsigned int>::unpack need the value read to be stored back. It matches if get() ends with `v = fromWire(v)`, an identity
+  byte-order inline, which tools/fakematch.py rejects. **For a person to decide:** if that counts as the original source (a byte-order
+  conversion that does nothing on little-endian), allowing it matched 32 functions in realmservice_messages.cpp in a trial.
+  The inline has to live in a separate header: in bytestream.h it flipped bnez/bnezl in unrelated functions.
+- NONMATCHING: AutoArray destructors and vector operator= (bnez/bnezl), GameAttrs/GameStats operator= (beqz/beqzl), Player::operator=.
+- main/GameObject_3 is still blocked by tooling (see the earlier entry).
+
 ## 2026-12-27 (interactive): SSLeay 0.9.1b, more of RSA's changes
 - Matched (20): EVP_DigestFinal, EVP_DigestInit, EVP_DigestUpdate, EVP_MD_CTX_copy, EVP_MD_CTX_digest, EVP_MD_CTX_free, EVP_MD_CTX_init, EVP_MD_CTX_set_digest, EVP_MD_CTX_size, SSL_SESSION_free, SSL_SESSION_get_ex_data, SSL_SESSION_get_master_key, SSL_SESSION_get_session_id, SSL_SESSION_get_time, SSL_SESSION_get_timeout, SSL_SESSION_new, SSL_SESSION_reference_inc, SSL_SESSION_set_ex_data, SSL_SESSION_set_time, SSL_SESSION_set_timeout. RSA's digest context (EVP_MD_CTX: a pointer to allocated data and its size; crypto/evp/md_ctx.c is written from retail's code, SSLeay has none of it)
   and its session (the time is an R_TIME, the peer's certificate an SSLCERT).

@@ -1056,3 +1056,6 @@ inline of its own (`area(r)`).
 - **`result = F(..) != 0;` and `if (F(..)) result = 1;`** differ (`sltu` against `movn`).
 - **Constructors the permuter farm can't set up** (`setup_failed`) are still worth an exhaustive search over the order of their member
   stores: VISoundSprite's constructor matched that way.
+- **SGI's allocator** declares a constructor, copy constructor and destructor, all empty: each default-constructed vector then gets its
+  own 16 bytes of frame.
+- **A serialized `bool`** is 4 bytes in memory and 1 byte on the wire.
