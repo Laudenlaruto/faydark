@@ -4,10 +4,10 @@
 
 #include "bytestream.h"
 #include "realmblob.h"
+#include "placementnew.h"
 
 // The engine declares operator new as not throwing, so new-expressions check for null.
 void* operator new(__SIZE_TYPE__) throw();
-inline void* operator new(__SIZE_TYPE__, void* p) throw() { return p; }
 
 // SGI containers, declared only: engine units cannot include the library headers.
 template <class T> class allocator {};
@@ -161,7 +161,7 @@ class Player {
 public:
     Player();
     Player(const Player& other);
-    virtual ~Player();
+    ~Player();
     Player& operator=(const Player& other);
     void setPlayerInfo(const unsigned short* name, unsigned int id, bool flag, eGameOutcome outcome);
     PlayerImp* imp;             // 0x00
