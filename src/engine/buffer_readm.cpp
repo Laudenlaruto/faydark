@@ -357,3 +357,109 @@ void buffer_read_packed_int64(buffer_t *b, long *out)
         value = ~value;
     *out = value;
 }
+
+// Values sent relative to a base that both ends know.
+
+void buffer_read_offset_int8(buffer_t *b, signed char *out, signed char base)
+{
+    signed char value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_int8(buffer_t *b, signed char value, signed char base)
+{
+    signed char delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_uns8(buffer_t *b, unsigned char *out, unsigned char base)
+{
+    unsigned char value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_uns8(buffer_t *b, unsigned char value, unsigned char base)
+{
+    unsigned char delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_int16(buffer_t *b, short *out, short base)
+{
+    short value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_int16(buffer_t *b, short value, short base)
+{
+    short delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_uns16(buffer_t *b, unsigned short *out, unsigned short base)
+{
+    unsigned short value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_uns16(buffer_t *b, unsigned short value, unsigned short base)
+{
+    unsigned short delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_int32(buffer_t *b, int *out, int base)
+{
+    int value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_int32(buffer_t *b, int value, int base)
+{
+    int delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_uns32(buffer_t *b, unsigned int *out, unsigned int base)
+{
+    unsigned int value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_uns32(buffer_t *b, unsigned int value, unsigned int base)
+{
+    unsigned int delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_int64(buffer_t *b, long *out, long base)
+{
+    long value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_int64(buffer_t *b, long value, long base)
+{
+    long delta = value - base;
+    bufferAppend(b, delta);
+}
+
+void buffer_read_offset_uns64(buffer_t *b, unsigned long *out, unsigned long base)
+{
+    unsigned long value;
+    bufferRead(b, &value);
+    *out = value + base;
+}
+
+void buffer_append_offset_uns64(buffer_t *b, unsigned long value, unsigned long base)
+{
+    unsigned long delta = value - base;
+    bufferAppend(b, delta);
+}
